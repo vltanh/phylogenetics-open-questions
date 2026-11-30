@@ -70,7 +70,7 @@ theorem spine_affineSpan_eq (hA : Nonnegative A) (T : ThreePages A) :
   rintro x ⟨j, p, hp, rfl⟩
   by_cases hz : p.2 = 0
   · exact subset_affineSpan ℝ _ (original_spine_mem j p.1
-      (by simpa [lift, hz] using hp))
+      (by rw [lift_fst_of_snd_eq_zero p hz]; exact hp))
   have hpos : 0 < p.2 := by
     rcases lt_or_eq_of_le (hA j p hp) with h | h
     · exact h
@@ -99,7 +99,7 @@ theorem affine_lift_into_page (j : K) {x : Vec d}
 theorem page_projection_mem_affine (j : K) {p : Chart d} (hp : p ∈ pageHull A j) :
     p.1 ∈ affineSpan ℝ (projections A) := by
   induction hp with
-  | point hp =>
+  | @point p hp =>
       rcases hp with hp | ⟨x, hx, rfl⟩
       · exact subset_affineSpan ℝ _ ⟨j, p, hp, rfl⟩
       · exact spine_affineSpan_le (subset_affineSpan ℝ _ hx)
@@ -137,5 +137,36 @@ theorem page_affineSpan_iff (hA : Nonnegative A) (T : ThreePages A)
       · change p.2 / a.2 * (a.2 - 0) + 0 = p.2
         field_simp [ne_of_gt har]
     simpa only [heq] using h
+
+theorem page_affineSpan_product (hA : Nonnegative A) (T : ThreePages A)
+    (j : K) (a : Chart d) (ha : a ∈ A j) (har : 0 < a.2) :
+    affineSpan ℝ (pageHull A j) =
+      (affineSpan ℝ (projections A)).prod (⊤ : AffineSubspace ℝ ℝ) := by
+  ext p
+  simpa using page_affineSpan_iff hA T j a ha har p
+
+/-- The numerical dimension consequence, using the finrank of the affine
+direction as the usual affine dimension of a nonempty polytope. -/
+theorem page_dimension_eq (hA : Nonnegative A) (T : ThreePages A)
+    (j : K) (a : Chart d) (ha : a ∈ A j) (har : 0 < a.2) :
+    Module.finrank ℝ (affineSpan ℝ (pageHull A j)).direction =
+      Module.finrank ℝ (affineSpan ℝ (projections A)).direction + 1 := by
+  have hQ : affineSpan ℝ (projections A) ≠ ⊥ := by
+    intro hbot
+    have hm := subset_affineSpan ℝ (projections A) ⟨j, a, ha, rfl⟩
+    simpa [hbot] using hm
+  rw [page_affineSpan_product hA T j a ha har,
+    AffineSubspace.direction_prod_eq hQ (by simp), AffineSubspace.direction_top]
+  let V := (affineSpan ℝ (projections A)).direction
+  let e : (V.prod (⊤ : Submodule ℝ ℝ)) ≃ₗ[ℝ] (V × ℝ) :=
+    { toFun := fun v => (⟨v.1.1, v.2.1⟩, v.1.2)
+      invFun := fun v => ⟨(v.1.1, v.2), ⟨v.1.2, by trivial⟩⟩
+      left_inv := by intro v; apply Subtype.ext; rfl
+      right_inv := by intro v; cases v; rfl
+      map_add' := by intro v w; rfl
+      map_smul' := by intro c v; rfl }
+  calc
+    Module.finrank ℝ (V.prod (⊤ : Submodule ℝ ℝ)) = Module.finrank ℝ (V × ℝ) := e.finrank_eq
+    _ = Module.finrank ℝ V + 1 := by rw [Module.finrank_prod]; simp
 
 end OpenBookHull

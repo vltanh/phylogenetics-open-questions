@@ -124,6 +124,8 @@ def verify_certificate(vertices,target,cert):
         return False
     if any(len(v) != len(y) for v in vertices):
         return False
+    if "squared_distance" in cert and F(cert["squared_distance"]) != distance2(y,target):
+        return False
     represented = tuple(sum((weights[i]*vertices[i][j] for i in range(len(vertices))),F(0))
                         for j in range(len(y)))
     return represented == y and all(dot(sub(y,target),sub(v,y)) >= 0 for v in vertices)

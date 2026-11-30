@@ -84,11 +84,11 @@ theorem global_certificate_sound {K : Type*} [DecidableEq K]
   constructor
   · rw [bookHull_eq_pageHull hA best, pageHull_finite_generators]
     exact (hc best hb).1
-  intro j p hp
-  have hp' : Hull (finitePageSeeds A j) p := by
-    have heq := bookHull_polytope hA j
-    rw [← hull_eq_convexHull] at heq
-    simpa only [heq] using hp
-  exact (hbest j ⟨p, hp⟩).trans (projection_certificate_sound _ _ (hc j ⟨p, hp⟩) hp')
+  · intro j p hp
+    have hp' : Hull (finitePageSeeds A j) p := by
+      have heq := bookHull_polytope hA j
+      rw [← hull_eq_convexHull] at heq
+      simpa only [heq] using hp
+    exact (hbest j ⟨p, hp⟩).trans (projection_certificate_sound _ _ (hc j ⟨p, hp⟩) hp')
 
 end OpenBookHull

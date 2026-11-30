@@ -43,6 +43,17 @@ def main():
             recovered = add(mul(aa,crossing(p,q)),add(mul(bb,crossing(p,r)),mul(1-aa-bb,crossing(q,r))))
             assert recovered == p.x
             counts["three_crossing_recovery"] += 1
+    # Sharpness in all dimension/sample-size regimes, including a point spine.
+    for d in range(8):
+        for n in range(3,13):
+            rank = min(d,n-1)
+            X = [tuple(F(1+(i == t+1 and i <= rank)) for t in range(d)) for i in range(n)]
+            P = [Point(min(i,2),X[i],1+i % 5) for i in range(n)]
+            G,V = spine_generators(P),page_generators(P,range(5))
+            assert affine_rank(X) == rank and affine_rank(G) == rank
+            assert all(affine_rank(V[j]) == rank+1 for j in (0,1,2))
+            assert affine_rank(V[3]) == rank
+            counts["rank_configurations"] += 1
     P = [Point(0,(0,0),1),Point(1,(2,0),1),Point(2,(0,2),1)]
     out = project_book(P,range(4),Point(0,(0,0),0))
     assert out["point"] == (F(1,3),)*3 and out["squared_distance"] == F(1,3)
@@ -69,8 +80,10 @@ def main():
             bad = dict(c,weights=list(c["weights"]))
             bad["weights"][0] += 1
             assert not verify_certificate(V[j],z,bad)
+            bad_cost = dict(c,squared_distance=c["squared_distance"]+1)
+            assert not verify_certificate(V[j],z,bad_cost)
             counts["certificates"] += 1
-            counts["corrupted_rejected"] += 1
+            counts["corrupted_rejected"] += 2
     print(counts)
 
 

@@ -40,6 +40,11 @@ theorem cross_lift (x : Vec d) (q : Chart d) (hq : 0 < q.2) :
   dsimp [cross, lift]
   field_simp [ne_of_gt hq]
 
+theorem lift_fst_of_snd_eq_zero (p : Chart d) (hz : p.2 = 0) : lift p.1 = p := by
+  apply Prod.ext
+  · rfl
+  · exact hz.symm
+
 /-- The linear-fractional map defined by a crossing preserves convex combinations
 after an explicit reweighting. The fixed endpoint has positive radius. -/
 theorem cross_mix (p q w : Chart d) (a b : ℝ)
@@ -113,12 +118,15 @@ theorem spine_mem_page (j : K) {x : Vec d} (hx : x ∈ spineHull A) :
 convex combinations of its original zero-height points. -/
 theorem zero_slice (hA : Nonnegative A) (j : K) {p : Chart d}
     (hp : p ∈ pageHull A j) (hz : p.2 = 0) : p.1 ∈ spineHull A := by
+  revert hz
   induction hp with
-  | point hp =>
+  | @point p hp =>
+      intro hz
       rcases hp with hp | ⟨x, hx, rfl⟩
-      · exact original_spine_mem j p.1 (by simpa [lift, hz] using hp)
+      · exact original_spine_mem j p.1 (by rw [lift_fst_of_snd_eq_zero p hz]; exact hp)
       · exact hx
   | @mix p q hp hq a b ha hb hab ihp ihq =>
+      intro hz
       have hpr := hull_nonnegative (pageSeeds_nonnegative hA j) hp
       have hqr := hull_nonnegative (pageSeeds_nonnegative hA j) hq
       change a * p.2 + b * q.2 = 0 at hz
@@ -140,6 +148,24 @@ theorem spine_slice_iff (hA : Nonnegative A) (j : K) (x : Vec d) :
     lift x ∈ pageHull A j ↔ x ∈ spineHull A :=
   ⟨fun hx => zero_slice hA j hx rfl, spine_mem_page j⟩
 
+theorem unoccupied_page_eq (hA : Nonnegative A) (j : K)
+    (hj : ∀ p ∈ A j, p.2 = 0) : pageHull A j = lift '' spineHull A := by
+  apply Set.Subset.antisymm
+  · intro p hp
+    have hz : p.2 = 0 := by
+      induction hp with
+      | @point p hp =>
+          rcases hp with hp | ⟨x, hx, rfl⟩
+          · exact hj p hp
+          · rfl
+      | @mix p q hp hq a b ha hb hab ihp ihq =>
+          change a * p.2 + b * q.2 = 0
+          rw [ihp, ihq]
+          ring
+    exact ⟨p.1, zero_slice hA j hp hz, lift_fst_of_snd_eq_zero p hz⟩
+  · rintro p ⟨x, hx, rfl⟩
+    exact spine_mem_page j hx
+
 theorem cross_page_original (hA : Nonnegative A) (i j : K) (hij : i ≠ j)
     (q : Chart d) (hq : q ∈ A j) (hqr : 0 < q.2) {p : Chart d}
     (hp : p ∈ pageHull A i) : cross p q ∈ spineHull A := by
@@ -147,7 +173,7 @@ theorem cross_page_original (hA : Nonnegative A) (i j : K) (hij : i ≠ j)
   intro p hp
   rcases hp with hp | ⟨x, hx, rfl⟩
   · by_cases hz : p.2 = 0
-    · have heq : p = lift p.1 := by ext <;> simp [lift, hz]
+    · have heq : p = lift p.1 := (lift_fst_of_snd_eq_zero p hz).symm
       rw [heq, cross_lift _ _ hqr]
       exact original_spine_mem i p.1 (by simpa [← heq] using hp)
     · have hpr : 0 < p.2 := by
@@ -165,7 +191,7 @@ theorem cross_pages (hA : Nonnegative A) (i j : K) (hij : i ≠ j)
   intro q hq
   rcases hq with hq | ⟨x, hx, rfl⟩
   · by_cases hz : q.2 = 0
-    · have heq : q = lift q.1 := by ext <;> simp [lift, hz]
+    · have heq : q = lift q.1 := (lift_fst_of_snd_eq_zero q hz).symm
       rw [heq, cross_lift _ _ hpr]
       exact original_spine_mem j q.1 (by simpa [← heq] using hq)
     · have hqr' : 0 < q.2 := by
@@ -187,7 +213,7 @@ theorem spineHull_min {Q : K → Set (Chart d)} (hQ : BookConvex Q)
     (hAQ : ∀ i, A i ⊆ Q i) (j : K) {x : Vec d} (hx : x ∈ spineHull A) :
     lift x ∈ Q j := by
   induction hx with
-  | point hx =>
+  | @point x hx =>
       rcases hx with ⟨i, hi⟩ | ⟨i, k, p, q, hik, hp, hq, hpr, hqr, rfl⟩
       · exact hQ.spine i j _ (hAQ i hi)
       · exact hQ.spine i j _ (hQ.crossing i k p q hik (hAQ i hp) (hAQ k hq) hpr hqr)
@@ -223,7 +249,7 @@ theorem pageHull_finite_generators (j : K) :
     rcases hp with hp | ⟨x, hx, rfl⟩
     · exact Hull.point (Or.inl hp)
     · induction hx with
-      | point hx => exact Hull.point (Or.inr ⟨x, hx, rfl⟩)
+      | @point x hx => exact Hull.point (Or.inr ⟨x, hx, rfl⟩)
       | @mix x y hx hy a b ha hb hab ihx ihy =>
           have h := Hull.mix ihx ihy a b ha hb hab
           simpa [lift] using h
