@@ -99,7 +99,7 @@ def root_posterior(edges, beta=Q(-1), coverage=None):
         'n': n, 'beta': str(Q(beta)), 'edge_count': len(scores),
         'relative_score_updates': updates,
         'posterior': probabilities,
-        'map_edges': sorted(e for e,p in probabilities.items() if p == best),
+        'map_edges': [e for e,p in probabilities.items() if p == best],
         'optimal_conditional_exact_success': best,
     }
     if coverage is not None:
@@ -122,7 +122,7 @@ def json_result(result):
     out = dict(result)
     out['posterior'] = [
         {'edge': list(e), 'probability': str(p)}
-        for e,p in sorted(result['posterior'].items())]
+        for e,p in result['posterior'].items()]
     for k,v in list(out.items()):
         if isinstance(v, Q): out[k] = str(v)
     return out

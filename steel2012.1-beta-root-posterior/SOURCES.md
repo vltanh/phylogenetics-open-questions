@@ -1,6 +1,6 @@
 # Repository and literature audit
 
-Audit dates: 2026-11-29–30 UTC. Target: `steel2012.1` in Random phylogenies. The catalogue still marks the question open; this package is **Partial**.
+Audit date: November 29, 2026 (America/Chicago). Target: `steel2012.1` in Random phylogenies. The catalogue still marks the question open; this package is **Partial**.
 
 ## Original question
 
