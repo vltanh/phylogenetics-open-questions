@@ -1,4 +1,5 @@
-import YoungMixtures.Affine
+import YoungMixtures.JohnsonPositive
+import YoungMixtures.JohnsonAutomorphisms
 import YoungMixtures.Solution
 
 /-! Prepared transitive axiom audit. Not executed. -/
@@ -43,3 +44,25 @@ import YoungMixtures.Solution
 #print axioms YoungMixturesChallenge.threeOne_mixtureSpan
 #print axioms YoungMixtures.twoTwo_mixtureSpan
 #print axioms YoungMixturesChallenge.twoTwo_mixtureSpan
+#print axioms YoungMixtures.Tree.three_leaf_star
+#print axioms YoungMixturesChallenge.three_leaf_star
+#print axioms YoungMixtures.Johnson.johnson_two_closed
+#print axioms YoungMixturesChallenge.johnson_two_closed
+#print axioms YoungMixtures.Johnson.johnson_pair_orbit_closed
+#print axioms YoungMixturesChallenge.johnson_pair_orbit_closed
+#print axioms YoungMixtures.Johnson.johnson_membership
+#print axioms YoungMixturesChallenge.johnson_membership
+#print axioms YoungMixtures.Johnson.johnson_fixed_dimension
+#print axioms YoungMixturesChallenge.johnson_fixed_dimension
+#print axioms YoungMixtures.Johnson.johnson_mixture_dimension
+#print axioms YoungMixturesChallenge.johnson_mixture_dimension
+#print axioms YoungMixtures.Johnson.johnson_mixture_ne_fixed
+#print axioms YoungMixturesChallenge.johnson_mixture_ne_fixed
+#print axioms YoungMixtures.Johnson.positive_probability_counterexample
+#print axioms YoungMixturesChallenge.positive_probability_counterexample
+#print axioms YoungMixtures.Johnson.johnson_positiveSpan_eq_mixtureSpan
+#print axioms YoungMixturesChallenge.johnson_positiveSpan_eq_mixtureSpan
+#print axioms YoungMixtures.Johnson.johnson_positive_dimension
+#print axioms YoungMixturesChallenge.johnson_positive_dimension
+#print axioms YoungMixtures.Johnson.johnson_positive_affine
+#print axioms YoungMixturesChallenge.johnson_positive_affine

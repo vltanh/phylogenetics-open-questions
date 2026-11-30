@@ -35,22 +35,68 @@ TARGETS = [
     ('Affine', 'young_positive_affine', 'young_positive_affine', 'color f', ''),
     ('Main', 'threeOne_mixtureSpan', 'threeOne_mixtureSpan', '', FOUR),
     ('Main', 'twoTwo_mixtureSpan', 'twoTwo_mixtureSpan', '', FOUR),
+    ('ThreeLeaves', 'Tree.three_leaf_star', 'three_leaf_star', 'G T hT hcard θ hθ c', SEMIRING),
+    ('JohnsonAutomorphisms', 'Johnson.johnson_two_closed', 'johnson_two_closed', 'q σ hσ', ''),
+    ('JohnsonAutomorphisms', 'Johnson.johnson_pair_orbit_closed', 'johnson_pair_orbit_closed', 'q σ hσ', ''),
+    ('JohnsonSpan', 'Johnson.johnson_membership', 'johnson_membership', 'q f', '{K : Type} [Field K] [CharZero K]'),
+    ('JohnsonSpan', 'Johnson.johnson_fixed_dimension', 'johnson_fixed_dimension', 'q', '{K : Type} [Field K] [CharZero K]'),
+    ('JohnsonSpan', 'Johnson.johnson_mixture_dimension', 'johnson_mixture_dimension', 'q', '{K : Type} [Field K] [CharZero K]'),
+    ('JohnsonWitness', 'Johnson.johnson_mixture_ne_fixed', 'johnson_mixture_ne_fixed', 'q', ''),
+    ('JohnsonWitness', 'Johnson.positive_probability_counterexample', 'positive_probability_counterexample', 'q', ''),
+    ('JohnsonPositive', 'Johnson.johnson_positiveSpan_eq_mixtureSpan', 'johnson_positiveSpan_eq_mixtureSpan', 'q', ''),
+    ('JohnsonPositive', 'Johnson.johnson_positive_dimension', 'johnson_positive_dimension', 'q', ''),
+    ('JohnsonPositive', 'Johnson.johnson_positive_affine', 'johnson_positive_affine', 'q f', ''),
 ]
+
+def extract_signature(text, name):
+    """Find the theorem-body delimiter outside every binder/term delimiter.
+
+    Named arguments such as `(I := I)` are part of the statement. A regex
+    stopping at the first `:=` silently truncates such headers.
+    """
+    starts = list(re.finditer(r'^theorem ' + re.escape(name) + r'\b', text, re.M))
+    if len(starts) != 1:
+        raise ValueError((name, len(starts)))
+    start = starts[0].end()
+    stack = []
+    closing = {')':'(', ']':'[', '}':'{', '⟩':'⟨'}
+    depth = 0
+    i = start
+    while i < len(text):
+        if text.startswith('/-', i):
+            depth += 1; i += 2; continue
+        if depth and text.startswith('-/', i):
+            depth -= 1; i += 2; continue
+        if depth:
+            i += 1; continue
+        if text.startswith('--', i):
+            eol = text.find('\n', i)
+            i = len(text) if eol < 0 else eol + 1
+            continue
+        if text.startswith(':=', i) and not stack:
+            return text[start:i].rstrip()
+        c = text[i]
+        if c in '([{⟨': stack.append(c)
+        elif c in closing:
+            assert stack and stack.pop() == closing[c], (name, i, c)
+        i += 1
+    raise ValueError('No top-level theorem body: ' + name)
+
 
 def header(module, original, target, context):
     text = (ROOT / 'YoungMixtures' / (module + '.lean')).read_text()
     name = original.rsplit('.', 1)[-1]
-    matches = list(re.finditer(r'^theorem ' + re.escape(name) + r'\b([\s\S]*?)\s*:=', text, re.M))
-    if len(matches) != 1:
-        raise ValueError((module, original, len(matches)))
-    return 'theorem ' + target + (' ' + context if context else '') + matches[0].group(1).rstrip()
+    sig = extract_signature(text, name)
+    return 'theorem ' + target + (' ' + context if context else '') + sig
 
 def generated():
     defs = (ROOT / 'YoungMixtures/Defs.lean').read_text()
-    common = '\nnamespace YoungMixturesChallenge\n\nopen YoungMixtures\nopen scoped BigOperators Classical\n\n'
+    johnson_defs = (ROOT / 'YoungMixtures/JohnsonDefs.lean').read_text()
+    johnson_defs = johnson_defs.replace('import YoungMixtures.Defs\n', '', 1)
+    common = '\nnamespace YoungMixturesChallenge\n\nopen YoungMixtures\nopen YoungMixtures.Johnson\nopen scoped BigOperators Classical\n\n'
     challenge = ('/-! Generated independent mathematical definitions and intentional target holes.\n'
-                 'Do not import Solution. -/\n' + defs + common)
-    solution = ('import YoungMixtures.Affine\n\n/-! Generated source proofs with identical target signatures.\n'
+                 'Do not import Solution. -/\n' + defs + '\n' + johnson_defs + common)
+    solution = ('import YoungMixtures.Affine\nimport YoungMixtures.JohnsonPositive\nimport YoungMixtures.JohnsonAutomorphisms\n\n/-! Generated source proofs with identical target signatures.\n'
                 'Do not import Challenge. These drafts have not been compiled. -/\n\nnoncomputable section\n' + common)
     for module, original, target, args, context in TARGETS:
         sig = header(module, original, target, context)
@@ -66,7 +112,7 @@ def generated():
         'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
         'enable_nanoda': True,
     }
-    audit = 'import YoungMixtures.Affine\nimport YoungMixtures.Solution\n\n'
+    audit = 'import YoungMixtures.JohnsonPositive\nimport YoungMixtures.JohnsonAutomorphisms\nimport YoungMixtures.Solution\n\n'
     audit += '/-! Prepared transitive axiom audit. Not executed. -/\n\n'
     for _, original, target, _, _ in TARGETS:
         audit += '#print axioms YoungMixtures.' + original + '\n'

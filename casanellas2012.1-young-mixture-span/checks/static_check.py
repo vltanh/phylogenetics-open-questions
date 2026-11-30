@@ -41,6 +41,9 @@ def main():
     spec = importlib.util.spec_from_file_location('sync_palomar', ROOT / 'lean/scripts/sync_palomar.py')
     sync = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(sync)
+    # Regression: theorem bodies must not be confused with named arguments.
+    sample = 'theorem probe (x : Fin (n := 3)) : f (K := ℝ) x = x := by rfl'
+    assert sync.extract_signature(sample, 'probe') == ' (x : Fin (n := 3)) : f (K := ℝ) x = x'
     for path, expected in sync.generated().items():
         assert path.read_text() == expected, f'Generated-file drift: {path}'
     palomar = ROOT / 'lean/palomar/YoungMixtures'
@@ -48,6 +51,14 @@ def main():
     assert re.findall(r'^import (.+)$', challenge, re.M) == ['Mathlib']
     holes = len(re.findall(r'\bsorry\b', challenge))
     assert holes == len(sync.TARGETS)
+    solution_text = (palomar / 'Solution.lean').read_text()
+    for module, original, target, args, context in sync.TARGETS:
+        expected = sync.header(module, original, target, context)[len('theorem '+target):]
+        assert sync.extract_signature(challenge, target) == expected
+        assert sync.extract_signature(solution_text, target) == expected
+    assert 'Pattern (I := I) color' in sync.extract_signature(solution_text, 'flag_realized')
+    assert 'Module.finrank K (mixtureSpan (I := Fin 3)' in sync.extract_signature(
+        solution_text, 'johnson_mixture_dimension')
     assert not re.search(r'\b(?:admit|axiom|unsafe|native_decide)\b', challenge)
     proof_files = sorted((ROOT / 'lean/YoungMixtures').glob('*.lean'))
     proof_files += [palomar / 'Solution.lean']
@@ -75,10 +86,17 @@ def main():
     pdf = (ROOT / 'docs/paper.pdf').read_bytes()
     assert pdf.startswith(b'%PDF-')
     pdf_hash = hashlib.sha256(pdf).hexdigest()
-    assert pdf_hash == 'bb86050d1fedf85825cfa8988bbcc83963d7960e696e28673a3e8bb651d9c012'
+    assert pdf_hash == '673b508968b833d11c7e96d1f9e06998c9a51c5f320b90871b90ab947ddd84f3'
     results = json.loads((ROOT / 'checks/results.json').read_text())
     assert results['status'] == 'passed' and len(results['cases']) == 24
     assert results['counts'] == {'orbit_words': 1070, 'inversion_coordinates': 46680, 'tree_coordinates': 46680, 'boundary_models': 407, 'positive_models': 650, 'interpolation_coordinates': 3920}
+    johnson = json.loads((ROOT / 'checks/johnson-results.json').read_text())
+    assert johnson['status'] == 'passed'
+    assert johnson['table_polynomials'] == 432 and johnson['inverse_product_entries'] == 225
+    assert johnson['counts'] == {'orbit_words': 34588, 'binary_tree_coordinates': 144,
+        'positive_models': 405, 'interpolation_coordinates': 1296}
+    assert metadata['status']['question_status'] == 'Partial'
+    assert all(r['claim_status'] == 'Claimed' for r in metadata['status']['main_results'])
     report = {'status': 'passed source checks; Lean not run',
         'proof_files_checked': len(proof_files), 'proof_and_wrapper_theorems': theorem_count,
         'challenge_targets': len(sync.TARGETS), 'intentional_challenge_holes': holes,

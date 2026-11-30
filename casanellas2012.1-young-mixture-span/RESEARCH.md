@@ -1,6 +1,6 @@
 # Research record — casanellas2012.1
 
-Date: 2026-11-29. Scope: mathematical/source review and complete uncompiled proof drafts.
+Date: 2026-11-29. **Question status: Partial. Family results: Claimed.** Scope: mathematical/source review and complete uncompiled proof drafts.
 
 ## Selection and duplicate audit
 
@@ -42,12 +42,28 @@ Targeted primary-source searches and comparison with these papers found no prior
 - For every permutation group, not merely Young groups, an explicit same-topology positive replacement for each nonnegative stochastic model: smooth root and edges with one epsilon, then use `e+2 ≤ 2n` Lagrange evaluations.
 - Equality for the real strictly positive span and its signed affine hull.
 
+## Johnson extension: Claimed family result
+
+Reopening the literal question confirmed that the original Young theorem was a **Partial** answer to the all-group classification. We then examined the natural `S_m` action on two-subsets. The new result settles its three-taxon mixture space for every `m ≥ 6`: fixed-space dimension 16, all-tree mixture dimension 15, a complete eight-term additional equation, and an explicit 15-star reconstruction algorithm. The exact count matrix is derived by partitioning actual hidden pairs into internal, mixed and outside pairs. Its inverse is certified by a polynomial identity valid for all `m`, not inferred from finite numeric ranks.
+
+The action is 2-closed, proved through reconstruction of ground-point stars. This classical fact is not claimed as new. It shows that the new obstruction cannot be dismissed as the already known A4/S4 equality of edge parameter spaces. Positive stochastic parameters have the same 15-dimensional span; signed affine mixtures are its mass-one slice. The normalized tensor `1 + triangle-orbit indicator` is strictly positive, invariant and outside that span.
+
+Additional primary-source screening:
+
+- **McBee and Penttila (2016), Remarks on Hadamard conjugation and combinatorial phylogenetics**, Australas. J. Combin. 66(2), 177–191, [publisher PDF](https://ajc.maths.uq.edu.au/pdf/66/ajc_v66_p177.pdf). The complete PDF was read, including Section 6. It establishes the association-scheme/Bose–Mesner framework for evolutionary models. It does not contain the Johnson 15/16 mixture-space calculation. That framework is credited.
+- **Ramras and Donovan (2011), The automorphism group of a Johnson graph**, SIAM J. Discrete Math. 25(1), 267–270, [DOI](https://doi.org/10.1137/090765596). The Johnson automorphism theorem is prior context. Our self-contained two-subset proof is included solely to establish that the counterexample action is 2-closed.
+- Searches combining Johnson action/scheme, equivariant mixtures, association-scheme phylogenetic linear invariants and Krein parameters did not locate the new all-tree hyperplane theorem. This is a bounded novelty screen, not a certification that no prior result exists.
+
 All of these have complete matching Lean source proofs. No compilation has been run.
 
 ## Parked alternatives and remaining work
 
 The compatible-edge-ideal question `casanellas2011.1` was screened first. Its edge ideals use **thin, Schur-block flattenings in the invariant tensor space**; replacing these by ordinary flattening rank conditions would change the question. Ordinary tree tensor-network ideal generation is already in the literature, including Ye–Lim, *Tensor network ranks*, Corollary 8.9 ([author PDF](https://www.stat.uchicago.edu/~lekheng/work/tnr.pdf)), and Hoşten–Paul–Schmidt–Skurt, *Equations of Tree Tensor Network Varieties* ([arXiv:2608.19071](https://arxiv.org/html/2608.19071v1)). We did not package a rediscovery or claim to settle the equivariant sum-of-ideals problem.
 
-For the chosen question, a characterization of **all** permutation groups remains open here. We do not prove sufficiency of 2-closure or classify coherent configurations. We also do not characterize convex mixtures, optimize the number of components of an arbitrary invariant tensor, prove an efficient-in-`n` algorithm, or analyze statistical identifiability. The positive interpolation bound is per actual boundary model and keeps its topology fixed.
+For the chosen question, a characterization of **all** permutation groups remains open here. We disprove sufficiency of 2-closure, but do not characterize the additional conditions or classify coherent configurations. The Johnson result is restricted to three taxa; no all-taxon pruning theorem is claimed. We also do not characterize convex mixtures, optimize the number of components of an arbitrary invariant tensor, prove an efficient-in-`n` algorithm, or analyze statistical identifiability. The positive interpolation bound is per actual boundary model and keeps its topology fixed.
 
 The submission still requires Lean elaboration, a transitive axiom audit, Comparator/NanoDa execution, and independent human mathematical and novelty review. Those steps were deliberately not performed under the no-compilation instruction.
+
+## Packaging correction during the Johnson update
+
+Final source inspection found that the original target generator split theorem headers at the first `:=`, including named arguments inside binders. It was replaced by balanced-delimiter extraction. All 31 Challenge/Solution statements are regenerated from complete source headers and checked for exact agreement; explicit regression checks cover named arguments. The substantive mathematical proofs were unaffected. Lean compilation remains unexecuted.

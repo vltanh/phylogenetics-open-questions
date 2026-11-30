@@ -254,9 +254,90 @@ def twoTwoColor (b : Fin 4) : Fin 2 := if b.val < 2 then 0 else 1
 
 end YoungMixtures
 
+
+noncomputable section
+open scoped BigOperators Classical
+
+namespace YoungMixtures.Johnson
+
+abbrev State (α : Type) := {s : Finset α // s.card = 2}
+
+section States
+variable {α : Type} [Fintype α]
+
+def statePerm (g : Equiv.Perm α) : Equiv.Perm (State α) where
+  toFun s := ⟨s.val.map g.toEmbedding,by simpa using s.property⟩
+  invFun s := ⟨s.val.map g.symm.toEmbedding,by simpa using s.property⟩
+  left_inv s := by
+    apply Subtype.ext
+    ext a
+    simp
+  right_inv s := by
+    apply Subtype.ext
+    ext a
+    simp
+
+def statePermHom : Equiv.Perm α →* Equiv.Perm (State α) where
+  toFun := statePerm
+  map_one' := by ext s a; simp [statePerm]
+  map_mul' g h := by ext s a; simp [statePerm,Equiv.Perm.mul_apply]
+
+def group : Subgroup (Equiv.Perm (State α)) := statePermHom.range
+
+def overlap (a b : State α) : Fin 3 :=
+  ⟨(a.val ∩ b.val).card,by have h := Finset.card_le_card (Finset.inter_subset_left a.val b.val)
+                         have ha := a.property; omega⟩
+
+end States
+
+abbrev Ground (q : ℕ) := Fin 6 ⊕ Fin q
+abbrev JState (q : ℕ) := State (Ground q)
+
+def edge (q : ℕ) (a b : Fin 6) (h : a ≠ b) : JState q :=
+  ⟨{Sum.inl a,Sum.inl b},Finset.card_pair (by simpa using h)⟩
+
+instance jStateNonempty (q : ℕ) : Nonempty (JState q) := ⟨edge q 0 1 (by decide)⟩
+
+/-- All sixteen ordered three-edge incidence types, on six ground symbols. -/
+def representative (q : ℕ) : Fin 16 → Fin 3 → JState q :=
+  ![![edge q 0 1 (by decide), edge q 0 1 (by decide), edge q 0 1 (by decide)],
+    ![edge q 0 1 (by decide), edge q 0 1 (by decide), edge q 0 2 (by decide)],
+    ![edge q 0 1 (by decide), edge q 0 1 (by decide), edge q 2 3 (by decide)],
+    ![edge q 0 1 (by decide), edge q 0 2 (by decide), edge q 0 1 (by decide)],
+    ![edge q 0 1 (by decide), edge q 0 2 (by decide), edge q 0 2 (by decide)],
+    ![edge q 0 1 (by decide), edge q 0 2 (by decide), edge q 0 3 (by decide)],
+    ![edge q 0 1 (by decide), edge q 0 2 (by decide), edge q 1 2 (by decide)],
+    ![edge q 0 1 (by decide), edge q 0 2 (by decide), edge q 1 3 (by decide)],
+    ![edge q 0 1 (by decide), edge q 0 2 (by decide), edge q 2 3 (by decide)],
+    ![edge q 0 1 (by decide), edge q 0 2 (by decide), edge q 3 4 (by decide)],
+    ![edge q 0 1 (by decide), edge q 2 3 (by decide), edge q 0 1 (by decide)],
+    ![edge q 0 1 (by decide), edge q 2 3 (by decide), edge q 0 2 (by decide)],
+    ![edge q 0 1 (by decide), edge q 2 3 (by decide), edge q 0 4 (by decide)],
+    ![edge q 0 1 (by decide), edge q 2 3 (by decide), edge q 2 3 (by decide)],
+    ![edge q 0 1 (by decide), edge q 2 3 (by decide), edge q 2 4 (by decide)],
+    ![edge q 0 1 (by decide), edge q 2 3 (by decide), edge q 4 5 (by decide)]]
+
+/-- The eight-term relation in representative order. -/
+def weights : Fin 16 → ℤ := ![0,0,0,0,0,0,-1,1,1,-1,0,1,-1,0,-1,1]
+
+section Relation
+variable {K : Type} [Field K]
+
+/-- The complete additional linear equation, on eight of the sixteen orbits. -/
+def relation (q : ℕ) : Tensor (JState q) (Fin 3) K →ₗ[K] K where
+  toFun f := ∑ r, (weights r : K) * f (representative q r)
+  map_add' f g := by simp [mul_add,Finset.sum_add_distrib]
+  map_smul' c f := by
+    simp [Finset.mul_sum,mul_left_comm,mul_assoc]
+
+end Relation
+
+end YoungMixtures.Johnson
+
 namespace YoungMixturesChallenge
 
 open YoungMixtures
+open YoungMixtures.Johnson
 open scoped BigOperators Classical
 
 theorem pattern_eq_iff_young_orbit {B C I : Type} [Fintype B] [Fintype C] [Fintype I] (color : B → C) (w x : I → B) :
@@ -269,19 +350,23 @@ theorem invariant_iff_pattern_constant {B C I K : Type} [Fintype B] [Fintype C] 
       ∀ w x, pattern color w = pattern color x → p w = p x := by
   sorry
 
-theorem flag_atom_expansion {B C I K : Type} [Fintype B] [Fintype C] [Fintype I] [Field K] (color : B → C) (p : Pattern (I := by
+theorem flag_atom_expansion {B C I K : Type} [Fintype B] [Fintype C] [Fintype I] [Field K] (color : B → C) (p : Pattern (I := I) color) :
+    flag (K := K) color p = ∑ q ∈ Finset.univ.filter (fun q => p ≤ q), atom color q := by
   sorry
 
-theorem atom_from_flag {B C I K : Type} [Fintype B] [Fintype C] [Fintype I] [Field K] (color : B → C) (p : Pattern (I := by
+theorem atom_from_flag {B C I K : Type} [Fintype B] [Fintype C] [Fintype I] [Field K] (color : B → C) (p : Pattern (I := I) color) :
+    atom (K := K) color p = flag color p -
+      ∑ q ∈ Finset.univ.filter (fun q => p < q), atom color q := by
   sorry
 
 theorem atoms_linearIndependent {B C I K : Type} [Fintype B] [Fintype C] [Fintype I] [Field K] (color : B → C) :
-    LinearIndependent K (atom (K := by
+    LinearIndependent K (atom (K := K) (I := I) color) := by
   sorry
 
 theorem invariant_atom_expansion {B C I K : Type} [Fintype B] [Fintype C] [Fintype I] [Field K] (color : B → C) (f : Tensor B I K)
     (hf : TensorInvariant (youngGroup color) f)
-    (rep : Pattern (I := by
+    (rep : Pattern (I := I) color → (I → B)) (hrep : ∀ p, pattern color (rep p) = p) :
+    f = ∑ p, f (rep p) • atom color p := by
   sorry
 
 theorem distribution_invariant {B K : Type} [Fintype B] [CommSemiring K] {I : Type} (G : Subgroup (Equiv.Perm B))
@@ -294,14 +379,18 @@ theorem proper_edge_bound (T : Tree) (hT : T.Proper) :
     T.edgeCount + 2 ≤ 2 * Fintype.card T.Leaves := by
   sorry
 
-theorem flag_realized {B C I K : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] [Field K] [CharZero K] (color : B → C) (p : Pattern (I := by
+theorem flag_realized {B C I K : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] [Field K] [CharZero K] (color : B → C) (p : Pattern (I := I) color) :
+    ∃ (M : Model B I K (youngGroup color)) (a : K),
+      a ≠ 0 ∧ M.spectrum = a • flag color p := by
   sorry
 
-theorem flag_realized_nonnegative {B C I : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] (color : B → C) (p : Pattern (I := by
+theorem flag_realized_nonnegative {B C I : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] (color : B → C) (p : Pattern (I := I) color) :
+    ∃ (M : Model B I ℝ (youngGroup color)) (a : ℝ),
+      0 < a ∧ M.Nonnegative ∧ M.spectrum = a • flag color p := by
   sorry
 
 theorem young_mixtureSpan_eq_fixedSpace {B C I K : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] [Field K] [CharZero K] (color : B → C) :
-    mixtureSpan (I := by
+    mixtureSpan (I := I) (K := K) (youngGroup color) = fixedSpace (youngGroup color) := by
   sorry
 
 theorem mixtureSpan_membership {B C I K : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] [Field K] [CharZero K] (color : B → C) (f : Tensor B I K) :
@@ -310,7 +399,8 @@ theorem mixtureSpan_membership {B C I K : Type} [Fintype B] [Nonempty B] [Fintyp
   sorry
 
 theorem young_mixture_dimension {B C I K : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] [Field K] [CharZero K] (color : B → C) :
-    Module.finrank K (mixtureSpan (I := by
+    Module.finrank K (mixtureSpan (I := I) (K := K) (youngGroup color)) =
+      Fintype.card (Pattern (I := I) color) := by
   sorry
 
 theorem positive_model_representation {B I : Type} [Fintype B] [Nonempty B] [Fintype I] {G : Subgroup (Equiv.Perm B)}
@@ -322,11 +412,12 @@ theorem positive_model_representation {B I : Type} [Fintype B] [Nonempty B] [Fin
   sorry
 
 theorem young_positiveSpan_eq_fixedSpace {B C I : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] (color : B → C) :
-    positiveSpan (I := by
+    positiveSpan (I := I) (youngGroup color) = fixedSpace (youngGroup color) := by
   sorry
 
 theorem young_positive_dimension {B C I : Type} [Fintype B] [Nonempty B] [Fintype C] [Fintype I] [Nonempty I] (color : B → C) :
-    Module.finrank ℝ (positiveSpan (I := by
+    Module.finrank ℝ (positiveSpan (I := I) (youngGroup color)) =
+      Fintype.card (Pattern (I := I) color) := by
   sorry
 
 theorem distribution_total {B K : Type} [Fintype B] [CommSemiring K] {I : Type} [Fintype I] (T : Tree) (e : T.Leaves ≃ I)
@@ -341,11 +432,65 @@ theorem young_positive_affine {B C I : Type} [Fintype B] [Nonempty B]
   sorry
 
 theorem threeOne_mixtureSpan {I K : Type} [Fintype I] [Nonempty I] [Field K] [CharZero K] :
-    mixtureSpan (I := by
+    mixtureSpan (I := I) (K := K) (youngGroup threeOneColor) =
+      fixedSpace (youngGroup threeOneColor) := by
   sorry
 
 theorem twoTwo_mixtureSpan {I K : Type} [Fintype I] [Nonempty I] [Field K] [CharZero K] :
-    mixtureSpan (I := by
+    mixtureSpan (I := I) (K := K) (youngGroup twoTwoColor) =
+      fixedSpace (youngGroup twoTwoColor) := by
+  sorry
+
+theorem three_leaf_star {B K : Type} [Fintype B] [CommSemiring K] (G : Subgroup (Equiv.Perm B)) (T : Tree)
+    (hT : T.Proper) (hcard : Fintype.card T.Leaves = 3)
+    (θ : T.Params B K) (hθ : T.InvariantParams G θ) (c : K) :
+    ∃ A : T.Leaves → Matrix B B K,
+      (∀ l, MatrixInvariant G (A l)) ∧
+      ∀ x, T.distribution (Equiv.refl _) (fun _ => c) θ x = ∑ s, c * ∏ l, A l s (x l) := by
+  sorry
+
+theorem johnson_two_closed (q : ℕ) (σ : Equiv.Perm (JState q))
+    (hσ : ∀ a b, overlap (σ a) (σ b) = overlap a b) :
+    ∃ g : Equiv.Perm (Ground q), statePerm g = σ := by
+  sorry
+
+theorem johnson_pair_orbit_closed (q : ℕ) (σ : Equiv.Perm (JState q))
+    (hσ : ∀ a b : JState q, ∃ g ∈ group, g a = σ a ∧ g b = σ b) : σ ∈ group := by
+  sorry
+
+theorem johnson_membership {K : Type} [Field K] [CharZero K] (q : ℕ) (f : Tensor (JState q) (Fin 3) K) :
+    f ∈ mixtureSpan group ↔ TensorInvariant group f ∧ relation q f = 0 := by
+  sorry
+
+theorem johnson_fixed_dimension {K : Type} [Field K] [CharZero K] (q : ℕ) :
+    Module.finrank K (fixedSpace (I := Fin 3) (K := K) (group (α := Ground q))) = 16 := by
+  sorry
+
+theorem johnson_mixture_dimension {K : Type} [Field K] [CharZero K] (q : ℕ) :
+    Module.finrank K (mixtureSpan (I := Fin 3) (K := K) (group (α := Ground q))) = 15 := by
+  sorry
+
+theorem johnson_mixture_ne_fixed {K : Type} [Field K] [CharZero K] (q : ℕ) :
+    mixtureSpan (I := Fin 3) (K := K) (group (α := Ground q)) ≠ fixedSpace group := by
+  sorry
+
+theorem positive_probability_counterexample (q : ℕ) :
+    ∃ f : Tensor (JState q) (Fin 3) ℝ,
+      TensorInvariant group f ∧ (∀ x, 0 < f x) ∧ mass f = 1 ∧
+        f ∉ mixtureSpan group := by
+  sorry
+
+theorem johnson_positiveSpan_eq_mixtureSpan (q : ℕ) :
+    positiveSpan (I := Fin 3) (group (α := Ground q)) = mixtureSpan group := by
+  sorry
+
+theorem johnson_positive_dimension (q : ℕ) :
+    Module.finrank ℝ (positiveSpan (I := Fin 3) (group (α := Ground q))) = 15 := by
+  sorry
+
+theorem johnson_positive_affine (q : ℕ) (f : Tensor (JState q) (Fin 3) ℝ) :
+    PositiveAffineCombination group f ↔
+      TensorInvariant group f ∧ relation q f = 0 ∧ mass f = 1 := by
   sorry
 
 end YoungMixturesChallenge
