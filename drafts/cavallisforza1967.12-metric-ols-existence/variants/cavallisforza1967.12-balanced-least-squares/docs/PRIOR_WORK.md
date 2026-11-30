@@ -10,4 +10,4 @@
 
 Literature searches used combinations of "least squares", "negative branch lengths", "always", "some topology", "nonnegative", "polytomy", and the original authors. No full prior resolution was located. This is a novelty screening, not a guarantee of priority. The 1925 Yule questions were screened first; Reed & Hughes (2007), DOI 10.1186/1742-4684-4-12, already study post-cataclysm genus distributions, and the original finite-time fitting question requires more careful scope analysis. The 1967 candidate has a complete unrestricted-size mathematical argument.
 
-Status is Claimed for the mathematical resolution, not a claim of publication, novelty certification or completed Lean verification.
+Status is Claimed for the mathematical resolution. The pinned Lean build and local axiom audit cover all five abstract targets. The manuscript supplies the tree-model instantiation.

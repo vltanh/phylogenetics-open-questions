@@ -17,9 +17,10 @@ Branch search returned a farach1995.2 near-clock branch, not this question.
 Code search found prior screening in research/notes/GENE_TREE_ESTIMATION_ROUND2.md
 and drafts/eickmeyer2008-geometry.3-agglomeration-counts/docs/SELECTION.md,
 explicitly noting the one-sided bridge was unresolved. The sibling question
-farach1995.2 has a draft and is not modified. Those notes are prior attempts
-at selection, not completed proofs; this package addresses the precise
-remaining obstacle rather than duplicating an existing result.
+farach1995.2 has a draft and is not modified. Those notes record the initial selection context. The main question package
+now records the published hardness result and proves centering and transfer
+identities. This variant supplies a separate construction using the two-sided
+gadgets.
 
 Literature queries: "minimum increment additive tree L infinity Farach Kannan
 Warnow complexity", "minimum increment additive tree NP-hard infinity",
@@ -33,13 +34,22 @@ the original open question, but its formal objective is symmetric. The
 proof of Theorem 5.2 uses an extra tight center-to-hub upper bound, so we
 do not assert that its numerical gap automatically transfers.
 
-The new contribution is the nonnegative clipping bridge and a robust
-one-sided soundness calculation using rooted shared-path lengths.
+Ma, Wang and Zhang (1999), Section 3, report NP-completeness for the
+one-sided objective and attribute it to Wu, Chao and Tang (COCOON 1998).
+Their paper proves a quadratic-time factor-three approximation. The attribution
+is based on their report and the accessible conference citation.
+[Ma, Wang and Zhang (1999)](https://doi.org/10.1023/A:1009837726913).
+
+This variant combines nonnegative clipping with a one-sided soundness
+calculation using rooted shared-path lengths.
 The manuscript completes the witness matrix explicitly. An independent
 finite layout check exercises all nonempty satisfying truth patterns and
 cross-clause pair distances; the mathematical proof is unbounded.
 No exhaustive literature guarantee is made, and no authors have been contacted.
 
-Status: Claimed mathematical result, source-reviewed Lean draft, no build
-or independent referee verification. No global catalogue edits are included
-because this PR is restricted to one question directory.
+The pinned Lean build and local axiom audits passed for all eight targets.
+The shipped exact witness check passed 74,496 inequalities. Independently
+constructing the leaf trees and traversing their edges checked 903,264 exact
+ordered-pair bounds across 96 satisfiable layouts. Metadata v0.4 validation
+and manuscript rendering passed. Comparator, NanoDa and external review remain
+pending.

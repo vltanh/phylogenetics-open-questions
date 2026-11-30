@@ -1,3 +1,11 @@
-# Uncompiled Palomar draft
+# Breakpoint Center Lean project
 
-Run `lake update`, `lake exe cache get`, `lake build` and, if the Comparator executable is installed, run it with `palomar/BreakpointCenter/comparator.json`. The Challenge contains theorem holes by design; Solution contains draft proofs without `sorry`. None of these commands was executed. The exact scope is the finite-set lemmas, not the graph instantiation or runtime. Do not treat the package as accepted or verified by Palomar.
+Run `lake update`, `lake exe cache get`, and `lake build` from this directory.
+The project builds with its pinned Lean toolchain and Mathlib revision. The six
+finite-set theorems in `BreakpointCenter.Solution` depend only on `propext`,
+`Classical.choice`, and `Quot.sound`. The separate Challenge module contains
+the intended theorem placeholders.
+
+The graph construction, full algorithm, and runtime are proved in the
+[manuscript](../docs/paper.md). Comparator and NanoDa replay of the
+[configuration](palomar/BreakpointCenter/comparator.json) remain pending.

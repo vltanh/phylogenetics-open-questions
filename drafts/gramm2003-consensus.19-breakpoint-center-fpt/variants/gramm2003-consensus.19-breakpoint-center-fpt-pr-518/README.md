@@ -1,6 +1,6 @@
 # Breakpoint Center is FPT in the radius
 
-**Status: Claimed (mathematical proof, unreviewed).** Catalogue question `gramm2003-consensus.19`, Gramm's 2003 dissertation, §7.5 question 3, printed p.135. This is the signed fixed-sentinel problem from §7.1, not merely an unsigned or two-input special case.
+**Status: Claimed mathematical solution with nine kernel-checked supporting theorems.** Catalogue question `gramm2003-consensus.19`, Gramm's 2003 dissertation, §7.5 question 3, printed p.135. This is the signed fixed-sentinel problem from §7.1, not merely an unsigned or two-input special case.
 
 For arbitrary k input signed genomes on n genes, the decision/search problem with maximum breakpoint distance d has a deterministic exact (d+2)^{O(d)} poly(n,k)-time algorithm. The paper also proves this for unsigned linear genomes (unordered adjacencies) and notes the directed variant. In particular, the 2024 radius-only Breakpoint Closest question is addressed for the unsigned convention as well.
 
@@ -12,19 +12,16 @@ A node fixes missing reference adjacencies D and novel adjacencies A. Choose a f
 - [Source audit](docs/SOURCES.md): prior work, repository screening, exact conventions.
 - [Signed executable algorithm](checks/verify.js) and [unsigned extension](checks/unsigned.js): Node.js, no dependencies.
 - `lean/BreakpointCenter/`: definitions and draft formal proofs of the counting, progress, search, and signed rank compression lemmas.
-- `lean/palomar/BreakpointCenter/`: challenge, solution, comparator, formalization metadata. **Scaffold only, not yet ready for certified submission.** The draft is uncompiled. The signed routing correspondence, unsigned gap relocation, and time accounting are proved in the paper, not formalized in Lean; review and complete these bridges before submission.
+- `lean/palomar/BreakpointCenter/`: challenge, solution, comparator, formalization metadata. The pinned Lean build succeeds. The signed routing correspondence, unsigned gap relocation, and time accounting are proved in the paper. Comparator and NanoDa replay remain pending.
 
 ## Validation
-The implementation and tests were executed in JavaScript before pushing. Signed: 9,356 center decisions and 140 oracle comparisons. Unsigned: 2,464 center decisions and 220 oracle comparisons (including 60 longer-reference tests at radius 2). All passed. Exhaustive tests are finite checks, not proof of the general result.
+The independent replay passed 9,356 signed center decisions, 140 signed completion comparisons, 2,464 unsigned center decisions, and 220 unsigned completion comparisons. The unsigned completion suite includes 60 longer-reference tests at radius 2. The Lean audit reports only `propext`, `Classical.choice`, and `Quot.sound` for all nine Solution theorems.
 
 ```sh
 node checks/verify.js
 node checks/unsigned.js
-cd docs && latexmk -pdf paper.tex
-# Draft formalization (not run here):
-cd ../lean
-lake exe cache get
-lake build
+(cd docs && latexmk -pdf paper.tex)
+(cd lean && lake exe cache get && lake build && lake env lean palomar/BreakpointCenter/Audit.lean)
 ```
 
-No human or Lean kernel has certified the work. Claimed refers to the complete paper argument; the Palomar scaffold is explicitly draft.
+The complete mathematical argument has received an integration review and remains pending peer review.

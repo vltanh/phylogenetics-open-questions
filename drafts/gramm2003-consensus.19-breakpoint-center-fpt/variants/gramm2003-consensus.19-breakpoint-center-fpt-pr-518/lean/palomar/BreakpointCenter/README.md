@@ -1,5 +1,12 @@
-# Palomar draft
+# Breakpoint Center formalization
 
-Challenge and Solution expose identical statements in the same namespace. Challenge copies the definitions verbatim from the library. Solution imports the paper-aligned proof draft. Challenge placeholders are intentional. The solution has no explicit sorry, but has not been compiled or kernel checked. These statements cover the finite-set search and the signed compression lemmas, not the concrete genome routing correspondence, unsigned compression, or time-complexity accounting. Do not submit as a complete formalization until those bridges and checks are complete.
+Challenge and Solution expose the same nine theorem statements. Challenge
+contains the intended placeholders. The Solution theorems compile and
+depend only on `propext`, `Classical.choice`, and `Quot.sound`. They cover
+finite-set search given an exact completion oracle and signed rank
+compression. The [paper](../../../docs/paper.tex) proves the routing
+correspondence, unsigned compression, and runtime bounds.
 
-Run `lake build` from lean/ to check the library; run the Palomar comparator using comparator.json and the separate challenge/solution modules. Audit the listed theorems with `#print axioms`.
+From the Lean project root, run `lake build` and
+`lake env lean palomar/BreakpointCenter/Audit.lean`. Comparator and NanoDa
+replay of [comparator.json](comparator.json) remain pending.

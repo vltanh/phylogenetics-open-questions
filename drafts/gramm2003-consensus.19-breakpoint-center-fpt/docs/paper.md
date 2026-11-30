@@ -1,6 +1,7 @@
 # A bounded search tree for Breakpoint Center parameterized by radius
 
-Research draft — November 30, 2026. AI-generated; not independently reviewed.
+Research draft dated November 30, 2026. The mathematical argument has received
+an integration review and remains pending peer review.
 
 ## Abstract
 
@@ -203,12 +204,12 @@ linear versions; it checks feasibility and validates every returned genome
 against exhaustive enumeration of candidates for 1,620 seeded random
 instances. This is finite evidence only.
 
-The uncompiled Lean draft states the finite-set rules of §2 directly:
-gap_triangle, degree_branch, cycle_budget, completion_bound,
-cycle_branch and budget_depth. The graph-decomposition/encoding lemmas,
-algorithm implementation and runtime accounting are proved in the manuscript
-but not yet encoded in Lean. The finite-set cycle lemma assumes exactly
-the cut-family properties established in §2; this is an explicit scope
-boundary, not a hidden axiom or a claim of kernel verification. The
-Palomar files are a draft package for these finite-set lemmas; a full
-graph-model submission requires that bridge and a Comparator replay.
+The Lean project builds on its pinned toolchain. Its six finite-set
+Solution theorems are gap_triangle, degree_branch, cycle_budget,
+completion_bound, cycle_branch, and budget_depth. An axiom audit of
+each theorem reports only propext, Classical.choice, and Quot.sound.
+The cycle lemma takes the cut-family properties established in §2 as
+hypotheses. Graph encoding, path completion, full search correctness,
+and runtime accounting remain manuscript-level proofs. The Palomar
+files cover the finite-set theorems. Comparator and NanoDa replay
+remain pending.

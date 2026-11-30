@@ -1,15 +1,10 @@
-# Literature and repository audit (2026-11-30)
+# Literature and source audit
 
-## Selection
+Steel and Penny's §9.4, p. 168 asks how the two minima for a given tree grow with the number of leaves when the state space is bounded. The finite cherry bound applies to each target tree. Combined with the following published results, it gives uniform logarithmic growth for maximum parsimony and uniform linear growth for homoplasy-free identification. [Original question, p. 168](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/max_pass.pdf#page=6)
 
-Original catalogue row steel2006.3: Section 9.4, p. 168 of Steel and Penny (2006). At inspection, the row was marked open, with empty known/drafts/works fields. All five pages of the repository's pull requests (480 PRs, open and closed) were screened for steel2006 and related terms. No prior PR explicitly addressing steel2006.3 was found. Adjacent work on multistate recovery and score-two characters was not this question. The reference layout is the existing drafts/fischer2025-perfect.3-fixing-taxon-extremum directory.
+- Chai and Housworth construct a logarithmic number of binary characters that uniquely recover any given phylogeny by maximum parsimony. The publisher abstract states this explicitly, and Mike Steel's challenge page credits the solution. The manuscript cites the construction. [Publisher abstract](https://doi.org/10.1007/s11538-010-9579-3) · [Steel's challenge page](https://www.math.canterbury.ac.nz/~m.steel/challenges.shtml)
+- Semple and Steel prove the lower bound $\lceil(n-3)/(q-1)\rceil$ for convex characters with at most $q$ states. The $n-3$ binary internal splits give a matching linear-order upper bound at any fixed alphabet size. [Semple and Steel, Proposition 4.2](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/multi-state.pdf#page=6)
+- Bordewich and Semple prove exact equality with the lower bound for every binary tree of sufficient size at each fixed alphabet size. The threshold for $q=4$ is 13. [Bordewich and Semple, Theorems 1.1–1.2](https://www.math.canterbury.ac.nz/~c.semple/papers/BS15a.pdf#page=2)
+- Long and Wang's preprint reports thresholds 8 and 16 for $q=3$ and $q=5$. Li and Long's preprint gives an explicit $O(q\log q)$ upper bound on the threshold for $q\ge4$. [Long and Wang](https://arxiv.org/abs/2508.15533) · [Li and Long](https://arxiv.org/abs/2606.06905)
 
-## Published resolution
-
-- Chai & Housworth (2011), https://doi.org/10.1007/s11538-010-9579-3, PubMed https://pubmed.ncbi.nlm.nih.gov/20827512/ : constructive O(log n) binary characters, solving the adjacent conjecture. Mike Steel's challenge page https://www.math.canterbury.ac.nz/~m.steel/challenges.shtml independently credits this result. The author's linked preprint returned 502, so the article's full construction was not re-audited.
-- Semple & Steel (2002), https://doi.org/10.1006/aama.2001.0772 : convex character lower bound.
-- Bordewich & Semple (2015), https://doi.org/10.1137/130924469 : matching bound for every fixed alphabet and sufficiently large n, q=4 threshold 13. This settles the linear order and more.
-- Long & Wang (2025), https://arxiv.org/abs/2508.15533 : preprint reports 3/5-state thresholds.
-- Li & Long (2026), https://arxiv.org/abs/2606.06905 : preprint reports explicit O(q log q) threshold bound.
-
-Searches covered the question's authors, exact conjecture, minimal binary and r-state character sets, bounded-state convexity and parsimony lower bounds. Full original book chapter was not accessible; catalogue wording and original author's challenge page anchor the scope. No claim is made that the elementary swap/capacity refinement is new to all coding-theoretic or phylogenetic literature. The paper separates the published solution, directly proved finite inequalities and unformalized graph reduction. Exact small-tree n1, optimal logarithmic coefficient and sufficient robustness constructions are not claimed.
+The exact value of the maximum-parsimony minimum for an individual tree remains outside the growth-rate result.

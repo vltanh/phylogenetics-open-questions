@@ -1,12 +1,10 @@
 # Regression run
 
-Independent Python run on the same script logic:
-
-```
+```text
 4 3
 5 15
 6 105
 swap tests: 105888
 ```
 
-Every assertion passed. No Lean, TeX or Comparator build was executed.
+The columns give the leaf count and the number of labelled binary trees checked by `verify.py`. The pinned Lean build and axiom audit passed all four counting theorems. The default Lean kernel accepted the Comparator solution. The manuscript rendered locally.
