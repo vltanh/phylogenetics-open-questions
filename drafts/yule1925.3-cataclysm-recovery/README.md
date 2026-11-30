@@ -14,6 +14,19 @@ Let x be the odds (mean minus one) of a positive geometric genus-size law, p the
 
 The pinned Lean build and local axiom audit passed for four library theorems and their four Solution counterparts. The independent Challenge contains four intentional target holes. The manuscript supplies the stochastic-process and cohort-intensity derivations and coefficient extraction. Comparator and NanoDa validation are pending.
 
+## Canonical results and duplicate submissions
+
+The primary [geometric-mixture formula from #482](docs/paper.tex) covers Yule's finite-age model. [#483](variants/yule1925.3-post-cataclysm-law/) extends the generating function to arbitrary positive-integer initial size laws. [#485](variants/yule1925.3-catastrophe-recovery/) gives the unnormalized genus-count recurrence.
+
+| Duplicate | Common result | Retained checks and formulation |
+| --- | --- | --- |
+| [#486](variants/yule1925.3-genus-recovery-pgf/) | Finite-age geometric recovery from #482 | Six audited targets and 300 rational checks |
+| [#487](variants/yule1925.3-exact-recovery/) | Arbitrary initial law and forgetting bound from #483 | Six audited targets and 1,750 exact checks |
+| [#495](variants/yule1925.3-post-cataclysm-pgf/) | Direct generating function from #483 | Nine audited targets, an unshocked-baseline formulation, and an event contraction bound |
+| [#496](variants/yule1925.3-catastrophe-recovery-pr-496/) | Finite-age recovery and mixture bound from #482 | Four audited targets, 5,184 rational checks, and an explicit truncation bound |
+
+Each proof and its executable checks stay in its variant directory. The numbered PR archive preserves each submission's original files.
+
 ## Reproduction
 
 ```sh
