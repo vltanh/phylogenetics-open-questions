@@ -1,5 +1,9 @@
 # Optimal safety radius does not characterize balanced minimum evolution
 
+**Result status: Claimed.** The six-taxon counterexample is a claimed refutation of Conjecture 3.4.7, including a radius-1/2 criterion with a strict-metric unique winner differing from BME.
+
+This label records coverage of the catalogue question. The Lean source is reviewed and uncompiled; kernel acceptance, external expert review and Palomar submission remain pending.
+
 This directory addresses question `kleinman2012.1`: Conjecture 3.4.7 of
 [Kleinman's 2012 thesis](https://escholarship.org/uc/item/6cp9n3nj). The conjecture
 asks whether every BME-like linear criterion with optimal infinity-norm safety
