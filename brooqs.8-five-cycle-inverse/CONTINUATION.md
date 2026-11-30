@@ -14,3 +14,7 @@ python3 code/six_cycle.py examples/six_cycle.json
 ```
 
 Prior audits screened 402 remote refs and primary literature, including established full-CF identifiability. No earlier compressed six-cycle inverse was located, but priority remains subject to specialist review.
+
+## Later November 30 update — arbitrary positive d ≥ 7
+
+The preceding six-component checkpoint is superseded in scope by `docs/general_cycle.md`, which gives a universal exact inverse for every d≥7, together with the existing five-/six-component results. The new formula uses interior cyclic differences and a strictly positive coefficient of F[0,1]; it is rational for d≥8. The independent exact full-forward tests and 84,080 quartet-partition checks are in `checks/`. This covers the known-orientation **population** problem, not unknown-order noisy inference or unobservable hybrid-incoming lengths. The catalogue question remains Partial.

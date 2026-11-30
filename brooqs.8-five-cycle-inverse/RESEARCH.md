@@ -86,3 +86,11 @@ for all extra terms in F rather than incorrectly treating a principal five-row s
 BROOQS already establishes order and hybrid-component recovery from F in its stated regime.
 The finite order/zero certificates here are credited specializations supporting the numerical inverse,
 not a claim of new general topological identifiability.
+
+## November 30 universal-cycle derivation and remaining barrier
+
+A new universal quartet-cancellation lemma establishes an all-size formula for interior cyclic F differences. For d≥8 the compressed middle edges are invertible by consecutive difference ratios, and for d=7 one scalar quadratic has a unique stochastic root. In every d≥7 an ordinary F[0,1] entry then determines inheritance because its coefficient is a sum of nonnegative contributions with at least one strictly positive quartet. This avoids the invalid shortcut of treating a principal five-row submatrix of a larger F as a five-cycle F.
+
+The dated repository/PR and literature audits above are retained. Earlier full quartet-CF identifiability is prior art (Allman et al. 2024); BROOQS's topological work and spectral-order conjecture are likewise credited. This package's claimed original contribution is explicit parameter reconstruction from the compressed F statistic in the positive model.
+
+New numerical verification uses independent direct quartet enumeration, 729 d7 exhaustive rational cases, further exact parameter points through d20, and 84,080 independent quartet cancellation groups from both parental tree orders. The universal proof is a mathematical case-partition argument, **not** a finite-size generalization by extrapolation from examples. The universal counting lemma, NMSC graph reduction, and gene-tree Hoeffding corollary are not yet Lean kernel formalized. The broad unknown-order, noisy, structural-unidentifiability questions stay Partial.

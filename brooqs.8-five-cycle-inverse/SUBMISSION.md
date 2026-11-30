@@ -56,3 +56,26 @@ python3 lean/scripts/check_six_extension.py
 ```
 
 Then from `lean/`: `lake build`, `lake env lean scripts/AuditSix.lean`, and `lake env lake comparator --config=palomar/SixCycle/comparator.json`. **These Lean commands are instructions, not executed checks.** The NMSC reduction is a cited model prerequisite; the Lean draft proves algebraic six-contrast facts, not a full graph-to-stochastic-model reduction. External Palomar submission has not occurred.
+
+## Universal-cycle extension handoff (November 30)
+
+- Manuscript: `docs/general_cycle.md`; exact inverse: `code/general_cycle.py`
+- Complete independent rational checks: `checks/verify_general_cycles.py` and `checks/verify_aggregation.py`
+- Lean source: `lean/GeneralCycle/{Defs,Main}.lean`; 14 new source-level targets
+- Challenge and Solution: `lean/palomar/GeneralCycle/`
+- Comparator: `palomar/GeneralCycle/comparator.json`
+- Metadata: `palomar/GeneralCycle/formalization.yaml`
+- Static source audit: `lean/scripts/check_general_extension.py`, axiom script `lean/scripts/AuditGeneral.lean`
+
+Commands from the question directory:
+```sh
+python3 checks/verify_general_cycles.py
+python3 checks/verify_aggregation.py
+python3 lean/scripts/check_general_extension.py
+cd lean
+lake build
+lake env lean scripts/AuditGeneral.lean
+lake env lake comparator --config=palomar/GeneralCycle/comparator.json
+```
+
+**The first three are standalone checks; the Lean compilation/axiom audit/Comparator/NanoDa commands have not been run.** The general-cycle source proves algebraic components of the inverse; the universal quartet partition-count lemma and Hoeffding step are mathematical proofs in the paper but are not kernel-formalized. The three scoped packages jointly include **53** Palomar proof-draft targets. No Palomar submission or acceptance is claimed.
