@@ -1,0 +1,335 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\NN}{\mathbb N}
+\title{Sparse exact inference for SPIn symmetries:\\finite sampling guarantees and a marginal obstruction}
+\author{Research draft prepared for The-Anh Vu-Le\\\small OpenAI Codex-assisted mathematical and source review}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Question \texttt{spin.2} asks for statistical methods extending SPIn to larger
+taxon sets. We give an implementation that processes only observed nucleotide
+patterns and their global permutation orbits, for arbitrary taxon count. Its
+sequential evidence has an exact factorial formula and a finite-horizon
+first-crossing guarantee under explicitly defined finite probability laws.
+An independent conditional Monte Carlo option uses integer comparisons.
+We identify two limits: singleton orbits provide no evidence for this
+procedure, and a positive distribution can have every proper taxon marginal
+uniform while lying at exact total-variation distance $\eta/2$ from every
+SPIn symmetry class. This is \textbf{Partial} progress. General randomization
+and Dirichlet-mixture testing are established methods, and symmetry
+membership is not asserted to imply stochastic phylogenetic mixture
+membership. The Lean sources are reviewed, uncompiled drafts.
+\end{abstract}
+
+\section{Question, scope, and existing work}
+SPIn uses linear pattern equalities to compare nucleotide models without
+first estimating a tree \cite{spin}. The equivariant-model analysis of
+Casanellas, Fern\'andez-S\'anchez and Kedzierska supplies the global
+state-permutation description of these linear spaces \cite{spaces}.
+We use that description as established background.
+
+The object tested here is precisely
+\[
+ H_G=\{p:p(gx)=p(x)\text{ for all }g\in G,\ x\in\{A,C,G,T\}^n\},
+\]
+intersected with the probability simplex. A null phylogenetic model that
+implies these equalities is covered. Conversely, nonrejection does not
+certify branch-length realizability, the number of mixture components, a
+tree topology, or membership in a stochastic mixture convex hull.
+
+The four groups are $S_4$ for JC, the order-eight subgroup preserving the
+two transition pairs for K80, the Klein four-group for K81, and
+$\{1,(AT)(CG)\}$ for SSM. Their orbit sizes are at most 24, independently
+of $n$. The implementation computes the orbit of each observed pattern;
+it never builds a table with $4^n$ rows. Unequal orbit sizes, including
+constant patterns, are retained exactly.
+
+Dirichlet-mixture multinomial tests \cite{lindon}, finite randomization
+tests \cite{hemerik}, and evidence for group invariance \cite{koning}
+already provide the statistical foundations. We do not claim those
+methods as new. The contribution is their explicit sparse SPIn
+specialization, finite formal targets, executable interface, and the
+all-order marginal counterexample. Targeted searches found no earlier
+repository attempt at \texttt{spin.2}; the search record and boundaries
+are supplied separately. No exhaustive priority certification is claimed.
+
+\section{An explicit finite sampling experiment}
+Write the pattern alphabet as disjoint orbits indexed by a finite set
+$I$, with orbit $i$ represented by $\{1,\ldots,s_i\}$, where $s_i>0$.
+An observation is $(i,j)$. Let $c_{ij}$ count previous observations and
+$C_i=\sum_j c_{ij}$. Define the update factor
+\begin{equation}\label{eq:factor}
+ F(c;i,j)=\frac{s_i(c_{ij}+1)}{C_i+s_i}.
+\end{equation}
+Starting with $E_0=1$, multiply by this factor and increment $c_{ij}$
+after each observation.
+
+For every finite history $h$, choose arbitrary numbers $q_h(i)\geq0$
+with $\sum_iq_h(i)=1$. The next observation has probability
+\begin{equation}\label{eq:law}
+ K_h(i,j)=q_h(i)/s_i.
+\end{equation}
+Products of these displayed transition probabilities define the entire
+finite cylinder law. The orbit mass can depend on the complete past,
+including past orientations within orbits. No iid assumption is used in
+this section. Conditional orientation uniformity is the substantive null.
+
+\begin{theorem}[Finite mean and first crossing]\label{thm:finite}
+For the finite experiment \eqref{eq:law}, starting at any history, counts,
+and wealth $w\geq0$, the expected wealth after any additional $t$ steps
+is $w$. For $a>0$, let $R_t(h,c,w)$ be the probability that wealth is at
+least $a$ at some time from now through step $t$, including the present.
+Then $aR_t(h,c,w)\leq w$. In particular, starting from 1, rejection at
+the first crossing of $1/\alpha$ has probability at most $\alpha$ over
+every finite observation horizon.
+\end{theorem}
+\begin{proof}
+For each orbit,
+\[
+\sum_jF(c;i,j)=s_i(C_i+s_i)/(C_i+s_i)=s_i.
+\]
+Consequently $\sum_{i,j}K_h(i,j)F(c;i,j)=1$. Induction on $t$ proves
+the expectation assertion, using the actual cylinder probabilities.
+For the crossing bound, the recursion returns 1 immediately when
+$w\geq a$. Otherwise it averages the corresponding values after one
+transition. Apply the induction hypothesis to each successor wealth
+$wF(c;i,j)$, multiply by the nonnegative transition probability, and
+sum. The result is $w$. For zero further steps, the statement is
+$a\mathbf1_{\{w\geq a\}}\leq w$.
+\end{proof}
+
+\begin{theorem}[Closed form and update]\label{thm:closed}
+For a count vector within an orbit of size $s>0$, put
+\[
+ B_s(c)=\frac{s^{C}(s-1)!\prod_{j=1}^s c_j!}{(C+s-1)!},
+ \qquad C=\sum_jc_j.
+\]
+Then $B_s(0)=1$ and
+$B_s(c+e_j)=B_s(c)s(c_j+1)/(C+s)$.
+For every finite observation list starting from zero counts,
+\begin{equation}\label{eq:closed}
+ E=\prod_{i\in I} B_{s_i}(c_i).
+\end{equation}
+Unobserved orbits contribute exactly 1.
+\end{theorem}
+\begin{proof}
+The numerator acquires the factors $s$ and $c_j+1$, while the
+denominator acquires $C+s$. Only the observed orbit changes. Induction
+over the observation list proves \eqref{eq:closed}. This is the standard
+uniform-Dirichlet mixture likelihood ratio within each orbit; the proof
+here uses only factorials and finite products.
+\end{proof}
+
+\begin{theorem}[Singleton-orbit blindness]\label{thm:singleton}
+If no two observations in a finite list belong to the same orbit, then
+$E=1$ at every prefix, regardless of the observed orientation.
+\end{theorem}
+\begin{proof}
+Before each observation, all counts in its orbit are zero.
+Equation \eqref{eq:factor} is then $s_i/s_i=1$. Equivalently, all
+occupied factors in \eqref{eq:closed} have one count equal to 1 and are 1.
+\end{proof}
+This theorem is about the displayed procedure. It is not an impossibility
+claim about every test using full patterns. It explains why computational
+scalability alone cannot promise useful power when all patterns have
+different orbits. Power guarantees on biologically restricted alternatives
+remain an open part of \texttt{spin.2}.
+
+\section{Conditional sampling without a pattern table}
+This section assumes independent identically distributed sites in $H_G$.
+Conditional on the ordered orbit labels, the orientation of each site is
+independent and uniform in its orbit. Equivalently, conditional on orbit
+totals, each within-orbit count vector is multinomial with equal cell
+probabilities. This statement does \emph{not} extend to arbitrary adaptive
+$q_h$: later orbit labels could reveal earlier orientations.
+
+The likelihood-ratio deviance against unrestricted pattern probabilities is
+\[
+ D=2\sum_i\sum_{j:c_{ij}>0}c_{ij}\log\frac{s_ic_{ij}}{C_i}.
+\]
+With fixed orbit totals and sizes its ordering is exactly the ordering of
+the integer $\prod_{i,j:c_{ij}>0}c_{ij}^{c_{ij}}$. The program therefore
+simulates uniform orientations and compares integers, avoiding numerical
+tie ambiguity. For $B$ independent draws it returns
+$(1+\#\{b:D_b\geq D_{\rm obs}\})/(B+1)$.
+This is a random Monte Carlo p-value with finite-sample validity under the
+iid null, not an exact numerical evaluation of the full tail probability.
+The validity is the classical conditional Monte Carlo result
+\cite{hemerik}; its finite rank ingredient is included below.
+
+\begin{proposition}[Finite upper ranks]\label{thm:rank}
+For a finite index set $A$, any real scores $T_x$, and any nonnegative integer $k$,
+define $r_x=\#\{y:T_y\geq T_x\}$. Then
+$\#\{x:r_x\leq k\}\leq k$.
+\end{proposition}
+\begin{proof}
+If the set on the left is empty there is nothing to prove. Otherwise
+choose its member with smallest score. Every member has score at least
+that value, so the set has size at most the upper rank of this member,
+which is at most $k$. Ties are included, giving a conservative bound.
+\end{proof}
+
+The program reports both tests separately. Sequential rejection uses exact
+rational evidence and a rational threshold, while logarithms are diagnostic.
+Joint rejection claims across four models require an allocated error
+budget, for example $\alpha/4$ per model. Accepting the smallest
+nonrejected class is not asserted to be a consistent model selector.
+
+\section{A sharp obstruction to taxon-subset summaries}
+Give the letters $A,C,G,T$ their indicated order. Define
+\[
+ u=(1,1,-1,-1),\qquad v=(1,-1,-1,1),\qquad
+ h(x)=u(x_1)\prod_{i=2}^n v(x_i).
+\]
+For $n\geq1$ and $0<\eta<1$, set
+\begin{equation}\label{eq:p}
+ p_\eta(x)=4^{-n}(1+\eta h(x)),\qquad U(x)=4^{-n}.
+\end{equation}
+Under complementation $g=(AT)(CG)$, $u$ changes sign and $v$ does not.
+Both vectors sum to zero, and every entry is $\pm1$.
+
+\begin{theorem}[Every proper marginal is uniform]\label{thm:marginal}
+Summing \eqref{eq:p} over any nonempty list of $r$ coordinates gives the
+constant $4^r4^{-n}$. In particular, for distinct deleted coordinates this
+is the uniform marginal on the remaining $n-r$ taxa.
+\end{theorem}
+\begin{proof}
+Fix one coordinate $j$. The product defining $h$ factors as the
+corresponding letter contrast times a term independent of $x_j$.
+Its sum over $x_j$ is zero, so the sum of $p_\eta$ is $4\cdot4^{-n}$.
+Every further coordinate sum multiplies a constant by four. Induction
+proves the statement. The formal statement even allows repeated sums;
+the statistical interpretation uses distinct deleted coordinates.
+\end{proof}
+
+\begin{theorem}[Positive normalized alternative]\label{thm:positive}
+The function $p_\eta$ is strictly positive and sums to 1. Moreover
+$h(gx)=-h(x)$ and $p_\eta(gx)\neq p_\eta(x)$ for every pattern $x$.
+\end{theorem}
+\begin{proof}
+Since $|h(x)|=1$, the factor $1+\eta h(x)$ is strictly positive.
+Complementation is a bijection, and $h(gx)=-h(x)$, so $\sum_xh(x)=0$.
+The normalized constant term sums to 1. The last assertion follows from
+$\eta>0$ and $h(x)\in\{-1,1\}$.
+\end{proof}
+
+\begin{theorem}[Exact separation]\label{thm:tv}
+For $\eta\geq0$, $\TV(p_\eta,U)=\eta/2$. For every function $q$ with
+$q(gx)=q(x)$,
+$\TV(p_\eta,q)\geq\eta/2$, where the finite absolute-sum formula defines
+$\TV$ even if $q$ is not a probability law. Consequently the distance
+from $p_\eta$ to each of the four probability classes $H_G$ is exactly
+$\eta/2$.
+\end{theorem}
+\begin{proof}
+The difference from $U$ has absolute value $4^{-n}\eta$ at every pattern.
+For a complement-invariant $q$, the triangle inequality gives
+\[
+ 2\cdot4^{-n}\eta
+ =|p_\eta(x)-p_\eta(gx)|
+ \leq |p_\eta(x)-q(x)|+|p_\eta(gx)-q(gx)|.
+\]
+Sum over $x$ and use the complement bijection. The resulting lower bound
+is attained at $q=U$. Every listed group contains $g$, and $U$ belongs
+to every listed class.
+\end{proof}
+
+For $n\geq2$, this supplies arbitrarily large examples invisible to every
+proper population marginal, despite a fixed positive separation from
+the full symmetry class. Thus a proposed extension based solely on
+proper population-marginal tables cannot characterize all of $H_G$.
+This is a statement about those exact summary maps, not about the joint
+sampling fluctuations of overlapping estimated tables, and not a claim
+that the alternative belongs to any particular low-component model.
+
+\section{Implementation, formal targets, and remaining work}
+The command \texttt{python src/spin\_sparse.py alignment.fasta} accepts
+any positive number of taxa and nonempty aligned sites over A,C,G,T.
+For $L$ sites and $U_L$ distinct observed patterns, canonicalization costs
+$O(24nU_L)$ character operations per model, and $B$ null draws use
+$O(BL)$ sampled orientations. Storage depends on observed patterns and
+their at-most-24-member orbits, not $4^n$. These are operation counts;
+exact integer and rational bit costs grow with the alignment. Ambiguous
+letters and gaps are rejected explicitly rather than silently deleted.
+The package includes a 64-taxon example.
+
+All numbered results have corresponding explicit Lean proof drafts.
+Finite cylinder laws and first crossings are defined recursively from
+\eqref{eq:law}; the null conclusion is not assumed as a hypothesis.
+The DNA contrast and total-variation formulas use the actual $4^n$
+finite alphabet. The copied independent Challenge uses only Mathlib.
+
+\begin{center}\small
+\begin{tabular}{p{0.15\linewidth}p{0.78\linewidth}}
+\toprule
+Paper & Main Lean targets \\
+\midrule
+Theorem \ref{thm:finite} & \texttt{null\_transition\_total}, \texttt{null\_factor\_mean},
+\texttt{finite\_expected\_wealth}, \texttt{finite\_crossing\_bound} \\
+Theorem \ref{thm:closed} & \texttt{fiber\_evidence\_zero}, \texttt{fiber\_evidence\_update},
+\texttt{closed\_form\_from\_empty} \\
+Theorem \ref{thm:singleton} & \texttt{singleton\_orbit\_blindness} \\
+Proposition \ref{thm:rank} & \texttt{finite\_rank\_bound} \\
+Theorem \ref{thm:marginal} & \texttt{single\_deletion\_uniform}, \texttt{every\_proper\_marginal\_uniform} \\
+Theorem \ref{thm:positive} & \texttt{perturbed\_positive}, \texttt{perturbed\_normalized},
+\texttt{complement\_contrast}, \texttt{perturbed\_not\_symmetric} \\
+Theorem \ref{thm:tv} & \texttt{totalVariation\_to\_uniform}, \texttt{symmetry\_distance\_lower\_bound} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The group-to-phylogenetic-model interpretation is cited background; group
+cardinalities and the executable's canonicalization are checked independently
+in Python. The standard exchangeability wrapper for Monte Carlo testing is
+credited background, with its rank inequality formalized. Python execution
+has not been formally refined to Lean. No claim of computational efficiency
+at arbitrary bit precision is encoded as a Lean theorem.
+
+Exact checks cover the four actual groups, 19,530 adaptive finite paths,
+closed-form/sequential agreement, finite crossing probabilities, tied ranks,
+positive all-order contrasts and their marginals, and 64-taxon input.
+An independent coordinating-agent check covers additional SSM paths.
+Lean elaboration, kernel replay, axiom audit, Comparator and NanoDa have
+not been run. The proofs remain source-reviewed drafts; the package is
+prepared for Palomar validation and has not been submitted.
+
+Remaining work includes useful power/sample guarantees for realistic
+phylogenetic alternatives, missing-data observation mechanisms, calibrated
+class selection rather than rejection, comparison with SPIn's original
+selection criterion, and independent novelty and mathematical review.
+These limitations are why \texttt{spin.2} remains \textbf{Partial}.
+
+\begin{thebibliography}{9}
+\bibitem{spin} A.M. Kedzierska, M. Drton, R. Guig\'o and M. Casanellas.
+SPIn: Model Selection for Phylogenetic Mixtures via Linear Invariants.
+\emph{Molecular Biology and Evolution} 29 (2012), 929--937.
+\href{https://doi.org/10.1093/molbev/msr259}{doi:10.1093/molbev/msr259}.
+\bibitem{spaces} M. Casanellas, J. Fern\'andez-S\'anchez and A.M. Kedzierska.
+The space of phylogenetic mixtures for equivariant models.
+\emph{Algorithms for Molecular Biology} 7 (2012), 33.
+\href{https://doi.org/10.1186/1748-7188-7-33}{doi:10.1186/1748-7188-7-33}.
+\bibitem{lindon} M. Lindon and A. Malek.
+Anytime-Valid Inference for Multinomial Count Data.
+\emph{NeurIPS} 35 (2022), 2817--2831.
+\href{https://arxiv.org/abs/2011.03567}{arXiv:2011.03567}.
+\bibitem{hemerik} J. Hemerik and J. Goeman.
+Exact testing with random permutations.
+\emph{TEST} 27 (2018), 811--825.
+\href{https://doi.org/10.1007/s11749-017-0571-1}{doi:10.1007/s11749-017-0571-1}.
+\bibitem{koning} N.W. Koning.
+Measuring Evidence against Exchangeability and Group Invariance with E-values.
+\href{https://arxiv.org/abs/2310.01153v5}{arXiv:2310.01153v5} (2026 revision).
+\end{thebibliography}
+\end{document}
