@@ -6,8 +6,8 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\TV}{d_{\mathrm{TV}}}
-\title{Rooted and unrooted cherry counts:\\a strict Yule--PDA total-variation comparison}
-\author{Research draft directed by The-Anh Vu-Le\
+\title{\Large Rooted and unrooted cherry counts:\\a strict Yule--PDA total-variation comparison}
+\author{Research draft directed by The-Anh Vu-Le\\
 \small Prepared with OpenAI ChatGPT and parallel research agents}
 \date{November 29, 2026}
 \begin{document}
@@ -148,21 +148,22 @@ coupling construction in Lean.
 
 \section{Separating the two distances}
 \begin{lemma}\label{lem:span}
-If two probability distributions $p,q$ are supported in $[a,b]$ with $a<b$,
-then
+If $n\ge2$ and probability distributions $p,q$ are supported in
+$\{1,\ldots,\lfloor n/2\rfloor\}$, then
 \[
- |\mathbb E q-\mathbb E p|\le(b-a)\TV(p,q).
+ \mathbb E q-\mathbb E p\le(n/2-1)\TV(p,q).
 \]
 \end{lemma}
 \begin{proof}
-The signed mass $q-p$ sums to zero. Centering at $c=(a+b)/2$ therefore gives
+Put $a=1$ and $b=n/2$. The signed mass $q-p$ sums to zero.
+Centering at $c=(a+b)/2$ therefore gives
 \[
  |\mathbb E q-\mathbb E p|
  =\left|\sum_k(k-c)(q(k)-p(k))\right|
  \le\frac{b-a}{2}\sum_k|q(k)-p(k)|.
 \]
-The Lean target is the one-sided inequality needed below, with $a=1$ and
-$b=n/2$; swapping $p,q$ supplies the other side.
+Dropping the absolute value on the left gives the stated inequality, which
+is the exact Lean target. Swapping $p,q$ supplies the other side as well.
 \end{proof}
 
 Subtracting~\eqref{eq:means} and applying Lemma~\ref{lem:span} with

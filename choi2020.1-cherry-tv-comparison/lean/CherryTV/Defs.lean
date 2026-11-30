@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-! The index `k` denotes `k + 1` cherries. `rootY t` and `rootP t` have
 `t + 2` leaves; `unrootY t` and `unrootP t` have `t + 4` leaves.
 The four recurrences are the published cherry-count growth laws. -/
