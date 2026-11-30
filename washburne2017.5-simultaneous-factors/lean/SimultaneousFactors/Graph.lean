@@ -153,15 +153,17 @@ theorem graph_gap (R : Finset ι) (hR : R.Nonempty) :
       2 * (missingPairs G R : ℝ) / R.card := by
   have hu : (Finset.univ : Finset ι).Nonempty := hR.mono (Finset.subset_univ R)
   have hr : (R.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Finset.card_ne_zero.mpr hR)
-  have hn : (Fintype.card ι : ℝ) ≠ 0 := by
-    exact Nat.cast_ne_zero.mpr (by simpa using Finset.card_ne_zero.mpr hu)
   have hr1 : 1 ≤ R.card := Finset.card_pos.mpr hR
   have hp := congrArg (fun z : ℕ => (z : ℝ)) (pair_count G R)
   simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hr1, Nat.cast_one] at hp
   rw [star_scatter_identity _ _ _ (Finset.subset_univ R), graph_within G _ hu,
     graph_within G _ hR]
   simp only [Finset.card_univ, graphThreshold]
-  field_simp [hr, hn] <;> nlinarith [hp]
+  calc
+    _ = 2 * (R.card : ℝ) - 2 - 2 * directedEdges G R / R.card := by ring
+    _ = 2 * (missingPairs G R : ℝ) / R.card := by
+      field_simp [hr]
+      nlinarith [hp]
 
 theorem graph_threshold_iff (R : Finset ι) (hR : R.Nonempty) :
     graphThreshold G R.card ≤ starGain (graphFeatures G) Finset.univ R ↔ Clique G R := by
