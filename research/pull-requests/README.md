@@ -1,6 +1,6 @@
 # Pull request archive
 
-The [pull request index](pull-requests.tsv) records the original GitHub states and source revisions of PRs 1–523 and 526–563 as of November 30, 2026. It also records the merges of consolidation [PR #524](https://github.com/vltanh/phylogenetics-open-questions/pull/524) and [PR #525](https://github.com/vltanh/phylogenetics-open-questions/pull/525). The [question map](question-paths.tsv) gives the current package path for each PR contribution. Alternative versions of a package live together under the same question.
+The [pull request index](pull-requests.tsv) records the original GitHub states and source revisions of PRs 1–523 and 526–565 as of November 30, 2026. It also records the merges of consolidation [PR #524](https://github.com/vltanh/phylogenetics-open-questions/pull/524) and [PR #525](https://github.com/vltanh/phylogenetics-open-questions/pull/525). The [question map](question-paths.tsv) gives the current package path for each PR contribution. Alternative versions of a package live together under the same question.
 
 Live GitHub labels identify [duplicate contributions](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3ADuplicated) and [published resolutions](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3ALiterature). A literature-backed resolution also carries `Claimed`. Distinct proofs and executable checks can share a question directory.
 
