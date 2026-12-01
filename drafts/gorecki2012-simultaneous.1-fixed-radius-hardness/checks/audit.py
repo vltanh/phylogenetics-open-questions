@@ -59,13 +59,17 @@ def main():
     jsonschema.validate(meta, schema)
     assert {s['lean'] for s in meta['alignment']['statements']} == set(cfg['theorem_names'])
     assert meta['status']['sorry_count'] == meta['status']['sorry_in_definitions'] == 0
-    assert 'uncompiled' in meta['status']['scope'].lower()
+    assert 'kernel-checked' in meta['status']['scope'].lower()
+    verified = json.loads((ROOT / 'checks/verification.json').read_text())
+    assert verified['status'] == 'passed' and verified['original_target_axiom_audits'] == len(names)
+    assert verified['comparator']['lean_kernel'] == verified['comparator']['nanoda_kernel'] == 'accepted'
     assert (ROOT / 'lean/lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
     theorem_count = sum(len(re.findall(r'^theorem\s+', strip_comments(p.read_text()), re.M)) for p in sources)
     report = dict(status='pass', source_modules=len(sources), library_theorems=theorem_count,
                   exact_matching_targets=len(names), intentional_challenge_holes=len(names),
                   proof_admissions=0, definition_admissions=0, metadata_schema='official v0.4',
-                  compiled=False, kernel_verified=False, comparator_executed=False, nanoda_executed=False)
+                  compiles_in_this_static_check=False,
+                  recorded_verification=verified)
     print(json.dumps(report, indent=2))
 
 

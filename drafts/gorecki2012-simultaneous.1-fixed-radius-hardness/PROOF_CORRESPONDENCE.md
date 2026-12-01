@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-**Status: Claimed.** All entries below concern source-reviewed, uncompiled proofs. They are not kernel-verification results.
+**Status: Claimed.** The pinned full build, seventeen target axiom audits and both Comparator kernels pass. A complete project/Solution audit covers 367 declarations.
 
 | Paper statement | Lean target(s) | Exact scope |
 |---|---|---|
@@ -10,7 +10,7 @@
 | Lemma 3: NNI stability | `nni_cost_bound`, `within_cost_bound` | Literal quartet interchange modulo unordered isomorphism and root movement; bound `3(d+2ℓH)`, then radius `k` times that bound. |
 | Theorem 4: uniform optimum interval | `uncorrected_amplified_total`, `minimum_correction_interval` | Exact uncorrected endpoint; every corrected candidate gives the lower bound; unchanged candidate gives the upper bound. |
 | Theorem 4: permitted policy subsets | `allowed_minimum_interval` | Any allowed set contained in the NNI ball and containing the unchanged amplified forest. |
-| Theorem 5: threshold equivalence | `fixed_species_threshold`, `species_threshold_reduction`, `minimum_threshold` | Integer threshold, actual species trees and actual corrected gene forests; no minimum-existence assumption. |
+| Theorem 5: threshold equivalence | `fixed_species_threshold`, `species_threshold_reduction`, `minimum_threshold` | Integer threshold, actual species trees and actual corrected gene forests. The candidate-level targets need no minimum hypothesis; `minimum_threshold` takes an explicit `IsLeast` premise. |
 | Theorem 5: ceiling decoder | `exact_integer_decoder` | Exact `Int.ceil` identity for an explicitly specified least correction score. |
 | Theorem 5: optimizer preservation | `optimal_species_preserved`, `minimum_optimizer_preserved` | Every globally optimal corrected candidate's species tree minimizes the source integer score; no uniqueness assumption. |
 | Complexity proof: output size | `amplified_tip_count` | Sum of occurrence counts is exactly multiplied by `R=E+2`. |
@@ -31,4 +31,4 @@ The conventional correspondence between unordered leaf-labelled graph encodings 
 
 ## Exact submission targets
 
-`checks/prepare_submission.py` extracts each theorem declaration from its source and generates matching Challenge and Solution declarations. Challenge imports only the pure definitions. Solution imports the proved development and supplies the corresponding theorem. `--check` rejects source drift. The metadata alignment lists the same seventeen targets. Comparator permits only `propext`, `Quot.sound` and `Classical.choice`; its execution and actual axiom extraction have not been performed.
+`checks/prepare_submission.py` extracts each theorem declaration from its source and generates matching Challenge and Solution declarations. Challenge imports only the pure definitions. Solution imports the proved development and supplies the corresponding theorem. `--check` rejects source drift. The metadata alignment lists the same seventeen targets. Comparator permits only `propext`, `Quot.sound` and `Classical.choice`; both its Lean and NanoDa kernels accept all targets. The complete axiom audit permits the same three standard dependencies and finds no others. All 82 library theorem statements preserve the original mathematics: the sole header change explicitly types the optimizer conclusion's `S'` as `Species A`. The reserved definition name `local` is escaped, without changing its body. Proof repairs add missing parentheses around per-gene sum terms, update List API usage and resolve simplification/cast failures. No target is replaced by an easier theorem.

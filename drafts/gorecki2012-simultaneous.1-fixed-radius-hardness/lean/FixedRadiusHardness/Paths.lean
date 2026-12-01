@@ -41,7 +41,7 @@ theorem prefix_eq_of_length {p q : Path} (h : p <+: q)
     (hlen : p.length = q.length) : p = q := by
   rcases h with ⟨z,rfl⟩
   have hzlen : z.length = 0 := by simpa using hlen.symm
-  have hz : z = [] := List.length_eq_zero.mp hzlen
+  have hz : z = [] := List.length_eq_zero_iff.mp hzlen
   simp [hz]
 
 theorem lcp_common (z p q : Path) : lcp (z ++ p) (z ++ q) = z ++ lcp p q := by
@@ -90,8 +90,8 @@ theorem lcp_cycle (p q r : Path) : lcp p (lcp q r) = lcp r (lcp p q) := by
 theorem dup_comm (p q : Path) : dup p q = dup q p := by
   unfold dup; rw [lcp_comm p q]; simp [or_comm]
 
-theorem local_comm (d l : ℝ) (p q : Path) : local d l p q = local d l q p := by
-  unfold local loss
+theorem local_comm (d l : ℝ) (p q : Path) : «local» d l p q = «local» d l q p := by
+  unfold «local» loss
   rw [dup_comm p q, lcp_comm p q]
   ring
 
@@ -99,12 +99,15 @@ theorem dup_bounds (p q : Path) : 0 ≤ dup p q ∧ dup p q ≤ 1 := by
   unfold dup; split_ifs <;> norm_num
 
 theorem local_ancestor (d l : ℝ) {p q : Path} (h : p <+: q) :
-    local d l p q = d + l * ((q.length : ℝ) - p.length) := by
-  simp [local,loss,dup,lcp_of_prefix h] <;> ring
+    «local» d l p q = d + l * ((q.length : ℝ) - p.length) := by
+  have he : dup p q = 1 := by simp [dup,lcp_of_prefix h]
+  unfold «local» loss
+  rw [he,lcp_of_prefix h]
+  ring
 
 theorem local_bounds (d l : ℝ) (hd : 0 ≤ d) (hl : 0 ≤ l)
     (p q : Path) (H : ℕ) (hp : p.length ≤ H) (hq : q.length ≤ H) :
-    0 ≤ local d l p q ∧ local d l p q ≤ d + 2*l*H := by
+    0 ≤ «local» d l p q ∧ «local» d l p q ≤ d + 2*l*H := by
   have hpl := prefix_length (lcp_prefix_left p q)
   have hql := prefix_length (lcp_prefix_right p q)
   have hlen : (0 : ℝ) ≤ (lcp p q).length := by positivity
@@ -118,7 +121,7 @@ theorem local_bounds (d l : ℝ) (hd : 0 ≤ d) (hl : 0 ≤ l)
     have hhi : (p.length : ℝ)+q.length-2*(lcp p q).length ≤ 2*H := by linarith
     have hmul₀ := mul_nonneg hl hlo
     have hmul₁ := mul_le_mul_of_nonneg_left hhi hl
-    unfold local loss; rw [he]
+    unfold «local» loss; rw [he]
     constructor <;> nlinarith
   · have he : dup p q = 0 := by simp [dup,h]
     have hpne : lcp p q ≠ p := fun e => h (Or.inl e)
@@ -139,7 +142,7 @@ theorem local_bounds (d l : ℝ) (hd : 0 ≤ d) (hl : 0 ≤ l)
     have hhi : (p.length : ℝ)+q.length-2*(lcp p q).length-2 ≤ 2*H := by linarith
     have hmul₀ := mul_nonneg hl hlo
     have hmul₁ := mul_le_mul_of_nonneg_left hhi hl
-    unfold local loss; rw [he]
+    unfold «local» loss; rw [he]
     constructor <;> nlinarith
 
 variable {A : Type*}
@@ -205,10 +208,10 @@ theorem iso_refl (t : Tree A) : TreeIso t t := by
   | leaf a => exact .leaf a
   | fork a b ha hb => exact .fork ha hb
 
-theorem unitLocal_cast (p q : Path) : (unitLocal p q : ℝ) = local 1 1 p q := by
+theorem unitLocal_cast (p q : Path) : (unitLocal p q : ℝ) = «local» 1 1 p q := by
   by_cases h : lcp p q = p ∨ lcp p q = q
-  · simp [unitLocal,local,loss,dup,h] <;> ring
-  · simp [unitLocal,local,loss,dup,h] <;> ring
+  · simp [unitLocal,«local»,loss,dup,h] <;> ring
+  · simp [unitLocal,«local»,loss,dup,h] <;> ring
 
 theorem unitCost_cast (addr : A → Path) (t : Tree A) :
     (unitCost addr t : ℝ) = cost 1 1 addr t := by

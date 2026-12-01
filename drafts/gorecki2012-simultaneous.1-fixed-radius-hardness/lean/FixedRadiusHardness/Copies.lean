@@ -15,17 +15,18 @@ theorem outward_difference (a b c : Tree A)
   have hc := common_prefix ha hb
   have hbc : lca addr (.fork b c) = lca addr c := by
     simp only [lca,lcp_comm (lca addr b) (lca addr c),lcp_of_prefix hb]
-  have hw₁ : local d l (lca addr b) (lca addr c) =
+  have hw₁ : «local» d l (lca addr b) (lca addr c) =
       d+l*(((lca addr b).length : ℝ)-(lca addr c).length) := by
     rw [local_comm]; exact local_ancestor d l hb
-  have hw₂ : local d l (lca addr a) (lca addr c) =
+  have hw₂ : «local» d l (lca addr a) (lca addr c) =
       d+l*(((lca addr a).length : ℝ)-(lca addr c).length) := by
     rw [local_comm]; exact local_ancestor d l ha
-  have hw₃ : local d l (lcp (lca addr a) (lca addr b)) (lca addr c) =
+  have hw₃ : «local» d l (lcp (lca addr a) (lca addr b)) (lca addr c) =
       d+l*(((lcp (lca addr a) (lca addr b)).length : ℝ)-(lca addr c).length) := by
     rw [local_comm]; exact local_ancestor d l hc
-  simp only [cost,hbc,lca,hw₁,hw₂,hw₃]
-  unfold local loss
+  simp only [cost,hbc]
+  simp only [lca,hw₁,hw₂,hw₃]
+  unfold «local» loss
   ring
 
 theorem outward_nonnegative (hd : 0 ≤ d) (hl : 0 ≤ l) (a b c : Tree A)
@@ -80,9 +81,9 @@ theorem equal_lca_root_optimal (hd : 0 ≤ d) (hl : 0 ≤ l) (a b : Tree A)
   · have hx := bestRoot_attained d l addr (.fork a b)
     rcases hx with hx | hx
     · apply dominant_root_lower d l addr hd hl a b _ hx
-      rw [hm]; exact ⟨[],by simp⟩
+      exact ⟨[],by simp [hm]⟩
     · have h := dominant_root_lower d l addr hd hl b a
-        (by rw [hm]; exact ⟨[],by simp⟩) hx
+        (by exact ⟨[],by simp [hm]⟩) hx
       simpa only [cost_fork_comm d l addr b a] using h
 
 theorem copies_lca (t : Tree A) (n : ℕ) : lca addr (copies t n) = lca addr t := by
@@ -95,8 +96,11 @@ theorem copies_cost (t : Tree A) (n : ℕ) :
   induction n with
   | zero => simp [copies]
   | succ n ih =>
-    have hlc : local d l (lca addr t) (lca addr t) = d := by
-      simp [local,loss,dup,lcp_self] <;> ring
+    have hlc : «local» d l (lca addr t) (lca addr t) = d := by
+      have he : dup (lca addr t) (lca addr t) = 1 := by simp [dup,lcp_self]
+      unfold «local» loss
+      rw [he,lcp_self]
+      ring
     simp only [copies,cost,copies_lca,ih,hlc]
     push_cast
     ring

@@ -1,6 +1,6 @@
 # Fixed-radius gene-tree correction remains hard
 
-**Status: Claimed.** Proposed resolution of catalogue question `gorecki2012-simultaneous.1`, pending independent human review. Lean is source-reviewed and **uncompiled**.
+**Status: Claimed.** Proposed resolution of catalogue question `gorecki2012-simultaneous.1`, pending independent human review. The pinned Lean build, all seventeen target axiom audits and Comparator checks with both Lean and NanoDa kernels pass.
 
 For every fixed correction radius `k ≥ 0`, including `k = 1`, species-tree inference from unrooted multicopy gene trees remains NP-complete under unit duplication–loss cost when each gene tree may undergo at most `k` NNIs and then be rooted optimally. Every internal gene-tree edge may be eligible. Pure duplication has the same paper-level complexity consequence. Parameterization by correction radius alone is para-NP-hard.
 
@@ -34,6 +34,8 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`. Only this ques
 
 The independent checker passed 7,938 amplification instances, 24,606 explicit graph-edge rootings, 3,680 NNI comparisons, 18 radius-two states, 91,616 threshold/rounding cases and three complete positive-radius reductions. It includes repeated labels, missing species, zero costs and unequal rational weights. It scores graph rootings directly and does not invoke the amplification lemma to obtain its reference values.
 
-The draft contains no admitted library proofs or custom axioms. The separate Challenge deliberately contains target holes. Exact statement generation, the official v0.4 metadata schema and source-admission checks pass. No Lean elaboration, kernel verification, Comparator, NanoDa, actual axiom extraction, external submission or acceptance is claimed. Conventional complexity accounting and the published rooted NP-hardness theorem are stated separately from the finite Lean results.
+All 82 original library theorem statements retain their mathematical scope; one target now explicitly annotates `S' : Species A` so Lean can infer its domain. The reserved name `local` is escaped as `«local»`, and the independent targets disambiguate `Tree`. Definition bodies and all seventeen target names are preserved. An exhaustive audit of all 367 project/Solution declarations finds only `propext`, `Quot.sound` and `Classical.choice`. The separate Challenge contains seventeen intentional holes. Exact statement generation, the official v0.4 metadata schema and admission checks pass. See `checks/verification.json` for the recorded checks and `lean/scripts/FullAudit.lean` for the complete axiom audit.
+
+The 2012 primary source asks about the same per-gene correction and free-rooting model. A renewed source, literature and repository screen found no other answer to this fixed-radius question. The result remains **Claimed**. Conventional complexity accounting, the published rooted NP-hardness theorem and the pure-duplication consequence are stated separately from the finite Lean results. Specialist human review and external submission remain pending.
 
 Run the checks from this directory with `python3 checks/verify.py`, then `python3 checks/audit.py`. Rebuild the source archive with `python3 checks/package.py`.

@@ -23,7 +23,7 @@ def signature(t):
 
 def target_file(solution):
     imports = f'import {NS}.Main\n' if solution else f'import {NS}.Defs\n'
-    out = [imports, f'namespace {NS}Challenge\nopen {NS}\n']
+    out = [imports, f'namespace {NS}Challenge\nopen {NS}\nlocal notation \"Tree\" => {NS}.Tree\n']
     for i, t in enumerate(TARGETS):
         out.extend([f'\nsection Target{i}\n', t['context'], '\n', signature(t), ' := by\n  '])
         if solution:
@@ -39,7 +39,7 @@ def metadata():
     result = json.loads((ROOT / 'checks/metadata-base.json').read_text())
     result["alignment"] = {"namespace": NS + "Challenge", "statements": [
         dict(source=t["source"], lean=NS+"Challenge."+t["name"], module=NS+".Solution",
-             status="source-reviewed draft; uncompiled") for t in TARGETS]}
+             status="kernel-checked; Lean and NanoDa Comparator accepted") for t in TARGETS]}
     return result
 
 

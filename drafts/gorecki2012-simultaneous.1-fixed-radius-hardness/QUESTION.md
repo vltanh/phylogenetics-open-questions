@@ -1,6 +1,6 @@
 # Question selection and status
 
-**Result status: Claimed.** Proposed mathematical resolution in the original multicopy model; not independently human-reviewed or Lean-kernel-verified.
+**Result status: Claimed.** Proposed mathematical resolution in the original multicopy model; kernel-checked, with specialist human review pending.
 
 ## Original question
 
@@ -17,7 +17,7 @@ The original objective is a positive weighted sum of LCA duplications and losses
 
 It is a longstanding theoretical question with an attainable exact reduction and a high-impact outcome: NP-completeness for every fixed positive radius, exact score decoding and optimizer preservation. The new proof also supplies a reduction for radius zero, addressing the broader unrooted-complexity direction still identified in the 2020 primary literature.
 
-The repository catalogue and all 251 then-visible PR records were screened before starting this question. No prior attempt at this catalogue ID was found. Previously attempted questions about fixed-species reconciliation, species-NNI local search, leaf-removal correction or other GDL objectives were excluded as separate problems.
+The original investigation screened the then-visible PR records. The integration review on 2026-11-30 checked the current catalogue and canonical packages again; this is the only draft attached to this catalogue ID, and no duplicate fixed-radius amplification answer was found. Previously attempted questions about fixed-species reconciliation, species-NNI local search, leaf-removal correction or other GDL objectives were excluded as separate problems.
 
 ## Literature screen
 
@@ -25,10 +25,12 @@ The original 2012 article's full definitions and open-problem statement were rea
 
 The source hardness is [Ma–Li–Zhang (2000)](https://doi.org/10.1137/S0097539798343362), *From Gene Trees to Species Trees*. The publisher abstract confirms duplication/mutation-cost hardness; the 2012 and 2020 primary papers identify it as the rooted reconciliation hardness source. The full 2000 proof was not accessible in this bounded search and is treated as published background, not a newly audited proof.
 
-Targeted searches included `kNNIST hardness`, error-corrected gene duplication NP-completeness, unrooted duplication–loss species-tree hardness, and NNI correction complexity. No later fixed-positive-radius resolution was found. This is a bounded priority screen, not a guarantee of novelty or an author endorsement.
+The integration review re-read the cached original publisher PDF (SHA-256 `9690b903216e2ebb92a8edbf92e51642f34b53bb1f98d875a3a2bb35dad25e38`). Problem 2 on page 6 optimizes the species tree after per-gene NNI corrections and free edge rooting; the conclusion on page 8 identifies the conjectured hardness. Both positive original weights may be set to one. The weak-edge model permits all internal edges to be eligible.
+
+Targeted searches refreshed on 2026-11-30 included `kNNIST hardness`, error-corrected gene duplication NP-completeness, unrooted duplication–loss species-tree hardness, and NNI correction complexity. No later fixed-positive-radius resolution was found. This is a bounded priority screen, not a guarantee of novelty or an author endorsement.
 
 ## What is established and what remains
 
 Claimed: fixed-radius NP-completeness under unit DL cost; paper-level pure-duplication consequence; para-NP-hardness in radius; exact threshold, ceiling-decoder and optimizer transfer; preservation of the species set; robustness to bounded correction policies containing the unchanged tree.
 
-Not settled here: singly labelled input restrictions, approximation quality, useful combined parameters, or practical algorithms for constrained data. Formal compilation and specialist human review remain pending. These limitations do not change the scope of the claimed answer to the original multicopy hardness question.
+Not settled here: singly labelled input restrictions, approximation quality, useful combined parameters, or practical algorithms for constrained data. The pinned build, all seventeen target axiom audits, an exhaustive 367-declaration audit, and independent Comparator checks with Lean and NanoDa kernels pass. Specialist human review remains pending. These limitations do not change the scope of the claimed answer to the original multicopy hardness question.

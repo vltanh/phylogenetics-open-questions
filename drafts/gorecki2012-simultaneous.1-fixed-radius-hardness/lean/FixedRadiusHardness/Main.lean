@@ -11,6 +11,7 @@ theorem uncorrected_amplified_total (addr : A → Path) (F : Fin p → Tree A) (
   simp_rw [copy_root_identity 1 1 addr (by norm_num) (by norm_num)]
   simp [repetitions,offset,rootedTotal,Finset.sum_add_distrib,← Finset.mul_sum,
     nsmul_eq_mul,Nat.cast_add,Nat.cast_mul]
+  ring
 
 theorem amplified_tip_count (F : Fin p → Tree A) (k s : ℕ) :
     (∑ i, tips (amplified F k s i)) = repetitions p k s*(∑ i, tips (F i)) := by
@@ -31,8 +32,8 @@ theorem total_correction_bound [DecidableEq A] [Fintype A] (S : Species A)
     unrootedTotal (address S.tree) U ≤
       unrootedTotal (address S.tree) F+errorBudget p k (Fintype.card A) := by
   have hi (i : Fin p) := abs_le.mp (species_within_bound S (hc i))
-  have hl : (∑ i, bestRoot 1 1 (address S.tree) (F i) -
-      (k : ℝ)*nniBound (Fintype.card A)) ≤
+  have hl : (∑ i, (bestRoot 1 1 (address S.tree) (F i) -
+      (k : ℝ)*nniBound (Fintype.card A))) ≤
       ∑ i, bestRoot 1 1 (address S.tree) (U i) := by
     apply Finset.sum_le_sum
     intro i _
@@ -40,8 +41,8 @@ theorem total_correction_bound [DecidableEq A] [Fintype A] (S : Species A)
     rw [species_tips S] at h
     linarith
   have hu : (∑ i, bestRoot 1 1 (address S.tree) (U i)) ≤
-      ∑ i, bestRoot 1 1 (address S.tree) (F i) +
-        (k : ℝ)*nniBound (Fintype.card A) := by
+      ∑ i, (bestRoot 1 1 (address S.tree) (F i) +
+        (k : ℝ)*nniBound (Fintype.card A)) := by
     apply Finset.sum_le_sum
     intro i _
     have h := (hi i).2
@@ -50,7 +51,8 @@ theorem total_correction_bound [DecidableEq A] [Fintype A] (S : Species A)
   have hs : (∑ _i : Fin p, (k : ℝ)*nniBound (Fintype.card A)) =
       errorBudget p k (Fintype.card A) := by
     simp [errorBudget,nsmul_eq_mul,Nat.cast_mul,mul_assoc]
-  simpa only [unrootedTotal,Finset.sum_sub_distrib,Finset.sum_add_distrib,hs] using ⟨hl,hu⟩
+  have hpair := And.intro hl hu
+  simpa only [unrootedTotal,Finset.sum_sub_distrib,Finset.sum_add_distrib,hs] using hpair
 
 /-- Every corrected candidate lies above this lower bound; the uncorrected
 amplified forest realizes the displayed upper endpoint exactly. -/
@@ -131,7 +133,7 @@ theorem fixed_species_threshold [DecidableEq A] [Fintype A] (S : Species A)
     have hi' : (b : ℝ)+1 ≤ rootedTotal (address S.tree) F := by
       rw [← rootedScore_cast]
       exact_mod_cast hi
-    have hR : (0 : ℝ) ≤ repetitions p k (Fintype.card A) := by positivity
+    have hR : (0 : ℝ) ≤ repetitions p k (Fintype.card A) := Nat.cast_nonneg _
     have hm := mul_le_mul_of_nonneg_left hi' hR
     have he : (repetitions p k (Fintype.card A) : ℝ) =
         (errorBudget p k (Fintype.card A) : ℝ)+2 := by simp [repetitions]
@@ -142,7 +144,8 @@ theorem fixed_species_threshold [DecidableEq A] [Fintype A] (S : Species A)
     have hb' : rootedTotal (address S.tree) F ≤ (b : ℝ) := by
       rw [← rootedScore_cast]
       exact_mod_cast hb
-    exact add_le_add_right (mul_le_mul_of_nonneg_left hb' (by positivity)) _
+    have hm := mul_le_mul_of_nonneg_left hb' (Nat.cast_nonneg (repetitions p k (Fintype.card A)) : (0 : ℝ) ≤ _)
+    linarith
 
 theorem minimum_threshold [DecidableEq A] [Fintype A] (S : Species A)
     (F : Fin p → Tree A) (k : ℕ) (b : ℤ) (q : ℝ)
@@ -193,7 +196,7 @@ theorem minimum_optimizer_preserved [DecidableEq A] [Fintype A]
     (hq : ∀ S, IsLeast {x | ∃ U, Corrects k (amplified F k (Fintype.card A)) U ∧
       unrootedTotal (address S.tree) U = x} (q S))
     (S : Species A) (hopt : ∀ S', q S ≤ q S') :
-    ∀ S', rootedScore (address S.tree) F ≤ rootedScore (address S'.tree) F := by
+    ∀ S' : Species A, rootedScore (address S.tree) F ≤ rootedScore (address S'.tree) F := by
   intro S'
   apply (minimum_threshold S F k (rootedScore (address S'.tree) F) (q S) (hq S)).mp
   have hu := (minimum_correction_interval S' F k (q S') (hq S')).2

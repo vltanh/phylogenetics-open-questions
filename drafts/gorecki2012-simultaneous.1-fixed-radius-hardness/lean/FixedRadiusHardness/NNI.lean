@@ -28,8 +28,8 @@ theorem rootCostWith_match (t c c' : Tree A) (x B : ℝ)
 
 theorem tree_local_bounds (hd : 0 ≤ d) (hl : 0 ≤ l) (H : ℕ)
     (ha : ∀ a, (addr a).length ≤ H) (a b : Tree A) :
-    0 ≤ local d l (lca addr a) (lca addr b) ∧
-      local d l (lca addr a) (lca addr b) ≤ d+2*l*H :=
+    0 ≤ «local» d l (lca addr a) (lca addr b) ∧
+      «local» d l (lca addr a) (lca addr b) ≤ d+2*l*H :=
   local_bounds d l hd hl _ _ H (lca_length addr H ha a) (lca_length addr H ha b)
 
 theorem three_cost_bounds (hd : 0 ≤ d) (hl : 0 ≤ l) (H : ℕ)

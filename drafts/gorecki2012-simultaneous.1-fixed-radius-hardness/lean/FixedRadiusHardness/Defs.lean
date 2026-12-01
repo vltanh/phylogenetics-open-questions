@@ -54,12 +54,12 @@ def dup (p q : Path) : ℝ :=
 def loss (p q : Path) : ℝ :=
   (p.length : ℝ) + q.length - 2 * (lcp p q).length - 2 * (1 - dup p q)
 
-def local (d l : ℝ) (p q : Path) : ℝ := d * dup p q + l * loss p q
+def «local» (d l : ℝ) (p q : Path) : ℝ := d * dup p q + l * loss p q
 
 /-- Literal LCA duplication/loss score. The root has no extra stem loss. -/
 def cost (d l : ℝ) (addr : A → Path) : Tree A → ℝ
   | .leaf _ => 0
-  | .fork a b => cost d l addr a + cost d l addr b + local d l (lca addr a) (lca addr b)
+  | .fork a b => cost d l addr a + cost d l addr b + «local» d l (lca addr a) (lca addr b)
 
 def unitLocal (p q : Path) : ℤ :=
   (p.length : ℤ)+q.length-2*(lcp p q).length+

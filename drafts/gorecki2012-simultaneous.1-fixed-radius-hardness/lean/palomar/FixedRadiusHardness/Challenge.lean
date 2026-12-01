@@ -1,6 +1,7 @@
 import FixedRadiusHardness.Defs
 namespace FixedRadiusHardnessChallenge
 open FixedRadiusHardness
+local notation "Tree" => FixedRadiusHardness.Tree
 
 section Target0
 variable {A : Type*} (d l : ℝ) (addr : A → Path)
@@ -197,7 +198,7 @@ theorem minimum_optimizer_preserved [DecidableEq A] [Fintype A]
     (hq : ∀ S, IsLeast {x | ∃ U, Corrects k (amplified F k (Fintype.card A)) U ∧
       unrootedTotal (address S.tree) U = x} (q S))
     (S : Species A) (hopt : ∀ S', q S ≤ q S') :
-    ∀ S', rootedScore (address S.tree) F ≤ rootedScore (address S'.tree) F := by
+    ∀ S' : Species A, rootedScore (address S.tree) F ≤ rootedScore (address S'.tree) F := by
   sorry
 
 end Target16

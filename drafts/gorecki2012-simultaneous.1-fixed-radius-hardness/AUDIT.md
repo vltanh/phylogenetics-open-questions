@@ -1,6 +1,6 @@
 # Research and source audit
 
-**Status: Claimed.** Draft resolution of `gorecki2012-simultaneous.1`. Source review is not Lean elaboration or kernel verification.
+**Status: Claimed.** Draft resolution of `gorecki2012-simultaneous.1`. Source/model review, pinned compilation and independent kernel verification completed on 2026-11-30.
 
 ## Model and mathematical review
 
@@ -33,12 +33,16 @@ Species trees have two through five species. Tests include repeated labels, inco
 
 The 2012 and 2020 primary articles were opened and their model and complexity passages inspected. The 2000 SIAM publisher abstract was available; its full proof was not. A linked author-hosted PDF returned 404. The rooted hardness theorem is cited as external published background, supported by both later primary articles; it has not been reproduced or independently reverified here.
 
-All 251 then-visible repository PR records were screened before selecting this previously untouched catalogue ID. Searches for the original problem name and related fixed-radius hardness terminology did not identify a later resolution. Neither this bounded screen nor the source audit is an exhaustive novelty certificate. Original authors were not contacted.
+The original investigation screened the then-visible PR records; the integration review also checked the current catalogue and canonical packages and found no second draft for this question or duplicate fixed-radius construction. Searches for the original problem name and related fixed-radius hardness terminology did not identify a later resolution. Neither this bounded screen nor the source audit is an exhaustive novelty certificate. Original authors were not contacted.
 
 ## Formal and submission checks
 
 The source audit checks exact generated Challenge/Solution signatures, pure-definition Challenge imports, absence of `sorry`, `admit`, custom axioms and native evaluation in the library/Solution, the official v0.4 metadata schema, matching target alignment and pinned toolchain. Challenge holes are intentional. These static checks cannot detect all elaboration or tactic failures.
 
-Lean/Mathlib are pinned to `v4.37.0-rc1` with the reference manifest. No compilation, kernel verification, Comparator, NanoDa, actual axiom extraction, external Palomar submission or acceptance is claimed. Specialist human review remains pending.
+Lean/Mathlib are pinned to `v4.37.0-rc1` with the reference manifest. The full build and all seventeen configured target axiom audits pass. The independent Challenge imports only the pure definitions, and Comparator accepts all seventeen exported Solution targets with both the Lean and NanoDa kernels. The complete audit in `lean/scripts/FullAudit.lean` checks all 367 declarations from the imported project and Solution modules and finds only `propext`, `Quot.sound` and `Classical.choice`.
 
-Final static report: six modules, 82 library theorems, 17 exact targets and 17 intentional Challenge holes; no library/Solution admissions. All five PDF pages were rendered and visually inspected. No overfull boxes or undefined references remain. The deterministic archive builder checks every stored file byte against its source.
+All 82 library theorem statements were compared with the archived PR. The sole header difference explicitly annotates the optimizer conclusion's `S' : Species A`; it adds no mathematical assumption. The reserved name `local` is escaped as `«local»`, preserving the definition body and declaration name. A local notation resolves the Mathlib `Tree` collision in the independent targets. Remaining repairs concern List API usage, simplification order, natural-number casts, and parentheses around proof-local summands. No definition body or original target mathematics was weakened.
+
+The recorded checks are in `checks/verification.json`; the static report records those results without pretending to rerun compilation. The independent graph checker was rerun and reproduces every count above. The official v0.4 metadata schema and generated statements pass. The refreshed PDF and deterministic archive are checked separately. Specialist human review, external Palomar submission and acceptance remain pending.
+
+The refreshed five-page PDF was rendered and every page visually inspected. Its TeX log has no overfull boxes or undefined references. The deterministic archive builder verifies each stored file byte against its source.
