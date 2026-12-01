@@ -39,21 +39,18 @@ converse lift and layer correspondence are supplied here.
 
 ## Verification status
 
-The mathematics and Lean source have been reviewed within the AI agent team.
-**Lean is uncompiled.** No elaboration, kernel verification, executed axiom audit,
-Comparator/NanoDa result, human review, author endorsement, or Palomar acceptance
-is claimed. The main complexity theorem is a hand-proved corollary using Luks's
-published algorithms. The Lean targets cover the new graph/port/group-lift
-identities and layer bounds, not an executable or costed complexity-class proof.
-See [FORMAL_SCOPE.md](FORMAL_SCOPE.md) for the exact boundary.
+The pinned full Lean build and all 22 original target audits pass. Comparator accepts the independent Solution with both Lean and NanoDa kernels. Complete axiom audits cover 100 library declarations and 100 independent Solution declarations, with only `propext`, `Quot.sound` and `Classical.choice` as dependencies.
+
+All 34 original theorem headers and the comparator configuration are unchanged. The literal graph, port and layer definitions retain their original bodies. Repairs supply three finite/decision instances for transparent subtype aliases, make equivalence/subtype rewrites explicit, and pass the missing inequality to the reachability induction hypothesis. No target is weakened. The library and Solution contain no admissions or custom axioms; the independent Challenge retains its 22 intentional holes.
+
+The main complexity theorem is a hand-proved corollary using Luks's published algorithms. Lean covers the new graph/port/group-lift identities and layer bounds. Generator encoding, stage assembly, machine costs and the coset/counting consequences remain paper arguments. See [FORMAL_SCOPE.md](FORMAL_SCOPE.md) for the exact boundary.
 
 The reference backend enumerates groups for validation and is exponential. It
 is not advertised as the polynomial implementation. Against an independent
 literal permutation oracle, all 1,099 forward-ordered DAGs through five vertices,
 150 reachable anchored digraphs with possible cycles, 3,186 stage comparisons
 and 600 isomorphism pairs pass. A 1,000-leaf star tests unbounded outdegree.
-Final local review on 29 November 2026 checked all six PDF pages, the official
-metadata schema and the exact Challenge/Solution alignment. The submission
+Integration review on 1 December 2026 reran the exact checks, verified the original source conjecture and Luks background, validated the official v0.4 metadata schema and checked the exact Challenge/Solution alignment. The refreshed PDF was rendered and visually reviewed. The submission
 archive contains the final PDF and proof sources, with per-file checksums in
 `SOURCE_MANIFEST.json` and archive checksums in `SHA256SUMS`.
 
@@ -65,17 +62,17 @@ cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
 lake env lake comparator --config=palomar/BoundedIndegree/comparator.json
 ```
 
-The first three commands were run; the Lean and Comparator commands are future
-verification instructions. Dependencies match the Fischer reference layout:
+The Python checks, pinned Lean build, enforcing axiom audits and both Comparator kernels were run successfully. Dependencies match the Fischer reference layout:
 Lean/Mathlib `v4.37.0-rc1`, with the full dependency manifest pinned.
 
 ## Remaining work
 
 The source conjecture's mathematical scope is fully addressed by the draft.
-Specialist review, kernel replay, a practical permutation-group backend,
+Specialist review, a practical permutation-group backend,
 precise dependence on `d`, canonization and informative biological metrics
 remain. A targeted literature screen found no duplicate resolution, but priority
 is provisional; the group machinery is classical. See [RESEARCH.md](RESEARCH.md).

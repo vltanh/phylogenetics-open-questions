@@ -13,7 +13,7 @@ theorem reach_mono {m n : ℕ} (hmn : m ≤ n) {x : V}
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn
   induction k with
   | zero => simpa only [Nat.add_zero] using h
-  | succ k ih => exact reach_step ih
+  | succ k ih => exact reach_step (ih (by omega))
 
 theorem reach_preserved (f : V ≃ V) (hE : Preserves E f)
     (hL : ∀ x, L x ↔ L (f x)) (n : ℕ) (x : V) :

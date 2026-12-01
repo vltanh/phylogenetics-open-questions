@@ -68,8 +68,13 @@ argument for disconnected inputs is used.
 conjecture, including all finite leaf-labelled DAGs and reachable anchored
 digraphs, automorphism generators, witnesses, coset descriptions and counts.
 
-Still needed: independent specialist review and novelty assessment, Lean
-compilation and runtime axiom audit, Comparator/NanoDa validation, a practical
+Still needed: independent specialist review and novelty assessment, a practical
 generator-based implementation, precise dependence on d, and canonization.
 General unbounded indegree and more informative biological metrics remain
 outside this question's result. No external submission has been made.
+
+## Integration review, 1 December 2026
+
+The original 2014 PDF was read directly from the local paper library: its Section 4, page 5 conjectures polynomial isomorphism testing with globally bounded hybrid indegree and unrestricted tree outdegree. The literal port reduction addresses that scope. Luks's author-hosted paper was rechecked at Section 3.1, pp. 52–53 (Lemmas 3.1–3.3 and Problem 3); the full colour-automorphism algorithm, rather than only the bounded-total-degree corollary, is the required published background. Kirkpatrick et al., arXiv:1009.0909, Proposition 3.1, pp. 6–7 uses the female/male parent order; that linear-time special case does not establish the freely permutable-parent theorem here. Refreshed searches for the exact conjecture and bounded-indegree leaf-labelled DAG isomorphism found no complete published resolution in the sources examined. This is a bounded screen; the complete new answer remains Claimed.
+
+All 34 original theorem headers and the comparator configuration were compared against the immutable PR archive. The pinned build and all 22 target audits pass; both Comparator kernels accept the independent Solution. Full library and Solution audits each cover 100 declarations and find only standard dependencies. Exact reference/oracle checks were rerun. Generator algorithms, stage assembly, complexity accounting and coset/counting consequences remain explicit paper arguments.

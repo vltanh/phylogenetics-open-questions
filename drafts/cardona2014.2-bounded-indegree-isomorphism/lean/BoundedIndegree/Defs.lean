@@ -45,4 +45,20 @@ def LayerIncidence {V : Type u} (E : V → V → Prop) (A : V → Prop)
     (a : {v // A v}) (b : {v // NewVertex E A v}) : Prop :=
   E b.1 a.1
 
+
+-- Supply the finite and decision instances for the transparent subtype aliases.
+instance incidencePortFintype {A : Type u} {B : Type v} [Fintype A] [Fintype B]
+    (R : A → B → Prop) [DecidableRel R] : Fintype (IncidencePort R) :=
+  inferInstanceAs (Fintype {p : A × B // R p.1 p.2})
+
+instance newVertexDecidable {V : Type u} [Fintype V]
+    (E : V → V → Prop) [DecidableRel E] (A : V → Prop) [DecidablePred A] :
+    DecidablePred (NewVertex E A) := fun v =>
+  inferInstanceAs (Decidable (¬ A v ∧ ∃ a, A a ∧ E v a))
+
+instance layerIncidenceDecidable {V : Type u} [Fintype V]
+    (E : V → V → Prop) [DecidableRel E] (A : V → Prop) [DecidablePred A] :
+    DecidableRel (LayerIncidence E A) := fun a b =>
+  inferInstanceAs (Decidable (E b.1 a.1))
+
 end BoundedIndegree

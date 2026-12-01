@@ -47,6 +47,22 @@ def LayerIncidence {V : Type u} (E : V → V → Prop) (A : V → Prop)
     (a : {v // A v}) (b : {v // NewVertex E A v}) : Prop :=
   E b.1 a.1
 
+
+-- Supply the finite and decision instances for the transparent subtype aliases.
+instance incidencePortFintype {A : Type u} {B : Type v} [Fintype A] [Fintype B]
+    (R : A → B → Prop) [DecidableRel R] : Fintype (IncidencePort R) :=
+  inferInstanceAs (Fintype {p : A × B // R p.1 p.2})
+
+instance newVertexDecidable {V : Type u} [Fintype V]
+    (E : V → V → Prop) [DecidableRel E] (A : V → Prop) [DecidablePred A] :
+    DecidablePred (NewVertex E A) := fun v =>
+  inferInstanceAs (Decidable (¬ A v ∧ ∃ a, A a ∧ E v a))
+
+instance layerIncidenceDecidable {V : Type u} [Fintype V]
+    (E : V → V → Prop) [DecidableRel E] (A : V → Prop) [DecidablePred A] :
+    DecidableRel (LayerIncidence E A) := fun a b =>
+  inferInstanceAs (Decidable (E b.1 a.1))
+
 end BoundedIndegree
 
 namespace BoundedIndegree
@@ -136,7 +152,8 @@ def liftPorts (s : A ≃ A) (t : B ≃ B) (h : BipartitePreserves R s t) :
     IncidencePort R ≃ IncidencePort R where
   toFun x := ⟨(s (portSource x), t (portTarget x)), (h _ _).1 x.property⟩
   invFun y := ⟨(s.symm (portSource y), t.symm (portTarget y)),
-    (h _ _).2 (by simpa only [Equiv.apply_symm_apply] using y.property)⟩
+    (h _ _).2 (by simpa only [Equiv.apply_symm_apply] using
+      (show R (portSource y) (portTarget y) from y.property))⟩
   left_inv x := by
     apply Subtype.ext
     exact Prod.ext (s.symm_apply_apply _) (t.symm_apply_apply _)
@@ -187,7 +204,8 @@ theorem extension_exact (hcover : ∀ b, ∃ a, R a b)
   · rintro ⟨t, hR, hE⟩
     refine ⟨liftPorts s t hR, liftPorts_source s t hR,
       liftPorts_target s t hR, ?_⟩
-    simpa only [quotient_of_lift] using hE
+    rw [quotient_of_lift hcover s t hR]
+    exact hE
   · rintro ⟨p, hs, ht, hE⟩
     exact ⟨quotientEquiv portTarget (target_surjective hcover) p ht,
       quotient_preserves_incidence hcover s p hs ht, hE⟩
@@ -207,7 +225,7 @@ theorem reach_mono {m n : ℕ} (hmn : m ≤ n) {x : V}
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn
   induction k with
   | zero => simpa only [Nat.add_zero] using h
-  | succ k ih => exact reach_step ih
+  | succ k ih => exact reach_step (ih (by omega))
 
 theorem reach_preserved (f : V ≃ V) (hE : Preserves E f)
     (hL : ∀ x, L x ↔ L (f x)) (n : ℕ) (x : V) :
@@ -371,7 +389,7 @@ theorem layer_fiber_bound {V : Type u} [Fintype V]
     intro b c hbc
     apply Subtype.ext
     apply Subtype.ext
-    exact congrArg Subtype.val hbc
+    exact congrArg (fun x : {v : V // E v a.1} => x.1) hbc
   exact (Fintype.card_le_of_injective inject hi).trans h
 
 /-- Both old vertices and ports are retained in the permutation action. -/

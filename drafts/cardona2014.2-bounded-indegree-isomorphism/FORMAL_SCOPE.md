@@ -1,7 +1,6 @@
 # Exact paper-to-Lean scope
 
-The paper is **Claimed** as a resolution of `cardona2014.2`. The Lean files are
-source-reviewed drafts, not compiled or kernel-verified results.
+The paper is **Claimed** as a resolution of `cardona2014.2`. The pinned Lean build, all 22 original target audits and both Comparator kernels pass. The formal scope remains the structural lemmas listed below; the complete complexity theorem is a paper argument.
 
 | Paper claim | Exact draft source |
 |---|---|
@@ -48,3 +47,7 @@ The independent Challenge and Solution import only Mathlib. They copy the same
 definitions and supporting proofs literally. The Challenge replaces exactly 22
 selected theorem bodies with placeholders; no proof-defined definition relies
 on a selected placeholder. The Solution contains all source proofs.
+
+## Integration verification
+
+All 34 original theorem headers and the comparator configuration are unchanged. Three explicit finite/decision instances expose the existing finite subtype definitions to elaboration. Proof-only repairs concern equivalence/subtype rewrites and the reachability induction hypothesis. Complete library and independent Solution audits each inspect 100 declarations and find only `propext`, `Quot.sound` and `Classical.choice`. `scripts/Audit.lean` and `scripts/FullAudit.lean` execute these audits. No formal target was removed or weakened.

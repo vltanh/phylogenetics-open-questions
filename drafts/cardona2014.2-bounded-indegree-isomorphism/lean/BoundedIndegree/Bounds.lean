@@ -39,7 +39,7 @@ theorem layer_fiber_bound {V : Type u} [Fintype V]
     intro b c hbc
     apply Subtype.ext
     apply Subtype.ext
-    exact congrArg Subtype.val hbc
+    exact congrArg (fun x : {v : V // E v a.1} => x.1) hbc
   exact (Fintype.card_le_of_injective inject hi).trans h
 
 /-- Both old vertices and ports are retained in the permutation action. -/

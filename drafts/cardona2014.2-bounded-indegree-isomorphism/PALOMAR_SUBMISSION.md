@@ -1,10 +1,10 @@
 # Palomar handoff
 
-Status: **Claimed mathematical result; source-reviewed, uncompiled proof draft.**
+Status: **Claimed mathematical result; pinned build and both Comparator kernels passed.**
 No external submission has been made.
 
 - Repository: `https://github.com/vltanh/phylogenetics-open-questions`
-- Project path: `cardona2014.2-bounded-indegree-isomorphism/lean`
+- Project path: `drafts/cardona2014.2-bounded-indegree-isomorphism/lean`
 - Challenge module: `BoundedIndegree.Challenge`
 - Solution module: `BoundedIndegree.Solution`
 - Comparator: `palomar/BoundedIndegree/comparator.json`
@@ -16,8 +16,7 @@ The handoff follows the Fischer reference layout. The independent Challenge and
 Solution import only Mathlib. Run `python3 scripts/sync.py --check` from the Lean
 project to check exact definitions, theorem statements and source alignment.
 
-Before any acceptance claim, run the documented Lean build, enforcing axiom
-audit, Comparator and NanoDa checks. They have not been executed here. Review
+The documented pinned Lean build, all 22 original target audits, complete 100-declaration library and 100-declaration Solution audits, and both Comparator kernels pass. No external acceptance is claimed. Review
 `FORMAL_SCOPE.md`: the main complexity theorem is a hand-proved consequence of
 the formal structural lemmas and published group algorithms. The submission
 does not pretend to formalize Luks or machine-cost semantics.

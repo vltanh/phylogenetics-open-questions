@@ -1,6 +1,5 @@
-module
-public meta import Lean.Elab.Command
-import all BoundedIndegree.Solution
+import BoundedIndegree.Solution
+import Lean.Elab.Command
 
 open Lean Elab Command
 

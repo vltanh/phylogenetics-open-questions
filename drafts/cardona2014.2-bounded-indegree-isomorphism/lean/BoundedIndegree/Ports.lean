@@ -87,7 +87,8 @@ def liftPorts (s : A ≃ A) (t : B ≃ B) (h : BipartitePreserves R s t) :
     IncidencePort R ≃ IncidencePort R where
   toFun x := ⟨(s (portSource x), t (portTarget x)), (h _ _).1 x.property⟩
   invFun y := ⟨(s.symm (portSource y), t.symm (portTarget y)),
-    (h _ _).2 (by simpa only [Equiv.apply_symm_apply] using y.property)⟩
+    (h _ _).2 (by simpa only [Equiv.apply_symm_apply] using
+      (show R (portSource y) (portTarget y) from y.property))⟩
   left_inv x := by
     apply Subtype.ext
     exact Prod.ext (s.symm_apply_apply _) (t.symm_apply_apply _)
@@ -138,7 +139,8 @@ theorem extension_exact (hcover : ∀ b, ∃ a, R a b)
   · rintro ⟨t, hR, hE⟩
     refine ⟨liftPorts s t hR, liftPorts_source s t hR,
       liftPorts_target s t hR, ?_⟩
-    simpa only [quotient_of_lift] using hE
+    rw [quotient_of_lift hcover s t hR]
+    exact hE
   · rintro ⟨p, hs, ht, hE⟩
     exact ⟨quotientEquiv portTarget (target_surjective hcover) p ht,
       quotient_preserves_incidence hcover s p hs ht, hE⟩
