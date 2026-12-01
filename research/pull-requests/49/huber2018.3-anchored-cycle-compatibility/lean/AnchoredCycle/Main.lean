@@ -1,2 +1,0 @@
-import AnchoredCycle.NormalForm
-import AnchoredCycle.Obstruction

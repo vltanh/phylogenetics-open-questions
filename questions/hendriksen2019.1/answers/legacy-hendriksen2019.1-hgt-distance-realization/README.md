@@ -1,0 +1,11 @@
+# How many horizontal transfers can a tree distance hide?
+
+**Question:** [hendriksen2019.1](../../question.json) · **Answer:** legacy-hendriksen2019.1-hgt-distance-realization
+
+**Coverage:** complete · **Responsible legacy claimant:** The-Anh Vu-Le
+
+Yes. Lean checks an explicit quartet metric with 2k+2 nontrivial transfers for arbitrary k. The draft constructs arbitrarily many transfers at any positive additive tree metric, and rational displayed-tree enumeration checks the construction.
+
+[Preserved research payload](<payload/>) · [Original immutable location](https://github.com/vltanh/phylogenetics-open-questions/tree/91309e9b35fd394be8c7cc32707f13e91699ea13/drafts/hendriksen2019.1-hgt-distance-realization) · [Answer metadata](answer.json) · [Historical verification](VERIFICATION.md)
+
+This is an imported historical research contribution. Consult the preserved manuscript and original credits for actual authorship, AI assistance, theorem statements and proof details. The payload was moved without modifying its bytes; historical root-relative instructions may require the original pinned checkout.

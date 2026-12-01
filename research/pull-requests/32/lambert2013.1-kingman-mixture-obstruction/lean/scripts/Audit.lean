@@ -1,9 +1,0 @@
-import KingmanMixture.Solution
-
-#print axioms KingmanMixtureChallenge.insert_shift_totals
-#print axioms KingmanMixtureChallenge.nodeCov_strictly_negative
-#print axioms KingmanMixtureChallenge.sampled_pair_covariance_negative
-#print axioms KingmanMixtureChallenge.no_mixed_iid_moments
-#print axioms KingmanMixtureChallenge.mixture_cross_gap
-#print axioms KingmanMixtureChallenge.constant_mixing_attains_gap
-#print axioms KingmanMixtureChallenge.no_mixed_iid_moments_of_exponential_gaps

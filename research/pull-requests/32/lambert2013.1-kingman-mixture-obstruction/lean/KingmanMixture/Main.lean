@@ -1,1 +1,0 @@
-import KingmanMixture.Exponential

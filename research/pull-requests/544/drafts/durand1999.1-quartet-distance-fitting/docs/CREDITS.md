@@ -1,3 +1,0 @@
-# Credits
-
-Dannie Durand posed the distance-fitting question. Susko, Inagaki and Roger supplied an analytical negative answer for least squares. The project used OpenAI Codex to derive the quartet projection and its consequences, write the paper and Lean draft, and construct the separate exact arithmetic check. The primary literature search included the original chapter, the 2004 least-squares analysis, Buneman's quartet characterization, distance correction studies, and related repository papers on the safety radius of neighbor joining. The nearest-tree criterion and the neighbor-joining algorithm are distinct for more than four taxa.
