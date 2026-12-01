@@ -2,7 +2,7 @@
 
 **Question:** `kolbow2026.1` — expected quartet CF computation without repeated network copies and quartet reductions.
 
-**Status: Claimed**, as a draft mathematical algorithmic answer. Lean is **source-reviewed and uncompiled**; the exact formal boundary appears below and in the paper. No Palomar submission or acceptance is claimed.
+**Status: Claimed**, as a draft mathematical algorithmic answer. The pinned Lean build, all 19 target audits, and both Comparator kernels pass; the exact formal boundary appears below and in the paper. No Palomar submission or acceptance is claimed.
 
 ## Result
 
@@ -20,6 +20,7 @@ This is an arithmetic complexity and correctness result. The exact-rational Pyth
 - [Lean definitions](lean/SharedQuartet/Defs.lean), [complete proof source](lean/SharedQuartet/Main.lean).
 - [Independent Challenge](lean/palomar/SharedQuartet/Challenge.lean), [Solution](lean/palomar/SharedQuartet/Solution.lean), [Comparator configuration](lean/palomar/SharedQuartet/comparator.json), [metadata](lean/formalization.yaml).
 - [Verification record](VERIFICATION.md), [research and priority screen](RESEARCH.md), [Palomar instructions](PALOMAR.md).
+- [Checked source archive](submission/source.zip), [manifest](submission/manifest.json) and [rebuild script](checks/package.py).
 
 ## Run
 
@@ -34,11 +35,11 @@ Python uses only the standard library. Node numbers must be parent-before-child.
 
 ## Verification boundary
 
-The Lean draft proves the concrete finite parent-array recurrence, actual location-update descent and closure, local stochasticity, finite-depth stabilization, existence and uniqueness, exact V⁴ state count and the 4V⁴ continuation bound. It also proves finite first-pair clade persistence, complementary-pair split identity and the uniform-vector consequence of exchangeability. The independent Challenge has 19 literally matching targets and copied canonical definitions.
+The Lean development proves the concrete finite parent-array recurrence, actual location-update descent and closure, local stochasticity, finite-depth stabilization, existence and uniqueness, exact V⁴ state count and the 4V⁴ continuation bound. It also proves finite first-pair clade persistence, complementary-pair split identity and the uniform-vector consequence of exchangeability. The independent Challenge has 19 literally matching targets and copied canonical definitions.
 
 The paper separately derives the recurrence from the conventional NMSC population-edge construction. Continuous-time stochastic-process construction, process exchangeability, root suppression and commutation of incomparable population operations are not formalized as Lean probability theorems. The RAM cost interpretation and Python implementation are not formally verified or extracted. These are explicit boundaries, not assumptions asserting the desired result.
 
-No Lean elaboration, kernel replay, executable axiom audit, Comparator or NanoDa run was performed. There are no proof admissions or custom axioms in the library or Solution; the Challenge alone intentionally admits its 19 statements. Source checking is not kernel verification.
+All 34 original library theorem headers are unchanged. Definition bodies are unchanged, with four required `noncomputable` annotations. Proof repairs normalize finite indices, establish equality of continuation functions and update the strong-induction case name. All 19 independent targets pass the pinned build and actual axiom extraction; Comparator accepts the solution with both Lean and NanoDa kernels. The complete audit in `lean/scripts/FullAudit.lean` covers 286 project/Solution declarations and finds only `propext`, `Quot.sound` and `Classical.choice`. The Challenge alone has 19 intentional holes. `checks/verification.json` records the executed checks; the source checker validates structure without rerunning Lean.
 
 ## Prior work
 
@@ -46,4 +47,4 @@ General network CF computation, ancestral configurations, first-merger arguments
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI Codex prepared the mathematical draft, implementation, Lean source and package; a coordinating agent independently audited the schedule and derivation. No person has reviewed or endorsed the result. Apache-2.0, as in the repository license.
+The-Anh Vu-Le directed the research. OpenAI Codex prepared the mathematical draft, implementation, Lean source and package; a coordinating agent independently audited the schedule and derivation. Specialist human review remains pending. Apache-2.0, as in the repository license.

@@ -2,7 +2,7 @@
 
 **Question:** `kolbow2026.1`. **Result:** Claimed. **Submission:** prepared, not sent.
 
-## Immutable intake coordinates
+## Historical intake coordinates
 
 | Field | Value |
 | --- | --- |
@@ -13,8 +13,7 @@
 | Comparator configuration | `lean/palomar/SharedQuartet/comparator.json` |
 
 [Browse the isolated source](https://github.com/vltanh/phylogenetics-open-questions/tree/55b69b8e91eabb6fc2ab8b5f5b4639d880e27371) or download
-[source.zip](source.zip). The archive exactly reproduces the files at this source
-commit, with this question at repository root. It contains no unrelated historical
+[source.zip](source.zip). The historical link identifies the original PR source. The refreshed archive contains the current repaired and checked canonical package, with this question at repository root; its bytes are identified by `manifest.json`, not by the historical commit. It contains no unrelated historical
 Lean projects. The ordinary review PR adds only the enclosing question directory.
 
 The [manifest](manifest.json) binds the archive, source tree, dependencies, paper,
@@ -31,10 +30,10 @@ The paper was rendered and visually reviewed. The independent Challenge has
 The Challenge alone intentionally contains admissions; the proof library and
 Solution do not. See [verification.json](verification.json) for the recorded checks.
 
-**Lean was not compiled.** Kernel replay, runtime axiom inspection, Comparator,
-NanoDa, and external submission remain pending. Source review is not kernel
-verification. The concrete finite recurrence, descent, stochasticity, stabilization, uniqueness and state/continuation counts are source-reviewed. Continuous-time NMSC interpretation, exchangeability, scheduling, root suppression, Python refinement and RAM costs remain explicit paper arguments.
+The pinned full build and all 19 original target axiom audits pass. Both Lean and NanoDa Comparator kernels accept the solution. A complete audit covers 286 project/Solution declarations and finds only standard dependencies. The concrete finite recurrence, descent, stochasticity, stabilization, uniqueness and state/continuation counts are kernel-checked. Specialist human review and external submission remain pending. Continuous-time NMSC interpretation, exchangeability, scheduling, root suppression, Python refinement and RAM costs remain explicit paper arguments.
 
 For a later submission, use the immutable coordinates above in Palomar's intake.
 Its protected workflow performs the required build, comparison, and independent
 kernel verification. No external submission or acceptance is asserted here.
+
+Rebuild this delivery wrapper from the question root with `python3 checks/package.py`. The source archive excludes the wrapper and dependency/build caches; all stored bytes are checked against their source files.

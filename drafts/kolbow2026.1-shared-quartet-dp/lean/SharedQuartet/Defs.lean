@@ -10,7 +10,7 @@ open scoped BigOperators
 abbrev State := Fin 4 → ℕ
 abbrev Vector := Fin 3 → ℝ
 
-def uniform : Vector := fun _ => 1 / 3
+noncomputable def uniform : Vector := fun _ => 1 / 3
 def basis (k : Fin 3) : Vector := fun j => if j = k then 1 else 0
 def stochastic (p : Vector) : Prop :=
   (∀ k, 0 ≤ p k) ∧ p 0 + p 1 + p 2 = 1
@@ -78,7 +78,7 @@ inductive Step where
   | pair (z : ℝ) (k : Fin 3) (a : State)
   | hybrid (g r z w : ℝ) (k : Fin 3) (a b c d : State)
 
-def stepValue (st : Step) (F : State → Vector) : Vector := fun k =>
+noncomputable def stepValue (st : Step) (F : State → Vector) : Vector := fun k =>
   match st with
   | .stop => uniform k
   | .unary a => F a k
@@ -139,11 +139,11 @@ def rawStep (net : ℕ → Parents) (s : State) : Step :=
         (moveTwo s (leader s) (second s) p q)
         (moveTwo s (leader s) (second s) q p)
 
-def eval (net : ℕ → Parents) : ℕ → State → Vector
+noncomputable def eval (net : ℕ → Parents) : ℕ → State → Vector
   | 0, _ => uniform
   | n+1, s => stepValue (rawStep net s) (eval net n)
 
-def solved (net : ℕ → Parents) (s : State) : Vector := eval net (height s + 1) s
+noncomputable def solved (net : ℕ → Parents) (s : State) : Vector := eval net (height s + 1) s
 
 def satisfies (net : ℕ → Parents) (F : State → Vector) : Prop :=
   ∀ s, F s = stepValue (rawStep net s) F

@@ -14,7 +14,7 @@ copied = challenge.split('-- BEGIN SHARED DEFINITIONS\n', 1)[1].split('\n-- END 
 assert shared == copied, 'Challenge definitions differ from canonical definitions'
 for target in targets:
     name = target['name']
-    pattern = r'^theorem ' + name + r'\b[\s\S]*? := by'
+    pattern = r'^theorem ' + name + r'\b[\s\S]*? :='
     headers = [re.search(pattern, text, re.M).group(0) for text in (main, challenge, solution)]
     assert len(set(headers)) == 1, ('signature mismatch', name)
     assert 'exact SharedQuartet.' + name + ' ' + target['arguments'] in solution
@@ -31,4 +31,5 @@ config = json.loads((ROOT/'palomar/SharedQuartet/comparator.json').read_text())
 assert config['theorem_names'] == ['SharedQuartetChallenge.' + x['name'] for x in targets]
 print(json.dumps({'target_count': len(targets), 'challenge_lines': len(challenge.splitlines()),
                   'canonical_definitions': 'match', 'literal_signatures': 'match',
-                  'static_admission_scan': 'pass', 'lean_compiled': False}, indent=2))
+                  'static_admission_scan': 'pass', 'compiles_in_this_static_check': False,
+                  'recorded_verification': json.loads((ROOT.parent/'checks/verification.json').read_text())}, indent=2))

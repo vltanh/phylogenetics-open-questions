@@ -19,9 +19,15 @@ theorem basis_stochastic (k : Fin 3) : stochastic (basis k) := by
 
 theorem exchangeable_uniform (p : Vector) (h : stochastic p)
     (h01 : p 0 = p 1) (h12 : p 1 = p 2) : p = uniform := by
-  funext k
   have hs := h.2
-  fin_cases k <;> simp only [uniform] <;> linarith
+  have h0 : p 0 = 1 / 3 := by linarith
+  have h1 : p 1 = 1 / 3 := by linarith
+  have h2 : p 2 = 1 / 3 := by linarith
+  funext k
+  fin_cases k
+  · exact h0
+  · exact h1
+  · exact h2
 
 theorem disjoint_pairs_same_split (a b c d : Fin 4)
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
@@ -38,7 +44,19 @@ theorem completed_pair_remains_clade (a b : Fin 4) (t : GeneTree)
   | right h v ih => exact Or.inr (Or.inr ih)
 
 theorem le_leader (s : State) (i : Fin 4) : s i ≤ top s := by
-  fin_cases i <;> simp only [top, leader] <;> split_ifs <;> omega
+  fin_cases i
+  · change s 0 ≤ top s
+    simp only [top, leader]
+    split_ifs <;> omega
+  · change s 1 ≤ top s
+    simp only [top, leader]
+    split_ifs <;> omega
+  · change s 2 ≤ top s
+    simp only [top, leader]
+    split_ifs <;> omega
+  · change s 3 ≤ top s
+    simp only [top, leader]
+    split_ifs <;> omega
 
 theorem second_value (s : State) : s (second s) = top s := by
   simp only [second]
@@ -239,11 +257,22 @@ theorem step_ext (s : State) (st : Step) (hl : ChildrenLower s st)
     stepValue st F = stepValue st G := by
   cases st with
   | stop => rfl
-  | unary a => simp only [stepValue, h a hl]
-  | binary g a b => simp only [stepValue, h a hl.1, h b hl.2]
-  | pair z k a => simp only [stepValue, h a hl]
-  | hybrid g r z w k a b c d =>
-      simp only [stepValue, h a hl.1, h b hl.2.1, h c hl.2.2.1, h d hl.2.2.2]
+  | unary a => exact h a hl
+  | binary g a b =>
+      funext k
+      change g * F a k + (1-g) * F b k = g * G a k + (1-g) * G b k
+      rw [h a hl.1, h b hl.2]
+  | pair z j a =>
+      funext k
+      change (1-z) * basis j k + z * F a k = (1-z) * basis j k + z * G a k
+      rw [h a hl]
+  | hybrid g r z w j a b c d =>
+      funext k
+      change (sameLeft g r*(1-z)+sameRight g r*(1-w))*basis j k +
+          sameLeft g r*z*F a k + sameRight g r*w*F b k + apart g r*F c k + apart g r*F d k =
+        (sameLeft g r*(1-z)+sameRight g r*(1-w))*basis j k +
+          sameLeft g r*z*G a k + sameRight g r*w*G b k + apart g r*G c k + apart g r*G d k
+      rw [h a hl.1, h b hl.2.1, h c hl.2.2.1, h d hl.2.2.2]
 
 theorem eval_stable (net : ℕ → Parents) (hn : ValidNetwork net)
     (n m : ℕ) (s : State) (hs : height s < n) : eval net n s = eval net (n+m) s := by
@@ -279,7 +308,7 @@ theorem recurrence_unique (net : ℕ → Parents) (hn : ValidNetwork net)
   have general : ∀ n, ∀ t, height t = n → F t = G t := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro t heq
       rw [hF t,hG t]
       apply step_ext t _ (raw_step_lower net hn t)

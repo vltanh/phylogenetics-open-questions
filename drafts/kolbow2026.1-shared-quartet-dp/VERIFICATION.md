@@ -1,6 +1,6 @@
 # Verification
 
-**Status: Claimed draft mathematical algorithm; Lean source-reviewed, uncompiled.**
+**Status: Claimed mathematical algorithm.** The pinned Lean build, actual axiom audits and both independent Comparator kernels pass.
 
 ## Mathematical review
 
@@ -30,4 +30,10 @@ The Lean source contains concrete graph-indexed transitions, not an assumed succ
 
 The standard NMSC process interpretation, exchangeability of future stochastic operations, graph-root suppression, incomparable-population commutation and array/memoization cost interpretation are paper arguments. The Python program is not extracted or refinement-verified. The paper identifies this boundary explicitly.
 
-**Not executed:** Lean elaboration/compilation, kernel replay, runtime axiom inspection, Comparator, NanoDa, Palomar submission. A static source audit cannot certify that the Lean code elaborates. The Challenge intentionally contains 19 `sorry` declarations; the library and Solution contain none.
+The pinned full build and actual axiom extraction pass for all 19 original targets. Comparator independently exports the Solution and accepts it with both Lean and NanoDa kernels. `lean/scripts/FullAudit.lean` checks all 286 declarations from the imported project and Solution, excluding the intentional Challenge, and finds only `propext`, `Quot.sound` and `Classical.choice`.
+
+All 34 library theorem headers match the archived original PR. Definition bodies are identical after erasing four required `noncomputable` annotations. Proof repairs normalize `Fin` indices, use function extensionality and update the strong-induction case name. The original source checker incorrectly read a directly supplied proof term through the next theorem; it now extracts headers at `:=`. The independent `solved_stochastic` Challenge entry retains its own intended hole and contains no accidental duplicate `state_count`. No target was weakened. The Challenge intentionally contains 19 holes; the library and Solution contain no admissions or custom axioms.
+
+The full genealogy, schedule and example checks were rerun. The official v0.4 metadata schema and corrected source checks pass. `checks/verification.json` records the executed checks. Specialist human review and external Palomar submission remain pending.
+
+The refreshed six-page PDF was rebuilt, rendered and visually inspected page by page. Its TeX log contains no overfull boxes or undefined references. The archive builder checks every stored file byte and refreshes both source and delivery checksums; historical intake coordinates are kept separate from the repaired snapshot.

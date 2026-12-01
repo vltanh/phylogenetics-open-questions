@@ -83,9 +83,7 @@ theorem unique_solution (net : ℕ → Parents) (hn : ValidNetwork net) :
 
 /- Theorem 4.1: exact solution is stochastic -/
 theorem solved_stochastic (net : ℕ → Parents) (hn : ValidNetwork net) (s : State) :
-    stochastic (solved net s) := eval_stochastic net hn _ s
-
-theorem state_count (V : ℕ) : Fintype.card (Fin 4 → Fin V) = V^4 := by
+    stochastic (solved net s) := by
   exact SharedQuartet.solved_stochastic net hn s
 
 /- Theorem 4.2: exact labelled state count -/

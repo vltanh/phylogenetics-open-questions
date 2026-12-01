@@ -12,14 +12,18 @@ Prepared submission draft; no external submission has been made.
 
 The Challenge imports only Mathlib and includes the canonical definitions independently. The 19 Solution statements are literal matches and prove the same finite recurrence claims from the library. The paper's NMSC process interpretation and implementation cost model remain explicitly documented bridges.
 
-After obtaining dependencies, prospective validation commands are:
+After obtaining the pinned dependencies, reproduce the executed checks with:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
+lake env lake comparator --config=palomar/SharedQuartet/comparator.json
+lake env lean scripts/FullAudit.lean
+lake env lake comparator --config=palomar/SharedQuartet/comparator.json
 python3 scripts/check_sources.py
 ```
 
-The build and executable axiom audit have not run. Comparator and NanoDa are run by Palomar’s protected verification workflow with the selected configuration, not by this project’s Lake targets. The challenge-only admissions are intentional; no library or Solution theorem is admitted. The review PR includes a `submission/` delivery wrapper with the immutable isolated source revision, a source archive, and SHA-256 manifests. That wrapper is kept outside the sealed source snapshot. The snapshot contains only this question’s source files, so unrelated historical Lean projects are excluded from its whole-repository scan.
+The pinned build, all 19 target axiom audits and the complete 286-declaration audit pass. Comparator accepts the exported solution with both Lean and NanoDa kernels. These checks do not assert external Palomar submission or acceptance. The challenge-only admissions are intentional; no library or Solution theorem is admitted. The review PR includes a `submission/` delivery wrapper with historical intake provenance, a refreshed verified source archive, and SHA-256 manifests. That wrapper is kept outside the archived source snapshot. The snapshot contains only this question’s source files, so unrelated historical Lean projects are excluded from its whole-repository scan.
