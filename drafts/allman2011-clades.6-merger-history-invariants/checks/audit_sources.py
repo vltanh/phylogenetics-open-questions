@@ -6,7 +6,7 @@ subprocess.run([sys.executable,str(P/'lean/scripts/sync_challenge_defs.py'),'--c
 for f in list((P/'lean/CladeHistories').glob('*.lean'))+[P/'lean/palomar/CladeHistories/Solution.lean']:
     text=f.read_text()
     # Drop comments before checking proof-bearing source.
-    text=re.sub(r'/\*[\s\S]*?\*/','',text);text=re.sub(r'--[^\n]*','',text)
+    text=re.sub(r'/-[\s\S]*?-/','',text);text=re.sub(r'--[^\n]*','',text)
     assert not re.search(r'\b(sorry|admit|axiom|native_decide|ofReduceBool|unsafe)\b',text),f
 cfg=json.loads((P/'lean/palomar/CladeHistories/comparator.json').read_text());assert len(cfg['theorem_names'])==30
 manifest=json.loads((P/'lean/lake-manifest.json').read_text())
@@ -23,4 +23,12 @@ if schema is not None:
     jsonschema.validate(meta,json.loads(schema.read_text()))
     print('Official v0.4 schema validation passed')
 else:print('No --schema supplied: metadata schema validation not run')
-print('Static source/admission/pin audit passed; no Lean compilation claimed')
+receipt=P/'checks/kernel-verification.json'
+if receipt.is_file():
+    import hashlib
+    record=json.loads(receipt.read_text())
+    assert record['status']=='passed'
+    for name,digest in record['source_sha256'].items():
+        assert hashlib.sha256((P/name).read_bytes()).hexdigest()==digest,name
+    print('Executed Lean and NanoDa verification receipt matches all Lean sources')
+print('Static source/admission/pin and literal-header audit passed')

@@ -158,7 +158,7 @@ def countCoefficient (k j i : ℕ) : ℚ :=
     (∏ r ∈ (Finset.Icc j k).erase i, ((rate r : ℚ) - (rate i : ℚ)))
 
 /-- Standard pure-death count polynomial, from k+1 to j+1 lineages. -/
-def countPolynomial (k j : ℕ) : Polynomial ℚ :=
+noncomputable def countPolynomial (k j : ℕ) : Polynomial ℚ :=
   ∑ i ∈ Finset.Icc j k, Polynomial.monomial (rate i) (countCoefficient k j i)
 
 /-- An adaptive postorder count protocol. A leaf is a conditional score;
@@ -167,7 +167,7 @@ inductive Protocol where
   | leaf : ℚ → Protocol
   | branch : (k : ℕ) → (Fin (k + 1) → Protocol) → Protocol
 
-def Protocol.value : Protocol → (ℕ → ℚ) → ℚ
+noncomputable def Protocol.value : Protocol → (ℕ → ℚ) → ℚ
   | .leaf a, _ => a
   | .branch k f, x => ∑ j : Fin (k + 1),
       (countPolynomial k j.val).eval (x 0) * (f j).value (fun i => x (i + 1))

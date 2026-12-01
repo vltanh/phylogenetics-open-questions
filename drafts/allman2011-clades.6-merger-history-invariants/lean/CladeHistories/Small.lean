@@ -37,6 +37,6 @@ set_option maxHeartbeats 0
  theorem score_frequency_bridge : ∀ (s : Shape) (second : Bool) (h : Counts),
     historyMean s second h =
       ((extraTerms s second).map fun q => (q.1 : ℚ) * cladeFrequency s h q.2).sum := by
-  decide
+  decide +kernel
 
 end CladeHistories

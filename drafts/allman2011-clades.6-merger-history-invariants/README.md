@@ -1,7 +1,7 @@
 # Merger-history certificates for linear clade invariants
 
 **Question:** `allman2011-clades.6` (2011), “Other summary methods.”  
-**Status:** constructive partial result; source-reviewed, **uncompiled** Lean drafts.
+**Status:** constructive **Partial** result; all 30 original targets compiled and accepted by Lean and NanoDa.
 
 [Paper](docs/paper.pdf) · [LaTeX](docs/paper.tex) · [Source and scope](docs/RESEARCH.md) · [Submission instructions](SUBMISSION.md)
 
@@ -17,7 +17,7 @@ Allman, Degnan and Rhodes asked for general constructions explaining additional 
 
    A first-merger table derives the formula. It specializes to the published pseudocaterpillar relation at `m=1`; the zero-outgroup case gives the balanced quartet relation. For `m>1`, the species root is **multifurcating**. The three-contrast projection has exactly one linear relation, and identifies the signed cherry-entry asymmetry `Δ` and its product with the three-lineage stem survival probability `θ`; it identifies `θ` when `Δ ≠ 0`.
 
-This does not supply a closed combinatorial basis for arbitrary binary species trees. Finite nullspace/score certificates are distinguished from the direct structural construction.
+The source asks for constructions explaining the additional small-tree relations. This package supplies finite score certificates for all six, but a direct structural construction covers only the balanced-quartet and pseudocaterpillar relations. It remains Partial for the missing structural explanations of the other source relations. An arbitrary-binary basis is a further direction, not an added requirement for resolving this question.
 
 ## Exact formal boundary
 
@@ -43,9 +43,9 @@ Exact checks passed:
 | Exact fan parameter cases | 640 |
 | Count polynomials: pivots, normalization, forward equations | 66 |
 
-The tree and partition implementations are separate. These checks validate mathematics and representations; they are not a machine proof of the general statements. The finite Lean certificates use plain `decide`, with no `native_decide`/`ofReduceBool` trust extension.
+The tree and partition implementations are separate. These checks validate mathematics and representations; they are not a machine proof of the general statements. The finite Lean certificates use kernel-reducible `decide` (including `decide +kernel` for the rational score bridge), with no `native_decide`/`ofReduceBool` trust extension.
 
-**Lean compilation, kernel replay, executed axiom inspection, Comparator, NanoDa, and external Palomar submission have not run.** The complete proof-term drafts were inspected by research agents. No human expert endorsement is claimed.
+**The pinned build, all 30 target axiom audits, NanoDa and Lean pass.** The enforcing whole-library audit checks 389 declarations with only standard axioms. All original theorem statements and mathematical definitions are preserved. Repairs and exact source hashes are recorded in [the verification report](docs/VERIFICATION.md) and `checks/kernel-verification.json`. No external submission or human expert endorsement is claimed.
 
 ```sh
 python checks/verify.py
@@ -57,13 +57,12 @@ Install the checked Python dependencies with `python -m pip install -r checks/re
 
 The source package includes `submission.zip`, its SHA-256 checksum and a file manifest. Rebuild with `python checks/build_submission.py`, or verify exact contents with `python checks/build_submission.py --check`.
 
-For subsequent formal validation:
+To replay the executed formal validation:
 
 ```sh
 cd lean
-lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
 lake env lake comparator --config=palomar/CladeHistories/comparator.json
 ```
 
@@ -74,7 +73,7 @@ Lean/Mathlib are pinned at `v4.37.0-rc1`, with dependency commits in `lean/lake-
 - `docs/`: paper, source question, research/scope and verification notes.
 - `lean/CladeHistories/`: canonical definitions and the Small, Kernel, Fan, Main modules.
 - `lean/palomar/CladeHistories/`: independent Challenge, Solution, comparator configuration and v0.4 metadata.
-- `lean/scripts/`: exact definition/header synchronizer and future axiom audit.
+- `lean/scripts/`: exact definition/header synchronizer, target printer and enforcing whole-library axiom audit.
 - `checks/`: independent exact implementations and results.
 
 ## Sources and credit

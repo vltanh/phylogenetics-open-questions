@@ -23,7 +23,7 @@ namespace CladeHistories
  theorem triple_root_probability (b : ℕ) :
     tripleRoot (b + 1) = 1 / (((b : ℚ) + 2) * ((b : ℚ) + 3)) := by
   induction b with
-  | zero => norm_num [tripleRoot, pairRoot]
+  | zero => norm_num [tripleRoot, pairRoot, Nat.choose]
   | succ b ih =>
     rw [tripleRoot, pair_root_probability, ih]
     have hnum : ((b + 1 + 1).choose 2 : ℚ) = ((b : ℚ) + 2) * ((b : ℚ) + 1) / 2 := by
@@ -79,14 +79,14 @@ namespace CladeHistories
   fin_cases i <;>
     simp [fanContrasts, noStemContrasts, mergedStemContrasts,
       pair_root_probability, triple_root_probability]
-  all_goals field_simp [h2, h3] <;> ring
+  all_goals field_simp [h2, h3] <;> ring_nf <;> simp_all
 
  theorem fan_linear_invariant (b : ℕ) (delta theta : ℚ) :
     (2 * (b : ℚ) + 1) *
         (fanContrasts (b + 1) delta theta 0 - 2 * fanContrasts (b + 1) delta theta 1) -
       3 * ((b : ℚ) + 1) * ((b : ℚ) + 2) * fanContrasts (b + 1) delta theta 2 = 0 := by
   rw [fan_closed_form]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Matrix.cons_val_succ]
   have h2 : (b : ℚ) + 2 ≠ 0 := by positivity
   have h3 : (b : ℚ) + 3 ≠ 0 := by positivity
   field_simp [h2, h3]
@@ -101,7 +101,7 @@ namespace CladeHistories
     3 * ((b : ℚ) + 2) * ((b : ℚ) + 3) * fanContrasts (b + 1) delta theta 2 =
       (2 * (b : ℚ) + 1) * delta * theta := by
   rw [fan_closed_form]
-  simp only [Matrix.cons_val_two]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Matrix.cons_val_succ]
   have h2 : (b : ℚ) + 2 ≠ 0 := by positivity
   have h3 : (b : ℚ) + 3 ≠ 0 := by positivity
   field_simp [h2, h3]
@@ -146,7 +146,7 @@ namespace CladeHistories
     have hc : c = -2 * a := by linarith
     refine ⟨hc, ?_⟩
     rw [hc] at h1
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two] at h1
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Matrix.cons_val_succ] at h1
     field_simp [h2, h3] at h1
     nlinarith
   · rintro ⟨hc, hd⟩ delta theta

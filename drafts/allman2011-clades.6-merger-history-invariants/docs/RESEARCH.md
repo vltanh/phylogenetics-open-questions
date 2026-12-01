@@ -27,9 +27,9 @@ Primary-literature searches for “additional linear invariants” with clade/co
 ## Remaining work
 
 - Formalize a generic raw species-tree-to-postorder compiler, including exact uniform ranked-history conditioning and the continuous-time MSC interpretation.
-- Formalize the all-size raw-forest-to-seven-row fan-table equivalence. The finite conditioning algebra and scalar root recurrences are already draft-proved.
+- Formalize the all-size raw-forest-to-seven-row fan-table equivalence. The finite conditioning algebra and scalar root recurrences are compiled and kernel-checked.
 - Find a closed combinatorial basis for arbitrary binary species topologies; an exhaustive kernel computation is not that basis.
 - Extend the explicit family through nontrivial external resolutions, or characterize exactly which external configurations preserve it.
 - Establish useful inference procedures and error behavior for empirical clade frequencies.
 
-The correct catalogue status is **partial**, not solved or claimed full resolution.
+Integration review (December 1, 2026) read the original Appendix B on p. 105 directly and replayed the pinned build, all 30 targets, both kernels and the 389-declaration audit. The literal source requests constructions for the extra small-tree relations; it does not require an arbitrary-binary basis. The package gives finite computational certificates for all six, but a direct structural explanation only for the balanced-quartet and pseudocaterpillar cases. It therefore remains **Partial**, and PR 125 stays open. The absent generic Lean interpretation bridges are documented mechanization limits rather than independent reasons for this mathematical status. No complete literature solution was verified in this review; prior ingredients and the six source equations are credited without calling the entire question Solved.
