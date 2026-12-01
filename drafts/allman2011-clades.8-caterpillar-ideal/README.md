@@ -64,7 +64,7 @@ From `lean/`:
 ```sh
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
 python3 scripts/sync_challenge_defs.py --check
 ```
 
@@ -82,7 +82,7 @@ the full Lean build, a standard-axiom audit, definition fidelity, and these exac
 checks. It also compares all five Palomar statements and checks their proofs
 with Lean and NanoDa in a sandbox. Project modules are rebuilt from source;
 pinned dependency build caches are trusted and reused. Comparator JSON reports
-are retained as CI artifacts. Current results are recorded in the PR and CI.
+are retained as CI artifacts. The pinned build, all five target axiom checks, NanoDa and Lean pass. The enforcing whole-library audit checks 89 declarations with standard axioms only. All existing mathematical sources and submission interfaces are unchanged. See [the executed verification record](docs/VERIFICATION.md).
 
 To build the paper, run `pdflatex paper.tex` twice from `docs/`.
 
