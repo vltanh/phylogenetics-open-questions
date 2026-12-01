@@ -1,6 +1,6 @@
 # Source and selection ledger
 
-Checked 29 November 2026. No claim of exhaustive novelty certification is made.
+Checked 29–30 November 2026. No claim of exhaustive novelty certification is made.
 
 ## Selected question: distique.1 (2016)
 
@@ -11,7 +11,7 @@ Erfan Sayyari and Siavash Mirarab, *Anchoring quartet-based phylogenetic distanc
 - PMC: https://pmc.ncbi.nlm.nih.gov/articles/PMC5123309/
 - Exact source locations: Definition 2, equation (5); Lemma 1; Methods, “Distance-sum”; Methods, “Choosing anchors”; implementation details in “Experimental setup”.
 
-The source defines the log-probability double-anchor distance and discusses averaging available entries from disjoint anchor pairs. Its informal large-anchor conjecture motivates the counterexample. The source also distinguishes all-pairs and tree-sum constructions and describes consensus preprocessing, repeated rounds and FastME. This package targets fixed matching plus NJ and preserves those distinctions. The source's “one missing” statement is corrected to one or two as appropriate.
+The source defines the log-probability double-anchor distance and discusses averaging available entries from disjoint anchor pairs. Its informal large-anchor conjecture motivates the counterexample. Theorem 3 establishes additivity for all-pairs averaging, while the Methods describe consensus preprocessing and repeated rounds of targeted anchoring. Experimental setup reports FastME, and the Results specify its balanced minimum evolution objective with SPR moves as the default. This package targets fixed matching plus NJ and preserves those distinctions. The source's “one missing” statement is corrected to one or two as appropriate.
 
 Searches for DISTIQUE, distance-sum, sparse anchors, inconsistency, counterexamples and the cited conjecture found the original article, thesis and software descriptions, but no prior counterexample to the precise theorem here. This is a limited primary-source screen, not proof of novelty.
 
@@ -41,4 +41,4 @@ Han and Molloy's 2025 weighted TREE-QMC paper already handles nonbinary input. A
 
 ## Relation to existing repository work
 
-Existing PR descriptions through #52 were screened, including the earlier species-tree packages #19, #34 and #48. No DISTIQUE distance-sum result appeared in that screen. This package does not reuse their research claims. The requested fixing-taxon package supplies the layout and dependency pins.
+Existing PR descriptions through #52 were screened, including the earlier species-tree packages #19, #34 and #48. The earlier packages and later QDC and weighted ASTRAL source notes address different summaries of quartet information. The current repository search found no other fixed-matching distance-sum counterexample. This package does not reuse their research claims. The requested fixing-taxon package supplies the layout and dependency pins.

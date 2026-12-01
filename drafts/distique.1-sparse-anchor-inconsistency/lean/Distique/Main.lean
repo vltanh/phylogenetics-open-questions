@@ -19,9 +19,10 @@ theorem first_positive_gap {m a b : ℕ} {t : ℝ} (hm : 4 ≤ m) (ht : 0 < t)
   have hRef := abs_le.mp (nj_near hbudget.1 hc hnear h0 h1)
   have hPair := abs_le.mp (nj_near hbudget.1 hc hnear haMem hbMem)
   have hGap := first_base_gap hm ht.le (f_nonneg ht.le) ha hb hab hne
-  simp only [taxa, card_range] at hRef hPair
+  have hcNat : (taxa m).card = 2*m := card_range (2*m)
+  rw [hcNat] at hRef hPair
   push_cast at hRef hPair
-  nlinarith [hbudget.2.1]
+  nlinarith only [hRef.2, hPair.1, hGap, hbudget.2.1]
 
 /-- Every other second pair is separated from a wrong pair by a fixed positive gap. -/
 theorem second_positive_gap {m a b : ℕ} {t : ℝ} (hm : 4 ≤ m) (ht : 0 < t)
@@ -32,7 +33,7 @@ theorem second_positive_gap {m a b : ℕ} {t : ℝ} (hm : 4 ≤ m) (ht : 0 < t)
   have hmR : (4 : ℝ) ≤ m := by exact_mod_cast hm
   have hbudget := eta_budgets hm ht.le
   have hnear := join_near hm hbudget.1 (actual_near_base hm ht)
-  have hrad : 0 ≤ 3*eta m t/2 := by positivity
+  have hrad : 0 ≤ 3*eta m t/2 := by linarith [hbudget.1]
   have hc : 2 ≤ (joinedTaxa m).card := by rw [joined_card hm]; omega
   have hn : 2*m ∈ joinedTaxa m := by simp [joinedTaxa]
   have hy : 2*m-2 ∈ joinedTaxa m := by rw [joined_mem hm]; right; omega
@@ -44,7 +45,7 @@ theorem second_positive_gap {m a b : ℕ} {t : ℝ} (hm : 4 ≤ m) (ht : 0 < t)
     rw [joined_card hm, Nat.cast_sub (by omega : 1 ≤ 2*m)]
     push_cast; ring
   rw [hcR] at hRef hPair
-  nlinarith [hbudget.2.2]
+  nlinarith only [hRef.2, hPair.1, hGap, hGamma, hbudget.1, hbudget.2.2]
 
 /-- Quantitative comparisons imply the actual, unordered NJ minimizer claims. -/
 theorem nj_choices {m a b : ℕ} {t : ℝ} (hm : 4 ≤ m) (ht : 0<t) :
@@ -113,14 +114,14 @@ lemma wrong_split_incompatible {m j : ℕ} (hm : 4 ≤ m)
     have hd : displays F 0 (2*m-2) 2 (2*m-1) := by
       refine ⟨wrongSide (2*m-2), hF, Or.inl ?_⟩
       simp only [wrongSide, mem_insert, mem_singleton]
-      omega
+      norm_num <;> omega
     exact (wrong_quartets hm).1 ((hsame _ _ _ _ hv).mp hd)
   · subst j
     have hv : ValidFour m 0 (2*m-1) 2 (2*m-2) := by unfold ValidFour; omega
     have hd : displays F 0 (2*m-1) 2 (2*m-2) := by
       refine ⟨wrongSide (2*m-1), hF, Or.inl ?_⟩
       simp only [wrongSide, mem_insert, mem_singleton]
-      omega
+      norm_num <;> omega
     exact (wrong_quartets hm).2.1 ((hsame _ _ _ _ hv).mp hd)
 
 /-- Every later agglomerative completion retains the wrong quartet. -/

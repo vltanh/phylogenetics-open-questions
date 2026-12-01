@@ -8,11 +8,11 @@ subprocess.run([sys.executable,str(ROOT/'lean/scripts/sync_challenge.py'),'--che
 def strip_comments(s):
     # Nested Lean block comments plus line comments; strings do not hold proof code here.
     while True:
-        t=re.sub(r'/\*(?:(?!/\*|\*/)[\s\S])*\*/','',s)
+        t=re.sub(r'/-(?:(?!/-|-/)[\s\S])*-/','',s)
         if t==s:break
         s=t
     return re.sub(r'--[^\n]*','',s)
-files=list((ROOT/'lean').rglob('*.lean'))
+files=[p for p in (ROOT/'lean').rglob('*.lean') if '.lake' not in p.relative_to(ROOT).parts]
 for path in files:
     if path.name=='Challenge.lean':continue
     s=strip_comments(path.read_text())
@@ -29,4 +29,4 @@ if a.schema:
     metadata=yaml.safe_load((ROOT/'lean/palomar/Distique/formalization.yaml').read_text())
     jsonschema.validate(metadata,json.loads(Path(a.schema).read_text()))
     print('Official metadata schema: passed')
-print(json.dumps({'targets':23,'proof_modules':len(files)-1,'proof_placeholder_scan':'passed','dependency_pins':'passed','Lean_compilation':'not run'}))
+print(json.dumps({'targets':23,'proof_modules':len(files)-1,'proof_placeholder_scan':'passed','dependency_pins':'passed'}))

@@ -25,9 +25,9 @@ The scale t is arbitrary, so the family also permits an arbitrarily small maximu
 
 ## Formal status and fidelity
 
-**Source-reviewed, uncompiled Lean drafts.** No Lean build, kernel replay, executed axiom audit, Comparator, NanoDa run, human review, external Palomar submission, or acceptance is claimed.
+The pinned Lean build and axiom audit passed for all 23 targets. The shipped Comparator accepted them in both NanoDa and the default Lean kernel.
 
-There are 23 independent Challenge targets. All proof-bearing files have complete proof drafts; deliberate proof holes occur only in Challenge. Its definitions and theorem statements are copied exactly from the library and are checked by script. The Solution has the same definitions and statements and supplies the library proof terms.
+There are 23 independent Challenge targets. The Challenge contains the deliberate proof placeholders. Its definitions and theorem statements are copied exactly from the library and are checked by script. The Solution has the same definitions and statements and supplies the library proof terms.
 
 The main hypotheses are only m ≥ 4 and t > 0. Neither the limiting matrix table nor the closeness bound is assumed: they are derived from the explicit caterpillar quartet lengths and literal matching. `prefix_quartets` and `prefix_length` identify the topology and edge-length formulas; `nj_choices` treats unordered minimizers; `all_completions_wrong` proves the retained-split obstruction for every later completion.
 
@@ -47,23 +47,24 @@ python3 checks/build_submission.py
 
 The independent graph audit uses its own graph paths, four-point quartet extraction, actual MSC probabilities and finite NJ row sums. Both checkers are evidence alongside the arbitrary-m proof, not a replacement for it.
 
-To run formal verification later:
+Run the pinned Lean and Comparator checks from the package directory.
 
 ```sh
 cd lean
 lake exe cache get
+export LEAN_NUM_THREADS=1
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/Distique/comparator.json
+lake env lean -j1 scripts/Audit.lean
+lake comparator --config=palomar/Distique/comparator.json
 ```
 
-Lean and Mathlib are pinned at `v4.37.0-rc1`, with an exact dependency manifest. Rebuild the paper with two passes of `pdflatex -interaction=nonstopmode -halt-on-error paper.tex` inside `docs/` using an installed TeX distribution.
+The project uses Lean `v4.37.0-rc1` and pins Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The PATH setting lets Comparator find the bundled NanoDa executable. Rebuild the paper with two passes of `pdflatex -interaction=nonstopmode -halt-on-error paper.tex` inside `docs/` using an installed TeX distribution.
 
 ## Remaining work
 
 - Positive guarantees with an explicit branch-separation margin and anchor-design assumptions.
 - Repeated random anchor rounds and the full consensus/FastME pipeline.
-- Lean elaboration, kernel and Comparator execution, and external mathematical review.
 
 The primary-source screening found older candidates already addressed by published work; these were recorded and not repackaged as new results. See `SOURCES.md`.
 

@@ -15,11 +15,11 @@ def f (t : ℝ) : ℝ := Real.log (3 - 2 * Real.exp (-t))
 def twoLeft (k a b u v : ℕ) : Prop :=
   ((if a ≤ k then 1 else 0) + (if b ≤ k then 1 else 0) +
    (if u ≤ k then 1 else 0) + (if v ≤ k then 1 else 0) : ℕ) = 2
-instance (k a b u v : ℕ) : Decidable (twoLeft k a b u v) := inferInstance
+instance (k a b u v : ℕ) : Decidable (twoLeft k a b u v) := by unfold twoLeft; infer_instance
 
 def quartetMatch (a b u v : ℕ) : Prop :=
   max a b < min u v ∨ max u v < min a b
-instance (a b u v : ℕ) : Decidable (quartetMatch a b u v) := inferInstance
+instance (a b u v : ℕ) : Decidable (quartetMatch a b u v) := by unfold quartetMatch; infer_instance
 
 def extraCuts (m a b u v : ℕ) : Finset ℕ :=
   ((cuts m).erase 0).filter fun k => twoLeft (k+1) a b u v

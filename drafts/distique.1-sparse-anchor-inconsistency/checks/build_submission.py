@@ -8,7 +8,7 @@ files=[p for p in ROOT.rglob('*') if p.is_file() and 'submission' not in p.relat
        and p.suffix not in {'.aux','.log','.out','.fls','.fdb_latexmk'}]
 files.sort(key=lambda p:p.relative_to(ROOT).as_posix())
 manifest={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
-mbytes=(json.dumps({'project_path':ROOT.name+'/lean','files':manifest,'verification':'source-reviewed; uncompiled'},indent=2)+'\n').encode()
+mbytes=(json.dumps({'project_path':ROOT.name+'/lean','files':manifest,'verification':'23 targets checked by the shipped Lean and NanoDa Comparator kernels'},indent=2)+'\n').encode()
 (DEST/'manifest.json').write_bytes(mbytes)
 raw=io.BytesIO()
 with tarfile.open(fileobj=raw,mode='w') as tf:

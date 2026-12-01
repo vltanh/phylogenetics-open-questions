@@ -46,7 +46,7 @@ theorem prefix_length {m : ℕ} (hm : 4 ≤ m) (t e : ℝ) (a b u v : ℕ) :
         intro k hk
         have hk0 : k≠0 := (mem_erase.mp hk).1
         simp [F, edgeWeight, hk0]
-      _ = ∑ _k∈extraCuts m a b u v, e := by simp [extraCuts, sum_filter]
+      _ = ∑ _k∈extraCuts m a b u v, e := by rw [extraCuts, sum_filter]
       _ = e*(extraCuts m a b u v).card := by simp; ring
   rw [hrest] at hs
   simpa [prefixLength, quartetLength, F, edgeWeight, add_comm] using hs.symm
@@ -118,7 +118,7 @@ lemma extraCuts_bound (m a b u v : ℕ) : (extraCuts m a b u v).card ≤ 2*m := 
   calc
     (extraCuts m a b u v).card ≤ ((cuts m).erase 0).card := card_filter_le _ _
     _ ≤ (cuts m).card := card_le_card (erase_subset _ _)
-    _ ≤ 2*m := by simp [cuts]; omega
+    _ ≤ 2*m := by simp [cuts]
 
 /-- All internal edges, including the perturbed ones, have positive lengths. -/
 theorem epsilon_positive {m : ℕ} {t : ℝ} (hm : 4 ≤ m) (ht : 0 < t) :
@@ -136,62 +136,112 @@ lemma raw_zero {m a b i : ℕ} {t : ℝ} (hm : 4 ≤ m) (ha : a < 2*m)
     raw m t 0 a b i = beta +
       (if (a=0 ∧ b=1) ∨ (a=1 ∧ b=0) then -f t
        else if ((a=0 ∨ b=0) ∧ i=1) ∨ ((a=1 ∨ b=1) ∧ i=0) then t else 0) := by
-  have hi' := (eligible_iff hm ha hb).mp hi
-  have hiBound := anchor_bounds hm hi'.1
-  rcases hi' with ⟨him, haL, haR, hbL, hbR⟩
-  simp only [raw, quartetLength, zero_mul, add_zero]
-  unfold anchorLeft anchorRight at *
-  by_cases ha0 : a=0 <;> by_cases hb0 : b=0 <;>
-    by_cases ha1 : a=1 <;> by_cases hb1 : b=1 <;>
-    by_cases hi0 : i=0 <;> by_cases hi1 : i=1
-  all_goals simp_all only [twoLeft, quartetMatch, transformed, f_zero,
-      max_lt_iff, lt_min_iff]
-  all_goals split_ifs at * <;> simp_all <;> try omega <;> ring
+  rcases (eligible_iff hm ha hb).mp hi with ⟨him, haL, haR, hbL, hbR⟩
+  let u := anchorLeft m i
+  let v := anchorRight m i
+  change a ≠ u at haL
+  change b ≠ u at hbL
+  have hv : ¬ v ≤ 1 := by
+    dsimp [v, anchorRight]
+    split_ifs <;> omega
+  have hu0 : u = 0 ↔ i = 0 := by
+    change anchorLeft m i = 0 ↔ i = 0
+    unfold anchorLeft
+    split_ifs <;> simp_all <;> omega
+  have hu1 : u = 1 ↔ i = 1 := by
+    change anchorLeft m i = 1 ↔ i = 1
+    unfold anchorLeft
+    split_ifs <;> simp_all <;> omega
+  have hcount : twoLeft 1 a b u v ↔
+      ((a=0 ∧ b=1) ∨ (a=1 ∧ b=0)) ∨
+      (((a=0 ∨ b=0) ∧ i=1) ∨ ((a=1 ∨ b=1) ∧ i=0)) := by
+    rw [← hu0, ← hu1]
+    simp only [twoLeft, if_neg hv, add_zero]
+    split_ifs <;> norm_num <;> omega
+  have hmatch (hh : twoLeft 1 a b u v) : quartetMatch a b u v ↔
+      (a=0 ∧ b=1) ∨ (a=1 ∧ b=0) := by
+    simp only [twoLeft, if_neg hv, add_zero] at hh
+    simp only [quartetMatch, max_lt_iff, lt_min_iff]
+    split_ifs at hh <;> omega
+  change transformed (decide (quartetMatch a b u v)) (quartetLength m t 0 a b u v) = _
+  by_cases hboth : (a=0 ∧ b=1) ∨ (a=1 ∧ b=0)
+  · have hh := hcount.mpr (Or.inl hboth)
+    simp [quartetLength, hh, (hmatch hh).mpr hboth, hboth, transformed]
+    ring
+  · by_cases hone : ((a=0 ∨ b=0) ∧ i=1) ∨ ((a=1 ∨ b=1) ∧ i=0)
+    · have hh := hcount.mpr (Or.inr hone)
+      have hnq : ¬ quartetMatch a b u v := fun hq => hboth ((hmatch hh).mp hq)
+      simp [quartetLength, hh, hnq, hboth, hone, transformed]
+    · have hh : ¬ twoLeft 1 a b u v := by simpa [hcount, hboth, hone]
+      cases hj : decide (quartetMatch a b u v) <;>
+        simp [quartetLength, hh, hboth, hone, transformed, f_zero]
+
+lemma special_label (m a : ℕ) :
+    a = 0 ∨ a = 1 ∨ a = 2*m-2 ∨ a = 2*m-1 ∨
+      (a ≠ 0 ∧ a ≠ 1 ∧ a ≠ 2*m-2 ∧ a ≠ 2*m-1) := by
+  tauto
 
 /-- The zero-edge average equals the five-block matrix, with both denominators. -/
 theorem average_zero_eq_base {m a b : ℕ} {t : ℝ} (hm : 4 ≤ m)
     (ha : a < 2*m) (hb : b < 2*m) :
     average m t 0 a b = base m t (f t) a b := by
-  have hn : 8 ≤ 2*m := by omega
-  have hm1 : (m : ℝ)-1 ≠ 0 := by exact_mod_cast (show (m : ℤ)-1 ≠ 0 by omega)
-  have hm2 : (m : ℝ)-2 ≠ 0 := by exact_mod_cast (show (m : ℤ)-2 ≠ 0 by omega)
-  have hsa := slot_lt hm ha
-  have hsb := slot_lt hm hb
-  have hza : slot m a=0 ↔ a=0 ∨ a=2*m-2 := by unfold slot; split_ifs <;> omega
-  have hzb : slot m b=0 ↔ b=0 ∨ b=2*m-2 := by unfold slot; split_ifs <;> omega
-  have hoa : slot m a=1 ↔ a=1 ∨ a=2*m-1 := by unfold slot; split_ifs <;> omega
-  have hob : slot m b=1 ↔ b=1 ∨ b=2*m-1 := by unfold slot; split_ifs <;> omega
+  have hy0 : 2*m-2 ≠ 0 := by omega
+  have hy1 : 2*m-2 ≠ 1 := by omega
+  have hY0 : 2*m-1 ≠ 0 := by omega
+  have hY1 : 2*m-1 ≠ 1 := by omega
+  have hyY : 2*m-2 ≠ 2*m-1 := by omega
   by_cases hab : a=b
   · subst b
-    simp only [average, ↓reduceIte]
-    simp only [base, pulse, cherry, mates, ordinary]
-    split_ifs <;> simp_all <;> try omega <;> ring
+    rcases special_label m a with (rfl | rfl | rfl | rfl | ⟨ha0,ha1,hay,haY⟩)
+    all_goals try have ha0' := Ne.symm ha0
+    all_goals try have ha1' := Ne.symm ha1
+    all_goals simp [average, base, pulse, cherry, mates, ordinary, hy0, hy1, hY0, hY1,
+      hyY, Ne.symm hy0, Ne.symm hy1, Ne.symm hY0, Ne.symm hY1, Ne.symm hyY, *]
   · have hraw : (∑ i ∈ eligible m a b, raw m t 0 a b i) =
-        ∑ i ∈ eligible m a b, beta +
+        ∑ i ∈ eligible m a b, (beta +
           (if (a=0 ∧ b=1) ∨ (a=1 ∧ b=0) then -f t
-           else if ((a=0 ∨ b=0) ∧ i=1) ∨ ((a=1 ∨ b=1) ∧ i=0) then t else 0) := by
-      apply sum_congr rfl
-      intro i hi
-      exact raw_zero hm ha hb hab hi
-    rw [average, if_neg hab, hraw]
-    have hc := eligible_card hm ha hb
-    have hcpos := eligible_card_pos hm ha hb
-    have hcn : ((eligible m a b).card : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hcpos)
+           else if ((a=0 ∨ b=0) ∧ i=1) ∨ ((a=1 ∨ b=1) ∧ i=0) then t else 0)) :=
+      sum_congr rfl (fun i hi => raw_zero hm ha hb hab hi)
+    have hcn : ((eligible m a b).card : ℝ) ≠ 0 := by
+      exact_mod_cast Nat.ne_of_gt (eligible_card_pos hm ha hb)
     have h0 : (0 ∈ eligible m a b) ↔ slot m a ≠ 0 ∧ slot m b ≠ 0 := by
-      simp [eligible]; omega
+      simp only [eligible, mem_erase, mem_range]
+      omega
     have h1 : (1 ∈ eligible m a b) ↔ slot m a ≠ 1 ∧ slot m b ≠ 1 := by
-      simp [eligible]; omega
-    by_cases ha0 : a=0 <;> by_cases ha1 : a=1 <;>
-      by_cases hay : a=2*m-2 <;> by_cases haY : a=2*m-1 <;>
-      by_cases hb0 : b=0 <;> by_cases hb1 : b=1 <;>
-      by_cases hby : b=2*m-2 <;> by_cases hbY : b=2*m-1
-    all_goals simp_all only [base, pulse, cherry, mates, ordinary, sum_add_distrib,
-        sum_const, nsmul_eq_mul, sum_ite_eq, sum_ite_eq', mul_zero, zero_mul,
-        one_mul, mul_one, zero_add, add_zero, sub_zero]
-    all_goals split_ifs at * <;> simp_all <;> try omega
-    all_goals simp only [Nat.cast_sub (show 1 ≤ m by omega), Nat.cast_sub (show 2 ≤ m by omega)] at *
-    all_goals push_cast at *
-    all_goals field_simp [hm1, hm2, hcn] <;> ring_nf at * <;> nlinarith
+      simp only [eligible, mem_erase, mem_range]
+      omega
+    have hsa {x : ℕ} (hx : x < 2*m) : slot m x = 0 ↔ x = 0 ∨ x = 2*m-2 := by
+      simpa [anchorLeft, anchorRight] using (anchor_incidence hm hx (show 0 < m by omega)).symm
+    have hsb {x : ℕ} (hx : x < 2*m) : slot m x = 1 ↔ x = 1 ∨ x = 2*m-1 := by
+      simpa [anchorLeft, anchorRight] using (anchor_incidence hm hx (show 1 < m by omega)).symm
+    have h0a := hsa ha
+    have h0b := hsa hb
+    have h1a := hsb ha
+    have h1b := hsb hb
+    have hcard := eligible_card hm ha hb
+    rw [average, if_neg hab, hraw, sum_add_distrib, sum_const, nsmul_eq_mul,
+      add_div, mul_div_cancel_left₀ _ hcn]
+    rcases special_label m a with (rfl | rfl | rfl | rfl | ⟨ha0,ha1,hay,haY⟩) <;>
+      rcases special_label m b with (rfl | rfl | rfl | rfl | ⟨hb0,hb1,hby,hbY⟩)
+    all_goals try contradiction
+    all_goals
+      try have ha0' := Ne.symm ha0
+      try have ha1' := Ne.symm ha1
+      try have hay' := Ne.symm hay
+      try have haY' := Ne.symm haY
+      try have haRest : a/2 ≠ 0 := by omega
+      try have hb0' := Ne.symm hb0
+      try have hb1' := Ne.symm hb1
+      try have hby' := Ne.symm hby
+      try have hbY' := Ne.symm hbY
+      try have hbRest : b/2 ≠ 0 := by omega
+      have hmR : (4 : ℝ) ≤ m := by exact_mod_cast hm
+      have hm1 : (m : ℝ)-1 ≠ 0 := by linarith
+      have hm2 : (m : ℝ)-2 ≠ 0 := by linarith
+      simp [base, pulse, cherry, mates, ordinary, slot,
+        hy0, hy1, hY0, hY1, hyY, Ne.symm hy0, Ne.symm hy1, Ne.symm hY0, Ne.symm hY1, Ne.symm hyY,
+        Nat.cast_sub (show 1 ≤ m by omega), Nat.cast_sub (show 2 ≤ m by omega),
+        hcard, h0, h1, h0a, h0b, h1a, h1b, *] <;> field_simp [hm1, hm2] <;> ring
 
 /-- Uniformly small positive perturbation is derived from the prefix-edge count. -/
 theorem average_near_zero {m : ℕ} {t : ℝ} (hm : 4 ≤ m) (ht : 0 < t) :

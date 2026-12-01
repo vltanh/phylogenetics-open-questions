@@ -40,8 +40,8 @@ lemma coeffs {m : ℕ} {t : ℝ} (hm : 4 ≤ m) (ht : 0 ≤ t) :
   have h1 : (m : ℝ)-1 > 0 := by linarith
   have h2 : (m : ℝ)-2 > 0 := by linarith
   refine ⟨?_, ?_, div_nonneg ht h1.le, div_nonneg ht h2.le, ?_⟩
-  · field_simp; ring
-  · field_simp; ring
+  · field_simp <;> ring
+  · field_simp <;> ring
   · apply (div_le_iff₀ h2).2
     nlinarith
 
@@ -59,13 +59,27 @@ theorem first_base_gap {m a b : ℕ} {t g : ℝ} (hm : 4 ≤ m) (ht : 0 ≤ t)
   simp only [taxa, card_range]
   push_cast
   simp only [base, rowBase, pulse, cherry, mates, ordinary]
-  by_cases ha0 : a=0 <;> by_cases ha1 : a=1 <;>
-    by_cases hay : a=2*m-2 <;> by_cases haY : a=2*m-1 <;>
-    by_cases hb0 : b=0 <;> by_cases hb1 : b=1 <;>
-    by_cases hby : b=2*m-2 <;> by_cases hbY : b=2*m-1
-  all_goals simp_all <;> try omega
-  all_goals ring_nf at *
-  all_goals nlinarith
+  have habne : a ≠ b := Nat.ne_of_lt hab
+  have hy0 : 2*m-2 ≠ 0 := by omega
+  have hy1 : 2*m-2 ≠ 1 := by omega
+  have hY0 : 2*m-1 ≠ 0 := by omega
+  have hY1 : 2*m-1 ≠ 1 := by omega
+  have hyY : 2*m-2 ≠ 2*m-1 := by omega
+  rcases hcoef with ⟨hL, hH, hL0, hH0, hH2⟩
+  rcases special_label m a with (rfl | rfl | rfl | rfl | ⟨ha0,ha1,hay,haY⟩) <;>
+    rcases special_label m b with (rfl | rfl | rfl | rfl | ⟨hb0,hb1,hby,hbY⟩)
+  all_goals first | contradiction | omega | skip
+  all_goals
+    try have ha0' := Ne.symm ha0
+    try have ha1' := Ne.symm ha1
+    try have hay' := Ne.symm hay
+    try have haY' := Ne.symm haY
+    try have hb0' := Ne.symm hb0
+    try have hb1' := Ne.symm hb1
+    try have hby' := Ne.symm hby
+    try have hbY' := Ne.symm hbY
+    simp [hy0, hy1, hY0, hY1, hyY, Ne.symm hy0, Ne.symm hy1, Ne.symm hY0, Ne.symm hY1, Ne.symm hyY, *]
+    nlinarith only [ht, hmR, hL, hH, hL0, hH0, hH2, hg3, hg4]
 
 lemma joined_mem {m a : ℕ} (hm : 4 ≤ m) :
     a ∈ joinedTaxa m ↔ a=2*m ∨ (a<2*m ∧ a≠0 ∧ a≠1) := by
@@ -76,7 +90,7 @@ lemma joined_card {m : ℕ} (hm : 4 ≤ m) : (joinedTaxa m).card = 2*m-1 := by
   have h0 : 0 ∈ taxa m := by simp [taxa]; omega
   have h1 : 1 ∈ (taxa m).erase 0 := by simp [taxa]; omega
   have hn : 2*m ∉ ((taxa m).erase 0).erase 1 := by simp [taxa]
-  rw [joinedTaxa, card_insert_of_not_mem hn, card_erase_of_mem h1,
+  rw [joinedTaxa, card_insert_of_notMem hn, card_erase_of_mem h1,
     card_erase_of_mem h0]
   simp [taxa]
   omega
@@ -92,9 +106,22 @@ lemma joined_entry {m a : ℕ} {t g : ℝ} (hm : 4 ≤ m) (ha : a < 2*m)
     join m (base m t g) (2*m) a = short m t g +
       if a=2*m-2 ∨ a=2*m-1 then 0 else delta m t := by
   have hn : a ≠ 2*m := by omega
+  have hn' := Ne.symm hn
+  have hy0 : 2*m-2 ≠ 0 := by omega
+  have hy1 : 2*m-2 ≠ 1 := by omega
+  have hY0 : 2*m-1 ≠ 0 := by omega
+  have hY1 : 2*m-1 ≠ 1 := by omega
+  have hyY : 2*m-2 ≠ 2*m-1 := by omega
   have hmR : (4 : ℝ) ≤ m := by exact_mod_cast hm
-  simp only [join, base, short, delta, pulse, cherry, mates, ordinary]
-  split_ifs <;> simp_all <;> try omega <;> ring
+  have hm1 : (m : ℝ)-1 ≠ 0 := by linarith
+  rcases special_label m a with (rfl | rfl | rfl | rfl | ⟨_,_,hay,haY⟩)
+  all_goals try contradiction
+  all_goals
+    try have hay' := Ne.symm hay
+    try have haY' := Ne.symm haY
+    simp [join, base, short, delta, pulse, cherry, mates, ordinary,
+      hy0, hy1, hY0, hY1, hyY, Ne.symm hy0, Ne.symm hy1, Ne.symm hY0, Ne.symm hY1, Ne.symm hyY,
+      Ne.symm ha0, Ne.symm ha1, *] <;> field_simp [hm1] <;> ring
 
 lemma joined_old_entry {m a b : ℕ} (hm : 4 ≤ m) (t g : ℝ)
     (ha : a<2*m) (hb : b<2*m) (ha0 : a≠0) (ha1 : a≠1) (hb0 : b≠0) (hb1 : b≠1) :
@@ -124,6 +151,13 @@ theorem joined_row {m a : ℕ} {t g : ℝ} (hm : 4 ≤ m) (ha : a ∈ joinedTaxa
     have h1mem : 1 ∈ (taxa m).erase 0 := by simp [taxa]; omega
     rw [card_erase_of_mem h1mem, card_erase_of_mem h0mem]
     simp [taxa]; omega
+  have hy0 : 2*m-2 ≠ 0 := by omega
+  have hy1 : 2*m-2 ≠ 1 := by omega
+  have hY0 : 2*m-1 ≠ 0 := by omega
+  have hY1 : 2*m-1 ≠ 1 := by omega
+  have hyY : 2*m-2 ≠ 2*m-1 := by omega
+  have hm1 : (m : ℝ)-1 ≠ 0 := by linarith
+  have hm2 : (m : ℝ)-2 ≠ 0 := by linarith
   rw [joinedTaxa, sum_insert hn]
   by_cases han : a=2*m
   · subst a
@@ -136,14 +170,13 @@ theorem joined_row {m a : ℕ} {t g : ℝ} (hm : 4 ≤ m) (ha : a ∈ joinedTaxa
         intro z hz
         have hz' : z < 2*m := by simp only [mem_erase, taxa, mem_range] at hz; tauto
         simp [join, show 2*m≠z by omega]
-      simp_rw [sum_congr rfl hp]
-      simp [sum_div, sum_add_distrib, sum_sub_distrib, hrest]
-      push_cast; ring
+      rw [sum_congr rfl hp, ← sum_div, sum_sub_distrib, sum_add_distrib]
+      simp only [sum_const, hrest, nsmul_eq_mul, Nat.cast_sub (show 2 ≤ 2*m by omega)]
+      push_cast
+      rfl
     rw [heq, sum_rest hm, sum_rest hm, base_row hm h0, base_row hm h1]
-    simp only [join, ↓reduceIte, base_diag hm, zero_add]
-    simp only [rowBase, short, delta, base, pulse, cherry, mates, ordinary]
-    split_ifs <;> simp_all <;> try omega
-    all_goals field_simp <;> ring
+    simp [join, base_diag hm, rowBase, short, delta, base, pulse, cherry, mates, ordinary,
+      hy0, hy1, hY0, hY1, hyY] <;> field_simp [hm1, hm2] <;> ring
   · rcases (joined_mem hm).mp ha with he | ⟨ha', ha0, ha1⟩
     · exact (han he).elim
     have heq : (∑ z ∈ ((taxa m).erase 0).erase 1, join m (base m t g) a z) =
@@ -157,9 +190,14 @@ theorem joined_row {m a : ℕ} {t g : ℝ} (hm : 4 ≤ m) (ha : a ∈ joinedTaxa
     rw [heq, sum_rest hm, base_row hm ha', join_symm _ _ (base_symm _ _ _),
       joined_entry hm ha' ha0 ha1]
     simp only [if_neg han]
-    simp only [rowBase, short, delta, base, pulse, cherry, mates, ordinary]
-    split_ifs <;> simp_all <;> try omega
-    all_goals field_simp <;> ring
+    rcases special_label m a with (rfl | rfl | rfl | rfl | ⟨_,_,hay,haY⟩)
+    all_goals try contradiction
+    all_goals
+      try have hay' := Ne.symm hay
+      try have haY' := Ne.symm haY
+      simp [rowBase, short, delta, base, pulse, cherry, mates, ordinary,
+        hy0, hy1, hY0, hY1, hyY, Ne.symm hy0, Ne.symm hy1, Ne.symm hY0, Ne.symm hY1, Ne.symm hyY,
+        Ne.symm ha0, Ne.symm ha1, *] <;> field_simp [hm1, hm2] <;> ring
 
 /-- The post-contraction margin is bounded uniformly in the number of anchors. -/
 theorem gamma_bound {m : ℕ} {t : ℝ} (hm : 4 ≤ m) (ht : 0 ≤ t) :
@@ -190,20 +228,32 @@ theorem second_base_gap {m a b : ℕ} {t g : ℝ} (hm : 4 ≤ m) (ht : 0 ≤ t)
   have hymem : 2*m-2 ∈ joinedTaxa m := by rw [joined_mem hm]; right; omega
   have ha' := (joined_mem hm).mp ha
   have hb' := (joined_mem hm).mp hb
+  have han : a ≠ 2*m := by omega
+  obtain ⟨ham, ha0, ha1⟩ := ha'.resolve_left han
+  have hy : 2*m-2 ≠ 2*m := by omega
+  have hry := joined_entry (t := t) (g := g) hm
+    (show 2*m-2 < 2*m by omega) (by omega) (by omega)
   simp only [nj, joined_row hm hnmem, joined_row hm hymem, joined_row hm ha,
-    joined_row hm hb, joined_card hm]
+    joined_row hm hb, joined_card hm, hry, if_pos rfl, if_neg han, if_neg hy,
+    true_or, add_zero]
   have hcast : ((2*m-1 : ℕ) : ℝ) = (2*m-1 : ℝ) := by
     rw [Nat.cast_sub (by omega : 1 ≤ 2*m)]
     push_cast; ring
   rw [hcast]
-  by_cases han : a=2*m <;> by_cases hbn : b=2*m <;>
-    by_cases hay : a=2*m-2 <;> by_cases haY : a=2*m-1 <;>
-    by_cases hby : b=2*m-2 <;> by_cases hbY : b=2*m-1
-  all_goals simp_all only [wrongSecond, join, base, short, delta, gamma,
-      pulse, cherry, mates, ordinary]
-  all_goals split_ifs <;> simp_all <;> try omega
-  all_goals ring_nf at *
-  all_goals nlinarith
+  by_cases hbn : b = 2*m
+  · subst b
+    have hna : ¬ (a = 2*m-2 ∨ a = 2*m-1) := by
+      intro h
+      exact hwrong (Or.inr ⟨rfl, h⟩)
+    rw [join_symm _ _ (base_symm _ _ _), joined_entry hm ham ha0 ha1]
+    simp [hna]
+    unfold gamma
+    ring_nf <;> linarith
+  · obtain ⟨hbm, hb0, hb1⟩ := hb'.resolve_left hbn
+    rw [joined_old_entry hm t g ham hbm ha0 ha1 hb0 hb1]
+    simp only [if_neg hbn, if_neg (Nat.ne_of_lt hab)]
+    unfold gamma
+    split_ifs <;> linarith
 
 end
 end Distique
