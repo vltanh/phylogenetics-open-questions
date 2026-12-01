@@ -1,0 +1,72 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Deletion parameters for strictly order-preserving submatrices}
+\author{Formal Phylogenetics project research draft}
+\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+An order-preserving submatrix admits one column ordering along which every retained row is strictly increasing. We classify two natural deletion parameters for the decision problem. With row and column deletion budgets $a,b$, an exact witness search takes $O((a+1)3^{a+b}(nm+m\log m))$ comparisons. There is a polynomial kernel that retains original rows and columns. Parameterizing by either $a$ or $b$ alone gives W[1]-hardness even for matrices of permutations differing only by independent swaps of consecutive pairs. The hardness constructions give exact optimization identities in terms of the densest induced subgraph on at most $k$ vertices.
+\end{abstract}
+
+\section{Which size is a parameter?}
+For a real $n\times m$ matrix $M$, retain at least $n-a$ rows and $m-b$ columns. Seek an ordering of the retained columns on which all retained rows are strictly increasing. Restriction preserves this property, so minimum and exact target dimensions are equivalent. Assume $0\le a<n$ and $0\le b<m$. Empty target dimensions are trivial. Ties are allowed in the input and cannot remain within any selected row.
+
+Gramm asks for parameters and special cases yielding exact solutions \cite[Sections 3.2 and 10.1.1, esp.\ p.~169]{Gramm}. Section 3.2 gives W[1]-hardness in the dimensions \emph{retained}, using Ben-Dor et al.'s clique construction \cite[Section 3]{BD}. Trapp and Prokopyev give exact algorithms parameterized by either total input dimension \cite[Propositions 1--2]{TP}. Humrich, G\"artner and Garriga gave an exact algorithm with the full number $m$ of input columns as parameter \cite[Sections III.C--D, formulation (5) and Algorithm 2]{HGG}. Their fixed-order program maximizes the number of compatible rows at a prescribed minimum column count, which gives the decision test for the requested dimensions. For clarity about equal entries, one can enforce strict comparisons on the ordering row as well as on every other retained row, or enumerate ordered column subsets and count their strictly compatible rows in $f(m)nm$ time. Thus the original request for a tractable parameter already has a published answer. The companion project manuscript \cite{Companion} gives the anchored search and the two adjacent-swap reductions below, as well as an algorithm for a vertex-cover parameter. We include these arguments to specify our setting and record their exact optimization identities. The additional result here is the polynomial kernel in Theorem~\ref{kernel}, which preserves the two budgets separately on a submatrix of the input.
+
+\section{An exact search and a kernel}
+\begin{theorem}\label{search}
+For $K=a+b$, the decision problem takes $O((a+1)3^K(nm+m\log m))$ comparison and indexing operations and returns a witness on success.
+\end{theorem}
+\begin{proof}
+Some row among the first $a+1$ is retained. Try each as an anchor. Sort all columns by its values and break ties by column index. An admissible selection retaining this row must use the resulting order, and can keep at most one column of each tie block. Keep the anchor in the subproblem. If every row is strictly increasing in the remaining order, return the current matrix and order. Otherwise a remaining row $r$ fails on two consecutive remaining columns $u,v$. Branch on deleting $r$, $u$ or $v$, omitting a branch if its budget is empty or if it deletes the anchor. Any feasible submatrix contained in the current one must make at least one of these deletions. A descending or equal pair in the anchor itself also triggers this test. Each branch preserves original row and column identifiers and decreases $K$. There are at most $(3^{K+1}-1)/2$ nodes per anchor; a linear scan of the active entries and copying indices fit the stated time bound. This is the fixed-order constraint used in \cite[formulation (3a)]{HGG} with a deletion search and a bounded choice of anchor.
+\end{proof}
+
+\begin{theorem}\label{kernel}
+In polynomial time one can restrict to at most $4(K+1)^4+K+2$ row and column identifiers in total, with unchanged deletion budgets. Solutions extend by retaining the omitted identifiers. The kernel can encode its entries by ordinal ranks.
+\end{theorem}
+\begin{proof}
+Use disjoint row and column identifiers. Form a hyperedge $\{r,u,v\}$ when $M_{ru}=M_{rv}$ for distinct columns. Form $\{r,s,u,v\}$ when two distinct rows order the pair of columns oppositely. Deleting a selection makes the matrix order-preserving exactly when it meets every hyperedge. Necessity follows by restriction. For sufficiency, fix any retained row: it has no ties and all retained rows agree with its comparisons. If no row remains all order constraints are vacuous.
+
+Apply the bounded-rank hitting-set kernel of Fafianie and Kratsch \cite[Algorithm 4]{FK}; see also van Bevern \cite{vB}. Stream the hyperedges, keeping counts $c(S)$ of retained edges containing $S$ for all subsets of processed retained edges, including $\varnothing$. Discard an edge $e$ if some $S\subseteq e$ has count $(K+1)^{4-|S|}$; otherwise retain $e$ and increment the counts of all its subsets. All counts stay within their thresholds. A set of at most $K$ identifiers hitting the retained edges at that time must meet every saturated $S$. Indeed, if it misses $S$ and $|S|<4$, each individual identifier covers at most $(K+1)^{3-|S|}$ of the retained edges containing $S$. Their union covers too few. When $|S|=4$ the saturated edge itself must be hit. This reasoning also applies when $S=\varnothing$, in which case there is no budget-$K$ hitting set. Every discarded edge will therefore be hit by any budget-$K$ solution to all the retained edges.
+
+The empty-set count gives at most $(K+1)^4$ retained edges. Keep their identifiers, the first $a+1$ rows and the first $b+1$ columns, and return the corresponding original submatrix. Its constraints include the retained edges, and all its constraints held on the original matrix. Intersecting an original deletion set with this submatrix preserves its feasibility in the kernel; conversely a kernel deletion set hits every original obstruction by the saturation argument. Its complement in the original matrix has an ordering obtained by sorting on a retained row. The extra identifiers keep the reduced target dimensions positive. Replacing entries by their within-row ranks with equal entries sharing a rank encodes the reduced problem in $O((K+1)^8\log(K+2))$ bits.
+\end{proof}
+
+\section{Why one deletion budget is insufficient}
+Let $G=(V,E)$ be a simple graph, $q=|E|$, $t=|V|$, and let
+$h_k(G)=\max\{|E(G[S])|:S\subseteq V,\ |S|\le k\}$. A block has two columns. In a matrix of $s$ blocks each row is the identity ordering $0,1,\ldots,2s-1$ except that designated blocks have their two entries swapped. Distinct blocks have the same order in every row.
+
+\begin{theorem}\label{hard}
+For $2\le k\le t$ and $q\ge\binom{k}{2}$:
+\begin{enumerate}
+\item There is a matrix with $q$ blocks such that, after deleting at most $k$ rows, the largest attainable column count is $q+h_k(G)$.
+\item There is a matrix with $t$ blocks such that, after deleting at most $k$ columns, the largest attainable row count is $q+1+h_k(G)$.
+\end{enumerate}
+Consequently OPSM is W[1]-hard parameterized by row deletions alone and also by column deletions alone, even when every row is a permutation obtained by these adjacent swaps.
+\end{theorem}
+\begin{proof}
+In the first construction take $k+1$ copies of the unswapped row and one row for each vertex. The vertex row swaps exactly the edge blocks incident to it. Some baseline row survives, fixing the order. In every block one may keep one column. Both may be kept exactly when all rows swapping that block were deleted. For deleted vertex rows $S$, this happens precisely on $E(G[S])$. Choices across blocks concatenate. Any $S$ of size at most $k$ is available by leaving the baseline rows alone, proving the first equality.
+
+In the second construction use one block per vertex, $q+1$ unswapped rows and one row per edge. Each edge swaps the blocks of its two endpoints. All baseline rows alone are compatible with any retained column set. A maximum solution therefore contains a baseline row since there are only $q$ edge rows; then one may include all the baseline rows and the retained order is fixed. Call a block hit when it lost at least one column. The edge row for $uv$ is compatible exactly when both $u$ and $v$ are hit. At most $k$ blocks are hit, and any set of at most $k$ blocks can be hit by deleting a single column in each. This proves the second equality.
+
+In either case $h_k(G)=\binom{k}{2}$ exactly when $G$ has a $k$-clique. Request respectively $q+\binom{k}{2}$ columns or $q+1+\binom{k}{2}$ rows; the sole parameter of each target instance is $k$. For the excluded trivial cases of Clique one can decide them and output a constant yes or no instance. Both maps have polynomial size and use integral ranks. W[1]-hardness follows from parameterized Clique \cite{DF}. No equality of parameterized complexity classes is assumed.
+\end{proof}
+
+\paragraph{Scope and verification.}
+The published input-column parameter, exact deletion search, kernel and two hardness reductions concern the original strict OPSM model. Hochbaum and Levin's deletion formulation for a prescribed column order \cite[Section 2]{HL} minimizes discarded area; their approximation ratios concern a different objective. Our code returns an ordered witness and implements the kernel and the two reductions. A small-instance oracle tested 4,698 decisions and the kernel on the same instances, and 228 graph-gadget optima against the induced-edge formula. The Lean draft states the obstruction and search equivalences, kernel sparsification specification and the two explicit graph reductions. Lean compilation is deferred. OpenAI Codex developed the deletion results and the draft for the Formal Phylogenetics project. Human review is pending.
+
+\begin{thebibliography}{9}
+\bibitem{Gramm} J. Gramm, \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}, doctoral dissertation, 2003. \url{https://d-nb.info/973911271/34}.
+\bibitem{BD} A. Ben-Dor, B. Chor, R. Karp and Z. Yakhini, Discovering local structure in gene expression data: the order-preserving submatrix problem. \emph{J. Comput. Biol.} 10 (2003), 373--384. \url{https://doi.org/10.1089/10665270360688075}.
+\bibitem{TP} A. C. Trapp and O. A. Prokopyev, Solving the order-preserving submatrix problem via integer programming. \emph{INFORMS Journal on Computing} 22 (2010), 387--400. \url{https://doi.org/10.1287/ijoc.1090.0358}.
+\bibitem{Companion} Formal Phylogenetics project, Exact strict OPSM with two deletion budgets and one-sided W[1]-hardness, research draft, December 2026. \url{https://github.com/vltanh/phylogenetics-open-questions/pull/711}.
+\bibitem{HGG} J. Humrich, T. G\"artner and G. C. Garriga, A fixed parameter tractable integer program for finding the maximum order preserving submatrix. IEEE ICDM, 2011. \url{https://doi.org/10.1109/ICDM.2011.10}.
+\bibitem{HL} D. S. Hochbaum and A. Levin, Approximation algorithms for a minimization variant of the order-preserving submatrices and for biclustering problems. \emph{ACM Transactions on Algorithms} 9 (2013), Article 19.
+\bibitem{FK} S. Fafianie and S. Kratsch, A shortcut to (sun)flowers: kernels in logarithmic space or linear time. MFCS (2015). \url{https://arxiv.org/abs/1504.08235}.
+\bibitem{vB} R. van Bevern, Towards optimal and expressive kernelization for $d$-Hitting Set. \emph{Algorithmica} 70 (2014), 129--147.
+\bibitem{DF} R. G. Downey and M. R. Fellows, Fixed-parameter tractability and completeness II: On completeness for W[1]. \emph{Theoretical Computer Science} 141 (1995), 109--131.
+\end{thebibliography}
+\end{document}
