@@ -31,7 +31,7 @@ theorem spatial_root_score (x y z : Fin 2 → ℝ) (u v : ℝ) (hu : 0<u) (hv : 
   · unfold k; rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro i _
     field_simp [hu.ne']
   · unfold k; rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro i _
-    have h : (y i-x i)/u = -(y i-z i)/v := by linarith [spatial i]
+    have h : (y i-x i)/u = -(y i-z i)/v := by simpa only [neg_div] using (eq_neg_of_add_eq_zero_left (spatial i))
     rw [h]; field_simp [hv.ne']
 
 theorem root_stationary_iff (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
@@ -51,7 +51,7 @@ theorem two_tip_time (q t : ℝ) (hq : 0 < q) (ht : 0 < t) :
   have h := Real.log_le_sub_one_of_pos (div_pos hq ht)
   rw [Real.log_div hq.ne' ht.ne'] at h
   have eql : 2*q/q=2 := by field_simp
-  rw [eql]; constructor
+  rw [eql, mul_div_assoc]; constructor
   · linarith
   · constructor
     · intro he; by_contra ne
@@ -59,7 +59,7 @@ theorem two_tip_time (q t : ℝ) (hq : 0 < q) (ht : 0 < t) :
       have strict := Real.log_lt_sub_one_of_pos (div_pos hq ht) hq1
       rw [Real.log_div hq.ne' ht.ne'] at strict
       linarith
-    · rintro rfl; rw [eql]
+    · rintro rfl; simp [ht.ne']
 
 theorem spatial_gap (t s x y z w : ℝ) (ht : 0 < t) (hs : 1 < s) :
     energy t s x y z w = K s/t +
@@ -91,7 +91,9 @@ theorem squared_lengths (s : ℝ) (hs : 1 < s) :
   · have h11 : (4*s-1)*(innerX s) = 11 := by unfold innerX; field_simp
     constructor
     · unfold rootX internalQ; ring
-    · unfold rootX lastQ; conv_lhs => rw [← h11]; ring
+    · unfold rootX lastQ
+      conv_lhs => rw [← h11]
+      ring
 
 theorem ls_gap (a b i c t T : ℝ) :
     LS a b i c t T = LS a b i c (age a b i c) (rootAge a b i c) +
@@ -218,7 +220,7 @@ theorem valley_slope (s : ℝ) (hs : 1 < s) :
   have dc := (dx.sub_const 1).log h1.ne'
   have dd := dx.log hs0.ne'
   convert ((((da.sub db).const_mul 4).const_add 4).add dc).add dd using 1 <;>
-    first | rfl | (unfold poly; field_simp; ring)
+    first | rfl | (simp only [id_eq]; unfold poly; field_simp (disch := nlinarith); ring)
 
 theorem peak_ratio :
     ∃ r ∈ Set.Ioo (3:ℝ) 4, poly r=0 ∧
@@ -233,13 +235,19 @@ theorem peak_ratio :
       have a := (dz.pow 3).const_mul 112
       have b := (dz.pow 2).const_mul 596
       have d := (((a.sub b).add (dz.const_mul 640)).add_const 57)
-      unfold poly; convert d using 1 <;> first | rfl | ring
+      unfold poly; convert d using 1 <;> first | rfl | (simp only [id_eq]; ring)
     rw [dp.deriv]
     nlinarith [sq_nonneg (z-3), hz.1]
   obtain ⟨r,hr,zero⟩ := intermediate_value_Icc (by norm_num : (3:ℝ)≤4) pc.continuousOn
     (show (0:ℝ) ∈ Set.Icc (poly 3) (poly 4) by norm_num [poly])
   have r3 : 3<r := lt_of_le_of_ne hr.1 (by rintro rfl; norm_num [poly] at zero)
   have r4 : r<4 := lt_of_le_of_ne hr.2 (by rintro rfl; norm_num [poly] at zero)
+  have denominator_pos (z : ℝ) (hz : 1 < z) :
+      0 < z*(z-1)*(14*z+57)*(4*z-1) := by
+    have hz0 : 0 < z := by linarith
+    have hz1 : 0 < z-1 := by linarith
+    have hz4 : 0 < 4*z-1 := by linarith
+    positivity
   have cont (a b : ℝ) (h : 1<a) : ContinuousOn valley (Set.Icc a b) :=
     fun z hz => (valley_slope z (lt_of_lt_of_le h hz.1)).continuousAt.continuousWithinAt
   refine ⟨r,⟨r3,r4⟩,zero,?_⟩
@@ -251,14 +259,14 @@ theorem peak_ratio :
     have hmem : z ∈ Set.Icc (3:ℝ) 4 := ⟨by linarith [hs.1,hz.1],by linarith [hz.2]⟩
     have hz1 : 1 < z := by linarith [hmem.1]
     have h := pm hmem hr hz.2; rw [zero] at h
-    rw [(valley_slope z hz1).deriv]; exact div_neg_of_neg_of_pos h (by positivity)
+    rw [(valley_slope z hz1).deriv]; exact div_neg_of_neg_of_pos h (denominator_pos z hz1)
   · apply (strictMonoOn_of_deriv_pos (convex_Icc r s) (cont r s (by linarith)) ?_)
       (Set.left_mem_Icc.mpr gt.le) (Set.right_mem_Icc.mpr gt.le) gt
     intro z hz; rw [interior_Icc] at hz
     have hmem : z ∈ Set.Icc (3:ℝ) 4 := ⟨by linarith [hz.1],by linarith [hs.2,hz.2]⟩
     have hz1 : 1 < z := by linarith [hmem.1]
     have h := pm hr hmem hz.1; rw [zero] at h
-    rw [(valley_slope z hz1).deriv]; exact div_pos h (by positivity)
+    rw [(valley_slope z hz1).deriv]; exact div_pos h (denominator_pos z hz1)
 
 theorem interior_peak :
     ∃ r ∈ Set.Ioo (3:ℝ) 4, poly r=0 ∧
@@ -268,7 +276,10 @@ theorem interior_peak :
       likelihoodLoss t s x y z w := by
   obtain ⟨r,hr,root,minimal⟩ := peak_ratio
   have r1 : 1 < r := by linarith [hr.1]
-  have hrpos : 0 < fitAge r := by unfold fitAge K; have : 0 < 4*r-1 := by linarith; positivity
+  have hrpos : 0 < fitAge r := by
+    unfold fitAge K
+    have h4 : 0 < 4*r-1 := by linarith
+    positivity
   have L0 := ((profile_decomposition (fitAge r) r (innerX r) 0 (rootX r) 0 hrpos r1).2).2
     ⟨rfl,rfl,rfl,rfl⟩
   have a0 := ((scale_optimum (fitAge r) r hrpos r1).2).2 rfl
@@ -301,7 +312,7 @@ theorem limit_not_stationary :
   have d := (((hasDerivAt_const (0:ℝ) (K 3)).div D hne).add ((D.log hne).const_mul 4)).add_const
     (Real.log ((3:ℝ)-1)+Real.log 3)
   convert d using 1 <;> first | (funext a; simp [profile, Pi.add_apply, Pi.div_apply]; ring) |
-    (norm_num [K]; ring)
+    (norm_num [K])
 
 theorem weighted_direction {E V : Type} [Fintype E] [Fintype V]
     (B : E → V → ℝ) (v : V → ℝ) (u q : E → ℝ)
@@ -341,7 +352,7 @@ theorem weighted_slope {E V : Type} [Fintype E] [Fintype V]
 
 theorem small_descent {f : ℝ → ℝ} {d : ℝ} (hd : HasDerivAt f d 0) (hneg : d<0) :
     ∀ᶠ a in 𝓝[>] (0:ℝ), f a < f 0 := by
-  have h := hd.tendsto_slope_zero_right.eventually (lt_mem_nhds hneg)
+  have h := hd.tendsto_slope_zero_right.eventually (gt_mem_nhds hneg)
   filter_upwards [h, self_mem_nhdsWithin] with a ha ha0
   change 0 < a at ha0
   simp only [zero_add, smul_eq_mul] at ha

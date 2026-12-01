@@ -6,7 +6,7 @@
 \newcommand{\R}{\mathbb R}
 \title{An attracting non-likelihood solution of the Cavalli-Sforza--Edwards hybrid iteration}
 \author{The-Anh Vu-Le}
-\date{Research draft, November 2026}
+\date{Research draft, 1 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -27,7 +27,8 @@ Cavalli-Sforza and Edwards's negative joint log likelihood, up to constants, is
  L=\sum_e(q_e/u_e+\log u_e).
 \]
 This is equation (2) on p.~560 with their dimension $p=2$, which also makes the model
-expectation of $q_e$ equal to $u_e$. Their hybrid procedure first solves the spatial likelihood
+expectation of $q_e$ equal to $u_e$. The source rescales physical time by twice
+the Brownian variance rate, so both coefficients are one when $p=2$. Their hybrid procedure first solves the spatial likelihood
 equations (3) at fixed times. Holding the resulting positions fixed, it next minimizes
 $S=\sum_e(q_e-u_e)^2$ over the internal ages, their equations (5)--(6) on p.~561.
 They ask on p.~562 if the resulting solution converges to a local likelihood maximum in
@@ -158,6 +159,36 @@ terminates in exact arithmetic \cite{arm}. This gives a feasible likelihood-impr
 Its stationary points still require checking for local optimality. It does not remove the original
 joint objective's boundary singularities.
 \end{proof}
+
+
+\section{Formal correspondence and verification}
+The 22 original theorem targets pass the pinned Lean build, target dependency
+audits and Comparator under both NanoDa and Lean's default kernel. The enforcing
+whole-library audit covers 108 library and Solution declarations, using only
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. All original
+statements and mathematical definitions are preserved; repairs concern proof
+elaboration and arithmetic normalization. The independent Challenge contains
+22 intentional placeholders, while the proof library and Solution have none.
+
+Theorem~\ref{root} maps to \texttt{root\_obstruction},
+\texttt{spatial\_root\_score}, \texttt{root\_stationary\_iff}, and
+\texttt{two\_tip\_time}. Theorem~\ref{iter} maps to the spatial/time square
+completions, squared lengths, update, contraction factor and estimates, ratio/age
+limits and nonstationary scaling derivative. Theorem~\ref{peak} maps to the
+scale and spatial profile optima, profile derivative, strict interior peak and
+\texttt{leaves\_peak}. Theorem~\ref{repair} maps to the weighted normal-equation
+identity, stationarity criterion, directional derivative and small-descent lemma.
+Coordinate convergence by continuity, compact positive-duration containment of
+each orbit, and the Armijo backtracking consequence remain explicit mathematical
+deductions rather than separate Lean target declarations.
+
+The standard-library checker passes 105 exact rational spatial/time solves,
+fixed-point and score checks, and separately numerical peak/decrease checks.
+An independent symbolic checker derives both normal-equation solutions from the
+historical objectives and checks 11 identities and score facts. These companion
+checks corroborate the exact proof; floating peak approximations do not supply it.
+This complete counterexample is an unpublished \textbf{Claimed} result. Formal
+verification does not by itself establish a verified literature solution.
 
 \begin{thebibliography}{9}
 \bibitem{cse} L. L. Cavalli-Sforza and A. W. F. Edwards (1967). Phylogenetic analysis:

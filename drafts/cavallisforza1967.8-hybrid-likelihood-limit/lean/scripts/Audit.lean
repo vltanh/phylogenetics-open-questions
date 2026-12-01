@@ -12,7 +12,7 @@ run_cmd do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut checked : Nat := 0
-  for m in env.header.moduleNames, d in env.header.moduleData do
+  for (m, d) in env.header.moduleNames.zip env.header.moduleData do
     if (`Hybrid).isPrefixOf m then
       for c in d.constNames do
         let axioms ← Lean.collectAxioms c

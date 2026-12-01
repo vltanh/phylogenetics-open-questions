@@ -12,6 +12,31 @@ The replacement algorithm fits the same time block with inverse-square duration 
 
 Run `python3 checks/verify.py` from this directory. It independently solves the spatial and time normal equations at 105 exact rational initializations, checks the fixed point and its nonzero score, starts at the numerical likelihood maximum, and verifies descent of the weighted replacement. The manuscript contains the all-starts proof. [Executable algorithms](checks/hybrid.py) · [Independent checks](checks/verify.py)
 
-The 22 Challenge targets have corresponding proof drafts. The final Lean sources are **uncompiled**. Partial development runs on an earlier revision did not establish a passing build. The final draft includes revised spatial algebra and additional peak and descent proofs. There are no literal proof placeholders in the implementation. Elaboration, axiom audit, and Comparator acceptance remain unverified. [Definitions](lean/Hybrid/Defs.lean) · [Draft proofs](lean/Hybrid/Main.lean) · [Challenge](lean/palomar/Hybrid/Challenge.lean) · [Solution](lean/palomar/Hybrid/Solution.lean) · [Metadata](lean/palomar/Hybrid/formalization.yaml)
+All 22 original Challenge targets pass the pinned full build, target dependency audits and Comparator under both NanoDa and Lean's default kernel. The enforcing whole-library audit covers 108 library/Solution declarations and allows only the three standard logical dependencies. All original theorem statements and the 21 mathematical definitions are preserved. Only the independent Challenge has intentional placeholders. The complete counterexample remains **Claimed**; machine verification does not establish a published literature solution. [Definitions](lean/Hybrid/Defs.lean) · [Draft proofs](lean/Hybrid/Main.lean) · [Challenge](lean/palomar/Hybrid/Challenge.lean) · [Solution](lean/palomar/Hybrid/Solution.lean) · [Metadata](lean/palomar/Hybrid/formalization.yaml)
 
-The companion docs and standalone package include the Apache license, linked sources and theorem alignment. The standalone source ref is `packages/cavallisforza1967.8`. Its project root is `lean`, and its Comparator and metadata paths are `palomar/Hybrid/comparator.json` and `palomar/Hybrid/formalization.yaml`. Registry submission awaits formal verification. [Credits](docs/CREDITS.md)
+The companion docs and portable source archive include the Apache license, linked sources and theorem alignment. The repository project root is `drafts/cavallisforza1967.8-hybrid-likelihood-limit/lean`; Comparator and metadata paths within it are `palomar/Hybrid/comparator.json` and `palomar/Hybrid/formalization.yaml`. No external registry submission is claimed. [Credits](docs/CREDITS.md)
+
+
+[Source/model and proof review](docs/AUDIT.md) ·
+[Verification receipt](checks/kernel-verification.json) ·
+[Portable archive](submission.zip) · [Checksum](submission.sha256).
+
+To reproduce companion checks from this directory:
+
+```sh
+python3 checks/verify.py
+pip install -r checks/requirements.txt
+python3 checks/independent_verify.py
+python3 checks/source_audit.py
+python3 checks/package.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/Hybrid/comparator.json
+```
+
+The independent symbolic checker derives both historical normal-equation blocks
+and verifies 11 identities/score facts. Lean is pinned to `v4.37.0-rc1` and
+Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The source review explains
+the explicit two-character specialization and why Felsenstein's ancestral
+marginal likelihood does not answer this joint-iteration question.
