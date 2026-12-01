@@ -38,9 +38,10 @@ def generated():
         sol+=sig+' := by\n  exact FourLeaf.'+name+(' '+args if args else '')+'\n\n'
     ch+='end FourLeafChallenge\n'
     sol+='end FourLeafChallenge\n'
-    audit='import FourLeaf.Main\nimport FourLeaf.Solution\n\n'
+    audit='import Lean.Elab.Command\n'+''.join('import FourLeaf.'+name+'\n' for name in ['Defs','Smoothing','Counting','Complete','Main','Solution'])+'\n'
     for _,name,_ in TARGETS:
         audit+=f'#print axioms FourLeaf.{name}\n#print axioms FourLeafChallenge.{name}\n'
+    audit+='\nopen Lean Elab Command\n\nelab "#auditFourLeaf" : command => do\n  let env ← getEnv\n  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]\n  let mut count : Nat := 0\n  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do\n    if (`FourLeaf).isPrefixOf moduleName && moduleName != `FourLeaf.Challenge then\n      for declaration in data.constNames do\n        count := count + 1\n        let dependencies ← liftCoreM <| collectAxioms declaration\n        unless dependencies.all (allowed.contains ·) do\n          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"\n  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."\n\n#auditFourLeaf\n'
     cfg={'challenge_module':'FourLeaf.Challenge','solution_module':'FourLeaf.Solution',
       'theorem_names':['FourLeafChallenge.'+name for _,name,_ in TARGETS],
       'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],

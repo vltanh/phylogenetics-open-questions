@@ -35,7 +35,7 @@ def Valid (d : ℕ) : Tree → Prop
 
 /-- Number of unordered pairs chosen from different root branches. -/
 noncomputable def branchPairs {n : ℕ} (x : Fin n → ℝ) : ℝ :=
-  ∑ i, ∑ j, if i<j then x i*x j else 0
+  ∑ i, ∑ j, if i< j then x i*x j else 0
 
 /-- Explicit (2,1,1) leaf allocation at the root: choose the double branch,
 choose two leaves there, and choose one leaf from each of two other branches. -/
@@ -86,30 +86,30 @@ theorem rootAlloc_eq_cross {n : ℕ} (a : Fin n → ℕ) :
     rootAlloc a = cross (fun i => (a i : ℝ)) := by
   sorry
 
-theorem cubic_nonnegative {n : ℕ} (x : Fin n → ℝ) (hx : ∀i,0≤x i) :
-    0≤moment x 1^3-3*moment x 1*moment x 2+2*moment x 3 := by
+theorem cubic_nonnegative {n : ℕ} (x : Fin n → ℝ) (hx : ∀i,0≤ x i) :
+    0≤ moment x 1^3-3*moment x 1*moment x 2+2*moment x 3 := by
   sorry
 
-theorem universal_quartic {n : ℕ} (x : Fin n → ℝ) (hx : ∀i,0≤x i) :
-    0≤form (18/31) x := by
+theorem universal_quartic {n : ℕ} (x : Fin n → ℝ) (hx : ∀i,0≤ x i) :
+    0≤ form (18/31) x := by
   sorry
 
-theorem four_quartic {n : ℕ} (hn : n≤4) (x : Fin n → ℝ) (hx : ∀i,0≤x i) :
-    0≤form (4/7) x := by
+theorem four_quartic {n : ℕ} (hn : n≤4) (x : Fin n → ℝ) (hx : ∀i,0≤ x i) :
+    0≤ form (4/7) x := by
   sorry
 
-theorem universal_zero_support {n : ℕ} (x : Fin n → ℝ) (hx : ∀i,0≤x i)
+theorem universal_zero_support {n : ℕ} (x : Fin n → ℝ) (hx : ∀i,0≤ x i)
     (hs : 0<∑i,x i) (hz : form (18/31) x=0) :
     ((Finset.univ.filter (fun i => x i≠0)).card=1 ∨
       (Finset.univ.filter (fun i => x i≠0)).card=5) ∧
-    (∀i j,0<x i → 0<x j → x i=x j) := by
+    (∀i j,0< x i → 0< x j → x i=x j) := by
   sorry
 
-theorem four_zero_support {n : ℕ} (hn : n≤4) (x : Fin n → ℝ) (hx : ∀i,0≤x i)
+theorem four_zero_support {n : ℕ} (hn : n≤4) (x : Fin n → ℝ) (hx : ∀i,0≤ x i)
     (hs : 0<∑i,x i) (hz : form (4/7) x=0) :
     ((Finset.univ.filter (fun i => x i≠0)).card=1 ∨
       (Finset.univ.filter (fun i => x i≠0)).card=4) ∧
-    (∀i j,0<x i → 0<x j → x i=x j) := by
+    (∀i j,0< x i → 0< x j → x i=x j) := by
   sorry
 
 theorem deficit_node (c : ℝ) (n : ℕ) (child : Fin n → Tree) :
@@ -148,7 +148,7 @@ theorem complete_five_limit : Tendsto (fun h => density (complete 5 h)) atTop (n
 theorem inducibility_four : IsGreatest (limitDensities 4) (4/7:ℝ) := by
   sorry
 
-theorem inducibility_ge_five (d : ℕ) (hd : 5≤d) :
+theorem inducibility_ge_five (d : ℕ) (hd : 5≤ d) :
     IsGreatest (limitDensities d) (18/31:ℝ) := by
   sorry
 

@@ -35,7 +35,7 @@ def source_check():
     mathlib=next(p for p in manifest['packages'] if p['name']=='mathlib')
     assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     return {'library_modules':len(files)-1,'exact_targets':16,'library_or_solution_holes':0,
-      'challenge_holes':16,'Lean_kernel_verification':'not run'}
+      'challenge_holes':16,'Lean_kernel_verification':'see checks/integration-verification.json'}
 
 def complete_check():
     checks=0

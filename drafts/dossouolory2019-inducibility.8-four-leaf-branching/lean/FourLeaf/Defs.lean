@@ -32,7 +32,7 @@ def Valid (d : ℕ) : Tree → Prop
 
 /-- Number of unordered pairs chosen from different root branches. -/
 noncomputable def branchPairs {n : ℕ} (x : Fin n → ℝ) : ℝ :=
-  ∑ i, ∑ j, if i<j then x i*x j else 0
+  ∑ i, ∑ j, if i< j then x i*x j else 0
 
 /-- Explicit (2,1,1) leaf allocation at the root: choose the double branch,
 choose two leaves there, and choose one leaf from each of two other branches. -/

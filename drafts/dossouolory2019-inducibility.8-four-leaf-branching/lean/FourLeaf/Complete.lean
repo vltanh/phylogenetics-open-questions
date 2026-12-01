@@ -9,7 +9,7 @@ open Filter
   | zero => simp
   | succ h ih => simp [complete,leaves,ih,pow_succ,Nat.mul_comm]
 
-theorem complete_valid {r d : ℕ} (hr : 2≤r) (hrd : r≤d) (h : ℕ) :
+theorem complete_valid {r d : ℕ} (hr : 2≤ r) (hrd : r≤ d) (h : ℕ) :
     Valid d (complete r h) := by
   induction h with
   | zero => trivial
@@ -79,10 +79,9 @@ theorem complete_four_limit : Tendsto (fun h => density (complete 4 h)) atTop (n
     tendsto_inv_atTop_zero.comp hn
   let f : ℝ → ℝ := fun z => ((4/7:ℝ)-(12/5)*z+(64/35)*z^3)/((1-z)*(1-2*z)*(1-3*z))
   have hf : ContinuousAt f 0 := by
-    apply ContinuousAt.div
-    · fun_prop
-    · fun_prop
-    · norm_num
+    have hnum : ContinuousAt (fun z : ℝ => (4/7:ℝ)-(12/5)*z+(64/35)*z^3) 0 := by fun_prop
+    have hden : ContinuousAt (fun z : ℝ => (1-z)*(1-2*z)*(1-3*z)) 0 := by fun_prop
+    exact hnum.div hden (by norm_num)
   have heq : (fun h => density (complete 4 h)) =ᶠ[atTop] (fun h => f (((4:ℝ)^h)⁻¹)) := by
     filter_upwards [hn.eventually (eventually_gt_atTop (3:ℝ))] with h hh
     exact four_density_formula h hh
@@ -99,10 +98,9 @@ theorem complete_five_limit : Tendsto (fun h => density (complete 5 h)) atTop (n
     tendsto_inv_atTop_zero.comp hn
   let f : ℝ → ℝ := fun z => ((18/31:ℝ)-3*z+(75/31)*z^3)/((1-z)*(1-2*z)*(1-3*z))
   have hf : ContinuousAt f 0 := by
-    apply ContinuousAt.div
-    · fun_prop
-    · fun_prop
-    · norm_num
+    have hnum : ContinuousAt (fun z : ℝ => (18/31:ℝ)-3*z+(75/31)*z^3) 0 := by fun_prop
+    have hden : ContinuousAt (fun z : ℝ => (1-z)*(1-2*z)*(1-3*z)) 0 := by fun_prop
+    exact hnum.div hden (by norm_num)
   have heq : (fun h => density (complete 5 h)) =ᶠ[atTop] (fun h => f (((5:ℝ)^h)⁻¹)) := by
     filter_upwards [hn.eventually (eventually_gt_atTop (3:ℝ))] with h hh
     exact five_density_formula h hh

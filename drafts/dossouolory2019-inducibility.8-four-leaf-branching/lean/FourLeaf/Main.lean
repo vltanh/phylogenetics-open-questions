@@ -15,10 +15,10 @@ private theorem normalization_identity (T : Tree) (hn : 3<(leaves T : ℝ)) :
   field_simp [h₀,h₁,h₂,h₃]
   <;> ring
 
-private theorem limit_upper {P : Tree → Prop} {c a : ℝ} (hc : 0≤c)
-    (hleaf : ∀T, P T → 0<leaves T)
-    (hbound : ∀T, P T → 24*copies T≤c*((leaves T : ℝ)^4-(leaves T : ℝ)))
-    (ha : a∈limitDensitiesOf P) : a≤c := by
+private theorem limit_upper {P : Tree → Prop} {c a : ℝ} (hc : 0≤ c)
+    (hleaf : ∀T, P T → 0< leaves T)
+    (hbound : ∀T, P T → 24*copies T≤ c*((leaves T : ℝ)^4-(leaves T : ℝ)))
+    (ha : a∈limitDensitiesOf P) : a≤ c := by
   obtain ⟨T,hT,hsize,hdensity⟩ := ha
   have hn : Tendsto (fun h => (leaves (T h) : ℝ)) atTop atTop :=
     (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop).comp hsize
@@ -56,7 +56,7 @@ theorem inducibility_four : IsGreatest (limitDensities 4) (4/7:ℝ) := by
       (fun T hT => finite_four_bound T hT) ha
 
 /-- The answer stabilizes at maximum outdegree five, for every larger bound. -/
-theorem inducibility_ge_five (d : ℕ) (hd : 5≤d) :
+theorem inducibility_ge_five (d : ℕ) (hd : 5≤ d) :
     IsGreatest (limitDensities d) (18/31:ℝ) := by
   constructor
   · refine ⟨complete 5,fun h => complete_valid (by norm_num) hd h,?_,complete_five_limit⟩

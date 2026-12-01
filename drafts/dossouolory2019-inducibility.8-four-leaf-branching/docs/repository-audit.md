@@ -1,32 +1,16 @@
-# Repository audit and selection
+# Source and duplicate review
 
-Audit date: 2026-11-29 (America/Chicago).
-Initial main revision: `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
-Catalogue blob: `07a767ade1c4ef0f7ec40269fc426064d3d2d1f1`.
+Review refreshed 1 December 2026.
 
-## Search scope
+The complete original 2019 paper (published arXiv v3, 2 October 2019) was read from the catalogue paper collection, including the exact d-ary convention, inducibility definition, p3 open row and Figure 3(d). The complete 2021 follow-up was downloaded from its primary journal site and inspected, particularly Theorem 1.2, Proposition 3.1 and Theorem 4.3 with its fewer-branch extension. These do not state the proposed larger-host exact values. The known 6/13 ternary value, generic inducibility/convergence framework and root recurrence remain credited prior literature.
 
-The initial audit parsed all 35 category rows (32 theoretical), inspected the complete main tree, enumerated 307 visible branches and 285 open/closed pull requests, searched their titles/bodies/head references and targeted commit messages, and read relevant generic combinatorics, theory, network and identifiability ledgers. This is a targeted audit of available evidence, not a claim to have read every historical line or deleted branch. Literature review is recorded separately in each package.
+Primary sources:
 
-## Excluded work
+- Dossou-Olory and Wagner, [On the inducibility of small trees](https://doi.org/10.23638/DMTCS-21-4-13),2019; [published arXiv v3](https://arxiv.org/abs/1811.12010v3).
+- Dossou-Olory and Wagner, [Further results on the inducibility of d-ary trees](https://ajc.maths.uq.edu.au/pdf/81/ajc_v81_p001.pdf),2021, pp.1–24.
+- Czabarka et al., [Inducibility of d-ary trees](https://doi.org/10.1016/j.disc.2019.111671),2020.
+- Brosch and Puges, [Getting to the root of the problem: sums of squares for limits of trees](https://doi.org/10.1007/s10107-025-02305-1),2025; its binary-host setting does not cover this ternary target.
 
-- `czabarka2017.1` and `dossouolory2019-inducibility.1/.3/.4`: existing binary five-leaf inducibility package.
-- `czabarka2017.2`: a hidden prior attempt is explicitly recorded in [COMBINATORICS_ROUND2.md](https://github.com/vltanh/phylogenetics-open-questions/blob/d74f23db7af09d94a9069fe45a4b76492c777604/COMBINATORICS_ROUND2.md). The rooted-quartet package also treats a special case. It was excluded despite its empty draft field.
-- `clifton2023.1/.2`: existing universal-tree height and minimum-size projects.
-- `clifton2025.1`: existing reconstruction-bound project.
-- `clifton2025.3/.4`: existing growth/deck-cardinality project and [PR #1](https://github.com/vltanh/phylogenetics-open-questions/pull/1).
-- `clifton2025.2`: substantial methodological overlap with the existing reconstruction project.
+A bounded online update searched the exact E4^3 notation, four-leaf ternary inducibility, both proposed constants and the 2019/2021 titles. No published complete d>3 answer was located. This is a search result, not proof of novelty or priority.
 
-The catalogue already identifies `czabarka2017.4` and `vaniersel2018-leafreconstructibility.1/.2/.3` as resolved by literature; these were not presented as new open problems.
-
-## Selected questions
-
-1. `dossouolory2019-inducibility.8`: exact four-leaf inducibility for every host branching bound greater than three. No prior repository approach was found; the existing five-leaf manuscript has no ternary/general-arity treatment.
-2. `vaniersel2018-leafreconstructibility.9`: a Kelly-type identity for leaf-supported topological subgraph counts. Prior tree-deck double counting is relevant background but does not establish this network-suppression theorem. No recorded network Kelly-lemma attempt was found.
-3. `vaniersel2018-leafreconstructibility.4`: directed raw leaf decks. No prior repository approach was found. The exact deletion convention is material: published counterexamples for cleaned subnet restrictions cannot silently be used for raw deletion cards.
-
-Each question is developed in a separate directory and pull request. Original mathematical claims, partial results, literature results and uncompiled formal drafts must be distinguished in the package status.
-
-## Publication-time refresh
-
-A final all-state PR search on 2026-11-29 (America/Chicago) inspected the 100 newest returned PRs through #332, including every PR after the initial #285 audit. Titles and bodies were checked for the three selected identifiers, Kelly/topological counting, directed raw decks, the four-leaf ternary target, and the proposed inducibility constant. The only matching new PRs were this investigation’s own #294 and #330. No competing approach to the selected questions was found in that refresh.
+The current catalogue's dossouolory2019-inducibility.2 concerns Q4 (a root with one leaf and a three-leaf star), a different four-leaf target. The .1/.3/.4 and czabarka2017.1 contributions concern binary five-leaf targets. The present package is not a duplicate whole contribution of those projects. Immutable copies of the same PR are provenance archives, not separate results.

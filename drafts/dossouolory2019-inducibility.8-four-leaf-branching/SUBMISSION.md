@@ -1,59 +1,19 @@
-# Palomar submission checklist
+# Verification and standalone archive
 
-**Mathematical status: Claimed. Formal status: source-reviewed, uncompiled draft.**
+**Mathematical status: Claimed. Formal status: verified locally.**
 
-## Download and extract
+The complete pinned build, all sixteen original Comparator targets in NanoDa and the default Lean kernel, and the enforcing 154-declaration audit pass. The official formalization.yaml v0.4 schema, source synchronization, independent arithmetic checks and rebuilt paper PDF were checked. See [audit](docs/AUDIT.md) and [verification record](checks/integration-verification.json). No external submission or registry acceptance is claimed.
 
-Download [submission.zip](submission.zip) and its
-[archive checksum](submission.zip.sha256). The archive contains this question
-directory, including the paper, checks, metadata, and the project in `lean/`.
-[SHA256SUMS](SHA256SUMS) lists every payload file except the manifest itself;
-the archive checksum also covers that manifest.
+Download [submission.zip](submission.zip) and its [checksum](submission.zip.sha256). The ZIP contains the question directory, paper, all proof files, checks, license and pinned metadata. [SHA256SUMS](SHA256SUMS) covers every payload file except itself; the external archive checksum also covers that manifest.
 
 ```sh
 sha256sum -c submission.zip.sha256
-python3 -m zipfile -e submission.zip extracted
-cd extracted/dossouolory2019-inducibility.8-four-leaf-branching
-sha256sum -c SHA256SUMS
+python3 checks/build_submission.py --check
 cd lean
+python3 scripts/sync_targets.py --check
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/FourLeaf/comparator.json
 ```
 
-From the original or extracted question directory,
-`python3 checks/build_submission.py` regenerates the archive and both manifests.
-`python3 checks/build_submission.py --check` verifies existing archive artifacts
-without writing. The standard-library builder uses fixed timestamps,
-permissions, and uncompressed ZIP entries; it checks exact payload bytes,
-SHA-256 hashes, and CRCs. Packaging does not execute the pending formal checks.
-
-## Submission inputs
-
-Project path:
-`dossouolory2019-inducibility.8-four-leaf-branching/lean`
-
-Metadata:
-`palomar/FourLeaf/formalization.yaml`
-
-Comparator configuration:
-`palomar/FourLeaf/comparator.json`
-
-The package has sixteen exact targets, including all three inducibility theorems,
-two finite bounds, primitive allocation identity, local quartics and equality
-constraints, additive deficit, exact complete-tree counts, and ordinary limits.
-The Challenge is independent of the proof library; the Solution has the same
-statements and definitions by source synchronization.
-
-Before any external submission, execute the following gates in `lean/`:
-
-1. `python3 scripts/sync_targets.py --check`
-2. `lake exe cache get` and `lake build`
-3. `lake env lean scripts/Audit.lean`
-4. `lake env lake comparator --config=palomar/FourLeaf/comparator.json`
-5. Validate `formalization.yaml` against the official v0.4 schema.
-
-Review the reported axioms against the permitted set `propext`, `Quot.sound`,
-`Classical.choice`. Challenge holes are intentional; library and Solution holes
-are not permitted. If elaboration needs repairs, rerun the source synchronization
-and compare the manuscript's theorem map before submission.
-
-No build, kernel audit, Comparator, NanoDa run, external submission, registry
-acceptance, or independent peer review is asserted by this draft package.
+`python3 checks/build_submission.py` regenerates the deterministic ZIP and manifests; its check mode verifies actual delivered bytes, hashes, CRCs and fixed metadata. These packaging commands do not reexecute Lean. Within the integrated repository the project is `drafts/dossouolory2019-inducibility.8-four-leaf-branching/lean`; within the extracted standalone archive it is `lean/`. Metadata and configuration are under `palomar/FourLeaf/` relative to that project root. Intentional Challenge holes are excluded from the library and Solution audit.

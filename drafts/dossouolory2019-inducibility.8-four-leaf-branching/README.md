@@ -1,9 +1,8 @@
 # Four-leaf ternary inducibility beyond ternary hosts
 
-**Status: Claimed.** This directory claims a complete answer to catalogue question
-`dossouolory2019-inducibility.8`. Independent mathematical review is pending.
-The Lean proof scripts were reviewed at source level and **have not been compiled
-or kernel-checked**. No external Palomar submission or acceptance is claimed.
+**Result status: Claimed.** This is our complete unpublished answer for every host bound $d>3$. The pinned Lean build, all sixteen original Comparator targets, NanoDa and the default Lean kernel pass. An enforcing audit covers all 154 public and private declarations in the five library modules and Solution; only `propext`, `Classical.choice` and `Quot.sound` occur. [Verification record](checks/integration-verification.json) · [audit](docs/AUDIT.md).
+
+This addresses `dossouolory2019-inducibility.8`. No external Palomar submission, registry acceptance or independent human specialist review is claimed.
 
 Let `E₄³` be the rooted tree with a cherry and two single leaves as its three root
 branches. Its exact inducibility is
@@ -81,11 +80,11 @@ All numbered paper statements have matching library declarations. Sixteen target
 are independently restated in the Palomar Challenge and proved from the library
 in Solution. Challenge imports Mathlib only and copies the definitions exactly.
 Its intentional `sorry` statements are the only proof holes allowed in the package.
-The source scan does not establish elaboration or kernel correctness.
+All 36 original theorem and lemma statements and all mathematical definitions are preserved; changes repair notation and proof elaboration. The proof follows the manuscript's allocation, smoothing, telescoping and continuity argument. See the audit for the exact boundary.
 
 ## Prior work and search record
 
-Search date: **November 29, 2026**.
+Source and literature review refreshed on **1 December 2026**. The complete 2019 source and the 2021 follow-up were read directly.
 
 - Dossou-Olory and Wagner, *On the inducibility of small trees* (2019),
   [DOI 10.23638/DMTCS-21-4-13](https://doi.org/10.23638/DMTCS-21-4-13),
@@ -101,10 +100,7 @@ Search date: **November 29, 2026**.
 - Brosch and Puges, *Getting to the root of the problem: sums of squares for limits
   of trees* (2025), [DOI 10.1007/s10107-025-02305-1](https://doi.org/10.1007/s10107-025-02305-1),
   concerns binary hosts and does not settle this target.
-- Repository audit at base `0960bcc7ac47dc7e28b8be676aaefecac5665507` covered all
-  35 category rows, 307 branches and 285 pull requests. The existing five-leaf
-  inducibility, deck reconstruction, universal-tree and leaf-induced-growth
-  directories were excluded. No prior treatment of this row was found.
+- The current catalogue distinguishes this target from the rooted $Q_4$ target in `dossouolory2019-inducibility.2` and the binary five-leaf work in `.1/.3/.4`; no duplicate whole contribution was located.
 - Queries included exact target notation, “four-leaf ternary inducibility”,
   the proposed constants `4/7` and `18/31`, and citations to the 2019/2021 papers,
   using both available search engines. No later exact resolution was located.
@@ -126,9 +122,6 @@ python3 checks/verify.py
 python3 checks/exact_finite_dp.py --arity 5 --order 20 --check
 cd lean
 python3 scripts/sync_targets.py --check
-# The following build/kernel commands are supplied for subsequent verification;
-# they were not run as part of this source-reviewed draft.
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/FourLeaf/comparator.json
@@ -136,7 +129,7 @@ lake env lake comparator --config=palomar/FourLeaf/comparator.json
 
 Lean is pinned to `v4.37.0-rc1`, with the corresponding Mathlib commit and complete
 transitive manifest copied from the requested reference layout. PDF reproduction:
-run `pdflatex paper.tex` twice in `docs/`, or use `latexmk -pdf paper.tex`.
+the PDF was rebuilt with Tectonic and every page was visually inspected.
 
 ## Palomar package
 
@@ -144,12 +137,12 @@ Use this directory's `lean/` as the project root. The package includes independe
 Challenge definitions, exact Solution signatures, Comparator configuration,
 `formalization.yaml` metadata, the pinned toolchain and dependency manifest,
 source synchronization, and axiom-audit commands. See
-[SUBMISSION.md](SUBMISSION.md) for the remaining execution gates. “Ready” here
-means a complete reviewable submission package; the unexecuted kernel and
-Comparator checks are explicitly pending.
+[SUBMISSION.md](SUBMISSION.md) for the completed local checks and archive instructions. No external Palomar submission, registry acceptance or independent human specialist review is claimed.
 
 ## Attribution
 
 The-Anh Vu-Le is the responsible maintainer. OpenAI Codex developed and reviewed
-the argument, wrote the manuscript and Lean draft, and prepared the computations
-and packaging. No independent human verification is claimed.
+the argument, wrote the manuscript and formalization, and prepared the computations
+and packaging. The ongoing integration repaired and verified the complete proof package; see [credits](docs/CREDITS.md). No independent human verification is claimed.
+
+The original question remains **Claimed**, since these new values are our unpublished result. The known value $I_3(E_4^3)=6/13$ is credited literature background; it does not resolve the requested $d>3$ cases.

@@ -1,3 +1,8 @@
+import Lean.Elab.Command
+import FourLeaf.Defs
+import FourLeaf.Smoothing
+import FourLeaf.Counting
+import FourLeaf.Complete
 import FourLeaf.Main
 import FourLeaf.Solution
 
@@ -33,3 +38,20 @@ import FourLeaf.Solution
 #print axioms FourLeafChallenge.inducibility_ge_five
 #print axioms FourLeaf.unbounded_inducibility
 #print axioms FourLeafChallenge.unbounded_inducibility
+
+open Lean Elab Command
+
+elab "#auditFourLeaf" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`FourLeaf).isPrefixOf moduleName && moduleName != `FourLeaf.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditFourLeaf
