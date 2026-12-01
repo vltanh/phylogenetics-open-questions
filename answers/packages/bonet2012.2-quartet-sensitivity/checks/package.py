@@ -9,6 +9,8 @@ def package():
     sources = {}
     for part in ("lean", "checks", "docs"):
         for path in (root / part).rglob("*"):
+            if path.name == "package.py":
+                continue
             if path.is_file() and "__pycache__" not in path.parts and ".lake" not in path.parts:
                 rel = path.relative_to(root / "lean") if part == "lean" else path.relative_to(root)
                 sources[rel.as_posix()] = path
