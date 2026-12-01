@@ -26,16 +26,17 @@ therefore fixed-parameter tractable. This answers the total-cost conjecture
 posed by Gramm in 2003 and strengthens it to a normalization by $m-1$.
 All claims are research drafts. A targeted literature search found no prior
 resolution of this normalized formulation; exhaustive priority verification
-and human mathematical review remain pending. The accompanying Lean sources
-are uncompiled proof drafts, not kernel-certified proofs.
+and human mathematical review remain pending. The accompanying pinned Lean
+libraries build and all 35 configured proof targets pass the axiom audit.
 \end{abstract}
 
 \section{Question and exact scoring convention}
 Gramm's thesis asks whether multiple sequence alignment is fixed-parameter
 tractable with respect to the sum of all pairwise Hamming distances, and
 suggests studying normalized parameters \cite[pp.~164--165]{Gramm}.
-The thesis does not specify a particular normalization for this alignment
-question. We use $K/(m-1)$, the cost of the cheapest nonconstant column.
+The thesis leaves the alignment normalization open. We divide $K$ by
+$m-1$, the cheapest nonconstant column cost. Araujo et al.~\cite[\S2.2]{Araujo}
+use alignment lengths to normalize the objective itself.
 
 The input is a multiset $s_1,\ldots,s_m$ of finite words. Empty words are
 allowed. An alignment consists of equally long padded rows, over the alphabet
@@ -56,8 +57,10 @@ parameters \cite{BDFW}. The reduction below is the reason those results do not
 contradict fixed-parameter tractability in $B$.
 
 \section{Synchronizing all duplicates}
-It is important not to merge identical input strings merely by assuming that
-an optimum aligns their copies identically. We prove that property.
+Bonizzoni and Della Vedova~\cite[Lemma~3]{BDV} show that identical words
+have identical padded rows in an optimal alignment. Their replacement
+argument also gives the following statement for arbitrary starting
+alignments, including exact weighted expansion.
 
 \begin{theorem}[Duplicate synchronization]\label{thm:sync}
 Every alignment can be changed, without increasing its cost, so that all copies
@@ -105,8 +108,8 @@ satisfies
  q\le\left\lfloor\frac{2K}{m-1}\right\rfloor
  \le 2\left\lfloor\frac K{m-1}\right\rfloor+1=2B+1.
 \]
-The final bound is attained for every odd $q\ge3$ by $q$ distinct one-letter
-words, all of multiplicity one.
+For every odd $q\ge3$, the optimal cost for $q$ distinct one-letter
+words attains the final bound \cite[Theorem~4]{TG}.
 \end{theorem}
 \begin{proof}
 Write $w_a=1+a_a$, with $a_a\ge0$ and $\sum_a a_a=m-q$. Expansion gives
@@ -161,8 +164,9 @@ same cost and coordinates, proving the weighted assertion.
 \end{proof}
 
 \section{The exact algorithm}
-Group identical words, recording weights, and compute $B$ and $E$. Handle
-$q=1$ directly and reject if $E>K$. At the remaining states
+Group identical words, record weights, and compute $B$ and
+$E=(m^2-\sum_a w_a^2)/2$ in one pass over the classes. Handle $q=1$ directly
+and reject if $E>K$. At the remaining states
 $p=(p_1,\ldots,p_q)$ with $0\le p_i\le |s_i|$ and
 $\max_i p_i-\min_i p_i\le B$, try each nonempty subset $M$ of unfinished
 rows. Its column has symbol $s_i[p_i]$ for $i\in M$ and gap otherwise.
@@ -180,8 +184,8 @@ $q\ge2$ it uses at most
 \]
 prefix states, where $n$ is the length of any chosen reference row, at most
 $2^q-1$ outgoing masks per state, and $O(q^2)$ arithmetic operations per mask.
-Duplicate detection can be performed in $O(N\log N)$ deterministic work
-on encoded input symbols. The resulting arithmetic time is
+A trie with ordered outgoing edge labels groups duplicates in
+$O(N\log N)$ deterministic comparisons of encoded input symbols. The resulting arithmetic time is
 \[
  O\!\left(N\log N+(n+1)q^2 2^q(2B+1)^{q-1}\right)
    =2^{O(B\log(B+2))}\,N^{O(1)}.
@@ -222,10 +226,13 @@ Theorem~\ref{thm:classes} gives $q\le2B+1$. The count is an upper bound;
 unreachable or over-budget states can be skipped.
 \end{proof}
 
-The algorithm is an exact method for small normalized budgets, not a claim
-of practical speed for unrestricted biological datasets. The exponential
-factor can be large. No assumption of a fixed number of sequences or a
-fixed alphabet is hidden in the parameter bound.
+To optimize without a supplied budget, try $K=0,1,2,4,\ldots$ until a
+feasible alignment is returned. For a positive optimum $C^*$, the successful
+budget is at most $2C^*$, so its normalized parameter is at most
+$2\lfloor C^*/(m-1)\rfloor+1$. Putting each word in a separate block gives
+$C^*\le(m-1)\sum_i|s_i|$, so the number of calls is logarithmic in input size.
+The exact optimization problem is therefore also fixed-parameter tractable
+in the normalized optimum.
 
 \section{Formalization, checks, and research status}
 The proof project follows the catalogue's fixing-taxon reference layout,
@@ -258,12 +265,12 @@ The end-to-end target quantifies arbitrary independent padded rows for every
 original duplicate copy. The literal row-to-column, column-to-path and
 reverse conversions, including all-gap deletion and exact weighted costs,
 are proved in \texttt{RowConversion.lean} and \texttt{Conversion.lean}.
-Synchronization and bandedness are conclusions, not hypotheses of the main
-target. The source is a reviewed draft; it has not been compiled, elaborated or checked
-by Lean's kernel. No Comparator, NanoDa, or external Palomar submission has
-been run. The Python implementation is independently checked on finite input
-families; it is not extracted from Lean. Arithmetic-operation and bit-complexity
-accounting are mathematical analyses, not formalized machine-cost semantics.
+The main target derives synchronization and bandedness from padded alignments.
+Both pinned Lean libraries compile. The default Lean kernel accepted all 35
+targets in Lake Comparator against the independent Challenge. NanoDa was
+unavailable locally. Independent finite checks validate the Python
+implementation, and the paper gives the arithmetic and bit-complexity
+analysis.
 The verification record gives the precise checks and theorem correspondence.
 
 \begin{thebibliography}{9}
@@ -274,5 +281,17 @@ Section~9.4, pp.~164--165. \url{https://d-nb.info/973911271/34}.
 The parameterized complexity of sequence alignment and consensus,
 \emph{Theoretical Computer Science} \textbf{147} (1995), 31--54.
 \href{https://doi.org/10.1016/0304-3975(94)00251-D}{doi:10.1016/0304-3975(94)00251-D}.
+\bibitem{BDV} P.~Bonizzoni and G.~Della Vedova.
+The complexity of multiple sequence alignment with SP-score that is a metric.
+\emph{Theoretical Computer Science} \textbf{259} (2001), 63--79.
+\href{https://doi.org/10.1016/S0304-3975(99)00324-2}{doi:10.1016/S0304-3975(99)00324-2}.
+\bibitem{TG} K.~Tak\'acs and V.~Grolmusz.
+The multiple alignments of very short sequences.
+\emph{FASEB BioAdvances} \textbf{3} (2021), 523--530.
+\href{https://doi.org/10.1096/fba.2020-00118}{doi:10.1096/fba.2020-00118}.
+\bibitem{Araujo} E.~Araujo, L.~C. Rozante, D.~P. Rubert and F.~V. Martinez.
+Algorithms for normalized multiple sequence alignments.
+\emph{ISAAC 2021}, LIPIcs 212, 40:1--40:15.
+\href{https://doi.org/10.4230/LIPIcs.ISAAC.2021.40}{doi:10.4230/LIPIcs.ISAAC.2021.40}.
 \end{thebibliography}
 \end{document}

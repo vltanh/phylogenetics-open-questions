@@ -23,11 +23,19 @@ Exact finite checks are regression evidence for the implementation and transcrip
 
 The paper's machine-operation and bit-complexity discussion is not a formal operational-cost semantics, and the Python program is not extracted or proved as a refinement of Lean code. The stated dynamic-programming bound computes a compressed witness; explicit expansion to an `m × L` padded alignment adds `O(mL)` output time. Duplicate detection/sorting is ordinary input preprocessing; permutation invariance of the SP row objective is proved. Empty strings and trivial single-class inputs are handled by the supplied program and mathematical argument.
 
-## Not executed
+## Pinned Lean verification
 
-**No Lean compilation or elaboration, Lean kernel checking, runtime axiom audit, Comparator, NanoDa, or Palomar submission was run.** All Lean scripts are source-reviewed, uncompiled drafts. The no-hole scan is a lexical source check, not an executed dependency audit. Errors in elaboration or library APIs may remain.
+The `NormalizedSP` and `Palomar` libraries build under Lean 4.37.0-rc1 and
+Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The canonical and Solution
+axiom audits each cover all 35 targets and use only `propext`, `Classical.choice`
+and `Quot.sound`. Lake Comparator accepted the full Solution replay against
+the independent Challenge using the default Lean kernel.
 
-No human peer review, publication-priority certification, or external acceptance is claimed.
+The local run disabled unavailable NanoDa in a scratch configuration.
+The distributed configuration retains NanoDa. The original proof-library
+signatures remain intact. The independent Challenge keeps synchronization
+variables local to their declarations so target universe parameters match
+the replay. The archive is available for external review.
 
 ## Independent review
 

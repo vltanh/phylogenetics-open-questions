@@ -45,6 +45,7 @@ theorem bellman_correct {S : Type*} (P : FiniteProblem S) (cap fuel k : ℕ)
         constructor
         · rintro ⟨v, hv, hvk⟩
           obtain ⟨⟨a, t⟩, hmove, rfl⟩ := List.mem_map.mp hv
+          change a + bellman P cap fuel t ≤ k at hvk
           have ha : a ≤ k := by omega
           have hchild : bellman P cap fuel t ≤ k - a := by omega
           obtain ⟨c, n, hp, hck, hnf⟩ := (ih (k - a) (by omega) t).mp hchild

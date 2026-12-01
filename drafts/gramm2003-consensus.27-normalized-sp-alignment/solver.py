@@ -32,8 +32,7 @@ def solve(strings, budget):
         return {"cost": 0, "alignment": [list(s) for s in strings],
                 "classes": 1, "band": B, "states": 1}
     # Stronger than q <= 2B+1: all distinct-class pairs cost at least one.
-    interclass = sum(weights[i] * weights[j]
-                     for i in range(q) for j in range(i + 1, q))
+    interclass = (m * m - sum(w * w for w in weights)) // 2
     if interclass > budget:
         return None
     assert q <= 2 * B + 1

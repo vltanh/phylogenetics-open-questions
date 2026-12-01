@@ -8,16 +8,16 @@ For `m ≥ 2` input strings and a total SP-Hamming budget `K`, put
 
 The draft gives an exact algorithm running in `2^{O(B log(B+2))}` times a polynomial in the input size. The number of input strings, their lengths, their duplicate multiplicities, and the alphabet are unrestricted. Thus the result addresses Gramm's total-cost FPT conjecture and strengthens it in the normalized-parameter direction he proposed.
 
-**Status: claimed research result, source-reviewed and uncompiled Lean draft.** The proofs have received independent agent review and exact finite checks. No Lean compilation, kernel verification, Comparator/NanoDa run, human peer review, external Palomar submission, or exhaustive publication-priority certification is claimed.
+**Status: claimed research result.** Both pinned Lean libraries build, and the 35 configured targets pass the axiom audit and independent Lean Comparator. The result remains subject to specialist review.
 
 ## Why this question first
 
-The question has been open in the catalogue since 2003, asks for a uniform algorithm rather than a fixed-size instance, and admits a result with a clear yes/no guarantee. Earlier alignment PRs were screened: the MST, pseudocount, trace, parametric, metric-projection, and edit-normalization packages address different questions. The cost-normalized parameter is stronger than fixing either the number of strings or the unnormalized cost alone.
+The question has been open in the catalogue since 2003, asks for a uniform algorithm rather than a fixed-size instance, and admits a result with a clear yes/no guarantee. Earlier alignment PRs were screened: the MST, pseudocount, trace, parametric, metric-projection, and edit-normalization packages address different questions. The normalized parameter is at most the unnormalized budget and imposes no separate bound on the input row count.
 
 ## Result and proof
 
-1. **Synchronize every duplicate class.** Replace all its padded copies by the one whose total distance to outside rows is smallest. Cross-class cost does not increase; within-class cost becomes zero. Repeating this for every class preserves all input strings.
-2. **Bound the number of distinct strings.** With positive multiplicities `w₁,…,w_q` summing to `m`, every alignment costs at least `E = Σ_{a<b} wₐw_b`. The sharp bound is `2E ≥ (q−1)(2m−q) ≥ q(m−1)` for `q ≥ 2`. Consequently a yes-instance has `q ≤ 2B+1`. For odd `q`, distinct one-letter strings attain this last bound.
+1. **Synchronize every duplicate class.** Replace all its padded copies by the one whose total distance to outside rows is smallest. This does not increase cross-class cost and makes within-class cost zero. Repeating this for every class preserves all input strings. [Bonizzoni and Della Vedova, Lemma 3](https://doi.org/10.1016/S0304-3975(99)00324-2)
+2. **Bound the number of distinct strings.** With positive multiplicities `w₁,…,w_q` summing to `m`, every alignment costs at least `E = Σ_{a<b} wₐw_b`. The sharp bound is `2E ≥ (q−1)(2m−q) ≥ q(m−1)` for `q ≥ 2`. Consequently a yes-instance has `q ≤ 2B+1`. For odd `q`, distinct one-letter strings attain this last bound. [Takács and Grolmusz, Theorem 4](https://doi.org/10.1096/fba.2020-00118)
 3. **Bound every prefix drift.** Every nonconstant column costs at least `m−1`; each pair of consumed-prefix lengths differs by at most `B` throughout a budget-`K` alignment.
 4. **Solve the weighted band exactly.** A state records the consumed lengths of the `q` distinct strings. Try every nonempty advancement mask, charge the literal weighted column cost, and retain states in the band.
 
@@ -36,7 +36,7 @@ python checks/independent.py
 
 `solver.py` returns the exact optimum and an alignment when the optimum is within the supplied budget; `null` means infeasible. The Python interface accepts arbitrary tuples of hashable symbols, with `None` reserved for output gaps. The CLI interprets arguments as strings. Empty strings are supported.
 
-The executable groups rows using Python's hash table. The paper also gives the conservative deterministic preprocessing bound using sorting. The program is checked against independent full-dimensional optimization; it is not extracted from Lean.
+The executable groups rows using Python's hash table and computes `E = (m² − Σ_a w_a²)/2` in one pass over the classes. The paper gives a deterministic preprocessing bound using a trie with ordered edge labels. The program is checked against independent full-dimensional optimization; it is not extracted from Lean.
 
 ## Paper and formalization
 
@@ -51,7 +51,7 @@ The executable groups rows using Python's hash table. The paper also gives the c
 
 The Challenge imports only Mathlib. Its definitions and target statements are generated from the same reviewed sources. The Solution also imports only Mathlib and replays the complete proof sources in the Challenge namespace, so independently declared inductive types are never silently identified. Libraries and Solution have no intentional proof holes or new axioms. The Challenge has 35 intentional specification holes.
 
-See [`VERIFICATION.md`](VERIFICATION.md), [`SOURCE_NOTES.md`](SOURCE_NOTES.md), and [`PALOMAR.md`](PALOMAR.md) for the exact status and commands. The main mathematical proof is complete as a draft; elaboration errors may remain because compilation was not requested or performed.
+See [`VERIFICATION.md`](VERIFICATION.md), [`SOURCE_NOTES.md`](SOURCE_NOTES.md), and [`PALOMAR.md`](PALOMAR.md) for the exact status and commands.
 
 ## Credits and license
 

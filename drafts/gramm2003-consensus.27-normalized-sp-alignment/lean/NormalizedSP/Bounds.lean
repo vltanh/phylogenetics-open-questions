@@ -17,7 +17,7 @@ theorem sum_map_one {A : Type*} (f : A → ℕ) (xs : List A)
     (h : ∀ x ∈ xs, f x = 1) : (xs.map f).sum = xs.length := by
   induction xs with
   | nil => simp
-  | cons x xs ih => simp [h x (by simp), ih (fun y hy => h y (by simp [hy]))]
+  | cons x xs ih => simp [h x (by simp), ih (fun y hy => h y (by simp [hy])), Nat.add_comm]
 
 /-- The exact column threshold responsible for the normalized parameter. -/
 theorem nonconstant_column_lower {A : Type*} [DecidableEq A]
@@ -40,12 +40,14 @@ theorem nonconstant_column_lower {A : Type*} [DecidableEq A]
         omega
       · have hb : ∃ b ∈ xs, a ≠ b := by
           obtain ⟨x, hx, y, hy, hxy⟩ := h
-          rcases List.mem_cons.mp hx with rfl | hx
-          · rcases List.mem_cons.mp hy with rfl | hy
-            · exact (hxy rfl).elim
+          rcases List.mem_cons.mp hx with hxa | hx
+          · subst x
+            rcases List.mem_cons.mp hy with hya | hy
+            · exact (hxy hya.symm).elim
             · exact ⟨y, hy, hxy⟩
-          · rcases List.mem_cons.mp hy with rfl | hy
-            · exact ⟨x, hx, Ne.symm hxy⟩
+          · rcases List.mem_cons.mp hy with hya | hy
+            · subst y
+              exact ⟨x, hx, Ne.symm hxy⟩
             · exact (ht ⟨x, hx, y, hy, hxy⟩).elim
         obtain ⟨b, hb, hab⟩ := hb
         have hall : ∀ y ∈ xs, discrete a y = 1 := by
@@ -119,11 +121,11 @@ theorem single_heavy_interMass (q a : ℕ) :
     | zero => simp [interMass]
     | succ n ih =>
         simp only [List.replicate_succ, interMass, List.sum_replicate,
-          Nat.mul_one, one_mul]
+          nsmul_eq_mul, Nat.mul_one, one_mul]
         cases n with
         | zero => simp [interMass]
         | succ n => simp only [Nat.add_sub_cancel] at *; nlinarith
-  simp only [interMass, List.sum_replicate, Nat.mul_one]
+  simp only [interMass, List.sum_replicate, nsmul_eq_mul, Nat.mul_one]
   have ho := hones q
   cases q with
   | zero => simp [interMass]
@@ -148,8 +150,11 @@ theorem drift_lower (m : ℕ) (xs : List DriftStep)
       · have hone : ((s.left : ℤ) - s.right).natAbs = 1 := by
           have hlv : s.left = 0 ∨ s.left = 1 := by omega
           have hrv : s.right = 0 ∨ s.right = 1 := by omega
-          rcases hlv with hlv | hlv <;> rcases hrv with hrv | hrv <;>
-            norm_num [hlv, hrv] at *
+          rcases hlv with hlv | hlv <;> rcases hrv with hrv | hrv
+          · exact (he (hlv.trans hrv.symm)).elim
+          · norm_num [hlv, hrv]
+          · norm_num [hlv, hrv]
+          · exact (he (hlv.trans hrv.symm)).elim
         have hb := hc he
         rw [hone] at htriangle
         have hm := Nat.mul_le_mul_left (m - 1) htriangle

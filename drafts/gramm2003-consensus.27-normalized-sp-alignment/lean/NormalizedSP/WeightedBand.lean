@@ -36,7 +36,7 @@ theorem weighted_column_lower {A : Type*} [DecidableEq A] {q : ℕ}
   have hj : c j ∈ expand ys := mem_expand (List.mem_ofFn.mpr ⟨j, rfl⟩) (hw j)
   have hb := nonconstant_column_lower (expand ys) ⟨c i, hi, c j, hj, hneq⟩
   rw [expand_length] at hb
-  simpa [ys, totalWeight, columnWeight_expansion, List.map_ofFn] using hb
+  simpa [ys, totalWeight, columnWeight_expansion, List.map_ofFn, Function.comp_def] using hb
 
 def weightedProject {A : Type*} [DecidableEq A] {q : ℕ}
     (weights : Fin q → ℕ) (c : Fin q → Option A) (i j : Fin q) : DriftStep :=
@@ -47,8 +47,8 @@ theorem weighted_project_legal {A : Type*} [DecidableEq A] {q : ℕ}
     (c : Fin q → Option A) (i j : Fin q) :
     LegalStep (totalWeight weights) (weightedProject weights c i j) := by
   refine ⟨?_, ?_, ?_⟩
-  · cases c i <;> simp [weightedProject, advances]
-  · cases c j <;> simp [weightedProject, advances]
+  · cases h : c i <;> simp [weightedProject, advances, h]
+  · cases h : c j <;> simp [weightedProject, advances, h]
   · intro h
     apply weighted_column_lower weights hw c i j
     intro he

@@ -34,6 +34,6 @@ with zipfile.ZipFile(archive) as z:
 record = {"archive": "submission.zip", "members": len(members),
           "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
           "all_members_byte_checked": True,
-          "formal_status": "source-reviewed uncompiled draft; not submitted"}
+          "formal_status": "See VERIFICATION.md in the archive."}
 (OUT / "manifest.json").write_text(json.dumps(record, indent=2) + "\n")
 print(json.dumps(record, indent=2))

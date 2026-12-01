@@ -57,7 +57,12 @@ theorem prefixState_cons {A : Type*} {q : ℕ} (p : Fin q → ℕ)
     prefixState p (c :: cs) = prefixState (nextState p (columnMask c)) cs := by
   funext i
   cases h : c i <;> simp [prefixState, spellColumns, nextState, columnMask, h,
-    Nat.add_assoc]
+    Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+
+theorem prefixState_nil {A : Type*} {q : ℕ} (p : Fin q → ℕ) :
+    prefixState p ([] : List (Fin q → Option A)) = p := by
+  funext i
+  rfl
 
 theorem drop_head_getElem {A : Type*} (xs : List A) (n : ℕ) :
     (xs.drop n).head? = xs[n]? := by
@@ -168,7 +173,7 @@ theorem allowed_prefixes_cons {A : Type*} {q : ℕ}
     AllowedPrefixes allowed p (c :: cs) := by
   intro pre post he
   cases pre with
-  | nil => simpa [prefixState, spellColumns] using hp
+  | nil => simpa [prefixState_nil] using hp
   | cons d pre =>
       obtain ⟨hcd, hrest⟩ : c = d ∧ cs = pre ++ post := List.cons.inj he
       subst d
@@ -198,7 +203,7 @@ theorem columns_to_path {A : Type*} [DecidableEq A] {q : ℕ}
       have hat := allowed_prefixes_tail allowed p c cs ha
       have hallow : allowed (nextState p (columnMask c)) := by
         have hh := hat [] cs rfl
-        simpa [prefixState, spellColumns] using hh
+        simpa [prefixState_nil] using hh
       have htail := ih (nextState p (columnMask c)) hnext
         (fun d hd => hn d (by simp [hd])) hat
       have hnot : (latticeProblem weights words allowed).terminal p = false := by
@@ -267,7 +272,7 @@ theorem path_to_columns {A : Type*} [DecidableEq A] {q : ℕ}
       · intro pre post he
         have hh : pre = [] := (List.append_eq_nil_iff.mp he.symm).1
         subst pre
-        simpa [prefixState, spellColumns] using ha
+        simpa [prefixState_nil] using ha
   | @step s t a c n hstop hm htail ih =>
       intro ha
       obtain ⟨mask, hl, hn, hcost, heq⟩ :=

@@ -13,8 +13,8 @@ def projectColumn {A : Type*} [DecidableEq A] {m : ℕ}
 theorem column_projection_legal {A : Type*} [DecidableEq A] {m : ℕ}
     (c : Fin m → Option A) (i j : Fin m) : LegalStep m (projectColumn c i j) := by
   refine ⟨?_, ?_, ?_⟩
-  · cases c i <;> simp [projectColumn, advances]
-  · cases c j <;> simp [projectColumn, advances]
+  · cases h : c i <;> simp [projectColumn, advances, h]
+  · cases h : c j <;> simp [projectColumn, advances, h]
   · intro h
     have hneq : c i ≠ c j := by
       intro he
@@ -37,7 +37,7 @@ theorem alignment_prefix_band {A : Type*} [DecidableEq A] {m : ℕ}
     rw [← List.map_append] at hs
     obtain ⟨c, _, rfl⟩ := List.mem_map.mp hs
     exact column_projection_legal c i j
-  · simpa [traceCost, List.map_append, List.map_map, projectColumn] using hcost
+  · simpa [traceCost, List.map_append, List.map_map, Function.comp_def, projectColumn] using hcost
 
 theorem list_sum_finset_swap {R I : Type*} [Fintype I] (xs : List R)
     (f : R → I → ℕ) :
@@ -53,9 +53,11 @@ theorem row_column_identity {A : Type*} [DecidableEq A] {n : ℕ}
   induction rows with
   | nil => simp [pairCost, columnCost]
   | cons r rows ih =>
-      simp only [pairCost, hamming, List.map_cons, columnCost]
-      rw [list_sum_finset_swap, ih, ← Finset.sum_add_distrib]
-      rfl
+      simp only [pairCost, List.map_cons, columnCost]
+      have hswap := list_sum_finset_swap rows (fun x j => discrete (r j) (x j))
+      change (rows.map (hamming r)).sum = _ at hswap
+      rw [hswap, ih, ← Finset.sum_add_distrib]
+      simp only [List.map_map, Function.comp_def, columnCost]
 
 theorem weighted_cross_expansion {R : Type*} (d : R → R → ℕ)
     (w : ℕ) (x : R) (ys : List (ℕ × R)) :
@@ -117,9 +119,10 @@ theorem synchronized_class_bound {R : Type*} (d : R → R → ℕ)
     obtain ⟨z, hz, rfl⟩ := List.mem_map.mp h
     exact hw z hz
   have hm := positive_mass (ys.map Prod.fst) hw'
+  rw [List.length_map] at hm
   have hl := interclass_linear_lower (ys.map Prod.fst) hw' (by simpa using hq)
   have hd' := distinct_weighted_lower d ys hd
-  apply class_bound ys.length (ys.map Prod.fst).sum K (by simpa using hq.trans hm)
+  apply class_bound ys.length (ys.map Prod.fst).sum K (hq.trans hm)
   simp only [List.length_map] at hl
   omega
 

@@ -23,9 +23,7 @@ python checks/check_package.py
 python checks/package.py
 ```
 
-## Commands for the next formal verification stage
-
-These commands are supplied but **have not been run**:
+## Pinned Lean verification
 
 ```sh
 cd lean
@@ -35,4 +33,8 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/NormalizedSP/comparator.json
 ```
 
-The Challenge intentionally contains theorem holes. The library and Solution contain complete proof scripts without intentional holes or new axiom declarations. Compilation, kernel acceptance, executable axiom auditing, Comparator and NanoDa remain outstanding. The archive is prepared for submission as an **uncompiled research draft**; no external submission or acceptance is represented.
+The library build, the 35-target axiom audit, and Lake Comparator with
+the default Lean kernel passed. The Challenge contains 35 intentional
+statement placeholders. The local comparator run disabled NanoDa in a scratch
+configuration because the executable was unavailable. The supplied configuration
+continues to enable it.

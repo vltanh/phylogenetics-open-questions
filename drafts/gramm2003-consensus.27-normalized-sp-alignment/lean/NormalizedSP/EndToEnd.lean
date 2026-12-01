@@ -54,7 +54,7 @@ theorem constant_copy_expansion {A : Type*} {q n : ℕ}
     (weights : Fin q → ℕ) (rows : Fin q → Fin n → Option A) :
     (copyGroups weights (fun i _ => rows i)).flatten =
       expand (List.ofFn fun i => (weights i, rows i)) := by
-  simp [copyGroups, expand_eq_flatten, List.map_ofFn, List.ofFn_const]
+  simp [copyGroups, expand_eq_flatten, List.map_ofFn, List.ofFn_const, Function.comp_def]
 
 theorem copy_groups_positive {A : Type*} {q n : ℕ}
     (weights : Fin q → ℕ) (hw : ∀ i, 0 < weights i)
@@ -87,20 +87,20 @@ theorem copy_representatives {A : Type*} [DecidableEq A] {q n : ℕ}
   obtain ⟨ys, hc, _, hcost⟩ := compress_alignment (copyGroups weights rows)
     (copy_groups_positive weights hw rows) hsame
   have hlen : ys.length = q := by simpa [copyGroups] using chosen_length hc
-  let at : Fin q → Fin ys.length := fun i => ⟨i.val, by simpa [hlen] using i.isLt⟩
-  let reps : Fin q → Fin n → Option A := fun i => (ys.get (at i)).2
-  have hpoint (i : Fin q) : (ys.get (at i)).1 = weights i ∧
+  let repIndex : Fin q → Fin ys.length := fun i => ⟨i.val, by simpa [hlen] using i.isLt⟩
+  let reps : Fin q → Fin n → Option A := fun i => (ys.get (repIndex i)).2
+  have hpoint (i : Fin q) : (ys.get (repIndex i)).1 = weights i ∧
       reps i ∈ List.ofFn (rows i) := by
-    simpa [copyGroups, at, reps] using chosen_get hc (at i)
+    simpa [copyGroups, repIndex, reps] using chosen_get hc (repIndex i)
   have he : List.ofFn (fun i => (weights i, reps i)) = ys := by
     calc
       List.ofFn (fun i => (weights i, reps i)) =
-          List.ofFn (fun i : Fin q => ys.get (at i)) := by
+          List.ofFn (fun i : Fin q => ys.get (repIndex i)) := by
         congr 1
         funext i
         exact Prod.ext (hpoint i).1.symm rfl
       _ = ys := by
-        simpa [at] using (List.ofFn_congr hlen ys.get).symm.trans (List.ofFn_get ys)
+        simpa [repIndex] using (List.ofFn_congr hlen ys.get).symm.trans (List.ofFn_get ys)
   refine ⟨reps, ?_, ?_⟩
   · intro i
     obtain ⟨j, hj⟩ := List.mem_ofFn.mp (hpoint i).2
@@ -166,7 +166,7 @@ theorem original_class_count {A : Type*} [DecidableEq A] {q : ℕ}
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hz
       exact hw i)
     (by simpa using hq) hpair (hc.trans hcost)
-  simpa [totalWeight, List.map_ofFn] using hh
+  simpa [totalWeight, List.map_ofFn, Function.comp_def] using hh
 
 /-- One DP table built for budget K gives the correct answer at every smaller
     threshold k, which certifies its returned minimum value, not just feasibility. -/
@@ -203,16 +203,11 @@ theorem normalized_original_value {A : Type*} [DecidableEq A] {q : ℕ}
 
 theorem odd_class_bound_tight (t : ℕ) (ht : 0 < t) :
     (t * (2 * t + 1)) / (2 * t) = t := by
-  have hm := Nat.mod_lt (t * (2 * t + 1)) (by omega : 0 < 2 * t)
-  have hd := Nat.mod_add_div (t * (2 * t + 1)) (2 * t)
-  have hqle : (t * (2 * t + 1)) / (2 * t) ≤ t := by
-    by_contra h
-    have hlt : t + 1 ≤ (t * (2 * t + 1)) / (2 * t) := by omega
-    nlinarith
-  have hqge : t ≤ (t * (2 * t + 1)) / (2 * t) := by
-    by_contra h
-    have hlt : (t * (2 * t + 1)) / (2 * t) + 1 ≤ t := by omega
-    nlinarith
-  omega
+  have hden : 0 < 2 * t := by omega
+  apply le_antisymm
+  · have hlt := (Nat.div_lt_iff_lt_mul hden).2
+      (show t * (2 * t + 1) < (t + 1) * (2 * t) by nlinarith)
+    omega
+  · exact (Nat.le_div_iff_mul_le hden).2 (by nlinarith)
 
 end NormalizedSP

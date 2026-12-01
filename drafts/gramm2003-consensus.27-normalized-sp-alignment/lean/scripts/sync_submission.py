@@ -8,6 +8,7 @@ between independently declared inductive types.
 import argparse
 import json
 import re
+from itertools import groupby
 from pathlib import Path
 
 LEAN = Path(__file__).resolve().parents[1]
@@ -47,6 +48,7 @@ def declarations(text):
 def render():
     definitions = []
     targets = {}
+    variable_contexts = {}
     replay = ["import Mathlib\n\n/-! Generated full proof-source replay; run scripts/sync_submission.py. -/\n"]
     for module in MODULES:
         source = (LEAN / "NormalizedSP" / (module + ".lean")).read_text()
@@ -54,16 +56,25 @@ def render():
         replay.append(re.sub(r"^import .*\n", "", source, flags=re.M)
                       .replace("namespace NormalizedSP", "namespace NormalizedSPChallenge")
                       .replace("end NormalizedSP", "end NormalizedSPChallenge"))
+        variables = tuple(re.findall(r"^variable .*$", source, re.M))
         for kind, name, body in declarations(source):
             if kind in ("def", "structure", "inductive"):
                 definitions.append(body)
             if name in TARGETS:
                 assert ":= by" in body, name
+                variable_contexts[name] = variables
                 targets[name] = body.split(":= by", 1)[0].rstrip() + " := by\n  sorry\n"
     assert set(targets) == set(TARGETS), set(TARGETS) - set(targets)
     challenge = "import Mathlib\n\nnamespace NormalizedSPChallenge\n\n" + "\n\n".join(definitions)
-    challenge += "\n\nvariable {R : Type*} (d : R → R → ℕ)\n\n"
-    challenge += "\n".join(targets[name] for name in TARGETS) + "\nend NormalizedSPChallenge\n"
+    challenge += "\n\n"
+    for variables, names in groupby(TARGETS, variable_contexts.__getitem__):
+        # Preserve each theorem's source context, including universe parameter names.
+        if variables:
+            challenge += "section\n\n" + "\n".join(variables) + "\n\n"
+        challenge += "\n".join(targets[name] for name in names) + "\n"
+        if variables:
+            challenge += "end\n\n"
+    challenge += "end NormalizedSPChallenge\n"
     comparator = {"challenge_module": "NormalizedSP.Challenge",
                   "solution_module": "NormalizedSP.Solution",
                   "theorem_names": ["NormalizedSPChallenge." + name for name in TARGETS],

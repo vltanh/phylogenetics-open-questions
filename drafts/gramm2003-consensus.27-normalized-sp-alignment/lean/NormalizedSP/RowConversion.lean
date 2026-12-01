@@ -21,7 +21,7 @@ theorem rows_to_columns_spell {A : Type*} {q n : ℕ}
     (rows : Fin q → Fin n → Option A) (i : Fin q) :
     spellColumns (rowsToColumns rows) i = decodeRow (rows i) := by
   rw [row_spell_filterMap]
-  simp [rowsToColumns, decodeRow, List.map_ofFn]
+  simp [rowsToColumns, decodeRow, List.map_ofFn, Function.comp_def]
 
 /-- The cross term in weighted row Hamming distance commutes with coordinate summation. -/
 theorem weighted_row_cross_sum {A : Type*} [DecidableEq A] {n : ℕ}
@@ -42,7 +42,7 @@ theorem weighted_row_column_sum {A : Type*} [DecidableEq A] {n : ℕ}
     rcases z with ⟨w, r⟩
     simp only [weightedCost, List.map_cons, Prod.fst, Prod.snd, List.map_map]
     rw [weighted_row_cross_sum, ih]
-    simp only [Finset.mul_sum, Finset.sum_add_distrib]
+    simp only [Finset.mul_sum, Finset.sum_add_distrib, Function.comp_def]
 
 /-- Recursive column scoring equals its list-sum form. -/
 theorem row_columns_weight_sum {A : Type*} [DecidableEq A] {q : ℕ}
@@ -62,7 +62,7 @@ theorem rows_to_columns_cost {A : Type*} [DecidableEq A] {q n : ℕ}
         ∑ j, columnWeight weights (fun i => rows i j) := by
           simp [row_columns_weight_sum, rowsToColumns, List.map_ofFn, List.sum_ofFn]
     _ = weightedCost hamming (List.ofFn fun i => (weights i, rows i)) := by
-      simpa [columnWeight, List.map_ofFn] using
+      simpa [columnWeight, List.map_ofFn, Function.comp_def] using
         (weighted_row_column_sum (List.ofFn fun i => (weights i, rows i))).symm
 
 /-- Remove exactly all-gap columns, without reordering any surviving column. -/
@@ -99,14 +99,14 @@ theorem row_constant_weight_zero {A : Type*} [DecidableEq A]
     (ws : List ℕ) (a : A) : weightedCost discrete (ws.map fun w => (w,a)) = 0 := by
   induction ws with
   | nil => rfl
-  | cons w ws ih => simp [weightedCost, discrete, List.map_map, ih]
+  | cons w ws ih => simp [weightedCost, discrete, List.map_map, Function.comp_def, ih]
 
 theorem all_gap_column_zero {A : Type*} [DecidableEq A] {q : ℕ}
     (weights : Fin q → ℕ) (c : Fin q → Option A) (hc : ∀ i, c i = none) :
     columnWeight weights c = 0 := by
   have he : c = fun _ => none := funext hc
   subst c
-  simpa only [columnWeight, List.map_ofFn] using
+  simpa only [columnWeight, List.map_ofFn, Function.comp_def] using
     row_constant_weight_zero (List.ofFn weights) (none : Option A)
 
 /-- All-gap deletion preserves the exact weighted SP score. -/

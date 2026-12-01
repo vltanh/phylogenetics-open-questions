@@ -264,7 +264,7 @@ theorem sum_map_one {A : Type*} (f : A → ℕ) (xs : List A)
     (h : ∀ x ∈ xs, f x = 1) : (xs.map f).sum = xs.length := by
   induction xs with
   | nil => simp
-  | cons x xs ih => simp [h x (by simp), ih (fun y hy => h y (by simp [hy]))]
+  | cons x xs ih => simp [h x (by simp), ih (fun y hy => h y (by simp [hy])), Nat.add_comm]
 
 /-- The exact column threshold responsible for the normalized parameter. -/
 theorem nonconstant_column_lower {A : Type*} [DecidableEq A]
@@ -287,12 +287,14 @@ theorem nonconstant_column_lower {A : Type*} [DecidableEq A]
         omega
       · have hb : ∃ b ∈ xs, a ≠ b := by
           obtain ⟨x, hx, y, hy, hxy⟩ := h
-          rcases List.mem_cons.mp hx with rfl | hx
-          · rcases List.mem_cons.mp hy with rfl | hy
-            · exact (hxy rfl).elim
+          rcases List.mem_cons.mp hx with hxa | hx
+          · subst x
+            rcases List.mem_cons.mp hy with hya | hy
+            · exact (hxy hya.symm).elim
             · exact ⟨y, hy, hxy⟩
-          · rcases List.mem_cons.mp hy with rfl | hy
-            · exact ⟨x, hx, Ne.symm hxy⟩
+          · rcases List.mem_cons.mp hy with hya | hy
+            · subst y
+              exact ⟨x, hx, Ne.symm hxy⟩
             · exact (ht ⟨x, hx, y, hy, hxy⟩).elim
         obtain ⟨b, hb, hab⟩ := hb
         have hall : ∀ y ∈ xs, discrete a y = 1 := by
@@ -366,11 +368,11 @@ theorem single_heavy_interMass (q a : ℕ) :
     | zero => simp [interMass]
     | succ n ih =>
         simp only [List.replicate_succ, interMass, List.sum_replicate,
-          Nat.mul_one, one_mul]
+          nsmul_eq_mul, Nat.mul_one, one_mul]
         cases n with
         | zero => simp [interMass]
         | succ n => simp only [Nat.add_sub_cancel] at *; nlinarith
-  simp only [interMass, List.sum_replicate, Nat.mul_one]
+  simp only [interMass, List.sum_replicate, nsmul_eq_mul, Nat.mul_one]
   have ho := hones q
   cases q with
   | zero => simp [interMass]
@@ -395,8 +397,11 @@ theorem drift_lower (m : ℕ) (xs : List DriftStep)
       · have hone : ((s.left : ℤ) - s.right).natAbs = 1 := by
           have hlv : s.left = 0 ∨ s.left = 1 := by omega
           have hrv : s.right = 0 ∨ s.right = 1 := by omega
-          rcases hlv with hlv | hlv <;> rcases hrv with hrv | hrv <;>
-            norm_num [hlv, hrv] at *
+          rcases hlv with hlv | hlv <;> rcases hrv with hrv | hrv
+          · exact (he (hlv.trans hrv.symm)).elim
+          · norm_num [hlv, hrv]
+          · norm_num [hlv, hrv]
+          · exact (he (hlv.trans hrv.symm)).elim
         have hb := hc he
         rw [hone] at htriangle
         have hm := Nat.mul_le_mul_left (m - 1) htriangle
@@ -463,6 +468,7 @@ theorem bellman_correct {S : Type*} (P : FiniteProblem S) (cap fuel k : ℕ)
         constructor
         · rintro ⟨v, hv, hvk⟩
           obtain ⟨⟨a, t⟩, hmove, rfl⟩ := List.mem_map.mp hv
+          change a + bellman P cap fuel t ≤ k at hvk
           have ha : a ≤ k := by omega
           have hchild : bellman P cap fuel t ≤ k - a := by omega
           obtain ⟨c, n, hp, hck, hnf⟩ := (ih (k - a) (by omega) t).mp hchild
@@ -525,8 +531,8 @@ def projectColumn {A : Type*} [DecidableEq A] {m : ℕ}
 theorem column_projection_legal {A : Type*} [DecidableEq A] {m : ℕ}
     (c : Fin m → Option A) (i j : Fin m) : LegalStep m (projectColumn c i j) := by
   refine ⟨?_, ?_, ?_⟩
-  · cases c i <;> simp [projectColumn, advances]
-  · cases c j <;> simp [projectColumn, advances]
+  · cases h : c i <;> simp [projectColumn, advances, h]
+  · cases h : c j <;> simp [projectColumn, advances, h]
   · intro h
     have hneq : c i ≠ c j := by
       intro he
@@ -549,7 +555,7 @@ theorem alignment_prefix_band {A : Type*} [DecidableEq A] {m : ℕ}
     rw [← List.map_append] at hs
     obtain ⟨c, _, rfl⟩ := List.mem_map.mp hs
     exact column_projection_legal c i j
-  · simpa [traceCost, List.map_append, List.map_map, projectColumn] using hcost
+  · simpa [traceCost, List.map_append, List.map_map, Function.comp_def, projectColumn] using hcost
 
 theorem list_sum_finset_swap {R I : Type*} [Fintype I] (xs : List R)
     (f : R → I → ℕ) :
@@ -565,9 +571,11 @@ theorem row_column_identity {A : Type*} [DecidableEq A] {n : ℕ}
   induction rows with
   | nil => simp [pairCost, columnCost]
   | cons r rows ih =>
-      simp only [pairCost, hamming, List.map_cons, columnCost]
-      rw [list_sum_finset_swap, ih, ← Finset.sum_add_distrib]
-      rfl
+      simp only [pairCost, List.map_cons, columnCost]
+      have hswap := list_sum_finset_swap rows (fun x j => discrete (r j) (x j))
+      change (rows.map (hamming r)).sum = _ at hswap
+      rw [hswap, ih, ← Finset.sum_add_distrib]
+      simp only [List.map_map, Function.comp_def, columnCost]
 
 theorem weighted_cross_expansion {R : Type*} (d : R → R → ℕ)
     (w : ℕ) (x : R) (ys : List (ℕ × R)) :
@@ -629,9 +637,10 @@ theorem synchronized_class_bound {R : Type*} (d : R → R → ℕ)
     obtain ⟨z, hz, rfl⟩ := List.mem_map.mp h
     exact hw z hz
   have hm := positive_mass (ys.map Prod.fst) hw'
+  rw [List.length_map] at hm
   have hl := interclass_linear_lower (ys.map Prod.fst) hw' (by simpa using hq)
   have hd' := distinct_weighted_lower d ys hd
-  apply class_bound ys.length (ys.map Prod.fst).sum K (by simpa using hq.trans hm)
+  apply class_bound ys.length (ys.map Prod.fst).sum K (hq.trans hm)
   simp only [List.length_map] at hl
   omega
 
@@ -978,7 +987,12 @@ theorem prefixState_cons {A : Type*} {q : ℕ} (p : Fin q → ℕ)
     prefixState p (c :: cs) = prefixState (nextState p (columnMask c)) cs := by
   funext i
   cases h : c i <;> simp [prefixState, spellColumns, nextState, columnMask, h,
-    Nat.add_assoc]
+    Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+
+theorem prefixState_nil {A : Type*} {q : ℕ} (p : Fin q → ℕ) :
+    prefixState p ([] : List (Fin q → Option A)) = p := by
+  funext i
+  rfl
 
 theorem drop_head_getElem {A : Type*} (xs : List A) (n : ℕ) :
     (xs.drop n).head? = xs[n]? := by
@@ -1089,7 +1103,7 @@ theorem allowed_prefixes_cons {A : Type*} {q : ℕ}
     AllowedPrefixes allowed p (c :: cs) := by
   intro pre post he
   cases pre with
-  | nil => simpa [prefixState, spellColumns] using hp
+  | nil => simpa [prefixState_nil] using hp
   | cons d pre =>
       obtain ⟨hcd, hrest⟩ : c = d ∧ cs = pre ++ post := List.cons.inj he
       subst d
@@ -1119,7 +1133,7 @@ theorem columns_to_path {A : Type*} [DecidableEq A] {q : ℕ}
       have hat := allowed_prefixes_tail allowed p c cs ha
       have hallow : allowed (nextState p (columnMask c)) := by
         have hh := hat [] cs rfl
-        simpa [prefixState, spellColumns] using hh
+        simpa [prefixState_nil] using hh
       have htail := ih (nextState p (columnMask c)) hnext
         (fun d hd => hn d (by simp [hd])) hat
       have hnot : (latticeProblem weights words allowed).terminal p = false := by
@@ -1188,7 +1202,7 @@ theorem path_to_columns {A : Type*} [DecidableEq A] {q : ℕ}
       · intro pre post he
         have hh : pre = [] := (List.append_eq_nil_iff.mp he.symm).1
         subst pre
-        simpa [prefixState, spellColumns] using ha
+        simpa [prefixState_nil] using ha
   | @step s t a c n hstop hm htail ih =>
       intro ha
       obtain ⟨mask, hl, hn, hcost, heq⟩ :=
@@ -1277,7 +1291,7 @@ theorem weighted_column_lower {A : Type*} [DecidableEq A] {q : ℕ}
   have hj : c j ∈ expand ys := mem_expand (List.mem_ofFn.mpr ⟨j, rfl⟩) (hw j)
   have hb := nonconstant_column_lower (expand ys) ⟨c i, hi, c j, hj, hneq⟩
   rw [expand_length] at hb
-  simpa [ys, totalWeight, columnWeight_expansion, List.map_ofFn] using hb
+  simpa [ys, totalWeight, columnWeight_expansion, List.map_ofFn, Function.comp_def] using hb
 
 def weightedProject {A : Type*} [DecidableEq A] {q : ℕ}
     (weights : Fin q → ℕ) (c : Fin q → Option A) (i j : Fin q) : DriftStep :=
@@ -1288,8 +1302,8 @@ theorem weighted_project_legal {A : Type*} [DecidableEq A] {q : ℕ}
     (c : Fin q → Option A) (i j : Fin q) :
     LegalStep (totalWeight weights) (weightedProject weights c i j) := by
   refine ⟨?_, ?_, ?_⟩
-  · cases c i <;> simp [weightedProject, advances]
-  · cases c j <;> simp [weightedProject, advances]
+  · cases h : c i <;> simp [weightedProject, advances, h]
+  · cases h : c j <;> simp [weightedProject, advances, h]
   · intro h
     apply weighted_column_lower weights hw c i j
     intro he
@@ -1360,7 +1374,7 @@ theorem rows_to_columns_spell {A : Type*} {q n : ℕ}
     (rows : Fin q → Fin n → Option A) (i : Fin q) :
     spellColumns (rowsToColumns rows) i = decodeRow (rows i) := by
   rw [row_spell_filterMap]
-  simp [rowsToColumns, decodeRow, List.map_ofFn]
+  simp [rowsToColumns, decodeRow, List.map_ofFn, Function.comp_def]
 
 /-- The cross term in weighted row Hamming distance commutes with coordinate summation. -/
 theorem weighted_row_cross_sum {A : Type*} [DecidableEq A] {n : ℕ}
@@ -1381,7 +1395,7 @@ theorem weighted_row_column_sum {A : Type*} [DecidableEq A] {n : ℕ}
     rcases z with ⟨w, r⟩
     simp only [weightedCost, List.map_cons, Prod.fst, Prod.snd, List.map_map]
     rw [weighted_row_cross_sum, ih]
-    simp only [Finset.mul_sum, Finset.sum_add_distrib]
+    simp only [Finset.mul_sum, Finset.sum_add_distrib, Function.comp_def]
 
 /-- Recursive column scoring equals its list-sum form. -/
 theorem row_columns_weight_sum {A : Type*} [DecidableEq A] {q : ℕ}
@@ -1401,7 +1415,7 @@ theorem rows_to_columns_cost {A : Type*} [DecidableEq A] {q n : ℕ}
         ∑ j, columnWeight weights (fun i => rows i j) := by
           simp [row_columns_weight_sum, rowsToColumns, List.map_ofFn, List.sum_ofFn]
     _ = weightedCost hamming (List.ofFn fun i => (weights i, rows i)) := by
-      simpa [columnWeight, List.map_ofFn] using
+      simpa [columnWeight, List.map_ofFn, Function.comp_def] using
         (weighted_row_column_sum (List.ofFn fun i => (weights i, rows i))).symm
 
 /-- Remove exactly all-gap columns, without reordering any surviving column. -/
@@ -1438,14 +1452,14 @@ theorem row_constant_weight_zero {A : Type*} [DecidableEq A]
     (ws : List ℕ) (a : A) : weightedCost discrete (ws.map fun w => (w,a)) = 0 := by
   induction ws with
   | nil => rfl
-  | cons w ws ih => simp [weightedCost, discrete, List.map_map, ih]
+  | cons w ws ih => simp [weightedCost, discrete, List.map_map, Function.comp_def, ih]
 
 theorem all_gap_column_zero {A : Type*} [DecidableEq A] {q : ℕ}
     (weights : Fin q → ℕ) (c : Fin q → Option A) (hc : ∀ i, c i = none) :
     columnWeight weights c = 0 := by
   have he : c = fun _ => none := funext hc
   subst c
-  simpa only [columnWeight, List.map_ofFn] using
+  simpa only [columnWeight, List.map_ofFn, Function.comp_def] using
     row_constant_weight_zero (List.ofFn weights) (none : Option A)
 
 /-- All-gap deletion preserves the exact weighted SP score. -/
@@ -1552,7 +1566,7 @@ theorem constant_copy_expansion {A : Type*} {q n : ℕ}
     (weights : Fin q → ℕ) (rows : Fin q → Fin n → Option A) :
     (copyGroups weights (fun i _ => rows i)).flatten =
       expand (List.ofFn fun i => (weights i, rows i)) := by
-  simp [copyGroups, expand_eq_flatten, List.map_ofFn, List.ofFn_const]
+  simp [copyGroups, expand_eq_flatten, List.map_ofFn, List.ofFn_const, Function.comp_def]
 
 theorem copy_groups_positive {A : Type*} {q n : ℕ}
     (weights : Fin q → ℕ) (hw : ∀ i, 0 < weights i)
@@ -1585,20 +1599,20 @@ theorem copy_representatives {A : Type*} [DecidableEq A] {q n : ℕ}
   obtain ⟨ys, hc, _, hcost⟩ := compress_alignment (copyGroups weights rows)
     (copy_groups_positive weights hw rows) hsame
   have hlen : ys.length = q := by simpa [copyGroups] using chosen_length hc
-  let at : Fin q → Fin ys.length := fun i => ⟨i.val, by simpa [hlen] using i.isLt⟩
-  let reps : Fin q → Fin n → Option A := fun i => (ys.get (at i)).2
-  have hpoint (i : Fin q) : (ys.get (at i)).1 = weights i ∧
+  let repIndex : Fin q → Fin ys.length := fun i => ⟨i.val, by simpa [hlen] using i.isLt⟩
+  let reps : Fin q → Fin n → Option A := fun i => (ys.get (repIndex i)).2
+  have hpoint (i : Fin q) : (ys.get (repIndex i)).1 = weights i ∧
       reps i ∈ List.ofFn (rows i) := by
-    simpa [copyGroups, at, reps] using chosen_get hc (at i)
+    simpa [copyGroups, repIndex, reps] using chosen_get hc (repIndex i)
   have he : List.ofFn (fun i => (weights i, reps i)) = ys := by
     calc
       List.ofFn (fun i => (weights i, reps i)) =
-          List.ofFn (fun i : Fin q => ys.get (at i)) := by
+          List.ofFn (fun i : Fin q => ys.get (repIndex i)) := by
         congr 1
         funext i
         exact Prod.ext (hpoint i).1.symm rfl
       _ = ys := by
-        simpa [at] using (List.ofFn_congr hlen ys.get).symm.trans (List.ofFn_get ys)
+        simpa [repIndex] using (List.ofFn_congr hlen ys.get).symm.trans (List.ofFn_get ys)
   refine ⟨reps, ?_, ?_⟩
   · intro i
     obtain ⟨j, hj⟩ := List.mem_ofFn.mp (hpoint i).2
@@ -1664,7 +1678,7 @@ theorem original_class_count {A : Type*} [DecidableEq A] {q : ℕ}
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hz
       exact hw i)
     (by simpa using hq) hpair (hc.trans hcost)
-  simpa [totalWeight, List.map_ofFn] using hh
+  simpa [totalWeight, List.map_ofFn, Function.comp_def] using hh
 
 /-- One DP table built for budget K gives the correct answer at every smaller
     threshold k, which certifies its returned minimum value, not just feasibility. -/
@@ -1701,17 +1715,12 @@ theorem normalized_original_value {A : Type*} [DecidableEq A] {q : ℕ}
 
 theorem odd_class_bound_tight (t : ℕ) (ht : 0 < t) :
     (t * (2 * t + 1)) / (2 * t) = t := by
-  have hm := Nat.mod_lt (t * (2 * t + 1)) (by omega : 0 < 2 * t)
-  have hd := Nat.mod_add_div (t * (2 * t + 1)) (2 * t)
-  have hqle : (t * (2 * t + 1)) / (2 * t) ≤ t := by
-    by_contra h
-    have hlt : t + 1 ≤ (t * (2 * t + 1)) / (2 * t) := by omega
-    nlinarith
-  have hqge : t ≤ (t * (2 * t + 1)) / (2 * t) := by
-    by_contra h
-    have hlt : (t * (2 * t + 1)) / (2 * t) + 1 ≤ t := by omega
-    nlinarith
-  omega
+  have hden : 0 < 2 * t := by omega
+  apply le_antisymm
+  · have hlt := (Nat.div_lt_iff_lt_mul hden).2
+      (show t * (2 * t + 1) < (t + 1) * (2 * t) by nlinarith)
+    omega
+  · exact (Nat.le_div_iff_mul_le hden).2 (by nlinarith)
 
 end NormalizedSPChallenge
 

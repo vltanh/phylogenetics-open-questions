@@ -32,6 +32,6 @@ challenge = (ROOT / "lean/palomar/NormalizedSP/Challenge.lean").read_text()
 assert len(re.findall(r"\bsorry\b", challenge)) == len(sync.TARGETS)
 result = {"targets": len(sync.TARGETS), "definition_signature_replay_sync": True,
           "proof_source_admission_scan": True, "metadata_v0_4": True,
-          "pinned_dependencies": True, "lean_compilation": "not run"}
+          "pinned_dependencies": True, "lean_compilation": "not run by this static checker"}
 print(json.dumps(result, indent=2))
 (ROOT / "checks/package_checks.json").write_text(json.dumps(result, indent=2) + "\n")

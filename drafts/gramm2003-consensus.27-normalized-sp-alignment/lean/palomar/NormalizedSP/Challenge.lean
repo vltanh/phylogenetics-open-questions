@@ -199,6 +199,8 @@ def OriginalFeasible {A : Type*} [DecidableEq A] {q : ℕ}
     (∀ i j, decodeRow (rows i j) = words i) ∧
       pairCost hamming (copyGroups weights rows).flatten ≤ K
 
+section
+
 variable {R : Type*} (d : R → R → ℕ)
 
 theorem synchronize_one (hs : ∀ x y, d x y = d y x)
@@ -223,6 +225,8 @@ theorem synchronized_preserves_input {W : Type*} (decode : R → W)
 theorem hamming_eq_zero_iff {A : Type*} [DecidableEq A] {n : ℕ}
     (a b : Fin n → A) : hamming a b = 0 ↔ a = b := by
   sorry
+
+end
 
 theorem compress_alignment {A : Type*} [DecidableEq A] {n : ℕ}
     (groups : List (List (Fin n → Option A)))
