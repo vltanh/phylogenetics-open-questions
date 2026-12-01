@@ -53,8 +53,8 @@ lake env lean scripts/Audit.lean
 
 After a successful build, run the installed Comparator against
 `palomar/BoundaryCompression/comparator.json` and perform NanoDa verification
-using that installation's documented command. Comparator and NanoDa remain
-pending. The local axiom audit found only `propext`, `Quot.sound`, and
+using that installation's documented command. Default Lean Comparator passed
+all 16 targets with NanoDa disabled. The local axiom audit found only `propext`, `Quot.sound`, and
 `Classical.choice` among the transitive dependencies of the Solution targets.
 
 The project pins Lean `v4.37.0-rc1`. Concrete DPP datatype and algorithm

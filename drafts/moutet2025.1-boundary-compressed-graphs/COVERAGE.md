@@ -41,4 +41,4 @@ The proof does not assume the new all-optima block-constancy conclusion.
   new formal theorems.
 
 The pinned build, target synchronization, and axiom audit passed for all 16
-Solution targets. Comparator and NanoDa remain pending.
+Solution targets. Default Lean Comparator passed all 16 targets. NanoDa remains pending.

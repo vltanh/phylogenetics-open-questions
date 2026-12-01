@@ -1,7 +1,7 @@
 # Verification record
 
-The pinned build and standard axiom audit passed for all 16 Solution targets.
-Comparator and NanoDa remain pending.
+All 16 targets passed the pinned build, axiom audit and default Lean Comparator.
+NanoDa remains pending.
 
 ## Mathematical and implementation checks
 
