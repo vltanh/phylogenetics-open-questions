@@ -1,3 +1,36 @@
+# Current pinned verification and source fidelity
+
+**Partial scope retained.** Partial answer to fastmulrfs.1: finite split margins and probability/estimator transfers, explicit sufficient birth–death rate regions, a nonidentical information obstruction, and an IID branch-dependent seven-taxon counterexample to an absolute threshold on adverse probability alone. The source conjecture does not quantify the threshold relative to informative signal; globally homogeneous rates and sharper signal-relative guarantees remain open.
+
+The full original pinned Lean 4.37.0-rc1 / Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` build passes in **batch 7162**, with all **82 original target axiom checks**. The explicit import-all inventory includes **24 library modules plus Solution**, including all seven finite-data/count helpers. The enforcing audit checks **1,107 public/private/generated declarations**, permitting only `propext`, `Classical.choice`, `Quot.sound`. Actual **con-ron verifies 17,559 exported declarations in --verified mode**, and NanoDa and Lean accept. Only independent Challenge specifications contain intentional placeholders.
+
+Con-ron's default concurrent workers exceeded the enforced 9 GiB limit. The completed full check uses **--verified --jobs=1** with unchanged Nat pins, target list and axiom policy; the portable Comparator configuration records it. NanoDa and Lean run with the same standard axiom policy. No checker whitelist, trusted mode, sandbox bypass or kernel-result substitution is used.
+
+## Faithful compiler repairs
+
+Uniform module/public exposure and exact import-all auditing retain the original interfaces. The original Σ and hΣ identifier names are quoted, and two typed singleton split literals are parenthesized: nine old library/Challenge/Solution headers differ only by these three parser restorations; the other 307 are byte-identical. BoundaryHistory originally declared Type0 despite α:Type*; Type_ infers the required result universe without restricting α, preserving every constructor and original theorem quantifier. Missing section/noncomputable annotations, explicit constructor/instance inference, finite-sum/field algebra, order API calls and decision-instance equalities are repaired along the original argument. All original model equations, mathematical hypotheses, pins/Lakefile and the 82 target names/policy are retained. The original 2,700-history counts are verified through 15 exact first-merger rows of 180 histories each; all 75 row certificates and their assembly are kernel-checked in a linear module chain. No native evaluator, supplied count oracle, admission or custom axiom was added.
+
+The [fidelity report](checks/source-fidelity.json) records all **316 original headers** (152 library and 164 specification/wrapper headers), distinguishing the nine parser restorations from the 307 byte-identical headers. The two original model files compare exactly after the explicitly listed syntax, visibility, section and universe repairs. All **28 original manuscript statement/proof environments** are byte-identical. Verification prose and the PDF are refreshed. [The current source/evidence record](checks/build-repair-verification.json) lists every Lean source hash; [portable logs](checks/integration-evidence) include raw/normalized SHA receipts.
+
+## Routes and exact scope
+
+The original finite-law counterexample uses SingletonYHKContract, listing exact event/split marginals, the defect PGF and complete-rival witness mass. Lean derives the literal counts, cancellation, positive score drift and actual-selector inconsistency. The continuous-time process and proof that its pushforward realizes the contract remain manuscript/classical-background bridges. The rate transfer likewise takes the original compression/event and endpoint identities as explicit premises. The capped-history compression theorem is independently proved. No continuous-time construction, formal runtime or floating-point accuracy theorem is claimed.
+
+The route inventory maps finite cores associated with all **14 numbered paper results**. Five source-specific route differences are recorded in [docs/route_differences.tsv](docs/route_differences.tsv), including the explicit compression-to-continuous-time bridge boundary; two additional differences are explained by route closure. This is not a claim that every unconditional continuous-time consequence in the manuscript has been formalized. The original mathematical argument and explicit contract premises are retained.
+
+## Executed companion checks and source review
+
+The independent checks pass: 450 restrictions, 6,750 influences, 27,000 profiles, 727 rational probability cases, five literal genealogies and 101 telescope products; 192 independently uniformized generator comparisons, six whole-tree recursions and 15,000 simulated genealogies; 2,700 independent ranked histories, 128 restrictions, 63 partial histograms, 36 exact PGF checks and three rational parameter cases. These checks supplement the general proofs. These mathematical checkers do not themselves run Lean; their reports point to the separate current compilation/kernel record in build-repair-verification.json.
+
+The original primary source, YHK sampling/exchangeability and birth–death background were reviewed; [checks/source-review.json](checks/source-review.json) links the exact scope and primary sources. A bounded primary search found no verified complete later answer. No exhaustive novelty certification, complete verified-literature resolution, human endorsement or Literature/Solved promotion is claimed. Exactly one current whole-contribution package is listed under this question ID.
+
+## Reproduce
+
+From `lean/`: `lake build`; `lake env lean scripts/Audit.lean`; `lake env lake comparator --config=../checks/integration-evidence/comparator-both.json`. Run the original three Python checkers from the package directory, then `checks/audit.py` and `checks/verify_package.py` with PyYAML/jsonschema installed. The included official v0.4 schema is validated. `checks/package.py` produces the deterministic archive and checksum manifest; repeated archive hashes and every ZIP/source member are checked. TSV columns are preserved; only trailing whitespace in prose logs is normalized, with raw SHA receipts.
+
+The PR remains open and Partial. No catalogue edits, staging, commits, PR updates, external submission or acceptance are performed by this package verifier.
+
+
 # Mathematical and source audit
 
 ## Source model
@@ -70,4 +103,4 @@ The continuation also searched for FastMulRFS inconsistency and birth–death co
 
 The research agent reviewed the proof and source, the parent agent independently reviewed the mathematics and pinned Mathlib APIs, and a separate GDL research agent reread the original model and audited the earlier manuscript and principal modules. No mathematical gap was reported. The previous nine-page PDF was rendered and every page was independently inspected by the parent. The expanded thirteen-page PDF was rendered and every page was inspected by the research agent; the parent independently inspected its opening page and new counterexample/correspondence pages 8–13. The parent reviewed all seven new counterexample modules, the split/marginal and estimator bridges, and the cited YHK sampling-consistency statement. Exact finite checks and static admission/signature/metadata checks pass with 82 matched targets and no development admissions.
 
-Lean source is **uncompiled**. `sorry_count: 0` records the absence of admitted development proofs, excluding the intentional Challenge holes; it is not a kernel-verification claim. The metadata's `proved` statement status means a completed source proof is supplied. No executed kernel axiom report, Comparator report, or NanoDa report exists. No Palomar submission was made.
+Current pinned build and independent kernel checks pass, as recorded above. The preceding paragraphs retain the original mathematical review provenance. No external Palomar submission or human peer review is claimed.

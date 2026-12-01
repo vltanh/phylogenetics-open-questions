@@ -1,25 +1,30 @@
-import FastMulRFS.Probability
+module
+public import FastMulRFS.Probability
+
+@[expose] public section
 
 namespace FastMulRFS
 open scoped BigOperators
 open Filter Topology
 
-/-- Explicit source-model quartet: the single-copy species tree has one internal split. -/
+/-- Explicit source-model quartet: the single-copy species tree has one internal split. Formal part of `prop:sharp`. -/
 theorem species0_splits : GeneTree.splits species0 =
-    {{{0,1},{2,3}} : Finset (Finset (Fin 4))} := by decide
+    {({{0,1},{2,3}} : Finset (Finset (Fin 4)))} := by decide
 
+/-- Formal part of `prop:sharp`. -/
 theorem species1_splits : GeneTree.splits species1 =
-    {{{0,2},{1,3}} : Finset (Finset (Fin 4))} := by decide
+    {({{0,2},{1,3}} : Finset (Finset (Fin 4)))} := by decide
 
-/-- A single duplication, with all copies retained, hides every informative split. -/
+/-- A single duplication, with all copies retained, hides every informative split. Formal part of `prop:sharp`. -/
 theorem hidden0_splits : GeneTree.splits hidden0 = ∅ := by decide
 
+/-- Formal part of `thm:ncm`. -/
 theorem hidden1_splits : GeneTree.splits hidden1 = ∅ := by decide
 
 /-- Complementary losses after the same ancestral duplication realize the alternative quartet. -/
 theorem misleading_splits : GeneTree.splits misleading0 = GeneTree.splits species1 := by rfl
 
-/-- The clean/alternative/star mixture has score gap exactly p-q. -/
+/-- The clean/alternative/star mixture has score gap exactly p-q. Formal part of `prop:sharp`. -/
 theorem quartet_mixture_gap (p q : ℝ) :
     p * (score (GeneTree.splits species0) ⟨id,GeneTree.splits species0⟩ : ℝ) +
       q * score (GeneTree.splits species0) ⟨id,GeneTree.splits species1⟩ +
@@ -27,11 +32,13 @@ theorem quartet_mixture_gap (p q : ℝ) :
     (p * score (GeneTree.splits species1) ⟨id,GeneTree.splits species0⟩ +
       q * score (GeneTree.splits species1) ⟨id,GeneTree.splits species1⟩ +
       (1-p-q) * score (GeneTree.splits species1) ⟨id,GeneTree.splits hidden0⟩) = p-q := by
-  rw [species0_splits,species1_splits,hidden0_splits]
+  have h01 : score (GeneTree.splits species0) ⟨id, GeneTree.splits species1⟩ = 0 := by decide
+  have h10 : score (GeneTree.splits species1) ⟨id, GeneTree.splits species0⟩ = 0 := by decide
+  rw [h01, h10, species0_splits, species1_splits, hidden0_splits]
   norm_num [score]
 
 /-- Every gene in the obstruction has positive probability of no duplication;
-no duplication or loss event is forced. -/
+no duplication or loss event is forced. Formal part of `thm:ncm`. -/
 theorem cleanProbability_bounds (i : ℕ) :
     0 < cleanProbability i ∧ cleanProbability i < 1 := by
   have hi : (0 : ℝ) ≤ i := Nat.cast_nonneg _
@@ -39,7 +46,7 @@ theorem cleanProbability_bounds (i : ℕ) :
   unfold cleanProbability
   exact ⟨div_pos (by norm_num) (by positivity),(div_lt_one (by positivity)).mpr hd⟩
 
-/-- The finite-sample loss of information remains bounded away from zero. -/
+/-- The finite-sample loss of information remains bounded away from zero. Formal part of `thm:ncm`. -/
 theorem noWitness_exact (m : ℕ) :
     noWitnessProbability m = ((m : ℝ)+2) / (2*((m : ℝ)+1)) := by
   induction m with
@@ -55,6 +62,7 @@ theorem noWitness_exact (m : ℕ) :
     field_simp [hm1,hm2]
     <;> ring
 
+/-- Formal part of `thm:ncm`. -/
 theorem noWitness_half (m : ℕ) : (1/2 : ℝ) ≤ noWitnessProbability m := by
   rw [noWitness_exact]
   have hd : (0 : ℝ) < 2*((m : ℝ)+1) := by positivity

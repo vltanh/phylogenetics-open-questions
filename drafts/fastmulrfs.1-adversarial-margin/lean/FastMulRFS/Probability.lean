@@ -1,4 +1,7 @@
-import FastMulRFS.Robustness
+module
+public import FastMulRFS.Robustness
+
+@[expose] public section
 
 namespace FastMulRFS
 open scoped BigOperators
@@ -55,7 +58,7 @@ theorem tail_cons (r : Rates) (rs : List Rates) (a : ℤ) :
   simp [tail,expectation,walk,increment,sub_eq_add_neg,add_assoc]
 
 /-- Chernoff bound derived directly from the finite product law, with a common
-exponential tilt. Nonidentical gene probabilities are allowed. -/
+exponential tilt. Nonidentical gene probabilities are allowed. Formal part of `thm:product`. -/
 theorem tail_le_moment (rs : List Rates) (hv : ∀ r ∈ rs, r.Valid)
     (z : ℝ) (hz : 0 < z) (hz1 : z ≤ 1) (a : ℤ) :
     tail rs a ≤ z^a * moment rs z := by
@@ -136,7 +139,7 @@ theorem rational_factor_bounds (p q : ℝ) (hv : (Rates.mk p q).Valid) (hqp : q 
     have hquot := div_pos hsq hden
     linarith
 
-/-- An explicit square-root-free geometric bound, valid also at q=0. -/
+/-- An explicit square-root-free geometric bound, valid also at q=0. Formal part of `thm:iid`. -/
 theorem iid_geometric_bound (p q : ℝ) (hv : (Rates.mk p q).Valid)
     (hqp : q < p) (m : ℕ) : iidFailure p q m ≤ (rationalFactor p q)^m := by
   have ht := rational_tilt_bounds p q hv.2.1 hqp
@@ -167,6 +170,7 @@ theorem tail_zeroq_pos (rs : List Rates) (hq : ∀ r ∈ rs, r.q = 0) (a : ℤ) 
     rw [tail_cons,hr,ih hrest (a+1) (by omega),ih hrest a ha]
     ring
 
+/-- Formal part of `thm:product`. -/
 theorem tail_zeroq (rs : List Rates) (hq : ∀ r ∈ rs, r.q = 0) :
     tail rs 0 = (rs.map (fun r => 1-r.p)).prod := by
   classical
@@ -175,10 +179,10 @@ theorem tail_zeroq (rs : List Rates) (hq : ∀ r ∈ rs, r.q = 0) :
   | cons r rs ih =>
     have hr := hq r (by simp)
     have hrest : ∀ t ∈ rs, t.q = 0 := fun t ht => hq t (by simp [ht])
-    rw [tail_cons,hr,tail_zeroq_pos rs hrest 1 (by norm_num),ih hrest]
+    rw [tail_cons,hr,zero_add,tail_zeroq_pos rs hrest 1 (by norm_num),ih hrest]
     simp
 
-/-- The optimal exponential factor, written with square-root probability coordinates. -/
+/-- The optimal exponential factor, written with square-root probability coordinates. Formal part of `thm:iid`. -/
 theorem optimal_factor (u v z : ℝ) (hz : 0 < z) :
     1-(u-v)^2 ≤ factor ⟨u^2,v^2⟩ z := by
   calc
@@ -189,7 +193,7 @@ theorem optimal_factor (u v z : ℝ) (hz : 0 < z) :
       field_simp [hz.ne']
       <;> ring
 
-/-- Exact optimized categorical Chernoff bound, including its best tilt. -/
+/-- Exact optimized categorical Chernoff bound, including its best tilt. Formal part of `thm:iid`. -/
 theorem iid_optimal_bound (u v : ℝ) (hu : 0 < u) (hv : 0 < v)
     (hvu : v < u) (hs : u^2+v^2 ≤ 1) (m : ℕ) :
     iidFailure (u^2) (v^2) m ≤ (1-(u-v)^2)^m := by

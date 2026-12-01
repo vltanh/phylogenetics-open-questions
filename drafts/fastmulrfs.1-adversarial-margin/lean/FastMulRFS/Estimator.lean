@@ -1,4 +1,7 @@
-import FastMulRFS.Probability
+module
+public import FastMulRFS.Probability
+
+@[expose] public section
 
 namespace FastMulRFS
 open scoped BigOperators
@@ -42,7 +45,7 @@ theorem positive_walk_has_good (xs : List Outcome) (h : 0 < walk xs) :
       exact List.mem_cons_of_mem _ (ih hp)
 
 /-- Exact RF optimization and the complete-family search-space guarantee force
-correct output whenever the empirical category walk is positive. -/
+correct output whenever the empirical category walk is positive. Formal part of `thm:full`. -/
 theorem estimator_correct {Ω : Type*} (obs : Ω → Observation β)
     (A : Finset β) (select : List Ω → Finset β)
     (hcard : ∀ xs, (select xs).card = A.card)
@@ -114,10 +117,10 @@ theorem categorical_sum {Ω : Type*} [Fintype Ω] (μ : FamilyLaw Ω)
     intro x
     cases h : cat x <;> simp [h]
   simp_rw [hpoint]
-  simp only [Finset.sum_add_distrib,Finset.sum_mul,Finset.sum_sub_distrib,μ.total,categoricalRates]
+  simp only [Finset.sum_add_distrib,sub_mul,Finset.sum_sub_distrib,← Finset.sum_mul,μ.total,categoricalRates]
 
 /-- Exact pushforward of independent family laws to their derived categories.
-No independence is postulated between category and family. -/
+No independence is postulated between category and family. Formal part of `thm:product`. -/
 theorem category_pushforward {Ω : Type*} [Fintype Ω]
     (μs : List (FamilyLaw Ω)) (cat : Ω → Outcome) (f : List Outcome → ℝ) :
     familyExpectation μs (fun xs => f (xs.map cat)) =
@@ -125,12 +128,16 @@ theorem category_pushforward {Ω : Type*} [Fintype Ω]
   induction μs generalizing f with
   | nil => rfl
   | cons μ μs ih =>
-    simp only [familyExpectation,List.map_cons]
-    simp_rw [ih]
+    simp only [familyExpectation,List.map_cons,expectation]
+    have hrec (c : Outcome) :
+        familyExpectation μs (fun xs => f (c :: xs.map cat)) =
+          expectation (μs.map (fun ν => categoricalRates ν cat)) (fun xs => f (c::xs)) :=
+      ih (fun xs => f (c::xs))
+    simp_rw [hrec]
     exact categorical_sum μ cat (fun c =>
       expectation (μs.map (fun ν => categoricalRates ν cat)) (fun xs => f (c::xs)))
 
-/-- A full estimator-level bound under independent, nonidentical actual family laws. -/
+/-- A full estimator-level bound under independent, nonidentical actual family laws. Formal part of `thm:product`. -/
 theorem estimator_error_bound {Ω : Type*} [Fintype Ω]
     (obs : Ω → Observation β) (A : Finset β) (select : List Ω → Finset β)
     (hcard : ∀ xs, (select xs).card = A.card)
@@ -145,7 +152,7 @@ theorem estimator_error_bound {Ω : Type*} [Fintype Ω]
     intro xs
     by_cases hs : walk (xs.map cat) ≤ 0
     · simpa [indicator,hs] using indicator_le_one (select xs ≠ A)
-    · have he := estimator_correct obs A select hcard hopt xs (by omega)
+    · have he := estimator_correct obs A select hcard hopt xs (by change 0 < walk (xs.map cat); omega)
       simp [indicator,hs,he]
   calc
     familyExpectation μs (fun xs => indicator (select xs ≠ A)) ≤
@@ -161,7 +168,7 @@ theorem estimator_error_bound {Ω : Type*} [Fintype Ω]
 
 /-- Actual estimator consistency for iid family observations, with p and q
 computed from those observations. The search/optimization assumption is exactly
-the published FastMulRFS guarantee when a complete true family is observed. -/
+the published FastMulRFS guarantee when a complete true family is observed. Formal part of `thm:iid`. -/
 theorem estimator_iid_consistent {Ω : Type*} [Fintype Ω]
     (obs : Ω → Observation β) (A : Finset β) (select : List Ω → Finset β)
     (hcard : ∀ xs, (select xs).card = A.card)
@@ -176,7 +183,7 @@ theorem estimator_iid_consistent {Ω : Type*} [Fintype Ω]
   have hv : r.Valid := categoricalRates_valid μ _
   have hz := rational_tilt_bounds r.p r.q hv.2.1 hgap
   have hc := rational_factor_bounds r.p r.q hv hgap
-  apply squeeze_zero
+  apply squeeze_zero (g := fun m => rationalFactor r.p r.q ^ m)
   · intro m; exact familyExpectation_nonneg _ _ (fun _ => indicator_nonneg _)
   · intro m
     have hb := estimator_error_bound obs A select hcard hopt (List.replicate m μ)

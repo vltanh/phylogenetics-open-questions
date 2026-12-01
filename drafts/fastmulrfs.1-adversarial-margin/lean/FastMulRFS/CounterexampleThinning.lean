@@ -1,10 +1,13 @@
-import FastMulRFS.CounterexampleTrees
+module
+public import FastMulRFS.CounterexampleTrees
+
+@[expose] public section
 
 namespace FastMulRFS.Counterexample
 open scoped BigOperators
 
 /-- Elementary binomial calculation for six independent terminal survivors.
-The bound is also the union bound over the fifteen species pairs. -/
+The bound is also the union bound over the fifteen species pairs. Formal part of `lem:thinning`. -/
 theorem multiple_species_bound (s : ℝ) (hs : 0 ≤ s) (hs1 : s ≤ 1) :
     multipleSpecies s ≤ 15*s^2 := by
   have hbase : 0 ≤ 1-s := sub_nonneg.mpr hs1
@@ -32,7 +35,7 @@ theorem multiple_species_probability (s : ℝ) (hs : 0 ≤ s) (hs1 : s ≤ 1) :
     linarith
 
 /-- Exact PGF of the defect event: some ancestral copy retains at least
-two ingroup species, or the independent outgroup survives. -/
+two ingroup species, or the independent outgroup survives. Formal part of `lem:thinning`. -/
 theorem defect_bound (a s g : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
     (hs : 0 ≤ s) (hs1 : s ≤ 1) (hg : 0 ≤ g) (hg1 : g ≤ 1) :
     defectProbability a s g ≤ 15*s^2/a+g := by
@@ -103,6 +106,7 @@ theorem thinning_pgf (a u z : ℝ) :
   unfold geometricPGF thinningDen
   congr 1 <;> ring
 
+/-- Formal part of `lem:thinning`. -/
 theorem thinning_pgf_decomposition (a u z : ℝ)
     (hD : thinningDen a u ≠ 0) (hz : 1-thinningRatio a u*z ≠ 0) :
     geometricPGF a (1-u+u*z) = thinningZero a u +
@@ -113,13 +117,24 @@ theorem thinning_pgf_decomposition (a u z : ℝ)
     apply hz
     unfold thinningRatio
     field_simp [hD]
-    exact h
+    simpa only [mul_zero] using h
+  have hnorm : 1-thinningRatio a u*z =
+      (thinningDen a u-(1-a)*u*z)/thinningDen a u := by
+    unfold thinningRatio
+    field_simp [hD]
+  rw [hnorm]
+  have algebra (D E : ℝ) (hD : D ≠ 0) (hE : E ≠ 0)
+      (hdef : D = a+(1-a)*u) (hEdef : E = D-(1-a)*u*z) :
+      (a*(1-u)+a*u*z)/E =
+        a*(1-u)/D + (u/D*(1-(1-a)*u/D)*z)/(E/D) := by
+    field_simp [hD,hE]
+    rw [hEdef, hdef]
+    ring
   unfold thinningZero thinningPositive thinningRatio
-  field_simp [hD,hden]
-  <;> ring
+  exact algebra (thinningDen a u) (thinningDen a u-(1-a)*u*z) hD hden rfl rfl
 
 /-- All copy counts are included. The k=5 case is P(M≥6), and k=6
-is P(M≥7), for M the number of singleton-marked ancestral copies. -/
+is P(M≥7), for M the number of singleton-marked ancestral copies. Formal part of `lem:thinning`. -/
 theorem thinning_tail (a u : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
     (hu : 0 < u) (hu1 : u ≤ 1) (k : ℕ) :
     (∑' j : ℕ, thinningMass a u (j+k)) =
@@ -138,6 +153,7 @@ theorem thinning_tail (a u : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
   field_simp [ne_of_gt (sub_pos.mpr hr1)]
   <;> ring
 
+/-- Formal part of `lem:thinning`. -/
 theorem thinning_normalized (a u : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
     (hu : 0 < u) (hu1 : u ≤ 1) :
     thinningZero a u + ∑' j : ℕ, thinningMass a u j = 1 := by
@@ -165,7 +181,7 @@ theorem parameter_bounds (C : ℝ) (hC : 10000 ≤ C) :
     field_simp [hCp.ne']
     <;> ring
 
-/-- Simple rational bounds suffice; there is no numerical threshold test. -/
+/-- Simple rational bounds suffice; there is no numerical threshold test. Formal part of `lem:thinning`. -/
 theorem parameter_thinning_bounds (C : ℝ) (hC : 10000 ≤ C) :
     4/C ≤ thinningPositive (birthParameter C) (exactlyOne (leafSurvival C)) ∧
     thinningPositive (birthParameter C) (exactlyOne (leafSurvival C)) ≤ 6/C ∧
@@ -204,8 +220,12 @@ theorem parameter_thinning_bounds (C : ℝ) (hC : 10000 ≤ C) :
     ring
   have hrlo : 2/C ≤ thinningRatio a u := by
     rw [hr]
-    have h := mul_nonneg (show 0 ≤ 1/2-a by linarith) hb.2.1.le
-    linarith
+    calc
+      2/C = (1/2 : ℝ)*(4/C) := by ring
+      _ ≤ (1/2 : ℝ)*thinningPositive a u :=
+        mul_le_mul_of_nonneg_left htlo (by norm_num)
+      _ ≤ (1-a)*thinningPositive a u :=
+        mul_le_mul_of_nonneg_right (by linarith) hb.2.1.le
   have hrhi : thinningRatio a u ≤ 6/C := by
     rw [hr]
     have h := mul_nonneg ha.le hb.2.1.le
@@ -213,7 +233,7 @@ theorem parameter_thinning_bounds (C : ℝ) (hC : 10000 ≤ C) :
   exact ⟨htlo,hthi,hrlo,hrhi⟩
 
 /-- Expected number of ancestral copies is 1/a. A union bound for copies
-with two retained species, plus the outgroup event, gives this exact scale. -/
+with two retained species, plus the outgroup event, gives this exact scale. Formal part of `lem:thinning`. -/
 theorem coupling_parameter_identity (C : ℝ) (hC : 0 < C) :
     15*(leafSurvival C)^2/birthParameter C+outgroupSurvival C = 16/C^7 := by
   unfold leafSurvival birthParameter outgroupSurvival

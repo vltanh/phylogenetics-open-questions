@@ -1,4 +1,7 @@
-import FastMulRFS.CounterexampleExpectation
+module
+public import FastMulRFS.CounterexampleExpectation
+
+@[expose] public section
 
 namespace FastMulRFS.Counterexample
 open scoped BigOperators
@@ -49,7 +52,8 @@ theorem score_category_drift (μ : FamilyLaw Ω) (obs : Ω → Observation Split
       (categoricalRates μ (fun x => scoreCategory (obs x))).q := by
   have h := categorical_sum μ (fun x => scoreCategory (obs x))
     (fun c => (increment c : ℝ))
-  simpa only [score_category_increment,increment,Int.cast_zero,Int.cast_one,
+  simp_rw [score_category_increment] at h
+  simpa only [increment,Int.cast_zero,Int.cast_one,
     Int.cast_neg,mul_one,mul_zero,mul_neg,add_zero,sub_eq_add_neg] using h
 
 theorem family_expectation_add (μs : List (FamilyLaw Ω)) (f g : List Ω → ℝ) :
@@ -73,7 +77,7 @@ theorem event_complement (μ : FamilyLaw Ω) (P : Ω → Prop) :
   rw [Finset.sum_sub_distrib,μ.total]
 
 /-- The finite-sample upper bound is a score-tail term plus the probability
-that the complete rival witness has not yet entered the search space. -/
+that the complete rival witness has not yet entered the search space. Formal part of `thm:countertransfer`. -/
 theorem estimator_true_probability_bound (μ : FamilyLaw Ω)
     (obs : Ω → Observation Split) (select : List Ω → Finset Split)
     (hopt : ∀ xs, (∃ x ∈ xs, FullWitness rivalSplits (obs x)) →
@@ -101,7 +105,7 @@ theorem estimator_true_probability_bound (μ : FamilyLaw Ω)
       rw [show indicator (walk (xs.map cat) ≤ 0) = 1 by simp [indicator,ht]]
       linarith
     · by_cases hw : ∃ x ∈ xs, W x
-      · have he := estimator_excludes_true obs select hopt xs hw (by omega)
+      · have he := estimator_excludes_true obs select hopt xs hw (by change 0 < walk (xs.map cat); omega)
         have hn : ¬ (∀ x ∈ xs, ¬ W x) := by
           intro hall
           obtain ⟨x,hx,hWx⟩ := hw
@@ -110,11 +114,11 @@ theorem estimator_true_probability_bound (μ : FamilyLaw Ω)
       · have hall : ∀ x ∈ xs, ¬ W x := by
           intro x hx hWx
           exact hw ⟨x,hx,hWx⟩
-        simpa [indicator,ht,hall] using indicator_le_one (select xs = trueSplits)
+        simpa only [indicator,if_neg ht,if_pos hall,zero_add] using indicator_le_one (select xs = trueSplits)
   have htail : familyExpectation (List.replicate m μ)
       (fun xs => indicator (walk (xs.map cat) ≤ 0)) = iidFailure r.p r.q m := by
-    rw [category_pushforward]
-    simp [iidFailure,tail,r]
+    simpa [iidFailure,tail,r] using
+      category_pushforward (List.replicate m μ) cat (fun xs => indicator (walk xs ≤ 0))
   have habsent : familyExpectation (List.replicate m μ)
       (fun xs => indicator (∀ x ∈ xs, ¬ W x)) = (1-eventMass μ W)^m := by
     rw [familyExpectation_all,event_complement]
@@ -125,10 +129,10 @@ theorem estimator_true_probability_bound (μ : FamilyLaw Ω)
     _ = iidFailure r.p r.q m+(1-eventMass μ W)^m := by
       rw [family_expectation_add,htail,habsent]
     _ ≤ (rationalFactor r.p r.q)^m+(1-eventMass μ W)^m :=
-      add_le_add_right (iid_geometric_bound r.p r.q hv hgap m) _
+      add_le_add (iid_geometric_bound r.p r.q hv hgap m) le_rfl
 
 /-- This is strong inconsistency: the probability of returning the true
-species tree tends to zero, independently of tie-breaking. -/
+species tree tends to zero, independently of tie-breaking. Formal part of `thm:countertransfer`. -/
 theorem estimator_iid_inconsistent (μ : FamilyLaw Ω)
     (obs : Ω → Observation Split) (select : List Ω → Finset Split)
     (hopt : ∀ xs, (∃ x ∈ xs, FullWitness rivalSplits (obs x)) →
@@ -158,7 +162,7 @@ theorem estimator_iid_inconsistent (μ : FamilyLaw Ω)
         (tendsto_pow_atTop_nhds_zero_of_lt_one hw0 hwlt)
 
 /-- Discarding empty families divides the mean score gap by a positive
-acceptance probability, because the discarded observations have zero score. -/
+acceptance probability, because the discarded observations have zero score. Formal part of `thm:nothreshold`. -/
 theorem conditioned_score_difference (μ : FamilyLaw Ω)
     (obs : Ω → Observation Split) (accept : Ω → Prop)
     (ha : 0 < eventMass μ accept)

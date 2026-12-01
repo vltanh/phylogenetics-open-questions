@@ -22,4 +22,4 @@ General globally homogeneous birth–death consistency outside the explicit suff
 
 ## Current status
 
-**Partial** answer to the catalog conjecture. **Claimed** refutation of an absolute adverse-probability threshold, with an explicit finite-law formal transfer and separately identified continuous-time specialization. Source-reviewed paper/Lean draft, one directory, standalone Palomar package, pending compilation and specialist review. No catalogue entry is marked published-solved or kernel-verified.
+**Partial** answer to the catalog conjecture. **Claimed** refutation of an absolute adverse-probability threshold, with an explicit finite-law formal transfer and separately identified continuous-time specialization. All 82 original targets now pass the pinned build, complete standard-axiom audit and actual independent kernels; source fidelity and the current paper package are checked. Specialist/human review remains pending. The original question remains Partial and the PR stays open; this repair does not establish a complete published-literature answer.

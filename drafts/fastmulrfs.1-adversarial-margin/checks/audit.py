@@ -19,10 +19,13 @@ def strip_comments(s):
 
 def signatures(s):
     return {m.group(1):re.sub(r'\s+',' ',m.group(0).removesuffix(' := by')).strip()
-      for m in re.finditer(r'\btheorem\s+(\w+)\b[\s\S]*? := by',s)}
+      for m in re.finditer(r'(?m)^theorem\s+(\w+)\b[\s\S]*? := by',strip_comments(s))}
 
 def main():
     targets=json.loads((ROOT/'checks/targets.json').read_text())
+    modules={'FastMulRFS.'+p.stem for p in (ROOT/'lean/FastMulRFS').glob('*.lean')} | {'FastMulRFS.Solution'}
+    imports=re.findall(r'^import all (\S+)$',(ROOT/'lean/scripts/Audit.lean').read_text(),re.M)
+    assert len(imports)==len(modules) and set(imports)==modules, 'Every library module and Solution needs explicit import all'
     names=[t['name'] for t in targets]
     folder=ROOT/'lean/palomar/FastMulRFS'
     ch=signatures((folder/'Challenge.lean').read_text())
@@ -37,12 +40,12 @@ def main():
         assert not re.search(r'\b(sorry|admit|axiom|native_decide)\b',code),p
     challenge_code=strip_comments((folder/'Challenge.lean').read_text())
     assert len(re.findall(r'\bsorry\b',challenge_code))==len(names)
-    assert re.findall(r'^import (.*)$',challenge_code,re.M)==['FastMulRFS.CounterexampleDefs']
+    assert re.findall(r'^(?:public )?import (.*)$',challenge_code,re.M)==['FastMulRFS.CounterexampleDefs']
     defs=strip_comments((ROOT/'lean/FastMulRFS/Defs.lean').read_text())
-    assert not re.search(r'^import FastMulRFS\.',defs,re.M)
+    assert not re.search(r'^(?:public )?import FastMulRFS\.',defs,re.M)
     assert not re.search(r'\btheorem\b',defs),'Defs unexpectedly exports research theorem'
     extra=strip_comments((ROOT/'lean/FastMulRFS/CounterexampleDefs.lean').read_text())
-    assert re.findall(r'^import (.*)$',extra,re.M)==['FastMulRFS.Defs']
+    assert re.findall(r'^(?:public )?import (.*)$',extra,re.M)==['FastMulRFS.Defs']
     assert not re.search(r'\btheorem\b',extra),'CounterexampleDefs unexpectedly exports research theorem'
     config=json.loads((folder/'comparator.json').read_text())
     assert config['theorem_names']==['FastMulRFSChallenge.'+n for n in names]
@@ -52,13 +55,13 @@ def main():
     jsonschema.validate(meta,schema)
     assert {s['lean'] for s in meta['alignment']['statements']}==set(config['theorem_names'])
     assert meta['status']['sorry_count']==0
-    assert 'uncompiled' in meta['status']['scope'].lower()
+    assert 'partial' in meta['status']['scope'].lower()
     assert (ROOT/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
     report={'status':'pass','proof_modules':len(list((ROOT/'lean/FastMulRFS').glob('*.lean'))),
-      'library_theorems':len(lib),'exact_matching_targets':len(names),
+      'library_theorems':sum(len(re.findall(r'(?m)^theorem\s+\w+',strip_comments(p.read_text()))) for p in (ROOT/'lean/FastMulRFS').glob('*.lean')),'exact_matching_targets':len(names),
       'intentional_challenge_holes':len(names),'proof_admissions':0,
-      'metadata_schema':'official v0.4','compiled':False,'kernel_verified':False,
-      'comparator_executed':False,'nanoda_executed':False}
+      'metadata_schema':'official v0.4','static_audit_only':True,
+      'verification_evidence':'checks/build-repair-verification.json'}
     print(json.dumps(report,indent=2))
 
 if __name__=='__main__':main()

@@ -1,19 +1,22 @@
-import FastMulRFS.Defs
+module
+public import FastMulRFS.Defs
+
+@[expose] public section
 
 namespace FastMulRFS
 open scoped BigOperators
 variable {β : Type*} [DecidableEq β]
 
-/-- Restricting splits cannot create more differences than existed before restriction. -/
+/-- Restricting splits cannot create more differences than existed before restriction. Formal part of `lem:influence`. -/
 theorem image_sdiff_card_le (A B : Finset β) (f : β → β) :
     (A.image f \ B.image f).card ≤ (A \ B).card := by
   apply le_trans (Finset.card_le_card (show A.image f \ B.image f ⊆ (A \ B).image f from ?_))
     (Finset.card_image_le)
   intro x hx
   obtain ⟨ha,hb⟩ := Finset.mem_sdiff.mp hx
-  obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp ha
+  obtain ⟨a,haA,rfl⟩ := Finset.mem_image.mp ha
   apply Finset.mem_image.mpr
-  refine ⟨a, Finset.mem_sdiff.mpr ⟨ha,?_⟩,rfl⟩
+  refine ⟨a, Finset.mem_sdiff.mpr ⟨haA,?_⟩,rfl⟩
   intro hab
   exact hb (Finset.mem_image.mpr ⟨a,hab,rfl⟩)
 
@@ -28,7 +31,7 @@ theorem intersection_gain_le (A B H : Finset β) :
   · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨hb,hh⟩)
   · exact Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨ha,hb⟩)
 
-/-- Every family, regardless of copy counts or missing taxa, has bounded influence. -/
+/-- Every family, regardless of copy counts or missing taxa, has bounded influence. Formal part of `lem:influence`. -/
 theorem score_gain_le (A B : Finset β) (o : Observation β) :
     score B o ≤ score A o + (B \ A).card := by
   exact le_trans (intersection_gain_le (B.image o.project) (A.image o.project) o.splits)
@@ -66,7 +69,8 @@ theorem compatible_gap_nonneg (A B : Finset β) (o : Observation β)
 theorem full_witness_compatible (A : Finset β) (o : Observation β)
     (h : FullWitness A o) : Compatible A o := by
   rcases h with ⟨hc,hs⟩
-  simpa [Compatible,Complete,hc,hs]
+  change o.project = id at hc
+  simp [Compatible,hc,hs]
 
 theorem full_witness_gap (A B : Finset β) (o : Observation β)
     (h : FullWitness A o) :
@@ -82,7 +86,8 @@ theorem full_witness_gap (A B : Finset β) (o : Observation β)
 theorem complete_compatible_gap (A B : Finset β) (o : Observation β)
     (hc : Complete o) (hh : Compatible A o) :
     (score A o : ℝ) - score B o = ((A \ B) ∩ o.splits).card := by
-  have hsub : o.splits ⊆ A := by simpa [Compatible,Complete,hc] using hh
+  change o.project = id at hc
+  have hsub : o.splits ⊆ A := by simpa only [Compatible,hc,Finset.image_id] using hh
   have he := Finset.card_sdiff_add_card_inter o.splits B
   have heq : o.splits \ B = (A \ B) ∩ o.splits := by
     ext x
@@ -91,7 +96,7 @@ theorem complete_compatible_gap (A B : Finset β) (o : Observation β)
     · rintro ⟨hx,hb⟩; exact ⟨⟨hsub hx,hb⟩,hx⟩
     · rintro ⟨⟨_,hb⟩,hx⟩; exact ⟨hx,hb⟩
   rw [compatible_score A o hh]
-  simp only [score,Complete,hc,Finset.image_id]
+  simp only [score,hc,Finset.image_id]
   rw [Finset.inter_comm B o.splits]
   rw [← heq]
   exact_mod_cast (show (o.splits.card : ℤ) - (o.splits ∩ B).card =

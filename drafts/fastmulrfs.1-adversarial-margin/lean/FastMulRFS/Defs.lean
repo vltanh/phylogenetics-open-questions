@@ -1,4 +1,7 @@
-import Mathlib
+module
+public import Mathlib
+
+@[expose] public section
 
 /-!
 Pure definitions for exact RF split scores, finite independent categorical laws,
@@ -56,8 +59,8 @@ noncomputable def splitMass {ι : Type*} (I : Finset ι)
 /-- Search-space requirement used by the published algorithm: all splits of
 complete compressed families are available. Additional splits are allowed. -/
 def ContainsComplete {ι : Type*} (I : Finset ι) (o : ι → Observation β)
-    (Σ : Finset β) : Prop :=
-  ∀ i ∈ I, Complete (o i) → (o i).splits ⊆ Σ
+    («Σ» : Finset β) : Prop :=
+  ∀ i ∈ I, Complete (o i) → (o i).splits ⊆ «Σ»
 
 inductive Outcome where
   | good | neutral | bad
@@ -279,7 +282,7 @@ endpoint. Hidden within-edge events have already been integrated out; with
 zero survivors the entire species subtree vanishes, and with one survivor
 there is a single continuation into each daughter species edge. Terminal
 genealogies have arbitrary shape and arbitrary copy number. -/
-inductive BoundaryHistory {α : Type*} : GeneTree α → Type
+inductive BoundaryHistory {α : Type*} : GeneTree α → Type _
   | extinct (s : GeneTree α) : BoundaryHistory s
   | terminal (a : α) (copies : BDTree Unit) : BoundaryHistory (.leaf a)
   | speciation {l r : GeneTree α} (left : BoundaryHistory l)
@@ -408,5 +411,7 @@ noncomputable def conditionedLaw {Ω : Type*} [Fintype Ω]
     simp_rw [hx]
     rw [← Finset.sum_div]
     exact div_self (ne_of_gt ha)
+
+end
 
 end FastMulRFS

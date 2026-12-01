@@ -1,4 +1,7 @@
-import FastMulRFS.Defs
+module
+public import FastMulRFS.Defs
+
+@[expose] public section
 
 /-! Pure definitions for the seven-taxon birth--death counterexample.
 The finite genealogy enumeration is the ordinary backward pair-merger
@@ -25,6 +28,10 @@ def rivalSplits : Finset Split := rivalTree.splits
 
 def projectSplit (R : Finset Taxon) (s : Split) : Split := s.image (fun A => A ∩ R)
 def internal (s : Split) : Prop := s.card = 2 ∧ ∀ A ∈ s, 2 ≤ A.card
+
+instance internalDecidable (s : Split) : Decidable (internal s) := by
+  unfold internal
+  infer_instance
 
 def restricted (A : Finset Split) (R : Finset Taxon) : Finset Split :=
   (A.image (projectSplit R)).filter internal
@@ -53,10 +60,12 @@ def yuleSix : List (GeneTree Taxon) :=
   mergerTrees 5 [.leaf 0,.leaf 1,.leaf 2,.leaf 3,.leaf 4,.leaf 5]
 
 def sixCount (s : Split) (withOutgroup : Bool) : ℕ :=
-  (yuleSix.filter (fun t => s ∈ (if withOutgroup then .fork (.leaf 6) t else t).splits)).length
+  (yuleSix.filter (fun t => s ∈ (if withOutgroup then GeneTree.fork (.leaf 6) t else t).splits)).length
 
 def rivalCount : ℕ :=
-  (yuleSix.filter (fun t => (.fork (.leaf 6) t).splits = rivalSplits)).length
+  (yuleSix.filter (fun t => (GeneTree.fork (.leaf 6) t).splits = rivalSplits)).length
+
+noncomputable section
 
 def thinningDen (a u : ℝ) : ℝ := a + (1-a)*u
 def thinningPositive (a u : ℝ) : ℝ := u / thinningDen a u
@@ -142,5 +151,7 @@ structure SingletonYHKContract {Ω : Type*} [Fintype Ω]
       thinningPositive (birthParameter C) (exactlyOne (leafSurvival C)) *
         thinningRatio (birthParameter C) (exactlyOne (leafSurvival C))^3 ∧
     ∀ x, ¬ large x → (ideal x).splits = ∅
+
+end
 
 end FastMulRFS.Counterexample

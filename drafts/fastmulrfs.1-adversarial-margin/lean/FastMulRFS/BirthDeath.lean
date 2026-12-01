@@ -1,5 +1,8 @@
-import FastMulRFS.Estimator
-import FastMulRFS.BoundaryHistory
+module
+public import FastMulRFS.Estimator
+public import FastMulRFS.BoundaryHistory
+
+@[expose] public section
 
 namespace FastMulRFS
 open scoped BigOperators
@@ -7,6 +10,7 @@ open Filter Topology
 
 variable {Ω β : Type*} [Fintype Ω] [DecidableEq β]
 
+/-- Formal part of `thm:rates`. -/
 theorem bd_noLoss_ratio_bounds (e : BDEdge) (he : e.Valid) :
     0 ≤ bdNoLossRatio e ∧ bdNoLossRatio e < 1 := by
   have hr0 : 0 ≤ e.duplication+e.loss := add_nonneg he.1 he.2.1
@@ -28,7 +32,7 @@ theorem bd_noLoss_ratio_bounds (e : BDEdge) (he : e.Valid) :
 
 /-- Sum the exact no-loss positive-count masses of a marked Yule process.
 The k-th summand corresponds to k+1 endpoint lineages; their independent
-continuation probability is z^(k+1). -/
+continuation probability is z^(k+1). Formal part of `thm:rates`. -/
 theorem bd_noLoss_geometric (e : BDEdge) (he : e.Valid)
     (z : ℝ) (hz : 0 ≤ z) (hz1 : z ≤ 1) :
     (∑' k : ℕ, bdNoEvent e*(bdNoLossRatio e)^k*z^(k+1)) = bdNoLoss e z := by
@@ -64,7 +68,7 @@ theorem bd_one_count_sum (mass : ℕ → ℝ) (x : ℝ) :
 
 /-- Derive all four new branch recurrences from the classical endpoint
 formulas. Only the explicitly listed single-edge distribution identities
-are premises: the global marginal recursion is not assumed. -/
+are premises: the global marginal recursion is not assumed. Formal part of `thm:rates`. -/
 theorem bd_endpoint_recursion (e : BDEdge) (count lossFree : ℕ → ℝ)
     (c : BDValues) (h0 : count 0 = bdP0 e) (h1 : count 1 = bdP1 e)
     (hf0 : lossFree 0 = 0) (hf1 : lossFree 1 = bdNoEvent e)
@@ -87,7 +91,7 @@ theorem bd_terminal_recursion (e : BDEdge) :
 /-- Assemble the local endpoint-count interpretation on the entire finite
 species tree. The premises are the classical single-edge identities and
 independent branching (the endpoint-count semantics), not the global
-closed-form marginal equalities used by the estimator certificate. -/
+closed-form marginal equalities used by the estimator certificate. Formal part of `thm:rates`. -/
 theorem bd_recursion_from_endpoints
     (values : BDModel → BDValues) (count lossFree : BDEdge → ℕ → ℝ)
     (h0 : ∀ e, e.Valid → count e 0 = bdP0 e)
@@ -143,7 +147,7 @@ theorem familyExpectation_mul_left (μs : List (FamilyLaw Ω))
 
 /-- Independent continuations of k lineages multiply their event
 probabilities. This is the exponent used in the no-loss PGF, derived from
-the same finite-law product semantics as the estimator bound. -/
+the same finite-law product semantics as the estimator bound. Formal part of `thm:rates`. -/
 theorem familyExpectation_all (μ : FamilyLaw Ω) (P : Ω → Prop) (k : ℕ) :
     familyExpectation (List.replicate k μ)
       (fun xs => indicator (∀ x ∈ xs, P x)) = (eventMass μ P)^k := by
@@ -231,7 +235,7 @@ theorem categorical_bad_mass (μ : FamilyLaw Ω) (obs : Ω → Observation β)
 and an upper adversarial bound. In the birth-death application K is the
 boundary-capped event, F is no loss, and W is the complete capped event.
 The history-to-compression proof is `boundary_compression_erasure`; the
-loss-only and duplication-only compatibility facts are source background. -/
+loss-only and duplication-only compatibility facts are source background. Formal part of `thm:rates`. -/
 theorem bd_event_probability_bounds (μ : FamilyLaw Ω)
     (obs : Ω → Observation β) (A : Finset β) (K F W : Ω → Prop)
     (hK : ∀ x, K x → Compatible A (obs x))
@@ -252,10 +256,11 @@ theorem bd_event_probability_bounds (μ : FamilyLaw Ω)
         rcases h with hk | hf
         · exact hn (hK x hk)
         · exact hn (hF x hf))
-    simpa [eventMass_neither, hU, hV, hI, bdAdverseBound] using hb
+    rw [eventMass_neither μ K F, hU, hV, hI] at hb
+    exact hb
 
 /-- Witness and potentially adverse events are disjoint, so the two
-computable bounding masses themselves form a valid categorical law. -/
+computable bounding masses themselves form a valid categorical law. Formal part of `thm:rates`. -/
 theorem bd_event_bounds_valid (μ : FamilyLaw Ω) (K F W : Ω → Prop)
     (hWK : ∀ x, W x → K x) (v : BDValues)
     (hU : eventMass μ K = v.capped) (hV : eventMass μ F = v.noLoss)
@@ -264,7 +269,8 @@ theorem bd_event_bounds_valid (μ : FamilyLaw Ω) (K F W : Ω → Prop)
     (Rates.mk v.witness (bdAdverseBound v)).Valid := by
   classical
   have hQ : eventMass μ (fun x => ¬ (K x ∨ F x)) = bdAdverseBound v := by
-    simp [eventMass_neither, hU, hV, hI, bdAdverseBound]
+    rw [eventMass_neither μ K F, hU, hV, hI]
+    rfl
   refine ⟨hJ ▸ eventMass_nonneg μ W, hQ ▸ eventMass_nonneg μ _, ?_⟩
   rw [← hJ, ← hQ]
   unfold eventMass
@@ -292,7 +298,7 @@ theorem factor_le_from_probability_bounds (p q J Q z : ℝ)
   linarith
 
 /-- A directly computable rate bound for the actual estimator, not merely
-for an auxiliary walk. This holds at every exponential tilt. -/
+for an auxiliary walk. This holds at every exponential tilt. Formal part of `thm:rates`. -/
 theorem estimator_parameter_tilt {Ω : Type*} [Fintype Ω]
     (obs : Ω → Observation β) (A : Finset β) (select : List Ω → Finset β)
     (hcard : ∀ xs, (select xs).card = A.card)
@@ -320,7 +326,7 @@ theorem estimator_parameter_tilt {Ω : Type*} [Fintype Ω]
 /-- The parameter certificate closes the p>q hypothesis of the previous
 estimator theorem. Marginal identities are the classical branching-model
 interpretation of the explicit `bdValues` recursion, stated transparently
-rather than replaced by a custom axiom about the desired conclusion. -/
+rather than replaced by a custom axiom about the desired conclusion. Formal part of `thm:rates`. -/
 theorem birth_death_rate_consistency (obs : Ω → Observation β) (A : Finset β)
     (select : List Ω → Finset β)
     (hcard : ∀ xs, (select xs).card = A.card)
@@ -344,7 +350,7 @@ theorem birth_death_rate_consistency (obs : Ω → Observation β) (A : Finset �
   linarith [hb.1, hb.2]
 
 /-- Conditioning divides accepted event masses by the acceptance probability.
-This exact identity handles extinction and taxon-coverage ascertainment. -/
+This exact identity handles extinction and taxon-coverage ascertainment. Formal part of `thm:ascertainment`. -/
 theorem conditioned_event_mass (μ : FamilyLaw Ω) (accept P : Ω → Prop)
     (ha : 0 < eventMass μ accept) :
     eventMass (conditionedLaw μ accept ha) P =
@@ -355,7 +361,7 @@ theorem conditioned_event_mass (μ : FamilyLaw Ω) (accept P : Ω → Prop)
   apply Finset.sum_congr rfl
   intro x _
   by_cases hx : accept x <;> by_cases hp : P x <;>
-    simp [conditionedLaw, indicator, hx, hp]
+    simp [conditionedLaw, indicator, hx, hp, eventMass]
 
 theorem conditioned_event_le (μ : FamilyLaw Ω) (accept P : Ω → Prop)
     (ha : 0 < eventMass μ accept) :
@@ -377,7 +383,7 @@ theorem conditioned_accepted_event (μ : FamilyLaw Ω) (accept W : Ω → Prop)
   simp [eventMass, hh]
 
 /-- Every witness survives the filter. Potentially adverse rejected families
-can only decrease the numerator of the bad probability. -/
+can only decrease the numerator of the bad probability. Formal part of `thm:ascertainment`. -/
 theorem conditioned_probability_bounds (μ : FamilyLaw Ω)
     (obs : Ω → Observation β) (A : Finset β) (accept W : Ω → Prop)
     (ha : 0 < eventMass μ accept)
@@ -398,7 +404,7 @@ theorem conditioned_probability_bounds (μ : FamilyLaw Ω)
 
 /-- A positive rate margin remains positive after usual family ascertainment.
 In particular, discarding extinct or incomplete families preserves the
-consistency certificate because complete capped witnesses are accepted. -/
+consistency certificate because complete capped witnesses are accepted. Formal part of `thm:ascertainment`. -/
 theorem conditioned_parameter_consistency (obs : Ω → Observation β)
     (A : Finset β) (select : List Ω → Finset β)
     (hcard : ∀ xs, (select xs).card = A.card)

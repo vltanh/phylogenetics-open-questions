@@ -1,6 +1,10 @@
-import FastMulRFS.CounterexampleGap
+module
+public import FastMulRFS.CounterexampleGap
+
+@[expose] public section
 
 namespace FastMulRFS.Counterexample
+
 open scoped BigOperators
 
 /-- An RF score is the sum of the literal surviving internal split indicators. -/
@@ -19,8 +23,13 @@ theorem score_as_split_sum (A : Finset Split) (o : Observation Split)
       exact ⟨ha,hs⟩
   unfold score
   rw [he]
-  simpa [indicator] using
-    (Finset.natCast_card_filter (R := ℝ) (fun s => s ∈ o.splits) (restricted A R))
+  calc
+    _ = ∑ s ∈ restricted A R, if s ∈ o.splits then (1 : ℝ) else 0 :=
+      Finset.natCast_card_filter (R := ℝ) (fun s => s ∈ o.splits) (restricted A R)
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro s _
+      by_cases hs : s ∈ o.splits <;> simp [indicator, hs]
 
 variable {Ω : Type*} [Fintype Ω]
 
@@ -34,7 +43,10 @@ theorem slice_score_marginals (μ : FamilyLaw Ω) (P : Ω → Prop)
     intro x
     by_cases hx : P x
     · rw [score_as_split_sum A (obs x) R (hvalid x hx)]
-      simp only [indicator,if_pos hx,true_and,one_mul,mul_one,Finset.mul_sum]
+      simp only [indicator,hx,true_and,ite_true,one_mul,mul_one,Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro s _
+      by_cases hs : s ∈ (obs x).splits <;> simp [hs]
     · simp [indicator,hx]
   unfold sliceScore sliceMarginal eventMass
   simp_rw [hp]
@@ -66,6 +78,9 @@ theorem partial_slice_cancellation (μ : FamilyLaw Ω) (P : Ω → Prop)
   rw [hT,hB,(partial_split_histograms R hR hcard).1]
   ring
 
+section
+attribute [local instance] Classical.propDecidable
+
 theorem slice_difference (μ : FamilyLaw Ω) (P : Ω → Prop)
     (obs : Ω → Observation Split) :
     (∑ x, μ.mass x*(if P x then (scoreDifference (obs x) : ℝ) else 0)) =
@@ -78,7 +93,7 @@ theorem slice_difference (μ : FamilyLaw Ω) (P : Ω → Prop)
   by_cases hx : P x <;> simp [indicator,hx,scoreDifference,Int.cast_sub] <;> ring
 
 /-- Partition the partial-family contribution by the actual retained
-species set. Exchangeability is used only within each such class. -/
+species set. Exchangeability is used only within each such class. Formal part of `lem:yhk`. -/
 theorem partial_exchangeable_cancellation (μ : FamilyLaw Ω) (P : Ω → Prop)
     (obs : Ω → Observation Split) (present : Ω → Finset Taxon)
     (hsmall : ∀ x, P x → present x ⊆ ingroup ∧ (present x).card ≤ 5)
@@ -88,13 +103,15 @@ theorem partial_exchangeable_cancellation (μ : FamilyLaw Ω) (P : Ω → Prop)
         sliceMarginal μ (fun x => P x ∧ present x = R) obs s = κ) :
     (∑ x, μ.mass x*(if P x then (scoreDifference (obs x) : ℝ) else 0)) = 0 := by
   classical
+  letI (R : Finset Taxon) (x : Ω) : Decidable (P x ∧ present x = R) :=
+    Classical.propDecidable _
   have hs : ∀ R : Finset Taxon,
       (∑ x, μ.mass x*(if P x ∧ present x = R then
         (scoreDifference (obs x) : ℝ) else 0)) = 0 := by
     intro R
     by_cases hR : R ⊆ ingroup ∧ R.card ≤ 5
     · obtain ⟨κ,hκ⟩ := hmarg R hR.1 hR.2
-      rw [slice_difference]
+      rw [slice_difference μ (fun x => P x ∧ present x = R) obs]
       apply partial_slice_cancellation μ _ obs R hR.1 hR.2 _ κ hκ
       intro x hx
       simpa only [← hx.2] using hvalid x hx.1
@@ -117,8 +134,11 @@ theorem partial_exchangeable_cancellation (μ : FamilyLaw Ω) (P : Ω → Prop)
   simp_rw [hs]
   simp
 
+end
+
+set_option maxRecDepth 100000 in
 /-- The concrete six-species score difference contains exactly the two
-split indicators counted in yule_six_counts. -/
+split indicators counted in yule_six_counts. Formal part of `lem:yhk`. -/
 theorem full_six_score_difference (o : Observation Split) (h : ValidAt o ingroup) :
     (scoreDifference o : ℝ) = indicator (splitTwo ∈ o.splits) -
       indicator (splitThree ∈ o.splits) := by
@@ -139,8 +159,11 @@ theorem full_six_score_difference (o : Observation Split) (h : ValidAt o ingroup
   simp only [scoreDifference,Int.cast_sub,Int.cast_natCast]
   linarith
 
+section
+attribute [local instance] Classical.propDecidable
+
 /-- Exact marginal probabilities from the 2700 YHK histories and the
-6!/6^6 distinct-mark probability give the sixth-count contribution. -/
+6!/6^6 distinct-mark probability give the sixth-count contribution. Formal part of `lem:yhk`. -/
 theorem full_six_expectation (μ : FamilyLaw Ω) (P : Ω → Prop)
     (obs : Ω → Observation Split) (t r : ℝ)
     (hvalid : ∀ x, P x → ValidAt (obs x) ingroup)
@@ -166,5 +189,7 @@ theorem full_six_expectation (μ : FamilyLaw Ω) (P : Ω → Prop)
   rcases yule_six_counts with ⟨h0,h1,h2,_,_⟩
   norm_num [h0,h1,h2]
   ring
+
+end
 
 end FastMulRFS.Counterexample

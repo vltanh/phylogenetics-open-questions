@@ -1,9 +1,13 @@
-import FastMulRFS.CounterexampleThinning
-import FastMulRFS.BirthDeath
+module
+public import FastMulRFS.CounterexampleThinning
+public import FastMulRFS.BirthDeath
+
+@[expose] public section
 
 namespace FastMulRFS.Counterexample
 open scoped BigOperators
 
+/-- Formal part of `lem:thinning`. -/
 theorem parameter_defect_bound (C : ℝ) (hC : 10000 ≤ C) :
     defectProbability (birthParameter C) (leafSurvival C) (outgroupSurvival C) ≤ 16/C^7 := by
   have hCp : 0 < C := by linarith
@@ -17,6 +21,7 @@ theorem parameter_defect_bound (C : ℝ) (hC : 10000 ≤ C) :
   exact defect_bound _ _ _ hp.1 (by linarith [hp.2.1]) hp.2.2.1.le
     (by linarith [hp.2.2.2.1]) hg hg1
 
+/-- Formal part of `thm:countertransfer`. -/
 theorem rival_witness_positive (C : ℝ) (hC : 10000 ≤ C) :
     0 < rivalWitnessLower C := by
   have hCp : 0 < C := by linarith
@@ -46,7 +51,10 @@ theorem ideal_parameter_bound (C t r : ℝ) (hC : 10000 ≤ C)
   have hfac0 : 0 ≤ 1-5838/C := by
     have h := (div_le_one hCp).mpr (show (5838 : ℝ) ≤ C by linarith)
     linarith
-  have hfac : 1-5838/C ≤ 1-973*r := by linarith
+  have hfac : 1-5838/C ≤ 1-973*r := by
+    calc
+      1-5838/C = 1-973*(6/C) := by ring
+      _ ≤ 1-973*r := sub_le_sub_left (mul_le_mul_of_nonneg_left hrhi (by norm_num)) 1
   have hpow : (2/C)^5 ≤ r^5 := pow_le_pow_left₀ hr0 hr 5
   have hprod : (4/C)*(2/C)^5*(1-5838/C)/972 ≤ t*r^5*(1-973*r)/972 := by
     have hm1 := mul_le_mul ht hpow (pow_nonneg hr0 5) (ht0.trans ht)
@@ -60,7 +68,7 @@ theorem ideal_parameter_bound (C t r : ℝ) (hC : 10000 ≤ C)
 
 /-- The explicit rates defeat the true tree by a strictly positive
 expected RF score. e is the coupling-event probability; its 16/C^7 bound
-comes from the fifteen species-pair events and the outgroup survival. -/
+comes from the fifteen species-pair events and the outgroup survival. Formal part of `thm:countertransfer`. -/
 theorem counterexample_gap_bound (C t r e actual ideal : ℝ) (hC : 10000 ≤ C)
     (ht : 4/C ≤ t) (hr : 2/C ≤ r) (hrhi : r ≤ 6/C)
     (he : e ≤ 16/C^7) (hideal : idealLower t r ≤ ideal)
@@ -80,6 +88,7 @@ theorem counterexample_gap_bound (C t r e actual ideal : ℝ) (hC : 10000 ≤ C)
     · positivity
   exact ⟨hg,lt_of_lt_of_le hp hg⟩
 
+/-- Formal part of `thm:countertransfer`. -/
 theorem explicit_10000_gap :
     explicitGap 10000 = (3919 : ℝ)/75937500000000000000000000000 ∧
     0 < explicitGap 10000 := by norm_num [explicitGap]
@@ -101,7 +110,7 @@ theorem adverse_parameter_bound (C t r e q : ℝ) (hC : 10000 ≤ C)
   linarith
 
 /-- Empty-family filtering leaves the score-sign counterexample intact,
-and its conditional adversarial probability still tends to zero. -/
+and its conditional adversarial probability still tends to zero. Formal part of `thm:nothreshold`. -/
 theorem retained_adverse_bound (C q accept : ℝ) (hC : 10000 ≤ C)
     (hq0 : 0 ≤ q) (hq : q ≤ adverseUpper C) (ha : 4/C ≤ accept) :
     q/accept ≤ retainedAdverseUpper C := by
@@ -116,6 +125,7 @@ theorem retained_adverse_bound (C q accept : ℝ) (hC : 10000 ≤ C)
       field_simp [hCp.ne']
       <;> ring
 
+/-- Formal part of `thm:nothreshold`. -/
 theorem retained_adverse_vanishes :
     ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 10000 ≤ C ∧ retainedAdverseUpper C < ε := by
   intro ε hε
@@ -141,12 +151,15 @@ theorem retained_adverse_vanishes :
   refine ⟨C,hC,?_⟩
   unfold retainedAdverseUpper
   have hquot : 328/C < ε := (div_lt_iff₀ hCp).mpr hCε
-  linarith
+  calc
+    324/C^3+4/C^6 ≤ 324/C+4/C := add_le_add hterm3 hterm6
+    _ = 328/C := by ring
+    _ < ε := hquot
 
 variable {Ω : Type*} [Fintype Ω]
 
 /-- Coupled actual and ideal compressed observations may have different
-taxon sets. The one-NNI bound handles that change without conditioning. -/
+taxon sets. The one-NNI bound handles that change without conditioning. Formal part of `thm:countertransfer`. -/
 theorem coupling_score_bound (μ : FamilyLaw Ω)
     (actual ideal : Ω → Observation Split) (bad : Ω → Prop)
     (heq : ∀ x, ¬ bad x → actual x = ideal x) :
@@ -172,7 +185,7 @@ theorem coupling_score_bound (μ : FamilyLaw Ω)
 
 /-- Below four retained singleton copies there is no internal ideal split.
 Any actual adversarial family is therefore covered by the four-copy tail
-or the explicitly coupled defect event. -/
+or the explicitly coupled defect event. Formal part of `thm:countertransfer`. -/
 theorem adverse_event_cover (μ : FamilyLaw Ω)
     (actual ideal : Ω → Observation Split) (bad large : Ω → Prop)
     (heq : ∀ x, ¬ bad x → actual x = ideal x)
@@ -200,7 +213,7 @@ theorem adverse_event_cover (μ : FamilyLaw Ω)
 
 /-- The count decomposition uses conditional score identities, not a
 postulated positive-drift inequality. These identities are supplied by
-exchangeability for partial families and the finite six-tip YHK count. -/
+exchangeability for partial families and the finite six-tip YHK count. Formal part of `thm:countertransfer`. -/
 theorem ideal_score_assembly (μ : FamilyLaw Ω) (obs : Ω → Observation Split)
     (bucket : Ω → Fin 3) (t r : ℝ)
     (hpartial : (∑ x, μ.mass x*(if bucket x = 0 then

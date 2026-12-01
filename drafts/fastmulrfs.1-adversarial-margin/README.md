@@ -50,9 +50,9 @@ The score bounds allow missing taxa, unresolved compressed families, and unbound
 
 ## Status
 
-**Source-reviewed, uncompiled Lean research draft.** The manuscript's fourteen numbered results are paired with source proofs, and 82 standalone Challenge/Solution targets match exactly. Proof files contain no `sorry`, `admit`, custom axiom, or `native_decide`; only the Challenge has deliberate proof placeholders. The original results and rate extension were independently reviewed. The parent reviewed the new counterexample mathematics and split/marginal bridge; final expanded-source and PDF review is pending.
+**All 82 original targets compiled and kernel-checked (2026-12-01).** The exhaustive audit checks 1,107 public/private/generated declarations; actual verified con-ron (17,559 exported declarations), NanoDa and Lean accept. [Current audit](AUDIT.md) · [Fidelity](checks/source-fidelity.json) · [Portable evidence](checks/integration-evidence). The manuscript's fourteen numbered results are paired with source proofs, and 82 standalone Challenge/Solution targets match exactly. Proof files contain no `sorry`, `admit`, custom axiom, or `native_decide`; only the Challenge has deliberate proof placeholders. The original results and rate extension were independently reviewed. The original and repaired mathematical/source routes were reviewed; the current PDF and portable evidence are refreshed.
 
-No Lean elaboration, kernel verification, executed axiom audit, Comparator run, NanoDa run, Palomar submission, or acceptance is claimed. Specialist novelty review and human mathematical review remain pending. The broad catalogue question is **Partial**; the specified absolute-threshold obstruction is **Claimed**, with the paper/formal scope boundary above.
+The full pinned build, all original targets, exhaustive standard-axiom audit and actual con-ron/NanoDa/Lean checks passed. No external Palomar submission or acceptance is claimed. Specialist novelty review and human mathematical review remain pending. The broad catalogue question is **Partial**; the specified absolute-threshold obstruction is **Claimed**, with the paper/formal scope boundary above.
 
 ## Paper and formalization
 
@@ -74,14 +74,13 @@ python3 checks/package.py
 
 The independent checkers record 450 restrictions, 6,750 influence comparisons, 27,000 profile comparisons, 727 exact rational probability checks, five literal multree checks, and 101 telescoping products; 192 independent Markov-generator comparisons, six whole-tree probability comparisons, and 15,000 explicit genealogies; and the new 2,700 YHK histories, all 128 species restrictions, 63 partial-species histograms, 36 exact PGF checks, and three rational parameter cases. These computations do not replace the general proofs. Classical process identities are explicit background contracts. No continuous-time Markov-chain construction, formal runtime bound, or floating-point certification is claimed.
 
-To perform the pending Lean checks:
+To reproduce the completed pinned verification:
 
 ```sh
 cd lean
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/FastMulRFS/comparator.json
+lake env lake comparator --config=../checks/integration-evidence/comparator-both.json
 ```
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`; the exact manifest follows the reference project. Comparator keeps its usual sandbox and standard permitted axioms. The package archive includes all source files, the manuscript, metadata, check scripts, and a checksum manifest.

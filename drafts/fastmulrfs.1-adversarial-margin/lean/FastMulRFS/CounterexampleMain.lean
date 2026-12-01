@@ -1,4 +1,7 @@
-import FastMulRFS.CounterexampleEstimator
+module
+public import FastMulRFS.CounterexampleEstimator
+
+@[expose] public section
 
 namespace FastMulRFS.Counterexample
 open scoped BigOperators
@@ -7,7 +10,7 @@ variable {Ω : Type*} [Fintype Ω]
 
 /-- The new finite derivation: actual split marginals give partial-family
 cancellation and a six-tip advantage, and the coupled histories transfer
-that advantage to the literal FastMulRFS score. -/
+that advantage to the literal FastMulRFS score. Formal part of `thm:countertransfer`. -/
 theorem seven_taxon_positive_drift (μ : FamilyLaw Ω)
     (actual ideal : Ω → Observation Split) (present : Ω → Finset Taxon)
     (bucket : Ω → Fin 3) (bad : Ω → Prop) (C : ℝ) (hC : 10000 ≤ C)
@@ -20,7 +23,19 @@ theorem seven_taxon_positive_drift (μ : FamilyLaw Ω)
     ideal present hmodel.partial_small hmodel.partial_valid hmodel.pair_marginals
   have hsix := full_six_expectation μ (fun x => bucket x = 1) ideal t r
     hmodel.six_valid hmodel.six_two hmodel.six_three
-  have hi := ideal_score_assembly μ ideal bucket t r hpartial hsix hmodel.tail
+  have hpartial' : (∑ x, μ.mass x*(if bucket x = 0 then
+      (scoreDifference (ideal x) : ℝ) else 0)) = 0 := by
+    convert hpartial using 1
+    apply Finset.sum_congr rfl
+    intro x _
+    by_cases hx : bucket x = 0 <;> simp [hx]
+  have hsix' : (∑ x, μ.mass x*(if bucket x = 1 then
+      (scoreDifference (ideal x) : ℝ) else 0)) = t*(1-r)*r^5/972 := by
+    convert hsix using 1
+    apply Finset.sum_congr rfl
+    intro x _
+    by_cases hx : bucket x = 1 <;> simp [hx]
+  have hi := ideal_score_assembly μ ideal bucket t r hpartial' hsix' hmodel.tail
   have hc := coupling_score_bound μ actual ideal bad hmodel.outside
   have hp := parameter_thinning_bounds C hC
   have he : eventMass μ bad ≤ 16/C^7 := by
@@ -29,6 +44,7 @@ theorem seven_taxon_positive_drift (μ : FamilyLaw Ω)
   exact counterexample_gap_bound C t r (eventMass μ bad) _ _ hC
     hp.1 hp.2.2.1 hp.2.2.2 he hi hc
 
+/-- Formal part of `thm:countertransfer`. -/
 theorem seven_taxon_small_adverse (μ : FamilyLaw Ω)
     (actual ideal : Ω → Observation Split) (present : Ω → Finset Taxon)
     (bucket : Ω → Fin 3) (bad : Ω → Prop) (C : ℝ) (hC : 10000 ≤ C)
@@ -49,7 +65,7 @@ theorem seven_taxon_small_adverse (μ : FamilyLaw Ω)
   exact adverse_parameter_bound C _ _ _ _ hC ht0 hp.2.1 hr0 hp.2.2.2 he hcover
 
 /-- The actual exact selector, including its complete-family split search
-space, returns the true seven-taxon tree with probability tending to zero. -/
+space, returns the true seven-taxon tree with probability tending to zero. Formal part of `thm:countertransfer`. -/
 theorem seven_taxon_inconsistent (μ : FamilyLaw Ω)
     (actual ideal : Ω → Observation Split) (present : Ω → Finset Taxon)
     (bucket : Ω → Fin 3) (bad : Ω → Prop) (C : ℝ) (hC : 10000 ≤ C)
@@ -64,7 +80,7 @@ theorem seven_taxon_inconsistent (μ : FamilyLaw Ω)
     (lt_of_lt_of_le (rival_witness_positive C hC) hmodel.rival_witness)
 
 /-- Empty-family filtering is represented explicitly. Every discarded
-observation has zero score difference and every complete rival is accepted. -/
+observation has zero score difference and every complete rival is accepted. Formal part of `thm:nothreshold`. -/
 theorem retained_seven_taxon_inconsistent (μ : FamilyLaw Ω)
     (actual ideal : Ω → Observation Split) (present : Ω → Finset Taxon)
     (bucket : Ω → Fin 3) (bad : Ω → Prop) (C : ℝ) (hC : 10000 ≤ C)
@@ -93,7 +109,7 @@ theorem retained_seven_taxon_inconsistent (μ : FamilyLaw Ω)
 
 /-- Quantified conclusion of the classical model contract: no positive
 absolute bound on the retained-family adverse probability is sufficient,
-even though the true and rival species trees remain fixed as C varies. -/
+even though the true and rival species trees remain fixed as C varies. Formal part of `thm:nothreshold`. -/
 theorem no_absolute_adverse_threshold
     (μ : ℝ → FamilyLaw Ω) (actual ideal : ℝ → Ω → Observation Split)
     (present : ℝ → Ω → Finset Taxon) (bucket : ℝ → Ω → Fin 3)

@@ -1,4 +1,7 @@
-import FastMulRFS.CounterexampleDefs
+module
+public import FastMulRFS.CounterexampleDefs
+
+@[expose] public section
 
 /-! Standalone target statements. The only intentional proof placeholders are here. -/
 
@@ -8,6 +11,8 @@ open FastMulRFS
 open FastMulRFS.Counterexample
 
 namespace FastMulRFSChallenge
+
+attribute [local instance] Classical.propDecidable
 variable {α γ Ω : Type*} [DecidableEq α] [DecidableEq γ] [Fintype Ω]
 variable {β : Type*} [DecidableEq β]
 
@@ -56,9 +61,9 @@ theorem split_profile_unique {ι : Type*} (I : Finset ι) (w : ι → ℝ)
 
 /-- Theorem 3: true splits enter the constrained search space. -/
 theorem truth_in_search_space {ι : Type*} (I : Finset ι) (w : ι → ℝ)
-    (o : ι → Observation β) (A Σ : Finset β)
-    (hw : ∀ i ∈ I, 0 ≤ w i) (hΣ : ContainsComplete I o Σ)
-    (hcover : ∀ s ∈ A, badMass I w o A < splitMass I w o A s) : A ⊆ Σ := by
+    (o : ι → Observation β) (A «Σ» : Finset β)
+    (hw : ∀ i ∈ I, 0 ≤ w i) («hΣ» : ContainsComplete I o «Σ»)
+    (hcover : ∀ s ∈ A, badMass I w o A < splitMass I w o A s) : A ⊆ «Σ» := by
   sorry
 
 /-- Theorem 3: splitwise criterion strengthens full witnesses. -/
@@ -137,12 +142,12 @@ theorem estimator_iid_consistent {Ω : Type*} [Fintype Ω]
 
 /-- Proposition 6: first literal species quartet. -/
 theorem species0_splits : GeneTree.splits species0 =
-    {{{0,1},{2,3}} : Finset (Finset (Fin 4))} := by
+    {({{0,1},{2,3}} : Finset (Finset (Fin 4)))} := by
   sorry
 
 /-- Proposition 6: second literal species quartet. -/
 theorem species1_splits : GeneTree.splits species1 =
-    {{{0,2},{1,3}} : Finset (Finset (Fin 4))} := by
+    {({{0,2},{1,3}} : Finset (Finset (Fin 4)))} := by
   sorry
 
 /-- Proposition 6 and Theorem 7: duplication-only star. -/

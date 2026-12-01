@@ -249,7 +249,7 @@ def checks():
                 whole_tree_generator_comparisons=len(trees),
                 explicit_genealogies=simulations,
                 actual_adversarial_genealogies=actual_adversarial,
-                example=example, compiled=False)
+                example=example, lean_verification_record="checks/build-repair-verification.json")
 
 
 def main():

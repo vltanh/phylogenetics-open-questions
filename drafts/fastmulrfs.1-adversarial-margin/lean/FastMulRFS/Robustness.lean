@@ -1,4 +1,7 @@
-import FastMulRFS.Splits
+module
+public import FastMulRFS.Splits
+
+@[expose] public section
 
 namespace FastMulRFS
 open scoped BigOperators
@@ -33,7 +36,7 @@ theorem full_pointwise (A B : Finset β) (hcard : A.card = B.card)
       simp only [indicator,if_neg hw,if_pos hc,not_false_eq_true,if_true]
       linarith
 
-/-- Exact weighted profile certificate; there is no factor depending on species count. -/
+/-- Exact weighted profile certificate; there is no factor depending on species count. Formal part of `thm:full`. -/
 theorem full_profile_margin {ι : Type*} (I : Finset ι) (w : ι → ℝ)
     (o : ι → Observation β) (A B : Finset β) (hcard : A.card = B.card)
     (hw : ∀ i ∈ I, 0 ≤ w i) :
@@ -44,6 +47,7 @@ theorem full_profile_margin {ι : Type*} (I : Finset ι) (w : ι → ℝ)
   simpa only [profileScore,fullMass,badMass,Finset.sum_sub_distrib,
     Finset.mul_sum,mul_sub,mul_left_comm] using h
 
+/-- Formal part of `thm:full`. -/
 theorem full_profile_unique {ι : Type*} (I : Finset ι) (w : ι → ℝ)
     (o : ι → Observation β) (A B : Finset β) (hcard : A.card = B.card)
     (hw : ∀ i ∈ I, 0 ≤ w i) (hneq : A ≠ B)
@@ -75,6 +79,7 @@ theorem split_pointwise (A B : Finset β) (hcard : A.card = B.card)
       if_true,Finset.sum_const_zero,mul_one,zero_sub]
     linarith
 
+/-- Formal part of `thm:split`. -/
 theorem split_profile_margin {ι : Type*} (I : Finset ι) (w : ι → ℝ)
     (o : ι → Observation β) (A B : Finset β) (hcard : A.card = B.card)
     (hw : ∀ i ∈ I, 0 ≤ w i) :
@@ -89,7 +94,7 @@ theorem split_profile_margin {ι : Type*} (I : Finset ι) (w : ι → ℝ)
   simpa only [mul_left_comm] using h
 
 /-- Every equal-cardinality competitor loses whenever every true split has
-more complete clean witness mass than the total bad mass. -/
+more complete clean witness mass than the total bad mass. Formal part of `thm:split`. -/
 theorem split_profile_unique {ι : Type*} (I : Finset ι) (w : ι → ℝ)
     (o : ι → Observation β) (A B : Finset β) (hcard : A.card = B.card)
     (hw : ∀ i ∈ I, 0 ≤ w i) (hneq : A ≠ B)
@@ -110,11 +115,11 @@ theorem badMass_nonneg {ι : Type*} (I : Finset ι) (w : ι → ℝ)
   exact Finset.sum_nonneg fun i hi => mul_nonneg (hw i hi) (indicator_nonneg _)
 
 /-- The splitwise certificate itself places the truth inside FastMulRFS's
-constrained search space. No separate complete-true-family event is needed. -/
+constrained search space. No separate complete-true-family event is needed. Formal part of `thm:split`. -/
 theorem truth_in_search_space {ι : Type*} (I : Finset ι) (w : ι → ℝ)
-    (o : ι → Observation β) (A Σ : Finset β)
-    (hw : ∀ i ∈ I, 0 ≤ w i) (hΣ : ContainsComplete I o Σ)
-    (hcover : ∀ s ∈ A, badMass I w o A < splitMass I w o A s) : A ⊆ Σ := by
+    (o : ι → Observation β) (A «Σ» : Finset β)
+    (hw : ∀ i ∈ I, 0 ≤ w i) («hΣ» : ContainsComplete I o «Σ»)
+    (hcover : ∀ s ∈ A, badMass I w o A < splitMass I w o A s) : A ⊆ «Σ» := by
   classical
   intro s hs
   have hp : 0 < splitMass I w o A s := lt_of_le_of_lt (badMass_nonneg I w o A hw) (hcover s hs)
@@ -124,11 +129,11 @@ theorem truth_in_search_space {ι : Type*} (I : Finset ι) (w : ι → ℝ)
     intro i hi
     have hnot : ¬ SplitWitness A (o i) s := by
       rintro ⟨hc,_,hmem⟩
-      exact hn (hΣ i hi hc hmem)
+      exact hn («hΣ» i hi hc hmem)
     simp [indicator,hnot]
   linarith
 
-/-- The complete-tree version implies every splitwise witness inequality. -/
+/-- The complete-tree version implies every splitwise witness inequality. Formal part of `thm:split`. -/
 theorem fullMass_le_splitMass {ι : Type*} (I : Finset ι) (w : ι → ℝ)
     (o : ι → Observation β) (A : Finset β) (s : β) (hs : s ∈ A)
     (hw : ∀ i ∈ I, 0 ≤ w i) : fullMass I w o A ≤ splitMass I w o A s := by
