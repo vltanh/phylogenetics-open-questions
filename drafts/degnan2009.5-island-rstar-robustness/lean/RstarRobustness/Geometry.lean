@@ -9,7 +9,7 @@ theorem admissible_coord_le_one {w : Triple → ℝ} (hw : Admissible w) (i : Tr
   have h2 := hw.1 2
   have hs := hw.2
   unfold sum3 at hs
-  fin_cases i <;> linarith
+  fin_cases i <;> norm_num at * <;> linarith
 
 theorem unit_simplex (i : Triple) : Simplex (unit i) := by
   constructor
@@ -25,7 +25,7 @@ theorem fill_simplex {w : Triple → ℝ} (hw : Admissible w) : Simplex (fill w)
     have := hw.1 i
     have := hw.2
     linarith
-  · unfold sum3 fill
+  · simp only [sum3, fill]
     ring
 
 theorem triangle_sum (truth : Triple) (s b : ℝ) {v : Triple → ℝ}
@@ -98,8 +98,8 @@ theorem bounds_imply_image {truth : Triple} {s b : ℝ} (hsb : 0 < s * b)
   refine ⟨v, hv, ?_⟩
   funext i
   dsimp [triangle, v]
-  field_simp [ne_of_gt hsb]
-  <;> ring
+  rw [mul_div_cancel₀ _ (ne_of_gt hsb)]
+  ring
 
 theorem image_iff_bounds {truth : Triple} {s b : ℝ} (hsb : 0 < s * b)
     (q : Triple → ℝ) :

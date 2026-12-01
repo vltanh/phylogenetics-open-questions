@@ -29,7 +29,7 @@ theorem scalar_decay {f : ℝ → ℝ} {k : ℝ}
   have hg : ∀ u, HasDerivAt g 0 u := by
     intro u
     have he := ((hasDerivAt_id u).const_mul k).exp
-    convert (h u).mul he using 1 <;> dsimp [g] <;> ring
+    convert (h u).fun_mul he using 1 <;> dsimp [g] <;> ring
   have hconst := is_const_of_deriv_eq_zero
     (fun u => (hg u).differentiableAt) (fun u => (hg u).deriv) t 0
   have hprod : f t * Real.exp (k * t) = f 0 := by
@@ -50,10 +50,7 @@ theorem scalar_absorption {f g : ℝ → ℝ} {k c : ℝ} (hk : k ≠ 0)
   let h : ℝ → ℝ := fun u => g u + c / k * f u
   have hh : ∀ u, HasDerivAt h 0 u := by
     intro u
-    convert (hg u).add ((hf u).const_mul (c / k)) using 1
-    · rfl
-    · field_simp [hk]
-      <;> ring
+    convert (hg u).fun_add ((hf u).const_mul (c / k)) using 1 <;> field_simp [hk] <;> ring
   have hconst := is_const_of_deriv_eq_zero
     (fun u => (hh u).differentiableAt) (fun u => (hh u).deriv) t 0
   have hdec := scalar_decay hf t
@@ -71,11 +68,11 @@ theorem epoch_contrast {d c m : ℝ} {x : ℝ → Mass} {z : ℝ → Triple → 
   have hf : ∀ u, HasDerivAt (fun v => (x v).pair i - (x v).pair j)
       (-(decayRate d c m) * ((x u).pair i - (x u).pair j)) u := by
     intro u
-    simpa only [generator_contrast] using (h.1 u i).sub (h.1 u j)
+    simpa only [generator_contrast] using (h.1 u i).fun_sub (h.1 u j)
   have hg : ∀ u, HasDerivAt (fun v => z v i - z v j)
       (c * ((x u).pair i - (x u).pair j)) u := by
     intro u
-    simpa only [absorption_contrast] using (h.2 u i).sub (h.2 u j)
+    simpa only [absorption_contrast] using (h.2 u i).fun_sub (h.2 u j)
   constructor
   · simpa [attenuation, mul_comm] using scalar_decay hf t
   · simpa [epochBias, attenuation] using scalar_absorption hk hf hg t

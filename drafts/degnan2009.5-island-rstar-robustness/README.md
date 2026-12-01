@@ -2,7 +2,7 @@
 
 Question: **degnan2009.5** (2009), robustness of R* to departures from the coalescent model, especially ancestral population structure.
 
-**Status: partial quantitative extension; source-reviewed, uncompiled Lean proof draft.** The historical fact that population structure can make R* inconsistent is already published and is credited below. This package proves a sharp boundary and a complete observable-law description for the specified conditional-root island model.
+**Partial quantitative extension.** The pinned build and both Comparator kernels passed for all 23 Lean targets. The historical fact that population structure can make R* inconsistent is already published and is credited below. This package proves a sharp boundary and a complete observable-law description for the specified conditional-root island model.
 
 ## Results
 
@@ -27,7 +27,7 @@ For example, epochs `(e,r)=(1/5,3/4)` and `(1/2,1/4)` have biases `5/8` and `17/
 
 ## Scope
 
-The formal model is the explicit five-transient-state generator in the paper and `lean/RstarRobustness/Defs.lean`. The scalar differential-equation proof is mechanized as source, followed by finite epoch composition and finite-simplex geometry. The standard finite-CTMC probability-space construction and the labelled-island lumping interpretation are cited background. Actual labelled-location generators are checked independently for `D=2,...,7`.
+The formal model is the explicit five-transient-state generator in the paper and `lean/RstarRobustness/Defs.lean`. Lean proves the scalar differential-equation identities, finite epoch composition, and finite-simplex geometry. The standard finite-CTMC probability-space construction and the labelled-island lumping interpretation are cited background. Actual labelled-location generators are checked independently for `D=2,...,7`.
 
 The sharpness family permits every conditional initial occupancy and treats `s` as a free parameter. A full species-tree demographic history can restrict which occupancies are attainable. The result does not settle arbitrary asymmetric migration, unequal deme sizes, changing deme assignments, estimation error, or global identifiability of a many-taxon tree.
 
@@ -52,19 +52,21 @@ python checks/island_rstar.py --demes 3 --survival 0.8 \
 
 The exact checks cover 9,396 full labelled-location generator rows, 28,188 contrasts, 2,808 uniformization laws, 28,996 epoch orders, 8,252 exchanges, 3,780 rational topology laws, 72 overlap cases, and 1,326 randomized decisions. A separate numerical matrix-exponential check covers 136 laws. SciPy is optional for that numerical check; the exact checks use only Python's standard library.
 
-The source synchronizer verifies all **23** target headers and copied definitions. It does not run Lean. The libraries and Solutions contain no source admissions or custom axioms. Challenge holes are intentional.
+The source synchronizer verifies all 23 target headers and copied definitions. The library and Solution passed the axiom audit. Challenge placeholders are intentional.
 
-## Pending machine verification
+## Lean verification
 
 ```sh
 cd lean
 lake exe cache get
+export LEAN_NUM_THREADS=1
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/RstarRobustness/comparator.json
+lake env lean -j1 scripts/Audit.lean
+lake comparator --config=palomar/RstarRobustness/comparator.json
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`; Mathlib revision is `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Compilation was not required and was not run. Lean elaboration, actual axiom dependencies, Comparator acceptance, and Lean/NanoDa kernel verification remain pending. The prepared archive is not an external Palomar submission or acceptance.
+Lean is pinned to `v4.37.0-rc1` and Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The toolchain bin directory added above lets Comparator locate the bundled NanoDa executable.
 
 ## Prior work
 

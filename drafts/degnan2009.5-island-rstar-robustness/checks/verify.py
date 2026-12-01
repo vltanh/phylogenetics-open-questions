@@ -225,7 +225,7 @@ def main():
     epoch_audit()
     geometry_audit()
     exponential_audit()
-    result = {"result": "PASS", "lean_compiled": False, "counts": COUNTS}
+    result = {"result": "PASS", "counts": COUNTS}
     print(json.dumps(result, indent=2, sort_keys=True))
     Path(__file__).with_name("verification.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
 

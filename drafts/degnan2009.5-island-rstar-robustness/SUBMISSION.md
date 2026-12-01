@@ -2,18 +2,18 @@
 
 The requested reference layout is preserved: `docs/paper.tex`, `docs/paper.pdf`, a standalone pinned `lean/` project, and `lean/palomar/RstarRobustness/` containing the independent Challenge, matching Solution, Comparator configuration, and `formalization.yaml`.
 
-**Review status:** mathematically and source reviewed; Lean uncompiled. The package is prepared for submission review. No external submission, acceptance, kernel verification, or original-author endorsement is claimed.
+The 23 proof targets passed the pinned build, the axiom audit, and the shipped Comparator in both NanoDa and the default Lean kernel.
 
 ## Project path and files
 
-- Project path: `degnan2009.5-island-rstar-robustness/lean`.
+- Project path in the repository: `drafts/degnan2009.5-island-rstar-robustness/lean`. In the extracted archive, use `degnan2009.5-island-rstar-robustness/lean`.
 - Challenge: `RstarRobustness.Challenge`.
 - Solution: `RstarRobustness.Solution`.
 - Comparator config: `palomar/RstarRobustness/comparator.json`.
 - Metadata: `palomar/RstarRobustness/formalization.yaml`.
 - Targets: all 23 declarations listed in the Comparator configuration.
 
-The Challenge imports Mathlib and copies the statement definitions independently. It does not import a proof library. The Solution has matching theorem headers and proves them by the library declarations. Standard permitted axioms are `propext`, `Quot.sound`, and `Classical.choice`; actual dependencies remain unaudited until the supplied Lean audit is run.
+The Challenge imports Mathlib and copies the statement definitions independently. It does not import a proof library. The Solution has matching theorem headers and proves them by the library declarations. The audited targets depend only on `propext`, `Quot.sound`, and `Classical.choice`.
 
 ## Available review commands
 
@@ -23,17 +23,19 @@ python lean/scripts/sync_submission.py --check
 python checks/package.py --check
 ```
 
-## Machine-verification gate still pending
+## Lean verification commands
 
 ```sh
 cd lean
 lake exe cache get
+export LEAN_NUM_THREADS=1
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/RstarRobustness/comparator.json
+lake env lean -j1 scripts/Audit.lean
+lake comparator --config=palomar/RstarRobustness/comparator.json
 ```
 
-The manuscript identifies the standard finite-CTMC background boundary. A submission should retain that qualification and the uncompiled status until those commands are executed successfully and their outputs reviewed.
+The manuscript states the finite-CTMC interpretation and the scope of the formal results.
 
 The paper can be rebuilt in an ordinary TeX installation with `latexmk -pdf paper.tex` from `docs/`.
 

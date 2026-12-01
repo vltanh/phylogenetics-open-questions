@@ -2,7 +2,7 @@
 
 ## Status
 
-**Source-reviewed, uncompiled Lean proof draft.** Mathematical proofs, model boundaries, the finite checks, and exact statement/definition synchronization are reviewed. No Lean elaboration, kernel verification, actual axiom-dependency audit, Comparator run, or NanoDa run has been performed. There is no external Palomar submission or acceptance.
+Checked 30 November 2026. The build passed with Lean `v4.37.0-rc1` and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The library and Solution axiom audits covered all 23 archived targets and found only `propext`, `Quot.sound`, and `Classical.choice` among their dependencies. The shipped Comparator accepted all targets in both NanoDa and the default Lean kernel.
 
 ## Independent mathematical checks
 
@@ -27,7 +27,7 @@ The full-location audit constructs migration events on actual ordered triples of
 
 `python lean/scripts/sync_submission.py --check` compares all **23** target theorem headers and copied canonical definitions. The independent Challenge imports Mathlib only. The Solution imports the proof library and supplies a theorem with the same header for each target. The source checker rejects proof admissions and custom axioms in library files. Challenge holes are deliberate.
 
-The Lean files follow the manuscript's proofs: subtraction in the generator, an integrating factor and constant quantity for the ODE, induction and adjacent exchange for epochs, and explicit affine/simplex calculations for the observation laws. API signatures for the derivative-zero constancy lemma and exponential differentiation were checked against the pinned Mathlib sources. This is source review, not a successful elaboration claim.
+The Lean files follow the manuscript's proofs: subtraction in the generator, an integrating factor and constant quantity for the ODE, induction and adjacent exchange for epochs, and explicit affine/simplex calculations for the observation laws. The build repairs use the pointwise differentiation lemmas, exact division cancellation, and the pinned list-permutation API. All 23 target statements match the archived PR.
 
 ## Formal boundary
 
@@ -35,6 +35,6 @@ The explicit generator and its differential-equation identities are formal defin
 
 ## Package checks
 
-The v0.4 metadata validates against the official schema. All seven PDF pages were rendered and visually inspected: equations, generator and theorem-map tables, references, and page boundaries are readable without clipping or overlap. The final LaTeX pass reports no undefined references or overfull boxes.
+The metadata validates against schema v0.4. All seven PDF pages were regenerated, rendered and inspected, including the generator and theorem-map tables. Two TeX builds produced identical PDFs.
 
 The source package script checks every archived member against the current source and records SHA-256 hashes. The archive must be regenerated after any source change.

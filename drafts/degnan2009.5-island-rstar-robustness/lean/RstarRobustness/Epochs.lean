@@ -70,7 +70,7 @@ theorem move_min_to_front (a : Epoch) (pre post : List Epoch) (ha : Valid a)
         _ ≤ bias (b :: a :: (pre ++ post)) := adjacent_minimizes a b _ ha hb hab
         _ ≤ bias ((b :: pre) ++ a :: post) := by
           simp only [List.cons_append, bias]
-          exact add_le_add_left (mul_le_mul_of_nonneg_left ht hb.1) _
+          exact add_le_add_right (mul_le_mul_of_nonneg_left ht hb.1) _
 
 theorem sorted_minimal : ∀ (xs ys : List Epoch),
     xs.Pairwise (fun a b => a.r ≤ b.r) →
@@ -85,7 +85,7 @@ theorem sorted_minimal : ∀ (xs ys : List Epoch),
       intro ys hx hv hp
       have ha : Valid a := hv a (by simp)
       have hm : a ∈ ys := hp.mem_iff.mp (by simp)
-      obtain ⟨pre, post, hys⟩ := List.mem_split hm
+      obtain ⟨pre, post, hys⟩ := List.append_of_mem hm
       subst ys
       have htail : xs.Perm (pre ++ post) := (hp.trans List.perm_middle).cons_inv
       obtain ⟨hmin, hsort⟩ := List.pairwise_cons.mp hx
@@ -98,7 +98,7 @@ theorem sorted_minimal : ∀ (xs ys : List Epoch),
       calc
         bias (a :: xs) ≤ bias (a :: (pre ++ post)) := by
           simp only [bias]
-          exact add_le_add_left (mul_le_mul_of_nonneg_left hi ha.1) _
+          exact add_le_add_right (mul_le_mul_of_nonneg_left hi ha.1) _
         _ ≤ bias (pre ++ a :: post) := move_min_to_front a pre post ha hpre
 
 theorem adjacent_maximizes (a b : Epoch) (post : List Epoch)
@@ -117,7 +117,7 @@ theorem move_max_to_front (a : Epoch) (pre post : List Epoch) (ha : Valid a)
       calc
         bias ((b :: pre) ++ a :: post) ≤ bias (b :: a :: (pre ++ post)) := by
           simp only [List.cons_append, bias]
-          exact add_le_add_left (mul_le_mul_of_nonneg_left ht hb.1) _
+          exact add_le_add_right (mul_le_mul_of_nonneg_left ht hb.1) _
         _ ≤ bias (a :: b :: (pre ++ post)) := adjacent_maximizes a b _ ha hb hab
         _ = bias (a :: ((b :: pre) ++ post)) := rfl
 
@@ -134,7 +134,7 @@ theorem sorted_maximal : ∀ (xs ys : List Epoch),
       intro ys hx hv hp
       have ha : Valid a := hv a (by simp)
       have hm : a ∈ ys := hp.mem_iff.mp (by simp)
-      obtain ⟨pre, post, hys⟩ := List.mem_split hm
+      obtain ⟨pre, post, hys⟩ := List.append_of_mem hm
       subst ys
       have htail : xs.Perm (pre ++ post) := (hp.trans List.perm_middle).cons_inv
       obtain ⟨hmax, hsort⟩ := List.pairwise_cons.mp hx
@@ -148,6 +148,6 @@ theorem sorted_maximal : ∀ (xs ys : List Epoch),
         bias (pre ++ a :: post) ≤ bias (a :: (pre ++ post)) := move_max_to_front a pre post ha hpre
         _ ≤ bias (a :: xs) := by
           simp only [bias]
-          exact add_le_add_left (mul_le_mul_of_nonneg_left hi ha.1) _
+          exact add_le_add_right (mul_le_mul_of_nonneg_left hi ha.1) _
 
 end RstarRobustness

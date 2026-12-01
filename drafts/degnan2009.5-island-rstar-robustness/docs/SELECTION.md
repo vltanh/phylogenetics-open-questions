@@ -28,4 +28,4 @@ Each question is developed in its own directory and pull request. The three trac
 
 ## Verification policy for this batch
 
-The new mathematical claims receive source review, exact independent computations where applicable, and explicit mappings to Lean declarations. Lean compilation was not requested and was not run. Source review, matching statements, and successful computational checks do not establish Lean elaboration or kernel acceptance. Palomar packages are prepared for submission review; external submission and acceptance are not claimed. Novelty remains subject to specialist review.
+This package has source review, exact independent computations, and explicit mappings to Lean declarations. The later verification pass ran the pinned build, axiom audit, and shipped Comparator for all 23 targets. The scope and exact checks are recorded in [VERIFICATION.md](VERIFICATION.md).

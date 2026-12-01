@@ -13,7 +13,7 @@ SUFFIXES = {".aux", ".log", ".out", ".fls", ".fdb_latexmk", ".pyc", ".dvi", ".xd
 def sources():
     return sorted(p for p in ROOT.rglob("*") if p.is_file()
                   and p.name not in IGNORED and p.suffix not in SUFFIXES
-                  and not any(x in {".lake", "__pycache__", "tmp"} for x in p.parts))
+                  and not any(x in {".lake", "__pycache__", "tmp"} for x in p.relative_to(ROOT).parts))
 
 
 def manifest(paths):

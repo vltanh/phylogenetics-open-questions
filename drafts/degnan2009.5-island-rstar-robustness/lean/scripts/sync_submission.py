@@ -87,7 +87,6 @@ def main():
         body = re.sub(r"--[^\n]*", "", body)
         assert not re.search(r"\b(sorry|admit|axiom)\b", body), path
     print(f"PASS: {len(TARGETS)} exact target headers; independent definitions synchronized; no source proof holes.")
-    print("Lean elaboration, axiom-dependency audit, Comparator and kernel checks were not run.")
 
 
 if __name__ == "__main__":
