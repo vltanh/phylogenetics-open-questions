@@ -7,7 +7,7 @@ The assumptions are literal degrees, induced edge counts, bridge deletions,
 and the local endpoint/walk data of `CyclePort`. Neither split-label
 injectivity nor split redundancy is assumed.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicity.BridgeCuts.EdgeGraph
@@ -75,8 +75,11 @@ theorem structural_decoder (G : EdgeGraph V E) (B C : Finset E)
     (hsparse : G.ThreeSparse) :
     G.decodeContractions B leaf anchor (G.contractionMultiplicity leaf anchor C) = C := by
   classical
-  simpa only [decodeContractions, contractionMultiplicity] using
-    G.recover_contracted_edges_of_sparse B C hsub leaf anchor hconnected hbridges hdegree hsparse
+  have recovered := G.recover_contracted_edges_of_sparse B C hsub leaf anchor
+    hconnected hbridges hdegree hsparse
+  unfold decodeContractions
+  dsimp only [contractionMultiplicity]
+  exact recovered
 
 /-- Distinct contraction subsets have distinct actual multiplicity functions.
 Injectivity follows from the graph decoder; it is not a representation input. -/

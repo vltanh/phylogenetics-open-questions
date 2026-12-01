@@ -13,7 +13,7 @@ Cuts are finite edge sets, and minimality is literal inclusion minimality.
 The bridge specialization applies to the nonpendant bridges of a phylogenetic
 cactus, but does not assume any formula for their split multiplicities.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicity.BridgeCuts
@@ -40,7 +40,7 @@ def Reach (G : EdgeGraph V E) (active : E → Prop) : V → V → Prop :=
 theorem reach_mono (G : EdgeGraph V E) {active active' : E → Prop}
     (h : ∀ e, active e → active' e) {a b : V}
     (hab : G.Reach active a b) : G.Reach active' a b := by
-  apply Relation.EqvGen.mono ?_ hab
+  apply Relation.EqvGen.mono (r := G.edgeRel active) (p := G.edgeRel active') ?_ a b hab
   intro x y hxy
   rcases hxy with ⟨e, he, hleft, hright⟩
   exact ⟨e, h e he, hleft, hright⟩
@@ -229,7 +229,7 @@ theorem singleton_isBond_of_bridge (G : EdgeGraph V E) (e : E)
   apply Finset.singleton_subset_iff.mpr
   by_contra he
   have hzero : D = ∅ := by
-    apply Finset.eq_empty_iff_forall_not_mem.mpr
+    apply Finset.eq_empty_iff_forall_notMem.mpr
     intro f hf
     have hfe : f = e := Finset.mem_singleton.mp (hD hf)
     exact he (hfe ▸ hf)
@@ -418,6 +418,7 @@ theorem support_preserved_iff_redundant_bridges (G : EdgeGraph V E) (C : Finset 
       simpa only [shore, hsingle, Finset.card_singleton]
     have hbase : 0 < G.multiplicity leaf anchor shore := by omega
     have hquot := (hs shore).mpr hbase
+    change 2 ≤ G.multiplicity leaf anchor shore
     omega
   · intro hred shore
     have hcount := G.multiplicity_contract_add_selected C leaf anchor shore hconnected hbridges
@@ -436,7 +437,8 @@ theorem support_preserved_iff_redundant_bridges (G : EdgeGraph V E) (C : Finset 
           rw [← hshore, hsingle]
           exact Finset.card_singleton e
         have htwo := hred e heC
-        rw [hshore] at htwo
+        have htwo : 2 ≤ G.multiplicity leaf anchor shore := by
+          simpa only [hshore] using htwo
         omega
 
 end FiniteProfiles

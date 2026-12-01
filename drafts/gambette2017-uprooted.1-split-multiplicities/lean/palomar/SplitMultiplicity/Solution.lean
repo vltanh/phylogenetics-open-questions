@@ -48,7 +48,7 @@ Cuts are finite edge sets, and minimality is literal inclusion minimality.
 The bridge specialization applies to the nonpendant bridges of a phylogenetic
 cactus, but does not assume any formula for their split multiplicities.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicityChallenge.BridgeCuts
@@ -75,7 +75,7 @@ def Reach (G : EdgeGraph V E) (active : E → Prop) : V → V → Prop :=
 theorem reach_mono (G : EdgeGraph V E) {active active' : E → Prop}
     (h : ∀ e, active e → active' e) {a b : V}
     (hab : G.Reach active a b) : G.Reach active' a b := by
-  apply Relation.EqvGen.mono ?_ hab
+  apply Relation.EqvGen.mono (r := G.edgeRel active) (p := G.edgeRel active') ?_ a b hab
   intro x y hxy
   rcases hxy with ⟨e, he, hleft, hright⟩
   exact ⟨e, h e he, hleft, hright⟩
@@ -264,7 +264,7 @@ theorem singleton_isBond_of_bridge (G : EdgeGraph V E) (e : E)
   apply Finset.singleton_subset_iff.mpr
   by_contra he
   have hzero : D = ∅ := by
-    apply Finset.eq_empty_iff_forall_not_mem.mpr
+    apply Finset.eq_empty_iff_forall_notMem.mpr
     intro f hf
     have hfe : f = e := Finset.mem_singleton.mp (hD hf)
     exact he (hfe ▸ hf)
@@ -453,6 +453,7 @@ theorem support_preserved_iff_redundant_bridges (G : EdgeGraph V E) (C : Finset 
       simpa only [shore, hsingle, Finset.card_singleton]
     have hbase : 0 < G.multiplicity leaf anchor shore := by omega
     have hquot := (hs shore).mpr hbase
+    change 2 ≤ G.multiplicity leaf anchor shore
     omega
   · intro hred shore
     have hcount := G.multiplicity_contract_add_selected C leaf anchor shore hconnected hbridges
@@ -471,7 +472,8 @@ theorem support_preserved_iff_redundant_bridges (G : EdgeGraph V E) (C : Finset 
           rw [← hshore, hsingle]
           exact Finset.card_singleton e
         have htwo := hred e heC
-        rw [hshore] at htwo
+        have htwo : 2 ≤ G.multiplicity leaf anchor shore := by
+          simpa only [hshore] using htwo
         omega
 
 end FiniteProfiles
@@ -488,7 +490,7 @@ unlabelled degree-three vertex, and a walk between the two cycle neighbours
 avoiding its three incident edges. No cut multiplicity, equality of leaf
 shores, or assertion that the alternative pair is a bond is assumed.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
@@ -514,9 +516,9 @@ theorem reach_of_joins (G : EdgeGraph V E) (active : E → Prop)
     {e : E} {x y : V} (h : G.Joins e x y) (he : active e) :
     G.Reach active x y := by
   rcases h with ⟨hl, hr⟩ | ⟨hl, hr⟩
-  · simpa only [hl, hr] using G.reach_edge active e he
+  · simpa only [Reach, hl, hr] using G.reach_edge active e he
   · exact Relation.EqvGen.symm _ _
-      (by simpa only [hl, hr] using G.reach_edge active e he)
+      (by simpa only [Reach, hl, hr] using G.reach_edge active e he)
 
 /-- An undirected endpoint description may be used with any vertex map. -/
 theorem mapped_endpoints_reach_of_joins (G : EdgeGraph V E)
@@ -524,8 +526,8 @@ theorem mapped_endpoints_reach_of_joins (G : EdgeGraph V E)
     (h : G.Joins e x y) (hxy : G.Reach active (f x) (f y)) :
     G.Reach active (f (G.left e)) (f (G.right e)) := by
   rcases h with ⟨hl, hr⟩ | ⟨hl, hr⟩
-  · simpa only [hl, hr] using hxy
-  · exact Relation.EqvGen.symm _ _ (by simpa only [hl, hr] using hxy)
+  · simpa only [Reach, hl, hr] using hxy
+  · exact Relation.EqvGen.symm _ _ (by simpa only [Reach, hl, hr] using hxy)
 
 /-- Map a literal walk by replacing every traversed edge by a literal walk. -/
 theorem reach_map_vertices (G : EdgeGraph V E) (active active' : E → Prop)
@@ -638,12 +640,12 @@ theorem reach_delete_bridge_to_pair (h : G.CyclePort port outer first second e a
   by_cases hfa : f = a
   · subst f
     apply G.mapped_endpoints_reach_of_joins _ _ h.first_edge
-    simpa only [movePort_self, movePort_of_ne port first first h.first_ne] using
+    simpa only [ReachAfter, Reach, movePort_self, movePort_of_ne port first first h.first_ne] using
       (Relation.EqvGen.refl first : G.ReachAfter {a, b} first first)
   · by_cases hfb : f = b
     · subst f
       apply G.mapped_endpoints_reach_of_joins _ _ h.second_edge
-      simpa only [movePort_self, movePort_of_ne port first second h.second_ne] using
+      simpa only [ReachAfter, Reach, movePort_self, movePort_of_ne port first second h.second_ne] using
         h.around_without_pair
     · obtain ⟨hl, hr⟩ := h.other_edge_endpoints hfe hfa hfb
       have hactive : f ∉ ({a, b} : Finset E) := by simp [hfa, hfb]
@@ -665,7 +667,7 @@ theorem reach_delete_pair_to_bridge (h : G.CyclePort port outer first second e a
   by_cases hfe : f = e
   · subst f
     apply G.mapped_endpoints_reach_of_joins _ _ h.outer_edge
-    simpa only [movePort_self, movePort_of_ne port outer outer h.outer_ne] using
+    simpa only [ReachAfter, Reach, movePort_self, movePort_of_ne port outer outer h.outer_ne] using
       (Relation.EqvGen.refl outer : G.ReachAfter {e} outer outer)
   · obtain ⟨hl, hr⟩ := h.other_edge_endpoints hfe hfa hfb
     simpa only [movePort_of_ne port outer (G.left f) hl,
@@ -923,7 +925,7 @@ Here `fixed` is not supplied as an assumed split-incidence formula: it is the
 literal bond multiplicity of the graph after contracting all optional bridges.
 The profile equation follows from the quotient-graph theorem in `BridgeCuts`.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
@@ -948,7 +950,7 @@ theorem selectedShoreEdges_card_indicator (G : EdgeGraph V E) (C : Finset E)
       G.selectedShoreEdges_eq_singleton C leaf anchor e he hinj,
       Finset.card_singleton]
   · have hz : G.selectedShoreEdges C leaf anchor shore = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
+      apply Finset.eq_empty_iff_forall_notMem.mpr
       intro e he
       rcases (G.mem_selectedShoreEdges C leaf anchor shore e).mp he with ⟨heC, hs⟩
       exact h (Finset.mem_image.mpr ⟨e, heC, hs⟩)
@@ -1065,7 +1067,7 @@ least three incidences per vertex, so it cannot have only two boundary edges.
 The symmetric difference of two distinct bridge shores has at most two boundary
 edges; if the labelled shores agreed, that difference would be label-free.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 open scoped BigOperators
@@ -1127,6 +1129,7 @@ theorem degree_sum_eq (G : EdgeGraph V E) (U : Finset V) :
     _ = 2 * (G.internalEdges U).card + (G.boundaryEdges U).card := by
       rw [Finset.sum_add_distrib, ← Finset.mul_sum]
       simp only [Finset.sum_boole, internalEdges, boundaryEdges]
+      norm_cast
 
 /-- A small boundary cannot hide a nonempty set of unlabelled vertices. -/
 theorem exists_label_of_boundary_le_two (G : EdgeGraph V E) (leaf : X → V)
@@ -1317,7 +1320,7 @@ The assumptions are literal degrees, induced edge counts, bridge deletions,
 and the local endpoint/walk data of `CyclePort`. Neither split-label
 injectivity nor split redundancy is assumed.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
@@ -1385,8 +1388,11 @@ theorem structural_decoder (G : EdgeGraph V E) (B C : Finset E)
     (hsparse : G.ThreeSparse) :
     G.decodeContractions B leaf anchor (G.contractionMultiplicity leaf anchor C) = C := by
   classical
-  simpa only [decodeContractions, contractionMultiplicity] using
-    G.recover_contracted_edges_of_sparse B C hsub leaf anchor hconnected hbridges hdegree hsparse
+  have recovered := G.recover_contracted_edges_of_sparse B C hsub leaf anchor
+    hconnected hbridges hdegree hsparse
+  unfold decodeContractions
+  dsimp only [contractionMultiplicity]
+  exact recovered
 
 /-- Distinct contraction subsets have distinct actual multiplicity functions.
 Injectivity follows from the graph decoder; it is not a representation input. -/

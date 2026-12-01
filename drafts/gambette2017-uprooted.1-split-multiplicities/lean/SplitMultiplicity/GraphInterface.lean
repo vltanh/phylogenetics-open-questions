@@ -8,7 +8,7 @@ Here `fixed` is not supplied as an assumed split-incidence formula: it is the
 literal bond multiplicity of the graph after contracting all optional bridges.
 The profile equation follows from the quotient-graph theorem in `BridgeCuts`.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicity.BridgeCuts.EdgeGraph
@@ -33,7 +33,7 @@ theorem selectedShoreEdges_card_indicator (G : EdgeGraph V E) (C : Finset E)
       G.selectedShoreEdges_eq_singleton C leaf anchor e he hinj,
       Finset.card_singleton]
   · have hz : G.selectedShoreEdges C leaf anchor shore = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
+      apply Finset.eq_empty_iff_forall_notMem.mpr
       intro e he
       rcases (G.mem_selectedShoreEdges C leaf anchor shore e).mp he with ⟨heC, hs⟩
       exact h (Finset.mem_image.mpr ⟨e, heC, hs⟩)

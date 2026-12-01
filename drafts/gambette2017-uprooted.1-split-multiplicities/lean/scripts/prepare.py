@@ -79,25 +79,23 @@ def content():
         'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
         'enable_nanoda': True,
     }
-    audit = '''module
-
-public meta import Lean.Elab.Command
-import all SplitMultiplicity.Defs
-import all SplitMultiplicity.BridgeCuts
-import all SplitMultiplicity.CyclePort
-import all SplitMultiplicity.Profile
-import all SplitMultiplicity.GraphInterface
-import all SplitMultiplicity.LeafSeparation
-import all SplitMultiplicity.Structural
-import all SplitMultiplicity.Solution
+    audit = '''import Lean.Elab.Command
+import SplitMultiplicity.Defs
+import SplitMultiplicity.BridgeCuts
+import SplitMultiplicity.CyclePort
+import SplitMultiplicity.Profile
+import SplitMultiplicity.GraphInterface
+import SplitMultiplicity.LeafSeparation
+import SplitMultiplicity.Structural
+import SplitMultiplicity.Solution
 
 open Lean Elab Command
 
 elab "#audit_all" : command => do
   let env ← getEnv
   let permitted : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut checked := 0
-  for m in env.header.moduleNames, d in env.header.moduleData do
+  let mut checked : Nat := 0
+  for (m, d) in env.header.moduleNames.zip env.header.moduleData do
     if (`SplitMultiplicity).isPrefixOf m && m != `SplitMultiplicity.Challenge then
       for c in d.constNames do
         let axioms ← liftCoreM <| collectAxioms c
@@ -145,7 +143,7 @@ def main():
     print(json.dumps({'matching_targets': len(TARGETS),
                       'matching_declaration_headers': len(sd),
                       'library_admissions': 0,
-                      'lean_compilation_run': False}, indent=2))
+                      'lean_compilation_run_by_this_check': False}, indent=2))
 
 
 if __name__ == '__main__':

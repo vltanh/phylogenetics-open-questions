@@ -48,7 +48,7 @@ Cuts are finite edge sets, and minimality is literal inclusion minimality.
 The bridge specialization applies to the nonpendant bridges of a phylogenetic
 cactus, but does not assume any formula for their split multiplicities.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicityChallenge.BridgeCuts
@@ -287,7 +287,7 @@ unlabelled degree-three vertex, and a walk between the two cycle neighbours
 avoiding its three incident edges. No cut multiplicity, equality of leaf
 shores, or assertion that the alternative pair is a bond is assumed.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
@@ -504,7 +504,7 @@ Here `fixed` is not supplied as an assumed split-incidence formula: it is the
 literal bond multiplicity of the graph after contracting all optional bridges.
 The profile equation follows from the quotient-graph theorem in `BridgeCuts`.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
@@ -588,7 +588,7 @@ least three incidences per vertex, so it cannot have only two boundary edges.
 The symmetric difference of two distinct bridge shores has at most two boundary
 edges; if the labelled shores agreed, that difference would be label-free.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 open scoped BigOperators
@@ -722,7 +722,7 @@ The assumptions are literal degrees, induced edge counts, bridge deletions,
 and the local endpoint/walk data of `CyclePort`. Neither split-label
 injectivity nor split redundancy is assumed.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicityChallenge.BridgeCuts.EdgeGraph

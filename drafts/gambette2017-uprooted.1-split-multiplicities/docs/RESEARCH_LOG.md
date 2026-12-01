@@ -70,3 +70,8 @@ numbered paper theorem or a Lean claim; no historical-priority claim is made.
 It does not contradict the structural theorem for contractions of one fixed graph,
 and it explains why its wider graph applicability does not imply unrestricted
 network reconstruction.
+
+
+## Integration verification — 30 November 2026
+
+The pinned project now builds. All 29 original targets pass independent Lean and NanoDa comparison, and all 361 library/Solution declarations pass the executable axiom audit. The 74 original theorem statements and mathematical definitions were preserved. Compatibility repairs, source/literature review, exact graph reruns and artifact checks are recorded in [VERIFICATION.md](VERIFICATION.md). The canonical cactus/class bridge remains the stated formalization boundary. The unpublished result retains Claimed status.

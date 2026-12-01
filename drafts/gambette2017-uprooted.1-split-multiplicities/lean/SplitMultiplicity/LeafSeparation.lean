@@ -13,7 +13,7 @@ least three incidences per vertex, so it cannot have only two boundary edges.
 The symmetric difference of two distinct bridge shores has at most two boundary
 edges; if the labelled shores agreed, that difference would be label-free.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 open scoped BigOperators
@@ -75,6 +75,7 @@ theorem degree_sum_eq (G : EdgeGraph V E) (U : Finset V) :
     _ = 2 * (G.internalEdges U).card + (G.boundaryEdges U).card := by
       rw [Finset.sum_add_distrib, ← Finset.mul_sum]
       simp only [Finset.sum_boole, internalEdges, boundaryEdges]
+      norm_cast
 
 /-- A small boundary cannot hide a nonempty set of unlabelled vertices. -/
 theorem exists_label_of_boundary_le_two (G : EdgeGraph V E) (leaf : X → V)

@@ -2,7 +2,7 @@
 
 Research question **`gambette2017-uprooted.1`**, from Gambette, Huber and Scholz (2017), *Uprooted Phylogenetic Networks*: extend the split-equivalence theorem from sets to multisets of splits.
 
-The [draft paper](docs/paper.pdf) gives a complete mathematical characterization under the source's conventions. Reconstruct the canonical maximally partially resolved cactus `R` from the split support. Its nonpendant bridges incident with cycles can independently be contracted. Each contraction reduces exactly its own split multiplicity by one; all other counts are fixed. The multiplicities determine exactly which bridges were contracted, and therefore determine the entire network.
+**Result status: Claimed.** The unpublished [draft paper](docs/paper.pdf) gives a complete mathematical characterization under the source's conventions. Reconstruct the canonical maximally partially resolved cactus `R` from the split support. Its nonpendant bridges incident with cycles can independently be contracted. Each contraction reduces exactly its own split multiplicity by one; all other counts are fixed. The multiplicities determine exactly which bridges were contracted, and therefore determine the entire network.
 
 For `q` optional bridges, the networks over one support form a family of size `2^q`. Their unhalved L1 multiplicity distance is Hamming distance on those choices. Pendant edges are never optional. The result permits nonbinary tree vertices and arbitrarily many cycles sharing a vertex.
 
@@ -24,7 +24,7 @@ A separate checked scope obstruction shows why global reconstruction cannot simp
 
 ## Formal status
 
-**Source-reviewed, uncompiled Lean drafts.** No compilation, kernel check, runtime axiom audit, Comparator run or NanoDa run has taken place. The proof library and independent Solution contain no admissions or added axioms. The Challenge contains intentional theorem placeholders.
+**Kernel-checked formal statements.** The pinned Lean/Mathlib `v4.37.0-rc1` build passes. All 29 original targets pass independent Challenge comparison with both Lean and NanoDa kernels. The enforced whole-library/Solution audit covers 361 declarations and allows only `propext`, `Classical.choice`, and `Quot.sound`. The proof library and independent Solution contain no admissions or added axioms. The Challenge contains intentional theorem placeholders.
 
 The six numbered mathematical statements of the paper have matching Lean statements and proof scripts. The actual graph-to-count bridge is proved in `BridgeCuts.lean`; it is not a stipulated profile formula. `GraphInterface.lean` connects those graph counts to the finite decoder. `CyclePort.lean`, `LeafSeparation.lean` and `Structural.lean` derive the graph hypotheses and combined support/recovery theorem.
 
@@ -64,7 +64,7 @@ python checks/package.py
 
 The example reconstructs two four-cycles sharing a vertex. Its canonical representative has one bridge joining those cycles; the observed multiplicity identifies that bridge for contraction. The archive builder verifies every payload byte against its manifest and excludes caches and build intermediates.
 
-To run the deferred formal checks in a compatible environment:
+To reproduce the executed formal checks in a compatible environment:
 
 ```sh
 cd lean
@@ -74,7 +74,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/SplitMultiplicity/comparator.json
 ```
 
-The package is prepared for Palomar review. It has not been submitted or accepted.
+The package is prepared for Palomar review. It has not been submitted or accepted. [The integration record](docs/VERIFICATION.md) records source alignment, repairs, statement preservation, and execution evidence.
 
 ## Credits and license
 

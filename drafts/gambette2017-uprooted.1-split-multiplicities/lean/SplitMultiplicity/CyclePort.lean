@@ -8,7 +8,7 @@ unlabelled degree-three vertex, and a walk between the two cycle neighbours
 avoiding its three incident edges. No cut multiplicity, equality of leaf
 shores, or assertion that the alternative pair is a bond is assumed.
 
-Source-reviewed proof draft. Compilation and kernel checking have not run.
+Kernel-checked proof library; see docs/SCOPE.md for the formal boundaries.
 -/
 
 namespace SplitMultiplicity.BridgeCuts.EdgeGraph
@@ -34,9 +34,9 @@ theorem reach_of_joins (G : EdgeGraph V E) (active : E → Prop)
     {e : E} {x y : V} (h : G.Joins e x y) (he : active e) :
     G.Reach active x y := by
   rcases h with ⟨hl, hr⟩ | ⟨hl, hr⟩
-  · simpa only [hl, hr] using G.reach_edge active e he
+  · simpa only [Reach, hl, hr] using G.reach_edge active e he
   · exact Relation.EqvGen.symm _ _
-      (by simpa only [hl, hr] using G.reach_edge active e he)
+      (by simpa only [Reach, hl, hr] using G.reach_edge active e he)
 
 /-- An undirected endpoint description may be used with any vertex map. -/
 theorem mapped_endpoints_reach_of_joins (G : EdgeGraph V E)
@@ -44,8 +44,8 @@ theorem mapped_endpoints_reach_of_joins (G : EdgeGraph V E)
     (h : G.Joins e x y) (hxy : G.Reach active (f x) (f y)) :
     G.Reach active (f (G.left e)) (f (G.right e)) := by
   rcases h with ⟨hl, hr⟩ | ⟨hl, hr⟩
-  · simpa only [hl, hr] using hxy
-  · exact Relation.EqvGen.symm _ _ (by simpa only [hl, hr] using hxy)
+  · simpa only [Reach, hl, hr] using hxy
+  · exact Relation.EqvGen.symm _ _ (by simpa only [Reach, hl, hr] using hxy)
 
 /-- Map a literal walk by replacing every traversed edge by a literal walk. -/
 theorem reach_map_vertices (G : EdgeGraph V E) (active active' : E → Prop)
@@ -158,12 +158,12 @@ theorem reach_delete_bridge_to_pair (h : G.CyclePort port outer first second e a
   by_cases hfa : f = a
   · subst f
     apply G.mapped_endpoints_reach_of_joins _ _ h.first_edge
-    simpa only [movePort_self, movePort_of_ne port first first h.first_ne] using
+    simpa only [ReachAfter, Reach, movePort_self, movePort_of_ne port first first h.first_ne] using
       (Relation.EqvGen.refl first : G.ReachAfter {a, b} first first)
   · by_cases hfb : f = b
     · subst f
       apply G.mapped_endpoints_reach_of_joins _ _ h.second_edge
-      simpa only [movePort_self, movePort_of_ne port first second h.second_ne] using
+      simpa only [ReachAfter, Reach, movePort_self, movePort_of_ne port first second h.second_ne] using
         h.around_without_pair
     · obtain ⟨hl, hr⟩ := h.other_edge_endpoints hfe hfa hfb
       have hactive : f ∉ ({a, b} : Finset E) := by simp [hfa, hfb]
@@ -185,7 +185,7 @@ theorem reach_delete_pair_to_bridge (h : G.CyclePort port outer first second e a
   by_cases hfe : f = e
   · subst f
     apply G.mapped_endpoints_reach_of_joins _ _ h.outer_edge
-    simpa only [movePort_self, movePort_of_ne port outer outer h.outer_ne] using
+    simpa only [ReachAfter, Reach, movePort_self, movePort_of_ne port outer outer h.outer_ne] using
       (Relation.EqvGen.refl outer : G.ReachAfter {e} outer outer)
   · obtain ⟨hl, hr⟩ := h.other_edge_endpoints hfe hfa hfb
     simpa only [movePort_of_ne port outer (G.left f) hl,

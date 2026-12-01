@@ -1,22 +1,20 @@
-module
-
-public meta import Lean.Elab.Command
-import all SplitMultiplicity.Defs
-import all SplitMultiplicity.BridgeCuts
-import all SplitMultiplicity.CyclePort
-import all SplitMultiplicity.Profile
-import all SplitMultiplicity.GraphInterface
-import all SplitMultiplicity.LeafSeparation
-import all SplitMultiplicity.Structural
-import all SplitMultiplicity.Solution
+import Lean.Elab.Command
+import SplitMultiplicity.Defs
+import SplitMultiplicity.BridgeCuts
+import SplitMultiplicity.CyclePort
+import SplitMultiplicity.Profile
+import SplitMultiplicity.GraphInterface
+import SplitMultiplicity.LeafSeparation
+import SplitMultiplicity.Structural
+import SplitMultiplicity.Solution
 
 open Lean Elab Command
 
 elab "#audit_all" : command => do
   let env ← getEnv
   let permitted : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut checked := 0
-  for m in env.header.moduleNames, d in env.header.moduleData do
+  let mut checked : Nat := 0
+  for (m, d) in env.header.moduleNames.zip env.header.moduleData do
     if (`SplitMultiplicity).isPrefixOf m && m != `SplitMultiplicity.Challenge then
       for c in d.constNames do
         let axioms ← liftCoreM <| collectAxioms c

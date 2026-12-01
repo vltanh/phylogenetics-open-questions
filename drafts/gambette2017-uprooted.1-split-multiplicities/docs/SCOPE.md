@@ -6,7 +6,7 @@ The hand proof gives the multiset version of the one-nested split-equivalence th
 
 The support is first reconstructed by the published Gambette–Huber–Scholz theorem. All residual choices are contractions of the canonical graph's nonpendant cycle-incident bridges. Their split labels are distinct. A selected bridge removes only its singleton minimal cut, while at least one cycle-pair copy of the same split survives. Thus optional counts decrease independently by exactly one. The full multiset identifies a unique graph up to leaf-preserving isomorphism.
 
-## What the Lean drafts prove
+## What Lean proves
 
 The six numbered statements in the paper use the same mathematical definitions and arguments as these modules:
 
@@ -29,13 +29,13 @@ The original general graph theorem needs connectedness and selected edges being 
 The following are supplied as cited background or hand-proved structural inputs in the manuscript, and are **not formalized**:
 
 1. The published support reconstruction theorem and uniqueness up to R1/R2 partial resolution.
-2. The local canonical cactus resolution, validity of all simultaneous nonpendant bridge contractions, and extraction of the sparsity and literal port data from the cactus's block structure. Given those structural conditions, bridge-label injectivity and a duplicate cut are now proved in Lean source. The exact cactus-specific count of two or three copies remains part of the hand application.
+2. The local canonical cactus resolution, validity of all simultaneous nonpendant bridge contractions, and extraction of the sparsity and literal port data from the cactus's block structure. Given those structural conditions, bridge-label injectivity and a duplicate cut are now kernel checked in Lean. The exact cactus-specific count of two or three copies remains part of the hand application.
 3. Graph isomorphism of every support-compatible cactus with its corresponding quotient.
 4. The identification of one-step partial-resolution moves with cube edges, and uniform sampling through that identification.
 5. RAM costs and the Python implementation.
 
-None is installed as a custom Lean axiom or hidden inside a definition asserting the desired classification. Consequently the package does not claim the entire graph-class reconstruction theorem has been kernel checked. It provides a complete mathematical draft and matching formal drafts for every numbered new graph/count/inverse statement; completion of the structural graph-class bridge is remaining formalization work.
+None is installed as a custom Lean axiom or hidden inside a definition asserting the desired classification. Consequently the package does not claim the entire graph-class reconstruction theorem has been kernel checked. It provides a complete mathematical draft and kernel-checked formal statements for every numbered new graph/count/inverse statement; completion of the structural graph-class bridge is remaining formalization work.
 
 ## Verification status
 
-Compilation was omitted as requested. Static source review, exact independent literal-graph checks, copied-definition synchronization, all selected theorem headers, metadata validation and rendered manuscript inspection are recorded separately. A source review is not kernel acceptance. No Palomar submission, acceptance, human review or exhaustive priority claim is made.
+The pinned Lean/Mathlib `v4.37.0-rc1` project builds. All 29 targets pass the independent Challenge Comparator with both Lean and NanoDa kernels. The executable whole-library/Solution audit checks 361 declarations and permits only the standard `propext`, `Classical.choice`, and `Quot.sound` dependencies. All 74 original theorem headers and the complete mathematical definitions are preserved. Exact graph checks and refreshed PDF inspection are recorded in [VERIFICATION.md](VERIFICATION.md). No registry submission, human endorsement, or exhaustive priority claim is made. The unpublished result remains Claimed.
