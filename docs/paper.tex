@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Counting extremizers of the Fusco--Cronk indices on rooted tree shapes}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For arbitrary unlabelled rooted tree shapes with no unary vertices, we
+count the minimizers of the ordinary and corrected total and mean
+imbalance indices and the maximizers of both means. Four Euler
+transforms with restrictions on pairs of child sizes yield all counts
+through \(N\) leaves in \(O(N^2)\) integer operations. The corrected
+mean has exceptional maxima \(3/4\) and \(11/12\) at four and six
+leaves, each attained by exactly two shapes.
+\end{abstract}
+
+\section{The counting question}
+Fischer et al.\ \cite[Ch.~17, pp.~182--183]{book} give the following
+leaf-count versions of the Fusco--Cronk \cite{fc} and Purvis et al.\
+\cite{purvis} indices. At a binary node with daughter leaf counts
+\(i\le j\), its local value is defined when \(s=i+j\ge4\), and is
+\[
+ v=\frac{j-\lceil s/2\rceil}{s-1-\lceil s/2\rceil}.
+\]
+The corrected value \(v'\) equals \(v\) for odd \(s\) and
+\((s-1)v/s\) for even \(s\). All other nodes are ineligible.
+Write \(K\) for the number of eligible nodes. The total indices sum
+the respective values at these nodes. Their means divide by \(K\);
+for \(n\ge4\) the survey takes extrema of the means on trees with
+\(K>0\), whereas the totals include the empty sum. For \(n\le3\) the
+book sets the indices to zero. Children are unordered, leaves are
+unlabelled, and every internal outdegree is at least two.
+
+Propositions 17.8 and 17.9 of \cite{book} characterize equality
+by the local values at every eligible vertex. The arbitrary-degree
+counts remain open on p.~186 and in Remark 17.8, p.~206.
+For \(s\ge4\), zero means \(j-i\le1\), one means \(i=1\),
+and corrected one means \(i=1\) and \(s\) odd. Consider four
+families \(E,Z,O,P\) requiring, respectively, no eligible node,
+only zero scores, only scores one, or only corrected scores one.
+Each condition is inherited by the root subtrees. Write \(a_n^F\)
+for its number of shapes. In each family an arity of at least three
+is always permitted; only pairs of child sizes are restricted.
+
+\section{Computing the families}
+\begin{theorem}\label{T}
+For any of the four families, suppress its superscript and let
+\(b_k=\sum_{d\mid k}d a_d\), \(u_0=1\).
+In increasing order of \(n\) compute
+\begin{align*}
+ m_n&=\frac1n\left(\sum_{k=1}^{n-1} b_k u_{n-k}
+       +\sum_{d\mid n,\ d<n}d a_d\right),\\
+ a_n&=\mathbf1_{\{n=1\}}+m_n-
+       \sum_{\substack{1\le i\le j,\ i+j=n\\
+                 (i,j)\text{ forbidden}}} B(i,j),\qquad
+ u_n=m_n+a_n,\\
+ B(i,j)&=a_i a_j\quad (i<j),\qquad B(i,i)=\binom{a_i+1}{2}.
+\end{align*}
+No pair is forbidden below total size four. At size at least four,
+\(E\) forbids all pairs, \(Z\) permits exactly those with \(j-i\le1\),
+\(O\) permits exactly \(i=1\), and \(P\) permits exactly \(i=1\)
+with \(i+j\) odd. The four sequences through \(N\) take
+\(O(N^2)\) integer arithmetic operations and \(O(N)\) integer cells.
+\end{theorem}
+\begin{proof}
+The ordinary generating function for unordered multisets of child
+shapes is
+\(U(x)=\prod_{j\ge1}(1-x^j)^{-a_j}=\sum_{n\ge0}u_nx^n\).
+Indeed each of the \(a_j\) different shapes at size \(j\) has
+arbitrary multiplicity. Logarithmic differentiation gives
+\(n u_n=\sum_{k=1}^n b_k u_{n-k}\). At positive size the single-child
+multisets number exactly \(a_n\), so the remainder with at least two
+children is \(m_n=u_n-a_n\). Subtracting the \(na_n\) contribution
+at \(k=n\) gives the first displayed equation. Among these multisets
+the rejected ones are binary with a forbidden size pair. Unequal
+sizes distinguish the two slots; for equal sizes take unordered pairs
+with repetition. Adding the leaf at size one proves the formulas.
+All right-side child counts have smaller size. A sieve adds \(d a_d\)
+to multiples of \(d\) as each entry is obtained. The convolution
+and pair scans have quadratic total length. Every count has \(O(N)\)
+bits, since shapes and forests on \(n\) leaves admit plane encodings
+with \(O(n)\) vertices and hence \(O(n)\)-bit parenthesis words.
+\end{proof}
+
+\begin{theorem}\label{extreme}
+For \(n\ge4\) both total minima have \(a_n^Z\) realizations.
+Both mean minima have \(a_n^Z-a_n^E\) realizations, and the mean
+ordinary maximum has \(a_n^O-a_n^E\). At \(n=5\) and \(n\ge7\)
+the corrected mean maximum has \(a_n^P-a_n^E\) realizations.
+At \(n=4,6\) its maxima are respectively \(3/4,11/12\), each
+with two realizations. In each of the small cases \(n=1,2,3\)
+all shapes attain all extrema, with counts \(1,1,2\).
+\end{theorem}
+\begin{proof}
+Apply the survey's equality characterizations. All four families
+include trees with no eligible vertices, and these lie outside the
+domain of the means at \(n\ge4\). Subtracting the \(E\) count
+implements that restriction. An eligible balanced binary tree
+attains zero and a caterpillar attains ordinary mean one. A corrected
+mean one is attained at five by a root split into a leaf and a four-leaf
+star. At \(n\ge7\) take this five-leaf example together with
+\(n-5\) leaves under a multifurcating root.
+
+At four leaves only the root can be eligible. Its maximal corrected
+value \(3/4\) requires a \(1+3\) split; either of the two three-leaf
+shapes is admissible. At six leaves, if no five-leaf node is
+eligible, every contributor has size four or six and score at most
+\(5/6\). Otherwise the five-leaf subtree is a child of the root,
+since every other branch costs at least one leaf. The root has split
+\(1+5\), giving \(5/6\). The five-leaf score is at most one; any
+additional eligible node has size four with score at most \(3/4\).
+Thus the best mean is \((5/6+1)/2\). It requires a \(1+4\) split
+at the five-leaf node and an ineligible four-leaf subtree. The latter
+is either a star or has a ternary root above two leaves and a cherry.
+This gives exactly two shapes.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{r|rrrrrrrrr}
+leaves &4&5&6&7&8&9&10&11&12\\\hline
+total minimum &3&7&14&32&66&166&370&939&2157\\
+mean minimum &1&2&4&10&19&59&129&377&839\\
+ordinary mean maximum &2&4&11&29&80&219&609&1695&4756\\
+corrected mean maximum &2&2&2&12&4&73&46&471&408
+\end{tabular}
+\end{center}
+Direct evaluation of both indices on every arbitrary-degree shape
+through twelve leaves reproduces the table. The algorithm also
+generated all four sequences through 250 leaves.
+\begin{thebibliography}{9}
+\bibitem{book} M.~Fischer et al., \emph{Tree Balance Indices} (2023),
+\href{https://doi.org/10.1007/978-3-031-39800-1_17}{Chapter 17}.
+\bibitem{fc} G.~Fusco and Q.~C.~B.~Cronk,
+\href{https://doi.org/10.1006/jtbi.1995.0136}{A new method for
+evaluating the shape of large phylogenies}, J. Theor. Biol. (1995).
+\bibitem{purvis} A.~Purvis et al.,
+\href{https://pubmed.ncbi.nlm.nih.gov/11786035/}{Evaluating
+phylogenetic tree shape: two modifications to Fusco and Cronk's method},
+J. Theor. Biol. (2002).
+\end{thebibliography}
+\end{document}
