@@ -6,8 +6,8 @@ noncomputable section
 namespace StarBias
 open scoped BigOperators Topology
 open Filter Set
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 6000
+set_option maxHeartbeats 1000000
 
 theorem cat_law_probability (X Y : ℝ) (hX0 : 0 ≤ X) (hX1 : X ≤ 1)
     (hY0 : 0 ≤ Y) (hY1 : Y ≤ 1) :

@@ -4,9 +4,11 @@ For **four taxa and two independent, identically distributed MSC gene trees**, c
 
 This rule has exactly the same probability of recovering the complete rooted species topology as standard STAR on every balanced species quartet, and a strictly larger probability on every caterpillar species quartet with positive finite internal branches. The result holds for every labeling. This is a partial answer to [question allman2013.1](https://doi.org/10.1089/cmb.2012.0101), Section 4, and advances its finite-sample optimization direction. The unrestricted question remains open.
 
-The [seven-page paper](docs/paper.pdf) proves more: all normalized numberings have seven distinct input-output classes; all fixed class mixtures that uniformly dominate standard STAR form a four-vertex polytope; the proposed mixture is the unique best class distribution in that polytope. A [runnable exact prototype](checks/star.py), [independent computational checks](checks/verify.py), matching Lean proof drafts, and a Palomar submission package accompany it.
+An exact check of all 675 ordered input-pair and balanced-output combinations shows that the mixture also leaves the entire output shape distribution unchanged. It improves labeled topology accuracy in the experiment above. The four-way species-star shape imbalance discussed by Allman, Degnan and Rhodes remains unchanged under this rule. The companion PR proves the profilewise balanced-output identity and studies branch-specific optimal numberings. [Related PR #100](https://github.com/vltanh/phylogenetics-open-questions/pull/100)
 
-**Verification status:** the paper and Lean have received independent mathematical and source review by OpenAI ChatGPT agents. Exact Python/SymPy checks passed. The Lean sources were **not compiled**. No Lean kernel check, executed axiom audit, Comparator/NanoDa run, human proof review, or Palomar acceptance is claimed. Only Challenge statements deliberately contain placeholders; the library and Solution contain no admitted proof or added axiom.
+The [seven-page paper](docs/paper.pdf) proves more: all normalized numberings have seven distinct input-output classes; all fixed class mixtures that uniformly dominate standard STAR form a four-vertex polytope; the proposed mixture is the unique best class distribution in that polytope. A [runnable exact prototype](checks/star.py), [independent computational checks](checks/verify.py), matching Lean proofs, and a Palomar submission package accompany it.
+
+**Verification.** The pinned build passed. Sandboxed Comparator with the default Lean kernel accepted all twenty original targets. A dependency audit checked 441 local declarations for the permitted standard axioms. The exact Python/SymPy checks also passed. NanoDa reached the 12 GiB memory limit.
 
 ## Exact statement and scope
 
@@ -45,7 +47,7 @@ Every such rule has zero balanced gain and caterpillar gain
 
 Its four vertices are standard STAR and the three mixtures placing probability `1/3` on L and `2/3` on M, T, or H. The L/H mixture is uniquely best among these uniform dominators, with uniqueness referring to class masses. This does not assert optimality among arbitrary tree estimators or among rules that sacrifice performance on some species trees.
 
-There is one sampled lineage per taxon and one correctly observed rooted gene topology per locus. The numbering choice is independent of the data. The finite law is the explicit standard Kingman merger/event law; the Lean draft does not construct a continuous-time probability space. More taxa, more loci, estimated gene trees, dependent loci, and data-adaptive numbering remain outside the proved result. The iid assumption matters: the checker records a negative gain for two independent loci with different branch parameters. See [research status](docs/research-status.md).
+There is one sampled lineage per taxon and one correctly observed rooted gene topology per locus. The numbering choice is independent of the data. The finite law is the explicit standard Kingman merger/event law; the Lean proofs use the finite merger-event law. More taxa, more loci, estimated gene trees, dependent loci, and data-adaptive numbering remain outside the proved result. The iid assumption matters: the checker records a negative gain for two independent loci with different branch parameters. See [research status](docs/research-status.md).
 
 ## What is new relative to the cited papers
 
@@ -78,19 +80,19 @@ The exact checker compares recursive rooted-tree inference with an independently
 | `docs/lean-map.tsv` | Every numbered paper statement mapped to proof declarations |
 | `lean/StarBias/Defs.lean` | Actual rooted trees, affine distances, two-stage UPGMA and finite MSC laws |
 | `lean/StarBias/Finite.lean`, `Chambers.lean` | Finite certificates and full real-parameter class proof |
-| `lean/StarBias/Tables.lean`, `Laws.lean` | Verified-by-source-draft kernel table, exact risk identities and positivity |
+| `lean/StarBias/Tables.lean`, `Laws.lean` | Exact kernel table, exact risk identities and positivity |
 | `lean/StarBias/Dominance.lean` | Full dominance polytope and unique optimal class distribution |
 | `lean/StarBias/Relabeling.lean` | All 24 leaf permutations and transported probabilities |
 | `lean/palomar/StarBias/Challenge.lean` | Mathlib-only challenge with canonical definitions copied verbatim |
 | `lean/palomar/StarBias/Solution.lean` | Twenty corresponding proof wrappers |
 | `lean/palomar/StarBias/comparator.json` | Comparator configuration with standard permitted axioms |
 | `lean/palomar/StarBias/formalization.yaml` | Submission metadata and explicit review limitations |
-| `lean/scripts/Audit.lean` | Prepared axiom audit, not executed |
+| `lean/scripts/Audit.lean` | Axiom audit for the twenty original targets |
 | `submission.zip`, `submission.zip.sha256` | Deterministic submission archive and checksum |
 | `MANIFEST.sha256` | Hashes of archived source and paper files |
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`, with Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and locked transitive dependencies. The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`. The permitted axioms in the prepared Comparator configuration are `propext`, `Classical.choice` and `Quot.sound`; this is a requested allowance, not an executed dependency audit.
+Lean and Mathlib are pinned to `v4.37.0-rc1`, with Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and locked transitive dependencies. The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`. The dependency audit found only the permitted `propext`, `Classical.choice`, and `Quot.sound`.
 
-A later compilation review can run `lake build` from `lean/`, then `lake env lean scripts/Audit.lean`, and run Comparator on `palomar/StarBias/comparator.json`. None was run for this draft. The package is prepared for Palomar submission with project path `allman2013.1-randomized-star-dominance/lean`; it has not been submitted to an external registry.
+Run `lake build` from `lean/`, then `lake env lean scripts/Audit.lean`. The Comparator configuration is `palomar/StarBias/comparator.json`.
 
 Developed with OpenAI ChatGPT agents under The-Anh Vu-Le's research direction. License: Apache-2.0.

@@ -5,8 +5,13 @@ public import StarBias.Laws
 noncomputable section
 namespace StarBias
 open scoped BigOperators
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 6000
+set_option maxHeartbeats 1000000
+
+private theorem sum_fin_seven (f : Fin 7 → ℝ) :
+    (∑ i, f i) = f 0 + (f 1 + (f 2 + (f 3 + (f 4 + (f 5 + f 6))))) := by
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+  rfl
 
 theorem cone_gain (w : Fin 7 → ℝ) (hw : WeightLaw w) (hc : Cone w) (X Y : ℝ) :
     weightedCat w X Y - catSuccess 2 X Y =
@@ -24,10 +29,10 @@ theorem cone_gain (w : Fin 7 → ℝ) (hw : WeightLaw w) (hc : Cone w) (X Y : �
   rcases balanced_identities X Y with ⟨bm,bt,bs⟩
   have blow : balSuccess 1 X Y = 3*balSuccess 2 X Y - 2*balSuccess 5 X Y := by linarith
   constructor
-  · simp only [weightedCat,Fin.sum_univ_succ,h0,h6,zero_mul,add_zero,zero_add,
+  · simp only [weightedCat,sum_fin_seven,h0,h6,zero_mul,add_zero,zero_add,
       hlow,htie,hhigh,hw1,hw2]
     ring
-  · simp only [weightedBal,Fin.sum_univ_succ,h0,h6,zero_mul,add_zero,zero_add,
+  · simp only [weightedBal,sum_fin_seven,h0,h6,zero_mul,add_zero,zero_add,
       blow,bm,bt,hw1,hw2]
     ring
 
@@ -77,7 +82,9 @@ theorem dominance_iff (w : Fin 7 → ℝ) (hw : WeightLaw w) :
     have w4 := hw.1 4
     have w5 := hw.1 5
     have hsum : 0 ≤ (3/2) * (w 3+w 4+w 5) * gainA X Y + (w 4/2+w 5)*gainB X Y := by
-      positivity
+      exact add_nonneg
+        (mul_nonneg (mul_nonneg (by norm_num) (add_nonneg (add_nonneg w3 w4) w5)) hp.1.le)
+        (mul_nonneg (add_nonneg (div_nonneg w4 (by norm_num)) w5) hp.2.le)
     exact ⟨by linarith [hg.1],by linarith [hg.2]⟩
 
 /-- Explicit convex coordinates for the four-vertex dominance polytope. -/
@@ -118,8 +125,8 @@ theorem randomized_dominance (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1)
   have hp := gains_positive X Y hX0 hX1 hY0 hY1
   norm_num [optimalWeights] at hg
   have he : weightedCat optimalWeights X Y - catSuccess 2 X Y = gainA X Y + (2/3)*gainB X Y := by
-    linarith [hg.1]
-  exact ⟨by linarith [hg.1],hg.2.symm,he⟩
+    exact hg.1
+  exact ⟨by linarith [he, hp.1, hp.2],hg.2.symm,he⟩
 
 /-- The high class strictly improves both intermediate upper classes on every positive
 caterpillar while leaving balanced-tree recovery unchanged. -/
@@ -154,7 +161,12 @@ theorem optimal_gap (w : Fin 7 → ℝ) (hw : WeightLaw w) (hc : Cone w) (X Y : 
       _ = (3/2) * (w 3+w 4+((2/3)*(1-w 2)-w 3-w 4))*gainA X Y +
           (w 4/2+((2/3)*(1-w 2)-w 3-w 4))*gainB X Y := he.1
       _ = _ := by ring
-  linarith [he',ho.1]
+  have hopt : weightedCat optimalWeights X Y - catSuccess 2 X Y =
+      gainA X Y + (2/3)*gainB X Y := ho.1
+  calc
+    _ = (weightedCat optimalWeights X Y - catSuccess 2 X Y) -
+        (weightedCat w X Y - catSuccess 2 X Y) := by ring
+    _ = _ := by rw [hopt, he']; ring
 
 /-- Unique optimal class distribution among every fixed randomized numbering rule that
 uniformly dominates standard STAR. Equality at one positive caterpillar already forces it. -/
@@ -172,7 +184,7 @@ theorem optimal_among_dominators (w : Fin 7 → ℝ) (hw : WeightLaw w)
   have w4 := hw.1 4
   have t2 : 0 ≤ w 2*(gainA X Y+(2/3)*gainB X Y) := mul_nonneg w2 hp'.le
   have t3 : 0 ≤ w 3*gainB X Y := mul_nonneg w3 hp.2.le
-  have t4 : 0 ≤ (w 4/2)*gainB X Y := by positivity
+  have t4 : 0 ≤ (w 4/2)*gainB X Y := mul_nonneg (div_nonneg w4 (by norm_num)) hp.2.le
   constructor
   · linarith
   constructor

@@ -61,6 +61,16 @@ def verify():
                 assert got=={topology(v):p for v,p in expected.items()}
                 assert sum(got.values())==1 and min(got.values())>0
                 cache[a,g,h]=expected;kernel_checks+=1
+    # Compare each balanced output before taking expectations under any input law.
+    balanced_targets = [t for t in star.TS if all(c.bit_count() == 2 for c in topology(t))]
+    assert len(balanced_targets) == 3
+    balanced_profile_checks = 0
+    for g in range(15):
+        for h in range(15):
+            low, standard, high = (cache[a, g, h] for a in (F(1, 4), F(1, 2), F(3, 4)))
+            for target in balanced_targets:
+                assert (low.get(target, F()) + 2 * high.get(target, F())) / 3 == standard.get(target, F())
+                balanced_profile_checks += 1
     # All possible comparison roots and endpoint sign certificates, exactly.
     refined=(F(0),F(1,3),F(1,2),F(2,3),F(3,4),F(1))
     comparison_checks=0;roots={F(0),F(1)}
@@ -140,13 +150,14 @@ def verify():
     hetero_gain=pp[1]/3+2*pp[5]/3-pp[2]
     assert hetero_gain<0
     return {'recursive_vs_independent_bitmask_kernels':kernel_checks,
+            'balanced_output_profile_checks':balanced_profile_checks,
             'affine_endpoint_sign_certificates':comparison_checks,
             'refined_class_kernel_comparisons':class_checks,
             'relabelled_kernel_comparisons':relabel_checks,
             'lean_target_numerator_entries':len(nums)*2,
             'symbolic_risk_polynomials':14,
             'heterogeneous_locus_counterexample_gain':str(hetero_gain),
-            'status':'exact checks passed; Lean source remains uncompiled'}
+            'status':'exact checks passed'}
 
 if __name__=='__main__':
     result=verify();print(json.dumps(result,indent=2))

@@ -5,8 +5,8 @@ public import StarBias.Finite
 noncomputable section
 namespace StarBias
 open scoped BigOperators
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 6000
+set_option maxHeartbeats 1000000
 
 /-- An affine difference with no sign crossing at interval endpoints has the same weak
 order at every two interior points. The zero function is treated explicitly. -/
@@ -128,7 +128,8 @@ theorem class_kernel (a : ℝ) (c : Fin 7) (ha : Class a c) (g h t : Fin 15) :
     rcases lt_trichotomy a (1/3) with hlt | heq | hgt
     · simpa [refinedClass] using refined_kernel 0 a (by norm_num [lower,upper]; exact ⟨hh.1,hlt⟩) g h t
     · subst a
-      rw [show (1/3 : ℝ) = ((1/3 : ℚ) : ℝ) by norm_num, kernel_cast,third_point]
+      change kernel (1/3 : ℝ) g h t = (kernelQ (representative 1) g h t : ℝ)
+      rw [show (1/3 : ℝ) = ((1/3 : ℚ) : ℝ) by norm_num, kernel_cast, third_point]
     · simpa [refinedClass] using refined_kernel 1 a (by norm_num [lower,upper]; exact ⟨hgt,hh.2⟩) g h t
   · have hh : a = 1/2 := by simpa [Class] using ha
     subst a

@@ -5,8 +5,8 @@ public import StarBias.Chambers
 noncomputable section
 namespace StarBias
 open scoped BigOperators
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 6000
+set_option maxHeartbeats 1000000
 
 /-- Exact integer numerators (common denominator 36), recomputed by the tree algorithm below. -/
 def targetNumerators : Fin 7 → Fin 15 → Fin 15 → ℕ × ℕ := ![
@@ -135,7 +135,8 @@ def targetNumerators : Fin 7 → Fin 15 → Fin 15 → ℕ × ℕ := ![
 theorem target_kernel_table : ∀ c : Fin 7, ∀ g h : Fin 15,
     kernelQ (representative c) g h 0 = ((targetNumerators c g h).1 : ℚ) / 36 ∧
     kernelQ (representative c) g h 12 = ((targetNumerators c g h).2 : ℚ) / 36 := by
-  decide
+  intro c
+  fin_cases c <;> decide +kernel
 
 theorem kernel_cat_entry (c : Fin 7) (g h : Fin 15) :
     kernelQ (representative c) g h 0 = ((targetNumerators c g h).1 : ℚ) / 36 :=

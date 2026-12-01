@@ -93,7 +93,7 @@ def outputTree (p : Fin 6) : Fin 3 → Tree :=
   ![node (node (node i j) k) l, node (node (node i j) l) k,
     node (node i j) (node k l)]
 
-def matches (p : Fin 6) (q : Fin 3) (t : Fin 15) : Bool :=
+def «matches» (p : Fin 6) (q : Fin 3) (t : Fin 15) : Bool :=
   decide (properClades (outputTree p q) = properClades (quartet t))
 
 def minQ {n : ℕ} (s : Fin n → ℚ) : Finset (Fin n) :=
@@ -114,12 +114,12 @@ cluster pairs at each stage. The input gene topologies themselves are fixed. -/
 def kernelQ (a : ℚ) (g h t : Fin 15) : ℚ :=
   ∑ p : Fin 6, tieQ (minQ (fun z => evalQ (firstForm g h z) a)) p *
     ∑ q : Fin 3, tieQ (minQ (fun z => evalQ (secondForm g h p z) a)) q *
-      if matches p q t then 1 else 0
+      if «matches» p q t then 1 else 0
 
 noncomputable def kernel (a : ℝ) (g h t : Fin 15) : ℝ :=
   ∑ p : Fin 6, tieR (minR (fun z => evalR (firstForm g h z) a)) p *
     ∑ q : Fin 3, tieR (minR (fun z => evalR (secondForm g h p z) a)) q *
-      if matches p q t then 1 else 0
+      if «matches» p q t then 1 else 0
 
 /-- Complete output-equivalence classes: 0, low, standard, mid, 2/3, high, 1. -/
 def representative : Fin 7 → ℚ := ![0, 1/4, 1/2, 3/5, 2/3, 3/4, 1]
