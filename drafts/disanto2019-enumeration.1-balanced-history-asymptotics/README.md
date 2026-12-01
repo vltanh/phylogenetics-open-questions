@@ -1,6 +1,6 @@
 # Coalescent histories of completely balanced trees: the asymptotic constant
 
-**Status: Claimed.** This addresses `disanto2019-enumeration.1`, the ordinary coalescent-history growth question for completely balanced trees. The mathematical proof is complete at the normalized-logarithm and nth-root scales. All 13 finite Lean targets passed the pinned build, local axiom audit, and default-kernel Comparator.
+**Status: Claimed.** This addresses `disanto2019-enumeration.1`, the ordinary coalescent-history growth question for completely balanced trees. The mathematical proof is complete at the normalized-logarithm and nth-root scales. All 13 finite Lean targets passed the pinned build, local axiom audit, and Comparator under both NanoDa and Lean's default kernel.
 
 Let `B_h` be the completely balanced tree on `n = 2^h` leaves, and let `H_h` count its ordinary matching coalescent histories. The claimed result is
 
@@ -36,7 +36,7 @@ The sparse ordinary generating function `Σ_h H_h z^(2^h)` has radius zero. Thus
 
 Repository [PR #319](https://github.com/vltanh/phylogenetics-open-questions/pull/319) addresses the maximum over all matching trees with a growing core and caterpillar stem. Its generic concrete definitions and heap lower-bound foundation are reused with attribution. This question fixes the completely balanced shape; the two-sided finite sandwich and limiting constant are new claims. The published growth directory remains unchanged.
 
-Fresh searches found no previous attempt on this question among 405 remote refs and the available 365-PR inventory. Primary-source searches found no later solution. See [RESEARCH.md](RESEARCH.md) for scope, sources and deferred candidates.
+The reviewed primary sources did not supply a later complete balanced-history growth theorem. Prior repository work addresses different history counts or different tree families. See [RESEARCH.md](RESEARCH.md) for prior work and [the source review](docs/AUDIT.md) for the literal question and status.
 
 ## Deliverables
 
@@ -49,13 +49,14 @@ Fresh searches found no previous attempt on this question among 405 remote refs 
 | [THEOREM_MAP.md](THEOREM_MAP.md), [VERIFICATION.md](VERIFICATION.md) | Exact formal correspondence and validation boundary |
 | [submission.zip](submission.zip), [submission.sha256](submission.sha256), [MANIFEST.sha256](MANIFEST.sha256) | Complete deterministic submission handoff and hashes |
 
-The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The Palomar project path is `disanto2019-enumeration.1-balanced-history-asymptotics/lean`.
+The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The Palomar project path is `drafts/disanto2019-enumeration.1-balanced-history-asymptotics/lean`.
 
 ## Reproduce checks
 
 ```sh
-python checks/verify.py --output /tmp/balanced-history-results.json
+python checks/verify.py --output "$HOME/.local/state/agent-scratch/balanced-history-results.json"
 python checks/verify.py --height 8
+python checks/source_audit.py
 python checks/package.py
 python checks/check_package.py
 ```
@@ -64,6 +65,6 @@ The exact checks use the Python standard library. Package validation additionall
 
 ## Verification and remaining scope
 
-The authoring and coordinating AI agents reviewed the mathematical proof and Lean source. Exact checks passed for both injections and the full finite sandwich. The implementation and Solution contain no intentional admissions or new axioms; Challenge has its 13 intended holes. The default Lean kernel accepted the 13 configured targets in Comparator. NanoDa replay is pending.
+The authoring and coordinating AI agents reviewed the mathematical proof and Lean source. Exact checks passed for both injections and the full finite sandwich. The implementation and Solution contain no intentional admissions or new axioms; Challenge has its 13 intended holes. NanoDa and Lean's default kernel accepted all 13 configured targets in one Comparator invocation. The enforcing whole-library audit covers 306 declarations with only the three standard dependencies; all 46 original public library theorem headers and 13 submission targets are preserved.
 
-The finite statements match the paper's numbered theorems and lemmas. The logarithmic expansion, series tail and generating-function radius are explicit analytic consequences in the paper, not separate Lean analysis declarations. A multiplicative equivalent for `H_h`, finer error terms and an alternative useful generating-function normalization remain open here.
+The finite statements match the paper's numbered theorems and lemmas. The logarithmic expansion, series tail and generating-function radius are explicit analytic consequences in the paper, not separate Lean analysis declarations. The growth theorem is complete at the source's comparison scale. The combined catalogue question stays **Partial** because its separate, explicitly sourced request to extend generating-tree and generating-function methods is not answered. The radius-zero consequence only rules out transferring the same positive-radius singularity argument unchanged. The artifact is **Verified**, our complete growth claim remains **Claimed**, and it **Advances** the combined question.

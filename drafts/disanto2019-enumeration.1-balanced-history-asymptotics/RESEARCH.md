@@ -1,6 +1,6 @@
 # Selection and prior-work audit
 
-Audit date: 29 November 2026. Base main commit: `0960bcc7ac47dc7e28b8be676aaefecac5665507`. Selected question: `disanto2019-enumeration.1`, preserved verbatim in `question.json`.
+Original research audit: 29 November 2026; source and verification review: 1 December 2026. Base main commit: `0960bcc7ac47dc7e28b8be676aaefecac5665507`. Selected question: `disanto2019-enumeration.1`, preserved verbatim in `question.json`.
 
 The question asks: “What is the asymptotic growth of the number of coalescent histories for completely balanced trees βn, and can the generating tree and generating function approaches used here for compact histories be extended to coalescent histories?” The catalogue locates it in Section 6, p. 185, with the unknown growth first noted in Section 4, p. 168.
 
@@ -32,4 +32,4 @@ Primary-source searches combined “coalescent histories”, “completely balan
 
 ## Claimed scope
 
-The new result determines ordinary balanced-history growth to an explicit additive `O(n log log n/log n)` error in its logarithm, identifies the normalized nth-root constant, and proves the leaf-count ordinary generating function has radius zero. This answers the asymptotic-growth issue at the scales used in the source's growth comparisons. It does not provide a multiplicative equivalent for the raw integer sequence, classify nonmatching histories, re-prove compact-history extrema, or establish hardness of probability computations.
+The new result completely determines ordinary balanced-history growth to an explicit additive `O(n log log n/log n)` error in its logarithm, identifies the normalized nth-root constant, and proves the leaf-count ordinary generating function has radius zero. This answers the asymptotic-growth component at the scales used in the source. The separate generating-method extension is explicitly asked on printed page 185 and remains unresolved here; radius zero does not exclude every generating-tree or formal generating-function approach. The combined question therefore stays Partial, while the complete growth claim stays Claimed and its checked finite artifact is Verified. No stronger raw-count ratio or unspecified useful normalization is required for the growth answer. Nonmatching histories, compact-history extrema and hardness of probability calculations concern other problems.

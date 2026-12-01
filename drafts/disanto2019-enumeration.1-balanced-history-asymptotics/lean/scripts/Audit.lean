@@ -1,3 +1,4 @@
+import Lean.Elab.Command
 import BalancedHistory.Main
 import BalancedHistory.Solution
 
@@ -27,3 +28,20 @@ import BalancedHistory.Solution
 #print axioms BalancedHistoryChallenge.balanced_history_upper
 #print axioms BalancedHistory.balanced_history_sandwich
 #print axioms BalancedHistoryChallenge.balanced_history_sandwich
+
+open Lean Elab Command
+
+elab "#auditBalancedHistory" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`BalancedHistory).isPrefixOf moduleName && moduleName != `BalancedHistory.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditBalancedHistory
