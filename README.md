@@ -4,7 +4,7 @@ Ongoing research on theoretical questions from the [Formal Phylogenetics catalog
 
 ## Repository statistics
 
-The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 6:23 a.m. Central.
+The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 6:30 a.m. Central.
 
 ### Our claimed theoretical questions on `main`
 
@@ -12,15 +12,15 @@ Each question below is marked `theoretical` in the catalogue and appears in the 
 
 | Catalogue status | Questions | With references in `works` |
 | --- | ---: | ---: |
-| Solved | 33 | 29 |
+| Solved | 34 | 30 |
 | Claimed | 265 | 30 |
 | Partial | 0 | 0 |
 | Open | 0 | 0 |
-| **Total** | **298** | **59** |
+| **Total** | **299** | **60** |
 
-These claims cover 228 open problems and 70 further-work questions posed across 217 source papers. Of the 298 questions, 33 are linked to indexed PRs carrying both `Claimed` and `Literature`. 22 of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
+These claims cover 229 open problems and 70 further-work questions posed across 217 source papers. Of the 299 questions, 37 are linked to indexed PRs carrying both `Claimed` and `Literature`. 23 of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
 
-Across our drafts on `main`, **200 distinct theoretical questions are marked `Partial`** in the catalogue. Of these, 200 appear in a draft’s `Advances` column and 0 appear in `Settles`, as shown above.
+Across our drafts on `main`, **199 distinct theoretical questions are marked `Partial`** in the catalogue. Of these, 199 appear in a draft’s `Advances` column and 0 appear in `Settles`, as shown above.
 
 A complete theorem can advance a compound question without answering every component. For example, the [balanced-history growth result](drafts/disanto2019-enumeration.1-balanced-history-asymptotics/docs/AUDIT.md) remains Claimed and Verified, while its catalogue entry remains Partial for the separate generating-method request.
 
@@ -28,20 +28,20 @@ A complete theorem can advance a compound question without answering every compo
 
 | Draft review | Packages |
 | --- | ---: |
-| Verified | 291 |
+| Verified | 292 |
 | Partial | 10 |
 | Source-reviewed (uncompiled) | 2 |
 | Draft (uncompiled) | 2 |
 | Draft | 1 |
-| **Total** | **306** |
+| **Total** | **307** |
 
 | Latest recorded Lean check | Lake projects |
 | --- | ---: |
-| Passed build and target axiom audit | 272 |
+| Passed build and target axiom audit | 273 |
 | Passed build | 38 |
 | Compilation failed | 0 |
 | Timed out | 0 |
-| **Total** | **310** |
+| **Total** | **311** |
 
 The draft table counts packages that list at least one theoretical question in `Settles`. The Lean table counts projects belonging to those packages. One question may have several packages. [Draft list](drafts.tsv) · [Lean build inventory](research/pull-requests/lean-build-audit.tsv)
 
@@ -51,12 +51,14 @@ The table counts PRs opened by the repository owner that address theoretical que
 
 | Label | Open | Merged | Closed without merge | Total on GitHub | Current revision indexed on `main` |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **All `Claimed` PRs** | **3** | **199** | **7** | **209** | **209** |
-| Also `Literature` | 1 | 42 | 3 | 46 | 46 |
-| Also `Partial` | 0 | 0 | 0 | 0 | 0 |
+| **All `Claimed` PRs** | **4** | **199** | **7** | **210** | **210** |
+| Also `Literature` | 2 | 42 | 3 | 47 | 47 |
+| Also `Partial` | 1 | 0 | 0 | 1 | 1 |
 | Also `Duplicated` | 0 | 4 | 7 | 11 | 11 |
 
-All 3 open claimed PRs have their current revisions indexed on `main`. A PR can address more than one question. [Claimed PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3AClaimed) · [PR index on `main`](research/pull-requests/pull-requests.tsv)
+All 4 open claimed PRs have their current revisions indexed on `main`. A PR can address more than one question. [Claimed PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3AClaimed) · [PR index on `main`](research/pull-requests/pull-requests.tsv)
+
+PR #31 is a mixed package: its verified historical Waterman answer is `Literature`, its own extensions are `Claimed`, and its remaining partial questions keep the PR open.
 
 Across our theoretical PRs, **357 carry the `Partial` label**. Of those, 355 are open, 2 are merged, and all 357 have their current revisions indexed on `main`. [Partial PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3APartial)
 
