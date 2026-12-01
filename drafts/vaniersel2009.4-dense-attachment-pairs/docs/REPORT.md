@@ -1,0 +1,10 @@
+# Checks and scope
+
+The complete constructor and graph-independent parent-pair tests use only the Python standard library. The following checks ran on this revision.
+
+- All 2,401 dense four-taxon inputs were checked against an independent search over binary DAGs. Its 221 distinct profile masks accept exactly 2,332 inputs. Every returned labelled graph was checked for degrees, simple arcs, maximum reticulations and exits in each blob, and display of the requested triplets.
+- Complete switching of the expanded graph reproduced 4,725 signed attachment-pair scores on one-reticulation scaffolds and 80 further scores across ranks one to four. Cases include the same donor arc twice, arcs entering a reticulation, and unlabelled placeholder tips.
+- Direct subset closure agreed on 120 additional SN hierarchies. The four-leaf audit exercises the new comparison graph in the full constructor.
+- Each of the nine original LEVEL2 public examples returned a graph. Minimum caps were 0 for `atree.dat`, 1 for `lev1chain.dat`, and 2 for the remaining seven tables. On the 21-taxon yeast table all 1,330 observations were independently displayed by a network with three reticulations and level two. Three one-reticulation scaffolds and 315 final parent pairs were scored. The eight-leaf `twoSplit.dat` needed 170 scaffolds and 19,958 pairs. Timings in the manuscript concern a local Python run. A head-to-head timing against the original Java binary was not run.
+- pdfLaTeX ran twice and produced four pages. Static Palomar v0.4 metadata, Lean source layout and exact signature alignment of the library, challenge and solution were checked.
+- The four draft results state the cut-forest interval order, the signed-parent placement identity through switches, uniform quintic word-RAM construction and the cubic pivotal-cell obstruction. All four implementation proofs are unfinished. Neither Lean compilation, comparator execution nor kernel checking ran. The general simple-network enumeration bound is a manuscript theorem; the executable full constructor supports caps zero through two.
