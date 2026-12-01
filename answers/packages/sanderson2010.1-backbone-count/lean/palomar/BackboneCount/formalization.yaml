@@ -1,0 +1,90 @@
+version: v0.4
+project:
+  name: Counting compatible unrooted supertrees from a nearly complete input tree
+  description: Count all binary completions of partial unrooted trees and every split
+    multiplicity, in fixed-parameter time in the number of taxa absent from a binary
+    backbone.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q25
+sources:
+- title: Counting compatible unrooted supertrees from a nearly complete input tree
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
+- title: 'Phylogenomics with incomplete taxon coverage: the limits to inference'
+  type: article
+  relationship: background
+  id: doi:10.1186/1471-2148-10-155
+- title: A characterization for a set of partial partitions to define an X-tree
+  type: article
+  relationship: background
+  id: doi:10.1016/S0012-365X(01)00174-1
+- title: The Complexity of Finding Multiple Solutions to Betweenness and Quartet Compatibility
+  type: article
+  relationship: background
+  id: doi:10.1109/TCBB.2011.108
+- title: 'Gentrius: Generating Trees Compatible With a Set of Unrooted Subtrees and
+    its Application to Phylogenetic Terraces'
+  type: article
+  relationship: background
+  id: doi:10.1093/molbev/msae219
+related_formalizations: []
+status:
+  scope: Four draft theorem targets with four unfinished library proofs. The results
+    cover any set of legal partial splits and a binary backbone. Bit-complexity and
+    implementation are examined in the manuscript.
+  sorry_count: 4
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Mathematical proof review, independent finite verification and static
+      metadata and source inspection.
+fidelity:
+  divergences:
+  - Rooting at a chosen backbone taxon replaces an unrooted tree by its complete family
+    of clades directed away from that taxon. The manuscript gives the correspondence.
+  - The formal recurrences enumerate unordered divisions by their least leaf and use
+    leaf-count fuel. The executable uses compressed states, generates at most three
+    types of divisions, and computes context counts in reverse topological order.
+  - The state and division bounds are stated in Lean. Bit complexity, the historical
+    results, and the graph-to-hierarchy correspondence are manuscript arguments.
+review:
+  status: agent-reviewed
+  notes: A separate Codex agent compared the proof, sources, definitions and implementation.
+    Edge insertion and direct restriction independently checked all 589 profiles.
+    No human review, Lean build, axiom audit, Comparator execution or registry submission
+    has been recorded.
+alignment:
+  namespace: BackboneCountChallenge
+  statements:
+  - source: Lemma 1, admissibility and display
+    lean: BackboneCountChallenge.edgeCriterion
+    module: BackboneCount.Solution
+    status: draft
+  - source: Theorem 2, exact stand size
+    lean: BackboneCountChallenge.standCount
+    module: BackboneCount.Solution
+    status: draft
+  - source: Corollary 3, state and division bounds
+    lean: BackboneCountChallenge.tableBounds
+    module: BackboneCount.Solution
+    status: draft
+  - source: Theorem 4, split multiplicities
+    lean: BackboneCountChallenge.splitMultiplicity
+    module: BackboneCount.Solution
+    status: draft
