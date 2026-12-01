@@ -163,7 +163,7 @@ theorem reaches_equal_of_length {u v : Interval} (h : Reaches u v)
 theorem descendants_spec (j h : ℕ) (v : Interval) :
     v ∈ descendants j h ↔ Reaches (j,h) v := by
   induction h using Nat.strong_induction_on generalizing j v with
-  | h h ih =>
+  | ind h ih =>
       rw [descendants]
       split_ifs with hh
       · have hl : h / 2 < h := by omega
@@ -232,7 +232,7 @@ theorem minimum_le_member (xs : List ℚ) (a : ℚ) (ha : a ∈ xs) :
           rcases List.mem_cons.mp ha with h | h
           · exact Or.inl (h ▸ hn)
           · exact Or.inr ⟨a,h,hn⟩
-        exact (lt_irrefl _)((foldMin_lt_iff seed (foldMin seed xs) xs).mpr hmem)
+        exact (lt_irrefl (foldMin seed xs)) ((foldMin_lt_iff seed (foldMin seed xs) xs).mpr hmem)
       exact le_of_not_gt notlt
 
 theorem minimum_attained (xs : List ℚ) (hne : xs ≠ []) : minimum xs ∈ xs := by
@@ -240,6 +240,7 @@ theorem minimum_attained (xs : List ℚ) (hne : xs ≠ []) : minimum xs ∈ xs :
   | nil => exact (hne rfl).elim
   | cons seed xs =>
       change foldMin seed xs ∈ seed :: xs
+      clear hne
       induction xs with
       | nil => simp [foldMin]
       | cons a xs ih =>
@@ -268,7 +269,7 @@ theorem contexts_nonempty (roots : List Interval) (d : Interval → ℚ)
   classical
   obtain ⟨r,hr,hreach⟩ := (nodes_spec roots v).mp hv
   have hm : d r ∈ contexts roots d v := by
-    simp only [contexts, List.mem_map, List.mem_filter]
+    simp only [contexts, List.mem_map, List.mem_filter, decide_eq_true_eq]
     exact ⟨r,⟨hr,hreach⟩,rfl⟩
   intro he
   simpa [he] using hm
@@ -282,7 +283,7 @@ theorem demand_coherent (roots : List Interval) (d : Interval → ℚ) :
       demand roots d c ≤ demand roots d v := by
     apply minimum_antitone hne
     intro t ht
-    simp only [contexts, List.mem_map, List.mem_filter] at ht ⊢
+    simp only [contexts, List.mem_map, List.mem_filter, decide_eq_true_eq] at ht ⊢
     obtain ⟨r,⟨hr,hreach⟩,heq⟩ := ht
     exact ⟨r,⟨hr,reaches_trans hreach hc⟩,heq⟩
   exact ⟨transport _ (Reaches.left hh (Reaches.refl _)),
@@ -296,10 +297,10 @@ theorem demand_root (roots : List Interval) (d : Interval → ℚ) (k : ℕ)
   have hne := contexts_nonempty roots d r hv
   apply le_antisymm
   · apply minimum_le_member
-    simp only [contexts, List.mem_map, List.mem_filter]
+    simp only [contexts, List.mem_map, List.mem_filter, decide_eq_true_eq]
     exact ⟨r,⟨hr,Reaches.refl r⟩,rfl⟩
   · have hm := minimum_attained (contexts roots d r) hne
-    simp only [contexts, List.mem_map, List.mem_filter] at hm
+    simp only [contexts, List.mem_map, List.mem_filter, decide_eq_true_eq] at hm
     obtain ⟨s,⟨hs,hreach⟩,heq⟩ := hm
     have hrs : r = s := reaches_equal_of_length hreach ((hk r hr).trans (hk s hs).symm)
     subst s
@@ -388,7 +389,7 @@ theorem join_exact (P : Matrix) (hP : Normalized P) (sigma : ℕ)
     select P v (tau v) (join (target P sigma tau (left v))
       (target P sigma tau (right v))) = target P sigma tau v := by
   ext w
-  simp only [select,Finset.mem_filter]
+  simp only [target, select, Finset.mem_filter]
   constructor
   · rintro ⟨hjoin,hw⟩
     obtain ⟨u,hu,z,hz,rfl⟩ := (mem_join _ _ _).mp hjoin
@@ -425,7 +426,8 @@ theorem fill_correct (P : Matrix) (hP : Normalized P) (sigma : ℕ)
   | zero => omega
   | succ n ih =>
       by_cases heq : v.2 = n+1
-      · rw [fill,if_pos ⟨hv,heq⟩]
+      · have hstage : v ∈ N ∧ v.2 = n+1 := ⟨hv,heq⟩
+        simp only [fill, hstage, ite_true]
         by_cases hone : v.2 = 1
         · simp [step,hone]
         · have hh : 1 < v.2 := by omega
@@ -438,7 +440,8 @@ theorem fill_correct (P : Matrix) (hP : Normalized P) (sigma : ℕ)
           rw [ih (left v) hlmem hl0 hlbound,ih (right v) hrmem hr0 hrbound]
           exact join_exact P hP sigma tau v hh hlt hrt
       · have hsmall : v.2 ≤ n := by omega
-        rw [fill,if_neg (by simp [heq])]
+        have hstage : ¬ (v ∈ N ∧ v.2 = n+1) := fun h => heq h.2
+        simp only [fill, hstage, ite_false]
         exact ih v hv hpos hsmall
 
 theorem all_level_correct (P : Matrix) (hP : Normalized P) (sigma : ℕ)
@@ -500,7 +503,7 @@ theorem demand_lt_iff (roots : List Interval) (d : Interval → ℚ)
     demand roots d v < x ↔ ∃ r ∈ roots, Reaches r v ∧ d r < x := by
   classical
   rw [demand,minimum_lt_iff _ (contexts_nonempty roots d v hv)]
-  simp only [contexts,List.mem_map,List.mem_filter]
+  simp only [contexts,List.mem_map,List.mem_filter,decide_eq_true_eq]
   aesop
 
 theorem parents_nonempty (roots : List Interval) (k : ℕ)
@@ -564,15 +567,17 @@ theorem downFill_correct (roots : List Interval) (d : Interval → ℚ) (k : ℕ
       have heq : v.2 = r.2 := by omega
       have heqv := reaches_equal_of_length hreach heq
       subst v
-      simp only [downFill,hrlen,if_true]
+      simp only [downFill,hrlen,ite_true]
       exact (demand_root roots d k hk r hr).symm
   | succ n ih =>
       by_cases hearly : k ≤ v.2+n
-      · rw [downFill,if_neg (by omega)]
+      · have hstage : ¬ (v ∈ nodes roots ∧ v.2 + (n+1) = k) := by omega
+        simp only [downFill, hstage, ite_false]
         exact ih v hv hearly
       · have hstage : v.2+(n+1)=k := by omega
         have hlen : v.2<k := by omega
-        rw [downFill,if_pos ⟨hv,hstage⟩]
+        have hstep : v ∈ nodes roots ∧ v.2 + (n+1) = k := ⟨hv,hstage⟩
+        simp only [downFill, hstep, ite_true]
         have hmap : (parents roots v).toList.map (downFill roots d k n) =
             (parents roots v).toList.map (demand roots d) := by
           apply List.map_congr_left
@@ -696,15 +701,16 @@ theorem ladder_head (k : ℕ) : k ∈ ladder k := by
 theorem ladder_next (k a : ℕ) (ha : a ∈ ladder k) (hh : 1 < a) :
     (a+1)/2 ∈ ladder k := by
   induction k using Nat.strong_induction_on generalizing a with
-  | h k ih =>
+  | ind k ih =>
       rw [ladder] at ha ⊢
-      split_ifs with hk
-      · rcases List.mem_cons.mp ha with heq | htail
+      by_cases hk : 1 < k
+      · simp only [dif_pos hk] at ha ⊢
+        rcases List.mem_cons.mp ha with heq | htail
         · subst a
           exact List.mem_cons_of_mem _ (ladder_head ((k+1)/2))
         · have hsmall : (k+1)/2 < k := by omega
           exact List.mem_cons_of_mem _ (ih _ hsmall a htail hh)
-      · simp only [List.mem_singleton] at ha
+      · simp only [dif_neg hk, List.mem_singleton] at ha
         subst a
         omega
 

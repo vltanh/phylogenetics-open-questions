@@ -1,8 +1,8 @@
 # Palomar handoff
 
-Prepared for downstream verification and submission. No external submission
-or acceptance has occurred. The Lean proof is a source-reviewed, uncompiled
-draft; compilation, kernel axiom inspection, Comparator and NanoDa remain pending.
+The local build, axiom audit and sandboxed default-kernel Comparator
+accepted all 54 targets. The package is ready for downstream submission checks.
+No external submission or acceptance has occurred.
 
 - Repository: `https://github.com/vltanh/phylogenetics-open-questions`
 - Project path: `romashchenko2023.1-all-level-chained-windows/lean`
@@ -12,26 +12,27 @@ draft; compilation, kernel axiom inspection, Comparator and NanoDa remain pendin
 - Metadata: `palomar/ChainedWindows/formalization.yaml` (official v0.4 schema)
 - Lean/Mathlib: `v4.37.0-rc1`; exact dependencies in `lake-manifest.json`.
 
-The PR records the immutable reviewed commit. The Challenge imports only
-Mathlib and states its own definitions; it does not import the solution.
-Intentional Challenge proof placeholders are separate from the reviewed proofs.
+The PR records the immutable original commit. The Challenge imports only
+Mathlib and states the same definitions and theorem signatures as the
+Solution. The Challenge contains intentional proof placeholders.
 The Comparator permits only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Reproduction
 
-Run the executable checks described in the README. The subsequent kernel checks are:
+Run the executable checks from the README, then build the Lean targets and
+print the canonical axiom dependencies.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/ChainedWindows/comparator.json
 ```
 
-Comparator and NanoDa require their normal supported environment, including
-bubblewrap where required. These commands are provided for the recipient;
-they were not run during this no-compilation draft preparation.
+Pass `palomar/ChainedWindows/comparator.json` to the Comparator in a
+supported environment with bubblewrap and NanoDa. The local sandboxed check used
+separate `leanexport` exports with the same target names and permitted axioms and
+set `enable_nanoda` to `false` in a temporary config.
 
 Build the complete handoff archive from the package root:
 

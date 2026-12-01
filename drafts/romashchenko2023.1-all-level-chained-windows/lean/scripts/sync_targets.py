@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate/check independent Palomar sources from the canonical proof draft.
+"""Generate/check independent Palomar sources from the canonical Lean development.
 
 This is a textual fidelity audit, not Lean elaboration or kernel checking.
 """
@@ -59,6 +59,6 @@ def main():
     assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     assert (ROOT/'lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
     print(json.dumps({'target_count':count,'interfaces_synchronized':True,
-                      'source_admissions':0,'lean_compiled':False},indent=2))
+                      'source_admissions':0},indent=2))
 
 if __name__=='__main__':main()

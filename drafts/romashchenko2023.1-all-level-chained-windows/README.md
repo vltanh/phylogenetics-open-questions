@@ -3,10 +3,10 @@
 **Question:** `romashchenko2023.1` — extend chained-window reuse to every
 recursion level in *Computing Phylo-k-Mers* (2023).
 
-**Result status: Claimed. Formal verification status: Partial.** The
-mathematical algorithm answers the stated question for arbitrary positive
-`k`, odd/even splits, zero entries and exact threshold ties. The Lean proof
-is a source-reviewed, uncompiled draft; kernel verification is pending.
+**Result status: Claimed.** The algorithm answers the all-level reuse
+question for arbitrary positive `k`, odd and even splits, zero entries and
+exact threshold ties. All 54 Lean targets passed the axiom audit and the
+sandboxed Comparator with Lean's default kernel.
 
 ## Result
 
@@ -27,11 +27,10 @@ in decreasing length, and enumerate it once in increasing length.
 - An exact block mode limits the graph to blocks of root windows, trading
   repeated computation for less cache memory.
 
-This is an enumeration algorithm, not a claim about improved placement
-accuracy. The interval count is separate from word production, peak memory
-and operand-dependent bit costs. Python uses exact rational arithmetic and
-base-alphabet integer words. It uses a key sort for scheduling; a bucket
-implementation avoids that additional sorting cost.
+The interval count measures interval evaluations. Total runtime and memory
+also depend on word production, scheduling and operand-dependent bit costs.
+Python uses exact rational arithmetic and base-alphabet integer words. A bucket
+schedule can avoid the key sort used by the Python implementation.
 
 ## Deliverables
 
@@ -79,16 +78,17 @@ Lean and Mathlib are pinned to `v4.37.0-rc1`; Mathlib commit
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Challenge definitions and all target
 signatures are copied exactly from canonical sources. The Solution repeats
 the complete proofs under the Challenge namespace and imports only Mathlib.
-The static synchronization checker is not a substitute for elaboration.
+The checked Solution depends only on `propext`, `Quot.sound` and
+`Classical.choice`. See the [verification record](VERIFICATION.md) for the
+local Comparator configuration and proof scope.
 
-Downstream verification commands, **not run in this session**:
+To reproduce the build and axiom audit:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/ChainedWindows/comparator.json
 ```
 
 Submission project path:
@@ -98,6 +98,6 @@ No external Palomar submission or acceptance is claimed.
 ## Credits
 
 The-Anh Vu-Le directed the research. ChatGPT agents developed the proof,
-implementation, paper and Lean draft. No human line-by-line review or
+implementation, paper and Lean development. No human line-by-line review or
 exhaustive novelty certification is claimed. The source algorithm and
 question are credited to Romashchenko, Linard, Rivals and Pardi.
