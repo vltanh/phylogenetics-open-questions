@@ -14,7 +14,7 @@ theorem mem_search_iff (good : List A → Prop) (oracle : List A → ℕ → Boo
       · rw [search, if_pos h]
         have hg : good p := by
           rcases (hO p 0).mp h with ⟨s, hs, hg⟩
-          have he : s = [] := List.length_eq_zero.mp hs
+          have he : s = [] := List.length_eq_zero_iff.mp hs
           simpa only [he, List.append_nil] using hg
         constructor
         · intro hw
@@ -22,13 +22,13 @@ theorem mem_search_iff (good : List A → Prop) (oracle : List A → ℕ → Boo
           subst w
           exact ⟨[], rfl, (List.append_nil p).symm, hg⟩
         · rintro ⟨s, hs, hw, _⟩
-          have he : s = [] := List.length_eq_zero.mp hs
+          have he : s = [] := List.length_eq_zero_iff.mp hs
           simp only [he, List.append_nil] at hw
           exact Finset.mem_singleton.mpr hw
       · rw [search, if_neg h]
         constructor
         · intro hw
-          exact False.elim (Finset.not_mem_empty w hw)
+          exact False.elim (Finset.notMem_empty w hw)
         · rintro ⟨s, hs, hw, hg⟩
           apply False.elim
           apply h
@@ -55,7 +55,7 @@ theorem mem_search_iff (good : List A → Prop) (oracle : List A → ℕ → Boo
       · rw [search, if_neg h]
         constructor
         · intro hw
-          exact False.elim (Finset.not_mem_empty w hw)
+          exact False.elim (Finset.notMem_empty w hw)
         · rintro ⟨s, hs, hw, hg⟩
           apply False.elim
           apply h

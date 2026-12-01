@@ -74,6 +74,9 @@ def anchorMapEquiv : (Fin n → A) ≃ AnchoredMap A n where
     | inl a => exact (f.2 a).symm
     | inr i => rfl
 
+instance [Fintype A] : Fintype (AnchoredMap A n) :=
+  Fintype.ofEquiv (Fin n → A) anchorMapEquiv
+
 /-- Three locations on one species path; the endpoints are occupied anchors. -/
 def gapCost (x : Fin 3) : ℕ := ({0, 2, x} : Finset (Fin 3)).card
 

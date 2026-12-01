@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate/check theorem signatures and verbatim challenge definitions."""
+"""Generate and check exact theorem signatures over shared definitions."""
 import argparse
 import json
 import re
@@ -37,9 +37,7 @@ def header(module, name):
 
 
 def generated():
-    defs = (ROOT / 'EpisodeMaps/Defs.lean').read_text()
-    challenge = defs.replace('namespace EpisodeMaps\n', 'namespace EpisodeMapsChallenge\n').replace('end EpisodeMaps\n', 'end EpisodeMapsChallenge\n')
-    challenge += '\nnamespace EpisodeMapsChallenge\n\n'
+    challenge = 'import EpisodeMaps.Defs\n\nnamespace EpisodeMapsChallenge\n\nopen EpisodeMaps\n\n'
     solution = 'import EpisodeMaps.Main\n\nnamespace EpisodeMapsChallenge\n\nopen EpisodeMaps\n\n'
     old_group = None
     for module, name, args, source in TARGETS:
@@ -56,7 +54,7 @@ def generated():
             challenge += context
             solution += context
             old_group = group
-        declaration = '/-- ' + source + '. Source-reviewed draft; uncompiled. -/\n' + header(module, name)
+        declaration = '/-- ' + source + '. -/\n' + header(module, name)
         challenge += declaration + ' := by\n  sorry\n\n'
         solution += declaration + ' := by\n  exact EpisodeMaps.' + name + ' ' + args + '\n\n'
     close = '\nend ' + old_group + '\nend EpisodeMapsChallenge\n'

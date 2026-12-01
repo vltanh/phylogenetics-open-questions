@@ -6,18 +6,17 @@ research direction, so progress must be separated from closing it.
 ## Original question
 
 The catalogue contains identical requests in `doyon2008.4` and `doyon2009.4`:
-extend reconciliation-space exploration to multiple gene duplications. Primary
-sources are the [2008 chapter](https://doi.org/10.1007/978-3-540-87989-3_1) and
-[2009 article](https://doi.org/10.1089/cmb.2009.0095), with an
-[author-hosted full text](https://www.cecm.sfu.ca/~cchauve/Publications/JCB_RCG08_2.pdf).
-The current directory uses the earlier row and treats the later row as the same
-research direction, not a second deliverable.
+extend reconciliation-space exploration to multiple gene duplications. This
+question appears in §6 of the 2008 chapter, p. 12, and in §6 of the 2009 article,
+p. 1417. PR #69 supplies the single curated package for this extension.
+[2008 chapter](https://www.cecm.sfu.ca/~cchauve/Publications/RCG08b.pdf) · [2009 article](https://www.cecm.sfu.ca/~cchauve/Publications/JCB_RCG08_2.pdf#page=19)
 
 ## Routes screened before selecting the result
 
 | Route | Evidence | Decision |
 | --- | --- | --- |
 | One optimum for fixed-tree minimum episodes | [Bansal–Eulenstein 2008](https://doi.org/10.1093/bioinformatics/btn150), [Luo et al. 2011](https://doi.org/10.1109/TCBB.2009.52), [Paszek–Górecki 2018](https://doi.org/10.1109/TCBB.2017.2706679) | Established prior work; do not claim a new minimizer. |
+| Maximum-path episode objective | [Paszek, Tiuryn and Górecki 2020](https://doi.org/10.1016/j.compbiolchem.2020.107260) | Quadratic-time optimization of the largest number of episodes along a species-tree path under minimum-duplication constraints, with comparisons to the total ME score. |
 | General monotone interval ME optimization | [Czabarka–Székely–Vision, arXiv:1209.5699](https://arxiv.org/abs/1209.5699), discrete Theorem 3.1 and Section 4 | Use the published min–max theorem and greedy optimizer as an external interface. |
 | Likelihood exploration (`doyon2008.5`) | [Doyon–Hamel–Chauve 2012, online 2011](https://doi.org/10.1109/TCBB.2011.64), exhaustive and probabilistic exploration | Already directly addressed by follow-up work; not selected as an allegedly new result. |
 | Variable species trees and the GD model | [Fellows–Hallett–Stege 1998](https://doi.org/10.1007/3-540-49381-6_37); [2018 episode-model discussion](https://doi.org/10.1186/s12864-018-4623-z) | Distinct harder model; do not conflate its question with fixed-tree interval ME. |

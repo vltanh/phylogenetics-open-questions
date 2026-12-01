@@ -95,13 +95,14 @@ theorem exists_maximum (q : ℝ) (n : PatternData ℕ) :
     intro c
     cases c <;> dsimp [F, likelihood, orient, sameFactor, cherryFactor,
       otherFactor, distinctFactor] <;> fun_prop
-  have hnonempty : (univ ×ˢ K).Nonempty := by
+  have hnonempty : ((univ : Set Cherry) ×ˢ K).Nonempty := by
     refine ⟨(.ab, (0, 0)), Set.mem_univ _, ?_⟩
     norm_num [K, ClosedParams]
   obtain ⟨⟨c, a, b⟩, hmem, hmax⟩ :=
     (isCompact_univ.prod hcompact).exists_isMaxOn hnonempty hcontinuous.continuousOn
   refine ⟨c, a, b, hmem.2, ?_⟩
   intro d x y hxy
-  exact hmax (d, (x, y)) ⟨Set.mem_univ d, hxy⟩
+  change F (d, (x, y)) ≤ F (c, (a, b))
+  exact hmax (show (d, (x, y)) ∈ (univ : Set Cherry) ×ˢ K from ⟨Set.mem_univ d, hxy⟩)
 
 end SymmetricTriples

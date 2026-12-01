@@ -102,8 +102,9 @@ theorem log_likelihood {q a b : ℝ} (n : PatternData ℕ) (c : Cherry)
 
 theorem likelihood_positive {q a b : ℝ} (n : PatternData ℕ) (c : Cherry)
     (hq : 2 ≤ q) (hp : Params a b) : 0 < likelihood q n c a b := by
-  have h := factors_positive hq hp
-  cases c <;> dsimp [likelihood, orient] <;> positivity
+  obtain ⟨hs, hc, ho, hd⟩ := factors_positive hq hp
+  unfold likelihood
+  exact mul_pos (mul_pos (mul_pos (pow_pos hs _) (pow_pos hc _)) (pow_pos ho _)) (pow_pos hd _)
 
 theorem boundary_likelihood_zero (q b : ℝ) (n : PatternData ℕ) (c : Cherry)
     (hn : PositivePairCounts n) : likelihood q n c 1 b = 0 := by
@@ -111,15 +112,18 @@ theorem boundary_likelihood_zero (q b : ℝ) (n : PatternData ℕ) (c : Cherry)
   have h₁ : n.ac + n.bc ≠ 0 := by omega
   have h₂ : n.ab + n.bc ≠ 0 := by omega
   have h₃ : n.ac + n.ab ≠ 0 := by omega
+  have ho : otherFactor q 1 b = 0 := by simp [other_factorization]
   cases c <;>
-    simp [likelihood, orient, otherFactor, distinctFactor, h₁, h₂, h₃]
+    simp only [likelihood, orient, ho, zero_pow h₁, zero_pow h₂, zero_pow h₃, mul_zero, zero_mul]
 
 theorem boundary_wrong_likelihood_zero (q b : ℝ) (n : PatternData ℕ)
     (hn : 0 < n.ab) :
     likelihood q n .ac 1 b = 0 ∧ likelihood q n .bc 1 b = 0 := by
   have h₁ : n.ab + n.bc ≠ 0 := by omega
   have h₂ : n.ac + n.ab ≠ 0 := by omega
-  constructor <;> simp [likelihood, orient, otherFactor, distinctFactor, h₁, h₂]
+  have ho : otherFactor q 1 b = 0 := by simp [other_factorization]
+  constructor <;>
+    simp only [likelihood, orient, ho, zero_pow h₁, zero_pow h₂, mul_zero, zero_mul]
 
 theorem star_one_likelihood_zero (q : ℝ) (n : PatternData ℕ) (c : Cherry)
     (hn : 0 < n.ab) : likelihood q n c 1 1 = 0 := by

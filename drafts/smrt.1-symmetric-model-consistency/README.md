@@ -2,7 +2,7 @@
 
 Question **smrt.1** asks whether SMRT-ML is consistent beyond CFN. This package
 establishes an exact finite-data result for the **equal-rates q-state fitted
-model**, including JC, and describes the resulting MSC implication. **GTR-fitted
+model**, including JC, and describes the resulting MSC implication. **Partial. GTR-fitted
 SMRT-ML remains open here.** The JC largest-count rule is prior work, explicitly
 credited in the manuscript; the package supplies a uniform all-q proof with the
 parameter boundaries and an observable sufficient condition made explicit.
@@ -48,12 +48,10 @@ Lean development.
 
 ## Verification status
 
-**Mathematically reviewed, source-reviewed, uncompiled Lean draft.** No library
-or Solution proof has an admission or an extra axiom. Fifteen independent
+The pinned build passed. Sandboxed Comparator accepted all 15 original
+targets with Lean and NanoDa. The enforcing audit checked 159 local
+declarations for the permitted standard dependencies. Fifteen independent
 Challenge/Solution signatures and all copied definitions match exactly.
-The intentional proof holes occur only in the Challenge. Lean compilation,
-an executed axiom audit, Comparator, NanoDa, and external Palomar submission
-have not been performed.
 
 The Python checks use exact rational arithmetic and the actual hidden-state
 Markov sum. They pass:
@@ -76,17 +74,19 @@ python3 checks/make_submission.py --check
 ```
 
 To rebuild the PDF, run `pdflatex -halt-on-error paper.tex` twice in `docs/`.
-To compile and audit later, in a suitable Lean environment:
+Reproduce the pinned build and target dependency audit from `lean/`.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/SymmetricTriples/comparator.json
 ```
 
-The Palomar project path is `smrt.1-symmetric-model-consistency/lean`.
+The canonical project path is `drafts/smrt.1-symmetric-model-consistency/lean`.
+The sandboxed verification used independently exported Challenge and Solution
+modules with the shipped configuration. NanoDa was available with the pinned
+toolchain’s `bin` directory first on `PATH`.
 The toolchain and dependency manifest are pinned to the reference package's
 Lean/Mathlib revision. `python3 checks/make_submission.py` recreates the
 deterministic archive without caches or transient TeX files.

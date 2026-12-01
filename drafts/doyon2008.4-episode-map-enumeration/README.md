@@ -33,12 +33,12 @@ can have gaps.
   configuration, metadata, dependency lock, archive and SHA-256 manifests.
 - [Scope and proof audit](docs/AUDIT.md) and [prior-work assessment](docs/LITERATURE.md).
 
-**The Lean files are source-reviewed drafts, not kernel-verified proofs.** No Lean
-compilation, axiom audit, Comparator, NanoDa or Palomar acceptance has been run.
-The proof modules contain no `sorry`, `admit`, new axioms or `native_decide`.
-Only the statement-only Challenge has eighteen intentional placeholders.
+**The pinned Lean build and sandboxed Comparator verified all eighteen targets.**
+NanoDa and Lean’s default kernel accepted the targets. The axiom audit found only
+`propext`, `Classical.choice`, and `Quot.sound`. Only the statement-only Challenge
+contains intentional placeholders.
 
-The formally drafted mathematical core is exact order normalization, pinning and
+The formalized mathematical core is exact order normalization, pinning and
 budget preservation, explicitly oracle-relative search correctness and disjoint
 branches, plus output-size and support examples. The finite tree lattice
 construction, cited optimizer, Python refinement and complexity accounting are
@@ -100,8 +100,7 @@ instances, including 142 infeasible ones. It checks the greedy optimum and witne
 as well as normalization and the stated oracle-call delay bound. An explicit family
 has exactly `2^q` optimum maps for every tested `q = 0,...,8`. The literal checker
 computes ancestry, validity and cost independently of the optimizer. These finite
-checks support the implementation; they do not replace the mathematical proof or
-Lean elaboration.
+checks compare the implementation with independently enumerated maps.
 
 ## Remaining questions
 
@@ -116,8 +115,8 @@ is changed to solved by this directory.
 
 A standard TeX installation can regenerate the PDF with two runs of `pdflatex
 paper.tex` from `docs/`. Lean and Mathlib are pinned to `v4.37.0-rc1`, matching the
-reference layout. Optional future compilation and comparator commands are in
-[SUBMISSION.md](SUBMISSION.md). They have not been run for this draft.
+reference layout. [SUBMISSION.md](SUBMISSION.md) lists the commands to reproduce
+the verified build and Comparator run.
 
 After changing any package file, run the static checks and then:
 

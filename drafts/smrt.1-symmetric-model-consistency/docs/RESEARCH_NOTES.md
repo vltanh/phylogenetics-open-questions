@@ -54,7 +54,12 @@ formalizations in this package. That boundary is stated in the paper and metadat
    clock-constrained five-class polynomial spectrum and the algebraic
    branch-optimization problem. This is different from classifying topology.
 
-4. Alonso and Alvarez, *A computation of maximum likelihood for 4-states-triplets
+4. Zhu and Yang analyze pooled-count concatenation under the clocklike JC
+   multispecies coalescent, including its large-locus error. They explicitly
+   identify the largest-count rule as prior work and discuss saturation ties.
+   [Zhu and Yang (2021)](https://doi.org/10.1093/molbev/msab009)
+
+5. Alonso and Alvarez, *A computation of maximum likelihood for 4-states-triplets
    under Jukes–Cantor and MC*, Maple Transactions 6(1), 2026.
    https://doi.org/10.5206/mt.v6i1.24152 ; primary preprint:
    https://arxiv.org/html/2601.15517v1 . This studies uniqueness of the numerical
@@ -116,6 +121,7 @@ The regeneration script checks these declaration-context requirements as well
 as the existing source correspondence. This fixes source setup without changing
 any mathematical definition, theorem statement, or paper content.
 
-This remains an **uncompiled proof draft**. The source review and exact arithmetic
-checks are not kernel validation. The supplied audit and Comparator commands
-have not been executed. The package is prepared for submission, not submitted.
+The pinned build passed all 15 original targets. Sandboxed Comparator accepted
+the independently exported modules with the shipped configuration and both Lean
+and NanoDa. The enforcing audit checked 159 declarations. The refreshed
+manuscript was built with Tectonic and rendered with Poppler.

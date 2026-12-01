@@ -26,9 +26,9 @@ theorem balanced_factor_derivatives (q s : ℝ) :
     HasDerivAt (fun h : ℝ => otherFactor q (s + h) (s - 2 * h)) (-q * s) 0 ∧
     HasDerivAt (fun h : ℝ => distinctFactor (s + h) (s - 2 * h)) 0 0 := by
   have ha : HasDerivAt (fun h : ℝ => s + h) 1 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) s).add (hasDerivAt_id (0 : ℝ))
+    convert (hasDerivAt_const (0 : ℝ) s).add (hasDerivAt_id (0 : ℝ)) using 1 <;> (first | rfl | ring)
   have hb : HasDerivAt (fun h : ℝ => s - 2 * h) (-2) 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) s).sub ((hasDerivAt_id (0 : ℝ)).const_mul 2)
+    convert (hasDerivAt_const (0 : ℝ) s).sub ((hasDerivAt_id (0 : ℝ)).const_mul 2) using 1 <;> (first | rfl | ring)
   have hx : HasDerivAt (fun h : ℝ => (s + h) ^ 2) (2 * s) 0 := by
     convert ha.pow 2 using 1 <;> ring
   have hy : HasDerivAt (fun h : ℝ => (s + h) * (s - 2 * h)) (-s) 0 := by
@@ -70,9 +70,10 @@ theorem balanced_score_derivative {q s : ℝ} (w : PatternData ℝ)
   have dB := (hd.2.1.log (by simpa using ne_of_gt h.2.1)).const_mul w.ab
   have dC := (hd.2.2.1.log (by simpa using ne_of_gt h.2.2.1)).const_mul (w.ac + w.bc)
   have dD := (hd.2.2.2.log (by simpa using ne_of_gt h.2.2.2)).const_mul w.distinct
-  convert ((dA.add dB).add dC).add dD using 1 <;>
-    simp only [score, orient, add_zero, mul_zero, sub_zero, zero_div, heq,
-      zero_mul, zero_add] <;> ring
+  convert ((dA.add dB).add dC).add dD using 1
+  · rfl
+  · simp only [add_zero, mul_zero, sub_zero, zero_div, heq, zero_add]
+    ring
 
 theorem interior_star_improves {q s : ℝ} {w : PatternData ℝ}
     (hq : 2 ≤ q) (hs : 0 < s) (hs1 : s < 1)
@@ -87,7 +88,7 @@ theorem interior_star_improves {q s : ℝ} {w : PatternData ℝ}
       positivity
     · exact hc
   let ε : ℝ := min (s / 3) ((1 - s) / 2)
-  have hε : 0 < ε := lt_min (by dsimp [ε]; positivity) (by linarith)
+  have hε : 0 < ε := lt_min (by positivity) (by linarith)
   obtain ⟨h, hh, hhε, hbetter⟩ := exists_positive_improvement hd hdpos hε
   have hhs : h < s / 3 := lt_of_lt_of_le hhε (min_le_left _ _)
   have hh1 : h < (1 - s) / 2 := lt_of_lt_of_le hhε (min_le_right _ _)
@@ -102,10 +103,10 @@ theorem saturated_improves {q : ℝ} {w : PatternData ℝ}
     (w.same + w.ab) * Real.log (1 + (q - 1) * u) +
       (w.ac + w.bc + w.distinct) * Real.log (1 - u)
   have dA : HasDerivAt (fun u : ℝ => 1 + (q - 1) * u) (q - 1) 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) 1).add
-      ((hasDerivAt_id (0 : ℝ)).const_mul (q - 1))
+    convert (hasDerivAt_const (0 : ℝ) 1).add
+      ((hasDerivAt_id (0 : ℝ)).const_mul (q - 1)) using 1 <;> (first | rfl | ring)
   have dB : HasDerivAt (fun u : ℝ => 1 - u) (-1) 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) 1).sub (hasDerivAt_id (0 : ℝ))
+    convert (hasDerivAt_const (0 : ℝ) 1).sub (hasDerivAt_id (0 : ℝ)) using 1 <;> (first | rfl | ring)
   have hd : HasDerivAt f (q * (w.same + w.ab) - mass w) 0 := by
     convert ((dA.log (by norm_num)).const_mul (w.same + w.ab)).add
       ((dB.log (by norm_num)).const_mul (w.ac + w.bc + w.distinct)) using 1 <;>

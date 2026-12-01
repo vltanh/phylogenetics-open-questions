@@ -17,7 +17,7 @@
 \newcommand{\ME}{\operatorname{ME}}
 \newcommand{\Feas}{\operatorname{Feas}}
 \title{Enumerating constrained minimum-episode location maps\newline by interval normalization}
-\author{The-Anh Vu-Le\thanks{Research draft prepared with AI assistance. The mathematical and Lean sources were reviewed at source level; Lean compilation and kernel verification have not been performed.}}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with AI assistance. The pinned Lean build and sandboxed Comparator with NanoDa verified all eighteen targets.}}
 \date{29 November 2026}
 \begin{document}
 \maketitle
@@ -26,7 +26,7 @@ A minimum-episode optimizer returns one assignment of fixed duplication events t
 \end{abstract}
 
 \section{Question and model boundary}
-The catalogue question \texttt{doyon2008.4}, repeated as \texttt{doyon2009.4}, asks for extensions of reconciliation-space exploration to multiple gene duplications~\cite{DCH08,DCH09}. Finding one minimum-episode solution is already treated in later work: Bansal and Eulenstein~\cite{BE08}, Luo et al.~\cite{Luo11}, and Paszek and G\'orecki~\cite{PG18}. We do not claim a new minimum-episode optimizer.
+Doyon, Chauve and Hamel ask how to extend reconciliation-space exploration to multiple gene duplications~\cite[Section 6]{DCH08,DCH09}. The catalogue records this as \texttt{doyon2008.4} and \texttt{doyon2009.4}. Bansal and Eulenstein~\cite{BE08}, Luo et al.~\cite{Luo11}, and Paszek and G\'orecki~\cite{PG18} give algorithms for finding a minimum-episode solution.
 
 Our output is a \emph{location map}: every fixed duplication vertex receives one species-tree vertex. Different partitions of the same vertices into episodes are not different outputs. The number of gene families and the sizes and degrees of both trees are unrestricted. Event designations, gene roots, and the species tree are fixed. Optional speciation-to-duplication changes, the distinct GD clustering rule of Fellows et al.~\cite{FHS98}, joint species-tree inference, weighted losses, continuous episode times, and uniform sampling are outside the result.
 
@@ -161,7 +161,7 @@ Czabarka, Sz\'ekely and Vision's discrete min--max theorem and greedy algorithm~
 \paragraph{Enumeration and delay.}
 Compute the original optimum $b$ once. For each prefix, pin its coordinates, normalize, compute the constrained optimum, and accept exactly when that optimum is at most $B$. Taking $B=b$ enumerates all optimal maps; any $B\geq b$ enumerates the bounded-score family. Theorem~\ref{thm:budget} makes this an exact oracle, so Theorems~\ref{thm:search} and~\ref{thm:disjoint} apply.
 
-Write $m=|D|$, $n=|V(S)|$ and let $T(m,n)$ bound one constrained optimizer call, including normalization. A depth-first iterator uses at most $1+2mn$ such calls before its first output, between consecutive outputs, or before reporting completion: between consecutive leaves it ascends at most $m$ levels and descends at most $m$, trying at most $n$ children per level. Every accepted prefix has a full output below it, so no accepted branch creates an output-free detour. The delay is therefore $O(mnT(m,n)+m)$, including writing the map. The direct implementation has $T(m,n)=O((m+n)^3)$ and polynomial workspace. Faster cited optimizers may replace this implementation once their exact interval interface is checked. The RAM bound and Python refinement are not Lean-certified resource theorems.
+Write $m=|D|$, $n=|V(S)|$ and let $T(m,n)$ bound one constrained optimizer call, including normalization. A depth-first iterator uses at most $1+2mn$ such calls before its first output, between consecutive outputs, or before reporting completion: between consecutive leaves it ascends at most $m$ levels and descends at most $m$, trying at most $n$ children per level. Every accepted prefix has a full output below it, so no accepted branch creates an output-free detour. The delay is therefore $O((1+mn)T(m,n)+m)$, including writing the map. The direct implementation has $T(m,n)=O((m+n)^3)$ and polynomial workspace. Faster cited optimizers may replace this implementation once their exact interval interface is checked. The RAM bound and Python refinement are not Lean-certified resource theorems.
 
 \paragraph{Exact supports.}
 For each event and candidate location, pin that one coordinate and ask the same budget oracle. At most $mn$ calls identify all locations that occur in any bounded-score map, without enumerating those maps. Singleton support identifies a forced placement. These are possibility supports, not posterior probabilities or counts.
@@ -187,7 +187,7 @@ For $x=0$ or $2$ the set has two members. For $x=1$ it has three. These are all 
 Thus the optimum is two and the free event's possible locations do not form an interval. Support endpoints alone cannot replace the exact prefix oracle.
 
 \section{Proof alignment, validation, and remaining work}
-The paper's ten numbered results have eighteen Lean targets. They use the same definitions and proofs, with \texttt{OracleCorrect} an explicit hypothesis in every search statement. The complete-lattice proof is deliberately broader than the tree application. The concrete tree-completion instance, published greedy optimum theorem, implementation refinement, and resource accounting are outside the formal scope. Nothing in the library asserts a compiled or unconditional graph-algorithm theorem.
+The paper's ten numbered results have eighteen Lean targets. They use the same definitions and proofs, with \texttt{OracleCorrect} an explicit hypothesis in every search statement. The complete-lattice proof is deliberately broader than the tree application. The concrete tree-completion instance, published greedy optimum theorem, implementation refinement, and resource accounting are outside the formal scope. The pinned build and sandboxed Comparator verified all eighteen targets with NanoDa and Lean’s default kernel.
 
 \begin{center}\small
 \begin{tabular}{@{}p{0.20\linewidth}p{0.72\linewidth}@{}}
@@ -203,7 +203,7 @@ Propositions 9--10 & \texttt{anchored\_surjective}, \texttt{anchored\_map\_count
 \end{tabular}
 \end{center}
 
-The independent Python checker exhaustively compares all maps within each of 972 small interval instances, including 142 infeasible ones. It checks normalization, the published greedy implementation, 1,660 budgeted output lists, 3,660 event-support sets, 1,488 pinned prefixes, and observed oracle-call delays. It also checks the exponential family through $q=8$. These finite checks are not substitutes for proof or Lean elaboration.
+The independent Python checker exhaustively compares all maps within each of 972 small interval instances, including 142 infeasible ones. It checks normalization, the published greedy implementation, 1,660 budgeted output lists, 3,660 event-support sets, 1,488 pinned prefixes, and observed oracle-call delays. It also checks the exponential family through $q=8$. The finite checks compare the Python implementation with independently enumerated maps.
 
 Exact counting and uniform sampling over all optimum location maps are not supplied by polynomial-delay enumeration. Nor is the full Doyon multiple-duplication question closed. The next formal step is to instantiate the finite tree lattice and verify the cited optimizer interface; the next algorithmic step is to study exact counts and the additional event-choice models.
 

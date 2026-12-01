@@ -49,23 +49,22 @@ The noninterval-support example checks all three possible locations.
 | Proposition 9 | `anchored_surjective`, `anchored_map_count`, `anchored_occupied_count` |
 | Proposition 10 | `optimal_support_gap` |
 
-The script `lean/scripts/sync_challenge.py` copies definitions and signatures from
-their canonical sources, regenerates both submission modules, comparator targets
-and the axiom-audit script, and offers an exact `--check` mode. All helpers are
+The script `lean/scripts/sync_challenge.py` copies exact theorem signatures from
+the proof library and imports its shared definition module. It regenerates both
+submission modules, the Comparator configuration, and the axiom-audit script. All helpers are
 inside this question directory.
 
 ## Verification levels
 
 - Mathematical arguments: written and reviewed at source level by AI agents.
-- Lean sources: reviewed at source level; no deliberate proof gaps in the library
-  or Solution. API spelling and elaboration are not validated by a compiler.
-- Static integrity: exact Challenge definitions/signatures, no Challenge import
-  from proofs, expected placeholder count, no proof admissions or new axioms,
-  target list and required artifacts.
+- Lean sources: pinned build passed. The canonical counting type gets its
+  `Fintype` instance from the existing equivalence with finite functions.
+- Static integrity: the Challenge imports the shared definition-only module.
+  All eighteen original signatures are preserved, and the proof library and
+  Solution pass the source admission scan.
 - Python implementation: independently compared with literal exhaustive search in
   972 small instances, including arbitrary nonmonotone input endpoints and pins.
 - PDF: rebuilt from LaTeX, with resolved references, and visually inspected.
-- Lean kernel, axiom closure, Comparator, NanoDa, Palomar acceptance: not run.
-
-The declarative standard-axiom allowlist is not an audited dependency result.
-Finite computational tests and text scanning do not establish theorem elaboration.
+- The pinned axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`.
+  The sandboxed Comparator checked all eighteen targets with NanoDa and Lean’s
+  default kernel. The raw PR archive matches the original 32 changed files.

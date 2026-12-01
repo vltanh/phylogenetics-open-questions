@@ -117,7 +117,7 @@ theorem spectral_certificate_favours {ι : Type} [Fintype ι]
     (hac : pairAgreement w .ac = spectralAgreement base c weight rate t)
     (hbc : pairAgreement w .bc = spectralAgreement base c weight rate t) :
     FavoursAB q w := by
-  have h := spectral_agreement_order weight rate hc hst hweight hrate hne
+  have h := spectral_agreement_order (base := base) weight rate hc hst hweight hrate hne
   apply (favours_iff_agreement q w).2
   rw [hab, hac, hbc, hmass]
   refine ⟨h.2, h.2, ?_⟩

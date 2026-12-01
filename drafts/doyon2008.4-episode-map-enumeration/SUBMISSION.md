@@ -1,8 +1,8 @@
 # Palomar submission preparation
 
-This is a **source-reviewed, uncompiled draft submission package** following the
-layout of `fischer2025-perfect.3-fixing-taxon-extremum`. It has not been submitted,
-accepted or kernel-verified.
+The pinned Lean build, axiom audit, and sandboxed Comparator with NanoDa
+passed locally for all eighteen targets. The package follows the layout of
+`fischer2025-perfect.3-fixing-taxon-extremum`.
 
 ## Submission paths
 
@@ -18,15 +18,12 @@ accepted or kernel-verified.
 | Source integrity | `manifest.sha256` |
 | Archive integrity | `submission.sha256` |
 
-The Challenge imports only Mathlib. Its definitions are copied verbatim from
-`lean/EpisodeMaps/Defs.lean`, except for the namespace `EpisodeMapsChallenge`.
-Its eighteen theorem signatures are copied from the proof library. The Solution
-uses those same signatures and imports the proof library; it does not import the
-Challenge. The local synchronization script checks all generated files exactly.
+The Challenge imports the definition-only module `EpisodeMaps.Defs`. Challenge
+and Solution use those same definitions and the original eighteen theorem signatures.
+The local synchronization script checks all generated files exactly.
 
-The comparator lists all eighteen targets and permits only `propext`, `Quot.sound`
-and `Classical.choice`; NanoDa is enabled in the configuration. This configuration
-states the intended acceptance criteria, not the result of running those tools.
+Comparator checked all eighteen targets with NanoDa and Lean’s default kernel.
+The axiom audit found only `propext`, `Quot.sound`, and `Classical.choice`.
 Only the Challenge contains intentional `sorry` placeholders.
 
 ## Checks already performed
@@ -44,10 +41,7 @@ The first command is independent finite algorithm checking. The next two perform
 static source and package checks. None compiles Lean or establishes its axiom
 closure. The recorded receipts distinguish these checks explicitly.
 
-## Optional future Lean acceptance workflow
-
-The user requested draft proof verification without requiring compilation. A future
-maintainer may run the following in a suitable Lean environment:
+## Reproduce the Lean verification
 
 ```sh
 cd lean
@@ -58,9 +52,7 @@ lake env lake comparator --config=palomar/EpisodeMaps/comparator.json
 ```
 
 Lean and Mathlib use `v4.37.0-rc1`, with the dependency manifest copied from the
-reference package. Comparator may require bubblewrap. No result from these
-commands is claimed here; any elaboration or dependency-API issues must be resolved
-before describing the submission as kernel-verified.
+reference package. The local Comparator uses bubblewrap.
 
 ## Exact mathematical boundary
 
