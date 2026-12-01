@@ -2,6 +2,26 @@
 
 Ongoing research on theoretical questions from the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) for which this project claims an answer. Draft packages collect manuscripts, Lean formalizations and independent checks. [Question catalogue](questions.tsv) · [Drafts](drafts.tsv) · [Open claimed PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+is%3Aopen+label%3AClaimed)
 
+## Cite this project
+
+If **Formal Phylogenetics** helps your research, please cite the project. This includes discovering or formulating research questions, developing ideas or conjectures, finding relevant literature, reusing proofs, Lean formalizations, algorithms, or computational evidence, and extending results from this repository. We welcome citations even when the project's contribution is inspiration rather than a result used directly.
+
+Suggested citation:
+
+> Formal Phylogenetics contributors. *Formal Phylogenetics: Theoretical Open Questions in Phylogenetics*. [Project catalogue](https://formal-phylogenetics.vltanh.me/) and [research repository](https://github.com/vltanh/phylogenetics-open-questions).
+
+GitHub's **Cite this repository** feature uses [CITATION.cff](CITATION.cff). For reproducibility, include the question ID, draft or PR URL, and commit SHA (or version, if available) for any specific result you use. Cite the original papers and relevant contributors' manuscripts separately, and distinguish conjectures, partial results, unpublished claims and verified proofs. Citation is a scholarly request, not an additional license condition.
+
+## Contribute
+
+Researchers, students and AI-assisted contributors are welcome. You can formalize a conjecture, prove or refute it, develop an algorithm, establish a partial result, locate an answer in the literature, reproduce a computation, or audit an existing claim.
+
+- [Contribution guide](CONTRIBUTING.md): question selection, package layout, evidence, attribution and review.
+- [Instructions for AI agents](AGENTS.md): a repeatable research workflow and a copyable example prompt.
+- [Question catalogue](questions.tsv) and [question directory index](questions/directories.tsv): find the exact question and existing work before starting.
+
+Submit one focused pull request per primary question, reusing its existing draft directory where possible. Both complete and well-documented partial contributions are valuable; a formalized statement alone is not a solution.
+
 ## Repository statistics
 
 The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 4:57 a.m. Central.
