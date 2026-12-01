@@ -1,7 +1,8 @@
+import Lean.Elab.Command
 import DenseQnet.Assembly
 import DenseQnet.Randomized
+import DenseQnet.Solution
 
--- Prepared source audit. Not executed; no kernel-check result is claimed.
 #print axioms DenseQnet.pairCluster_eq_minimal
 #print axioms DenseQnet.every_nonsingleton_is_pair
 #print axioms DenseQnet.hierarchy_recovered
@@ -23,3 +24,20 @@ import DenseQnet.Randomized
 #print axioms DenseQnet.trace_indistinguishable
 #print axioms DenseQnet.every_coordinate_required
 #print axioms DenseQnet.randomized_distinct_query_lower_bound
+
+open Lean Elab Command
+
+elab "#auditDenseQnet" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`DenseQnet).isPrefixOf moduleName && moduleName != `DenseQnet.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let axioms ← liftCoreM <| collectAxioms declaration
+        unless axioms.all (allowed.contains ·) do
+          throwError m!"Unexpected axioms in {declaration}: {axioms}"
+  logInfo m!"Audited {count} declarations; only the permitted standard axioms occur."
+
+#auditDenseQnet

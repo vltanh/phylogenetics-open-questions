@@ -77,7 +77,9 @@ theorem recovered_endpoint_spec (U : Finset ℕ) (pos : ℕ → ℕ) (left right
     (fun x hx => Finset.mem_toList.mp hx)
   have hcoords := endpoint_fold_coordinates pos left right U.toList
   have hb := endpoint_fold_bounds (U.toList.map pos) (pos left) (pos right) hlr
-  have hleft := congrArg Prod.fst hcoords
+  have hleft : pos (portEndpointFold pos left right U.toList).1 =
+      (endpointFold (pos left) (pos right) (U.toList.map pos)).1 :=
+    congrArg Prod.fst hcoords
   refine ⟨hmem.1, ?_⟩
   intro x hx
   have hx' : pos x ∈ U.toList.map pos :=
@@ -109,7 +111,7 @@ theorem port_rank_eq_natural (U : Finset ℕ) (pos : ℕ → ℕ) (e a : ℕ)
     have hsplit : U.filter (fun b => pos b < pos a) =
         insert e (U.filter (fun b => between (pos e) (pos b) (pos a))) := by
       ext b
-      simp only [Finset.mem_filter, Finset.mem_insert, between]
+      rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_filter]
       constructor
       · rintro ⟨hb, hba⟩
         by_cases hbe : b = e
@@ -128,7 +130,10 @@ theorem port_rank_eq_natural (U : Finset ℕ) (pos : ℕ → ℕ) (e a : ℕ)
             · have hbmin := hmin b hb
               omega⟩
     have hn : e ∉ U.filter (fun b => between (pos e) (pos b) (pos a)) := by
-      simp [between]
+      intro heBetween
+      rcases (Finset.mem_filter.mp heBetween).2 with ⟨hl, _⟩ | ⟨_, hr⟩
+      · exact (Nat.lt_irrefl (pos e)) hl
+      · exact (Nat.lt_irrefl (pos e)) hr
     simp [portRank, hae, portNaturalRank, hsplit, hn, Nat.add_comm]
 
 lemma port_natural_rank_strict (U : Finset ℕ) (pos : ℕ → ℕ) {a b : ℕ}

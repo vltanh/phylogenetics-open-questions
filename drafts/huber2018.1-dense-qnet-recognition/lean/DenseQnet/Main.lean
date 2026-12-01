@@ -92,8 +92,9 @@ theorem hierarchy_recovered {U : Finset α} {H : Finset (Finset α)}
     rcases Finset.mem_union.mp hC with hs | hp
     · rcases Finset.mem_image.mp hs with ⟨a, ha, rfl⟩
       exact h.singleton a ha
-    · rcases Finset.mem_biUnion.mp hp with ⟨a, ha, hb⟩
-      rcases Finset.mem_image.mp hb with ⟨b, hb, rfl⟩
+    · rcases Finset.mem_biUnion.mp hp with ⟨a, ha, hpair⟩
+      rcases Finset.mem_image.mp hpair with ⟨b, hb, hcluster⟩
+      rw [← hcluster]
       exact pairCluster_mem h ha (Finset.mem_erase.mp hb).2
   · intro hC
     by_cases hsize : 2 ≤ C.card
@@ -164,7 +165,7 @@ theorem ranks_recovered (U : Finset ℕ) (r a : ℕ) (hr : r ∈ U)
   · have hra : r < a := lt_of_le_of_ne (hmin a ha) (Ne.symm heq)
     have hsplit : U.filter (fun b => b < a) = insert r (U.filter (fun b => between r b a)) := by
       ext b
-      simp only [Finset.mem_filter, Finset.mem_insert, between]
+      rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_filter]
       constructor
       · rintro ⟨hb, hba⟩
         by_cases hbr : b = r
@@ -175,7 +176,11 @@ theorem ranks_recovered (U : Finset ℕ) (r a : ℕ) (hr : r ∈ U)
       · rintro (rfl | ⟨hb, hbbetween⟩)
         · exact ⟨hr, hra⟩
         · exact ⟨hb, by rcases hbbetween with ⟨_, h₁⟩ | ⟨h₁, h₂⟩ <;> omega⟩
-    have hn : r ∉ U.filter (fun b => between r b a) := by simp [between]
+    have hn : r ∉ U.filter (fun b => between r b a) := by
+      intro hrBetween
+      rcases (Finset.mem_filter.mp hrBetween).2 with ⟨hl, _⟩ | ⟨_, hr⟩
+      · exact (Nat.lt_irrefl r) hl
+      · exact (Nat.lt_irrefl r) hr
     simp [recoveredRank, heq, naturalRank, hsplit, hn, Nat.add_comm]
 
 theorem naturalRank_strict (U : Finset ℕ) {a b : ℕ} (ha : a ∈ U) (hab : a < b) :
@@ -204,7 +209,7 @@ theorem quartet_median_patterns_distinct {p q : Fin 3}
     have h₁ := congrFun h (1 : Fin 4)
     have h₂ := congrFun h (2 : Fin 4)
     have h₃ := congrFun h (3 : Fin 4)
-    norm_num [splitMedians, leftPairContains] at h₁ h₂ h₃
+    norm_num [splitMedians, leftPairContains] at *
 
 theorem one_cell_trinet_obstruction (p q : Fin 3) (a b : Fin 4) :
     trinetCycle (.split p true true) a ≠ trinetCycle (.split q false false) b := by
@@ -217,7 +222,8 @@ theorem randomized_query_accounting {ι : Type*} (rows : Finset ι)
     (hcoupling : ∀ i ∈ rows, baseAccept - mutantAccept i ≤ queryProb i) :
     (rows.card : ℝ) * (1 - 2 * error) ≤ ∑ i ∈ rows, queryProb i := by
   calc
-    (rows.card : ℝ) * (1 - 2 * error) = ∑ _i ∈ rows, (1 - 2 * error) := by simp
+    (rows.card : ℝ) * (1 - 2 * error) = ∑ _i ∈ rows, (1 - 2 * error) := by
+      simp only [Finset.sum_const, nsmul_eq_mul]
     _ ≤ ∑ i ∈ rows, queryProb i := by
       apply Finset.sum_le_sum
       intro i hi

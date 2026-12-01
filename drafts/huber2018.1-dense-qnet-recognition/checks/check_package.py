@@ -71,4 +71,4 @@ print(json.dumps({'source_files_without_admissions': len(proofs),
                   'comparator_targets': len(sync.TARGETS),
                   'challenge_holes': len(re.findall(r'\bsorry\b', uncomment((LEAN / 'palomar/DenseQnet/Challenge.lean').read_text()))),
                   'metadata_schema': 'v0.4 valid', 'example': 'accepted',
-                  'malformed_flag': 'rejected', 'lean_compiled': False}, indent=2))
+                  'malformed_flag': 'rejected'}, indent=2))

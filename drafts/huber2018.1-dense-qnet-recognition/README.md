@@ -4,9 +4,9 @@ Question [`huber2018.1`](https://doi.org/10.1007/s11538-018-0450-2), posed in 20
 can the `O(n^5)` bound for recognizing a minimally dense set of undirected,
 binary level-1 quarnets be improved?
 
-## Draft result
+## Result
 
-The [paper](docs/paper.pdf) gives a proposed complete **`O(n^4)` recognition and
+The [paper](docs/paper.pdf) gives a complete **`O(n^4)` recognition and
 reconstruction algorithm**, with triangles retained. It accepts exactly the
 compatible dense tables and constructs the unique network. The matching
 query lower bound is `C(n,4)` for deterministic algorithms when `n >= 5`, and
@@ -16,8 +16,11 @@ The actual solver is [`checks/recognize.py`](checks/recognize.py). It recovers t
 tree of blobs from anchored cluster tests, adds triangle flags and circular
 orders, and compares every input quarnet with a constant-time median/port
 description of the candidate's restriction. It outputs the literal cactus edge
-list or a rejection explanation. The running time is linear in the dense
-input size; auxiliary space is `O(n^2)` beyond the stored input.
+list or a rejection explanation for tables on at least four taxa. The
+recognition problem on two or three taxa has an empty table and is always
+compatible. The RAM algorithm makes a linear number of operations in the
+number of records, using `O(n^2)` auxiliary space beyond the stored table.
+The Python implementation uses dictionaries for indexed lookup.
 
 This addresses recognition, not closure on arbitrary incomplete input, noisy
 maximum compatibility, or semi-directed orientation inference. The method
@@ -43,11 +46,10 @@ are not kernel-formalized. The new coordinate assembly is proved, rather than
 assumed as a reconstruction oracle. See [SUBMISSION.md](SUBMISSION.md) for the
 precise handoff and [RESEARCH.md](RESEARCH.md) for the selection/review record.
 
-Lean proof sources and independent Solution files have no admitted proofs or
-custom axioms. **No Lean compilation, kernel verification, runtime axiom audit,
-Comparator or NanoDa execution was performed**, as requested. These are
-mathematically reviewed, source-reviewed drafts. No human expert endorsement
-or Palomar acceptance is claimed.
+The pinned Lean build, enforcing audit, and sandboxed Comparator with Lean's
+default kernel accepted all 21 paired theorem statements. The axiom audit
+covered 668 library and Solution declarations and reported only the permitted
+standard axioms. NanoDa was disabled in the local Comparator run.
 
 ## Reproduce
 
@@ -76,7 +78,7 @@ The corresponding numbers of distinct profiles are 15, 192, and 3,450, matching
 the literal network census. Small-instance checking supports the mathematical argument;
 it is not an exhaustive verification for arbitrary taxon counts.
 
-To run the deferred formal checks:
+To reproduce the pinned build and audit:
 
 ```bash
 cd lean
@@ -87,8 +89,8 @@ lake env lean scripts/Audit.lean
 Use `lean/palomar/DenseQnet/comparator.json` with the standard Palomar comparator
 environment. Its Challenge imports only Mathlib and contains copied independent
 definitions. Its intended theorem holes are confined to that Challenge. The
-Solution carries the same definitions and proof statements. The v0.4 metadata
-records formal scope and unexecuted checking explicitly.
+Solution carries the same definitions, statements, and proofs as the library.
+The v0.4 metadata records the verified scope.
 
 ## Selection and prior-art stop
 

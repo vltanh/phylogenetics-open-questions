@@ -5,7 +5,7 @@
 `huber2018.1` asks to improve the explicit `O(n^5)` recognition algorithm stated
 after Theorem 4 of Huber, Moulton, Semple and Wu (2018). Dense arbitrary-input
 recognition is the target; compatibility cannot be treated as an input promise.
-The proposed `O(n^4)` bound is linear in the number of four-taxon records and
+The `O(n^4)` bound is linear in the number of four-taxon records and
 is accompanied by an adversarial query lower bound, including randomized error.
 It retains all triangle flags and outputs literal cactus edges.
 
@@ -59,7 +59,9 @@ independent duplication or claimed formal validation of that package is made.
   decision trees and counts distinct trace queries; it does not assume a coupling
   inequality as its final formal theorem.
 - Independent agents reviewed the hierarchy, order, assembly and finite-query
-  proof source. Compilation and runtime axiom checks were deliberately omitted.
+  proof source. The pinned build, enforcing audit of 668 declarations and
+  sandboxed default-kernel Comparator passed. The local Comparator run
+  disabled NanoDa.
 
 ## Remaining questions
 

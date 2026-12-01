@@ -62,8 +62,31 @@ def artifacts() -> dict[Path, str]:
     footer = '\n\nend DenseQnetChallenge\n'
     solution = header + joined + footer
     challenge = header + challenge_holes(joined) + footer
-    audit = 'import DenseQnet.Assembly\nimport DenseQnet.Randomized\n\n-- Prepared source audit. Not executed; no kernel-check result is claimed.\n'
+    audit = """import Lean.Elab.Command
+import DenseQnet.Assembly
+import DenseQnet.Randomized
+import DenseQnet.Solution
+
+"""
     audit += ''.join(f'#print axioms DenseQnet.{name}\n' for name in TARGETS)
+    audit += """
+open Lean Elab Command
+
+elab "#auditDenseQnet" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`DenseQnet).isPrefixOf moduleName && moduleName != `DenseQnet.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let axioms ← liftCoreM <| collectAxioms declaration
+        unless axioms.all (allowed.contains ·) do
+          throwError m!"Unexpected axioms in {declaration}: {axioms}"
+  logInfo m!"Audited {count} declarations; only the permitted standard axioms occur."
+
+#auditDenseQnet
+"""
     return {
         ROOT / 'palomar/DenseQnet/Solution.lean': solution,
         ROOT / 'palomar/DenseQnet/Challenge.lean': challenge,

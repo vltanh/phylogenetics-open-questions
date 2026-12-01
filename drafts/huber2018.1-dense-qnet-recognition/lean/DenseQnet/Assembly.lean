@@ -312,7 +312,8 @@ theorem opposite_comparison_preserved (pos rank : ℕ → ℕ) (ports : Fin 4 �
       afterBetween pos (ports i) (ports j) (ports k) (ports l) := by
     intro i j k l
     simp only [afterBetween, hafter]
-  simp only [oppositeFromPositions, hbetween]
+  unfold oppositeFromPositions
+  rw [hbetween 0 2 1 3, hbetween 0 1 2 3]
 
 /-- Substantive inverse-composition theorem: the reconstructed decorated hierarchy
 emits exactly every supported original quartet row. -/
@@ -342,7 +343,8 @@ theorem reconstruction_serialization (U : Finset ℕ) (D : Coordinates)
         (port_at_supported U D.hierarchy v q hq i)
         (port_at_supported U D.hierarchy v q hq j)
     exact congrArg (medianDecode m D.flag) hopp
-  · simp only [medianDecode, heq, ↓reduceIte]
+  · change medianDecode m D.flag _ = medianDecode m D.flag _
+    simp only [medianDecode, heq, ↓reduceIte]
 
 /-- The recognizer checks the assembled object and compares every emitted row.
 Its observation extraction is the cited qnet-coordinate representation. -/

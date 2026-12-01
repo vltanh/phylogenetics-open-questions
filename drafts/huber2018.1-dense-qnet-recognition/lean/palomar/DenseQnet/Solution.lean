@@ -192,8 +192,9 @@ theorem hierarchy_recovered {U : Finset α} {H : Finset (Finset α)}
     rcases Finset.mem_union.mp hC with hs | hp
     · rcases Finset.mem_image.mp hs with ⟨a, ha, rfl⟩
       exact h.singleton a ha
-    · rcases Finset.mem_biUnion.mp hp with ⟨a, ha, hb⟩
-      rcases Finset.mem_image.mp hb with ⟨b, hb, rfl⟩
+    · rcases Finset.mem_biUnion.mp hp with ⟨a, ha, hpair⟩
+      rcases Finset.mem_image.mp hpair with ⟨b, hb, hcluster⟩
+      rw [← hcluster]
       exact pairCluster_mem h ha (Finset.mem_erase.mp hb).2
   · intro hC
     by_cases hsize : 2 ≤ C.card
@@ -264,7 +265,7 @@ theorem ranks_recovered (U : Finset ℕ) (r a : ℕ) (hr : r ∈ U)
   · have hra : r < a := lt_of_le_of_ne (hmin a ha) (Ne.symm heq)
     have hsplit : U.filter (fun b => b < a) = insert r (U.filter (fun b => between r b a)) := by
       ext b
-      simp only [Finset.mem_filter, Finset.mem_insert, between]
+      rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_filter]
       constructor
       · rintro ⟨hb, hba⟩
         by_cases hbr : b = r
@@ -275,7 +276,11 @@ theorem ranks_recovered (U : Finset ℕ) (r a : ℕ) (hr : r ∈ U)
       · rintro (rfl | ⟨hb, hbbetween⟩)
         · exact ⟨hr, hra⟩
         · exact ⟨hb, by rcases hbbetween with ⟨_, h₁⟩ | ⟨h₁, h₂⟩ <;> omega⟩
-    have hn : r ∉ U.filter (fun b => between r b a) := by simp [between]
+    have hn : r ∉ U.filter (fun b => between r b a) := by
+      intro hrBetween
+      rcases (Finset.mem_filter.mp hrBetween).2 with ⟨hl, _⟩ | ⟨_, hr⟩
+      · exact (Nat.lt_irrefl r) hl
+      · exact (Nat.lt_irrefl r) hr
     simp [recoveredRank, heq, naturalRank, hsplit, hn, Nat.add_comm]
 
 theorem naturalRank_strict (U : Finset ℕ) {a b : ℕ} (ha : a ∈ U) (hab : a < b) :
@@ -304,7 +309,7 @@ theorem quartet_median_patterns_distinct {p q : Fin 3}
     have h₁ := congrFun h (1 : Fin 4)
     have h₂ := congrFun h (2 : Fin 4)
     have h₃ := congrFun h (3 : Fin 4)
-    norm_num [splitMedians, leftPairContains] at h₁ h₂ h₃
+    norm_num [splitMedians, leftPairContains] at *
 
 theorem one_cell_trinet_obstruction (p q : Fin 3) (a b : Fin 4) :
     trinetCycle (.split p true true) a ≠ trinetCycle (.split q false false) b := by
@@ -317,7 +322,8 @@ theorem randomized_query_accounting {ι : Type*} (rows : Finset ι)
     (hcoupling : ∀ i ∈ rows, baseAccept - mutantAccept i ≤ queryProb i) :
     (rows.card : ℝ) * (1 - 2 * error) ≤ ∑ i ∈ rows, queryProb i := by
   calc
-    (rows.card : ℝ) * (1 - 2 * error) = ∑ _i ∈ rows, (1 - 2 * error) := by simp
+    (rows.card : ℝ) * (1 - 2 * error) = ∑ _i ∈ rows, (1 - 2 * error) := by
+      simp only [Finset.sum_const, nsmul_eq_mul]
     _ ≤ ∑ i ∈ rows, queryProb i := by
       apply Finset.sum_le_sum
       intro i hi
@@ -433,7 +439,9 @@ theorem recovered_endpoint_spec (U : Finset ℕ) (pos : ℕ → ℕ) (left right
     (fun x hx => Finset.mem_toList.mp hx)
   have hcoords := endpoint_fold_coordinates pos left right U.toList
   have hb := endpoint_fold_bounds (U.toList.map pos) (pos left) (pos right) hlr
-  have hleft := congrArg Prod.fst hcoords
+  have hleft : pos (portEndpointFold pos left right U.toList).1 =
+      (endpointFold (pos left) (pos right) (U.toList.map pos)).1 :=
+    congrArg Prod.fst hcoords
   refine ⟨hmem.1, ?_⟩
   intro x hx
   have hx' : pos x ∈ U.toList.map pos :=
@@ -465,7 +473,7 @@ theorem port_rank_eq_natural (U : Finset ℕ) (pos : ℕ → ℕ) (e a : ℕ)
     have hsplit : U.filter (fun b => pos b < pos a) =
         insert e (U.filter (fun b => between (pos e) (pos b) (pos a))) := by
       ext b
-      simp only [Finset.mem_filter, Finset.mem_insert, between]
+      rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_filter]
       constructor
       · rintro ⟨hb, hba⟩
         by_cases hbe : b = e
@@ -484,7 +492,10 @@ theorem port_rank_eq_natural (U : Finset ℕ) (pos : ℕ → ℕ) (e a : ℕ)
             · have hbmin := hmin b hb
               omega⟩
     have hn : e ∉ U.filter (fun b => between (pos e) (pos b) (pos a)) := by
-      simp [between]
+      intro heBetween
+      rcases (Finset.mem_filter.mp heBetween).2 with ⟨hl, _⟩ | ⟨_, hr⟩
+      · exact (Nat.lt_irrefl (pos e)) hl
+      · exact (Nat.lt_irrefl (pos e)) hr
     simp [portRank, hae, portNaturalRank, hsplit, hn, Nat.add_comm]
 
 lemma port_natural_rank_strict (U : Finset ℕ) (pos : ℕ → ℕ) {a b : ℕ}
@@ -876,7 +887,8 @@ theorem opposite_comparison_preserved (pos rank : ℕ → ℕ) (ports : Fin 4 �
       afterBetween pos (ports i) (ports j) (ports k) (ports l) := by
     intro i j k l
     simp only [afterBetween, hafter]
-  simp only [oppositeFromPositions, hbetween]
+  unfold oppositeFromPositions
+  rw [hbetween 0 2 1 3, hbetween 0 1 2 3]
 
 /-- Substantive inverse-composition theorem: the reconstructed decorated hierarchy
 emits exactly every supported original quartet row. -/
@@ -906,7 +918,8 @@ theorem reconstruction_serialization (U : Finset ℕ) (D : Coordinates)
         (port_at_supported U D.hierarchy v q hq i)
         (port_at_supported U D.hierarchy v q hq j)
     exact congrArg (medianDecode m D.flag) hopp
-  · simp only [medianDecode, heq, ↓reduceIte]
+  · change medianDecode m D.flag _ = medianDecode m D.flag _
+    simp only [medianDecode, heq, ↓reduceIte]
 
 /-- The recognizer checks the assembled object and compares every emitted row.
 Its observation extraction is the cited qnet-coordinate representation. -/
