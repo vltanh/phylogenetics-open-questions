@@ -1,26 +1,40 @@
 # A sharp pendant-group reduction for minimum quartet inconsistency
 
-**Literature and Claimed for `gramm2001.5`.** The catalogue already notes that low-error reconstruction implies a polynomial kernel. For every fixed positive δ the instance can be reduced to at most max(5, ⌈δk⌉) taxa using Wu, You and Lin’s result. [Original question](https://doi.org/10.1007/3-540-48194-x_23) · [Polynomial reconstruction for fixed linear error budgets](https://doi.org/10.1016/j.ipl.2006.05.013).
+**Claimed extension for `gramm2001.5`; all ten original Lean targets verified.** Certified pendant groups in a complete quartet table collapse to an exact product-weighted quotient. Keeping any `min(m,k+1)` members of a group of size `m` preserves the optimum capped at `k+1`. The cutoff is sharp for every positive `k`, including deletion of every member of the constructed group.
 
-Our deletion rule recognizes groups whose internal rooted topology and external quartet behavior can be certified even when the full input is inconsistent. Disjoint groups collapse to an exact weighted quotient with one representative each. Keeping any min(m,k+1) members of a group of size m instead gives an ordinary unweighted quartet instance. The capped optimum and a solution of optimal cost at most k are preserved. An explicit four-outside-taxon input shows that retaining only k representatives can change the answer.
+The historical kernel question already has a complete published answer: [Wu, You and Lin (2006), Theorem 2.4](https://doi.org/10.1016/j.ipl.2006.05.013) supplies exact polynomial reconstruction for every fixed linear error budget. Applying it above a parameter-dependent size cutoff gives a polynomial kernel. The full published proof was reviewed. Our additional certified-group quotient, arbitrary-member deletion and sharpness results remain unpublished **Claimed** work. Machine verification does not change that literature status.
 
-[Draft PDF](docs/paper.pdf) · [Source](docs/paper.tex) · [Prior work](docs/CREDITS.md)
+[Paper PDF](docs/paper.pdf) · [Source/model audit](docs/AUDIT.md) · [Credits](docs/CREDITS.md) · [Machine receipt](checks/kernel-verification.json)
 
-## Implementation
+| Paper result | Original Lean targets | Status |
+| --- | --- | --- |
+| Oracle to kernel | `kernel_correct` | Proved with the original explicit oracle hypothesis |
+| Candidate coverage | `recognition` | Proved from an actual certified rooted tree |
+| Exact weighted quotient | `graft_score`, `quotient_value` | Proved in both directions with concrete grafting and restriction |
+| Universal deletion and sharpness | `min_mul_cap`, `cap_product`, `cap_sum`, `deletion`, `sharp_words`, `sharp_threshold` | Proved, including arbitrary `k>0` and every deletion |
 
-`discover(V,data)` in `checks/modules.py` finds all nontrivial certified groups and their rooted trees. `reduce_once(V,data,k)` applies the first size-decreasing unweighted rule. `quotient(V,data,groups)` builds the weighted table for chosen disjoint groups. The input maps each sorted quartet of distinct integer labels to either side of its two-pair split.
+Lean is pinned to `v4.37.0-rc1`; Mathlib is pinned in the manifest to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Full build, all ten target axiom audits, the whole-library audit of **741 declarations**, and **both NanoDa and Lean default-kernel replays** pass. The solution has no admissions, custom axioms or `native_decide`; only the independent Challenge contains its ten intended placeholders. All proof dependencies use only `propext`, `Classical.choice` and `Quot.sound`.
 
-Run `python3 -B checks/verify.py`. Ten group instances matched full enumeration of the optimum. Thirty capped-optimum comparisons, three weighted quotients of disjoint groups, and the sharpness example also passed. The code implements the new rule and exact small-instance oracles. The polynomial oracle for the separate historical cutoff is supplied by the cited algorithm.
+The proof follows the paper's root-side recognition, grafting, finite averaging and capped-weight arguments. The finite sharpness classification is checked over every original five-taxon `Tree`, using a proved complete enumerator rather than assuming the list of 15 unrooted profiles. All original definition expressions and target statements are preserved; elaboration repairs and the formalization boundary are recorded in the [audit](docs/AUDIT.md).
 
-## Draft Lean
+Run the checks from this directory:
 
-The ten benchmark statements are uncompiled. Five full geometry or search obligations remain open in the Solution. The other draft proofs cover the kernel decision case split, capped multiplication, products and sums, and the finite sharpness table. No Lean build, axiom audit or kernel replay was performed.
+```sh
+python3 -B checks/verify.py
+python3 -B checks/independent_verify.py
+python3 -m pip install -r checks/requirements.txt
+python3 checks/source_audit.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+python3 ../checks/route_check.py check ../docs/paper_routes.tsv --deps .lake/route_deps.tsv
+lake env lake comparator --config=palomar/PendantKernel/comparator.json
+```
 
-| Paper | Lean statements |
-| --- | --- |
-| Theorem 1, low-error oracle to kernel | `kernel_correct` |
-| Theorem 2, candidate enumeration | `recognition` |
-| Theorem 3, exact quotient | `graft_score`, `quotient_value` |
-| Theorem 4, unweighted deletion and sharpness | `min_mul_cap`, `cap_product`, `cap_sum`, `deletion`, `sharp_words`, `sharp_threshold` |
+The independent graph/distance checker regenerates all 945 seven-taxon trees and 33,075 quartet observations. It checks all 81 private partner words, 162 exact quotients and 891 capped comparisons covering every retained subset in its small instances. These executable checks corroborate the generic Lean theorems.
 
-[Challenge](lean/palomar/PendantKernel/Challenge.lean) · [Solution](lean/palomar/PendantKernel/Solution.lean) · [Registry metadata](lean/palomar/PendantKernel/formalization.yaml)
+`checks/modules.py` implements candidate discovery, certificate checking, unweighted reduction and weighted quotient construction. The polynomial-time oracle used by the separate historical kernel is supplied by the cited literature; its runtime and the paper's recognition/reconstruction complexity are outside the original ten Lean targets. Optimizer lifting is the paper's mathematical consequence of quotient equality and attaining grafts. The original tree model represents all taxa explicitly as a rooted binary tree; quartet display is independent of the selected root edge.
+
+[Challenge](lean/palomar/PendantKernel/Challenge.lean) · [Solution](lean/palomar/PendantKernel/Solution.lean) · [Metadata](lean/palomar/PendantKernel/formalization.yaml) · [Portable archive](submission.zip)
+
+Prepared and checked with OpenAI Codex agents; no human peer review or author endorsement is claimed.

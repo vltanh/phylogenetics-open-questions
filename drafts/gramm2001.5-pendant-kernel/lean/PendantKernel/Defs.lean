@@ -1,6 +1,8 @@
 module
 public import Mathlib
 @[expose] public section
+noncomputable section
+attribute [local instance] Classical.propDecidable
 namespace PendantKernel
 
 inductive Tree where | tip (x : Nat) | fork (a b : Tree)

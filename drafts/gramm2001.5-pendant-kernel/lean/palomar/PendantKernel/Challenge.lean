@@ -1,6 +1,8 @@
 module
 public import Mathlib
 @[expose] public section
+noncomputable section
+attribute [local instance] Classical.propDecidable
 namespace PendantKernel
 
 inductive Tree where | tip (x : Nat) | fork (a b : Tree)
@@ -77,7 +79,7 @@ theorem kernel_correct (h : Nat) (oracle : Instance → Bool) (Y N I : Instance)
     (yl : yes Y) (nl : ¬yes N) (ys : Y.taxa.card≤5) (ns : N.taxa.card≤5)
     (correct : (I.budget+h-1)/h<I.taxa.card → (oracle I=true ↔ yes I)) :
     (yes (kernel h oracle Y N I) ↔ yes I) ∧
-      (kernel h oracle Y N I).taxa.card≤max 5 ((I.budget+h-1)/h) := by
+      (kernel h oracle Y N I).taxa.card ≤ max 5 ((I.budget+h-1)/h) := by
   sorry
 
 theorem recognition (V M : Finset Nat) (Q : Table) (R : PendantKernel.Tree) (wf : wellFormed V Q)
