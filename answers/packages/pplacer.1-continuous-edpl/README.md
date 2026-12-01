@@ -79,7 +79,7 @@ lake env lake comparator --config=palomar/ContinuousEDPL/comparator.json
 
 The Palomar project path is `pplacer.1-continuous-edpl/lean`. The challenge copies the definitions independently and contains only intentional statement placeholders. The solution imports the proved library and restates the challenge statements. No placeholder is permitted in the library or solution. The comparator configuration permits only `propext`, `Quot.sound`, and `Classical.choice`.
 
-The comparator requires Linux bubblewrap and a compatible `nanoda_bin` on `PATH`. The [CI workflow](../../../.github/workflows/placement-theory.yml) builds NanoDa 0.4.31 at commit `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, the revision pinned by Lean v4.37.0-rc1, using Rust 1.90.0 and its checked-in lockfile. The Palomar package is ready for submission; no submission has been made.
+The comparator requires Linux bubblewrap and a compatible `nanoda_bin` on `PATH`. The [CI workflow](https://github.com/vltanh/phylogenetics-open-questions/blob/2b251263fd852bebe337fac1150d232635b4c5f3/.github/workflows/placement-theory.yml) builds NanoDa 0.4.31 at commit `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, the revision pinned by Lean v4.37.0-rc1, using Rust 1.90.0 and its checked-in lockfile. The Palomar package is ready for submission; no submission has been made.
 
 ## Prior work and limits
 
