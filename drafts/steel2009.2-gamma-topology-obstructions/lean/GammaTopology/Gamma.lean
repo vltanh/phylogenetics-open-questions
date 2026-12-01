@@ -76,7 +76,7 @@ theorem gamma_reverseC {k l : ℝ} (p q : Quintet)
   intro i j hij
   have hxy := h (permC i) (permC j)
     (fun heq => hij (permC_involutive.injective heq))
-  simpa only [permC_involutive] using hxy.symm
+  simpa only [permC_involutive i, permC_involutive j] using hxy.symm
 
 /-- Both forbidden pairs are impossible for every pair of distinct positive Gamma shapes. -/
 theorem no_gamma_pair (p q : Quintet) {k l : ℝ} (hk : 0 < k) (hl : 0 < l)
@@ -161,9 +161,9 @@ theorem pair_row_sum {S : Type*} [Fintype S] [DecidableEq S]
   have hp : (∑ t, π s * π t) = π s := by
     rw [← Finset.mul_sum, hπ, mul_one]
   have hd : (∑ t : S, (if s = t then (1 : ℝ) else 0) * π s) = π s := by simp
-  simp only [pairEntry, Finset.sum_add_distrib, Finset.sum_mul, Finset.sum_sub_distrib]
-  rw [hp]
-  simp
+  unfold pairEntry
+  rw [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_sub_distrib, hd, hp]
+  ring
 
 /-- Allowing unknown stationary frequencies does not enlarge any full-matrix equality class. -/
 theorem stationary_frequencies_identified {S : Type*} [Fintype S] [DecidableEq S]

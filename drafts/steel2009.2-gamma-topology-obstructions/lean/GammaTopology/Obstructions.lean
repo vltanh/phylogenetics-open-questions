@@ -83,20 +83,20 @@ theorem no_typeC {f : ℝ → ℝ} (hf : StrictConvexOn ℝ (Set.Ici 0) f)
   have h23 := h 2 3 (by decide)
   have h24 := h 2 4 (by decide)
   simp [Quintet.dist, permC] at h01 h02 h03 h04 h12 h13 h14 h23 h24
-  have h₁ : f (p.a+p.x+p.y+p.d)+f(p.b+p.x+p.y+p.e) <
-      f(p.a+p.x+p.y+p.e)+f(p.b+p.x+p.y+p.d) := by linarith [q.hx, q.hy]
-  have h₂ : f (p.a+p.x+p.c)+f(p.b+p.x+p.y+p.e) <
-      f(p.a+p.x+p.y+p.e)+f(p.b+p.x+p.c) := by linarith [q.hy]
-  have h₃ : f (p.b+p.x+p.y+p.e)+f(p.c+p.y+p.d) <
-      f(p.b+p.x+p.y+p.d)+f(p.c+p.y+p.e) := by linarith [q.hy]
-  have h₄ : f (p.a+p.x+p.y+p.d)+f(p.c+p.y+p.e) <
-      f(p.a+p.x+p.y+p.e)+f(p.c+p.y+p.d) := by linarith [q.hx]
-  have h₅ : f (p.a+p.x+p.y+p.d)+f(p.b+p.x+p.c) <
-      f(p.a+p.x+p.c)+f(p.b+p.x+p.y+p.d) := by linarith [q.hx]
-  have eq₁ : f(p.a+p.b)+f(p.c+p.y+p.e) =
-      f(p.a+p.x+p.y+p.e)+f(p.b+p.x+p.c) := by linarith
-  have eq₂ : f(p.a+p.b)+f(p.c+p.y+p.d) =
-      f(p.b+p.x+p.y+p.d)+f(p.a+p.x+p.c) := by linarith
+  have h₁ : f (p.a+p.x+p.y+p.d)+f (p.b+p.x+p.y+p.e) <
+      f (p.a+p.x+p.y+p.e)+f (p.b+p.x+p.y+p.d) := by linarith [q.hx, q.hy]
+  have h₂ : f (p.a+p.x+p.c)+f (p.b+p.x+p.y+p.e) <
+      f (p.a+p.x+p.y+p.e)+f (p.b+p.x+p.c) := by linarith [q.hy]
+  have h₃ : f (p.b+p.x+p.y+p.e)+f (p.c+p.y+p.d) <
+      f (p.b+p.x+p.y+p.d)+f (p.c+p.y+p.e) := by linarith [q.hy]
+  have h₄ : f (p.a+p.x+p.y+p.d)+f (p.c+p.y+p.e) <
+      f (p.a+p.x+p.y+p.e)+f (p.c+p.y+p.d) := by linarith [q.hx]
+  have h₅ : f (p.a+p.x+p.y+p.d)+f (p.b+p.x+p.c) <
+      f (p.a+p.x+p.c)+f (p.b+p.x+p.y+p.d) := by linarith [q.hx]
+  have eq₁ : f (p.a+p.b)+f (p.c+p.y+p.e) =
+      f (p.a+p.x+p.y+p.e)+f (p.b+p.x+p.c) := by linarith
+  have eq₂ : f (p.a+p.b)+f (p.c+p.y+p.d) =
+      f (p.b+p.x+p.y+p.d)+f (p.a+p.x+p.c) := by linarith
   have orders := (rectangle_reverse_iff hf p.ha p.hb
     (add_pos (add_pos p.hx p.hy) p.hd) (add_pos (add_pos p.hx p.hy) p.he)).mp
     (by simpa only [add_assoc] using h₁)

@@ -2,11 +2,11 @@
 
 ## Why this question
 
-`steel2009.2` is an explicit 2009 topological question, with no draft listed in the consulted catalogue and no existing question directory or overlapping PR found by the coordinating agent. It has a direct, broad yes/no objective. Gamma identifiability questions already treated in `allman2008-gamma.3-pairwise-rate-calibration` were excluded. In particular, this work does not repeat recovery of Gamma shape from multiple eigenvalues or triplewise data.
+`steel2009.2` is an explicit 2009 topological question, with no draft listed in the consulted catalogue and no existing question directory or overlapping PR found by the coordinating agent. It has a direct, broad yes/no objective. Gamma identifiability questions already treated in `allman2008-gamma.3-pairwise-rate-calibration` were excluded. The related repository package also proves almost-everywhere uniqueness of Gamma shape from nine pair similarities with three fixed anchors. The result here excludes two prescribed topology pairs at every positive edge assignment, including exceptional parameter values outside a generic identifiability theorem.
 
-## Primary sources checked, 29 November 2026
+## Primary sources checked, 29–30 November 2026
 
-1. Mike Steel, *A basic limitation on inferring phylogenies by pairwise sequence comparisons*, JTB 256 (2009), 467–472, DOI https://doi.org/10.1016/j.jtbi.2008.10.010. Author PDF: https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/basic.pdf. Equation (7), Theorem 3.1, Lemma 3.3 and final Section 4 question checked directly.
+1. Mike Steel, *A basic limitation on inferring phylogenies by pairwise sequence comparisons*, JTB 256 (2009), 467–472, DOI https://doi.org/10.1016/j.jtbi.2008.10.010. Author PDF: https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/basic.pdf. The check used Equation (7), Theorem 3.1, Lemma 3.3 and the final question in Section 4 on journal p. 472.
 2. Matsen, Mossel, Steel, *Mixed-up Trees: the Structure of Phylogenetic Mixtures*, BMB 70 (2008), 1115–1139, DOI https://doi.org/10.1007/s11538-007-9293-y. Author PDF: https://matsen.fhcrc.org/papers/matsen2008mixed.pdf. Lemma 37 supplies the elementary five-leaf pair orbit classification. Corollary 40 and Theorem 31 concern a different relation: full-distribution two-class CFN mixture mimicry. We do not claim their topological classification as new and do not assume it proves the Gamma pairwise result.
 
 Searches included the exact Steel paper title, Gamma pairwise arbitrary topology, tree-metric power transformations, and the final question's formulation. No primary source resolving this Gamma arbitrary-topology question was found in this search. This is a bounded literature check, not proof of publication priority.

@@ -8,11 +8,11 @@
 \newcommand{\A}{\mathcal A}
 \title{Five-taxon obstructions to Gamma pairwise mimicry}
 \author{The-Anh Vu-Le}
-\date{Research draft, 29 November 2026}
+\date{Research draft, 30 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Steel proved that, for any two distinct positive Gamma shape parameters and any binary phylogenetic tree, suitably chosen positive branch lengths make that tree indistinguishable by pairwise sequence comparisons from a nearest-neighbor interchange. He asked whether the alternative topology could be arbitrary. We give a negative answer. On five leaves, two explicit pairs of topologies cannot have matching pairwise distributions for any positive branch lengths or any distinct positive shapes. These are exactly the two relabeling classes of pairs with no shared cherry. The obstruction holds more generally for every strictly increasing, strictly convex coordinatewise transformation of positive tree distances, and persists in every larger pair containing either five-leaf restriction. We supply explicit path-sum definitions, a source-reviewed Lean draft and independent finite checks. Lean compilation and kernel verification have not been performed.
+Steel proved that, for any two distinct positive Gamma shape parameters and any binary phylogenetic tree, suitably chosen positive branch lengths make that tree indistinguishable by pairwise sequence comparisons from a nearest-neighbor interchange. He asked whether the alternative topology could be arbitrary. We give a negative answer. On five leaves, two explicit pairs of topologies cannot have matching pairwise distributions for any positive branch lengths or any distinct positive shapes. These are exactly the two relabeling classes of pairs with no shared cherry. The obstruction holds more generally for every strictly increasing, strictly convex coordinatewise transformation of positive tree distances, and persists in every larger pair containing either five-leaf restriction. We supply explicit path-sum definitions, a Lean formalization checked in both Lean and NanoDa, and independent finite checks.
 \end{abstract}
 
 \section{Question and scope}
@@ -169,7 +169,7 @@ Substitute $u=v_i,w=v_j$ and apply Theorem~\ref{thm:main} in normalized coordina
 For ordinary phylogenetic trees this gives the expected restriction test. The standard restriction operation preserves distances on retained leaves and sums the positive lengths of suppressed degree-two paths. Thus any pair with a forbidden five-leaf restriction fails the test. Adding leaves on positive subdivided edges while retaining the original five leaves gives such examples for every $n\ge5$. These graph conventions and the elementary attachment construction are background applications; the formal hereditary statement is exactly the ambient distance-data assertion above, without a separate graph library.
 
 \section{Verification and remaining questions}
-The definitions in \texttt{lean/GammaTopology/Defs.lean} are the seven-edge path-sum formulas \eqref{eq:dist}, the two explicit leaf relabelings, and the model formula \eqref{eq:prob}. The proofs contain no admitted propositions or added axioms. They are uncompiled drafts reviewed against the paper and local Mathlib source. The exact scalar and finite checks in \texttt{checks/verify.py} supplement the proof review; they do not establish analytic inequalities by numerical sampling.
+The definitions in \texttt{lean/GammaTopology/Defs.lean} are the seven-edge path-sum formulas \eqref{eq:dist}, the two explicit leaf relabelings, and the model formula \eqref{eq:prob}. The pinned build and axiom audits passed for all seventeen targets. Their dependencies are the standard axioms of propositional extensionality, quotient soundness and classical choice. The exact scalar and finite checks in \texttt{checks/verify.py} supplement the proof review; they do not establish analytic inequalities by numerical sampling.
 
 \begin{center}\small
 \begin{tabular}{ll}\toprule
@@ -185,7 +185,7 @@ Corollary~\ref{cor:hered} & \texttt{hereditary\_obstruction}\\\bottomrule
 \end{tabular}
 \end{center}
 
-The stochastic integration yielding Steel's published formula, the standard graph-to-path-sum convention, the cited NNI existence construction, and the elementary extension by adding leaves are mathematical background, not new Lean targets. Palomar contains separate canonical definitions, Challenge holes and a matching Solution. No kernel check, comparator execution, external submission or acceptance is claimed.
+The stochastic integration yielding Steel's published formula, the standard graph-to-path-sum convention, the cited NNI existence construction, and the elementary extension by adding leaves are mathematical background, not new Lean targets. The independent Challenge fixes the canonical model definitions and leaves the seventeen target proofs open. The shipped Comparator accepted all seventeen Solution targets in NanoDa and the default Lean kernel.
 
 A classification for arbitrary pairs on more than five leaves remains open here. In particular, passing every five-leaf obstruction test is not asserted sufficient: several separated NNI changes can evade a five-leaf witness. A related prospective obstruction is that a shared split cannot have unequal root-to-leaf distances on both sides under a strictly convex transformation; its full combinatorial consequences require additional work. We retain this as a research direction, not a theorem of the present draft.
 

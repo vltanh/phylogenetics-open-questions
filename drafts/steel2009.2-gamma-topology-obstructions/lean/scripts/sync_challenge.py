@@ -47,9 +47,7 @@ def outputs():
         'challenge_module':'GammaTopology.Challenge',
         'solution_module':'GammaTopology.Solution',
         'theorem_names':['GammaTopologyChallenge.'+name for name in TARGETS],
-        'definition_names':['GammaTopology.'+n for n in [
-            'Quintet.dist','permB','permC','Matches','gammaCorr','GammaMatches','pairEntry',
-            'revLeaf','swapB','Quintet.reverse','Quintet.normalize','RawGammaMatches','PairwiseMatches']],
+        'definition_names': [],
         'permitted_axioms':['propext','Quot.sound','Classical.choice'],
         'enable_nanoda':True,
     }
@@ -65,8 +63,7 @@ def main():
         else:
             path.write_text(text)
     print(json.dumps({'status':'passed','targets':len(TARGETS),
-                      'canonical_definitions':'exact source copy','signatures':'exact source copy',
-                      'lean_compilation':'not run'}))
+                      'canonical_definitions':'exact source copy','signatures':'exact source copy'}))
 
 if __name__ == '__main__':
     main()

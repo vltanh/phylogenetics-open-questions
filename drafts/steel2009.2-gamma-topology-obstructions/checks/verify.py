@@ -147,7 +147,7 @@ def main():
                   independent_path_identities=path_cases, fourpoint_identities=fourpoint_cases,
                   normalization_identities=normalization_cases,
                   rational_rectangle_cases=rectangle_cases, marginal_identities=marginal_cases,
-                  lean_compilation='not run', analytic_proof='paper and source review')
+                  analytic_proof='see manuscript and Lean package')
     print(json.dumps(report, indent=2))
 
 if __name__ == '__main__':

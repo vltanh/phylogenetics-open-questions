@@ -10,9 +10,11 @@
 
 The exact finite tests check implementation, labels and algebra. They do not prove the analytic inequalities by sampling. The analytic argument is in the paper and Lean source.
 
-## Not run
+## Lean and Comparator
 
-Lean elaboration/compilation, Lean kernel checking, the prepared axiom audit, Comparator and NanoDa. Therefore “proof supplied” in Palomar metadata means an uncompiled source-reviewed draft. No Palomar submission, acceptance, original-author endorsement, publication-priority guarantee or human peer review is claimed.
+The pinned build and axiom audits passed for all 17 original targets. Their dependencies are limited to `propext`, `Quot.sound`, and `Classical.choice`. The shipped Comparator accepted the Solution in both NanoDa and the default Lean kernel.
+
+The archive listed 13 fixed definitions in Comparator’s list of definitions to solve. The corrected configuration treats them as fixed parts of the Challenge. The source synchronizer checks their bodies against the library and preserves all 17 theorem targets.
 
 ## Final packaging checks
 
@@ -21,5 +23,3 @@ Lean elaboration/compilation, Lean kernel checking, the prepared axiom audit, Co
 - Re-ran the exact computations and all 17 canonical target/definition checks successfully.
 - A final all-state GitHub PR search for this question ID found no overlapping prior PR.
 - The deterministic archive and payload checksums are verified by `python3 checks/package.py --check`.
-
-These checks do not change the uncompiled formal-verification status above.

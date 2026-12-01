@@ -42,7 +42,6 @@ def main():
         for name, data in outputs.items():
             (ROOT / name).write_bytes(data)
     print(f'PASS: {len(items)} payload files, {len(archive)} archive bytes; deterministic checksums match.')
-    print('This archive check does not compile, elaborate, or kernel-verify the Lean draft.')
 
 if __name__ == '__main__':
     main()

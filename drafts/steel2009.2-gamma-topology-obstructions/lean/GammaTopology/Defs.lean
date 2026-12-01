@@ -48,7 +48,7 @@ def Matches (f : ℝ → ℝ) (p q : Quintet) (σ : Fin 5 → Fin 5) : Prop :=
   ∀ i j : Fin 5, i ≠ j → f (p.dist i j) = q.dist (σ i) (σ j)
 
 /-- Correlation factor in an equal-input Gamma model in normalized distance coordinates. -/
-def gammaCorr (k t : ℝ) : ℝ := Real.exp (-k * Real.log t)
+noncomputable def gammaCorr (k t : ℝ) : ℝ := Real.exp (-k * Real.log t)
 
 /-- Equal pairwise correlations for two normalized positive quintet metrics. -/
 def GammaMatches (k l : ℝ) (p q : Quintet) (σ : Fin 5 → Fin 5) : Prop :=
@@ -71,7 +71,7 @@ def swapB (i : Fin 5) : Fin 5 :=
 def Quintet.reverse (p : Quintet) : Quintet :=
   ⟨p.e, p.d, p.c, p.b, p.a, p.y, p.x, p.he, p.hd, p.hc, p.hb, p.ha, p.hy, p.hx⟩
 
-def Quintet.normalize (p : Quintet) (k g : ℝ) (hk : 0 < k) (hg : 0 < g) : Quintet :=
+noncomputable def Quintet.normalize (p : Quintet) (k g : ℝ) (hk : 0 < k) (hg : 0 < g) : Quintet :=
   ⟨1/2 + p.a/(k*g), 1/2 + p.b/(k*g), 1/2 + p.c/(k*g),
     1/2 + p.d/(k*g), 1/2 + p.e/(k*g), p.x/(k*g), p.y/(k*g),
     add_pos (by norm_num) (div_pos p.ha (mul_pos hk hg)),
