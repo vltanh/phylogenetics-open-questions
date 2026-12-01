@@ -2,9 +2,61 @@
 
 Research drafts on the questions that the papers of the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) pose. Drafts document the scope of their manuscripts, Lean formalizations and independent checks. [Questions](questions.tsv) · [Drafts](drafts.tsv)
 
+## Repository statistics
+
+The catalogue and build figures come from `main` at `c586c309`. GitHub PR states and labels were checked on November 30, 2026 at 8:45 p.m. Central.
+
+### Questions on `main`
+
+| Catalogue status | Questions | With references in `works` |
+| --- | ---: | ---: |
+| Open | 5,337 | 0 |
+| Partial | 715 | 560 |
+| Claimed | 230 | 58 |
+| Solved | 316 | 278 |
+| **Total** | **6,598** | **896** |
+
+The catalogue covers **1,691 source papers** in 9 subject hubs and 53 topic families. It records 2,197 open problems and 4,401 further-work proposals. Across both groups, 4,527 questions are theoretical and 2,071 are experimental. All 6,052 open or partial questions have a directory. Of those, 462 use a dedicated research directory and 5,590 have a catalogue page. The `works` column includes publications and preprints for both full and partial results. [Question list](questions.tsv) · [Question directory index](questions/directories.tsv)
+
+### Draft packages and Lean on `main`
+
+| Draft review | Packages |
+| --- | ---: |
+| Verified | 264 |
+| Partial | 163 |
+| Build pending | 308 |
+| Source-reviewed (uncompiled) | 4 |
+| Draft (uncompiled) | 3 |
+| Draft | 2 |
+| **Total** | **744** |
+
+| Latest recorded Lean check | Lake projects |
+| --- | ---: |
+| Passed build and target axiom audit | 373 |
+| Passed build | 63 |
+| Compilation failed | 262 |
+| Timed out | 18 |
+| Not yet run | 37 |
+| **Total** | **753** |
+
+The question catalogue links to drafts for 767 questions, and a question can have multiple packages. The build inventory records **436 passing projects** based on the latest recorded check. [Draft list](drafts.tsv) · [Lean build inventory](research/pull-requests/lean-build-audit.tsv)
+
+### GitHub pull requests
+
+| GitHub label | Open | Merged | Closed without merge | Total on GitHub | Current revision indexed on `main` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `Claimed` | 62 | 145 | 7 | 214 | 211 |
+| `Partial` | 356 | 2 | 0 | 358 | 358 |
+| `Literature` | 18 | 29 | 3 | 50 | 48 |
+| `Duplicated` | 0 | 4 | 7 | 11 | 11 |
+| No label | 0 | 2 | 0 | 2 | 2 |
+| **All distinct PRs** | **418** | **149** | **7** | **574** | **570** |
+
+A PR can have several labels. The `Literature` label on the 48 indexed PRs maps to 40 distinct catalogue questions. Of the 418 open PRs, 353 are marked as drafts on GitHub. The PR index on `main` records the current revision of 414 open PRs, all 149 merged PRs, and all 7 PRs closed without merge. Four open PRs were pending intake at the time of this snapshot. The numbered source archive holds 20,192 files. [GitHub pull requests](https://github.com/vltanh/phylogenetics-open-questions/pulls) · [PR index on `main`](research/pull-requests/pull-requests.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
+
 ## The questions
 
-The [question list](questions.tsv) gives every question the catalogue's papers pose, as their authors state them: the open problems a paper leaves and the further work it proposes, each read from the paper. A question is named by its paper's catalogue id and its place among that paper's questions, so `fischer2025-perfect.3` is the third question of Fischer et al. (2025). Each row gives the paper (hub, family, title, authors, year and link), whether the question is an open problem or further work, whether it is theoretical or experimental, the question and where the paper poses it, and what has become of it. A question is solved when a later published work settles it, claimed when a preprint or a draft here settles it, and partial when a case, a bound or a weaker form is settled; the row then says what is known and names the works that show it.
+The [question list](questions.tsv) gives every question the catalogue's papers pose, as their authors state them: the open problems a paper leaves and the further work it proposes, each read from the paper. A question is named by its paper's catalogue id and its place among that paper's questions, so `fischer2025-perfect.3` is the third question of Fischer et al. (2025). Each row gives the paper (hub, family, title, authors, year and link), whether the question is an open problem or further work, whether it is theoretical or experimental, the question and where the paper poses it, and what has become of it. `Solved` indicates that the catalogue accepts a complete answer from the literature or a verified draft. `Claimed` records a proposed complete answer. `Partial` records a case, bound or weaker form of the result. The row records what is known and links to supporting work when available.
 
 The [question directory index](questions/directories.tsv) gives the repository
 path for each open or partially answered question. A question with a dedicated
