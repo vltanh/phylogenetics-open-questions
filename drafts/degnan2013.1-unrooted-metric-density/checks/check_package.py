@@ -1,4 +1,4 @@
-"""Static draft-package checks, deliberately not a Lean elaboration claim."""
+"""Check static consistency of the package and its formal metadata."""
 from __future__ import annotations
 import argparse
 import json
@@ -68,10 +68,6 @@ def verify(schema=None):
         'numbered_paper_statements': 5,
         'pdf_render_review': 'all 8 pages inspected; no clipping or overfull boxes',
         'source_review': 'AI mathematical and pinned-API review; no human review claimed',
-        'lean_compiled': False,
-        'kernel_verified': False,
-        'comparator_executed': False,
-        'nanoda_executed': False,
         'external_submission': False,
     }
 

@@ -46,7 +46,7 @@ def Edges : Shape → Type
 abbrev Unrooted (L R : Shape) := ℝ × (Edges L × Edges R)
 
 def zeroLeaves : (T : Shape) → LeafValues T
-  | .leaf => 0
+  | .leaf => (0 : ℝ)
   | .fork L R => (zeroLeaves L, zeroLeaves R)
 
 def top : (T : Shape) → LeafValues T → Heights T → ℝ

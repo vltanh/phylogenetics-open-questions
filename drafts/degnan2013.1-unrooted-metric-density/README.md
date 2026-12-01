@@ -2,7 +2,7 @@
 
 **Question:** [`degnan2013.1`](../../questions.tsv), from Degnan (2013), introduction p. 574.
 **Status:** partial progress; research draft.
-**Verification:** source review and exact computational checks; Lean compilation and kernel verification have not been run.
+**Verification:** pinned Lean build, axiom audit, Lean and NanoDa Comparator checks, and exact computational checks.
 
 ## Result and model
 
@@ -33,7 +33,7 @@ The open question is from [Degnan (2013)](https://doi.org/10.1093/sysbio/syt023)
 | `lean/UnrootedDensity/Geometry.lean` | Actual tree codec, dimensions, calibration, square completion, pivot products and column scaling |
 | `lean/UnrootedDensity/Measure.lean` | Measurability and actual Mathlib measure equalities for density transfer |
 | `lean/palomar/UnrootedDensity/` | Challenge, Solution, comparator and v0.4 metadata |
-| `lean/scripts/Audit.lean` | Axiom-audit commands supplied for a future Lean run |
+| `lean/scripts/Audit.lean` | Axiom-audit commands for the 30 library targets |
 | `checks/density.py` | Exact-rational species-model and metric-density prototype |
 | `checks/verify.py`, `checks/results.json` | Independent exact computational evidence |
 | `checks/check_package.py`, `checks/package-results.json` | Static signatures, imports, metadata and source-placeholder checks |
@@ -47,13 +47,13 @@ The open question is from [Degnan (2013)](https://doi.org/10.1093/sysbio/syt023)
 | Proposition 4 | Arbitrary finite matrix column-rate determinant identity and positive scalar factors |
 | Theorem 5 | Equality of pushforward measures for any measurable density, specialized to the actual tree chart, plus finite sums |
 
-Thirty Challenge/Solution statements have identical signatures and map to these statements. Challenge imports only the canonical definitions. Its thirty intentional `sorry` placeholders are absent from the library and Solution; the Solution imports the proved source drafts. The comparator requests the usual `propext`, `Quot.sound`, and `Classical.choice` dependency allowance. This is a configuration, not an executed axiom audit.
+The 30 Challenge/Solution targets passed the shipped Comparator with Lean and NanoDa. Challenge imports only the canonical definitions. The library and Solution dependencies pass the axiom audit with `propext`, `Quot.sound`, and `Classical.choice` as the only permitted axioms.
 
 ### Exact formalization boundary
 
 The paper proves the arbitrary-tree Gram interpretation of its energy decomposition by determinant-one shears. The Lean draft proves the actual tree-energy identity and pivot products, but does **not** yet construct the arbitrary-shape shear matrix and identify its `Matrix.det` with the root-suppression factor. The geometric area formula and the rooted MSC stochastic construction are cited mathematical inputs, not reconstructed Lean proofs. The Python graph implementation is not formally refined. The genuine formal density theorem is a measure equality; its hypotheses do not contain the density conclusion.
 
-Accordingly, neither the full MSC Hausdorff-density conclusion nor the present Lean source is described as kernel verified. Source review, finite checks, and future elaboration are distinct verification levels. Lean compilation, an executed axiom audit, Comparator, NanoDa, independent human proof review, original-author endorsement, and external submission have not been performed.
+The kernel checks cover the tree-chart identities and measure transfer. The manuscript supplies the geometric identification of its normalization and cites the rooted MSC construction and area formula.
 
 ## Reproduce
 
@@ -79,13 +79,15 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-Optional future formal verification, which was not run for this draft:
+Reproduce the pinned build, axiom audit, and kernel checks.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+export PATH="$(lean --print-prefix)/bin:$PATH"
+lake env lake comparator --config=palomar/UnrootedDensity/comparator.json
 ```
 
 The pinned environment is Lean/Mathlib `v4.37.0-rc1`. Challenge and Solution deliberately redeclare the same public names in separate modules and must not be imported together in an audit file.

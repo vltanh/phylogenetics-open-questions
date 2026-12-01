@@ -3,6 +3,7 @@ import UnrootedDensity.Main
 namespace UnrootedDensityChallenge
 noncomputable section
 open UnrootedDensity MeasureTheory
+open scoped ENNReal
 
 theorem node_leaf_count (T : Shape) : nodeCount T + 1 = leafCount T := by
   exact UnrootedDensity.node_leaf_count T
@@ -123,10 +124,10 @@ theorem chart_density {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (F : X → Y) (B : Y → X) (f J : X → ℝ≥0∞)
     (hF : Measurable F) (hB : Measurable B) (hf : Measurable f) (hJ : Measurable J)
     (hBF : Function.LeftInverse B F)
-    (hJ0 : ∀ x, J x ≠ 0) (hJ∞ : ∀ x, J x ≠ ∞) :
+    (hJ0 : ∀ x, J x ≠ 0) (hJTop : ∀ x, J x ≠ ∞) :
     ((μ.withDensity J).map F).withDensity (fun y => f (B y) / J (B y)) =
       (μ.withDensity f).map F := by
-  exact UnrootedDensity.chart_density μ F B f J hF hB hf hJ hBF hJ0 hJ∞
+  exact UnrootedDensity.chart_density μ F B f J hF hB hf hJ hBF hJ0 hJTop
 
 theorem tree_chart_density (L R : Shape) (a : LeafValues (.fork L R))
     (r c : Heights (.fork L R)) (hr : PositiveRates (.fork L R) r)
@@ -144,11 +145,11 @@ theorem finite_chart_sum {I X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (hF : ∀ i ∈ s, Measurable (F i)) (hB : ∀ i ∈ s, Measurable (B i))
     (hf : ∀ i ∈ s, Measurable (f i)) (hJ : ∀ i ∈ s, Measurable (J i))
     (hBF : ∀ i ∈ s, Function.LeftInverse (B i) (F i))
-    (hJ0 : ∀ i ∈ s, ∀ x, J i x ≠ 0) (hJ∞ : ∀ i ∈ s, ∀ x, J i x ≠ ∞) :
+    (hJ0 : ∀ i ∈ s, ∀ x, J i x ≠ 0) (hJTop : ∀ i ∈ s, ∀ x, J i x ≠ ∞) :
     (∑ i ∈ s, (((μ i).withDensity (J i)).map (F i)).withDensity
         (fun y => f i (B i y) / J i (B i y))) =
       ∑ i ∈ s, ((μ i).withDensity (f i)).map (F i) := by
-  exact UnrootedDensity.finite_chart_sum s μ F B f J hF hB hf hJ hBF hJ0 hJ∞
+  exact UnrootedDensity.finite_chart_sum s μ F B f J hF hB hf hJ hBF hJ0 hJTop
 
 end
 end UnrootedDensityChallenge

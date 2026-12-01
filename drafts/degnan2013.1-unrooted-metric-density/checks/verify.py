@@ -238,8 +238,6 @@ def main():
         "independent_event_hazard_comparisons": recovered,
         "integrated_rate_finite_difference_gram_checks": derivatives,
         "three_tip_density_normalizations": normalized,
-        "lean_compiled": False,
-        "kernel_verified": False,
     }
     path = Path(__file__).with_name("results.json")
     path.write_text(json.dumps(result, indent=2) + "\n")

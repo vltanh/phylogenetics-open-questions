@@ -3,10 +3,13 @@ import UnrootedDensity.Geometry
 namespace UnrootedDensity
 noncomputable section
 open MeasureTheory
+open scoped ENNReal
 
 @[fun_prop] theorem measurable_top (T : Shape) (a : LeafValues T) :
     Measurable (top T a) := by
-  cases T <;> simp only [top] <;> fun_prop
+  cases T with
+  | leaf => exact measurable_const
+  | fork L R => exact measurable_fst
 
 @[fun_prop] theorem measurable_encode (T : Shape) (a : LeafValues T) :
     Measurable (encode T a) := by
@@ -88,7 +91,7 @@ theorem chart_density {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (F : X → Y) (B : Y → X) (f J : X → ℝ≥0∞)
     (hF : Measurable F) (hB : Measurable B) (hf : Measurable f) (hJ : Measurable J)
     (hBF : Function.LeftInverse B F)
-    (hJ0 : ∀ x, J x ≠ 0) (hJ∞ : ∀ x, J x ≠ ∞) :
+    (hJ0 : ∀ x, J x ≠ 0) (hJTop : ∀ x, J x ≠ ∞) :
     ((μ.withDensity J).map F).withDensity (fun y => f (B y) / J (B y)) =
       (μ.withDensity f).map F := by
   have hg : Measurable (fun y => f (B y) / J (B y)) :=
@@ -102,7 +105,7 @@ theorem chart_density {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
       J x * (f x / J x) = f x * (J x * (J x)⁻¹) := by
         rw [div_eq_mul_inv]
         ac_rfl
-      _ = f x := by rw [ENNReal.mul_inv_cancel (hJ0 x) (hJ∞ x), mul_one]
+      _ = f x := by rw [ENNReal.mul_inv_cancel (hJ0 x) (hJTop x), mul_one]
   rw [hw]
 
 /-- The exact cell-wise density identity for the actual rate-scaled,
@@ -139,14 +142,14 @@ theorem finite_chart_sum {I X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (hF : ∀ i ∈ s, Measurable (F i)) (hB : ∀ i ∈ s, Measurable (B i))
     (hf : ∀ i ∈ s, Measurable (f i)) (hJ : ∀ i ∈ s, Measurable (J i))
     (hBF : ∀ i ∈ s, Function.LeftInverse (B i) (F i))
-    (hJ0 : ∀ i ∈ s, ∀ x, J i x ≠ 0) (hJ∞ : ∀ i ∈ s, ∀ x, J i x ≠ ∞) :
+    (hJ0 : ∀ i ∈ s, ∀ x, J i x ≠ 0) (hJTop : ∀ i ∈ s, ∀ x, J i x ≠ ∞) :
     (∑ i ∈ s, (((μ i).withDensity (J i)).map (F i)).withDensity
         (fun y => f i (B i y) / J i (B i y))) =
       ∑ i ∈ s, ((μ i).withDensity (f i)).map (F i) := by
   apply Finset.sum_congr rfl
   intro i hi
   exact chart_density (μ i) (F i) (B i) (f i) (J i)
-    (hF i hi) (hB i hi) (hf i hi) (hJ i hi) (hBF i hi) (hJ0 i hi) (hJ∞ i hi)
+    (hF i hi) (hB i hi) (hf i hi) (hJ i hi) (hBF i hi) (hJ0 i hi) (hJTop i hi)
 
 end
 end UnrootedDensity

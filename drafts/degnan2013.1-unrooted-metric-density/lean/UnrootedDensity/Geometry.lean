@@ -1,6 +1,6 @@
 import UnrootedDensity.Defs
 
-/-! Source-reviewed proof draft. No elaboration or kernel run is claimed. -/
+/-! Geometry of the root-suppression chart and its normalization. -/
 namespace UnrootedDensity
 noncomputable section
 
@@ -35,7 +35,7 @@ theorem decode_encode (T : Shape) (a : LeafValues T) (h : Heights T) :
   | fork L R hL hR =>
       rcases a with ⟨aL, aR⟩
       rcases h with ⟨x, hL', hR'⟩
-      simp only [encode, decode, hL, hR, sub_add_cancel]
+      simp [encode, decode, hL, hR] <;> rfl
 
 theorem reroot_unroot (L R : Shape) (a : LeafValues (.fork L R))
     (h : Heights (.fork L R)) : reroot L R a (unroot L R a h) = h := by
@@ -47,11 +47,16 @@ theorem reroot_unroot (L R : Shape) (a : LeafValues (.fork L R))
 
 theorem unroot_injective (L R : Shape) (a : LeafValues (.fork L R)) :
     Function.Injective (unroot L R a) := by
-  exact (reroot_unroot L R a).injective
+  have leftInverse : Function.LeftInverse (reroot L R a) (unroot L R a) := reroot_unroot L R a
+  exact leftInverse.injective
 
 theorem top_offset (T : Shape) (a : LeafValues T) (h : Heights T) :
     top T a h = top T (zeroLeaves T) h + topOffset T a := by
-  cases T <;> simp [top, topOffset, zeroLeaves]
+  cases T with
+  | leaf =>
+      have leafOffset (x : ℝ) : x = 0 + x := (zero_add x).symm
+      exact leafOffset a
+  | fork L R => simp [top, topOffset]
 
 theorem correct_encode (T : Shape) (a : LeafValues T) (h : Heights T) :
     correct T a (encode T a h) = encode T (zeroLeaves T) h := by
@@ -97,7 +102,9 @@ theorem rate_decode_chart (L R : Shape) (a : LeafValues (.fork L R))
 theorem rate_chart_injective (L R : Shape) (a : LeafValues (.fork L R))
     (r c : Heights (.fork L R)) (hr : PositiveRates (.fork L R) r) :
     Function.Injective (rateChart L R a r c) := by
-  exact (fun h => rate_decode_chart L R a r c h hr).injective
+  have leftInverse : Function.LeftInverse (rateDecode L R a r c) (rateChart L R a r c) :=
+    fun h => rate_decode_chart L R a r c h hr
+  exact leftInverse.injective
 
 theorem rate_product_pos (T : Shape) (r : Heights T) (hr : PositiveRates T r) :
     0 < rateProduct T r := by
@@ -153,10 +160,13 @@ theorem stem_squares (T : Shape) (s : ℝ) (h : Heights T) :
   | leaf => simp [stemEnergy, conductance, D, E, DE, stemResidual]
   | fork L R hL hR =>
       rcases h with ⟨x, xL, xR⟩
-      rw [stemEnergy, stemResidual, hL x xL, hR x xR, conductance_fork]
+      change (s - x) ^ 2 + stemEnergy L x xL + stemEnergy R x xR =
+        conductance (.fork L R) * s ^ 2 +
+          ((1 + conductance L + conductance R) * (x - s / (1 + conductance L + conductance R)) ^ 2 +
+            stemResidual L x xL + stemResidual R x xR)
+      rw [hL x xL, hR x xR, conductance_fork]
       have hp : 1 + conductance L + conductance R ≠ 0 :=
         ne_of_gt (by linarith [conductance_pos L, conductance_pos R])
-      dsimp only
       field_simp [hp]
       <;> ring
 
@@ -201,7 +211,8 @@ theorem encoded_energy (T : Shape) (h : Heights T) :
   | leaf => rfl
   | fork L R hL hR =>
       rcases h with ⟨x, xL, xR⟩
-      simp only [encode, zeroLeaves, squaredEdges, hL, hR, freeEnergy]
+      simp only [encode, zeroLeaves, squaredEdges, hL, hR]
+      change _ = stemEnergy L x xL + stemEnergy R x xR
       have hstem : ∀ T s h,
           stemEnergy T s h = (s - top T (zeroLeaves T) h) ^ 2 + freeEnergy T h := by
         intro T s h
@@ -240,7 +251,7 @@ theorem gram_column_scaling {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (A : Matrix κ ι ℝ) (r : ι → ℝ) :
     ((A * Matrix.diagonal r).transpose * (A * Matrix.diagonal r)).det =
       (∏ i, r i) ^ 2 * (A.transpose * A).det := by
-  rw [Matrix.transpose_mul, Matrix.transpose_diagonal]
+  rw [Matrix.transpose_mul, Matrix.diagonal_transpose]
   have heq : Matrix.diagonal r * A.transpose * (A * Matrix.diagonal r) =
       Matrix.diagonal r * (A.transpose * A) * Matrix.diagonal r := by
     simp only [Matrix.mul_assoc]
