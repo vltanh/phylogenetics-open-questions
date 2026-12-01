@@ -1,9 +1,15 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Real.Basic
 
 /-! Concrete least-squares models; these definitions are copied into the Challenge. -/
 
 -- BEGIN SHARED DEFINITIONS
 namespace StarLS
+
+noncomputable section
 
 open scoped BigOperators
 
@@ -148,6 +154,8 @@ def trueTree (e : ℝ) : MetricTree :=
 def wrongTree (e : ℝ) : MetricTree :=
   .fork (1/16) (.fork e (cherry (5/4) 0 4) e (cherry (5/4) 5 6))
     (1/16) (.fork e (cherry (5/4) 1 2) e (cherry (5/4) 3 7))
+
+end
 
 end StarLS
 -- END SHARED DEFINITIONS

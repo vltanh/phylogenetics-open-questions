@@ -1,4 +1,10 @@
 import StarLS.Defs
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 namespace StarLS
 
@@ -11,7 +17,11 @@ set_option maxHeartbeats 0
 theorem split_systems_valid :
     resolved trueSplits ∧ resolved wrongSplits ∧
       (∀ a ∈ trueSplits, ∀ b ∈ wrongSplits, a ≠ b ∧ a ≠ Finset.univ \ b) := by
-  decide
+  simp only [resolved, trueSplits, wrongSplits, Finset.forall_mem_insert,
+    Finset.mem_singleton, forall_eq, compatible, Finset.disjoint_iff_inter_eq_empty,
+    ← Finset.inter_eq_left]
+  repeat' apply And.intro
+  all_goals decide
 
 theorem trees_positive (e : ℝ) (he : 0 < e) :
     positiveTree (trueTree e) ∧ positiveTree (wrongTree e) ∧
@@ -35,7 +45,7 @@ theorem wrong_tree_distances (e : ℝ) (i j : Fin 8) (hij : i ≠ j) :
 theorem star_decomposition (e : ℝ) (p : Fin 8 → ℝ) :
     loss (trueData e) (star p) = starValue e +
       6 * (∑ i, (p i - starPendant e)^2) +
-      (∑ i, p i - starPendant e)^2 := by
+      (∑ i, (p i - starPendant e))^2 := by
   norm_num [loss, pairDot, star, trueData, cut, trueCentral, trueTwigs,
     starValue, starPendant, Fin.sum_univ_succ]
   ring
@@ -45,7 +55,7 @@ theorem star_minimum (e : ℝ) (p : Fin 8 → ℝ) :
   rw [star_decomposition]
   have h : 0 ≤ ∑ i : Fin 8, (p i - starPendant e)^2 := by
     exact Finset.sum_nonneg (fun i _ => sq_nonneg _)
-  nlinarith [sq_nonneg (∑ i : Fin 8, p i - starPendant e)]
+  nlinarith [sq_nonneg (∑ i : Fin 8, (p i - starPendant e))]
 
 theorem star_attainment (e : ℝ) :
     loss (trueData e) (star (fun _ => starPendant e)) = starValue e := by

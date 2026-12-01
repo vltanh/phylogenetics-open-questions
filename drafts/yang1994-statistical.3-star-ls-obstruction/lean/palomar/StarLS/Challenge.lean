@@ -1,8 +1,14 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Real.Basic
 
 -- Deliberate challenge placeholders only.
 -- BEGIN SHARED DEFINITIONS
 namespace StarLS
+
+noncomputable section
 
 open scoped BigOperators
 
@@ -148,6 +154,8 @@ def wrongTree (e : ℝ) : MetricTree :=
   .fork (1/16) (.fork e (cherry (5/4) 0 4) e (cherry (5/4) 5 6))
     (1/16) (.fork e (cherry (5/4) 1 2) e (cherry (5/4) 3 7))
 
+end
+
 end StarLS
 -- END SHARED DEFINITIONS
 
@@ -238,7 +246,7 @@ theorem trees_positive (e : ℝ) (he : 0 < e) :
 theorem star_decomposition (e : ℝ) (p : Fin 8 → ℝ) :
     loss (trueData e) (star p) = starValue e +
       6 * (∑ i, (p i - starPendant e)^2) +
-      (∑ i, p i - starPendant e)^2 := by
+      (∑ i, (p i - starPendant e))^2 := by
   sorry
 
 theorem candidate_score (e : ℝ) :

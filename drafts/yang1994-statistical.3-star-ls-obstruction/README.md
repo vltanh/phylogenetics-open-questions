@@ -29,7 +29,7 @@ Positive expected lengths for incorrect edges were already exhibited by Sitnikov
 
 The source paper's public abstract and the catalogue were checked. The full text of Yang's p. 340 could not be retrieved during this pass. The 1995 paper was read directly; [LITERATURE.md](LITERATURE.md) records the source boundaries.
 
-**Lean is a source-reviewed draft, not a kernel-verified development.** No Lean build, axiom audit, or Comparator execution was run, as compilation was not requested. Implementation and Solution sources contain no admitted proofs or custom axioms. Challenge placeholders are intentional. Exact rational checks and generated-definition/signature synchronization passed. Metadata marks all targets `draft-uncompiled`.
+The pinned Lean build and axiom audits passed for all 19 targets. The shipped Comparator accepted the Solution in both NanoDa and the default Lean kernel. The Challenge contains 19 deliberate placeholders. The exact rational checks and generated-definition and signature checks also passed.
 
 ## Files
 
@@ -37,10 +37,10 @@ The source paper's public abstract and the catalogue were checked. The full text
 - [lean/StarLS](lean/StarLS): concrete metric trees, general cone theorem, grouped split geometry, and exact score certificate.
 - [lean/palomar/StarLS](lean/palomar/StarLS): independent Challenge, matching Solution, Comparator configuration, v0.4 metadata.
 - [THEOREMS.md](THEOREMS.md): result-by-result paper alignment.
-- [VERIFICATION.md](VERIFICATION.md): exact checks, independent source review, and remaining verification steps.
+- [VERIFICATION.md](VERIFICATION.md): exact checks, proof and release checks, including the correction to the star-decomposition statement.
 - [checks/star_certificate.py](checks/star_certificate.py): exact-rational certificate tool.
 - [checks/verify.py](checks/verify.py): independent checks on actual graph distances, all 1,820 crossing profiles through 16 taxa, and the all-order family through 100 taxa.
-- `submission.zip`: portable submission input package. Verification remains pending; no registry submission was made.
+- `submission.zip`: portable submission package.
 
 ## Reproduce
 
@@ -53,17 +53,19 @@ cd docs
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-The following verification commands are supplied for a later compilation pass; they have not been executed:
+Run the Lean and Comparator checks from the package directory. Add the Lean toolchain’s bin directory to the path so Comparator can find the bundled NanoDa executable.
 
 ```sh
 cd lean
 lake exe cache get
+export LEAN_NUM_THREADS=1
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/StarLS/comparator.json
+lake env lean -j1 scripts/Audit.lean
+lake comparator --config=palomar/StarLS/comparator.json
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`; the lock file pins Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The Palomar project path is `yang1994-statistical.3-star-ls-obstruction/lean`.
+The project uses Lean `v4.37.0-rc1` and pins Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The Palomar project path is `drafts/yang1994-statistical.3-star-ls-obstruction/lean`.
 
 ## Credits and license
 

@@ -87,7 +87,7 @@ theorem trees_positive (e : ℝ) (he : 0 < e) :
 theorem star_decomposition (e : ℝ) (p : Fin 8 → ℝ) :
     loss (trueData e) (star p) = starValue e +
       6 * (∑ i, (p i - starPendant e)^2) +
-      (∑ i, p i - starPendant e)^2 := by
+      (∑ i, (p i - starPendant e))^2 := by
   exact StarLS.star_decomposition e p
 
 theorem candidate_score (e : ℝ) :

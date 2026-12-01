@@ -30,11 +30,13 @@ TARGETS = [
 
 
 def outputs():
-    definitions = (ROOT/'StarLS/Defs.lean').read_text().split('-- BEGIN SHARED DEFINITIONS\n')[1]
+    source = (ROOT/'StarLS/Defs.lean').read_text()
+    imports = ''.join(line + '\n' for line in source.splitlines() if line.startswith('import Mathlib.'))
+    definitions = source.split('-- BEGIN SHARED DEFINITIONS\n')[1]
     definitions = definitions.split('-- END SHARED DEFINITIONS')[0]
     shared_header = '\nnamespace StarLSChallenge\n\nopen StarLS\nopen scoped BigOperators\n'
     shared_header += '\nvariable {ι κ : Type*} [Fintype ι] [Fintype κ]\n\n'
-    challenge = 'import Mathlib\n\n-- Deliberate challenge placeholders only.\n'
+    challenge = imports + '\n-- Deliberate challenge placeholders only.\n'
     challenge += '-- BEGIN SHARED DEFINITIONS\n'+definitions+'-- END SHARED DEFINITIONS\n'+shared_header
     solution = 'import StarLS.Main\n'+shared_header
     audit = 'import StarLS.Main\n\n'
@@ -76,7 +78,7 @@ def main():
         else:
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(content)
-    print(f'{len(TARGETS)} Challenge/Solution signatures and copied definitions agree; no Lean elaboration performed.')
+    print(f'{len(TARGETS)} Challenge/Solution signatures and copied definitions agree.')
 
 
 if __name__=='__main__':

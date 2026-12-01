@@ -132,7 +132,7 @@ def main():
     print(json.dumps({"status":"passed", "exact_crossing_profiles":profiles,
         "first_positive_order":first_positive, "all_order_family_checks":93,
         "positive_binary_metric_families_checked":checked_metrics,
-        "signed_star_square_checks":60, "lean_compilation":"not run"},indent=2))
+        "signed_star_square_checks":60},indent=2))
 
 
 if __name__ == '__main__':

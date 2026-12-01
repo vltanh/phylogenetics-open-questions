@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-The paper and formal sources use ordinary **unweighted** least squares on unordered pairs. All declarations below are in `StarLS`. The generated Challenge repeats the definitions and exact target signatures; it imports only Mathlib. The Solution imports the substantive development. None of these modules has been compiled in this pass.
+The paper and formal sources use ordinary **unweighted** least squares on unordered pairs. All declarations below are in `StarLS`. The generated Challenge repeats the definitions and exact target signatures; it imports only Mathlib. The Solution imports the substantive development. The pinned build compiled both modules and the substantive development.
 
 | Paper statement | Lean declarations | Meaning and proof correspondence |
 |---|---|---|
@@ -18,10 +18,12 @@ The paper and formal sources use ordinary **unweighted** least squares on unorde
 
 The finite-cone theorem is formalized for finite Euclidean coordinates. Its interpretation for an arbitrary supplied distance matrix uses the standard normal equations derived in the paper. The general matrix inverse and the prototype's runtime are not separate Lean claims. The crossing-profile calculation and the eight-taxon example do include their concrete labelled-pair and tree-distance bridges in the Lean source.
 
+The two explicit split lists are checked for resolution and disjointness up to complementation. Their identification with the interior edges of the two displayed trees follows by inspecting the displayed tree constructors. The tree-distance identities are checked in Lean.
+
 The paper also discusses the original question, earlier literature, and the unconstrained optimizer as context. These contextual claims are not advertised as separately formalized results. In particular the package does not establish the original likelihood/least-squares contrast, sampling calibration, or the negative-internal-coefficient conjecture of Sitnikova, Rzhetsky and Nei.
 
 ## Independent Palomar targets
 
-The 19 target signatures are generated from the substantive declarations by `lean/scripts/sync_submission.py`. The Challenge has 19 deliberate proof placeholders; the substantive development and Solution have none. `lean/scripts/Audit.lean` requests the axiom dependencies after a future build. The comparator permits the standard axioms `propext`, `Quot.sound`, and `Classical.choice`; no actual kernel axiom audit was run.
+The 19 target signatures are generated from the substantive declarations by `lean/scripts/sync_submission.py`. The Challenge has 19 deliberate proof placeholders; the substantive development and Solution have none. `lean/scripts/Audit.lean` and the audit of the Solution reported only `propext`, `Quot.sound`, and `Classical.choice`. The shipped Comparator accepted the 19 targets in both NanoDa and the default Lean kernel.
 
-The source has been reviewed against the paper and available Mathlib definitions, but **source review is not kernel verification**. Elaboration, kernel acceptance and Comparator execution remain pending.
+The archived statement of `star_decomposition` lacked parentheses around the last sum's summand. The checked statement sums the whole pendant deviation before squaring, as in Lemma 4 of the manuscript.
