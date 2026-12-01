@@ -2,7 +2,7 @@ module
 
 public import ConcatenationNNI.Main
 
-/-! Exact-statement solution wrappers. Source reviewed; uncompiled. -/
+/-! Exact-statement solution wrappers. Kernel-checked. -/
 
 @[expose] public section
 

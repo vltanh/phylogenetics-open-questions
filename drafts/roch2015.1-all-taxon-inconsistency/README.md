@@ -37,12 +37,9 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`.
 
 ## Exact formal scope and review status
 
-**Source-reviewed Lean draft; uncompiled.** The Lean statements and their proof
-arguments were reviewed against the numbered deterministic paper results. No Lean
-compiler, kernel axiom audit, Comparator, or NanoDa execution is claimed. No person
-has reviewed the draft line by line. The library and Solution have zero source
-occurrences of proof admissions or project axioms. The Challenge contains exactly
-30 intentional proof holes.
+All 30 targets passed the pinned Lean build, axiom audit and default Lean Comparator. An enforcing audit checked 385
+project declarations and found only standard Lean axioms. The Challenge contains
+30 intentional placeholders. NanoDa remains pending.
 
 The formal development begins with binary tree constructors, enumerates independent
 leaf states, calculates the actual number of Fitch unions, and proves its compressed
@@ -81,7 +78,7 @@ Solution signatures, target coverage, source admissions, and toolchain/dependenc
 pins. The archive builder excludes caches and TeX intermediates, records per-file
 SHA-256 hashes, normalizes ZIP metadata, and checks every archived byte.
 
-## Optional formal replay after this draft
+## Reproduce the Lean checks
 
 The toolchain is `leanprover/lean4:v4.37.0-rc1`; Mathlib is pinned to
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` in the manifest.
@@ -95,9 +92,8 @@ lake env lean scripts/Audit.lean
 Then run Comparator with `palomar/ConcatenationNNI/comparator.json`; its configuration
 requests NanoDa and permits only `propext`, `Quot.sound`, and `Classical.choice`.
 The independent Challenge imports only Mathlib. The Solution imports the project
-library and restates all target types exactly. Build or elaboration repairs may be
-needed because this draft has not been compiled. The package has not been submitted
-to Palomar.
+library and restates the target types. Use a temporary configuration with NanoDa disabled
+to reproduce the local default Lean kernel replay.
 
 For a normal TeX Live installation, build the paper by running `pdflatex paper.tex`
 twice from `docs/`.

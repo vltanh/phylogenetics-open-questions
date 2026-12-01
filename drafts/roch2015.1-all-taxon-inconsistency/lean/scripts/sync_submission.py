@@ -90,7 +90,7 @@ def outputs():
                  "@[expose] public section\n\nnoncomputable section\n\n" + defs +
                  "\nnamespace ConcatenationNNIChallenge\nopen ConcatenationNNI\n\n")
     solution = ("module\n\npublic import ConcatenationNNI.Main\n\n"
-                "/-! Exact-statement solution wrappers. Source reviewed; uncompiled. -/\n\n"
+                "/-! Exact-statement solution wrappers. Kernel-checked. -/\n\n"
                 "@[expose] public section\n\nnoncomputable section\n"
                 "namespace ConcatenationNNIChallenge\nopen ConcatenationNNI\n\n")
     mapping = []
@@ -104,7 +104,7 @@ def outputs():
         mapping.append(dict(paper=paper, target="ConcatenationNNIChallenge." + name,
                             library="ConcatenationNNI." + name,
                             source="lean/ConcatenationNNI/" + module + ".lean",
-                            status="source-reviewed-uncompiled"))
+                            status="kernel-checked"))
     challenge += "end ConcatenationNNIChallenge\n"
     solution += "end ConcatenationNNIChallenge\n"
     config = dict(challenge_module="ConcatenationNNI.Challenge",

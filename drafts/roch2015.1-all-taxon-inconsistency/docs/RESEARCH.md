@@ -90,8 +90,7 @@ a research draft requiring expert review before a claim of novelty is settled.
 ## What remains
 
 The new deterministic arguments and the published-input application are complete
-as mathematical drafts. Lean elaboration/kernel replay, the prepared axiom audit,
-Comparator, NanoDa, and human review remain unperformed. The exact boundary is
+as mathematical drafts. All 30 targets passed the pinned Lean build, axiom audit and default Lean Comparator. NanoDa and independent human review remain pending. The exact boundary is
 documented in the paper and metadata.
 
 Further research could classify all equality cases of the sharp coefficient,

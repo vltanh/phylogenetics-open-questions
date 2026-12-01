@@ -87,9 +87,8 @@ theorem profile_swap (T : Tree) (p q : ℝ) :
       rcases ihL with ⟨haL, hbL, hcL⟩
       rcases ihR with ⟨haR, hbR, hcR⟩
       simp only [profile, haL, hbL, hcL, haR, hbR, hcR]
-      constructor
-      · ring
-      constructor <;> ring
+      refine ⟨trivial, trivial, ?_⟩
+      ring
 
 theorem profile_order_reverse (T : Tree) {p q : ℝ}
     (hp : 0 ≤ p) (hq : 0 ≤ q) (hqp : q ≤ p) :
@@ -108,7 +107,7 @@ theorem profile_continuous (T : Tree) :
     Continuous (fun p : ℝ => (profile T p (1-p)).B) ∧
     Continuous (fun p : ℝ => (profile T p (1-p)).C) := by
   induction T with
-  | tip => simp [profile]
+  | tip => exact ⟨continuous_const, continuous_const, continuous_const⟩
   | join L R ihL ihR =>
       rcases ihL with ⟨haL, hbL, hcL⟩
       rcases ihR with ⟨haR, hbR, hcR⟩
@@ -130,7 +129,8 @@ theorem gapDensity_continuous (C D : Tree) : Continuous (gapDensity C D) := by
 theorem gapDensity_nonneg (C D : Tree) {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
     0 ≤ gapDensity C D p := by
   have hq : 0 ≤ 1-p := sub_nonneg.mpr hp.2
-  have hf : 0 ≤ p * (1-p) / 2 := by positivity
+  have hf : 0 ≤ p * (1-p) / 2 :=
+    div_nonneg (mul_nonneg hp.1 hq) (by norm_num)
   unfold gapDensity
   by_cases hpq : p ≤ 1-p
   · exact mul_nonneg (mul_nonneg hf (sub_nonneg.mpr (profile_order C hp.1 hq hpq)))

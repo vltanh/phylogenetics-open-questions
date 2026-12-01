@@ -75,7 +75,7 @@ def main():
                   library_admissions=0, solution_admissions=0,
                   deliberate_challenge_holes=len(names),
                   shared_definitions_sha256=hashlib.sha256(shared(defs).encode()).hexdigest(),
-                  lean_compiled=False, kernel_audit=False, comparator=False, nanoda=False)
+                  runs_lean=False)
     (ROOT.parent/"checks/source-results.json").write_text(json.dumps(report, indent=2)+"\n")
     print(json.dumps(report, indent=2))
 

@@ -252,7 +252,7 @@ def main():
         'profile_parameter_cases': profile_checks,
         'exact_small_gaps': {str(n): sorted(v) for n, v in sorted(small_gaps.items())},
         'large_shape_checks': large,
-        'formal_status': 'Lean source draft; not compiled or kernel checked',
+        'runs_lean': False,
     }
     if args.output:
         args.output.write_text(json.dumps(report, indent=2) + '\n')

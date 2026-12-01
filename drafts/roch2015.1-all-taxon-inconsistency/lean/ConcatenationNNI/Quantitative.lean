@@ -182,7 +182,8 @@ theorem baseline_integral :
       ((hasDerivAt_id x).pow 4)).sub
       ((((hasDerivAt_id x).pow 5).const_mul 2).div_const 5) using 1
     · rfl
-    · ring
+    · simp only [id_eq]
+      ring
   have hc : Continuous (fun x : ℝ => x * (1-x) / 2 * (1-2*x)^2) := by fun_prop
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun x _ => hderiv x) (hc.intervalIntegrable (0 : ℝ) 1)

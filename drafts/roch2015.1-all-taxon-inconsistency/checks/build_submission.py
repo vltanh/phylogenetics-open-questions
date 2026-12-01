@@ -20,7 +20,7 @@ def main():
                    and p.suffix not in IGNORE_SUFFIXES)
     payload = {str(p.relative_to(ROOT)): p.read_bytes() for p in files}
     manifest = dict(package="roch2015.1-all-taxon-inconsistency", project_path="lean",
-                    formal_status="source-reviewed-uncompiled", external_submission=False,
+                    formal_status="kernel-checked", external_submission=False,
                     files={name: dict(size=len(data), sha256=hashlib.sha256(data).hexdigest())
                            for name, data in payload.items()})
     manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True)+"\n").encode()

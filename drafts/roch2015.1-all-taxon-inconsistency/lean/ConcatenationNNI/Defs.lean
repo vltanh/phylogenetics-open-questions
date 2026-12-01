@@ -65,7 +65,6 @@ structure Stats where
   b : ℝ
   c : ℝ
   mean : ℝ
-  deriving Repr
 
 def statsZero : Stats := ⟨0, 0, 0, 0⟩
 
