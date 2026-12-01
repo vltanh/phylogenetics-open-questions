@@ -94,7 +94,6 @@ theorem maps_feasible {a u v : ℝ} (hp : Parameters a u v) :
       thirdMap a u v ^ 2 * (1 + pairMap a u) ^ 2 := by
     have hd : 0 < (1 + pairMap a u) ^ 2 := sq_pos_of_pos (by linarith)
     have h := (div_le_div_iff₀ hd hden).1 hrlo
-    dsimp [rateRatio, ratio] at h
     nlinarith
   exact ⟨hz, hzx, hx1, hy, hlt, hlo⟩
 

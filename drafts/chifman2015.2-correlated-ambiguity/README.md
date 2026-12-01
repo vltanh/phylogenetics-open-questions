@@ -1,6 +1,9 @@
 # Correlated ambiguity can reverse quartet rank scores
 
-**Question:** `chifman2015.2` (Chifman and Kubatko, 2015), the proposed extension of SVDQuartets to ambiguous observations. **Status: partial research draft; Lean source reviewed, uncompiled.**
+**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 17 original targets pass. Con-ron, NanoDa and Lean accept the solution; the enforcing whole-library audit checks 195 public/private declarations using only the standard three axioms. See [the current audit](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
+
+
+**Question:** `chifman2015.2` (Chifman and Kubatko, 2015), the proposed extension of SVDQuartets to ambiguous observations. **Status: Partial research advance; pinned Lean build and kernel verification passed.**
 
 The draft gives an explicit failure mechanism for uniform distribution of ambiguity codes. Every reported code contains its true state. Every conditional leaf channel is invertible. Nevertheless, site-specific seeds shared by taxa 1 and 3, and separately by taxa 2 and 4, force the pooled rank score to favor `13|24` when the true species-tree split is `12|34` and pendant substitution segments are sufficiently long.
 
@@ -36,7 +39,7 @@ python checks/package.py
 
 The decoder accepts JSON with a finite alphabet, four column-stochastic square matrices per recorded design, and normalized stratum frequencies. `checks/example.json` is a complete two-state example. It checks matrix dimensions and invertibility and returns exact rational corrected frequencies. The input `l1_error_bound` values are supplied certificates; the program does not estimate them from sample sizes. Corrected empirical frequencies may be signed.
 
-The following verification gates remain to be run in a Lean-enabled environment:
+Reproduce the executed pinned Lean checks:
 
 ```sh
 cd lean
@@ -46,7 +49,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/Ambiguity/comparator.json
 ```
 
-These commands are instructions, not a record of successful execution. The proof drafts are not described as kernel verified. See `VERIFICATION.md` for what was actually checked.
+The full build, all original targets, whole-library audit and both independent kernels passed. Use `lake env lake comparator --config=../checks/integration-evidence/comparator-both.json` to reproduce both independent kernels. See `docs/AUDIT.md` and the portable evidence.
 
 ## Scope and attribution
 

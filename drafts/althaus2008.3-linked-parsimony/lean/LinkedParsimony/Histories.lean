@@ -13,8 +13,8 @@ theorem forward_le_trace [Fintype S] [Nonempty S] (initial : S → ℚ) (ts : Li
       rcases h with ⟨y, w, hw, rfl⟩
       change minimum (fun y => forward initial ts y + t.transition y x) +
         t.emission x ≤ w + t.transition y x + t.emission x
-      apply add_le_add_right
-      exact (minimum_le _ y).trans (add_le_add_right (ih y w hw) _)
+      apply add_le_add_left
+      exact (minimum_le _ y).trans (add_le_add_left (ih y w hw) _)
 
 theorem forward_attained [Fintype S] [Nonempty S] (initial : S → ℚ) (ts : List (Step S)) (x : S) :
     HasTrace initial ts x (forward initial ts x) := by
@@ -70,8 +70,8 @@ theorem trace_lower_bound (initial : S → ℚ) (ts : List (Step S))
       have hprev := ih y w
         (fun u hu => hb u (List.mem_cons_of_mem t hu))
         (fun u hu => ht u (List.mem_cons_of_mem t hu)) hw
-      have hem := hb t (List.mem_cons_self t ts) x
-      have htrans := ht t (List.mem_cons_self t ts) y x
+      have hem := hb t (List.mem_cons_self) x
+      have htrans := ht t (List.mem_cons_self) y x
       simp only [emissionBound]
       linarith
 

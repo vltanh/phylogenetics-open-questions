@@ -13,7 +13,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--schema", type=Path)
 args = parser.parse_args()
 subprocess.run([sys.executable, str(ROOT/"lean/scripts/sync.py"), "--check"], check=True)
-lean_files = sorted((ROOT/"lean").rglob("*.lean"))
+lean_files = sorted(f for f in (ROOT/"lean").rglob("*.lean") if ".lake" not in f.parts)
 for file in lean_files:
     if file.name == "Challenge.lean":
         continue
@@ -43,9 +43,9 @@ report = {
     "schema": schema_status,
     "library_and_solution_proof_holes": 0,
     "intentional_challenge_holes": 17,
-    "lean_compilation": "not run",
-    "kernel_and_axiom_audit": "not run",
-    "comparator_and_nanoda": "not run",
+    "lean_compilation": "recorded separately in checks/build-repair-verification.json",
+    "kernel_and_axiom_audit": "recorded separately in checks/build-repair-verification.json",
+    "comparator_and_nanoda": "con-ron/NanoDa/Lean verdicts recorded separately; this script checks sources",
     "source_sha256": {str(f.relative_to(ROOT)): hashlib.sha256(f.read_bytes()).hexdigest()
                       for f in lean_files},
 }

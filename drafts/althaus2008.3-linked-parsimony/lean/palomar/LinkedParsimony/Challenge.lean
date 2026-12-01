@@ -5,6 +5,12 @@ namespace LinkedParsimonyChallenge
 
 open scoped BigOperators
 
+-- The original quantified finite-function domains need a classical domain equality.
+noncomputable instance (priority := low) functionFintype {I A : Type*}
+    [Fintype I] [Fintype A] : Fintype (I → A) := by
+  classical
+  exact Pi.instFintype
+
 noncomputable def minimum {A : Type*} [Fintype A] [Nonempty A]
     (f : A → ℚ) : ℚ := by
   classical
@@ -109,17 +115,27 @@ end LinkedParsimonyChallenge
 
 namespace LinkedParsimonyChallenge
 open scoped BigOperators
-variable {A B I S : Type*}
+
+section
+
 
 theorem selected_parent_reaches_root (p : ℕ → ℕ)
     (hp : ∀ n, 0 < n → p n < n) (n : ℕ) :
     Relation.ReflTransGen (parentEdge p) n 0 := by
   sorry
+end
+
+section
+
 
 theorem binary_vertex_count (n r t : ℕ)
     (degree_balance : n + 2 * r + t = 2 + r + 2 * t) :
     n + r + t + 1 = 2 * n + 2 * r - 1 := by
   sorry
+end
+
+section
+variable {A : Type*}
 
 theorem message_characterization [Fintype A] [Nonempty A] (t : Tree A) (incoming : A → A → ℚ)
     (a : A) (z : ℚ) :
@@ -127,6 +143,10 @@ theorem message_characterization [Fintype A] [Nonempty A] (t : Tree A) (incoming
       HasTreeCost t incoming a z ∧
       ∀ w, HasTreeCost t incoming a w → z ≤ w := by
   sorry
+end
+
+section
+variable {A B I : Type*}
 
 theorem column_elimination [Fintype I] [Fintype A] [Nonempty A]
     [Fintype B] [Nonempty B] (f : I → B → A → ℚ)
@@ -135,20 +155,36 @@ theorem column_elimination [Fintype I] [Fintype A] [Nonempty A]
       (∑ i, f i (p.1 i) (p.2 i)) + penalty p.1) =
     minimum (fun s : I → B => (∑ i, minimum (f i (s i))) + penalty s) := by
   sorry
+end
+
+section
+
 
 theorem transform_exact (cs : List CoordinateCost) (f : Cube cs.length → ℚ)
     (y : Cube cs.length) :
     transform cs f y = minimum (fun x => f x + kernel cs x y) := by
   sorry
+end
+
+section
+
 
 theorem transform_work_exact (r : ℕ) : transformWork r = r * 2 ^ r := by
   sorry
+end
+
+section
+
 
 theorem fast_step_exact (cs : List CoordinateCost)
     (f e : Cube cs.length → ℚ) (x : Cube cs.length) :
     transform cs f x + e x =
       minimum (fun y => f y + kernel cs y x) + e x := by
   sorry
+end
+
+section
+variable {S : Type*}
 
 theorem forward_characterization [Fintype S] [Nonempty S] (initial : S → ℚ) (ts : List (Step S))
     (x : S) (z : ℚ) :
@@ -156,11 +192,19 @@ theorem forward_characterization [Fintype S] [Nonempty S] (initial : S → ℚ) 
       HasTrace initial ts x z ∧
       ∀ w, HasTrace initial ts x w → z ≤ w := by
   sorry
+end
+
+section
+variable {S : Type*}
 
 theorem all_histories_optimum [Fintype S] [Nonempty S] (initial : S → ℚ) (ts : List (Step S)) :
     ∃ x, HasTrace initial ts x (minimum (forward initial ts)) ∧
       ∀ y z, HasTrace initial ts y z → minimum (forward initial ts) ≤ z := by
   sorry
+end
+
+section
+variable {S : Type*}
 
 theorem trace_lower_bound (initial : S → ℚ) (ts : List (Step S))
     (a : ℚ) (b : Step S → ℚ)
@@ -170,6 +214,10 @@ theorem trace_lower_bound (initial : S → ℚ) (ts : List (Step S))
     (x : S) (z : ℚ) (hz : HasTrace initial ts x z) :
     emissionBound a b ts ≤ z := by
   sorry
+end
+
+section
+variable {S : Type*}
 
 theorem safe_pruning (initial : S → ℚ) (ts : List (Step S))
     (a : ℚ) (b : Step S → ℚ)
@@ -179,14 +227,26 @@ theorem safe_pruning (initial : S → ℚ) (ts : List (Step S))
     (incumbent : ℚ) (hcut : incumbent < emissionBound a b ts)
     (x : S) (z : ℚ) (hz : HasTrace initial ts x z) : incumbent < z := by
   sorry
+end
+
+section
+
 
 theorem subdivision_iff_triangle {A : Type*} (c : A → A → ℚ) :
     (∀ a b xs, c a b ≤ walkCost c a (xs ++ [b])) ↔ Triangle c := by
   sorry
+end
+
+section
+
 
 theorem nonmetric_subdivision_counterexample :
     badCost 0 1 = 3 ∧ walkCost badCost 0 [2, 1] = 2 ∧ ¬Triangle badCost := by
   sorry
+end
+
+section
+variable {A : Type*}
 
 theorem simple_walk_replacement (c : A → A → ℚ)
     (hc : ∀ a b, 0 ≤ c a b) (a : A) (xs : List A) :
@@ -195,6 +255,10 @@ theorem simple_walk_replacement (c : A → A → ℚ)
       (a :: ys).getLast? = (a :: xs).getLast? ∧
       walkCost c a ys ≤ walkCost c a xs := by
   sorry
+end
+
+section
+variable {A : Type*}
 
 theorem bounded_subdivision (c : A → A → ℚ) [Fintype A]
     (hc : ∀ a b, 0 ≤ c a b) (a : A) (xs : List A) :
@@ -202,9 +266,14 @@ theorem bounded_subdivision (c : A → A → ℚ) [Fintype A]
       (a :: ys).getLast? = (a :: xs).getLast? ∧
       walkCost c a ys ≤ walkCost c a xs := by
   sorry
+end
+
+section
+variable {A : Type*}
 
 theorem constant_padding_zero (c : A → A → ℚ) (hc : ∀ a, c a a = 0)
     (a : A) (k : ℕ) : walkCost c a (List.replicate k a) = 0 := by
   sorry
+end
 
 end LinkedParsimonyChallenge

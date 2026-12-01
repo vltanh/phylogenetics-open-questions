@@ -192,7 +192,7 @@ theorem correction_error_bound {D X : Type*} [Fintype D] [Fintype X] [DecidableE
     (hInv : ∀ d, R d*K d=1) (hL : ∀ d x, ∑ y, |R d y x| ≤ L d) :
     l1dist (fun x => ∑ d, w d*applyKernel (R d) (q d) x)
       (fun x => ∑ d, w d*p d x) ≤
-        ∑ d, |w d|*L d*l1dist (q d) (applyKernel (K d) (p d)) := by
+        ∑ d, |w d| * L d*l1dist (q d) (applyKernel (K d) (p d)) := by
   sorry
 
 end AmbiguityChallenge

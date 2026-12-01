@@ -7,7 +7,7 @@ theorem selected_parent_reaches_root (p : ℕ → ℕ)
     (hp : ∀ n, 0 < n → p n < n) (n : ℕ) :
     Relation.ReflTransGen (parentEdge p) n 0 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       by_cases hn : n = 0
       · subst n
         exact Relation.ReflTransGen.refl
@@ -15,7 +15,7 @@ theorem selected_parent_reaches_root (p : ℕ → ℕ)
         have hstep : parentEdge p n (p n) := ⟨hnpos, rfl⟩
         exact (Relation.ReflTransGen.single hstep).trans (ih (p n) (hp n hnpos))
 
-/-- The vertex formula from the binary network's in-/outdegree identity. -/
+/-- The vertex formula from the binary network's incoming/outgoing degree identity. -/
 theorem binary_vertex_count (n r t : ℕ)
     (degree_balance : n + 2 * r + t = 2 + r + 2 * t) :
     n + r + t + 1 = 2 * n + 2 * r - 1 := by

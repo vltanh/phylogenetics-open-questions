@@ -17,12 +17,12 @@ theorem message_le_cost [Fintype A] [Nonempty A] (t : Tree A) (incoming : A → 
   | unary c t ih =>
       rcases hz with ⟨b, w, hw, rfl⟩
       exact (minimum_le (fun b => incoming a b + message t c b) b).trans
-        (add_le_add_left (ih c b w hw) _)
+        (add_le_add_right (ih c b w hw) _)
   | fork c₁ t₁ c₂ t₂ ih₁ ih₂ =>
       rcases hz with ⟨b, w₁, w₂, hw₁, hw₂, rfl⟩
       exact (minimum_le
         (fun b => incoming a b + message t₁ c₁ b + message t₂ c₂ b) b).trans
-        (add_le_add (add_le_add_left (ih₁ c₁ b w₁ hw₁) _) (ih₂ c₂ b w₂ hw₂))
+        (add_le_add (add_le_add_right (ih₁ c₁ b w₁ hw₁) _) (ih₂ c₂ b w₂ hw₂))
 
 theorem message_attained [Fintype A] [Nonempty A] (t : Tree A) (incoming : A → A → ℚ) (a : A) :
     HasTreeCost t incoming a (message t incoming a) := by

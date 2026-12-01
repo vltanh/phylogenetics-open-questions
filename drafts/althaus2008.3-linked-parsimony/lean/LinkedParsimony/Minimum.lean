@@ -36,7 +36,7 @@ theorem minimum_add [Fintype A] [Nonempty A] (f : A → ℚ) (z : ℚ) :
     simpa [ha] using h
   · apply le_minimum
     intro a
-    exact add_le_add_right (minimum_le f a) z
+    exact add_le_add_left (minimum_le f a) z
 
 theorem minimum_bool (f : Bool → ℚ) :
     minimum f = min (f false) (f true) := by
@@ -67,7 +67,9 @@ theorem minimum_sum [Fintype I] [Fintype A] [Nonempty A]
   apply le_antisymm
   · choose a ha using fun i => minimum_attained (f i)
     have h := minimum_le (fun x : I → A => ∑ i, f i (x i)) a
-    simpa only [ha] using h
+    have hs : (∑ i, f i (a i)) = ∑ i, minimum (f i) :=
+      Finset.sum_congr rfl (fun i _ => ha i)
+    exact hs ▸ h
   · apply le_minimum
     intro x
     exact Finset.sum_le_sum (fun i _ => minimum_le (f i) (x i))
@@ -79,7 +81,7 @@ theorem column_elimination [Fintype I] [Fintype A] [Nonempty A]
     minimum (fun p : (I → B) × (I → A) =>
       (∑ i, f i (p.1 i) (p.2 i)) + penalty p.1) =
     minimum (fun s : I → B => (∑ i, minimum (f i (s i))) + penalty s) := by
-  rw [minimum_pair]
+  rw [minimum_pair (fun (s : I → B) (x : I → A) => (∑ i, f i (s i) (x i)) + penalty s)]
   apply minimum_congr
   intro s
   rw [minimum_add, minimum_sum]

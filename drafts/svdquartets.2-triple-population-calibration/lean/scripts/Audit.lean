@@ -1,3 +1,5 @@
+import Lean.Elab.Command
+import TripleCalibration.Solution
 import TripleCalibration.Inverse
 
 #print axioms TripleCalibration.gene_contrasts
@@ -19,3 +21,20 @@ import TripleCalibration.Inverse
 #print axioms TripleCalibration.independent_leaf_invariance
 #print axioms TripleCalibration.all_pairs_recovery
 #print axioms TripleCalibration.ratio_enclosure
+
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let modules : List Name := [`TripleCalibration.Coalescent, `TripleCalibration.Defs, `TripleCalibration.Inverse, `TripleCalibration.Solution]
+  let mut checked : Nat := 0
+  for (m, d) in env.header.moduleNames.zip env.header.moduleData do
+    if modules.contains m then
+      for c in d.constNames do
+        let axioms ← Lean.collectAxioms c
+        unless axioms.all allowed.contains do
+          throwError "{c} depends on {axioms}"
+        checked := checked + 1
+  unless checked > 0 do
+    throwError "No declarations audited"
+  logInfo m!"Audited {checked} public/private declarations."

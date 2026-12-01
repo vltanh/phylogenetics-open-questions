@@ -51,7 +51,7 @@ lemma product_stochastic {I α : Type*} [Fintype I] [DecidableEq I] [Fintype α]
   · intro y x; exact Finset.prod_nonneg fun i _ => (hM i).1 _ _
   · intro x
     unfold productKernel
-    rw [← Fintype.prod_sum]
+    rw [← Fintype.prod_sum (fun (i : I) (y : α) => M i y (x i))]
     have hs : ∀ i, (∑ y, M i y (x i)) = 1 := fun i => (hM i).2 (x i)
     simp_rw [hs]; simp
 
@@ -76,7 +76,7 @@ theorem product_inverse {I α : Type*} [Fintype I] [DecidableEq I]
     productKernel N * productKernel M = 1 := by
   ext y x
   simp only [Matrix.mul_apply, productKernel, ← Finset.prod_mul_distrib,
-    ← Fintype.prod_sum]
+    ← Fintype.prod_sum (fun (i : I) (j : α) => N i (y i) j * M i j (x i))]
   calc
     _ = ∏ i, (1 : Matrix α α ℝ) (y i) (x i) := by
       apply Finset.prod_congr rfl; intro i _
@@ -98,7 +98,7 @@ lemma code_distribution {α : Type*} [DecidableEq α] (u x y : α) :
   · by_cases hxu : x=u
     · subst x
       by_cases hy : y=u <;>
-        simp [codeVector,ambiguityMatrix,seedMatrix,Matrix.one_apply,hy]
+        norm_num [codeVector,ambiguityMatrix,seedMatrix,Matrix.one_apply,hy]
     · by_cases hyx : y=x
       · subst y
         simp [codeVector,ambiguityMatrix,seedMatrix,Matrix.one_apply,hxu]
@@ -124,7 +124,7 @@ lemma ambiguity_stochastic {α : Type*} [Fintype α] [DecidableEq α] (u : α) :
       seedMatrix, smul_eq_mul]
     positivity
   · intro x
-    simp [ambiguityMatrix, seedMatrix, Matrix.one_apply, Finset.mul_sum,
+    norm_num [ambiguityMatrix, seedMatrix, Matrix.one_apply, ← Finset.mul_sum,
       Finset.sum_add_distrib]
 
 /-- Correcting each recorded design before pooling also allows its latent law to vary. -/

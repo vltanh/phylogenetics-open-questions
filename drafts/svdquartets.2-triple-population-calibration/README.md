@@ -1,5 +1,8 @@
 # Triple population calibration for site-based species-tree inference
 
+**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 19 original targets pass. Con-ron, NanoDa and Lean accept the solution; the enforcing whole-library audit checks 121 public/private declarations using only the standard three axioms. See [the current audit](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
+
+
 **Question:** `svdquartets.2` (Chifman–Kubatko, 2014). **Status:** partial research draft.
 
 This package gives a closed-form population calibration, a complete feasible-image
@@ -78,11 +81,7 @@ class the three moments determine all 64 ordered DNA-pattern probabilities.
 - `SOURCE_REVIEW.md`: original question, prior work, and model/novelty limits.
 - `SUBMISSION.json`, `submission.zip`, and its checksums: standalone source package.
 
-The Lean files are **source-audited, uncompiled proof drafts**. No successful
-elaboration, kernel verification, runtime axiom audit, Comparator/NanoDa run,
-or external Palomar submission is claimed. Intentional `sorry` placeholders
-occur only in the independent Challenge; proof-library and Solution sources
-contain none.
+The pinned build, all 19 original targets, enforcing whole-library audit and con-ron/NanoDa/Lean checks passed. Intentional placeholders occur only in the independent Challenge. The catalogue scope remains Partial; no external registry submission is claimed.
 
 ## Run the direct estimator
 
@@ -112,7 +111,7 @@ fractions, variable-only SNP ascertainment, arbitrary ancestral population
 variation, missing data, and statistical efficiency. Terminal-channel
 invariance does not extend the time-recovery formula to arbitrary heterotachy.
 
-## Later kernel-verification gates
+## Reproduce kernel verification
 
 ```sh
 cd lean
@@ -124,4 +123,4 @@ lake env lake comparator --config=palomar/TripleCalibration/comparator.json
 
 Lean/Mathlib are pinned to the reference package's `v4.37.0-rc1` manifest.
 The permitted axiom policy is `propext`, `Classical.choice`, and `Quot.sound`;
-the actual transitive axiom set has not been executed or certified.
+the enforcing audit confirmed that complete library/Solution declarations depend only on these standard axioms. Run both independent kernels with `lake env lake comparator --config=../checks/integration-evidence/comparator-both.json`.

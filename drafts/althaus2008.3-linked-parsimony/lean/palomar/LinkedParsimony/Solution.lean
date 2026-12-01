@@ -5,6 +5,12 @@ namespace LinkedParsimonyChallenge
 
 open scoped BigOperators
 
+-- The original quantified finite-function domains need a classical domain equality.
+noncomputable instance (priority := low) functionFintype {I A : Type*}
+    [Fintype I] [Fintype A] : Fintype (I → A) := by
+  classical
+  exact Pi.instFintype
+
 noncomputable def minimum {A : Type*} [Fintype A] [Nonempty A]
     (f : A → ℚ) : ℚ := by
   classical
@@ -144,7 +150,7 @@ theorem minimum_add [Fintype A] [Nonempty A] (f : A → ℚ) (z : ℚ) :
     simpa [ha] using h
   · apply le_minimum
     intro a
-    exact add_le_add_right (minimum_le f a) z
+    exact add_le_add_left (minimum_le f a) z
 
 theorem minimum_bool (f : Bool → ℚ) :
     minimum f = min (f false) (f true) := by
@@ -175,7 +181,9 @@ theorem minimum_sum [Fintype I] [Fintype A] [Nonempty A]
   apply le_antisymm
   · choose a ha using fun i => minimum_attained (f i)
     have h := minimum_le (fun x : I → A => ∑ i, f i (x i)) a
-    simpa only [ha] using h
+    have hs : (∑ i, f i (a i)) = ∑ i, minimum (f i) :=
+      Finset.sum_congr rfl (fun i _ => ha i)
+    exact hs ▸ h
   · apply le_minimum
     intro x
     exact Finset.sum_le_sum (fun i _ => minimum_le (f i) (x i))
@@ -187,7 +195,7 @@ theorem column_elimination [Fintype I] [Fintype A] [Nonempty A]
     minimum (fun p : (I → B) × (I → A) =>
       (∑ i, f i (p.1 i) (p.2 i)) + penalty p.1) =
     minimum (fun s : I → B => (∑ i, minimum (f i (s i))) + penalty s) := by
-  rw [minimum_pair]
+  rw [minimum_pair (fun (s : I → B) (x : I → A) => (∑ i, f i (s i) (x i)) + penalty s)]
   apply minimum_congr
   intro s
   rw [minimum_add, minimum_sum]
@@ -208,12 +216,13 @@ end LinkedParsimonyChallenge
 
 
 namespace LinkedParsimonyChallenge
+set_option maxHeartbeats 1200000
 
 /-- A sequence of two-state transforms equals the dense min-plus product. -/
 theorem transform_exact (cs : List CoordinateCost) (f : Cube cs.length → ℚ)
     (y : Cube cs.length) :
     transform cs f y = minimum (fun x => f x + kernel cs x y) := by
-  induction cs generalizing f y with
+  induction cs with
   | nil =>
       apply le_antisymm
       · apply le_minimum
@@ -245,9 +254,11 @@ theorem transform_exact (cs : List CoordinateCost) (f : Cube cs.length → ℚ)
           exact congrArg₂ min (h false) (h true)
         _ = minimum (fun a =>
             minimum (fun x => f (a, x) + kernel (c :: cs) (a, x) (b, y))) :=
-          (minimum_bool _).symm
+          (minimum_bool (fun a : Bool =>
+            minimum (fun x : Cube cs.length => f (a, x) + kernel (c :: cs) (a, x) (b, y)))).symm
         _ = minimum (fun x => f x + kernel (c :: cs) x (b, y)) :=
-          (minimum_pair (fun a x => f (a, x) + kernel (c :: cs) (a, x) (b, y))).symm
+          (minimum_pair (fun (a : Bool) (x : Cube cs.length) =>
+            f (a, x) + kernel (c :: cs) (a, x) (b, y))).symm
 
 theorem transform_work_exact (r : ℕ) : transformWork r = r * 2 ^ r := by
   induction r with
@@ -278,8 +289,8 @@ theorem forward_le_trace [Fintype S] [Nonempty S] (initial : S → ℚ) (ts : Li
       rcases h with ⟨y, w, hw, rfl⟩
       change minimum (fun y => forward initial ts y + t.transition y x) +
         t.emission x ≤ w + t.transition y x + t.emission x
-      apply add_le_add_right
-      exact (minimum_le _ y).trans (add_le_add_right (ih y w hw) _)
+      apply add_le_add_left
+      exact (minimum_le _ y).trans (add_le_add_left (ih y w hw) _)
 
 theorem forward_attained [Fintype S] [Nonempty S] (initial : S → ℚ) (ts : List (Step S)) (x : S) :
     HasTrace initial ts x (forward initial ts x) := by
@@ -335,8 +346,8 @@ theorem trace_lower_bound (initial : S → ℚ) (ts : List (Step S))
       have hprev := ih y w
         (fun u hu => hb u (List.mem_cons_of_mem t hu))
         (fun u hu => ht u (List.mem_cons_of_mem t hu)) hw
-      have hem := hb t (List.mem_cons_self t ts) x
-      have htrans := ht t (List.mem_cons_self t ts) y x
+      have hem := hb t (List.mem_cons_self) x
+      have htrans := ht t (List.mem_cons_self) y x
       simp only [emissionBound]
       linarith
 
@@ -359,7 +370,7 @@ theorem selected_parent_reaches_root (p : ℕ → ℕ)
     (hp : ∀ n, 0 < n → p n < n) (n : ℕ) :
     Relation.ReflTransGen (parentEdge p) n 0 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       by_cases hn : n = 0
       · subst n
         exact Relation.ReflTransGen.refl
@@ -367,7 +378,7 @@ theorem selected_parent_reaches_root (p : ℕ → ℕ)
         have hstep : parentEdge p n (p n) := ⟨hnpos, rfl⟩
         exact (Relation.ReflTransGen.single hstep).trans (ih (p n) (hp n hnpos))
 
-/-- The vertex formula from the binary network's in-/outdegree identity. -/
+/-- The vertex formula from the binary network's incoming/outgoing degree identity. -/
 theorem binary_vertex_count (n r t : ℕ)
     (degree_balance : n + 2 * r + t = 2 + r + 2 * t) :
     n + r + t + 1 = 2 * n + 2 * r - 1 := by
@@ -420,12 +431,12 @@ theorem message_le_cost [Fintype A] [Nonempty A] (t : Tree A) (incoming : A → 
   | unary c t ih =>
       rcases hz with ⟨b, w, hw, rfl⟩
       exact (minimum_le (fun b => incoming a b + message t c b) b).trans
-        (add_le_add_left (ih c b w hw) _)
+        (add_le_add_right (ih c b w hw) _)
   | fork c₁ t₁ c₂ t₂ ih₁ ih₂ =>
       rcases hz with ⟨b, w₁, w₂, hw₁, hw₂, rfl⟩
       exact (minimum_le
         (fun b => incoming a b + message t₁ c₁ b + message t₂ c₂ b) b).trans
-        (add_le_add (add_le_add_left (ih₁ c₁ b w₁ hw₁) _) (ih₂ c₂ b w₂ hw₂))
+        (add_le_add (add_le_add_right (ih₁ c₁ b w₁ hw₁) _) (ih₂ c₂ b w₂ hw₂))
 
 theorem message_attained [Fintype A] [Nonempty A] (t : Tree A) (incoming : A → A → ℚ) (a : A) :
     HasTreeCost t incoming a (message t incoming a) := by
@@ -490,10 +501,10 @@ theorem simple_walk_replacement (c : A → A → ℚ)
         walkCost c a ys ≤ walkCost c a xs := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro xs hlen a
         by_cases ha : a ∈ xs
-        · obtain ⟨left, right, hx⟩ := List.mem_split ha
+        · obtain ⟨left, right, hx⟩ := List.mem_iff_append.mp ha
           subst xs
           have hshort : right.length < n := by
             simp only [List.length_append, List.length_cons] at hlen
@@ -523,12 +534,12 @@ theorem simple_walk_replacement (c : A → A → ℚ)
               have hsub' : ∀ z ∈ b :: ys, z ∈ b :: tail := by
                 intro z hz
                 rcases List.mem_cons.mp hz with rfl | hz
-                · exact List.mem_cons_self b tail
+                · exact List.mem_cons_self
                 · exact List.mem_cons_of_mem b (hsub z hz)
               refine ⟨b :: ys, ?_, hsub', ?_, ?_⟩
               · exact List.nodup_cons.mpr ⟨fun hmem => ha (hsub' a hmem), hnd⟩
               · simpa only [List.getLast?_cons_cons] using hend
-              · exact add_le_add_left hcost (c a b)
+              · simpa only [walkCost] using add_le_add_right hcost (c a b)
   exact main xs.length xs rfl a
 
 /-- Arbitrarily long mutation histories reduce to at most q-1 edges. -/
@@ -539,12 +550,12 @@ theorem bounded_subdivision (c : A → A → ℚ) [Fintype A]
       walkCost c a ys ≤ walkCost c a xs := by
   obtain ⟨ys, hnd, _, hend, hcost⟩ := simple_walk_replacement c hc a xs
   refine ⟨ys, ?_, hend, hcost⟩
-  simpa only [List.length_cons] using hnd.length_le_card
+  exact hnd.length_le_card
 
 theorem constant_padding_zero (c : A → A → ℚ) (hc : ∀ a, c a a = 0)
     (a : A) (k : ℕ) : walkCost c a (List.replicate k a) = 0 := by
   induction k with
   | zero => simp [walkCost]
-  | succ k ih => simp [walkCost, hc, ih]
+  | succ k ih => simp only [List.replicate_succ, walkCost, hc, ih, zero_add]
 
 end LinkedParsimonyChallenge

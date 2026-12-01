@@ -32,10 +32,10 @@ theorem simple_walk_replacement (c : A → A → ℚ)
         walkCost c a ys ≤ walkCost c a xs := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro xs hlen a
         by_cases ha : a ∈ xs
-        · obtain ⟨left, right, hx⟩ := List.mem_split ha
+        · obtain ⟨left, right, hx⟩ := List.mem_iff_append.mp ha
           subst xs
           have hshort : right.length < n := by
             simp only [List.length_append, List.length_cons] at hlen
@@ -65,12 +65,12 @@ theorem simple_walk_replacement (c : A → A → ℚ)
               have hsub' : ∀ z ∈ b :: ys, z ∈ b :: tail := by
                 intro z hz
                 rcases List.mem_cons.mp hz with rfl | hz
-                · exact List.mem_cons_self b tail
+                · exact List.mem_cons_self
                 · exact List.mem_cons_of_mem b (hsub z hz)
               refine ⟨b :: ys, ?_, hsub', ?_, ?_⟩
               · exact List.nodup_cons.mpr ⟨fun hmem => ha (hsub' a hmem), hnd⟩
               · simpa only [List.getLast?_cons_cons] using hend
-              · exact add_le_add_left hcost (c a b)
+              · simpa only [walkCost] using add_le_add_right hcost (c a b)
   exact main xs.length xs rfl a
 
 /-- Arbitrarily long mutation histories reduce to at most q-1 edges. -/
@@ -81,12 +81,12 @@ theorem bounded_subdivision (c : A → A → ℚ) [Fintype A]
       walkCost c a ys ≤ walkCost c a xs := by
   obtain ⟨ys, hnd, _, hend, hcost⟩ := simple_walk_replacement c hc a xs
   refine ⟨ys, ?_, hend, hcost⟩
-  simpa only [List.length_cons] using hnd.length_le_card
+  exact hnd.length_le_card
 
 theorem constant_padding_zero (c : A → A → ℚ) (hc : ∀ a, c a a = 0)
     (a : A) (k : ℕ) : walkCost c a (List.replicate k a) = 0 := by
   induction k with
   | zero => simp [walkCost]
-  | succ k ih => simp [walkCost, hc, ih]
+  | succ k ih => simp only [List.replicate_succ, walkCost, hc, ih, zero_add]
 
 end LinkedParsimony

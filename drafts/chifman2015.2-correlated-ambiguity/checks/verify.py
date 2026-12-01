@@ -159,7 +159,7 @@ def run():
             Path(__file__).with_name("example.json").write_text(json.dumps(request, indent=2)+"\n")
     report = {"status": "passed", "exact_checks": dict(counts),
               "numeric_svd_checks": numeric,
-              "note": "Exact finite checks support the general proof; they do not replace it. Lean was not compiled."}
+              "note": "Exact finite checks support the general proof; they do not replace it. This numerical script does not execute Lean; current build and kernel evidence is recorded in docs/AUDIT.md."}
     print(json.dumps(report, indent=2))
 
 

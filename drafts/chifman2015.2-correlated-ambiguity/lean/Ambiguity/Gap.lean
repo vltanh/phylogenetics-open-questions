@@ -17,7 +17,7 @@ lemma bound_pos (α : Type*) [Fintype α] [Nonempty α] : 0 < inverseBound α :=
 lemma sum_flat {α : Type*} [Fintype α]
     (e : (Pair α × Pair α) ≃ Pattern α) (f : Pattern α → ℝ) :
     (∑ i : Pair α, ∑ j : Pair α, f (e (i,j))) = ∑ x, f x := by
-  rw [← Fintype.sum_prod_type]
+  rw [← Fintype.sum_prod_type (fun x : Pair α × Pair α => f (e x))]
   exact Equiv.sum_comp e f
 
 theorem flat_norm_le_l1 {α : Type*} [Fintype α]
@@ -25,7 +25,7 @@ theorem flat_norm_le_l1 {α : Type*} [Fintype α]
     ‖flat e p - flat e q‖ ≤ l1dist p q := by
   rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow]
   simp only [Real.rpow_two, Real.norm_eq_abs, Matrix.sub_apply, flat]
-  rw [sum_flat]
+  rw [sum_flat e (fun x => |p x - q x| ^ 2)]
   apply (Real.sqrt_le_iff).2
   refine ⟨Finset.sum_nonneg (fun x _ => abs_nonneg _), ?_⟩
   exact Finset.sum_sq_le_sq_sum_of_nonneg (fun x _ => abs_nonneg (p x-q x))
@@ -36,12 +36,15 @@ theorem inverse_pair_mul {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α
   have hk : (Fintype.card α : ℝ) ≠ 0 := ne_of_gt (card_real_pos α)
   have hleft : (inversePair : Matrix α α ℝ) * basePair = 1 := by
     ext i j
-    simp only [Matrix.mul_apply, inversePair, basePair, mul_div_assoc]
+    change (∑ k : α, ((if i = k then 4 * (Fintype.card α : ℝ) else 0) - 3) *
+      (((if k = j then (Fintype.card α : ℝ) else 0) + 3) /
+        (4 * (Fintype.card α : ℝ)^2))) = (if i = j then 1 else 0)
+    simp_rw [← mul_div_assoc]
     rw [← Finset.sum_div]
-    simp_rw [sub_mul, mul_add, ite_mul, mul_ite, zero_mul, mul_zero,
-      Finset.sum_add_distrib, Finset.sum_sub_distrib]
-    simp only [Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, if_true,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Matrix.one_apply]
+    simp only [sub_mul, mul_add, ite_mul, mul_ite, zero_mul, mul_zero,
+      Finset.sum_add_distrib, Finset.sum_sub_distrib,
+      Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+      Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     split_ifs <;> field_simp [hk] <;> ring
   refine ⟨hleft, ?_⟩
   have hd : (inversePair : Matrix α α ℝ).transpose = inversePair := by
@@ -76,6 +79,10 @@ theorem inverse_witness_norm {α : Type*} [Fintype α] [Nonempty α] [DecidableE
       (inverseBound α)^2 := by
     simp only [Fintype.sum_prod_type, Matrix.kronecker_apply, mul_pow]
     simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
+    let row : α → ℝ := fun i => ∑ j, (inversePair i j)^2
+    change (∑ x, ∑ y, row x * row y) = _
+    rw [← Finset.sum_mul_sum]
+    dsimp [row]
     rw [inverse_pair_sqsum]
     ring
   rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow]
@@ -130,7 +137,9 @@ theorem witness_flattenings {α : Type*} [Fintype α] [DecidableEq α] :
     flat (pairing2 α) (baseWitness : Law α) = basePair ⊗ₖ basePair := by
   refine ⟨rfl,rfl,?_⟩
   ext i j
-  simp [flat,pairing2,baseWitness,basePair,Matrix.kronecker_apply,eq_comm]
+  change basePair i.1 j.1 * basePair j.2 i.2 = basePair i.1 j.1 * basePair i.2 j.2
+  congr 1
+  simp only [basePair, eq_comm]
 
 theorem strict_score_comparison {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α]
     (q : Law α) (r : ℕ) (hr1 : 1 ≤ r) (hr2 : r < (Fintype.card α)^2)
@@ -161,7 +170,7 @@ theorem strict_score_comparison {α : Type*} [Fintype α] [Nonempty α] [Decidab
         Metric.infDist_le_infDist_add_dist
       _ ≤ _ := by
         rw [dist_comm,dist_eq_norm]
-        exact add_le_add_left (flat_norm_le_l1 e q baseWitness) _
+        exact add_le_add_right (flat_norm_le_l1 e q baseWitness) _
   have h0 := hl (pairing0 α) hw.1
   have h2 := hl (pairing2 α) hw.2.2
   constructor <;> linarith

@@ -4,6 +4,7 @@ namespace TripleCalibration
 open MeasureTheory Set
 open scoped BigOperators
 noncomputable section
+set_option maxHeartbeats 1600000
 
 theorem jc_row_sum (u : ℝ) (i : DNA) : ∑ j, jc u i j = 1 := by
   fin_cases i <;> norm_num [jc, Fin.sum_univ_succ] <;> ring
@@ -122,7 +123,8 @@ theorem coalescent_triple_formula {c : ℝ} (hc : 0 < c) (s t : ℝ) :
     rw [← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
     intro u hu
-    rw [waitMoment_eq hc (by norm_num)]
+    dsimp only
+    rw [waitMoment_eq hc (by norm_num : (0 : ℝ) ≤ 2)]
     have he : s + u + 2 * t = s + 2 * t + 1 * u := by ring
     rw [he]
     unfold attenuation

@@ -7,11 +7,11 @@ open scoped BigOperators Matrix Kronecker Matrix.Norms.Frobenius
 lemma mixture_l1_bound {D X : Type*} [Fintype D] [Fintype X]
     (w : D → ℝ) (p q : D → X → ℝ) :
     l1dist (fun x => ∑ d, w d*p d x) (fun x => ∑ d, w d*q d x) ≤
-      ∑ d, |w d|*l1dist (p d) (q d) := by
+      ∑ d, |w d| * l1dist (p d) (q d) := by
   unfold l1dist
   simp_rw [← Finset.sum_sub_distrib, ← mul_sub]
   calc
-    _ ≤ ∑ x, ∑ d, |w d|*|p d x-q d x| := by
+    _ ≤ ∑ x, ∑ d, |w d| * |p d x-q d x| := by
       exact Finset.sum_le_sum fun x _ => by
         simpa only [abs_mul] using
           Finset.abs_sum_le_sum_abs (fun d => w d*(p d x-q d x)) Finset.univ
@@ -22,10 +22,10 @@ theorem correction_error_bound {D X : Type*} [Fintype D] [Fintype X] [DecidableE
     (hInv : ∀ d, R d*K d=1) (hL : ∀ d x, ∑ y, |R d y x| ≤ L d) :
     l1dist (fun x => ∑ d, w d*applyKernel (R d) (q d) x)
       (fun x => ∑ d, w d*p d x) ≤
-        ∑ d, |w d|*L d*l1dist (q d) (applyKernel (K d) (p d)) := by
+        ∑ d, |w d| * L d*l1dist (q d) (applyKernel (K d) (p d)) := by
   rw [← correct_mixture w p K R hInv]
   calc
-    _ ≤ ∑ d, |w d|*l1dist (applyKernel (R d) (q d))
+    _ ≤ ∑ d, |w d| * l1dist (applyKernel (R d) (q d))
         (applyKernel (R d) (applyKernel (K d) (p d))) :=
       mixture_l1_bound _ _ _
     _ ≤ _ := by
@@ -40,7 +40,8 @@ lemma product_action {I α : Type*} [Fintype I] [DecidableEq I] [Fintype α]
       fun y => ∏ i, applyKernel (M i) (p i) (y i) := by
   ext y
   simp only [applyKernel, Matrix.mulVec, dotProduct, productKernel,
-    ← Finset.prod_mul_distrib, ← Fintype.prod_sum]
+    ← Finset.prod_mul_distrib]
+  exact (Fintype.prod_sum (fun (i : I) (x : α) => M i (y i) x * p i x)).symm
 
 def leafMean {α : Type*} [Fintype α] [DecidableEq α] (u y : α) : ℝ :=
   1/(2*(Fintype.card α : ℝ)) + if y=u then 1/2 else 0
@@ -49,10 +50,12 @@ lemma ambiguity_uniform {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α]
     applyKernel (ambiguityMatrix u) (fun _ => 1/(Fintype.card α : ℝ)) = leafMean u := by
   have hk : (Fintype.card α : ℝ) ≠ 0 := ne_of_gt (card_real_pos α)
   ext y
-  simp only [applyKernel, Matrix.mulVec, dotProduct, ambiguityMatrix, seedMatrix,
-    Matrix.one_apply, leafMean, add_mul, Finset.sum_add_distrib, ite_mul, mul_ite,
-    Matrix.smul_apply,Matrix.add_apply,smul_eq_mul]
-  simp [Finset.sum_const,nsmul_eq_mul] <;> split_ifs <;> field_simp [hk] <;> ring
+  change (∑ x : α, (1/2 : ℝ) * ((if y = x then 1 else 0) +
+    (if y = u then 1 else 0)) * (1/(Fintype.card α : ℝ))) =
+      1/(2*(Fintype.card α : ℝ)) + (if y = u then 1/2 else 0)
+  simp only [mul_add, add_mul, ite_mul, mul_ite, zero_mul, mul_zero,
+    Finset.sum_add_distrib]
+  simp [Finset.sum_const, nsmul_eq_mul] <;> split_ifs <;> field_simp [hk] <;> ring
 
 lemma uniform_product {α : Type*} [Fintype α] :
     (uniform : Law α) = fun x => ∏ _i : Fin 4, 1/(Fintype.card α : ℝ) := by
@@ -75,7 +78,8 @@ theorem pooled_uniform {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α] 
       applyKernel (productKernel fun i => ambiguityMatrix (seeds u v i))
         (uniform : Law α) = fun y =>
       leafMean u (y 0)*leafMean v (y 1)*leafMean u (y 2)*leafMean v (y 3) := by
-    rw [uniform_product,product_action]
+    rw [uniform_product, product_action (fun i => ambiguityMatrix (seeds u v i))
+      (fun (_ : Fin 4) (_ : α) => 1/(Fintype.card α : ℝ))]
     simp_rw [ambiguity_uniform]
     ext y
     simp [Fin.prod_univ_succ,seeds]
@@ -89,7 +93,7 @@ theorem pooled_uniform {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α] 
         ((1/(Fintype.card α : ℝ))*leafMean v (y 1)*leafMean v (y 3)) := by
       apply Finset.sum_congr rfl; intro u _
       apply Finset.sum_congr rfl; intro v _
-      field_simp [hk]; ring
+      field_simp [hk] <;> ring
     _ = (∑ u, (1/(Fintype.card α : ℝ))*leafMean u (y 0)*leafMean u (y 2)) *
         (∑ v, (1/(Fintype.card α : ℝ))*leafMean v (y 1)*leafMean v (y 3)) := by
       simp_rw [← Finset.mul_sum,← Finset.sum_mul]
@@ -118,7 +122,7 @@ theorem pooled_contraction {α : Type*} [Fintype α] [Nonempty α] [DecidableEq 
 lemma uniform_probability (α : Type*) [Fintype α] [Nonempty α] :
     Probability (uniform : Law α) := by
   constructor
-  · intro x; positivity
+  · intro x; dsimp [uniform]; positivity
   · have hk : (Fintype.card α : ℝ) ≠ 0 := ne_of_gt (card_real_pos α)
     simp [uniform,Pattern,Fintype.card_fun,Finset.sum_const,nsmul_eq_mul] <;> field_simp [hk]
 
@@ -167,10 +171,10 @@ theorem terminal_uniform_bound {α : Type*} [Fintype α] [Nonempty α] [Decidabl
       have hh := Finset.prod_le_prod₀ (s := Finset.univ)
         (fun i _ => (by positivity : (0:ℝ) ≤ (1-a)/(Fintype.card α : ℝ)))
         (fun i _ => hc i)
-      simpa [productKernel] using hh
+      simpa only [productKernel, Finset.prod_const, Finset.card_univ, Fintype.card_fin] using hh
     calc
       (1-a)^4*uniform y = ((1-a)/(Fintype.card α : ℝ))^4 * ∑ x, p x := by
-        rw [hp.2]; simp [uniform,div_pow,div_eq_mul_inv,mul_assoc]
+        rw [hp.2]; simp [uniform, div_pow, div_eq_mul_inv, mul_pow]
       _ = ∑ x, ((1-a)/(Fintype.card α : ℝ))^4*p x := Finset.mul_sum ..
       _ ≤ _ := Finset.sum_le_sum fun x _ =>
         mul_le_mul_of_nonneg_right (hentry x) (hp.1 x)

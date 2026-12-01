@@ -1,3 +1,11 @@
+# Current verification (2026-12-01)
+
+Catalogue status remains **Partial**. Pinned build, all 19 original targets, enforcing whole audit (121 public/private declarations), con-ron (40,410 verified exported declarations), NanoDa and Lean passed. See [docs/AUDIT.md](docs/AUDIT.md) and `checks/integration-evidence`. The original manuscript/PDF remain unchanged.
+
+The source-creation record below is retained as historical provenance; its uncompiled/not-run wording predates this repair. No external submission or human review is claimed.
+
+---
+
 # Verification record
 
 Status: manually/source reviewed, **not Lean compiled or kernel verified**.

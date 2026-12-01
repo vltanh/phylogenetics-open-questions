@@ -66,13 +66,20 @@ def theorem_headers(text):
 assert theorem_headers("theorem named (q : Nat) : f (q := q) = q := by\n  rfl\n") == {
     "named":"theorem named (q : Nat) : f (q := q) = q"}
 headers = {}
+contexts = {}
 for text in source.values():
-    headers.update(theorem_headers(text))
+    found = theorem_headers(text)
+    headers.update(found)
+    variables = re.findall(r"(?m)^variable .*", text)
+    for name in found:
+        contexts[name] = variables
 challenge = defs + "\nnamespace " + ns + "\nopen scoped BigOperators\n"
-challenge += "variable {A B I S : Type*}\n"
 for name in targets:
     h = headers[name]
-    challenge += "\n" + h + " := by\n  sorry\n"
+    # Each independent statement inherits exactly its source module's variables.
+    # Keeping unrelated variables in one shared context changes universe names.
+    challenge += "\nsection\n" + "\n".join(contexts[name]) + "\n"
+    challenge += "\n" + h + " := by\n  sorry\nend\n"
 challenge += "\nend " + ns + "\n"
 # Solution module variables are inherited in each namespace exactly as in the library.
 outputs = {root/"palomar/LinkedParsimony/Challenge.lean":challenge,
@@ -91,7 +98,8 @@ for path,data in outputs.items():
     else:
         path.write_text(data)
 all_theorems = list(dict.fromkeys(re.findall(r"(?m)^theorem\s+(\w+)", "\n".join(source.values()))))
-audit = "import LinkedParsimony.Main\n\n" + "\n".join("#print axioms LinkedParsimony."+n for n in all_theorems)+"\n"
+audit = "import Lean.Elab.Command\nimport LinkedParsimony.Solution\nimport LinkedParsimony.Main\n\n" + "\n".join("#print axioms LinkedParsimony."+n for n in all_theorems)+"\n"
+audit += '\nopen Lean Elab Command\nrun_cmd do\n  let env ← getEnv\n  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]\n  let modules : List Name := [`LinkedParsimony.Defs, `LinkedParsimony.Histories, `LinkedParsimony.Main, `LinkedParsimony.Minimum, `LinkedParsimony.Structure, `LinkedParsimony.Subdivision, `LinkedParsimony.Transform, `LinkedParsimony.Trees, `LinkedParsimony.Solution]\n  let mut checked : Nat := 0\n  for (m, d) in env.header.moduleNames.zip env.header.moduleData do\n    if modules.contains m then\n      for c in d.constNames do\n        let axioms ← Lean.collectAxioms c\n        unless axioms.all allowed.contains do\n          throwError "{c} depends on {axioms}"\n        checked := checked + 1\n  unless checked > 0 do\n    throwError "No declarations audited"\n  logInfo m!"Audited {checked} public/private declarations."\n'
 if args.check:
     assert (root/"scripts/Audit.lean").read_text()==audit
 else:

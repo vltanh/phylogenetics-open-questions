@@ -6,4 +6,8 @@ Extend the exact algorithm from one recombination event to more than one recombi
 
 Althaus, Naujoks (2008). [Reconstructing Phylogenetic Networks with One Recombination](<https://doi.org/10.1007/978-3-540-68552-4_21>). Sect. 6 Conclusion and Future Work, p. 287.
 
+## Related drafts
+
+- [Exact linked-site parsimony with arbitrary mutation costs](<../../drafts/althaus2008.3-linked-parsimony/>)
+
 [Question catalogue](../../questions.tsv)

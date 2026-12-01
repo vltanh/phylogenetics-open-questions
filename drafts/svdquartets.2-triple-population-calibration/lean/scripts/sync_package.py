@@ -61,8 +61,9 @@ def expected_files():
             "theorem_names":["TripleCalibrationChallenge."+n for n,_ in TARGETS],
             "definition_names":[],"permitted_axioms":["propext","Quot.sound","Classical.choice"],
             "enable_nanoda":True}
-    audit="import TripleCalibration.Inverse\n\n"+"\n".join(
+    audit="import Lean.Elab.Command\nimport TripleCalibration.Solution\nimport TripleCalibration.Inverse\n\n"+"\n".join(
         "#print axioms TripleCalibration."+n for n,_ in TARGETS)+"\n"
+    audit += '\nopen Lean Elab Command\nrun_cmd do\n  let env ← getEnv\n  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]\n  let modules : List Name := [`TripleCalibration.Coalescent, `TripleCalibration.Defs, `TripleCalibration.Inverse, `TripleCalibration.Solution]\n  let mut checked : Nat := 0\n  for (m, d) in env.header.moduleNames.zip env.header.moduleData do\n    if modules.contains m then\n      for c in d.constNames do\n        let axioms ← Lean.collectAxioms c\n        unless axioms.all allowed.contains do\n          throwError "{c} depends on {axioms}"\n        checked := checked + 1\n  unless checked > 0 do\n    throwError "No declarations audited"\n  logInfo m!"Audited {checked} public/private declarations."\n'
     return {"palomar/TripleCalibration/Challenge.lean":challenge,
             "palomar/TripleCalibration/Solution.lean":solution,
             "palomar/TripleCalibration/comparator.json":json.dumps(config,indent=2)+"\n",
@@ -85,7 +86,7 @@ def main():
         assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b",code),path
     assert "sorry" not in (ROOT/"palomar/TripleCalibration/Solution.lean").read_text()
     print(f"{len(TARGETS)} statements and shared definitions synchronized; no proof holes in library/Solution")
-    print("Static source checks only; Lean elaboration, Comparator and kernels were not run.")
+    print("This synchronization script checks sources only; executed build and kernel evidence is recorded separately.")
 
 
 if __name__=="__main__":

@@ -1,8 +1,10 @@
 # Exact linked-site parsimony with arbitrary mutation costs
 
+**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 16 original targets pass. Con-ron, NanoDa and Lean accept the solution; the enforcing whole-library audit checks 456 public/private declarations using only the standard three axioms. See [the current audit](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
+
+
 **Question:** [`althaus2008.3`](../../questions.tsv), advancing `althaus2008.1`.
-**Status:** partial research result; complete source-reviewed Lean proof drafts,
-with no Lean compilation or kernel-verification claim.
+**Status:** Partial research result; original Lean targets compiled and kernel-checked.
 
 [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) ·
 [Reference implementation](checks/linked_parsimony.py) ·
@@ -114,11 +116,7 @@ admissions or custom axioms in proof-bearing sources. Metadata validates
 against the official v0.4 schema. All seven PDF pages were rendered and
 visually inspected.
 
-**Not run:** Lean/Lake compilation, transitive axiom audit, Comparator or
-NanoDa. The standard axiom list in the comparator is an intended allowlist, not
-an executed audit result. Finite tests and source review do not replace
-kernel verification. No human peer review or external Palomar submission
-has occurred.
+The full pinned build, all 16 original targets, enforcing complete-library audit and con-ron/NanoDa/Lean checks passed. The portable configuration runs both independent kernels. Finite tests supplement the universal proofs; human peer review and external Palomar submission remain unperformed.
 
 ## Palomar package
 

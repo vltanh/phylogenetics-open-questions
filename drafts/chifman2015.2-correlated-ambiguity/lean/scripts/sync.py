@@ -35,7 +35,7 @@ def render():
                         for f in ["Channels.lean", "Gap.lean", "Main.lean"])
     challenge = definitions
     solution = definitions.replace("import Mathlib", "import Ambiguity.Main", 1)
-    audit = "import Ambiguity.Main\n\n"
+    audit = "import Lean.Elab.Command\nimport Ambiguity.Solution\nimport Ambiguity.Main\n\n"
     for name, arguments in TARGETS.items():
         match = re.search(r"^theorem " + re.escape(name) + r"\b([\s\S]*?) := by", sources, re.M)
         if not match:
@@ -44,6 +44,7 @@ def render():
         challenge += "\n" + signature + " := by\n  sorry\n"
         solution += "\n" + signature + f" := by\n  exact Ambiguity.{name} {arguments}\n"
         audit += f"#print axioms Ambiguity.{name}\n"
+    audit += '\nopen Lean Elab Command\nrun_cmd do\n  let env ← getEnv\n  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]\n  let modules : List Name := [`Ambiguity.Channels, `Ambiguity.Defs, `Ambiguity.Gap, `Ambiguity.Main, `Ambiguity.Solution]\n  let mut checked : Nat := 0\n  for (m, d) in env.header.moduleNames.zip env.header.moduleData do\n    if modules.contains m then\n      for c in d.constNames do\n        let axioms ← Lean.collectAxioms c\n        unless axioms.all allowed.contains do\n          throwError "{c} depends on {axioms}"\n        checked := checked + 1\n  unless checked > 0 do\n    throwError "No declarations audited"\n  logInfo m!"Audited {checked} public/private declarations."\n'
     challenge += "\nend AmbiguityChallenge\n"
     solution += "\nend AmbiguityChallenge\n"
     comparator = {

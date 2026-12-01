@@ -1,3 +1,5 @@
+import Lean.Elab.Command
+import LinkedParsimony.Solution
 import LinkedParsimony.Main
 
 #print axioms LinkedParsimony.minimum_le
@@ -32,3 +34,20 @@ import LinkedParsimony.Main
 #print axioms LinkedParsimony.simple_walk_replacement
 #print axioms LinkedParsimony.bounded_subdivision
 #print axioms LinkedParsimony.constant_padding_zero
+
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let modules : List Name := [`LinkedParsimony.Defs, `LinkedParsimony.Histories, `LinkedParsimony.Main, `LinkedParsimony.Minimum, `LinkedParsimony.Structure, `LinkedParsimony.Subdivision, `LinkedParsimony.Transform, `LinkedParsimony.Trees, `LinkedParsimony.Solution]
+  let mut checked : Nat := 0
+  for (m, d) in env.header.moduleNames.zip env.header.moduleData do
+    if modules.contains m then
+      for c in d.constNames do
+        let axioms ← Lean.collectAxioms c
+        unless axioms.all allowed.contains do
+          throwError "{c} depends on {axioms}"
+        checked := checked + 1
+  unless checked > 0 do
+    throwError "No declarations audited"
+  logInfo m!"Audited {checked} public/private declarations."

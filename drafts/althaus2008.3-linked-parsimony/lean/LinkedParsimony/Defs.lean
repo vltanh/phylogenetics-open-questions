@@ -5,6 +5,12 @@ namespace LinkedParsimony
 
 open scoped BigOperators
 
+-- The original quantified finite-function domains need a classical domain equality.
+noncomputable instance (priority := low) functionFintype {I A : Type*}
+    [Fintype I] [Fintype A] : Fintype (I → A) := by
+  classical
+  exact Pi.instFintype
+
 noncomputable def minimum {A : Type*} [Fintype A] [Nonempty A]
     (f : A → ℚ) : ℚ := by
   classical

@@ -1,12 +1,13 @@
 import LinkedParsimony.Minimum
 
 namespace LinkedParsimony
+set_option maxHeartbeats 1200000
 
 /-- A sequence of two-state transforms equals the dense min-plus product. -/
 theorem transform_exact (cs : List CoordinateCost) (f : Cube cs.length → ℚ)
     (y : Cube cs.length) :
     transform cs f y = minimum (fun x => f x + kernel cs x y) := by
-  induction cs generalizing f y with
+  induction cs with
   | nil =>
       apply le_antisymm
       · apply le_minimum
@@ -38,9 +39,11 @@ theorem transform_exact (cs : List CoordinateCost) (f : Cube cs.length → ℚ)
           exact congrArg₂ min (h false) (h true)
         _ = minimum (fun a =>
             minimum (fun x => f (a, x) + kernel (c :: cs) (a, x) (b, y))) :=
-          (minimum_bool _).symm
+          (minimum_bool (fun a : Bool =>
+            minimum (fun x : Cube cs.length => f (a, x) + kernel (c :: cs) (a, x) (b, y)))).symm
         _ = minimum (fun x => f x + kernel (c :: cs) x (b, y)) :=
-          (minimum_pair (fun a x => f (a, x) + kernel (c :: cs) (a, x) (b, y))).symm
+          (minimum_pair (fun (a : Bool) (x : Cube cs.length) =>
+            f (a, x) + kernel (c :: cs) (a, x) (b, y))).symm
 
 theorem transform_work_exact (r : ℕ) : transformWork r = r * 2 ^ r := by
   induction r with
