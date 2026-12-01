@@ -68,6 +68,7 @@ meta def paperResults : List (String × Name) :=
    ("Proposition 5(b)", ``TwoTree.truncated_properties),
    ("Proposition 5(b), measurements", ``TwoTree.path_samples),
    ("Proposition 5(b), MST certificate", ``TwoTree.path_cost),
+   ("Proposition 5(b), unique minimum", ``TwoTree.unique_path_edges),
    ("Proposition 5(c)", ``TwoTree.path_overshoot)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
@@ -83,6 +84,7 @@ meta def solutionResults : List Name :=
    ``TwoTreeChallenge.truncated_properties,
    ``TwoTreeChallenge.path_samples,
    ``TwoTreeChallenge.path_cost,
+   ``TwoTreeChallenge.unique_path_edges,
    ``TwoTreeChallenge.path_overshoot]
 
 /-- Lean's standard axioms. -/

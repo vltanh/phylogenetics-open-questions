@@ -91,5 +91,9 @@ def label : {n : ℕ} → Taxa n → ℕ
   | n+1, none => n+2
   | _+1, some i => label i
 
+/-- The consecutive edges on labels 0 through n, each oriented towards its larger endpoint. -/
+def consecutiveEdges (n : ℕ) : Finset (ℕ × ℕ) :=
+  (Finset.range n).image fun i => (i, i+1)
+
 end TwoTree
 -- END SHARED DEFINITIONS

@@ -376,4 +376,36 @@ theorem path_cost (S : Finset (ℕ × ℕ)) (ho : ∀ q ∈ S, q.1 < q.2) :
         (truncated_properties q.1 q.2 0).2.2.2.2.mpr (.inl (h q hq)))
       _ = _ := by simp
 
+/-- Proposition 5(b), uniqueness of the minimum. Among all n-edge sets on labels
+0 through n, the consecutive path edges are the unique set attaining the lower bound n. -/
+theorem unique_path_edges (n : ℕ) :
+    (consecutiveEdges n).card = n ∧
+    (∑ q ∈ consecutiveEdges n, truncated q.1 q.2) = n ∧
+    ∀ S : Finset (ℕ × ℕ), S.card = n → (∀ q ∈ S, q.1 < q.2 ∧ q.2 ≤ n) →
+      n ≤ ∑ q ∈ S, truncated q.1 q.2 ∧
+      ((∑ q ∈ S, truncated q.1 q.2) = n ↔ S = consecutiveEdges n) := by
+  have card : (consecutiveEdges n).card = n := by
+    unfold consecutiveEdges
+    rw [Finset.card_image_of_injective _ (fun _ _ h => congrArg Prod.fst h), Finset.card_range]
+  have mem (q : ℕ × ℕ) : q ∈ consecutiveEdges n ↔ q.1+1 = q.2 ∧ q.2 ≤ n := by
+    rcases q with ⟨i,j⟩
+    simp only [consecutiveEdges, Finset.mem_image, Finset.mem_range, Prod.mk.injEq]
+    constructor
+    · rintro ⟨t, ht, rfl, rfl⟩
+      exact ⟨rfl, ht⟩
+    · rintro ⟨rfl, h⟩
+      exact ⟨i,h,rfl,rfl⟩
+  have ord (q) (hq : q ∈ consecutiveEdges n) : q.1 < q.2 := by
+    have := (mem q).mp hq
+    omega
+  have cost : (∑ q ∈ consecutiveEdges n, truncated q.1 q.2) = n :=
+    ((path_cost _ ord).2.mpr (fun q hq => ((mem q).mp hq).1)).trans card
+  refine ⟨card, cost, ?_⟩
+  intro S cs hS
+  obtain ⟨lower, tight⟩ := path_cost S (fun q hq => (hS q hq).1)
+  rw [cs] at lower tight
+  refine ⟨lower, ⟨fun h => ?_, fun h => h ▸ cost⟩⟩
+  apply Finset.eq_of_subset_of_card_le _ (by simp [card,cs])
+  exact fun q hq => (mem q).mpr ⟨tight.mp h q hq, (hS _ hq).2⟩
+
 end TwoTree

@@ -91,6 +91,10 @@ def label : {n : ℕ} → Taxa n → ℕ
   | n+1, none => n+2
   | _+1, some i => label i
 
+/-- The consecutive edges on labels 0 through n, each oriented towards its larger endpoint. -/
+def consecutiveEdges (n : ℕ) : Finset (ℕ × ℕ) :=
+  (Finset.range n).image fun i => (i, i+1)
+
 end TwoTree
 -- END SHARED DEFINITIONS
 
@@ -157,6 +161,15 @@ theorem path_samples (n) :
 theorem path_cost (S : Finset (ℕ × ℕ)) (ho : ∀ q ∈ S, q.1 < q.2) :
     S.card ≤ ∑ q ∈ S, truncated q.1 q.2 ∧
     ((∑ q ∈ S, truncated q.1 q.2) = S.card ↔ ∀ q ∈ S, q.1 + 1 = q.2) := by
+  sorry
+
+/-- Proposition 5(b), unique minimum. -/
+theorem unique_path_edges (n : ℕ) :
+    (consecutiveEdges n).card = n ∧
+    (∑ q ∈ consecutiveEdges n, truncated q.1 q.2) = n ∧
+    ∀ S : Finset (ℕ × ℕ), S.card = n → (∀ q ∈ S, q.1 < q.2 ∧ q.2 ≤ n) →
+      n ≤ ∑ q ∈ S, truncated q.1 q.2 ∧
+      ((∑ q ∈ S, truncated q.1 q.2) = n ↔ S = consecutiveEdges n) := by
   sorry
 
 /-- Proposition 5(c). -/

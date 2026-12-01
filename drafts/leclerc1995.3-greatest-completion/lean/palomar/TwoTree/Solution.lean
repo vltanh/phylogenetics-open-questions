@@ -69,6 +69,15 @@ theorem path_cost (S : Finset (ℕ × ℕ)) (ho : ∀ q ∈ S, q.1 < q.2) :
     ((∑ q ∈ S, truncated q.1 q.2) = S.card ↔ ∀ q ∈ S, q.1 + 1 = q.2) := by
   exact TwoTree.path_cost S ho
 
+/-- Proposition 5(b), unique minimum. -/
+theorem unique_path_edges (n : ℕ) :
+    (consecutiveEdges n).card = n ∧
+    (∑ q ∈ consecutiveEdges n, truncated q.1 q.2) = n ∧
+    ∀ S : Finset (ℕ × ℕ), S.card = n → (∀ q ∈ S, q.1 < q.2 ∧ q.2 ≤ n) →
+      n ≤ ∑ q ∈ S, truncated q.1 q.2 ∧
+      ((∑ q ∈ S, truncated q.1 q.2) = n ↔ S = consecutiveEdges n) := by
+  exact TwoTree.unique_path_edges n
+
 /-- Proposition 5(c). -/
 theorem path_overshoot (m : ℕ) :
     (pathBasis (m+1)).fit (lastVertex (m+1)) (firstVertex (m+1)) -
