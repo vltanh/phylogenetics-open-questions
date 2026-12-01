@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\newtheorem{result}{Theorem}
+\title{Certified pairwise search regions for sum-of-pairs alignment}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Lipman, Altschul and Kececioglu asked how to choose the pairwise bounds used to prune multiple-alignment search. We give a safe scalar bound for each pair from local alignment optima. A second bound uses the cost of visiting a specified pair-lattice cell. Both can be obtained from pair and triple dynamic programs. The best fractional certificate is the exact optimum of a relaxation over local excess costs. A four-string example separates the cell rule from every safe scalar pair-cost cap.
+\end{abstract}
+\section{Pair costs and budgets}
+Let $E$ be the set of unordered pairs of strings. For a multiple alignment $A$ let $c_f(A)$ denote the projected cost of pair $f$, including its nonnegative objective weight. Its total is $S(A)=\sum_f c_f(A)$. Set $p_f=\min c_f$ over pair alignments. Take a feasible upper bound $U$ on the optimum, for instance the score of any heuristic alignment. The rigorous Carrillo--Lipman cap for target $e$ is $U-\sum_{f\ne e}p_f$ \cite{cl}. The 1989 program also uses the individual scores of a progressive alignment as heuristic caps \cite{msa}. Our guarantee is for every alignment of total cost at most $U$.
+
+Choose a collection of small subsets of strings. Write $H\subseteq E$ for the edges internal to such a subset and $L_H$ for its minimum sum-of-pairs score. Projection of a multiple alignment supplies a feasible local alignment. Double-gap columns vanish in the projection. Let $g_H=L_H-\sum_{f\in H}p_f\ge0$. This is the excess forced by the local joint alignment. Define
+\[
+P(g)=\max\Big\{\sum_H x_Hg_H : x_H\ge0,\quad
+                  \sum_{H\ni f}x_H\le1\quad(f\in E)\Big\}.
+\]
+Use only nonempty edge sets. Colbourn and Kumar's fractional alignment decompositions already supply global sum-of-pairs lower bounds \cite{ck}. We apply capacity accounting to a removed target pair and to alignments forced through one of its cells.
+\begin{result}[Scalar cap]\label{th:scalar}
+For $S(A)\le U$ the target score satisfies
+\[
+ c_e(A)\le U-\sum_{f\ne e}p_f-P_{-e}(g),
+\]
+where $P_{-e}$ uses only blocks with $e\notin H$. It improves the rigorous pair-only cap whenever one of these blocks has positive excess.
+\end{result}
+\begin{proof}
+Put $z_f=c_f(A)-p_f$. These numbers are nonnegative and $\sum_{f\in H}z_f\ge g_H$. Multiply the local inequalities by feasible $x_H$ and sum. Interchanging finite sums and using the edge capacities bounds the packed total by $\sum_{f\ne e}z_f$. Subtract from $U$. A single positive-excess block has feasible weight one.
+\end{proof}
+\section{Cell profiles}
+For a target pair $e=ij$ and prefix cell $v=(v_i,v_j)$ let $p_e(v)$ be the minimum pair cost of a path visiting $v$. Set $p_f(v)=p_f$ for all other pairs. For a block containing both $i,j$, let $L_H(v)$ be its minimum score subject to its projection visiting $v$. Otherwise take $L_H(v)=L_H$. Put $g_H(v)=L_H(v)-\sum_{f\in H}p_f(v)$.
+\begin{result}[Cell exclusion and optimality of the certificate]\label{th:cell}
+Every full alignment visiting $v$ costs at least
+\[
+ B(v)=\sum_{f\in E}p_f(v)+P(g(v)).
+\]
+It is safe to exclude $v$ whenever $B(v)>U$. This test excludes every cell whose pair-only cost exceeds the scalar cap in Theorem~\ref{th:scalar}. The bound is the largest valid lower bound implied by the real-valued inequalities $z_f\ge0$ and $\sum_{f\in H}z_f\ge g_H(v)$ on the pair excesses.
+\end{result}
+\begin{proof}
+Restriction of a path to a subset containing $i,j$ preserves its visit to $v$, even if some columns disappear. Thus every such global alignment satisfies the local inequalities with the cell-specific data. The same weighted summation gives the bound. A packing that avoids $e$ remains feasible after the other blocks are added, and its gains are unchanged, proving dominance of the scalar test. The dual linear program minimizes $\sum_f z_f$ subject to the stated inequalities. The primal contains zero and is bounded because blocks are nonempty. The dual is feasible, for example by taking every coordinate as large as the largest gain or zero. Finite linear programming duality gives equality. The least possible value in this relaxation can be below the true through-cell optimum when local alignments are incompatible. For a claimed exact packing value the implementation checks both primal and dual feasibility and agreement of their objective values.
+\end{proof}
+\begin{result}[Computing the local profiles]\label{th:profile}
+For column-additive scores, on each block compute shortest prefix and suffix tables $F_H$ and $R_H$. For $i,j$ in that block,
+\[
+ L_H(v)=\min_{u_i=v_i,\ u_j=v_j}\big(F_H(u)+R_H(u)\big).
+\]
+For blocks of at most three strings all profiles for all member pairs require a constant number of passes through each local table.
+\end{result}
+\begin{proof}
+A path through $u$ decomposes into a prefix and suffix. Concatenating two shortest such paths attains their summed costs. Projection visits $v$ exactly when some $u$ on the path has the prescribed coordinates. Bucket each sum by these coordinates while scanning the table. There are at most three target pairs per triple. The time and storage for these tables are therefore $O(\sum_{H}\prod_{i\in V(H)}(1+|s_i|))$ for pairs and triples, where $V(H)$ is the set of strings in the block. Optimizing a packing is an additional rational linear program per requested cell. Any feasible packing already produces a safe bound. For finite-state gap costs the prefix and suffix must meet with the same boundary state and a consistent charging convention.
+\end{proof}
+\section{Strict examples}
+Here matches and double gaps cost zero; mismatches and single gaps cost one. Strings are numbered from zero.
+\begin{enumerate}
+\item For $(0,1,00,01)$ the six independent pair minima in lexicographic pair order are $(1,1,1,2,1,1)$. The full optimum is eight. For target $(0,2)$ the original rigorous cap is two. The triple $(0,1,3)$ has excess one and lowers the cap to one, equal to the independent optimum of the target.
+\item For $(0,1,01,010)$ the full optimum is nine. Target $(0,3)$ can reach cell $(0,1)$ on a minimum pair path of cost two. In triple $(0,2,3)$ the unrestricted minimum is four, and visiting the cell costs six. The three pair optima outside this triple sum to four. Its weight-one certificate therefore excludes the cell at budget nine. Every scalar threshold that admits even a single projected target alignment must be at least its global pair minimum of two; the induced pairwise region therefore contains this cell. The actual optimum through the cell is ten.
+\item For $(0,1,01,100)$ the four triple excesses in lexicographic order are $(1,1,0,1)$. Any two of these triples share a pair, so the best integral packing has value one. Giving the three positive triples weight $1/2$ attains $3/2$, which is optimal since the sum of their three pairwise conflict constraints gives twice their total weight at most three.
+\end{enumerate}
+All costs are reproduced by the executable exact dynamic program. The rational packing solver uses an initial slack basis and Bland's rule and checks both certificates. This reference implementation uses dense tables; the polynomial-time solvability assertion for rational packing follows from standard linear programming.
+\paragraph{Prior work.}
+Carrillo and Lipman introduced the pairwise pruning argument. Lipman, Altschul and Kececioglu describe both rigorous caps and their progressive heuristic. Gupta and colleagues studied space-efficient shortest-path search \cite{gupta}. Schr\"odl describes higher-dimensional subproblem bounds, including averages of all triple scores, and ways to store them selectively \cite{schroedl}. Colbourn and Kumar give the generic fractional decomposition and weighted disjoint triple packings. The question-specific contributions here are target removal, joint visitation profiles before projection to a pair cell, and instances on which the resulting certified regions are strictly smaller. The work gives deterministic pruning criteria; the benefit in wall-clock time depends on how many costly global states they remove.
+\begin{thebibliography}{9}
+\bibitem{cl} H. Carrillo and D. Lipman. The multiple sequence alignment problem in biology (1988). \href{https://doi.org/10.1137/0148063}{SIAM J. Appl. Math. 48, 1073--1082}.
+\bibitem{msa} D. Lipman, S. Altschul and J. Kececioglu. A tool for multiple sequence alignment (1989). \href{https://doi.org/10.1073/pnas.86.12.4412}{PNAS, upper bounds, p.~4413}.
+\bibitem{gupta} S. Gupta, J. Kececioglu and A. Sch\"affer. Making the shortest-paths approach to sum-of-pairs multiple sequence alignment more space efficient in practice (1995). \href{https://doi.org/10.1007/3-540-60044-2_39}{Article}.
+\bibitem{schroedl} S. Schr\"odl. An improved search algorithm for optimal multiple-sequence alignment (2005). \href{https://www.cs.cmu.edu/afs/cs/project/jair/pub/volume23/schroedl05a.pdf}{JAIR 23, 587--623}.
+\bibitem{ck} C. J. Colbourn and S. Kumar. Lower bounds on multiple sequence alignment using exact 3-way alignment (2007). \href{https://doi.org/10.1186/1471-2105-8-140}{BMC Bioinformatics 8, 140}.
+\end{thebibliography}
+\end{document}
