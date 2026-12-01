@@ -58,3 +58,11 @@ No retrieved source stated the exact sparse connected one-entry families or thei
 ## Unresolved interpretation
 
 The new lower bound is for separately queried adjacency entries. It does not exclude fast methods from neighbor lists, degrees, compact endpoints, ordered galls, exact edge counts, or the original binary sequence data. The authors' intended stronger representation is not inferred. For that reason the result is labelled an input-model characterization, not a newly solved end-to-end reconstruction problem.
+
+## Integration source review (1 December 2026)
+
+The complete original published paper in the catalogue collection was read directly. Page 189 counts m graph nodes and leaves the representation unspecified. Primary publisher text of Abbas–Stewart(2000), Section 3, was inspected: it explicitly credits Lipski–Preparata with O(v+e) recognition/ordering and maximum matching. That evidence confirms input-size bounds and is not a full resolution of the source's node-linear conjecture. The earlier background pointer remains qualified.
+
+The current canonical drafts were checked for the question ID, biconvex input-access bounds and the explicit promise families. No duplicate whole contribution was located. Original archive copies are provenance, not separate results. Bounded online searches of biconvex query complexity, adjacency-entry lower bounds, chain-graph cover queries and the source conjecture found no direct published complete answer to the unspecified-model question. No novelty guarantee is asserted.
+
+The coordinated decision is **Partial** integration: retain and verify all original oracle targets, preserve the literal source question and leave its original PR open. No silent change of target or complete Literature/Solved classification is made. Classical O(v+e) algorithms and the standard indistinguishability technique remain credited background.

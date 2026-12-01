@@ -110,7 +110,11 @@ private theorem hit_sum_le_length {Cell I : Type*} [Fintype I] [DecidableEq Cell
       _ ≤ qs.toFinset.card := Finset.card_le_card hs
       _ ≤ qs.length := List.toFinset_card_le _
   have hsum : (∑ i, bit (cell i ∈ qs)) = (S.card : ℝ) := by
-    simp [bit, S]
+    have hbit (i : I) : bit (cell i ∈ qs) = if cell i ∈ qs then (1 : ℝ) else 0 := by
+      by_cases hi : cell i ∈ qs <;> simp [bit, hi]
+    simp_rw [hbit]
+    simpa only [S] using
+      (Finset.sum_boole (R := ℝ) (fun i : I => cell i ∈ qs) Finset.univ)
   rw [hsum]
   exact_mod_cast hn
 
@@ -146,6 +150,7 @@ theorem randomized_query_bound {Seed Cell I Out : Type*}
   calc
     (1-2*ε) * (Fintype.card I : ℝ) = ∑ i : I, (1-2*ε) := by
       simp [mul_comm]
+      <;> ring
     _ ≤ ∑ i : I, expectation weight
         (fun s => bit (cell i ∈ (algorithm s).transcript base)) :=
       Finset.sum_le_sum (fun i _ => hi i)

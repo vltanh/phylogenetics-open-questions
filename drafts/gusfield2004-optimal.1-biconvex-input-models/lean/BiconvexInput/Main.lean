@@ -36,7 +36,9 @@ theorem cover_oneChange (p q : ℕ) :
     apply Prod.ext <;> apply Fin.ext
     · exact h₁
     · exact h₂
-  simp [coverChanged, coverOracle, coverPlus, hnot]
+  unfold coverChanged coverOracle
+  apply decide_eq_decide.mpr
+  simp only [coverPlus, hnot, or_false]
 
 theorem recognition_oneChange (p q : ℕ) :
     OneChange (recognitionOracle p q) (@recognitionChanged p q) recognitionCell := by
@@ -47,7 +49,9 @@ theorem recognition_oneChange (p q : ℕ) :
     apply Prod.ext <;> apply Fin.ext
     · exact h₁
     · exact h₂
-  simp [recognitionChanged, recognitionOracle, recognitionPlus, hnot]
+  unfold recognitionChanged recognitionOracle
+  apply decide_eq_decide.mpr
+  simp only [recognitionPlus, hnot, or_false]
 
 /-- The complete connected chain-graph witness family. -/
 theorem cover_family {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) :

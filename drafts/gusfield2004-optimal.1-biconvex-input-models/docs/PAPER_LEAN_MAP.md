@@ -26,6 +26,8 @@ All theorem names below are in `BiconvexInput`; each has an identical independen
 - The factor-`<3/2` lower bound uses the paper's explicit output-cardinality postprocessing of `approximation_gap` and the query theorem. The formal target is the exact cardinality gap; the postprocessing is not a separately implemented approximation algorithm.
 - Classical `O(v+e)` algorithms, direct edge-list counts, the all-entry upper bound, and asymptotic notation in the explanatory applications are not new formal algorithm targets. They are distinguished in Section 5 of the paper. There is no claim that the original sequence-matrix preprocessing has been optimized or lower-bounded.
 
-## Verification status
+## Verification and catalogue status
 
-Definitions and theorem signatures are mechanically compared as text; mathematical and Lean API source review have been performed. **No Lean compilation or kernel check has been run.** Intentional Challenge proof holes are not counted as proof-development admissions. The supplied executable axiom audit remains unrun until a future build.
+All ten original targets pass the pinned full build, NanoDa and the default Lean kernel. The enforcing audit checks all 235 public/private declarations of four library modules and Solution, with only the three standard permitted axioms. All 42 original theorem and lemma statements and Defs.lean bytes are preserved. Challenge alone has ten intentional holes.
+
+The oracle advance is verified. The catalogue contribution is **Partial**: the literal source does not specify its representation, and prior O(v+e) algorithms are not a proof of the original node-linear bound. The original PR remains open. The exact boundaries listed above are unchanged.

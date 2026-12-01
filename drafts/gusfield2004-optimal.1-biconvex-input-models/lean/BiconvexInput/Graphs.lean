@@ -36,11 +36,11 @@ theorem connected_mono {L R : Type*} {E F : BiGraph L R}
   intro a b
   have ha : ∀ a b, Adj E a b → Adj F a b := by
     intro a b hab
-    cases a <;> cases b <;> simp only [Adj] at *
-    · contradiction
+    cases a <;> cases b
+    · exact False.elim hab
     · exact h _ _ hab
     · exact h _ _ hab
-    · contradiction
+    · exact False.elim hab
   induction hc a b with
   | refl => exact .refl _
   | step _ e ih => exact .step ih (ha _ _ e)
@@ -180,7 +180,15 @@ theorem coverBase_number {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
   constructor
   · refine ⟨{x₀}, {y₀}, ?_, by simp⟩
     intro x y h
-    simpa [coverBase, x₀, y₀, Fin.ext_iff] using h
+    rcases h with hx | hy
+    · left
+      apply Finset.mem_singleton.mpr
+      apply Fin.ext
+      exact hx
+    · right
+      apply Finset.mem_singleton.mpr
+      apply Fin.ext
+      exact hy
   · intro A B h
     apply matching_lower_bound ![x₀, x₁] ![y₁, y₀] _ _ _ A B h
     · intro i j hij
@@ -205,12 +213,27 @@ theorem coverPlus_number {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q)
   constructor
   · refine ⟨{x₀, xa}, {y₀}, ?_, ?_⟩
     · intro x y h
-      simpa [coverPlus, coverBase, x₀, xa, y₀, Fin.ext_iff,
-        or_assoc, or_left_comm, or_comm] using h.elim
-          (fun h' => h'.elim (fun hx => Or.inl (Or.inl hx))
-            (fun hy => Or.inr hy))
-          (fun h' => Or.inl (Or.inr h'.1))
-    · simp [x₀, xa, Fin.ext_iff]
+      rcases h with (hx | hy) | ⟨hx, _⟩
+      · left
+        apply Finset.mem_insert.mpr
+        left
+        apply Fin.ext
+        exact hx
+      · right
+        apply Finset.mem_singleton.mpr
+        apply Fin.ext
+        exact hy
+      · left
+        apply Finset.mem_insert_of_mem
+        apply Finset.mem_singleton.mpr
+        apply Fin.ext
+        exact hx
+    · have hne : x₀ ≠ xa := by
+        intro heq
+        have heqv := congrArg Fin.val heq
+        dsimp [x₀, xa] at heqv
+        omega
+      simp [hne]
   · intro A B h
     apply matching_lower_bound ![xa', xa, x₀] ![y₀, yb, yb'] _ _ _ A B h
     · intro i j hij
@@ -249,14 +272,14 @@ theorem recognitionBase_connected (p q : ℕ) :
     by_cases hx : x.val ≤ p
     · exact .step (walk_single (show Adj (recognitionBase p q) (.inl u) (.inr s) by
         simp [Adj, recognitionBase, u, s])) (by
-          simp only [Adj, recognitionBase, s]
+          dsimp [Adj, recognitionBase, s]
           omega)
     · have hxeq : x = v := by apply Fin.ext; have := x.isLt; dsimp [v]; omega
       simpa [hxeq] using huv
   | inr y =>
     by_cases hy : y.val ≤ 1
     · exact walk_single (by simp [Adj, recognitionBase, u, hy])
-    · exact .step huv (by simp only [Adj, recognitionBase, v]; omega)
+    · exact .step huv (by dsimp [Adj, recognitionBase, v]; omega)
 
 theorem recognitionPlus_connected {p q : ℕ} (a : Fin p) (b : Fin q) :
     Connected (recognitionPlus a b) :=
@@ -292,9 +315,12 @@ theorem recognitionPlus_not_biconvex {p q : ℕ} (a : Fin p) (b : Fin q) :
   let y₀ : Fin (q+2) := ⟨0, by omega⟩
   let y₁ : Fin (q+2) := ⟨1, by omega⟩
   let y₂ : Fin (q+2) := ⟨b.val+2, by omega⟩
+  have ha := a.isLt
+  have hb := b.isLt
   apply six_cycle_obstruction x₀ x₁ x₂ y₀ y₁ y₂ <;>
-    simp only [recognitionPlus, recognitionBase, x₀, x₁, x₂, y₀, y₁, y₂] <;>
-    have ha := a.isLt <;> have hb := b.isLt <;> omega
+    dsimp [recognitionPlus, recognitionBase, x₀, x₁, x₂, y₀, y₁, y₂]
+  all_goals simp only [Nat.mod_eq_of_lt (show 1 < q + 2 by omega)]
+  all_goals simp_all <;> omega
 
 /-- An approximation factor below 3/2 separates the two cover values. -/
 theorem approximation_gap {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q)

@@ -27,7 +27,11 @@ def main():
     metadata = yaml.safe_load((ROOT / "lean/palomar/BiconvexInput/formalization.yaml").read_text())
     jsonschema.validate(metadata, schema)
     assert metadata["status"]["sorry_count"] == 0
-    assert "uncompiled" in metadata["status"]["scope"]
+    record = json.loads((ROOT / "checks/integration-verification.json").read_text())
+    assert record["catalogue_status"] == "Partial"
+    assert record["lean"]["full_build"] == "passed"
+    assert record["lean"]["original_targets"] == 10
+    assert record["lean"]["enforcing_declaration_audit"] == 235
     config = json.loads((ROOT / "lean/palomar/BiconvexInput/comparator.json").read_text())
     assert len(config["theorem_names"]) == 10
     assert [x["lean"] for x in metadata["alignment"]["statements"]] == config["theorem_names"]
