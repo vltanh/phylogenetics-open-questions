@@ -155,7 +155,7 @@ theorem unbounded_realizability_loss (K : ℕ) :
   let n := 4*(K+1)
   have hn : 4 ≤ n := by dsimp [n]; omega
   have hnR : (n : ℝ) = 4*((K : ℝ)+1) := by norm_num [n]
-  have hnpos : (0 : ℝ) < n := by linarith [Nat.cast_nonneg K]
+  have hnpos : (0 : ℝ) < n := by linarith [show (0 : ℝ) ≤ K from Nat.cast_nonneg K]
   have hp : 0 < starScore n 1 1 1 1 := by
     simpa [starScore] using middleValue_pos (jc_kernel_bounds n hn) (by norm_num : (0:ℝ)<1)
   have hb := lossRatio_le_four_div_n n hn 1 (by norm_num) (by norm_num)

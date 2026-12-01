@@ -8,7 +8,7 @@ rate `ρ` on that total mean contributes `exp (-ρ*x)`; its normalizing
 constant is common to all three edges and is suppressed.  In the paper's
 per-site parameterization, `ρ = λ/n`.
 
-Source-reviewed draft.  Lean compilation is deliberately not claimed.
+The count and mean profiles are proved below.
 -/
 
 namespace HolderMAP
@@ -127,8 +127,7 @@ theorem poisson_power_bound (k : ℕ) (hk : 0 < k) (x : ℝ) (hx : 0 ≤ x) :
   rw [← Real.exp_natCast_mul] at hp
   convert hp using 1
   congr 1
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem poisson_power_strict (k : ℕ) (hk : 0 < k) (x : ℝ)
     (hx : 0 ≤ x) (hne : x ≠ (k : ℝ)) :
@@ -145,8 +144,7 @@ theorem poisson_power_strict (k : ℕ) (hk : 0 < k) (x : ℝ)
   rw [← Real.exp_natCast_mul] at hp
   convert hp using 1
   congr 1
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem poisson_factorization (k : ℕ) (hk : 0 < k) (x : ℝ) :
     tiltedPoisson 0 k x =
@@ -154,8 +152,7 @@ theorem poisson_factorization (k : ℕ) (hk : 0 < k) (x : ℝ) :
   have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hk
   have hf : (k.factorial : ℝ) ≠ 0 := by positivity
   simp only [tiltedPoisson, add_zero, neg_one_mul, div_pow]
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem profile_factorization (k : ℕ) (x : ℝ) :
     profiledPoisson k =
@@ -195,20 +192,19 @@ theorem tiltedPoisson_rescale (ρ : ℝ) (hρ : 0 ≤ ρ) (k : ℕ) (x : ℝ) :
     tiltedPoisson ρ k x = attenuation ρ ^ k * tiltedPoisson 0 k ((1+ρ)*x) := by
   have hρ0 : 1+ρ ≠ 0 := by positivity
   simp only [tiltedPoisson, attenuation, add_zero, neg_one_mul, mul_pow, div_pow]
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem tilted_profile_le (ρ : ℝ) (hρ : 0 ≤ ρ) (k : ℕ) (x : ℝ) (hx : 0 ≤ x) :
     tiltedPoisson ρ k x ≤ countWeight (attenuation ρ) k := by
   rw [tiltedPoisson_rescale ρ hρ]
   exact mul_le_mul_of_nonneg_left (poisson_profile_le k ((1+ρ)*x) (by positivity))
-    (by positivity)
+    (pow_nonneg (attenuation_pos hρ).le _)
 
 theorem tilted_profile_at_mean (ρ : ℝ) (hρ : 0 ≤ ρ) (k : ℕ) :
     tiltedPoisson ρ k ((k : ℝ)/(1+ρ)) = countWeight (attenuation ρ) k := by
   have hρ0 : 1+ρ ≠ 0 := by positivity
   unfold tiltedPoisson countWeight attenuation profiledPoisson
-  have he : -(1+ρ)*((k : ℝ)/(1+ρ)) = -(k : ℝ) := by field_simp; ring
+  have he : -(1+ρ)*((k : ℝ)/(1+ρ)) = -(k : ℝ) := by field_simp <;> ring
   rw [he]
   simp only [div_pow, one_pow]
   ring

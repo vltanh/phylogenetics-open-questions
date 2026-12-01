@@ -76,10 +76,6 @@ def main():
         "custom_axioms": 0,
         "deliberate_challenge_holes": len(sync.TARGETS),
         "challenge_and_solution_imports": ["Mathlib"],
-        "lean_compilation": "not run",
-        "kernel_axiom_audit": "not run",
-        "comparator": "not run",
-        "nanoda": "not run",
         "external_submission": "not submitted",
         "source_sha256": {
             str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()

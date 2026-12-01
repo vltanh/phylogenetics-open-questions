@@ -21,19 +21,18 @@ The manifest pins Lean `leanprover/lean4:v4.37.0-rc1` and Mathlib commit `31ce06
 
 ## Current state
 
-Source review, exact independent checks, paper/statement correspondence and archive checks have been completed. **Lean compilation, kernel verification, Comparator, NanoDa and external submission remain pending.** The archive is prepared for submission review and the next verification stage; it is not a record of acceptance.
+The pinned Lean build, axiom audit and Comparator in Lean and NanoDa passed. Source review, exact independent checks, paper/statement correspondence and archive checks are recorded in [VERIFICATION.md](VERIFICATION.md).
 
-## Commands for the next verification stage
+## Reproduce the completed checks
 
-These commands are documented, not reported as executed:
+Run these commands from the package directory.
 
 ```sh
 cd lean
 lake build
 lake env lean scripts/Audit.lean
+PATH="$(lean --print-prefix)/bin:$PATH" lake env lake comparator --config=palomar/HolderMAP/comparator.json
 ```
-
-Run a current, independently installed `leanprover/comparator` against `palomar/HolderMAP/comparator.json` according to that tool's interface. The configuration selects the two environments and requests NanoDa. Inspect the resulting compilation, axiom and comparison reports before representing the project as kernel verified or submitting it as such.
 
 To regenerate the source-only submission after any edits:
 

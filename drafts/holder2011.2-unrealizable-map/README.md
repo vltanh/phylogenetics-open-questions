@@ -29,11 +29,11 @@ The objective is the source's pairwise composite criterion, not the full joint l
 - Five Lean proof modules, plus independent Palomar Challenge and Solution modules.
 - [Submission instructions](SUBMISSION.md), reproducible submission ZIP and SHA-256 manifest in `submission/`.
 
-**Verification status:** the mathematics, source objective and paper/Lean correspondence have been reviewed by separate agents. The Lean source contains complete draft proof terms with no admissions outside the deliberate Challenge holes. **It has not been compiled or kernel checked.** Comparator/NanoDa have not run, and no external Palomar submission has been made. The package is prepared for that next verification stage; no acceptance is claimed.
+**Verification status.** The pinned Lean build passed, and Comparator accepted all 27 original targets in the Lean and NanoDa kernels. The dependency audit covered 687 library and Solution declarations and found only the permitted standard Lean axioms. The original source question and objective were checked against the manuscript.
 
 Independent checks passed 36,093 literal-word probability comparisons, 8,748 exact count-vector comparisons and 5,376 ancestral-word checks. These corroborate the proofs; they do not replace the all-count argument.
 
-## Reproduction without Lean compilation
+## Reproduction
 
 From this directory:
 
@@ -52,7 +52,7 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-The pinned future Lean check uses `leanprover/lean4:v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. See `SUBMISSION.md` for commands and the exact pending checks.
+The completed Lean checks use `leanprover/lean4:v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. See [the verification record](VERIFICATION.md) and [reproduction commands](SUBMISSION.md).
 
 ## Reference
 

@@ -291,7 +291,9 @@ theorem raw_8_8 (x : ℝ) : rawCount x 8 8 = 40320 := by
 private theorem eight_count_bound_1 (x : ℝ) (hx : 4 ≤ x) :
     rawCount x 8 1 ≤ rawCount x 8 0 := by
   rw [raw_8_1, raw_8_0]
-  have hp : 0 ≤ 8505 * (x - 4) ^ 4 + 86940 * (x - 4) ^ 3 + 322812 * (x - 4) ^ 2 + 515280 * (x - 4) + 299008 := by have hu : 0 ≤ x - 4 := by linarith; positivity
+  have hp : 0 ≤ 8505 * (x - 4) ^ 4 + 86940 * (x - 4) ^ 3 + 322812 * (x - 4) ^ 2 + 515280 * (x - 4) + 299008 := by
+    have hu : 0 ≤ x - 4 := by linarith
+    positivity
   have he : 8505 * x ^ 4 - 49140 * x ^ 3 + 96012 * x ^ 2 - 71376 * x + 16000 = 8505 * (x - 4) ^ 4 + 86940 * (x - 4) ^ 3 + 322812 * (x - 4) ^ 2 + 515280 * (x - 4) + 299008 := by ring
   rw [← he] at hp
   linarith
@@ -299,7 +301,9 @@ private theorem eight_count_bound_1 (x : ℝ) (hx : 4 ≤ x) :
 private theorem eight_count_bound_2 (x : ℝ) (hx : 4 ≤ x) :
     rawCount x 8 2 ≤ rawCount x 8 0 := by
   rw [raw_8_2, raw_8_0]
-  have hp : 0 ≤ 8505 * (x - 4) ^ 4 + 132300 * (x - 4) ^ 3 + 564732 * (x - 4) ^ 2 + 946704 * (x - 4) + 557056 := by have hu : 0 ≤ x - 4 := by linarith; positivity
+  have hp : 0 ≤ 8505 * (x - 4) ^ 4 + 132300 * (x - 4) ^ 3 + 564732 * (x - 4) ^ 2 + 946704 * (x - 4) + 557056 := by
+    have hu : 0 ≤ x - 4 := by linarith
+    positivity
   have he : 8505 * x ^ 4 - 3780 * x ^ 3 - 206388 * x ^ 2 + 601968 * x - 483968 = 8505 * (x - 4) ^ 4 + 132300 * (x - 4) ^ 3 + 564732 * (x - 4) ^ 2 + 946704 * (x - 4) + 557056 := by ring
   rw [← he] at hp
   linarith
@@ -307,7 +311,9 @@ private theorem eight_count_bound_2 (x : ℝ) (hx : 4 ≤ x) :
 private theorem eight_count_bound_3 (x : ℝ) (hx : 4 ≤ x) :
     rawCount x 8 3 ≤ rawCount x 8 0 := by
   rw [raw_8_3, raw_8_0]
-  have hp : 0 ≤ 8505 * (x - 4) ^ 4 + 154980 * (x - 4) ^ 3 + 781452 * (x - 4) ^ 2 + 1382160 * (x - 4) + 823296 := by have hu : 0 ≤ x - 4 := by linarith; positivity
+  have hp : 0 ≤ 8505 * (x - 4) ^ 4 + 154980 * (x - 4) ^ 3 + 781452 * (x - 4) ^ 2 + 1382160 * (x - 4) + 823296 := by
+    have hu : 0 ≤ x - 4 := by linarith
+    positivity
   have he : 8505 * x ^ 4 + 18900 * x ^ 3 - 261828 * x ^ 2 + 392304 * x + 56448 = 8505 * (x - 4) ^ 4 + 154980 * (x - 4) ^ 3 + 781452 * (x - 4) ^ 2 + 1382160 * (x - 4) + 823296 := by ring
   rw [← he] at hp
   linarith
@@ -315,7 +321,9 @@ private theorem eight_count_bound_3 (x : ℝ) (hx : 4 ≤ x) :
 private theorem eight_count_bound_4 (x : ℝ) (hx : 4 ≤ x) :
     rawCount x 8 4 ≤ rawCount x 8 0 := by
   rw [raw_8_4, raw_8_0]
-  have hp : 0 ≤ 8505 * (x - 4) ^ 4 + 154980 * (x - 4) ^ 3 + 932652 * (x - 4) ^ 2 + 1805520 * (x - 4) + 1081344 := by have hu : 0 ≤ x - 4 := by linarith; positivity
+  have hp : 0 ≤ 8505 * (x - 4) ^ 4 + 154980 * (x - 4) ^ 3 + 932652 * (x - 4) ^ 2 + 1805520 * (x - 4) + 1081344 := by
+    have hu : 0 ≤ x - 4 := by linarith
+    positivity
   have he : 8505 * x ^ 4 + 18900 * x ^ 3 - 110628 * x ^ 2 - 393936 * x + 1040256 = 8505 * (x - 4) ^ 4 + 154980 * (x - 4) ^ 3 + 932652 * (x - 4) ^ 2 + 1805520 * (x - 4) + 1081344 := by ring
   rw [← he] at hp
   linarith
@@ -323,7 +331,9 @@ private theorem eight_count_bound_4 (x : ℝ) (hx : 4 ≤ x) :
 private theorem eight_count_bound_5 (x : ℝ) (hx : 5 ≤ x) :
     rawCount x 8 5 ≤ rawCount x 8 0 := by
   rw [raw_8_5, raw_8_0]
-  have hp : 0 ≤ 8505 * (x - 5) ^ 4 + 189000 * (x - 5) ^ 3 + 1493982 * (x - 5) ^ 2 + 4714104 * (x - 5) + 4731945 := by have hu : 0 ≤ x - 5 := by linarith; positivity
+  have hp : 0 ≤ 8505 * (x - 5) ^ 4 + 189000 * (x - 5) ^ 3 + 1493982 * (x - 5) ^ 2 + 4714104 * (x - 5) + 4731945 := by
+    have hu : 0 ≤ x - 5 := by linarith
+    positivity
   have he : 8505 * x ^ 4 + 18900 * x ^ 3 - 65268 * x ^ 2 - 303216 * x + 201600 = 8505 * (x - 5) ^ 4 + 189000 * (x - 5) ^ 3 + 1493982 * (x - 5) ^ 2 + 4714104 * (x - 5) + 4731945 := by ring
   rw [← he] at hp
   linarith
@@ -331,7 +341,9 @@ private theorem eight_count_bound_5 (x : ℝ) (hx : 5 ≤ x) :
 private theorem eight_count_bound_6 (x : ℝ) (hx : 6 ≤ x) :
     rawCount x 8 6 ≤ rawCount x 8 0 := by
   rw [raw_8_6, raw_8_0]
-  have hp : 0 ≤ 8505 * (x - 6) ^ 4 + 223020 * (x - 6) ^ 3 + 2112012 * (x - 6) ^ 2 + 8585328 * (x - 6) + 12105216 := by have hu : 0 ≤ x - 6 := by linarith; positivity
+  have hp : 0 ≤ 8505 * (x - 6) ^ 4 + 223020 * (x - 6) ^ 3 + 2112012 * (x - 6) ^ 2 + 8585328 * (x - 6) + 12105216 := by
+    have hu : 0 ≤ x - 6 := by linarith
+    positivity
   have he : 8505 * x ^ 4 + 18900 * x ^ 3 - 65268 * x ^ 2 - 20976 * x - 524160 = 8505 * (x - 6) ^ 4 + 223020 * (x - 6) ^ 3 + 2112012 * (x - 6) ^ 2 + 8585328 * (x - 6) + 12105216 := by ring
   rw [← he] at hp
   linarith
@@ -339,7 +351,9 @@ private theorem eight_count_bound_6 (x : ℝ) (hx : 6 ≤ x) :
 private theorem eight_count_bound_7 (x : ℝ) (hx : 7 ≤ x) :
     rawCount x 8 7 ≤ rawCount x 8 0 := by
   rw [raw_8_7, raw_8_0]
-  have hp : 0 ≤ 8505 * (x - 7) ^ 4 + 257040 * (x - 7) ^ 3 + 2832102 * (x - 7) ^ 2 + 13572912 * (x - 7) + 23699361 := by have hu : 0 ≤ x - 7 := by linarith; positivity
+  have hp : 0 ≤ 8505 * (x - 7) ^ 4 + 257040 * (x - 7) ^ 3 + 2832102 * (x - 7) ^ 2 + 13572912 * (x - 7) + 23699361 := by
+    have hu : 0 ≤ x - 7 := by linarith
+    positivity
   have he : 8505 * x ^ 4 + 18900 * x ^ 3 - 65268 * x ^ 2 + 39504 * x - 282240 = 8505 * (x - 7) ^ 4 + 257040 * (x - 7) ^ 3 + 2832102 * (x - 7) ^ 2 + 13572912 * (x - 7) + 23699361 := by ring
   rw [← he] at hp
   linarith
@@ -347,7 +361,9 @@ private theorem eight_count_bound_7 (x : ℝ) (hx : 7 ≤ x) :
 private theorem eight_count_bound_8 (x : ℝ) (hx : 8 ≤ x) :
     rawCount x 8 8 ≤ rawCount x 8 0 := by
   rw [raw_8_8, raw_8_0]
-  have hp : 0 ≤ 8505 * (x - 8) ^ 4 + 291060 * (x - 8) ^ 3 + 3654252 * (x - 8) ^ 2 + 20042256 * (x - 8) + 40611840 := by have hu : 0 ≤ x - 8 := by linarith; positivity
+  have hp : 0 ≤ 8505 * (x - 8) ^ 4 + 291060 * (x - 8) ^ 3 + 3654252 * (x - 8) ^ 2 + 20042256 * (x - 8) + 40611840 := by
+    have hu : 0 ≤ x - 8 := by linarith
+    positivity
   have he : 8505 * x ^ 4 + 18900 * x ^ 3 - 65268 * x ^ 2 + 39504 * x - 40320 = 8505 * (x - 8) ^ 4 + 291060 * (x - 8) ^ 3 + 3654252 * (x - 8) ^ 2 + 20042256 * (x - 8) + 40611840 := by ring
   rw [← he] at hp
   linarith
@@ -365,10 +381,10 @@ theorem pairProb_eight_max {n : ℕ} (hn : 4 ≤ n) (d : ℕ) (hd : d ≤ n) :
     · exact eight_count_bound_2 n (by norm_num at hdr; linarith)
     · exact eight_count_bound_3 n (by norm_num at hdr; linarith)
     · exact eight_count_bound_4 n (by norm_num at hdr; linarith)
-    · exact eight_count_bound_5 n (by norm_num at hdr; linarith)
-    · exact eight_count_bound_6 n (by norm_num at hdr; linarith)
-    · exact eight_count_bound_7 n (by norm_num at hdr; linarith)
-    · exact eight_count_bound_8 n (by norm_num at hdr; linarith)
+    · exact eight_count_bound_5 n (by exact_mod_cast hd)
+    · exact eight_count_bound_6 n (by exact_mod_cast hd)
+    · exact eight_count_bound_7 n (by exact_mod_cast hd)
+    · exact eight_count_bound_8 n (by exact_mod_cast hd)
   · rw [pairProb_zero_of_lt n (by omega : 8 < d)]
     exact pairProb_nonneg n 8 0 (Nat.zero_le _)
 

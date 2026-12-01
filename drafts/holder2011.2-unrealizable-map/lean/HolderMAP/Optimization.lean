@@ -43,7 +43,7 @@ def largeCornerBound (p : ℕ → ℝ) (t : ℝ) : ℝ :=
 
 @[simp] theorem tripleScore_corner (p : ℕ → ℝ) (t : ℝ) :
     tripleScore p t 0 2 2 = cornerValue p t := by
-  norm_num [tripleScore, cornerValue]
+  simp only [tripleScore, cornerValue, countWeight_zero, one_mul, zero_add]
   ring
 
 theorem tripleScore_swap (p : ℕ → ℝ) (t : ℝ) (a b c : ℕ) :
@@ -88,22 +88,19 @@ theorem corner_over_middle {p : ℕ → ℝ} (H : KernelBounds p) (t : ℝ) :
     cornerValue p t = (4 * t * Real.exp (-1) * (p 4 / p 2)) * middleValue p t := by
   have hp0 : p 2 ≠ 0 := ne_of_gt H.two_pos
   simp only [cornerValue, middleValue, countWeight_two, countWeight_one]
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem positiveOther_over_corner {p : ℕ → ℝ} (H : KernelBounds p) (t : ℝ) :
     positiveOtherBound p t = ((p 4 / p 2) / 2) * cornerValue p t := by
   have hp0 : p 2 ≠ 0 := ne_of_gt H.two_pos
   simp only [positiveOtherBound, cornerValue, countWeight_two, countWeight_one]
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem largeCorner_over_corner {p : ℕ → ℝ} (H : KernelBounds p) (t : ℝ) :
     largeCornerBound p t = (p 4 / p 2) * cornerValue p t := by
   have hp0 : p 2 ≠ 0 := ne_of_gt H.two_pos
   simp only [largeCornerBound, cornerValue]
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem corner_lt_middle {p : ℕ → ℝ} (H : KernelBounds p) {t : ℝ}
     (ht0 : 0 < t) (ht1 : t ≤ 1) : cornerValue p t < middleValue p t := by
@@ -135,6 +132,8 @@ theorem positive_other_bound {p : ℕ → ℝ} (H : KernelBounds p) {t : ℝ}
     (ht0 : 0 < t) (ht1 : t ≤ 1) (a b c : ℕ)
     (ha : 2 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) :
     tripleScore p t a b c ≤ positiveOtherBound p t := by
+  have hp2 : 0 ≤ p 2 := H.two_pos.le
+  have hp4 : 0 ≤ p 4 := H.four_pos.le
   have hw := countWeight_antitone ht0.le ht1
   have hwa := hw ha
   have hwb := hw hb
@@ -160,6 +159,8 @@ theorem positive_other_bound {p : ℕ → ℝ} (H : KernelBounds p) {t : ℝ}
 theorem zero_corner_bound {p : ℕ → ℝ} (H : KernelBounds p) {t : ℝ}
     (ht0 : 0 < t) (ht1 : t ≤ 1) (b c : ℕ) :
     tripleScore p t 0 b c ≤ cornerValue p t := by
+  have hp2 : 0 ≤ p 2 := H.two_pos.le
+  have hp4 : 0 ≤ p 4 := H.four_pos.le
   by_cases hb : 2 ≤ b
   · by_cases hc : 2 ≤ c
     · have hw := countWeight_antitone ht0.le ht1
@@ -189,6 +190,8 @@ theorem zero_corner_bound {p : ℕ → ℝ} (H : KernelBounds p) {t : ℝ}
 theorem zero_large_corner_bound {p : ℕ → ℝ} (H : KernelBounds p) {t : ℝ}
     (ht0 : 0 < t) (ht1 : t ≤ 1) (b c : ℕ) (hb : 3 ≤ b) (hc : 2 ≤ c) :
     tripleScore p t 0 b c ≤ largeCornerBound p t := by
+  have hp2 : 0 ≤ p 2 := H.two_pos.le
+  have hp4 : 0 ≤ p 4 := H.four_pos.le
   have hw := countWeight_antitone ht0.le ht1
   have hwb := hw (show 2 ≤ b by omega)
   have hwc := hw hc
