@@ -1,6 +1,6 @@
 # A rare reference taxon does not make quartet compatibility tractable
 
-**Question:** [`ng2000.2`](../../questions.tsv), posed by Ng, Steel, and Wormald (2000), Section 2, p. 229.
+**Question:** [`ng2000.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), posed by Ng, Steel, and Wormald (2000), Section 2, p. 229.
 
 **Status: partial answer.** For every fixed integer `d ≥ 1`, bi-rooted quartet compatibility remains NP-complete under the promise `occurrences(y)^d ≤ number_of_taxa`. Thus a bound `occurrences(y) ≤ n^ε`, for any fixed `ε > 0`, does not give a polynomial algorithm unless P = NP. This is an elementary padding consequence of their published NP-completeness theorem, not a new foundational hardness reduction. The precise threshold between logarithmic and polynomial-root bounds remains unresolved here.
 
@@ -70,4 +70,4 @@ For Palomar, use `ng2000.2-sparse-birooted-quartets/lean` as the project path. N
 
 The-Anh Vu-Le directed the work. OpenAI ChatGPT developed the padding formalization and wrote the code, checks, and manuscript. Publication priority and independent human review are pending. The result is a verified partial answer to the source question; it does not warrant marking every low-frequency variant solved.
 
-Apache-2.0, under the repository [license](../../docs/LICENSE).
+Apache-2.0, under the repository [license](../../../LICENSE).

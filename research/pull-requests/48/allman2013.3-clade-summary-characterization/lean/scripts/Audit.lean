@@ -1,7 +1,0 @@
-import CladeSummary
-
-#print axioms CladeSummary.clade_characterization
-#print axioms CladeSummary.witness_star_gap
-#print axioms CladeSummary.augmented_distance_formula
-#print axioms CladeSummary.linear_augmentation_lower_bound
-#print axioms CladeSummary.different_upgma_certificates

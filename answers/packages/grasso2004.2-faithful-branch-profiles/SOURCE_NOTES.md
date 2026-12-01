@@ -2,7 +2,7 @@
 
 ## Original question
 
-Catalogue identifier: `grasso2004.2`, from [questions.tsv](../../questions.tsv).
+Catalogue identifier: `grasso2004.2`, from [questions.tsv](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv).
 The selection and prior repository-work exclusions are recorded separately in
 [SELECTION.md](SELECTION.md).
 

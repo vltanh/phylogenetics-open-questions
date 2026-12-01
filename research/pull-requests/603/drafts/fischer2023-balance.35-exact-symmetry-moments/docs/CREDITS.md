@@ -1,1 +1,0 @@
-The-Anh Vu-Le requested the research. OpenAI Codex (GPT-6) developed the recurrence, prepared the manuscript and Lean drafts, and ran the exact Python and source checks on December 1, 2026. A separate coordinating agent reviewed the equal-child correction and table complexity. The generating function and the original finite distribution recurrence are credited in the manuscript.

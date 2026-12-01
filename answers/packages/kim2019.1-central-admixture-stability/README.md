@@ -130,4 +130,4 @@ The-Anh Vu-Le directed the work. OpenAI Codex (GPT-6 Astra Pro) agents developed
 reviewed its mathematics, and wrote the Lean draft, paper, and package. No independent human
 review is recorded. Detailed provenance is in `formalization.yaml`.
 
-Apache-2.0, as in the repository [LICENSE](../../docs/LICENSE).
+Apache-2.0, as in the repository [LICENSE](../../../LICENSE).

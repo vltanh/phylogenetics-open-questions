@@ -1,7 +1,0 @@
-import SparseCompatibility.Main
-import SparseCompatibility.Certificate
-
-#print axioms SparseCompatibility.frequency_certificate
-#print axioms SparseCompatibility.finite_sample_bound
-#print axioms SparseCompatibility.finite_sample_bound_exp
-#print axioms SparseCompatibility.sparse_sample_bound

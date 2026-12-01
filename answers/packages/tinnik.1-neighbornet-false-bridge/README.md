@@ -2,7 +2,7 @@
 
 **Question status: Partial. Scoped negative theorem: Claimed.** The broader theoretical behavior beyond level 1 is not settled. The claim is the explicit counterexample for the stated 2007 recurrence and tie convention, supported by exact arithmetic checks and source-reviewed, uncompiled Lean drafts.
 
-**Question:** [`tinnik.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), the behavior beyond level 1 of estimating the tree of blobs by contracting the NANUQ splits graph. The source is [TINNiK (2024)](https://doi.org/10.1186/s13015-024-00266-2).
+**Question:** [`tinnik.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), the behavior beyond level 1 of estimating the tree of blobs by contracting the NANUQ splits graph. The source is [TINNiK (2024)](https://doi.org/10.1186/s13015-024-00266-2).
 
 This directory gives a literal six-taxon **level-3 network under the NMSC with independent inheritance**. Every edge has positive finite length and every quartet is nonanomalous: each absent displayed-quartet topology has lower probability than every displayed topology. Nevertheless, its original categorical NANUQ distance is noncircular.
 

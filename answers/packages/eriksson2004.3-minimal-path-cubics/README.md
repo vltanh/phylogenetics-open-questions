@@ -1,6 +1,6 @@
 # Minimal cubic choices for homogeneous binary paths
 
-**Question:** [`eriksson2004.3`](../../questions.tsv), the exact cubic part of the homogeneous binary path ideal.
+**Question:** [`eriksson2004.3`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), the exact cubic part of the homogeneous binary path ideal.
 
 **Status:** the pinned Lean build and default Comparator passed all 33 targets. Comparator checked the independent statements with both the Lean default kernel and NanoDa.
 

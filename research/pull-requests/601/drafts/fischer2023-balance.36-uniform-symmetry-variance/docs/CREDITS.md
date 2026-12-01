@@ -1,1 +1,0 @@
-The-Anh Vu-Le requested the research. OpenAI Codex (GPT-6) checked the original formulations, developed the slope certificate, wrote the note and draft Lean sources, and ran the rational and packaging checks on December 1, 2026. A separate coordinating agent reviewed the analytic reduction. The asymptotic input is due to Miklós Bóna and Philippe Flajolet.

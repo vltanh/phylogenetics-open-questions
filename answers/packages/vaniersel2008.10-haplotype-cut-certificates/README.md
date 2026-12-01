@@ -1,6 +1,6 @@
 # A general haplotype lower bound from small cuts
 
-Question [`vaniersel2008.10`](../../questions.tsv) asks whether the **LB_sha** haplotype lower bound holds beyond instances whose genotype compatibility graph is a clique. The answer is **yes**: for `n > 0` distinct nontrivial genotypes, at most `ℓ` heterozygous entries per column, and any resolving set of `q` distinct haplotypes,
+Question [`vaniersel2008.10`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv) asks whether the **LB_sha** haplotype lower bound holds beyond instances whose genotype compatibility graph is a clique. The answer is **yes**: for `n > 0` distinct nontrivial genotypes, at most `ℓ` heterozygous entries per column, and any resolving set of `q` distinct haplotypes,
 
 $$
 2n \le (\ell+1)(q-1),\qquad
@@ -103,4 +103,4 @@ Rows must be distinct and nontrivial for the stated bound; duplicates can be rem
 
 The-Anh Vu-Le directed this work. OpenAI Codex agents developed the proof, Lean formalization, manuscript and checks. No person has reviewed the proof line by line, and the draft has not been submitted to Palomar or a journal. See the metadata for the exact automation and review record.
 
-Apache-2.0, under the repository's [license](../../docs/LICENSE).
+Apache-2.0, under the repository's [license](../../../LICENSE).

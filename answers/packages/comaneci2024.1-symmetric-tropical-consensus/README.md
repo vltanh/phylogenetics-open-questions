@@ -191,4 +191,4 @@ The-Anh Vu-Le directed the task. OpenAI Codex (GPT-6 Astra Pro) developed the
 construction, proof, formalization, implementation, and draft; a coordinating
 agent reviewed the mathematical argument. Human mathematical review is pending.
 See the Palomar metadata for provenance. Apache-2.0, as in the repository
-[`LICENSE`](../../docs/LICENSE).
+[`LICENSE`](../../../LICENSE).

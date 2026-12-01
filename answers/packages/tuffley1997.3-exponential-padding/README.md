@@ -1,6 +1,6 @@
 # Exponential eventual padding thresholds for common-mechanism likelihood
 
-Question: [`tuffley1997.3`](../../questions.tsv), Tuffley and Steel (1997), Section 7, p. 606.
+Question: [`tuffley1997.3`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Tuffley and Steel (1997), Section 7, p. 606.
 
 **Result.** On four taxa, take `m+1` copies of `1100` and `m` copies each of `1010`, `1000`, and `0100`. For every integer `m ≥ 100`, adding `2^m` copies of `0000` still leaves the unique maximum parsimony tree strictly worse in likelihood than an explicit competing quartet. Consequently, every uniform **eventual** sufficient padding threshold at original length `L = 4m+1` exceeds `2^m = 2^((L−1)/4)`. No polynomial threshold can have that property, even with four taxa.
 

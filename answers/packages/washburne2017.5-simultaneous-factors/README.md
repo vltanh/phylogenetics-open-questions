@@ -1,6 +1,6 @@
 # Simultaneous phylofactorization: exact variance reduction and a hardness boundary
 
-Question [`washburne2017.5`](../../questions.tsv), posed in 2017, asks for simultaneous
+Question [`washburne2017.5`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), posed in 2017, asks for simultaneous
 selection of ILR phylofactors because a greedy sequence may explain less total
 variation than another factor set. This directory studies **the original
 least-squares explained-variance objective with one fixed metadata design**.
@@ -146,4 +146,4 @@ The-Anh Vu-Le directed the research. OpenAI ChatGPT (GPT-6 Astra Pro), in a
 multi-agent session, developed the mathematics, draft proof source, manuscript
 and checks. No independent human line-by-line review is claimed.
 
-Apache-2.0; see [`LICENSE`](../../docs/LICENSE).
+Apache-2.0; see [`LICENSE`](../../../LICENSE).

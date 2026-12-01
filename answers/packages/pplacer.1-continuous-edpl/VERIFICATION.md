@@ -17,7 +17,7 @@ The same job passed the 510 exact rational checks and the Challenge/Solution sta
 
 The same CI job ran `lake comparator --config palomar/ContinuousEDPL/comparator.json` with bubblewrap sandboxing and the independent NanoDa checker enabled. Both NanoDa and Lean's default kernel accepted the solution; the comparator returned **`Your solution is okay!`**. All seven configured theorem statements were checked against the independently defined Challenge.
 
-The workflow builds NanoDa **0.4.31**, pinned to `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, with Rust **1.90.0** and `cargo build --release --locked`. This is the NanoDa revision pinned by the [Lean v4.37.0-rc1 release source](https://github.com/leanprover/lean4/blob/v4.37.0-rc1/src/CMakeLists.txt); its parser supports the bundled export format 3.1.0. Neither the sandbox nor the external checker was disabled. The [reproduction workflow](../../.github/workflows/placement-theory.yml) contains the exact setup.
+The workflow builds NanoDa **0.4.31**, pinned to `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, with Rust **1.90.0** and `cargo build --release --locked`. This is the NanoDa revision pinned by the [Lean v4.37.0-rc1 release source](https://github.com/leanprover/lean4/blob/v4.37.0-rc1/src/CMakeLists.txt); its parser supports the bundled export format 3.1.0. Neither the sandbox nor the external checker was disabled. The [reproduction workflow](../../../.github/workflows/placement-theory.yml) contains the exact setup.
 
 The Palomar package is ready for submission. No Palomar submission has been made, and no independent human review is claimed.
 

@@ -1,6 +1,6 @@
 # Exact certificates for NNI search failure
 
-**Question:** [degnan2013.3](../../questions.tsv), from Degnan, *Anomalous Unrooted Gene Trees* (2013), DOI [10.1093/sysbio/syt023](https://doi.org/10.1093/sysbio/syt023).
+**Question:** [degnan2013.3](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), from Degnan, *Anomalous Unrooted Gene Trees* (2013), DOI [10.1093/sysbio/syt023](https://doi.org/10.1093/sysbio/syt023).
 
 **Result:** a practical exact lower-tail certificate, and a worst-case family in which every sampled gene tree can be far from the species tree in NNI distance. The construction can retain the species topology as the unique most probable unrooted gene topology. This is a partial answer: the full distance distribution remains open.
 

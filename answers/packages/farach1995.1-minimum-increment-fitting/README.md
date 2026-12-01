@@ -2,7 +2,7 @@
 
 **Status: Claimed — full original question resolved in prior literature; no new complexity claim.** Recommended catalogue status: solved (published). The pinned Lean build and local axiom audit passed for all nine Solution targets.
 
-Question [farach1995.1](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), Farach–Kannan–Warnow (1995), Section 10, p.178, asks whether minimum-increment additive fitting under L-infinity admits a polynomial algorithm. Ma–Wang–Zhang (1999), Section 3, reports NP-completeness (attributed to Wu–Chao–Tang, COCOON 1998) and gives a quadratic-time factor-three algorithm. The full Wu proof was unavailable; see the manuscript for precise provenance. This package records the published resolution and gives exact threshold and approximation-certificate relationships. No claim of original hardness or improved approximation ratio.
+Question [farach1995.1](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Farach–Kannan–Warnow (1995), Section 10, p.178, asks whether minimum-increment additive fitting under L-infinity admits a polynomial algorithm. Ma–Wang–Zhang (1999), Section 3, reports NP-completeness (attributed to Wu–Chao–Tang, COCOON 1998) and gives a quadratic-time factor-three algorithm. The full Wu proof was unavailable; see the manuscript for precise provenance. This package records the published resolution and gives exact threshold and approximation-certificate relationships. No claim of original hardness or improved approximation ratio.
 
 ## Results
 - One-sided budget b is exactly symmetric radius b/2 centered at D+b/2, for the same witnessing tree; reverse shift is valid for signed lower bounds or D_ij >= e.

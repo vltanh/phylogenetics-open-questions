@@ -28,7 +28,7 @@ The global live audit snapshot contained 375 PRs and 408 branches, with unchange
 
 - [PR #109](https://github.com/vltanh/phylogenetics-open-questions/pull/109): rooted unknown-tree child-edge/root-degree and minor-characterization setting.
 - [PR #320](https://github.com/vltanh/phylogenetics-open-questions/pull/320): strict 2-tree decomposition obstructions for sparse triplet-cover graph realization, not a fixed-tree chordal sufficient condition.
-- [`huber2017-minimum.1-minimal-triplet-cover-graphs`](https://github.com/vltanh/phylogenetics-open-questions/tree/main/drafts/huber2017-minimum.1-minimal-triplet-cover-graphs): graph realization and the published Hall-median criterion. No chordal ordinary-cover characterization was found.
+- [`huber2017-minimum.1-minimal-triplet-cover-graphs`](https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/huber2017-minimum.1-minimal-triplet-cover-graphs): graph realization and the published Hall-median criterion. No chordal ordinary-cover characterization was found.
 - [PR #199](https://github.com/vltanh/phylogenetics-open-questions/pull/199) and [PR #312](https://github.com/vltanh/phylogenetics-open-questions/pull/312): special quartet compatibility/uniqueness results, not observed-distance lassos.
 
 The final refresh at 04:56:40 UTC covered **456 PRs and 488 branches**, with main unchanged. It again found zero exact Dress question hits and zero chordal/simplicial/perfect-elimination/ordinary-cover semantic hits in all PR titles and bodies, and no corresponding branch. The machine-readable record is `checks/publication_audit.json`. No existing question directory is modified.

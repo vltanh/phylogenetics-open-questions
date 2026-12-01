@@ -2,7 +2,7 @@
 
 **Result status: Claimed.** The original authors’ full complexity question is answered for arbitrary labelled caterpillars, arbitrary cherries, and arbitrary valid integer event times. The pinned Lean package builds and its 303 exported proofs pass the kernel axiom audit. The discrete theorem takes the published shortest-path input and finite affine interval subdivision as explicit premises.
 
-Question: `collienne2021-discrete.1` in [questions.tsv](../../questions.tsv). The catalogue writes `O(√n log n)`. The primary source’s Section 4.2 and Corollary 2 actually ask for **O(n√(log n))**. The former is sublinear and impossible for explicit raw inputs; the paper gives a linear input-probe lower bound. The latter is attained by the new formula and the published inversion-counting algorithm.
+Question: `collienne2021-discrete.1` in [questions.tsv](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv). The catalogue writes `O(√n log n)`. The primary source’s Section 4.2 and Corollary 2 actually ask for **O(n√(log n))**. The former is sublinear and impossible for explicit raw inputs; the paper gives a linear input-probe lower bound. The latter is attained by the new formula and the published inversion-counting algorithm.
 
 ## Result
 

@@ -1,6 +1,6 @@
 # Strict binary MP–ML conflict under bounded no common mechanism
 
-**Question:** [`fischer2010.1`](../../questions.tsv), Fischer and Thatte (2010): can binary maximum parsimony and bounded no-common-mechanism maximum likelihood make strictly conflicting choices?
+**Question:** [`fischer2010.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Fischer and Thatte (2010): can binary maximum parsimony and bounded no-common-mechanism maximum likelihood make strictly conflicting choices?
 
 **Draft result:** yes. A seven-site, five-taxon binary alignment has a unique MP tree, while an explicit parameter assignment on another tree beats every admissible parameter assignment on that MP tree. The argument works uniformly for every `0 < u < 1 − 1/√2`, with a suitable number of repeated sites. It includes all 26 binary and unresolved five-taxon topologies.
 
@@ -119,4 +119,4 @@ See [NEXT_WORK.md](NEXT_WORK.md) for the exact remaining scope. This directory d
 
 The-Anh Vu-Le directed the research. OpenAI Codex with parallel research agents developed the construction, mathematical proof, Lean draft and independent checks. No author of the source paper has been contacted.
 
-Apache-2.0; see the repository [license](../../docs/LICENSE).
+Apache-2.0; see the repository [license](../../../LICENSE).

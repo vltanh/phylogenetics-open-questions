@@ -100,7 +100,7 @@ inverse and the paper example.
 
 The separate sandboxed comparator could not run in this environment because
 bubblewrap cannot create its required `NETLINK_ROUTE` socket. No comparator or
-NanoDa success is claimed. See the [batch verification record](../../../../research/notes/NETWORK_ESTIMATION.md#verification).
+NanoDa success is claimed. See the [batch verification record](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/research/notes/NETWORK_ESTIMATION.md#verification).
 
 ## Reproduction
 
@@ -150,4 +150,4 @@ analysis especially relevant before statistical use.
 
 The-Anh Vu-Le directed the work. OpenAI Codex (GPT-6 Astra Pro) developed the arguments,
 formalization, exact-rational checks, and draft paper. No independent human review or priority
-verification is claimed. Apache-2.0, under the repository [license](../../../../docs/LICENSE).
+verification is claimed. Apache-2.0, under the repository [license](../../../../../LICENSE).

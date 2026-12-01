@@ -14,9 +14,9 @@ import tempfile
 import sys
 
 PROJECTS = (
-    "drafts/vaniersel2008.10-haplotype-cut-certificates",
-    "drafts/cardona2020.3-one-component-normal",
-    "drafts/gramm2003-consensus.33-entry-repair-equivalence",
+    "answers/packages/vaniersel2008.10-haplotype-cut-certificates",
+    "answers/packages/cardona2020.3-one-component-normal",
+    "answers/packages/gramm2003-consensus.33-entry-repair-equivalence",
 )
 
 def emit(path, kind, data):

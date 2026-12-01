@@ -82,4 +82,4 @@ The Challenge copies the semantic definitions independently; the synchronization
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex developed the proof, Lean sources, checker, and manuscript. Lean checks the formal proof; the source interpretation and novelty comparison remain subject to scholarly review. Apache-2.0, as in the repository's [license](../../../docs/LICENSE).
+The-Anh Vu-Le directed the work. OpenAI Codex developed the proof, Lean sources, checker, and manuscript. Lean checks the formal proof; the source interpretation and novelty comparison remain subject to scholarly review. Apache-2.0, as in the repository's [license](../../../../LICENSE).

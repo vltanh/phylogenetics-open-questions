@@ -6,7 +6,7 @@ explicit interval of indistinguishable, inequivalent models. The alternatives
 converge to the original model, and the ambiguity persists after arbitrary fixed
 descendant emission channels.
 
-This addresses [`kaehler2017.1`](../../questions.tsv) and advances the two-taxon part
+This addresses [`kaehler2017.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv) and advances the two-taxon part
 of `kaehler2017.6`. [Kaehler's original paper](https://doi.org/10.1016/j.jtbi.2017.03.007)
 already proves sufficiency of compositional asymmetry. The new work proves a
 constructive obstruction at **every** exceptional interior root, rather than only
@@ -144,4 +144,4 @@ is not an exhaustive originality certification.
 
 The-Anh Vu-Le directed the work. OpenAI Codex agents produced and reviewed the
 research draft, Lean source, and reference checks. Apache-2.0; see the repository
-[license](../../docs/LICENSE).
+[license](../../../LICENSE).

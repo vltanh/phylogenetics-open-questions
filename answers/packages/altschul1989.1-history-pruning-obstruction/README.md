@@ -76,6 +76,6 @@ All declarations are in namespace `HistoryPruning`. Exact finite bounds and exac
 
 - S. F. Altschul, *Gap costs for multiple sequence alignment*, J. Theor. Biol. 138 (1989), 297–309. [DOI](https://doi.org/10.1016/S0022-5193(89)80196-1). The catalogue identifies p.305; the original publisher PDF was inaccessible during this audit.
 - D. M. Starrett, *Optimal Alignment of Multiple Sequence Alignments*, PhD thesis, University of Arizona (2008), especially shapes and dominance. [Author-hosted primary PDF](https://www2.cs.arizona.edu/~kece/papers/KS03.pdf).
-- [Catalogue entry](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), `altschul1989.1`.
+- [Catalogue entry](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), `altschul1989.1`.
 
 The source audit found no existing repository attempt at this question and no matching strict-exposure/near-optimal-incumbent result in the inspected primary material. This is a bounded novelty audit, not a claim that all literature has been exhausted.

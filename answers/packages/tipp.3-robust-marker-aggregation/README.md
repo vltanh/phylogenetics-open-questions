@@ -1,6 +1,6 @@
 # Robust aggregation of incomplete marker profiles
 
-**Question:** [`tipp.3`](../../questions.tsv), Nguyen et al. (2014), §5: combine
+**Question:** [`tipp.3`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Nguyen et al. (2014), §5: combine
 marker-specific abundance distributions more effectively than pooling reads.
 
 **Result:** for exact positive population profiles, known supports, and known

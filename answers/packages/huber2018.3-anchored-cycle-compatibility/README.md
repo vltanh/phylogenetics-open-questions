@@ -96,4 +96,4 @@ are essential for the dominance argument.
 The-Anh Vu-Le directed this research. OpenAI Codex, using GPT-6 Astra Pro,
 prepared the arguments, manuscript, Lean draft, and checks. No human proof
 review or source-author endorsement is claimed. Apache-2.0 under the repository
-[LICENSE](../../docs/LICENSE).
+[LICENSE](../../../LICENSE).

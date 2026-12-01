@@ -1,6 +1,6 @@
 # Identifiability in the equal-cherry exceptions for filtered binary data
 
-**Question:** [allman2010.3](../../../../questions.tsv), following Corollary 17 of [Allman, Holder and Rhodes (2010)](https://doi.org/10.1016/j.jtbi.2009.12.001): can numerical identifiability fail when either cherry has equal pendant transition matrices?
+**Question:** [allman2010.3](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), following Corollary 17 of [Allman, Holder and Rhodes (2010)](https://doi.org/10.1016/j.jtbi.2009.12.001): can numerical identifiability fail when either cherry has equal pendant transition matrices?
 
 **Result:** The extension classifies the **entire positive exceptional locus on the known five-leaf topology**, including both orientations and all positive seven-edge competitors. With pendant fidelities \(a,a,c,d,e\) and internal fidelities \(u,v\), a point is identifiable exactly when
 

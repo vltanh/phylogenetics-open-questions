@@ -64,4 +64,4 @@ No Palomar submission or registration has been made. Compilation and comparator 
 
 [RESEARCH.md](RESEARCH.md) records two older candidate routes stopped as prior art, including corrections to the catalogue's account of metric edge identifiability and DT/common-inheritance tree-of-blobs identifiability.
 
-The-Anh Vu-Le directed this work. OpenAI Codex drafted the arguments, Lean scripts, manuscript and checks. Independent human mathematical review and publication-priority assessment remain outstanding. Apache-2.0; see the repository [LICENSE](../../docs/LICENSE).
+The-Anh Vu-Le directed this work. OpenAI Codex drafted the arguments, Lean scripts, manuscript and checks. Independent human mathematical review and publication-priority assessment remain outstanding. Apache-2.0; see the repository [LICENSE](../../../LICENSE).

@@ -1,2 +1,0 @@
-import ConfidenceQDS.Rigidity
-import ConfidenceQDS.NeighborJoining

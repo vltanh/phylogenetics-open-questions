@@ -1,6 +1,6 @@
 # Every rank weight above one destroys the cluster property
 
-**Status: Partial.** This directory addresses [`collienne2021.2`](../../questions.tsv):
+**Status: Partial.** This directory addresses [`collienne2021.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv):
 which weighted ranked-tree spaces preserve common clusters along shortest paths?
 It excludes **every fixed rank-move weight `rho > 1`**, with an explicit family on
 arbitrarily many taxa. The interval `0 < rho < 1` and the relationship with
@@ -113,4 +113,4 @@ lake env lake comparator --config=palomar/WeightedCluster/comparator.json
 The-Anh Vu-Le directed the work. OpenAI Codex developed the argument, code and
 manuscript, with independent mathematical review by the coordinating agent.
 No human or original-author endorsement is claimed. Apache-2.0, matching the
-[repository license](../../docs/LICENSE).
+[repository license](../../../LICENSE).

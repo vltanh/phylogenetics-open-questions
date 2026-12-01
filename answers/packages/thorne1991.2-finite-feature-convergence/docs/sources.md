@@ -2,7 +2,7 @@
 
 ## Catalogue and original question
 
-- Question: `thorne1991.2`, Statistical alignment, [questions.tsv](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv).
+- Question: `thorne1991.2`, Statistical alignment, [questions.tsv](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv).
 - Primary article: Jeffrey L. Thorne, Hirohisa Kishino, Joseph Felsenstein, *An evolutionary model for maximum likelihood alignment of DNA sequences*, Journal of Molecular Evolution 33 (1991), 114–124, [DOI 10.1007/BF02193625](https://doi.org/10.1007/BF02193625).
 - Accessible original scan: [University of Wisconsin](https://pages.stat.wisc.edu/~larget/phylogeny/Thorne-Kishino-Felsenstein-JME-1991.pdf).
 

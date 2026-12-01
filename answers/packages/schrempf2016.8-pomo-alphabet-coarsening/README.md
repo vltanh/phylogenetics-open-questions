@@ -1,6 +1,6 @@
 # When allele coarsening preserves boundary-mutation PoMo
 
-**Catalog question: resolved in the literature. Separate coarsening result: Claimed.** Question [`schrempf2016.8`](../../questions.tsv), Direct sequence-based inference, Schrempf et al. (2016). The new result has a source-reviewed, uncompiled Lean draft; it is not the resolution of the original construction request.
+**Catalog question: resolved in the literature. Separate coarsening result: Claimed.** Question [`schrempf2016.8`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Direct sequence-based inference, Schrempf et al. (2016). The new result has a source-reviewed, uncompiled Lean draft; it is not the resolution of the original construction request.
 
 The arbitrary-alphabet PoMo construction is already present in the literature: [Borges et al. 2019](https://doi.org/10.1534/genetics.119.302074) formulate `K` alleles, and [Borges et al. 2022](https://doi.org/10.1111/2041-210X.13980) use the same general construction. Taking `K = 20` amino acids or `K = 61` standard-code sense codons and supplying a reversible mutation matrix gives the requested alphabet extensions. These are instances of an existing construction, not new results here.
 
@@ -66,4 +66,4 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 
 The original theoretical construction request is resolved by prior publications and has a documented generic implementation. Our separate result supplies a sharp reduction criterion and a sparse generator/decision prototype. Production amino-acid/codon workflows, biological validation, selection-dependent coarsening, weak lumpability, and controlled approximation error remain outside this package's scope; this list does not reopen the catalog's construction question. Strong lumpability is tested on accessible supported-edge states; adding unreachable polymorphic states can change the answer.
 
-The-Anh Vu-Le directed the work. OpenAI Codex prepared the mathematics, code and draft. The published verification record covers the Lean build and axiom audit. Apache-2.0, under the repository [license](../../docs/LICENSE).
+The-Anh Vu-Le directed the work. OpenAI Codex prepared the mathematics, code and draft. The published verification record covers the Lean build and axiom audit. Apache-2.0, under the repository [license](../../../LICENSE).

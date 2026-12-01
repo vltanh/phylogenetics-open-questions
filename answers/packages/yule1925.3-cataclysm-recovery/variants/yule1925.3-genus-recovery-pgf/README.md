@@ -1,6 +1,6 @@
 # Finite-age recovery after Yule’s cataclysm
 
-**Question.** Yule (1925), Section IV, pp. 59–60: find the genus-size distribution after a mass extinction and further evolution. [Catalogue](../../../../questions.tsv) · [Original paper](https://doi.org/10.1098/rstb.1925.0002).
+**Question.** Yule (1925), Section IV, pp. 59–60: find the genus-size distribution after a mass extinction and further evolution. [Catalogue](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv) · [Original paper](https://doi.org/10.1098/rstb.1925.0002).
 
 **Resolution.** Exact generating function for Yule's original finite-time expected-frequency law with arbitrary independent survival probability p > 0, species birth rate s, genus birth rate g, pre-event age T, and recovery duration t. The entire distribution is identified, not just a moment or asymptotic tail. Conditional on survival a geometric cohort with excess mean r has excess mean rp+u+rpu after recovery, where u=exp(st)-1. Its survival weight is p(1+r)/(1+rp). Integrating the updated cohorts and adding the new genus age mixture gives the result. Complete extinction p=0 has no normalized live-genus distribution.
 

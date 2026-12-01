@@ -232,4 +232,4 @@ review.
 
 The-Anh Vu-Le directed the work. OpenAI Codex prepared the construction, proof
 drafts, implementation and manuscript, with a separate agent reviewing the result.
-Human peer review is pending. Apache-2.0, under the repository [license](../../docs/LICENSE).
+Human peer review is pending. Apache-2.0, under the repository [license](../../../LICENSE).

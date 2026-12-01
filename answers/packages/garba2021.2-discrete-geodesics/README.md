@@ -55,4 +55,4 @@ unrestricted statements. The executable has no Lean refinement proof.
 The-Anh Vu-Le directed the work. OpenAI Codex derived the certificate, wrote the
 paper and Lean draft, and performed mathematical, source and computational reviews.
 No human line-by-line review or author endorsement is claimed. Apache-2.0, as in
-the repository [license](../../docs/LICENSE).
+the repository [license](../../../LICENSE).

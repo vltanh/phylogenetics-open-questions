@@ -1,7 +1,7 @@
 # The triangle inequality fails for binary path-label reconciliation
 
 This directory gives a proposed full negative answer to catalogue question
-[`sanchez2024.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv).
+[`sanchez2024.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv).
 The [2025 paper of López Sánchez et al.](https://doi.org/10.1186/s13015-025-00284-8)
 asks whether the path-label reconciliation (PLR) dissimilarity satisfies the
 triangle inequality when all gene trees are binary.
@@ -141,4 +141,4 @@ its metadata. No human has reviewed the statements or proofs line by line.
 Lean's kernel verifies the formal claims; correspondence with the intended
 mathematical definitions remains a matter for review.
 
-Apache-2.0, under the repository's [license](../../docs/LICENSE).
+Apache-2.0, under the repository's [license](../../../LICENSE).

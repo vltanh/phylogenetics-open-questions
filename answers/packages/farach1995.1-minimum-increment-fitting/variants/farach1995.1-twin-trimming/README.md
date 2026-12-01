@@ -1,6 +1,6 @@
 # Minimum-increment additive tree fitting — Claimed
 
-Question [`farach1995.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv): Is the minimum-increment additive tree problem under the uniform norm polynomial-time solvable?
+Question [`farach1995.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv): Is the minimum-increment additive tree problem under the uniform norm polynomial-time solvable?
 
 The twin-trimming reduction transforms arbitrary two-sided fitting instances into metric inputs for the one-sided problem. It preserves threshold feasibility and transfers a two-sided gap. Applied to Agarwala et al.’s two-sided hardness, it gives NP-completeness at metric-input budget 4 and hardness of approximation below 17/16. Ma, Wang and Zhang (1999) reported one-sided NP-completeness and gave a factor-three approximation. [Published resolution and centering identities](../../README.md), [Ma, Wang and Zhang (1999)](https://doi.org/10.1023/A:1009837726913).
 

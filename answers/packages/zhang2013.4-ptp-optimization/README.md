@@ -1,6 +1,6 @@
 # Exact optimization of the original PTP model
 
-**Question:** [`zhang2013.4`](../../questions.tsv), theoretical phylogenetic metagenomics.
+**Question:** [`zhang2013.4`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), theoretical phylogenetic metagenomics.
 **Status:** substantial partial resolution. The original two-rate PTP optimization
 problem has an exact algorithm for arbitrary finite rooted binary trees with
 positive branch lengths. Multi-rate PTP and GMYC remain open here.
@@ -139,4 +139,4 @@ The full catalogue row should not be marked solved on the strength of this resul
 The-Anh Vu-Le directed the work. OpenAI Codex developed the proof, implementation,
 manuscript and Lean draft. A separate Codex agent audited the original model and
 found the greedy-pruning witness. No human has checked the proof line by line.
-Apache-2.0, as in the repository [LICENSE](../../docs/LICENSE).
+Apache-2.0, as in the repository [LICENSE](../../../LICENSE).

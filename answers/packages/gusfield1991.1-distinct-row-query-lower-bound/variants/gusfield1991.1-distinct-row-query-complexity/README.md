@@ -151,4 +151,4 @@ author endorsement is implied.
 The-Anh Vu-Le directed the project. OpenAI Codex developed the argument,
 formalization, checks, and draft. Kernel verification checks the formal
 statements; no human review or original-author endorsement is claimed.
-Apache-2.0, under the repository's [LICENSE](../../../../docs/LICENSE).
+Apache-2.0, under the repository's [LICENSE](../../../../../LICENSE).

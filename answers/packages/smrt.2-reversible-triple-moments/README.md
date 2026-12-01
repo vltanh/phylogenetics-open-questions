@@ -1,6 +1,6 @@
 # Reversible triple spectra under the multispecies coalescent
 
-**Question:** [`smrt.2`](../../questions.tsv), DeGiorgio–Degnan (2010), analytic
+**Question:** [`smrt.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), DeGiorgio–Degnan (2010), analytic
 site-pattern extensions beyond CFN. **Status:** a complete explicit
 three-taxon reversible-model formula; partial scope relative to the full
 question. Historical priority for equivalent formulas is not claimed.

@@ -10,7 +10,7 @@
 
 ## Original question
 
-The [catalogue row](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv) asks:
+The [catalogue row](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv) asks:
 
 > Can exactly 6, 10 or 12 biologically relevant (stochastic) parameter choices produce the same distribution in the 4-taxon two-class JC mixture on a single tree topology, whose parameterization is generically 12-to-1?
 

@@ -1,7 +1,7 @@
 # Joint GTR consistency from gapped alignments
 
 **Catalogue status: Partial. Scoped results: Claimed.** Question
-[`truszkowski2015.1`](../../questions.tsv), posed by Truszkowski and Goldman
+[`truszkowski2015.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), posed by Truszkowski and Goldman
 (2016), asks for consistency when a general time-reversible substitution
 model is estimated jointly with the tree.
 

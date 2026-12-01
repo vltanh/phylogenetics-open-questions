@@ -29,7 +29,7 @@ Lean/mathlib pin follows the reference package, v4.37.0-rc1. Comparator may need
 
 ## Source audit
 
-* [Earlier repository investigation](../../../../research/notes/GENE_TREE_ESTIMATION_ROUND2.md) identified the failure of the naive shift proof; this is a completion of that investigation, not a new unrelated question.
+* [Earlier repository investigation](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/research/notes/GENE_TREE_ESTIMATION_ROUND2.md) identified the failure of the naive shift proof; this is a completion of that investigation, not a new unrelated question.
 * Original source: DOI 10.1007/BF01188585.
 * Two-sided hardness: DOI 10.1137/S0097539795296334; adaptation from Section 5.
 * One-sided NP-completeness reported and 3-approximation proved: DOI 10.1023/A:1009837726913.

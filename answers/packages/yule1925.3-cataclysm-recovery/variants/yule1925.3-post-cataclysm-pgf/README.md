@@ -2,7 +2,7 @@
 
 **Status.** The pinned Lean build and nine Solution axiom checks passed.
 
-Question [yule1925.3](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), Yule (1925), Section IV p. 60. Find the distribution of genus sizes after an independent species-survival catastrophe and subsequent evolution. The original Section III convention is normalized expected genus counts.
+Question [yule1925.3](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Yule (1925), Section IV p. 60. Find the distribution of genus sizes after an independent species-survival catastrophe and subsequent evolution. The original Section III convention is normalized expected genus counts.
 
 For pre-shock PGF F, survival p, q=1-p, within-genus birth rate s, genus birth rate g, and recovery time t, put v=exp(-s*t), c=exp(-g*t), G_v(z)=v*z/(1-(1-v)*z). If B_t is Yule's original no-shock finite-age PGF, the answer is
 

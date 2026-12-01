@@ -76,4 +76,4 @@ The Comparator command is the remaining Palomar verification step. Project path:
 
 Useful statistical calibration of simultaneous SVD score intervals and integration with a scalable exact constrained optimizer remain. A certificate over a supplied candidate family does not cover omitted trees. A failing scenario in the independent box need not be realizable by one alignment.
 
-The-Anh Vu-Le directed the task. OpenAI Codex wrote this draft and implementation. No human review is claimed. License: [Apache-2.0](../../docs/LICENSE).
+The-Anh Vu-Le directed the task. OpenAI Codex wrote this draft and implementation. No human review is claimed. License: [Apache-2.0](../../../LICENSE).

@@ -1,6 +1,6 @@
 # Canonical phylogenetic binomials in arbitrary characteristic
 
-This directory addresses [`szekely1993.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), the polynomial algebraic-independence conjecture in Székely, Steel and Erdős, [*Fourier calculus on evolutionary trees* (1993), p. 211](https://doi.org/10.1006/aama.1993.1011).
+This directory addresses [`szekely1993.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), the polynomial algebraic-independence conjecture in Székely, Steel and Erdős, [*Fourier calculus on evolutionary trees* (1993), p. 211](https://doi.org/10.1006/aama.1993.1011).
 
 The [paper](docs/paper.pdf) gives a direct proof for all nontrivial character binomials together with the normalization polynomial. It proves a stronger statement: for every normalized Hadamard matrix, the corresponding binomials are algebraically independent over any nontrivial commutative coefficient ring, and the nontrivial binomials remain independent after setting the trivial Fourier coordinate to **any scalar**, including zero. The full-family proof treats order two by a separate explicit inverse.
 
@@ -73,7 +73,7 @@ The choice of question and duplicate-route checkpoints are recorded in [`SELECTI
 
 The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro) prepared the mathematics, Lean drafts, exact checks and manuscript, with coordinating-agent and independent-agent mathematical and source review. Lean’s default kernel accepted all twelve independent targets.
 
-License: Apache-2.0, as in the repository's [`LICENSE`](../../docs/LICENSE).
+License: Apache-2.0, as in the repository's [`LICENSE`](../../../LICENSE).
 
 ## Complete submission archive
 

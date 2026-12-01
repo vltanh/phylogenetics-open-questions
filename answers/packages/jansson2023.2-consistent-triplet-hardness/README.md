@@ -93,4 +93,4 @@ The sources were checked on 29 November 2026. The source article still states th
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI Codex developed the reduction, manuscript, Lean draft and independent checks; a separate parent agent reviewed the work. Apache-2.0, as in the repository [LICENSE](../../docs/LICENSE).
+The-Anh Vu-Le directed the research. OpenAI Codex developed the reduction, manuscript, Lean draft and independent checks; a separate parent agent reviewed the work. Apache-2.0, as in the repository [LICENSE](../../../LICENSE).

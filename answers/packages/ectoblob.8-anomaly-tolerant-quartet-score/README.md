@@ -86,4 +86,4 @@ The [submission handoff](SUBMISSION.md) lists the prepared files and pending ver
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI Codex agents developed the argument, wrote the draft sources, independently checked the metric construction and model reasoning, and prepared the package. Specialist mathematical review and publication-priority checking are outstanding. Apache-2.0, under the repository [license](../../docs/LICENSE).
+The-Anh Vu-Le directed the research. OpenAI Codex agents developed the argument, wrote the draft sources, independently checked the metric construction and model reasoning, and prepared the package. Specialist mathematical review and publication-priority checking are outstanding. Apache-2.0, under the repository [license](../../../LICENSE).

@@ -72,4 +72,4 @@ The Newton maps in the paper are `x − S(x)/S′(x)` in Fourier coordinate and 
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work; OpenAI Codex agents developed the witness, proofs, code drafts, and manuscript. No independent human review or source-author endorsement is claimed. Apache-2.0; see the repository [LICENSE](../../docs/LICENSE).
+The-Anh Vu-Le directed the work; OpenAI Codex agents developed the witness, proofs, code drafts, and manuscript. No independent human review or source-author endorsement is claimed. Apache-2.0; see the repository [LICENSE](../../../LICENSE).

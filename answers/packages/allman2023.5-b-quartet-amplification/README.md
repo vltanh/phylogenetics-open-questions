@@ -134,4 +134,4 @@ statistical-consistency theorem.
 
 The-Anh Vu-Le directed the research. OpenAI Codex developed the argument,
 Lean draft, manuscript and checks. No human mathematical review is claimed.
-Apache-2.0, under the repository [LICENSE](../../docs/LICENSE).
+Apache-2.0, under the repository [LICENSE](../../../LICENSE).

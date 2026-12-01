@@ -1,6 +1,0 @@
-import SprtaAugmentation.Solution
-
-#print axioms SprtaAugmentationChallenge.interaction_criterion
-#print axioms SprtaAugmentationChallenge.port_reduction
-#print axioms SprtaAugmentationChallenge.weighted_threshold_reduction
-#print axioms SprtaAugmentationChallenge.free_pendant_ports_acyclic

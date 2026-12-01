@@ -1,4 +1,0 @@
-import GorensteinGluing.Atoms
-import GorensteinGluing.ShiftedFiber
-import GorensteinGluing.Parity
-import GorensteinGluing.Arithmetic

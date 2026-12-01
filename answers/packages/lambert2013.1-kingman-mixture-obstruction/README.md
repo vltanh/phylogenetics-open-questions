@@ -1,6 +1,6 @@
 # A moment obstruction to randomized CPP representations of Kingman coalescents
 
-Question: [`lambert2013.1`](../../questions.tsv), Lambert–Stadler (2013), Question Q_n.
+Question: [`lambert2013.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Lambert–Stadler (2013), Question Q_n.
 
 **Result.** For every `n ≥ 3`, two distinct uniformly sampled internal node ages of the n-tip Kingman coalescent have strictly negative covariance. Therefore the unordered node ages have **no mixture-of-iid representation**, a larger class than the randomized common-truncation CPP construction asked about in the source. The covariance at n=3 is exactly −5/36. A short induction proves the result for every n; it is not a fixed-size check. A sharp gap also quantifies how far the cross moment of any mean-matching iid mixture must lie above the Kingman cross moment.
 

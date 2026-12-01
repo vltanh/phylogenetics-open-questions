@@ -1,6 +1,6 @@
 # Claimed: branching number does not extend Mossel's below-Kesten–Stigum theorems
 
-Question [`mossel2001.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv)
+Question [`mossel2001.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv)
 asks whether Theorems 1 and 2 of Mossel (2001) extend from regular trees to general
 trees with branching number replacing the number of children. Remark 13 of the
 original paper anticipates a negative answer.

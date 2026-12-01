@@ -1,6 +1,6 @@
 # Certified Robinson–Foulds comparison across different leaf orders
 
-**Question:** [`asano2012.2`](../../questions.tsv), posed by Asano et al. (2012): can the Robinson–Foulds distance between two level-`k` networks be computed faster using their compact interval representations when both networks have level greater than one?
+**Question:** [`asano2012.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), posed by Asano et al. (2012): can the Robinson–Foulds distance between two level-`k` networks be computed faster using their compact interval representations when both networks have level greater than one?
 
 This directory gives an exact comparison method for **cluster multisets represented by intervals in different leaf orders**. Shared random leaf weights propose matching clusters. Exact rectangle counts verify every proposed match. A collision causes a retry; an accepted answer is always correct. The method applies to arbitrary numbers of taxa, vertices and intervals.
 

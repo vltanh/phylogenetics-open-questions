@@ -4,7 +4,7 @@ Audit date: 29–30 November 2026. Catalogue base: `0960bcc7ac47dc7e28b8be676aae
 
 ## Selection and duplicate-work filter
 
-The [catalogue](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv) labels `heled2012.2` as a question about heterogeneous effective population sizes: whether the constant population size giving the same average sequence dissimilarity is close to the average in logarithmic space. Its 2012 origin, a precise two-lineage response calculation, and a direct practical calibration formula made it a suitable short route.
+The [catalogue](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv) labels `heled2012.2` as a question about heterogeneous effective population sizes: whether the constant population size giving the same average sequence dissimilarity is close to the average in logarithmic space. Its 2012 origin, a precise two-lineage response calculation, and a direct practical calibration formula made it a suitable short route.
 
 The previous-directory index covering repository PRs 5–104 contains `heled2012.1` (the birth–death/diversity extension, PR25) but no `heled2012.2` directory. We did not redo the birth–death result. This repository check is a duplicate-work filter, not evidence that no external researcher has considered the present identities.
 

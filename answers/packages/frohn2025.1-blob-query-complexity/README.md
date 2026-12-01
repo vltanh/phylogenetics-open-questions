@@ -1,6 +1,6 @@
 # Quadratic quarnet-split reconstruction of trees of blobs
 
-**Question:** `frohn2025.1` in the [question catalogue](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), also addressing the quadratic upper bound in `huber2025.2`.
+**Question:** `frohn2025.1` in the [question catalogue](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), also addressing the quadratic upper bound in `huber2025.2`.
 
 The [paper](docs/paper.pdf) gives an adaptive algorithm reconstructing the tree of blobs of an arbitrary-level binary semi-directed phylogenetic network with **O(n²) quarnet-split queries and O(n²) time**, assuming constant-time access to exact oracle answers. An explicit, deliberately loose bound is **14n² queries**. Frohn et al. gave O(n³) and an Ω(n²) lower bound, so the proposed query order is optimal in their oracle model.
 

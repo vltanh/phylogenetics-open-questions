@@ -1,6 +1,6 @@
 # Counting and pooling distinct quartet likelihood signatures
 
-**Status: Claimed.** Question [`kubatko2025.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv). All seven targets passed the pinned Lean build, axiom audit and default Lean Comparator.
+**Status: Claimed.** Question [`kubatko2025.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv). All seven targets passed the pinned Lean build, axiom audit and default Lean Comparator.
 
 [Draft paper](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Lean proofs](lean/QuartetSignatures/Main.lean) · [Prior-work audit](docs/PRIOR_WORK.md)
 

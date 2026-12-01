@@ -65,4 +65,4 @@ CI runs source builds, standard-axiom audits, definition fidelity, independent c
 
 The-Anh Vu-Le directed the research. OpenAI ChatGPT agents derived and reviewed the result, wrote the formalization and checks, and drafted the paper. No independent human mathematical review or original-author endorsement is claimed. The Palomar files are prepared for submission; no external submission has been made.
 
-License: [Apache-2.0](../../docs/LICENSE).
+License: [Apache-2.0](../../../LICENSE).

@@ -1,6 +1,6 @@
 # A reference measure for unrooted coalescent branch lengths
 
-**Question:** [`degnan2013.1`](../../questions.tsv), from Degnan (2013), introduction p. 574.
+**Question:** [`degnan2013.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), from Degnan (2013), introduction p. 574.
 **Status:** partial progress; research draft.
 **Verification:** pinned Lean build, axiom audit, Lean and NanoDa Comparator checks, and exact computational checks.
 

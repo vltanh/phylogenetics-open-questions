@@ -1,6 +1,6 @@
 # All maximum-likelihood edge parameters for one multistate character
 
-**Question:** [`tuffley1997.1`](../../../../questions.tsv), Tuffley and Steel (1997), Section 7.
+**Question:** [`tuffley1997.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Tuffley and Steel (1997), Section 7.
 Classify every edge-parameter vector maximizing the probability of one character
 under the fully symmetric model, for every number of states, including continua
 of solutions.

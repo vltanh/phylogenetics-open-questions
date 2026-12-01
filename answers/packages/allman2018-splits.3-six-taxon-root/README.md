@@ -122,4 +122,4 @@ The-Anh Vu-Le directed the work. OpenAI Codex, using GPT-6 Astra Pro and paralle
 agents, derived and independently checked the result, wrote the Lean source,
 and prepared the manuscript and package. No human mathematical review or
 endorsement by the original authors is claimed. Apache-2.0; see the repository
-[LICENSE](../../docs/LICENSE).
+[LICENSE](../../../LICENSE).

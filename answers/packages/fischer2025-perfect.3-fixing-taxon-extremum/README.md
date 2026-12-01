@@ -198,4 +198,4 @@ paper's; and wrote the paper and this README. The `automation` section of
 
 ## License
 
-Apache-2.0 ([`LICENSE`](../../docs/LICENSE)).
+Apache-2.0 ([`LICENSE`](../../../LICENSE)).

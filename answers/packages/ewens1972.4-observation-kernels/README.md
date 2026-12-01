@@ -1,6 +1,6 @@
 # Exact neutrality tests when an assay merges alleles
 
-**Claimed for a supplied finite observation channel independent of the mutation parameter.** Ewens asked how his sampling analysis changes when a laboratory method reports distinct alleles as identical. For every such channel we give the observed likelihood, the coarsest sufficient summary, a finite exact-size check, and a necessary and sufficient condition for an exact test to have power above its size against a specified alternative. The fair two-mobility example shows how observed allele counts lose sufficiency. [Question ewens1972.4](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv) · [Manuscript](docs/paper.pdf) · [LaTeX source](docs/paper.tex)
+**Claimed for a supplied finite observation channel independent of the mutation parameter.** Ewens asked how his sampling analysis changes when a laboratory method reports distinct alleles as identical. For every such channel we give the observed likelihood, the coarsest sufficient summary, a finite exact-size check, and a necessary and sufficient condition for an exact test to have power above its size against a specified alternative. The fair two-mobility example shows how observed allele counts lose sufficiency. [Question ewens1972.4](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv) · [Manuscript](docs/paper.pdf) · [LaTeX source](docs/paper.tex)
 
 ## Computing the test
 

@@ -1,6 +1,6 @@
 # Full closure of sparse quartet subsets
 
-**Question:** [alon2014.3](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), Alon–Snir–Yuster (2014).
+**Question:** [alon2014.3](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Alon–Snir–Yuster (2014).
 
 **Status: Claimed.** The mathematical draft answers the original question for the small subsets in ASY Theorem 6.3. The pinned Lean build and axiom audit passed for all fourteen Solution targets. The semantic theorems explicitly assume Grünewald’s published slim-compatibility theorem.
 

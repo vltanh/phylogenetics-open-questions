@@ -2,7 +2,7 @@
 
 > **Verification status.** The pinned Lean build and sandboxed Comparator with NanoDa verified all 22 targets. The transitive axiom audit passed for 154 library and Solution declarations. The six source modules inherited from PR #7 are byte-identical to the predecessor, and the independent finite checks reproduced every recorded result.
 
-Question [`mccoy2013.1`](../../../../questions.tsv) asks for the expectation of BWPDθ and other abundance-weighted alpha measures under rarefaction. The finite-sum formulas here cover BWPDθ and arbitrary edge-additive count scores for fixed assignments. [McCoy and Matsen (2013), p. 8](https://matsen.fredhutch.org/papers/mccoy2013abundance.pdf#page=8)
+Question [`mccoy2013.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv) asks for the expectation of BWPDθ and other abundance-weighted alpha measures under rarefaction. The finite-sum formulas here cover BWPDθ and arbitrary edge-additive count scores for fixed assignments. [McCoy and Matsen (2013), p. 8](https://matsen.fredhutch.org/papers/mccoy2013abundance.pdf#page=8)
 
 ## Result and scope
 
@@ -78,7 +78,7 @@ cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The comparator requires a host supporting bubblewrap and a compatible `nanoda_bin` on `PATH`. The [CI workflow](../../../../.github/workflows/placement-theory.yml) supplies reproducible setup, pinning NanoDa to `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, the revision selected by the Lean toolchain. The only `sorry` declarations are the unanswered Challenge targets; the Solution imports the proved library rather than the Challenge. No submission to Palomar has been made.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The comparator requires a host supporting bubblewrap and a compatible `nanoda_bin` on `PATH`. The [CI workflow](../../../../../.github/workflows/placement-theory.yml) supplies reproducible setup, pinning NanoDa to `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, the revision selected by the Lean toolchain. The only `sorry` declarations are the unanswered Challenge targets; the Solution imports the proved library rather than the Challenge. No submission to Palomar has been made.
 
 The expanded audit checked every library and Solution declaration and found only `propext`, `Classical.choice`, and `Quot.sound`. The Challenge imports the shared definition-only modules, so it and Solution use precisely the same elaborated definitions. All 22 Challenge/Solution signatures match the original source PR.
 

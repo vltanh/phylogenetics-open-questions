@@ -1,6 +1,6 @@
 # Optimal coloring does not bound the error of BUILD
 
-Question [`jansson2012-complexity.5`](../../questions.tsv), posed by Jansson, Lemence,
+Question [`jansson2012-complexity.5`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), posed by Jansson, Lemence,
 and Lingas in 2012, asks whether their coloring-augmented BUILD algorithm can
 perform worse than their asymptotic factor-two example for minimally resolved
 supertrees.
@@ -142,4 +142,4 @@ The-Anh Vu-Le directed the work. OpenAI ChatGPT generated the construction,
 proofs, Lean code, manuscript, and computational checks in a parallel-agent
 workflow. Independent human review has not been performed.
 
-Apache-2.0, under the repository's [license](../../docs/LICENSE).
+Apache-2.0, under the repository's [license](../../../LICENSE).

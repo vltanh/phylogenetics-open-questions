@@ -6,7 +6,7 @@ human review. Actual build, audit, and submission-check status is recorded in
 [VERIFICATION.md](VERIFICATION.md).
 
 The target is catalogue question
-[`legried2023.10`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv):
+[`legried2023.10`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv):
 the explicit evaluation of the survival-conditioned ratio expectation isolated
 by [Legried, arXiv:2309.01663v3](https://arxiv.org/abs/2309.01663).
 The formula evaluates that expectation using rational functions,
@@ -186,7 +186,7 @@ The use of standard birth–death laws, generating functions, and dilogarithms i
 acknowledged in the manuscript. No claim of novelty follows from kernel checking
 alone.
 
-Apache-2.0, under the repository's [license](../../docs/LICENSE).
+Apache-2.0, under the repository's [license](../../../LICENSE).
 
 ### Submission-check status
 

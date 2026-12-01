@@ -2,7 +2,7 @@
 
 **Result: Claimed.** The original NNI-bound question is settled by a sharp threshold. The broader global exact-score question remains open.
 
-Question: [`fischer2025-correctness.4`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), improving the sufficient NNI bound in Fischer's 2025 paper.
+Question: [`fischer2025-correctness.4`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), improving the sufficient NNI bound in Fischer's 2025 paper.
 
 ## Results
 

@@ -1,5 +1,0 @@
-# Provenance
-
-One Codex agent prepared the divisor and height arguments, the audit of the original formulation and the OEIS identification, the executable and the Lean draft. The coordinating Codex agent derived the compressed-depth formula for the equivalent binary Sackin problem. The two agents compared its statement and proof, including constant columns, threshold classes and reconstruction inside a perfect tree. The matrix conventions in the Lean source come from that companion package. [Sackin source snapshot](https://github.com/vltanh/phylogenetics-open-questions/tree/befb8b04af941c930bca47edc717a9b087a006e0)
-
-Searches covered `questions.tsv`, the repository paths and history, all-state PRs by exact catalogue identifier and “B2,” the survey's Chapter 11, the paper of Bienvenu, Cardona and Scornavacca, both related OEIS sequences and their formulas, and bounded-weight colourings of complete tree leaves. PR #50 studies B₂ variance. PR #602 addresses the binary count. The unrestricted recurrence was already in OEIS in 2017. The proofs and exact counts in this package refer to unranked, unlabelled shapes.

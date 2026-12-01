@@ -16,7 +16,7 @@ The main package records the published resolution and proves centering identitie
 The literal/clause gadget layout comes from Agarwala et al. (1999), who solve the
 two-sided problem. The variant adapts those gadgets using nonnegative clipping and a rooted
 shared-path soundness argument. Earlier repository notes record this derivation
-as open. [Round 2](../../../../research/notes/GENE_TREE_ESTIMATION_ROUND2.md),
+as open. [Round 2](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/research/notes/GENE_TREE_ESTIMATION_ROUND2.md),
 [agglomeration selection](../../../eickmeyer2008-geometry.3-agglomeration-counts/docs/SELECTION.md).
 
 | Paper | Lean declaration |

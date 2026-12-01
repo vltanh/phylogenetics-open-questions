@@ -1,6 +1,6 @@
 # Triplet-fit consensus can contradict a unanimous rooted triple
 
-**Question:** [`wilkinson2007.3`](../../questions.tsv), posed by Wilkinson, Cotton, Lapointe and Pisani (2007). The same example answers the unstarred binary-input co-Pareto part of `wilkinson2007.6`.
+**Question:** [`wilkinson2007.3`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), posed by Wilkinson, Cotton, Lapointe and Pisani (2007). The same example answers the unstarred binary-input co-Pareto part of `wilkinson2007.6`.
 
 Three equally weighted binary trees on six taxa all display `01|2`, yet a globally optimal triplet-fit tree displays the incompatible and unsupported triple `02|1`. The optimum is **36 of 60** input-triple occurrences. This refutes the assertion that every optimum preserves every unanimous triple. It does not prove that every optimum violates unanimity: the three inputs also attain 36.
 

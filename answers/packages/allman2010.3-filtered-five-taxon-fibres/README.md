@@ -1,6 +1,6 @@
 # Exact fibres for five-taxon binary phylogenies after informative-character filtering
 
-**Question:** [`allman2010.3`](../../questions.tsv), from Appendix D of
+**Question:** [`allman2010.3`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), from Appendix D of
 [Allman, Holder and Rhodes (2010)](https://doi.org/10.1016/j.jtbi.2009.12.001).
 
 **Scope:** a partial answer to the original question, with a complete classification on

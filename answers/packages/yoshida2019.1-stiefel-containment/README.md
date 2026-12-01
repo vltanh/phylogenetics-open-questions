@@ -153,4 +153,4 @@ PCA. No optimality claim is made for the cubic containment test.
 The-Anh Vu-Le directed the work. OpenAI agents developed the proposed
 arguments, draft formalisation, manuscript and checks; another agent reviewed
 the mathematics. Human mathematical review and a full novelty review remain
-pending. License: [Apache-2.0](../../docs/LICENSE).
+pending. License: [Apache-2.0](../../../LICENSE).

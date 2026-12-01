@@ -103,4 +103,4 @@ This package claims the degree-four binary reduction as a new research draft, su
 
 The-Anh Vu-Le directed the work. OpenAI Codex agents found the construction, wrote the proof drafts and manuscript, and independently checked the mathematics and exact computations. No human line-by-line review or original-author endorsement is claimed.
 
-Apache-2.0; see the repository [LICENSE](../../../../docs/LICENSE).
+Apache-2.0; see the repository [LICENSE](../../../../../LICENSE).

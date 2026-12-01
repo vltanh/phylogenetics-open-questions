@@ -1,2 +1,0 @@
-import UnrootedDensity.Geometry
-import UnrootedDensity.Measure

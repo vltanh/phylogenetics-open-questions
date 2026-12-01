@@ -1,7 +1,7 @@
 # An ordered-antichain obstruction to tree-based arc augmentation
 
 **Counterexample verified in Lean.** This directory addresses catalogue question
-[`fischer2020-treebased.5`](../../questions.tsv), Conjecture 6.6 of
+[`fischer2020-treebased.5`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Conjecture 6.6 of
 [Fischer and Francis (2020)](https://doi.org/10.1016/j.dam.2019.12.019).
 All three configured targets passed the pinned Lean build, axiom audit and Comparator
 with Lean’s default kernel. NanoDa was unavailable locally.

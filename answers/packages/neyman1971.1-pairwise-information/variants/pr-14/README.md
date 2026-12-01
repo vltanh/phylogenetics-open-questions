@@ -1,6 +1,6 @@
 # Exact information loss in three pairwise sequence comparisons
 
-Question [`neyman1971.1`](../../../../questions.tsv), from Neyman (1971), asks what is lost when five site-pattern counts on three taxa are reduced to three pairwise difference counts.
+Question [`neyman1971.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), from Neyman (1971), asks what is lost when five site-pattern counts on three taxa are reduced to three pairwise difference counts.
 
 **Verified partial draft.** The original CI reported acceptance with Lean and NanoDa. A separate pinned local build, an audit of 160 declarations, and sandboxed Comparator replay with Lean’s default kernel also passed all 14 targets. NanoDa was disabled for the local replay. [Original CI run](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270422059/job/141369881402)
 

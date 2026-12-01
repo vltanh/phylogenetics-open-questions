@@ -111,4 +111,4 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`. The project pa
 
 The deterministic claims are complete within their stated scope. Statistical estimation of input quintets, selection of an adequate restricted family, large-data performance engineering, and a global representability criterion across interacting quintet supports remain separate questions. Literature already answers the broad existence of quintet-assembly methods; this package strengthens that direction with a specific exact objective and its structural guarantees.
 
-The-Anh Vu-Le directed the work. OpenAI ChatGPT prepared the mathematics, code and Lean formalization with independent reviews. No human line-by-line review is claimed. Apache-2.0; see the repository [license](../../docs/LICENSE).
+The-Anh Vu-Le directed the work. OpenAI ChatGPT prepared the mathematics, code and Lean formalization with independent reviews. No human line-by-line review is claimed. Apache-2.0; see the repository [license](../../../LICENSE).

@@ -1,6 +1,5 @@
 import unittest
 from index import build_index
-from migrate import build_result, tsv
 from model import fingerprint, derived_status
 
 class CatalogueTests(unittest.TestCase):
@@ -31,14 +30,5 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(indexed["questions"]["q"]["relationship_ids"], ["rel"])
         self.assertEqual(indexed["answers"]["a"]["relationship_ids"], ["rel"])
         self.assertNotIn("relationship_ids", d["questions"]["q"])
-
-    def test_literal_tsv_and_build_followup(self):
-        self.assertEqual(tsv(['id\tquestion', 'q\t"quoted"']), [{"id": "q", "question": '"quoted"'}])
-        with self.assertRaises(ValueError):
-            tsv(["id\tquestion", "q\tstatement\textra"])
-        row = {"Initial build": "Compilation failed", "Follow-up": "Passed and axiom-audited (16 targets)"}
-        self.assertEqual(build_result(row), "passed_and_axiom_audited")
-        row["Follow-up"] = ""
-        self.assertEqual(build_result(row), "failed")
 
 if __name__=="__main__": unittest.main()

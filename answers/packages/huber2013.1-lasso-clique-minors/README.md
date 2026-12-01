@@ -82,4 +82,4 @@ The Palomar project path is `huber2013.1-lasso-clique-minors/lean`. It is pinned
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex researched the connection, wrote the argument, Lean source, checker, and manuscript, and performed the source and finite audits. A separate agent reviewed the mathematics, primary sources, and draft proof. No independent human review is claimed. Apache-2.0, as in the repository's [LICENSE](../../docs/LICENSE).
+The-Anh Vu-Le directed the work. OpenAI Codex researched the connection, wrote the argument, Lean source, checker, and manuscript, and performed the source and finite audits. A separate agent reviewed the mathematics, primary sources, and draft proof. No independent human review is claimed. Apache-2.0, as in the repository's [LICENSE](../../../LICENSE).

@@ -3,9 +3,9 @@ name: Alignment formal proofs
 on:
   pull_request:
     paths:
-      - 'drafts/ukkonen1985.1-edit-normalization/**'
-      - 'drafts/sate-ii.1-gtr-alignment-degeneracy/**'
-      - 'drafts/kobayashi1998.2-metric-projection-bounds/**'
+      - 'answers/packages/ukkonen1985.1-edit-normalization/**'
+      - 'answers/packages/sate-ii.1-gtr-alignment-degeneracy/**'
+      - 'answers/packages/kobayashi1998.2-metric-projection-bounds/**'
       - '.github/workflows/alignment-lean.yml'
       - '.github/scripts/*alignment*'
   workflow_dispatch:
@@ -34,17 +34,17 @@ jobs:
         with:
           persist-credentials: false
       - name: Check selected source package
-        run: python .github/scripts/check_alignment_package.py "drafts/${{ matrix.package }}"
+        run: python .github/scripts/check_alignment_package.py "answers/packages/${{ matrix.package }}"
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
-          lake-package-directory: drafts/${{ matrix.package }}/lean
+          lake-package-directory: answers/packages/${{ matrix.package }}/lean
           auto-config: false
           build: true
           test: false
           lint: false
           use-mathlib-cache: true
       - name: Audit proof axioms
-        working-directory: drafts/${{ matrix.package }}/lean
+        working-directory: answers/packages/${{ matrix.package }}/lean
         run: |
           set -euo pipefail
           lake env lean scripts/Audit.lean | tee axiom-audit.log
@@ -55,7 +55,7 @@ jobs:
           sudo apt-get install -y -qq bubblewrap >/dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Compare statements and check independent kernels
-        working-directory: drafts/${{ matrix.package }}/lean
+        working-directory: answers/packages/${{ matrix.package }}/lean
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/verify_alignment_comparator.sh"
       - name: Preserve verification reports
         if: always()
@@ -63,6 +63,6 @@ jobs:
         with:
           name: verification-${{ matrix.package }}
           path: |
-            drafts/${{ matrix.package }}/lean/axiom-audit.log
-            drafts/${{ matrix.package }}/lean/comparator-report.json
+            answers/packages/${{ matrix.package }}/lean/axiom-audit.log
+            answers/packages/${{ matrix.package }}/lean/comparator-report.json
           if-no-files-found: ignore

@@ -120,7 +120,7 @@ definitions. The synchronization script checks the eleven target signatures and 
 that the Challenge's local dependencies contain definitions without theorem proofs,
 custom axioms, or proof holes.
 
-The [ILS proofs workflow](../../.github/workflows/ils-proofs.yml) requires the full
+The [ILS proofs workflow](../../../.github/workflows/ils-proofs.yml) requires the full
 Lean build, standard-axiom audit, definition fidelity, and independent exact
 checks. It also compares all eleven Palomar statements and checks their proofs
 with Lean and NanoDa in a sandbox. Project modules are rebuilt from source;

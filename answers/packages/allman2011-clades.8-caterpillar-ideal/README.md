@@ -77,7 +77,7 @@ python3 checks/coalescent_map.py
 
 The independent check verifies all 25 probabilities, normalization, the exact
 affine inverse, and the obstruction on all 91 monomials of degree at most two.
-It passes. The [ILS proofs workflow](../../.github/workflows/ils-proofs.yml) requires
+It passes. The [ILS proofs workflow](../../../.github/workflows/ils-proofs.yml) requires
 the full Lean build, a standard-axiom audit, definition fidelity, and these exact
 checks. It also compares all five Palomar statements and checks their proofs
 with Lean and NanoDa in a sandbox. Project modules are rebuilt from source;

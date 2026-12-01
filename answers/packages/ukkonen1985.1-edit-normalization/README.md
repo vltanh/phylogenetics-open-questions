@@ -143,4 +143,4 @@ This package is prepared for submission; it has not been submitted to Palomar by
 
 The-Anh Vu-Le directed the research. OpenAI Codex developed the proof, formalization, and draft.
 No human line-by-line review or source-author endorsement is claimed. Apache-2.0, as in the
-repository's [license](https://github.com/vltanh/phylogenetics-open-questions/blob/main/docs/LICENSE).
+repository's [license](https://github.com/vltanh/phylogenetics-open-questions/blob/main/LICENSE).

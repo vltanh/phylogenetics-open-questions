@@ -1,6 +1,6 @@
 # Finite-feature convergence for TKF91 indirect alignment
 
-Question [`thorne1991.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), from [Thorne, Kishino and Felsenstein (1991), pp. 120–121](https://doi.org/10.1007/BF02193625), asks whether alternating parameter fitting and alignment optimization converges.
+Question [`thorne1991.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), from [Thorne, Kishino and Felsenstein (1991), pp. 120–121](https://doi.org/10.1007/BF02193625), asks whether alternating parameter fitting and alignment optimization converges.
 
 This package gives a precise finite stopping guarantee for the **original ordered ancestral-link likelihood**, with exact global fitting or a certified fitting-error bound. It also identifies a literal one-column alignment whose fixed-alignment likelihood has no maximum at finite substitution time. The historical numerical Nelder–Mead implementation remains outside the guarantee.
 

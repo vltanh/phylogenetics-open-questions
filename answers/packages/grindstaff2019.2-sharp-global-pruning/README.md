@@ -2,7 +2,7 @@
 
 **Status: Partial — source-reviewed, uncompiled Lean proof draft.**
 
-Addresses [`grindstaff2019.2`](../../questions.tsv): extend extension-space stability beyond the original supporting orthants and local distance restrictions. The result is uniform in the number of taxa.
+Addresses [`grindstaff2019.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv): extend extension-space stability beyond the original supporting orthants and local distance restrictions. The result is uniform in the number of taxa.
 
 ## Results
 

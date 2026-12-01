@@ -1,7 +1,0 @@
-# Sources and review
-
-The-Anh Vu-Le commissioned this work for the phylogenetic open questions catalogue. The inference agent derived the population inversion and boundary behavior, specialized multinomial confidence sequences to the full parameter, wrote the manuscript and draft Lean, and implemented the checks. The coordinating agent independently checked the derivative at both endpoints, compactification and consistency, coverage and the conditional test.
-
-The question catalogue already cited the analytic point estimates of Yang for a fixed two-state model and of Chor, Hendy and Snir for a fixed four-state model. The question had no linked draft. Searches of repository paths, all-state PRs, and the primary triplet likelihood literature found no joint answer for the unknown integer state count and the remaining parameters in Neyman's five-category experiment. A previous catalogue package treats pairwise sufficiency for Neyman’s question 1. [Yang](https://doi.org/10.1098/rspb.2000.0974) · [Chor, Hendy and Snir](https://doi.org/10.1093/molbev/msj069)
-
-The five cell probabilities and conditional exchangeability are Neyman’s. The all-time coverage construction specializes the Dirichlet-mixture procedure of Lindon and Malek. The exact conditional test uses binomial tail inversion, and the effective projection uses real quantifier elimination. [Neyman](https://doi.org/10.1016/B978-0-12-307550-5.50005-8) · [Lindon and Malek](https://arxiv.org/abs/2011.03567)

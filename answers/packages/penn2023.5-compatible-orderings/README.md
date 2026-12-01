@@ -138,4 +138,4 @@ under The-Anh Vu-Le's direction. A second agent checked the source-model
 correspondence and the no-collision argument. This is not human peer review or
 source-author endorsement.
 
-License: [Apache-2.0](../../docs/LICENSE).
+License: [Apache-2.0](../../../LICENSE).

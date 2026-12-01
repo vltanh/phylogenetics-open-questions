@@ -120,4 +120,4 @@ model for gene-tree estimation error or admixture.
 The-Anh Vu-Le directed the work. OpenAI Codex generated the research, proofs,
 Lean draft, checks and manuscript, with independent coordinating-agent review.
 No human line-by-line proof review or source-author endorsement is asserted.
-Apache-2.0, under the repository's [LICENSE](../../docs/LICENSE).
+Apache-2.0, under the repository's [LICENSE](../../../LICENSE).

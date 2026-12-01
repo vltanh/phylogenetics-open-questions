@@ -116,4 +116,4 @@ result. No human has reviewed the new proof line by line. The claimed novelty
 and the correspondence with the intended geometric application remain subject
 to independent mathematical review.
 
-License: [Apache-2.0](../../docs/LICENSE).
+License: [Apache-2.0](../../../LICENSE).

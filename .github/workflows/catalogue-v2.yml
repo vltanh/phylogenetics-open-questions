@@ -11,8 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -20,9 +18,3 @@ jobs:
       - run: python tools/catalogue/test_model.py
       - run: python tools/catalogue/validate.py
       - run: python tools/catalogue/index.py
-      - name: Audit initial migration (snapshot only)
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          git cat-file -e c0d48863456414f03ae3e837c29391ecea887e50^{commit} ||
-            git fetch https://github.com/vltanh/phylogenetics-open-questions.git refs/heads/archive/pr-585-c0d48863
-          python tools/catalogue/audit_migration.py

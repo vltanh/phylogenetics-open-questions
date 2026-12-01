@@ -1,4 +1,0 @@
-import TransversalSTAR.Pruning
-import TransversalSTAR.Projection
-import TransversalSTAR.Finite
-import TransversalSTAR.Counterexample

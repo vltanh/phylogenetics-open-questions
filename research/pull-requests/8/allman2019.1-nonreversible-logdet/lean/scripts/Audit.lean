@@ -1,9 +1,0 @@
-import NonreversibleLogdet.Main
-#print axioms NonreversibleLogdet.energy_gap
-#print axioms NonreversibleLogdet.gram_contracts
-#print axioms NonreversibleLogdet.gram_strict_contrast
-#print axioms NonreversibleLogdet.expected_posSemidef
-#print axioms NonreversibleLogdet.expected_posDef
-#print axioms NonreversibleLogdet.det_lt_of_posDef_sub_posSemidef
-#print axioms NonreversibleLogdet.mixture_determinant_order
-#print axioms NonreversibleLogdet.logdetScore_lt_of_det_lt

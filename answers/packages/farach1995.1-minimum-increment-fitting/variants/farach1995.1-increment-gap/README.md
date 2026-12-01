@@ -2,7 +2,7 @@
 
 The pinned Lean build and local axiom audits passed for all six formal targets. This variant supplies the explicit witness and the satisfiability-to-feasibility equivalence in the rooted-overlap model for #500’s matrix and gap. [Earlier reduction](../farach1995.1-one-sided-hardness-pr-500/README.md).
 
-Question: [farach1995.1](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), Farach–Kannan–Warnow (1995), Section 10, asks whether exact L-infinity minimum-increment additive tree fitting is polynomial time.
+Question: [farach1995.1](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Farach–Kannan–Warnow (1995), Section 10, asks whether exact L-infinity minimum-increment additive tree fitting is polynomial time.
 
 The answer is no unless P=NP. Ma–Wang–Zhang (1999), Section 3, already reports NP-completeness (attributing it to Wu–Chao–Tang, COCOON 1998); we could not inspect the latter full text. Ma et al. also give an O(n²) factor-3 approximation. This package independently proves an explicit bounded-integer gap reduction, adapted from the geometry of Agarwala et al.'s two-sided fitting reduction; it does not claim priority for NP-completeness or for the approximation algorithm.
 

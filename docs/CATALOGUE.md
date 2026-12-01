@@ -25,3 +25,5 @@ Question-status display fields are excluded from semantic fingerprints to avoid 
 Run `python tools/catalogue/index.py --output catalogue-index.json` to export all records with question and answer cross-links. Run it without an output path for record counts. A question from the literature has bibliographic source fields. An original question sets `source.type` to `original` and records its registered human author IDs, date and context.
 
 Use the [package map](package-map.tsv) to locate an artifact by its path, question, answer or PR. See the [PR label audit](pr-label-audit.tsv) for source revisions and scope decisions.
+
+The original PR snapshots, source tables and research notes are available in the [pinned source archive](https://github.com/vltanh/phylogenetics-open-questions/tree/f1b72f26a0a0763302ac7caf90e0f060fc6fd719).

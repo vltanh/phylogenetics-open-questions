@@ -177,4 +177,4 @@ improve the quantitative margin but is not used in the proof.
 
 The-Anh Vu-Le directed the research. OpenAI ChatGPT (GPT-6 Astra Pro) developed
 the argument and draft, with independent agent review and computations. No
-human peer review is claimed. Apache-2.0, under the repository [license](../../docs/LICENSE).
+human peer review is claimed. Apache-2.0, under the repository [license](../../../LICENSE).

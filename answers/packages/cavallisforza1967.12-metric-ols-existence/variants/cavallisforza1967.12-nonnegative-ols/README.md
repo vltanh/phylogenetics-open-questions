@@ -1,6 +1,6 @@
 # Claimed — Nonnegative ordinary least-squares phylogenies exist for every metric
 
-**Question:** [cavallisforza1967.12](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), Cavalli-Sforza and Edwards (1967), p. 564. **Mathematical status: Claimed.** The pinned Lean build, local axiom audit and default-kernel Comparator passed all 15 algebraic targets. The manuscript proves the graph-level results. No claim of independent peer review or historical novelty.
+**Question:** [cavallisforza1967.12](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Cavalli-Sforza and Edwards (1967), p. 564. **Mathematical status: Claimed.** The pinned Lean build, local axiom audit and default-kernel Comparator passed all 15 algebraic targets. The manuscript proves the graph-level results. No claim of independent peer review or historical novelty.
 
 The question asks whether changing topology can always remove negative ordinary least-squares branch estimates. For metric input the answer is yes for every number of taxa, with a constructive finite algorithm. For general positive dissimilarities the answer is no, with a counterexample for every n ≥ 3.
 

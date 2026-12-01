@@ -3,10 +3,10 @@ name: Combinatorics proofs
 on:
   pull_request:
     paths:
-      - 'drafts/vaniersel2008.10-haplotype-cut-certificates/**'
-      - 'drafts/fischer2023-balance.11-rogers-symmetry-spectrum/standard-library-proof/**'
-      - 'drafts/cardona2020.3-one-component-normal/**'
-      - 'drafts/gramm2003-consensus.33-entry-repair-equivalence/**'
+      - 'answers/packages/vaniersel2008.10-haplotype-cut-certificates/**'
+      - 'answers/packages/fischer2023-balance.11-rogers-symmetry-spectrum/standard-library-proof/**'
+      - 'answers/packages/cardona2020.3-one-component-normal/**'
+      - 'answers/packages/gramm2003-consensus.33-entry-repair-equivalence/**'
       - '.github/scripts/render_combinatorics_papers.py'
       - '.github/workflows/combinatorics.yml'
   workflow_dispatch:
@@ -27,16 +27,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - project: drafts/vaniersel2008.10-haplotype-cut-certificates
+          - project: answers/packages/vaniersel2008.10-haplotype-cut-certificates
             package_check: python3 scripts/check_package.py
             comparator_config: palomar/HaplotypeCuts/comparator.json
-          - project: drafts/fischer2023-balance.11-rogers-symmetry-spectrum/standard-library-proof
+          - project: answers/packages/fischer2023-balance.11-rogers-symmetry-spectrum/standard-library-proof
             package_check: python3 scripts/sync_challenge_defs.py --check
             comparator_config: palomar/IndexSpectra/comparator.json
-          - project: drafts/cardona2020.3-one-component-normal
+          - project: answers/packages/cardona2020.3-one-component-normal
             package_check: python3 scripts/sync_challenge.py --check
             comparator_config: palomar/OneComponentNormal/comparator.json
-          - project: drafts/gramm2003-consensus.33-entry-repair-equivalence
+          - project: answers/packages/gramm2003-consensus.33-entry-repair-equivalence
             package_check: python3 scripts/sync_challenge.py --check
             comparator_config: palomar/EntryRepair/comparator.json
     env:
@@ -63,11 +63,11 @@ jobs:
         working-directory: ${{ matrix.project }}
         run: python3 checks/verify.py
       - name: Execute the verified greedy constructor
-        if: matrix.project == 'drafts/vaniersel2008.10-haplotype-cut-certificates'
+        if: matrix.project == 'answers/packages/vaniersel2008.10-haplotype-cut-certificates'
         working-directory: ${{ matrix.project }}/lean
         run: lake env lean scripts/RunGreedy.lean
       - name: Execute the verified scalar recurrence
-        if: matrix.project == 'drafts/cardona2020.3-one-component-normal'
+        if: matrix.project == 'answers/packages/cardona2020.3-one-component-normal'
         working-directory: ${{ matrix.project }}/lean
         run: lake env lean scripts/RunScalar.lean
       - name: Install comparator sandbox

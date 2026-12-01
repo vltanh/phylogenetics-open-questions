@@ -1,6 +1,6 @@
 # Partial: global certificates for Brownian contrast likelihood
 
-**Question:** [`felsenstein1973.1`](../../questions.tsv), Maximum likelihood, 1973.
+**Question:** [`felsenstein1973.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Maximum likelihood, 1973.
 
 **Status: Partial.** This package gives a practical global upper bound and an exactness test for any supplied Brownian tree. It does not settle unrestricted global topology search.
 

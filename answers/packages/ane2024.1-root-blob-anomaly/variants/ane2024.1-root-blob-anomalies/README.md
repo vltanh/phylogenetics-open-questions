@@ -1,6 +1,6 @@
 # Quartet positivity and root-trapping two-blobs
 
-This project addresses [`ane2024.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv): Conjecture 6 of
+This project addresses [`ane2024.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv): Conjecture 6 of
 [Ané, Fogg, Allman, Baños and Rhodes (2024)](https://doi.org/10.1007/s00285-024-02050-7).
 A four-taxon network has a two-blob trapping its root; one pair of taxa descends
 from each of the blob's two boundary populations. The conjecture says that its
