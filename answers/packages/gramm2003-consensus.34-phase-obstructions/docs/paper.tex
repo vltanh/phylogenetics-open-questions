@@ -1,0 +1,61 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\zero}{\mathbf 0}
+\title{Small certificates for Minimum Genotype Removal and their boundary at three heterozygous sites}
+\author{Formal Phylogenetics project research draft}
+\date{December 1, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+When each genotype has at most two heterozygous sites, incompatibility with a perfect phylogeny has a certificate of at most three input rows for a prescribed ancestral sequence and four for a free ancestor. This gives exact bounded-search algorithms for row deletion. For arbitrary matrices the same search applies after guessing the phases of wide rows. Three heterozygous sites already admit arbitrarily large minimal incompatible row sets. An edge-by-edge construction transfers the exact Edge Bipartization objective under every restriction of the rows. The complexity parameterized solely by the deletion budget on arbitrary matrices remains open in this account.
+\end{abstract}
+
+\section{The deletion problem}
+Gramm \cite[\S10.1.2, pp.~172--173]{gramm} asks whether Minimum Genotype Removal admits an $f(k)\operatorname{poly}(n,m)$ algorithm for $n$ genotypes, $m$ sites and $k$ discarded individuals. Each entry is $0$, $1$, or $2$. A resolution of a row is an unordered pair of binary strings. A homozygous entry ($0$ or $1$) prescribes the same bit on each string. A heterozygous entry ($2$) prescribes opposite bits. The retained strings must share a binary-character perfect phylogeny. Repeated individuals have separate row indices. A prescribed ancestor can be normalized to $\zero$ by recoding individual columns. We also allow a free ancestor.
+
+The tree test of Eskin, Halperin and Karp \cite[Lemma 2.1 of the technical report]{ehk} says that no two columns of the resolved strings may contain all four binary pairs. For a prescribed ancestor the test includes the ancestral string as an additional observation. Indeed, rooting the tree at an observed string and orienting each column relative to its root bit gives a laminar family of sets of individuals carrying a derived bit. Two such sets overlap without containment precisely when all three nonancestral pairs occur. Conversely a laminar family builds a rooted inclusion tree with one mutation for each nonconstant site, placing equal clusters on the same edge. With a free ancestor one may root at any observed string, recode, and apply the same argument. The empty collection also fits. We use this criterion in both versions.
+
+Gramm describes reductions in both directions. The cited reduction \cite[\S6, Theorem 6.1 of the technical report]{ehk} maps a graph instance to a matrix with a prescribed all-zero root. Wernicke \cite[Theorem 7.9 and pp.~111--112]{wernicke} gives the parameter-preserving construction in that direction and explicitly leaves the converse open. Fixed-parameter tractability of Edge Bipartization alone therefore supplies no algorithm for arbitrary genotype matrices. On binary input \cite[\S6]{ehk} already observes the three-row obstruction for the prescribed root. We extend the obstruction to phased and unphased input below.
+
+\section{Phase guesses and forbidden pairs}
+A row is wide if it has at least three heterozygous sites. For now prescribe a resolution of each wide row. On columns $i,j$, collect a set $F_{ij}$ as follows. Add the ancestral pair if the ancestor is prescribed. A prescribed wide row contributes the projections of both strings. For every other row, add its forced projections if at least one of the entries is homozygous. A row with entries $2,2$ and a free phase contributes nothing to $F_{ij}$. This rule ignores only a choice between the two diagonals $\{00,11\}$ and $\{01,10\}$.
+
+\begin{theorem}\label{thm:criterion}
+With these phase prescriptions, a resolution exists exactly when every $F_{ij}$ omits at least one binary pair.
+\end{theorem}
+\begin{proof}
+Every pair collected in $F_{ij}$ must occur after resolution or at the root. Conversely choose an omitted pair for each $i,j$. A row with two free heterozygous sites has exactly one site pair with a phase choice. Use the diagonal avoiding the chosen omitted pair. The orientations at its other column pairs are forced as unordered projections. Rows with fewer than two heterozygous entries can be phased arbitrarily. The resulting strings avoid the chosen pair on every pair of columns, so they pass the tree test.
+\end{proof}
+
+Put $d=3$ with a prescribed root and $d=4$ with a free ancestor. A full $F_{ij}$ has a witness of at most $d$ row indices, one chosen owner for each necessary pair. If an owner supplies multiple pairs it occurs just once. The ancestral pair needs no owner. Both bounds are attained using binary rows on two sites, one for each nonancestral pair in the rooted case and one for each pair in the free case.
+
+\begin{corollary}\label{thm:algorithm}
+Write $h_r$ for the heterozygous site count of row $r$ and $q=\sum_{r:h_r\ge3}(h_r-1)$. A budget-$k$ repair, with explicit haplotypes for the survivors, can be found or ruled out in $O(2^q d^k (n+1)(m+1)^2)$ elementary operations using polynomial space. In particular, with at most two heterozygous sites per row the exponential factor is $d^k$.
+\end{corollary}
+\begin{proof}
+In each wide row fix the first heterozygous bit of the first string to zero, since we may exchange the two strings. Enumerate the remaining bits. Extend any survivor solution by arbitrary choices for the discarded wide rows to see that one of the $2^q$ plans agrees with it. For a fixed plan find a full $F_{ij}$. Any deletion set respecting the plan must contain one of the witness rows. Branch by deleting one such row, then decrease $k$ by one; recompute $F$ on the survivors. On reaching a feasible instance use Theorem~\ref{thm:criterion} to return the strings. A conflict at budget zero closes that branch. The tree has at most $1+d+\dots+d^k=O(d^k)$ nodes per plan. Scanning the column pairs and their owners costs $O((n+1)(m+1)^2)$ per node. Depth-first traversal stores one path and streams the plans. One can cap $k$ by $n$. The fixed-plan conflict family also gives an exact Hitting Set formulation with sets of size at most $d$.
+\end{proof}
+
+\section{Three heterozygous sites}
+Let $G=(V,E)$ be a finite simple graph. Use one site for every vertex and a further site $z$. The row for $uv$ has $2$ exactly on $u,v,z$ and $0$ elsewhere. Wernicke's construction also has such an edge row, along with a block of auxiliary rows for each vertex \cite[pp.~109--111]{wernicke}. We dispense with the auxiliary rows. This makes arbitrary deletion of matrix rows coincide with arbitrary deletion of graph edges.
+
+\begin{theorem}\label{thm:graph}
+For every $S\subseteq E$, the rows indexed by $S$ fit a perfect phylogeny exactly when $(V,S)$ is bipartite. This holds with a free ancestor and with a prescribed zero ancestor. The minimum number of rows to discard is the minimum number of edges to delete to make $G$ bipartite.
+\end{theorem}
+\begin{proof}
+Given a proper two-colouring, orient each row so that the first string has $z=0$. At its two endpoint sites put the corresponding colours on the first string and their complements on the second. On two ordinary sites $11$ never occurs. On $v,z$ the incident edges have the same phase, and all nonincident rows have $v=0$; one of the two pairs with $v=1$ is missing. Adding the zero ancestor preserves compatibility.
+
+Conversely suppose that $S$ contains an odd cycle. Restrict to its edges. Orient each row by the bit at $z$ as before. The two cycle edges at any vertex $v$ must put the same bit at $v$ on the first string; opposite phases on $v,z$ would exhibit all four pairs. Call this common bit the colour of $v$. For a cycle edge $uv$, the other edge at $u$ supplies $10$ on $u,v$, and the other edge at $v$ supplies $01$. If $u,v$ had the same colour, row $uv$ would supply both $00$ and $11$. Thus cycle neighbours have opposite colours, impossible around an odd cycle. The two implications hold for every restriction and give the equality of the optima.
+\end{proof}
+
+In particular odd cycles of unbounded length yield row-minimal incompatible matrices with exactly three heterozygous sites per row. Deleting any edge leaves a path. The certificate-size characterization for two heterozygous entries is therefore sharp as a boundary for uniformly bounded row obstructions. The graph family itself admits any exact Edge Bipartization algorithm. This leaves the original $k$-only question for general matrices, including unrestricted matrices of row heterozygosity three, without a classification here.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Dissertation, 2003. \url{https://d-nb.info/973911271/34}.
+\bibitem{ehk} E. Eskin, E. Halperin, R. M. Karp. Efficient reconstruction of haplotype structure via perfect phylogeny. \emph{J. Bioinform. Comput. Biol.} 1 (2003), 1--20. \href{https://doi.org/10.1142/S0219720003000174}{Journal article}; \href{https://digicoll.lib.berkeley.edu/record/134789/files/CSD-02-1196.pdf}{numbered technical report}.
+\bibitem{wernicke} S. Wernicke. \emph{On the Algorithmic Tractability of Single Nucleotide Polymorphism (SNP) Analysis and Related Problems}. Diplomarbeit, 2003, \S7.3.1. \url{https://wwwmayr.in.tum.de/forschung/BFAM/material/snp_dipl.pdf}.
+\end{thebibliography}
+\end{document}
