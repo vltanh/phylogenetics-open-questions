@@ -90,14 +90,14 @@ def run():
     note = json.loads((ROOT/'nra-runtime-note.json').read_text())
     assert note['status'] == 'unknown' and note['reason'] == 'timeout'
     assert note['input_sha256'] == D.digest()
-    return {'status':'passed', 'lean_compiled':False, 'kernel_checked':False,
+    return {'status':'passed', 'formal_execution':'recorded separately in VERIFICATION.md; this checker does not execute Lean',
             'rational_clipping_and_cap_trials':300,
             'exact_nonbook_instance':exact_nonbook, 'nonbook_model_size':D.sizes(),
             'altered_certificate_rejections':5, 'degenerate_input_cases':4,
             'invalid_input_rejections':3, 'tripod_strict_nra':strict, 'tripod_weak_nra':weak,
             'other_nonbook_rational_upper':numeric['objective_upper'],
             'archived_nra_runtime_note':note,
-            'boundary':'The nonbook optimum uses exact rational primal/dual replay. NRA unknown is no certificate. General QE optimizer and Lean compilation were not run.'}
+            'boundary':'The nonbook optimum uses exact rational primal/dual replay. NRA unknown is no certificate. The general QE optimizer is not implemented here; formal verification is recorded separately.'}
 
 
 if __name__ == '__main__':

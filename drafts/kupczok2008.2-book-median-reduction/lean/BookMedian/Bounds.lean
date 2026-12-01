@@ -46,22 +46,23 @@ theorem point_lower (D : Sample E V I K) (hw : NonnegativeWeights D)
   by_cases hz : radius D x₀ i = 0
   · obtain ⟨hx, hy⟩ := radius_zero D x₀ i hz
     by_cases hij : D.page i = j <;>
-      simp [hz, linearTerm, distance, hij, hx, hy, add_sub_cancel_left]
-  · have hr : 0 < radius D x₀ i := lt_of_le_of_ne (radius_nonneg D x₀ i) (Ne.symm hz)
+      simp [hz, linearTerm, distance, hij, hx, hy, radius, add_sub_cancel_left]
+  · dsimp [radius] at hz
+    have hr : 0 < radius D x₀ i := lt_of_le_of_ne (radius_nonneg D x₀ i) (Ne.symm hz)
     by_cases hij : D.page i = j
     · have h := pairNorm_support (x₀ - D.spine i) u (-D.normal i) v
         (by simpa [radius] using hr)
       have hm := mul_le_mul_of_nonneg_left h (hw i)
-      simpa [linearTerm, distance, hij, hz, radius, inner_neg_left,
+      convert hm using 1 <;> simp [linearTerm, distance, hij, hz, radius, inner_neg_left,
         show x₀ + u - D.spine i = (x₀ - D.spine i) + u by abel,
         show v - D.normal i = -D.normal i + v by abel, mul_add,
-        div_mul_eq_mul_div, mul_div_assoc] using hm
+        div_mul_eq_mul_div, mul_div_assoc, add_div, sub_div, neg_div, mul_neg, mul_comm, mul_left_comm, mul_assoc] <;> ring
     · have h := pairNorm_support (x₀ - D.spine i) u (‖D.normal i‖ : ℝ) (‖v‖ : ℝ)
         (by simpa [radius] using hr)
       have hm := mul_le_mul_of_nonneg_left h (hw i)
-      simpa [linearTerm, distance, hij, hz, radius,
+      convert hm using 1 <;> simp [linearTerm, distance, hij, hz, radius,
         show x₀ + u - D.spine i = (x₀ - D.spine i) + u by abel,
-        mul_add, div_mul_eq_mul_div, mul_div_assoc, add_comm, Real.inner_apply] using hm
+        mul_add, div_mul_eq_mul_div, mul_div_assoc, add_div, sub_div, neg_div, mul_neg, mul_comm, mul_left_comm, mul_assoc, add_comm, Real.inner_apply] <;> ring
 
 theorem point_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ u : E) (j : K) (v : V) (i : I) :
@@ -72,23 +73,24 @@ theorem point_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
   by_cases hz : radius D x₀ i = 0
   · obtain ⟨hx, hy⟩ := radius_zero D x₀ i hz
     by_cases hij : D.page i = j <;>
-      simp [hz, linearTerm, distance, hij, hx, hy, add_sub_cancel_left]
-  · have hr : 0 < radius D x₀ i := lt_of_le_of_ne (radius_nonneg D x₀ i) (Ne.symm hz)
+      simp [hz, linearTerm, distance, hij, hx, hy, radius, add_sub_cancel_left]
+  · dsimp [radius] at hz
+    have hr : 0 < radius D x₀ i := lt_of_le_of_ne (radius_nonneg D x₀ i) (Ne.symm hz)
     by_cases hij : D.page i = j
     · have h := pairNorm_quadratic_upper (x₀ - D.spine i) u (-D.normal i) v
         (by simpa [radius] using hr)
       have hm := mul_le_mul_of_nonneg_left h (hw i)
-      simpa [linearTerm, distance, hij, hz, radius, inner_neg_left,
+      convert hm using 1 <;> simp [linearTerm, distance, hij, hz, radius, inner_neg_left,
         show x₀ + u - D.spine i = (x₀ - D.spine i) + u by abel,
         show v - D.normal i = -D.normal i + v by abel, mul_add,
-        div_mul_eq_mul_div, mul_div_assoc] using hm
+        div_mul_eq_mul_div, mul_div_assoc, add_div, sub_div, neg_div, mul_neg, mul_comm, mul_left_comm, mul_assoc] <;> ring
     · have h := pairNorm_quadratic_upper (x₀ - D.spine i) u (‖D.normal i‖ : ℝ) (‖v‖ : ℝ)
         (by simpa [radius] using hr)
       have hm := mul_le_mul_of_nonneg_left h (hw i)
-      simpa [linearTerm, distance, hij, hz, radius,
+      convert hm using 1 <;> simp [linearTerm, distance, hij, hz, radius,
         show x₀ + u - D.spine i = (x₀ - D.spine i) + u by abel,
-        mul_add, div_mul_eq_mul_div, mul_div_assoc, add_comm, Real.inner_apply,
-        Real.norm_eq_abs, abs_of_nonneg (norm_nonneg v)] using hm
+        mul_add, div_mul_eq_mul_div, mul_div_assoc, add_div, sub_div, neg_div, mul_neg, mul_comm, mul_left_comm, mul_assoc, add_comm, Real.inner_apply,
+        Real.norm_eq_abs, abs_of_nonneg (norm_nonneg v)] <;> ring
 
 theorem linearTerm_sum (D : Sample E V I K) (x₀ u : E) (j : K) (v : V) :
     (∑ i, linearTerm D x₀ j u v i) =
@@ -120,7 +122,7 @@ theorem loss_lower (D : Sample E V I K) (hw : NonnegativeWeights D)
       loss D j (x₀ + u) v := by
   have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => point_lower D hw x₀ u j v i)
   simpa only [Finset.sum_add_distrib, ← Finset.sum_mul, linearTerm_sum,
-    ← spineLoss, ← atomMass, ← loss, add_assoc, sub_eq_add_neg] using h
+    spineLoss, atomMass, loss, add_assoc, sub_eq_add_neg] using h
 
 theorem loss_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ u : E) (j : K) (v : V) :
@@ -130,7 +132,7 @@ theorem loss_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
       curvatureCharge D x₀ * (‖u‖ ^ 2 + ‖v‖ ^ 2) := by
   have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => point_upper D hw x₀ u j v i)
   simpa only [Finset.sum_add_distrib, ← Finset.sum_mul, linearTerm_sum,
-    ← spineLoss, ← atomMass, ← curvatureCharge, ← loss, add_assoc, sub_eq_add_neg] using h
+    spineLoss, atomMass, curvatureCharge, loss, add_assoc, sub_eq_add_neg] using h
 
 end BookMedian
 end

@@ -96,16 +96,16 @@ theorem intrinsic_axis_bound {bad : E → E → Prop} {x y g : Vec E} {w : ℝ}
     axisDot g x - axisDot g y ≤ w * intrinsic bad x y := by
   rcases hw.eq_or_lt with hw0 | hwpos
   · have h := walk_axis_bound (coneWalk x y hx hy) g w hw hg
-    simpa [hw0.symm] using h
+    simpa [hw0.symm, Walk.start, Walk.finish, coneWalk] using h
   · have h : (axisDot g x - axisDot g y) / w ≤ intrinsic bad x y := by
       apply le_csInf (pathLengths_nonempty hx hy)
       rintro r ⟨n, p, hp0, hp1, rfl⟩
       apply (div_le_iff₀ hwpos).2
       have hp := walk_axis_bound p g w hw hg
       rw [hp0, hp1] at hp
-      simpa only [mul_comm] using hp
+      simpa [mul_comm] using hp
     have h' := (div_le_iff₀ hwpos).1 h
-    simpa only [mul_comm] using h'
+    simpa [mul_comm] using h'
 
 /-- A finite exact global lower certificate.  Its support-norm checks may
 be exponential; they are separate from constructing the polynomial MISOCP. -/

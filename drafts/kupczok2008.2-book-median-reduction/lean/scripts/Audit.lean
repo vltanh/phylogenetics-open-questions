@@ -2,7 +2,7 @@ import BookMedian.Orthants
 import BookMedian.GlobalCompression
 import BookMedian.GlobalDual
 
--- Intended kernel audit; not executed in this source-review-only pass.
+-- Reproduce the transitive axiom audit of the original library targets.
 #print axioms BookMedian.norm_support
 #print axioms BookMedian.norm_quadratic_upper
 #print axioms BookMedian.loss_lower

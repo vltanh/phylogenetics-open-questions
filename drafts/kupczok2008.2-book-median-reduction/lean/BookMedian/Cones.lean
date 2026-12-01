@@ -22,7 +22,7 @@ theorem loss_le_coneObjective (D : Sample E V I K) (hw : NonnegativeWeights D)
   · simp [distance, hij]
   · simp only [distance, hij, ↓reduceIte]
     exact pairNorm_mono_scalar _ (add_nonneg (norm_nonneg _) (norm_nonneg _))
-      (add_le_add_right hr _)
+      (add_le_add hr le_rfl)
 
 theorem exact_cone_lift (D : Sample E V I K) (j : K) (x : E) (y : V) :
     ConeFeasible D j x y ‖y‖ (distance D j x y) ∧
@@ -69,7 +69,7 @@ theorem weak_duality (D : Sample E V I K) (j : K)
     by_cases hij : D.page i = j
     · simpa [q, distance, hij] using inner_pair_le_weight
         (α i) (x - D.spine i) (β i) (y - D.normal i) (by simpa [hij] using hi)
-    · simpa [q, distance, hij, Real.inner_apply] using inner_pair_le_weight
+    · simpa [q, distance, hij, Real.inner_apply, mul_comm] using inner_pair_le_weight
         (α i) (x - D.spine i) (γ i) (‖y‖ + ‖D.normal i‖) (by simpa [hij] using hi)
   let B : V := ∑ i, if D.page i = j then β i else 0
   let c : ℝ := ∑ i, if D.page i = j then 0 else γ i

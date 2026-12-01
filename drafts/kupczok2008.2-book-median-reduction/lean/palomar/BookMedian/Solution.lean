@@ -109,8 +109,8 @@ def DualFeasible [Fintype I] [DecidableEq K] (D : Sample E V I K)
 
 def dualValue [Fintype I] [DecidableEq K] (D : Sample E V I K)
     (j : K) (α : I → E) (β : I → V) (γ : I → ℝ) : ℝ :=
-  ∑ i, -⟪α i, D.spine i⟫_ℝ +
-    (if D.page i = j then -⟪β i, D.normal i⟫_ℝ else γ i * ‖D.normal i‖)
+  ∑ i, (-⟪α i, D.spine i⟫_ℝ +
+    (if D.page i = j then -⟪β i, D.normal i⟫_ℝ else γ i * ‖D.normal i‖))
 
 end BookMedianChallenge
 end
@@ -162,7 +162,7 @@ theorem norm_support (z d : E) (hz : 0 < ‖z‖) :
   rw [inner_add_right, real_inner_self_eq_norm_sq] at h
   have hc : (⟪z, d⟫_ℝ / ‖z‖) * ‖z‖ = ⟪z, d⟫_ℝ :=
     div_mul_cancel₀ _ (ne_of_gt hz)
-  apply (mul_le_mul_right hz).mp
+  apply (mul_le_mul_iff_left₀ hz).mp
   nlinarith
 
 /-- Global second-order upper bound; no differentiability is assumed. -/
@@ -174,20 +174,20 @@ theorem norm_quadratic_upper (z d : E) (hz : 0 < ‖z‖) :
     div_mul_cancel₀ _ (ne_of_gt hz)
   have hd : (‖d‖ ^ 2 / (2 * ‖z‖)) * (2 * ‖z‖) = ‖d‖ ^ 2 :=
     div_mul_cancel₀ _ (by positivity)
-  apply (mul_le_mul_right (show 0 < 2 * ‖z‖ by positivity)).mp
+  apply (mul_le_mul_iff_left₀ (show 0 < 2 * ‖z‖ by positivity)).mp
   nlinarith
 
 theorem pairNorm_support (x u : E) (y v : V) (h : 0 < pairNorm x y) :
     pairNorm x y + (⟪x, u⟫_ℝ + ⟪y, v⟫_ℝ) / pairNorm x y ≤
       pairNorm (x + u) (y + v) := by
-  simpa [pairNorm, pair, WithLp.prod_inner_apply] using
+  simpa [pairNorm, pair, ← WithLp.toLp_add, WithLp.prod_inner_apply] using
     norm_support (pair x y) (pair u v) h
 
 theorem pairNorm_quadratic_upper (x u : E) (y v : V) (h : 0 < pairNorm x y) :
     pairNorm (x + u) (y + v) ≤ pairNorm x y +
       (⟪x, u⟫_ℝ + ⟪y, v⟫_ℝ) / pairNorm x y +
       (‖u‖ ^ 2 + ‖v‖ ^ 2) / (2 * pairNorm x y) := by
-  simpa [pairNorm, pair, WithLp.prod_inner_apply, WithLp.prod_norm_sq_eq_of_L2] using
+  simpa [pairNorm, pair, ← WithLp.toLp_add, WithLp.prod_inner_apply, WithLp.prod_norm_sq_eq_of_L2] using
     norm_quadratic_upper (pair x y) (pair u v) h
 
 theorem pairNorm_mono_scalar (x : E) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
@@ -252,22 +252,23 @@ theorem point_lower (D : Sample E V I K) (hw : NonnegativeWeights D)
   by_cases hz : radius D x₀ i = 0
   · obtain ⟨hx, hy⟩ := radius_zero D x₀ i hz
     by_cases hij : D.page i = j <;>
-      simp [hz, linearTerm, distance, hij, hx, hy, add_sub_cancel_left]
-  · have hr : 0 < radius D x₀ i := lt_of_le_of_ne (radius_nonneg D x₀ i) (Ne.symm hz)
+      simp [hz, linearTerm, distance, hij, hx, hy, radius, add_sub_cancel_left]
+  · dsimp [radius] at hz
+    have hr : 0 < radius D x₀ i := lt_of_le_of_ne (radius_nonneg D x₀ i) (Ne.symm hz)
     by_cases hij : D.page i = j
     · have h := pairNorm_support (x₀ - D.spine i) u (-D.normal i) v
         (by simpa [radius] using hr)
       have hm := mul_le_mul_of_nonneg_left h (hw i)
-      simpa [linearTerm, distance, hij, hz, radius, inner_neg_left,
+      convert hm using 1 <;> simp [linearTerm, distance, hij, hz, radius, inner_neg_left,
         show x₀ + u - D.spine i = (x₀ - D.spine i) + u by abel,
         show v - D.normal i = -D.normal i + v by abel, mul_add,
-        div_mul_eq_mul_div, mul_div_assoc] using hm
+        div_mul_eq_mul_div, mul_div_assoc, add_div, sub_div, neg_div, mul_neg, mul_comm, mul_left_comm, mul_assoc] <;> ring
     · have h := pairNorm_support (x₀ - D.spine i) u (‖D.normal i‖ : ℝ) (‖v‖ : ℝ)
         (by simpa [radius] using hr)
       have hm := mul_le_mul_of_nonneg_left h (hw i)
-      simpa [linearTerm, distance, hij, hz, radius,
+      convert hm using 1 <;> simp [linearTerm, distance, hij, hz, radius,
         show x₀ + u - D.spine i = (x₀ - D.spine i) + u by abel,
-        mul_add, div_mul_eq_mul_div, mul_div_assoc, add_comm, Real.inner_apply] using hm
+        mul_add, div_mul_eq_mul_div, mul_div_assoc, add_div, sub_div, neg_div, mul_neg, mul_comm, mul_left_comm, mul_assoc, add_comm, Real.inner_apply] <;> ring
 
 theorem point_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ u : E) (j : K) (v : V) (i : I) :
@@ -278,23 +279,24 @@ theorem point_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
   by_cases hz : radius D x₀ i = 0
   · obtain ⟨hx, hy⟩ := radius_zero D x₀ i hz
     by_cases hij : D.page i = j <;>
-      simp [hz, linearTerm, distance, hij, hx, hy, add_sub_cancel_left]
-  · have hr : 0 < radius D x₀ i := lt_of_le_of_ne (radius_nonneg D x₀ i) (Ne.symm hz)
+      simp [hz, linearTerm, distance, hij, hx, hy, radius, add_sub_cancel_left]
+  · dsimp [radius] at hz
+    have hr : 0 < radius D x₀ i := lt_of_le_of_ne (radius_nonneg D x₀ i) (Ne.symm hz)
     by_cases hij : D.page i = j
     · have h := pairNorm_quadratic_upper (x₀ - D.spine i) u (-D.normal i) v
         (by simpa [radius] using hr)
       have hm := mul_le_mul_of_nonneg_left h (hw i)
-      simpa [linearTerm, distance, hij, hz, radius, inner_neg_left,
+      convert hm using 1 <;> simp [linearTerm, distance, hij, hz, radius, inner_neg_left,
         show x₀ + u - D.spine i = (x₀ - D.spine i) + u by abel,
         show v - D.normal i = -D.normal i + v by abel, mul_add,
-        div_mul_eq_mul_div, mul_div_assoc] using hm
+        div_mul_eq_mul_div, mul_div_assoc, add_div, sub_div, neg_div, mul_neg, mul_comm, mul_left_comm, mul_assoc] <;> ring
     · have h := pairNorm_quadratic_upper (x₀ - D.spine i) u (‖D.normal i‖ : ℝ) (‖v‖ : ℝ)
         (by simpa [radius] using hr)
       have hm := mul_le_mul_of_nonneg_left h (hw i)
-      simpa [linearTerm, distance, hij, hz, radius,
+      convert hm using 1 <;> simp [linearTerm, distance, hij, hz, radius,
         show x₀ + u - D.spine i = (x₀ - D.spine i) + u by abel,
-        mul_add, div_mul_eq_mul_div, mul_div_assoc, add_comm, Real.inner_apply,
-        Real.norm_eq_abs, abs_of_nonneg (norm_nonneg v)] using hm
+        mul_add, div_mul_eq_mul_div, mul_div_assoc, add_div, sub_div, neg_div, mul_neg, mul_comm, mul_left_comm, mul_assoc, add_comm, Real.inner_apply,
+        Real.norm_eq_abs, abs_of_nonneg (norm_nonneg v)] <;> ring
 
 theorem linearTerm_sum (D : Sample E V I K) (x₀ u : E) (j : K) (v : V) :
     (∑ i, linearTerm D x₀ j u v i) =
@@ -326,7 +328,7 @@ theorem loss_lower (D : Sample E V I K) (hw : NonnegativeWeights D)
       loss D j (x₀ + u) v := by
   have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => point_lower D hw x₀ u j v i)
   simpa only [Finset.sum_add_distrib, ← Finset.sum_mul, linearTerm_sum,
-    ← spineLoss, ← atomMass, ← loss, add_assoc, sub_eq_add_neg] using h
+    spineLoss, atomMass, loss, add_assoc, sub_eq_add_neg] using h
 
 theorem loss_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ u : E) (j : K) (v : V) :
@@ -336,7 +338,7 @@ theorem loss_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
       curvatureCharge D x₀ * (‖u‖ ^ 2 + ‖v‖ ^ 2) := by
   have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => point_upper D hw x₀ u j v i)
   simpa only [Finset.sum_add_distrib, ← Finset.sum_mul, linearTerm_sum,
-    ← spineLoss, ← atomMass, ← curvatureCharge, ← loss, add_assoc, sub_eq_add_neg] using h
+    spineLoss, atomMass, curvatureCharge, loss, add_assoc, sub_eq_add_neg] using h
 
 end BookMedianChallenge
 end
@@ -360,7 +362,8 @@ theorem pageVector_le_mass (D : Sample E V I K) (hw : NonnegativeWeights D)
       apply Finset.sum_congr rfl
       intro i _
       have hq : 0 ≤ D.weight i / radius D x₀ i := div_nonneg (hw i) (radius_nonneg D x₀ i)
-      by_cases hij : D.page i = j <;> simp [hij, norm_smul, Real.norm_eq_abs, abs_of_nonneg hq]
+      by_cases hij : D.page i = j <;> simp [hij, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hw i),
+        abs_of_nonneg (radius_nonneg D x₀ i)]
 
 theorem pageMass_nonneg (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ : E) (j : K) : 0 ≤ pageMass D x₀ j := by
@@ -386,8 +389,8 @@ theorem two_pageMass_le_total (D : Sample E V I K) (hw : NonnegativeWeights D)
     mul_nonneg (div_nonneg (hw i) (radius_nonneg D x₀ i)) (norm_nonneg _)
   by_cases hij : D.page i = j
   · have hik : D.page i ≠ k := by simpa [hij] using hjk
-    simp [hij, hik]
-  · by_cases hik : D.page i = k <;> simp [hij, hik, h]
+    simp [hij, hik, hjk, hjk.symm]
+  · by_cases hik : D.page i = k <;> simp [hij, hik, h, hjk, hjk.symm]
 
 /-- At most one normal page has a negative radial first-order coefficient. -/
 theorem negative_slope_unique (D : Sample E V I K) (hw : NonnegativeWeights D)
@@ -580,8 +583,7 @@ theorem uncertified_page_improves (D : Sample E V I K) (hw : NonnegativeWeights 
   have hpv : ⟪p, v⟫_ℝ = -b * ‖p‖ := by
     dsimp [v]
     rw [real_inner_smul_right, real_inner_self_eq_norm_sq]
-    field_simp
-    ring
+    field_simp <;> ring
   have huv : pairNorm u v = r := by
     apply (sq_eq_sq₀ (pairNorm_nonneg _ _) (pairNorm_nonneg _ _)).mp
     rw [pairNorm_sq, pairNorm_sq, hv]
@@ -633,7 +635,8 @@ theorem one_page_reduction (D : Sample E V I K) (hw : NonnegativeWeights D)
   · have hk : pageCertificate D x₀ k := by
       by_contra hnk
       exact hkj (certificate_failure_unique D hw x₀ hg hnk hj)
-    exact (by simpa using hmin x₀ 0).trans (certified_page_minimum D hw x₀ k hk u v)
+    have hbase : loss D j x y ≤ spineLoss D x₀ := by simpa using hmin x₀ 0
+    exact hbase.trans (certified_page_minimum D hw x₀ k hk u v)
 
 /-- A failed page contains every global minimizer, including degeneracies. -/
 theorem global_median_in_failed_page (D : Sample E V I K) (hw : NonnegativeWeights D)
@@ -665,8 +668,9 @@ theorem restricted_one_page_reduction (D : Sample E V I K) (hw : NonnegativeWeig
   · have hk : pageCertificate D x₀ k := by
       by_contra hnk
       exact hkj (certificate_failure_unique D hw x₀ hg hnk hj)
-    exact (by simpa using hmin x₀ hx₀ 0 (hy₀ j)).trans
-      (certified_page_minimum D hw x₀ k hk u v)
+    have hbase : loss D j x y ≤ spineLoss D x₀ := by
+      simpa using hmin x₀ hx₀ 0 (hy₀ j)
+    exact hbase.trans (certified_page_minimum D hw x₀ k hk u v)
 
 /-- Published nonexpansive retractions can transfer a book certificate to
 an ambient metric space. The contraction is an explicit premise. -/
@@ -702,7 +706,7 @@ theorem loss_le_coneObjective (D : Sample E V I K) (hw : NonnegativeWeights D)
   · simp [distance, hij]
   · simp only [distance, hij, ↓reduceIte]
     exact pairNorm_mono_scalar _ (add_nonneg (norm_nonneg _) (norm_nonneg _))
-      (add_le_add_right hr _)
+      (add_le_add hr le_rfl)
 
 theorem exact_cone_lift (D : Sample E V I K) (j : K) (x : E) (y : V) :
     ConeFeasible D j x y ‖y‖ (distance D j x y) ∧
@@ -749,7 +753,7 @@ theorem weak_duality (D : Sample E V I K) (j : K)
     by_cases hij : D.page i = j
     · simpa [q, distance, hij] using inner_pair_le_weight
         (α i) (x - D.spine i) (β i) (y - D.normal i) (by simpa [hij] using hi)
-    · simpa [q, distance, hij, Real.inner_apply] using inner_pair_le_weight
+    · simpa [q, distance, hij, Real.inner_apply, mul_comm] using inner_pair_le_weight
         (α i) (x - D.spine i) (γ i) (‖y‖ + ‖D.normal i‖) (by simpa [hij] using hi)
   let B : V := ∑ i, if D.page i = j then β i else 0
   let c : ℝ := ∑ i, if D.page i = j then 0 else γ i
@@ -803,7 +807,7 @@ theorem pairNorm_mono_norms (x' x : E) (y' y : V)
   apply (sq_le_sq₀ (pairNorm_nonneg _ _) (pairNorm_nonneg _ _)).mp
   rw [pairNorm_sq, pairNorm_sq]
   exact add_le_add ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hx)
-    ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hy
+    ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hy)
 
 variable {d m I K : Type*} [Fintype d] [Fintype m] [Fintype I] [DecidableEq K]
 
@@ -854,7 +858,7 @@ theorem orthant_loss_clipping
   · simp only [distance, hij, ↓reduceIte]
     apply pairNorm_mono_norms _ _ _ _ (positivePart_distance x _ (hx i))
     simp only [Real.norm_eq_abs, abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
-    exact add_le_add_right (positivePart_norm y) _
+    exact add_le_add (positivePart_norm y) le_rfl
 
 theorem orthant_median_transfer
     (D : Sample (EuclideanSpace ℝ d) (EuclideanSpace ℝ m) I K)
@@ -1045,7 +1049,7 @@ theorem min_difference_sq_le (a b c : ℝ) :
   have hab : |min a c - min b c| ≤ |a - b| := by
     rcases le_total a c with ha | ha
     · rcases le_total b c with hb | hb
-      · simp only [min_eq_left ha, min_eq_left hb]
+      · simp only [min_eq_left ha, min_eq_left hb]; exact le_rfl
       · rw [min_eq_left ha, min_eq_right hb,
           abs_of_nonpos (sub_nonpos.mpr ha),
           abs_of_nonpos (sub_nonpos.mpr (ha.trans hb))]
@@ -1325,7 +1329,7 @@ theorem continuous_eNorm : Continuous (eNorm : Vec E → ℝ) := by
   fun_prop
 
 theorem continuous_objective (weight : I → ℝ) :
-    Continuous (objective (L := L) weight) := by
+    Continuous (objective (E := E) (L := L) weight) := by
   unfold objective tau
   fun_prop
 
@@ -1342,8 +1346,11 @@ theorem feasible_isClosed (z : Masks E I L) :
   have hm : IsClosed {s : State E I L | ∀ i t e f,
       bad e f → z i t e = false ∨ z i t f = false} := by
     by_cases h : ∀ i t e f, bad e f → z i t e = false ∨ z i t f = false
-    · simpa only [h, Set.setOf_true] using
-        (isClosed_univ : IsClosed (Set.univ : Set (State E I L)))
+    · have heq : {s : State E I L | ∀ i t e f, bad e f → z i t e = false ∨ z i t f = false} = Set.univ := by
+        ext s
+        exact iff_true_intro h
+      rw [heq]
+      exact isClosed_univ
     · simpa only [h, Set.setOf_false] using
         (isClosed_empty : IsClosed (∅ : Set (State E I L)))
   have h0 : IsClosed {s : State E I L | ∀ i, node s i 0 = center s} := by
@@ -1411,7 +1418,7 @@ theorem exists_program_minimum (weight : I → ℝ)
   obtain ⟨s, hs, hmin⟩ := program_isCompact.exists_isMinOn hne
     (continuous_objective weight).continuousOn
   obtain ⟨z, hz⟩ := hs
-  exact ⟨z, s, hz, fun z' s' hs' => hmin s' ⟨z', hs'⟩⟩
+  exact ⟨z, s, hz, fun z' s' hs' => hmin ⟨z', hs'⟩⟩
 
 end BookMedianChallenge.Global
 end
@@ -1622,12 +1629,12 @@ theorem trim_zero_masks {bad : E → E → Prop} {data : I → Vec E}
     by_cases he : M e = 0
     · have hz := (zero_cap_coordinates h e he).2 i t.castSucc
       simp [trimMasks, maskCap, he, hz]
-    · simpa [trimMasks, he] using h.left i t e
+    · simpa [maskCap, trimMasks, he] using h.left i t e
   · intro i t e
     by_cases he : M e = 0
     · have hz := (zero_cap_coordinates h e he).2 i t.succ
       simp [trimMasks, maskCap, he, hz]
-    · simpa [trimMasks, he] using h.right i t e
+    · simpa [maskCap, trimMasks, he] using h.right i t e
 
 end BookMedianChallenge.Global
 end
@@ -1729,16 +1736,16 @@ theorem intrinsic_axis_bound {bad : E → E → Prop} {x y g : Vec E} {w : ℝ}
     axisDot g x - axisDot g y ≤ w * intrinsic bad x y := by
   rcases hw.eq_or_lt with hw0 | hwpos
   · have h := walk_axis_bound (coneWalk x y hx hy) g w hw hg
-    simpa [hw0.symm] using h
+    simpa [hw0.symm, Walk.start, Walk.finish, coneWalk] using h
   · have h : (axisDot g x - axisDot g y) / w ≤ intrinsic bad x y := by
       apply le_csInf (pathLengths_nonempty hx hy)
       rintro r ⟨n, p, hp0, hp1, rfl⟩
       apply (div_le_iff₀ hwpos).2
       have hp := walk_axis_bound p g w hw hg
       rw [hp0, hp1] at hp
-      simpa only [mul_comm] using hp
+      simpa [mul_comm] using hp
     have h' := (div_le_iff₀ hwpos).1 h
-    simpa only [mul_comm] using h'
+    simpa [mul_comm] using h'
 
 /-- A finite exact global lower certificate.  Its support-norm checks may
 be exponential; they are separate from constructing the polynomial MISOCP. -/

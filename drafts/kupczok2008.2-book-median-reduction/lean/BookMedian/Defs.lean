@@ -105,8 +105,8 @@ def DualFeasible [Fintype I] [DecidableEq K] (D : Sample E V I K)
 
 def dualValue [Fintype I] [DecidableEq K] (D : Sample E V I K)
     (j : K) (α : I → E) (β : I → V) (γ : I → ℝ) : ℝ :=
-  ∑ i, -⟪α i, D.spine i⟫_ℝ +
-    (if D.page i = j then -⟪β i, D.normal i⟫_ℝ else γ i * ‖D.normal i‖)
+  ∑ i, (-⟪α i, D.spine i⟫_ℝ +
+    (if D.page i = j then -⟪β i, D.normal i⟫_ℝ else γ i * ‖D.normal i‖))
 
 end BookMedian
 end

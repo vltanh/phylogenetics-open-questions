@@ -78,7 +78,7 @@ def run():
         "spine_only":experiments.count(1),"one_page_needed":experiments.count(2),
         "maximum_absolute_objective_discrepancy":worst_gap,
         "reduction_socp_calls":reduced_calls,"all_page_reference_calls":exhaustive_calls,
-        "note":"Numerical experiments corroborate the formulas; exact checks and proofs supply certificates. Lean was not compiled."}
+        "note":"Numerical experiments corroborate the formulas; exact checks and proofs supply certificates. Formal verification is recorded separately in VERIFICATION.md."}
 
 if __name__=="__main__":
     report=run()

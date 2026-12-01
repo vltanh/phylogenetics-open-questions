@@ -18,7 +18,8 @@ theorem pageVector_le_mass (D : Sample E V I K) (hw : NonnegativeWeights D)
       apply Finset.sum_congr rfl
       intro i _
       have hq : 0 ≤ D.weight i / radius D x₀ i := div_nonneg (hw i) (radius_nonneg D x₀ i)
-      by_cases hij : D.page i = j <;> simp [hij, norm_smul, Real.norm_eq_abs, abs_of_nonneg hq]
+      by_cases hij : D.page i = j <;> simp [hij, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hw i),
+        abs_of_nonneg (radius_nonneg D x₀ i)]
 
 theorem pageMass_nonneg (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ : E) (j : K) : 0 ≤ pageMass D x₀ j := by
@@ -44,8 +45,8 @@ theorem two_pageMass_le_total (D : Sample E V I K) (hw : NonnegativeWeights D)
     mul_nonneg (div_nonneg (hw i) (radius_nonneg D x₀ i)) (norm_nonneg _)
   by_cases hij : D.page i = j
   · have hik : D.page i ≠ k := by simpa [hij] using hjk
-    simp [hij, hik]
-  · by_cases hik : D.page i = k <;> simp [hij, hik, h]
+    simp [hij, hik, hjk, hjk.symm]
+  · by_cases hik : D.page i = k <;> simp [hij, hik, h, hjk, hjk.symm]
 
 /-- At most one normal page has a negative radial first-order coefficient. -/
 theorem negative_slope_unique (D : Sample E V I K) (hw : NonnegativeWeights D)

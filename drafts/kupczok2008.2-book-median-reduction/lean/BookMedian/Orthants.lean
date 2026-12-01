@@ -13,7 +13,7 @@ theorem pairNorm_mono_norms (x' x : E) (y' y : V)
   apply (sq_le_sq₀ (pairNorm_nonneg _ _) (pairNorm_nonneg _ _)).mp
   rw [pairNorm_sq, pairNorm_sq]
   exact add_le_add ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hx)
-    ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hy
+    ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr hy)
 
 variable {d m I K : Type*} [Fintype d] [Fintype m] [Fintype I] [DecidableEq K]
 
@@ -64,7 +64,7 @@ theorem orthant_loss_clipping
   · simp only [distance, hij, ↓reduceIte]
     apply pairNorm_mono_norms _ _ _ _ (positivePart_distance x _ (hx i))
     simp only [Real.norm_eq_abs, abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
-    exact add_le_add_right (positivePart_norm y) _
+    exact add_le_add (positivePart_norm y) le_rfl
 
 theorem orthant_median_transfer
     (D : Sample (EuclideanSpace ℝ d) (EuclideanSpace ℝ m) I K)

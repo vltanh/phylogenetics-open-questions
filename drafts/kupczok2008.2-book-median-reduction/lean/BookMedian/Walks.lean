@@ -64,7 +64,7 @@ theorem min_difference_sq_le (a b c : ℝ) :
   have hab : |min a c - min b c| ≤ |a - b| := by
     rcases le_total a c with ha | ha
     · rcases le_total b c with hb | hb
-      · simp only [min_eq_left ha, min_eq_left hb]
+      · simp only [min_eq_left ha, min_eq_left hb]; exact le_rfl
       · rw [min_eq_left ha, min_eq_right hb,
           abs_of_nonpos (sub_nonpos.mpr ha),
           abs_of_nonpos (sub_nonpos.mpr (ha.trans hb))]

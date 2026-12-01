@@ -45,7 +45,7 @@ theorem norm_support (z d : E) (hz : 0 < ‖z‖) :
   rw [inner_add_right, real_inner_self_eq_norm_sq] at h
   have hc : (⟪z, d⟫_ℝ / ‖z‖) * ‖z‖ = ⟪z, d⟫_ℝ :=
     div_mul_cancel₀ _ (ne_of_gt hz)
-  apply (mul_le_mul_right hz).mp
+  apply (mul_le_mul_iff_left₀ hz).mp
   nlinarith
 
 /-- Global second-order upper bound; no differentiability is assumed. -/
@@ -57,20 +57,20 @@ theorem norm_quadratic_upper (z d : E) (hz : 0 < ‖z‖) :
     div_mul_cancel₀ _ (ne_of_gt hz)
   have hd : (‖d‖ ^ 2 / (2 * ‖z‖)) * (2 * ‖z‖) = ‖d‖ ^ 2 :=
     div_mul_cancel₀ _ (by positivity)
-  apply (mul_le_mul_right (show 0 < 2 * ‖z‖ by positivity)).mp
+  apply (mul_le_mul_iff_left₀ (show 0 < 2 * ‖z‖ by positivity)).mp
   nlinarith
 
 theorem pairNorm_support (x u : E) (y v : V) (h : 0 < pairNorm x y) :
     pairNorm x y + (⟪x, u⟫_ℝ + ⟪y, v⟫_ℝ) / pairNorm x y ≤
       pairNorm (x + u) (y + v) := by
-  simpa [pairNorm, pair, WithLp.prod_inner_apply] using
+  simpa [pairNorm, pair, ← WithLp.toLp_add, WithLp.prod_inner_apply] using
     norm_support (pair x y) (pair u v) h
 
 theorem pairNorm_quadratic_upper (x u : E) (y v : V) (h : 0 < pairNorm x y) :
     pairNorm (x + u) (y + v) ≤ pairNorm x y +
       (⟪x, u⟫_ℝ + ⟪y, v⟫_ℝ) / pairNorm x y +
       (‖u‖ ^ 2 + ‖v‖ ^ 2) / (2 * pairNorm x y) := by
-  simpa [pairNorm, pair, WithLp.prod_inner_apply, WithLp.prod_norm_sq_eq_of_L2] using
+  simpa [pairNorm, pair, ← WithLp.toLp_add, WithLp.prod_inner_apply, WithLp.prod_norm_sq_eq_of_L2] using
     norm_quadratic_upper (pair x y) (pair u v) h
 
 theorem pairNorm_mono_scalar (x : E) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :

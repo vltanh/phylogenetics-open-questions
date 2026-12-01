@@ -12,7 +12,7 @@ theorem continuous_eNorm : Continuous (eNorm : Vec E → ℝ) := by
   fun_prop
 
 theorem continuous_objective (weight : I → ℝ) :
-    Continuous (objective (L := L) weight) := by
+    Continuous (objective (E := E) (L := L) weight) := by
   unfold objective tau
   fun_prop
 
@@ -29,8 +29,11 @@ theorem feasible_isClosed (z : Masks E I L) :
   have hm : IsClosed {s : State E I L | ∀ i t e f,
       bad e f → z i t e = false ∨ z i t f = false} := by
     by_cases h : ∀ i t e f, bad e f → z i t e = false ∨ z i t f = false
-    · simpa only [h, Set.setOf_true] using
-        (isClosed_univ : IsClosed (Set.univ : Set (State E I L)))
+    · have heq : {s : State E I L | ∀ i t e f, bad e f → z i t e = false ∨ z i t f = false} = Set.univ := by
+        ext s
+        exact iff_true_intro h
+      rw [heq]
+      exact isClosed_univ
     · simpa only [h, Set.setOf_false] using
         (isClosed_empty : IsClosed (∅ : Set (State E I L)))
   have h0 : IsClosed {s : State E I L | ∀ i, node s i 0 = center s} := by
@@ -98,7 +101,7 @@ theorem exists_program_minimum (weight : I → ℝ)
   obtain ⟨s, hs, hmin⟩ := program_isCompact.exists_isMinOn hne
     (continuous_objective weight).continuousOn
   obtain ⟨z, hz⟩ := hs
-  exact ⟨z, s, hz, fun z' s' hs' => hmin s' ⟨z', hs'⟩⟩
+  exact ⟨z, s, hz, fun z' s' hs' => hmin ⟨z', hs'⟩⟩
 
 end BookMedian.Global
 end

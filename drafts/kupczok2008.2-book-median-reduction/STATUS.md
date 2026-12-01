@@ -14,8 +14,8 @@ The claim answers the exact-method branch of the original question. It does not 
 
 A five-leaf instance outside the old orthant-book support class has independently replayed rational primal and global dual certificates with common objective 10. The general proof constructs a compact nonempty model and proves soundness and exact lifting for every admissible competitor. Its classical geometric input is the published support-geodesic bound of at most `d + 1` affine legs.
 
-All 15 numbered results are matched by 45 source-reviewed Lean targets. Lean compilation, kernel checking, comparator execution, external mathematical review, and independent publication-priority review remain pending. The label **Claimed** is deliberate; this is a research claim, not an accepted solution.
+All 15 numbered results are matched by 45 original Lean targets, now accepted by the Lean and NanoDa Comparator kernels. The pinned build and transitive axiom audit of all 571 development declarations pass. External mathematical review and independent publication-priority review remain pending. The label **Claimed** is deliberate; this is a research claim, not an accepted solution.
 
-## Development history and next action
+## Formal boundary and remaining work
 
-The earlier PR200 version was **Partial**: it covered a global orthant-book support class and left arbitrary split patterns open. That restriction no longer limits the new global formulation; the two-program book theorem remains as an acceleration. The exact general formulation is the closure route pursued here. Further work should independently verify this full claim and assess scalable implementations, rather than presenting more restricted book cases as closure of the original question.
+The global formulation covers arbitrary fixed-leaf-set samples; the book theorem is a special-case acceleration. Published BHV support completeness is the explicit `ShortGeodesics` hypothesis in Lean, and split-orthant identification remains cited geometric background. Standard real quantifier elimination and algebraic sampling supply the theoretical exact backend and are not implemented in Lean. These boundaries remain explicit after kernel verification. Independent publication and mathematical review are still needed; this unpublished result stays Claimed.

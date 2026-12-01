@@ -64,13 +64,20 @@ def expected():
  dual_defs=text("GlobalDual").split("-- BEGIN AXIS DUAL DEFINITIONS\n",1)[1].split("-- END AXIS DUAL DEFINITIONS",1)[0]
  challenge="import Mathlib\n\n/-! Independent statement challenge. Intentional theorem placeholders only. -/\n\n"+replace_namespace(defs)
  challenge+='\n'+replace_namespace(global_defs)
- challenge+='\nnoncomputable section\nopen scoped BigOperators InnerProductSpace\nnamespace BookMedianChallenge\n\n'+ortho+'\n'
- challenge+='variable {E V I K d m : Type*}\nvariable [NormedAddCommGroup E] [InnerProductSpace ℝ E]\nvariable [NormedAddCommGroup V] [InnerProductSpace ℝ V]\nvariable [Fintype I] [DecidableEq K] [Fintype d] [Fintype m]\n\n'
+ challenge+='\nnoncomputable section\nopen scoped BigOperators InnerProductSpace\nnamespace BookMedianChallenge\n\n'
  names=[]
  for label,module,declarations in BOOK_ALIGN:
+  challenge+='section\n'
+  if module == "Orthants":
+   challenge+='variable {E V : Type*}\nvariable [NormedAddCommGroup E] [InnerProductSpace ℝ E]\nvariable [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n'
+   challenge+='variable {d m I K : Type*} [Fintype d] [Fintype m] [Fintype I] [DecidableEq K]\n'
+   challenge+=ortho+'\n'
+  else:
+   challenge+='variable {E V I K : Type*}\nvariable [NormedAddCommGroup E] [InnerProductSpace ℝ E]\nvariable [NormedAddCommGroup V] [InnerProductSpace ℝ V]\nvariable [Fintype I] [DecidableEq K]\n'
   for name in declarations:
    names.append("BookMedianChallenge."+name)
    challenge+='/- '+label+' -/\n'+theorem_header(text(module),name)+' := by\n  sorry\n\n'
+  challenge+='end\n\n'
  challenge+='end BookMedianChallenge\nend\n'
  challenge+='\nnoncomputable section\nopen scoped BigOperators\nnamespace BookMedianChallenge.Global\n'
  challenge+='variable {E I : Type*} [Fintype E] [Fintype I]\n'
@@ -89,7 +96,7 @@ def expected():
  comparator={"challenge_module":"BookMedian.Challenge","solution_module":"BookMedian.Solution",
    "theorem_names":names,"definition_names":[],
    "permitted_axioms":["propext","Quot.sound","Classical.choice"],"enable_nanoda":True}
- audit='import BookMedian.Orthants\nimport BookMedian.GlobalCompression\nimport BookMedian.GlobalDual\n\n-- Intended kernel audit; not executed in this source-review-only pass.\n'
+ audit='import BookMedian.Orthants\nimport BookMedian.GlobalCompression\nimport BookMedian.GlobalDual\n\n-- Reproduce the transitive axiom audit of the original library targets.\n'
  for name in names:
   audit+='#print axioms '+name.replace('BookMedianChallenge.','BookMedian.')+'\n'
  mapping=[{"paper":label,"lean":"BookMedian."+("Global." if module in GLOBAL_MODULES else "")+name,

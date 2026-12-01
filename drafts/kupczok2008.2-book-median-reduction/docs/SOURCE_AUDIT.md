@@ -1,10 +1,10 @@
 # Source and novelty audit
 
-Audit date: 29 November 2026 (client date; UTC work crossed into 30 November). **Current result classification: Claimed.** The earlier book-only version was Partial; the current draft includes the general global formulation.
+Audit refreshed: 30 November 2026. **Current result classification: Claimed.** The earlier book-only version was Partial; the current draft includes the general global formulation.
 
 ## Original problem and full-scope target
 
-Catalogue `kupczok2008.2` asks for a closed formula **or a method avoiding a search over the whole tree space** for the median under geodesic distance. The source is Kupczok, von Haeseler and Klaere, *An Exact Algorithm for the Geodesic Distance Between Phylogenetic Trees*, Section 5, page 589, [DOI10.1089/cmb.2008.0068](https://doi.org/10.1089/cmb.2008.0068). The discussion was read in the author's thesis reproduction, Chapter2, through the [University of Vienna repository](https://utheses.univie.ac.at/detail/8903/).
+Catalogue `kupczok2008.2` asks for a closed formula **or a method avoiding a search over the whole tree space** for the median under geodesic distance. The source is Kupczok, von Haeseler and Klaere, *An Exact Algorithm for the Geodesic Distance Between Phylogenetic Trees*, Section 5, page 589, [DOI10.1089/cmb.2008.0068](https://doi.org/10.1089/cmb.2008.0068). The discussion was checked directly in the publisher PDF, p. 589; the earlier audit also used the author’s thesis reproduction, Chapter 2, through the [University of Vienna repository](https://utheses.univie.ac.at/detail/8903/).
 
 The current claim answers the exact-method branch for arbitrary finite fixed-leaf-set BHV samples. It gives a polynomial-size global mixed-integer SOCP, without enumerating ambient orthants, and a finite exact real-algebraic solution procedure for rational input. This does not assert a radical formula or absence of combinatorial search inside the optimizer. The theoretical exact backend is distinguished from the implemented numerical candidate and exact threshold routines.
 
@@ -44,4 +44,4 @@ The retained two-program result adds a positive-dimensional common face, vector 
 - Not claimed: novelty of iterative median estimation, open-book geometry, unused-split deletion, general mixed-integer path modeling, or real quantifier elimination.
 - Not claimed: an efficient complete dual certificate for every instance. Balanced-axis certificates are sufficient; their subset replay can be exponential.
 - The actual intrinsic finite-path construction is formalized. Classical BHV support completeness and standard split-orthant identification are explicitly cited geometric inputs; real algebraic backend algorithms are external background.
-- No Lean compilation, kernel verification, comparator acceptance, independent publication review, or human endorsement is claimed.
+- The pinned build, independent Lean/NanoDa Comparator acceptance of all 45 targets, and a transitive audit of all 571 development declarations pass. Independent publication-priority review and human endorsement remain unclaimed.

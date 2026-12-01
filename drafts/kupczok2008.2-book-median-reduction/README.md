@@ -1,6 +1,6 @@
 # An exact global conic formulation for BHV medians
 
-**Result classification: Claimed.** This draft claims a full-scope exact-method answer to `kupczok2008.2`. Independent novelty review and Lean kernel verification remain pending. [STATUS.md](STATUS.md) states the original question and the exact limits of the claim.
+**Result classification: Claimed.** This draft claims a full-scope exact-method answer to `kupczok2008.2`. The pinned Lean build, all 45 original Comparator targets and the full development axiom audit pass. Independent publication-priority review remains pending. [STATUS.md](STATUS.md) states the original question and the exact limits of the claim.
 
 For arbitrary finite BHV samples on one leaf set and nonnegative weights, the paper constructs one polynomial-size mixed-integer second-order cone program. It simultaneously chooses the median and compatible orthant paths to every observation. Coordinate clipping restricts all variables to the finite input box; the classical support-geodesic theorem bounds each path by `d + 1` legs. Binary split masks replace explicit enumeration of the ambient tree topologies. The program attains exactly the global median objective.
 
@@ -23,7 +23,7 @@ The main targeted check is a five-leaf instance whose input incompatibility grap
 
 The numerical MISOCP implementation produces candidates; a separate rational replay certifies their path feasibility and upper objective bound. Exact polynomial NRA threshold queries can provide a global lower bound when the backend returns a definite result. A recorded nonbook NRA query timed out; that is a runtime limitation, and its exact optimum is instead certified by the rational dual. The independent book checks are retained.
 
-Lean has **not been compiled**, elaborated, or kernel-checked, as requested. The drafts were checked mathematically, against pinned Mathlib source APIs, and for literal statement/replay alignment. No Palomar submission or comparator pass is claimed.
+The pinned project builds. All **45 original target signatures** pass independent Comparator checks with both the **Lean** and **NanoDa** kernels. A transitive audit of all **571 development declarations**, including the independent full replay, finds only `propext`, `Classical.choice`, and `Quot.sound`. The Challenge has 45 intentional placeholders; proof development and Solution have none. See `checks/VERIFICATION.md` for source scope, repairs and evidence. No Palomar submission or acceptance is claimed.
 
 ## Formal boundary
 
@@ -52,7 +52,7 @@ Construct and solve a numerical global model:
 
 ```bash
 python checks/median_misocp.py solve checks/example-general.json \
-  --certificate /tmp/bhv-median-upper.json
+  --certificate "$HOME/.local/state/agent-scratch/bhv-median-upper.json"
 ```
 
 The default numerical backend is ECOS_BB, with an explicit node budget. Other installed MISOCP backends can be selected with `--solver`. Numerical solver status is never treated as an exact global certificate.
@@ -61,7 +61,7 @@ Run an exact rational threshold query:
 
 ```bash
 python checks/median_misocp.py threshold checks/example-tripod.json \
-  --q 3 --strict --timeout-ms 15000 --smt2 /tmp/bhv-median-threshold.smt2
+  --q 3 --strict --timeout-ms 15000 --smt2 "$HOME/.local/state/agent-scratch/bhv-median-threshold.smt2"
 ```
 
 Without `--timeout-ms`, the threshold backend has no user-imposed time limit. `unknown` supplies no lower bound. The optional balanced-axis certificate replay may enumerate compatible input-axis subsets; this can be exponential and is separate from constructing the polynomial-size global model.

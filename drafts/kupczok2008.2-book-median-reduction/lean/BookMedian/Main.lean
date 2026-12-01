@@ -90,8 +90,7 @@ theorem uncertified_page_improves (D : Sample E V I K) (hw : NonnegativeWeights 
   have hpv : ⟪p, v⟫_ℝ = -b * ‖p‖ := by
     dsimp [v]
     rw [real_inner_smul_right, real_inner_self_eq_norm_sq]
-    field_simp
-    ring
+    field_simp <;> ring
   have huv : pairNorm u v = r := by
     apply (sq_eq_sq₀ (pairNorm_nonneg _ _) (pairNorm_nonneg _ _)).mp
     rw [pairNorm_sq, pairNorm_sq, hv]
@@ -143,7 +142,8 @@ theorem one_page_reduction (D : Sample E V I K) (hw : NonnegativeWeights D)
   · have hk : pageCertificate D x₀ k := by
       by_contra hnk
       exact hkj (certificate_failure_unique D hw x₀ hg hnk hj)
-    exact (by simpa using hmin x₀ 0).trans (certified_page_minimum D hw x₀ k hk u v)
+    have hbase : loss D j x y ≤ spineLoss D x₀ := by simpa using hmin x₀ 0
+    exact hbase.trans (certified_page_minimum D hw x₀ k hk u v)
 
 /-- A failed page contains every global minimizer, including degeneracies. -/
 theorem global_median_in_failed_page (D : Sample E V I K) (hw : NonnegativeWeights D)
@@ -175,8 +175,9 @@ theorem restricted_one_page_reduction (D : Sample E V I K) (hw : NonnegativeWeig
   · have hk : pageCertificate D x₀ k := by
       by_contra hnk
       exact hkj (certificate_failure_unique D hw x₀ hg hnk hj)
-    exact (by simpa using hmin x₀ hx₀ 0 (hy₀ j)).trans
-      (certified_page_minimum D hw x₀ k hk u v)
+    have hbase : loss D j x y ≤ spineLoss D x₀ := by
+      simpa using hmin x₀ hx₀ 0 (hy₀ j)
+    exact hbase.trans (certified_page_minimum D hw x₀ k hk u v)
 
 /-- Published nonexpansive retractions can transfer a book certificate to
 an ambient metric space. The contraction is an explicit premise. -/

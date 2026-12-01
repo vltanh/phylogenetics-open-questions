@@ -102,8 +102,8 @@ def DualFeasible [Fintype I] [DecidableEq K] (D : Sample E V I K)
 
 def dualValue [Fintype I] [DecidableEq K] (D : Sample E V I K)
     (j : K) (α : I → E) (β : I → V) (γ : I → ℝ) : ℝ :=
-  ∑ i, -⟪α i, D.spine i⟫_ℝ +
-    (if D.page i = j then -⟪β i, D.normal i⟫_ℝ else γ i * ‖D.normal i‖)
+  ∑ i, (-⟪α i, D.spine i⟫_ℝ +
+    (if D.page i = j then -⟪β i, D.normal i⟫_ℝ else γ i * ‖D.normal i‖))
 
 end BookMedianChallenge
 end
@@ -212,17 +212,11 @@ noncomputable section
 open scoped BigOperators InnerProductSpace
 namespace BookMedianChallenge
 
-/-- Coordinatewise positive-part projection in Euclidean, not sup-norm, coordinates. -/
-def positivePart {q : Type*} (x : EuclideanSpace ℝ q) : EuclideanSpace ℝ q :=
-  WithLp.toLp 2 (fun i => max (x i) 0)
-
-def InOrthant {q : Type*} (x : EuclideanSpace ℝ q) : Prop := ∀ i, 0 ≤ x i
-
-variable {E V I K d m : Type*}
+section
+variable {E V I K : Type*}
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-variable [Fintype I] [DecidableEq K] [Fintype d] [Fintype m]
-
+variable [Fintype I] [DecidableEq K]
 /- Lemma 6 -/
 theorem norm_support (z d : E) (hz : 0 < ‖z‖) :
     ‖z‖ + ⟪z, d⟫_ℝ / ‖z‖ ≤ ‖z + d‖ := by
@@ -233,6 +227,13 @@ theorem norm_quadratic_upper (z d : E) (hz : 0 < ‖z‖) :
     ‖z + d‖ ≤ ‖z‖ + ⟪z, d⟫_ℝ / ‖z‖ + ‖d‖ ^ 2 / (2 * ‖z‖) := by
   sorry
 
+end
+
+section
+variable {E V I K : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable [Fintype I] [DecidableEq K]
 /- Lemma 7 -/
 theorem loss_lower (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ u : E) (j : K) (v : V) :
@@ -250,12 +251,26 @@ theorem loss_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
       curvatureCharge D x₀ * (‖u‖ ^ 2 + ‖v‖ ^ 2) := by
   sorry
 
+end
+
+section
+variable {E V I K : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable [Fintype I] [DecidableEq K]
 /- Theorem 8 -/
 theorem spine_optimality_iff (D : Sample E V I K) (hw : NonnegativeWeights D)
     (j : K) (x₀ : E) :
     IsSpineMedian D x₀ ↔ ‖tangent D x₀‖ ≤ atomMass D x₀ := by
   sorry
 
+end
+
+section
+variable {E V I K : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable [Fintype I] [DecidableEq K]
 /- Theorem 9 -/
 theorem page_improvement_iff (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ : E) (hg : ‖tangent D x₀‖ ≤ atomMass D x₀) (j : K) :
@@ -263,6 +278,13 @@ theorem page_improvement_iff (D : Sample E V I K) (hw : NonnegativeWeights D)
       ¬pageCertificate D x₀ j := by
   sorry
 
+end
+
+section
+variable {E V I K : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable [Fintype I] [DecidableEq K]
 /- Theorem 9 -/
 theorem pageCertificate_iff_scalar (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ : E) (hg : ‖tangent D x₀‖ ≤ atomMass D x₀) (j : K) :
@@ -276,6 +298,13 @@ theorem certificate_failure_unique (D : Sample E V I K) (hw : NonnegativeWeights
     (hj : ¬pageCertificate D x₀ j) (hk : ¬pageCertificate D x₀ k) : j = k := by
   sorry
 
+end
+
+section
+variable {E V I K : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable [Fintype I] [DecidableEq K]
 /- Theorem 10 -/
 theorem all_certified_spine_median (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ : E) (j : K) (hc : ∀ k, pageCertificate D x₀ k) :
@@ -296,6 +325,13 @@ theorem global_median_in_failed_page (D : Sample E V I K) (hw : NonnegativeWeigh
     (hm : IsMedian D k x y) : k = j := by
   sorry
 
+end
+
+section
+variable {E V I K : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable [Fintype I] [DecidableEq K]
 /- Theorem 11 -/
 theorem exact_cone_lift (D : Sample E V I K) (j : K) (x : E) (y : V) :
     ConeFeasible D j x y ‖y‖ (distance D j x y) ∧
@@ -309,6 +345,13 @@ theorem cone_program_equivalence (D : Sample E V I K) (hw : NonnegativeWeights D
     (∀ u v r z, ConeFeasible D j u v r z → loss D j x y ≤ ∑ i, D.weight i * z i) := by
   sorry
 
+end
+
+section
+variable {E V I K : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable [Fintype I] [DecidableEq K]
 /- Theorem 12 -/
 theorem weak_duality (D : Sample E V I K) (j : K)
     (α : I → E) (β : I → V) (γ : I → ℝ)
@@ -324,6 +367,13 @@ theorem exact_dual_optimum (D : Sample E V I K) (j : K)
     ∀ u v, loss D j x y ≤ loss D j u v := by
   sorry
 
+end
+
+section
+variable {E V I K : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable [Fintype I] [DecidableEq K]
 /- Corollary 13 -/
 theorem page_gap (D : Sample E V I K) (hw : NonnegativeWeights D)
     (x₀ : E) (j : K) (x : E) (y : V) :
@@ -339,6 +389,19 @@ theorem strict_certificate_unique (D : Sample E V I K) (hw : NonnegativeWeights 
     (x : E) (y : V) (heq : loss D j x y = spineLoss D x₀) :
     x = x₀ ∧ y = 0 := by
   sorry
+
+end
+
+section
+variable {E V : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable {d m I K : Type*} [Fintype d] [Fintype m] [Fintype I] [DecidableEq K]
+/-- Coordinatewise positive-part projection in Euclidean, not sup-norm, coordinates. -/
+def positivePart {q : Type*} (x : EuclideanSpace ℝ q) : EuclideanSpace ℝ q :=
+  WithLp.toLp 2 (fun i => max (x i) 0)
+
+def InOrthant {q : Type*} (x : EuclideanSpace ℝ q) : Prop := ∀ i, 0 ≤ x i
 
 /- Proposition 14 -/
 theorem orthant_loss_clipping
@@ -360,6 +423,13 @@ theorem orthant_median_transfer
       IsMedian D j (positivePart x) (positivePart y) := by
   sorry
 
+end
+
+section
+variable {E V I K : Type*}
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+variable [Fintype I] [DecidableEq K]
 /- Proposition 15 -/
 theorem restricted_one_page_reduction (D : Sample E V I K) (hw : NonnegativeWeights D)
     (X : Set E) (Y : K → Set V) (x₀ : E) (hx₀ : x₀ ∈ X)
@@ -375,6 +445,8 @@ theorem retraction_transfer {T : Type*} (f : T → ℝ) (π : T → T) (s : Set 
     (hπ : ∀ t, π t ∈ s) (hcontract : ∀ t, f (π t) ≤ f t)
     (m : T) (hmin : ∀ t ∈ s, f m ≤ f t) : ∀ t, f m ≤ f t := by
   sorry
+
+end
 
 end BookMedianChallenge
 end

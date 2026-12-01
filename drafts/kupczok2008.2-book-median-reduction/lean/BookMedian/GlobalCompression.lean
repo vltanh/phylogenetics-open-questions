@@ -82,12 +82,12 @@ theorem trim_zero_masks {bad : E → E → Prop} {data : I → Vec E}
     by_cases he : M e = 0
     · have hz := (zero_cap_coordinates h e he).2 i t.castSucc
       simp [trimMasks, maskCap, he, hz]
-    · simpa [trimMasks, he] using h.left i t e
+    · simpa [maskCap, trimMasks, he] using h.left i t e
   · intro i t e
     by_cases he : M e = 0
     · have hz := (zero_cap_coordinates h e he).2 i t.succ
       simp [trimMasks, maskCap, he, hz]
-    · simpa [trimMasks, he] using h.right i t e
+    · simpa [maskCap, trimMasks, he] using h.right i t e
 
 end BookMedian.Global
 end
