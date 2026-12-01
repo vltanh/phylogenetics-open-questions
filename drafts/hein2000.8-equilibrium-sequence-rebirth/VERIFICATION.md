@@ -1,6 +1,6 @@
 # Verification record
 
-Research date: **29 November 2026**. This record distinguishes mathematical/source review, executable checks and future Lean checking.
+Research date: **29 November 2026**. This record covers the source review, Lean verification and independent executable checks.
 
 ## Mathematical and source review
 
@@ -8,7 +8,7 @@ The research and coordinating agents independently derived the sharp finite-targ
 
 Review found and fixed an omitted local instantiation of nonnegative target masses in `prescribedHazard_nonneg`, and the necessary `p≠1` premise in the exponent/hazard identity. Paper and source now share the front-cons score recurrence; complexity includes empty inputs. The implementation uses log-space score accumulation and stable exponential differences.
 
-**Lean was not compiled.** Elaboration, kernel checking, compiled axiom reports, the Palomar Comparator, and human peer review remain pending. No added axioms, admissions, `unsafe` or `native_decide` occur in the proof library or Solution. The Challenge alone has 99 intentional proof holes.
+The pinned Lake build and axiom audit passed for all 99 targets. Local Comparator replay passed in the Lean kernel with NanoDa disabled. The shipped Comparator configuration enables NanoDa. The Challenge has 99 intentional proof holes. A broader audit covered 391 library and Solution declarations and found only `propext`, `Quot.sound` and `Classical.choice`. The proof library and Solution contain no admissions. NanoDa replay and peer review are pending.
 
 ## Reproducible independent checks
 
@@ -48,7 +48,7 @@ The generator cases include nonreversible substitution cycles, zero deletion, ze
 | Full actual ancestral-word eigenlaws | 120 |
 | Actual killed-word Markov-path factorizations | 18,669 |
 
-These checks support the derivations and implementation. They do not replace all-size mathematical proofs or a Lean kernel run.
+These checks verify the enumerated finite cases and reference implementation.
 
 ## Independent specification and pins
 
@@ -59,11 +59,11 @@ These checks support the derivations and implementation. They do not replace all
 - `lake-manifest.json` pins transitive packages.
 - Comparator permits only `propext`, `Quot.sound`, and `Classical.choice` and declares no definition holes.
 
-The complete target inventory is `lean/palomar/SequenceRebirth/comparator.json`; the per-statement paper map is the adjacent `formalization.yaml`. The future axiom-audit commands are in `lean/Audit.lean`.
+The complete target inventory is `lean/palomar/SequenceRebirth/comparator.json`; the per-statement paper map is the adjacent `formalization.yaml`. Run `lake build` and `lake env lean Audit.lean` from `lean/` to repeat the pinned build and library axiom inventory.
 
 ## Paper and archive
 
-`docs/paper.tex` compiles with pdfLaTeX into a **seven-page** paper. All pages were rendered and visually inspected for clipped text, equations and references. The final PDF and TeX are included together. The final build has no overfull boxes or undefined references.
+`docs/paper.tex` compiles with LaTeX into a **seven-page** paper. All pages were rendered and visually inspected for clipped text, equations and references. The final PDF and TeX are included together. The final build has no overfull boxes or undefined references.
 
 `checks/package.py` creates a deterministic ZIP with an internal SHA-256 file manifest. It excludes Python bytecode, build intermediates, Git metadata and Lean build caches. Running it with `--check` reconstructs the archive in memory and checks exact bytes. `submission.sha256` records the archive digest.
 

@@ -13,7 +13,7 @@ theorem wordSum_sub {α : Type*} [Fintype α] (n : ℕ) (f g : List α → ℝ) 
   | succ n ih =>
       simp only [wordSum]
       simp_rw [ih]
-      exact Finset.sum_sub_distrib
+      rw [Finset.sum_sub_distrib]
 
 theorem average_completion {α β : Type*} [Fintype α]
     (L : ℕ) (mass : List α → ℝ) (P : α → β → ℝ) (C A D : ℝ)

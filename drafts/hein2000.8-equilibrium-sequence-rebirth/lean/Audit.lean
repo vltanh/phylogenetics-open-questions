@@ -1,6 +1,6 @@
 import SequenceRebirth.Main
 
-/- Prepared audit commands; not executed. -/
+/- Axiom inventory for the library target statements. -/
 #print axioms SequenceRebirth.wordSum_zero
 #print axioms SequenceRebirth.wordSum_add
 #print axioms SequenceRebirth.wordSum_scale

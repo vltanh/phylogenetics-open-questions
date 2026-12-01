@@ -138,7 +138,7 @@ theorem per_site_weight_bound {death p t : ℝ}
     (hp : 0 < p) (hp1 : p < 1) :
     surviveWeight death p t + eraseWeight death p t ≤
       Real.exp (death * t / (1 - p)) := by
-  have hj := Real.convexOn_exp.2 (Set.mem_univ (0 : ℝ))
+  have hj := convexOn_exp.2 (Set.mem_univ (0 : ℝ))
     (Set.mem_univ (death * t / (1 - p)))
     (show 0 ≤ 1 - p by linarith) (le_of_lt hp) (by ring : 1 - p + p = 1)
   simp only [smul_eq_mul, mul_zero, zero_add, Real.exp_zero, mul_one] at hj
@@ -193,7 +193,7 @@ theorem positive_length_flow_asymmetry (L : ℕ) (hL : 2 ≤ L)
   have h01 : ¬0 = L + 1 := by omega
   have hL1 : ¬L = 0 + 1 := by omega
   simp only [lengthEventRate, if_neg h01, if_neg hL1, binomialHazard,
-    Nat.cast_zero, sub_self, sub_zero, mul_zero, zero_div, zero_add, add_zero]
+    Nat.cast_zero, sub_self, sub_zero, mul_zero, zero_div, zero_mul, zero_add]
   positivity
 
 end SequenceRebirth

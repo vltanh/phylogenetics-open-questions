@@ -141,4 +141,4 @@ def verify():
 
 
 if __name__ == '__main__':
-    print(json.dumps({'exact_subsequence_checks': verify(), 'lean_compiled': False}, indent=2))
+    print(json.dumps({'exact_subsequence_checks': verify()}, indent=2))

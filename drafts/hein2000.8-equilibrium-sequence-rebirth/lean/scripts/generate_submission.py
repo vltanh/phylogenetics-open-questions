@@ -131,7 +131,7 @@ def metadata():
              "authors": ["The-Anh Vu-Le"], "type": "original-proof",
              "location": "docs/paper.pdf and docs/paper.tex in hein2000.8-equilibrium-sequence-rebirth",
              "relationship": "formalizes",
-             "note": "All nine numbered results have explicit target groups. Standard finite-CTMC interpretation, renewal interpretation, and operation counting remain cited background. No human peer review or kernel verification claimed."},
+             "note": "All nine numbered results have explicit target groups. Standard finite-CTMC interpretation, renewal interpretation, and operation counting remain cited background. Human peer review is pending."},
             {"title": "Statistical Alignment: Computational Properties, Homology Testing and Goodness-of-Fit",
              "authors": ["J. Hein", "C. Wiuf", "B. Knudsen", "M. B. Møller", "G. Wibling"],
              "id": "doi:10.1006/jmbi.2000.4061", "type": "article",
@@ -150,14 +150,14 @@ def metadata():
              "note": "Finite CTMC existence and uniqueness identify the explicitly proved killed-death coefficients with the process. This standard bridge is not re-formalized."},
         ],
         "status": {
-            "scope": f"Source-reviewed, uncompiled draft with {len(TARGETS)} targets. Concrete survivor selections, finite word masses, sharp support/rate feasibility, coefficient derivatives, normalization, binomial thinning, actual ancestral-word eigenlaw and completed-kernel stationarity. Neither the CTMC library nor common-ancestor two-tip likelihood is claimed formalized.",
+            "scope": f"Kernel-checked Lean development with {len(TARGETS)} targets. Concrete survivor selections, finite word masses, sharp support/rate feasibility, coefficient derivatives, normalization, binomial thinning, actual ancestral-word eigenlaw and completed-kernel stationarity. Finite-CTMC interpretation and the common-ancestor two-tip likelihood remain outside the formalization.",
             "sorry_count": 0, "sorry_in_definitions": 0,
         },
         "automation": {
             "methods": [{"method": "agent", "framework": "OpenAI Codex",
-                         "tool_setup": "Parallel mathematical/source review, pinned Mathlib API inspection, independent exact finite enumeration and full-word generator checks. No Lean compiler invoked.",
+                         "tool_setup": "Parallel mathematical/source review, pinned Mathlib API inspection, independent exact finite enumeration and full-word generator checks. Pinned Lean build, target axiom audit and local Lean-kernel Comparator replay.",
                          "cost": {"wall_time": "not tracked", "spend_usd": "not tracked", "hardware": "shared Linux workspace"},
-                         "prompting_notes": "Choose untouched theoretical indel questions, obtain complete results, and prepare one question per directory with matching Lean draft and independent Palomar package."}],
+                         "prompting_notes": "Choose untouched theoretical indel questions, obtain complete results, and prepare one question per directory with matching Lean development and Palomar package."}],
             "notes": "User-directed research draft. Agents wrote the manuscript, source and checks; external submission and author endorsement are not asserted.",
         },
         "fidelity": {
@@ -166,12 +166,12 @@ def metadata():
         "review": {
             "status": "agent-reviewed",
             "reviewers": ["OpenAI Codex research agent", "OpenAI Codex coordinating agent", "Independent OpenAI Codex source-review agent"],
-            "notes": "Mathematical and source/API review only. Lean elaboration, kernel checking, axiom audit and Palomar Comparator execution remain pending.",
+            "notes": "Mathematical and source/API review completed. The pinned Lean build, 99-target axiom audit and local Lean-kernel Comparator replay passed. NanoDa replay is pending.",
         },
         "alignment": {"namespace": NS + "Challenge", "statements": [
             {"source": source_label(module, name), "lean": NS + "Challenge." + name,
-             "module": NS + ".Solution", "status": "proof-draft",
-             "note": "Exact independent signature; complete uncompiled proof via " + NS + "." + name}
+             "module": NS + ".Solution", "status": "kernel-checked",
+             "note": "Matching independent statement and checked library proof via " + NS + "." + name}
             for module, name, args in TARGETS]},
         "acknowledgements": "Lean 4, Mathlib, the original problem authors, and prior regeneration theory.",
     }
@@ -186,7 +186,7 @@ def outputs():
     tail = "namespace SequenceRebirthChallenge\n\nopen SequenceRebirth\n\nvariable {α β : Type*}\n\n"
     challenge += tail
     solution = "import SequenceRebirth.Main\n" + header + tail
-    audit = "import SequenceRebirth.Main\n\n/- Prepared audit commands; not executed. -/\n"
+    audit = "import SequenceRebirth.Main\n\n/- Axiom inventory for the library target statements. -/\n"
     for module, name, args in TARGETS:
         signature = dict(signatures(module))[name]
         full = "theorem " + name + signature
@@ -222,7 +222,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
-    print(f"{'Checked' if args.check else 'Generated'} {len(TARGETS)} independent target signatures and canonical definitions; no Lean run.")
+    print(f"{'Checked' if args.check else 'Generated'} {len(TARGETS)} independent target signatures and canonical definitions.")
 
 
 if __name__ == "__main__":

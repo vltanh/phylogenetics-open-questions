@@ -1,6 +1,6 @@
 # Paper / Lean correspondence
 
-All **99 targets** have complete source-reviewed proof scripts and independently generated matching signatures. No Lean elaboration, kernel check, axiom audit or Palomar Comparator execution is claimed. There are **26 concrete definitions**, copied into a Challenge that imports only Mathlib. `definition_names` is empty: none of the concrete model bodies is exempted from comparison as a definition hole.
+The pinned Lean build, target axiom audit and local Lean-kernel Comparator replay passed for all **99 targets**. Challenge states the same results independently of the proof library. Solution references the compiled library proofs. There are **26 concrete definitions**, copied into a Challenge that imports only Mathlib. `definition_names` is empty: none of the concrete model bodies is exempted from comparison as a definition hole.
 
 ## Numbered paper results
 
@@ -16,7 +16,7 @@ All **99 targets** have complete source-reviewed proof scripts and independently
 | Theorem 5.1: actual full-word eigenlaw and stationarity | `iid_input_subseqScore`, `thinning_shifted`, `binomial_thinning`, `iid_binomial_noRebirth_eigen`, `equilibrium_decay`, `concrete_noRebirth_eigen`, `concrete_rebirth_stationary` | Both ancestral lengths and letters are summed concretely. No eigenlaw, iid-input identity, or desired likelihood bound is a hypothesis. The generic algebraic thinning relation is separately verified for the physical coefficients before the concrete corollaries. |
 | Corollary 5.2: newborn-cohort survival and conditional word law | `newborn_cohort_survival` and `concrete_noRebirth_eigen` | The exact scalar survival and unnormalized conditional word masses are proved. The interpretation of an exponential survival function and normalization by a positive survival probability are standard background. |
 
-The metadata lists every helper target with its paper result group. `lean/scripts/generate_submission.py --check` verifies exact signature and definition synchronization, not elaboration or semantic equivalence by itself. `lean/Audit.lean` contains prepared `#print axioms` commands; it has not been executed.
+The metadata lists every helper target with its paper result group. `lean/scripts/generate_submission.py --check` verifies source synchronization. `lean/Audit.lean` prints the library target axiom inventory. The audit found only `propext`, `Quot.sound` and `Classical.choice`. NanoDa replay is pending.
 
 ## Definitions and boundary cases
 

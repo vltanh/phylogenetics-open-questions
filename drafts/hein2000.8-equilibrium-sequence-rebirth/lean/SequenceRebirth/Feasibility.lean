@@ -41,7 +41,7 @@ theorem zero_mass_forces_successor_zero {death : ℝ} (hd : 0 < death)
     (hbalance : deletionDrift death mass n + kappa * mass n - mass n * q = 0) :
     mass (n + 1) = 0 := by
   have hcoef : death * ((n : ℝ) + 1) ≠ 0 := ne_of_gt (by positivity)
-  simp only [deletionDrift, hzero, mul_zero, sub_zero, add_zero] at hbalance
+  simp only [deletionDrift, hzero, mul_zero, zero_mul, sub_zero, add_zero] at hbalance
   exact (mul_eq_zero.mp hbalance).resolve_left hcoef
 
 theorem terminal_rate_lower_bound {death kappa : ℝ} (mass q : ℕ → ℝ) (M : ℕ)

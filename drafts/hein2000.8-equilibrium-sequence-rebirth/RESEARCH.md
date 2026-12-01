@@ -14,7 +14,7 @@ The original question does not require a constant whole-sequence killing clock, 
 
 Generic target-correcting regeneration is established prior work: Wang, Pollock, Roberts and Steinsaltz, *Regeneration-enriched Markov processes with application to Monte Carlo* (2021), [DOI](https://doi.org/10.1214/20-AAP1602), [arXiv manuscript](https://arxiv.org/abs/1910.05037), [institutional manuscript](https://wrap.warwick.ac.uk/id/eprint/189639/1/WRAP-Regeneration-enriched-Markov-processes-application-Monte-Carlo-23.pdf). The generic hazard formula is not claimed as new.
 
-Targeted searches covered the original question, sequence birth/killing, sequence regeneration/resurrection, binomial equilibrium indel models and later regeneration work. They did not locate the present sharp finite-target rate fibre or exact ordered-word binomial kernel. This is a bounded search, not proof of absolute novelty.
+Targeted searches covered the original question, sequence birth/killing, sequence regeneration/resurrection, binomial equilibrium indel models and later regeneration work. They did not locate the present sharp finite-target rate fibre or exact ordered-word binomial kernel. The Poisson Indel Process uses individual character insertions and deletions and has a Poisson equilibrium length law. Its events differ from the whole-word deaths and stationary redraws proposed here. [Bouchard-Côté and Jordan (2013)](https://doi.org/10.1073/pnas.1220450110). The search was limited to directly related models and mechanisms.
 
 Standard finite-state generator existence, stationarity, killed-chain backward equations and uniqueness are cited to Norris, *Markov Chains* (1997), Chapter 2, [DOI](https://doi.org/10.1017/CBO9780511810633). The novel finite model identities are supplied explicitly; no desired kernel or stationary eigenlaw is assumed in the Lean target premises.
 
@@ -94,4 +94,4 @@ and `U_y` swaps the branches; `V=[f00+pB(d_s+d_t+1)]^L`. Thus all marginal terms
 
 ## Frozen deliverable boundary
 
-The deliverable comprises the complete finite-target characterization, explicit binomial process, exact oriented word likelihood, source-reviewed proofs and executable independent checks. The general CTMC/renewal library is published background; Lean compilation and the Comparator remain pending by instruction. The next useful extensions are the two-tip model above, supported empirical parameter choices, and other target families with equally explicit kernels.
+The package includes the complete finite-target characterization, explicit binomial process, exact oriented word likelihood, kernel-checked Lean proofs and executable independent checks. Published finite-CTMC and renewal results supply the process interpretation. NanoDa replay is pending. The next useful extensions are the two-tip model above, supported empirical parameter choices, and other target families with equally explicit kernels.

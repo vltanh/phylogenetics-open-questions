@@ -74,14 +74,14 @@ def main():
     jsonschema.validate(metadata, schema)
     statements = metadata['alignment']['statements']
     assert [item['lean'] for item in statements] == expected
-    assert all(item['status'] == 'proof-draft' for item in statements)
+    assert all(item['status'] == 'kernel-checked' for item in statements)
     assert (ROOT / 'lean/lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
     manifest = json.loads((ROOT / 'lean/lake-manifest.json').read_text())
     assert manifest['name'] == 'SequenceRebirth'
     mathlib = next(item for item in manifest['packages'] if item['name'] == 'mathlib')
     assert mathlib['rev'] == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     print(f'Passed source/admission/schema/pin checks: {len(files)} proof files, '
-          f'{len(targets)} targets, {len(names)} concrete definitions. Lean was not run.')
+          f'{len(targets)} targets, {len(names)} concrete definitions.')
 
 
 if __name__ == '__main__':

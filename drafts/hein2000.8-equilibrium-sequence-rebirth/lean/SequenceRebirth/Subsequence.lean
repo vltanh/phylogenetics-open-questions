@@ -72,7 +72,8 @@ theorem wordSum_term_le [Fintype β] (m : ℕ) (f : List β → ℝ)
       have hb : f (b :: y) ≤ wordSum m (fun z => f (b :: z)) :=
         ih _ (fun z hz => h (b :: z) (by simp [hz])) y hy'
       apply hb.trans
-      apply Finset.single_le_sum
+      change wordSum m (fun z => f (b :: z)) ≤ ∑ c : β, wordSum m (fun z => f (c :: z))
+      apply Finset.single_le_sum (f := fun c : β => wordSum m (fun z => f (c :: z)))
       · intro c hc
         apply wordSum_nonneg
         intro z hz
@@ -139,9 +140,9 @@ theorem subseqScore_eq_selection_sum (P : α → β → ℝ)
     | nil => simp [subseqScore, subselections, alignedEmission]
     | cons b y =>
       simp only [subseqScore, List.length_cons, subselections,
-        List.map_append, List.sum_append, List.map_map, Function.comp_apply]
-      simp only [alignedEmission]
+        List.map_append, List.sum_append, List.map_map, Function.comp_def, alignedEmission]
       rw [List.sum_map_mul_left, ih (b :: y), ih y]
+      rfl
 
 theorem subseqScore_zero_of_longer (P : α → β → ℝ)
     (x : List α) (y : List β) (h : x.length < y.length) : subseqScore P x y = 0 := by
@@ -257,7 +258,7 @@ theorem singleDeletion_score_sum (P : α → β → ℝ) (x : List α) (y : List
       rw [list_sum_ones, singleDeletions_length]
     | cons b y =>
       simp only [singleDeletions, List.map_cons, List.sum_cons, List.map_map,
-        Function.comp_apply, subseqScore, List.sum_map_add, List.sum_map_mul_left]
+        Function.comp_def, subseqScore, List.sum_map_add, List.sum_map_mul_left]
       rw [ih (b :: y), ih y]
       simp only [List.length_cons, Nat.cast_add, Nat.cast_one]
       ring
@@ -380,7 +381,7 @@ theorem insertionPreimages_iid_weight (π : β → ℝ) (b : β) (y : List β) :
   | nil => simp [insertionPreimages, iidWordWeight]
   | cons c y ih =>
     simp only [insertionPreimages, List.map_cons, List.sum_cons, List.map_map,
-      Function.comp_apply, iidWordWeight, List.sum_map_mul_left]
+      Function.comp_def, iidWordWeight, List.sum_map_mul_left]
     rw [ih]
     simp only [List.length_cons, Nat.cast_add, Nat.cast_one]
     ring

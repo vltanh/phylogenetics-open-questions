@@ -4,7 +4,7 @@
 
 **Result:** an explicit such process, a complete characterization of its finite target length laws, and an exact ordered-word likelihood. The model has residue substitutions and single deletions, plus whole-sequence rebirths drawn from its **actual stationary word law**. Its closed binomial instance has a peaked, nongeometric length distribution.
 
-This is a mathematical research draft with source-reviewed, **uncompiled** Lean proofs. It has not been peer reviewed or submitted externally. Generic regeneration theory is credited to Wang–Pollock–Roberts–Steinsaltz; the specialized finite-target classification and ordered-word construction are the claims of this draft.
+The pinned Lean build, axiom audit and local Comparator replay passed for all 99 targets. NanoDa replay and peer review are pending. Generic regeneration theory is credited to Wang–Pollock–Roberts–Steinsaltz; the specialized finite-target classification and ordered-word construction are the claims of this draft.
 
 ## Main results
 
@@ -55,7 +55,7 @@ The sharp rate bound also imposes rapid turnover: for a nontrivial finite target
 
 - `docs/paper.pdf`, `docs/paper.tex`: seven-page paper with nine numbered results and complete mathematical proofs.
 - `lean/SequenceRebirth/`: concrete definitions and proof scripts; 99 target statements.
-- `lean/palomar/SequenceRebirth/`: independent `Challenge.lean`, `Solution.lean`, Comparator configuration, definition inventory, official v0.4 metadata.
+- `lean/palomar/SequenceRebirth/`: independent `Challenge.lean`, proof-library-backed `Solution.lean`, Comparator configuration, definition inventory, and official v0.4 metadata.
 - `checks/likelihood.py`: stable logarithmic implementation of the binomial kernel and a killed-length-matrix fallback for arbitrary feasible finite targets.
 - `COVERAGE.md`: exact paper/source correspondence and standard background bridges.
 - `VERIFICATION.md`: checks, counts, toolchain pins and review limits.
@@ -74,7 +74,7 @@ python checks/package.py --check
 
 The supplied example gives likelihood `0.01373243151283601` and posterior probability of no whole-sequence rebirth `0.9671996136055327`. Ordinary probabilities may underflow; logarithms are retained. JSON represents a zero probability's log as the string `"-Infinity"`. The Python program is not extracted Lean code and does not certify floating-point rounding.
 
-Lean is pinned to `leanprover/lean4:v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Prepared future commands are `lake build` and `lake env lean Audit.lean` from `lean/`; **neither was executed**. Challenge placeholders are intentional specification holes. Proof-library and Solution files contain no `sorry`, `admit`, added axioms or unsafe proof escape.
+Lean is pinned to `leanprover/lean4:v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. To reproduce the build and library axiom inventory, run `lake build` and `lake env lean Audit.lean` from `lean/`. Challenge placeholders are intentional specification holes. Proof-library and Solution files contain no `sorry`, `admit`, added axioms or unsafe proof escape.
 
 ## Sources
 

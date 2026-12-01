@@ -9,16 +9,16 @@ theorem surviveWeight_derivative (death p t : ℝ) :
       (growthExponent death p * surviveWeight death p t) t := by
   convert ((hasDerivAt_id t).const_mul (growthExponent death p)).exp using 1
   · rfl
-  · simp only [mul_one, surviveWeight]
-    ring
+  · simp only [mul_one, surviveWeight, id_eq]
+    exact mul_comm _ _
 
 theorem globalWeight_derivative (L : ℕ) (death p t : ℝ) :
     HasDerivAt (globalWeight L death p)
       (-globalExponent L death p * globalWeight L death p t) t := by
   convert ((hasDerivAt_id t).const_mul (-globalExponent L death p)).exp using 1
   · rfl
-  · simp only [mul_one, globalWeight]
-    ring
+  · simp only [mul_one, globalWeight, id_eq]
+    exact mul_comm _ _
 
 theorem eraseWeight_derivative {death p t : ℝ} (hp : p ≠ 0) (hp1 : p ≠ 1) :
     HasDerivAt (eraseWeight death p) (death * surviveWeight death p t) t := by
@@ -52,8 +52,8 @@ theorem surviving_prefactor_derivative (L m : ℕ) (death p t : ℝ) :
   convert ((hasDerivAt_id t).const_mul
     (-globalExponent L death p + growthExponent death p * m)).exp using 1
   · rfl
-  · simp only [mul_one]
-    ring
+  · simp only [mul_one, id_eq]
+    exact mul_comm _ _
 
 /-- The actual scalar coefficient solves the backward killed-death equation,
 including every possible positive number of deletions. -/
@@ -70,10 +70,9 @@ theorem deleted_coefficient_derivative (L m k : ℕ) {death p t : ℝ}
     ((eraseWeight_derivative (death := death) (t := t) hp hp1).pow (k + 1))
   have hsite := single_site_generator_identity (death := death) (t := t) hp hp1
   convert h using 1
-  · rfl
-  · simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, pow_succ]
-    rw [hsite]
-    ring
+  simp only [Pi.pow_apply, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, pow_succ]
+  rw [hsite]
+  ring
 
 theorem subsetWeight_initial (n m : ℕ) :
     subsetWeight 1 1 0 n m = if n = m then 1 else 0 := by
