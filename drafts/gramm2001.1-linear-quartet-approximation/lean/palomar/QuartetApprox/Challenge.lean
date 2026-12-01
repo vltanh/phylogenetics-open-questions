@@ -155,10 +155,10 @@ def graftAt (e : Finset Nat) (x : Nat) : Tree Nat → Tree Nat
 
 def predict (data : Profile) (B : Tree Nat) (x : Nat) : Finset Nat :=
   let pairs := choose 2 ((clade B).sort (·≤·))
-  let matches := fun e => pairs.all (fun pair =>
+  let isMatching := fun e => pairs.all (fun pair =>
     let q := (x::pair).mergeSort (·≤·)
     tag (graftAt e x B) q == data q)
-  ((edgeNames B).find? matches).getD (clade B)
+  ((edgeNames B).find? isMatching).getD (clade B)
 
 def install (localTrees : Finset Nat → Tree (Option Nat)) : Tree Nat → Tree Nat
   | .tip y => substitute (fun x => .tip (x.getD y)) (localTrees {y})
@@ -251,7 +251,7 @@ theorem anchored_approx (f : Nat → ℚ) (hf : ∀ n,1≤f n) (rooted : polyApp
       1+4*((n:ℚ)-3)*(1+f (n-1))/n) := by
   sorry
 
-theorem good_backbone (m b : Nat) (hb : 2≤b) (hm : 2*b≤m) (t : QuartetApprox.Tree Nat)
+theorem good_backbone (m b : Nat) (hb : 2≤b) (hm : 2*b≤ m) (t : QuartetApprox.Tree Nat)
     (valid : onLabels m t) (data : Profile) :
     ∃ A ⊆ Finset.range m, A.card=b ∧ ∃ B : QuartetApprox.Tree Nat,
       prune (fun x => decide (x∈A)) t=some B ∧

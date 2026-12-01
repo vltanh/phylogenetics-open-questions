@@ -73,7 +73,7 @@ theorem anchored_approx (f : Nat → ℚ) (hf : ∀ n,1≤f n) (rooted : polyApp
       1+4*((n:ℚ)-3)*(1+f (n-1))/n) := by
   exact QuartetApprox.anchored_approx f hf rooted
 
-theorem good_backbone (m b : Nat) (hb : 2≤b) (hm : 2*b≤m) (t : QuartetApprox.Tree Nat)
+theorem good_backbone (m b : Nat) (hb : 2≤b) (hm : 2*b≤ m) (t : QuartetApprox.Tree Nat)
     (valid : onLabels m t) (data : Profile) :
     ∃ A ⊆ Finset.range m, A.card=b ∧ ∃ B : QuartetApprox.Tree Nat,
       prune (fun x => decide (x∈A)) t=some B ∧

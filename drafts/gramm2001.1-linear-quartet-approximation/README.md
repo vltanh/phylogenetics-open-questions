@@ -1,27 +1,25 @@
 # A linear-factor approximation for minimum quartet inconsistency
 
-**Claimed for the factor-n part of `gramm2001.1`.** Given one resolved topology per four-subset of n taxa, a deterministic polynomial-time algorithm returns a binary tree with at most n times the minimum number of errors. More generally, for every fixed positive c, the factor is at most cn for all sufficiently large n. The existence of a constant-factor approximation remains open. [Original question](https://doi.org/10.1007/3-540-48194-x_23).
+**Claimed answer to the factor-n alternative of `gramm2001.1`.** For a complete unweighted table containing one resolved quartet per four-taxon subset, a deterministic polynomial-time algorithm achieves factor n. For every fixed positive c, it achieves factor cn for sufficiently large n. The constant-factor alternative remains open. This is our unpublished claim; the published rooted-triplet approximation used inside it is credited separately.
 
-Each candidate treats one taxon as outgroup and fits the resulting complete rooted triplet table. A constant-size backbone lets the rooted algorithm divide its remaining leaves into small groups. It guesses a bounded set of incorrect placements and solves one weighted rooted triplet problem on each edge. The edge problem has a marker for every leaf below that edge, so leaves attaching at different points along the edge receive their correct local costs. The exhaustive search degree is large. The guarantee is theoretical.
+The five original research results and all twelve original supporting targets are proved in Lean on the original tree, objective and finite-state tape-machine definitions. The guarantee includes the actual algorithm, its literal input/output encoding and a polynomial step bound. It is a theoretical construction with a large fixed search degree.
 
-[Draft paper](docs/paper.pdf) · [LaTeX](docs/paper.tex) · [Prior work and credits](docs/CREDITS.md)
+[Paper](docs/paper.pdf) · [LaTeX](docs/paper.tex) · [Verification and source report](docs/REPORT.md) · [Credits](docs/CREDITS.md) · [Reproduction](SUBMISSION.md)
 
-## Implementation and tests
-
-The dependency-free Python implementation exposes `quartet_approx(labels, data)` in `checks/algorithm.py`. Labels are distinct nonnegative integers, reserving −1 for the local marker. Supply every sorted four-tuple as a key and either of the two displayed pairs as its value. The output is a binary tuple tree whose root can be suppressed. The defaults implement the paper's n guarantee. Smaller backbone and repair parameters allow finite experiments.
-
-Run `python3 -B checks/verify.py`. It checked the cost decomposition on 105 decorated trees, all 225 pairs of rooted four-leaf restrictions, 1,050 three-anchor placement tests and 85 solver checks against finite oracles or exact consistent inputs. These finite tests do not exercise the large default search on hundreds of labels.
-
-## Draft Lean and Palomar
-
-The final 17-target interface is **uncompiled**. Twelve supporting theorems in the tree, counting and charging modules compiled locally during development. Five proof obligations remain in `QuartetApprox/Paper.lean`, one for each complete paper result. The package has not received an end-to-end kernel or axiom audit. The registry files describe a draft.
-
-| Paper result | Lean statement | Verified supporting mathematics |
+| Original result | Lean declaration | Coverage |
 | --- | --- | --- |
-| Theorem 1, rooted-to-quartet transfer | `anchored_approx` | Four-leaf witnesses, finite covering counts, anchor averaging and factor transfer |
-| Lemma 2, small edge groups and bounded correction list | `good_backbone` | Nested DFS interval count, pinned product samples and weighted averaging |
-| Lemma 3, weighted decomposition | `weighted_decomposition` | Pruned rooted-tree substitution and local invariance with at most two active fragments |
-| Theorem 4, rooted approximation | `dense_rooted` | Weighted cut-chain charging and summation of independent local losses |
-| Theorem 5, full quartet approximation | `quartet_linear` | The literal factor-n inequality |
+| Rooted-to-quartet transfer | `anchored_approx` | Actual outgroup preprocessing, supplied-machine calls, quartet scoring and selection |
+| Balanced backbone and correction bound | `good_backbone` | Actual labeled-tree DFS geometry, product sampling and executable prediction |
+| Weighted local decomposition | `weighted_decomposition` | Actual installation, marker substitution and every request-routing case |
+| Rooted linear approximation | `dense_rooted` | Literal profile routing, concrete minimum cuts, local trees, installation and exhaustive candidate selection |
+| Arbitrarily small positive linear quartet coefficient | `quartet_linear` | Anchored transfer and actual finite-control treatment of small inputs |
 
-The top-level predicate uses a deterministic finite-control tape machine, a polynomial step budget and an explicit input/output encoding. Pending work includes instantiating the geometric and counting lemmas on all labeled trees, proving full objective routing and implementing the promised machine simulations. [Challenge](lean/palomar/QuartetApprox/Challenge.lean) · [Solution](lean/palomar/QuartetApprox/Solution.lean) · [Paper targets](lean/QuartetApprox/Paper.lean) · [Metadata](lean/palomar/QuartetApprox/formalization.yaml).
+All 17 targets pass the pinned full build and Comparator with con-ron (19,149 declarations), NanoDa and Lean kernels. The exhaustive import-all audit checks 13,566 public/private/generated declarations using only the three standard Lean axioms.
+
+The original 17-target Comparator interface, toolchain and dependency pins are preserved. A reserved local binder was renamed, and a space was added after `≤` before `m`. The unchanged shared definitions are consolidated in `Defs.lean`, with `Models.lean` retaining its import interface, so compiler-generated matchers agree with the independent Challenge. [Original-declaration check](docs/original-fidelity.json).
+
+The algorithm guesses a fixed-size reference subtree and a bounded correction list, computes the induced weighted local triplet problems, solves them by weighted Min-Cut-Split, installs their trees and chooses the candidate with smallest exact input loss. The verified controller retains all candidates instead of applying the optional group-size discard; its guaranteed good candidate still has bounded groups. The proof route and this implementation detail are recorded in the report.
+
+Byrka, Guillemot and Jansson's published weighted `(s−2)` Min-Cut-Split guarantee is a component, proved here together with a concrete residual-flow implementation. It does not by itself establish the factor-n quartet answer. The complementary maximum-agreement PTAS, low-error exact algorithms and weighted consensus results address different guarantees or input models. [Original question](https://doi.org/10.1007/3-540-48194-x_23) · [Published rooted bound](https://doi.org/10.1016/j.dam.2010.03.004).
+
+`python3 -B checks/verify.py` checks 105 decorated trees, 225 rooted-restriction pairs, 1,050 placement cases and 85 solver-oracle cases. These finite tests supplement the proofs. The formal verification and actual independent-kernel receipts are recorded in [checks/kernel-verification.json](checks/kernel-verification.json).
