@@ -16,13 +16,13 @@ The table counts our theoretical questions once each: complete claims listed in 
 | --- | ---: | ---: |
 | Solved | 39 | 35 |
 | Claimed | 271 | 30 |
-| Partial | 211 | 51 |
+| Partial | 212 | 51 |
 | Open | 0 | 0 |
-| **Total** | **521** | **116** |
+| **Total** | **522** | **116** |
 
 These complete claims cover 233 open problems and 77 further-work questions posed across 223 source papers. Of the 310 questions with complete claims, 42 are linked to indexed PRs carrying both `Claimed` and `Literature`. 28 of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
 
-Across our drafts on `main`, **211 distinct theoretical questions are marked `Partial`** in the catalogue. The draft list records 211 under `Advances` and 0 under `Settles`, as shown above.
+Across our drafts on `main`, **212 distinct theoretical questions are marked `Partial`** in the catalogue. The draft list records 212 under `Advances` and 0 under `Settles`, as shown above.
 
 A complete theorem can advance a compound question without answering every component. For example, the [balanced-history growth result](drafts/disanto2019-enumeration.1-balanced-history-asymptotics/docs/AUDIT.md) remains Claimed and Verified, while its catalogue entry remains Partial for the separate generating-method request.
 
