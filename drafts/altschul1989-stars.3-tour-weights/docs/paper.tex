@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\newtheorem{result}{Theorem}
+\title{Choosing pair weights for tree alignment by tours and assignments}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Altschul and Lipman asked for a way to choose weights for the cost of a projected alignment without solving their circular program. A compatible leaf tour produces a certificate on every tree, exact whenever the off-target distances in that tour are realized by a tight feasible edge budget. On binary trees the best target-constrained tour takes $O(n^4)$ operations. On stars two ordinary weighted assignments suffice to attain the unrestricted optimum of the original program in $O(n^3)$ operations.
+\end{abstract}
+\section{The benchmark}
+Let $q$ be the distinguished pair of leaves in a fixed tree on $n\ge3$ leaves. Let $P_p$ be the path for leaf pair $p$, $C_p$ its minimum pairwise alignment cost, and $U$ a feasible upper bound on optimal tree-alignment cost. Altschul and Lipman \cite[eqs.~(7)--(16)]{al} show that for $x_p\ge0$, $x_q>0$, and $\sum_{p:e\in P_p}x_p\le1$ at each edge, a valid upper bound on the projected alignment cost is
+\[
+ B(x)=\frac{U-\sum_{p\ne q}C_p x_p}{x_q}.
+\]
+Write $B^*$ for the infimum over these weights. To assess a heuristic, take any $y_e\ge0$ with $Y=\sum_e y_e\le U$ and $d_p=\sum_{e\in P_p}y_e\ge C_p$. Such a vector comes directly from the edge costs of a feasible tree alignment giving the budget. The counting identity $\sum_p x_p d_p =\sum_e y_e\sum_{p:e\in P_p}x_p\le Y$ gives $d_q\le B(x)$ and hence $d_q\le B^*$. This lower certificate concerns the best value of the weight program, not the cost of projecting a particular optimal tree alignment.
+\begin{result}[A certified tour]\label{th:tour}
+Choose a cyclic ordering of all leaves in which every tree-edge split forms two circular intervals and $q$ is an adjacent pair. Give each adjacent pair weight $1/2$ and every other pair zero. With $D$ the adjacent pairs other than $q$,
+\[
+ B_{\rm tour}=2U-\sum_{p\in D}C_p,\qquad
+ 0\le B_{\rm tour}-B^*\le B_{\rm tour}-d_q
+ =2(U-Y)+\sum_{p\in D}(d_p-C_p).
+\]
+Consequently the heuristic is exactly optimal whenever $U=Y$ and the off-target distances on the chosen tour are tight. If $U-Y\le\eta$ and each of those discrepancies is at most $\delta$, its additive error is at most $2\eta+(n-1)\delta$.
+\end{result}
+\begin{proof}
+Root at one endpoint of $q$ and order the children so that the branch leading to the other endpoint is visited last at each fork. This depth-first order makes the two target leaves adjacent across the closing edge of the leaf cycle. Every edge divides the order into two nonempty intervals, so exactly two consecutive leaf paths cross it. Each edge load is one, and $d_q+\sum_{p\in D}d_p=2Y$. Substitute in the objective. The two inequalities follow from feasibility and the lower certificate.
+\end{proof}
+\begin{result}[Best tour on a binary topology]\label{th:dp}
+On an unrooted binary tree, for one target pair $(a,b)$ a tour minimizing this bound can be found in $O(n^4)$ arithmetic operations and $O(n^2)$ stored table entries.
+\end{result}
+\begin{proof}
+Root at the neighbor of $a$ after deleting $a$. A compatible tour opened at $a$ is a left-to-right leaf order of the remaining binary hierarchy. The target condition fixes $b$ at the last position, allowing reversal. For a subtree store, for each feasible first and last leaf $i,j$, the largest sum of adjacent pair scores for that linear order. A singleton has value zero. For ordered children $L,R$ take the maximum of
+\[
+ F_L(i,u)+C_{uv}+F_R(v,j)
+\]
+over $u,v$, and also try $R,L$. The child blocks are contiguous and every concatenation is feasible, proving the recurrence. At the root maximize $C_{ai}+F(i,b)$. Trace back a maximizing set of child choices. This is the endpoint recurrence for optimal leaf ordering \cite{bj}, used with a distinguished closing pair. At a fork with child sizes $l,r$ the work is $O(l^2r^2)$ and the entries number at most $2lr$. Each leaf pair belongs to exactly one such cross product, at its least common ancestor, so $\sum lr=\binom{n-1}{2}$. This proves both bounds.
+\end{proof}
+\section{An exact algorithm on stars}
+On a star the capacity constraints say that the weights of all pairs incident to each leaf sum to at most one. Lemma~1 of \cite{al} proves that all vertices of this polytope are half-integral. Their Section~8 classifies candidates and discusses enumeration. We use that lemma to select the target weight, then optimize all remaining weights by ordinary assignment.
+\begin{result}[Two assignments]\label{th:star}
+For every star the optimum $B^*$ is attained by the better solution at $x_q=1$ or $x_q=1/2$. For each fixed value $r$, create $b_i=2(1-r\mathbf1_{i\in q})$ left and right copies of each leaf $i$. Between opposite-side copies of $i,j$ put weight $C_{ij}$ when $i\ne j$ and $ij\ne q$, and zero otherwise. Let $W_r$ be the maximum weight of an assignment. Then
+\[
+ B^*=\min_{r\in\{1/2,1\}}(U-W_r/4)/r .
+\]
+Two assignments of order at most $2n$ give optimal weights in $O(n^3)$ arithmetic operations.
+\end{result}
+\begin{proof}
+Express any feasible vector as a convex combination of vertices (allowing $x_q=0$ in the closed polytope). For each vertex with zero target weight the numerator is nonnegative by the feasible edge budget. After multiplying by $x_q$, the minimum ratio at a positive-target vertex is thus a lower bound on the numerator of every feasible vector. The half-integrality lemma leaves only the two claimed target weights.
+
+Fix $r$. A fractional feasible collection $x_{ij}$ off the target sends $2x_{ij}$ in each orientation in the bipartite graph with leaf capacities $b_i$. The total directed reward is $4\sum_{ij\ne q}C_{ij}x_{ij}$. Distribute each positive directed flow uniformly across its endpoint copies, yielding a fractional assignment with row and column sums at most one. Extend it to a doubly stochastic matrix by filling unused row and column capacities. Filling has nonnegative reward. The maximum-weight assignment has at least this reward by bipartite assignment integrality. Conversely, let $m_{ij}$ be the number of selected directed copy edges $i\to j$ with positive or zero allowed cost. Ignore filler edges on $i=j$ or $ij=q$. Put $x_{ij}=(m_{ij}+m_{ji})/4$. At a leaf the off-target load is at most $2b_i/4$, leaving room for $r$ on the target endpoints. The weighted sum is exactly $W_r/4$. This proves equality for each fixed $r$. The supplied implementation uses the cubic shortest-augmenting-path assignment method \cite{jv}.
+\end{proof}
+\paragraph{Both target weights matter.} Take four-position binary strings, Hamming mismatch cost one and an individual gap cost five, so that both pairwise optima and the ungapped median-star budget have their stated Hamming costs. For strings $(0000,0001,0010,0011,0100)$, target leaves $0,1$, the majority-center budget is $5$; the best bounds at $r=1$ and $r=1/2$ are respectively $2$ and $1$. For $(0000,0001,0010,0100,0111)$, target $0,4$, the budget is $6$ and the bounds are $3$ and $5$. The test enumerates all feasible half-integral weights on small stars independently of the assignment solver.
+\paragraph{Scope.} The numerical bound is conditional on the path domination assumptions of the original alignment model. The tightness certificate holds on multifurcating trees as well. The exact star algorithm uses the leaf incidence constraints; on a general tree the compatible tour also respects all the internal capacities. Its additive certificate can be large when the incumbent is loose or the pairwise distances have large path discrepancies.
+\begin{thebibliography}{9}
+\bibitem{al} S. F. Altschul and D. J. Lipman. Trees, stars, and multiple biological sequence alignment. \emph{SIAM J. Appl. Math.} 49 (1989), 197--209. \href{https://doi.org/10.1137/0149012}{Sections 5--8}.
+\bibitem{bj} Z. Bar-Joseph, D. K. Gifford and T. S. Jaakkola. Fast optimal leaf ordering for hierarchical clustering. \emph{Bioinformatics} 17 Suppl. 1 (2001), S22--S29. \href{https://people.csail.mit.edu/tommi/papers/BarGifJaa-ismb01.pdf}{Article}.
+\bibitem{jv} R. Jonker and A. Volgenant. A shortest augmenting path algorithm for dense and sparse linear assignment problems. \emph{Computing} 38 (1987), 325--340. \href{https://doi.org/10.1007/BF02278710}{Article}.
+\end{thebibliography}
+\end{document}
