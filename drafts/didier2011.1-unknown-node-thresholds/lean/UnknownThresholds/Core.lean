@@ -2,16 +2,16 @@ import UnknownThresholds.Defs
 
 namespace UnknownThresholds
 
-theorem normalized_edge (λ : ℝ) (hλ : 0 < λ) (s t : Bool) :
-    (1 + λ) * normalizedCost ((λ - 1) / (λ + 1)) s t =
-      2 * directedCost λ s t := by
-  have hn : λ + 1 ≠ 0 := by linarith
+theorem normalized_edge («λ» : ℝ) (hRatio : 0 < «λ») (s t : Bool) :
+    (1 + «λ») * normalizedCost ((«λ» - 1) / («λ» + 1)) s t =
+      2 * directedCost «λ» s t := by
+  have hn : «λ» + 1 ≠ 0 := by linarith
   cases s <;> cases t <;>
     simp [normalizedCost, directedCost, change, bit] <;> field_simp [hn] <;> ring
 
-theorem unknown_leaf (λ : ℝ) (hλ : 0 < λ) (s t : Bool) :
-    0 ≤ directedCost λ s t ∧ (directedCost λ s t = 0 ↔ s = t) := by
-  cases s <;> cases t <;> simp [directedCost, hλ.ne', le_of_lt hλ]
+theorem unknown_leaf («λ» : ℝ) (hRatio : 0 < «λ») (s t : Bool) :
+    0 ≤ directedCost «λ» s t ∧ (directedCost «λ» s t = 0 ↔ s = t) := by
+  cases s <;> cases t <;> simp [directedCost, hRatio.ne', le_of_lt hRatio]
 
 theorem boundary_expansion (θ : ℝ) (s t : Bool) :
     change s t = bit t + (1 - 2 * bit t) * bit s := by
@@ -42,17 +42,18 @@ theorem clamp_continuous : Continuous clamp := by
 
 theorem dp_lower (t : CoreTree) (θ : ℝ) (x : Labels t) :
     dp t θ (rootLabel t x) ≤ energy t x θ := by
-  induction t generalizing x with
+  induction t with
   | node a b n children ih =>
     rcases x with ⟨s, xs⟩
     simp only [dp, rootLabel, energy]
-    apply add_le_add_left
+    apply add_le_add_right
     apply Finset.sum_le_sum
     intro i hi
     have hc := ih i (xs i)
+    change _ ≤ energy (children i) (xs i) θ + change s (rootLabel (children i) (xs i))
     cases h : rootLabel (children i) (xs i)
-    · exact (min_le_left _ _).trans (add_le_add_right (by simpa [h] using hc) _)
-    · exact (min_le_right _ _).trans (add_le_add_right (by simpa [h] using hc) _)
+    · exact (min_le_left _ _).trans (add_le_add_left (by simpa [h] using hc) _)
+    · exact (min_le_right _ _).trans (add_le_add_left (by simpa [h] using hc) _)
 
 theorem dp_attained (t : CoreTree) (θ : ℝ) (s : Bool) :
     ∃ x : Labels t, rootLabel t x = s ∧ energy t x θ = dp t θ s := by
@@ -145,7 +146,7 @@ theorem message_continuous (t : CoreTree) : Continuous (message t) := by
     change Continuous (fun θ : ℝ => a + b * θ +
       ∑ i : Fin n, clamp (message (children i) θ))
     exact (continuous_const.add (continuous_const.mul continuous_id)).add
-      (continuous_finsetSum _ (fun i hi => clamp_continuous.comp (ih i)))
+      (continuous_finsetSum Finset.univ (fun i _ => clamp_continuous.comp (ih i)))
 
 theorem state_availability_monotone (t : CoreTree) (ht : Nonnegative t)
     (θ φ : ℝ) (hθφ : θ ≤ φ) :

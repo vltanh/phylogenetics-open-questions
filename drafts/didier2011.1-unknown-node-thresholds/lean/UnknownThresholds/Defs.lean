@@ -7,8 +7,8 @@ def bit (s : Bool) : ℝ := if s then 1 else 0
 
 def change (s t : Bool) : ℝ := if s = t then 0 else 1
 
-def directedCost (λ : ℝ) (s t : Bool) : ℝ :=
-  if s = t then 0 else if s then λ else 1
+def directedCost («λ» : ℝ) (s t : Bool) : ℝ :=
+  if s = t then 0 else if s then «λ» else 1
 
 def normalizedCost (θ : ℝ) (s t : Bool) : ℝ :=
   change s t + θ * (bit s - bit t)
@@ -87,8 +87,8 @@ def edgeCoefficient (unknown fixed : V → Bool) (θ : ℝ) (e : V × V) (v : V)
 def edgeInternal (unknown x : V → Bool) (e : V × V) : ℝ :=
   if unknown e.1 && unknown e.2 then change (x e.1) (x e.2) else 0
 
-def originalEnergy (E : Finset (V × V)) (λ : ℝ) (x : V → Bool) : ℝ :=
-  ∑ e ∈ E, directedCost λ (x e.1) (x e.2)
+def originalEnergy (E : Finset (V × V)) («λ» : ℝ) (x : V → Bool) : ℝ :=
+  ∑ e ∈ E, directedCost «λ» (x e.1) (x e.2)
 
 def kernelEnergy (E : Finset (V × V)) (unknown fixed : V → Bool)
     (θ : ℝ) (x : V → Bool) : ℝ :=
@@ -97,9 +97,9 @@ def kernelEnergy (E : Finset (V × V)) (unknown fixed : V → Bool)
   (∑ e ∈ E, edgeInternal unknown x e)
 
 def OriginalOptimal (E : Finset (V × V)) (unknown fixed : V → Bool)
-    (λ : ℝ) (x : V → Bool) : Prop :=
+    («λ» : ℝ) (x : V → Bool) : Prop :=
   Valid unknown fixed x ∧
-  ∀ y : V → Bool, Valid unknown fixed y → originalEnergy E λ x ≤ originalEnergy E λ y
+  ∀ y : V → Bool, Valid unknown fixed y → originalEnergy E «λ» x ≤ originalEnergy E «λ» y
 
 def KernelOptimal (E : Finset (V × V)) (unknown fixed : V → Bool)
     (θ : ℝ) (x : V → Bool) : Prop :=

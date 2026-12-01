@@ -5,28 +5,28 @@ namespace UnknownThresholds
 /-- Deleting an unknown leaf preserves precisely the optima of the remaining problem;
     its state in every optimum equals the parent's state. -/
 theorem pendant_optimal_iff {α : Type*} (base : α → ℝ) (parent : α → Bool)
-    (x : α) (s : Bool) (λ : ℝ) (hλ : 0 < λ) :
-    (∀ y t, base x + directedCost λ (parent x) s ≤
-      base y + directedCost λ (parent y) t) ↔
+    (x : α) (s : Bool) («λ» : ℝ) (hRatio : 0 < «λ») :
+    (∀ y t, base x + directedCost «λ» (parent x) s ≤
+      base y + directedCost «λ» (parent y) t) ↔
       (∀ y, base x ≤ base y) ∧ s = parent x := by
   constructor
   · intro h
-    have hnonneg := (unknown_leaf λ hλ (parent x) s).1
+    have hnonneg := (unknown_leaf «λ» hRatio (parent x) s).1
     have hself := h x (parent x)
-    have hzero : directedCost λ (parent x) s = 0 := by
-      have hsame : directedCost λ (parent x) (parent x) = 0 := by simp [directedCost]
+    have hzero : directedCost «λ» (parent x) s = 0 := by
+      have hsame : directedCost «λ» (parent x) (parent x) = 0 := by simp [directedCost]
       rw [hsame] at hself
       linarith
-    have hs : s = parent x := ((unknown_leaf λ hλ (parent x) s).2.mp hzero).symm
+    have hs : s = parent x := ((unknown_leaf «λ» hRatio (parent x) s).2.mp hzero).symm
     refine ⟨?_, hs⟩
     intro y
     have hy := h y (parent y)
     simpa [hs, directedCost] using hy
   · rintro ⟨hbase, rfl⟩
     intro y t
-    have hnonneg := (unknown_leaf λ hλ (parent y) t).1
+    have hnonneg := (unknown_leaf «λ» hRatio (parent y) t).1
     have hb := hbase y
-    have hself : directedCost λ (parent x) (parent x) = 0 := by simp [directedCost]
+    have hself : directedCost «λ» (parent x) (parent x) = 0 := by simp [directedCost]
     rw [hself]
     linarith
 
@@ -77,43 +77,43 @@ theorem normalized_kernel (E : Finset (V × V)) (unknown fixed x : V → Bool) (
   exact (Finset.sum_mul _ _ _).symm
 
 theorem original_kernel_scale (E : Finset (V × V)) (unknown fixed x : V → Bool)
-    (λ : ℝ) (hλ : 0 < λ) :
-    (1 + λ) * kernelEnergy E unknown fixed ((λ-1)/(λ+1)) x =
-      2 * originalEnergy E λ (fill unknown fixed x) := by
+    («λ» : ℝ) (hRatio : 0 < «λ») :
+    (1 + «λ») * kernelEnergy E unknown fixed ((«λ»-1)/(«λ»+1)) x =
+      2 * originalEnergy E «λ» (fill unknown fixed x) := by
   rw [← normalized_kernel, originalEnergy, Finset.mul_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro e he
-  exact normalized_edge λ hλ _ _
+  exact normalized_edge «λ» hRatio _ _
 
 theorem kernel_optimal_iff (E : Finset (V × V)) (unknown fixed x : V → Bool)
-    (λ : ℝ) (hλ : 0 < λ) :
-    KernelOptimal E unknown fixed ((λ-1)/(λ+1)) x ↔
-      OriginalOptimal E unknown fixed λ (fill unknown fixed x) := by
-  have hpos : 0 < 1+λ := by linarith
+    («λ» : ℝ) (hRatio : 0 < «λ») :
+    KernelOptimal E unknown fixed ((«λ»-1)/(«λ»+1)) x ↔
+      OriginalOptimal E unknown fixed «λ» (fill unknown fixed x) := by
+  have hpos : 0 < 1+«λ» := by linarith
   constructor
   · intro hx
     refine ⟨fill_valid unknown fixed x, ?_⟩
     intro y hy
     have h := mul_le_mul_of_nonneg_left (hx y) (le_of_lt hpos)
-    rw [original_kernel_scale E unknown fixed x λ hλ,
-      original_kernel_scale E unknown fixed y λ hλ, fill_of_valid unknown fixed y hy] at h
+    rw [original_kernel_scale E unknown fixed x «λ» hRatio,
+      original_kernel_scale E unknown fixed y «λ» hRatio, fill_of_valid unknown fixed y hy] at h
     linarith
   · rintro ⟨hvalid,hx⟩
     intro y
     have h := hx (fill unknown fixed y) (fill_valid unknown fixed y)
-    have heqx := original_kernel_scale E unknown fixed x λ hλ
-    have heqy := original_kernel_scale E unknown fixed y λ hλ
-    apply (mul_le_mul_left hpos).mp
+    have heqx := original_kernel_scale E unknown fixed x «λ» hRatio
+    have heqy := original_kernel_scale E unknown fixed y «λ» hRatio
+    apply (mul_le_mul_iff_right₀ hpos).mp
     rw [heqx, heqy]
     linarith
 
 /-- Every optimum of the original problem occurs in the kernel, with the same unknown labels. -/
 theorem original_optimal_lift (E : Finset (V × V)) (unknown fixed x : V → Bool)
-    (λ : ℝ) (hλ : 0 < λ) (hx : OriginalOptimal E unknown fixed λ x) :
-    ∃ y : V → Bool, KernelOptimal E unknown fixed ((λ-1)/(λ+1)) y ∧
+    («λ» : ℝ) (hRatio : 0 < «λ») (hx : OriginalOptimal E unknown fixed «λ» x) :
+    ∃ y : V → Bool, KernelOptimal E unknown fixed ((«λ»-1)/(«λ»+1)) y ∧
       fill unknown fixed y = x := by
   refine ⟨x, ?_, fill_of_valid unknown fixed x hx.1⟩
-  rw [kernel_optimal_iff E unknown fixed x λ hλ,
+  rw [kernel_optimal_iff E unknown fixed x «λ» hRatio,
     fill_of_valid unknown fixed x hx.1]
   exact hx
 

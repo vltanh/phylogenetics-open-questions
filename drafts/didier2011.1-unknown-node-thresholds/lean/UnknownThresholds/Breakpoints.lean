@@ -19,6 +19,7 @@ theorem affineOff_add {f g : ℝ → ℝ} {K L : Finset ℝ}
   obtain ⟨c,d,hg'⟩ := hg l r hlr (fun z hz => hKL z (Finset.mem_union_right K hz))
   refine ⟨a+c,b+d,?_⟩
   intro x hx hy
+  change f x + g x = _
   rw [hf' x hx hy, hg' x hx hy]
   ring
 
@@ -59,6 +60,7 @@ theorem cap_certificate (f : ℝ → ℝ) (hf : Monotone f) (hc : Continuous f)
       refine ⟨a,b,?_⟩
       intro x hx hy
       have hfx : f x ≤ c := by simpa [hz] using hf (hy.trans hr)
+      change min c (f x) = _
       rw [min_eq_right hfx, hab x hx hy]
     · have hzl : z ≤ l := by
         by_contra h
@@ -112,6 +114,7 @@ theorem floor_certificate (f : ℝ → ℝ) (hf : Monotone f) (hc : Continuous f
       refine ⟨a,b,?_⟩
       intro x hx hy
       have hfx : c ≤ f x := by simpa [hz] using hf (hzl.trans hx)
+      change max c (f x) = _
       rw [max_eq_right hfx, hab x hx hy]
   · by_cases h0 : f 0 ≤ c
     · have hall : ∀ x : ℝ, f x ≤ c := by
@@ -164,7 +167,8 @@ theorem clipped_message_knots (t : CoreTree) (ht : Nonnegative t) :
           Finset.sum_le_sum (fun i hi => hcard i)
         _ = 2 * ∑ i : Fin n, count (children i) := (Finset.mul_sum _ _ _).symm
     obtain ⟨L,hL,hcardL⟩ := clamp_certificate _
-      (message_monotone _ ⟨hb,hchildren⟩) (message_continuous _) U hU
+      (message_monotone (.node a b n children) ⟨hb,hchildren⟩)
+      (message_continuous _) U hU
     refine ⟨L,hL,?_⟩
     simp only [count]
     omega

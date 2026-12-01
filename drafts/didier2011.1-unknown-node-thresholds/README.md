@@ -1,8 +1,10 @@
 # Didier 2011, question 1: unknown-node threshold complexity
 
-**Status: Claimed mathematical specialization; partial formal coverage.** The Lean files are source-reviewed proof drafts, without admissions or custom axioms in the proof development. They have **not** been compiled or checked by Lean's kernel, Comparator, or Nanoda.
+**Status: Claimed mathematical specialization with 15 locally verified Lean targets.** The formal targets cover the finite mathematical components of the algorithm.
 
 For a rooted unit-edge tree with **N total vertices and m unknown vertices**, this package gives an exact **O(N + m²) arithmetic** algorithm for every vertex's two binary-parsimony state-availability thresholds. Observations may occur at internal vertices; degrees are unbounded; unary vertices and flat zero intervals are handled. The cost is the number of 0→1 changes plus λ times the number of 1→0 changes, for every λ > 0.
+
+Didier’s own cursor-count analysis gives a separate bound of **O(N(m + 1))** for the published algorithm. The manuscript derives this bound from Section 4.4 and gives the O(N + m²) algorithm and implementation. [Didier (2011), Section 4.4](https://doi.org/10.1007/s11538-010-9574-8)
 
 ## What the literature already answers
 
@@ -57,10 +59,10 @@ python checks/thresholds.py checks/example.json
 
 The solver uses only Python's standard library and exact rational arithmetic. The audit additionally uses PyYAML and jsonschema when available to validate the included pinned v0.4 schema. The recorded checks passed on 6,597 tree/observation instances, 18,475 exact parameter cells, 28,641 normalization assignments, 2,504 piecewise-affine evaluations, and six large cases, including a 100,000-vertex star. A separate agent checked another 168 instances with 923 exact rational probes against direct minimization. Finite tests support the implementation; the unbounded argument is in the paper.
 
-The Lean project pins `leanprover/lean4:v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, matching the reference layout. No compilation was requested or performed. Optional future validation commands are in PALOMAR.md.
+The pinned Lean build and default-kernel Comparator accepted all 15 targets. The axiom audit checked 156 declarations and found only `propext`, `Classical.choice` and `Quot.sound`. [Verification commands](PALOMAR.md)
 
 ## Remaining work
 
-Independent mathematical review and Lean elaboration remain outstanding. The principal formal gap is the graph/traversal/list refinement described above. The stronger handwritten O(N + m log m) checkpoint still needs implementation, formalization, and independent review. No result about λ = 0, λ = ∞ as actual input values, arbitrary edge weights, or more than two states is asserted.
+NanoDa replay and independent mathematical review remain outstanding. The principal formal gap is the graph, traversal and list refinement described above. The stronger handwritten O(N + m log m) checkpoint still needs implementation, formalization and independent review.
 
 AI agents wrote and cross-reviewed this draft. No human line-by-line review or endorsement by the cited authors is asserted.

@@ -54,8 +54,7 @@ def main():
     result={'static_interface':'passed','targets':len(ch),'proof_source_files':len(files),
       'proof_admissions':0,'custom_axiom_declarations':0,'challenge_placeholders':len(ch),
       'definition_copy':'exact','theorem_headers':'exact','schema':schema_status,
-      'lean_compilation':'not performed','kernel_verification':'not performed',
-      'comparator':'not performed','nanoda':'not performed'}
+      'runs_lean':False}
     print(json.dumps(result,indent=2))
     return result
 

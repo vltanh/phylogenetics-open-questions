@@ -9,8 +9,8 @@ def bit (s : Bool) : ℝ := if s then 1 else 0
 
 def change (s t : Bool) : ℝ := if s = t then 0 else 1
 
-def directedCost (λ : ℝ) (s t : Bool) : ℝ :=
-  if s = t then 0 else if s then λ else 1
+def directedCost («λ» : ℝ) (s t : Bool) : ℝ :=
+  if s = t then 0 else if s then «λ» else 1
 
 def normalizedCost (θ : ℝ) (s t : Bool) : ℝ :=
   change s t + θ * (bit s - bit t)
@@ -89,8 +89,8 @@ def edgeCoefficient (unknown fixed : V → Bool) (θ : ℝ) (e : V × V) (v : V)
 def edgeInternal (unknown x : V → Bool) (e : V × V) : ℝ :=
   if unknown e.1 && unknown e.2 then change (x e.1) (x e.2) else 0
 
-def originalEnergy (E : Finset (V × V)) (λ : ℝ) (x : V → Bool) : ℝ :=
-  ∑ e ∈ E, directedCost λ (x e.1) (x e.2)
+def originalEnergy (E : Finset (V × V)) («λ» : ℝ) (x : V → Bool) : ℝ :=
+  ∑ e ∈ E, directedCost «λ» (x e.1) (x e.2)
 
 def kernelEnergy (E : Finset (V × V)) (unknown fixed : V → Bool)
     (θ : ℝ) (x : V → Bool) : ℝ :=
@@ -99,9 +99,9 @@ def kernelEnergy (E : Finset (V × V)) (unknown fixed : V → Bool)
   (∑ e ∈ E, edgeInternal unknown x e)
 
 def OriginalOptimal (E : Finset (V × V)) (unknown fixed : V → Bool)
-    (λ : ℝ) (x : V → Bool) : Prop :=
+    («λ» : ℝ) (x : V → Bool) : Prop :=
   Valid unknown fixed x ∧
-  ∀ y : V → Bool, Valid unknown fixed y → originalEnergy E λ x ≤ originalEnergy E λ y
+  ∀ y : V → Bool, Valid unknown fixed y → originalEnergy E «λ» x ≤ originalEnergy E «λ» y
 
 def KernelOptimal (E : Finset (V × V)) (unknown fixed : V → Bool)
     (θ : ℝ) (x : V → Bool) : Prop :=
@@ -117,15 +117,15 @@ namespace UnknownThresholdsChallenge
 open UnknownThresholds
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-theorem normalized_edge (λ : ℝ) (hλ : 0 < λ) (s t : Bool) :
-    (1 + λ) * normalizedCost ((λ - 1) / (λ + 1)) s t =
-      2 * directedCost λ s t := by
+theorem normalized_edge («λ» : ℝ) (hRatio : 0 < «λ») (s t : Bool) :
+    (1 + «λ») * normalizedCost ((«λ» - 1) / («λ» + 1)) s t =
+      2 * directedCost «λ» s t := by
   sorry
 
 theorem pendant_optimal_iff {α : Type*} (base : α → ℝ) (parent : α → Bool)
-    (x : α) (s : Bool) (λ : ℝ) (hλ : 0 < λ) :
-    (∀ y t, base x + directedCost λ (parent x) s ≤
-      base y + directedCost λ (parent y) t) ↔
+    (x : α) (s : Bool) («λ» : ℝ) (hRatio : 0 < «λ») :
+    (∀ y t, base x + directedCost «λ» (parent x) s ≤
+      base y + directedCost «λ» (parent y) t) ↔
       (∀ y, base x ≤ base y) ∧ s = parent x := by
   sorry
 
@@ -135,14 +135,14 @@ theorem normalized_kernel (E : Finset (V × V)) (unknown fixed x : V → Bool) (
   sorry
 
 theorem kernel_optimal_iff (E : Finset (V × V)) (unknown fixed x : V → Bool)
-    (λ : ℝ) (hλ : 0 < λ) :
-    KernelOptimal E unknown fixed ((λ-1)/(λ+1)) x ↔
-      OriginalOptimal E unknown fixed λ (fill unknown fixed x) := by
+    («λ» : ℝ) (hRatio : 0 < «λ») :
+    KernelOptimal E unknown fixed ((«λ»-1)/(«λ»+1)) x ↔
+      OriginalOptimal E unknown fixed «λ» (fill unknown fixed x) := by
   sorry
 
 theorem original_optimal_lift (E : Finset (V × V)) (unknown fixed x : V → Bool)
-    (λ : ℝ) (hλ : 0 < λ) (hx : OriginalOptimal E unknown fixed λ x) :
-    ∃ y : V → Bool, KernelOptimal E unknown fixed ((λ-1)/(λ+1)) y ∧
+    («λ» : ℝ) (hRatio : 0 < «λ») (hx : OriginalOptimal E unknown fixed «λ» x) :
+    ∃ y : V → Bool, KernelOptimal E unknown fixed ((«λ»-1)/(«λ»+1)) y ∧
       fill unknown fixed y = x := by
   sorry
 

@@ -1,23 +1,23 @@
 import UnknownThresholds.Main
 
-/-! Source-reviewed proof draft; no Lean elaboration or kernel run has been performed. -/
+/-! Solution proofs for the independent theorem interface. -/
 
 namespace UnknownThresholdsChallenge
 
 open UnknownThresholds
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-theorem normalized_edge (λ : ℝ) (hλ : 0 < λ) (s t : Bool) :
-    (1 + λ) * normalizedCost ((λ - 1) / (λ + 1)) s t =
-      2 * directedCost λ s t := by
-  exact UnknownThresholds.normalized_edge λ hλ s t
+theorem normalized_edge («λ» : ℝ) (hRatio : 0 < «λ») (s t : Bool) :
+    (1 + «λ») * normalizedCost ((«λ» - 1) / («λ» + 1)) s t =
+      2 * directedCost «λ» s t := by
+  exact UnknownThresholds.normalized_edge «λ» hRatio s t
 
 theorem pendant_optimal_iff {α : Type*} (base : α → ℝ) (parent : α → Bool)
-    (x : α) (s : Bool) (λ : ℝ) (hλ : 0 < λ) :
-    (∀ y t, base x + directedCost λ (parent x) s ≤
-      base y + directedCost λ (parent y) t) ↔
+    (x : α) (s : Bool) («λ» : ℝ) (hRatio : 0 < «λ») :
+    (∀ y t, base x + directedCost «λ» (parent x) s ≤
+      base y + directedCost «λ» (parent y) t) ↔
       (∀ y, base x ≤ base y) ∧ s = parent x := by
-  exact UnknownThresholds.pendant_optimal_iff base parent x s λ hλ
+  exact UnknownThresholds.pendant_optimal_iff base parent x s «λ» hRatio
 
 theorem normalized_kernel (E : Finset (V × V)) (unknown fixed x : V → Bool) (θ : ℝ) :
     (∑ e ∈ E, normalizedCost θ (fill unknown fixed x e.1) (fill unknown fixed x e.2)) =
@@ -25,16 +25,16 @@ theorem normalized_kernel (E : Finset (V × V)) (unknown fixed x : V → Bool) (
   exact UnknownThresholds.normalized_kernel E unknown fixed x θ
 
 theorem kernel_optimal_iff (E : Finset (V × V)) (unknown fixed x : V → Bool)
-    (λ : ℝ) (hλ : 0 < λ) :
-    KernelOptimal E unknown fixed ((λ-1)/(λ+1)) x ↔
-      OriginalOptimal E unknown fixed λ (fill unknown fixed x) := by
-  exact UnknownThresholds.kernel_optimal_iff E unknown fixed x λ hλ
+    («λ» : ℝ) (hRatio : 0 < «λ») :
+    KernelOptimal E unknown fixed ((«λ»-1)/(«λ»+1)) x ↔
+      OriginalOptimal E unknown fixed «λ» (fill unknown fixed x) := by
+  exact UnknownThresholds.kernel_optimal_iff E unknown fixed x «λ» hRatio
 
 theorem original_optimal_lift (E : Finset (V × V)) (unknown fixed x : V → Bool)
-    (λ : ℝ) (hλ : 0 < λ) (hx : OriginalOptimal E unknown fixed λ x) :
-    ∃ y : V → Bool, KernelOptimal E unknown fixed ((λ-1)/(λ+1)) y ∧
+    («λ» : ℝ) (hRatio : 0 < «λ») (hx : OriginalOptimal E unknown fixed «λ» x) :
+    ∃ y : V → Bool, KernelOptimal E unknown fixed ((«λ»-1)/(«λ»+1)) y ∧
       fill unknown fixed y = x := by
-  exact UnknownThresholds.original_optimal_lift E unknown fixed x λ hλ hx
+  exact UnknownThresholds.original_optimal_lift E unknown fixed x «λ» hRatio hx
 
 theorem dp_lower (t : CoreTree) (θ : ℝ) (x : Labels t) :
     dp t θ (rootLabel t x) ≤ energy t x θ := by
