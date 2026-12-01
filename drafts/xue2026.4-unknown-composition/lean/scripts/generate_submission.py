@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFINITION_MODULES = ["Defs", "NoInsertionDefs"]
+DEFINITION_MODULES = ["Defs"]
 TARGETS = [
     ("Jet", "family_backward_identity", "birth μ ν β c d r z hden"),
     ("Jet", "family_initial", "r z"),

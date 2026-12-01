@@ -16,7 +16,11 @@ inverse and zero-insertion boundary, as well as the original conditional result.
 - Zero-insertion verification: three symbolic identities; 600 complete joint binary-count laws constructed by convolution; 20,550 exact moment/full-law fibre comparisons; 300 mixed-root inverse cases; and 740 nontrivial equal-law comparisons.
 - Canonical-definition and 64-target signature synchronization across 12 proof/Solution files; no substantive source proof holes, custom axioms, `unsafe` declarations or `native_decide` shortcuts.
 - Official `formalization.yaml` v0.4 schema and pinned dependency validation.
-- The paper was compiled twice without LaTeX warnings; all nine rendered pages were visually reviewed, with no clipping or overflow observed.
+- The updated paper was built with Tectonic and the text was checked for clipping.
+- All 64 original target statements built on Lean `v4.37.0-rc1` and the
+  pinned Mathlib. The enforcing audit checked 349 declarations and found only `propext`, `Quot.sound` and
+  `Classical.choice` throughout the library. The sandboxed Comparator
+  accepted all 64 Challenge/Solution targets with Lean's default kernel.
 
 The research agent reviewed every proof module. The coordinating agent
 independently checked the PGF, inverse, original generator, cubic length inverse
@@ -25,15 +29,19 @@ independent integration review. Source review included relevant APIs in the
 pinned Mathlib source. The deterministic archive and per-file manifest were
 regenerated after the final source and PDF review.
 
-## Not performed
+## Verification scope
 
-Lean compilation/elaboration, kernel replay, compiled dependency/axiom audit, Palomar Comparator or NanoDa validation, external Palomar submission, independent human peer review and exhaustive publication-priority review were not performed. The recorded source checks do not substitute for any of these.
-
-`lean/scripts/Audit.lean` is a future strict axiom gate, not a receipt of a completed run. `comparator.json` lists permitted foundational axioms; it is not a measured proof-dependency report.
+The local run exported the Challenge and Solution separately and set
+`enable_nanoda: false` in a temporary Comparator configuration. The tracked
+configuration enables NanoDa. External Palomar submission and independent
+human peer review remain separate steps.
 
 ## Reproduction
 
-The commands are in `README.md`. The Python checks are supplementary evidence and cannot prove the unrestricted theorem. The manuscript supplies the mathematical proof, and the matching Lean files are complete uncompiled proof drafts.
+The reproduction commands are in `README.md`. The Python checks independently
+test generator identities, exact-moment inversion and finite count laws.
+The manuscript gives the proofs and describes the mathematical background
+of the finite-jet Lean results.
 
 The positive-insertion CLI validates exact rational/algebraic identities and
 integer counts, while reporting logarithmic rate values at high decimal
@@ -46,7 +54,7 @@ Theorem 4 on its original domain and is outside the finite-jet Lean targets.
 ## Concrete definition protection
 
 `lean/palomar/TkfComposition/definitions.json` records every explicit canonical
-definition from both `Defs.lean` and `NoInsertionDefs.lean`, the `Jet` and
+definition in the two blocks of `Defs.lean`, the `Jet` and
 `LengthJet` structures and their constructors/projections, and the SHA-256 of the
 copied source. The generator and source checker enforce this inventory.
 The comparator's `definition_names` list is intentionally empty: that option

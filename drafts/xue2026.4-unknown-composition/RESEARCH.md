@@ -41,7 +41,7 @@ The literal binary unknown-composition population problem is resolved by the dra
 - identifiability or consistency from a single increasingly long sequence;
 - ancestral symbol order from one-mer counts.
 
-The principal practical next step is constrained moment fitting with uncertainty estimates. Kernel checking and external mathematical review are the validation gates for the present result.
+The principal practical next step is constrained moment fitting with uncertainty estimates. The pinned build and default-kernel verification are recorded in [VERIFICATION.md](VERIFICATION.md).
 
 ## Continuation: removing known indel inputs
 

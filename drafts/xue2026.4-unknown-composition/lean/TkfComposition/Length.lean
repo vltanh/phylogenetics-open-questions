@@ -42,10 +42,12 @@ theorem root_length_jet_moments (M : ℕ) (β c : ℝ) :
         simp only [meanLength, Nat.cast_add, Nat.cast_one, Nat.cast_succ]
         ring
       constructor
-      · rw [ha.1, hf.2.1, hnn]
+      · change (LengthJet.mul (LengthJet.family β c) (rootLengthJet β c M)).second = _
+        rw [ha.1, hf.2.1, hnn]
         simp only [secondLength, Nat.cast_add, Nat.cast_one, Nat.cast_succ]
         ring
-      · rw [ha.2, hf.2.2, hnnn]
+      · change (LengthJet.mul (LengthJet.family β c) (rootLengthJet β c M)).third = _
+        rw [ha.2, hf.2.2, hnnn]
         simp only [thirdLength, Nat.cast_add, Nat.cast_one, Nat.cast_succ]
         ring
 

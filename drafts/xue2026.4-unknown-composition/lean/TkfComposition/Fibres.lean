@@ -66,9 +66,9 @@ theorem scalar_fibres {M β c a b p q d e : ℝ}
       exact ⟨rfl, hab, Or.inl hde⟩
   · rintro ⟨rfl, rfl, hde | hs⟩
     · rw [hde]
-    · rcases hs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · rw [(silent_observable M β c d).1, (silent_observable M β c e).1]
-      · rw [(silent_observable M β c d).2, (silent_observable M β c e).2]
+    · rcases hs with ⟨hp, ha0⟩ | ⟨hp, haM⟩
+      · rw [hp, ha0, (silent_observable M β c d).1, (silent_observable M β c e).1]
+      · rw [hp, haM, (silent_observable M β c d).2, (silent_observable M β c e).2]
 
 theorem alphabet_fibres {α : Type*} {M β c d e : ℝ} {p q a b : α → ℝ}
     (hM : 0 < M) (hβ : 0 < β) (hc : 0 < c)
@@ -97,7 +97,9 @@ theorem no_insertion_collision (M : ℕ) (β s w : ℝ) :
       projectedPgf 0 M β 0 (1 / 3) (β / 4) s w := by
   have hu : slopeZero β 0 (1 / 2) (β / 2) =
       slopeZero β 0 (1 / 3) (β / 4) := by unfold slopeZero h; ring
-  simp [projectedPgf, denominator, hu]
+  unfold projectedPgf
+  rw [hu]
+  simp [denominator]
 
 theorem first_moment_collision (M β c : ℝ) :
     meanCount M 0 β c (1 / 2) (β / 4) =

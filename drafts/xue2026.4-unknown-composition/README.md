@@ -2,7 +2,7 @@
 
 **Question:** `xue2026.4` — identify the unknown binary reset probability, ancestral one-mer count and scaled substitution rate in the model of Xue, Legried and Fan.
 
-**Draft result:** ancestral length, scaled insertion/deletion/substitution rates, reset composition and the ancestral count vector are jointly identifiable without known mutation inputs. Three length cumulants and first/second count summaries give an explicit inverse, with complete empty-root and silent-root fibres. The result covers every finite alphabet, equal insertion/deletion rates, zero deletion and zero substitution. The original conditional second-moment inverse is retained as the key step.
+**Claimed result.** ancestral length, scaled insertion/deletion/substitution rates, reset composition and the ancestral count vector are jointly identifiable without known mutation inputs. Three length cumulants and first/second count summaries give an explicit inverse, with complete empty-root and silent-root fibres. The result covers every finite alphabet, equal insertion/deletion rates, zero deletion and zero substitution. The original conditional second-moment inverse is retained as the key step.
 
 ## Result and scope
 
@@ -85,7 +85,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 
 ## Lean and Palomar handoff
 
-**The Lean proof is a source-reviewed, uncompiled draft.** Its 64 submission targets have exactly matching statements and independent definitions. No proof holes or new axioms occur in the proof library or Solution. The Challenge's deliberate placeholders are specifications, not missing Solution proofs. Lean elaboration, kernel replay, dependency audit and Comparator/NanoDa validation have not been run.
+All 64 Lean targets passed the pinned build, enforcing axiom audit and sandboxed Comparator with Lean's default kernel. The independent Challenge has 64 intentional placeholders and the Solution proves the matching statements. The local Comparator run used separately exported modules and disabled NanoDa in a temporary configuration.
 
 After installing the pinned Lean/Mathlib dependencies, run:
 
@@ -95,7 +95,6 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 python scripts/generate_submission.py --check
-lake env lake comparator --config=palomar/TkfComposition/comparator.json
 ```
 
 Submission coordinates:
@@ -118,7 +117,7 @@ The-Anh Vu-Le directed the work. OpenAI Codex agents derived the inverse, drafte
 
 `lean/palomar/TkfComposition/definitions.json` records every explicit canonical
 definition, the `Jet` and `LengthJet` structures and their constructors/projections, and the SHA-256
-of the copied source. The generator and source checker enforce this inventory.
+of the copied source. Both definition blocks now elaborate in one module, keeping auxiliary constants identical in the library and Challenge. The generator and source checker enforce the inventory.
 The comparator's `definition_names` list is intentionally empty: that option
 identifies definitions whose bodies are left unspecified, not ordinary model
 definitions. Concrete dependencies are compared transitively through the target

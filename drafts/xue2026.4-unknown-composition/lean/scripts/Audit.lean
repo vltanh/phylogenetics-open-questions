@@ -1,20 +1,18 @@
-module
+import Lean.Elab.Command
+import TkfComposition.Defs
+import TkfComposition.Moments
+import TkfComposition.Inverse
+import TkfComposition.Jet
+import TkfComposition.Fibres
+import TkfComposition.Alphabet
+import TkfComposition.Length
+import TkfComposition.Joint
+import TkfComposition.NoInsertionDefs
+import TkfComposition.NoInsertion
+import TkfComposition.Main
+import TkfComposition.Solution
 
-public meta import Lean.Elab.Command
-import all TkfComposition.Defs
-import all TkfComposition.Moments
-import all TkfComposition.Inverse
-import all TkfComposition.Jet
-import all TkfComposition.Fibres
-import all TkfComposition.Alphabet
-import all TkfComposition.Length
-import all TkfComposition.Joint
-import all TkfComposition.NoInsertionDefs
-import all TkfComposition.NoInsertion
-import all TkfComposition.Main
-import all TkfComposition.Solution
-
-/- Future compiled audit; this file has not been run for the uncompiled draft.
+/- Compiled dependency audit.
    Every library and Solution declaration is checked, including auxiliaries.
    The independent Challenge is deliberately not imported. -/
 

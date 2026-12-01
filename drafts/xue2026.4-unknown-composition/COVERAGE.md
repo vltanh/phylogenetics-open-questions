@@ -29,7 +29,7 @@ The probability background is the no-immortal-link branching process of the cite
 
 The source's binary PGF is cited background. The Lean algebra proves the result for a larger domain with real counts `0 ≤ a ≤ M`, positive `M,beta,c,d`, and probabilities in `[0,1]`. The root-list theorem specializes to actual natural counts. The new joint theorem identifies scaled rates and includes criticality, zero deletion and `nu=0`; arbitrary substitution matrices and long indels are excluded.
 
-The reference Python program, its arithmetic-operation count, stochastic-process construction, and ancestral-order interpretation are not claimed as extracted or kernel-verified executable semantics. They do not add an unproved numbered mathematical result to the paper. The Lean files and Solution contain complete proof scripts, but they have not been elaborated or checked by a kernel in this round.
+The reference Python program, its arithmetic-operation count, stochastic-process construction, and ancestral-order interpretation are not claimed as extracted or kernel-verified executable semantics. They do not add an unproved numbered mathematical result to the paper. All 64 Lean targets built with the pinned toolchain and passed a sandboxed Comparator run with the default Lean kernel.
 
 ## Joint extension and attribution
 

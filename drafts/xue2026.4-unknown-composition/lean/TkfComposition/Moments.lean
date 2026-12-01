@@ -74,7 +74,7 @@ theorem composition_error_bound {M β c : ℝ} (hM : 0 < M) (hβ : 0 < β)
   apply div_le_div_of_nonneg_right _ (le_of_lt (mul_pos (mul_pos hM hβ) hc))
   calc
     |cross' - cross + h β c * (mean' - mean)| ≤
-      |cross' - cross| + |h β c * (mean' - mean)| := abs_add _ _
+      |cross' - cross| + |h β c * (mean' - mean)| := abs_add_le _ _
     _ = |cross' - cross| + |h β c| * |mean' - mean| := by rw [abs_mul]
 
 end TkfComposition

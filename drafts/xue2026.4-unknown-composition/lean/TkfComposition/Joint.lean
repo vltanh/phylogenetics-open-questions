@@ -105,8 +105,9 @@ theorem joint_scaled_root_fibres {α : Type*} [Fintype α] [DecidableEq α]
       (fun i => (countSymbol i root : ℝ)) = (fun i => (countSymbol i root' : ℝ)) ∧
       (substitution = substitution' ∨ pointMass root.length p (fun i => (countSymbol i root : ℝ))) := by
   have hf := joint_root_fibres root root' hroot hroot'
-    (Real.exp_pos (birth - death)) (Real.exp_pos (birth' - death'))
-    (indel_c_pos hb) (indel_c_pos hb')
+    (show 0 < indelBeta birth death from Real.exp_pos _)
+    (show 0 < indelBeta birth' death' from Real.exp_pos _)
+    (indel_c_pos (death := death) hb) (indel_c_pos (death := death') hb')
     (Real.exp_pos (-(death + substitution))) (Real.exp_pos (-(death' + substitution'))) hp hq hsum
   constructor
   · intro ho

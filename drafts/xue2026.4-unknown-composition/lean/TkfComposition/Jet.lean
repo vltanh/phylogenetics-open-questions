@@ -113,7 +113,9 @@ theorem family_backward_identity (birth μ ν β c d r z : ℝ)
       ν * (meanFamilyPgf β c r - familyPgf β c d r z) +
       birth * familyPgf β c d r z * (meanFamilyPgf β c r - 1) := by
   unfold familyDerivative familyPgf meanFamilyPgf h
-  field_simp [hden]
+  generalize hD : 1 - c * (r - 1) = D at hden ⊢
+  field_simp [hden, pow_ne_zero 2 hden]
+  rw [← hD]
   ring
 
 theorem family_initial (r z : ℝ) : familyPgf 1 0 1 r z = z := by
