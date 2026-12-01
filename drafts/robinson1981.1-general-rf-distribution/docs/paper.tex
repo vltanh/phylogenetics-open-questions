@@ -12,7 +12,7 @@
 \newcommand{\SD}{\mathbin{\triangle}}
 \title{Exact Robinson--Foulds distributions for general taxon-labeled trees}
 \author{Research draft prepared for The-Anh Vu-Le\\
-\small AI-generated mathematics and source-reviewed Lean draft}
+\small AI-generated mathematics and Lean formalization}
 \date{29 November 2026}
 
 \begin{document}
@@ -36,10 +36,9 @@ evaluation accompany this draft.
 \paragraph{Result status: Claimed.}
 The mathematical argument is a complete proposed answer to catalogue question
 \texttt{robinson1981.1}. The arbitrary-resolution leaf-only recurrence is prior
-work, not a new result. The package makes the extension to the original model
-explicit and supplies a polynomial evaluator. The Lean sources have been reviewed
-but \emph{have not been compiled or kernel audited}. Section~\ref{sec:formal}
-states their exact interpretation boundary.
+work. The package extends it to the original model and supplies a polynomial
+evaluator. The pinned Lean build and local Comparator passed 13 targets.
+Section~\ref{sec:formal} states their formal scope.
 
 \section{The question and the existing answer for leaf-labeled trees}
 
@@ -48,7 +47,9 @@ the vertices of a finite unrooted tree. A label block may be empty only at a
 vertex of degree at least three. The one-vertex tree labeled by all of $X$ is
 also allowed. Each contraction merges the two endpoint label blocks; its inverse
 splits one vertex and its labels. Their concluding counting question asks for
-the number of trees at prescribed distances from a reference.
+the number of trees at prescribed distances from a reference. If the reference has
+$e$ edges and the distance-one sphere has size $c_1$, single contractions reach
+$e$ trees and single decontractions reach $c_1-e$ trees.
 
 Write $\GT_X$ for this space and $\PT_X$ for the smaller space in which every
 taxon occurs alone at a leaf and every other vertex is unlabeled and has degree
@@ -77,11 +78,14 @@ for RF distance, or the enumeration of unresolved phylogenetic trees.
 
 Choose an anchor taxon $\rho\in X$ and let $U=X\setminus\{\rho\}$. Represent a
 split by its nonempty side contained in $U$. Two such sides are compatible
-precisely when they are disjoint or one contains the other. Thus a general tree
-has a canonical representation as a laminar family of nonempty subsets of $U$.
-This is the usual split-system characterization of trees; the absence of a
-singleton split allows its taxon to occur at an internal or multiply labeled
-vertex. The empty family represents the one-vertex tree.
+precisely when they are disjoint or one contains the other. Rooting at the vertex carrying $\rho$ makes the oriented sides laminar.
+Conversely, given a laminar family, include $X$ as the root and give each other
+set its least strict superset as parent. Assign each taxon to its smallest
+containing set. The root carries $\rho$. An unlabeled nonroot vertex must
+have at least two children, since its set is nonempty and each child is a
+proper subset. The edge above a set induces that set's split. Uniqueness
+follows from Robinson and Foulds' split identification theorem~\cite{rf}.
+The empty family gives the one-vertex tree.
 
 For $n=|X|\geq3$ there are exactly $n$ distinct trivial splits:
 \[
@@ -176,8 +180,7 @@ The Hendy--Little--Penny recurrence, in this notation, gives
  z^{m-|R|}(1-z^2)^{|R|}
  \prod_{B\in\pi(H-R)}q_{2+w(B)}(z).
 \end{equation}
-This identity is a restatement of prior work, not a novelty claim. It also
-follows directly as follows. The number of target trees containing every split
+This identity also follows by counting refinements. The number of target trees containing every split
 in $R$, with target internal edges marked by $z$, is
 $z^{|R|}\prod_B q_{2+w(B)}(z)$: refine each contracted vertex independently.
 For a target with internal split set $S$, expand
@@ -291,13 +294,11 @@ performance guarantee.
 
 \section{Formal statements and the interpretation boundary}\label{sec:formal}
 
-The Lean draft uses actual finite laminar families for Theorem~\ref{thm:product}.
-Its product representation is proved, not assumed. The DP uses a recursively
-presented rooted weighted tree, a separate type of all $2^e$ cut choices, and a
-polynomial table in an open-weight marker. Its correctness compares that table
-with the independent cut specification; it is not equality between two copies
-of the same recurrence. Shared definitions are copied verbatim into a standalone
-Palomar Challenge that imports only Mathlib.
+The Lean formalization uses finite laminar families for Theorem~\ref{thm:product}.
+The dynamic program uses a recursively presented rooted weighted tree, a separate
+type of all $2^e$ cut choices, and a polynomial table in an open-weight marker.
+Its correctness equates the table result with the independent cut specification.
+The standalone Palomar Challenge imports Mathlib and copies the shared definitions.
 
 \begin{center}
 \begin{tabular}{p{0.39\linewidth}p{0.54\linewidth}}
@@ -317,14 +318,12 @@ Local polynomial bound & \texttt{star\_degree}\\
 
 The standard graph-to-split characterization, the classical leaf-insertion
 enumeration, and the Hendy--Little--Penny identification of the cut polynomial
-with the leaf-tree distance distribution are mathematical background used for
-interpretation. They are explained above and cited, but are not independently
-formalized as graph theorems in this package. The operation-count and bit-complexity
-analysis is also a paper argument based on the displayed table bounds, not a Lean
-cost-semantics theorem. Thus the draft does not claim a complete graph-level
-kernel verification of the final executable. There are no custom axioms or
-admitted proofs in the Solution or library; only the registered Challenge targets
-are intentionally left open. Compilation, Comparator and Nanoda remain unrun.
+with the leaf-tree distance distribution supply the mathematical interpretation.
+The manuscript establishes these graph bridges and the running-time bounds.
+Independent exact graph checks test the Python solver. Local Comparator replayed
+all 13 formal targets with the default Lean kernel. The measured dependencies are
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The local replay omitted NanoDa because it was unavailable.
 
 \begin{thebibliography}{9}
 \bibitem{rf} D. F. Robinson and L. R. Foulds.

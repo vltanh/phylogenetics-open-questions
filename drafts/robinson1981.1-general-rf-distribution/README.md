@@ -1,6 +1,6 @@
 # Exact RF distributions for the original general tree model
 
-**Result status: Claimed.** Question `robinson1981.1` is answered by a proposed exact polynomial algorithm for the full Robinson–Foulds (1981) tree class: arbitrary degrees, taxa at internal vertices, and several distinct taxa on one vertex. The paper and Lean drafts are source-reviewed; **Lean compilation and kernel verification were not run**.
+**Result status: Claimed.** Question `robinson1981.1` is answered by a proposed exact polynomial algorithm for the full Robinson–Foulds (1981) tree class: arbitrary degrees, taxa at internal vertices, and several distinct taxa on one vertex. The pinned Lean build and local Comparator passed all 13 split-space and dynamic-programming targets.
 
 The central characterization is
 
@@ -9,11 +9,11 @@ The central characterization is
 G_T(z)=(1+z)^{|X|}P_{\widehat T}(z),\quad |X|\ge3.
 \]
 
-Here `P` includes **all resolutions** of ordinary leaf-labeled trees, and the cube records which trivial splits are present. The product is an isometry for RF distance. The reference's internal taxon placement therefore contributes independent Hamming coordinates. For two taxa the correct exceptional polynomial is `1 + z`.
+Here `P` includes **all resolutions** of ordinary leaf-labeled trees, and the cube records which trivial splits are present. The product is an isometry for RF distance. The distribution depends on the reference’s nontrivial splits. The free trivial-split coordinates contribute the same binomial factor. For two taxa the polynomial is `1 + z`. If the sphere count at distance one is `c₁` and the reference has `e` edges, `e` neighbours come from a single contraction and `c₁ − e` from a single decontraction.
 
 ## Prior work and the actual contribution
 
-The nonbinary leaf-only counting subproblem was already answered by [Hendy, Little and Penny (1984)](https://doi.org/10.1137/0144075). [Steel (1988), Theorem 1](https://doi.org/10.1137/0401050) explicitly states the exact recurrence for both all-resolution and binary target spaces. This package does **not** claim that recurrence as new. The catalogue's existing literature summary omitted that all-resolution distinction.
+The nonbinary leaf-only counting subproblem was already answered by [Hendy, Little and Penny (1984)](https://doi.org/10.1137/0144075). [Steel (1988), Theorem 1](https://doi.org/10.1137/0401050) explicitly states the exact recurrence for both all-resolution and binary target spaces. The weighted evaluator here builds on that all-resolution recurrence.
 
 The proposed extension makes the original model's free trivial splits explicit and gives a practical dynamic program for its all-resolution distribution. Its conservative bound is **O(n⁵) integer arithmetic operations, O(n³) stored integers**, with polynomial bit complexity. No fixed maximum degree, fixed number of taxa, or binary reference assumption is used. The source audit and the distinction from prior algorithms are in [NOVELTY.md](NOVELTY.md).
 
@@ -21,11 +21,11 @@ The proposed extension makes the original model's free trivial splits explicit a
 
 | Deliverable | Location |
 |---|---|
-| Five-page paper with complete mathematical argument and cited background | [docs/paper.pdf](docs/paper.pdf), [docs/paper.tex](docs/paper.tex) |
+| Paper with complete mathematical argument and cited background | [docs/paper.pdf](docs/paper.pdf), [docs/paper.tex](docs/paper.tex) |
 | Exact solver, Python standard library only | [src/general_rf.py](src/general_rf.py) |
 | Input with both multiple and internal taxon labels | [examples/internal_labels.json](examples/internal_labels.json) |
 | Independent exhaustive checks and recorded results | [checks/verify.py](checks/verify.py), [checks/results.json](checks/results.json) |
-| Canonical split model, product theorem, and DP proof drafts | [lean/GeneralRF](lean/GeneralRF) |
+| Canonical split model, product theorem, and DP proofs | [lean/GeneralRF](lean/GeneralRF) |
 | Standalone Challenge, Solution, metadata, and Comparator config | [lean/palomar/GeneralRF](lean/palomar/GeneralRF) |
 | Reproducible submission bundle | [submission/GeneralRF-submission.zip](submission/GeneralRF-submission.zip) |
 
@@ -56,16 +56,12 @@ The evaluator processes children and remembers only the weight of the component 
 - Every general reference/target pair through five taxa, plus twelve references against all **15,104** six-taxon general trees.
 - Explicit two-taxon exception, multiple/internal labels, arbitrary degrees, and exact total counts.
 - An illustrative 80-taxon binary caterpillar completed in about **0.42 seconds**, returning 235 exact coefficients. Timings are environment-specific.
-- Shared Lean definitions and all 13 Challenge/Solution statement headers were compared. No admissions occur in the library or Solution.
+- Independent enumeration from literal graph operations matched all distance histograms through five taxa and twelve histograms on the 15,104 six-taxon tree classes.
+- The exact solver passed the 80-taxon caterpillar with a Python recursion limit of 64 after the traversal changed to iterative postorder.
+- Shared definitions and all 13 Challenge/Solution statement headers match. Local Comparator replayed all 13 Solution proofs through the default Lean kernel. Axiom inspection found only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Formalization boundary
 
 The Lean targets prove the canonical compatible-split product decomposition, its distance polynomial factor, the equality of the polynomial DP with an independently enumerated cut specification, and finite state/degree bounds. The Challenge imports only Mathlib, and its definitions match the library verbatim.
 
-The graph-to-split characterization, classical leaf-insertion enumeration, and Hendy–Little–Penny interpretation of the cut sum are cited mathematical background. They are **not independently formalized as graph theorems** here. Operational running time and bit complexity are paper arguments using the proved table bounds. The Python executable has independent tests, not a verified compiler connection to Lean.
-
-This is a complete **proof draft** for the listed formal targets, not a claim of a kernel-checked graph-level algorithm. Compilation, axiom audit, Comparator, and Nanoda remain unrun. See [submission/README.md](submission/README.md) for the exact pending commands. No Palomar submission or acceptance is claimed.
-
-## Remaining review work
-
-Compile the pinned Lean environment and resolve any elaboration/API issues before treating the formal targets as kernel-verified. A full graph-level formalization of the classical background could then remove the interpretation boundary. Faster convolution or a tighter arithmetic-operation bound is optional; the present polynomial result does not depend on those improvements.
+The manuscript supplies the graph-to-split characterization, classical leaf-insertion enumeration, and Hendy–Little–Penny interpretation of the cut sum. It also establishes operational running time and bit complexity using the Lean table bounds. Independent exact tests check the Python solver. Local Comparator used a temporary configuration with NanoDa disabled because it was unavailable. [Submission instructions](submission/README.md)

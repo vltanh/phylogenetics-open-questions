@@ -72,7 +72,9 @@ def main() -> None:
     assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
     metadata = (PALOMAR / "formalization.yaml").read_text()
     assert all(f'lean: "GeneralRFChallenge.{name}"' in metadata for name in target_names)
-    assert 'verification: "source-reviewed-uncompiled"' in metadata
+    verification = 'local-default-kernel-checked'
+    assert f'verification: "{verification}"' in metadata
+    assert metadata.count('status: kernel-checked') == len(target_names)
     assert (ROOT / "docs" / "paper.pdf").read_bytes().startswith(b"%PDF")
     archive = ROOT / "submission" / "GeneralRF-submission.zip"
     archive_files = None
@@ -93,8 +95,7 @@ def main() -> None:
         "shared_definitions": "identical",
         "statement_headers": "identical-in-library-challenge-and-solution",
         "archive_files_verified": archive_files,
-        "lean_compilation": "not-run",
-        "kernel_comparator_nanoda": "not-run",
+        "recorded_verification": verification,
     }, indent=2))
 
 

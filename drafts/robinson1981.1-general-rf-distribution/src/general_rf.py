@@ -124,12 +124,26 @@ def core_polynomial(weights: list[int], edges: list[tuple[int, int]], q: dict[in
             result = add(result, mul(p, q[b + 2]))
         return result
 
-    def visit(v: int, parent: int) -> dict[int, Poly]:
+    parents = {0: -1}
+    order = [0]
+    for v in order:
+        for u in neighbours[v]:
+            if u == parents[v]:
+                continue
+            if u in parents:
+                raise ValueError("the weighted core must be a tree")
+            parents[u] = v
+            order.append(u)
+    if len(order) != len(weights):
+        raise ValueError("the weighted core must be connected")
+
+    tables: dict[int, dict[int, Poly]] = {}
+    for v in reversed(order):
         states = {weights[v]: [1]}
         for u in neighbours[v]:
-            if u == parent:
+            if u == parents[v]:
                 continue
-            child = visit(u, v)
+            child = tables.pop(u)
             closed_child = close(child)
             nxt: dict[int, Poly] = {}
             for a, p in states.items():
@@ -141,9 +155,9 @@ def core_polynomial(weights: list[int], edges: list[tuple[int, int]], q: dict[in
                     term = shift(mul(p, r))
                     nxt[a + b] = add(nxt.get(a + b, [0]), term)
             states = nxt
-        return states
+        tables[v] = states
 
-    return close(visit(0, -1))
+    return close(tables[0])
 
 
 def distribution_from_splits(n: int, splits: set[int], *, general: bool = True) -> Poly:

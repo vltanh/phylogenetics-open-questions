@@ -9,7 +9,7 @@ namespace GeneralRF
 open scoped BigOperators
 open Finset Polynomial
 
-def closeAddHom (q : ℕ → Poly) : Table →+ Poly where
+noncomputable def closeAddHom (q : ℕ → Poly) : Table →+ Poly where
   toFun := closeTable q
   map_zero' := by simp [closeTable]
   map_add' P Q := by
@@ -75,16 +75,20 @@ theorem join_monomials (q : ℕ → Poly) (a b : ℕ) (P Q : Poly) :
 
 theorem cutTable_vertex (q : ℕ → Poly) (w : ℕ) :
     cutTable q (.vertex w) = monomial w 1 := by
-  simp [cutTable, Choices, openWeight, cutTerm]
+  unfold cutTable
+  change (∑ _ : Unit, monomial w (1 : Poly)) = monomial w 1
+  simp
 
 theorem cutTable_join (q : ℕ → Poly) (A B : Core) :
     cutTable q (.join A B) = joinTables q (cutTable q A) (cutTable q B) := by
   classical
-  conv_rhs =>
-    rw [cutTable, cutTable, join_sum_left]
-    simp_rw [join_sum_right, join_monomials]
-  simp [cutTable, Choices, Fintype.sum_prod_type, Fintype.sum_bool,
-    openWeight, cutTerm, Finset.sum_add_distrib, add_comm]
+  unfold cutTable
+  rw [join_sum_left]
+  simp_rw [join_sum_right, join_monomials]
+  change (∑ c : Bool × Choices A × Choices B,
+    monomial (openWeight (.join A B) c) (cutTerm q (.join A B) c)) = _
+  simp [Fintype.sum_prod_type, Fintype.sum_bool, openWeight, cutTerm,
+    Finset.sum_add_distrib, add_comm]
 
 /-- Grouping by open-component weight preserves the entire independent cut sum. -/
 theorem dynamic_eq_cutTable (q : ℕ → Poly) (T : Core) :
@@ -145,10 +149,12 @@ theorem dynamic_support_card_le (q : ℕ → Poly) (T : Core) :
 
 theorem choices_card (T : Core) : Fintype.card (Choices T) = 2 ^ T.edges := by
   induction T with
-  | vertex w => simp [Choices, Core.edges]
+  | vertex w =>
+    change Fintype.card Unit = 2 ^ 0
+    simp
   | join A B hA hB =>
-    simp only [Choices, Fintype.card_prod, Fintype.card_bool, hA, hB, Core.edges,
-      pow_add, pow_one]
+    change Fintype.card (Bool × Choices A × Choices B) = 2 ^ (A.edges + B.edges + 1)
+    simp only [Fintype.card_prod, Fintype.card_bool, hA, hB, pow_add, pow_one]
     ring
 
 theorem star_degree (w : ℕ) : (starPolynomial w).natDegree ≤ w - 1 := by
@@ -182,10 +188,8 @@ theorem cutTerm_degree (q : ℕ → Poly)
       calc
         ((X : Poly) * cutTerm q A a * cutTerm q B b).natDegree ≤
             1 + (cutTerm q A a).natDegree + (cutTerm q B b).natDegree := by
-          have h₁ := natDegree_mul_le ((X : Poly) * cutTerm q A a) (cutTerm q B b)
-          have h₂ := natDegree_mul_le (X : Poly) (cutTerm q A a)
-          simp only [natDegree_X] at h₂
-          omega
+          exact natDegree_mul_le_of_le
+            (natDegree_mul_le_of_le (le_of_eq natDegree_X) le_rfl) le_rfl
         _ ≤ A.mass + B.mass + (A.edges + B.edges + 1) -
             (openWeight A a + openWeight B b) := by omega
     | true =>
@@ -197,12 +201,8 @@ theorem cutTerm_degree (q : ℕ → Poly)
             q (openWeight B b)).natDegree ≤
             2 + (cutTerm q A a).natDegree + (cutTerm q B b).natDegree +
               (q (openWeight B b)).natDegree := by
-          have h₁ := natDegree_mul_le
-            ((1 - (X : Poly) ^ 2) * cutTerm q A a * cutTerm q B b) (q (openWeight B b))
-          have h₂ := natDegree_mul_le
-            ((1 - (X : Poly) ^ 2) * cutTerm q A a) (cutTerm q B b)
-          have h₃ := natDegree_mul_le (1 - (X : Poly) ^ 2) (cutTerm q A a)
-          omega
+          exact natDegree_mul_le_of_le
+            (natDegree_mul_le_of_le (natDegree_mul_le_of_le hz le_rfl) le_rfl) le_rfl
         _ ≤ A.mass + B.mass + (A.edges + B.edges + 1) - openWeight A a := by omega
 
 /-- Each stored polynomial has linearly many coefficient positions. -/
@@ -215,7 +215,7 @@ theorem dynamic_coefficient_degree (q : ℕ → Poly)
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro c _
   by_cases hc : openWeight T c = w
-  · simp only [coeff_monomial_apply, hc, if_true]
+  · simp only [coeff_monomial_apply, hc, ite_true]
     exact (cutTerm_degree q hq T hT c).trans (Nat.sub_le _ _)
   · simp [coeff_monomial_apply, hc]
 
@@ -227,7 +227,7 @@ theorem dynamic_polynomial_degree (q : ℕ → Poly)
   rw [dynamic_eq_cutPolynomial, cutPolynomial]
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro c _
-  have h₁ := natDegree_mul_le (cutTerm q T c) (q (openWeight T c))
+  have h₁ := natDegree_mul_le (p := cutTerm q T c) (q := q (openWeight T c))
   have h₂ := cutTerm_degree q hq T hT c
   have hp := openWeight_pos T hT c
   have hw := openWeight_le_mass T c

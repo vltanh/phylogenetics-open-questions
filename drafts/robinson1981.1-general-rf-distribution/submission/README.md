@@ -1,6 +1,6 @@
 # Palomar submission package
 
-**Claimed result; source-reviewed Lean draft, uncompiled.** This archive contains the paper, exact implementation, independent checks, pinned Lean project, standalone Challenge, Solution, metadata and Comparator configuration. It follows the repository's `fischer2025-perfect.3-fixing-taxon-extremum` layout. No external submission has been made.
+**Claimed result with 13 locally kernel-checked Lean targets.** This archive contains the paper, exact implementation, independent checks, pinned Lean project, standalone Challenge, Solution, metadata and Comparator configuration. It follows the repository's `fischer2025-perfect.3-fixing-taxon-extremum` layout. No external submission has been made.
 
 ## Reproduce the bundle
 
@@ -27,9 +27,9 @@ The builder fixes archive timestamps, permissions and entry order. Rebuilding wi
 
 The Challenge imports only Mathlib and contains its own exact shared definitions. The Solution imports the proof library and states the same 13 targets. Its statements do not import the Challenge's intentional placeholders. Comparator permits only the usual `propext`, `Quot.sound` and `Classical.choice` axioms and requests Nanoda checking.
 
-## Checks still to run in the evaluator
+## Reproduce the Lean checks
 
-The following local commands are supplied for a Lean-enabled environment; **they have not been executed for this draft**:
+Local verification used the pinned build and axiom inspection with a cache matching the dependency lock.
 
 ```sh
 cd lean
@@ -38,6 +38,6 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-Then run the installed Palomar/Comparator evaluator with `GeneralRF.Challenge`, `GeneralRF.Solution` and `palomar/GeneralRF/comparator.json`. The repository reference does not pin a Comparator command-line executable, so no guessed invocation is supplied. Nanoda is enabled in that configuration; its execution and result remain pending.
+An installed Comparator replayed all 13 targets with the default Lean kernel. The local run used a temporary copy of `palomar/GeneralRF/comparator.json` with `enable_nanoda` disabled because NanoDa was unavailable. The included configuration enables NanoDa.
 
-`checks/verify_package.py` performs source and archive checks only. See `checks/SOURCE_REVIEW.md` and the paper's Section 6 for the exact formalization boundary. In particular, no graph-level kernel verification of the final executable is claimed.
+`checks/verify_package.py` verifies source and archive consistency. The paper’s Section 6 and `checks/SOURCE_REVIEW.md` describe the remaining graph interpretation and executable scope.

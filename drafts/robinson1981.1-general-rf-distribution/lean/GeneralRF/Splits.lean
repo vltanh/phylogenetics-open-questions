@@ -68,9 +68,13 @@ theorem trivial_card (U : Finset α) (hU : 2 ≤ U.card) :
 theorem union_sdiff_trivial {D A K : Finset α} (hA : Disjoint A D) (hK : K ⊆ D) :
     (A ∪ K) \ D = A := by
   ext x
-  have h : x ∈ A → x ∉ D := fun hx => fun hd => disjoint_left.mp hA hx hd
   simp only [mem_sdiff, mem_union]
-  aesop
+  constructor
+  · rintro ⟨hxA | hxK, hxD⟩
+    · exact hxA
+    · exact (hxD (hK hxK)).elim
+  · intro hxA
+    exact ⟨Or.inl hxA, fun hxD => disjoint_left.mp hA hxA hxD⟩
 
 theorem union_inter_trivial {D A K : Finset α} (hA : Disjoint A D) (hK : K ⊆ D) :
     (A ∪ K) ∩ D = K := by

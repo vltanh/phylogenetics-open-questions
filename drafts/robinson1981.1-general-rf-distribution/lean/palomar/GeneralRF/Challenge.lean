@@ -39,7 +39,7 @@ noncomputable def coreFamilies {α : Type*} [DecidableEq α]
 def splitDistance {α : Type*} [DecidableEq α] (A B : Finset α) : ℕ :=
   (A ∆ B).card
 
-def distancePolynomial {α : Type*} [DecidableEq α]
+noncomputable def distancePolynomial {α : Type*} [DecidableEq α]
     (F : Finset (Finset α)) (A : Finset α) : Poly :=
   ∑ B ∈ F, X ^ splitDistance A B
 
@@ -71,7 +71,7 @@ def Choices : Core → Type
   | .vertex _ => Unit
   | .join A B => Bool × Choices A × Choices B
 
-instance choicesFintype (T : Core) : Fintype (Choices T) := by
+noncomputable instance choicesFintype (T : Core) : Fintype (Choices T) := by
   induction T with
   | vertex w => exact inferInstanceAs (Fintype Unit)
   | join A B hA hB =>
@@ -85,7 +85,7 @@ def openWeight : (T : Core) → Choices T → ℕ
     if cut then openWeight A a else openWeight A a + openWeight B b
 
 /-- `q w` is the local refinement polynomial for a component of degree w+2. -/
-def cutTerm (q : ℕ → Poly) : (T : Core) → Choices T → Poly
+noncomputable def cutTerm (q : ℕ → Poly) : (T : Core) → Choices T → Poly
   | .vertex _, _ => 1
   | .join A B, (cut, a, b) =>
     if cut then (1 - X ^ 2) * cutTerm q A a * cutTerm q B b * q (openWeight B b)
@@ -94,17 +94,17 @@ def cutTerm (q : ℕ → Poly) : (T : Core) → Choices T → Poly
 noncomputable def cutTable (q : ℕ → Poly) (T : Core) : Table :=
   ∑ c : Choices T, monomial (openWeight T c) (cutTerm q T c)
 
-def closeTable (q : ℕ → Poly) (P : Table) : Poly :=
+noncomputable def closeTable (q : ℕ → Poly) (P : Table) : Poly :=
   P.sum (fun w a => a * q w)
 
-def joinTables (q : ℕ → Poly) (P Q : Table) : Table :=
+noncomputable def joinTables (q : ℕ → Poly) (P Q : Table) : Table :=
   C (X : Poly) * (P * Q) + C ((1 - (X : Poly) ^ 2) * closeTable q Q) * P
 
-def dynamicTable (q : ℕ → Poly) : Core → Table
+noncomputable def dynamicTable (q : ℕ → Poly) : Core → Table
   | .vertex w => monomial w 1
   | .join A B => joinTables q (dynamicTable q A) (dynamicTable q B)
 
-def dynamicPolynomial (q : ℕ → Poly) (T : Core) : Poly :=
+noncomputable def dynamicPolynomial (q : ℕ → Poly) (T : Core) : Poly :=
   closeTable q (dynamicTable q T)
 
 noncomputable def cutPolynomial (q : ℕ → Poly) (T : Core) : Poly :=
@@ -119,10 +119,10 @@ def starCount : ℕ → ℕ → ℕ
   | w + 2, j + 1 =>
     (j + 2) * starCount (w + 1) (j + 1) + (w + j + 3) * starCount (w + 1) j
 
-def starPolynomial (w : ℕ) : Poly :=
+noncomputable def starPolynomial (w : ℕ) : Poly :=
   ∑ j ∈ range w, monomial j (starCount w j : ℤ)
 
-def fullDynamicPolynomial (n : ℕ) (T : Core) : Poly :=
+noncomputable def fullDynamicPolynomial (n : ℕ) (T : Core) : Poly :=
   (1 + X) ^ n * dynamicPolynomial starPolynomial T
 
 end GeneralRF
