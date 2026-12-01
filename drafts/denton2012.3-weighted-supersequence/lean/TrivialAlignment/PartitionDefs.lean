@@ -1,7 +1,7 @@
 import TrivialAlignment.Defs
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators List Classical
 
 namespace TrivialAlignment
 

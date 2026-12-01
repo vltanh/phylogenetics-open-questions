@@ -91,11 +91,11 @@ def definition_inventory(definitions):
 
 def outputs():
     definitions = canonical_definitions()
-    challenge = 'import Mathlib\n\nnoncomputable section\nopen scoped BigOperators\n\n'
+    challenge = 'import Mathlib\n\nnoncomputable section\nopen scoped BigOperators List Classical\n\n'
     challenge += '/- Independent specification: no proof-library imports. -/\n\n'
     challenge += '-- BEGIN SHARED DEFINITIONS\n' + definitions
     challenge += '-- END SHARED DEFINITIONS\n\nnamespace TrivialAlignmentChallenge\n\nopen TrivialAlignment\n\n'
-    solution = 'import TrivialAlignment.Main\n\nopen scoped BigOperators\n\nnamespace TrivialAlignmentChallenge\n\nopen TrivialAlignment\n\n'
+    solution = 'import TrivialAlignment.Main\n\nopen scoped BigOperators List Classical\n\nnamespace TrivialAlignmentChallenge\n\nopen TrivialAlignment\n\n'
     for module, name, args, _ in TARGETS:
         src = (ROOT / f'TrivialAlignment/{module}.lean').read_text()
         matches = re.findall(rf'(?ms)^theorem {re.escape(name)}\b.*? := by', src)

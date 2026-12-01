@@ -1,20 +1,18 @@
-module
+import Lean.Elab.Command
+import TrivialAlignment.Defs
+import TrivialAlignment.PartitionDefs
+import TrivialAlignment.Partition
+import TrivialAlignment.AlignmentDefs
+import TrivialAlignment.Alignment
+import TrivialAlignment.OptimizationDefs
+import TrivialAlignment.Optimization
+import TrivialAlignment.Saturation
+import TrivialAlignment.Existence
+import TrivialAlignment.Optimality
+import TrivialAlignment.Main
+import TrivialAlignment.Solution
 
-public meta import Lean.Elab.Command
-import all TrivialAlignment.Defs
-import all TrivialAlignment.PartitionDefs
-import all TrivialAlignment.Partition
-import all TrivialAlignment.AlignmentDefs
-import all TrivialAlignment.Alignment
-import all TrivialAlignment.OptimizationDefs
-import all TrivialAlignment.Optimization
-import all TrivialAlignment.Saturation
-import all TrivialAlignment.Existence
-import all TrivialAlignment.Optimality
-import all TrivialAlignment.Main
-import all TrivialAlignment.Solution
-
-/- Future compiled audit; this file has not been run for the uncompiled draft.
+/- Enforcing audit for the legacy, non-module library imports.
    Every library and Solution declaration is checked, including auxiliaries.
    The independent Challenge is deliberately not imported. -/
 

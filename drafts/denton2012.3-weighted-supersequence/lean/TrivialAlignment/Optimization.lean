@@ -3,7 +3,7 @@ import TrivialAlignment.Partition
 import TrivialAlignment.Alignment
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators List Classical
 
 namespace TrivialAlignment
 

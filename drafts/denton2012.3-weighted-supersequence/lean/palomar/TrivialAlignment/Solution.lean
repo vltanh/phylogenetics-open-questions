@@ -1,6 +1,6 @@
 import TrivialAlignment.Main
 
-open scoped BigOperators
+open scoped BigOperators List Classical
 
 namespace TrivialAlignmentChallenge
 

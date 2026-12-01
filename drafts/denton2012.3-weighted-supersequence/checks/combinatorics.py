@@ -88,7 +88,7 @@ def main():
                     assert word_weight(word, weights) <= word_weight(bounded, weights)
             witness_count += 1
 
-    print(json.dumps({"status": "PASS", "lean_compiled": False,
+    print(json.dumps({"status": "PASS", "lean_execution_by_this_check": False,
                       "alignment_expansions_and_gap_removals": alignment_count,
                       "greedy_common_word_witnesses": witness_count,
                       "letter_weight_regimes": len(weight_regimes)}, indent=2))

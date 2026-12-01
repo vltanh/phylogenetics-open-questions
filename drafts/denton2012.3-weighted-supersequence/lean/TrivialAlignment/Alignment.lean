@@ -8,7 +8,7 @@ constructs one from any common supersequence.
 -/
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators List Classical
 
 namespace TrivialAlignment
 
@@ -135,7 +135,7 @@ theorem zeroMass_ge_letter {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
     π a = (if (∀ i, c i = none ∨ c i = some a) then π a else 0) := by
       rw [if_pos hc]
     _ ≤ ∑ b, if (∀ i, c i = none ∨ c i = some b) then π b else 0 := by
-      apply Finset.single_le_sum
+      apply Finset.single_le_sum (f := fun b => if (∀ i, c i = none ∨ c i = some b) then π b else 0)
       · intro b hb
         split_ifs
         · exact hπ b

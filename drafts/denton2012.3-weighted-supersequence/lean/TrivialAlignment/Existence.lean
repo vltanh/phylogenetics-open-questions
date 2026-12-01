@@ -7,7 +7,7 @@ so it does not assume existence of an optimal supersequence.
 -/
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators List Classical
 
 namespace TrivialAlignment
 
@@ -22,7 +22,7 @@ theorem columnLetters_length_le {n : ℕ} {α : Type*}
     calc
       (1 : ℕ) = (if c i = some a then 1 else 0) := by rw [if_pos hi]
       _ ≤ ∑ j : Fin (n + 1), if c j = some a then 1 else 0 :=
-        Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+        Finset.single_le_sum (f := fun j => if c j = some a then 1 else 0) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
   calc
     (columnLetters c).length = ∑ _a ∈ columnSupport c, (1 : ℕ) := by
       simp [columnLetters]

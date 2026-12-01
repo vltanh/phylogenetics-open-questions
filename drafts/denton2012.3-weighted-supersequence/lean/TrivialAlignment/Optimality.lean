@@ -2,7 +2,7 @@ import TrivialAlignment.Optimization
 import TrivialAlignment.Saturation
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators List Classical
 
 namespace TrivialAlignment
 

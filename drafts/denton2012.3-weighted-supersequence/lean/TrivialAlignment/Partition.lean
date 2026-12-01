@@ -1,7 +1,7 @@
 import TrivialAlignment.PartitionDefs
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators List Classical
 
 namespace TrivialAlignment
 
@@ -130,6 +130,12 @@ theorem componentFactor_eq_observed {n : ℕ} {α κ : Type*} [Fintype α]
     exact if_neg (hzero b hba)
   · simp
 
+theorem mem_observedComponents {n : ℕ} {α κ : Type*} [Fintype κ]
+    (component : Fin (n + 1) → κ) (c : Column n α) (k : κ) :
+    k ∈ observedComponents component c ↔ ∃ i a, component i = k ∧ c i = some a := by
+  classical
+  simp [observedComponents]
+
 theorem componentFactor_eq_one_of_unobserved {n : ℕ} {α κ : Type*}
     [Fintype α] [Fintype κ]
     (π : α → ℝ) (hsum : ∑ a, π a = 1)
@@ -143,7 +149,7 @@ theorem componentFactor_eq_one_of_unobserved {n : ℕ} {α κ : Type*}
     | none => rfl
     | some a =>
         exfalso
-        exact hk (Finset.mem_filter.mpr ⟨Finset.mem_univ k, i, a, hi, he⟩)
+        exact hk ((mem_observedComponents component c k).2 ⟨i, a, hi, he⟩)
   have ha : ∀ a, componentAllows component c k a := by
     intro a i hi
     exact Or.inl (hnone i hi)
@@ -166,7 +172,7 @@ theorem partitionMass_compatible_formula {n : ℕ} {α κ : Type*}
     _ = ∏ k ∈ observedComponents component c, π (state k) := by
       apply Finset.prod_congr rfl
       intro k hk
-      obtain ⟨i, a, hik, hia⟩ := (Finset.mem_filter.mp hk).2
+      obtain ⟨i, a, hik, hia⟩ := (mem_observedComponents component c k).1 hk
       have hs : state k = a := by
         simpa [hik] using compatible_observation hc hia
       rw [hs, ← hik]
@@ -260,7 +266,7 @@ theorem forestMixture_le_columnBound {n : ℕ} {α κ H : Type*}
         ∑ h, weight h * columnBound π c :=
       Finset.sum_le_sum fun h _ => mul_le_mul_of_nonneg_left
         (partitionMass_le_columnBound π hπ hsum (component h) c) (hw h)
-    _ = (∑ h, weight h) * columnBound π c := (Finset.sum_mul).symm
+    _ = (∑ h, weight h) * columnBound π c := (Finset.sum_mul _ _ _).symm
     _ = columnBound π c := by rw [hweight, one_mul]
 
 theorem zeroMass_eq_partitionMass {n : ℕ} {α : Type*}
@@ -292,7 +298,7 @@ theorem repeated_product_bound_and_equality {α κ : Type*} [DecidableEq α]
   induction S using Finset.induction_on with
   | empty => simp
   | @insert k S hk ih =>
-      have hinj : Set.InjOn state (insert k S) ↔
+      have hinj : Set.InjOn state ((insert k S : Finset κ) : Set κ) ↔
           Set.InjOn state S ∧ state k ∉ S.image state := by
         constructor
         · intro h
@@ -304,13 +310,16 @@ theorem repeated_product_bound_and_equality {α κ : Type*} [DecidableEq α]
             have heq : b = k := h (Finset.mem_insert_of_mem hb) (Finset.mem_insert_self _ _) hbk
             exact hk (heq ▸ hb)
         · rintro ⟨h, hn⟩ a ha b hb hab
-          rcases Finset.mem_insert.mp ha with rfl | ha
-          · rcases Finset.mem_insert.mp hb with rfl | hb
-            · rfl
-            · exact False.elim (hn (Finset.mem_image.mpr ⟨b, hb, hab.symm⟩))
-          · rcases Finset.mem_insert.mp hb with rfl | hb
-            · exact False.elim (hn (Finset.mem_image.mpr ⟨a, ha, hab⟩))
-            · exact h ha hb hab
+          by_cases hak : a = k
+          · by_cases hbk : b = k
+            · exact hak.trans hbk.symm
+            · have hbS : b ∈ S := (Finset.mem_insert.mp hb).resolve_left hbk
+              exact (hn (Finset.mem_image.mpr ⟨b, hbS, hab.symm.trans (congrArg state hak)⟩)).elim
+          · have haS : a ∈ S := (Finset.mem_insert.mp ha).resolve_left hak
+            by_cases hbk : b = k
+            · exact (hn (Finset.mem_image.mpr ⟨a, haS, hab.trans (congrArg state hbk)⟩)).elim
+            · have hbS : b ∈ S := (Finset.mem_insert.mp hb).resolve_left hbk
+              exact h haS hbS hab
       rw [Finset.prod_insert hk, Finset.image_insert]
       by_cases hm : state k ∈ S.image state
       · rw [Finset.insert_eq_of_mem hm]
@@ -344,7 +353,7 @@ theorem observed_states_image {n : ℕ} {α κ : Type*}
   constructor
   · intro ha
     obtain ⟨k, hk, hka⟩ := Finset.mem_image.mp ha
-    obtain ⟨i, b, hik, hib⟩ := (Finset.mem_filter.mp hk).2
+    obtain ⟨i, b, hik, hib⟩ := (mem_observedComponents component c k).1 hk
     have hkb : state k = b := by
       simpa [hik] using compatible_observation hc hib
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ a, i, ?_⟩
@@ -352,7 +361,7 @@ theorem observed_states_image {n : ℕ} {α κ : Type*}
   · intro ha
     obtain ⟨i, hi⟩ := (Finset.mem_filter.mp ha).2
     refine Finset.mem_image.mpr ⟨component i, ?_, compatible_observation hc hi⟩
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, i, a, rfl, hi⟩
+    exact (mem_observedComponents component c _).2 ⟨i, a, rfl, hi⟩
 
 theorem partitionMass_compatible_eq_iff {n : ℕ} {α κ : Type*}
     [Fintype α] [DecidableEq α] [Fintype κ]
@@ -428,7 +437,7 @@ theorem forestMixture_eq_iff_active {n : ℕ} {α κ H : Type*}
             by_contra hn
             exact hz (le_antisymm (le_of_not_gt hn) (hw h))
           rw [heq h hp]
-      _ = (∑ h, weight h) * columnBound π c := (Finset.sum_mul).symm
+      _ = (∑ h, weight h) * columnBound π c := (Finset.sum_mul _ _ _).symm
       _ = columnBound π c := by rw [hweight, one_mul]
 
 theorem forestMixture_eq_columnBound_iff {n : ℕ} {α κ H : Type*}
