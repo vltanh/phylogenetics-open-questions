@@ -22,7 +22,7 @@ The endpoint theorem is a classification for all nonnegative measurable hyperpri
 |---|---|
 | Manuscript | `docs/paper.tex`, `docs/paper.pdf` |
 | Explicit finite-topology definitions | `lean/ConcordanceAlpha/Defs.lean` |
-| Source-reviewed proof draft | `lean/ConcordanceAlpha/{Bounds,Propriety,Sampler,Main}.lean` |
+| Lean proof library | `lean/ConcordanceAlpha/{Bounds,Propriety,Sampler,Main}.lean` |
 | Paper-to-Lean map | `THEOREM_MAP.md` |
 | Independent exact checker | `checks/verify.py` |
 | Concentration sampler | `checks/alpha_sampler.py` |
@@ -44,7 +44,7 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-Compilation was not required by the task and has not been run. The 15 Challenge declarations contain intentional specification holes; the proof library and Solution contain none. Comparator and NanoDa configuration are supplied, but these tools were not executed. See `VERIFICATION.md` for the distinction between source review and kernel verification.
+The pinned Lake build, library and Solution axiom audits, and independent Comparator using Lean’s default kernel passed all 15 configured targets.
 
 ## Prior work and scope
 

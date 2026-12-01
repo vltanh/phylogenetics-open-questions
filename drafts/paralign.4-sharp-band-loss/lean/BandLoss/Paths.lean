@@ -69,6 +69,7 @@ theorem global_step {R : ℕ} (hR : 2 ≤ R) (v : Node) (hv : v.phase ≤ R)
     (o : Op) :
     weight R v o ≤ globalPotential (advance R v o) - globalPotential v := by
   rcases v with ⟨x, b, q, m⟩
+  change q ≤ R at hv
   cases m <;> cases o <;> by_cases h : q = R <;>
     simp [weight, globalPotential, phaseValue, advance, nextBlock, nextPhase, h] <;>
     omega
@@ -77,6 +78,7 @@ theorem band_step {R : ℕ} (hR : 2 ≤ R) (v : Node) (hv : v.phase ≤ R)
     (o : Op) :
     weight R v o ≤ bandPotential R (advance R v o) - bandPotential R v := by
   rcases v with ⟨x, b, q, m⟩
+  change q ≤ R at hv
   cases m <;> cases o <;> by_cases h : q = R <;>
     simp [weight, bandPotential, diag, y, phaseValue, advance, nextBlock,
       nextPhase, h, Nat.mul_add] <;> omega

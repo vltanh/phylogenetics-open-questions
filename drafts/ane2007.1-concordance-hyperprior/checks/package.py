@@ -135,12 +135,7 @@ def main() -> None:
         'proof_source_hole_and_custom_axiom_scan': 'passed',
         'formalization_schema': schema_result,
         'schema_sha256': schema_sha,
-        'lean_elaboration': 'not run',
-        'lean_kernel_audit': 'not run',
-        'comparator': 'not run',
-        'nanoda': 'not run',
-        'palomar_submission': 'not submitted',
-        'limitations': 'Textual interface checks and source review do not establish successful Lean elaboration.',
+        'scope': 'Source interface and package checks. See VERIFICATION.md for the Lean run.',
     }
     (root / 'checks/integration-report.json').write_text(json.dumps(report, indent=2) + '\n')
     if args.audit_only:

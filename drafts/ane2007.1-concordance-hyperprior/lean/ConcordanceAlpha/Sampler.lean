@@ -13,7 +13,6 @@ theorem table_expansion {ι : Type*} [Fintype ι] [DecidableEq ι]
   apply Finset.sum_congr rfl
   intro S _
   rw [Finset.prod_mul_distrib, Finset.prod_const]
-  ring
 
 theorem bernoulli_factor (a p : ℝ) (j : ℕ) (z : ℝ) (ha : 0 < a) (hp : 0 < p) :
     ((j : ℝ) + a * p * z) / (a * p + j) =
@@ -28,7 +27,7 @@ theorem concordance_prior_mixture (a : ℝ) (ha : 0 < a) :
   have h := Real.integral_rpow_mul_exp_neg_mul_Ioi
     (a := 2) (r := 1 + a) (by norm_num) (by linarith)
   norm_num [Real.rpow_natCast, Real.Gamma_two] at h
-  exact h
+  simpa [one_div, inv_pow] using h
 
 /-- The concentration conditional is Gamma(k+1, v-log u). -/
 theorem concentration_conditional (c a v u : ℝ) (k m : ℕ) :

@@ -33,11 +33,10 @@ is not certified.
 
 ## Formal and submission status
 
-The review is mathematical and textual. Lean compilation, kernel checking,
-runtime axiom inspection, Comparator, NanoDa, and external submission were not
-performed. A source-level absence of proof admissions is not a kernel proof.
-Metadata, source synchronization, rendering, and archive verification are
-recorded in the package's final verification notes.
+The coordinating-agent review covered the mathematical text and source. Subsequent
+local verification built the pinned library and passed an enforcing dependency audit
+over 414 declarations. Sandboxed Comparator accepted all 18 independent Challenge
+targets with the default Lean kernel. The local run had NanoDa disabled.
 
 ## Final package review
 
@@ -52,10 +51,8 @@ Metadata passed the official formalization.yaml v0.4 JSON schema at
 `load_formalization_metadata` contract at
 `351a8fde2398f75215fc3e4ada37061d0ef4f151`. Human attribution and automation
 provenance are separated; the original-proof source has relationship `other`.
-The standalone archive includes the repository license. Its payload and checksum
-were rebuilt after these notes and checked against the final source. These are
-source and packaging checks; the unexecuted formal gates listed above remain
-unexecuted.
+The standalone archive includes the repository license. It was rebuilt and checked
+against the verified source and refreshed manuscript.
 
 ## Cross-review
 

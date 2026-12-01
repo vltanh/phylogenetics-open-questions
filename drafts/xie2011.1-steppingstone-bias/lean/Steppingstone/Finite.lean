@@ -1,4 +1,10 @@
 import Steppingstone.Defs
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 open scoped BigOperators
 
@@ -91,7 +97,7 @@ lemma boolExpectation_log_le (n : ℕ) {q : ℝ} (hq₀ : 0 ≤ q) (hq₁ : q �
         fun xs hx => hf (false :: xs) (by simp [hx])
       have htrue : ∀ xs, xs.length = n → 0 < f (true :: xs) :=
         fun xs hx => hf (true :: xs) (by simp [hx])
-      have hc := Real.strictConcaveOn_log_Ioi.concaveOn.2
+      have hc := strictConcaveOn_log_Ioi.concaveOn.2
         (boolExpectation_pos n hq₀ hq₁ _ hfalse)
         (boolExpectation_pos n hq₀ hq₁ _ htrue)
         (sub_nonneg.mpr hq₁) hq₀ (by ring : 1 - q + q = 1)
@@ -137,6 +143,7 @@ lemma sampleRatio_pos {lo hi : ℝ} (hlo : 0 < lo) (hhi : 0 < hi)
 lemma sampleRatio_le_one {lo hi : ℝ} (hlo : lo ≤ 1) (hhi : hi ≤ 1)
     (xs : List Bool) (hx : 0 < xs.length) : sampleRatio lo hi xs ≤ 1 := by
   have hs : (xs.map (bitWeight lo hi)).sum ≤ (xs.length : ℝ) := by
+    clear hx
     induction xs with
     | nil => simp
     | cons b xs ih =>
@@ -147,7 +154,7 @@ lemma sampleRatio_le_one {lo hi : ℝ} (hlo : lo ≤ 1) (hhi : hi ≤ 1)
 
 lemma sampleRatio_all_false (m : ℕ) (lo hi : ℝ) :
     sampleRatio lo hi (List.replicate (m + 1) false) = lo := by
-  have hn : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+  have hn : (m : ℝ) + 1 ≠ 0 := by positivity
   simp [sampleRatio, bitWeight, List.sum_replicate, nsmul_eq_mul, hn]
 
 lemma boolExpectation_sum (n : ℕ) (q lo hi : ℝ) :
@@ -253,8 +260,7 @@ theorem pathGap_eq_bias (β R : ℝ) (steps : List Rung) :
   | cons s rest ih =>
       rcases s with ⟨δ, m⟩
       simp only [pathGap, finiteGap, expectedLogPath, totalIncrement,
-        List.map_cons, List.sum_cons, Prod.fst, ih, log_ratioMean_power]
-      simp only [← totalIncrement, add_assoc]
+        List.map_cons, List.sum_cons, ih, log_ratioMean_power, add_assoc]
       ring
 
 theorem pathGap_nonneg (β R : ℝ) (steps : List Rung) : 0 ≤ pathGap β R steps := by

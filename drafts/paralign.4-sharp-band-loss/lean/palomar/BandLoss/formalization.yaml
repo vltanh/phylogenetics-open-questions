@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
 version: "v0.4"
 
 project:
@@ -71,15 +71,17 @@ related_formalizations: []
 
 status:
   scope: >-
-    All numbered mathematical claims of docs/paper.pdf have complete source
-    proof terms: the two edge potentials and their telescoping/range lemmas,
+    The pinned Lean build verifies every numbered mathematical claim of
+    docs/paper.pdf. These claims comprise the two edge potentials and their telescoping/range lemmas,
     unrestricted and endpoint-drift upper bounds, literal attaining walks,
     exact full and best-translated-band optima, exact integer-target inverse,
     full recovery, rational retained-fraction criterion, and reciprocal-factor
     witnesses. The coordinate representation is explicitly connected to the
-    ordinary grid. Proofs are source-reviewed and UNCOMPILED. sorry_count is a
-    static source count excluding intentional Challenge holes. Actual used
-    axiom lists are omitted because the audit has not been executed.
+    ordinary grid. Sandboxed Comparator replayed all 18 targets with the
+    default Lean kernel. The dependency audit enforced the permitted standard
+    axiom list across 414 local declarations. The sorry count excludes the
+    intentional Challenge holes.
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -110,7 +112,8 @@ automation:
         wrote the mathematical proof, Lean sources, exact checks and paper. The
         coordinating agent independently reviewed the model and checked the
         formula with a separate affine dynamic program. Web primary sources and
-        pinned Mathlib source were inspected. No Lean compilation was performed.
+        pinned Mathlib source were inspected. Subsequent work repaired two local
+        proof elaboration steps and verified the pinned build and Comparator.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -129,7 +132,8 @@ fidelity:
     None between the numbered finite paper results and their Lean targets.
     The original source asks for practical sensitivity preservation; this draft
     answers the uniform retained-score question negatively on an exact family
-    and explicitly leaves stochastic/biological sensitivity open. Coordinate
+    with a two-letter scoring scheme. Rognes's protein benchmarks use BLOSUM
+    scoring. Empirical sensitivity remains open here. Coordinate
     pairs are represented by a block and phase, with the grid-coordinate bridge
     proved. The executable Python solver is not a formal refinement of Lean.
 
@@ -137,10 +141,9 @@ review:
   status: agent-reviewed
   reviewers: ["Authoring research agent", "Coordinating agent (model and independent DP checks)"]
   notes: >-
-    Source and mathematical review only. Final coordinating review is recorded
-    in ROOT_REVIEW.md when present. Lean compilation, kernel replay, actual
-    axiom inspection, Comparator and NanoDa are pending. No human peer review
-    or exhaustive publication-priority assessment has been performed.
+    ROOT_REVIEW.md records the coordinating source and mathematical review.
+    The subsequent pinned build and independent default-kernel Comparator
+    accepted all 18 targets. NanoDa was disabled in the local Comparator run.
 
 alignment:
   namespace: "BandLossChallenge"
@@ -152,26 +155,26 @@ alignment:
     - source: "Theorem 1.1"
       lean: ["BandLossChallenge.exact_full", "BandLossChallenge.exact_band"]
       module: "BandLoss.Solution"
-      status: "source-reviewed, uncompiled"
+      status: "verified"
     - source: "Lemma 2.1 and Corollary 2.2"
       lean: ["BandLossChallenge.walk_potential", "BandLossChallenge.global_step", "BandLossChallenge.band_step", "BandLossChallenge.phaseValue_bounds", "BandLossChallenge.globalPotential_bounds", "BandLossChallenge.score_full_upper", "BandLossChallenge.score_drift_upper", "BandLossChallenge.score_strip_upper"]
       module: "BandLoss.Solution"
-      status: "source-reviewed, uncompiled"
+      status: "verified"
     - source: "Lemma 3.1"
       lean: ["BandLossChallenge.witness_walk"]
       module: "BandLoss.Solution"
-      status: "source-reviewed, uncompiled"
+      status: "verified"
     - source: "Corollary 3.2"
       lean: ["BandLossChallenge.target_iff", "BandLossChallenge.minimum_span", "BandLossChallenge.exact_recovery_iff", "BandLossChallenge.retained_fraction_iff"]
       module: "BandLoss.Solution"
-      status: "source-reviewed, uncompiled"
+      status: "verified"
     - source: "Corollary 3.3"
       lean: ["BandLossChallenge.reciprocal_loss"]
       module: "BandLoss.Solution"
-      status: "source-reviewed, uncompiled"
+      status: "verified"
     - source: "Section 2: literal grid interpretation"
       lean: ["BandLossChallenge.coordinates_cover", "BandLossChallenge.advance_coordinates"]
       module: "BandLoss.Solution"
-      status: "source-reviewed, uncompiled"
+      status: "verified"
 
 acknowledgements: "Lean 4, Mathlib, and the cited alignment literature."

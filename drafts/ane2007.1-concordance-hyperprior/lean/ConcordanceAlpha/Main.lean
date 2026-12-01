@@ -40,6 +40,7 @@ theorem common_support_exponent_zero (m t : ℕ) (p : Fin (t + 1) → ℝ)
     simp only [topologyModel, List.mem_ofFn] at hs
     obtain ⟨i, rfl⟩ := hs
     apply Nat.ne_of_gt
+    change 0 < (Finset.univ.filter (fun x : Fin (m + 1) => x.val < i.val + 1 ∧ True)).card
     apply Finset.card_pos.mpr
     refine ⟨0, ?_⟩
     simp

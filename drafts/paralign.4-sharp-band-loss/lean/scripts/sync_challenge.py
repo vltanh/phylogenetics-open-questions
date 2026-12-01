@@ -65,8 +65,30 @@ def products():
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    audit = "import BandLoss.Main\n\n" + "\n".join(
-        f"#print axioms BandLoss.{n}" for n, _, _ in TARGETS) + "\n"
+    audit = """import Lean.Elab.Command
+import BandLoss.Main
+import BandLoss.Solution
+
+"""
+    audit += "".join(f"#print axioms BandLoss.{name}\n" for name, _, _ in TARGETS)
+    audit += """
+open Lean Elab Command
+
+elab "#auditBandLoss" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`BandLoss).isPrefixOf moduleName && moduleName != `BandLoss.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditBandLoss
+"""
     return {
         ROOT / "palomar/BandLoss/Challenge.lean": challenge,
         ROOT / "palomar/BandLoss/Solution.lean": solution,

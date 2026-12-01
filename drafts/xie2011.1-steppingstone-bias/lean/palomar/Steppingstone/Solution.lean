@@ -1,6 +1,6 @@
 import Steppingstone.Main
 
-open scoped BigOperators ENNReal
+open scoped BigOperators ENNReal NNReal
 open MeasureTheory Set
 
 namespace SteppingstoneChallenge

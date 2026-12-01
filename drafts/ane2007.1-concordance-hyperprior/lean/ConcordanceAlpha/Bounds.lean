@@ -23,11 +23,11 @@ lemma step_small_bounds (s : UrnStep) (hp : 0 < s.base) {a : ℝ}
   have hd : (0 : ℝ) < (s.index + 1 : ℕ) := by positivity
   have hd2 : (0 : ℝ) < (s.index + 2 : ℕ) := by positivity
   have hden : 0 < a + (s.index + 1 : ℕ) := by positivity
-  have hshift : ((s.index + 2 : ℕ) : ℝ) = (s.index + 1 : ℕ) + 1 := by norm_num
+  have hshift : ((s.index + 2 : ℕ) : ℝ) = (s.index + 1 : ℕ) + 1 := by norm_num <;> ring
   have hc : 0 ≤ (s.previous : ℝ) := by positivity
   by_cases hz : s.previous = 0
   · simp only [UrnStep.smallLower, UrnStep.smallUpper, UrnStep.kernel,
-      UrnStep.fresh, hz, if_pos, Nat.cast_zero, add_zero, pow_one]
+      UrnStep.fresh, hz, ↓reduceIte, Nat.cast_zero, add_zero, pow_one]
     constructor
     · calc
         s.base / (s.index + 2 : ℕ) * a = (a * s.base) / (s.index + 2 : ℕ) := by ring
@@ -38,7 +38,7 @@ lemma step_small_bounds (s : UrnStep) (hp : 0 < s.base) {a : ℝ}
           div_le_div_of_nonneg_left (mul_nonneg ha.le hp.le) hd (by linarith)
         _ = s.base / (s.index + 1 : ℕ) * a := by ring
   · simp only [UrnStep.smallLower, UrnStep.smallUpper, UrnStep.kernel,
-      UrnStep.fresh, hz, if_neg, pow_zero, mul_one]
+      UrnStep.fresh, hz, ↓reduceIte, pow_zero, mul_one]
     constructor
     · calc
         (s.previous : ℝ) / (s.index + 2 : ℕ) ≤
@@ -52,7 +52,7 @@ lemma step_small_bounds (s : UrnStep) (hp : 0 < s.base) {a : ℝ}
       calc
         (a * s.base + s.previous) / (a + (s.index + 1 : ℕ)) ≤
             (s.base + s.previous) / (a + (s.index + 1 : ℕ)) :=
-          div_le_div_of_nonneg_right (add_le_add_right hap _) hden.le
+          div_le_div_of_nonneg_right (add_le_add_left hap _) hden.le
         _ ≤ (s.base + s.previous) / (s.index + 1 : ℕ) :=
           div_le_div_of_nonneg_left (by positivity) hd (by linarith)
 
@@ -63,7 +63,7 @@ lemma step_large_bounds (s : UrnStep) (hp : 0 < s.base) {a : ℝ}
   have hd2 : (0 : ℝ) < (s.index + 2 : ℕ) := by positivity
   have hc : 0 ≤ (s.previous : ℝ) := by positivity
   have hden : 0 < a + (s.index + 1 : ℕ) := by positivity
-  have hshift : ((s.index + 2 : ℕ) : ℝ) = (s.index + 1 : ℕ) + 1 := by norm_num
+  have hshift : ((s.index + 2 : ℕ) : ℝ) = (s.index + 1 : ℕ) + 1 := by norm_num <;> ring
   unfold UrnStep.largeLower UrnStep.largeUpper UrnStep.kernel
   constructor
   · apply (div_le_div_iff₀ hd2 hden).2
@@ -122,13 +122,13 @@ lemma row_small_bounds {ss : List UrnStep} (hv : ValidRow ss) {a : ℝ}
                 (product UrnStep.smallLower ss * a ^ freshCount ss) := by
                   simp only [product, freshCount, pow_add]; ring
           _ ≤ s.kernel a * rowKernel a ss :=
-            mul_le_mul hs.1 hh.1 (by positivity) (step_kernel_pos s hp ha).le
+            mul_le_mul hs.1 hh.1 (mul_nonneg ct.1.le (pow_nonneg ha.le _)) (step_kernel_pos s hp ha).le
           _ = rowKernel a (s :: ss) := rfl
       · calc
           rowKernel a (s :: ss) ≤
               (s.smallUpper * a ^ s.fresh) *
                 (product UrnStep.smallUpper ss * a ^ freshCount ss) :=
-                  mul_le_mul hs.2 hh.2 hk.le (by positivity)
+                  mul_le_mul hs.2 hh.2 hk.le (mul_nonneg cp.2.1.le (pow_nonneg ha.le _))
           _ = product UrnStep.smallUpper (s :: ss) * a ^ freshCount (s :: ss) := by
             simp only [product, freshCount, pow_add]; ring
 

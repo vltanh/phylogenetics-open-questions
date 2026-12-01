@@ -1,7 +1,13 @@
-import Mathlib
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Measure.Tilted
 
 -- BEGIN SHARED DEFINITIONS
-open scoped BigOperators ENNReal
+open scoped BigOperators ENNReal NNReal
 open MeasureTheory Set
 
 namespace Steppingstone
@@ -40,7 +46,7 @@ noncomputable def boolExpectation (n : ℕ) (q : ℝ) (f : List Bool → ℝ) : 
 
 def bitWeight (lo hi : ℝ) (b : Bool) : ℝ := if b then hi else lo
 
-def sampleRatio (lo hi : ℝ) (xs : List Bool) : ℝ :=
+noncomputable def sampleRatio (lo hi : ℝ) (xs : List Bool) : ℝ :=
   (xs.map (bitWeight lo hi)).sum / xs.length
 
 def ratioMean (q lo hi : ℝ) : ℝ := (1 - q) * lo + q * hi
@@ -80,7 +86,7 @@ def transition (t : ℝ) (a b : Bool) : ℝ := if a = b then 1 - t else t
 
 /-- Ordinary CFN root sum on the quartet 12|34 and singleton pattern 1000.
 The two internal states are both summed out. -/
-def quartetLikelihood (t : ℝ) : ℝ :=
+noncomputable def quartetLikelihood (t : ℝ) : ℝ :=
   ∑ r : Bool, ∑ s : Bool,
     (1 / 2 : ℝ) * transition t r true * transition t r false *
       transition t r s * transition t s false * transition t s false
@@ -93,7 +99,7 @@ noncomputable def quartetAtR (R : ℝ) : ℝ := quartetParameter (Real.exp (-R))
 end Steppingstone
 -- END SHARED DEFINITIONS
 
-open scoped BigOperators ENNReal
+open scoped BigOperators ENNReal NNReal
 open MeasureTheory Set
 
 namespace SteppingstoneChallenge

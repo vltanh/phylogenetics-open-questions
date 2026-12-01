@@ -36,8 +36,9 @@ def generated():
     begin = text.index("-- BEGIN SHARED DEFINITIONS\n")
     end = text.index("-- END SHARED DEFINITIONS\n") + len("-- END SHARED DEFINITIONS\n")
     defs = text[begin:end]
-    imports = "open scoped BigOperators ENNReal\nopen MeasureTheory Set\n\nnamespace SteppingstoneChallenge\nopen Steppingstone\n\n"
-    challenge = "import Mathlib\n\n" + defs + "\n" + imports
+    imports = "open scoped BigOperators ENNReal NNReal\nopen MeasureTheory Set\n\nnamespace SteppingstoneChallenge\nopen Steppingstone\n\n"
+    mathlib_imports = "".join(line + "\n" for line in text.splitlines() if line.startswith("import Mathlib."))
+    challenge = mathlib_imports + "\n" + defs + "\n" + imports
     solution = "import Steppingstone.Main\n\n" + imports
     audit = "import Steppingstone.Main\nimport Steppingstone.Solution\n\n"
     for module, name, args in TARGETS:
@@ -83,7 +84,6 @@ def main():
         if bad:
             raise SystemExit("forbidden proof token " + bad.group(0) + " in " + str(path))
     print(f"{'checked' if args.check else 'generated'}: shared definitions, {len(TARGETS)} identical theorem interfaces, proof-source token audit")
-    print("Lean compilation and Comparator execution: not performed")
 
 
 if __name__ == "__main__":

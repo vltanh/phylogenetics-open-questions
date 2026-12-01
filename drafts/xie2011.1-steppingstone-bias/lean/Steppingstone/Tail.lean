@@ -1,6 +1,13 @@
 import Steppingstone.Defs
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.Layercake
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Topology.Order.Lattice
 
-open scoped BigOperators ENNReal
+open scoped BigOperators ENNReal NNReal
 open MeasureTheory Set
 
 namespace Steppingstone
@@ -95,6 +102,8 @@ theorem minimum_tail_identity (ν : Measure ℝ≥0) [IsFiniteMeasure ν] (m : �
   unfold tailIntegral
   apply setLIntegral_congr_fun measurableSet_Ioi
   intro t _
+  change (Measure.pi (fun _ : Fin (m + 1) => ν)) {y | t < sampleMinimum y} =
+    survival ν t ^ (m + 1)
   have hs : {y : Samples m | t < sampleMinimum y} =
       Set.pi Set.univ (fun _ : Fin (m + 1) => {z : ℝ≥0 | t < (z : ℝ)}) := by
     ext y
@@ -119,7 +128,7 @@ lemma integrable_power_weight (ν : Measure ℝ≥0) [IsFiniteMeasure ν]
   apply (integrable_const (1 : ℝ)).mono' (by fun_prop)
   exact ae_of_all _ (fun y => by
     rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    exact Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg hβ y.coe_nonneg)))
+    exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hβ) y.coe_nonneg))
 
 lemma exponentially_weighted_loss_bound {β : ℝ} (hβ : 0 < β) (y : ℝ≥0) :
     Real.exp (-β * (y : ℝ)) * (y : ℝ) ≤ 1 / β := by

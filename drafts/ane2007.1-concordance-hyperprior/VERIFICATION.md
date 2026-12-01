@@ -1,6 +1,6 @@
 # Verification record
 
-Date: 2026-11-29. Status: source-reviewed, uncompiled Lean draft.
+Verification updated November 30, 2026.
 
 ## Completed
 
@@ -17,12 +17,11 @@ Date: 2026-11-29. Status: source-reviewed, uncompiled Lean draft.
 - Rendered the five-page manuscript with two LaTeX passes, checked for unresolved references and overfull boxes, and visually reviewed all pages.
 - Validated submission metadata against the published v0.4 schema and checked the archive and SHA-256 manifests.
 
-## Not performed
+## Lean verification
 
-- Lean compilation, elaboration, kernel checking or axiom-audit execution.
-- Palomar Comparator and NanoDa execution.
-- Human peer review or exhaustive novelty certification.
-- BUCKy integration, large-data timing or MCMC convergence certification.
-- Palomar submission.
+The pinned build, library and Solution axiom audits, and independent Comparator with
+Lean’s default kernel passed all 15 configured statements. The proof dependencies are
+limited to the three standard Lean axioms.
 
-The toolchain and dependencies are pinned, an audit source and comparator configuration are included, and Challenge holes are deliberate specifications. Any future compiler/API fixes must preserve the exact finite likelihood matrix, endpoint equivalence, and finite-base table-count formulas.
+The finite-topology hyperprior and auxiliary factor proofs concern the stated model.
+BUCKy integration, large-data timing and MCMC convergence remain open.

@@ -1,6 +1,6 @@
 # Verification record
 
-Date: 29 November 2026.
+Initial review November 29, 2026. Lean follow-up November 30, 2026.
 
 | Check | Result |
 | --- | --- |
@@ -9,11 +9,12 @@ Date: 29 November 2026.
 | Official `formalization.yaml` v0.4 JSON schema | Passed using `jsonschema.validate` |
 | Metadata alignment vs. Comparator target list | All 16 entries agree in order and name |
 | Independent mathematical and Lean-source review | Completed by a separate agent; no remaining mathematical blocker reported |
-| Lean compilation / elaboration | Not run, as requested |
-| Lean kernel / axiom audit | Not run; `scripts/Audit.lean` prepared |
-| Comparator / NanoDa | Not run; configuration prepared |
+| Lean compilation and elaboration | Pinned build passed for all 16 targets |
+| Kernel axiom audit | All 16 library declarations and 16 independent Solution declarations use only `propext`, `Classical.choice`, and `Quot.sound` |
+| Comparator | All 16 targets accepted by the Lean default kernel. The local run disabled NanoDa in a temporary configuration because the executable was unavailable |
+| Manuscript and archive | Two PDF builds reproduced the same digest. Every page was visually checked. The archive reproduced the same digest twice and passed extracted payload checksums |
 | Palomar submission | Not performed |
 
 The source review included the actual product-measure and exponential-tilt arguments, not only a conditional interface. The general-measure theorem is stated for the extended expected nonnegative cost, and the paper explains its bias interpretation by adding a finite log normalizer. Every numbered manuscript result has a corresponding declaration in the proof library. The independent Challenge has deliberate problem placeholders; the proof library and Solution do not.
 
-The manuscript and sources remain research drafts. Passing finite checks and source synchronization does not establish Lean elaboration, kernel checking, exhaustive novelty, or human peer review.
+The 16 current target statements match the original PR byte for byte. The general-measure Lean theorem covers integrability under iid samples. The finite atomic example formalizes unbounded bias for fixed ladders and sample budgets.

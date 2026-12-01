@@ -12,7 +12,7 @@
 \newcommand{\phase}{\operatorname{ph}}
 \title{Exact score loss of the best diagonal band in local alignment}
 \author{Research draft directed by The-Anh Vu-Le\\[3pt]
-\small AI-authored mathematics and formalization; source review only}
+\small AI-authored mathematics and formalization with local Lean verification}
 \date{29 November 2026}
 \begin{document}
 \maketitle
@@ -29,7 +29,7 @@ attaining alignments. It gives an exact minimum span for every target score
 and a fixed-scoring, two-letter family defeating every constant score-retention
 factor at fixed span. The result concerns worst-case scores; it neither measures
 biological sensitivity nor excludes distributional or adaptive-region guarantees.
-An uncompiled Lean draft states and proves the same finite results.
+Lean verifies the same finite results.
 \end{abstract}
 
 \section{Question and exact answer on a family}
@@ -40,7 +40,9 @@ question \texttt{paralign.4} of the accompanying catalogue. Band algorithms
 themselves are classical: Chao, Pearson and Miller~\cite{chao} compute the
 best alignment inside a specified band in time proportional to its area and
 linear space. Gibrat~\cite{gibrat} studies error-based band selection and
-optimality tests in a global or semi-global setting.
+optimality tests in a global or semi-global setting. Rognes's protein benchmarks
+use BLOSUM50 with gap cost $10+2L$ and BLOSUM62 with $11+L$. The construction
+here uses the general affine scoring form with its own two-letter scores.
 
 Here a \emph{span-$w$ band} is the set of grid vertices
 \begin{equation}\label{eq:band}
@@ -297,13 +299,11 @@ reciprocal-factor certificates. These computations supplement the proof;
 they do not replace its unrestricted argument.
 
 \paragraph{Formal status.}
-The Lean files are source-reviewed, uncompiled drafts. Compilation, kernel
-checking, the actual axiom audit, Comparator and NanoDa have not been run.
-The independent Challenge, matching Solution, pinned dependencies, metadata
-and reproducible archive prepare the work for Palomar validation; no external
-submission or acceptance is claimed. The Python implementation is not a
-formal refinement of the Lean path definitions. No human peer review is
-claimed. Research and verification records are included with the package.
+The pinned Lean project builds. Sandboxed Comparator accepted all 18 targets
+with the default Lean kernel. The local audit enforced the three permitted
+standard axiom dependencies across 414 declarations. The local Comparator run
+used a configuration with NanoDa disabled. The independent Python checks cover
+the finite instances above.
 
 \begin{thebibliography}{9}
 \bibitem{rognes}

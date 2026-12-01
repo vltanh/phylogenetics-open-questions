@@ -12,17 +12,14 @@ discussion on p. 1652:
   <https://doi.org/10.1093/nar/29.7.1647>
   <https://pmc.ncbi.nlm.nih.gov/articles/PMC31274/>
 
-The primary-source indexed text confirms the proposed restriction and that the
-final phase is affine-gap Smith-Waterman. The source describes a heuristic
-database screening phase before it. The present package concerns only the final
-local alignment on a pair selected for examination; no guarantee for the earlier
-screening phase is asserted.
-
-Source access on 29 November 2026: the primary publisher/PMC text was retrievable
-through indexed search. Direct PMC opening returned a browser check and direct
-OUP opening returned a CDN error. The exact proposed direction and scoring model
-were available in the indexed primary text. No reconstruction of the full
-ParAlign executable was needed or claimed.
+The original publisher PDF describes an affine-gap Smith-Waterman recurrence
+with a general substitution matrix on p. 1648. The protein tests on pp. 1650–51
+use BLOSUM50 with gap cost `10+2L` and BLOSUM62 with `11+L`, the latter being
+the ParAlign default. The exact family uses the same affine scoring form and
+its own two-letter substitution scores and gap parameters. The proposed band
+on p. 1652 would restrict the final alignment of roughly the top 1% of database
+sequences after heuristic screening. This package analyzes fixed-band score loss
+on an already selected pair.
 
 ## Prior work checked
 
@@ -30,7 +27,7 @@ ParAlign executable was needed or claimed.
    diagonal band*, CABIOS 8, 481-487,
    <https://doi.org/10.1093/bioinformatics/8.5.481>.
    The primary abstract describes global and local optimization within a specified
-   strip, linear space, and the FASTA application. Banding itself is old.
+   strip, linear space, and memory and speed improvements in its FASTA application.
 2. Gibrat (2018), *A short note on dynamic programming in a band*, BMC
    Bioinformatics 19, 226,
    <https://doi.org/10.1186/s12859-018-2228-9>.
@@ -49,6 +46,10 @@ ParAlign executable was needed or claimed.
    This prevented treating generic first-exit certificates as a new idea. The
    implementation is not an object of the present theorem, and no comparison of
    its runtime or biological accuracy is made.
+5. Rognes (2005), *ParAlign: rapid and sensitive sequence similarity searches*,
+   NAR 33, W535–W539, <https://doi.org/10.1093/nar/gki423>. This follow-up
+   describes parallel search and database improvements. It does not report the
+   fixed-band sensitivity evaluation proposed in the 2001 discussion.
 
 Targeted searches included "banded local alignment approximation ratio", "banded
 local alignment worst-case score", "Smith-Waterman band certificate", "local
@@ -98,5 +99,3 @@ The inverse target rule and reciprocal-factor family are proved, not extrapolate
 - A full-strip cell-count corollary could be derived from diagonal lengths and
   the score-target inverse. It is not needed for, or included among, the claimed
   formal results; no runtime lower bound is being smuggled into the paper.
-- Compilation and independent mathematical/novelty review remain required before
-  upgrading the draft's status.

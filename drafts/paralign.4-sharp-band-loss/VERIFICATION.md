@@ -45,19 +45,20 @@ unrestricted theorems.
   declarations. The 18 intentional holes are confined to Challenge.
 - Lean v4.37.0-rc1 and Mathlib commit
   `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` are pinned in the project/manifest.
-- Targeted Mathlib source inspection was available for API review. It is not
-  elaboration or kernel verification.
-- The formalization metadata passes both the official v0.4 schema and the current
-  Palomar submission metadata contract.
-- The five-page PDF was built with pdfLaTeX, rendered with Poppler and visually
-  inspected. The final layout has no overfull text boxes.
+- The formalization metadata passes the official v0.4 JSON schema.
+- The five-page PDF was rebuilt with Tectonic and rendered with Poppler.
 - Archive members are checked byte for byte against current source files and the
   payload checksum manifest.
 
-## Not executed / not claimed
+## Lean verification
 
-No Lean compilation, kernel checking, actual `#print axioms` execution, Comparator,
-NanoDa, external Palomar submission, independent human review, or exhaustive
-novelty certification was performed. Metadata omits unmeasured actual axiom lists;
-the Comparator configuration lists only its intended permitted standard axioms.
-The proof status is **source-reviewed, uncompiled draft**.
+The pinned project build and target audit passed. The enforcing dependency audit
+checked 414 declarations and permitted only `propext`, `Quot.sound`, and
+`Classical.choice`. The sandboxed Comparator checked the separately exported
+Challenge and Solution. It accepted all 18 matching statements, their dependencies,
+and the default Lean kernel replay. NanoDa was disabled for this local run.
+
+The verified scope is the exact worst-case score theorem and its finite
+consequences for the stated match, mismatch, and affine gap scores. Rognes's
+protein benchmarks used BLOSUM scoring. The repository record is Partial because
+the original question asks about practical database search speed and sensitivity.

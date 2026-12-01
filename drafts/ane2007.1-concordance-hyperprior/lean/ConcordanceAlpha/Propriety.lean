@@ -65,7 +65,7 @@ theorem posterior_integrable_iff {ι : Type*} [Fintype ι] {M : Model ι} {d : �
     IntegrableOn (fun a => h a * Evidence M a) (Ioi 0) ↔
       IntegrableOn (fun a => h a * a ^ d) (Ioc 0 1) ∧ IntegrableOn h (Ioi 1) := by
   obtain ⟨c₀, C₀, hc₀, hC₀, hb₀⟩ := evidence_small_bounds hv hm
-  obtain ⟨c∞, C∞, hc∞, hC∞, hb∞⟩ := evidence_large_bounds hv hm
+  obtain ⟨cTail, CTail, hcTail, hCTail, hbTail⟩ := evidence_large_bounds hv hm
   have hmE := evidence_measurable M
   have hs : IntegrableOn (fun a => h a * Evidence M a) (Ioc 0 1) ↔
       IntegrableOn (fun a => h a * a ^ d) (Ioc 0 1) := by
@@ -88,21 +88,21 @@ theorem posterior_integrable_iff {ι : Type*} [Fintype ι] {M : Model ι} {d : �
           _ = C₀ * (h a * a ^ d) := by ring
   have hl : IntegrableOn (fun a => h a * Evidence M a) (Ioi 1) ↔
       IntegrableOn h (Ioi 1) := by
-    apply integrableOn_iff_of_bounds measurableSet_Ioi (hh.mul hmE) hh hc∞ hC∞
+    apply integrableOn_iff_of_bounds measurableSet_Ioi (hh.mul hmE) hh hcTail hCTail
     · intro a ha
-      exact mul_nonneg (hn a (by linarith [ha])) (evidence_nonneg hv (by linarith [ha]))
+      exact mul_nonneg (hn a (lt_trans zero_lt_one ha)) (evidence_nonneg hv (lt_trans zero_lt_one ha))
     · intro a ha
-      exact hn a (by linarith [ha])
+      exact hn a (lt_trans zero_lt_one ha)
     · intro a ha
-      have hbound := hb∞ a (le_of_lt ha)
-      have hpos := hn a (by linarith [ha])
+      have hbound := hbTail a (le_of_lt ha)
+      have hpos := hn a (lt_trans zero_lt_one ha)
       constructor
       · calc
-          c∞ * h a = h a * c∞ := by ring
+          cTail * h a = h a * cTail := by ring
           _ ≤ h a * Evidence M a := mul_le_mul_of_nonneg_left hbound.1 hpos
       · calc
-          h a * Evidence M a ≤ h a * C∞ := mul_le_mul_of_nonneg_left hbound.2 hpos
-          _ = C∞ * h a := by ring
+          h a * Evidence M a ≤ h a * CTail := mul_le_mul_of_nonneg_left hbound.2 hpos
+          _ = CTail * h a := by ring
   rw [← positive_domain_split, integrableOn_union, hs, hl]
 
 /-- If one topology has positive likelihood for every gene, no improper hyperprior is rescued. -/

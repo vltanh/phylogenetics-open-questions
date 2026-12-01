@@ -20,20 +20,14 @@ After extraction, use `ane2007.1-concordance-hyperprior/lean/` as the project ro
 The comparator lists 15 theorem targets. Challenge and Solution carry identical
 definitions and theorem statements; the Challenge has intentional specification
 holes, while the Solution and proof library have no proof placeholders. Standard
-axioms are permitted by the configuration; their actual kernel dependencies have
-not been audited.
+axioms are permitted by the configuration and were the only ones found in the audit.
 
 ## Checks completed
 
-Source review, independent mathematical review, exact finite checks, standalone
-definition/signature synchronization, and metadata schema validation have been
-performed. `checks/integration-report.json`, `VERIFICATION.md`, and
-`THEOREM_MAP.md` record their scope. These checks do not establish successful Lean
-elaboration.
-
-Lean compilation, kernel checking, Comparator, and NanoDa have **not** been run.
-The package has **not** been submitted to Palomar. After installing the pinned
-toolchain, the ordinary project validation commands are:
+The pinned Lake build, library and Solution axiom audits, and independent Comparator
+with Lean’s default kernel passed all 15 statements. The original source review,
+finite checks, and scope are recorded in [VERIFICATION.md](VERIFICATION.md).
+The shipped Comparator configuration also enables NanoDa.
 
 ```bash
 cd lean

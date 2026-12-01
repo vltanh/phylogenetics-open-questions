@@ -36,12 +36,11 @@ a span-2 band has best score 5, whereas the full score is `k+2`.
 - More generally, every alignment has score at most its **endpoint diagonal
   displacement plus R**, without an assumption that it stays in a band.
 
-This is partial progress on the original question: it rules out a uniform
-retained-score guarantee from narrow diagonal banding alone. It does not measure
-biological detection sensitivity, establish computational hardness, or rule out
-average-case guarantees, moving corridors, or restricted input classes. Classical
-banding and potential arguments are credited; novelty is claimed only as a draft
-for the exact family and its consequences, pending independent literature review.
+**Partial.** The theorem rules out a uniform retained-score guarantee for fixed
+diagonal bands on this family. Rognes describes a general affine-gap recurrence,
+and the protein benchmarks use BLOSUM50 with gap cost `10+2L` and BLOSUM62
+with `11+L`. The construction uses the two-letter scores above. The practical
+speed and sensitivity tradeoff in those database searches remains open here.
 
 ## Files
 
@@ -72,25 +71,22 @@ The Python checks cover 48 full optima; 480 band instances, each over all
 translations; 4,824 target decisions; 480 witnesses; 325,130 explicitly enumerated
 paths; 21,600 potential edges; and 2,280 reciprocal-factor instances.
 
-Optional subsequent formal validation, **not performed for this draft**:
+Reproduce the pinned build and dependency audit.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/BandLoss/comparator.json
 ```
 
 ## Formal status
 
-**Source-reviewed, uncompiled Lean draft.** Compilation, kernel checking, actual
-axiom inspection, Comparator and NanoDa execution remain pending. Static checks
-find no proof admissions or custom axiom declarations outside the intentional
-Challenge holes. No external Palomar submission, acceptance, or human peer review
-is claimed. The Python solver is independently tested but is not formally refined
-to Lean. The package follows `fischer2025-perfect.3-fixing-taxon-extremum` without
-inheriting its verified-status claims.
+The pinned Lean build passed. Sandboxed Comparator accepted all 18 targets
+with the default Lean kernel. The local dependency audit checked 414 declarations
+and accepted only `propext`, `Quot.sound`, and `Classical.choice`. The local
+Comparator run used a configuration with NanoDa disabled. The Python solver
+has its own finite checks.
 
 The-Anh Vu-Le directed this work. OpenAI Codex drafted the mathematics, code and
 paper and performed automated/source reviews. Apache-2.0, as in the repository.

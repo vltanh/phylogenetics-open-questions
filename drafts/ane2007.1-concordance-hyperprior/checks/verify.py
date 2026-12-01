@@ -135,4 +135,4 @@ for path in (ROOT/'lean/ConcordanceAlpha').glob('*.lean'):
 solution=(ROOT/'lean/palomar/ConcordanceAlpha/Solution.lean').read_text()
 assert not re.search(r'\b(sorry|admit|native_decide)\b',solution)
 print(json.dumps({'status':'passed','checks':dict(checks),'total':sum(checks.values()),
-                  'scope':'exact rational identities, finite cases, source scans; no Lean compilation'},indent=2))
+                  'scope':'exact rational identities, finite cases, and source scans'},indent=2))

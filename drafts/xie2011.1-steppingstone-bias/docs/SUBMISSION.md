@@ -9,7 +9,7 @@ Prepared 29 November 2026. This package follows the repository's
 |---|---|
 | Repository | `vltanh/phylogenetics-open-questions` |
 | Branch | `research/bayes-xie2011-steppingstone-bias` |
-| Project path from repository root | `xie2011.1-steppingstone-bias/lean` |
+| Project path from repository root | `drafts/xie2011.1-steppingstone-bias/lean` |
 | Challenge module | `Steppingstone.Challenge` |
 | Solution module | `Steppingstone.Solution` |
 | Comparator config from project path | `palomar/Steppingstone/comparator.json` |
@@ -34,11 +34,10 @@ in the proof library or Solution. Registry metadata validates against the offici
 formalization.yaml v0.4 schema. The manuscript PDF was built with LaTeX, rendered,
 and visually inspected.
 
-**Lean has not been compiled.** Source review and finite computations do not establish
-kernel acceptance. Lean elaboration, kernel checking, the axiom audit, Comparator,
-NanoDa, and Palomar submission remain unrun. No author endorsement or human
-line-by-line review is claimed. The manuscript and README identify the proved
-scope, representation conventions, cited background and remaining questions.
+All 16 original targets passed the pinned Lean build and default-kernel Comparator.
+The kernel axiom audit checked the 16 library declarations and the corresponding
+Solution declarations. Their axioms are `propext`, `Classical.choice`, and
+`Quot.sound`. NanoDa was unavailable locally.
 
 ## Reproduce the available checks
 
@@ -50,17 +49,25 @@ python lean/scripts/sync_challenge_defs.py --check
 python checks/package_submission.py --check
 ```
 
-Future formal validation, when a Lean environment is available:
+Reproduce the formal checks:
 
 ```sh
 cd lean
 lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/Steppingstone/comparator.json
+LEAN_NUM_THREADS=1 lake build
+LEAN_NUM_THREADS=1 lake env lean -j1 scripts/Audit.lean
+LEAN_NUM_THREADS=1 lake comparator --config=palomar/Steppingstone/comparator.json
 ```
 
-These commands are supplied for the validation stage; they were not run here.
+The distributed configuration requests NanoDa verification. The local default-kernel
+run used a temporary copy:
+
+```sh
+config=$(mktemp --suffix=.json)
+jq '.enable_nanoda=false' palomar/Steppingstone/comparator.json > "$config"
+LEAN_NUM_THREADS=1 lake comparator --config="$config"
+rm "$config"
+```
 
 ## Portable archive
 

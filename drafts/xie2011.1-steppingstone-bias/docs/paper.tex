@@ -17,28 +17,28 @@
 
 \begin{abstract}
 Steppingstone sampling estimates a marginal likelihood through a product of
-sample means.  The logarithm introduces a downward bias whose control depends
-on the prior's low-likelihood tail, not just on the number of stepping stones.
+sample means. The prior's low-likelihood tail can make the expected log
+error infinite for a finite number of stepping stones.
 For bounded strictly positive likelihoods and independent exact draws within
 each stage, we characterize finiteness of the expected logarithmic error:
 if the first stage uses $M$ draws and $Y=-\log(L/C)$, the necessary and
 sufficient condition is $\int_0^\infty\Pp(Y>u)^M\,du<\infty$.
 Every positive-temperature stage has a finite expectation without additional
-tail assumptions.  We then give a quantitative obstruction for every finite
-ladder and every finite sampling budget.  It is realized by one binary
+tail assumptions. We give a quantitative obstruction for every fixed finite
+ladder and fixed finite sampling budget.  It is realized by one binary
 character on a four-leaf CFN tree with strictly positive edge parameters and
-a proper prior with two equal masses.  The accompanying Lean sources are
-reviewed drafts; no compilation or kernel verification is claimed.
+a proper prior with two equal masses. The pinned Lean project verifies all
+16 formal targets.
 \end{abstract}
 
 \section{Question, setting, and scope}
 
-Xie et al.\ \cite{xie} ask how the number of stepping stones required to control
-logarithmic bias scales with data size and complexity.  Their raw evidence
-estimator is unbiased when the ratio estimates are unbiased and independent;
-its logarithm need not be.  This note concerns the latter expectation, with
-exact stationary samples.  It isolates a sampling obstruction that already
-exists before MCMC burn-in or mixing errors enter.
+Xie et al.\ \cite{xie}, p.~158, connect log-scale bias with Monte Carlo
+variance and ask how many stepping stones are sufficient as data sets grow
+in size and complexity. Their raw evidence estimator is unbiased when the
+ratio estimates are unbiased and independent. We study the expected log
+error under exact stationary sampling, so the obstruction occurs even
+without MCMC burn-in or mixing errors.
 
 Let $\pi$ be a probability law and let $0<L\leq C<\infty$ almost surely.
 We absorb the known constant $C$ into the scale and write
@@ -69,13 +69,12 @@ sum; independence within each rung is essential for our tail formula.
 Multiplying the likelihood by $C$ adds the same deterministic term to the
 true and estimated log evidence and leaves $B$ unchanged.
 
-The conclusions do not provide a universal practical ladder for a fixed
-standard biological prior.  They show that a guarantee based only on taxa,
-alignment length, the number of rungs, and their finite sample counts is
-impossible over all proper priors, even for a very simple positive-likelihood
-phylogenetic model.  The constructive example changes the locations of two
-prior atoms, keeping their masses equal.  We do not assert that this behavior
-is typical under commonly used independent branch-length priors.
+Keeping the data size, ladder and finite sample counts fixed leaves the
+logarithmic bias unbounded over proper priors, even in a simple phylogenetic
+model with strictly positive likelihoods. The example fixes both prior masses
+and varies the location of one atom. Quantitative guarantees for a fixed
+standard branch-length prior and schedules chosen using its likelihood tail
+remain open.
 
 \section{An exact finiteness criterion}
 
@@ -285,12 +284,13 @@ finiteness, but quantitative upper bounds require more than finiteness alone.
 \section{Prior work, formal scope, and remaining questions}
 
 Xie et al.\ \cite{xie} introduced steppingstone sampling and identified its
-logarithmic bias.  Friel, Hurn, and Wyse\ \cite{friel} study adaptive inverse
-temperature placement, concentrating on power-posterior quadrature error
-and also applying their schedule to steppingstone estimates.  Their work
-does not make the sample means' logarithms uniformly integrable.
-Chatterjee and Diaconis\ \cite{chatterjee} establish general
-proposal--target sample-complexity limitations for importance sampling.
+logarithmic bias. Friel, Hurn, and Wyse\ \cite{friel} derive an adaptive
+ladder for power-posterior quadrature and use it to study steppingstone bias
+empirically. Chatterjee and Diaconis\ \cite{chatterjee} give sample-complexity
+results for importance sampling in terms of relative entropy. Maddison et
+al.\ \cite{maddison} establish a variance-based asymptotic bias formula for
+logged Monte Carlo estimates under inverse-moment and higher-moment
+conditions.
 We do not claim Jensen's inequality, the layer-cake identity, or the general
 existence of importance-sampling difficulties as new.  The contribution here
 is the exact prior-stage lower-tail condition for logarithmic steppingstone
@@ -335,13 +335,10 @@ Theorem~\ref{thm:phylo} & \code{quartet_at_R}, \code{quartet_unbounded_bias} \\
 \bottomrule
 \end{longtable}
 
-The sources contain complete draft proof terms without admissions or custom
-axioms.  They have been source-reviewed against the pinned Mathlib APIs and
-checked for statement synchronization.  They have \emph{not} been compiled;
-neither kernel checking nor Palomar acceptance is asserted.  Independent
-computations enumerate CFN root states, finite iid samples, and exact
-discrete tail integrals.  Those computations check the constructions; they
-are not substitutes for the uniform mathematical proofs.
+The pinned Lean build, axiom audit, and default-kernel Comparator passed all
+16 targets. The proofs use only \texttt{propext}, \texttt{Classical.choice},
+and \texttt{Quot.sound}. Independent computations enumerate CFN root states,
+finite iid samples, and exact discrete tail integrals.
 
 \paragraph{Authorship and automation.}
 The-Anh Vu-Le directed the project.  OpenAI Codex agents developed the
@@ -369,5 +366,9 @@ The sample size required in importance sampling,
 \emph{Annals of Applied Probability} 28(2) (2018), 1099--1135.
 \href{https://doi.org/10.1214/17-AAP1326}{doi:10.1214/17-AAP1326};
 \href{https://arxiv.org/abs/1511.01437}{arXiv:1511.01437}.
+\bibitem{maddison}
+C.~J. Maddison et al., Filtering Variational Objectives,
+\emph{Advances in Neural Information Processing Systems} 30 (2017).
+\href{https://arxiv.org/abs/1705.09279}{arXiv:1705.09279}.
 \end{thebibliography}
 \end{document}
