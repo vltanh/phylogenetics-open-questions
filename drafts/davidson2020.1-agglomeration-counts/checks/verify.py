@@ -80,7 +80,7 @@ def main():
               "independent_permutation_checks": permutations,
               "maximum_internal_vertices": 12,
               "subcubic_count_spectrum_by_taxa": spectra,
-              "lean_compilation": "not run (requested draft workflow)"}
+              "lean_compilation": "not invoked by this Python checker"}
     Path(__file__).with_name("results.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 

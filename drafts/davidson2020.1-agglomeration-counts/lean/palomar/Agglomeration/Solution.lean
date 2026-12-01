@@ -1,6 +1,6 @@
 import Agglomeration.Main
 
-/-! Same target declarations, supplied from the proof development. Draft, not compiled. -/
+/-! The Challenge target declarations, proved by the library. -/
 
 namespace AgglomerationChallenge
 open scoped BigOperators

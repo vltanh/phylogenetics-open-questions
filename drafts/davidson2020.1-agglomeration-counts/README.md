@@ -13,12 +13,21 @@ This identification gives:
 
 The hook-length formula and linear arithmetic reroot method are classical, including their rumor-centrality formulation in [Shah and Zaman (2011)](https://doi.org/10.1109/TIT.2011.2158885). They are credited as such. The package connects them to the precise source question and gives a self-contained extremal proof; it makes no priority claim for the underlying general graph-counting extremum.
 
+Gao and Peng’s published edge-shelling formula gives the same exact count.
+For an internal skeleton with at least two vertices, reversing a pruning order
+gives connected vertex prefixes. An edge shelling determines precisely two
+such vertex orders, one for each choice of the first vertex on its first edge.
+Thus the agglomeration count is twice their edge-shelling count. Their
+degree-factorial lower bound implies the caterpillar minimum and the leaf
+factor. The draft supplies an independent Lean proof of the rank-to-pruning
+correspondence, recurrence and extremal results. [Gao and Peng](https://doi.org/10.1007/s10801-020-00965-0)
+
 ## Contents
 
 | Path | Purpose |
 |---|---|
 | `docs/paper.tex`, `docs/paper.pdf` | Draft paper, proofs, examples, credit and exact formal scope |
-| `lean/Agglomeration/` | Concrete graph/list definitions and Lean proof draft |
+| `lean/Agglomeration/` | Concrete graph/list definitions and Lean proofs |
 | `lean/palomar/Agglomeration/` | Independent Challenge, matching Solution, comparator config and v0.4 metadata |
 | `checks/agglomeration.py` | Exact integer counting CLI |
 | `checks/verify.py`, `checks/results.json` | Independent exhaustive finite checks and saved results |
@@ -28,13 +37,15 @@ The hook-length formula and linear arithmetic reroot method are classical, inclu
 
 ## Formal status
 
-**Source-reviewed Lean draft; not compiled and not kernel-verified.** The user requested a draft workflow with no compilation. The draft has no `sorry`, `admit`, or new `axiom` declarations in the implementation or Solution. The deliberate target holes are confined to the independent Challenge. Core APIs were checked against Mathlib source at the pinned revision. These checks do not establish that Lean elaboration succeeds.
+The pinned Lean build and sandboxed Comparator passed all 17 targets with
+both Lean and NanoDa. The enforcing audit checked 158 declarations in the
+library and Solution for the permitted standard axioms.
 
 The draft proves the source rank/path/list correspondence, the cardinality of a separately defined enumerator, the numerical recurrence, the finite-tree leaf identity, the lower bounds, and the path equality classification. It works with actual `SimpleGraph` adjacency and induced-tree connectivity/acyclicity; it does not assume the counting conclusion or its minimum as a model hypothesis. The phylogenetic corollary takes the internal skeleton and `m + 2 = n` as inputs; the paper explains the standard passage from a binary phylogeny to that skeleton.
 
 The fast hook-length evaluator and its complexity are explicitly classical background. That Python implementation has independent exact checks; it is not a Lean-verified implementation. The statistical cone-volume/probability questions are not resolved by counting orders.
 
-The pinned project uses Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. `lean/scripts/Audit.lean` and `comparator.json` are provided for future kernel/comparator checks. They have not been run, and no axiom report is inferred from an uncompiled file.
+The pinned project uses Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The shipped Comparator configuration enables NanoDa.
 
 ## Run the count and checks
 
@@ -56,13 +67,13 @@ The operation bound counts arbitrary-precision integer arithmetic operations. In
 
 ## Palomar package
 
-The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. `Challenge.lean` imports Mathlib and a byte-identical copy of shared definitions, without importing the implementation. `Solution.lean` supplies exactly the same 17 target signatures from the proof development. The v0.4 metadata records the uncompiled draft status and the explicit formal boundary.
+The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. `Challenge.lean` imports Mathlib and a byte-identical copy of shared definitions, without importing the implementation. `Solution.lean` supplies exactly the same 17 target signatures from the proof development. The v0.4 metadata records the verified results and formal scope.
 
 ```bash
 python3 scripts/package.py
 ```
 
-This writes `submission.zip` containing the paper, complete pinned Lean source, comparator files, metadata, license, checks and provenance. The archive is reproducible and not tracked separately. No Palomar submission is made by these scripts.
+This writes `submission.zip` containing the paper, complete pinned Lean source, comparator files, metadata, license, checks and provenance. The repository includes the reproducible archive. No Palomar submission is made by these scripts.
 
 To validate the metadata against a local copy of the official v0.4 schema:
 
@@ -70,7 +81,9 @@ To validate the metadata against a local copy of the official v0.4 schema:
 python3 checks/static_check.py --schema /path/to/v0.4.schema.json
 ```
 
-When compilation is desired, from `lean/` the provided project supports `lake build`, `lake env lean scripts/Audit.lean`, and the usual comparator workflow. None of these commands was run for this draft.
+Reproduce the pinned build and dependency audit from `lean/` with
+`lake build` and `lake env lean scripts/Audit.lean`. For NanoDa replay,
+put the pinned toolchain’s `bin` directory first on `PATH`.
 
 ## Review and provenance
 

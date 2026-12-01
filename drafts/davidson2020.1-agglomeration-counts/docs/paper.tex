@@ -14,7 +14,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Davidson and Mart\'in del Campo ask for the number of agglomeration orders on a fixed unrooted binary phylogeny. We identify their path-decreasing labellings exactly with successive leaf removals in its internal skeleton. This gives an exact recurrence and permits direct application of the classical rooted-tree hook formula, in its rumor-centrality form: sum the rooted counts over all possible locations of the label infinity. A rerooting pass evaluates the sum using linearly many integer arithmetic operations. We also give a self-contained extremal result: a phylogeny on $n\geq3$ taxa has at least $2^{n-3}$ orders, with equality precisely for caterpillars. More generally, a tree on $m\geq2$ vertices with $L$ leaves has at least $L2^{m-2}$ removal orders. The package contains exact counting code, exhaustive finite checks, and a Lean draft for the source-definition bridge, recurrence, and extremal results. The Lean source has been reviewed against Mathlib APIs but has not been compiled or kernel-checked.
+Davidson and Mart\'in del Campo ask for the number of agglomeration orders on a fixed unrooted binary phylogeny. We identify their path-decreasing labellings exactly with successive leaf removals in its internal skeleton. This gives an exact recurrence and permits direct application of the classical rooted-tree hook formula, in its rumor-centrality form: sum the rooted counts over all possible locations of the label infinity. A rerooting pass evaluates the sum using linearly many integer arithmetic operations. The extremal result is that a phylogeny on $n\geq3$ taxa has at least $2^{n-3}$ orders, with equality precisely for caterpillars. More generally, a tree on $m\geq2$ vertices with $L$ leaves has at least $L2^{m-2}$ removal orders. Gao and Peng's tree shelling results give the same count by a two-to-one correspondence and imply these bounds. The package contains exact counting code, exhaustive finite checks, and Lean proofs of the source-definition bridge, recurrence, and extremal results.
 \end{abstract}
 
 \section{The question and its precise objects}
@@ -166,7 +166,7 @@ $\A(T)\geq L2^{n-4}$.
 \begin{proof}
 Apply Theorem~\ref{thm:min} to the internal skeleton, whose order is $m=n-2$.
 \end{proof}
-Here uniqueness refers to the unlabelled shape; every labelling of that shape attains the minimum. The extremal proof does not use the hook formula, and is included in the Lean draft as a concrete finite-graph argument.
+Here uniqueness refers to the unlabelled shape; every labelling of that shape attains the minimum. The extremal proof uses concrete finite-graph reasoning in Lean.
 
 \section{Checks, statistical interpretation, and scope}
 The script \texttt{checks/verify.py} generates all unlabelled trees on one through twelve vertices by adjoining leaves and identifying isomorphism classes with rooted-tree canonical encodings. Every tree arises by this construction because it has a removable leaf. A total of 987 trees are checked against an independent memoized deletion recurrence. For all 25 trees of order at most seven, direct permutation enumeration additionally checks each individual infinity-root count. The tests also check the sharp minimum, its equality condition, the stronger leaf bound, and evenness for nontrivial trees. These finite checks support the implementation; they are not substitutes for the general proofs.
@@ -191,7 +191,9 @@ The full spectra through fourteen taxa, including multiplicities, are saved in \
 
 For $n\geq4$, the final two vertices in a pruning order can be exchanged. Under the final-tie identification in the source paper's Theorem 3.3, the number of indexed NJ regions for a fixed tree is $\A(T)/2$~\cite{dmc}. This interpretation does not say that the regions have equal measure. In particular, order counts alone do not compute the probability of a tree under a distribution of distance matrices, and do not settle the cone-volume questions studied in the same paper.
 
-The formula and implementation answer the stated fixed-tree counting question. The rooted hook formula and linear arithmetic reroot method were already available in the classical literature~\cite{sz}; the contribution claimed here is the exact application to the authors' definition and a self-contained sharp minimizer result with its formal draft. We make no priority claim for the underlying general graph-counting extremum. A current source search found no later primary paper explicitly answering Problem 3.5, but this limited search is not evidence of exhaustive novelty. Characterizing maximizing subcubic skeletons and obtaining topology probabilities from cone volumes remain separate problems.
+Gao and Peng's tree shellings give a published count for Problem~3.5~\cite{gao}. An edge shelling orders the edges so that all nonempty prefixes are connected. For $m\geq2$, reversing a pruning list gives connected vertex prefixes. Starting with the edge between the first two vertices, each newly added vertex specifies its unique edge to the preceding vertices. Conversely, for each edge shelling one may start at either endpoint of its first edge. Each later edge introduces a unique new vertex, because the tree is acyclic. Thus $\A(H)=2F(H)$, where $F(H)$ is their shelling number. The singleton has count one directly.
+
+Gao and Peng's Proposition~2 expresses $F(H)$ as half the sum of rooted hook counts, their Corollary~1 gives the rerooting relation, and their Theorem~3 bounds $F(H)$ below by $\prod_v \deg(v)!$. Since $d!\geq 2^{d-1}$ for $d\geq1$, strictly for $d\geq3$, their bound also gives the unique path minimum. The leaf factor follows by using $d!/2^{d-1}\geq1+(d-2)/2$ for $d\geq2$ and multiplying. The resulting product is at least $1+\sum_{d\geq3}(d-2)/2=L/2$. These published comparisons complement the independent deletion proof and formalization here.
 
 \section{Exact formal scope and draft status}
 The Lean project uses actual \texttt{SimpleGraph} adjacency, finite vertex sets, finite lists, and induced-tree connectivity and acyclicity. Counts are produced by the numerical recursion and independently related to enumerated valid lists. No hypothesis postulates the desired count or lower bound. The source rank condition is separately defined using paths and proved equivalent to the local condition.
@@ -210,7 +212,7 @@ Corollary~\ref{cor:phylo} & \texttt{phylogenetic\_minimum}, with \texttt{leaf\_f
 \bottomrule
 \end{tabular}
 \end{center}
-All implementation proof bodies are supplied without admission tokens or new axioms. Deliberate holes appear only in the independent Palomar Challenge. Definitions are synchronized byte for byte between the library and Challenge. The project is pinned to Lean and Mathlib v4.37.0-rc1. As requested for this draft workflow, Lean compilation, the comparator, and the axiom-report script have not been run. Consequently neither elaboration success nor kernel verification is claimed. The package is prepared for those checks at submission review.
+All implementation proof bodies are supplied without admission tokens or new axioms. Deliberate holes appear only in the independent Palomar Challenge. Definitions are synchronized byte for byte between the library and Challenge. The project is pinned to Lean and Mathlib v4.37.0-rc1. The pinned build passed all 17 targets. Sandboxed Comparator accepted the independent exports with Lean's default kernel and NanoDa. The enforcing audit checked the standard dependencies of 158 declarations.
 
 \begin{thebibliography}{9}
 \bibitem{dmc}
@@ -226,5 +228,10 @@ Rumors in a network: Who's the culprit?
 \href{https://doi.org/10.1109/TIT.2011.2158885}{doi:10.1109/TIT.2011.2158885};
 \href{https://arxiv.org/abs/0909.4370}{arXiv:0909.4370}.
 Rooted rumor-centrality counting and reroot computation.
+\bibitem{gao}
+Y.~Gao and J.~Peng. Counting shellings of complete bipartite graphs and trees.
+\emph{Journal of Algebraic Combinatorics} \textbf{54} (2021), 17--37.
+Published online 9 August 2020.
+\href{https://doi.org/10.1007/s10801-020-00965-0}{doi:10.1007/s10801-020-00965-0}.
 \end{thebibliography}
 \end{document}

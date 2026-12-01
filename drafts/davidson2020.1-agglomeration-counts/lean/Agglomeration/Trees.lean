@@ -10,7 +10,7 @@ theorem degree_induced (s : Finset V) (v : s) :
   classical
   rw [← SimpleGraph.card_neighborSet_eq_degree]
   let e : ((G.induce (s : Set V)).neighborSet v) ≃ (neighbors G s v) :=
-    { toFun := fun w => ⟨w.1.1, by simpa [neighbors] using And.intro w.1.2 w.2⟩
+    { toFun := fun w => ⟨w.1.1, (mem_neighbors G).mpr ⟨w.1.2, w.2⟩⟩
       invFun := fun w => ⟨⟨w.1, ((mem_neighbors G).mp w.2).1⟩,
         ((mem_neighbors G).mp w.2).2⟩
       left_inv := by intro w; rfl
@@ -24,9 +24,15 @@ theorem tree_erase {s : Finset V} {v : V} (hT : TreeOn G s)
   obtain ⟨hvs, hdeg⟩ := (mem_leaves G).mp hv
   let H := G.induce (s : Set V)
   let x : s := ⟨v, hvs⟩
-  haveI : Nontrivial (s : Type _) := Fintype.one_lt_card_iff_nontrivial.mp (by simpa using hsize)
+  haveI : Nontrivial (s : Type _) := Fintype.one_lt_card_iff_nontrivial.mp (by
+    rw [Fintype.card_coe]
+    omega)
   have hpos : 0 < H.degree x := hT.connected.preconnected.degree_pos_of_nontrivial x
-  have hd : H.degree x = 1 := by rw [degree_induced] at hpos ⊢; omega
+  have hd : H.degree x = 1 := by
+    rw [degree_induced] at hpos ⊢
+    change 0 < (neighbors G s v).card at hpos
+    change (neighbors G s v).card = 1
+    omega
   have ht : (H.induce ({x}ᶜ : Set s)).IsTree :=
     ⟨hT.connected.induce_compl_singleton_of_degree_eq_one hd, hT.isAcyclic.induce _⟩
   let e : H.induce ({x}ᶜ : Set s) ≃g G.induce (s.erase v : Set V) :=
@@ -46,12 +52,15 @@ theorem tree_erase {s : Finset V} {v : V} (hT : TreeOn G s)
 theorem tree_degree_sum {s : Finset V} (hT : TreeOn G s) :
     ∑ v ∈ s, (neighbors G s v).card = 2 * (s.card - 1) := by
   classical
-  have he := hT.card_edgeFinset
-  have hd := (G.induce (s : Set V)).sum_degrees_eq_twice_card_edges
+  have he : (G.induce (s : Set V)).edgeFinset.card + 1 = Fintype.card ↥s :=
+    hT.card_edgeFinset
+  have hd : (∑ v : s, (G.induce (s : Set V)).degree v) =
+      2 * (G.induce (s : Set V)).edgeFinset.card :=
+    (G.induce (s : Set V)).sum_degrees_eq_twice_card_edges
   have hconvert : (∑ v : s, (G.induce (s : Set V)).degree v) =
       ∑ v ∈ s, (neighbors G s v).card := by
     simp_rw [degree_induced]
-    simp
+    exact Finset.sum_attach s (fun v => (neighbors G s v).card)
   rw [hconvert] at hd
   simp only [Fintype.card_coe] at he
   omega
@@ -60,7 +69,9 @@ theorem tree_degree_sum {s : Finset V} (hT : TreeOn G s) :
 theorem tree_degree_pos {s : Finset V} (hT : TreeOn G s)
     (hsize : 2 ≤ s.card) {v : V} (hv : v ∈ s) : 1 ≤ (neighbors G s v).card := by
   classical
-  haveI : Nontrivial (s : Type _) := Fintype.one_lt_card_iff_nontrivial.mp (by simpa using hsize)
+  haveI : Nontrivial (s : Type _) := Fintype.one_lt_card_iff_nontrivial.mp (by
+    rw [Fintype.card_coe]
+    omega)
   have hp := hT.connected.preconnected.degree_pos_of_nontrivial (⟨v, hv⟩ : s)
   rw [degree_induced] at hp
   exact hp

@@ -14,7 +14,11 @@ variable {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 @[simp] theorem leaves_singleton (v : V) : leaves G {v} = {v} := by
   ext w
-  simp [leaves, neighbors]
+  rw [mem_leaves, Finset.mem_singleton]
+  constructor
+  · exact And.left
+  · rintro rfl
+    simp [neighbors, Finset.filter_singleton]
 
 @[simp] theorem enumerate_empty (k : ℕ) : enumerate G k ∅ = {[]} := by
   cases k <;> simp [enumerate]
@@ -56,9 +60,7 @@ theorem prunes_listing {s : Finset V} {l : List V} (h : Prunes G s l) :
         simpa using this
       refine ⟨List.nodup_cons.mpr ⟨hnot, hn⟩, ?_, ?_⟩
       · simpa [he, Finset.insert_erase hvs]
-      · simp only [List.length_cons, hl]
-        have := Finset.card_erase_of_mem hvs
-        omega
+      · simpa only [List.length_cons, hl] using Finset.card_erase_add_one hvs
 
 /-- This is a semantic correctness theorem, not a definition of the count. -/
 theorem mem_enumerate_iff (k : ℕ) (s : Finset V) (l : List V) :
@@ -73,7 +75,7 @@ theorem mem_enumerate_iff (k : ℕ) (s : Finset V) (l : List V) :
           simp [this, hs, Prunes]
         · rintro ⟨h, _⟩
           have hl := (prunes_listing G h).2.2
-          have : l = [] := List.length_eq_zero.mp (by simpa [hs] using hl)
+          have : l = [] := List.length_eq_zero_iff.mp (by simpa [hs] using hl)
           simp [this, hs]
       · cases l with
         | nil => simp [enumerate, hs, Prunes]
@@ -93,7 +95,7 @@ theorem mem_enumerate_iff (k : ℕ) (s : Finset V) (l : List V) :
 theorem prunes_iff_local (s : Finset V) (l : List V) :
     Prunes G s l ↔ l.Nodup ∧ l.toFinset = s ∧ LocalOrder G l := by
   induction l generalizing s with
-  | nil => simp [Prunes, LocalOrder]
+  | nil => simp [Prunes, LocalOrder, eq_comm]
   | cons v l ih =>
       constructor
       · intro h
@@ -135,7 +137,9 @@ theorem dp_stable {s : Finset V} {k : ℕ} (hk : s.card ≤ k) :
 
 @[simp] theorem count_empty : count G (∅ : Finset V) = 1 := by simp [count, dp]
 
-@[simp] theorem count_singleton (v : V) : count G {v} = 1 := by simp [count, dp]
+@[simp] theorem count_singleton (v : V) : count G {v} = 1 := by
+  simp only [count, Finset.card_singleton, dp, Finset.singleton_ne_empty, if_false,
+    leaves_singleton, Finset.sum_singleton, Finset.erase_singleton, dp_empty, if_true]
 
 /-- Exact leaf-deletion recurrence for an arbitrary finite graph. -/
 theorem count_recurrence {s : Finset V} (hs : s.Nonempty) :

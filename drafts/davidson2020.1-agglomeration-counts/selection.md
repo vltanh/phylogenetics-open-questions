@@ -27,4 +27,6 @@ The complete fixed-tree count is the sum of classical rooted hook-length counts,
 
 ## What remains outside this package
 
-The package does not characterize the maximizing subcubic skeletons, determine the measure of NJ cones, infer topology probabilities from combinatorial counts, or solve the older deferred information/reconstruction questions. It does not claim that the classical hook formula, its reroot algorithm, or the general tree extremum are previously unknown. A targeted search found no later primary paper explicitly solving Problem 3.5; that search is not an exhaustive novelty certification. Lean elaboration and kernel checking remain pending by the requested draft workflow.
+The package does not characterize the maximizing subcubic skeletons, determine the measure of NJ cones, infer topology probabilities from combinatorial counts, or solve the older deferred information/reconstruction questions. It does not claim that the classical hook formula, its reroot algorithm, or the general tree extremum are previously unknown. Gao and Peng give the equivalent shelling count and a stronger general
+degree-factorial bound. Their published results apply through the two-to-one
+edge-shelling correspondence in the manuscript. [Gao and Peng](https://doi.org/10.1007/s10801-020-00965-0)
