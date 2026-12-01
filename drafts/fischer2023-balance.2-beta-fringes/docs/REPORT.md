@@ -1,0 +1,5 @@
+# Checks
+
+The standard-library Python checker enumerated all nonplane shapes at each size through 14 leaves (2,179 at the final size), for seven rational beta parameters from −39/20 to 25, including the critical, Yule and PDA cases. Exact fractions verified the entire joint law of the number of four-leaf clades and their balanced count, the four-leaf split formula, and finite means/variances of four marked Sackin-based balance scores. Minimizer uniqueness was checked at every tested size and maximizer uniqueness at powers of two.
+
+Tectonic rendered the manuscript. Static checks covered metadata, source requirements, theorem inventory, and all ten statement signatures. Ten implementation proofs remain explicit holes. Lean compilation, kernel comparison and axiom auditing are deferred. The formal declarations define the finite shape measure from the ordered-split recursion, the moderate split criterion, the abundance and estimator convergence statements, finite moment identities, and transfer of binomial confidence coverage. Numerical finite checks do not establish the asymptotic theorems.
