@@ -17,7 +17,8 @@ theorem lift_psd {p : ℕ} (m : Fin p → ℕ) (hm : ∀ i, 0 < m i)
     have hz : blockSum m x = z := by
       funext i
       have hmi : (m i : ℝ) ≠ 0 := by exact_mod_cast (hm i).ne'
-      simp [blockSum, x, Finset.sum_const, nsmul_eq_mul]\n      <;> field_simp [hmi]
+      simp [blockSum, x, Finset.sum_const, nsmul_eq_mul]
+      <;> field_simp [hmi]
     have he := h x
     simpa [liftQuad, hz, x] using he
   · intro h x
@@ -33,7 +34,11 @@ theorem signed_arc (pi mi pj mj upper : ℝ)
 
 theorem signed_converse (xi xj upper : ℝ) :
     xi+xj ≤ upper ↔ xi-(-xj) ≤ upper ∧ xj-(-xi) ≤ upper := by
-  constructor\n  · intro h\n    constructor <;> linarith\n  · rintro ⟨h, _⟩\n    linarith
+  constructor
+  · intro h
+    constructor <;> linarith
+  · rintro ⟨h, _⟩
+    linarith
 
 theorem envelope (num denom floor cap : ℝ) (den : 0 < denom) (positive : 0 < floor)
     (small : floor ≤ denom) (cross : num ≤ cap) (hc : 0 ≤ cap)
