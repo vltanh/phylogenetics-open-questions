@@ -112,11 +112,15 @@ def amalgamate(a, b):
         merged = []
         while i < len(xs) or j < len(ys):
             if i < len(xs) and not labels(xs[i]) & common:
-                merged.append(xs[i]); i += 1
+                merged.append(xs[i])
+                i += 1
             elif j < len(ys) and not labels(ys[j]) & common:
-                merged.append(ys[j]); j += 1
+                merged.append(ys[j])
+                j += 1
             else:
-                merged.append(amalgamate(xs[i], ys[j])); i += 1; j += 1
+                merged.append(amalgamate(xs[i], ys[j]))
+                i += 1
+                j += 1
         return merged
 
     return gall(amalgamate(a[1], b[1]), merge_side(a[2], b[2]), merge_side(a[3], b[3]))
@@ -127,12 +131,14 @@ def maximize(bags, parents, constraints):
     bags = [frozenset(b) for b in bags]
     if not bags or len(bags) != len(parents) or parents[0] is not None:
         raise ValueError('expected a nonempty rooted bag tree')
-    seen = set(bags[0]); kids = [[] for _ in bags]
+    seen = set(bags[0])
+    kids = [[] for _ in bags]
     for i in range(1, len(bags)):
         p = parents[i]
         if not 0 <= p < i or not (seen & bags[i]) <= bags[p]:
             raise ValueError('the parent or the running-intersection condition is invalid')
-        kids[p].append(i); seen.update(bags[i])
+        kids[p].append(i)
+        seen.update(bags[i])
     assigned = [[] for _ in bags]
     for net, weight in constraints:
         domain = labels(net)

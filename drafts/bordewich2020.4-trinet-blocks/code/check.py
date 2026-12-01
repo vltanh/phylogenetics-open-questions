@@ -42,7 +42,8 @@ def main():
         if trace(a,common) == trace(b,common):
             joined = amalgamate(a,b)
             assert trace(joined,X) == a and trace(joined,Y) == b
-            extensions.add((decode(a),decode(b))); pairs += 1
+            extensions.add((decode(a),decode(b)))
+            pairs += 1
     assert extensions == compatible
     print('Compatible decorated trinet traces glued:',pairs)
     rng = Random(19443)
@@ -54,6 +55,21 @@ def main():
             return sum(w for t,w in requests if restrict(n,labels(t)) == t)
         assert score == weight(witness) == max(map(weight,networks(X|Y)))
     print('Weighted tree-decomposition instances versus all networks:',40)
+    assert maximize([set()], [None], []) == (0, None)
+    five_taxa = frozenset('abcde')
+    five_networks = networks(five_taxa)
+    extra = 0
+    for bags, parents in ((['abc','abd','ace'],[None,0,0]),
+                          (['abc','bcd','cde'],[None,0,1])):
+        for _ in range(3):
+            criteria = [(rng.choice(networks(frozenset(b))),rng.randrange(1,10))
+                        for b in bags for _ in range(2)]
+            value, witness = maximize(bags, parents, criteria)
+            def weight_of(n):
+                return sum(w for t,w in criteria if restrict(n,labels(t)) == t)
+            assert value == weight_of(witness) == max(map(weight_of,five_networks))
+            extra += 1
+    print('Three-bag weighted instances versus all five-label networks:',extra,len(five_networks))
 
 
 if __name__ == '__main__':
