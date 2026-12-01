@@ -1,0 +1,72 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{result}{Theorem}
+\title{Normalized distance for signed breakpoint medians}
+\author{Formal Phylogenetics research project}
+\date{Research draft, November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gramm asked which normalizations of total breakpoint distance preserve fixed-parameter tractability. We prove a single-exponential bound for both $d/\sqrt k$ and $d/\log k$, and for the smaller parameter $d\log k/k$. A polynomial input-candidate test extends fixed-parameter tractability to every effectively sublinear normalizing denominator. At the average-distance endpoint $d/k$, the published branching bound gives an XP algorithm. We determine the second-order growth of its branching exponent. Fixed-parameter tractability at that endpoint remains open in this analysis.
+\end{abstract}
+
+\paragraph{Setting and attribution.}
+An input is a list of $k$ signed linear permutations of the same $n$ distinct genes, with fixed start and end markers as in Gramm's thesis. The breakpoint distance counts adjacencies of one ordering missing from the other, with the two extremities retained. It is a nonnegative integer, vanishes exactly for identical signed orderings, and is polynomial-time computable. A breakpoint median minimizes the sum of the $k$ distances. Write $d\ge0$ for the target sum. A positive real parameter is rounded up when an integer parameter is required.
+
+Gramm and Niedermeier developed Algorithm BM for the total-distance parameter \cite{gn}. Gramm's dissertation gives the branching vector and records numerical evidence for normalized parameters \cite[Prop.~7.2.10, Thm.~7.2.12, and \S\S7.3, 9.4]{gramm}. In particular, for $k\ge3$ the running time is $O(knc_k^d)$, where $x_k=\log c_k$ is determined by
+\begin{equation}\label{eq:mass}
+ F_k(x_k)=1,\qquad F_k(x)=e^{-(k-1)x}+e^{-x}+e^{-kx/2}.
+\end{equation}
+We use their algorithm and analyze its stated base. The 2024 polynomial kernels of Cunha, Sau and Souza use total target distance \cite[Thm.~4.2]{cunha}. Recent breakpoint-median enumeration uses a different branching scheme based on adjacencies in the inputs \cite{wabi}. We found no theorem answering Gramm's two lighter normalized parameterizations in these works.
+
+\begin{result}\label{th:calibrated}
+For $k\ge3$ one has
+\[
+ \frac{\log k}{2k}\ \le x_k\ \le\frac{4\log k}{k}.
+\]
+Thus Algorithm BM takes $O(kn\exp(4d\log k/k))$ time. Both $d/\sqrt k$ and $d/\log k$ give single-exponential fixed-parameter bounds.
+\end{result}
+\begin{proof}
+$F_k$ decreases strictly from 3 at zero to 0 at infinity. Put $u=4\log k/k$. The first and third terms of $F_k(u)$ are each at most $k^{-2}$. Since $e^{-u}\le1/(1+u)$, it suffices that $u(k^2-2)\ge2$. For $k\ge3$, $\log k\ge1-1/k\ge1/2$, so $u\ge2/k$ gives the inequality.
+For the lower trial $v=(\log k)/(2k)$, the third term is $k^{-1/4}$. From $(\log k)/2\le e^{(\log k)/2}=\sqrt k$ we get $v\le k^{-1/2}\le k^{-1/4}$. Now $e^{-v}\ge1-v$, hence $F_k(v)\ge1$. Monotonicity gives the asserted interval. The inequality $\log k\le2\sqrt k$ also implies $(\log k)^2\le4k$. Consequently $4d\log k/k$ is at most both $8d/\sqrt k$ and $16d/\log k$. For one or two inputs the optimum can be obtained at an input by the triangle inequality.
+\end{proof}
+
+\begin{result}\label{th:cutoff}
+Let $f$ be positive with $f(k)\le k$. Assume there is a computable $B$ such that $k/f(k)\le r$ implies $k\le B(r)$ for each positive integer $r$. Then signed breakpoint median is FPT in $r=\lceil d/f(k)\rceil$. The same statement holds for median problems with polynomial-time computable nonnegative integer costs that separate unequal candidates and inputs, whenever the total-budget problem is already FPT.
+\end{result}
+\begin{proof}
+For $k>d$, every center of total cost at most $d$ occurs as an input. Otherwise all $k$ costs would be at least one. Test all input candidates by computing their scores, which also gives an optimal witness on a yes-instance. If $k\le d$, then $k/f(k)\le r$, so $k\le B(r)$ and $d\le rf(k)\le r B(r)$. Apply the existing total-budget FPT algorithm at this bounded budget. The $d=0$ case consists of the input test. A denominator with an effective limit $f(k)/k\to0$ has the required computable cutoff. Any finite prefix with $f(k)>k$ can be handled at bounded $k$ by increasing the parameter bound by a constant factor. The algorithm requires only the original budget $d$ and the input size $k$.
+\end{proof}
+
+\begin{result}\label{th:asym}
+As $k$ tends to infinity,
+\[
+ k\log c_k=2\log k-2\log\log k-2\log 2+o(1).
+\]
+At fixed average $a=d/k>0$ along integral budgets, the factor $c_k^d$ is asymptotic to $(k/(2\log k))^{2a}$. In particular the published bound gives XP parameterized by $\lceil d/k\rceil$.
+\end{result}
+\begin{proof}
+Let $t=kx_k/2$ and $z=2t/k$. Theorem~\ref{th:calibrated} gives $t=\Theta(\log k)$, so $t\to\infty$ and $z\to0$. Multiply~\eqref{eq:mass} by $e^t$ after moving its middle term to the left to obtain
+\[
+ (1-e^{-z})e^t=1+e^{-(1-2/k)t}.
+\]
+The elementary bounds $z/(1+z)\le 1-e^{-z}\le z$ give the squeeze
+\[
+ 1\le ze^t\le(1+z)(1+e^{-(1-2/k)t}).
+\]
+The right side tends to 1. Taking logs gives
+$t+\log t=\log k-\log 2+o(1)$. The initial estimate on $t$ shows that $\log t=O(\log\log k)$, and hence $t/\log k\to1$. It follows that $\log t=\log\log k+o(1)$. Substitution proves the expansion. Exponentiation gives the fixed-average equivalent. Uniformly in the integer parameter $a'=\lceil d/k\rceil$, Theorem~\ref{th:calibrated} gives the XP time $O(kn\,k^{4a'})$.
+\end{proof}
+
+\paragraph{Endpoint and scope.}
+If either of the two lighter normalizers suffices, Theorem~\ref{th:calibrated} answers Gramm's question affirmatively. If it requires the mean $d/k$, complexity remains open. The factor $c_k^d$ in the earlier upper bound cannot itself be bounded by $g(a)k^C$ for a fixed exponent $C$ and all average distances $a$. Choose any integer $a>C/2$ in Theorem~\ref{th:asym}. This is a limitation of the running-time expression. The actual search trees may be smaller, and a different algorithm could be FPT. For comparison, the largest single-exponential denominator scale supported by this expression without a polynomial prefactor is $\Theta(k/\log k)$, by the two-sided bound in Theorem~\ref{th:calibrated}.
+
+The Lean project proves both uniform test inequalities, the root bounds and explicit timescale inequalities, the large-profile and effective-cutoff facts, the finite squeeze, and the full second-order limit in Theorem~\ref{th:asym}. The paper supplies the complexity consequences and the application of the published branching theorem.
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm, \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}, University of Tübingen, 2003. \url{https://d-nb.info/973911271/34}.
+\bibitem{gn} J. Gramm and R. Niedermeier, Breakpoint medians and breakpoint phylogenies: a fixed-parameter approach, \emph{Bioinformatics} 18 suppl.~2 (2002), S128--S139. \url{https://academic.oup.com/bioinformatics/article/18/suppl_2/S128/190554}.
+\bibitem{cunha} L. Cunha, I. Sau and U. Souza, On the parameterized complexity of the median and closest problems under some permutation metrics, \emph{Algorithms Mol. Biol.} 19 (2024), 24. \url{https://doi.org/10.1186/s13015-024-00269-z}.
+\bibitem{wabi} P. H. da Silva, A. Jamshidpey and D. Sankoff, \emph{Identifying Breakpoint Median Genomes: A Branching Algorithm Approach}, WABI 2025, LIPIcs 344, article 18. \url{https://doi.org/10.4230/LIPIcs.WABI.2025.18}.
+\end{thebibliography}
+\end{document}
