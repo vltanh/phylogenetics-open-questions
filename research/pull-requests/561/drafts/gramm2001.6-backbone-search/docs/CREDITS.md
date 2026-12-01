@@ -1,0 +1,7 @@
+# Literature and provenance
+
+The original CPM paper asks for worst-case and experimental search-tree improvements. Gramm and Niedermeier also published experimental results in their journal version. Chang, Lin and Rossmanith subsequently proved search bounds with smaller bases and a family of algorithms for every fixed positive epsilon. In 2026 Lin gave a logarithm-free subexponential exact dynamic program. [Gramm and Niedermeier (2001)](https://doi.org/10.1007/3-540-48194-x_23) · [Journal article (2003)](https://doi.org/10.1016/S0022-0000(03)00077-1) · [Chang, Lin and Rossmanith (2010)](https://doi.org/10.1007/s00224-009-9165-y) · [Lin (2026)](https://arxiv.org/abs/2611.01569).
+
+Single-leaf placement by scoring quartets with three previously placed leaves appears in quartet puzzling. Scoring single-query placements and related subtree regrafts has been studied further. The present calculation minimizes the joint objective for all incoming leaves on a fixed backbone, counts the tied full binary extensions and applies the resulting bound to an exact insertion search. We checked prior catalogue results and open and closed PRs, as well as exact MQI, restricted quartet compatibility, tree terraces, quartet insertion and optimal subtree placement. [Strimmer and von Haeseler (1996)](https://doi.org/10.1093/oxfordjournals.molbev.a025664) · [Arasti and Mirarab (2024)](https://doi.org/10.1186/s13015-024-00257-3).
+
+The research agent wrote the mathematics, Python and draft Lean. No human peer review or Lean verification is recorded.
