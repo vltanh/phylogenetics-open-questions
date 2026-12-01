@@ -48,7 +48,7 @@ def expected():
         'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
         'enable_nanoda': True,
     }
-    audit = 'import ReversibleGradME.Main\n\n/- Future executable audit; not run in this draft. -/\n'
+    audit = 'import ReversibleGradME.Main\n\n/- Axiom inspection for every configured core theorem. -/\n'
     audit += '\n'.join('#print axioms ReversibleGradME.' + x.rsplit('.', 1)[1] for x in names) + '\n'
     return {'Challenge.lean': challenge, 'Solution.lean': solution,
             'comparator.json': json.dumps(comparator, indent=2) + '\n'}, audit, names

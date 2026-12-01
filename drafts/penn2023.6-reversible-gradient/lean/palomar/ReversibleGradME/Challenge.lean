@@ -44,7 +44,7 @@ def unstage {I : Type*} [DecidableEq I]
 
 def dfresh {I : Type*} [Fintype I]
     (w : I → ℝ) (X : Mat I) (h : I → ℝ) (H : Mat I) (i : I) : ℝ :=
-  h i / 4 + (∑ j, h j * X i j + w j * H i j) / 2
+  h i / 4 + (∑ j, (h j * X i j + w j * H i j)) / 2
 
 def dstage {I : Type*} [Fintype I] [DecidableEq I]
     (w : I → ℝ) (X : Mat I) (h : I → ℝ) (H : Mat I) : Mat (Option I)
@@ -63,8 +63,8 @@ def pullState {I : Type*} [DecidableEq I]
 def pullWeight {I : Type*} [Fintype I] [DecidableEq I]
     (X : Mat I) (Z : Mat (Option I)) (r : I) : ℝ :=
   freshAdj Z r / 4 + (∑ i, freshAdj Z i * X i r) / 2 -
-    (∑ i, off (fun a b => Z (some a) (some b) * X a b) r i +
-            off (fun a b => Z (some a) (some b) * X a b) i r) / 2
+    (∑ i, (off (fun a b => Z (some a) (some b) * X a b) r i +
+            off (fun a b => Z (some a) (some b) * X a b) i r)) / 2
 
 def Stochastic {I : Type*} [Fintype I] (w : I → ℝ) : Prop :=
   (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1

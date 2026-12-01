@@ -35,7 +35,7 @@ theorem stochastic_recovery (w : I → ℝ) (X : Mat I)
 
 theorem valid_reversible (k : ℕ) (p : Params k) (hp : Valid k p) :
     Reversible k p := by
-  induction k generalizing p with
+  induction k with
   | zero => trivial
   | succ k ih =>
       refine ⟨ih p.1 hp.1, ?_⟩
@@ -67,13 +67,13 @@ theorem stage_symmetric (w : I → ℝ) (X : Mat I)
 
 theorem eval_diagonal (c : ℝ) (k : ℕ) (p : Params k) :
     ∀ i, eval c k p i i = 0 := by
-  induction k generalizing p with
+  induction k with
   | zero => intro i; simp [eval]
   | succ k ih => exact stage_diagonal p.2 (eval c k p.1) (ih p.1)
 
 theorem eval_symmetric (c : ℝ) (k : ℕ) (p : Params k) :
     ∀ i j, eval c k p i j = eval c k p j i := by
-  induction k generalizing p with
+  induction k with
   | zero => intro i j; simp [eval, eq_comm]
   | succ k ih => exact stage_symmetric p.2 (eval c k p.1) (ih p.1)
 

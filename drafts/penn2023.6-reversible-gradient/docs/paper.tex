@@ -1,4 +1,3 @@
-\pdfoutput=1
 \documentclass[11pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
@@ -17,7 +16,7 @@
 \newcommand{\lean}[1]{\texttt{\small\detokenize{#1}}}
 \title[Reversible differentiation of GradME]{Reversible cubic differentiation of the GradME objective}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026. Claimed result; source-reviewed, uncompiled Lean draft.}
+\date{November 29, 2026. Claimed result, with locally checked Lean proofs.}
 \subjclass[2020]{Primary 65D25; Secondary 68Q25, 92D15}
 \keywords{phylogenetics, balanced minimum evolution, reverse differentiation, memory}
 
@@ -32,8 +31,8 @@ the entire history of intermediate matrices is unnecessary. The full reverse rec
 proved by a local differential identity and induction. Cubic gradient time already follows
 from classical reverse differentiation, which the authors' code uses. The contribution here
 is the concrete inverse, explicit adjoint, boundary coverage, and quadratic storage guarantee.
-Exact independent checks include literal tree enumeration. The accompanying Lean sources
-have been reviewed but have not been elaborated or kernel-checked.
+Exact independent checks include literal tree enumeration. All 30 Lean targets passed
+local replay with the default Lean kernel.
 \end{abstract}
 \maketitle
 
@@ -246,11 +245,9 @@ coordinate directions. Every intermediate state is recovered exactly; operation 
 match Proposition~\ref{prop:cost}. Eighteen normalization checks and invalid-input
 checks cover the API boundary.
 
-A separately written raw-graph checker constructs actual trees by pendant-edge insertion,
-uses breadth-first search for their path lengths, and explicitly sums all histories.
-It checks 42 rooted/unrooted cases through eight leaves, 35,478 tree evaluations and
-462 gradient entries modulo row constants. These finite checks corroborate the proof;
-they do not substitute for its arbitrary-$n$ induction.
+An independent checker inserts leaves in graph trees, finds path lengths by breadth-first
+search, and sums the insertion histories. Its 42 rooted and unrooted cases through eight
+leaves evaluate 35,478 trees and compare 462 gradient entries modulo row constants.
 
 The Lean formalization covers the concrete matrix recurrence and the numbered derivative statements,
 including actual \texttt{HasDerivAt} statements and the full inverse-based recursion.
@@ -260,10 +257,11 @@ not the exponential-chain-rule derivation.
 The source paper's tree-to-recurrence identification is credited background, not a new
 formalization of the Phylo2Vec graph encoder. A refinement proof for the Python program,
 a machine-level complexity proof and a numerical stability analysis are not claimed.
-The independent Challenge and Solution share definitions and theorem signatures; source
-review and exact checks were performed. Lean elaboration, kernel replay, axiom-audit
-execution, Comparator and NanoDa have not been run. The package is prepared for Palomar;
-no submission or acceptance is claimed.
+
+All 30 targets passed the pinned build and default-kernel Comparator replay.
+The audit found only the three standard Lean axioms.
+The independent Challenge and Solution share the recurrence definitions and theorem
+signatures. Local replay omitted NanoDa because it was unavailable.
 
 The claim is a concrete answer to the requested evaluator improvement, with the prior
 cubic-time result credited. Faster-than-cubic evaluation, optimized accelerator kernels,

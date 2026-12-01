@@ -11,9 +11,11 @@ theorem reverse_pairing (c : ℝ) (k : ℕ) (p h : Params k)
     (hp : Reversible k p) (Z : Mat (Ix k)) :
     mdot Z (tangent c k p h) =
       ppair k (reverse k p (eval c k p) Z) h := by
-  induction k generalizing p h Z with
+  induction k with
   | zero => simp [tangent, mdot, ppair]
   | succ k ih =>
+      change Params k × (Ix k → ℝ) at p h
+      change Mat (Option (Ix k)) at Z
       have recov := unstage_stage p.2 (eval c k p.1) hp.2
       change mdot Z (dstage p.2 (eval c k p.1) h.2
           (tangent c k p.1 h.1)) = _
@@ -25,7 +27,7 @@ theorem eval_curve_derivative (c : ℝ) (k : ℕ) (P : ℝ → Params k)
     (h : Params k) (t : ℝ) (hP : CurveDeriv k P h t) :
     ∀ i j, HasDerivAt (fun s => eval c k (P s) i j)
       (tangent c k (P t) h i j) t := by
-  induction k generalizing P h with
+  induction k with
   | zero =>
       intro i j
       exact hasDerivAt_const t (if i = j then 0 else c)
@@ -52,7 +54,7 @@ theorem objective_curve_derivative (c : ℝ) (k : ℕ) (D : Mat (Ix k))
   exact hd
 
 theorem affine_zero (k : ℕ) (p h : Params k) : affine k p h 0 = p := by
-  induction k generalizing p h with
+  induction k with
   | zero => cases p; rfl
   | succ k ih =>
       apply Prod.ext
@@ -61,13 +63,13 @@ theorem affine_zero (k : ℕ) (p h : Params k) : affine k p h 0 = p := by
 
 theorem affine_curve_derivative (k : ℕ) (p h : Params k) (t : ℝ) :
     CurveDeriv k (affine k p h) h t := by
-  induction k generalizing p h with
+  induction k with
   | zero => trivial
   | succ k ih =>
       refine ⟨ih p.1 h.1, ?_⟩
       intro i
-      simpa [affine] using
-        (hasDerivAt_const t (p.2 i)).add ((hasDerivAt_id t).mul_const (h.2 i))
+      change HasDerivAt (fun s : ℝ => p.2 i + s * h.2 i) (h.2 i) t
+      exact (hasDerivAt_mul_const (x := t) (h.2 i)).const_add (p.2 i)
 
 theorem full_directional_derivative (c : ℝ) (k : ℕ) (D : Mat (Ix k))
     (p h : Params k) (hp : Reversible k p) :
@@ -79,13 +81,13 @@ theorem full_directional_derivative (c : ℝ) (k : ℕ) (D : Mat (Ix k))
   simpa only [affine_zero] using hd
 
 private theorem ppair_zero (k : ℕ) (g : Params k) : ppair k g (pzero k) = 0 := by
-  induction k generalizing g with
+  induction k with
   | zero => rfl
   | succ k ih => simp [ppair, pzero, vdot, ih]
 
 theorem ppair_basis (k : ℕ) (g : Params k) (z : Coord k) :
     ppair k g (basis k z) = component k g z := by
-  induction k generalizing g z with
+  induction k with
   | zero => exact Empty.elim z
   | succ k ih =>
       cases z with

@@ -9,7 +9,8 @@ The shared audit examined all 286 repository PR records, all 307 remote heads, a
 directory trees of every head, at starting main revision
 `0960bcc7ac47dc7e28b8be676aaefecac5665507`. Both exact question identifiers and broader source
 family/title/algorithm terms were used. No prior `penn2023.6` directory or attempt was found.
-A broad search did find `penn2023.5` in PR #18, which was therefore excluded. The reference
+The 30 November exact-ID GitHub search returned only #376. A broad search also found
+`penn2023.5` in PR #18. The reference
 layout is `fischer2025-perfect.3-fixing-taxon-extremum`; its mathematical claims and automation
 metadata are not reused. The complete family selection rationale is in `selection-audit.md`.
 

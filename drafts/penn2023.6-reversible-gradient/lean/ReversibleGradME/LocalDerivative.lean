@@ -13,8 +13,8 @@ theorem scale_derivative (w : ℝ → I → ℝ) (h : I → ℝ) (t : ℝ)
   by_cases hij : i = j
   · simp only [scale, dscale, if_pos hij]
     exact hasDerivAt_const t 1
-  · have hh := (hasDerivAt_const t (1 : ℝ)).sub (((hw i).add (hw j)).div_const 2)
-    simpa [scale, dscale, hij] using hh
+  · have hh := (((hw i).fun_add (hw j)).div_const 2).const_sub (1 : ℝ)
+    simpa only [scale, dscale, if_neg hij, neg_div] using hh
 
 theorem fresh_derivative (w : ℝ → I → ℝ) (X : ℝ → Mat I)
     (h : I → ℝ) (H : Mat I) (t : ℝ)
@@ -23,7 +23,7 @@ theorem fresh_derivative (w : ℝ → I → ℝ) (X : ℝ → Mat I)
     HasDerivAt (fun s => fresh (w s) (X s) i)
       (dfresh (w t) (X t) h H i) t := by
   have hs : HasDerivAt (fun s => ∑ j, w s j * X s i j)
-      (∑ j, h j * X t i j + w t j * H i j) t := by
+      (∑ j, (h j * X t i j + w t j * H i j)) t := by
     apply HasDerivAt.fun_sum
     intro j _
     exact (hw j).mul (hX i j)

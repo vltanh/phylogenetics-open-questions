@@ -1,6 +1,6 @@
 import ReversibleGradME.Main
 
-/- Future executable audit; not run in this draft. -/
+/- Axiom inspection for every configured core theorem. -/
 #print axioms ReversibleGradME.scale_bounds
 #print axioms ReversibleGradME.unstage_stage
 #print axioms ReversibleGradME.stochastic_recovery

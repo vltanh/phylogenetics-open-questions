@@ -13,13 +13,11 @@ theorem normalization_derivative (x h : I → ℝ) (r : I)
         ((∑ i, x i) + t * ∑ i, h i))
       ((h r * (∑ i, x i) - x r * (∑ i, h i)) / (∑ i, x i) ^ 2) 0 := by
   have hn : HasDerivAt (fun t : ℝ => x r + t * h r) (h r) 0 := by
-    simpa using (hasDerivAt_const 0 (x r)).add
-      ((hasDerivAt_id 0).mul_const (h r))
+    exact (hasDerivAt_mul_const (x := (0 : ℝ)) (h r)).const_add (x r)
   have hd : HasDerivAt (fun t : ℝ => (∑ i, x i) + t * ∑ i, h i)
       (∑ i, h i) 0 := by
-    simpa using (hasDerivAt_const 0 (∑ i, x i)).add
-      ((hasDerivAt_id 0).mul_const (∑ i, h i))
-  simpa using hn.div hd (by simpa using hs)
+    exact (hasDerivAt_mul_const (x := (0 : ℝ)) (∑ i, h i)).const_add (∑ i, x i)
+  simpa only [zero_mul, add_zero] using hn.fun_div hd (by simpa only [zero_mul, add_zero] using hs)
 
 theorem normalization_pairing (x g h : I → ℝ)
     (hs : (∑ i, x i) ≠ 0) :
@@ -39,14 +37,12 @@ theorem normalization_pairing (x g h : I → ℝ)
       g i * ((h i * (∑ j, x j) - x i * (∑ j, h j)) / (∑ j, x j) ^ 2) =
       (g i * h i) / (∑ j, x j) -
       ((x i * g i) * (∑ j, h j)) / (∑ j, x j) ^ 2 := by
-    field_simp [hs]
-    ring
+    field_simp [hs] <;> ring
   have hr (i : I) :
       ((g i - (∑ j, x j * g j) / (∑ j, x j)) / (∑ j, x j)) * h i =
       (g i * h i) / (∑ j, x j) -
       ((∑ j, x j * g j) * h i) / (∑ j, x j) ^ 2 := by
-    field_simp [hs]
-    ring
+    field_simp [hs] <;> ring
   simp only [hl, hr, Finset.sum_sub_distrib, ← Finset.sum_div,
     ← Finset.sum_mul, ← Finset.mul_sum]
 

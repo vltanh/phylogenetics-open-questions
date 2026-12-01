@@ -1,8 +1,8 @@
 # Exact paper–Lean correspondence
 
-All Lean statements below are **source-reviewed drafts, not kernel-verified results**.
-The proof development and standalone Solution contain no proof holes or newly declared
-axioms. Intentional `sorry` placeholders occur only in the independent Challenge.
+All 30 listed targets passed the pinned Lean build and local Comparator. Axiom inspection
+found only `propext`, `Quot.sound`, and `Classical.choice`. The independent Challenge contains
+intentional proof placeholders.
 
 | Paper result | Lean declarations | Matching proof content |
 |---|---|---|

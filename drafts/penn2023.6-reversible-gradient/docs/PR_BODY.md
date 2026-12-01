@@ -3,7 +3,7 @@
 Addresses `penn2023.6` by providing an explicit objective-and-full-gradient evaluator that
 reconstructs every previous matrix during the reverse sweep. The inverse denominator lies
 in `[1/2,1]` on every valid row, including zero weights and one-hot vertices. The package
-contains one question directory, the paper, source-reviewed matching Lean proof draft,
+contains one question directory, the paper, 30 matching Lean theorem targets,
 exact executable checks, and a pinned Palomar archive.
 
 **Already answered in prior work:** cubic gradient arithmetic follows from standard reverse
@@ -19,9 +19,9 @@ partials, 18 normalization checks, plus an independent raw-graph enumeration of 
 in 42 cases and 462 tangent-gradient entries. Static paper/proof/Challenge/Solution alignment,
 metadata schema, archive hashes, and rendered PDF layout were checked.
 
-**Formal status:** complete source-reviewed Lean draft, with no proof holes outside the
-intentional Challenge placeholders. No compilation, kernel replay, axiom-audit execution,
-Comparator, or NanoDa was run. Palomar submission and acceptance are not claimed.
+**Formal status:** all 30 targets passed the pinned build, axiom inspection, and local
+Comparator with the default Lean kernel. NanoDa was unavailable locally. The tree-to-recurrence
+step is credited to Penn et al. and the machine-cost analysis remains in the manuscript.
 
 The gradient is for the source recurrence's polynomial extension; normalized and feasible
 tangent derivatives agree with tree expectation. Numerical stability, optimized accelerator

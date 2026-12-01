@@ -1,9 +1,8 @@
 # Verification record
 
-**Result status: Claimed. Formal status: source-reviewed, uncompiled Lean draft.**
-No Lean, Lake build, kernel replay, executable axiom audit, Comparator or NanoDa command was
-run. Those are future checks, not implied by the phrase “proof draft.” No Palomar submission
-or acceptance is claimed.
+**Claimed result. The pinned Lean build and local Comparator passed all 30 targets.**
+Executable axiom inspection found only `propext`, `Quot.sound`, and `Classical.choice`.
+Local Comparator used the default Lean kernel. NanoDa was unavailable locally.
 
 ## Mathematical and executable checks performed
 
@@ -25,17 +24,16 @@ or acceptance is claimed.
   the complete Lean source and primary Mathlib API definitions at the pinned revision.
   A further independent agent reviewed the inverse, full gradient and scope, and caught a
   finite-sum division rewrite issue; the source was repaired against the pinned
-  `Finset.sum_div` declaration before final packaging. This remains source review, not
-  elaboration or kernel verification.
+  `Finset.sum_div` declaration before final packaging. The current revision compiled against
+  the matching dependency lock.
 - Static packaging checks compare canonical definitions and every public theorem signature
   between Challenge and Solution, replay the exact source assembly, scan the proof sources
   for holes or new axioms, validate v0.4 metadata against the vendored official schema,
   inspect the dependency pins, and verify the deterministic archive hashes.
 
-Machine-readable Python and static receipts are in `checks/`. PDF layout was rendered and
-visually inspected separately. Finite computation supports the implementation; the written
-arbitrary-n induction is the mathematical proof. The source review does not certify Lean
-elaboration, and the axiom list is the permitted standard envelope, not an executed report.
+The exact Python checks reproduced the committed receipts in `checks/`. The rebuilt PDF and
+submission archive were verified separately. The arbitrary-size result is proved by induction
+on insertions.
 
 ## Known limits
 

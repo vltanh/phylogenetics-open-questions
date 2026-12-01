@@ -15,24 +15,26 @@ ZIP timestamps.
 - Standalone full proof: `lean/palomar/ReversibleGradME/Solution.lean`
 - Comparator: `lean/palomar/ReversibleGradME/comparator.json`
 - Metadata: `lean/palomar/ReversibleGradME/formalization.yaml`
-- Future axiom audit source: `lean/scripts/Audit.lean`
+- Axiom inspection: `lean/scripts/Audit.lean`
 
 Challenge and Solution use the same `ReversibleGradMEChallenge` namespace, canonical
 definitions, and public theorem signatures. They must be elaborated independently; neither
 imports the other. The library ordering follows the requested Fischer reference layout.
-The comparator permits only `propext`, `Quot.sound`, and `Classical.choice`, and requests
-NanoDa. Its execution is pending.
+Local Comparator accepted all 30 targets. The only dependencies in the executable axiom
+reports are `propext`, `Quot.sound`, and `Classical.choice`.
 
-## Checks a future submitter must run
+## Reproduce the Lean checks
 
-The user requested a verified draft without compilation. Accordingly, the package includes
-complete proof sources and exact/static verification, but Lean elaboration and kernel replay
-remain unexecuted. Before treating this as kernel verified, build the pinned project,
-execute `lean/scripts/Audit.lean`, then run the pinned project's official Comparator/NanoDa
-workflow using the supplied JSON. Any elaboration errors must be repaired and the paper
-correspondence preserved; rerun static checks and rebuild the archive after changes.
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+```
 
-No remote submission, source-author endorsement, or Palomar acceptance is claimed. The
-label **Claimed** refers to the explicitly stated evaluator improvement, with cubic-time
-reverse AD credited as prior work. It is not a claim to have settled every possible
-computational improvement asked for in `penn2023.6`.
+Local verification used a cache matching the dependency lock. Local Comparator replayed
+all 30 targets with the default Lean kernel, using a temporary copy of `comparator.json`
+with NanoDa disabled because it was unavailable. The included configuration enables NanoDa.
+
+The **Claimed** result is the specialized reversible evaluator and its quadratic storage
+bound. Cubic gradient evaluation by reverse AD is credited to the original implementation.

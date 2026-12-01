@@ -8,10 +8,9 @@ row derivatives in **O(n³) scalar operations and O(n²) storage**, including ze
 deterministic simplex vertices. The reverse sweep recovers each previous matrix from its
 successor, with no history of intermediate matrices.
 
-**Status: Claimed.** The mathematics, exact implementation checks, and paper–Lean source
-correspondence have been reviewed. The Lean draft is uncompiled: elaboration, kernel replay,
-axiom-audit execution, Comparator, and NanoDa have not been run. The prepared Palomar archive
-has not been submitted or accepted.
+**Status: Claimed.** All 30 Lean targets passed the pinned build, axiom inspection, and
+local Comparator with the default Lean kernel. The exact implementation checks were reproduced
+for rooted and unrooted input, including simplex boundaries.
 
 ## What is new, and what was already answered
 
@@ -20,9 +19,8 @@ implementation. Classical reverse differentiation therefore already supplies cub
 arithmetic complexity; this is explicitly credited, including in the proposed PR text.
 Reversing invertible layers is also standard. The claimed improvement is the concrete
 GradME inverse, its explicit full adjoint, uniform treatment of simplex boundaries, and
-quadratic storage guarantee. Neither faster-than-cubic evaluation nor global tree
-optimization is claimed. See [the source audit](docs/SOURCES.md) and
-[the repository selection audit](docs/selection-audit.md).
+quadratic storage guarantee. The result concerns scalar objective evaluation and its gradient.
+[Source audit](docs/SOURCES.md) · [Repository selection audit](docs/selection-audit.md)
 
 For an old pair, the multiplier is `a = 1 − (w_i + w_j)/2`, which lies in `[1/2,1]` on every
 stochastic row. Dividing the current pair by `a` reconstructs its old value. This permits
@@ -55,8 +53,9 @@ python scripts/package.py
 ```
 
 The evaluator and mathematical checks use only the Python standard library. The metadata
-check additionally uses PyYAML and jsonschema. These commands do not run Lean. The independent
-graph check may take a few seconds because it enumerates 35,478 concrete trees.
+check additionally uses PyYAML and jsonschema. The independent graph check enumerates 35,478
+concrete trees. The pinned Lean and Comparator checks are listed in the submission guide.
+[Submission guide](SUBMISSION.md)
 
 The checked inputs include rooted and unrooted trees, signed asymmetric costs, mixed zero
 rows, and one-hot vertices. The exact checks establish implementation agreement on their

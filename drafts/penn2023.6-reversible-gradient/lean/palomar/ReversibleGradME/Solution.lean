@@ -44,7 +44,7 @@ def unstage {I : Type*} [DecidableEq I]
 
 def dfresh {I : Type*} [Fintype I]
     (w : I → ℝ) (X : Mat I) (h : I → ℝ) (H : Mat I) (i : I) : ℝ :=
-  h i / 4 + (∑ j, h j * X i j + w j * H i j) / 2
+  h i / 4 + (∑ j, (h j * X i j + w j * H i j)) / 2
 
 def dstage {I : Type*} [Fintype I] [DecidableEq I]
     (w : I → ℝ) (X : Mat I) (h : I → ℝ) (H : Mat I) : Mat (Option I)
@@ -63,8 +63,8 @@ def pullState {I : Type*} [DecidableEq I]
 def pullWeight {I : Type*} [Fintype I] [DecidableEq I]
     (X : Mat I) (Z : Mat (Option I)) (r : I) : ℝ :=
   freshAdj Z r / 4 + (∑ i, freshAdj Z i * X i r) / 2 -
-    (∑ i, off (fun a b => Z (some a) (some b) * X a b) r i +
-            off (fun a b => Z (some a) (some b) * X a b) i r) / 2
+    (∑ i, (off (fun a b => Z (some a) (some b) * X a b) r i +
+            off (fun a b => Z (some a) (some b) * X a b) i r)) / 2
 
 def Stochastic {I : Type*} [Fintype I] (w : I → ℝ) : Prop :=
   (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1
@@ -197,7 +197,7 @@ theorem stochastic_recovery (w : I → ℝ) (X : Mat I)
 
 theorem valid_reversible (k : ℕ) (p : Params k) (hp : Valid k p) :
     Reversible k p := by
-  induction k generalizing p with
+  induction k with
   | zero => trivial
   | succ k ih =>
       refine ⟨ih p.1 hp.1, ?_⟩
@@ -229,13 +229,13 @@ theorem stage_symmetric (w : I → ℝ) (X : Mat I)
 
 theorem eval_diagonal (c : ℝ) (k : ℕ) (p : Params k) :
     ∀ i, eval c k p i i = 0 := by
-  induction k generalizing p with
+  induction k with
   | zero => intro i; simp [eval]
   | succ k ih => exact stage_diagonal p.2 (eval c k p.1) (ih p.1)
 
 theorem eval_symmetric (c : ℝ) (k : ℕ) (p : Params k) :
     ∀ i j, eval c k p i j = eval c k p j i := by
-  induction k generalizing p with
+  induction k with
   | zero => intro i j; simp [eval, eq_comm]
   | succ k ih => exact stage_symmetric p.2 (eval c k p.1) (ih p.1)
 
@@ -267,8 +267,8 @@ theorem scale_derivative (w : ℝ → I → ℝ) (h : I → ℝ) (t : ℝ)
   by_cases hij : i = j
   · simp only [scale, dscale, if_pos hij]
     exact hasDerivAt_const t 1
-  · have hh := (hasDerivAt_const t (1 : ℝ)).sub (((hw i).add (hw j)).div_const 2)
-    simpa [scale, dscale, hij] using hh
+  · have hh := (((hw i).fun_add (hw j)).div_const 2).const_sub (1 : ℝ)
+    simpa only [scale, dscale, if_neg hij, neg_div] using hh
 
 theorem fresh_derivative (w : ℝ → I → ℝ) (X : ℝ → Mat I)
     (h : I → ℝ) (H : Mat I) (t : ℝ)
@@ -277,7 +277,7 @@ theorem fresh_derivative (w : ℝ → I → ℝ) (X : ℝ → Mat I)
     HasDerivAt (fun s => fresh (w s) (X s) i)
       (dfresh (w t) (X t) h H i) t := by
   have hs : HasDerivAt (fun s => ∑ j, w s j * X s i j)
-      (∑ j, h j * X t i j + w t j * H i j) t := by
+      (∑ j, (h j * X t i j + w t j * H i j)) t := by
     apply HasDerivAt.fun_sum
     intro j _
     exact (hw j).mul (hX i j)
@@ -480,9 +480,11 @@ theorem reverse_pairing (c : ℝ) (k : ℕ) (p h : Params k)
     (hp : Reversible k p) (Z : Mat (Ix k)) :
     mdot Z (tangent c k p h) =
       ppair k (reverse k p (eval c k p) Z) h := by
-  induction k generalizing p h Z with
+  induction k with
   | zero => simp [tangent, mdot, ppair]
   | succ k ih =>
+      change Params k × (Ix k → ℝ) at p h
+      change Mat (Option (Ix k)) at Z
       have recov := unstage_stage p.2 (eval c k p.1) hp.2
       change mdot Z (dstage p.2 (eval c k p.1) h.2
           (tangent c k p.1 h.1)) = _
@@ -494,7 +496,7 @@ theorem eval_curve_derivative (c : ℝ) (k : ℕ) (P : ℝ → Params k)
     (h : Params k) (t : ℝ) (hP : CurveDeriv k P h t) :
     ∀ i j, HasDerivAt (fun s => eval c k (P s) i j)
       (tangent c k (P t) h i j) t := by
-  induction k generalizing P h with
+  induction k with
   | zero =>
       intro i j
       exact hasDerivAt_const t (if i = j then 0 else c)
@@ -521,7 +523,7 @@ theorem objective_curve_derivative (c : ℝ) (k : ℕ) (D : Mat (Ix k))
   exact hd
 
 theorem affine_zero (k : ℕ) (p h : Params k) : affine k p h 0 = p := by
-  induction k generalizing p h with
+  induction k with
   | zero => cases p; rfl
   | succ k ih =>
       apply Prod.ext
@@ -530,13 +532,13 @@ theorem affine_zero (k : ℕ) (p h : Params k) : affine k p h 0 = p := by
 
 theorem affine_curve_derivative (k : ℕ) (p h : Params k) (t : ℝ) :
     CurveDeriv k (affine k p h) h t := by
-  induction k generalizing p h with
+  induction k with
   | zero => trivial
   | succ k ih =>
       refine ⟨ih p.1 h.1, ?_⟩
       intro i
-      simpa [affine] using
-        (hasDerivAt_const t (p.2 i)).add ((hasDerivAt_id t).mul_const (h.2 i))
+      change HasDerivAt (fun s : ℝ => p.2 i + s * h.2 i) (h.2 i) t
+      exact (hasDerivAt_mul_const (x := t) (h.2 i)).const_add (p.2 i)
 
 theorem full_directional_derivative (c : ℝ) (k : ℕ) (D : Mat (Ix k))
     (p h : Params k) (hp : Reversible k p) :
@@ -548,13 +550,13 @@ theorem full_directional_derivative (c : ℝ) (k : ℕ) (D : Mat (Ix k))
   simpa only [affine_zero] using hd
 
 private theorem ppair_zero (k : ℕ) (g : Params k) : ppair k g (pzero k) = 0 := by
-  induction k generalizing g with
+  induction k with
   | zero => rfl
   | succ k ih => simp [ppair, pzero, vdot, ih]
 
 theorem ppair_basis (k : ℕ) (g : Params k) (z : Coord k) :
     ppair k g (basis k z) = component k g z := by
-  induction k generalizing g z with
+  induction k with
   | zero => exact Empty.elim z
   | succ k ih =>
       cases z with
@@ -581,7 +583,6 @@ theorem leaf_count (k : ℕ) : Fintype.card (Ix k) = k + 2 := by
   | succ k ih =>
       change Fintype.card (Option (Ix k)) = k + 1 + 2
       rw [Fintype.card_option, ih]
-      omega
 
 theorem pair_visits_exact (k : ℕ) : pairVisits k = (k + 2).choose 3 := by
   induction k with
@@ -596,8 +597,9 @@ theorem row_visits_exact (k : ℕ) : rowVisits k + 1 = (k + 2).choose 2 := by
   | zero => norm_num [rowVisits, Nat.choose]
   | succ k ih =>
       rw [rowVisits]
-      have h := Nat.choose_succ_succ' (k + 2) 1
-      simp only [Nat.choose_one_right] at h
+      have h : (k + 1 + 2).choose 2 = k + 2 + (k + 2).choose 2 := by
+        simpa only [Nat.choose_one_right, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+          using Nat.choose_succ_succ' (k + 2) 1
       omega
 
 theorem dense_storage_bound (n : ℕ) (hn : 2 ≤ n) :
@@ -622,13 +624,11 @@ theorem normalization_derivative (x h : I → ℝ) (r : I)
         ((∑ i, x i) + t * ∑ i, h i))
       ((h r * (∑ i, x i) - x r * (∑ i, h i)) / (∑ i, x i) ^ 2) 0 := by
   have hn : HasDerivAt (fun t : ℝ => x r + t * h r) (h r) 0 := by
-    simpa using (hasDerivAt_const 0 (x r)).add
-      ((hasDerivAt_id 0).mul_const (h r))
+    exact (hasDerivAt_mul_const (x := (0 : ℝ)) (h r)).const_add (x r)
   have hd : HasDerivAt (fun t : ℝ => (∑ i, x i) + t * ∑ i, h i)
       (∑ i, h i) 0 := by
-    simpa using (hasDerivAt_const 0 (∑ i, x i)).add
-      ((hasDerivAt_id 0).mul_const (∑ i, h i))
-  simpa using hn.div hd (by simpa using hs)
+    exact (hasDerivAt_mul_const (x := (0 : ℝ)) (∑ i, h i)).const_add (∑ i, x i)
+  simpa only [zero_mul, add_zero] using hn.fun_div hd (by simpa only [zero_mul, add_zero] using hs)
 
 theorem normalization_pairing (x g h : I → ℝ)
     (hs : (∑ i, x i) ≠ 0) :
@@ -648,14 +648,12 @@ theorem normalization_pairing (x g h : I → ℝ)
       g i * ((h i * (∑ j, x j) - x i * (∑ j, h j)) / (∑ j, x j) ^ 2) =
       (g i * h i) / (∑ j, x j) -
       ((x i * g i) * (∑ j, h j)) / (∑ j, x j) ^ 2 := by
-    field_simp [hs]
-    ring
+    field_simp [hs] <;> ring
   have hr (i : I) :
       ((g i - (∑ j, x j * g j) / (∑ j, x j)) / (∑ j, x j)) * h i =
       (g i * h i) / (∑ j, x j) -
       ((∑ j, x j * g j) * h i) / (∑ j, x j) ^ 2 := by
-    field_simp [hs]
-    ring
+    field_simp [hs] <;> ring
   simp only [hl, hr, Finset.sum_sub_distrib, ← Finset.sum_div,
     ← Finset.sum_mul, ← Finset.mul_sum]
 

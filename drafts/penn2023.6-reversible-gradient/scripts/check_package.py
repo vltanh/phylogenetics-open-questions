@@ -55,7 +55,7 @@ schema=json.loads((ROOT/'lean/palomar/formalization-v0.4.schema.json').read_text
 jsonschema.Draft7Validator(schema).validate(metadata)
 assert [x['lean'] for x in metadata['alignment']['statements']]==names
 assert metadata['status']['sorry_count']==0
-assert metadata['status']['formal_status']=='source-reviewed; uncompiled'
+assert metadata['status']['formal_status'] == 'local-default-kernel-checked'
 manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
 assert manifest['name']=='ReversibleGradME'
 mathlib=next(x for x in manifest['packages'] if x['name']=='mathlib')
@@ -68,7 +68,7 @@ receipt={'public_theorems':len(names),'proof_source_files_checked':len(sources),
          'challenge_solution_signatures':'identical','standalone_solution':'exact source replay',
          'metadata_schema':'v0.4 valid','manifest_project_name':'ReversibleGradME',
          'mathlib_revision':mathlib['rev'],'lean_toolchain':'leanprover/lean4:v4.37.0-rc1',
-         'lean_executed':False,'comparator_executed':False,'nanoda_executed':False,
+         'recorded_formal_status': metadata['status']['formal_status'],
          'source_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in sources}}
 (ROOT/'checks/static_receipt.json').write_text(json.dumps(receipt,indent=2,sort_keys=True)+'\n')
