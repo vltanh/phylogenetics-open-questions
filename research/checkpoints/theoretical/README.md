@@ -1,6 +1,6 @@
 # Research checkpoint, December 1, 2026
 
-The [outcome ledger](theoretical-outcomes.tsv) indexes all 4,527 theoretical rows at catalogue commit `f1b72f26a0a0763302ac7caf90e0f060fc6fd719`. The [PR ledger](question-prs.tsv) tracks 200 single-question submissions with individually checked standalone package trees across the research checkpoints. At the snapshot 159 were open and 41 had merged.
+The [outcome ledger](theoretical-outcomes.tsv) indexes all 4,527 theoretical rows at catalogue commit `f1b72f26a0a0763302ac7caf90e0f060fc6fd719`. The [PR ledger](question-prs.tsv) tracks 201 single-question submissions with individually checked standalone package trees across the research checkpoints. At the snapshot 160 were open and 41 had merged.
 
 The [prior archive inventory](prior-archives.tsv) records the tracked source archives from integrated question directories. Each archive was opened and its members read. The inventory distinguishes the Lean and Palomar layout checks from earlier reported builds and mathematical review.
 
@@ -12,7 +12,7 @@ The [literature search index](literature-search/README.md) links each row to its
 
 ## Coverage still outstanding
 
-2,967 rows await an individual source and literature review. A further 277 have earlier PR or package evidence requiring inspection. 1,038 rows carry previous catalogue assessments, and 67 have submissions from previous checkpoints. The outcome ledger records the provenance for each row. A catalogue entry or an incidental PR mention alone does not establish mathematical coverage.
+2,967 rows await an individual source and literature review. A further 277 have earlier PR or package evidence requiring inspection. 1,036 rows carry previous catalogue assessments, and 68 have submissions from previous checkpoints. The outcome ledger records the provenance for each row. A catalogue entry or an incidental PR mention alone does not establish mathematical coverage.
 
 ## Manuscripts reviewed in this continuation
 
