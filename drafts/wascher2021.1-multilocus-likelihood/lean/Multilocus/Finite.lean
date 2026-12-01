@@ -1,8 +1,10 @@
 import Multilocus.Defs
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 namespace Multilocus
 
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 open scoped BigOperators
 
@@ -96,12 +98,12 @@ theorem sqrt_prod {I : Type*} (s : Finset I) (f : I → ℝ)
         Real.sqrt_mul (hf i (Finset.mem_insert_self _ _))]
       rw [ih (fun j hj => hf j (Finset.mem_insert_of_mem hj))]
 
-theorem affinity_product {I : Type*} [Fintype I] {D : I → Type*}
+theorem affinity_product {I : Type*} [Fintype I] [DecidableEq I] {D : I → Type*}
     [∀ i, Fintype (D i)] (p q : ∀ i, Law (D i)) :
     affinity (productLaw p) (productLaw q) = ∏ i, affinity (p i) (q i) := by
   classical
   unfold affinity
-  change (∑ x, Real.sqrt (∏ i, (p i).mass (x i)) *
+  change (∑ x : (∀ i, D i), Real.sqrt (∏ i, (p i).mass (x i)) *
     Real.sqrt (∏ i, (q i).mass (x i))) = _
   simp_rw [sqrt_prod _ _ (fun i _ => (p i).nonneg _),
     sqrt_prod _ _ (fun i _ => (q i).nonneg _), ← Finset.prod_mul_distrib]
@@ -166,8 +168,9 @@ theorem finite_code_bound {X C Θ : Type*} [Fintype X] [Fintype C]
   calc
     a * eventMass p E = ∑ c : C, a * (∑ x ∈ Finset.univ.filter (fun x => code x = c),
         if E x then p.mass x else 0) := by
-      rw [← Finset.mul_sum, Finset.sum_fiberwise]
-      rfl
+      rw [← Finset.mul_sum]
+      exact congrArg (a * ·)
+        (Finset.sum_fiberwise (Finset.univ : Finset X) code (fun x => if E x then p.mass x else 0)).symm
     _ ≤ ∑ _c : C, R := Finset.sum_le_sum (fun c _ => fiber c)
     _ = Fintype.card C * R := by simp
 

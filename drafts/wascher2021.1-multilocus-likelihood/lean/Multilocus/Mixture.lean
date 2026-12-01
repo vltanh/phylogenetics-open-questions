@@ -2,7 +2,7 @@ import Multilocus.Finite
 
 namespace Multilocus
 
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 open scoped BigOperators
 open MeasureTheory
@@ -22,7 +22,9 @@ theorem integrated_first_site (μ : Measure G) [IsProbabilityMeasure μ]
 theorem push_fst_mass {B : Type*} [Fintype B] (p : Law (A × B)) (a : A) :
     (pushLaw p Prod.fst).mass a = ∑ b, p.mass (a,b) := by
   classical
-  simp [pushLaw, Fintype.sum_prod_type]
+  change (∑ x ∈ Finset.univ.filter (fun x : A × B => x.1 = a), p.mass x) = _
+  rw [Finset.sum_filter, Fintype.sum_prod_type, Finset.sum_comm]
+  simp
 
 theorem siteLaw_mass (μ : Measure G) [IsProbabilityMeasure μ]
     (k : G → Law A) (hm : ∀ a, AEStronglyMeasurable (fun g => (k g).mass a) μ)

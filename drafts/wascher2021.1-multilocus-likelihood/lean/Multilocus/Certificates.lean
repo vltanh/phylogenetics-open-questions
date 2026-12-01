@@ -2,7 +2,7 @@ import Multilocus.Finite
 
 namespace Multilocus
 
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 open scoped BigOperators
 
@@ -59,7 +59,7 @@ theorem det_lipschitz {I : Type*} [Fintype I] [DecidableEq I]
               prod_sub_lipschitz Finset.univ _ _ (fun i _ => hM _ _) (fun i _ => hN _ _)
         _ ≤ ∑ _i : I, d := Finset.sum_le_sum (fun i _ => hMN _ _)
         _ = (Fintype.card I : ℝ) * d := by simp
-    _ = detConstant I * d := by simp [detConstant, mul_assoc]
+    _ = detConstant I * d := by simp [detConstant, Fintype.card_perm, mul_left_comm, mul_assoc]
 
 theorem event_probability_bounds {A : Type*} [Fintype A]
     (p : Law A) (s : Finset A) : 0 ≤ ∑ a ∈ s, p.mass a ∧ (∑ a ∈ s, p.mass a) ≤ 1 := by
@@ -160,7 +160,7 @@ theorem symmetry_determinant_gap {A I : Type*} [Fintype A] [Fintype I] [Decidabl
 
 theorem detConstant_eq (I : Type*) [Fintype I] :
     detConstant I = (Fintype.card I : ℝ) * (Fintype.card I).factorial := by
-  simp [detConstant, Fintype.card_perm, mul_comm]
+  rfl
 
 /-- A finite family of nonzero certificates has a uniform positive margin. -/
 theorem finite_positive_margin {T : Type*} [Fintype T] [Nonempty T]

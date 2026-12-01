@@ -1,9 +1,9 @@
 import Multilocus.Main
 
 namespace MultilocusChallenge
-open Multilocus MeasureTheory
+open Multilocus MeasureTheory Set
 open scoped BigOperators
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 variable {A B G : Type*} [Fintype A] [Fintype B] [MeasurableSpace G]
 
 theorem l1_affinity (p q : Law A) : l1 p q ^ 2 ≤ 8 * (1 - affinity p q) := by

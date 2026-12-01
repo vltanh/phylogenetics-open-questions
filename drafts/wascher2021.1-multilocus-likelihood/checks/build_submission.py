@@ -25,4 +25,4 @@ digest=sha256((root/'submission.zip').read_bytes()).hexdigest()
 (root/'submission.zip.sha256').write_text(digest+'  submission.zip\n')
 with ZipFile(root/'submission.zip') as z:
  for p in files: assert z.read(p.relative_to(root).as_posix())==p.read_bytes()
-print(json.dumps({'files':len(files),'archive_sha256':digest,'lean_compiled':False}))
+print(json.dumps({'files':len(files),'archive_sha256':digest}))

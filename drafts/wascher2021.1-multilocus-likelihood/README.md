@@ -4,7 +4,7 @@
 
 This research draft gives a noncompact, finite-sample proof of **species-tree topology consistency for the actual integrated multilocus likelihood**. It applies at every admissible true parameter of the clocked coalescent mixture model specified below, and generically in further published model classes. A locus is a whole finite alignment generated conditional on a shared latent genealogy. Different loci are independent; lengths may differ.
 
-The manuscript is [docs/paper.tex](docs/paper.tex), with [the rendered paper](docs/paper.pdf). The Lean scripts are **source-reviewed and uncompiled**. No kernel verification, executed axiom audit, Comparator result, NanoDa result, independent human review, or Palomar submission is claimed.
+The manuscript is [docs/paper.tex](docs/paper.tex), with [the rendered paper](docs/paper.pdf). The pinned Lean build, kernel axiom audit, and default-kernel Comparator run passed for all 30 targets. The local Comparator run used a scratch configuration with NanoDa disabled because the NanoDa executable was unavailable.
 
 ## Result
 
@@ -56,7 +56,7 @@ python lean/scripts/package.py --check
 python checks/risk_bound.py --alphabet 2 --gap 1 --histogram 1:200
 ```
 
-The [verification record](docs/verification.md) explains the manual/source checks and remaining executable verification gates. [SUBMISSION.md](SUBMISSION.md) gives the pinned build and Comparator commands and archive instructions.
+The [verification record](docs/verification.md) records the mathematical review, local Lean verification, and companion checks. [SUBMISSION.md](SUBMISSION.md) gives the pinned build and Comparator commands and archive instructions.
 
 ## Remaining scope
 

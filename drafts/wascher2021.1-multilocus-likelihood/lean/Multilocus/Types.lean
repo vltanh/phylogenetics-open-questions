@@ -1,8 +1,10 @@
 import Multilocus.Finite
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Tactic.Positivity
 
 namespace Multilocus
 
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 open scoped BigOperators
 
@@ -60,7 +62,10 @@ theorem multilocus_affinity_bound {J Θ : Type*} [Fintype J] {A : J → Type*}
     (fun θ hθ => by rw [affinity_data]; exact hsep θ hθ)
   rw [card_code] at h
   apply (le_div_iff₀ ha).mpr
-  simpa only [misleading, mul_comm] using h
+  calc
+    eventMass (dataLaw p n) (misleading p q bad n a) * a =
+        a * eventMass (dataLaw p n) (misleading p q bad n a) := mul_comm _ _
+    _ ≤ _ := h
 
 /-- Independent blocks with a common L1-separated observed marginal. -/
 theorem multilocus_marginal_bound {J Θ B : Type*} [Fintype J] [Fintype B]
@@ -101,7 +106,9 @@ theorem typeCount_le_polynomial {J : Type*} [Fintype J] (A : J → Type*)
 theorem polynomial_geometric_limit (d : ℕ) {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) :
     Filter.Tendsto (fun n : ℕ => ((n : ℝ) + 1) ^ d * r ^ n) Filter.atTop (nhds 0) := by
   have hbase := tendsto_pow_const_mul_const_pow_of_lt_one d hr hr1
-  have hupper := hbase.const_mul (2 ^ d : ℝ)
+  have hupper : Filter.Tendsto (fun n : ℕ => (2 : ℝ) ^ d * ((n : ℝ) ^ d * r ^ n))
+      Filter.atTop (nhds 0) := by
+    simpa only [mul_zero] using hbase.const_mul (2 ^ d : ℝ)
   apply squeeze_zero' (Filter.Eventually.of_forall (fun n => by positivity)) _ hupper
   filter_upwards [Filter.eventually_ge_atTop 1] with n hn
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn

@@ -5,7 +5,7 @@ import Multilocus.JC
 
 namespace Multilocus
 
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 open MeasureTheory
 
@@ -132,7 +132,7 @@ theorem integrated_certified_bound {G A J Θ : Type*} [MeasurableSpace G]
 theorem block_card {A : Type*} [Fintype A] (m : ℕ) :
     Fintype.card (Block A m) = Fintype.card A ^ (m + 1) := by
   classical
-  simp [Block, Fintype.card_prod, Fintype.card_fun, pow_succ, mul_comm]
+  simp [Block, Fintype.card_prod, pow_succ, mul_comm]
 
 /-- Log-likelihood tolerance `e` contributes the exact factor exp(e/2). -/
 theorem log_tolerance_factor (T r : ℝ) (N : ℕ) (e : ℝ) :
@@ -166,8 +166,7 @@ theorem polynomial_exponential_envelope (d N : ℕ) (c : ℝ) (hc : 0 < c) :
       ((d.factorial : ℝ) / c ^ d * Real.exp c) * Real.exp (-c * N) := by
   have hf : 0 < (d.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos d
   have hcp : 0 < c ^ d := pow_pos hc d
-  have ht := Real.pow_div_factorial_le_exp
-    (show 0 ≤ c * ((N : ℝ) + 1) by positivity) d
+  have ht := Real.pow_div_factorial_le_exp (c * ((N : ℝ) + 1)) (by positivity) d
   rw [mul_pow] at ht
   have hmul := (div_le_iff₀ hf).mp ht
   have hp : ((N : ℝ) + 1) ^ d ≤ (d.factorial : ℝ) / c ^ d *

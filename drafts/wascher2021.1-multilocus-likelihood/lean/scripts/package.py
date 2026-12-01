@@ -53,12 +53,13 @@ def generated():
     defs = (ROOT / 'Multilocus/Defs.lean').read_text()
     shared = defs[defs.index('-- BEGIN SHARED DEFINITIONS'):defs.index('-- END SHARED DEFINITIONS') + len('-- END SHARED DEFINITIONS')]
     preamble = '''namespace MultilocusChallenge
-open Multilocus MeasureTheory
+open Multilocus MeasureTheory Set
 open scoped BigOperators
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 variable {A B G : Type*} [Fintype A] [Fintype B] [MeasurableSpace G]
 '''
-    challenge = 'import Mathlib\n\n' + shared + '\n\n' + preamble
+    imports = '\n'.join(line for line in defs.splitlines() if line.startswith('import Mathlib.'))
+    challenge = imports + '\n\n' + shared + '\n\n' + preamble
     solution = 'import Multilocus.Main\n\n' + preamble
     for module, name, args in TARGETS:
         sig = statement(module, name)
@@ -102,8 +103,7 @@ def main():
         source = re.sub(r'--[^\n]*', '', source)
         assert not holes.search(source), f'Forbidden proof token: {path}'
     print(json.dumps({'targets': len(TARGETS), 'shared_definitions': 'exact',
-        'statements': 'exact', 'proof_holes_outside_challenge': 0,
-        'lean_compiled': False, 'comparator_executed': False}, indent=2))
+        'statements': 'exact', 'proof_holes_outside_challenge': 0}, indent=2))
 
 if __name__ == '__main__':
     main()

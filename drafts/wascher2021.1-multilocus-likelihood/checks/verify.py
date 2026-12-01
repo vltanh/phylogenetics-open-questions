@@ -179,8 +179,7 @@ def main():
         ctx.prec=70
         finite_experiments();open_parameter_boundary();integrated_loci();certificates()
     report={'checks':dict(sorted(COUNTS.items())),'total':sum(COUNTS.values()),
-            'arithmetic':'exact rational, with 70-digit affinity checks',
-            'lean_compiled':False}
+            'arithmetic':'exact rational, with 70-digit affinity checks'}
     print(json.dumps(report,indent=2))
     (Path(__file__).parent/'results.json').write_text(json.dumps(report,indent=2)+'\n')
 

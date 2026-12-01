@@ -1,9 +1,12 @@
 import Multilocus.Certificates
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
 
 namespace Multilocus
 open MeasureTheory Set
 open scoped BigOperators
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 /-- Equality probability from two ordinary JC descendant transitions. -/
 theorem jc_pair_pruning (a b : ℝ) (i : Fin 4) :

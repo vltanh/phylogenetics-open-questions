@@ -1,10 +1,20 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Prod
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+import Mathlib.Tactic.NormNum
 
 /-! Finite experiments, independent blocks, and their empirical-type codes. -/
 -- BEGIN SHARED DEFINITIONS
 namespace Multilocus
 
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 open scoped BigOperators
 
@@ -30,7 +40,7 @@ noncomputable def pushLaw {A B : Type*} [Fintype A] [Fintype B]
     nonneg := fun b => Finset.sum_nonneg (fun a _ => p.nonneg a)
     total := by simpa using (Finset.sum_fiberwise Finset.univ f p.mass).trans p.total }
 
-noncomputable def productLaw {I : Type*} [Fintype I] {A : I → Type*}
+noncomputable def productLaw {I : Type*} [Fintype I] [DecidableEq I] {A : I → Type*}
     [∀ i, Fintype (A i)] (p : ∀ i, Law (A i)) : Law (∀ i, A i) := by
   classical
   exact {
@@ -86,7 +96,7 @@ noncomputable def eventMatrix {A I : Type*} [Fintype A] [Fintype I]
   fun i j => ∑ a ∈ events i j, p.mass a
 
 noncomputable def detConstant (I : Type*) [Fintype I] : ℝ :=
-  (Fintype.card (Equiv.Perm I) : ℝ) * Fintype.card I
+  (Fintype.card I : ℝ) * (Fintype.card I).factorial
 
 open MeasureTheory
 
@@ -109,7 +119,7 @@ theorem conditional_le_one (p : Law A) (m : ℕ) (x : Block A m) :
 
 theorem conditional_marginal (p : Law A) (m : ℕ) (a : A) :
     (∑ y : Fin m → A, blockConditional p m (a,y)) = p.mass a := by
-  unfold blockConditional
+  change (∑ y : Fin m → A, p.mass a * ∏ i, p.mass (y i)) = p.mass a
   rw [← Finset.mul_sum]
   have h := (sampleLaw p m).total
   change (∑ y : Fin m → A, ∏ i, p.mass (y i)) = 1 at h
