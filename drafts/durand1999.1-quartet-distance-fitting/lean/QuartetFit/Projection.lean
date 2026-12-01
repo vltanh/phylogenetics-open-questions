@@ -16,7 +16,7 @@ theorem basic_contrast (g : Gauge) (x : Data) :
     width g * |A x - B x| ≤ 4 * g.score x := by
   have h : (A x-B x) • direction = x + rotate x + rotate (rotate x) + rotate (rotate (rotate x)) := by
     ext i
-    fin_cases i <;> simp [direction, rotate, A, B] <;> ring
+    fin_cases i <;> simp [direction, rotate, A, B, Matrix.vecHead, Matrix.vecTail] <;> ring
   have tri := g.triangle (x+rotate x+rotate (rotate x)) (rotate (rotate (rotate x)))
   rw [← h, g.scale] at tri
   have t₂ := g.triangle (x+rotate x) (rotate (rotate x))
@@ -42,8 +42,8 @@ theorem cross_contrasts (g : Gauge) (x : Data) :
     apply g.symm x _ (perm6 ![4,5,0,1,2,3] (by decide))
     intro i; fin_cases i <;> rfl
   constructor
-  · simpa only [hu] using (basic_contrast g u)
-  · simpa only [hv] using (basic_contrast g v)
+  · simpa [hu,A,B,C,u] using (basic_contrast g u)
+  · simpa [hv,A,B,C,v] using (basic_contrast g v)
 
 theorem fit_realizes (x : Data) (hm : MetricInput x) (hab : A x ≤ B x) (hbc : B x ≤ C x) :
     InCone (fit x) := by
@@ -109,9 +109,11 @@ theorem recovers (g : Gauge) (x r : Data) (w : ℝ)
   constructor
   · by_contra! h
     have := mul_le_mul_of_nonneg_left (le_abs_self (A (x-r)-B (x-r))) (width_pos g).le
+    rw [u] at this h₁
     nlinarith [mul_nonneg (width_pos g).le (sub_nonneg.mpr h)]
   · by_contra! h
     have := mul_le_mul_of_nonneg_left (neg_le_abs (C (x-r)-A (x-r))) (width_pos g).le
+    rw [v] at this
     nlinarith [mul_nonneg (width_pos g).le (sub_nonneg.mpr h)]
 
 theorem radius_witness (g : Gauge) (w : ℝ) (hw : 0 < w) :
