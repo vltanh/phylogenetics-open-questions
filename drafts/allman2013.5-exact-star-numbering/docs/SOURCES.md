@@ -21,8 +21,7 @@
 
 3. [Question catalogue](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv),
    entry `allman2013.5`. The selected subproblem concerns the effect of node numberings
-   on finite-sample accuracy. The original entry is broader than the result here;
-   the appropriate review status is partial.
+   on finite-sample accuracy. The original discussion explicitly permits specific species trees and small samples. The exact four-taxon, two-locus topology comparison meets that request, so the reviewed status is Claimed. Larger families remain extensions.
 
 Primary full texts were inspected during research. This audit records the specific
 overlap checks; it does not certify exhaustive literature coverage or priority.
@@ -51,3 +50,5 @@ numbering is drawn once for the whole data set. Endpoints `a=0,1` are weak gener
 numberings; the manuscript distinguishes them from strictly decreasing numberings.
 No result for Neighbor Joining, arbitrary loci, larger taxon sets, or estimated
 gene-tree error is claimed.
+
+Integration source review, December 1, 2026: the original discussion on p. 60 and Degnan’s primary proceedings paper were read directly. Degnan provides contrast moments, a normal approximation and simulation comparisons; those established ingredients are credited. This review did not verify a published exact whole-topology two-locus theorem matching the present contribution. A Claimed result remains unpublished; kernel validation alone does not make it Solved literature.

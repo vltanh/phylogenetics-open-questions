@@ -1,6 +1,6 @@
 module
 
-public import ExactStar.Defs
+public import ExactStar.RootCertificates
 
 /-! Finite Kingman event construction and equivariance of the literal distance algorithm.
 The exponential waiting-time formulas for the branch-event masses are the standard
@@ -38,18 +38,16 @@ set_option maxHeartbeats 0 in
 theorem caterpillar_law_events (x y : ℝ) (t : Fin 15) :
     caterpillarLaw x y t = ∑ e, caterpillarEvent x y e *
       (rootKernel 3 (caterpillarForest e) t : ℝ) := by
-  fin_cases t <;>
-    norm_num [caterpillarLaw, caterpillarEvent, caterpillarForest, rootKernel, mergerPairs,
-      mergeForest, allClades, taxa, quartet, Fin.sum_univ_succ] <;> ring
+  simp_rw [caterpillar_root_table]
+  fin_cases t <;> norm_num [caterpillarLaw, caterpillarEvent, Fin.sum_univ_succ] <;> ring
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem balanced_law_events (x y : ℝ) (t : Fin 15) :
     balancedLaw x y t = ∑ e, balancedEvent x y e *
       (rootKernel 3 (balancedForest e) t : ℝ) := by
-  fin_cases t <;>
-    norm_num [balancedLaw, balancedEvent, balancedForest, rootKernel, mergerPairs,
-      mergeForest, allClades, taxa, quartet, Fin.sum_univ_succ] <;> ring
+  simp_rw [balanced_root_table]
+  fin_cases t <;> norm_num [balancedLaw, balancedEvent, Fin.sum_univ_succ] <;> ring
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -58,11 +56,11 @@ theorem root_kernel_nonneg :
     (∀ (e : Fin 4) (t : Fin 15), 0 ≤ rootKernel 3 (balancedForest e) t) := by
   constructor
   · intro e t
-    fin_cases e <;> fin_cases t <;>
-      norm_num [caterpillarForest, rootKernel, mergerPairs, mergeForest, allClades, taxa, quartet]
+    rw [caterpillar_root_table]
+    fin_cases e <;> fin_cases t <;> norm_num
   · intro e t
-    fin_cases e <;> fin_cases t <;>
-      norm_num [balancedForest, rootKernel, mergerPairs, mergeForest, allClades, taxa, quartet]
+    rw [balanced_root_table]
+    fin_cases e <;> fin_cases t <;> norm_num
 
 theorem laws_nonnegative (x y : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
     (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :

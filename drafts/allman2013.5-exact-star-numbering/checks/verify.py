@@ -205,7 +205,7 @@ def run():
             "symbolic_risk_polynomials":14, "positive_polynomial_certificates":3,
             "MRCA_relabelling_checks":relabel_checks, "sparse_gain_terms":8,
             "two_locus_gain_at_half":"149/20736", "three_locus_balanced_gap":str(boundary),
-            "status":"exact rational and symbolic checks passed; Lean was not compiled"}
+            "status":"exact rational and symbolic checks passed"}
 
 
 if __name__ == "__main__":

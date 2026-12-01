@@ -13,6 +13,9 @@ public meta import Lean.DocString
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
 
 import all ExactStar.Defs
+import all ExactStar.ThreeLocus
+import all ExactStar.RootCertificates
+import all ExactStar.RationalCertificates
 import all ExactStar.Certificates
 import all ExactStar.Model
 import all ExactStar.Finite

@@ -1,6 +1,6 @@
 # Two-locus STAR-UPGMA: optimal numberings and a uniform accuracy improvement
 
-This is a partial answer to catalogue question **`allman2013.5`**. For four taxa and
+This is a **Claimed** answer to catalogue question **`allman2013.5`**, which explicitly asks about improved inference for specific species trees and small samples. For four taxa and
 exactly two independent, correctly observed rooted gene trees under the multispecies
 coalescent, a fixed randomized node numbering improves exact topology accuracy.
 The final tree method is **UPGMA with uniform choice among minimum cluster pairs at
@@ -36,21 +36,19 @@ samples: at three loci on the balanced tree with `X=Y=1/2`, the same mixture los
   theorems, proofs, and explicit finite certificates.
 - [Lean proof sources](lean/ExactStar/Main.lean): actual finite trees, MRCA depths,
   UPGMA tie kernels, ancestral mergers, exact risk polynomials, and proofs of all
-  numbered new results. **Source-reviewed and uncompiled.**
+  numbered new results. **All 20 original targets compiled and accepted by Lean and NanoDa; 440 library declarations audited with standard axioms only.**
 - [Theorem map](docs/THEOREM_MAP.md): correspondence to 20 independent Palomar targets.
 - [Palomar package instructions](SUBMISSION.md) and [submission archive](submission.zip).
 - [Exact checks](checks/verify.py), [static interface checks](checks/static_check.py),
   and [verification record](docs/VERIFICATION.md).
 - [Source and scope audit](docs/SOURCES.md), [selection rationale](docs/SELECTION.md).
 
-No Lean elaboration, kernel check, executed axiom audit, Comparator or NanoDa run is
-claimed. The proof library and Solution contain no admitted proofs or custom axioms
+The pinned build, all 20 target axiom checks, NanoDa, Lean and the enforcing whole-library audit pass. All 68 original library theorem signatures and all shared definitions are preserved. The proof library and Solution contain no admitted proofs or custom axioms
 in the static source scan. The Challenge deliberately contains 20 target placeholders.
 The continuous-time MSC construction and the exponential waiting-time interpretation
 are cited model background; the finite event experiment is represented directly.
 
-This result does not settle arbitrary taxon counts or sample sizes, Neighbor Joining,
-gene-tree estimation error, or the separate tree-shape-bias question `allman2013.1`.
+Arbitrary taxon counts, larger sample sizes, Neighbor Joining and gene-tree estimation error remain extensions. The selected source question allows specific species trees and small samples, so these extensions do not prevent a Claimed answer. The separate tree-shape-bias question `allman2013.1` is unchanged.
 
 ## Runnable procedure
 

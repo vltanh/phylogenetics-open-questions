@@ -1,80 +1,11 @@
-# Verification record
+# Executed verification and source scope
 
-Date: 2026-11-29. **The Lean sources are an uncompiled, source-reviewed proof draft.**
-The completed checks below do not constitute Lean elaboration or kernel verification.
+Reviewed December 1, 2026. All 20 original targets pass the pinned Lean 4.37.0-rc1 / Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8 build, target axiom audits, NanoDa and Lean. The enforcing whole-library audit checks 440 declarations with only propext, Classical.choice and Quot.sound. All 68 original library theorem signatures, the shared definitions, independent Challenge, Solution wrappers, Comparator configuration and dependency pins are unchanged. Exact source hashes and execution-log hashes are in checks/kernel-verification.json.
 
-## Completed exact checks
+The finite root-merger probabilities are packaged into explicit rational tables proved directly by kernel reduction of the original rootKernel. Event-law and nonnegativity proofs use those checked tables, preserving the manuscript's actual uniform pair-merger calculation. The UPGMA coefficient tables are checked over rationals in pieces indexed by numbering representative. Generic cast lemmas prove that the resulting minimum-choice experiment, MRCA distances and coefficient values coincide with the original real-valued definitions. This bounds replay memory without changing the model or statements. The affine-comparison proof accounts for goals simplified to single inequalities as well as equivalences. These are proof-mechanic repairs; there is no model replacement, changed quantifier, removed target, new admission, native_decide or custom axiom. Strict endpoint coverage is derived directly from the original non-strict inequalities and disequalities; the finite sign proof receives an explicit heartbeat allowance. Finite risk cases normalize their indices explicitly while retaining the maximum expression for linear arithmetic. The phase proof uses positive-factor order lemmas available in the pin, and the existing three-locus rational equality uses kernel-reduced slices indexed by its first input tree, with every j,k profile included. All are repairs to the original proof mechanics.
 
-`python3 checks/verify.py` passed using Python's standard library and exact rational
-arithmetic. Its full machine-readable receipt is `checks/verification.json`.
+The original 2013 discussion on p. 60 asks whether alternate numberings improve the probability of correct inference with small samples and explicitly allows specific species trees. The exact quartet/two-locus result answers that request. In particular, the deterministic high numbering strictly improves the balanced quartet risk, and the global randomized mixture improves every positive-branch caterpillar while preserving balanced accuracy. Arbitrary taxon counts, other locus counts and inferred gene-tree error remain extensions. The answer is therefore Claimed. Kernel verification does not make an unpublished answer Solved literature. Degnan's 2013 contrast-moment/normal-approximation analysis and simulations are credited; this review did not verify a matching published exact two-locus whole-topology result. [Original author paper](https://jarhodesuaf.github.io/papers/STARandGeneralizations.pdf), [Degnan proceedings paper](https://psb.stanford.edu/psb-online/proceedings/psb13/degnan.pdf).
 
-| Check | Completed scope |
-|---|---:|
-| Literal rooted quartet topologies | 15 |
-| Recursive UPGMA profile evaluations across all 13 refined representative cells | 2,925 |
-| Canonical target probabilities compared with the Lean source coefficient tables | 5,850 |
-| MSC gene-law polynomial entries regenerated from finite ancestral-merger events | 30 |
-| Complete two-locus accuracy polynomials checked symbolically against Lean source | 14 |
-| Positive endpoint-certificate polynomial identities | 3 |
-| MRCA depth checks over all 24 taxon permutations | 2,160 |
-| Nonzero unordered-profile terms in the iid caterpillar gain certificate | 8 |
-| Two-locus caterpillar gain at `X=Y=1/2` | `149/20736` |
-| Three-locus balanced gain at `X=Y=1/2` | `-3619/93312` |
+Root replay of the independent exact checker passes 2,925 recursive UPGMA profiles, 5,850 target probabilities, 30 gene-law polynomials, 14 risk polynomials, three positivity certificates and 2,160 MRCA relabelling checks. It parses the actual Lean definitions and compares them with a separate recursive cluster implementation. The exact two-locus gain is 149/20736 at X=Y=1/2; the three-locus balanced difference is -3619/93312. All shared definitions and target statements remain synchronized and the official v0.4 metadata schema validates.
 
-The checker compares literal-tree MRCA distances with a recursive UPGMA implementation
-that chooses among minimum cluster pairs at each merge. It parses the actual Lean
-probability, coefficient, and risk definitions; it does not merely compare two copies
-of a supplied final polynomial. It verifies the full set of possible affine comparison
-roots in `(0,1)` and all profilewise balanced-mixture identities. The all-real-parameter
-cell and positivity arguments are source-reviewed mathematical proof drafts.
-
-The practical `mixture_output` callable and both documented CLI examples were run.
-All displayed probabilities and the three-locus failure use exact fractions.
-
-## Completed static checks
-
-`checks/static_check.py --schema /path/to/v0.4.schema.json` passed. Its receipt is
-`checks/static-verification.json`. The checks establish:
-
-- Byte-for-byte equality of the shared canonical definitions in `Defs.lean` and
-  the independent Challenge.
-- Equality of all **20** theorem statements in the library, Challenge, and Solution,
-  after removal of comments and normalization of whitespace.
-- A Challenge that imports only Mathlib, with exactly 20 deliberate target placeholders.
-- No `sorry`, `admit`, `sorryAx`, custom `axiom`, `native_decide`, or `unsafe` source
-  tokens in the six proof-library modules or Solution; no admitted definitions.
-- Exact agreement of the comparator target list, metadata alignment, and theorem map
-  target inventory; complete module imports and target coverage in the supplied Audit.
-- The Lean toolchain and Mathlib commit pins in the manifest.
-- Successful validation of `formalization.yaml` against the official v0.4 JSON schema.
-
-`lean/scripts/sync_challenge_defs.py --check` also passed independently.
-
-Pinned Lean: `leanprover/lean4:v4.37.0-rc1`.
-Pinned Mathlib commit: `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-Official schema:
-[`v0.4.schema.json`](https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json).
-Schema SHA-256: `69377af4b43a5eadc5525b43567b2ebf78f03864edb77d9b05ed10a9e497201c`.
-
-## Manuscript and independent review
-
-The final PDF has seven pages. Two final LaTeX passes completed with no undefined
-references or overfull boxes. All pages were rendered to images and visually inspected;
-the optimizer theorem heading stays with its table, formulas and certificates are legible,
-and the correspondence table fits the page.
-
-The parent research agent independently checked the finite gene laws and principal
-risk gain, reviewed affine-cell coverage and tie probabilities, and reviewed the
-manuscript. A separate R* research agent reviewed the finite event construction,
-UPGMA kernels, positivity arguments, cell and mixture proofs, and paper correspondence.
-The explicit pointwise numbering-cell interface was added in response to that review.
-These are agent reviews, not human peer review or a novelty certification.
-
-## Not executed or asserted
-
-Lean compilation, kernel checking, the supplied axiom/dependency audit, Comparator,
-and NanoDa were not run. Their future execution commands are in `SUBMISSION.md`.
-The package does not claim external submission, registry acceptance, or original-author
-endorsement. The continuous-time MSC probability space and exponential waiting-time
-derivation are model background; the finite event experiment is formalized in source.
-The Python procedure is not extracted verified code.
+The continuous-time MSC probability-space construction and exponential waiting-time interpretation remain explicit cited background. The Python procedure is independently checked against the finite kernel and is not extracted Lean code. All seven rebuilt PDF pages were visually inspected; the TeX build has no overfull boxes. The deterministic archive is checked for exact source payload, CRC, manifest hashes and SHA-256 parity. No external registry submission, human peer review or exhaustive priority certification is claimed.

@@ -6,7 +6,7 @@ Selected topic: **Finite-sample efficiency of generalized STAR** (2013).
 
 Selection date: 29 November 2026. Catalogue snapshot: `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
 
-The catalogue's **Other summary methods** family contains 74 theoretical rows: 62 marked open, six partial, four solved, and two claimed. These labels are a starting point, not a current-literature guarantee. Open PRs through #52 were screened before assigning work.
+The selection snapshot's **Other summary methods** family contained 74 theoretical rows: 62 marked open, six partial, four solved, and two claimed. These labels are a starting point, not a current-literature guarantee. Open PRs through #52 were screened before assigning work.
 
 ## Priority order
 
@@ -16,7 +16,7 @@ The catalogue's **Other summary methods** family contains 74 theoretical rows: 6
 | 2 | `allman2013.5` | A concrete algorithmic improvement can be proved from exact finite-sample topology probabilities. | More than two loci, larger trees, other tree-building and tie-breaking rules. |
 | 3 | `allman2018-star.1` | Explicit inverse formulas can recover numerical branch parameters from an existing computationally cheap summary. | A single full distance summary on arbitrary numbers of taxa and general estimation error. |
 
-Each question is developed in its own directory and pull request. The three tracks ran concurrently; their completed claims are stated in their manuscripts. They are partial answers to the broader catalogue questions, not claims that all summary-method theory is settled.
+Each question has its own directory and PR. The current review classifies this exact two-locus quartet result as Claimed: the original discussion permits specific species trees and small samples. Larger taxon sets and locus counts remain extensions. The other original tracks have their own scope records.
 
 ## Routes excluded or parked
 
@@ -26,6 +26,6 @@ Each question is developed in its own directory and pull request. The three trac
 - **Complete-taxon MDC hardness (`zhang2011.1`, 2011):** the existing ILS research already records incomplete attempts. No complete reduction was found in this selection pass, so it was not chosen for another speculative solution package. See [PR #25](https://github.com/vltanh/phylogenetics-open-questions/pull/25) and [PR #47](https://github.com/vltanh/phylogenetics-open-questions/pull/47).
 - **Existing summary-method packages:** normalized MDC and the caterpillar clade ideal (#13), representative-sampling STAR (#34 and #36), clade uncertainty and iMAC (#36), GLASS design and clade branch recovery (#47), and the clade-summary boundary of STAR (#48) were excluded from duplicate claims.
 
-## Verification policy for this batch
+## Executed verification
 
-The new mathematical claims receive source review, exact independent computations where applicable, and explicit mappings to Lean declarations. Lean compilation was not requested and was not run. Source review, matching statements, and successful computational checks do not establish Lean elaboration or kernel acceptance. Palomar packages are prepared for submission review; external submission and acceptance are not claimed. Novelty remains subject to specialist review.
+All 20 original targets pass the pinned build, target axiom audits, NanoDa and Lean. The enforcing whole-library audit checks 440 declarations using standard axioms only. All 68 original library signatures and shared definitions are preserved. Independent exact calculations, literal-source checks and official metadata validation also pass. Exact source hashes and proof-repair details are in VERIFICATION.md and checks/kernel-verification.json. External submission and acceptance are not claimed; historical priority remains subject to specialist review.

@@ -182,7 +182,19 @@ theorem cat_other_cells (r : Fin 7) (x y : ℝ) (hx0 : 0 < x) (hx1 : x < 1)
   have htie := cat_tie_average x y
   have hz := cat_low_zero_positive x y hx0 hx1 hy0 hy1
   have ho := cat_high_one_positive x y hx0 hx1 hy0 hy1
-  fin_cases r <;> norm_num at hr1 hr5 ⊢ <;> linarith
+  fin_cases r
+  all_goals norm_num at hr1
+  all_goals norm_num at hr5
+  · change riskC 0 x y < _
+    linarith only [hz, hL]
+  · change riskC 2 x y < _
+    linarith only [hL, hU, hmid, hstd]
+  · change riskC 3 x y < _
+    linarith only [hmid, hU]
+  · change riskC 4 x y < _
+    linarith only [htie, hmid, hU]
+  · change riskC 6 x y < _
+    linarith only [ho, hU]
 
 theorem balanced_other_cells (r : Fin 7) (x y : ℝ) (hx0 : 0 < x) (hx1 : x < 1)
     (hy0 : 0 < y) (hy1 : y < 1) (hr0 : r ≠ 0) (hr3 : r ≠ 3)
@@ -199,6 +211,16 @@ theorem balanced_other_cells (r : Fin 7) (x y : ℝ) (hx0 : 0 < x) (hx1 : x < 1)
     rw [balanced_standard_gap]
     positivity
   have hone := balanced_endpoint_mix_positive x y hx0 hx1 hy0 hy1
-  fin_cases r <;> norm_num at hr0 hr3 hr4 hr5 ⊢ <;> linarith
+  fin_cases r
+  all_goals norm_num at hr0
+  all_goals norm_num at hr3
+  all_goals norm_num at hr4
+  all_goals norm_num at hr5
+  · change riskB 1 x y < _
+    linarith only [hlow, hU]
+  · change riskB 2 x y < _
+    linarith only [hstd, hU]
+  · change riskB 6 x y < _
+    linarith only [hone, hZ, hU]
 
 end ExactStar

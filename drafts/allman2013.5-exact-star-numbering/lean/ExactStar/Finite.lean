@@ -1,6 +1,6 @@
 module
 
-public import ExactStar.Certificates
+public import ExactStar.RationalCertificates
 
 /-! Finite UPGMA computation and continuous-numbering cell proof.
 No probability/risk formula is assumed as a theorem: the coefficient tables are
@@ -23,6 +23,7 @@ def fineRepresentative : Fin 13 → ℝ :=
 
 def coarseCell : Fin 13 → Fin 7 := ![0, 1, 1, 1, 1, 1, 2, 3, 4, 5, 5, 5, 6]
 
+set_option maxHeartbeats 0 in
 /-- Every comparison has integer coefficients in [-4,4]. There are no omitted roots. -/
 theorem bounded_affine_sign (r : Fin 13) (a : ℝ) (ha : InFineCell r a)
     (c s : ℤ) (hc0 : -4 ≤ c) (hc1 : c ≤ 4) (hs0 : -4 ≤ s) (hs1 : s ≤ 4) :
@@ -31,7 +32,7 @@ theorem bounded_affine_sign (r : Fin 13) (a : ℝ) (ha : InFineCell r a)
   fin_cases r <;> norm_num [InFineCell, fineRepresentative] at ha ⊢
   all_goals try rcases ha with ⟨hl, hu⟩
   all_goals interval_cases c <;> interval_cases s <;> norm_num at *
-  all_goals constructor <;> intro h <;> linarith
+  all_goals first | (constructor <;> intro h <;> linarith) | linarith
 
 /-- Minimum probabilities depend only on the pairwise weak-order relations. -/
 theorem minimumMass_order {n : ℕ} (d e : Fin n → ℝ)
@@ -203,19 +204,37 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem caterpillar_certificate (r : Fin 13) (i j : Fin 15) :
     caterpillarMass (profileTwo (fineRepresentative r) i j) = coefficientC (coarseCell r) i j := by
-  fin_cases r <;> fin_cases i <;> fin_cases j <;>
-    norm_num [caterpillarMass, profileTwo, minimumMass, rankDistance, mrcaDepth,
-      quartet, leafPair, taxa, coefficientC, fineRepresentative, coarseCell,
-      Fin.forall_fin_succ, Fin.sum_univ_succ]
+  have hr : (fineRepresentativeQ r : ℝ) = fineRepresentative r := by
+    fin_cases r <;> norm_num [fineRepresentativeQ, fineRepresentative]
+  have hc : coarseCellQ r = coarseCell r := rfl
+  have hd : (fun p => ((rankDistanceQ (fineRepresentativeQ r) i p +
+      rankDistanceQ (fineRepresentativeQ r) j p : ℚ) : ℝ)) =
+      profileTwo (fineRepresentative r) i j := by
+    funext p
+    push_cast
+    rw [rankDistanceQ_cast, rankDistanceQ_cast, hr]
+    rfl
+  have h := congrArg (fun q : ℚ => (q : ℝ)) (caterpillar_certificateQ r i j)
+  rw [caterpillarMassQ_cast, coefficientCQ_cast] at h
+  simpa only [hd, hc] using h
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem balanced_certificate (r : Fin 13) (i j : Fin 15) :
     balancedMass (profileTwo (fineRepresentative r) i j) = coefficientB (coarseCell r) i j := by
-  fin_cases r <;> fin_cases i <;> fin_cases j <;>
-    norm_num [balancedMass, profileTwo, minimumMass, rankDistance, mrcaDepth,
-      quartet, leafPair, taxa, coefficientB, fineRepresentative, coarseCell,
-      Fin.forall_fin_succ, Fin.sum_univ_succ]
+  have hr : (fineRepresentativeQ r : ℝ) = fineRepresentative r := by
+    fin_cases r <;> norm_num [fineRepresentativeQ, fineRepresentative]
+  have hc : coarseCellQ r = coarseCell r := rfl
+  have hd : (fun p => ((rankDistanceQ (fineRepresentativeQ r) i p +
+      rankDistanceQ (fineRepresentativeQ r) j p : ℚ) : ℝ)) =
+      profileTwo (fineRepresentative r) i j := by
+    funext p
+    push_cast
+    rw [rankDistanceQ_cast, rankDistanceQ_cast, hr]
+    rfl
+  have h := congrArg (fun q : ℚ => (q : ℝ)) (balanced_certificateQ r i j)
+  rw [balancedMassQ_cast, coefficientBQ_cast] at h
+  simpa only [hd, hc] using h
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -260,32 +279,32 @@ theorem fine_cover (a : ℝ) (h0 : 0 ≤ a) (hUpper : a ≤ 1) : ∃ r, InFineCe
   · exact ⟨1, by simpa [InFineCell] using And.intro p0 h1⟩
   by_cases e1 : a = 1/4
   · exact ⟨2, by simpa [InFineCell] using e1⟩
-  have p1 : 1/4 < a := by linarith
+  have p1 : 1/4 < a := lt_of_le_of_ne (le_of_not_gt h1) (Ne.symm e1)
   by_cases h2 : a < 1/3
   · exact ⟨3, by simpa [InFineCell] using And.intro p1 h2⟩
   by_cases e2 : a = 1/3
   · exact ⟨4, by simpa [InFineCell] using e2⟩
-  have p2 : 1/3 < a := by linarith
+  have p2 : 1/3 < a := lt_of_le_of_ne (le_of_not_gt h2) (Ne.symm e2)
   by_cases h3 : a < 1/2
   · exact ⟨5, by simpa [InFineCell] using And.intro p2 h3⟩
   by_cases e3 : a = 1/2
   · exact ⟨6, by simpa [InFineCell] using e3⟩
-  have p3 : 1/2 < a := by linarith
+  have p3 : 1/2 < a := lt_of_le_of_ne (le_of_not_gt h3) (Ne.symm e3)
   by_cases h4 : a < 2/3
   · exact ⟨7, by simpa [InFineCell] using And.intro p3 h4⟩
   by_cases e4 : a = 2/3
   · exact ⟨8, by simpa [InFineCell] using e4⟩
-  have p4 : 2/3 < a := by linarith
+  have p4 : 2/3 < a := lt_of_le_of_ne (le_of_not_gt h4) (Ne.symm e4)
   by_cases h5 : a < 3/4
   · exact ⟨9, by simpa [InFineCell] using And.intro p4 h5⟩
   by_cases e5 : a = 3/4
   · exact ⟨10, by simpa [InFineCell] using e5⟩
-  have p5 : 3/4 < a := by linarith
+  have p5 : 3/4 < a := lt_of_le_of_ne (le_of_not_gt h5) (Ne.symm e5)
   by_cases h6 : a < 1
   · exact ⟨11, by simpa [InFineCell] using And.intro p5 h6⟩
   by_cases e6 : a = 1
   · exact ⟨12, by simpa [InFineCell] using e6⟩
-  have p6 : 1 < a := by linarith
+  have p6 : 1 < a := lt_of_le_of_ne (le_of_not_gt h6) (Ne.symm e6)
   linarith
 
 /-- Paper Theorem 2: exact full-topology success probability on every numbering cell. -/

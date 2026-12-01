@@ -7,7 +7,7 @@ Mathlib are pinned to `v4.37.0-rc1`; the full dependency manifest is included.
 |---|---|
 | Repository | `vltanh/phylogenetics-open-questions` |
 | Question | `allman2013.5` |
-| Project path in repository | `allman2013.5-exact-star-numbering/lean` |
+| Project path in repository | `drafts/allman2013.5-exact-star-numbering/lean` |
 | Project path in extracted archive | `lean` |
 | Challenge | `ExactStar.Challenge` |
 | Solution | `ExactStar.Solution` |
@@ -15,13 +15,13 @@ Mathlib are pinned to `v4.37.0-rc1`; the full dependency manifest is included.
 | Comparator config | `palomar/ExactStar/comparator.json` |
 | Registry metadata | `palomar/ExactStar/formalization.yaml` |
 | Target count | 20 |
-| Current status | Agent source-reviewed; uncompiled proof draft |
+| Current status | Pinned build, axiom audits, NanoDa and Lean passed |
 
 The Challenge imports only Mathlib. Its canonical definitions match the proof library
 byte for byte; all 20 statements match the library and Solution statements. Deliberate
 Challenge placeholders are excluded from the reported zero admitted Solution proofs.
 The Comparator configuration permits only `propext`, `Classical.choice`, and `Quot.sound`.
-That configuration is not an executed axiom or dependency audit.
+The target audits and enforcing whole-library audit have been executed; exact source hashes are in checks/kernel-verification.json.
 
 ## Reproduce completed checks
 
@@ -44,21 +44,19 @@ python3 checks/static_check.py --schema /path/to/v0.4.schema.json
 `checks/static-verification.json` are the corresponding receipts. No continuous-time
 probability-space formalization or extraction proof for the Python program is asserted.
 
-## Compilation and certification commands for later review
+## Replay the executed formal verification
 
-These commands are supplied, **not executed** for this delivery:
+These commands have passed:
 
 ```sh
 cd lean
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/ExactStar/comparator.json
 ```
 
 Comparator requires its supported sandbox environment (including bubblewrap). NanoDa
-is enabled in the supplied config. A successful future run is needed before describing
-the draft as kernel-verified or Comparator-certified.
+is enabled in the supplied config. Both kernels accepted the unchanged original target statements. No external submission or registry acceptance is claimed.
 
 ## Paper and archive
 

@@ -1,6 +1,7 @@
 module
 
 public import ExactStar.Model
+public import ExactStar.ThreeLocus
 public import ExactStar.RiskAlgebra
 
 /-! Main risk comparison and the complete two-locus optimality classification. -/
@@ -109,7 +110,9 @@ theorem caterpillar_phase (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :
   have hpos : 0 < x*y/162 := by positivity
   constructor
   · rw [← sub_nonneg, cat_phase_gap, mul_nonneg_iff_of_pos_left hpos]
-  · rw [← sub_nonpos, cat_phase_gap, mul_nonpos_iff_of_pos_left hpos]
+  · rw [← sub_nonpos, cat_phase_gap]
+    exact ⟨fun h => nonpos_of_mul_nonpos_right h hpos,
+      fun h => mul_nonpos_of_nonneg_of_nonpos hpos.le h⟩
 
 theorem balanced_phase (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :
     (riskB 0 x y ≤ riskB 5 x y ↔ 0 ≤ balBoundary x y) ∧
@@ -117,7 +120,9 @@ theorem balanced_phase (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :
   have hpos : 0 < 2*x*y/81 := by positivity
   constructor
   · rw [← sub_nonneg, balanced_phase_gap, mul_nonneg_iff_of_pos_left hpos]
-  · rw [← sub_nonpos, balanced_phase_gap, mul_nonpos_iff_of_pos_left hpos]
+  · rw [← sub_nonpos, balanced_phase_gap]
+    exact ⟨fun h => nonpos_of_mul_nonpos_right h hpos,
+      fun h => mul_nonpos_of_nonneg_of_nonpos hpos.le h⟩
 
 /-- Paper Theorem 3(a): the complete maximizer set for a caterpillar species tree. -/
 theorem optimal_caterpillar_iff (x y a : ℝ) (hx0 : 0 < x) (hx1 : x < 1)
@@ -255,6 +260,11 @@ set_option maxHeartbeats 0 in
 theorem three_locus_boundary :
     (1/3 : ℚ)*balancedThreeQ (1/4)+(2/3 : ℚ)*balancedThreeQ (3/4)-balancedThreeQ (1/2) =
       -3619/93312 := by
-  decide
+  have h0 := three_locus_values 0
+  have h1 := three_locus_values 1
+  have h2 := three_locus_values 2
+  norm_num [threeLocusRepresentative] at h0 h1 h2
+  rw [h0, h1, h2]
+  norm_num
 
 end ExactStar

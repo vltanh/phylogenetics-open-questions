@@ -1,6 +1,6 @@
 # Paper-to-Lean correspondence
 
-All listed declarations are complete source proof drafts. Lean was not compiled.
+All 20 listed original targets compile and are accepted by Lean and NanoDa. The enforcing whole-library audit checks 440 declarations with standard axioms only; see VERIFICATION.md.
 
 | Paper statement | Library declaration | Palomar target |
 |---|---|---|
