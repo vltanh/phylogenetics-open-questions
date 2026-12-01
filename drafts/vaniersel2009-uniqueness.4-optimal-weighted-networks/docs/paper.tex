@@ -1,0 +1,107 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.87in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\title{Exact maximum-weight rooted triplet consistency for level-two networks and beyond}
+\author{Phylogenetic open questions research project}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Given signed weights on rooted triplets, we construct a binary level-two network of maximum displayed weight in $O(11^n+m)$ score and word operations on $n$ taxa and $m$ observations. For each fixed level $k\ge2$ the bound is $O_k((5k+1)^n+m)$. The same rectangular-sum data structure yields $O(3^n+m)$ time for trees and $O(4^n+m)$ for level one. Every output is a labelled directed graph. A pruning rule uses the exact local switching possibilities on partially occupied generator sides. We compare its outputs to independent graph and tree enumerations.
+\end{abstract}
+
+\section{Problem and previous work}
+A rooted binary network is a finite simple directed acyclic graph with one root of type $(0,2)$, tree vertices of type $(1,2)$, reticulations of type $(2,1)$, and distinctly labelled leaves of type $(1,0)$. A single leaf is allowed. Every nontrivial biconnected component of the underlying graph has at least three outgoing arcs and at most $k$ reticulations. These are the reduction and level conventions of van Iersel, Kelk and Mnich \cite[Definitions 1--4]{ikm}. Switching retains one incoming arc at each reticulation. A triplet $ab|c$ is displayed if some switching puts $a,b$ below a common vertex with $c$ outside its descendants. Each displayed resolution contributes its weight once, even if many switchings display it. Repeated input observations add their weights. An absent observation has weight zero.
+
+The original question asks for an exact level-two algorithm and asks whether existing bounds for levels zero and one can be improved \cite[\S7, p.~620]{ikm}. Wu's binary-tree dynamic program takes $O(3^n(n^2+m))$ time \cite{wu}. The level-one algorithm of \cite[Theorem 4]{ikm} takes $O(m4^n)$ time and $O(n3^n)$ space. That theorem already answers the exact level-one optimization question of Jansson and Sung \cite[\S5, p.~68]{js}. Our changes at these two levels remove polynomial factors. The faster subset-convolution claim in arXiv:0901.3299 was withdrawn by its authors \cite{withdrawn}.
+
+Van Iersel et al.\ also ask about confidence and exclusion \cite[\S5, p.~679]{vikes}. Byrka et al.\ treat weighted triplets for approximation and full-input extremal topologies \cite{byrka}. He et al.\ study positive and forbidden observations, including a signed unit-weight approximation for galled networks \cite[Theorem 5]{he}. The previous repository recurrence for full-input symmetry \cite{full} has one observation of every resolution. Previous fixed-cap code counts networks satisfying hard observations \cite{count}. We use its generator construction and switching tables for arbitrary signed weights and use maximization to recover an optimizing witness.
+
+\section{A constant-time scoring operation}
+Give each taxon a bit of an $n$-bit word. Store the weight of $ab|c$ at coordinate $(a,b,c)$ only for $a<b$. Let $R(A,B,C)$ be the sum on $A\times B\times C$. For disjoint $A,B$ put $P(A,B;C)=R(A,B,C)+R(B,A,C)$ and write $D(A;C)=R(A,A,C)$.
+
+\begin{lemma}\label{rect}
+After $O(n2^n+m)$ preprocessing operations, $R(A,B,C)$ takes at most 27 table lookups and additions, including for overlapping subsets. The tables occupy $O(2^n)$ words.
+\end{lemma}
+\begin{proof}
+Partition the taxa into three consecutive blocks of at most $\lceil n/3\rceil$ labels, allowing empty blocks. For every ordered triple of blocks construct a table on three separately indexed subset masks. An observation in that box contributes to the slot with one singleton in each coordinate. The ordinary subset zeta transform, applied to the concatenated masks in place, gives the sum for every rectangular restriction. The concatenated length is at most $3\lceil n/3\rceil\le n+2$. Sum the 27 entries selected by the restrictions of $A,B,C$. Even when blocks coincide the coordinate copies are independent.
+\end{proof}
+The time model counts addition, comparison and indexing on words large enough for subset addresses and the accumulated score. Weights with larger bit-length incur the corresponding multiprecision cost. Rational weights can be scaled to integers. The uniform preprocessing and the following recurrences can also be unrolled into max-plus circuits. Each circuit works for every weight assignment on its fixed label set.
+
+\section{Trees and single reticulations}
+Write $F(S)$ for the optimum on a nonempty leaf set at the level under consideration. Singletons have score zero. Across an ordinary root split $A\sqcup C=S$, the score is
+\[
+ F(A)+F(C)+D(A;C)+D(C;A).
+\]
+At a level-one gall let $B$ be the nonempty child below the reticulation and let $L,R$ be the disjoint side label sets. An arc side consists of an ordered sequence of nonempty pendant children. Define $Q(B,V)$ to optimize scores on three taxa of $V$ and on a pair in $V$ with one taxon in $B$. It excludes all other observations. Its empty value is zero. Choose the first child $G\subseteq V$, $G\ne\emptyset$, and put $H=V\setminus G$. Take the maximum of
+\[
+ F(G)+Q(B,H)+D(G;H\cup B)+D(H;G)+P(G,H;B)+P(H,B;G).
+\]
+Indeed, two taxa in the same first child pair together; if the first taxon precedes two later ones on that side it is the outgroup. With one taxon in each of $G,H,B$, the two choices of incoming reticulation arc give outgroups $B$ and $G$.
+The additional contribution to $F(S)$ for a gall is the maximum of
+\begin{align*}
+ F(B)+Q(B,L)+Q(B,R)+D(B;L\cup R)+D(L;R)+D(R;L)\\
+ {}+P(B,L;R)+P(B,R;L).
+\end{align*}
+Choose $L\ne\emptyset$, and use either side orientation. If $R$ is empty, require at least two children on $L$ by insisting $H\ne\emptyset$ at its first step. Otherwise $B,L,R$ already give three exits. These formulas partition all resolutions by their first separating level. Summing rewards and penalties gives the exact optimum because child switchings extend independently across cut arcs. The choice of switching may depend on the observed triplet.
+
+\begin{theorem}\label{gall}
+An optimal signed tree and an optimal signed level-one network can be constructed in $O(3^n+m)$ and $O(4^n+m)$ operations, using $O(2^n)$ and $O(3^n)$ working words respectively.
+\end{theorem}
+\begin{proof}
+There are at most three label roles in the ordinary split scan (including absent). There are four at a gall split or side step. The total numbers of states $F,Q$ are bounded by $2^n,3^n$. Store an optimal transition for each state, including the extra first-step flag, and trace back from the full set. All transition scores use a constant number of the lookups in Lemma~\ref{rect}. Absorb the preprocessing $n2^n$ in the displayed bounds. Recursive optima enter only on strict subsets of the parent network.
+\end{proof}
+
+\section{An arbitrary root blob}
+Cut the outgoing bridges of the root block and suppress the resulting degree-two vertices. For a nontrivial block the remainder is a binary generator, possibly with parallel arcs, as in \cite[Definition 4 and Lemma 1]{ikm}. Each arc side carries an ordered list of child networks, and every reticulation sink carries one. A generator of rank $r$ with $c$ sinks has $3r+c-2$ arcs and $s=3r+2c-2\le5r-2$ sides by degree summation. All generators at a fixed rank can be obtained by enumerating bounded directed multigraphs and checking degrees, acyclicity and biconnectivity. The four rank-two types are included. Conversely one obtains a valid block by requiring a nonempty child at each sink, at most one empty member of each parallel-arc class, and at least three child exits overall.
+
+For the current parent subset $S$, allocate its labels to the $s$ sides of a generator and call the allocated sets $U_t$. On three distinct sides the set of possible outgroups depends only on the sides: simply try the at most $2^r$ switchings on the marked generator. Score each displayed resolution of each three-side box with $P$. On two distinct sides assign the observation to the side with two taxa; three taxa on one side are assigned there too. A sink $t$ contributes $F(U_t)+D(U_t;S\setminus U_t)$.
+
+For an arc side with set $U=U_t$, write $O=S\setminus U$. Its sequence is chosen top down. For each other side $u$, place marks at the higher and lower distinct positions on $t$ and one on $u$. Let $O_1,O_2,O_3$ be the unions of the other side sets on which the higher, lower and outsider marks respectively can be outgroups. The unions may overlap. For a first group $G$ from the remaining labels $V$, let $H=V\setminus G$. Add
+\begin{align*}
+ F(G)+D(G;H\cup O)+D(H;G)
+   +P(H,O_1;G)+P(G,O_2;H)+P(G,H;O_3)
+\end{align*}
+to the value of the remaining tail. The first two $D$-terms account respectively for two in $G$ and one in $G$ against two in $H$. The three $P$-terms account for two separated positions on this side with a taxon outside, once per allowed resolution. A triple entirely in the first child belongs to its recursive optimum. A triple whose marked taxa on this side all lie in the tail is deferred. Unmarked positions never affect these tests as they merely subdivide the marked paths after their outgoing child is erased. Thus neither side lengths nor child structures are assumed in the three-position template.
+
+For each side retain the largest score for each possible number of exits, capped at three. Combine these four-entry arrays by maximizing sums, capping the sum of exit counts at three. Use only the entry three for a finished block. Maximizing over ordinary splits, level-one galls and all higher-rank root allocations proves exactness by induction. No automorphism correction is needed for a maximum; one may skip allocations equivalent by a generator automorphism.
+
+\begin{theorem}\label{general}
+For every fixed $k\ge2$ an optimal network and its score are constructible in $O_k((5k+1)^n+m)$ operations. At $k=2$ this gives $O(11^n+m)$.
+\end{theorem}
+\begin{proof}
+For each generator and distinguished arc side assign labels one of $s-1$ other sides, the three roles on the distinguished side (already processed, first group, remaining tail), or the role absent from $S$. There are $(s+3)^n$ such assignments over all parent sets; the constant number of exit counters changes only the leading factor. A sink has fewer choices. Allocation overhead can use a depth-first assignment tree; even polynomial processing per unexpanded allocation is absorbed since only $(s+1)^n$ complete parent allocations occur. For each root assignment the side tables may be discarded once the best choice is recorded. Keeping predecessor links uses at most the time bound in working space. Traceback gives the explicit graph. The unpruned computation uses only addition, maximum and input-independent choices and indexing in the score computation, giving the same max-plus gate bounds on the score (after aggregation of duplicate input).
+\end{proof}
+
+An admissible pruning bound considers each triple independently. Its unconstrained upper value is the sum of positive weights, or the greatest single weight if all are nonpositive, since at least one resolution must be displayed. On three assigned sides the exact switching set is available. When precisely two sides coincide, the two leaves on their common side must be in one child or, on an arc side, in either relative order in separate children. The maximum over these at most three display masks bounds whatever remains of that triple. Subtract the resulting loss from the unconstrained upper value as soon as the third leaf is assigned. The current incumbent then prunes an entire allocation subtree. This never removes an improving witness. These conditional masks take $O_k(n^3)$ storage; evaluating an allocation prefix in polynomial time preserves the bound of Theorem~\ref{general}.
+
+\begin{corollary}
+Mandatory and forbidden triplets can be enforced simultaneously with maximizing arbitrary confidence weights at the stated bounds.
+\end{corollary}
+\begin{proof}
+Choose $M=1+2\sum_t|w_t|$. Add $M$ to each required cell and subtract $M$ from each forbidden cell. A feasible witness gains the maximum possible hard contribution $M$ times the number required. Losing even one hard condition costs more than the difference between any two soft scores. In one optimizer call of value $v$, the achieved hard contribution divided by $M$ is $\lfloor(v+\sum|w_t|)/M\rfloor$. Compare this integer with the number required to detect infeasibility. On feasible witnesses the hard term is constant.
+\end{proof}
+For the time bound, verifying a prescribed triplet on an explicit bounded-level output can use the same local templates, or polynomial-time three-leaf display. The possible-triplet set has only $O(n^3)$ cells.
+
+\section{Computational checks}
+The standard-library implementation accepts integer weights and returns the optimal score, a root and an arc list. All $32{,}768$ overlapping rectangular restrictions on five taxa were checked by direct summation. Independent exhaustive switched-tree and degree-constrained DAG oracles agreed on 380 optimal scores and all their returned witnesses. The four-leaf level-two oracle generated graphs by topological order, labelled the leaves and tested the exit condition via bridges. A pair of nontrivial blobs needs at least five leaves, so total rank at most two covers all four-leaf witnesses. There are 221 distinct display profiles. The five-leaf cases include level-one networks with more than one gall. All 64 pairs of hard positive and forbidden sets on three leaves were also tested with signed soft observations.
+
+On deterministic signed instances with weights sampled in $[-4,6]$ the Python prototype attained scores $20,34,116,143$ at level two on four through seven leaves. Times in one local run were about $0.03,0.07,0.93,11.04$ seconds. Independent switch enumeration on the returned graphs verified each score. These are small-instance measurements; larger input sizes and real-data performance are open practical questions. The source package includes six unfinished Lean statements. Compilation and kernel checking are deferred.
+
+\begin{thebibliography}{10}\small
+\bibitem{ikm} L. van Iersel, S. Kelk and M. Mnich, Uniqueness, intractability and exact algorithms: reflections on level-$k$ phylogenetic networks. \href{https://doi.org/10.1142/S0219720009004308}{J. Bioinform. Comput. Biol. 7 (2009), 597--623}.
+\bibitem{vikes} L. van Iersel et al., Constructing level-2 phylogenetic networks from triplets. \href{https://doi.org/10.1109/TCBB.2009.22}{IEEE/ACM TCBB 6 (2009), 667--681}.
+\bibitem{wu} B. Y. Wu, Constructing the maximum consensus tree from rooted triples. \href{https://doi.org/10.1023/B:JOCO.0000021936.04215.68}{J. Comb. Optim. 8 (2004), 29--39}.
+\bibitem{js} J. Jansson and W.-K. Sung, Inferring a level-1 phylogenetic network from a dense set of rooted triplets. \href{https://doi.org/10.1016/j.tcs.2006.06.022}{Theor. Comput. Sci. 363 (2006), 60--68}.
+\bibitem{byrka} J. Byrka et al., Worst-case optimal approximation algorithms for maximizing triplet consistency within phylogenetic networks. \href{https://doi.org/10.1016/j.jda.2009.01.004}{J. Discrete Algorithms 8 (2010), 65--75}.
+\bibitem{he} Y.-J. He et al., Inferring phylogenetic relationships avoiding forbidden rooted triplets. \href{https://pubmed.ncbi.nlm.nih.gov/16568542/}{J. Bioinform. Comput. Biol. 4 (2006), 59--74}.
+\bibitem{withdrawn} L. van Iersel and M. Mnich, Computing rooted and unrooted maximum consistent supertrees. \href{https://arxiv.org/abs/0901.3299}{Withdrawn preprint, arXiv:0901.3299v2 (2010)}.
+\bibitem{full} Exact full-triplet optimization through finite generator states. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/51}{Earlier project manuscript, PR 51}.
+\bibitem{count} Triplet uniqueness with and without redundant blobs. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/634}{Earlier project manuscript, PR 634}.
+\end{thebibliography}
+\end{document}
