@@ -18,7 +18,7 @@
 \maketitle
 \begin{center}\small
 \textbf{Status: Claimed.} Question \texttt{miller2015.2}.\\
-Mathematical and Lean source review; no Lean elaboration or kernel verification.
+The pinned Lean build, axiom audit and default-kernel Comparator passed 43 targets.
 \end{center}
 \begin{abstract}
 Miller, Owen and Provan asked for confidence bounds on the distance from the output of
@@ -53,6 +53,29 @@ Their Remark 2.6 asks for a statistical error assessment of this stopping rule \
 Brunel--Serres subsequently gave fixed-budget PAC guarantees for resampling and inductive
 averaging in general NPC spaces \cite[Section 3.3]{bs}; their later paper extends the finite-sample
 analysis \cite{bsnew}. We do not claim these concentration results as new.
+
+\paragraph{Confidence at the original stopping rule.}
+Fix $0<\delta<1$, $K\geq1$, and choose $C\geq\max_i\dist(x_i,x_0)$ for any fixed $x_0$.
+Sturm's mean-distance estimate and the bounded-support concentration bound of
+Brunel--Serres~\cite[Corollary 12]{bs} give, for each fixed $k$, a radius
+$C/\sqrt{k}+2C\sqrt{\log(1/\delta_k)/k}$ with failure probability at most $\delta_k$.
+Here $C$ bounds the standard deviation because $b$ minimizes $F_P$.
+The factor $2C$ suffices by the sub-Gaussian bound used in their proof.
+Set $\delta_k=\delta K/(k(k+1))$ for $k\geq K$. Their sum is $\delta$. A
+union bound therefore gives, with probability at least $1-\delta$,
+\[
+ \dist(S_k,b)\leq \frac{C}{\sqrt{k}}+
+ 2C\sqrt{\frac{\log(k(k+1)/(\delta K))}{k}}
+ \qquad\text{for every } k\geq K.
+\]
+This confidence radius applies at the first time the $(N,\varepsilon)$ window
+passes, using the realized value of $k$. When $K\geq7$, the displayed radius
+is nonincreasing in $k$. Indeed the derivative of the logarithm divided by $k$
+has numerator $1+k/(k+1)-\log(k(k+1)/(\delta K))<0$ for $k\geq K$.
+Evaluating the radius at $K$ then gives a sufficient burn-in for a prescribed
+fixed confidence radius, for every choice of window length and tolerance.
+This is an application of the published concentration result and the union
+bound. The certificate below gives a pathwise radius using the realized path.
 
 For a realized sequence of length $k\geq1$, define its empirical law $Q_k=k^{-1}\sum_{j=1}^k\delta_{Y_j}$,
 and quantities
@@ -270,7 +293,7 @@ with the bounded-hull argument are explicitly cited background, rather than a ne
 probability development. This is an eventual termination statement, not a finite worst-case
 iteration budget.
 
-These are oracle-operation counts, not bit-complexity or polynomial-time BHV-optimization claims.
+The operation count treats each metric query as one operation.
 The three-sample sharp example already uses an optimal sparse plan.
 
 The supplied Python implementation is exact for rational metric/geodesic oracles and includes
@@ -303,9 +326,7 @@ Its realization by Hadamard/BHV spaces, existence of finite barycenters, the quo
 of zero-radius tripod coordinates, and the probabilistic interpretation of a positive product of
 sampling weights are cited background. The Python program and its operation count have mathematical
 and source review, without an extracted-program or full Lean refinement claim.
-All numbered new mathematical results have matching proof drafts. No Lean compilation,
-elaboration, kernel check, runtime axiom audit, Comparator/NanoDa execution, external
-Palomar submission, or human peer review is claimed.
+The 43 Lean targets passed the pinned build, axiom audit, and Comparator with Lean's default kernel. NanoDa replay remains pending. The anytime concentration calculation uses the cited probability bound in the manuscript.
 
 \begingroup\small
 \begin{thebibliography}{9}

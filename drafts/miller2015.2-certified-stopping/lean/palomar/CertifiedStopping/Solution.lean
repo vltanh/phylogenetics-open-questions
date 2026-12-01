@@ -80,7 +80,7 @@ def reciprocalWeight (n : ℕ) : UnitWeight :=
     constructor
     · positivity
     · apply (div_le_one (by positivity : (0 : ℝ) < (n : ℝ) + 2)).2
-      positivity⟩
+      linarith [Nat.cast_nonneg (α := ℝ) n]⟩
 
 def sturmBlend {I : Type*} (y : ℕ → I) : ℕ → Blend I
   | 0 => .leaf (y 0)
@@ -166,7 +166,8 @@ theorem blend_minorant {X I : Type*} [Fintype I] [DecidableEq I]
     (G : Geometry X) (p : I → X) (B : Blend I) (z : X) :
     G.dist (center G p B) z ^ 2 + credit G p B ≤ risk G.dist (blendLaw p B) z := by
   induction B with
-  | leaf i => simp [center, credit, risk, blendLaw, coefficient, eq_comm]
+  | leaf i =>
+    simp [center, credit, risk, blendLaw, coefficient, G.symm (p i) z]
   | node t l r hl hr =>
     rw [risk_node]
     simp only [center, credit]
@@ -389,7 +390,7 @@ theorem certified_distance {X I J : Type*} [Fintype I] [Fintype J] [DecidableEq 
     G.dist (center G p B) b ≤ certificateRadius (gap G p B) W := by
   have hq := certificate_quadratic G P hP p B π hπ b hb
   have he := mul_le_mul_of_nonneg_left hW
-    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (G.nonneg _ _))
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (G.nonneg (center G p B) b))
   apply quadratic_implies_radius (gap_nonneg G p B)
   linarith
 
@@ -413,7 +414,7 @@ theorem certified_enclosure {X I J : Type*} [Fintype I] [Fintype J] [DecidableEq
     G.dist (center G p B) b ≤ certificateRadius U W := by
   have hq := certificate_quadratic G P hP p B π hπ b hb
   have he := mul_le_mul_of_nonneg_left hW
-    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (G.nonneg _ _))
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (G.nonneg (center G p B) b))
   apply quadratic_implies_radius (le_trans (gap_nonneg G p B) hU)
   linarith
 
@@ -425,7 +426,9 @@ theorem sturm_weights {I : Type*} [DecidableEq I] (y : ℕ → I) (n : ℕ) (i :
     ((n : ℝ) + 1) * coefficient (sturmBlend y n) i =
       ∑ k ∈ Finset.range (n + 1), (if y k = i then (1 : ℝ) else 0) := by
   induction n with
-  | zero => simp [sturmBlend, coefficient]
+  | zero =>
+    simp only [sturmBlend, coefficient, Nat.cast_zero, zero_add, one_mul,
+      Finset.range_one, Finset.sum_singleton]
   | succ n ih =>
     rw [Finset.sum_range_succ]
     simp only [sturmBlend, coefficient, reciprocalWeight, Nat.cast_add, Nat.cast_one]
@@ -472,7 +475,12 @@ theorem star_path_center (a c : ℝ) (hc : 0 < c) :
     starMix (starMix (.a, a) (.b, a) (1 / 2)) (.c, c) (1 / 3) = (.c, c / 3) := by
   have hzero : (1 - (1 / 2 : ℝ)) * a - (1 / 2 : ℝ) * a = 0 := by ring
   have hneg : ¬0 ≤ (1 - (1 / 3 : ℝ)) * 0 - (1 / 3 : ℝ) * c := by linarith
-  simp [starMix, hzero, hneg] <;> congr 1 <;> ring
+  have hinner : starMix (.a, a) (.b, a) (1 / 2) = (.a, 0) := by
+    simp only [starMix, show Ray.a ≠ Ray.b by decide, ite_false, hzero, le_refl, ite_true]
+  rw [hinner]
+  simp only [starMix, show Ray.a ≠ Ray.c by decide, ite_false, hneg]
+  congr 1
+  ring
 
 theorem star_path_credit (a c : ℝ) (ha : 0 ≤ a) (hc : 0 ≤ c) :
     ((1 / 2 : ℝ) * starDist (.a, a) (.b, a) ^ 2 +

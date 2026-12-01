@@ -1,6 +1,6 @@
 # Verification record
 
-**Result status: Claimed. Lean status: source-reviewed draft, uncompiled.**
+**Result status Claimed. The pinned Lean build, axiom audit and default-kernel Comparator passed all 43 targets.**
 
 ## Executed checks
 
@@ -50,12 +50,9 @@ Relevant APIs were checked in pinned Mathlib source, including finite sums, real
 identities and continuity, and real algebra tactics. The project declares its noncomputable
 real definitions explicitly. Source inspection does not guarantee tactic elaboration.
 
-## Not executed or claimed
+## Kernel checks
 
-No Lean compilation or elaboration, kernel checking, runtime axiom audit, Comparator/NanoDa
-execution, external Palomar submission, or human peer review occurred. The named axiom audit
-and comparator configuration are prepared artifacts, not execution receipts. The metadata's
-zero proof-hole count is a source count and excludes the deliberate Challenge placeholders.
+The canonical axiom audit and Comparator both passed all 43 targets with only standard axioms. Local Comparator used Lean’s default kernel. NanoDa replay remains pending. The Challenge’s 43 placeholders are deliberate.
 
 The standard CAT(0) foundations and BHV realization remain explicit external mathematics.
 These exact tests do not prove the general CAT(0) result, which is supported by the paper and

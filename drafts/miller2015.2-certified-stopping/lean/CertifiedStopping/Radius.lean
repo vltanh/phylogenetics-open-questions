@@ -75,7 +75,7 @@ theorem certified_distance {X I J : Type*} [Fintype I] [Fintype J] [DecidableEq 
     G.dist (center G p B) b ≤ certificateRadius (gap G p B) W := by
   have hq := certificate_quadratic G P hP p B π hπ b hb
   have he := mul_le_mul_of_nonneg_left hW
-    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (G.nonneg _ _))
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (G.nonneg (center G p B) b))
   apply quadratic_implies_radius (gap_nonneg G p B)
   linarith
 
@@ -99,7 +99,7 @@ theorem certified_enclosure {X I J : Type*} [Fintype I] [Fintype J] [DecidableEq
     G.dist (center G p B) b ≤ certificateRadius U W := by
   have hq := certificate_quadratic G P hP p B π hπ b hb
   have he := mul_le_mul_of_nonneg_left hW
-    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (G.nonneg _ _))
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (G.nonneg (center G p B) b))
   apply quadratic_implies_radius (le_trans (gap_nonneg G p B) hU)
   linarith
 

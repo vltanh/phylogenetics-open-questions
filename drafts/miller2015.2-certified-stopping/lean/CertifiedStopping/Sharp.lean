@@ -7,7 +7,12 @@ theorem star_path_center (a c : ℝ) (hc : 0 < c) :
     starMix (starMix (.a, a) (.b, a) (1 / 2)) (.c, c) (1 / 3) = (.c, c / 3) := by
   have hzero : (1 - (1 / 2 : ℝ)) * a - (1 / 2 : ℝ) * a = 0 := by ring
   have hneg : ¬0 ≤ (1 - (1 / 3 : ℝ)) * 0 - (1 / 3 : ℝ) * c := by linarith
-  simp [starMix, hzero, hneg] <;> congr 1 <;> ring
+  have hinner : starMix (.a, a) (.b, a) (1 / 2) = (.a, 0) := by
+    simp only [starMix, show Ray.a ≠ Ray.b by decide, ite_false, hzero, le_refl, ite_true]
+  rw [hinner]
+  simp only [starMix, show Ray.a ≠ Ray.c by decide, ite_false, hneg]
+  congr 1
+  ring
 
 theorem star_path_credit (a c : ℝ) (ha : 0 ≤ a) (hc : 0 ≤ c) :
     ((1 / 2 : ℝ) * starDist (.a, a) (.b, a) ^ 2 +

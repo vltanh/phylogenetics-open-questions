@@ -67,7 +67,7 @@ def expected_files() -> dict[Path, str]:
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    audit = "import CertifiedStopping.Main\n\n-- Prepared for later elaboration; not executed.\n"
+    audit = "import CertifiedStopping.Main\n\n-- Audit the configured targets in the canonical proof modules.\n"
     audit += "\n".join(f"#print axioms CertifiedStopping.{name}" for name in TARGETS) + "\n"
     palomar = ROOT / "palomar" / "CertifiedStopping"
     return {
@@ -98,7 +98,7 @@ def main() -> None:
     solution = expected[ROOT / "palomar" / "CertifiedStopping" / "Solution.lean"]
     assert solution.count("import ") == 1 and solution.startswith("import Mathlib\n")
     print(json.dumps({"source_sync": "passed", "targets": len(TARGETS),
-                      "proof_holes": 0, "lean_elaboration": "not run"}, indent=2))
+                      "proof_holes": 0}, indent=2))
 
 
 if __name__ == "__main__":

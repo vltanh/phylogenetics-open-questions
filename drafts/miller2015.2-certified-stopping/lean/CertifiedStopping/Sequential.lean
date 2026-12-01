@@ -8,7 +8,9 @@ theorem sturm_weights {I : Type*} [DecidableEq I] (y : ℕ → I) (n : ℕ) (i :
     ((n : ℝ) + 1) * coefficient (sturmBlend y n) i =
       ∑ k ∈ Finset.range (n + 1), (if y k = i then (1 : ℝ) else 0) := by
   induction n with
-  | zero => simp [sturmBlend, coefficient]
+  | zero =>
+    simp only [sturmBlend, coefficient, Nat.cast_zero, zero_add, one_mul,
+      Finset.range_one, Finset.sum_singleton]
   | succ n ih =>
     rw [Finset.sum_range_succ]
     simp only [sturmBlend, coefficient, reciprocalWeight, Nat.cast_add, Nat.cast_one]

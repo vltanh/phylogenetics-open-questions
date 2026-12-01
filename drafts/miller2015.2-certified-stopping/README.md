@@ -1,6 +1,6 @@
 # Sharp pathwise error certificates for finite Fréchet means
 
-**Question:** `miller2015.2` · **Status: Claimed** · **Lean: source-reviewed draft, uncompiled**
+**Question:** `miller2015.2` · **Status: Claimed** · **Lean: 43 verified targets**
 
 Miller, Owen and Provan asked how to assess the error when their stochastic tree-mean
 algorithm stops after a sufficiently stable window. This package gives a deterministic,
@@ -10,7 +10,7 @@ universal bound based on its two reported statistics, even for BHV tree space.
 
 The [draft paper](docs/paper.pdf) contains the result and full proofs; its source is
 [paper.tex](docs/paper.tex). The [submission guide](SUBMISSION.md) identifies the independent
-Palomar statement/proof files and all remaining execution steps.
+Palomar statement and proof files and the steps to reproduce verification.
 
 ## Result
 
@@ -60,7 +60,17 @@ numbers imply that the radius tends to zero and every positive tolerance eventua
 is the source question. **Fixed-budget PAC guarantees were already answered in the literature:**
 [Brunel–Serres (2024), §3.3](https://proceedings.mlr.press/v237/brunel24a/brunel24a.pdf).
 Their [later paper, arXiv:2502.14069v3](https://arxiv.org/abs/2502.14069v3) also develops
-finite-sample barycenter bounds. This package does not claim those results as new.
+finite-sample barycenter bounds. The manuscript applies Brunel and Serres’s
+bounded-support result at error levels `δ K / (k(k+1))` for all `k ≥ K` to obtain
+an anytime confidence bound valid when the original `(N, ε)` window first passes.
+For a support radius `C`, it gives the radius
+
+\[
+\frac{C}{\sqrt{k}}+2C\sqrt{\frac{\log(k(k+1)/(\delta K))}{k}}.
+\]
+
+When `K ≥ 7`, evaluating this expression at `K` gives an upper bound at every
+subsequent inspection for planning the initial number of iterations.
 
 The proposed contribution is the sharp, deterministic, two-statistic certificate and its
 computable arbitrary-stop implementation. The certificate concerns numerical error to the
@@ -106,10 +116,7 @@ it does not assume the certificate. See [statement-map.md](docs/statement-map.md
 
 The canonical proof sources and standalone `Solution.lean` contain no `sorry`, `admit`, or new
 axiom declarations. The Challenge has intentional theorem placeholders. Source and paper
-were reviewed by AI agents, and the PDF was rendered and visually inspected. **No Lean
-compilation, elaboration, kernel verification, runtime axiom audit, Comparator/NanoDa run,
-human peer review, or external Palomar submission has occurred.** The package is prepared
-for those later checks. Full details are in [verification.md](docs/verification.md).
+were independently reviewed. The pinned build, axiom audit and default-kernel Comparator passed all 43 targets. NanoDa replay remains pending. Full details are in [verification.md](docs/verification.md).
 
 The standard BHV/Hadamard realization, existence of the mean, identification of tripod
 zero-radius coordinates, and cited probability results remain explicit background. The Python

@@ -1,7 +1,6 @@
 # Palomar submission package
 
-**Prepared, not submitted.** The result is **Claimed**; Lean verification is **source review
-only, uncompiled**. Human endorsement has not been sought. This layout follows the repository's
+The result is **Claimed**. The pinned build, axiom audit and default-kernel Comparator accepted all 43 targets. This layout follows the repository's
 `fischer2025-perfect.3-fixing-taxon-extremum` reference.
 
 ## Files and project root
@@ -26,7 +25,7 @@ The Challenge and Solution independently import only Mathlib. The Challenge repe
 actual shared definitions and has deliberate placeholders for 43 selected theorem targets.
 The Solution is a complete textual replay of all canonical proof modules and imports neither
 the Challenge nor the canonical project. No proof-development holes or new axiom declarations
-are present. This source property is not a claim that Lean has elaborated the files.
+are present. The pinned build and axiom audit cover both canonical proofs and the standalone replay.
 
 ## Executed preparation
 
@@ -48,13 +47,19 @@ python lean/scripts/sync_submission.py
 python checks/package.py
 ```
 
-## Prepared later execution
+## Reproduce the kernel checks
 
-No commands in this section have been run. From `lean/`, a later verification environment
-can obtain the pinned dependencies, build the project, elaborate `scripts/Audit.lean`, then
-run Comparator with the supplied configuration and NanoDa enabled. The configuration permits
-only the standard Lean/Mathlib axioms `propext`, `Quot.sound`, and `Classical.choice`; their
-actual transitive use has not been measured by a runtime axiom audit.
+Run from `lean/`:
+
+```sh
+lake build
+lake env lean scripts/Audit.lean
+lake comparator --config=palomar/CertifiedStopping/comparator.json
+```
+
+The compiled audit found only the standard Lean/Mathlib axioms `propext`, `Quot.sound`,
+and `Classical.choice`. The local Comparator replay used Lean’s default kernel
+with NanoDa disabled in a temporary configuration because NanoDa was unavailable.
 
 The paper and [statement map](docs/statement-map.md) identify the external mathematical
 foundations explicitly. Successful source synchronization is a reproducibility check, not a

@@ -36,7 +36,8 @@ theorem blend_minorant {X I : Type*} [Fintype I] [DecidableEq I]
     (G : Geometry X) (p : I → X) (B : Blend I) (z : X) :
     G.dist (center G p B) z ^ 2 + credit G p B ≤ risk G.dist (blendLaw p B) z := by
   induction B with
-  | leaf i => simp [center, credit, risk, blendLaw, coefficient, eq_comm]
+  | leaf i =>
+    simp [center, credit, risk, blendLaw, coefficient, G.symm (p i) z]
   | node t l r hl hr =>
     rw [risk_node]
     simp only [center, credit]

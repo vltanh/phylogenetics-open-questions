@@ -79,7 +79,7 @@ def reciprocalWeight (n : ℕ) : UnitWeight :=
     constructor
     · positivity
     · apply (div_le_one (by positivity : (0 : ℝ) < (n : ℝ) + 2)).2
-      positivity⟩
+      linarith [Nat.cast_nonneg (α := ℝ) n]⟩
 
 def sturmBlend {I : Type*} (y : ℕ → I) : ℕ → Blend I
   | 0 => .leaf (y 0)

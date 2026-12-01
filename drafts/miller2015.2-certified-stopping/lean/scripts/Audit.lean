@@ -1,6 +1,6 @@
 import CertifiedStopping.Main
 
--- Prepared for later elaboration; not executed.
+-- Audit the configured targets in the canonical proof modules.
 #print axioms CertifiedStopping.blend_minorant
 #print axioms CertifiedStopping.gap_nonneg
 #print axioms CertifiedStopping.risk_convex_sq

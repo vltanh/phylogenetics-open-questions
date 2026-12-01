@@ -150,7 +150,7 @@ def main():
             assert star_distance(x,z)**2+L <= independent_risk(pts,q,z)
     counts['weighted_merge_hierarchies']=160
     out={'status':'passed','arithmetic':'fractions.Fraction throughout','counts':counts,
-         'lean':'not compiled or elaborated','scope':'exact independent star/objective/coupling checks; not a proof of general CAT(0) geometry'}
+         'scope':'exact independent star/objective/coupling checks; not a proof of general CAT(0) geometry'}
     print(json.dumps(out,indent=2))
     (ROOT/'checks'/'verification-results.json').write_text(json.dumps(out,indent=2)+'\n')
 
