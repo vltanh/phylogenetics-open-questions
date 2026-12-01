@@ -25,9 +25,7 @@ approximation guarantee. The failure holds for every positive step size at most
 one at the bad vertex, and the published step sizes give an explicit convergent
 trajectory on the whole interval. The result rules out unconditional correctness
 of the proposed projection algorithm; it does not show that its iterates fail to
-converge. We provide a matching Lean proof draft and independent challenge
-statements. The Lean draft has been reviewed at source level but has not been
-compiled or kernel checked.
+converge. Lean checks 15 targets for the open-book coordinate arguments.
 \end{abstract}
 
 \section{The question and the exact update}
@@ -199,15 +197,19 @@ Translate every horizontal coordinate above by a fixed $H>0$, using it as the
 length of $e$; use $r$ as the length of $s_j$. Pendant lengths may be fixed
 and equal. The common-split product formula for BHV geodesics preserves all
 distances and updates in the construction \cite{BHV2001,OwenProvan2011}.
-This common-split sector is closed and convex, so every weighted mean of these
-vertices remains in it. Its remaining possible internal splits are exactly the
-three resolutions above. Hence the whole mean locus and its optimum agree with
-the book calculation. The midpoint witness is also directly the mean of two
-trees on their geodesic.
+The common-split sector is closed and convex. The CAT(0) nearest-point
+projection onto it decreases the squared distance to each vertex by at least
+the squared distance to the sector. Thus all weighted means of these vertices
+lie in the sector. The three resolutions above are its only other internal
+splits. For any weights $w$, the book objective separates in the horizontal
+coordinate, with unique minimizing value $R(w_1+w_2)\in[0,R]$. Restricting
+to horizontal coordinates at least $-H$ therefore preserves the entire mean
+locus after translation. The midpoint witness is the mean of two trees on
+their geodesic.
 
 The formal theorem is stated in the explicit open-book coordinate model (2).
 The graph/split realization and the standard BHV common-split product theorem
-are cited background, not reimplemented in the Lean draft. Even without that
+connect the Lean model to tree space. Even without that
 identification, the example already rules out a theorem based only on CAT(0)
 geometry that would guarantee correct projection by (1).
 
@@ -221,11 +223,10 @@ for the stated update from its permitted initializations.
 \section{Formal scope and reproducibility}
 
 The Lean project defines coordinates, squared distance, geodesics, the mean locus,
-greedy selection, and the exact schedule. It assumes neither a mean-locus
-characterization nor a geometric inequality. The independent challenge copies
-the definitions byte for byte and imports only Mathlib; the solution imports the
-proof library. Intentional placeholders occur only in the challenge; proof files
-contain no theorem holes or added axioms.
+greedy selection, and the exact schedule. The independent Challenge copies the
+definitions byte for byte and imports Mathlib modules. The Solution imports the
+proof library. The Challenge contains deliberate theorem placeholders. The
+library and Solution contain complete proofs.
 
 \begin{center}\small
 \begin{tabular}{ll}
@@ -245,11 +246,9 @@ Theorem \ref{thm:optimum} & \texttt{midpoint\_is\_projection}, \texttt{arbitrari
 
 The accompanying exact-rational checker evaluates the actual geodesic formula,
 checks candidate selection through spine crossings, verifies trajectory formulas,
-and audits the equality of challenge and solution signatures. These checks are
-independent arithmetic checks and a source-level audit. They are not a substitute
-for compiling the Lean project and running the kernel/Palomar comparator, neither
-of which was run for this draft. The package includes the commands and metadata
-needed for those later steps. A focused primary-literature search found the
+and compares the Challenge and Solution signatures. The pinned Lean build and
+runtime axiom audits passed. Local Comparator accepted all 15 targets using
+the default Lean kernel with NanoDa disabled. A focused primary-literature search found the
 source's empirical local-minimum discussion but no prior publication of the
 counterexample family proved here; priority has not been established by an
 exhaustive literature review.

@@ -1,14 +1,24 @@
 import ProjectionFailure.Defs
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 namespace ProjectionFailure
 
 theorem geo_valid (p q : Point) (hp : Valid p) (hq : Valid q)
     (s : ℝ) (hs : 0 ≤ s) (hs1 : s ≤ 1) : Valid (geo p q s) := by
-  unfold geo
-  split_ifs with hpage hrad
-  · exact add_nonneg (mul_nonneg (sub_nonneg.mpr hs1) hp) (mul_nonneg hs hq)
-  · exact hrad
-  · exact neg_nonneg.mpr (le_of_lt (lt_of_not_ge hrad))
+  by_cases hpage : p.page = q.page
+  · simpa [Valid, geo, hpage] using
+      add_nonneg (mul_nonneg (sub_nonneg.mpr hs1) hp) (mul_nonneg hs hq)
+  · by_cases hrad : 0 ≤ (1 - s) * p.radius - s * q.radius
+    · simpa [Valid, geo, hpage, hrad] using hrad
+    · simpa [Valid, geo, hpage, hrad] using
+        neg_nonneg.mpr (le_of_lt (lt_of_not_ge hrad))
 
 theorem geo_distance_left (p q : Point) (s : ℝ) :
     sqDist p (geo p q s) = s ^ 2 * sqDist p q := by
@@ -60,15 +70,15 @@ theorem target_vertex_distance (R : ℝ) :
 
 theorem geo_toward_zero (R q s : ℝ) :
     geo (stem R q) (vertex R 0) s = stem R ((1 - s) * q) := by
-  simp only [geo, stem, vertex, if_pos rfl]
-  congr 1 <;> ring
+  simp [geo, stem, vertex]
+  <;> ring_nf <;> simp
 
 theorem stem_on_perimeter (R q : ℝ) (hq : OnStem R q) :
     OnPerimeter R (stem R q) := by
   refine ⟨0, 1, q, hq.1, stem_parameter_le_one R q hq, ?_⟩
-  have hr : 0 ≤ (1 - q) * 1 - q * R ^ 2 := by nlinarith [hq.2]
+  have hr : q * R ^ 2 ≤ 1 - q := by nlinarith [hq.2]
   simp [geo, vertex, stem, hr]
-  <;> ring
+  <;> ring_nf <;> simp
 
 theorem other_candidate_distance (R q s : ℝ) (i : Fin 3) (hi : i ≠ 0) :
     sqDist (target R) (geo (stem R q) (vertex R i) s) =
@@ -166,7 +176,7 @@ theorem explicit_run (R q : ℝ) (hq : OnStem R q) :
     have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
     linarith
   apply (greedy_next_iff R _ _ (divided_stem R q hq n) hs hs1 _).mpr
-  congr 1
+  apply congrArg (stem R)
   have hd1 : (n : ℝ) + 1 ≠ 0 := by positivity
   have hd2 : (n : ℝ) + 2 ≠ 0 := by positivity
   push_cast

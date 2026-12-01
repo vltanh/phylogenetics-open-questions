@@ -1,7 +1,7 @@
 import ProjectionFailure.Main
 import ProjectionFailure.Solution
 
-/-! Run after compilation. No result from this audit is claimed in the draft. -/
+/-! Axiom audit for the 15 standalone Solution targets. -/
 
 #print axioms ProjectionFailureChallenge.geo_valid
 #print axioms ProjectionFailureChallenge.geo_distance_left

@@ -2,7 +2,7 @@
 
 **Question:** `nye2017.7`, Algorithm 3 of [Nye, Tang, Weyenberg and Yoshida (2017)](https://doi.org/10.1093/biomet/asx047).
 
-**Result:** the proposed greedy geodesic update can converge from an entire interval of permitted perimeter starts to the wrong projection, with arbitrarily large error. This settles universal correctness negatively. Whether every run converges as a sequence remains open.
+**Partial result.** The proposed greedy geodesic update can converge from an entire interval of permitted perimeter starts to the wrong projection, with arbitrarily large error. This settles universal correctness negatively. Whether every run converges as a sequence remains open.
 
 For every real `R ≥ 2`, work in the three-page Euclidean open book. Let
 
@@ -17,15 +17,15 @@ The witness belongs to the precise mean locus, using weights `(0, 1/2, 1/2)`. Th
 
 ## Files and verification status
 
-- `docs/paper.tex`, `docs/paper.pdf`: complete four-page proof, source question, scope and limitations.
+- `docs/paper.tex`, `docs/paper.pdf`: proof, source question, scope and limitations.
 - `lean/ProjectionFailure/Defs.lean`: distances, geodesics, mean locus and the exact Algorithm 3 selection/schedule.
-- `lean/ProjectionFailure/Main.lean`: source-reviewed proof draft; no theorem holes or additional axioms.
-- `lean/palomar/ProjectionFailure/`: standalone Challenge with byte-for-byte copied definitions and only a Mathlib import, matching Solution, formalization metadata and comparator configuration.
+- `lean/ProjectionFailure/Main.lean`: checked proofs for the coordinate model.
+- `lean/palomar/ProjectionFailure/`: standalone Challenge with byte-for-byte copied definitions and only Mathlib imports, matching Solution, formalization metadata and Comparator configuration.
 - `lean/scripts/Audit.lean`: axiom reports to run after compilation.
 - `checks/verify.py`: exact rational checks of geodesics, spine crossings, strict candidate selection, trajectories, mean witnesses and challenge alignment.
 - `checks/alignment.json`, `checks/verification.json`, `checks/REVIEW.md`: claim correspondence and actual checks performed.
 
-**Lean has not been compiled or kernel checked.** The comparator and axiom audit have not been run. “Source-reviewed draft” means the proofs and statement correspondence were inspected; it does not mean accepted by Lean. Only Challenge files contain intentional `sorry` placeholders. The package is prepared for submission/review and is not presented as already accepted by Palomar.
+All **15 Lean targets** passed the pinned build, axiom audit, and local Comparator. The local run used the default Lean kernel with NanoDa disabled. The shipped configuration enables NanoDa. The library and Solution audits report only `propext`, `Quot.sound`, and `Classical.choice`. The Challenge contains 15 intentional theorem holes.
 
 ## Reproduce
 
@@ -35,17 +35,16 @@ From this directory:
 python checks/verify.py
 ```
 
-With Lean/Mathlib `v4.37.0-rc1` and the usual dependency access:
+Build with Lean `v4.37.0-rc1` and the Mathlib revision in `lean/lake-manifest.json`.
 
 ```sh
 cd lean
-lake update
-lake build ProjectionFailure
-lake build Palomar
-lake env lean scripts/Audit.lean
+lake exe cache get
+lake build
+lake env lean -j1 scripts/Audit.lean
 ```
 
-After build succeeds, run the Palomar comparator using `lean/palomar/ProjectionFailure/comparator.json`. Accept only the permitted standard axioms `propext`, `Quot.sound`, and `Classical.choice`. Compilation and comparator acceptance remain future validation gates.
+Run `lake comparator --config=palomar/ProjectionFailure/comparator.json` from `lean/` in an environment with NanoDa installed.
 
 Rebuild the paper with a standard TeX installation:
 

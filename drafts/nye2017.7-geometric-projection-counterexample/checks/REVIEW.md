@@ -1,10 +1,10 @@
 # Review record
 
-Date: 2026-11-29.
+Updated 2026-11-30.
 
 ## Source and novelty audit
 
-The original source was read at the published DOI and in [arXiv:1609.03045](https://arxiv.org/pdf/1609.03045). Published Algorithm 3 uses step size `1/(i+2)`, constructs a candidate on the geodesic to each vertex, and chooses the nearest candidate to the target. Its weight counter does not affect selection. For three vertices it permits perimeter initializations. The source already suggests local minima after empirical failures, so the manuscript does not present possible local failure itself as a new observation.
+The original source was read at the published DOI and in [arXiv:1609.03045](https://arxiv.org/pdf/1609.03045). Published Algorithm 3 uses step size `1/(i+2)`, constructs a candidate on the geodesic to each vertex, and chooses the nearest candidate to the target. The separate weight estimate does not affect selection. For three vertices it permits perimeter initializations. The source already suggests local minima after empirical failures, so the manuscript does not present possible local failure itself as a new observation.
 
 The counterexample and exact error ratio were checked against the original update, including steps crossing the spine. The alternative point is explicitly a mean with weights `(0,1/2,1/2)`, not merely a point in a convex hull. A separate calculation characterizes every positive-radius mean on page zero and proves the exact global optimum.
 
@@ -27,10 +27,10 @@ All statements quantify over arbitrary real `R ≥ 2`. On the initial stem the t
 - 15 aligned Challenge/Solution/proof-library signatures;
 - no proof holes or additional axiom declarations in the proof sources.
 
-The four-page paper was built from its TeX source, rendered to PNG pages, and visually inspected. All pages were legible, with intact formulas, citations and correspondence table.
+The updated paper was built from its TeX source, rendered to PNG pages, and visually inspected. All pages were legible, with intact formulas, citations and correspondence table.
 
-Lean compilation, kernel verification, the axiom-report script, and the Palomar comparator were **not run**. The draft is not represented as a verified formal theorem or accepted Palomar submission. Exact arithmetic regression checks and source review do not establish that every tactic elaborates successfully.
+The build passed under Lean `v4.37.0-rc1` at Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Runtime axiom audits covered 28 library theorems and all 15 Solution targets, using only `propext`, `Quot.sound`, and `Classical.choice`. Local Comparator accepted the 15 targets using the default Lean kernel with NanoDa disabled. The bundled configuration enables NanoDa.
 
 ## Remaining work
 
-General convergence of the iterations, a useful sufficient condition for correct global projection, and a replacement algorithm with guarantees remain open. The present family establishes that the published local update and perimeter initialization alone cannot provide such a guarantee.
+Algorithm 3 asks to repeat the update until the sequence of iterates converges. The published discussion leaves convergence unproved. This package establishes convergence to a wrong limit for the stated family. General convergence of the iterations, sufficient conditions for correct global projection, and a replacement algorithm with guarantees remain open. The present family establishes that the published local update and perimeter initialization alone cannot provide such a guarantee.

@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Real.Basic
 
 /-!
 Coordinate definitions for the three-page Euclidean open book.  Radius-zero
