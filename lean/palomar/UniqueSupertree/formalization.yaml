@@ -1,0 +1,109 @@
+version: v0.4
+project:
+  name: Unrooted parent uniqueness and enumeration near a common outgroup
+  description: A literature characterization for unrooted samples and a fixed-parameter delay enumerator
+    when a distinguished taxon misses few quartets.
+  authors:
+  - Formal Phylogenetics project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 68Q27
+sources:
+- title: When unrooted subtrees define a parent, and how to list the parents near a common outgroup
+  type: other
+  relationship: other
+  location: ../../../docs/paper.pdf
+- title: The complexity of reconstructing trees from qualitative characters and subtrees
+  type: article
+  relationship: background
+  id: doi:10.1007/BF02618470
+  authors:
+  - Michael Steel
+  note: Section 5 p. 110 and Proposition 2. Theorem 2 supplies rooted compatibility.
+- title: A characterization for a set of partial partitions to define an X-tree
+  type: article
+  relationship: adapts
+  id: doi:10.1016/S0012-365X(01)00174-1
+  authors:
+  - Charles Semple
+  - Mike Steel
+  note: Theorem 1.2 and Corollary 1.4 characterize uniqueness.
+- title: Quartet compatibility and the quartet graph
+  type: article
+  relationship: adapts
+  location: https://www.math.canterbury.ac.nz/~c.semple/papers/GHS08.pdf
+  authors:
+  - Stefan Grünewald
+  - Peter J. Humphries
+  - Charles Semple
+  note: Theorem 3.2, p. 10, specializes the characterization to phylogenetic quartet data.
+- title: The complexity of finding multiple solutions to betweenness and quartet compatibility
+  type: article
+  relationship: background
+  id: doi:10.1109/TCBB.2011.108
+  note: Corollary 3.4 and Section 4 on common-taxon compatibility and uniqueness.
+related_formalizations: []
+status:
+  scope: 8 uncompiled compared statements, with 7 explicit holes in implementation proofs.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary literature analysis, algorithm derivation, finite tests against undirected tree
+      enumeration, pdfLaTeX, and static Palomar source inspection.
+  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+fidelity:
+  divergences: Topologies are represented by clade hierarchies oriented away from a chosen taxon. The
+    Lean delay statement counts feasibility calls. Polynomial cost of BUILD and polynomial space are manuscript
+    arguments. Seven implementation proofs are unfinished. All eight targets are uncompiled.
+review:
+  status: draft; human review pending
+  notes: Source readings and finite computational checks are recorded in docs/REPORT.md. No independent
+    formal assessment is claimed.
+alignment:
+  namespace: UniqueSupertreeChallenge
+  statements:
+  - source: Theorem 1. Published chordal characterization after conversion to resolved quartets
+    lean: UniqueSupertreeChallenge.profile_characterization
+    module: UniqueSupertree.Solution
+    status: stated
+  - source: Lemma 2. The rooted alternatives for a quartet
+    lean: UniqueSupertreeChallenge.rooted_alternatives
+    module: UniqueSupertree.Solution
+    status: stated
+  - source: Theorem 3. Number of exceptional orientation assignments
+    lean: UniqueSupertreeChallenge.branch_count
+    module: UniqueSupertree.Solution
+    status: stated
+  - source: Theorem 3 proof. Equivalence of recursive BUILD and the cut criterion
+    lean: UniqueSupertreeChallenge.build_cut_criterion
+    module: UniqueSupertree.Solution
+    status: stated
+  - source: Theorem 3. Feasibility with additional rooted requirements
+    lean: UniqueSupertreeChallenge.feasibility
+    module: UniqueSupertree.Solution
+    status: stated
+  - source: Theorem 4 proof. Number of distinct single-leaf placements
+    lean: UniqueSupertreeChallenge.insertion_count
+    module: UniqueSupertree.Solution
+    status: stated
+  - source: Theorem 4. Sound, complete and duplicate-free enumeration
+    lean: UniqueSupertreeChallenge.enumerate_exactly_once
+    module: UniqueSupertree.Solution
+    status: stated
+  - source: Theorem 4. At most four times (n+1) squared queries in an output-free interval
+    lean: UniqueSupertreeChallenge.delay_calls
+    module: UniqueSupertree.Solution
+    status: stated

@@ -1,0 +1,3 @@
+The literature result is due to Charles Semple and Mike Steel. Stefan Grünewald, Peter J. Humphries and Charles Semple give the quartet formulation. Maria Luisa Bonet, Simone Linz and Katherine St. John established the complexity of the given-parent problem. The manuscript cites their work and the original formulations of the questions.
+
+The Formal Phylogenetics project identified the question and supplied the package conventions. The repository maintainer requested the investigation. OpenAI Codex (GPT-6) searched the literature and repository, developed the parameterized enumeration argument, drafted the paper and Lean sources, and wrote and ran the Python tests on December 1, 2026. Human mathematical review and external author endorsement have not been recorded.
