@@ -72,6 +72,9 @@ def problems(data, papers, root=ROOT):
         need((a["standing"] == "superseded") == ("superseded_by" in a), f"{aid}: superseded_by goes with the standing superseded")
         if "superseded_by" in a:
             need(a["superseded_by"] in data["answers"] and a["superseded_by"] != aid, f"{aid}: unknown superseding answer")
+        for reference in a["references"]:
+            if not reference.startswith(("https://", "http://")):
+                package(aid, reference)
         for dependency in a["dependencies"]:
             need(dependency in data["answers"] and dependency != aid, f"{aid}: unknown dependency {dependency}")
 

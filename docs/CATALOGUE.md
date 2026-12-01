@@ -29,7 +29,7 @@ A question's ID is its paper's ID followed by its number among the paper's quest
 
 An answer is a `draft` or `published`. A draft written here has a `package`. Another author's preprint is a draft that cites its `sources`. A published answer cites the published works it rests on: each by its paper ID when the paper is listed and by a citation otherwise, with where in the work (`location`) and what the work shows (`shows`).
 
-An answer's `standing` is `current` until it is `disputed`, `withdrawn` or `superseded`. A superseded answer names the answer that replaces it in `superseded_by`. `dependencies` lists the answers whose results it uses, and `pull_requests` the pull requests that brought it.
+An answer's `standing` is `current` until it is `disputed`, `withdrawn` or `superseded`. A superseded answer names the answer that replaces it in `superseded_by`. `dependencies` lists the answers whose results it uses. `references` lists other works by URL, and other packages of this repository by path.
 
 ## Relationships
 

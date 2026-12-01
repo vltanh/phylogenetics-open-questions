@@ -20,10 +20,10 @@ def catalogue():
         "answers": {
             "d": {"id": "d", "title": "Draft", "statement": "Draft result", "publication": "draft", "standing": "current",
                   "sources": [{"citation": {"title": "A preprint", "url": "https://arxiv.org/abs/2601.00001"}}], "credits": [{"contributor": "ai", "role": "author"}, {"contributor": "m", "role": "director"}],
-                  "attribution_note": "…", "dependencies": [], "references": [], "pull_requests": []},
+                  "attribution_note": "…", "dependencies": [], "references": []},
             "pub": {"id": "pub", "title": "Published", "statement": "Published result", "publication": "published", "standing": "current",
                     "sources": [{"paper": "q2021", "location": "Theorem 2"}], "credits": CURATOR,
-                    "attribution_note": "…", "dependencies": [], "references": [], "pull_requests": []},
+                    "attribution_note": "…", "dependencies": [], "references": []},
         },
         "relationships": {},
         "formalizations": {},

@@ -60,12 +60,11 @@ def build_index(data, derived):
                 papers[source["paper"]]["answers"].append(
                     {"question": rel["question_id"], "answer": rel["answer_id"], "type": rel["type"]})
 
-    packages = defaultdict(lambda: {"answers": [], "formalizations": [], "questions": set(), "pull_requests": set()})
+    packages = defaultdict(lambda: {"answers": [], "formalizations": [], "questions": set()})
     for a in data["answers"].values():
         if "package" in a:
             entry = packages[a["package"]]
             entry["answers"].append(a["id"])
-            entry["pull_requests"].update(a["pull_requests"])
             entry["questions"].update(data["relationships"][r]["question_id"] for r in answered[a["id"]])
     for f in data["formalizations"].values():
         packages[f["package"]]["formalizations"].append(f["id"])
