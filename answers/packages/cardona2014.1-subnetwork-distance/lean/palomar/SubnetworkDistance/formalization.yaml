@@ -1,46 +1,112 @@
-version: "v0.4"
+version: v0.4
 project:
-  name: "Computing the subnetwork distance with bounded hybrid indegree"
-  authors: ["OpenAI Codex (research draft)"]
-  responsible_maintainers: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
+  name: Computing the subnetwork distance with bounded hybrid indegree
+  authors:
+  - OpenAI Codex (research draft)
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  description: Computing the published descendant-subnetwork distance on DAGs with
+    at least one bounded-indegree child per internal vertex. Includes a direct tree-child
+    implementation and the fixed-hybrid-indegree TSTC metric.
 classification:
-  arxiv: ["math.CO", "cs.DS"]
-  msc2020: ["05C85", "92D15"]
+  arxiv:
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C85
+  - 92D15
 sources:
-  - title: "Computing the subnetwork distance with bounded hybrid indegree"
-    type: original-proof
-    location: "docs/paper.pdf in the standalone package"
-    authors: ["OpenAI Codex (research draft)"]
-    relationship: other
-  - title: "The comparison of tree-sibling time consistent phylogenetic networks is graph isomorphism-complete"
-    authors: ["Gabriel Cardona", "Mercè Llabrés", "Francesc Rosselló", "Gabriel Valiente"]
-    id: "doi:10.1155/2014/254279"
-    type: article
-    location: "Section 4, page 5"
-    relationship: background
-  - title: "On Nakhleh's metric for reduced phylogenetic networks"
-    authors: ["Gabriel Cardona", "Mercè Llabrés", "Francesc Rosselló", "Gabriel Valiente"]
-    type: article
-    location: "IEEE/ACM TCBB 6 (2009), 637, Definitions 6–7, Theorem 3, Corollary 4"
-    relationship: background
-  - title: "Hypergraph Isomorphism for Groups with Restricted Composition Factors"
-    authors: ["Daniel Neuen"]
-    id: "doi:10.4230/LIPIcs.ICALP.2020.88"
-    type: article
-    location: "ICALP 2020, Definition 17 and Corollary 19"
-    relationship: background
+- title: Computing the subnetwork distance with bounded hybrid indegree
+  type: original-proof
+  location: docs/paper.pdf in the standalone package
+  authors:
+  - OpenAI Codex (research draft)
+  relationship: other
+- title: The comparison of tree-sibling time consistent phylogenetic networks is graph
+    isomorphism-complete
+  authors:
+  - Gabriel Cardona
+  - Mercè Llabrés
+  - Francesc Rosselló
+  - Gabriel Valiente
+  id: doi:10.1155/2014/254279
+  type: article
+  location: Section 4, page 5
+  relationship: background
+- title: On Nakhleh's metric for reduced phylogenetic networks
+  authors:
+  - Gabriel Cardona
+  - Mercè Llabrés
+  - Francesc Rosselló
+  - Gabriel Valiente
+  type: article
+  location: IEEE/ACM TCBB 6 (2009), 637, Definitions 6–7, Theorem 3, Corollary 4
+  relationship: background
+- title: Hypergraph Isomorphism for Groups with Restricted Composition Factors
+  authors:
+  - Daniel Neuen
+  id: doi:10.4230/LIPIcs.ICALP.2020.88
+  type: article
+  location: ICALP 2020, Definition 17 and Corollary 19
+  relationship: background
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6"]
-      framework: "OpenAI Codex"
-      tool_setup: "Source comparison, proof drafting, programming, exhaustive finite checks, TeX rendering and static package checks."
-  notes: "Maintainer requested deferred Lean compilation. Seven library proofs are unfinished."
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Source comparison, proof drafting, programming, exhaustive finite
+      checks, TeX rendering and static package checks.
+  notes: Maintainer requested deferred Lean compilation. Seven library proofs are
+    unfinished.
 status:
-  scope: "Draft of the full distance bound, separation and triangle inequality, local propagation, graph restrictions, indegree corollary and correctness of the canonical code. The word-operation runtime for the threshold-one code is in the manuscript."
+  scope: Draft of the full distance bound, separation and triangle inequality, local
+    propagation, graph restrictions, indegree corollary and correctness of the canonical
+    code. The word-operation runtime for the threshold-one code is in the manuscript.
   sorry_count: 7
   sorry_in_definitions: 0
+  axioms: []
 review:
   status: self-assessed
-  notes: "No independent human review or kernel audit."
+  notes: No independent human review or kernel audit.
+related_formalizations: []
+fidelity:
+  divergences: The machine bound quantifies a machine for each fixed t with absolute
+    constants in the exponent. The word-operation cost of the direct canonical code
+    is only in the paper. Seven library proofs are unfinished.
+alignment:
+  namespace: SubnetworkDistanceChallenge
+  statements:
+  - source: Lemma 1
+    lean: SubnetworkDistanceChallenge.split_discrete
+    module: SubnetworkDistance.Solution
+    status: draft
+  - source: Theorem 2, cone inheritance
+    lean: SubnetworkDistanceChallenge.cone_closed
+    module: SubnetworkDistance.Solution
+    status: draft
+  - source: Cardona et al. 2009, Theorem 3
+    lean: SubnetworkDistanceChallenge.distance_zero
+    module: SubnetworkDistance.Solution
+    status: draft
+  - source: Metric triangle inequality
+    lean: SubnetworkDistanceChallenge.distance_triangle
+    module: SubnetworkDistance.Solution
+    status: draft
+  - source: Theorem 2, fixed-threshold machine with absolute exponent constants
+    lean: SubnetworkDistanceChallenge.distance_time
+    module: SubnetworkDistance.Solution
+    status: draft
+  - source: Corollary 3, hybrid indegree implication
+    lean: SubnetworkDistanceChallenge.bounded_indegree_child
+    module: SubnetworkDistance.Solution
+    status: draft
+  - source: Theorem 4, unique reverse walk
+    lean: SubnetworkDistanceChallenge.address_unique
+    module: SubnetworkDistance.Solution
+    status: draft
+  - source: Theorem 4, canonical encoding
+    lean: SubnetworkDistanceChallenge.key_code_complete
+    module: SubnetworkDistance.Solution
+    status: draft
