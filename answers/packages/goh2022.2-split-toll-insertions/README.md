@@ -8,3 +8,5 @@
 - [Contributor roles and checks](docs/CREDITS.md)
 
 Run `python3 checks/verify.py` from this directory. Lean compilation, the axiom audit and Comparator were deferred. Five implementation proofs remain unfinished.
+
+[Standalone Palomar source at its immutable revision](https://github.com/vltanh/phylogenetics-open-questions/tree/eb2383d1ea30ed9424c20a55040030ad06d85fe2)
