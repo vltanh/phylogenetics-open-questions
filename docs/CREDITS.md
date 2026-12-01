@@ -1,0 +1,9 @@
+# Primary literature and scope
+
+- Huber, Moulton and Spillner ask for encodings and image characterizations for tree-child, small level, normal and unrooted networks at the end of Section 6, p. 560. [JGAA 2023](https://doi.org/10.7155/jgaa.00633)
+- Cardona, Rosselló and Valiente introduced the tree-child path-vector multiset, proved the elementary-path property in Lemma 5, and reconstructed networks from realizable multisets. Fuentes, Moulton, Huber and Pons give the set feasibility test in Theorem 35 and the distinct-vector property in Proposition 4 under their reduced convention. Our Theorem 1 combines the two ingredients to characterize multiplicities explicitly. [Cardona et al.](https://doi.org/10.1109/TCBB.2007.70270) · [Fuentes et al., 2026 preprint](https://arxiv.org/abs/2609.25177)
+- Francis, Marchei and Steel characterize tree-child and normal networks through expanding covers in Theorem 4.1 and Corollary 5.3. These are published answers for a different choice of set-system encoding. [J. Math. Biol. 2024](https://doi.org/10.1007/s00285-024-02075-y)
+- Bouvel, Gambette and Mansouri use sides of the binary generators in Sections 2 and 6. Their Table 2 counts unrooted binary level-at-most-two networks with at least three exits per nontrivial blob. Our rank count is conditional on the leaf split system, and includes unbounded diamond chains. [J. Math. Biol. 2020](https://doi.org/10.1007/s00285-020-01543-5)
+- Van Iersel and Moulton give the earlier reconstruction from trinets for binary rooted level-two networks. [J. Math. Biol. 2014](https://doi.org/10.1007/s00285-013-0683-5)
+
+The question ledger, the repository's draft index, and open and closed pull requests were searched for this formulation, source and alternate representations. The adjacent 1-nested consensus papers address different problems.
