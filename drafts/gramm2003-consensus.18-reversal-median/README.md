@@ -27,7 +27,7 @@ The independent check compares scores, recovered medians and threshold decisions
 
 ## Lean and Palomar
 
-Eight public Lean statements compile. The audit inspected 120 project declarations and found only standard Lean axioms. Challenge holes are the submission tasks. The Solution and library use no proof placeholders.
+The complete pinned build and all eight target axiom audits passed in the integration review on 1 December 2026. The shipped library audit checked 120 declarations and found only `propext`, `Quot.sound` and `Classical.choice`. Comparator accepted all eight targets under Lean and NanoDa. All 26 original theorem signatures and all four mathematical source files are unchanged. Challenge holes are the submission tasks. The Solution and library use no proof placeholders.
 
 | Paper | Lean coverage |
 | --- | --- |
@@ -37,3 +37,12 @@ Eight public Lean statements compile. The audit inspected 120 project declaratio
 | Theorem 4 | With more than $d$ inputs a feasible center occurs among them. A distance-table averaging lemma bounds the total length of the short encoding. The algorithm, maximal-strip construction, encoding and runtime arguments are in the paper. |
 
 The standalone source contains the comparator, paired challenge and solution, pinned Lake project and registry metadata. [Palomar files](lean/palomar/ReversalMedian) · [Credits](docs/CREDITS.md)
+
+The mathematical answer covers Gramm's original signed linear-ordering model and total-distance parameter. The strip dictionary, valid-permutation application, sharpness, kernel construction and encoding are reviewed in [the audit](docs/AUDIT.md). The fixed-parameter enumeration proof is self-contained; the polynomial kernel and script-construction preprocessing additionally use the cited published pairwise signed-distance algorithm. A limited literature search found no complete published answer to this parameterized question. This remains an unpublished **Claimed** result.
+
+The refreshed PDF and deterministic source archive are included. Run
+`python3 checks/source_audit.py` (with PyYAML and jsonschema) and
+`python3 checks/package.py` to check the source dossier and rebuild the archive.
+
+The refreshed three-page PDF was checked visually on every page. The source
+archive is `submission/palomar-submission.zip`, with per-file and archive hashes.

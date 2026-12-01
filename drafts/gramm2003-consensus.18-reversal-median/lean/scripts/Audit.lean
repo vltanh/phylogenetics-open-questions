@@ -94,7 +94,7 @@ meta def isLibraryModule (m : Name) : Bool :=
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut s : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
+  for (m, d) in env.header.moduleNames.zip env.header.moduleData do
     if isLibraryModule m then
       for c in d.constNames do
         s := s.insert c
