@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\gap}{\mathord{-}}
+\newcommand{\score}{\sigma}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\intr}{q}
+\newcommand{\leaves}{\mathcal L}
+\title{A guard obstruction to metricizing the Wang--Jiang star reduction}
+\author{}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Wang and Jiang used a fixed nonmetric score table to prove MAX SNP-hardness
+of star tree alignment. They asked whether their score scheme could satisfy
+the triangle inequality. We show that changing the table alone cannot give
+their L-reduction under any fixed nonnegative symmetric triangular score,
+unless $\mathrm{P}=\mathrm{NP}$. A majority family of padded strings in their
+construction either costs quadratically much on bounded-degree matchings
+or supplies a polynomially constructible optimal center. The result covers
+zero-cost padding, positive diagonal entries and the requirement that the
+center have a fresh sequence label. New instance constructions for the
+unrestricted metric hardness problem remain possible.
+\end{abstract}
+
+\section{What the original reduction needs}
+Wang and Jiang's Theorem~7 maps degree-bounded Max Cut to alignment on a
+star. The center is a string chosen to minimize the sum of its pairwise
+alignment costs to the input leaves. Their score table allows a wildcard
+and charges a positive amount for matching the symbol $b$ to itself.
+They ask whether the table in their proof can satisfy the triangle
+inequality \cite[Table~4, pp.~345--347]{WJ}. We keep the constructed strings,
+their multiplicities, and the source problem fixed. The replacement score
+is fixed with respect to the graph size. The argument concerns symmetric
+tables as in Table~4.
+
+Let $n$ be the number of vertices and $k$ a fixed degree bound. Write
+\[
+ B=\#\,*^{\,k+1}\,\#,\quad T=B^n,\quad
+ M=5n(k+1),\quad G_i=a^iT\quad(0\le i\le M).
+\]
+Here $*$ is a letter. Wang and Jiang's set $X_1$ consists of all $M+1$
+distinct $G_i$. The remaining families $X_0,X_2,X_3$ supply at most
+$n,3k,kn$ leaves respectively \cite[p.~346]{WJ}. Their definitions contain
+symbols outside the guard words, so the guard family contributes all its
+members. Write $\leaves$ for the resulting leaf list. The derivation below
+allows arbitrary strings in the remaining positions.
+
+An L-reduction has a constant $\alpha>0$ with
+$\mathrm{OPT}(f(I))\le\alpha\,\mathrm{OPT}(I)$. It also has a polynomial
+decoder whose source objective loss is bounded by $\beta$ times the target
+objective loss. In particular, it decodes an optimal target solution to an
+optimal source solution. These are the two inequalities used in the
+original proof \cite[p.~340]{WJ}.
+
+\section{Pair scores and padding}
+Let $\score$ be a nonnegative symmetric table on letters and the blank
+$\gap$, with $\score(\gap,\gap)=0$ and the triangle inequality. Other
+diagonal entries may be positive. A pair alignment pairs letters or
+consumes a letter against a blank, preserving order on both sides. Define
+$d(x,y)$ by the minimum column sum. Set
+\[
+ \mu(x)=\sum_{b\in x}\score(b,\gap),\qquad
+ \intr(x)=\sum_{b\in x}\score(b,b),\qquad
+ \gamma=\score(a,\gap),\qquad F_X(c)=\sum_{x\in X}d(c,x),
+\]
+where sums over strings count positions. The formulas apply to every
+finite alphabet and real-valued fixed table.
+
+\begin{theorem}[Pair alignment]
+The three-transition Bellman recurrence for $d$ attains its value and
+lower-bounds every alignment score. Its value is nonnegative, symmetric
+and satisfies $d(x,z)\le d(x,y)+d(y,z)$.
+\end{theorem}
+\begin{proof}
+The first column is a substitution, insertion or deletion, leaving the
+corresponding shorter instance. Empty inputs leave only insertions or
+deletions. Choosing an attaining transition and proceeding inductively
+gives an alignment. Swapping its two rows preserves cost.
+To compose alignments through a common middle string, interleave the
+columns that skip the middle row. At a shared middle letter combine its
+two columns, omitting a double blank. The triangle inequality bounds each
+combined column by the two constituent costs. Sum and minimize.
+\end{proof}
+
+\begin{theorem}[Guard lower bounds]
+For any suffix $T$, any center $c$, and $i,h\ge0$,
+\[
+ h\gamma\le d(c,G_i)+d(c,G_{i+h}).
+\]
+If $\intr(T)=\score(a,a)=0$ then $d(G_i,G_{i+h})=h\gamma$.
+A list $X$ containing $G_0,\dots,G_{2h}$ satisfies
+$F_X(c)\ge h(h+1)\gamma$. A list containing $G_0,\dots,G_M$ satisfies
+$2F_X(c)\ge (M+1)\intr(T)$. For the source template $B^n$,
+\[
+ \intr(T)=n\delta,\qquad
+ \delta=2\score(\#,\#)+(k+1)\score(*,*).
+\]
+\end{theorem}
+\begin{proof}
+The triangle inequality on each column gives
+$\mu(y)\le d(y,x)+\mu(x)$. The difference of the two guard masses is
+$h\gamma$, giving the first bound through $c$. If the unchanged letters
+match for free, deleting the extra $h$ padding letters attains the
+distance. For $0\le i<h$, pair $G_i$ with $G_{i+h+1}$. These $h$
+disjoint pairs give $h(h+1)\gamma$. For the diagonal bound observe that
+$\score(b,b)\le2\score(b,z)$ for every opposing letter or blank $z$.
+Every guard contains every position of $T$. Summing over the guards proves
+the second estimate, and counting letters in $B^n$ evaluates $\intr(T)$.
+\end{proof}
+
+\begin{theorem}[Zero-distance majority and a fresh center]
+Suppose a list of $g$ leaves has distance zero to a string $t$. Append
+$r$ other leaves to obtain $X$. Every center $c$ satisfies
+\[
+                 F_X(t)+(g-r)d(c,t)\le F_X(c).
+\]
+If $\gamma=\intr(T)=0$, the guards $G_0,\dots,G_M$ give an explicit
+optimal center whenever the remaining list has size at most $M+1$.
+Writing $L$ for the largest leaf length, $a^{L+1}T$ is optimal, is
+different from every leaf, and has length at most $2L+1$.
+\end{theorem}
+\begin{proof}
+Each of the $g$ zero-distance leaves is at distance exactly $d(c,t)$
+from $c$, by the triangle inequality in both directions. On each other
+leaf, using $t$ costs at most $d(c,t)$ more. This proves the inequality
+even for positive diagonal scores. If padding and matching the suffix are
+free, every $a^iT$ has distance zero to $T$. The chosen fresh string has
+this property too. Use it for $t$. Its length exceeds $L$ and $T=G_0$
+is itself a leaf, so $|T|\le L$.
+\end{proof}
+
+\begin{theorem}[Fixed-table obstruction]
+For a matching on $2t$ vertices each cut has value at most $t$ and one
+attains $t$. At every $n>0$, $n+3k+kn<5n(k+1)+1$. For any fixed
+triangular table as above, one of the following holds.
+\begin{enumerate}
+\item For every real $\alpha$ there is $t>0$ such that on $n=2t$ vertices
+every center has $F_\leaves(c)>\alpha t$, even with arbitrary other leaves.
+\item For every $n>0$ and every remaining list of size at most $n+3k+kn$,
+the explicit fresh center of Theorem~3 minimizes $F_\leaves$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+View the matching vertices as pairs $(i,b)$ with $i\in[t]$, $b\in\{0,1\}$,
+with edges joining opposite bits of the same index. Cutting by the bit
+attains the number of edges. The guard count inequality follows from
+$k\le kn$. If $\gamma>0$, set $h=5t(k+1)$ so $M=2h$.
+Theorem~2 gives $F_\leaves(c)\ge h(h+1)\gamma$ for every center.
+If $\delta>0$, it gives $F_\leaves(c)\ge (M+1)t\delta$.
+In either case the ratio to $t$ is unbounded.
+The remaining case has $\gamma=\delta=0$. Theorems~2 and 3 give the
+stated optimal center.
+\end{proof}
+
+For every genuine metric the positive-padding case applies. More general
+triangular tables can fall into the second case. On the source instances
+their target optimum is computable in polynomial time: construct the
+displayed string and evaluate its distances by the usual rectangular
+pairwise dynamic programs. If a solution must include edge alignments,
+backtrack the same tables. For fixed rational scores, or another fixed encoding admitting polynomial-time
+comparison of sums of polynomially many scores, this gives a polynomial-time
+optimum witness. Applying an L-decoder would solve
+bounded-degree Max Cut exactly. Consequently a table-only replacement in
+the published L-reduction fails unless $\mathrm{P}=\mathrm{NP}$.
+
+\section{The scope of the open hardness question}
+Nicolas and Rivals proved binary median string NP-hard under Levenshtein
+distance \cite{NR}. Elias proved NP-hardness of star alignment for every
+metric over a binary or larger alphabet \cite{E}. These results concern
+exact optimization. Ma, Wang and Li give approximation schemes relative
+to banded and bounded-gap optima \cite{MWL}. Our obstruction addresses the
+particular map of Wang and Jiang. Whether a different metric star-alignment
+construction can prove the unrestricted MAX SNP-hardness they sought
+remains open in the sources we located.
+
+\begin{thebibliography}{9}
+\bibitem{WJ} L. Wang and T. Jiang. On the complexity of multiple sequence
+alignment. \emph{J. Comput. Biol.} 1 (1994), 337--348.
+\href{https://doi.org/10.1089/cmb.1994.1.337}{doi:10.1089/cmb.1994.1.337}.
+\bibitem{NR} F. Nicolas and E. Rivals. Hardness results for the center
+and median string problems under the weighted and unweighted edit
+distances. \emph{J. Discrete Algorithms} 3 (2005), 390--415.
+\href{https://doi.org/10.1016/j.jda.2004.08.015}{doi:10.1016/j.jda.2004.08.015}.
+\bibitem{E} I. Elias. Settling the intractability of multiple alignment.
+\emph{J. Comput. Biol.} 13 (2006), 1323--1339.
+\href{https://doi.org/10.1089/cmb.2006.13.1323}{doi:10.1089/cmb.2006.13.1323}.
+\bibitem{MWL} B. Ma, L. Wang and M. Li. Near optimal multiple alignment within a band in polynomial time.
+\emph{J. Comput. System Sci.} 73 (2007), 997--1011.
+\href{https://doi.org/10.1016/j.jcss.2007.03.012}{doi:10.1016/j.jcss.2007.03.012}.
+\end{thebibliography}
+\end{document}
