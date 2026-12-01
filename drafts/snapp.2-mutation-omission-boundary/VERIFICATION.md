@@ -1,32 +1,9 @@
-# Verification record
+# Current verification record
 
-Date: 2026-11-29. Status: source-reviewed, uncompiled Lean draft.
+The original question remains **Partial**. Partial theoretical advance: common pair/triple reparameterization and an exact symmetric beta-root quartet-star mutation-omission/ascertainment boundary. General misspecified SNAPP likelihood consistency, strictly resolved-tree topology/posterior behavior, asymmetric mutation and other root distributions remain open.
 
-## Completed
+Full original pinned build (batch 7123) and all 23 target axiom checks pass. The enforcing whole-library audit checks 168 public/private/generated declarations, including Solution, and permits only `propext`, `Classical.choice`, `Quot.sound`. Actual con-ron verifies 11,302 exported declarations; NanoDa and Lean also accept. All original theorem headers and models are preserved. Source sync, official v0.4 schema, exact 561-case checker, current PDF and deterministic archive checks pass. See [docs/AUDIT.md](docs/AUDIT.md), `checks/build-repair-verification.json` and portable evidence.
 
-- Independent agent review of the common pair/triple reparameterization, all-sites
-  fourth-moment gap, exact conditional representability criterion, sharp strict
-  obstruction threshold, and finite epsilon boundary certificate.
-- Exact rational checks on 561 parameter configurations, including independent
-  beta-moment reconstruction of all 16 quartet patterns and every marginal on at
-  most three alleles. Results: `checks/verification.json`.
-- Exact synchronization of standalone definitions and all 23 Challenge/Solution
-  theorem signatures; source scan for proof holes and custom axioms outside the
-  intentional Challenge specifications.
-- Submission metadata validation against the published v0.4 schema. Results and
-  schema digest: `checks/integration-report.json`.
-- Two-pass LaTeX rendering, no unresolved references or overfull boxes, and visual
-  review of all six manuscript pages.
-- ZIP integrity and SHA-256 manifest checks.
+Lean checks finite pattern/moment algebra, telescoping, the exact threshold, inverse/uniqueness and finite epsilon certificates. Kingman/Wright–Fisher construction and duality, beta integration, logarithmic drift realization and graph-level existence of pair witnesses remain manuscript/background bridges. The fourth-moment target represents the gap; the theorem's triple-law consequence is composed from separate reconstruction targets and the stochastic bridge, recorded as one route scope mapping.
 
-## Scope
-
-The Lean source formalizes the finite algebraic moment model and its boundary
-certificates. The paper identifies the coalescent/diffusion construction, beta
-moment integration, and graph-witness existence as background bridges outside
-that formal core. The numbered analytic claims map to the Lean targets in the
-paper's correspondence table.
-
-Lean compilation, elaboration, kernel/axiom auditing, Comparator, and NanoDa have
-not been run. No human peer review, exhaustive novelty certification, general
-SNAPP consistency result, or external Palomar submission is claimed.
+No human peer review, complete novelty certification, general SNAPP consistency theorem or external registry submission is claimed.

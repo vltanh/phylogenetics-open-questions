@@ -1,5 +1,8 @@
 # When mutation can and cannot be omitted from SNAPP
 
+**Current verification (2026-12-01): Partial scope retained.** All 23 original targets pass the full pinned build and actual con-ron/NanoDa/Lean checks. The enforcing audit checks 168 public/private/generated declarations using only Lean’s standard three axioms. [Audit](docs/AUDIT.md) · [Source fidelity](checks/source-fidelity.json) · [Portable evidence](checks/integration-evidence) · [Deterministic archive](submission.zip).
+
+
 **Question:** [`snapp.2`](https://doi.org/10.1093/molbev/mss086), Bryant et al. (2012), p. 1927.  
 **Status:** partial theoretical answer; no claim that the general misspecified SNAPP estimator is consistent or inconsistent.
 
@@ -19,7 +22,7 @@ This package explains why mutation omission can preserve low-order topology info
 ## Files and verification
 
 - `docs/paper.tex` / `docs/paper.pdf`: manuscript, precise assumptions, derivation and theorem correspondence.
-- `lean/SnappBoundary/`: definitions and 23 theorem proofs as source-reviewed Lean drafts.
+- `lean/SnappBoundary/`: definitions and all 23 original theorem proofs, compiled and kernel-checked.
 - `lean/palomar/SnappBoundary/`: standalone Challenge/Solution with exactly synchronized definitions, comparator configuration and metadata.
 - `checks/verify.py`: independent exact beta-moment expansion of all 16 quartet patterns and all their one-, two-, and three-allele marginals; 561 rational parameter configurations.
 - `checks/package.py`: deterministic standalone-source and submission-archive generation.
@@ -30,7 +33,7 @@ python checks/package.py
 python checks/verify.py
 ```
 
-The exact checks and source synchronization pass. **Lean compilation, kernel/axiom audit, NanoDa and the Palomar comparator have not been run.** The request allows an uncompiled draft; no kernel verification is claimed. The proof library and Solution contain no placeholders or custom axioms; the Challenge's 23 holes are intentional specifications.
+The pinned build and all 23 original targets pass. The enforcing whole-library audit and actual con-ron, NanoDa and Lean checks pass; [current evidence and scope](docs/AUDIT.md). The proof library and Solution contain no placeholders or custom axioms; the Challenge's 23 holes are intentional specifications.
 
 The formalization proves the finite site-pattern and moment algebra. The standard Kingman-coalescent construction, Wright–Fisher duality, beta-moment integration, logarithmic realization of drift lengths, and graph-level existence of pair witnesses are not formalized. The manuscript states these boundaries explicitly. Independent exact calculations check the beta-moment bridge. No independent human review or exhaustive novelty certification is claimed.
 

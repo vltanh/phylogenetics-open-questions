@@ -97,4 +97,4 @@ conf=json.loads((ROOT/'lean/palomar/SnappBoundary/comparator.json').read_text())
 assert conf['theorem_names']==['SnappBoundaryChallenge.'+n for n in names]
 print(json.dumps({'exact_parameter_checks':checks,'theorem_targets':len(names),
                   'all_pattern_and_marginal_checks':'passed','source_sync':'passed',
-                  'lean_compilation':'not run','palomar_comparator':'not run'},indent=2))
+                  'kernel_evidence':'checks/build-repair-verification.json (separate executed audit)' },indent=2))

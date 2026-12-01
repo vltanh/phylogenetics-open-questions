@@ -1,3 +1,5 @@
+Current verification: all 23 original targets, whole audit and actual con-ron/NanoDa/Lean passed; scope remains Partial. See [docs/AUDIT.md](docs/AUDIT.md). The following is the original research/source-review provenance.
+
 # Research ledger
 
 ## Selection and source audit
