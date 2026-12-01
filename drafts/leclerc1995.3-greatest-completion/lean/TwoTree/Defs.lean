@@ -1,0 +1,95 @@
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+@[expose] public section
+-- BEGIN SHARED DEFINITIONS
+namespace TwoTree
+
+/-- An elimination order starts with an edge and adds one new vertex at a time. -/
+abbrev Taxa : ℕ → Type
+  | 0 => Bool
+  | n+1 => Option (Taxa n)
+
+abbrev Table (X : Type) := X → X → ℝ
+
+instance taxaFinite : (n : ℕ) → Fintype (Taxa n)
+  | 0 => inferInstanceAs (Fintype Bool)
+  | n+1 => letI := taxaFinite n; inferInstanceAs (Fintype (Option (Taxa n)))
+
+/-- Positive pair weights include the sum of all pair distances as a special case. -/
+noncomputable def total {n} (weight d : Table (Taxa n)) : ℝ :=
+  ∑ q : Taxa n × Taxa n, weight q.1 q.2 * d q.1 q.2
+
+/-- Edge weights are in ordinary additive distance coordinates. -/
+inductive Basis : (n : ℕ) → Type
+  | base (weight : ℝ) : Basis 0
+  | grow {n} (old : Basis n) (a b : Taxa n) (left right : ℝ) : Basis (n+1)
+
+def Basis.edge : {n : ℕ} → (p : Basis n) → Taxa n → Taxa n → Prop
+  | _, .base _, i, j => i ≠ j
+  | _, .grow p _ _ _ _, some i, some j => p.edge i j
+  | _, .grow _ a b _ _, none, some i | _, .grow _ a b _ _, some i, none => i = a ∨ i = b
+  | _, .grow _ _ _ _ _, none, none => False
+
+/-- The two attachment vertices already span an edge. -/
+def Basis.valid : {n : ℕ} → Basis n → Prop
+  | _, .base _ => True
+  | _, .grow p a b _ _ => p.valid ∧ p.edge a b
+
+def Basis.agrees : {n : ℕ} → (p : Basis n) → Table (Taxa n) → Prop
+  | _, .base w, d => d false true = w
+  | _, .grow p a b l r, d =>
+    p.agrees (fun i j => d (some i) (some j)) ∧ d none (some a) = l ∧ d none (some b) = r
+
+/-- In a tree function the four-point inequality is required at distinct taxa.
+This allows signed pendant lengths, as in Leclerc and Makarenkov. -/
+def TreeFn {X : Type} (d : Table X) : Prop :=
+  (∀ i, d i i = 0) ∧ (∀ i j, d i j = d j i) ∧
+  ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
+    d i j + d k l ≤ max (d i k + d j l) (d i l + d j k)
+
+/-- Homogeneous coordinates put exponentiated edge weights off the diagonal and zero on it. -/
+noncomputable def extend {X : Type} (h : Table X) (a b : X) (u v : ℝ) : Table (Option X)
+  | some i, some j => h i j
+  | none, none => 0
+  | some i, none | none, some i => max (u * h b i) (v * h a i) / h a b
+
+open Classical in
+noncomputable def Basis.bracket : {n : ℕ} → (p : Basis n) → Table (Taxa n)
+  | _, .base w, i, j => if i = j then 0 else Real.exp w
+  | _, .grow p a b l r, i, j => extend p.bracket a b (Real.exp l) (Real.exp r) i j
+
+/-- Real.log 0 = 0 supplies the distance diagonal. -/
+noncomputable def Basis.fit {n : ℕ} (p : Basis n) : Table (Taxa n) :=
+  fun i j => Real.log (p.bracket i j)
+
+/-- Labels 0, n+1 and n in the ordered path on n+2 vertices. -/
+def firstVertex : (n : ℕ) → Taxa n
+  | 0 => false
+  | n+1 => some (firstVertex n)
+
+def lastVertex : (n : ℕ) → Taxa n
+  | 0 => true
+  | _+1 => none
+
+def prevVertex : (n : ℕ) → Taxa n
+  | 0 => false
+  | n+1 => some (lastVertex n)
+
+/-- The path and its distance-two chords, with respective weights 1 and 2. -/
+def pathBasis : (n : ℕ) → Basis n
+  | 0 => .base 1
+  | n+1 => (pathBasis n).grow (lastVertex n) (prevVertex n) 1 2
+
+/-- Unit path distance truncated at two. -/
+def truncated (i j : ℕ) : ℕ := min (i - j + (j - i)) 2
+
+def label : {n : ℕ} → Taxa n → ℕ
+  | 0, false => 0
+  | 0, true => 1
+  | n+1, none => n+2
+  | _+1, some i => label i
+
+end TwoTree
+-- END SHARED DEFINITIONS
