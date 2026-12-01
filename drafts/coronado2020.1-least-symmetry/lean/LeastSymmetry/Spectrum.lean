@@ -35,7 +35,7 @@ theorem pairInventory_insert (f : α → ℕ) (S : Finset α) (a : α)
     have hab : a≠b := by rintro rfl; exact ha hb
     simp [pairScore_mk,hab,pow_add]
   rw [he]
-  simp only [pairScore_mk,if_pos rfl,two_mul]
+  simp [pairScore_mk, two_mul]
 
 /-- Weighted unordered-square identity. Taking R=Z[X] and z=X proves the
 symmetry generating-polynomial recurrence coefficient by coefficient. -/

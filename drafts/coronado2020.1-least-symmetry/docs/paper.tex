@@ -1,4 +1,3 @@
-\pdfoutput=1
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -28,8 +27,9 @@ For every $n=48\cdot2^r$, the minimum number of symmetry vertices is
 $29\cdot2^r$, and exactly three minimum-Colless shapes attain it. The
 maximally balanced tree has $32\cdot2^r-1$ symmetry vertices, so its
 excess in automorphism order is exponential in $n$.
-The Lean files are source-reviewed, uncompiled proof drafts; no kernel or
-Palomar acceptance is asserted.
+The 25 Lean targets passed the pinned build and local kernel replay.
+They cover the optimizer on the unordered shape grammar, the inventory
+identities, and the dyadic minimum and optimizer count.
 \end{abstract}
 \maketitle
 
@@ -53,19 +53,18 @@ A tree belongs to $\MC_n$ exactly when its root split is admissible and both
 children minimize Colless. For an unequal split the two size classes order
 the children; for an equal split the children form an unordered pair, with
 repetition permitted. The published binary description gives
-$|Q_n|\le\lfloor\log_2n\rfloor$ and constructs its members in
-$O(\log n)$ arithmetic operations. These are credited inputs, not new
-claims of this paper. The earlier repository package
-\texttt{fischer2023-balance.21-colless-minimizer-count} also uses these
-splits and counts all minimizers; it does not optimize their symmetry.
+$|Q_n|\le\lfloor\log_2n\rfloor$ and lists all its members
+\cite[Proposition 3 and Corollary 6]{coronado}. The implementation uses a
+translation of the sparse generator from the prior repository work on
+all-minimizer counts~\cite{repo}. Each iteration reduces the bit length
+of its remaining offset, giving $O(\log n)$ arithmetic operations.
 
 The original paper's Section 5 explicitly leaves the least-automorphism
 problem open and gives the first failure of the maximally balanced
 candidate at $n=24$. Our primary catalogue question is
 \texttt{coronado2020.1}. The status \emph{Claimed} refers to the complete
-recursive characterization and unrestricted exact algorithm. No elementary
-closed formula for all $n$ is asserted. The closed formula below applies to
-an infinite dyadic family, without a bound on its size.
+recursive characterization and unrestricted exact algorithm. The
+closed formula below applies to $n=48\cdot2^r$ for every $r\geq0$.
 
 \section{The local equality correction}
 For child shapes $A,B$ with symmetry scores $u,v$,
@@ -165,8 +164,8 @@ most three distinct candidates of smallest symmetry score. For every $n$
 these retained trees have the first three symmetry scores in $\MC_n$,
 or all scores when $|\MC_n|<3$.
 For all sizes through $N$, the implementation uses $O(N\log N)$ candidate
-operations and $O(N)$ stored shape descriptors, once the published sparse
-split generator is used. An attaining $n$-leaf Newick tree can be output
+operations and $O(N)$ stored shape descriptors, with the credited sparse
+split generator. An attaining $n$-leaf Newick tree can be output
 in $O(n)$ further character operations.
 \end{theorem}
 \begin{proof}
@@ -178,7 +177,7 @@ candidates and each equal split at most six. Different splits have
 different child sizes; within a split, distinct child identifiers encode
 distinct shapes. Only the selected descriptors receive new identifiers.
 A length-three running list takes constant work per candidate. The
-published $O(\log n)$ split bound gives the stated total.
+$O(\log n)$ split bound gives the stated total.
 These are arithmetic-operation and descriptor bounds, not unit-cost
 bounds for outputting exponentially large automorphism orders.
 \end{proof}
@@ -316,10 +315,11 @@ against direct evaluation of $c_a+c_b+|a-b|=c_n$.
 The supplied CLI also completed a 100,000-leaf query with 299,905 stored
 shape descriptors and 5,843,942 candidate pairs, giving minimum symmetry
 57,856. Such finite checks are diagnostics; the mathematical proofs are
-uniform in size. Lean elaboration, kernel checking, an executed axiom
-audit, Comparator/NanoDa, specialist review, and external Palomar
-submission have not been performed. Historical priority remains subject
-to independent review.
+uniform in size. Local Comparator replayed all 25 targets with the
+default Lean kernel. Axiom inspection found only \texttt{propext},
+\texttt{Quot.sound}, and \texttt{Classical.choice}. The finite 48-leaf
+certificate evaluates ordered presentations whose shape equality, scores
+and coverage are proved. Local replay omitted NanoDa because it was unavailable.
 
 \begin{thebibliography}{9}
 \bibitem{coronado} T.~M.~Coronado, M.~Fischer, L.~Herbst, F.~Rossell\'o,

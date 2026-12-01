@@ -88,9 +88,9 @@ theorem one_child_exchange (f : α → ℕ) (A : Finset α) (x y : α)
   · simp only [ne_eq,Sym2.eq_iff]; aesop
   · simp only [ne_eq,Sym2.eq_iff]; aesop
   · simp only [ne_eq,Sym2.eq_iff]; aesop
-  · simp only [pairScore_mk,if_neg hya.symm,add_zero]; split_ifs <;> omega
-  · simp only [pairScore_mk,if_neg hyb.symm,add_zero]; split_ifs <;> omega
-  · simp only [pairScore_mk,if_neg hyc.symm,add_zero]; split_ifs <;> omega
+  · simp only [pairScore_mk, ite_eq_right (Ne.symm hya), add_zero]; split_ifs <;> omega
+  · simp only [pairScore_mk, ite_eq_right (Ne.symm hyb), add_zero]; split_ifs <;> omega
+  · simp only [pairScore_mk, ite_eq_right (Ne.symm hyc), add_zero]; split_ifs <;> omega
 
 /-- A square of retained families preserves the first three symmetry scores.
 In particular, no collision or accidental child ordering is ignored. -/
@@ -285,7 +285,8 @@ theorem covers_image (f : α → ℕ) (g : β → ℕ) (e : α → β)
   obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hx
   have hyA : y∉A := by intro hm; exact hn (Finset.mem_image.mpr ⟨y,hm,rfl⟩)
   obtain ⟨a,b,c,ha,hb,hc,hab,hac,hbc,hay,hby,hcy⟩ := h.2 y hy hyA
-  refine ⟨e a,e b,e c,by simp [ha],by simp [hb],by simp [hc],
+  refine ⟨e a, e b, e c, Finset.mem_image_of_mem e ha,
+    Finset.mem_image_of_mem e hb, Finset.mem_image_of_mem e hc,
     fun hh => hab (he hh),fun hh => hac (he hh),fun hh => hbc (he hh),?_,?_,?_⟩
   all_goals simp only [score]; assumption
 

@@ -19,26 +19,42 @@ def StrictSplit (n : ℕ) :=
 
 def EqualWitness (n : ℕ) := PLift (2≤n ∧ n%2=0)
 
+instance finiteStrictSplit (n : ℕ) : Finite (StrictSplit n) := by
+  unfold StrictSplit
+  infer_instance
+
+instance finiteEqualWitness (n : ℕ) : Finite (EqualWitness n) := by
+  unfold EqualWitness
+  infer_instance
+
+noncomputable instance strictSplitFintype (n : ℕ) : Fintype (StrictSplit n) :=
+  Fintype.ofFinite _
+
+noncomputable instance equalWitnessFintype (n : ℕ) : Fintype (EqualWitness n) :=
+  Fintype.ofFinite _
+
 /-- Each genuine unordered shape with height at most h occurs once. The
 height parameter makes the tree type structurally recursive. A leaf is present
 only at n=1; unequal child sizes determine their order; equal sizes use Sym2. -/
-def OptimalShape : ℕ → ℕ → Type
-  | 0, n => PLift (n=1)
-  | h+1, n => PLift (n=1) ⊕
-      ((Σ a : StrictSplit n, OptimalShape h a.val.val × OptimalShape h (n-a.val.val)) ⊕
-       (EqualWitness n × Sym2 (OptimalShape h (n/2))))
-
-private instance finiteUnordered {X : Type*} [Finite X] : Finite (Sym2 X) := by
-  classical
-  letI := Fintype.ofFinite X
-  infer_instance
+def OptimalShape (h n : ℕ) : Type :=
+  Nat.rec (motive := fun _ => ℕ → Type)
+    (fun k => PLift (k = 1))
+    (fun _ shapes k => PLift (k = 1) ⊕
+      ((Σ a : StrictSplit k, shapes a.val.val × shapes (k - a.val.val)) ⊕
+        (EqualWitness k × Sym2 (shapes (k / 2))))) h n
 
 instance finiteOptimalShape (h n : ℕ) : Finite (OptimalShape h n) := by
   induction h generalizing n with
-  | zero => unfold OptimalShape; infer_instance
+  | zero => exact inferInstanceAs (Finite (PLift (n = 1)))
   | succ h ih =>
     letI (k : ℕ) : Finite (OptimalShape h k) := ih k
-    unfold OptimalShape
+    letI : Finite (Sym2 (OptimalShape h (n/2))) := by
+      classical
+      letI := Fintype.ofFinite (OptimalShape h (n/2))
+      infer_instance
+    change Finite (PLift (n = 1) ⊕
+      ((Σ a : StrictSplit n, OptimalShape h a.val.val × OptimalShape h (n - a.val.val)) ⊕
+        (EqualWitness n × Sym2 (OptimalShape h (n / 2)))))
     infer_instance
 
 noncomputable instance optimalShapeFintype (h n : ℕ) : Fintype (OptimalShape h n) :=
@@ -63,12 +79,12 @@ def equalRoot (h n : ℕ) (ev : EqualWitness n)
 theorem strictRoot_injective (h n : ℕ) (a : StrictSplit n) :
     Function.Injective (strictRoot h n a) := by
   intro x y he
-  simpa [strictRoot,Sigma.mk.inj_iff] using he
+  exact eq_of_heq (Sigma.mk.inj_iff.mp (Sum.inl.inj (Sum.inr.inj he))).2
 
 theorem equalRoot_injective (h n : ℕ) (ev : EqualWitness n) :
     Function.Injective (equalRoot h n ev) := by
   intro x y he
-  simpa [equalRoot] using he
+  exact congrArg Prod.snd (Sum.inr.inj (Sum.inr.inj he))
 
 /-- Candidate expansion from supplied actual child-shape families. -/
 noncomputable def candidates (h n : ℕ) (A : (k : ℕ) → Finset (OptimalShape h k)) :
@@ -116,10 +132,14 @@ theorem candidate_coverage (h n : ℕ) (A : (k : ℕ) → Finset (OptimalShape h
       fun hz => hn (hsubset hz)
     obtain ⟨u,v,w,hu,hv,hw,huv,huw,hvw,hut,hvt,hwt⟩ := himg.2 _ hmem hnot
     exact ⟨u,v,w,hsubset hu,hsubset hv,hsubset hw,huv,huw,hvw,hut,hvt,hwt⟩
-  · have hp := covers_square (symmetry h (n/2)) Finset.univ (A (n/2)) (ih _)
+  · change Sym2 (OptimalShape h (n/2)) at q
+    have hp := covers_square (symmetry h (n/2)) Finset.univ (A (n/2)) (ih _)
     have himg := covers_image _ (symmetry (h+1) n) (equalRoot h n ev)
       (equalRoot_injective h n ev) (fun _ => rfl) _ _ hp
-    have hmem : equalRoot h n ev q ∈ Finset.univ.sym2.image (equalRoot h n ev) := by simp
+    have hmem : equalRoot h n ev q ∈ Finset.univ.sym2.image (equalRoot h n ev) := by
+      refine Finset.mem_image.mpr ⟨q, ?_, rfl⟩
+      induction q using Sym2.ind with | _ a b =>
+        exact Finset.mk_mem_sym2_iff.mpr ⟨Finset.mem_univ a, Finset.mem_univ b⟩
     have hsubset : (A (n/2)).sym2.image (equalRoot h n ev) ⊆ candidates h n A := by
       intro z hz
       unfold candidates
@@ -145,13 +165,13 @@ theorem compressed_covers (h n : ℕ) :
     exact covers_trans _ _ _ _ (candidate_coverage h n (compressed h) ih) (takeThree_covers _ _)
 
 theorem compressed_optimum (h n m : ℕ) :
-    (∀ t : OptimalShape h n, m≤symmetry h n t) ↔
-      ∀ t∈compressed h n, m≤symmetry h n t := by
+    (∀ t : OptimalShape h n, m ≤ symmetry h n t) ↔
+      ∀ t∈compressed h n, m ≤ symmetry h n t := by
   simpa only [Finset.mem_univ,true_implies] using
     covers_minimum (symmetry h n) Finset.univ (compressed h n) (compressed_covers h n) m
 
 theorem compressed_attainment (h n m : ℕ)
-    (hlo : ∀ t : OptimalShape h n, m≤symmetry h n t) :
+    (hlo : ∀ t : OptimalShape h n, m ≤ symmetry h n t) :
     (∃ t : OptimalShape h n, symmetry h n t=m) ↔
       ∃ t∈compressed h n, symmetry h n t=m := by
   simpa only [Finset.mem_univ,true_and] using
@@ -161,6 +181,7 @@ theorem compressed_attainment (h n m : ℕ)
 theorem compressed_card (h n : ℕ) : (compressed h n).card≤3 := by
   cases h with
   | zero =>
+    letI : Subsingleton (OptimalShape 0 n) := inferInstanceAs (Subsingleton (PLift (n = 1)))
     have hc : (compressed 0 n).card≤1 := Finset.card_le_one.mpr
       (fun a _ b _ => Subsingleton.elim a b)
     omega

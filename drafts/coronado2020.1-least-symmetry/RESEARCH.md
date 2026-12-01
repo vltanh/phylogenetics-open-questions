@@ -1,6 +1,6 @@
 # Prior-work and selection audit
 
-Audit date: 2026-11-29. Base repository inspected: `vltanh/phylogenetics-open-questions`, main commit `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
+Initial audit 2026-11-29. Verification updated 2026-11-30. Base repository inspected: `vltanh/phylogenetics-open-questions`, main commit `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
 
 ## Question and priority
 
@@ -12,7 +12,7 @@ Audit date: 2026-11-29. Base repository inspected: `vltanh/phylogenetics-open-qu
 
 ## Repository exclusions
 
-The parent task audited the main catalogue, root directories, remote branches, and all-state PRs. Exact all-state PR queries for `"coronado2020.1"` and `"coronado2020.3"` returned no results before work. Broader queries included `"Colless"`, `"symmetry"`, `"automorphisms"`, and `"fischer2023-balance"`.
+The parent task audited the main catalogue, root directories, remote branches, and all-state PRs. Exact all-state PR queries for `"coronado2020.1"` and `"coronado2020.3"` returned no results before work. The 30 November exact-ID PR search returned only #329. Broader queries included `"Colless"`, `"symmetry"`, `"automorphisms"`, and `"fischer2023-balance"`.
 
 Prior work inspected and credited:
 
@@ -35,7 +35,7 @@ Searches included:
 
 Primary results were the 2020 source, the author-maintained fact sheet, the 2023 survey, the 2025 GFB paper, and Knüver–Fischer's 2026 work on building blocks. The source's maximum-symmetry GFB result and existing minimum-Colless tree counts are credited, not claimed here. No located primary result supplies the three-representative compression, minimum-symmetry inventory refinement, or exact three-optimizer ray proved here. This is a documented search outcome, not a guarantee of historical priority.
 
-A fresh 2026 search also found Kalle Leppälä's `arXiv:2610.27151`, *Caterpillar trees are asymmetric, balanced trees are symmetric*. The indexed abstract concerns dimension of the ultrametric exchangeable site-pattern model. The visible mirrored discussion reviews known Colless splits and small-tree automorphism comparisons. Primary arXiv PDF/HTML access failed during this audit; the mirror is not used as proof of novelty or as established support. Independent full-text checking remains appropriate before external submission.
+Kalle Leppälä studies the dimension of the ultrametric exchangeable site-pattern model. Section 3 of the accessible author preprint summarizes the known minimum-Colless splits and tabulates automorphism counts for all rooted binary shapes with four through eight leaves. The stated extremal theorems concern the site-pattern model. The preprint contains no all-size least-symmetry characterization within the minimum-Colless class. [Author preprint, §3](https://arxiv.org/html/2610.27151v1#S3)
 
 ## What was established
 
@@ -47,4 +47,4 @@ A fresh 2026 search also found Kalle Leppälä's `arXiv:2610.27151`, *Caterpilla
 
 ## Routes and limits
 
-A naive one-representative recurrence fails to retain necessary alternatives. Two representatives also fail: at 192 leaves they return symmetry 117 instead of 116. Three suffice uniformly by the proved exchange argument. A simple elementary formula for all leaf counts was not found and is not asserted. Further extensions to other recursively constrained tree families are not part of this PR.
+A naive one-representative recurrence fails to retain necessary alternatives. Two representatives also fail: at 192 leaves they return symmetry 117 instead of 116. Three suffice uniformly by the proved exchange argument. For arbitrary leaf counts the formula is recursive. The elementary closed formula applies to `48*2^r`. Further extensions to other recursively constrained tree families are not part of this PR.

@@ -4,7 +4,7 @@ import Mathlib
 namespace LeastSymmetry
 open Finset
 section
-variable {α β R : Type*} [DecidableEq α] [DecidableEq β] [CommRing R]
+variable {α : Type*} [DecidableEq α]
 def pairScore (f : α → ℕ) : Sym2 α → ℕ :=
   Sym2.lift ⟨fun a b => f a + f b + if a = b then 1 else 0,
     by intro a b; by_cases h : a = b <;> simp [h, eq_comm, Nat.add_comm]⟩
@@ -15,7 +15,7 @@ noncomputable instance twoMinimaDecidable (f : α → ℕ) (m : ℕ) :
 end
 
 section
-variable {α β R : Type*} [DecidableEq α] [DecidableEq β] [CommRing R]
+variable {α : Type*} [DecidableEq α]
 def ThreeBelow (f : α → ℕ) (A : Finset α) (x : α) : Prop :=
   ∃ a b c, a∈A ∧ b∈A ∧ c∈A ∧ a≠b ∧ a≠c ∧ b≠c ∧
     f a≤f x ∧ f b≤f x ∧ f c≤f x
@@ -38,7 +38,6 @@ noncomputable def takeLeast (f : α → ℕ) : ℕ → Finset α → Finset α
 end
 
 section
-variable {α β R : Type*} [DecidableEq α] [DecidableEq β] [CommRing R]
 def collessMin : ℕ → ℕ
   | 0 => 0
   | 1 => 0
@@ -49,21 +48,34 @@ def StrictSplit (n : ℕ) :=
   {a : Fin n // 0<a.val ∧ a.val<n-a.val ∧
     collessMin a.val + collessMin (n-a.val) + ((n-a.val)-a.val) = collessMin n}
 def EqualWitness (n : ℕ) := PLift (2≤n ∧ n%2=0)
-def OptimalShape : ℕ → ℕ → Type
-  | 0, n => PLift (n=1)
-  | h+1, n => PLift (n=1) ⊕
-      ((Σ a : StrictSplit n, OptimalShape h a.val.val × OptimalShape h (n-a.val.val)) ⊕
-       (EqualWitness n × Sym2 (OptimalShape h (n/2))))
-private instance finiteUnordered {X : Type*} [Finite X] : Finite (Sym2 X) := by
-  classical
-  letI := Fintype.ofFinite X
+instance finiteStrictSplit (n : ℕ) : Finite (StrictSplit n) := by
+  unfold StrictSplit
   infer_instance
+instance finiteEqualWitness (n : ℕ) : Finite (EqualWitness n) := by
+  unfold EqualWitness
+  infer_instance
+noncomputable instance strictSplitFintype (n : ℕ) : Fintype (StrictSplit n) :=
+  Fintype.ofFinite _
+noncomputable instance equalWitnessFintype (n : ℕ) : Fintype (EqualWitness n) :=
+  Fintype.ofFinite _
+def OptimalShape (h n : ℕ) : Type :=
+  Nat.rec (motive := fun _ => ℕ → Type)
+    (fun k => PLift (k = 1))
+    (fun _ shapes k => PLift (k = 1) ⊕
+      ((Σ a : StrictSplit k, shapes a.val.val × shapes (k - a.val.val)) ⊕
+        (EqualWitness k × Sym2 (shapes (k / 2))))) h n
 instance finiteOptimalShape (h n : ℕ) : Finite (OptimalShape h n) := by
   induction h generalizing n with
-  | zero => unfold OptimalShape; infer_instance
+  | zero => exact inferInstanceAs (Finite (PLift (n = 1)))
   | succ h ih =>
     letI (k : ℕ) : Finite (OptimalShape h k) := ih k
-    unfold OptimalShape
+    letI : Finite (Sym2 (OptimalShape h (n/2))) := by
+      classical
+      letI := Fintype.ofFinite (OptimalShape h (n/2))
+      infer_instance
+    change Finite (PLift (n = 1) ⊕
+      ((Σ a : StrictSplit n, OptimalShape h a.val.val × OptimalShape h (n - a.val.val)) ⊕
+        (EqualWitness n × Sym2 (OptimalShape h (n / 2)))))
     infer_instance
 noncomputable instance optimalShapeFintype (h n : ℕ) : Fintype (OptimalShape h n) :=
   Fintype.ofFinite _
@@ -103,7 +115,7 @@ def rawHeight : RawTree → ℕ
 end
 
 section
-variable {α β R : Type*} [DecidableEq α] [DecidableEq β] [CommRing R]
+variable {α R : Type*} [DecidableEq α] [CommRing R]
 def inventory (f : α → ℕ) (S : Finset α) (z : R) : R := ∑ a∈S, z^(f a)
 def doubledInventory (f : α → ℕ) (S : Finset α) (z : R) : R := ∑ a∈S, z^(2*f a)
 def pairInventory (f : α → ℕ) (S : Finset α) (z : R) : R :=
@@ -111,7 +123,6 @@ def pairInventory (f : α → ℕ) (S : Finset α) (z : R) : R :=
 end
 
 section
-variable {α β R : Type*} [DecidableEq α] [DecidableEq β] [CommRing R]
 def RayShape : ℕ → Type
   | 0 => Unit
   | k+1 => Unit ⊕ Sym2 (RayShape k)
@@ -157,6 +168,9 @@ def baseC : RayShape 4 := by
   let u : RayShape 3 := .inr s(p,q)
   let w : RayShape 3 := .inr s(q,q)
   exact .inr s(u,w)
+
+-- Evaluate the finite base certificate on ordered presentations of the
+-- unordered shape type. In particular, the computation never reduces a quotient.
 def rayTriple : (r : ℕ) → Fin 3 → RayShape (r+4)
   | 0, i => if i=0 then baseA else if i=1 then baseB else baseC
   | r+1, i =>
@@ -239,12 +253,12 @@ theorem compressed_covers (h n : ℕ) :
   sorry
 
 theorem compressed_optimum (h n m : ℕ) :
-    (∀ t : OptimalShape h n, m≤symmetry h n t) ↔
-      ∀ t∈compressed h n, m≤symmetry h n t := by
+    (∀ t : OptimalShape h n, m ≤ symmetry h n t) ↔
+      ∀ t∈compressed h n, m ≤ symmetry h n t := by
   sorry
 
 theorem compressed_attainment (h n m : ℕ)
-    (hlo : ∀ t : OptimalShape h n, m≤symmetry h n t) :
+    (hlo : ∀ t : OptimalShape h n, m ≤ symmetry h n t) :
     (∃ t : OptimalShape h n, symmetry h n t=m) ↔
       ∃ t∈compressed h n, symmetry h n t=m := by
   sorry

@@ -69,12 +69,12 @@ theorem compressed_covers (h n : ℕ) :
   exact LeastSymmetry.compressed_covers h n
 
 theorem compressed_optimum (h n m : ℕ) :
-    (∀ t : OptimalShape h n, m≤symmetry h n t) ↔
-      ∀ t∈compressed h n, m≤symmetry h n t := by
+    (∀ t : OptimalShape h n, m ≤ symmetry h n t) ↔
+      ∀ t∈compressed h n, m ≤ symmetry h n t := by
   exact LeastSymmetry.compressed_optimum h n m
 
 theorem compressed_attainment (h n m : ℕ)
-    (hlo : ∀ t : OptimalShape h n, m≤symmetry h n t) :
+    (hlo : ∀ t : OptimalShape h n, m ≤ symmetry h n t) :
     (∃ t : OptimalShape h n, symmetry h n t=m) ↔
       ∃ t∈compressed h n, symmetry h n t=m := by
   exact LeastSymmetry.compressed_attainment h n m hlo

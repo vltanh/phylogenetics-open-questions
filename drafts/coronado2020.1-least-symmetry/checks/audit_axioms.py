@@ -1,8 +1,4 @@
-"""Enforce the permitted-axiom set after a successful Lean build.
-
-This is a future validation command. It was not executed when preparing the
-source-reviewed uncompiled draft.
-"""
+"""Enforce the permitted axiom set for all configured core theorems."""
 import json, re, subprocess
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]

@@ -2,4 +2,4 @@
 
 **Claimed — coronado2020.1.** A complete recursive characterization and unrestricted exact algorithm identify minimum-automorphism minimum-Colless shapes for every `n`. The full symmetry inventory gives exact counts of all optimizers. On `n=48*2^r`, the closed minimum is `29*2^r` symmetry vertices with precisely three attaining shapes.
 
-No elementary closed formula for all `n` is claimed. The proof library and Solution have no proof holes or custom axioms; intentional holes occur only in the independent Challenge. Lean was not compiled or kernel-checked. Comparator, NanoDa, an executable axiom audit, external Palomar submission, and human review were not performed. The prepared archive is a submission artifact, not an acceptance receipt.
+For general `n`, the characterization and optimizer are recursive. All 25 Lean targets passed the pinned build, axiom inspection, and local Comparator with the default Lean kernel. NanoDa was unavailable locally. The manuscript supplies the published tree-to-grammar identification, graph automorphism identity, and algorithmic cost analysis.

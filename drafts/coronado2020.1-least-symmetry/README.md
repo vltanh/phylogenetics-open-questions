@@ -2,7 +2,7 @@
 
 **Question:** `coronado2020.1` (Coronado et al., 2020, Section 5).  
 **Result: Claimed.** Complete recursive characterization and exact optimization for every leaf count; a closed formula and complete optimizer classification on an infinite dyadic family.  
-**Lean status:** source-reviewed, uncompiled proof draft. No kernel or Palomar acceptance is claimed.
+**Lean status:** all 25 independent targets passed the pinned build and local Comparator.
 
 The fewest automorphisms among minimum-Colless rooted binary shapes can be found by retaining only **three nonisomorphic representatives per leaf count**. The algorithm gives the minimum symmetry count, hence automorphism order `2^s`, and an attaining tree. Keeping only one or two representatives can fail because two identical children add a symmetry vertex at their parent.
 
@@ -25,4 +25,4 @@ python3 checks/package.py
 
 The normal algorithm uses `O(N log N)` candidate operations and `O(N)` shape descriptors through size `N`, using the credited sparse split enumeration. Full spectra use polynomially many coefficient states. Bit costs are separate; automorphism orders are output symbolically.
 
-Known inputs are credited: the minimum-Colless sequence, its admissible root splits and tree characterization, and the standard identity `|Aut(T)| = 2^s(T)`. The earlier repository `.21` package counts all Colless minimizers; this question optimizes and refines their symmetry. No global catalogue or unrelated question files are changed.
+Known inputs are credited: the minimum-Colless sequence, its admissible root splits and tree characterization, and the standard identity `|Aut(T)| = 2^s(T)`. The earlier repository `.21` package supplies the translated split generator. This result optimizes symmetry among the minimum-Colless shapes and counts the full symmetry distribution.

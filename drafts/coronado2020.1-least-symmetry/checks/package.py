@@ -4,7 +4,13 @@ import re, json, hashlib, shutil, zipfile
 import yaml
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = ROOT/'lean'
-MODULES = ['Pairing','Compression','Grammar','Spectrum','Ray']
+MODULE_VARIABLES = {
+    'Pairing': 'variable {α : Type*} [DecidableEq α]\n',
+    'Compression': 'variable {α : Type*} [DecidableEq α]\n',
+    'Grammar': '',
+    'Spectrum': 'variable {α R : Type*} [DecidableEq α] [CommRing R]\n',
+    'Ray': '',
+}
 TARGETS = {
  'pair_lower':'f m hlow q', 'pair_attained':'f m hm',
  'pair_at_double_iff':'f m hlow a b', 'pair_at_successor_iff':'f m hlow a b',
@@ -36,15 +42,15 @@ def declarations(text):
 def generate():
     out=LEAN/'palomar'/'LeastSymmetry';out.mkdir(parents=True,exist_ok=True)
     definitions=[];decls={};names=[]
-    for mod in MODULES:
+    for mod, variables in MODULE_VARIABLES.items():
         src=(LEAN/'LeastSymmetry'/f'{mod}.lean').read_text()
         defs=[]
         for kind,name,body in declarations(src):
             decls[name]=body
-            if (kind!='theorem' or name=='exists_least') and name!='minimumRayEquiv':
+            if (kind!='theorem' or name=='exists_least') and name!='minimumRayEquiv' and not body.startswith('private def '):
                 defs.append(body)
                 if kind=='def':names.append('LeastSymmetry.'+name)
-        definitions.append('section\nvariable {α β R : Type*} [DecidableEq α] [DecidableEq β] [CommRing R]\n'+''.join(defs)+'end\n')
+        definitions.append('section\n' + variables + ''.join(defs) + 'end\n')
     defs='\n'.join(definitions)
     top='import Mathlib\n\n-- Independent literal definition snapshot. No proof-library import.\nnamespace LeastSymmetry\nopen Finset\n'+defs+'\nend LeastSymmetry\n'
     challenge=top+'\nnamespace LeastSymmetryChallenge\nopen LeastSymmetry Finset\nvariable {α β R : Type*} [DecidableEq α] [DecidableEq β] [CommRing R]\n'
@@ -64,25 +70,25 @@ def generate():
     metadata={
       'version':'v0.4',
       'project':{'name':'Least symmetry among minimum-Colless trees: three representatives suffice',
-        'description':'Claimed complete recursive characterization and exact unrestricted optimizer for coronado2020.1, with a closed infinite-family theorem. Lean source-reviewed and uncompiled; no kernel or Palomar acceptance claimed.',
+        'description':'Claimed complete recursive characterization and exact unrestricted optimizer for coronado2020.1, with a closed infinite-family theorem. All 25 Lean targets passed the pinned build and local Comparator.',
         'authors':['The-Anh Vu-Le'],'license':'Apache-2.0','responsible_maintainers':['The-Anh Vu-Le']},
       'classification':{'arxiv':['math.CO','q-bio.PE'],'msc2020':['05C05','05C85','92D15']},
       'sources':[{'title':'Least symmetry among minimum-Colless trees: three representatives suffice','authors':['The-Anh Vu-Le'],'type':'original-proof',
-        'location':'docs/paper.pdf','relationship':'other','note':'This AI-assisted draft; result status Claimed, formal status source-reviewed and uncompiled.'},
+        'location':'docs/paper.pdf','relationship':'other','note':'The manuscript gives the all-size recursive characterization and the closed formula on the 48-times-power-of-two family.'},
         {'title':'On the minimum value of the Colless index and the bifurcating trees that achieve it','authors':['Tomás M. Coronado','Mareike Fischer','Lina Herbst','Francesc Rosselló','Kristina Wicke'],
         'id':'doi:10.1007/s00285-020-01488-9','type':'article','location':'Journal of Mathematical Biology 80 (2020), 1993–2054','relationship':'background',
         'note':'Section 5 poses the question. The minimum-Colless sequence, admissible root splits, and their tree-grammar identification are credited inputs. The finite type encodes those actual unordered shapes.','author_endorsement':'not-contacted'}],
       'related_formalizations':[],
-      'status':{'scope':'25 target statements cover local minima, shape-collision compression, the actual height-budget tree grammar optimizer, symmetry inventory kernels, and the exact ray minimum/count/gap. Published tree-to-grammar equivalence, sparse split complexity, graph automorphism identity and Python implementation equivalence are explicitly credited or paper-level bridges. No source-reviewed proof is described as kernel-checked.', 'sorry_count':0,'sorry_in_definitions':0},
+      'status':{'scope':'25 target statements cover local minima, shape-collision compression, the actual height-budget tree grammar optimizer, symmetry inventory kernels, and the exact ray minimum/count/gap. Published tree-to-grammar equivalence, sparse split complexity, graph automorphism identity and Python implementation equivalence are explicitly credited or paper-level bridges. All 25 targets passed the local default Lean kernel.', 'sorry_count':0,'sorry_in_definitions':0,'axioms':['propext','Quot.sound','Classical.choice']},
       'automation':{'methods':[{'method':'agent','models':['GPT-6 Astra Pro'],'framework':'OpenAI Codex',
-        'tool_setup':'Parallel research with independent parent mathematical/source review; exact Python checks; no Lean compilation.',
+        'tool_setup':'Primary-source mathematical review, exact Python cross-checks, pinned Lean build, axiom inspection, and local Comparator.',
         'cost':{'wall_time':'not tracked','spend_usd':'not tracked','hardware':'local container'},
         'prompting_notes':'Choose untouched tree-shape questions, strengthen results, provide a matching uncompiled Lean draft and Palomar package.'}],
-        'spend_usd':'not tracked','notes':'No human proof review, kernel check, executed axiom audit, Comparator/NanoDa or external submission has occurred.'},
+        'spend_usd':'not tracked','notes':'All 25 Solution targets depend only on the listed standard axioms. Default-kernel Comparator passed locally. NanoDa was unavailable.'},
       'fidelity':{'divergences':'Lean uses a structurally recursive height-budget evaluator and actual unordered Sym2 root types. The Python solver memoizes by size using canonical shape IDs and the credited sparse split generator; Python equivalence and asymptotic operation counts are mathematical/source-reviewed, not extracted-code or cost-semantics theorems. The full spectrum root composition uses the credited root-split characterization.'},
-      'review':{'status':'self-assessed','reviewers':['AI mathematical and source review; no human reviewer'],
-        'notes':'Target interfaces and independent definitions are synchronized. This does not establish Lean elaboration or kernel acceptance.'},
-      'alignment':{'namespace':'LeastSymmetryChallenge','statements':[{'source':name,'lean':'LeastSymmetryChallenge.'+name,'module':'LeastSymmetry.Solution','status':'proved','note':'Complete source proof draft, deliberately uncompiled.'} for name in TARGETS]},
+      'review':{'status':'agent-reviewed and kernel-checked','reviewers':['AI mathematical and source review; no human reviewer'],
+        'notes':'The independent Challenge and Solution passed the pinned build and local Comparator. Direct shape enumeration confirmed the dyadic base witnesses.'},
+      'alignment':{'namespace':'LeastSymmetryChallenge','statements':[{'source':name,'lean':'LeastSymmetryChallenge.'+name,'module':'LeastSymmetry.Solution','status':'proved','note':'Checked by the local default Lean kernel.'} for name in TARGETS]},
       'acknowledgements':'Lean 4, Mathlib, and the authors of the credited Colless root-split theorem.'}
     (out/'formalization.yaml').write_text(yaml.safe_dump(metadata,sort_keys=False,allow_unicode=True))
     audit='import LeastSymmetry.Main\n'

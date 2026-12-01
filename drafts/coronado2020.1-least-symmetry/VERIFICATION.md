@@ -1,6 +1,6 @@
 # Verification and paper correspondence
 
-**Result status:** Claimed. **Formal status:** source-reviewed and uncompiled.
+**Claimed result. All 25 independent Lean targets passed the pinned build and local Comparator.**
 
 ## Exact checks performed
 
@@ -10,7 +10,8 @@
 - All 512 full inventories against the first-three-score summaries.
 - 2,047 sparse split sets (sizes 2–2,048) against direct scalar optimality.
 - Eight dyadic-ray instances through 6,144 leaves; exact inventory counts confirm three optimizers where the full inventory was computed.
-- A concrete failure of the two-representative variant at 192 leaves: 117 versus 116.
+- A concrete failure of the two-representative variant at 192 leaves, returning 117 instead of 116.
+- Directly enumerating all shape witnesses from the scalar Colless recurrence gave 11, 67, and 2,279 minimum-Colless shapes at 24, 48, and 96 leaves. Every least-symmetry Newick shape emitted by the optimizer matched the corresponding exhaustive witness set.
 
 The CLI completed a 100,000-leaf run with minimum symmetry 57,856, 299,905 descriptors, and 5,843,942 candidate pairs. It outputs automorphism orders as powers of two, avoiding Python's decimal-conversion limit. Newick emission uses a token stack and a single join; each output token is emitted once.
 
@@ -35,8 +36,8 @@ The Lean evaluator uses a height budget for structural recursion; the efficient 
 
 ## Source and package review
 
-The independent Challenge copies the same definitions and has no proof-library import. Its only nontrivial helper proof is ordinary finite minimum selection; it does not import or reproduce any target proof. The Solution imports the complete proof library. All 25 target statements match literally. The package script excludes derived proof-valued definitions from the independent snapshot and checks for solution admissions.
+The independent Challenge copies the same definitions and has no proof-library import. Its shared definitions include finite instance construction and ordinary finite minimum selection. The Solution imports the complete proof library. All 25 target statements match literally. The package script excludes derived proof-valued definitions from the independent snapshot and checks for solution admissions.
 
-Pinned Mathlib source was inspected for `Sym2.eq_iff`, `Sym2.eq_swap`, `Sym2.mkEmbedding`, finite symmetric-square construction, `Finset.sym2_insert`, finite-set minimum selection, three-element cardinality, and product monotonicity. The root agent separately reviewed the mathematics and source and requested the structural height type, symbolic large-order output, and linear-time Newick emission; these fixes were applied. The five-page PDF was built twice and all pages were visually inspected by the root agent.
+Pinned Mathlib source was inspected for `Sym2.eq_iff`, `Sym2.eq_swap`, `Sym2.mkEmbedding`, finite symmetric-square construction, `Finset.sym2_insert`, finite-set minimum selection, three-element cardinality, and product monotonicity. The root agent separately reviewed the mathematics and source and requested the structural height type, symbolic large-order output, and linear-time Newick emission; these fixes were applied. The rebuilt PDF was rendered and inspected.
 
-No Lean compilation/elaboration, kernel acceptance, executed axiom audit, Comparator/NanoDa execution, external Palomar submission, or human peer review is claimed. `checks/audit_axioms.py` is an enforcing script for the later compiled audit, not a report of one already run.
+The pinned build and executable axiom audit passed. All 25 Solution targets depend only on `propext`, `Quot.sound`, and `Classical.choice`. Local Comparator accepted the independent Challenge and replayed the Solution through the default Lean kernel. NanoDa was unavailable locally. The proof of the 48-leaf base case uses kernel evaluation of finite ordered presentations, with proved coverage and agreement of symmetry scores and equality with the unordered shapes.

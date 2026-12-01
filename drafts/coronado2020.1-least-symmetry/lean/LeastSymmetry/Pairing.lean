@@ -52,7 +52,8 @@ theorem pair_attained (f : α → ℕ) (m : ℕ) (hm : ∃ a, f a = m) :
   by_cases ht : TwoMinima f m
   · obtain ⟨a,b,hab,ha,hb⟩ := ht
     refine ⟨s(a,b), ?_⟩
-    simp [pairScore_mk,hab,ha,hb,ht]; omega
+    have htwo : TwoMinima f m := ⟨a,b,hab,ha,hb⟩
+    simp [pairScore_mk, hab, ha, hb, htwo, two_mul]
   · obtain ⟨a,ha⟩ := hm
     refine ⟨s(a,a), ?_⟩
     simp [pairScore_mk,ha,ht]; omega
@@ -66,9 +67,9 @@ theorem pair_at_double_iff (f : α → ℕ) (m : ℕ)
   have hb := hlow b
   by_cases h : a = b
   · subst b
-    simp only [pairScore_mk,if_pos rfl,ne_eq,not_true_eq_false,and_false,iff_false]
+    simp [pairScore_mk]
     omega
-  · simp only [pairScore_mk,if_neg h,add_zero,h,and_true]
+  · simp [pairScore_mk, h]
     omega
 
 /-- The other equality case includes a minimum shape paired with one whose
@@ -82,10 +83,9 @@ theorem pair_at_successor_iff (f : α → ℕ) (m : ℕ)
   have hb := hlow b
   by_cases h : a = b
   · subst b
-    simp only [pairScore_mk,if_pos rfl,true_and,ne_eq,not_true_eq_false,
-      false_and,or_false]
+    simp [pairScore_mk]
     omega
-  · simp only [pairScore_mk,if_neg h,add_zero,h,false_and,true_and,false_or]
+  · simp [pairScore_mk, h]
     omega
 
 /-- Distinct minimum child shapes remain distinct after unordered pairing. -/
