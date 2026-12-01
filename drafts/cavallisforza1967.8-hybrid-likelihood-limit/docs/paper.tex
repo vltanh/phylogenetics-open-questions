@@ -1,0 +1,175 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb R}
+\title{An attracting non-likelihood solution of the Cavalli-Sforza--Edwards hybrid iteration}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cavalli-Sforza and Edwards asked whether their alternating likelihood and least-squares procedure
+converges to a local likelihood maximum after singularities are discarded. The answer is negative.
+With two quantitative characters, a binary root of unequal incident durations cannot be likelihood
+stationary at any interior hybrid fixed point. For three contemporaneous tips we give a dataset on
+which every positive initialization converges geometrically to such a point. The same joint likelihood
+has a strict interior maximum, and the iteration leaves it even if initialized exactly there.
+An inverse-square weighting of the time fit supplies a likelihood descent direction.
+\end{abstract}
+
+\section{The two blocks in the original paper}
+Fix a rooted binary topology. Denote the duration of edge $e$ by $u_e>0$ and the squared Euclidean
+distance of its endpoints by $q_e$. With the two independent spatial coordinates used here,
+Cavalli-Sforza and Edwards's negative joint log likelihood, up to constants, is
+\[
+ L=\sum_e(q_e/u_e+\log u_e).
+\]
+This is equation (2) on p.~560 with their dimension $p=2$, which also makes the model
+expectation of $q_e$ equal to $u_e$. Their hybrid procedure first solves the spatial likelihood
+equations (3) at fixed times. Holding the resulting positions fixed, it next minimizes
+$S=\sum_e(q_e-u_e)^2$ over the internal ages, their equations (5)--(6) on p.~561.
+They ask on p.~562 if the resulting solution converges to a local likelihood maximum in
+well-behaved examples \cite{cse}. We use the stated joint objective, fixed topology and positive
+branch durations throughout.
+
+The 1967 authors refer to their earlier two-population calculation. Edwards's historical account
+describes the development of these methods \cite{ed}. Felsenstein dealt with the singularities by
+integrating out ancestral spatial coordinates, producing a different marginal likelihood
+\cite{fel}. Neither the marginal algorithm nor ordinary least-squares fitting of inter-tip
+distances performs the two blocks above. We found no proof or counterexample for the specific
+joint-objective convergence statement in the searched primary literature or catalogue records.
+
+\begin{theorem}[Binary-root obstruction]\label{root}
+Suppose the two incoming child-to-root edges have positive durations $u,v$ at an interior hybrid
+fixed point. Holding other nodes fixed, the derivative of $L$ with respect to root age is
+\[
+ \frac{(u+v)(u-v)^2}{uv(u^2+v^2)}.
+\]
+It vanishes exactly when $u=v$. In particular, every interior fixed point on a three-tip
+rooted binary tree with contemporaneous tips fails the likelihood score equation at the root.
+\end{theorem}
+\begin{proof}
+Writing the child positions as $x_1,x_2$ and the root as $y$, the spatial equation is
+$(y-x_1)/u+(y-x_2)/v=0$. Hence $q_1/u^2=q_2/v^2=c$. The ordinary least-squares root-age
+equation is $q_1+q_2=u+v$, so $c=(u+v)/(u^2+v^2)$. Differentiating the root's two terms in $L$
+gives $1/u+1/v-2c$. Simplification gives the stated derivative. At three tips the root has
+one sampled child and one strictly older internal child. Their ages differ, hence so do the
+two durations. At two contemporaneous tips with distinct locations the root is the midpoint,
+both durations are equal, and the update sets both to the squared half-distance. In this
+two-character case it attains the ordinary likelihood maximum in one cycle.
+\end{proof}
+
+\begin{theorem}[All positive starts have the same nonstationary limit]\label{iter}
+Give the sister tips values $(0,\sqrt7)$ and $(0,-\sqrt7)$ and the outgroup $(11,0)$.
+Let $t$ be the age of the cherry and $T$ the root age. For every $0<t<T$, one cycle sends
+$s=T/t$ to
+\[
+ F(s)=\frac{661s^2-512s+306}{112s^2+186s+7}.
+\]
+For $s_m=F^{m}(s)$ one has $s_m>1$ and
+$|s_m-3|\le(4/5)^m|s-3|$. The ages converge to $(52/5,156/5)$, and the ancestral positions
+converge to $(1,0)$ and $(5,0)$. The limiting derivative of $L$ along simultaneous log-age
+scaling, keeping the spatial positions fixed, is $7/13$.
+\end{theorem}
+\begin{proof}
+For fixed ages, uniqueness follows from the strictly positive weighted spatial energy on a
+tree anchored at its tips. The vertical coordinates are zero by symmetry. The spatial equations
+give horizontal coordinates $h=11/(4s-1)$ and $(2s-1)h$. One can also check these by completing
+squares: with horizontal and vertical perturbations $X,Y$ at the cherry and $Z,W$ at the root,
+the increase is
+\[
+ 2(X^2+Y^2)/t+[(X-Z)^2+(Y-W)^2]/[t(s-1)]+(Z^2+W^2)/(ts).
+\]
+The four resulting squared edge lengths are
+$a=b=h^2+7$, $i=4(s-1)^2h^2$, and $c=4s^2h^2$. The time objective is
+$(a-t')^2+(b-t')^2+(i-T'+t')^2+(c-T')^2$.
+Its unique solution is
+\[
+ t'=(2a+2b-i+c)/5=(28+8sh^2)/5,\qquad
+ T'=(a+b+2i+3c)/5 .
+\]
+In fact the increase under perturbations $d,e$ of $t',T'$ is $2d^2+(e-d)^2+e^2$.
+Taking the ratio gives $F$. Factor its difference from the fixed point:
+\[
+ F(s)-3=(s-3)\frac{325s-95}{112s^2+186s+7}.
+\]
+This multiplier is positive for $s>1$. To bound it by $4/5$, subtract five times its numerator
+from four times its denominator. The result is $(s-1)(448s-433)+70>0$.
+Every new ratio therefore lies between its predecessor and 3; induction proves the estimate.
+The age and coordinate updates are continuous on that closed interval. Evaluating at 3 gives
+the limits in the statement. For each valid initialization the entire orbit stays in a compact
+positive-duration region, since $t'$ and $t'(F(s)-1)$ have positive minima on the ratio interval.
+At the limit the squared lengths are $(8,8,16,36)$, the durations are
+$(52,52,104,156)/5$, and the scaling derivative is $4-\sum q_e/u_e=7/13$.
+\end{proof}
+
+\begin{theorem}[A strict interior likelihood peak on the same data]\label{peak}
+On the example of Theorem~\ref{iter}, $L$ has a strict local minimum at a ratio $r\in(3,4)$
+and age $t=(14+242/(4r-1))/4$ with the optimal spatial positions above.
+Here $r$ is the unique root on $[3,4]$ of
+\[
+ P(s)=112s^3-596s^2+640s+57 .
+\]
+Starting at this genuine interior likelihood maximum, the first hybrid cycle has $3<F(r)<r$,
+and subsequent cycles converge to the nonstationary limit in Theorem~\ref{iter}.
+\end{theorem}
+\begin{proof}
+Eliminating the spatial coordinates by the completed squares gives
+\[
+ L(t,s)=K(s)/t+4\log t+\log(s-1)+\log s,\quad K(s)=14+242/(4s-1).
+\]
+For each fixed $s>1$ the unique minimizing $t$ is $K(s)/4$; the excess at any $t$ is
+$4(z-1-\log z)$ for $z=K(s)/(4t)>0$. The remaining profile has derivative
+\[
+ \frac{P(s)}{s(s-1)(14s+57)(4s-1)} .
+\]
+Here $P(3)=-363$ and $P(4)=249$. On $s\ge3$, $P'(3)=88$ and $P''(s)=672s-1192>0$,
+so $P$ is strictly increasing there. The profile strictly decreases up to $r$ on $[3,r]$
+and strictly increases after $r$ on $[r,4]$. The age minimization and spatial minimization
+both have equality only at their respective optimizers. Consequently the minimum is strict
+in all age and spatial parameters. The factorization in Theorem~\ref{iter} proves the first-step
+inequality. The true maximum has approximate ratio $3.76981934$. No zero-duration edge is
+involved in starting there or in departing from it.
+\end{proof}
+
+\begin{theorem}[A weighted time direction]\label{repair}
+Write the vector of durations as $u=B\tau+b$ in the internal ages $\tau$ with fixed tip ages.
+Freeze the current squared spatial lengths $q$, set $W=\operatorname{diag}(1/u_e^2)$, and solve
+the weighted time least-squares problem for the displacement $h$ with target $q-u$ and
+design $B$. Put $z=Bh$. The directional derivative of $L$ is
+\[
+ D L[h]=(u-q)^{\mathsf T}W z=-\sum_e(z_e/u_e)^2.
+\]
+A zero displacement solves this weighted least-squares step exactly when
+the time likelihood score vanishes. If $z\ne0$, every sufficiently small positive step
+in this direction preserves feasibility and strictly reduces $L$; subsequently optimizing
+the spatial coordinates can only decrease it further.
+\end{theorem}
+\begin{proof}
+The normal equations $B^{\mathsf T}W(z+u-q)=0$ give the identity on multiplying by $h$.
+The time score is $B^{\mathsf T}W(u-q)$ by direct differentiation, giving the equivalence.
+For $u_e>0$ the objective is differentiable on an open neighborhood. The strictly negative
+directional derivative gives the stated decrease, and finitely many positive durations
+remain positive for sufficiently small steps. For fixed $0<c<1$, halving the proposed
+step until the Armijo inequality $L(\tau+\alpha h)\le L(\tau)+c\alpha D L[h]$ holds therefore
+terminates in exact arithmetic \cite{arm}. This gives a feasible likelihood-improving modification.
+Its stationary points still require checking for local optimality. It does not remove the original
+joint objective's boundary singularities.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{cse} L. L. Cavalli-Sforza and A. W. F. Edwards (1967). Phylogenetic analysis:
+models and estimation procedures. \emph{Evolution} 21, 550--570.
+\href{https://doi.org/10.1111/j.1558-5646.1967.tb03411.x}{Article}.
+\bibitem{ed} A. W. F. Edwards (2009). Statistical methods for evolutionary trees.
+\emph{Genetics} 183, 5--12. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2746166/}{Article}.
+\bibitem{fel} J. Felsenstein (1973). Maximum-likelihood estimation of evolutionary trees from
+continuous characters. \emph{American Journal of Human Genetics} 25, 471--492.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC1762641/}{Article}.
+\bibitem{arm} L. Armijo (1966). Minimization of functions having Lipschitz continuous first
+partial derivatives. \emph{Pacific Journal of Mathematics} 16, 1--3.
+\href{https://doi.org/10.2140/pjm.1966.16.1}{Article}.
+\end{thebibliography}
+\end{document}
