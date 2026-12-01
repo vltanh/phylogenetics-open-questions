@@ -273,7 +273,7 @@ def verify(full=True):
         'strict_metric_minimum_triangle_slack': 1,
         'radius_upper_bound_boundary': 'passed',
         'permutation_tree_checks': equivariance() if full else 'not requested',
-        'lean_compilation': 'not run',
+        'lean_compilation_by_this_check': 'not run',
     }
     print(json.dumps(report, indent=2))
     return report

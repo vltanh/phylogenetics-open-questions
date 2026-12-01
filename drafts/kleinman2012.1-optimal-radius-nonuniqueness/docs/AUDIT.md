@@ -1,4 +1,71 @@
-# Independent mathematical and source audit
+# Integration verification
+
+Verification dates: 30 November–1 December 2026. This execution record supersedes
+the uncompiled status in the dated historical review below. The result remains
+**Claimed**: it is an unpublished project result, with no verified literature
+solution identified and no external human review or Palomar submission.
+
+| Executed check | Result |
+| --- | --- |
+| Complete pinned Lean build, including every library | Passed (batch 3567) |
+| Selected target axiom audits | All 8 passed |
+| Whole-library dependency audit | 3,306 declarations passed |
+| Independent verification | All 8 target statements and axiom policy matched; Lean and NanoDa accepted |
+| Exact Python replay | Passed |
+| Challenge definitions, 8 selected signatures and hole scan | Passed |
+| Original public theorem signatures | All 35 preserved |
+| Registry metadata | Official v0.4 schema passed |
+| Refreshed PDF | 8 pages, every page visually inspected |
+
+Only `propext`, `Classical.choice`, and `Quot.sound` occur in the audited
+proof library. The Challenge's eight intentional placeholders are separate
+from the complete Solution. No custom axiom, `sorry`, `admit`, `unsafe`
+declaration or native decision procedure occurs in the proof sources.
+
+The proof repair preserves the raw split/deletion definitions and original
+integer coefficient tables. A reserved binder was renamed; the obsolete
+finite-set pairwise predicate was expanded and its equivalence to the original
+`Set.Pairwise` model proved in `SourceModel.lean`; the real score's unchanged
+expression was marked noncomputable. The original target signatures are
+recorded in `checks/target-fidelity.json` against PR head
+`314499ef85c02a1696a4475cdc3bd5d48e4b7007`.
+
+Balanced lookup views are proved equal to the original tables. The two complete
+cone certificates are assembled from 210 fixed-tree row lemmas in 14 bounded
+modules. Relabelling invariance uses 6 × 105 checked star-swap topology indices
+and coefficient identities, a generic bit-mask relabelling action, and
+permutation induction. The extra unused swap-index data is not relied on. The
+separate Python replay exhaustively checks all 720 × 105 permutation/tree pairs.
+Pendant-gap neutrality is proved through constant per-tree pendant-cut
+evaluations, avoiding a redundant ordered-pair calculation.
+
+The pinned Lake build initially accumulated millions of identical legacy-import
+warnings along the module chain. `allowNonModules = true` suppresses that
+configuration warning while retaining the original Lean module model. Completed
+kernel artifacts were reused; removal of repeated diagnostic records left all
+proof objects and dependency hashes intact. The final build passed with the
+original mathematical sources and the bounded finite-certificate decomposition.
+
+The source check confirms the generalized class in thesis Section 3.4 and the
+all-branch minimum in its radius definition. The complete six-taxon negative
+answer suffices for Conjecture 3.4.7. The graph interpretation of complete
+compatible split systems and the arbitrary-taxon BME theorem remain explicit
+cited background; disagreement for every larger taxon count remains a separate
+research checkpoint. No other canonical package claiming this question was found.
+The literature search did not identify a complete published answer; this is a
+limited search, not a proof of bibliographic priority.
+
+The replay supervisor exited early while the native checker continued. A read-only GDB syscall observer recorded its `exit_group(0)`, detached, and exited successfully; the checker process then completed. The observer read the exit-code argument without modifying executable code or proof data. The original Comparator log, replay receipt and actual exit observation are bundled in `checks/runtime/`.
+
+The initial Comparator run passed statement matching, its axiom policy, and NanoDa. Its combined time limit interrupted the slower default Lean export check. A separate replay with the same pinned checker and sandbox accepted the byte-identical saved export, SHA-256 `6503e10fc1450e07a8fd41f07f47bd80c5a0607e3c76e09be3b1e76d2e72ec84`. This is a two-run verification record; it does not claim that the time-limited combined invocation completed.
+
+The machine receipts are `checks/kernel-verification.json`,
+`checks/target-fidelity.json`, and `checks/verification.json`. The commands in the
+README reproduce the kernel, Comparator, and exact-arithmetic checks.
+
+---
+
+# Historical independent mathematical and source audit (29 November 2026)
 
 Date: 2026-11-29 (America/Chicago). Reviewer: a separate OpenAI Codex agent. This record is
 source review, not human peer review or Lean kernel verification. No Lean

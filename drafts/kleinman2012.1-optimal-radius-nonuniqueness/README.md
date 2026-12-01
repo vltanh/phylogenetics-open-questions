@@ -2,7 +2,7 @@
 
 **Result status: Claimed.** The six-taxon counterexample is a claimed refutation of Conjecture 3.4.7, including a radius-1/2 criterion with a strict-metric unique winner differing from BME.
 
-This label records coverage of the catalogue question. The Lean source is reviewed and uncompiled; kernel acceptance, external expert review and Palomar submission remain pending.
+This is an unpublished project claim. The pinned Lean build and axiom audits passed; external human review and Palomar submission remain pending. A checked project claim is separate from a verified literature solution.
 
 This directory addresses question `kleinman2012.1`: Conjecture 3.4.7 of
 [Kleinman's 2012 thesis](https://escholarship.org/uc/item/6cp9n3nj). The conjecture
@@ -26,12 +26,13 @@ six times the pendant-edge total plus seven times the internal-edge total;
 Kleinman's separate uniqueness theorem for criteria normalized to estimate
 ordinary total tree length is unaffected.
 
-**Verification status:** exact arithmetic replay and independent mathematical
-and Lean-source audits have passed. The Lean proof draft has **not been
-compiled**, and the Palomar Comparator has **not been run**. No Palomar submission
-has been made. The intended proof uses ordinary Lean `decide`, not
-`native_decide`; the time and memory needed for its large finite reductions have
-not been measured. See [the audit](docs/AUDIT.md).
+**Verification status:** the complete pinned Lean build, all eight selected
+target axiom audits, and the whole-library audit of **3,306 declarations** passed.
+The independent exact arithmetic replay and source audit also passed. Comparator matched all eight target statements and its axiom policy; **Lean and
+NanoDa** accepted the identical solution export. See
+[the audit](docs/AUDIT.md) for the execution record. The proof library
+uses kernel-checked finite decisions and explicit mathematical arguments. No
+Palomar submission has been made.
 
 ## The strict global counterexample
 
@@ -96,7 +97,7 @@ safety-radius theorem.
 The paper also characterizes when a nonnegative mixture of reconstruction
 scores preserves strict recovery: its positive-weight observation maps must
 separate every pair of candidates. The sufficiency and necessity statements
-are proved generically in the Lean draft.
+are proved generically in Lean.
 
 For BME scores on arbitrary taxon subsets, this gives a characterization by
 phylogenetic decisiveness. That application explicitly uses the published
@@ -111,8 +112,6 @@ theorem of the paper or a completed Lean result.
 
 ## Lean and Palomar targets
 
-The project follows the layout of
-[`fischer2025-perfect.3-fixing-taxon-extremum`](../fischer2025-perfect.3-fixing-taxon-extremum).
 The independent [Challenge](lean/palomar/RadiusNonuniqueness/Challenge.lean)
 imports Mathlib and copies the genuine
 [definitions](lean/RadiusNonuniqueness/Defs.lean). The
@@ -130,6 +129,14 @@ statements from the proof library. Only the Challenge contains intentional
 | `symmetric_counterexample` | Class membership, consistency, permutation invariance, exact radius, and different unique minimizers on a strict metric. |
 | `separating_mixture_unique` | Separating positive-weight observations preserve unique recovery. |
 | `nonseparating_identical_scores` | Without separation, two distinct candidates have identical scores for every cost array. |
+
+All 35 original public theorem signatures are preserved. The compatibility
+predicate has an explicit Lean proof of equivalence to its original pairwise
+form. Balanced coefficient lookups are proved equal to the original tables;
+finite checks are split into bounded modules, and relabelling invariance uses
+checked swaps followed by permutation induction. These changes preserve the
+original score, topology universe, and conclusions. See
+[the fidelity receipt](checks/target-fidelity.json).
 
 Auxiliary declarations establish enumeration completeness, literal class
 membership, all cone inequalities, exact competitor bounds and their attainment,
@@ -159,8 +166,7 @@ The [recorded arithmetic report](checks/verification.json) includes:
 | Independent graph and leaf-deletion cross-checks | Passed |
 | Strict metric, exact global optima and sharp boundary | Passed |
 
-Lean and Mathlib are pinned at `v4.37.0-rc1`. The following are the pending
-kernel and Comparator checks; listing them does not report them as executed:
+Lean and Mathlib are pinned at `v4.37.0-rc1`. Reproduce the kernel checks with:
 
 ```sh
 cd lean
@@ -175,8 +181,9 @@ The submission bundle is
 the Challenge, Solution, Comparator configuration and registry metadata. Its
 project path is `kleinman2012.1-optimal-radius-nonuniqueness/lean`.
 
-The PDF can be rebuilt with `pdflatex paper.tex` twice from `docs/`. The checked
-PDF has eight pages. All pages were visually inspected after the final build.
+The PDF can be rebuilt with `pdflatex paper.tex` twice from `docs/`. The refreshed
+eight-page PDF was visually checked on every page. The self-contained archive is generated by `python3 checks/package.py`; its payload
+hashes are recorded in `submission/MANIFEST.sha256`.
 
 ## Priority and credits
 
@@ -188,9 +195,8 @@ phylogenetic decisiveness are credited in the paper.
 
 The-Anh Vu-Le directed the research. OpenAI Codex developed the argument,
 performed the exact computations and independent agent audits, and prepared the
-manuscript, Lean draft and submission files. Independent human peer review and
-Lean kernel verification remain outstanding.
+manuscript, Lean draft and submission files. Independent human peer review remains outstanding.
 
 ## License
 
-Apache-2.0 ([repository license](../../docs/LICENSE)).
+Apache-2.0 ([license](LICENSE)).

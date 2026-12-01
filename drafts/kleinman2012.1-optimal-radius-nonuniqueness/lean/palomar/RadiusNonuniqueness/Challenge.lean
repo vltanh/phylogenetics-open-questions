@@ -28,8 +28,8 @@ def bit (s : ℕ) (i : Taxon) : Bool := s.testBit i.val
 def bitCount (s : ℕ) : ℕ :=
   (Finset.univ.filter fun i : Taxon => bit s i).card
 
-def normal (universe s : ℕ) : ℕ :=
-  min (s &&& universe) (universe ^^^ (s &&& universe))
+def normal (universeMask s : ℕ) : ℕ :=
+  min (s &&& universeMask) (universeMask ^^^ (s &&& universeMask))
 
 def compatible (s t : ℕ) : Prop :=
   s &&& t = 0 ∨ s &&& t = s ∨ s &&& t = t
@@ -38,7 +38,8 @@ def nontrivialSplits : Finset ℕ :=
   (Finset.range 32).filter fun s => 2 ≤ bitCount s ∧ bitCount s ≤ 4
 
 def acceptedTrees : Finset Topology :=
-  (nontrivialSplits.powersetCard 3).filter fun t => t.Pairwise compatible
+  (nontrivialSplits.powersetCard 3).filter fun t =>
+    ∀ s ∈ t, ∀ u ∈ t, s ≠ u → (s &&& u = 0 ∨ s &&& u = s ∨ s &&& u = u)
 
 /-- An exhaustive list, independently compared with acceptedTrees. -/
 def topology : TreeId → Topology :=
@@ -161,9 +162,9 @@ def separationCount (t : Topology) (p : Coord) : ℕ :=
   (t.filter fun s => separated s p).card
 
 def restricted (t : Topology) (x : Taxon) : Topology :=
-  let universe := 63 - 2 ^ x.val
-  (t.image fun s => normal universe s).filter fun s =>
-    2 ≤ bitCount s ∧ 2 ≤ bitCount (universe ^^^ s)
+  let universeMask := 63 - 2 ^ x.val
+  (t.image fun s => normal universeMask s).filter fun s =>
+    2 ≤ bitCount s ∧ 2 ≤ bitCount (universeMask ^^^ s)
 
 def rawBME (t : Topology) (p : Coord) : ℤ :=
   if p.1 = p.2 then 0 else ↑(16 / 2 ^ (1 + separationCount t p) : ℕ)
@@ -177,7 +178,7 @@ def rawMixture (t : Topology) (p : Coord) : ℤ :=
 def base : Coefficients := fun t => rawBME (topology t)
 def mixture : Coefficients := fun t => rawMixture (topology t)
 
-def score (a : Coefficients) (t : TreeId) (d : Coord → ℝ) : ℝ :=
+noncomputable def score (a : Coefficients) (t : TreeId) (d : Coord → ℝ) : ℝ :=
   (∑ p : Coord, (a t p : ℝ) * d p) / 32
 
 def integerScore (a : Coefficients) (t : TreeId) (d : Coord → ℤ) : ℤ :=
