@@ -101,4 +101,11 @@ theorem incidence_decomposition {k : Nat} (parent : Fin k → Fin k)
 theorem state_growth (b : Nat) : stateBound b ≤ (576 * (b+1))^b := by
   exact TrinetBlocks.state_growth b
 
+theorem feasible_iff (t : Bags) (ht : Valid t)
+    (hpos : ∀ c ∈ allConstraints t, 0 < c.weight) :
+    (∃ n, Ordinary (allTaxa t) n ∧ ∀ c ∈ allConstraints t,
+      key (restrictOrd c.scope n) = key c.target) ↔
+    optimum t = ((allConstraints t).map Constraint.weight).sum := by
+  exact TrinetBlocks.feasible_iff t ht hpos
+
 end TrinetBlocksChallenge

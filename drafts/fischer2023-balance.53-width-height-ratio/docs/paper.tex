@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Maximum width divided by height in two phylogenetic tree models}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compute the exact joint law of maximum width and height for every
+leaf count under uniform labelled and Yule sampling. This determines
+both moments asked for in the open-problem list of Fischer et al.
+For a uniform tree the ratio has a nonconstant Brownian-excursion limit,
+with convergence of every positive moment and limiting mean \(>1/2\).
+For a Yule tree its mean grows as \(n/(c\sqrt{\pi}(\log n)^{3/2})\),
+where \(c\) is the binary search tree height constant, and its
+coefficient of variation is \(O(1/\log n)\).
+\end{abstract}
+
+\section{Index and sample spaces}
+For a rooted full binary tree on \(n\ge2\) leaves, let \(w_j\) count
+\emph{all} vertices at edge depth \(j\), including the \(n\) leaves.
+Put \(H=\max\{j:w_j>0\}\), \(W=\max_j w_j\), and \(R=W/H\).
+Fischer et al.\ ask for \(\E R,\Var R\) under each of two laws
+\cite[Section 23.7, pp.~311--312]{survey}. The lower endpoint \(n=2\)
+ensures \(H>0\).
+
+For uniform sampling on unordered trees with distinct leaf labels,
+orient the two children at every internal vertex by independent fair
+coins. Every oriented unlabelled tree then has the same number \(n!\)
+of labellings, so its shape is uniform among the \(C_{n-1}\) plane
+trees, \(C_k=\binom{2k}{k}/(k+1)\). For Yule sampling, start from
+one leaf and choose an existing leaf uniformly to split into two at
+every step. Each of the \((n-1)!\) ranked plane histories carries the
+same weight. For a root split with ordered child sizes \(i,s-i\),
+an ordered pair of child histories admits \(\binom{s-2}{i-1}\)
+interleavings. Write \(b(s,i)\) for this factor under Yule and set
+\(b(s,i)=1\) under the uniform law. All quantities in this note are
+invariant under reorientation.
+
+\section{Exact ratio moments}
+At depth \(j+1\) there are twice as many vertices as internal vertices
+at depth \(j\). In particular \(W=2\max_j u_j\), where \(u_j\) counts
+internal vertices, and \(H\) is the number of consecutive nonempty
+levels of internal vertices. Let \(a_c(h)\) count representations of
+height \(h\) with \(u_j\le c\) for every \(j\). Set \(a_0(h)=0\).
+\begin{theorem}\label{thm:exact}
+Let \(Z=C_{n-1}\) for uniform sampling and \(Z=(n-1)!\) for Yule
+sampling. For \(p=1,2\) the following finite formulas give the
+expectation and variance of the index:
+\[
+ M_p=\frac1Z\sum_{c=1}^{\lfloor n/2\rfloor}\sum_{h=1}^{n-1}
+     \big(a_c(h)-a_{c-1}(h)\big)\left(\frac{2c}{h}\right)^p,\quad
+ \E R=M_1,\quad \Var R=M_2-M_1^2.
+\]
+All \(a_c(h)\) can be computed with polynomially many integer
+operations in the uniform case, and \(\exp(O(\sqrt n))\) integer
+operations under Yule sampling.
+\end{theorem}
+\begin{proof}
+The difference of the two counts is the mass at \((W,H)=(2c,h)\).
+A level's distinct internal vertices each subtend at least two leaves,
+so \(u_j\le\lfloor n/2\rfloor\). The two sums now give the moments directly.
+
+The unmarked cap counts in the companion width paper \cite{width} supply
+the transitions. We mark their nonempty fork levels to recover their joint
+distribution with height. For a polynomial uniform computation, let \(B_c(s,k;x)\) count
+completions from \(s\) ordered positions at the current level with
+\(k\) forks remaining. The exponent of \(x\) counts nonempty fork
+levels, with \(B_c(s,0;x)=1\). For \(k>0\) set
+\[
+ B_c(s,k;x)=x\sum_{i=1}^{\min(s,k,c)}\binom{s}{i} B_c(2i,k-i;x).
+\]
+Exactly the chosen \(i\) positions fork, producing \(2i\) ordered
+child slots. Thus \(a_c(h)=[x^h]B_c(1,n-1;x)\).
+There are \(O(n^2)\) states and \(O(n)\) transitions per state at
+fixed \(c\). Polynomials have degree at most \(n-1\), and all caps
+together take \(O(n^5)\) arithmetic operations.
+
+For the second transfer, the start of a level stores the multiset
+\(P\) of leaf counts of its internal subtrees, each at least two.
+Let \(L_c(\varnothing;x)=1\). If \(|P|>c\) put \(L_c(P;x)=0\),
+and otherwise, for nonempty \(P\), put \(L_c(P;x)=xA_c(P,\varnothing;x)\).
+During that level \(A_c(P,Q;x)\) processes the remaining parents \(P\),
+with \(Q\) the accumulated multiset of internal children. Return zero
+if \(|Q|>c\), and \(L_c(Q;x)\) when \(P\) is empty. In the remaining
+case remove a largest parent \(s\) from \(P\), leaving \(P'\), and set
+\[
+ A_c(P,Q;x)=\sum_{i=1}^{s-1} b(s,i)
+   A_c(P',Q\uplus\{i,s-i\}_{>1};x).
+\]
+The subscript retains only parts exceeding one. Sorting stores a
+canonical state. Positions with the same subtree size are still
+processed one at a time, and different ordered split choices retain
+their multiplicities. The product of all split weights counts the
+ranked interleavings of the entire oriented tree, by recursion at its
+root. The number of remaining internal vertices drops by one per
+processed parent, since replacing size \(s\) by \(i,s-i\) reduces
+\(\sum(s-1)\) by one. Every tree yields exactly one sequence of
+ordered splits of its distinguished positions. The single factor \(x\)
+per nonempty level counts its height. We obtain
+\(a_c(h)=[x^h]L_c(\{n\};x)\). The sum of all parts in \(P,Q\) is at
+most \(n\). Each is an integer partition of an integer in \([0,n]\);
+the partition bound \(p(n)=\exp(O(\sqrt n))\) bounds the number of
+pairs and absorbs the polynomial work in the caps, transitions and
+height coefficients.
+\end{proof}
+
+\section{Limiting behavior}
+\begin{theorem}\label{thm:pda}
+For a standard normalized Brownian excursion \(e\), put
+\[
+ Q=\frac{\max_{0\le t\le1}e(t)}{\int_0^1 dt/e(t)} .
+\]
+Under uniform labelled sampling \(R\) converges in distribution to
+\(Q\) and \(\E R^p\to\E Q^p\) for every real \(p>0\).
+In particular \(\E R\to\E Q>1/2\) and \(\Var R\to\Var Q>0\).
+\end{theorem}
+\begin{proof}
+The uniform plane full binary shape is a Galton--Watson tree with
+offspring \(0,2\) equiprobable, conditioned on total size \(m=2n-1\);
+every eligible plane tree has the same unconditional mass \(2^{-m}\).
+The offspring variance is one. The joint limit theorem of Chassaing,
+Marckert and Yor \cite[Thm.~1.1]{cmy} gives convergence of the scaled
+height and width to the pair \((D,U)=(\int dt/e,\max e)\). The ratio
+converges by continuity since \(0<D<\infty\) almost surely.
+To pass to moments, \(m\le(H+1)W\le2HW\), so \(R\le2W^2/m\).
+Theorem 1.1 of Addario-Berry, Devroye and Janson \cite{adj} gives a
+uniform sub-Gaussian upper tail for \(W/\sqrt m\), ensuring uniform
+integrability of every positive power of \(R\).
+
+By Janson \cite[eqs.~(1.5)--(1.6)]{janson}, \(D\) and \(2U\) have
+the same marginal law, with all positive and negative moments finite.
+If \(U/D\) were constant, these marginals would force \(D=2U\) almost
+surely, making \((D,2U)\) exchangeable. Janson's Theorem 1.1 proves it
+is not exchangeable. Hence \(\Var Q>0\). Also
+\(\E\log Q=-\log2\); strict Jensen gives \(\E Q>1/2\).
+\end{proof}
+
+\begin{theorem}\label{thm:yule}
+Under Yule sampling let \(L=\log n\), let \(c>2\) solve
+\(c\log(2e/c)=1\), and put \(\beta=3/(2\log(c/2))\).
+As \(n\to\infty\),
+\[
+ \E R=\frac{n}{c\sqrt{\pi} L^{3/2}}
+  \left(1+\frac{\beta\log L}{cL}+O(L^{-1})\right),
+ \qquad \Var R=O(n^2/L^5).
+\]
+\end{theorem}
+\begin{proof}
+The internal skeleton has the random binary search tree law on
+\(n-1\) keys, as is seen by cancelling the factorials in the root
+split probabilities; the two subtrees are then independent. Consequently
+\(W\) is twice its internal width and \(H\) its height plus one, using
+edge height for the search tree. Devroye and Hwang \cite[Thm.~4.1,
+eq.~(4.4), and Section 5, dimension one]{dh} give
+\(w=\E W=n(\pi L)^{-1/2}(1+O(1/L))\) and
+\(\Var W=O(n^2/L^3)\). This specialization counts keys at each level;
+the factor two converts to the full-tree width. Reed's height estimates
+\cite{reed} give \(d=\E H=cL-\beta\log L+O(1)\) and \(\Var H=O(1)\).
+The deterministic bound \(H\ge L/\log 2\) gives
+\[
+ \big\|R-w/d\big\|_2
+ \le\frac{\log 2}{L}\left(\sqrt{\Var W}+\frac{w}{d}\sqrt{\Var H}\right)
+ =O(n/L^{5/2}).
+\]
+The distance bounds \(|\E R-w/d|\) and its square bounds \(\Var R\).
+Expansion of \(w/d\) gives the stated correction term. This argument
+does not require independence of height and width.
+\end{proof}
+
+\paragraph{Verification.}
+All joint histogram entries through 13 leaves agree with two independent
+enumerations, one joining unrestricted ordered profiles for uniform
+sampling, the other taking successive leaf choices for Yule growth.
+The uniform histogram also agrees across both transfers at every cap
+through 13 leaves. At four leaves the uniform moments are
+\((14/15,64/225)\), and the Yule moments are \((10/9,32/81)\).
+The 48-leaf uniform computation gives mean \(0.586298781254\) and variance
+\(0.062362193683\); the 26-leaf Yule computation gives \(1.371464878462\)
+and \(0.171377135603\), rounded from fractions.
+
+\begin{thebibliography}{9}
+\bibitem{survey} M.~Fischer et al. \emph{Tree Balance Indices}, 2023,
+\href{https://doi.org/10.1007/978-3-031-39800-1_23}{Section 23.7}.
+\bibitem{width} T.-A.~Vu-Le. Exact width profiles for Yule and uniform trees,
+draft (2026). \href{https://github.com/vltanh/phylogenetics-open-questions/pull/607}{PR 607}.
+\bibitem{cmy} P.~Chassaing, J.-F.~Marckert and M.~Yor.
+The height and width of simple trees. \emph{Mathematics and Computer
+Science: Algorithms, Trees, Combinatorics and Probabilities} (2000),
+17--30. \href{https://www.labri.fr/perso/marckert/jointlaw.pdf}{Paper}.
+\bibitem{adj} L.~Addario-Berry, L.~Devroye and S.~Janson. Sub-Gaussian tail
+bounds for the width and height of conditioned Galton--Watson trees.
+\emph{Ann.\ Probab.} 41 (2013), 1072--1087.
+\href{https://doi.org/10.1214/12-AOP758}{Paper}.
+\bibitem{janson} S.~Janson. On the asymptotic joint distribution of
+height and width in random trees. \emph{Studia Sci.\ Math.\ Hungar.}
+45 (2008), 451--467. \href{https://doi.org/10.1556/SSCMath.2007.1064}{Paper}.
+\bibitem{dh} L.~Devroye and H.-K.~Hwang. Width and mode of the profile
+for some random trees of logarithmic height. \emph{Ann.\ Appl.\ Probab.}
+16 (2006), 886--918. \href{https://doi.org/10.1214/105051606000000187}{Paper}.
+\bibitem{reed} B.~Reed. The height of a random binary search tree.
+\emph{J.\ ACM} 50 (2003), 306--332.
+\href{https://doi.org/10.1145/765568.765571}{Paper}.
+\end{thebibliography}
+\end{document}
