@@ -1,21 +1,12 @@
 #!/usr/bin/env python3
-"""Copy/check independent model and scalar definitions; never import project proofs."""
+"""Check that the Challenge uses the shared definition-only module."""
 from pathlib import Path
-import sys
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
-BEGIN = "-- BEGIN SHARED DEFINITIONS\n"
-END = "-- END SHARED DEFINITIONS\n"
-defs = (ROOT / "Padding/Defs.lean").read_text().removeprefix("import Mathlib\n")
-scalar = (ROOT / "Padding/Scalar.lean").read_text()
-scalar = scalar[scalar.index("noncomputable def largeUpper"):scalar.index("theorem power_padding_bound")]
-shared = defs+"\nnamespace Padding\n\n"+scalar+"\nend Padding\n"
-path = ROOT / "palomar/Padding/Challenge.lean"
-old = path.read_text()
-i, j = old.index(BEGIN)+len(BEGIN), old.index(END)
-if "--check" in sys.argv:
-    assert old[i:j] == shared, "Challenge definitions differ from the library"
-    print("Challenge model and scalar definitions match exactly.")
-else:
-    path.write_text(old[:i]+shared+old[j:])
-
+challenge = (ROOT / "palomar/Padding/Challenge.lean").read_text()
+definitions = (ROOT / "Padding/Defs.lean").read_text()
+assert re.findall(r"^import (.*)$", challenge, re.MULTILINE) == ["Padding.Defs"]
+assert re.findall(r"^import (.*)$", definitions, re.MULTILINE) == ["Mathlib"]
+assert not re.search(r"^(theorem|lemma)\s", definitions, re.MULTILINE)
+print("Challenge imports the shared model and scalar definitions.")

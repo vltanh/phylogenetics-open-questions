@@ -47,15 +47,20 @@ theorem expect_bit (p : Params) (i : Fin 5) :
     norm_num [expect, atom, bit, Nat.testBit, Fin.sum_univ_succ, Fin.prod_univ_succ]
     <;> ring
 
+private theorem mutations_explicit : ∀ c : Mask, mutations c =
+    (if bit c 0 then 1 else 0) + (if bit c 1 then 1 else 0) +
+      (if bit c 2 then 1 else 0) + (if bit c 3 then 1 else 0) +
+      (if bit c 4 then 1 else 0) := by decide
+
 theorem expect_count (p : Params) : expect p (fun c => (mutations c : ℝ)) = total p := by
-  norm_num [expect, mutations, total, atom, bit, Nat.testBit,
+  norm_num [expect, mutations_explicit, total, atom, bit, Nat.testBit,
     Fin.sum_univ_succ, Fin.prod_univ_succ]
   <;> ring
 
 theorem expect_second (p : Params) :
     expect p (fun c => (mutations c : ℝ) * ((mutations c : ℝ) - 1)) =
       total p ^ 2 - ∑ i : Fin 5, p i ^ 2 := by
-  norm_num [expect, mutations, total, atom, bit, Nat.testBit,
+  norm_num [expect, mutations_explicit, total, atom, bit, Nat.testBit,
     Fin.sum_univ_succ, Fin.prod_univ_succ]
   <;> ring
 
@@ -79,7 +84,7 @@ theorem constant_small_bound (p : Params) (hp : valid p) :
   have hcover : ∀ c : Mask, (if c ∈ event .t1 .zero then (1 : ℝ) else 0) ≤
       1 - (mutations c : ℝ) + (mutations c : ℝ) * ((mutations c : ℝ) - 1) := by
     intro c
-    fin_cases c <;> norm_num [event, mutations, bit, Nat.testBit, Fin.sum_univ_succ]
+    fin_cases c <;> norm_num [event, mutations_explicit, bit, Nat.testBit, Fin.sum_univ_succ]
   have h := expect_mono p (valid_unit hp) hcover
   rw [expect_add, expect_sub, expect_one, expect_count, expect_second] at h
   have hs : 0 ≤ ∑ i : Fin 5, p i ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -98,7 +103,7 @@ theorem single_site_bound (χ : Character) (hχ : χ = .f ∨ χ = .s1 ∨ χ = 
       (if bit c (singleEdge χ) then 1 else 0) +
         (mutations c : ℝ) * ((mutations c : ℝ) - 1) := by
     rcases hχ with rfl | rfl | rfl <;> intro c <;> fin_cases c <;>
-      norm_num [event, mutations, singleEdge, bit, Nat.testBit, Fin.sum_univ_succ]
+      norm_num [event, mutations_explicit, singleEdge, bit, Nat.testBit, Fin.sum_univ_succ]
   have h := expect_mono p (valid_unit hp) hcover
   rw [expect_add, expect_bit, expect_second] at h
   have hs : 0 ≤ ∑ i : Fin 5, p i ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -178,7 +183,7 @@ theorem witness_valid (m N : ℕ) (hN : 0 < N)
   have hN' : 0 < (N : ℝ) := by exact_mod_cast hN
   have hm : 0 ≤ (m : ℝ) / N := by positivity
   intro i
-  fin_cases i <;> simp [witnessParams] <;> constructor <;> nlinarith
+  fin_cases i <;> simp [witnessParams, mul_div_assoc] <;> constructor <;> nlinarith
 
 theorem witness_likelihood (m N : ℕ) :
     likelihood .t2 m N (witnessParams m N) = lowerWitness m N := by

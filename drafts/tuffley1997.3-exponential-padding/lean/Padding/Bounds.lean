@@ -14,10 +14,11 @@ private theorem five_product_le (a b c d e : ℝ)
   have h := Real.geom_mean_le_arith_mean Finset.univ
     (fun _ : Fin 5 => (1 : ℝ)) v (by intro i _; norm_num) (by norm_num) hv
   have hp : 0 ≤ a*b*c*d*e := by positivity
-  have h' : (a*b*c*d*e) ^ ((5 : ℝ)⁻¹) ≤ (a+b+c+d+e)/5 := by
-    simpa [v, Fin.sum_univ_succ, Fin.prod_univ_succ, Real.rpow_one] using h
+  have h' : (a*b*c*d*e) ^ (((5 : ℕ) : ℝ)⁻¹) ≤ (a+b+c+d+e)/5 := by
+    simpa [v, Fin.sum_univ_succ, Fin.prod_univ_succ, Real.rpow_one, mul_assoc, add_assoc] using h
   have h5 := pow_le_pow_left₀ (Real.rpow_nonneg hp _) h' 5
-  simpa only [Real.rpow_inv_natCast_pow hp (show (5 : ℕ) ≠ 0 by decide)] using h5
+  rw [Real.rpow_inv_natCast_pow hp (show (5 : ℕ) ≠ 0 by decide)] at h5
+  exact h5
 
 /-- The exact sharp degree-five bound for one block on the MP topology. -/
 theorem homogeneous_bound (a b c d e : ℝ)
@@ -186,17 +187,17 @@ theorem likelihood_small (m N : ℕ) (hN : 0 < N) (p : Params) (hp : valid p)
 
 theorem likelihood_large (m N : ℕ) (p : Params) (hp : valid p)
     (hlarge : 1/1000 ≤ total p) : likelihood .t1 m N p ≤ largeUpper m N := by
-  have hf := site_bounds .t1 .f p hp
-  have hg := site_bounds .t1 .g p hp
-  have hs1 := site_bounds .t1 .s1 p hp
-  have hs2 := site_bounds .t1 .s2 p hp
+  obtain ⟨hf0, hf1⟩ := site_bounds .t1 .f p hp
+  obtain ⟨hg0, hg1⟩ := site_bounds .t1 .g p hp
+  obtain ⟨hs10, hs11⟩ := site_bounds .t1 .s1 p hp
+  obtain ⟨hs20, hs21⟩ := site_bounds .t1 .s2 p hp
   have h0 := site_bounds .t1 .zero p hp
   have hconst := constant_global_bound p hp
   have hconst' : site .t1 .zero p ≤ (4999/5000 : ℝ) := by linarith
   have hnonconstant : site .t1 .f p^(m+1) * site .t1 .g p^m *
       site .t1 .s1 p^m * site .t1 .s2 p^m ≤ 1 := by
     calc
-      _ ≤ (1:ℝ)^(m+1)*1^m*1^m*1^m := by gcongr
+      _ ≤ (1:ℝ)^(m+1)*1^m*1^m*1^m := by gcongr <;> positivity
       _ = 1 := by norm_num
   have h := mul_le_mul_of_nonneg_right hnonconstant (pow_nonneg h0.1 N)
   have hpow := pow_le_pow_left₀ h0.1 hconst' N

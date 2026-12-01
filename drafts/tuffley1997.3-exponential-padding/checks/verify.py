@@ -151,8 +151,7 @@ def source_audit():
     assert not re.search(r"\b(sorry|admit|axiom)\b", solution)
     subprocess.run(["python", str(LEAN / "scripts/sync_challenge_defs.py"), "--check"], check=True)
     subprocess.run(["python", str(LEAN / "scripts/check_statements.py")], check=True)
-    return {"proof_holes_in_library_or_solution": 0, "lean_compiled": False,
-            "kernel_verification_claimed": False}
+    return {"proof_holes_in_library_or_solution": 0, "script_invokes_lean": False}
 
 
 if __name__ == "__main__":

@@ -99,4 +99,16 @@ Any bound valid for all binary alignments is necessarily a `FamilyThreshold`. -/
 def FamilyThreshold (B : ℕ → ℕ) : Prop :=
   ∀ m N : ℕ, B (4*m+1) ≤ N → RecoversMP m N
 
+noncomputable def largeUpper (_m N : ℕ) : ℝ := (4999 / 5000 : ℝ) ^ N
+
+noncomputable def smallUpper (m N : ℕ) : ℝ :=
+  (4 / 3125 : ℝ) ^ m * (201 / 200 : ℝ) ^ (5 * m + 1) *
+    (((5 * m + 1 : ℕ) : ℝ) / ((999 / 1000 : ℝ) * (N : ℝ))) ^ (5 * m + 1) *
+    Real.exp (-((5 * m + 1 : ℕ) : ℝ))
+
+noncomputable def lowerWitness (m N : ℕ) : ℝ :=
+  4 * (16 : ℝ) ^ m * ((m : ℝ) / (N : ℝ)) ^ (5 * m + 2) *
+    (1 - 2 * (m : ℝ) / (N : ℝ)) ^ (2 * N + 4 * m) *
+    (1 - (m : ℝ) / (N : ℝ)) ^ (N + 3 * m + 1)
+
 end Padding

@@ -1,7 +1,6 @@
 import Padding.Main
 
-/- The specification statements are repeated verbatim and proved from the library.
-Source-audited draft; compilation has not been requested or performed. -/
+/- The specification statements are repeated verbatim and proved from the library. -/
 
 namespace PaddingChallenge
 open Padding

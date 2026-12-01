@@ -1,27 +1,14 @@
-import Mathlib
+import Padding.Defs
 
 /-!
 Explicit scalar comparison for the constant-site padding counterexample.
 This module is independent of the quartet likelihood calculations.  All estimates
 are finite inequalities: no asymptotic approximation is assumed.
-Draft source audit only; Lean compilation has not been run.
 -/
 
 namespace Padding
 
 open Filter
-
-noncomputable def largeUpper (_m N : ℕ) : ℝ := (4999 / 5000 : ℝ) ^ N
-
-noncomputable def smallUpper (m N : ℕ) : ℝ :=
-  (4 / 3125 : ℝ) ^ m * (201 / 200 : ℝ) ^ (5 * m + 1) *
-    (((5 * m + 1 : ℕ) : ℝ) / ((999 / 1000 : ℝ) * (N : ℝ))) ^ (5 * m + 1) *
-    Real.exp (-((5 * m + 1 : ℕ) : ℝ))
-
-noncomputable def lowerWitness (m N : ℕ) : ℝ :=
-  4 * (16 : ℝ) ^ m * ((m : ℝ) / (N : ℝ)) ^ (5 * m + 2) *
-    (1 - 2 * (m : ℝ) / (N : ℝ)) ^ (2 * N + 4 * m) *
-    (1 - (m : ℝ) / (N : ℝ)) ^ (N + 3 * m + 1)
 
 theorem power_padding_bound (m : ℕ) (hm : 100 ≤ m) :
     40000 * m ^ 2 ≤ 2 ^ m := by
@@ -66,7 +53,9 @@ theorem lowerWitness_pos (m N : ℕ) (hm : 1 ≤ m) (hN : 0 < N)
   have hm' : 0 < (m : ℝ) := by exact_mod_cast (show 0 < m by omega)
   have hN' : 0 < (N : ℝ) := by exact_mod_cast hN
   have h1 : 0 < 1 - (m : ℝ) / (N : ℝ) := by linarith
-  have h2 : 0 < 1 - 2 * (m : ℝ) / (N : ℝ) := by linarith
+  have h2 : 0 < 1 - 2 * (m : ℝ) / (N : ℝ) := by
+    rw [mul_div_assoc]
+    linarith
   unfold lowerWitness
   positivity
 
@@ -176,9 +165,11 @@ theorem log_smallUpper_bound (m N : ℕ) (hm : 1 ≤ m) (hN : 0 < N) :
     rw [Real.log_mul (by positivity) (by positivity)]
     rw [Real.log_mul (by positivity) (by positivity)]
     simp only [Real.log_pow, Real.log_exp]
-    rw [Real.log_div (by norm_num) (by norm_num)]
-    rw [Real.log_div (by positivity) (by positivity),
-      Real.log_mul (by norm_num) hN0.ne', log_3125]
+    rw [Real.log_div (show (4 : ℝ) ≠ 0 by norm_num) (show (3125 : ℝ) ≠ 0 by norm_num),
+      Real.log_div (show (201 : ℝ) ≠ 0 by norm_num) (show (200 : ℝ) ≠ 0 by norm_num),
+      Real.log_div (show ((5 * m + 1 : ℕ) : ℝ) ≠ 0 by positivity)
+        (show (999 / 1000 : ℝ) * (N : ℝ) ≠ 0 by positivity),
+      Real.log_mul (show (999 / 1000 : ℝ) ≠ 0 by norm_num) hN0.ne', log_3125]
     push_cast
     dsimp [k]
     ring
@@ -222,7 +213,8 @@ theorem scalar_separation (m : ℕ) (hm : 100 ≤ m) :
   have hupper := log_smallUpper_bound m N hm1 hN
   have hmul2 := mul_le_mul_of_nonneg_left hlog2lo hm0.le
   have hsmall : Real.log (smallUpper m N) < Real.log (lowerWitness m N) := by
-    rw [log_four, log_sixteen, hlogN] at hupper hlower
+    rw [log_four, hlogN] at hupper
+    rw [log_four, log_sixteen, hlogN] at hlower
     nlinarith
   have hlarge := log_largeUpper_bound m N
   have hlogNhi : Real.log (N : ℝ) ≤ m := by

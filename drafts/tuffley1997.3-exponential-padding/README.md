@@ -6,7 +6,7 @@ Question: [`tuffley1997.3`](../../questions.tsv), Tuffley and Steel (1997), Sect
 
 **Scope.** This resolves the polynomial *uniform eventual threshold* formulation negatively. It does not prove that every smaller padding count fails, or exclude a rule selecting a specially chosen successful polynomial count without an eventual guarantee. The catalogue's broader question should retain that distinction. Likelihood hardness was already proved by Roch and others; this package does not claim a new hardness proof.
 
-**Verification status.** Mathematical and Lean source audits, exact independent finite computations, and paper/statement comparison are complete. **Lean has not been compiled or kernel checked**, as requested. The project and Solution contain no `sorry`, `admit`, or added `axiom`; the independent Challenge has nine deliberate benchmark targets. This is a verified-at-source draft, not a claim of machine-checked proof. Palomar files are packaged, but Comparator and Palomar submission have not been run.
+**Verification status.** The pinned Lean build and sandboxed Comparator with NanoDa passed for all nine original targets. The axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`. Only the Challenge has intentional placeholders. The independent finite checks reproduced their recorded results.
 
 ## Main theorem
 
@@ -24,7 +24,7 @@ At `N = 2^m`, put `t = m/N`. The admissible competitor on `T2` is
 p* = (2t, 2t, 0, 0, t).
 ```
 
-For every admissible `p` on `T1`, the draft proves
+For every admissible `p` on `T1`, the theorem proves
 
 ```
 likelihood(T1, m, N, p) < likelihood(T2, m, N, p*).
@@ -100,9 +100,17 @@ python checks/verify.py
 
 The checker verifies all 480 topology/character/mask acceptance decisions, 15 independent pruning polynomial identities, 32 exact Bernstein coefficients, parsimony scores, moment identities, the explicit witness, and the algebra behind the sharp homogeneous bound. It also checks the scalar inequalities at `m = 100, 101, 128, 256, 1000`; these samples support the all-`m` proof but do not replace it. At `m=100`, the competing log likelihood exceeds the small-parameter log envelope by approximately `70.6957`.
 
-It checks identical model/scalar definition copies and all nine identical library/Challenge/Solution target statements. It scans proof files for placeholders and added axioms. These are source checks, not elaboration or kernel verification.
+The source checks confirm that the Challenge imports the shared model and scalar definitions and that all nine original library, Challenge, and Solution signatures match.
 
-The pinned project follows the reference layout: Lean and Mathlib `v4.37.0-rc1`, with the reference's immutable dependency manifest. A future validation run may use the Lake project and `lean/scripts/Audit.lean`; no such run was performed here. The comparator permits only `propext`, `Quot.sound`, and `Classical.choice`. The inferred transitive axiom list remains unverified until Lean is run.
+The project pins Lean and Mathlib to `v4.37.0-rc1`. Reproduce the verification with these commands.
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/Padding/comparator.json
+```
 
 ## Sources and remaining questions
 
@@ -111,7 +119,7 @@ The pinned project follows the reference layout: Lean and Mathlib `v4.37.0-rc1`,
 - Roch (2007), [thesis, Chapter 3](https://people.math.wisc.edu/~roch/research_files/thesis.pdf): explicit explanation of exponential exact-recovery padding versus polynomial approximate padding.
 - Scotland and Steel (2015), [doi:10.1093/sysbio/syv008](https://doi.org/10.1093/sysbio/syv008), p. 498: common-mechanism and sufficiently-large-constant-proportion interpretation.
 
-The sharp exponential rate of the eventual threshold, the behavior at smaller padding counts, and possible nonmonotonicity are not settled here. The draft should receive independent human review and later kernel verification before being represented as a completed formal proof.
+The sharp exponential rate of the eventual threshold, the behavior at smaller padding counts, and possible nonmonotonicity are not settled here.
 
 ## Attribution
 

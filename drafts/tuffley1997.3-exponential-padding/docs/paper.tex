@@ -16,7 +16,7 @@
 \begin{document}
 \maketitle
 \begin{center}\small Research draft generated with OpenAI Codex, GPT-6 Astra Pro.\\
-Lean source audit only; no compilation or kernel verification.\end{center}
+The pinned Lean build and sandboxed Comparator with NanoDa passed.\end{center}
 \begin{abstract}
 Tuffley and Steel showed that sufficiently many constant sites force common-mechanism maximum likelihood to select a maximum parsimony tree. We give an explicit exponential obstruction to a polynomial uniform eventual threshold. On four taxa, let an alignment contain $m+1$ copies of $1100$ and $m$ copies each of $1010$, $1000$, and $0100$. Its unique maximum parsimony quartet is $12\mid34$. For every integer $m\ge100$, after adding $2^m$ constant sites, one explicit parameter vector on $13\mid24$ has greater likelihood than every parameter vector on $12\mid34$. Thus any uniform eventual sufficient padding threshold at original length $4m+1$ exceeds $2^m$, already with four taxa. The proof uses exact finite edge-flip probabilities, a sharp degree-five inequality, and explicit likelihood bounds. It does not assert that every smaller padding count fails, or rule out a specially chosen polynomial count that succeeds without an eventual guarantee.
 \end{abstract}
@@ -77,7 +77,7 @@ The uniform root makes the ordinary probability of the specified labelled patter
 \]
 This is a sum over histories, not maximization over internal states. All sites use the same $p$. The score of a character is $\min_{b\in E_T(\chi)}\sum_i b_i$, the usual minimum number of edge changes.
 
-The following table lists the events, with mask number $\sum_i2^{i-1}b_i$. It can be checked directly from the preceding edge process. The Lean draft proves agreement with the process for every topology, character, and mask by finite decision.
+The following table lists the events, with mask number $\sum_i2^{i-1}b_i$. It can be checked directly from the preceding edge process. Lean verifies agreement with the process for every topology, character, and mask by finite decision.
 \begin{center}
 \begin{tabular}{c@{\quad}ccc}
 \toprule
@@ -262,9 +262,9 @@ This is an obstruction with four taxa, one common mechanism, and a parsimony gap
 
 The threshold bound is $2^{(L-1)/4}$ at $L=4m+1$. Its exponential base is not asserted to be sharp. Whether smaller, specially chosen counts can ensure exact recovery under different quantifiers remains separate: failure at one large count alone does not establish failure at every smaller count. Neither a monotonicity theorem in the number of constants nor such a stronger conclusion is assumed here. The known likelihood hardness results \cite{Roch06} remain independent background.
 
-The supplied Lean project encodes the actual edge-flip process and finite event sets, not an abstract interface that assumes the required likelihood inequalities. Its library and Solution contain no proof placeholders or added axioms. The independent Challenge imports only Mathlib and duplicates the model and scalar definitions verbatim. Its nine intentional benchmark holes are the requested targets. Textual checks compare the Challenge, Solution, and library statements, while an independent Python/SymPy checker verifies the finite identities against direct pruning and evaluates the scalar envelopes at several sizes.
+The supplied Lean project encodes the actual edge-flip process and finite event sets, not an abstract interface that assumes the required likelihood inequalities. Its library and Solution contain no proof placeholders or added axioms. The independent Challenge imports the shared definition-only module and contains nine intentional theorem holes. Textual checks compare the Challenge, Solution, and library statements, while an independent Python/SymPy checker verifies the finite identities against direct pruning and evaluates the scalar envelopes at several sizes.
 
-\textbf{Verification limit.} The Lean files are a source-audited proof draft. They have not been compiled, elaborated, checked by Lean's kernel, or run through Palomar Comparator. No kernel verification or external review is claimed. The explicit mathematics and the independent checks are the evidence presently supplied. Palomar metadata and a comparator configuration are included for a subsequent validation and submission run.
+\textbf{Verification.} The pinned Lean build and sandboxed Comparator passed. NanoDa and Lean’s default kernel checked all nine targets. The axiom audits found only \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
 
 \begin{center}\small
 \begin{tabular}{p{0.27\textwidth}p{0.63\textwidth}}
