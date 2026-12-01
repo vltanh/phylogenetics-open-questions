@@ -61,6 +61,8 @@ end SplitDiversity
 -- END SHARED DEFINITIONS
 
 namespace SplitDiversityChallenge
+open Finset
+open scoped Classical
 open SplitDiversity
 
 /-- Anchored split diversity equals a coverage score. -/
