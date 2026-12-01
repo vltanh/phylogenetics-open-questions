@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,amsmath,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\title{When is the Dollo limit exact in Cavender's parsimony calibration?}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cavender asked when the infimum confidence level of his 1981 asymmetric quartet test equals its Poisson limit. For a positive number $M$ of observable characters and integer cutoff $r\geq0$, equality holds exactly when $3r\geq M$. Below this threshold a single finite binomial CDF gives the answer. The general fixed-mean monotonicity follows from Anderson and Samuels (1967). We give a direct proof for Cavender's lattice, identify the finite minimizer for both his displayed expression and the underlying floor-based model, and quantify the approach to the Poisson boundary. The two finite minimizers differ because the display and the floor model have different parameter ranges.
+\end{abstract}
+
+\section{Which confidence level is being minimized?}
+Cavender's third quartet model has a common equilibrium state probability $\pi$ and independent characters. At his worst-case edge configuration the rejection count has distribution $\Bin(n,\sigma)$, where $\sigma=\pi(1-\pi)\in(0,1/4]$. The count rejects above a prescribed integer threshold $r$. With constant patterns 0 and 15 unobservable he estimates the total number $n$ of characters from the observed count $M=N'>0$. Equations (3) and (4) in the original use $n=\lfloor M/(3\sigma)\rfloor$ and the confidence level $P\{\Bin(n,\sigma)\leq r\}$ \cite[pp.~225--226]{cav}. We analyze this plug-in calibration; conditioning the sampling distribution on an observed number of retained characters would be a different procedure.
+
+Set $\lambda=M/3$, let $B_n(r;p)=P\{\Bin(n,p)\leq r\}$, $F_n=B_n(r;\lambda/n)$ and $P_r=P\{\Pois(\lambda)\leq r\}$. Cavender's printed formula (5) takes the infimum of $F_n$ over integers $n>M$. His (7) is $P_r$. Thus the quantity in these displays is $1-\alpha$, and the worst-case rejection probability is its complement. The alternatives considered here are
+\[
+ L_{\rm print}=\inf_{n>M}F_n,\qquad
+ L_{\rm floor}=\inf_{0<\sigma\leq1/4} B_{\lfloor\lambda/\sigma\rfloor}(r;\sigma).
+\]
+If $4\lambda$ is nonintegral, the smallest feasible floor cell truncates at $\sigma=1/4$. Values $\sigma=\lambda/n$ lie in the parameter domain exactly when $n\geq n_*=\lceil4\lambda\rceil$. The proof below handles that cell as well as the full cells.
+
+\begin{theorem}\label{main}
+For every integer $M\geq1$ and $r\geq0$,
+\[
+\begin{array}{c|cc}
+ &3r<M&3r\geq M\\ \hline
+ L_{\rm print}&F_{M+1}<P_r&P_r\\
+ L_{\rm floor}&F_{n_*}<P_r&P_r .
+\end{array}
+\]
+Below the threshold the first full floor cell minimizes, with $\sigma=\lambda/n_*$. On and above the threshold the Poisson infimum is attained only in the limit $n\to\infty$, equivalently $\sigma\to0$ in the floor model.
+\end{theorem}
+
+\section{Adjacent binomial CDFs}
+Anderson and Samuels' Theorems 2.1 and 2.3 give the fixed-mean CDF order, including a sufficient bound at the integer just below the mean \cite{as}. On Cavender's lattice $r<\lambda$ implies $\lambda-r\geq1/3$, while $\lambda/(n+1)<1/3$ for all $n>M$. Thus their order resolves that intermediate integer on the full domain in (5). Pinelis also treats monotonicity in the Poisson approximation \cite{pin}. Here is a proof adapted to this application.
+
+Write $b_n(r;p)$ for the binomial point probability, zero outside $0,\dots,n$. For $n$ independent coins of bias $p(q)=p_0-cq/n$ and an additional independent coin of bias $q$, let $G(q)$ be the probability of at most $r$ successes. For interior $0<p<1$,
+\begin{align}
+G'(q)&=[c(1-q)-(1-p)]b_{n-1}(r;p)
+       +[cq-p]b_{n-1}(r-1;p).\label{deriv}
+\end{align}
+Indeed $G=(1-q)B_n(r;p)+qB_n(r-1;p)$, with $B_n(-1;p)=0$. Differentiating the binomial sum gives $\partial_p B_n(r;p)=-n b_{n-1}(r;p)$ by cancellation of adjacent terms. The direct $q$ derivative contributes $-b_n(r;p)$. Pascal's recurrence yields \eqref{deriv}.
+
+Take $p_0=\lambda/n$ and $c=1$. As $q$ goes from $0$ to $h=\lambda/(n+1)$, $G$ interpolates between $F_n$ and $F_{n+1}$. For $0\leq r\leq n$, equation \eqref{deriv} simplifies to
+\[
+ G'(q)=(p-q)b_n(r;p)\frac{\lambda-q-r}{np(1-p)} .
+\]
+For $r>n$ the adjacent CDFs are both one. On the interior $0<q<h$ all factors besides $\lambda-q-r$ are positive. If $r<\lambda$, this last factor is positive throughout for $n>M$, since $h<1/3$. If $r\geq\lambda$, it is negative. Therefore $F_n$ increases strictly toward $P_r$ below the threshold. Above and at the threshold it is nonincreasing, with strict decrease once $n\geq r$. Termwise convergence of the fixed finite binomial sum gives $\lim_n F_n=P_r$. This proves the printed row of Theorem~\ref{main}, including nonattainment in the Poisson regime.
+
+\section{The capped floor cell}
+On the cell $\lfloor\lambda/\sigma\rfloor=n$, $\lambda/(n+1)<\sigma\leq\lambda/n$, subject to $\sigma\leq1/4$. The binomial CDF decreases weakly in its probability, so the largest feasible $\sigma$ minimizes it. The full cells begin at $n_*\geq M+1$. It remains to compare the capped cell when $4\lambda=m+\delta$ with $m=\lfloor4\lambda\rfloor$ and $\delta\in\{1/3,2/3\}$.
+\begin{theorem}\label{cap}
+With $\delta$ as above and $p_*=\lambda/(m+1)$,
+\[
+ B_{m+1}(r;p_*)\leq B_m(r;1/4)\qquad(r\geq0).
+\]
+The inequality is strict for $r\leq m$.
+\end{theorem}
+\begin{proof}
+Apply \eqref{deriv} with $n=m$, $p_0=1/4$ and $c=m(1-\delta)/(m+\delta)<2/3$. Then $p(p_*)=p_*$, and $0\leq q\leq p(q)\leq1/4$ for $0\leq q\leq p_*$. Both coefficients in \eqref{deriv} are strictly negative on the open interval since $c<2/3<1-p$ and $cq<p$. For $0\leq r\leq m$ at least one of the two binomial masses is positive. The endpoint comparison follows; both CDFs equal one for $r>m$.
+\end{proof}
+Combining this with the full-cell order proves the floor row of Theorem~\ref{main}. If $3\mid M$ there is no truncated cell. At $M=0$ the original floor expression for positive $\sigma$ yields $n=0$, so both confidence levels are trivially one for every $r\geq0$.
+
+\section{Distance from the limiting confidence level}
+\begin{theorem}\label{rate}
+For fixed $\lambda=M/3>0$ and $r\geq0$, put $p_r=e^{-\lambda}\lambda^r/r!$. Then
+\[
+ F_n-P_r=\frac{\lambda(r-\lambda)p_r}{2n}+O(n^{-2}).
+\]
+At the boundary $r=\lambda$ the first term cancels and
+\[
+ F_n-P_r=\frac{\lambda^2p_r}{12n^2}+O(n^{-3}).
+\]
+\end{theorem}
+\begin{proof}
+The binomial probability generating function is $(1+\lambda(z-1)/n)^n$. Expand its logarithm and exponentiate. The factors multiplying $e^{\lambda(z-1)}$ at orders $n^{-1}$ and $n^{-2}$ are
+\[
+ -\tfrac12\lambda^2(z-1)^2,\qquad
+ \tfrac13\lambda^3(z-1)^3+\tfrac18\lambda^4(z-1)^4.
+\]
+On any fixed circle $|z|=1/2$ the remainder is uniformly $O(n^{-3})$. Taking the $z^r$ coefficient after division by $1-z$ gives the CDF expansion with the same remainder order by Cauchy's formula. The first coefficient is $-\lambda^2(p_r-p_{r-1})/2$ using $p_j=0$ for $j<0$. At $r=\lambda$, the second and third backward differences of $p_r$ are $-p_r/\lambda$ and $-2p_r/\lambda^2$, by the Poisson recurrence, including $r=1,2$. The second coefficient becomes $\lambda^2p_r(1/3-1/4)$.
+\end{proof}
+Cavender's example $M=10,r=3$ gives $L_{\rm print}=0.5606687207$ at $n=11$, $L_{\rm floor}=0.5635495459$ at $n=14$ and $P_3=0.5729859919$. At the capped $n=13$, the CDF is $0.5842527151$. For $M=100,r=45$, the Poisson confidence is exact and its complementary size is $0.0215449217$. Consequently one finite binomial evaluation or one Poisson CDF suffices to calibrate the requested test.
+
+\begin{thebibliography}{9}
+\bibitem{cav} J.~A. Cavender (1981). Tests of phylogenetic hypotheses under generalized models. \emph{Math. Biosci.} 54, 217--229. \href{https://doi.org/10.1016/0025-5564(81)90087-0}{DOI}.
+\bibitem{as} T.~W. Anderson and S.~M. Samuels (1967). Some inequalities among binomial and Poisson probabilities. \emph{Proc. Fifth Berkeley Symposium on Math. Statistics and Probability}, vol.~1, 1--12. \href{https://digicoll.lib.berkeley.edu/record/112999/files/math_s5_v1_article-01.pdf}{Primary paper}.
+\bibitem{pin} I. Pinelis (2020). Monotonicity properties of the Poisson approximation to the binomial distribution. \href{https://arxiv.org/abs/2008.01125}{Author preprint}.
+\end{thebibliography}
+\end{document}

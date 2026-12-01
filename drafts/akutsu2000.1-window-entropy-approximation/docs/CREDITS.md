@@ -1,0 +1,7 @@
+# Literature and provenance
+
+Akutsu, Arimura and Shimozono define the objective using positive background letter frequencies and empirical frequencies for each window column. The 2007 treatment explicitly asks for a constant-factor approximation and explains when the additive guarantee of Li, Ma and Wang yields a relative guarantee. Their PTAS and hardness results for other scoring functions are distinct. [Akutsu et al. (2000)](https://doi.org/10.1145/332306.332311) · [Akutsu et al. (2007), §§2 and 5–6](https://www.jstage.jst.go.jp/article/ipsjdc/3/0/3_0_174/_pdf) · [Li, Ma and Wang (2002)](https://doi.org/10.1006/jcss.2002.1823).
+
+Nesterov's positive semidefinite Grothendieck relaxation and its hyperplane rounding provide the 2/π fraction for a sign quadratic. We use classical Walsh orthogonality, an explicit affine representation of each row's options, and two scans to round a direction back to genuine windows. The proof bounds information multiplicatively even when the optimum is small. We searched original alignment-approximation papers, strong-consensus results, finite-alphabet information scoring, multiplicative entropy-approximation algorithms and positive semidefinite Grothendieck rounding, as well as the catalogue and all-state PRs. The factor depends on the number of distinct windows in unrestricted cases. [Nesterov (1998)](https://doi.org/10.1080/10556789808805690).
+
+The research agent wrote the argument, Python and uncompiled Lean draft. No human peer review or Lean verification is recorded.
