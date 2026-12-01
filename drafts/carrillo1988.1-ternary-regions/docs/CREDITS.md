@@ -1,0 +1,7 @@
+# Sources and provenance
+
+On page 1079 of their 1988 paper, Carrillo and Lipman ask for the extension of their pairwise projection bounds to other intermediate dimensions. Equations 2–3 of Konagurthu and Stuckey derive the general formula. Theorem 5.1 and Corollary 5.1 justify the associated incremental construction. Their experiments document its use. The catalogue's historical question therefore has a published answer. [Carrillo and Lipman (1988)](https://doi.org/10.1137/0148063) · [Konagurthu and Stuckey (2006)](https://doi.org/10.1089/cmb.2006.13.668).
+
+Creignou and Hébrard treated nonconstant satisfiability and classified Boolean constraint languages for polynomial-delay enumeration. Our reduction supplies the alignment-specific promises, the bijection with complete paths and their exact common cost. The binary-table comparison is detailed in the adjacent catalogue entry. We also examined the literature on triple lower bounds derived by fractional decomposition of pair costs, and searched prior catalogue submissions. [Creignou and Hébrard (1997)](https://www.numdam.org/item/ITA_1997__31_6_499_0/) · [Fractional alignment lower bounds (2007)](https://doi.org/10.1186/1471-2105-8-140) · [Pair-projection successor generator](https://github.com/vltanh/phylogenetics-open-questions/pull/551).
+
+The research agent prepared the mathematical argument, Python construction and Lean development. The formalization uses the ordinary Lean kernel with Mathlib. No human peer review or external-kernel comparison is recorded.
