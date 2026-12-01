@@ -28,7 +28,7 @@ def main():
     manifest = {
         "question_directory": ROOT.name,
         "project_directory": f"{ROOT.name}/lean",
-        "verification": "Source-reviewed proof drafts; Lean compilation, kernel, Comparator and NanoDa not run.",
+        "verification": "All 13 targets passed the pinned Lean build, enforcing axiom audit, and sandboxed default-kernel Comparator. NanoDa was disabled locally.",
         "submission": "Prepared only; no external submission made.",
         "files": [{"path": name, "bytes": len(data), "sha256": digest(data)}
                   for name, data in contents],
@@ -52,7 +52,6 @@ def main():
         for name, data in contents:
             assert z.read(f"{ROOT.name}/{name}") == data
     print(f"Prepared {archive.relative_to(ROOT)}: {len(contents)} files; hashes and ZIP integrity checked.")
-    print("No external submission or Lean verification was performed.")
 
 
 if __name__ == "__main__":

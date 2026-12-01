@@ -34,7 +34,10 @@ theorem decode_local (t : Tree) (a : Label) (c : Code t a) :
   | leaf => trivial
   | fork l r ihl ihr =>
       rcases c with ⟨p, cl, cr⟩
-      exact ⟨by simpa only [top_decode] using p.2, ihl _ cl, ihr _ cr⟩
+      refine ⟨?_, ihl _ cl, ihr _ cr⟩
+      change Compatible a (top l (decode l p.1.1 cl)) (top r (decode r p.1.2 cr))
+      rw [top_decode, top_decode]
+      exact p.2
 
 def encode : (t : Tree) → (x : Raw t) → Local t x → Code t (top t x)
   | .leaf, _, _ => PUnit.unit
@@ -44,11 +47,13 @@ def encode : (t : Tree) → (x : Raw t) → Local t x → Code t (top t x)
 
 theorem decode_encode (t : Tree) (x : Raw t) (hx : Local t x) :
     decode t (top t x) (encode t x hx) = x := by
-  induction t generalizing x with
+  induction t with
   | leaf => rfl
   | fork l r ihl ihr =>
       rcases x with ⟨a, xl, xr⟩
-      simp only [encode, decode, top, ihl xl hx.2.1, ihr xr hx.2.2]
+      change (a, decode l (top l xl) (encode l xl hx.2.1),
+        decode r (top r xr) (encode r xr hx.2.2)) = (a, xl, xr)
+      rw [ihl xl hx.2.1, ihr xr hx.2.2]
 
 theorem decode_injective (t : Tree) :
     Function.Injective (fun c : Σ a, Code t a => decode t c.1 c.2) := by
@@ -61,10 +66,10 @@ theorem decode_injective (t : Tree) :
       rintro ⟨a, ⟨⟨⟨b, c⟩, hp⟩, xl, xr⟩⟩
         ⟨a', ⟨⟨⟨b', c'⟩, hp'⟩, yl, yr⟩⟩ h
       have ha : a = a' := congrArg Prod.fst h
-      have hl : (⟨b, xl⟩ : Σ z, Code l z) = ⟨b', yl⟩ :=
-        ihl (congrArg (fun z => z.2.1) h)
-      have hr : (⟨c, xr⟩ : Σ z, Code r z) = ⟨c', yr⟩ :=
-        ihr (congrArg (fun z => z.2.2) h)
+      have hl : (⟨b, xl⟩ : Σ stem, Code l stem) = ⟨b', yl⟩ :=
+        ihl (congrArg (fun decoded => decoded.2.1) h)
+      have hr : (⟨c, xr⟩ : Σ stem, Code r stem) = ⟨c', yr⟩ :=
+        ihr (congrArg (fun decoded => decoded.2.2) h)
       cases ha
       cases hl
       cases hr
@@ -92,7 +97,8 @@ theorem sum_labels (f : Label → ℕ) :
   simp [hu, add_assoc]
 
 @[simp] theorem rootCount_leaf (a : Label) : rootCount .leaf a = 1 := by
-  simp [rootCount, Code]
+  change Fintype.card PUnit = 1
+  exact Fintype.card_unique
 
 theorem rootCount_fork (l r : Tree) (a : Label) :
     rootCount (.fork l r) a =

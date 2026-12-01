@@ -4,7 +4,7 @@
 
 `sturmfels2005.4`: determine the set of consistent Kimura two-parameter
 edge labelings of a binary tree. The original source also asks for the counting
-analogue of the Fibonacci numbers. This package proposes a complete answer for
+analogue of the Fibonacci numbers. This package gives a complete answer for
 every binary tree, together with exact fibre multiplicities and reference
 indexing algorithms.
 
@@ -31,10 +31,20 @@ automorphisms. Counts refer to labelings on the fixed tree's edges.
 - The current [Macaulay2 `phyloToricLinears` documentation](https://macaulay2.com/doc/Macaulay2-1.25.05/share/doc/Macaulay2/PhylogeneticTrees/html/_phylo__Toric__Linears.html)
   describes computing linear coordinate equivalences. This package does not
   claim to invent the use of those equivalences in invariant computation.
-- Searches for K2P consistent-labeling counts, the source's Fibonacci question,
-  and the numerical sequence did not locate the closed count or the complete
-  fibre formula. Search date: 2026-11-29. Absence from those searches is not a
-  proof of novelty. The contribution remains a research draft awaiting review.
+- Clark and Richmond (2015, p. 27) give the same recurrence and radical formula
+  for nested convex topologies, indexed by [OEIS A007052](https://oeis.org/A007052).
+  The contribution here is identifying this sequence with the K2P image and
+  proving the lift-fibre counts. [Clark and Richmond](https://doi.org/10.2140/involve.2015.8.25)
+- The Algebraic Phylogenetics database computes 10, 34, and 116 distinct
+  Fourier coordinates for the three-, four-, and five-leaf binary trees with
+  uniform root distribution. Each zero-sum assignment on all unrooted leaves
+  corresponds to an assignment on the ordinary leaves, with the distinguished
+  stem leaf supplying the unique state that makes the total zero.
+  [Three leaves](https://algebraicphylogenetics.org/details/3-0-0-0-0-0-0-K2P),
+  [four leaves](https://algebraicphylogenetics.org/details/4-0-0-0-0-1-0-K2P),
+  [five leaves](https://algebraicphylogenetics.org/details/5-0-0-0-0-2-0-K2P).
+- Searches through November 30, 2026 did not locate a published identification
+  of the all-tree K2P count with this sequence or a full lift-fibre formula.
 
 ## Formal correspondence
 
@@ -46,8 +56,8 @@ into the standalone Challenge. Counts are finite cardinalities of actual sets.
 raw locally consistent labelings before applying the count recurrence.
 `Fibres.lean` supplies equivalences decomposing actual leaf-input fibres.
 
-All numbered mathematical results of `docs/paper.tex` have matching full proof
-drafts. The graph-path picture is explanatory. The published Fourier change of
+All numbered mathematical results of `docs/paper.tex` have matching
+theorems verified in Lean. The graph-path picture is explanatory. The published Fourier change of
 coordinates is cited background. Python ranking and unranking are separately
 tested utilities, not formally verified code. No probabilistic tree-recovery
 guarantee or new nonlinear-ideal generating theorem is claimed.
@@ -73,14 +83,12 @@ the general group, directed incidence conventions, and all-group fibre
 equivalences remain to be written and formally matched. It was recorded so that
 the complete K2P result is not delayed by a separate generalization.
 
-## Remaining gates
-
-1. Elaborate and kernel-check the supplied Lean source with the pinned versions.
-2. Execute the axiom audit, sandboxed Comparator, and NanoDa.
-3. Obtain independent human mathematical and novelty review.
-4. Develop the index-two generalization only with the actual group-label map
-   and matching formal proof; the transfer recurrence alone is insufficient.
-
 ## Review record
 
-The parent agent and an independent research agent checked the actual input map, root-edge convention, local completion, code-to-image bijections, fixed-total fibre decomposition, transfer multiplication, and radical formula against the paper. No mathematical or obvious source blocker was found. The parent reran the exact checks and package-signature check. This is source review, not Lean elaboration or kernel verification. All four final PDF pages were rendered and inspected; citations and cross-references resolve.
+Independent agent reviews checked the input map, root-edge convention, local
+completion, code-to-image bijections, fibre decomposition, transfer formula,
+and radical formula against the paper. The exact checks and package-signature
+check were rerun. All 13 paired targets passed the pinned Lean build and
+sandboxed Comparator with Lean's default kernel. The enforcing axiom audit
+covered 337 declarations. NanoDa was disabled in the local run. The rebuilt
+PDF was checked for clipping.

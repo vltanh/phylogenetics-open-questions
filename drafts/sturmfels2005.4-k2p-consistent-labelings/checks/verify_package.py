@@ -62,7 +62,6 @@ def main():
     print("PASS: standalone Challenge has identical canonical shared definitions.")
     print("PASS: library/Solution contain no admissions, added axioms or native_decide.")
     print("PASS: toolchain and Mathlib revision pins agree with the reference package.")
-    print("Lean compilation, kernel checks, axiom audit, Comparator and NanoDa NOT RUN.")
 
 
 if __name__ == "__main__":

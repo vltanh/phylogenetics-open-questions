@@ -23,18 +23,21 @@ theorem local_completion : ∀ (g : State) (b c : Label),
   cases t <;> rfl
 
 theorem induced_local (t : Tree) (u : LeafInput t) : Local t (induced t u) := by
-  induction t generalizing u with
+  induction t with
   | leaf => trivial
   | fork l r ihl ihr =>
-      exact ⟨by simpa only [top_induced] using
-        compatible_add (total l u.1) (total r u.2), ihl u.1, ihr u.2⟩
+      refine ⟨?_, ihl u.1, ihr u.2⟩
+      change Compatible (label (addState (total l u.1) (total r u.2)))
+        (top l (induced l u.1)) (top r (induced r u.2))
+      rw [top_induced, top_induced]
+      exact compatible_add (total l u.1) (total r u.2)
 
 /-- Every representative of the stem label can be realized. The conclusion
 specifies actual leaf-group inputs and their actual group sum. -/
 theorem realization_at_total (t : Tree) (x : Raw t) (g : State)
     (hx : Local t x) (hg : label g = top t x) :
     ∃ u : LeafInput t, total t u = g ∧ induced t u = x := by
-  induction t generalizing x g with
+  induction t generalizing g with
   | leaf => exact ⟨g, rfl, hg⟩
   | fork l r ihl ihr =>
       rcases x with ⟨a, xl, xr⟩
@@ -48,7 +51,7 @@ theorem realization_at_total (t : Tree) (x : Raw t) (g : State)
       refine ⟨(ul, ur), ?_, ?_⟩
       · simpa only [total, hul, hur] using hadd
       · simp only [induced, hul, hur, hadd, hil, hir]
-        exact congrArg (fun z => (z, xl, xr)) hg
+        exact congrArg (fun stem => (stem, xl, xr)) hg
 
 theorem local_iff_image (t : Tree) (x : Raw t) :
     Local t x ↔ ∃ u : LeafInput t, induced t u = x := by
@@ -62,9 +65,12 @@ theorem local_iff_image (t : Tree) (x : Raw t) :
 
 theorem input_card (t : Tree) : Fintype.card (LeafInput t) = 4 ^ t.leaves := by
   induction t with
-  | leaf => norm_num [LeafInput, Tree.leaves, State, Fintype.card_prod]
+  | leaf =>
+      change Fintype.card (Bool × Bool) = 4
+      norm_num [Fintype.card_prod]
   | fork l r ihl ihr =>
-      simpa only [LeafInput, Fintype.card_prod, Tree.leaves, ihl, ihr, pow_add]
+      change Fintype.card (LeafInput l × LeafInput r) = 4 ^ (l.leaves + r.leaves)
+      rw [Fintype.card_prod, ihl, ihr, pow_add]
 
 theorem local_star_balance : ∀ a b c : Label, Compatible a b c →
     starFlag b + starFlag c = 2 * joinFlag b c + starFlag a := by
@@ -72,7 +78,7 @@ theorem local_star_balance : ∀ a b c : Label, Compatible a b c →
 
 theorem leaf_stars_balance (t : Tree) (x : Raw t) (hx : Local t x) :
     leafStars t x = 2 * joins t x + starFlag (top t x) := by
-  induction t generalizing x with
+  induction t with
   | leaf => simp [leafStars, joins, top]
   | fork l r ihl ihr =>
       rcases x with ⟨a, xl, xr⟩
@@ -80,7 +86,8 @@ theorem leaf_stars_balance (t : Tree) (x : Raw t) (hx : Local t x) :
       have h := local_star_balance a (top l xl) (top r xr) hp
       have h₁ := ihl xl hl
       have h₂ := ihr xr hr
-      simp only [leafStars, joins, top]
+      change leafStars l xl + leafStars r xr =
+        2 * (joins l xl + joins r xr + joinFlag (top l xl) (top r xr)) + starFlag a
       omega
 
 end K2PLabelings

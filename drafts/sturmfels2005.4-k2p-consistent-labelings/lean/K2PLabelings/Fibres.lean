@@ -38,7 +38,9 @@ def fixedForkEquiv (l r : Tree) (a : Label) (xl : Raw l) (xr : Raw r)
     · change addState (total l ul.1) (total r ur.1) = g
       rw [ul.2.1, ur.2.1]
       exact e.2.2.2
-    · simp only [induced, ul.2.1, ur.2.1, e.2.2.2, hg, ul.2.2, ur.2.2]
+    · change (label (addState (total l ul.1) (total r ur.1)),
+        induced l ul.1, induced r ur.1) = (a, xl, xr)
+      rw [ul.2.1, ur.2.1, e.2.2.2, hg, ul.2.2, ur.2.2]
   left_inv _ := Subtype.ext rfl
   right_inv v := by
     rcases v with ⟨⟨⟨gl, gr⟩, he⟩, ⟨ul, hul, hil⟩, ⟨ur, hur, hir⟩⟩
@@ -50,25 +52,32 @@ theorem fixed_fibre_count (t : Tree) (x : Raw t) (g : State)
     (hx : Local t x) (hg : label g = top t x) :
     Fintype.card (FixedFibre t x g) = 2 ^ joins t x := by
   classical
-  induction t generalizing x g with
+  induction t generalizing g with
   | leaf =>
-      let e : FixedFibre .leaf x g ≃ PUnit := {
+      let e : FixedFibre .leaf x g ≃ PUnit.{1} := {
         toFun := fun _ => PUnit.unit
         invFun := fun _ => ⟨g, rfl, hg⟩
         left_inv := fun u => Subtype.ext u.2.1.symm
         right_inv := fun _ => rfl }
-      rw [Fintype.card_congr e]
-      simp [joins]
+      calc
+        _ = Fintype.card PUnit.{1} := Fintype.card_congr e
+        _ = 2 ^ joins .leaf x := by
+          change Fintype.card PUnit.{1} = 1
+          exact Fintype.card_unique
   | fork l r ihl ihr =>
       rcases x with ⟨a, xl, xr⟩
       rcases hx with ⟨hp, hl, hr⟩
       have hc : Compatible (label g) (top l xl) (top r xr) := by
         rw [hg]
         exact hp
-      rw [Fintype.card_congr (fixedForkEquiv l r a xl xr g hg), Fintype.card_sigma]
       calc
+        _ = Fintype.card (Σ e : Extensions g (top l xl) (top r xr),
+            FixedFibre l xl e.1.1 × FixedFibre r xr e.1.2) :=
+          @Fintype.card_congr _ _ (fixedFibreFintype (.fork l r) (a, xl, xr) g) _
+            (fixedForkEquiv l r a xl xr g hg)
         _ = ∑ e : Extensions g (top l xl) (top r xr),
             (2 ^ joins l xl) * (2 ^ joins r xr) := by
+          rw [Fintype.card_sigma]
           apply Finset.sum_congr rfl
           intro e _
           rw [Fintype.card_prod, ihl xl e.1.1 hl e.2.1, ihr xr e.1.2 hr e.2.2.1]
@@ -76,7 +85,9 @@ theorem fixed_fibre_count (t : Tree) (x : Raw t) (g : State)
             ((2 ^ joins l xl) * (2 ^ joins r xr)) := by simp
         _ = 2 ^ joins (.fork l r) (a, xl, xr) := by
           rw [extension_count g (top l xl) (top r xr) hc]
-          simp only [joins, pow_add]
+          change 2 ^ joinFlag (top l xl) (top r xr) * (2 ^ joins l xl * 2 ^ joins r xr) =
+            2 ^ (joins l xl + joins r xr + joinFlag (top l xl) (top r xr))
+          rw [pow_add, pow_add]
           ring
 
 def fibreEquivFixed (t : Tree) (x : Raw t) :

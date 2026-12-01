@@ -1,6 +1,6 @@
 # Consistent Kimura two-parameter labelings
 
-Proposed answer to catalogue question `sturmfels2005.4`, posed in Section 6.5 of
+Answer to catalogue question `sturmfels2005.4`, posed in Section 6.5 of
 [Sturmfels and Sullivant (2005)](https://arxiv.org/abs/q-bio/0402015).
 
 For **every binary tree with `n ≥ 2` unrooted leaves**, the number of distinct
@@ -12,7 +12,8 @@ N_n=\frac{(2+\sqrt2)^n+(2-\sqrt2)^n}{4}.
 
 It is independent of tree shape. The integer recurrence is `N₁ = 1`, `N₂ = 3`,
 `Nₙ₊₂ + 2Nₙ = 4Nₙ₊₁`. Counts for `n = 2,…,8` are
-**3, 10, 34, 116, 396, 1,352, 4,616**.
+**3, 10, 34, 116, 396, 1,352, 4,616**. The count is OEIS A007052, which
+Clark and Richmond derived for nested convex topologies. [Clark and Richmond (2015)](https://doi.org/10.2140/involve.2015.8.25)
 
 The statement uses the source's augmented-tree convention: a rooted tree with
 `m` ordinary leaves has an added root edge and `n = m + 1` unrooted leaves.
@@ -41,7 +42,7 @@ tree size; the numerical checks are corroboration.
 
 ## Deliverables
 
-- [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex), four pages.
+- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Lean definitions](lean/K2PLabelings/Defs.lean), with the actual leaf-input map.
 - [Local realizations](lean/K2PLabelings/Realization.lean),
   [cardinality proof](lean/K2PLabelings/Counting.lean), and
@@ -62,16 +63,11 @@ assumes its desired count as a hypothesis or defines the count by recurrence.
 
 ## Verification status
 
-**Source-reviewed, uncompiled Lean drafts.** Lean/Lake compilation, kernel
-verification, axiom-audit execution, Comparator, and NanoDa were not run, as
-allowed by the task. No successful formal verification or Palomar submission is
-claimed. All numbered mathematical statements in the paper have complete proof
-drafts and matching target declarations. There are no proof holes or added axioms
-in the library or Solution; the Challenge has 13 intentional target placeholders.
-
-The canonical definitions occur under the same namespace in the library and
-standalone Challenge, so custom inductive types are not silently replaced by
-different names. The Solution imports the proof library, not the Challenge.
+**Verified in Lean.** The pinned build, enforcing axiom audit, and sandboxed
+Comparator accepted all 13 theorem targets using Lean's default kernel. The
+library and Solution use only `propext`, `Quot.sound`, and `Classical.choice`.
+The standalone Challenge uses the same canonical definitions and has 13
+intentional theorem placeholders.
 
 Completed exact checks:
 
@@ -102,8 +98,7 @@ python3 checks/make_submission.py
 sha256sum -c submission/SHA256SUMS
 ```
 
-The following formal verification commands are provided for a future compatible
-environment; they have **not** been run for this draft:
+The pinned build and axiom audit can be reproduced from the Lean project:
 
 ```sh
 cd lean
@@ -111,14 +106,13 @@ lake exe cache get
 lake build
 python3 scripts/sync_challenge_defs.py --check
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/K2PLabelings/comparator.json
 ```
 
 Lean is pinned to `v4.37.0-rc1`; the manifest pins Mathlib to
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Comparator enables NanoDa and permits
-only `propext`, `Quot.sound`, and `Classical.choice`. The submission project path
-is `sturmfels2005.4-k2p-consistent-labelings/lean`. The package is prepared for
-submission review, not submitted or accepted.
+`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The local Comparator run used
+separate Challenge and Solution exports with NanoDa disabled. The submission
+configuration enables NanoDa. The prepared submission project path is
+`sturmfels2005.4-k2p-consistent-labelings/lean`.
 
 Rebuild the paper using a configured LaTeX installation:
 
