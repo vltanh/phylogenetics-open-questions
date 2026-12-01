@@ -37,4 +37,4 @@ The pinned build passed, and the audit checked 204 declarations against the thre
 
 The exhaustive check tests all 2,078 five-label four-point tables with off-diagonal entries in {-1, 0, 1}, over fifteen labelled 2-tree insertion schemes. It verifies 31,170 comparisons, including 17,205 with a strict inequality, and tests path overshoots through 64 labels.
 
-For Palomar select the project path `drafts/leclerc1995.3-greatest-completion/lean`, the comparator configuration `palomar/TwoTree/comparator.json` and the metadata `palomar/TwoTree/formalization.yaml`. [Registry metadata](lean/palomar/TwoTree/formalization.yaml) · [Credits](docs/CREDITS.md) · [Apache-2.0 license](lean/LICENSE)
+For Palomar the full question directory is the standalone source tree. Use `lean` for the project, `lean/palomar/TwoTree/comparator.json` for Comparator, and `lean/palomar/TwoTree/formalization.yaml` for metadata. [Registry metadata](lean/palomar/TwoTree/formalization.yaml) · [Credits](docs/CREDITS.md) · [Apache-2.0 license](LICENSE)
