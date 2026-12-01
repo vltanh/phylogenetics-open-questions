@@ -1,6 +1,6 @@
 # Complete clade-invariant ideals for two five-taxon species trees
 
-**Candidate resolution of [question `allman2011-clades.8`](https://doi.org/10.1016/j.jtbi.2011.08.006), for the explicit MSC probability tables.**
+**Claimed resolution of [question `allman2011-clades.8`](https://doi.org/10.1016/j.jtbi.2011.08.006) for the two five-taxon MSC models.**
 The original question asks for the full clade-probability ideals of the five-taxon
 caterpillar and pseudocaterpillar. The earlier draft settled the caterpillar and
 refuted its proposed quadratic generation. This revision completes the
@@ -63,12 +63,11 @@ New results lie in namespace `CladeIdeal.Pseudo`.
 
 ## Verification status
 
-**The new pseudocaterpillar Lean sources are mathematically and source-reviewed,
-uncompiled proof drafts.** No new Lean kernel check, executed axiom audit,
-Comparator run, or NanoDa acceptance is claimed. The earlier caterpillar
-verification remains documented in [PR #13](https://github.com/vltanh/phylogenetics-open-questions/pull/13).
-Its proof modules have not been changed here. Proof libraries and Solution contain
-no `sorry`, `admit`, or added axioms; intentional Challenge holes are separate.
+**All 13 targets passed the pinned Lean build, axiom audit, and local Comparator.**
+Local Comparator used the default Lean kernel with NanoDa disabled. The shipped
+configuration enables NanoDa. The proof library and Solution have no admissions.
+Their axiom audits report only `propext`, `Classical.choice`, and `Quot.sound`.
+The Challenge contains 13 intentional theorem holes.
 
 Two independent exact coalescent calculations check every probability table:
 rooted merger histories, and set partitions with a clade-event flag. The latter
@@ -80,8 +79,8 @@ rechecked the pseudocaterpillar table and cubic identity.
 
 The formal model is the **explicit rational polynomial table**. The standard
 continuous-time MSC interpretation is cited background and independently
-checked by the finite recursions; construction of the stochastic process is
-outside Lean. Degree upper bounds are exact symbolic checks of the displayed
+checked by the finite recursions. The manuscript extends the rational
+ideal generators to real coefficients by scalar extension. Degree upper bounds are exact symbolic checks of the displayed
 expressions. General branch-length identifiability for arbitrary species trees,
 unknown topology, and inference from noisy gene trees remain outside this result.
 
@@ -100,16 +99,14 @@ python3 checks/package.py --check
 theorem-free Lean table and manuscript table using rational arithmetic.
 The independent verifier uses a different coalescent recursion.
 
-The following Lean commands are supplied for later compilation and verification;
-they were **not run for this revision**. Lean and Mathlib are pinned to
-`v4.37.0-rc1`.
+To reproduce the Lean build and axiom audit, use Lean `v4.37.0-rc1`
+and the Mathlib revision in `lean/lake-manifest.json`.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/CladeIdeal/comparator.json
+lake env lean -j1 scripts/Audit.lean
 ```
 
 Run `pdflatex paper.tex` twice from `docs/` to build the manuscript.
@@ -124,8 +121,8 @@ archive hash. Rebuild with `python3 checks/package.py`.
 The project path is `lean/`. The independent Challenge imports only the two
 shared theorem-free definition contracts. The Solution proves exactly the same
 **13 target statements**; the metadata and Comparator configuration list them.
-The package is prepared for submission review. Submission and acceptance are
-not claimed, and compilation remains a required subsequent verification step.
+For a Comparator environment with NanoDa installed, use
+`lake comparator --config=palomar/CladeIdeal/comparator.json` from `lean/`.
 
 ## Provenance and license
 

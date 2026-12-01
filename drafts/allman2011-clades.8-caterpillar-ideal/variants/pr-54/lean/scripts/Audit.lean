@@ -10,7 +10,7 @@ public import CladeIdeal.PseudoKernel
 #print axioms CladeIdeal.normal_kernel_not_generated_by_quadratics
 #print axioms CladeIdeal.clade_kernel_not_generated_by_quadratics
 
--- New sources: this audit has not been executed in this batch.
+-- Pseudocaterpillar results
 #print axioms CladeIdeal.Pseudo.cladeParam_factor
 #print axioms CladeIdeal.Pseudo.coordinate_section
 #print axioms CladeIdeal.Pseudo.inverse_z

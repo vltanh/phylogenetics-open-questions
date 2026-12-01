@@ -14,8 +14,8 @@ automorphism. In the new coordinates, five quadratic and two quartic graph
 relations generate the complete ordinary ideal. All ten coordinate residuals
 have explicit membership certificates.
 
-The full argument is in Sections 6–7 of `docs/paper.pdf`, with source-reviewed
-uncompiled proofs in `lean/CladeIdeal/PseudoModel.lean` and `PseudoKernel.lean`.
+The full argument is in Sections 6–7 of `docs/paper.pdf`. The checked proofs
+are in `lean/CladeIdeal/PseudoModel.lean` and `PseudoKernel.lean`.
 The unchanged caterpillar proof from PR #13 and the new pseudocaterpillar
 proof together answer both explicit-table ideal questions.
 
@@ -46,5 +46,5 @@ primary sources; this is a novelty check, not a guarantee of priority.
 - Not established here: minimum generator degrees, a reduced Gröbner basis,
   global parameter identification for arbitrary species trees, or statistical
   performance with estimated/noisy gene trees.
-- Pending validation: Lean compilation, executed axiom audit, Comparator and
-  NanoDa on the new pseudocaterpillar modules. No external submission is made.
+- Lean verification passed the build, axiom audit, and local Comparator with
+  the default Lean kernel and NanoDa disabled.

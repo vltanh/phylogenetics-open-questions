@@ -16,7 +16,7 @@ set_option maxHeartbeats 8000000
 
 theorem graph_generator_vanishes (i : Fin 7) : graphParam (graphGenerators i) = 0 := by
   fin_cases i <;> simp [graphParam, graphGenerators, graphCoordinates] <;>
-    change (_ : P3) = _ <;> polynomial
+    change (_ : MvPolynomial (Fin 3) ℚ) = _ <;> polynomial
 
 /-- Seven equations generate the graph ideal after replacing coordinate g by z. -/
 theorem graph_kernel : RingHom.ker graphParam.toRingHom = graphIdeal := by
