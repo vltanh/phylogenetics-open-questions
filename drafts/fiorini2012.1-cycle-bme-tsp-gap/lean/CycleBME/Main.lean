@@ -113,7 +113,7 @@ theorem mass_nonneg {α : Type*} [DecidableEq α]
 /-- Disjoint clades have total probability at most one. -/
 theorem disjoint_clade_mass_bound {α : Type*} [DecidableEq α]
     (A : CladeSystem α) (F : Finset (Finset α))
-    (hd : F.Pairwise Disjoint) :
+    (hd : (F : Set (Finset α)).Pairwise Disjoint) :
     (∑ U ∈ F, A.mass U) ≤ 1 := by
   classical
   unfold CladeSystem.mass
@@ -206,13 +206,13 @@ theorem common_boundary_vertex {ι α ν : Type*}
     (I : Finset ι) (X : Finset α) (S : ι → Finset α) (B : ι → Finset ν)
     (hsub : ∀ i ∈ I, S i ⊆ X)
     (hne : ∀ i ∈ I, (B i).Nonempty)
-    (hinc : I.Pairwise (fun i j => Incompatible X (S i) (S j)))
+    (hinc : (I : Set ι).Pairwise (fun i j => Incompatible X (S i) (S j)))
     (hsep : ∀ i ∈ I, ∀ j ∈ I, Disjoint (B i) (B j) →
       ∃ L R : Finset α, X = L ∪ R ∧
         (Disjoint (S i) R ∨ R ⊆ S i) ∧
         (Disjoint (S j) L ∨ L ⊆ S j))
     (hhelly : (∀ i ∈ I, (B i).Nonempty) →
-      I.Pairwise (fun i j => ¬ Disjoint (B i) (B j)) →
+      (I : Set ι).Pairwise (fun i j => ¬ Disjoint (B i) (B j)) →
       ∃ v, ∀ i ∈ I, v ∈ B i) :
     ∃ v, ∀ i ∈ I, v ∈ B i := by
   apply hhelly hne
@@ -284,7 +284,7 @@ theorem no_nested_pair_mass_bound {α : Type*} [DecidableEq α]
   unfold pairMass
   apply Finset.sum_le_sum
   intro U hU
-  have hd : (B.nodes.filter (fun V => R U V)).Pairwise Disjoint := by
+  have hd : ((B.nodes.filter (fun V => R U V)) : Set (Finset α)).Pairwise Disjoint := by
     intro V hV V' hV' hne
     have hVn := (Finset.mem_filter.mp hV).1
     have hVn' := (Finset.mem_filter.mp hV').1
@@ -310,7 +310,7 @@ theorem pair_mass_bound {α : Type*} [DecidableEq α]
   unfold pairMass
   apply Finset.sum_le_sum
   intro U hU
-  have hd : (B.nodes.filter (fun V => R U V)).Pairwise Disjoint := by
+  have hd : ((B.nodes.filter (fun V => R U V)) : Set (Finset α)).Pairwise Disjoint := by
     intro V hV V' hV' hne
     exact second_clades_disjoint X A B R hi hU
       (Finset.mem_filter.mp hV).1 (Finset.mem_filter.mp hV').1
@@ -429,7 +429,8 @@ theorem cycle_ratio_tendsto (F : ℕ → ℝ)
   have hfirst := hh h le_rfl
   have hinv : Filter.Tendsto
       (fun n : ℕ => (6 * (h : ℝ) + 9) / (n : ℝ)) Filter.atTop (nhds 0) := by
-    have ht := tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
+    have ht : Filter.Tendsto (fun n : ℕ => (n : ℝ)⁻¹) Filter.atTop (nhds 0) :=
+      tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
     simpa [div_eq_mul_inv] using ht.const_mul (6 * (h : ℝ) + 9)
   have hlarge : ∀ᶠ n : ℕ in Filter.atTop,
       (6 * (h : ℝ) + 9) / (n : ℝ) < ε / 2 := by
@@ -447,38 +448,38 @@ theorem cycle_ratio_tendsto (F : ℕ → ℝ)
 
 /-- The weighted extension: a bound on unweighted deficits controls nonnegative weights. -/
 theorem weighted_deficit_bound {ι : Type*} [DecidableEq ι]
-    (I : Finset ι) (δ λ : ι → ℝ) (a C : ℝ)
+    (I : Finset ι) (δ weight : ι → ℝ) (a C : ℝ)
     (hδ : ∀ i ∈ I, 0 ≤ δ i)
-    (hλ : ∀ i ∈ I, λ i ≤ a) (ha : 0 ≤ a)
+    (hweight : ∀ i ∈ I, weight i ≤ a) (ha : 0 ≤ a)
     (hC : ∑ i ∈ I, δ i ≤ C) :
-    (∑ i ∈ I, λ i * δ i) ≤ a * C := by
+    (∑ i ∈ I, weight i * δ i) ≤ a * C := by
   calc
     _ ≤ ∑ i ∈ I, a * δ i := by
       apply Finset.sum_le_sum
       intro i hi
-      exact mul_le_mul_of_nonneg_right (hλ i hi) (hδ i hi)
+      exact mul_le_mul_of_nonneg_right (hweight i hi) (hδ i hi)
     _ = a * ∑ i ∈ I, δ i := by rw [Finset.mul_sum]
     _ ≤ a * C := mul_le_mul_of_nonneg_left hC ha
 
 /-- One weighted incompatible class, including the conversion back to cut scores. -/
 theorem weighted_class_cut_bound {ι : Type*} [DecidableEq ι]
-    (I : Finset ι) (w λ : ι → ℝ) (a C : ℝ)
-    (hλ : ∀ i ∈ I, 0 ≤ λ i)
-    (hmax : ∀ i ∈ I, λ i ≤ a) (ha : 0 ≤ a)
+    (I : Finset ι) (w weight : ι → ℝ) (a C : ℝ)
+    (hweight : ∀ i ∈ I, 0 ≤ weight i)
+    (hmax : ∀ i ∈ I, weight i ≤ a) (ha : 0 ≤ a)
     (hC : ∑ i ∈ I, cutDeficit (w i) ≤ C) :
-    2 * (∑ i ∈ I, λ i) - a * C ≤ ∑ i ∈ I, λ i * w i := by
+    2 * (∑ i ∈ I, weight i) - a * C ≤ ∑ i ∈ I, weight i * w i := by
   have hd : ∀ i ∈ I, 0 ≤ cutDeficit (w i) := by
     intro i hi
     exact le_max_left _ _
-  have hloss := weighted_deficit_bound I (fun i => cutDeficit (w i)) λ a C
+  have hloss := weighted_deficit_bound I (fun i => cutDeficit (w i)) weight a C
     hd hmax ha hC
-  have hpoint : ∑ i ∈ I, λ i * (2 - cutDeficit (w i)) ≤
-      ∑ i ∈ I, λ i * w i := by
+  have hpoint : ∑ i ∈ I, weight i * (2 - cutDeficit (w i)) ≤
+      ∑ i ∈ I, weight i * w i := by
     apply Finset.sum_le_sum
     intro i hi
-    exact mul_le_mul_of_nonneg_left (cut_ge_two_sub_deficit (w i)) (hλ i hi)
-  have hid : (∑ i ∈ I, λ i * (2 - cutDeficit (w i))) =
-      2 * (∑ i ∈ I, λ i) - ∑ i ∈ I, λ i * cutDeficit (w i) := by
+    exact mul_le_mul_of_nonneg_left (cut_ge_two_sub_deficit (w i)) (hweight i hi)
+  have hid : (∑ i ∈ I, weight i * (2 - cutDeficit (w i))) =
+      2 * (∑ i ∈ I, weight i) - ∑ i ∈ I, weight i * cutDeficit (w i) := by
     simp_rw [mul_sub]
     rw [Finset.sum_sub_distrib, ← Finset.sum_mul]
     ring
@@ -489,20 +490,20 @@ theorem weighted_class_cut_bound {ι : Type*} [DecidableEq ι]
 For graph metrics, the decomposition premise is the standard linearity identity
 F_D(T)=2 Σ λ_S w_T(S), with each split listed in exactly one class. -/
 theorem weighted_split_certificate {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
-    (K : Finset κ) (I : κ → Finset ι) (w λ : ι → ℝ)
+    (K : Finset κ) (I : κ → Finset ι) (w weight : ι → ℝ)
     (a : κ → ℝ) (C F : ℝ)
-    (hλ : ∀ c ∈ K, ∀ i ∈ I c, 0 ≤ λ i)
-    (hmax : ∀ c ∈ K, ∀ i ∈ I c, λ i ≤ a c)
+    (hweight : ∀ c ∈ K, ∀ i ∈ I c, 0 ≤ weight i)
+    (hmax : ∀ c ∈ K, ∀ i ∈ I c, weight i ≤ a c)
     (ha : ∀ c ∈ K, 0 ≤ a c)
     (hC : ∀ c ∈ K, ∑ i ∈ I c, cutDeficit (w i) ≤ C)
-    (hscore : F = 2 * (∑ c ∈ K, ∑ i ∈ I c, λ i * w i)) :
-    4 * (∑ c ∈ K, ∑ i ∈ I c, λ i) -
+    (hscore : F = 2 * (∑ c ∈ K, ∑ i ∈ I c, weight i * w i)) :
+    4 * (∑ c ∈ K, ∑ i ∈ I c, weight i) -
       2 * C * (∑ c ∈ K, a c) ≤ F := by
-  have hc : (∑ c ∈ K, (2 * (∑ i ∈ I c, λ i) - a c * C)) ≤
-      ∑ c ∈ K, ∑ i ∈ I c, λ i * w i := by
+  have hc : (∑ c ∈ K, (2 * (∑ i ∈ I c, weight i) - a c * C)) ≤
+      ∑ c ∈ K, ∑ i ∈ I c, weight i * w i := by
     apply Finset.sum_le_sum
     intro c hc
-    exact weighted_class_cut_bound (I c) w λ (a c) C (hλ c hc)
+    exact weighted_class_cut_bound (I c) w weight (a c) C (hweight c hc)
       (hmax c hc) (ha c hc) (hC c hc)
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul] at hc
   rw [hscore]

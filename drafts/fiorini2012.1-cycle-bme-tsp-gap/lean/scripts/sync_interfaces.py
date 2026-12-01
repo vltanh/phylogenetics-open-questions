@@ -37,9 +37,9 @@ ARGS={
  'cycle_from_two_classes':'n h F d₁ d₂ d₃ hscore h1 h2 h3',
  'cycle_ratio_bound':'n h hn F hF', 'cycle_epsilon':'n h hn F ε hF hu he1 he2',
  'cycle_ratio_tendsto':'F hl hu',
- 'weighted_deficit_bound':'I δ λ a C hδ hλ ha hC',
- 'weighted_class_cut_bound':'I w λ a C hλ hmax ha hC',
- 'weighted_split_certificate':'K I w λ a C F hλ hmax ha hC hscore',
+ 'weighted_deficit_bound':'I δ weight a C hδ hweight ha hC',
+ 'weighted_class_cut_bound':'I w weight a C hweight hmax ha hC',
+ 'weighted_split_certificate':'K I w weight a C F hweight hmax ha hC hscore',
 }
 def signature(name,text):
  m=re.search(r'(?m)^theorem '+re.escape(name)+r'\b',text)

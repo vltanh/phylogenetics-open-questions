@@ -1,6 +1,6 @@
 # Source, priority, and repository audit
 
-Audit date: 29 November 2026 (America/Chicago).
+Initial audit: 29 November 2026 (America/Chicago). Verification update: 30 November 2026.
 
 ## Original question
 
@@ -14,7 +14,7 @@ Audit date: 29 November 2026 (America/Chicago).
 
 Root audited the main tree at commit `0960bcc7ac47dc7e28b8be676aaefecac5665507`, all 286 PRs then available, and remote branches before selecting the question. An exact-ID search returned no prior `fiorini2012.1` work. A later exact question/branch search also returned none. Topic searches included cycle metrics, BME/TSP gaps, and Fiorini–Joret. Existing work on bounded-rate rooting, SBiX cycles, NJ error propagation and LogDet bounds was excluded from selection.
 
-The root's full screening record is available in this session's research audit. This directory contains only this question's work; catalogue changes are deliberately outside the PR's scope.
+The 30 November exact-ID GitHub PR search returned this PR (#406), and the catalogue links to this directory.
 
 ## Literature inspected
 
@@ -37,7 +37,7 @@ Both available search engines were used. Queries included:
 - `balanced minimum evolution Kalmanson optimal`
 - `A note on the approximability of the balanced minimum evolution problem`
 
-No prior resolution of the original conjecture was located. Search coverage and source availability cannot guarantee historical priority. The recently published cut classification is an essential credited ingredient; novelty is claimed only for the new packing argument and its consequences.
+No prior resolution of the original conjecture was located. Search coverage and source availability cannot guarantee historical priority. The cut classification from the October 2026 preprint is an essential credited ingredient, and novelty is claimed only for the new packing argument and its consequences.
 
 ## Attempts and remaining problems
 

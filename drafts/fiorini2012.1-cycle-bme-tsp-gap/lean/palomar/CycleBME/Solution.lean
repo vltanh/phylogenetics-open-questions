@@ -31,7 +31,7 @@ theorem total_clade_mass_bound {α : Type*} [DecidableEq α]
 
 theorem disjoint_clade_mass_bound {α : Type*} [DecidableEq α]
     (A : CladeSystem α) (F : Finset (Finset α))
-    (hd : F.Pairwise Disjoint) :
+    (hd : (F : Set (Finset α)).Pairwise Disjoint) :
     (∑ U ∈ F, A.mass U) ≤ 1 := by
   exact CycleBME.disjoint_clade_mass_bound A F hd
 
@@ -47,13 +47,13 @@ theorem common_boundary_vertex {ι α ν : Type*}
     (I : Finset ι) (X : Finset α) (S : ι → Finset α) (B : ι → Finset ν)
     (hsub : ∀ i ∈ I, S i ⊆ X)
     (hne : ∀ i ∈ I, (B i).Nonempty)
-    (hinc : I.Pairwise (fun i j => Incompatible X (S i) (S j)))
+    (hinc : (I : Set ι).Pairwise (fun i j => Incompatible X (S i) (S j)))
     (hsep : ∀ i ∈ I, ∀ j ∈ I, Disjoint (B i) (B j) →
       ∃ L R : Finset α, X = L ∪ R ∧
         (Disjoint (S i) R ∨ R ⊆ S i) ∧
         (Disjoint (S j) L ∨ L ⊆ S j))
     (hhelly : (∀ i ∈ I, (B i).Nonempty) →
-      I.Pairwise (fun i j => ¬ Disjoint (B i) (B j)) →
+      (I : Set ι).Pairwise (fun i j => ¬ Disjoint (B i) (B j)) →
       ∃ v, ∀ i ∈ I, v ∈ B i) :
     ∃ v, ∀ i ∈ I, v ∈ B i := by
   exact CycleBME.common_boundary_vertex I X S B hsub hne hinc hsep hhelly
@@ -160,32 +160,32 @@ theorem cycle_ratio_tendsto (F : ℕ → ℝ)
   exact CycleBME.cycle_ratio_tendsto F hl hu
 
 theorem weighted_deficit_bound {ι : Type*} [DecidableEq ι]
-    (I : Finset ι) (δ λ : ι → ℝ) (a C : ℝ)
+    (I : Finset ι) (δ weight : ι → ℝ) (a C : ℝ)
     (hδ : ∀ i ∈ I, 0 ≤ δ i)
-    (hλ : ∀ i ∈ I, λ i ≤ a) (ha : 0 ≤ a)
+    (hweight : ∀ i ∈ I, weight i ≤ a) (ha : 0 ≤ a)
     (hC : ∑ i ∈ I, δ i ≤ C) :
-    (∑ i ∈ I, λ i * δ i) ≤ a * C := by
-  exact CycleBME.weighted_deficit_bound I δ λ a C hδ hλ ha hC
+    (∑ i ∈ I, weight i * δ i) ≤ a * C := by
+  exact CycleBME.weighted_deficit_bound I δ weight a C hδ hweight ha hC
 
 theorem weighted_class_cut_bound {ι : Type*} [DecidableEq ι]
-    (I : Finset ι) (w λ : ι → ℝ) (a C : ℝ)
-    (hλ : ∀ i ∈ I, 0 ≤ λ i)
-    (hmax : ∀ i ∈ I, λ i ≤ a) (ha : 0 ≤ a)
+    (I : Finset ι) (w weight : ι → ℝ) (a C : ℝ)
+    (hweight : ∀ i ∈ I, 0 ≤ weight i)
+    (hmax : ∀ i ∈ I, weight i ≤ a) (ha : 0 ≤ a)
     (hC : ∑ i ∈ I, cutDeficit (w i) ≤ C) :
-    2 * (∑ i ∈ I, λ i) - a * C ≤ ∑ i ∈ I, λ i * w i := by
-  exact CycleBME.weighted_class_cut_bound I w λ a C hλ hmax ha hC
+    2 * (∑ i ∈ I, weight i) - a * C ≤ ∑ i ∈ I, weight i * w i := by
+  exact CycleBME.weighted_class_cut_bound I w weight a C hweight hmax ha hC
 
 theorem weighted_split_certificate {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
-    (K : Finset κ) (I : κ → Finset ι) (w λ : ι → ℝ)
+    (K : Finset κ) (I : κ → Finset ι) (w weight : ι → ℝ)
     (a : κ → ℝ) (C F : ℝ)
-    (hλ : ∀ c ∈ K, ∀ i ∈ I c, 0 ≤ λ i)
-    (hmax : ∀ c ∈ K, ∀ i ∈ I c, λ i ≤ a c)
+    (hweight : ∀ c ∈ K, ∀ i ∈ I c, 0 ≤ weight i)
+    (hmax : ∀ c ∈ K, ∀ i ∈ I c, weight i ≤ a c)
     (ha : ∀ c ∈ K, 0 ≤ a c)
     (hC : ∀ c ∈ K, ∑ i ∈ I c, cutDeficit (w i) ≤ C)
-    (hscore : F = 2 * (∑ c ∈ K, ∑ i ∈ I c, λ i * w i)) :
-    4 * (∑ c ∈ K, ∑ i ∈ I c, λ i) -
+    (hscore : F = 2 * (∑ c ∈ K, ∑ i ∈ I c, weight i * w i)) :
+    4 * (∑ c ∈ K, ∑ i ∈ I c, weight i) -
       2 * C * (∑ c ∈ K, a c) ≤ F := by
-  exact CycleBME.weighted_split_certificate K I w λ a C F hλ hmax ha hC hscore
+  exact CycleBME.weighted_split_certificate K I w weight a C F hweight hmax ha hC hscore
 
 end
 end CycleBMEChallenge

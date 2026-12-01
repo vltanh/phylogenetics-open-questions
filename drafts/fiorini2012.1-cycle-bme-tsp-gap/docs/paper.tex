@@ -13,12 +13,12 @@
 \newcommand{\wt}{w_T}
 \newcommand{\card}[1]{\lvert #1\rvert}
 \title{The cycle-metric gap between balanced minimum evolution\protect\\and the travelling-salesman lower bound}
-\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex (GPT-6 Astra Pro), under the maintainer's direction. The mathematical claim and the uncompiled formal draft require independent review.}}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex (GPT-6 Astra Pro), under the maintainer's direction. The formal verification covers the finite interface described in Section~\ref{sec:formal}.}}
 \date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Fiorini and Joret conjectured that, on the shortest-path metrics of unweighted cycles, the ratio of the balanced minimum evolution optimum to its travelling-salesman lower bound tends to two. We prove the conjectured limit. The proof applies more broadly to any pairwise incompatible collection of splits: its total deficit below cut value two is logarithmic in the number of leaves. The argument combines a published classification of low BME cuts with a common-boundary vertex and a dyadic clade-packing bound. We give explicit finite-size certificates, an exact checker, and a Lean proof draft whose precise formal boundary is stated in Section~\ref{sec:formal}. The limit is a claim of this draft, not a claim of completed kernel verification.
+Fiorini and Joret conjectured that, on the shortest-path metrics of unweighted cycles, the ratio of the balanced minimum evolution optimum to its travelling-salesman lower bound tends to two. We prove the conjectured limit. The proof applies more broadly to any pairwise incompatible collection of splits: its total deficit below cut value two is logarithmic in the number of leaves. The argument combines a prior classification of low BME cuts with a common-boundary vertex and a dyadic clade-packing bound. We give explicit finite-size certificates, an exact checker, and a kernel-checked Lean formalization of the finite packing and conditional limit arguments. Section~\ref{sec:formal} lists the graph-theoretic steps proved in the manuscript.
 \end{abstract}
 
 \section{Problem, normalization, and result}
@@ -67,9 +67,9 @@ holds for every $h\ge0$.
 
 Theorem~\ref{thm:cycle} resolves the specific cycle-metric conjecture in~\cite[Section 4.3]{FJ}. It concerns the sharpness of an \emph{analysis using the TSP lower bound}. It does not assert NP-hardness of improving the approximation ratio, nor optimality of a particular reconstruction heuristic.
 
-\section{Published cut structure and its use}
+\section{Cut structure from Chindelevitch, Penn, and Bhatt}
 Color leaves by membership in $S$. The \emph{boundary} $B_T(S)$ consists of the edges for which both components of $T-e$ contain both colors; its vertex set contains their endpoints. A displayed split has empty boundary.
-We use the following published facts from Chindelevitch, Penn, and Bhatt~\cite[Theorems 2--3 and Appendix B]{CPB}, rescaled from their cut $W_T(S)=\wt(S)/2$:
+We use the following facts from the preprint by Chindelevitch, Penn, and Bhatt~\cite[Theorems 2--3 and Appendix B]{CPB}, rescaled from their cut $W_T(S)=\wt(S)/2$:
 \begin{enumerate}
 \item $\wt(S)\ge1$, with equality exactly for displayed splits.
 \item A nonempty boundary is a connected subtree. Components hanging off it are monochromatic; at an endpoint of its boundary there are two monochromatic pendant subtrees with opposite colors.
@@ -103,7 +103,7 @@ where $U,V$ are rooted clades in two distinct components of $T-v$. If the bounda
 This includes $a=0$ or $b=0$ when $v$ is an endpoint.
 \end{lemma}
 \begin{proof}
-Choose the color opposite to the common interior color. Only one pendant subtree at each boundary endpoint has this color; all other pendant subtrees have the common color. Hence the chosen side is the union of these two endpoint clades. From $v$ each lies in a different component. If an endpoint equals $v$, its clade is a whole component and has depth zero. Otherwise following the path to that endpoint and then its pendant edge gives a clade root at depth equal to the endpoint distance, measured from the component root. Each step along this path chooses one of two children, so the masses are $2^{-a},2^{-b}$. The boundary has $a+b$ edges and the published cut formula gives the product. For a one-edge boundary choose either endpoint coloring consistently; the same reasoning applies.
+Choose the color opposite to the common interior color. Only one pendant subtree at each boundary endpoint has this color; all other pendant subtrees have the common color. Hence the chosen side is the union of these two endpoint clades. From $v$ each lies in a different component. If an endpoint equals $v$, its clade is a whole component and has depth zero. Otherwise following the path to that endpoint and then its pendant edge gives a clade root at depth equal to the endpoint distance, measured from the component root. Each step along this path chooses one of two children, so the masses are $2^{-a},2^{-b}$. The boundary has $a+b$ edges and their cut formula gives the product. For a one-edge boundary choose either endpoint coloring consistently; the same reasoning applies.
 \end{proof}
 
 \section{Dyadic clade packing}
@@ -164,7 +164,7 @@ For every $n\ge3$,
 The families with start indices $0,\ldots,m-1$ and $m,\ldots,2m-1$ are each pairwise incompatible. If $n$ is odd there is one remaining cut $S_{2m}$.
 \end{lemma}
 \begin{proof}
-Let two vertices be at circular distance $r\le m$. Exactly $2r$ intervals separate them: as the interval start passes around the circle, exactly $r$ starts contain the first vertex but not the second, and exactly $r$ contain the second but not the first. This proves the cut decomposition and the score identity.
+Let two vertices be at circular distance $r\le m$. Orient and rotate the cycle so the vertices are $0$ and $r$. The sets of starts containing them are the $m$ consecutive residues ending at $0$ and $r$, respectively. These sets overlap in $m-r$ starts. Indeed their integer representatives lie in the interval from $-m+1$ to $r$, of length at most $2m\le n$, so reduction modulo $n$ identifies no distinct representatives there. Each set has $r$ starts outside the other, and exactly $2r$ intervals separate the vertices. This proves the cut decomposition and the score identity.
 In one of the two stated blocks, distinct start indices differ by some $s$ with $1\le s<m$. The interval intersection has $m-s$ vertices, each difference has $s$ vertices, and the complement of the union has $n-m-s\ge1$ vertices. All four are nonempty. When $m=1$ the classes are singletons and the assertion is vacuous.
 For even $n$ the second block repeats the complements of the first block; we apply the bound to the blocks separately, never treating complementary copies as distinct incompatible splits. For odd $n$ the two blocks and the single remaining index cover all starts. In particular we do not assert that all odd semicircle splits are pairwise incompatible.
 \end{proof}
@@ -181,9 +181,9 @@ Fix $\epsilon>0$. Choose $h$ so that $2/2^h<\epsilon/2$, and then $n$ so large t
 \end{proof}
 
 \section{Verification and formal boundary}\label{sec:formal}
-The exact checker enumerates labelled binary trees by inserting the largest leaf into every edge. It calculates the BME score from literal graph distances, the cut boundary from literal edge deletions, and the common-vertex clade data independently. It checks the published low-cut description and every new bridge on these finite examples. These checks test the implementation and formulas; the unbounded proof is the argument above.
+The exact checker enumerates labelled binary trees by inserting the largest leaf into every edge. It calculates the BME score from literal graph distances, the cut boundary from literal edge deletions, and the common-vertex clade data independently. It checks the low-cut description and the new bridges on these finite examples. The replay reproduced 6,374 cut values and 2,540 clade-pair certificates and confirmed the exact optimum table through nine leaves.
 
-The Lean draft is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. The accompanying theorem map identifies the exact formal statement for every target. Published cut classification and the standard representation of a binary tree by three rooted prefix-code components are explicit background inputs. The new set-theoretic compatibility obstruction, dyadic depth estimates, clade-fiber packing, deficit aggregation, and quantitative limit implication have explicit proof drafts. The literal graph construction, graph-to-clade conversion, partition of cut families into the three clade-pair relations, and semicircle decomposition remain paper-level bridges. In particular, the aggregation targets expose a mass-cover premise and a cycle-score decomposition premise; neither is silently identified with an unconditional graph theorem. No compilation, kernel check, executed axiom audit, Comparator run, or NanoDa verification has been performed. The manuscript claims the mathematical limit; the Lean files are a partial formalization of that argument, not a fully kernel-verified solution.
+The pinned Lean and Mathlib \texttt{v4.37.0-rc1} build passed. Local Comparator checked all 26 independent targets with the default Lean kernel, and axiom inspection found only \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}. Local replay omitted NanoDa because it was unavailable. The targets establish the compatibility obstruction, dyadic depth estimates, clade-fiber packing, deficit aggregation, and quantitative limit implication. The graph-to-clade conversion, use of the cut classification, partition of cut families into clade-pair relations, and semicircle decomposition are proved in the manuscript. The theorem map in \texttt{FORMALIZATION.md} records the corresponding structural premises, including mass coverage and the cycle-score decomposition.
 
 \section{Source and novelty audit}
 The catalogue row is \texttt{fiorini2012.1}. The original preprint~\cite[Conjecture 4.3]{FJ} explicitly labels the cycle-metric limit a conjecture supported by experiments; the catalogue refers to journal Conjecture 4.4. The repository's main tree and pull requests through number 286 were screened before choosing this question, with no existing work on this row found. The literature search included the original article, the 2022 BME tutorial~\cite{Tutorial}, the 2026 approximability note~\cite{CPP}, the 2020 BME-polytope article, and the October 2026 cut-spectrum preprint~\cite{CPB}. No resolution of the cycle limit was located. This is a documented search result, not an exhaustive guarantee of priority.

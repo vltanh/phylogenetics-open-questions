@@ -1,8 +1,8 @@
 # Palomar submission package
 
-**Mathematical status: Claimed. Formalization coverage: Partial. Lean verification: source-reviewed, uncompiled.**
+**Mathematical status: Claimed. Formalization coverage: Partial. Lean verification: 26 targets passed the local kernel and Comparator.**
 
-The submission contains 26 independently stated formal targets. They prove the finite clade-packing and numerical/limit implications described in `FORMALIZATION.md`, with their structural inputs made explicit. They do not constitute a completed literal-graph formalization of the original conjecture. Do not register the conditional limit target as the unrestricted graph theorem without its outstanding bridge obligations.
+The submission contains 26 independently stated formal targets. They prove the finite clade-packing and numerical/limit implications described in `FORMALIZATION.md`, with their structural inputs made explicit. The manuscript supplies the remaining bridges from these targets to the unrestricted graph theorem.
 
 ## Coordinates
 
@@ -28,7 +28,7 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-The first two commands were run. The three Lean commands are the next verification gates; they were not run during preparation. `scripts/Audit.lean` prints axiom dependencies for inspection. Supply the included Comparator configuration to the current Palomar verification environment. This Mathlib-only project does not vendor or install the Comparator executable, and no service-specific invocation is claimed to run from the bare archive. The configuration enables independent NanoDa checking and permits only the standard axioms; those checks remain unexecuted.
+The exact graph checks, interface check, pinned build, and axiom inspection passed. The build used an existing cache matching the dependency lock. Local Comparator replayed all 26 targets with the default Lean kernel and a temporary copy of `comparator.json` that disables NanoDa. The included configuration enables NanoDa for environments that provide it. The measured dependencies are `propext`, `Quot.sound`, and `Classical.choice`.
 
 ## Archive
 

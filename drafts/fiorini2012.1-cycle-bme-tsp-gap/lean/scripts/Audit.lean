@@ -1,6 +1,6 @@
 import CycleBME.Main
 
-/- Prepared axiom inspection; not executed during this session. -/
+/- Axiom inspection for all 26 library targets. -/
 
 #print axioms CycleBME.depth_times_mass_le_one
 #print axioms CycleBME.depth_pointwise
