@@ -199,4 +199,47 @@ theorem state_growth (b : Nat) : stateBound b ≤ (576 * (b+1))^b := by
   rw [pow_mul, mul_pow]
   exact Nat.mul_le_mul_left _ fac
 
+private theorem score_le_total (cs : List Constraint) (n : Tree) :
+    score cs n ≤ (cs.map Constraint.weight).sum := by
+  induction cs with
+  | nil => simp [score]
+  | cons c cs ih =>
+    change reward c n + score cs n ≤ c.weight + (cs.map Constraint.weight).sum
+    have hr : reward c n ≤ c.weight := by
+      unfold reward
+      split <;> simp
+    exact Nat.add_le_add hr ih
+
+private theorem score_full_iff (cs : List Constraint) (n : Tree)
+    (hpos : ∀ c ∈ cs, 0 < c.weight) :
+    score cs n = (cs.map Constraint.weight).sum ↔
+      ∀ c ∈ cs, key (restrictOrd c.scope n) = key c.target := by
+  induction cs with
+  | nil => simp [score]
+  | cons c cs ih =>
+    obtain ⟨hcpos, htail⟩ := List.forall_mem_cons.mp hpos
+    have hrest := ih htail
+    change reward c n + score cs n = c.weight + (cs.map Constraint.weight).sum ↔ _
+    rw [List.forall_mem_cons]
+    by_cases hc : key (restrictOrd c.scope n) = key c.target
+    · simpa [reward, hc] using hrest
+    · have hub := score_le_total cs n
+      simp only [reward, hc, if_false, Nat.zero_add, false_and, iff_false]
+      omega
+
+theorem feasible_iff (t : Bags) (ht : Valid t)
+    (hpos : ∀ c ∈ allConstraints t, 0 < c.weight) :
+    (∃ n, Ordinary (allTaxa t) n ∧ ∀ c ∈ allConstraints t,
+      key (restrictOrd c.scope n) = key c.target) ↔
+    optimum t = ((allConstraints t).map Constraint.weight).sum := by
+  obtain ⟨m, hm, hscore, hmax⟩ := weighted_witness t ht
+  constructor
+  · rintro ⟨n, hn, hall⟩
+    have heq := (score_full_iff (allConstraints t) n hpos).2 hall
+    have hlow := hmax n hn
+    have hupp := score_le_total (allConstraints t) m
+    omega
+  · intro h
+    exact ⟨m, hm, (score_full_iff (allConstraints t) m hpos).1 (hscore.trans h)⟩
+
 end TrinetBlocks
