@@ -16,7 +16,7 @@ theorem upper_cap {R G : Type*} (S : System R G) (w : G → ℝ) (e : ℝ) :
     obtain ⟨r, inc, hcap⟩ := S.cap_attained g
     simpa [hcap] using h r g inc
   · intro h r g inc
-    exact (h g).trans (add_le_add_right (S.cap_le r g inc) e)
+    linarith [h g, S.cap_le r g inc]
 
 theorem feasible_radius {R G : Type*} (S : System R G) (e : ℝ) :
     (∃ w, Fits S e w) ↔ ∀ r, S.data r - S.minor r ≤ 2*e := by
@@ -29,10 +29,12 @@ theorem feasible_radius {R G : Type*} (S : System R G) (e : ℝ) :
   · intro h
     refine ⟨fun g => S.cap g+e, ?_, ?_⟩
     · intro r g inc
-      exact add_le_add_right (S.cap_le r g inc) e
+      change S.cap g + e ≤ S.data r + e
+      linarith [S.cap_le r g inc]
     · intro r
       obtain ⟨g, inc, hg⟩ := S.minor_attained r
       refine ⟨g, inc, ?_⟩
+      change S.data r - e ≤ S.cap g + e
       rw [hg]
       linarith [h r]
 
