@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{A multiplicative guarantee for bounded-window local alignment under information content}
+\author{}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+For gapless local alignment under average column relative entropy, let $M$ be the maximum number of distinct admissible windows in a row. We give a randomized multiplicative guarantee of order $1/M$ for each fixed positive background distribution, without a lower bound on the optimum. A Walsh sign representation controls the loss of a semidefinite relaxation. For at most two choices per row and uniform binary background, the expected approximation fraction approaches $1/(\pi\ln 2)$. The existence of a positive constant independent of $M$ remains unresolved.
+\end{abstract}
+
+\section{The score and prior approximation results}
+Each row is an abstract finite string; choose one contiguous window of prescribed positive length $L$ in every row. With $n$ rows, let $p_{ja}$ be the selected frequency of letter $a$ in column $j$. The source score is
+\[
+ I=\frac1{L\ln 2}\sum_{j,a} p_{ja}\ln(p_{ja}/q_a),
+\]
+where $q_a>0$, $\sum_a q_a=1$, and a zero frequency contributes zero. We allow positive rational backgrounds and at least one window per row. Duplicated windows may be removed. Akutsu, Arimura and Shimozono \cite{AAS,hard} proved APX-hardness and asked for a multiplicative approximation. Li, Ma and Wang \cite{LMW} derived additive error guarantees, which become relative guarantees for inputs with optimal score bounded away from zero. The authors distinguish this regime from a uniform multiplicative guarantee \cite[Secs.~5--6]{hard}. We address the case of a bounded number of window choices, without a strong-consensus hypothesis.
+
+\begin{theorem}[Quadratic comparison]\label{th:entropy}
+Let $E=L^{-1}\sum_{j,a}(p_{ja}-q_a)^2/q_a$ and $R=1/\min_a q_a>1$. Put $g=(R\ln R-R+1)/(R-1)^2$. Then $gE\le (\ln 2)I\le E$. For uniform binary $q$ the stronger bounds $E/2\le(\ln 2)I\le(\ln 2)E$ hold and the two constants are best possible over finite sample sizes.
+\end{theorem}
+\begin{proof}
+For $z=p/q$ let $\phi(z)=z\ln z-z+1$, continuously extended at zero. The affine terms cancel after summing over letters. Taylor's integral remainder gives
+$\phi(z)/(z-1)^2=\int_0^1(1-t)/(1+t(z-1))\,dt$ for $z>0$, with the limiting convention at $z=1$. This decreases in $z$ and extends to $1$ at $z=0$. Since $z\le R$ the first inequalities follow. For the binary case put $u=2p_{j1}-1$. The column quadratic is $u^2$, and its divergence is
+$\sum_{k\ge1}u^{2k}/(2k(2k-1))$. Expand the derivative of the divergence on $(-1,1)$ and integrate; the series extends to the endpoints by monotone convergence in $|u|$. The first coefficient is $1/2$ and the sum of coefficients is $\ln 2$. Let $u\to0$ through nonzero rational frequencies for lower sharpness; at $u=1$ upper equality holds. A one-letter alphabet always gives score zero.
+\end{proof}
+
+\section{A sign representation of all window choices}
+Use the inner product $\langle v,w\rangle=\sum_{j,a}v_{ja}w_{ja}/q_a$. For a choice of window $w$ let $v(w)_{ja}=\mathbf1[w_j=a]-q_a$. For a feasible total $S=\sum_i v(w_i)$ we have $\|S\|^2=n^2LE$. In row $i$, pad its $m_i$ distinct options to $P_i=2^{\lceil\log_2 m_i\rceil}$ by repeating the last one (take $P_i=1$ if $m_i=1$). Denote the vectors by $v_{ia}$, $0\le a<P_i$. The Walsh matrix is $H_{aj}=(-1)^{a\cdot j}$ with the binary dot product mod two. Define $w_{ij}=P_i^{-1}\sum_a H_{aj}v_{ia}$ and $b=\sum_i w_{i0}$.
+\begin{theorem}[Directional decoding]\label{th:decode}
+Let $P=\max_iP_i$ and $K=1$ for $P\le2$, $K=\sqrt P$ otherwise. Every feasible total is representable as
+$u=b+\sum_{i,j>0}s_{ij}w_{ij}$ with signs $s_{ij}$. From any such $u$ one can find a feasible total $S$ with $\|S\|^2\ge \|u\|^2/K^2$ in polynomial time.
+\end{theorem}
+\begin{proof}
+For a chosen option $a_i$, use row $a_i$ of $H$ for the signs. Orthogonality gives exactly $v_{i,a_i}$. For arbitrary signs put $s_{i0}=1$ and $\lambda_{ia}=P_i^{-1}\sum_jH_{aj}s_{ij}$. Then $\sum_a\lambda_{ia}=1$, $\sum_a\lambda_{ia}^2=1$ and $u=\sum_{i,a}\lambda_{ia}v_{ia}$. Thus $\sum_a|\lambda_{ia}|\le\sqrt{P_i}$. For sizes one or two each allowed sign tuple is a Walsh row, so the coefficients are point masses.
+
+Put $D=(K-1)/2$. In each row the negative coefficients have total absolute mass $d_i\le D$ and the positive coefficients have mass $1+d_i$. Add the same mass $D-d_i$ at any option to both parts. The normalized positive and negative parts give two feasible convex combinations in that row. Therefore $u=(1+D)U-DV$ for $U,V$ in the convex hull of feasible totals (when $D=0$ omit $V$). If $u\ne0$, maximizing the absolute inner product with $u$ over actual feasible totals gives $h\ge\|u\|^2/(1+2D)$. Compute $h$ by independently maximizing in each row and independently minimizing in each row, then retaining the larger absolute total. Cauchy--Schwarz gives $\|S\|\ge h/\|u\|$. For $u=0$ any candidate works.
+\end{proof}
+
+\begin{theorem}[Multiplicative approximation]\label{th:main}
+Let $0<\eta<2/\pi$ be fixed. There is a randomized polynomial-time algorithm whose expected information score is at least $(2/\pi-\eta)gI^*/K^2$, where $I^*$ is the maximum information score. For uniform binary background the coefficient $g$ can be replaced by $1/(2\ln 2)$. Consequently for at most two distinct windows in each row it approaches $1/(\pi\ln 2)$, approximately $0.4592$, on uniform binary inputs. For general $M\ge1$, $P<2M$.
+\end{theorem}
+\begin{proof}
+Make the objective homogeneous by adding a sign for $b$. Divide all other signs by this sign after rounding; squared norm is unchanged. The Gram matrix $G$ of $b$ and the $w_{ij}$ in the stated inner product is positive semidefinite and rational. Each real window selection occurs among the sign choices of Theorem~\ref{th:decode}. Apply Nesterov's positive semidefinite Grothendieck rounding \cite{Nes}: maximize $\langle G,X\rangle$ over correlation matrices, then take signs of a common Gaussian hyperplane on a Gram representation of $X$. For an optimal relaxation $X$, the expected quadratic is $(2/\pi)\langle G,\arcsin[X]\rangle\ge(2/\pi)\langle G,X\rangle$ by the positive Taylor coefficients of $\arcsin(t)-t$ and the Schur product theorem. Decode each rounded direction, losing at most $K^2$. Compare the attained and optimal information with Theorem~\ref{th:entropy}.
+
+For completeness, the tolerance may be taken relative to $\operatorname{tr}G$, which is a lower bound on the relaxed optimum by $X=I$. Trace zero implies every sign quadratic is zero. Scale a positive trace to one. The correlation SDP has a strictly feasible point $I$ and polynomially bounded radius in its affine space; standard weak optimization gives an arbitrarily small additive objective tolerance in polynomial time. An approximately feasible solution may be mixed with $I$ and diagonally normalized to recover feasibility with the same order of objective tolerance. For $p$ signs, every quadratic is at most $p\operatorname{tr}G$. A rounding perturbation affecting the joint outcome with probability $O(\eta/p)$ therefore costs $O(\eta)\operatorname{tr}G$. Each unit-normal Gaussian has probability $O(\tau)$ of lying within $\tau$ of zero. Truncate normal tails outside a box of radius $O(\sqrt{\log(p/\eta)})$, approximate the Gram factors and normal coordinates so each dot product changes by $O(\eta/p^2)$, and apply a union bound. Standard Gaussian discretization at polynomial bit precision suffices, giving the stated arbitrarily small loss. All Gram entries have polynomial bit length for rational $q$. Comparing the actual information of two outputs is exact by comparing the rational products $\prod_{j,a:p_{ja}>0}(p_{ja}/q_a)^{np_{ja}}$, also of polynomial bit length.
+\end{proof}
+
+\begin{theorem}[A width-dependent guarantee]\label{th:column}
+For fixed alphabet size one can deterministically achieve $I^*/L$ for arbitrary numbers of candidate windows.
+\end{theorem}
+\begin{proof}
+For each column and each total letter order, choose in every row a window with the highest attainable letter in that order. Evaluate full information and retain the best output. All achievable frequency profiles of a single column lie in the Minkowski sum of the row letter simplices, divided by $n$. A convex function on that polytope is maximized at a vertex; every vertex is exposed by a linear functional with a distinct score on each letter after arbitrarily small tie breaking. Independent selection realizes the vertex. Therefore the tested candidates realize the maximum information in each single column. At least one column of an optimal alignment contributes its average or more, and every remaining column has nonnegative divergence.
+\end{proof}
+One may return the better of the deterministic and randomized outputs. These two guarantees cover distinct input parameters. Neither removes the dependence on both $L$ and $M$ simultaneously. The implementation uses numerical SDP and finite randomized rounds; exact certificates for a particular numerical SDP optimum are outside the implementation.
+
+\begin{thebibliography}{9}
+\bibitem{AAS} T. Akutsu, H. Arimura and S. Shimozono. On approximation algorithms for local multiple alignment. RECOMB 2000. \href{https://doi.org/10.1145/332306.332311}{Article}.
+\bibitem{hard} T. Akutsu, H. Arimura and S. Shimozono. Hardness results on local multiple alignment of biological sequences. IPSJ Digital Courier 3 (2007), 174--182. \href{https://www.jstage.jst.go.jp/article/ipsjdc/3/0/3_0_174/_article}{Article}.
+\bibitem{LMW} M. Li, B. Ma and L. Wang. Finding similar regions in many sequences. J. Comput. Syst. Sci. 65 (2002), 73--96. \href{https://doi.org/10.1006/jcss.2002.1823}{Article}.
+\bibitem{Nes} Y. Nesterov. Semidefinite relaxation and nonconvex quadratic optimization. Optimization Methods and Software 9 (1998), 141--160. \href{https://doi.org/10.1080/10556789808805690}{Article}.
+\end{thebibliography}\end{document}
