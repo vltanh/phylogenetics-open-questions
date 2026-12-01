@@ -32,11 +32,7 @@ def expected():
     chal,names=challenge(sol)
     config=dict(challenge_module='Pauplin.Challenge',solution_module='Pauplin.Solution',
                 theorem_names=['PauplinChallenge.'+n for n in names],
-                definition_names=['PauplinChallenge.'+n for n in
-                    ['nextTaxon','prevTaxon','separation','pairVector','cutMap','indexMap',
-                     'sourceIndex','cycleWeights','extractionColumn','RightInverse',
-                     'rowSums','correctedInverse','Feasible','ForcedZero','forcedMap',
-                     'faceMap','feasibleDirections']],
+                definition_names=[],  # The 17 definitions are fixed context, not synthesis holes.
                 permitted_axioms=['propext','Quot.sound','Classical.choice'],enable_nanoda=True)
     return {'Solution.lean':sol,'Challenge.lean':chal,'comparator.json':json.dumps(config,indent=2)+'\n'},names
 

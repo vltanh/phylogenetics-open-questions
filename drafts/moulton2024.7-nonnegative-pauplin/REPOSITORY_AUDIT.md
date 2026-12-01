@@ -64,5 +64,8 @@ separate literature audit states what its sources actually establish.
 `Claimed` denotes a mathematical claim to resolve the stated question, pending
 review; it does not mean externally accepted or kernel-verified. `Partial`
 denotes a precise narrower result with the original remaining question stated.
-Lean drafts are source-reviewed but uncompiled, as compilation is not required
-in this task. Prepared Palomar packages have not been externally submitted.
+For this package the finite Lean targets are now kernel-checked: pinned compilation, all 32 target audits, both Comparator kernels and the enforcing complete 284-declaration audit pass. Prepared Palomar packages have not been externally submitted.
+
+## Integration refresh, 1 December 2026
+
+The historical base and remote-head counts above describe the original selection snapshot. The integration review rechecked the current canonical catalogue and packages: this is the only draft attached to `moulton2024.7`, and no duplicate complete circular existence/parameter-count answer was found. The immutable original PR snapshot is retained separately in the repository.

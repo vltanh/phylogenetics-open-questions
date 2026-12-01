@@ -35,9 +35,11 @@ noncomputable def indexMap {n : ℕ} {S : Type*} [Fintype S]
     separation (a p.1) (b p.1) e.val.1 e.val.2 * t e *
       ((if e.val.1 = p.2 then 1 else 0) + (if e.val.2 = p.2 then 1 else 0))
   map_add' u v := by
-    ext p; simp [mul_add, add_mul, Finset.sum_add_distrib]; ring
+    ext p
+    simp only [Pi.add_apply, mul_add, add_mul, Finset.sum_add_distrib]
+    <;> ring
   map_smul' c u := by
-    ext p; simp [mul_left_comm, mul_assoc, Finset.mul_sum]; ring
+    ext p; simp [mul_left_comm, mul_assoc, Finset.mul_sum] <;> ring
 
 /-- Original nested right-inverse formula, before compressing its row sums. -/
 noncomputable def sourceIndex {n : ℕ} {S : Type*} [Fintype S]

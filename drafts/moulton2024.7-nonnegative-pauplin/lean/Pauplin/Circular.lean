@@ -62,7 +62,9 @@ lemma cut_pairVector (x y : Taxon n) (s : S) :
   rcases lt_trichotomy x y with h|h|h
   · exact aux x y h
   · subst y
-    simp [pairVector_self,separation]
+    simp only [pairVector_self, map_zero, Pi.zero_apply]
+    unfold separation
+    split_ifs <;> norm_num
   · rw [pairVector_symm, aux y x h, separation_symm]
 
 /-- The standard circular four-point extraction identity, proved arithmetically. -/
@@ -72,8 +74,10 @@ lemma interval_extraction_identity (u v c d : Taxon n)
       separation u v (prevTaxon c) d - separation u v c d -
       separation u v (prevTaxon c) (nextTaxon d)) =
         if u = c ∧ v = d then 1 else 0 := by
-  simp only [separation, nextTaxon, prevTaxon, Fin.le_def, Fin.ext_iff] at *
-  split_ifs <;> norm_num at * <;> omega
+  simp only [separation, nextTaxon, prevTaxon, Fin.le_def, Fin.ext_iff, Fin.val_mk, Fin.val_zero] at *
+  split_ifs <;> norm_num at *
+  all_goals simp only [Fin.le_def, Fin.lt_def, Fin.ext_iff, Fin.val_zero] at *
+  all_goals omega
 
 /-- An interval has exactly the two displayed cyclic boundary crossings. -/
 lemma interval_cycle_boundaries (u v x : Taxon n)
@@ -81,8 +85,10 @@ lemma interval_cycle_boundaries (u v x : Taxon n)
     separation u v x (nextTaxon x) =
       (if x = prevTaxon u then 1 else 0) + (if x = v then 1 else 0) := by
   have hxbound := x.isLt
-  simp only [separation, nextTaxon, prevTaxon, Fin.le_def, Fin.ext_iff] at *
-  split_ifs <;> norm_num at * <;> omega
+  simp only [separation, nextTaxon, prevTaxon, Fin.le_def, Fin.ext_iff, Fin.val_mk, Fin.val_zero] at *
+  split_ifs <;> norm_num at *
+  all_goals simp only [Fin.le_def, Fin.lt_def, Fin.ext_iff, Fin.val_zero] at *
+  all_goals omega
 
 /-- No full-rank hypothesis is assumed: explicit columns prove it. -/
 theorem circular_rightInverse
@@ -113,7 +119,7 @@ theorem cycleWeights_constraint (hab : ∀ s, a s ≤ b s)
   simp only [cycleWeights, map_sum, map_smul, Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul, cut_pairVector]
   simp_rw [interval_cycle_boundaries (a s) (b s) _ (hab s) (hbn s)]
-  simp [mul_add, Finset.sum_add_distrib, mul_ite]
+  simp [mul_add, Finset.sum_add_distrib, mul_ite] <;> norm_num
 
 lemma cycleWeights_nonneg (e : Pair n) : 0 ≤ cycleWeights n e := by
   classical
@@ -215,7 +221,9 @@ lemma singleton_recovery (e : Pair n) (s : S)
     have he := e.property
     have hf := f.property
     simp only [separation, Subtype.ext_iff, Prod.ext_iff, Fin.ext_iff, Fin.le_def, Fin.lt_def] at *
-    split_ifs <;> norm_num at * <;> omega
+    split_ifs <;> norm_num at *
+    all_goals simp only [Fin.le_def, Fin.lt_def, Fin.ext_iff, Fin.val_zero] at *
+    all_goals omega
   change (1/2 : ℝ) * (∑ f, separation (a s) (b s) f.val.1 f.val.2 * t f *
     ((if f.val.1=e.val.2 then 1 else 0)+(if f.val.2=e.val.2 then 1 else 0))) = _
   simp_rw [hsep]

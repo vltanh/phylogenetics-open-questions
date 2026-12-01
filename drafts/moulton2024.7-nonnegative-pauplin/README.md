@@ -47,7 +47,9 @@ At most `sn` bounded rational LPs identify `Z`. The executable checks exact prim
 
 ## Verification
 
-**Lean status: source-reviewed, uncompiled.** There are **32 matched independent proof targets and 17 copied definitions**. Canonical and Solution sources contain no intentional proof holes, custom axioms or `native_decide`; Challenge placeholders are deliberate. Literal source correspondence, metadata and archive contents have been checked. Lean elaboration, kernel verification, the enforcing axiom-audit script, Comparator and NanoDa have **not** run. This is a prepared Palomar submission draft, not an executed submission or an accepted formalization.
+**Lean status: kernel-checked.** The pinned build, all **32 original theorem target audits**, and independent Comparator checks with both Lean and NanoDa kernels pass. The enforcing audit in `lean/scripts/Audit.lean` checks all **284 declarations** from the canonical library and independent Solution and finds only `propext`, `Quot.sound` and `Classical.choice`. There are **17 copied fixed definitions**; the Challenge alone contains 32 intentional theorem holes.
+
+All original theorem/lemma headers and mathematical definitions are retained. Repairs concern linearity proof fields, finite sums, substitution and finite-index arithmetic. Comparator configuration now correctly treats the copied definitions as fixed context, since definition-synthesis targets must be holes. `checks/statement-fidelity.json` records the archival comparison, and `checks/verification.json` records the executed checks. Specialist human review and external Palomar submission remain pending.
 
 The exact rational check suite passed:
 

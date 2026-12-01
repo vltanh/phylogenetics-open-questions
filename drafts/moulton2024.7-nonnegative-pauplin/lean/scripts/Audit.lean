@@ -1,12 +1,11 @@
-module
-
-public meta import Lean.Elab.Command
-public meta import Lean.DocString
-import all Pauplin.Defs
-import all Pauplin.Linear
-import all Pauplin.Circular
-import all Pauplin.Main
-import all Pauplin.Solution
+-- This project uses legacy Lean files, whose ordinary imports expose proof bodies.
+import Lean.Elab.Command
+import Lean.DocString
+import Pauplin.Defs
+import Pauplin.Linear
+import Pauplin.Circular
+import Pauplin.Main
+import Pauplin.Solution
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
 -- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no

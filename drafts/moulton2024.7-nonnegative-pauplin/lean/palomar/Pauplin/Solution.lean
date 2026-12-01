@@ -35,9 +35,11 @@ noncomputable def indexMap {n : ℕ} {S : Type*} [Fintype S]
     separation (a p.1) (b p.1) e.val.1 e.val.2 * t e *
       ((if e.val.1 = p.2 then 1 else 0) + (if e.val.2 = p.2 then 1 else 0))
   map_add' u v := by
-    ext p; simp [mul_add, add_mul, Finset.sum_add_distrib]; ring
+    ext p
+    simp only [Pi.add_apply, mul_add, add_mul, Finset.sum_add_distrib]
+    <;> ring
   map_smul' c u := by
-    ext p; simp [mul_left_comm, mul_assoc, Finset.mul_sum]; ring
+    ext p; simp [mul_left_comm, mul_assoc, Finset.mul_sum] <;> ring
 
 /-- Original nested right-inverse formula, before compressing its row sums. -/
 noncomputable def sourceIndex {n : ℕ} {S : Type*} [Fintype S]
@@ -104,6 +106,7 @@ variable (B : (E → ℝ) →ₗ[ℝ] (I → ℝ))
 theorem rowSums_constraint (R : S → E → ℝ) (hR : RightInverse M R) :
     M (rowSums R) = (fun _ => 1) := by
   classical
+  unfold RightInverse at hR
   ext s
   simp only [rowSums, map_sum, Finset.sum_apply]
   simp [hR]
@@ -114,6 +117,7 @@ theorem correctedInverse_spec (R : S → E → ℝ) (hR : RightInverse M R)
     RightInverse M (correctedInverse R t j) ∧
       rowSums (correctedInverse R t j) = t := by
   classical
+  unfold RightInverse at hR
   have hz : M (t - rowSums R) = 0 := by
     rw [map_sub, ht, rowSums_constraint M R hR, sub_self]
   constructor
@@ -179,9 +183,11 @@ theorem strict_feasible_exists (hfeas : ∃ t, Feasible M B t) :
     | @insert i s hi ih =>
       obtain ⟨t,ht,hpos⟩ := ih
       by_cases hz : ForcedZero M B i
-      · exact ⟨t,ht,by intro j hj hnj; rcases Finset.mem_insert.mp hj with rfl|hj
-                         · exact False.elim (hnj hz)
-                         · exact hpos j hj hnj⟩
+      · refine ⟨t,ht,?_⟩
+        intro j hj hnj
+        rcases Finset.mem_insert.mp hj with hji|hj
+        · subst j; exact False.elim (hnj hz)
+        · exact hpos j hj hnj
       · have hw : ∃ u, Feasible M B u ∧ B u i ≠ 0 := by
           simpa [ForcedZero, not_forall, not_imp] using hz
         obtain ⟨u,hu,hui⟩ := hw
@@ -198,8 +204,8 @@ theorem strict_feasible_exists (hfeas : ∃ t, Feasible M B t) :
           positivity
         · intro j hj hnj
           rw [hBv]
-          rcases Finset.mem_insert.mp hj with rfl|hj
-          · have := ht.2 i; linarith
+          rcases Finset.mem_insert.mp hj with hji|hj
+          · subst j; have := ht.2 i; linarith
           · have := hpos j hj hnj
             have := hu.2 j; linarith
   obtain ⟨t,ht,hpos⟩ := aux Finset.univ
@@ -220,8 +226,8 @@ theorem small_positive_step (g d : I → ℝ) (hg : ∀ i, 0 ≤ g i)
       by_cases hgi : g i = 0
       · refine ⟨ε,hε,?_⟩
         intro j hj
-        rcases Finset.mem_insert.mp hj with rfl|hj
-        · simp [hgi,hz i hgi]
+        rcases Finset.mem_insert.mp hj with hji|hj
+        · subst j; simp [hgi,hz i hgi]
         · exact hgood j hj
       · have hgi' : 0 < g i := lt_of_le_of_ne (hg i) (Ne.symm hgi)
         let δ := min ε (g i / (|d i|+1))
@@ -232,8 +238,9 @@ theorem small_positive_step (g d : I → ℝ) (hg : ∀ i, 0 ≤ g i)
           (le_div_iff₀ hdpos).mp (min_le_right _ _)
         refine ⟨δ,hδpos,?_⟩
         intro j hj
-        rcases Finset.mem_insert.mp hj with rfl|hj
-        · have habs := neg_abs_le (d i)
+        rcases Finset.mem_insert.mp hj with hji|hj
+        · subst j
+          have habs := neg_abs_le (d i)
           nlinarith
         · have hjold := hgood j hj
           by_cases hdj : 0 ≤ d j
@@ -299,11 +306,12 @@ theorem nonnegative_dimension (hfeas : ∃ t, Feasible M B t)
 theorem rightInverse_range_finrank (R : S → E → ℝ) (hR : RightInverse M R) :
     finrank ℝ M.range = Fintype.card S := by
   classical
+  unfold RightInverse at hR
   have hs : Function.Surjective M := by
     intro v
     refine ⟨∑ s, v s • R s, ?_⟩
     ext j
-    simp [hR]
+    simp [hR, Pi.single_apply, mul_ite]
   rw [LinearMap.range_eq_top.mpr hs, finrank_top,
     Module.finrank_fintype_fun_eq_card]
 
@@ -378,7 +386,9 @@ lemma cut_pairVector (x y : Taxon n) (s : S) :
   rcases lt_trichotomy x y with h|h|h
   · exact aux x y h
   · subst y
-    simp [pairVector_self,separation]
+    simp only [pairVector_self, map_zero, Pi.zero_apply]
+    unfold separation
+    split_ifs <;> norm_num
   · rw [pairVector_symm, aux y x h, separation_symm]
 
 /-- The standard circular four-point extraction identity, proved arithmetically. -/
@@ -388,8 +398,10 @@ lemma interval_extraction_identity (u v c d : Taxon n)
       separation u v (prevTaxon c) d - separation u v c d -
       separation u v (prevTaxon c) (nextTaxon d)) =
         if u = c ∧ v = d then 1 else 0 := by
-  simp only [separation, nextTaxon, prevTaxon, Fin.le_def, Fin.ext_iff] at *
-  split_ifs <;> norm_num at * <;> omega
+  simp only [separation, nextTaxon, prevTaxon, Fin.le_def, Fin.ext_iff, Fin.val_mk, Fin.val_zero] at *
+  split_ifs <;> norm_num at *
+  all_goals simp only [Fin.le_def, Fin.lt_def, Fin.ext_iff, Fin.val_zero] at *
+  all_goals omega
 
 /-- An interval has exactly the two displayed cyclic boundary crossings. -/
 lemma interval_cycle_boundaries (u v x : Taxon n)
@@ -397,8 +409,10 @@ lemma interval_cycle_boundaries (u v x : Taxon n)
     separation u v x (nextTaxon x) =
       (if x = prevTaxon u then 1 else 0) + (if x = v then 1 else 0) := by
   have hxbound := x.isLt
-  simp only [separation, nextTaxon, prevTaxon, Fin.le_def, Fin.ext_iff] at *
-  split_ifs <;> norm_num at * <;> omega
+  simp only [separation, nextTaxon, prevTaxon, Fin.le_def, Fin.ext_iff, Fin.val_mk, Fin.val_zero] at *
+  split_ifs <;> norm_num at *
+  all_goals simp only [Fin.le_def, Fin.lt_def, Fin.ext_iff, Fin.val_zero] at *
+  all_goals omega
 
 /-- No full-rank hypothesis is assumed: explicit columns prove it. -/
 theorem circular_rightInverse
@@ -429,7 +443,7 @@ theorem cycleWeights_constraint (hab : ∀ s, a s ≤ b s)
   simp only [cycleWeights, map_sum, map_smul, Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul, cut_pairVector]
   simp_rw [interval_cycle_boundaries (a s) (b s) _ (hab s) (hbn s)]
-  simp [mul_add, Finset.sum_add_distrib, mul_ite]
+  simp [mul_add, Finset.sum_add_distrib, mul_ite] <;> norm_num
 
 lemma cycleWeights_nonneg (e : Pair n) : 0 ≤ cycleWeights n e := by
   classical
@@ -531,7 +545,9 @@ lemma singleton_recovery (e : Pair n) (s : S)
     have he := e.property
     have hf := f.property
     simp only [separation, Subtype.ext_iff, Prod.ext_iff, Fin.ext_iff, Fin.le_def, Fin.lt_def] at *
-    split_ifs <;> norm_num at * <;> omega
+    split_ifs <;> norm_num at *
+    all_goals simp only [Fin.le_def, Fin.lt_def, Fin.ext_iff, Fin.val_zero] at *
+    all_goals omega
   change (1/2 : ℝ) * (∑ f, separation (a s) (b s) f.val.1 f.val.2 * t f *
     ((if f.val.1=e.val.2 then 1 else 0)+(if f.val.2=e.val.2 then 1 else 0))) = _
   simp_rw [hsep]

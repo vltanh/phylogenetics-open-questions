@@ -1,6 +1,6 @@
 # Source and novelty audit
 
-Audit date: 29 November 2026. Selected catalogue ID: `moulton2024.7`.
+Original audit: 29 November 2026; source, repository and primary-literature review refreshed on 1 December 2026. Selected catalogue ID: `moulton2024.7`.
 
 ## Primary source and exact question
 
@@ -12,11 +12,11 @@ Moulton, Spillner and Wicke, *Phylogenetic Diversity Indices from an Affine and 
 - Section 7 defines `M`, right inverses `R`, and the original double-sum coefficient matrix. Lemma 7.1 gives completeness. Theorem 7.2 treats full circular systems. Examples following it show that arbitrary column restriction of the full inverse does not preserve coefficient nonnegativity.
 - Section 8 asks whether non-full circular systems admitting a nonnegative right-inverse index can be characterized, and asks for the parameter count of the coefficient matrix. This directory addresses both meanings of the latter: the full affine image and its nonnegative subset.
 
-The publisher's Sections 7–8 and associated definitions/proofs were read directly, not reconstructed from an abstract. The square/full circular inverse is credited by that paper to Chepoi and Fichet, *A note on circular decomposable metrics*, Geometriae Dedicata 69 (1998), 237–240. We reprove the required elementary interval identity and do not claim that extraction formula as new.
+The integration review directly read the cached publisher PDF, including the nonempty split-system convention in Section 5, the literal coefficient formula and right-inverse examples in Section 7, and both questions in Section 8. PDF SHA-256: `557b35e41d2dcd7c97ce06d0f971bd9c34e0accb4627d1e759b5eca277524da6`. The label model, factors of one half and both parameter counts match the source. The square/full circular inverse is credited by that paper to Chepoi and Fichet, *A note on circular decomposable metrics*, Geometriae Dedicata 69 (1998), 237–240. We reprove the required elementary interval identity and do not claim that extraction formula as new.
 
 ## Search scope and results
 
-Primary-source searches were run with both available web engines. Queries included:
+The original primary-source search was refreshed during integration, including the publisher text, arXiv record, author publication listings, and the adjacent 2026 BME primary abstract. Queries included:
 
 - `"Phylogenetic Diversity Indices from an Affine and Projective Viewpoint"`
 - `"Pauplin" "right inverse" circular split system`
@@ -42,3 +42,7 @@ The unrestricted affine dimension and nonnegative affine dimension are distinct 
 ## Repository audit
 
 See `REPOSITORY_AUDIT.md` for the fresh main snapshot, all 307 remote heads and all-state PR searches. No existing work on `.7` was found at selection. No other question directory or catalogue row is modified by this contribution.
+
+## Integration verification
+
+The current canonical catalogue contains only this draft for `moulton2024.7`; no duplicate complete answer or later primary literature resolution was found in the bounded refreshed screen. The result remains Claimed. All 32 original theorem/lemma headers and mathematical definitions are retained. The pinned build, target audits, both Comparator kernels and the enforcing complete audit of 284 declarations pass. The copied definitions remain fixed context; their erroneous registration as definition-synthesis holes was corrected. The exact rational suite was rerun and reproduces 120 systems, 219 prescribed row-sum lifts and 70 counted nonnegative-face calculations with primal/dual certificates.
