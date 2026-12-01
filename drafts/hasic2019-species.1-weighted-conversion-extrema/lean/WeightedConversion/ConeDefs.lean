@@ -45,7 +45,7 @@ def mass {S : Tree α} (R : History S) : ℕ := (R.dups.map Tree.size).sum
 
 /-- One typed hole. The first index is the containing species cell; the
 second is the cell at which the hole must be filled. -/
-inductive Context : Tree α → Tree α → Type
+inductive Context : Tree α → Tree α → Type _
   | hole (S : Tree α) : Context S S
   | dupL {S T : Tree α} : Context S T → History S → Context S T
   | dupR {S T : Tree α} : History S → Context S T → Context S T
@@ -113,9 +113,9 @@ def LcaMapped : {S : Tree α} → History S → Prop
   | S, .dup R Q => LcaMapped R ∧ LcaMapped Q ∧ R.project ≠ none ∧ Q.project ≠ none ∧
       IsLca S (optionLabels (merge R.project Q.project)) ∧
       (IsLca S (optionLabels R.project) ∨ IsLca S (optionLabels Q.project))
-  | S, .split R Q => LcaMapped R ∧ LcaMapped Q ∧
+  | .fork A B, .split R Q => LcaMapped R ∧ LcaMapped Q ∧
       (R.project ≠ none → Q.project ≠ none →
-        IsLca S (optionLabels (merge R.project Q.project)))
+        IsLca (.fork A B) (optionLabels (merge R.project Q.project)))
 
 /-- Uniform existence of an optimal LCA-mapped loss-extension over arbitrary
 species-labelled observed gene topologies, with all finite histories allowed. -/

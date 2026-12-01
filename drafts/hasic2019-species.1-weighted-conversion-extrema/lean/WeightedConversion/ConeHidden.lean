@@ -32,7 +32,7 @@ theorem remove_hidden_left {S T : Tree α} (K : Context S T)
         have hl : Q.losses + {T} = (K.fill (.dup E (.loss T))).losses := by
           simp [Q,History.losses,add_assoc,add_left_comm,add_comm]
         refine ⟨Q,dropPairing P T hd hl,?_,mass_drop T hd,drop_dominates P T hs hd hl⟩
-        simpa [Q,Context.fill_project,History.project,merge] using
+        simpa [Q,Context.fill_project,History.project] using
           optionIso_refl (K.fill E).project
       · have hEL : T ∉ E.losses := fun h => he (normal_dead_root_loss E hE hpE h)
         have hBL : T ∉ B.losses := by

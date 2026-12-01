@@ -38,9 +38,11 @@ theorem normal_dup_budget {S : Tree α} (R : History S) (h : Normal R) :
   | split R Q ihR ihQ =>
     have hr := ihR h.1
     have hq := ihQ h.2
-    cases ep : R.project <;> cases eq : Q.project <;>
-      simp [History.D,History.dups,History.project,Multiset.card_add,
-        liveBit,observedSize,merge,Tree.size,ep,eq] at * <;> omega
+    have hbit : liveBit (merge R.project Q.project) ≤ liveBit R.project + liveBit Q.project := by
+      cases R.project <;> cases Q.project <;> simp [liveBit, merge]
+    simp only [History.D, History.dups, History.project, Multiset.card_add, observedSize_merge]
+      at hr hq ⊢
+    omega
 
 /-- A raw history with D duplications has at most |S|(D+1) terminal gene
 and loss occurrences. This bound does not assume normal form. -/

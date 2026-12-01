@@ -20,6 +20,6 @@ The doubled-leaf family retains its exact unrestricted optimum `min(md,d+mc)` at
 
 **Faster cone evaluation.** The proved native-event reduction and the concrete recurrence now close the old recurrence-to-history gap. A future speedup would need a proved property of the anonymous-lineage value functions, such as the right discrete convexity; no such property is assumed here.
 
-**Kernel and external review.** The Lean source has been mathematically reviewed, audited for concrete source/API defects, and synchronized with 50 isolated targets, but has not been compiled. Kernel checking, Comparator/NanoDa, a real axiom report, specialist review, and service submission remain unperformed.
+**Kernel and external review.** The pinned Lean build, the source and Solution axiom audits, and Comparator with NanoDa passed for all 50 targets. Specialist review and service submission remain pending.
 
 The directory is therefore marked **Claimed for exact all-weight computation**, with the unresolved polynomial/hardness classification stated explicitly. It should not be represented as a polynomial solution for every weight triple.

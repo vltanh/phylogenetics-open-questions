@@ -69,8 +69,9 @@ theorem cancel_legal {S U : Tree α} (R Q : Marked S) (hr : R.Legal)
   refine ⟨Multiset.le_iff_count.mpr ?_,Marked.converted_le_losses Q⟩
   intro T
   have h := Multiset.count_le_of_le T hr.1
+  change Multiset.count T R.converted ≤ Multiset.count T R.dups at h
   rw [← hd,← hc,Multiset.count_add,Multiset.count_add] at h
-  omega
+  exact Nat.le_of_add_le_add_right h
 
 /-- Exact cost change for paired-hidden cancellation; valid at every weight. -/
 theorem cancel_cost {S U : Tree α} (R Q : Marked S)
@@ -97,25 +98,25 @@ theorem Context.hidden_mono {S T : Tree α} (K : Context S T) (R : Marked T) :
   | dupL K Q ih =>
     apply Multiset.le_iff_count.mpr
     intro U
-    have h := Multiset.count_le_of_le U ih
+    have h := Multiset.count_le_of_le U (ih R)
     simp only [Context.fill,Marked.hiddenDups,Multiset.count_add]
     omega
   | dupR Q K ih =>
     apply Multiset.le_iff_count.mpr
     intro U
-    have h := Multiset.count_le_of_le U ih
+    have h := Multiset.count_le_of_le U (ih R)
     simp only [Context.fill,Marked.hiddenDups,Multiset.count_add]
     omega
   | splitL K Q ih =>
     apply Multiset.le_iff_count.mpr
     intro U
-    have h := Multiset.count_le_of_le U ih
+    have h := Multiset.count_le_of_le U (ih R)
     simp only [Context.fill,Marked.hiddenDups,Multiset.count_add]
     omega
   | splitR Q K ih =>
     apply Multiset.le_iff_count.mpr
     intro U
-    have h := Multiset.count_le_of_le U ih
+    have h := Multiset.count_le_of_le U (ih R)
     simp only [Context.fill,Marked.hiddenDups,Multiset.count_add]
     omega
 
@@ -153,6 +154,7 @@ theorem prune_unmarked_left {S T : Tree α} (K : Context S T) (E B : Marked T)
       exact Nat.zero_le _
     · have hz := Multiset.count_eq_zero_of_notMem hu
       have hb := Multiset.count_le_of_le U hr.1
+      change Multiset.count U R.converted ≤ Multiset.count U R.dups at hb
       rw [← hdups,← hconv,Multiset.count_add,hz,add_zero] at hb
       exact hb
   have hD := congrArg Multiset.card hdups
@@ -162,7 +164,8 @@ theorem prune_unmarked_left {S T : Tree α} (K : Context S T) (E B : Marked T)
   change Q.erase.D+(1+E.erase.D) = R.erase.D at hD
   change Q.erase.L+E.erase.L = R.erase.L at hL
   change Q.C = R.C at hC
-  refine ⟨hlegal,?_,by omega,?_⟩
+  have hltD : Q.erase.D < R.erase.D := by omega
+  refine ⟨hlegal,?_,hltD,?_⟩
   · simp [Q,R,Context.project_fill,Marked.project,Marked.erase,History.project,hep]
   · have hdsub : Q.erase.D-Q.C ≤ R.erase.D-R.C := by omega
     have hlsub : Q.erase.L-Q.C ≤ R.erase.L-R.C := by omega
@@ -170,6 +173,7 @@ theorem prune_unmarked_left {S T : Tree α} (K : Context S T) (E B : Marked T)
       mul_le_mul_of_nonneg_left (by exact_mod_cast hdsub) hd
     have hlt : l * (Q.erase.L-Q.C : ℕ) ≤ l * (R.erase.L-R.C : ℕ) :=
       mul_le_mul_of_nonneg_left (by exact_mod_cast hlsub) hl
+    change Q.cost d l c ≤ R.cost d l c
     unfold Marked.cost
     simp only [hC] at hdt hlt ⊢
     linarith
@@ -207,6 +211,7 @@ theorem prune_unmarked_right {S T : Tree α} (K : Context S T) (B E : Marked T)
       exact Nat.zero_le _
     · have hz := Multiset.count_eq_zero_of_notMem hu
       have hb := Multiset.count_le_of_le U hr.1
+      change Multiset.count U R.converted ≤ Multiset.count U R.dups at hb
       rw [← hdups,← hconv,Multiset.count_add,hz,add_zero] at hb
       exact hb
   have hD := congrArg Multiset.card hdups
@@ -216,7 +221,8 @@ theorem prune_unmarked_right {S T : Tree α} (K : Context S T) (B E : Marked T)
   change Q.erase.D+(1+E.erase.D) = R.erase.D at hD
   change Q.erase.L+E.erase.L = R.erase.L at hL
   change Q.C = R.C at hC
-  refine ⟨hlegal,?_,by omega,?_⟩
+  have hltD : Q.erase.D < R.erase.D := by omega
+  refine ⟨hlegal,?_,hltD,?_⟩
   · simp [Q,R,Context.project_fill,Marked.project,Marked.erase,History.project,hep]
   · have hdsub : Q.erase.D-Q.C ≤ R.erase.D-R.C := by omega
     have hlsub : Q.erase.L-Q.C ≤ R.erase.L-R.C := by omega
@@ -224,6 +230,7 @@ theorem prune_unmarked_right {S T : Tree α} (K : Context S T) (B E : Marked T)
       mul_le_mul_of_nonneg_left (by exact_mod_cast hdsub) hd
     have hlt : l * (Q.erase.L-Q.C : ℕ) ≤ l * (R.erase.L-R.C : ℕ) :=
       mul_le_mul_of_nonneg_left (by exact_mod_cast hlsub) hl
+    change Q.cost d l c ≤ R.cost d l c
     unfold Marked.cost
     simp only [hC] at hdt hlt ⊢
     linarith

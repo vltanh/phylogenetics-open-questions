@@ -9,7 +9,7 @@ namespace General
 
 variable {α : Type*} [DecidableEq α]
 
-inductive Marked : Tree α → Type
+inductive Marked : Tree α → Type _
   | loss (S : Tree α) (converted : Bool) : Marked S
   | tip (a : α) : Marked (.leaf a)
   | dup {S : Tree α} : Marked S → Marked S → Marked S
@@ -88,7 +88,7 @@ def mark : {S : Tree α} → (R : History S) → Multiset (Tree α) → Marked S
 
 end Marked
 
-inductive Context : Tree α → Tree α → Type
+inductive Context : Tree α → Tree α → Type _
   | hole (S : Tree α) : Context S S
   | dupL {S T : Tree α} : Context S T → Marked S → Context S T
   | dupR {S T : Tree α} : Marked S → Context S T → Context S T
@@ -129,9 +129,9 @@ arrival at that cell. Duplication descendants inside the cell are not new
 entries. -/
 def entries (U : Tree α) : {S : Tree α} → History S → ℕ
   | S, .loss _ => if S = U then 1 else 0
-  | S, .tip _ => if S = U then 1 else 0
+  | .leaf a, .tip _ => if Tree.leaf a = U then 1 else 0
   | S, .dup R Q => if S = U then 1 else entries U R + entries U Q
-  | S, .split R Q => if S = U then 1 else entries U R + entries U Q
+  | .fork A B, .split R Q => if Tree.fork A B = U then 1 else entries U R + entries U Q
 
 /-- The entering lineages with empty observed projection are the anonymous
 lineages in the frontier dynamic program. -/
@@ -140,7 +140,7 @@ def lostEntries (U : Tree α) : {S : Tree α} → History S → ℕ
   | _, .tip _ => 0
   | S, .dup R Q => if S = U then (if (merge R.project Q.project).isSome then 0 else 1)
       else lostEntries U R + lostEntries U Q
-  | S, .split R Q => if S = U then (if (merge R.project Q.project).isSome then 0 else 1)
+  | .fork A B, .split R Q => if Tree.fork A B = U then (if (merge R.project Q.project).isSome then 0 else 1)
       else lostEntries U R + lostEntries U Q
 
 def Capped {S : Tree α} (R : History S) (B : ℕ) : Prop :=

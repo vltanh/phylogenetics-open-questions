@@ -88,7 +88,7 @@ theorem losses_below {S : Tree α} (Rs : Forest S) :
 
 theorem below_size_le {U S : Tree α} (h : Cone.Below U S) : U.size ≤ S.size := by
   induction h with
-  | here S => exact le_rfl
+  | here => exact le_rfl
   | left h ih => simp only [Tree.size]; omega
   | right h ih => simp only [Tree.size]; omega
 

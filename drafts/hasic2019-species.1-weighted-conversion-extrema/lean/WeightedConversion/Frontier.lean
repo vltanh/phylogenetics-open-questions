@@ -195,7 +195,7 @@ theorem child_anonymous_counts {A B : Tree α} (R : History (.fork A B)) :
     cases hp : R.project <;> cases hq : Q.project <;>
       simp [leftChildren,rightChildren,deadRoots,passingDead,extraLeft,extraRight,hp,hq]
 termination_by General.historyNodes R
-decreasing_by all_goals (simp_wf; simp only [General.historyNodes] <;> omega)
+decreasing_by all_goals simp_wf <;> (try subst_vars) <;> simp only [General.historyNodes] <;> omega
 
 theorem forest_lineage_balance {S : Tree α} (Rs : Forest S) :
     deadRoots Rs+(Rs.map cellH).sum = (Rs.map cellL).sum+(Rs.map passingDead).sum := by
@@ -277,7 +277,7 @@ theorem attachDead_events {S : Tree α} (R : History S) (Es : Forest S) :
   | nil => simp [attachDead,dups,losses]
   | cons E Es ih =>
     simp [attachDead,History.dups,History.losses,dups,losses,ih.1,ih.2,
-      Multiset.replicate_succ,← Multiset.singleton_add,add_assoc,add_left_comm,add_comm]
+      Multiset.replicate_add,add_assoc,add_left_comm,add_comm]
 
 theorem loss_forest (S : Tree α) (k : ℕ) :
     Dead (List.replicate k (History.loss S)) ∧
@@ -361,7 +361,7 @@ theorem canonical_assembly {S : Tree α} {F J : List (Tree α)} {q : ℕ}
         by simpa [losses] using hL⟩
     · cases hlist : Ls with
       | nil =>
-        have hf : F = [] := List.forall₂_nil_left_iff.mp (by simpa [hlist] using hLs)
+        have hf : F = [] := by simpa [hlist,Matches] using hLs
         exact False.elim (hE (hseed hf rfl))
       | cons R Rs =>
         have hp := attachDead_project R Es he
@@ -405,7 +405,7 @@ theorem canonical_assembly {S : Tree α} {F J : List (Tree α)} {q : ℕ}
     taskDead (Ps++Qs) = taskDead Ps+taskDead Qs := by
   induction Ps with
   | nil => simp [taskDead]
-  | cons p Ps ih => cases p <;> simp [taskDead,ih,Nat.add_assoc,Nat.add_comm]
+  | cons p Ps ih => cases p <;> simp only [List.cons_append,taskDead,ih] <;> omega
 
 @[simp] theorem taskLive_none (r : ℕ) : taskLive (List.replicate r (none : Option (Tree α))) = [] := by
   induction r with
@@ -426,7 +426,7 @@ theorem taskMatches_realizes {S : Tree α} {Rs : Forest S} {Ps : List (Option (T
     | none =>
       have hp : R.project = none := by cases he : R.project <;> simp_all [Cone.OptionIso]
       exact ⟨by simpa [liveRoots,taskLive,hp] using ih.1,
-        by simpa [deadRoots,taskDead,hp,Nat.add_comm] using congrArg (fun n => n+1) ih.2⟩
+        by simpa [deadRoots,taskDead,hp,Nat.add_comm] using ih.2⟩
     | some G =>
       cases hp : R.project with
       | none => simp [Cone.OptionIso,hp] at hR
@@ -485,7 +485,7 @@ theorem align_tasks {S : Tree α} (Ps : List (Option (Tree α))) (Rs : Forest S)
   | nil =>
     have hl : liveRoots Rs = [] := List.forall₂_nil_right_iff.mp h.1
     have hk : deadRoots Rs = 0 := h.2
-    have he : Rs = [] := List.length_eq_zero.mp (by have hc := root_count Rs; simp [hl,hk] at hc; omega)
+    have he : Rs = [] := List.eq_nil_of_length_eq_zero (by have hc := root_count Rs; simp [hl,hk] at hc; omega)
     subst Rs
     exact ⟨[],.nil,.refl _⟩
   | cons p Ps ih =>
@@ -594,7 +594,7 @@ theorem no_live_dead {S : Tree α} (Rs : Forest S) (h : liveRoots Rs = []) : Dea
 theorem taskMatches_none {S : Tree α} (Rs : Forest S) (r : ℕ)
     (h : TaskMatches Rs (List.replicate r none)) : Dead Rs ∧ Rs.length = r := by
   have hr := taskMatches_realizes h
-  have hl : liveRoots Rs = [] := List.forall₂_nil_right_iff.mp (by simpa using hr.1)
+  have hl : liveRoots Rs = [] := by simpa [Realizes] using hr.1
   exact ⟨no_live_dead Rs hl,by simpa using List.Forall₂.length_eq h⟩
 
 /-- Pair aligned child histories into actual speciation exits for each live
@@ -610,11 +610,11 @@ theorem routes_graft {A B : Tree α} {J : List (Tree α)} {Ps Qs : List (Option 
     exact ⟨[],.nil,by simp [dups],by simp [losses]⟩
   | cons hp hA hB ht ih =>
     cases hL with
-    | cons hX hXs =>
+    | @cons X _ _ _ hX hXs =>
       cases hR with
-      | cons hY hYs =>
+      | @cons Y _ _ _ hY hYs =>
         obtain ⟨Ts,hTs,hD,hLs⟩ := ih _ _ hXs hYs
-        refine ⟨History.split _ _::Ts,List.Forall₂.cons ?_ hTs,?_,?_⟩
+        refine ⟨History.split X Y::Ts,List.Forall₂.cons ?_ hTs,?_,?_⟩
         · exact Cone.optionIso_trans (Cone.merge_congr hX hY) hp
         · simp [dups,History.dups,hD,add_assoc,add_left_comm,add_comm]
         · simp [losses,History.losses,hLs,add_assoc,add_left_comm,add_comm]
@@ -625,7 +625,7 @@ theorem dead_split {A B : Tree α} (Ls : Forest A) (Rs : Forest B)
       dups Es = dups Ls+dups Rs ∧ losses Es = losses Ls+losses Rs := by
   induction Ls generalizing Rs with
   | nil =>
-    have he : Rs = [] := List.length_eq_zero.mp hlen.symm
+    have he : Rs = [] := List.eq_nil_of_length_eq_zero hlen.symm
     subst Rs
     exact ⟨[],by simp [Dead],rfl,by simp [dups],by simp [losses]⟩
   | cons L Ls ih =>
@@ -669,7 +669,7 @@ theorem transition_realization {A B : Tree α} {F J : List (Tree α)} {q : ℕ}
   have her : Es.length = r := hEl.trans ha.2
   have hseed' : F = [] → k = 0 → Es = [] := by
     intro hf hk
-    apply List.length_eq_zero.mp
+    apply List.eq_nil_of_length_eq_zero
     rw [her,hseed hf hk]
   obtain ⟨Us,hU,hUD,hUL⟩ := canonical_assembly hcut Ts Es hT hE k hseed'
   have hDA : dups AL+dups AD = dups Ls := by
@@ -720,8 +720,8 @@ theorem history_boundary {A B : Tree α} (R : History (.fork A B)) :
   | loss S =>
     refine ⟨[],[],?_,?_,?_⟩
     · simpa [exits,liveRoots,History.project] using (Routes.nil (A:=A) (B:=B))
-    · exact ⟨.nil,rfl⟩
-    · exact ⟨.nil,rfl⟩
+    · simp [Realizes,leftChildren,liveRoots,taskLive,deadRoots,taskDead,passingDead]
+    · simp [Realizes,rightChildren,liveRoots,taskLive,deadRoots,taskDead,passingDead]
   | dup R Q =>
     obtain ⟨Ps,Qs,hR,hRL,hRR⟩ := history_boundary R
     obtain ⟨Us,Vs,hQ,hQL,hQR⟩ := history_boundary Q
@@ -753,7 +753,7 @@ theorem history_boundary {A B : Tree α} (R : History (.fork A B)) :
       · simpa only [leftChildren,hz,Nat.add_zero] using singleton_tasks R
       · simpa only [rightChildren,hz,Nat.add_zero] using singleton_tasks Q
 termination_by General.historyNodes R
-decreasing_by all_goals (simp_wf; simp only [General.historyNodes] <;> omega)
+decreasing_by all_goals simp_wf <;> (try subst_vars) <;> simp only [General.historyNodes] <;> omega
 
 theorem forest_boundary {A B : Tree α} (Fs : Forest (.fork A B)) :
     ∃ Ps Qs : List (Option (Tree α)),
@@ -793,7 +793,7 @@ theorem history_event_partition {A B : Tree α} (R : History (.fork A B)) :
     · simp [History.losses,cellL,leftChildren,rightChildren,losses_append,
         hr.2,hq.2,Multiset.replicate_add,add_assoc,add_left_comm,add_comm]
 termination_by General.historyNodes R
-decreasing_by all_goals (simp_wf; simp only [General.historyNodes] <;> omega)
+decreasing_by all_goals simp_wf <;> (try subst_vars) <;> simp only [General.historyNodes] <;> omega
 
 theorem forest_event_partition {A B : Tree α} (Fs : Forest (.fork A B)) :
     dups Fs = Multiset.replicate ((Fs.map cellD).sum) (.fork A B)+
@@ -851,7 +851,7 @@ theorem child_entries_le {A B : Tree α} (R : History (.fork A B)) (U : Tree α)
         General.lostEntries,if_neg he]
       exact ⟨Nat.add_le_add hr.1 hq.1,Nat.add_le_add hr.2 hq.2⟩
 termination_by General.historyNodes R
-decreasing_by all_goals (simp_wf; simp only [General.historyNodes] <;> omega)
+decreasing_by all_goals simp_wf <;> (try subst_vars) <;> simp only [General.historyNodes] <;> omega
 
 theorem child_forest_entries_le {A B : Tree α} (Fs : Forest (.fork A B)) (U : Tree α) :
     ((Fs.flatMap leftChildren).map (General.lostEntries U)).sum ≤
@@ -875,7 +875,7 @@ theorem child_forest_capped {A B : Tree α} (Fs : Forest (.fork A B)) (cap : ℕ
 theorem realizes_empty {S : Tree α} (Fs : Forest S) (h : Realizes Fs [] 0) : Fs = [] := by
   have hl : liveRoots Fs = [] := List.forall₂_nil_right_iff.mp h.1
   have hk : deadRoots Fs = 0 := h.2
-  apply List.length_eq_zero.mp
+  apply List.eq_nil_of_length_eq_zero
   have hn := root_count Fs
   simp only [hl,List.length_nil,hk,Nat.zero_add] at hn
   exact hn.symm

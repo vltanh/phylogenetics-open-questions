@@ -1,7 +1,8 @@
 import WeightedConversion.FrontierDPDefs
 
 namespace WeightedConversionChallenge
-open WeightedConversion Tree History Cone
+open WeightedConversion WeightedConversion.Tree WeightedConversion.History WeightedConversion.Cone
+local notation "Tree" => WeightedConversion.Tree
 variable {α : Type*} [DecidableEq α]
 
 theorem forced_cherries {S : Tree α} (R : History S) (hS : S.unique) :

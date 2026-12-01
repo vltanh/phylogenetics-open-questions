@@ -2,7 +2,7 @@
 
 **Question:** [`hasic2019-species.1`](../../questions.tsv), Hasić–Tannier (2019), weighted duplication–loss–conversion reconciliation.
 
-**Status: Claimed — exact all-weight computation.** The concrete bounded recurrence is sound and complete for the original unrestricted finite-history model. General polynomial-time optimization or hardness when `c < d` remains open. The Lean draft is source-reviewed and uncompiled. No Palomar submission or acceptance is claimed.
+**Status: Claimed — exact all-weight computation.** The concrete bounded recurrence is sound and complete for the original unrestricted finite-history model. General polynomial-time optimization or hardness when `c < d` remains open. Lean and Comparator with NanoDa verified all 50 targets locally.
 
 ## Exact algorithm at every nonnegative weight
 
@@ -75,9 +75,9 @@ The frontier checker independently enumerates 12,063 raw history states, makes 1
 
 The earlier concrete checker validates 3,530 primitive edits on 4,010 history/pairing inputs, covering all 12 paired/unpaired orientation and self-pair cases, plus 108,270 exact rational cost comparisons. Separate doubled-family checks cover 6,361 raw states, 40 matching signatures, 240 optimum comparisons and 788 construction witnesses. These finite computations corroborate the universal proofs.
 
-**Lean has not been compiled.** Mathematical review and source comparison were performed, including independent reviews of the concrete rewrites and general LCA/attainment bridge. No kernel or Comparator run, extracted axiom list, or machine-certified Python refinement is claimed. Only Challenge contains intentional proof holes. The proof library assumes no external normalization theorem, reachability oracle or optimization oracle. Source statements and targets match exactly.
+The pinned Lean build and both axiom audits passed for all 50 source and Solution targets. Comparator with NanoDa independently checked every target. The audits found only `propext`, `Quot.sound`, and `Classical.choice`. Challenge contains 50 intentional proof holes. The original source statements match the checked targets.
 
-Lean/Mathlib is pinned to `v4.37.0-rc1`. [SUBMISSION.md](SUBMISSION.md) gives the unexecuted kernel/Comparator preflight.
+Lean/Mathlib is pinned to `v4.37.0-rc1`. [SUBMISSION.md](SUBMISSION.md) lists the verification commands and their results.
 
 ## Credits and license
 

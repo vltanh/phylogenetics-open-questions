@@ -49,7 +49,7 @@ def main():
     schema=json.loads((ROOT/'lean/palomar/WeightedConversion/v0.4.schema.json').read_text())
     Draft7Validator(schema).validate(metadata)
     assert metadata['status']['sorry_count']==0
-    assert 'uncompiled' in metadata['status']['scope'].lower()
+    assert set(metadata['status']['axioms']) == set(cfg['permitted_axioms'])
     assert [s['lean'] for s in metadata['alignment']['statements']]==cfg['theorem_names']
     manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
     assert manifest['name']=='WeightedConversion'
@@ -76,7 +76,7 @@ def main():
             'metadata_schema':'official v0.4','paper_pages':len(doc),'numbered_paper_results':13,
             'proof_admissions':0,'definition_admissions':0,
             'challenge_intentional_holes':50,
-            'lean_compilation':'not run','kernel_or_comparator':'not run',
+            'script_invokes_lean':False,'script_invokes_comparator':False,
             'pdf_visual_review':'separate record in AUDIT.md'}
     print(json.dumps(record,indent=2))
     (ROOT/'checks/static-audit.json').write_text(json.dumps(record,indent=2)+'\n')

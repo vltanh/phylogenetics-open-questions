@@ -67,7 +67,8 @@ def namespace(module):
 
 def build(solution):
     header='import WeightedConversion.'+('Main' if solution else 'FrontierDPDefs')+'\n\n'
-    header+='namespace WeightedConversionChallenge\nopen WeightedConversion Tree History Cone\n'
+    header+='namespace WeightedConversionChallenge\nopen WeightedConversion WeightedConversion.Tree WeightedConversion.History WeightedConversion.Cone\n'
+    header+='local notation "Tree" => WeightedConversion.Tree\n'
     header+='variable {α : Type*} [DecidableEq α]\n\n'
     bodies=[]
     for module,name,args in TARGETS:

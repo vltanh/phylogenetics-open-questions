@@ -13,7 +13,7 @@ variable {α : Type*} [DecidableEq α]
 
 @[simp] theorem along_singleton (a : α) (S : Tree α) :
     along a ({S} : Multiset (Tree α)) = if a ∈ S.labels then 1 else 0 := by
-  by_cases h : a ∈ S.labels <;> simp [along, h]
+  by_cases h : a ∈ S.labels <;> simp [along, Multiset.filter_singleton, h]
 
 /-- Copy conservation is valid for every finite extended history, including
 arbitrarily many hidden duplications and lost subtrees. -/
@@ -34,14 +34,11 @@ theorem copy_conservation {S : Tree α} (R : History S) (hS : S.unique) (a : α)
       rcases hS with ⟨hA, hB, hd⟩
       have h1 := hr hA
       have h2 := hq hB
-      have hbase : (if a ∈ A.labels ∪ B.labels then 1 else 0 : ℕ) =
-          (if a ∈ A.labels then 1 else 0) + (if a ∈ B.labels then 1 else 0) := by
-        by_cases ha : a ∈ A.labels <;> by_cases hb : a ∈ B.labels
-        · exact (Finset.disjoint_left.mp hd ha hb).elim
-        all_goals simp [ha, hb]
       simp only [History.project, copies_merge, History.losses, History.dups,
-        along_add, Tree.labels, hbase] at *
-      omega
+        along_add, Tree.labels, Finset.mem_union]
+      by_cases ha : a ∈ A.labels <;> by_cases hb : a ∈ B.labels
+      · exact (Finset.disjoint_left.mp hd ha hb).elim
+      all_goals simp [ha, hb] at h1 h2 ⊢ <;> omega
 
 theorem pairing_card_bounds {S : Tree α} {R : History S} (P : Pairing R) :
     P.C ≤ R.D ∧ P.C ≤ R.L := by
@@ -57,7 +54,6 @@ theorem unpaired_duplication {S : Tree α} (hS : S.unique)
   have hcopies : optionCopies a R.project = 2 := by
     rw [hp]
     simp only [optionCopies, copies_doubled, copies_unique S hS, if_pos ha]
-    norm_num
   have hd : along a R.dups = along a R.losses + 1 := by
     rw [hcopies, if_pos ha] at hc
     omega

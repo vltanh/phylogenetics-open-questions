@@ -34,7 +34,7 @@ theorem lower_left {Z A B : Tree α} (K : Context Z (.fork A B))
     let Q := K'.fill (.split (.dup X Y) E)
     have hd : Q.dups + {s} =
         (K.fill (.dup (.split X E) (.split Y F))).dups + {A} := by
-      simp [Q,s,History.dups,hED,hFD,hkD',add_assoc,add_left_comm,add_comm]
+      simp [Q,s,History.dups,hED,hFD,hkD',add_assoc,add_left_comm,add_comm,Multiset.cons_swap]
     have hl : Q.losses + {s} =
         (K.fill (.dup (.split X E) (.split Y F))).losses + {A} := by
       simpa [Q,W,Context.fill_losses,History.losses,add_assoc,add_left_comm,add_comm] using
@@ -46,7 +46,7 @@ theorem lower_left {Z A B : Tree α} (K : Context Z (.fork A B))
   · let Q := K.fill (.split (.dup X Y) E)
     have hd : Q.dups + {s} =
         (K.fill (.dup (.split X E) (.split Y F))).dups + {A} := by
-      simp [Q,s,History.dups,hED,hFD,add_assoc,add_left_comm,add_comm]
+      simp [Q,s,History.dups,hED,hFD,add_assoc,add_left_comm,add_comm,Multiset.cons_swap]
     have hl : (K.fill (.dup (.split X E) (.split Y F))).losses = Q.losses + F.losses := by
       simp [Q,History.losses,add_assoc,add_left_comm,add_comm]
     have hbudget := unpaired_bound P s {A} hs hd
@@ -83,7 +83,7 @@ theorem lower_right {Z A B : Tree α} (K : Context Z (.fork A B))
     let Q := K'.fill (.split E (.dup X Y))
     have hd : Q.dups + {s} =
         (K.fill (.dup (.split E X) (.split F Y))).dups + {B} := by
-      simp [Q,s,History.dups,hED,hFD,hkD',add_assoc,add_left_comm,add_comm]
+      simp [Q,s,History.dups,hED,hFD,hkD',add_assoc,add_left_comm,add_comm,Multiset.cons_swap]
     have hl : Q.losses + {s} =
         (K.fill (.dup (.split E X) (.split F Y))).losses + {B} := by
       simpa [Q,W,Context.fill_losses,History.losses,add_assoc,add_left_comm,add_comm] using
@@ -95,7 +95,7 @@ theorem lower_right {Z A B : Tree α} (K : Context Z (.fork A B))
   · let Q := K.fill (.split E (.dup X Y))
     have hd : Q.dups + {s} =
         (K.fill (.dup (.split E X) (.split F Y))).dups + {B} := by
-      simp [Q,s,History.dups,hED,hFD,add_assoc,add_left_comm,add_comm]
+      simp [Q,s,History.dups,hED,hFD,add_assoc,add_left_comm,add_comm,Multiset.cons_swap]
     have hl : (K.fill (.dup (.split E X) (.split F Y))).losses = Q.losses + F.losses := by
       simp [Q,History.losses,add_assoc,add_left_comm,add_comm]
     have hbudget := unpaired_bound P s {B} hs hd
@@ -129,7 +129,7 @@ theorem remove_surplus {Z A B : Tree α} (K : Context Z (.fork A B))
     let Q := K'.fill (.split X Y)
     have hd : Q.dups + {s} =
         (K.fill (.dup (.split X E) (.split F Y))).dups := by
-      simp [Q,s,History.dups,hED,hFD,hkD',add_assoc,add_left_comm,add_comm]
+      simp [Q,s,History.dups,hED,hFD,hkD',add_assoc,add_left_comm,add_comm,Multiset.cons_swap]
     have hl : Q.losses + {s} =
         (K.fill (.dup (.split X E) (.split F Y))).losses := by
       simpa [Q,W,Context.fill_losses,History.losses,add_assoc,add_left_comm,add_comm] using
@@ -140,7 +140,7 @@ theorem remove_surplus {Z A B : Tree α} (K : Context Z (.fork A B))
   · let Q := K.fill (.split X Y)
     have hd : Q.dups + {s} =
         (K.fill (.dup (.split X E) (.split F Y))).dups := by
-      simp [Q,s,History.dups,hED,hFD,add_assoc,add_left_comm,add_comm]
+      simp [Q,s,History.dups,hED,hFD,add_assoc,add_left_comm,add_comm,Multiset.cons_swap]
     have hl : (K.fill (.dup (.split X E) (.split F Y))).losses =
         Q.losses + (E.losses + F.losses) := by
       simp [Q,History.losses,add_assoc,add_left_comm,add_comm]

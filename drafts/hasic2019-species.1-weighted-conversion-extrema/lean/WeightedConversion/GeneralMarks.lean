@@ -116,17 +116,27 @@ theorem hidden_eq_dups_of_dead {S : Tree α} (R : Marked S) (h : R.live = false)
 projection, with no restriction on hidden events or their locations. -/
 theorem native_budget {S : Tree α} (R : Marked S) :
     R.N + Cone.liveBit R.erase.project ≤ Cone.observedSize R.erase.project := by
+  have merge_budget (P Q : Option (Tree α)) :
+      (if P.isSome && Q.isSome then 1 else 0 : ℕ) + Cone.liveBit (merge P Q) =
+        Cone.liveBit P + Cone.liveBit Q := by
+    cases P <;> cases Q <;> simp [Cone.liveBit, merge]
   induction R with
   | loss S b => simp [N,nativeDups,erase,History.project,Cone.liveBit,Cone.observedSize]
   | tip a => simp [N,nativeDups,erase,History.project,Cone.liveBit,Cone.observedSize,Tree.size]
-  | dup R Q ihR ihQ =>
-    cases hp : R.erase.project <;> cases hq : Q.erase.project <;>
-      simp [N,nativeDups,erase,History.project,Multiset.card_add,live_project,
-        Cone.liveBit,Cone.observedSize,merge,Tree.size,hp,hq] at * <;> omega
+  | @dup S R Q ihR ihQ =>
+    have hb := merge_budget R.erase.project Q.erase.project
+    have hcard : (if R.live && Q.live then {S} else (0 : Multiset (Tree α))).card =
+        (if R.live && Q.live then 1 else 0 : ℕ) := by
+      cases (R.live && Q.live) <;> simp
+    simp only [N, nativeDups, erase, History.project, Multiset.card_add, Cone.observedSize_merge]
+      at ihR ihQ ⊢
+    rw [hcard, live_project R, live_project Q]
+    omega
   | split R Q ihR ihQ =>
-    cases hp : R.erase.project <;> cases hq : Q.erase.project <;>
-      simp [N,nativeDups,erase,History.project,Multiset.card_add,
-        Cone.liveBit,Cone.observedSize,merge,Tree.size,hp,hq] at * <;> omega
+    have hb := merge_budget R.erase.project Q.erase.project
+    simp only [N, nativeDups, erase, History.project, Multiset.card_add, Cone.observedSize_merge]
+      at ihR ihQ ⊢
+    omega
 
 /-- In the reduced tree, every converted donor can be chosen native. -/
 theorem converted_le_native {S : Tree α} (R : Marked S) (hl : R.Legal)
@@ -188,10 +198,10 @@ namespace Context
     (K.fill R).erase = K.erase.fill R.erase := by
   induction K with
   | hole S => rfl
-  | dupL K Q ih => simp [fill,erase,Marked.erase,ih]
-  | dupR Q K ih => simp [fill,erase,Marked.erase,ih]
-  | splitL K Q ih => simp [fill,erase,Marked.erase,ih]
-  | splitR Q K ih => simp [fill,erase,Marked.erase,ih]
+  | dupL K Q ih => simp [fill,erase,Marked.erase,ih,Cone.Context.fill]
+  | dupR Q K ih => simp [fill,erase,Marked.erase,ih,Cone.Context.fill]
+  | splitL K Q ih => simp [fill,erase,Marked.erase,ih,Cone.Context.fill]
+  | splitR Q K ih => simp [fill,erase,Marked.erase,ih,Cone.Context.fill]
 
 @[simp] theorem converted_fill {S T : Tree α} (K : Context S T) (R : Marked T) :
     (K.fill R).converted = K.converted + R.converted := by

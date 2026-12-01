@@ -87,20 +87,20 @@ theorem doubled_not_in_right (A B : Tree α) (hd : Disjoint A.labels B.labels) :
 interchanged or hidden, because their nonempty taxon sets are disjoint. -/
 theorem split_doubled_iso {A B : Tree α} (X : History A) (Y : History B)
     (hd : Disjoint A.labels B.labels)
-    (h : OptionIso (.split X Y).project (some (.fork A B).doubled)) :
+    (h : OptionIso (History.split X Y).project (some (Tree.fork A B).doubled)) :
     OptionIso X.project (some A.doubled) ∧ OptionIso Y.project (some B.doubled) := by
   have hlabels := optionIso_labels h
   have hxsub := project_labels_subset X
   have hysub := project_labels_subset Y
   cases hx : X.project with
   | none =>
-    have he : optionLabels Y.project = (.fork A B).doubled.labels := by
+    have he : optionLabels Y.project = (Tree.fork A B).doubled.labels := by
       simpa [History.project,hx,optionLabels] using hlabels
     exact False.elim (doubled_not_in_right A B hd (by simpa only [he] using hysub))
   | some C =>
     cases hy : Y.project with
     | none =>
-      have he : optionLabels X.project = (.fork A B).doubled.labels := by
+      have he : optionLabels X.project = (Tree.fork A B).doubled.labels := by
         simpa [History.project,hy,optionLabels] using hlabels
       exact False.elim (doubled_not_in_left A B hd (by simpa only [he] using hxsub))
     | some D =>
@@ -116,7 +116,7 @@ theorem split_doubled_iso {A B : Tree α} (X : History A) (Y : History B)
 
 theorem normal_dup_not_doubled {A B : Tree α} (X Y : History (.fork A B))
     (hd : Disjoint A.labels B.labels) (hn : Normal (.dup X Y))
-    (h : OptionIso (.dup X Y).project (some (.fork A B).doubled)) : False := by
+    (h : OptionIso (History.dup X Y).project (some (Tree.fork A B).doubled)) : False := by
   cases hx : X.project with
   | none => exact hn.2.2.1 hx
   | some C =>
@@ -177,8 +177,8 @@ theorem normal_doubled_cost_lower (S : Tree α) (hS : S.unique) (R : History S)
   have hL := normal_doubled_no_losses S hS R hn hp
   have hC : P.C = 0 := by have := (pairing_card_bounds P).2; omega
   have hD := forced_cherries R hS
-  have hch := optionIso_cherries hp
-  simp only [optionCherries,cherries_doubled] at hch
+  have hch : optionCherries R.project = S.size :=
+    (optionIso_cherries hp).trans (by simp only [optionCherries, cherries_doubled])
   rw [hch] at hD
   have hDr : (S.size : ℝ) ≤ R.D := by exact_mod_cast hD
   simpa [Pairing.cost,hL,hC,mul_comm] using mul_le_mul_of_nonneg_right hDr hd

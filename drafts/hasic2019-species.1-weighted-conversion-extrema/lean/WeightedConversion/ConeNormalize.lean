@@ -134,7 +134,7 @@ theorem normalize {S : Tree α} (R : History S) (P : Pairing R) :
         Normal Q ∧ OptionIso T.project Q.project ∧ Dominates I J := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro T hT I
       by_cases hn : Normal T
       · exact ⟨T,I,hn,optionIso_refl T.project,dominates_refl I⟩

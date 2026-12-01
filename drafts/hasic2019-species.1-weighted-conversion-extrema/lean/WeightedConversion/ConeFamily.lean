@@ -24,8 +24,8 @@ theorem optionIso_copies (a : α) {P Q : Option (Tree α)} (h : OptionIso P Q) :
 theorem doubled_duplication_bound_iso {S : Tree α} (R : History S) (hS : S.unique)
     (hp : OptionIso R.project (some S.doubled)) : S.size ≤ R.D := by
   have h := forced_cherries R hS
-  have he := optionIso_cherries hp
-  simp only [optionCherries,cherries_doubled] at he
+  have he : optionCherries R.project = S.size :=
+    (optionIso_cherries hp).trans (by simp only [optionCherries, cherries_doubled])
   simpa only [he] using h
 
 theorem doubled_root_cherry_zero (A B : Tree α) :
@@ -108,7 +108,6 @@ theorem unpaired_duplication_iso {S : Tree α} (hS : S.unique)
   have hcopies : optionCopies a R.project = 2 := by
     rw [optionIso_copies a hp]
     simp only [optionCopies,copies_doubled,copies_unique S hS,if_pos ha]
-    norm_num
   have hd : along a R.dups = along a R.losses + 1 := by
     rw [hcopies,if_pos ha] at hc
     omega
@@ -214,7 +213,7 @@ theorem positive_unbounded_gap_unordered (k : ℕ) :
   refine ⟨hc, ?_, ?_⟩
   · have h := exact_optimum_unordered (comb (2 * k + 2)) (comb_unique _) 1 1
       (1 / (2 * k + 3 : ℕ)) (by norm_num) (by norm_num) (le_of_lt hc)
-    have hs : (comb (2 * k + 2)).size = 2 * k + 3 := by simp; omega
+    have hs : (comb (2 * k + 2)).size = 2 * k + 3 := by simp
     simpa only [hs, mul_one, hmul, one_add_one_eq_two, min_eq_right hm2] using h
   · rw [baseline_cost, comb_size]
     push_cast

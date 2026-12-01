@@ -129,7 +129,7 @@ theorem matchingPrice_attained (d l c : ℝ) (D L : Multiset β) :
     unfold matchingPrice
     rw [max_eq_right h]
     ring
-  · refine ⟨0,zero_le _,zero_le _,?_⟩
+  · refine ⟨0,zero_le,zero_le,?_⟩
     simp [matchingPrice,max_eq_left (le_of_not_ge h)]
 
 /-- Cross-species disjointness makes same-location matching independent. -/

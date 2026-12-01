@@ -82,7 +82,7 @@ theorem leaf_history_events {a : α} (R : History (.leaf a)) :
       have hq' := hq.2.2
       omega
 termination_by General.historyNodes R
-decreasing_by all_goals (simp_wf; simp only [General.historyNodes] <;> omega)
+decreasing_by all_goals simp_wf <;> (try subst_vars) <;> simp only [General.historyNodes] <;> omega
 
 theorem leaf_forest_events {a : α} (Rs : Forest (.leaf a)) :
     dups Rs = Multiset.replicate (dups Rs).card (.leaf a) ∧
@@ -98,9 +98,11 @@ theorem leaf_forest_events {a : α} (Rs : Forest (.leaf a)) :
       simp [losses,History.L]
     refine ⟨?_,?_,?_⟩
     · rw [hD]
-      simp [dups,hr.1,ih.1,Multiset.replicate_add]
+      simp only [dups, Multiset.replicate_add]
+      exact congrArg₂ (· + ·) hr.1 ih.1
     · rw [hL]
-      simp [losses,hr.2.1,ih.2.1,Multiset.replicate_add]
+      simp only [losses, Multiset.replicate_add]
+      exact congrArg₂ (· + ·) hr.2.1 ih.2.1
     · rw [hD,hL]
       have hb := hr.2.2
       have hprev := ih.2.2
@@ -113,9 +115,14 @@ theorem deadRoots_le_losses {S : Tree α} (Rs : Forest S) :
   | nil => simp [deadRoots,losses]
   | cons R Rs ih =>
     have hp := General.terminal_count_pos R
-    cases he : R.project <;>
-      simp [deadRoots,he,losses,Multiset.card_add,Cone.observedSize] at hp ⊢ <;>
-      unfold History.L at hp <;> omega
+    cases he : R.project with
+    | none =>
+      simp only [he, Cone.observedSize, Nat.add_zero, History.L] at hp
+      simp [deadRoots,he,losses,Multiset.card_add]
+      omega
+    | some G =>
+      simp [deadRoots,he,losses,Multiset.card_add]
+      omega
 
 /-- The leaf recurrence is a lower bound for every actual forest realization. -/
 theorem terminal_lower_bound {a : α} (Rs : Forest (.leaf a)) (F : List (Tree α)) (k : ℕ)

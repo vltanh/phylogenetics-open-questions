@@ -34,7 +34,7 @@ theorem labels_nonempty (S : Tree α) : S.labels.Nonempty := by
 @[simp] theorem copies_doubled (S : Tree α) (a : α) :
     S.doubled.copies a = 2 * S.copies a := by
   induction S with
-  | leaf b => simp [Tree.doubled, Tree.copies]; omega
+  | leaf b => by_cases h : a = b <;> simp [Tree.doubled, Tree.copies, h]
   | fork A B ha hb => simp only [Tree.doubled, Tree.copies, ha, hb]; omega
 
 theorem copies_unique (S : Tree α) (hS : S.unique) (a : α) :
@@ -58,7 +58,7 @@ theorem copies_unique (S : Tree α) (hS : S.unique) (a : α) :
   cases P <;> cases Q <;> simp [merge, optionCopies, Tree.copies]
 
 theorem cherry_le_one (A B : Tree α) : Tree.cherry A B ≤ 1 := by
-  cases A <;> cases B <;> simp [Tree.cherry]
+  cases A <;> cases B <;> simp [Tree.cherry] <;> split_ifs <;> omega
 
 theorem cherries_merge_le (P Q : Option (Tree α)) :
     optionCherries (merge P Q) ≤ optionCherries P + optionCherries Q + 1 := by
@@ -83,7 +83,7 @@ theorem cherry_zero_of_disjoint (A B : Tree α)
           have hab : a ≠ b := by
             intro he
             subst b
-            exact (Finset.disjoint_left.mp hd) (by simp [Tree.labels]) (by simp [Tree.labels])
+            exact (Finset.disjoint_left.mp hd) (a := a) (by simp [Tree.labels]) (by simp [Tree.labels])
           simp [Tree.cherry, hab]
 
 theorem cherries_merge_disjoint (P Q : Option (Tree α))
@@ -187,7 +187,7 @@ theorem split_projection (A B : Tree α) (R : History A) (Q : History B)
       | some Y =>
           have hxy : X = A.doubled ∧ Y = B.doubled := by
             simpa only [hR, hQ, merge, Tree.doubled, Option.some.injEq, Tree.fork.injEq] using hp
-          exact ⟨hR.trans (congrArg some hxy.1), hQ.trans (congrArg some hxy.2)⟩
+          exact ⟨congrArg some hxy.1, congrArg some hxy.2⟩
 
 theorem leaf_zero_dup {a : α} (R : History (.leaf a)) (h : R.D = 0) :
     R = History.loss (.leaf a) ∨ R = History.tip a := by
@@ -227,6 +227,7 @@ theorem minimum_duplications_no_losses (S : Tree α) (hS : S.unique)
           have h2 := forced_cherries Q ⟨hA, hB, hd⟩
           have he := cherries_merge_doubled_fork A B R.project Q.project hp
           have hc : optionCherries (merge R.project Q.project) = A.size + B.size := by
+            change merge R.project Q.project = _ at hp
             rw [hp]
             simp only [optionCherries, cherries_doubled, Tree.size]
           simp only [History.D, History.dups, Multiset.card_add,

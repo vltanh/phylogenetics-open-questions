@@ -76,7 +76,7 @@ def optionCherries : Option (Tree α) → ℕ
 /-- An extended DL history starting with one lineage at the root of `S`.
 `loss` is a lost leaf; `tip` an observed gene; `dup` has both children in
 one species; `split` sends one child into each daughter species. -/
-inductive History : Tree α → Type where
+inductive History : Tree α → Type _ where
   | loss (S : Tree α) : History S
   | tip (a : α) : History (.leaf a)
   | dup {S : Tree α} : History S → History S → History S
@@ -128,7 +128,7 @@ structure Pairing {S : Tree α} (R : History S) where
 namespace Pairing
 
 def none {S : Tree α} (R : History S) : Pairing R :=
-  ⟨0, zero_le _, zero_le _⟩
+  ⟨0, zero_le, zero_le⟩
 
 def C {S : Tree α} {R : History S} (P : Pairing R) : ℕ := P.converted.card
 

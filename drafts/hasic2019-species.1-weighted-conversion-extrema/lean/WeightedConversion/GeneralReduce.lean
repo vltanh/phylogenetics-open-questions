@@ -26,12 +26,12 @@ theorem find_hidden_at {S U : Tree α} (R : Marked S) (h : U ∈ R.hiddenDups) :
       simpa [Marked.hiddenDups,hl.1,hl.2,Multiset.mem_add] using h
     · have hd : A.live = false ∨ B.live = false := by
         cases ha : A.live <;> cases hb : B.live <;> simp_all
-      have hc : A.live && B.live = false := by
-        cases ha : A.live <;> cases hb : B.live <;> simp_all
       have hh : U = T ∨ U ∈ A.hiddenDups ∨ U ∈ B.hiddenDups := by
-        simpa [Marked.hiddenDups,hc,Multiset.mem_add,or_assoc] using h
+        rcases hd with ha | hb
+        · simpa [Marked.hiddenDups, ha, Multiset.mem_add, or_assoc] using h
+        · simpa [Marked.hiddenDups, hb, Multiset.mem_add, or_assoc] using h
       rcases hh with rfl | hh
-      · exact ⟨.hole T,A,B,rfl,hd⟩
+      · exact ⟨.hole _, A, B, rfl, hd⟩
       · exact descend hh
   | @split T V A B ihA ihB =>
     rcases Multiset.mem_add.mp h with ha | hb
@@ -122,7 +122,7 @@ theorem reduce {S : Tree α} (R : Marked S) (hr : R.Legal)
         Q.cost d l c ≤ T.cost d l c := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro T hT hlegal
       by_cases hred : T.Reduced
       · exact ⟨T,hlegal,hred,rfl,le_rfl⟩
@@ -145,9 +145,10 @@ theorem bounded_history {S : Tree α} (R : History S) (P : Pairing R)
     ⟨Q,hQ,hred,hproj,hcost⟩
   have hp : Q.project = R.project := by simpa [Marked.project] using hproj
   have hqlive : Q.live = true := by
-    have hqn : Q.project ≠ none := fun he => hLive (hp.symm.trans he)
     rw [Marked.live_project]
-    cases he : Q.erase.project <;> simp_all [Marked.project]
+    change Q.project.isSome = true
+    rw [hp]
+    exact Option.isSome_iff_ne_none.mpr hLive
   have hbound := Marked.reduced_duplication_bound Q hQ hred hqlive
   refine ⟨Q.erase,Q.pairing hQ,hp,?_,?_⟩
   · simpa only [Marked.pairing_cost,Marked.mark_cost] using hcost

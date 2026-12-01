@@ -8,7 +8,15 @@ variable {α : Type*} [DecidableEq α]
 
 theorem root_lost_entry {S : Tree α} (R : History S) :
     General.lostEntries S R = (if R.project.isSome then 0 else 1) := by
-  cases R <;> simp [General.lostEntries,History.project]
+  cases R with
+  | loss S => simp [General.lostEntries,History.project]
+  | tip a => simp [General.lostEntries,History.project]
+  | dup R Q =>
+    cases h : (merge R.project Q.project).isSome <;>
+      simp [General.lostEntries,History.project,h]
+  | split R Q =>
+    cases h : (merge R.project Q.project).isSome <;>
+      simp [General.lostEntries,History.project,h]
 
 theorem root_forest_entries {S : Tree α} (Rs : Forest S) :
     (Rs.map (General.lostEntries S)).sum = deadRoots Rs := by
@@ -50,7 +58,7 @@ theorem realizes_singleton {S G : Tree α} (Rs : Forest S) (h : Realizes Rs [G] 
   | nil => simp at hn
   | cons R Rs =>
     have hz : Rs = [] := by
-      apply List.length_eq_zero.mp
+      apply List.eq_nil_of_length_eq_zero
       simp only [List.length_cons] at hn
       omega
     subst Rs

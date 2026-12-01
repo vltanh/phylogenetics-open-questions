@@ -51,7 +51,7 @@ theorem merge_congr {P Q R T : Option (Tree α)}
 
 theorem merge_swap (P Q : Option (Tree α)) : OptionIso (merge P Q) (merge Q P) := by
   cases P with
-  | none => simpa [merge] using optionIso_refl Q
+  | none => cases Q <;> exact optionIso_refl _
   | some A =>
     cases Q with
     | none => exact Iso.refl A

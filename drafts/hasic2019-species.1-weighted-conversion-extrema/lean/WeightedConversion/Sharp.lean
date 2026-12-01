@@ -6,7 +6,7 @@ open Tree History
 @[simp] theorem comb_size (k : ℕ) : (comb k).size = k + 1 := by
   induction k with
   | zero => rfl
-  | succ k ih => simp [comb, Tree.size, ih]; omega
+  | succ k ih => simp [comb, Tree.size, ih]
 
 @[simp] theorem comb_labels (k : ℕ) : (comb k).labels = Finset.range (k + 1) := by
   induction k with
@@ -62,7 +62,7 @@ theorem positive_unbounded_gap (k : ℕ) :
   refine ⟨hc, ?_, ?_⟩
   · have h := exact_optimum (comb (2 * k + 2)) (comb_unique _) 1 1
       (1 / (2 * k + 3 : ℕ)) (by norm_num) (by norm_num) (le_of_lt hc)
-    have hs : (comb (2 * k + 2)).size = 2 * k + 3 := by simp; omega
+    have hs : (comb (2 * k + 2)).size = 2 * k + 3 := by simp
     simpa only [hs, mul_one, hmul, one_add_one_eq_two, min_eq_right hm2] using h
   · rw [baseline_cost, comb_size]
     push_cast
