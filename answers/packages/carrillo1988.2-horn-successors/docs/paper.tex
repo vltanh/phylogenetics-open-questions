@@ -1,0 +1,151 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Output-sensitive successors for pair-projected alignment}
+\author{}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+The MSA program implemented Carrillo and Lipman's proposed
+pair-projection algorithm. We give a successor generator for any supplied
+pairwise admissible-cell sets, including disconnected sets. At a visited
+admissible cell the local restrictions form a binary Horn system.
+Consequently an alignment dynamic program can recover all optimal paths
+in time polynomial in the number of rows and linear in the reachable
+admissible cells and arcs, after preprocessing and under unit-cost
+dictionary access. On a diagonal corridor it generates just one
+nonzero move per nonterminal cell.
+\end{abstract}
+
+\section{From pair projections to a searched region}
+A cell $x=(x_1,\ldots,x_k)$ records consumed prefix lengths of $k\ge1$
+words of lengths $n_i$. An alignment column advances a nonempty subset
+of rows by one. Its projected pair columns determine a sum-of-pairs
+score. Carrillo and Lipman \cite[Sec.~8]{CL} requested a detailed method
+using the pairwise bounds to reduce the dynamic program. Lipman,
+Altschul and Kececioglu implemented this in MSA \cite{MSA};
+Gupta, Kececioglu and Sch\"affer subsequently improved the shortest-path
+implementation \cite{GKS}. These are literature resolutions of the
+original request. A guarantee for all global optima requires certified
+bounds. Tighter heuristic thresholds in a particular run can omit optima.
+
+\begin{theorem}[Pair certificate]\label{th:cap}
+Let $c_p$ be an alignment's cost projected to pair $p$, $d_p$ a lower
+bound on that pair cost, and $U\ge\sum_p c_p$. Any through-cell lower
+bound $r\le c_p$ obeys $r+\sum_{q\ne p}d_q\le U$.
+\end{theorem}
+\begin{proof}
+Add the inequalities $d_q\le c_q$ for $q\ne p$ to $r\le c_p$.
+\end{proof}
+For unit additive edit costs a pair cell's minimum through-cost is the
+sum of the optimum prefix and suffix costs. Any alignment through the
+cell splits into these two parts, and the two optimal parts concatenate.
+Use the ordinary two-dimensional prefix and suffix tables for $r$ and
+the pair optimum for $d_p$. A feasible complete alignment gives a
+certified $U$ for every global optimum. Retain in $B_{ij}$ precisely
+the pair cells passing Theorem~\ref{th:cap}. Our successor algorithm also
+accepts arbitrary supplied $B_{ij}$. It then computes the optimum in
+that specified region.
+
+\section{The local Boolean constraints}
+At an admissible cell $x$, $m_i\in\{0,1\}$ says whether row $i$ advances.
+Every $B_{ij}$ allows the local pattern $00$ because $x$ itself is
+admissible. Inspect the other three projected destinations.
+\begin{theorem}[Exact local models]\label{th:models}
+An increment stays inside the bounds precisely when the following rules
+hold. At $x_i=n_i$, forbid $m_i=1$. A forbidden $10$ induces
+$i\Rightarrow j$, a forbidden $01$ induces $j\Rightarrow i$, and a
+forbidden $11$ prevents simultaneous selection of $i$ and $j$. After
+discarding the all-zero mask these are exactly the alignment edges.
+Replacing cell membership by the rules preserves every path with all
+its masks, including all tied shortest paths.
+\end{theorem}
+\begin{proof}
+On each row pair, implication removes just its designated mixed pattern
+and the conflict removes just the double increment. The zero pattern is
+already present. Intersect the local tests and endpoint bounds over
+all rows. The equality of path sets follows by induction on the number
+of columns, since a legal move again ends at an admissible cell.
+\end{proof}
+
+\begin{theorem}[Extending a partial mask]\label{th:extend}
+Given required ones $P$ and required zeros $Z$, take the reflexive
+transitive implication closure $C$ of $P$. There is a model extending the
+partial choice exactly when $C$ avoids $Z$, avoids banned rows and
+contains no conflicting pair. Recursing on each remaining bit, pruning
+when this test fails, returns exactly the complete models.
+\end{theorem}
+\begin{proof}
+Every model containing $P$ must contain every vertex reached from $P$.
+Conversely $C$ itself, with all other bits zero, is a model if it passes
+the tests. At the recursion leaf every bit has been decided. At an
+internal node the extensions partition according to its next bit.
+Testing the two children therefore preserves all complete assignments
+once each. The zero model may have extended a prefix legitimately; it
+is filtered only at the final emission.
+\end{proof}
+Linear-time Horn satisfiability is classical \cite{DG}. Here a graph
+reachability search with a scan of the conflict pairs suffices, costing
+$O(k^2)$ per prefix. No convexity of the input regions is used.
+
+\begin{theorem}[Work on the reachable alignment graph]\label{th:work}
+At a cell with $q$ nonzero successor masks, at most $(k+1)(q+1)$ feasible
+prefixes occur. Counting rejected children as well takes at most
+$1+2(k+1)(q+1)$ extension tests. If $R$ is the number of reachable
+admissible cells and $E$ their number of nonzero admissible outgoing
+arcs in total, the arithmetic and constraint work is $O(k^3(R+E))$.
+On diagonal bands $B_{ij}=\{(a,a)\}$ with equal row lengths, all rows
+advance together and this is the unique successor before the endpoint.
+\end{theorem}
+\begin{proof}
+A feasible prefix is one of the $k+1$ prefixes of at least one of the
+$q+1$ complete models, including the all-zero model. The algorithm tests
+the root and no more than two children per feasible internal prefix.
+The pair relations, implications, and conflicts are set up in $O(k^2)$
+lookups per cell, so summing the prefix work proves the bound. In a
+diagonal band, if one row advances then every other row must advance too.
+For identical constant-symbol strings and $U=0$, the unit-cost pair
+prefix and suffix tests give precisely these diagonal bands.
+\end{proof}
+
+The reference implementation assigns an integer ID to each reachable
+tuple and retains each arc as a destination ID and a column cost.
+Creating or hashing a coordinate tuple takes $O(k)$ word operations;
+the bound assumes expected constant hash probes after computing the key.
+Direct pair-cell tables give constant lookup; the supplied code instead
+uses pair hash sets with the same expected cost. Balanced-tree tuple
+dictionaries add $O(k(R+E)\log(2+R))$ worst-case key-comparison work
+when paired with direct pair tables. A FIFO queue supplies a topological
+order by indegrees in $O(R+E)$ time. A reverse shortest-path pass retains
+each arc whose cost and destination value attain its source value.
+Telescoping along a retained path gives the optimum, and every shortest
+path must attain equality at each step. The result encodes all optimal
+alignments in the region. Enumerating the paths may take exponential time.
+
+For the unit-cost example the pair preprocessing takes time and space
+$O(\sum_{i<j}(n_i+1)(n_j+1))$. Computing the supplied default upper
+bound by left-justifying all words costs $O(k^2(1+\max_i n_i))$.
+The search uses $O(kR+E+k^2)$ additional words. Word operations
+assume coordinates, costs and vertex indices fit in a machine word.
+Affine scores requiring gap history need additional scoring states.
+The historical question is answered by MSA; the result here concerns
+successor generation for its pair-restricted lattice.
+
+\paragraph{Executed verification.} The pinned full build and all eight unchanged targets pass con-ron, NanoDa and Lean. The enforcing audit checks 64 declarations with only standard axioms. Every original mathematical source and configuration is unchanged. Paths, local rules, enumeration and prefix count are formalized; concrete graph search, traceback extraction and cost accounting remain manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{CL} H. Carrillo and D. Lipman. The multiple sequence alignment
+problem in biology. \emph{SIAM J. Appl. Math.} 48 (1988), 1073--1082.
+\href{https://doi.org/10.1137/0148063}{Article}.
+\bibitem{MSA} D. J. Lipman, S. F. Altschul and J. D. Kececioglu. A tool
+for multiple sequence alignment. \emph{PNAS} 86 (1989), 4412--4415.
+\href{https://doi.org/10.1073/pnas.86.12.4412}{Article}.
+\bibitem{GKS} S. K. Gupta, J. D. Kececioglu and A. A. Sch\"affer.
+Improving the practical space and time efficiency of the shortest-paths
+approach to sum-of-pairs multiple sequence alignment. \emph{J. Comput.
+Biol.} 2 (1995), 459--472.
+\bibitem{DG} W. F. Dowling and J. H. Gallier. Linear-time algorithms for
+testing the satisfiability of propositional Horn formulae. \emph{J.
+Logic Programming} 1 (1984), 267--284.
+\href{https://doi.org/10.1016/0743-1066(84)90014-1}{Article}.
+\end{thebibliography}\end{document}

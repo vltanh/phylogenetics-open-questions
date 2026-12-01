@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: "Strict singleton distance obstructions"
+  description: "Finite three-hyperedge deletion equivalences and packing bound; network-support-tree and exact optimization are detailed paper proofs only."
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: Apache-2.0
+sources:
+  - title: "Forbidden triples for exact singleton ultrametric tree-child distances"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    relationship: formalizes
+    location: "docs/paper.tex (finite obstruction part)"
+  - title: "An algorithm for reconstructing ultrametric tree-child networks from inter-taxa distances"
+    authors: ["Magnus Bordewich", "Nihan Tokac"]
+    id: "doi:10.1016/j.dam.2016.05.011"
+    type: article
+    relationship: background
+    author_endorsement: not-contacted
+  - title: "Metric embeddings with outliers"
+    authors: ["Anastasios Sidiropoulos", "Dingkang Wang", "Yusu Wang"]
+    id: "doi:10.1137/1.9781611974782.43"
+    type: article
+    relationship: background
+    author_endorsement: not-contacted
+classification:
+  arxiv: ["math.CO", "cs.DS", "q-bio.PE"]
+  msc2020: ["05C85", "68Q25", "92D15"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "ChatGPT"
+      tool_setup: "Mathematical review, independent finite exact-rational tests, pinned Lean build and local axiom audit."
+status:
+  scope: "Partial formalization: three finite hypergraph targets. The positive network support-tree, dendrogram, FPT and greedy algorithms remain paper-level. The pinned Lean build and local axiom audit passed for all three targets."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "SingletonObstructions.valid_remainder_iff_hits"
+      file: "lean/SingletonObstructions.lean"
+      sorry_count: 0
+      comparator_config: "lean/palomar/comparator.json"
+    - declaration: "SingletonObstructions.hits_iff_no_forbidden_subset"
+      file: "lean/SingletonObstructions.lean"
+      sorry_count: 0
+      comparator_config: "lean/palomar/comparator.json"
+    - declaration: "SingletonObstructions.disjoint_packing_lower_bound"
+      file: "lean/SingletonObstructions.lean"
+      sorry_count: 0
+      comparator_config: "lean/palomar/comparator.json"
+fidelity:
+  divergences: "Network/tree bridge and complete algorithms are not included in the Lean claims; the finite hypergraph component only is formalized."
+review:
+  status: "source-reviewed and locally axiom-audited"
+  notes: "Mathematical and source review, finite tests, pinned Lean build and local axiom audit."
+alignment:
+  statements:
+    - source: "Bad-triple hitting-set identity"
+      lean: "SingletonObstructionsChallenge.valid_remainder_iff_hits"
+      module: Solution
+    - source: "Forbidden-subset certificate"
+      lean: "SingletonObstructionsChallenge.hits_iff_no_forbidden_subset"
+      module: Solution
+    - source: "Disjoint packing lower bound"
+      lean: "SingletonObstructionsChallenge.disjoint_packing_lower_bound"
+      module: Solution

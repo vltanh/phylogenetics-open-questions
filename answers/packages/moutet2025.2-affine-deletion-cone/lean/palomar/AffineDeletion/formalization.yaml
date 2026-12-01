@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A sharp affine-cost region for earliest deletion reconstruction"
+  description: >-
+    For deletion-only phylogenetic reconstruction with affine event cost alpha+beta*length,
+    the earliest feasible completion is universally optimal over rooted trees of minimum
+    internal outdegree d exactly when (d-1)*beta>=alpha, and universally unique exactly
+    when the inequality is strict. An exact edge-dependent cost-gap decomposition gives
+    a sufficient cone, all-optima characterization, and three-column sharp witnesses.
+    This is a partial answer to moutet2025.2; general affine optimization remains open.
+  authors: ["The-Anh Vu-Le", "OpenAI Codex agents (draft development and source review)"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "90C27", "92D15"]
+sources:
+  - title: "A sharp affine-cost region for earliest deletion reconstruction"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: formalizes
+    note: >-
+      The manuscript in this question directory. Its numbered mathematical statements
+      follow the supplied Lean proof scripts. Scripts have been source-reviewed but
+      have not been compiled, kernel checked, or audited for transitive axioms.
+  - title: "Algorithms to reconstruct past indels: The deletion-only parsimony problem"
+    authors: ["Jordan Moutet", "Eric Rivals", "Fabio Pardi"]
+    id: "doi:10.1371/journal.pcbi.1012585"
+    type: article
+    location: "PLOS Computational Biology 21(7), e1012585 (2025), Definition 4 and Section 8"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Source of the event model and the open affine/asymmetric cost extension; not claimed fully solved."
+  - title: "On the inference of parsimonious indel evolutionary scenarios"
+    authors: ["L. Chindelevitch", "Z. Li", "E. Blais", "M. Blanchette"]
+    id: "doi:10.1142/S0219720006002168"
+    type: article
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Original indel-parsimony formulation; insertion-only arbitrary-cost algorithms are prior work."
+  - title: "Please mind the gap: Indel-aware parsimony for fast and accurate ancestral sequence reconstruction and multiple sequence alignment including long indels"
+    authors: ["C. Iglhaut", "J. Pečerska", "M. Gil", "M. Anisimova"]
+    id: "doi:10.1093/molbev/msae109"
+    type: article
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Prior applied use of affine indel scoring; the present result concerns exact universal optimality."
+related_formalizations: []
+status:
+  scope: >-
+    Source-reviewed uncompiled proof scripts for the actual event-count inequality,
+    exact gap identity, least feasible leaf completion, edge-cone optimality and
+    uniqueness, all-optima criterion, and realized tree witnesses giving sharp
+    common-cost thresholds. The O(Nm) algorithm analysis is in the manuscript;
+    executable Python refinement and machine-level complexity are not Lean targets.
+    No Lean build, kernel checking, Comparator, NanoDa or axiom audit has been run.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research agents. One developed the theorem, source-reviewed Lean
+        scripts, Python algorithm and manuscript. Another independently checked
+        the mathematical certificate, source alignment and finite instances.
+        A static generator synchronizes independent Challenge targets, Solution
+        wrappers, audit commands and Comparator metadata. No Lean compilation.
+      prompting_notes: >-
+        Choose fresh theoretical ancestral-state questions, prioritize useful
+        algorithms and broad characterizations, strengthen toward the authors'
+        question, provide a paper and matching uncompiled Lean draft in the
+        Fischer fixing-taxon reference layout, and prepare a Palomar package.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+  notes: >-
+    The maintainer directed the task. AI agents wrote and reviewed the draft.
+    No person has reviewed the proof line by line. No source author endorsement,
+    successful formal verification, or Palomar submission is claimed.
+fidelity:
+  divergences: >-
+    The original broad question is only partially answered. Within the stated
+    parameter region the proof scripts use the paper's actual parent-filtered
+    deletion-event semantics and arguments. The finite edge-system model is more
+    general than rooted trees; explicit depth-two fork witnesses realize the
+    converse. Running-time analysis and Python refinement are outside the formal
+    targets. Draft scripts may still contain elaboration errors.
+review:
+  status: "agent-reviewed; uncompiled draft"
+  reviewers: ["OpenAI Codex research agent", "Independent OpenAI Codex review agent"]
+  notes: >-
+    Mathematical source review and exact finite checks only: 92,610 certificate
+    comparisons and 256 local weighted identities passed. Static source checks
+    find no admitted library/Solution proofs or added axioms. Challenge contains
+    22 intentional theorem placeholders. Standard permitted axioms are configured
+    but actual transitive axiom dependencies have not been audited.
+alignment:
+  namespace: "AffineDeletionChallenge"
+  verification: "source-reviewed-uncompiled-draft"
+  statements:
+    - source: "Lemma 2.1"
+      lean: "AffineDeletionChallenge.events_nested"
+      module: "AffineDeletion.Solution"
+      status: "proof-script-present-uncompiled"
+    - source: "Theorem 3.1, exact identity"
+      lean: "AffineDeletionChallenge.cost_decomposition"
+      module: "AffineDeletion.Solution"
+      status: "proof-script-present-uncompiled"
+    - source: "Theorem 3.1, optimality and root-fixed uniqueness"
+      lean: ["AffineDeletionChallenge.canonical_optimal", "AffineDeletionChallenge.canonical_root_fixed", "AffineDeletionChallenge.canonical_unique_with_fixed"]
+      module: "AffineDeletion.Solution"
+      status: "proof-scripts-present-uncompiled"
+    - source: "Corollary 3.2"
+      lean: "AffineDeletionChallenge.exact_optimizer_criterion"
+      module: "AffineDeletion.Solution"
+      status: "proof-script-present-uncompiled"
+    - source: "Lemma 4.1"
+      lean: ["AffineDeletionChallenge.fork_canonical", "AffineDeletionChallenge.realized_fork_gap", "AffineDeletionChallenge.realized_fork_counterexample"]
+      module: "AffineDeletion.Solution"
+      status: "proof-scripts-present-uncompiled"
+    - source: "Theorem 1.1, both directions"
+      lean: ["AffineDeletionChallenge.common_cost_optimal", "AffineDeletionChallenge.common_cost_unique", "AffineDeletionChallenge.threshold_degree", "AffineDeletionChallenge.common_threshold_failure", "AffineDeletionChallenge.common_threshold_tie"]
+      module: "AffineDeletion.Solution"
+      status: "proof-scripts-present-uncompiled"
+acknowledgements: "Lean 4 and Mathlib; original question authors credited in sources."

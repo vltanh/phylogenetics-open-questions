@@ -1,0 +1,434 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}[1]{\mathbf 1\{#1\}}
+\newcommand{\dd}{\mathbin{\setminus}}
+\newcommand{\val}{\operatorname{val}}
+\title{A polynomial compression of combined-loss reconciliation\ at species polytomies}
+\author{The-Anh Vu-Le\\\small Research draft developed with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Vernot, Stolzer, Goldman and Durand's combined-loss reconciliation model allows
+sibling-species losses on the same gene edge to count as one event. Their exact
+algorithm stores a table indexed by subsets of the children of a species
+polytomy, and its running time is exponential in the polytomy degree. We show
+that every such cost table is represented by one integer and one species set:
+\(\Gamma_g(F)=b_g+\ind{F\not\subseteq A_g}\). The representation is closed
+under both required duplication and conditional/speciation transitions. It
+computes the exact minimum and one complete assignment in \(O(nk)\) set-bit
+operations for a component with \(n\) vertices and \(k\) species children,
+without a degree bound. We also characterize every optimal local choice and
+its composition into complete optimal histories. The accompanying Lean draft
+proves the finite assignment semantics, compression and literal source-state
+correspondence. It has been source reviewed but has not been compiled. A
+separate executable accepts components or full species/gene trees and is
+checked against the original exponential recurrence.
+\end{abstract}
+
+\section{The question and the precise loss convention}
+
+Reconciliation with non-binary species trees has several inequivalent models.
+Here the gene tree is binary, the species tree may have arbitrary degree, and
+required duplications have already been identified. We study exactly the
+combined-loss optimization of Vernot et al.\ \cite[\S5.2, Algorithm~3]{vernot2008}.
+Their discussion asks whether its exponential dependence on the largest
+species polytomy is necessary. This is question \texttt{vernot2008.2} in the
+accompanying catalogue. It is distinct from choosing one binary refinement of
+the species tree and optimizing reconciliation against that refinement.
+
+In the source model, several absent children of one species polytomy can be
+represented by one combined loss on a gene edge. Each such group is allowed
+to form a clade in some resolution. Different groups, on different gene
+lineages, do not have to be clades of one common resolution. This distinction
+is essential: the source example combines overlapping groups separately.
+All combined groups have unit cost. Species-dependent costs or a common
+resolution constraint are outside the theorem.
+
+The source preprocessing maps gene vertices to least common ancestors in the
+species tree and separates fixed losses from ambiguous losses. Each ambiguous
+loss belongs to one \emph{polytomy connected component} (PCC). Inside a PCC,
+all internal gene vertices map to one polytomy \(\mu\). A boundary edge exits
+into a single child of \(\mu\). Consequently a PCC is represented by a binary
+tree whose exits have labels in \(U=C(\mu)\), with repeated labels permitted.
+Let \(N_g\subseteq U\) be the set of exit labels below \(g\). For a binary
+vertex with children \(l,r\),
+\[
+ N_g=N_l\cup N_r.
+\]
+The source's required-duplication criterion is \(N_l\cap N_r\ne\varnothing\)
+\cite[Theorem~4.1]{vernot2008}. The other case is called a split below; it
+covers the conditional-duplication/speciation transition in the source.
+
+An incoming loss set \(F\) satisfies \(F\subseteq U\dd N_g\). A history
+assigns the members of \(F\), together with mandatory losses created below
+required duplications, to gene edges. Any nonempty group on one edge costs
+one. Write \(\Gamma_g(F)\) for the minimum number of such groups. At an exit,
+\begin{equation}\label{eq:leaf}
+ \Gamma_g(F)=\ind{F\ne\varnothing}.
+\end{equation}
+At a split the source recurrence is
+\begin{equation}\label{eq:split}
+ \Gamma_g(F)=\min_{X\subseteq F,\ L\subseteq X}
+ \left(\ind{X\ne F}+\Gamma_l(L)+\Gamma_r(X\dd L)\right).
+\end{equation}
+Here \(F\dd X\) is lost above \(g\), and the remaining species are routed
+between the two children. At a required duplication it is
+\begin{equation}\label{eq:dup}
+ \Gamma_g(F)=\min_{X\subseteq F}
+ \left(\ind{X\ne F}+
+ \Gamma_l((X\cup N_g)\dd N_l)+
+ \Gamma_r((X\cup N_g)\dd N_r)\right).
+\end{equation}
+Thus an incoming loss moved below a duplication is copied into both children.
+The sets \(N_g\dd N_c\) are additional mandatory sibling losses. These are
+exactly the non-memoized equations in the authors' earlier Algorithm~5.2
+\cite{vernot2007}; the journal Algorithm~3 memoizes the same choices
+\cite{vernot2008}. Its root call uses \(F=U\dd N_{r_c}\), including when
+\(r_c\) is the gene root. No losses on an ancestral stem above the mapped
+gene origin are introduced here.
+
+Our formal model defines histories by these transitions, including all choices
+of \(X,L\) and all child histories. It does not define a claimed optimum by
+fiat. The minimum and a history attaining it are proved below.
+
+\section{A complete representation of every cost table}
+
+We first state the result for a more general finite assignment program. A
+program is an exit, a split of two programs, or a duplication of two programs
+with fixed mandatory sets \(D_l,D_r\subseteq U\). Its duplication transition
+uses child inputs \(X\cup D_l,X\cup D_r\). No disjointness, size or biological
+realizability promise is needed for this general algebraic theorem.
+
+For a summary \(s=(b,A)\), set
+\[
+ \val_s(F)=b+\ind{F\not\subseteq A},\qquad
+ B_s(D)=\begin{cases}A,&D\subseteq A,\\U,&D\not\subseteq A.\end{cases}
+\]
+An exit has summary \((0,\varnothing)\). Given child summaries
+\((b_l,A_l),(b_r,A_r)\), form the following summaries:
+\begin{align}
+ \text{split:}\quad &b=b_l+b_r,& A&=A_l\cup A_r;\label{eq:split-summary}\\
+ \text{duplication:}\quad &b=\val_l(D_l)+\val_r(D_r),&
+ A&=B_l(D_l)\cap B_r(D_r).\label{eq:dup-summary}
+\end{align}
+The stored free set may include observed species; only the admissible incoming
+subsets are queried in the biological application. It can be intersected with
+\(U\dd N_g\) for reporting without changing any admissible value.
+
+\begin{lemma}[Absorption of an additional incoming set]\label{lem:absorb}
+For every summary \(s\) and sets \(D,F\subseteq U\),
+\[
+ \val_s(F\cup D)=\val_s(D)+\ind{F\not\subseteq B_s(D)}.
+\]
+In particular, equality with \(\val_s(D)\) holds exactly when
+\(F\subseteq B_s(D)\).
+\end{lemma}
+\begin{proof}
+If \(D\not\subseteq A\), both \(D\) and \(F\cup D\) incur the unit
+surcharge, and \(B_s(D)=U\). If \(D\subseteq A\), the surcharge of the
+union is zero exactly when \(F\subseteq A\). These two cases give the formula.
+\end{proof}
+
+\begin{theorem}[Compression and attainment]\label{thm:compression}
+For every finite assignment program, all of its incoming states are represented
+by the summary computed by \eqref{eq:split-summary}--\eqref{eq:dup-summary}:
+\[
+ \Gamma_g(F)=b_g+\ind{F\not\subseteq A_g}.
+\]
+Every history has cost at least this value, and a history with exactly this
+cost exists. Consequently the zero-surcharge states form the principal
+down-set \(\{F:F\subseteq A_g\}\), and every state differs from the
+empty-input optimum by at most one.
+\end{theorem}
+\begin{proof}
+Induct on the program. The exit statement is \eqref{eq:leaf}.
+At a split, no child history costs less than its base value. If
+\(F\subseteq A_l\cup A_r\), keep \(X=F\) and send
+\(L=F\cap A_l\) left. The remainder lies in \(A_r\); both children attain
+their base values and the incoming edge is uncharged. Conversely, a total
+cost of \(b_l+b_r\) requires an uncharged incoming edge and two free child
+inputs. Their union is \(F\), forcing \(F\subseteq A_l\cup A_r\).
+If this containment fails, at least one extra unit is necessary; losing all
+of \(F\) on the incoming edge and sending empty sets to the children attains
+exactly that one extra unit.
+
+At a duplication, the baseline is
+\(b=\Gamma_l(D_l)+\Gamma_r(D_r)\). Adding incoming species cannot reduce
+either child value. Thus any choice with \(X\ne F\) costs at least
+\(b+1\). If \(F\subseteq B_l(D_l)\cap B_r(D_r)\), keep all of \(F\);
+Lemma~\ref{lem:absorb} gives total cost \(b\). If this containment fails,
+keeping all of \(F\) adds at least one unit, while any proper choice already
+pays a unit above \(g\). The value \(b+1\) is attained by keeping nothing
+and losing \(F\) as one group. Child attainments from the induction
+hypothesis complete the history in each case.
+\end{proof}
+
+\begin{lemma}[Literal source-state preservation]\label{lem:bridge}
+Let a labelled binary component have support sets \(N_g\). Compile a split
+as a split program, and compile a required duplication with mandatory sets
+\(D_c=N_g\dd N_c\). For every admissible incoming set
+\(F\subseteq U\dd N_g\), a source history of any cost \(q\) exists if and
+only if a compiled-program history of cost \(q\) exists.
+\end{lemma}
+\begin{proof}
+The only nonidentical transition expressions occur at a duplication. If
+\(X\subseteq F\), then \(X\cap N_c=\varnothing\), and hence
+\[
+ (X\cup N_g)\dd N_c=X\cup(N_g\dd N_c)=X\cup D_c.
+\]
+Each child source input remains disjoint from its support. Split inputs also
+remain disjoint because they are subsets of the parent's incoming set.
+Induction on the component converts histories in both directions, preserving
+every local choice and its unit charge. It does not merely identify two
+assumed minimum values.
+\end{proof}
+
+\begin{corollary}[Exact PCC optimization]\label{cor:source}
+For a source PCC and every admissible incoming set, its minimum combined-loss
+cost is the summary value of its compiled program. In particular, the source
+root call has optimum
+\[
+ b_{r_c}+\ind{U\dd N_{r_c}\not\subseteq A_{r_c}}.
+\]
+A complete source history attaining this value exists.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:bridge} to the lower bound and attainment in
+Theorem~\ref{thm:compression}.
+\end{proof}
+
+\section{All optimal assignments, not only one value}
+
+Every condition below retains the original eligibility requirements
+\(X\subseteq F\), and, at a split, \(L\subseteq X\). These requirements
+are necessary even though the associated arithmetic equalities hold more
+generally. The child histories in this section have their own optimum costs.
+
+\begin{theorem}[Every optimal local choice]\label{thm:choices}
+The following lists are complete.
+\begin{enumerate}
+\item At a split with \(F\subseteq A_l\cup A_r\), the optimal choices are
+\[
+ X=F,\qquad F\dd A_r\subseteq L\subseteq F\cap A_l.
+\]
+\item At a split with \(F\not\subseteq A_l\cup A_r\), the optimal choices
+are either
+\[
+ X\subsetneq F,\quad L\subseteq A_l,\quad X\dd L\subseteq A_r,
+\]
+or \(X=F\) with exactly one of
+\(L\subseteq A_l\) and \(F\dd L\subseteq A_r\) holding.
+Equivalently the two no-loss families are
+\(F\dd A_r\subseteq L\) and \(L\subseteq A_l\); they are disjoint.
+\item At a duplication put \(B_l=B_l(D_l)\), \(B_r=B_r(D_r)\),
+and \(A=B_l\cap B_r\). If \(F\subseteq A\), the unique local choice is
+\(X=F\). Otherwise the optimal local choices are all
+\(X\subseteq F\cap A\), together with \(X=F\) precisely when exactly
+one of \(F\subseteq B_l\), \(F\subseteq B_r\) fails.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+At a split, subtract \(b_l+b_r\). The local cost is the sum of the three
+zero-or-one quantities
+\[
+ \ind{X\ne F}+\ind{L\not\subseteq A_l}
+                 +\ind{X\dd L\not\subseteq A_r}.
+\]
+The target value is zero or one according as
+\(F\subseteq A_l\cup A_r\) or not. In the latter case the two child
+inputs cannot both be free when \(X=F\). The identity
+\(F\dd L\subseteq A_r\iff F\dd A_r\subseteq L\) gives the stated
+interval families. At a duplication, Lemma~\ref{lem:absorb} gives the same
+three-indicator calculation with child tests \(X\subseteq B_l\) and
+\(X\subseteq B_r\). Requiring their sum to equal
+\(\ind{F\not\subseteq B_l\cap B_r}\) gives the last list.
+\end{proof}
+
+\begin{theorem}[Optimal substructure with no discarded histories]\label{thm:global}
+A complete history at either kind of internal node is optimal if and only if
+both child histories are optimal at their assigned inputs and the local
+choice appears in Theorem~\ref{thm:choices}.
+\end{theorem}
+\begin{proof}
+Every child cost is bounded below by its summary value, and the sum of these
+values and the local edge charge is bounded below by the parent's summary.
+Equality of the complete cost with the parent optimum forces equality in
+both child inequalities and in the local inequality. The converse follows
+by adding these equalities.
+\end{proof}
+
+These results give a compact recursive description of all optimal histories.
+At a zero-surcharge split, each species free in both children chooses either
+child. At a positive-surcharge split with a loss above the node, each species
+independently chooses loss, free-left or free-right; species outside the union
+of free sets must choose loss. The two no-loss families are generated by a
+subset of the right-free or left-free species. At a duplication, enumerate
+subsets of \(F\cap A\) and the additional no-loss choice when eligible.
+Every generated local choice extends to an optimum, so no infeasible subset
+search is hidden in this enumeration. Recursing through the complete choices
+generates all assignment histories. The implementation exposes this as a lazy
+\texttt{--all} iterator for PCC inputs. It does not claim a polynomial-time
+formula for the number of all optimal histories.
+
+\section{Algorithm and resource analysis}
+
+Store species sets as \(k\)-bit vectors. Each node summary requires a constant
+number of unions, intersections, differences and containment tests, plus
+constant-many integer operations. A postorder computation therefore uses
+\(O(nk)\) elementary set-bit operations and \(O(nk)\) storage. On a word RAM
+with \(w\)-bit words and unit-cost counters bounded by the tree size, the set
+part is \(O(n\lceil k/w\rceil)\) word operations. This does not treat a
+\(k\)-bit set as a constant-size object.
+
+For one optimum, if the incoming set is free, keep it and use the constructive
+routes in the proof of Theorem~\ref{thm:compression}. Otherwise lose it as one
+group above the node and recurse on the mandatory or empty child states. This
+preorder pass has the same \(O(nk)\) bound. The local generators above have
+\(O(k)\) delay per choice, and every choice has a completion. A depth-first
+product traversal therefore has \(O(nk)\) delay between complete assignment
+records, including copying an \(O(nk)\)-size record. The number of different
+outputs can be exponential; no polynomial total-output bound is asserted.
+
+The published preprocessing and PCC decomposition are retained. Replacing its
+subset tables by these summaries removes the exponential dependence on
+polytomy size for finding the minimum and one witness. With the source's
+preprocessing bound, the full algorithm uses
+\(O(|V_S|+|V_G|(h_S+k_S))\) elementary operations, after accounting for
+species-tree input and the usual ancestry representation. A boundary gene edge can be shared by two nested PCCs, but belongs to at most
+two component records; the total component size is linear in \(|V_G|\).
+This operation-count argument and the Python data structures are not encoded
+as a Lean machine-cost model. The Lean statements certify the actual finite
+optimization and the complete transition description.
+
+\section{An interacting-loss example and the executable}
+
+Take \(U=\{B,C,D,\gamma\}\) and the component
+\(((C,\gamma),(D,\gamma))\). Its two child splits have summaries
+\((0,\varnothing)\). At the root the supports overlap in \(\gamma\),
+so it is a required duplication. The compulsory losses are
+\(D_l=\{D\}\), \(D_r=\{C\}\), and each child already pays one.
+The root summary is therefore \((2,U)\). Its initial missing set
+\(\{B\}\) adds nothing. An optimum has losses \(\{B,D\}\) on the
+left edge and \(\{B,C\}\) on the right edge. Losing \(B\) first instead
+would give three groups. This is the mechanism in the authors' example,
+including the duplicated and subsequently combined loss.
+
+The two overlapping groups need not coexist as clades of one species
+resolution; this demonstrates why the common-refinement problem is not being
+silently substituted for the source problem. The same construction works
+with arbitrarily many additional missing species: both paid child groups
+absorb all of them, and the optimum remains two.
+
+\texttt{checks/solve.py} accepts a component and its species-child alphabet,
+or a full rooted species tree and a binary gene tree in JSON. Gene leaves
+can have repeated species labels and distinct copy identifiers. The full-tree
+wrapper computes LCA mappings, fixed binary-duplication and skipped-species
+losses, and all nested PCCs. Skipped polytomy siblings form one combined
+group, and no stem above the mapped gene origin is charged. The wrapper is
+separate checked Python, not extracted Lean code. Its nodes have fixed integer
+IDs. Tree traversal and witness construction are iterative; all-history
+enumeration copies one complete output buffer rather than concatenating
+subtree tuples repeatedly. The supplied two examples
+include the interacting PCC and a multilevel species tree.
+
+Independent verification compares every tested incoming state with a direct
+implementation of \eqref{eq:leaf}--\eqref{eq:dup}, without using the summary.
+It covers 56,453 states, including every ordered binary component with at most
+five leaves over alphabets of size at most four and 3,500 additional random
+components. Complete optimum edge-placement sets agree on 933 states with
+1,893 outputs; the iterator produces no duplicate outputs in this check.
+Eight full-tree cases cover nested PCCs, skipped polytomies, duplication at a
+species leaf, and the mapped-origin convention. A 10,000-child polytomy
+example has the exact cost two. A 4,001-node caterpillar checks iterative
+preprocessing, witness construction and the first complete iterator output.
+Separate exhaustive local tests cover 65,536
+split choices and 110,592 duplication choices. These computations test the
+implementation; they are not a proof for unbounded trees.
+
+\section{Lean correspondence, review and literature scope}
+
+All new mathematical statements have source-level Lean proofs with no admitted
+proofs or added axioms in the library or Solution. The independent Challenge
+contains the deliberate theorem placeholders. The proof draft has not been
+compiled and no Lean-kernel, Comparator or Palomar acceptance is claimed.
+The manuscript and code were compared within the agent team; this is not
+independent human review. Pinned build inputs and verification commands are
+included for subsequent kernel checking.
+
+\begin{center}\small
+\begin{tabular}{p{0.29\linewidth}p{0.62\linewidth}}
+\toprule
+Paper claim & Lean declarations in namespace \texttt{PolytomyLoss}\\
+\midrule
+Lemma~\ref{lem:absorb} & \texttt{chargedFree\_absorb}; the full equality is
+\texttt{choice\_child\_value} in \texttt{AllOptimal}\\
+Theorem~\ref{thm:compression} & \texttt{history\_lower\_bound},
+\texttt{history\_attains}, \texttt{summary\_isLeast},
+\texttt{uniform\_one\_surcharge}, \texttt{zero\_surcharge\_iff}\\
+Lemma~\ref{lem:bridge} & \texttt{child\_state\_eq}, \texttt{source\_history\_iff}\\
+Corollary~\ref{cor:source} & \texttt{source\_summary\_isLeast}, \texttt{component\_optimum}\\
+Theorem~\ref{thm:choices} & \texttt{split\_choice\_optimal\_iff},
+\texttt{split\_zero\_choice\_iff}, \texttt{split\_positive\_choice\_iff},
+\texttt{split\_paid\_families\_disjoint}, \texttt{dup\_choice\_optimal\_iff}\\
+Theorem~\ref{thm:global} & \texttt{split\_history\_optimal\_iff},
+\texttt{dup\_history\_optimal\_iff}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The original LCA preprocessing, biological interpretation of conditional
+nodes, and equivalence between the published PCC recurrence and the source's
+reconciliation convention are cited background. The new literal-component
+bridge is proved, rather than assumed. The parser, costed machine model,
+literature priority and independent human review are separate obligations.
+The executable does not optimize one common binary species refinement,
+rearrange the gene tree, change required duplications, or model horizontal
+transfer.
+
+A targeted literature check distinguished the 2012 soft-refinement problem
+\cite{zheng2012} from the present conditional-duplication loss model. A later
+survey chapter still describes an exponential combined-loss procedure
+\cite{chapter2019}. This supports prioritizing the old question, but a
+literature search is not a certificate of novelty. The present claim is a
+candidate full polynomial answer to its minimum-cost task in the stated
+source convention. Kernel verification and specialist review remain pending.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{vernot2008}
+B. Vernot, M. Stolzer, A. Goldman and D. Durand.
+Reconciliation with Non-Binary Species Trees.
+\emph{Journal of Computational Biology} 15(8), 981--1006 (2008).
+\href{https://doi.org/10.1089/cmb.2008.0092}{doi:10.1089/cmb.2008.0092}.
+Primary full text: \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC3205801/}.
+
+\bibitem{vernot2007}
+B. Vernot, M. Stolzer, A. Goldman and D. Durand.
+Reconciliation with Non-Binary Species Trees.
+\emph{Computational Systems Bioinformatics Conference} (2007), 441--452.
+Author manuscript, Algorithm~5.2:
+\url{https://www.cs.cmu.edu/~durand/papers/vernotStolzerGD.pdf}.
+
+\bibitem{zheng2012}
+Y. Zheng, T. Wu and L. Zhang.
+Reconciliation of Gene and Species Trees With Polytomies (2012).
+\url{https://arxiv.org/abs/1201.3995}.
+
+\bibitem{chapter2019}
+N. El-Mabrouk and E. Noutahi.
+Gene Family Evolution---An Algorithmic Framework.
+In \emph{Bioinformatics and Phylogenetics}, Computational Biology 29,
+87--119 (2019).
+\href{https://doi.org/10.1007/978-3-030-10837-3_5}{doi:10.1007/978-3-030-10837-3\_5}.
+Author manuscript:
+\url{https://www.iro.umontreal.ca/~mabrouk/Publications/chapter_Moret_2019.pdf}.
+\end{thebibliography}
+\end{document}

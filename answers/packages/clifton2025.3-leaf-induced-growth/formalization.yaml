@@ -1,0 +1,95 @@
+version: v0.4
+project:
+  name: The exponential growth constant for leaf-induced shapes of a rooted binary tree
+  description: >
+    Among rooted full binary trees with n leaves, let S(n) be the largest number of
+    distinct unlabelled rooted shapes induced by nonempty samples of the leaves.
+    We prove that the nth root of S(n) tends to the positive tenth root of 65.
+    A periodic family of side branches supplies the lower bound. A certificate
+    of 24 weighted counts controls all root splits and gives the matching upper bound.
+    We also prove finite upper and lower bounds for every fixed-size deck after d
+    deletions. They imply a maximum asymptotic to (2n/3)^d/d! when d=o(sqrt(n)).
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, q-bio.PE]
+  msc2020: [05C05, 05C30, 92D15]
+sources:
+  - title: The exponential growth constant for leaf-induced shapes of a rooted binary tree
+    type: paper
+    authors: [The-Anh Vu-Le]
+    id: paper/subtree_growth.tex
+    relationship: formalizes
+    note: The informal proof was obtained in this project before the Lean development.
+  - title: Decks of rooted binary trees
+    type: paper
+    authors: [Ann Clifton, Éva Czabarka, Audace A. V. Dossou-Olory, Kevin Liu, Sarah Loeb, Utku Okur, László Székely, Kristina Wicke]
+    id: doi:10.1016/j.ejc.2024.104076
+    relationship: background
+    note: Problem 5.2 asks for improved asymptotic bounds for this extremal function.
+related_formalizations: []
+status:
+  scope: The two-sided growth order, the exact growth constant and the two finite inequalities of the sparse-deletion theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: LeafGrowth.growth_order
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: LeafGrowth.exact_growth
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+      literature_dependencies: []
+    - declaration: LeafGrowth.sparse_deletion_bounds
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      models: [OpenAI GPT-6]
+      framework: OpenAI Codex
+      tool_setup: Lean 4, Mathlib, Python integer arithmetic and numerical certificate search.
+      prompting_notes: >
+        The user requested the exact solution, a paper with prior work, and a
+        Palomar-compatible Lean proof. Codex developed the mathematical argument,
+        searched for the certificate, wrote the manuscript and implemented the proof.
+  notes: The human maintainer selected the repository and authorized the attribution and license.
+fidelity:
+  divergences: >
+    The paper counts all words realized along the periodic spine. Lean uses 65
+    prefix-free words per block to obtain the same exponential base. Lean represents
+    the finite maximum as a real supremum. Its weighted induction also proves the
+    paper's explicit upper bound for each host on at least ten leaves. The second
+    selected theorem proves both finite deletion bounds. An additional Lean
+    theorem proves their asymptotic equivalence for d squared divided by n
+    tending to zero. The fixed-density curve and uniqueness of its maximizing
+    fraction, structural characterization and sharp single-deck order are proved
+    in the manuscript. Lean verifies the strict finite comparisons used there and
+    proves convergence to a positive constant along each residue class modulo ten. Lean also proves the polynomial lower bound with
+    a six-leaf restriction of the seven-leaf terminal.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: Independent human mathematical peer review is pending.
+alignment:
+  namespace: LeafGrowth
+  statements:
+    - {source: Main theorem (two-sided asymptotic order), lean: LeafGrowth.growth_order, module: Solution, status: proved}
+    - {source: Main theorem (exact limit), lean: LeafGrowth.exact_growth, module: Solution, status: proved}
+    - {source: Periodic lower construction, lean: LeafGrowth.lower_witness, module: Growth.Lower, status: proved}
+    - {source: Optimal order within the three-branch family, lean: LeafGrowth.Spine.deck_upper, module: Growth.Spine, status: proved}
+    - {source: Sparse deletions (finite inequalities), lean: LeafGrowth.sparse_deletion_bounds, module: Solution, status: proved}
+    - {source: Sparse deletions (relative asymptotic for growing d), lean: LeafGrowth.Deletions.sparse_asymptotic, module: Growth.DeletionLimit, status: proved}
+    - {source: Positive leading constants on residue classes, lean: LeafGrowth.residue_limit, module: Growth.Residues, status: proved}
+    - {source: Strict transitions or designated identities, lean: LeafGrowth.Strict.transitions, module: Growth.Strict, status: proved}
+    - {source: Coded samples by leaf count (six-leaf terminal restriction), lean: LeafGrowth.SampleSize.layer_lower, module: Growth.SampleSize, status: proved}
+    - {source: Attachment lemma, lean: LeafGrowth.attachment, module: Growth.Weights, status: proved}
+    - {source: Universal upper induction, lean: LeafGrowth.all_valid, module: Growth.Upper, status: proved}

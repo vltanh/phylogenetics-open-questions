@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Finite reduction for optimal graph realization of Steiner multiweights"
+  description: >-
+    A literal finite-tree witness transport theorem for pachter2004-reconstructing.1.
+    Protecting the branch sites of one optimal witness for each demand reduces
+    Steiner-value preservation to a published pairwise distance sparsifier.
+    The pairwise theorem is a visible hypothesis. The graph interpretation and
+    rational LP/complexity applications are explicitly outside this Lean target.
+  authors: ["OpenAI assistant (research draft)"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["vltanh"]
+classification:
+  arxiv: ["math.CO", "cs.DS", "q-bio.PE"]
+  msc2020: ["05C12", "05C85", "92D15"]
+sources:
+  - title: "Finite reduction for optimal graph realization of Steiner multiweights"
+    authors: ["OpenAI assistant (research draft)"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "The accompanying draft; the formal scope is stated in Section 6."
+  - title: "Reconstructing trees from subtree weights"
+    authors: ["Lior Pachter", "David Speyer"]
+    id: "doi:10.1016/S0893-9659(04)90095-X"
+    type: article
+    location: "Applied Mathematics Letters 17 (2004), 615-621"
+    relationship: background
+    note: "Problem 2 uses X^m, including repeated arguments."
+    author_endorsement: not-contacted
+  - title: "Preserving terminal distances using minors"
+    authors: ["Robert Krauthgamer", "Huy L. Nguyen", "Tamar Zondiner"]
+    id: "doi:10.1137/120888843"
+    type: article
+    location: "SIAM Journal on Discrete Mathematics 28 (2014), 127-141"
+    relationship: background
+    note: >-
+      Algorithm 1 and Theorem 2.1 supply PairwiseSparsifier; Section 5, equation
+      (5.1), confirms noncontraction on surviving original vertices. This theorem
+      is an explicit parameter, not a newly introduced Lean axiom.
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Literal binary connector count, recursive cost monotonicity and equality,
+    protected witness cardinality, transport_realizes, finite_realization_reduction,
+    and explicit_table_arithmetic. The published pairwise graph construction is
+    a parameter. The graph-to-witness equivalence, rational LP attainment, rational
+    certificate bit bounds, exact Steiner DP complexity and NP-hardness are not
+    formalized here. Source reviewed without compilation as requested.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI ChatGPT"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research agents audited repository/literature, developed the
+        argument and reviewed the Lean source. Exact-rational Python checks and
+        static package checks, the pinned Lean build, and axiom audit passed.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "workspace"
+      prompting_notes: "Select untouched long-standing theoretical questions; provide a paper, matching Lean draft, and Palomar source package."
+  spend_usd: "not tracked"
+  notes: >-
+    AI-assisted draft. No human line-by-line review is asserted. The zero
+    placeholder counts concern the solution/library; the independent Challenge
+    has four expected target holes. No kernel verification is claimed.
+fidelity:
+  divergences: >-
+    The paper's formal target is exactly the recursive witness theorem with the
+    same explicit pairwise background hypothesis. Section 5 explains graph-level
+    algorithmic consequences outside that target. The sharper research checkpoint
+    is explicitly excluded from the paper's theorem claims.
+review:
+  status: self-assessed
+  reviewers: ["OpenAI research agent", "Independent OpenAI source-review agent"]
+  notes: "Source and mathematical-scope review only; Lean, Comparator and NanoDa were not run."
+alignment:
+  namespace: "SteinerRealizationChallenge"
+  statements:
+    - source: "Lemma 1 and the protected-set estimate in Theorem 4"
+      lean: "SteinerRealizationChallenge.protected_card_le"
+      module: "SteinerRealization.Solution"
+      status: proved
+      note: "Pinned Lean build and axiom audit passed. Counts actual recursive connector nodes."
+    - source: "Theorem 3 (Witness transport)"
+      lean: "SteinerRealizationChallenge.transport_realizes"
+      module: "SteinerRealization.Solution"
+      status: proved
+      note: "Both Steiner inequalities; pairwise-only hypothesis. Pinned Lean build and axiom audit passed."
+    - source: "Theorem 4 (Finite realization reduction)"
+      lean: "SteinerRealizationChallenge.finite_realization_reduction"
+      module: "SteinerRealization.Solution"
+      status: proved
+      note: "Published pairwise sparsifier is explicit. Pinned Lean build and axiom audit passed."
+    - source: "Section 5, numerical implication from the two subset-count bounds"
+      lean: "SteinerRealizationChallenge.explicit_table_arithmetic"
+      module: "SteinerRealization.Solution"
+      status: proved
+      note: "Arithmetic only; not a formal complexity-class theorem. Pinned Lean build and axiom audit passed."
+acknowledgements: "Lean 4, Mathlib, and the cited background results."

@@ -1,0 +1,351 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,pdftitle={The spectrum of deep-coalescence diameters}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\dc}{\operatorname{dc}}
+\newcommand{\tri}[1]{\binom{#1}{2}}
+\newcommand{\pos}[1]{(#1)_{+}}
+\newcommand{\PDA}{\mathrm{PDA}}
+\newcommand{\YH}{\mathrm{YH}}
+\setlength{\emergencystretch}{2em}
+\title{The spectrum of deep-coalescence diameters\\of rooted phylogenetic trees}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+\begin{abstract}
+How much can the shape of a gene tree constrain its worst possible reconciliation with a species tree? Than and Rosenberg conjectured an ordering by the number of cherries. Two trees on ten taxa reverse that order, with diameters 33 and 32. We characterize all possible diameters for every leaf count and cherry count. The diameter counts unordered pairs of internal gene-tree vertices of unequal height. We characterize realizable height profiles, identify the profiles giving both sharp endpoints, and give a polynomial-time recurrence for the exact joint counts of labeled trees by diameter and cherry count. The greatest reversal is asymptotic to $4/27$ of the maximum possible diameter and is attained at adjacent cherry counts near $n/3$. Finite spectra can have gaps, while their normalized limits at fixed positive cherry density are intervals with explicit endpoints. Under the uniform and Yule--Harding tree models, the normalized diameter converges to two distinct constants. Lean verifies the unrestricted diameter formula, the exact finite spectrum, and the ten-taxon counterexample (Section~\ref{sec:verify}).
+\end{abstract}
+
+\section{Introduction}
+Multiple gene lineages can persist through the same ancestral species branch before they coalesce. As a result, a gene genealogy may have a different branching order from the species history \cite{Maddison}. For a rooted gene tree $T$ and a rooted candidate species tree $S$ with one sampled gene per species, the deep-coalescence cost $\dc(T,S)$ sums the number of lineages in excess of one on each species branch under the reconciliation. Multilocus species-tree inference can minimize the sum of these costs over $S$ \cite{TN}. Here we fix a single gene topology and ask how large its score could be over any rooted binary species tree on the same labels. This maximum is its gene-tree diameter $D(T)=\max_S\dc(T,S)$ \cite{TR13,GE15}.
+
+Two gene trees on the same taxa can have different diameters. Consequently the same observed extra-lineage score can represent different fractions of the maximum available at two loci. G\'orecki and Eulenstein developed a linear-time diameter computation for a specified gene tree \cite{GE15}. We ask how much of this normalization can be inferred from a simpler summary of tree shape. A cherry, a pair of sibling tips, is the smallest observed gene clade. Disjoint cherries impose simultaneous constraints on the species branches in which their lineages can first meet. It is therefore natural to ask whether adding cherries always lowers the largest possible score. Than and Rosenberg~\cite[Sec.~5.2, p.~69]{TR13} made this precise. For a tree with $n$ leaves and $c$ cherries they set $\sigma(T)=n(n-1)/2-c(n-c)$ and conjectured
+\[
+  \sigma(T)<\sigma(T')\quad\Longrightarrow\quad D(T)\le D(T').
+\]
+At fixed $n$, the premise is equivalent to $c(T)>c(T')$. Their data supported the conjecture for all shapes through nine leaves.
+
+\begin{figure}[ht]
+\centering\setlength{\unitlength}{0.95pt}
+\begin{tabular}{c@{\hspace{3em}}c}
+\begin{picture}(147,103)
+\put(131,96){\makebox(0,0)[l]{\scriptsize 10}}
+\put(131,86){\makebox(0,0)[l]{\scriptsize 9}}
+\put(131,76){\makebox(0,0)[l]{\scriptsize 8}}
+\put(131,66){\makebox(0,0)[l]{\scriptsize 7}}
+\put(131,56){\makebox(0,0)[l]{\scriptsize 1}}
+\put(131,46){\makebox(0,0)[l]{\scriptsize 2}}
+\put(86,56){\line(1,0){42}}
+\put(86,46){\line(1,0){42}}
+\put(86,46){\line(0,1){10}}
+\put(131,36){\makebox(0,0)[l]{\scriptsize 3}}
+\put(131,26){\makebox(0,0)[l]{\scriptsize 4}}
+\put(102,36){\line(1,0){26}}
+\put(102,26){\line(1,0){26}}
+\put(102,26){\line(0,1){10}}
+\put(131,16){\makebox(0,0)[l]{\scriptsize 5}}
+\put(131,6){\makebox(0,0)[l]{\scriptsize 6}}
+\put(102,16){\line(1,0){26}}
+\put(102,6){\line(1,0){26}}
+\put(102,6){\line(0,1){10}}
+\put(86,31){\line(1,0){16}}
+\put(86,11){\line(1,0){16}}
+\put(86,11){\line(0,1){20}}
+\put(69,51){\line(1,0){17}}
+\put(69,21){\line(1,0){17}}
+\put(69,21){\line(0,1){30}}
+\put(53,66){\line(1,0){75}}
+\put(53,36){\line(1,0){16}}
+\put(53,36){\line(0,1){30}}
+\put(36,76){\line(1,0){92}}
+\put(36,51){\line(1,0){17}}
+\put(36,51){\line(0,1){25}}
+\put(20,86){\line(1,0){108}}
+\put(20,63){\line(1,0){16}}
+\put(20,63){\line(0,1){23}}
+\put(4,96){\line(1,0){124}}
+\put(4,74){\line(1,0){16}}
+\put(4,74){\line(0,1){22}}
+\put(0,85){\line(1,0){4}}
+\end{picture} & \begin{picture}(147,103)
+\put(131,96){\makebox(0,0)[l]{\scriptsize 1}}
+\put(131,86){\makebox(0,0)[l]{\scriptsize 2}}
+\put(131,76){\makebox(0,0)[l]{\scriptsize 3}}
+\put(131,66){\makebox(0,0)[l]{\scriptsize 4}}
+\put(131,56){\makebox(0,0)[l]{\scriptsize 5}}
+\put(96,66){\line(1,0){32}}
+\put(96,56){\line(1,0){32}}
+\put(96,56){\line(0,1){10}}
+\put(73,76){\line(1,0){55}}
+\put(73,61){\line(1,0){23}}
+\put(73,61){\line(0,1){15}}
+\put(50,86){\line(1,0){78}}
+\put(50,68){\line(1,0){23}}
+\put(50,68){\line(0,1){18}}
+\put(27,96){\line(1,0){101}}
+\put(27,77){\line(1,0){23}}
+\put(27,77){\line(0,1){19}}
+\put(131,46){\makebox(0,0)[l]{\scriptsize 6}}
+\put(131,36){\makebox(0,0)[l]{\scriptsize 7}}
+\put(131,26){\makebox(0,0)[l]{\scriptsize 8}}
+\put(131,16){\makebox(0,0)[l]{\scriptsize 9}}
+\put(131,6){\makebox(0,0)[l]{\scriptsize 10}}
+\put(96,16){\line(1,0){32}}
+\put(96,6){\line(1,0){32}}
+\put(96,6){\line(0,1){10}}
+\put(73,26){\line(1,0){55}}
+\put(73,11){\line(1,0){23}}
+\put(73,11){\line(0,1){15}}
+\put(50,36){\line(1,0){78}}
+\put(50,18){\line(1,0){23}}
+\put(50,18){\line(0,1){18}}
+\put(27,46){\line(1,0){101}}
+\put(27,27){\line(1,0){23}}
+\put(27,27){\line(0,1){19}}
+\put(4,86){\line(1,0){23}}
+\put(4,36){\line(1,0){23}}
+\put(4,36){\line(0,1){50}}
+\put(0,61){\line(1,0){4}}
+\end{picture} \\
+$A$: three cherries, $D(A)=33$ & $B$: two cherries, $D(B)=32$
+\end{tabular}
+\caption{The first reversal, on the same ten labeled taxa. In $A$ the three cherries partition the six-taxon clade below the four successive single-taxon branches. In $B$ the root joins two five-taxon caterpillars.}
+\label{fig:pair}
+\end{figure}
+
+The distinction in Figure~\ref{fig:pair} appears already one level above the cherries. Define the height of a vertex as its maximum distance down to a tip. Tree $A$ has three internal vertices of height one and only one at each higher occupied height. Tree $B$ has two at each of the first four heights. Our formula charges one unit for every pair of internal vertices having equal height. This costs $A$ three units and $B$ four out of a common baseline of 36. The first height alone gives the wrong comparison.
+
+The general result determines how much information about $D(T)$ survives when only $(n,c)$ is known. The feasible height profiles give both sharp endpoints, identify gaps between attainable integer diameters, and support enumeration of the labeled trees attaining each value. For every fixed $c>d\ge2$, the diameter ordering reverses for some trees at all sufficiently large $n$. The largest reversal is quadratic in $n$: even one additional cherry can raise the diameter by asymptotically $4/27$ of the entire scale. The same statistic has a probabilistic interpretation. After normalization by $\binom{n-1}{2}$, it is the chance that two distinct internal vertices sampled uniformly have different heights. We give exact finite-sample moments for any Markov branching split law and show that this one statistic separates two established tree-shape models in the limit.
+
+\subsection{Related work}
+\paragraph{Reconciliation and species-tree inference.}
+Maddison~\cite{Maddison} formulated deep coalescence alongside duplication and transfer as an explanation for discordance between a gene history and the containing species history. Than and Nakhleh~\cite{TN} gave exact integer-programming and dynamic-programming methods for minimizing extra lineages over species trees and expressed branch costs using maximal gene subtrees. Zhang~\cite{Zhang} analyzed the relationship to duplication and loss costs, gave linear-time evaluation for a specified tree pair, and established NP-hardness of the multilocus inference problem. Than and Rosenberg~\cite{TR11} investigated the statistical consistency of the minimizing-deep-coalescences estimator under the multispecies coalescent. The optimization in this paper fixes one gene tree and takes a worst case over possible species trees. Its implications concern the range and calibration of the score. The distribution of scored observations generated on an actual species tree also depends on its branch lengths and the sampling model.
+
+\paragraph{Earlier diameter and expectation results.}
+Than and Rosenberg~\cite{TR13} distinguished the two directions of maximization. For a fixed species tree they obtained the maximum over gene trees and counted maximizing trees. For a fixed gene tree they obtained bounds, necessary conditions on maximizers, and the caterpillar case. Their cherry conjecture compares the diameters of different fixed gene trees. G\'orecki and Eulenstein~\cite{GE14} studied the maximum over leaf associations for a specified pair of topologies. Their subsequent work~\cite{GE15} gave a linear-time algorithm for the fixed-gene-tree diameter and classified species trees realizing it. Thus an individual diameter and its optimizers were accessible before the present question about \emph{classes} of gene trees. G\'orecki, Paszek and Eulenstein~\cite{GPE} studied a different association and size convention, in which unrestricted species-tree size can give an infinite diameter, and derived distributional results for a size-constrained version. Than and Rosenberg~\cite{TR14} computed mean reconciliation costs under exchangeable distributions, fixing one tree and averaging over the other. In our random-tree results the sampled object is $T$ and the quantity averaged or normalized already contains the maximum over $S$.
+
+\paragraph{Tree shape, greedy coverage and random trees.}
+McKenzie and Steel~\cite{MS} studied cherry distributions under Yule and uniform tree models. Choi, Thompson and Wu~\cite{CTW} treated joint cherry and pitchfork counts and differences between rooted and unrooted conventions. These statistics concern particular small subtrees. Here a height class can contain several subtree shapes, and all height classes contribute. Our nested choice of leaves also has a connection to greedy maximization of phylogenetic diversity~\cite{Steel}. The covered quantity here counts internal vertices in unions of paths to the root. We need the coverage simultaneously for each number of deleted leaves and must compare every competing species-tree shape. For the probabilistic analysis we use the empirical fringe-tree laws of Janson~\cite{Janson} and Holmgren and Janson~\cite{HJ}. A fringe subtree is the subtree rooted at a vertex and containing all its descendants. The correspondence between Yule--Harding trees and binary search trees, including their different size conventions, is reviewed by Devroye et al.~\cite{DDRW}. The new comparisons in this paper use the fixed-cherry spectrum, the joint enumeration, and the probability of equal fringe heights. The earlier linear-time result~\cite{GE15} answers the individual-tree computation question.
+
+\section{The diameter as a count of unequal heights}
+Put $N=n-1$ and $M=\binom N2$. For a leaf set $A$, write $I_T(A)$ for the number of internal vertices whose entire clade lies in $A$. A nonempty species clade $A$ has branch cost
+\begin{equation}\label{eq:weight}
+ w_T(A)=|A|-1-I_T(A).
+\end{equation}
+Indeed each fully contained binary gene merge reduces $|A|$ lineages by one. Summing over species clades gives $\dc(T,S)$, and both a singleton and the full set contribute zero~\cite{TN,TR13}. Let $k_h$ be the number of internal vertices of $T$ at height $h\ge1$. Thus $k_1=c$ and $\sum_h k_h=N$. A maximum-height child has height one less than its parent, so $k_1\ge k_2\ge\cdots$.
+
+\begin{theorem}\label{th:height}
+For every rooted binary gene tree,
+\[
+ D(T)=M-\sum_{h\ge1}\binom{k_h}{2}.
+\]
+A species caterpillar can attain this maximum. A postorder traversal evaluates the expression in linear time.
+\end{theorem}
+\begin{proof}
+Remove $d$ leaves. At height $h$ the clades are disjoint, so removal hits at most $\min(d,k_h)$ of them. These bounds can be met simultaneously, by a nested sequence of removed sets. At each noncherry internal vertex select one child of maximum height. The selected internal edges partition the internal vertices into paths ending at cherries. A path of $\ell$ vertices has precisely the heights $1,\ldots,\ell$. Write the path lengths in decreasing order $\ell_1\ge\dots\ge\ell_c$. There are exactly $k_h$ paths of length at least $h$. From each of the first $d\le c$ paths remove a leaf in its terminal cherry. This hits every vertex of those paths and hence at least $\min(d,k_h)$ clades at each height. After $c$ removals every internal clade is hit, so the remaining leaves can be removed in any order.
+
+It follows from~\eqref{eq:weight} that the largest branch score at size $s$, where $d=n-s$, is
+\[
+ g(s)=s-1-\sum_h\pos{k_h-d}
+     =\sum_h\min(k_h,d)-d .
+\]
+The deletion order just given realizes $g(s)$ at every proper clade of a single species caterpillar. To show that a different species shape cannot do better, we use
+\begin{equation}\label{eq:tent}
+ g(s)\ge\min(s-1,n-s),\qquad
+ g(s)=s-1\quad (s\le n-c).
+\end{equation}
+The equality holds because then $d\ge c$. If $1\le d<c$, the sum of the $d$ longest path lengths is at least $2d$. Otherwise $\ell_d\le1$ and $N\le 2d-1+c-d<2c-1$, contrary to $2c\le n$. Since this sum equals $\sum_h\min(k_h,d)$, it gives $g(s)\ge d$. The endpoint $d=0$ is immediate.
+
+Set $F(m)=\sum_{s=2}^m g(s)$. We claim that the sum of $g$ over all internal clades of any $m$-leaf subtree, including its root, is at most $F(m)$. Use induction, with child sizes $a\le b$ and $a+b=m\le n$. We need $F(a)+F(b)\le F(m-1)$. For $1\le j\le a-1$, both $m-j-1$ and $n-(m-j)$ are at least $j$. By~\eqref{eq:tent}, $g(m-j)\ge j=g(j+1)$ because $j+1\le a\le n/2\le n-c$. Summing pairs the interval $b+1,\ldots,m-1$ with $2,\ldots,a$. This proves the claim, with equality for the caterpillar at $m=n$. Finally $g(n)=0$. In summing $g(n-d)$ for $1\le d\le n-2$, the baseline terms sum to $M$ and a height of width $k_h$ loses $\sum_{d=1}^{n-2}\pos{k_h-d}=\binom{k_h}{2}$. This gives the formula, including the empty sum when $n=2$.
+\end{proof}
+
+\section{Which profiles occur?}
+The internal vertices form a rooted skeleton with two ordered child slots at each vertex. Empty slots become external leaves in the full tree. Order is optional for existence and will be useful for counting. Removing all terminal vertices of the skeleton deletes precisely height one. Repeating the operation deletes successive height classes.
+
+\begin{theorem}\label{th:profile}
+A positive integer sequence $(k_1,\ldots,k_H)$ is the height profile of an $n$-leaf rooted binary tree with $c$ cherries if and only if
+\[
+ k_1=c,\qquad \sum_i k_i=n-1,\qquad
+ k_{i+1}\le k_i,\qquad k_i\le 1+\sum_{j>i}k_j.
+\]
+Consequently the exact diameter spectrum is the set of $M-\sum_i\binom{k_i}{2}$ over precisely these sequences.
+\end{theorem}
+\begin{proof}
+A higher skeleton with $r$ vertices has $2r-(r-1)=r+1$ vacant child slots. To restore the next layer, each of its $b$ terminal vertices must receive at least one child. Choosing one slot at each such vertex and then any further vacant slots realizes every new width $k$ from $b$ through $r+1$. The resulting tree prunes to the old one. The empty skeleton admits a first layer consisting of a single root. Starting at the highest layer gives necessity and sufficiency, and adding external taxa to all remaining slots gives exactly $n$ leaves. Apply Theorem~\ref{th:height}.
+\end{proof}
+
+\begin{theorem}\label{th:ends}
+Let $1\le c\le\lfloor n/2\rfloor$. Starting at $R=N$, repeatedly emit $b=\min(c,\lfloor(R+1)/2\rfloor)$ and set $R\leftarrow R-b$ until zero. Write $B(N,c)$ for the sum of $\binom b2$ over the emitted widths. Then
+\[
+ \min_{T:\,c(T)=c}D(T)=M-B(N,c),\qquad
+ \max_{T:\,c(T)=c}D(T)=M-\binom c2.
+\]
+The greedy profile is the unique profile of minimum diameter. The unique profile of maximum diameter is $(c,1,\ldots,1)$, allowing no trailing ones when appropriate.
+\end{theorem}
+\begin{proof}
+The first width forces penalty $\binom c2$. Taking all subsequent widths equal to one attains it, and any additional width greater than one increases it. For the opposite endpoint let $P$ be a partial sum before emitting a width. Theorem~\ref{th:profile} gives $b\le c$ and $2b\le N-P+1$. Greedy takes the largest allowed value, and it remains feasible: its successive widths are nonincreasing, positive until exhaustion, and obey the slot bound. Its first width is $c$. The largest next partial sum as a function of $P$ is
+\[
+ \min\{P+c,\lfloor(N+P+1)/2\rfloor\},
+\]
+which is nondecreasing. Induction shows that every greedy partial sum bounds from above the corresponding partial sum for any other profile. Pad all profiles with zeros. The total sums agree. Thus greedy majorizes every profile. For completeness, at any integer $t\ge1$, $\sum_i\pos{k_i-t}=\max_j(P_j-jt)$, with $P_0=0$. Majorization bounds each such sum, and summing in $t$ gives the triangular penalty. If all these bounds are equalities, successive differences of the hinge sums recover the numbers of entries above each threshold. Together with the common total this recovers the profile, proving uniqueness.
+\end{proof}
+
+\begin{corollary}\label{cor:reversal}
+For $c>d$, the largest possible $D(T_c)-D(T_d)$ is $B(N,d)-\binom c2$. For $d=1$ it is negative. For each fixed $c>d\ge2$ it is positive for all sufficiently large $n$. For $c=3,d=2$ it is exactly $\lfloor n/2\rfloor-4$.
+\end{corollary}
+\begin{proof}
+Choose the two endpoints independently. In the feasible range $B(N+d,d)=B(N,d)+\binom d2$, since the additional first step has width $d$ and leaves mass $N$. This proves eventual growth for $d\ge2$. For $d=2$ the greedy sequence has $\lfloor n/2\rfloor-1$ entries equal to two and all remaining entries equal to one.
+\end{proof}
+The original enumeration~\cite[Table~2]{TR13} or the independent verifier establishes minimality at ten leaves across \emph{all} cherry counts. In Fig.~\ref{fig:pair}, $\sigma(A)=24<29=\sigma(B)$, while $D(A)=33>32=D(B)$. The arguments producing both endpoints allow arbitrarily many taxa.
+
+\section{Finite gaps and the limiting spectrum}
+At $n=12,c=4$ the attainable diameters are $42,43,45,46,47,48,49$. In particular, reporting only the two endpoints would admit the impossible value 44. The gap sizes themselves have a useful uniform bound.
+
+\begin{lemma}\label{lem:gap}
+Consecutive attainable diameters at fixed $(n,c)$ differ by at most $c-1$ whenever the spectrum contains two or more values.
+\end{lemma}
+\begin{proof}
+Start at the greedy profile. If a width after the first exceeds one, decrease the last such width $k$ by one and append a one at the top. The widths stay sorted. For each index preceding the donor the suffix mass is unchanged. At and after the donor the slot bounds only relax, and the new terminal one is admissible. The penalty decreases by $k-1\in[1,c-1]$. Iteration ends at the maximum-diameter profile. This constructs a path from one endpoint to the other with step sizes at most $c-1$.
+\end{proof}
+
+\begin{theorem}\label{th:limitset}
+Let $c/n\to\alpha\in(0,1/2]$. The spectra of $D/M$ converge in Hausdorff distance to the closed interval
+\[
+ \left[1-m\alpha^2-\frac{(1-m\alpha)^2}{3},\quad 1-\alpha^2\right],
+ \qquad m=\lfloor1/\alpha\rfloor-1 .
+\]
+If $c/n\to0$, the limiting set is $\{1\}$.
+\end{theorem}
+\begin{proof}
+After division by $n$, a greedy step with remaining fraction $r$ converges to $\min(\alpha,r/2)$. Each fixed number of steps converges by continuity. The limiting widths are $m$ copies of $\alpha$, followed by $b/2,b/4,\ldots$ for $b=1-m\alpha$. At $1/\alpha$ integral the two descriptions at the switching point coincide. The sum of squared limiting widths is $m\alpha^2+b^2/3$. The ignored sum of squares is bounded by the square of the remaining mass, which tends to zero after taking more steps. As $\sum k_i=N$, the difference between $\sum\binom{k_i}{2}/M$ and $\sum(k_i/n)^2$ tends to zero uniformly. The other endpoint follows from Theorem~\ref{th:ends}. Lemma~\ref{lem:gap} bounds the normalized gap by $(c-1)/M\to0$. If $c=o(n)$ the penalty is at most $(c-1)N/2=o(M)$ for every profile.
+\end{proof}
+For example, for the maximum feasible cherry density the limit interval is $[2/3,3/4]$. Even at this density, higher junctions of the tree leave a nonvanishing fraction of the diameter undetermined.
+
+\begin{theorem}\label{th:worst}
+Let $V_n$ be the largest diameter of a tree minus that of a tree on the same taxa with strictly fewer cherries, maximized over the two trees. Then
+\[
+ V_n=\frac{4}{27}\binom{n-1}{2}+O(n).
+\]
+Every maximizing pair has adjacent cherry counts. For all sufficiently large $n$ the smaller cherry count of every maximizer is $n/3+O(1)$, with an absolute implied constant.
+\end{theorem}
+\begin{proof}
+For smaller cherry count $d$, Corollary~\ref{cor:reversal} shows that the optimal larger count is uniquely $d+1$. We estimate $B(n-1,d)$ uniformly. Use the state $s=R+1$, initially $n$. There are $m=\lfloor n/d\rfloor-1$ initial emissions of $d$. The residual state $s=n-md$ obeys $d\le s<2d$. After $j$ further steps its state is $\lceil s/2^j\rceil$, extended at one after termination. Thus the $j$th subsequent emission is $a_j=\lceil s/2^{j-1}\rceil-\lceil s/2^j\rceil$ for $j\ge1$. Since $|a_j-s/2^j|\le1$ and $\sum a_j=s-1$, the difference between $\sum a_j^2$ and $s^2/3$ has absolute value at most $2s$. The total of all emitted widths is $n-1$. Consequently the optimal reversal at $d$, divided by $n^2/2$, equals $f(d/n)+O(1/n)$ uniformly, where
+\[
+ f(x)=(m-1)x^2+(1-mx)^2/3,\qquad m=\lfloor1/x\rfloor-1.
+\]
+This is continuous on $(0,1/2]$, tends to zero at zero, and is strictly convex between consecutive reciprocal integers. At $x=1/k$ its value is $(k-5/3)/k^2$. This sequence has its unique maximum $4/27$ at $k=3$: the real function $(y-5/3)/y^2$ increases up to $10/3$ and decreases thereafter, and the value at three exceeds the value at four. At $1/3$ the left and right slopes of $f$ are $2/9$ and $-4/9$. Hence $f(1/3)-f(x)\ge C|x-1/3|$ near $1/3$ for an absolute $C>0$, and the gap is bounded away from zero outside any fixed neighborhood. Choosing the nearest feasible integer to $n/3$ is within $O(1/n)$ of the normalized optimum. The uniform approximation now puts every maximizing $d$ within $O(1)$ of $n/3$. Since $\binom{n-1}{2}=n^2/2+O(n)$, the claimed estimate follows.
+\end{proof}
+
+\section{Counting labeled trees by cherry count and diameter}
+For fixed $n$, the uniform or proportional-to-distinguishable-arrangements (PDA) model gives every rooted, nonplane, leaf-labeled topology the same probability. There are $(2n-3)!!$ such trees. Order the two child slots temporarily. For a higher core with $r\ge1$ vertices and $b$ terminal vertices the number of ways of growing a new bottom layer of size $k$ is
+\[
+ A(r,b,k)=[x^k](2x+x^2)^b(1+x)^{r+1-2b}.
+\]
+Each terminal vertex must receive one child in either slot or two children. Every other vacant slot can be chosen independently. The count is independent of the remaining shape of the core. Pruning recovers the core and the occupied slots uniquely.
+
+\begin{theorem}\label{th:count}
+Initialize $H_{1,1}(z)=1$ and all other states to zero. Process $r$ in increasing order, using for $b\le k\le\min(r+1,N-r)$ the update
+\[
+ H_{r+k,k}(z)\ \mathrel{+}=\ A(r,b,k)\,z^{\binom{k}{2}}H_{r,b}(z).
+\]
+The number of labeled trees with $n$ leaves, $c$ cherries and diameter $d$ is
+\[
+ \frac{n!}{2^N}[z^{M-d}]H_{N,c}(z).
+\]
+\end{theorem}
+\begin{proof}
+A singleton vertex has zero penalty. Every new bottom layer adds $\binom{k}{2}$ and changes the cherry count to $k$. The preceding growth count and unique pruning establish the recurrence by induction. Labeling the external leaves of an ordered shape gives $n!$ choices. Every labeled unordered tree admits exactly $2^N$ ordered embeddings since the two child label sets are distinct at every internal vertex. Divide by this common multiplicity.
+\end{proof}
+The recurrence has $O(n^2)$ states and $O(n^3)$ possible transitions. The penalty degree is $O(n^2)$. With precomputed attachment coefficients, dense coefficient shifts and additions take $O(n^5)$ arithmetic operations and $O(n^4)$ space. The attachment coefficients are themselves computable within this budget by binomial convolution. Table~\ref{tab:pda} gives a finite example. Dividing its entries by their row total gives the conditional law given four cherries.
+\begin{table}[ht]
+ \centering
+ \begin{tabular}{rrrrrrrrr}
+ \toprule
+ $d$ &42&43&44&45&46&47&48&49\\
+ \midrule
+ trees/$3{,}742{,}200$ &1&4&0&84&167&205&369&220\\
+ \bottomrule
+ \end{tabular}
+ \caption{Exact numbers of rooted trees on twelve distinct taxa with four cherries, divided by their common factor for readability.}\label{tab:pda}
+\end{table}
+
+\subsection{Finite-sample moments under Markov branching}
+The diameter moments can also be computed under models for which the plane tree shapes have unequal probabilities. Suppose the ordered left child of an $m$-leaf tree has $i$ leaves with probability $s_{m,i}$. Conditional on the split, let the children be independent trees from the same family with their respective sizes. This is the Markov branching property~\cite{Aldous}. Yule--Harding has $s_{m,i}=1/(m-1)$, and PDA has $s_{m,i}=C_{i-1}C_{m-i-1}/C_{m-1}$, where $C_j=\binom{2j}{j}/(j+1)$ counts plane full binary shapes with $j+1$ leaves.
+
+\begin{theorem}
+For any such split law and fixed integer $a\ge1$, the first $a$ raw moments of $D$ on $n$ leaves can be computed in $O_a(n^{a+3})$ arithmetic operations given the split probabilities, using $O_a(n^2)$ working space.
+\end{theorem}
+\begin{proof}
+Write $Q=M-D$. Expand $Q^j$ for $1\le j\le a$ as a sum over ordered $j$-tuples of heights $(h_1,\ldots,h_j)$, including repeats. Heights with $2(h+1)>n$ can be dropped because two disjoint height-$h$ clades each require at least $h+1$ tips. For one tuple compute the series
+\[
+ F_{m,t}=\mathbb E\left[{\bf1}_{\{\mathrm{height}\le t\}}\prod_{b=1}^j(1+x_b)^{k_{h_b}}\right]\pmod{(x_1^3,\ldots,x_j^3)}.
+\]
+For $t<0$ set $F_{m,t}=0$. For $t\ge0$ set $F_{1,t}=1$, and set $F_{m,0}=0$ if $m>1$. For $m\ge2$ write $C_{m,t}^*=\sum_{i=1}^{m-1}s_{m,i}F_{i,t}F_{m-i,t}$. Then for $t\ge1$,
+\[
+ F_{m,t}=F_{m,t-1}+\prod_{b:\,h_b=t}(1+x_b)\big(C^*_{m,t-1}-C^*_{m,t-2}\big).
+\]
+The difference selects child pairs of maximum height precisely $t-1$. The prefactor records the root in every class it matches. The coefficient of $x_1^2\cdots x_j^2$ in $F_{n,n-1}$ is therefore $\mathbb E\prod_b\binom{k_{h_b}}2$, including when several indices mark the same height. Summing over tuples gives $\mathbb E Q^j$, hence $\mathbb E D^j$ by binomial expansion. There are $O(n^j)$ tuples and $O(n^2)$ size-height states per tuple, each with $O(n)$ splits. For fixed $a$ the truncated algebra has bounded dimension. Processing tuples successively gives the space bound.
+\end{proof}
+For ten tips the resulting mean and variance of $D$ are $7227/221$ and $2105066/537251$ under PDA. Under Yule--Harding they are $172471/5670$ and $118761149/32148900$. These are moments of the unnormalized diameter, with the maximization carried out separately for each gene tree.
+
+\section{Typical diameters under PDA and Yule--Harding}
+The height of the subtree below a uniformly sampled internal vertex has empirical mass function $k_h/N$. If two distinct internal vertices are sampled without replacement, Theorem~\ref{th:height} identifies $D/M$ as the conditional probability that their heights differ. This connects a worst-case reconciliation over species trees to the distribution of fringe subtrees in a random gene tree.
+
+\begin{theorem}\label{th:random}
+Under each of the PDA and Yule--Harding models, $D/M$ converges in probability and in $L^p$ for every finite $p\ge1$ to $L=1-\sum_{h\ge1}p_h^2$. Under PDA, define $u_0=1/2$ and $u_h=(1+u_{h-1}^2)/2$. Then $p_h=2(u_h-u_{h-1})$. Under Yule--Harding, put $q_{0,h}=1$ for $h\ge0$, $q_{k,0}=0$ for $k\ge1$, and
+\[
+ q_{k,h}=\frac1k\sum_{i=0}^{k-1}q_{i,h-1}q_{k-1-i,h-1}\quad(k,h\ge1).
+\]
+Then
+\[
+ \sum_{j=1}^h p_j=\sum_{k=1}^{2^h-1}\frac{2q_{k,h}}{(k+1)(k+2)}.
+\]
+In particular $0.892882\le L_{\PDA}\le0.897871$ and
+$0.814375\le L_{\YH}\le0.814990$.
+\end{theorem}
+\begin{proof}
+Orient a uniform labeled tree uniformly at each internal vertex and forget its labels. The result is uniform on ordered full binary shapes. A Galton--Watson tree with offspring probabilities $p(0)=p(2)=1/2$, conditioned to have $2n-1$ vertices, has that law: every such shape has probability $2^{-(2n-1)}$ before conditioning. Janson's fringe theorem~\cite[Thm.~7.12]{Janson} gives convergence in probability of empirical frequencies of each fixed fringe shape to its unconditioned probability. For height at most $h$ only finitely many binary shapes occur. The unconditioned root height has distribution function $u_h$ by first-generation decomposition, and conditioning the sampled vertex to be internal accounts for the factor two. Critical extinction gives $u_h\to1$ (also directly from the recurrence).
+
+Under Yule--Harding the ordered internal skeleton has the random binary-search-tree law on $N$ nodes. The uniform root split and recursive independence give the displayed recurrence for the probability that a search tree on $k$ nodes has height at most $h$, in the convention that an empty tree has height zero. The limiting fringe tree at a uniform vertex is a random search tree of size $k$ with probability $2/((k+1)(k+2))$. The empirical frequencies converge in probability~\cite{HJ}. The height bound forces $k\le2^h-1$. This proves both formulas for the limiting mass functions.
+
+In either case $k_h/N\to p_h$ in probability for every fixed $h$, and $\sum_h p_h=1$. The tail of the empirical sum of squares beyond $H$ is bounded by its tail mass $1-\sum_{h\le H}k_h/N$. Taking $H\to\infty$ after the finite-dimensional limit proves the claimed convergence. The variables are bounded by one, giving convergence in $L^p$. For the stated enclosures let $R=1-\sum_{h\le10}p_h$ and $U=1-\sum_{h\le10}p_h^2$. The masses decrease as limits of decreasing empirical widths. Thus $U-R\min(R,p_{10})\le L\le U$. The displayed intervals use exact rational evaluation of these finite expressions and outward rounding.
+\end{proof}
+The disjoint intervals also give a consistent rule for distinguishing the two simple models from a single tree: assign it to PDA when $D/M>0.85$ and to Yule--Harding otherwise. Under either model its misclassification probability tends to zero by convergence in probability. In these models the average normalized worst-case score for a large uniform tree therefore exceeds that for a large Yule--Harding tree. This statement averages the gene topology after determining its largest feasible cost. A probability model for gene trees conditional on a particular species tree answers a different sampling question.
+
+\section{Verification and discussion}\label{sec:verify}
+The companion Lean project uses the Lean 4.19.0 standard library. For the explicit ten-taxon pair it represents clades by bit vectors and quantifies over arbitrary valid binary species trees. A branch-score potential gives the universal upper bounds, and two concrete labeled caterpillars attain them. The subset and split inequalities are decided by kernel reduction. For arbitrary trees, Lean proves the upper bound for every species tree on the same taxa and constructs a caterpillar attaining it. A second theorem characterizes the complete fixed-cherry spectrum by realizable height profiles. A verified enumeration computes this spectrum for any given $n,c$. Its kernel certificates establish the first reversal size and exactly which diameters occur at $(12,4)$. The development also verifies inverse pruning, greedy prefix dominance and the discrete convex penalty inequality. The asymptotic, counting and moment results have manuscript proofs and exact-arithmetic companion code.
+
+An independent verifier computes the actual maximum by a subset recurrence. For fixed $T$ set $J(\{a\})=0$ and, for larger nonempty sets, set
+\[
+ J(A)=w_T(A)+\max_{\emptyset\ne P\subsetneq A}\{J(P)+J(A\setminus P)\}.
+\]
+Every labeled species tree has one of these unordered root splits. Since $w_T(X)=0$, $J(X)=D(T)$. We compared this value with the height formula for every gene shape on two through twelve leaves. A separate comparison on all shapes through seventeen leaves checks the entire admissible-profile set, both extrema, and the multiplicities obtained by counting distinct plane embeddings of each shape. The moment recurrence is also compared to direct shape-weighted sums for both models through ten taxa. The subset and profile checks confirm minimality of Fig.~\ref{fig:pair} independently of the published table.
+
+For applications, a histogram of internal heights supplies an exact per-gene worst-case scale, and a cherry count supplies a sharp range when the rest of the gene shape is unavailable. The gap at twelve leaves illustrates why interpolating within that range can give an unattainable null value. The PDA recurrence supplies exact frequencies if that is the desired null model. Calibration under the multispecies coalescent conditional on a specified species tree and branch lengths would require its gene-topology probabilities. Other questions suggested by the results concern fluctuation scales about the two limits and which additional shape summaries give informative, smaller conditional ranges.
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{0.18em}
+\bibitem{Maddison} W. P. Maddison (1997). Gene trees in species trees. \emph{Systematic Biology} 46, 523--536. \href{https://doi.org/10.1093/sysbio/46.3.523}{doi:10.1093/sysbio/46.3.523}.
+\bibitem{TN} C. Than and L. Nakhleh (2009). Species tree inference by minimizing deep coalescences. \emph{PLoS Computational Biology} 5, e1000501. \href{https://doi.org/10.1371/journal.pcbi.1000501}{doi:10.1371/journal.pcbi.1000501}.
+\bibitem{Zhang} L. Zhang (2011). From gene trees to species trees II: species tree inference by minimizing deep coalescence events. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}. \href{https://doi.org/10.1109/TCBB.2011.83}{doi:10.1109/TCBB.2011.83}.
+\bibitem{TR11} C. V. Than and N. A. Rosenberg (2011). Consistency properties of species tree inference by minimizing deep coalescences. \emph{Journal of Computational Biology} 18, 1--15. \href{https://doi.org/10.1089/cmb.2010.0102}{doi:10.1089/cmb.2010.0102}.
+\bibitem{TR13} C. V. Than and N. A. Rosenberg (2013). Mathematical properties of the deep coalescence cost. \emph{IEEE/ACM TCBB} 10, 61--72. \href{https://doi.org/10.1109/TCBB.2012.133}{doi:10.1109/TCBB.2012.133}.
+\bibitem{GE14} P. G\'orecki and O. Eulenstein (2014). Maximizing deep coalescence cost. \emph{IEEE/ACM TCBB} 11, 231--242. \href{https://doi.org/10.1109/TCBB.2013.144}{doi:10.1109/TCBB.2013.144}.
+\bibitem{GE15} P. G\'orecki and O. Eulenstein (2015). Gene tree diameter for deep coalescence. \emph{IEEE/ACM TCBB} 12, 155--165. \href{https://doi.org/10.1109/TCBB.2014.2351795}{doi:10.1109/TCBB.2014.2351795}.
+\bibitem{GPE} P. G\'orecki, J. Paszek and O. Eulenstein (2017). Unconstrained diameters for deep coalescence. \emph{IEEE/ACM TCBB} 14, 1002--1012. \href{https://doi.org/10.1109/TCBB.2016.2520937}{doi:10.1109/TCBB.2016.2520937}.
+\bibitem{TR14} C. V. Than and N. A. Rosenberg (2014). Mean deep coalescence cost under exchangeable probability distributions. \emph{Discrete Applied Mathematics} 174, 11--26. \href{https://doi.org/10.1016/j.dam.2014.02.010}{doi:10.1016/j.dam.2014.02.010}.
+\bibitem{MS} A. McKenzie and M. Steel (2000). Distributions of cherries for two models of trees. \emph{Mathematical Biosciences} 164, 81--92. \href{https://doi.org/10.1016/S0025-5564(99)00060-7}{doi:10.1016/S0025-5564(99)00060-7}.
+\bibitem{CTW} K. P. Choi, A. Thompson and T. Wu (2020). On cherry and pitchfork distributions of random rooted and unrooted phylogenetic trees. \emph{Theoretical Population Biology}. \href{https://doi.org/10.1016/j.tpb.2020.02.001}{doi:10.1016/j.tpb.2020.02.001}.
+\bibitem{Steel} M. Steel (2005). Phylogenetic diversity and the greedy algorithm. \emph{Systematic Biology} 54, 527--529. \href{https://doi.org/10.1080/10635150590947023}{doi:10.1080/10635150590947023}.
+\bibitem{Aldous} D. J. Aldous (2001). Stochastic models and descriptive statistics for phylogenetic trees, from Yule to today. \emph{Statistical Science} 16, 23--34. \href{https://escholarship.org/uc/item/22g5c2ns}{Author archive}.
+\bibitem{Janson} S. Janson (2012). Simply generated trees, conditioned Galton--Watson trees, random allocations and condensation. \emph{Probability Surveys} 9, 103--252. \href{https://doi.org/10.1214/11-PS188}{doi:10.1214/11-PS188}.
+\bibitem{HJ} C. Holmgren and S. Janson (2015). Limit laws for functions of fringe trees for binary search trees and random recursive trees. \emph{Electronic Journal of Probability} 20. \href{https://doi.org/10.1214/EJP.v20-3627}{doi:10.1214/EJP.v20-3627}.
+\bibitem{DDRW} L. Devroye, M. R. Doboli, N. A. Rosenberg and S. Wagner (2025). Tree height and the asymptotic mean of the Colijn--Plazzotta rank of unlabeled binary rooted trees. \emph{Bulletin of Mathematical Biology} 87, 172. \href{https://doi.org/10.1007/s11538-025-01538-7}{doi:10.1007/s11538-025-01538-7}.
+\end{thebibliography}
+\end{document}

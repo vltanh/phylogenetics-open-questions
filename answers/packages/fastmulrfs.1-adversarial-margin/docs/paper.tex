@@ -1,0 +1,443 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\emergencystretch}{2em}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\C}{\mathcal C}
+\newcommand{\sco}{\operatorname{sc}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\title{FastMulRFS under adversarial duplication and loss:\\rate regions and a small-adversary counterexample}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Molloy and Warnow conjectured that FastMulRFS remains statistically consistent when adversarial gene duplication and loss has sufficiently low probability. We establish both a sufficient region and a limitation on this wording. Under IID families, a complete true witness of probability $p$ dominates adverse probability $q<p$ with a geometric error bound and no union factor over candidate trees. A splitwise strengthening and an explicit linear-arithmetic birth--death rate certificate extend this guarantee. Conversely, on one fixed seven-taxon tree, we construct IID branch-dependent birth--death parameters for which the probability of returning the true tree tends to zero while the adverse-family probability tends to zero, including after empty families are discarded. A thinned ancestral Yule genealogy favors a rival split, and an explicit coupling controls the finite-parameter error. This refutes any absolute positive adverse-probability threshold; it does not refute a threshold relative to informative signal or settle globally homogeneous rates. We retain a separate nonidentical duplication-only obstruction. The question remains \textbf{Partial}; the specified absolute-threshold counterexample is \textbf{Claimed}. Lean proves the finite split, marginal, and estimator transfers under explicit classical process contracts. The continuous-time specialization is proved in the paper using cited branching and Yule sampling results. All 82 original Lean targets pass the pinned build and independent kernel checks; the stated formal boundaries remain.
+\end{abstract}
+
+\section{Question, model, and scope}
+Question \texttt{fastmulrfs.1} records Conjecture 7 of Molloy and Warnow \cite{MW}. The intended target is the actual FastMulRFS objective, including missing species and its constrained search space. The source's generic model permits a different duplication and loss probability for each gene and species edge, with each such probability strictly below one. Theorem 6 of that paper infers consistency in the absence of adversarial events from positive no-event probabilities. For a nonidentical sequence, positivity alone does not justify that inference. Our positive result specifies sufficient signal and independence assumptions, and our final example addresses that distinction directly.
+
+\paragraph{Status and quantifiers.}
+\textbf{Partial} is the status of the catalog question. The source does not quantify ``sufficiently low'' relative to the remaining parameters. The new \textbf{Claimed} negative result rules out a positive bound on $q$ alone, even with the seven-taxon topology fixed and independent identically distributed genes. The construction uses permitted branch-dependent rates. It leaves open general consistency under globally homogeneous rates and sharper signal-relative conditions outside our sufficient region. The older history-mixture example is not used as a parametric counterexample.
+
+Fix a binary unrooted species tree $T_*$ on $n\ge4$ taxa. Write $A=\C(T_*)$ for its internal splits. A candidate binary species tree $T$ has split set $B$ of the same cardinality $n-3$. A compressed family $H_i$ can be unresolved and can have a proper subset $R_i$ of the species. Let $\rho_i$ restrict both blocks of a split to $R_i$. Its score is
+\[
+ s_i(B)=|\rho_i(B)\cap H_i|,\qquad Q(B)=\sum_i w_i s_i(B),\quad w_i\ge0.
+\]
+Restriction may create trivial or empty-block splits; these are absent from $H_i$ and contribute zero. Internal splits of a restricted tree are exactly the nontrivial images. Trivial splits contribute the same constant to every binary candidate and can be discarded. Thus this is the score of the published multree-to-single-copy reduction (\cite{MW}, Theorem 2), rather than a new weighted-copy objective. The weights are an optional deterministic extension; the statistical results use $w_i=1$.
+
+A family is \emph{compatible} when $H_i\subseteq\rho_i(A)$ and \emph{adversarial} otherwise. A \emph{full witness} has all taxa and $H_i=A$. A \emph{split witness} for $s\in A$ is a complete compatible family containing $s$. Let $C$, $D$, and $W_s$ be, respectively, the total full-witness weight, adversarial weight, and split-witness weight. FastMulRFS maximizes $Q$ over a split-constrained set of binary trees. Its prescribed search space includes every split of every complete compressed family \cite{MW,VW}; it may include additional splits. We use this inclusion, not convergence of the allowed splits to $A$.
+
+All new arguments are about the exact finite split representation. They hold for arbitrary equal-cardinality split systems and arbitrary restriction maps, hence in particular for tree splits and taxon restriction. The tree-to-split representation and the published optimization/reduction guarantees are cited background. We do not reimplement the FastRFS dynamic program or claim a new running-time result.
+
+\section{A dimension-free deterministic certificate}
+\begin{lemma}[Restriction and influence]\label{lem:influence}
+For finite sets $A,B,H$ and any map $\rho$,
+\[
+ |\rho(B)\setminus\rho(A)|\le |B\setminus A|,\qquad
+ |\rho(B)\cap H|-|\rho(A)\cap H|\le |B\setminus A|.
+\]
+A compatible family has $s_i(A)\ge s_i(B)$. A full witness has $s_i(A)-s_i(B)=|A\setminus B|$.
+\end{lemma}
+\begin{proof}
+Every element of $\rho(B)\setminus\rho(A)$ has a preimage in $B\setminus A$, so the image of the latter set covers the former. Any split contributing to the score of $B$ but not that of $A$ lies in this image difference. If $H\subseteq\rho(A)$, $A$ receives every available unit of score. For a full witness, the gap is $|A|-|A\cap B|=|A\setminus B|$.
+\end{proof}
+
+\begin{theorem}[Weighted profile margin]\label{thm:full}
+Let $d=|A\setminus B|=|B\setminus A|$. Every profile satisfies
+\[
+ Q(A)-Q(B)\ \ge\ d(C-D).
+\]
+If $C>D$, $A$ is the unique optimum over all equal-cardinality candidates. For the published FastMulRFS search-space rule, $A$ is available, so the returned tree is $T_*$.
+\end{theorem}
+\begin{proof}
+A full witness contributes $d$, a compatible non-witness contributes at least zero, and any adversarial family contributes at least $-d$, by Lemma~\ref{lem:influence}. Multiply by the nonnegative weights and sum. A distinct equal-cardinality set has $d>0$. Moreover $C>D\ge0$ supplies at least one positive-weight full witness, whose splits place $A$ in the allowed set. An exact constrained optimizer therefore cannot select a different tree.
+\end{proof}
+
+The bound depends on the number of differing splits, rather than the total number of species. In particular one adversarial family cannot outweigh a full witness against any single rival, even when that family has missing taxa or arbitrarily many original gene copies.
+
+\begin{theorem}[Splitwise certificate]\label{thm:split}
+For every candidate $B$,
+\[
+ Q(A)-Q(B)\ \ge\ \sum_{s\in A\setminus B}W_s-dD.
+\]
+If $W_s>D$ for every $s\in A$, then $A$ is the unique optimum and every split of $A$ belongs to the allowed search space. No individual full witness is required.
+\end{theorem}
+\begin{proof}
+For a complete compatible family, $H_i\subseteq A$ and its exact gap is $|(A\setminus B)\cap H_i|$. Sum these contributions by true split. Other compatible families contribute nonnegatively, and adversarial families contribute at least $-d$ each. If $B\ne A$, every summand in the displayed sum is larger than $D$, so its total is larger than $dD$. Since $D\ge0$, positive $W_s$ implies that some complete family contains $s$; the search-space rule includes it. Finally, $W_s\ge C$ for every true split, so this theorem strengthens Theorem~\ref{thm:full}.
+\end{proof}
+
+\section{Independent families: exact finite-law bounds}
+The compressed observation alphabet is finite for fixed taxa: a family is specified by its taxon subset and its unresolved split set. This remains true when the original multrees have arbitrarily many copies. Let independent observation $i$ have full-witness probability $p_i$ and adversarial probability $q_i$. These two events are disjoint; the residual probability is $1-p_i-q_i$. Define $X_i=1$ for a full witness, $X_i=-1$ for an adversarial family, and $X_i=0$ otherwise. The categories are functions of the observations, not independently assigned labels.
+
+\begin{theorem}[Independent, nonidentical bound]\label{thm:product}
+For every $z\in(0,1]$ and $m$ independent families,
+\[
+ \Prb\{\widehat T_m\ne T_*\}
+ \ \le\ \Prb\Bigl\{\sum_{i=1}^mX_i\le0\Bigr\}
+ \ \le\ \prod_{i=1}^m\left(1-p_i-q_i+p_i z+\frac{q_i}{z}\right).
+\]
+Here $\widehat T_m$ is any binary selector satisfying the published exact constrained-optimization guarantee and complete-family split inclusion. If every $q_i=0$, the certificate-failure probability is exactly $\prod_i(1-p_i)$.
+\end{theorem}
+\begin{proof}
+If the sum is positive, then $C>D$; Theorem~\ref{thm:full} proves correctness, including search-space availability. Pointwise,
+$\ind\{x\le0\}\le z^x$ for every integer $x$. Independence gives
+\[
+ \E z^{\sum_iX_i}=\prod_i\E z^{X_i}
+ =\prod_i(1-p_i-q_i+p_i z+q_i/z).
+\]
+For completeness, this equality can be obtained without measure-theoretic machinery: sum the nonnegative weights of all finite observation words, group each coordinate into its three derived categories, and apply the recursion for the resulting product law. When all $q_i=0$, the sum is nonpositive exactly when no full witness occurs, giving the exact product.
+\end{proof}
+
+\begin{theorem}[IID guarantee and geometric consistency]\label{thm:iid}
+Suppose $p_i=p$, $q_i=q$, and $0\le q<p$ with $p+q\le1$. Then FastMulRFS is statistically consistent. More precisely, for $q>0$,
+\[
+ \Prb\{\widehat T_m\ne T_*\}\le
+ \bigl(1-p-q+2\sqrt{pq}\bigr)^m
+ =\bigl(1-(\sqrt p-\sqrt q)^2\bigr)^m.
+\]
+For $q=0$ the bound is $(1-p)^m$. A formula covering both cases without square roots is
+\[
+ \Prb\{\widehat T_m\ne T_*\}\le
+ \left(1-\frac{(p-q)^2}{2(p+q)}\right)^m.
+\]
+For $p=u^2$, $q=v^2$, $0<v<u$, the optimal exponential tilt is $z=v/u$ and its factor is $1-(u-v)^2$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:product} with $z=\sqrt{q/p}$ when $q>0$. To verify optimality without calculus, put $p=u^2$, $q=v^2$ and note that
+\[
+ 1-p-q+pz+q/z
+ =1-(u-v)^2+\frac{(uz-v)^2}{z}.
+\]
+For the uniform formula choose $z=(p+q)/(2p)$, which lies in $(0,1]$. Substitution gives the stated factor; it is nonnegative and strictly below one because $p>q\ge0$ and $p+q\le1$. Its powers tend to zero. The zero-adversary formula follows from the exact product in Theorem~\ref{thm:product}. No union bound over trees is involved: the same positive surplus excludes every competing tree simultaneously.
+\end{proof}
+
+This is a sufficient condition for Conjecture 7 under IID observations; Section 5 below replaces its unknown probabilities by explicit birth--death parameter formulas. It allows both duplication and loss, wrong splits, missing taxa, unresolved compressed trees, and unbounded original copy numbers. It does not assert consistency for every homogeneous birth--death parameter choice, nor does it replace $p>q$ by an absolute bound on $q$ independent of the amount of informative signal.
+
+\section{Sharpness and the nonidentical obstruction}
+Use taxa $a,b,c,d$. Let
+\[
+ T_0=(((a,b),c),d),\qquad T_1=(((a,c),b),d),
+\]
+whose unrooted internal splits are $ab\mid cd$ and $ac\mid bd$. Within $T_j$, duplicating the lineage ancestral to $a,b,c$ once and retaining both copies gives
+\[
+ M_0=((((a,b),c),((a,b),c)),d),\qquad
+ M_1=((((a,c),b),((a,c),b)),d).
+\]
+Every internal edge of $M_j$ either has a repeated species on both sides or induces only the trivial $abc\mid d$ split. Its compressed internal-split set is therefore empty. These are literal duplication-only histories; neither rooting error nor gene-tree estimation error is used.
+
+\begin{proposition}[Sharpness for mixtures of valid histories]\label{prop:sharp}
+The complete quartet distribution assigning probabilities $p$ to $T_0$, $q$ to $T_1$, and $1-p-q$ to a compressed star has expected score advantage exactly $p-q$ for $T_0$ over $T_1$. Thus the threshold $p>q$ cannot be relaxed using only these two probabilities over arbitrary mixtures of valid DL histories.
+\end{proposition}
+\begin{proof}
+The informative split occurs once in the corresponding quartet and zero times in the other quartet or the star. The score gap is $p-q$. To obtain the alternative history within $T_0$, duplicate the ancestral $abc$ lineage; retain $a,c$ from one copy and $b$ from the other, by complementary losses. The observed genealogy is $T_1$. The star comes from $M_0$. A positive probability of the no-event history ensures that no duplication or loss event is forced. This is sharpness over history mixtures, not a claim that every such mixture is realized by a fixed homogeneous birth--death process.
+\end{proof}
+
+\begin{theorem}[Positive per-gene information is insufficient]\label{thm:ncm}
+There are two independent, nonidentically distributed, duplication-only sequences of gene families, one on $T_0$ and one on $T_1$, with positive no-event probability for every gene and zero adversarial probability, such that no estimator using only the compressed inputs can be statistically consistent under both sequences.
+
+Specifically, at index $i=0,1,\ldots$, take the no-event history with probability $p_i=(i+2)^{-2}$ and the single-duplication history $M_j$ otherwise. For $m$ genes, the probability of the common all-star compressed input is
+\[
+ a_m=\prod_{i=0}^{m-1}\left(1-\frac1{(i+2)^2}\right)
+ =\frac{m+2}{2(m+1)}\ge\frac12.
+\]
+If $e_0(m),e_1(m)$ are the two error probabilities, then $e_0(m)+e_1(m)\ge a_m$; they cannot both tend to zero.
+\end{theorem}
+\begin{proof}
+At each gene only the ancestral $abc$ edge can duplicate; its duplication probability is $1-p_i<1$, and all loss probabilities are zero. Thus this Bernoulli duplication-only process obeys the stated generic edge-probability assumptions. The explicit split computations above show that the non-no-event output compresses to a star under either tree. Independence gives the product, and
+$1-j^{-2}=(j-1)(j+1)/j^2$ makes it telescope. On the common all-star input the estimator has the same output distribution under both worlds. Its probabilities of returning the two distinct correct trees sum to at most one. Consequently the two conditional error probabilities sum to at least one, and the unconditional errors sum to at least $a_m$. A sum bounded below by $1/2$ cannot have both summands tending to zero. This also covers randomized tie rules.
+\end{proof}
+
+The obstruction concerns the literal unrestricted nonidentical model, not a fixed IID law. It isolates the invalid inference in the proof of \cite{MW}, Theorem 6: a positive probability for each gene need not produce a witness with probability approaching one. The product criterion in Theorem~\ref{thm:product} is the appropriate finite-sample replacement. It can be applied directly to any specified sequence of gene-specific parameters.
+
+\section{An explicit birth--death parameter region}
+The probability condition in Theorem~\ref{thm:iid} can be checked from ordinary duplication and loss rates. Consider the linear birth--death gene-evolution model of \cite{ALS,RK}, allowing a separate duplication rate $\lambda_e\ge0$, loss rate $\mu_e\ge0$, and finite duration $t_e\ge0$ on each species edge. Each lineage evolves independently; a speciation copies every surviving lineage into both daughter species branches. A family begins with \emph{one} lineage above an optional stem. A stem of duration zero initializes that lineage at the species root. Independent families with these same branch parameters give the IID law used below. Arbitrary fixed initial multiplicity is not assumed.
+
+Let $K$ be the event that at every nonterminal species-branch endpoint, including the stem endpoint, there is at most one surviving lineage. There is no cap on the population within an edge or at a terminal endpoint. Let $F$ be the event of no losses anywhere, and let $W$ be $K$ together with retention of every species. Define
+\[
+ U=\Prb(K),\qquad V=\Prb(F),\qquad J=\Prb(W),\qquad I=\Prb(K\cap F).
+\]
+
+\begin{lemma}[Boundary histories and compression]\label{lem:boundary}
+On $K$, the compressed family equals a loss-only pruning of the species tree. On $W$, it equals the complete true species tree. Furthermore, $K\cap F\subseteq W\subseteq K$.
+\end{lemma}
+\begin{proof}
+If an internal edge ends with no lineage, its entire descendant species subtree is absent. If it ends with one lineage, suppressing extinct branches and unary vertices leaves a single continuation to that species vertex, regardless of how many duplications and losses occurred inside the edge. At a speciation this unique continuation splits into the two daughter branches. Induction on the species tree therefore represents the observed genealogy as a loss-only pruning whose retained species tips have been replaced by arbitrary one-species gene trees.
+
+Every edge inside a one-species replacement has at most one species on its descendant side, and cannot contribute an internal compressed split. A cut above a replacement has exactly the same species sets as the corresponding cut in the pruned species tree. Thus compression gives exactly that loss-only pruning's internal splits, which are compatible by \cite{MW}, Lemma 3. If every species is retained there is no pruning. Finally, starting from one lineage, absence of losses ensures every species retains a copy, so $K\cap F\subseteq W$.
+\end{proof}
+
+\paragraph{Classical single-edge kernels.}
+For one incoming lineage, put $d_e=\lambda_e-\mu_e$ and
+\[
+ A_e=\begin{cases}(e^{d_et_e}-1)/d_e,&d_e\ne0,\\t_e,&d_e=0.\end{cases}
+\]
+The endpoint probabilities of zero and one lineages are the standard linear birth--death transitions \cite{ALS,RK}:
+\[
+ P_{0,e}=\frac{\mu_e A_e}{1+\lambda_e A_e},\qquad
+ P_{1,e}=\frac{e^{d_et_e}}{(1+\lambda_e A_e)^2}.
+\]
+These formulas include the critical case $\lambda_e=\mu_e$: $P_{0,e}=\lambda_et_e/(1+\lambda_et_e)$ and $P_{1,e}=(1+\lambda_et_e)^{-2}$. For no-loss histories define
+\[
+ E_e=e^{-(\lambda_e+\mu_e)t_e},\quad
+ B_e=\frac{\lambda_e}{\lambda_e+\mu_e}(1-E_e),\quad
+ H_e(z)=\frac{E_ez}{1-B_ez},\qquad 0\le z\le1,
+\]
+with $B_e=0$ when both rates vanish. Here $0\le B_e<1$ and
+$H_e(z)=\E[\ind_F z^{N_e}]$ for the edge alone. Indeed, an exponential race of rate $\lambda_e+\mu_e$ marks each event as a birth with probability $\lambda_e/(\lambda_e+\mu_e)$. The probability of $k\ge1$ endpoint lineages and no loss is $E_eB_e^{k-1}$, from the usual Yule count law. Summing these masses after independent continuation with success probability $z$ gives the displayed geometric series. This includes arbitrary endpoint copy counts.
+
+Compute four numbers at every species subtree, including its incoming edge. For a terminal edge,
+\[
+ (U_e,V_e,J_e,I_e)=(1,H_e(1),1-P_{0,e},H_e(1)).
+\]
+For an internal edge with daughter subtrees $l,r$,
+\begin{align*}
+ U_e&=P_{0,e}+P_{1,e}U_lU_r,& V_e&=H_e(V_lV_r),\\
+ J_e&=P_{1,e}J_lJ_r,& I_e&=E_e I_lI_r.
+\end{align*}
+Let $(U,V,J,I)$ be the root result and set
+\[
+ Q=1-U-V+I,\qquad \Delta=J-Q=U+V+J-I-1.
+\]
+
+\begin{theorem}[Computable rate certificate]\label{thm:rates}
+The recursion computes exactly the four history-event probabilities above. It uses a single traversal and $O(n)$ real arithmetic and exponential evaluations, without copy-count truncation. The actual complete-witness and adversarial probabilities satisfy
+\[
+ p\ge J,\qquad q\le Q,\qquad 0\le Q,\qquad J+Q\le1.
+\]
+Consequently, for all $z\in(0,1]$ and $m$ IID families,
+\[
+ \Prb\{\widehat T_m\ne T_*\}
+ \le \left(1-J-Q+Jz+Q/z\right)^m.
+\]
+In particular, the explicit parameter region $\Delta>0$ guarantees consistency of FastMulRFS with its published default search space. For $0<Q<J$ the error is at most
+$[1-(\sqrt J-\sqrt Q)^2]^m$; for $Q=0<J$ it is at most $(1-J)^m$.
+\end{theorem}
+\begin{proof}
+The terminal formulas follow because $K$ imposes no terminal cap and $W$ means nonextinction. At an internal edge, $K$ permits zero endpoint lineages, or one followed by independent capped histories in both daughters, giving the $U_e$ recursion. The event $W$ requires one endpoint lineage and complete capped histories in both daughters, giving $J_e$. Conditional on $k$ endpoint lineages and no loss on the edge, the daughter no-loss probability is $(V_lV_r)^k$, giving $V_e=H_e(V_lV_r)$. For $K\cap F$, zero endpoints are impossible; exactly one endpoint and no loss imply no event on the edge, of probability $E_e$. The two daughter intersections then give $I_e$. These local calculations inductively establish the four identities on the entire finite tree. Each node performs a constant amount of arithmetic after its two children, establishing the traversal bound.
+
+Lemma~\ref{lem:boundary} makes $K$ compatible and $W$ a full witness. Event $F$ is compatible by the source's duplication-only lemma \cite{MW}, Lemma 4. Thus an adversarial family belongs to $(K\cup F)^c$, whose exact probability is $Q$ by inclusion--exclusion. Since $W\subseteq K$, $W$ and this complement are disjoint, proving $J+Q\le1$. Substitution of $p\ge J$ and $q\le Q$ in Theorem~\ref{thm:product} is valid because, for $0<z\le1$, its factor decreases with $p$ and increases with $q$. Optimization uses the same algebra as Theorem~\ref{thm:iid}. If $Q=0$, then $q=0$ and the exact zero-adversary formula applies.
+\end{proof}
+
+The cap is imposed only at internal species boundaries, so this is substantially more permissive than requiring an event-free family. It integrates hidden duplications that leave one surviving lineage, as well as unrestricted terminal births and losses. It also improves the simpler sufficient region $U+V>1$: because $J\ge I$, the latter implies $\Delta>0$, whereas the converse can fail.
+
+The region contains a neighborhood of every finite parameter point on either rate axis. If all $\mu_e=0$, then $V=1$ and $U=J=I>0$. If all $\lambda_e=0$, then $U=1$ and $V=J=I>0$. In either case $\Delta=J>0$; continuity of the displayed kernels, including their critical-rate limits, gives the claimed neighborhoods. This conclusion permits any fixed finite rates on the other axis, not only rates close to the origin. It does not prove consistency for all birth--death parameters.
+
+For a concrete homogeneous example, take $(((a,b),c),d)$ with stem length zero, internal lengths $t_{abc}=t_{ab}=1$, and terminal lengths $(t_a,t_b,t_c,t_d)=(1,1,2,3)$. At $\lambda=0.25$ and $\mu=0.10$, the recursion gives
+\[
+ (U,V,J,I)\approx(0.665545,\,0.271178,\,0.298625,\,0.200627),\qquad
+ Q\approx0.263904,\quad \Delta\approx0.034722.
+\]
+Thus consistency is certified even though $U+V<1$. The gene's event-free probability is only $e^{-3.15}\approx0.042852$. All relevant rates and edge durations are positive, so the source's complementary-loss adverse history has positive probability in this same fixed homogeneous model. Numerical values are illustrative floating-point evaluations; the theorem's strict inequality is an exact real condition.
+
+\begin{theorem}[Ascertainment]\label{thm:ascertainment}
+Suppose families are independently retained by any rule $R$ that accepts every history in $W$, and let $a=\Prb(R)>0$. In the accepted-family law,
+\[
+ p_R\ge J/a,\qquad q_R\le Q/a.
+\]
+Therefore $J>Q$ still guarantees consistency. This includes discarding extinct families, imposing any taxon-coverage threshold at most $n$, or retaining only families with all species present.
+\end{theorem}
+\begin{proof}
+Every event in $W$ is accepted, so its conditional probability is exactly $J/a$. The probability of an accepted adversarial family is at most its unconditioned probability, bounded by $Q$, and normalization divides it by $a$. The two inequalities preserve the strict good-minus-bad margin. Independent rejection sampling gives independent families with this conditional law, so Theorem~\ref{thm:iid} applies.
+\end{proof}
+
+The same kernel traversal can be run separately for each gene's specified branch parameters. Replacing $(p_i,q_i)$ by $(J_i,Q_i)$ in the common-tilt product of Theorem~\ref{thm:product} gives an explicit bound for nonidentical birth--death families. The product must decay; positivity of every $\Delta_i$ alone is not an accumulating-information condition.
+
+\section{A seven-taxon small-adversary counterexample}
+The useful negative direction is an absolute-threshold obstruction in an ordinary parametric model. Fix the rooted species tree and its rival
+\[
+ S=(g,(a,(b,(c,(d,(e,f)))))),\qquad
+ B=(g,(a,(b,((c,d),(e,f))))).
+\]
+Their unrooted split sets differ only by replacing $def\mid abcg$ with $cd\mid abefg$. Write
+$G(H)=s_H(B)-s_H(S)$. Lemma~\ref{lem:influence} gives $-1\le G(H)\le1$ for \emph{every} compressed observation, with any missing species or copy counts.
+
+\paragraph{Concrete rates and initial condition.}
+For a real parameter $C\ge10000$, set
+\[
+ a_0=C^{-5},\qquad s=C^{-6},\qquad g_0=C^{-7}.
+\]
+Begin with one gene at the species root, with no ancestral stem. On the ordinary branch from the root to the six-species ingroup root, use pure birth with integrated rate $5\log C$. On all remaining internal branches use zero rates. On each ingroup pendant branch use pure death with survival probability $s$; on the outgroup branch use pure death with survival $g_0$. All durations and nonzero rates are finite. For an ultrametric realization, give the birth branch duration one, place the five successive ingroup vertices at times one through five, and all leaves at time six. The ingroup pendant durations are then $5,4,3,2,1,1$; their death rates are $6\log C$ divided by these durations. The outgroup duration is six and its death rate is $7\log C/6$. Every duplication or loss probability is strictly below one, as required by the generic source model \cite{MW}. No common rate across edges is claimed.
+
+The number $N\ge1$ of ancestral ingroup copies has the classical pure-birth law
+$\Prb(N=j)=a_0(1-a_0)^{j-1}$. Conditional on the ancestral genealogy, each copy retains each ingroup species independently with probability $s$. Retain in an \emph{ideal} genealogy only those ancestral copies with exactly one surviving species, suppress the other copies, and erase the outgroup. A retained copy has a uniform mark among the six species, independently of other marks. Its retention probability is
+\[
+ u=6s(1-s)^5.
+\]
+Let $M$ be the number of retained copies. The Yule--Harding--Kingman (YHK) sampling and exchangeability results \cite{ZDS} say that, conditional on $M$, their induced ancestral topology is YHK and the marks are independent of this topology. These classical process facts are explicit background for the finite-observation formal statements below.
+
+\begin{lemma}[Concrete split geometry and six-tip counts]\label{lem:yhk}
+For any retained species set $R\subseteq\{a,b,c,d,e,f\}$ of size at most five, the restrictions of $S$ and $B$ have the same number of internal splits and each such split has a two-species side. Consequently any law with a common pair-split inclusion marginal gives their compressed RF scores equal expectations.
+
+Among the $2700$ equiprobable ranked pair-merger histories on six distinctly marked tips, $396$ display $cd\mid abef$ and $216$ display $def\mid abc$. Thus their split probabilities are $11/75$ and $2/25$, and the expected advantage of $B$ is $1/15$. Six independent uniform species marks are all distinct with probability $6!/6^6=5/324$; their unconditional coefficient is therefore $1/972$.
+
+Appending $g$ at the root gives respectively $360$ and $135$ histories for the corresponding rooted clades, and exactly two histories display the complete split set of $B$.
+\end{lemma}
+\begin{proof}
+Both candidate restrictions are binary trees. With four or five species, every internal split has a side of size two, and their number is $|R|-3$; for fewer species there are no internal splits. An exchangeable law gives the same inclusion marginal to all such splits. Writing the score as a sum of split indicators proves the cancellation. The formal proof also enumerates the actual candidate restrictions, so it uses no implicit tree-shape equivalence.
+
+For six tips the number of ranked merger sequences is
+$\binom62\binom52\binom42\binom32\binom22=2700$.
+Enumerating each pair choice and computing literal unrooted cuts gives the stated integer counts. They also agree with the YHK clade and clan formulas in \cite{ZDS}. The candidates share their other two ingroup splits, so the score advantage is $11/75-2/25=1/15$. The distinct-mark factor gives $(5/324)(1/15)=1/972$. The appended-root counts and complete-rival count are computed by the same enumeration.
+\end{proof}
+
+\begin{lemma}[Thinning and an explicit defect bound]\label{lem:thinning}
+Put
+\[
+ D=a_0+(1-a_0)u,\qquad t=\frac{u}{D},\qquad
+ r=\frac{(1-a_0)u}{D}.
+\]
+Then
+\[
+ \Prb(M=0)=\frac{a_0(1-u)}{D},\qquad
+ \Prb(M=k)=t(1-r)r^{k-1}\ (k\ge1),\qquad
+ \Prb(M\ge k+1)=tr^k.
+\]
+Let $E$ be the event that some ancestral copy retains at least two ingroup species or the outgroup survives. Actual and ideal compressed observations agree on $E^c$. If $v=1-(1-s)^6-u$, then
+\[
+ \Prb(E)=1-(1-g_0)\frac{a_0(1-v)}{1-(1-a_0)(1-v)}
+ \le\frac{15s^2}{a_0}+g_0=\frac{16}{C^7}.
+\]
+The parameters satisfy
+\[
+ \frac4C\le t\le\frac6C,\qquad
+ \frac2C\le r\le\frac6C.
+\]
+\end{lemma}
+\begin{proof}
+The pure-birth probability generating function is $a_0x/[1-(1-a_0)x]$. Substituting $x=1-u+uz$ and expanding its geometric denominator gives the exact normalized law and tails. Each copy has at least two surviving species with probability $v\le15s^2$, by the union bound over the fifteen species pairs. Conditional on $N$, no such copy occurs with probability $(1-v)^N$. The outgroup is independent, giving the displayed exact PGF. Also
+\[
+ 1-\frac{a_0(1-v)}{1-(1-a_0)(1-v)}
+ =\frac{v}{a_0+(1-a_0)v}\le\frac v{a_0}.
+\]
+Adding the outgroup contribution proves the bound. On $E^c$, each surviving ingroup copy has only one species; its species-tree descendants suppress to that single tip. The surviving gene tree is exactly the sampled ancestral Yule tree, with identical taxon restriction and split set.
+
+For the rational bounds, $0<a_0\le1/2$, $0<s\le1/30$, and $s=a_0/C$. Bernoulli's inequality gives $(1-s)^5\ge1-5s$, hence $5s\le u\le6s$. Therefore $5a_0\le Cu\le6a_0$ and $4u\le a_0$. Substitution in $t=u/[a_0+(1-a_0)u]$ yields $4/C\le t\le6/C$. Finally $r=(1-a_0)t$ lies between $t/2$ and $t$.
+\end{proof}
+
+\paragraph{Exact finite-observation contract.}
+To separate the new formal proof from a construction of the continuous-time process, let $\mu$ be a finite joint law of actual and ideal compressed observations, a defect flag, a retained species set, and three buckets. The first bucket contains $M\le6$ with fewer than six distinct marks; the second is $M=6$ with six distinct marks; the third is $M\ge7$. The contract used by the Lean transfer requires the following explicit identities and implications.
+\begin{enumerate}
+\item Actual and ideal observations agree off the defect event. The defect mass is the exact PGF in Lemma~\ref{lem:thinning}.
+\item In each retained-species class of the first bucket, observations use literal taxon restriction and internal splits, and all candidate pair splits have a common inclusion marginal. The retained species set has size at most five.
+\item In the second bucket, the marginal masses for $cd\mid abef$ and $def\mid abc$ are, respectively,
+$t(1-r)r^5(6!/6^6)(396/2700)$ and $t(1-r)r^5(6!/6^6)(216/2700)$.
+\item The third bucket has mass $tr^6$. There is an event of mass $tr^3$ outside which the ideal split set is empty; it is the event $M\ge4$ in the process specialization.
+\item The complete-rival witness mass is at least the strictly positive quantity
+\[
+ w_0=a_0(1-a_0)^5s^6(1-s)^{30}g_0\,\frac2{2700}.
+\]
+\end{enumerate}
+This is \texttt{SingletonYHKContract}. It assumes neither a positive expected score difference nor inconsistency. Its new finite score implications are proved next. The process derivation of all five conditions is given after the formal transfer.
+
+\begin{theorem}[Finite-law counterexample transfer]\label{thm:countertransfer}
+Let $C\ge10000$ and let a finite joint law satisfy the explicit contract above. Then the actual expected score advantage of the rival satisfies
+\[
+ \E G\ \ge\delta_C:={128(C-5838)-31104\over972C^7}>0.
+\]
+Its adverse probability is at most $1296/C^4+16/C^7$. Under independent observations with this law and exact FastMulRFS optimization with complete-family split inclusion,
+\[
+ \Prb\{\widehat T_m=S\}\longrightarrow0.
+\]
+More explicitly, let $p_+=\Prb(G=1)$, $p_-=\Prb(G=-1)$ and let $w>0$ be the complete-rival witness probability. Then
+\[
+ \Prb\{\widehat T_m=S\}\le
+ \left(1-\frac{(p_+-p_-)^2}{2(p_++p_-)}\right)^m+(1-w)^m.
+\]
+\end{theorem}
+\begin{proof}
+Partition the first bucket by its species set. Lemma~\ref{lem:yhk} and its common pair marginals make every class's expected difference zero. The second bucket contributes $t(1-r)r^5/972$, by the literal two-split score identity. The third bucket contributes at least $-tr^6$, since $G\ge-1$. Thus the ideal mean is at least
+\[
+ L(t,r)=\frac{tr^5(1-973r)}{972}.
+\]
+Coupling changes the mean by at most $2\Prb(E)$ because both score differences lie in $[-1,1]$. The bounds in Lemma~\ref{lem:thinning} give
+\[
+ L(t,r)\ge {128(C-5838)\over972C^7},\qquad
+ \E G\ge L(t,r)-{32\over C^7}\ge\delta_C>0.
+\]
+At $C=10000$ the conservative exact bound is
+$\delta_C=3919/75937500000000000000000000000$.
+An adverse observation off $E$ must have at least four retained singleton copies, because otherwise the ideal split set is empty. Its probability is therefore at most $tr^3+\Prb(E)\le1296/C^4+16/C^7$.
+
+Since $G$ is integer valued and lies in $[-1,1]$, its positive mean is exactly $p_+-p_->0$. The categorical exponential argument of Theorem~\ref{thm:iid} bounds the probability that its empirical sum is nonpositive by the first geometric term. A complete rival family occurs with probability $w\ge w_0>0$, so its absence has probability $(1-w)^m$. Once such a family occurs, all rival splits are available in the published search space. A positive empirical score advantage then prevents any exact optimizer from selecting $S$, regardless of ties elsewhere. Both geometric terms tend to zero.
+\end{proof}
+
+\begin{theorem}[No absolute adverse-probability threshold]\label{thm:nothreshold}
+Suppose a family of finite laws, one for every $C\ge10000$, satisfies the preceding contract. Suppose a retention rule has probability at least $4/C$, discards only observations with zero score difference, and accepts every complete-rival witness. In the retained-family law the adverse probability is at most
+\[
+ q_C^{\rm retained}\le\frac{324}{C^3}+\frac4{C^6},
+\]
+and the probability of returning $S$ tends to zero. Hence, for every $\varepsilon>0$, some law in this family is inconsistent and has $q_C^{\rm retained}<\varepsilon$, with the same two fixed candidate trees $S,B$.
+\end{theorem}
+\begin{proof}
+Conditioning divides the positive mean by the positive acceptance probability, since discarded observations contribute zero. It preserves positive complete-rival witness mass. Theorem~\ref{thm:countertransfer}'s estimator argument therefore applies to the conditional law. The accepted adverse numerator is at most the unconditioned adverse mass, so division by $4/C$ gives the displayed bound. For $C\ge1$ this bound is at most $328/C$; taking $C=10000+329/\varepsilon$ makes it strictly smaller than $\varepsilon$.
+\end{proof}
+
+\paragraph{Birth--death specialization: the claimed negative result.}
+The concrete one-root-copy process above supplies these finite laws. The observation record is finite because the taxon set, split sets, retained-species set, bucket, and defect flag all have finite ranges, even though the underlying number of gene copies is unbounded. Lemma~\ref{lem:thinning} and the cited YHK sampling theorem give the exact count and defect masses. Conditional on a retained species set in the first bucket, permutations of its species preserve the marked-genealogy law; compression respects these permutations. Thus all pair splits have a common marginal. Conditional on six distinct marks and $M=6$, the YHK counts of Lemma~\ref{lem:yhk} give exactly the two required marginal masses. These observations establish conditions 1--4 without a score-drift assumption.
+
+For condition 5, take $N=6$, retain a prescribed distinct species from each copy and lose its other five species, require one of the two ranked genealogies giving the rooted ingroup shape of $B$, and retain $g$. Independent terminal survival and the YHK count give exactly the lower bound $w_0$. This is a genuine complete observed gene genealogy with split set $B$. Similarly a complete true witness has probability at least $a_0s^6g_0=C^{-48}>0$; inconsistency is not caused by the true tree being absent from the search space.
+
+For the ordinary rule discarding empty families, actual nonemptiness follows whenever $M>0$. Its probability is therefore at least $t\ge4/C$; an empty family has zero score difference, and every complete rival witness is accepted. Theorem~\ref{thm:nothreshold} now applies. This refutes an absolute positive adverse-probability threshold within the original edge-dependent model. No vanishing adverse bound is claimed after filtering for \emph{complete coverage} or \emph{at least four species}. Globally homogeneous birth and death rates remain outside the claim. The existing rate-relative sufficient results remain valid.
+
+\section{Formal correspondence and reproducibility}
+The formalization uses finite split systems, arbitrary restriction maps, the literal score intersection, and exact finite probability sums. \texttt{FamilyLaw} contains nonnegative observation masses summing to one; \texttt{familyExpectation} is their product law. \texttt{category\_pushforward} derives the categorical law from those actual observations. \texttt{estimator\_iid\_consistent} proves convergence of the selected split system's error probability, using the exact optimization and search-space implication stated in Section 1. The ordinary tree/split correspondence and the already published FastRFS algorithm are background, not custom axioms.
+
+\begin{center}\small
+\begin{tabular}{p{0.20\linewidth}p{0.73\linewidth}}
+\toprule
+Paper result & Lean declarations (namespace \texttt{FastMulRFS})\\
+\midrule
+Lemma \ref{lem:influence} & \texttt{image\_sdiff\_card\_le}, \texttt{score\_gain\_le}, \texttt{compatible\_gap\_nonneg}, \texttt{full\_witness\_gap}\\
+Theorem \ref{thm:full} & \texttt{full\_profile\_margin}, \texttt{full\_profile\_unique}, \texttt{estimator\_correct}\\
+Theorem \ref{thm:split} & \texttt{split\_profile\_margin}, \texttt{split\_profile\_unique}, \texttt{truth\_in\_search\_space}, \texttt{fullMass\_le\_splitMass}\\
+Theorem \ref{thm:product} & \texttt{tail\_le\_moment}, \texttt{category\_pushforward}, \texttt{estimator\_error\_bound}, \texttt{tail\_zeroq}\\
+Theorem \ref{thm:iid} & \texttt{optimal\_factor}, \texttt{iid\_optimal\_bound}, \texttt{iid\_geometric\_bound}, \texttt{estimator\_iid\_consistent}\\
+Proposition \ref{prop:sharp} & \texttt{species0\_splits}, \texttt{species1\_splits}, \texttt{hidden0\_splits}, \texttt{complementary\_losses\_realize\_alternative}, \texttt{quartet\_mixture\_gap}\\
+Theorem \ref{thm:ncm} & \texttt{hidden1\_splits}, \texttt{cleanProbability\_bounds}, \texttt{noWitness\_exact}, \texttt{noWitness\_half}, \texttt{nonidentical\_selector\_obstruction}\\
+Lemma \ref{lem:boundary} & \texttt{boundary\_compression\_erasure}, \texttt{boundary\_erasure\_prunes}, \texttt{boundary\_complete\_compression}\\
+Theorem \ref{thm:rates} & \texttt{bd\_noLoss\_geometric}, \texttt{bd\_endpoint\_recursion}, \texttt{bd\_recursion\_from\_endpoints}, \texttt{bd\_event\_probability\_bounds}, \texttt{estimator\_parameter\_tilt}, \texttt{birth\_death\_rate\_consistency}\\
+Theorem \ref{thm:ascertainment} & \texttt{conditioned\_event\_mass}, \texttt{conditioned\_probability\_bounds}, \texttt{conditioned\_parameter\_consistency}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{p{0.20\linewidth}p{0.73\linewidth}}
+\toprule
+Paper result & Lean declarations (namespace \texttt{FastMulRFS.Counterexample})\\
+\midrule
+Lemma \ref{lem:yhk} & \texttt{candidate\_one\_split}, \texttt{partial\_split\_histograms}, \texttt{partial\_exchangeable\_cancellation}, \texttt{yule\_six\_counts}, \texttt{rival\_complete\_count}, \texttt{full\_six\_expectation}\\
+Lemma \ref{lem:thinning} & \texttt{thinning\_pgf\_decomposition}, \texttt{thinning\_tail}, \texttt{thinning\_normalized}, \texttt{defect\_bound}, \texttt{parameter\_thinning\_bounds}, \texttt{parameter\_defect\_bound}\\
+Theorem \ref{thm:countertransfer} & \texttt{seven\_taxon\_positive\_drift}, \texttt{seven\_taxon\_small\_adverse}, \texttt{estimator\_true\_probability\_bound}, \texttt{seven\_taxon\_inconsistent}\\
+Theorem \ref{thm:nothreshold} & \texttt{conditioned\_score\_difference}, \texttt{retained\_seven\_taxon\_inconsistent}, \texttt{retained\_adverse\_vanishes}, \texttt{no\_absolute\_adverse\_threshold}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The finite genealogies are explicit rooted binary multrees; their split computations use edge-descendant multisets and delete split edges with overlapping species sets. The misleading example is obtained by pruning a copy-indexed duplicated tree and erasing copy labels. The nonidentical model is a normalized product law on complete compressed-data sequences; its common all-star atom yields the two-model risk bound for any randomized selector.
+
+The birth--death development uses literal genealogy edge cuts with outside-label contexts. \texttt{BoundaryHistory} records zero or one internal endpoint lineage and arbitrary terminal copy trees; its compression is proved equal to a loss-only pruning. The standard linear birth--death endpoint identities and independent branching are explicit background contracts, not newly constructed continuous-time processes. \texttt{bd\_endpoint\_recursion} derives the four local formulas from count sums, and \texttt{bd\_recursion\_from\_endpoints} assembles them by induction on the entire species tree. The event inequalities, parameter-to-estimator transfer, and normalized accepted-family law are proved in the finite joint law of observations and event flags. No independence between flags and observations is postulated. The formalization does not claim a construction of the continuous-time Markov chain, a floating-point error analysis, or a formal runtime bound.
+
+The counterexample targets assume the explicit \texttt{SingletonYHKContract}. Its full mathematical content is listed before Theorem~\ref{thm:countertransfer}. In particular, partial-family cancellation and the six-tip expected score are derived from split marginals, not assumed as a positive-drift premise. The $2700$ histories and complete-rival count are literal finite enumerations. PGF identities, geometric tails, the defect inequality, the score coupling, all rate inequalities, and the actual-selector inconsistency transfer have completed source proofs. The unconditional continuous-time birth--death specialization is the paper-level consequence proved above using the classical pure-birth transition law, independent branching, and cited YHK sampling/exchangeability. Lean does not construct that process or prove its pushforward satisfies the contract. This separation is part of the claimed formal scope.
+
+The independent Python checker constructs graph cuts and pruned trees separately. It verifies 450 restrictions, 6,750 influence comparisons, 27,000 profile comparisons, 727 rational probability bounds, the literal multree examples, and 101 telescoping products. A separate standard-library checker compares 192 kernel values with an independently uniformized killed Markov generator and checks six whole-tree recursions. It also constructs 15,000 continuous-time gene genealogies, including three adverse observations, checking the history-to-compression implications against independent graph cuts. The counterexample checker independently enumerates all $2700$ ranked histories, checks all $128$ species restrictions, and verifies the exact rational parameter and defect bounds. These checks support the source review and do not substitute for proofs. The original 82 targets now pass the pinned Lean 4.37.0-rc1 build. An exhaustive audit checks 1,107 public, private and generated declarations with only the standard axioms; actual verified con-ron, NanoDa and Lean accept. The original 2700-history counts are checked as 15 first-merger rows of 180 histories, then summed exactly; all original model equations and target conclusions remain. Nine generated/library headers required parser restoration of original identifier or typed-singleton notation, and the generic history type required its intended universe annotation. The source route inventory records the existing process/compression boundary explicitly. The standalone package includes current source hashes, schema validation, portable evidence and a deterministic archive. No external submission or acceptance is claimed.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{2pt}
+\bibitem{MW} E. K. Molloy and T. Warnow. FastMulRFS: fast and accurate species tree estimation under generic gene duplication and loss models. \emph{Bioinformatics} 36(Suppl. 1), i57--i65, 2020. \href{https://doi.org/10.1093/bioinformatics/btaa444}{doi:10.1093/bioinformatics/btaa444}.
+\bibitem{VW} P. Vachaspati and T. Warnow. FastRFS: fast and accurate Robinson-Foulds Supertrees using constrained exact optimization. \emph{Bioinformatics} 33(5), 631--639, 2017. \href{https://doi.org/10.1093/bioinformatics/btw600}{doi:10.1093/bioinformatics/btw600}.
+\bibitem{DISCO} J. Willson et al. DISCO: Species Tree Inference using Multicopy Gene Family Tree Decomposition. \emph{Systematic Biology} 71(3), 610--629, 2022. \href{https://doi.org/10.1093/sysbio/syab070}{doi:10.1093/sysbio/syab070}.
+\bibitem{ALS} L. Arvestad, J. Lagergren, and B. Sennblad. The gene evolution model and computing its associated probabilities. \emph{Journal of the ACM} 56(2), Article 7, 2009. \href{https://doi.org/10.1145/1502793.1502796}{doi:10.1145/1502793.1502796}.
+\bibitem{RK} M. D. Rasmussen and M. Kellis. A Bayesian approach for fast and accurate gene tree reconstruction. \emph{Molecular Biology and Evolution} 28(1), 273--290, 2011. \href{https://doi.org/10.1093/molbev/msq189}{doi:10.1093/molbev/msq189}.
+\bibitem{ZDS} S. Zhu, J. H. Degnan, and M. Steel. Clades, clans, and reciprocal monophyly under neutral evolutionary models. \emph{Theoretical Population Biology} 79(4), 220--227, 2011. \href{https://doi.org/10.1016/j.tpb.2011.03.002}{doi:10.1016/j.tpb.2011.03.002}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,394 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\fall}[2]{(#1)_{\underline{#2}}}
+\newcommand{\N}{\mathbb N}
+\title{Exact random-tree decisiveness for sunflower taxon coverage}
+\author{Research draft for the Formal Phylogenetics catalogue}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Steel and Sanderson asked for probability bounds when more than two taxon
+sets must determine a uniformly random binary phylogenetic tree. We treat
+any number of sets of the form $C\cup A_i$, where $|C|\geq3$ and the private
+sets $A_i$ are pairwise disjoint. An exact probability follows by combining
+their two-set attachment criterion with a finite edge-insertion count.
+Writing $E=2|C|-3$, $N=\sum_i|A_i|$, and $d=\min(E,N)$, polynomial
+convolution computes the probability in $O(r+Nd)$ integer arithmetic
+operations and $O(d+1)$ arithmetic workspace. Success has positive
+probability exactly when at most $E$ private sets are nonempty. A reduction
+to a sunflower supplies lower bounds for arbitrary covers with a common
+core. The accompanying Lean draft proves the finite-history identities
+and the abstract deduction from two-set projection properties; it does
+not formalize phylogenetic graphs or the classical graph--history
+bijection. It has been source-reviewed, not compiled.
+\end{abstract}
+
+\section{Question, scope, and background}
+
+A binary phylogenetic $X$-tree is an unrooted tree with leaf set $X$ and
+all internal vertices of degree three. Its restriction $T|Y$ is the
+minimal subtree spanning $Y$, with vertices of degree two suppressed.
+A collection $\mathcal S$ is \emph{decisive for $T$} if $T$ is the only
+binary $X$-tree having its restrictions to all sets in $\mathcal S$.
+This is a property of a particular tree; it differs from the universal
+decisiveness of a taxon cover.
+
+Steel and Sanderson~\cite[Section 3.1]{SS10} asked for bounds on the
+probability of this property when $|\mathcal S|>2$. We consider
+\[
+  \mathcal S=\{C\cup A_1,\ldots,C\cup A_r\},\qquad
+  r\geq1,\quad |C|=k\geq3,
+\]
+where the $A_i$ are pairwise disjoint and disjoint from $C$, and
+$X=C\sqcup A_1\sqcup\cdots\sqcup A_r$.
+Repeated copies of $C$ and empty private sets are harmless. The number
+$r$ and all sizes are unrestricted. This is a solution for the sunflower
+subclass, not a solution for arbitrary intersecting taxon covers.
+
+We use two published facts. First, labelled leaves can be added in a
+fixed order by choosing an edge, subdividing it, and attaching the next
+leaf. Deleting leaves in reverse order recovers the choices. Uniform
+edge choices, starting with a uniform core tree, therefore give a uniform
+binary $X$-tree~\cite{SP93,SS10}. Second, for two sets with common core
+$C$, their restrictions identify $T$ exactly when the sets of occupied
+edges of $T|C$ are disjoint~\cite[proof of Theorem 3]{SS10}. This is the
+attachment interpretation of the two-tree amalgamation criterion
+of Bryant et al.~\cite{BBDS00}. An occupied core edge is the edge onto
+which a private leaf attaches after all other private leaves are deleted.
+
+These are explicit background inputs, not new axioms added to Lean.
+Section~\ref{sec:formal} records the formalization boundary. In particular,
+the elementary occupancy polynomials below are not claimed to be a new
+urn construction. The research contribution under review is their exact
+multi-locus application, its polynomial evaluation, and the resulting
+subcover bound. A specialist priority review remains to be done.
+
+\section{From two-group identification to many groups}
+
+The following elementary deduction states precisely the projection
+principles used in the tree application. Let $I$ be a finite set of colors,
+$O_A(t)$ the observation of an object $t$ on a group $A\subseteq I$, and
+$S_i$ its finite support. Put $S_A=\bigcup_{i\in A}S_i$. Supports refer to
+the fixed target $t$.
+
+\begin{proposition}[Projection deduction]\label{prop:projection}
+Suppose equality of observations on $A$ restricts to equality on every
+singleton in $A$.
+
+If $O_\varnothing(t)=O_\varnothing(t')$, singleton observations of $t,t'$
+agree, and the following two-group rule holds,
+\[
+ S_A\cap S_B=\varnothing,\quad O_A(t)=O_A(t'),\quad O_B(t)=O_B(t')
+ \ \Longrightarrow\ O_{A\cup B}(t)=O_{A\cup B}(t'),
+\]
+then pairwise disjoint $S_i$ imply $O_I(t)=O_I(t')$.
+Conversely, suppose whenever $S_i\cap S_{I\setminus\{i\}}\ne\varnothing$
+there is $t'\ne t$ preserving both $O_{\{i\}}(t)$ and
+$O_{I\setminus\{i\}}(t)$. If the singleton observations identify $t$,
+the $S_i$ must be pairwise disjoint.
+\end{proposition}
+\begin{proof}
+For the first assertion induct on $|I|$. Separate one color $i$ from
+the remaining colors. Its support is disjoint from their union;
+the induction hypothesis and the two-group rule finish the step.
+For the converse an intersecting pair gives an $i$ with intersecting
+complementary union. The asserted rival preserves $i$ and that entire
+union. Restriction then preserves every remaining singleton, contradicting
+identification. Preserving only one other singleton would not suffice.
+\end{proof}
+
+Apply Proposition~\ref{prop:projection} with $O_A(T)=T|(C\cup\bigcup_{i\in A}A_i)$
+and $S_i$ the occupied core edges of color $i$. The two-group hypotheses
+are the published two-set criterion, including its nonuniqueness direction.
+The empty observation is $T|C$, already determined by any one input set.
+The full observation is $T$ itself. Thus the original restrictions identify
+$T$ if and only if no core edge is occupied by two different colors.
+This proves both directions for the whole sunflower, without replacing
+the many-set problem by a pairwise sufficiency assumption.
+
+\section{Concrete insertion histories}
+
+Fix a labelled core tree and order its $E=2k-3$ edges. Every current edge
+has a unique ancestral core edge: when a leaf is attached, all three
+edges replacing the chosen edge inherit that ancestor. A core-edge bin
+with $t$ inserted leaves consequently contains $1+2t$ current edges.
+At insertion step $s$ there are $E+2s$ choices. The full histories form
+the concrete finite set
+\[
+ \mathsf{Full}(E,N)=\prod_{s=0}^{N-1}\{0,\ldots,E+2s-1\},\qquad
+ D(E,N)=\prod_{s=0}^{N-1}(E+2s).
+\]
+Edge order at every intermediate tree can be fixed deterministically;
+ranking an edge in that order identifies the choice with the indicated
+integer. Reverse deletion is the inverse to insertion.
+
+Process all leaves of color 1, then color 2, and so on, preserving a fixed
+order within each color. A successful history never uses a bin previously
+used by another color. Suppose a color starts with $e$ available, untouched
+bins. After $t$ leaves occupy $b$ bins, it has $2t+b$ choices inside its own
+bins and $e-b$ choices to start a new bin.
+
+We use this description as a fully concrete recursive encoding, rather
+than postulating a formula for the desired count. Let $\mathsf B(e,t,b)$
+be the following finite set. It is a singleton when $(t,b)=(0,0)$, empty
+when $t=0<b$ or $b=0<t$, and otherwise
+\begin{align*}
+ \mathsf B(e,t+1,b+1)={}&
+ \bigl(\mathsf B(e,t,b+1)\times\{0,\ldots,2t+b\}\bigr)\\
+ &\sqcup\bigl(\mathsf B(e,t,b)\times\{0,\ldots,e-b-1\}\bigr).
+\end{align*}
+Subtraction in a set size is truncated at zero. The first summand
+records reuse and the second the birth of a bin. The choice in the second
+summand is the rank among remaining bins; the first is the rank among
+current edges of this color. Maintaining the inherited order of bins and
+the deterministic order of edges reconstructs every actual insertion.
+Conversely the final choice and the history with the last leaf removed
+identify exactly one summand and rank. This gives a bijection by induction.
+
+For a list $\mathbf m=(m_1,\ldots,m_r)$ define
+\[
+ \mathsf G(e,[]) = \{*\},\qquad
+ \mathsf G(e,m::\mathbf m)=
+ \bigsqcup_{b=0}^{m}\mathsf B(e,m,b)\times\mathsf G(e-b,\mathbf m).
+\]
+After a color finishes, delete its occupied bins from the available ordered
+list. The next factor uses the inherited order. Earlier birth ranks retain
+the identities of the deleted bins, so this operation forgets no choices.
+Induction over colors proves that $\mathsf G$ encodes exactly the successful
+full histories. For the empty list the core is understood to be observed;
+the phylogenetic application always has at least one locus.
+
+\section{Exact enumeration and polynomial evaluation}
+
+Write $B(e,m,b)=|\mathsf B(e,m,b)|$ and
+$G(e,\mathbf m)=|\mathsf G(e,\mathbf m)|$. Define nonnegative integers
+$a_{m,b}$ by
+\begin{gather}
+ a_{0,b}=\begin{cases}1&b=0,\\0&b>0,\end{cases}\quad
+ a_{m+1,0}=0,\qquad
+ a_{m+1,b+1}=(2m+b+1)a_{m,b+1}+a_{m,b}.
+ \label{eq:a}
+\end{gather}
+Set $\fall e0=1$ and $\fall e{b+1}=(e-b)\fall eb$, again with
+natural subtraction. In particular $\fall eb=0$ for $b>e$.
+
+\begin{lemma}[One-color factorization]\label{lem:block}
+For all $e,m,b\in\N$,
+\[
+ B(e,m,b)=\fall eb\,a_{m,b},\qquad a_{m,b}=0\quad(b>m).
+\]
+\end{lemma}
+\begin{proof}
+Taking cardinalities of the disjoint union gives
+\[
+ B(e,m+1,b+1)=(2m+b+1)B(e,m,b+1)+(e-b)B(e,m,b).
+\]
+Substitute the induction hypothesis and
+$(e-b)\fall eb=\fall e{b+1}$ to obtain \eqref{eq:a}. The initial
+and zero cases agree. The second assertion follows by induction in the
+same recurrence; both predecessor entries are outside their permitted
+range when $b>m$.
+\end{proof}
+
+For each occupancy vector $\mathbf b$ with $0\leq b_i\leq m_i$, put
+$|\mathbf b|=\sum_i b_i$ and $w(\mathbf b)=\prod_i a_{m_i,b_i}$.
+Let $N=\sum_i m_i$ and
+\[
+ c_{\mathbf m,B}=\sum_{|\mathbf b|=B}w(\mathbf b),\qquad
+ A_m(z)=\sum_{b=0}^{m}a_{m,b}z^b.
+\]
+Thus $c_{\mathbf m,B}=[z^B]\prod_i A_{m_i}(z)$. For example
+$A_1=z$, $A_2=3z+z^2$, and $A_3=15z+9z^2+z^3$.
+
+\begin{theorem}[Exact history count]\label{thm:count}
+For all $e\in\N$ and all finite lists $\mathbf m$,
+\begin{align}
+ G(e,\mathbf m)
+ &=\sum_{\mathbf b}\fall e{|\mathbf b|}\,w(\mathbf b)
+  =\sum_{B=0}^{N}\fall eB\,c_{\mathbf m,B}. \label{eq:count}
+\end{align}
+The full-history count is $D(e,N)$. For $e>0$ it is positive, and the ratio
+of successful to full histories is
+\begin{equation}
+ p(e,\mathbf m)=
+ \frac{\displaystyle\sum_{B=0}^{\min(e,N)}\fall eB\,
+ [z^B]\prod_i A_{m_i}(z)}
+ {\displaystyle\prod_{s=0}^{N-1}(e+2s)}. \label{eq:probability}
+\end{equation}
+\end{theorem}
+\begin{proof}
+The definition of $\mathsf G$ gives
+$G(e,m::\mathbf m)=\sum_b B(e,m,b)G(e-b,\mathbf m)$.
+Use Lemma~\ref{lem:block}, induction on the list, and
+\[
+ \fall eb\,\fall{e-b}c=\fall e{b+c}.
+\]
+This identity holds also when $b>e$, since both sides vanish. It proves
+the first sum in \eqref{eq:count}. Regroup the finite sum by
+$B=|\mathbf b|\leq N$ to obtain the second. Terms with $B>e$ vanish.
+The Cartesian-product definition of $\mathsf{Full}$ gives its cardinality;
+all its factors are positive when $e>0$.
+\end{proof}
+
+The insertion bijection and the projection deduction make
+\eqref{eq:probability}, with $e=E$, the exact decisiveness probability
+for the sunflower cover. It is independent of the core topology.
+Conditioning on any core tree gives the same ratio, so averaging over
+the uniform core tree gives the same unconditional probability.
+
+\begin{proposition}[Coefficient update]\label{prop:convolution}
+With $c_{[],0}=1$ and $c_{[],B}=0$ for $B>0$,
+\[
+ c_{m::\mathbf m,B}
+ =\sum_{j=0}^{\min(m,B)}a_{m,j}\,c_{\mathbf m,B-j}.
+\]
+\end{proposition}
+\begin{proof}
+Separate the first occupancy coordinate in the definition of $c$.
+It must be at most $B$; the remaining coordinates must sum to $B-j$.
+Distribute the finite sum. This is ordinary polynomial convolution.
+\end{proof}
+
+\paragraph{Evaluation and cost.}
+Discard zero petals in $O(r)$ input operations. For each remaining $m_i$,
+evaluate \eqref{eq:a} keeping degrees $0$ through $d=\min(E,N)$;
+this takes $O(m_i d)$ arithmetic operations. Multiply the resulting
+polynomials one at a time, discarding terms above degree $d$.
+Such discarded terms can never contribute to a smaller degree.
+Multiplying a degree-at-most-$d$ accumulator by $A_{m_i}$ costs
+$O((d+1)(\min(m_i,d)+1))$. Since nonempty petals satisfy $r\leq N$,
+the total is $O(Nd)$ when $N>0$. The denominator and falling factorials
+cost $O(N+d)$ further operations. Including the scan of possibly empty
+petals gives $O(r+Nd)$ overall; when $N=0$ the answer is one.
+Three arrays of length at most $d+1$ suffice, giving $O(d+1)$ arithmetic
+workspace. This is an arithmetic-operation bound, not a unit-cost
+bit-complexity claim. The bound returns an exact numerator and denominator;
+optional greatest-common-divisor reduction has its separate cost. The
+accompanying Python implementation also displays the reduced rational.
+
+\begin{corollary}[Boundary cases and sharp capacity]\label{cor:capacity}
+Deleting an empty petal does not change $G$. For $r$ singleton petals,
+\[
+ G(e,(1,\ldots,1))=\fall er.
+\]
+If every $m_i>0$, then $G(e,\mathbf m)>0$ if and only if $r\leq e$.
+Consequently the sunflower decisiveness probability is positive exactly
+when the number of nonempty petals is at most $2k-3$.
+\end{corollary}
+\begin{proof}
+An empty color has the unique choice $b=0$. A singleton color has
+$B(e,1,1)=e$, giving $G(e,1::\mathbf m)=eG(e-1,\mathbf m)$ and the
+falling factorial by induction. Every positive-weight occupancy of a
+nonempty color has $b_i\geq1$; hence $r>e$ makes every term in
+\eqref{eq:count} zero. Conversely $a_{m,1}>0$ for every $m>0$, as
+\eqref{eq:a} shows by induction. If $r\leq e$, choose $b_i=1$ for
+all colors; its weight and falling-factorial factor are positive.
+Equivalently, the recursive proof chooses the $b=1$ term at every step.
+\end{proof}
+
+\section{A lower bound for general common-core coverage}
+
+\begin{proposition}[Observation monotonicity]\label{prop:monotone}
+Suppose equality of a larger family of observations implies equality of
+a smaller family. If the smaller observations identify an object, so do
+the larger observations.
+\end{proposition}
+\begin{proof}
+Any rival preserving the larger observations preserves the smaller ones
+and therefore equals the identified object.
+\end{proof}
+
+For a taxon cover $\{Y_1,\ldots,Y_r\}$ with
+$C\subseteq\bigcap_iY_i$, $|C|\geq3$, assign each taxon outside $C$
+to any one locus containing it. Let $A_i$ be the taxa assigned to locus
+$i$. Then $C\cup A_i\subseteq Y_i$ and the $A_i$ are disjoint. Tree
+restriction is transitive, so the original observations determine those
+of this reduced sunflower. Proposition~\ref{prop:monotone} gives the
+pointwise implication, and hence
+\[
+ \Pr(\{Y_i\}\text{ identifies }T)\ \geq\ p(2|C|-3,(|A_i|)_i).
+\]
+This bound is computable for every assignment. Maximizing it over
+assignments, handling covers without a common core, and obtaining an
+exact probability for general intersecting covers are left open.
+
+\section{Formalization and independent checks}\label{sec:formal}
+
+The draft uses Lean 4.37.0-rc1 and mathlib commit
+\texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}. The recursive finite
+sets $\mathsf B$, $\mathsf G$, and $\mathsf{Full}$ are the concrete
+types \texttt{BlockHistory}, \texttt{GoodHistory}, and
+\texttt{FullHistory}. Their cardinalities, factorization, finite-sum
+regrouping, coefficient recurrence, positivity, and capacity criterion
+are proved in source. Proposition~\ref{prop:projection} is formalized
+with its two-group hypotheses exactly as stated; its tree instantiation
+uses the cited background. Proposition~\ref{prop:monotone} is the same
+elementary implication in both versions.
+
+The paper-level reconstruction of insertion histories from ranks,
+phylogenetic graph restriction, and the published two-set theorem are
+not formalized. Neither are the asymptotic operation count and the
+Python implementation. The exact counting theorem does not assume these
+correspondences in a hypothesis. The formal theorem concerns the explicit
+finite types above; the application to random trees uses the separately
+explained classical correspondence. These boundaries are part of the
+result and must be preserved in any description of it.
+
+The code has no proof holes outside intentional Palomar Challenge
+placeholders and introduces no custom axioms. It is a
+\emph{source-reviewed, uncompiled draft}: no Lean kernel or Comparator
+success is claimed. The theorem map lists every numbered statement and
+its declarations. Metadata and Challenge/Solution files follow
+\texttt{formalization.yaml} v0.4.
+
+Independent checks enumerate actual labelled binary trees, compute
+restricted split sets, and count singleton fibers of the complete
+observation map. Twelve coverage profiles through eight taxa comprise
+74,880 tree enumerations and agree with \eqref{eq:probability}. Twelve
+additional raw-urn profiles comprise 5,118 bin assignments and agree
+with the count. Exact arithmetic checks cover 5,625 size profiles,
+testing probability range, sharp capacity, and color-order symmetry;
+39 single-color coefficient profiles are checked. These finite checks
+support the implementation and graph interpretation; they do not
+replace the unrestricted proofs or establish priority.
+
+\paragraph{Example.}
+For $k=8$ and $(m_1,m_2,m_3,m_4)=(2,3,1,4)$ the numerator is
+$52\,028\,056\,080$, the denominator is $18\,460\,681\,477\,875$, and
+the reduced probability is $1\,411\,696/500\,900\,325$.
+
+\paragraph{Provenance.}
+This is an AI-assisted research draft prepared for catalogue question
+\texttt{steel2010.2}. No original author has endorsed the new result.
+The repository's research ledger records the sources, excluded duplicate
+candidate, and deferred extensions. A separate agent reviewed the main
+counting argument; human mathematical and formal review remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{SS10}
+M.~Steel and M.~J.~Sanderson,
+Characterizing phylogenetically decisive taxon coverage,
+\emph{Applied Mathematics Letters} \textbf{23} (2010), 82--86.
+\href{https://doi.org/10.1016/j.aml.2009.08.009}{doi:10.1016/j.aml.2009.08.009}.
+\bibitem{BBDS00}
+D.~Bryant, S.~B\"ocker, A.~W.~M.~Dress, and M.~Steel,
+Algorithmic aspects of tree amalgamation,
+\emph{Journal of Algorithms} \textbf{37} (2000), 522--537.
+\href{https://doi.org/10.1006/jagm.2000.1116}{doi:10.1006/jagm.2000.1116}.
+\bibitem{SP93}
+M.~A.~Steel and D.~Penny,
+Distributions of tree comparison metrics---Some new results,
+\emph{Systematic Biology} \textbf{42} (1993), 126--141.
+\href{https://doi.org/10.1093/sysbio/42.2.126}{doi:10.1093/sysbio/42.2.126}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Equal-input model invariants with one more leaf than states"
+  description: >-
+    An explicit left inverse of the actual partition-probability table for
+    n = kappa + 1 leaves and every strictly positive nonuniform stationary
+    distribution. A two-character contrast and refinement recursion prove
+    full partition-column independence, linear and affine dimensions, and a
+    complete generally redundant family of linear model invariants.
+    The pinned Lean build and both Comparator kernels verified all seven targets.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62R01", "15A03"]
+
+sources:
+  - title: "Equal-input model invariants with one more leaf than states"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex"
+    relationship: other
+    note: >-
+      AI-assisted research manuscript. Theorem 1, Theorem 2, Corollary 3,
+      and Theorem 4 have seven matching formal targets. No compilation,
+      kernel replay, or external mathematical review has been performed.
+  - title: "Phylogenetic mixtures and linear invariants for equal input models"
+    authors: ["Marta Casanellas", "Mike Steel"]
+    id: "doi:10.1007/s00285-016-1055-8"
+    type: article
+    location: "Journal of Mathematical Biology 74 (2017), 1107-1138; arXiv:1602.04671v3"
+    relationship: background
+    note: >-
+      The random-cluster representation and all-topology partition-span bridge
+      are credited background, not graph-level formalization. The generic
+      kappa<n assertion of published Theorem 1 (preprint Theorem 15) conflicts
+      with the new result for n=kappa+1. Uniform and kappa>=n results are not
+      challenged. Future work motivates explicit model invariants.
+    author_endorsement: not-contacted
+  - title: "Mixed-up trees: the structure of phylogenetic mixtures"
+    authors: ["Frederick A. Matsen", "Elchanan Mossel", "Mike Steel"]
+    id: "doi:10.1007/s11538-007-9293-y"
+    type: article
+    location: "Bulletin of Mathematical Biology 70 (2008), 1115-1139"
+    relationship: background
+    note: "Proposition 15 already proves the nonuniform binary dimension; that special case is credited, not claimed as new."
+    author_endorsement: not-contacted
+  - title: "Model invariants for the Equal Input model"
+    authors: ["Marta Casanellas", "Danai Deligeorgaki", "Gokcen Dilaver", "Roser Homs"]
+    type: article
+    location: "Proceedings of the XIX EACA (2026), 93-97"
+    relationship: background
+    note: >-
+      Read in full. Complete tripod/quartet equations in the stated state
+      ranges and a large all-n binomial family; the extended abstract does
+      not identify all equations in the n=kappa+1 regime treated here.
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All four numbered manuscript statements, split into seven exact targets.
+    The formal model is the concrete quotient-block probability table, its
+    linear span, a well-founded coefficient reconstruction, and homogeneous
+    residual linear maps. The algebra needs positive weights; the probability
+    interpretation additionally normalizes the stationary weights. The
+    established EI-to-random-cluster graph reduction is not formalized. The
+    uniform rank theorem is prior work outside this project. The elaborated
+    axiom audit passed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        A delegated agent derived the extra contrast and refinement inverse,
+        checked original and current primary literature, and wrote the paper,
+        Lean draft, exact reference program and submission package. Root and
+        another agent independently reviewed the model and proof structure.
+      prompting_notes: >-
+        Select old theoretical identifiability/model-invariant questions,
+        avoid repackaging known results, strengthen the result in the original
+        model, and provide matching Lean and Palomar drafts without compiling.
+  notes: >-
+    Exact rational checks and an independent SymPy determinant computation
+    passed. Target signatures and placeholder absence were checked statically.
+    An elaborated axiom audit and both Comparator kernels confirmed the proofs.
+
+fidelity:
+  divergences: >-
+    New numbered assertions have exact library, Challenge and Solution
+    signatures. The graph-level EI/random-cluster span correspondence and
+    uniform-distribution rank comparison are explicitly credited background.
+    Python implements the displayed formulas but is not extracted code.
+    The rank-52 numerical certificate is independently checked reference data,
+    not a kernel-executed computation. Invariant residuals characterize the
+    linear span, not the convex hull of stochastic mixtures.
+
+review:
+  status: self-assessed
+  reviewers: ["AI source review only"]
+  notes: >-
+    Two independent agents inspected the mathematical construction and pinned
+    Mathlib API signatures. The pinned build, elaborated axiom audit, and
+    both Comparator kernels passed. External review remains pending.
+
+alignment:
+  namespace: "ExtraTaxonChallenge"
+  statements:
+    - source: "Theorem 1: discrete-partition recovery"
+      lean: "ExtraTaxonChallenge.contrast_assemble"
+      module: "ExtraTaxon.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Theorem 2: full coefficient recovery"
+      lean: "ExtraTaxonChallenge.recover_assemble"
+      module: "ExtraTaxon.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Corollary 3: linear independence"
+      lean: "ExtraTaxonChallenge.columns_independent"
+      module: "ExtraTaxon.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Corollary 3: linear dimension"
+      lean: "ExtraTaxonChallenge.mixtureSpan_finrank"
+      module: "ExtraTaxon.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Corollary 3: affine dimension"
+      lean: "ExtraTaxonChallenge.affine_dimension"
+      module: "ExtraTaxon.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Theorem 4: residual vanishing criterion"
+      lean: "ExtraTaxonChallenge.residual_iff_mem"
+      module: "ExtraTaxon.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Theorem 4: characterization of all linear functionals"
+      lean: "ExtraTaxonChallenge.invariant_factorization"
+      module: "ExtraTaxon.Solution"
+      status: "verified in Lean and NanoDa"
+
+acknowledgements: "Lean 4, Mathlib, and SymPy."

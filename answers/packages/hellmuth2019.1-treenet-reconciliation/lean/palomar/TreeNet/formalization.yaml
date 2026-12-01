@@ -1,0 +1,104 @@
+version: "v0.4"
+project:
+  name: "Counting TreeNet-reconciliation maps on an arbitrary fixed species network"
+  description: >-
+    A TreeNet-reconciliation assigns host vertices or distinct host arcs to the
+    vertices of an event-labelled gene tree. Hellmuth, Huber and Moulton asked
+    for the complexity of deciding if such a map exists for a given species
+    network. The formalization proves an exact dynamic programming recurrence
+    on all finite ranked host DAGs and nonbinary event-labelled gene trees.
+    Each table cell is the cardinality of maps having a specified root location
+    and satisfying the original path-separation and ancestor-pair constraints.
+    At a speciation, the algorithm subtracts the disjoint cases in which all
+    chosen child images admit the same single network-child outlet. The sum
+    over root locations counts each map once, whether or not the paths witnessing
+    it reconverge. Positivity decides existence, and the count is bounded by
+    h^g for h host locations and g gene vertices. The accompanying paper
+    implements the recurrence in O(g h^2) arithmetic operations.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO", "cs.DS", "q-bio.PE"]
+  msc2020: ["05C85", "68R10", "92D15"]
+sources:
+  - title: "Counting reconciliations of an event-labelled gene tree with a fixed species network"
+    authors: ["Formal Phylogenetics Catalogue Project"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/blob/main/hellmuth2019.1-treenet-reconciliation/docs/paper.pdf"
+    relationship: other
+    note: "The companion manuscript first presents the recurrence, its proof and complexity bounds."
+  - title: "Reconciling event-labeled gene trees with MUL-trees and species networks"
+    authors: ["Marc Hellmuth", "Katharina T. Huber", "Vincent Moulton"]
+    type: article
+    id: "doi:10.1007/s00285-019-01414-8"
+    location: "Journal of Mathematical Biology 79 (2019), 1885–1925"
+    relationship: background
+    note: "Definition 2 is the literal R1–R3 TreeNet-reconciliation model. Section 10 asks for the complexity on an arbitrary given species network. The earlier construction is for a network that can be chosen."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    The conditional and total table counts, decision equivalence, map-count
+    bound, speciation counting identity, mixed vertex/arc order, distinct-outlet
+    characterization for actual paths, and all-ancestor equivalence are proved.
+    The host has a topological ranking; a rooted phylogenetic species network
+    is a special case of this finite DAG model. Gene children have arity at
+    least two. The analysis of indexed implementation running time, integer
+    bit costs and witness emission is in the manuscript; the Python solver
+    has an independent exhaustive small-host checker.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Two collaborating Codex agents developed the counting argument, Lean proofs, literal network and tree semantics, Python solver and independent checker. Lean, Mathlib, sandboxed Comparator and NanoDa were run locally."
+      cost:
+        wall_time: "not tracked across collaborating sessions"
+        spend_usd: "not tracked"
+        hardware: "local x86-64 workstation"
+      prompting_notes: "Solve a substantive theoretical problem in the catalogue and provide a per-question Lean, Palomar and paper package."
+  spend_usd: "not tracked"
+  notes: "The repo maintainer directed the research project. No human review of the proof is recorded."
+fidelity:
+  divergences: >-
+    The original species networks are a subclass of the acyclic ranked multigraphs
+    quantified over here. Species observations at original leaves specialize arbitrary
+    host vertex observations. The finite child indices distinguish the children of
+    the specified input tree. The branch condition uses the source's possible
+    repeated child indices, distinct network child vertices, and the heads of arc
+    targets. Literal quantifies over all strict ancestor pairs and explicit paths.
+    A theorem proves equivalence to the local tests used by the recurrence.
+    Bounds on the number of arithmetic operations are analyzed for the concrete
+    indexed algorithm rather than for evaluation of the Lean set-sum expression.
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "The compared statements were checked against the source and the manuscript. The software has independent small-instance verification. No human or registry editorial review is claimed."
+alignment:
+  namespace: "TreeNetChallenge"
+  statements:
+    - source: "Theorem 2, conditional cell counts under literal R1–R3"
+      lean: "TreeNetChallenge.conditioned_count"
+      module: "TreeNet.Solution"
+      status: proved
+      note: "Quantified over all gene trees, host DAGs, and root locations."
+    - source: "Theorem 2, sum over root locations"
+      lean: "TreeNetChallenge.exact_count"
+      module: "TreeNet.Solution"
+      status: proved
+      note: "Counts assignments once each independently of the number of route witnesses."
+    - source: "Theorem 2 and Corollary 3, decision equivalence"
+      lean: "TreeNetChallenge.recognizes"
+      module: "TreeNet.Solution"
+      status: proved
+      note: "The table sum is positive exactly when a literal source reconciliation exists."
+    - source: "Corollary 3, unrestricted assignment bound"
+      lean: "TreeNetChallenge.assignment_bound"
+      module: "TreeNet.Solution"
+      status: proved
+      note: "Bounds the answer by the number of host locations raised to the number of gene vertices."
+acknowledgements: "Lean 4, Mathlib, and the authors of the source problem."

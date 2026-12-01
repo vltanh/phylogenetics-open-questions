@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Lk}{\mathcal L}
+\title{Equal-input degeneracy and a GTR counterexample\newline for joint alignment likelihood}
+\author{Research draft prepared with OpenAI Codex\\under the direction of The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Liu et al. (2012) proved that optimizing a Jukes--Cantor likelihood simultaneously over trees and alignments, with gaps treated as missing data, gives no preference among tree topologies. They asked whether the same holds under GTR. We give a negative answer for ordinary homogeneous GTR, allowing every alignment, every positive stationary frequency vector, every reversible rate matrix, and every nonnegative branch-length vector on the competing topology. For the four sequences $AC,AC,GT,GT$, the split $13\mid24$ has likelihood at most $15/1024$. An explicit positive-rate K2P generator, with strictly positive finite lengths on all five edges of split $12\mid34$, has a feasible likelihood at least $(253/2048)^2(255/256)^8>15/1024$. The argument derives a pair-probability inequality from the common Markov semigroup and reduces arbitrary alignments to thirteen projected types. The formalization proves the link from ordinary GTR matrix exponentials to the semigroup and evaluates the finite witness through an explicit diagonalization. Separately, we extend the published JC degeneracy theorem to the entire finite-state equal-input family, including F81 with unequal frequencies: state splitting preserves every ungapped row and dominates the original alignment on every topology at zero edge lengths. Its copy-or-reset representation is derived from tree pruning rather than assumed.
+\end{abstract}
+
+\section{Question, context, and contribution}
+Sequence alignment and tree inference are often iterated. The resulting procedure needs an objective that distinguishes improvements in evolutionary fit from artifacts introduced by changing the alignment. In particular, gaps treated as missing observations do not themselves incur a probability cost. An optimizer can therefore change the number and composition of columns without explaining the insertions and deletions that produced them.
+
+Liu et al.~\cite{liu2012} established a sharp failure of this objective under Jukes--Cantor: for every collection of unaligned sequences, every topology has the same optimal boundary likelihood. Their Appendix~1 first splits each mixed-state column into single-state columns and compares the likelihoods through the no-common-mechanism parsimony identity of Tuffley and Steel~\cite{tuffley1997}. They explicitly leave the GTR version open, and show that their splitting argument already fails under K2P with fixed equal stationary frequencies. Thus allowing unequal exchangeabilities is a substantive obstacle.
+
+Our negative GTR answer uses two complementary sites to control the fitting of stationary frequencies, and an upper bound over every alignment on the competing quartet. The finite witness also avoids zero-length edges and limiting rate matrices. The original Appendix already establishes K2P single-site topology preference; the new step is the comparison after profiling all alignments and all GTR parameters.
+
+Our separate equal-input extension permits arbitrary stationary frequencies and any finite alphabet. It replaces the parsimony comparison by a direct product bound for a column. Felsenstein's equal-input model and pruning recursion~\cite{felsenstein1981} supply the statistical model. Casanellas and Steel~\cite{casanellas2017} describe the equal-input model and its equivalence to a random-cluster process. Our argument uses that representation and rederives the needed equivalence in Lean for the exact recursion used here. We do not claim to introduce the random-cluster representation.
+
+The conclusion is an obstruction to an optimization criterion, not an assertion that correctly aligned F81 data lack phylogenetic information. It also does not prove statistical inconsistency of an arbitrary alignment heuristic. Warnow~\cite{warnow2012} studies the distinct issue of likelihood inference on gapped alignments produced under indel evolution. The present question instead allows the candidate alignment itself to vary freely during likelihood maximization.
+
+The contributions are a counterexample to the original homogeneous-GTR equality question and a complementary extension of JC degeneracy to all equal-input models. Both use actual alignment rows and pruning likelihoods. The GTR upper bound covers the complete parameter search on the incompatible topology; its witness uses strictly positive rates and lengths. The equal-input optimization theorem permits frequencies to be fitted within any common admissible family. The primary-source search found no later resolution of the fully profiled GTR question, but does not establish an exhaustive priority claim.
+
+\section{Equal-input model and domination}
+Let $\Sigma$ be a finite alphabet and let $\pi=(\pi_a)_{a\in\Sigma}$ satisfy $\pi_a\geq0$ and $\sum_a\pi_a=1$. Zero frequencies are allowed. A rooted tree is built from labelled leaves, joins of two rooted trees, and edges. Each edge has a retention parameter $p\in[0,1]$ and transition kernel
+\begin{equation}\label{eq:kernel}
+ P_p(a,b)=p\,\mathbf 1_{\{a=b\}}+(1-p)\pi_b.
+\end{equation}
+For DNA this is the F81 kernel in retention coordinates. Finite positive evolutionary lengths have $p=\exp(-\mu t)$; $p=1$ denotes a zero-length edge. We work directly with the closed parameter interval, including these boundaries.
+
+Joining subtrees at a common root multiplies their conditional likelihoods. Passing through an edge sends a conditional likelihood $f$ to
+\begin{equation}\label{eq:edge}
+ a\longmapsto p f(a)+(1-p)\sum_b\pi_b f(b).
+\end{equation}
+At a leaf labelled $i$, a column $c$ contributes $1$ if $c(i)$ is a gap or equals the root state, and $0$ otherwise. The site likelihood $L_\pi(c,T)$ is the average of the root conditional likelihood against $\pi$. The alignment likelihood is the product over columns. The same vector $\pi$ and the same fitted tree parameters are used for all columns of an alignment.
+
+Every taxon must appear among the leaves. The formal theorem even permits repeated labels; ordinary phylogenetic trees with each taxon appearing once are a special case. There is no bound on the number of taxa, number of columns, or alphabet size.
+
+Fix an ordering of $\Sigma$. For each column $c$, replace it by one column $c_a$ per state $a$ in that ordering, where $c_a(i)=a$ when $c(i)=a$ and $c_a(i)$ is a gap otherwise. Write $\operatorname{split}(A)$ for the transformed alignment. Some new columns can be entirely gapped. Define $\operatorname{trim}$ to delete all such columns. We prove that this deletion preserves every ungapped row and the exact likelihood on every tree, so the result also uses the convention that an alignment has no entirely gapped columns. Let $T^0$ denote $T$ with every retention parameter replaced by $1$.
+
+\begin{theorem}[Universal domination]\label{thm:main}
+For every valid equal-input tree $T$, every other tree $U$ covering the same taxa, every stationary vector $\pi$, and every alignment $A$, set $A^*=\operatorname{trim}(\operatorname{split}(A))$. Then
+\[
+ \Lk_\pi(A,T)\leq \Lk_\pi(A^*,U^0)
+   =\Lk_\pi(\operatorname{split}(A),U^0).
+\]
+Every column of $A^*$ contains an observed state. The ungapped row of every taxon in both $A^*$ and $\operatorname{split}(A)$ equals its ungapped row in $A$.
+\end{theorem}
+
+The result does not require an optimum to exist or a solver to find one. It gives a concrete feasible improvement on each target topology for every candidate solution on any source topology.
+
+\section{Proof from the pruning recursion}
+For a finite set of required states $S\subseteq\Sigma$, define
+\[
+ m_S(a)=\mathbf 1_{\{S\subseteq\{a\}\}},\qquad
+ q_\pi(S)=\sum_a\pi_a m_S(a).
+\]
+Thus $q_\pi(\varnothing)=1$, $q_\pi(\{a\})=\pi_a$, and $q_\pi(S)=0$ if $S$ contains at least two distinct states. The empty case represents a component with no observed leaves; its latent state has been summed out.
+
+\begin{lemma}[Component bound]\label{lem:component}
+For a finite list of state-requirement sets $S_1,\ldots,S_k$,
+\[
+ 0\leq \prod_{j=1}^k q_\pi(S_j)
+ \leq \prod_{a\in \bigcup_j S_j}\pi_a.
+\]
+\end{lemma}
+\begin{proof}
+For each $S$, $q_\pi(S)\leq\prod_{a\in S}\pi_a$: equality holds for the empty set and singletons, and the left side is zero otherwise. Also $0\leq\pi_a\leq1$. Consequently
+\[
+ \left(\prod_{a\in S}\pi_a\right)
+ \left(\prod_{a\in R}\pi_a\right)
+ =\left(\prod_{a\in S\cup R}\pi_a\right)
+  \left(\prod_{a\in S\cap R}\pi_a\right)
+ \leq \prod_{a\in S\cup R}\pi_a.
+\]
+Induct over the list of requirement sets. The Lean implementation keeps the root component separate from the list of components already detached from the root; the same induction proves the displayed inequality.
+\end{proof}
+
+\begin{lemma}[Exact copy-or-reset expansion]\label{lem:expansion}
+Independently choose, on every edge of retention $p$, copy with probability $p$ and reset with probability $1-p$. Delete reset edges. For each resulting component, collect the states observed at its leaves. The expectation of the product of their $q_\pi$ values is exactly $L_\pi(c,T)$ computed by the pruning recursion~\eqref{eq:edge}.
+\end{lemma}
+\begin{proof}
+Represent a partial forest by a requirement set at its root and a list of requirement sets for detached components. A leaf contributes its observed singleton, or the empty set for a gap. Joining two partial forests unions their root requirement sets and concatenates their detached-component lists. Since $m_{S\cup R}(a)=m_S(a)m_R(a)$, this agrees exactly with multiplication of conditional likelihoods.
+
+On a copied edge the representation is unchanged. On a reset edge its root requirement set is added to the detached list and the new root requirement is empty. Conditional on the parent state, this second operation has likelihood $q_\pi(S)$ times the detached-component product, independent of the parent state. Taking the weighted mean of the copy and reset alternatives gives precisely~\eqref{eq:edge}. Structural induction over the tree proves equality for each root state, and summing against $\pi$ proves the marginal equality. The same induction proves that the random experiment has valid probabilities and that the union of all component requirements is exactly the set of observed states of the column.
+\end{proof}
+
+\begin{lemma}[Column bound and exact split score]\label{lem:column}
+Let $S(c,T)$ be the distinct states observed at the leaves of $T$. Then
+\[
+ 0\leq L_\pi(c,T)\leq\prod_{a\in S(c,T)}\pi_a
+   =\Lk_\pi(\operatorname{split}(c),T^0).
+\]
+\end{lemma}
+\begin{proof}
+Every copy-or-reset outcome satisfies the upper bound in Lemma~\ref{lem:component}, with the same union $S(c,T)$. Averaging proves the bound. On $T^0$ the entire tree copies one root state. A split column for an observed state $a$ therefore has likelihood $\pi_a$; a split column for a state absent from $c$ has likelihood $1$. Their product is the displayed expression.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+A taxon with letter $a$ in a column retains that letter exactly once among the new columns, and a taxon with a gap retains no letter. The alphabet list has no repetitions and contains every state, so concatenation over the original columns preserves each ungapped row exactly. Multiply Lemma~\ref{lem:column} over all columns; all factors are nonnegative. Finally, at zero edge lengths the likelihood is $q_\pi(S)$ and depends only on the observed states. Every topology covering the same taxa has the same $S$ for each column. Replace $T^0$ by $U^0$.
+
+For an entirely gapped column, the conditional likelihood is $1$ at every root state: a gap leaf gives $1$, joining gives $1\cdot1$, and an edge gives $p+(1-p)\sum_b\pi_b=1$. Its marginal likelihood is therefore $1$. Deleting every such column preserves the product likelihood and deletes no observed character from any row. The definition of $\operatorname{trim}$ retains exactly the columns that have an observation, proving the remaining assertions.
+\end{proof}
+
+\section{Optimization and mixtures}
+For fixed unaligned data $D$, call $M$ an upper bound for a topology if every alignment with rows $D$ and every valid choice of retention parameters on that topology has likelihood at most $M$.
+
+\begin{theorem}[Equality of optimization upper bounds]\label{thm:bounds}
+For every fixed $D$ and $\pi$, two topologies covering the taxa have exactly the same set of upper bounds. The same conclusion holds if $\pi$ is jointly optimized over any fixed admissible family of stationary distributions shared by the topologies. Allowing or forbidding entirely gapped columns gives the same upper-bound sets.
+\end{theorem}
+\begin{proof}
+Suppose $M$ bounds the scores on the first topology. Any candidate on the second topology is dominated by its state-split alignment on the zero-length first topology, by Theorem~\ref{thm:main}. The transformed alignment still fits $D$, so its score is at most $M$. Reverse the two topologies for the converse. This argument holds separately for every allowed $\pi$, so universal quantification over the admissible frequency family preserves the equivalence. Every alignment can be trimmed without changing its rows or score, so a bound on alignments without entirely gapped columns also bounds all alignments; the reverse implication is immediate.
+\end{proof}
+
+This upper-bound statement is the formal optimization result. It avoids assuming either finiteness of a search representation or existence of a maximum. The equal-input equality theorem does not include a formal continuity argument transferring it to the model in which every branch length must be strictly positive. It also does not claim a weighted-common-supersequence algorithm or a complexity classification.
+
+\begin{theorem}[Finite-mixture column bound]\label{thm:mixtures}
+Let $T_j$ be finitely many valid equal-input model trees covering the same taxa, let $w_j\geq0$ sum to $1$, and use the same stationary distribution $\pi$ in every component. Then
+\[
+ \sum_jw_jL_\pi(c,T_j)\leq\prod_{a\text{ observed in }c}\pi_a.
+\]
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:column} to every component; its right side is common to all components. Take the weighted mean. The Lean statement uses arbitrary finite index types and explicit nonnegative weights summing to one. The finite binary experiments used in the earlier copy-or-reset expansion satisfy the same bound.
+\end{proof}
+
+This includes finite discrete rate mixtures sharing $\pi$. The formal theorem even allows the component topologies to differ. Continuous mixing measures and components with different stationary distributions are outside this statement.
+
+\section{An explicit separation under GTR}
+\subsection{The model and the finite counterexample}
+Use the DNA state order $A,C,G,T$. A stationary reversible generator consists of a positive vector $\pi$ summing to one and a real matrix $Q$ with nonnegative off-diagonal entries, zero row sums, and detailed balance $\pi_a Q_{ab}=\pi_b Q_{ba}$. Every edge of length $t\geq0$ uses $P_t=\exp(tQ)$. The same $Q$ and $\pi$ are shared by all edges and all sites. This is the ordinary homogeneous GTR model; the upper bound even permits zero exchangeabilities. A gap again contributes the constant conditional likelihood one.
+
+For taxa $1,2,3,4$, let the unaligned data be
+\[
+ D=(AC,AC,GT,GT).
+\]
+Write $T_+=12\mid34$ and $T_-=13\mid24$. The notation $\Lk_Q(A,T,\ell)$ includes the stationary vector attached to $Q$ and the five edge lengths $\ell$. An alignment means any finite list of columns whose four ungapped rows are $D$; its number of columns is unrestricted. Entirely gapped columns may be present.
+
+\begin{theorem}[A fully profiled GTR counterexample]\label{thm:gtr}
+For every stationary reversible generator $(\pi,Q)$, every nonnegative length vector $\ell$ on $T_-$, and every alignment $A$ with ungapped rows $D$,
+\begin{equation}\label{eq:wrongbound}
+ \Lk_Q(A,T_-,\ell)\leq \frac{15}{1024}.
+\end{equation}
+On $T_+$, take uniform stationary frequencies and the generator
+\[
+ Q_*=
+ \begin{pmatrix}
+ -1027&1&1025&1\\
+ 1&-1027&1&1025\\
+ 1025&1&-1027&1\\
+ 1&1025&1&-1027
+ \end{pmatrix}.
+\]
+Give the internal edge length $1/256$ and each pendant edge length $1/(256\cdot2052)$. The ungapped two-column alignment $A_*=(A,A,G,G),(C,C,T,T)$ satisfies
+\begin{equation}\label{eq:goodbound}
+ \Lk_{Q_*}(A_*,T_+,\ell_*)
+ \geq \left(\frac{253}{2048}\right)^2
+        \left(\frac{255}{256}\right)^8
+ >\frac{15}{1024}.
+\end{equation}
+Every off-diagonal rate and every edge length of this witness is strictly positive. Therefore $15/1024$ is an optimization upper bound on one topology and is violated by a feasible candidate on the other. The assertion that all topologies have equal optimized likelihood under GTR is false.
+\end{theorem}
+
+The upper bound is $0.0146484375$. The feasible lower bound is approximately $0.0147905001$. No existence or attainment of a global maximum is required. In particular, the separation also holds when the competing model restricts every branch length and exchangeability to be strictly positive.
+
+Liu et al.~\cite{liu2012}, Appendix~1, already show that the one-column pattern $A,A,G,G$ can favor one topology under K2P with fixed uniform frequencies. Its matching-topology likelihood approaches $1/8$, whereas state splitting gives $1/16$. That example does not control a competing GTR fit that changes frequencies and the alignment. Theorem~\ref{thm:gtr} supplies that missing universal comparison using the two complementary sites. It makes no claim for GTR rate-mixture models.
+
+\subsection{A pair inequality from the common semigroup}
+The formalization first proves that every generator above supplies nonnegative stochastic matrices $P_t$, detailed balance for $P_t$, and $P_{s+t}=P_sP_t$. Entrywise nonnegativity follows by adding a sufficiently large scalar multiple of the identity to $Q$, applying the exponential series to the resulting nonnegative matrix, and factoring out the positive scalar exponential. The zero-row-sum and detailed-balance identities pass to the exponential. Thus no stochasticity or positive-semidefiniteness hypothesis is added to the original rate-matrix model.
+
+\begin{lemma}[Pair probability]\label{lem:gtrpair}
+For distinct states $a,b$ and $t\geq0$,
+\[
+ \pi_a P_t(a,b)\leq\frac{\pi_a\pi_b}{\pi_a+\pi_b},
+ \qquad
+ P_t(a,b)\leq\frac{\pi_b}{\pi_a+\pi_b}.
+\]
+For pendant lengths $s,t$, the joint marginal of a cherry is
+\[
+ \sum_x\pi_xP_s(x,a)P_t(x,b)=\pi_aP_{s+t}(a,b).
+\]
+\end{lemma}
+\begin{proof}
+Detailed balance and the semigroup identity give the cherry identity. Put $h=t/2$ and $q_{uv}=\pi_uP_t(u,v)$. Then
+\[
+ 0\leq\sum_x\pi_x
+       \bigl(\pi_bP_h(x,a)-\pi_aP_h(x,b)\bigr)^2
+   =\pi_b^2q_{aa}+\pi_a^2q_{bb}-2\pi_a\pi_bq_{ab}.
+\]
+Stochasticity, nonnegativity, and reversibility give $q_{aa}+q_{ab}\leq\pi_a$ and $q_{bb}+q_{ab}\leq\pi_b$. Substitution yields
+\[
+ q_{ab}(\pi_a+\pi_b)^2
+ \leq\pi_a\pi_b(\pi_a+\pi_b).
+\]
+Divide by the positive sum, then by $\pi_a$ for the transition bound. The common semigroup is essential to this argument; separate reversible kernels on unrelated edges are not assumed to have a reversible product.
+\end{proof}
+
+\subsection{Bounding every alignment}
+\begin{lemma}[Uniform incompatible-quartet bound]\label{lem:gtrupper}
+Inequality~\eqref{eq:wrongbound} holds for every finite alignment with rows $D$, including alignments with entirely gapped columns.
+\end{lemma}
+\begin{proof}
+Entirely gapped columns have likelihood one and can be deleted. Project the remaining alignment onto taxa $1$ and $3$, whose rows are $AC$ and $GT$, and delete columns gapped in both projected rows. The formal enumeration contains exactly thirteen traces, and preserves both projected rows. A site probability is bounded by its projected marginal. A singleton observation $a$ contributes at most $\pi_a$, and a paired observation $a,b$ at most
+\[
+ H(\pi_a,\pi_b)=\frac{\pi_a\pi_b}{\pi_a+\pi_b}.
+\]
+There are at most two paired columns.
+
+If the trace has at most one paired column, the product of marginal bounds is at most $1/108$. For one paired column, put $s=\pi_a+\pi_b$ and let $c,d$ be the two other states. Then
+\[
+ H(\pi_a,\pi_b)\pi_c\pi_d
+ \leq \frac{s(1-s)^2}{16}\leq\frac1{108}.
+\]
+For no paired columns, replacing two singleton factors by $H$ can only increase the bound, because their frequency sum is at most one. This covers twelve of the thirteen traces.
+
+The only two-pair trace is $AG,CT$. Its projected score bound is
+\[
+ F=H(\pi_A,\pi_G)H(\pi_C,\pi_T)\leq\frac1{64},
+\]
+since $H(a,b)\leq(a+b)/4$ and the two pair sums add to one. If any frequency $u$ is at most $1/16$, its own harmonic factor is at most $u$ and the other is at most $(1-u)/4$. Hence
+\[
+ F\leq\frac{u(1-u)}4\leq\frac{15}{1024}.
+\]
+
+Otherwise all frequencies are at least $1/16$ and therefore at most $13/16$. If the full alignment has a column missing from the projected trace, that column has an observation in taxon $2$ or $4$ and contributes at most $13/16$. Its projected factor is one, so the full score is at most
+\[
+ \frac{13}{16}F\leq\frac{13}{1024}<\frac{15}{1024}.
+\]
+If no such extra column exists, the alignment has exactly two columns. Since every row has length two, these must be the full patterns $A,A,G,G$ and $C,C,T,T$.
+
+On $T_-$ the opposite cherry has two distinct observed states $a,b$ in each of those columns. Conditional on its parent state $x$, at least one of $P_s(x,a),P_t(x,b)$ is off-diagonal. Lemma~\ref{lem:gtrpair} bounds that entry by
+\[
+ \frac{\pi_{\rm target}}{\pi_x+\pi_{\rm target}}\leq\frac{13}{14};
+\]
+the other entry is at most one. Averaging across the internal edge preserves this bound. Each full site probability is consequently at most $13/14$ times the first-cherry marginal, and the two-site score is at most
+\[
+ \left(\frac{13}{14}\right)^2F
+ \leq\frac{169}{12544}<\frac{15}{1024}.
+\]
+All alignments fall into these cases. The product bounds and the thirteen-trace reduction are formalized for literal column lists, not for an assumed finite proxy for the alignment search.
+\end{proof}
+
+\subsection{A positive finite witness}
+\begin{lemma}[Feasible matching-quartet score]\label{lem:gtrlower}
+The generator, lengths, and alignment in Theorem~\ref{thm:gtr} satisfy~\eqref{eq:goodbound}.
+\end{lemma}
+\begin{proof}
+The displayed $Q_*$ is symmetric, has zero row sums, and has positive off-diagonal entries; uniform $\pi$ gives detailed balance. The eigenvalues are $0$, $-4$, and $-2052$ (twice), as verified by an explicit Hadamard diagonalization. Therefore
+\[
+ P_t(A,G)=P_t(C,T)
+   =\frac{1+e^{-4t}-2e^{-2052t}}4,
+ \qquad
+ P_t(a,a)=\frac{1+e^{-4t}+2e^{-2052t}}4.
+\]
+At the internal length $t=1/256$, the elementary inequalities $e^x\geq1+x$ and $e^8\geq2^8$ give
+\[
+ e^{-4t}\geq\frac{63}{64},\qquad
+ e^{-2052t}\leq e^{-8}\leq\frac1{256},
+\]
+so both needed internal transitions are at least $253/512$. At the pendant length $\epsilon=1/(256\cdot2052)$, every diagonal entry is at least $255/256$.
+
+For the first column, keep the nonnegative pruning summand whose two internal states are $A$ and $G$. For the second, keep the summand with internal states $C$ and $T$. Each retained summand is at least $(1/4)(253/512)(255/256)^4$. Multiplying yields the lower bound in~\eqref{eq:goodbound}; its strict comparison with $15/1024$ is exact rational arithmetic. The formal proof starts from the matrix exponential, verifies the diagonalization, and uses the original pruning sums for this lower estimate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gtr}]
+Lemma~\ref{lem:gtrupper} bounds every feasible score on $T_-$. Lemma~\ref{lem:gtrlower} supplies a feasible score on $T_+$ exceeding that bound. Direct row evaluation verifies $A_*$ has the required four sequences and no entirely gapped columns; all displayed rates and lengths are positive. These establish the stated inequality of optimization upper-bound sets.
+\end{proof}
+
+\section{Formalization correspondence and reproducibility}
+The formalization uses Lean 4 and Mathlib pinned to \texttt{v4.37.0-rc1}. Trees and the pruning recursion are defined in \texttt{Defs.lean}. \texttt{Mixture.lean} provides finite binary experiments, \texttt{Clusters.lean} proves the component inequality, and \texttt{Expansion.lean} proves the exact link to pruning. \texttt{Splitting.lean} proves the alignment transformation and domination; \texttt{Main.lean} proves equality of upper bounds and the mixture extension.
+
+The GTR modules separately prove the generator-to-semigroup bridge, the pair inequality, actual quartet pruning bounds, the thirteen-trace alignment reduction, and the positive finite K2P construction. \texttt{GTRRaw.lean} restates the principal claims directly through the ordinary matrix exponential. Its probability expressions are definitionally equal to the semigroup implementation. The Challenge independently copies only primitive rate-matrix, alignment, and raw-pruning definitions; it does not assume the semigroup bridge or import the GTR proof modules. Its concrete witness is pure matrix and numerical data. Frequency normalization and positivity, rate symmetry and zero row sums, and strict rate and length positivity are explicit conclusions of the main target.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+Paper result & Lean declarations\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{universal\_domination}, \texttt{trimmed\_universal\_domination}, \texttt{trim\_preserves\_rows}, \texttt{trim\_preserves\_likelihood}\\
+Lemma~\ref{lem:component} & \texttt{clusterProb\_le}, \texttt{Requirement.marginal\_le}\\
+Lemma~\ref{lem:expansion} & \texttt{expansion\_conditional}, \texttt{expansion\_marginal}, \texttt{expansion\_symbols}\\
+Lemma~\ref{lem:column} & \texttt{site\_split\_bound}, \texttt{site\_nonneg}, \texttt{splitColumn\_score}\\
+Theorem~\ref{thm:bounds} & \texttt{topology\_bounds\_iff}, \texttt{profiled\_bounds\_iff}, \texttt{bounds\_iff\_no\_allgap}\\
+Theorem~\ref{thm:mixtures} & \texttt{finite\_weighted\_mixture\_bound}\\
+Theorem~\ref{thm:gtr} & \texttt{raw\_optimization\_bounds\_differ}\\
+Lemma~\ref{lem:gtrpair} & \texttt{raw\_pair\_bound}, \texttt{ReversibleSemigroup.pair\_marginal}\\
+Lemma~\ref{lem:gtrupper} & \texttt{raw\_wrong\_quartet\_bound}, \texttt{wrong\_quartet\_bound}\\
+Lemma~\ref{lem:gtrlower} & \texttt{raw\_witness\_score\_lower}, \texttt{K2P.kernel\_matrix}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every displayed new theorem uses the proof given above. Neither the random-cluster representation nor the GTR semigroup bridge is postulated. The only placeholders are the intentionally unproved statements in the Palomar Challenge; proof sources contain no \texttt{sorry}. The complete GTR and equal-input package passed its build, all 30 standard-axiom audits, exact comparison of all 11 Challenge targets, and independent checks with Lean default, Nanoda, and Con-Ron. GitHub Actions run 46282605264 records this verification; the README links its report. The audit includes the actual-generator bridge, the all-alignment bound, the explicit diagonalization, and the raw model-level conclusion. The permitted axioms are \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+The code, source manuscript, audit command and Palomar metadata accompany this draft. OpenAI Codex (GPT-6 Astra Pro) generated the work under the direction of The-Anh Vu-Le. Independent research agents reviewed the source-model correspondence and mathematics, including the full GTR reduction and finite witness. The equal-input review's all-gap-column concern led to explicit trimming proofs. No human mathematical review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{liu2012} K. Liu, T. J. Warnow, M. T. Holder, S. M. Nelesen, J. Yu, A. P. Stamatakis, and C. R. Linder. SAT\'e-II: Very fast and accurate simultaneous estimation of multiple sequence alignments and phylogenetic trees. \emph{Systematic Biology} 61(1), 90--106, 2012. \href{https://doi.org/10.1093/sysbio/syr095}{doi:10.1093/sysbio/syr095}.
+\bibitem{felsenstein1981} J. Felsenstein. Evolutionary trees from DNA sequences: A maximum likelihood approach. \emph{Journal of Molecular Evolution} 17, 368--376, 1981. \href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{tuffley1997} C. Tuffley and M. Steel. Links between maximum likelihood and maximum parsimony under a simple model of site substitution. \emph{Bulletin of Mathematical Biology} 59, 581--607, 1997. \href{https://doi.org/10.1007/BF02459419}{doi:10.1007/BF02459419}.
+\bibitem{casanellas2017} M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants for equal input models. \emph{Journal of Mathematical Biology} 74, 1107--1138, 2017. \href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+\bibitem{warnow2012} T. Warnow. Standard maximum likelihood analyses of alignments with gaps can be statistically inconsistent. \emph{PLoS Currents} 4, RRN1308, 2012. \href{https://doi.org/10.1371/currents.RRN1308}{doi:10.1371/currents.RRN1308}.
+\end{thebibliography}
+\end{document}

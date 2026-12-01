@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Exact moments of mean and total Fusco--Cronk scores}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Marking the number of eligible vertices gives finite means and
+variances of the ordinary and corrected Fusco--Cronk indices for
+both Yule and uniform binary trees. At five leaves the expected
+ordinary and corrected tree means under Yule sampling are \(5/12\)
+and \(3/8\), contradicting two assertions in Proposition 17.10 of the
+2023 survey. At large sizes the means converge in quadratic mean to
+\(2\log 2-5/6\) and \(1/2\), respectively. A fringe-tree
+series gives the corresponding uniform-model limits.
+\end{abstract}
+\section{The formulation and finite-size correction}
+Fischer et al.\ \cite[Ch.~17, pp.~182--183, 187]{survey} ask for
+means and variances of the ordinary and corrected \(I\)-based statistics
+on binary phylogenetic trees with \(n\) labelled leaves. Write \(K\)
+for the number of internal vertices with at least four descendant
+leaves. At a split into \(i,j\) leaves, with \(s=i+j\), put
+\[
+ t(i,j)=\frac{\max(i,j)-\lceil s/2\rceil}{s-1-\lceil s/2\rceil}
+ \quad(s\ge4),\qquad t(i,j)=0\quad(s<4).
+\]
+For the corrected toll multiply by \((s-1)/s\) at even \(s\).
+For either toll, let \(S\) be its sum over the whole tree. The tree
+mean is \(S/K\) for \(n\ge4\); at \(n\le3\) use zero. In a binary
+tree of size \(n\ge4\) the root is always eligible.
+
+Orient children independently by fair flips. The ordered split
+probability is \(p_s(i)=1/(s-1)\) under Yule sampling and
+\(p_s(i)=C_{i-1}C_{s-i-1}/C_{s-1}\) under uniform labelled
+sampling (PDA), where \(C_k=\binom{2k}k/(k+1)\).
+Given the sizes the two subtrees are independent with their own
+model laws; under PDA the plane shape is uniform on Catalan trees,
+and Yule plane shapes have the random binary search tree law.
+In particular, for \(n\ge4\) the root has raw moments
+\(\sum_{i=1}^{n-1}p_n(i)t(i,n-i)^r\), \(r=1,2\), in both models.
+The same formula applies to a specified clade conditional on its
+occurrence and size, by the branching property.
+
+\begin{theorem}\label{five}
+At \(n=5\), the Yule tree means have expectations \(5/12\)
+(ordinary) and \(3/8\) (corrected).
+\end{theorem}
+\begin{proof}
+The two unordered root splits \(1+4\) and \(2+3\) have probability
+\(1/2\) each. In the first case the root score equals one; the
+four-leaf child is the only other contributor. Its expected ordinary
+score is \(2/3\) and its expected corrected score is \(1/2\). In
+the second case the root alone is eligible and has score zero.
+Averaging the two conditional tree means gives the result.
+\end{proof}
+The first value is below the lower bound \(1/2\) for the ordinary
+tree mean in \cite[Prop.~17.10]{survey}; the second differs from the
+claimed \(1/2\) for the corrected tree mean. The proposition's
+marginal root expectations hold. The number of terms in the average
+is random and depends on the splits. Bauman--Rosenberg
+\cite[Table~1, App.~A.12--A.15]{br} give Yule totals using a
+daughter-count basis and distinguish the two tree means, which lie
+outside that linear basis. The marked calculation below covers both.
+
+\section{Exact moments for each size}
+For either toll and either sampling model define the polynomials
+\(P_n(y)=\E y^K\), \(A_n(y)=\E[S y^K]\), and
+\(B_n(y)=\E[S^2y^K]\). Their initial values are \(1,0,0\) at one leaf.
+\begin{theorem}\label{exact}
+For \(n\ge2\) put \(e=\mathbf1_{n\ge4}\).
+Sum the following three expressions over \(1\le i<n\), multiplying
+each by \(y^e p_n(i)\), with \(j=n-i\) and \(t=t(i,j)\):
+\begin{align*}
+ P_n:&\quad P_iP_j,\\
+ A_n:&\quad U+tP_iP_j,\qquad U=A_iP_j+P_iA_j,\\
+ B_n:&\quad B_iP_j+P_iB_j+2A_iA_j+2tU+t^2P_iP_j.
+\end{align*}
+The total has mean \(A_n(1)\) and variance
+\(B_n(1)-A_n(1)^2\). For the corresponding tree mean, set
+\[
+ M_n=\sum_{k=1}^{n}\frac{[y^k]A_n(y)}k,\qquad
+ V_n=\sum_{k=1}^{n}\frac{[y^k]B_n(y)}{k^2}-M_n^2.
+\]
+Then \(M_n\) and \(V_n\) are its exact expectation and variance.
+The four index variants through \(N\) leaves require
+\(O(N^2M(N))\) arithmetic operations for polynomial multiplication
+cost \(M(N)\), and \(O(N^2)\) stored coefficients.
+\end{theorem}
+\begin{proof}
+At the root, \(K=K_i+K_j+e\) and \(S=S_i+S_j+t\).
+Expand the first two powers under the conditional product law and
+insert the mark. Extracting the coefficients restricts each raw
+moment to its exact denominator. Each of \(O(N^2)\) daughter size
+pairs takes a fixed number of multiplications of polynomials of
+degree at most \(N\). Ordinary multiplication gives \(O(N^4)\).
+The unmarked specialization for totals agrees with the additive
+moment theorem of Martínez Coronado \cite[Lemma 1.31]{martinez}.
+\end{proof}
+
+\section{Limits of the tree means}
+Write \(b_s=\sum_i p_s(i)t(i,s-i)\) for the root expectation with
+the appropriate law. These numbers are zero below four.
+\begin{theorem}\label{limits}
+Under Yule sampling the expected tree mean equals
+\(2\log 2-5/6+O(1/n)\) for the ordinary toll and
+\(1/2+O(1/n)\) for the corrected toll. Both variances are
+\(O(1/n)\). Under PDA each tree mean converges in quadratic
+mean to
+\[
+ \frac85\sum_{s\ge4}\frac{C_{s-1}}{4^{s-1}}b_s .
+\]
+\end{theorem}
+\begin{proof}
+For Yule, the expected number of \(s\)-leaf clades is
+\(2n/[s(s+1)]\) for \(s<n\), and one for \(s=n\)
+\cite[Cor.~1, Thm.~1]{zhu}. Thus for any bounded split toll its
+total has mean \(a n+O(1)\), where
+\(a=2\sum_{s\ge2} b_s/[s(s+1)]\). This follows by bounding the
+omitted tail by \(O(1/n)\) before multiplying by \(n\).
+The conditional mean of the total given a root split is
+\(a n+O(1)\) uniformly in the split, since daughter means have
+bounded remainder. Consequently the local conditional-mean variance
+is bounded; iterating total variance down the tree makes the total
+variance \(O(n)\), with at most \(n-1\) local contributions.
+This argument applies to \(S\) and \(K\); for \(K\) the root toll
+is \(\mathbf1_{s\ge4}\) and \(a=1/2\).
+
+Cut the tree into its maximal subtrees of at most three leaves. Its
+\(K\) eligible forks connect precisely \(K+1\) such subtrees, so
+\(n\le3(K+1)\). Set \(r=\E S/\E K\in[0,1]\) for \(n\ge4\) and
+\(Z=S-rK\). Then \(\E Z=0\), \(\E Z^2=O(n)\) and
+\(S/K-r=Z/K\). The deterministic lower bound on \(K\) gives
+\(\E[(Z/K)^2]=O(1/n)\).
+Furthermore
+\[
+ |\E(Z/K)|=\left|\E\frac{Z(\E K-K)}{K\,\E K}\right|
+ =O(1/n)
+\]
+by Cauchy--Schwarz. The limit of the ratio of expectations is
+\(4\sum_{s\ge4} b_s/[s(s+1)]\), with error \(O(1/n)\).
+Lemma 17.1 of \cite{survey} gives \(b_s=1/2\) for the corrected
+toll; in the ordinary case it adds \(1/[2(s-1)]\) at even sizes.
+The extra series is \(2\sum_{s\ge4,\ s\text{ even}}
+1/[s(s-1)(s+1)]=2\log 2-4/3\) by partial fractions and the
+alternating harmonic sum.
+
+For PDA the plane tree is a Galton--Watson tree with offspring zero
+or two, equally likely, conditioned on exactly \(2n-1\) vertices.
+Every such tree has \(n\) leaves and the same unconditional probability.
+Janson \cite[Thm.~7.12]{janson} gives the empirical fringe subtree
+frequencies in probability. It applies to the critical finite-variance
+offspring distribution along the odd admissible sizes. For any
+bounded toll, truncate to finitely many fringe shapes, then bound
+the rest by their total frequency; the limiting fringe law has
+total mass one. The probability that the limiting fringe has
+\(s\) leaves is \(C_{s-1}/2^{2s-1}\). Multiplication by
+\((2n-1)/n\to2\) gives \(S/n\to\sum_{s\ge4} C_{s-1}b_s/4^{s-1}\)
+in probability. The corresponding coefficient for \(K/n\) is
+\(2-1-1/4-2/16=5/8\), by the Catalan generating function.
+Taking the ratio and using boundedness of \(S/K\) proves the
+quadratic-mean assertion.
+\end{proof}
+
+\paragraph{Checks.}
+All marked coefficients agreed with direct evaluation on every plane
+shape up to eleven leaves for both sampling models and both tolls.
+Exact tables were also computed through 35 leaves.
+\begin{thebibliography}{9}
+\bibitem{survey} M.~Fischer et al., \emph{Tree Balance Indices}
+(2023), \href{https://doi.org/10.1007/978-3-031-39800-1_17}{Ch.~17}.
+\bibitem{br} D.~J.~Bauman and N.~A.~Rosenberg,
+\href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape} (2026).
+\bibitem{martinez} T.~Martínez Coronado,
+\href{https://portalinvestigacio.uib.es/documentos/618a15fb284ce15c8f46422f}
+{New results on old and new balance indices}, doctoral thesis (2020).
+\bibitem{zhu} S.~Zhu, C.~Than and T.~Wu, \href{https://arxiv.org/abs/1407.3880}
+{Clades and clans: a comparison study of two evolutionary models}, J. Math. Biol. (2015).
+\bibitem{janson} S.~Janson, \href{https://doi.org/10.1214/11-PS188}
+{Simply generated trees, conditioned Galton--Watson trees, random
+allocations and condensation}, Probab. Surv. (2012).
+\end{thebibliography}
+\end{document}

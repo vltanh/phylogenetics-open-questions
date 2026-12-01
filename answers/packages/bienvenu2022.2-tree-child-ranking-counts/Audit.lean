@@ -1,0 +1,31 @@
+import QueryBounds
+
+#print axioms NetworkRankings.unit_arc
+#print axioms NetworkRankings.event_fibre
+#print axioms NetworkRankings.private_child
+#print axioms NetworkRankings.vertex_count_equal
+#print axioms NetworkRankings.count_remove
+#print axioms NetworkRankings.frozen_steps
+#print axioms NetworkRankings.block_cancellation
+#print axioms NetworkRankings.literal_chain_equation
+#print axioms NetworkRankings.blowup_congruence
+#print axioms NetworkRankings.coded_height
+#print axioms NetworkRankings.coded_indegree
+#print axioms NetworkRankings.coded_outdegree
+#print axioms NetworkRankings.recover_from_coded
+#print axioms NetworkRankings.modulus_product
+#print axioms NetworkRankings.reconstruct_correct
+#print axioms BinaryRealization.immediate_event_iff
+#print axioms BinaryRealization.genealogy_iff_edges
+#print axioms BinaryRealization.rooted
+#print axioms BinaryRealization.no_shortcut
+#print axioms BinaryRealization.tree_child
+#print axioms BinaryRealization.binary_tree_vertices
+#print axioms BinaryRealization.binary_hybrid_parents
+#print axioms BinaryRealization.out_hybrid
+#print axioms BinaryRealization.ranking_count_words
+#print axioms BinaryRealization.leaf_count
+#print axioms BinaryRealization.vertex_count
+#print axioms BinaryRealization.rankable
+#print axioms NetworkRankings.query_size
+#print axioms NetworkRankings.binary_recovery

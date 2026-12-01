@@ -1,0 +1,306 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={Enumerating time-consistent species trees with polynomial delay},pdfauthor={The-Anh Vu-Le}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TC}{\operatorname{TC}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\bin}{\mathcal B}
+\newcommand{\code}{\operatorname{code}}
+\newcommand{\Good}{\operatorname{Good}}
+\newcommand{\Own}{\operatorname{Own}}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt}
+\title[Enumerating time-consistent species trees]{Enumerating time-consistent species trees with polynomial delay}
+\author{The-Anh Vu-Le}
+\address{Siebel School of Computing and Data Science, University of Illinois Urbana-Champaign, Urbana, IL 61801, USA}
+\email{vltanh@illinois.edu}
+\date{November 29, 2026. Status: Claimed. Eight Lean targets verified locally.}
+\subjclass[2020]{Primary 05C05; Secondary 68R10, 92D15}
+\keywords{species tree reconstruction, time-consistent reconciliation, horizontal gene transfer, polynomial delay, rooted triples, enumeration}
+\begin{document}
+\begin{abstract}
+Lafond and Hellmuth gave a polynomial-time algorithm deciding whether an event-labelled gene tree admits a time-consistent species tree and asked whether all such species trees can be listed efficiently. We give a polynomial-delay, polynomial-space enumeration procedure for every rooted species-tree topology in their model, including unresolved trees. A constant-size gene gadget conditions feasibility on any positive species triple; thus the published decision algorithm supplies an extension oracle for a search through complete rooted-triple codes. To include unresolved trees without duplicates, assign each tree to its lexicographically first binary refinement. Within an owner, the feasible deletion sets form a downward-closed family, which permits a second pruned search. The attached Lean draft proves the concrete event-graph conditioning identities, exact code-search semantics, and unique ownership of feasible hierarchies. Published reconciliation and BUILD results are explicit background contracts. Runtime accounting is proved in the manuscript, rather than claimed as Lean-certified complexity. Independent finite checks compare the implementation with literal reconciliation maps and a separate topology generator.
+\end{abstract}
+\maketitle
+
+\section{The enumeration question}
+An event-labelled gene tree records speciation, duplication and horizontal transfer. A species tree is time-consistent with it when the reconciliation can be assigned compatible temporal orders. Lafond and Hellmuth~\cite{LH} proved that existence of a time-consistent species tree can be decided in cubic time and asked whether their approach can efficiently list all, possibly exponentially many, such trees. This is question \lean{lafond2020.1} in the accompanying open-question collection.
+
+We give an affirmative algorithmic answer in the usual output-sensitive sense: the time before the first output, between consecutive outputs, and after the last output is polynomial in the input size; the working space is also polynomial. The output is the set of rooted species-tree \emph{topologies}, up to label-preserving isomorphism. It includes binary and unresolved trees. The procedure does not enumerate reconciliation maps, dates or branch lengths.
+
+Hernandez-Rosales et al.~\cite{HR} use speciation gadgets under a duplication root to realize prescribed rooted triples. Ng and Wormald~\cite{NW} enumerate rooted trees that display prescribed subtrees. We use the attachment to condition the time-consistency of a given event tree, including its existing transfer arcs. The resulting oracle accepts ordinary gene-tree input. We assign each unresolved species tree to one binary refinement and apply the ownership predicate during contraction search.
+
+Our numbered statements are the precise mathematical statements of the Lean targets. The algorithmic consequences use the explicitly listed published contracts and the standard correspondence between rooted trees, their cluster hierarchies and their displayed triples. The proofs of delay and the implementation refinements are given separately in prose, with their formalization boundary stated in Section~\ref{sec:formal}.
+
+\section{Model, signatures and published contracts}\label{sec:model}
+Let $X$ be a nonempty set of $s$ species and let $G$ be a rooted, event-labelled gene tree with a leaf-to-species map onto $X$. We use the observability assumptions O1--O3 of~\cite{LH}: internal vertices have at least two children; every transfer vertex has both transfer and non-transfer children; and the vertical species sets of distinct children of a speciation vertex, and of the two ends of a transfer edge, are disjoint as specified there. Losses are implicit in the reconciliation model. No restriction to duplication-only inputs or to distinct gene species labels is imposed.
+
+Remove transfer edges and let $D(u)$ be the species represented by leaves reachable vertically below $u$. These sets, the event labels, the lists of children, the root and the list of transfer edges form a finite \emph{event signature}. They are the concrete fields of \lean{EventGraph.Gene}. All subsequent signature identities are algebraic and hold even for signatures not derived from a valid phylogeny; applying them to a valid tree supplies the biological case.
+
+A rooted triple $ab\mid c$ has distinct species $a,b,c$ and unordered ingroup $\{a,b\}$. In the formalization it is $(\{a,b\},c)$. A species tree displays it precisely when
+\[
+ \lca_S(a,b,c)<_S\lca_S(a,b),
+\]
+where $u<_S v$ means that $u$ is a strict ancestor of $v$. For mathematical convenience, the species ancestry order is a meet-semilattice: the meet of two vertices is their LCA and leaf vertices are maximal. The record \lean{SpeciesLCA} contains the leaf injection, leaf maximality and the singleton, pair and triple LCA identities. Every rooted species tree has this structure. Different candidate trees may have different vertex types and ancestry orders.
+
+The informative triple set $R(G)$ consists of the following triples. At a speciation vertex, select $a,b$ from one child's vertical species set and $c$ from a different child's set. At a transfer edge $(u,v)$, select two species from $D(u)$ and one from $D(v)$, or conversely. In both cases require three distinct species. This is implemented directly in \lean{informative}, including both transfer orientations and an unordered ingroup.
+
+For a fixed species tree, put $m(u)=\lca_S D(u)$. The auxiliary graph $A(G,S)$ has gene and species vertices and the following arcs, exactly as in~\cite{LH}:
+\begin{enumerate}[label=(A\arabic*)]
+\item For each gene edge $u\to v$, use $m(w)$ at an endpoint $w$ labelled leaf or speciation, and use the gene vertex $w$ at an endpoint labelled duplication or transfer.
+\item The species-tree parent-to-child arcs.
+\item For each duplication or transfer vertex $u$, the arc $u\to m(u)$.
+\item For each transfer edge $(u,v)$, the arc $\lca_S(D(u)\cup D(v))\to u$.
+\end{enumerate}
+We saturate (A2) to all strict species-ancestry arcs. Every added arc expands to a path, so this preserves acyclicity. The Lean relation \lean{auxiliary} implements (A1)--(A4) on this saturated graph; it does not postulate an unspecified feasibility predicate for the gadget.
+
+We use the following previously published results, retaining their original scope.
+\begin{itemize}
+\item Lafond--Hellmuth, Theorem~2: a species tree $S$ is time-consistent with $G$ if and only if it displays $R(G)$ and $A(G,S)$ is acyclic. Write this condition as $\TC(G,S)$.
+\item Lafond--Hellmuth, Lemma~1: every refinement of a time-consistent species tree is time-consistent. Their Theorem~6 provides a cubic-time GTC decision/construction algorithm; we use it with the initial species star, which is an admissible almost-binary input to their algorithm.
+\item Aho--Sagiv--Szymanski--Ullman BUILD~\cite{AHO} decides rooted-triple compatibility and constructs a displaying tree in polynomial time. A binary rooted tree is determined by its complete rooted-triple set; a binary tree displays every triple of a rooted tree $U$ exactly when it refines $U$.
+\end{itemize}
+These are source contracts, not new claims of this paper. The formalization does not claim to reprove the published GTC algorithm, reconciliation characterization, or BUILD implementation.
+
+\section{Conditioning GTC on positive species triples}\label{sec:gadget}
+For distinct $a,b,c\in X$, form the all-speciation gene tree $((a,b),c)$, with one gene leaf carrying each species label. Attach its root and the old root of $G$ below a fresh duplication root $z$. Denote the result by $G\oplus(ab\mid c)$. This adds six vertices and three leaves. The old tree is not modified internally, and no new transfer edge is introduced.
+
+This operation preserves the input assumptions. All new internal vertices have two children; no new transfer vertex requires an observability check; and the two new speciation partitions are $\{a,b\},\{c\}$ and $\{a\},\{b\}$, respectively. They are disjoint. The old vertical descendant sets are unchanged. The new duplication root has vertical species set $D(\rho_G)\cup\{a,b,c\}$, which need not equal all taxa represented anywhere in $G$ when transfers occur. The construction uses this exact set.
+
+\begin{theorem}[Positive-triple conditioning]\label{thm:conditioning}
+For every finite event signature $G$, species LCA structure $S$, and three distinct labels $a,b,c$,
+\[
+ \TC(G\oplus(ab\mid c),S)
+ \quad\Longleftrightarrow\quad
+ \TC(G,S)\ \text{and}\ S\text{ displays }ab\mid c.
+\]
+Here $\TC$ is the informative-triple and full auxiliary-graph condition defined in Section~\ref{sec:model}.
+\end{theorem}
+\begin{proof}
+The new root is a duplication, so it contributes no informative speciation triples. The gadget contributes exactly $ab\mid c$, and there are no new transfer triples. Thus
+\[
+ R(G\oplus(ab\mid c))=R(G)\cup\{ab\mid c\}.
+\]
+This is the explicit signature identity \lean{informative_attach}.
+
+Put $p=\lca_S(a,b)$ and $r=\lca_S(a,b,c)$. Apart from the old graph, the four gadget arcs between species vertices are
+\[
+ r\to p,\qquad r\to c,\qquad p\to a,\qquad p\to b.
+\]
+The new duplication root is a source. Its three outgoing arcs lead to the old root's location, to $r$, and to $\lca_S(D(\rho_G)\cup\{a,b,c\})$. These are precisely the new (A1) and (A3) arcs. The exact decomposition is \lean{auxiliary_attach}.
+
+If $S$ displays $ab\mid c$, then $r<_S p$. Distinct maximal leaves imply $p<_S a$, $p<_S b$ and $r<_S c$. Consequently every one of the four arcs already expands to a directed species path. Adding these shortcuts cannot create a cycle; adding a source cannot create one either. The old graph is a subgraph, so acyclicity is equivalent in the two graphs.
+
+The full auxiliary graph also contains the five gene copies of the gadget's speciation and leaf vertices. They are isolated. The proof explicitly embeds the reduced graph into the full vertex universe, mapping the fresh source to $z$, and proves that paths and cycles correspond. Thus no active vertices are identified by the reduction. Combining this cycle equivalence with the informative-triple identity proves both directions. The Lean target is \lean{EventGraph.actual_conditioning}.
+\end{proof}
+
+For a list $Q$ of valid rooted triples, let $G\oplus Q$ attach them successively, always using fresh vertices. The formal definition packages the growing vertex type, so iteration does not reuse a gene identifier.
+
+\begin{corollary}[Several constraints]\label{cor:many}
+For every event signature $G$, species LCA structure $S$ and finite list $Q$ of valid triples,
+\[
+ \TC(G\oplus Q,S)\quad\Longleftrightarrow\quad
+ \TC(G,S)\ \text{and}\ S\text{ displays every member of }Q.
+\]
+\end{corollary}
+\begin{proof}
+Induct on the list. The empty list changes nothing. Apply Theorem~\ref{thm:conditioning} to the first attachment and the induction hypothesis to the remainder. Repeated constraints cause no exception. This is \lean{EventGraph.many_conditioning}.
+\end{proof}
+
+\begin{corollary}[Ordinary GTC is an extension oracle]\label{cor:extension}
+For an arbitrary indexed family $(S_i)$ of species LCA structures, each with its own node type, and an arbitrary predicate $\operatorname{Binary}(i)$,
+\begin{align*}
+ &\exists i:\ \operatorname{Binary}(i)\ \text{and}\ \TC(G\oplus Q,S_i)\\
+ &\quad\Longleftrightarrow
+ \exists i:\ \operatorname{Binary}(i),\ \TC(G,S_i),\
+ S_i\text{ displays every member of }Q.
+\end{align*}
+\end{corollary}
+\begin{proof}
+Apply Corollary~\ref{cor:many} separately to each witness $i$ and retain the same index in the other direction. This is \lean{EventGraph.extension_iff}.
+\end{proof}
+
+In the application, the indexed family consists of all binary species trees on $X$. A GTC call on $G\oplus Q$ therefore answers the exact extension question. It uses the original unconstrained decision problem; no unproved extension of the source algorithm to arbitrary species backbones is needed. The enlarged input has $N+6|Q|$ vertices and at most $n+3|Q|$ leaves when the original counts are $N$ and $n$.
+
+\section{Enumerating binary species trees}\label{sec:binary}
+Order the $d=\binom{s}{3}$ unordered three-element subsets of $X$. For each subset $\{a,b,c\}$, in taxon order, order its three resolutions as $ab\mid c$, $ac\mid b$, $bc\mid a$. The complete code of a binary tree is the word in $\{0,1,2\}^d$ recording these resolutions. It is injective by the rooted-triple characterization. When $s\le2$, the unique binary topology has the empty code.
+
+A prefix $p$ chooses one positive triple at each of its coordinates. Let $Q(p)$ be those triples and reject $p$ if its length exceeds $d$. A binary tree extends $p$ if and only if it displays $Q(p)$; this is simply the coordinate definition, with the length guard. By Corollary~\ref{cor:extension}, ordinary GTC on $G\oplus Q(p)$ decides whether any time-consistent binary tree extends $p$.
+
+The search tests the empty prefix, visits the three children of every feasible prefix in order, and descends only after a positive test. At length $d$, BUILD decodes the chosen triples to the unique binary tree and emits it. Each partial word has a unique parent, obtained by deleting its last symbol. No dictionary of previous outputs is kept.
+
+For precision, the following statement gives the exact finite-set semantics used in the formal proof. Let $\Sigma$ be a finite alphabet, $\mathcal T$ a finite family, and $c:\mathcal T\to\Sigma^d$ an injective code. Let $F$ be any feasibility predicate. Let $K(p,t)$ mean that the specified prefix constraints hold, and assume
+\[
+ K(p,t)\ \Longleftrightarrow\ p\text{ is a prefix of }c(t).
+\]
+A Boolean decision routine $D(p)$ satisfies the \emph{decision contract}
+\[
+ D(p)=\mathrm{true}\quad\Longleftrightarrow\quad
+ \exists t\in\mathcal T:\ F(t)\land K(p,t).
+\]
+This is a decision contract on individual objects, not an assumption about an enumerator. Define $P(p,n)$ to be false when $|p|+n\ne d$, and otherwise $D(p)$. Recursively let
+\[
+ E_0(p)=\begin{cases}\{\epsilon\},&P(p,0),\\\varnothing,&\text{otherwise,}\end{cases}
+\]
+while $E_{n+1}(p)$ is empty if $P(p,n+1)$ is false, and otherwise is
+\[
+ \bigcup_{a\in\Sigma}\{aw:w\in E_n(pa)\}.
+\]
+The traversal streams this recursion rather than materializing the sets.
+
+\begin{theorem}[Exact code enumeration]\label{thm:codes}
+Under the preceding code, representation and decision contracts, for every word $w$,
+\[
+ w\in E_d(\epsilon)
+ \quad\Longleftrightarrow\quad
+ \exists!\,t\in\mathcal T:\ F(t)\land c(t)=w.
+\]
+\end{theorem}
+\begin{proof}
+First, a length-consistent prefix has an accepted suffix of length $n$ if and only if a feasible object's code extends the prefix. In one direction concatenate the suffix; in the other use the suffix witnessing the prefix relation. Common code length gives the required suffix length, and the alphabet condition is inherited from the complete code. An off-depth call cannot concatenate to an accepted code. These steps are \lean{hasCompletion_iff_code_prefix} and \lean{codePossible_oracle_of_constraints}.
+
+Induct on $n$ in the recursion for $E_n(p)$. At depth zero a surviving prefix is itself accepted. At positive depth, split an accepted suffix into its first symbol and tail. The decision contract retains precisely those prefixes having such a suffix, and the induction hypothesis handles the tail. Hence the returned suffixes are exactly the accepted suffixes of the specified length. Distinct first-symbol branches are disjoint: equality of two nonempty words forces equality of their first symbols. Finally, injectivity of $c$ makes the decoded object unique. The target \lean{species_code_enumeration} assembles these steps.
+\end{proof}
+
+For species trees take $\Sigma=\{0,1,2\}$, the complete rooted-triple code, $F(S)=\TC(G,S)$, and the displayed constraints $Q(p)$ with the length guard. Corollary~\ref{cor:extension} and the published GTC decision algorithm supply $D$. Thus Theorem~\ref{thm:codes} applies directly to the actual model.
+
+\paragraph{Delay and space.}
+Every retained prefix has an output below it. Between two consecutive outputs, depth-first search climbs at most $d$ levels and descends at most $d$ levels, testing at most three children per level. It therefore makes $O(d+1)$ GTC calls per gap, including initialization and termination. Each call has at most $n+3d$ gene leaves. With the published cubic oracle, the binary-enumeration delay is
+\[
+ O\bigl((d+1)(N+d)^3+\operatorname{BUILD}(s,d)\bigr).
+\]
+The displayed expression is a conservative bound, not an optimized implementation claim. The stack, current code, enlarged gene tree and one oracle workspace have polynomial size. Since $d=O(s^3)$ and $s\le N$, both delay and space are polynomial in the original input.
+
+\section{All unresolved trees, exactly once}\label{sec:all}
+Represent a rooted species topology $U$ by its nontrivial proper clusters $\cl(U)$. Root and singleton clusters are implicit. Refinement is set inclusion of these hierarchies. Every hierarchy has a binary refinement, and every subset of a binary hierarchy is again a hierarchy, obtained by contracting the corresponding internal edges. A binary hierarchy has at most $s-2$ represented clusters.
+
+Let $\bin$ be the finite family of binary hierarchies on $X$, ordered by an injective integer encoding of their lexicographic complete-triple codes. Define $b$ to \emph{own} $h$, written $\Own(b,h)$, when
+\[
+ b\in\bin,\qquad h\subseteq b,\qquad
+ \code(b)\le\code(c)\quad
+ \text{for every }c\in\bin\text{ with }h\subseteq c.
+\]
+Every hierarchy has exactly one owner $C(h)$, because its finite nonempty set of binary refinements has a unique least code.
+
+The owner can be computed without enumerating the binary refinements. Start with all triples displayed by $h$. Process the same $d$ coordinates in order, choosing the first resolution whose addition leaves the current triple set compatible according to BUILD. At each step at least one choice extends to a binary refinement. The first compatible choice is the least possible next symbol among such refinements. Induction on the coordinates therefore yields their lexicographically first complete code. There are at most $3d$ compatibility tests, each on $O(s^3)$ triples. BUILD then reconstructs $C(h)$.
+
+\begin{lemma}[Stability of ownership]\label{lem:interval}
+For any finite family $\bin$, integer code, and finite sets $b,h,k$, if $\Own(b,h)$ and $h\subseteq k\subseteq b$, then $\Own(b,k)$.
+\end{lemma}
+\begin{proof}
+The candidate $b$ still contains $k$. Every candidate containing $k$ also contains $h$, so minimality of $b$ for $h$ implies minimality for $k$. This is \lean{owner_interval}. In particular $C(k)=C(h)$ throughout the interval $h\subseteq k\subseteq C(h)$ when codes are injective.
+\end{proof}
+
+Fix an owner $b$. For a deletion set $D$, put
+\[
+ \Good_b(D)\quad\Longleftrightarrow\quad
+ D\subseteq b,\quad F(b\setminus D),\quad\Own(b,b\setminus D),
+\]
+where $F$ is the time-consistency predicate. It is evaluated by the fixed-species auxiliary criterion and the owner computation above.
+
+\begin{lemma}[Hereditary deletion predicate]\label{lem:down}
+Suppose $F$ is upward closed inside $b$: if $h\subseteq k\subseteq b$ and $F(h)$, then $F(k)$. If $\Good_b(D)$ and $E\subseteq D$, then $\Good_b(E)$.
+\end{lemma}
+\begin{proof}
+We have $b\setminus D\subseteq b\setminus E\subseteq b$. Upward closure gives feasibility of $b\setminus E$, and Lemma~\ref{lem:interval} preserves its owner. Also $E\subseteq b$. These are exactly the three parts of $\Good_b(E)$. This is \lean{goodDeletion_downward}. For time consistency the required closure is the published refinement lemma.
+\end{proof}
+
+Order the clusters of $b$ and recursively decide whether to delete each. An exclusion branch keeps the current deletion set. Explore an inclusion branch only if its enlarged deletion set is good. The current set has a valid completion exactly when it is good: it can be completed by deleting nothing further, and every good extension has a good subset by Lemma~\ref{lem:down}. This equivalence is also recorded as \lean{deletion_extension_iff}.
+
+Every feasible binary $b$ owns itself, because a binary hierarchy has no proper binary refinement. Thus the empty deletion set is good. The inner search emits at least $b$, and every retained prefix has an output below it.
+
+\begin{theorem}[Complete and unique owned cover]\label{thm:cover}
+Let $\bin$ be a finite family of finite sets with an injective integer code. Let $h$ have an extension in $\bin$. Suppose $F$ is upward closed inside each member of $\bin$. Then $F(h)$ holds if and only if there is a unique ordered pair $(b,D)$ satisfying
+\[
+ F(b),\qquad \Good_b(D),\qquad b\setminus D=h.
+\]
+\end{theorem}
+\begin{proof}
+If $F(h)$, choose the least-code extension $b$ of $h$ and put $D=b\setminus h$. Then $b\setminus D=h$, and all parts of $\Good_b(D)$ hold by construction. Upward closure implies $F(b)$, so this owner is among the binary outputs.
+
+Conversely, a good deletion has feasible remainder, so a pair with remainder $h$ implies $F(h)$. If two such pairs give the same $h$, both binary members own $h$. Their codes are mutually no larger than one another, hence equal; injectivity makes the owners equal. Within a fixed $b$, the map $D\mapsto b\setminus D$ is injective for $D\subseteq b$, so the deletion sets also coincide. This is \lean{hierarchy_enumeration}.
+\end{proof}
+
+Apply Theorem~\ref{thm:cover} to species hierarchies and execute the inner search after each binary output of Section~\ref{sec:binary}. Every feasible unresolved tree appears in its unique owner's search, and no tree appears twice. The search neither stores nor scans earlier outputs.
+
+\paragraph{Delay for all topologies.}
+The inner search has depth at most $s-2$ and branching factor two. Every retained prefix has an output, so it makes $O(s+1)$ predicate tests per gap. A predicate test consists of fixed-tree time-consistency testing and canonical refinement by at most $3d$ BUILD calls. All are polynomial. Across owners, add the delay of the binary enumerator; every feasible binary owner itself produces an inner output, so a long sequence of silent owners cannot occur. In terms of costs of the cited subroutines, a uniform delay bound is
+\[
+ O\!\left((d+1)C_{\rm GTC}(N+6d)
+ +(s+1)\bigl(C_{\rm TC}(N,s)+(d+1)C_{\rm BUILD}(s,O(s^3))\bigr)\right).
+\]
+The costs include constructing the constraint sets and returning one topology. Both nested stacks and one canonical-refinement workspace are polynomial. This establishes the claimed polynomial delay and polynomial space for all rooted topologies in the original model.
+
+\section{Implementation, checks and formal scope}\label{sec:formal}
+The package includes a dependency-free Python reference implementation. \lean{checks/triple_code.py} follows the complete-code algorithm in Section~\ref{sec:binary}; \lean{checks/solver.py} implements informative triples, (A1)--(A4), the published good-split GTC method, BUILD, canonical ownership and contraction search. Its GTC oracle deliberately recomputes auxiliary structures. The cubic bound above credits the published optimized oracle, not this prototype's running time. Naive recomputation remains polynomial.
+
+A separate leaf-insertion prototype in \lean{solver.py} visits prefixes of a fixed taxon order. Each binary prefix has a defining triple set of linear size, obtained by taking child representatives at every nonroot internal vertex and an outgroup in its sibling. This reduces gadget growth and can improve practical throughput. The manuscript's primary algorithm and numbered formal enumeration statement use the complete code. No Lean refinement theorem for the leaf-insertion implementation is claimed.
+
+The independent checker constructs all small rooted topologies by set partitions, separately from the search. It also enumerates literal gene-to-species vertex/edge reconciliation maps and checks temporal inequalities, independently of the auxiliary criterion. The committed checks cover 143 gene instances, 2,518 literal-mapping comparisons, 9,456 gadget-semantic comparisons, 468 canonical-interval checks and an unconstrained five-taxon case with 236 rooted topologies. The complete-code implementation agrees with the separate insertion implementation on 79 test instances, including an infeasible case, with 330 binary and 543 total outputs and no duplicates. These finite results corroborate the general proof; they do not replace it.
+
+The pinned Lean build and default-kernel Comparator passed for all eight targets. The library and Solution use only standard axioms. The Challenge contains the intentional proof placeholders. NanoDa replay remains pending.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.20\linewidth}p{0.73\linewidth}@{}}
+\toprule
+Result & Lean target, under namespace \lean{TimeConsistentEnumeration}\\
+\midrule
+Theorem~\ref{thm:conditioning} & \lean{EventGraph.actual_conditioning}\\
+Corollary~\ref{cor:many} & \lean{EventGraph.many_conditioning}\\
+Corollary~\ref{cor:extension} & \lean{EventGraph.extension_iff}\\
+Theorem~\ref{thm:codes} & \lean{species_code_enumeration}\\
+Lemma~\ref{lem:interval} & \lean{owner_interval}\\
+Lemma~\ref{lem:down} & \lean{goodDeletion_downward}\\
+Theorem~\ref{thm:cover} & \lean{hierarchy_enumeration}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The corresponding definitions are standalone in \lean{Defs.lean} and \lean{EventDefs.lean}. The graph formalization computes the new event signature and auxiliary relation explicitly, proves preservation of cycle existence after removing isolated copies, and derives the four species inequalities from the LCA axioms. \lean{CodeBridge.lean} connects ordinary displayed-constraint decision contracts to accepted suffixes, including off-depth calls. \lean{Enumeration.lean} proves exact pruning semantics and branch disjointness. \lean{Ownership.lean} proves existence, stability, heredity and uniqueness of ownership; \lean{Main.lean} assembles the code and hierarchy statements.
+
+The published reconciliation, refinement, GTC and BUILD theorems are identified background contracts. Rooted-tree encodings and the Python programs are not claimed to be extracted from Lean. The delay accounting, the polynomial construction of the canonical owner, and source-model observability preservation are explicit mathematical arguments above; they are not presented as a Lean complexity theorem or a formally verified implementation. Every numbered result has the exact algebraic scope of the target shown in the table.
+
+\section{Consequences and boundaries}
+The construction answers the enumeration request for all topologies, not only for binary outputs. It also gives a polynomial-time test for whether there is a second feasible topology: run the enumerator until a second output or termination. More generally the first $k$ outputs require polynomial time per output and polynomial workspace, with no dependence on the total number of answers.
+
+The method does not settle counting, uniform sampling, or polynomial-delay enumeration restricted to least-resolved trees. Filtering the full output for least-resolved trees could leave long gaps, so no such delay guarantee follows. Minimizing the number of internal species vertices is likewise a separate objective. The ownership principle applies more broadly whenever feasible rooted hierarchies are closed under refinement, binary feasibility admits positive-triple extension queries, and canonical binary refinements are computable in polynomial time.
+
+\paragraph{Research status and attribution.}
+This research draft was developed under the author's direction using OpenAI Codex agents. All eight Lean targets passed the pinned build and default-kernel Comparator. The library and Solution axiom audit checked 339 declarations. NanoDa replay, specialist human review and final bibliographic priority confirmation remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{LH}
+M.~Lafond and M.~Hellmuth,
+\emph{Reconstruction of time-consistent species trees},
+Algorithms for Molecular Biology \textbf{15}, 16 (2020).
+\doi{10.1186/s13015-020-00175-0}.
+
+\bibitem{HR}
+M.~Hernandez-Rosales, M.~Hellmuth, N.~Wieseke, K.~T.~Huber, V.~Moulton and P.~F.~Stadler,
+\emph{From event-labeled gene trees to species trees},
+BMC Bioinformatics \textbf{13} (Suppl 19), S6 (2012), Theorem~9.
+\doi{10.1186/1471-2105-13-S19-S6}.
+
+\bibitem{NW}
+M.~P.~Ng and N.~C.~Wormald,
+\emph{Reconstruction of rooted trees from subtrees},
+Discrete Applied Mathematics \textbf{69}, 19--31 (1996).
+\doi{10.1016/0166-218X(95)00074-2}.
+
+\bibitem{AHO}
+A.~V.~Aho, Y.~Sagiv, T.~G.~Szymanski and J.~D.~Ullman,
+\emph{Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions},
+SIAM Journal on Computing \textbf{10}(3), 405--421 (1981).
+\doi{10.1137/0210030}.
+\end{thebibliography}
+\end{document}

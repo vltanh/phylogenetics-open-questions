@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\supp}{\operatorname{supp}}
+\title{Leaf-budget triplet optimization on compatible inputs\\
+is densest subhypergraph selection}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026\\\small Catalogue question \texttt{jansson2023.4}: \textbf{Partial}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Jansson, Mampentzidis and Sandhya ask for a tree on a prescribed number of
+leaves that displays as many input rooted triplets as possible. We characterize
+the entire compatible-input case: for every retained taxon set, its optimum is
+exactly the weight of input triplets supported on that set. Conversely, every
+nonnegative weighted 3-uniform hypergraph is realized by distinct triplets
+displayed by one explicitly supplied caterpillar. These transformations preserve
+each subset's value, the leaf budget, and approximation guarantees. The
+compatible-input problem is therefore exactly weighted densest
+$k$-subhypergraph selection. A more restrictive common-outgroup construction is
+exactly densest $k$-subgraph, with budget $k+1$, even with a height-two
+compatibility witness. Consequently the decision problem is NP-complete and
+W[1]-hard in the leaf budget. These are scoped reductions, not a new solution
+to densest-subgraph approximation or to unrestricted triplet optimization.
+The finite mathematical statements have complete, source-reviewed Lean drafts;
+Lean compilation and kernel checking have not been performed.
+\end{abstract}
+
+\section{Problem, scope, and prior work}
+
+Write $ab\mid c$ for the rooted triplet with cherry $\{a,b\}$ and outgroup $c$.
+Its support is $\{a,b,c\}$. Let $X$ be a finite taxon set, let $R$ be a finite
+collection of proper triplets on $X$, and let $w_r\geq0$ be rational weights.
+For $1\leq k\leq |X|$, define
+\[
+ \OPT_k(R)=
+ \max_{\substack{S\subseteq X,\ |S|=k\\T\ {\rm a\ rooted\ tree\ on}\ S}}
+       \sum_{\substack{r\in R\\T\ {\rm displays}\ r}} w_r .
+\]
+The source question is the unweighted set version, posed in
+Section 6 of \cite{JMS}. Our indexed weighted formulation includes this
+version. Repeated observations may be merged by adding their weights.
+No bound is imposed on the number of internal vertices.
+
+A compatible input has a tree $T_0$ on $X$ displaying every triplet in $R$.
+Such a witness can be supplied or found by classical BUILD \cite{Aho}.
+We use the standard finite hierarchy representation of rooted trees:
+the nonempty clusters include $X$ and every singleton, and any two clusters
+are nested or disjoint. A triplet $ab\mid c$ on the leaf set is displayed
+exactly when some cluster contains $a,b$ and excludes $c$. This representation
+is also the definition of a tree in the Lean draft; the usual graph/hierarchy
+correspondence is background.
+
+The densest $k$-subhypergraph problem chooses $k$ vertices maximizing the
+weight of hyperedges contained in them. Its 3-uniform version was studied by
+Chlamt\'a\v{c} et al.\ \cite{CDKKR}. The graph case is densest $k$-subgraph
+\cite{BGLMP}. We do not claim these problems, their algorithms, or their
+hardness results as new. Our contribution is the exact correspondence with
+the leaf-budget question, including a supplied simple compatibility witness
+and recovery of feasible solutions in both directions.
+
+The repository audit covered the 77 theoretical questions in the supertree
+family, every fetched branch, and 286 pull requests. Existing work on
+$q$-MAXRTC bounds the number of \emph{internal vertices}; this note instead
+bounds the number of \emph{retained taxa}. No prior approach to this exact
+catalogue question was found. The literature search included the original
+2019/2023 source, its MAXRTC references, and densest-subhypergraph work.
+The absence of a located result is not a publication-priority certification.
+
+\section{Exact objective on every retained subset}
+
+Define the induced-support weight
+\[
+ M_R(S)=\sum_{r\in R}w_r\,{\bf1}\{\supp(r)\subseteq S\}.
+\]
+
+\begin{lemma}[Restriction]\label{lem:restriction}
+Let $H$ be a tree hierarchy on $X$ and let $\varnothing\neq S\subseteq X$.
+Then
+\[
+ H|S=\{C\cap S:C\in H,\ C\cap S\neq\varnothing\}
+\]
+is a tree hierarchy on $S$. For every proper triplet $r$,
+$H|S$ displays $r$ if and only if $\supp(r)\subseteq S$ and $H$ displays $r$.
+\end{lemma}
+\begin{proof}
+Intersections remain nested or disjoint. The intersection of $X$ with $S$
+is $S$, and the original singleton for each element of $S$ survives.
+If a witnessing cluster contains the ingroup pair and excludes the outgroup,
+its intersection retains these properties. Conversely a witnessing
+intersection comes from an original cluster; because the outgroup belongs
+to $S$, its exclusion from the intersection implies exclusion from the
+original cluster.
+\end{proof}
+
+\begin{theorem}[Compatible-input identity]\label{thm:identity}
+Suppose $T_0$ displays every triplet of $R$. For every nonempty $S\subseteq X$,
+\[
+ \max_{T\ {\rm on}\ S}\sum_{r:T\ {\rm displays}\ r}w_r=M_R(S),
+\]
+and $T_0|S$ attains this value. In particular,
+\[
+ \OPT_k(R)=\max_{\substack{S\subseteq X\\|S|=k}}M_R(S).
+\]
+Both an exact optimizer and any relative approximation for the right-hand
+selection problem give a tree of exactly the same value by restriction.
+\end{theorem}
+\begin{proof}
+A tree on $S$ cannot display a triplet using a missing taxon. Nonnegativity
+therefore bounds every tree's score by $M_R(S)$. Lemma
+\ref{lem:restriction} shows that $T_0|S$ displays every input triplet whose
+support is contained in $S$, so the upper bound is attained. Maximizing
+over $k$-subsets proves the second identity. The construction preserves
+the selected set and its score, so it preserves relative approximation
+guarantees too.
+\end{proof}
+
+This is stronger than a one-way hardness reduction. The choices of topology
+and of taxa separate exactly on compatible input, but the taxon choice
+can still encode an unrestricted hypergraph problem.
+
+\section{Every 3-uniform hypergraph occurs}
+
+\begin{theorem}[Exact hypergraph correspondence]\label{thm:hypergraph}
+For any nonnegative weighted 3-uniform hypergraph on a linearly ordered
+vertex set $X$, replace each hyperedge $\{a,b,c\}$ with $a<b<c$ by
+the triplet $bc\mid a$, with the same weight. All resulting triplets are
+displayed by one explicitly supplied rooted caterpillar. For every
+$S\subseteq X$, their induced-support weight is exactly the hyperedge weight
+contained in $S$. The transformation preserves $|X|$, $k$, the number of
+hyperedges, and all weights; distinct hyperedges give distinct triplets.
+
+Conversely, replacing compatible triplets by their supports, adding weights
+when supports repeat, preserves every $k$-subset's optimal score. Thus
+compatible leaf-budget triplet optimization and weighted 3-uniform densest
+$k$-subhypergraph have polynomial transformations in both directions that
+preserve optimum values and approximation factors.
+\end{theorem}
+\begin{proof}
+Use the hierarchy containing $X$, every singleton, and every nonempty suffix
+$\{x\in X:j\leq x\}$ for $j\in X$. Suffixes are nested, so this is a tree;
+its proper nonsingleton clusters form a chain, giving a caterpillar.
+For $a<b<c$, the suffix starting at $b$ contains $b,c$ and excludes $a$.
+The support of $bc\mid a$ is precisely $\{a,b,c\}$, proving the subset-by-subset
+identity. Distinct supports imply distinct triplets. The converse follows
+from Theorem \ref{thm:identity}. Sorting the labels in each hyperedge and
+forming the suffix tree are polynomial operations; no optimization is
+performed in either transformation.
+\end{proof}
+
+The statement covers arbitrary taxon counts and arbitrary leaf budgets.
+The compatible inputs can be sparse subsets of a tree's displayed triplets;
+requiring \emph{all} displayed triplets would be a different restriction.
+For the original convention $X=\bigcup_{r\in R}\supp(r)$, take hypergraphs
+without isolated vertices. Isolated vertices in an explicitly supplied
+ambient universe are harmless: if fewer than $k$ active vertices remain,
+all hyperedges can be retained; otherwise an optimum can avoid isolated
+vertices.
+
+As a credited consequence, the published 3-uniform approximation algorithm
+of \cite{CDKKR} gives its $O(n^{\,4(4-\sqrt3)/13+\varepsilon})$ guarantee for
+the unweighted compatible-input problem. This cites an available bound,
+not a claim that it is the best current bound. Future improvements in
+either problem transfer with the same factor.
+
+\section{Hardness with a common outgroup}
+
+\begin{theorem}[Graph reduction]\label{thm:graph}
+Let $G=(V,E)$ be a simple graph with nonnegative edge weights and introduce
+a new taxon $z$. Form
+\[
+ R_G=\{uv\mid z:\{u,v\}\in E\}.
+\]
+Every input triplet is displayed by the height-two tree whose root children
+are $z$ and a star on $V$. For $1\leq k\leq |V|$,
+\[
+ \OPT_{k+1}(R_G)=
+ \max_{\substack{A\subseteq V\\|A|=k}}\sum_{e\in E,\ e\subseteq A}w_e.
+\]
+For every positive threshold $b$, a tree on $k+1$ taxa with score at least
+$b$ exists if and only if a $k$-vertex induced subgraph of weight at least
+$b$ exists. A positive-score solution necessarily contains $z$ and
+recovers a graph solution by deleting it.
+\end{theorem}
+\begin{proof}
+The displayed compatibility witness contains the cluster $V$. On a set
+$S=A\cup\{z\}$, the induced-support weight is exactly the graph weight on
+$A$. On a set omitting $z$ the score is zero. Apply Theorem
+\ref{thm:identity}. Both maxima are nonnegative and the feasible graph
+sets are nonempty, so the equality also covers an optimum of zero.
+For $b>0$, a feasible positive-score tree must contain $z$, leaving
+exactly $k$ graph vertices. The witness restricted to any such choice
+gives the reverse construction.
+\end{proof}
+
+\paragraph{Complexity consequences.}
+The decision problem is in NP: a binary refinement on at most $|X|$ leaves
+is a polynomial certificate and all triplets can be checked directly.
+The graph reduction is polynomial and increases the budget by one.
+For unit weights, a $k$-vertex graph has $\binom{k}{2}$ edges precisely when
+it is a $k$-clique. Classical CLIQUE hardness, and its W[1]-completeness
+(equivalently that of INDEPENDENT SET under graph complementation
+\cite{DF}), therefore yield NP-completeness and W[1]-hardness in the
+retained-leaf budget. These consequences already hold for common-outgroup
+triplets with the supplied height-two witness, and with no isolated source
+vertices after preprocessing. The cases $k<2$ are trivial and are unnecessary
+for the hardness reduction.
+
+No constant-factor inapproximability under $P\neq NP$ is asserted.
+For any positive relative approximation guarantee on positive-optimum
+instances, deleting $z$ preserves the guarantee in the graph reduction.
+If the optimum is zero, any $k$ vertices are optimal. Existing densest-graph
+hardness and approximation assumptions consequently transfer with their
+original hypotheses.
+
+\section{Implementation and formal scope}
+
+The reference solver first runs BUILD and then enumerates all $k$-subsets.
+It maximizes the rational number $M_R(S)$ and prunes the BUILD witness to
+the selected set. This is an exact exponential reference implementation;
+the reduction also permits any external densest-subhypergraph solver to be
+used instead. Incompatible inputs are rejected explicitly.
+
+The Lean development uses actual finite cluster families, not an oracle
+assumed to satisfy the target identity. It proves restriction validity and
+display equivalence, the nonnegative score upper bound, equality on a
+restricted compatibility witness, exact threshold equivalence, the
+caterpillar realization, and the common-outgroup construction and extraction.
+The following table describes the principal correspondence.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.65\linewidth}@{}}
+\toprule
+Manuscript result & Lean declarations in \texttt{LeafBudget}\\
+\midrule
+Lemma \ref{lem:restriction} &
+\texttt{restriction\_tree}, \texttt{restriction\_display}\\
+Theorem \ref{thm:identity} &
+\texttt{score\_le\_mass}, \texttt{compatible\_restriction\_score},
+\texttt{compatible\_budget\_threshold}, \texttt{compatible\_optimizer}\\
+Theorem \ref{thm:hypergraph}, finite construction &
+\texttt{caterpillar\_tree}, \texttt{hypergraph\_realization},
+\texttt{oriented\_support}, \texttt{orientation\_mass},
+\texttt{support\_unique}\\
+Theorem \ref{thm:graph}, finite reduction &
+\texttt{outgroup\_compatible}, \texttt{outgroup\_mass},
+\texttt{absent\_outgroup\_zero}, \texttt{lift\_unlift},
+\texttt{unlift\_card}, \texttt{outgroup\_positive\_threshold}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Complexity classes, the classical source hardness theorems, BUILD, the
+graph/hierarchy representation theorem, and machine-level runtime accounting
+are cited background or ordinary paper-level consequences. They are not
+added as Lean axioms. The finite threshold reductions are the formal targets;
+the code does not claim an end-to-end kernel-verified NP-completeness theorem.
+The independent Palomar Challenge repeats the definitions and target
+statements; its intentional placeholders are absent from the Solution.
+Lean is uncompiled, and no kernel, Comparator, NanoDa, external submission,
+or human peer-review acceptance is claimed.
+
+Independent checks enumerated all 20 hypergraph instances through four taxa
+and 258 retained-subset optima, checked 5,404 graph/budget cases, and verified
+150 rationally weighted instances with 818 restriction comparisons. Literal
+ancestor-path comparisons were used independently of the solver's cluster
+test. The binary-tree generator yields all 1,070 labelled binary rooted trees
+through six taxa. These checks detect errors but do not establish the
+unbounded theorem.
+
+\paragraph{Remaining work and status.}
+The compatible-input characterization and the common-outgroup hardness
+reduction are claimed mathematical results in this draft. The overall
+catalogue question is \textbf{Partial}: the note does not determine optimal
+approximation ratios, give a new scalable general solver, or characterize
+arbitrary incompatible inputs. Those directions inherit substantive
+obstacles from densest-subgraph optimization. Kernel verification and
+specialist novelty review remain pending.
+
+\begin{thebibliography}{9}\small
+\bibitem{JMS} J. Jansson, K. Mampentzidis and T. P. Sandhya.
+Building a small and informative phylogenetic supertree.
+\emph{Information and Computation} 294 (2023), 105082.
+\href{https://doi.org/10.1016/j.ic.2023.105082}{doi:10.1016/j.ic.2023.105082}.
+Preliminary version: WABI 2019.
+\bibitem{Aho} A. V. Aho, Y. Sagiv, T. G. Szymanski and J. D. Ullman.
+Inferring a tree from lowest common ancestors with an application to the
+optimization of relational expressions.
+\emph{SIAM Journal on Computing} 10 (1981), 405--421.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\bibitem{CDKKR} E. Chlamt\'a\v{c}, M. Dinitz, C. Konrad, G. Kortsarz and G. Rabanca.
+The densest $k$-subhypergraph problem.
+\emph{SIAM Journal on Discrete Mathematics} 32 (2018), 1458--1477.
+\href{https://doi.org/10.1137/16M1096402}{doi:10.1137/16M1096402}.
+Open conference version:
+\href{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2016.6}{APPROX/RANDOM 2016, 6}.
+\bibitem{BGLMP} N. Bourgeois, A. Giannakos, G. Lucarelli, I. Milis and V. Th. Paschos.
+Exact and superpolynomial approximation algorithms for the densest
+$k$-subgraph problem.
+\emph{European Journal of Operational Research} 262 (2017), 894--903.
+\href{https://doi.org/10.1016/j.ejor.2017.04.034}{doi:10.1016/j.ejor.2017.04.034}.
+\bibitem{DF} R. G. Downey and M. R. Fellows.
+Fixed-parameter tractability and completeness II: On completeness for W[1].
+\emph{Theoretical Computer Science} 141 (1995), 109--131.
+\href{https://doi.org/10.1016/0304-3975(94)00097-3}{doi:10.1016/0304-3975(94)00097-3}.
+\end{thebibliography}
+\end{document}

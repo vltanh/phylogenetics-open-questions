@@ -1,0 +1,359 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\linespread{0.96}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Gh}{\star}
+\newcommand{\base}{\mathrm{M}}
+\newcommand{\leftm}{\mathrm{L}}
+\newcommand{\rightm}{\mathrm{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Pairs}{\mathcal P}
+\title{Independent pair memory in ghost-transparent affine alignment}
+\author{Research draft prepared for The-Anh Vu-Le}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+MACSE's discussion of insertion frameshifts identifies a concrete obstacle:
+a ghost codon is neither a residue nor an ordinary gap, so familiar local
+rules for gap openings do not directly apply. We study an explicit
+\emph{ghost-transparent} interpretation of this obstacle. A pair projection
+omits every column containing a ghost, as well as double-gap columns.
+For arbitrary nonnegative, pair-specific directional affine penalties, we
+characterize continuation equivalence exactly. Its number of classes is
+\(\prod_{e\in\Pairs}(1+\ind[a_e^L>0]+\ind[a_e^R>0])\), hence
+\(3^{\binom n2}\) when both opening increments are positive for every pair.
+Private columns independently write each pair's memory, destroying the
+ordered-partition coherence of ordinary alignment shapes. We give an exact
+profile-merging recurrence and an executable reference implementation.
+This is partial progress on catalogue question \texttt{macse.1}: the
+projection rule is specified here, and is not claimed equivalent to every
+FS+ interpretation in Hein's model or MACSE. Lean proof sources are
+reviewed drafts; compilation and kernel checking have not been performed.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+Ranwez et al.\ \cite{macse} model insertion frameshifts (FS+) approximately
+as deletion frameshifts (FS$-$) facing codon deletions. Their ``Model
+simplifications'' discussion explains why retaining inserted nucleotides
+using ghost codons complicates profile merging and gap-open accounting.
+It explicitly prefers an exact treatment. The original problem concerns
+coding sequences, interpretation of frameshifts, and a useful multiple
+alignment method. An exact finite-state construction alone does not settle
+all of those requirements.
+
+Exact affine sum-of-pairs alignment of two existing alignments was already
+proved NP-complete, and shape-based exact algorithms were developed by
+Kececioglu and Starrett\ \cite{ks,starrett}. Their shapes encode an ordered
+partition of the rows according to last residue positions. We use this
+established representation as a comparison, and do not claim the
+ordinary shape method, product-state dynamic programming, or profile
+alignment hardness as new results. MACSE v2\ \cite{macse2} improves the
+software and uses progressive alignment with two-cut refinement.
+
+The result here isolates a mathematical design choice. If ghosts suppress
+a pair's entire alignment column, they can suppress different pairs at
+different times. We prove the precise resulting memory requirement, even
+when some opening penalties vanish. This is a characterization for all
+row counts, lengths, and nonnegative integer directional penalties, with
+no finite-size restriction. The remaining source-model gap is material:
+the 2011 article does not itself specify this erasure rule as a complete
+multiple-codon scoring model. A full residue opposite a ghost, or a
+private-pair column, must not automatically be called a legal biological
+FS+ column. Substituting a partial codon for the abstract residue does
+not prove that correspondence.
+
+\section{A fully specified projection model}
+There are \(n\) labelled rows and
+\(\Pairs=\{(i,j):0\leq i<j<n\}\). A column assigns each row one of three
+shape symbols: a residue \(r\), a real gap \(-\), or a ghost \(\Gh\).
+Residues may carry labels used by additional, history-independent costs;
+the memory analysis depends only on their shapes.
+For each pair \(e=(i,j)\), omit a column if either cell is a ghost or both
+cells are real gaps. A surviving column has event
+\[
+(r,r)\mapsto\base,\qquad (r,-)\mapsto\leftm,\qquad
+(-,r)\mapsto\rightm.
+\]
+The pair remembers its last surviving event, initially \(\base\).
+For direction \(d\in\{L,R\}\), let opening increment \(a_e^d\) and extension
+cost \(b_e^d\) be nonnegative integers. Processing a surviving event \(d\)
+from memory \(s\) costs
+\[
+ b_e^d+a_e^d\ind[s\ne d];
+\]
+a match event resets memory to \(\base\) and adds no gap cost. A transparent
+column changes neither memory nor gap cost. Thus a nonempty projected
+gap run of length \(t\) costs \(a_e^d+t b_e^d\).
+Let \(C(s,H)\) be the sum of these pair costs for a suffix history \(H\),
+starting from state vector \(s\). Independent column-local substitution
+or annotated-event costs can be added; they do not change continuation
+equivalence because they are identical for the same suffix.
+
+\begin{theorem}[Projection and composition]\label{th:projection}
+The column-by-column state algorithm computes exactly the sum of affine
+costs of the pair projections. For histories \(H,K\), its state and score
+satisfy
+\[
+ T(s,HK)=T(T(s,H),K),\qquad
+ C(s,HK)=C(s,H)+C(T(s,H),K).
+\]
+\end{theorem}
+\begin{proof}
+For one pair, a transparent event has zero cost and leaves the state
+unchanged, so deleting it leaves the recursion unchanged. The remaining
+recursion charges one extension per surviving gap event and an opening
+exactly when the preceding surviving event differs. Induction on the
+history proves this equality with the projected score. Summing the
+pair recursions gives the stated algorithm. Induction on \(H\) gives the
+two concatenation identities. These are \texttt{scalar\_erasure},
+\texttt{score\_projection}, \texttt{run\_append}, and
+\texttt{score\_append} in the Lean draft.
+\end{proof}
+
+\section{Exact continuation classes}
+Define the canonical state of a pair by retaining \(L\) when
+\(a_e^L>0\), retaining \(R\) when \(a_e^R>0\), and replacing any other
+state by \(M\). In particular, a zero-opening direction is merged with
+\(M\), regardless of its extension cost. Write \(\kappa(s)\) for the
+coordinatewise canonicalization.
+
+\begin{theorem}[Complete memory classification]\label{th:main}
+For any two state vectors \(s,t\),
+\[
+ \bigl[C(s,H)=C(t,H)\text{ for every suffix }H\bigr]
+ \quad\Longleftrightarrow\quad \kappa(s)=\kappa(t).
+\]
+Every state vector is realized by a finite history, even from an arbitrary
+starting state. Consequently the exact minimum cardinality of a memory
+sufficient for all future incremental gap scores is
+\begin{equation}\label{eq:count}
+ R=\prod_{e\in\Pairs}
+ \left(1+\ind[a_e^L>0]+\ind[a_e^R>0]\right).
+\end{equation}
+If both directional openings are positive on every pair, this is
+\(3^{n(n-1)/2}\). If exactly one direction is positive on every pair,
+it is \(2^{n(n-1)/2}\); if all openings vanish, it is one.
+\end{theorem}
+\begin{proof}
+For a selected pair \(e=(i,j)\), place ghosts in every other row.
+Placing \((r,r)\), \((r,-)\), or \((-,r)\) in rows \(i,j\) writes
+\(M,L,R\), respectively, to \(e\). Every different pair contains at
+least one ghost and is unchanged. One private column per pair therefore
+writes any prescribed state vector.
+
+If an opening increment in direction \(d\) is zero, entering an event
+\(d\) has no old-state-dependent cost. Entering any other surviving
+event treats old state \(d\) and old state \(M\) identically, after which
+the new states coincide. Thus canonicalization preserves every future
+score. Formally it preserves each next-column charge and commutes with
+state updates after canonicalization; induction gives the forward
+sufficiency assertion.
+
+Conversely, use a private \(L\) suffix and a private \(R\) suffix for
+one pair. Their costs are
+\(b_e^L+a_e^L\ind[s_e\ne L]\) and
+\(b_e^R+a_e^R\ind[s_e\ne R]\).
+Equality of both probe costs for two entering states identifies whether
+each state is \(L\) whenever \(a_e^L>0\), and whether it is \(R\)
+whenever \(a_e^R>0\). These are exactly the canonical states.
+Hence differing canonical vectors are distinguished by a one-column
+suffix acting on a single pair.
+
+Any sufficient memory must assign different memory values to histories
+that produce different canonical vectors; otherwise their distinguishing
+suffix would require two different incremental costs from the same
+memory. Private programming realizes all these histories. The
+coordinatewise canonical vector is itself sufficient, attaining the
+product bound. Finally \(|\Pairs|=n(n-1)/2\), obtained by summing the
+possible smaller indices for each larger index.
+\end{proof}
+
+This is a statement about \emph{continuation memory}. It does not impose a
+running-time lower bound on every alignment algorithm. In particular,
+we have not proved that all these states occur at one fixed cell of one
+fixed profile-pair alignment problem. An accumulated output cost can be
+kept separately; it is the future increment that the memory must
+predict. Encoding an unrestricted history in an unbounded auxiliary
+integer would simply move the memory outside this finite-state model.
+
+\section{What ghosts change}
+The next result records the established ordinary-shape boundary in the
+same definitions, making the comparison exact.
+
+\begin{theorem}[Ordinary histories and timestamps]\label{th:ordinary}
+A state vector is realized by a history containing no ghosts if and only
+if there are nonnegative integer timestamps \(\tau_1,\ldots,\tau_n\)
+such that pair \((i,j)\) has state \(M,L,R\) according as
+\(\tau_i=\tau_j\), \(\tau_i>\tau_j\), or \(\tau_i<\tau_j\).
+In particular, an ordinary history cannot have
+\(s_{ij}=L,s_{jk}=L,s_{ik}=R\) for \(i<j<k\).
+\end{theorem}
+\begin{proof}
+Use zero for a row with no residue and otherwise record the column of
+its last residue. In a new ordinary column, rows with residues receive
+the same fresh timestamp and other rows keep their old values. If both
+members of a pair are updated its state becomes \(M\); if only one is
+updated it becomes the corresponding gap direction; if neither is
+updated the double gap is erased. This proves the invariant by
+induction. Conversely, at each positive integer time place residues in
+exactly the rows assigned that time and gaps in the other rows. A row
+assigned time zero never receives a residue. This realizes the desired
+comparison vector. Any empty scheduling columns are inert. The asserted
+three-cycle would require \(\tau_i>\tau_j>\tau_k>\tau_i\).
+\end{proof}
+
+Timestamp comparison is precisely an ordered partition, the classical
+shape representation of \cite{ks,starrett}. The private writes of
+Theorem~\ref{th:main} can instead realize every orientation, including
+that three-cycle. Thus the obstruction is loss of coherence between pair
+histories, not merely one extra alphabet symbol. For three rows the
+ordinary shape count is 13 and the ghost-state count is 27; for four
+rows they are 75 and 729. These small counts are also checked by exact
+state exploration; no new formula for ordered partitions is claimed.
+
+\begin{theorem}[A finite window does not suffice]\label{th:window}
+Suppose \(a_e^L>0\) for a pair \(e\). For every \(k\), there are two
+histories of length \(k+1\) with identical final \(k\) columns whose
+incremental costs for the same next column differ.
+\end{theorem}
+\begin{proof}
+The first column privately writes \(M\) or \(L\) to \(e\). Append the
+same \(k\) columns that are transparent to \(e\). A private \(L\) probe
+then costs \(b_e^L+a_e^L\) or \(b_e^L\). The padding may contain a
+residue in the second row of \(e\) and a ghost in its first row, so no
+completely empty column is required. This is a supporting consequence,
+not a claim that every form of finite-window obstruction is new.
+\end{proof}
+
+\section{An exact profile-merging algorithm}
+Fix profiles \(A=(A_1,\ldots,A_m)\) on \(p\) rows and
+\(B=(B_1,\ldots,B_\ell)\) on \(q\) rows. Existing columns, including
+their ghosts, remain in order. A merge takes a next column from \(A\)
+with real gaps in all \(B\) rows, a next column from \(B\) with real gaps
+in all \(A\) rows, or both next columns together. This is an exact
+optimization over these interleavings, not a rule for discovering
+biological ghost annotations.
+
+For an output move \(x\), let \(c(s,x)\) be its affine gap charge plus
+any specified nonnegative, column-local substitution or annotated-event
+cost. Let \(U(s,x)\) be its updated state. Define a suffix recurrence
+\[
+ F(i,j,s)=\min_{x\text{ allowed next move}}
+ \{c(s,x)+F(i+\Delta_i(x),j+\Delta_j(x),U(s,x))\},
+ \qquad F(m,\ell,s)=0.
+\]
+There are at most three moves. Canonicalize \(U(s,x)\) before looking up
+a memoized state. A traceback stores one minimizing choice.
+
+\begin{theorem}[Exact profile optimization]\label{th:merge}
+The recurrence attains the minimum score over all literal merges of the
+two fixed profiles. Replacing the entering state by any continuation-
+equivalent state leaves this minimum unchanged. For a pair of rows from
+one input profile, the projected surviving event list is unchanged by
+merging. Therefore its cost is a fixed contribution, and only
+cross-profile gap memories are needed for optimization. Their number
+is the product in \eqref{eq:count} over cross pairs; with positive
+openings in both directions it is \(3^{pq}\).
+\end{theorem}
+\begin{proof}
+Any nonempty merge begins with exactly one of the three specified move
+types. Its suffix is a merge of the corresponding shorter profiles.
+Induction on the sum of remaining lengths proves that the recurrence
+is no larger than the score of any merge. Choose a minimizing first
+move and apply the same induction to its suffix to obtain an attaining
+traceback. This proves both optimality and existence.
+
+The local extra costs do not depend on memory, and
+Theorem~\ref{th:main} makes the affine costs identical for every fixed
+suffix under canonical-equivalent entering states. Taking minima
+therefore preserves the equality. Within one profile, all inserted
+columns are double gaps for a pair of its rows; erasing them leaves
+exactly its original projected event list. All such costs are constant
+and may be evaluated once. The remaining \(pq\) pairs have the stated
+product of canonical choices. This is an upper bound for memoization,
+not a claim that every choice occurs at every profile coordinate.
+\end{proof}
+
+The direct implementation uses at most \((m+1)(\ell+1)R\) memoized
+entries and at most three outgoing transitions per entry, where \(R\)
+is the cross-pair product. Updating an explicit vector costs \(O(pq)\)
+operations, in addition to the local scoring cost. Thus the direct
+operation bound is \(O((m+1)(\ell+1)R(pq+C))\) if the local scorer costs
+\(O(C)\). The code retains traceback entries. These are elementary
+implementation bounds; machine-operation semantics and the refinement
+of the Python program into Lean have not been formalized. No large-
+profile speed claim is made.
+
+\section{Verification and remaining work}
+The reference implementation uses \texttt{-} for a real gap and
+\texttt{\textasciitilde} for a ghost, retains residue labels, and supports
+asymmetric openings and extensions. It stores only cross-pair canonical
+states and adds the constant internal scores. An independent checker
+materializes every induced pair alignment and counts its gap runs.
+Exact checks compare 2,324 profile instances with 23,436 enumerated
+merges, and cover 20,440 projected histories, 2,283 private programming
+instances, 1,728 cost/quotient assignments, and 101 finite-window
+examples. These finite checks test implementations and proof details;
+the unrestricted theorems are proved separately in the manuscript.
+
+The Lean draft defines the actual column projection, state recursion,
+private writes, canonical quotient, finite memory interface, timestamp
+histories, literal profile interleavings, and concrete minimum recurrence.
+The following map is the scope of the formal claim.
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.74\textwidth}}
+\toprule
+Paper result & Principal Lean targets (namespace \texttt{GhostMemory})\\
+\midrule
+Theorem 1 & \texttt{score\_projection}, \texttt{run\_append}, \texttt{score\_append}\\
+Theorem 2 & \texttt{run\_program}, \texttt{continuation\_iff}, \texttt{canonical\_card}, \texttt{memory\_card\_lower}, \texttt{positive\_card}\\
+Theorem 3 & \texttt{ordinary\_reachable\_iff}, \texttt{ordinary\_no\_strict\_cycle}\\
+Theorem 4 & \texttt{no\_fixed\_window}\\
+Theorem 5 & \texttt{profileMerge\_exact}, \texttt{bestMerge\_canonical}, \texttt{within\_left\_events}, \texttt{within\_right\_events}, \texttt{cross\_profile\_card}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+No Lean compilation, kernel validation, executed axiom audit, Comparator
+run, or NanoDa run was performed. The package contains an independent
+Challenge, matching Solution, pinned dependencies, formalization metadata,
+and a reproducible archive for subsequent Palomar validation. The work
+is AI-authored and internally source-reviewed, without a claimed human
+expert review or author endorsement.
+
+To return to the full \texttt{macse.1} question, the next step is a
+biologically faithful codon/event representation and a proof of which
+abstract ghost histories it permits. That representation must specify
+partial-codon pairing, preserved nucleotide payloads, FS+ versus FS$-$
+interpretations, and gap continuity. The theorem supplies a sharp test:
+if it permits independent private pair writes with positive openings,
+all three states per pair are necessary for unrestricted continuation
+scoring; if it forbids those writes, its additional coherence may permit
+a smaller memory. Proving and exploiting that coherence, together with
+large-profile performance, remains open here. The catalogue question is
+not marked solved.
+
+\begin{thebibliography}{9}
+\bibitem{macse} V. Ranwez, S. Harispe, F. Delsuc and E. J. P. Douzery.
+MACSE: Multiple Alignment of Coding SEquences Accounting for Frameshifts
+and Stop Codons. \emph{PLoS ONE} 6(9), e22594, 2011.
+\href{https://doi.org/10.1371/journal.pone.0022594}{doi:10.1371/journal.pone.0022594}.
+\bibitem{ks} J. Kececioglu and D. Starrett. Aligning Alignments Exactly.
+\emph{RECOMB 2004}, 85--96, 2004.
+\href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
+\bibitem{starrett} D. M. Starrett. \emph{Optimal Alignment of Multiple
+Sequence Alignments}. Ph.D. dissertation, University of Arizona, 2008.
+Chapter 5, Section 5.1.
+\url{https://www.cs.arizona.edu/~kece/papers/KS03.pdf}.
+\bibitem{macse2} V. Ranwez, E. J. P. Douzery, C. Cambon, N. Chantret and
+F. Delsuc. MACSE v2: Toolkit for the Alignment of Coding Sequences
+Accounting for Frameshifts and Stop Codons.
+\emph{Molecular Biology and Evolution} 35(10), 2582--2584, 2018.
+\href{https://doi.org/10.1093/molbev/msy159}{doi:10.1093/molbev/msy159}.
+\end{thebibliography}
+\end{document}

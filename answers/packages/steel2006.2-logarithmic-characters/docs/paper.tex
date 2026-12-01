@@ -1,0 +1,44 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\MP}{\mathrm{MP}}
+\begin{document}
+\title{A literature resolution of the logarithmic binary-character conjecture}
+\author{Research note: published resolution and finite counting lemmas}
+\date{November 30, 2026}
+\maketitle
+
+\section{Setting and a symmetry bound}\label{sec:symmetry}
+Let $T$ be an unrooted leaf-labelled binary tree on $n\geq4$ taxa, taken up to label-preserving isomorphism. An alignment of $k$ unordered unit-cost characters with at most $r\geq2$ states determines a row $a(x)\in[r]^k$ at each leaf $x$. Parsimony is the sum, over columns, of the minimum number of changed edges among extensions to internal vertices. Write $c(T)$ for the number of cherries (pairs of leaves adjacent to the same internal vertex). Cherries are disjoint for $n\geq4$.
+
+\begin{lemma}[Abstract row bound]\label{lem:row}
+Let $S$ be a finite set of objects, $a:S\to[r]^k$ a row map, $s$ a natural-valued score on a class of candidates, and $T$ a unique strict minimizer of $s$. Suppose that for distinct $x,y\in S$ the swap candidate $\sigma_{xy}T$ differs from $T$, and whenever $a(x)=a(y)$ its score is $s(T)$. Then $|S|\leq r^k$.
+\end{lemma}
+\begin{proof}
+Equal rows of distinct objects would give a different candidate of equal score, contradicting strict minimality. Thus the row map is injective into the $r^k$ possible rows.
+\end{proof}
+
+\begin{theorem}[Cherry-sensitive necessary condition]\label{thm:cherry}
+If $T$ uniquely minimizes the parsimony score, then
+\[
+ n-c(T)\leq r^k,\qquad k\geq\lceil\log_r(n-c(T))\rceil.
+\]
+\end{theorem}
+\begin{proof}
+A transposition of leaf labels with identical rows preserves the minimum parsimony score: relabelling each internal-state extension gives a score-preserving bijection. A transposition fixes the labelled topology if the leaves form a cherry. Conversely, if $x,y$ are not a cherry, their adjacent internal vertices are distinct. At each such vertex choose a leaf in the third branch, away from the path between the vertices and away from $x$ or $y$ respectively. These two leaves $u,v$ are distinct and the displayed quartet $xu|yv$ is changed to $yu|xv$ by the swap. Hence the swapped topology differs. Choose one representative per cherry and every other leaf. The resulting set has size $n-c(T)$ and satisfies Lemma~\ref{lem:row}. Taking logarithms proves the second inequality.
+\end{proof}
+Since $c(T)\leq\lfloor n/2\rfloor$, the bound is uniform over tree shapes, and for fixed $r$ is $\Omega(\log n)$. The finite inequality avoids rounding ambiguities and is stronger for trees with fewer cherries. We make no priority claim for this elementary refinement.
+
+\section{Resolution of the conjecture}
+Steel and Penny \cite{SP}, Conjecture 9.4.3, asked for a constant $C>0$ such that each binary phylogeny is uniquely recovered by maximum parsimony from at most $\lfloor C\log n\rfloor$ binary columns. Chai and Housworth \cite{CH} explicitly construct such columns with a uniform logarithmic upper bound. The bound can be rounded down because the number of columns is integral. The unique three-leaf unrooted binary topology needs no columns. Combined with Theorem~\ref{thm:cherry}, the published result establishes uniform $\Theta(\log n)$ order for the number of binary characters needed, with the displayed tree-specific necessary bound for every $n\geq4$.
+
+\section{Formalization scope and literature audit}
+The accompanying Lean Challenge and Solution use abstract candidate, score and finite-set formulations. In \texttt{row\_bound} the hypotheses are the two swap properties, and \texttt{cherry\_row\_bound} also assumes the representative-set cardinality. Both theorems passed the pinned Lean build and axiom audit. The graph representation, quartet argument and relabelling of parsimony extensions are proved in Section~\ref{sec:symmetry}. The upper construction is the published result of Chai and Housworth \cite{CH}, whose publisher abstract explicitly records the resolution.
+
+\begin{thebibliography}{9}
+\bibitem{SP} M. Steel and D. Penny. Maximum parsimony and the phylogenetic information in multistate characters. 2006. \url{https://doi.org/10.1093/acprof:oso/9780199297306.003.0009}.
+\bibitem{CH} J. Chai and E. A. Housworth. On the number of binary characters needed to recover a phylogeny using maximum parsimony. Bull. Math. Biol. 73 (2011), 1398--1411. \url{https://doi.org/10.1007/s11538-010-9579-3}.
+\end{thebibliography}
+\end{document}

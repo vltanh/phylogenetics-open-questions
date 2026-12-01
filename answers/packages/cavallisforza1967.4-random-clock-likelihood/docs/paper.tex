@@ -1,0 +1,100 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.88in]{geometry}
+\setlength{\emergencystretch}{1em}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\title{Likelihood and identification of random Brownian clocks on trees}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cavalli-Sforza and Edwards proposed Brownian diffusion with time-varying rates, including random changes in population size. Published comparative methods already fit several such models. We give likelihoods for both their original joint ancestral-position criterion and a tip-only experiment, together with an optimality bound for fitting a finite collection of rate laws. We characterize what the tip law identifies without specifying a parametric family. Two conditionally independent, unit-scale traits sharing a clock identify the entire distribution of its positive edge integrals and the rooted topology, even without first moments. One trait fails in general, including for smooth compactly supported mixing densities, but suffices for independent edge clocks and for a common calendar clock. In the latter case it also identifies the chronological order of all distinct branching events.
+\end{abstract}
+
+\section{The likelihood in the original question}
+Model (3) in Cavalli-Sforza and Edwards permits the variance rate of Brownian motion to change with time. They specifically suggest random population-size fluctuations and distinguish model (4), in which information on these fluctuations is unavailable \cite[pp.~552,555]{cav}. Their original likelihood treats internal positions as parameters \cite[pp.~560--561]{cav}. Later methods fit temporal deterministic changes in diffusion rate \cite{harmon}, penalized models of rate evolution \cite{revell}, stochastic evolutionary rates \cite{martin,quintero}, and time-changed Brownian processes \cite{hiscott}. Thus particular likelihood models already exist. Our main question is how much of the clock distribution is determined by the observations.
+
+Use a finite labelled rooted binary tree without a stem. Each nonroot clade $C$ indexes its entering edge. Let $A_{iC}=1_{i\in C}$, and let $W_C=\int_{e_C} r_C(t)\,dt$ be finite and strictly positive almost surely. A deterministic root state $\mu_j$ is allowed for each trait. Conditional on the clock, each trait has centered independent Gaussian edge increments of variances $W_C$. The $d$ traits are conditionally independent with the same clock and known unit relative scales. This experiment applies, for example, to an exogenous stochastic rate independent of the driving Brownian displacements. A trait-dependent volatility or a stochastic root correlated with the clock needs its own joint law.
+
+\begin{theorem}\label{lik}
+For a fixed clock law $G$, fixed tree and root, write $x_{Cj}$ for the position at the end of edge $C$ and $K(w)=A\operatorname{diag}(w)A^T$. The joint-position likelihood and tip-only likelihood respectively are
+\[
+ \int\prod_C(2\pi w_C)^{-d/2}\exp\!\left[-\frac{\sum_j(x_{Cj}-x_{\mathrm{par}(C),j})^2}{2w_C}\right]dG(w),
+ \quad
+ \int\prod_{j=1}^d\phi_n(x_{\cdot j}-\mu_j\mathbf1;K(w))\,dG(w).
+\]
+Here $\phi_n(\cdot;K)$ is the centered Gaussian density with covariance $K$. Both likelihoods depend on the rate paths only through the law of the integrals $W$. On a finite bank of specified component laws and independent whole-tree blocks, let $f_{bh}>0$ denote the finite likelihood of block $b$ under component $h$, and $p_h$ its mixing weight. Define $m_b=\sum_h p_h f_{bh}$, $D_h=\sum_b f_{bh}/m_b$, $\ell(p)=\sum_b\log m_b$. With $B$ blocks, $p$ maximizes the likelihood precisely when $\max_h D_h=B$, and for every feasible $p$,
+\[
+ 0\leq\ell^*-\ell(p)\leq\max_h D_h-B .
+\]
+\end{theorem}
+\begin{proof}
+Independent edge increments give the joint density. Summing increments down each root-to-tip path gives $K$ and the Gaussian tip density. Positive pendant variances make $K$ positive definite. Integrate the product across traits once per clock realization. For different blocks independently drawing their clocks use a product of these integrals. For weights, the log likelihood is concave and continuous on the compact simplex. Since $\sum_h p_hD_h=B$, differentiation toward the $h$th vertex gives $D_h-B$ and proves necessity. The tangent inequality $\log z\leq z-1$ gives $\ell(q)-\ell(p)\leq\sum_hq_hD_h-B$ for any other weights $q$, establishing sufficiency and the bound.
+\end{proof}
+The reference optimizer moves toward a largest-$D_h$ vertex using a one-dimensional likelihood line search. The displayed gap is directly evaluable at any iterate. A two-regime, four-block, three-tip example gives weights $(0.379294900,0.620705100)$ and log likelihood $-26.800344138$. This is a numerical certificate to floating-point precision; the inequality itself is exact. One can profile mean and other parameters or compare candidate topologies by their likelihoods. The bound is conditional on the component tables. Global optimization over unknown topologies, free ancestral positions or unspecified continuous clock laws needs additional work; the original joint criterion can also have singular optima. Identification below is from the whole population distribution of the tips.
+
+\section{Two shared-clock traits and the sharp obstruction}
+Let $t_i\in\R^d$ be joint Fourier probes at the tips and $q_C(t)=\tfrac12\|\sum_{i\in C}t_i\|^2$. The modulus of the joint characteristic function is
+\begin{equation}\label{phi}
+ F_d(t)=\E\exp\{-\textstyle\sum_C W_C q_C(t)\}.
+\end{equation}
+Gaussian conditioning proves the identity and removes the root phases. A clock law on a fixed tree is identified if equality of the observed tip laws implies equality of the mixing laws. Equivalently, one may compare \eqref{phi} with the roots fixed. Knowledge of a Laplace transform on a nonempty open set of the positive orthant determines its finite measure. Indeed it is real analytic there by exponential domination, so agrees throughout the orthant. Continuity extends equality to the nonnegative orthant. Evaluating at nonnegative integer vectors gives all the moments of $(e^{-W_C})_C$ on the compact unit cube; polynomial approximation determines its law.
+
+\begin{theorem}\label{two}
+On any such tree with $n\geq2$ tips, two shared-clock traits identify the rooted labelled topology and the joint law of $W$, allowing arbitrary dependence and infinite means. For $n\geq3$ one scalar trait does not identify the unrestricted mixing law, even on a known topology and with distinct smooth compactly supported densities on strictly positive clocks. On two tips one trait suffices.
+\end{theorem}
+\begin{proof}
+First recover the topology without assuming it. In \eqref{phi}, put $t_i=(1,u_i)$. At $u=0$, the negative Hessian of $\log F_2$ in $u$ is
+\[
+ K^*=A\operatorname{diag}(\widetilde w)A^T,\qquad
+ \widetilde w_C=
+ \frac{\E[W_C\exp(-\sum_D |D|^2W_D/2)]}
+ {\E[\exp(-\sum_D |D|^2W_D/2)]}\in(0,\infty).
+\]
+The positive tilt bounds every clock monomial times its weight, justifying differentiation without moment assumptions. For $i\ne j$, $K^*_{ij}$ is the depth of their most recent common ancestor in a tree with lengths $\widetilde w_C$. Each internal clade with two child branches is recovered by choosing one tip in each branch and taking all tips $k$ with $K^*_{ik}\geq K^*_{ij}$, including $i$. Conversely each such threshold set is the corresponding ancestor's clade because internal edges have strictly positive lengths. Singletons and the full root clade complete the tree. Ties at unrelated nodes are harmless.
+
+On this topology the image of $t\mapsto q(t)$ in dimension two includes an open box centered at $q_C=1/2$ for every edge. To see this prescribe positive lengths $l_C=\sqrt{2q_C}$ close to one. Each nonroot fork has parent and child lengths satisfying strict triangle inequalities. Independently choose planar vectors of the two prescribed root-child lengths. Recursively split each known parent vector as the sum of two vectors of its prescribed child lengths, using the triangle with those side lengths. The final tip vectors have the specified descendant resultants. Thus \eqref{phi} recovers the transform on an open box and hence the whole mixing distribution.
+
+For $n\geq3$ choose a nonroot fork with clades $C=C_1\sqcup C_2$. With scalar probes, all accessible arguments satisfy
+\[
+ P(q)=(q_C-q_{C_1}-q_{C_2})^2-4q_{C_1}q_{C_2}=0 .
+\]
+Take a nonnegative nonzero smooth bump $g$ supported inside $(1,2)^{2n-2}$, and form $h=P(\partial)g$. Integration by parts gives $\mathcal L h(q)=P(q)\mathcal L g(q)$. Therefore $\int h=0$ and $h$ is nonzero: at $q=\mathbf1$ the polynomial equals $-3$ and $\mathcal Lg>0$. Choose a compactly supported smooth probability density $f$ in the positive orthant strictly positive on the support of $h$. For sufficiently small $\epsilon>0$, $f\pm\epsilon h$ are distinct probability densities yet have the same transform at every scalar probe. For two tips the two arguments are freely chosen nonnegative squares, which gives the converse.
+\end{proof}
+This scalar obstruction uses unrestricted continuous mixtures. For finite mixtures, distinct multivariate Gaussian covariances are identifiable already with one trait \cite{yakowitz}. Here a direct proof selects a vector $t$ outside the finitely many quadratic zero sets $t^T(K_i-K_j)t=0$ for distinct covariances in either mixture. Evaluating the scalar-tip transform at all multiples of $t$ separates the distinct decaying exponentials, and hence their weights. Each deterministic component covariance determines the rooted topology and individual weights by its ancestor depths. The finite-bank algorithm of Theorem~\ref{lik} thus belongs to a more identifiable subclass.
+
+\section{Two models where one trait suffices}
+\begin{theorem}\label{ind}
+With independent positive edge totals, the scalar tip law identifies the rooted topology and every edge-clock distribution, with no moment assumptions.
+\end{theorem}
+\begin{proof}
+For $z=s^2/2>0$ write $L_C(z)=\E e^{-zW_C}\in(0,1)$. Let $H_v$ be the product of the $L_C$ along the path to $v$, with $H_{\mathrm{root}}=1$. Single-tip probes give $H_i=F_1(se_i)$. Independence splits the transform for a pair contrast into products on the two disjoint paths from the common ancestor $v$ to $i,j$. Thus
+\[
+ H_v(z)=\sqrt{\frac{F_1(se_i)F_1(se_j)}{F_1(s(e_i-e_j))}} .
+\]
+At any fixed $z>0$, $-\log H_v(z)$ is a strictly increasing depth down each path, so the clade threshold reconstruction in Theorem~\ref{two} gives the tree. On the recovered tree $H_v/H_{\mathrm{par}(v)}$ gives the Laplace transform of each entering edge at every positive $z$. These marginal laws determine the joint law by independence.
+\end{proof}
+
+\begin{theorem}\label{epochs}
+Suppose all tips are contemporaneous and all active lineages share one exogenous calendar variance rate. For a rooted binary tree with distinct branching times, the scalar tip law identifies its ranked topology and the full joint law of its $n-1$ positive epoch integrals $U_h$, with arbitrary dependence and no moments. Neither the instantaneous trajectory within an epoch nor uncalibrated calendar dates are identified by this experiment.
+\end{theorem}
+\begin{proof}
+Start at the root split. Epoch 1 has two live clades. Each subsequent split replaces one clade $C$ by its two children, and the last epoch ends at the present. The scalar pair contrast at probes $e_i-e_j$ has conditional variance twice the sum of the epoch integrals after its most recent common ancestor. Its transform $\E e^{-\sum_{h\text{ after MRCA}} U_h}$ strictly increases with the recency of that ancestor since the increments are positive almost surely. The pairwise ordering recovers the clades and the order of all splits; equal values precisely mark the same event.
+
+For identification of the increment law let $s_C=\sum_{i\in C} t_i$ and $z_h=\tfrac12\sum_{C\text{ live in }h}s_C^2$. Then $F_1(t)=\E e^{-\sum_h z_hU_h}$. Choose a base probe so that at every fork the two child sums differ. This excludes finitely many proper linear hyperplanes; all the $z_h$ can be chosen positive. Fix the total root sum $s$. Near the base query $z$, obtain root-child sums as the roots of the quadratic with sum $s$ and product $(s^2-2z_1)/2$. At the split between $h$ and $h+1$, the two child sums must add to the known parent sum and have product $z_h-z_{h+1}$. Each quadratic has two distinct real roots at the base choice. Successively continue the same root branches on a neighborhood of $z$, giving all leaf probes and realizing every point of that neighborhood. Laplace uniqueness now applies. Finally any prescribed positive epoch totals can be realized using constant rates on arbitrary positive epoch durations, or by nonconstant positive rates with the same integrals, yielding identical observations.
+\end{proof}
+The identification statements concern an observation law. When many traits within one tree share a single realized clock, their conditional covariance varies with that realized clock. Estimating its population distribution generally requires independent clock realizations, external information, or structural assumptions. Unknown trait scales introduce a common scale ambiguity; the model fixes those units.
+
+\begin{thebibliography}{9}
+\bibitem{cav} L.~L. Cavalli-Sforza and A.~W.~F. Edwards (1967). Phylogenetic analysis: models and estimation procedures. \href{https://doi.org/10.1111/j.1558-5646.1967.tb03411.x}{Evolution}.
+\bibitem{harmon} L.~J. Harmon et al. (2010). Early bursts of body size and shape evolution are rare in comparative data. \href{https://doi.org/10.1111/j.1558-5646.2010.01025.x}{Evolution}.
+\bibitem{revell} L.~J. Revell (2021). A variable-rate quantitative trait evolution model using penalized-likelihood. \href{https://doi.org/10.7717/peerj.11997}{PeerJ}.
+\bibitem{martin} B.~S. Martin, G.~S. Bradburd, L.~J. Harmon and M.~G. Weber. Modeling the evolution of rates of continuous trait evolution. \href{https://doi.org/10.1093/sysbio/syac068}{Systematic Biology}.
+\bibitem{quintero} I. Quintero (2025). The diffused evolutionary dynamics of morphological novelty. \href{https://doi.org/10.1073/pnas.2425573122}{PNAS}.
+\bibitem{hiscott} G. Hiscott, C.~Fox, M. Parry and D.~Bryant (2016). Efficient recycled algorithms for quantitative trait models on phylogenies. \href{https://doi.org/10.1093/gbe/evw064}{Genome Biology and Evolution}.
+\bibitem{yakowitz} S.~J. Yakowitz and J.~D. Spragins (1968). On the identifiability of finite mixtures. \href{https://doi.org/10.1214/aoms/1177698520}{Annals of Mathematical Statistics}.
+\end{thebibliography}
+\end{document}

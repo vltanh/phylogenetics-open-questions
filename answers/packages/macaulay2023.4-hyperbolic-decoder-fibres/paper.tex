@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdftitle={Which hyperbolic embeddings give the same neighbor-joining tree?}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NJ}{\operatorname{NJ}}
+\newcommand{\rank}{\operatorname{rank}}
+\title{Which hyperbolic embeddings give the same neighbor-joining tree?}
+\author{Research draft for catalogue question dodonaphy.1}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A phylogenetic sampler that stores positions in hyperbolic space can represent a single tree many times. For the exact neighbor-joining decoder we describe all these representations in any fixed dimension, including coincident taxa and score ties. After quotienting by ambient isometry, the fibre over a topology or a weighted tree is an explicitly computable semialgebraic set in exponentiated pair distances. A finite group on the leaf labels can then be removed. In dimension at least \(n-1\), a weighted fibre inside a full-dimensional trace region has local dimension \((n-2)(n-3)/2\). A family of four-taxon configurations in \(\HH^3\) gives exactly the same five positive edge lengths while reaching a topology-change boundary. This distinguishes moving an embedding by an isometry from moving within its larger decoder fibre, and gives different answers to whether the next proposed topology can change.
+\end{abstract}
+
+\section{The question and its role in tree search}
+Macaulay, Darling and Fourment encode taxa as points in hyperbolic space, propose changes to these points, and decode their distances using neighbor joining (NJ) \cite[\S3.3.2]{mdf}. They ask which embeddings represent a single phylogeny and whether moving to another representative changes the neighbourhood available to a sampler. A rigid motion preserves every pair distance. Exchanging the labels in a cherry may preserve a decoded topology. There is a further source of ambiguity: even the complete list of decoded branch lengths can discard information in the input distances.
+
+We give a membership test for the whole fibre. Given the embedding dimension and a target tree, it produces polynomial equalities and inequalities in one positive variable per unordered pair. It applies to the unrooted topology alone, to exact edge lengths and to either a stated deterministic tie rule or all admissible ties. The result permits computations on isometry classes without identifying embeddings that can have different proposal probabilities. In particular, equality of weighted output cannot in general be used to define a Markov transition rule on trees by choosing an arbitrary embedding representing the current tree.
+
+\paragraph{Prior work.}
+Saitou and Nei introduced NJ \cite{sn}; Studier and Keppler gave the equivalent score and update used here \cite{sk}. Eickmeyer, Huggins, Pachter and Yoshida studied the polyhedral cones of agglomeration orders, their shared shift directions and their relation to balanced minimum evolution \cite{ehpy}. A topology can arise from several orders. Davidson and Mart\'in del Campo study the role of these cones in tree-shape bias and computational comparisons \cite{ds}. Our linear score inequalities are these known NJ inequalities. Atteson's radius result controls correct reconstruction near an additive tree metric \cite{atteson}; the fibres below include dissimilarities that are not additive and can sit on decision boundaries.
+
+Keller-Ressel and Nargang give an exact spectral recovery result for hyperbolic configurations up to isometry \cite{hydra}. Tabaghi and Dokmani\'c derive semidefinite characterizations of hyperbolic distance matrices and use them for distance completion and denoising \cite{td}. Sala et al.\ examine dimension and precision requirements for representing tree metrics in hyperbolic space \cite{sala}. Our anchored Gram test is an elementary version of this distance geometry. Macaulay and Fourment subsequently used a differentiable NJ relaxation for likelihood and variational inference \cite{soft}. The level sets and tie conventions here concern the hard decoder of the source question. We combine its polyhedral regions with exact hyperbolic realizability, determine their weighted fibre dimension in full distance rank, and construct configurations of one positive tree with different local decoding behaviour.
+
+\section{Removing continuous and discrete symmetries}
+Use curvature \(-1\). In curvature \(-\kappa^2\) with \(\kappa>0\), multiply physical distances and target branch lengths by \(\kappa\) before applying the formulas. A point is \((t,v)\in\RR\times\RR^d\) with \(t>0\) and \(t^2-\|v\|^2=1\). For \(n\ge3\) labelled taxa set
+\[
+ x_{ij}=e^{D_{ij}},\qquad G_{ij}=(x_{ij}+x_{ij}^{-1})/2,\qquad
+ P_{ij}=G_{i0}G_{j0}-G_{ij}\quad (i,j\ne0).
+\]
+Here \(D_{ij}\) is hyperbolic distance. Extend \(x\) symmetrically with diagonal one. A zero distance is permitted.
+\begin{theorem}\label{gram}
+The array \(x\) is realizable in \(\HH^d\) exactly when \(x_{ij}\ge1\), \(P\succeq0\) and \(\rank P\le d\). Its least dimension is \(\rank P\). Two realizations in a common dimension differ by an ambient isometry if and only if their arrays agree.
+\end{theorem}
+\begin{proof}
+Move taxon \(0\) to \((1,0)\). Then \(t_i=G_{i0}\) and \(P_{ij}=\langle v_i,v_j\rangle\). Conversely, factor \(P=VV^{\mathsf T}\) with \(\rank P\) columns and append zeros as necessary. Since \(P_{ii}=G_{i0}^2-1\), the reconstructed points \((G_{i0},V_i)\) lie on the future sheet and have the required pair distances. Two Euclidean vector families with the same Gram matrix induce an isometry of spans by sending each linear combination to the corresponding combination. Equality of squared norms makes this map well-defined. Extend it on the orthogonal complements and undo the initial two changes of origin. This also works for ranks zero and one. An explicit change of origin for anchor \((b,a)\) is the involution
+\[
+(t,v)\longmapsto \big(bt-a\cdot v,\ -v+(t-a\cdot v/(1+b))a\big).
+\]
+\end{proof}
+Each isometry class is now represented by its array. The quotient also has the expected topology. For example use a continuous positive definite principal minor as a local choice of coordinates on each fixed-rank stratum, factor the minor by Cholesky, and recover all other vectors by their inner products with that basis. Across ranks the positive semidefinite square root gives a continuous representative in dimension \(n-1\). We use the ordinary quotient by the full future-sheet isometry group, including spatial reflections.
+
+For distinctly named taxa the coordinates retain their names. If some permutations are permitted, let \(H\) be the stipulated finite group on labels. It acts by permuting pair coordinates, even when it moves the chosen anchor. For a given target tree take its stabilizer in \(H\), preserving edge lengths when lengths are part of the target. The least array in lexicographic order among the permitted permutations is a canonical representative. This last quotient can be nonfree, for instance on a symmetric configuration. An unequal pair of pendant lengths on a cherry distinguishes its leaves for the weighted tree.
+
+\section{An exact description of the decoding fibre}
+Write \(N=\binom n2\) and \(z=(\log x_{ij})_{i<j}\). Give a merged cluster a fresh integer name in increasing order. With \(m\) active clusters and distances \(d\), set \(r_i=\sum_jd_{ij}\). A join \(a,b\) minimizes
+\[
+ Q_{ab}=(m-2)d_{ab}-r_a-r_b.
+\]
+Replace \(a,b\) by \(u\), set \(d_{uk}=(d_{ak}+d_{bk}-d_{ab})/2\), and record the two lengths \(d_{ab}/2\pm(r_a-r_b)/(2(m-2))\). At three clusters use the three tripod formulas. We use raw branch lengths. On inputs where a decoder truncates negative lengths after reconstruction, a target zero gives a weak inequality on the corresponding raw length; a positive cutoff is handled by the same piecewise-linear rule.
+
+\begin{theorem}\label{atlas}
+For a complete legal cherry sequence \(\tau\) there are rational matrices \(A_\tau,B_\tau\), computable by the above recurrences, such that precisely the following conditions give its fibre at a weighted tree with edge-length vector \(b\):
+\[
+ x\text{ satisfies Theorem~\ref{gram}},\qquad A_\tau z\ge0,\qquad B_\tau z=b.
+\]
+Rows corresponding to earlier candidates have strict inequality for lexicographically first minimizers. The fibre of a topology is obtained by omitting \(B_\tau z=b\) and taking the union over the sequences yielding that topology. Use the same union with the edge labels matched for a weighted tree. All these fibres, and the canonical representatives for permitted label symmetries, are semialgebraic in \(x\), with constants \(e^{b_e}\) for the weighted case.
+\end{theorem}
+\begin{proof}
+Start with the coordinate forms for the original distances. At each stage both \(Q\) and reduction use rational linear operations. Append the difference between each competing score and the selected score to \(A_\tau\), and append the two limb forms to \(B_\tau\). Finish with the three tripod rows. Evaluation commutes with every operation, including the reductions, so the inequalities are necessary and sufficient by induction. The edge sides are tracked by the taxa descending from the corresponding cluster.
+
+Multiply each score row by a positive common denominator, then exponentiate. Positive and negative integer coefficients give the two sides of a monomial comparison. Do the same for length equalities, raising \(e^{b_e}\) to the common denominator. The symmetric matrix \(P\) has rational entries in \(x\) with positive denominators. All principal minors must be nonnegative. Rank at most \(d\) is enforced by vanishing minors of order \(d+1\) when that order exists. Clearing denominators produces polynomial tests. Finite unions and lexicographic comparisons preserve semialgebraicity. For algebraic inputs and algebraic exponentiated target lengths this gives decision procedures over the real algebraic numbers, including feasibility without a supplied embedding. At prescribed transcendental constants the description is relative to those constants.
+\end{proof}
+For set-valued ties the target stabilizer preserves the fibre. A fixed numerical label priority can break equivariance on a wall. One can retain the named priority, transport it with a relabelling, or consider all minimizers. Under a fixed priority two points of the fibre are equivalent under permitted permutations exactly when their full-array orbit keys agree; generating all representatives of that orbit may include a point decoded to a different tree. Equivalently, canonicalize only the orbit points that satisfy the original fibre test if the representative itself must lie in the fibre.
+
+\begin{theorem}\label{dim}
+Each trace length map \(B_\tau\) has rank \(2n-3\). At a full distance-rank point of a trace where every nonidentical score comparison has positive slack, the local dimension of that trace's weighted fibre is \((n-2)(n-3)/2\) whenever \(d\ge n-1\). Its topology fibre has local dimension \(N\).
+\end{theorem}
+\begin{proof}
+For the tree of \(\tau\), let \(L\) send an assignment of real edge lengths to sums along leaf-to-leaf paths. In an additive input the two cherry distances to any other cluster differ by the difference of their pendant lengths. The recorded limbs therefore recover the input pendant lengths. Reduction recovers the path distances of the smaller tree, independently of the order in which other cherries could have been joined. At the final tripod all lengths are recovered. This is the linear identity \(B_\tau L=I_{2n-3}\), even for signed inputs, without imposing the trace inequalities on those inputs. At \(P\succ0\) the feasible distances form an open neighbourhood. Positive slack for every nonidentical comparison preserves the trace. The fibre there is an open subset of an affine space of dimension \(N-(2n-3)\).
+\end{proof}
+The permanent equality of the two complementary cherry scores at four clusters counts as an identical comparison. In a deterministic trace an earlier identical candidate would prevent that trace entirely. Finite label quotients preserve semialgebraic dimension. In low ambient dimension the minors in Theorem~\ref{gram} can impose real constraints even inside a score chamber.
+
+In fact every nonempty strict NJ comparison region in dissimilarity space has an image near a regular hyperbolic simplex when \(d\ge n-1\). Take a dissimilarity vector in the region, multiply it by a small positive scalar, and add a constant to all off-diagonal entries. A shift \(d_{ij}\mapsto d_{ij}+w_i+w_j\) changes every score at a stage by the common value \(-2\sum_i w_i\); after a join it induces the old shifts on surviving taxa and zero shift on the new cluster. A constant shift is the special case of equal pendant shifts. The resulting score comparisons are unchanged. The equidistant matrix with common distance \(a>0\) has anchored Gramian \((\cosh a-1)I+(\cosh^2 a-\cosh a)\mathbf1\mathbf1^{\mathsf T}\), which is positive definite. Hence a sufficiently small displacement is feasible.
+
+\section{One weighted tree with different local moves}
+Let \(a,b,c,d\) be four taxa. Put \(s=\log 4\), \(p=\log(17/4)\) and consider
+\[
+ D_{ab}=D_{cd}=s,\quad D_{ac}=D_{bd}=p+\delta,\quad
+ D_{ad}=D_{bc}=p-\delta .
+\]
+Write \(r=e^\delta\). For \(1\le r\le9/8\) these are distances of a nondegenerate hyperbolic tetrahedron. Indeed let \(A=\cosh s\), \(B=\cosh(p+\delta)\), \(C=\cosh(p-\delta)\). The four Hadamard sign vectors diagonalize \(G\), with eigenvalues \(1+A+B+C,1+A-B-C,1-A+B-C,1-A-B+C\). The last three are negative: \(B+C\ge 2\cosh p>1+A\) and
+\[
+ 0\le B-C=\tfrac12(17/4-4/17)(r-r^{-1})<A-1=9/8 .
+\]
+The Schur complement of the positive diagonal anchor \(G_{00}=1\) is \(-P\), so \(P\succ0\).
+
+Choose \(ab\) first on a tie. Its split is selected exactly when \(2s\) is no larger than each of \(2p\pm2\delta\). For \(1\le r\le17/16\), the five recovered edge lengths are therefore
+\[
+ (s/2,s/2,s/2,s/2,\ p-s),
+\]
+the first four pendant. The multisets of distances differ for distinct \(r\) in this interval. Thus no relabelling or ambient isometry equates these configurations. At \(r=1\) a full neighbourhood decodes the same topology. At \(r=17/16\) an arbitrarily small increase changes the split to \(ad|bc\), while preserving the same weighted output at the boundary point itself. All five original lengths are positive. The jump cannot be attributed to contracting a zero internal edge.
+
+For a Markov proposal kernel \(K\) and a measurable decoder \(F\), the next-tree probability is \(K(x,F^{-1}A)\). If \(g\) is a symmetry and \(K(gx,gB)=K(x,B)\), invariance of \(F\) gives the same next-tree probabilities at \(x\) and \(gx\). Equivariance under a label permutation gives the correspondingly permuted events. Intrinsic isotropic proposals of a fixed scale with independently sampled tangent increments satisfy ambient equivariance. In the four-point example take each increment isotropic with positive density inside a sufficiently small geodesic ball and zero outside. For the interior representative the probability of changing split is zero. At the boundary it is strictly positive: a nearby strict representative on the other side has an open neighbourhood there, and a continuous realization near the boundary follows from positive definiteness and Cholesky factorization. Even among strict representatives one can choose a second point sufficiently close to that wall for its proposal to cross. Thus the projected transition generally depends on the embedding inside a weighted fibre. The ambient-isometry test alone makes no mixing-rate prediction for the coordinate-dependent proposal used in an implementation.
+
+\section{Verification and scope}
+The Lean proof extends equality of Euclidean Gram matrices to a global orthogonal equivalence at every rank, constructs the Lorentz change of origin and proves the complete ambient orbit criterion. It proves evaluation of the rational comparisons and all branch-length rows along any legal trace, the conversion of logarithmic score inequalities into monomial inequalities, and the exact four-taxon score, length and wall identities. The matrix factorization/rank criterion, the dimension count and the transition-kernel conclusions have the proofs above. The executable uses exact rational arithmetic for the Schur complements, tie decisions, target lengths and finite group keys. Independent tests compare 90 scalar NJ runs with the symbolic compiler and check \(B_\tau L=I\) on every one of the 967 traces at orders three through six. They verify 65 distinct realizations of the same four-taxon tree and both sides of its wall. The decision procedure allows an exponentially large list of traces. The code tests supplied arrays and does not implement general real quantifier elimination.
+
+\begin{thebibliography}{10}
+\bibitem{mdf} M. Macaulay, A. E. Darling and M. Fourment. Fidelity of hyperbolic space for Bayesian phylogenetic inference. \emph{PLoS Computational Biology}, 2023. \url{https://doi.org/10.1371/journal.pcbi.1011084}
+\bibitem{sn} N. Saitou and M. Nei. The neighbor-joining method: a new method for reconstructing phylogenetic trees. \emph{Molecular Biology and Evolution}, 1987. \url{https://doi.org/10.1093/oxfordjournals.molbev.a040454}
+\bibitem{sk} J. A. Studier and K. J. Keppler. A note on the neighbor-joining algorithm of Saitou and Nei. \emph{Molecular Biology and Evolution}, 1988. \url{https://doi.org/10.1093/oxfordjournals.molbev.a040527}
+\bibitem{ehpy} K. Eickmeyer, P. Huggins, L. Pachter and R. Yoshida. On the optimality of the neighbor-joining algorithm. \emph{Algorithms for Molecular Biology}, 2008. \url{https://arxiv.org/abs/0710.5142}
+\bibitem{ds} R. Davidson and A. Mart\'in del Campo. Combinatorial and computational investigations of neighbor-joining bias. \emph{Frontiers in Genetics}, 2020. \url{https://doi.org/10.3389/fgene.2020.584785}
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining methods of phylogenetic reconstruction. \emph{Algorithmica}, 1999. \url{https://doi.org/10.1007/PL00008277}
+\bibitem{hydra} M. Keller-Ressel and S. Nargang. Hydra: a method for strain-minimizing hyperbolic embedding of network- and distance-based data. \emph{Journal of Complex Networks}, 2020. \url{https://doi.org/10.1093/comnet/cnaa002}
+\bibitem{td} P. Tabaghi and I. Dokmani\'c. Hyperbolic distance matrices. \emph{KDD}, 2020. \url{https://arxiv.org/abs/2005.08672}
+\bibitem{sala} F. Sala, C. De Sa, A. Gu and C. R\'e. Representation tradeoffs for hyperbolic embeddings. \emph{ICML}, 2018. \url{https://proceedings.mlr.press/v80/sala18a.html}
+\bibitem{soft} M. Macaulay and M. Fourment. Differentiable phylogenetics via hyperbolic embeddings with Dodonaphy. \emph{Bioinformatics Advances}, 2024. \url{https://doi.org/10.1093/bioadv/vbae082}
+\end{thebibliography}
+\end{document}

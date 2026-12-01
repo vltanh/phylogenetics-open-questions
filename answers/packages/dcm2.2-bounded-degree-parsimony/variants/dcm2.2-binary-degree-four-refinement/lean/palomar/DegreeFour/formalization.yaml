@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Binary optimal parsimony refinement is NP-complete at degree four"
+  description: >-
+    An exact reduction from Independent Set to binary unweighted optimal parsimony
+    refinement on a degree-four backbone. The constructed alignment has 4n+2 taxa,
+    n+m sites, and optimum score 2n^2+(2n-2)m-alpha(G). Source drafts prove actual
+    tree-message identities, common globally labelled topology, local refinement
+    enumeration, score-budget equivalence, and independent-set extraction.
+    The pinned Lake build, axiom audit, and sandboxed Lean and NanoDa Comparator replay passed.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.CC", "q-bio.PE", "math.CO"]
+  msc2020: ["68Q25", "92D15", "05C05"]
+sources:
+  - title: "Binary optimal parsimony refinement is NP-complete at degree four"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "dcm2.2-binary-degree-four-refinement/docs/paper.tex"
+    relationship: other
+    note: "Accompanying research draft. No human peer review or machine acceptance is claimed."
+  - title: "Solving Large Scale Phylogenetic Problems Using DCM2"
+    authors: ["Daniel H. Huson", "Lisa Vawter", "Tandy J. Warnow"]
+    type: article
+    location: "https://cdn.aaai.org/ISMB/1999/ISMB99-015.pdf"
+    relationship: background
+    note: "Section Optimal Tree Refinement Heuristics poses the bounded-degree parsimony question; catalogue dcm2.2."
+    author_endorsement: not-contacted
+  - title: "Refining Phylogenetic Trees Given Additional Data: An Algorithm Based on Parsimony"
+    authors: ["Taoyang Wu", "Vincent Moulton", "Mike Steel"]
+    type: article
+    id: "doi:10.1109/TCBB.2008.102"
+    location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 6(1):118-125 (2009)"
+    relationship: background
+    note: "Discussion asks for a complexity result at maximum degree four; catalogue wu2008.2."
+    author_endorsement: not-contacted
+  - title: "Toward Defining the Course of Evolution: Minimum Change for a Specific Tree Topology"
+    authors: ["Walter M. Fitch"]
+    type: article
+    id: "doi:10.1093/sysbio/20.4.406"
+    relationship: background
+    note: "The standard equivalence of the Fitch recurrence and minimum-change parsimony is cited, not added as a Lean axiom."
+    author_endorsement: not-contacted
+  - title: "Computers and Intractability: A Guide to the Theory of NP-Completeness"
+    authors: ["Michael R. Garey", "David S. Johnson"]
+    type: book
+    location: "W. H. Freeman (1979), problem GT20"
+    relationship: background
+    note: "NP-completeness of Independent Set supplies the paper-level complexity implication."
+status:
+  scope: >-
+    Verified Lean proofs for the exact labelled construction, all-length
+    spine recurrences, tree taxon count, local binary-refinement enumeration,
+    total score identity, certificate extraction and realization, budget
+    equivalence, and optimum. The standard Fitch-parsimony equivalence and
+    Independent Set hardness are cited background. Generic graph-refinement
+    correspondence and polynomial-size/runtime analysis are explicit paper
+    arguments. The declaration audit checked 614 declarations.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel research agents, mathematical cross-review, exact independent Fitch and Sankoff checks."
+      prompting_notes: "Find high-impact gene-tree theoretical results, write matching Lean drafts and paper, prepare a Palomar package; compilation not required."
+  notes: "No cost estimate or human review is asserted. Static checks are not kernel verification."
+fidelity:
+  divergences: >-
+    Formal score is the explicit Fitch recurrence. Its equivalence to the
+    minimum-change definition is cited background. The labelled recursive
+    backbone uses an explicit local refinement relation; correspondence with
+    arbitrary graph representations and complexity classes is argued in the
+    paper. All ten formal targets passed kernel replay.
+review:
+  status: "agent-reviewed-kernel-verified"
+  reviewers: ["OpenAI Codex research agent", "OpenAI Codex integration agent"]
+  notes: "Independent mathematical audits and exact computations passed. Sandboxed Comparator accepted all ten targets with Lean and NanoDa."
+alignment:
+  namespace: "DegreeFourChallenge"
+  statements:
+    - source: "Lemma 2.1: common globally labelled tree"
+      lean: "DegreeFourChallenge.labelled_alignment"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+    - source: "Lemma 2.1: enumeration of local refinements"
+      lean: "DegreeFourChallenge.refinement_enumeration"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+    - source: "Lemma 2.1: taxon count"
+      lean: "DegreeFourChallenge.taxon_count"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+    - source: "Lemma 3.2"
+      lean: "DegreeFourChallenge.vertex_score"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+    - source: "Lemma 3.3"
+      lean: "DegreeFourChallenge.edge_score"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+    - source: "Theorem 4.1"
+      lean: "DegreeFourChallenge.total_score_identity"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+    - source: "Lemma 4.2"
+      lean: "DegreeFourChallenge.extract_certificate"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+    - source: "Theorem 4.3: realization direction"
+      lean: "DegreeFourChallenge.realize_certificate"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+    - source: "Theorem 4.3: score-budget equivalence"
+      lean: "DegreeFourChallenge.budget_equivalence"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+    - source: "Theorem 4.3: exact optimum"
+      lean: "DegreeFourChallenge.exact_optimum"
+      module: "DegreeFour.Solution"
+      status: "kernel-verified"
+acknowledgements: "Lean 4, Mathlib, and the cited authors."

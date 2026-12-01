@@ -1,0 +1,425 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Anc}{\preceq}
+\newcommand{\D}{D_\Sigma}
+\newcommand{\muG}{\mu}
+\title{Exact duplication placement by flow\texorpdfstring{\\}{ }when speciation events are fixed}
+\author{Research draft for catalogue question \texttt{gorecki2011.2}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The DrML model assigns likelihoods to the numbers of duplications on species-tree
+branches. Its original dynamic program can combine locally admissible event counts
+that no reconciliation realizes. We prove that, once the gene vertices designated
+as speciations are fixed, every assignment of duplications to their individual
+admissible species intervals can be rearranged into a reconciliation without
+changing any branch count. Thus fixed-event feasibility is exactly capacitated
+bipartite matching. For nonnegative nonincreasing marginal count weights, including
+Poisson likelihoods, fixed-event optimization is a minimum-cost flow problem.
+Enumerating only the $k$ possible LCA-speciation choices gives an exact
+$2^k\operatorname{poly}(|G|,|S|)$ algorithm. An executable uses rational arithmetic,
+returns Hall obstructions or residual-potential certificates, and resolves an
+explicit instance where the original count dynamic program overestimates the
+optimum by a factor $4/3$. The Lean sources accompany the mathematical reduction
+and the elementary weight and certificate lemmas. They have been source-reviewed
+but have not been compiled or kernel-checked.
+\end{abstract}
+
+\section{Question, scope, and the source model}
+
+G\'orecki, Burleigh and Eulenstein introduced a count likelihood for gene-tree
+reconciliation and asked for better treatment of the hard instances of their
+prototype~\cite{gbe}. The later DrML implementation retains the count dynamic
+program, validation, and branch-and-bound distinction~\cite{drml}. We give an exact
+replacement for the duplication-placement search after an event choice has been
+made. The parameter $k$ is the number of internal gene vertices whose LCA children
+lie strictly below their own LCA; it is not the number of duplications in the answer.
+This advances the broad performance question. It does not give a polynomial
+algorithm when $k$ is unrestricted, nor a benchmark claim that it beats DrML on
+every instance.
+
+Let $G$ and $S$ be rooted binary trees. Gene leaves carry species labels, with
+repetitions allowed; species leaves have distinct labels. Write $u\Anc v$ when $u$
+is an ancestor of $v$, including equality. Let $\mu(g)$ be the least common ancestor
+in $S$ of the labels below $g$. Then
+\begin{equation}\label{eq:lca}
+ u\Anc v\quad\Longrightarrow\quad \mu(u)\Anc\mu(v).
+\end{equation}
+Depth is measured from the root of the relevant tree. Species vertices index the
+branches ending there; a root stem, as permitted by the source, is represented by
+the root's count weight.
+
+An internal gene vertex is an \emph{LCA-speciation candidate} if neither child has
+the same LCA as the vertex. Let $C$ be the set of candidates. Choose
+$\Sigma\subseteq C$ as the actual speciation vertices, and put
+$\D=V_{\rm int}(G)\setminus\Sigma$. A reconciliation maps gene leaves to their
+labels, preserves ancestry, fixes $f(a)=\mu(a)$ for $a\in\Sigma$, and places the
+proper descendants of a selected speciation strictly below its image. The two
+child lineages consequently enter opposite daughter branches of that species
+vertex. Vertices in $\D$ are duplications, including candidates deliberately
+chosen to be duplications. No restriction forces a duplication to occur at its LCA.
+
+\paragraph{Source convention.}
+The printed Definition 1 in~\cite{gbe} gives a short mapping description. We use
+the operational DLS convention employed by its Algorithm DSR: descendants of a
+selected speciation are locked strictly below that event. The public DrML
+\texttt{genreconcilable} and \texttt{getdls} procedures enforce this convention,
+and \texttt{getdls} routes the two child lineages through opposite species daughters.
+Allowing a duplication descendant to map onto a selected ancestor's speciation
+vertex would describe a different relaxation. Our implementation and independent
+reference enumeration use the strict operational convention.
+
+For $s\in V(S)$ let $d_s$ be the number of duplication vertices mapped to $s$.
+The objective is
+\begin{equation}\label{eq:objective}
+ L(f,\Sigma)=\prod_{s\in V(S)}p_s(d_s).
+\end{equation}
+The reduction below preserves the entire vector $(d_s)$ and therefore applies to
+every objective depending only on that vector. Efficient optimization will use
+the additional shape assumption
+\begin{equation}\label{eq:ratios}
+ p_s(d)=b_s\prod_{j=0}^{d-1}q_s(j),\qquad
+ b_s>0,\qquad q_s(0)\ge q_s(1)\ge\cdots\ge0.
+\end{equation}
+This covers positive log-concave count probabilities and zero tails. For a Poisson
+mean $\theta_s\ge0$, $b_s=e^{-\theta_s}$ and $q_s(j)=\theta_s/(j+1)$.
+
+\section{The exact interval relaxation}
+
+For each duplication $g$, define
+\begin{equation}\label{eq:domain}
+ A_\Sigma(g)=\left\{s\in V(S):s\Anc\mu(g),\quad
+   \operatorname{depth}(s)>\operatorname{depth}(\mu(a))
+   \text{ for every }a\in\Sigma\text{ with }a\prec g\right\}.
+\end{equation}
+It is an interval on the root-to-$\mu(g)$ path. Leaves and selected speciations
+remain fixed at their LCA images. An \emph{interval assignment} chooses
+$f(g)\in A_\Sigma(g)$ independently for the duplications.
+
+The same conditions can be stated for all gene vertices: every image belongs to
+$S$ and is an ancestor of its LCA, leaves and selected speciations are fixed, and every
+proper descendant of a selected speciation satisfies the depth inequality
+in~\eqref{eq:domain}.
+
+\begin{theorem}[Source bridge]\label{thm:bridge}
+For a fixed $\Sigma\subseteq C$, a map is a reconciliation exactly when it is an
+interval assignment and preserves gene ancestry.
+\end{theorem}
+\begin{proof}
+For a reconciliation, every descendant leaf lies below the image of its ancestor
+gene vertex. The universal property of the LCA therefore gives
+$f(g)\Anc\mu(g)$. The fixed vertices and strict depth constraints follow from the
+event semantics. Conversely, an ancestry-preserving interval assignment has the
+prescribed leaf images and selected event images, and all proper descendants of
+a selected speciation lie strictly below it. The candidate condition and the
+LCA property place its two child subtrees in opposite species daughters.
+\end{proof}
+
+The obstruction apparently lost by the relaxation is that an ancestor duplication
+might receive a species image below an image assigned to a descendant duplication.
+Such an inversion can always be removed.
+
+\begin{theorem}[Count-preserving uncrossing]\label{thm:uncross}
+Every interval assignment for a valid fixed event set $\Sigma$ has a reconciliation
+with the same duplication count at every species vertex. In particular, for any
+prescribed vector $c$, a reconciliation with count vector $c$ exists if and only if
+an interval assignment with that vector exists.
+\end{theorem}
+\begin{proof}
+Suppose $u\Anc v$ but $f(u)\not\Anc f(v)$. Both images are ancestors of $\mu(v)$,
+by~\eqref{eq:lca}. Thus they are comparable, and $f(v)\prec f(u)$.
+The vertex $v$ is a duplication: otherwise $f(v)=\mu(v)$ already lies below
+$f(u)$. The vertex $u$ cannot be a leaf. If it were a selected speciation, its
+strict depth constraint on $v$ would contradict $f(v)\prec f(u)$. Hence both are
+duplications.
+
+Exchange their images. The new image $f(v)$ of $u$ is an ancestor of its old image
+and hence of $\mu(u)$. Every selected speciation above $u$ is also above $v$, so
+its strict lower depth bound is satisfied by $f(v)$. The new image $f(u)$ of $v$
+is an ancestor of $\mu(v)$ and is deeper than the old image $f(v)$; it therefore
+still satisfies every strict lower depth bound for $v$. All remaining conditions
+are unchanged. The two duplications have exchanged positions, preserving every
+count $d_s$.
+
+For termination, choose an integer $H$ larger than every gene depth and put
+\[
+ \Phi(f)=\sum_{g\in V(G)}(H-\operatorname{depth}_G(g))
+                                  \operatorname{depth}_S(f(g)).
+\]
+The priority of $u$ is greater than the priority of $v$, while the old image of
+$u$ is deeper. The exchange decreases $\Phi$ by
+\[
+ (\operatorname{depth}_G(v)-\operatorname{depth}_G(u))
+ (\operatorname{depth}_S(f(u))-\operatorname{depth}_S(f(v)))>0.
+\]
+A natural number cannot decrease indefinitely. Equivalently, choose a
+minimum-potential assignment among those with the original counts; it has no
+inversion. Theorem~\ref{thm:bridge} makes it a reconciliation. The converse count
+implication follows by forgetting ancestry constraints.
+\end{proof}
+
+\paragraph{A faster constructive normalization.}
+The executable uses a preorder sweep, avoiding a search driven by the potential.
+When processing a duplication $u$, choose a duplication $v$ in its gene subtree
+whose current image has minimum species depth. If that depth is smaller than the
+depth of $f(u)$, exchange the two images. They form exactly the inversion used
+above. Afterwards $f(u)$ is an ancestor of every image in its gene subtree:
+all descendant duplication images are comparable with $f(u)$ and at least as
+deep, and fixed descendant images lie below $\mu(u)$. Subsequent exchanges occur
+inside later subtrees and preserve the multiset of images below each processed
+ancestor. Thus a processed constraint stays satisfied. There are at most $d=|\D|$
+exchanges and $O(d^2)$ depth/ancestry tests with direct scans. This procedural
+bound is proved here and checked by the executable; the Lean proof of existence
+uses the minimum-potential argument.
+
+\begin{theorem}[Transfer of an optimum]\label{thm:opt}
+For every objective depending only on duplication counts, the set of attainable
+objective values is the same for fixed-$\Sigma$ reconciliations and interval
+assignments. In particular, a maximizing interval assignment can be normalized
+into a maximizing reconciliation with the identical objective value.
+\end{theorem}
+\begin{proof}
+Reconciliations are interval assignments by Theorem~\ref{thm:bridge}.
+Theorem~\ref{thm:uncross} sends every interval assignment to a reconciliation with
+the same count vector. Applying the objective to this vector proves the statement.
+\end{proof}
+
+\section{Matching, weights, and certificates}
+
+\paragraph{Prescribed counts.}
+Create a unit-demand job for every $g\in\D$ and a location for every species vertex.
+Join job $g$ to exactly the locations in $A_\Sigma(g)$. Location $s$ has capacity
+$c_s$. When $\sum_s c_s=d$, a flow saturating all jobs uses every location capacity
+exactly. Theorem~\ref{thm:uncross} makes this an exact test of the prescribed
+duplication vector for the chosen event set. By the usual capacitated form of
+Hall's theorem~\cite{hall}, the test succeeds exactly when
+\begin{equation}\label{eq:hall}
+ |U|\le\sum_{s\in N(U)}c_s\quad\text{for every }U\subseteq\D.
+\end{equation}
+A failed maximum flow returns a subset $U$ violating~\eqref{eq:hall}; this is a
+short certificate, unlike a failed exhaustive assignment search. The matching
+and max-flow facts used here are established background results, not new claims.
+
+\paragraph{Optimizing the branch counts.}
+For location $s$, replace its outgoing capacity by $d$ unit arcs with gains
+$q_s(0),\ldots,q_s(d-1)$. Source-to-job and job-to-location arcs have gain one.
+Use only positive-gain arcs when searching for positive likelihood. In logarithmic
+notation this is a minimum-cost flow network with costs $-\log q_s(j)$. Exact
+rational gains permit all comparisons to be done multiplicatively, without
+approximating logarithms.
+
+\begin{theorem}[Marginal slots and Poisson weights]\label{thm:slots}
+Let $q(0)\ge q(1)\ge\cdots\ge0$ be rational marginal weights, and let
+$j_0<j_1<\cdots<j_{r-1}$ be $r$ distinct slot indices. Then
+\[
+ \prod_{i=0}^{r-1}q(j_i)\le\prod_{i=0}^{r-1}q(i).
+\]
+For rational $\theta\ge0$, the Poisson ratios $q(j)=\theta/(j+1)$ are nonincreasing and
+\[
+ \prod_{j=0}^{d-1}\frac{\theta}{j+1}=\frac{\theta^d}{d!},
+\]
+including $d=0$ and $\theta=0$.
+\end{theorem}
+\begin{proof}
+Strict increase of the integer indices implies $j_i\ge i$. Nonincrease of $q$
+gives $q(j_i)\le q(i)$; multiply these inequalities between nonnegative numbers.
+For the Poisson ratios, compare the positive denominators. The product identity
+follows by induction on $d$, using $(d+1)!=(d+1)d!$.
+\end{proof}
+
+Consequently an optimum using $r$ outgoing arcs at $s$ can use the first $r$ arcs.
+Its gain is the factor $p_s(r)/b_s$. Applying Theorem~\ref{thm:opt} yields the
+fixed-event optimum of~\eqref{eq:objective}. The product $\prod_s b_s$ is common
+to \emph{all} event choices, although $d$ changes with $\Sigma$. In particular,
+the omitted Poisson factor is $\exp(-\sum_s\theta_s)$, not a factor depending on
+the number of selected duplications.
+
+The prototype uses successive best augmenting paths and the standard residual
+optimality criterion for minimum-cost flow~\cite{ek}. Reverse arcs have reciprocal
+gains. Its exact potential certificate consists of positive rational prices
+$\pi(v)$ satisfying $\pi(u)q(u,v)\le\pi(v)$ on every residual arc.
+
+\begin{theorem}[Residual-cycle certificate]\label{thm:certificate}
+If positive rational vertex prices dominate every residual arc as above and arc
+gains are nonnegative rationals, every closed residual walk has gain at most one.
+\end{theorem}
+\begin{proof}
+Induction along a walk gives its gain times the initial price at most the final
+price. For a closed walk the prices coincide. Division by their common positive
+value gives the bound. The standard residual-cycle criterion then certifies
+optimality of a feasible flow of the prescribed value.
+\end{proof}
+
+\paragraph{Zero probability.}
+If a positive-support flow does not exist for one event set, this says that its
+best likelihood is zero, not that it has no reconciliation. If every event choice
+fails the positive-support test, the algorithm returns the LCA reconciliation
+with all candidates selected and score zero. This is always a valid witness.
+The separate prescribed-count test does not remove locations with zero means.
+
+\section{A parameterized exact algorithm}
+
+Let $n=|V(G)|$, $m=|V(S)|$, and $k=|C|$. For each $\Sigma\subseteq C$:
+compute its intervals, optimize the marginal network, and normalize an optimum.
+Return the best objective value and its reconciliation. Theorem~\ref{thm:opt}
+and the marginal construction show that the best answer over these $2^k$ event
+sets is the exact global optimum. The algorithm applies to every input size;
+its useful regime is a moderate number of candidate speciations.
+
+For a fixed event set, the network has $O(d+m)$ vertices, $O(dm+d+m)$ arcs, and
+needs $d$ unit augmentations. A Bellman--Ford style best-path computation takes
+$O((d+m)(dm+d+m))$ arithmetic operations. Using $d\le n$ and allowing the
+trivial empty-demand case, a uniform overall bound is
+\[
+ O\bigl(2^k n^2m(n+m)\bigr)
+\]
+arithmetic/RAM operations, with
+$O(nm+(n+m)^2)$ working memory when processing event choices sequentially.
+The simple preorder normalization and input preprocessing fit within this bound.
+These are operation bounds, not bounds on bit complexity: rational numerators,
+denominators, and certificate prices can grow. More sophisticated standard flow
+implementations can improve the polynomial factor.
+
+For a fixed duplication--speciation setting, selected event sets need only have
+the required number at each species vertex. If $k_s$ candidates map to $s$ and
+the requested number is $\sigma_s$, at most
+$\prod_s\binom{k_s}{\sigma_s}$ event sets need to be considered. Each is validated
+by matching. This gives a direct replacement for the duplication-allocation
+stage of source Algorithm DSR while retaining its prior filtering and event
+selection logic. Enumerating all reconciliations may still require exponentially
+many outputs; we make no polynomial total-output claim.
+
+\section{A genuine hard instance and independent checks}
+
+The source dynamic program uses, in log form,
+\[
+ M(s,\kappa)=\max\{
+    \log p_s(\delta)+M(s_1,\kappa_1)+M(s_2,\kappa_2):
+    \kappa=\kappa_1+\kappa_2+\sigma+\delta,\
+    (\sigma,\kappa_1,\kappa_2)\in\operatorname{Acc}(s)\}.
+\]
+The local admissibility relation existentially quantifies a reconciliation for
+each triple; distinct local witnesses need not agree globally. We independently
+evaluate this literal recurrence, computing each $\operatorname{Acc}(s)$ by
+exhaustive enumeration of actual DLS reconciliations.
+
+The file \texttt{checks/hard\_instance.json} gives
+\[
+ S=((a,b),c),\qquad
+ G=((((b,(a,b)),c),c),(b,(b,b))),
+\]
+with Poisson means $(3,1/2,9/2,9/2,15/2)$ in species preorder
+$(abc,ab,a,b,c)$. The source count recurrence chooses the unrealizable vector
+$(3,0,0,2,0)$ and returns $729/16$ after removing the common factor $e^{-20}$.
+The true optimum is $2187/64$, confirmed independently by exhaustive source
+embeddings and the flow optimizer. The overestimate is exactly $4/3$.
+The infeasibility has a one-gene certificate. There are seven internal gene
+vertices and only two speciation candidates, at the clades
+$((b,(a,b)),c)$ and $(a,b)$. A count sum of five forces both to be selected.
+The duplication at $(b,(a,b))$ must consequently occupy the sole admissible
+species branch $ab$, whose requested count is zero. Thus this single job
+violates Hall's condition. The exact optimum instead selects only the
+$(a,b)$ cherry as a speciation and has counts $(4,0,0,2,0)$.
+
+This is a computational regression fixture, not a claim that hard instances or
+the existence of such a gap were previously unknown.
+
+The reference checker tries all internal-node species images, enforces gene
+ancestry, and identifies speciations by opposite daughter-branch routing. It
+does not use the interval predicate or uncrossing theorem. On 600 further small
+instances it checks 1,376 event choices, 3,369 interval assignments, 7,206 fixed
+count queries, and 1,976 exact objective comparisons. It validates 4,243 Hall
+obstructions and 4,195 residual certificates, and reproduces exactly the seven
+admissible triples in the source's two-species example. Positive, zero, fractional,
+and equal marginal ratios are included. The tests establish finite computational
+evidence and catch model/implementation mismatches; they do not replace the
+arbitrary-size mathematical argument.
+
+\section{Formal correspondence and verification boundary}
+
+\texttt{Input} represents finite binary gene addresses, finite species addresses,
+leaf labels, and the universal LCA property. The code derives LCA monotonicity
+and strict descent below candidate speciations. The interval definition is
+the literal ancestor/depth condition~\eqref{eq:domain}. It contains neither
+a feasibility oracle nor an assumed count-preserving ordering property.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.65\linewidth}}
+\toprule
+Paper statement & Lean declarations \\
+\midrule
+Theorem~\ref{thm:bridge} & \texttt{source\_interval\_equivalence} \\
+Theorem~\ref{thm:uncross} & \texttt{interval\_assignment\_uncrossing}, \texttt{exact\_count\_feasibility}; supporting \texttt{inversion\_swap\_relaxed}, \texttt{swap\_preserves\_counts}, \texttt{inversion\_lowers\_potential} \\
+Theorem~\ref{thm:opt} & \texttt{objective\_value\_preserved}, \texttt{fixed\_event\_optimum} \\
+Theorem~\ref{thm:slots} & \texttt{prefix\_slots\_dominate}, \texttt{poisson\_ratios\_antitone}, \texttt{poisson\_ratio\_product} \\
+Theorem~\ref{thm:certificate} & \texttt{residual\_walk\_domination}, \texttt{residual\_cycle\_bound} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The weight and certificate targets use rational coefficients, matching the exact
+executable. The count-preserving reduction and transfer of an optimum allow
+arbitrary count objectives in an ordered value type. The same flow construction
+also makes sense for real weights in an exact-comparison arithmetic model; no
+representation or exact finite-arithmetic claim is made for arbitrary real input.
+The proof source has no admissions outside the intentional Palomar Challenge.
+It is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. No compilation, kernel
+audit, Comparator run, or Palomar acceptance has occurred. Hall's theorem,
+flow optimality and its running time are cited background. The concrete parser,
+preorder sweep, augmenting-path implementation, global subset loop, and hard
+fixture are not extracted verified programs. Their relationship to the formal
+reduction is stated above and tested independently.
+
+\paragraph{Literature audit and remaining work.}
+Targeted searches inspected the 2011 model, the later DrML paper and public
+implementation, and later probabilistic reconciliation work. We did not locate
+this fixed-event interval-uncrossing reduction. That is a scoped novelty audit,
+not an exhaustive priority determination. The original authors' arbitrary
+discrete count laws include non-log-concave cases; the feasibility reduction
+still applies to them, but the marginal minimum-cost-flow optimizer does not.
+Removing the exponential dependence on event choices, characterizing the
+complexity of arbitrary count laws, and benchmarking a flow replacement inside
+DrML remain open here.
+
+\paragraph{Parked candidate.}
+We first investigated catalogue question \texttt{doyon2012.6} on updates of
+gene-tree probabilities after NNI or SPR. Its continuous-time birth--death model
+uses branch slice-size probabilities, ranked-history/topology factors, and
+isomorphism multiplicities~\cite{doyon}. A finite-state inside/outside argument
+does not by itself preserve that exact probability. We did not establish a
+closed update representation whose size and update cost improve the source's
+exact marginal computation; that question remains open in this work. It is not
+settled by the present count-likelihood result.
+
+\begin{thebibliography}{9}
+\bibitem{gbe} P. G\'orecki, G. J. Burleigh, and O. Eulenstein.
+Maximum likelihood models and algorithms for gene tree evolution with duplications
+and losses. \emph{BMC Bioinformatics} 12(Suppl 1):S15, 2011.
+\href{https://doi.org/10.1186/1471-2105-12-S1-S15}{doi:10.1186/1471-2105-12-S1-S15}.
+\bibitem{drml} P. G\'orecki and O. Eulenstein.
+DrML: Probabilistic Modeling of Gene Duplications.
+\emph{Journal of Computational Biology} 21(1):89--98, 2014
+(first published online 2013).
+\href{https://doi.org/10.1089/cmb.2013.0078}{doi:10.1089/cmb.2013.0078}.
+Public implementation: \url{https://github.com/ppgorecki/DrML}.
+\bibitem{hall} P. Hall. On Representatives of Subsets.
+\emph{Journal of the London Mathematical Society} s1-10(1):26--30, 1935.
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{doi:10.1112/jlms/s1-10.37.26}.
+\bibitem{ek} J. Edmonds and R. M. Karp.
+Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems.
+\emph{Journal of the ACM} 19(2):248--264, 1972.
+\href{https://doi.org/10.1145/321694.321699}{doi:10.1145/321694.321699}.
+\bibitem{doyon} J.-P. Doyon, S. Hamel, and C. Chauve.
+An efficient method for exploring the space of gene tree/species tree
+reconciliations in a probabilistic framework.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+9(1):26--39, 2012.
+\href{https://doi.org/10.1109/TCBB.2011.64}{doi:10.1109/TCBB.2011.64}.
+\end{thebibliography}
+\end{document}

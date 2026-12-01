@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{corollary}[proposition]{Corollary}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\title{Cross-block alignment diagnostics:\\a literature resolution and exact aggregation audit}
+\author{Prepared under the direction of The-Anh Vu-Le\\\small AI-authored research note; no human expert review claimed}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Catalogue question \texttt{misof2009.5} asks for a hypothesis-driven version of ALISCORE that can detect randomized similarity between two internally well-aligned groups. This implementation request has an existing answer: ALISCORE version 2 documents its \texttt{-o} option for comparisons between a chosen group and its complement, and AliGROOVE later scores relationships across a specified split. We record that literature resolution rather than claim a newly invented diagnostic. We give an elementary exact audit of the aggregation: cross-only selection eliminates within-group dilution; under ideal binary pair scores, an unrestricted two-block size criterion determines when a global mean or median hides uniformly negative cross comparisons; arbitrary independent replication preserves a raw cross mean precisely for constant score matrices, whereas inverse multiplicity weights preserve the class mean. The accompanying Lean proof draft covers every numbered claim. It has been source-reviewed without compilation or kernel checking.
+\end{abstract}
+
+\section{Question, existing answer, and scope}
+Misof and Misof's 2009 ALISCORE paper\cite{misof} motivates question \texttt{misof2009.5} in the catalogue: make the procedure responsive to random similarity \emph{between} two groups that are well aligned internally. This is a design request rather than a universal statistical theorem.
+
+The official ALISCORE manual identifies version 2.0 and a last update of 22 February 2012. Section 2.8 describes \texttt{-o}: compare a supplied taxon group with the remaining taxa, omitting within-group comparisons; Section 3.6 confirms the corresponding pair list. Section 3.8 aggregates pair profiles by a sitewise median\cite{manual}. K\"uck et al.'s AliGROOVE paper\cite{aligroove}, published in 2014, makes the same cross-group principle explicit for branch diagnostics: its equations (1)--(2) average pairwise similarity scores across the indicated split. These are distinct aggregations. The usual median averages its two middle entries when the number of entries is even; an archived copy of the authored ALISCORE script corroborates this convention\cite{code}.
+
+\paragraph{Status.} \textbf{Claimed: literature-resolved implementation question.} Cross-group selection and these existing software features are credited to their authors. No research-priority claim is made for this note's elementary aggregation identities. No guarantee of true homology, correct tree recovery, or calibrated statistical error rates follows from them. A negative pair score is an input to this audit, not a proof of a biological error. Pair comparisons sharing taxa need not be independent; AliGROOVE itself discusses this dependence\cite{aligroove}.
+
+For actual use, restrict the supplied alignment to the two groups of interest before applying \texttt{-o}, if other taxa would otherwise enter the complement. The formulas below concern the comparisons that remain after any implementation-specific preprocessing; they do not assert that the original program retains every duplicate taxon.
+
+\section{Selecting the question's comparisons}
+Fix disjoint, nonempty finite taxon sets $A,B$. At one alignment site, let $s(x,y)\in\Q$ be a supplied normalized pair-profile score. Select
+\[
+ E=A\times B,\qquad C(s)=\frac{\sum_{(x,y)\in E}s(x,y)}{|A|\,|B|}.
+\]
+Each comparison is oriented from $A$ to $B$, so none is counted twice. The ALISCORE-style median instead applies the ordinary median to the same selected scores. The formal results and reference utility use exhaustive $A\times B$ aggregation of supplied profiles. Any Monte Carlo scoring, random pair selection, or subsampling in an original software run is external to these results.
+
+\begin{proposition}[Selection and locality]
+(a) $(x,y)\in E$ exactly when $x\in A$ and $y\in B$, and $|E|=|A||B|$.
+(b) A selected pair has distinct endpoints and is internal to neither block.
+(c) Changing scores outside $E$ leaves $C$ unchanged.
+(d) If all selected scores equal $c$, their mean is $c$.
+\end{proposition}
+\begin{proof}
+The first assertion is the defining membership rule for a Cartesian product, and its cardinality counts the independent choices. Disjointness excludes an endpoint in both blocks and excludes equal endpoints. The sums in (c) agree term by term. For (d), the numerator is $|A||B|c$, and the denominator is nonzero. No comparison internal to a block contributes.
+\end{proof}
+
+\section{An exact dilution boundary}
+Consider an idealized score pattern: every within-block pair has score $+1$, and every cross-block pair has score $-1$. Put $a=|A|\geq1$, $b=|B|\geq1$ and
+\[
+ P=\binom a2+\binom b2,\qquad N=ab.
+\]
+Thus $P$ is the number of positive scores in the global all-pairs list, and $N$ the number of negative scores. This model is about scores; it does not equate positive scores with known true alignments.
+
+For any $p,n\in\N$ with $p+n>0$, write the sorted binary list as $n$ copies of $-1$ followed by $p$ copies of $+1$. With zero-based index $k$, its entry is $e_n(k)=-1$ for $k<n$ and $+1$ otherwise. Its standard median is
+\[
+ M(p,n)=\frac{e_n(\lfloor(p+n-1)/2\rfloor)+e_n(\lfloor(p+n)/2\rfloor)}2.
+\]
+This formula includes odd and even list lengths.
+
+\begin{lemma}[Binary median]
+$M(p,n)$ equals $-1$, $0$, or $1$ according as $p<n$, $p=n$, or $p>n$. In particular, $M(p,n)<0$ exactly when $p<n$.
+\end{lemma}
+\begin{proof}
+If $p<n$, both middle indices are below $n$. If $n<p$, both indices are at least $n$. If $p=n$, nonemptiness gives $n>0$ and the two indices are $n-1,n$, so the middle entries average to zero.
+\end{proof}
+
+\begin{theorem}[Sharp two-block criterion]
+(a) The signed global score sum satisfies
+\[
+ 2(P-N)=(a-b)^2-(a+b).
+\]
+(b) The global mean $(P-N)/(P+N)$ and global median are negative exactly when
+\[
+ (a-b)^2<a+b.
+\]
+\end{theorem}
+\begin{proof}
+Expand $2\binom a2=a(a-1)$ and $2\binom b2=b(b-1)$ and subtract $2ab$. Since $N>0$, the mean denominator is positive and its sign is the sign of $P-N$. The previous lemma gives exactly the same strict sign condition for the median.
+\end{proof}
+
+\begin{corollary}[Unbounded missed-signal family]
+For $a=1$ and every integer $b\geq3$, both global aggregations are nonnegative although every cross score is negative. For $a=1,b=4$, the global mean is $1/5$ and the median is $1$.
+\end{corollary}
+\begin{proof}
+The difference between the two sides of the strict criterion is
+$(b-1)^2-(b+1)=b(b-3)\geq0$. For $b=4$, there are six positive and four negative pair scores, giving the stated values. Cross-only mean aggregation remains $-1$ by Proposition 1(d).
+\end{proof}
+
+\section{Exactly what cloning can change}
+Let $S=(s_{ij})\in\Q^{a\times b}$ be scores between $a,b\geq1$ distinct score classes. Define
+\[
+ T=\sum_{i,j}s_{ij},\quad R_i=\sum_j s_{ij},\quad K_j=\sum_i s_{ij},\quad \mu=T/(ab).
+\]
+An extra copy of row $i$, of column $j$, or of both changes the raw means to
+\[
+ \mu_i^r=\frac{T+R_i}{(a+1)b},\qquad
+ \mu_j^c=\frac{T+K_j}{a(b+1)},\qquad
+ \mu_{ij}^{rc}=\frac{T+R_i+K_j+s_{ij}}{(a+1)(b+1)}.
+\]
+These expressions count copies of comparisons. The original comparison $(i,j)$ has four copies after both duplications, accounting for the final $s_{ij}$ term.
+
+\begin{lemma}[Mixed duplication identity]
+For rational numbers $a,b,T,R,K,x,q$, suppose
+\begin{align*}
+T&=qab,& T+R&=q(a+1)b,\\
+T+K&=qa(b+1),& T+R+K+x&=q(a+1)(b+1).
+\end{align*}
+Then $x=q$.
+\end{lemma}
+\begin{proof}
+Subtract the two single-duplication equalities from the joint equality and add the original equality. All terms cancel except $x=q$.
+\end{proof}
+
+\begin{lemma}[Constant matrix]
+If $s_{ij}=q$ for all pairs, then $T=abq$, $R_i=bq$, $K_j=aq$, and $\mu=q$.
+\end{lemma}
+\begin{proof}
+Count the terms in each finite sum and cancel the positive denominator.
+\end{proof}
+
+\begin{theorem}[Independent cloning characterization]
+(a) Every single-row, single-column, and joint row--column duplication leaves $\mu$ unchanged if and only if the score matrix is constant.
+(b) The mean is unchanged by every assignment of positive integer row multiplicities $(m_i)$ and column multiplicities $(n_j)$ if and only if the score matrix is constant.
+\end{theorem}
+\begin{proof}
+For (a), multiply each equality of means by its positive denominator and apply Lemma 5 to each cell, with $q=\mu$. Thus every $s_{ij}=\mu$. Conversely, Lemma 6 makes all three displayed duplicate means equal $q$.
+
+For (b), arbitrary independent replication includes all the duplications in (a). Their literal multiplicity formulas are verified in Lemma 8 below, so (a) implies constancy. A constant matrix remains constant after replication; its replicated mean is proved directly in Lemma 9. These two implications do not assume that all classes are replicated equally.
+\end{proof}
+
+\begin{lemma}[Literal duplicate multiplicities]
+Let $d_i(k)=2$ if $k=i$, and $1$ otherwise. Its entries are positive integers, its rational cast is $1+\mathbf1_{k=i}$, and $\sum_k d_i(k)=a+1$. For a matrix $S$,
+\begin{align*}
+ \sum_{k,l} d_i(k)s_{kl}&=T+R_i,\\
+ \sum_{k,l} d_j(l)s_{kl}&=T+K_j,\\
+ \sum_{k,l}d_i(k)d_j(l)s_{kl}&=T+R_i+K_j+s_{ij}.
+\end{align*}
+Consequently the raw multiplicity means for $(d_i,1)$, $(1,d_j)$, and $(d_i,d_j)$ equal $\mu_i^r$, $\mu_j^c$, and $\mu_{ij}^{rc}$ respectively.
+\end{lemma}
+\begin{proof}
+Expand each factor as $1$ plus the indicated singleton indicator and interchange finite sums. The two indicators in the mixed term select only $(i,j)$. The multiplicity sums supply the denominators shown earlier.
+\end{proof}
+
+\begin{lemma}[Replicated constant mean]
+For positive integer multiplicities and a constant score matrix,
+\[
+ \frac{\sum_{i,j}m_i n_j q}{(\sum_i m_i)(\sum_j n_j)}=q.
+\]
+\end{lemma}
+\begin{proof}
+Factor the numerator into $(\sum_i m_i)(\sum_j n_j)q$. Both sums are positive because the index sets are nonempty and all multiplicities are positive; division cancels them.
+\end{proof}
+
+\begin{theorem}[Exact inverse multiplicity correction]
+Suppose all $m_i n_j$ literal copy pairs of class pair $(i,j)$ receive the same score $s_{ij}$. Give each such pair weight $1/(m_i n_j)$. The sum of all weighted scores is $T$, and dividing it by $ab$ gives the original class mean $\mu$, for arbitrary positive class multiplicities.
+\end{theorem}
+\begin{proof}
+For each $(i,j)$, the $m_i n_j$ equal summands $s_{ij}/(m_i n_j)$ sum to $s_{ij}$. Summing over class pairs proves the sum identity and division gives the mean identity. Equality of the copy scores is essential; a stochastic scorer need not produce it independently on repeated identical inputs.
+\end{proof}
+
+This correction is an explicit extension in the reference utility, not a claim about an undocumented mode of ALISCORE or AliGROOVE. It addresses exact score clones. Choosing biologically justified clusters of nearly equal sequences remains outside the present answer.
+
+\section{Executable artifact and formal correspondence}
+The utility \texttt{checks/cross\_block.py} accepts two taxon lists and externally computed rational pair profiles. It selects all and only the cross pairs, reports their exact mean and standard median at every site, and optionally reports an inverse multiplicity class mean. It validates each stated class-pair score equality before applying that correction. It deliberately leaves the published Monte Carlo pair scorers external. This is a deterministic reference of the documented aggregation stage, not a replacement for either complete biological analysis package.
+
+\smallskip
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper result & Lean target(s), namespace \texttt{CrossBlock}\\
+\midrule
+Proposition 1 & \texttt{mem\_crossPairs}, \texttt{card\_crossPairs},\\
+ & \texttt{cross\_has\_no\_within}, \texttt{crossMean\_congr},\\
+ & \texttt{crossMean\_constant}\\
+Lemma 2 & \texttt{binaryMedian\_formula}, \texttt{binaryMedian\_negative\_iff}\\
+Theorem 3 & \texttt{imbalance\_identity}, \texttt{global\_mean\_negative\_iff},\\
+ & \texttt{global\_median\_negative\_iff}\\
+Corollary 4 & \texttt{one\_vs\_many\_not\_flagged}, \texttt{imbalance\_example}\\
+Lemma 5 & \texttt{replication\_cell\_forced}\\
+Lemma 6 & \texttt{constant\_matrix\_sums}, \texttt{constant\_class\_mean}\\
+Theorem 7 & \texttt{duplication\_stable\_iff\_constant},\\
+ & \texttt{all\_clone\_invariant\_iff\_constant}\\
+Lemma 8 & \texttt{double\_count\_positive}, \texttt{cast\_double\_count},\\
+ & \texttt{double\_weight\_sum}, \texttt{duplicate\_sum\_formulas},\\
+ & \texttt{clone\_test\_means}\\
+Lemma 9 & \texttt{constant\_raw\_clone\_mean}\\
+Theorem 10 & \texttt{inverse\_clone\_sum\_eq}, \texttt{inverse\_clone\_mean\_eq}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof library and an independent Challenge/Solution pair use identical definitions and target signatures; the Solution replays the complete proofs. Mathematical source review, exact finite checks, and static correspondence checks are recorded separately. The pinned Lean build passed. All 25 Solution targets passed the axiom audit. Program refinement, the original Monte Carlo scoring distribution, and empirical biological performance are not formalized.
+
+\begin{thebibliography}{9}
+\bibitem{misof} B. Misof and K. Misof. A Monte Carlo approach successfully identifies randomness in multiple sequence alignments: a more objective means of data exclusion. \emph{Systematic Biology} 58 (2009), 21--34. \href{https://doi.org/10.1093/sysbio/syp006}{doi:10.1093/sysbio/syp006}.
+\bibitem{manual} B. Misof and P. K\"uck. \emph{Aliscore Manual}, version 2.0, last update 22 February 2012. Sections 2.8, 3.6, 3.8. \href{https://bonn.leibniz-lib.de/dateien/atoms/files/aliscore_v.2.0_manual_0.pdf}{Official manual}.
+\bibitem{aligroove} P. K\"uck, S. A. Meid, C. Gro\ss, J. W. W\"agele, and B. Misof. AliGROOVE---visualization of heterogeneous sequence divergence within multiple sequence alignments and detection of inflated branch support. \emph{BMC Bioinformatics} 15 (2014), 294. \href{https://doi.org/10.1186/1471-2105-15-294}{doi:10.1186/1471-2105-15-294}.
+\bibitem{code} B. Misof and P. K\"uck. \texttt{Aliscore.02.2.pl}, header dated 20 February 2012, third-party archived copy. Consensus-profile middle-index formula. \href{https://github.com/chrishah/phylog/blob/master/scripts-external/Aliscore.02.2.pl}{Archived authored source}. This mirror corroborates tie handling, not provenance of every release.
+\end{thebibliography}
+\end{document}

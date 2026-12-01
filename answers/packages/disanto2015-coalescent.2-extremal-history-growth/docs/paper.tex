@@ -1,0 +1,426 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Hist}{\mathcal H}
+\newcommand{\Heap}{\mathcal W}
+\newcommand{\NN}{\mathbb N}
+\title{The leading factorial exponent of matching coalescent histories}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; status: \textbf{Claimed}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $M_n$ be the maximum number of matching coalescent histories over rooted
+binary species trees on $n$ taxa. We give an explicit family, with a growing
+balanced core and a caterpillar stem, for which $\log H=n\log n-o(n\log n)$.
+Consequently the leading coefficient of $\log M_n$ on the scale $n\log n$ is
+one. The proof is finite: a core with $b$ leaves and a stem with $k$ added
+leaves has at least $b(k+1)^{b-1}/4^{b-1}$ histories. For every integer
+$r\ge3$ and every $n\ge(4r)^r$, the construction yields an $n$-leaf tree
+with $H^r\ge n^{(r-2)(n-1)}$. An explicit injection into ordinary
+coalescent histories, rather than an assumed counting recurrence, supplies
+the lower bound. The original 2015 question asking for growth faster than
+lodgepoles already has an affirmative consequence in the published 2019
+pitchfork encoding; we distinguish that prior answer from the stronger
+extremal result here. The pinned Lean build and local axiom audit verify
+the accompanying finite proofs.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+
+Disanto and Rosenberg asked whether matching coalescent histories can grow
+faster than in the lodgepole family \cite[Section~4]{DR15}. Their lodgepole
+tree with $2q+1$ leaves has history count asymptotic to $(2q+1)!!$.
+Thus its logarithm has leading term $\tfrac12 n\log n$ when measured in
+the number $n$ of taxa. The catalogue question is
+\texttt{disanto2015-coalescent.2}.
+
+\paragraph{The original yes/no question already follows from literature.}
+Disanto and Munarini give the pitchfork encoding
+\cite[Section~4.1, Figure~11]{DM19}: for $q$ backbone steps, a Dyck path
+with up-step heights $y_i$ contributes
+$\prod_{i=1}^q (y_i+1)(y_i+4)/2$ histories to a tree on $3q+1$ leaves.
+The path consisting of $q$ up-steps followed by $q$ down-steps has $y_i=i$,
+so its contribution exceeds $(q!)^2/2^q$.
+Conversely there are at most $4^q$ Dyck paths and each height is at most
+$q$, giving an upper bound $4^q((q+1)(q+4)/2)^q$. Stirling's estimate
+therefore gives $\log H=2q\log q+O(q)$ for that family, or leading
+coefficient $2/3$ in the number of leaves. In particular it grows faster
+than lodgepoles. This comparison is our elementary deduction from their
+published encoding, and is already recorded in the catalogue; it is not
+claimed as a new affirmative answer.
+
+The idea of a balanced subtree below a caterpillar stem is also prior
+work. Rosenberg studied caterpillar-like families and discussed the
+competing effects of balance and depth \cite{R13}. Disanto and Rosenberg
+proved Catalan-order growth for caterpillar-like families with a fixed
+seed \cite{DR16}. Here the core grows with the total number of taxa: its
+size is $n-o(n)$ while the stem is unbounded. Our contribution is the
+uniform lower bound for this growing-core regime and the consequent
+optimal leading coefficient for the maximum over \emph{all} matching
+trees. A later study discusses lodgepole growth in the wider extremal
+problem \cite{AR21}; no source located in our audit states the
+leading-coefficient-one result proved below.
+
+The sharp maximizing shape and the second-order asymptotics of $M_n$
+remain open here. We do not prove a hardness result for counting
+histories or for computing gene-tree probabilities. A large collection
+of histories obstructs literal enumeration, but does not itself rule
+out compact dynamic programming.
+
+\section{Definitions and finite statements}
+
+A tree is a rooted full binary tree, with the one-leaf tree allowed.
+We use ordered children only to make the recursive data type concrete;
+the leaves can be labeled distinctly in their left-to-right order.
+For a matching gene tree and species tree, changing that common labeling
+does not affect the count. Write $I(T)$ for the internal nodes,
+$m(T)=|I(T)|$, and $n(T)=m(T)+1$ for the leaves. Identify each internal
+node with its immediately ancestral species edge, including the edge
+above the root. Write $u\succeq v$ when $u$ is ancestral to or equal to
+$v$.
+
+An ordinary matching coalescent history is a function
+$f:I(T)\to I(T)$ satisfying
+\[
+ f(v)\succeq v,\qquad u\succeq v\Longrightarrow f(u)\succeq f(v).
+\]
+This is the standard ancestor-edge and ancestor-order definition
+\cite{RD10,DM19}; our Lean type is literally the subtype of these
+functions. Let $\Hist(T)$ be this finite set and $H(T)=|\Hist(T)|$.
+For a one-leaf tree the empty function gives $H=1$.
+
+A tree is \emph{balanced} if both children are balanced and their numbers
+of leaves differ by at most one. Such a tree $B_b$ exists for every
+$b\ge1$, recursively splitting $b$ as $\lfloor b/2\rfloor$ and
+$\lceil b/2\rceil$. Define
+\[
+ S_0(T)=T,\qquad S_{k+1}(T)=(S_k(T),\mathrm{leaf}).
+\]
+Thus $S_k(T)$ has $k$ new stem nodes and $k$ additional leaves.
+
+\begin{theorem}[Uniform explicit construction]\label{thm:construction}
+For every balanced tree $T$ and every integer $k\ge0$,
+\[
+ n(T)(k+1)^{m(T)}\le 4^{m(T)} H(S_k(T)).                 \tag{1}
+\]
+In particular, for every $b\ge1$ and $k\ge0$ there exists a tree on
+$b+k$ leaves satisfying
+\[
+ b(k+1)^{b-1}\le4^{b-1}H.                              \tag{2}
+\]
+\end{theorem}
+
+\begin{theorem}[Finite certificate for the leading exponent]\label{thm:exponent}
+Every tree satisfies
+\[
+ H(T)\le(n(T)-1)^{n(T)-1},                             \tag{3}
+\]
+with the convention $0^0=1$. For all integers $r\ge3$ and
+$n\ge(4r)^r$, there is a tree $T$ on exactly $n$ leaves such that
+\[
+ n^{(r-2)(n-1)}\le H(T)^r.                             \tag{4}
+\]
+\end{theorem}
+
+Let $M_n$ be the maximum of $H(T)$ over trees with $n$ leaves. This maximum
+exists because there are finitely many binary tree shapes of a given order.
+For any fixed $r\ge3$, (3)--(4)
+give, for all sufficiently large $n$,
+\[
+ \frac{r-2}{r}\frac{n-1}{n}
+ \le \frac{\log M_n}{n\log n}
+ \le \frac{(n-1)\log(n-1)}{n\log n}.
+\]
+Letting $n$ tend to infinity and then $r$ tend to infinity proves
+\[
+ \lim_{n\to\infty}\frac{\log M_n}{n\log n}=1.            \tag{5}
+\]
+The Lean target is the stronger explicit finite certificate (3)--(4),
+not a separate real-analysis \texttt{Tendsto} declaration. All numbered
+theorems and lemmas in this paper have corresponding Lean targets.
+
+\section{Four finite lemmas}
+
+Define a heap labeling with $K$ available values to be a function on
+$I(T)$ taking values in $\{0,\ldots,K-1\}$ with a parent's label at least
+as large as either child's label. A leaf has one empty labeling, even
+when $K=0$. Let $W_T(K)$ count these labelings. Conditioning on the root
+label gives
+\[
+ W_{(L,R)}(K)=\sum_{j=0}^{K-1}W_L(j+1)W_R(j+1).         \tag{6}
+\]
+The Lean type stores the root label and its two child labelings, so (6)
+is a finite-cardinality identity. Define the hook product
+\[
+ P(T)=\prod_{v\in I(T)}m(T_v),\qquad
+ P(\mathrm{leaf})=1,\quad
+ P((L,R))=(m(L)+m(R)+1)P(L)P(R).                        \tag{7}
+\]
+
+\begin{lemma}[Power sums]\label{lem:sum}
+For all integers $K,p\ge0$,
+\[
+ K^{p+1}\le(p+1)\sum_{j=0}^{K-1}(j+1)^p.
+\]
+\end{lemma}
+\begin{proof}
+The difference-of-powers identity writes
+$(j+1)^{p+1}-j^{p+1}$ as a sum of $p+1$ terms, each at most
+$(j+1)^p$. Summing over $0\le j<K$ telescopes. The Lean proof uses
+the equivalent subtraction-free identity over natural numbers and
+induction on $K$, including $K=0$.
+\end{proof}
+
+\begin{lemma}[Hook bound for heap labelings]\label{lem:hook}
+For every tree $T$ and every integer $K\ge0$,
+\[
+ K^{m(T)}\le P(T)W_T(K).                               \tag{8}
+\]
+\end{lemma}
+\begin{proof}
+The leaf case is $1\le1$. At an internal root let $a=m(L)$ and
+$c=m(R)$. By induction, for each $j$ the product of the two child
+inequalities gives
+\[
+ (j+1)^{a+c}\le P(L)P(R)W_L(j+1)W_R(j+1).
+\]
+Sum this inequality, multiply by $a+c+1$, and use
+Lemma~\ref{lem:sum}, (6), and (7). This proves (8) without assuming
+a hook-length formula or a continuous volume argument.
+\end{proof}
+
+\begin{lemma}[Balanced cores]\label{lem:balanced}
+For every $b\ge1$ there is a balanced tree with $b$ leaves. Every
+balanced tree satisfies
+\[
+ n(T)P(T)\le4^{m(T)}.                                 \tag{9}
+\]
+\end{lemma}
+\begin{proof}
+Existence follows by strong induction, splitting $b\ge2$ into
+$\lfloor b/2\rfloor$ and $\lceil b/2\rceil$. For the bound, the leaf
+case is equality. At an internal root let the child leaf counts be
+$a,c\ge1$. Since $|a-c|\le1$,
+\[
+ (a+c)(a+c-1)\le4ac.                                 \tag{10}
+\]
+For $a=c$ this is immediate; for $c=a+1$ or $a=c+1$ it follows by direct
+expansion. Applying the child bounds and (7) gives
+\[
+ \begin{split}
+ n(T)P(T)
+ &=(a+c)(a+c-1)P(L)P(R)\\
+ &\le4(aP(L))(cP(R))
+ \le4\cdot4^{a-1}\cdot4^{c-1}=4^{m(T)}.
+ \end{split}
+\]
+This bound holds for every core size, with no power-of-two restriction.
+\end{proof}
+
+\begin{lemma}[Injection into actual histories]\label{lem:embedding}
+For every tree $T$ and integer $k\ge0$, there is an injection
+\[
+ \Heap_T(k+1)\hookrightarrow\Hist(S_k(T)).              \tag{11}
+\]
+Consequently $W_T(k+1)\le H(S_k(T))$.
+\end{lemma}
+\begin{proof}
+Assume first that $T$ has an internal root. The stem together with the
+core root has $k+1$ internal species edges. Index them by depth
+$d=0,\ldots,k$, where $d=0$ is the new global root edge and $d=k$ is
+the core root edge. Given a heap labeling $\ell$, map every new stem
+gene event to edge $0$. Map a core event $v$ to edge $k-\ell(v)$.
+
+Every chosen edge is ancestral to its event. Two stem events have the
+same image, and the image of a stem event is ancestral to every core
+image. If core event $u$ is ancestral to core event $v$, then
+$\ell(u)\ge\ell(v)$, so $k-\ell(u)\le k-\ell(v)$ and their species
+edges have the required ancestry. A core event cannot be ancestral to
+a stem event. These cases verify both history axioms.
+
+The spine edges are distinct. Restricting the image history to the
+embedded core determines every value $k-\ell(v)$, and hence every
+label $\ell(v)$. The map is therefore injective. If $T$ is a leaf,
+there is just one heap labeling; send it to the identity history of
+$S_k(T)$. This also covers $k=0$ and avoids inventing a core root
+when none exists.
+\end{proof}
+
+\section{Proofs of the main statements}
+
+\begin{proof}[Proof of Theorem~\ref{thm:construction}]
+With $m=m(T)$ and $b=n(T)$, Lemmas~\ref{lem:hook}--\ref{lem:embedding}
+give
+\[
+ b(k+1)^m\le bP(T)W_T(k+1)
+ \le4^mW_T(k+1)\le4^mH(S_k(T)).
+\]
+The existence assertion follows from Lemma~\ref{lem:balanced} and
+$n(S_k(T))=b+k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exponent}]
+The set of histories is a subset of all functions from $m=n(T)-1$
+internal nodes to the same $m$ internal edges. There are $m^m$ such
+functions, giving (3), including the empty function at $m=0$.
+This elementary bound suffices; a stronger general factorial upper
+bound is recorded by Degnan \cite{D10}, and is not a novelty claim here.
+
+For the lower bound fix $r\ge3$, $n\ge(4r)^r$, and put
+$k=\lfloor n/r\rfloor$, $b=n-k$, $m=b-1$. Then $k,b\ge1$ and
+$n\le r(k+1)$. By Theorem~\ref{thm:construction} there is an
+$n$-leaf tree with $(k+1)^m\le4^mH$. Raising to the $r$th power and
+using the threshold yields
+\[
+ \begin{split}
+ n^m n^{(r-1)m}
+ &=n^{rm}\le r^{rm}(k+1)^{rm}
+ \le (4r)^{rm}H^r\le n^mH^r.
+ \end{split}
+\]
+Cancel $n^m>0$ to obtain $n^{(r-1)(b-1)}\le H^r$.
+Finally $rk\le n$ and $k\ge1$ imply $(r-1)k+1\le n$, and
+\[
+ (r-1)(b-1)-(r-2)(n-1)=n-1-(r-1)k\ge0.
+\]
+Increasing the exponent of the base $n\ge1$ preserves order. This
+proves (4) for every $n$ above the explicit threshold.
+\end{proof}
+
+The same construction gives a more informative explicit lower scale.
+For large $n$, choose $k=\lfloor n/\log n\rfloor$, $b=n-k$. From (2),
+\[
+ \log H\ge\log b+(b-1)\bigl(\log(k+1)-\log4\bigr)
+ \ge n\log n-n\log\log n-O(n).                         \tag{12}
+\]
+Indeed $k+1\ge n/\log n$, $b-1\ge n-n/\log n-1$, and substituting
+these bounds proves (12) directly. This is an interpretation of the
+uniform finite bound, not a matching second-order asymptotic for $M_n$.
+
+\section{Exact computations and use of the construction}
+
+The script \texttt{checks/verify.py} constructs the balanced core and
+stem and evaluates histories using the established extended-history
+recursion \cite{R07}. A subtree with $K$ allowable root-edge levels has
+count $E_{\rm leaf}(K)=1$ and
+\[
+ E_{(L,R)}(K)=\sum_{j=1}^{K}E_L(j+1)E_R(j+1),\qquad H(T)=E_T(1).
+\]
+Memoization and prefix sums give an elementary polynomial arithmetic
+evaluation of these examples; this recurrence is prior work. The
+independent small-tree verifier enumerates actual ancestral-edge maps
+and compares their count with this recursion. It does not merely
+check two implementations of the same recurrence.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $b$ & $k$ & $\log_{10}H(S_k(B_b))$ & $\log_{10}$ lower bound &
+$\log_{10}H(\text{lodgepole})$\\
+\midrule
+15&10&5&6.7734&2.5848&6.2326\\
+31&22&9&18.1301&9.6992&17.2521\\
+63&48&15&46.0023&29.9781&44.0359\\
+127&101&26&114.3851&84.9347&107.2098\\
+255&209&46&278.3550&224.8880&252.8120\\
+511&430&81&664.2841&565.3759&582.5425\\
+\bottomrule
+\end{tabular}
+\end{center}
+All counts underlying the displayed logarithms are exact integers in
+\texttt{checks/results.json}; logarithms are rounded for presentation.
+Here $k=\lfloor n/\log n\rfloor$. The finite lower bound is deliberately
+conservative and need not itself exceed the lodgepole count at these
+orders. The constructed exact counts do. No optimality of these finite
+choices of $b,k$ is asserted.
+
+The verification enumerates all 48 non-plane binary shapes through
+eight leaves, examining 41,204 candidate edge maps; it checks 336
+heap-count instances, 350 literal injected maps, balanced cores through
+128 leaves, and 896 instances of (2). Nine exact-integer transfer tests
+check the threshold argument. These finite tests corroborate the
+universal proof; they do not replace it.
+
+\section{Formal correspondence and verification status}
+
+The project is pinned to Lean \texttt{v4.37.0-rc1} and the same Mathlib
+release, with a dependency lockfile. The type \texttt{History} is an
+ancestry-preserving map subtype on actual recursive internal nodes;
+\texttt{heap\_history\_embedding} proves (11) in that model.
+The 11 Palomar targets are the power-sum lemma, the hook bound, balanced
+existence and hook bound, the injection and its cardinality consequence,
+the explicit balanced-stem bound and existence statement, and the two
+sides and combined form of Theorem~\ref{thm:exponent}.
+\texttt{THEOREM\_MAP.md} gives the exact declaration correspondence.
+
+All 11 library theorems and their Solution counterparts passed the pinned
+Lean build. The axioms used are \texttt{propext}, \texttt{Classical.choice},
+and \texttt{Quot.sound}.
+
+The sandboxed Comparator accepted the local exports using Lean's default kernel. NanoDa replay remains pending.
+The Challenge imports only definitions and contains the intended
+theorem placeholders. The asymptotic displays (5) and (12) follow
+from the explicit finite Lean statements by the analytic arguments
+in the manuscript.
+
+\section{What remains}
+
+The result fixes the largest possible leading exponent of matching
+history growth and supplies concrete trees attaining it at every
+sufficiently large order. It does not distinguish candidate maximizers
+whose logarithms differ by $O(n\log\log n)$ or less. A sharper
+universal upper bound, a sharp second-order term, and an extremal shape
+classification would strengthen the result in the direction of the
+original authors' extremal question. Allowing nonmatching gene and
+species trees is a different maximization problem. Probability-weighted
+summation may exploit structure even when the number of histories is
+large.
+
+\begin{thebibliography}{9}
+\bibitem{DR15} F. Disanto and N. A. Rosenberg.
+Coalescent histories for lodgepole species trees.
+\emph{Journal of Computational Biology} 22 (2015), 918--929.
+\href{https://doi.org/10.1089/cmb.2015.0015}{doi:10.1089/cmb.2015.0015}.
+\bibitem{DM19} F. Disanto and E. Munarini.
+Local height in weighted Dyck models of random walks and the variability
+of the number of coalescent histories for caterpillar-shaped gene trees
+and species trees. \emph{SN Applied Sciences} 1 (2019), 578.
+\href{https://doi.org/10.1007/s42452-019-0564-7}{doi:10.1007/s42452-019-0564-7}.
+\bibitem{R13} N. A. Rosenberg.
+Coalescent histories for caterpillar-like families.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+10 (2013), 1253--1262.
+\href{https://doi.org/10.1109/TCBB.2013.123}{doi:10.1109/TCBB.2013.123}.
+\bibitem{DR16} F. Disanto and N. A. Rosenberg.
+Asymptotic properties of the number of matching coalescent histories for
+caterpillar-like families of species trees.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+13 (2016), 913--925.
+\href{https://doi.org/10.1109/TCBB.2015.2485217}{doi:10.1109/TCBB.2015.2485217}.
+\bibitem{AR21} E. Alimpiev and N. A. Rosenberg.
+Enumeration of coalescent histories for caterpillar species trees and
+$p$-pseudocaterpillar gene trees.
+\emph{Advances in Applied Mathematics} 131 (2021), 102265.
+\href{https://doi.org/10.1016/j.aam.2021.102265}{doi:10.1016/j.aam.2021.102265}.
+\bibitem{RD10} N. A. Rosenberg and J. H. Degnan.
+Coalescent histories for discordant gene trees and species trees.
+\emph{Theoretical Population Biology} 77 (2010), 145--151.
+\href{https://doi.org/10.1016/j.tpb.2009.12.004}{doi:10.1016/j.tpb.2009.12.004}.
+\bibitem{R07} N. A. Rosenberg.
+Counting coalescent histories.
+\emph{Journal of Computational Biology} 14 (2007), 360--377.
+\url{https://rosenberglab.stanford.edu/papers/Rosenberg2007-JCB.pdf}.
+\bibitem{D10} J. H. Degnan.
+Probabilities of gene trees with intraspecific sampling given a species
+tree. In L. L. Knowles and L. S. Kubatko (eds.),
+\emph{Estimating Species Trees: Practical and Theoretical Aspects},
+Wiley-Blackwell, 2010, 53--78.
+\end{thebibliography}
+\end{document}

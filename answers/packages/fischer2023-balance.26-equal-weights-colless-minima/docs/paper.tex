@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Equal-weights Colless minima, their shapes and multiplicities}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An exact integer algorithm computes the minimum equal-weights Colless
+index and the number of minimizing unordered binary trees at every
+leaf count through \(N\) in \(O(N^2)\) arithmetic operations. It
+constructs a split grammar generating each minimizing shape. Two
+sharp lower bounds identify the unique minimizer and give simple
+closed values for the infinite families \(n=3\cdot2^k\) and
+\(n=2^k+1\). At ten leaves there are two minimizing shapes.
+\end{abstract}
+
+\section{The question}
+The \(I_2\) index of Mooers and Heard \cite{mh} divides each
+individual Colless imbalance by the largest imbalance at that clade.
+For a rooted binary shape with \(n\ge3\) unlabelled leaves, let
+\[
+ I_2(T)=\frac{G(T)}{n-2},\qquad
+ G(T)=\sum_{v:\,s_v>2}\frac{|i_v-j_v|}{s_v-2},\quad s_v=i_v+j_v,
+\]
+where \(i_v,j_v\) are the daughter leaf counts.
+Put both statistics equal to zero for \(n\le2\). Distinct shapes
+are identified under all child permutations. Fischer et al.\
+\cite[Ch.~14, p.~156]{survey} ask for the general minimum, the
+minimizing trees and their number. Their Proposition 14.4
+characterizes zero, attained uniquely for powers of two by the
+perfect tree. The unweighted Colless minimizer theory
+\cite{colless} uses a different split toll. Bauman--Rosenberg
+\cite[App.~A.10]{br} treat \(I_2\) in stochastic calculations.
+
+\section{The exact solution for every size}
+Fix \(N\ge1\). Set \(L=\operatorname{lcm}(1,\ldots,N-2)\)
+with empty least common multiple one. For integers \(i\le j\) put
+\(c(i,j)=L(j-i)/(i+j-2)\) if \(i+j\ge3\) and zero otherwise.
+Set \(b_1=0\), \(g_1=1\). For \(2\le n\le N\) let
+\begin{align*}
+ q_n(i)&=b_i+b_{n-i}+c(i,n-i),\qquad 1\le i\le\lfloor n/2\rfloor,\\
+ b_n&=\min_i q_n(i),\qquad D_n=\{i:q_n(i)=b_n\},\\
+ g_n&=\sum_{i\in D_n}\begin{cases}
+ g_i g_{n-i},&2i<n,\\ \binom{g_i+1}{2},&2i=n .
+ \end{cases}
+\end{align*}
+\begin{theorem}\label{th:dp}
+The exact minimum of \(I_2\) is \(b_n/[L(n-2)]\) for \(n\ge3\).
+The \(g_n\) are precisely its multiplicities at all sizes.
+A binary tree is a minimizer if and only if, at each fork of size
+\(s\), the smaller child size belongs to \(D_s\).
+All tables through \(N\) take \(O(N^2)\) arithmetic operations.
+\end{theorem}
+\begin{proof}
+For fixed child sizes the raw score of the join is the sum of the
+two raw scores and a constant. Both child trees must therefore be
+optimal at their sizes. Induction gives the integer minimum and
+shows that choosing at each vertex any listed split suffices.
+Distinct unordered split sizes give disjoint sets of joins.
+Unequal child sizes order themselves. At equal sizes the children
+give an unordered pair of optimal shapes with repetition, proving
+the count. The grammar therefore generates all minimizers recursively;
+at equal sizes output the children in canonical order to avoid duplicates.
+
+Only \(O(N^2)\) candidate pairs are scanned. Precompute \(L\)
+by successive least common multiples; its bit length is
+\(O(N\log(N+1))\) already from the factorial upper bound.
+The scores have at most \(N-1\) tolls of size at most one and the
+counts are bounded by the plane Catalan counts. Thus all arithmetic
+involves \(O(N\log(N+1))\)-bit integers. The values and counts
+occupy \(O(N)\) integer cells; retaining all winning splits may
+take another \(O(N^2)\) entries.
+\end{proof}
+For example \(b_{10}/L=3/4\), with root splits \(2+8\) and \(4+6\).
+Each has a unique pair of optimal children, so the normalized
+minimum \(3/32\) has multiplicity two.
+
+One can also specify the minimum directly by rational linear
+inequalities on one variable per leaf count. For fixed \(n\),
+maximize \(x_n\) subject to \(x_1=0\) and
+\(x_{i+j}\le x_i+x_j+c(i,j)/L\) for \(i+j\le n\).
+Every feasible vector gives a lower bound by summing these
+inequalities over the forks of a tree. The vector \(x_s=b_s/L\)
+is feasible and attains that bound. In a minimizing tree every
+used split is tight for this vector, giving a size-polynomial
+certificate of optimality.
+
+\section{Sharp analytic bounds and equality cases}
+\begin{theorem}\label{th:perfect}
+If \(n\ge3\) is not a power of two, then
+\[
+ G(T)\ge \frac{n}{3(n-2)},\qquad
+ I_2(T)\ge\frac{n}{3(n-2)^2}.
+\]
+Equality holds exactly when \(n=3\cdot2^k\) and the root joins the
+perfect trees with \(2^k\) and \(2^{k+1}\) leaves.
+\end{theorem}
+\begin{proof}
+Call a subtree perfect if all leaves are at one depth below its root.
+Choose a deepest nonperfect subtree. Its children are perfect and
+have different sizes \(x<y\), both powers of two; equal sizes would
+make their join perfect. Therefore \(y\ge2x\). Writing \(s=x+y\),
+its toll is at least \(s/[3(s-2)]\), with equality exactly when
+\(y=2x\). All other tolls are nonnegative. Moreover
+\(s/(s-2)\) decreases strictly for \(s>2\), and equality with the
+stated bound requires \(s=n\). Thus the selected subtree is the
+entire tree, with precisely the stated perfect daughters. Conversely
+their join has only this one nonzero toll.
+\end{proof}
+
+\begin{theorem}\label{th:odd}
+For odd \(n\ge3\), \(G(T)\ge1\) and \(I_2(T)\ge1/(n-2)\).
+Equality holds exactly when \(n=2^k+1\) and the root joins a
+leaf and a perfect \(2^k\)-leaf subtree.
+\end{theorem}
+\begin{proof}
+Starting at the odd-sized root, follow the unique odd-sized child
+until the child is a leaf. Its parent has odd size \(s\ge3\) and
+split \(1+(s-1)\), contributing one. Every earlier odd-sized
+ancestor would contribute strictly positively because its daughter
+sizes differ. At equality the terminal parent must therefore be
+the root. Its other child has raw score zero and is perfect by
+Proposition~14.4 of the survey (equivalently, use induction on
+equal splits). The converse is immediate from the tolls.
+\end{proof}
+
+\paragraph{Checks.}
+Direct enumeration of all unlabelled binary shapes through seventeen
+leaves agreed with the exact minimum, its multiplicity and the entire
+set of shapes generated by the grammar. Both structural bounds and
+their equality cases also passed exact checks through 512 leaves.
+\begin{thebibliography}{9}
+\bibitem{survey} M.~Fischer et al., \emph{Tree Balance Indices} (2023),
+\href{https://doi.org/10.1007/978-3-031-39800-1_14}{Chapter 14}.
+\bibitem{mh} A.~O.~Mooers and S.~B.~Heard, \href{https://doi.org/10.1086/419657}
+{Inferring evolutionary process from phylogenetic tree shape}, Q. Rev. Biol. (1997).
+\bibitem{colless} T.~M.~Coronado et al.,
+\href{https://pubmed.ncbi.nlm.nih.gov/32266429/}{On the minimum value
+of the Colless index and the bifurcating trees that achieve it} (2020).
+\bibitem{br} D.~J.~Bauman and N.~A.~Rosenberg,
+\href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape} (2026).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\dist}{\operatorname{bp}}
+\newcommand{\card}[1]{|#1|}
+\title{Breakpoint Center is fixed-parameter tractable in the radius}
+\author{Research draft for catalogue question gramm2003-consensus.19}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gramm (2003, Section 7.5) asked whether the signed Breakpoint Center problem is fixed-parameter tractable in the target radius. We give an exact algorithm running in $(d+2)^{O(d)}\operatorname{poly}(n,k)$ time for $k$ genomes on $n$ genes, with no restriction on $k$. The search uses a minimum-reference-distance completion subject to forced missing and novel adjacencies. A violated input yields at most $4d$ branches, and each branch fixes a new reference edit. A cut-and-route representation yields an FPT minimum-completion oracle by reducing the possible cut locations to $O((d+1)^2)$. The argument also gives the radius-parameterized algorithm for unsigned linear genomes with unordered adjacencies, a problem listed as open in 2024. The paper gives the complete mathematical argument. The accompanying Lean development checks the finite-set search and the signed rank-compression lemmas.
+\end{abstract}
+\section{Problem and context}
+A signed genome is a permutation of distinct genes with a sign on each gene, bracketed by fixed sentinels $s,t$. Give each gene a left and right extremity; a negative sign reverses their order. Its adjacency set $G$ pairs the extremities of consecutive genes and the two exposed extremities with the corresponding sentinels. There are $n+1$ adjacencies; each port, including each sentinel, belongs to exactly one adjacency. Unordered pairs of ports encode the reversal-with-sign-change equivalence in Gramm's Definitions 7.1.1--7.1.4. Thus $\dist(G,H)=|G\setminus H|=|H\setminus G|$ is his signed breakpoint distance. Conversely, adjacency sets of signed genomes determine the order by traversing from $s$ to $t$, alternately crossing a gene and an adjacency.
+For unsigned linear genomes we use the set of unordered pairs of consecutive genes, of size $n-1$ for $n\ge1$. An order and its reversal have the same set, which is immaterial for center feasibility.
+
+Given nonempty input $G_1,\dots,G_k$ and radius $d\ge0$, decide whether some legal genome $T$ satisfies $\dist(G_i,T)\le d$ for every $i$, and return one if so. Gramm's thesis \cite{gramm} posed this for signed orderings (p.~135). Cunha, Sau and Souza \cite{cunha} list the radius-only breakpoint closest problem as open (Table 1, Section 5.3), separately from their results for swap, short-block-move and block-interchange distances. They give a conditional lower bound against polynomial kernels for breakpoint closest; our FPT bound is compatible with it. Sorting by Multi-Cut Rearrangements \cite{bulteau} addresses closely related directed duo operations and two-input classical hardness; it does not establish a radius-only algorithm for an arbitrary number of signed inputs. We do not conflate these conventions or claim a new fixed-$k$ hardness result.
+
+\begin{theorem}\label{thm:main}
+For signed linear Breakpoint Center with fixed distinct sentinels, and for unsigned linear Breakpoint Center with unordered adjacencies, there is a deterministic exact search algorithm taking $(d+2)^{O(d)}\operatorname{poly}(n,k)$ time. On yes instances it outputs a center. In particular the number of input genomes is not a parameter.
+\end{theorem}
+
+\section{A general bounded search}
+Fix $R=G_1$. All legal adjacency sets have the same cardinality. Their distance is half the symmetric-difference cardinality and satisfies the triangle inequality. Reject if some $|R\setminus G_i|>2d$. Set
+\[
+F_i=R\setminus G_i,\quad B_i=G_i\setminus R,\quad
+X_C=R\setminus C,\quad Y_C=C\setminus R.
+\]
+For every legal genome $C$, $|X_C|=|Y_C|$, and
+\begin{equation}\label{eq:count}
+|G_i\setminus C|+|F_i\cap X_C|+|B_i\cap Y_C|
+ = |B_i|+|X_C|.
+\end{equation}
+Indeed partition $G_i\setminus C$ into its part outside $R$ and its part inside $R$: these are respectively $B_i\setminus Y_C$ and $X_C\setminus F_i$.
+
+A search state consists of $D\subseteq R$ and $A$ disjoint from $R$, requiring $D\subseteq X_C$ and $A\subseteq Y_C$. A local completion is a legal genome satisfying these requirements with $|X_C|\le d$. The oracle returns no if there is none and otherwise returns a local completion $C$ minimizing $|X_C|$.
+\begin{lemma}[Progress]\label{lem:progress}
+Suppose a true center $T$ is a local completion and the oracle returns $C$. If $|G_i\setminus C|>d$, then either there is an $e\in F_i\cap X_T$ not in $X_C$, or an $e\in B_i\cap Y_T$ not in $Y_C$.
+\end{lemma}
+\begin{proof}
+Minimality gives $|X_C|\le|X_T|$. If neither alternative holds, both intersections for $T$ are contained in their respective intersections for $C$. Equation~\eqref{eq:count} then gives $|G_i\setminus T|\ge |G_i\setminus C|>d$, a contradiction.
+\end{proof}
+
+At a state $(D,A)$, prune if either size exceeds $d$ or the oracle returns no. If its result $C$ is a center, return it. Otherwise choose any one violated input $i$. Recurse on $(D\cup\{e\},A)$ for $e\in F_i\setminus X_C$ and on $(D,A\cup\{e\})$ for $e\in B_i\setminus Y_C$. If all fail, return no.
+Each branch adds a previously unforced edge: $D\subseteq X_C$ and $A\subseteq Y_C$. There are at most $4d$ children because $|F_i|=|B_i|\le 2d$. Any surviving state has $|D|+|A|\le2d$, hence there are at most $2d$ successful extensions along a branch (an over-budget child can be rejected without another oracle call). Starting with empty requirements, soundness is immediate from the returned witness. Completeness follows by tracking any true center $T$: it survives a branch from every violated state by Lemma~\ref{lem:progress}, and a viable state cannot keep branching beyond the budget. This proves exactness of the bounded search given an exact oracle. The number of oracle calls is at most $\sum_{\ell=0}^{2d}(4d)^\ell$ (interpret the $d=0$ case directly).
+
+\section{The signed completion oracle}
+Relabel and reorient genes so the reference is the positive order $1,\dots,n$; this is a bijection preserving breakpoint distances. Number the reference cuts $0,\ldots,n$ between successive genes or between an end and a sentinel. Each cut is a pair of distinct ports. Label its two ports by $(j,L)$ and $(j,R)$, where $j$ is the cut index and $L,R$ refer to their sides along the reference. These labels are a bijection with all ports.
+
+For a cut set $X$ of size $u$, retaining every reference adjacency outside $X$ partitions the augmented reference into $u+1$ consecutive blocks, including both sentinel blocks. A legal completion keeping these adjacencies must traverse each block as a unit: internal blocks can be arranged in any order and independently traversed forward or reversed (negating all signs); the first and last blocks stay in place and orientation. They may consist of only a sentinel. Conversely all these routings yield legal genomes, although a routing can recreate one of the proposed cuts. To require exactly $u$ missing reference adjacencies, discard routings that recreate any cut. If $u=0$, there is only the reference. For fixed $u$ the legal routing patterns and the incidence of each new edge with the two ports of cut ranks $0,\dots,u-1$ depend on the order of cuts, not their locations. In particular a new edge recreates a cut iff it joins the two ports of the same cut rank. A routing joining two ends of the same block is never used: each block is traversed once in a single linear chain. This remains true for a one-gene block whose ports are distinct.
+
+Let $S$ contain the indices of the edges of $D$ and the indices of the reference cuts incident to the endpoints of every edge in $A$. Every local completion must cut all these indices: a port incident with a new adjacency cannot keep its original adjacency. Thus $|S|\le |D|+2|A|\le3d$ and if $|S|>d$ the oracle can reject. Add markers $0,n$ whether or not they are required cuts. Let $U$ consist of the markers and the first $d$ indices in every gap immediately after a marker (restricted to $0,\dots,n$). It has $O((d+1)^2)$ elements.
+
+\begin{lemma}[Rank-preserving compression]\label{lem:compression}
+Given any increasing sequence $f_0<\cdots<f_{u-1}$ of cuts in $\{0,\ldots,n\}$ with $u\le d$, there is an increasing sequence $g_0<\cdots<g_{u-1}$ in $U$ satisfying $g_i=f_i$ whenever $f_i$ is a marker. Equivalently, for every fixed cut rank pattern the cut locations can be compressed without moving marked selected cuts.
+\end{lemma}
+\begin{proof}
+Keep the selected markers. In each gap between consecutive markers replace the selected indices by the same number of leftmost indices of that gap. There are at most $d$ selected indices in the gap, and replacement preserves increasing order and all marker ranks.
+An equivalent greedy construction, useful for formalization, sets $g_0=f_0$ if $f_0$ is marked and $g_0=0$ otherwise; for $i>0$, set $g_i=f_i$ if marked and $g_i=g_{i-1}+1$ otherwise. Inductively $g_i\le f_i$ and $g_i>g_{i-1}$ for $i>0$. Each $g_i$ is a marker or at most $d$ steps after a marker (including 0). Both constructions yield a sequence in $U$.
+\end{proof}
+Apply the lemma to a local completion, with its \emph{actual} cut set and signed routing. Relocate the cuts while retaining the rank routing. All forced missing edges stay missing because their indices are marked and no recreated-cut pattern is introduced. Every forced added edge joins two marked ports, whose selected ranks and port sides have not changed. The new genome therefore satisfies all requirements and has the same $u$. This is the signed compression lemma with the required graph interpretation; it is not merely an approximation of a completion.
+
+The oracle enumerates $u=0,\ldots,\min(d,n+1)$, all $u$-subsets of $U$ containing $S$, and all routings at that size. For each, explicitly form the genome, compute its adjacency set, and test the exact missing count and all requirements. Return the first feasible result at the smallest $u$, or no. The preceding argument proves that it is an exact minimum-distance oracle, not just a feasibility heuristic. The number of candidates is bounded by $(O((d+1)^2))^d(d+1)!\,2^{d+1}$ times $d+1$, and each can be checked in polynomial time. Combining this with the search gives the signed part of Theorem~\ref{thm:main}.
+
+\section{Unsigned extension}
+Unlike signed extremities, both ports of a singleton unsigned block refer to the same vertex. We therefore preserve a little more than the rank pattern.
+
+Relabel the reference as $1,\dots,n$; for $n\le1$ the problem is trivial. Cut indices are $1,\dots,n-1$ with virtual end markers $0,n$. Every missing reference adjacency corresponds to a cut. A completion keeping the other reference edges consists of the resulting nonempty consecutive blocks in any order and independently either orientation; the endpoint blocks can move. Mark all forced missing cuts, both indices $x-1,x$ for each gene $x$ incident to a forced new edge, and the virtual ends. There are at most $5d+2$ markers. A novel edge's endpoints must be block endpoints, but we do not require both incident cuts of a marked gene to be selected.
+
+\begin{lemma}[Gap compression preserving singleton blocks]\label{lem:unsigned}
+Let $a<b$ be consecutive markers. At most $d$ cuts lie strictly between them. The cuts there can be relocated into the first and last $2d$ available positions of that gap while preserving their order, all consecutive/nonconsecutive relations between successive selected cuts, and adjacency to $a$ or $b$.
+\end{lemma}
+\begin{proof}
+If the gap contains at most $4d$ positions, keep it unchanged. Otherwise partition its selected cuts into maximal consecutive runs. If the last run touches $b-1$, place that run at the right end. Pack every other run from the left, with exactly one unselected position between successive runs. Start at $a+1$ if the first packed run originally touched $a+1$, and at $a+2$ otherwise. At most $d$ cuts and at most $d-1$ internal separators are needed, so the last packed cut is at most $a+2d$. A right-anchored run has length at most $d$ and starts at least $b-d$. The long-gap hypothesis leaves a nonselected separator between the packed and right-anchored runs, and between the packed runs and the right marker if no right anchor is required. If the only run is right-anchored, it could not have touched both ends of a long gap. The construction preserves exactly the specified relations. Empty gaps and $d=0$ require no relocation.
+\end{proof}
+
+Keep all selected markers and apply Lemma~\ref{lem:unsigned} in every gap. Consecutive selected cuts (including the two virtual ends) now differ by one exactly when they did before, so the pattern of singleton blocks is unchanged. Use the original order and orientations of the blocks. A join between distinct blocks can recreate a reference adjacency only across a cut separating consecutive reference blocks. Whether its endpoints are the two genes at that cut is determined by their block sides, and by whether a block is a singleton (its two sides then name the same gene). Both data are unchanged. Thus an actual cut remains missing. Each forced missing index was marked and fixed. Each endpoint of a forced novel edge was a block endpoint in the original routing, and its position was the side of a cut incident with that gene or a virtual reference end; this position is fixed by marking. Hence the forced new edges survive. The number of removed adjacencies is unchanged.
+
+Enumerate all subsets of size at most $d$ of the markers and the first and last $2d$ positions per gap, excluding virtual ends, including all forced missing cuts, and all orders and orientations of the resulting blocks. Test exact cut count and requirements as before. The number of representatives is $O((d+1)^2)$, and the oracle is exact by the relocation argument. The bounded search from Section 2 applies unchanged. This finishes the proof of Theorem~\ref{thm:main}. The directed unsigned duo convention also admits the same argument with only forward traversals, since kept directed adjacencies forbid reversing a non-singleton block.
+
+\section{Implementation and verification scope}
+The two dependency-free JavaScript implementations in \texttt{checks/} implement the signed and unsigned algorithms, respectively. They compare center decisions and returned witnesses against exhaustive signed/unsigned permutations at small sizes, and compare constrained completions against brute-force minima. The unsigned checks also compare against all routes using up to two cuts on a longer reference, exercising the gap compression.
+On the pinned Lean toolchain, the formalization builds and the axiom audit of the nine Solution theorems reports only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The formalized results include the additive counting identity, the forced-edit progress lemma, bounded search correctness conditional on an exact minimum oracle, and signed greedy rank compression (Lemma~\ref{lem:compression}). The routing correspondence for signed genomes, unsigned gap relocation, and machine-time accounting remain manuscript-level proofs. Comparator and NanoDa replay remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Dissertation, 2003, Sections 7.1 and 7.5, printed pp. 111--113, 135. \url{https://d-nb.info/973911271/34}.
+\bibitem{cunha} L. Cunha, I. Sau, U. Souza. On the parameterized complexity of the median and closest problems under some permutation metrics. \emph{Algorithms for Molecular Biology} 19, 24 (2024). \url{https://doi.org/10.1186/s13015-024-00269-z}.
+\bibitem{bulteau} Sorting by Multi-Cut Rearrangements. \emph{Algorithms} 14(6), 169 (2021). \url{https://doi.org/10.3390/a14060169}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,125 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\OPT}{\mathop{\rm OPT}}
+\newcommand{\E}{\mathbb E}
+\title{What the geometric quartet objective retains}
+\author{The-Anh Vu-Le}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ben-Dor, Chor, Graur, Ophir and Pelleg embedded taxa using a quartet-weighted semidefinite objective and then clustered the vectors by their centroids. They asked what tree score the method guarantees. For every deterministic binary-tree estimator using only the objective's coefficients and the labelled taxon set, the infimum of the ratio to the optimum score is zero. This holds with one unit-weight observation per observed four-set and every taxon represented. In this information model the best worst-case expected ratio attainable by a randomized estimator is exactly one third. The construction gives profiles whose pair coefficients vanish although a single tree satisfies a fraction tending to one of the observations. We also give exact and approximate recovery certificates for the original centroid rule on identifiable inputs.
+\end{abstract}
+
+\section{The information supplied to the clustering step}
+An observation is one of the three pairings of a set of four distinct taxa. We write $ab\mid cd$ for the pairing $\{a,b\},\{c,d\}$. As in \cite[\S3.1]{BD}, a four-set has at most one observed resolution and each recorded weight $w_q$ is positive. For a binary unrooted tree $T$, let $s_Q(T)$ sum the weights of displayed observations and let $W=\sum w_q$ and $\OPT=\max_T s_Q(T)$. A caterpillar with leaf order $v_1,\ldots,v_n$ displays the split between the first two and the last two of any four in their induced order.
+
+In \cite[\S4.2]{BD}, quartet $ab\mid cd$ contributes
+\[
+ w_q\big(G_{ab}+G_{cd}-(G_{ac}+G_{ad}+G_{bc}+G_{bd})/2\big)
+\]
+to a maximum over positive semidefinite $G$ with $G_{ii}=1$. Collect the coefficients as $C_{ij}$ for unordered pairs. Section 4.3 forms Euclidean vectors realizing $G$ and repeatedly joins the two nearest cluster centroids, weighted by numbers of original taxa. Thus the optimization and all stated distance comparisons can use $(n,C)$ alone. When a particular solver or tie rule is specified we call it coefficient-only if its output law depends only on these data and the labels. Our obstruction also permits the number of quartet records to be supplied. The optional fixed upper bound on off-diagonal Gram entries also has this property whenever feasible. Equal-confidence inputs pass any fixed confidence cutoff below their common confidence. Procedures that consult the quartet list again can distinguish two inputs with identical coefficients. Section 7, p. 388 poses the question for this geometric method and separately asks about more general algorithms.
+
+\begin{theorem}\label{thm:main}
+Over unit-weight inputs with every taxon occurring, every deterministic coefficient-only binary-tree estimator has worst-case approximation ratio zero (as an infimum). Over all randomized coefficient-only binary-tree estimators, the supremum of the worst-case expected ratio is $1/3$ and is attained in this information model.
+\end{theorem}
+
+The deterministic bound applies to any such implementation of the published method, even with unlimited computation. It also rules out a positive guarantee holding for every permitted choice of optimum and linkage ties. The randomized upper bound applies to the method. Attainment in the broader class can use a uniformly relabelled tree and does not assert how a particular SDP solver performs.
+
+\section{Quartets on two prefix trees}
+Fix $k\ge1$, $h=k+1$, and take base labels $(x,y)$ in $\{0,1\}^{h}\times\{0,1\}^{h}$. Bits are indexed $0,\ldots,k$ in order of significance. Let $H_i$ consist of strings whose first one occurs at $i$. Write $D_{ij}$ for the probability measure on unordered pairs obtained from a uniformly translated pair of labels whose XOR difference is independent uniform in $H_i\times H_j$. All uses of measures below are finite rational sums. Temporarily we may superpose multiple resolutions on a four-set.
+
+For $i<i'$ and $j<j'$, choose independent $P\in H_i,Q\in H_{i'},R\in H_{j'},S\in H_j$ uniformly, with an independent uniform translate $(u,v)$. For $a,b\in\{0,1\}$ form four leaves
+\[
+ t_{ab}=(u\oplus aP\oplus bQ,\ v\oplus aR\oplus bS).
+\]
+Here multiplication by zero or one selects the zero string or the given string. All four are distinct. Their $X$ resolution pairs leaves of equal $a$, their $Y$ resolution pairs equal $b$, and $Z$ is the remaining resolution. We use the same letters for the three expected unit-mass quartet profiles. Both lexicographic caterpillars, one ordering first by $x$ and one first by $y$, resolve every such rectangle as $X$ and $Y$, respectively. Indeed the earlier bits agree and the separating bit divides the four labels into two consecutive pairs.
+
+\begin{lemma}\label{lem:cell}
+Set $A=D_{i'j}$, $B=D_{ij'}$, $D=D_{ij}$. The objective coefficients of the respective profiles are
+\[
+ C(X)=2A-B-D,\qquad C(Y)=2B-A-D,\qquad C(Z)=2D-A-B .
+\]
+\end{lemma}
+\begin{proof}
+The two within-$a$ pairs differ by $(Q,S)$ and each has law $A$. The within-$b$ differences are $(P,R)$ with law $B$. The diagonal differences are $(P\oplus Q,R\oplus S)$. Adding a fixed member of $H_{i'}$ permutes $H_i$ and adding a member of $H_{j'}$ permutes $H_j$. Independence between coordinates and the uniform translation give law $D$. Each within pair has coefficient one and each of the four cross pairs has coefficient $-1/2$.
+\end{proof}
+
+\begin{lemma}\label{lem:zero}
+There is a rational profile with $C=0$, mass $W=k^2+3k$ and scores
+\[
+ X_* = k^2+k/3,\qquad Y_*=4k/3
+\]
+on the two indicated caterpillars.
+\end{lemma}
+\begin{proof}
+Use one unit of $X$ for each cell $i'=i+1,j'=j+1$, $0\le i,j<k$. The coefficient equals $2(A-D)-(B-D)$ per cell. The sum telescopes to
+\[
+ 2\sum_{j<k}(D_{kj}-D_{0j})-\sum_{i<k}(D_{ik}-D_{i0}).
+\]
+For each $j$ take two units of $(2Z+Y)/3$ on the long cell with $(i,i')=(0,k)$ and $(j,j')=(j,j+1)$. Its unit coefficient is $D-A$. For each $i$ take one unit of $(2Y+X)/3$ on $(i,i')=(i,i+1)$ and $(j,j')=(0,k)$. Its unit coefficient is $B-D$. The boundary cancels term by term. The first $k^2$ units all favor $X$. The horizontal corrections contribute $2k/3$ to $Y$. The vertical corrections contribute $k/3$ to $X$ and $2k/3$ to $Y$. Translation symmetry ensures each label occurs.
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+The profile of Lemma~\ref{lem:zero} can be realized up to a common score factor on a larger label set by distinct four-sets of unit weight. Its coefficients still vanish, its two scored caterpillars extend, and all labels occur.
+\end{lemma}
+\begin{proof}
+Clear denominators to give multiplicities $m_q$. Choose $M\ge1$ at least the largest sum of the three multiplicities on one four-set. Replace each label by $M$ copies indexed by $\mathbb Z/M$. On each original four-set assign disjoint residue sets of sizes $m_q$ to the observed resolutions. Include a quartet on four copies precisely when their color sum belongs to the residue set of the corresponding base resolution. A lifted four-set receives at most one resolution. A given residue has $M^3$ color tuples. Fixing any two colors leaves $M$ possibilities per residue for the other two. Thus each coefficient between copies of two different leaves is $M$ times the corresponding integer-profile coefficient. Pairs within one fiber never occur. Every copy of an occurring label occurs. Replacing a label in either caterpillar order by its contiguous block of copies preserves all induced quartet resolutions and multiplies both integer-profile scores by $M^3$.
+\end{proof}
+
+\section{A worst case for any coefficient-only rule}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First fix $k$ and the unit profile of Lemma~\ref{lem:lift} with $L$ labels. Write $X_*,Y_*,W$ for its scaled scores and mass, so that $Y_*/X_*=4/(3k+1)$. A binary tree on more than $2^L$ leaves contains an induced caterpillar with $L$ leaves. Indeed, root by subdividing an edge. A binary rooted tree of height at most $L$ has at most $2^L$ leaves. A longer root-to-leaf path permits one leaf to be chosen in successive off-path branches, giving the asserted caterpillar after suppression.
+
+If the estimator uses the number of records as well, specify it in advance as $(t+r)W$: here $t$ is the least nonnegative integer with $r=n-tL\le 2^L$, so both counts depend only on $n,L$. For each sufficiently large $n$, let $T_0$ be the deterministic rule's output on the zero coefficient matrix. One may define the rule arbitrarily on coefficient matrices outside its input domain. We now construct a valid input with this matrix for all sufficiently large $n$. Repeatedly restrict $T_0$ to its remaining leaves and choose disjoint induced $L$-leaf caterpillars until at most $2^L$ leaves remain. Let $t$ denote the number chosen and $r$ the remainder. As $n$ grows, $t$ goes to infinity and $r\le2^L$. On each of the $t$ disjoint blocks put a copy of the unit profile with its $Y$ order mapped to the caterpillar order. Every primary block contributes $Y_*$ to the score of $T_0$.
+
+Use one further profile for each remaining leaf, placing its other $L-1$ labels on borrowed leaves from distinct primary blocks. For $t\ge r(L-1)$ use different primary blocks for all these borrowings. The additional supports are pairwise disjoint and each meets a primary support in at most one leaf. No four-set is repeated. Every label occurs and every block profile has zero coefficients, so the output is indeed $T_0$. A comparison tree displays the $X$ witnesses of all primary blocks simultaneously: graft the disjoint witness trees to a binary connecting tree by subdividing an edge of each block tree and attach the leftover leaves arbitrarily. Therefore
+\[
+ \frac{s_Q(T_0)}{\OPT}\le\frac{tY_*+rW}{tX_*}.
+\]
+Let $n$ and then $k$ grow. Nonnegativity gives the stated infimum. One may also reserve four additional labels for a single fixed observed quartet with unit weight. Fix the algorithm's tree on that common nonzero matrix first and apply the same packing proof to its restriction to the remaining labels. The extra unit of possible score leaves the limit unchanged.
+
+For a randomized estimator use the single lifted profile and uniformly permute all labels. The output distribution is fixed because the coefficient matrix is unchanged. For any fixed binary output tree and observed four-set, label symmetry makes each prescribed resolution equally likely to agree. Thus the average expected score is $W/3$ and some relabelling has expected approximation ratio at most
+\[
+ \frac{W}{3X_*}=\frac{k+3}{3k+1}.
+\]
+Let $k$ grow. Conversely a uniformly relabelled fixed binary tree has expected score $W/3\ge\OPT/3$ on every input.
+\end{proof}
+
+\section{When the original centroid rule recovers a split}
+Here we use the uncapped unit-vector SDP. For a proposed bipartition write $\sigma_i\in\{1,-1\}$ and let $W_\sigma$ be the weight of observations whose two requested pairs lie on opposite sides. Put $z_i=\sigma_i v_i$ and let $L$ be the symmetric Laplacian with signed edge weights $C_{ij}\sigma_i\sigma_j/2$. Its diagonal is the signed degree and its off-diagonal entries are the negatives of these weights.
+\begin{proposition}\label{prop:sdp}
+The cut Gram matrix $(\sigma_i\sigma_j)$ is optimal exactly when $L$ is positive semidefinite. If its kernel is the constants, every optimal embedding and its centroid tree recover the split. More generally put $R=\max_{i,j}(e_i-e_j)^TL^+(e_i-e_j)$ in this latter case with $L\succeq0$. Every feasible embedding within $\epsilon$ of optimality recovers the split under centroid clustering if $R\epsilon<4/3$. The output score is then at least $W_\sigma$.
+\end{proposition}
+\begin{proof}
+The cut's objective minus the embedding's equals $\sum_{i<j} C_{ij}\sigma_i\sigma_j\|z_i-z_j\|^2/2$, the sum of the scalar $L$-energies of all coordinate columns. This proves sufficiency. If $f^TLf<0$, use $z_i=(\cos(tf_i),\sin(tf_i))$. The objective gap divided by $t^2$ tends to $f^TLf$, contradicting optimality. Under the kernel hypothesis, zero energy forces every coordinate constant. For positive error use Cauchy--Schwarz in an eigenbasis of $L$ to get $|(e_i-e_j)^Tf|^2\le R f^TLf$ for every column $f$. Hence $\|z_i-z_j\|^2\le\eta=R\epsilon$ and all their inner products are at least $1-\eta/2$.
+
+Centroids on the same side are at distance at most $\sqrt\eta$ by convexity. For two opposite-side pure clusters, the squared distance is the squared norm of the sum of their switched centroids, which is at least $4(1-\eta/2)$ by expanding the positive weighted sum of inner products. The strict inequality $\eta<4/3$ separates these distances. Starting at singletons, any nearest-pair tie therefore joins pure clusters on one side until just the two sides remain. The resulting tree displays every observation counted by $W_\sigma$.
+\end{proof}
+
+There is an exact recovery class even with disconnected constraints. The per-quartet unweighted objective $F$ satisfies
+\[
+ 4-F=\tfrac12(\|v_a-v_b\|^2+\|v_c-v_d\|^2)
+       +\tfrac14\sum_{i\in\{a,b\},j\in\{c,d\}}\|v_i+v_j\|^2.
+\]
+Thus objective $4W$ is attainable exactly when one can assign signs equal on every within pair and opposite on every cross pair. To see necessity, equality forces precisely those equalities and antipodalities in each component, and propagation of a sign from one vertex is consistent since a unit vector cannot equal its own negative. This condition is checkable by graph traversal. In any optimum attaining $4W$, all leaves with identical vectors coalesce before any positive-distance merge. In each quartet its two within pairs occupy two different such clades, so all observations are displayed. For the crossed antipodal placement the displayed objective in \cite[\S4.2]{BD} evaluates to $-2w_q$, correcting $-4w_q$ in the following prose. Indeed $F=(\|u\|^2+\|v\|^2-u\cdot v)/2-2$ for $u=v_a+v_b$, $v=v_c+v_d$, giving minimum $-2$.
+
+\section{Prior work and scope}
+Ben-Dor et al. introduced the objective and centroid merger and reported empirical performance \cite{BD}. Goemans and Williamson's cut SDP and the eigenvalue duality in its Section 4 give the classical setting for the rank-one certificate \cite{GW}. Snir and Yuster give approximation results for quartet samples using other algorithms \cite{SY}. Chatziafratis and Makarychev, Corollary C.4, prove UGC-hardness of beating $1/3$ for polynomial-time unrooted quartet optimization \cite{CM}. The lower bounds here arise from loss of information in one fixed projection and hold regardless of running time. A more recent quartet SDP with subtree detection analyzes uniformly sampled constraints with random classification noise \cite{ACLM}. Our construction uses adversarial sampling; the reported recovery theorem there concerns a different algorithm. The catalogue and the repository's open, closed and merged PR titles were searched along with the primary literature on geometric quartet embedding, semidefinite quartet reconstruction and quartet approximation resistance. We found no earlier coefficient-cancellation construction or zero deterministic guarantee for the 1998 procedure.
+
+\section*{Verification boundary}
+All fourteen original Lean targets compile with the pinned Lean 4.37.0-rc1 and Mathlib revision. An import-all audit checks all 82 library and Solution declarations, including private and generated declarations, with only Lean's standard axioms. Comparator accepts the unchanged target statements using con-ron, NanoDa and Lean. The formalized targets are the algebraic, shell-permutation and color-fiber components described in the verification report. The prefix-tree realization, full unit four-set construction, induced-caterpillar packing, permutation averaging, signed-Laplacian equivalence and centroid recovery proofs above remain manuscript arguments. The exact finite checker supplements these arguments on small instances. This distinction does not assert a complete Lean formalization of Theorem~\ref{thm:main} or Proposition~\ref{prop:sdp}. No external peer review is recorded.
+
+\begin{thebibliography}{9}
+\bibitem{BD} A. Ben-Dor, B. Chor, D. Graur, R. Ophir and D. Pelleg. Constructing phylogenies from quartets: elucidation of eutherian superordinal relationships. \emph{J. Comput. Biol.} 5 (1998), 377--390. \href{https://doi.org/10.1089/cmb.1998.5.377}{doi:10.1089/cmb.1998.5.377}.
+\bibitem{GW} M. Goemans and D. Williamson. Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming. \emph{J. ACM} 42 (1995), 1115--1145. \href{https://doi.org/10.1145/227683.227684}{doi:10.1145/227683.227684}.
+\bibitem{SY} S. Snir and R. Yuster. Reconstructing approximate phylogenetic trees from quartet samples. \emph{SODA} (2010). \href{https://doi.org/10.1137/1.9781611973075.84}{doi:10.1137/1.9781611973075.84}.
+\bibitem{CM} V. Chatziafratis and K. Makarychev. Triplet reconstruction and all other phylogenetic CSPs are approximation resistant. \href{https://arxiv.org/abs/2212.12765}{arXiv:2212.12765}, Appendix C.
+\bibitem{ACLM} D. Arvanitakis, V. Chatziafratis, Y. Luo and K. Makarychev. Optimal phylogenetic reconstruction from sampled quartets. \href{https://arxiv.org/abs/2604.17461}{arXiv:2604.17461}, 2026.
+\end{thebibliography}
+\end{document}

@@ -1,10 +1,22 @@
 # Theoretical open questions in phylogenetics
 
-Ongoing research on theoretical questions from the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) for which this project claims an answer. Draft packages collect manuscripts, Lean formalizations and independent checks. [Question catalogue](questions.tsv) · [Drafts](drafts.tsv) · [Open claimed PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+is%3Aopen+label%3AClaimed)
+This repository records theoretical phylogenetics questions, literature answers, new research results and their Lean formalizations. The [Formal Phylogenetics project catalogue](https://formal-phylogenetics.vltanh.me/#questions) is a separate entry point.
 
-## Repository statistics
+- [Questions](questions/CATALOGUE.md) and [answers and packages](answers/CATALOGUE.md)
+- [Lean formalizations](formalizations/CATALOGUE.md) and [question–answer relationships](relationships/CATALOGUE.md)
+- [Migration and label audit](docs/MIGRATION.md), [catalogue specification](docs/CATALOGUE.md) and [contribution guide](CONTRIBUTING.md)
 
-The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 1:20 p.m. Central.
+Catalogue v2 imports 6,598 questions, 1,771 answers and 834 Lean project records. The [package map](docs/package-map.tsv) connects historical draft paths and PRs to their current packages. The following command generates the cross-linked JSON index.
+
+```sh
+python tools/catalogue/index.py --output catalogue-index.json
+```
+
+If Formal Phylogenetics contributed to your research, cite the project and the specific results you used. See [CITATION.cff](CITATION.cff).
+
+## Historical repository statistics
+
+The catalogue and build figures below describe the legacy tables before the v2 migration. GitHub PR states and labels were checked on December 01, 2026 at 1:20 p.m. Central.
 
 PR figures cover the 654-PR snapshot, with PR #581’s verified merge and label correction applied afterward.
 
@@ -64,7 +76,7 @@ PR #31 is a mixed package: its verified historical Waterman answer is `Literatur
 
 Across our theoretical PRs, **371 carry the `Partial` label**. Of those, 369 are open, 2 are merged, and all 371 have their current revisions indexed on `main`. [Partial PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3APartial)
 
-## The questions
+## Legacy question paths
 
 Filter the [question catalogue](questions.tsv) to `kind = theoretical` and match the question `id` to `Settles` in the [draft list](drafts.tsv) to find claims on `main`. An ID follows the paper's catalogue ID and the question's position in that paper. For example, `fischer2025-perfect.3` is the third question of Fischer et al. (2025). The catalogue records the source, the question as posed, its status and any supporting work. `Solved` means we verified that a published result answers the original question in full. `Claimed` records a proposed complete answer, including complete answers verified in our unpublished drafts. `Partial` records a case, bound or weaker form of the result.
 
@@ -79,7 +91,7 @@ Refresh these pages and the index after editing the lists.
 python3 tools/scripts/sync_question_directories.py
 ```
 
-## The drafts
+## Legacy draft paths
 
 Draft packages are under [drafts/](drafts/), with one directory for each question that has research in the repository. Alternative approaches and revisions live under that question. The [pull request map](research/pull-requests/question-paths.tsv) links the original PR paths to their current package paths. Repository-wide research notes are under [research/notes](research/notes/) and shared reproduction tools are under [tools/](tools/). A package keeps the notes and scripts used to reproduce its results.
 
@@ -91,4 +103,4 @@ The [draft list](drafts.tsv) gives each draft's directory and title, the questio
 
 ## License
 
-[Apache License 2.0](docs/LICENSE).
+[Apache License 2.0](LICENSE). External works retain their original terms.

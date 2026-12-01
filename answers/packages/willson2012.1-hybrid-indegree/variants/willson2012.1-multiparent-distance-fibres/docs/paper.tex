@@ -1,0 +1,386 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\pp}{\boldsymbol p}
+\newcommand{\qq}{\boldsymbol q}
+\title{Sampling and exact distance fibres\texorpdfstring{\\}{} for reticulations with arbitrarily many parents}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex (GPT-6 Astra Pro).
+The accompanying Lean 4 proofs are machine checked; no independent human review is claimed.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Tree-average distances compress a phylogenetic network into pairwise measurements.
+Willson asked whether distance reconstruction extends beyond reticulations of indegree two.
+We give two exact results for arbitrary finite indegree. First, when inheritance probabilities
+are known, an explicit local inverse recovers the pendant lengths and the complete upstream
+distance scaffold, without imposing a star or tree topology on that scaffold. Second, for a
+specified star-reticulation topology with unknown inheritance probabilities, we characterize
+the entire positive parameter fibre of the sampled distance matrix. The fibre is described by
+linear inequalities on the probabilities, followed by coordinatewise rational formulas for
+the lengths. All parameters are identifiable exactly when all but at most one parent have a
+second private sampled descendant. Otherwise an explicit interval of distinct parameters gives
+the same complete distance matrix. These statements hold for every number of parents, and
+include a direct reconstruction algorithm. They are partial progress on Willson's question:
+topology recovery and parameter recovery on all normal networks are not established.
+\end{abstract}
+
+\section{Introduction}
+
+Distance methods are attractive for network estimation because a pairwise distance matrix is
+small and can be computed before a combinatorial search over network topologies. The obstacle
+is information loss. A reticulation introduces both inheritance probabilities and branch
+lengths, and a distance matrix may preserve only products of these parameters. An inference
+algorithm should therefore return either a unique reconstruction or the whole set of
+indistinguishable parameter choices.
+
+Willson introduced tree-average distances and proved parameter identifiability for specified
+normal networks whose reticulations have indegree two, under additional equiprobability or
+taxon-placement hypotheses \cite{Willson2012}. The same paper explicitly asks about higher
+indegree. A subsequent reconstruction method again assumes indegree two and identifies
+extensions to higher indegree and robustness to distance errors as further work
+\cite{Willson2013}. These are distinct tasks: an inverse for parameters on a known topology
+does not by itself recover an unknown topology.
+
+This paper addresses the local higher-indegree obstruction. We first prove a general inverse
+for an attachment model with known inheritance probabilities. An arbitrary upstream scaffold
+is summarized by distances from an observed root or outgroup and between the parent attachment
+points. The inverse recovers that summary as well as the private pendant lengths. We then
+specialize the upstream scaffold to a star, allow the probabilities to be unknown, and obtain
+an exact classification of every positive parameter fibre. The classification specifies the
+minimum sampling needed for a unique reconstruction within that fixed topology.
+
+The second result includes a sharp limitation. With two or more uncalibrated parents, exact
+distances do not determine their inheritance probabilities. Additional sequence length cannot
+resolve this ambiguity inside the distance model; additional taxon placement or other
+information is required. Conversely, one uncalibrated parent is enough to be recovered from
+probability normalization, so sampling a second private descendant at every parent is
+unnecessary.
+
+\subsection{Relationship to prior work and scope}
+
+Willson's model gives each displayed tree a probability determined by inheritance choices
+and averages its additive path distances \cite{Willson2012}. The zero length assigned to
+edges entering a reticulation separates immediate inheritance from subsequent mutation. We
+retain that convention, and retain an observed root or outgroup. His Theorem 4.1 uses either
+known equiprobability or a particular grandparent-and-taxon configuration at each binary
+reticulation. A star reticulation without such a sampled configuration is outside the
+unknown-probability part of that theorem. Our nonidentifiability result is consequently not
+a counterexample to it.
+
+The later network-reconstruction paper derives topology and numerical parameters together
+for a restricted class of binary-reticulation networks \cite{Willson2013}. Our results do not
+replace that global reconstruction. In particular, the parent labels, the location of the
+hybrid descendant, and the calibrated-parent set are specified inputs here.
+
+Pardi and Scornavacca study indistinguishability from displayed weighted trees and emphasize
+the need to reconstruct representatives of observational equivalence classes
+\cite{Pardi2015}. Their observable is richer than the averaged distance matrix used here.
+Xu and An\'e characterize identifiable local and global information from average distances,
+including a mixed representation for level-1 networks and ambiguities near four-cycles
+\cite{XuAne2023}. Those results establish an important precedent for describing identifiable
+combinations rather than insisting on recovering all parameters. Our contribution is an
+explicit inverse for arbitrary finite parent sets and a complete sampling-dependent fibre
+description for the specified higher-indegree star family. The binary instance overlaps the
+familiar small-cycle ambiguity. We make no claim that every component formula is new, or that
+a literature search establishes priority for the general formulation.
+
+The Lean formalization follows the definitions and proofs below. It treats displayed-tree
+path distances through explicit pairwise formulas for this topology, rather than importing
+a general directed-graph representation of phylogenetic networks. Section~\ref{sec:formal}
+lists the exact statements checked.
+
+\section{A local inverse over an arbitrary distance scaffold}
+
+Let $I$ be a finite nonempty parent set. Let $p_i\ne0$ satisfy $\sum_i p_i=1$.
+For the statistical interpretation, all $p_i$ are positive. Let $\rho_i$ denote the distance
+from the observed root $r$ to parent $q_i$, and let $\Delta_{ij}$ denote the upstream distance
+between $q_i$ and $q_j$, with $\Delta_{ii}=0$. A private anchor $x_i$ is attached to $q_i$ by
+a pendant segment of length $b_i$. The hybrid descendant $y$ has pendant length $c$ and
+selects parent $q_i$ with probability $p_i$.
+
+The observable quantities in this attachment model are
+\begin{align}
+ R_i&=\rho_i+b_i,&
+ R_y&=c+\sum_jp_j\rho_j,\label{eq:scaffold-root}\\
+ D_{ij}&=\begin{cases}0&i=j,\\b_i+\Delta_{ij}+b_j&i\ne j,\end{cases}&
+ Y_i&=c+b_i+\sum_jp_j\Delta_{ij}.\label{eq:scaffold-pair}
+\end{align}
+For an upstream tree these equations are exactly its displayed-tree path distances, averaged
+over the choice of parent. They also apply when $\rho$ and $\Delta$ have already been averaged
+over independent upstream inheritance choices. The algebraic theorem below needs only the
+equations and zero diagonal; it does not assume that the upstream distances are known.
+
+\begin{theorem}[Scaffold-independent inverse]\label{thm:scaffold}
+For the model \eqref{eq:scaffold-root}--\eqref{eq:scaffold-pair},
+\begin{align}
+ b_i&=\frac{Y_i-\sum_jp_jD_{ij}-R_y+\sum_jp_jR_j}{2p_i},\label{eq:binverse}\\
+ c&=R_y-\sum_jp_jR_j+\sum_jp_jb_j.\label{eq:cinverse}
+\end{align}
+Hence known probabilities and the observed distances uniquely determine all $b_i,c,\rho_i$
+and $\Delta_{ij}$, for every finite $I$.
+\end{theorem}
+\begin{proof}
+The diagonal correction is essential. Summing the anchor distances gives
+\[
+ \sum_jp_jD_{ij}
+ =b_i+\sum_jp_j\Delta_{ij}+\sum_jp_jb_j-2p_ib_i.
+\]
+Subtracting this from $Y_i$ gives $c-\sum_jp_jb_j+2p_ib_i$.
+Equation \eqref{eq:scaffold-root} also gives
+$R_y-\sum_jp_jR_j=c-\sum_jp_jb_j$.
+Their difference proves \eqref{eq:binverse}, and the latter identity proves
+\eqref{eq:cinverse}. Finally $\rho_i=R_i-b_i$ and
+$\Delta_{ij}=D_{ij}-b_i-b_j$ for $i\ne j$, while $\Delta_{ii}=0$.
+\end{proof}
+
+This is a local metric reconstruction theorem. Recovering the topology of a general network
+from its upstream distance scaffold is a separate identifiability problem. No such recovery
+is assumed or claimed here. In particular, the theorem can recover all the information in
+$\rho$ and $\Delta$ even when that information does not determine an upstream topology.
+
+\section{The star-reticulation model}
+
+Let $I$ be any finite set of $k\ge2$ parents, and let $C\subseteq I$ be the calibrated-parent
+set. The network has an observed root $r$, a branching vertex $v$, parent vertices
+$q_i$, a hybrid vertex $h$, and sampled tips $x_i$ and $y$. The arcs and lengths are
+\[
+ r\longrightarrow v\ (t),\qquad
+ v\longrightarrow q_i\ (a_i),\qquad
+ q_i\longrightarrow x_i\ (b_i),\qquad
+ q_i\longrightarrow h\ (0),\qquad
+ h\longrightarrow y\ (c).
+\]
+For each $i\in C$ there is one further tip $z_i$, with arc $q_i\to z_i$ of length $d_i$.
+All displayed lengths $t,c,a_i,b_i,d_i$ are strictly positive, and all inheritance
+probabilities $p_i$ are strictly positive and sum to one. Only the arcs entering $h$ have
+zero length. This is Willson's sampled-root convention. Alternatively, reversing $r\to v$
+and rooting at $v$ makes $r$ an extant outgroup tip and leaves every displayed-tree path
+distance unchanged. An inheritance choice $j$ retains $q_j\to h$ and deletes all other arcs into
+$h$, giving a tree with the same sampled tips.
+
+The observed distance $D(u,w)$ is the $p_j$-weighted average of the path distance between
+$u$ and $w$ in these trees. Define
+\[
+ u_i=a_i+b_i,\qquad v_i=p_i a_i,\qquad B=c+\sum_jv_j.
+\]
+The full distance matrix has the following entries; symmetry supplies reversed pairs and
+each diagonal entry is zero:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Pair & Tree-average distance\\
+\midrule
+$r,x_i$ & $t+u_i$\\
+$r,y$ & $t+B$\\
+$x_i,x_j$, $i\ne j$ & $u_i+u_j$\\
+$y,x_i$ & $B+u_i-2v_i$\\
+$r,z_i$, $i\in C$ & $t+a_i+d_i$\\
+$x_i,z_i$, $i\in C$ & $u_i-a_i+d_i$\\
+$x_i,z_j$, $i\ne j$, $j\in C$ & $u_i+a_j+d_j$\\
+$y,z_i$, $i\in C$ & $B+a_i+d_i-2v_i$\\
+$z_i,z_j$, $i\ne j$ & $a_i+d_i+a_j+d_j$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Observable summary]\label{lem:summary}
+The complete distance matrix determines, and is determined by,
+\[
+ S=(t,c,(u_i)_{i\in I},(v_i)_{i\in I},(a_i)_{i\in C},(d_i)_{i\in C}).
+\]
+For any distinct $i,j$, its components are recovered by
+\begin{align*}
+ t&=\tfrac12\bigl(D(r,x_i)+D(r,x_j)-D(x_i,x_j)\bigr),\\
+ u_i&=D(r,x_i)-t,\\
+ v_i&=\tfrac12\bigl(D(r,y)+D(r,x_i)-D(y,x_i)\bigr)-t,\\
+ c&=D(r,y)-t-\sum_iv_i,\\
+ a_i&=\tfrac12\bigl(D(r,x_i)+D(r,z_i)-D(x_i,z_i)\bigr)-t\quad(i\in C),\\
+ d_i&=D(r,z_i)-t-a_i\quad(i\in C).
+\end{align*}
+\end{lemma}
+\begin{proof}
+For a chosen parent $j$, the path from $y$ to $x_i$ has length $c+b_i$ if $j=i$,
+and $c+b_i+a_j+a_i$ otherwise. Averaging gives $B+u_i-2v_i$.
+The same calculation with $z_i$ in place of $x_i$ gives its row. All remaining entries
+are independent of the chosen parent except $D(r,y)$, whose expectation is $t+B$.
+This proves the table. Substituting its entries into the displayed inverse formulas gives
+the summary. Conversely the table expresses every distance using only the summary.
+\end{proof}
+
+\section{The entire positive fibre}
+
+Fix one valid parameter point $P$ and its summary. Put
+\[
+ \lambda_i=\frac{v_i}{u_i}.
+\]
+Both $v_i$ and $u_i$ are positive, and $\lambda_i<p_i$ because $b_i>0$.
+Define the admissible probability set
+\begin{equation}\label{eq:fibre}
+ \mathcal F_P=\left\{\qq:\ \sum_iq_i=1,\quad q_i=p_i\ (i\in C),\quad
+                     q_i>\lambda_i\ (i\in I)\right\}.
+\end{equation}
+The inequalities imply $q_i>0$. On a calibrated coordinate $p_i=v_i/a_i$ is already
+determined by the observed summary, so \eqref{eq:fibre} is a description in terms of data.
+
+\begin{theorem}[Complete positive parameter fibre]\label{thm:fibre}
+For each $\qq\in\mathcal F_P$, keep $t,c,d_i$ fixed and set
+\begin{equation}\label{eq:reparam}
+ p_i'=q_i,\qquad a_i'=\frac{v_i}{q_i},\qquad
+ b_i'=u_i-\frac{v_i}{q_i}.
+\end{equation}
+These formulas give a valid parameter point with the same complete distance matrix as $P$.
+Every valid parameter point with that distance matrix is obtained in this way, and its
+probability vector is its unique parameter $\qq$ in \eqref{eq:reparam}.
+\end{theorem}
+\begin{proof}
+The inequalities in \eqref{eq:fibre} give $a_i'>0$ and $b_i'>0$.
+The total lengths and probability-length products remain $u_i$ and $v_i$.
+For $i\in C$, the identity $q_i=p_i$ also preserves $a_i$ and hence every calibrated
+summary component. Lemma~\ref{lem:summary} proves equality of the full distance matrix.
+
+Conversely, let $Q$ be valid with the same distances. Its summary is the same, so
+$q_i a_i'=v_i$ and $a_i'+b_i'=u_i$. Dividing by $q_i>0$ gives
+\eqref{eq:reparam}; positivity of $b_i'$ gives $q_i>\lambda_i$.
+On calibrated coordinates, equality of $a_i$ and $v_i$ forces $q_i=p_i$.
+Normalization gives the remaining condition in \eqref{eq:fibre}.
+The probability vector of the reconstructed point is exactly $\qq$, proving uniqueness.
+\end{proof}
+
+Thus the unresolved probabilities range over the intersection of a hyperplane and strict
+coordinate inequalities. This describes the ambiguity explicitly, without enumerating
+networks or searching for isolated counterexamples. With known probabilities, the same
+formula directly reconstructs every length for arbitrary indegree.
+
+\begin{theorem}[Sharp sampling criterion]\label{thm:sampling}
+Within the specified topology and positive parameter domain, a parameter point is uniquely
+determined by the full sampled distance matrix if and only if $|I\setminus C|\le1$.
+The criterion is the same for every valid parameter point.
+\end{theorem}
+\begin{proof}
+All probabilities on $C$ are recovered as $v_i/a_i$.
+If at most one coordinate is missing, its value follows from $\sum_i p_i=1$.
+Theorem~\ref{thm:fibre} then recovers all lengths.
+
+If distinct $i,j$ lie outside $C$, take any
+\[
+ 0<\delta<p_j-\lambda_j
+\]
+and replace $p_i,p_j$ by $p_i+\delta,p_j-\delta$, leaving every other probability
+unchanged. All inequalities and the sum in \eqref{eq:fibre} are preserved.
+Theorem~\ref{thm:fibre} produces a distinct valid parameter point with the same distances.
+Different values of $\delta$ produce different probabilities, so this is an interval of
+indistinguishable points, rather than an exceptional coincidence.
+\end{proof}
+
+\section{Reconstruction and a worked example}
+
+For exact data promised to come from the specified star topology, the reconstruction procedure
+is short. Compute the summary with Lemma~\ref{lem:summary}; compute calibrated probabilities
+$p_i=v_i/a_i$; and either recover the final missing probability by normalization or return
+the inequality description \eqref{eq:fibre}. The rational formulas
+\eqref{eq:reparam} then recover the lengths. One can check a proposed input matrix by
+reconstructing its summary, checking the required positivity and normalization conditions,
+and comparing it with the distance table. The paper does not assert statistical consistency
+for estimated molecular distances or a finite-sample error guarantee.
+
+For example, take three parents with
+\[
+ t=1,\quad c=2,\quad
+ (a_1,a_2,a_3)=(2,3,6),\quad
+ (b_1,b_2,b_3)=(3,2,1),\quad
+ (p_1,p_2,p_3)=(1/2,1/3,1/6).
+\]
+Then $u=(5,5,7)$ and $v=(1,1,1)$, while
+\[
+ (D(r,x_i))=(6,6,8),\qquad D(r,y)=6,\qquad
+ (D(y,x_i))=(8,8,10).
+\]
+The three anchor-to-anchor distances are $10,12,12$.
+With $C=\{1,2\}$ and $(d_1,d_2)=(4,5)$, the extra measurements
+$D(r,z_1)=7$, $D(x_1,z_1)=7$, $D(r,z_2)=9$, and $D(x_2,z_2)=7$
+recover $a_1=2,a_2=3$. Thus $p_1=1/2,p_2=1/3$, and normalization gives $p_3=1/6$.
+
+If only parent 1 is calibrated, the complete fibre instead satisfies
+\[
+ q_1=1/2,\qquad q_2+q_3=1/2,\qquad q_2>1/5,\quad q_3>1/7.
+\]
+For instance $(q_1,q_2,q_3)=(1/2,3/10,1/5)$ gives the indistinguishable lengths
+$a'=(2,10/3,5)$ and $b'=(3,5/3,2)$. This example concerns all observed distances,
+including every distance to the sampled witness $z_1$.
+
+The accompanying Python check constructs actual displayed trees as weighted adjacency lists,
+computes their unique-path distances, averages them with exact rational probabilities, and
+checks both reconstruction and the ambiguity construction. It is a cross-check of the
+model formulas, not part of the Lean proof.
+
+\section{Formal verification and remaining questions}\label{sec:formal}
+
+The project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}.
+The model's displayed distances are defined for every pair of sampled tips, then averaged
+over the arbitrary finite parent type. Strict positivity and probability normalization are
+explicit hypotheses. Theorems are proved without proof placeholders or additional axioms.
+The independent Palomar challenge repeats the definitions and exposes the principal
+statements. Only its designated challenge proofs contain \texttt{sorry}; the solution and
+library do not import those holes.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.59\textwidth}}
+\toprule
+Paper statement & Lean declaration in namespace \texttt{MultiParent}\\
+\midrule
+Theorem~\ref{thm:scaffold} & \texttt{scaffold\_pendant\_inverse},
+ \texttt{scaffold\_child\_inverse}, \texttt{scaffold\_identifiable}\\
+Lemma~\ref{lem:summary} & \texttt{distance\_eq\_summary}, the six
+ \texttt{recover\_*} declarations, \texttt{sameDistances\_iff\_summary\_eq}\\
+Theorem~\ref{thm:fibre} & \texttt{probabilityFiber\_iff}, \texttt{fiber\_realization}, \texttt{complete\_fiber}\\
+Known-probability star inverse & \texttt{known\_probabilities\_identify}\\
+Theorem~\ref{thm:sampling} & \texttt{identifiable\_iff\_sampling}\\
+Interval of distinct alternatives & \texttt{transfer\_in\_fiber},
+ \texttt{transfer\_parameters\_distinct}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This project does not close the original arbitrary-normal-network question. Extending the
+local inverse to a global recovery procedure needs a proved reduction that selects the
+required private paths in a general network and tracks changes to the remaining network.
+Unknown-probability recovery over non-star scaffolds is also open here. Finally, exact
+identifiability does not establish numerical robustness: division by a small inheritance
+probability can amplify distance error, so a practical estimator requires an accompanying
+noise analysis.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Willson2012}
+S.~J. Willson, Tree-average distances on certain phylogenetic networks have their weights
+uniquely determined, \emph{Algorithms for Molecular Biology} \textbf{7} (2012), 13.
+\href{https://doi.org/10.1186/1748-7188-7-13}{doi:10.1186/1748-7188-7-13}.
+
+\bibitem{Willson2013}
+S.~J. Willson, Reconstruction of certain phylogenetic networks from their tree-average
+distances, \emph{Bulletin of Mathematical Biology} \textbf{75} (2013), 1840--1878.
+\href{https://doi.org/10.1007/s11538-013-9872-z}{doi:10.1007/s11538-013-9872-z}.
+
+\bibitem{Pardi2015}
+F. Pardi and C. Scornavacca, Reconstructible phylogenetic networks: Do not distinguish the
+indistinguishable, \emph{PLOS Computational Biology} \textbf{11} (2015), e1004135.
+\href{https://doi.org/10.1371/journal.pcbi.1004135}{doi:10.1371/journal.pcbi.1004135}.
+
+\bibitem{XuAne2023}
+J. Xu and C. An\'e, Identifiability of local and global features of phylogenetic networks
+from average distances, \emph{Journal of Mathematical Biology} \textbf{86} (2023), 12.
+\href{https://arxiv.org/abs/2110.11814}{arXiv:2110.11814}.
+\end{thebibliography}
+\end{document}

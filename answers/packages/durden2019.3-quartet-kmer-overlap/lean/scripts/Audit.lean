@@ -1,0 +1,12 @@
+import QuartetKmer.AllKMain
+
+#print axioms QuartetKmer.two_mer_open_overlap
+#print axioms QuartetKmer.two_mer_open_parameter_ambiguity
+#print axioms QuartetKmer.two_mer_distance_collision
+#print axioms QuartetKmer.normalized_distance_eq_iff
+
+#print axioms QuartetKmer.populationRatio_hasDerivAt
+#print axioms QuartetKmer.all_k_open_overlap
+#print axioms QuartetKmer.all_k_open_parameter_ambiguity
+#print axioms QuartetKmer.all_k_distance_open_overlap
+#print axioms QuartetKmer.all_k_distance_collision

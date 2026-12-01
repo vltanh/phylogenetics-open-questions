@@ -1,0 +1,435 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Finite-lineage limits and exact likelihood reduction\protect\\
+for locus-varying introgression}
+\author{The-Anh Vu-Le\thanks{Research and formalization draft prepared with OpenAI Codex.
+The statements have not received external mathematical review.}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Flouri and colleagues proposed extending the multispecies coalescent with
+introgression to allow inheritance probabilities to vary among loci. We study
+one pulse whose locus-specific probability has an arbitrary law on $[0,1]$,
+with demography and observation mechanisms independent of that probability.
+The full routing-count distribution of $n$ lineages identifies exactly the
+first $n$ moments. These moments also suffice for complete-history likelihoods,
+including continuous genealogy integrals under explicit integrability
+conditions. For two hybrid-descendant lineages, every observation likelihood
+has an exact positive two-evaluation rule. A second rule keeps both nodes
+strictly inside $(0,1)$ when the moments are interior. Two coalescence-time
+observations identify the mean and variance when demography is known, while
+distinct, strictly interior inheritance laws remain indistinguishable under
+every two-lineage observation kernel. All numbered mathematical results are
+checked in Lean for genuine probability measures. The binomial moment
+criterion is classical; our contribution is its explicit coalescent and
+observation interface, constructive evaluation rules, and formal verification.
+This is partial progress toward the proposed model implementation, not a new
+implementation of BPP or a full identifiability theorem for sequence data.
+\end{abstract}
+
+\section{Question, prior work, and model boundary}
+
+Flouri et al.\ \cite{flouri2020}, in their discussion of variable introgression
+across the genome, propose a model in which the introgression probability
+varies among loci. The catalogue labels this question \texttt{flouri2020.5}.
+An older related question of Jin et al.\ \cite{jin2006} asks about distributions
+of reticulation probabilities and their computational cost. We screened that
+question first. A single displayed-tree choice at one reticulation is affine
+in its inheritance probability, so averaging that choice only retains its
+mean. That observation alone does not settle either question. In particular,
+several lineages at the same locus share the same random probability and make
+separate choices. Likewise, several sites that share a random probability
+cannot in general be averaged independently.
+
+The dependence of a binomial mixture on finitely many moments, and the
+resulting nonparametric nonidentifiability, are classical; see
+Holzmann, Munk and Zucchini \cite{holzmann2006}, who discuss the earlier work
+of Teicher. We claim no novelty for that algebra. We also distinguish
+\emph{locus-specific random effects} from a Bayesian prior on one probability
+shared by all loci. Recent BPP work already uses beta conjugacy for the latter
+\cite{flouri2026}. Our narrower objective is a useful, verified reduction for
+the locus-specific model, together with an explicit statement of what a
+sampling design can and cannot reveal.
+
+At each locus, draw $P\sim\mu$, where $\mu$ is any probability measure on
+$[0,1]$. Conditional on $P=p$, each ancestral lineage arriving at the selected
+pulse chooses the left parent with probability $p$, independently of the other
+arriving lineages. This is the backward-lineage routing rule of the MSci
+model \cite{flouri2020,thaworn2023}. Fix the other demographic parameters and
+condition on any other random effects. All coalescence and sequence-evolution
+terms, conditional on a complete routing history, must be independent of $p$.
+The following results do not cover dependence of population sizes or
+substitution mechanisms on $P$, recombination creating additional independent
+genealogies within the modeled locus, or a shared random $P$ across all loci.
+
+The Lean model starts at this explicit routing and conditional-observation
+interface. It includes actual probability measures, actual Bochner integrals,
+normalized finite routing processes, and the continuous-history likelihood
+defined below. It does not construct every network topology, derive the
+Kingman process, or mechanize a sequence substitution model. The published
+MSci factorization motivates the interface; its application to a particular
+software likelihood requires checking that interface.
+
+\section{The finite-lineage information limit}
+
+For nonnegative integers $a,b$, write
+\[
+ m_k(\mu)=\int_0^1p^k\,d\mu(p),\qquad
+ M_{a,b}(\mu)=\int_0^1p^a(1-p)^b\,d\mu(p).
+\]
+These integrals exist because their integrands are continuous on a compact
+interval. Define the complete count distribution for $n$ arriving lineages by
+\[
+ B_{n,k}(\mu)=\binom nk M_{k,n-k}(\mu),\qquad 0\leq k\leq n.
+\]
+It describes the number choosing the left parent; this count is latent in
+ordinary sequence data.
+
+\begin{theorem}[Complete routing counts]\label{thm:counts}
+For every probability law $\mu$, the numbers $B_{n,k}(\mu)$ are nonnegative
+and sum to one. For any two probability laws $\mu,\nu$,
+\[
+ B_{n,k}(\mu)=B_{n,k}(\nu)\ \ (0\leq k\leq n)
+ \quad\Longleftrightarrow\quad
+ m_k(\mu)=m_k(\nu)\ \ (0\leq k\leq n).
+\]
+\end{theorem}
+\begin{proof}
+The binomial theorem gives normalization before integration, and all factors
+are nonnegative. The elementary identity
+\[
+ M_{a,b}=M_{a+1,b}+M_{a,b+1},\qquad M_{a,0}=m_a
+\]
+gives both directions. Equality of the first $n$ moments propagates to every
+$M_{a,b}$ with $a+b\leq n$, by induction on $b$ using subtraction.
+Conversely, equality on the diagonal $a+b=n$ propagates down to the diagonal
+$n-1$ using addition, and hence to all lower diagonals. The binomial
+coefficients on the top diagonal are positive, so count equality is
+equivalent to equality of its mixed moments.
+\end{proof}
+
+A complete history $g$ may record topology, routing flags and continuous
+coalescence times. Let $\rho$ be an $s$-finite measure on its measurable space,
+and suppose its observation-weighted density has the explicit form
+\[
+ f(p,g)=C(g)p^{a(g)}(1-p)^{b(g)},\qquad a(g)+b(g)\leq n.             \tag{1}
+\]
+The coefficient $C$ contains the remaining coalescence density and the
+conditional likelihood of the observed data. Define
+\[
+ L(p)=\int f(p,g)\,d\rho(g),\qquad
+ \overline L_\mu=\int L(p)\,d\mu(p).
+\]
+For a finite history set the corresponding definition is a finite sum.
+
+\begin{theorem}[Observation-likelihood reduction]\label{thm:bridge}
+For a finite history set,
+\[
+ \overline L_\mu=\sum_g C(g)M_{a(g),b(g)}(\mu).
+\]
+For the continuous-history model (1), if $f$ is jointly integrable for
+$\mu\times\rho$, then
+\[
+ \overline L_\mu=\int C(g)M_{a(g),b(g)}(\mu)\,d\rho(g).
+\]
+Thus equality of moments through $n$ implies equality of the two likelihoods.
+In the continuous case joint integrability is required under both laws.
+\end{theorem}
+\begin{proof}
+In the finite case interchange a finite sum and an integral, then take the
+constant coefficient outside the integral. In the continuous case apply
+Fubini under the stated integrability assumption and do the same
+factorization. Apply the mixed-moment implication in the proof of
+Theorem~\ref{thm:counts} pointwise in $g$.
+\end{proof}
+
+This is a sufficiency theorem for observed data. The converse in
+Theorem~\ref{thm:counts} concerns complete routing counts only; an observation
+channel may discard information. A random number of arriving lineages does
+not invalidate the upper bound when every complete history satisfies
+$a(g)+b(g)\leq n$. Increasing the number of sites on one fixed genealogy
+changes $C(g)$, not its routing degree.
+
+\section{A genuine two-lineage pulse and its observation kernels}
+
+Take two hybrid-descendant lineages. Let $c\in[0,1]$ be their probability of
+coalescing before the pulse. If they merge, their one surviving lineage makes
+one routing choice. If they do not merge, they make two choices. The six
+complete routing classes and their conditional probabilities are:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+History $h$ & Description & $W_h(c,p)$\\
+\midrule
+$ML$ & merged, then left & $cp$\\
+$MR$ & merged, then right & $c(1-p)$\\
+$LL$ & separate, both left & $(1-c)p^2$\\
+$LR$ & separate, left then right & $(1-c)p(1-p)$\\
+$RL$ & separate, right then left & $(1-c)(1-p)p$\\
+$RR$ & separate, both right & $(1-c)(1-p)^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a fixed observation, let $K_h$ be its conditional likelihood given class
+$h$. All continuous conditional history and sequence evolution can be
+integrated into $K_h$, provided this conditional mechanism is $p$-independent.
+Set $L_{c,K}(p)=\sum_h W_h(c,p)K_h$.
+
+\begin{proposition}[Valid process and moment sufficiency]\label{prop:pulse}
+For $c,p\in[0,1]$ the six weights are nonnegative and sum to one. If
+$K_h(o)$ is a nonnegative normalized finite observation channel, then
+$L_{c,K(\cdot,o)}(p)$ is a nonnegative normalized observation law.
+Its $\mu$-average depends only on $m=m_1(\mu)$ and $s=m_2(\mu)$.
+For any finite number of independent loci with possibly different $c$ and
+$K$, two laws with the same $m,s$ give the same product likelihood.
+With just one arriving lineage, every conditional observation likelihood
+averages to its value at $m$.
+\end{proposition}
+\begin{proof}
+Expand the six weights; they sum to $c+(1-c)=1$. Multiplying by a
+nonnegative channel preserves nonnegativity, and summing over observations
+uses the normalization of each channel row. Each weight is a quadratic
+$A_h+B_hp+D_hp^2$, whose integral is $A_h+B_hm+D_hs$.
+Equality at each locus gives equality of finite products. The one-lineage
+likelihood is $pK_L+(1-p)K_R$, so its average equals $mK_L+(1-m)K_R$.
+\end{proof}
+
+\section{Exact likelihood evaluation with at most two calls}
+
+The moment domain is
+\[
+ 0\leq m\leq1,\qquad m^2\leq s\leq m.
+\]
+Indeed $p^2\leq p$, while $s-m^2=\int(p-m)^2\,d\mu\geq0$.
+
+\begin{theorem}[Positive quadrature]\label{thm:quadrature}
+Every probability law on $[0,1]$ admits a two-point probability law
+$(1-w)\delta_0+w\delta_x$ with the same first two moments. Explicitly set
+\[
+ (x,w)=\begin{cases}(0,0),&m=0,\\
+ (s/m,m^2/s),&m>0.
+ \end{cases}
+\]
+Then $x,w\in[0,1]$, $wx=m$, $wx^2=s$, and for every $c,K$,
+\[
+ \E_\mu L_{c,K}(P)=(1-w)L_{c,K}(0)+wL_{c,K}(x).                 \tag{2}
+\]
+If $s=m^2$, the average is just $L_{c,K}(m)$.
+\end{theorem}
+\begin{proof}
+If $m=0$, the bounds force $s=0$. Otherwise $s\geq m^2>0$.
+The bounds $s\leq m$ and $m^2\leq s$ put $x,w$ in $[0,1]$;
+direct cancellation gives their two moment identities. The two-point law is
+a genuine probability measure, so Proposition~\ref{prop:pulse} gives (2).
+When $s=m^2$, integrate the quadratic representation to obtain its value at
+$m$.
+\end{proof}
+
+Evaluation at zero may require a fixed-inheritance engine to accept a
+degenerate network or its continuous boundary extension. The following
+constructive alternative avoids that requirement for interior moments.
+
+\begin{theorem}[Strictly interior quadrature]\label{thm:interior}
+Suppose $0<m<1$ and $m^2<s<m$. Put
+\[
+ \ell=\frac{m-s}{2(1-m)},\qquad
+ u=m+\frac{s-m^2}{m-\ell},\qquad
+ w=\frac{m-\ell}{u-\ell}.
+\]
+Then $0<\ell<m<u<1$, $0<w<1$,
+\[
+ w u+(1-w)\ell=m,\qquad w u^2+(1-w)\ell^2=s,
+\]
+and $(1-w)\delta_\ell+w\delta_u$ has the same moments through order two.
+For every $c,K$,
+\[
+ \E_\mu L_{c,K}(P)=(1-w)L_{c,K}(\ell)+wL_{c,K}(u).              \tag{3}
+\]
+\end{theorem}
+\begin{proof}
+The inequalities on $m,s$ give $0<\ell<m$ and $u>m$.
+The identity $2(1-m)\ell=m-s$ gives
+$(1-u)(m-\ell)=(m-s)/2>0$, hence $u<1$.
+The barycentric weight is strictly between zero and one. Its mean is $m$.
+For its second moment, use
+$(u-m)(m-\ell)=s-m^2$ and expand the barycentric expression.
+The equality of all two-lineage likelihoods follows as before.
+\end{proof}
+
+Equations (2)--(3) give a practical wrapper once $m,s$ and a compatible
+fixed-$p$ likelihood evaluator are available: compute the nodes and weights,
+evaluate the same locus twice, and add the weighted values. The exact
+reference implementation uses rational arithmetic for supplied rational
+moments. The theorem bounds the number of evaluator calls; it does not bound
+the cost of the underlying network likelihood. The general genealogy result
+also transfers moment-matched measures under its explicit integrability
+conditions. We provide no empirical runtime claim or integration with BPP.
+
+\section{What coalescence observations identify}
+
+To connect moments with observations rather than with unobserved routing
+flags, consider two known-demography sampling designs. Let $a,b\in[0,1]$
+be the probabilities of an early coalescence, conditional on two lineages
+sharing the left or the right parental population. A hybrid--left-donor pair
+has early-coalescence probability $a p$. This is the route-revealing
+coalescence mechanism discussed by Thawornwattana et al.\ \cite{thaworn2023}.
+For two hybrid samples, merging before the pulse already satisfies the event;
+otherwise only $LL$ and $RR$ can satisfy it before the parental populations
+rejoin. The emission values for $(ML,MR,LL,LR,RL,RR)$ are therefore
+$(1,1,a,0,0,b)$. The event is defined from the genealogy and coalescence time,
+not from a directly observed parent-choice flag.
+
+The actual routing process gives
+\[
+ q_{\rm cross}(p)=ap,\qquad
+ q_{\rm within}(p)=c+(1-c)\{ap^2+b(1-p)^2\}.
+\]
+Let $Q_{\rm cross},Q_{\rm within}$ denote their averages under $\mu$.
+
+\begin{theorem}[Observable moments and variance effect]\label{thm:observations}
+The averaged observations are
+\[
+ Q_{\rm cross}=am,\qquad
+ Q_{\rm within}=c+(1-c)\{as+b(1-2m+s)\}.                      \tag{4}
+\]
+If $c<1$, $a>0$, and $b\geq0$, equality of these two observations under
+two laws is equivalent to equality of their first two moments. Explicitly,
+\[
+ m=\frac{Q_{\rm cross}}a,\qquad
+ s=\frac{(Q_{\rm within}-c)/(1-c)-b+2bQ_{\rm cross}/a}{a+b}.    \tag{5}
+\]
+Moreover, for arbitrary real $c,a,b$,
+\[
+ Q_{\rm within}-q_{\rm within}(m)=(1-c)(a+b)\Var_\mu(P).       \tag{6}
+\]
+If $c<1$ and $a+b>0$, equality with the fixed-mean observation holds if and
+only if the variance is zero.
+\end{theorem}
+\begin{proof}
+Sum the six history weights against the stated emission, then integrate its
+quadratic expression. Formula (5) follows from (4), with nonzero
+denominators under the stated conditions. Equivalently, cancel $a$ in the
+cross equation and $(1-c)(a+b)$ in the difference of the within equations.
+Subtract the fixed-mean within probability from (4) to obtain (6). Its
+coefficient is positive under the final assumptions.
+\end{proof}
+
+This theorem concerns the probability laws of observable genealogical events
+when demographic probabilities are known. It does not establish their exact
+recovery from a finite alignment, or joint identifiability with unknown
+demography. The arbitrary observation-kernel sufficiency result remains
+valid when mutation obscures the genealogy, but a converse needs a separate
+analysis of that observation channel.
+
+\begin{proposition}[Distinct interior laws remain indistinguishable]\label{prop:example}
+The genuine probability laws
+\[
+ \mu_A=\tfrac12\delta_{1/4}+\tfrac12\delta_{3/4},\qquad
+ \mu_B=\tfrac4{13}\delta_{1/8}+\tfrac9{13}\delta_{2/3}
+\]
+are distinct and have identical moments through order two. All displayed
+atoms and weights are strictly between zero and one. Every two-lineage
+likelihood $\E_\mu L_{c,K}$ is the same under these laws, as is any finite
+product of independent-locus likelihoods.
+\end{proposition}
+\begin{proof}
+Rational arithmetic gives $m=1/2$ and $s=5/16$ for both laws.
+Their third moments are $7/32$ and $79/384$, respectively, so the laws are
+different. Apply Proposition~\ref{prop:pulse} at each locus.
+\end{proof}
+
+The example separates detecting heterogeneity from identifying its entire
+distribution. More independent loci improve estimation within the observed
+moment class; they do not break this exact equivalence. Increasing the
+number of lineages reaching a pulse is a way to increase the degree bound.
+Theorem~\ref{thm:counts} precisely identifies the information in complete
+counts; which additional moments survive a particular sequence observation
+model remains a separate question.
+
+\section{Formalization, reproducibility, and remaining work}
+
+The development uses Lean~4.37.0-rc1 with a pinned Mathlib revision.
+The package manifest records the exact dependency commit. Laws are
+\texttt{ProbabilityMeasure unitInterval}, not assumed moment vectors.
+Theorem~\ref{thm:bridge} uses Mathlib's Fubini theorem with explicit product
+integrability. Two-point examples and quadrature laws use actual Bernoulli
+measures on the interval. No theorem assumes its own desired characterization,
+and no new axioms or proof placeholders occur in the library or Solution.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}}
+\toprule
+Paper statement & Principal Lean declarations in \texttt{InheritanceMoments}\\
+\midrule
+Theorem~\ref{thm:counts} & \texttt{counts\_iff\_moments}, \texttt{countMass\_nonneg}, \texttt{countMass\_total}\\
+Theorem~\ref{thm:bridge} & \texttt{routingAverage\_eq}, \texttt{routingAverage\_eq\_of\_sameMoments}, \texttt{genealogyAverage\_eq}, \texttt{genealogyAverage\_eq\_of\_sameMoments}\\
+Proposition~\ref{prop:pulse} & \texttt{historyWeight\_total}, \texttt{historyWeight\_nonneg}, \texttt{pulseLikelihood\_total}, \texttt{pulseLikelihood\_nonneg}, \texttt{pulseAverage\_eq}, \texttt{oneAverage\_eq}, \texttt{multilocus\_equivalence}\\
+Theorem~\ref{thm:quadrature} & \texttt{two\_atom\_representation}, \texttt{two\_call\_reduction}, \texttt{compressed\_mean}, \texttt{compressed\_second}, \texttt{zero\_variance\_single\_call}\\
+Theorem~\ref{thm:interior} & \texttt{interior\_bounds}, \texttt{interior\_moments}, \texttt{interior\_two\_call\_reduction}\\
+Theorem~\ref{thm:observations} & \texttt{withinProbability\_from\_history}, \texttt{crossProbability\_from\_route}, \texttt{crossAverage\_eq}, \texttt{withinAverage\_eq}, \texttt{observables\_iff\_moments}, \texttt{recover\_moments}, \texttt{variance\_effect}, \texttt{variance\_detectable}\\
+Proposition~\ref{prop:example} & \texttt{examples\_sameMoments}, \texttt{examples\_distinct}, \texttt{example\_atoms\_interior}, \texttt{distinct\_indistinguishable\_laws}, \texttt{multilocus\_equivalence}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Palomar Challenge imports only the theorem-free model definitions;
+Solution imports the proved library and never imports Challenge. A source
+check enforces identical theorem signatures and the definition dependency
+boundary. The axiom audit reports only the standard foundational axioms
+\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
+The accompanying exact-rational checks exercise normalization, quadrature,
+moment recovery, and the indistinguishable-law example.
+
+The original implementation question remains open in its full scope. The
+deliverable provides an exact moment parameterization and an evaluator
+wrapper for the stated single-pulse, bounded-lineage model. Remaining work
+includes integration into a production likelihood or MCMC engine; explicit
+continuous genealogical implementations for arbitrary networks; joint
+demographic and mixing-law inference from sequences; multiple correlated
+inheritance probabilities; and empirical accuracy and runtime evaluation.
+
+\begin{thebibliography}{9}
+\bibitem{flouri2020}
+T. Flouri, X. Jiao, B. Rannala and Z. Yang.
+A Bayesian implementation of the multispecies coalescent model with
+introgression for phylogenomic analysis.
+\emph{Molecular Biology and Evolution} 37 (2020), 1211--1223.
+\href{https://doi.org/10.1093/molbev/msz296}{doi:10.1093/molbev/msz296}.
+
+\bibitem{thaworn2023}
+Y. Thawornwattana, J. Huang, T. Flouri, J. Mallet and Z. Yang.
+Inferring the direction of introgression using genomic sequence data.
+\emph{Molecular Biology and Evolution} 40 (2023), msad178.
+\href{https://doi.org/10.1093/molbev/msad178}{doi:10.1093/molbev/msad178}.
+
+\bibitem{flouri2026}
+T. Flouri, X. Jiao, J. Huang, B. Rannala and Z. Yang.
+Scaling up Bayesian population phylogenomics through virtual dimension reduction.
+\emph{Nature Communications} 17 (2026), 4982.
+\href{https://doi.org/10.1038/s41467-026-71057-z}{doi:10.1038/s41467-026-71057-z}.
+
+\bibitem{holzmann2006}
+H. Holzmann, A. Munk and W. Zucchini.
+On identifiability in capture--recapture models.
+\emph{Biometrics} 62 (2006), 934--936.
+\href{https://doi.org/10.1111/j.1541-0420.2006.00637_1.x}{doi:10.1111/j.1541-0420.2006.00637\_1.x}.
+
+\bibitem{jin2006}
+G. Jin, L. Nakhleh, S. Snir and T. Tuller.
+Maximum likelihood of phylogenetic networks.
+\emph{Bioinformatics} 22 (2006), 2604--2611.
+\href{https://doi.org/10.1093/bioinformatics/btl452}{doi:10.1093/bioinformatics/btl452}.
+\end{thebibliography}
+\end{document}

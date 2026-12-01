@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black}
+\emergencystretch=2em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Fit}{\operatorname{wQfit}}
+\newcommand{\ip}{I_q}
+\newcommand{\pp}{P_q}
+\title{Metric rigidity and ambiguity of normalized quartet profiles\\on six and seven taxa}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A weighted quartet comparison can attain its maximum while forgetting metric information. For the normalized additive quartet weight $2I/(P+2I)$, where $I$ is the induced internal length and $P$ is the sum of its four pendant lengths, we give an explicit interval of positive six-leaf caterpillars with identical quartet weights and pairwise nonproportional edge lengths. We also prove exact rigidity for every positive balanced six-leaf tree and every positive seven-leaf caterpillar: their complete normalized profiles determine all edge lengths up to a common scale. The seven-leaf argument uses three explicit leaf deletions, local six-leaf rigidity, and exact inversion of the suppressed edges. Thus universal rigidity fails at six taxa but holds at seven within caterpillars. The paper is accompanied by matching Lean proof source and exact graph-derived checks. The pinned Lean build and the local axiom audit pass for all fifteen formal targets.
+\end{abstract}
+
+\section{Question, weighting, and scope}
+Avni, Cohen, and Snir introduced weighted quartet tree comparison as part of their weighted-quartet phylogenetic framework \cite{avni}. Catalogue question \texttt{wqmc.3} asks for properties of weighted quartet fit. We address the information retained by a concrete normalized metric weighting. Throughout, trees are unrooted and binary, and every edge has strictly positive real length. For a four-leaf restriction, suppress vertices of degree two and let $I_q$ be its internal edge length and $P_q$ the sum of its four pendant edge lengths. Define
+\begin{equation}\label{eq:weight}
+ w_q=\frac{2I_q}{P_q+2I_q}.
+\end{equation}
+In particular, $0<w_q<1$, and multiplying all edge lengths by one positive constant preserves every weight. The three four-point distance sums are $P_q,P_q+2I_q,P_q+2I_q$, so \eqref{eq:weight} is their difference divided by their maximum.
+
+For two positive profiles $(a_q,u_q)$ and $(b_q,v_q)$, where $a_q,b_q$ specify one of the three quartet resolutions, the fit formula considered here is
+\begin{equation}\label{eq:fit}
+ \Fit((a,u),(b,v))=
+ \frac{\sum_q c(a_q,b_q)u_qv_q}{\sum_q(u_q^2+v_q^2)},
+ \qquad
+ c(a,b)=\begin{cases}2,&a=b,\\-1,&a\ne b.\end{cases}
+\end{equation}
+This is the formula in the primary TREE-QMC study implementation, which attributes it to Avni et al. \cite{treeqmc-code}. That implementation supplies empirical quartet weights; here the weights are explicitly \eqref{eq:weight}. The original Avni full text was not obtained during this draft. Its abstract confirms the weighted-tree comparison objective, but the attribution of this particular metric weighting still requires checking against the original full text or author software. The mathematical statements below depend only on the displayed definitions.
+
+Our claims concern the literal six- and seven-taxon models defined below. They do not require a hypothesis that a useful restriction exists: the seven-taxon restriction cover is proved explicitly. A proposed route to arbitrary binary trees, including the outstanding graph-normalization bridge, is recorded in \texttt{RESEARCH.md}. It is not a theorem of this manuscript.
+
+\begin{lemma}[Perfect fit and positive profiles]\label{lem:fit}
+For a nonempty finite set of quartets and strictly positive weights,
+\[
+ \Fit((a,u),(b,v))=1
+ \quad\Longleftrightarrow\quad
+ a_q=b_q\text{ and }u_q=v_q\text{ for every }q.
+\]
+\end{lemma}
+\begin{proof}
+Subtract the numerator of \eqref{eq:fit} from its positive denominator. The summand is $(u_q-v_q)^2$ at a matching resolution and $u_q^2+u_qv_q+v_q^2$ at a different resolution. Every summand is nonnegative, and the latter is strictly positive. Their sum vanishes precisely under the stated conditions. This elementary identity is included to connect the metric theorems to the actual comparison score; it is not claimed as a new similarity-kernel result.
+\end{proof}
+
+\section{Literal tree coordinates}
+The six-leaf caterpillar has cherries $ab$ and $ef$, singleton leaves $c,d$, and spine vertices $v_1,v_2,v_3,v_4$ in this order. Its edge-length vector is
+\[
+ l=(a,b,c,d,e,f,x,y,z),
+\]
+where the first six entries are pendant lengths and $x,y,z$ join consecutive spine vertices. Leaf $c$ is incident with $v_2$ and leaf $d$ with $v_3$. The balanced six-leaf tree has cherries $ab,cd,ef$, with their three cherry vertices joined to one central vertex by stems $x,y,z$. Its edge vector uses the same ordering.
+
+The seven-leaf caterpillar has cherries $ab$ and $fg$, singleton leaves $c,d,e$, and successive spine lengths $x,y,z,w$. Its edge vector is
+\[
+ l=(a,b,c,d,e,f,g,x,y,z,w).
+\]
+Every quartet is indexed by its sorted support in lexicographic order. The Lean definitions contain all fifteen or thirty-five pairs $(I_q,P_q)$. An independent check derives them by cutting each edge of the corresponding literal adjacency graph: an edge contributes to $I_q$ when the split separates the four selected leaves into two pairs, and to $P_q$ when it separates them as one and three. The check compares every table entry, not sampled numerical values.
+
+The following reformulation is used throughout. For positive length vectors $l,m$ on the same topology,
+\begin{equation}\label{eq:cross}
+ w_q(l)=w_q(m)\quad\Longleftrightarrow\quad
+ I_q(l)P_q(m)=I_q(m)P_q(l).
+\end{equation}
+The denominators are positive, so this follows by cross multiplication. Since both $I_q$ and $P_q$ are linear in edge lengths, the constraints on $m$ in \eqref{eq:cross} form a homogeneous linear system. In particular, if $m$ satisfies the constraints, then so does the signed vector $d=m-rl$, for every $r\in\R$. Positivity is imposed on the original trees, not on this difference vector.
+
+\section{A positive fibre with perfect fit}
+\begin{theorem}[An explicit six-taxon ambiguity]\label{thm:fibre}
+On the six-leaf caterpillar, set
+\begin{equation}\label{eq:fibre}
+ l(t)=(1-25t,1-25t,12+15t,12+33t,1+29t,1+29t,1,1+2t,1+4t).
+\end{equation}
+All nine edges are positive exactly when
+\[
+ -\frac1{29}<t<\frac1{25}.
+\]
+Every positive member has the same complete normalized quartet profile, given in Table~\ref{tab:profile}. Moreover, $l(s)$ and $l(t)$ are positive scalar multiples of one another if and only if $s=t$. Consequently every two members in the interval have weighted quartet fit one, although distinct parameters give nonproportional metric trees.
+\end{theorem}
+\begin{proof}
+The first and fifth coordinates force the asserted interval. Each of the other seven coordinates is positive throughout that interval. For each quartet, substitute \eqref{eq:fibre} into
+$2I_q=w_q(P_q+2I_q)$, with the value in Table~\ref{tab:profile}. Both sides are affine functions of $t$, and their constant and linear coefficients agree. The fifteen resulting identities are also formalized separately by finite case analysis. The edge $x$ has length one for every $t$, so a common scale factor must be one. The edge $y=1+2t$ then forces $s=t$. The fit assertion follows from Lemma~\ref{lem:fit}, or directly from \eqref{eq:fit}.
+\end{proof}
+\begin{table}[ht]
+\centering
+\begin{tabular}{cc@{\qquad}cc@{\qquad}cc}
+\toprule
+Support&Weight&Support&Weight&Support&Weight\\\midrule
+$abcd$&$2/29$&$abef$&$3/5$&$bcde$&$1/15$\\
+$abce$&$2/19$&$acde$&$1/15$&$bcdf$&$1/15$\\
+$abcf$&$2/19$&$acdf$&$1/15$&$bcef$&$1/5$\\
+$abde$&$1/5$&$acef$&$1/5$&$bdef$&$2/19$\\
+$abdf$&$1/5$&$adef$&$2/19$&$cdef$&$2/29$\\\bottomrule
+\end{tabular}
+\caption{The complete profile of the family \eqref{eq:fibre}.}\label{tab:profile}
+\end{table}
+For a concrete rational witness, take $t=0$ and $t=1/100$. The latter edge vector is
+\[
+ (3/4,3/4,243/20,1233/100,129/100,129/100,1,51/50,26/25).
+\]
+The ambiguity uses strictly positive internal and pendant lengths; it is not a contracted-edge example.
+
+\section{Six-taxon rigidity charts}
+\begin{lemma}[An unequal end cherry]\label{lem:unequal}
+A positive six-leaf caterpillar with $a\ne b$ or $e\ne f$ is determined up to common positive scale by its complete normalized quartet profile. A positive balanced six-leaf tree with any unequal cherry has the same property.
+\end{lemma}
+\begin{proof}
+By relabeling, it is enough to treat $e\ne f$. Let $m$ have the same profile, choose
+$r=(m_e-m_f)/(e-f)$, and put $d=m-rl$. Then $d_e=d_f$. Subtracting the constraints for $abce,abcf$ gives $d_x(e-f)=0$; subtracting those for $acde,acdf$ gives $d_y(e-f)=0$. Thus $d_x=d_y=0$.
+
+For the caterpillar, the constraints for $abcd,abce,acde,bcde$ give
+\[
+ d_a=d_b=d_d=h,\qquad d_c=-3h,\qquad d_e=d_f=h-d_z.
+\]
+The constraint for $acef$ now gives
+\[
+ \bigl(a+c+e+f+x+2(y+z)\bigr)d_z=0.
+\]
+Its coefficient is positive, so $d_z=0$. The constraint for $abef$ then gives $4(x+y+z)h=0$, hence $d=0$.
+
+For the balanced tree, the constraints for $abcd,abce,abde,acde,bcde$ instead give
+\[
+ d_a=d_b=h,\quad d_c=d_d=-h,\quad d_e=d_f=-h-d_z.
+\]
+The constraints for $abef$ and $cdef$ give, successively,
+\[
+ \bigl(a+b+e+f+2(x+z)\bigr)d_z=0,
+ \qquad 4(y+z)h=0.
+\]
+Again $d=0$. Since both original length vectors are positive, the resulting proportionality factor is positive. The Lean proof treats the reversed caterpillar and the two balanced cherry permutations explicitly.
+\end{proof}
+
+\begin{lemma}[A matched caterpillar]\label{lem:matched}
+A positive six-leaf caterpillar satisfying
+\begin{equation}\label{eq:matched}
+ a=b,\qquad e=f,\qquad c=a+x,\qquad d=e+z
+\end{equation}
+is determined up to common positive scale by its complete normalized quartet profile.
+\end{lemma}
+\begin{proof}
+Equal-profile candidates also satisfy \eqref{eq:matched}. The first two equalities follow by swapping the leaves of each cherry in a quartet. For the third, compare $adef$ with $cdef$; for the fourth, compare $abcd$ with $abce$. Each comparison uses equal original internal lengths and equal original pendant sums.
+
+Normalize the candidate so the signed difference $d=m-rl$ has $d_x=0$. It obeys the homogeneous version of \eqref{eq:matched}. Put $A=d_a$, $E=d_e$, $Y=d_y$, $Z=d_z$. The constraints for $abcd,acde,abde$ reduce to
+\begin{align*}
+ 3A+E+Y+Z&=0,\\
+ y(A+E+Z)&=Y(a+e+x+z),\\
+ (x+y)(A+E+Z)&=Y(a+e+z).
+\end{align*}
+Subtracting the last two equations and using $x>0$ gives $A+E+Z=-Y$. Substitution gives
+$(a+e+x+y+z)Y=0$, hence $Y=0$, $A=0$, and $E=-Z$. Finally $abef$ gives $(a+e+x+y+z)Z=0$. All differences vanish.
+\end{proof}
+
+\begin{theorem}[Complete balanced-six rigidity]\label{thm:balanced}
+For two positive balanced six-leaf metric trees with the same labeled topology, equality of all normalized quartet weights is equivalent to common positive scaling of every edge. Equivalently, their fit \eqref{eq:fit} is one exactly under common positive scaling.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:unequal} handles every unequal cherry. Suppose all three cherries have equal pendant lengths $p_0,p_1,p_2$, with positive stems $x_0,x_1,x_2$. Equality of the profile forces equality within each candidate cherry as well. Write $s_i=p_i+x_i$ and $S=s_0+s_1+s_2$. A quartet using both leaves of cherry $i$ and one leaf of each other cherry has weight
+\[
+ \frac{2x_i}{S+s_i};
+\]
+a quartet using both leaves of cherries $i,j$ has weight
+\[
+ \frac{x_i+x_j}{s_i+s_j}.
+\]
+Normalize the candidate by the ratio $S'/S$. For the signed differences write $D_i=\delta s_i$, $X_i=\delta x_i$. Then $\sum D_i=0$, and the mixed constraints yield
+\[
+ (S+s_i)X_i=x_iD_i.
+\]
+Set $\alpha_i=x_i/(S+s_i)$, so $X_i=\alpha_iD_i$. The two-cherry constraints become
+\begin{equation}\label{eq:oddcycle}
+ \bigl(x_i+x_j-(s_i+s_j)\alpha_i\bigr)D_i+
+ \bigl(x_i+x_j-(s_i+s_j)\alpha_j\bigr)D_j=0.
+\end{equation}
+Both coefficients are positive. For example, after multiplication by $S+s_i$, the first numerator is
+\[
+ x_i(s_i+s_k)+x_j(S+s_i)>0,\qquad\{i,j,k\}=\{0,1,2\}.
+\]
+Three equations \eqref{eq:oddcycle} around the three pairs force every $D_i=0$: if they are written $pA+qB=0$, $rB+sC=0$, $tC+uA=0$ with positive coefficients, their combination $rt$ times the first minus $qt$ times the second plus $qs$ times the third gives $(prt+qsu)A=0$. Then $B=C=0$. It follows that every $X_i=0$ and every pendant difference is zero. Common scale plainly preserves all weights, and Lemma~\ref{lem:fit} supplies the fit characterization.
+\end{proof}
+
+\section{Every positive seven-leaf caterpillar is rigid}
+\begin{theorem}[Complete seven-caterpillar rigidity]\label{thm:seven}
+For two positive seven-leaf caterpillars with the same labeled topology, equality of all thirty-five normalized quartet weights is equivalent to common positive scaling of all eleven edges. Equivalently, their weighted fit is one exactly under common positive scaling.
+\end{theorem}
+\begin{proof}
+Use the seven-leaf coordinates of Section~2. Consider the following three actual restrictions, whose coordinates are listed after suppressing the resulting degree-two vertex:
+\begin{align*}
+ T-D &: (a,b,c,e,f,g,x,y+z,w),\\
+ T-A &: (b+x,c,d,e,f,g,y,z,w),\\
+ T-G &: (a,b,c,d,e,f+w,x,y,z).
+\end{align*}
+Each listed induced quartet has exactly the same $I_q,P_q$ as its original four-leaf restriction. These ninety coordinate identities are verified explicitly in Lean.
+
+If $a\ne b$ or $f\ne g$, restriction $T-D$ satisfies Lemma~\ref{lem:unequal}. Otherwise, if $c\ne a+x$, restriction $T-A$ has an unequal left cherry. If instead $e\ne f+w$, restriction $T-G$ has an unequal right cherry. In the remaining case, $T-D$ satisfies \eqref{eq:matched}. Hence one of these three six-leaf restrictions is rigid, without a genericity assumption.
+
+Scale the candidate to match that restriction and let $d$ be its signed edge difference. The remaining ambiguity is eliminated by two original quartets. The following table lists the equations after the restriction differences vanish; $P_q$ refers to the original positive tree.
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{18mm}p{43mm}p{70mm}}
+\toprule
+Deletion&First equation&Second equation\\\midrule
+$D$&$d_d+d_y=0$, $d_z=-d_y$ from $abcd$&$(P_{acde}+2y)d_y=0$ from $acde$\\[2mm]
+$A$&$d_a+d_x=0$, $d_b=-d_x$ from $acde$&$(P_{abcd}+2x)d_x=0$ from $abcd$\\[2mm]
+$G$&$d_g+d_w=0$, $d_f=-d_w$ from $abcg$&$(P_{aefg}+2w)d_w=0$ from $aefg$\\\bottomrule
+\end{tabular}
+\end{center}
+Each second coefficient is strictly positive. Therefore all original edge differences vanish. The reverse implication follows from homogeneity, and Lemma~\ref{lem:fit} gives the score statement.
+\end{proof}
+Theorem~\ref{thm:fibre} and Theorem~\ref{thm:seven} establish a sharp six-versus-seven boundary for universal rigidity in these caterpillar sizes. They do not assert a complete description of every exceptional six-caterpillar fibre.
+
+\section{Local attachment inversion}
+The seven-leaf argument admits a useful local interpretation. Suppose the metric of a base tree is fixed and a new leaf is attached inside one specified edge. The unknowns are the two split lengths and the new pendant length. The following algebra is also included in the formal package.
+\begin{proposition}[Two local observations recover an attachment]\label{prop:attachment}
+For an internal-edge attachment, let $a+b$ be the fixed old edge length, $t$ the new pendant length, and $K_1,K_2>0$ fixed outside pendant sums. Suppose two measured weights $0<w_1,w_2<1$ satisfy
+\[
+ w_1=\frac{2a}{K_1+t+b+2a},\qquad
+ w_2=\frac{2b}{K_2+t+a+2b}.
+\]
+Among positive configurations with the same fixed base edge, these equations determine $a,b,t$ uniquely. For a pendant-edge attachment, an observation determining $b+t$ together with
+\[
+ w=\frac{2b}{K+a+t+2b},\qquad a+b\text{ fixed},
+\]
+determines $a,b,t$ uniquely whenever the displayed denominators are nonzero.
+\end{proposition}
+\begin{proof}
+For a second configuration write $\delta a=a'-a$, $\delta b=b'-b$, and $\delta t=t'-t$. Cross multiplication and subtraction give
+\[
+ \delta a+\delta b=0,\quad
+ (2-w_1)\delta a-w_1\delta t=0,\quad
+ (2-w_2)\delta b-w_2\delta t=0.
+\]
+Eliminating $\delta a,\delta b$ gives
+\[
+ \bigl((2-w_2)w_1+(2-w_1)w_2\bigr)\delta t=0.
+\]
+The coefficient is positive, so all three differences vanish. In the pendant case, $\delta b+\delta t=0$ and $(2-w)\delta b-w\delta t=0$ immediately give $2\delta b=0$, and the fixed base-edge sum gives $\delta a=0$.
+\end{proof}
+This proposition is the explicit local inverse under the stated observations. The formal package does not silently assume that arbitrary tree graphs have already supplied these observations.
+
+\section{Reconstruction and verification boundary}
+For the fixed positive models covered by Theorems~\ref{thm:balanced} and~\ref{thm:seven}, the proof yields a small exact reconstruction procedure. For observed weights, form the linear equations
+\[
+ 2(1-w_q)I_q(m)-w_qP_q(m)=0
+\]
+and fix one positive edge to one. The rigidity theorems give a unique solution whenever the input is realizable by the specified model. Ordinary Gaussian elimination provides that solution. This is an algebraic consequence, not a separate complexity-class theorem or a noisy-data estimator. For the fibre in Theorem~\ref{thm:fibre}, such normalization deliberately leaves a nontrivial interval of solutions.
+
+The independent check \texttt{checks/verify.py} builds the literal adjacency graphs, verifies every explicit quartet table, verifies the affine family identities coefficient by coefficient over rational numbers, and checks representative positive rigidity instances. The latter checks are diagnostic; they do not establish a universal theorem. The Lean source proves the universal finite-coordinate statements using the same arguments as this paper. The accompanying Palomar Challenge contains independent definitions and intentional target holes; the Solution imports the proof library, never the Challenge.
+
+Every numbered result has a direct named Lean counterpart in \texttt{docs/proof-map.md}. The pinned Lean build and local axiom audits passed. Comparator and NanoDa validation are pending. Prior work on weighted quartet reconstruction, including Gr\"unewald et al. \cite{encoding} and Yourdkhani and Rhodes \cite{rhodes}, treats unnormalized internal quartet lengths and a different observation map. A targeted literature search found no matching six-fibre/seven-caterpillar statement; historical novelty remains a review question. The broader catalogue question remains open beyond the precise results above.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{avni} E.~Avni, R.~Cohen, and S.~Snir. Weighted quartets phylogenetics. \emph{Systematic Biology} 64(2), 233--242, 2015. \href{https://doi.org/10.1093/sysbio/syu087}{doi:10.1093/sysbio/syu087}. Abstract and bibliographic record inspected; original full text pending.
+\bibitem{treeqmc-code} Y.~Han and E.~K.~Molloy. TREE-QMC study software, \texttt{wQfit.py}, commit \texttt{9beae6f195c5}. \href{https://github.com/molloy-lab/tree-qmc-study/blob/9beae6f195c5cf0226364b22b477e3649f432899/han2023improving/tools/wQfit.py}{Primary study implementation}, accessed 29 November 2026.
+\bibitem{encoding} S.~Gr\"unewald, K.~T.~Huber, V.~Moulton, and C.~Semple. Encoding phylogenetic trees in terms of weighted quartets. \emph{Journal of Mathematical Biology} 56, 465--477, 2008. \href{https://doi.org/10.1007/s00285-007-0125-3}{doi:10.1007/s00285-007-0125-3}. Theorem~1 identifies the tree up to pendant-edge lengths from unnormalized internal quartet lengths.
+\bibitem{rhodes} S.~Yourdkhani and J.~A.~Rhodes. Inferring metric trees from weighted quartets via an intertaxon distance. \emph{Bulletin of Mathematical Biology} 82, 97, 2020. \href{https://doi.org/10.1007/s11538-020-00773-4}{doi:10.1007/s11538-020-00773-4}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newcommand{\sg}{\mathop{\rm sgn}}
+\newcommand{\cost}{\mathop{\rm cost}}
+\title{Sharp affine-gap dominance tests for multiple alignment}
+\author{Formal Phylogenetics project}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Carrillo and Lipman suggested removing grid points whose prefix cost plus projected suffix bounds exceeds an incumbent. This pruning principle is already in the literature. Under the natural affine sum-of-pairs score we determine exactly when one prefix can replace another on every common completion. For unrestricted suffixes the test takes one pass over the scored row pairs. For the merge of two fixed profiles we give a maximum-weight path algorithm on their first-letter columns. Its bound can be quadratically smaller than the earlier sufficient dominance bound. Both tests permit exact pruning in an incumbent-bounded search. The results compare prefixes at a single cell and require no distributional assumption.
+\end{abstract}
+
+\section{The question and its earlier answers}
+Carrillo and Lipman, Section 8, p.~1080~\cite{cl}, describe scanning their candidate region $Y$ with a feasible incumbent $U$, adding the minimum prefix cost to the sum of lower bounds on the remaining pair projections and dropping expensive points. They anticipate particular value for gap functions. Schr\"odl~\cite{sc} implemented cost-threshold search with projected-subproblem lower bounds and discusses the treatment of affine opening costs. Kececioglu and Starrett~\cite{ks}, Section 5.1, derive a boundary gap rebate and a sufficient condition for eliminating a shape from a two-profile alignment cell. Starrett~\cite{st}, Chapter~6, gives the full proof and compares this test with Gotoh's extremal pruning. These results answer the literal request for a safe threshold pruning rule. Our contribution concerns a different decision that can be used in the same scan: given two specific prefixes at one cell, is the first at least as good on \emph{every fixed completion}? We answer it for two suffix models. For a location-restricted $Y$ our free-suffix test remains sufficient, and its converse may fail.
+
+Fix $k$ words over an arbitrary alphabet. An alignment is a list of columns of letters and gaps, with at least one letter per column, spelling each row in order. A prefix at a cell $x$ consumes precisely the first $x_i$ letters of row $i$. A complete suffix $R$ spells the specified unconsumed words. Write $PR$ for concatenation. A finite list $E$ of scored pairs $e=(i,j)$ has endpoints in the indicated order. Project to $i,j$ by deleting double gaps. Each resulting event contributes a context-independent cost (including substitutions and gap extensions). A maximal uninterrupted run with only row $i$ or only row $j$ emitting pays an additional opening charge $g_e(+)$ or $g_e(-)$ respectively. The charges include any pair weights and are nonnegative. Set $g_e(0)=0$. The sum is $C$. Consecutive opposite gaps are allowed and start different runs. Leading and trailing runs use the same prices as internal runs.
+
+\section{Free suffixes and cells}
+Write $s_i$ for the last column in which row $i$ emitted in prefix $P$, or zero if it has not emitted, and $t_i$ for the same rank in $Q$. Let $d_e(s)=\sg(s_i-s_j)$. For $R$, let $f_e(R)$ be $+$ if $i$ emits before $j$, $-$ for the reverse, and zero for a tie or when neither emits. A missing first letter comes after every present one. Define
+\[
+ b_e(d,f)=g_e(f){\bf1}_{d=f},\qquad
+ h_e(f)=b_e(d_e(t),f)-b_e(d_e(s),f),\qquad D=C(P)-C(Q).
+\]
+\begin{theorem}[Boundary rebate and incumbent]\label{th:boundary}
+For every complete suffix,
+\[
+ C(PR)=C(P)+C(R)-\sum_{e} b_e(d_e(s),f_e(R)), \quad
+ C(PR)-C(QR)=D+\sum_e h_e(f_e(R)).
+\]
+Suppose $L_e$ lower-bounds the cost of aligning the remaining two words of edge $e$ when entered in state $d_e(s)$. If $C(P)+\sum_e L_e>U$, remove $P$. Remove a cell if every remaining prefix representative fails this test and the omitted prefixes each have a retained representative that is no more expensive on every allowed completion.
+\end{theorem}
+\begin{proof}
+Double-gap removal commutes with concatenation. All event costs and all internal run openings add unchanged. A single opening disappears at the join exactly when the last prefix and first suffix events are the same one-sided type. Their types are obtained by comparing emission times, including rows that never emitted. Summing proves both formulas. The suffix projection on $e$ is a feasible two-word continuation from its actual boundary state. Its cost is at least $L_e$, so the incumbent test is sound. A discarded dominated prefix could yield a path of cost at most $U$ only if its representative also did. A strict threshold preserves all ties at $U$ among retained representatives. Replacing one prefix by another on ties preserves the optimum value and a witness, and may discard other optimal alignments.
+\end{proof}
+
+Call a row live if its suffix word is nonempty. If both endpoints are live put $z_e=d_e(t)$. Otherwise put $z_e=\sg({\bf1}_{i\text{ live}}-{\bf1}_{j\text{ live}})$.
+\begin{theorem}[Sharp free-suffix bound]\label{th:free}
+Over all complete suffix alignments of the specified remaining words,
+\[
+ \max_R\{C(PR)-C(QR)\}= D+\sum_{e\in E}h_e(z_e).
+\]
+Thus $P$ can replace $Q$ on every such completion exactly when this expression is nonpositive. After obtaining row ranks and live flags, the test costs $O(|E|)$ arithmetic operations. If a subregion imposes further constraints on future grid locations, the same nonpositive bound is safe there.
+\end{theorem}
+\begin{proof}
+For a live pair the only possible positive contribution to $h_e(f)$ comes from $f=d_e(t)\ne d_e(s)$ with nonzero charge. At $f=d_e(t)$ it attains the maximum even if the signs agree or $d_e(t)=0$. Other pairs have forced first orientation $z_e$. To attain all edge maxima at once, partition the live rows by $t_i$ and visit the classes in decreasing rank. Emit exactly the first remaining letter of every row in each class in a single column. Finish with any legal alignment of the residual letters, for example one row at a time. This remains valid for an empty set of live rows. For two live rows the resulting first comparison is precisely their rank comparison in $t$. Theorem~\ref{th:boundary} now gives the claimed maximum and the test. Restricting completions can only decrease the maximum.
+\end{proof}
+
+\section{Fixed profiles}
+Now prefixes and suffixes merge fixed left and right column sequences. A merge can consume a left column, a right column, or one of each. Within-profile scores are fixed. We score the cross pairs, with the left endpoint first. For each side collect its distinct suffix columns containing the \emph{first} letter of a live row. Let $A_1,\dots,A_r$ and $B_1,\dots,B_c$ be the nonempty disjoint row groups having their first letters in these respective columns. A missing endpoint still contributes the forced term above, summing to $F$ over edges with at least one such endpoint. For live pairs define
+\[
+ L_{ab}=\sum_{i\in A_a,j\in B_b}h_{ij}(+),\qquad
+ H_{ab}=\sum_{i\in A_a,j\in B_b}h_{ij}(-),
+\]
+where sums use only listed edges. A simultaneous first occurrence contributes zero. Let $V(a,b)$ denote the maximum remaining contribution from the rectangle $a,\ldots,r$ by $b,\ldots,c$. If either side is empty set $V=0$. Otherwise, set $V(a,b)$ to the maximum of
+\begin{align*}
+ &\sum_{j\ge b} L_{aj}+V(a+1,b),\\
+ &\sum_{i\ge a} H_{ib}+V(a,b+1),\\
+ &\sum_{j>b} L_{aj}+\sum_{i>a} H_{ib}+V(a+1,b+1).
+\end{align*}
+\begin{theorem}[Sharp fixed-profile bound]\label{th:profiles}
+The largest value of $C(PR)-C(QR)$ over all merges of the two fixed suffix profiles is $D+F+V(1,1)$. Its nonpositivity characterizes pointwise dominance. After first-group IDs and prefix ranks have been obtained, it costs $O(|E|+r+c+(r+1)(c+1))$ arithmetic operations and $O(k+(r+1)(c+1))$ auxiliary words, including the two weight tables. The bound is at most that in Theorem~\ref{th:free}.
+\end{theorem}
+\begin{proof}
+A full merge induces a weak interleaving of anchor groups on the two sides. Erase steps without a first occurrence and retain just the marked sides in each remaining step. Conversely, lift any interleaving by processing previously unconsumed unmarked columns on the side or sides about to advance, separately and in order. Consume the next marked columns in exactly the indicated step. Append trailing columns. Previously inserted unmarked columns contain no new first letters, so every chosen group comparison is preserved. This also covers a side having no anchors.
+A left-only step settles its row of the rectangle with positive orientation, a right-only step its column with negative orientation. A simultaneous step settles the same row and column except for their common cell, whose orientation is zero. Remaining pairs form the next rectangle. Induction on its side lengths proves the maximum recurrence, including negative entries. The join formula and the forced edges give the result. Summing scored edges into two tables and taking row- and column-suffix sums gives constant time per rectangle. Group IDs need one assignment per live row and may be constructed in one scan of the input profiles (linear in their dense encoding). The time statement starts after this scan, with group IDs available for incident vertices. Comparisons between shapes add to the costs of an alignment search. Only fixed-profile completions occur among the free completions.
+\end{proof}
+
+\begin{theorem}[Quadratic strictness]\label{th:gap}
+For every $m\ge1$ there are two prefixes of the same pair of profiles with equal cost such that the free-suffix gain bound is $2m^2$ and the fixed-profile maximum is zero. The sufficient test of \cite{ks}, Definition~2, also charges $2m^2$.
+\end{theorem}
+\begin{proof}
+First take one left row each of types $a,b$ and one right row each of types $c,d$. In the left profile the first two columns are $a$ alone then $b$ alone, followed by one column emitting both. Use $c$ then $d$ and then both on the right. Compare prefixes $P=(a,c,d,b)$ and $Q=(c,a,b,d)$ up to the cell after both sides' first two columns. Every cross pair sees two opposite one-sided events in each prefix. Charge one per opening, zero per event, so $C(P)=C(Q)=8$. For cross pairs in order $(a,c),(a,d),(b,c),(b,d)$ the prefix signs are respectively $(-,-,+,+)$ and $(+,-,+,-)$. Thus two disagreements each supply one to the unconstrained maximum and to Definition~2 of \cite{ks}. If the final left group comes first these two edges contribute $+1,-1$; if the final right group comes first they contribute $-1,+1$; a simultaneous step gives zero on all edges. Every profile completion therefore has equal cost. Replace each row type by $m$ duplicate rows, maintaining unit costs for every cross pair. All valuations scale by $m^2$.
+\end{proof}
+
+An implementation may keep a set of pairwise undominated representatives and use conditional two-word suffix bounds before allocating successors. In a forward, topological scan, compare a candidate with the existing list, remove dominated records, and keep a representative of each mutual dominance tie. If a representative is later deleted by dominance, transitivity of the pointwise order permits following the chain. Any compatible suffix can still be attached because replacements end at the same cell. A threshold-deleted representative and its predecessors have no completion within budget. Empty lists need no successor expansion or persistent record. These are savings in live records on instances where pruning succeeds. The argument supplies neither an unconditional decrease in peak bytes nor a bound on the number of comparisons between competing shapes.
+
+\begin{thebibliography}{9}
+\bibitem{cl} H. Carrillo and D. Lipman, The multiple sequence alignment problem in biology, SIAM J. Appl. Math. 48 (1988), 1073--1082. \href{https://doi.org/10.1137/0148063}{doi:10.1137/0148063}.
+\bibitem{sc} S. Schr\"odl, An improved search algorithm for optimal multiple-sequence alignment, JAIR 23 (2005), 587--623. \href{https://doi.org/10.1613/jair.1534}{doi:10.1613/jair.1534}.
+\bibitem{ks} J. Kececioglu and D. Starrett, Aligning alignments exactly, RECOMB 2004, 85--96. \href{https://www2.cs.arizona.edu/~kece/Research/papers/KS04.pdf}{Author copy}.
+\bibitem{st} D. M. Starrett, Optimal alignment of multiple sequence alignments, PhD dissertation, University of Arizona (2008), Chapter 6. \href{https://www2.cs.arizona.edu/~kece/papers/KS03.pdf}{Author copy}.
+\end{thebibliography}
+\end{document}

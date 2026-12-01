@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact cost distributions of duplication-loss reconciliations"
+  description: >-
+    Counts all reconciliations of a fixed binary gene tree with a fixed binary species tree
+    in the finite species-cell model of Doyon, Chauve and Hamel (2009). The species tree is
+    an explicit finite prefix-closed binary topology. Valid cell maps satisfy the actual
+    leaf, LCA and ancestry constraints; losses count actual intervening species vertices.
+    A weighted sum-product recurrence over any commutative semiring is proved equal to
+    an independent sum over all globally valid vertex maps. Specialization to natural
+    polynomials proves that each coefficient is exactly the number of reconciliations
+    at that duplication/loss cost. A uniform cost bound proves the finite support bound.
+    An explicit mixed-radix encoding recovers every joint duplication/loss event count,
+    including dominated event pairs, from one univariate histogram.
+    The accompanying resource analysis is not a formal theorem. The general dynamic
+    programming and generating-function methodology is established prior work.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS", "cs.LO"]
+  msc2020: ["92D15", "68R05", "68V15"]
+
+sources:
+  - title: "Exact cost distributions of duplication-loss reconciliations"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/gdl-certified-results/doyon2009.1-exact-cost-counting"
+    relationship: other
+    note: "Accompanying draft. Its mathematical counting identity and degree bound are the statements of this Lean project. Its implementation analysis is explicitly outside formalization."
+  - title: "Space of Gene/Species Trees Reconciliations and Parsimonious Models"
+    authors: ["Jean-Philippe Doyon", "Cedric Chauve", "Sylvie Hamel"]
+    id: "doi:10.1089/cmb.2009.0095"
+    type: article
+    location: "https://www.cecm.sfu.ca/~cchauve/Publications/JCB_RCG08_2.pdf"
+    relationship: background
+    note: "Definition 1 supplies the concrete species-cell model. The conclusion on printed page 1417 asks for counting suboptimal reconciliations under loss and mutation costs, distinguishing this from already known enumeration."
+    author_endorsement: not-contacted
+  - title: "Structural properties of the reconciliation space and their applications in enumerating nearly-optimal reconciliations between a gene tree and a species tree"
+    authors: ["T. Wu", "L. Zhang"]
+    id: "doi:10.1186/1471-2105-12-S9-S7"
+    type: article
+    location: "BMC Bioinformatics 12, Supplement 9 (2011), S7"
+    relationship: background
+    note: "Structural and enumeration results for optimal and nearly optimal mappings."
+    author_endorsement: not-contacted
+  - title: "An Efficient Method for Exploring the Space of Gene Tree/Species Tree Reconciliations in a Probabilistic Framework"
+    authors: ["Jean-Philippe Doyon", "Sylvie Hamel", "Cedric Chauve"]
+    id: "doi:10.1109/TCBB.2011.64"
+    type: article
+    location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 9 (2012), 26-39"
+    relationship: background
+    note: "Related probabilistic reconciliation landscape and exploration algorithms."
+    author_endorsement: not-contacted
+  - title: "Pareto-optimal phylogenetic tree reconciliation"
+    authors: ["Ran Libeskind-Hadas", "Yi-Chieh Wu", "Mukul Bansal", "Manolis Kellis"]
+    id: "doi:10.1093/bioinformatics/btu289"
+    type: article
+    location: "Bioinformatics 30 (2014), i87-i95"
+    relationship: background
+    note: "Counts reconciliations per retained Pareto event vector. The present full-budget target also retains dominated vectors; no novelty claim is made for the general sum-product method."
+    author_endorsement: not-contacted
+  - title: "Counting and sampling gene family evolutionary histories in the duplication-loss and duplication-loss-transfer models"
+    authors: ["Cedric Chauve", "Yann Ponty", "Michael Wallner"]
+    id: "doi:10.1007/s00285-019-01465-x"
+    type: article
+    location: "Journal of Mathematical Biology 80 (2020), 1353-1388"
+    relationship: background
+    note: "Grammar and generating-function methods count histories with variable gene trees, a different counting object."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Lemma 2.1 (compatible_trans and global_iff_local); Theorem 3.1
+    (dp_eq_specification, via partition_by_root and dp_eq_localSum);
+    Corollary 3.2 (histogram_coeff, via weight_X_eq, and histogram_budget); Theorem 3.3
+    (reconciliation_cost_bound and histogram_coeff_eq_zero).
+    Theorem 3.4 (joint_count, via cost_linear, lossCount_lt_radix and an injective
+    mixed-radix encoding) gives the entire joint event profile.
+    The source model has no ancestral stem cell; arbitrary prescribed root states are
+    permitted and hence include the original LCA-pinned query. The optional Python stem
+    extension, runtime/bit-complexity analysis and biological interpretation are outside
+    formalization. The Challenge's theorem placeholders are intentional and separate
+    from the proof modules and Solution.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "A coordinating session delegated different historical GDL questions to parallel agents. This agent audited the original model and later literature, developed the finite counting argument, wrote the Lean proof, implementation, paper and Palomar files. Another agent independently compared the concrete model and paper with the original author manuscript."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: "Choose unclaimed theoretical open GDL questions; prioritize useful algorithms and exact paper/formal-proof correspondence; prepare a PR and Palomar package."
+  spend_usd: "not tracked"
+  notes: "The maintainer requested and directed the work. AI agents wrote the argument, code and draft. No human review has taken place. Formal verification does not establish novelty or the biological suitability of the model."
+
+fidelity:
+  divergences: "The mathematical theorem statements use the same finite cell model and proof steps as the draft. Section 4's implementation/resource analysis is expressly not Lean-verified. The executable Python code is an independently checked implementation, not extracted Lean code."
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "AI agents compared definitions with the 2009 author manuscript and compared the draft with the formal statements. No person has reviewed the statements or proofs. See README for the actual build and audit status."
+
+alignment:
+  namespace: "GDLCountChallenge"
+  statements:
+    - source: "Corollary 3.2, exact cost histogram"
+      lean: "GDLCountChallenge.histogram_coeff"
+      module: "GDLCount.Solution"
+      status: proved
+      note: "Every coefficient equals a finite-set cardinality defined by the full ancestor constraints and exact actual duplication/loss cost."
+    - source: "Theorem 3.3, cost bound"
+      lean: "GDLCountChallenge.reconciliation_cost_bound"
+      module: "GDLCount.Solution"
+      status: proved
+      note: "Every valid reconciliation costs at most internalGeneVertices times (duplicationWeight + 2 times lossWeight times speciesVertices)."
+    - source: "Theorem 3.3, vanishing coefficients"
+      lean: "GDLCountChallenge.histogram_coeff_eq_zero"
+      module: "GDLCount.Solution"
+      status: proved
+      note: "All coefficients above the uniform bound vanish."
+    - source: "Corollary 3.2, cumulative cost budget"
+      lean: "GDLCountChallenge.histogram_budget"
+      module: "GDLCount.Solution"
+      status: proved
+      note: "The sum of coefficients through K equals the cardinality of the set of all globally valid maps of actual cost at most K."
+    - source: "Theorem 3.4, complete joint event profile"
+      lean: "GDLCountChallenge.joint_count"
+      module: "GDLCount.Solution"
+      status: proved
+      note: "With B = 2 times internalGeneVertices times speciesVertices + 1, one histogram with weights (B,1) recovers every joint duplication/loss count; loss counts outside the radix range are proved impossible."
+
+acknowledgements: "Lean 4 and Mathlib."

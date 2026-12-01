@@ -1,0 +1,180 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks,pdftitle={Exact quartet optimization on sparse vote lists}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\om}{\mathbin{\dot\cup}}
+\title{Exact quartet optimization on sparse vote lists}
+\author{Research note on catalogue question chor2001.1}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A list of quartet votes on $n$ taxa specifies an unrooted tree reconstruction problem. Chor asked for an exact algorithm with exponential base smaller than three. We give such an algorithm for every list of at most $cn$ unit votes, for each fixed $c$. Its running time is $O^*((3(2/3)^{1/(1+8c)})^n)$. More generally, we define a graph from the weights of crossed resolutions. An independent set of $k$ taxa gives an exact algorithm taking $O^*(3^{n-k}2^k\operatorname{poly}(W))$ bit operations for integer weights of total absolute mass $W$. With arbitrary weights and unrestricted input density, simultaneous evaluation of all splits of a cluster takes the complete optimization to $O(m+3^n)$ arithmetic operations and comparisons. Finally we prove that on six or more leaves, any quartet score representable as a sum of individual edge-split scores is constant on unrooted binary trees. The general request for a smaller exponential base remains open.
+\end{abstract}
+
+\section{Signals from four taxa}
+A resolved quartet $ab\mid cd$ records a proposed separation of $a,b$ from $c,d$. When analyses of different loci disagree or sample different taxa, a single unrooted tree may display only part of the resulting list. The maximum quartet consistency problem asks for a binary tree $T$ on the full taxon set $X$ maximizing the number of displayed votes. With real weights the objective is
+\[
+ F(T)=\sum_{q} w_q\,\mathbf 1\{T\text{ displays }q\}.
+\]
+A list of $m$ rows may omit four-taxon sets, repeat a resolution, or contain contradictory resolutions. We sum weights of identical requests and assign zero to absent requests. On every four-set $q$ this gives a triple of resolution scores. Subtracting its least entry from all three adds a known, topology-independent correction to the final optimum. We call $q$ informative when its three entries differ in at least one place.
+
+Ben-Dor, Chor, Graur, Ophir and Pelleg developed an exact dynamic program for weighted quartets and applied it to placental mammals \cite{bendor}. Chor subsequently asked whether the exponential base in the $O(m3^n)$ running time could be reduced, giving $2^n$ as a target \cite[\S26, item 1]{chor}. The question concerns maximization, even when the optimum omits some votes. Complete error-free reconstruction and approximation on complete input have different guarantees. Jiang, Kearney and Li obtained a polynomial-time approximation scheme on complete input \cite{jiang}, and Snir and Yuster proved approximation guarantees for sampled quartets \cite{snir}. Neither procedure certifies the optimum on an arbitrary partial list.
+
+Bryant and Steel gave an exact optimizer when tree splits must come from a specified collection \cite{bs}. ASTRAL optimizes a quartet objective on gene-tree data by scoring tripartitions and retaining a set of permitted clusters \cite{astral,astral2}. Its internal vertex count charges each displayed quartet twice. These results motivate our use of local tripartition scores. Throughout this note the solution space contains every binary tree on $X$. Our acceleration uses the interactions in the observations, which may rule out no candidate split at all.
+
+The algorithm uses ranked subset convolution, introduced by Bj\"orklund, Husfeldt, Kaski and Koivisto \cite{bhkk}. Their method evaluates a sum-product subset convolution in $O(k^2 2^k)$ ring operations and, for bounded integer entries, a max-plus convolution in time polynomial in their numerical range times $2^k$. Its two arguments each depend on one subset. A quartet tripartition score generally depends jointly on all three incident branches. We identify labels for which this joint dependence can be separated after the remaining labels have been assigned. We use $O^*$ to suppress polynomial factors in $n$ and the input encoding length. Dependence on the numerical weight range is displayed explicitly.
+
+\section{Scoring the internal vertices}
+Write $A,B,C$ for the three incident leaf sets at a vertex. A four-set distributed as $2+1+1$ has one repeated class. Define $g(A,B,C)$ by adding its resolution score for the pairing that puts the two leaves of this class together. All other distributions contribute zero. For a fixed quartet the minimal connecting subtree has exactly two vertices of degree three after leaves and paths are identified. At each of them the four leaves have distribution $2+1+1$ and their repeated pair belongs to the displayed resolution. At every other vertex there are at most two occupied branches. Consequently summing $g$ over vertices gives $2F(T)$.
+
+Place an artificial binary root on any edge, using $C=X\setminus S$ at the root of a cluster $S$. The new root itself contributes zero. Define $D(\{x\})=0$ and, for larger sets, put
+\begin{equation}\label{dp}
+ D(S)=\max_{\substack{A\om B=S\\ A,B\ne\emptyset}}
+ \{D(A)+D(B)+g(A,B,X\setminus S)\}.
+\end{equation}
+At any rooted join the outside set of each child depends only on that child's leaves. Induction on $|S|$ therefore proves that the recurrence attains the maximum of the total local charges within $S$. Suppression of the artificial root gives an unrooted optimizer of value $D(X)/2$. Storing a maximizing child recovers a witness.
+
+\begin{theorem}\label{unr}
+For arbitrary input density and exact signed weights, a maximizing tree can be constructed in $O(m+3^n)$ arithmetic operations and comparisons and $O(2^n+\operatorname{poly}(n))$ working words.
+\end{theorem}
+\begin{proof}
+With taxa indexed $0,\ldots,n-1$, aggregate the $m$ rows into a directly indexed array of $O(n^4)$ cells. For fixed $S$, represent $A$ by Boolean variables on $S$. Each four-set score is a Boolean function of at most four variables with values in the weight space. Its $2^4$ or fewer evaluations give all multilinear coefficients by Boolean M\"obius inversion. Their sum is a multilinear polynomial of degree at most four. Building its coefficient table costs $O(n^4)$ per $S$.
+
+Recursively fix a remaining variable $z$ first to zero and then to one. In the zero branch discard terms containing $z$. In the one branch delete $z$ from those terms and merge like monomials. With $r$ variables, canonical lists of at most four indices, or tables indexed by the ranks of their subsets, take $O((r+1)^4)$ operations per recursion node. The total cost for $s=|S|$ is $O(2^s)$ because $\sum_{r\ge 1} (r+1)^4/2^r$ converges. At each leaf the constant term is the desired split score. Two table lookups and a comparison perform the Bellman update. Over all parents there are $\sum_{S\subseteq X}2^{|S|}=3^n$ assignments, and $O(n^4 2^n)$ preprocessing contributes $O(3^n)$. A depth-first traversal stores polynomially many coefficients alongside the $2^n$ scores and traceback entries.
+\end{proof}
+The word count assumes that a taxon subset is representable by an address word and charges one operation for adding or comparing input scalars. For binary integers, a bit bound follows by multiplying by a polynomial in $n$, the input bit length per weight, and $\log(m+1)$. For exact rationals the cost of exact arithmetic must likewise be included. The reference implementation uses Python dictionaries for sparse polynomial coefficients. Directly indexed polynomial tables give the deterministic operation bound.
+
+\section{A graph of crossed resolutions}
+For distinct taxa $u,v$ and any support containing them, one resolution pairs $u,v$ together and two separate them. Put an edge $uv$ in $G$ if the two separating resolutions have different aggregate weights on some such support. Graph construction uses the input quadruples and their six pairs. Let $I$ be any independent set of $G$, $H=X\setminus I$, $k=|I|$ and $h=|H|$.
+
+\begin{lemma}\label{graph}
+An independent set meets each informative four-set in at most two labels. If it meets the support in exactly two, interchanging those labels preserves all three resolution scores. Conversely, any set satisfying these two requirements is independent.
+\end{lemma}
+\begin{proof}
+The three pairs of a triple of labels occur together in three different resolutions. If none of these pairs is an edge, each requires equality of the other two scores, forcing all three scores equal. For a single pair the interchange fixes its own resolution and exchanges the two crossed resolutions. This proves both directions.
+\end{proof}
+
+\begin{lemma}\label{separate}
+Fix the colors $A,B,C$ of the labels in $H$. Write $L=A\cap I$, $R=B\cap I$ and $O=C\cap I$. There are a constant $K$ and three functions on subsets of $I$, all computable in $2^k\operatorname{poly}(n,m)$ arithmetic operations, such that
+\[
+   2g(A,B,C)=K+\phi_A(L)+\phi_B(R)+\phi_C(O)
+\]
+for the normalized informative weights.
+\end{lemma}
+\begin{proof}
+A support with no free label contributes a constant. A support with one free label contributes a unary function of its color. The remaining case is a pair of free labels $u,v$. Its local contribution is a symmetric $3\times3$ matrix $P(i,j)$ of their colors by Lemma~\ref{graph}. For $\{i,j,\ell\}=\{A,B,C\}$ let
+\[
+ p_i=P(i,j)+P(i,\ell)-P(j,\ell),\qquad d_i=2P(i,i)-2p_i .
+\]
+Then $2P(i,j)=p_i+p_j+\mathbf1_{i=j}d_i$. Add $p_i$ for each of the two taxa individually in class $i$ and add $d_i$ once if both belong there. Sum constant, unary and within-class pair coefficients over supports, then tabulate each class function on all its possible subsets. The factor two preserves integrality.
+\end{proof}
+
+\begin{theorem}\label{conv}
+For integer weights of total absolute input mass $W$ and any independent set of size $k$ in $G$, a maximizing tree can be found in $O^*(3^{n-k}2^k\operatorname{poly}(1+W))$ bit operations.
+\end{theorem}
+\begin{proof}
+Use twice the normalized local cost in \eqref{dp}, so full-tree values are four times the normalized score. Process parent cardinality $s=2,\ldots,n$. For each assignment of the $h$ conditioned labels let $A_0,B_0,C_0$ be its color classes. On subsets of $I$ form
+\[
+ f(L)=D(A_0\cup L)+\phi_A(L),\qquad
+ f'(R)=D(B_0\cup R)+\phi_B(R).
+\]
+Give an entry value $-\infty$ if the prospective child has size zero or at least $s$. For $T\subseteq I$ with $|A_0|+|B_0|+|T|=s$ the best candidate in this assignment is
+\[
+ K+\phi_C(I\setminus T)+\max_{L\subseteq T}\{f(L)+f'(T\setminus L)\}.
+\]
+Take the maximum over assignments producing that parent. All inputs to the convolution are already final at this cardinal layer.
+
+For completeness, subtract the separate minima of finite entries from the two tables. Encode each resulting value $v$ by $B^v$ where $B=2^{k+1}$, and encode impossible entries by zero. If either finite domain is empty, all outputs are impossible. For each cardinal rank $j$ compute the zeta transform of the encoded entries of rank $j$ on the subset lattice. Multiply the two rank polynomials pointwise, retaining degrees through $k$, and apply the M\"obius inverse separately to each output rank. At a set $T$ the resulting rank-$r$ coefficient sums the products over pairs with union $T$ and total cardinality $r$. This follows by expanding the pointwise product, in which each pair is present at exactly the supersets of its union. At rank $|T|$ the retained pairs are disjoint. At most $2^k$ terms remain, so the largest occupied base-$B$ digit recovers the maximum with no carry. Restore the two offsets.
+
+Each four-set contributes $O(1)$ times its absolute resolution mass to the coefficient ranges, and normalizing increases total mass by at most a constant factor. Within a partial tree a given quartet is charged at most twice: append the complementary taxa as the opposite side of an artificial root if the complement is nonempty. The partial charges are then a subset of those in a full tree. Thus all finite scores and offsets are $O(W)$. Transformed and intermediate integers use $O((k+1)(W+1)+\log(k+1))$ bits, including the temporary sums in inversion. The $n$ layers and $3^h$ assignments take the stated time by ranked subset convolution \cite{bhkk}. A traceback need only scan the possible children for at most $n-1$ recovered internal nodes. Direct evaluation of their tripartition scores takes $O^*(2^n)$ additional time, within the bound. Finally divide the tree value by four and restore the normalization baseline.
+\end{proof}
+\begin{corollary}\label{sparse}
+For a list of $m$ unit votes there is a deterministic exact algorithm taking
+\[
+ O^*\!\left(3^n(2/3)^{n^2/(n+8m)}\right)
+\]
+time. In particular every fixed linear density $m\le cn$ admits exponential base at most $3(2/3)^{1/(1+8c)}<3$.
+\end{corollary}
+\begin{proof}
+An individual resolved vote can distinguish the crossed scores of just the four pairs joining opposite sides of the vote. A nonzero difference in an aggregate requires a nonzero difference in at least one row, so $e=|E(G)|\le4m$. Repeatedly choose a minimum-degree vertex and delete it together with its neighbors. This returns an independent set of size at least $\sum_x1/(1+\deg x)$. Indeed, at a step of minimum degree $d$, the $d+1$ removed vertices have total reciprocal weight at most one and the surviving weights increase as degrees fall. By Cauchy--Schwarz the initial sum is at least $n^2/(n+2e)$. Apply Theorem~\ref{conv} with $W=m$.
+\end{proof}
+For a specified budget $h$ one may also search for a vertex cover by branching on the two endpoints of an uncovered edge, using $O^*(2^h)$ time. When $h=O(\log n)$ and $W$ is polynomial in the input length, Theorem~\ref{conv} has base two. A common reference pair $x,y$ gives one example: when the two crossed scores are equal on every support $xyuv$, all other taxa form an independent set. In this case the classes of taxa with identical attachment points on the $x$--$y$ path form a correlation clustering instance; conversely every partition can be realized along a path. Fast exact correlation clustering via set partitioning is already known \cite{partition}. With unequal crossed votes and just two common references the order of the attachment classes also matters, and Iwata and Yoshida's point-algebra algorithm gives $O^*(3^{(n-2)\log5/\log6})$ for unit requests \cite{iwata}. Our criterion applies to data without any common reference taxon, including all linear-sized lists. For one informative vote on every four-set, no three taxa can all belong to $I$, so the present bound allows $k\le2$. Binary-encoded weights of unbounded numerical magnitude also lie outside the polynomial-weight guarantee of Theorem~\ref{conv}.
+
+\section{Which quartet scores are additive over individual splits?}
+One approach to using subset convolution on general data would replace the quartet score by a sum of fixed edge scores, making each cluster contribute a function of its own leaf set. We characterize exactly when such a representation exists on the full unrooted tree space.
+
+\begin{theorem}\label{trade}
+Suppose $|X|\ge6$. A real quartet score $F$ has a representation
+\[
+       F(T)=c+\sum_{e\in E(T)} v(\sigma_T(e))
+\]
+on all binary unrooted $X$-trees, where $\sigma_T(e)$ is the unordered split at $e$, if and only if $F$ is constant on those trees.
+\end{theorem}
+\begin{proof}
+For six leaves, write the two sides of a split as bit masks on $0,\ldots,5$, with taxon $i$ given weight $2^i$. Record the numerically smaller mask. Each triple in Table~\ref{table} specifies the three internal splits of an unrooted binary tree. The table lists eleven trees on each side. The signed difference of their incidences is zero for every split: every mask occurs equally often on both sides. Pendant splits are present in all trees.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cc@{\qquad}cc}\toprule
+Positive & Negative & Positive & Negative\\\midrule
+$(10,14,30)$ & $(17,21,23)$ & $(12,18,30)$ & $(10,20,30)$\\
+$(5,10,26)$  & $(10,17,27)$ & $(3,12,15)$  & $(12,14,30)$\\
+$(5,10,21)$  & $(5,10,15)$  & $(3,20,23)$  & $(3,12,28)$\\
+$(5,7,23)$   & $(5,18,23)$  & $(24,28,30)$ & $(3,12,19)$\\
+$(12,17,29)$ & $(24,26,30)$ & $(3,24,27)$  & $(3,7,23)$\\
+$(17,19,23)$ & $(5,24,29)$  & & \\\bottomrule
+\end{tabular}
+\caption{Six-leaf trees specified by their three internal split masks.}\label{table}
+\end{table}
+
+A quartet $ab\mid cd$ is displayed precisely when some listed split contains $a,b$ on one side and $c,d$ on the other. Applying this rule to the table gives signed count $+3$ for $01\mid23$, $-3$ for $02\mid13$, and zero for the other 43 quartets. These integer identities can be checked directly from the table; the accompanying Lean certificate checks them on the corresponding binary trees. Subtracting the sums of $F$ gives zero from the edge formula and $3(w_{01\mid23}-w_{02\mid13})$ from the quartet formula. Relabeling the six leaves forces equality across the three coefficients on each four-set, so $F$ is constant.
+
+For more leaves, fix six nonempty disjoint rooted components partitioning $X$ and vary the unrooted binary skeleton joining them. Quartet restrictions that use a component more than once are fixed. In the $2+1+1$ case the repeated pair is separated by its component edge, in the $3+1$ case the root of the triple's component fixes its attachment to the fourth leaf, and the $2+2$ and $4$ cases are immediate. The remaining quartet scores sum to a quartet score on six labels. The split representation restricts to one on the six-leaf skeleton by replacing each side with the union of its components; all nonskeletal edges contribute a constant. The six-leaf argument thus makes $F$ constant on this family of skeletons.
+
+Every nearest-neighbor interchange interchanges two of the four branches incident to an internal edge. Subdivide its four rooted components into six by repeatedly taking the two children of a nonsingleton component. There are enough leaves to do this twice. Both trees of the interchange join the resulting same six components, hence have equal score. Interchanges connect all binary trees: move one intended cherry leaf closer to its intended partner by interchanging it past the next internal vertex on their path, repeat until the cherry forms, and induct after contracting this cherry. Moves on the contracted tree lift by fixing the cherry. Thus $F$ is constant on the full tree space. A constant is represented by taking every split weight zero.
+\end{proof}
+Theorem~\ref{trade} excludes replacement by an edge-additive objective with exact equality on all trees. It leaves open improvements using other state spaces, auxiliary variables, or different comparison procedures.
+
+\section{Proof correspondence and reproducibility}
+The Lean 4 development uses rooted binary expressions with disjoint label sets at every join. Placing a root on an edge and suppressing it identifies their displayed quartets with the unrooted ones. The table specifies the correspondence between the proofs above and the checked statements. Complexity estimates use the explicit operations described in the proofs.
+
+\small
+\begin{center}
+\begin{tabular}{@{}p{0.235\linewidth}p{0.725\linewidth}@{}}\toprule
+Claim & Checked statement and scope\\\midrule
+Vertex score and \eqref{dp} &
+\texttt{weighted\_charge\_eq} proves the two-charge identity for any finite weighted family of consistent full taggings on every binary expression. \texttt{consistent\_of\_legal} and \texttt{full\_of\_coverage} derive the hypotheses from disjoint leaf labels and coverage of the four marks. \texttt{bellman\_bound} and \texttt{bellman\_attained} prove the upper bound and witness for arbitrary ordered additive scores (including signed real weights) and tables satisfying the displayed Bellman inequalities and maximizing split equality.\\[1ex]
+Theorem~\ref{unr} &
+\texttt{restriction\_work\_exact} solves the recurrence $t_0=1$, $t_{j+1}=2t_j+(j+1)^4$. \texttt{total\_assignments} proves the $3^n$ count for every finite taxon set. Weight aggregation, coefficient-table evaluation, memory and the scalar RAM analysis are proved in the manuscript.\\[1ex]
+Lemma~\ref{graph} &
+\texttt{independent\_iff} is the stated equivalence on arbitrary lists of aggregated integer-weight four-sets represented by four distinct taxa. \texttt{symmetric\_local\_cost} proves invariance of the actual three-color $2+1+1$ charge under exchange of a free pair when the crossed scores are equal.\\[1ex]
+Lemma~\ref{separate} and Theorem~\ref{conv} &
+\texttt{pair\_separates} covers every symmetric integer matrix on three colors. \texttt{LocalTerm.sum\_decompose} sums arbitrary constant, unary and symmetric pair kernels into three class functions. \texttt{ranked\_union\_diagonal} proves the exact diagonal/complement sum on any finite subset. The assembly of the local terms from conditioned supports, the transform implementation, carry bounds, layer scheduling, and bit complexity are given in the text.\\[1ex]
+Corollary~\ref{sparse} &
+\texttt{independent\_size} proves $n^2\le |I|(n+2e)$ for some independent set of any finite nonempty simple graph. \texttt{sparse\_vote\_free\_set} proves existence of an independent set of size $k$ with $n^2\le k(n+8m)$ for every list of $m$ unit votes, using the union of their individual conflicts. The manuscript proves that greedy selection achieves the bound in polynomial time and analyzes the resulting runtime.\\[1ex]
+Theorem~\ref{trade} &
+\texttt{Trade.six\_taxon\_obstruction} proves $w_{01\mid23}=w_{02\mid13}$ for arbitrary real weights whenever the assumed identity holds on the 22 specified trees. The proof kernel checks all 45 quartet and 64 oriented split masks. Relabeling, six-component expansion and interchange connectivity supply the all-orders argument in the manuscript.\\\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+
+The Python reference implements both optimizers and emits a binary witness. Its independent checker enumerates all 3, 15, 105 and 945 unrooted trees on four through seven taxa and scores them using the four-point distance test. It also compares the integer convolution with direct enumeration on random signed tables and checks the split certificate. These checks address the finite implementation; the running-time bounds follow from the preceding analysis.
+
+\begin{thebibliography}{10}
+\bibitem{bendor} A. Ben-Dor, B. Chor, D. Graur, R. Ophir and D. Pelleg. Constructing phylogenies from quartets: elucidation of eutherian superordinal relationships. \emph{Journal of Computational Biology} 5 (1998), 377--390. \href{https://doi.org/10.1089/cmb.1998.5.377}{doi:10.1089/cmb.1998.5.377}.
+\bibitem{chor} B. Chor. Open problems. In R. Downey, M. Fellows, R. Niedermeier and P. Rossmanith, \emph{Parameterized Complexity}, Dagstuhl Seminar 01311 (2001), Report 316 (2002), \S26, p.~21. \href{https://ris.utwente.nl/ws/portalfiles/portal/22118491/Pages_from_01311.pdf}{Primary report excerpt}.
+\bibitem{bs} D. Bryant and M. Steel. Constructing optimal trees from quartets. \emph{Journal of Algorithms} 38 (2001), 237--259. \href{https://doi.org/10.1006/jagm.2000.1133}{doi:10.1006/jagm.2000.1133}.
+\bibitem{jiang} T. Jiang, P. Kearney and M. Li. A polynomial time approximation scheme for inferring evolutionary trees from quartet topologies and its application. \emph{SIAM Journal on Computing} 30 (2001), 1942--1961. \href{https://doi.org/10.1137/S0097539799361683}{doi:10.1137/S0097539799361683}.
+\bibitem{snir} S. Snir and R. Yuster. Reconstructing approximate phylogenetic trees from quartet samples. \emph{SIAM Journal on Computing} 41 (2012), 1466--1480. \href{https://doi.org/10.1137/11086964X}{doi:10.1137/11086964X}.
+\bibitem{astral} S. Mirarab, R. Reaz, M. S. Bayzid, T. Zimmermann, M. S. Swenson and T. Warnow. ASTRAL: genome-scale coalescent-based species tree estimation. \emph{Bioinformatics} 30 (2014), i541--i548. \href{https://doi.org/10.1093/bioinformatics/btu462}{doi:10.1093/bioinformatics/btu462}.
+\bibitem{astral2} S. Mirarab and T. Warnow. ASTRAL-II: coalescent-based species tree estimation with many hundreds of taxa and thousands of genes. \emph{Bioinformatics} 31 (2015), i44--i52. \href{https://doi.org/10.1093/bioinformatics/btv234}{doi:10.1093/bioinformatics/btv234}.
+\bibitem{bhkk} A. Bj\"orklund, T. Husfeldt, P. Kaski and M. Koivisto. Fourier meets M\"obius: fast subset convolution. \emph{STOC} (2007), 67--74. \href{https://arxiv.org/abs/cs/0611101}{Authors' preprint}.
+\bibitem{partition} A. Bj\"orklund, T. Husfeldt and M. Koivisto. Set partitioning via inclusion--exclusion. \emph{SIAM Journal on Computing} 39 (2009), 546--563. \href{https://doi.org/10.1137/070683933}{doi:10.1137/070683933}.
+\bibitem{iwata} Y. Iwata and Y. Yoshida. Exact and approximation algorithms for the maximum constraint satisfaction problem over the point algebra. \emph{STACS} (2013), 127--138. \href{https://doi.org/10.4230/LIPIcs.STACS.2013.127}{doi:10.4230/LIPIcs.STACS.2013.127}.
+\end{thebibliography}
+\end{document}

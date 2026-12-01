@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,enumitem,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Exp}{\mathbb E}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calE}{\mathcal E}
+\title{A calibrated scan objective for consistent fragment alignments}
+\author{Research draft for \texttt{vltanh/phylogenetics-open-questions}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Result status: Partial.} 
+DIALIGN-T asked for a segment-alignment objective that incorporates the combinatorial constraints of consistency when estimating random occurrence. Its fragment probabilities refer to scans over entire random sequences, so a joint probability at fixed coordinates alone does not resolve the question. We separate two effects: the number of placements compatible with a fixed consistent fragment shape, and dependence between comparisons sharing residue letters. For ordered labeled row blocks, with zero intervening gaps permitted, we count the compatible placements exactly. An exact column probability-generating function handles arbitrary finite alphabets, rational nonuniform row backgrounds and integer substitution scores. Their product gives an exact expected number of threshold-exceeding placements and a certified scan bound. A fixed catalogue with prior weights makes the resulting scalar objective valid even after adaptively choosing the shape, placement and observed threshold. Polynomial-table elimination supplies an exact implementation whose exponential parameter is column-graph width. A literal one-column DNA fragment construction transfers the known Tutte-evaluation hardness barrier to unrestricted exact score tails. We provide executable rational checks and a matching, mathematically reviewed Lean draft; compilation and kernel validation have not been performed.
+\end{abstract}
+
+\section{The source question and the quantity being estimated}
+A DIALIGN fragment is an ungapped alignment of two equal-length contiguous substrings. A set is consistent when all of its matched residue pairs can be represented simultaneously in a multiple alignment preserving each sequence's order. Subramanian et al.\ \cite{dialignt}, Background, define a fragment's raw score as a sum of substitution scores, and $P(f)$ as the probability of finding a fragment of that length and at least that score \emph{somewhere} in two independent random sequences of the original lengths. The objective sums $-\log P(f)$ over a consistent fragment set. Their subsection on isolated local similarities asks for an objective that accounts for the combinatorial restrictions of consistency.
+
+This scan interpretation matters: neither multiplying fixed-position tails nor replacing that product by a fixed-position joint probability accounts for the number of places a complete shape can occur. DIALIGN-TX retains the fragment objective \cite{dialigntx}. The later consistency study \cite{corel} represents matched residues by a graph and again motivates improved objectives. Its consistent components are partial alignment columns. We use that source correspondence explicitly.
+
+Our result is a new \emph{calibrated bound}, not an equality for the scan probability and not a claim of superior biological alignment quality. Generic product marginals, finite union bounds, probability-generating functions and variable elimination are established tools. Statistical evaluation of previously generated ungapped alignments also has a substantial literature; for example, Bayesian column models are studied in \cite{tomovic}. The contribution is their exact integration with literal consistent fragment geometry, a source-faithful multiplicity count, an adaptive-selection guarantee, and a concrete hardness realization. Bibliographic priority remains subject to expert review.
+
+\section{Fixed shapes, literal placements and the null model}
+Fix a finite set of sequence rows. Row $i$ has length $L_i$. A shape $H$ specifies $b_i$ ordered, labeled, nonempty contiguous blocks with lengths $\ell_{i1},\ldots,\ell_{ib_i}$, total $o_i=\sum_j\ell_{ij}\leq L_i$. A covered site is a triple $(i,j,t)$ with $0\leq t<\ell_{ij}$. Every fragment specifies two distinct rows, one block and starting offset in each, and a positive common length; its endpoints stay inside the indicated blocks. The full fragment list, all offsets and all overlaps are fixed. Equal occupied lengths alone do not define a shape.
+
+A natural canonical choice makes blocks the maximal chains of consecutive residue adjacencies forced by the supplied fragments. Our formula also applies to any explicitly specified block decomposition, including additional fixed adjacency requirements. Distinct labeled blocks may be adjacent in a placement: they are not required to be separated by a positive gap. The reference implementation requires that every covered site and internal block adjacency be supported by a fragment.
+
+An alignment witness assigns a column to each covered site, strictly increasing in the template order of every row, and puts each fragment's matched endpoints in the same column. We require such a witness. This is precisely a partial simultaneous alignment: uncovered letters can be inserted between its columns. Equivalently, the source comparison graph has no component containing two sites of one row and its row-succession constraints are acyclic \cite{corel}. The implementation checks this condition before scoring.
+
+A placement allocates slack $s_i=L_i-o_i$ to $b_i+1$ nonnegative gap lengths $g_{i0},\ldots,g_{ib_i}$. The physical coordinate of $(i,j,t)$ is
+\begin{equation}\label{eq:placement}
+ \iota_g(i,j,t)=\left(i,\ \sum_{k<j}\ell_{ik}+\sum_{k\leq j}g_{ik}+t\right).
+\end{equation}
+Indices $j$ here start at zero. The final gap follows the last block. A row with no covered blocks has one gap and one empty placement.
+
+\begin{proposition}[Exact compatible geometry]\label{prop:geometry}
+Every gap allocation defines an injective physical placement, preserves the internal consecutiveness of every fragment, and preserves the alignment witness. Distinct allocations give distinct labeled placement functions. The number of compatible placements is exactly
+\begin{equation}\label{eq:N}
+ N_H=\prod_i \binom{L_i-o_i+b_i}{b_i}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Within one block, coordinates increase by one. A later block begins after all preceding occupied positions and nonnegative intervening gaps, so the map is injective and preserves row order. Fragment intervals therefore stay ungapped, and the existing partial-column witness remains valid. Because every block is nonempty, its first site recovers its starting coordinate. Successive starts recover all preceding gaps; the total slack then recovers the final gap. Hence the representation has no duplicates. The nonnegative solutions of $g_{i0}+\cdots+g_{ib_i}=s_i$ number $\binom{s_i+b_i}{b_i}$, independently across rows. All such solutions are represented, including zero gaps.
+\end{proof}
+
+Fix a finite alphabet $\Sigma$ and rational row probabilities $p_i(a)\geq0$ with $\sum_a p_i(a)=1$. Under the null, all physical residues are independent, with the stationary background $p_i$ on row $i$. Rows may have different compositions; stationarity within a row makes all placements of one shape identically distributed. The source includes the uniform DNA special case. Correlated, Markov or estimated-from-the-same-data backgrounds are outside the guarantee.
+
+Orient every comparison by a fixed row order and deduplicate identical oriented residue pairs. Let $E_H$ be the resulting set. This convention handles asymmetric substitution matrices unambiguously and prevents repeated fragments from counting the same pair repeatedly. For an integer matrix $\sigma$, define the proposed scalar statistic
+\begin{equation}\label{eq:score}
+ S_H(y)=\sum_{(u,v)\in E_H}\sigma(y_u,y_v).
+\end{equation}
+It is a primitive-comparison statistic, not the unchanged sum of DIALIGN's nonlinear fragment weights. Its exact null tail, rather than independent fragment significance factors, supplies the new objective.
+
+\begin{lemma}[Actual sequence-to-shape marginal]\label{lem:marginal}
+For every placement $g$ and every threshold $t$,
+\begin{equation}\label{eq:tail}
+ \Prb\{S_H(X\circ\iota_g)\geq t\}
+ =q_H(t):=\sum_{y\in\Sigma^{V_H}}
+       \left(\prod_{v\in V_H}p_{\mathrm{row}(v)}(y_v)\right)
+       \mathbf1\{S_H(y)\geq t\}.
+\end{equation}
+More generally, the same equality holds for every observable of the covered letters.
+\end{lemma}
+\begin{proof}
+The placement is injective. Split the full set of physical sites into its image and complement. Reindex the image by covered sites and sum the independent complement coordinates; each contributes $\sum_a p_i(a)=1$. The remaining product is exactly the displayed shape law. No equality of score distributions is assumed.
+\end{proof}
+
+\section{An exact tail algorithm that retains shared letters}
+Choose an integer $m\leq\min_{a,b}\sigma(a,b)$ and put $\tau=\sigma-m\geq0$. Then
+\begin{equation}\label{eq:shift}
+ T_H=S_H-|E_H|m,
+\end{equation}
+so threshold $t$ is shifted to $t-|E_H|m$. Let $V_c$ and $E_c$ be the sites and comparisons in witness column $c$. Every edge is wholly inside one column. Define
+\begin{equation}\label{eq:Gc}
+ G_c(z)=\sum_{y\in\Sigma^{V_c}}
+       \left(\prod_{v\in V_c}p_{\mathrm{row}(v)}(y_v)\right)
+       z^{\sum_{(u,v)\in E_c}\tau(y_u,y_v)}.
+\end{equation}
+
+\begin{theorem}[Exact literal-fragment distribution]\label{thm:pgf}
+The probability-generating polynomial of $T_H$ is $G_H(z)=\prod_cG_c(z)$. Its coefficient of $z^r$ is $\Prb\{T_H=r\}$, and summing coefficients above the shifted threshold gives $q_H(t)$ exactly. This allows arbitrary shared-letter cycles, nonuniform rational backgrounds, asymmetric integer matrices and overlapping fragments.
+\end{theorem}
+\begin{proof}
+The column witness partitions covered sites, and every literal fragment comparison belongs to the column of both endpoints. Thus $T_H$ is the sum of column scores. The independent site product law factors over this partition. Expanding the product of the column sums yields the full assignment sum exactly once. Weighted monomials multiply by adding scores and multiplying masses. The coefficient identity and finite upper-tail sum follow. Equation~\eqref{eq:shift} proves the integer-score extension.
+\end{proof}
+
+For computation, give every site the unary factor $p_i(a)$ and every comparison the polynomial factor $z^{\tau(a,b)}$. To eliminate a site, multiply the factors containing it, sum over its letter, and retain the resulting factor on the remaining neighbors. All factors outside that bucket are independent of the eliminated letter; distributivity proves the replacement. Iterating this exact identity computes \eqref{eq:Gc}; ordinary polynomial convolution combines columns. Shared letters are summed once, so this procedure does not assume that incident pairwise scores are independent.
+
+This is standard bucket elimination \cite{dechter} over polynomial tables, applied to the actual consistent comparison graph. For a supplied elimination order of induced width $w$, alphabet size $q$, and total shifted score bound $B$, the arithmetic work is $\operatorname{poly}(|V_H|,|E_H|,B)q^{w+1}$. Naive polynomial multiplication costs $O(B^2)$. One may instead enumerate every column assignment, replacing $w+1$ by its maximum number of covered rows. The score dependence is pseudopolynomial when integer scores are binary encoded; it is polynomial for a fixed finite matrix. Rational arithmetic is exact. No efficient method for finding the best elimination order is claimed. The formal draft proves the factorization, coefficient convolution and bucket replacement identities; the operation count uses the standard elimination analysis, rather than a formal cost semantics.
+
+\section{A certified scan objective, including adaptive selection}
+Let $Z_H(t)$ count the compatible placements $g$ with $S_H(X\circ\iota_g)\geq t$.
+
+\begin{theorem}[Exact first moment and certified scan bound]\label{thm:scan}
+For each fixed shape and threshold,
+\begin{equation}\label{eq:scan}
+ \Exp Z_H(t)=N_Hq_H(t),\qquad
+ \Prb\{Z_H(t)>0\}\leq\min\{1,N_Hq_H(t)\}.
+\end{equation}
+No independence between overlapping placements is required.
+\end{theorem}
+\begin{proof}
+Write the count as the sum of its placement indicators. Lemma~\ref{lem:marginal} gives expectation $q_H(t)$ for every summand. Linearity gives the first equality. The event that at least one indicator is one has probability at most the sum of their probabilities. The extra upper bound one follows from normalization of the full sequence law.
+\end{proof}
+
+A fixed-threshold scan bound alone does not justify choosing both a shape and a vector of fragment thresholds after examining the data. We use a scalar tail, evaluated at its observed statistic, and explicitly pay for shape selection. Fix in advance a finite catalogue $\calH$ of shapes on the \emph{same physical row lengths} and positive rational weights $\rho_H$ with $\sum_H\rho_H\leq1$. Define, for a selected shape and placement,
+\begin{equation}\label{eq:adjusted}
+ p_{\mathrm{adj}}(H,g;X)=
+ \min\left\{1,\frac{N_Hq_H(S_H(X\circ\iota_g))}{\rho_H}\right\}.
+\end{equation}
+An alignment objective may minimize this value, or equivalently maximize its negative logarithm with the usual infinite-value convention at zero. The scalar in \eqref{eq:adjusted} is the certified quantity.
+
+\begin{lemma}[Discrete tail calibration]\label{lem:superuniform}
+For any finite nonnegative mass function and integer statistic $S$, its upper tail satisfies
+$\Prb\{q(S)\leq a\}\leq a$ for every $a\geq0$.
+\end{lemma}
+\begin{proof}
+If the event is empty, its mass is zero. Otherwise choose an outcome of minimum score among those in the event, with score $s_*$. Every outcome in the event lies in $\{S\geq s_*\}$, whose mass is $q(s_*)\leq a$. This includes all score ties.
+\end{proof}
+
+\begin{theorem}[Selection-calibrated source objective]\label{thm:calibration}
+Under the null, for $0\leq\alpha<1$,
+\begin{equation}\label{eq:family}
+ \Prb\{\exists H\in\calH,\ \exists g:\
+       p_{\mathrm{adj}}(H,g;X)\leq\alpha\}\leq\alpha.
+\end{equation}
+Consequently any data-dependent choice of shape and placement inherits this guarantee. The endpoint $\alpha=1$ follows from normalization.
+\end{theorem}
+\begin{proof}
+Every shape embeds into the same full sequence probability space, using its row-length equalities. Lemma~\ref{lem:marginal} identifies its computable tail with the tail of each actual placed statistic on that space. For fixed $(H,g)$, Lemma~\ref{lem:superuniform} bounds the probability of
+$q_H(S_H(X\circ\iota_g))\leq\alpha\rho_H/N_H$
+by $\alpha\rho_H/N_H$. There are exactly $N_H$ placements. Summing these bounds over all placements and shapes gives at most $\alpha\sum_H\rho_H\leq\alpha$. Clipping at one leaves the rejection event unchanged when $\alpha<1$.
+\end{proof}
+
+The guarantee permits selection from a predeclared catalogue; it does not justify a post hoc catalogue, a data-chosen unpenalized shape, data-fitted null parameters, or arbitrary coordinatewise fragment thresholds. An enormous catalogue can make the bound conservative. Better priorities, stronger scan-dependence bounds and biologically informed alternatives require further work and benchmarks.
+
+\section{Why both geometry and shared letters matter}
+Two DNA examples show that the old product has no universal bias direction. With three one-letter sequences and all three length-one pair fragments, consistency holds in a single column. Each fragment has scan probability $1/4$. Their product is $1/64$, whereas the event that all three letters agree has probability $4/4^3=1/16$.
+
+Conversely, take two length-two sequences and two ordered one-letter fragments, matching the first positions and the second positions. Each row consists of two labeled one-letter blocks with zero slack, so $N_H=1$. The full maximum-score tail is $1/16$. For either individual fragment, however, the source's anywhere-in-two-length-two-strings scan probability is $172/256=43/64$. The old product is $1849/4096$, much larger than $1/16$. Thus consistency restricts placement multiplicity, while reused letters change the within-placement joint law; neither effect subsumes the other.
+
+\section{An unrestricted exact-tail hardness boundary}
+Let $G$ be any finite simple graph on $n$ labeled vertices. Make one one-letter DNA sequence per vertex and a length-one fragment for each graph edge, canonically oriented. All fragments are consistent: align all letters in one column. There are no free placement gaps. Isolated vertices contribute no comparison: an implementation requiring every covered site to participate may remove them before computing the tail and restore a factor $4$ per removed vertex in the partition function. Let the score be one for equality and zero otherwise, and let all four letters be equiprobable. Then $S$ counts monochromatic edges.
+
+\begin{proposition}[Literal source reduction]\label{prop:hardness}
+For this source-realized fragment system, if $m=|E(G)|$ and $q(t)=\Prb\{S\geq t\}$, then
+\begin{equation}\label{eq:Potts}
+ \sum_{x\in\{1,2,3,4\}^{V(G)}}2^{S(x)}
+ =4^n\left(1+\sum_{t=1}^{m}2^{t-1}q(t)\right).
+\end{equation}
+Every comparison is an actual length-one fragment; arbitrary graph instances require no inconsistent diagonals or artificial factors.
+\end{proposition}
+\begin{proof}
+The one-column witness preserves row order because each row has only one site. For an integer $s\geq0$, $2^s=1+\sum_{t=1}^{s}2^{t-1}$. Apply this identity to each assignment's number of monochromatic edges and interchange the finite sums. The number of assignments exceeding threshold $t$ is $4^nq(t)$.
+\end{proof}
+
+The left side is the standard Potts partition function $Z_G(4,1)$, which equals $4^{c(G)}T_G(5,2)$, where $c(G)$ counts connected components including isolated vertices. The known hardness classification for exact Tutte evaluation \cite{jvw} makes exact source tails \#P-hard under polynomial-time \emph{Turing} reductions: at most $m$ nontrivial tail queries, or $m+1$ including the trivial threshold zero, recover the partition function, then division by $4^{c(G)}$ recovers the Tutte value. The integer tail-count form $4^nq(t)$ belongs to \#P. The Lean draft certifies the new finite source encoding and tail identity, not the imported Tutte classification or complexity-class machinery. This boundary explains why a width parameter is useful even though every fragment set in the reduction is consistent.
+
+\section{Verification and remaining scope}
+The exact-rational reference program checks literal placements and consistency, builds the source comparison graph, performs polynomial-table elimination, and returns the distribution and adjusted bound. Exhaustive checks cover 63 distinct literal placements; six nonuniform, asymmetric, negative-score distributions against full enumeration; 71 graph instances realized as source fragments; and 512 full-sequence samples for joint shape/placement calibration. In one nonuniform scan example the exact scan probability is $1037/4608$, while its exact first moment is $25/72$. Both bias examples above are also exhaustively checked. These checks validate finite instances, not a general theorem or biological performance claim.
+
+The Lean draft separately covers gap allocation and decoding, source fragments and consistency witnesses, injective product marginals, exact source-graph column factorization, integer score shifts, first moments, finite scan bounds and catalogue calibration on one physical sample space. The independent Palomar Challenge repeats the definitions and theorem statements; its placeholders are not imported by the Solution. \texttt{CLAIM\_MAP.md} records the exact formal scope. Mathematical and source review have been performed, but Lean elaboration, kernel checking, Comparator and NanoDa have not been run. The draft should not be described as kernel-verified.
+
+The result supplies a certified answer in the direction of the original request. It leaves open tighter scan probabilities, calibrated backgrounds with dependence or estimation, efficient search of useful shape catalogues, and whether the new objective improves alignment quality. Its exact computation is practical only for sufficiently small graph width and score range; its union correction can be conservative. These are explicit next questions rather than hidden guarantees.
+
+\begin{thebibliography}{9}
+\bibitem{dialignt} A.~R. Subramanian, J. Weyer-Menkhoff, M. Kaufmann and B. Morgenstern. DIALIGN-T: An improved algorithm for segment-based multiple sequence alignment. \emph{BMC Bioinformatics} 6:66, 2005. \href{https://doi.org/10.1186/1471-2105-6-66}{doi:10.1186/1471-2105-6-66}.
+\bibitem{dialigntx} A.~R. Subramanian, M. Kaufmann and B. Morgenstern. DIALIGN-TX: Greedy and progressive approaches for segment-based multiple sequence alignment. \emph{Algorithms for Molecular Biology} 3:6, 2008. \href{https://doi.org/10.1186/1748-7188-3-6}{doi:10.1186/1748-7188-3-6}.
+\bibitem{corel} E. Corel, F. Pitschi and B. Morgenstern. A min-cut algorithm for the consistency problem in multiple sequence alignment. \emph{Bioinformatics} 26(8):1015--1021, 2010. \href{https://doi.org/10.1093/bioinformatics/btq082}{doi:10.1093/bioinformatics/btq082}.
+\bibitem{dechter} R. Dechter. Bucket elimination: A unifying framework for reasoning. \emph{Artificial Intelligence} 113:41--85, 1999. \href{https://doi.org/10.1016/S0004-3702(99)00059-4}{doi:10.1016/S0004-3702(99)00059-4}.
+\bibitem{jvw} F. Jaeger, D.~L. Vertigan and D.~J.~A. Welsh. On the computational complexity of the Jones and Tutte polynomials. \emph{Mathematical Proceedings of the Cambridge Philosophical Society} 108(1):35--53, 1990. \href{https://doi.org/10.1017/S0305004100068936}{doi:10.1017/S0305004100068936}.
+\bibitem{tomovic} A. Tomovic and E.~J. Oakeley. Quality estimation of multiple sequence alignments by Bayesian hypothesis testing. \emph{Bioinformatics} 23(18):2488--2490, 2007. \href{https://doi.org/10.1093/bioinformatics/btm366}{doi:10.1093/bioinformatics/btm366}.
+\end{thebibliography}
+\end{document}

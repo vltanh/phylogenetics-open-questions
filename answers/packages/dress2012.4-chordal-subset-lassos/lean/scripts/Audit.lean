@@ -1,0 +1,23 @@
+import ChordalLassos.Main
+import ChordalLassos.Solution
+
+#print axioms ChordalLassos.cover_erase
+#print axioms ChordalLassosChallenge.cover_erase
+#print axioms ChordalLassos.chordal_cover_iff_triplet
+#print axioms ChordalLassosChallenge.chordal_cover_iff_triplet
+#print axioms ChordalLassos.parent_quartets
+#print axioms ChordalLassosChallenge.parent_quartets
+#print axioms ChordalLassos.closure_extension
+#print axioms ChordalLassosChallenge.closure_extension
+#print axioms ChordalLassos.fresh_card
+#print axioms ChordalLassosChallenge.fresh_card
+#print axioms ChordalLassos.tight_shelling
+#print axioms ChordalLassosChallenge.tight_shelling
+#print axioms ChordalLassos.quartet_value_forced
+#print axioms ChordalLassosChallenge.quartet_value_forced
+#print axioms ChordalLassos.complete_closure_unique
+#print axioms ChordalLassosChallenge.complete_closure_unique
+#print axioms ChordalLassos.tight_distance_certificate
+#print axioms ChordalLassosChallenge.tight_distance_certificate
+#print axioms ChordalLassos.opposite_attachment_invariance
+#print axioms ChordalLassosChallenge.opposite_attachment_invariance

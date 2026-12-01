@@ -1,0 +1,423 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\q}{\mathbf q}
+\newcommand{\dd}{\mathrm d}
+\title{Five necessary cherry equations:\\a correction to the asymmetric quartet reduction}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ferretti and Sankoff (1995, Section 5.3) retained four quadratic invariants
+for a rooted binary quartet with a common asymmetric substitution parameter,
+and predicted two additional dependencies that would eliminate two of them.
+We study regular equation elimination as a precise, narrower problem.
+The source does not impose regularity on its rational coefficients; its
+literal request for two such dependencies is not resolved here. Every retained equation is necessary for regular
+local elimination, and a fifth cherry invariant is missing from the reduction.
+Five explicit equations characterize all twelve row and column cherry minors
+on a stated open chart. A rational coordinate inverse and three polynomial
+syzygies give an exact evaluation and completion procedure. For every positive
+asymmetry parameter, the chart contains a strictly positive spectrum generated
+by the original model. Arbitrarily close positive normalized spectra satisfy
+the four retained equations but violate the fifth. Formal partial derivatives
+show that every coefficient of a polynomial syzygy of the five equations
+vanishes at every common zero in the chart, including relations modulo
+normalization; consequently no equation can be eliminated using rational
+coefficients regular there. The accompanying Lean
+development compiles in its pinned environment; independent Lean and
+NanoDa kernels verify all twenty-eight original targets.
+\end{abstract}
+
+\section{The source question and the distinction it requires}
+
+Fix a constant $c>1$. The source model uses the binary substitution matrices
+\[
+ M_c(a)=\begin{pmatrix}1-a&a\\ca&1-ca\end{pmatrix},
+ \qquad 0<a<\frac1{2c},
+\]
+with a separate $a$ on every edge and an arbitrary root distribution.
+The topology is $((A,B),(C,D))$. Write its sixteen leaf-pattern probabilities
+in lexicographic order as $f_1,\ldots,f_{16}$ and arrange them as
+\[
+ F=\begin{pmatrix}f_1&f_2&f_3&f_4\\f_5&f_6&f_7&f_8\\
+ f_9&f_{10}&f_{11}&f_{12}\\f_{13}&f_{14}&f_{15}&f_{16}\end{pmatrix}.
+\]
+Rows index the states at $A,B$ and columns the states at $C,D$.
+Ferretti and Sankoff display four quadratics $Q_1,\ldots,Q_4$ and predict
+two more rational-coefficient dependencies \cite[pp.~155--156]{FS95}.
+The underlying asymmetric model had also been studied in \cite{FLS94}.
+
+An unrestricted rational identity does not justify deleting an equation:
+$Q_j-(Q_j/Q_i)Q_i=0$ is available for any two nonzero polynomials,
+but its coefficient is undefined on $Q_i=0$. Polynomial identities such as
+$Q_jQ_i-Q_iQ_j=0$ also fail to permit elimination at their common zeros.
+The relevant question is whether coefficients and denominators remain regular
+and the solved-for coefficient remains nonzero at the model point.
+We answer this narrower question directly; the source itself does not
+require regularity. We neither supply the two dependencies literally
+requested on p.~156 nor deny arbitrary rational identities or Koszul syzygies.
+This is partial progress on catalogue question \texttt{ferretti1995.3}.
+
+All algebraic statements below hold over any field unless stated otherwise.
+The probability statements hold over $\R$. No statement identifies the
+entire phylogenetic ideal or characterizes the full stochastic image.
+
+\section{Cherry minors and the missing equation}
+
+For a four-vector $x$, put
+\[
+ a(x)=x_2-x_3,\qquad b_c(x)=x_1-(c-1)x_3-cx_4.
+\]
+For row $i$ and column $j$ of $F$, define
+\[
+ r_i=a(F_{i,*}),\ s_i=b_c(F_{i,*}),\quad
+ u_j=a(F_{*,j}),\ v_j=b_c(F_{*,j}),
+\]
+and let
+\[
+ R_{ij}=r_is_j-s_ir_j,\qquad C_{ij}=u_iv_j-v_iu_j.
+\]
+There are six row minors and six column minors with $i<j$.
+These are the specific twelve equations studied here.
+
+\begin{lemma}[Source identification and model validity]\label{lem:model}
+The source's four displayed quadratics are exactly
+\[
+ (Q_1,Q_2,Q_3,Q_4)=(R_{12},R_{13},C_{12},C_{13}).
+\]
+All row and column minors vanish on the source model. More generally they
+vanish when the two cherry parents have an arbitrary joint weight table,
+without normalization or positivity assumptions.
+\end{lemma}
+\begin{proof}
+Expanding the four determinants gives the source formulas term by term.
+For example,
+\begin{align*}
+R_{12}={}&(f_2-f_3)\{f_5-(c-1)f_7-cf_8\}\\
+&-\{f_1-(c-1)f_3-cf_4\}(f_6-f_7).
+\end{align*}
+Consider a cherry with edge parameters $d,e$. Conditional on parent state
+$0$, its four-vector is
+$((1-d)(1-e),(1-d)e,d(1-e),de)$.
+Applying $(a,b_c)$ gives $(e-d,1-e-cd)$.
+Conditional on parent state $1$, the projected vector is $-c$ times this
+vector, by direct expansion. Thus every row of the quartet, after this
+projection on the right cherry, is a scalar multiple of the same vector.
+All $R_{ij}$ vanish. Interchanging the cherries proves the column assertion.
+An arbitrary joint weight table merely changes the scalar coefficients.
+\end{proof}
+
+Set
+\begin{equation}\label{eq:anchors}
+ A=f_2-f_3,\quad B=f_1-(c-1)f_3-cf_4,\quad
+ D=f_5-f_9,\quad E=f_1-(c-1)f_9-cf_{13},
+\end{equation}
+and introduce the fifth invariant
+\begin{equation}\label{eq:q5}
+ Q_5=R_{14}=A\{f_{13}-(c-1)f_{15}-cf_{16}\}-B(f_{14}-f_{15}).
+\end{equation}
+Our chart is $cAD\ne0$.
+
+\begin{theorem}[Exact five-equation test]\label{thm:five}
+On the chart $cAD\ne0$, all twelve cherry minors vanish if and only if
+$Q_1=Q_2=Q_3=Q_4=Q_5=0$.
+The implication is certified by the following polynomial identities:
+\begin{align}
+ A R_{ij}&=r_iR_{1j}-r_jR_{1i},\label{eq:row}\\
+ D C_{ij}&=u_iC_{1j}-u_jC_{1i},\label{eq:col}\\
+ cA C_{14}&=E Q_1-\{E-(c-1)D\}Q_2-BQ_3
+             +\{B-(c-1)A\}Q_4+cDQ_5.\label{eq:cross}
+\end{align}
+\end{theorem}
+\begin{proof}
+Each identity follows by multiplication and cancellation. If the five
+$Q_i$ vanish, \eqref{eq:cross} gives $C_{14}=0$. All three row anchor
+minors and all three column anchor minors therefore vanish. Equations
+\eqref{eq:row}--\eqref{eq:col} give every remaining minor. The converse
+follows because each $Q_i$ belongs to the twelve-minor family.
+\end{proof}
+
+The source reports an empirically computed eleven-dimensional space of
+quadratic invariants. We do not use that computation as a completeness
+theorem. In particular, Theorem~\ref{thm:five} concerns the explicitly
+defined cherry minors, not all polynomial invariants of the model.
+
+\section{Residual coordinates and regular minimality}
+
+Fix the eleven entries
+\[
+ f_1,f_2,f_3,f_4,f_5,f_6,f_7,f_9,f_{10},f_{11},f_{13}.
+\]
+The remaining entries are $f_8,f_{12},f_{14},f_{15},f_{16}$.
+
+\begin{theorem}[Explicit inverse]\label{thm:chart}
+Suppose $cAD\ne0$. The map from these five remaining entries to
+$(Q_1,\ldots,Q_5)$ is an affine bijection. For desired residuals
+$(y_1,\ldots,y_5)$, its inverse is
+\begin{align*}
+ f_8&=\frac{A\{f_5-(c-1)f_7\}-B(f_6-f_7)-y_1}{cA},\\
+ f_{12}&=\frac{A\{f_9-(c-1)f_{11}\}-B(f_{10}-f_{11})-y_2}{cA},\\
+ f_{14}&=\frac{D\{f_2-(c-1)f_{10}\}-E(f_6-f_{10})-y_3}{cD},\\
+ f_{15}&=\frac{D\{f_3-(c-1)f_{11}\}-E(f_7-f_{11})-y_4}{cD},\\
+ f_{16}&=\frac{A\{f_{13}-(c-1)f_{15}\}-B(f_{14}-f_{15})-y_5}{cA}.
+\end{align*}
+The formula preserves all eleven fixed entries. Substituting it into
+the residual map gives $y$, and substituting the residuals of an existing
+spectrum returns that spectrum.
+\end{theorem}
+\begin{proof}
+Solve the first four equations for their distinct pivot entries, then solve
+the fifth for $f_{16}$. All denominators are nonzero by the chart hypothesis.
+The two inverse identities also follow directly by substitution.
+\end{proof}
+
+This is an exact algebraic completion algorithm. It uses a constant number
+of arithmetic operations on this quartet. It is not a statistical estimator
+and does not guarantee that arbitrary inputs complete to nonnegative data.
+
+\begin{theorem}[No regular elimination]\label{thm:minimal}
+Let $F^0$ be any common zero of $Q_1,\ldots,Q_5$ in the chart. If
+polynomials $g_1,\ldots,g_5$ satisfy
+\[
+ \sum_{j=1}^5 g_j(F)Q_j(F)=0
+\]
+identically, then $g_j(F^0)=0$ for every $j$.
+Consequently no $Q_k$ can be expressed using the other four with rational
+coefficients regular at $F^0$. If $\sum_i f_i^0=1$, these assertions hold also
+modulo normalization: the hypothesis may instead be
+\[
+ \sum_{j=1}^5 g_j(F)Q_j(F)=h(F)\Bigl(\sum_i f_i-1\Bigr)
+\]
+for any polynomial $h$. The same conclusion forbids deleting any of
+the original four while retaining only the others.
+\end{theorem}
+\begin{proof}
+The matrix of the partial derivatives of the five residuals with respect
+to the five pivot entries is
+\[
+ J=\begin{pmatrix}
+ -cA&0&0&0&0\\0&-cA&0&0&0\\0&0&-cD&0&0\\
+ 0&0&0&-cD&0\\0&0&-B&B-(c-1)A&-cA
+ \end{pmatrix}.
+\]
+Its determinant is $-c^5A^3D^2\ne0$. Differentiate the polynomial
+syzygy in each pivot direction and evaluate at $F^0$.
+The terms involving derivatives of the $g_j$ vanish because all $Q_j(F^0)$
+are zero. The last direction first forces $g_5(F^0)=0$; the other four
+directions then force the remaining coefficients to vanish.
+For rational coefficients regular at $F^0$, clear their denominators by
+a polynomial $H$ with $H(F^0)\ne0$. An elimination would give
+$HQ_k=\sum_{j\ne k}g_jQ_j$, contradicting the first assertion.
+
+For the normalized version, differentiating the displayed relation at $F^0$
+gives, for every coordinate,
+\[
+\sum_jg_j(F^0)\partial_{f_i}Q_j(F^0)=h(F^0).
+\]
+Multiply by $f_i^0$ and sum. Each $Q_j$ is homogeneous of degree two, so
+Euler's identity gives $0=h(F^0)\sum_i f_i^0=h(F^0)$.
+The same triangular argument now forces all coefficients to vanish.
+This also covers an elimination after clearing denominators in the
+coordinate ring defined by $\sum_i f_i-1$.
+\end{proof}
+
+For completeness, ordinary algebraic independence is stronger than a
+dimension calculation here, but it is a different issue from regular
+elimination.
+
+\begin{proposition}[Normalized algebraic section]\label{prop:section}
+Over any infinite field with $c(c+1)\ne0$, the five residuals have no
+nonzero polynomial relation, even when restricted to $\sum_i f_i=1$.
+\end{proposition}
+\begin{proof}
+For arbitrary $(y_1,\ldots,y_5)$ set
+\[
+ s=\frac{-c^2-c(y_1+y_2+y_4+y_5+2)-y_3}{c(c+1)}
+\]
+and take
+\[
+F(y)=\begin{pmatrix}
+0&0&1&0\\0&0&0&y_1/c\\1&0&0&(y_2+1)/c\\
+s&y_3/c&(y_4+1)/c&\{y_5+s-(c-1)y_3/c\}/c
+\end{pmatrix}.
+\]
+Substitution gives $\sum f_i=1$ and $Q_i(F(y))=y_i$.
+A polynomial relation would therefore vanish at every point of $\F^5$,
+and is zero since the field is infinite. The section is algebraic and
+may have negative entries; positivity is handled separately below.
+\end{proof}
+
+\section{Strictly positive model points and counterexamples}
+
+\begin{theorem}[An interior witness for every asymmetry]\label{thm:witness}
+For $c>0$, use root probability $p=c/(c+1)$, parameter
+$a=1/[4(c+1)]$ on the two root edges and on pendant edges $A,C$,
+and parameter $b=1/[8(c+1)]$ on pendant edges $B,D$.
+The resulting spectrum $F^*(c)$ has strictly positive entries summing to
+one and satisfies all cherry minors. Its anchors are
+\[
+ A=D=-\frac{9c(31c+21)}{4096(c+1)^3}\ne0.
+\]
+The root probability lies strictly between zero and one, and both edge
+parameters satisfy $0<a,b<1/(2c)$. In particular this is an interior
+point of the original parameter domain for every $c>1$.
+\end{theorem}
+\begin{proof}
+Every term of the hidden-state sum is positive. Summing leaf probabilities
+gives one because the transition matrices have row sum one. Direct
+evaluation of the hidden-state sum gives the stated two anchors.
+For an entirely explicit check, all entries have denominator
+$16384(c+1)^4$ and positive-coefficient numerator polynomials; these
+polynomials are recorded in the accompanying \texttt{witness} definition.
+The inequalities for $p,a,b$ follow by multiplication by positive
+denominators. Lemma~\ref{lem:model} gives the minor equations.
+\end{proof}
+
+\begin{theorem}[The original four equations are insufficient]\label{thm:counter}
+For every $c>0$ and every $t>0$, let
+\[
+ F_t=\frac{F^*(c)+tE_{44}}{1+t},
+\]
+where $E_{44}$ has its only nonzero entry, equal to one, in position $(4,4)$.
+Then $F_t$ is strictly positive and normalized, and
+\[
+ Q_1(F_t)=\cdots=Q_4(F_t)=0,\qquad
+ Q_5(F_t)=\frac{-cAt}{(1+t)^2}\ne0.
+\]
+Every coordinate satisfies $|(F_t)_{ij}-F^*_{ij}|<t$.
+Thus the failure occurs arbitrarily close to a genuine, strictly interior
+source-model spectrum, throughout the original range $c>1$.
+\end{theorem}
+\begin{proof}
+The first four equations do not contain $f_{16}$; the coefficient of
+$f_{16}$ in $Q_5$ is $-cA$. Every residual is homogeneous of degree two,
+giving the displayed formula after normalization. Positivity and total
+one are preserved. Any positive normalized coordinate $x$ satisfies
+$0<x\le1$. If it is not the changed coordinate, its change is
+$-tx/(1+t)$; otherwise the change is $t(1-x)/(1+t)$. Both have absolute
+value less than $t$.
+\end{proof}
+
+The same calculation applies to each of the first four pivots separately:
+increasing $f_8,f_{12},f_{14}$ or $f_{15}$ and normalizing makes exactly
+the corresponding original residual nonzero. The fifth residual may also
+change. These provide concrete local witnesses complementing the
+polynomial-syzygy obstruction of Theorem~\ref{thm:minimal}.
+
+For example, at $c=2$ the sixteen entries of $F^*$, multiplied by $663552$,
+are the following integers:
+\[
+\begin{pmatrix}
+293201&21703&30667&46109\\
+21703&4961&3773&20251\\
+30667&3773&3881&12367\\
+46109&20251&12367&91769
+\end{pmatrix}.
+\]
+Here $A=D=-83/6144$. Taking $t=1/1000$ gives
+$Q_5(F_t)=10375/384768384$, with the first four residuals exactly zero.
+
+\section{Consequences, limitations and verification}
+
+The regular elimination considered here cannot preserve the cherry
+constraints near the model points above. Five regular equations are
+necessary for this twelve-minor family, and retaining only the source's
+four loses the valid quadratic $Q_5$. The source's literal question permits
+rational coefficients without a regularity restriction. We do not produce
+its requested two dependencies and do not claim that the regular-minimality
+result resolves that request. This is partial progress on catalogue
+question \texttt{ferretti1995.3}.
+
+The dimension of a model does not bound the number of algebraically
+independent polynomials in its vanishing ideal: multiplication by ambient
+coordinates can create further such polynomials. Nor does a rational
+syzygy automatically permit deletion at common zeros. Our proof resolves
+these issues for the source's explicit polynomials without relying on its
+dimension count. Determining the full invariant ideal, handling the
+excluded anchor loci, and imposing all stochastic-image inequalities are
+separate tasks and are not claimed here.
+
+\subsection*{Paper--Lean correspondence}
+The code uses zero-based indices; \texttt{residuals} contains five entries,
+whereas \texttt{original} contains the source's four. The partial-derivative
+proof uses multivariate polynomials, rather than assuming differentiability
+or a Jacobian-rank oracle. The following statements have checked Lean
+proofs following the arguments above.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.65\linewidth}}
+\toprule
+Paper result & Lean declarations \\
+\midrule
+Lemma~\ref{lem:model} & \texttt{source\_quadratics\_eq},
+\texttt{source\_model\_cherry\_invariants} \\
+Theorem~\ref{thm:five} & \texttt{row\_syzygy}, \texttt{col\_syzygy},
+\texttt{crossing\_syzygy}, \texttt{five\_equations\_iff} \\
+Theorem~\ref{thm:chart} & \texttt{completion\_frame},
+\texttt{completion\_residuals}, \texttt{completion\_self} \\
+Theorem~\ref{thm:minimal} & \texttt{eval\_partial\_qPolynomial},
+\texttt{syzygy\_coefficients\_vanish},
+\texttt{normalized\_syzygy\_coefficients\_vanish},
+\texttt{no\_regular\_elimination},
+\texttt{no\_regular\_elimination\_normalized} \\
+Proposition~\ref{prop:section} & \texttt{section\_residuals},
+\texttt{section\_normalized}, \texttt{no\_polynomial\_relation} \\
+Theorem~\ref{thm:witness} & \texttt{witness\_matches\_model},
+\texttt{witness\_parameters}, \texttt{witness\_normalized},
+\texttt{witness\_anchors}, \texttt{witness\_cherry\_invariants} \\
+Theorem~\ref{thm:counter} & \texttt{positive\_counterexample\_family},
+\texttt{normalized\_bump\_residuals}, \texttt{normalized\_bump\_distance} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All numbered mathematical results are represented by the listed statements.
+The sentence about regular rational coefficients uses the explicitly
+formalized polynomial-multiplier formulation obtained by clearing
+denominators nonzero at the point. No theorem assumes the source's claim
+of missing dependencies or a completeness statement about all quadratic
+invariants. Independent exact checks compare the printed quadratics with
+the determinant expressions, the complete hidden-state sum with the
+positive witness, the inverse formulas, and the counterexamples.
+
+The pinned Lean v4.37.0-rc1 project compiles. Comparator accepts all
+28 original target signatures with both the Lean and NanoDa kernels.
+A transitive audit of all 181 development declarations finds only
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Intentional proof placeholders occur only in the independent Challenge.
+These checks certify the stated regular-elimination results; the source's
+unrestricted rational-dependency request remains unanswered here.
+The package has not been submitted to Palomar. Targeted literature
+and repository searches found no earlier correction of this specific
+regular four-quadratic reduction; this is not an exhaustive novelty claim.
+
+\paragraph{Acknowledgements.}
+The-Anh Vu-Le directed the research. OpenAI Codex developed the
+argument and drafted the mathematics, Lean sources and checks, with
+independent agent review of the source transcription and positive witnesses.
+No source-author endorsement or human verification is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{FS95} V. Ferretti and D. Sankoff,
+\emph{Phylogenetic invariants for more general evolutionary models},
+Journal of Theoretical Biology \textbf{173} (1995), 147--162.
+\href{https://doi.org/10.1006/jtbi.1995.0052}{doi:10.1006/jtbi.1995.0052}.
+\bibitem{FLS94} V. Ferretti, B. F. Lang and D. Sankoff,
+\emph{Skewed base compositions, asymmetric transition matrices, and
+phylogenetic invariants}, Journal of Computational Biology \textbf{1}
+(1994), 77--92.
+\href{https://doi.org/10.1089/cmb.1994.1.77}{doi:10.1089/cmb.1994.1.77}.
+\end{thebibliography}
+\end{document}

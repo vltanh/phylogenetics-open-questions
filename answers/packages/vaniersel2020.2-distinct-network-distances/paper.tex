@@ -1,0 +1,112 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\lo}{d_-}
+\newcommand{\hi}{d_+}
+\title{How much inter-taxon path-length information identifies a level-two network?}
+\author{Formal Phylogenetics Catalogue Project}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In a unit-length unrooted binary network, the distinct lengths of simple paths between two taxa determine the minimum and the maximum. The extremal identification theorem of Huber and colleagues therefore answers affirmatively an earlier question about discarding multiplicities. We study what else can be discarded. Arbitrary loss of interior values and endpoint error strictly below half an edge preserve identification. Two three-taxon networks attain the error threshold. For each $m\ge0$, we construct $4^m$ labelled networks on $m+2$ taxa with the same entire matrix of longest path lengths. Within this family, two specified rows of the shortest-distance matrix recover all $m$ choices. On one member, the two terminal taxa are connected by $4^m$ simple paths with exactly $m+1$ distinct lengths. We give Lean proofs on literal simple graphs, using the published injectivity theorem as an explicit premise for the positive identification statements.
+\end{abstract}
+
+\section{Problem, background and implications}
+A distance observation on a network has several possible meanings. Between fixed taxa $x,y$ one may record every simple path length with multiplicity, only the set $S(x,y)$ of lengths attained, only its extrema, or just one extremum. Distinguishing these observations matters in a reconstruction algorithm. The data structure used to store a multiset may grow with the number of routes, even when all routes fall into a small number of length classes. In a measurement model, the loss of an extreme observation may also have a different effect from the loss of numerous interior ones.
+
+For trees there is only one path per leaf pair. Buneman's split characterization recovers positive-length tree structure from inter-taxon distances \cite{buneman}. The general graph realization problem of Hakimi and Yau \cite{hakimi} permits a much wider range of realizations. Directions, edge weights and restrictions on reticulations affect the information content of distances. Willson studied tree-like networks \cite{willson}. For rooted networks, Bordewich and Semple studied inter-taxon distances \cite{bs}, and Bordewich et al.\ developed reconstruction algorithms under tree-child hypotheses \cite{bst}. Their path models and structural assumptions matter when transferring an identifiability claim to an unrooted graph.
+
+Van Iersel, Moulton and Murakami proved shortest-distance identification at level one and multiset identification at level two \cite{vimm}. Their examples also establish failure of shortest-only identification for some level-two networks. They asked whether merely knowing which lengths occur would suffice. Huber et al.\ proved that the two endpoint matrices suffice (Theorem~3 of \cite{huber}) and described the shortest-only obstructions under their bridge-split convention. Their Section~6 discusses the extension of extremal identification to blobs incident to two cut edges. Hence the positive answer about sets follows from published work. The results below quantify the loss at the opposite endpoint, give a small collection of measurements that distinguishes our examples, and determine a sharp deterministic error radius for endpoint observations.
+
+Throughout, a network is a finite connected undirected simple graph with labelled degree-one vertices and all other vertices of degree three. The length of a vertex-simple path is its number of edges. A blob is a maximal $2$-vertex-connected subgraph on at least three vertices. Level at most two means that each blob has cycle rank at most two. A graph isomorphism preserves each taxon label. In the main theorem of \cite{huber}, each bridge gives a distinct nonempty split of the leaves. All counterexamples and counting examples below have this property.
+
+\section{Identification with endpoint error}
+Write $\lo(x,y)=\min S(x,y)$ and $\hi(x,y)=\max S(x,y)$. The diagonal is zero. Say that a nonempty set of real reports $O$ fits integer endpoints $(a,b)$ at radius $\epsilon\ge0$ if
+\[
+ O\subseteq[a-\epsilon,b+\epsilon],\qquad
+ (\exists u\in O)\ u\le a+\epsilon,\qquad
+ (\exists v\in O)\ v\ge b-\epsilon .
+\]
+The reports may contain interior values at lengths that no path attains. They may discard every interior length. The endpoint witnesses need not be specified in the data.
+
+\begin{theorem}\label{th:noise}
+In any class identifiable by its two endpoint matrices, the sets of distinct path lengths identify the network. More generally, suppose the same pairwise reports fit two networks at radii $\epsilon$ and $\eta$ respectively, with $\epsilon+\eta<1$. Then the networks are isomorphic. The common-radius threshold $1/2$ is sharp in reduced binary level-two networks, even if all longest lengths are known exactly.
+\end{theorem}
+\begin{proof}
+Equality of the sets gives equality of their endpoints. For the quantitative assertion, write $(a,b)$ and $(c,d)$ for a pair of competing endpoint pairs. A lower-end witness for the second fit lies between $a-\epsilon$ and $c+\eta$. Using a lower-end witness for the first fit gives the reverse inequality with the roles exchanged. Thus $|a-c|\le\epsilon+\eta$. Upper-end witnesses give $|b-d|\le\epsilon+\eta$. Each difference is an integer, so both are zero. Apply endpoint injectivity to all pairs.
+
+For sharpness use the balanced and the $LB$ three-port blobs of Table~\ref{tab:ports}, each with one labelled leaf attached to every port. The $L,B$ leaf distance is four in the first network and three in the second. All other shortest entries agree. All off-diagonal longest entries are six. For each pair report the midpoint of the two shortest entries and the common longest entry. These reports fit both networks at radius $1/2$, and the shortest $L,B$ entry precludes a label-preserving isomorphism.
+\end{proof}
+
+\section{An exponential family with equal longest distances}
+A theta consists of three internally vertex-disjoint paths between two poles. Use three labelled attachment vertices $L,B,R$ in a theta on five vertices. In the balanced design each strand contains one attachment vertex. For each pair $ij$ from $\{LB,BR,LR\}$, put $i,j$ consecutively on one strand, place the remaining vertex on the second, and leave the third strand as a direct pole edge. The order of $i,j$ on their strand is immaterial up to an exchange of poles. The local distances are given in Table~\ref{tab:ports}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Blob & $\lo(L,B)$ & $\lo(B,R)$ & $\lo(L,R)$ & $\hi$ on every distinct pair\\
+\midrule
+Balanced & 2 & 2 & 2 & 4\\
+$LB$ & 1 & 2 & 2 & 4\\
+$BR$ & 2 & 1 & 2 & 4\\
+$LR$ & 2 & 2 & 1 & 4\\
+\bottomrule
+\end{tabular}
+\caption{Port-to-port lengths within a single theta. All five vertices may be visited on a path with any specified pair of distinct ports as endpoints.}\label{tab:ports}
+\end{table}
+
+Choose a word $w$ of length $m$ over these four designs. Connect $R_i$ to $L_{i+1}$ by a bridge. Attach a private leaf $b_i$ to $B_i$ and attach terminal leaves $\ell,r$ to $L_1,R_m$. For $m=0$ use the single edge $\ell r$. Write $N_w$ for the resulting labelled graph. Each core has five vertices and six edges, stays connected after deleting any one vertex, and has degree two at all three ports. In $N_w$ each port receives precisely one outside edge. Contracting the cores gives a binary caterpillar with $m+2$ leaves. Its edge splits are all distinct. Every core is a rank-two blob and every edge between pieces is a bridge.
+
+\begin{lemma}\label{lem:bridge}
+Join disjoint graphs by the edge $uv$, with $u$ in the first graph and $v$ in the second. A path from $x$ in the first to $y$ in the second is uniquely a simple path from $x$ to $u$, the joining edge, and a simple path from $v$ to $y$. A simple path with both endpoints in one shore stays in that shore.
+\end{lemma}
+\begin{proof}
+Crossing shores twice would repeat the joining edge and its endpoints. In the other direction any two local choices concatenate to a simple path because the vertex sets are disjoint.
+\end{proof}
+
+\begin{theorem}\label{th:family}
+For every $m\ge0$, the $4^m$ networks $N_w$ are pairwise label-nonisomorphic, and all have the same full longest-distance matrix. Two rows of the shortest-distance matrix, indexed by $\ell$ and $r$, determine $w$ within this family.
+\end{theorem}
+\begin{proof}
+Distinct leaves whose route in the contracted caterpillar has $d$ edges are separated by $d$ bridges and $d-1$ cores. The port-to-port maximum is four in each core whatever the letter. Lemma~\ref{lem:bridge} gives the common longest distance $d+4(d-1)$. The maximum on the diagonal is zero.
+
+For recovery, consider the unprocessed suffix with entry port $s=L_i$. Let $p(z)$ be the distance from $s$ to each remaining leaf. Initially $p(z)=\lo(\ell,z)-1$. Let $q(z)=\lo(z,r)$, available from the second row. At the first bud $b_i$ the ordered pair
+\[
+ \bigl(p(b_i)-1,\ q(b_i)-p(r)-1\bigr)
+ = \bigl(\lo(L_i,B_i),\ \lo(B_i,R_i)-\lo(L_i,R_i)\bigr)
+\]
+depends only on the current letter. Indeed, the path to the right terminal has the same remaining suffix in both terms, and the private bud contributes one edge. In the row order of Table~\ref{tab:ports}, the pairs are $(2,0),(1,0),(2,-1),(2,1)$. After reading the letter, subtract $\lo(L_i,R_i)+1$ from $p(z)$ at each later leaf to obtain its distance from the next entry. The right-hand row on later leaves persists by Lemma~\ref{lem:bridge}. Induction recovers the entire word. A label-preserving isomorphism preserves all shortest distances, so distinct words give different networks.
+\end{proof}
+
+\begin{theorem}\label{th:count}
+When all $m$ letters are balanced, there are $4^m$ simple paths between the terminal taxa. Their distinct lengths are exactly
+\[
+                    \{\,3m+1+2j : 0\le j\le m\,\}.
+\]
+\end{theorem}
+\begin{proof}
+Between $L$ and $R$ in $K_{2,3}$ there are two paths through just one pole. The other two paths visit both poles and the third attachment vertex. Their lengths are respectively two and four. In the serial graph every path uses $m+1$ bridges. By Lemma~\ref{lem:bridge} the four local choices are independent. Choosing a length-four path in precisely $j$ cores yields the displayed length. Every $j$ occurs. In particular a distance multiset stored as an explicit list can have exponential size even on these reduced networks, whereas this pair's distinct-length record grows linearly.
+\end{proof}
+
+\section{Proof artifacts and interpretation}
+The Lean development constructs each $N_w$ as a Mathlib simple graph and equates its list representation of a simple path with a walk satisfying \texttt{Walk.IsPath}. The bridge decomposition holds on arbitrary disjoint vertex types. Finite search on five vertices certifies Table~\ref{tab:ports}, connectivity after any one deletion, and all four balanced paths. The degree proof identifies every labelled leaf and every internal vertex. For the level bound the code verifies that every finite bridgeless connected subgraph has at most one more edge than vertices. This implies the required bound for each blob. The code proves both the cardinality of the word family and the equivalence between equality of words and label-preserving graph isomorphism. For Theorem~\ref{th:noise} the injectivity of the input model is a quantified hypothesis supplied for networks by \cite{huber}. The endpoints, physical counterexamples and count in Theorems~\ref{th:family}--\ref{th:count} are proved from the graph definitions.
+
+A separate Python enumeration builds all 341 graphs through four blobs. It computes every simple path on each whole graph, checks the degrees and bridge splits, and decodes the word from the two terminal rows. For the balanced serial examples it also compares the entire length histogram with the binomial distribution of the local choices. These finite tests exercise the graph conventions independently of the Lean recursion. The two-row result is restricted to the specified labelled family. How few shortest measurements suffice when the entire longest-distance matrix is known on a broader class remains a separate reconstruction problem.
+
+\begin{thebibliography}{9}
+\bibitem{buneman} P. Buneman. The recovery of trees from measures of dissimilarity. In \emph{Mathematics in the Archaeological and Historical Sciences}, Edinburgh University Press (1971), 387--395.
+\bibitem{hakimi} S.~L. Hakimi and S.~S. Yau. Distance matrix of a graph and its realizability. \emph{Quarterly of Applied Mathematics} 22 (1965), 305--317.
+\bibitem{willson} S.~J. Willson. Unique reconstruction of tree-like phylogenetic networks from distances between leaves. \emph{Bulletin of Mathematical Biology} 68 (2006), 919--944.
+\bibitem{bs} M. Bordewich and C. Semple. Determining phylogenetic networks from inter-taxa distances. \emph{Journal of Mathematical Biology} 73 (2016), 283--303.
+\bibitem{bst} M. Bordewich, C. Semple and N. Tokac. Constructing tree-child networks from distance matrices. \emph{Algorithmica} 80 (2018), 2240--2259.
+\bibitem{vimm} L. van Iersel, V. Moulton and Y. Murakami. Reconstructibility of unrooted level-$k$ phylogenetic networks from distances. \emph{Advances in Applied Mathematics} 120 (2020), 102075. \href{https://doi.org/10.1016/j.aam.2020.102075}{doi:10.1016/j.aam.2020.102075}.
+\bibitem{huber} K.~T. Huber, L. van Iersel, R. Janssen, M. Jones, V. Moulton and Y. Murakami. Level-2 networks from shortest and longest distances. \emph{Discrete Applied Mathematics} 306 (2022), 138--165. \href{https://doi.org/10.1016/j.dam.2021.09.026}{doi:10.1016/j.dam.2021.09.026}.
+\end{thebibliography}
+\end{document}

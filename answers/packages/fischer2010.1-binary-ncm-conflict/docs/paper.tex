@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\NCM}{\mathrm{NCM}}
+\newcommand{\MP}{\mathrm{MP}}
+\newcommand{\ML}{\mathrm{ML}}
+\newcommand{\ch}{\chi}
+\title{Seven binary sites separate maximum parsimony\linebreak from bounded no-common-mechanism likelihood}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fischer and Thatte asked whether maximum parsimony and maximum likelihood can
+make strictly conflicting choices for binary characters under a no-common-mechanism
+model with a common upper bound on edge substitution probabilities. We give a
+five-taxon alignment with a unique most parsimonious tree and an explicit likelihood
+assignment on another tree that beats every parameter assignment on the MP tree.
+Seven sites suffice at the rational bound $u=1/8$. More generally, the same four
+character types produce strict conflict for every $0<u<1-1/\sqrt2$, with a suitable
+number of repeated sites. The likelihood proof is uniform over a continuous parameter
+cube and allows each copy of each character its own edge parameters. A companion
+Lean draft encodes all 26 resolved and unresolved five-taxon topologies, explicit
+hidden-state minimization and genuine binary transition probabilities. It has been
+source-audited, but has not been compiled or kernel-checked.
+\end{abstract}
+
+\section{Question and model}
+Under the symmetric two-state model with no common mechanism, each site has a
+uniform root state, independent edge transitions and its own edge change
+probabilities. Tuffley and Steel proved equivalence of MP and ML when each edge
+probability is allowed throughout $[0,1/2]$ \cite{ts}. Fischer and Thatte showed that
+imposing $p_e\le u<1/2$ can change the sets of optimal trees, but their binary
+examples left a tree common to both sets. They explicitly left strict conflict
+open \cite[Section 3.1 and Discussion]{ft}. The catalogue records this question as
+\texttt{fischer2010.1}.
+
+The distinction matters: changing a tie is weaker than forcing ML to reject the
+unique MP tree. Our result establishes the latter. It is an existence result in
+the authors' original model, including unresolved trees. It does not establish
+statistical inconsistency of either method under a fixed generating distribution,
+and it does not answer the separate question about upper bounds arbitrarily close
+to $1/2$.
+
+The leaf set is $\{1,2,3,4,5\}$. Write $\ch_{ij}$ for the binary character equal to
+1 on leaves $i,j$ and 0 on the other leaves. For an integer $N\ge1$, let
+\[
+ S_N=(\ch_{12},\ch_{14},\ch_{24})^N\ch_{34}.
+\]
+Its length is $3N+1$. Let $T_0$ have cherries $12$ and $34$, with middle leaf 5,
+and let $T_1$ have cherries $12$ and $35$, with middle leaf 4. Cherries specify
+unrooted binary five-taxon trees uniquely.
+
+We optimize over all unrooted phylogenetic five-taxon trees without degree-two
+vertices. There are 26: the star, ten trees with one internal edge (specified by
+its two-leaf side), and fifteen binary trees (specified by two disjoint pairs).
+For completeness, if such a tree has $k$ internal vertices, its internal degree
+sum is $2k+3$, so $k\le3$; at $k=3$ all internal degrees equal three and the
+internal subtree is a path. This gives precisely the stated list.
+
+\section{Parsimony is uniquely determined}
+For a pair character $\ch_{ij}$, the parsimony score is 1 exactly when $ij$ is a
+cherry (a displayed two-versus-three split), and otherwise is 2. Indeed, one
+change exists exactly when an edge separates the states, while two changes can
+always be put on the two state-1 pendant edges. The three pairs $12,14,24$ share
+vertices pairwise, so no tree displays two of them.
+
+\begin{theorem}\label{thm:mp}
+For every integer $N\ge1$, the unique MP tree for $S_N$, among all 26 topologies,
+is $T_0$. Its score is $5N+1$. Every other topology has strictly larger score.
+\end{theorem}
+\begin{proof}
+The sum of the scores for $\ch_{12},\ch_{14},\ch_{24}$ is at least 5. If it
+is at least 6, the total score is at least $6N+1>5N+1$. If it is 5, exactly one
+of these three pairs is displayed. To attain $5N+1$, the pair $34$ must also
+be displayed. Of the three triangle pairs, only $12$ is disjoint from $34$.
+Thus both $12$ and $34$ must be cherries, specifying $T_0$. This tree attains
+the asserted score.
+
+The Lean certificate uses the eight actual assignments of binary states to the
+three internal vertices, imposing equality across contracted edges. Thus the
+finite certificate checks parsimony in the transition graph, rather than
+assuming the displayed-split scoring formula.
+\end{proof}
+
+\section{Likelihood bounds from the transition probabilities}
+Consider an ordered binary tree with cherries $ab,cd$ and middle leaf $e$.
+Write $p_0,p_1,p_2,p_3,p_4$ for the pendant-edge probabilities at $a,b,c,d,e$,
+and $p_5,p_6$ for the two internal-edge probabilities. Each is in $[0,u]$, where
+$0\le u\le1/2$. Set
+\[
+ t_p(x,y)=\begin{cases}1-p,&x=y,\\p,&x\ne y,\end{cases}\qquad
+ C_{p,q,r}(s;x,y)=(1-r)t_p(s,x)t_q(s,y)
+                 +r t_p(1-s,x)t_q(1-s,y).
+\]
+The probability of a leaf character is obtained by multiplying the two cherry
+terms and the middle-leaf term, summing over $s\in\{0,1\}$, and dividing by two.
+This is the ordinary pruning formula, not a surrogate likelihood.
+
+Three elementary conditional bounds suffice. Every cherry probability is in
+$[0,1]$. For discordant leaves $x\ne y$, it is at most $u$, because in each
+product one factor is a change probability at most $u$ and the other is at most
+one. For homogeneous leaves opposite the central state, it is also at most
+$u$, since its probability is
+\[
+ (1-r)pq+r(1-p)(1-q)=pq+r(1-p-q)
+ \le pq+u(1-p-q)\le u.
+\]
+Here $p+q\le1$, $r\le u$, and $p,q\le u$.
+
+Consequently a split character with state-1 set equal to a cherry has probability
+at most $u/2$: for either central state, one of the two homogeneous cherries is
+opposite that state. A pair character crossing between the two cherries has
+probability at most $u^2/2$: both cherry factors are discordant. The middle-leaf
+weights sum to one, so averaging preserves both bounds.
+
+Define
+\[
+ A=\frac u2,\qquad B=\frac{u^2}2,\qquad D=u^2(1-u)^2,
+ \qquad c=2(1-u)^2.
+\]
+On $T_0$, the characters $\ch_{12},\ch_{34}$ are split characters and
+$\ch_{14},\ch_{24}$ cross the cherries.
+
+\begin{samepage}
+\begin{theorem}\label{thm:upper}
+For $0\le u\le1/2$ and every integer $N\ge0$, the maximum NCM likelihood of
+$S_N$ on $T_0$ is
+\[
+ U_N=(ABB)^N A.
+\]
+In particular, every assignment of separate edge parameters to all $3N+1$
+columns has likelihood at most $U_N$.
+\end{theorem}
+\end{samepage}
+\begin{proof}
+The conditional bounds just proved apply separately to every column, yielding
+$U_N$ after multiplication. They are attained simultaneously under NCM. On
+$\ch_{12}$ put $u$ on the internal edge to cherry $12$ and zero on all other
+edges; on $\ch_{34}$ use the internal edge to $34$. For $\ch_{14}$ put $u$ on
+pendant edges 1 and 4 and zero elsewhere; for $\ch_{24}$ use pendant edges 2
+and 4. These give $A,B,B,A$, respectively. Each repeated column can use its
+own copy of the corresponding assignment.
+\end{proof}
+
+On $T_1$, retain the $\ch_{12}$ assignment giving $A$. For $\ch_{14}$ and
+$\ch_{24}$, set the two pendant probabilities at cherry $12$, the middle-leaf
+probability at 4 and the internal probability to cherry $35$ equal to $u$;
+set all other probabilities to zero. For $\ch_{34}$, exchange the roles of the
+two cherries: set the two pendant probabilities at $35$, the middle-leaf
+probability at 4 and the internal probability to $12$ equal to $u$.
+The corresponding seven-entry vectors are
+\[
+ (0,0,0,0,0,u,0),\quad
+ (u,u,0,0,u,0,u),\quad
+ (u,u,0,0,u,0,u),\quad
+ (0,0,u,u,u,u,0).
+\]
+For each of the last three characters, either central state contributes
+$u^2(1-u)^2/2$, giving probability $D$.
+
+\begin{theorem}\label{thm:witness}
+For every $N\ge0$ and $0\le u\le1/2$, the displayed parameters are admissible and
+attain on $T_1$ the likelihood
+\[
+ W_N=(ADD)^N D=U_N R_N,\qquad
+ R_N=(u c)(c^2)^N=u c^{2N+1}.
+\]
+The likelihood and ratio identities are polynomial identities; their algebra
+holds for every real $u$.
+\end{theorem}
+\begin{proof}
+Substitution in the pruning formula gives the four probabilities $A,D,D,D$.
+Multiplication gives $W_N$. The identities $D=Bc=Auc$ then give the ratio
+identity. No claim that this assignment globally optimizes $T_1$ is needed.
+\end{proof}
+
+\section{Strict conflict and a seven-site example}
+\begin{theorem}\label{thm:uniform}
+Let $0<u\le1/2$ and $2(1-u)^2>1$, equivalently $0<u<1-1/\sqrt2$. There exists
+an integer $N\ge1$ for which the unique MP tree $T_0$ for $S_N$ is not an ML
+tree. More precisely, an admissible assignment on $T_1$ has larger likelihood
+than every admissible assignment on $T_0$. Any $N\ge1$ satisfying
+\[
+ u\,[2(1-u)^2]^{2N+1}>1
+\]
+has this property.
+\end{theorem}
+\begin{proof}
+Here $c>1$ and $uc>0$. The powers of $c^2>1$ are unbounded, so one can choose
+$N\ge1$ with $(uc)(c^2)^N>1$. Since $u>0$, also $U_N>0$. Theorems
+\ref{thm:upper} and \ref{thm:witness} give, for every parameter assignment
+$\theta$ on $T_0$,
+\[
+ L(T_0,\theta)\le U_N<W_N=L(T_1,\theta_1).
+\]
+Theorem \ref{thm:mp} supplies the unique MP tree. Thus no likelihood-maximizing
+choice can be an MP choice. In the ordinary optimization formulation, existence
+of a likelihood maximum follows because finitely many topologies each have a
+compact parameter cube and a continuous polynomial likelihood. The formalized
+strict inequality is stated directly, without using an existence-of-optimizer
+hypothesis or theorem.
+\end{proof}
+
+\begin{theorem}\label{thm:seven}
+Set $N=2$ and $u=1/8$. The seven-site alignment
+\[
+ S_2=(\ch_{12},\ch_{14},\ch_{24},\ch_{12},\ch_{14},\ch_{24},\ch_{34})
+\]
+has unique MP tree $T_0$ of score 11. Tree $T_1$ has score 12, but an admissible
+assignment on it strictly beats every assignment on $T_0$. Exactly,
+\[
+ U_2=\frac1{1099511627776},\qquad
+ W_2=\frac{282475249}{295147905179352825856},\qquad
+ R_2=\frac{282475249}{268435456}>1.
+\]
+\end{theorem}
+\begin{proof}
+At $u=1/8$ we have $A=1/16$, $B=1/128$, $D=49/4096$, and $c=49/32$.
+The displayed values follow by rational arithmetic. The parsimony statements
+follow by evaluating the four character scores. Apply the strict inequality
+in Theorem \ref{thm:uniform}.
+\end{proof}
+
+The characters, written by taxon, are:
+\begin{center}
+\begin{tabular}{c*{7}{c}}
+\toprule
+Taxon & $\ch_{12}$ & $\ch_{14}$ & $\ch_{24}$ & $\ch_{12}$ & $\ch_{14}$ & $\ch_{24}$ & $\ch_{34}$\\
+\midrule
+1&1&1&0&1&1&0&0\\
+2&1&0&1&1&0&1&0\\
+3&0&0&0&0&0&0&1\\
+4&0&1&1&0&1&1&1\\
+5&0&0&0&0&0&0&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+No claim is made that seven sites is minimal. The all-zero sequence for taxon 5
+is a valid binary sequence in this model. Complementing selected columns would
+leave all probabilities and parsimony scores unchanged by state symmetry.
+
+\section{Formalization, checks and remaining scope}
+The Lean project contains three modules. \texttt{Defs.lean} defines the canonical
+26-topology model, transition probabilities, hidden-state minimization, independent
+column parameters and witness assignments. \texttt{Bounds.lean} proves the
+continuous probability bounds and their product bound. \texttt{Main.lean} proves
+the parsimony certificate, attainment, likelihood ratio and strict conflict.
+The correspondence is:
+\begin{center}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{0.64\textwidth}}
+\toprule
+Paper & Lean declarations\\
+\midrule
+Theorem \ref{thm:mp} & \texttt{unique\_mp}\\
+Theorem \ref{thm:upper} & \texttt{mp\_likelihood\_upper}, \texttt{mp\_attainment}\\
+Theorem \ref{thm:witness} & \texttt{witness\_admissible}, \texttt{witness\_likelihood}, \texttt{ratio\_identity}, \texttt{ratio\_power}\\
+Theorem \ref{thm:uniform} & \texttt{strict\_conflict}, \texttt{exists\_conflicting\_length}, \texttt{uniform\_conflict}\\
+Theorem \ref{thm:seven} & \texttt{seven\_site\_conflict}, \texttt{seven\_site\_values}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The canonical 26-element model represents the actual five-leaf phylogenies listed
+above; Lean does not prove an isomorphism classification for an independent,
+general-purpose abstract graph library. Contractions are encoded by forcing the
+corresponding hidden states to agree. In the likelihood formula they set the
+corresponding edge probability to zero. In the parsimony minimum, assignments
+violating this equality receive penalty 8, which cannot minimize because a
+constant hidden assignment costs at most 5.
+
+The source audit found no proof holes or custom axioms in the proof library or
+Solution. The eight theorem headers in Challenge and Solution match. No Lean
+compilation, kernel axiom audit, Comparator or NanoDa run has been performed.
+These files are a submission-layout draft, not a machine-verified result.
+
+Independently, \texttt{checks/verify.py} uses rational arithmetic to enumerate all
+26 topologies, all hidden assignments and all allowed probability corners at
+$u=1/8$. The corner reduction is valid because the site likelihood is affine in
+each individual edge probability. This check confirms the numbers in Theorem
+\ref{thm:seven} and additionally finds $T_1$ to be the unique ML topology at that
+particular bound. This latter uniqueness is computational evidence and is not
+asserted by the formal main theorems.
+
+The draft answers the strict-conflict existence question \texttt{fischer2010.1}
+and extends it to every bound in the interval specified above. The near-$1/2$
+question \texttt{fischer2010.2} remains unresolved here. A natural next target is
+a complete five-taxon likelihood classification, followed by larger taxon sets
+if necessary. Our literature check found the explicit question in the original
+paper and no later answer in the targeted searches; this is not an exhaustive
+novelty certification.
+
+\paragraph{Credits.}
+The-Anh Vu-Le requested and directed the research. OpenAI Codex agents developed
+the construction, draft proof, Lean sources and independent checks. No author
+of the source paper has been contacted, and no human or kernel verification is
+claimed for this draft.
+
+\begin{thebibliography}{9}
+\bibitem{ft} M. Fischer and B. Thatte.
+Revisiting an equivalence between maximum parsimony and maximum likelihood
+methods in phylogenetics. \emph{Bulletin of Mathematical Biology} 72 (2010),
+208--220. \href{https://doi.org/10.1007/s11538-009-9446-2}{doi:10.1007/s11538-009-9446-2}.
+Preprint \href{https://arxiv.org/abs/0808.3609}{arXiv:0808.3609v2}, 2009.
+\bibitem{ts} C. Tuffley and M. Steel.
+Links between maximum likelihood and maximum parsimony under a simple model of
+site substitution. \emph{Bulletin of Mathematical Biology} 59 (1997), 581--607.
+\href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+\end{thebibliography}
+\end{document}

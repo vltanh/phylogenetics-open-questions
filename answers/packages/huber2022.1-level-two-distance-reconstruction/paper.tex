@@ -1,0 +1,152 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\dist}{d_{-}}
+\newcommand{\longd}{d_{+}}
+\newcommand{\cL}[1]{\texttt{\small #1}}
+\title{Reconstructing unrooted level-two phylogenetic networks from extremal leaf distances in cubic time}
+\author{Formal Phylogenetics Catalogue Project}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huber and colleagues proved that the shortest and longest simple-path lengths between leaves determine a reduced binary level-two phylogenetic network. They asked whether reconstruction takes polynomial time in the number of leaves. We give an $O(n^3)$-time, $O(n^2)$-space algorithm for the graph itself. Single linkage on a rooted transformation of the shortest-distance matrix gives a linear list containing every bridge split. A quadratic test filters that list exactly. After the splits are known, the total cost of reconstructing the pieces is quadratic. The local test examines at most 386 candidates per piece. Its correctness follows by exchanging two candidate pieces across a bridge. We also give the sharp order bound $6n-10$ and exhibit two-leaf networks of unbounded order when two-attachment blobs are admitted.
+\end{abstract}
+
+\section{Problem and prior work}
+A reticulate evolutionary history can admit several routes between the same two taxa in an unrooted network. A full multiset of route lengths can therefore be large even for modest networks. The shortest and longest lengths use just two entries per pair. Can these entries be converted efficiently into an adjacency list for the network?
+
+Let $X$ be a set of $n\ge2$ taxa. We use the model of Huber et al.\ \cite{huber}. A network is a finite connected, undirected simple graph, with leaf set bijectively labelled by $X$ and all other vertices of degree three. Its level is the largest cycle rank of any blob, where a blob is a maximal 2-connected subgraph with at least three vertices. Trees have level zero. A bridge must induce a bipartition into two nonempty taxon sets, and different bridges must induce different bipartitions. We call this last convention \emph{reduced}. An isomorphism fixes every taxon. Distances count edges on vertex-simple paths. We write $D=(\dist,\longd)$, where both diagonal entries are zero.
+
+\begin{theorem}\label{th:main}
+Given the two integer distance matrices of a reduced binary network of level at most two, one can construct a label-preserving copy in $O(n^3)$ word operations and $O(n^2)$ words of space. On arbitrary integer matrices the algorithm can also recognize whether a network in this class realizes the input.
+\end{theorem}
+
+On promised input a word of $O(\log n)$ bits suffices. For recognition with arbitrarily large input entries the time to read and range-check their encoding is additional. After the check, the same word bound applies.
+
+Van Iersel, Moulton and Murakami proved that shortest distances identify level-one networks and that multisets of path lengths identify level-two networks \cite{vimm}. They also gave networks at level two that have equal shortest-distance matrices. Mol implemented multiset reconstruction and analyzed its dependence on the multiplicities \cite{mol}. In a chain of blobs the choices of local paths multiply, making the total number of paths exponential. Huber et al. showed that the two extremal matrices suffice at level two. Their Theorem~2 identifies bridge splits through inequalities on four taxa. Their Theorem~3 proves uniqueness by recognizing and replacing terminal structures, using chain data and a case analysis of pendant blobs. Their Section~6 explicitly asks for polynomial time in the number of leaves. We use both of their theorems. The algorithmic additions are a small search space for the split criterion, a constant list of labelled terminal pieces, and a proof that the first locally feasible piece can be selected permanently.
+
+Other distance decompositions provide useful context. Dress et al. compute the cutpoints of the tight span of a finite metric in cubic time \cite{dress}. Huber, Moulton and Spillner study how optimal weighted metric realizations decompose into blocks \cite{block}. Brodal et al. give cubic reconstruction for the refined Buneman tree of a dissimilarity map \cite{buneman}. Here the graph must realize specified longest as well as shortest paths and has unit edge lengths. The hierarchical candidate search uses the spanning-tree description of single linkage due to Gower and Ross \cite{gower}. A polynomial reconstruction for rooted level-two networks is also known when the observations are trinets \cite{trinets}. Its local observations give graph topology directly, whereas the observations here are two path lengths per taxon pair.
+
+\section{The bridge tree and the size of the output}
+Contract every blob to one node. In a subcubic graph different blobs cannot share a vertex, since both would use at least two incident edges there. The remaining graph is a tree. Its internal nodes are ordinary degree-three junctions and contracted blobs. An internal degree-one node in this tree would give a bridge with a leafless shore. At degree two the two incident tree edges give the same split. Hence all internal nodes have degree at least three. Conversely a tree of admissible blobs and junctions having these degree bounds has distinct bridge splits.
+
+A rank-one blob is a cycle. An incident bridge attaches at each vertex of internal degree two in the blob, and no two such bridges can share that vertex. In a rank-two blob the degree sum gives exactly two degree-three vertices, the \emph{poles}. Suppressing all internal degree-two vertices leaves three paths between the poles. A loop at a pole in the suppressed graph would make the pole a cut vertex of the blob. Thus the blob is a theta, and at most one of its three paths can be a single edge by simplicity.
+
+\begin{proposition}\label{prop:size}
+A reduced network with $n$ leaves has at most $6n-10$ vertices, attained for every $n\ge2$.
+\end{proposition}
+\begin{proof}
+Let $b$ denote the sum of blob cycle ranks. It equals the cycle rank of the whole graph by contraction across bridges. The degree sum with $n$ leaves and all internal degrees three gives $|V|=2n-2+2b$. The contracted tree has at most $n-2$ internal nodes, so $b\le2(n-2)$. For equality, take any binary $n$-leaf tree and replace each internal vertex by $K_{2,3}$, attaching its three incident edges at the three degree-two vertices. For $n=2$ the single edge attains the bound.
+\end{proof}
+
+\section{Finding the bridge splits}
+Choose a root taxon $r$. Orient splits as $A\mid B$, with $r\in B$. Both sides are nonempty. All quantified pairs below permit repeated taxa, as in the published criterion. By Theorem~2 of \cite{huber}, $A\mid B$ arises from a bridge exactly when, for all $x,y\in A$ and $z,w\in B$,
+\begin{align}
+ \dist(x,z)+\dist(y,w)&=\dist(x,w)+\dist(y,z),\label{eq:cross}\\
+ \dist(x,y)+\dist(z,w)+2&\le \dist(x,z)+\dist(y,w).\label{eq:gap}
+\end{align}
+Directly testing every bipartition would require exponentially many candidates.
+
+\begin{lemma}\label{lem:filter}
+Put $g(x,y)=\dist(r,x)+\dist(r,y)-\dist(x,y)$. Fix $a\in A$ and set $c_z=g(a,z)$ for $z\in B$. Equations~\eqref{eq:cross}--\eqref{eq:gap} hold exactly when both of the following conditions hold:
+\begin{gather}
+ g(x,z)=c_z\qquad(x\in A,\ z\in B),\label{eq:column}\\
+ \min_{x,y\in A}g(x,y)\ \ge\ 2+\max_{z,w\in B}\bigl(c_z+c_w-g(z,w)\bigr).\label{eq:range}
+\end{gather}
+Every such $A$ is a component of the graph joining distinct $i,j$ when $g(i,j)\ge t$, for some threshold $t$.
+\end{lemma}
+\begin{proof}
+Set $y=a,w=r$ in~\eqref{eq:cross} and cancel to get~\eqref{eq:column}. Conversely the two cross sums in~\eqref{eq:cross} are equal since the corresponding cross columns of $g$ are constant on $A$. Substituting those constants in~\eqref{eq:gap} gives $g(x,y)\ge 2+c_z+c_w-g(z,w)$, which separates into the two extrema in~\eqref{eq:range}. Take $t=\min_{x,y\in A}g(x,y)$. Since $g(v,r)=0$ for every $v$, the choice $w=r$ in~\eqref{eq:range} gives $t\ge2+c_z$ for every $z\in B$. The threshold graph contains all edges inside $A$ and none between $A$ and $B$.
+\end{proof}
+
+Sort the $\binom n2$ edges by decreasing $g$, and join different current components in this order. Record the components formed, along with singletons when needed. At most $2n-1$ distinct sets occur. All components at any completed threshold are recorded. Breaking ties in any order can produce extra candidates, which the exact test removes. Retain the recorded sets excluding $r$ that satisfy~\eqref{eq:column}--\eqref{eq:range}. Forming the list takes $O(n^2\log n)$ time. Each test takes $O(n^2)$ time including repeated-index cases. The resulting clades, supplemented by the singletons, are precisely the bridge tree rooted at $r$; the parent of a proper clade is its least strict containing clade, and $X\setminus\{r\}$ attaches to $r$. Nested clades were recorded in descendant-first order. Their total storage is $O(n^2)$.
+
+\section{Enumerating and identifying terminal pieces}
+Process non-singleton clades in descendant-first order. Each processed child has already become one current leaf. At the node being processed let $A$ now denote its $k\ge2$ current child leaves. Its bridge to the rest has one endpoint $s$ on this side. Removing that bridge leaves a connected \emph{piece} consisting of the node's own junction or blob and its $k$ labelled pendant edges. We call $s$ its socket. The rest always contains the root taxon, including at the last node.
+
+\begin{lemma}\label{lem:list}
+The shortest-distance submatrix on $A$ gives a list of at most 386 marked labelled pieces containing the true piece up to label- and socket-preserving isomorphism. The list takes $O(k^2)$ time to generate.
+\end{lemma}
+\begin{proof}
+Include a junction exactly when $k=2$. It has both leaves attached to its socket. For the blob cases build the graph on $A$ joining pairs at shortest distance three. Two leaves on a blob have distinct incident ports. A length-three path between the leaves exists precisely when the ports are adjacent, since each leaf edge must be used. Paths between leaves of this piece cannot visit the far side of the separating bridge.
+
+In a cycle, deleting the socket leaves a single nonempty path of leaf ports. Recover its order by walking the observed adjacency path and close it with a socket. Reversal produces an isomorphic marked cycle. In a theta, name the side containing the socket side one, and name either pole as its beginning. Deleting the socket and the two poles leaves four possible sequences of ports: before and after the socket on side one, and the full interiors of the other two sides. Each nonempty sequence is one component of the observed adjacency graph. Check that this graph is a disjoint union of at most four paths, counting isolated vertices as paths. Assign its components injectively to the four ordered slots and choose a direction for each. These choices include the marked original theta. Skip candidates with two direct pole-to-pole edges. For $c\le4$ components there are at most $(4)_c2^c\le384$ assignments. Building the adjacency graph costs $O(k^2)$ and each candidate costs $O(k)$ space and time to materialize.
+\end{proof}
+
+For a candidate $P$, compute its internal leaf distances $d^P_\delta(x,y)$ and arms $a^P_\delta(x)$ from $x$ to its socket, for $\delta\in\{-,+\}$. Write $D_\delta$ for the current observed matrix. A candidate fits if the internal entries agree and, for each outside leaf $z$, the quantity
+\[
+ b^P_\delta(z)=D_\delta(x,z)-a^P_\delta(x)
+\]
+is positive and independent of $x\in A$. On the true piece this quantity includes the connecting bridge. Shortest and longest paths decompose independently across a bridge. Conversely any two local simple paths, together with that bridge, form a simple path because the two shores are disjoint. Thus the true piece fits.
+
+\begin{lemma}[Exchange across a bridge]\label{lem:swap}
+Any two fitting candidate pieces $P,Q$ are isomorphic by a map preserving their sockets and every label.
+\end{lemma}
+\begin{proof}
+Choose one outside taxon $z$. For each $\delta$, the fitting equations imply $a^P_\delta(x)-a^Q_\delta(x)=b^Q_\delta(z)-b^P_\delta(z)$, a constant on $A$. Make two labelled copies of $A$, say left and right. Join a left $P$ to a right $Q$ by one edge between the sockets. Compare with the graph consisting of a left $Q$ joined to a right $P$. Both are binary reduced level-at-most-two networks. In each the joining edge separates the two copies. All its other bridges are individual leaf edges, and each copy has at least two leaves.
+
+Within each copy the two extremal matrices agree by the fit. Across the bridge the first graph has entry $a^P_\delta(x)+1+a^Q_\delta(y)$. Constancy of the arm difference makes this equal to $a^Q_\delta(x)+1+a^P_\delta(y)$ for every $x,y$. Theorem~3 of \cite{huber} now gives an isomorphism fixing all labels. It carries the unique bridge inducing the two-copy split to the corresponding bridge. Fixing any left label fixes the orientation of the two shores. Restriction to the left component yields the required marked isomorphism.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Store the first fitting piece and replace it by one new leaf at its socket, keeping the existing bridge. The new leaf has entries $b^P_\delta(z)$ to every outside taxon. Distances within the exterior remain unchanged. By Lemmas~\ref{lem:list} and~\ref{lem:swap} these are exactly the entries of the true reduced network with this replacement. Its bridge tree is the original one with the chosen node collapsed. This proves the induction invariant. The final two leaves must be joined by one edge, so both distances must equal one. Reverse the stored replacements, identifying each temporary leaf with its socket, to recover the original labelled graph. The case $n=2$ uses only the final edge test.
+
+For recognition, reject inconsistent dimensions, symmetry, diagonal or numeric range, a failed reduction, or a failed final edge test. Any output is a reduced binary graph of the requisite level by its construction. In reverse order the internal observations, cross observations and remaining observations are all reproduced at each expansion by the fitting equations and bridge additivity. Thus successful runs on arbitrary inputs produce realizations.
+
+Every candidate piece has cycle rank at most two. In a connected graph of cycle rank $b$ there are at most $2^b$ simple paths between specified vertices: fix one path, and take the symmetric difference of edge sets with that path. This injects the other paths into the binary cycle space, since the endpoints specify the orientation of a simple path. Hence a depth-first enumeration of all simple prefixes from a single leaf reaches each vertex at most four times. The graph has maximum degree three and $O(k)$ vertices, so its complete local tables from $k$ leaves take $O(k^2)$ time. Checking the cross entries costs $O(kn)$ per piece. If the successive arities are $k_i$, then $\sum_i(k_i-1)=n-2$ and $k_i\ge2$, so $\sum_i k_i\le2(n-2)$. Removing old matrix rows and inserting the new row in place costs $O(k_i n)$ per step. All operations after split recovery therefore cost $O(n^2)$ in total. Lemma~\ref{lem:filter} and the single-linkage search give the stated cubic bound. Storing the two distance tables, edge order and clades uses quadratic space.
+\end{proof}
+
+\section{The effect of admitting two-attachment blobs}
+Huber et al. explicitly exclude blobs incident to only two cut-edges in their theorem regime. In Section~6 they discuss extending identifiability using reductions for pendant two-attachment blobs. Even if identifiability holds in this larger regime, an explicit adjacency-list output cannot be bounded in time by any function of the number of leaves alone.
+
+\begin{proposition}\label{prop:serial}
+For every $t\ge0$ there is a binary level-at-most-two graph on two named leaves and $4t+2$ vertices with shortest and longest leaf distances $3t+1$ and $4t+1$, respectively.
+\end{proposition}
+\begin{proof}
+In $K_4$ remove one edge. Its endpoints are now distinct degree-two ports whose simple connecting paths have lengths two and three. Put $t$ disjoint copies in series between the two leaves, with one bridge between consecutive pieces or terminals. The resulting graph has $t+1$ bridges along the route. Inside each copy either path length can be chosen independently. For $t=0$ connect the leaves directly.
+\end{proof}
+Binary encoding of the two distances uses $O(\log(t+2))$ bits. Explicit reconstruction in this extension requires an output-sensitive bound. A compressed list of repeated blobs would be a different output specification.
+
+\section{Formal verification and tests}
+The accompanying Lean development uses Mathlib's simple graphs. Its path spectrum is equivalent to the lengths of \cL{SimpleGraph.Walk.IsPath} walks. The following statements describe the checked hypotheses and conclusions. The external injectivity and bridge-characterization theorems are the published results of \cite{huber}.
+\begin{center}\small
+\begin{tabular}{@{}p{.36\linewidth}p{.59\linewidth}@{}}
+\toprule
+Lean declarations & Checked statement\\\midrule
+\cL{bridge\_iff\_filter}, \cL{component\_of\_bridge}, \cL{ball\_of\_bridge} &
+For a symmetric integer matrix, the rooted factorization is equivalent to the four-index predicate. With zero root diagonal, every accepted nonempty set away from the root is a whole threshold component and a row superlevel set. The executable alternative \cL{splitSearch\_iff} recovers exactly the passing shores by testing at most $n^2$ such balls.\\
+\cL{three\_iff\_ports}, \cL{slotRows\_bound} &
+For distinct tips on distinct ports, with all four vertices distinct, distance three is equivalent to an actual edge between the ports. Assigning and orienting up to four chains has at most 384 possibilities.\\
+\cL{expansion\_iff} &
+For every exterior graph, attaching a fitting candidate realizes the entire input matrix if and only if attaching a single leaf at its place realizes the entire residual matrix. This step uses no identifiability premise.\\
+\cL{joinedEntry\_spec}, \cL{swapped\_extrema} &
+For connected graphs with certified arm and leaf extrema, the doubled entries realize true path extrema. Fitting internal entries and a constant arm difference give equal extrema on both doubled graphs.\\
+\cL{restrict\_iso}, \cL{socket\_exchange} &
+On connected shores, uniqueness of the two-copy split and labelled injectivity on the doubles yield an actual marked graph isomorphism of the pieces.\\
+\cL{firstMatch\_correct} &
+For finite sets of inside and outside leaves, with a designated leaf in each, if the list has a fitting row, a true fitting piece exists, and each row satisfies the two stated graph premises, the first fit is marked-isomorphic to the true piece and gives the same residual at every exterior taxon.\\
+\cL{literal\_extrema}, \cL{vertex\_count} &
+For every chain length and each choice of extremum, the simple-path spectrum of a literal serial-diamond graph has the stated extremum, and the vertex type has size $4t+2$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The blob classification, completeness of the four-slot generator, single-linkage implementation, whole-loop induction, the reduced bound in Proposition~\ref{prop:size}, and the time and space analysis are paper proofs. The Python implementation constructs adjacency lists directly. An independent test enumerates global simple paths and checks leaf-preserving graph isomorphism and the actual bridge splits. It covers all 1,785 one-node networks on three through six taxa and all 108 two-node networks on four taxa. A further 120 seeded mixed networks range from five to thirteen taxa. On three taxa exhaustive enumeration of the 21,952 pairs of symmetric matrices with $1\le d_-\le d_+\le7$ off the diagonal accepts exactly the six realizable pairs.
+
+\begin{thebibliography}{9}
+\bibitem{huber} K.~T. Huber, L.~van Iersel, R. Janssen, M. Jones, V. Moulton and Y. Murakami. Level-2 networks from shortest and longest distances. \emph{Discrete Applied Mathematics} 306 (2022), 138--165. \href{https://doi.org/10.1016/j.dam.2021.09.026}{doi:10.1016/j.dam.2021.09.026}.
+\bibitem{vimm} L.~van Iersel, V. Moulton and Y. Murakami. Reconstructibility of unrooted level-$k$ phylogenetic networks from distances. \emph{Advances in Applied Mathematics} 120 (2020), 102075. \href{https://doi.org/10.1016/j.aam.2020.102075}{doi:10.1016/j.aam.2020.102075}.
+\bibitem{mol} R. Mol. \emph{Reconstruction of phylogenetic networks: An algorithm for reconstructing level-2 binary networks based on their distances}. Bachelor's thesis, TU Delft (2020). \href{https://repository.tudelft.nl/file/File_4fc9ad51-fe8e-4fd6-8b42-5ac285cae2c0}{TU Delft repository}.
+\bibitem{dress} A. Dress, K.~T. Huber, J. Koolen, V. Moulton and A. Spillner. An algorithm for computing cutpoints in finite metric spaces. \emph{Journal of Classification} 27 (2010), 158--172. \href{https://doi.org/10.1007/s00357-010-9055-7}{doi:10.1007/s00357-010-9055-7}.
+\bibitem{block} K.~T. Huber, V. Moulton and A. Spillner. Optimal realizations and the block decomposition of a finite metric space. \emph{Discrete Applied Mathematics} 302 (2021), 103--113. \href{https://doi.org/10.1016/j.dam.2021.06.010}{doi:10.1016/j.dam.2021.06.010}.
+\bibitem{buneman} G.~S. Brodal, R. Fagerberg, A. {\O}stlin, C.~N.~S. Pedersen and S.~S. Rao. Computing refined Buneman trees in cubic time. \emph{WABI} (2003). \href{https://cs.au.dk/~gerth/papers/wabi03.pdf}{Authors' version}.
+\bibitem{gower} J.~C. Gower and G.~J.~S. Ross. Minimum spanning trees and single linkage cluster analysis. \emph{Applied Statistics} 18 (1969), 54--64. \href{https://doi.org/10.2307/2346439}{doi:10.2307/2346439}.
+\bibitem{trinets} L.~van Iersel, S. Kole, V. Moulton and L. Nipius. An algorithm for reconstructing level-2 phylogenetic networks from trinets. \emph{Information Processing Letters} 178 (2022), 106300. \href{https://doi.org/10.1016/j.ipl.2022.106300}{doi:10.1016/j.ipl.2022.106300}.
+\end{thebibliography}
+\end{document}

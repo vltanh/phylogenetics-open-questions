@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\dd}{\mathbf d}\newcommand{\yy}{\mathbf y}\newcommand{\avec}{\mathbf a}
+\title{Degree-profile enumeration of multifurcating tree-child networks}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+We count leaf-labelled tree-child networks with arbitrary tree outdegrees and a prescribed multiset of reticulation indegrees. A sum over acyclic matrices gives exact counts for separated networks, networks permitting multi-outdegree reticulations, and the unweighted component graphs used by Chang and Fuchs. For a fixed profile $d_1,\ldots,d_k$ with sum $D$, their number is asymptotic to a constant times $n^D$ times the number of multifurcating trees. With probability tending to one all reticulation parents are in the root tree component. At fixed total excess indegree, binary reticulation indegrees predominate even when arbitrary indegrees are allowed.
+\end{abstract}
+\section{What is counted}
+Chang and Fuchs \cite{cf}, \S5, propose extending the counting results for binary and $d$-combining tree-child networks to general tree-child networks. Their Eq.~(3) additionally asks which \emph{weighted} component graphs dominate the sum for reticulation-visible networks. These are distinct questions. We count the unweighted networks and distinguish the conventions on branching reticulations below. The component graph method already counts binary tree-child networks \cite{cz}; Chang et al. \cite{comb} give exact and asymptotic results in the binary-tree-vertex, common-reticulation-indegree setting. Our arbitrary-degree and mixed-profile formulas extend those counts. In binary networks the event that every donor is in the root component is the semi-simplex property. Its known fixed-$k$ dominance even extends to $k=o(n^{1/3})$ in that class \cite{fy}. Our fixed-profile estimates allow other branching degrees and mixed reticulation indegrees. We use the labelled hierarchy enumeration of \cite{fs} for the underlying trees.
+
+Take a finite simple rooted DAG with a plant of indegree zero and outdegree one, and $n\ge1$ distinctly labelled leaves of indegree one. Internal tree vertices have indegree one and outdegree at least two. A reticulation has indegree at least two and positive outdegree. Every nonleaf vertex has a nonreticulation child. Count up to isomorphism fixing labels. The plant is suppressed in component formulas. In the separated model each reticulation has one child. In the mixed model it may branch as in Definition~1 of \cite{cf}. The contracted model merges every reticulation with its sole child whenever that child is an internal tree vertex of a separated network. This convention leaves reticulations immediately above individual leaves unchanged. For indegree two, the resulting graphs are exactly the unweighted index class in \cite{cf}, Theorem~6, Eq.~(3), as also seen in their Appendix's expansion of a branching reticulation.
+
+Let $\dd=(d_1,\ldots,d_k)$ prescribe the multiset of indegrees, $d_j\ge2$. Write $D=\sum d_j$, $m_s=|\{j:d_j=s\}|$, and $M=\prod_s m_s!$. Fixing only $n$ and $k$ does not give a finite unrestricted class: with two leaves $a,b$, put $d$ donor vertices along a directed path to $a$, each sending its other arc to one reticulation above $b$. The $d\ge2$ constructions are nonisomorphic. A finite sum of degree profiles gives counts at fixed excess indegree $r=D-k$, or fixed $k$ with an indegree bound. For Eq.~(3), $d_j=2$ for all $j$, and summing $k=0,\ldots,n-1$ is finite.
+
+\section{Exact enumeration}
+Use a distinct formal variable $y_j$ for a donor arc to reticulation $j$ and an exponential variable $z$ for true leaf labels. Define
+\begin{equation}
+ P(\yy)=\prod_{j=1}^k(1+y_j),\qquad
+ F=z+P(\yy)(e^F-1)-F,\qquad F(0,\yy)=0 .\label{F}
+\end{equation}
+For a row $\avec=(a_1,\ldots,a_k)$ let $F_{\avec}(z)=[\yy^{\avec}]F$. The coefficient is ordinary in $\yy$. For a nonroot component set $G=F$ for separated or contracted counts and $G=2F-z$ for mixed counts. Let $A=(a_{ij})$ have rows $0,\ldots,k$ and columns $1,\ldots,k$, with nonnegative entries and column sums $d_j$. Keep just the matrices whose positive entries define an acyclic directed graph $i\to j$. Each nonzero component index is reachable from zero, since its positive indegree and acyclicity force a chain back to zero.
+\begin{theorem}\label{exact}
+For each of these models, the count is
+\[
+ N_{n;\dd}=\frac{n!}{M}[z^n]
+ \sum_A F_{A_0}(z)\prod_{i=1}^k G_{A_i}(z).
+\]
+The count is zero if $k\ge n$. For $n\ge1$ the component coefficients can also be obtained from
+\[
+ [z^n] F=\frac1n[u^{n-1}]
+ \left(2-P(\yy)\frac{e^u-1}{u}\right)^{-n}.
+\]
+\end{theorem}
+\begin{proof}
+First consider separated networks with reticulations indexed so that index $j$ has indegree $d_j$. Cut all incoming reticulation arcs. The tree below each reticulation and the root component are rooted unordered trees after omitting their respective unary stems. Each contains at least one true leaf: follow nonreticulation children. At a remaining internal vertex there are $a\ge1$ ordinary children and a subset $S$ of reticulation indices indicating the deleted outgoing arcs. Simple arcs prohibit duplicating an index at that vertex. The total $a+|S|$ is at least two. Each ordinary child carries a nonempty set of distinct true labels. The exponential formula for an unordered set of $a$ such subtrees gives $F^a/a!$. Summing over $a$ and $S$, and excluding $(a,S)=(1,\varnothing)$, gives \eqref{F}. A bare true leaf contributes $z$. The linear term in the implicit equation is invertible at $z=0,\yy=0$, so these equations define the formal series uniquely.
+
+Recording, for each row $i$, the number of occurrences of each target $j$ gives $A_i$. Conversely install the $k$ reticulations above their components and restore these arcs from the indicated vertices. The result is a DAG exactly when the component graph is acyclic: a component root reaches every donor in it. The restored graph is simple, has the stated degrees and satisfies tree-child. The product in $z$ and multiplication by $n!$ distribute all named leaves among the ordered components; no home set is empty. A leaf-label-preserving automorphism fixes every home component since their home sets are disjoint and nonempty. It fixes all vertices within them recursively, since sibling ordinary subtrees have disjoint nonempty leaf sets and unary positions lie on a fixed path. Consequently there are $M$ ways to assign equal-degree indices to each unindexed network. This proves the separated formula, including $k+1\le n$.
+
+An arbitrary mixed reticulation of outdegree $a\ge2$ expands uniquely to a unary reticulation and a child tree vertex with those $a$ children. Doing so at every branching reticulation preserves simplicity and tree-child, including when an original child is another reticulation. In reverse, every reticulation above an internal component root allows two independent choices (retain the edge or merge the vertices), while a reticulation above a bare leaf allows one. Eligible edges have distinct endpoints, and merging never duplicates an arc: the removed reticulation had no other child, and its tree child had no other parent. The expansion recovers exactly which reticulations were merged. Weighting all nonroot roots accordingly gives $G=z+2(F-z)$. Merging \emph{all} eligible edges instead yields the contracted convention bijectively. Finally apply formal Lagrange inversion to $z=F(2-P(e^F-1)/F)$.
+\end{proof}
+
+If permitted branching outdegrees form any set $U\subseteq\{2,3,\ldots\}$ containing two, use
+\begin{equation}
+ F=z+\Psi(F,\yy),\qquad
+ \Psi(t,\yy)=\sum_{S\subseteq[k]}\prod_{j\in S}y_j
+    \sum_{a\ge1\, :\,a+|S|\in U}\frac{t^a}{a!}.\label{deg}
+\end{equation}
+Restrict the branching outdegree of mixed reticulations to $U$ as well. The same proof gives the coefficient formula with this $F$; the single-variable Lagrange expression changes accordingly. For $U=\{2\}$ and fixed $d_j=d$ this recovers the separated $d$-combining counting problem in \cite{comb}.
+
+\section{A fixed-profile asymptotic}
+Put $\Phi(t)=\sum_{a\in U} t^a/a!$, and let $\tau$ be the positive solution of $\Phi'(\tau)=1$, $\rho=\tau-\Phi(\tau)$. Let $T_n=n![z^n]T(z)$, where $T=z+\Phi(T)$ counts ordinary trees of these degrees. Set $g=\tau$ in the separated and contracted models and $g=2\tau-\rho$ in the mixed model.
+\begin{theorem}\label{asym}
+For fixed $\dd$,
+\[
+ \frac{N_{n;\dd}}{T_n}\ \sim\
+   \frac{g^k}{M\prod_{j=1}^k d_j!}
+          \left(\frac{n}{\rho}\right)^D.
+\]
+If $k>0$, all reticulation parents are in the root home component with probability $1-O(n^{-1/2})$ in the separated expansion of a uniform network. For unrestricted tree outdegree, $\tau=\log 2$, $\rho=2\log 2-1$ and $g=1$ in the mixed model.
+\end{theorem}
+\begin{proof}
+The smooth implicit-function schema \cite{fs} gives
+\[
+ T(z)=\tau-C\sqrt{\rho-z}+O(\rho-z),
+ \qquad C=\sqrt{2/\Phi''(\tau)}.
+\]
+Its hypotheses hold: $\Phi$ is entire with nonnegative coefficients and $\Phi''(\tau)>0$; $\Phi'(0)=0$ and $\Phi'$ increases to infinity. The positive sizes are aperiodic since binary trees exist for every positive $n$. The implicit equation and strict positivity also show $\rho$ is the unique singularity on the convergence circle; singularity analysis applies in a slit neighbourhood. In particular
+\[
+ T_n\sim n!\rho^{-n}\,C\sqrt{\rho}\,n^{-3/2}/(2\sqrt\pi).
+\]
+
+For the marked equation, the critical point $t(\yy)$ is analytic near zero by $\Psi_{tt}(\tau,0)>0$, and the critical value is $\rho(\yy)=t(\yy)-\Psi(t(\yy),\yy)$. Differentiating gives $\partial_{y_j}\rho(0)=-\Psi_{y_j}(\tau,0)=-\Phi'(\tau)=-1$. Locally the marked solution has a convergent expansion in powers of $\sqrt{\rho(\yy)-z}$, with analytic coefficients in $\yy$ and leading odd term $-C(\yy)\sqrt{\rho(\yy)-z}$, $C(0)=C$. This follows by factoring the inverse $t-\Psi(t,\yy)$ at its nondegenerate critical point to second order and analytically inverting its square-root coordinate. For fixed $\avec$ with $m=\sum a_j\ge1$, taking all $m$ derivatives in that square root gives the most singular power; higher Taylor coefficients of $\rho(\yy)$ or derivatives of $C(\yy)$ consume derivatives without lowering the exponent as far. Thus
+\[
+ F_{\avec}(z)\sim
+ C\,\frac{(2m-3)!!}{2^m\prod_j a_j!}
+    (\rho-z)^{1/2-m},\qquad (-1)!!=1.
+\]
+The differentiated implicit equations alternatively express each coefficient in terms of $T(z)$, entire derivatives of $\Psi$, and powers of $(1-\Phi'(T(z)))^{-1}$, ensuring the same slit continuation on the convergence circle. For a nonzero nonroot row the corresponding $G_{\avec}$ in the mixed model doubles this leading constant; a zero nonroot row tends to $g>0$.
+
+A matrix with $b$ nonzero rows has leading exponent $b/2-D$ in its product. When $k>0$, $b=1$ occurs only for the matrix having every arc in row zero: any other sole donor would have to donate to itself. All other matrices lose at least a half-power. There are finitely many for the fixed profile. The leading matrix contributes the singular term
+\[
+ g^k C\,\frac{(2D-3)!!}{2^D\prod d_j!}(\rho-z)^{1/2-D}.
+\]
+Transfer to coefficients \cite{fs} and $(2D-3)!!=2^{D-1}\Gamma(D-1/2)/\sqrt\pi$ give the formula and probability estimate after division by $T_n$. Possible subleading analytic integer powers do not affect the leading term. At $k=0$ the ratio is identically one.
+\end{proof}
+
+\begin{corollary}\label{excess}
+At fixed excess rank $r$, with arbitrary reticulation indegrees and arbitrary tree outdegrees, the total count is asymptotic to
+\[
+ T_n\frac{g^r}{2^r r!}\left(\frac n\rho\right)^{2r}.
+\]
+With probability $1-O(n^{-1})$ all reticulations have indegree two.
+\end{corollary}
+\begin{proof}
+Sum Theorem~\ref{asym} over multisets with $\sum(d_j-1)=r$. There are finitely many. The power $D=r+k$ is maximized only at $k=r$ with all $d_j=2$. The other terms have exponent at least one smaller. The same argument applies for each allowed branching set $U$ above.
+\end{proof}
+
+\section{Consequences for the motivating sum}
+For the unweighted index set of Eq.~(3), put $d_j=2$, $G=F$ and allow arbitrary tree outdegrees. This evaluates the number of admissible component graphs at each number of their indegree-two vertices and, by finite summation, the total at each leaf count. A component graph in (3) receives an additional product of one-component network counts depending on its detailed vertex degrees and leaf children. Neither the asymptotic contribution under those weights nor an asymptotic after summing all reticulation counts follows from a fixed-profile limit. The dominance theorem concerns the unweighted ensemble. For example the exact separated counts on four leaves at profile $(2)$ and three leaves at profile $(2,3)$ are $438$ and $312$, respectively. The mixed counts are $508$ and $474$.
+
+\begin{thebibliography}{9}
+\bibitem{cf} Y.-S. Chang and M. Fuchs, Counting phylogenetic networks with few reticulation vertices: galled and reticulation-visible networks, Bull. Math. Biol. 86, 76 (2024). \href{https://doi.org/10.1007/s11538-024-01309-w}{doi:10.1007/s11538-024-01309-w}.
+\bibitem{cz} G. Cardona and L. Zhang, Counting and enumerating tree-child networks and their subclasses, J. Comput. Syst. Sci. 114, 84--104 (2020). \href{https://doi.org/10.1016/j.jcss.2020.06.001}{doi:10.1016/j.jcss.2020.06.001}.
+\bibitem{comb} Y.-S. Chang, M. Fuchs, H. Liu, M. Wallner and G.-R. Yu, Enumerative and distributional results for $d$-combining tree-child networks, Adv. Appl. Math. 157, 102704 (2024). \href{https://doi.org/10.1016/j.aam.2024.102704}{doi:10.1016/j.aam.2024.102704}.
+\bibitem{fy} M. Fuchs and H. Yu, A cube-root phase transition in tree-child networks and the enumeration threshold for galled networks, preprint (2026), Theorem~1.4. \href{https://arxiv.org/abs/2608.20860}{arXiv:2608.20860}.
+\bibitem{fs} P. Flajolet and R. Sedgewick, \emph{Analytic Combinatorics}, Cambridge University Press (2009), Chs. II, VI and VII, especially the smooth implicit-function schema, Theorem VII.3. \href{https://doi.org/10.1017/CBO9780511801650}{doi:10.1017/CBO9780511801650}.
+\end{thebibliography}
+\end{document}

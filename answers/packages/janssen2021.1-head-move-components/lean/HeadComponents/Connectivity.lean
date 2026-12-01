@@ -1,0 +1,255 @@
+import HeadComponents.Defs
+
+namespace HeadComponents
+
+variable {α β : Type*}
+
+theorem local_taxa {c d : Core α} (h : Local α c d) : c.taxa = d.taxa := by
+  cases h <;> simp [Core.taxa] <;> ac_rfl
+
+theorem step_taxa {c d : Core α} (h : Step α c d) : c.taxa = d.taxa := by
+  cases h with
+  | local h => exact local_taxa h
+  | mirror l r f hv => simp [Core.taxa, add_comm]
+
+theorem reach_taxa {c d : Core α} (h : Reach c d) : c.taxa = d.taxa := by
+  induction h with
+  | refl c => rfl
+  | step h => exact step_taxa h
+  | symm h ih => exact ih.symm
+  | trans h k ih ik => exact ih.trans ik
+
+theorem local_valid {c d : Core α} (h : Local α c d) : c.Valid ∧ d.Valid := by
+  cases h <;> simp_all [Core.Valid]
+
+theorem step_valid {c d : Core α} (h : Step α c d) : c.Valid ∧ d.Valid := by
+  cases h with
+  | local h => exact local_valid h
+  | mirror l r f hv => simpa [Core.Valid, or_comm] using And.intro hv hv
+
+theorem reach_valid_iff {c d : Core α} (h : Reach c d) : c.Valid ↔ d.Valid := by
+  induction h with
+  | refl c => exact Iff.rfl
+  | step h => exact iff_of_true (step_valid h).1 (step_valid h).2
+  | symm h ih => exact ih.symm
+  | trans h k ih ik => exact ih.trans ik
+
+theorem reach_valid {c d : Core α} (h : Reach c d) (hc : c.Valid) : d.Valid :=
+  (reach_valid_iff h).mp hc
+
+private theorem loc {c d : Core α} (h : Local α c d) : Reach c d :=
+  .step (.local h)
+
+/-- A two-move transfer. The guard is exactly the no-parallel-arc guard. -/
+theorem transfer_left (l r : List (Tree α)) (a h : Tree α)
+    (hv : l ≠ [] ∨ r ≠ []) :
+    Reach (⟨a :: l, r, h⟩ : Core α) ⟨l, a :: r, h⟩ :=
+  .trans (loc (.splitLeft l r a h hv)).symm (loc (.splitRight l r a h hv))
+
+theorem transfer_right (l r : List (Tree α)) (a h : Tree α)
+    (hv : l ≠ [] ∨ r ≠ []) :
+    Reach (⟨l, a :: r, h⟩ : Core α) ⟨a :: l, r, h⟩ :=
+  (transfer_left l r a h hv).symm
+
+/-- Seven paid head moves swap two adjacent side subtrees. -/
+theorem swap_top_left (l r : List (Tree α)) (a b h : Tree α) :
+    Reach (⟨a :: b :: l, r, h⟩ : Core α) ⟨b :: a :: l, r, h⟩ := by
+  apply Reach.trans (loc (.swapLeft (b :: l) r a h))
+  apply Reach.trans (transfer_left (b :: l) r h a (Or.inl (by simp)))
+  apply Reach.trans (loc (.swapLeft l (h :: r) b a))
+  apply Reach.trans (loc (.swapRight (a :: l) r h b))
+  exact transfer_right (a :: l) r b h (Or.inl (by simp))
+
+/-- Side permutations are consequences of local head moves, not extra generators. -/
+theorem side_perm {l l' : List (Tree α)} (p : l.Perm l') :
+    ∀ (r : List (Tree α)) (h : Tree α),
+      Reach (⟨l, r, h⟩ : Core α) ⟨l', r, h⟩ := by
+  induction p with
+  | nil => intro r h; exact .refl _
+  | @cons a l l' p ih =>
+    intro r h
+    by_cases hl : l = []
+    · have hl' : l' = [] := List.eq_nil_of_length_eq_zero (by simpa [hl] using p.length_eq.symm)
+      subst l
+      subst l'
+      exact .refl _
+    · have hl' : l' ≠ [] := by
+        intro he
+        have hz : l.length = 0 := by simpa [he] using p.length_eq
+        exact hl (List.eq_nil_of_length_eq_zero hz)
+      apply Reach.trans (transfer_left l r a h (Or.inl hl))
+      apply Reach.trans (ih (a :: r) h)
+      exact transfer_right l' r a h (Or.inl hl')
+  | swap a b l => intro r h; exact swap_top_left l r b a h
+  | trans p q ih ik => intro r h; exact .trans (ih r h) (ik r h)
+
+private theorem move_front (pre : List β) (x : β) (post : List β) :
+    (pre ++ x :: post).Perm (x :: (pre ++ post)) := by
+  induction pre with
+  | nil => exact .refl _
+  | cons y pre ih =>
+    exact (ih.cons y).trans (List.Perm.swap x y (pre ++ post))
+
+/-- Any reordering of the focus and side subtrees can be carried out locally. -/
+theorem packed_perm {fs gs : List (Tree α)} (p : fs.Perm gs) :
+    ∀ (c d : Core α), Core.Packed fs c → Core.Packed gs d → c.Valid → d.Valid → Reach c d := by
+  induction p with
+  | nil =>
+    intro c d hc hd vc vd
+    have := Core.packed_length hc vc
+    simp at this
+  | @cons a l l' p ih =>
+    intro c d hc hd vc vd
+    rcases c with ⟨cl, cr, ch⟩
+    rcases d with ⟨dl, dr, dh⟩
+    rcases hc with ⟨hcr, hcs⟩
+    rcases hd with ⟨hdr, hds⟩
+    dsimp at hcr hcs hdr hds
+    subst cr
+    subst dr
+    rcases List.cons.inj hcs with ⟨rfl, rfl⟩
+    rcases List.cons.inj hds with ⟨rfl, rfl⟩
+    exact side_perm p [] a
+  | swap a b l =>
+    intro c d hc hd vc vd
+    rcases c with ⟨cl, cr, ch⟩
+    rcases d with ⟨dl, dr, dh⟩
+    rcases hc with ⟨hcr, hcs⟩
+    rcases hd with ⟨hdr, hds⟩
+    dsimp at hcr hcs hdr hds
+    subst cr
+    subst dr
+    rcases List.cons.inj hcs with ⟨rfl, rfl⟩
+    rcases List.cons.inj hds with ⟨rfl, rfl⟩
+    exact loc (.swapLeft l [] a b)
+  | @trans fs gs hs p q ih ik =>
+    intro c d hc hd vc vd
+    have hlen : 2 ≤ gs.length := by
+      rw [← p.length_eq]
+      exact Core.packed_length hc vc
+    obtain ⟨m, hm, vm⟩ := Core.packed_exists hlen
+    exact .trans (ih c m hc hm vc vm) (ik m d hm hd vm vd)
+
+theorem collect_right (r : List (Tree α)) :
+    ∀ (l : List (Tree α)) (h : Tree α), l ≠ [] →
+      Reach (⟨l, r, h⟩ : Core α) ⟨r.reverse ++ l, [], h⟩ := by
+  induction r with
+  | nil => intro l h hl; simpa using Reach.refl (⟨l, [], h⟩ : Core α)
+  | cons a r ih =>
+    intro l h hl
+    apply Reach.trans (transfer_right l r a h (Or.inl hl))
+    simpa [List.reverse_cons, List.append_assoc] using ih (a :: l) h (by simp)
+
+/-- Every coordinate core reaches a core with all side trees on one side. -/
+theorem gather {c : Core α} (hc : c.Valid) :
+    ∃ d : Core α, d.right = [] ∧ d.Valid ∧ Reach c d := by
+  rcases c with ⟨l, r, h⟩
+  rcases hc with hl | hr
+  · refine ⟨⟨r.reverse ++ l, [], h⟩, rfl, ?_, collect_right r l h hl⟩
+    simp [Core.Valid, hl]
+  · by_cases hl : l = []
+    · subst l
+      exact ⟨⟨r, [], h⟩, rfl, Or.inl hr,
+        .step (.mirror [] r h (Or.inr hr))⟩
+    · refine ⟨⟨r.reverse ++ l, [], h⟩, rfl, ?_, collect_right r l h hl⟩
+      simp [Core.Valid, hl]
+
+theorem zero_weight_forest (fs : List (Tree α)) (hw : forestWeight fs = 0) :
+    ∃ xs : List α, fs = xs.map Tree.leaf := by
+  induction fs with
+  | nil => exact ⟨[], rfl⟩
+  | cons t ts ih =>
+    have ht : t.weight = 0 := by simp only [forestWeight_cons] at hw; omega
+    have hts : forestWeight ts = 0 := by simp only [forestWeight_cons] at hw; omega
+    obtain ⟨a, rfl⟩ := (Tree.weight_zero t).mp ht
+    obtain ⟨xs, hxs⟩ := ih hts
+    exact ⟨a :: xs, by simp [hxs]⟩
+
+theorem positive_weight_forest (fs : List (Tree α)) (hw : 0 < forestWeight fs) :
+    ∃ pre a b post, fs = pre ++ Tree.fork a b :: post := by
+  induction fs with
+  | nil => simp at hw
+  | cons t ts ih =>
+    cases t with
+    | leaf x =>
+      have hts : 0 < forestWeight ts := by simpa [Tree.weight] using hw
+      obtain ⟨pre, a, b, post, he⟩ := ih hts
+      exact ⟨Tree.leaf x :: pre, a, b, post, by simp [he]⟩
+    | fork a b => exact ⟨[], a, b, ts, rfl⟩
+
+/-- Removing forks terminates and yields the actual multiset of leaf labels. -/
+theorem flatten_packed_aux (k : ℕ) :
+    ∀ (fs : List (Tree α)) (c : Core α), forestWeight fs = k →
+      Core.Packed fs c → c.Valid →
+      ∃ (xs : List α) (d : Core α), 2 ≤ xs.length ∧
+        Core.Packed (xs.map Tree.leaf) d ∧ d.Valid ∧ Reach c d := by
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    intro fs c hw hp hv
+    by_cases hk : k = 0
+    · obtain ⟨xs, hxs⟩ := zero_weight_forest fs (hw.trans hk)
+      refine ⟨xs, c, ?_, hxs ▸ hp, hv, .refl c⟩
+      have hlen := Core.packed_length hp hv
+      simpa [hxs] using hlen
+    · have hpos : 0 < forestWeight fs := by omega
+      obtain ⟨pre, a, b, post, hfs⟩ := positive_weight_forest fs hpos
+      have hrest : pre ++ post ≠ [] := by
+        intro he
+        have hz : pre.length + post.length = 0 := by
+          have := congrArg List.length he
+          simpa using this
+        have hlen := Core.packed_length hp hv
+        simp only [hfs, List.length_append, List.length_cons] at hlen
+        omega
+      let c₀ : Core α := ⟨pre ++ post, [], Tree.fork a b⟩
+      let c₁ : Core α := ⟨a :: (pre ++ post), [], b⟩
+      have v₀ : c₀.Valid := Or.inl hrest
+      have v₁ : c₁.Valid := Or.inl (by simp [c₁])
+      have h₀ : Reach c c₀ := by
+        have p₀ : fs.Perm (Tree.fork a b :: (pre ++ post)) := by
+          rw [hfs]
+          exact move_front pre (Tree.fork a b) post
+        apply packed_perm p₀ c c₀ hp
+        · exact ⟨rfl, rfl⟩
+        · exact hv
+        · exact v₀
+      have h₁ : Reach c₀ c₁ := loc (.splitLeft (pre ++ post) [] a b (Or.inl hrest))
+      let gs := b :: a :: (pre ++ post)
+      have hless : forestWeight gs < k := by
+        simp only [hfs, forestWeight_append, forestWeight_cons, Tree.weight] at hw
+        dsimp [gs]
+        simp only [forestWeight_cons, forestWeight_append]
+        omega
+      obtain ⟨xs, d, hx, hd, vd, hcd⟩ :=
+        ih (forestWeight gs) hless gs c₁ rfl ⟨rfl, rfl⟩ v₁
+      exact ⟨xs, d, hx, hd, vd, .trans h₀ (.trans h₁ hcd)⟩
+
+theorem flatten_core {c : Core α} (hc : c.Valid) :
+    ∃ (xs : List α) (d : Core α), 2 ≤ xs.length ∧
+      Core.Packed (xs.map Tree.leaf) d ∧ d.Valid ∧ Reach c d := by
+  obtain ⟨c₀, hr, hv, hcc⟩ := gather hc
+  have hp : Core.Packed (c₀.focus :: c₀.left) c₀ := ⟨hr, rfl⟩
+  obtain ⟨xs, d, hx, hd, vd, hcd⟩ :=
+    flatten_packed_aux (forestWeight (c₀.focus :: c₀.left)) _ c₀ rfl hp hv
+  exact ⟨xs, d, hx, hd, vd, .trans hcc hcd⟩
+
+/-- Complete classification, with no bounded-taxon or fixed-shape assumption. -/
+theorem core_connected_iff {c d : Core α} (hc : c.Valid) (hd : d.Valid) :
+    Reach c d ↔ c.taxa = d.taxa := by
+  constructor
+  · exact reach_taxa
+  · intro he
+    obtain ⟨xs, c₀, hx, hpc, vc, hcc⟩ := flatten_core hc
+    obtain ⟨ys, d₀, hy, hpd, vd, hdd⟩ := flatten_core hd
+    have hxs : c₀.taxa = (xs : Multiset α) := by
+      simpa using Core.packed_taxa hpc
+    have hys : d₀.taxa = (ys : Multiset α) := by
+      simpa using Core.packed_taxa hpd
+    have he' : (xs : Multiset α) = (ys : Multiset α) :=
+      hxs.symm.trans ((reach_taxa hcc).symm.trans
+        (he.trans ((reach_taxa hdd).trans hys)))
+    have hp : xs.Perm ys := Multiset.coe_eq_coe.mp he'
+    have hmid : Reach c₀ d₀ := packed_perm (hp.map Tree.leaf) c₀ d₀ hpc hpd vc vd
+    exact .trans hcc (.trans hmid hdd.symm)
+
+end HeadComponents

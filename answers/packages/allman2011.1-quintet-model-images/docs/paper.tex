@@ -1,0 +1,382 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\B}{\mathrm B}
+\newcommand{\C}{\mathrm C}
+\newcommand{\Pp}{\mathrm P}
+\newcommand{\uvec}{\boldsymbol u}
+\title{Exact nonlinear membership tests for five-taxon\newline coalescent gene-tree distributions}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le. Draft mathematics, Lean sources and software prepared with OpenAI Codex. No independent human review is claimed.}}
+\date{November 29, 2026\\\small Partial answer to catalogue question \texttt{allman2011.1}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Allman, Degnan and Rhodes proved rooted-species-tree identifiability from
+unrooted gene-tree distributions and described all linear invariants on five
+taxa. Subsequent work computed five-taxon invariant ideals; the associated
+physical-domain inequalities remained to be characterized. Starting from the
+published forward formulas, we give necessary and sufficient
+polynomial equalities and inequalities for all three rooted quintet shapes.
+The tests distinguish strictly positive lengths, finite nonnegative lengths,
+and the endpoint-extended model allowing infinite lengths. One or two nonlinear
+equations, together with elementary interval constraints, supplement the known
+affine constraints. Explicit reconstruction proves sufficiency, and complete
+fibre formulas describe every loss of parameter identifiability on the boundary.
+Two positive normalized examples satisfy the published linear constraints and
+strict probability orders but fail model membership; one also satisfies the
+nonlinear equation and is an actual point of the unrestricted real
+parameterization. An exact-rational classifier and independently checked
+Kingman-history oracle accompany the result. The general larger-taxon question
+remains open. All numbered deterministic results have complete source-reviewed,
+uncompiled Lean proof drafts.
+\end{abstract}
+
+\section{Question, model and prior work}
+
+We observe the fifteen probabilities of binary unrooted gene trees on five
+fixed taxa, with one sampled gene copy per taxon. Allman, Degnan and Rhodes
+\cite{adr} established identifiability of the rooted species tree and its internal
+coalescent lengths, described the complete linear invariants and universal
+pairwise probability orders, and explicitly highlighted additional nonlinear
+constraints in their discussion. Identifiability answers which parameters
+produced a distribution already known to lie in the model. The present task is
+to decide whether an arbitrary vector belongs to that model.
+
+Use the three canonical rooted shapes
+\begin{align*}
+ \B&=(((a,b):x,c):y,(d,e):z),\\
+ \C&=((((a,b):x,c):y,d):z,e),\\
+ \Pp&=(((a,b):x,(d,e):y):z,c).
+\end{align*}
+For $\B$ write $X=e^{-x},Y=e^{-y},Z=e^{-z}$. For $\C,\Pp$ write
+$X=e^{-x},Y=e^{-y},W=e^{-6z}$. This last reparameterization avoids unnecessary
+sixth roots in the membership equations. The domains $(0,1)^3$, $(0,1]^3$ and
+$[0,1]^3$ respectively describe strictly positive finite lengths, finite
+nonnegative lengths, and the endpoint extension with infinite lengths allowed.
+The statements below concern these explicit domains, without imposing a
+positive lower bound on any surviving probability.
+
+The gene-tree coordinate order is that of \cite[Table~5]{adr}. Listing the two
+cherries of each unrooted tree gives
+\[
+\begin{array}{rrrrr}
+ab,de&ab,ce&ab,cd&ac,de&ac,be\\
+ac,bd&ad,ce&ad,be&ad,bc&ae,cd\\
+ae,bd&ae,bc&bc,de&bd,ce&be,cd.
+\end{array}
+\]
+Write $u_i$ for the corresponding probability, $1\le i\le15$.
+
+\paragraph{What is already known.}
+The forward formulas, positive-parameter identifiability and basic inverse
+ratios are due to \cite{adr}. Allman, Degnan and Rhodes \cite{split} computed
+five-taxon split-probability invariant ideals. Cummings et al.\ \cite{quintet2026}
+already compute the full quintet-distribution ideals for trees and many level-1
+networks. Their Example~2.1 distinguishes tree roots by these ideals;
+Sections~4.3 and~5 leave the stochastic-image inequalities for further work.
+Thus the catalogue problem is already partially answered in the literature.
+
+Quintet Rooting \cite{qr} and QR-STAR \cite{qrstar} develop statistical rooting
+procedures from linear constraints and orders. We claim neither their methods
+nor any previously computed ideal as new. We complete the physical-domain
+characterization for the three tree shapes, including all endpoint fibres.
+The inequalities, beyond the equations defining the algebraic sets, are
+essential. The documented search found no prior result with this complete
+scope; novelty remains subject to specialist review.
+
+\paragraph{Formal boundary.}
+The Lean definitions reproduce the published Appendix~B polynomial maps and
+prove the deterministic statements below with no assumed inverse, existence
+oracle or target comparison. The continuous-time MSC derivation of those
+published maps is cited input, independently checked by a separate finite
+Kingman-history enumeration. It is not re-formalized as a probability-space
+construction. Coordinate relabeling and the Python program are not formally
+refined to Lean. No compilation, kernel check, Comparator or NanoDa execution
+has been performed.
+
+\section{Observable coordinates and exact image}
+
+The following linear forms recover convenient coordinates:
+\begin{align}
+\B:\quad X&=3u_4+6u_5+6u_7,& R&=3u_2+3u_5+9u_7,\nonumber\\
+ M&=6u_5+9u_7,& N&=15u_7;\label{eq:bdecode}\\
+\C:\quad X&=3u_4+3u_5+3u_6+6u_7,&Y&=3u_2+3u_6+9u_7,\nonumber\\
+ M&=3u_5+3u_6+9u_7,&N&=3u_6-3u_5+15u_7,\nonumber\\
+ P&=15u_5-15u_6+15u_7;\label{eq:cdecode}\\
+\Pp:\quad X&=3u_4+9u_5+3u_8,&Y&=3u_2+9u_5+3u_8,\nonumber\\
+ M&=12u_5+3u_8,&P&=30u_5-15u_8.\label{eq:pdecode}
+\end{align}
+Let $D_s$ denote the appropriate decoder. Appendix~\ref{app:encoding} gives
+an explicit affine encoding $E_s$ from these coordinates back to fifteen entries.
+Define the \emph{affine test} by
+\begin{equation}\label{eq:hull}
+ \uvec=E_s(D_s\uvec).
+\end{equation}
+This is a conjunction of fifteen explicit linear equalities; it is intentionally
+redundant so that it can be implemented without choosing a basis. It encodes
+the published affine constraints, including normalization.
+
+\begin{theorem}[Affine coordinates]\label{thm:codec}
+For every real coordinate vector $d$ of the appropriate size,
+$D_s(E_s(d))=d$ and $\sum_i E_s(d)_i=1$, for each $s\in\{\B,\C,\Pp\}$.
+Consequently each encoder is injective, and the affine test holds exactly on
+its image.
+\end{theorem}
+\begin{proof}
+Substitution into \eqref{eq:bdecode}--\eqref{eq:pdecode} cancels the other
+coordinates. Summing the fifteen entries in Appendix~\ref{app:encoding}
+gives one. The left-inverse identities imply injectivity and the last assertion.
+\end{proof}
+
+\begin{theorem}[Complete semialgebraic membership]\label{thm:image}
+An arbitrary real fifteen-vector belongs to the endpoint-extended model of
+shape $s$ if and only if it satisfies its affine test and the corresponding row:
+\begin{center}
+\begin{tabular}{lp{0.75\linewidth}}\toprule
+Shape & Additional necessary and sufficient conditions\\\midrule
+$\B$ & $0\le X,R\le1$, $M=XR$, $XR^3\le N\le XR$.\\[3pt]
+$\C$ & $0\le X,Y\le1$, $M=XY$, $N=MY^2$, $0\le P\le N$.\\[3pt]
+$\Pp$ & $0\le X,Y\le1$, $M=XY$, $0\le P\le M$.\\\bottomrule
+\end{tabular}
+\end{center}
+For finite nonnegative lengths, replace the coordinate ranges by
+$0<X,R\le1$ or $0<X,Y\le1$, and require $P>0$ in the last two rows.
+For strictly positive finite lengths, require $0<X,R<1$ or $0<X,Y<1$ and
+make both inequalities in the final interval strict. These tests are complete
+for all three parameter domains, including their degenerate faces.
+\end{theorem}
+\begin{proof}
+The published maps factor through the encoders with coordinate maps
+\begin{align*}
+ \B:&\quad (X,Y,Z)\longmapsto(X,YZ,XYZ,XY^3Z),\\
+ \C:&\quad (X,Y,W)\longmapsto(X,Y,XY,XY^3,XY^3W),\\
+ \Pp:&\quad (X,Y,W)\longmapsto(X,Y,XY,XYW).
+\end{align*}
+Thus $M=XR$ for $\B$ and $N=M Y^2$. Since $R=YZ$, the closed cube implies
+$R\le Y\le1$, whence $XR^3\le N\le XR$. For the other shapes,
+$P=NW$ or $P=MW$, proving necessity.
+
+For balanced sufficiency first suppose $X,R>0$. Then $N\ge XR^3>0$ and set
+\begin{equation}\label{eq:binverse}
+ Y=\sqrt{N/(XR)},\qquad Z=R/Y.
+\end{equation}
+The inequalities give $R\le Y\le1$, hence $0<Z\le1$. Direct substitution
+gives all four coordinates. If $X=0$, the constraints force $M=N=0$;
+choose $(X,Y,Z)=(0,R,1)$. If $R=0$, choose $(X,Y,Z)=(X,0,1)$.
+These explicit choices prove sufficiency on every closed face.
+
+For the caterpillar set $W=P/N$ when $N>0$. If $N=0$, then $P=0$ and
+any $W\in[0,1]$ works. The pseudocaterpillar uses $W=P/M$, with the same
+zero-denominator rule. The stated equalities reconstruct all coordinates,
+and the affine test reconstructs the entire vector.
+
+In the balanced finite domain $X,R>0$ already force $N>0$, so
+\eqref{eq:binverse} is positive. Strict upper inequality $N<XR$ excludes
+$Y=1$; strict lower inequality $N>XR^3$ excludes $Z=1$. Conversely
+$0<Y,Z<1$ makes both strict. For the other shapes, positive $X,Y$ make
+the denominator positive, and $0<P\le N$ or $0<P\le M$ is exactly
+$0<W\le1$; strict upper bounds are exactly $W<1$.
+\end{proof}
+
+\begin{theorem}[Constructive recovery]\label{thm:recovery}
+For a balanced coordinate vector satisfying the closed conditions with $X,R>0$,
+\eqref{eq:binverse} belongs to $(0,1]^2$ and recovers the vector exactly.
+For a caterpillar or pseudocaterpillar vector satisfying its closed conditions
+with $X,Y>0$, the respective ratios $P/N$ and $P/M$ lie in $[0,1]$ and
+recover the vector exactly.
+\end{theorem}
+\begin{proof}
+These are the constructive identities in the sufficiency proof. In particular,
+the balanced denominator is $XR>0$, the caterpillar denominator is
+$XY^3>0$, and the pseudocaterpillar denominator is $XY>0$.
+\end{proof}
+
+The ratios on positive parameters are closely related to the inverses already
+given in \cite[Proposition~8]{adr}. The content of Theorem~\ref{thm:image}
+is their converse: its finite list of observable conditions suffices for a
+physical parameter point, and covers the exceptional denominators explicitly.
+
+\section{Complete boundary fibres}
+
+\begin{theorem}[All fibres of each fixed shape]\label{thm:fibres}
+For balanced parameter triples with $Y,Y'\ge0$, even without upper bounds,
+their fifteen-vectors are equal if and only if
+\[
+ X=X',\qquad YZ=Y'Z',\qquad
+ \bigl(XYZ=0\ \text{or}\ (Y=Y'\ \text{and}\ Z=Z')\bigr).
+\]
+For each of the other two shapes, for arbitrary real parameter triples,
+their fifteen-vectors are equal if and only if
+\[
+ X=X',\qquad Y=Y',\qquad
+ \bigl(XY=0\ \text{or}\ W=W'\bigr).
+\]
+Thus the balanced exceptional stratum is $XR=0$, where only the product
+$YZ=R$ is retained. On the closed physical cube this fibre is nontrivial
+except at $X=0,R=1$, where $Y=Z=1$ is forced. For the other shapes,
+nonidentifiability occurs exactly on $XY=0$, where $W$ is arbitrary.
+\end{theorem}
+\begin{proof}
+The injective encoders reduce equality of full laws to equality of the displayed
+coordinates. For $\B$, $X,R,N$ determine the rest. If $XR\ne0$, equality
+of $N=XR Y^2$ gives $Y^2=Y'^2$; nonnegativity gives $Y=Y'$, and $Y\ne0$
+then gives $Z=Z'$. If $XR=0$, $N=0$ and no further restriction remains.
+For $\C$, $X,Y$ are observed, and if $XY\ne0$ then $XY^3\ne0$, so
+$P=XY^3W$ determines $W$. For $\Pp$, use $P=XYW$. If $XY=0$, the
+relevant coefficient is zero and all $W$ have the same image. The reverse
+implications follow by substitution.
+\end{proof}
+
+The fibre statement concerns a fixed rooted shape. Different binary shapes
+can describe the same contracted species tree when zero-length edges are
+allowed. We make no claim that the closed-domain rooting is unique.
+
+\section{Strict false positives for weaker tests}
+
+\begin{proposition}[Two explicit obstructions]\label{prop:witnesses}
+Let
+\[
+ u^{(1)}=E_\B(1/2,1/2,1/5,1/20),\qquad
+ u^{(2)}=E_\B(1/2,1/2,1/4,1/100).
+\]
+Each is strictly positive and normalized, passes the balanced affine test,
+and satisfies all the published universal strict pairwise orders
+\[
+ u_1>u_2,\quad u_1>u_4,\quad u_2>u_5,\quad u_4>u_5,\quad u_5>u_7.
+\]
+Neither belongs to the closed balanced model. The second also satisfies
+$M=XR$ and is exactly the law at unrestricted real parameters
+$(X,Y,Z)=(1/2,1/5,5/2)$.
+\end{proposition}
+\begin{proof}
+The five class values $(u_1,u_2,u_4,u_5,u_7)$ are respectively
+\[
+ (121/300,77/600,31/300,17/600,1/300)
+\]
+and
+\[
+ (313/750,31/250,21/250,61/1500,1/1500).
+\]
+Their class multiplicities are $(1,2,2,4,6)$, giving normalization, positivity
+and the orders directly. Theorem~\ref{thm:codec} gives the affine test.
+The first violates $M=XR$ because $1/5\ne1/4$. The second violates
+$XR^3\le N$ because $1/16>1/100$. Substitution verifies its real
+parameterization; its $Z=5/2$ is outside the physical cube.
+\end{proof}
+
+These examples separate membership from the pairwise-order signature used to
+identify the rooted topology within the model. They do not contradict the
+identifiability theorem or any statistical-consistency theorem for a rooting
+method. The second example also explains why solving equations without the
+physical-domain inequalities can produce inadmissible branch parameters.
+
+\section{Algorithm, checks and scope}
+
+For rational input probabilities, compute $D_s\uvec$, check fifteen affine
+equalities, and check the corresponding row of Theorem~\ref{thm:image} with
+the requested strictness. Every decision uses rational arithmetic. A rejection
+returns an explicit violated equality or inequality. An accepted regular point
+returns exact parameter powers; bisection of $t^2-a$ or $t^6-a$ on $[0,1]$
+provides certified rational survival-factor intervals. The exceptional cases
+return the fibre constraints from Theorem~\ref{thm:fibres}. Logarithmic branch
+lengths printed by the implementation are explicitly approximate.
+
+The implementation can relabel the three templates to check all 105 rooted
+binary quintets. It reports every exact fit, which matters on boundary strata.
+This is an exact model-membership tool, not a claim that empirical frequencies
+will satisfy an exact model or that this procedure is a statistically calibrated
+goodness-of-fit test. No finite-sample accuracy claim is made. The Python
+program, root enumeration and bit complexity are outside the Lean targets.
+
+Independent checks include 81 complete Kingman-history distributions, covering
+1215 topology probabilities; 576 exact classifications across all three domains;
+612 certified inverse intervals; 12288 boundary-fibre comparisons; and all 105
+positive labelled models. The merger-history oracle does not call the forward
+formula implementation. Two strict nonmodel witnesses also fail every labelled
+closed-template test in the independent program; the formal and manuscript
+claim in Proposition~\ref{prop:witnesses} is the stated balanced-template result.
+
+\begin{center}\small
+\begin{tabular}{p{0.22\linewidth}p{0.69\linewidth}}\toprule
+Paper result & Principal Lean declarations\\\midrule
+Theorem~\ref{thm:codec} & \texttt{b\_decode\_encode}, \texttt{c\_decode\_encode}, \texttt{p\_decode\_encode}; corresponding \texttt{encode\_mass} results\\
+Theorem~\ref{thm:image} & \texttt{balanced\_closed\_image}, \texttt{caterpillar\_closed\_image}, \texttt{pseudo\_closed\_image}; \texttt{finite} and \texttt{open} variants; nine coordinate-image equivalents\\
+Theorem~\ref{thm:recovery} & \texttt{balanced\_reconstruction}, \texttt{caterpillar\_reconstruction}, \texttt{pseudo\_reconstruction}\\
+Theorem~\ref{thm:fibres} & \texttt{balanced\_fibre}, \texttt{caterpillar\_fibre}, \texttt{pseudo\_fibre}\\
+Proposition~\ref{prop:witnesses} & \texttt{linear\_constraints\_insufficient}, \texttt{polynomial\_equations\_insufficient}, \texttt{algebraic\_witness\_extended\_parameterization}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The general larger-taxon nonlinear characterization and statistically calibrated
+fitting of noisy empirical distributions remain open here. The catalogue status
+is \emph{Partial}; the complete quintet result is \emph{Claimed}. All 33 named
+formal targets have independent Challenge/Solution statements and complete proof
+drafts. The package is prepared for Palomar checking, not submitted or accepted.
+
+\appendix
+\section{Published maps as affine encodings}\label{app:encoding}
+
+The formulas here are Appendix~B of \cite{adr}, reorganized into affine
+coordinates, not newly derived probability laws. Entries in each group are equal.
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Balanced indices & $E_\B(X,R,M,N)$\\\midrule
+$1$ & $1-2X/3-2R/3+M/3+N/15$\\
+$2,3$ & $R/3-M/6-N/10$\\
+$4,13$ & $X/3-M/3+N/15$\\
+$5,6,9,12$ & $M/6-N/10$\\
+$7,8,10,11,14,15$ & $N/15$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Caterpillar indices & $E_\C(X,Y,M,N,P)$\\\midrule
+$1$ & $1-2X/3-2Y/3+M/3+N/18+P/90$\\
+$2$ & $Y/3-M/6-N/9+P/90$\\
+$3$ & $Y/3-M/6-N/18-2P/45$\\
+$4,13$ & $X/3-M/3+N/18+P/90$\\
+$5,12$ & $M/6-N/9+P/90$\\
+$6,9$ & $M/6-N/18-2P/45$\\
+$7,8,10,11,14,15$ & $N/18+P/90$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Pseudocaterpillar indices & $E_\Pp(X,Y,M,P)$\\\midrule
+$1$ & $1-2X/3-2Y/3+4M/9-2P/45$\\
+$2,3$ & $Y/3-5M/18+P/90$\\
+$4,13$ & $X/3-5M/18+P/90$\\
+$5,6,7,9,10,12,14,15$ & $M/18+P/90$\\
+$8,11$ & $M/9-2P/45$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{adr} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Identifying the rooted species tree from the distribution of unrooted gene trees
+under the coalescent. \emph{Journal of Mathematical Biology} 62 (2011), 833--862.
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{split} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Split probabilities and species tree inference under the multispecies coalescent
+model. \emph{Bulletin of Mathematical Biology} 80 (2018), 64--103.
+\href{https://doi.org/10.1007/s11538-017-0363-5}{doi:10.1007/s11538-017-0363-5}.
+\bibitem{quintet2026} J. Cummings, M. Curiel, B. Currie, B. Kagy,
+U. Ranasinghe and J. A. Rhodes.
+Identifiability of phylogenetic networks and quintet concordance factors.
+Preprint (2026).
+\href{https://arxiv.org/abs/2608.03544}{arXiv:2608.03544}.
+\bibitem{qr} Y. Tabatabaee, K. Sarker and T. Warnow.
+Quintet Rooting: rooting species trees under the multi-species coalescent model.
+\emph{Bioinformatics} 38 (2022), i109--i117.
+\href{https://doi.org/10.1093/bioinformatics/btac224}{doi:10.1093/bioinformatics/btac224}.
+\bibitem{qrstar} Y. Tabatabaee, S. Roch and T. Warnow.
+Statistically consistent rooting of species trees under the multispecies coalescent
+model. \emph{RECOMB 2023}, LNCS 13976, 41--57.
+\href{https://doi.org/10.1007/978-3-031-29119-7_3}{doi:10.1007/978-3-031-29119-7\_3}.
+\end{thebibliography}
+\end{document}

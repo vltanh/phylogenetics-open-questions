@@ -1,0 +1,354 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\BH}{\mathcal B}
+\newcommand{\E}{\mathcal E}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\R}{\mathbb R}
+\newcommand{\supp}{\operatorname{supp}}
+\title{Exact geometric consensus on multipartite split-conflict classes in BHV tree space}
+\author{AI-assisted research draft; independent specialist review pending}
+\date{November 30, 2026 \quad --- \quad Partial research result}
+\begin{document}
+\maketitle
+\begin{abstract}
+Billera--Holmes--Vogtmann proposed comparing strict, majority and probabilistic
+consensus rules in geometric tree space. We characterize a recognizable
+arbitrary-taxon class on which the global BHV Fr\'echet mean of a finite weighted
+sample is given by an exact, non-iterative formula. We assume that each connected
+component of the incompatibility graph of all observed splits is complete
+multipartite. The sample-support tree space is then a Euclidean product of
+wedges of positive orthants, one per conflict component. On each component,
+a competing page of compatible splits wins exactly when the norm of its
+weighted aggregate vector exceeds the total weighted norms of observations
+on other pages. Its mean vector is a positive rescaling of that aggregate;
+otherwise the component collapses to a multifurcation. This strictly extends
+the clique class, on which the criterion reduces to an exact rational
+length-majority formula. We give polynomial graph recognition, an explicit
+forbidden-triple certificate, sharp stability margins, exact algebraic
+examples, and a comparison with frequency majority. The number of algebraic
+operations is polynomial; a polynomial Turing-bit bound for arbitrary sums
+of square roots is \emph{not} claimed. This is a partial answer to the broad
+geometric consensus question, not an algorithm for general BHV means.
+\end{abstract}
+
+\section{Question, definitions, and established results}
+Billera, Holmes and Vogtmann~\cite{BHV} motivate the comparison of
+strict and majority consensus, Bayesian summaries and geometric averaging.
+In BHV tree space, a weighted Fr\'echet mean minimizes a sum of squared
+geodesic distances and is unique by the CAT(0) property. Algorithms and
+stickiness phenomena are established~\cite{OP,MOP,BO}. In particular,
+Anaya et al.~\cite{Anaya} prove general directional split criteria and a
+sufficient total-length inequality. The new claim here is an explicit
+\emph{necessary-and-sufficient class characterization}, one-pass exact
+mean formula, graph obstruction and stability certificate. These general
+background results are not claimed as new.
+
+Work in rooted BHV space $\BH$ on $n\ge3$ labelled taxa $X$ (equivalently
+unrooted BHV with a fixed outgroup). Internal edge coordinates correspond to
+proper clades $s\subsetneq X$ of cardinality at least two. Clades are
+\emph{compatible} if they are nested or disjoint. A tree is a nonnegative
+vector whose positive clades are pairwise compatible. Each compatible
+orthant has its Euclidean metric, and faces are identified by zero-length
+edges. Terminal lengths, if present, form common Euclidean coordinates
+and are averaged separately.
+
+Let $T_1,\ldots,T_m$ be nonnegatively weighted input trees, weights
+$w_i\ge0$ and $W=\sum_i w_i>0$. Write $x_i(s)$ for its branch length,
+with zero for absent splits, and $S=\bigcup_i\supp(T_i)$ for the set of
+observed positive splits. The \emph{incompatibility graph} $G(S)$ has
+vertices $S$, with edges between incompatible clades. Its connected
+components are $C_1,\ldots,C_q$. A graph is \emph{complete multipartite}
+when its vertices partition into nonempty independent sets
+$P_1,\ldots,P_k$ (\emph{pages}) and every cross-page pair is adjacent.
+A singleton component has one page. A disjoint union of cliques is the
+special case where every page has one vertex. Our condition is imposed
+on the entire set of observed splits, not just on conflicts between
+pairs of input trees.
+
+\section{A global support projection and an orthant-wedge product}
+\begin{lemma}[Pruning without any global shortcut]\label{lem:prune}
+For any set $S$ of clades, the subspace $\BH_S$ consisting of trees
+with positive splits in $S$ is closed and geodesically convex. The map
+$P_S:\BH\to\BH_S$ deleting coordinates outside $S$ is nonexpansive;
+it fixes $\BH_S$. Consequently the unique \emph{global} Fr\'echet
+mean of a sample supported in $S$ belongs to $\BH_S$.
+\end{lemma}
+\begin{proof}
+Deletion restricts to an orthogonal Euclidean projection on each
+compatible orthant and agrees across identified faces. It contracts the
+length of every piecewise-orthant path. By the intrinsic path-metric
+definition and piecewise approximation, it is globally $1$-Lipschitz.
+For endpoints in $\BH_S$ it sends a minimizing path to another path of
+no larger length with the same endpoints; uniqueness of the BHV geodesic
+forces the original path to stay in $\BH_S$. For any candidate $Y$ and
+sample point $T_i\in\BH_S$, one has
+$d(P_SY,T_i)\le d(Y,T_i)$. If the unique global mean were outside
+$\BH_S$, its distinct projection would also minimize the same objective,
+a contradiction. The CAT(0) uniqueness is established background~\cite{BHV}.
+\end{proof}
+
+Let $\mathsf W(d_1,\ldots,d_k)$ denote the metric space obtained by gluing
+the positive orthants $\R_+^{d_1},\ldots,\R_+^{d_k}$ along their origins.
+Its intrinsic distance is Euclidean within a page and $\|u\|_2+\|v\|_2$
+for points on distinct pages. The latter holds because different pages
+meet only at the origin, so every cross-page path passes through it.
+For $d_j=1$ this is a metric spider.
+
+\begin{lemma}[Product of orthant wedges]\label{lem:wedge}
+If every component $C_a$ of $G(S)$ is complete multipartite, with pages
+$P_{a1},\ldots,P_{ak_a}$, then there is a canonical isometry
+\[
+\BH_S \cong \prod_{a=1}^q
+  \mathsf W\bigl(|P_{a1}|,\ldots,|P_{ak_a}|\bigr),
+\qquad d_{\BH}^2=\sum_a d_a^2.                         \tag{1}
+\]
+It is an isometry for the full BHV geodesic metric, not just the metric
+of paths artificially constrained to $S$.
+\end{lemma}
+\begin{proof}
+Within each component, a compatible set contains clades from at most
+one page; within a page all clades are mutually compatible.
+Between components there are no conflicting pairs, so all independent
+page choices may be combined. Thus the allowed orthants are exactly
+products of one positive orthant (or origin) per component. The
+Euclidean norm and face identifications on every such product orthant
+agree with the claimed metric-product construction. The induced
+intrinsic length metrics agree. Lemma~\ref{lem:prune} says that leaving
+this subspace cannot shorten distances between its points, proving
+that equation~(1) holds in the unrestricted tree space.
+\end{proof}
+
+\section{An exact global Fr\'echet mean formula}
+For each component and page $P_j$ (suppressing the component index),
+let $x_{ij}\in\R_+^{|P_j|}$ be the restriction of $T_i$ to that page.
+Because $T_i$ has compatible positive splits, at most one page has
+$x_{ij}\ne0$. Put
+\[
+ v_j=\sum_{i=1}^m w_i x_{ij},\quad
+ a_j=\|v_j\|_2,\quad
+ L_j=\sum_{i=1}^m w_i\|x_{ij}\|_2,\quad
+ b_j=\sum_{h\ne j}L_h,\quad h_j=a_j-b_j.             \tag{2}
+\]
+All these quantities are nonnegative except the margin $h_j$. They
+involve at most square roots of rational sums of squares for rational
+input lengths. The total $L=\sum_jL_j$ satisfies $a_j\le L_j$.
+
+\begin{theorem}[Closed-form global mean on multipartite conflicts]
+\label{thm:main}
+For every number of taxa, input trees, weights, and complete-multipartite
+conflict components, the following construction gives the unique \emph{global}
+BHV Fr\'echet mean. Process each component independently:
+\begin{enumerate}
+\item If $h_j>0$ for some page $j$, put all other pages at the origin
+and assign its positive splits the vector
+\[
+ \boxed{\displaystyle z_j=\frac{h_j}{W\,\|v_j\|_2}v_j.} \tag{3}
+\]
+\item If every $h_j\le0$, put the entire component at the origin.
+\end{enumerate}
+At most one page has positive margin. If $h_j=0$ there is no positive
+edge in that component. The rule handles repeated trees, zero weights,
+nonbinary input and output trees, and arbitrarily many independent
+conflict components.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:prune} and~\ref{lem:wedge}, the full BHV mean is the
+sum-of-squares optimizer of independent wedge factors. On a fixed page
+$j$, let $z\ge0$. Observations on that page contribute
+$w_i\|z-x_{ij}\|_2^2$; observations on another page contribute
+$w_i(\|z\|_2+\|x_{ih}\|_2)^2$. Expansion gives the exact identity
+\[
+ F_j(z)=F(0)+W\|z\|_2^2-2\langle z,v_j\rangle
+                         +2b_j\|z\|_2.               \tag{4}
+\]
+For $r=\|z\|_2$, Cauchy--Schwarz bounds
+$\langle z,v_j\rangle\le r\|v_j\|_2=r a_j$. When $v_j\ne0$,
+equality is attained by the admissible nonnegative vector
+$z=(r/a_j)v_j$; when $v_j=0$ the linear term vanishes. Thus minimizing
+on page $j$ reduces exactly to minimizing
+$W r^2-2h_jr$ over $r\ge0$. If $h_j\le0$, the unique page minimum is
+$r=0$. If $h_j>0$, then $a_j>0$ and the unique page minimizer is
+(3), which improves the origin loss by $h_j^2/W>0$.
+
+Two distinct pages cannot both have positive margins: since
+$h_j\le L_j-(L-L_j)=2L_j-L$, positivity would imply $L_j>L/2$
+for each of them, contradicting $\sum_hL_h=L$. Therefore at most one
+page beats the origin. The resulting component minimizer and hence the
+product global optimizer are unique. This proof uses no fixed taxon
+bound or assumption that the BHV minimizer remains in an input orthant.
+\end{proof}
+
+\begin{corollary}[Rational length majority on clique components]
+\label{cor:clique}
+If every conflict component is a clique, let
+$A_s=\sum_iw_i x_i(s)$, $A(C)=\sum_{s\in C}A_s$. The mean contains
+split $s$ of component $C$ exactly when
+\[
+ \boxed{2A_s>A(C),\qquad \ell_{\mathrm{mean}}(s)
+       =\frac{2A_s-A(C)}{W}.}                          \tag{5}
+\]
+Otherwise that component becomes unresolved. There is at most one winner
+per component. For rational inputs, this is an exact rational algorithm
+with polynomial Turing-bit complexity.
+\end{corollary}
+\begin{proof}
+Every page is one ray, so $a_s=L_s=A_s$ and
+$b_s=A(C)-A_s$. Substitute into Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{corollary}[Robustness under weighted length errors]
+\label{cor:robust}
+Fix the page assignments and weights. Perturb the observations from
+$x_{ij}$ to $x'_{ij}$ and set
+$\Delta=\sum_iw_i\|x_i-x'_i\|_2$, where each difference is measured
+within the observation's original page. Then for every page
+\[
+ |h'_j-h_j|\le\Delta.                              \tag{6}
+\]
+A page selected with $h_j>\Delta$ remains selected. If every margin
+is $<-\Delta$, the component remains unresolved. The coefficient one
+is best possible. On clique components this specializes to the sharp
+$\ell^1$ bound on changes in aggregated branch lengths.
+\end{corollary}
+\begin{proof}
+Triangle and reverse-triangle inequalities give
+$|\|v'_j\|-\|v_j\||\le\sum_{i:x_i\in P_j}w_i\|x'_i-x_i\|$
+and
+$|b'_j-b_j|\le\sum_{i:x_i\notin P_j}w_i\|x'_i-x_i\|$.
+Add them to obtain (6). The selection implications follow from the
+strict inequalities of Theorem~\ref{thm:main}. The bound is achieved
+on a single ray by perturbing just its aggregate length.
+\end{proof}
+
+\section{Recognition and exact computation}
+\begin{theorem}[Recognition or a forbidden compatibility triple]
+\label{thm:recognize}
+Let $K\le m(n-2)$ be the number of distinct observed nontrivial clades.
+With explicit clade bitsets, in $O(K^2n)$ bit operations one can either
+recognize that every component of $G(S)$ is complete multipartite and
+produce all its pages, or return three vertices $a,b,c$ in one conflict
+component satisfying
+\[
+ a\text{ compatible with }b,\quad
+ b\text{ compatible with }c,\quad
+ a\text{ incompatible with }c.                     \tag{7}
+\]
+The triple witnesses failure of the class condition, \emph{not} hardness
+of BHV mean computation. Once recognized, the mean is given by a polynomial
+number of rational additions/multiplications, Euclidean norms, and
+exact algebraic comparisons. For general rational inputs, \emph{no
+polynomial bit-complexity guarantee for comparing arbitrary sums of square
+roots is asserted}. The clique specialization admits such a guarantee.
+\end{theorem}
+\begin{proof}
+Build the incompatibility adjacency matrix by pairwise containment and
+disjointness tests. Within each connected component, take the complement
+graph; the candidate pages are its connected components. Its nonadjacency
+relation (compatibility) is an equivalence relation precisely when each
+candidate page is a clique in the complement, or equivalently when
+every pair of distinct pages is completely adjacent in the original graph.
+If this fails, a shortest complement-graph path between two original
+conflicting vertices of the same candidate page has at least two edges.
+Any three consecutive vertices of this shortest path give (7): adjacent
+pairs are compatible and the endpoints are incompatible, since a chord
+would contradict shortestness. If there is no failure, the pages satisfy
+the complete-multipartite definition. Finally Theorem~\ref{thm:main}
+requires only polynomially many explicit vector and norm operations.
+A general algebraic sign comparison is computable by standard
+real-algebraic procedures, but its polynomial Turing-bit complexity is
+not part of this result. In singleton pages all expressions stay
+rational and polynomial bit complexity follows directly.
+\end{proof}
+
+\section{Examples and comparison with standard consensus}
+\paragraph{Frequency reversal and unresolved consensus.}
+Consider two observations of clade $\{0,1\}$ of length $1$ each, and
+one incompatible clade $\{0,2\}$ of length $5$, all weights one.
+Strict consensus contains neither split; majority-rule selects
+$\{0,1\}$. The geometric mean instead contains $\{0,2\}$ with
+length $(5-2)/3=1$. If the last length is $2$, the BHV mean is
+unresolved. Thus frequencies alone do not identify the geometric mean.
+
+\paragraph{A strict multipartite extension.}
+On labels $0,1,2,3,4$, consider two alternative compatible pages
+\[
+ P_1=\{\{0,1\},\{0,1,2\}\},\qquad
+ P_2=\{\{0,3\},\{0,3,4\}\}.
+\]
+Every split on one page is incompatible with every split on the other,
+so the graph is $K_{2,2}$, \emph{not} a disjoint union of cliques.
+Take two equally weighted input trees supported on the respective pages,
+with length vectors $(3,4)$ and $(1,2)$. Then
+$v_1=(3,4)$, $a_1=5$, $b_1=\sqrt5$, $W=2$, and
+\[
+ z_1=\frac{5-\sqrt5}{10}(3,4).                         \tag{8}
+\]
+The second page vanishes. This exact algebraic answer is beyond the
+rational clique-only formula.
+
+\paragraph{Unbounded independent uncertainty.}
+Repeat compatible topological blocks with alternative cherry resolutions.
+Their conflict graph is a disjoint union of triangle components and
+isolated compatible backbone splits. Hence our class allows unbounded
+numbers of components and taxa. Using nested alternative chains allows
+positive-dimensional wedge pages, as in the $K_{2,2}$ example.
+
+The supplied \texttt{checks/consensus.py} is a standard-library,
+exact-rational clique solver. The separate
+\texttt{checks/multipartite.py} handles complete multipartite components
+with symbolic algebraic radicals (SymPy), returning an explicit
+compatibility witness on rejection; it refuses to guess a radical sign
+that cannot be certified. Independent exact tests check graph identities,
+multidimensional sample objectives and perturbation bounds.
+
+\section{Novelty and formal verification boundary}
+The CAT(0) tree-space geometry, convex pruning, means and their numerical
+algorithms~\cite{BHV,OP,MOP,BO}, the one-spider optimization principle,
+and the general split-weight sufficiency conditions~\cite{Anaya} are
+established results. The research claim is their exact combination as a
+complete-multipartite conflict characterization with a global explicit
+optimizer, recognition obstruction and robustness bound. A targeted
+repository and publication search found no earlier version of this
+specific package; negative searches do not certify publication priority.
+This is an independent draft research claim, not a peer-reviewed theorem.
+
+The accompanying Lean library proves finite spider and quadratic
+optimization, elementary vector/radial certificates and robustness
+inequalities with explicitly stated hypotheses. They \emph{do not}
+construct BHV tree space or certify the concrete gluing/projection
+isometry inside Lean. Those are fully explained as mathematical arguments
+above, and the exact formal boundary is mapped in
+\texttt{PROOF\_MAP.md}. The pinned Lean build and local axiom audits passed
+for all 28 formal targets. Comparator and NanoDa validation remain pending. The general BHV mean problem and full
+probabilistic/Bayesian consensus comparison remain outside this result.
+
+\enlargethispage{2\baselineskip}
+\begin{thebibliography}{9}
+\bibitem{BHV} L. J. Billera, S. P. Holmes and K. Vogtmann,
+\emph{Geometry of the space of phylogenetic trees},
+Advances in Applied Mathematics 27 (2001), 733--767.
+\href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{OP} M. Owen and J. S. Provan,
+\emph{A fast algorithm for computing geodesic distances in tree space},
+IEEE/ACM TCBB 8 (2011), 2--13.
+\href{https://doi.org/10.1109/TCBB.2010.3}{doi:10.1109/TCBB.2010.3}.
+\bibitem{MOP} E. Miller, M. Owen and J. Provan,
+\emph{Polyhedral computational geometry for averaging metric phylogenetic trees},
+Advances in Applied Mathematics 68 (2015), 51--91.
+\href{https://doi.org/10.1016/j.aam.2015.04.002}{doi:10.1016/j.aam.2015.04.002}.
+\bibitem{BO} D. G. Brown and M. Owen,
+\emph{Mean and variance of phylogenetic trees},
+Systematic Biology 69 (2020), 139--154.
+\href{https://doi.org/10.1093/sysbio/syz041}{doi:10.1093/sysbio/syz041}.
+\bibitem{Anaya} M. Anaya et al.,
+\emph{Properties for the Fr\'echet mean in Billera--Holmes--Vogtmann treespace},
+Advances in Applied Mathematics 120 (2020), 102072.
+\href{https://doi.org/10.1016/j.aam.2020.102072}{doi:10.1016/j.aam.2020.102072}.
+\end{thebibliography}
+\end{document}

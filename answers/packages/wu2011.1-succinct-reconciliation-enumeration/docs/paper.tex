@@ -1,0 +1,323 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newcommand{\dd}{\delta}
+\newcommand{\up}{\operatorname{up}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\cost}{\operatorname{cost}}
+\title{Logarithmic amortized enumeration of bounded-duplication reconciliations}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Wu and Zhang asked whether their enumeration of nearly optimal duplication
+reconciliations could avoid a factor equal to the number of gene vertices.
+We retain their canonical nearest-mapping-change tree and index every legal
+move by its cost increment, independently of the remaining budget. A change
+at one vertex alters at most five index entries. A suffix query in a segment
+tree then selects the next affordable move without traversing the excluded
+boundary. After preprocessing, the resulting traversal uses
+$O(N\log(m+1))$ arithmetic/RAM operations for $N$ reconciliations of a gene
+tree with $m$ vertices. Outputs are parent references and one-coordinate
+edits; the bound is amortized, not worst-case delay. The same construction
+allows arbitrary nonnegative integer weights on duplication vertices.
+We give a concrete implementation, exhaustive checks, and source-reviewed
+Lean drafts for the local model, index specification, and operation counts.
+Lean compilation and Comparator execution have not been performed.
+\end{abstract}
+
+\section{Problem and comparison}
+
+Let $G$ and $S$ be finite rooted binary gene and species trees. Species leaves
+have distinct labels; gene leaves may repeat species labels. A reconciliation
+$f:V(G)\to V(S)$ preserves the prescribed leaf labels and ancestry. The root
+of $G$ is not forced to the root of $S$. The model is the vertex-map model of
+Wu and Zhang~\cite{wu}; duplication is determined by their conditions
+(D-i) and (D-ii), including a shared initial species edge on the two child
+paths. This is different from simply testing equality of parent and child
+images.
+
+Write $\dd_f(v)\in\{0,1\}$ for the duplication indicator, zero at gene leaves.
+For fixed weights $w_v\in\mathbb N$, define
+\[
+ D_w(f)=\sum_{v\in V(G)}w_v\dd_f(v).
+\]
+The source problem uses $w_v=1$. Given an integer threshold $C\ge D_w(M)$,
+where $M$ is the LCA map, we enumerate precisely the maps with $D_w(f)\le C$.
+There is no bound on either tree size or on $C-D_w(M)$.
+
+Wu and Zhang give $O(mN)$ enumeration time and describe two obstacles:
+the excluded boundary can be large, and a budget change can invalidate many
+eligible moves simultaneously. Our keys record the increment of a move;
+the remaining budget is a query parameter. Consequently a budget change
+requires no index changes. Listing solution subtrees of a reconciliation
+graph in time linear in an explicit solution's size is standard; for example,
+Wang et al.~\cite{wang} discuss that bound. Our improvement concerns succinct
+edits in the specific Wu--Zhang space, not the cost of copying every map.
+The literature comparison is a targeted audit rather than an exhaustive
+certification of priority.
+
+\section{Concrete model and local moves}
+
+Represent a species vertex by its binary path from the root: the root is the
+empty word, and the two daughter subtrees of $s$ have prefixes $s0$ and $s1$.
+Write $a\preceq b$ when $a$ descends from $b$, including equality.
+Two images $a,b$ are \emph{separated at $s$} when one descends from $s0$ and
+the other from $s1$. Thus an internal gene vertex is a speciation exactly
+when its two child images are separated at its image. This is the binary-path
+form of the source's (D-i)/(D-ii) definition and Lemma 1(ii).
+
+Let $p(v)$ be the gene parent, using $p(r)=r$ at the root. Put
+$\up(s)$ for deletion of the last bit of a nonroot species path. For an
+internal vertex $u$, $f[u]$ changes just $f(u)$ to $\up(f(u))$. The move is
+legal if $f(u)$ is nonroot and either $u$ is the gene root or the new image
+descends from $f(p(u))$.
+
+For any map, whether valid or not, define
+\[
+ A(u)=\{u,p(u)\},\qquad
+ \Delta_f(u)=\sum_{v\in A(u)}w_v\bigl(\dd_{f[u]}(v)-\dd_f(v)\bigr).
+\]
+The set notation counts the gene root only once. All keys can be evaluated
+from a constant number of species-ancestor queries, using preorder intervals.
+
+\begin{theorem}[Local move identities]\label{thm:move}
+For every reconciliation $f$ the following hold.
+\begin{enumerate}
+\item A move is legal exactly when $u$ is internal, $f(u)$ is nonroot, and
+either $u$ is the gene root or $f(u)\ne f(p(u))$.
+\item Every legal move preserves the reconciliation constraints.
+\item For every $u$, the full cost difference satisfies
+$D_w(f[u])-D_w(f)=\Delta_f(u)$. This identity also holds for arbitrary maps.
+\item In a legal move every duplication indicator is nondecreasing. Hence
+$\Delta_f(u)\ge0$ for nonnegative integer weights. When all weights are one,
+$\Delta_f(u)\in\{0,1,2\}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+On an ancestor chain a single upward step remains below the parent image
+exactly when the two current images differ. Its image remains a species
+vertex because the vertex paths are prefix-closed. Gene-leaf images are
+unchanged, the edited vertex remains above its children, and only its edge
+to its parent needs the legality test. This proves the first two claims.
+
+The duplication at $v$ depends only on $f(v)$ and the two child images.
+Changing $f(u)$ can therefore affect only $u$ and $p(u)$, giving the exact
+sum identity, including the root case. After raising $u$, its two child
+images lie in the same daughter branch of the new image, so its duplication
+indicator is one. At any other vertex the parent image is unchanged and
+each old child image descends from the corresponding new child image.
+If the new images are separated, the old images were separated as well.
+Thus a duplication cannot disappear. At most two indicators rise, each by
+at most one. Multiplication by nonnegative weights preserves this ordering.
+\end{proof}
+
+\section{Five entries and a lazy threshold}
+
+Give every gene vertex its preorder number, starting with zero. Define the
+budget-independent key
+\[
+ k_f(v)=\begin{cases}\Delta_f(v)&\text{if the move at $v$ is legal},\\
+ +\infty&\text{otherwise}.
+ \end{cases}
+\]
+Let
+\[
+ R(u)=\{u,p(u)\}\cup\ch(u)\cup\ch(p(u)).
+\]
+For nonroot $u$ these are $u$, its parent, its sibling, and its children;
+for the root the repeated sets coalesce.
+
+\begin{theorem}[Uniform index repair]\label{thm:repair}
+For every gene vertex $u$, $|R(u)|\le5$. If $g$ differs from $f$ only at $u$,
+then $k_g(v)=k_f(v)$ for all $v\notin R(u)$. Replacing precisely the keys
+in $R(u)$ by freshly computed keys gives the entire correct index for $g$.
+These assertions hold for arbitrary maps and arbitrary replacement images,
+and so cover both forward and undo operations.
+\end{theorem}
+\begin{proof}
+The legality guard at $v$ reads only $v$ and $p(v)$. Its increment reads the
+two scores at $v,p(v)$ before and after changing $v$. These scores read only
+the images at $\{v,p(v)\}\cup\ch(v)\cup\ch(p(v))=R(v)$.
+The relation $u\in R(v)$ is symmetric: parent--child dependence is symmetric,
+and the remaining relation is that of being siblings. Thus a change at $u$
+cannot alter a key outside $R(u)$. At a nonroot vertex, $u$ already belongs
+to $\ch(p(u))$, giving at most $1+2+2=5$ vertices. At the root the bound is
+at most three. Pointwise substitution proves the final assertion.
+\end{proof}
+
+For a cursor $a$ and remaining budget $r$, the index query is
+\[
+ \operatorname{first}(k,a,r)=\min\{v:\operatorname{id}(v)\ge a,\ k(v)\le r\},
+\]
+or no result if the set is empty. A standard segment tree stores the minimum
+key of each interval. Its left-first search prunes an interval if it precedes
+the cursor or its minimum exceeds $r$. Point changes and suffix queries use
+$O(\log(m+1))$ time and the index uses $O(m)$ space. To see the query bound,
+there is at most one path intersecting the lower boundary of the suffix;
+after that boundary, unsuccessful intervals are pruned at their roots and
+only the path to the first successful leaf is descended. Thus only a constant
+number of nodes per level are examined. No global reclassification is done
+when $r$ changes.
+
+\begin{theorem}[Exact successor specification]\label{thm:successor}
+The query $\operatorname{first}(k_f,a,C-D_w(f))$ returns $v$ exactly when $v$
+is the least preorder vertex at or after $a$ whose move is legal and whose
+result has cost at most $C$. It returns no result exactly when no such vertex
+exists.
+\end{theorem}
+\begin{proof}
+For a legal move, Theorem~\ref{thm:move} gives
+$k_f(v)\le C-D_w(f)$ if and only if $D_w(f[v])\le C$.
+Illegal moves have infinite keys. Taking the least member, or checking that
+the finite set is empty, proves both statements.
+\end{proof}
+
+\section{Traversal and the enumeration bound}
+
+We use the canonical NMC tree from Wu and Zhang's enumeration section.
+Every reconciliation has a unique sequence of upward moves whose preorder
+coordinates are nondecreasing, starting from $M$. The allowed children of
+a map therefore use coordinates at least the last coordinate in that sequence.
+This structural result is cited background, not a new Lean theorem here.
+It depends on the map space, not the choice of weights. For completeness,
+the underlying reason is that ancestors precede descendants: setting each
+coordinate in order from its LCA value to its final value is valid, and its
+number of upward steps is fixed by the two images. Nonnegative increments
+make the bounded-cost part a rooted subtree.
+
+Maintain one mutable map and a stack. A frame records the next sibling
+cursor, the output identifier of its map, and the undo information for its
+incoming move. At a successful query returning $v$, advance the current
+frame's cursor to $\operatorname{id}(v)+1$, apply the move, repair its keys,
+and push a new frame whose cursor is $\operatorname{id}(v)$. At an
+unsuccessful query, pop the frame and undo its incoming move, repairing the
+same keys. Emit the root once and emit a record after each forward move.
+Theorems~\ref{thm:repair} and~\ref{thm:successor} maintain the exact index and
+therefore traverse exactly the canonical bounded-cost subtree. Excluded
+full maps are never entered; local keys of unaffordable moves may of course
+be evaluated during initialization and repair.
+
+\begin{theorem}[Termination even at zero cost]\label{thm:potential}
+Let $\Phi(f)=\sum_v |f(v)|$, where path length is species depth.
+Every forward move at a nonroot species image satisfies
+$\Phi(f[u])+1=\Phi(f)$.
+\end{theorem}
+\begin{proof}
+Exactly one path loses its final bit. All other summands are unchanged.
+\end{proof}
+
+\begin{theorem}[Exact traversal counters]\label{thm:counters}
+A complete traversal with $N$ output vertices makes exactly $2N-1$ successor
+queries and at most $10(N-1)$ point repairs. Here every forward edge and its
+undo repair at most five keys, and the initial index construction is separate.
+\end{theorem}
+\begin{proof}
+Every vertex has one unsuccessful final query; every nonroot vertex is
+entered by one successful query. Hence there are $N+(N-1)$ queries.
+There are $N-1$ forward edges and $N-1$ undo edges; each repairs at most five
+keys by Theorem~\ref{thm:repair}. The Lean proof expresses the same count on
+ordered forests: $q(T)+r(T)=2n(T)$, where $r$ is the number of forest roots,
+and the sum of incoming repair counts is at most $5n(T)$. A single root has
+zero incoming cost.
+\end{proof}
+
+\subsection*{Algorithmic consequence and output convention}
+Combining the cited canonical NMC tree, the exact successor specification,
+the repair theorem, and the segment-tree bounds yields
+\[
+ O\bigl((m+n)\log(n+1)+N\log(m+1)\bigr)
+\]
+arithmetic/RAM operations, with $n=|V(S)|$. The stated preprocessing bound
+uses the binary-lifting LCA tables implemented in the prototype, preorder
+intervals, and bottom-up LCA evaluation. Working space is
+$O(n\log(n+1)+m+mh_S)$, where $h_S$ is species height: the index and map use
+$O(m)$, and Theorem~\ref{thm:potential} bounds stack depth by $1+mh_S$.
+These are operation counts on exact integer keys, costs, and output
+identifiers. They are not bit-complexity bounds for unbounded integers.
+
+The first record gives $M$. Each subsequent record contains an identifier,
+the identifier of its canonical parent, a gene coordinate, and its new
+species image; the implementation also reports its cost. The parent may be
+any earlier record, not necessarily the immediately previous one. The records
+specify every map exactly and support replay with persistent edits.
+Reconstructing, retaining, or printing every explicit $m$-entry map incurs
+its own cost; it is not covered by the succinct bound. The reference
+\texttt{--full} mode materializes all maps and is deliberately outside that
+space bound. A long return along the traversal stack may occur between two
+outputs, so the improved guarantee is amortized, not worst-case delay.
+
+\section{Proof scope and reproducible checks}
+
+The Lean model uses binary paths, a finite prefix-closed species vertex set,
+and an explicit binary gene topology. Its local results permit prescribed
+images at gene leaves and topological vertex numberings more generally than
+the source's species-leaf labels and preorder numbering; all source inputs
+are included. The CLI enforces binary input trees, unique species labels,
+and species-leaf images of gene leaves.
+
+The table maps every numbered theorem to its Lean declarations.
+Where appropriate, the prefix \texttt{SuccinctGDL.Gene} is suppressed.
+\begin{center}\small
+\begin{tabular}{p{0.14\linewidth}p{0.79\linewidth}}
+\toprule
+Paper & Lean declarations\\
+\midrule
+Theorem~\ref{thm:move} & \texttt{canRaise\_iff\_strict}, \texttt{raised\_reconciles},
+\texttt{cost\_change\_eq\_increment}, \texttt{duplication\_mono\_raise},
+\texttt{increment\_nonnegative}, \texttt{unit\_increment\_bounds}\\
+Theorem~\ref{thm:repair} & \texttt{scope\_card\_le\_five}, \texttt{key\_update\_outside},
+\texttt{repairedKeys\_eq}\\
+Theorem~\ref{thm:successor} & \texttt{SuccinctGDL.first\_child\_spec},
+\texttt{SuccinctGDL.firstEligible\_none\_iff}\\
+Theorem~\ref{thm:potential} & \texttt{SuccinctGDL.potential\_drop}\\
+Theorem~\ref{thm:counters} & \texttt{SuccinctGDL.VisitForest.traversal\_counters}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal query is a finite-set specification, not a claim that filtering
+all coordinates is logarithmic. The cached segment-tree implementation,
+RAM cost model, and correspondence of the Python traversal to the cited
+canonical tree are paper-level algorithm arguments. The Lean drafts prove
+the local mathematics, exact query specification, and abstract traversal
+counters. This separation is explicit; no extracted implementation or
+machine-checked runtime is claimed.
+
+The independent verifier enumerates every assignment of species vertices to
+gene internal vertices in its small instances, filters them by global
+ancestry and the actual duplication rule, and compares the complete result
+to decoded streamed records. Across 8,568 tree/label/weight/budget instances,
+21,369 outputs agree. It also checks each candidate increment against a full
+cost recomputation, the five-coordinate dependency, restoration after undo,
+the exact query count, and the repair bound. Zero weights, repeated labels,
+one-species trees, omitted species, and species-root images are included.
+
+These computations support the implementation and detect model mistakes;
+they do not prove the general theorems. The Lean sources have undergone
+source review, with no compilation required for this draft. The Challenge
+imports only the canonical definitions, and its Solution repeats the nine
+target statements exactly. No custom axioms or admitted proofs appear in
+the proof library or Solution. Intentional Challenge placeholders are the
+only admitted statements. A successful Lean build, axiom audit, and
+Comparator run remain required before claiming machine verification or
+Palomar acceptance. No independent human review or source-author endorsement
+is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{wu} T. Wu and L. Zhang.
+Structural properties of the reconciliation space and their applications
+in enumerating nearly-optimal reconciliations between a gene tree and a
+species tree. \emph{BMC Bioinformatics} 12(Suppl 9), S7 (2011).
+\href{https://doi.org/10.1186/1471-2105-12-S9-S7}{doi:10.1186/1471-2105-12-S9-S7}.
+\bibitem{wang} Y. Wang, A. Mary, M.-F. Sagot, and B. Sinaimeri.
+Efficiently sparse listing of classes of optimal cophylogeny reconciliations.
+\emph{Algorithms for Molecular Biology} 17, 2 (2022).
+\href{https://doi.org/10.1186/s13015-022-00206-y}{doi:10.1186/s13015-022-00206-y}.
+\end{thebibliography}
+\end{document}

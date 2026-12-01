@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage[margin=1in]{geometry}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Opt}{\operatorname{Opt}}
+\title{Finite certificates for exact integer-PAM alignment tails}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Result status: Partial.} 
+Shibuya and Imai asked for exact parametric multiple alignment in PAM distance, beyond linear interpolation between two score matrices. We give a finite method for all positive integer distances under unrounded log-odds scores, a positive algebraic transition matrix with a certified real diagonalization, positive algebraic affine-gap factors, and nonnegative rational pair weights. After exponentiating and clearing weight denominators, each alignment score becomes a finite sum of signed real exponential terms. Splitting distance into odd and even subsequences gives positive bases; exact cancellation followed by a dominant-term bound certifies all comparisons beyond a finite threshold. The complete optimizer set is eventually periodic with period dividing two, and eventually constant for nonnegative spectra. A sparse certificate on the complete affine-state alignment DAG requires one margin certificate per edge and identifies all optimal paths, including ties. A two-state example with strings of lengths one and two shows that period two is necessary even for a strictly positive reversible matrix. The dominant-term argument is classical; the proposed contribution is its exact PAM-alignment reduction and finite certificate interface. The rational prototype is exact. The accompanying Lean scripts are uncompiled proof drafts, and no general polynomial running time, continuous-distance solution, or rounded-PAM result is claimed.
+\end{abstract}
+
+\section{Question and supported model}
+Shibuya and Imai performed parametric alignment with linear interpolation between score matrices and identified exact dependence on PAM distance $t$ as future work \cite{SI}. Their discussion is in Section 4.3.2, author-preprint printed p.~20. Troffaes subsequently studied pairwise alignment with uncertain evolutionary distance through interval-valued models and dynamic programming \cite{Troffaes}. Here the output is a finite description of \emph{every maximizing alignment at every integer $t\ge1$}. This is different from interpolating scores, selecting a single distance estimate, or returning alignments undominated over a bounded uncertainty interval.
+
+Fix finitely many input strings over a finite alphabet. A canonical alignment has no all-gap column. There are finitely many such alignments, since every column consumes at least one input residue. All sequence counts and lengths are allowed; the theorem does not fix their values.
+
+Let $P$ be an entrywise strictly positive row-stochastic matrix with real algebraic entries. Supply a positive algebraic stationary distribution $\pi$ and an exact spectral certificate
+\[
+ P=U\operatorname{diag}(\lambda_1,\ldots,\lambda_d)V,
+ \qquad UV=VU=I,\qquad \lambda_j\in\R,                         \tag{1}
+\]
+where $U,V$ and the eigenvalues are real algebraic. This is a real-diagonalizable model; reversibility is sufficient but is not required by the algebraic construction. The unrounded substitution log-odds score is
+\[
+ s_t(a,b)=\log\frac{(P^t)_{ab}}{\pi_b},\qquad t=1,2,\ldots .    \tag{2}
+\]
+Strict positivity ensures that every logarithm is defined. If the model is not reversible, the row order fixes the orientation of each pair score.
+
+Choose positive algebraic factors $q_o,q_e$ for opening and extending a gap, with additive scores $\log q_o,\log q_e$. Factors below one are conventional penalties, but only positivity is needed. For each pair of rows $i<j$, assign a fixed nonnegative rational weight $\omega_{ij}$. Pairwise projections delete double-gap columns before gap runs are counted. Let $D$ be a positive common denominator and $m_{ij}=D\omega_{ij}\in\N$.
+
+For an alignment $A$, exponentiating $D$ times its weighted SP score gives a positive quantity
+\[
+ W_A(t)=\prod_{i<j}\left[
+ q_o^{o_{ij}(A)}q_e^{e_{ij}(A)}
+ \prod_{(a,b)\in M_{ij}(A)}\frac{(P^t)_{ab}}{\pi_b}
+ \right]^{m_{ij}}.                                           \tag{3}
+\]
+Here $M_{ij}(A)$ is the multiset of paired residues, and $o_{ij},e_{ij}$ count gap-opening and gap-extension positions. Maximizers of (3) are exactly the maximizers of the additive score; numerical logarithms need never be evaluated.
+
+\section{Spectral expansion and effective tail comparison}
+
+A \emph{real exponential polynomial} is a finite expression
+\[
+ f(t)=\sum_{b\in B}c_b b^t,\qquad b,c_b\in\overline{\mathbb Q}\cap\R,
+                                                               \tag{4}
+\]
+with equal bases grouped and zero coefficients removed. Negative bases are permitted because $t$ is an integer. Terms with base zero vanish for all $t\ge1$.
+
+\begin{theorem}[Exact spectral and product reduction]\label{thm:bridge}
+The certificate (1) gives
+\[
+ (P^t)_{ab}=\sum_{j=1}^dU_{aj}V_{jb}\lambda_j^t.
+\]
+Every finite product of these normalized matrix entries and a fixed gap factor, including (3), equals the evaluation of the product of their exponential-polynomial representations. Addition and subtraction of representations preserve evaluation. For either $p=1$ or $p=2$, the subsequence $t=2m+p$ is represented by
+\[
+ f(2m+p)=\sum_b(c_b b^p)(b^2)^m.                              \tag{5}
+\]
+After grouping equal squared bases and removing zero coefficients, every remaining base in (5) is positive.
+\end{theorem}
+
+\begin{proof}
+Induction on $t$ in (1), cancelling $VU$, proves the matrix-power identity. Division by the positive algebraic $\pi_b$ preserves algebraicity. The expressions (4) form a ring under termwise addition and multiplication using $b^td^t=(bd)^t$. Since every exponent $m_{ij}$ in (3) is a nonnegative integer, finite multiplication gives the claimed expansion. Equation (5) follows from the integer power laws. The bases $b$ and $-b$ must be combined after squaring; cancellation at this stage is essential. A term with $b=0$ has coefficient $c_b0^p=0$ because $p\ge1$, and disappears.
+\end{proof}
+
+On algebraic inputs, the finite product construction is effective: exact algebraic arithmetic groups equal bases and removes zero coefficients. The Lean identities establish the evaluation of supplied finite products; the conversion of literal alignment columns and rational weights to those product lists is preparation outside the formal proof.
+
+\begin{lemma}[Finite dominant-term certificate]\label{lem:tail}
+Let
+\[
+ h(m)=aR^m+\sum_{j=1}^{r}c_jr_j^m,
+ \quad R>0,\quad a\ne0,\quad 0<r_j<R,
+\]
+with distinct grouped bases. Put $C=\sum_j|c_j|$ and choose $0\le q<1$ with $r_j\le qR$ for all $j$. If $N\in\N$ satisfies
+\[
+                   Cq^N<|a|,                                \tag{6}
+\]
+then $h(m)$ has the sign of $a$ for every $m\ge N$. Such an $N$ exists. An identically zero grouped polynomial is certified separately.
+\end{lemma}
+
+\begin{proof}
+For $m\ge N$,
+\[
+ \left|\sum_jc_jr_j^m\right|
+ \le CR^m q^m\le CR^m q^N<|a|R^m.
+\]
+The leading term therefore cannot be cancelled or reversed. Since $q^N\to0$, (6) eventually holds. Exact equality and order of real algebraic numbers decide grouping, the leading coefficient, and every trial of (6). If there is no lower term, take $C=q=0$ and $N=0$. This elementary dominant-root argument is established background; it is included to expose the complete certificate checked by the method.
+\end{proof}
+
+For algebraic input data, $N$ can be found by exact finite search and verified using only algebraic comparisons. This algorithmic use of algebraic-number representations is external to the Lean real-arithmetic proof.
+
+\begin{theorem}[Finite-family optimizer tails]\label{thm:period}
+For any finite family of real exponential polynomials $(W_A)_{A\in\mathcal A}$, there are $T$ and two fixed optimizer sets $\mathcal O_0,\mathcal O_1$ such that
+\[
+              \Opt(t)=\mathcal O_{t\bmod2}\quad(t\ge T).        \tag{7}
+\]
+All ties are preserved. If every $W_A$ has only nonnegative bases, there is one fixed optimizer set for every sufficiently large $t$.
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{thm:bridge} to every pairwise difference and each parity, then Lemma~\ref{lem:tail} to every nonzero grouped polynomial. The maximum of the finitely many cutoffs fixes every pairwise comparison and every equality on that parity. Hence it fixes the complete maximizing set. When the bases are nonnegative, shifting from $t\ge1$ to $m=t-1$ removes zero-base terms, leaving positive bases without splitting parity. The same argument yields a constant tail.
+\end{proof}
+
+Applying this theorem to the nonempty finite set of canonical alignments gives nonempty optimizer sets under the supported model. Nonnegative eigenvalues give nonnegative product bases, so they suffice for a constant tail. With algebraic data, the cutoff and every earlier optimizer set can be computed by exact arithmetic. This finite method need not enumerate all alignments: the next section replaces all pairwise alignment differences with local certificates on a finite DAG. Neither construction asserts a polynomial bound on the transient length or the expanded polynomial sizes.
+
+\section{A certificate with one margin per DAG edge}
+
+The complete alignment DAG stores consumed positions in all input strings and one of three states for each row pair: last retained pairwise column was residue--residue, gap in the first row, or gap in the second row. Initially the neutral residue--residue flag is used, so a first gap opens a run. A column containing two gaps leaves that pair's state unchanged, implementing its deletion before affine-gap counting. A nonempty mask of rows consumes the next residues in those rows. The graph is acyclic because the total consumed length strictly increases on every edge. The state-space upper bound is
+\[
+          3^{\binom{k}{2}}\prod_{i=1}^k(n_i+1),
+\]
+and there are at most $2^k-1$ outgoing masks per state. This bound illustrates why general efficiency is not claimed.
+
+For each edge $e:v\to u$, multiply its substitution and affine-gap factors, with integer pair exponents $m_{ij}$, to obtain a label $w_e(t)$. Every edge label is positive for all $t\ge1$, and its path product is exactly (3). Apply (5) to the labels separately for each parity. Write $w_e(m)$ for the resulting positive sequence.
+
+A suffix potential $F_v$ is a grouped exponential polynomial. Give every terminal $z$ the potential $F_z=1$, and define the edge margin
+\[
+                    \Delta_e=F_v-w_eF_u.                     \tag{8}
+\]
+For each edge, certify either $\Delta_e=0$ identically or that $\Delta_e(m)>0$ for all $m\ge N_e$ by Lemma~\ref{lem:tail}. Require every nonterminal to have a zero-margin outgoing edge. Set $N=\max_eN_e$, with zero margins requiring no cutoff.
+
+\begin{theorem}[Bellman certificate, including every tie]\label{thm:bellman}
+For every $m\ge N$, the potential $F_v(m)$ is the maximum weight of a path from $v$ to a terminal. A path has this maximum weight if and only if every edge of the path has zero margin. A maximizing path exists from every state. Consequently the zero-margin subgraph represents the complete optimizer set on the certified tail.
+\end{theorem}
+
+\begin{proof}
+Along a path $e_1,\ldots,e_s$ ending at $z$, substitute (8) repeatedly to obtain
+\[
+ F_v(m)-\prod_{j=1}^sw_{e_j}(m)
+ =\sum_{j=1}^s\left(\prod_{i<j}w_{e_i}(m)\right)\Delta_{e_j}(m), \tag{9}
+\]
+using $F_z=1$. Every prefactor is positive and every margin is nonnegative. This proves the bound, and equality holds exactly when all the margins vanish. The cutoff ensures that a margin vanishes precisely when its grouped polynomial is identically zero. Following zero-margin edges terminates in the finite acyclic graph and supplies an attaining path.
+\end{proof}
+
+The certificate can be constructed backwards. At a terminal set $F=1$. At any other state, compare its finitely many candidates $w_eF_u$ using the leading nonzero coefficient of their positive-base differences; choose an eventual maximum as $F_v$. Equal polynomials are retained as tied choices. This defines one zero margin and only zero or eventually positive margins at every state. After exact cancellation, compute a certificate for each nonzero margin. The construction therefore checks at most one nonzero-tail inequality per DAG edge, rather than all pairs of complete paths. Polynomial terms can multiply and collide, so this reduction in the number of inequalities is not a polynomial-time or small-certificate claim.
+
+For two parity certificates with a common index cutoff $N$, exact dynamic programming at $t=1,\ldots,2N$ supplies the prefix, and the corresponding zero-margin graph supplies all answers at $t\ge2N+1$. An individual graph may encode exponentially many tied paths without listing them.
+
+\section{A sharp two-state example}
+
+Write $H,V,D$ for a column consuming only the first row, only the second row, or both rows. The canonical paths for strings of lengths one and two are exactly
+\[
+                 DV,\ VD,\ HVV,\ VHV,\ VVH.
+\]
+Indeed a diagonal, if present, leaves one vertical move, and otherwise the single horizontal move can occupy any of three positions. These five paths supply the finite encoding used below.
+
+\begin{theorem}[Period two is necessary]\label{thm:alternation}
+Take
+\[
+ P=\begin{pmatrix}1/4&3/4\\3/4&1/4\end{pmatrix},
+ \quad\pi=(1/2,1/2),\quad q_o=q_e=1/2,
+\]
+and align the one-letter string $A$ with the two-letter string $AB$, with pair weight one. There are five canonical paths. Matching $A$ to the first letter has weight
+\[
+ L(t)=\frac{1+(-1/2)^t}{2},
+\]
+matching it to the second letter has weight
+\[
+ R(t)=\frac{1-(-1/2)^t}{2},
+\]
+and each of the three paths with no paired residues has weight $1/8$. For every odd $t\ge1$ the second-letter match is uniquely optimal, and for every even $t\ge2$ the first-letter match is uniquely optimal. Thus no eventually constant optimizer set is possible in general, even for a strictly positive reversible matrix.
+\end{theorem}
+
+\begin{proof}
+The eigenvalues are $1$ and $-1/2$, so the diagonal entries of $P^t$ are $(1+(-1/2)^t)/2$ and the off-diagonal entries are $(1-(-1/2)^t)/2$. Dividing by $\pi_b=1/2$ and multiplying by the single gap factor $1/2$ gives $L(t),R(t)$. The remaining three paths each consume three residues in gap columns, giving $(1/2)^3=1/8$. Both matched weights are at least $1/4$, while $L(t)-R(t)=(-1/2)^t$ has the indicated strict sign. The matrix entries converge, but this does not force stabilization of the maximizing alignment.
+\end{proof}
+
+\paragraph{A nonempty transient.}
+For an executable illustration with a nonnegative spectrum, take the symmetric two-state matrix with eigenvalues $1,1/2$, strings $A$ and $B$, and $q_o=q_e=3/4$. The paired path has weight $1-2^{-t}$, and each of the two unpaired paths has weight $9/16$. Both unpaired paths are optimal at $t=1$; the paired path is uniquely optimal for every $t\ge2$. With $m=t-1$, its winning margin is $7/16-(1/2)(1/2)^m$, and $N=1$ satisfies (6). This illustrates an exact finite prefix followed by a certified constant tail.
+
+\section{Proof drafts, prototype and remaining scope}
+
+The Lean project separates spectral matrix identities, finite exponential-polynomial operations and sign bounds, finite-family optimizer comparisons, Bellman path certificates, and the alternating witness. The independent Palomar Challenge repeats the statement definitions rather than importing the solution library. Every formalization claim below refers to source-reviewed proof drafts: \emph{Lean compilation, kernel checking, Comparator/NanoDa and external submission have not been performed}. No such acceptance is asserted.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.66\linewidth}}
+\toprule
+Numbered result & Lean declaration interface\\
+\midrule
+Theorem~\ref{thm:bridge} & \texttt{spectral\_power}, \texttt{table\_eval}, \texttt{eval\_product}, \texttt{eval\_subsequence}, \texttt{parity\_positive}\\
+Lemma~\ref{lem:tail} & \texttt{tail\_error}, \texttt{tail\_sign}, \texttt{tail\_exists}\\
+Theorem~\ref{thm:period} & \texttt{optimizer\_parity}, \texttt{optimizer\_constant}; \texttt{likelihood\_nonnegative} supplies the spectral sufficient condition\\
+Theorem~\ref{thm:bellman} & \texttt{tail\_bellman}, using \texttt{bellman\_bound}, \texttt{bellman\_equality}, \texttt{bellman\_attainment}\\
+Theorem~\ref{thm:alternation} & \texttt{canonical\_words}, \texttt{words\_exact}, \texttt{literal\_likelihood}, \texttt{witness\_values}, \texttt{alternating\_winners}, \texttt{witness\_stochastic}, \texttt{witness\_reversible}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal statements use real coefficients and supplied finite product lists, finite families and ranked polynomial DAGs. Their mathematical identities and bounds need no algebraicity hypothesis. The general construction of the affine alignment DAG, the general alignment-to-product encoding, exact algebraic-number routines, and the backwards certificate-generation implementation are outside the Lean model. The Bellman proof checks the output conditions: terminal values, actual tight successors, positive edge weights and raw dominant-term margin certificates. It does not assume the asserted global path bound. For the sharp witness, the Lean draft also proves the exhaustive literal path enumeration and connects each path's substitution/gap product to its spectral likelihood.
+
+The exact rational prototype \texttt{checks/pam\_tail.py} constructs the full alignment DAG, validates a supplied rational spectral decomposition and stationary distribution, clears rational pair-weight denominators, groups terms exactly, and constructs and checks edge-margin certificates. It uses rational arithmetic throughout. A general real-algebraic implementation and a machine refinement proof connecting the entire Python implementation to Lean are not supplied.
+
+The result is partial for catalogue question \texttt{shibuya1997.1}. Continuous distance, rounded integer PAM score tables, nonreal or nondiagonalizable spectral models, negative pair weights, and practical scalability require separate work. Fixed rational scores or interpolation problems previously studied in the repository are not being relabelled as new PAM-tail results. No improvement in biological alignment accuracy follows from exact optimization alone.
+
+\paragraph{Credits and priority.}
+The user directed the task. OpenAI ChatGPT agents developed the draft, code and proposed formalization and reviewed the mathematical reductions. The dominant-term and Bellman arguments are classical; novelty of the alignment-specific synthesis and certificates remains subject to specialist literature review. No human line-by-line review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{SI} T. Shibuya and H. Imai. New Flexible Approaches for Multiple Sequence Alignment. \emph{Journal of Computational Biology} 4(3), 385--413, 1997. \href{https://doi.org/10.1089/cmb.1997.4.385}{doi:10.1089/cmb.1997.4.385}. Author preprint, Section 4.3.2: \url{https://www.hgc.jp/~tshibuya/papers/jcb97preprint(FMA).pdf}.
+\bibitem{Troffaes} M. C. M. Troffaes. Efficient and Robust Global Amino Acid Sequence Alignment with Uncertain Evolutionary Distances. \emph{Proceedings of IPMU 2004}, 571--578, 2004. \url{https://biblio.ugent.be/publication/295012}.
+\end{thebibliography}
+\end{document}

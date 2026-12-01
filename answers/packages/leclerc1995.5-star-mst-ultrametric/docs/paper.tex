@@ -1,0 +1,236 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Lw}{L_w}
+\newcommand{\clip}{\operatorname{clip}}
+\title{Prescribing a star minimum spanning tree retains the full ultrametric fitting problem}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; independent review pending}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Leclerc's 1995 question asks for least-squares fitting of a tree metric while preserving a given minimum spanning tree and all its edge lengths. We give an exact reduction from arbitrary ultrametric least-squares fitting to the case of a prescribed equal-spoke star. The reduction adds one taxon. Its input distances are a strict metric, the prescribed star is the unique input minimum spanning tree, all spokes have length $3$, and every other input distance lies in $[4,5]$. Both the decision threshold and every feasible solution can be transformed explicitly. Weighted squared loss is preserved up to a known scalar, and recovery never increases the corresponding loss. Thus prescribing even this elementary MST does not remove ultrametric optimization; the standard hardness of continuous ultrametric fitting transfers to the corresponding constrained problem. The new numerical reduction is given with a matching Lean source draft. Lean compilation, kernel checking, and independent Palomar replay have not been run.
+\end{abstract}
+
+\section{Question, scope, and previous work}
+Leclerc \cite{leclerc} proves that suitable $2n-3$ distances determine a tree metric, with $n-1$ of them forming an MST, and derives a fast fitting procedure. The repository question \texttt{leclerc1995.5}, transcribed from his concluding section, asks for least-squares optimization among tree metrics preserving an input MST and its edge values. The reduction here addresses that optimization problem even when the prescribed MST is a star. It does not claim that the fitted phylogenetic tree is a star: the fixed MST joins observed taxa, whereas the tree metric may be realized using unobserved branching vertices.
+
+Ultrametric and additive-tree fitting have a substantial earlier literature. K\v riv\'anek and Mor\'avek \cite{km} establish classical clustering hardness results. Day \cite{day} reduces ultrametric fitting to unconstrained additive-tree fitting. His explicit definition uses half-integral edge lengths, so his theorem alone must not be silently substituted for a theorem about unrestricted real edge lengths. Chierchia and Perret \cite{cp}, Sections 2.1--2.2 and equation (7), formulate continuous ultrametric squared-loss optimization and explicitly state its NP-hardness. These are cited background results, not new results or formalized complexity theorems in this package.
+
+The contribution is an exact, elementary correspondence for the additional MST-preservation constraint, together with normalization to strict metric inputs and constructive recovery. The abstract tree/ultrametric connection and classical hardness are credited to the literature. A targeted literature search did not locate this specific prescribed-star reduction. The full text of Leclerc's concluding section and of K\v riv\'anek--Mor\'avek was not independently obtained; the exact question is taken from the supplied catalogue, and historical novelty remains a review item. This draft should not be interpreted as a certified priority claim.
+
+\section{Definitions}
+Let $X$ be finite, and adjoin a distinct taxon $o$. A dissimilarity $d$ is symmetric and nonnegative with $d_{ii}=0$. We permit zero distances between different old taxa. An ultrametric is a dissimilarity satisfying
+\[
+ u_{ij}\leq\max(u_{ik},u_{kj})\qquad(i,j,k\in X).
+\]
+A tree pseudometric is a dissimilarity satisfying the triangle inequality and the four-point inequalities
+\[
+ t_{ij}+t_{k\ell}\leq\max(t_{ik}+t_{j\ell},t_{i\ell}+t_{jk}).
+\]
+These numerical conditions are the definitions used in Lean. Their usual weighted-tree interpretation is classical background \cite{buneman}; no graph-realization theorem is imported as a new axiom. All off-diagonal distances in the final target are positive, so the target feasible objects are metrics.
+
+For $r\geq0$, let $\E_r(u)$ extend $u$ by $\E_r(u)_{oi}=\E_r(u)_{io}=r$. Write $\mathcal S_r$ for the tree pseudometrics $t$ on $X\cup\{o\}$ with these fixed spokes and $t_{ij}\geq r$ for distinct $i,j\in X$. The last inequalities are exactly the cycle condition for the prescribed star. Write $\mathcal U_{[a,b]}$ for ultrametrics whose off-diagonal distances lie in $[a,b]$.
+
+For arbitrary nonnegative pair weights, use ordered-pair loss
+\[
+ \Lw(d,u)=\sum_{i\in X}\sum_{j\in X}w_{ij}(u_{ij}-d_{ij})^2.
+\]
+For symmetric unit weights this is twice the conventional unordered-pair loss; this harmless factor is the same on both sides. Extend $w$ to $\widehat w$ by retaining old pair weights and assigning weight $1$ to new pairs. The latter contribute zero because their distances are fixed.
+
+\section{Exact feasible sets and MST certificates}
+\begin{theorem}\label{thm:feasible}
+For $r\geq0$, $t\in\mathcal S_r$ if and only if its restriction $u=t|_{X\times X}$ is an ultrametric in $\mathcal U_{[r,2r]}$ and $t=\E_r(u)$.
+\end{theorem}
+\begin{proof}
+Apply four-point to $i,j,k,o$: cancelling the common $r$ gives the ultrametric inequality. The MST cycle inequalities give $u_{ij}\geq r$ and the triangle through $o$ gives $u_{ij}\leq2r$. Symmetry and the fixed spokes determine the extension.
+
+Conversely, an ultrametric is a tree pseudometric. For completeness, for four old taxa put $a=u_{ij}$, $f=u_{k\ell}$, $b=u_{ik}$, $c=u_{i\ell}$, $d=u_{jk}$, and $e=u_{j\ell}$. Ultrametricity gives
+\[
+ a\leq\max(b,d),\quad a\leq\max(c,e),\quad
+ f\leq\max(b,c),\quad f\leq\max(d,e).
+\]
+Choosing a valid side of each maximum and distinguishing $a\leq f$ from $f<a$ proves $a+f\leq\max(b+e,c+d)$. This is the finite linear case proof used in Lean. Four-point with one $o$ is the ultrametric inequality; with two $o$ it is either automatic or $u_{ij}\leq2r$. Triangles with $o$ follow from nonnegativity and the same upper bound. The lower bound gives the cycle condition.
+\end{proof}
+
+An orientation of a spanning tree toward $o$ assigns each $i\in X$ a parent $p(i)\neq i$. Put $C_t(p)=\sum_i t_{i,p(i)}$, and let $p_*(i)=o$.
+\begin{theorem}\label{thm:mst}
+For an arbitrary function $u$ and fixed spokes $r$:
+\begin{enumerate}
+\item If $u_{ij}\geq r$ whenever $i\neq j$, then $C_{\E_r(u)}(p_*)\leq C_{\E_r(u)}(p)$ for every loop-free parent assignment $p$.
+\item If all these inequalities are strict, the cost inequality is strict for every loop-free $p\neq p_*$.
+\item If $u_{ij}<r$ for some $i\neq j$, the assignment $p(i)=j$, $p(k)=o$ for $k\neq i$ is loop-free and has smaller cost than $p_*$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Each term of every loop-free assignment has cost at least $r$. In the strict case, a parent assignment differing from $p_*$ has an old-to-old parent edge and hence at least one strictly larger term. The exchange assignment changes the star's cost by exactly $u_{ij}-r$; since $i\neq j$, the new path is $i,j,o$ and all other vertices still join $o$.
+\end{proof}
+This proves the usual star-MST interpretation directly. Lean states the stronger comparison with all loop-free parent assignments; it does not separately formalize the elementary orientation correspondence between graph trees and parent assignments.
+
+\begin{theorem}\label{thm:cost}
+For every $r,w,d,u$, $L_{\widehat w}(\E_r(d),\E_r(u))=\Lw(d,u)$.
+\end{theorem}
+\begin{proof}
+Split the two finite sums into old pairs and pairs containing $o$. Every new-pair error is zero.
+\end{proof}
+
+\section{Clipping, affine changes, and recovery}
+All scalar maps below are applied off the diagonal; the diagonal remains zero.
+\begin{theorem}\label{thm:clip}
+Suppose $0\leq a\leq b$, $d_{ij}\in[a,b]$ off the diagonal, and $w_{ij}\geq0$. For every ultrametric $u$, let
+\[
+ v_{ij}=\clip_{[a,b]}(u_{ij})=\max(a,\min(b,u_{ij}))\quad(i\neq j).
+\]
+Then $v\in\mathcal U_{[a,b]}$ and $\Lw(d,v)\leq\Lw(d,u)$.
+\end{theorem}
+\begin{proof}
+Any nondecreasing scalar map preserves the ultrametric inequality on distinct indices: if $u_{ij}\leq u_{ik}$ or $u_{ij}\leq u_{kj}$, the same alternative holds after applying the map. Repeated indices follow from the retained zero diagonal and nonnegativity. Clipping is nondecreasing and has the stated range. For $d_{ij}\in[a,b]$, moving a real number into this interval never increases its distance from $d_{ij}$, and thus never increases its squared distance. Multiplying by nonnegative weights and summing proves the claim.
+\end{proof}
+
+Write $A_{c,s}(u)_{ij}=c+s u_{ij}$ off the diagonal, and $R_{c,s}(v)_{ij}=(v_{ij}-c)/s$ off the diagonal.
+\begin{theorem}\label{thm:affine}
+The following identities and correspondences hold.
+\begin{enumerate}
+\item If $c\geq0$, $s>0$, and $u\in\mathcal U_{[0,B]}$, then $A_{c,s}(u)\in\mathcal U_{[c,c+sB]}$.
+\item For arbitrary $c,s,w,d,u$ with zero diagonals,
+$\Lw(A_{c,s}(d),A_{c,s}(u))=s^2\Lw(d,u)$.
+\item If $s\neq0$ and $u$ has zero diagonal, $R_{c,s}(A_{c,s}(u))=u$.
+\item If $s>0$ and $v\in\mathcal U_{[c,c+sB]}$, then $R_{c,s}(v)\in\mathcal U_{[0,B]}$ and $A_{c,s}(R_{c,s}(v))=v$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Positive affine maps and their inverses are nondecreasing. The range assumptions give nonnegativity, so the monotone-map argument from Theorem~\ref{thm:clip} proves ultrametricity. The range assertions and inverse identities are scalar arithmetic. For every old pair the difference of transformed distances is $s(u_{ij}-d_{ij})$; squaring, weighting and summing proves the loss identity.
+\end{proof}
+
+\section{Decision equivalences}
+\begin{theorem}\label{thm:unbounded}
+Under the hypotheses on $a,b,w,d$ in Theorem~\ref{thm:clip}, for every real $K$,
+\[
+ \exists u\text{ ultrametric}:\Lw(d,u)\leq K
+ \quad\Longleftrightarrow\quad
+ \exists u\in\mathcal U_{[a,b]}:\Lw(d,u)\leq K.
+\]
+\end{theorem}
+\begin{proof}
+Clip any witness for the left side, using Theorem~\ref{thm:clip}. A witness for the right side is already a witness for the left.
+\end{proof}
+
+\begin{theorem}\label{thm:bandstar}
+Let $0\leq r\leq a\leq b\leq2r$, and let $d$ be a dissimilarity with off-diagonal entries in $[a,b]$. For nonnegative $w$ and every real $K$,
+\[
+ \exists u\in\mathcal U_{[a,b]}:\Lw(d,u)\leq K
+ \quad\Longleftrightarrow\quad
+ \exists t\in\mathcal S_r:L_{\widehat w}(\E_r(d),t)\leq K.
+\]
+\end{theorem}
+\begin{proof}
+Extend a left witness by Theorem~\ref{thm:feasible}, preserving cost by Theorem~\ref{thm:cost}. For the reverse direction restrict $t$; Theorem~\ref{thm:feasible} gives an ultrametric. Clip its restriction to $[a,b]$, using Theorem~\ref{thm:clip}; Theorem~\ref{thm:cost} identifies its original cost.
+\end{proof}
+
+\begin{theorem}\label{thm:bandaffine}
+For $c\geq0$, $s>0$, arbitrary weights $w$, zero-diagonal data $d$, and real $K$,
+\[
+ \exists u\in\mathcal U_{[0,B]}:\Lw(d,u)\leq K
+ \quad\Longleftrightarrow\quad
+ \exists v\in\mathcal U_{[c,c+sB]}:
+ \Lw(A_{c,s}(d),v)\leq s^2K.
+\]
+\end{theorem}
+\begin{proof}
+Use $A_{c,s}$ in one direction and $R_{c,s}$ in the other. Apply all four parts of Theorem~\ref{thm:affine}; division of the loss inequality is valid because $s^2>0$.
+\end{proof}
+
+\begin{theorem}[One-taxon normalized reduction]\label{thm:main}
+Let $B>0$, let $d$ be any nonnegative dissimilarity with $d_{ij}\leq B$, and let $w\geq0$. Set
+\[
+ D=\E_3(A_{4,1/B}(d)).
+\]
+For every real threshold $K$,
+\[
+ \exists u\text{ ultrametric}:\Lw(d,u)\leq K
+ \quad\Longleftrightarrow\quad
+ \exists t\in\mathcal S_3:L_{\widehat w}(D,t)\leq K/B^2.
+\]
+\end{theorem}
+\begin{proof}
+Compose Theorem~\ref{thm:unbounded} on $[0,B]$, Theorem~\ref{thm:bandaffine} with $(c,s)=(4,1/B)$, and Theorem~\ref{thm:bandstar} with $(r,a,b)=(3,4,5)$. The inequalities $3\leq4\leq5\leq6$ verify every band hypothesis.
+\end{proof}
+
+\begin{theorem}\label{thm:input}
+Under the assumptions of Theorem~\ref{thm:main}, the off-diagonal old-to-old entries of $D$ lie in $[4,5]$ and are strictly greater than $3$.
+\end{theorem}
+\begin{proof}
+$0\leq d_{ij}\leq B$ gives $4\leq4+d_{ij}/B\leq5$. The lower endpoint is greater than $3$.
+\end{proof}
+By Theorem~\ref{thm:mst}, the star is the unique input MST. This uniqueness is a derived consequence of the two stated theorems, not an extra assumption.
+
+\begin{theorem}\label{thm:strict}
+Under the same assumptions, $D_{ab}<D_{ac}+D_{cb}$ for all pairwise distinct $a,b,c\in X\cup\{o\}$.
+\end{theorem}
+\begin{proof}
+If $c=o$, the left side is at most $5$ and the right side is $6$. If exactly one of $a,b$ is $o$, the right side is at least $3+4$ while the left is $3$. If all three are old taxa, the left side is at most $5$ and the right is at least $4+4$.
+\end{proof}
+
+\begin{theorem}[Constructive recovery]\label{thm:recovery}
+Under the assumptions of Theorem~\ref{thm:main}, let $t\in\mathcal S_3$. Define, off the diagonal,
+\[
+ u_{ij}=B\bigl(\clip_{[4,5]}(t_{ij})-4\bigr).
+\]
+Then $u\in\mathcal U_{[0,B]}$ and
+\[
+ \Lw(d,u)\leq B^2L_{\widehat w}(D,t).
+\]
+\end{theorem}
+\begin{proof}
+Restrict $t$ using Theorem~\ref{thm:feasible}, and clip using Theorem~\ref{thm:clip}. The resulting $v\in\mathcal U_{[4,5]}$ has no larger target loss. Apply $R_{4,1/B}$ and Theorem~\ref{thm:affine} to get $u\in\mathcal U_{[0,B]}$ and $\Lw(A_{4,1/B}(d),v)=\Lw(d,u)/B^2$. Theorem~\ref{thm:cost} identifies the target loss before clipping. Multiply by $B^2$.
+\end{proof}
+
+\section{Consequences, algorithm, and precise limits}
+For rational input, take $B=\max(1,\max_{ij}d_{ij})$. Computing $D$, $K/B^2$, and the recovery formula requires $O(n^2)$ rational operations and polynomial encoding length. There is one new taxon and no replication gadget. Unit weights remain unit weights. Theorems~\ref{thm:main} and~\ref{thm:recovery} show that the optimal values scale by $B^{-2}$ and that every multiplicative approximation factor transfers unchanged. No particular inapproximability threshold is asserted.
+
+Combining this reduction with the cited standard NP-hardness of continuous least-squares ultrametric fitting gives NP-hardness of the corresponding prescribed-star problem, even on strict metric inputs with a unique equal-spoke star MST. The imported hardness theorem and Turing-machine bit-complexity framework are not formalized in Lean. The formal deliverable is the exact real-variable reduction, including the inverse, not an independently formalized proof of NP-hardness from SAT. This distinction also applies to the usual graph realization of a numerical four-point metric.
+
+The theorem does not make fixed-topology branch-length regression hard: the realizing tree topology still varies, while the MST of observed taxa is fixed. It does not settle the complexity for prescribed MSTs of degree at most two, characterize all minimizers for arbitrary prescribed MSTs, or provide a new globally optimal polynomial-time fitting algorithm. These are sensible remaining directions. The exact recovery also lets one use any ultrametric optimizer in the fixed-star subclass.
+
+An optimum may be sought with old distances in $[4,5]$ by clipping. In the usual dendrogram realization, these distances have root height at most $5/2$; adding $o$ by a stem of length $3-$root height gives a positive stem of length at least $1/2$. Thus the new taxon need not sit at a zero-length or internal labelled vertex. This is a conventional realization interpretation, outside the numerical Lean statements.
+
+\section{Formal correspondence and verification status}
+The definitions in \texttt{StarMST/Defs.lean} are copied verbatim into the independent Challenge; the Solution imports the library and repeats each statement. Every theorem in this paper is represented by the corresponding named declaration below. Standard ultrametric and tree representations, the graph interpretation of parent assignments, imported complexity results, and the runtime discussion above are identified background or consequences, not hidden formal hypotheses.
+
+\small
+\begin{longtable}{@{}p{.20\textwidth}p{.74\textwidth}@{}}
+\toprule Paper & Lean declaration in namespace \texttt{StarMST} \\
+\midrule\endhead
+1 & \texttt{star\_feasible\_iff}\\
+2(a--c) & \texttt{star\_parent\_lower\_bound}, \texttt{star\_parent\_strict}, \texttt{exchange\_improves}\\
+3 & \texttt{cost\_extend}\\
+4 & \texttt{clip\_correct}\\
+5(a--d) & \texttt{affine\_ultrametric}, \texttt{cost\_affine}, \texttt{recover\_affine}, \texttt{recover\_correct}\\
+6 & \texttt{clip\_decision\_iff}\\
+7 & \texttt{bounded\_star\_decision\_iff}\\
+8 & \texttt{affine\_decision\_iff}\\
+9 & \texttt{normalized\_decision\_iff}\\
+10 & \texttt{normalized\_input\_bounds}\\
+11 & \texttt{normalized\_strict\_triangle}\\
+12 & \texttt{normalized\_recovery}\\
+\bottomrule
+\end{longtable}
+\normalsize
+The source has explicit proofs with no \texttt{sorry}, added axiom, or unsafe declaration in the library or Solution. Designated Challenge stubs use \texttt{sorry}. This is a source review statement, not a successful compilation report. No Lean build, kernel audit, Comparator run, or NanoDa replay has been performed. The package supplies those commands for subsequent review.
+
+The Python checks independently use rational arithmetic, the full four-point predicate, explicit spanning-tree enumeration, and exhaustive small-grid optimization. They provide implementation and boundary checks, not proofs for all finite $X$. Exact test counts are recorded in the accompanying verification report. OpenAI's assistant wrote the mathematical argument, Lean draft and manuscript under the maintainer's direction; no independent human review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{leclerc} B. Leclerc. Minimum spanning trees for tree metrics: abridgements and adjustments. \emph{Journal of Classification} 12 (1995), 207--241. \href{https://doi.org/10.1007/BF03040856}{doi:10.1007/BF03040856}.
+\bibitem{km} M. K\v riv\'anek and J. Mor\'avek. NP-hard problems in hierarchical-tree clustering. \emph{Acta Informatica} 23 (1986), 311--323. \href{https://doi.org/10.1007/BF00289116}{doi:10.1007/BF00289116}.
+\bibitem{day} W. H. E. Day. Computational complexity of inferring phylogenies from dissimilarity matrices. \emph{Bulletin of Mathematical Biology} 49 (1987), 461--467. \href{https://csaws.cs.technion.ac.il/~moran/COURSES/papers/Day87.pdf}{Primary paper}.
+\bibitem{cp} G. Chierchia and B. Perret. Ultrametric fitting by gradient descent. \emph{Advances in Neural Information Processing Systems} 32 (2019). \href{https://proceedings.neurips.cc/paper_files/paper/2019/file/b865367fc4c0845c0682bd466e6ebf4c-Paper.pdf}{Proceedings paper}.
+\bibitem{buneman} P. Buneman. The recovery of trees from measures of dissimilarity. In \emph{Mathematics in the Archaeological and Historical Sciences}, Edinburgh University Press (1971), 387--395.
+\end{thebibliography}
+\end{document}

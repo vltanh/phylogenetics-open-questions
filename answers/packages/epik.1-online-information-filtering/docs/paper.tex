@@ -1,0 +1,135 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,microtype,xcolor}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathcal F}
+\title{Certified online information filtering during phylo-$k$-mer enumeration}
+\author{Research draft prepared with ChatGPT\\\small For question \texttt{epik.1} in phylogenetics-open-questions}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+EPIK ranks phylo-$k$-mers by a presence-based mutual-information statistic, but computes these scores only after materializing branch-specific word scores. We give a source-compatible, certified alternative that bounds the informativeness of every completion of an unfinished $k$-mer prefix. The proof uses exact probability-product lower and upper bounds and convexity and positive homogeneity of the EPIK information functional. Small reference trees use an exact vertex bound; larger trees use a grouped, subadditive upper envelope. A best-first search emits exactly the same ranked list as full enumeration, including ties, or stops after a prescribed number of words or scored branch tuples. An independent lexicographic depth-first variant returns the exact top $K$ using a dynamic cutoff. All comparisons of logarithmic expressions on rational profile inputs are exact, using rational log enclosures with an integer-power fallback. Exhaustive tests against independently enumerated full words pass. This is an algorithmic proof-of-concept, not a measured speedup over IPK or a demonstration of biological accuracy.
+\end{abstract}
+
+\noindent\textbf{Research status: Claimed (algorithmic). Formalization status: Partial.}
+The supplied Lean draft checks the combinatorial search and score-box reasoning under explicit functional hypotheses, but the analytic specialization of these hypotheses to real logarithms has not been kernel-verified. Lean was not compiled. All claims of practical performance are limited to the stated exhaustive/synthetic checks.
+
+\section{Source question and score semantics}
+The last part of Section~5 of EPIK~\cite{epik} proposes assessing mutual-information-based informativeness \emph{during} phylo-$k$-mer computation rather than after all branch-specific scores become available. Its predecessor IPK~\cite{ipk} first builds a database, calls \texttt{calc\_filter\_values}, then sorts the completed word records by informativeness. Generic branch-and-bound search and convexity of relative entropy are established; the proposed contribution is their exact integration with EPIK's ghost-node, window-max and missing-branch conventions.
+
+Fix an alphabet $\Sigma=\{0,\ldots,\sigma-1\}$, $B\ge1$ branches, one or more ghost probability matrices $P^{b,g}$ for each branch, common alignment length $m$, word length $1\le k\le m$, and a nonnegative threshold $\varepsilon$. Each matrix column is a rational probability distribution on $\Sigma$. Let
+\[
+ q_b(w)=\max_{g,\,0\le j\le m-k}\prod_{i=0}^{k-1}P^{b,g}_{j+i}(w_i),
+ \qquad s_b(w)=\max\{\varepsilon,q_b(w)\}.
+\]
+A word is \emph{active} when some $q_b(w)>\varepsilon$. Only active words occur in the source database. Crucially, when a branch has no stored word score, the actual IPK \texttt{mif0} filter imputes \emph{$\varepsilon$, not zero}, in its score sum and entropy calculation~\cite{ipk}. We retain this convention even at equality. For $s\in\R_{\ge0}^B$, define the unnormalized EPIK ranking functional
+\[
+ \F_B(s)=\begin{cases}
+ \displaystyle\sum_{b:s_b>0}s_b\log\frac{B s_b}{S}, & S:=\sum_b s_b>0,\\
+ 0,&S=0.
+ \end{cases} \tag{1}
+\]
+EPIK uses base-2 logarithms and a constant $c>0$ independent of the word; natural logs and dropping $c$ preserve its ordering. We do not claim this statistic equals the full mutual information of the binary word-presence variable: EPIK intentionally retains only the presence contribution.
+
+\section{Exact interval bounds before knowing a complete word}
+For a prefix $p\in\Sigma^d$, $0\le d\le k$, consider any completion $w=pv$. For each ghost and window set
+\[
+ C_{b,g,j}(p)=\prod_{i=0}^{d-1}P^{b,g}_{j+i}(p_i),\quad
+ M^{\pm}_{b,g,j}(d)=\prod_{i=d}^{k-1}\underset{a\in\Sigma}{\mathrm{ext}_{\pm}}P^{b,g}_{j+i}(a),
+\]
+where $\mathrm{ext}_{+}=\max$ and $\mathrm{ext}_{-}=\min$ (empty products are one). Set
+\[
+ \ell_b(p)=\max_{g,j}C_{b,g,j}(p)M^-_{b,g,j}(d),\quad
+ u_b(p)=\max_{g,j}C_{b,g,j}(p)M^+_{b,g,j}(d),
+ \quad L_b=\max\{\varepsilon,\ell_b\},\ U_b=\max\{\varepsilon,u_b\}.\tag{2}
+\]
+All maxima over an empty collection are zero. The same argument permits nonstochastic nonnegative columns if normalization is dropped from the model; stochasticity is used here only for source fidelity.
+
+\begin{lemma}[Prefix boxes]\label{lem:box}
+For every completion $w=pv$ and branch $b$, $L_b(p)\le s_b(w)\le U_b(p)$. At $d=k$ equality holds in every coordinate. If $u_b(p)\le\varepsilon$ for all $b$, no completion is active.
+\end{lemma}
+\begin{proof}
+In each fixed ghost/window the prefix factor is nonnegative and every completion suffix product lies between the product of column minima and the product of column maxima. Maximization over the same finite index set preserves both inequalities. Applying the monotone map $x\mapsto\max\{\varepsilon,x\}$ gives the score box. Empty suffixes give equal bounds. The last assertion follows from the upper inequalities and strict activity threshold.
+\end{proof}
+
+\section{Convex mutual-information envelopes}
+\begin{lemma}[Information geometry]\label{lem:convex}
+The continuous extension $\F_B$ on the nonnegative orthant is convex, nonnegative and positively homogeneous of degree one. In particular, for nonnegative $a,c$,
+\[
+ \F_B(a+c)\le\F_B(a)+\F_B(c),\qquad
+ \F_B(t e_b)=t\log B\quad(t\ge0).
+\]
+\end{lemma}
+\begin{proof}
+For positive coordinates, write $S=\sum_b s_b$ and
+$\F_B(s)=S\log B+\sum_b s_b\log s_b-S\log S$. Its Hessian has quadratic form
+$\sum_b v_b^2/s_b-(\sum_bv_b)^2/S\ge0$ by weighted Cauchy--Schwarz. Continuity via $t\log t\to0$ extends convexity to the boundary. The alternative expression $S D_{\rm KL}(s/S\Vert \mathrm{uniform})$ proves nonnegativity (log-sum inequality). Homogeneity is immediate from (1). Convexity at midpoint combined with homogeneity gives subadditivity. A one-coordinate vector has zero entropy, yielding the last identity. These are standard relative-entropy properties~\cite{convex}.
+\end{proof}
+
+\begin{theorem}[Sharp vertex and scalable grouped certificates]\label{thm:certificate}
+Let $0\le L_b\le U_b$, $\Delta_b=U_b-L_b$ and $\mathcal B=[L,U]$. Then
+\[
+ \max_{s\in\mathcal B}\F_B(s)
+ =V(L,U):=\max_{v\in\{L_b,U_b\}_{b=1}^B}\F_B(v). \tag{3}
+\]
+For any partition $\mathcal G$ of the branch indices into nonempty groups define
+\[
+ G_{\mathcal G}(L,U):=\F_B(L)+\sum_{A\in\mathcal G}
+ \max_{t\in\prod_{b\in A}\{0,\Delta_b\}}
+ \F_B(\iota_A t),\tag{4}
+\]
+where $\iota_A$ pads with zeros outside $A$. Every $s\in\mathcal B$ satisfies
+$\F_B(s)\le V(L,U)\le G_{\mathcal G}(L,U)$. Singleton groups give
+$\F_B(L)+\log B\sum_b\Delta_b$. Vertex evaluation needs $2^B$ functional calls; group size at most $g$ uses $O(B2^g)$ calls.
+\end{theorem}
+\begin{proof}
+A point in the box is an iterated coordinatewise convex combination of its vertices, so convexity gives the upper inequality in (3); each vertex lies in the box. For (4), write $s=L+\sum_{A\in\mathcal G}(s-L)|_A$. Subadditivity bounds $\F_B(s)$ by the corresponding sum of group values. Every group vector belongs to a box whose vertices are the displayed padded vectors; apply (3) to each. Singleton groups use Lemma~\ref{lem:convex}.
+\end{proof}
+
+The algorithm uses the sharp vertex bound when $B$ is small and the grouped bound otherwise. Bounds are recomputed at each visited prefix; caches of suffix minima and maxima do not require enumerating the words below that prefix. There is no assumed independence of branch scores: the score box safely contains their possibly correlated values. Hence the certificates can be conservative.
+
+\section{Exact early enumeration and source-order streaming}
+Give each active full word the key $(\F_B(s(w)),w)$ ordered by larger information value first and lexicographically smaller word first. For an incomplete prefix $p$, use the certificate $C(p)\in\{V(L,U),G_{\mathcal G}(L,U)\}$ and the lexicographically smallest completion $p0^{k-|p|}$ as a priority. Prune immediately if all $u_b(p)\le\varepsilon$. Otherwise put the root into a maximum-priority queue; repeatedly remove the highest-priority item, emit it if it is a leaf, or enqueue its nonempty children. A depth-first variant keeps the best $K$ complete words and prunes a prefix if its certified bound is at most the current $K$-th score. In that variant children are visited lexicographically, so equality cannot displace the current last winner.
+
+\begin{theorem}[Rank-exact online enumeration]\label{thm:rank}
+The best-first algorithm emits all active words in exactly the same total order as fully computing their branch scores and sorting by (1), with lexicographic ties. After any $K$ emitted words it has found the exact top $K$. The depth-first variant produces the identical top $K$, even for tied information values and zero entries. The best-first algorithm can also stop just before the first word whose number of stored branch tuples would exceed a tuple budget; the resulting database is precisely the corresponding prefix of the fully sorted database. This last budget is in tuples, not actual IPK serialized bytes.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:box} and Theorem~\ref{thm:certificate}, every word below a prefix has information score at most its priority. A leaf's lower and upper vectors coincide, so its priority is its exact score. If an unevaluated word outranked the emitted leaf, then an outstanding ancestor prefix would have at least that word's score and no worse minimal lexicographic completion; it would have been removed first. This contradiction includes exact ties. The depth-first cutoff is safe by the same score bound: on equality all its unseen descendants are lexicographically later than the incumbent. Induction over the generated trie proves completeness of unpruned leaves. Stopping after $K$ emissions or before a tuple-cost overflow therefore reproduces the corresponding initial prefix of full sorting.
+\end{proof}
+
+\begin{theorem}[Exact comparisons for rational probability inputs]\label{thm:exact}
+Every comparison performed by the algorithm, including tied information scores and certificate bounds, has a terminating decision procedure using only rational arithmetic and integer powers. In particular, no floating-point logarithmic ordering is required.
+\end{theorem}
+\begin{proof}
+Each score and box endpoint is rational. Every information score or certificate is a rational linear combination $E=\sum_i c_i\log q_i$, with rational $c_i$ and strictly positive rational $q_i$. Choose an integer $D>0$ so that all $Dc_i$ are integers. Then
+\[
+ \mathrm{sgn}(E)=\mathrm{sgn}\bigl(\prod_i q_i^{Dc_i}-1\bigr).
+\]
+This is a comparison of positive rational numbers, decidable by cross multiplying integer powers, even when $E=0$ exactly. For speed, the executable first uses rational enclosures: reduce any positive $q$ to $2^e t$ with $1\le t<2$, set $z=(t-1)/(t+1)$, and truncate
+\[
+ \log t=2\sum_{j=0}^{N-1}\frac{z^{2j+1}}{2j+1}+R_N,
+ \quad 0\le R_N\le\frac{2z^{2N+1}}{(2N+1)(1-z^2)}.
+\]
+Here $0\le z<1/3$; the interval shrinks geometrically. If interval signs overlap after the configured precision stages, fall back to the exact integer-power comparison. Rational coefficient signs are handled by interval reversal. This procedure is finite; the integer exponents may be enormous, so no polynomial bit-complexity is claimed.
+\end{proof}
+
+\section{Executable validation and limitations}
+The independently written oracle explicitly enumerates every full word and its complete ghost/window probabilities. The test suite covers 90 seeded random inputs, including $\varepsilon>0$, unequal numbers of ghost nodes, zero probabilities, all-equal scores and tied ranking. It exhaustively verifies 1,413 prefix interval enclosures, 3,827 prefix/completion pairs and 17,284 box vertices, plus best-first and depth-first results and tuple-budget prefixes. With four branches and all strictly positive per-letter scores, $k=7$ and $\varepsilon=0$, a deterministic synthetic example has $4^7=16,384$ eligible words; only 22 complete word scores are evaluated to return the top 12. This is a count of complete word evaluations, \emph{not} a wall-time speedup or a direct comparison against optimized IPK.
+
+The method requires all reference probability matrices upfront, an alphabet and a fixed $k$, and must examine potentially many prefixes. A sharp box bound takes $2^B$ calls and can be costly; grouping trades tightness for work. The strict score threshold, ghost/window maximum, missing-branch value $\varepsilon$, ranking ties and per-word tuple counts are explicit. Real EPIK uses serialized byte budgets, for which a source-compatible byte-cost oracle must replace the tuple counter. There is no claimed improvement in phylogenetic accuracy, trained parameter robustness, disk I/O, or implementation time, and no integration into the IPK C++ codebase. Pruning may be ineffective on adversarial profiles, where the explicit output itself can be exponential in $k$.
+
+The included Lean draft models finite score boxes, the generic convex/homogeneous certificate and the abstract correctness of safe threshold pruning. The full analytic proof that the real-log functional (1) satisfies those structural properties, the exact rational logarithm comparator, C++ integration and a machine-checked refinement of the Python queue are documented as outside its present formal boundary. The Challenge/Solution files target the same generic statements appearing in the paper; all user-facing claims above are proved mathematically in the paper and tested independently where finite. The pinned Lean build and axiom audit passed for the 15 formal targets. The paper proves the logarithmic envelope and the ranking algorithm.
+
+\begin{thebibliography}{9}
+\bibitem{epik} N. Romashchenko, B. Linard, F. Pardi, E. Rivals. EPIK: precise and scalable evolutionary placement with informative $k$-mers. \emph{Bioinformatics} 39(12):btad692 (2023). \url{https://doi.org/10.1093/bioinformatics/btad692}.
+\bibitem{ipk} IPK authors. \emph{IPK source code}, especially \texttt{ipk/src/filter.cpp}, \texttt{ipk/src/db\_builder.cpp}, and \texttt{ipk/src/pk\_compute.cpp}; inspected 30 November 2026. \url{https://github.com/phylo42/IPK}.
+\bibitem{convex} S. Boyd and L. Vandenberghe. \emph{Convex Optimization}, Section 3.2.6 (perspective and relative entropy), Cambridge University Press (2004). \url{https://web.stanford.edu/~boyd/cvxbook/}.
+\end{thebibliography}
+\end{document}

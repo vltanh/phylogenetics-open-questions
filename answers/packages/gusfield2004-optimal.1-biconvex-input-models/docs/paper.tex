@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\VC}{\tau}
+\newcommand{\N}{\mathbb N}
+\title{Biconvex graph subroutines:\\published linear algorithms and quadratic entry-query obstructions}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gusfield, Eddhu and Langley asked whether biconvex recognition and minimum
+vertex cover could be computed in linear time, after giving bounds quadratic
+in the number of vertices. Classical algorithms preceding their 2004 paper already provided $O(v+e)$
+bounds for ordinary adjacency-list input. We record those input-size
+bounds and make the input-access distinction explicit.
+For adjacency-entry access, recognition and minimum vertex cover both require
+quadratically many queries, even on connected sparse inputs. For vertex cover,
+every input in our witness family is a chain graph, and the optimum is either
+two or three. The same obstruction applies to every approximation factor below
+$3/2$. With error at most $\epsilon$ on every input, a finite randomized
+algorithm makes at least $(1-2\epsilon)pq$ expected queries on a specified
+baseline. The proofs use explicit graphs and literal adaptive query trees.
+This is an elementary input-model clarification, not a new galled-tree
+reconstruction algorithm. The catalogue contribution is \textbf{Partial}: the source question does not specify its input representation. The complete pinned Lean build, ten original targets, both Comparator kernels and whole-library axiom audit pass for the stated oracle model.
+\end{abstract}
+
+\section{The source question and prior input-size bounds}
+
+The catalogue entry \texttt{gusfield2004-optimal.1} points to Section 3.1
+of Gusfield--Eddhu--Langley~\cite{GEL}. Their conflict-graph analysis uses
+biconvexity as a necessary condition for sites to belong to a disjoint
+recombination cycle. They describe quadratic bounds for a graph with $m$
+vertices, then ask for a linear bound. The passage does not fix an input
+representation. We write $v$ for vertices and $e$ for edges to avoid
+confusing the two size parameters.
+
+For adjacency lists, both subroutines already have $O(v+e)$ algorithms.
+For recognition, apply the consecutive-ones test separately to each side of
+the bipartite adjacency relation; the two orders do not interfere, since
+permuting rows does not change the consecutive-ones property of any row.
+Booth--Lueker~\cite{BL} give the requisite input-size-linear test.
+Lipski--Preparata~\cite{LP} give the relevant biconvex ordering and matching
+algorithms. Abbas--Stewart~\cite[Section 3]{AS} explicitly describe their
+$O(v+e)$ recognition and maximum-matching bounds. A minimum cover follows
+from a maximum matching by the usual alternating-reachability construction,
+in another $O(v+e)$ pass. These are \emph{published results}, not claims of
+novelty of this draft.
+
+Entry access is a different model. Here the input supplies the labelled
+bipartition, and a query reveals one Boolean entry of its adjacency matrix.
+No degrees, neighbor lists, interval endpoints, convex orders or edge count
+are supplied. Computation between queries is free. Thus an entry-query lower
+bound is not a lower bound for adjacency-list or endpoint input. Conversely,
+one can read every entry and then apply a classical algorithm, so the
+worst-case quadratic order established below is optimal in the entry model.
+It does not address the cost of constructing a conflict graph from a sequence
+matrix, or exploit a known galled-tree realization.
+
+\section{Two connected witness families}
+
+A bipartite graph is \emph{biconvex} if each side can be linearly ordered so
+that every neighborhood on the other side is an interval. An injective
+natural-valued rank on each side gives the same definition; gaps in the ranks
+do not matter. A \emph{chain graph} has pairwise nested neighborhoods on one
+side. Write $\VC(G)$ for its minimum vertex-cover cardinality.
+
+\subsection{Minimum vertex cover}
+
+Take
+\[
+ L=\{u,a_1,\ldots,a_p\},\qquad
+ R=\{s,b_1,\ldots,b_q\}.
+\]
+The baseline $D_{p,q}$ has all edges incident with $u$ or $s$:
+\[
+ E(D_{p,q})=\{us\}\cup\{a_i s:1\leq i\leq p\}
+                    \cup\{ub_j:1\leq j\leq q\}.
+\]
+Let $D_{p,q}^{i,j}=D_{p,q}+a_i b_j$. There are $pq$ possible inserted
+entries. The baseline has $p+q+2$ vertices and $p+q+1$ edges; an insertion
+adds one edge.
+
+\begin{theorem}[Cover family]\label{thm:cover-family}
+For $p,q\geq2$, the baseline and every $D_{p,q}^{i,j}$ are connected
+chain graphs and biconvex. Their cover numbers satisfy
+\[
+ \VC(D_{p,q})=2,\qquad \VC(D_{p,q}^{i,j})=3.
+\]
+\end{theorem}
+\begin{proof}
+The baseline is a double star, hence connected; adding an edge preserves
+connectedness. Its left neighborhoods are $R$ and $\{s\}$. After insertion
+they are $R$, $\{s,b_j\}$ and $\{s\}$, and are still nested.
+For an explicit biconvex ordering of the inserted graph, place $u$ first,
+$a_i$ second, and the other left vertices afterward; on the right place $s$
+first and $b_j$ second. Every neighborhood is an initial interval. For the
+baseline, the natural orders already suffice.
+
+The set $\{u,s\}$ covers the baseline. Edges $a_1s$ and $ub_1$ form a
+matching, so two vertices are necessary. The set $\{u,s,a_i\}$ covers the
+inserted graph. Choose $i'\ne i$ and $j'\ne j$. The three disjoint edges
+$a_{i'}s$, $a_i b_j$ and $ub_{j'}$ force every cover to contain at least
+three vertices. The only min--max fact needed is the elementary inequality
+that every cover meets every edge of a matching at distinct vertices.
+\end{proof}
+
+\subsection{Recognition}
+
+Let $C_{p,q}$ have left side $\{a_1,\ldots,a_p,u,w\}$ and right side
+$\{s,t,b_1,\ldots,b_q\}$, with edges
+\[
+ a_i s\ (1\leq i\leq p),\quad su,\quad ut,\quad tw,
+       \quad wb_j\ (1\leq j\leq q).
+\]
+This is a caterpillar with $p+q+4$ vertices and $p+q+3$ edges.
+Put $C_{p,q}^{i,j}=C_{p,q}+a_i b_j$.
+
+\begin{theorem}[Recognition family]\label{thm:recognition-family}
+The baseline $C_{p,q}$ is connected and biconvex. Every defined
+$C_{p,q}^{i,j}$ is connected and not biconvex.
+\end{theorem}
+\begin{proof}
+The displayed left and right orders witness biconvexity of the baseline:
+the successive left neighborhoods are $\{s\}$, $\{s,t\}$ and
+$\{t,b_1,\ldots,b_q\}$. The corresponding right neighborhoods are intervals
+as well. Every vertex connects to $u$ along the displayed tree.
+
+After insertion, the six vertices $a_i,s,u,t,w,b_j$ induce a six-cycle.
+The three left neighborhoods restricted to $\{s,t,b_j\}$ are the three
+different two-element subsets. In any ordering of these three right
+vertices, one of those pairs consists of the first and last vertices and
+omits the middle vertex. Its neighborhood cannot be an interval. Restricting
+an interval order to a subset preserves the interval property, so the full
+graph cannot be biconvex. Connectivity survives the insertion.
+\end{proof}
+
+\section{Adaptive and randomized entry queries}
+
+A deterministic query algorithm is a finite binary tree: a leaf stores an
+answer, while an internal node names a cell and branches according to its
+Boolean value. The \emph{transcript} is the list of queried cells, with
+repetitions. Query-tree size is unrestricted; this is not a fixed-depth or
+nonadaptive assumption.
+
+\begin{lemma}[Transcript stability]\label{lem:stability}
+If two oracles agree on all entries in the transcript of the first oracle,
+the algorithm returns the same answer and follows the same transcript on
+both.
+\end{lemma}
+\begin{proof}
+Induct on the query tree. A leaf has the same answer and empty transcript.
+At an internal node the first queried entry agrees, so both executions take
+the same child. Every entry in that child's transcript belongs to the
+original transcript. Apply induction to the child and prepend the first
+query.
+\end{proof}
+
+Let $I$ be a finite set of alternatives, $F_0$ a baseline oracle, and $F_i$
+an oracle differing from it only at cell $c_i$, where $i\mapsto c_i$ is
+injective. The alternative need not differ at that cell; correctness of
+distinct desired answers rules out this degenerate possibility.
+
+\begin{lemma}[Deterministic bound]\label{lem:deterministic}
+If the algorithm's answers on $F_0$ and each $F_i$ differ, its transcript on
+$F_0$ has length at least $|I|$.
+\end{lemma}
+\begin{proof}
+If $c_i$ is absent from the baseline transcript, the two oracles agree
+throughout that transcript. Lemma~\ref{lem:stability} makes their answers
+equal, a contradiction. Thus all $|I|$ distinct cells occur in the baseline
+transcript. Its length is at least the cardinality of its set of entries.
+\end{proof}
+
+For randomization, choose a seed from a finite set $S$ with weights
+$w_s\geq0$ and $\sum_s w_s=1$, and run its query tree. The weights may be
+arbitrary real numbers. This includes all algorithms with a bounded finite
+source of randomness. Expectation and error below are these finite weighted
+sums; no assertion about an unbounded random-tape formalization is needed.
+
+\begin{theorem}[Randomized bound]\label{thm:randomized}
+Suppose the required baseline answer differs from every required alternative
+answer, and the error probability is at most $\epsilon$ separately on
+$F_0$ and on each $F_i$. Then
+\[
+ \E[Q(F_0)]\ \geq\ (1-2\epsilon)|I|,
+\]
+where $Q$ counts queries with repetitions.
+\end{theorem}
+\begin{proof}
+Couple two executions by using the same seed. Let $H_i$ indicate that $c_i$
+is queried on $F_0$, and let $E_0,E_i$ indicate incorrect answers on $F_0,F_i$.
+If $H_i=0$, Lemma~\ref{lem:stability} makes the outputs equal, so the two
+different correct answers cannot both be returned. For each seed,
+\[
+ 1\leq H_i+E_0+E_i.
+\]
+Multiply by $w_s$ and sum over seeds. The error assumptions give
+$\E H_i\geq1-2\epsilon$. Sum over $i$ and interchange the finite sums.
+For each seed, $\sum_iH_i$ counts distinct candidate cells appearing in the
+baseline transcript and is at most its length. Nonnegative weights preserve
+this inequality under expectation.
+\end{proof}
+
+\section{Consequences and scope}
+
+\begin{corollary}[Quadratic entry-query obstruction]\label{cor:graphs}
+An exact minimum-cover-value algorithm correct on the cover family makes at
+least $pq$ queries on $D_{p,q}$. An exact biconvex-recognition algorithm
+correct on the recognition family makes at least $pq$ queries on $C_{p,q}$.
+For either task, an algorithm in the finite randomized model with per-input
+error at most $\epsilon$ makes at least $(1-2\epsilon)pq$ expected queries
+on that baseline.
+\end{corollary}
+\begin{proof}
+The family index is $(i,j)\in\{1,\ldots,p\}\times\{1,\ldots,q\}$.
+The cell maps are injective, and each insertion changes only its named
+cell. Theorems~\ref{thm:cover-family} and~\ref{thm:recognition-family} give
+the different required answers. Apply Lemma~\ref{lem:deterministic} and
+Theorem~\ref{thm:randomized}.
+\end{proof}
+
+Taking balanced $p,q$ gives $\Omega(v^2)$ queries for fixed
+$\epsilon<1/2$, although these inputs have $O(v)$ edges. The bound remains
+valid if the algorithm knows the family description, the locations of all
+fixed edges, connectedness, and a linear upper bound on the edge count.
+The \emph{exact} edge count is not part of the oracle: it would distinguish
+the two sides of each promise immediately. The lower bound concerns
+adjacency entries and does not cover word-packed reads of many entries.
+
+\begin{corollary}[Approximation gap]\label{cor:approximation}
+Fix $p,q\geq2$ and $\rho<3/2$. An output on $D_{p,q}$ whose cardinality
+is at most $\rho\VC(D_{p,q})$ has cardinality below three; every feasible
+vertex cover of $D_{p,q}^{i,j}$ has cardinality at least three.
+\end{corollary}
+\begin{proof}
+The first bound is $2\rho<3$. The second is
+Theorem~\ref{thm:cover-family}. Both cardinalities are integers.
+\end{proof}
+
+Consequently the output-cardinality test ``below three'' turns a successful
+$\rho$-approximation, $\rho<3/2$, into a correct decision on this family,
+without further input queries. The same deterministic and randomized lower
+bounds apply when approximation success includes both feasibility and its
+stated ratio. This observation does not assert hardness for the usual
+explicit-input approximation problem: chain-graph covers are easy once
+their representation is available.
+
+The correct catalogue conclusion is therefore representation-sensitive.
+Published $O(v+e)$ adjacency-list algorithms resolve that input-size interpretation. They do not prove a bound linear in vertices for the source's unspecified representation; the literal catalogue question therefore remains open.
+An $O(v)$ guarantee for arbitrary labelled adjacency-entry input is false,
+with a quadratic lower bound even under the promises above. No consequence
+for the optimum end-to-end complexity of galled-tree reconstruction from
+binary sequences is claimed. The original passage does not identify which
+stronger compressed or implicit representation, if any, it intended.
+
+\section{Formalization, checks and provenance}
+
+The Lean project defines the actual graphs on finite labelled sets, interval
+orders by injective natural-valued ranks, connectedness by finite walks,
+cover numbers by matching lower certificates and explicit covers, and
+literal binary query trees. Probability in the formal statements is exactly
+the finite weighted model of Section 3. There are no graph-realization,
+query-stability or desired-optimum assumptions hidden in the definitions.
+The background algorithms in Section 1 are cited literature; they are not
+reimplemented as Lean algorithms. Counts read directly from the displayed
+edge lists, standard input-model interpretations and the final output
+postprocessing are explanatory applications, not separate Palomar targets.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{BiconvexInput}\\
+\midrule
+Theorem~\ref{thm:cover-family} & \texttt{cover\_family}\\
+Theorem~\ref{thm:recognition-family} & \texttt{recognition\_family}\\
+Lemma~\ref{lem:stability} & \texttt{transcript\_stability}\\
+Lemma~\ref{lem:deterministic} & \texttt{deterministic\_query\_bound}\\
+Theorem~\ref{thm:randomized} & \texttt{randomized\_query\_bound}\\
+Corollary~\ref{cor:graphs} & \texttt{cover\_deterministic\_bound},
+ \texttt{recognition\_deterministic\_bound}, \texttt{cover\_randomized\_bound},
+ \texttt{recognition\_randomized\_bound}\\
+Corollary~\ref{cor:approximation} & \texttt{approximation\_gap}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The independent Challenge imports only Mathlib and contains the literal
+definitions and ten theorem targets. The Solution restates their signatures
+and uses the proof library. Source comparison and an executable axiom audit
+are provided, together with independent finite graph and query checks.
+The pinned Lean 4.37.0-rc1 build and all ten original compared targets pass
+NanoDa and the default Lean kernel. The enforcing audit covers all 235
+public and private declarations of the four library modules and Solution;
+only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} occur.
+All 42 original theorem and lemma statements and the definitions are preserved.
+Only Challenge contains intentional theorem holes. No external registry
+submission or human specialist review is claimed.
+
+The original published p.~189 and the primary Abbas--Stewart Section~3
+were rechecked during integration. The former measures graph size by vertices
+without fixing a representation; the latter credits $O(v+e)$ algorithms.
+Consequently this is a Partial contribution to the literal source question,
+with a verified advance under the stated entry-query model. No duplicate
+whole contribution or published statement of these exact sparse promise
+families was located in the bounded review. Indistinguishability is credited
+as a standard method, and no publication-priority guarantee is claimed.
+The maintainer directed the work; OpenAI Codex drafted and verified the
+proof package. No cited author has endorsed it.
+
+\begin{thebibliography}{9}
+\bibitem{GEL}
+D. Gusfield, S. Eddhu and C. Langley.
+Optimal, efficient reconstruction of phylogenetic networks with constrained
+recombination. \emph{Journal of Bioinformatics and Computational Biology}
+2 (2004), 173--213.
+\href{https://doi.org/10.1142/S0219720004000521}{doi:10.1142/S0219720004000521}.
+
+\bibitem{BL}
+K. S. Booth and G. S. Lueker.
+Testing for the consecutive ones property, interval graphs, and graph
+planarity using PQ-tree algorithms.
+\emph{Journal of Computer and System Sciences} 13 (1976), 335--379.
+\href{https://doi.org/10.1016/S0022-0000(76)80045-1}{doi:10.1016/S0022-0000(76)80045-1}.
+
+\bibitem{LP}
+W. Lipski Jr. and F. P. Preparata.
+Efficient algorithms for finding maximum matchings in convex bipartite
+graphs and related problems. \emph{Acta Informatica} 15 (1981), 329--346.
+\href{https://doi.org/10.1007/BF00264533}{doi:10.1007/BF00264533}.
+
+\bibitem{AS}
+N. Abbas and L. K. Stewart.
+Biconvex graphs: ordering and algorithms.
+\emph{Discrete Applied Mathematics} 103 (2000), 1--19.
+\href{https://doi.org/10.1016/S0166-218X(99)00217-6}{doi:10.1016/S0166-218X(99)00217-6}.
+\end{thebibliography}
+\end{document}

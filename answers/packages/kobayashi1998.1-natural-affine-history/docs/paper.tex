@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\op}{\operatorname{open}}
+\newcommand{\Rows}{[k]}
+\title{The minimum history for exact affine gap scoring in multiple alignment}
+\author{}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A search for an optimal multiple alignment must distinguish histories that
+assign different costs to the same continuation. For the natural, unweighted
+sum of pairwise affine gap penalties, the ordered partition of rows by their
+most recent letter is a known sufficient state. We characterize this state
+by the aggregate costs of continuations. At the midpoint of identical
+two-letter strings, every ordered partition is reachable and any two
+partitions disagree on the price of a legal two-column completion. Thus every
+predictor of these continuation costs needs at least one state per ordered
+partition, and this many suffice even for arbitrary prefixes and suffixes. We verify the
+conditioned pairwise suffix recurrence and its sum as a consistent, admissible
+$A^*$ estimator on this state space.
+\end{abstract}
+
+\section{The alignment model}
+Kobayashi and Imai asked how to extend their $A^*$ alignment algorithms to
+affine gap costs \cite[Sec.~8]{KI}. Reinert, Stoye and Will implemented
+$A^*$ for the quasi-natural convention \cite[p.~808]{RSW}. The natural
+convention of Altschul \cite{Alt} charges each pair after deleting columns
+in which both rows are gaps. Exact counts for this convention can be
+maintained by a shape, the ordered partition of rows by their last letter
+\cite{KS,Starrett}. The two conventions can give different scores to the
+same alignment \cite[Fig.~1]{RSW}. We study how much information the
+natural convention requires when only the \emph{sum} of pair costs is queried.
+
+Let $\Rows=\{1,\ldots,k\}$. A nonempty mask $S\subseteq\Rows$ draws the
+next letter from each row in $S$ and places a gap in the other rows.
+For a particular pair, erase all double-gap columns. A maximal run of
+one-sided advances in the same direction is a gap. Its cost is $g+er$
+for a run of length $r$. The memory lower bound uses a common positive
+integer $g$, with arbitrary history-independent nonnegative integer costs
+for substitution and extension. Consecutive gaps in opposite directions
+are permitted. All gap runs, including terminal runs, are charged.
+
+The \emph{age} $a_i$ of row $i$ is the number of columns since its most
+recent advance, or the entire prefix length if it has never advanced.
+After mask $S$, the new age is zero in $S$ and $a_i+1$ outside $S$.
+Write $a\sim b$ if their strict comparisons agree for every pair of rows,
+including the information about ties. Each equivalence class is an ordered
+partition into equal-age blocks, youngest first. For an age vector $a$ put
+\[
+ \op_a(S)=\sum_{i\in S}
+              |\{j\notin S:a_j\le a_i\}|.
+\]
+Let $F_a(P)$ sum these openings over a chronological list $P$ of future
+masks, updating the ages after each column.
+
+\begin{theorem}\label{th:exact}
+For every prefix and every future list of masks, $F_a(P)$ for the prefix's
+age vector equals the number of new runs in the directly scanned pairwise
+projections.
+\end{theorem}
+\begin{proof}
+In the projection on $(i,j)$, scan the prefix backwards for the latest
+column in which at least one row moved. That column advances $i$ alone
+exactly when $a_i<a_j$. For the empty prefix both ages are zero.
+An advance of $j$ excludes the event, an advance of $i$ alone establishes
+it, and an advance of neither leaves it unchanged while increasing both
+ages. If $i\in S$ and $j\notin S$, a new run therefore starts exactly when
+$a_j\le a_i$. Each one-sided pair has one moving endpoint, so the displayed
+sum counts it once. Induction over $P$ proves the assertion.
+\end{proof}
+
+\begin{theorem}\label{th:shape}
+For all age vectors $a,b$, $a\sim b$ holds exactly when
+$F_a(P)=F_b(P)$ for every future $P$. Either condition holds exactly when
+$\op_a(\{i\})=\op_b(\{i\})$ for every row $i$.
+\end{theorem}
+\begin{proof}
+A common mask gives two equivalent age vectors the same opening count
+and preserves their equivalence. Induction gives equality on all futures.
+These include the singleton probes. Conversely, put
+$L_a(i)=\{j:a_j\le a_i\}$. Its size is $1+\op_a(\{i\})$.
+If $a_i<a_j$, then $L_a(i)$ is properly contained in $L_a(j)$,
+with $j$ in the difference. If $a_j\le a_i$ the reverse containment
+holds. The strict ordering of the singleton counts thus recovers exactly
+the strict ordering of the ages.
+\end{proof}
+
+\section{A common cut and complete continuations}
+Take $k\ge2$ copies of the word $xx$, and cut at the coordinate where
+each row has consumed one letter. For each row $i$ use the completion
+$P_i=(\{i\},\Rows\setminus\{i\})$.
+
+\begin{theorem}\label{th:reach}
+Every ordered partition occurs at this cut. Number its blocks $0$ through
+$m-1$ from youngest to oldest. There is a prefix of nonempty masks that
+advances every row once and assigns each row its block number as its age.
+\end{theorem}
+\begin{proof}
+Emit the blocks as masks, from the oldest to the youngest. Each row appears
+only in its assigned mask, followed by as many columns as its block number.
+\end{proof}
+
+\begin{theorem}\label{th:complete}
+Each $P_i$ has two nonempty columns and advances every row once.
+For every $a$,
+\[
+ F_a(P_i)=\op_a(\{i\})+k-1.
+\]
+Thus $a\sim b$ holds exactly when all these complete continuations have
+equal opening counts. The same equivalence holds for their costs
+$B(P_i)+gF_a(P_i)$ for any fixed $B$ from futures to nonnegative integers
+and any positive integer $g$.
+\end{theorem}
+\begin{proof}
+The two complementary masks partition $\Rows$. After row $i$ moves alone
+it is uniquely youngest. The second mask reverses the direction in each
+of its $k-1$ pairs with row $i$, starting one new run in each. Every other
+pair advances together. Subtract the common $k-1$ and apply
+Theorem~\ref{th:shape}. Addition of the common base $B(P_i)$ and
+multiplication by positive $g$ preserve equality and inequality.
+\end{proof}
+
+\begin{theorem}\label{th:memory}
+Let a memory encoder send prefixes to a type $M$. Suppose a predictor can
+read this memory and $i$ and give the exact incremental cost of $P_i$ for
+every legal prefix at the cut above. Then the set of ordered partitions
+of $\Rows$ injects into $M$. Conversely, ordered partitions suffice to
+predict the opening count for every suffix at every prefix.
+\end{theorem}
+\begin{proof}
+For each ordered partition choose its prefix from Theorem~\ref{th:reach}.
+If two such prefixes have the same memory, the predictor gives identical
+answers to each legal query. By Theorem~\ref{th:complete} the partitions
+coincide. This proves injectivity.
+For the converse, sort the distinct ages of a prefix and number them
+consecutively. The resulting rank function is onto its block interval
+and preserves every strict comparison. Encode by this ordered partition.
+Use any representing age vector to predict $F$.
+Theorems~\ref{th:shape} and \ref{th:exact} give the required answer.
+\end{proof}
+
+The bound concerns the number of distinguishable history states across
+prefixes. A search that only needs an optimal path may prune candidate
+prefixes. The theorem does not count the states that search will expand.
+
+\section{An estimator for the shape-augmented search}
+
+Let $q\in\{L,R,N\}$ denote the direction of the last pair column
+after double gaps are removed. $L$ means that the first row advanced
+alone, $R$ that the second row advanced alone, and $N$ that the last
+column was paired or the prefix was empty. At a state with age vector
+$a$, read $q_{ij}$ as $L$ if $a_i<a_j$, $R$ if $a_j<a_i$, and $N$
+otherwise. A column with two gaps preserves this direction. A left-only
+step sets it to $L$ and costs $d(q,L)=e+g\mathbf{1}_{q\ne L}$.
+Use $d(q,R)$ for a right-only step. A paired step sets it to $N$ and
+pays the substitution cost $s(x,y)$. Here $e,g$ and all entries of $s$
+are arbitrary nonnegative integers.
+
+For two unconsumed words $X,Y$, write $D_q(X,Y)$ for the following
+recurrence. With two empty words return zero. Otherwise take the
+minimum of the available alternatives
+\[
+\begin{array}{ll}
+ d(q,L)+D_L(X',Y) & X=xX',\\
+ d(q,R)+D_R(X,Y') & Y=yY',\\
+ s(x,y)+D_N(X',Y') & X=xX',\quad Y=yY'.
+\end{array}
+\]
+
+\begin{theorem}\label{th:pair}
+$D_q(X,Y)$ is the attained minimum cost of a global pair alignment
+of $X,Y$ initialized in direction $q$.
+\end{theorem}
+\begin{proof}
+Induct on total remaining length. When both words are empty, the empty
+alignment attains zero. For any other input, choose a cheapest available
+alternative. Prepending its column to an attaining recursive alignment
+consumes the requisite letters, creates a nonempty column, and adds its
+specified cost. Conversely the value of the minimum is bounded above by
+the cost of each first step plus the remaining table value. Summing these
+inequalities along any alignment bounds $D_q$ by its cost. The inequality
+still holds on inserting double-gap columns, since their cost is zero and
+their direction and residual words stay fixed.
+\end{proof}
+
+For a tuple of suffix words $W$, define the estimate
+$H(a,W)=\sum_{i<j}D_{q_{ij}}(W_i,W_j)$.
+For a column $C$, let $CW$ prepend its present letters to the corresponding
+words, let $a'$ be the updated age vector, and let $c_a(C)$
+be its sum of pair step costs at $a$.
+
+\begin{theorem}\label{th:heuristic}
+The estimate is zero when all suffix words are empty. For every column
+and every suffix tuple,
+\[
+ H(a,CW)\le c_a(C)+H(a',W).
+\]
+For a concrete prefix and any multiple alignment of the remaining words,
+$H$ is at most the sum of its directly scored pairwise continuation costs.
+\end{theorem}
+\begin{proof}
+For each pair, compare the minimum in the table at $CW$ to the alternative
+chosen by $C$. When neither row moves, use equality. Comparing the two
+updated ages gives exactly the projected edge's new direction in each of
+the four cases. Sum the resulting inequalities over $i<j$ to get the
+display. The empty-word table values vanish. To obtain the bound on a
+particular completion, follow each projected pair through its columns,
+starting with the last direction read directly from the prefix. By the
+backward scan in Theorem~\ref{th:exact}, this is precisely the direction
+given by its ages. Induction on the columns bounds the initial pair estimate
+by that pair's accumulated cost. Sum over the pairs.
+\end{proof}
+
+Thus one may run standard $A^*$ with coordinates and normalized age ranks
+as its state and $H$ as its estimate, using the shortest-path result cited
+by Kobayashi and Imai \cite[Sec.~3.1]{KI}. The bounds above concern
+the estimate on that graph.
+
+\section{Formalization and computational check}
+{\small\raggedright
+The Lean declarations, in theorem order, are
+\texttt{future\_exact}, \texttt{shape\_characterization},
+\texttt{realizes\_shape}, the group \texttt{probe\_legal},
+\texttt{completed\_probe}, \texttt{completed\_shape},
+\texttt{affine\_cost\_shape}, and the pair
+\texttt{memory\_lower\_bound}, \texttt{memory\_upper\_bound}.
+Theorems~\ref{th:pair} and \ref{th:heuristic} use
+\texttt{pair\_optimum}, \texttt{heuristic\_consistent}, and
+\texttt{heuristic\_admissible}.
+Lean represents a prefix in reverse order to scan for the last non-double-gap
+column. Futures are chronological. Indexing rows from zero changes only
+their names.\par}
+
+The accompanying short-string implementation uses the input coordinates and
+normalized age ranks as the $A^*$ key. Its priority adds the costs of optimal
+pairwise suffix alignments conditioned on each pair's current gap direction
+to the cost so far. An exhaustive test compares the returned cost and
+alignment against direct scoring after double-gap deletion on 1,033 cases.
+The implementation and these experiments are separate from the formal
+proofs of Theorems~\ref{th:exact}--\ref{th:heuristic}.
+
+\begin{thebibliography}{9}
+\bibitem{KI} H. Kobayashi and H. Imai. Improvement of the $A^*$ Algorithm
+for Multiple Sequence Alignment. \emph{Genome Informatics} 9 (1998),
+120--130. \href{https://doi.org/10.11234/gi1990.9.120}{doi:10.11234/gi1990.9.120}.
+\bibitem{Alt} S. F. Altschul. Gap costs for multiple sequence alignment.
+\emph{J. Theoret. Biol.} 138 (1989), 297--309.
+\href{https://doi.org/10.1016/S0022-5193(89)80196-1}{doi:10.1016/S0022-5193(89)80196-1}.
+\bibitem{RSW} K. Reinert, J. Stoye and T. Will.
+An iterative method for faster sum-of-pairs multiple sequence alignment.
+\emph{Bioinformatics} 16 (2000), 808--814.
+\href{https://noah.nrw/ubbihs/download/pdf/5105262}{Author copy}.
+\bibitem{KS} J. Kececioglu and D. Starrett. Aligning alignments exactly.
+\emph{RECOMB} (2004), 85--96.
+\href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
+\bibitem{Starrett} D. M. Starrett.
+\emph{Optimal Alignment of Multiple Sequence Alignments}.
+University of Arizona, 2008, Sections 3.3 and 5.1.
+\href{https://www2.cs.arizona.edu/~kece/papers/KS03.pdf}{Dissertation}.
+\end{thebibliography}
+\end{document}

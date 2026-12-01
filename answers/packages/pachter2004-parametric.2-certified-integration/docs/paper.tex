@@ -1,0 +1,388 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\MAP}{\operatorname{MAP}}
+\newcommand{\LE}{\operatorname{LE}}
+\title{Exact MAP-cone integration contains counting linear extensions}
+\author{The-Anh Vu-Le}
+\date{Partial research draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We realize the order region of every finite poset as the parameter region in
+which one designated explanation is maximum a posteriori in a normalized
+latent-Bernoulli model. The model is a star with one uniform latent variable;
+each rival changes the success parameter in only one observed slot. Its
+all-success likelihood monomials have common degree $n$, equal coefficients,
+and exponents in $\{0,1,2\}$. Under an exchangeable parameter prior with no
+coordinate ties, the designated MAP-region mass is the number of linear
+extensions divided by $n!$. This gives a one-query reduction from counting
+linear extensions to exact integration of one tropical normal cone, even for
+the comparison systems of graph-incidence posets. A chain gives mass $1/n!$
+with only $n$ explanations, quantifying a limitation of direct prior sampling.
+The application concerns the decision event sampled in Proposition~7 of
+Pachter--Sturmfels; it does not compute the ordinary soft posterior integral.
+Classical order-polytope volume and counting complexity are credited
+background. A source-reviewed, uncompiled Lean draft proves the normalized
+model, the score/event reduction, and the actual event-measure formula under
+an explicit uniform-rank hypothesis.
+\end{abstract}
+
+\section{Question, interpretation, and contribution}
+Pachter and Sturmfels propose using tropical geometry for more refined
+analytical approaches to Bayesian parameter integrals, after their
+Monte Carlo Proposition~7\cite[Section~5]{pachter}. The catalogue records
+this as \texttt{pachter2004-parametric.2}. Their practical membership test
+draws parameters from a prior and counts those for which a designated
+explanation wins the MAP comparison, equivalently those lying in its normal
+cone after taking negative logarithms.
+
+We study exactly that event:
+\begin{equation}\label{eq:target}
+ I_h=\Pr_{p\sim\pi}\{h\in\MAP(p)\}
+     =\int \mathbf1_{\{h\in\MAP(p)\}}\,d\pi(p).
+\end{equation}
+The indicator in~\eqref{eq:target} must be distinguished from the ordinary
+soft conditional probability $\Pr(H=h\mid Y=y,p)$. The source's equation~(6)
+uses posterior notation, while the proof of Proposition~7 treats its
+integrand as a zero--one decision event. Our result addresses the operational
+normal-cone computation in that proposition. It gives no hardness theorem
+for integrating the soft posterior. Nor does it address integration under
+the parameter posterior obtained by updating $\pi$ with the evidence.
+
+Later work develops tropical sampling and sector decompositions for marginal
+likelihoods and posterior sampling on toric varieties\cite{borinsky}. Exact
+marginal-likelihood algorithms for mixtures of independence models also
+predate that work\cite{lin}. We do not propose either technique anew.
+Likewise, the volume identity for an order polytope is classical\cite{stanley},
+as is the hardness of counting linear extensions\cite{brightwell,dittmer}.
+The contribution here is an explicit normalized, one-slot-replacement
+statistical realization and the resulting exact reduction for the
+single-MAP-cone objective. The literature check did not find this specific
+realization; that is a bounded application claim, not a claim to a new
+order-polytope theorem.
+
+There is particularly close statistical prior work. Mont\'ufar and Rauh
+already express the relative volume of a probability-simplex region with
+prescribed local modes by a linear-extension count divided by a
+factorial\cite[Section~2]{montufar}. Dittmer and Pak explicitly derive
+\#P-completeness for that mode-region counting problem\cite[Corollary~12]{dittmer}.
+Thus statistical mode-region integration hardness is not itself new.
+Our narrower contribution compiles all the comparisons into \emph{one global
+MAP explanation} of the normalized latent-Bernoulli model, on a product of
+independent Bernoulli parameter intervals, while retaining common degree,
+exponents at most two, and only one changed observation slot per rival.
+The formal bridge concerns that actual model and its actual MAP-event measure.
+
+The parameter dimension and latent cardinality grow. Fixed-dimensional
+integration, a fixed number of latent states, and the special pair-HMM
+alignment models are not resolved. The construction does respect normalized
+probabilities on the original kind of parameter domain: a product of
+Bernoulli intervals, with explicit parameter sharing.
+
+\section{A normalized model for an order region}
+Let $V=[n]$ and let $E\subseteq V\times V$ be a set of directed comparisons.
+For the counting reduction, $E$ can be the cover relations of a finite
+poset $P$. In particular, every $(i,j)\in E$ has $i\ne j$. Write $q=|E|$.
+Let $p\in(0,1)^n$ be the parameter vector.
+
+The latent variable $H$ takes values in $\{0\}\sqcup E$, each with probability
+$1/(q+1)$. Given $H$, the observations $Y_1,\ldots,Y_n$ are independent
+Bernoulli variables. Their success parameters are
+\[
+ s_k(0,p)=p_k,\qquad
+ s_k((i,j),p)=\begin{cases}p_i&k=j,\\p_k&k\ne j.\end{cases}
+\]
+Thus each rival changes only slot $j$. Both success and failure outcomes
+are present; no unnormalized score is presented as a probability.
+The joint distribution is
+\begin{equation}\label{eq:joint}
+ J_p(h,y)=\frac1{q+1}\prod_{k=1}^n
+       s_k(h,p)^{y_k}(1-s_k(h,p))^{1-y_k},\qquad y\in\{0,1\}^n.
+\end{equation}
+Observe $y=\mathbf1$ and put
+\begin{equation}\label{eq:monomials}
+ m_0(p)=\prod_kp_k,\qquad
+ m_{ij}(p)=p_i\prod_{k\ne j}p_k.
+\end{equation}
+
+\begin{theorem}[Normalized monomial realization]\label{thm:model}
+For $p\in[0,1]^n$, every joint probability in~\eqref{eq:joint} is nonnegative
+and $\sum_h\sum_y J_p(h,y)=1$. The all-success scores are
+$J_p(h,\mathbf1)=m_h(p)/(q+1)$.
+Every monomial in~\eqref{eq:monomials} has degree $n$. Its exponent vector
+is $a=(1,\ldots,1)$ for $h=0$ and
+$b_{ij}=a+e_i-e_j$ for $h=(i,j)$, so all exponents belong to $\{0,1,2\}$.
+If all coordinates are positive, the evidence probability is positive and
+the soft posterior
+\[
+ B_p(h)=\frac{J_p(h,\mathbf1)}{\sum_g J_p(g,\mathbf1)}
+\]
+is positive for every $h$ and sums to one.
+\end{theorem}
+\begin{proof}
+Each Bernoulli factor is nonnegative. For a fixed $h$, summing its product
+over all Boolean observations factors into
+$\prod_k(s_k+(1-s_k))=1$. Averaging over the $q+1$ latent states preserves
+normalization. At all-success evidence, the product uses each parameter
+once, except that rival $(i,j)$ removes the factor $p_j$ and inserts $p_i$.
+Equivalently the exponent of $p_k$ is
+$\mathbf1_{k\ne j}+\mathbf1_{k=i}$, whose values are at most two and whose
+sum is $(n-1)+1=n$. Positivity of each all-success product gives positivity
+of the evidence and posterior; division by their sum normalizes the latter.
+\end{proof}
+
+\begin{theorem}[Exact event reduction]\label{thm:event}
+For every positive parameter vector $p$, the following are equivalent:
+\begin{enumerate}
+\item The baseline $0$ maximizes the joint all-success score.
+\item The baseline $0$ maximizes the soft posterior $B_p$.
+\item $p_i\le p_j$ for every $(i,j)\in E$.
+\end{enumerate}
+For negative log parameters $w_k=-\log p_k$, the same region is the
+minimizing normal cone at $a$ of
+$\operatorname{conv}(\{a\}\cup\{b_{ij}:(i,j)\in E\})$, namely
+\begin{equation}\label{eq:cone}
+ \sum_k w_k\le w_i+\sum_{k\ne j}w_k
+ \quad\Longleftrightarrow\quad w_j\le w_i
+ \qquad((i,j)\in E).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The latent-prior factor and positive evidence denominator are common to all
+states. For each rival, cancel the positive product $\prod_{k\ne j}p_k$:
+\[
+ m_{ij}(p)\le m_0(p)\quad\Longleftrightarrow\quad p_i\le p_j.
+\]
+This proves all three equivalences. In log coordinates, cancellation of
+the common sum gives~\eqref{eq:cone}. The standard passage from positive
+monomials to their linear negative-log costs gives the normal-cone
+interpretation\cite{pachter,tropical}. For a poset, choose all $p_i$ distinct
+in a linear-extension order; then all rival inequalities are strict, so
+$a$ is indeed an exposed vertex.
+\end{proof}
+
+The fact that posterior maximizers have this event does not make the
+posterior itself an indicator. With $n=2$, $E=\{(1,2)\}$ and
+$p=(3/4,1/4)$, the baseline loses the comparison, while $B_p(0)=1/4$.
+Theorem~\ref{thm:model} in fact makes every soft posterior strictly positive
+throughout the open cube.
+
+\section{Integration by rank chambers}
+A ranking is a bijection $\rho:V\to[n]$. It extends $E$ if
+$\rho(i)\le\rho(j)$ for every $(i,j)\in E$. For irreflexive $E$, these
+inequalities are strict because $\rho$ is injective. Let $e(E)$ be the number
+of extending rankings. For cover relations of $P$, this is exactly the
+classical number $e(P)$ of linear extensions.
+
+Here is the probability interface used verbatim by the formal theorem.
+On a measured sample space $(\Omega,\mu)$, let $p(\omega)$ be the parameters
+and $\rho(\omega)$ a ranking. Assume:
+\begin{enumerate}
+\item every rank fiber is measurable and
+$\mu\{\omega:\rho(\omega)=\sigma\}=1/n!$ for every ranking $\sigma$;
+\item almost surely, all $p_i(\omega)>0$ and
+$p_i(\omega)\le p_j(\omega)$ if and only if
+$\rho(\omega)(i)\le\rho(\omega)(j)$.
+\end{enumerate}
+Call these the uniform-rank and order-compatibility hypotheses. They are
+independent of $E$ and of the likelihood construction.
+
+\begin{theorem}[Actual event-measure formula]\label{thm:mass}
+Under these hypotheses, the measure of the MAP event of the model is
+\begin{equation}\label{eq:mass}
+ \mu\{\omega:0\in\MAP(p(\omega))\}=\frac{e(E)}{n!}.
+\end{equation}
+Consequently multiplication by $n!$ recovers $e(E)$, and two parameter
+laws satisfying the same interface give the same MAP-event mass.
+Moreover $0\le e(E)\le n!$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:event} and order compatibility, the MAP event agrees
+almost everywhere with the event that $\rho$ extends $E$. The latter is
+the disjoint union of the $e(E)$ measurable rank fibers indexed by extending
+rankings. Finite additivity and their common mass $1/n!$ prove
+\eqref{eq:mass}. The factorial is finite and positive, giving recovery and
+prior independence. Extending rankings form a subset of all $n!$ rankings.
+\end{proof}
+
+\paragraph{Classical probability input and its formal boundary.}
+Any exchangeable law on $(0,1)^n$ with almost surely distinct coordinates
+satisfies this interface. The strict-order chambers are measurable,
+disjoint, and exhaust the space up to the tie set. Coordinate permutations
+act transitively on them, so exchangeability makes their masses equal;
+their $n!$ masses sum to one. This is the usual uniform-order-statistic
+argument underlying the order-polytope volume formula\cite{stanley}.
+It applies to independent coordinates with any common atomless distribution,
+and also to dependent exchangeable laws without ties. The elementary
+probability fact is background: the Lean theorem takes its explicit
+uniform-rank conclusion as an assumption and does not formalize a general
+construction of iid priors or order statistics.
+
+For the uniform product prior,~\eqref{eq:mass} says that the MAP region is
+the order polytope, up to its boundary, and has volume $e(P)/n!$.
+This volume identity is Stanley's classical result\cite[Corollary~4.2]{stanley};
+the new application is its realization by the normalized model above.
+Exchangeability and absence of ties are genuine restrictions. Equal
+coordinates almost surely make every comparison a tie, while independent
+parameters supported in disjoint ordered intervals need not have uniform
+ranks. Neither prior is covered by the interface.
+
+\section{Exact counting complexity and sampling limits}
+\begin{corollary}[Exact integration barrier]\label{cor:hardness}
+Exact evaluation of one designated MAP-cone prior mass is \#P-hard under
+polynomial-time Turing reductions for the normalized model family above
+with independent uniform parameters on $(0,1)$. On instances given by a
+poset comparison system, the integer-valued function $n!I_0$ is \#P-complete
+under those reductions.
+The hardness persists when the comparison system is a height-two
+graph-incidence poset, or its order dual.
+\end{corollary}
+\begin{proof}
+Given $P$, build one rival for every supplied relation, or for every cover
+relation after a polynomial-time transitive reduction. The joint model
+has $n$ binary observations, $q+1$ latent states, $n$ shared Bernoulli
+parameters, and conditional tables of size $O(n(q+1))$. Its uniform latent
+prior has denominator $q+1$. Thus the construction has polynomial size.
+One exact call for $I_0$, followed by multiplication by $n!$, returns
+$e(P)$ by Theorem~\ref{thm:mass}. Counting linear extensions is
+\#P-complete\cite{brightwell}. Membership of the scaled function in \#P
+follows by guessing a permutation and checking its $q$ comparisons.
+The stronger restriction follows from Dittmer--Pak's \#P-completeness
+theorem for graph-incidence posets\cite[Theorem~2]{dittmer}. Reversing a
+linear extension gives a bijection with extensions of the order dual.
+\end{proof}
+
+In the incidence construction there are $n=|V(G)|+|E(G)|$ parameters and
+$q=2|E(G)|$ rivals. Every graph-edge element has exactly two incidence
+neighbors; no long chains are required. The graph of the statistical model
+itself is a star. Its latent cardinality grows, and its conditional tables
+share parameters; no bounded-state or independently parameterized-table
+hardness is asserted.
+
+The rational answer has the representation $e(P)/n!$, with numerator and
+denominator using $O(n\log n)$ bits. The hardness therefore does not arise
+from an exponentially long output representation. Conversely, ordinary
+MAP membership at a fixed rational parameter point takes only $q$
+coordinate comparisons once the model is specified. This isolates the
+parameter integration, rather than the pointwise inference, as the hard
+operation. The complexity classification and bit/operation counts are
+classical consequences of the formal reduction, not formalizations of
+complexity classes in Lean.
+
+\begin{theorem}[A rare MAP cone with few explanations]\label{thm:chain}
+For the chain comparisons $(1,2),\ldots,(n-1,n)$, exactly one ranking
+extends the comparisons. Under the uniform-rank interface,
+$I_0=1/n!$. For $N$ independent prior draws, the chance of observing
+at least one baseline-MAP hit is at most $N/n!$.
+\end{theorem}
+\begin{proof}
+An extending permutation is strictly increasing along successive ranks,
+and hence is the identity permutation of $[n]$. Conversely the identity
+extends the chain. Theorem~\ref{thm:mass} gives the mass.
+For independent draws of an event of mass $a$, the standard Bernoulli
+sampling formula gives hit probability $1-(1-a)^N$. The elementary bound
+\[
+ 1-(1-a)^N\le Na\qquad(0\le a\le1)
+\]
+follows by induction from $(1-a)^N\ge1-Na$; substitute $a=1/n!$.
+The count, event mass, and algebraic bound are formal targets. The usual
+independent-Bernoulli product formula is background probability.
+\end{proof}
+
+There are only $n$ all-success monomials in this family, so at most $n$
+vertices in the Newton polytope. A number of samples polynomially larger
+than the number of vertices can still have an arbitrarily small chance
+of even one hit as $n$ grows. This qualifies a vertex-count heuristic for
+relative estimation of a selected cone. It does not prevent additive-error
+Monte Carlo estimation, and the exact hardness theorem does not establish
+hardness of relative approximation. Indeed, randomized approximation
+algorithms for linear-extension counting are part of the classical
+literature\cite{brightwell}.
+
+\section{Formalization, checks, and remaining work}
+The Lean project uses Lean/Mathlib \texttt{v4.37.0-rc1}. It contains complete
+proof scripts without proof holes in the library or submission Solution.
+It is a \emph{source-reviewed, uncompiled draft}: no Lean elaboration,
+kernel verification, executable axiom audit, Comparator run, NanoDa run,
+or Palomar submission is claimed. The independent Challenge repeats the
+definitions and target signatures and intentionally leaves only the target
+proofs to a solver.
+
+\begin{center}\small
+\begin{tabular}{p{0.38\linewidth}p{0.54\linewidth}}
+\toprule
+Manuscript result & Lean target(s) in \texttt{CertifiedIntegration}\\
+\midrule
+Theorem~\ref{thm:model}, exponents & \texttt{exponent\_bounds}, \texttt{exponent\_degree}, \texttt{replacement\_monomial}\\
+Theorem~\ref{thm:model}, probabilities & \texttt{joint\_nonnegative}, \texttt{joint\_normalized}, \texttt{baseline\_score}, \texttt{rival\_score}\\
+Theorem~\ref{thm:model}, posterior & \texttt{posterior\_positive}, \texttt{posterior\_normalized}\\
+Theorem~\ref{thm:event} & \texttt{map\_iff\_order}, \texttt{posterior\_map\_iff}, \texttt{tropical\_cone\_iff}\\
+Theorem~\ref{thm:mass} & \texttt{map\_mass\_formula}, \texttt{scaled\_map\_mass}, \texttt{same\_mass\_under\_uniform\_ranks}\\
+Theorem~\ref{thm:chain} & \texttt{chain\_count}, \texttt{chain\_map\_mass}, \texttt{hit\_probability\_bound}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The full measure is defined as $\mu$ of the actual joint-score MAP event;
+it is not defined to be a quotient of combinatorial counts. Background
+boundaries are explicit: exchangeability implies uniform ranks; monomial
+negative-log costs give normal cones; known \#P-completeness results supply
+complexity hardness; independent sampling gives the Bernoulli product
+formula. No theorem in the library assumes the desired model-event
+equivalence or its integration formula.
+
+The independent Python checks use exact integers and rational fractions.
+They compare actual slot-product scores, rank inequalities, and a classical
+order-ideal dynamic program over 1,161 comparison presentations and 134,940
+rank/model cases. They verify all joint-probability entries and normalization
+for 136 models (14,171 entries), as well as chain, cycle, tie, nonexchangeable,
+and soft-posterior fixtures. These finite checks support, but do not replace,
+the mathematical proofs. The ideal recurrence is used as an independent
+verification algorithm, not claimed as a new integration algorithm.
+
+For the original authors' longer-term program, the result suggests exploiting
+parameter dimension or tractable comparison structure before seeking exact
+integration. The present work leaves fixed-dimensional bounds, genuinely
+certified general-purpose tropical quadrature, fixed-state sequence models,
+and the soft-posterior integral open. It settles a concrete exact-computation
+barrier in the broader graphical-model setting of Proposition~7.
+
+\begin{thebibliography}{9}
+\bibitem{pachter} L. Pachter and B. Sturmfels,
+Parametric inference for biological sequence analysis,
+\emph{Proc. Natl. Acad. Sci. USA} 101 (2004), 16138--16143.
+\href{https://doi.org/10.1073/pnas.0406011101}{doi:10.1073/pnas.0406011101}.
+\bibitem{tropical} L. Pachter and B. Sturmfels,
+Tropical geometry of statistical models,
+\emph{Proc. Natl. Acad. Sci. USA} 101 (2004), 16132--16137.
+\href{https://doi.org/10.1073/pnas.0406010101}{doi:10.1073/pnas.0406010101}.
+\bibitem{stanley} R. P. Stanley, Two poset polytopes,
+\emph{Discrete Comput. Geom.} 1 (1986), 9--23.
+\href{https://doi.org/10.1007/BF02187680}{doi:10.1007/BF02187680}.
+\bibitem{brightwell} G. Brightwell and P. Winkler, Counting linear extensions,
+\emph{Order} 8 (1991), 225--242.
+\href{https://doi.org/10.1007/BF00383444}{doi:10.1007/BF00383444}.
+\bibitem{dittmer} S. Dittmer and I. Pak, Counting linear extensions of restricted posets,
+\emph{Electron. J. Combin.} 27(4) (2020), P4.48.
+\href{https://doi.org/10.37236/8552}{doi:10.37236/8552}.
+\bibitem{borinsky} M. Borinsky, A.-L. Sattelberger, B. Sturmfels and S. Telen,
+Bayesian integrals on toric varieties,
+\emph{SIAM J. Appl. Algebra Geom.} 7 (2023), 77--103.
+\href{https://doi.org/10.1137/22M1490569}{doi:10.1137/22M1490569}.
+\bibitem{lin} S. Lin, B. Sturmfels and Z. Xu,
+Marginal likelihood integrals for mixtures of independence models,
+\emph{J. Mach. Learn. Res.} 10 (2009), 1611--1631.
+\url{https://jmlr.org/papers/v10/lin09a.html}.
+\bibitem{montufar} G. Mont\'ufar and J. Rauh,
+Mode poset probability polytopes,
+\emph{Journal of Algebraic Statistics} 7(1) (2016), 1--13.
+\href{https://doi.org/10.18409/jas.v7i1.41}{doi:10.18409/jas.v7i1.41};
+\href{https://arxiv.org/abs/1503.00572}{arXiv:1503.00572}.
+\end{thebibliography}
+\end{document}

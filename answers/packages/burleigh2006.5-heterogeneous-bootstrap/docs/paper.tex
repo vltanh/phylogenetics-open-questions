@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\E}{\mathbb E}
+\title{Heterogeneous models in supertree bootstrapping:\\a literature resolution and finite-law audit}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Catalogue question \texttt{burleigh2006.5} proposes using gene-specific substitution
+models in supertree bootstrapping. This methodological direction was implemented in
+the literature: model-selected gene trees were resampled in 2008, and a 2012
+stratified bootstrap combined protein and nucleotide likelihood analyses.
+The status of this question, read as an existence request, is therefore
+\textbf{Claimed: answered in literature}. We supply an explicit finite-law audit,
+not a new bootstrap method. Arbitrary locus-specific sample and tree spaces,
+randomized gene-tree estimators, and a randomized supertree rule compose exactly
+through the separately computed tree profiles. A standard total-variation bound
+gives the sharp universal support sensitivity
+$1-\prod_i(1-\delta_i)$ to specified per-locus profile errors. We provide a direct
+finite proof, an attaining example, a rational support calculator, and matching
+Lean proof drafts. No confidence-coverage or species-tree consistency claim is made.
+\end{abstract}
+
+\section{The question and its literature answer}
+
+Burleigh, Driskell and Sanderson suggested replacing their per-gene parsimony
+analyses by model-based analyses allowing different substitution models or
+parameters across loci \cite[p.~439]{burleigh}.
+The question concerns how to perform the bootstrap; it does not state a
+universal consistency or coverage conjecture.
+
+McCann, Cotton and McInerney used per-gene amino-acid models selected by AIC,
+followed by CLANN supertree inference and resampling of the inferred gene trees
+\cite[Methods, Supertree]{mccann}. Katz et al. used JTTCAT for protein loci and
+GTRCAT for SSU-rDNA, generated per-locus likelihood bootstrap trees, then sampled
+one tree per locus for each gene-tree-parsimony supertree replicate
+\cite[Gene Tree Construction; GTP Analysis]{katz}. The latter directly realizes
+the stratified version of the requested extension. These are constructive
+literature answers; this note does not claim priority for them.
+
+The sensitivity inequality below is also established probability theory.
+Kontorovich gives the two-factor total-variation inequality and its finite-product
+extension \cite[Lemma~2.2; Corollary~4.1]{kontorovich}. We restate it for conditional
+bootstrap support and prove it by common probability mass, with a literal finite
+formalization. No new probabilistic inequality is asserted.
+
+\section{Exact composition with different models at different loci}
+
+Let $I$ be any finite set of loci. For each $i$, let $A_i$ be a finite set of
+bootstrap data outcomes and $T_i$ a finite set of gene-tree outputs. These sets
+may differ between loci. An $A_i$ can, for example, encode the column-resampled
+alignments of that locus. Its alphabet and sequence length need not agree with
+another locus's. The $T_i$ can also have different taxon sets.
+
+Let $b_i$ be a probability mass function on $A_i$, and let $K_i(a,t)$ be a
+probability mass function on $T_i$ for every $a\in A_i$. The kernel $K_i$ includes
+the entire declared estimation procedure for locus $i$, including its model
+choice, parameter fitting, and any randomized search or tie rule. We condition
+on the observed data and the declared procedures. We assume independent
+bootstrap randomization across loci.
+
+The separately computed tree profile is
+\[
+ p_i(t)=\sum_{a\in A_i} b_i(a)K_i(a,t).
+\]
+Let $B$ be a finite output set, and let $S(t,y)$ be a probability mass function on
+$B$ for each $t\in\prod_iT_i$. It represents a declared supertree inference and
+output rule, possibly randomized. Write
+\[
+ P_p(t)=\prod_i p_i(t_i),\qquad
+ L_p(y)=\sum_{t\in\prod_iT_i}P_p(t)S(t,y).
+\]
+
+\begin{proposition}[Heterogeneous composition]\label{prop:composition}
+Each $p_i$, the product $P_p$, and the assembled law $L_p$ are normalized,
+nonnegative probability mass functions. For every output $y$,
+\begin{align*}
+ &\sum_{a\in\prod_i A_i}\left(\prod_i b_i(a_i)\right)
+       \sum_{t\in\prod_i T_i}\left(\prod_i K_i(a_i,t_i)\right)S(t,y)\\
+ &\hspace{35mm}=
+ \sum_{t\in\prod_i T_i}\left(\prod_i\sum_{a_i\in A_i}
+            b_i(a_i)K_i(a_i,t_i)\right)S(t,y)=L_p(y).
+\end{align*}
+Thus independent data-resampling followed by the declared locus-specific
+estimators has exactly the same output law as independent sampling from their
+exact tree profiles followed by the same supertree rule.
+\end{proposition}
+\begin{proof}
+All terms are nonnegative. Summing $p_i$ over $t$ and interchanging the finite
+sums leaves $\sum_a b_i(a)=1$. Normalization of the product follows by distributing
+the product of the marginal sums; normalization of $L_p$ follows by summing each
+row of $S$. For the displayed identity, interchange the $a$ and $t$ sums. For each
+fixed $t$, distributivity gives
+\[
+ \sum_a\prod_i b_i(a_i)K_i(a_i,t_i)
+ =\prod_i\sum_{a_i}b_i(a_i)K_i(a_i,t_i).
+\]
+Multiplying by $S(t,y)$ and summing over $t$ proves the claim.
+\end{proof}
+
+The identity imposes no common substitution model. It also does not assert that
+a chosen model fits the data or that the gene-tree or supertree estimator is
+statistically consistent. A finite empirical bootstrap profile is an approximation
+to the exact profile unless it enumerates the entire declared finite experiment.
+The next section quantifies a specified approximation error.
+
+\section{Sharp sensitivity to profile errors}
+
+For probability mass functions $p,q$ on a finite set $A$, define
+\[
+ \ov(p,q)=\sum_{a\in A}\min\{p(a),q(a)\},\qquad
+ \TV(p,q)=1-\ov(p,q).
+\]
+For a test $h:A\to[0,1]$, put $\E_p h=\sum_a p(a)h(a)$.
+A clade-support event is an indicator test. With a randomized output rule, its
+conditional output probability is also a test taking values in $[0,1]$.
+
+\begin{lemma}[Common mass]\label{lem:common}
+For normalized nonnegative $p,q$,
+\[
+ 0\le\TV(p,q)\le1,\qquad
+ \TV(p,q)=\frac12\sum_a|p(a)-q(a)|.
+\]
+Every $h:A\to[0,1]$ satisfies
+$|\E_p h-\E_q h|\le\TV(p,q)$.
+\end{lemma}
+\begin{proof}
+The overlap lies between $0$ and $\sum_a p(a)=1$.
+The scalar identity $|u-v|=u+v-2\min\{u,v\}$, summed over $A$, gives the second
+formula. Put $c(a)=\min\{p(a),q(a)\}$. Both
+$\sum_a(p(a)-c(a))h(a)$ and $\sum_a(q(a)-c(a))h(a)$ lie in
+$[0,1-\ov(p,q)]$. Their difference is $\E_p h-\E_q h$, proving the bound.
+\end{proof}
+
+\begin{theorem}[Product sensitivity]\label{thm:product}
+Let $p_i,q_i$ be arbitrary probability mass functions on finite sets $T_i$,
+and put $\delta_i=\TV(p_i,q_i)$. Then
+\[
+ \prod_i\ov(p_i,q_i)\le\ov(P_p,P_q).
+\]
+For every $h:\prod_iT_i\to[0,1]$,
+\[
+ |\E_{P_p}h-\E_{P_q}h|
+ \le 1-\prod_i(1-\delta_i).
+\]
+\end{theorem}
+\begin{proof}
+For each $t$, the nonnegative quantity $\prod_i\min\{p_i(t_i),q_i(t_i)\}$
+is no larger than either $\prod_i p_i(t_i)$ or $\prod_i q_i(t_i)$.
+Summing over $t$ and distributing the product of sums proves the overlap
+inequality. Apply Lemma~\ref{lem:common} to the two normalized product laws
+and use $1-\delta_i=\ov(p_i,q_i)$.
+\end{proof}
+
+\begin{corollary}[A sensitivity interval]\label{cor:interval}
+Suppose $0\le\varepsilon_i\le1$ and $\TV(p_i,q_i)\le\varepsilon_i$ for every
+locus. For $\eta=1-\prod_i(1-\varepsilon_i)$ and
+$s=\E_{P_p}h$, $s'=\E_{P_q}h$, one has
+\[
+ |s-s'|\le\eta,\qquad
+ \max\{0,s-\eta\}\le s'\le\min\{1,s+\eta\}.
+\]
+\end{corollary}
+\begin{proof}
+All factors $1-\varepsilon_i$ are nonnegative and bounded above by
+$1-\delta_i$. Their product is therefore no larger. Theorem~\ref{thm:product}
+gives the first inequality. The second follows from it and $0\le s'\le1$.
+\end{proof}
+
+These are deterministic intervals conditional on valid error budgets. They are
+not frequentist confidence intervals. An empirical comparison of two fitted
+profiles supplies their distance, not a justified distance to an unknown true
+profile. The same output rule $h$ must be used for both analyses.
+
+\begin{theorem}[Attainment]\label{thm:sharp}
+For every finite $I$ and every $d_i\in[0,1]$, let
+$p_i=\operatorname{Ber}(0)$ and $q_i=\operatorname{Ber}(d_i)$ on $\{0,1\}$.
+These are probability mass functions with $\TV(p_i,q_i)=d_i$.
+The test $h(t)=\mathbf1\{t\ne(0)_{i\in I}\}$ takes values in $[0,1]$ and satisfies
+\[
+ \E_{P_p}h=0,\qquad
+ \E_{P_q}h=1-\prod_i(1-d_i).
+\]
+Consequently, the product bound cannot be uniformly reduced using only the
+specified marginal distances. Empty products are allowed and give zero error.
+\end{theorem}
+\begin{proof}
+For a Bernoulli law, summing its two masses verifies normalization, and the
+overlap with $\operatorname{Ber}(0)$ is $1-d_i$. The complement of the test event
+is the single all-zero vector, whose probability under $P_q$ is
+$\prod_i(1-d_i)$ and whose probability under $P_p$ is one.
+\end{proof}
+
+Attainment ranges over all profiles and bounded output rules. It does not say
+that every fixed phylogenetic estimator attains the bound.
+
+\section{Executable and formal scope}
+
+The program \texttt{tools/profile\_support.py} accepts exact finite tree profiles
+and additive costs for an arbitrary finite set of candidate supertrees. A
+convolution accumulates total cost vectors; common additive offsets are removed
+because they preserve minimizers. At each final vector the program distributes
+mass uniformly among minimum-cost candidates. It also reports
+Corollary~\ref{cor:interval}'s intervals for supplied profile-error budgets.
+The number of reachable score vectors can grow exponentially; a user-set state
+limit prevents an unbounded enumeration. The program does not estimate trees
+or fit the substitution models named in its input metadata.
+
+The illustrative three-locus input uses different state spaces and model labels.
+Its baseline supports are $4/9$, $11/24$, and $7/72$. Budgets $1/10$, $1/8$,
+and $1/12$ give $\eta=89/320$. These profiles are synthetic examples and are
+not data from the cited biological studies. The checker independently enumerates
+the full product law to compare with the score-vector convolution, and checks the
+data-to-profile composition and attaining cases in exact rational arithmetic.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.19\textwidth}p{0.72\textwidth}}
+\toprule
+Paper statement & Lean declarations (namespace \texttt{HeterogeneousBootstrap})\\
+\midrule
+Proposition 1 & \texttt{profile\_isLaw}, \texttt{tensor\_isLaw},
+\texttt{assembled\_isLaw}, \texttt{direct\_eq\_assembled}\\
+Lemma 2 & \texttt{tv\_bounds}, \texttt{tv\_eq\_half\_l1}, \texttt{test\_gap\_le\_tv}\\
+Theorem 3 & \texttt{tensor\_overlap\_lower}, \texttt{product\_sensitivity}\\
+Corollary 4 & \texttt{radius\_sensitivity}, \texttt{support\_interval}\\
+Theorem 5 & \texttt{offZero\_bounded}, \texttt{product\_bound\_sharp}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean files give source proofs of exactly these finite-sum statements, using the same proofs
+and arbitrary finite dependent state spaces. They do not formalize RAxML,
+CLANN, iGTP, continuous substitution models, biological independence, or Python
+program refinement. The historical literature answer is a source audit.
+The pinned Lean build and axiom audit passed for all thirteen Solution targets.
+
+\paragraph{Credits and remaining questions.}
+The-Anh Vu-Le directed the work; OpenAI Codex generated the audit, formal draft,
+and implementation. The cited authors were not contacted and do not endorse
+this note. The original methodological extension is already implemented.
+Uniform calibration under model misspecification, linked loci, and error-prone
+gene-tree inference is outside that existence question and remains outside this
+package's claims.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{burleigh}
+J. G. Burleigh, A. C. Driskell, and M. J. Sanderson.
+Supertree bootstrapping methods for assessing phylogenetic variation among genes
+in genome-scale data sets. \emph{Systematic Biology} 55 (2006), 426--440.
+\href{https://doi.org/10.1080/10635150500541722}{doi:10.1080/10635150500541722}.
+
+\bibitem{mccann}
+A. McCann, J. A. Cotton, and J. O. McInerney.
+The tree of genomes: An empirical comparison of genome-phylogeny reconstruction
+methods. \emph{BMC Evolutionary Biology} 8 (2008), 312.
+\href{https://doi.org/10.1186/1471-2148-8-312}{doi:10.1186/1471-2148-8-312}.
+
+\bibitem{katz}
+L. A. Katz, J. R. Grant, L. W. Parfrey, and J. G. Burleigh.
+Turning the crown upside down: Gene tree parsimony roots the eukaryotic tree of life.
+\emph{Systematic Biology} 61 (2012), 653--660.
+\href{https://doi.org/10.1093/sysbio/sys026}{doi:10.1093/sysbio/sys026}.
+
+\bibitem{kontorovich}
+A. Kontorovich. Obtaining measure concentration from Markov contraction.
+\emph{Markov Processes and Related Fields} 18 (2012), 613--638.
+\href{https://www.cs.bgu.ac.il/~karyeh/mark-conc2.pdf}{Author's version},
+Lemma 2.2 and Corollary 4.1.
+\end{thebibliography}
+\end{document}

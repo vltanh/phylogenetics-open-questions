@@ -1,0 +1,645 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\avg}[2]{\langle #1,#2\rangle}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\title{Multiple-individual SMRT-ML:\\
+exact balance, global composite fitting, and species-tree consistency}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; specialist review pending}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Status: Claimed.} We claim the multiple-individual extension
+requested by \texttt{smrt.3} in the original paper's theoretical clock-CFN
+setting. The result now includes fitted composite ML and species-tree
+consistency for arbitrary positive, fixed sampling counts. A specialized
+high-conflict supertree method is optional in the question. The pinned Lean build and axiom audit passed for all 42 Solution targets.
+\begin{abstract}
+The multiple-individual extension of supermatrix rooted triples raises a
+weighting problem: pooling every individual pair can give different species
+pairs different mixtures of loci. We characterize this obstruction exactly.
+With positive, fixed sample counts at every locus and at least three species,
+pairwise pooling preserves every rooted-triple comparison under every
+clock-CFN rate assignment if and only if the species-by-locus count matrix
+has positive rank one. Every violation has a constructive ordinary
+multispecies-coalescent counterexample using only two substitution rates, a
+fixed positive terminal age, and a positive internal branch. We also give
+the exact worst-case margin in terms of total variation between pair
+weight profiles. A finite-alphabet histogram contraction evaluates the
+shared-parameter all-individual composite score without enumerating
+individual triples; its three pair marginals use common locus weights.
+We complete the likelihood extension by showing that the expected
+three-taxon tensor is a clock-CFN model, deriving its global three-bin
+isotonic ML fit, and proving species-tree consistency after classical
+rooted-triple assembly. Equal-locus normalization permits arbitrary
+positive, observation-independent counts and locus lengths. The error
+bound permits arbitrary dependence among sites and individuals within
+loci. These results answer catalogue question \texttt{smrt.3} under the
+original theoretical assumptions. The package
+contains exact independent checks and compiled Lean proofs.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+DeGiorgio and Degnan introduced supermatrix rooted triples (SMRT) and proved
+its clock-CFN consistency with one sampled sequence per species
+\cite{degiorgio2010}. Their multiple-individual discussion proposes inferring
+the many individual triples and combining them with a method for highly
+conflicting triples, including normalized triplet supertree (NTS)
+\cite{willson2009}. Catalogue question \texttt{smrt.3} asks for this extension.
+We give an all-individual composite-ML extension and first resolve a
+prerequisite: which pooled comparisons still target the species triple?
+
+Multiple-individual SMRT was already implemented in the pine analysis of
+DeGiorgio et al.\ \cite{degiorgio2014}. Their equation (1) pools differences
+over all interspecies individual pairs and all loci and divides by the
+corresponding number of compared sites. Their multiple-individual NJ
+strategy uses these species distances to avoid inferring a tree on every
+individual. For complete alignments of length $k_l$ at locus $l$, this
+published definition specializes exactly to the weights studied below.
+We neither propose multiple-individual SMRT for the first time nor claim
+that all published applications are inconsistent.
+
+Locus weighting is also established methodology
+\cite{misawa2012}. Additional individuals are not additional independent
+genealogies, and the saturation of information from a fixed number of loci
+is prior work~\cite{mossel2010}. Our contribution is the complete
+sample-count characterization, a physical counterexample for every
+imbalance, the sharp quantitative robustness threshold, and an exact
+contraction with globally fitted composite ML and a consistency proof.
+A targeted literature and
+repository screen found no earlier result with this combination; this is
+not an exhaustive novelty certification.
+
+Throughout, the finite locus set $\mathcal L$ is nonempty. Counts and locus
+lengths are fixed before observing the alignments. Every species has a
+positive sample count at every locus, and each locus has a complete aligned
+set of sites. Missing species, pair-dependent filtering of sites,
+observation-dependent ascertainment, estimated random weights, nonclock
+evolution, and migration are outside the characterization. The algebra
+allows positive real masses; actual sample counts and lengths are positive
+integers. Statistical interpretations use the ordinary multispecies
+coalescent (MSC), a common pair-coalescence rate of one, and clock-CFN
+substitution, with a positive rate that may differ between loci.
+
+\section{Pair profiles and an exact robustness threshold}
+For a species pair $a,b$, let $d_{ab,l}$ be the mean mismatch over its
+individual pairs and sites at locus $l$. Write $n_{a,l}>0$ for its fixed
+individual count and $k_l>0$ for the locus length. Raw pair pooling is
+\begin{equation}\label{eq:raw}
+ \widehat d_{ab}=\sum_l\alpha_{ab,l}d_{ab,l},\qquad
+ \alpha_{ab,l}=\frac{k_l n_{a,l}n_{b,l}}
+ {\sum_t k_t n_{a,t}n_{b,t}}.
+\end{equation}
+This is a ratio of two finite sums with a deterministic denominator. Its
+expectation has the same weights. The count matrix therefore affects the
+population target, even when no species is missing at any locus.
+
+For normalized nonnegative profiles $p,q$, define
+\[
+ \avg p x=\sum_l p_lx_l,\qquad
+ \delta=\TV(p,q)=\sum_l(p_l-q_l)_+
+                =\frac12\sum_l|p_l-q_l|.
+\]
+The final equality follows from $\sum_l(p_l-q_l)=0$. In a comparison of
+sister pair $ab$ with cross pair $ac$, let $p=\alpha_{ab}$ and
+$q=\alpha_{ac}$. Suppose the locuswise cross mismatch is $u_l$ and the
+sister mismatch is $u_l-g_l$. Positive $g_l$ means every locus individually
+favors the correct pair.
+
+\begin{theorem}[Sharp robustness]\label{thm:robust}
+Fix $0\le\gamma\le D$. Over all profiles satisfying
+\[
+ \gamma\le u_l\le D,\qquad \gamma\le g_l\le u_l,
+\]
+the exact minimum pooled cross-minus-sister margin is
+\begin{equation}\label{eq:sharp}
+ \min_{u,g}\bigl\{\avg q u-\avg p{u-g}\bigr\}
+   =\gamma-(D-\gamma)\delta.
+\end{equation}
+Consequently, strict preservation for every profile in this class is
+equivalent to $\gamma-(D-\gamma)\delta>0$. Equality in this threshold has
+an attained tie witness, not merely a limiting witness.
+\end{theorem}
+\begin{proof}
+Put $r_l=p_l-q_l$. Since $\sum_l r_l=0$,
+\[
+ \avg p u-\avg q u=\sum_l r_l(u_l-\gamma)
+     \le (D-\gamma)\sum_l(r_l)_+=(D-\gamma)\delta.
+\]
+Also $\avg p g\ge\gamma$. Subtract the first inequality from the second
+to get the lower bound in \eqref{eq:sharp}. Take $g_l=\gamma$ at every
+locus, and set $u_l=D$ when $p_l>q_l$ and $u_l=\gamma$ otherwise. Both
+constraints hold, and both inequalities are equalities. This proves the
+minimum and the strict-threshold equivalence, including $D=\gamma$.
+\end{proof}
+
+The theorem is a deterministic certificate, not an assertion that every
+bounded profile is a phylogenetic model. For CFN mismatches one may use
+$D=1/2$ whenever a valid positive lower gap $\gamma$ is available. The next
+section establishes a much stronger necessity result within an actual MSC
+model. In particular, lack of a uniform gap cannot be repaired by making
+$\delta$ merely small: any nonzero $\delta$ admits a short positive branch
+that reverses the comparison.
+
+\section{A physical realization of every imbalance}
+Consider a rooted species triple $((a,b),c)$ with sister divergence age
+$\tau>0$, root age $\tau+f$, and $f>0$. Time is in units where the
+pair-coalescence rate is one in every ancestral population. At a locus
+with CFN mutation rate $\mu>0$, write $h=4\mu$. Given a pair coalescence
+time $T$, its mismatch probability is $(1-e^{-hT})/2$.
+MSC sampling consistency gives the marginal waiting time $E\sim
+\operatorname{Exp}(1)$ after the two species enter a common ancestral
+population. This standard marginal statement remains true with additional
+sampled individuals; it does not assert that distinct individual pairs
+are independent.
+
+\begin{lemma}[MSC marginal and two rates]\label{lem:msc}
+For $h>0$, the expected pair mismatch at species divergence time $t$ is
+\begin{equation}\label{eq:msc}
+ d_h(t)=\int_0^\infty e^{-x}\frac{1-e^{-h(t+x)}}2\,dx
+       =\frac{1-e^{-ht}/(1+h)}2.
+\end{equation}
+At $\tau=\log 2$, rates $h=1,2$ give respectively
+\[
+ m_1=3/8,\quad m_2=11/24,\qquad
+ c_1=1/4,\quad c_2=1/12,
+\]
+where $c_h=e^{-h\tau}/(1+h)$ and
+\begin{equation}\label{eq:cross}
+ d_h(\tau+f)=m_h+\frac{c_h}{2}(1-e^{-hf}).
+\end{equation}
+For either rate and $f\ge0$, the increment in \eqref{eq:cross} is at
+most $f/8$, and it is strictly positive if $f>0$.
+\end{lemma}
+\begin{proof}
+The two integrable terms in \eqref{eq:msc} have integrals $1$ and
+$e^{-ht}/(1+h)$, respectively. Substitution of $\tau=\log2$ gives the
+displayed rational values. Factoring $e^{-h(\tau+f)}$ proves
+\eqref{eq:cross}. The inequality $1-e^{-x}\le x$ for $x\ge0$ bounds
+the increments by $c_hhf/2$: this is $f/8$ for $h=1$ and $f/12$ for
+$h=2$. Strict positivity follows from $h,f,c_h>0$.
+\end{proof}
+
+The Lean draft performs the mismatch integral itself. Its biological
+interpretation uses the standard MSC pair marginal and CFN conditional
+emission law just stated; these model constructions are background, not
+custom axioms in the proof library.
+
+\begin{theorem}[Every imbalance has a two-rate MSC witness]\label{thm:reversal}
+Let $p,q$ be normalized nonnegative locus weights. If $p\ne q$, assign
+rate $h_l=2$ precisely at loci where $p_l>q_l$, and rate $h_l=1$
+elsewhere. Fix $\tau=\log2$ and put $f=\delta/3>0$. Then the raw
+population comparison reverses, with margin
+\begin{equation}\label{eq:reversal}
+ \avg p{d_{h_l}(\tau)}-\avg q{d_{h_l}(\tau+f)}
+       \ge\delta/24>0.
+\end{equation}
+More generally, the left side is at least $\delta/12-f/8$ for all
+$f\ge0$. The following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+\item $p=q$;
+\item every choice of $h_l\in\{1,2\}$ and every $f>0$ gives
+$\avg p{d_{h_l}(\tau)}<\avg q{d_{h_l}(\tau+f)}$;
+\item this strict inequality holds for every choice of $h_l>0$ and
+every $f>0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The star values differ by $m_2-m_1=1/12$. Our assignment thus gives
+\[
+ \avg p{m_{h_l}}-\avg q{m_{h_l}}=\delta/12.
+\]
+By Lemma~\ref{lem:msc}, $\avg q{d_{h_l}(\tau+f)-m_{h_l}}\le f/8$.
+Subtract to obtain the general bound. Substitution of $f=\delta/3$
+gives \eqref{eq:reversal}; $p\ne q$ implies $\delta>0$.
+This contradicts (ii) whenever (i) fails. For common weights,
+$d_h(t)$ is strictly increasing in $t$ for every $h>0$, so every
+locuswise difference is positive and its normalized nonnegative average
+is positive. Thus (i) implies (iii), and (iii) implies (ii).
+\end{proof}
+
+Only two strictly positive rates are needed. The terminal age and
+coalescent rate stay fixed across all violations, and the witness has a
+positive internal branch. The result concerns the ordering targeted by a
+closest-pair rooted-triple decoder. It does not require arbitrary
+independent pairwise distances to be realizable.
+
+\section{The complete sample-count characterization}
+Call the count design \emph{balanced} if for every three distinct species
+$a,b,c$, $\alpha_{ab}=\alpha_{ac}$. Symmetry then makes all three
+profiles within each triple equal. The counts are \emph{separable} if
+there exist positive $u_a,v_l$ such that $n_{a,l}=u_av_l$. Equivalently,
+the positive count matrix has rank one.
+
+\begin{theorem}[Exact characterization]\label{thm:count}
+With at least three species, at least one locus, and positive counts and
+lengths, the following conditions are equivalent:
+\begin{enumerate}[label=(\roman*)]
+\item the count design is balanced;
+\item $n_{a,l}n_{b,t}=n_{a,t}n_{b,l}$ for all $a,b,l,t$;
+\item the counts are separable;
+\item every ordered triple comparison preserves its sister pair for all
+two-rate MSC models in Theorem~\ref{thm:reversal}.
+\end{enumerate}
+Under these conditions, the common locus profile is proportional to
+$k_lv_l^2$, and preservation also holds for arbitrary positive
+locus-specific clock-CFN rates. If the conditions fail, some ordered
+species triple has the constructive positive-branch reversal in
+Theorem~\ref{thm:reversal}.
+\end{theorem}
+\begin{proof}
+Let $Z_{ab}=\sum_l k_ln_{a,l}n_{b,l}>0$. If
+$\alpha_{ab}=\alpha_{ac}$, cancellation of $k_ln_{a,l}>0$ gives
+\[
+ n_{b,l}=\frac{Z_{ab}}{Z_{ac}}n_{c,l}\quad\hbox{for every }l.
+\]
+For any distinct $b,c$, at least three species supply an anchor $a$
+different from both. Hence balance makes every two count rows
+proportional, proving (ii). Conversely, fix a locus $t$. Condition (ii)
+gives $n_{b,l}=(n_{b,t}/n_{c,t})n_{c,l}$; this common factor cancels in
+\eqref{eq:raw}, proving balance.
+
+For completeness, fixing a species $a_0$ and locus $t_0$ under (ii)
+gives the explicit factorization
+\[
+ u_a=n_{a,t_0},\qquad v_l=n_{a_0,l}/n_{a_0,t_0}.
+\]
+Both are positive and their product equals $n_{a,l}$. The reverse
+implication is immediate multiplication. Substituting $u_av_l$ in
+\eqref{eq:raw} leaves the common normalized mass $k_lv_l^2$.
+Theorem~\ref{thm:reversal}, applied to each ordered triple, proves the
+equivalence with (iv), its arbitrary-rate extension, and the constructive
+failure statement.
+\end{proof}
+
+The universal quantifier matters. A nonseparable design need not fail on
+every species tree or every rate assignment. It fails as a uniform
+guarantee, and the theorem specifies a witness for any offending pair of
+profiles. Conversely, separability allows unequal counts between species
+and between loci. Equal counts are sufficient but unnecessary. Locus
+length heterogeneity cancels from the characterization because every
+length is positive and common to the pairs at that locus.
+
+\subsection{An exact two-locus reversal}
+All species are present at both equal-length loci. Take
+\[
+ (n_{A,1},n_{A,2})=(2,2),\quad
+ (n_{B,1},n_{B,2})=(20,2),\quad
+ (n_{C,1},n_{C,2})=(2,20),
+\]
+with true species tree $((A,B),C)$, $\tau=\log2$,
+$f=\log(16/15)>0$, and rates $(h_1,h_2)=(2,1)$.
+The expected locuswise mismatches are
+\[
+ d_{AB}=(11/24,3/8),\qquad
+ d_{AC}=d_{BC}=(949/2048,49/128).
+\]
+Each locus correctly favors $AB$. Raw pair pooling instead gives
+\[
+ \widehat d_{AB}=119/264,\qquad
+ \widehat d_{AC}=799/2048,\qquad
+ \widehat d_{BC}=1733/4096.
+\]
+Thus $\widehat d_{AC}<\widehat d_{BC}<\widehat d_{AB}$: its smallest
+pair is wrong. Common weights $(1/2,1/2)$ give
+\[
+ \widetilde d_{AB}=5/12<
+ \widetilde d_{AC}=\widetilde d_{BC}=1733/4096,
+\]
+with correct margin $79/12288$. Every value is checked with exact rational
+arithmetic. These are population expectations, not a claimed realized
+alignment with prescribed observed fractions.
+
+\section{All individuals without enumerating individual triples}
+The repair is to use a common profile for all three pair comparisons in a
+species triple. This may be done directly by averaging within each locus,
+then assigning fixed normalized locus weights. More closely connected to
+the likelihood objective, all individual choices can be retained in a
+single shared-parameter composite score.
+
+At one site, let $N_a(x)$ be the number of individuals in species $a$
+with state $x$ in a finite alphabet $\mathcal A$. Define
+\[
+ T_{abc}(x,y,z)=N_a(x)N_b(y)N_c(z).
+\]
+Let $X_i,Y_j,Z_k$ denote the individual states. The literal composite
+score for a score function $s:\mathcal A^3\to\R$ is
+$\sum_{i,j,k}s(X_i,Y_j,Z_k)$.
+
+\begin{theorem}[Exact histogram contraction]\label{thm:tensor}
+For every finite alphabet, every three finite samples, and every real
+score function,
+\begin{align}
+ \sum_{x,y,z}T_{abc}(x,y,z)s(x,y,z)
+   &=\sum_{i,j,k}s(X_i,Y_j,Z_k),\label{eq:tensor}\\
+ \sum_{x,y,z}T_{abc}(x,y,z)&=n_an_bn_c.\label{eq:total}
+\end{align}
+The equality remains exact after summing sites and applying arbitrary
+fixed locus weights, with sample sets allowed to differ by locus.
+Given the allele counts, direct construction of all tensor entries takes
+exactly $2|\mathcal A|^3$ scalar multiplications.
+\end{theorem}
+\begin{proof}
+For any $f$, expand $N_a(x)=\sum_i\mathbf1\{X_i=x\}$ and interchange
+finite sums to obtain
+\[\sum_xN_a(x)f(x)=\sum_if(X_i).\]
+Apply this identity successively to $x,y,z$ in \eqref{eq:tensor}.
+Set $s\equiv1$ to obtain \eqref{eq:total}. Summation and scalar
+multiplication preserve the equalities. Each of the $|\mathcal A|^3$
+displayed tensor entries uses two multiplications.
+\end{proof}
+
+Taking $s(x,y,z)=\log P_\theta(x,y,z)$ gives the exact shared-parameter
+all-individual composite log likelihood at every parameter value with
+positive site-pattern probabilities. It does not turn the reused
+individuals into independent observations. It also differs from separately
+maximizing a likelihood for every individual triple and then combining
+the inferred topologies: maximization and summation are different
+operations. The contraction provides an alternative computational route
+for the original question.
+
+For the unweighted literal composite over all sites, locus $l$ contributes
+$k_ln_{a,l}n_{b,l}n_{c,l}$ observations. After normalization its locus
+profile is
+\begin{equation}\label{eq:repairweight}
+ w_l^{abc}=\frac{k_ln_{a,l}n_{b,l}n_{c,l}}
+ {\sum_t k_tn_{a,t}n_{b,t}n_{c,t}}.
+\end{equation}
+Marginalizing the tensor over the third state gives
+$n_{c,l}N_a(x)N_b(y)$, so all three pair marginals use
+\emph{the same} profile \eqref{eq:repairweight}. Alternatively,
+normalizing each locus tensor first yields equal-locus or any other fixed
+common weighting. These profiles may differ between species triples;
+only equality among the three comparisons within a triple is required.
+
+\begin{corollary}[Common-weight repair]\label{cor:repair}
+For any fixed normalized nonnegative locus weights $w$, any $h_l>0$,
+and any $f>0$,
+\[
+ \sum_lw_ld_{h_l}(\tau)<\sum_lw_ld_{h_l}(\tau+f).
+\]
+Thus the population closest-pair decoder applied to any repaired triple
+selects its sister pair under the stated MSC and clock-CFN assumptions.
+\end{corollary}
+\begin{proof}
+Every summand difference is strictly positive by \eqref{eq:msc}, and
+at least one weight is positive because the weights sum to one.
+\end{proof}
+
+\subsection{Relation to the clock-CFN likelihood ranking}
+For binary data, use the four complementary pattern orbits: the constant
+orbit and the three mixed orbits. Let $a,b,c,d$ be their nonnegative
+counts, with $b$ the orbit in which the proposed sister pair agrees and
+the third species differs. At corresponding clock-CFN parameters, the
+orbit probabilities are $A,B,C,C$, where $B\ge C>0$. Constants common
+to the compared log likelihoods can be omitted. The following elementary
+contrast records precisely the likelihood claim used here.
+
+\begin{proposition}[Pointwise likelihood dominance]\label{prop:likelihood}
+For real counts and parameters with $b\ge c$ and $B\ge C>0$,
+\begin{align*}
+ &[a\log A+b\log B+(c+d)\log C]\notag\\
+ &\quad-[a\log A+c\log B+(b+d)\log C]
+   =(b-c)(\log B-\log C)\ge0.
+\end{align*}
+\end{proposition}
+\begin{proof}
+Expand and collect coefficients of $\log B$ and $\log C$.
+Both factors are nonnegative because logarithm is increasing on positive
+arguments.
+\end{proof}
+
+The largest mixed-orbit count is the pair with the smallest mismatch.
+This proposition compares topologies at corresponding clock parameters.
+Section~\ref{sec:ml} combines it with an exact global profile fit, proves
+strict separation of fitted topologies on an explicit neighborhood, and
+establishes consistency. General GTR consistency is outside the original
+theoretical scope used here.
+
+\subsection{Implementation and arithmetic work}
+The reference program \texttt{pool.py} accepts complete binary alignments
+with variable positive counts, diagnoses separability, reports the raw
+pair profiles, constructs repaired triple tensors, fits all clock-CFN
+topologies globally, and returns ML rooted triples. It uses exact
+rational arithmetic and defaults to \texttt{equal\_locus} weights;
+\texttt{all\_individuals} weights \eqref{eq:repairweight} remain available.
+Its compatible-triple amalgamation is the
+classical BUILD algorithm \cite{aho1981}. Incompatible finite-data
+triples are reported; no new robust conflict-resolution guarantee is
+claimed. NTS remains an available external option \cite{willson2009}.
+
+For each site, the species histograms require one pass through the input
+individuals. Each species triple then requires $|\mathcal A|^3$ tensor
+cells instead of $n_an_bn_c$ individual combinations. For $s$ species,
+the construction uses arithmetic work
+\[
+ O\!\left(\sum_l k_l\left[\sum_a n_{a,l}
+          +\binom{s}{3}|\mathcal A|^3\right]\right).
+\]
+This is an arithmetic-operation description of the explicit loops;
+rational bit complexity and BUILD's implementation are outside the Lean
+cost target. The formal count is the exact $2|\mathcal A|^3$
+multiplications per supplied-count tensor. The binary ML profile step
+has three bins and at most two merges per topology. A largest mixed-orbit
+mass selects a global profile-ML topology by pointwise dominance, as proved
+below. Thus the normal selector needs only exact rational comparisons,
+with no logarithm or powered-likelihood calculation. An optional audit
+compares rational powered likelihoods after clearing empirical-count
+denominators; its integer bit lengths can be large.
+
+\section{Finite data: independent loci, dependent individuals}
+Let $X_l$ be a repaired locus's cross-minus-sister mismatch contrast,
+computed from all its sites and sampled individuals. Because each
+mismatch average lies in $[0,1]$, $X_l\in[-1,1]$. Dependence among sites
+or among individuals within a locus is permitted. Fix deterministic
+weights $w_l$. Independence is assumed only between the whole-locus
+random variables $X_l$.
+
+\begin{theorem}[Independent-locus error bound]\label{thm:tail}
+Suppose $X_l$ are independent measurable random variables in $[-1,1]$
+almost surely, and $G\ge0$ satisfies
+$G\le\sum_lw_l\E X_l$. Then
+\begin{equation}\label{eq:tail}
+ \Prob\!\left\{\sum_lw_lX_l\le0\right\}
+ \le \exp\!\left(-\frac{G^2}{2\sum_lw_l^2}\right).
+\end{equation}
+If there are finitely many comparisons $j$, each with its own weights
+$w_{jl}$ and lower mean $G_j$, their joint error probability is at most
+\begin{equation}\label{eq:union}
+ \sum_j\exp\!\left(-\frac{G_j^2}{2\sum_lw_{jl}^2}\right).
+\end{equation}
+Independence between comparisons is unnecessary. When all weights vanish,
+the right side of \eqref{eq:tail} is read as the trivial bound one.
+\end{theorem}
+\begin{proof}
+The centered variable $\E X_l-X_l$ is sub-Gaussian with proxy variance
+one by the bounded-variable Hoeffding lemma \cite{hoeffding1963}.
+After multiplying by $w_l$ and summing independent loci, the proxy
+variance is $\sum_lw_l^2$. On the error event,
+\[
+ \sum_lw_l(\E X_l-X_l)\ge\sum_lw_l\E X_l\ge G.
+\]
+The exponential upper-tail bound proves \eqref{eq:tail}; a finite union
+bound proves \eqref{eq:union}. The zero-weight case has $G=0$ and is
+immediate. Mathlib's general sub-Gaussian theorem supplies the same
+convention through real division at zero.
+\end{proof}
+
+For normalized nonnegative weights, $1/\sum_lw_l^2$ is the effective
+number of loci in this bound. Equal-locus weights give exponent
+$-mG^2/2$ for $m$ loci. With a uniform positive expected margin, this
+yields consistency as $m$ grows. All-individual weights may concentrate
+on a few densely sampled loci, so they need not maximize this bound's
+effective locus count. The theorem deliberately does not multiply the
+number of loci by the number of correlated individual combinations.
+It is a direct application of a classical concentration inequality to
+the repaired statistic, not a new concentration theorem.
+
+\input{ml_completion.tex}
+
+\section{Formal correspondence, checks, and remaining work}
+The accompanying Lean project pins Lean \texttt{v4.37.0-rc1} and Mathlib
+commit\newline\texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}.
+The proof library has no source-level admissions or custom axioms. Its
+independent Challenge copies the exact definitions and has 42 deliberate
+specification placeholders. The Solution restates the same target headers
+and supplies the proof-library theorems. A generator checks equality of
+the definitions, statements, and variable contexts. The pinned Lean build and runtime axiom audit passed for
+all 42 Solution targets. Comparator and NanoDa remain unrun.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.54\linewidth}}
+\toprule
+Manuscript result & Lean module and principal declarations\\
+\midrule
+Theorem~\ref{thm:robust} & Weights: \lean{pooled_margin_bound},
+\lean{sharp_margin}, \lean{strict_robustness_iff}\\[3pt]
+Lemma~\ref{lem:msc} & Integration: \lean{msc_pair_integral};
+MSC: \lean{base_physical}, \lean{cross_physical}\\[3pt]
+Theorem~\ref{thm:reversal} & MSC: \lean{chosen_reversal_bound},
+\lean{constructive_reversal}, \lean{universal_preservation_iff}\\[3pt]
+Theorem~\ref{thm:count} & Multiplicity: \lean{rank_one_iff_separable},
+\lean{balance_characterization}, \lean{universal_count_characterization}\\[3pt]
+Theorem~\ref{thm:tensor} & Pooling: \lean{all_individual_score_contraction},
+\lean{tensor_count_total}, \lean{weighted_locus_contraction},
+\lean{tensor_multiplication_count}\\[3pt]
+Corollary~\ref{cor:repair} & MSC: \lean{common_weight_repair}\\[3pt]
+Proposition~\ref{prop:likelihood} & Pooling: \lean{cfn_likelihood_contrast},
+\lean{cfn_likelihood_dominance}\\[3pt]
+Theorem~\ref{thm:tail} & Concentration: \lean{repaired_triple_error_bound},
+\lean{simultaneous_repaired_error_bound}\\[3pt]
+Theorem~\ref{thm:closure} & Likelihood: \lean{clock_pattern_orbits},
+\lean{clock_cfn_realization}, \lean{correlation_orbit_mixture},
+\lean{mixture_is_strict_clock}\\[3pt]
+Theorem~\ref{thm:fit}, positive data & Likelihood: \lean{ordered_orbit_coordinates},
+\lean{clock_fit_feasible}, \lean{clock_fit_optimal},
+\lean{maximal_orbit_is_global_ml}\\[3pt]
+Theorem~\ref{thm:mlunique} & Likelihood: \lean{finite_gibbs_equality},
+\lean{wrong_topology_strictly_worse}, \lean{positive_ml_neighborhood}\\[3pt]
+Theorem~\ref{thm:complete}, probability bound & Likelihood:
+\lean{simultaneous_ml_error_bound}, \lean{equal_locus_exponent};
+classical compatible-triple assembly is external\\
+\bottomrule
+\end{longtable}
+}
+
+The formal definitions use actual normalized finite weights, the actual
+exponential mismatch function, literal finite individual sums, and actual
+probability-measure tails. Theorems about abstract bounded profiles are
+not substituted for the physical counterexample. Likewise, the integral
+is evaluated instead of assumed. External model semantics are the MSC
+sampling-consistency construction, the CFN conditional emission model,
+and their linkage to a full sequence-generating process. Classical BUILD
+correctness, the Python implementation, and the broader biological model
+are not Lean targets. The ML optimization targets require positive
+empirical masses and candidate probabilities. The zero-count limiting
+extension is external and never relies on Lean's convention for
+\texttt{Real.log 0}. The consistency theorem uses the proved positive
+neighborhood. The finite rate-mixture hypothesis matches the finite
+formal weight type. The scope record makes these boundaries explicit.
+
+The independent checker uses exact rational arithmetic for 1,000 sharp
+TV scenarios, 729 count designs, the displayed reversal, 300 comparisons
+of histogram tensors with literal individual enumeration, and 200
+full-alignment pooling cases. It additionally checks 299 numerical MSC
+rate assignments and 100 numerically evaluated finite independent-locus
+tail scenarios. The completion adds 25 exact literal-pruning cases, 858
+profile-fit cases checked against 30,888 independent feasible-grid
+likelihoods, and 237 exact model/neighborhood recovery cases. Zero-count
+boundary fits are included. These computations corroborate the mathematics and
+implementation but do not establish all quantified statements or kernel
+acceptance.
+
+Extensions beyond the original theoretical setting include dependent or
+data-adaptive ascertainment, absent
+species and pair-specific site masks, substitution models beyond the
+stated clock-CFN interpretation, and finite-data integration with robust
+conflicting-triplet procedures. The fitted multiple-individual ML
+procedure and Theorem~\ref{thm:complete} close the requested theoretical
+extension in the original clock-CFN setting. Specialist novelty review
+remains pending.
+
+\begin{thebibliography}{9}
+\bibitem{degiorgio2010}
+M. DeGiorgio and J. H. Degnan (2010).
+Fast and consistent estimation of species trees using supermatrix rooted
+triples. \emph{Molecular Biology and Evolution} 27(3), 552--569.
+\href{https://doi.org/10.1093/molbev/msp250}{doi:10.1093/molbev/msp250}.
+
+\bibitem{degiorgio2014}
+M. DeGiorgio, J. Syring, A. J. Eckert, A. Liston, R. Cronn, D. B. Neale,
+and N. A. Rosenberg (2014).
+An empirical evaluation of two-stage species tree inference strategies
+using a multilocus dataset from North American pines.
+\emph{BMC Evolutionary Biology} 14, 67.
+\href{https://doi.org/10.1186/1471-2148-14-67}{doi:10.1186/1471-2148-14-67}.
+
+\bibitem{willson2009}
+S. J. Willson (2009).
+Robustness of topological supertree methods for reconciling dense
+incompatible data.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+6(1), 62--75.
+\href{https://doi.org/10.1109/TCBB.2008.51}{doi:10.1109/TCBB.2008.51}.
+
+\bibitem{misawa2012}
+K. Misawa and F. Tajima (2012).
+New weighting methods for phylogenetic tree reconstruction using multiple
+loci. \emph{Journal of Molecular Evolution} 75, 1--10.
+\href{https://doi.org/10.1007/s00239-012-9513-4}{doi:10.1007/s00239-012-9513-4}.
+
+\bibitem{mossel2010}
+E. Mossel and S. Roch (2010).
+Incomplete lineage sorting: consistent phylogeny estimation from multiple
+loci. \emph{IEEE/ACM Transactions on Computational Biology and
+Bioinformatics} 7(1), 166--171.
+\href{https://doi.org/10.1109/TCBB.2008.66}{doi:10.1109/TCBB.2008.66}.
+
+\bibitem{aho1981}
+A. V. Aho, Y. Sagiv, T. G. Szymanski, and J. D. Ullman (1981).
+Inferring a tree from lowest common ancestors with an application to the
+optimization of relational expressions.
+\emph{SIAM Journal on Computing} 10(3), 405--421.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+
+\bibitem{hoeffding1963}
+W. Hoeffding (1963). Probability inequalities for sums of bounded random
+variables. \emph{Journal of the American Statistical Association}
+58(301), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

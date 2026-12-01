@@ -1,0 +1,341 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FN}{\operatorname{FN}}
+\newcommand{\RF}{\operatorname{RF}}
+\newcommand{\Anc}{\operatorname{Anc}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\GTM}{\operatorname{GTM}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{A fixed guide can maximally degrade\protect\\ iterative two-block GTM}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex. The proof scripts
+are source-reviewed drafts and have not been compiled. No human review or publication priority is claimed.}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Smirnov and Warnow asked how a fixed bad guide can affect iterative guide-tree
+merging when the starting tree and all subset trees are correct. We give a sharp
+answer for two constraint blocks. Any two unblended binary mergers on $n$ leaves
+lose at most $n-4$ splits relative to one another. Opposite-end attachments of
+two caterpillars attain the bound for every pair of block sizes at least three.
+For every even $n\ge6$, the example starts from the true tree, uses exact
+constraint trees and the usual centroid decomposition, and is forced to return
+the same wrong guide at every positive iteration. Its normalized RF error is
+$(n-4)/(n-3)$, independently of all optimizer tie choices. We also derive an exact
+attachment formula and the error diameter for any fixed pair of constraint
+trees. A finite split-hierarchy proof draft, an independent graph checker and a
+Newick diagnostic accompany the paper.
+\end{abstract}
+
+\section{Question and scope}
+
+Guide Tree Merger (GTM) connects disjoint constraint trees without blending
+them and minimizes their merged tree's false-negative distance to a guide.
+Smirnov and Warnow proved its optimality and discussed a variant in which
+each output is decomposed again while the guide stays fixed
+\cite[Theorem 2 and Discussion]{smirnov2020}. Their thought experiment warns
+that bad attachment positions can spoil correct subset trees. The present
+draft quantifies that effect and proves that iteration need not repair it.
+
+The result concerns a fixed guide that can differ from the starting tree.
+It leaves intact the published consistency theorem for pipelines in which the
+starting tree, guide and constraint estimates converge appropriately
+\cite[Theorem 3]{smirnov2020}. We do not analyze guide-estimation probabilities,
+arbitrary numbers of blocks, noisy constraints or a guide that is updated.
+
+An unrooted phylogenetic tree has distinct leaf labels and no degree-two
+vertices. A binary tree has degree three at every internal vertex. Write
+$C(T)$ for its full edge-split set, including trivial splits, and set
+\[
+ \FN(T,G)=|C(G)\setminus C(T)|,\qquad
+ \RF(T,G)=|C(T)\mathbin\triangle C(G)|.
+\]
+For two binary trees on the same $n$ leaves, $\RF=2\FN$ and normalized RF is
+$\FN/(n-3)$. Including trivial splits does not change either distance.
+
+Let $A,B$ be disjoint taxon sets of sizes $a,b\ge3$, with fixed binary
+constraint trees $T_A,T_B$. Every unblended merger of these two trees is
+obtained by subdividing one edge $e$ of $T_A$, one edge $f$ of $T_B$, and
+joining the new vertices. Denote this tree by $J(e,f)$. It contains the bridge
+split $A\mid B$ and restricts to the prescribed trees. Let $d_A(e,e')$ be
+distance in the line graph of $T_A$: incident distinct edges have distance one.
+
+\paragraph{Prior work and contribution.}
+The identity between clade distance and twice the distance between root
+edges is published by Tabatabaee, Sarker and Warnow
+\cite[Supplementary Section S5, Lemma 1]{tabatabaee2022}. The attachment
+formula below is a two-block application of that identity, with a direct
+split proof for verification. We claim no new general root-distance identity.
+The proposed contribution is the sharp degradation bound together with the
+forced, arbitrarily large centroid-iteration construction answering the
+fixed-guide question. A bounded literature check found no prior statement of
+that construction; this is not an exhaustive priority certification.
+
+\section{An exact description of attachment error}
+
+Fix a reference leaf $x\in A$. Orient every edge of $T_A$ by the side not
+containing $x$, giving a laminar family $E$ of nonempty subsets of $A$.
+It includes $A\setminus\{x\}$ and all other singletons. This is the standard
+split-hierarchy representation of a phylogenetic tree \cite{semple2003}.
+For an attachment edge $e\in E$, put
+\[
+ A_e=\{c\in E:e\subsetneq c\},\quad P_e=E\setminus A_e,
+ \quad N_e=A_e\cup\{e\}.
+\]
+The sides of global merger splits that lie wholly in $A$ form
+\begin{equation}\label{eq:sides}
+ R_A(e)=P_e\;\cup\;\{A\setminus c:c\in N_e\}.
+\end{equation}
+The two sides of $e$ both occur because subdivision replaces that edge by two
+edges. For each other edge, the side facing away from the attachment occurs.
+The two parts of \eqref{eq:sides} are disjoint: the first omits $x$, and the
+second contains it. Complementation is injective on subsets of $A$.
+
+\begin{proposition}[Full split difference]\label{prop:diff}
+For any two attachment edges $e,e'$,
+\begin{align}
+R_A(e)\setminus R_A(e')
+ &= (A_{e'}\setminus A_e)
+    \;\cup\;\{A\setminus c:c\in N_e\setminus N_{e'}\},\label{eq:diff}\\
+|R_A(e)\setminus R_A(e')|
+ &= |A_e\setminus A_{e'}|+|A_{e'}\setminus A_e|
+       +\mathbf1_{\{e\not\subseteq e',\ e'\not\subseteq e\}}.\label{eq:ancestor}
+\end{align}
+The right side of \eqref{eq:ancestor} is $d_A(e,e')$.
+\end{proposition}
+\begin{proof}
+Separate sides omitting $x$ from sides containing it. In the first part,
+$(E\setminus A_e)\setminus(E\setminus A_{e'})=A_{e'}\setminus A_e$.
+In the second, injective complementation preserves set difference. This
+proves \eqref{eq:diff} without counting duplicate sides.
+
+If $e\subseteq e'$, the upper sets satisfy $N_{e'}\subseteq N_e$ and
+$A_{e'}\subseteq A_e$; their cardinal differences give
+$|A_e\setminus A_{e'}|$. The reversed inclusion gives the reversed
+expression. If the edges are incomparable, $N_e\cap N_{e'}=A_e\cap A_{e'}$,
+so their difference has one extra member. This proves
+\eqref{eq:ancestor}. For nested edges, the ancestor difference lists the
+successive edges on the path. For incomparable edges, the two ancestor
+differences lead to their first common incident vertex, and one step joins
+the branches. Thus the expression is line-graph distance, consistently with
+the published root-distance identity.
+\end{proof}
+
+\begin{proposition}[Restrictions and attachment uniqueness]\label{prop:recover}
+The local sides $R_A(e)$ have $|E|+1$ members. Replacing each side containing
+$x$ by its complement recovers exactly $E$. The edge $e$ is the unique edge
+whose two sides both occur. Consequently all $(2a-3)(2b-3)$ attachment pairs
+give distinct unblended mergers.
+\end{proposition}
+\begin{proof}
+Since $e\notin A_e$, the two disjoint parts in \eqref{eq:sides} have sizes
+$|E|-|A_e|$ and $|A_e|+1$. Canonical orientation maps their union onto
+$P_e\cup N_e=E$. Both orientations of $c\in E$ occur exactly when
+$c\notin A_e$ and $e\subseteq c$, which together force $c=e$.
+Apply this independently to both blocks. A binary $a$-leaf constraint tree
+has $2a-3$ edges, by the degree-sum formula.
+\end{proof}
+
+\begin{corollary}[Exact error and fixed-constraint diameter]\label{cor:distance}
+For every pair of constraint trees and attachment positions,
+\begin{equation}\label{eq:main-distance}
+ \FN\bigl(J(e',f'),J(e,f)\bigr)=d_A(e,e')+d_B(f,f').
+\end{equation}
+The largest FN distance among their unblended mergers is
+$\diam(L(T_A))+\diam(L(T_B))$.
+\end{corollary}
+\begin{proof}
+Besides the common bridge, a global split has a unique proper side lying
+wholly in $A$ or wholly in $B$. These two classes are disjoint. Their
+differences are exactly those in Proposition~\ref{prop:diff}, so the losses
+add. Each finite edge-diameter is attained, and the two maximizing edge pairs
+can be selected independently.
+\end{proof}
+
+These formulas give an exact diagnostic on arbitrary supplied constraint
+topologies. The accompanying program reads two Newick mergers and their
+block partition, verifies both restrictions, recovers their attachment edges,
+and reports the two contributions and the maximum possible error for those
+same constraints. It also emits the explicit witnesses below. No
+asymptotic runtime improvement is claimed for this reference implementation.
+
+\section{The sharp worst case}
+
+\begin{theorem}[Sharp two-block degradation]\label{thm:sharp}
+Let $n=a+b$ with $a,b\ge3$. Every pair of unblended mergers of fixed binary
+constraint trees satisfies $\FN\le n-4$. For every such pair of block sizes,
+there are caterpillar constraints and two mergers attaining equality.
+Thus the largest possible normalized RF error is $(n-4)/(n-3)$.
+\end{theorem}
+\begin{proof}
+Every merger contains all $n$ trivial splits and the bridge. Binary mergers
+have $2n-3$ splits in total. Hence at most $(2n-3)-(n+1)=n-4$ can be lost.
+
+For attainment, write $a=m+2$, where $m\ge1$, and label the first block
+$0,1,\ldots,m+1$. Use the caterpillar edge hierarchy
+\begin{equation}\label{eq:cat}
+ E_m=\bigl\{\{i\}:1\le i\le m+1\bigr\}
+      \cup\bigl\{\{j,j+1,\ldots,m+1\}:1\le j\le m\bigr\}.
+\end{equation}
+It is laminar, contains all required trivial sides, and has $2m+1=2a-3$
+members. The nested sets describe the internal path of a binary caterpillar.
+Attach near reference leaf $0$ at
+$e_0=\{1,\ldots,m+1\}$, or at the opposite pendant edge
+$e_1=\{m+1\}$. Their ancestor sets are respectively empty and the $m$
+nested suffixes in \eqref{eq:cat}. Proposition~\ref{prop:diff} therefore gives
+$d_A(e_0,e_1)=m=a-2$.
+
+Perform the same construction on a disjoint $b$-leaf caterpillar. The near
+merger and far merger differ by $(a-2)+(b-2)=n-4$ splits by
+\eqref{eq:main-distance}. All their nontrivial splits except the bridge are
+different. Normalization gives the stated ratio.
+\end{proof}
+
+The upper bound does not treat correct subset trees as globally correct
+splits. An internal split of a subset tree can lift to different full-taxon
+splits when the other block attaches on different sides. This is precisely
+why all the subset trees can be preserved while nearly every global split
+changes.
+
+\section{Iteration with a fixed guide}
+
+Consider the following specified iteration. Begin at $T_0$. At each step,
+recursively cut a centroid edge, minimizing the difference between the two
+leaf counts, until every block has at most $k$ leaves. Re-estimate the exact
+true restriction on each block. Merge those constraints with GTM using a
+fixed guide $G$. All ties in decomposition and optimization are allowed.
+
+\begin{lemma}[Unique balanced bridge]\label{lem:centroid}
+If $|A|=|B|=k$, every unblended merger $J(e,f)$ has a unique centroid edge:
+the bridge $A\mid B$. With subset-size bound $k$, centroid decomposition
+therefore returns exactly the two blocks $A,B$.
+\end{lemma}
+\begin{proof}
+The bridge has two $k$-leaf sides. Every other split has a proper side wholly
+in one block, of size at most $k-1$; its complementary side has size at least
+$k+1$. Its imbalance is positive, whereas the bridge has imbalance zero.
+After cutting the bridge both blocks already meet the size bound.
+\end{proof}
+
+\begin{theorem}[Forced fixation]\label{thm:fixation}
+Suppose $T_0$ and $G$ are any two unblended mergers of the same two exact
+$k$-leaf binary constraint trees. In the specified iteration, $T_t=G$ for
+every $t\ge1$, independently of every allowed tie choice.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:centroid} gives the same two blocks from $T_0$. Their exact
+constraints are the prescribed trees by Proposition~\ref{prop:recover}.
+The guide $G$ itself is a feasible merger and has objective zero. Any
+optimal output must contain every split of $G$. All feasible mergers have
+the same number of splits, so containment forces equality with $G$.
+This uses the optimization guarantee of GTM, not a particular implementation
+or tie rule.
+
+The guide also has the uniquely balanced bridge. Its next decomposition
+therefore returns the same blocks and exact constraints, and the same
+zero-objective argument returns $G$. Induction proves the claim. Existence
+is explicit: the sequence $T_0,G,G,\ldots$ satisfies every step.
+\end{proof}
+
+\begin{corollary}[Persistent maximal error from a perfect start]\label{cor:iterative}
+For each even $n=2k\ge6$, there is a true binary tree $T_0$, a fixed binary
+guide $G$, and exact subset-tree estimation such that every positive iterate
+has normalized RF error
+\[
+ \frac{\RF(T_t,T_0)}{2n-6}=\frac{n-4}{n-3}\qquad(t\ge1).
+\]
+The starting tree and all re-estimated constraint trees are correct.
+\end{corollary}
+\begin{proof}
+Take equal-size caterpillars in Theorem~\ref{thm:sharp}, use the near merger
+as truth and the far merger as guide, and apply Theorem~\ref{thm:fixation}.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Total leaves $n$ & 6 & 8 & 20 & 100\\
+\midrule
+FN error at every $t\ge1$ & 2 & 4 & 16 & 96\\
+Normalized RF & $2/3$ & $4/5$ & $16/17$ & $96/97$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Verification boundary and remaining questions}
+
+The Lean project uses actual finite split hierarchies and explicitly
+constructed oriented side families. Global splits have three disjoint
+coordinate types: the bridge, a proper side in $A$, and a proper side in
+$B$. Their union, difference, restriction, cardinality and attachment
+injectivity are proved directly. No graph-distance or FN identity is assumed.
+The standard correspondence between graphs and split hierarchies, the
+degree-sum edge count, and published GTM optimality are cited background.
+They are not custom Lean axioms. The native GTM implementation is not
+verified by this project. The formal pipeline is its exact optimizer
+specification on the unique two-block centroid branch.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.33\linewidth}p{0.61\linewidth}@{}}
+\toprule
+Paper result & Main Lean declarations\\
+\midrule
+Proposition~\ref{prop:diff} & \code{rootSides\_sdiff}, \code{edgeLoss\_formula}\\
+Proposition~\ref{prop:recover} & \code{rootSides\_card}, \code{rootSides\_injective},
+\code{merge\_restrict\_left/right}, \code{candidates\_card}\\
+Corollary~\ref{cor:distance} & \code{attachment\_distance}, \code{merger\_diameter}\\
+Theorem~\ref{thm:sharp} & \code{binary\_degradation\_bound}, \code{catEdges\_hierarchy},
+\code{catEdges\_card}, \code{sharp\_degradation}\\
+Lemma~\ref{lem:centroid} & \code{merge\_centroid}\\
+Theorem~\ref{thm:fixation} & \code{centroid\_step\_singleton}, \code{persistent\_fixed\_guide}\\
+Corollary~\ref{cor:iterative} & \code{caterpillar\_iterations}, \code{extremalSequence\_valid}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof scripts are complete source-reviewed drafts, with no admissions
+or added axioms in the proof library or Solution. They have not been
+compiled; elaboration, kernel replay, the executable axiom audit, Comparator
+and NanoDa remain pending. Independent literal-graph checks cover 85,626
+ordered merger comparisons, 3,294 constructed mergers, all 124 labeled binary
+local trees on three through six leaves, 600 larger sampled comparisons,
+324 sharp block-size pairs and 36 explicit centroid iterations. These
+computations check the mathematical construction; they do not replace Lean
+verification or prove the arbitrary-size statements.
+
+The result is a partial answer to catalogue question \code{smirnov2020.2}:
+it closes the sharp two-block worst case and supplies a persistent infinite
+family in the iterative setting. The error diameter for three or more
+blocks, guarantees parameterized by guide error, distributions generated by
+real sequence estimators, and the effect of changing the guide or subset
+size remain open here. An exploratory uniform-attachment calculation is
+recorded separately in the research log and is not part of the formal claim.
+
+\begin{thebibliography}{9}
+\bibitem{smirnov2020}
+V.~Smirnov and T.~Warnow.
+Unblended disjoint tree merging using GTM improves species tree estimation.
+\emph{BMC Genomics} 21 (Suppl.~2), 235, 2020.
+\href{https://doi.org/10.1186/s12864-020-6605-1}{doi:10.1186/s12864-020-6605-1}.
+\bibitem{tabatabaee2022}
+Y.~Tabatabaee, K.~Sarker and T.~Warnow.
+Quintet Rooting: rooting species trees under the multi-species coalescent model.
+\emph{Bioinformatics} 38 (Suppl.~1), i109--i117, 2022.
+\href{https://doi.org/10.1093/bioinformatics/btac224}{doi:10.1093/bioinformatics/btac224}.
+\bibitem{semple2003}
+C.~Semple and M.~Steel. \emph{Phylogenetics}. Oxford University Press, 2003.
+\bibitem{robinson1981}
+D.~F. Robinson and L.~R. Foulds. Comparison of phylogenetic trees.
+\emph{Mathematical Biosciences} 53, 131--147, 1981.
+\href{https://doi.org/10.1016/0025-5564(81)90043-2}{doi:10.1016/0025-5564(81)90043-2}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,108 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\title{Minimum quartet inconsistency is NP-hard under every fixed superlinear power error bound}
+\author{Research draft for the phylogenetic open-questions catalogue}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Wu, You and Lin gave a polynomial-time algorithm for complete minimum quartet inconsistency with $O(n)$ errors and asked whether it extends to $O(n^2)$ errors. For each fixed $\epsilon>0$, exact optimization is NP-hard even with a supplied tree making at most $n^{1+\epsilon}$ errors. The quartet data have unit weights and exactly one resolution on every four-set. The reduction repeats a complete rooted triplet instance across distinct outgroup leaves and fills all other quartet observations consistently with known trees. It also excludes feasible additive approximations with error $(1-\delta)n$ on the promised instances for every fixed $0<\delta<1$, unless $\mathrm P=\mathrm{NP}$. Under the Exponential Time Hypothesis, polynomial time is excluded even for $n(\log n)^a$ errors for every sufficiently large fixed $a$.
+\end{abstract}
+
+\section{The error promise}
+For a finite label set, an unrooted binary phylogenetic tree displays exactly one pairing $ab\mid cd$ on each four-set, and a rooted binary tree displays one triplet $ab\mid c$ on each three-set. The latter says that $a,b$ have a more recent common ancestor than they share with $c$. An error is a label subset on which the supplied and displayed resolutions differ. All rows have weight one. Complete minimum quartet inconsistency (MQI) asks for a tree with minimum total errors.
+
+Wu, You and Lin \cite[Theorem 2.4]{Wu} solve complete MQI in polynomial time for every fixed linear error bound. At the end of the article they ask about quadratic errors. Byrka, Guillemot and Jansson \cite[Corollary 3]{BGJ} prove that minimizing rooted triplet errors is NP-hard even on minimally dense input: every three-set has exactly one specified triplet. We use this deterministic hardness result. The input-length convention is the explicit list of observations.
+
+\begin{theorem}\label{thm:hard}
+Fix $\epsilon>0$. Exact MQI is NP-hard on complete tables of $n$ taxa supplied with an explicit tree of cost at most $n^{1+\epsilon}$. For fixed rational $\epsilon>0$, deciding whether $\OPT\le K$ remains NP-complete on the verifiable restriction that the supplied tree satisfies this bound and $K\le n^{1+\epsilon}$. In particular the quadratic-error extension would imply $\mathrm P=\mathrm{NP}$.
+\end{theorem}
+
+\section{A complete, unweighted outgroup construction}
+Let $X$ have $m\ge3$ labels. Write $c(S)$ for the number of input triplets violated by rooted binary $S$ on $X$, and $p=\min_S c(S)$. Take a disjoint set $Y$ of $R\ge1$ labels. Fix any rooted binary tree $D$ on $Y$ (a singleton is allowed) and a fixed binary caterpillar on $X$ for filling its pure quartets. For simplicity assume $m\ge4$ in asymptotic statements. Let $B=\binom m4$. For any rooted $S$ define $b(S)$ to be the number of pure-$X$ observations violated by its underlying unrooted topology, so $0\le b(S)\le B$. The table is
+\[
+\begin{array}{c|l}
+\text{labels in }Y & \text{prescribed resolution}\\\hline
+0 &\text{fixed caterpillar on }X\\
+1 &ab\mid cy\text{ for input triplet }ab\mid c\text{ and the unique }y\in Y\\
+2 &xx'\mid yy'\\
+3 &yy'\mid y''x\text{ for the rooted triplet }yy'\mid y''\text{ of }D\\
+4 &\text{unrooted quartet induced by }D .
+\end{array}
+\]
+These cases partition all four-sets and each receives one observation. Joining the roots of $S$ and $D$ by an edge yields an unrooted graft $G(S)$ with $R c(S)+b(S)$ errors. The construction is explicit and takes polynomial time in $n=m+R$; one may choose $D$ as a fixed rooted caterpillar.
+
+\begin{lemma}\label{lem:canonical}
+The padded minimum equals
+\[
+                 \min_S\big(R c(S)+b(S)\big).
+\]
+Every optimal tree has zero errors on four-sets with at least two padding labels. The $R$ rootings of its $X$-restriction viewed from individual padding leaves all have the same triplet-error count.
+\end{lemma}
+\begin{proof}
+Take an arbitrary full binary tree $T$. For $y\in Y$, restrict to $X\cup\{y\}$ and root on the $X$ side at the former attachment of $y$ after removing that leaf. Call the rooted tree $S_y$. Its unrooted restriction is $T|X$ for every $y$. The cost of the $3X,1Y$ observations for this $y$ is exactly $c(S_y)$. If $z$ counts errors on four-sets with at least two padding labels, the total cost is therefore
+\[
+              b(S_{y_0})+\sum_{y\in Y}c(S_y)+z
+\]
+for any $y_0$. Choose a minimizer $y_0$ of $c(S_y)$ and replace the full tree by $G(S_{y_0})$. Its $X$ cost is unchanged and its remaining cost is $R c(S_{y_0})$, so total cost weakly decreases. This proves the formula in combination with the graft construction. Equality requires $z=0$ and every summand to equal their minimum.
+\end{proof}
+In particular, when $|X|,|Y|\ge2$, the split $X\mid Y$ is displayed by every optimum: all $xx'\mid yy'$ hold, which makes the minimal subtrees spanning $X$ and $Y$ disjoint. The rooted shape on $Y$ is fixed by the $1X,3Y$ quartets when $|Y|\ge3$. These properties are consequences of optimality and can also be supplied to the algorithm.
+
+\begin{corollary}\label{cor:decode}
+If $R>B$, then
+\[
+ \OPT=Rp+\min_{c(S)=p} b(S),\qquad p=\lfloor\OPT/R\rfloor .
+\]
+All the rooted sections of an optimal padded tree solve the given rooted instance.
+\end{corollary}
+\begin{proof}
+A rooted solution at cost $p$ contributes at most $Rp+B<R(p+1)$. Every graft with more than $p$ triplet errors costs at least $R(p+1)$. Apply Lemma~\ref{lem:canonical}, including its equality condition.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hard}]
+Choose a fixed integer $C>\max(4,3/\epsilon)$ and let $R=m^C$. The table has $\binom n4$ rows, polynomial in $m$ for fixed $C$. An arbitrary known $S_0$ supplies a witness with cost at most
+\[
+ R\binom m3+B\le Rm^3\le R^{1+\epsilon}\le n^{1+\epsilon}.
+\]
+For the first inequality use $R>B$ and $\binom m3+1\le m^3$. For a meaningful source decision threshold $0\le t\le\binom m3$, take $K=Rt+B$, which has the same bound. Corollary~\ref{cor:decode} gives $p\le t$ if and only if $\OPT\le K$. Both yes and no instances meet the promise. A tree has polynomial encoding length and its quartet errors are countable in polynomial time. For rational $\epsilon$ the numerical bound can be checked by fixed integer powers, establishing membership in NP. The polynomial time of the reduction depends on the fixed $\epsilon$.
+\end{proof}
+
+\begin{corollary}\label{cor:add}
+Fix $0<\delta<1$, $\epsilon>0$. On these promised instances, a polynomial algorithm returning a feasible tree of cost at most $\OPT+(1-\delta)n$ would imply $\mathrm P=\mathrm{NP}$. The same consequence follows from a numerical estimate within $(1/2-\gamma)n$ of $\OPT$ in both directions, for any fixed $0<\gamma<1/2$.
+\end{corollary}
+\begin{proof}
+For the choice of $C$ above, $B/R\to0$ and $m/R\to0$, so $R-B>(1-\delta)n$ for all sufficiently large $m$. A feasible returned cost $z$ satisfies $Rp\le z\le Rp+B+(1-\delta)n<R(p+1)$ and recovers $p$ by integer division. For two-sided error $a=(1/2-\gamma)n$, choose the padding large enough that $2a<R-B$. Then the intervals $[Rt-a,Rt+B+a]$ for distinct integer $t$ are disjoint, so the estimate determines $p$. For finitely many source sizes use direct enumeration. Fixed rational slack slightly smaller than the gap suffices for the algorithmic decoding.
+\end{proof}
+
+\begin{corollary}\label{cor:eth}
+Under the Exponential Time Hypothesis there is a constant $a_0$ such that for each fixed $a>a_0$ no polynomial algorithm solves exact MQI even with a supplied tree of cost at most $n(\log_2 n)^a$.
+\end{corollary}
+\begin{proof}
+Sparse 3-SAT on $s$ variables and $O(s)$ clauses has no $2^{o(s)}$ algorithm under ETH by sparsification \cite{IPZ}. Fix a polynomial many-one reduction from this problem to minimally dense rooted triplet inconsistency, available by its NP-hardness. Its number of labels satisfies $m=O(s^d)$ for some fixed $d>0$. Set $a_0=3d$. For $a>a_0$ choose a rational $b$ strictly between $3/a$ and $1/d$. Use $R=2^{\lceil m^b\rceil}$, computing the ceiling by integer powers. For all sufficiently large $m$, $R>B$ and $(\log_2 n)^a\ge m^{ab}\ge m^3$. The witness and threshold from Theorem~\ref{thm:hard} meet the new bound. Writing the full table and running a polynomial solver now take $2^{O(m^b)}s^{O(1)}=2^{o(s)}$, deciding sparse satisfiability. Bounded $m$ can be handled by enumeration. This is a subexponential reduction under ETH; the polynomial many-one reduction of Theorem~\ref{thm:hard} uses different padding.
+\end{proof}
+
+\section{Scope and previous work}
+The triplet-to-quartet identification by adding one outgroup is classical. Chatziafratis and Makarychev \cite[Appendix C, Claim C.3]{CM} use it to preserve agreement in a sparse MaxTriplets to MaxQuartets reduction. The independent outgroup copies, the complete filler table and the gap $R-B$ are all needed here to enforce a near-linear error promise with explicit unit observations. The first and fourth groups of filler quartets can be generated on fixed caterpillars regardless of the original observations. The supplied partition isolates all possible errors of a graft on four-sets having at least three original labels.
+
+Jiang, Kearney and Li \cite[\S3, Open Problem 3]{JKL} list the related problem of a linear-factor or constant-factor approximation to complete MQI. Their multiplicative question is separate from the additive exclusion above. Gramm and Niedermeier \cite{GN} gave an FPT algorithm in error count; Lin's recent subexponential bound is $2^{O(k^{1/4})}+n^{O(1)}$ \cite{Lin}. These results concern a varying budget $k$. Wu et al.'s fixed linear guarantee remains valid. Our lower bound applies for every fixed power strictly above one; Corollary~\ref{cor:eth} gives a conditional exclusion for sufficiently high logarithmic powers. No specific threshold such as $O(n\log n)$ is established.
+
+Computer checks enumerate all binary full trees without prescribing the outgroup split. For every complete rooted input on four taxa they test two and three padding taxa (105 and 945 full trees respectively). A further 25 five-taxon profiles with two padding leaves test the canonical formula even before lexicographic separation applies. Across the three suites the code checks 108,675 tree--profile pairs, the exact optimal value, and the equality conditions for every optimum.
+\section*{Executed formal verification and boundary}
+The original Lean project now passes its pinned full build and all 11 original targets. The complete import-all audit checks 113 public, private and generated declarations, using only Lean's standard axioms. Actual con-ron, NanoDa and Lean all accept the original Challenge/Solution comparison. Every original Lean definition, theorem statement and proof body is unchanged. Lean verifies the original rooted/outgroup-resolution mismatch equivalence, section-sum lower bound/equality, canonical graft cost and optimality comparisons, lexicographic separation, quotient/decision decoding, additive-gap arithmetic and finite supplied-witness bound. Literal tree restriction/regrafting, complete-table generation, polynomial many-one/NP arguments and ETH asymptotics remain manuscript proofs and executable finite constructions. The independent checks and exact measured receipts are included with the source. This verifies the stated components and does not assert a complete Lean formalization of every tree-theoretic or complexity argument in this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{Wu} G. Wu, J.-H. You and G. Lin. A polynomial time algorithm for the minimum quartet inconsistency problem with $O(n)$ quartet errors. \emph{Inf. Process. Lett.} 100 (2006), 167--171. \href{https://doi.org/10.1016/j.ipl.2006.05.013}{Publisher}.
+\bibitem{BGJ} J. Byrka, S. Guillemot and J. Jansson. New results on optimizing rooted triplets consistency. \emph{Discrete Appl. Math.} 158 (2010), 1136--1147. \href{https://doi.org/10.1016/j.dam.2010.03.004}{Publisher}.
+\bibitem{CM} V. Chatziafratis and K. Makarychev. Triplet reconstruction and all other phylogenetic CSPs are approximation resistant. \href{https://arxiv.org/abs/2212.12765}{Author preprint}.
+\bibitem{JKL} T. Jiang, P. Kearney and M. Li. Some open problems in computational molecular biology. \emph{J. Algorithms} 34 (2000), 194--201. \href{https://doi.org/10.1006/jagm.1999.1050}{Publisher}.
+\bibitem{GN} J. Gramm and R. Niedermeier. A fixed-parameter algorithm for minimum quartet inconsistency. \emph{J. Comput. Syst. Sci.} 67 (2003). \href{https://doi.org/10.1016/S0022-0000(03)00077-1}{Publisher}.
+\bibitem{IPZ} R. Impagliazzo, R. Paturi and F. Zane. Which problems have strongly exponential complexity? \emph{J. Comput. Syst. Sci.} 63 (2001). \href{https://doi.org/10.1006/jcss.2001.1774}{Publisher}.
+\bibitem{Lin} C.-C. Lin. A logarithm-free subexponential algorithm for minimum quartet inconsistency. 2026. \href{https://arxiv.org/abs/2611.01569}{Author preprint}.
+\end{thebibliography}
+\end{document}

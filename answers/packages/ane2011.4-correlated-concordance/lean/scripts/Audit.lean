@@ -1,0 +1,26 @@
+import CorrelatedConcordance.Cost
+
+#print axioms CorrelatedConcordance.histories_permutation
+#print axioms CorrelatedConcordance.terminal_product
+#print axioms CorrelatedConcordance.grouped_histories_bridge
+#print axioms CorrelatedConcordance.chronological_compression
+#print axioms CorrelatedConcordance.choices_compression
+#print axioms CorrelatedConcordance.block_histories_compression
+#print axioms CorrelatedConcordance.evidence_compression
+#print axioms CorrelatedConcordance.joint_compression
+#print axioms CorrelatedConcordance.clade_moment_compression
+#print axioms CorrelatedConcordance.rising_add
+#print axioms CorrelatedConcordance.clade_zero_moment
+#print axioms CorrelatedConcordance.compiled_nonnegative
+#print axioms CorrelatedConcordance.clade_weight_nonnegative
+#print axioms CorrelatedConcordance.clade_weights_sum
+#print axioms CorrelatedConcordance.independent_evidence
+#print axioms CorrelatedConcordance.refresh_semigroup
+#print axioms CorrelatedConcordance.average_refresh
+#print axioms CorrelatedConcordance.refresh_clade_covariance
+#print axioms CorrelatedConcordance.integrated_clade_covariance
+#print axioms CorrelatedConcordance.choicePoly_length
+#print axioms CorrelatedConcordance.compiled_length
+#print axioms CorrelatedConcordance.pmul_ops_bound
+#print axioms CorrelatedConcordance.compiled_ops_bound
+#print axioms CorrelatedConcordance.compiled_ops_quadratic

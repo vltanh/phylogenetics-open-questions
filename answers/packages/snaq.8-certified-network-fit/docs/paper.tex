@@ -1,0 +1,527 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\title[Certified network-CF fit]{Certified goodness of fit for network concordance-factor models}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026. Partial research draft; Lean source reviewed, not compiled.}
+\subjclass[2020]{Primary 62G10; Secondary 62F03, 92D15}
+\keywords{phylogenetic network, concordance factors, goodness of fit, universal inference, e-value}
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\begin{abstract}
+The 2016 SNaQ paper asked for network extensions of quartet goodness-of-fit tests.
+Cai and An\'e subsequently supplied such tests. We examine a narrower strengthening:
+finite-sample validity when quartets from the same locus are arbitrarily dependent
+and numerical network parameters are fitted. Using established universal-inference
+and e-value methods, we average marginal likelihood ratios and minimize over the
+complete null model. A certified lower bound on this minimum suffices for rejection;
+the score at an ordinary fitted point has the opposite inequality. We give exact
+rational implementations for finite numerical model lists, tree-ray relaxations,
+and the complete continuous four-taxon four-cycle model with a specified cyclic
+order. The latter reduces to three explicit pooling cases over a known stochastic
+CF image; its boundary optimum is the exact positive-parameter supremum. A nested
+model interpretation yields a lower confidence bound on model size, while an
+explicit no-power certificate identifies overly broad marginal relaxations.
+The contribution is a concrete application, formal proof draft, and executable
+certificate interface, not a new general universal-inference theorem, a new
+four-cycle image theorem, or arbitrary-network optimization.
+\end{abstract}
+\maketitle
+
+\section{Question, prior answers, and retained scope}
+
+Question \texttt{snaq.8} asks for a network extension of quartet-CF goodness of
+fit to assess whether a proposed number of hybridizations is adequate
+\cite[Discussion]{SNaQ}. This request already has a published answer:
+Cai and An\'e \cite{CA} developed network goodness-of-fit tests and the
+\texttt{QuartetNetworkGoodnessFit.jl} implementation. Their construction combines
+quartet outlier tests and uses simulations to account for dependence. The present
+paper does not claim to provide the first network goodness-of-fit procedure.
+
+Finite-sample likelihood-ratio inference for composite nulls is also established.
+Wasserman, Ramdas, and Balakrishnan \cite{WRB} developed universal inference;
+Nguyen \cite{N} and Nguyen, Bagnall-Guerreiro, and Jones \cite{NBJ} explicitly
+extended it to marginal and conditional composite likelihoods. Arithmetic merging
+under arbitrary dependence is an established e-value principle \cite{VW}.
+Our finite proofs specialize these ideas to network-CF fitting and expose the
+direction of the optimization certificate needed by an implementation.
+
+The repository already contains a separate \texttt{nanuq.3} package testing
+individual cut-quartet nulls with pairwise betting and simultaneous error control
+\cite{Repo}. Here the null is a \emph{shared candidate model for a whole CF table}.
+We do not claim a new treatment of dependence as such, nor repeat its sequential
+or false-discovery-rate claims. Our guarantees concern one fixed analysis horizon.
+
+The result is marked \textbf{Partial}. Continuous optimization is complete for
+the specified-order four-taxon four-cycle model, whose stochastic image was already
+described by Ba\~nos \cite[Figures 20 and 22]{Banos}. Order-restricted multinomial
+likelihood methods are classical \cite{Robertson}; the pooling calculation below
+is an explicit small-dimensional specialization. Continuous optimization over
+arbitrary networks, including shared parameters between quartet rows, remains
+open here. A numerical SNaQ local optimum does not certify a model-class rejection.
+
+\section{A finite statistical model}
+
+Let $\Omega$ be a finite space of whole data sets, with law $\mu$. There is a
+fixed finite set $Q$ of quartet rows. Row $q$ observes $g_q(X)$ in a finite space
+$Y_q$. Write
+\[
+ p_q(y)=\sum_{x:g_q(x)=y}\mu(x).
+\]
+No independence between different $g_q(X)$ is assumed. A network parameter
+$\theta$ specifies a strictly positive row mass function $p_{\theta q}$;
+membership in the null $H$ means that, for some $\theta_0\in H$, all true row
+marginals equal $p_{\theta_0q}$. The parameter may include topology, branch
+lengths, inheritance probabilities, and other specified model components.
+
+For independent identically distributed whole gene trees, take $\Omega$ to be
+the space of ordered gene-tree samples and $g_q$ to be quartet restriction at
+the selected loci. The ordinary CF model then gives
+\begin{equation}\label{eq:likelihood}
+ p_{\theta q}(y)=\prod_{j=0}^2 p_{\theta qj}^{n_{qj}(y)}.
+\end{equation}
+These are probabilities of \emph{ordered words}; no multinomial coefficient is
+needed in the ratio. Different rows may use different fixed subsets of independent
+loci. Selection can also be based on independent training loci. Informative
+missingness or erroneous gene-tree estimates requires its own observation model.
+
+Strict positivity avoids conventions for division by zero. It holds for quartet
+CFs of standard finite-length coalescent models; our formal result explicitly
+assumes positive row probabilities and does not formalize that coalescent fact.
+The likelihood envelopes below may attain their maxima on the closure, which is
+allowed because only an upper bound is needed.
+
+For each row choose a nonnegative normalized mass function $a_q$ on $Y_q$, fixed
+before the test data are examined. It may be a predictive or mixture distribution.
+Choose $w_q\ge0$ with $\sum_qw_q=1$. Define
+\begin{equation}\label{eq:evidence}
+ E_\theta(x)=\sum_q w_q\frac{a_q(g_q(x))}{p_{\theta q}(g_q(x))},
+ \qquad E_H(x)=\inf_{\theta\in H}E_\theta(x).
+\end{equation}
+The whole accumulated row ratios are averaged. Multiplying dependent row ratios
+does not have the guarantee below.
+
+\begin{proposition}[Finite marginal identity]\label{prop:mean}
+Under a null parameter $\theta_0$, $E_{\theta_0}\ge0$ and
+$\E_\mu E_{\theta_0}=1$. For any nonnegative $f$ with $\E_\mu f\le1$ and
+$\alpha>0$, $\Pp_\mu\{f\ge1/\alpha\}\le\alpha$.
+\end{proposition}
+\begin{proof}
+For each row, grouping the finite sum by $y=g_q(x)$ gives
+\[
+ \sum_x\mu(x)\frac{a_q(g_q(x))}{p_{\theta_0q}(g_q(x))}
+ =\sum_y p_{\theta_0q}(y)\frac{a_q(y)}{p_{\theta_0q}(y)}
+ =\sum_y a_q(y)=1.
+\]
+Linearity and the normalized weights prove the first assertion, without factoring
+any joint quartet law. For the second, the indicator of $f\ge1/\alpha$ is at most
+$\alpha f$. Multiply by $\mu(x)$ and sum.
+\end{proof}
+
+\begin{theorem}[Full-model fitting and certificates]\label{thm:profile}
+Fix $\alpha>0$. Let $H$ be nonempty, with positive candidate row masses. If $\theta_0\in H$ is
+the true null parameter, then $E_H\ge0$ and
+\[
+ \Pp_{\theta_0}\{E_H\ge1/\alpha\}\le\alpha.
+\]
+More generally, the same conclusion holds for any nonnegative $C(x)$ such that
+$C(x)\le E_\theta(x)$ for every $\theta\in H$ and every $x$.
+If $H\subseteq K$, then $E_K\le E_H$. Any selected point
+$\widehat\theta(x)\in H$ instead gives $E_H(x)\le E_{\widehat\theta(x)}(x)$.
+\end{theorem}
+\begin{proof}
+All $E_\theta$ are nonnegative, so their infimum is nonnegative and is at most
+$E_{\theta_0}$. The same domination holds for $C$. Proposition~\ref{prop:mean}
+therefore applies. Enlarging the set over which an infimum is taken decreases
+it. The fitted-point inequality follows by selecting that member of the set.
+\end{proof}
+
+A solver may stop once it has a \emph{lower} bound $C\ge1/\alpha$ on the
+global minimum. A local minimum or any ordinary feasible fit supplies an upper
+bound; it cannot certify rejection of the complete model class. A finite parameter
+grid is a valid null only when the claim is restricted to that exact finite set.
+
+\begin{proposition}[Independent training]\label{prop:training}
+Suppose a finite training outcome $Z$ has law $\nu$. Conditional on $Z=z$, let
+the test-data law be $\mu_z$, and suppose the chosen procedure has conditional
+rejection probability at most $\alpha$ for every $z$. Then the unconditional
+rejection probability is at most $\alpha$.
+\end{proposition}
+\begin{proof}
+It is $\sum_z\nu(z)\Pp_{\mu_z}\{\text{reject}\}\le
+\alpha\sum_z\nu(z)=\alpha$. Independent training permits selection of row
+projections, weights, and normalized numerators while retaining their correct
+test-data marginals. The theorem does not justify selection using the same test
+loci without an additional argument.
+\end{proof}
+
+\section{Exact word probabilities and continuous local profiles}
+
+For a three-category word with counts $c=(c_0,c_1,c_2)$ and $n=\sum_jc_j$, use
+the established uniform-Dirichlet predictive mass
+\begin{equation}\label{eq:polya}
+ A(c)=\frac{2c_0!c_1!c_2!}{(n+2)!}.
+\end{equation}
+This quantity is computed from counts but is a normalized distribution over
+\emph{all ordered words}, not a data-fitted point probability.
+
+\begin{proposition}[Predictive normalization and count identities]\label{prop:polya}
+Starting from any count vector $c$, the next-category probabilities
+$(c_j+1)/(\sum_i c_i+3)$ sum to one and are positive. Their products over all
+length-$n$ continuations form a normalized positive word distribution. The product
+for a continuation ending at counts $d$ is $A(d)/A(c)$. In particular, from
+$c=0$ it equals \eqref{eq:polya}. An iid word has probability
+$\prod_jp_j^{c_j}$, and projecting independent whole loci gives the corresponding
+iid quartet-word law.
+\end{proposition}
+\begin{proof}
+Sum the three numerators to obtain their common denominator. Induct on word
+length and sum over its first symbol to prove normalization. The factorial
+identity $A(c+e_j)=A(c)(c_j+1)/(\sum_i c_i+3)$ proves the product formula by
+induction; $A(0)=1$. Grouping the identical factors proves the iid count formula.
+For the projection statement, the one-step marginal is obtained by summing over
+the fibre of the restriction map. Independence of the next whole locus factors
+this fibre sum from the remaining-word probability, giving the induction step.
+\end{proof}
+
+The tree-quartet CF ray with major category $j$ is
+\[
+ p_j=s,\qquad p_i=(1-s)/2\quad(i\ne j),\qquad 1/3\le s\le1.
+\]
+For $k$ observations in category $j$ and $l$ in the other two categories, put
+\[
+ L_{k,l}(s)=s^k((1-s)/2)^l,\qquad
+ s_* = \max\{1/3,k/(k+l)\},
+\]
+where $0/0=0$ and $0^0=1$. Thus an empty row has likelihood one.
+
+\begin{theorem}[Exact tree-ray profile]\label{thm:ray}
+For every pair of nonnegative integer counts, $s_*\in[1/3,1]$ and
+\[
+ U_j(c)=L_{k,l}(s_*)=\max_{1/3\le s\le1}L_{k,l}(s)>0.
+\]
+Consequently $U_{\rm tree}(c)=\max_{j=0,1,2}U_j(c)$ is an exact likelihood
+envelope for the union of the three tree rays. The formula gives one maximizing
+parameter on each ray; an empty row is constant on the entire ray.
+\end{theorem}
+\begin{proof}
+The cases $k=l=0$ and $l=0$ are immediate. Otherwise $s_*<1$.
+For $b,s\in(0,1)$, the elementary inequality $\log u\le u-1$ gives
+\[
+ \log\frac{s^k(1-s)^l}{b^k(1-b)^l}
+ \le \frac{(s-b)(k-(k+l)b)}{b(1-b)}.
+\]
+At $b=k/(k+l)\ge1/3$ the right side is zero. If that proportion is below
+$1/3$, take $b=1/3$: both $s-b\ge0$ and $k-(k+l)b\le0$ hold. In either
+case $L_{k,l}(s)\le L_{k,l}(b)$. The endpoint $s=1$ has likelihood zero
+when $l>0$. Positivity at the maximizer and maximization over the three possible
+major categories finish the proof. Equal maximizing categories are retained.
+\end{proof}
+
+\begin{theorem}[Row envelopes]\label{thm:envelope}
+Suppose positive $U_q(y)$ satisfy
+$p_{\theta q}(y)\le U_q(y)$ for every $\theta\in H$. Then
+\begin{equation}\label{eq:relaxation}
+ C_H(x)=\sum_qw_q\frac{a_q(g_q(x))}{U_q(g_q(x))}\le E_H(x),
+\end{equation}
+and $C_H$ has the error bound of Theorem~\ref{thm:profile}.
+The choice $U_q=U_{\rm tree}$ yields a computable test of the full species-tree
+CF model, without fitting a shared topology or its branch lengths. If the tree
+topology is fixed in advance, its prespecified major category may be used instead.
+\end{theorem}
+\begin{proof}
+Every positive denominator $U_q$ is at least the corresponding null likelihood,
+so each nonnegative ratio with denominator $U_q$ is smaller. Sum with the fixed
+nonnegative weights and take the infimum. For a species tree, each row lies on its
+tree ray, so Theorem~\ref{thm:ray} supplies the required envelope.
+\end{proof}
+
+The rowwise relaxation discards shared-topology and shared-length constraints.
+It is safe but may be much weaker than the exact profile. The tree-CF ray formula
+is the usual coalescent quartet model, supplied as background; we formalize its
+probability-vector form, not the continuous-time coalescent derivation.
+
+\subsection{A complete specified-order four-cycle profile}
+
+Fix a four-taxon cycle order before the test loci, and label its nondisplayed
+quartet category $0$. The other two categories are $1,2$. The published
+four-cycle NMSC formula \cite{Banos} is a mixture of two tree rays. With
+$0<\gamma,x,y<1$, where $x,y$ are exponentiated negative internal lengths, set
+\[
+ A=(1-\gamma)(1-x),\qquad B=\gamma(1-y),\qquad q=(1-A-B)/3.
+\]
+Then $p=(q,q+A,q+B)$. Equivalently,
+\[
+ p=\bigl(((1-\gamma)x+\gamma y)/3,\quad
+ (1-\gamma)(1-2x/3)+\gamma y/3,\quad
+ (1-\gamma)x/3+\gamma(1-2y/3)\bigr).
+\]
+The stochastic image geometry below is known from Ba\~nos; we reconstruct it
+with its full inverse fibre to justify optimization over probabilities.
+
+\begin{theorem}[Known four-cycle image and explicit fibre]\label{thm:cycleimage}
+The image is exactly
+\[
+ W^\circ=\{p:\ p_0>0,\ p_1>p_0,\ p_2>p_0,\ p_0+p_1+p_2=1\}.
+\]
+For $p\in W^\circ$, put $A=p_1-p_0$ and $B=p_2-p_0$. Every positive finite
+parameter realization, and only such a realization, has
+\[
+ B<\gamma<1-A,\qquad x=1-A/(1-\gamma),\qquad y=1-B/\gamma.
+\]
+In particular, the midpoint of the inheritance interval supplies a realization.
+\end{theorem}
+\begin{proof}
+Both contrasts are positive and $A+B<1$, since
+$1-A-B=(1-\gamma)x+\gamma y>0$. Conversely, normalization and $p_0>0$ give
+$A+B=1-3p_0<1$, so $(B,1-A)$ is nonempty. For every inheritance value in
+that interval the displayed inverse formulas lie strictly between zero and one,
+and substitution recovers $p$. Conversely, any original realization satisfies
+$\gamma-B=\gamma y>0$ and $1-A-\gamma=(1-\gamma)x>0$; rearranging its two
+contrast identities gives the stated inverse. These equations describe the CF
+parameters, not pendant or hybrid-edge lengths absent from this local map.
+\end{proof}
+
+Write $W=\{p\ge0:\sum_jp_j=1,\ p_0\le p_1,p_2\}$ for the closed wedge.
+For the calculation only, permute categories $1,2$ so their counts satisfy
+$b\le c$, while $a$ is the count in the prespecified nondisplayed category.
+Sorting the two displayed counts does not select or change the cycle order.
+
+\begin{theorem}[Complete continuous four-cycle profile]\label{thm:cycleprofile}
+For $N=a+b+c>0$ and $b\le c$, define
+\[
+ p_*=
+ \begin{cases}
+ (a,b,c)/N, & a\le b,\\
+ ((a+b)/(2N),(a+b)/(2N),c/N), & a>b,\ a+b\le2c,\\
+ (1/3,1/3,1/3), & a>b,\ a+b>2c.
+ \end{cases}
+\]
+For $N=0$ use the uniform vector. This vector belongs to $W$, and
+\[
+ U_{\rm cycle}(a,b,c)=p_{*0}^{a}p_{*1}^{b}p_{*2}^{c}
+ =\max_{p\in W}p_0^ap_1^bp_2^c
+ =\sup_{0<\gamma,x,y<1}L(\gamma,x,y)>0.
+\]
+Thus it is an exact likelihood envelope over all continuous numerical parameters
+of the specified-order four-taxon cycle. If several rows use these envelopes,
+Theorem~\ref{thm:envelope} gives a conservative test for any shared model whose
+quartet marginals satisfy those prescribed orders.
+\end{theorem}
+\begin{proof}
+Feasibility follows directly from the branch inequalities. A zero probability
+in a positive-count cell makes its likelihood zero. Otherwise, for any candidate
+$v$ positive in its positive-count cells, $\log u\le u-1$ gives
+\[
+ \log\frac{p_0^ap_1^bp_2^c}{v_0^av_1^bv_2^c}
+ \le D_v(p):=\sum_{i=0}^2 n_i(p_i/v_i-1),
+\]
+where every zero-count term is zero. In the empirical case each positive-count
+term $n_ip_i/v_i=Np_i$, so $D_v(p)\le0$. In the pair-pooling case algebra and
+$\sum p_i=1$ give
+\[
+ D_v(p)=\frac{N(a-b)(p_0-p_1)}{a+b}\le0.
+\]
+In the final case $N\ge3c\ge3b$ and
+\[
+ D_v(p)=(3b-N)(p_1-p_0)+(3c-N)(p_2-p_0)\le0.
+\]
+This proves global optimality, including zero-count cells. The uniform feasible
+point has positive likelihood, so the maximum is positive.
+
+For every $p\in W$ and $0<t\le1$, the perturbation
+\[
+ p^{(t)}=(1-t)p+t(1/6,5/12,5/12)
+\]
+lies in $W^\circ$ and has a positive finite realization by
+Theorem~\ref{thm:cycleimage}. Its polynomial likelihood converges to $L(p)$ as
+$t\downarrow0$. Hence every upper bound on the positive-parameter image also
+bounds the entire closed wedge. Apply this at $p_*$ to obtain the exact supremum.
+The maximum need not itself be attained at strictly positive finite parameters.
+\end{proof}
+
+\begin{proposition}[Free order saturates the quartet relaxation]\label{prop:cycleunion}
+The union of the three closed wedges, one for each choice of nondisplayed
+category, is the full CF simplex. Therefore leaving each quartet cycle order free
+independently gives the saturated row relaxation. With the implementation's
+envelope $U=\max\{L_{\rm unrestricted\ MLE},A\}$, its evidence is at most one.
+\end{proposition}
+\begin{proof}
+Every three-vector has a smallest coordinate, so every simplex point belongs to
+at least one closed wedge. The reverse inclusion is part of their definition.
+The last assertion follows from $A/U\le1$ and the normalized row weights.
+\end{proof}
+
+This is a boundary of the marginal relaxation, not an impossibility theorem for
+all network adequacy tests. Shared constraints across different quartets can
+still carry information. The scoped continuous optimization problem in
+Theorem~\ref{thm:cycleprofile} is complete; general coupled-network optimization
+and power comparisons with QGoF remain outside this package.
+
+\section{Nested model sizes and exact limitations}
+
+Let $H_h$ be a nested family of CF models, such as models allowing at most $h$
+hybridizations, and use the same data, numerators, and weights for all $h$.
+One may take exact profiles or nonnegative valid certificates $C_h$.
+
+\begin{proposition}[Lower confidence bound on model size]\label{prop:size}
+If the data-generating parameter belongs to $H_{h_0}$, the probability that
+\emph{all} model sizes $h\le h_0$ are rejected at threshold $1/\alpha$ is at
+most $\alpha$. Thus the smallest nonrejected size, with $+\infty$ if none is
+accepted, exceeds $h_0$ with probability at most $\alpha$. For exact profiles,
+the scores are nonincreasing in $h$.
+\end{proposition}
+\begin{proof}
+Rejecting every $h\le h_0$ implies rejection of $h_0$, to which
+Theorem~\ref{thm:profile} applies. The last statement is the set-inclusion
+property of that theorem. No independence or multiplicity correction across
+these nested model tests is needed for this one-sided conclusion.
+\end{proof}
+
+This is a lower confidence bound for a correctly specified CF-model size. It does
+not identify the historical number of hybridizations when different networks have
+the same CFs. Model misspecification, including systematic gene-tree error, may
+reject every size. No unrestricted identifiability or reticulation-count estimator
+is obtained from this proposition alone.
+
+\begin{proposition}[Product and relaxation limitations]\label{prop:limits}
+For $0<r<1$, let two identical random factors equal $1/r$ with probability $r$
+and zero otherwise. Each has mean one, whereas their product has mean $1/r>1$.
+Moreover, two candidate score rows $(1,M)$ and $(M,1)$, with equal weights and
+$M\ge1$, have exact common-candidate profile $(1+M)/2$ but sum of rowwise
+minima equal to one. The gap is unbounded as $M$ increases.
+Finally, if $a_q(y)\le U_q(y)$ in every row, the score in
+\eqref{eq:relaxation} is at most one and cannot reject at any $0<\alpha<1$.
+Any fixed finite mixture of likelihood components is below an envelope for all
+of those components.
+\end{proposition}
+\begin{proof}
+The first assertion is $r(1/r)=1$ and $r(1/r)^2=1/r$. For the second, evaluate
+the two averages and the two independent minima. For the third, each ratio is
+at most one and the weights sum to one. A finite mixture is a convex combination
+of components, each bounded by the envelope. These are statements about evidence
+and score tables; the two-row gap is not asserted to be a network-realization
+theorem.
+\end{proof}
+
+This limitation matters in network testing: a null whose marginal projection is
+the entire CF simplex can give a saturated row relaxation with no power. Our
+implementation makes that failure explicit with the safe envelope
+$\max\{L_{\rm unrestricted\ MLE},A\}$, whose score is always at most one.
+It does not claim that independent row optimization is a useful substitute for
+every shared network model.
+
+\section{Implementation, checks, and formal correspondence}
+
+\texttt{checks/network\_fit.py} uses exact rational arithmetic. Its modes are:
+\begin{itemize}
+\item \texttt{tree\_rays}: three scalar profiles per row, or one fixed major category;
+\item \texttt{four\_cycles}: the complete continuous profile for each prescribed
+cycle order, by the three pooling cases above;
+\item \texttt{finite\_models}: an exact minimum over the explicitly supplied numerical CF tables;
+\item \texttt{saturated}: a conservative no-power diagnostic.
+\end{itemize}
+These modes require no covariance estimates and are computable from integer row
+counts. The \texttt{four\_cycles} mode requires a \texttt{nondisplayed} category
+in every row, fixed before the test loci or chosen through valid independent
+training. Choosing this null constraint from the same counts is not justified.
+The engine does not infer CFs from a graph, optimize arbitrary coupled continuous
+network models, or certify the coverage of a parameter grid. Rational bit sizes
+grow with the number of loci. The supplied signal fixtures are deterministic
+illustrations, not biological simulations or power comparisons with QGoF.
+
+Independent checks cover 3,280 ordered words, 51,408 tree-ray domination cases,
+8,400 dependent-locus paths, 48 exact size calculations (27 with nonzero rejection
+probability), three deeper positive-rejection calculations through 60 loci, and
+486 finite composite-null paths. Four-cycle checks additionally cover 375
+parameter round trips, 381 boundary perturbations, 5,313 independent closed-face
+profiles, 45,720 rational-grid comparisons, 1,771 free-order saturation cases,
+and 24 exact null-size calculations, each with nonzero rejection probability.
+These checks support the arguments but do not replace their proofs.
+
+Every numbered assertion has a corresponding Lean source proof draft. The finite
+probability law, marginal fibre sums, iid word projection, normalized numerator,
+profile infimum, scalar likelihood bound, four-cycle image and fibre, closed-wedge
+maximum, and positive-parameter likelihood supremum are explicit. The null-marginal
+condition is a distributional assumption, not an assumed e-value or type-I bound.
+Phylogenetic interpretation of the supplied CF table, construction of the
+coalescent model, and external solver certificates are outside the formal scope.
+
+\begin{table}[ht]
+\caption{Numbered results and representative Lean declarations.}
+\small
+\begin{tabular}{p{0.19\textwidth}p{0.74\textwidth}}
+\toprule
+Result & Declarations in \texttt{NetworkFit} \\
+\midrule
+Proposition~\ref{prop:mean} & \lean{evidence_nonneg}, \lean{evidence_mean}, \lean{finite_markov} \\
+Theorem~\ref{thm:profile} & \lean{profile_lower}, \lean{profile_valid}, \lean{certificate_valid}, \lean{profile_antitone}, \lean{fitted_point_upper} \\
+Proposition~\ref{prop:training} & \lean{training_valid} \\
+Proposition~\ref{prop:polya} & \lean{predictive_positive}, \lean{predictive_normalized}, \lean{polya_positive}, \lean{polya_normalized}, \lean{polya_closed}, \lean{universal_mass}, \lean{iid_count_likelihood}, \lean{iid_projection} \\
+Theorem~\ref{thm:ray} & \lean{rayFit_bounds}, \lean{ray_maximum}, \lean{rayEnvelope_positive}, \lean{tree_ray_envelope} \\
+Theorem~\ref{thm:envelope} & \lean{envelope_certificate}, \lean{lower_le_profile}, \lean{certificate_valid} \\
+Theorem~\ref{thm:cycleimage} & \lean{cycle_formula}, \lean{cycle_image}, \lean{cycle_fibre} \\
+Theorem~\ref{thm:cycleprofile} & \lean{cycle_fit_feasible}, \lean{cycle_fit_maximum}, \lean{cycleEnvelope_positive}, \lean{cycle_supremum} \\
+Proposition~\ref{prop:cycleunion} & \lean{cycle_order_union}, \lean{saturated_no_power} \\
+Proposition~\ref{prop:size} & \lean{nested_size_valid}, \lean{profile_antitone} \\
+Proposition~\ref{prop:limits} & \lean{product_invalid}, \lean{relaxation_gap}, \lean{saturated_no_power}, \lean{mixture_dominated} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The independent Challenge copies the definitions and imports only Mathlib.
+The Solution repeats its statements exactly. The proof modules and Solution
+contain no intentional proof holes or custom axioms. Lean compilation, runtime
+axiom audit, Comparator, NanoDa, external review, and Palomar submission have not
+been performed. The paper and code were AI-assisted; publication priority and
+practical power assessment remain open review tasks.
+
+\begin{thebibliography}{10}
+\bibitem{SNaQ} C.~Sol\'is-Lemus and C.~An\'e,
+Inferring phylogenetic networks with maximum pseudolikelihood under incomplete
+lineage sorting, \emph{PLoS Genetics} \textbf{12} (2016), e1005896.
+\url{https://doi.org/10.1371/journal.pgen.1005896}.
+\bibitem{CA} R.~Cai and C.~An\'e,
+Assessing the fit of the multi-species network coalescent to multi-locus data,
+\emph{Bioinformatics} \textbf{37} (2021), 634--641.
+\url{https://doi.org/10.1093/bioinformatics/btaa863}.
+\bibitem{Banos} H.~Ba\~nos,
+Identifying species network features from gene tree quartets under the coalescent
+model, \emph{Bulletin of Mathematical Biology} \textbf{81} (2019), 494--534.
+\url{https://doi.org/10.1007/s11538-018-0485-4}.
+\bibitem{Robertson} T.~Robertson,
+Testing for and against an order restriction on multinomial parameters,
+\emph{Journal of the American Statistical Association} \textbf{73} (1978).
+\url{https://doi.org/10.1080/01621459.1978.10480028}.
+\bibitem{WRB} L.~Wasserman, A.~Ramdas, and S.~Balakrishnan,
+Universal inference, \emph{PNAS} \textbf{117} (2020), 16880--16890.
+\url{https://arxiv.org/abs/1912.11436}.
+\bibitem{N} H.~D.~Nguyen,
+Universal inference with composite likelihoods, 2020.
+\url{https://arxiv.org/abs/2009.00848}.
+\bibitem{NBJ} H.~D.~Nguyen, J.~Bagnall-Guerreiro, and A.~T.~Jones,
+Universal inference with composite likelihoods, 2021.
+\url{https://arxiv.org/abs/2106.14399}.
+\bibitem{VW} V.~Vovk and R.~Wang,
+E-values: calibration, combination, and applications,
+\emph{Annals of Statistics} \textbf{49} (2021), 1736--1754.
+\url{https://arxiv.org/abs/1912.06116}.
+\bibitem{Repo} The-Anh Vu-Le, AI-assisted repository draft,
+Exact sequential quartet tests under within-locus dependence,
+\texttt{nanuq.3-dependent-quartet-evidence}, PR~59, 2026.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/59}.
+\end{thebibliography}
+\end{document}

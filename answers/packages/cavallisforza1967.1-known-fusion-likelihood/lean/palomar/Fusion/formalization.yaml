@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Likelihood for known population fusions in allele-frequency coordinates
+  description: Finite-state marginal likelihood for a fixed population fusion graph, exact donor-cover
+    criterion, chord-coordinate correction, Gaussian covariance formula and certified likelihood fitting
+    bounds.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - stat.CO
+  msc2020:
+  - 92D15
+  - 62P10
+sources:
+- title: 'Phylogenetic analysis: models and estimation procedures'
+  authors:
+  - Luca Luigi Cavalli-Sforza
+  - Anthony W. F. Edwards
+  id: doi:10.1111/j.1558-5646.1967.tb03411.x
+  type: article
+  location: https://doi.org/10.1111/j.1558-5646.1967.tb03411.x
+  relationship: background
+  note: Original question on known population fusions and chord-coordinate construction.
+  author_endorsement: not-contacted
+- title: Inference of Population Splits and Mixtures from Genome-Wide Allele Frequency Data
+  authors:
+  - Joseph K. Pickrell
+  - Jonathan K. Pritchard
+  id: doi:10.1371/journal.pgen.1002967
+  type: article
+  location: https://doi.org/10.1371/journal.pgen.1002967
+  relationship: adapts
+  note: Literature resolution for population splits and admixture, using approximate Gaussian frequency
+    drift and composite likelihood.
+  author_endorsement: not-contacted
+- title: Likelihood Analysis of Phylogenetic Networks Using Directed Graphical Models
+  authors:
+  - Korbinian Strimmer
+  - Vincent Moulton
+  id: doi:10.1093/oxfordjournals.molbev.a026367
+  type: article
+  location: https://doi.org/10.1093/oxfordjournals.molbev.a026367
+  relationship: background
+  note: Independent earlier likelihood construction for directed phylogenetic graphical models.
+  author_endorsement: not-contacted
+- title: Admixture, Population Structure, and F-Statistics
+  authors:
+  - Benjamin M. Peter
+  id: doi:10.1534/genetics.115.183913
+  type: article
+  location: https://doi.org/10.1534/genetics.115.183913
+  relationship: background
+  note: Path-based drift and covariance interpretation in population admixture graphs.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Twelve checked targets matching all five manuscript theorems. The finite-state likelihood allows
+    both-parent transition kernels. The separate Gaussian covariance result is distinguished from this
+    count model. Complexity and grid statements are corollaries of the finite recursion and bound.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Isolated checkout. Primary-source investigation, Lean, Lake, Tectonic, three Comparator
+      kernels, and independent enumeration using exact Python rational probabilities.
+  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+fidelity:
+  divergences: TreeMix is credited as a literature answer to the original request. The finite-state extension
+    uses explicit local population-state kernels and proves an exact joint-state marginal. The Lipschitz
+    theorem assumes independent parental source choices for every founder copy and a payoff in [0,1].
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex coordinating agent
+  notes: The coordinating agent requested that distinctions among the Gaussian frequency model, population-state
+    fusion and single-parent choice remain explicit. Lean, con-ron and nanoda checked all twelve targets.
+    The transitive axiom audit passed.
+alignment:
+  namespace: FusionChallenge
+  statements:
+  - source: Companion manuscript, Theorem 1(a), coordinate
+    lean: FusionChallenge.pulse_squared
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 1(a), normalization
+    lean: FusionChallenge.pulse_unit
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 1(b)
+    lean: FusionChallenge.pulse_eq_chord
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 1(c)
+    lean: FusionChallenge.two_copy_example
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 2(a)
+    lean: FusionChallenge.donor_cover
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 2(b)
+    lean: FusionChallenge.two_shared
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 3(a)
+    lean: FusionChallenge.prune_eq
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 3(b)
+    lean: FusionChallenge.mask_weight
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 3(c)
+    lean: FusionChallenge.fusion_likelihood
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 4
+    lean: FusionChallenge.covariance_entry
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 5(a)
+    lean: FusionChallenge.weight_lipschitz
+    module: Fusion.Solution
+    status: proved
+  - source: Companion manuscript, Theorem 5(b)
+    lean: FusionChallenge.uniform_mesh_error
+    module: Fusion.Solution
+    status: proved

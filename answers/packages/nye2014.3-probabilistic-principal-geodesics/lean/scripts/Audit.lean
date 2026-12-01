@@ -1,0 +1,34 @@
+import PrincipalLikelihood
+import PrincipalLikelihood.Solution
+
+#print axioms PrincipalLikelihood.signed_coordinate_difference
+#print axioms PrincipalLikelihood.signed_coordinate_square
+#print axioms PrincipalLikelihood.residual_pythagorean
+#print axioms PrincipalLikelihood.energy_signed_expansion
+#print axioms PrincipalLikelihood.sample_signed_sum
+#print axioms PrincipalLikelihood.sample_signed_square
+#print axioms PrincipalLikelihood.sample_energy_expansion
+#print axioms PrincipalLikelihood.exact_reduced_likelihood
+#print axioms PrincipalLikelihood.origin_anchored_pair_score
+#print axioms PrincipalLikelihood.origin_pair_order
+#print axioms PrincipalLikelihood.signed_orientation_swap
+#print axioms PrincipalLikelihood.energy_orientation_swap
+#print axioms PrincipalLikelihood.partition_factor
+#print axioms PrincipalLikelihood.weight_positive
+#print axioms PrincipalLikelihood.weight_lt_one
+#print axioms PrincipalLikelihood.weight_in_unit_interval
+#print axioms PrincipalLikelihood.information_variance_identity
+#print axioms PrincipalLikelihood.information_strictly_positive
+#print axioms PrincipalLikelihood.unique_location_from_monotonicity
+#print axioms PrincipalLikelihood.moment_map_sign
+#print axioms PrincipalLikelihood.location_radius_certificate
+#print axioms PrincipalLikelihood.product_likelihood_gain_identity
+#print axioms PrincipalLikelihood.gain_exchange_order
+#print axioms PrincipalLikelihood.rank_gain_increment
+#print axioms PrincipalLikelihood.factor_improvement_iff
+#print axioms PrincipalLikelihood.margin_preserves_pair
+#print axioms PrincipalLikelihood.nested_loglikelihood_scree
+#print axioms PrincipalLikelihood.optional_gain_nonnegative
+#print axioms PrincipalLikelihood.witness_moment_values
+#print axioms PrincipalLikelihood.witness_origin_top_pair
+#print axioms PrincipalLikelihood.witness_rate_separation
