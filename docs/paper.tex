@@ -1,0 +1,96 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cut}{\delta}\newcommand{\Sg}{\Sigma}
+\title{Orderly split bases through eleven taxa and a necessary four-block obstruction}
+\author{Research draft for \texttt{bordewich2020.17}}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+The order distance compares distance rankings at different taxa. We prove by certified finite enumeration that a maximum linearly independent split system is orderly precisely when it is circular for $6\le n\le11$, extending the published five-taxon case. At arbitrary size a noncircular orderly independent system must contain three cuts displaying the three pairings of the same four nonempty blocks. Their ordered sizes satisfy a product inequality. We give noncircular orderly independent examples of unbounded size without the maximality condition, and polynomial-bit certificates of non-orderliness. The classification for larger bases remains open.
+\end{abstract}
+\section{The question}
+On a set $X$ of $n$ taxa let $\delta_A(x,y)$ indicate that exactly one of $x,y$ belongs to $A$. A proper split $A\mid(X\setminus A)$ gives the same column for either choice of side. The columns are indexed by unordered pairs of distinct taxa. A maximum independent system $\Sigma$ is a basis of this $\binom n2$-dimensional real space. A system is circular if some cyclic order of the taxa makes each split side an interval. Let $K(\Sigma)$ be the nonnegative cone of its cut columns. For $D\in K(\Sigma)$, including pseudometrics with zero distances, put
+\[
+ P_{uv}=\{x:D(x,u)<D(x,v)\},\qquad
+ \Delta(D)=\sum_{u\ne v}\delta_{P_{uv}} .
+\]
+A constant cut contributes zero. The ordered pair sum includes both directions and retains ties, following \cite[Eq.~(1)]{ms}. A system is orderly if $\Delta(D)\in K(\Sigma)$ for every $D\in K(\Sigma)$.
+Moulton's Dagstuhl Problem~4 \cite[\S3.6, p.~140]{dag} asks whether maximum independent systems are orderly exactly when circular. The originating authors specify the intended range $n\ge5$, note the four-taxon exception, and ask about $n\ge6$ explicitly in the final section of their journal article \cite{ms}. Their Theorem~1 proves the circular direction, Proposition~2 settles $n=5$, and Theorem~3 proves the equivalence for maximum flat systems at every $n\ge5$. Flatness is a genuine extra hypothesis.
+\section{Corner closures}
+For an incompatible pair of splits $S,T$, their four intersections form nonempty blocks $A,B,C,D$ (the corners). Write $V$ for the third two-versus-two bipartition of these blocks. In equations we identify each corner with its split against the other three. On these blocks one has
+\begin{equation}\label{circuit}
+\delta_A+\delta_B+\delta_C+\delta_D=\delta_S+\delta_T+\delta_V .
+\end{equation}
+Both sides have value two between different blocks and zero within any block. Call a system corner-closed if it includes all four corner splits of each incompatible pair. Call the three two-versus-two splits on a common four-block partition a crossing triple.
+\begin{lemma}\label{icc}
+Every corner-closed independent split system is circular.
+\end{lemma}
+\begin{proof}
+Adjoin the trivial splits and take both sides, with the empty and full set added if required by convention. This family is symmetric and closed under intersection and union of crossing pairs. Adjoining trivial sides preserves this property because they cannot cross anything. By the symmetric crossing-family decomposition \cite[Theorem~3]{bhr}, the quotient at each node of a single unrooted tree is prime, circular, or complete. The incident branches partition the leaf set. At a complete node any union of branches is available, at a circular node precisely the consecutive unions are available, and prime nodes supply only trivial quotient splits.
+
+A complete node of degree at least four would permit a partition of its branches into four nonempty groups. All three two-versus-two splits are nontrivial on the full taxon set, so belonged to the original system. Corner closure for two of them gives the four group splits in the original system as well. Equation~\eqref{circuit} contradicts independence. Complete nodes of degree three have all sets consecutive. Choose the prescribed rotation at each circular node and arbitrary rotations at other nodes. The resulting plane tree induces one cyclic order of leaves in which every tree-edge split and every allowed consecutive union of incident branches is a cyclic interval. This includes the original system.
+\end{proof}
+\begin{theorem}\label{struct}
+An orderly independent split system is circular if and only if it contains no crossing triple. In every crossing triple of such a system the block sizes $a\le b\le c\le d$ satisfy $ad\le bc$.
+\end{theorem}
+\begin{proof}
+Circularity excludes the three pairings on four representatives. For the converse apply Moulton and Spillner's Lemma~5 \cite{ms} ($n\ge4$). For any two incompatible splits an orderly independent system must either contain all four corners, or contain the third pairing. In the latter alternative, whenever one product of opposite corner sizes is strictly larger than the other, both corners on the larger diagonal must also be present. Thus in the absence of a crossing triple all pairs are corner-closed; apply Lemma~\ref{icc}. For fewer than four taxa every system is circular.
+
+If a crossing triple is present, at least one of the four corners is missing by \eqref{circuit}. Apply the published closure condition to each of the three pairs in the triple. In each comparison the missing corner cannot lie on the strictly larger diagonal. If $ad>bc$, the pairs of blocks with sizes $(a,d)$, $(b,d)$ and $(c,d)$ each strictly outweigh their complementary pair. All four corners would therefore be forced, a contradiction.
+\end{proof}
+The theorem gives a polynomial screening condition for any proposed noncircular orderly basis. For example a basis consisting entirely of trivial and two-taxon-side splits cannot be orderly for $n\ge6$: two incompatible two-taxon sides have block sizes $(1,1,1,n-3)$, while every maximum circular system at $n\ge6$ includes a split with both sides of size at least three.
+\section{Excluding small counterexamples}
+\begin{theorem}\label{bounded}
+For $5\le n\le11$ a maximum independent system is orderly exactly when circular.
+\end{theorem}
+\begin{proof}
+We give the full constraints of a reproducible computer-assisted proof. Suppose a maximum independent system is orderly and noncircular. By \cite[Theorem~3]{ms} it is nonflat. The maximum-flat characterization \cite[Theorem~15]{flat}, also used in the proof of \cite[Proposition~1]{ms}, implies that some quartet has a number of proper restricted split types different from six. Here a proper restricted split has two nonempty parts and can have a singleton part. On each quartet the restriction of the cut columns spans the six-dimensional space of pair coordinates, since the unrestricted columns span the entire space. Thus each quartet realizes at least six of the seven proper quartet splits, and some quartet realizes all seven. Relabel the latter as $0,1,2,3$.
+
+Give each proper split a Boolean variable, using the nonempty side omitting taxon $n-1$ as its binary mask. Impose the following constraints.
+\begin{enumerate}
+\item Exactly $\binom n2$ variables are true.
+\item For each incompatible pair $s,t$, let $v$ be the third pairing, and compare the products of opposite corner sizes. Conditional on $s,t$, require each corner on the strictly larger diagonal; for each remaining corner $h$ require $h\lor v$. In a tie use $h\lor v$ for every corner. These clauses are exactly the published necessary closedness condition.
+\item Forbid all seven splits in \eqref{circuit} for each incompatible pair.
+\item On every quartet, for any two distinct proper restriction types enforce the disjunction of all variables realizing either type. For the designated quartet, enforce the disjunction realizing each individual proper type.
+\end{enumerate}
+Every putative counterexample satisfies all these clauses. Clause~1 is encoded with a binary tree of unary counters truncated at $k+1$, $k=\binom n2$. At a node the predicate at position $j$ means its subtree contains at least $j$ true leaves. For counts $i,j$ in the two children, the forward implication forces position $i+j$ at the parent, and upper bounds $i,j$ force the negation of position $i+j+1$. True at parent position $k$ and false at $k+1$ establish the root condition. The source emits all these implications, including the boundary constants.
+
+The table reports the resulting CNFs. Glucose generated an unsatisfiability certificate in each case, independently verified by DRAT-trim \cite{drat} with only reverse unit propagation permitted. The accompanying source regenerates the formulas and certificates and invokes the checker. No numerical tolerances or sampled configurations enter this classification.
+\[
+\begin{array}{r|rrrrrrr}
+ n&5&6&7&8&9&10&11\\ \hline
+ \text{variables}&70&170&380&837&1788&3755&7873\\
+ \text{clauses}&568&2282&8853&34812&139517&566867&2317306
+\end{array}
+\]
+The contradiction proves the nontrivial direction. Maximum circular systems are orderly by \cite[Theorem~1]{ms}.
+\end{proof}
+\section{Weight certificates and independent systems}
+\begin{theorem}\label{witness}
+For any $m\ge1$-split system, failure of orderliness has a nonnegative integral witness whose individual weights are at most $m^{m/2}$. Orderliness of an explicitly listed system belongs to coNP.
+\end{theorem}
+\begin{proof}
+Take any failing weighting. Record all signs of the linear forms $D(x,u)-D(x,v)$; these forms have coefficients in $\{-1,0,1\}$. Keep zeros as equalities and impose the lower bound one on each signed nonzero form, along with nonnegative weights. A common scaling makes this system feasible. If all comparisons were zero then $\Delta=0$, so that case cannot fail. The nonempty polyhedron lies in a nonnegative orthant and contains no line, hence has a vertex. Choose $m$ independent tight rows. The entries of their matrix and right-hand side have absolute value at most one. By Cramer's rule and Hadamard's bound, multiplying the vertex by the absolute determinant yields nonnegative integer coordinates at most $m^{m/2}$. All comparisons and hence $\Delta$ are unchanged in sign. The witness has polynomial bit length. Compute the integer order distance and check its membership in the rational cut cone by polynomial-time linear programming. For a basis ordinary rational elimination suffices.
+\end{proof}
+\begin{theorem}\label{walsh}
+On $G=\mathbb F_2^h$, $h\ge2$, the $2^h-1$ nonconstant character cuts form an orderly independent noncircular system.
+\end{theorem}
+\begin{proof}
+Write $\chi_s(x)=(-1)^{s\cdot x}$. The cut of a nonzero $s$ on a pair $x,y$ is $(1-\chi_s(x+y))/2$. Fourier orthogonality on $G$, with normalized counting measure, gives independence by evaluating at $(0,y)$ and taking each nonconstant coefficient. The three characters $s,t,s+t$ for independent $s,t$ give the three pairings of four nonempty fibers, so the family is noncircular.
+
+Every input distance is translation invariant. Its order distance is translation invariant by reindexing all ordered pairs in the definition of $\Delta$. Every translation-invariant sum of nonnegative cuts has a nonnegative character-cut expansion: average each generating cut under translation. For a cut of indicator $f$, the averaged value at $(0,y)$ is
+\[
+ \mathbb E_x\,(f(x)-f(x+y))^2
+   =2\sum_{s\in G}\widehat f(s)^2(1-\chi_s(y)).
+\]
+This follows by expanding in the orthonormal character basis. Equation~(1) in \cite{ms} supplies the requisite nonnegative cut sum for $\Delta$. Thus the system is orderly. Its size is strictly less than $\binom{|G|}{2}$.
+\end{proof}
+For $n\ge12$ the argument does not exclude all closed bases containing a crossing triple of the permitted block sizes, or determine whether any is orderly.
+\begin{thebibliography}{8}\small
+\bibitem{dag} V. Moulton. Some open problems in phylogenetic split theory. In M. Bordewich et al., \emph{Algorithms and Complexity in Phylogenetics}, Dagstuhl Reports, p.~140. \href{https://doi.org/10.4230/DagRep.9.10.134}{DOI}.
+\bibitem{ms} V. Moulton and A. Spillner. Order distances and split systems. \emph{Order} 39 (2022), 291--308. \href{https://doi.org/10.1007/s11083-021-09579-y}{Journal version}.
+\bibitem{flat} M. Balvo\v ci\=ut\.e, D. Bryant and A. Spillner. When can splits be drawn in the plane? \emph{SIAM J. Discrete Math.} 31 (2017), 839--856. \href{https://doi.org/10.1137/15M1040852}{DOI}.
+\bibitem{bhr} B.-M. Bui-Xuan, M. Habib and M. Rao. Tree-representation of set families and applications to combinatorial decompositions. \emph{European J. Combin.} 33 (2012), 688--711. \href{https://doi.org/10.1016/j.ejc.2011.09.032}{DOI}.
+\bibitem{drat} N. Wetzler, M. J. H. Heule and W. A. Hunt, Jr. DRAT-trim: Efficient checking and trimming using expressive clausal proofs. SAT 2014. \href{https://github.com/marijnheule/drat-trim}{Checker source}.
+\end{thebibliography}\end{document}
