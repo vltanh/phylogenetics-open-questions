@@ -21,6 +21,19 @@ theorem root_obstruction (u v q w k : ℝ) (hu : 0 < u) (hv : 0 < v)
     apply (eq_div_iff (by positivity)).mpr; rw [hq,hw] at hls; linarith
   rw [hq,hw,kk]; field_simp; ring
 
+theorem spatial_root_score (x y z : Fin 2 → ℝ) (u v : ℝ) (hu : 0<u) (hv : 0<v)
+    (spatial : ∀ i, (y i-x i)/u + (y i-z i)/v = 0)
+    (timeLS : (∑ i, (y i-x i)^2) + (∑ i, (y i-z i)^2) = u+v) :
+    HasDerivAt (rootLoss u v (∑ i, (y i-x i)^2) (∑ i, (y i-z i)^2))
+      ((u+v)*(u-v)^2/(u*v*(u^2+v^2))) 0 := by
+  let k := ∑ i, ((y i-x i)/u)^2
+  apply root_obstruction _ _ _ _ k hu hv _ _ timeLS
+  · unfold k; rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro i _
+    field_simp [hu.ne']
+  · unfold k; rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro i _
+    have h : (y i-x i)/u = -(y i-z i)/v := by linarith [spatial i]
+    rw [h]; field_simp [hv.ne']
+
 theorem root_stationary_iff (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
     (u+v)*(u-v)^2/(u*v*(u^2+v^2))=0 ↔ u=v := by
   rw [div_eq_zero_iff]; constructor
@@ -246,6 +259,33 @@ theorem peak_ratio :
     have hz1 : 1 < z := by linarith [hmem.1]
     have h := pm hr hmem hz.1; rw [zero] at h
     rw [(valley_slope z hz1).deriv]; exact div_pos h (by positivity)
+
+theorem interior_peak :
+    ∃ r ∈ Set.Ioo (3:ℝ) 4, poly r=0 ∧
+      ∀ t s x y z w : ℝ, 0<t → s ∈ Set.Icc (3:ℝ) 4 →
+      ¬(s=r ∧ t=fitAge r ∧ x=innerX r ∧ y=0 ∧ z=rootX r ∧ w=0) →
+      likelihoodLoss (fitAge r) r (innerX r) 0 (rootX r) 0 <
+      likelihoodLoss t s x y z w := by
+  obtain ⟨r,hr,root,minimal⟩ := peak_ratio
+  have r1 : 1 < r := by linarith [hr.1]
+  have hrpos : 0 < fitAge r := by unfold fitAge K; have : 0 < 4*r-1 := by linarith; positivity
+  have L0 := ((profile_decomposition (fitAge r) r (innerX r) 0 (rootX r) 0 hrpos r1).2).2
+    ⟨rfl,rfl,rfl,rfl⟩
+  have a0 := ((scale_optimum (fitAge r) r hrpos r1).2).2 rfl
+  refine ⟨r,hr,root,?_⟩
+  intro t s x y z w ht hs ne
+  have s1 : 1 < s := by linarith [hs.1]
+  have p := scale_optimum t s ht s1
+  have q := profile_decomposition t s x y z w ht s1
+  rw [← L0, ← a0]
+  by_cases sr : s=r
+  · subst s
+    apply lt_of_le_of_ne (p.1.trans q.1)
+    intro eq
+    have ea : valley r = profile t r := le_antisymm p.1 (by rw [eq]; exact q.1)
+    have es : profile t r = likelihoodLoss t r x y z w := by linarith [p.1,q.1]
+    exact ne ⟨rfl,p.2.mp ea,q.2.mp es⟩
+  · exact (minimal s hs sr).trans_le (p.1.trans q.1)
 
 theorem leaves_peak (r : ℝ) (hr : 3 < r) : step r < r ∧ 3 < step r := by
   obtain ⟨h,hpos,hbd⟩ := step_factor r (by linarith)
