@@ -1,6 +1,6 @@
 import GorensteinGluing.Main
 
--- Run only after compilation; this file is not an executed audit record.
+-- Run from the Lean project after building it.
 #print axioms GorensteinGluing.degree_ray_sum
 #print axioms GorensteinGluing.generated_degree_zero
 #print axioms GorensteinGluing.generated_degree_one

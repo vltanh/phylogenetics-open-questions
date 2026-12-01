@@ -40,7 +40,7 @@ theorem eight_leaf_count :
 not assert that a geometric coordinate ring has this Hilbert series. -/
 theorem glued_numerator_not_symmetric : ¬SymmetricEight gluedNumerator := by
   intro h
-  have hc := h ⟨0, by omega⟩
-  norm_num [gluedNumerator] at hc
+  have hc : gluedNumerator.coeff 0 = gluedNumerator.coeff 8 := h ⟨0, by decide⟩
+  simp [gluedNumerator, Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_one] at hc
 
 end GorensteinGluing

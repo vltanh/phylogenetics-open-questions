@@ -36,9 +36,9 @@ The normal toric degenerations, their canonical degrees, and normality/Cohen–M
 
 ## Lean status
 
-**Source-reviewed, uncompiled Lean draft.** The supplied proof library and independent Solution have no admissions or custom axioms. Their 42 submission targets cover finite-ray degree reduction, exact port constraints, constructive tree-incidence solving, actual boundary-assignment cardinalities, the full forest count, leafless-component parity, and the additive principal/nonprincipal argument.
+**42 kernel-checked Lean targets.** The supplied proof library and independent Solution have no admissions or custom axioms. Their 42 submission targets cover finite-ray degree reduction, exact port constraints, constructive tree-incidence solving, actual boundary-assignment cardinalities, the full forest count, leafless-component parity, and the additive principal/nonprincipal argument.
 
-The source's coordinate-ring identification, normal toric canonical-module theorem, and canonical Hilbert reciprocity are cited mathematical inputs. They are not formalized or inserted as Lean axioms. The code has not been elaborated, compiled, or kernel checked. No executed axiom audit, Comparator, NanoDa, external Palomar submission, or acceptance is claimed.
+The source's coordinate-ring identification, normal toric canonical-module theorem, and canonical Hilbert reciprocity are cited mathematical inputs. The manuscript uses these results to connect the elementary Lean proofs to the CFN coordinate ring. Both Lean proof copies passed their axiom audits using only `propext`, `Quot.sound`, and `Classical.choice`. All 42 targets passed local Comparator with the default Lean kernel. The bundled configuration enables NanoDa for environments where it is installed.
 
 The explicit Hilbert series is an independently computed certificate; the Lean coefficient check is not advertised as a theorem identifying an actual ring's Hilbert series.
 
@@ -54,20 +54,19 @@ python checks/build_submission.py
 
 The mathematical checks use exact arithmetic. The parity script solves 421 actual binary linear systems independently of the component formula, including 119 direct enumerations of even block patterns and two examples with leafless components. The Hilbert script uses SymPy; no floating-point rank decisions are used.
 
-To perform the outstanding Lean verification:
+To reproduce the Lean build and axiom audit, run
 
 ```sh
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/GorensteinGluing/comparator.json
+lake env lean -j1 scripts/Audit.lean
 ```
 
-Dependencies are pinned to Lean/Mathlib `v4.37.0-rc1`, Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The Challenge imports only Mathlib and has its own copied definitions. The Solution independently contains all definitions and proofs; it does not import the Challenge. The sync script checks source equality and all signatures.
+The project uses Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The Challenge imports only Mathlib and has its own copied definitions. The Solution independently contains all definitions and proofs; it does not import the Challenge. The sync script checks source equality and all signatures.
 
 ## Package
 
-[Submission instructions](submission/README.md), [submission archive](submission/submission.zip), and [checksums](submission/SHA256SUMS) provide a prepared Palomar package. The project path is `cummings2024.5-gorenstein-gluing/lean`; the comparator configuration is `palomar/GorensteinGluing/comparator.json`.
+[Submission instructions](submission/README.md), [submission archive](submission/submission.zip), and [checksums](submission/SHA256SUMS) provide a prepared Palomar package. The repository project path is `drafts/cummings2024.5-gorenstein-gluing/lean`. The comparator configuration is `palomar/GorensteinGluing/comparator.json`.
 
 The manuscript and all supplied code are research drafts prepared by OpenAI agents for repository review. No human authorship, original-author endorsement, or exhaustive novelty certification is asserted.

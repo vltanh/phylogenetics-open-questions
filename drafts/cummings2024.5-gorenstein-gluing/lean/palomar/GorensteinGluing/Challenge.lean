@@ -1,4 +1,12 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+import Mathlib.Algebra.Group.Hom.Basic
+import Mathlib.Algebra.Group.Prod
+import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fintype.Sets
+import Mathlib.Data.ZMod.Defs
 
 /-! Independent Challenge; definitions and theorem signatures copied exactly.
 The intentional holes here are the Palomar tasks, not the supplied proofs. -/
@@ -68,7 +76,7 @@ def PortRule (s t a b : Bool) : Prop :=
   else a = true ∧ b = false
 
 /-- The degree-eight numerator of the actual seven-leaf counterexample. -/
-def gluedNumerator : Polynomial ℤ :=
+noncomputable def gluedNumerator : Polynomial ℤ :=
   1 + 49 * Polynomial.X + 675 * Polynomial.X ^ 2 +
   3475 * Polynomial.X ^ 3 + 7630 * Polynomial.X ^ 4 +
   7534 * Polynomial.X ^ 5 + 3310 * Polynomial.X ^ 6 +
@@ -200,8 +208,6 @@ is an actual tree representation, not a hypothesis about an incidence rank.
 The new vertex and edge get index zero; old indices are shifted by `Fin.succ`.
 All maps and the inverse solution are explicit.  The intermediate arguments
 hold over every additive commutative group; the counting statements use ZMod 2.
-
-Source-reviewed draft. Lean compilation and kernel checking have not run.
 -/
 
 namespace GorensteinGluingChallenge
@@ -277,6 +283,17 @@ def BoundarySolutions {n m : ℕ} (T : LeafTree n)
 /-- The sole compatibility condition on free ports. -/
 def FreeParity {n m : ℕ} (bias : Fin (n + 1) → A) :=
   { y : Fin m → A // (∑ j, y j) = ∑ v, bias v }
+
+instance boundarySolutionsFintype [Fintype A] [DecidableEq A] {n m : ℕ} (T : LeafTree n)
+    (attachment : Fin m → Fin (n + 1)) (bias : Fin (n + 1) → A) :
+    Fintype (BoundarySolutions T attachment bias) := by
+  unfold BoundarySolutions
+  infer_instance
+
+instance freeParityFintype [Fintype A] [DecidableEq A] {n m : ℕ}
+    (bias : Fin (n + 1) → A) : Fintype (FreeParity (m := m) bias) := by
+  unfold FreeParity
+  infer_instance
 
 /-- Sum conservation is necessary for a boundary assignment. -/
 theorem boundary_sum {n m : ℕ} (T : LeafTree n)

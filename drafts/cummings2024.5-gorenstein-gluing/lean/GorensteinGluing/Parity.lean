@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fintype.Sets
+import Mathlib.Data.ZMod.Defs
 
 /-!
 # Boundary parity on arbitrary finite trees
@@ -8,8 +12,6 @@ is an actual tree representation, not a hypothesis about an incidence rank.
 The new vertex and edge get index zero; old indices are shifted by `Fin.succ`.
 All maps and the inverse solution are explicit.  The intermediate arguments
 hold over every additive commutative group; the counting statements use ZMod 2.
-
-Source-reviewed draft. Lean compilation and kernel checking have not run.
 -/
 
 namespace GorensteinGluing
@@ -56,10 +58,13 @@ def treeSolve {n : ℕ} (T : LeafTree n) :
 /-- Every incidence vector sums to zero, over an arbitrary additive group. -/
 theorem treeIncidence_sum {n : ℕ} (T : LeafTree n) (x : Fin n → A) :
     (∑ v : Fin (n + 1), treeIncidence T x v) = 0 := by
-  induction T generalizing x with
+  induction T with
   | root => simp [treeIncidence]
   | @attach n U p ih =>
-      simp [treeIncidence, Fin.sum_univ_succ, Finset.sum_sub_distrib, ih]
+      rw [Fin.sum_univ_succ]
+      change x 0 + (∑ v : Fin (n + 1),
+        (treeIncidence U (Fin.tail x) v - vertexLoad p (x 0) v)) = 0
+      rw [Finset.sum_sub_distrib, ih, sum_vertexLoad, zero_sub, add_neg_cancel]
 
 /-- The incidence map of an actual tree is injective. -/
 theorem treeIncidence_injective {n : ℕ} (T : LeafTree n) :
@@ -79,7 +84,7 @@ theorem treeIncidence_injective {n : ℕ} (T : LeafTree n) :
         change treeIncidence U (Fin.tail x) v - vertexLoad p (x 0) v =
           treeIncidence U (Fin.tail y) v - vertexLoad p (y 0) v at hv
         rw [hzero] at hv
-        exact sub_right_cancel hv
+        simpa only [sub_add_cancel] using congrArg (· + vertexLoad p (y 0) v) hv
       have heq : Fin.tail x = Fin.tail y := ih htail
       funext i
       refine Fin.cases hzero (fun j => ?_) i
@@ -89,11 +94,15 @@ theorem treeIncidence_injective {n : ℕ} (T : LeafTree n) :
 theorem treeIncidence_solve {n : ℕ} (T : LeafTree n) (b : Fin (n + 1) → A)
     (hb : (∑ v, b v) = 0) :
     treeIncidence T (treeSolve T b) = b := by
-  induction T generalizing b with
+  induction T with
   | root =>
       funext v
       have hzero : b 0 = 0 := by simpa using hb
-      have hv : v = 0 := Subsingleton.elim _ _
+      have hv : v = 0 := by
+        apply Fin.ext
+        have hvLt := v.isLt
+        change v.val = 0
+        omega
       subst v
       simpa [treeIncidence, treeSolve] using hzero.symm
   | @attach n U p ih =>
@@ -143,6 +152,17 @@ def BoundarySolutions {n m : ℕ} (T : LeafTree n)
 /-- The sole compatibility condition on free ports. -/
 def FreeParity {n m : ℕ} (bias : Fin (n + 1) → A) :=
   { y : Fin m → A // (∑ j, y j) = ∑ v, bias v }
+
+instance boundarySolutionsFintype [Fintype A] [DecidableEq A] {n m : ℕ} (T : LeafTree n)
+    (attachment : Fin m → Fin (n + 1)) (bias : Fin (n + 1) → A) :
+    Fintype (BoundarySolutions T attachment bias) := by
+  unfold BoundarySolutions
+  infer_instance
+
+instance freeParityFintype [Fintype A] [DecidableEq A] {n m : ℕ}
+    (bias : Fin (n + 1) → A) : Fintype (FreeParity (m := m) bias) := by
+  unfold FreeParity
+  infer_instance
 
 /-- Sum conservation is necessary for a boundary assignment. -/
 theorem boundary_sum {n m : ℕ} (T : LeafTree n)
@@ -233,13 +253,13 @@ theorem boundary_card_zero {n : ℕ} (T : LeafTree n)
   classical
   rw [Fintype.card_congr (boundaryEquiv T attachment bias)]
   by_cases h : (∑ v, bias v) = 0
-  · rw [if_pos h]
-    letI : Unique (FreeParity (m := 0) bias) := {
+  · rw [ite_eq_left h]
+    let : Unique (FreeParity (m := 0) bias) := {
       default := ⟨fun i => Fin.elim0 i, by simpa using h.symm⟩
       uniq := fun y => Subtype.ext (funext (fun i => Fin.elim0 i))
     }
     exact Fintype.card_unique
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     apply Fintype.card_eq_zero_iff.mpr
     refine ⟨fun y => h ?_⟩
     simpa using y.property.symm
@@ -299,7 +319,7 @@ theorem sum_fixedBoundaryBias {n m : ℕ} (attachment : Fin m → Fin (n + 1))
   rw [Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro j _
-  cases special j <;> norm_num
+  cases special j <;> simp
 
 /-- An even ordinary boundary count supplies the zero-sum compatibility condition. -/
 theorem fixed_bias_zero_of_even {n m : ℕ} (attachment : Fin m → Fin (n + 1))
@@ -309,7 +329,8 @@ theorem fixed_bias_zero_of_even {n m : ℕ} (attachment : Fin m → Fin (n + 1))
   have heq : ordinaryBoundaryCount special = 2 * (ordinaryBoundaryCount special / 2) := by
     omega
   rw [heq, Nat.cast_mul]
-  norm_num
+  have htwo : (2 : ZMod 2) = 0 := by decide
+  simp [htwo]
 
 /-- Zero-free-port components satisfy the compatibility condition for their
 actual prescribed bits. The hypotheses are port counts, not a rank or a
@@ -337,7 +358,7 @@ theorem leafless_boundary_card {n m : ℕ} (T : LeafTree n)
     Fintype.card (BoundarySolutions T (fun i : Fin 0 => Fin.elim0 i)
       (fixedBoundaryBias attachment special)) = 1 := by
   rw [boundary_card_zero]
-  rw [if_pos (leafless_fixed_bias_zero attachment special four five pairedSpecial
+  rw [ite_eq_left (leafless_fixed_bias_zero attachment special four five pairedSpecial
     hports hspecial)]
 
 /-- One formula covering both empty and nonempty free-port sets. -/
@@ -360,14 +381,14 @@ theorem free_count_decomposition {c : ℕ} (f : Fin c → ℕ) :
     | empty => simp
     | @insert i s his ih =>
         by_cases hi : 0 < f i
-        · simp only [Finset.sum_insert his, Finset.filter_insert, if_pos hi]
+        · simp only [Finset.sum_insert his, Finset.filter_insert, ite_eq_left hi]
           have hnot : i ∉ s.filter (fun j => 0 < f j) := by
             intro h
             exact his (Finset.mem_filter.mp h).1
-          rw [Finset.card_insert_of_not_mem hnot]
+          rw [Finset.card_insert_of_notMem hnot]
           omega
         · have hz : f i = 0 := by omega
-          simpa [his, hz] using ih
+          simpa [his, Finset.filter_insert, hi, hz] using ih
   simpa using hs Finset.univ
 
 /-- Product of the actual solution spaces of all components. Empty-free-port

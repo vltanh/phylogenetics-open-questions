@@ -16,7 +16,7 @@ theorem matched_shift_principal (d : Bigrading M) (e : Bigrading N)
     refine ⟨(x, y), ?_, rfl⟩
     rcases hc with ⟨hc0, hc1⟩
     simp only [map_add] at hc0 hc1
-    constructor <;> omega
+    constructor <;> dsimp <;> omega
 
 /-- The mismatch (3,3) versus (2,4) forces codegree at least seven. -/
 theorem mismatch_lower (d : Bigrading M) (e : Bigrading N)

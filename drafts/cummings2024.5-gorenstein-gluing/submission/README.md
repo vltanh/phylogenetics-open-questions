@@ -2,15 +2,15 @@
 
 **Question:** `cummings2024.5`.
 **Mathematical status:** Claimed; negative answer with an arbitrary-size small-sunlet gluing characterization.
-**Formal status:** Source-reviewed, uncompiled Lean draft.
+**Formal status:** 42 kernel-checked Lean targets.
 
 This directory contains a deterministic archive and checksums. Preparation is complete; nothing has been submitted to an external service.
 
 ## Coordinates
 
 - Repository: `vltanh/phylogenetics-open-questions`.
-- Branch: `research/invariants-cummings2024-5-20261129`.
-- Project directory: `cummings2024.5-gorenstein-gluing/lean`.
+- Original pull request: [#337](https://github.com/vltanh/phylogenetics-open-questions/pull/337).
+- Project directory in the repository: `drafts/cummings2024.5-gorenstein-gluing/lean`.
 - Challenge module: `GorensteinGluing.Challenge`.
 - Solution module: `GorensteinGluing.Solution`.
 - Comparator config: `palomar/GorensteinGluing/comparator.json`.
@@ -18,17 +18,17 @@ This directory contains a deterministic archive and checksums. Preparation is co
 - Number of comparison targets: 42.
 - Lean/Mathlib: `v4.37.0-rc1`; exact revisions are in `lake-manifest.json`.
 
-## Outstanding formal gate
+## Lean verification
 
 ```sh
-cd cummings2024.5-gorenstein-gluing/lean
+cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/GorensteinGluing/comparator.json
+lake env lean -j1 scripts/Audit.lean
+lake comparator --config=palomar/GorensteinGluing/comparator.json
 ```
 
-Comparator/NanoDa and the runtime axiom audit have not been run. The theorem statements and proof sources were reviewed; they are not reported as kernel verified. The cited geometry-to-semigroup and duality identifications are explicit external mathematical inputs, as documented in the manuscript and `docs/FORMAL_SCOPE.md`.
+The pinned build, both axiom audits, and local Comparator passed. Local Comparator used the default Lean kernel with NanoDa disabled. The shipped configuration enables NanoDa. The manuscript and `docs/FORMAL_SCOPE.md` identify the published algebraic results used to connect the Lean arguments to the coordinate rings.
 
 ## Rebuild and integrity
 

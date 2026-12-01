@@ -10,7 +10,7 @@ theorem degree_ray_sum (d : M →+ ℕ) (ray : P → M)
     d (ps.map ray).sum = ps.length := by
   induction ps with
   | nil => simp
-  | cons p ps ih => simp [hray, ih]
+  | cons p ps ih => simp [hray, ih, Nat.add_comm]
 
 /-- There are no nonzero generated semigroup elements of degree zero. -/
 theorem generated_degree_zero (d : M →+ ℕ) (ray : P → M)
@@ -73,7 +73,7 @@ theorem translated_ray_injective [IsLeftCancelAdd M] (ray : P → M)
 theorem port_rule_iff (s t a b : Bool) :
     PortCompatible s t a b ↔ PortRule s t a b := by
   cases s <;> cases t <;> cases a <;> cases b <;>
-    decide
+    simp [PortCompatible, PortRule, canonicalOne]
 
 /-- Degree-six canonical shifts match exactly at ports of the same kind. -/
 theorem canonical_port_match_iff (s t : Bool) :

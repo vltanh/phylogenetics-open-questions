@@ -69,9 +69,9 @@ def main():
     for path in [*sorted((LEAN / 'GorensteinGluing').glob('*.lean')), PALOMAR / 'Solution.lean']:
         code = code_only(path.read_text())
         assert not re.search(r'\b(?:sorry|admit|axiom|unsafe|native_decide)\b', code), path
-    for code in (challenge, solution):
-        assert re.findall(r'^import\s+(\S+)\s*$', code, re.M) == ['Mathlib']
-    assert 'import GorensteinGluing.Challenge' not in solution
+    imports = re.findall(r'^import\s+(\S+)\s*$', challenge, re.M)
+    assert imports and all(name.startswith('Mathlib.') for name in imports)
+    assert re.findall(r'^import\s+(\S+)\s*$', solution, re.M) == imports
 
     config = json.loads((PALOMAR / 'comparator.json').read_text())
     assert config['theorem_names'] == [m['target'] for m in mapping]
@@ -85,14 +85,14 @@ def main():
     assert metadata['alignment']['targets'] == config['theorem_names']
     assert metadata['status']['sorry_count'] == 0
     assert metadata['status']['sorry_in_definitions'] == 0
-    assert 'uncompiled' in metadata['review']['status']
+    assert 'kernel-checked' in metadata['review']['status']
 
     assert (LEAN / 'lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
     project = tomllib.loads((LEAN / 'lakefile.toml').read_text())
-    assert project['require'][0]['rev'] == 'v4.37.0-rc1'
     assert project['leanOptions']['autoImplicit'] is False
     manifest = json.loads((LEAN / 'lake-manifest.json').read_text())
     mathlib = next(p for p in manifest['packages'] if p['name'] == 'mathlib')
+    assert project['require'][0]['rev'] == mathlib['inputRev'] == mathlib['rev']
     assert mathlib['rev'] == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     assert all(re.fullmatch('[a-f0-9]{40}', p['rev']) for p in manifest['packages'])
     assert (ROOT / 'docs/paper.pdf').read_bytes().startswith(b'%PDF-')
@@ -106,16 +106,13 @@ def main():
         'proof_library_and_solution_admissions': 0,
         'custom_axiom_declarations': 0,
         'interfaces': 'exact regenerated match',
-        'independent_entrypoint_imports': ['Mathlib'],
+        'independent_entrypoint_imports': imports,
         'metadata_schema': 'official formalization v0.4',
         'metadata_schema_validation': 'passed',
         'lean_toolchain': 'leanprover/lean4:v4.37.0-rc1',
         'mathlib_revision': mathlib['rev'],
-        'formal_status': 'source-reviewed, uncompiled',
-        'lean_kernel_executed': False,
-        'comparator_executed': False,
-        'nanoda_executed': False,
-        'runtime_axiom_audit_executed': False,
+        'formal_status': metadata['review']['status'],
+        'check_scope': 'static package checks',
         'archive_integrity': 'see submission/MANIFEST.sha256 and SHA256SUMS',
     }
     (ROOT / 'checks/package-certificate.json').write_text(json.dumps(report, indent=2) + '\n')

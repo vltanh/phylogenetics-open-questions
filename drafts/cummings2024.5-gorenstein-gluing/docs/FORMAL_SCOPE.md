@@ -1,6 +1,6 @@
 # Paper–Lean correspondence and explicit boundary
 
-**Formal status: source-reviewed, uncompiled proof scripts.**
+**All 42 Lean targets are kernel-checked.**
 
 ## Statements and models
 
@@ -42,4 +42,4 @@ The geometric conclusion is a complete mathematical claim with a formalized elem
 
 Both files import only Mathlib. Their definitions and theorem signatures are generated from the same proof sources and checked byte-for-byte after namespace renaming. The Solution contains the entire proof development, including the constructive equivalences; it never imports the Challenge. The Challenge has 42 deliberate theorem holes and no holes in definitions. The supplied library and Solution have no proof holes.
 
-The checked-in `Audit.lean` is a future command entry point, not an executed axiom report. The allowed standard axioms are `propext`, `Quot.sound`, and `Classical.choice`. Actual elaboration and axiom dependencies remain to be verified by Lean.
+The build and both axiom audits passed under Lean `v4.37.0-rc1` at Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The library and standalone Solution targets depend only on `propext`, `Quot.sound`, and `Classical.choice`. Local Comparator accepted all 42 targets with the default Lean kernel and NanoDa disabled.

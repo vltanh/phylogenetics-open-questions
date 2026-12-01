@@ -1,5 +1,8 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+import Mathlib.Algebra.Group.Hom.Basic
 
+import Mathlib.Algebra.Group.Prod
+import Mathlib.Algebra.Polynomial.Coeff
 /-!
 Elementary definitions for the new part of the gluing argument.
 The published identifications of a normal semigroup's canonical module and
@@ -62,7 +65,7 @@ def PortRule (s t a b : Bool) : Prop :=
   else a = true ∧ b = false
 
 /-- The degree-eight numerator of the actual seven-leaf counterexample. -/
-def gluedNumerator : Polynomial ℤ :=
+noncomputable def gluedNumerator : Polynomial ℤ :=
   1 + 49 * Polynomial.X + 675 * Polynomial.X ^ 2 +
   3475 * Polynomial.X ^ 3 + 7630 * Polynomial.X ^ 4 +
   7534 * Polynomial.X ^ 5 + 3310 * Polynomial.X ^ 6 +
