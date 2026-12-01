@@ -1,6 +1,6 @@
 import StiefelRegression.Solution
 
--- Audit commands prepared; not executed.
+-- Target dependency report and enforced whole-library audit.
 #print axioms StiefelRegressionChallenge.alternating_switch
 #print axioms StiefelRegressionChallenge.circuit_iff_loopFree
 #print axioms StiefelRegressionChallenge.shifted_weight
@@ -28,3 +28,20 @@ import StiefelRegression.Solution
 #print axioms StiefelRegressionChallenge.finite_sample_completion
 #print axioms StiefelRegressionChallenge.sparse_regression_iff_finite
 #print axioms StiefelRegressionChallenge.sparse_regression_iff_indicator
+
+open Lean Elab Command
+
+elab "#auditStiefelRegression" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`StiefelRegression).isPrefixOf moduleName && moduleName != `StiefelRegression.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditStiefelRegression

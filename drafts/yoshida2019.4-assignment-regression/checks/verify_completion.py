@@ -92,7 +92,7 @@ def main():
         "exact_lp_edge_cases": 2,
         "complete_regression_fixture": result,
         "full_rank_fixture": full,
-        "verification": "All arithmetic is exact Fraction arithmetic. No Lean compilation.",
+        "verification": "All arithmetic is exact Fraction arithmetic. This Python check does not invoke Lean.",
     }
     (ROOT / "completion-results.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))

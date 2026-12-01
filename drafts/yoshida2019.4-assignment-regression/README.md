@@ -2,7 +2,7 @@
 
 **Question:** `yoshida2019.4` — Yoshida, Zhang, and Zhang (2019), best-fit Stiefel tropical linear spaces of arbitrary prescribed dimension under the **sum of tropical distances**.
 
-**Result status: Claimed.** The package gives an exact global construction for finite data and every prescribed rank, including presentations with `−∞` entries. The optimum is attained by a finite presentation, rational when the data are rational. The mathematical proof uses explicitly credited assignment and rational-LP background. The Lean scripts are **source-reviewed and uncompiled**; kernel verification and practical scalability remain open.
+**Result status: Claimed.** The package gives an exact global construction for finite data and every prescribed rank, including presentations with `−∞` entries. The optimum is attained by a finite presentation, rational when the data are rational. The mathematical proof uses explicitly credited assignment and rational-LP background. All **27 formal targets pass Lean and NanoDa kernel comparison**, and the pinned Lean project builds with only standard logical dependencies. The formal scope below keeps the classical background and paper-only consequences explicit. Practical scalability remains open.
 
 ## Result
 
@@ -18,7 +18,7 @@ The model introduces fitted points, certifies each through maximum-weight rectan
 
 Fixing the matching choices gives a rational LP. Exhaustive enumeration uses at most `(e! / (e-r)!)^(m e) ≤ e^(m e r)` branches, with a polynomial-size LP per branch. Standard LP theory then gives rational attainment and membership of the rational-budget decision problem in NP. **The polynomial model size is not a polynomial running-time bound.**
 
-Combined with the [companion Hitting Set reduction](https://github.com/vltanh/phylogenetics-open-questions/pull/180), NP membership yields **NP-completeness when rank is part of the input**, already for rank `r=e−1`. This cross-paper consequence depends on that separately reviewed, uncompiled reduction; fixed constant-rank complexity remains open.
+Combined with the [companion Hitting Set reduction](https://github.com/vltanh/phylogenetics-open-questions/pull/180), NP membership yields **NP-completeness when rank is part of the input**, already for rank `r=e−1`. This cross-paper consequence depends on that separate reduction, whose verification is outside this package; fixed constant-rank complexity remains open.
 
 The formulation addresses the original Stiefel sum-distance problem. An exact completion theorem proves that allowing sparse extended presentations cannot improve the optimum. Fitted generators are not restricted to observations.
 
@@ -42,7 +42,7 @@ The 2019 source asks for a general construction after treating a special exact h
 
 The loop-free initial-matroid characterization and Stiefel matching representation are classical. They are credited to [Fink–Rincón (2015)](https://doi.org/10.1016/j.jcta.2015.06.001) and reproved here to make the regression encoding reviewable. No novelty is claimed for Hungarian duality, finite LP enumeration, or standard rational-LP facts. The proposed new contribution is their explicit polynomial assignment-indicator application to arbitrary-rank Stiefel regression.
 
-The session excluded previously worked targets `lin2018.1`, `lin2018.2`, `lin2018.3`, `yoshida2019.1`, `yoshida2019.5`, `page2020.1`, and `comaneci2024.1`. The 2017 hyperplane-regression hardness direction takes priority in this batch, followed by this complementary exact model. No earlier PR for `yoshida2019.4` was found in the reviewed repository history.
+No same-question duplicate package was found in the repository catalogue. Published Gaussian-mixture asymptotics and worst-case hyperplane regression cover narrower settings; neither supplies this general sum-distance construction. See [integration review](docs/REVIEW.md).
 
 ## Proof and source fidelity
 
@@ -98,7 +98,7 @@ Scope includes all finite-data, rank-valid presentations over `R ∪ {−∞}`. 
 - `docs/paper.tex`, `docs/paper.pdf`: manuscript and rendered paper.
 - `lean/StiefelRegression/`: definitions and complete proof scripts.
 - `lean/palomar/StiefelRegression/`: independent Challenge, matching Solution, comparator, v0.4 metadata.
-- `lean/scripts/Audit.lean`: prepared axiom-audit commands.
+- `lean/scripts/Audit.lean`: target dependency reports and enforced whole-library axiom audit.
 - `lean/scripts/prepare_package.py`: deterministic source/metadata synchronization.
 - `checks/model.py`: general native-indicator exporter and small-instance exact-certificate solver.
 - `checks/complete.py`: uncapped, terminating exact rational reference algorithm, with no numerical optimizer or guessed presentation bound.
@@ -124,7 +124,7 @@ Scope includes all finite-data, rank-valid presentations over `R ∪ {−∞}`. 
 
 The regression fixture is `[(0,0,0),(0,4,0),(0,0,4)]`, rank two. Its exact optimum is **4**: 448 branches have optimum 4 and 1,280 have optimum 8. One optimal finite presentation has two identical rows `(-4,0,0)`. This validates the implementation; it is not a new claim about the source paper's already tractable special case or evidence of general scalability.
 
-**Lean was not compiled.** No kernel check, executable axiom audit, Comparator/NanoDa run, or Palomar submission was performed. Source audits do not replace elaboration.
+**Executed:** pinned Lean/Mathlib `v4.37.0-rc1` build; all 27 target axiom audits; an enforced whole-library audit of **115 declarations**; independent Challenge comparison with both Lean and NanoDa kernels. Library and Solution depend only on `propext`, `Classical.choice`, and `Quot.sound`. Palomar registry submission and independent human review are pending. See [integration review](docs/REVIEW.md) for scope and repairs.
 
 ## Reproduce
 
@@ -144,7 +144,7 @@ python checks/complete.py checks/complete-fixture.json --rank 1
 
 `checks/complete.py` provides the complete termination path. It enumerates minimal matching covers and, within each branch, every rational basic feasible solution after exact equality reduction and conversion to nonnegative variables with slack variables. All regression branches are feasible and their objectives are bounded below, so standard LP theory guarantees a basic feasible minimizer. The implementation has no branch cap or floating-point reconstruction. It is deliberately expensive and intended as a transparent reference algorithm. The paper's polynomial-work-per-branch bound instead uses a standard polynomial-time rational LP solver on the compact indicator branches.
 
-Prepared verification commands, **not run**:
+Reproduce the executed Lean checks:
 
 ```sh
 cd lean
@@ -158,11 +158,10 @@ The comparator must be installed in the verification environment. Only `propext`
 
 ## Remaining work
 
-1. Compile and repair elaboration issues, then run axiom and comparator checks.
-2. Obtain independent mathematical and novelty review of the encoding.
-3. Benchmark native indicators on general-rank data; no scalability claim is made here.
-4. Develop assignment-based branch-and-cut, smaller cover families, parameterized algorithms, or approximation guarantees.
-5. The mathematical domain is complete; independently review the bounded-box completion and its correspondence to literal sparse maximal minors.
+1. Obtain independent mathematical and novelty review of the encoding.
+2. Benchmark native indicators on general-rank data; no scalability claim is made here.
+3. Develop assignment-based branch-and-cut, smaller cover families, parameterized algorithms, or approximation guarantees.
+4. The mathematical domain is complete; independently review the bounded-box completion and its correspondence to literal sparse maximal minors.
 
 ## Sources
 

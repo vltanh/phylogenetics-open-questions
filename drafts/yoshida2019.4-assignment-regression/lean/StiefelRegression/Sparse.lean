@@ -55,23 +55,33 @@ theorem alternating_switch_supported (support : R → C → Prop)
       · exact g.injective (by simpa [hi, hk] using h)⟩
   refine ⟨f', g', ?_, ?_, ?_, ?_, ?_⟩
   · intro i
-    by_cases hi : S i <;> simp [f', hi, hf i, hg i]
+    change support i (if S i then g i else f i)
+    by_cases hi : S i <;> simp [hi, hf i, hg i]
   · intro i
-    by_cases hi : S i <;> simp [g', hi, hf i, hg i]
+    change support i (if S i then f i else g i)
+    by_cases hi : S i <;> simp [hi, hf i, hg i]
   · intro i
     by_cases hi : S i
     · rcases predecessor hi with heq | ⟨p, hp, heq⟩
       · left
-        simp [f', hi, heq]
+        change (if S i then g i else f i) = g i₀
+        simpa only [if_pos hi] using congrArg g heq
       · right
-        exact ⟨p, by simpa [f', hi] using heq⟩
-    · exact Or.inr ⟨i, by simp [f', hi]⟩
-  · exact ⟨i₀, by simp [f', hs₀]⟩
+        refine ⟨p, ?_⟩
+        change f p = (if S i then g i else f i)
+        simpa only [if_pos hi] using heq
+    · refine Or.inr ⟨i, ?_⟩
+      change f i = (if S i then g i else f i)
+      simp [hi]
+  · refine ⟨i₀, ?_⟩
+    change (if S i₀ then g i₀ else f i₀) = g i₀
+    simp [hs₀]
   · unfold weight
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i hi
-    by_cases hsi : S i <;> simp [f', g', hsi, add_comm]
+    change w i (if S i then g i else f i) + w i (if S i then f i else g i) = _
+    by_cases hsi : S i <;> simp [hsi, add_comm]
 
 theorem exists_sparseMaximum (support : R → C → Prop)
     (w : R → C → ℝ) (f₀ : Matching R C) (hf₀ : Supported support f₀) :
@@ -162,6 +172,7 @@ theorem completion_new_assignment_loses (support : R → C → Prop)
         Finset.sum_le_sum (fun i _ => upper_edge i)
       _ = N * (K + B) + (T - K) := by
         simp [Finset.sum_add_distrib, N]
+        ring
   have lower_edge (i : R) : -(K + B) ≤ W i (f₀ i) := by
     have ha := (abs_le.mp (hA i (f₀ i))).1
     have hyhi := (abs_le.mp (hy (f₀ i))).2
@@ -234,9 +245,10 @@ theorem le_matrixBound (A : R → C → ℝ) (i : R) (j : C) :
   classical
   calc
     |A i j| ≤ ∑ k : C, |A i k| :=
-      Finset.single_le_sum (fun k _ => abs_nonneg _) (Finset.mem_univ j)
-    _ ≤ matrixBound A :=
-      Finset.single_le_sum (fun k _ => Finset.sum_nonneg (fun l _ => abs_nonneg _))
+      Finset.single_le_sum (fun k _ => abs_nonneg (A i k)) (Finset.mem_univ j)
+    _ ≤ matrixBound A := by
+      unfold matrixBound
+      exact Finset.single_le_sum (fun k _ => Finset.sum_nonneg (fun l _ => abs_nonneg (A k l)))
         (Finset.mem_univ i)
 
 theorem pointsBound_nonneg (y : I → C → ℝ) : 0 ≤ pointsBound y :=

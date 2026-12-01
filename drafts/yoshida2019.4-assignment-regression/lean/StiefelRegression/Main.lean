@@ -75,7 +75,8 @@ theorem weak_duality (w : R → C → ℝ) (a : R → ℝ) (b : C → ℝ)
   calc
     weight w f ≤ ∑ i, (a i + b (f i)) := Finset.sum_le_sum (fun i _ => hd.2 i (f i))
     _ = (∑ i, a i) + ∑ i, b (f i) := Finset.sum_add_distrib
-    _ ≤ DualValue a b := add_le_add_left hsub _
+    _ ≤ DualValue a b := by
+      exact add_le_add_right hsub _
 
 /-- Soundness does not require an assignment-duality assumption. -/
 theorem dualCertificate_sound (w : R → C → ℝ)
@@ -207,8 +208,11 @@ theorem constant_row_loopFree [Nonempty (Matching R C)]
       by_cases heq : i = i₀
       · subst i
         simp [g, replaceColumn, hc]
-      · simp [g, replaceColumn, heq]
-    exact ⟨g, ⟨i₀, by simp [g, replaceColumn]⟩,
+      · change w i (if i = i₀ then j else f i) = w i (f i)
+        simp [heq]
+    exact ⟨g, ⟨i₀, by
+      change (if i₀ = i₀ then j else f i₀) = j
+      simp⟩,
       fun h => by rw [hweight]; exact hf h⟩
 
 /-- A row of a finite presentation is in the actual Stiefel space.  This

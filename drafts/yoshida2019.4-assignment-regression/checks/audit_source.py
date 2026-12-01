@@ -34,7 +34,9 @@ def signatures(s):
     s = clean(s)
     ans = {}
     for m in re.finditer(r"^theorem\s+([\w]+)\b", s, re.M):
-        ans[m.group(1)] = re.sub(r"\s+", " ", s[m.end():s.index(":=", m.end())]).strip()
+        body = re.search(r":=\s*by\b", s[m.end():])
+        assert body, m.group(1)
+        ans[m.group(1)] = re.sub(r"\s+", " ", s[m.end():m.end() + body.start()]).strip()
     return ans
 
 
@@ -56,7 +58,7 @@ def main():
     print(json.dumps({"targets": expected, "definitions": "identical library/Challenge",
                       "signatures": "identical library/Challenge/Solution",
                       "library_solution_holes": 0,
-                      "lean_compilation": "NOT RUN",
+                      "lean_compilation_by_this_check": "not performed (static check)",
                       "scope": "static source correspondence only"}, indent=2))
 
 

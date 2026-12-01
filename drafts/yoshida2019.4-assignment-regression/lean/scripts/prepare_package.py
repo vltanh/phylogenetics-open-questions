@@ -50,7 +50,9 @@ def main():
     for name, _, _ in TARGETS:
         match = re.search(r"^theorem " + name + r"\b", source, re.M)
         assert match, name
-        end = source.index(":=", match.end())
+        body = re.search(r":=\s*by\b", source[match.end():])
+        assert body, name
+        end = match.end() + body.start()
         signatures[name] = source[match.start():end].rstrip()
     definitions = (LEAN / "StiefelRegression/Defs.lean").read_text()
     challenge = definitions + "\nnamespace StiefelRegressionChallenge\nopen StiefelRegression\n"
@@ -59,7 +61,7 @@ def main():
     challenge += context
     solution += context
     for name, label, arguments in TARGETS:
-        comment = f"/-- {label}. Source-reviewed uncompiled draft. -/\n"
+        comment = f"/-- {label}. Kernel-checked target; background boundaries are documented in README. -/\n"
         challenge += comment + signatures[name] + " := by\n  sorry\n\n"
         solution += comment + signatures[name] + f" := by\n  exact StiefelRegression.{name} {arguments}\n\n"
     challenge += "end StiefelRegressionChallenge\n"
@@ -76,8 +78,10 @@ def main():
         "enable_nanoda": True,
     }, indent=2) + "\n")
     (LEAN / "scripts/Audit.lean").write_text(
-        "import StiefelRegression.Solution\n\n-- Audit commands prepared; not executed.\n"
+        "import StiefelRegression.Solution\n\n-- Target dependency report and enforced whole-library audit.\n"
         + "\n".join("#print axioms " + n for n in names) + "\n")
+    with (LEAN / "scripts/Audit.lean").open("a") as stream:
+        stream.write('\nopen Lean Elab Command\n\nelab "#auditStiefelRegression" : command => do\n  let env ← getEnv\n  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]\n  let mut count : Nat := 0\n  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do\n    if (`StiefelRegression).isPrefixOf moduleName && moduleName != `StiefelRegression.Challenge then\n      for declaration in data.constNames do\n        count := count + 1\n        let dependencies ← liftCoreM <| collectAxioms declaration\n        unless dependencies.all (allowed.contains ·) do\n          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"\n  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."\n\n#auditStiefelRegression\n')
     (LEAN / "lakefile.toml").write_text("""name = "StiefelRegression"
 version = "0.1.0"
 keywords = ["math"]
@@ -122,8 +126,8 @@ roots = ["StiefelRegression.Challenge", "StiefelRegression.Solution"]
         "sources": [
             {"title": "Assignment certificates for exact Stiefel tropical regression",
              "authors": ["The-Anh Vu-Le"], "type": "original-proof",
-             "location": "https://github.com/vltanh/phylogenetics-open-questions/tree/research/yoshida2019-4-assignment-regression-20261129/yoshida2019.4-assignment-regression",
-             "relationship": "other", "note": "Accompanying docs/paper.tex and paper.pdf. Result status: Claimed for the complete finite-data extended-presentation domain. Uncompiled proof draft; classical LP consequences and the nested-infimum argument have explicitly separate scope."},
+             "location": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/drafts/yoshida2019.4-assignment-regression",
+             "relationship": "other", "note": "Accompanying docs/paper.tex and paper.pdf. Result status: Claimed for the complete finite-data extended-presentation domain. Kernel-checked formal targets; classical LP consequences and the nested-infimum argument have explicitly separate scope."},
             {"title": "Tropical Principal Component Analysis and Its Application to Phylogenetics",
              "authors": ["Ruriko Yoshida", "Leon Zhang", "Xu Zhang"], "type": "article",
              "id": "doi:10.1007/s11538-018-0493-4",
@@ -144,7 +148,7 @@ roots = ["StiefelRegression.Challenge", "StiefelRegression.Solution"]
         ],
         "related_formalizations": [],
         "status": {
-            "scope": "Result status: Claimed for exact global prescribed-rank optimization over rank-valid finite or minus-infinity-entry presentations and finite observations. Source-reviewed, uncompiled Lean draft. Sparse and finite switching, expanded circuits, explicit completion preserving the entire bounded-box locus, and equality of sparse/finite fitted-point sublevels are unconditional. Indicator completeness has the identical AssignmentDuality hypothesis in paper and Lean. Literal-minor grouping, the nested-infimum comparison and finite Blue Rule are documented boundaries. Rational LP attainment, NP membership, basis-enumeration termination and bit complexity use cited standard LP facts and are not formal targets. Polynomial running time and scalability are not claimed.",
+            "scope": "Result status: Claimed for exact global prescribed-rank optimization over rank-valid finite or minus-infinity-entry presentations and finite observations. Lean build, target and whole-library axiom audits, and Comparator with Lean/NanoDa kernels passed. Sparse and finite switching, expanded circuits, explicit completion preserving the entire bounded-box locus, and equality of sparse/finite fitted-point sublevels are unconditional. Indicator completeness has the identical AssignmentDuality hypothesis in paper and Lean. Literal-minor grouping, the nested-infimum comparison and finite Blue Rule are documented boundaries. Rational LP attainment, NP membership, basis-enumeration termination and bit complexity use cited standard LP facts and are not formal targets. Polynomial running time and scalability are not claimed.",
             "sorry_count": 0, "sorry_in_definitions": 0,
             "axioms": ["propext", "Quot.sound", "Classical.choice"],
             "main_results": [
@@ -166,22 +170,22 @@ roots = ["StiefelRegression.Challenge", "StiefelRegression.Solution"]
         },
         "automation": {
             "methods": [{"method": "agent", "models": ["GPT-6 Astra Pro"], "framework": "OpenAI Codex",
-                         "tool_setup": "Parallel research agent wrote mathematical argument, Lean source draft, exact Python checker, native-indicator exporter, and paper. Coordinating agent reviewed source fidelity and core proofs.",
+                         "tool_setup": "Parallel research agent wrote mathematical argument, Lean source draft, exact Python checker, native-indicator exporter, and paper. Coordinating agent reviewed source fidelity and core proofs. Integration review repaired proof compatibility and theorem-header extraction, retained original definitions and library statements, then ran the pinned build, whole-library axiom audit and independent two-kernel Comparator.",
                          "cost": {"wall_time": "not tracked", "spend_usd": "not tracked", "hardware": "shared Linux environment"},
-                         "prompting_notes": "Prioritize unworked tropical geometry questions; one question per PR; draft paper, matching uncompiled Lean source, and Palomar package."}],
-            "notes": "No human line-by-line proof review; no Lean compilation, kernel audit, Comparator/NanoDa execution or Palomar submission. Standard-axiom list is a permitted/expected list pending executable audit.",
+                         "prompting_notes": "Prioritize unworked tropical geometry questions; one question per PR; draft paper, matching Lean source, and Palomar package."}],
+            "notes": "Lean v4.37.0-rc1 build and executable target/whole-library dependency audits passed. All 27 targets passed the independent Challenge Comparator with both Lean and NanoDa kernels. No human endorsement or Palomar registry submission is claimed.",
         },
         "fidelity": {
             "divergences": "No finite-presentation restriction remains: missing entries are explicit support data and one supported row-complete matching certifies rank validity. Finite and sparse InStiefel use exact assignment expansions of maximal-minor circuits, with grouping explained in the paper. Assignment duality remains explicit in conditional targets. The original nested-infimum comparison, LP attainment, bit bounds, NP membership and executable solver correctness are identified mathematical/background consequences rather than kernel-verified claims.",
         },
         "review": {
-            "status": "agent-reviewed-uncompiled", "reviewers": ["research agent", "coordinating agent"],
-            "notes": "Core proof and source conventions reviewed. Prior checks: 7,329 circuit comparisons, 300 shifted comparisons, 606 switches, 1,728 exactly replayed regression LP branches. Completion checks: 32,481 exact optimal-family comparisons, 64,962 independent sparse/finite circuit comparisons over 601 rank-valid supports. Uncapped pure-rational reference algorithm checked on rational rank-one and full-rank fixtures. No human or kernel review claimed.",
+            "status": "agent-reviewed-kernel-checked", "reviewers": ["research agent", "coordinating agent"],
+            "notes": "Core proof and source conventions reviewed. Prior checks: 7,329 circuit comparisons, 300 shifted comparisons, 606 switches, 1,728 exactly replayed regression LP branches. Completion checks: 32,481 exact optimal-family comparisons, 64,962 independent sparse/finite circuit comparisons over 601 rank-valid supports. Uncapped pure-rational reference algorithm checked on rational rank-one and full-rank fixtures. All 27 independent targets pass Lean and NanoDa comparison; the whole-library dependency audit permits only propext, Classical.choice and Quot.sound. No human review or registry submission claimed.",
         },
         "alignment": {
             "namespace": "StiefelRegressionChallenge",
             "statements": [{"source": label, "lean": "StiefelRegressionChallenge." + name,
-                            "module": "StiefelRegression.Solution", "status": "draft-uncompiled"}
+                            "module": "StiefelRegression.Solution", "status": "kernel-checked"}
                            for name, label, _ in TARGETS],
             "excluded_background": ["literal maximal-minor grouping as explained in paper Section 2",
                                     "published Blue Rule nearest-point attainment",

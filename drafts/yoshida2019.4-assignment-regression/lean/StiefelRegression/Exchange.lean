@@ -63,17 +63,25 @@ theorem alternating_switch (w : R → C → ℝ) (f g : Matching R C)
     by_cases hi : S i
     · rcases reach_predecessor f g hi with heq | ⟨p, hp, heq⟩
       · left
-        simp [f', hi, heq]
+        change (if S i then g i else f i) = g i₀
+        simpa only [if_pos hi] using congrArg g heq
       · right
-        exact ⟨p, by simpa [f', hi] using heq⟩
+        refine ⟨p, ?_⟩
+        change f p = (if S i then g i else f i)
+        simpa only [if_pos hi] using heq
     · right
-      exact ⟨i, by simp [f', hi]⟩
-  · exact ⟨i₀, by simp [f', hs₀]⟩
+      refine ⟨i, ?_⟩
+      change f i = (if S i then g i else f i)
+      simp [hi]
+  · refine ⟨i₀, ?_⟩
+    change (if S i₀ then g i₀ else f i₀) = g i₀
+    simp [hs₀]
   · unfold weight
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i hi
-    by_cases hsi : S i <;> simp [f', g', hsi, add_comm]
+    change w i (if S i then g i else f i) + w i (if S i then f i else g i) = _
+    by_cases hsi : S i <;> simp [hsi, add_comm]
 
 /-- Finite assignment maximizers exist; no LP theorem is used. -/
 theorem exists_maximum [Nonempty (Matching R C)] (w : R → C → ℝ) :
