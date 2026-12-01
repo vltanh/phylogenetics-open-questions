@@ -14,7 +14,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For independent observations of three gene-tree topologies, we consider the likelihood-ratio test of one specified multispecies-coalescent ray against the union of all three rays. We prove that its entire null upper-tail distribution is bounded by its distribution at the star, at every sample size. The result continues to hold for independent, nonidentically distributed observations whose two rival-category probabilities are each at most one third. Thus a single exact multinomial calculation calibrates the composite null uniformly, without estimating its internal branch length. We also provide the exact star-versus-resolutions likelihood-ratio test and an exact-rational implementation. The general domination theorem, the likelihood-profile monotonicity, and the resulting test guarantees have matching Lean proof drafts. Compilation and Palomar kernel validation have not been performed.
+For independent observations of three gene-tree topologies, we consider the likelihood-ratio test of one specified multispecies-coalescent ray against the union of all three rays. We prove that its entire null upper-tail distribution is bounded by its distribution at the star, at every sample size. The result continues to hold for independent, nonidentically distributed observations whose two rival-category probabilities are each at most one third. Thus a single exact multinomial calculation calibrates the composite null uniformly, without estimating its internal branch length. We also provide the exact star-versus-resolutions likelihood-ratio test and an exact-rational implementation. The general domination theorem, the likelihood-profile monotonicity, and the resulting test guarantees have corresponding proofs checked with the pinned Lean kernel.
 \end{abstract}
 
 \section{Question and statistical scope}
@@ -25,9 +25,9 @@ Mitchell, Allman and Rhodes \cite{mar} propose further tests between their trino
 \]
 and $T_3=R_0\cup R_1\cup R_2$, where the other rays permute coordinates. The common endpoint $u=(1/3,1/3,1/3)$ is the star. We include the outer endpoints of the rays; taking suprema over the original open endpoints gives the same likelihood scores. The standard coalescent interpretation is $p=1-2e^{-t}/3$. We take this established probability model as the statistical input, rather than formalizing the coalescent process.
 
-The source asks for a specified-ray test $R_i$ against $T_3\setminus R_i$ and a star test against $T_3\setminus\{u\}$. We answer the testing goal using exact finite distributions. We do not derive a new approximation from its Theorem 3.1. The main distinction is statistical: these are comparisons \emph{within} the tree model, whereas the source's principal goodness-of-fit tests compare $T_1$ or $T_3$ with the unrestricted simplex. The least-favorable assertion below does not apply to those goodness-of-fit tests.
+The source asks for a specified-ray test $R_i$ against $T_3\setminus R_i$ and a star test against $T_3\setminus\{u\}$. Section 8 suggests its Theorem 3.1 to approximate the laws. Here we compute the finite distributions exactly. Both comparisons use $T_3$ as the encompassing model. The source's principal goodness-of-fit tests use the unrestricted simplex.
 
-Earlier polytomy testing \cite{sm}, and the documented goodness-of-fit routines in MSCquartets \cite{msc}, supply related context. Neither source is claimed to be superseded. The present claimed contribution is the uniform finite-sample domination argument for this particular topology-comparison statistic and its unequal-rival extension. The literature search is not a proof of novelty.
+Sayyari and Mirarab \cite{sm} use a Pearson chi-square test for the equal-probabilities null in quartet counts. MSCquartets \cite{msc} implements such a star test as well as the $T_1$ and $T_3$ goodness-of-fit routines. Our contribution is the uniform finite-sample domination argument for the within-tree topology comparison, including the unequal-rival extension.
 
 \section{A finite stochastic-order argument}
 
@@ -74,7 +74,7 @@ For formal statements on arbitrary partial vectors we set $F_n(k)=F_n(n)$ for $k
 \begin{equation}\label{eq:score}
  S_0(x)=\max\left\{1,\frac{\max\{F_n(b),F_n(c)\}}{F_n(a)}\right\}.
 \end{equation}
-The usual log likelihood-ratio statistic is $2\log S_0$; working directly with $S_0$ avoids numerical logarithms and preserves every rejection region.
+The log likelihood-ratio statistic for the encompassing-model comparison is $2\log S_0$. Using $S_0$ preserves its rejection regions and avoids numerical logarithms.
 
 \begin{lemma}[Profile and score monotonicity]\label{lem:profile}
 The function $F_n$ is positive and nondecreasing. The function $S_0$ satisfies \eqref{eq:down}, as does every upper-threshold rejection indicator $\mathbf1\{S_0\ge z\}$.
@@ -102,6 +102,8 @@ Equality is attained by the star schedule. In particular, if the right side is a
 \begin{proof}
 Apply Theorem~\ref{thm:domination} to the indicator furnished by Lemma~\ref{lem:profile}, starting at $(0,0,0)$. For a homogeneous ray, $b_k=c_k=(1-p)/2\in[0,1/3]$. The star is itself admissible, so the upper bound is attained. Coordinate permutation leaves the argument unchanged.
 \end{proof}
+
+The bound can fail if category zero merely has the largest probability. With two observations, $(51/100,49/100,0)$ gives $S_0\ge9$ exactly when both observations are in the first rival category, with probability $(49/100)^2$. At the star, both rival categories together give probability $2/9<(49/100)^2$.
 
 \section{Exact evaluation and the star test}
 
@@ -138,7 +140,7 @@ On a finite set $A$, let $w(x)\ge0$ and $T(x)\in\mathbb R$. Write $q(t)=\sum_{T(
 If the selected set is empty there is nothing to show. Otherwise choose a selected point whose score is smallest. Every selected point lies in its upper tail, whose mass is at most $\alpha$ by selection. Nonnegative weights give the bound.
 \end{proof}
 
-The set of scores rejected by an inclusive-tail p-value is an upper set. Lemma~\ref{lem:tail} calibrates it under the star, and Theorem~\ref{thm:test} supplies uniform validity on the composite null. Rejecting some specified topologies gives a confidence set for the topology. Failure to reject the star does not prove that a biological hard polytomy occurred. Gene-tree estimation errors, fractional quartet weights, missingness that changes the category law, and dependence among genes need separate treatment unless the stated probability assumptions can be verified.
+The set of scores rejected by an inclusive-tail p-value is an upper set. Lemma~\ref{lem:tail} calibrates it under the star, and Theorem~\ref{thm:test} supplies uniform validity on the composite null. If the generating topology is resolved, the set of retained topologies includes it with probability at least $1-\alpha$. Failure to reject the star leaves both resolved and unresolved relationships possible. Gene-tree estimation errors, fractional quartet weights, missingness that changes the category law, and dependence among genes need separate treatment unless the stated probability assumptions can be verified.
 
 \section{Implementation and checks}
 
@@ -156,7 +158,7 @@ There are $(n+1)(n+2)/2$ count vectors. The program caches the $n+1$ profiles, e
 
 Independent exact-arithmetic checks cover 1,330 count vectors, 2,280 single-observation upgrades, 3,731 likelihood comparisons against a rational parameter grid, 400 entire-null-tail comparisons, 216 p-value calibration checks, and nine nonidentical-locus schedules. The alternative implementation builds laws by categorical convolution, independently of the multinomial-weight formula. These finite checks support implementation correctness; the uniform proof is the induction above.
 
-\section{Formal correspondence and remaining validation}
+\section{Formal correspondence and validation}
 
 The Lean development uses the displayed finite expectation recursion and the continuous likelihood supremum. Its new claims match the numbered statements here. The multinomial aggregation formula and the published closed-form MLE are classical background; the program evaluates these formulas, while the new probabilistic result is proved directly from the recursion.
 
@@ -174,7 +176,7 @@ Lemma 4 & \texttt{discrete\_tail\_valid}\\\bottomrule
 
 The standalone Palomar Challenge copies only the model definitions and states ten targets. The separate Solution imports the proof library and restates those targets identically. Source checks compare the definitions and signatures and detect proof holes or additional axiom declarations in the implementation. Deliberate Challenge placeholders are excluded. Lean and Mathlib are pinned to \texttt{v4.37.0-rc1}.
 
-\textbf{Validation status.} The mathematical argument and source statements have been reviewed, and exact computations have run. The Lean draft has not been compiled; kernel checking, axiom inference and Comparator/NanoDa execution remain to be done. The package is prepared for those checks, not certified as already accepted by Palomar. The work has not received independent human peer review. Broader goals include efficient large-sample tail computation, power comparisons, and valid treatment of dependent or estimated gene trees.
+Both pinned libraries build. The Lean axiom audit uses only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} for all ten targets. Lake Comparator accepted the Solution against the independent Challenge with the default Lean kernel. NanoDa was unavailable locally. Efficient large-sample tail computation, power comparisons, and dependent or estimated gene trees remain further work.
 
 \begin{thebibliography}{9}
 \bibitem{mar} J. D. Mitchell, E. S. Allman and J. A. Rhodes.
@@ -185,8 +187,8 @@ Hypothesis testing near singularities and boundaries.
 Testing for polytomies in phylogenetic species trees using quartet frequencies.
 \emph{Genes} 9 (2018), 132.
 \href{https://doi.org/10.3390/genes9030132}{doi:10.3390/genes9030132}.
-\bibitem{msc} MSCquartets authors. Version 2.0 reference documentation:
-\texttt{quartetTreeTest}. Accessed 29 November 2026.
-\url{https://search.r-project.org/CRAN/refmans/MSCquartets/html/quartetTreeTest.html}.
+\bibitem{msc} MSCquartets reference manual. \texttt{quartetTreeTest} and
+\texttt{quartetStarTest}.
+\href{https://cran.rstudio.org/web/packages/MSCquartets/refman/MSCquartets.html}{CRAN package documentation}.
 \end{thebibliography}
 \end{document}

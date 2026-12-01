@@ -160,8 +160,10 @@ theorem softLRT_down (n : ℕ) : Down (softLRT n) :=
 
 theorem rejectGE_monotone (t : ℝ) : Monotone (fun s : ℝ => if t ≤ s then (1 : ℝ) else 0) := by
   intro a b hab
-  split_ifs with h1 h2 h2
-  all_goals first | norm_num | linarith
+  change (if t ≤ a then (1 : ℝ) else 0) ≤ (if t ≤ b then 1 else 0)
+  by_cases ha : t ≤ a
+  · simp [ha, ha.trans hab]
+  · by_cases hb : t ≤ b <;> simp [ha, hb]
 
 theorem rejectGE_down (t : ℝ) {score : Counts → ℝ} (h : Down score) :
     Down (rejectGE t score) := by
