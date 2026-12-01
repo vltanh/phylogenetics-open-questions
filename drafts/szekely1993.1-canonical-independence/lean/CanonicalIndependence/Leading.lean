@@ -40,7 +40,7 @@ theorem independent_of_injective_leading_exponents (m : MonomialOrder σ)
   intro p hp
   by_contra hpn
   have hs : p.support.Nonempty := by
-    simpa only [Finset.nonempty_iff_ne_empty, support_eq_empty] using hpn
+    exact Finset.ne_empty_iff_nonempty.mp (fun h => hpn (support_eq_empty.mp h))
   obtain ⟨a, ha, hmax⟩ := p.support.exists_max_image (fun b => m.toSyn (E b)) hs
   have hmaxlt : ∀ b ∈ p.support, b ≠ a → E b ≺[m] E a := by
     intro b hb hba
@@ -68,7 +68,7 @@ theorem independent_of_injective_leading_exponents (m : MonomialOrder σ)
   have hane : p.coeff a ≠ 0 := mem_support_iff.mp ha
   apply hane
   rw [← hcoeff, hp]
-  exact coeff_zero _
+  rfl
 
 theorem two_family_independent (K : Type*) [CommRing K] :
     AlgebraicIndependent K (twoFamily K) := by
@@ -77,7 +77,7 @@ theorem two_family_independent (K : Type*) [CommRing K] :
   have hleft : (aeval g).comp (aeval (twoFamily K)) =
       AlgHom.id K (MvPolynomial Bool K) := by
     ext b
-    cases b <;> simp [twoFamily, g] <;> ring
+    cases b <;> simp [twoFamily, g]
   rw [algebraicIndependent_iff_injective_aeval]
   intro p q h
   have hh := congrArg (aeval g) h

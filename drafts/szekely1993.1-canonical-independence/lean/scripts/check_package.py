@@ -71,7 +71,7 @@ def main() -> None:
     assert mathlib["rev"] == "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
     assert (ROOT / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
     print(f"PASS: {len(expected)} matching targets; {len(sources)} admission-free library/Solution files; pinned dependencies.")
-    print("Static source inspection only: Lean, Comparator, NanoDa, and axiom audit were not run.")
+    print("Static source checks passed. Run Lake and Comparator for proof verification.")
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ theorem inverse_fourier_on_generator (K : Type*) [Field K]
     (hN : (Fintype.card (Option ι) : K) ≠ 0) (i : Option ι) :
     aeval (inverseFourier K H) (fourier K H i) = X i := by
   classical
-  simp only [fourier, map_sum, map_mul, aeval_C, aeval_X, inverseFourier]
+  simp only [fourier, map_sum, map_mul, aeval_C, MvPolynomial.algebraMap_eq, aeval_X, inverseFourier]
   calc
     _ = ∑ k, C ((Fintype.card (Option ι) : K)⁻¹ *
         (∑ j, (H.entry i j : K) * (H.entry k j : K))) * X k := by
@@ -33,14 +33,18 @@ theorem inverse_fourier_on_generator (K : Type*) [Field K]
       ring
     _ = X i := by
       simp only [orthogonal_cast]
-      simp [hN]
+      rw [Finset.sum_eq_single i]
+      · simp only [↓reduceIte, inv_mul_cancel₀ hN, map_one, one_mul]
+      · intro k _ hk
+        simp [Ne.symm hk]
+      · simp
 
 theorem fourier_substitution_injective (K : Type*) [Field K]
     (hN : (Fintype.card (Option ι) : K) ≠ 0) :
-    Function.Injective (aeval (fourier K H)) := by
+    Function.Injective (aeval (fourier K H) : MvPolynomial (Option ι) K → MvPolynomial (Option ι) K) := by
   have hleft : (aeval (inverseFourier K H)).comp (aeval (fourier K H)) =
       AlgHom.id K (MvPolynomial (Option ι) K) := by
-    ext i
+    ext1 i
     simp only [AlgHom.comp_apply, aeval_X, AlgHom.id_apply]
     exact inverse_fourier_on_generator H K hN i
   intro p q hpq
@@ -51,7 +55,8 @@ theorem pattern_coordinates_independent (K : Type*) [Field K]
     (horder : Fintype.card (Option ι) ≠ 2)
     (hN : (Fintype.card (Option ι) : K) ≠ 0) :
     AlgebraicIndependent K (inPatternCoordinates K H) := by
-  simpa [inPatternCoordinates, Function.comp_def] using
+  change AlgebraicIndependent K (fun i => aeval (fourier K H) (canonical K H i))
+  simpa [Function.comp_def] using
     (canonical_independent (K := K) H horder).map'
       (f := aeval (fourier K H)) (fourier_substitution_injective H K hN)
 

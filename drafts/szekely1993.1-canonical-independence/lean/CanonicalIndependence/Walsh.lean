@@ -34,10 +34,10 @@ theorem walsh_orthogonal (d : ℕ) (r t : Word d) :
   have hfactor : ∑ s : Word d, walsh d r s * walsh d t s =
       ∏ k : Fin d, ∑ b : Bool, f k b := by
     simp only [walsh, ← Finset.prod_mul_distrib]
-    simpa [f] using
+    simpa only [Fintype.piFinset_univ, f] using
       (Finset.sum_prod_piFinset (Finset.univ : Finset Bool) f)
   have hbit (k : Fin d) : ∑ b : Bool, f k b = if r k = t k then 2 else 0 := by
-    cases r k <;> cases t k <;> norm_num [f, Fintype.sum_bool]
+    cases hr : r k <;> cases ht : t k <;> norm_num [f, hr, ht, Fintype.sum_bool]
   rw [hfactor]
   simp only [hbit]
   by_cases h : r = t
@@ -65,27 +65,39 @@ def walshHadamard (d : ℕ) : NormalizedHadamard (NonzeroWord d) where
     have h := walsh_orthogonal d (wordEquiv d i) (wordEquiv d j)
     have hs : (∑ k : Option (NonzeroWord d), walshEntry d i k * walshEntry d j k) =
         ∑ k : Word d, walsh d (wordEquiv d i) k * walsh d (wordEquiv d j) k := by
-      exact (wordEquiv d).sum_comp _
+      exact (wordEquiv d).sum_comp (fun k : Word d =>
+        walsh d (wordEquiv d i) k * walsh d (wordEquiv d j) k)
     rw [hs, h, walsh_order]
     simp
 
 lemma walsh_order_ne_two (d : ℕ) (hd : 2 ≤ d) :
     Fintype.card (Option (NonzeroWord d)) ≠ 2 := by
   rw [walsh_order]
-  have h4 : 4 ≤ 2 ^ d := Nat.pow_le_pow_right (by decide) hd
+  have h4 : 4 ≤ 2 ^ d := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hd
   omega
 
-/-- Every canonical binomial, not merely one tree's selected subset, is independent. -/
+private theorem walshCanonical_eq (K : Type*) [CommRing K] (d : ℕ) :
+    walshCanonical K d = canonical K (walshHadamard d) := by
+  funext i
+  cases i <;> rfl
+
+private theorem walshPatternCoordinates_eq (K : Type*) [CommRing K] (d : ℕ) :
+    walshPatternCoordinates K d = inPatternCoordinates K (walshHadamard d) := by
+  funext i
+  rw [walshPatternCoordinates, walshCanonical_eq]
+  rfl
+
+/-- Independence holds for the whole canonical family. -/
 theorem walsh_canonical_independent (K : Type*) [CommRing K] [Nontrivial K]
     (d : ℕ) (hd : 2 ≤ d) : AlgebraicIndependent K (walshCanonical K d) := by
-  change AlgebraicIndependent K (canonical K (walshHadamard d))
+  rw [walshCanonical_eq]
   exact canonical_independent (walshHadamard d) (walsh_order_ne_two d hd)
 
 /-- The original conjecture in site-pattern variables, with the exact characteristic restriction. -/
 theorem walsh_pattern_independent (K : Type*) [Field K]
     (d : ℕ) (hd : 2 ≤ d) (h2 : (2 : K) ≠ 0) :
     AlgebraicIndependent K (walshPatternCoordinates K d) := by
-  change AlgebraicIndependent K (inPatternCoordinates K (walshHadamard d))
+  rw [walshPatternCoordinates_eq]
   apply pattern_coordinates_independent (walshHadamard d) K (walsh_order_ne_two d hd)
   simpa only [walsh_order, Nat.cast_pow, Nat.cast_ofNat] using pow_ne_zero d h2
 
@@ -98,7 +110,7 @@ theorem walsh_pattern_subfamily_independent (K : Type*) [Field K]
 
 theorem walsh_pattern_char_two (K : Type*) [CommRing K] [CharP K 2]
     (d : ℕ) (i : NonzeroWord d) : walshPatternCoordinates K d (some i) = 0 := by
-  change inPatternCoordinates K (walshHadamard d) (some i) = 0
+  rw [walshPatternCoordinates_eq]
   exact pattern_binomial_char_two (walshHadamard d) K i
 
 end CanonicalIndependence

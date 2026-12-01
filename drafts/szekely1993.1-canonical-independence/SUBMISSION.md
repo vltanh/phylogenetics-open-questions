@@ -3,8 +3,8 @@
 ## Submission inputs
 
 - Repository: `https://github.com/vltanh/phylogenetics-open-questions`.
-- Branch: `research/algebraic-canonical-independence`.
-- Project path: `szekely1993.1-canonical-independence/lean`.
+- Branch: `main`.
+- Repository project path: `drafts/szekely1993.1-canonical-independence/lean`.
 - Challenge: `CanonicalIndependence.Challenge`.
 - Solution: `CanonicalIndependence.Solution`.
 - Comparator configuration: `palomar/CanonicalIndependence/comparator.json`.
@@ -21,11 +21,9 @@
 
 ## Verification already performed
 
-Mathematical review, comparison with the primary source, Lean API/source review, exact integer/rational/finite-field computations, and static package checks. The PDF was built and all five pages visually inspected. See `README.md` and `checks/results.json`.
+The pinned build, library and Solution axiom audits, and default-kernel Comparator passed all 12 configured targets. The mathematical review and exact arithmetic checks are recorded in [README.md](README.md) and [checks/results.json](checks/results.json).
 
-No Lean compiler, kernel, axiom audit, Comparator or NanoDa run has occurred. The source has no new axioms or proof placeholders outside the deliberately independent Challenge. This is a submission-ready file layout containing an uncompiled proof draft; it has not been submitted or accepted.
-
-## Pending verification commands
+## Verification commands
 
 Run from the project path above in an environment with the pinned toolchain:
 
@@ -38,7 +36,7 @@ python3 scripts/check_package.py
 lake env lake comparator --config=palomar/CanonicalIndependence/comparator.json
 ```
 
-Comparator may require `bubblewrap`. Do not report a successful verifier run until the commands finish successfully. The metadata labels each aligned statement `proof-draft-uncompiled`; a complete proof script is supplied, and elaboration remains pending.
+The checked run used the sandboxed Comparator with Lean’s default kernel. The shipped configuration also enables NanoDa.
 
 ## Independence of the Challenge
 

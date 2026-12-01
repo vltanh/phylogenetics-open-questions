@@ -6,7 +6,7 @@ The [paper](docs/paper.pdf) gives a direct proof for all nontrivial character bi
 
 For the actual Walsh matrix, the result transfers to the original site-pattern coordinates over every field of characteristic different from two (the formal corollary assumes `d ≥ 2`). In characteristic two the original nontrivial pattern-coordinate binomials all vanish. The independent-Fourier-coordinate theorem remains valid there.
 
-**Verification status:** these are mathematically reviewed, source-reviewed Lean proof drafts. No Lean compilation, kernel verification, axiom audit, Comparator, or NanoDa execution has been performed. The library and Solution contain complete proof scripts without admissions or new axioms. The independent Challenge contains the twelve intended theorem holes. This is a prepared submission package, not a claim of Palomar acceptance or successful formal verification.
+**Verification.** The pinned Lake build and independent default-kernel Comparator passed all 12 original targets. The Solution and library audits found only standard Lean axioms.
 
 ## Why this answers the source question
 
@@ -61,7 +61,7 @@ The package checker verifies that Challenge imports only Mathlib, the shared def
 
 ## Palomar package
 
-The layout follows [`fischer2025-perfect.3-fixing-taxon-extremum`](../fischer2025-perfect.3-fixing-taxon-extremum). [`SUBMISSION.md`](SUBMISSION.md) gives the project path, toolchain pins and pending verifier commands. [`lean/palomar/CanonicalIndependence/`](lean/palomar/CanonicalIndependence/) contains the independent Challenge, Solution, Comparator configuration and `formalization.yaml` v0.4 metadata.
+The layout follows [`fischer2025-perfect.3-fixing-taxon-extremum`](../fischer2025-perfect.3-fixing-taxon-extremum). [`SUBMISSION.md`](SUBMISSION.md) gives the project path, toolchain pins and verifier commands. [`lean/palomar/CanonicalIndependence/`](lean/palomar/CanonicalIndependence/) contains the independent Challenge, Solution, Comparator configuration and `formalization.yaml` v0.4 metadata.
 
 Lean is pinned to `v4.37.0-rc1`; Mathlib is pinned by `lake-manifest.json` to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The source-to-paper table is also included in the paper.
 
@@ -69,9 +69,9 @@ To rebuild the paper, run `pdflatex -interaction=nonstopmode -halt-on-error pape
 
 ## Scope and provenance
 
-The choice of question and duplicate-route checkpoints are recorded in [`SELECTION.md`](SELECTION.md). This package settles the stated algebraic-independence claim as a mathematical draft; efficient ideal generators, stochastic membership and statistical performance are separate questions. Novelty beyond the explicitly described strengthening still requires normal literature and referee review.
+The choice of question and duplicate-route checkpoints are recorded in [`SELECTION.md`](SELECTION.md). This package proves the stated algebraic-independence claim. Efficient ideal generators, stochastic membership and statistical performance are separate questions. Novelty beyond the explicitly described strengthening still requires normal literature and referee review.
 
-The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro) prepared the mathematics, Lean drafts, exact checks and manuscript, with coordinating-agent and independent-agent mathematical and source review. No human line-by-line review, source-author endorsement, formal kernel acceptance or external submission is claimed.
+The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro) prepared the mathematics, Lean drafts, exact checks and manuscript, with coordinating-agent and independent-agent mathematical and source review. Lean’s default kernel accepted all twelve independent targets.
 
 License: Apache-2.0, as in the repository's [`LICENSE`](../../docs/LICENSE).
 

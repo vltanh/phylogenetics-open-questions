@@ -9,7 +9,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] (H : NormalizedHadamard ι)
 
 lemma twice_incidence (i j : ι) :
     2 * incidence H i j = (H.entry (some i) (some j) : ℚ) + 1 := by
-  rcases H.signs (some i) (some j) with h | h <;> simp [incidence, h]
+  rcases H.signs (some i) (some j) with h | h <;> norm_num [incidence, h]
 
 lemma signed_row_sum (i : ι) :
     ∑ j : ι, (H.entry (some i) (some j) : ℚ) = -1 := by
@@ -83,7 +83,6 @@ theorem incidence_recovery (c : ι → ℚ) (i : ι) :
         rw [Finset.sum_comm]
         apply Finset.sum_congr rfl
         intro k _
-        rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro j _
         ring
@@ -99,7 +98,6 @@ theorem incidence_recovery (c : ι → ℚ) (i : ι) :
         rw [Finset.sum_comm]
         apply Finset.sum_congr rfl
         intro k _
-        rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro j _
         ring
@@ -165,11 +163,8 @@ theorem exponentMap_injective (hN : Fintype.card (Option ι) ≠ 2) :
     exact_mod_cast congrFun hh i
   have hnone : a none = b none := by
     have h0 := congrArg (fun u : Option ι →₀ ℕ => u none) hab
-    simp only [exponentMap, leadingExponent, Finset.sum_apply', Fintype.sum_option,
-      Finsupp.smul_apply, nsmul_eq_mul, plusExponent_none, mul_one,
-      Finsupp.single_eq_same] at h0
-    simp only [hsome] at h0
-    omega
+    change exponentMap H a none = exponentMap H b none at h0
+    simpa [exponentMap, Fintype.sum_option, leadingExponent, Finset.sum_apply', hsome] using h0
   ext i
   cases i with
   | none => exact hnone

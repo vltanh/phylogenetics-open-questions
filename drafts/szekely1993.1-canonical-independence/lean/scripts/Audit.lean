@@ -1,6 +1,6 @@
 import CanonicalIndependence.Main
 
--- Prepared for a later kernel axiom audit; not executed in this work.
+-- Axiom dependencies of the library proof and its intermediate lemmas.
 #print axioms CanonicalIndependence.orthogonal_cast
 #print axioms CanonicalIndependence.inverse_fourier_on_generator
 #print axioms CanonicalIndependence.fourier_substitution_injective

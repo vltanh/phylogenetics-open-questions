@@ -37,7 +37,9 @@ theorem negative_incidence_kernel (c : ι → ℚ)
     (hc : ∀ j, ∑ i, c i * negativeIncidence H i j = 0) : ∀ i, c i = 0 := by
   classical
   let N : ℚ := Fintype.card (Option ι)
-  have hN : N ≠ 0 := by exact_mod_cast (Fintype.card_ne_zero (α := Option ι))
+  have hN : N ≠ 0 := by
+    change (Fintype.card (Option ι) : ℚ) ≠ 0
+    exact_mod_cast (Fintype.card_ne_zero (α := Option ι))
   have hs : N * ∑ i, c i = 0 := by
     calc
       _ = ∑ i, c i * (2 * ∑ j, negativeIncidence H i j) := by
@@ -48,7 +50,6 @@ theorem negative_incidence_kernel (c : ι → ℚ)
         rw [Finset.sum_comm]
         apply Finset.sum_congr rfl
         intro i _
-        rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro j _
         ring
@@ -96,8 +97,9 @@ theorem tail_exponent_injective :
 theorem tail_degree_gap (i : ι) :
     (tailPlusExponent H i).degree + 1 = (tailMinusExponent H i).degree := by
   have h := balanced_exponents H i
-  simpa [Finsupp.degree_eq_sum, Fintype.sum_option, plusExponent, minusExponent,
-    tailPlusExponent, tailMinusExponent, H.first_col, add_comm] using h
+  simp only [Fintype.sum_option, plusExponent_none, minusExponent_none, zero_add] at h
+  simpa [Finsupp.degree_eq_sum, plusExponent, minusExponent, tailPlusExponent,
+    tailMinusExponent, add_comm] using h
 
 lemma negative_variables_independent (K : Type*) [CommRing K] :
     AlgebraicIndependent K (fun i : ι => -(X i : MvPolynomial ι K)) := by
@@ -105,6 +107,8 @@ lemma negative_variables_independent (K : Type*) [CommRing K] :
   have hleft : (aeval g).comp (aeval g) = AlgHom.id K (MvPolynomial ι K) := by
     ext i
     simp [g]
+  rw [algebraicIndependent_iff_injective_aeval]
+  change Function.Injective (aeval g)
   intro p q hpq
   have h := congrArg (aeval g) hpq
   simpa only [← AlgHom.comp_apply, hleft, AlgHom.id_apply] using h
@@ -146,6 +150,8 @@ theorem sliced_canonical_independent (K : Type*) [CommRing K] [Nontrivial K]
     have hdeg : ∀ i, m.degree (f i) = tailMinusExponent H i := fun i => (hlead i).2
     simpa only [hdeg] using hab
   have h := hf.aeval_of_algebraicIndependent (negative_variables_independent (ι := ι) K)
-  simpa [f, slicedCanonical, neg_sub] using h
+  change AlgebraicIndependent K (fun i => C c * monomial (tailPlusExponent H i) 1 -
+    monomial (tailMinusExponent H i) 1)
+  simpa [f, neg_sub] using h
 
 end CanonicalIndependence
