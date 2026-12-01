@@ -16,16 +16,38 @@ The checker constructs adjacency lists independently, selects reticulation arcs,
 
 The 82 cases include all simple graphs on three terminals with zero or one nonterminal, six selected graphs with two nonterminals, and four loop/parallel-edge stress examples with one through four nonterminals. Every reticulation switching in these instances is checked. These computations are falsification checks, not a substitute for the general proof.
 
-`checks/check_sources.py` checks exact Challenge definitions, identical statement headers, independent import directions, absence of admitted proofs/custom axioms in proof modules and Solution, pinned configuration, metadata/config agreement, and manuscript artifact presence. The formalization metadata is also validated against the official v0.4 JSON schema. `checks/package.py --check` verifies every manifest hash and byte-identical deterministic ZIP regeneration.
+`checks/check_sources.py` checks shared theorem-free Challenge definitions, identical statement headers, independent import directions, absence of admitted proofs/custom axioms in proof modules and Solution, pinned configuration, metadata/config agreement, and manuscript artifact presence. The formalization metadata is also validated against the official v0.4 JSON schema. `checks/package.py --check` verifies every manifest hash and byte-identical deterministic ZIP regeneration.
 
 ## PDF
 
 The six-page LaTeX manuscript was compiled twice with pdfLaTeX, rendered to images, and visually inspected page by page. The construction figure, depth table, statement correspondence, references, and page boundaries are legible with no cropped content. Rendering intermediates are not included in the archive.
 
-## Lean status
+## Pinned Lean and kernel verification
 
-**The Lean draft has not been compiled or kernel checked.** No Lean, Lake, axiom audit, Comparator, Nanoda, or Palomar service was executed. Complete proof terms/tactic scripts are present and source-reviewed, but elaboration errors may remain. Metadata describes review rather than formal certification.
+The full pinned build passes on Lean/Mathlib `v4.37.0-rc1`. The enforcing
+`lean/scripts/Audit.lean` checks all 930 library and Solution declarations and permits only
+`propext`, `Classical.choice` and `Quot.sound`. Comparator accepts all 26 original targets
+with both NanoDa and Lean default kernels. Intentional specification holes occur only in
+Challenge, which is excluded from the proof-library audit.
 
-Intentional `sorry` placeholders occur only in the independent Challenge. Proof-development sources and Solution contain no `sorry`, `admit`, `sorryAx`, custom `axiom`, or unsafe proof escape. The supplied axiom-audit script is unexecuted; permitted standard axioms are `propext`, `Quot.sound`, and `Classical.choice`, not an observed audit result.
+Comparison against the immutable PR #193 source archive verifies all 105 original theorem
+statements and every construction body. The only statement annotations added select the
+already intended natural parameter `L`; definitions also receive the explicit existing
+`Vertex n L` binder type. Proof repairs preserve the manuscript routes through literal
+adjacency, temporal ranks, finite paths, cost telescoping, bounds and the reduction. They
+resolve reserved constructor syntax, pinned simp cycles, finite arithmetic, list composition
+normalization and explicit witnesses. No mathematical hypothesis has been added.
 
-The formalized content is the concrete graph-to-depth-to-cost reduction, structural certificates, and polynomial counts. The source problem's switching characterization and fixed-three-terminal cut hardness are credited literature dependencies. Machine encodings of complexity classes are outside the formalization scope, exactly as stated in the manuscript.
+The independent Challenge imports only the theorem-free `Defs` module. Solution target
+headers are generated literally from the library statements. This gives both environments
+the same constructor and match-helper definitions without importing the reduction proofs
+into the Challenge.
+
+The formalized content is the concrete graph-to-depth-to-cost reduction, structural
+certificates, and polynomial counts. Fixed-three-terminal cut hardness and the source's
+switching characterization remain credited mathematical background. Machine encodings of
+complexity classes are outside the formal scope. Both source articles were read and their
+MUL gene-tree convention and signed cost match the development. No direct prior published
+resolution of this exact restriction was located in the bounded literature search. The
+unpublished complete result stays Claimed. Human specialist review and external Palomar
+submission have not been performed.

@@ -39,8 +39,8 @@ def main():
     meta=json.loads((dest/'formalization.yaml').read_text())
     assert [x['lean'] for x in meta['alignment']['statements']]==names
     assert meta['status']['sorry_count']==0
-    assert meta['status']['compilation']=='not performed'
-    assert meta['status']['comparator']=='not performed'
+    assert meta['status']['compilation']=='passed'
+    assert meta['status']['comparator']=='passed with NanoDa and Lean default kernels; all 26 original targets'
     schema_status='not requested'
     if args.schema:
         import jsonschema
@@ -52,9 +52,9 @@ def main():
     assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     assert (ROOT/'docs/paper.pdf').read_bytes().startswith(b'%PDF-')
     paper=(ROOT/'docs/paper.tex').read_text()
-    assert 'has not been compiled' in paper
+    assert 'The pinned Lean build passes.' in paper
     assert 'repeated species labels allowed' in paper
     report={'proof_modules':len(proof_files)-1,'palomar_targets':len(names),'proof_admissions':0,
-        'challenge_placeholders':len(names),'schema':schema_status,'lean_compiled':False,'status':'passed'}
+        'challenge_placeholders':len(names),'schema':schema_status,'lean_execution_by_this_check':False,'reported_lean_compilation':meta['status']['compilation'],'status':'passed'}
     print(json.dumps(report))
 if __name__=='__main__':main()

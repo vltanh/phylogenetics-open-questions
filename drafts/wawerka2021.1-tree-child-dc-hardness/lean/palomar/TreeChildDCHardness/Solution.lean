@@ -45,7 +45,7 @@ theorem local_display_unique (s : Switching n)
   exact TreeChildDCHardness.local_display_unique s F G hF hG
 
 theorem leafPath_realized (s : Switching n) (x : Taxon n L) :
-    BTree.At (displayedTree s) (leafPath s x) x := by
+    BTree.At (displayedTree s) (leafPath (L := L) s x) x := by
   exact TreeChildDCHardness.leafPath_realized s x
 
 theorem displayed_tree_unique_labels (s : Switching n) :
@@ -53,11 +53,11 @@ theorem displayed_tree_unique_labels (s : Switching n) :
   exact TreeChildDCHardness.displayed_tree_unique_labels (L := L) s
 
 theorem leaf_depth_identity (s : Switching n) (x : Taxon n L) :
-    (leafPath s x).length = baseDepth x + extraDepth s x := by
+    (leafPath (L := L) s x).length = baseDepth x + extraDepth (L := L) s x := by
   exact TreeChildDCHardness.leaf_depth_identity s x
 
 theorem exact_cost_identity (s : Switching n) (es : List (Label n × Label n)) :
-    cost (L := L) s es = baseOffset es + delta s es -
+    cost (L := L) s es = baseOffset (L := L) es + delta (L := L) s es -
       ((es.map fun e => lcaDepth (L := L) s e.1 e.2).sum : ℕ) := by
   exact TreeChildDCHardness.exact_cost_identity (L := L) s es
 

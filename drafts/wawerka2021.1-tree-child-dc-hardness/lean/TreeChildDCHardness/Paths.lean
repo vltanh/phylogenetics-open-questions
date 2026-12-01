@@ -2,6 +2,13 @@ import TreeChildDCHardness.Network
 
 namespace TreeChildDCHardness
 
+variable {n L : ℕ}
+
+attribute [-simp] List.replicate_append_replicate
+
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1000000
+
 @[simp] theorem commonPrefix_nil_left (p : List Bool) : commonPrefix [] p = [] := by
   cases p <;> rfl
 
@@ -81,10 +88,13 @@ theorem edges_eq (t : BTree α) : edges t = 2 * (leaves t).length - 2 := by
   induction t with
   | leaf a => simp [edges, leaves]
   | fork t u ih₁ ih₂ =>
-      have ht : 0 < (leaves t).length := by
-        induction t <;> simp_all [leaves]
-      have hu : 0 < (leaves u).length := by
-        induction u <;> simp_all [leaves]
+      have hp : ∀ z : BTree α, 0 < (leaves z).length := by
+        intro z
+        induction z with
+        | leaf a => simp [leaves]
+        | fork z w hz hw => simp [leaves]; omega
+      have ht := hp t
+      have hu := hp u
       simp only [edges, leaves, List.length_append, ih₁, ih₂]
       omega
 
@@ -128,17 +138,18 @@ theorem end_lift (s : Switching n) (a : Fin 3) {p : List Bool} {x : Taxon n L}
   simpa [List.replicate_add, List.append_assoc] using hr
 
 theorem leafPath_realized (s : Switching n) (x : Taxon n L) :
-    BTree.At (displayedTree s) (leafPath s x) x := by
+    BTree.At (displayedTree s) (leafPath (L := L) s x) x := by
   cases x with
   | outgroup => exact BTree.At.left (.leaf _)
   | anchor a => exact end_lift s a (BTree.At.left (.leaf _))
   | tail a => exact end_lift s a (BTree.At.right (.leaf _))
   | stemLeaf a i =>
-      apply arm_lift s a
-      simpa [armTree] using
-        BTree.spine_index_at
-          (List.ofFn (fun j : Fin L => BTree.leaf (Taxon.stemLeaf a j)))
-          (coreTree s a 0) i.val (by simpa using i.isLt) (by simp; exact .leaf _)
+      have hp : BTree.At (armTree s a) (List.replicate i.val true ++ [false]) (.stemLeaf a i) := by
+        simpa [armTree] using
+          BTree.spine_index_at
+            (List.ofFn (fun j : Fin L => BTree.leaf (Taxon.stemLeaf a j)))
+            (coreTree s a 0) i.val (by simpa using i.isLt) (by simp; exact .leaf _)
+      simpa [leafPath, List.append_assoc] using arm_lift s a hp
   | portLeaf a j =>
       have hp : BTree.At (portTree (L := L) s a j)
           (if portSelected s a j then [false] else []) (.portLeaf a j) := by
@@ -155,7 +166,7 @@ theorem leafPath_realized (s : Switching n) (x : Taxon n L) :
           first | exact .right (.leaf _) | exact .right (.left (.leaf _))
       cases h : (s j).2 <;>
         simpa [leafPath, h] using port_lift s (abArm s j) j hp
-  | variable j =>
+  | «variable» j =>
       cases h₂ : (s j).2
       · have hp : BTree.At (portTree (L := L) s (abArm s j) j)
             [true,true] (.variable j) := by
@@ -171,7 +182,7 @@ theorem all_taxa_displayed (s : Switching n) (x : Taxon n L) :
     x ∈ (displayedTree s).leaves := BTree.at_mem_leaves (leafPath_realized s x)
 
 theorem leaf_depth_identity (s : Switching n) (x : Taxon n L) :
-    (leafPath s x).length = baseDepth x + extraDepth s x := by
+    (leafPath (L := L) s x).length = baseDepth x + extraDepth (L := L) s x := by
   cases x with
   | outgroup => rfl
   | anchor a => simp [leafPath, baseDepth, extraDepth, armWord_length]; omega
@@ -183,12 +194,12 @@ theorem leaf_depth_identity (s : Switching n) (x : Taxon n L) :
   | side j =>
       cases h₁ : (s j).1 <;> cases h₂ : (s j).2 <;>
         simp [leafPath, baseDepth, extraDepth, abArm, armWord, h₁, h₂] <;> omega
-  | variable j =>
+  | «variable» j =>
       cases h₁ : (s j).1 <;> cases h₂ : (s j).2 <;>
         simp [leafPath, baseDepth, extraDepth, abArm, armWord, h₁, h₂] <;> omega
 
 theorem variable_extra_le_one (s : Switching n) (v : Label n) :
-    extraDepth s (taxonOf (L := L) v) ≤ 1 := by
+    extraDepth (L := L) s (taxonOf (L := L) v) ≤ 1 := by
   cases v with
   | inl j =>
       simp only [taxonOf, extraDepth]
@@ -201,7 +212,7 @@ theorem label_depth_bound (s : Switching n) (v : Label n) :
   have he := variable_extra_le_one (L := L) s v
   cases v with
   | inl j => simp [taxonOf, baseDepth] at *; omega
-  | inr a => fin_cases a <;> simp [taxonOf, baseDepth, extraDepth, armBase]; omega
+  | inr a => fin_cases a <;> simp [taxonOf, baseDepth, extraDepth, armBase] <;> omega
 
 theorem label_arm_prefix (s : Switching n) (v : Label n) :
     ∃ p, leafPath (L := L) s (taxonOf v) =
@@ -216,12 +227,12 @@ theorem label_arm_prefix (s : Switching n) (v : Label n) :
 
 theorem same_arm_lca (s : Switching n) (u v : Label n)
     (h : color s u = color s v) :
-    L ≤ lcaDepth (L := L) s u v ∧ lcaDepth s u v ≤ L+(n+6) := by
+    L ≤ lcaDepth (L := L) s u v ∧ lcaDepth (L := L) s u v ≤ L+(n+6) := by
   obtain ⟨p,hp⟩ := label_arm_prefix (L := L) s u
   obtain ⟨q,hq⟩ := label_arm_prefix (L := L) s v
   have hlo := commonPrefix_prefix (armWord (color s u) ++ List.replicate L true) p q
   have hhi := (commonPrefix_length_le
-    (leafPath (L := L) s (taxonOf u)) (leafPath s (taxonOf v))).1
+    (leafPath (L := L) s (taxonOf u)) (leafPath (L := L) s (taxonOf v))).1
   have hb := label_depth_bound (L := L) s u
   simp only [lcaDepth]
   constructor
@@ -240,7 +251,7 @@ theorem different_arm_lca (s : Switching n) (u v : Label n)
       (List.replicate L true ++ p) (List.replicate L true ++ q)
 
 theorem nonoutgroup_right_path (s : Switching n) (x : Taxon n L)
-    (hx : x ≠ .outgroup) : ∃ p, leafPath s x = true :: p := by
+    (hx : x ≠ .outgroup) : ∃ p, leafPath (L := L) s x = true :: p := by
   cases x <;> simp_all [leafPath, armWord, abArm]
   all_goals split_ifs <;> simp_all
 

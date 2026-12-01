@@ -8,6 +8,8 @@ The existing work on `wawerka2021.2` / `wawerka2022.2` (repository PR 43) is exc
 
 ## Primary sources and conventions
 
+The original 2021 article was checked directly, and the complete 2022 article was read from the catalogue paper collection during integration on 30 November 2026. Their repeated-label convention, signed equation and single global displayed-tree choice match the construction. No change to the source event model is used.
+
 1. **Wawerka, Dąbkowski, Rutecka, Mykowiecka, Górecki (2021).** *Conflict Resolution Algorithms for Deep Coalescence Phylogenetic Networks*, WABI 2021, LIPIcs 201, 17:1–17:21. [DOI](https://doi.org/10.4230/LIPIcs.WABI.2021.17). [Open PDF](https://drops.dagstuhl.de/storage/00lipics/lipics-vol201-wabi2021/LIPIcs.WABI.2021.17/LIPIcs.WABI.2021.17.pdf).
 
    Page 17:3 explicitly permits repeated species labels in a gene tree. Page 17:4, equation (1), defines the score as the sum over gene edges of mapped species-path length minus one. The draft uses this exact integer formula, including its behavior when parent and child images coincide. No invariance of DC under a network modification is assumed.
@@ -22,10 +24,10 @@ The existing work on `wawerka2021.2` / `wawerka2022.2` (repository PR 43) is exc
 
 ## Novelty and prior-work limits
 
-The source papers, the repository's existing question directories, and targeted searches for ODT-DC, tree-child displayed-tree deep-coalescence hardness, and the 2022 full-paper title were checked during this work. No existing proof of the stated tree-child hardness result was found. This is a targeted audit, not a claim to exhaustive literature coverage or source-author endorsement. The original authors have not been contacted.
+The source papers, the repository's existing question directories, and targeted searches on 29–30 November 2026 for ODT-DC, tree-child displayed-tree deep-coalescence hardness, and the 2022 full-paper title were checked during this work. No existing proof of the stated tree-child hardness result was found. This is a targeted audit, not a claim to exhaustive literature coverage or source-author endorsement. The original authors have not been contacted.
 
 The new contribution is a concrete normal temporal tree-child construction with full taxon coverage, an exact gene-edge DC identity, a switching-by-switching threshold gap, and polynomial output counts. General-network ODT hardness is existing background and is not presented as new. Multi-copy gene trees are essential to this construction; no claim is made for the singly labeled restriction.
 
 ## Formalization boundary
 
-The Lean draft defines the literal network, switching, contracted species-tree term, its root paths, the gene-tree term, and the signed DC score. It proves the reduction equivalence from those definitions. It does not encode Turing machines, NP, the published switching characterization, or the historical hardness theorem. Those two cited background theorems convert the proved finite construction into the manuscript's complexity conclusion. This is stated explicitly in the manuscript and metadata.
+The verified Lean development defines the literal network, switching, contracted species-tree term, its root paths, the gene-tree term, and the signed DC score. It proves the reduction equivalence from those definitions. It does not encode Turing machines, NP, the published switching characterization, or the historical hardness theorem. Those two cited background theorems convert the proved finite construction into the manuscript's complexity conclusion. This is stated explicitly in the manuscript and metadata.

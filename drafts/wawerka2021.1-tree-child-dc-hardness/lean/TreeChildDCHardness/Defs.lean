@@ -9,6 +9,8 @@ taxon. No graph-to-objective identity is an assumption of these definitions.
 
 namespace TreeChildDCHardness
 
+variable {n L : ℕ}
+
 inductive BTree (α : Type) where
   | leaf : α → BTree α
   | fork : BTree α → BTree α → BTree α
@@ -238,7 +240,7 @@ def InternalDisplay (s : Switching n) (F : Vertex n L → BTree (Taxon n L))
 /-- Local unrolling equations after selecting incoming reticulation edges and
     suppressing unary vertices. Together with `rank` they certify a display. -/
 def LocalDisplay (s : Switching n) (F : Vertex n L → BTree (Taxon n L)) : Prop :=
-  ∀ v, match v with
+  ∀ v : Vertex n L, match v with
   | .leaf x => F v = .leaf x
   | _ => InternalDisplay s F v
 
@@ -279,7 +281,7 @@ def commonPrefix : List Bool → List Bool → List Bool
 
 def lcaDepth (s : Switching n) (u v : Label n) : ℕ :=
   (commonPrefix (leafPath (L := L) s (taxonOf u))
-    (leafPath s (taxonOf v))).length
+    (leafPath (L := L) s (taxonOf v))).length
 
 namespace BTree
 
@@ -325,18 +327,18 @@ def geneTree (es : List (Label n × Label n)) : BTree (Taxon n L) :=
     (coverGadget (.anchor 0))
 
 def cost (s : Switching n) (es : List (Label n × Label n)) : ℤ :=
-  BTree.dc ((geneTree (L := L) es).map (leafPath s))
+  BTree.dc ((geneTree (L := L) es).map (leafPath (L := L) s))
 
 def baseOffset (es : List (Label n × Label n)) : ℤ :=
   ((es.map fun e => baseDepth (L := L) (taxonOf e.1) +
-      baseDepth (taxonOf e.2) + 1).sum : ℕ) +
+      baseDepth (L := L) (taxonOf e.2) + 1).sum : ℕ) +
   ((nonOutgroupTaxa (n := n) (L := L)).map fun x => baseDepth x + 1).sum
   - (geneTree (L := L) es).edges
 
 def delta (s : Switching n) (es : List (Label n × Label n)) : ℕ :=
-  (es.map fun e => extraDepth s (taxonOf (L := L) e.1) +
-      extraDepth s (taxonOf e.2)).sum +
-  ((nonOutgroupTaxa (n := n) (L := L)).map (extraDepth s)).sum
+  (es.map fun e => extraDepth (L := L) s (taxonOf (L := L) e.1) +
+      extraDepth (L := L) s (taxonOf e.2)).sum +
+  ((nonOutgroupTaxa (n := n) (L := L)).map (extraDepth (L := L) s)).sum
 
 def uncut (s : Switching n) (es : List (Label n × Label n)) : ℕ :=
   (es.filter fun e => color s e.1 = color s e.2).length

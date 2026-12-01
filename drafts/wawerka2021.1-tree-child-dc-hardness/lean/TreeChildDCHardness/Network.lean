@@ -2,6 +2,13 @@ import TreeChildDCHardness.Defs
 
 namespace TreeChildDCHardness
 
+variable {n L : ℕ}
+
+attribute [-simp] Fin.val_eq_zero_iff
+
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1000000
+
 /-! All graph assertions refer to the literal tagged-vertex graph in Defs. -/
 
 theorem arc_parents (u v : Vertex n L) : Arc u v ↔ u ∈ parents v := by
@@ -10,6 +17,7 @@ theorem arc_parents (u v : Vertex n L) : Arc u v ↔ u ∈ parents v := by
       abArm, Fin.ext_iff]
   all_goals repeat' first | split_ifs at * | fail_if_no_progress simp_all [Fin.ext_iff]
   all_goals first | omega | aesop
+  all_goals exact Fin.elim0 a_1
 
 theorem adjacency_nodup (v : Vertex n L) :
     (children v).Nodup ∧ (parents v).Nodup := by
@@ -41,13 +49,11 @@ theorem network_binary_tree_child : BinaryTreeChild (n := n) (L := L) :=
 
 theorem temporal_on_arc {u v : Vertex n L} (h : Arc u v) :
     if isRetic v then time u = time v else time u < time v := by
-  cases u <;>
-    simp only [Arc, children, List.mem_cons, List.not_mem_nil, or_false] at h
-  all_goals repeat' first | split_ifs at h | rcases h with h | h
-  all_goals try contradiction
-  all_goals subst v
-  all_goals simp [time, isRetic, stemStart, stemNext]
-  all_goals repeat' first | split_ifs at * | fail_if_no_progress simp_all
+  cases u <;> cases v <;> (try cases_type* Taxon) <;>
+    simp_all [Arc, children, stemStart, stemNext, time, isRetic]
+  all_goals repeat' first | split_ifs at * | fail_if_no_progress simp_all [time, isRetic]
+  all_goals try omega
+  all_goals simp only [Fin.lt_def, Fin.val_mk]
   all_goals omega
 
 theorem no_reticulation_stack {u v : Vertex n L} (h : Arc u v)
@@ -76,7 +82,7 @@ theorem root_reaches (s : Switching n) (v : Vertex n L) :
       Relation.ReflTransGen Arc Vertex.root w := by
     intro r
     induction r using Nat.strong_induction_on with
-    | h r ih =>
+    | ind r ih =>
       intro w hw
       by_cases he : w = .root
       · subst w
@@ -176,22 +182,26 @@ theorem core_step (s : Switching n) (a : Fin 3) (j : Fin (n+1)) (h : j.val < n) 
 theorem core_end (s : Switching n) (a : Fin 3) :
     coreTree (L := L) s a ⟨n,by omega⟩ =
       .fork (.leaf (.anchor a)) (.leaf (.tail a)) := by
-  simp [coreTree, BTree.spine]
+  unfold coreTree
+  rw [List.drop_of_length_le (by simp)]
+  rfl
 
 theorem stem_step (s : Switching n) (a : Fin 3) (i : Fin L) :
     expansion s (.stem a i) =
       .fork (.leaf (.stemLeaf a i)) (expansion s (stemNext a i)) := by
-  unfold expansion
+  change BTree.spine _ _ = _
   rw [List.drop_eq_getElem_cons (by simpa using i.isLt)]
   simp only [List.getElem_ofFn, BTree.spine]
   unfold stemNext
   split_ifs with h
   · rfl
   · have he : i.val+1 = L := by omega
-    simp [he, expansion, BTree.spine]
+    simp only [he, expansion]
+    rw [List.drop_of_length_le (by simp)]
+    rfl
 
 theorem expansion_start (s : Switching n) (a : Fin 3) :
-    expansion s (stemStart a) = armTree s a := by
+    expansion (L := L) s (stemStart a) = armTree s a := by
   unfold stemStart
   split_ifs with h
   · simp [expansion, armTree]
@@ -202,37 +212,40 @@ theorem expansion_start (s : Switching n) (a : Fin 3) :
 theorem chosen_parent_start (s : Switching n) (a : Fin 3) :
     chosenParent s (stemStart (n := n) (L := L) a) =
       some (if a = 0 then .hub else .splitHub) := by
-  unfold stemStart
-  split_ifs with h
-  · simp [chosenParent]
-  · simp [chosenParent, h]
+  by_cases h : 0 < L <;> simp [stemStart, chosenParent, h]
 
 theorem chosen_parent_next (s : Switching n) (a : Fin 3) (i : Fin L) :
     chosenParent s (stemNext (n := n) a i) = some (.stem a i) := by
-  have hL : 0 < L := by omega
-  unfold stemNext
-  split_ifs with h
-  · simp [chosenParent, Fin.ext_iff]
-  · simp [chosenParent, hL, Fin.ext_iff] <;> omega
+  have hL : 0 < L := by have := i.isLt; omega
+  by_cases h : i.val + 1 < L
+  · simp [stemNext, chosenParent, h, Fin.ext_iff]
+  · have he : i.val + 1 = L := by have := i.isLt; omega
+    simp [stemNext, chosenParent, h, hL, Fin.ext_iff, he] <;> omega
 
 theorem local_display (s : Switching n) : LocalDisplay (L := L) s (expansion s) := by
   intro v
   cases v with
   | root => simp [LocalDisplay, InternalDisplay, keptChildren, children, chosenParent,
       expansion, displayedTree]
-  | hub => simp [InternalDisplay, keptChildren, children, chosen_parent_start,
-      chosenParent, expansion_start, expansion]
-  | splitHub => simp [InternalDisplay, keptChildren, children, chosen_parent_start,
-      chosenParent, expansion_start, expansion]
+  | hub =>
+      simp only [InternalDisplay, keptChildren, children, List.filter_cons, List.filter_nil]
+      simp only [chosen_parent_start, expansion_start]
+      simpa [chosenParent, expansion] using (expansion_start (L := L) s 0).symm
+  | splitHub =>
+      simp only [InternalDisplay, keptChildren, children, List.filter_cons, List.filter_nil]
+      simp only [chosen_parent_start, expansion_start]
+      simpa [chosenParent, expansion] using And.intro (expansion_start (L := L) s 1).symm (expansion_start (L := L) s 2).symm
   | stem a i =>
-      simpa [InternalDisplay, keptChildren, children, chosen_parent_next,
-        chosenParent] using stem_step s a i
+      simp only [InternalDisplay, keptChildren, children, List.filter_cons, List.filter_nil]
+      simp only [chosen_parent_next]
+      simpa [chosenParent, expansion] using stem_step s a i
   | core a j =>
       by_cases h : j.val < n
-      · simpa [InternalDisplay, keptChildren, children, chosenParent, h,
+      · simp only [InternalDisplay, keptChildren, children, h, ↓reduceDIte, List.filter_cons, List.filter_nil]
+        simpa [chosenParent, h,
           Fin.ext_iff, expansion] using core_step s a j h
-      · have hj : j = ⟨n,by omega⟩ := Fin.ext (by omega)
-        subst j
+      · have hj : j = ⟨n,by omega⟩ := Fin.ext (by have := j.isLt; dsimp at *; omega)
+        rw [hj]
         simp [InternalDisplay, keptChildren, children, chosenParent, expansion, core_end]
   | port a j =>
       fin_cases a <;> cases h₁ : (s j).1 <;> cases h₂ : (s j).2 <;>
@@ -252,7 +265,7 @@ theorem local_display_internal (s : Switching n)
     (F : Vertex n L → BTree (Taxon n L)) (hF : LocalDisplay s F)
     (v : Vertex n L) (hv : isLeaf v = false) : InternalDisplay s F v := by
   have h := hF v
-  cases v <;> simp_all [isLeaf]
+  cases v <;> simp_all [isLeaf, LocalDisplay]
 
 theorem local_display_unique (s : Switching n)
     (F G : Vertex n L → BTree (Taxon n L))
@@ -261,12 +274,12 @@ theorem local_display_unique (s : Switching n)
   have bound : ∀ w : Vertex n L, rank w ≤ 2*(L+n+6)+1 := by
     intro w
     cases w <;> simp [rank, time, isRetic]
-    all_goals (try split_ifs) <;> simp_all <;> omega
+    all_goals (try split_ifs) <;> (try dsimp at *) <;> omega
   have go : ∀ d, ∀ w : Vertex n L,
       2*(L+n+6)+1 - rank w = d → F w = G w := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
       intro w hw
       by_cases hl : ∃ x, w = Vertex.leaf x
       · obtain ⟨x,rfl⟩ := hl

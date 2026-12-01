@@ -2,6 +2,11 @@ import TreeChildDCHardness.Cost
 
 namespace TreeChildDCHardness
 
+variable {n L : ℕ}
+
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1000000
+
 theorem lca_sum_bounds (s : Switching n) (es : List (Label n × Label n)) :
     L * uncut s es ≤ (es.map fun e => lcaDepth (L := L) s e.1 e.2).sum ∧
     (es.map fun e => lcaDepth (L := L) s e.1 e.2).sum ≤
@@ -140,7 +145,7 @@ theorem list_sum_lower (xs : List α) (f : α → ℕ) (b : ℕ)
       simp only [List.map_cons, List.sum_cons, List.length_cons]
       nlinarith
 
-theorem graph_label_base_lower (v : Label n) : L+3 ≤ baseDepth (taxonOf (L := L) v) := by
+theorem graph_label_base_lower (v : Label n) : L+3 ≤ baseDepth (L := L) (taxonOf (L := L) v) := by
   cases v with
   | inl j => simp [taxonOf,baseDepth]; omega
   | inr a => fin_cases a <;> simp [taxonOf,baseDepth,armBase] <;> omega
@@ -152,7 +157,7 @@ theorem species_base_lower (x : Taxon n L) (hx : x ≠ .outgroup) : 3 ≤ baseDe
 theorem baseOffset_lower (es : List (Label n × Label n)) :
     (es.length:ℤ)*(2*L+1)+2 ≤ baseOffset (L := L) es := by
   have he := list_sum_lower es
-    (fun e => baseDepth (taxonOf (L := L) e.1) + baseDepth (taxonOf e.2) + 1)
+    (fun e => baseDepth (L := L) (taxonOf (L := L) e.1) + baseDepth (L := L) (taxonOf e.2) + 1)
     (2*L+7) (by intro e _; have := graph_label_base_lower (L := L) e.1
                 have := graph_label_base_lower (L := L) e.2; omega)
   have hc := list_sum_lower (nonOutgroupTaxa (n := n) (L := L))
@@ -160,8 +165,8 @@ theorem baseOffset_lower (es : List (Label n × Label n)) :
     (by intro x hx; have := species_base_lower x ((coverage_mem x).1 hx); omega)
   rw [coverage_length] at hc
   have he' : (es.length:ℤ)*(2*L+7) ≤
-      ((es.map fun e => baseDepth (taxonOf (L := L) e.1) +
-        baseDepth (taxonOf e.2) + 1).sum : ℕ) := by exact_mod_cast he
+      ((es.map fun e => baseDepth (L := L) (taxonOf (L := L) e.1) +
+        baseDepth (L := L) (taxonOf e.2) + 1).sum : ℕ) := by exact_mod_cast he
   have hc' : ((6+3*L+5*n:ℕ):ℤ)*4 ≤
       ((nonOutgroupTaxa.map fun x : Taxon n L => baseDepth x+1).sum : ℕ) := by
     exact_mod_cast hc

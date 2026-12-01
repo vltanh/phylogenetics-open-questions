@@ -2,6 +2,11 @@ import TreeChildDCHardness.Reduction
 
 namespace TreeChildDCHardness
 
+variable {n L : ℕ}
+
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1000000
+
 open scoped BigOperators
 
 private abbrev TaxonCode (n L : ℕ) :=
@@ -82,7 +87,8 @@ private def reticulationCode :
     | .inr j => ⟨.secondRetic j, rfl⟩
   left_inv x := by
     obtain ⟨v,hv⟩ := x
-    cases v <;> simp_all [isRetic]
+    cases v <;> simp only [isRetic, Bool.false_eq_true] at hv
+    all_goals rfl
   right_inv x := by cases x <;> rfl
 
 theorem reticulation_count :
@@ -149,6 +155,7 @@ theorem every_species_in_gene (es : List (Label n × Label n)) (x : Taxon n L) :
     · simp [geneTree, BTree.leaves_spine, coverGadget, BTree.leaves]
     · simp [geneTree, BTree.leaves_spine, List.mem_flatten, List.mem_map,
         coverGadget, BTree.leaves, hx']
+      exact Or.inr (Or.inl ⟨x, hx', Or.inl rfl⟩)
 
 theorem polynomial_output_counts (es : List (Label n × Label n)) :
     Fintype.card (Vertex n (armLength n es.length)) =

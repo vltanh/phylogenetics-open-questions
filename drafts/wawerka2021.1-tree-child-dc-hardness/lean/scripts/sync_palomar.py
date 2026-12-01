@@ -50,7 +50,8 @@ def header(name):
 def expected_modules():
     definitions=(LIB/'Defs.lean').read_text()
     opening='\nnamespace TreeChildDCHardnessChallenge\n\nopen TreeChildDCHardness\nopen scoped BigOperators\n\n'
-    challenge=definitions+opening
+    assert not re.search(r'^(?:theorem|lemma|axiom|constant)\b',definitions,re.M)
+    challenge='import TreeChildDCHardness.Defs\n'+opening
     solution='import TreeChildDCHardness.Main\n'+opening
     for name,args,_ in TARGETS:
         h=header(name)
@@ -68,8 +69,26 @@ def main():
         'theorem_names':['TreeChildDCHardnessChallenge.'+n for n,_,_ in TARGETS],
         'definition_names':[], 'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
     (DEST/'comparator.json').write_text(json.dumps(config,indent=2)+'\n')
-    audit='import TreeChildDCHardness.Main\n\n-- Prepared audit script; not executed in this draft.\n'
+    audit='import Lean\nimport TreeChildDCHardness.Main\nimport TreeChildDCHardness.Solution\n\n-- Enforcing transitive audit of every library and Solution declaration.\n'
     audit+=''.join('#print axioms TreeChildDCHardness.'+n+'\n' for n,_,_ in TARGETS)
+    audit += '''
+open Lean Elab Command
+
+elab "#auditTreeChildDCHardness" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`TreeChildDCHardness).isPrefixOf moduleName && moduleName != `TreeChildDCHardness.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditTreeChildDCHardness
+'''
     (ROOT/'lean/scripts/Audit.lean').write_text(audit)
     print(json.dumps({'palomar_targets':len(TARGETS),'status':'generated'}))
 if __name__=='__main__':main()

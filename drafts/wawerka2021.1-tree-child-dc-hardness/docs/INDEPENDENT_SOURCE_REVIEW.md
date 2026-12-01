@@ -1,6 +1,6 @@
 # Independent mathematical and Lean-source review
 
-Status: source reviewed; **not compiled**. No kernel-verification claim is made.
+Status: source reviewed and verified on the pinned toolchain. All 26 Comparator targets pass NanoDa and Lean default kernels; the enforcing audit passes all 930 library/Solution declarations. See `VERIFICATION.md` for exact scope and fidelity checks.
 
 The review followed the concrete chain through `Defs`, `Network`, `Paths`,
 `Cost`, `Reduction`, and `Count`, rather than accepting an assumed graph-cost

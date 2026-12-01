@@ -4,10 +4,10 @@ The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`: manuscript 
 
 The package contains:
 
-- `Challenge.lean`: imports Mathlib only, repeats the concrete definitions verbatim, and leaves only the selected theorem bodies as deliberate challenges.
+- `Challenge.lean`: imports only the theorem-free `Defs` module and leaves the selected theorem bodies as deliberate challenges.
 - `Solution.lean`: imports the substantive proof library and proves matching declarations; it does not import Challenge.
 - `comparator.json`: module names, theorem names, permitted standard axioms, and Nanoda request.
-- `formalization.yaml`: v0.4 project, sources, assistance disclosure, statement alignment, review, and uncompiled status.
+- `formalization.yaml`: v0.4 project, sources, assistance disclosure, statement alignment, review, and completed pinned verification status.
 - Pinned Lean toolchain and full Lake manifest, plus `lean/scripts/Audit.lean`.
 - Manuscript, source audit, exact checks, file manifest, and reproducible archive builder.
 
@@ -23,6 +23,6 @@ python3 checks/package.py --check
 
 To regenerate after changes, run `python3 checks/package.py`. The source checker can regenerate wrappers with `python3 lean/scripts/sync_palomar.py` before checking them.
 
-When a Lean installation is available and compilation is desired, enter `lean/`, run `lake build`, run `lake env lean scripts/Audit.lean`, then run leanprover/comparator using `palomar/TreeChildDCHardness/comparator.json`. Challenge and Solution are independent environments; do not import them together. Compilation and Comparator execution were not requested for this draft and have not been performed.
+To reproduce formal verification, enter `lean/`, run `lake build`, `lake env lean scripts/Audit.lean`, then `lake env lake comparator --config=palomar/TreeChildDCHardness/comparator.json`. Challenge and Solution are independent environments. The build passes, all 930 declarations satisfy the enforcing axiom audit, and all 26 Comparator targets pass with both NanoDa and Lean default kernels.
 
-This is a prepared research submission package, not an uploaded or accepted Palomar submission. Any subsequent formal result must report the actual kernel/comparator outcome. The research claims use the original authors' multi-copy convention; the singly labeled variant remains open here.
+This is a prepared research submission package, not an uploaded or accepted Palomar submission. `VERIFICATION.md` records the completed local kernel and Comparator checks. The research claims use the original authors' multi-copy convention; the singly labeled variant remains open here.

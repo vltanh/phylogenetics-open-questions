@@ -2,6 +2,11 @@ import TreeChildDCHardness.Paths
 
 namespace TreeChildDCHardness
 
+variable {n L : ℕ}
+
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1000000
+
 open scoped BigOperators
 
 theorem list_sum_map_add (xs : List α) (f g : α → ℕ) :
@@ -26,6 +31,9 @@ theorem coverage_mem (x : Taxon n L) :
     x ∈ nonOutgroupTaxa ↔ x ≠ .outgroup := by
   cases x <;>
     simp [nonOutgroupTaxa, List.mem_ofFn, List.mem_flatten]
+  all_goals simp only [Fin.ext_iff]
+  all_goals norm_num only [Fin.coe_ofNat_eq_mod]
+  all_goals omega
 
 theorem coverage_length :
     (nonOutgroupTaxa (n := n) (L := L)).length = 6+3*L+5*n := by
@@ -47,18 +55,22 @@ theorem coverRest_length : (coverRest (n := n) (L := L)).length + 1 = 6+3*L+5*n 
   simpa [coverage_length, List.map_const', List.sum_replicate, add_comm] using h.symm
 
 theorem coverage_extra_per_vertex (s : Switching n) (j : Fin n) :
-    (∑ a : Fin 3, extraDepth s (Taxon.portLeaf (L := L) a j)) +
-      extraDepth s (.side j) + extraDepth s (.variable j) ≤ 4 := by
+    (∑ a : Fin 3, extraDepth (L := L) s (Taxon.portLeaf (L := L) a j)) +
+      extraDepth (L := L) s (.side j) + extraDepth (L := L) s (.variable j) ≤ 4 := by
+  simp only [Fin.sum_univ_succ]
   cases h₁ : (s j).1 <;> cases h₂ : (s j).2 <;>
-    simp [Fin.sum_univ_succ, extraDepth, portSelected, abArm, h₁, h₂]
+    norm_num [extraDepth, portSelected, abArm, h₁, h₂]
 
 theorem coverage_extra_bound (s : Switching n) :
-    ((nonOutgroupTaxa (n := n) (L := L)).map (extraDepth s)).sum ≤ 4*n := by
-  have he : ((nonOutgroupTaxa (n := n) (L := L)).map (extraDepth s)).sum =
-      ∑ j : Fin n, ((∑ a : Fin 3, extraDepth s (Taxon.portLeaf (L := L) a j)) +
-        extraDepth s (.side j) + extraDepth s (.variable j)) := by
-    simp [nonOutgroupTaxa, List.map_flatten, List.sum_flatten, List.map_ofFn,
-      List.sum_ofFn, extraDepth, Finset.sum_add_distrib, Finset.sum_comm]
+    ((nonOutgroupTaxa (n := n) (L := L)).map (extraDepth (L := L) s)).sum ≤ 4*n := by
+  have he : ((nonOutgroupTaxa (n := n) (L := L)).map (extraDepth (L := L) s)).sum =
+      ∑ j : Fin n, ((∑ a : Fin 3, extraDepth (L := L) s (Taxon.portLeaf (L := L) a j)) +
+        extraDepth (L := L) s (.side j) + extraDepth (L := L) s (.variable j)) := by
+    simp only [nonOutgroupTaxa, List.map_append, List.sum_append,
+      List.map_flatten, List.sum_flatten, List.map_map, List.map_ofFn,
+      List.sum_ofFn, Function.comp_def, extraDepth, Finset.sum_add_distrib,
+      Finset.sum_const_zero, zero_add, add_zero]
+    rw [Finset.sum_comm]
   rw [he]
   calc
     _ ≤ ∑ _ : Fin n, 4 := Finset.sum_le_sum (fun j _ => coverage_extra_per_vertex s j)
@@ -68,7 +80,7 @@ theorem delta_bound (s : Switching n) (es : List (Label n × Label n)) :
     delta (L := L) s es ≤ errorBound n es.length := by
   have hc := coverage_extra_bound (L := L) s
   have he := list_sum_bound es
-    (fun e => extraDepth s (taxonOf (L := L) e.1) + extraDepth s (taxonOf e.2)) 2
+    (fun e => extraDepth (L := L) s (taxonOf (L := L) e.1) + extraDepth (L := L) s (taxonOf e.2)) 2
     (by intro e _; have := variable_extra_le_one (L := L) s e.1
         have := variable_extra_le_one (L := L) s e.2; omega)
   simp only [delta, errorBound]
@@ -116,18 +128,22 @@ theorem internalDepth_spine (ts : List (BTree (List Bool))) (z : BTree (List Boo
 end BTree
 
 theorem edge_gadget_root (s : Switching n) (e : Label n × Label n) :
-    BTree.rootPath ((edgeGadget (L := L) e).map (leafPath s)) = [] := by
+    BTree.rootPath ((edgeGadget (L := L) e).map (leafPath (L := L) s)) = [] := by
   obtain ⟨p,hp⟩ := graph_label_right_path (L := L) s e.1
   obtain ⟨q,hq⟩ := graph_label_right_path (L := L) s e.2
-  simp [edgeGadget, BTree.map, BTree.rootPath, hp, hq, leafPath, commonPrefix]
+  simp only [edgeGadget, BTree.map, BTree.rootPath]
+  rw [hp, hq]
+  rfl
 
 theorem cover_gadget_root (s : Switching n) (x : Taxon n L) (hx : x ≠ .outgroup) :
-    BTree.rootPath ((coverGadget x).map (leafPath s)) = [] := by
+    BTree.rootPath ((coverGadget x).map (leafPath (L := L) s)) = [] := by
   obtain ⟨p,hp⟩ := nonoutgroup_right_path s x hx
-  simp [coverGadget, BTree.map, BTree.rootPath, hp, leafPath, commonPrefix]
+  simp only [coverGadget, BTree.map, BTree.rootPath]
+  rw [hp]
+  rfl
 
 theorem gene_root (s : Switching n) (es : List (Label n × Label n)) :
-    BTree.rootPath ((geneTree (L := L) es).map (leafPath s)) = [] := by
+    BTree.rootPath ((geneTree (L := L) es).map (leafPath (L := L) s)) = [] := by
   unfold geneTree
   rw [BTree.map_spine]
   apply BTree.rootPath_spine
@@ -139,45 +155,46 @@ theorem gene_root (s : Switching n) (es : List (Label n × Label n)) :
     · exact cover_gadget_root s x (coverRest_nonout x hx)
 
 theorem gene_leaf_depth (s : Switching n) (es : List (Label n × Label n)) :
-    BTree.leafDepthSum ((geneTree (L := L) es).map (leafPath s)) =
-      (es.map fun e => (leafPath s (taxonOf e.1)).length +
-        (leafPath s (taxonOf e.2)).length + 1).sum +
-      (nonOutgroupTaxa.map fun x : Taxon n L => (leafPath s x).length + 1).sum := by
+    BTree.leafDepthSum ((geneTree (L := L) es).map (leafPath (L := L) s)) =
+      (es.map fun e => (leafPath (L := L) s (taxonOf e.1)).length +
+        (leafPath (L := L) s (taxonOf e.2)).length + 1).sum +
+      (nonOutgroupTaxa.map fun x : Taxon n L => (leafPath (L := L) s x).length + 1).sum := by
   unfold geneTree
   rw [BTree.map_spine, BTree.leafDepth_spine,
-    coverage_sum (fun x : Taxon n L => (leafPath s x).length + 1)]
-  simp [List.map_append, List.map_map, edgeGadget, coverGadget,
-    BTree.map, BTree.leafDepthSum, leafPath, Nat.add_assoc, Nat.add_left_comm,
-    Nat.add_comm]
+    coverage_sum (fun x : Taxon n L => (leafPath (L := L) s x).length + 1)]
+  have ho : leafPath (L := L) s (Taxon.outgroup : Taxon n L) = [false] := rfl
+  simp only [List.map_append, List.map_map, Function.comp_def, List.sum_append,
+    edgeGadget, coverGadget, BTree.map, BTree.leafDepthSum, ho, List.length_singleton]
+  omega
 
 theorem gene_internal_depth (s : Switching n) (es : List (Label n × Label n)) :
-    BTree.internalDepthSum ((geneTree (L := L) es).map (leafPath s)) =
+    BTree.internalDepthSum ((geneTree (L := L) es).map (leafPath (L := L) s)) =
       (es.map fun e => lcaDepth (L := L) s e.1 e.2).sum := by
   unfold geneTree
   rw [BTree.map_spine]
   rw [BTree.internalDepth_spine]
   · have he : ∀ e : Label n × Label n,
-        BTree.internalDepthSum ((edgeGadget (L := L) e).map (leafPath s)) =
-          lcaDepth s e.1 e.2 := by
+        BTree.internalDepthSum ((edgeGadget (L := L) e).map (leafPath (L := L) s)) =
+          lcaDepth (L := L) s e.1 e.2 := by
       intro e
       have hr := edge_gadget_root (L := L) s e
       simp only [edgeGadget, BTree.map, BTree.rootPath] at hr
       simp [edgeGadget, BTree.map, BTree.internalDepthSum, BTree.rootPath,
         hr, lcaDepth]
     have hc : ∀ x : Taxon n L, x ≠ .outgroup →
-        BTree.internalDepthSum ((coverGadget x).map (leafPath s)) = 0 := by
+        BTree.internalDepthSum ((coverGadget x).map (leafPath (L := L) s)) = 0 := by
       intro x hx
       have hr := cover_gadget_root s x hx
       simp only [coverGadget, BTree.map, BTree.rootPath] at hr
       simp [coverGadget, BTree.map, BTree.internalDepthSum, BTree.rootPath, hr]
-    simp only [List.map_append, List.map_map, List.sum_append, he]
+    simp only [List.map_append, List.map_map, List.sum_append, Function.comp_def, he]
     have hz : (coverRest.map fun x : Taxon n L =>
-        BTree.internalDepthSum ((coverGadget x).map (leafPath s))).sum = 0 := by
+        BTree.internalDepthSum ((coverGadget x).map (leafPath (L := L) s))).sum = 0 := by
       apply List.sum_eq_zero
       intro a ha
       obtain ⟨x,hx,rfl⟩ := List.mem_map.mp ha
       exact hc x (coverRest_nonout x hx)
-    simp [hz, hc (.anchor 0) (by simp)]
+    simp [Function.comp_def, hz, he, hc (.anchor 0) (by simp)]
   · exact cover_gadget_root s (.anchor 0) (by simp)
   · intro t ht
     simp only [List.map_append, List.map_map, List.mem_append, List.mem_map] at ht
@@ -191,25 +208,25 @@ theorem map_edges (f : α → β) (t : BTree α) : (t.map f).edges = t.edges := 
 /-- The cost identity is derived from the literal gene tree and the explicit
     root paths proved to occur in the switched network tree. -/
 theorem exact_cost_identity (s : Switching n) (es : List (Label n × Label n)) :
-    cost (L := L) s es = baseOffset es + delta s es -
+    cost (L := L) s es = baseOffset (L := L) es + delta (L := L) s es -
       ((es.map fun e => lcaDepth (L := L) s e.1 e.2).sum : ℕ) := by
   unfold cost
   rw [BTree.dc_telescope, gene_root, gene_leaf_depth, gene_internal_depth, map_edges]
   simp only [leaf_depth_identity]
   have he : (es.map fun e =>
-        baseDepth (taxonOf (L := L) e.1) + extraDepth s (taxonOf e.1) +
-        (baseDepth (taxonOf e.2) + extraDepth s (taxonOf e.2)) + 1).sum =
-      (es.map fun e => baseDepth (taxonOf (L := L) e.1) + baseDepth (taxonOf e.2) + 1).sum +
-      (es.map fun e => extraDepth s (taxonOf (L := L) e.1) + extraDepth s (taxonOf e.2)).sum := by
+        baseDepth (L := L) (taxonOf (L := L) e.1) + extraDepth (L := L) s (taxonOf e.1) +
+        (baseDepth (L := L) (taxonOf e.2) + extraDepth (L := L) s (taxonOf e.2)) + 1).sum =
+      (es.map fun e => baseDepth (L := L) (taxonOf (L := L) e.1) + baseDepth (L := L) (taxonOf e.2) + 1).sum +
+      (es.map fun e => extraDepth (L := L) s (taxonOf (L := L) e.1) + extraDepth (L := L) s (taxonOf e.2)).sum := by
     rw [← list_sum_map_add]
     congr 1
     apply List.map_congr_left
     intro e _
     omega
   have hc : (nonOutgroupTaxa.map fun x : Taxon n L =>
-      baseDepth x + extraDepth s x + 1).sum =
+      baseDepth x + extraDepth (L := L) s x + 1).sum =
       (nonOutgroupTaxa.map fun x : Taxon n L => baseDepth x + 1).sum +
-      (nonOutgroupTaxa.map (extraDepth s)).sum := by
+      (nonOutgroupTaxa.map (extraDepth (L := L) s)).sum := by
     rw [← list_sum_map_add]
     congr 1
     apply List.map_congr_left
@@ -224,7 +241,7 @@ theorem gene_leaves_count (es : List (Label n × Label n)) :
   have h := coverRest_length (n := n) (L := L)
   unfold geneTree
   rw [BTree.leaves_spine]
-  simp [List.length_flatten, List.map_append, List.map_map, edgeGadget, coverGadget,
+  simp [Function.comp_def, List.length_flatten, List.map_append, List.map_map, edgeGadget, coverGadget,
     BTree.leaves, List.map_const', List.sum_replicate]
   omega
 
