@@ -1,6 +1,6 @@
 import NNIParsimony.Solution
 
-/-! Future kernel axiom audit. This script has not been executed. -/
+/-! Target and proof-library dependency audit. -/
 
 #print axioms NNIParsimonyChallenge.tree_profile
 #print axioms NNIParsimonyChallenge.fib_as_path
@@ -50,3 +50,20 @@ import NNIParsimony.Solution
 #print axioms NNIParsimonyChallenge.endpoint_cherry_leaf_threshold
 #print axioms NNIParsimonyChallenge.endpoint_sharp_family_size
 #print axioms NNIParsimonyChallenge.endpoint_sharp_family_tie
+
+open Lean Elab Command
+
+elab "#auditNNIParsimony" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`NNIParsimony).isPrefixOf moduleName && moduleName != `NNIParsimony.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditNNIParsimony

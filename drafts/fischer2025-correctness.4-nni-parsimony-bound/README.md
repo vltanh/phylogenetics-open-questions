@@ -48,7 +48,7 @@ For every pair of alignment rows, count matches minus differences. If `k >= 1` a
 
 The exact correlation generating function is `2(1-x) product_i P_(n_i-1)`, where the `n_i` are the sizes of rooted subtrees hanging from the path between the two leaves. This follows from literal endpoint-conditioned Fitch enumeration. A path-separator inequality proves the criterion, and a noncherry family ties at `n=2k+2` for every `k>=2`.
 
-Qian–Wu–Xie already establish cherry recognition at this leaf-number bound using paired VC dimension. The extension here supplies a concrete quantitative derivation, count-only implementation, and matching Lean draft for binary trees; it does not claim their recognition theorem as new. `checks/cherries.py` computes all cherries in `O(n²L)` elementary additions with `O(n²)` counters for an explicitly supplied complete cumulative alignment of `L` characters.
+Qian–Wu–Xie already establish cherry recognition at this leaf-number bound using paired VC dimension. The extension here supplies a concrete quantitative derivation, count-only implementation, and matching Lean proof for binary trees; it does not claim their recognition theorem as new. `checks/cherries.py` computes all cherries in `O(n²L)` elementary additions with `O(n²)` counters for an explicitly supplied complete cumulative alignment of `L` characters.
 
 ### Full reconstruction and input recognition — Partial
 
@@ -80,9 +80,9 @@ Both complementary binary characters are counted. Pinning one leaf state divides
 ## Contents
 
 - `docs/paper.tex`, `docs/paper.pdf`: draft paper and rendered copy.
-- `lean/NNIParsimony/`: definitions and proof drafts for the exact and cumulative theorems.
-- `lean/palomar/NNIParsimony/`: independent Challenge, proved-draft Solution, Comparator configuration, and `formalization.yaml`.
-- `lean/scripts/Audit.lean`: future kernel axiom audit commands.
+- `lean/NNIParsimony/`: definitions and proofs for the exact and cumulative theorems.
+- `lean/palomar/NNIParsimony/`: independent Challenge, Solution, Comparator configuration, and `formalization.yaml`.
+- `lean/scripts/Audit.lean`: enforcing kernel axiom audit.
 - `checks/verify.py`: independent exact finite checks of the local results.
 - `checks/global_verify.py`: every ordered pair of labeled binary trees through six leaves, checking the global bounds and equality criteria.
 - `checks/correlation_verify.py`: exact two-leaf polynomials and cherry recovery on every labeled tree through seven leaves, plus coefficient and boundary checks.
@@ -94,7 +94,7 @@ Both complementary binary characters are counted. Pinning one leaf state divides
 
 ## Verification status
 
-**Source-reviewed, uncompiled Lean draft.** There are no proof holes outside the deliberately incomplete Challenge, and no added axioms. Agents checked the mathematical argument, paper/statement correspondence, and relevant APIs against the pinned Mathlib source. Lean compilation, Comparator, NanoDa, and a kernel axiom audit have not run. Consequently no kernel-verified proof or successful Palomar submission is claimed; elaboration fixes may still be needed.
+**Pinned Lean verification passed.** All 48 original targets passed the build and Comparator in both Lean and NanoDa. The enforcing audit checked 613 library and Solution declarations and found only `propext`, `Quot.sound` and `Classical.choice`. Original theorem signatures were preserved. The integration repaired noncomputable declarations, coefficient simplification and list/antidiagonal elaboration.
 
 The independent checker passed:
 

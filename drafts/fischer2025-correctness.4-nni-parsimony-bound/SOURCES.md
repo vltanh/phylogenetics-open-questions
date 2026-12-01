@@ -50,4 +50,4 @@ The parent repository audit checked existing question directories, remote branch
 - The cumulative NNI theorem classifies all local positive and zero gaps. The global theorem rules out every negative cumulative gap and identifies equality exactly with equal cumulative alignments.
 - Global exact-score maximum-parsimony optimality remains open. Global cumulative weak optimality is proved here; sharp global uniqueness follows using Qian–Wu–Xie's prior injectivity theorem. Standalone structural Lean formalization is Partial, and the duplicated mathematical checkpoint is retired.
 - Arbitrary empirical alignments are outside these claims. Unequal score-layer multiplicities are covered by the global extension when they are nonincreasing in the source score; arbitrary nonmonotone multiplicities are not covered.
-- Lean source review is complete for this draft, but compilation, Comparator, NanoDa, and kernel axiom audit are pending by design.
+- The pinned build, both Comparator kernels and the 613-declaration dependency audit passed all 48 original targets.

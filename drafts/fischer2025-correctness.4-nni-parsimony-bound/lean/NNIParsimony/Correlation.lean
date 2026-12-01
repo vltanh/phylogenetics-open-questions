@@ -12,7 +12,7 @@ are fixed while all other leaf states are enumerated by `outcomes`. -/
 theorem fib_next (n : ℕ) (hn : 0 < n) :
     fibPoly n + 2 * X * fibPoly (n - 1) = fibPoly (n + 1) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
-  simpa only [Nat.add_sub_cancel] using (fib_recur m).symm
+  simpa only [Nat.succ_eq_add_one, Nat.add_sub_cancel] using (fib_recur m).symm
 
 /-- The antisymmetric endpoint component is multiplied by one explicit
 factor each time an actual rooted subtree is attached. -/
@@ -32,10 +32,10 @@ theorem spine_profile_difference (bs : List BTree) :
     have hp : fibPoly (b.leaves + 1) = pathPoly (b.leaves - 1) := by
       rw [fib_as_path _ (by omega)]
       congr 1
-      omega
     rw [hp] at hf
     simp only [spineOutcomes, profile_product, tree_profile,
-      correlationSizes, List.map_cons, forestPoly, mixProfile]
+      show correlationSizes (b :: bs) = (b.leaves - 1) :: correlationSizes bs from rfl,
+      forestPoly, mixProfile]
     constructor
     · linear_combination
         (fibPoly b.leaves + 2 * X * fibPoly (b.leaves - 1)) * hz +
@@ -55,7 +55,7 @@ theorem endpoint_zero (bs : List BTree) (t : Shade) :
       (profile (spineOutcomes bs t)).both := by
   have h := profile_total ((spineOutcomes bs t).map (joinOutcome ⟨.zero, 0⟩))
   rw [profile_map_join] at h
-  simpa [endpointGenerating, List.map_map, atomProfile, mixProfile,
+  simpa [endpointGenerating, List.map_map, Function.comp_def, atomProfile, mixProfile,
     add_comm, add_left_comm, add_assoc] using h
 
 theorem endpoint_one (bs : List BTree) (t : Shade) :
@@ -65,7 +65,7 @@ theorem endpoint_one (bs : List BTree) (t : Shade) :
       (profile (spineOutcomes bs t)).both := by
   have h := profile_total ((spineOutcomes bs t).map (joinOutcome ⟨.one, 0⟩))
   rw [profile_map_join] at h
-  simpa [endpointGenerating, List.map_map, atomProfile, mixProfile,
+  simpa [endpointGenerating, List.map_map, Function.comp_def, atomProfile, mixProfile,
     add_comm, add_left_comm, add_assoc] using h
 
 /-- The exact signed generating function is derived from the complete
@@ -128,7 +128,8 @@ theorem forest_separated_upper (ns : List ℕ) (k : ℕ) :
       rw [separatedSpan_cons a _ htail, path_separator, coeff_add]
       have hm : (forestPoly (a :: b :: bs)).coeff k ≤
           (pathPoly a * pathPoly (separatedSpan (b :: bs))).coeff k := by
-        simp only [forestPoly, coeff_mul]
+        change (pathPoly a * forestPoly (b :: bs)).coeff k ≤ _
+        rw [coeff_mul, coeff_mul]
         apply Finset.sum_le_sum
         intro uv huv
         apply mul_le_mul_of_nonneg_left (ih uv.2)
@@ -171,7 +172,8 @@ theorem forest_separated_strict (a b : ℕ) (ns : List ℕ) (k : ℕ)
     exact mul_pos (by norm_num) hp
   have hm : (forestPoly (a :: b :: ns)).coeff k ≤
       (pathPoly a * pathPoly (separatedSpan (b :: ns))).coeff k := by
-    simp only [forestPoly, coeff_mul]
+    change (pathPoly a * forestPoly (b :: ns)).coeff k ≤ _
+    rw [coeff_mul, coeff_mul]
     apply Finset.sum_le_sum
     intro uv huv
     exact mul_le_mul_of_nonneg_left (forest_separated_upper (b :: ns) uv.2)
@@ -198,7 +200,9 @@ theorem endpoint_cumulative_cherry_iff (bs : List BTree) (hbs : bs ≠ [])
       have hne : 2 * (forestPoly (correlationSizes (a :: b :: bs))).coeff k ≠
           2 * (pathPoly (separatedSpan (correlationSizes (a :: b :: bs)))).coeff k := by
         change 2 * (forestPoly ((a.leaves - 1) :: (b.leaves - 1) ::
-          correlationSizes bs)).coeff k ≠ _
+          correlationSizes bs)).coeff k ≠
+            2 * (pathPoly (separatedSpan ((a.leaves - 1) :: (b.leaves - 1) ::
+              correlationSizes bs))).coeff k
         omega
       simp [hne]
 

@@ -176,7 +176,7 @@ def main():
         assert 2 * coefficient(p, k - 1) == 0
         report["sharp_family_parameters"] += 1
     report["status"] = "passed"
-    report["lean_compiled"] = False
+    report["lean_compiled_by_this_check"] = False
     Path(__file__).with_name("verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 

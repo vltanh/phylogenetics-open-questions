@@ -73,7 +73,7 @@ def main():
                     assert actual == predicted >= sum(lam * c for lam, c in zip(jump, crossings))
                     assert (actual == 0) == all(not lam or equal[k] for k, lam in enumerate(jump))
                     report["monotone_weight_comparisons"] += 1
-    report.update(status="passed", lean_compiled=False)
+    report.update(status="passed", lean_compiled_by_this_check=False)
     Path(__file__).with_name("global-verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 

@@ -53,7 +53,7 @@ theorem product_support (p q : Poly) (a b j : ℕ)
     (fun uv huv => mul_nonneg (hp0 uv.1) (hq0 uv.2))]
   constructor
   · rintro ⟨⟨u,v⟩, huv, hpos⟩
-    have hs : u + v = j := Finset.mem_antidiagonal.mp huv
+    have hs : u + v = j := Finset.HasAntidiagonal.mem_antidiagonal.mp huv
     rcases mul_pos_iff.mp hpos with h | h
     · have hu : u ≤ a := (hp u).mp h.1
       have hv : v ≤ b := (hq v).mp h.2
@@ -61,10 +61,10 @@ theorem product_support (p q : Poly) (a b j : ℕ)
     · exact False.elim ((not_lt_of_ge (hp0 u)) h.1)
   · intro hj
     by_cases ha : j ≤ a
-    · refine ⟨(j,0), Finset.mem_antidiagonal.mpr (by simp), ?_⟩
+    · refine ⟨(j,0), Finset.HasAntidiagonal.mem_antidiagonal.mpr (by simp), ?_⟩
       exact mul_pos ((hp j).mpr ha) ((hq 0).mpr (Nat.zero_le b))
     · have hab : j - a ≤ b := by omega
-      refine ⟨(a,j-a), Finset.mem_antidiagonal.mpr (by omega), ?_⟩
+      refine ⟨(a,j-a), Finset.HasAntidiagonal.mem_antidiagonal.mpr (by omega), ?_⟩
       exact mul_pos ((hp a).mpr le_rfl) ((hq (j-a)).mpr hab)
 
 /-- The exact support of a path forest is governed by the sum of its path

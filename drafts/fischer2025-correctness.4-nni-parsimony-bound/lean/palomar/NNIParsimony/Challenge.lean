@@ -2,6 +2,8 @@ import Mathlib
 
 set_option autoImplicit false
 
+noncomputable section
+
 -- BEGIN SHARED DEFINITIONS
 namespace NNIParsimony
 
@@ -458,3 +460,5 @@ theorem endpoint_sharp_family_tie (j : ℕ) :
   sorry
 
 end NNIParsimonyChallenge
+
+end

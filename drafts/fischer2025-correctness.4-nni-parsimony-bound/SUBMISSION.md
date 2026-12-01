@@ -20,9 +20,9 @@ All targets have identical theorem signatures in the Challenge and Solution, and
 
 ## Current status
 
-**Prepared for submission as an explicitly uncompiled draft.** Source and mathematical review, exact finite checks, and package consistency checks have been performed. No external Palomar submission has been made. No successful Lean build, Comparator run, NanoDa run, or kernel axiom audit is claimed.
+**Local verification passed.** The pinned Lean build and both Comparator kernels accepted all 48 original targets. The full dependency audit checked 613 library and Solution declarations.
 
-The Comparator permits only `propext`, `Quot.sound`, and `Classical.choice`. The proof sources add no axioms; the actual transitive kernel axiom list remains to be measured after compilation.
+The Comparator permits only `propext`, `Quot.sound`, and `Classical.choice`. All 613 audited declarations depend only on these permitted standard axioms.
 
 ## Reproducible source checks
 
@@ -37,18 +37,18 @@ python checks/source_audit.py
 
 The `source_audit.py` command checks shared definitions, theorem-signature correspondence, proof-hole isolation, local import coverage, and all declared submission targets. It writes `checks/source-audit.json`; it does not invoke Lean.
 
-## Optional downstream compilation and audit
+## Reproduce the build and kernel audit
 
-These commands are instructions for later validation; they were not executed during preparation:
+Run from the question directory.
 
 ```bash
 cd lean
-lake update
 lake build
 lake env lean scripts/Audit.lean
+PATH="$(lean --print-prefix)/bin:$PATH" lake env lake comparator --config=palomar/NNIParsimony/comparator.json
 ```
 
-Then run the Palomar Comparator against `palomar/NNIParsimony/comparator.json` with the environment's supported invocation. The configuration enables NanoDa for that future run. No undocumented CLI command or service acceptance is assumed here.
+The Comparator configuration enables NanoDa alongside the default Lean kernel. Both checks passed locally.
 
 The submission's mathematical scope is recursive Fitch scores on actual rooted binary subtrees and their NNI reconnections, global comparisons between actual complete character lists, and literal endpoint-conditioned trees described by a path with hanging rooted subtrees. The 48 targets include the full score histogram, global cumulative bound/equality, nonincreasing-weight bound/equality, and a concrete sharp cherry-recognition statistic. Character-list matching is an arbitrary bijection, so common taxon labelings are included. Classical Fitch optimality supplies the link to the graph-minimum definition in the paper; it is disclosed as background rather than inserted as an axiom.
 
@@ -56,4 +56,4 @@ Qian–Wu–Xie's prior cumulative injectivity and cherry-minor reconstruction a
 
 ## Review notes
 
-The manuscript, proof drafts, and independent checker were reviewed by cooperating agents. Source review included the pinned Mathlib APIs used for binomial coefficients, polynomial coefficients, convolution support, recursion, polynomial additive functionals, finite sums, and cutoff rearrangement. The lexicographic recursive proof in `Forests.lean` and arithmetic elaboration in `Path.lean` are natural first places to inspect if the first build requests adjustments. No human review is claimed.
+The manuscript, Lean proofs and independent checker were reviewed by cooperating agents. Source review included the pinned Mathlib APIs used for binomial coefficients, polynomial coefficients, convolution support, recursion, polynomial additive functionals, finite sums, and cutoff rearrangement. The integration repaired elaboration while retaining every original theorem statement. No human review is claimed.

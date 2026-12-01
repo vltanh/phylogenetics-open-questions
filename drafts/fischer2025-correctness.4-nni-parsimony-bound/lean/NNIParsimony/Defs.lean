@@ -2,6 +2,8 @@ import Mathlib
 
 set_option autoImplicit false
 
+noncomputable section
+
 -- BEGIN SHARED DEFINITIONS
 namespace NNIParsimony
 
@@ -170,3 +172,5 @@ def separatedSpan (ns : List ℕ) : ℕ := ns.sum + ns.length - 1
 
 end NNIParsimony
 -- END SHARED DEFINITIONS
+
+end

@@ -20,7 +20,7 @@ private theorem pathCoeff_step (n j : ℕ) :
       Nat.choose_eq_zero_of_lt (by omega)
     have h₃ : (n + 1 - j).choose j = 0 :=
       Nat.choose_eq_zero_of_lt (by omega)
-    simp [pathCoeff, h₁, h₂, h₃]
+    simp only [pathCoeff, h₁, h₂, h₃, Nat.cast_zero, mul_zero, add_zero]
 
 /-- The coefficient counts independent j-sets of the path, with two colours
 per selected vertex.  The natural-number binomial convention also handles
@@ -29,18 +29,18 @@ theorem path_coeff (n j : ℕ) : (pathPoly n).coeff j = pathCoeff n j := by
   induction n using Nat.twoStepInduction generalizing j with
   | zero =>
       by_cases hj : j = 0
-      · subst j; norm_num [pathPoly, pathCoeff]
+      · subst j; norm_num [pathPoly, pathCoeff, Polynomial.coeff_one]
       · have hc : (0 + 1 - j).choose j = 0 :=
           Nat.choose_eq_zero_of_lt (by omega)
-        simp [pathPoly, pathCoeff, hc, hj]
+        simp [pathPoly, pathCoeff, hc, hj, Polynomial.coeff_one]
   | one =>
       by_cases hj₀ : j = 0
-      · subst j; norm_num [pathPoly, pathCoeff]
+      · subst j; norm_num [pathPoly, pathCoeff, Polynomial.coeff_one]
       · by_cases hj₁ : j = 1
-        · subst j; norm_num [pathPoly, pathCoeff]
+        · subst j; norm_num [pathPoly, pathCoeff, Polynomial.coeff_one]
         · have hc : (1 + 1 - j).choose j = 0 :=
             Nat.choose_eq_zero_of_lt (by omega)
-          simp [pathPoly, pathCoeff, hc, hj₀, hj₁, Polynomial.coeff_X]
+          simp [pathPoly, pathCoeff, hc, hj₀, hj₁, Polynomial.coeff_X, Polynomial.coeff_one, eq_comm]
   | more n hn hn₁ =>
       cases j with
       | zero =>

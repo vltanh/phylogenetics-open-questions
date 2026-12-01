@@ -114,7 +114,7 @@ def main():
         p = multiply(path_poly(1), path_poly(2*k-3))
         assert coefficient(p,k) == coefficient(path_poly(2*k-1),k)
         report['sharp_boundary_cases'] += 1
-    report.update(status='passed', lean_compiled=False,
+    report.update(status='passed', lean_compiled_by_this_check=False,
                   graph_max_leaves=7, partition_max_branch_leaves=28)
     Path(__file__).with_name('correlation-verification.json').write_text(
         json.dumps(report, indent=2)+'\n')

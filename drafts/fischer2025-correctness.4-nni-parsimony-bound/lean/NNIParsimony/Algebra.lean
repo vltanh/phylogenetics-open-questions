@@ -26,7 +26,7 @@ theorem fib_add (a b : ℕ) :
   | zero => simp
   | one =>
     have h := fib_recur a
-    simpa [Nat.add_assoc] using h
+    simpa [Nat.add_assoc, pathPoly] using h
   | more b ih0 ih1 =>
     have ha := fib_recur (a + b + 1)
     have hb := fib_recur (b + 1)
@@ -46,7 +46,7 @@ theorem fib_singleton_add (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
   have hr := fib_recur a
   rw [show a + 1 + (b + 1) = (a + 1) + b + 1 by omega]
   rw [h, hr]
-  simp only [Nat.add_sub_cancel]
+  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel]
   ring
 
 theorem fib_ambiguous_add (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
@@ -56,7 +56,7 @@ theorem fib_ambiguous_add (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
   obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ha)
   obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hb)
   rw [show a + 1 + (b + 1) - 1 = a + b + 1 by omega, fib_add]
-  simp only [Nat.add_sub_cancel]
+  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel]
   ring
 
 theorem fib_as_path (n : ℕ) (hn : 0 < n) : fibPoly n = pathPoly (n - 2) := by

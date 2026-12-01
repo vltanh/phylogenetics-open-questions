@@ -254,13 +254,13 @@ theorem outcome_score_lt_leaves (t : BTree) :
   induction t with
   | leaf =>
     intro o ho
-    simp only [outcomes, List.mem_cons, List.mem_singleton] at ho
+    simp only [outcomes, List.mem_cons, List.not_mem_nil, or_false] at ho
     rcases ho with rfl | rfl <;> simp [BTree.leaves]
   | fork l r ihl ihr =>
     intro o ho
     simp only [outcomes, List.mem_flatMap] at ho
-    rcases ho with ⟨a, ha, hb⟩
-    rcases List.mem_map.mp hb with ⟨b, hb, rfl⟩
+    rcases ho with ⟨a, ha, hbo⟩
+    rcases List.mem_map.mp hbo with ⟨b, hb, rfl⟩
     have hla := ihl a ha
     have hrb := ihr b hb
     have hc : fitchBump a.shade b.shade ≤ 1 := by

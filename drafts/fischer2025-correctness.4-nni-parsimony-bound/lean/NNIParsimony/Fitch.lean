@@ -102,8 +102,8 @@ theorem quad_plus4 (a b c d d' : Profile) :
     quadForm a b c (plusProfile d d') = quadForm a b c d + quadForm a b c d' := by
   simp only [quadForm, plusProfile]; ring
 
-/-- Exhaustive Fitch-set calculation on all 3^4 root-set configurations. -/
 set_option maxHeartbeats 0 in
+/-- Exhaustive Fitch-set calculation on all 3^4 root-set configurations. -/
 theorem raw_gap_quad (a b c d : Outcome) :
     rawGap a b c d = quadForm (atomProfile a) (atomProfile b) (atomProfile c) (atomProfile d) := by
   rcases a with ⟨sa, ia⟩
@@ -163,7 +163,7 @@ theorem raw_gap_coefficient (a b c d : Outcome) (k : ℕ) :
         ((joinOutcome (joinOutcome a c) (joinOutcome b d)).score : ℤ) -
           ((joinOutcome (joinOutcome a b) (joinOutcome c d)).score : ℤ)
       else 0 := by
-  simp [rawGap, coeff_C_mul_X_pow, eq_comm]
+  simp only [rawGap, coeff_C_mul_X_pow, eq_comm]
 
 theorem coeff_list_sum (ps : List Poly) (k : ℕ) :
     ps.sum.coeff k = (ps.map fun p => p.coeff k).sum := by
