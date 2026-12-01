@@ -1,3 +1,3 @@
 # Relationships
 
-JSON records (individual objects or arrays in `catalogue-*.json`) follow the corresponding schema in [schemas](../schemas/). IDs are permanent. No record means unverified or not formalized, as applicable. Legacy metadata is provenance only, not an assessment.
+Relationship records link answers to questions by ID and describe the scope of each answer. See the [relationship schema](../schemas/relationship.schema.json).

@@ -1,3 +1,3 @@
 # Reviews
 
-JSON records (individual objects or arrays in `catalogue-*.json`) follow the corresponding schema in [schemas](../schemas/). IDs are permanent. No record means unverified or not formalized, as applicable. Legacy metadata is provenance only, not an assessment.
+Review records document mathematical assessments of answers, with an outcome and evidence for a named reviewer and source revision. See the [assessment schema](../schemas/assessment.schema.json).

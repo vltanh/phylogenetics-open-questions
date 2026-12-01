@@ -1,3 +1,3 @@
 # Permissions
 
-JSON records (individual objects or arrays in `catalogue-*.json`) follow the corresponding schema in [schemas](../schemas/). IDs are permanent. No record means unverified or not formalized, as applicable. Legacy metadata is provenance only, not an assessment.
+Permission records identify which assessment types a contributor is authorized to perform. See the [permission schema](../schemas/permission.schema.json).

@@ -1,3 +1,3 @@
 # Verifications
 
-JSON records (individual objects or arrays in `catalogue-*.json`) follow the corresponding schema in [schemas](../schemas/). IDs are permanent. No record means unverified or not formalized, as applicable. Legacy metadata is provenance only, not an assessment.
+Verification records document fidelity, Lean elaboration, and kernel checks. Each record identifies the target, verifier, source revision, outcome, and evidence. See the [assessment schema](../schemas/assessment.schema.json).
