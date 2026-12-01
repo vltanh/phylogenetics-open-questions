@@ -47,6 +47,5 @@ on actual finite phylogenetic tree spaces.
 
 These are research drafts with explicit scope, not claims of independently established
 historical novelty. Primary-source searches found no exact duplicate of the proposed
-scoped results, but do not prove exhaustive novelty. The Lean sources are reviewed
-and uncompiled; compilation, kernel/comparator checks and Palomar submission are
-separate outstanding steps. Each developed question has its own directory and PR.
+scoped results, but do not prove exhaustive novelty. For the capped-RF package, the pinned Lean build, axiom audit, and default-kernel
+Comparator passed all 15 targets. Each developed question has its own directory and PR.

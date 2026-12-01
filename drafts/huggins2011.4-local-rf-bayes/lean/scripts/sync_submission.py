@@ -39,11 +39,13 @@ def header(module, name):
 
 
 def expected():
-    definitions = (ROOT / "LocalRF/Defs.lean").read_text().split("namespace LocalRF", 1)[1]
+    source = (ROOT / "LocalRF/Defs.lean").read_text()
+    imports = "".join(line + "\n" for line in source.splitlines() if line.startswith("import "))
+    definitions = source.split("namespace LocalRF", 1)[1]
     prelude = ("\nnamespace LocalRFChallenge\n\nopen Finset LocalRF\nopen scoped symmDiff\n\n"
                "variable {I F : Type*} [Fintype I] [DecidableEq I] "
                "[Fintype F] [DecidableEq F]\n\n")
-    challenge = ("import Mathlib\n\n/- Independent specification; intentional proof holes only here. -/\n"
+    challenge = (imports + "\n/- Independent specification; intentional proof holes only here. -/\n"
                  "namespace LocalRF" + definitions + prelude)
     solution = "import LocalRF.Quartet\n" + prelude
     for module, name, args in TARGETS:
@@ -84,7 +86,7 @@ def main():
             if re.search(r"\b" + token + r"\b", text):
                 raise SystemExit(f"Forbidden proof token {token}: {path}")
     print(json.dumps({"source_interfaces": "matched", "targets": len(TARGETS),
-                      "proof_admissions": 0, "lean_compilation": "not run"}))
+                      "proof_admissions": 0}))
 
 
 if __name__ == "__main__":

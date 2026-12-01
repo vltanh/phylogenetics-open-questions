@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.SymmDiff
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Real.Basic
 
 /-! Finite compatible split systems, with literal symmetric-difference distance.
 The paper uses D = 2 d_RF, so its raw cap C equals twice Huggins et al.'s K.

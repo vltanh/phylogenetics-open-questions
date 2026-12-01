@@ -1,4 +1,9 @@
 import LocalRF.Defs
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 namespace LocalRF
 
@@ -252,7 +257,7 @@ theorem envelope_le_retained (p : I → ℝ) (trees : I → Finset F)
     (C : ℝ) (A : Finset I) (T : Finset F) :
     envelope p trees C A ≤ retainedRisk p trees C A T := by
   unfold envelope retainedRisk
-  exact add_le_add_right (medianCost_le p trees A T) _
+  exact add_le_add_left (medianCost_le p trees A T) _
 
 theorem retained_eq_envelope_iff (p : I → ℝ) (trees : I → Finset F)
     (C : ℝ) (A : Finset I) (T : Finset F) :

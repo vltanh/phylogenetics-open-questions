@@ -1,6 +1,6 @@
 # Source and novelty check
 
-Question `huggins2011.4` asks for a local, ceiling-truncated RF Bayes estimator. The full source discussion is [Huggins et al. (2011)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3114872/), especially the discussion corresponding to page 538. The source uses empirical posterior samples and discusses tree summaries that can be unresolved, although its particular hill climber is binary-only.
+Question `huggins2011.4` asks for a local, ceiling-truncated RF Bayes estimator. In the discussion on page 538, Huggins et al. propose the capped loss and interpret it as smoothing the likelihood locally. For a weighted posterior, minimizing the loss is equivalent to maximizing the posterior mass weighted by `(K - d_RF(T, U))_+`. A posterior mode agrees with an ML tree under a uniform prior. Their ordinary RF Bayes estimator permits unresolved consensus trees. Their binary NNI heuristic addresses a separate computation. [Published paper](https://doi.org/10.1093/sysbio/syr021) · [Authors’ preprint](https://arxiv.org/abs/0911.0645)
 
 The ordinary RF majority-median theorem is existing work, including [Holder, Sukumaran, and Lewis (2008)](https://doi.org/10.1080/10635150802422308) and the source's own consensus section. The manuscript does not claim that theorem or the elementary minimum-over-retained-subsets identity as independently novel. It develops their joint consequences into a complete optimizer classification, a support-clique restriction, an observed-split radius theorem, and exact algorithms with complete ties and cap paths.
 

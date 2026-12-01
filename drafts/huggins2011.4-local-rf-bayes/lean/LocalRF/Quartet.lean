@@ -1,4 +1,6 @@
 import LocalRF.Main
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
 
 namespace LocalRF
 
@@ -12,7 +14,7 @@ theorem quartet_binary_risk (C : ℝ) (i : Fin 3) (hC : 0 ≤ C) :
     risk quartetWeights quartetTrees C {i} = (2 / 3 : ℝ) * min 2 C := by
   fin_cases i <;>
     norm_num [risk, quartetWeights, quartetTrees, dist, mismatch,
-      Fin.sum_univ_succ, min_eq_left hC] <;> ring
+      Fin.sum_univ_succ, Finset.filter_eq', min_eq_left hC] <;> ring
 
 /-- Exact switch: C=3/2 for raw distance, or K=3/4 for normalized RF. -/
 theorem quartet_boundary (C : ℝ) (hC : 0 < C) :

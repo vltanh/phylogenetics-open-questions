@@ -35,11 +35,9 @@ all optima or a compressed family of compatible tie refinements.
 
 The question is \texttt{huggins2011.4} in the accompanying catalogue.
 Huggins et al.~\cite{huggins} proposed a ceiling on RF loss in their discussion
-of more local tree summaries. We study the finite posterior objective they
-proposed, rather than the statistical approximation error of an MCMC sample.
-The input may be a weighted empirical posterior or any explicitly represented
-finite probability distribution. No independence assumption on sampled trees
-is used by the optimization result.
+of more local tree summaries. We study the finite posterior objective for a weighted empirical sample or any
+explicitly represented finite probability distribution. The optimization result
+applies to samples with dependent draws as well.
 
 \paragraph{Normalization.}
 Write $S(T)$ for the set of nontrivial splits of $T$. Throughout the proofs,
@@ -52,6 +50,14 @@ $\min(d_{\rm RF},K)=\tfrac12\min(\RF,C)$, with exactly the same minimizers.
 The command-line option \texttt{--cap K} uses the half-distance convention;
 all internal arithmetic and the displayed cap-path records use $\RF,C$.
 This matters when unresolved trees differ by a single contraction.
+
+For weights $p_i$ of total mass $W$, the capped risk in the half-distance
+convention is $KW-\sum_i p_i\max\{0,K-d_{\rm RF}(T,T_i)\}$. The criterion
+rewards posterior mass within
+distance $K$, with weight decreasing linearly to zero. For $0<K\leq 1/2$ all
+optima are posterior modes. Under a uniform prior, the full posterior mode
+maximizes the marginal likelihood for the topology. When $K$ reaches the
+diameter of tree space, the ordinary RF median criterion is recovered.
 
 We do not require the output to be binary. The binary-only optimization
 problem has a different feasible set, and the majority operation below is
@@ -138,9 +144,11 @@ satisfies $R_C(T)=Q_{A_C(T)}(C,T)$. The strict inequality in the active set is
 intentional; observations exactly at the ceiling may be left out.
 
 Let $G_C$ be the simple graph on sample indices in which distinct $i,j$ are
-adjacent when $\RF(T_i,T_j)<2C$. Every active set is a clique: for its two
-members, the triangle inequality gives
-$\RF(T_i,T_j)\leq\RF(T_i,T)+\RF(T,T_j)<2C$.
+adjacent if $\RF(T_i,T_j)<2C$. Every active set is a clique, since for any
+two members the triangle inequality gives
+\[
+\RF(T_i,T_j)\leq\RF(T_i,T)+\RF(T,T_j)<2C.
+\]
 
 \begin{theorem}[All capped-RF Bayes estimators]\label{thm:main}
 For a feasible candidate $T$, the following are equivalent.
@@ -324,13 +332,10 @@ Proposition~\ref{prop:quartet} & \texttt{quartet\_star\_risk},
 \end{tabular}
 \end{center}
 
-This is a source-reviewed Lean draft. Compilation, kernel checking,
-Comparator execution, and NanoDa verification have not been run. Proof
-sources and the submission Solution contain no admissions or custom axioms;
-the separate Challenge intentionally leaves the listed problems unproved.
-The package includes matching Challenge/Solution statements, pinned
-dependencies, and reproducible structural checks. No external submission
-or source-author endorsement is claimed.
+The pinned Lean build, axiom audit, and default-kernel Comparator passed
+all 15 targets. The only axioms were \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. The standalone Challenge
+contains the deliberate proof placeholders. NanoDa was unavailable locally.
 
 The independent checker enumerates all $4$, $26$, and $236$ compatible
 unrooted split systems on four, five, and six taxa. It compares the literal

@@ -105,8 +105,7 @@ def main():
     assert len(solver.cap_path(binary, [Q(1, 3)] * 3)) == 2
     print(json.dumps({"status": "passed", "tree_space_sizes": counts,
                       "posterior_cap_cases": cases, "checked_optimal_trees": optimal_trees,
-                      "open_cap_regimes": paths,
-                      "lean_compilation": "not run"}, indent=2))
+                      "open_cap_regimes": paths}, indent=2))
 
 
 if __name__ == "__main__":

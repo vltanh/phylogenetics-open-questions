@@ -4,7 +4,7 @@
 
 **Result:** an exact characterization and two algorithms for capped Robinson–Foulds Bayes estimators, for an arbitrary finite weighted posterior on any number of taxa. Input and output trees may be unresolved.
 
-**Status:** research draft; mathematical and Lean sources reviewed, independent exact checks passed. **Lean was not compiled or kernel-verified.** The Palomar package is prepared for validation and submission; it has not been submitted.
+**Status:** The pinned Lean build, axiom audit, and default-kernel Comparator passed for all 15 targets. The independent exact checks also passed. The local Comparator run used a temporary configuration with NanoDa disabled because the executable was unavailable.
 
 ## Main result
 
@@ -16,7 +16,9 @@ For any retained subset `A` of posterior trees, let `w_A` be its total weight, `
 
 Every optimal tree is a compatible weighted-majority consensus of its active subset, with all compatible choices at exactly half support allowed. The active subset consists of sampled trees at distance strictly below `C`.
 
-The result gives three useful reductions:
+For small caps, the estimator returns a posterior mode. For caps at least the maximum tree distance, it returns an ordinary RF median. At an intermediate cap, the objective rewards posterior mass in a neighborhood of each candidate, with weight decreasing linearly to zero at the cap.
+
+The result gives three reductions:
 
 - **Only cliques are needed.** Join sampled trees when their raw distance is `< 2C`. Enumerate all nonempty cliques, not just maximal cliques; form their weighted-majority consensuses. A winning clique also describes every compatible half-support refinement belonging to that family of optima.
 - **Only observed splits are needed.** Every optimum uses observed splits and lies at raw distance `< C` from a positive-weight input. Enumerating these finite Hamming balls finds **all** optimizers. For each fixed cap, its running time is polynomial in sample size and taxon count; the exponent depends on the cap.
@@ -35,9 +37,9 @@ python checks/verify.py
 python lean/scripts/sync_submission.py --check
 ```
 
-`--cap` uses **half** split symmetric difference. The JSON input supplies named taxa, nonnegative rational weights, and each tree's nontrivial splits, listing either side of a split. Identical trees are merged and weights normalized. Zero-weight inputs are discarded. Incompatible input split sets are rejected. The output uses exact rational risk values.
+`--cap` uses **half** split symmetric difference. The JSON input supplies at least four distinct named taxa, nonnegative rational weights, and each tree's nontrivial splits, listing either side of a split. Identical trees are merged and weights normalized. Zero-weight inputs are discarded. Incompatible input split sets are rejected. The output uses exact rational risk values.
 
-The clique solver returns canonical strict-majority optimizers and retained-set certificates. In each certificate, include `strict` splits and any compatible subset of `ties`; these families collectively contain every optimum. The radius solver lists every optimal split system explicitly. Internal certificate masks and `cap_path_raw_D` are in the documented raw-distance convention.
+The clique solver returns canonical strict-majority optimizers and retained-set certificates. In each certificate, include `strict` splits and any compatible subset of `ties`; these families collectively contain every optimum. The radius solver lists every optimal split system explicitly. The `--path` output gives the risk on each open cap interval and lists canonical trees. Run either solver at a breakpoint to recover all its ties. Internal certificate masks and `cap_path_raw_D` use raw distance.
 
 The example gives weight `1/3` to each binary quartet. The three binary modes win for `0<K<3/4`; the star and three binary trees tie at `K=3/4`; the star wins for `K>3/4`. At `K=1`, its expected loss is `1/2`.
 
@@ -61,19 +63,18 @@ The draft is [docs/paper.tex](docs/paper.tex); its PDF is generated from that fi
 
 The separate integration review in `checks/independent_tree_audit.py` checks another 720 posterior/cap cases without importing the solver. `docs/research-selection.md` records cross-question priority and prior-work exclusions.
 
-`lean/scripts/sync_submission.py --check` checks exact source agreement of the independent Challenge definitions, all 15 exported theorem signatures, Solution wrappers, comparator target list, and audit script. It rejects admissions and custom axioms in proof files and Solutions. This is a source check, **not** Lean elaboration or a kernel guarantee.
+`lean/scripts/sync_submission.py --check` checks exact source agreement of the independent Challenge definitions, all 15 exported theorem signatures, Solution wrappers, comparator target list, and audit script. It rejects admissions and custom axioms in proof files and Solutions. The separate Lean build and Comparator verify the proofs.
 
-For subsequent formal validation:
+To reproduce the pinned build and axiom audit:
 
 ```sh
 cd lean
 lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/LocalRF/comparator.json
+LEAN_NUM_THREADS=1 lake build
+LEAN_NUM_THREADS=1 lake env lean -j1 scripts/Audit.lean
 ```
 
-Only the independent Challenge contains intentional `sorry` statements. No such placeholder is in the proof library or Solution. Lean/Mathlib and transitive dependency revisions match the reference project's pins. Compilation, Comparator, and NanoDa remain unrun as requested.
+Only the independent Challenge contains intentional `sorry` statements. All 15 audited proofs use only `propext`, `Classical.choice`, and `Quot.sound`. The handoff below gives the Comparator command and the configuration used for the local default-kernel run.
 
 ## Layout
 
@@ -81,7 +82,7 @@ Only the independent Challenge contains intentional `sorry` statements. No such 
 - `solver.py`, `examples/`, `checks/`: exact rational algorithms and independent checks.
 - `lean/LocalRF/`: finite split definitions and proof drafts.
 - `lean/palomar/LocalRF/`: independent Challenge, matching Solution, comparator, formalization metadata.
-- `lean/scripts/`: source synchronization check and future kernel axiom audit.
+- `lean/scripts/`: source synchronization check and kernel axiom audit.
 
 ## Prior work and remaining questions
 

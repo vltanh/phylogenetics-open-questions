@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.SymmDiff
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Real.Basic
 
 /- Independent specification; intentional proof holes only here. -/
 namespace LocalRF
