@@ -28,3 +28,5 @@ The [Lake project](lean) is self-contained, with pinned dependencies, a [Challen
 [Graph definitions](lean/CanonicalBinet/Defs.lean) use labelled sinks, source recovery, reachability under deletion to express stable ancestors, the induced path subgraph, unary suppression with edge coalescence, and the three explicit pair shapes. The degree test for ordinary vertices allows multifurcations in the enlarged class. Theorems 3 and 4 explicitly require binary outputs. The formal source represents universal existence in Theorem 1. It does not implement the graph algorithm inside Lean.
 
 The-Anh Vu-Le directed the catalogue research. OpenAI Codex wrote the new mathematics, manuscript, software and draft formalization. The mathematical claim is awaiting independent review.
+
+The Palomar registry metadata parser accepted the original-proof provenance, project description and remaining metadata fields.
