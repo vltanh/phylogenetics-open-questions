@@ -17,14 +17,18 @@ def load(root=ROOT):
         data[directory] = rows
     return data
 
+def semantic_question(q):
+    return {k:v for k,v in q.items() if k not in ("status","status_basis")}
+
 def target_bundle(data, check, target_id):
     if check == "mathematical_review":
         return [data["answers"][target_id]]
     if check == "answer_fidelity":
         rel = data["relationships"][target_id]
-        return [rel, data["questions"][rel["question_id"]], data["answers"][rel["answer_id"]]]
+        return [rel, semantic_question(data["questions"][rel["question_id"]]), data["answers"][rel["answer_id"]]]
     f = data["formalizations"][target_id]
-    return [f,data[f["target_type"]+"s"][f["target_id"]]]
+    target = data[f["target_type"]+"s"][f["target_id"]]
+    return [f,semantic_question(target) if f["target_type"]=="question" else target]
 
 def fingerprint(data, check, target_id):
     return hashlib.sha256(json.dumps(target_bundle(data,check,target_id),sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
@@ -33,7 +37,7 @@ def current(data, record):
     return record["revision"]["target_sha256"] == fingerprint(data,record["type"],record["target_id"])
 
 def positive_fidelity(data, rel_id):
-    records = [r for r in data["verifications"].values() if r["type"]=="answer_fidelity" and r["target_id"]==rel_id and r["independent"] and current(data,r)]
+    records = [r for r in data["verifications"].values() if r["type"]=="answer_fidelity" and r["target_id"]==rel_id and r["independent"] and current(data,r) and data["permissions"].get(r["verifier_id"],{}).get("active",False)]
     return any(r["outcome"] in ("passed","minor_discrepancy") for r in records) and not any(r["outcome"]=="substantive_discrepancy" for r in records)
 
 def derived_status(data,qid):
