@@ -34,7 +34,7 @@ theorem spectral_generator_mode (B : SpectralBasis A K) (rate : K → ℝ) (k : 
   calc
     _ = ∑ b, ∑ l, (-rate l * B.phi l a) *
         (B.pi b * B.phi l b * B.phi k b) := by
-      simp_rw [Finset.sum_mul, Finset.mul_sum]
+      simp only [Finset.sum_mul, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro b _
       apply Finset.sum_congr rfl

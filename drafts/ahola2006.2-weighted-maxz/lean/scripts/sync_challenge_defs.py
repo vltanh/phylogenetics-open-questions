@@ -58,7 +58,7 @@ def main():
     assert mathlib["rev"] == "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
     assert (ROOT / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
     print(f"Passed: shared definitions, {len(targets)} exact target headers, admission scan,")
-    print("module/file limits and pinned dependencies. Lean was not compiled.")
+    print("module/file limits and pinned dependencies.")
 
 
 if __name__ == "__main__":

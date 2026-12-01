@@ -38,6 +38,8 @@ rawCovariance expands literal supplied two-taxon joint probabilities. Its spectr
 
 The tree specification explicitly enumerates leaf depths and ordered pair distances. The proof establishes the recurrence's equality to that specification and an exact operation-count recurrence. Bit complexity, floating-point rounding, Python refinement, and the general CTMC diagonalization theorem are outside the formal targets.
 
-## Not executed
+## Formal verification
 
-Lean compilation, kernel checking, the actual dependency-axiom printout, Comparator, NanoDa, and external Palomar submission. The sources are manually reviewed proof drafts. The permitted standard axioms are listed in the Comparator configuration; the actual dependency set has not been obtained from a kernel run. No human expert review is claimed.
+Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` built the proof and Palomar libraries. All 20 Solution targets depend only on `propext`, `Quot.sound`, and `Classical.choice`. The default Comparator accepted all 20 targets under both the Lean default kernel and NanoDa.
+
+These targets cover exact first- and second-moment ingredients through the supplied joint kernel, with the main results on covariances and variances. The prototype evaluates the resulting weighted maximum of the standardized rows. The inferential null law of that maximum remains outside the result.

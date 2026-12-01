@@ -12,9 +12,9 @@ This directory follows the layout of fischer2025-perfect.3-fixing-taxon-extremum
 - Toolchain: leanprover/lean4:v4.37.0-rc1
 - Mathlib commit: 31ce06eaadf4a200c0e1407c5f10953cf606b8f8
 
-Run the commands in README.md for exact computations and source consistency.
-The project is prepared for submission validation. Its proof sources are
-uncompiled drafts; kernel, Comparator and NanoDa runs are pending.
+Run the commands in README.md to reproduce the checks. The pinned build and
+axiom audit passed all 20 targets. The default Comparator accepted the
+independent Solution under both the Lean default kernel and NanoDa.
 
 The Challenge is independent of the proof library and carries intentional
 target placeholders. Definitions contain no holes. The Solution has matching

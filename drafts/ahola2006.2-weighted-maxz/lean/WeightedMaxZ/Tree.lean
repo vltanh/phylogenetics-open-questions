@@ -58,10 +58,9 @@ theorem tree_eval_correct (r : ℝ) (T : WTree) :
     rcases ihL with ⟨hL₁, hL₂⟩
     rcases ihR with ⟨hR₁, hR₂⟩
     simp only [treeEval, leafTerms, pairTerms]
-    dsimp only
     rw [hL₁, hL₂, hR₁, hR₂]
-    simp only [evaluate_append, evaluate_cross, evaluate_shift]
-    constructor <;> ring
+    simp only [evaluate_append, evaluate_cross, evaluate_shift, true_and]
+    ring
 
 theorem leaf_terms_length (T : WTree) : (leafTerms T).length = leafCount T := by
   induction T with
@@ -85,7 +84,6 @@ theorem pair_terms_length (T : WTree) : (pairTerms T).length = (leafCount T) ^ 2
   | tip w => simp [pairTerms, leafCount]
   | node a b L R ihL ihR =>
     simp only [pairTerms]
-    dsimp only
     simp only [List.length_append, cross_terms_length, shift, List.length_map,
       leaf_terms_length, ihL, ihR, leafCount]
     ring

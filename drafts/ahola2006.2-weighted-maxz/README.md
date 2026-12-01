@@ -27,7 +27,7 @@ An explicit four-state example has two unit-variance contrasts with weighted var
 
 This is **partial progress** on the original question. It supplies null second moments and an evaluator. It does not establish maxZ p-values, empirical alignment improvement, or a best weighting rule. The tree/model and weights are supplied; weights chosen from the tested column need additional analysis.
 
-The paper and **20 Palomar targets** use the same explicit finite definitions and proofs. The spectral-basis and joint-kernel input is stated in full; the ordinary CTMC-to-spectral reduction is background. Lean sources were reviewed without compilation, as requested. They are **uncompiled proof drafts**, with no claim of kernel verification, Comparator/NanoDa execution, human review, or external submission.
+The pinned Lean build and default Comparator passed all **20 Palomar targets**. Both the Lean default kernel and NanoDa accepted the independent Solution. The axiom audit found only `propext`, `Quot.sound`, and `Classical.choice`. The proofs derive the covariance from a supplied spectral basis and explicit pair-kernel formula. The CTMC-to-spectral reduction is background.
 
 ## Reproduce
 
@@ -44,7 +44,7 @@ To build the manuscript:
     pdflatex -interaction=nonstopmode -halt-on-error paper.tex
     pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 
-Lean replay commands, not executed in this work:
+Run the pinned Lean build, axiom audit, and Comparator from `lean/`.
 
     cd lean
     lake exe cache get

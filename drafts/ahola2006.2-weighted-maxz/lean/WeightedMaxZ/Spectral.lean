@@ -21,7 +21,7 @@ private theorem spectral_sum (B : SpectralBasis A K) (f g : A → ℝ) (F : K �
   calc
     _ = ∑ a, ∑ b, ∑ k,
         B.pi a * B.pi b * (F k * B.phi k a * B.phi k b) * f a * g b := by
-      simp_rw [Finset.sum_mul, Finset.mul_sum]
+      simp only [Finset.sum_mul, Finset.mul_sum]
     _ = ∑ a, ∑ k, ∑ b,
         B.pi a * B.pi b * (F k * B.phi k a * B.phi k b) * f a * g b := by
       apply Finset.sum_congr rfl
@@ -31,14 +31,17 @@ private theorem spectral_sum (B : SpectralBasis A K) (f g : A → ℝ) (F : K �
         B.pi a * B.pi b * (F k * B.phi k a * B.phi k b) * f a * g b :=
       Finset.sum_comm
     _ = _ := by
-      simp_rw [Finset.sum_mul, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro k _
-      apply Finset.sum_congr rfl
-      intro a _
-      apply Finset.sum_congr rfl
-      intro b _
-      ring
+      have hs (a : A) :
+          (∑ b, B.pi a * B.pi b * (F k * B.phi k a * B.phi k b) * f a * g b) =
+          (B.pi a * f a * B.phi k a) * (∑ b, B.pi b * g b * B.phi k b) * F k := by
+        rw [Finset.mul_sum, Finset.sum_mul]
+        apply Finset.sum_congr rfl
+        intro b _
+        ring
+      simp_rw [hs]
+      rw [← Finset.sum_mul, ← Finset.sum_mul]
 
 /-- Paper Lemma 1(a): expand the literal two-leaf joint law. -/
 theorem pair_covariance_spectral (B : SpectralBasis A K) (rate : K → ℝ)
@@ -166,7 +169,7 @@ theorem fixed_rows_iff {R : Type*} [Nonempty R] (F : K → ℝ) (c : R → K →
     apply (mul_right_cancel₀ hz)
     calc
       _ = modalVariance F (c a₀) * baseVariance (c a) := h a a₀
-      _ = _ := by field_simp; ring
+      _ = _ := by field_simp
 
 end
 end WeightedMaxZ

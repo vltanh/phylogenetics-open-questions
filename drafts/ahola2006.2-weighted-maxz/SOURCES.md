@@ -6,16 +6,16 @@
 - Original: Ahola, Aittokallio, Vihinen and Uusipaikka, *A statistical score for assessing the quality of multiple sequence alignments*, BMC Bioinformatics 7:484.
 - DOI: https://doi.org/10.1186/1471-2105-7-484
 - Full text: https://pmc.ncbi.nlm.nih.gov/articles/PMC1687212/
-- Source location: Discussion, p. 12. The authors propose sequence weighting to account for evolutionary relationships. Their maxZ equations standardize score-matrix rows using the multinomial covariance, then take a maximum.
+- Source location: Discussion, p. 12. The authors propose sequence weighting to account for evolutionary relationships. Equations (5)–(7) standardize score-matrix rows using the multinomial covariance and take a maximum. The original significance calculation estimates the joint upper tail of that statistic. [Original article](https://pmc.ncbi.nlm.nih.gov/articles/PMC1687212/)
 
 ## Previously worked questions
 
 The root session screened the repository's 113 available remote refs and existing PR history before selection. No directory for ahola2006.2 was present. The agent independently searched every then-available remote tree for ahola2006 and misof2009 directories and found none. Existing edit-distance, alignment-optimality, heuristic-cycle, GTR-likelihood and posterior-mask projects were excluded.
 
-## Literature checked on 29 November 2026
+## Literature checked on 29–30 November 2026
 
 1. **Ahola et al. (2008), Model-based prediction of sequence alignment quality.** https://doi.org/10.1093/bioinformatics/btn414  
-   The same authors' follow-up still explicitly uses the multinomial covariance in section 2.3. It does not give the all-scoring-direction classification developed here.
+   The same authors' follow-up still uses the multinomial covariance in section 2.3. Ahola's 2008 dissertation, *Statistical Methods for Conservation and Alignment Quality in Proteins*, chapter 5, p. 44, explicitly proposes using weighted residue frequencies following Pei and Grishin's AL2CO. That prior proposal covers weighting the profile. This package supplies the corresponding null covariance and scalar criterion for a known tree and fixed weights. [Ahola's dissertation](https://www.utupub.fi/bitstream/10024/42522/1/AII228.pdf#page=45) · [Pei and Grishin](https://doi.org/10.1093/bioinformatics/17.8.700)
 
 2. **Newberg, McCue and Lawrence (2005), The relative inefficiency of sequence weights approaches in determining a nucleotide position weight matrix.** https://pmc.ncbi.nlm.nih.gov/articles/PMC1479456/  
    Already derives the equal-input covariance and GLS optimal sequence weights, and explicitly discusses negative weights. These are prior art. The initial plan to package generic GLS or its KKT conditions was abandoned for this reason.
@@ -44,4 +44,4 @@ Standard finite covariance algebra, reversible spectral decomposition, phylogene
 
 The generic GLS/nonnegative-QP track was parked because its central ingredients were already known. The nonnegative exact-weight optimization problem was not claimed solved. The fallback Misof questions were screened but not developed here.
 
-Remaining directions: maxZ joint tail probabilities; uncertainty in estimated trees/models; weights chosen using the tested column; biological evaluation; choosing weights to optimize a specified detection goal. The original question remains partial.
+The covariance result assumes the tree, model, and weights are supplied. The original question remains partial because the upper tail of the standardized maximum needs separate calibration. Weight selection, uncertainty in estimated trees or models, and biological validation also remain open.
