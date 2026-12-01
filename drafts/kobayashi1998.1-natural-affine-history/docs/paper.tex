@@ -18,7 +18,9 @@ by the aggregate costs of continuations. At the midpoint of identical
 two-letter strings, every ordered partition is reachable and any two
 partitions disagree on the price of a legal two-column completion. Thus every
 predictor of these continuation costs needs at least one state per ordered
-partition, and this many suffice even for arbitrary prefixes and suffixes.
+partition, and this many suffice even for arbitrary prefixes and suffixes. We verify the
+conditioned pairwise suffix recurrence and its sum as a consistent, admissible
+$A^*$ estimator on this state space.
 \end{abstract}
 
 \section{The alignment model}
@@ -71,9 +73,9 @@ sum counts it once. Induction over $P$ proves the assertion.
 \end{proof}
 
 \begin{theorem}\label{th:shape}
-For all age vectors $a,b$, the following are equivalent:
-$a\sim b$; $F_a(P)=F_b(P)$ for every future $P$;
-and $\op_a(\{i\})=\op_b(\{i\})$ for every row $i$.
+For all age vectors $a,b$, $a\sim b$ holds exactly when
+$F_a(P)=F_b(P)$ for every future $P$. Either condition holds exactly when
+$\op_a(\{i\})=\op_b(\{i\})$ for every row $i$.
 \end{theorem}
 \begin{proof}
 A common mask gives two equivalent age vectors the same opening count
@@ -144,6 +146,79 @@ The bound concerns the number of distinguishable history states across
 prefixes. A search that only needs an optimal path may prune candidate
 prefixes. The theorem does not count the states that search will expand.
 
+\section{An estimator for the shape-augmented search}
+
+Let $q\in\{L,R,N\}$ denote the direction of the last pair column
+after double gaps are removed. $L$ means that the first row advanced
+alone, $R$ that the second row advanced alone, and $N$ that the last
+column was paired or the prefix was empty. At a state with age vector
+$a$, read $q_{ij}$ as $L$ if $a_i<a_j$, $R$ if $a_j<a_i$, and $N$
+otherwise. A column with two gaps preserves this direction. A left-only
+step sets it to $L$ and costs $d(q,L)=e+g\mathbf{1}_{q\ne L}$.
+Use $d(q,R)$ for a right-only step. A paired step sets it to $N$ and
+pays the substitution cost $s(x,y)$. Here $e,g$ and all entries of $s$
+are arbitrary nonnegative integers.
+
+For two unconsumed words $X,Y$, write $D_q(X,Y)$ for the following
+recurrence. With two empty words return zero. Otherwise take the
+minimum of the available alternatives
+\[
+\begin{array}{ll}
+ d(q,L)+D_L(X',Y) & X=xX',\\
+ d(q,R)+D_R(X,Y') & Y=yY',\\
+ s(x,y)+D_N(X',Y') & X=xX',\quad Y=yY'.
+\end{array}
+\]
+
+\begin{theorem}\label{th:pair}
+$D_q(X,Y)$ is the attained minimum cost of a global pair alignment
+of $X,Y$ initialized in direction $q$.
+\end{theorem}
+\begin{proof}
+Induct on total remaining length. When both words are empty, the empty
+alignment attains zero. For any other input, choose a cheapest available
+alternative. Prepending its column to an attaining recursive alignment
+consumes the requisite letters, creates a nonempty column, and adds its
+specified cost. Conversely the value of the minimum is bounded above by
+the cost of each first step plus the remaining table value. Summing these
+inequalities along any alignment bounds $D_q$ by its cost. The inequality
+still holds on inserting double-gap columns, since their cost is zero and
+their direction and residual words stay fixed.
+\end{proof}
+
+For a tuple of suffix words $W$, define the estimate
+$H(a,W)=\sum_{i<j}D_{q_{ij}}(W_i,W_j)$.
+For a column $C$, let $CW$ prepend its present letters to the corresponding
+words, let $a'$ be the updated age vector, and let $c_a(C)$
+be its sum of pair step costs at $a$.
+
+\begin{theorem}\label{th:heuristic}
+The estimate is zero when all suffix words are empty. For every column
+and every suffix tuple,
+\[
+ H(a,CW)\le c_a(C)+H(a',W).
+\]
+For a concrete prefix and any multiple alignment of the remaining words,
+$H$ is at most the sum of its directly scored pairwise continuation costs.
+\end{theorem}
+\begin{proof}
+For each pair, compare the minimum in the table at $CW$ to the alternative
+chosen by $C$. When neither row moves, use equality. Comparing the two
+updated ages gives exactly the projected edge's new direction in each of
+the four cases. Sum the resulting inequalities over $i<j$ to get the
+display. The empty-word table values vanish. To obtain the bound on a
+particular completion, follow each projected pair through its columns,
+starting with the last direction read directly from the prefix. By the
+backward scan in Theorem~\ref{th:exact}, this is precisely the direction
+given by its ages. Induction on the columns bounds the initial pair estimate
+by that pair's accumulated cost. Sum over the pairs.
+\end{proof}
+
+Thus one may run standard $A^*$ with coordinates and normalized age ranks
+as its state and $H$ as its estimate, using the shortest-path result cited
+by Kobayashi and Imai \cite[Sec.~3.1]{KI}. The bounds above concern
+the estimate on that graph.
+
 \section{Formalization and computational check}
 {\small\raggedright
 The Lean declarations, in theorem order, are
@@ -152,6 +227,9 @@ The Lean declarations, in theorem order, are
 \texttt{completed\_probe}, \texttt{completed\_shape},
 \texttt{affine\_cost\_shape}, and the pair
 \texttt{memory\_lower\_bound}, \texttt{memory\_upper\_bound}.
+Theorems~\ref{th:pair} and \ref{th:heuristic} use
+\texttt{pair\_optimum}, \texttt{heuristic\_consistent}, and
+\texttt{heuristic\_admissible}.
 Lean represents a prefix in reverse order to scan for the last non-double-gap
 column. Futures are chronological. Indexing rows from zero changes only
 their names.\par}
@@ -162,7 +240,7 @@ pairwise suffix alignments conditioned on each pair's current gap direction
 to the cost so far. An exhaustive test compares the returned cost and
 alignment against direct scoring after double-gap deletion on 1,033 cases.
 The implementation and these experiments are separate from the formal
-proofs of Theorems~\ref{th:exact}--\ref{th:memory}.
+proofs of Theorems~\ref{th:exact}--\ref{th:heuristic}.
 
 \begin{thebibliography}{9}
 \bibitem{KI} H. Kobayashi and H. Imai. Improvement of the $A^*$ Algorithm

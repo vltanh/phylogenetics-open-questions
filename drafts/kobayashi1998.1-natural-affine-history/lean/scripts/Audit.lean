@@ -2,6 +2,7 @@ module
 meta import Lean.Elab.Command
 meta import Lean.Util.CollectAxioms
 import all AffineHistory.Defs
+import all AffineHistory.Heuristic
 import all AffineHistory.Main
 import all AffineHistory.Solution
 
@@ -9,7 +10,7 @@ open Lean Elab Command in
 run_cmd do
   let env ← getEnv
   let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
-  let mods := [`AffineHistory.Defs, `AffineHistory.Main, `AffineHistory.Solution]
+  let mods := [`AffineHistory.Defs, `AffineHistory.Main, `AffineHistory.Heuristic, `AffineHistory.Solution]
   let mut checked : Nat := 0
   for (n, _) in env.constants.toList do
     if let some idx := env.getModuleIdxFor? n then

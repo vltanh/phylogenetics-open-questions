@@ -4,7 +4,7 @@
 
 Consider any number of identical two-character strings, with every row halfway through its input. Every ordered partition is attainable as the ordering of the rows' most recent advances. To tell two such partitions apart, ask for the incremental score of advancing a single row and then all the others. One of these complete continuations always distinguishes them. Thus a predictor of exact natural affine scores needs one state per ordered partition even at this single coordinate. The same number suffices at every prefix, on strings of arbitrary lengths. The lower bound uses a common positive opening cost and allows consecutive opposite-direction gaps. It measures distinguishable history states across prefixes.
 
-The [paper](docs/paper.pdf) gives the proof and maps its five theorems to nine Lean declarations. The [TeX source](docs/paper.tex), [Lean library](lean/AffineHistory/Main.lean) and [Palomar submission files](lean/palomar/AffineHistory/) accompany it.
+The [paper](docs/paper.pdf) gives the proof and maps its seven theorems to twelve Lean declarations. The [TeX source](docs/paper.tex), [Lean library](lean/AffineHistory/Main.lean) and [Palomar submission files](lean/palomar/AffineHistory/) accompany it.
 
 ## Reproduction
 
@@ -18,9 +18,9 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/AffineHistory/comparator.json
 ```
 
-Lean and Mathlib are pinned to v4.36.0. The audit checked 74 declarations. The nine Challenge statements passed Comparator with Lean, NanoDa and con-ron. Challenge proofs are intentional holes. The library and Solution use only standard Lean axioms.
+Lean and Mathlib are pinned to v4.36.0. The audit checked 201 declarations. The twelve Challenge statements passed Comparator with Lean, NanoDa and con-ron. Challenge proofs are intentional holes. The library and Solution use only standard Lean axioms.
 
-The [A* implementation](checks/align.py) returns an optimal alignment and its cost for short tuples of strings. Each pairwise suffix estimate takes its current gap direction as input. The [independent test](checks/verify.py) exhaustively enumerates alignments, strips double gaps separately for each pair, and checks both the reported optimum and the witness on 1,033 cases. The Lean proofs cover the mathematical characterization. Python implements the queue and the pairwise suffix computations.
+The [A* implementation](checks/align.py) returns an optimal alignment and its cost for short tuples of strings. Each pairwise suffix estimate takes its current gap direction as input. The [independent test](checks/verify.py) exhaustively enumerates alignments, strips double gaps separately for each pair, and checks both the reported optimum and the witness on 1,033 cases. Lean proves that the conditioned pairwise recurrence attains the exact minimum, that the summed estimate satisfies the one-column consistency inequality, and that it bounds every alignment’s true natural projection cost. Each branch of the Python suffix table is the corresponding minimum in the Lean recurrence. The Python queue and traceback have been exercised by the independent test. [Estimator proofs](lean/AffineHistory/Heuristic.lean)
 
 ```sh
 python3 checks/align.py ab aba ba

@@ -1,5 +1,5 @@
 module
-public import AffineHistory.Main
+public import AffineHistory.Heuristic
 public section
 
 namespace AffineHistoryChallenge
@@ -50,5 +50,20 @@ theorem memory_upper_bound (k : Nat) :
     ∃ (encode : List (Mask k) → Shapes k) (predict : Shapes k → List (Mask k) → Nat),
       ∀ h f, predict (encode h) f = projectedFuture h f := by
   exact AffineHistory.memory_upper_bound k
+
+theorem pair_optimum {α} (c : Costs α) (q : Dir) (xs ys : List α) :
+    IsLeast {n | ∃ p, isPairAlignment xs ys p ∧ pairCost c q p = n} (best c q xs ys) := by
+  exact AffineHistory.pair_optimum c q xs ys
+
+theorem heuristic_consistent {k α} (c : Costs α) (a : Ages k)
+    (col : Column k α) (xs : Fin k → List α) :
+    heuristic c a (fun _ => []) = 0 ∧
+    heuristic c a (fun i => attach (col i) (xs i)) ≤
+      edge c a col + heuristic c (move a (support col)) xs := by
+  exact AffineHistory.heuristic_consistent c a col xs
+
+theorem heuristic_admissible {k α} (c : Costs α) (h : List (Mask k)) (f : List (Column k α)) :
+    heuristic c (ages h) (words f) ≤ projectedCost c h f := by
+  exact AffineHistory.heuristic_admissible c h f
 
 end AffineHistoryChallenge

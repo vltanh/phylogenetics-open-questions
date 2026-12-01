@@ -61,4 +61,82 @@ def Shapes (k : Nat) := {r : Fin k → Fin k → Prop //
   ∃ (m : Nat) (rank : Fin k → Fin m), Function.Surjective rank ∧
     ∀ i j, r i j ↔ rank i < rank j}
 
+/-- Direction of the last pair column after double gaps have been erased. -/
+inductive Dir where
+  | left | right | neutral
+  deriving DecidableEq
+
+structure Costs (α : Type*) where
+  gapOpen : Nat
+  extend : Nat
+  subst : α → α → Nat
+
+def direction {k} (a : Ages k) (i j : Fin k) : Dir :=
+  if a i < a j then .left else if a j < a i then .right else .neutral
+
+def readDirection {k} (h : List (Mask k)) (i j : Fin k) : Dir :=
+  if active i j h then .left else if active j i h then .right else .neutral
+
+def gap {α} (c : Costs α) (q d : Dir) : Nat :=
+  c.extend + if q = d then 0 else c.gapOpen
+
+def costStep {α} (c : Costs α) (q : Dir) : Option α → Option α → Nat
+  | some x, some y => c.subst x y
+  | some _, none => gap c q .left
+  | none, some _ => gap c q .right
+  | none, none => 0
+
+def dirStep {α : Type*} (q : Dir) : Option α → Option α → Dir
+  | some _, some _ => .neutral
+  | some _, none => .left
+  | none, some _ => .right
+  | none, none => q
+
+/-- Pairwise DP with the direction from the already aligned prefix. -/
+def best {α} (c : Costs α) (q : Dir) : List α → List α → Nat
+  | [], [] => 0
+  | _ :: xs, [] => gap c q .left + best c .left xs []
+  | [], _ :: ys => gap c q .right + best c .right [] ys
+  | x :: xs, y :: ys =>
+    min (gap c q .left + best c .left xs (y :: ys))
+      (min (gap c q .right + best c .right (x :: xs) ys)
+        (c.subst x y + best c .neutral xs ys))
+termination_by xs ys => xs.length + ys.length
+
+def attach {α : Type*} (x : Option α) (xs : List α) : List α :=
+  match x with
+  | some a => a :: xs
+  | none => xs
+
+abbrev Column (k : Nat) (α : Type*) := Fin k → Option α
+
+def support {k α} (col : Column k α) : Mask k :=
+  Finset.univ.filter (fun i => (col i).isSome)
+
+def pairSum {k} (f : Fin k → Fin k → Nat) : Nat :=
+  ∑ i : Fin k, ∑ j ∈ Finset.univ.filter (i < ·), f i j
+
+def heuristic {k α} (c : Costs α) (a : Ages k) (xs : Fin k → List α) : Nat :=
+  pairSum fun i j => best c (direction a i j) (xs i) (xs j)
+
+def edge {k α} (c : Costs α) (a : Ages k) (col : Column k α) : Nat :=
+  pairSum fun i j => costStep c (direction a i j) (col i) (col j)
+
+/-- The actual suffix words emitted by the supplied columns. -/
+def words {k α} (f : List (Column k α)) (i : Fin k) : List α :=
+  f.filterMap (fun col => col i)
+
+/-- Direct, directional projected-pair cost. A double gap neither costs nor resets a run. -/
+def pairCost {α} (c : Costs α) (q : Dir) : List (Option α × Option α) → Nat
+  | [] => 0
+  | (x,y) :: tail => costStep c q x y + pairCost c (dirStep q x y) tail
+
+/-- Every column consumes an input character in at least one of the two rows. -/
+def isPairAlignment {α : Type*} (xs ys : List α) (p : List (Option α × Option α)) : Prop :=
+  p.filterMap Prod.fst = xs ∧ p.filterMap Prod.snd = ys ∧
+    ∀ v ∈ p, v.1.isSome ∨ v.2.isSome
+
+def projectedCost {k α} (c : Costs α) (h : List (Mask k)) (f : List (Column k α)) : Nat :=
+  pairSum fun i j => pairCost c (readDirection h i j) (f.map fun col => (col i, col j))
+
 end AffineHistory
