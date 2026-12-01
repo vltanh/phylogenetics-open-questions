@@ -82,7 +82,9 @@ def unitPrice {α : Type*} [DecidableEq α] : Price α := fun x y => if x = y th
 abbrev Mark := Option Bool
 def gadget (w : Fin m → List Bool) (i : Fin (2*m+1)) : List Mark :=
   if i.val = 0 then [some false,none] else if h : i.val ≤ m then [none]
-  else [some false,none] ++ (w ⟨i.val-(m+1),by omega⟩).map some
+  else [some false,none] ++ (w ⟨i.val-(m+1),by
+    apply Nat.sub_lt_left_of_lt_add (Nat.succ_le_of_lt (Nat.lt_of_not_ge h))
+    simpa only [Nat.two_mul,Nat.add_right_comm m 1 m] using i.isLt⟩).map some
 def offset (w : Fin m → List Bool) : Nat := m*(m+1)+(m+1)*∑ i,(w i).length
 
 end StarRefinement

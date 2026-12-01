@@ -10,7 +10,7 @@
 \title{Exact candidate growth for concave-gap alignment of identical sequences}
 \author{Research draft directed by The-Anh Vu-Le\\
   \small Mathematics and formalization drafted by OpenAI Codex}
-\date{29 November 2026}
+\date{1 December 2026}
 \begin{document}
 \maketitle
 
@@ -26,10 +26,12 @@ attains the maximum $m$ at every sequence length, and the admissions before the 
 are unique, so ties are unnecessary. Historical-set enumeration has an exact cubic scan
 formula. A potential-shift argument gives the same growth on fully mismatching homopolymers
 with any mismatch cost in $[0,2]$. On these families, older candidates are permanently dominated, distinguishing
-the historical set from a pruned data structure. Miller and Myers already reported cubic
-behavior empirically in 1988; the contribution here is an explicit all-length characterization
-and its proof draft. All numbered statements have matching complete Lean proof scripts;
-the scripts have been reviewed as drafts but have not been compiled or kernel-checked.
+the historical set from a pruned data structure. Altschul's 1987 thesis already gave the
+identical-string linear-growth construction; Miller and Myers reported cubic behavior
+empirically in 1988. The contributions claimed here are a general all-length
+characterization, an explicit fixed strictly concave witness, an exact scan identity,
+the constant-pairing extension and their formal verification. All 22 formal targets
+passed the pinned Lean build, axiom audits and Comparator replay in Lean and NanoDa.
 \end{abstract}
 
 \section{Question and scope}
@@ -42,6 +44,17 @@ Waterman~\cite{waterman} defines, on a row $i$ of the alignment dynamic program,
 The question on page 336 is whether the number of such length-one admissions grows at most
 logarithmically with the row length $m$. The next paragraph proposes a separate refinement
 that removes or suspends candidates by their future crossing times.
+
+Altschul~\cite[pp.~43--45]{altschul} already gave the identical-homopolymer example
+and the historical counts $|S_i|=\min(i+1,j)$ and $|T_j|=\min(i,j+1)$ after cell
+$(i,j)$. This is the same worst-case linear-growth obstruction, and is credited here as
+the literature answer to the literal historical-set question. Our exact formulas state
+the gap-law hypotheses explicitly. In particular, the strict condition below excludes
+additional post-diagonal admissions under affine equality; monotonicity alone would not
+justify the exact post-diagonal count for every gap law. The pre-diagonal admissions
+already refute the logarithmic worst-case conjecture. We use no average-case assertion
+from that thesis. Its separate suspended-case discussion on page 46 says that cubic
+growth appears possible; the historical proof does not settle that separate algorithm.
 
 Miller and Myers~\cite[p.~98]{miller} subsequently reported frequent cubic behavior in
 experiments, particularly on similar sequences, and supplied more efficient algorithms.
@@ -342,12 +355,16 @@ The constant-pairing extension is in \texttt{Homopolymers.lean}, with targets
 \texttt{uniform\_candidate\_set\_exact}, \texttt{uniform\_strict\_newborn}, and
 \texttt{uniform\_newer\_dominates}.\par}
 
-The scripts are a reviewed formalization draft, supplied without compilation as requested.
-No kernel, Comparator or NanoDa acceptance is claimed. An independent exact-rational
+All 22 independent targets passed the pinned build and target axiom audit on
+1 December 2026. A full enforcing audit covered 182 project declarations, including
+private and generated declarations, with only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. Comparator's actual Lean and NanoDa
+kernels both accepted the Solution against the independent Challenge.
+An independent exact-rational
 Python checker computes the original dynamic program, its horizontal minima, candidate
 sets and scan counts, without using the displayed formulas to compute them. Such finite
 checks support the transcription but do not prove the unrestricted theorem. The README
-and verification record list the actual checks and commands for later compilation.
+and verification record list the executed checks, logs and reproduction commands.
 
 OpenAI Codex drafted the mathematics, Lean code, computations and manuscript under
 The-Anh Vu-Le's direction. Human peer review and an exhaustive publication-priority audit
@@ -359,6 +376,11 @@ M.~S. Waterman, Efficient sequence alignment algorithms,
 \emph{Journal of Theoretical Biology} \textbf{108} (1984), 333--337.
 \href{https://doi.org/10.1016/S0022-5193(84)80037-5}{doi:10.1016/S0022-5193(84)80037-5}.
 Author's PDF: \url{https://dornsife.usc.edu/msw/wp-content/uploads/sites/236/2023/09/msw-053.pdf}.
+
+\bibitem{altschul}
+S.~F. Altschul, \emph{Aspects of Biological Sequence Comparison}, Ph.D. thesis,
+Massachusetts Institute of Technology (1987), Chapter III, pp.~43--46.
+\url{https://hdl.handle.net/1721.1/102708}.
 
 \bibitem{miller}
 W.~Miller and E.~W. Myers, Sequence comparison with concave weighting functions,

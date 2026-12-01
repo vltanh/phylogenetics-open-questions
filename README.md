@@ -1,43 +1,40 @@
 # Theoretical open questions in phylogenetics
 
-This is the open-question and research-claim registry of [Formal Phylogenetics](https://github.com/formal-phylogenetics), the umbrella project for formal mathematical research in phylogenetics. The [project catalogue](https://formal-phylogenetics.vltanh.me/) includes literature and questions; this repository collects precise statements, claimed answers, proofs, algorithms, counterexamples, formalizations, and their evidence.
+This repository is the question and answer registry of [Formal Phylogenetics](https://github.com/formal-phylogenetics), the umbrella project for formal phylogenetics. The [project catalogue](https://formal-phylogenetics.vltanh.me/) is a separate entry point. Researchers can contribute new conjectures, catalogue questions from literature, formalize statements, publish answers here, or register answers hosted elsewhere.
 
-The claims belong to their named human contributors, not automatically to the project as a whole. An included claim need not have been peer-reviewed, checked by a human, or verified in Lean. Its coverage, review and mechanical verification are separate facts.
-
-## Find questions and answers
-
-- [Question catalogue](questions.tsv): source, exact question ID, statement, current question status and supporting work.
-- [Current answer index](drafts.tsv) and [question-directory index](questions/directories.tsv): existing packages and their scopes of verification.
-- [Open and closed research PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr): history and additional contributions.
-- [Contributor register](contributors.tsv): the human contributors responsible for research claims.
-
-The catalogue uses **Open**, **Partial**, **Claimed**, and **Solved**. Partial means at least one part of the original question remains open; Claimed means a contributor proposes a complete answer; Solved means a published answer has been checked against the original question. These are question-level statuses, not ratings of individual contributions.
-
-The [December 1, 2026, 5:35 a.m. Central snapshot](https://github.com/vltanh/phylogenetics-open-questions/blob/da454920c340d33764dcde6ef7983a4ea449b226/README.md#repository-statistics) records 297 theoretical questions with proposed or published complete answers in the repository: 33 Solved and 264 Claimed. Another 200 theoretical questions are marked Partial and have associated work. Among 309 Lake projects associated with the complete-answer packages, 271 had passed the build and target axiom audit and 38 had passed the build. These are historical snapshot counts, not a fresh tally of the live repository. The linked snapshot preserves the detailed PR, catalogue, and verification breakdown.
+Each contribution is attributable to its actual human contributors. Inclusion is not project-wide endorsement, peer review or proof verification.
 
 ## Cite Formal Phylogenetics
 
-Please cite **Formal Phylogenetics** whenever the project contributes to your research: discovering a question or literature, developing an idea or conjecture, informing a research direction, reusing a proof or algorithm, or building on a result or formalization. Even if the project only sparked an idea, we appreciate acknowledgement by citation.
+Please cite Formal Phylogenetics if the project helps your work, including inspiration, idea or conjecture formation, question discovery, literature discovery, reuse of a proof, method, algorithm or formalization, or subsequent work building on any result.
 
-> Formal Phylogenetics. *Formal Phylogenetics*. [Project](https://github.com/formal-phylogenetics); [catalogue](https://formal-phylogenetics.vltanh.me/).
+> Formal Phylogenetics. *Formal Phylogenetics*. https://github.com/formal-phylogenetics (project); https://formal-phylogenetics.vltanh.me/ (catalogue).
 
-When using work from this repository, also cite the **specific named contributor(s)**, claim title, question/claim ID and immutable commit or version. See [CITATION.cff](CITATION.cff) for this component's bibliographic metadata. Cite the source paper and relevant prior work independently; do not attribute a published theorem to the project just because it was formalized here.
+Also cite specific contributed questions and answers by their authors, title, ID and immutable version or original DOI/registry entry; cite source papers independently. [CITATION.cff](CITATION.cff) describes this repository component. Citation is a scholarly request, not an extra license condition.
 
-Citation is a scholarly request and does not impose a new license condition.
+## Explore and contribute
 
-## Contribute
+- [Contribution guide](CONTRIBUTING.md) — new questions, formal statements, local and external answers, explicit package specifications.
+- [Contributor register](contributors.json) and [credit policy](CONTRIBUTORS.md).
+- [AI-agent workflow](AGENTS.md) — example prompts for questions and answers.
+- [Schemas](schemas/) and [templates](tools/templates/) — metadata format.
+- [Migration and compatibility](MIGRATION.md).
 
-We welcome contributions from researchers, students and AI-assisted teams, including faithful formal statements, complete answers, meaningful partial results, literature resolutions and corrections.
+Each question has a stable directory `questions/<question-id>/` with `question.json`, optional `Statement.lean`, and any number of independent records in `answers/<answer-id>/answer.json`. Local answers may include a paper and Lean package; external answers only require metadata and verifiable references. Original conjectures and literature-derived questions have different provenance. A precise Lean statement is encouraged but not falsely claimed where none exists.
 
-- [Contribution standard](CONTRIBUTING.md): explicit package layout, required manuscript and metadata formats, verification and PR process.
-- [Contributor credit](CONTRIBUTORS.md): responsible claimants, authorship, contributor roles and AI disclosure.
-- [Agent workflow](AGENTS.md): step-by-step instructions and a ready-to-use prompt.
-- [Licensing policy proposal](LICENSING.md): noncommercial objectives, existing rights and registry constraints.
+Question status (open, partial, claimed, solved) is independent from an answer's coverage, human review and mechanical evidence. A partial claim can be valuable and a complete claim need not be verified. No generic draft status is assigned to new work.
 
-## Repository transition
+## Registry tooling
 
-The [target layout and migration plan](MIGRATION.md) replace the historical package and PR-archive layout with `answers/`, contributor-attributed claim records, and shared `tools/`. The current physical paths and legacy indexes remain in place until the migration is validated. In particular, use existing links above to find current work; do not move packages individually or hand-edit the old generated indexes as though the migration had already happened.
+```sh
+python -m pip install -r tools/requirements.txt
+python tools/registry.py validate
+python tools/registry.py index --output /tmp/phylogenetics-index.json
+python -m unittest discover -s tools/tests
+```
+
+The generated JSON index is a view, not a second source of truth. See [MIGRATION.md](MIGRATION.md) for legacy compatibility, preserved research payloads and the pinned source snapshot.
 
 ## License
 
-The currently distributed material remains under [Apache License 2.0](LICENSE), subject to any separately identified third-party terms. The proposed licensing change is not yet in force; see [LICENSING.md](LICENSING.md).
+[Apache License 2.0](LICENSE) applies to material contributed here, subject to separately identified upstream rights. External answers retain their own licenses; registering a link does not relicense them.

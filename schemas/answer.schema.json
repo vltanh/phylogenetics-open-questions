@@ -1,0 +1,554 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phylogenetics answer or research claim",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+    },
+    "question_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "proof",
+        "counterexample",
+        "algorithm",
+        "characterization",
+        "literature",
+        "formalization",
+        "audit",
+        "other"
+      ]
+    },
+    "coverage": {
+      "enum": [
+        "complete",
+        "partial",
+        "not-an-answer",
+        "unclassified"
+      ]
+    },
+    "lifecycle": {
+      "enum": [
+        "active",
+        "superseded",
+        "withdrawn"
+      ]
+    },
+    "claimants": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+      },
+      "uniqueItems": true
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "contributor": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+              }
+            },
+            "required": [
+              "contributor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "orcid": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "uniqueItems": true
+    },
+    "contributors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "roles"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    },
+    "automation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "roles": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "tool",
+          "roles"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "limitations": {
+      "type": "string",
+      "minLength": 1
+    },
+    "settles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+      },
+      "uniqueItems": true
+    },
+    "advances": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+      },
+      "uniqueItems": true
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "local"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "repository"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "declarations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "type",
+              "url",
+              "commit",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "paper",
+                  "preprint",
+                  "palomar",
+                  "other"
+                ]
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "citation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "url",
+              "citation",
+              "locator"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "not-reviewed",
+            "reviewed",
+            "concerns-raised",
+            "unknown"
+          ]
+        },
+        "reviewers": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "contributor": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+                  }
+                },
+                "required": [
+                  "contributor"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "orcid": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "reviewers",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "lean_build": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "passed",
+                "failed",
+                "timeout",
+                "not-run",
+                "not-applicable",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "axiom_audit": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "passed",
+                "failed",
+                "timeout",
+                "not-run",
+                "not-applicable",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "comparator": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "passed",
+                "failed",
+                "timeout",
+                "not-run",
+                "not-applicable",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "independent_checks": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "passed",
+                "failed",
+                "timeout",
+                "not-run",
+                "not-applicable",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "statement_fidelity": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "passed",
+                "failed",
+                "timeout",
+                "not-run",
+                "not-applicable",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "lean_build",
+        "axiom_audit",
+        "comparator",
+        "independent_checks",
+        "statement_fidelity"
+      ],
+      "additionalProperties": false
+    },
+    "license": {
+      "type": "string"
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "citation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "locator": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "citation"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        },
+        "pull_requests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "references",
+        "pull_requests",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "legacy": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "question_id",
+    "title",
+    "kind",
+    "coverage",
+    "lifecycle",
+    "claimants",
+    "authors",
+    "contributors",
+    "automation",
+    "scope",
+    "limitations",
+    "settles",
+    "advances",
+    "locations",
+    "review",
+    "verification",
+    "license",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

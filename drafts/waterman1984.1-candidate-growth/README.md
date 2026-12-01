@@ -4,6 +4,13 @@
 to the literal historical-set question. The pinned Lean build, axiom audit, and Comparator
 replay in Lean and Nanoda passed all 22 targets.
 
+**Classification:** the historical worst-case answer is **Solved / Literature**:
+[Altschul's 1987 thesis, pp. 44–45](https://hdl.handle.net/1721.1/102708), already gives
+the identical-string construction and linear candidate counts. We checked that argument
+against Waterman's literal set definition. Our general gap-law characterization, fixed
+strictly concave witness, exact scan identity and constant-pairing extension remain
+**Claimed** contributions; their formal verification does not establish publication priority.
+
 For every identical sequence pair, over any alphabet, let `D(i,j)` be the true block-gap
 alignment cost between its prefixes. If substitution costs are nonnegative with zero
 diagonal, and the real-valued gap cost `w` is nondecreasing and subadditive with `w(0)=0`,
@@ -62,7 +69,17 @@ applies to every actual alignment path. In particular, `A...A` against `B...B`, 
 historical set and asks whether its size grows logarithmically. The next paragraph
 introduces a separate removal/suspension rule. [Miller–Myers (1988), p. 98](https://doi.org/10.1016/S0092-8240(88)80016-8)
 already reported frequent cubic behavior empirically, particularly for similar sequences,
-and provided better algorithms. This note supplies an exact all-length theorem and Lean proof.
+and provided better algorithms. Earlier, [Altschul (1987), pp. 43–45](https://hdl.handle.net/1721.1/102708),
+gave an explicit identical-homopolymer construction and the counts
+`|S_i| = min(i+1,j)` and `|T_j| = min(i,j+1)` for the historical algorithm. This is
+the same linear-growth obstruction. This package credits that proof and supplies a
+general all-length characterization, an explicit strict gap law and Lean verification.
+
+The source's stated monotonicity condition alone does not imply its exact post-diagonal
+count for every degenerate gap law: affine equality can admit more candidates. Our
+`GapLaw` plus strict unit-subadditivity hypotheses make the exact equality explicit,
+and the fixed `exampleGap` satisfies them. The pre-diagonal admissions already refute
+the logarithmic worst-case conjecture. No average-case claim in the thesis is used.
 
 The manuscript also proves that each new candidate on this family **permanently dominates
 all older candidates**. A suitable pruning implementation retains one best candidate.
@@ -73,6 +90,7 @@ average growth under independent random sequences remains outside this result.
 Primary sources read for this package:
 
 - [Waterman's author PDF](https://dornsife.usc.edu/msw/wp-content/uploads/sites/236/2023/09/msw-053.pdf), especially pp. 335–336.
+- [Altschul's MIT thesis](https://hdl.handle.net/1721.1/102708), Chapter III, pp. 43–46; the historical proof is on pp. 44–45.
 - [Miller and Myers' author PDF](https://publications.mpi-cbg.de/Miller_1988_5426.pdf), especially pp. 98–101.
 
 ## Paper, code and submission
@@ -87,6 +105,8 @@ Primary sources read for this package:
   [v0.4 metadata](lean/palomar/WatermanCandidates/formalization.yaml).
 - [Submission ZIP](submission.zip) and [submission manifest](SUBMISSION.json).
 - [Verification record](VERIFICATION.md) and [22-target paper map](checks/targets.json).
+- [Paper and literature audit](docs/AUDIT.md), [kernel receipt](checks/kernel-verification.json)
+  and [source review](checks/source-review.json).
 
 The standalone ZIP selects `lean` as the project path. Dependencies are pinned by the
 toolchain and Lake manifest. The prepared package has not been submitted to Palomar.
@@ -112,15 +132,15 @@ memberships and 15,444 strict-comparison checks.
 Run the checks from the repository root:
 
 ```sh
-python waterman1984.1-candidate-growth/checks/verify.py
-python waterman1984.1-candidate-growth/checks/verify_sources.py
-python waterman1984.1-candidate-growth/checks/package.py
+python3 drafts/waterman1984.1-candidate-growth/checks/verify.py
+python3 drafts/waterman1984.1-candidate-growth/checks/verify_sources.py
+python3 drafts/waterman1984.1-candidate-growth/checks/package.py
 ```
 
 Run the Lean checks with the pinned dependencies:
 
 ```sh
-cd waterman1984.1-candidate-growth/lean
+cd drafts/waterman1984.1-candidate-growth/lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
