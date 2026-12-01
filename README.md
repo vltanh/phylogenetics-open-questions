@@ -4,7 +4,7 @@ Ongoing research on theoretical questions from the [Formal Phylogenetics catalog
 
 ## Repository statistics
 
-The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on November 30, 2026 at 8:52 p.m. Central.
+The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on November 30, 2026 at 9:04 p.m. Central.
 
 ### Our claimed theoretical questions on `main`
 
@@ -19,6 +19,8 @@ Each question below is marked `theoretical` in the catalogue and appears in the 
 | **Total** | **243** | **46** |
 
 These claims cover 197 open problems and 46 further-work questions posed across 182 source papers. Of the 243 questions, 20 are linked to indexed PRs carrying both `Claimed` and `Literature`. Nine of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
+
+Across our drafts on `main`, **198 distinct theoretical questions are marked `Partial`** in the catalogue. Of these, 196 appear in a draft’s `Advances` column and 2 appear in `Settles`, as shown above.
 
 ### Draft packages and Lean on `main`
 
@@ -53,6 +55,8 @@ The table counts PRs opened by the repository owner that address theoretical que
 | Also `Duplicated` | 0 | 4 | 7 | 11 | 11 |
 
 Of the 62 open claimed PRs, 59 have their current revisions indexed on `main` and 3 were pending intake. A PR can address more than one question. [Claimed PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3AClaimed) · [PR index on `main`](research/pull-requests/pull-requests.tsv)
+
+Across our theoretical PRs, **358 carry the `Partial` label**. Of those, 356 are open, 2 are merged, and all 358 have their current revisions indexed on `main`. [Partial PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3APartial)
 
 ## The questions
 
