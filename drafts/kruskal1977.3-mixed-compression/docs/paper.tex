@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\len}{\ell}
+\title{Mixed multiplication gates under compression of bilinear maps}
+\author{}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+For a bilinear map with $I$ independent first-input directions and mixed
+multiplicative length $L$, we exhibit an $M$-dimensional restriction of tensor
+rank at most $2(L-I+M)$. This bounds the residual length in Kruskal's
+proposed strengthening of the Fiduccia--Zalcstein inequality. We recover
+the full saving $I-M$ for $M=1$ and whenever all such restrictions
+retain at least $L-I+M$ independent output directions.
+\end{abstract}
+\section{The rank-adjusted question}
+Let $F:X\times Y\longrightarrow W$ be a bilinear map on finite-dimensional
+vector spaces over a field $K$. Write $I=\dim X$. Kruskal's 1-nondegeneracy
+means that $F(x,\cdot)=0$ implies $x=0$.
+Restricting the first input to an $M$-dimensional subspace $U$ represents
+$TX$, in Kruskal's array notation. The rows of $T$ form a basis for $U$.
+A reduced row-echelon basis gives precisely his admissible matrices.
+Changing this basis costs only free linear operations.
+
+On p.~109 the residual term in the published Fiduccia--Zalcstein
+bound is $\dim_2(TX)$ \cite{K,FZ}. The catalogue transcription gives
+subscript 1. Kruskal asks about replacing that term by $\len(TX)$,
+keeping the summand $\dim_1(X)-M$. His adjacent conjecture on p.~110
+drops nondegeneracy and is a separate catalogue item.
+
+For independent commuting variables over the reals, multiplicative length
+admits the classical homogeneous quadratic normal form \cite{Str}: a
+computation of length $L$ represents $F$ by $L$ gates
+\[
+  F(x,y)=\sum_{i=1}^L
+    (a_i(x)+b_i(y))(c_i(x)+e_i(y))w_i .
+\]
+The four factors are linear forms on their indicated spaces. Linear
+combinations are free. Our results apply over every field to every such
+displayed representation. We use the normal-form theorem to interpret them
+as multiplicative-length bounds in the real polynomial model.
+A separated gate is a product of a first-input linear form and a second-input
+linear form. The minimum number of separated gates is the tensor rank
+$R(F)$, hence $\len(F)\le R(F)$.
+
+\begin{theorem}[Elimination on a shear]\label{th:cut}
+For $0\le d\le I$, there exist a subspace $U$ of dimension $I-d$, a
+linear map $H:Y\to X$ and a subset $A$ of exactly $L-d$ gates such that
+$F(u+Hy,y)$ equals the sum of these gates evaluated at $(u+Hy,y)$ for
+all $u\in U$ and $y\in Y$.
+\end{theorem}
+\begin{proof}
+Begin with $U=X$, $H=0$ and all gates. When $\dim U>0$, some surviving
+gate has a first-input functional $a$ or $c$ nonzero on $U$. Otherwise
+the sum would take the same value at $(u+Hy,y)$ and $(Hy,y)$ and
+$F(u,y)=0$ for every $u\in U$ and $y$, contrary to nondegeneracy.
+Denote the nonzero functional by $a$ and its accompanying second-input
+functional by $b$, interchanging the factors when necessary. Choose
+$z\in U$ with $a(z)=1$ and set
+\[
+  U'=U\cap\ker a,\qquad H'y=Hy-(a(Hy)+b(y))z .
+\]
+The new domain lies in the previous sheared domain since $H'y-Hy\in U$.
+This factor vanishes throughout the new domain. Delete its gate.
+The dimension and the surviving gate count each drop by one.
+Iteration proves the assertion.
+\end{proof}
+This is the gate elimination used in the rank-immunity argument of van
+Leeuwen and van Emde Boas \cite[Lemma~3.1]{VL}. The new output contains
+the pure-right term $F(Hy,y)$, which must be accounted for before one
+can infer a bound for the restriction $F|_{U\times Y}$.
+
+\begin{theorem}[Residual circuit and uniform bound]\label{th:half}
+Given the residual identity of Theorem~\ref{th:cut}, the restriction has a
+separated circuit of at most $2|A|$ gates. If the two first-input
+functionals of every surviving gate are proportional on $U$ (including
+a zero functional), $|A|$ gates suffice. In particular, for every
+$0\le M\le I$ there is an $M$-dimensional $U$ with
+\[
+ R(F|_{U\times Y})\le 2\bigl(L-(I-M)\bigr).
+\]
+Thus $\len(F)\ge I-M+\lceil\min_U\len(F|_{U\times Y})/2\rceil$
+for a shortest quadratic presentation.
+\end{theorem}
+\begin{proof}
+From a function $G(u,y)$ extract $G(u,y)-G(0,y)-G(u,0)+G(0,0)$.
+For $G(u,y)=F(u+Hy,y)$ this equals $F(u,y)$.
+A gate now reads $(a(u)+b'(y))(c(u)+e'(y))w$, with shifted
+second-input functionals. Its contribution after extraction is
+$(a(u)e'(y)+c(u)b'(y))w$, two separated products. If $a=tc$, one
+product $c(u)(t e'(y)+b'(y))$ suffices, and the symmetric case is
+identical. Summing gives the two circuit bounds. Apply Theorem~\ref{th:cut}
+with $d=I-M$ to obtain the displayed inequality.
+\end{proof}
+
+\begin{theorem}[Exact saving]\label{th:exact}
+Let $d=I-M$. A residual identity with linearly independent surviving
+weights $w_i$, $i\in A$, yields a separated circuit of at most $L-d$
+gates. The proposed length inequality holds for $M=1$. It also holds
+if for every $M$-dimensional $U$ the span of
+$\{F(u,y):u\in U,\ y\in Y\}$ has dimension at least $L-d$.
+In each of these cases the compressed circuit can be chosen separated.
+\end{theorem}
+\begin{proof}
+Set $y=0$ in the residual identity. Independence implies
+$a_i(u)c_i(u)=0$ for each $i$ and all $u\in U$. Two nonzero linear
+functionals cannot have pointwise zero product. Indeed, given $v,w$
+on which the first and second functionals are respectively nonzero,
+their vanishing on the opposite vectors gives a contradiction at
+$v+w$. Thus one first-input factor vanishes for each gate and
+Theorem~\ref{th:half} applies. For $M=1$ the dual of $U$ has dimension
+one, so every pair of functionals is proportional. This case also
+follows from the original residual second-mode rank bound.
+
+For the output-span condition, choose the $U,H,A$ of Theorem~\ref{th:cut}.
+The difference of the two sums for $(u+Hy,y)$ and $(Hy,y)$ shows that
+all $F(u,y)$ lie in the span of the surviving weights. There are only
+$L-d$ such vectors, so the dimension hypothesis forces independence.
+\end{proof}
+For general $1<M<I$, a mixed gate can supply two independent separated
+products on the restriction and the weights of different gates can cancel
+their pure-first terms. We have neither a proof of Kruskal's coefficient
+of one in this case nor a counterexample. The nonindeterminate setting
+mentioned by Fiduccia and Zalcstein is also outside the general claim here.
+
+\begin{thebibliography}{9}
+\bibitem{K} J.~B. Kruskal. Three-way arrays: rank and uniqueness of
+trilinear decompositions, with application to arithmetic complexity and
+statistics. \emph{Linear Algebra Appl.} 18 (1977), 95--138.
+\href{https://doi.org/10.1016/0024-3795(77)90069-6}{Article}.
+\bibitem{FZ} C.~M. Fiduccia and Y. Zalcstein. Algebras having linear
+multiplicative complexities. \emph{J. ACM} 24 (1977), 311--331.
+\bibitem{VL} J. van Leeuwen and P. van Emde Boas. Some elementary proofs
+of lower-bounds in complexity theory. \emph{Linear Algebra Appl.} 19
+(1978), 63--80. \href{https://ir.cwi.nl/pub/9458/9458D.pdf}{Authors' report}.
+\bibitem{Str} V. Strassen. Vermeidung von Divisionen. \emph{J. reine
+angew. Math.} 264 (1973), 184--202.
+\end{thebibliography}
+\end{document}
