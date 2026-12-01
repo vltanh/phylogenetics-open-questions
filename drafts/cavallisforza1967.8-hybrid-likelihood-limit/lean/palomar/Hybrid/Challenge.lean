@@ -39,6 +39,13 @@ theorem root_obstruction (u v q w k : ℝ) (hu : 0 < u) (hv : 0 < v)
       ((u+v)*(u-v)^2/(u*v*(u^2+v^2))) 0 := by
   sorry
 
+theorem spatial_root_score (x y z : Fin 2 → ℝ) (u v : ℝ) (hu : 0<u) (hv : 0<v)
+    (spatial : ∀ i, (y i-x i)/u + (y i-z i)/v = 0)
+    (timeLS : (∑ i, (y i-x i)^2) + (∑ i, (y i-z i)^2) = u+v) :
+    HasDerivAt (rootLoss u v (∑ i, (y i-x i)^2) (∑ i, (y i-z i)^2))
+      ((u+v)*(u-v)^2/(u*v*(u^2+v^2))) 0 := by
+  sorry
+
 theorem root_stationary_iff (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
     (u+v)*(u-v)^2/(u*v*(u^2+v^2))=0 ↔ u=v := by
   sorry
@@ -106,6 +113,14 @@ theorem valley_slope (s : ℝ) (hs : 1 < s) :
 theorem peak_ratio :
     ∃ r ∈ Set.Ioo (3:ℝ) 4, poly r=0 ∧
       ∀ s ∈ Set.Icc (3:ℝ) 4, s ≠ r → valley r < valley s := by
+  sorry
+
+theorem interior_peak :
+    ∃ r ∈ Set.Ioo (3:ℝ) 4, poly r=0 ∧
+      ∀ t s x y z w : ℝ, 0<t → s ∈ Set.Icc (3:ℝ) 4 →
+      ¬(s=r ∧ t=fitAge r ∧ x=innerX r ∧ y=0 ∧ z=rootX r ∧ w=0) →
+      likelihoodLoss (fitAge r) r (innerX r) 0 (rootX r) 0 <
+      likelihoodLoss t s x y z w := by
   sorry
 
 theorem leaves_peak (r : ℝ) (hr : 3 < r) : step r < r ∧ 3 < step r := by
