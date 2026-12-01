@@ -16,11 +16,11 @@ The manuscript strengthens the counterexample: for any rooted binary topology on
 
 ## Remaining boundary
 
-The counterexample completely refutes the universal rank-ten characterization **in the stated model**. It does not prove SVD-score reversal or estimator inconsistency; those are different questions. It does not address a restriction allowing variation only on pendant populations.
+Every nontrivial split on five taxa has sides of sizes two and three. The counterexample refutes the universal rank-ten characterization in the stated model. It does not prove SVD-score reversal or estimator inconsistency; those are different questions. It does not address a restriction allowing variation only on pendant populations.
 
 The original 2022 abstract and official metadata were inspected, but its full text remained inaccessible during both source audits. Richards' preceding thesis explicitly permits internal-population rate changes. Consequently, the claim is attached to this self-contained model and does not assert that uninspected restrictions in the full preprint have been checked.
 
-The mathematical result is **Claimed**, not peer-reviewed or kernel-verified. The source-reviewed Lean library and independent Solution have complete proof drafts without admissions or custom axioms; compilation, kernel/axiom auditing, Comparator/NanoDa and external Palomar submission remain unperformed. Standard stochastic, graph and analytic background is separated in [the proof map](docs/PROOF_MAP.md).
+The mathematical result is **Claimed** and awaits peer review. The pinned Lean library and independent Solution build, and all 32 configured targets passed the axiom audit. Standard stochastic, graph and analytic background is separated in [the proof map](docs/PROOF_MAP.md).
 
 ## Decision
 

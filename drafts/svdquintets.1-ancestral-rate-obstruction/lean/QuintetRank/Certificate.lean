@@ -2,15 +2,14 @@ import QuintetRank.Defs
 
 namespace QuintetRank
 
-set_option maxRecDepth 200000
-set_option maxHeartbeats 0
+set_option maxRecDepth 10000
 
 /-- This is a finite, kernel-reducible rational calculation of the model.
 It checks the whole selected minor, not merely the determinants of an assumed
 table. No `native_decide`, custom axiom, or imported certificate is used. -/
 theorem model_minor_eq_certificate :
     reducedFlatQ.submatrix selectedRow selectedCol = Matrix.blockDiagonal certificateBlocks := by
-  decide
+  decide +kernel
 
 theorem selected_rows_bijective : Function.Bijective selectedRow := by
   decide
@@ -20,13 +19,19 @@ theorem selected_columns_injective : Function.Injective selectedCol := by
 
 theorem certificate_zero_det :
     certificateZero.det = (160296856817 : ℚ) / 7038197350156940083200 := by
+  have h1 : (1 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h2 : (2 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h3 : (3 : Fin 4).succAbove (2 : Fin 3) = 2 := by decide
   norm_num [certificateZero, Matrix.det_succ_row_zero, Matrix.det_fin_three,
-    Matrix.submatrix, Fin.sum_univ_succ]
+    Matrix.submatrix, Fin.sum_univ_succ, h1, h2, h3]
 
 theorem certificate_one_det :
     certificateOne.det = (27403040569 : ℚ) / 11119547447836518824017920000 := by
+  have h1 : (1 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h2 : (2 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h3 : (3 : Fin 4).succAbove (2 : Fin 3) = 2 := by decide
   norm_num [certificateOne, Matrix.det_succ_row_zero, Matrix.det_fin_three,
-    Matrix.submatrix, Fin.sum_univ_succ]
+    Matrix.submatrix, Fin.sum_univ_succ, h1, h2, h3]
 
 theorem certificate_blocks_det_ne_zero (h : Fin 4) :
     (certificateBlocks h).det ≠ 0 := by

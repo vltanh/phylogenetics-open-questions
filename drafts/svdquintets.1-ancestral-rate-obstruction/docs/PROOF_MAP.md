@@ -2,7 +2,7 @@
 
 ## Status
 
-The Lean development is a source-reviewed **uncompiled draft**. Its library and independent Solution contain complete proof bodies and no custom axioms or admissions. The Challenge deliberately replaces theorem bodies with placeholders. Source synchronization and exact numerical validation do not imply successful elaboration, kernel checking or Comparator execution.
+The pinned Lean library and independent Solution build, and the 32 configured targets passed the axiom audit. Challenge replaces theorem bodies with intentional placeholders.
 
 ## What the model actually calculates
 
@@ -31,7 +31,7 @@ The standard JC Fourier and MSC first-event interpretations are external mathema
 
 | Paper result | Lean declarations | Alignment and boundary |
 | --- | --- | --- |
-| Theorem 1: the population-model minor | `model_minor_eq_certificate` | The complete selected `16 × 16` model minor equals the four displayed blocks. A finite rational `decide` proof checks the recursive definitions; no `native_decide` or external numeric oracle is used. |
+| Theorem 1: the population-model minor | `model_minor_eq_certificate` | The complete selected `16 × 16` model minor equals the four displayed blocks. The `decide +kernel` proof checks the recursive definitions by exact rational computation in the Lean kernel. |
 | Theorem 1: determinant certificate | `certificate_zero_det`, `certificate_one_det`, `certificate_blocks_det_ne_zero`, `model_minor_det_ne_zero`, `real_model_minor_det_ne_zero` | The same exact fractions as the paper, transported from rational to real matrices. |
 | Theorem 1: full rank | `reduced_flat_rank_sixteen`, `actual_fourier_rank_sixteen`, `site_flattening_rank_sixteen` | Rank is proved for the actual positive-pendant Fourier flattening and the literal site-pattern flattening. |
 | Theorem 1: rank-ten obstruction | `reduced_flat_not_rank_ten`, `site_flattening_not_rank_ten` | Explicit negation of rank at most ten. |
@@ -55,7 +55,7 @@ Positive pendant factors form nonsingular diagonal matrices. The Walsh matrix ha
 
 Three mathematically distinct cases are used in the paper.
 
-1. A rooted cherry has rank at most ten by symmetry. An ordinary quartet marginal supplies the known generic lower bound ten.
+1. A rooted cherry has rank at most ten by symmetry. Exact nonzero ten-minors in both rooted quartet shapes supply the lower bound through a quartet marginal.
 2. A pair that is not an unrooted cherry is separated by some quartet. The known incorrect-quartet rank-sixteen result supplies a full-rank marginal.
 3. An unrooted cherry that is not rooted has topology `(a,(b,R))`. For at least five leaves, a triple in `R` produces the present five-taxon witness. Positive path subdivisions and unchanged rates preserve its marginal; the formal marginalization lemma lifts rank sixteen.
 
@@ -73,6 +73,4 @@ The 2022 SVDquintets abstract and official metadata were retrieved, but the full
 
 ## Submission-source synchronization
 
-The script `lean/scripts/sync.py` copies all definitions and declaration headers into two independent modules, preserving namespaces and section assumptions. Solution retains all proof bodies; Challenge replaces only theorem bodies with deliberate holes. Both import only Mathlib. The generated target list, Comparator configuration and axiom-audit script name the exact statements to be checked later.
-
-The supplied proof scripts are complete drafts, but no Lean build, axiom inventory, Comparator or NanoDa execution has occurred.
+The script `lean/scripts/sync.py` copies all definitions and declaration headers into two independent modules, preserving namespaces and section assumptions. Solution retains all proof bodies; Challenge replaces only theorem bodies with deliberate holes. Both import only Mathlib. The generated target list, Comparator configuration and axiom-audit script identify the 32 checked statements.

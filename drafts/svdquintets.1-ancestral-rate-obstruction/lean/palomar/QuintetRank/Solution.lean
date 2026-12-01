@@ -155,15 +155,14 @@ end QuintetRankChallenge
 /- Source module: QuintetRank.Certificate -/
 namespace QuintetRankChallenge
 
-set_option maxRecDepth 200000
-set_option maxHeartbeats 0
+set_option maxRecDepth 10000
 
 /-- This is a finite, kernel-reducible rational calculation of the model.
 It checks the whole selected minor, not merely the determinants of an assumed
 table. No `native_decide`, custom axiom, or imported certificate is used. -/
 theorem model_minor_eq_certificate :
     reducedFlatQ.submatrix selectedRow selectedCol = Matrix.blockDiagonal certificateBlocks := by
-  decide
+  decide +kernel
 
 theorem selected_rows_bijective : Function.Bijective selectedRow := by
   decide
@@ -173,13 +172,19 @@ theorem selected_columns_injective : Function.Injective selectedCol := by
 
 theorem certificate_zero_det :
     certificateZero.det = (160296856817 : ℚ) / 7038197350156940083200 := by
+  have h1 : (1 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h2 : (2 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h3 : (3 : Fin 4).succAbove (2 : Fin 3) = 2 := by decide
   norm_num [certificateZero, Matrix.det_succ_row_zero, Matrix.det_fin_three,
-    Matrix.submatrix, Fin.sum_univ_succ]
+    Matrix.submatrix, Fin.sum_univ_succ, h1, h2, h3]
 
 theorem certificate_one_det :
     certificateOne.det = (27403040569 : ℚ) / 11119547447836518824017920000 := by
+  have h1 : (1 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h2 : (2 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h3 : (3 : Fin 4).succAbove (2 : Fin 3) = 2 := by decide
   norm_num [certificateOne, Matrix.det_succ_row_zero, Matrix.det_fin_three,
-    Matrix.submatrix, Fin.sum_univ_succ]
+    Matrix.submatrix, Fin.sum_univ_succ, h1, h2, h3]
 
 theorem certificate_blocks_det_ne_zero (h : Fin 4) :
     (certificateBlocks h).det ≠ 0 := by
@@ -244,15 +249,20 @@ theorem actual_fourier_rank_sixteen : actualFourier.rank = 16 := by
   exact reduced_flat_rank_sixteen
 
 theorem walsh_det : walsh.det = 16 := by
+  have h1 : (1 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h2 : (2 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h3 : (3 : Fin 4).succAbove (2 : Fin 3) = 2 := by decide
   norm_num [walsh, Matrix.det_succ_row_zero, Matrix.det_fin_three,
-    Matrix.submatrix, Fin.sum_univ_succ]
+    Matrix.submatrix, Fin.sum_univ_succ, h1, h2, h3]
 
 theorem walsh_pair_det_ne_zero : walshPair.det ≠ 0 := by
-  rw [walshPair, Matrix.det_kronecker, walsh_det]
+  change (Matrix.kroneckerMap (· * ·) walsh walsh).det ≠ 0
+  rw [Matrix.det_kronecker, walsh_det]
   norm_num
 
 theorem walsh_triple_det_ne_zero : walshTriple.det ≠ 0 := by
-  rw [walshTriple, Matrix.det_kronecker]
+  change (Matrix.kroneckerMap (· * ·) walsh walshPair).det ≠ 0
+  rw [Matrix.det_kronecker]
   exact mul_ne_zero (pow_ne_zero _ (by rw [walsh_det]; norm_num))
     (pow_ne_zero _ walsh_pair_det_ne_zero)
 
@@ -317,7 +327,8 @@ theorem symmetric_pair_rank_le_ten {J : Type*} [Fintype J]
       exact h ab.2 ab.1 j
   have hfactor : unorderedSelector * B = A := by
     ext ab j
-    simp [Matrix.mul_apply, unorderedSelector, B, hrep]
+    change (∑ k : Fin 10, unorderedSelector ab k * B k j) = A ab j
+    simp [unorderedSelector, B, ite_mul, hrep]
   calc
     A.rank = (unorderedSelector * B).rank := by rw [hfactor]
     _ ≤ B.rank := Matrix.rank_mul_le_right _ _
@@ -345,7 +356,11 @@ theorem marginal_as_product (A : Matrix I (J × K) ℝ) :
     marginalMatrix A = A * marginalKernel := by
   classical
   ext i j
-  simp [marginalMatrix, marginalKernel, Matrix.mul_apply, Fintype.sum_prod_type]
+  change (∑ k : K, A i (j, k)) = ∑ jk : J × K, A i jk * marginalKernel jk j
+  simp only [marginalKernel, Fintype.sum_prod_type, mul_ite, mul_one, mul_zero]
+  symm
+  rw [Finset.sum_comm]
+  simp
 
 theorem marginal_rank_le (A : Matrix I (J × K) ℝ) :
     (marginalMatrix A).rank ≤ A.rank := by

@@ -33,7 +33,8 @@ theorem symmetric_pair_rank_le_ten {J : Type*} [Fintype J]
       exact h ab.2 ab.1 j
   have hfactor : unorderedSelector * B = A := by
     ext ab j
-    simp [Matrix.mul_apply, unorderedSelector, B, hrep]
+    change (∑ k : Fin 10, unorderedSelector ab k * B k j) = A ab j
+    simp [unorderedSelector, B, ite_mul, hrep]
   calc
     A.rank = (unorderedSelector * B).rank := by rw [hfactor]
     _ ≤ B.rank := Matrix.rank_mul_le_right _ _
@@ -61,7 +62,11 @@ theorem marginal_as_product (A : Matrix I (J × K) ℝ) :
     marginalMatrix A = A * marginalKernel := by
   classical
   ext i j
-  simp [marginalMatrix, marginalKernel, Matrix.mul_apply, Fintype.sum_prod_type]
+  change (∑ k : K, A i (j, k)) = ∑ jk : J × K, A i jk * marginalKernel jk j
+  simp only [marginalKernel, Fintype.sum_prod_type, mul_ite, mul_one, mul_zero]
+  symm
+  rw [Finset.sum_comm]
+  simp
 
 theorem marginal_rank_le (A : Matrix I (J × K) ℝ) :
     (marginalMatrix A).rank ≤ A.rank := by

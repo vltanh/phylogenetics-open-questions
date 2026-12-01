@@ -83,7 +83,7 @@ def main():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(value)
     print(json.dumps(dict(main_targets=len(TARGETS), all_declaration_headers=declarations,
-                          definitions_and_proofs_synchronized=True, lean_compiled=False)))
+                          definitions_and_proofs_synchronized=True, runs_lean=False)))
 
 if __name__ == '__main__':
     main()

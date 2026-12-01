@@ -8,7 +8,7 @@ Only **one ancestral population's mutation rate changes**. All branch durations,
 
 The [draft paper](docs/paper.pdf) strengthens this to a classification: for `n ≥ 5`, two-leaf flattenings are generically rank 10 for rooted cherries and rank 16 otherwise. A valid unrooted cherry need not be rooted. This limits the unrestricted rank characterization; it does **not** by itself show that SVDquintets' score-based topology estimator is inconsistent.
 
-**Verification status:** independently source-reviewed, **uncompiled** Lean draft. The proof library and independent Solution contain complete proofs with no custom axioms or admissions. Only Challenge contains intentional placeholders. Exact rational computations, an independent labeled-coalescent numerical audit and document checks were run. No Lean compilation, kernel audit, Comparator/NanoDa run, external Palomar submission or human specialist review is claimed.
+**Verification status:** the pinned Lean build and axiom audit passed for all 32 targets. Comparator replay passed with the Lean kernel. NanoDa replay is pending. The library and independent Solution contain no admissions or custom axioms. Challenge contains intentional placeholders. Exact rational computations, an independent labeled-coalescent numerical audit and document checks also passed.
 
 ## The witness
 
@@ -37,7 +37,7 @@ After removing the nonzero pendant attenuation factors, a selected `16 × 16` mi
 \det B_1=\frac{27403040569}{11119547447836518824017920000}.
 \]
 
-Both are positive. The Lean draft calculates the selected entries **from the population model**, proves that they equal the displayed blocks, and carries rank 16 through the positive pendant factors and the inverse Walsh transform to the literal site-pattern flattening.
+Both are positive. Lean calculates the selected entries **from the population model**, proves that they equal the displayed blocks, and carries rank 16 through the positive pendant factors and the inverse Walsh transform to the literal site-pattern flattening.
 
 ## Why the obstruction starts at five taxa
 
@@ -62,6 +62,7 @@ It checks:
 - All **1,024 literal site probabilities**, each strictly positive, summing exactly to 1.
 - All **10 literal and Fourier flattening ranks**, with exact rational elimination.
 - The all-rates-one control and all **five quartet marginal ranks**.
+- The nonzero ten-minors for both rooted quartet shapes used in the generic classification.
 
 [`checks/certificate.json`](checks/certificate.json) contains the complete reproducible values, selected row/column patterns, blocks and determinants. To regenerate it:
 
@@ -89,7 +90,7 @@ This audit requires NumPy and SciPy. It checked 256 total-charge-zero characters
 | Analytic nonzero-minor density | [`lean/QuintetRank/Genericity.lean`](lean/QuintetRank/Genericity.lean) |
 | Detailed statement and scope alignment | [`docs/PROOF_MAP.md`](docs/PROOF_MAP.md) |
 | Independent Palomar files | [`lean/palomar/QuintetRank/`](lean/palomar/QuintetRank/) |
-| Submission entry points and deferred formal checks | [`SUBMISSION.md`](SUBMISSION.md) |
+| Submission and verification commands | [`SUBMISSION.md`](SUBMISSION.md) |
 
 The package contains **32 Comparator targets and 32 theorem declarations**. Lean is pinned to `leanprover/lean4:v4.37.0-rc1` and Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The independent Challenge and Solution import only Mathlib and preserve the exact definitions and theorem headers. Solution does not import Challenge or the project library. The synchronization check is
 
@@ -97,7 +98,7 @@ The package contains **32 Comparator targets and 32 theorem declarations**. Lean
 python3 lean/scripts/sync.py --check
 ```
 
-The permitted standard axioms are configured as `propext`, `Quot.sound` and `Classical.choice`; no successful runtime axiom audit is inferred from that configuration.
+The axiom audit found only `propext`, `Quot.sound` and `Classical.choice`. The exact rational computation uses Lean kernel reduction.
 
 ## Prior work and source boundary
 
@@ -105,7 +106,7 @@ The ordinary quartet rank theorem is due to [Chifman and Kubatko (2015)](https:/
 
 The SVDquintets public abstract and official metadata were retrieved; its full text remained inaccessible during this audit. The manuscript therefore states the model independently and does not attribute uninspected restrictions, experiments or implementation behavior to that paper.
 
-The formal draft verifies the exact finite closed model calculation and its matrix consequences. The stochastic interpretation of the charged process, standard MSC sampling consistency, JC Fourier diagonalization, elementary tree restriction facts, existing quartet rank results and the real-analytic zero-set theorem are external background, explicitly separated in the paper and proof map. The general graph classification is a mathematical corollary of those facts and the formalized witness and marginalization step.
+The Lean proof verifies the exact finite closed model calculation and its matrix consequences. The stochastic interpretation of the charged process, standard MSC sampling consistency, JC Fourier diagonalization, elementary tree restriction facts, existing quartet rank results and the real-analytic zero-set theorem are external background, explicitly separated in the paper and proof map. The general graph classification is a mathematical corollary of those facts and the formalized witness and marginalization step.
 
 The result does not concern a model that changes only terminal rates, does not invalidate SVDQuartets and does not establish score reversal or estimator inconsistency. The exact obstruction shows which additional assumptions a rank-ten quintet characterization needs.
 

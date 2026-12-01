@@ -52,9 +52,11 @@ configuration. Toolchain, Mathlib SHA and input revision agree. Relevant
 matrix-rank, determinant, Kronecker-product and analytic-identity APIs were
 checked against the pinned Mathlib source.
 
-The research agent visually inspected every page of the six-page PDF.
-The coordinator additionally inspected the dense witness and determinant
-page. No unresolved reference or overfull-box warning remains.
+The research agent inspected the original rendering and the coordinator
+reviewed its witness and determinant page. The integration review checked
+all seven pages of the revised PDF, including the new rank-ten minors for
+both rooted quartet shapes. The rendering has no unresolved references
+or overfull-box warnings.
 
 The deterministic archive includes the full manuscript, proof library,
 independent Challenge and Solution, metadata, reproducible checks and
@@ -64,9 +66,11 @@ tree and that only this question directory changes.
 
 ## Remaining formal boundary
 
-**No Lean compilation, kernel verification, runtime axiom audit, Comparator
-or NanoDa execution was performed.** The Lean sources are complete,
-source-reviewed drafts. Only Challenge contains intentional proof holes.
+The integration review built the pinned Lean library and independent
+Solution. All 32 configured targets passed the axiom audit and local
+Comparator replay with the Lean kernel. The broader audit found no
+unexpected axiom dependencies in 265 library and Solution declarations.
+NanoDa replay is pending. Challenge contains the intentional proof holes.
 The stochastic interpretation, general tree restriction and extension,
 standard quartet results and analytic measure-zero theorem are external
 background explicitly identified in the manuscript and proof map. No

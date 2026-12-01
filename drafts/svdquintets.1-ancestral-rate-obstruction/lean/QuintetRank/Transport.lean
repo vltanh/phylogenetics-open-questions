@@ -31,15 +31,20 @@ theorem actual_fourier_rank_sixteen : actualFourier.rank = 16 := by
   exact reduced_flat_rank_sixteen
 
 theorem walsh_det : walsh.det = 16 := by
+  have h1 : (1 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h2 : (2 : Fin 4).succAbove (2 : Fin 3) = 3 := by decide
+  have h3 : (3 : Fin 4).succAbove (2 : Fin 3) = 2 := by decide
   norm_num [walsh, Matrix.det_succ_row_zero, Matrix.det_fin_three,
-    Matrix.submatrix, Fin.sum_univ_succ]
+    Matrix.submatrix, Fin.sum_univ_succ, h1, h2, h3]
 
 theorem walsh_pair_det_ne_zero : walshPair.det ≠ 0 := by
-  rw [walshPair, Matrix.det_kronecker, walsh_det]
+  change (Matrix.kroneckerMap (· * ·) walsh walsh).det ≠ 0
+  rw [Matrix.det_kronecker, walsh_det]
   norm_num
 
 theorem walsh_triple_det_ne_zero : walshTriple.det ≠ 0 := by
-  rw [walshTriple, Matrix.det_kronecker]
+  change (Matrix.kroneckerMap (· * ·) walsh walshPair).det ≠ 0
+  rw [Matrix.det_kronecker]
   exact mul_ne_zero (pow_ne_zero _ (by rw [walsh_det]; norm_num))
     (pow_ne_zero _ walsh_pair_det_ne_zero)
 

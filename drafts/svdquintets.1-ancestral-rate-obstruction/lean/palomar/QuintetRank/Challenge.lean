@@ -155,8 +155,7 @@ end QuintetRankChallenge
 /- Source module: QuintetRank.Certificate -/
 namespace QuintetRankChallenge
 
-set_option maxRecDepth 200000
-set_option maxHeartbeats 0
+set_option maxRecDepth 10000
 
 /-- This is a finite, kernel-reducible rational calculation of the model.
 It checks the whole selected minor, not merely the determinants of an assumed

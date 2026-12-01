@@ -30,9 +30,8 @@ sixteen otherwise. In particular, a valid unrooted cherry need not have
 rank ten. All quartet marginalizations of the witness retain the correct
 rank-ten condition. This settles the unrestricted population-rate version
 of catalogue question \code{svdquintets.1}, without claiming inconsistency of
-the SVDquintets score-based algorithm itself. The accompanying Lean proofs
-are source-reviewed drafts; compilation and kernel verification have not
-been performed.
+the SVDquintets score-based algorithm itself. The pinned Lean build and
+axiom audit passed for all 32 configured targets.
 \end{abstract}
 
 \section{The question and its precise scope}
@@ -40,12 +39,12 @@ been performed.
 \paragraph{Research status: Claimed.}
 We claim a negative answer to the rank-characterization question for the
 explicit population-specific relaxed-clock model, including internal-rate
-variation, stated below. This status concerns the mathematical claim; the
-Lean draft remains uncompiled, and the source-access qualification below
-is retained. Score-based estimator consistency is a separate question.
+variation, stated below. Every nontrivial split on five taxa has a
+two-leaf side and a three-leaf side. Score-based estimator consistency is
+a separate question.
 
-Chifman and Kubatko established the flattening-rank framework for
-SVDQuartets \cite{ck}. Richards proposed SVDquintets after computing
+The flattening-rank framework for SVDQuartets uses a rank-ten threshold
+for a valid quartet split \cite{ck,testing}. Richards proposed SVDquintets after computing
 five-taxon site-pattern probabilities under JC69, the multispecies
 coalescent (MSC), and a relaxed molecular clock \cite{quintets}. The
 catalogue records as open whether the corresponding rank characterization
@@ -282,12 +281,27 @@ detects precisely those whose pair is also a rooted cherry.
 \end{theorem}
 \begin{proof}
 For a rooted cherry the upper bound follows from Lemma~\ref{lem:structure}.
-The standard generic rank-ten quartet result \cite{ck,testing} supplies a
-rank-ten marginal after retaining any two other leaves, and sampling
-consistency lifts the lower bound to the full flattening. Compatible quartet
-parameters can be extended to the original topology: subdivide paths with
-positive durations, use the same rates on their pieces, and add the omitted
-taxa. Thus a nonzero ten-minor exists in the full parameter model.
+Retain any two other leaves $c,d$, and consider the two possible rooted
+quartet shapes up to relabeling within pairs: $((a,b),(c,d))$ and
+$(((a,b),c),d)$. In the balanced shape let the two cherries have ages
+$\log 2$ and $2\log 2$ respectively and the root have age $3\log 2$.
+In the pectinate shape use the same three ages in increasing order. Set
+all coalescence and JC decay rates to one. On each side of the quartet
+Fourier flattening select the ten charge pairs $(x,y)$ with $x\leq y$.
+Their total charges split the $10\times10$ minor into one $4\times4$ block
+and three $2\times2$ blocks. Equations~\eqref{eq:root}--\eqref{eq:edge},
+including pendant factors, give the following exact block determinants:
+\[
+ \begin{array}{lcc}
+ & \text{charge zero} & \text{each nonzero charge} \\
+ \text{balanced} & 1/59373627899904000 & 1/125829120 \\
+ \text{pectinate} & 1/14495514624000 & 1/7864320
+ \end{array}
+\]
+The accompanying exact verifier recomputes both minors. Extend the quartet
+parameters to the original topology by subdividing paths with positive
+durations and preserving rates on their pieces. MSC sampling consistency
+and Lemma~\ref{lem:structure} give rank at least ten in the full flattening.
 
 If $\{a,b\}$ is not even an unrooted cherry, some quartet containing them
 has a different split. The standard generic rank-sixteen result for an
@@ -320,7 +334,7 @@ by the complementary pair, which is a rooted cherry whenever the first
 pair is not. The obstruction therefore appears at the smallest possible
 number of taxa.
 
-\section{Formal draft, validation, and limits}
+\section{Formal verification and scope}
 
 The Lean development starts with charge counts, the six Kingman merger
 multiplicities, the root recurrence, and the evaluated first-event
@@ -361,7 +375,7 @@ The standard stochastic interpretation of the charged process, evaluation
 of its first-event density integral, MSC sampling consistency, JC Fourier
 diagonalization, elementary tree restriction/extension facts, known quartet
 rank results, and the zero-set theorem for real-analytic functions are
-external mathematical background. The formal draft verifies the exact
+external mathematical background. The Lean development verifies the exact
 closed model computation, the real rank conclusion, pendant and Walsh
 transport, the cherry dimension bound, explicit marginalization, and
 neighborhood persistence. It also proves density of full rank from one
@@ -380,12 +394,12 @@ absolute difference $2.23\times10^{-16}$. Exact elimination checks the
 literal site-pattern ranks, the displayed rational determinants and the
 quartet marginals.
 
-The Lean source is an uncompiled, source-reviewed proof draft as requested.
-No kernel or axiom audit, Comparator or NanoDa run, external Palomar
-submission, or human expert review is claimed. Only the independent
-Challenge module contains deliberate proof holes; the Solution and proof
-library do not. Numerical checks corroborate the calculation, but do not
-replace its exact certificate.
+The library and independent Solution build with the pinned Lean and
+Mathlib revisions. All 32 configured targets passed the axiom audit. The
+exact certificate is evaluated in the Lean kernel. Local Comparator
+replay passed with NanoDa disabled. The Challenge module contains
+intentional placeholders. NanoDa replay, external Palomar submission and
+human expert review are pending.
 
 This work does not compare population SVD scores or prove inconsistency of
 SVDquintets' topology selection. It does not invalidate SVDQuartets, and it
@@ -399,6 +413,7 @@ Lean source, exact calculations and manuscript; coordinating agents supplied
 independent source and model checks. No original author was contacted or
 endorsed this draft.
 
+\clearpage
 \begin{thebibliography}{9}\small\raggedright
 \bibitem{ck} J. Chifman and L. Kubatko.
 Identifiability of the unrooted species tree topology under the coalescent

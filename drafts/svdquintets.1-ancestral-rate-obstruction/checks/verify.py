@@ -3,10 +3,39 @@
 import argparse
 import json
 from fractions import Fraction as F
-from itertools import combinations, product
+from itertools import combinations, combinations_with_replacement, product
 from pathlib import Path
 from model import (actual_forward, reduced_count, pendant_factor, flatten, matrix_rank,
-                   determinant, certificate_block, selected_rows, selected_columns, xor_all)
+                   determinant, certificate_block, selected_rows, selected_columns,
+                   root_individual, subtree_distribution, xor_all)
+
+
+def quartet_rank_ten_minors():
+    # The first pair is a rooted cherry in both shapes. All rates equal one.
+    rooted_shapes = {
+        'balanced': ((0, 1, 1), (2, 3, 2), 3),
+        'pectinate': (((0, 1, 1), 2, 2), 3, 3),
+    }
+    pairs = list(combinations_with_replacement(range(4), 2))
+    blocks = [[pair for pair in pairs if xor_all(pair) == charge] for charge in range(4)]
+    result = {}
+    for shape, tree in rooted_shapes.items():
+        block_determinants = []
+        for block in blocks:
+            matrix = []
+            for row in block:
+                entries = []
+                for col in block:
+                    distribution = subtree_distribution(tree, row + col, 1)
+                    entries.append(sum((weight * root_individual(charges)
+                                        for charges, weight in distribution.items()), F(0)))
+                matrix.append(entries)
+            block_determinants.append(determinant(matrix))
+        result[shape] = block_determinants
+    assert result['balanced'] == [F(1, 59373627899904000)] + [F(1, 125829120)] * 3
+    assert result['pectinate'] == [F(1, 14495514624000)] + [F(1, 7864320)] * 3
+    return {shape: [str(value) for value in block_determinants]
+            for shape, block_determinants in result.items()}
 
 
 def main():
@@ -81,12 +110,12 @@ def main():
                   minimum_site_probability=str(min(probabilities.values())),
                   literal_and_fourier_rank_profile=profile,
                   clock_control=clock_profile, quartet_marginal_ranks=quartet_ranks,
+                  quartet_rank_ten_minor_blocks=quartet_rank_ten_minors(),
                   reduced_block_determinants=[str(x) for x in dets],
                   reduced_blocks=[[[str(x) for x in row] for row in b] for b in blocks],
                   selected_rows=[selected_rows(i) for i in range(4)],
                   selected_columns=[selected_columns(i) for i in range(4)],
-                  selected_16_by_16_determinant=str(determinant(selected)),
-                  lean_compiled=False)
+                  selected_16_by_16_determinant=str(determinant(selected)))
     text = json.dumps(output, indent=2) + '\n'
     if args.write:
         Path(__file__).with_name('certificate.json').write_text(text)
