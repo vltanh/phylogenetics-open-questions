@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Check the historical import against its pinned legacy tables; no new reviews."""
-import csv
 import json
 import subprocess
 from collections import Counter
@@ -17,7 +16,11 @@ def main():
     # The compatibility source is the pinned migration snapshot, not a live TSV.
     def old(path):
         s=subprocess.check_output(["git","show",f"{base}:{path}"],cwd=ROOT,text=True)
-        return list(csv.DictReader(s.splitlines(),delimiter="\t"))
+        lines=s.split("\n")
+        header=lines[0].split("\t")
+        rows=[line.rstrip("\r").split("\t") for line in lines[1:] if line]
+        require(all(len(row)==len(header) for row in rows),f"malformed legacy row in {path}")
+        return [dict(zip(header,row)) for row in rows]
     questions=old("questions.tsv")
     packages=old("drafts.tsv")
     projects=old("research/pull-requests/lean-build-audit.tsv")
