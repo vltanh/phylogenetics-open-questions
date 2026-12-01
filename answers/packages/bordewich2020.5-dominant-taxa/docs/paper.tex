@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\lev}{\operatorname{lev}}
+\title{Dominating representatives for dense rooted triplet reconstruction}
+\author{Formal Phylogenetics project\\\small AI-assisted research draft}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A dense positive table specifies one or more required rooted trees on every three taxa. We give a polynomial preprocessing algorithm that reduces minimum-level reconstruction to induced tables on representatives. A single taxon in each contracted block may impose strictly more requirements on outside pairs than other members. The largest local table order $w$ is observable from the input. Reconstruction is fixed-parameter tractable in $w$, and a failing restriction on at most $w$ original taxa certifies infeasibility at a prescribed level. A level-one family has unbounded $w$. The accompanying code constructs optimal networks directly for $w\le3$.
+\end{abstract}
+
+\section{Question and published bounds}
+Dagstuhl Seminar 19443, problem 4 of the independent list in \S5.1, p.~150 \cite{dag}, asks whether constructing a level-at-most-$k$ network displaying a dense positive triplet set is FPT in $k$. Steel's NC1 update of May 2010, p.~1 \cite{steel}, asks the decision version and also asks for a practical algorithm. The original fixed-$k$ polynomial question in NC1 has already been answered. Habib and To \cite[Theorem 2 in the preprint]{ht} construct a consistent network with the fewest reticulations subject to the cap in $O(|T|^{k+1}n^{\lfloor4k/3\rfloor+1})$ time for each fixed $k$. Van Iersel and Kelk \cite[Corollary 4]{war} obtain NP- and APX-hardness of minimum level already on unions of the triplets of two binary trees on the same labels. An exponent depending on $k$ and hardness for unbounded $k$ leave FPT in $k$ undecided.
+
+We work with rooted binary acyclic networks with one root, ordinary branching vertices of indegree one and outdegree two, reticulations of indegree two and outdegree one, and bijectively labelled leaves. The root has outdegree two. Each nontrivial undirected biconnected component contains at most $k$ reticulations in a level-at-most-$k$ network. A triplet $ab|c$ is displayed if some choice of one incoming arc at every reticulation yields a rooted tree with a clade containing $a,b$ and omitting $c$ (delete unlabelled dead ends and suppress unary vertices). Switchings may differ between observations. A network fits a table if it displays every requirement. For $X$ of size at least two write $\ell(T)$ for the least feasible level, and assign zero to the singleton. The three-exit convention for nontrivial blobs has the same optimum here: a blob with at most two exits can be replaced by a tree on its exits while preserving every triplet \cite[\S2]{vkm}.
+
+\section{Induced factors}
+For distinct $a,b,c$, a cell records a nonempty subset of its three possible outgroups. A nonempty set $C\subseteq X$ is an SN-set when every observed triplet on two of its members and one outsider pairs the two members. For $x\in C$ and outsiders $u,v$ define the external cell of $x$ at $u,v$ by renaming $x$ to a common symbol $*$ and retaining the ordered roles of $*,u,v$. Call $r\in C$ a \emph{dominating representative} if at every such pair the cell of every $x\in C$ is contained in the cell of $r$. Mark every SN-set with a dominating representative, choosing any such representative $r_C$. Marked sets include singletons and $X$. Two overlapping nonnested SN-sets would give three taxa, one in each difference and one in the intersection. Each set forces a different unique triplet in that cell, contrary to density. Thus the marked sets form a rooted inclusion tree. The children of an internal node $U$ partition $U$. Write $Y_U$ for the set of their representatives. Our width $w=\max_U |Y_U|$ depends only on which sets admit some representative.
+
+\begin{theorem}\label{fac}
+For a dense positive table on $n\ge2$ taxa and any choices of dominating representatives,
+\[
+  \ell(T)=\max_{U\text{ internal}}\ell(T|Y_U).
+\]
+Local feasible networks at a common cap can be grafted to obtain a network at that cap for $T$.
+\end{theorem}
+\begin{proof}
+A feasible network restricted to a subset of its taxa still displays every required triplet on those labels. Delete the other leaves and resulting dead ends, suppress unary vertices and a unary root, remove duplicated arcs and tidy again. A displayed triplet has a three-leaf subdivision whose branches survive, possibly shortened. Suppression is a subdivision reversal, and deletion can only split an existing block. Identifying parallel arcs and suppressing newly unary vertices introduces no additional reticulation in a block. Thus level cannot increase. The same operation and preservation of triplets are described in \cite[\S2]{vkm}. Each $Y_U$ is a subset of original taxa, giving the lower bound.
+
+In the reverse direction process internal nodes from smallest to largest. At $U$, take the network on $Y_U$. Replace its representative leaves by the already constructed networks on the corresponding children (retain singleton leaves). Incoming leaf arcs become bridges, so the level is the maximum of the levels of the pieces. A triplet contained in one child is displayed by its local witness. A triplet using two members of one child and one outsider must pair the two members by the SN condition, and every switching of the graft displays it. For three distinct children, replace each observed taxon by its child's representative in turn. At each step the other two labels lie outside the current child. Domination preserves the observation, even if their identities have already changed. The resulting observation lies in $T|Y_U$. A switching of the quotient that displays it extends by arbitrary switchings of the children and displays the original triplet. Induction to $X$ proves the result.
+\end{proof}
+
+Habib and To's decomposition lemma \cite[Lemma 1]{ht} takes the partition below the highest cut-arcs of a witness and uses the union of the cross-part requirements. Theorem~\ref{fac} finds sufficient partitions directly from the input, regardless of the cut-arcs of an initially supplied witness. Each local table is an actual restriction, making its feasibility necessary. The representative need only dominate. For example the four cells $ab|u,ab|v,au|v$ and $bu|v,bv|u$ form a dense input on $a,b,u,v$ with two observations in the last cell. The SN-set $\{a,b\}$ has representative $b$ and its two external cells differ.
+
+\begin{corollary}\label{alg}
+The minimum-level network can be constructed in $n^{O(1)}+nF(w)$ time for a computable function $F$. If no network meets cap $k$, one of the restrictions $T|Y_U$ on at most $w$ original taxa also fails it.
+\end{corollary}
+\begin{proof}
+For each pair $a,b$ compute the smallest SN-set containing it: start at $\{a,b\}$ and repeatedly add any outside $z$ for which a cell with two current members fails the SN condition. Every addition is forced in any SN-set containing the current members, and termination yields an SN-set. Every nonsingleton SN-set is the closure of a pair: in the tree of all SN-sets choose leaves from two distinct maximal proper children. Their closure lies in the set and in no proper child. Thus $O(n^2)$ closures, at most $n$ scans of $O(n^3)$ cells each, recover all sets in $O(n^6)$ elementary operations on indexed tables. Testing all candidate representatives takes $O(n^5)$ operations over the $O(n)$ distinct laminar sets. Inclusion gives the marked tree, with at most $n-1$ internal nodes.
+
+A table of order $s\ge3$ fits the universal network of level $s-1$ \cite[Proposition 1]{vkm}. Run the fixed-cap constructor \cite[Theorem 2]{ht} on a local table for caps $0,\ldots,s-1$ (at zero use the standard rooted tree consistency test). Keep the first successful witness. The input order and all caps in these calls are bounded by $w$; the cited algorithm is uniform, giving a computable $F(w)$. For two labels use a cherry. Combine the witnesses by Theorem~\ref{fac}. Its lower bound and converse prove the certificate assertion, with no need to exhibit a universal network for a negative instance.
+\end{proof}
+
+\begin{proposition}\label{bar}
+For every $n\ge3$ a dense table of minimum level one has $w=n$.
+\end{proposition}
+\begin{proof}
+Use a root with one direct arc to a reticulation whose child is $r$, and a second root--reticulation path with pendants $x_1,\dots,x_{n-1}$ in that order. Take the displayed triplets. For $i<j$ both $x_ix_j|r$ and $x_jr|x_i$ occur. A pair of these three labels forces the third into its SN-closure: the two observed resolutions prevent every candidate pair from being the unique pair against its outsider. Any pair therefore forces $r$ and an ordinary label, then every other ordinary label. Only singletons and the whole set are SN-sets. A tree gives one resolution per cell, so level one is necessary and the displayed network attains it.
+\end{proof}
+
+\begin{proposition}\label{small}
+On three taxa with $m$ distinct required outgroups the minimum level is $m-1$. For width at most three an optimal network can be obtained from cherries and explicit three-taxon pieces.
+\end{proposition}
+\begin{proof}
+A single triplet has a tree witness. Two distinct resolutions have a common taxon in their paired sides. Put that taxon below the reticulation of a diamond, with each other taxon on a different arm. Either switching gives one of the desired pairs. For all three resolutions, subdivide both pendant arcs to the arm taxa $b,c$ and add an arc from the subdivision on $b$'s arc to the subdivision on $c$'s arc. Keeping the original parent at the second reticulation preserves the original two resolutions. Choosing its new parent makes $bc$ a cherry. The full three-taxon table requires level two \cite[Proposition 2]{vkm}. Graft these gadgets using Theorem~\ref{fac}.
+\end{proof}
+
+\section{Scope and computational checks}
+The code emits every induced table and, at width at most three, a binary arc-list witness at optimum level. At larger width it leaves the local reconstruction to a separate exact solver. For four labels all $7^4=2401$ dense tables were checked at caps zero and one against tree and root-gall enumeration. Respectively 15 and 549 passed. For all 199 inputs whose decomposition has width at most three the constructed digraphs were decoded by enumerating their switchings. There were 144 occurrences of two-taxon factors with genuinely unequal external cells in these inputs. Further tests cover the width barrier through 14 labels and nested width-three examples through 11 labels. No large empirical benchmark is claimed. The dependence on $k$ alone remains open. Minimum total reticulation count under a cap is a separate optimization problem: the maximum argument controls only level. An independent review of the proofs and the four unfinished Lean proof targets remain outstanding.
+
+\begin{thebibliography}{9}
+\bibitem{dag} M. Bordewich, B. Dorn, S. Linz and R. Niedermeier (eds.), \emph{Algorithms and Complexity in Phylogenetics}, Dagstuhl Reports 9(10), 134--151 \href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}, \S5.1, p.~150, item 4.
+\bibitem{steel} M. Steel (maintainer), \emph{Phylogenetics: Challenges and Conjectures}, Isaac Newton Institute 2007 programme, July 2018 version, \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{NC1, May 2010 update}, p.~1.
+\bibitem{ht} M. Habib and T.-H. To, \emph{Constructing a minimum phylogenetic network from a dense triplet set}, J. Bioinform. Comput. Biol. 10 (2012), 1250013. \href{https://doi.org/10.1142/S0219720012500138}{Journal}; \href{https://arxiv.org/abs/1103.2266}{preprint}, Lemma 1, Theorem 2 and \S6.
+\bibitem{war} L. van Iersel and S. Kelk, \emph{When two trees go to war}, J. Theor. Biol. 269 (2011), 245--255. \href{https://doi.org/10.1016/j.jtbi.2010.10.032}{Journal}; \href{https://arxiv.org/abs/1004.5332}{preprint}, Corollary 4.
+\bibitem{vkm} L. van Iersel, S. Kelk and M. Mnich, \emph{Uniqueness, intractability and exact algorithms: reflections on level-$k$ phylogenetic networks}. \href{https://arxiv.org/abs/0712.2932}{Preprint}, \S\S2--3, Propositions 1--2.
+\end{thebibliography}
+\end{document}
