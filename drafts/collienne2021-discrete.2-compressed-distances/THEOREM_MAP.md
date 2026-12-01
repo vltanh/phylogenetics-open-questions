@@ -7,8 +7,7 @@ replays all proof bodies; it does not import the Challenge or use aliases into a
 separately defined inductive type. `lean/scripts/sync_submission.py --check`
 checks that correspondence mechanically at source level.
 
-The proofs are **uncompiled drafts**. Source consistency and independent agent
-review do not establish Lean elaboration or kernel acceptance.
+The pinned project builds. All **111 original targets pass independent Lean and NanoDa checks**. The enforcing library and replay audits cover 589 and 583 declarations. [VERIFICATION.md](VERIFICATION.md) records executed checks and their boundaries.
 
 ## Every numbered statement
 
@@ -74,5 +73,4 @@ operation count in the paper; diagnostic invariant checking adds extra work.
   suffix-state simulation; legal long clock blocks; actual raw rank/NNI effects,
   validity and fixed-subtree preservation; finite event and block bounds; complete
   source/compiled script equality.
-- **Awaiting machine verification:** all Lean elaboration and kernel replay,
-  actual axiom dependency reports, Comparator and NanoDa.
+- **Executed verification:** pinned build, all 111 original target audits, independent Lean/NanoDa comparison, and enforcing whole-library and standalone replay audits.

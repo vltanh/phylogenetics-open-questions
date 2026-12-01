@@ -2,7 +2,7 @@ import Mathlib
 
 /-! Standalone proof replay: no Challenge or library import.
 Generated from the same definitions and all source-reviewed proof modules.
-Uncompiled draft; generation does not claim kernel verification. -/
+Execution evidence is recorded in VERIFICATION.md; generation checks source consistency. -/
 
 /- Source module: Defs.lean -/
 /-! Canonical definitions shared byte-for-byte with the independent Challenge.
@@ -292,7 +292,7 @@ theorem clear_raised (k : ℕ) (u : Profile) :
   funext j
   unfold clearOne raised
   by_cases h : u j ≤ k + j
-  · simp only [max_eq_right h, if_pos rfl]
+  · simp only [max_eq_right h, ↓reduceIte]
     have h' : u j ≤ k + 1 + j := by omega
     rw [max_eq_right h']
     omega
@@ -401,7 +401,7 @@ theorem update_between {N i a b c : ℕ} {u : Profile}
     by_cases e : j = i
     · subst j
       have h := ha.1 i hj
-      simp only [Function.update_same] at h ⊢
+      simp only [Function.update_self] at h ⊢
       omega
     · simpa [Function.update, e] using ha.1 j hj
   · intro j k hjk hk
@@ -409,12 +409,12 @@ theorem update_between {N i a b c : ℕ} {u : Profile}
     · subst j
       have ek : k ≠ i := by omega
       have h := hb.2 i k hjk hk
-      simp only [Function.update_same, Function.update_of_ne ek] at h ⊢
+      simp only [Function.update_self, Function.update_of_ne ek] at h ⊢
       omega
     · by_cases ek : k = i
       · subst k
         have h := ha.2 j i hjk hk
-        simp only [Function.update_same, Function.update_of_ne ej] at h ⊢
+        simp only [Function.update_self, Function.update_of_ne ej] at h ⊢
         omega
       · simpa [Function.update, ej, ek] using ha.2 j k hjk hk
 
@@ -433,7 +433,7 @@ theorem length_block_up {N i a d : ℕ} {u : Profile} (hi : i < N)
       funext j
       by_cases e : j = i
       · subst j
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
       · simp [Function.update, e]
 
@@ -447,8 +447,8 @@ theorem clock_path_reverse {N k : ℕ} {u v : Profile}
     | refl => simpa using hp
     | snoc hq hs ih => simpa [Nat.add_assoc] using ClockPath.snoc ih hs
   induction h with
-  | refl u => exact ClockPath.refl u
-  | @snoc u v w k h hs ih =>
+  | refl => exact ClockPath.refl _
+  | @snoc v w k h hs ih =>
       rcases hs with ⟨hv, hw, i, hi, hc⟩
       have reverse : ClockStep N w v := ⟨hw, hv, i, hi, hc.symm⟩
       have first : ClockPath N w v 1 := ClockPath.snoc (ClockPath.refl w) reverse
@@ -528,7 +528,6 @@ theorem total_block_bound (N : ℕ) :
             _ = _ := by simp [Finset.sum_add_distrib, Nat.mul_comm]
         rw [hs]
         simp [phaseBudget]
-        omega
       rw [h]
       nlinarith
 
@@ -770,7 +769,8 @@ theorem suffix_block {N k : ℕ} {u v : Profile}
     · subst j
       simp [suffix, hk, Nat.add_sub_of_le (inc k hk)]
     · have iff : (k + 1 ≤ j ∧ j < N) ↔ (k ≤ j ∧ j < N) := by omega
-      simp [w, suffix, Function.update, e, iff]
+      simp only [Function.update_of_ne e, w, suffix]
+      simp only [iff]
   have ha : ClockValid N (Function.update w k (u k)) := by
     rw [hstart]
     exact suffix_clock_valid hu hv inc (k + 1)
@@ -871,7 +871,8 @@ theorem lca_plug {α : Type*} [DecidableEq α] (c : Context α) (t : Shape α)
         intro h; apply hao; exact Finset.mem_union_left _ h
       have hbo' : b ∉ outside c := by
         intro h; apply hbo; exact Finset.mem_union_left _ h
-      simp only [plug, lca, if_pos ⟨ha', hb'⟩]
+      simp only [plug, lca]
+      rw [if_pos (show a ∈ leaves (plug c t) ∧ b ∈ leaves (plug c t) from ⟨ha', hb'⟩)]
       exact ih hao' hbo'
   | right r x c ih =>
       have hax : a ∉ leaves x := by
@@ -882,8 +883,9 @@ theorem lca_plug {α : Type*} [DecidableEq α] (c : Context α) (t : Shape α)
         intro h; apply hao; exact Finset.mem_union_right _ h
       have hbo' : b ∉ outside c := by
         intro h; apply hbo; exact Finset.mem_union_right _ h
-      simp only [plug, lca, if_neg (by tauto : ¬(a ∈ leaves x ∧ b ∈ leaves x)),
-        if_pos ⟨ha', hb'⟩]
+      simp only [plug, lca]
+      rw [if_neg (by tauto : ¬(a ∈ leaves x ∧ b ∈ leaves x))]
+      rw [if_pos (show a ∈ leaves (plug c t) ∧ b ∈ leaves (plug c t) from ⟨ha', hb'⟩)]
       exact ih hao' hbo'
 
 /-- Every actual crossing, at any depth of a raw tree, drops the MRCA rank by one. -/
@@ -891,33 +893,33 @@ theorem crossing_actual {α : Type*} [DecidableEq α] {a b : α}
     {s t : Shape α} {j k : ℕ} (h : Crossing a b s j t k) :
     j = k + 1 ∧ lca a b s = some j ∧ lca a b t = some k := by
   cases h with
-  | rank i t hat noedge => exact ⟨rfl, hat, rank_crossing_lca hat⟩
-  | nni i c x y z ha hb hxz hyz hao hbo =>
-      have hlocal := nni_crossing_lca i x y z ha hb hxz hyz
-      have ha0 : a ∈ leaves (.fork (i + 1) (.fork i x y) z) := by simp [leaves, ha]
-      have hb0 : b ∈ leaves (.fork (i + 1) (.fork i x y) z) := by simp [leaves, hb]
-      have ha1 : a ∈ leaves (.fork (i + 1) (.fork i x z) y) := by simp [leaves, ha]
-      have hb1 : b ∈ leaves (.fork (i + 1) (.fork i x z) y) := by simp [leaves, hb]
+  | rank k t hat noedge => exact ⟨rfl, hat, rank_crossing_lca hat⟩
+  | nni k c x y z ha hb hxz hyz hao hbo =>
+      have hlocal := nni_crossing_lca k x y z ha hb hxz hyz
+      have ha0 : a ∈ leaves (.fork (k + 1) (.fork k x y) z) := by simp [leaves, ha]
+      have hb0 : b ∈ leaves (.fork (k + 1) (.fork k x y) z) := by simp [leaves, hb]
+      have ha1 : a ∈ leaves (.fork (k + 1) (.fork k x z) y) := by simp [leaves, ha]
+      have hb1 : b ∈ leaves (.fork (k + 1) (.fork k x z) y) := by simp [leaves, hb]
       exact ⟨rfl, (lca_plug c _ ha0 hb0 hao hbo).trans hlocal.1,
         (lca_plug c _ ha1 hb1 hao hbo).trans hlocal.2⟩
-  | oriented i outer inner c x y z pair hxz hyz hao hbo =>
-      have hlocal := nni_oriented_pair_lca i outer inner x y z pair hxz hyz
-      have ha0 : a ∈ leaves (forkWith outer (i + 1) (forkWith inner i x y) z) := by
+  | oriented k outer inner c x y z pair hxz hyz hao hbo =>
+      have hlocal := nni_oriented_pair_lca k outer inner x y z pair hxz hyz
+      have ha0 : a ∈ leaves (forkWith outer (k + 1) (forkWith inner k x y) z) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inl (Or.inl ha)
         · exact Or.inr ha
-      have hb0 : b ∈ leaves (forkWith outer (i + 1) (forkWith inner i x y) z) := by
+      have hb0 : b ∈ leaves (forkWith outer (k + 1) (forkWith inner k x y) z) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inr hb
         · exact Or.inl (Or.inl hb)
-      have ha1 : a ∈ leaves (forkWith outer (i + 1) (forkWith inner i x z) y) := by
+      have ha1 : a ∈ leaves (forkWith outer (k + 1) (forkWith inner k x z) y) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inl (Or.inl ha)
         · exact Or.inl (Or.inr ha)
-      have hb1 : b ∈ leaves (forkWith outer (i + 1) (forkWith inner i x z) y) := by
+      have hb1 : b ∈ leaves (forkWith outer (k + 1) (forkWith inner k x z) y) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inl (Or.inr hb)
@@ -1050,7 +1052,7 @@ theorem down_steps_closed (i d : ℕ) (u : Profile) :
       funext j
       by_cases e : j = i
       · subst j
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
       · simp [Function.update, e]
 
@@ -1082,7 +1084,7 @@ theorem compile_event {α : Type*} (N : ℕ) (e : Event α) (st : State α)
         · funext j
           by_cases hj : p ≤ j ∧ j < N
           · have hlocal := sweep_on_domain (N := N - p)
-              (u := tailProfile p u) ready.2 (j - p) (by omega)
+              (u := tailProfile p u) (s := s) ready.2 (j - p) (by omega)
             simpa only [sourceApply, compiledApply, offsetRaised, splice,
               if_pos hj] using hlocal
           · simp [sourceApply, compiledApply, offsetRaised, splice, hj]
@@ -1611,12 +1613,12 @@ theorem crossing_preserves_dct_valid {α : Type*} [DecidableEq α]
     (cross : Crossing a b s j t k) (valid : DCTValid N u s) :
     DCTValid N u t := by
   cases cross with
-  | rank i t hat noedge =>
-      have hi : i + 1 < N := ranked_rank_bound t valid.1 (lca_rank_mem a b t hat)
+  | rank k t hat noedge =>
+      have hi : k + 1 < N := ranked_rank_bound s valid.1 (lca_rank_mem a b s hat)
       exact rank_swap_dct_valid valid hi noedge
-  | nni i c x y z ha hb hxz hyz hao hbo =>
+  | nni k c x y z ha hb hxz hyz hao hbo =>
       exact nni_context_dct_valid c x y z valid
-  | oriented i outer inner c x y z pair hxz hyz hao hbo =>
+  | oriented k outer inner c x y z pair hxz hyz hao hbo =>
       exact nni_oriented_context_dct_valid outer inner c x y z valid
 
 end CompressedDCT
@@ -1671,8 +1673,8 @@ theorem offset_raised_clock_valid {N : ℕ} {u : Profile}
     · have hpj : p ≤ j := by omega
       have ei : p + (i - p) = i := Nat.add_sub_of_le hpi
       have ej : p + (j - p) = j := Nat.add_sub_of_le hpj
-      simpa only [offsetRaised, splice, if_pos ⟨hpi, hi⟩,
-        if_pos ⟨hpj, hj⟩, raised, tailProfile, ei, ej] using
+      simpa only [offsetRaised, splice, if_pos (show p ≤ i ∧ i < N from ⟨hpi, hi⟩),
+        if_pos (show p ≤ j ∧ j < N from ⟨hpj, hj⟩), raised, tailProfile, ei, ej] using
         (max_lt_max (hu.2 i j hij hj) (show r + (i - p) < r + (j - p) by omega))
     · have hprefix : offsetRaised N p r u i = u i :=
         offset_raised_prefix u (by omega)
@@ -1727,12 +1729,12 @@ theorem suffix_gap_compression {N p k s : ℕ} {u : Profile}
         (raised (k + s) (tailProfile p u) j - tailProfile p u j)) ∧
     ClockPath N u (offsetRaised N p (k + s) u)
       (sweepCharge (N - p) k s (tailProfile p u)) := by
-  have cost := general_gap_cost (N := N - p) (u := tailProfile p u) lower
+  have cost := general_gap_cost (N := N - p) (u := tailProfile p u) (s := s) lower
   refine ⟨?_, cost, ?_⟩
   · funext j
     by_cases hj : p ≤ j ∧ j < N
     · simpa only [offsetRaised, splice, if_pos hj] using
-        sweep_on_domain (N := N - p) (u := tailProfile p u) lower
+        sweep_on_domain (N := N - p) (u := tailProfile p u) (s := s) lower
           (j - p) (by omega)
     · simp [offsetRaised, splice, hj]
   · rw [cost]
@@ -1746,7 +1748,7 @@ theorem offset_raised_height {N p r m : ℕ} {u : Profile}
   intro j hj
   by_cases hpj : p ≤ j
   · have e : p + (j - p) = j := Nat.add_sub_of_le hpj
-    simp only [offsetRaised, splice, if_pos ⟨hpj, hj⟩, raised, tailProfile, e]
+    simp only [offsetRaised, splice, if_pos (show p ≤ j ∧ j < N from ⟨hpj, hj⟩), raised, tailProfile, e]
     exact max_le (bound j hj) (by omega)
   · simpa [offsetRaised, splice, hpj] using bound j hj
 

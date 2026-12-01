@@ -76,7 +76,7 @@ def generated():
     solution = ('import Mathlib\n\n'
         '/-! Standalone proof replay: no Challenge or library import.\n'
         'Generated from the same definitions and all source-reviewed proof modules.\n'
-        'Uncompiled draft; generation does not claim kernel verification. -/\n\n'
+        'Execution evidence is recorded in VERIFICATION.md; generation checks source consistency. -/\n\n'
         + '\n'.join(f'/- Source module: {module}.lean -/\n'
             + without_imports(source) for module, source in modules))
     names = ['CompressedDCT.' + name for _, name, _ in targets]
@@ -89,7 +89,7 @@ def generated():
         'enable_nanoda': True,
     }
     audit = ('\n'.join('import CompressedDCT.' + module for module, _ in modules)
-        + '\n\n/-! Runtime axiom audit, supplied but not executed. -/\n\n'
+        + '\n\n/-! Target axiom queries; enforcing full audits are in FullAudit.lean and FullSolutionAudit.lean. -/\n\n'
         + '\n'.join('#print axioms ' + name for name in names) + '\n')
     for module, source in modules:
         assert not re.search(r'\b(sorry|admit|axiom)\b', strip_comments(source)), module

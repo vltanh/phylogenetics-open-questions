@@ -47,7 +47,8 @@ theorem suffix_block {N k : ℕ} {u v : Profile}
     · subst j
       simp [suffix, hk, Nat.add_sub_of_le (inc k hk)]
     · have iff : (k + 1 ≤ j ∧ j < N) ↔ (k ≤ j ∧ j < N) := by omega
-      simp [w, suffix, Function.update, e, iff]
+      simp only [Function.update_of_ne e, w, suffix]
+      simp only [iff]
   have ha : ClockValid N (Function.update w k (u k)) := by
     rw [hstart]
     exact suffix_clock_valid hu hv inc (k + 1)

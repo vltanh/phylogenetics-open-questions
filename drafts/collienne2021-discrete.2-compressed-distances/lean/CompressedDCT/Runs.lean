@@ -25,7 +25,8 @@ theorem lca_plug {α : Type*} [DecidableEq α] (c : Context α) (t : Shape α)
         intro h; apply hao; exact Finset.mem_union_left _ h
       have hbo' : b ∉ outside c := by
         intro h; apply hbo; exact Finset.mem_union_left _ h
-      simp only [plug, lca, if_pos ⟨ha', hb'⟩]
+      simp only [plug, lca]
+      rw [if_pos (show a ∈ leaves (plug c t) ∧ b ∈ leaves (plug c t) from ⟨ha', hb'⟩)]
       exact ih hao' hbo'
   | right r x c ih =>
       have hax : a ∉ leaves x := by
@@ -36,8 +37,9 @@ theorem lca_plug {α : Type*} [DecidableEq α] (c : Context α) (t : Shape α)
         intro h; apply hao; exact Finset.mem_union_right _ h
       have hbo' : b ∉ outside c := by
         intro h; apply hbo; exact Finset.mem_union_right _ h
-      simp only [plug, lca, if_neg (by tauto : ¬(a ∈ leaves x ∧ b ∈ leaves x)),
-        if_pos ⟨ha', hb'⟩]
+      simp only [plug, lca]
+      rw [if_neg (by tauto : ¬(a ∈ leaves x ∧ b ∈ leaves x))]
+      rw [if_pos (show a ∈ leaves (plug c t) ∧ b ∈ leaves (plug c t) from ⟨ha', hb'⟩)]
       exact ih hao' hbo'
 
 /-- Every actual crossing, at any depth of a raw tree, drops the MRCA rank by one. -/
@@ -45,33 +47,33 @@ theorem crossing_actual {α : Type*} [DecidableEq α] {a b : α}
     {s t : Shape α} {j k : ℕ} (h : Crossing a b s j t k) :
     j = k + 1 ∧ lca a b s = some j ∧ lca a b t = some k := by
   cases h with
-  | rank i t hat noedge => exact ⟨rfl, hat, rank_crossing_lca hat⟩
-  | nni i c x y z ha hb hxz hyz hao hbo =>
-      have hlocal := nni_crossing_lca i x y z ha hb hxz hyz
-      have ha0 : a ∈ leaves (.fork (i + 1) (.fork i x y) z) := by simp [leaves, ha]
-      have hb0 : b ∈ leaves (.fork (i + 1) (.fork i x y) z) := by simp [leaves, hb]
-      have ha1 : a ∈ leaves (.fork (i + 1) (.fork i x z) y) := by simp [leaves, ha]
-      have hb1 : b ∈ leaves (.fork (i + 1) (.fork i x z) y) := by simp [leaves, hb]
+  | rank k t hat noedge => exact ⟨rfl, hat, rank_crossing_lca hat⟩
+  | nni k c x y z ha hb hxz hyz hao hbo =>
+      have hlocal := nni_crossing_lca k x y z ha hb hxz hyz
+      have ha0 : a ∈ leaves (.fork (k + 1) (.fork k x y) z) := by simp [leaves, ha]
+      have hb0 : b ∈ leaves (.fork (k + 1) (.fork k x y) z) := by simp [leaves, hb]
+      have ha1 : a ∈ leaves (.fork (k + 1) (.fork k x z) y) := by simp [leaves, ha]
+      have hb1 : b ∈ leaves (.fork (k + 1) (.fork k x z) y) := by simp [leaves, hb]
       exact ⟨rfl, (lca_plug c _ ha0 hb0 hao hbo).trans hlocal.1,
         (lca_plug c _ ha1 hb1 hao hbo).trans hlocal.2⟩
-  | oriented i outer inner c x y z pair hxz hyz hao hbo =>
-      have hlocal := nni_oriented_pair_lca i outer inner x y z pair hxz hyz
-      have ha0 : a ∈ leaves (forkWith outer (i + 1) (forkWith inner i x y) z) := by
+  | oriented k outer inner c x y z pair hxz hyz hao hbo =>
+      have hlocal := nni_oriented_pair_lca k outer inner x y z pair hxz hyz
+      have ha0 : a ∈ leaves (forkWith outer (k + 1) (forkWith inner k x y) z) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inl (Or.inl ha)
         · exact Or.inr ha
-      have hb0 : b ∈ leaves (forkWith outer (i + 1) (forkWith inner i x y) z) := by
+      have hb0 : b ∈ leaves (forkWith outer (k + 1) (forkWith inner k x y) z) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inr hb
         · exact Or.inl (Or.inl hb)
-      have ha1 : a ∈ leaves (forkWith outer (i + 1) (forkWith inner i x z) y) := by
+      have ha1 : a ∈ leaves (forkWith outer (k + 1) (forkWith inner k x z) y) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inl (Or.inl ha)
         · exact Or.inl (Or.inr ha)
-      have hb1 : b ∈ leaves (forkWith outer (i + 1) (forkWith inner i x z) y) := by
+      have hb1 : b ∈ leaves (forkWith outer (k + 1) (forkWith inner k x z) y) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inl (Or.inr hb)

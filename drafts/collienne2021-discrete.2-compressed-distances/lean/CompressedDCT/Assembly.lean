@@ -16,7 +16,7 @@ theorem down_steps_closed (i d : ℕ) (u : Profile) :
       funext j
       by_cases e : j = i
       · subst j
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
       · simp [Function.update, e]
 
@@ -48,7 +48,7 @@ theorem compile_event {α : Type*} (N : ℕ) (e : Event α) (st : State α)
         · funext j
           by_cases hj : p ≤ j ∧ j < N
           · have hlocal := sweep_on_domain (N := N - p)
-              (u := tailProfile p u) ready.2 (j - p) (by omega)
+              (u := tailProfile p u) (s := s) ready.2 (j - p) (by omega)
             simpa only [sourceApply, compiledApply, offsetRaised, splice,
               if_pos hj] using hlocal
           · simp [sourceApply, compiledApply, offsetRaised, splice, hj]

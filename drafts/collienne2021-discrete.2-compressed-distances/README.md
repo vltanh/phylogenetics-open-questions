@@ -1,6 +1,6 @@
 # Exact discrete coalescent distances without iterating over time
 
-**Result status: Claimed.** The general distance-computation question is answered by removing the linear dependence on the height bound. This is a research claim with source-reviewed, uncompiled Lean proofs. See [STATUS.md](STATUS.md).
+**Result status: Claimed.** The general distance-computation question is answered by removing the linear dependence on the height bound. All 111 original targets are checked by both Lean and NanoDa. The result is unpublished and remains Claimed. See [STATUS.md](STATUS.md).
 
 Question **`collienne2021-discrete.2`**, from Collienne et al. (2021), asks whether
 `DCT_m` distances can be computed faster than the `O(m n)` FindPath+ algorithm.
@@ -33,10 +33,11 @@ height parameter. It does not give a subquadratic algorithm when `m=n−1`, solv
 real-valued t-space geodesics, or improve explicit full-path output below its
 output size.
 
-**Lean is a source-reviewed, uncompiled draft.** No successful elaboration,
-kernel replay, compiled axiom audit, Comparator/NanoDa execution, Palomar
-submission, or human endorsement is claimed. The new mathematical state,
-legality, MRCA, and counting lemmas are supplied as Lean proofs; the published
+**The pinned Lean project builds and all 111 original targets pass both kernels.**
+The complete library and standalone replay pass enforcing axiom audits, covering
+589 and 583 declarations respectively. Only standard axioms occur. No Palomar
+submission or human endorsement is claimed. The mathematical state,
+legality, MRCA, and counting lemmas are verified Lean proofs; the published
 FindPath+ optimality and its prefix invariant are cited background. The Python
 program is independently tested, not extracted from Lean.
 
@@ -72,15 +73,19 @@ Rebuild the paper with two runs of `pdflatex -output-directory docs docs/paper.t
 The metadata check requires PyYAML and jsonschema. Its official v0.4 schema is
 bundled for reproducibility. The Lean project pins Mathlib and Lean at
 `v4.37.0-rc1`. The following are the
-remaining machine-verification commands, **not commands run for this draft**:
+formal verification commands, executed during integration:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
+lake env lean scripts/FullSolutionAudit.lean
 lake env lake comparator --config=palomar/CompressedDCT/comparator.json
 ```
+
+Collienne’s [2021 thesis](https://hdl.handle.net/10523/12606), Section 4.2.2, p. 78, already proposes combining consecutive length moves when computing a scalar distance. The contribution here is the stable whole-gap formula, complete event schedule and uniform quadratic operation bound. The inspected thesis retains the time scan and gives no such bound. See [SOURCE_AUDIT.md](SOURCE_AUDIT.md).
 
 The standalone submission archive includes the paper and complete project.
 Its project path is `collienne2021-discrete.2-compressed-distances/lean`.

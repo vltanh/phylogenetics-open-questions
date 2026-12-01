@@ -60,8 +60,7 @@ priority certification; further literature and human review remain appropriate.
 4. The root is an internal vertex and must be processed. The implementation
    handles distinct root times and the two-taxon case.
 5. The separate caterpillar runtime in the source is `O(n sqrt(log n))`.
-   The catalogue's adjacent `.1` row says `O(sqrt(n) log n)`, a transcription
-   mismatch. This package does not edit the catalogue or claim that question.
+   The original selection snapshot transcribed this incorrectly; the current catalogue has the source bound `O(n sqrt(log n))`. This package does not claim that separate question.
 
 ## Result and remaining work
 
@@ -69,7 +68,14 @@ Established: all-input exact `O(n²)` arithmetic/word algorithm, explicit
 `O(log m + log n)` word size, linear working memory, quadratic block witness,
 source-simulation proof, raw-tree implementation and independent verification.
 
-Remaining: successful Lean elaboration and kernel/comparator replay; independent
-human/novelty review; subquadratic ranked-tree distance; the separate caterpillar
+Remaining: independent human/novelty review; subquadratic ranked-tree distance; the separate caterpillar
 bound; real-valued t-space approximation and geodesics. The package has not been
 submitted to an external registry.
+
+## Integration source review — 30 November 2026
+
+The complete original article was read from the local published PDF. Section 2 gives the distinct positive integer clocks, unit moves and height ceiling. Algorithm 3 on pp.11–12 scans every time, pushes the complete consecutive block at absent target times, and lowers the target MRCA at occupied target times. Section 5 p.23 explicitly asks for faster scalar distance computation. The proof and executable retain these exact moves, the root phase, arbitrary input taxa and binary-encoded heights.
+
+Collienne’s [2021 thesis, *Spaces of phylogenetic time trees*](https://hdl.handle.net/10523/12606), Section 4.2.2 p.78, already describes combining consecutive length moves into a single distance increment. Its Algorithm 4 on p.77 still scans all times; Section 5.3.1 p.109 retains the O(mn) path bound and the distance-invariant question. The inspected passages provide the long-move idea but do not supply the whole-gap formula or a uniform quadratic scalar-distance analysis. Those parts are the proposed extension here. The manuscript now credits that prior observation explicitly. The original support/shortestness theorem is credited separately.
+
+Targeted current searches for DCT distance acceleration and FindPath+ found the original article, ranked-tree predecessor and author’s thesis/publication list. No complete published resolution of the precise uniform bound was verified. This bounded source check supports retaining Claimed, with provisional priority, rather than marking the question Solved or attaching Literature for a full resolution. One canonical package addresses this ID; the adjacent caterpillar and real-time questions have different scopes.

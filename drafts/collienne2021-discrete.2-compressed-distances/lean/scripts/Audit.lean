@@ -8,7 +8,7 @@ import CompressedDCT.Assembly
 import CompressedDCT.Validity
 import CompressedDCT.Suffix
 
-/-! Runtime axiom audit, supplied but not executed. -/
+/-! Target axiom queries; enforcing full audits are in FullAudit.lean and FullSolutionAudit.lean. -/
 
 #print axioms CompressedDCT.clear_raised
 #print axioms CompressedDCT.sweep_raised

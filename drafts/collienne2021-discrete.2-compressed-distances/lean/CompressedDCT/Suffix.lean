@@ -50,8 +50,8 @@ theorem offset_raised_clock_valid {N : ℕ} {u : Profile}
     · have hpj : p ≤ j := by omega
       have ei : p + (i - p) = i := Nat.add_sub_of_le hpi
       have ej : p + (j - p) = j := Nat.add_sub_of_le hpj
-      simpa only [offsetRaised, splice, if_pos ⟨hpi, hi⟩,
-        if_pos ⟨hpj, hj⟩, raised, tailProfile, ei, ej] using
+      simpa only [offsetRaised, splice, if_pos (show p ≤ i ∧ i < N from ⟨hpi, hi⟩),
+        if_pos (show p ≤ j ∧ j < N from ⟨hpj, hj⟩), raised, tailProfile, ei, ej] using
         (max_lt_max (hu.2 i j hij hj) (show r + (i - p) < r + (j - p) by omega))
     · have hprefix : offsetRaised N p r u i = u i :=
         offset_raised_prefix u (by omega)
@@ -106,12 +106,12 @@ theorem suffix_gap_compression {N p k s : ℕ} {u : Profile}
         (raised (k + s) (tailProfile p u) j - tailProfile p u j)) ∧
     ClockPath N u (offsetRaised N p (k + s) u)
       (sweepCharge (N - p) k s (tailProfile p u)) := by
-  have cost := general_gap_cost (N := N - p) (u := tailProfile p u) lower
+  have cost := general_gap_cost (N := N - p) (u := tailProfile p u) (s := s) lower
   refine ⟨?_, cost, ?_⟩
   · funext j
     by_cases hj : p ≤ j ∧ j < N
     · simpa only [offsetRaised, splice, if_pos hj] using
-        sweep_on_domain (N := N - p) (u := tailProfile p u) lower
+        sweep_on_domain (N := N - p) (u := tailProfile p u) (s := s) lower
           (j - p) (by omega)
     · simp [offsetRaised, splice, hj]
   · rw [cost]
@@ -125,7 +125,7 @@ theorem offset_raised_height {N p r m : ℕ} {u : Profile}
   intro j hj
   by_cases hpj : p ≤ j
   · have e : p + (j - p) = j := Nat.add_sub_of_le hpj
-    simp only [offsetRaised, splice, if_pos ⟨hpj, hj⟩, raised, tailProfile, e]
+    simp only [offsetRaised, splice, if_pos (show p ≤ j ∧ j < N from ⟨hpj, hj⟩), raised, tailProfile, e]
     exact max_le (bound j hj) (by omega)
   · simpa [offsetRaised, splice, hpj] using bound j hj
 
