@@ -48,10 +48,31 @@ Two assignments of order at most $2n$ give optimal weights in $O(n^3)$ arithmeti
 \begin{proof}
 Express any feasible vector as a convex combination of vertices (allowing $x_q=0$ in the closed polytope). For each vertex with zero target weight the numerator is nonnegative by the feasible edge budget. After multiplying by $x_q$, the minimum ratio at a positive-target vertex is thus a lower bound on the numerator of every feasible vector. The half-integrality lemma leaves only the two claimed target weights.
 
-Fix $r$. A fractional feasible collection $x_{ij}$ off the target sends $2x_{ij}$ in each orientation in the bipartite graph with leaf capacities $b_i$. The total directed reward is $4\sum_{ij\ne q}C_{ij}x_{ij}$. Distribute each positive directed flow uniformly across its endpoint copies, yielding a fractional assignment with row and column sums at most one. Extend it to a doubly stochastic matrix by filling unused row and column capacities. Filling has nonnegative reward. The maximum-weight assignment has at least this reward by bipartite assignment integrality. Conversely, let $m_{ij}$ be the number of selected directed copy edges $i\to j$ with positive or zero allowed cost. Ignore filler edges on $i=j$ or $ij=q$. Put $x_{ij}=(m_{ij}+m_{ji})/4$. At a leaf the off-target load is at most $2b_i/4$, leaving room for $r$ on the target endpoints. The weighted sum is exactly $W_r/4$. This proves equality for each fixed $r$. The supplied implementation uses the cubic shortest-augmenting-path assignment method \cite{jv}.
+Fix $r$. A fractional feasible collection $x_{ij}$ off the target sends $2x_{ij}$ in each orientation in the bipartite graph with leaf capacities $b_i$. The total directed reward is $4\sum_{ij\ne q}C_{ij}x_{ij}$. Distribute each positive directed flow uniformly across its endpoint copies, yielding a fractional assignment with row and column sums at most one. Extend it to a doubly stochastic matrix by filling unused row and column capacities. Filling has nonnegative reward. The maximum-weight assignment has at least this reward by bipartite assignment integrality. Conversely, let $m_{ij}$ be the number of selected directed copy edges $i\to j$ with positive or zero allowed cost. Ignore filler edges on $i=j$ or $ij=q$. Put $x_{ij}=(m_{ij}+m_{ji})/4$. At a leaf the off-target load is at most $2b_i/4$, leaving room for $r$ on the target endpoints. The weighted sum is exactly $W_r/4$. This proves equality for each fixed $r$. The supplied implementation uses a simple cubic primal--dual Hungarian shortest-augmenting-path routine; \cite{jv} describes this algorithmic family and further initialization improvements, which are not all reproduced here.
 \end{proof}
 \paragraph{Both target weights matter.} Take four-position binary strings, Hamming mismatch cost one and an individual gap cost five, so that both pairwise optima and the ungapped median-star budget have their stated Hamming costs. For strings $(0000,0001,0010,0011,0100)$, target leaves $0,1$, the majority-center budget is $5$; the best bounds at $r=1$ and $r=1/2$ are respectively $2$ and $1$. For $(0000,0001,0010,0100,0111)$, target $0,4$, the budget is $6$ and the bounds are $3$ and $5$. The test enumerates all feasible half-integral weights on small stars independently of the assignment solver.
 \paragraph{Scope.} The numerical bound is conditional on the path domination assumptions of the original alignment model. The tightness certificate holds on multifurcating trees as well. The exact star algorithm uses the leaf incidence constraints; on a general tree the compatible tour also respects all the internal capacities. Its additive certificate can be large when the incumbent is loose or the pairwise distances have large path discrepancies.
+\section*{Verification and formal scope}
+All ten original targets pass the pinned Lean 4.37.0-rc1 build, exact-target
+axiom checks and Comparator using NanoDa and Lean's default kernel.
+The enforcing full audit checks 32 library/Solution declarations including
+private and generated helpers, with only standard logical axioms. Original
+definitions, theorem signatures and Challenge/Solution types are preserved.
+One proof repair moves scalar division through the finite sums in the
+same double-cover reward calculation.
+
+The formal core checks load/gap/endpoint/vertex-ratio and double-cover
+capacity/reward algebra. Actual compatible tours and their crossing count,
+the constrained leaf-order dynamic program, star half-integrality,
+polytope decomposition, assignment integrality, algorithm refinement and
+operation counts are manuscript arguments or stated published inputs.
+The generic all-tree tour is described in the paper; the executable tour
+optimizer is for binary trees. The additive certificate can be loose and
+does not promise a fixed approximation factor on every instance.
+The independent checker passes 180 star objectives, 105 constrained tours
+and both strict alignment examples. The contribution remains claimed;
+no human peer review or external registry acceptance is represented.
+
 \begin{thebibliography}{9}
 \bibitem{al} S. F. Altschul and D. J. Lipman. Trees, stars, and multiple biological sequence alignment. \emph{SIAM J. Appl. Math.} 49 (1989), 197--209. \href{https://doi.org/10.1137/0149012}{Sections 5--8}.
 \bibitem{bj} Z. Bar-Joseph, D. K. Gifford and T. S. Jaakkola. Fast optimal leaf ordering for hierarchical clustering. \emph{Bioinformatics} 17 Suppl. 1 (2001), S22--S29. \href{https://people.csail.mit.edu/tommi/papers/BarGifJaa-ismb01.pdf}{Article}.

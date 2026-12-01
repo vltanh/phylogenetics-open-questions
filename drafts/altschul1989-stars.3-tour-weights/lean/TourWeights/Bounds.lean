@@ -90,7 +90,7 @@ theorem copy_reward {V : Type*} [Fintype V] (flow c : V → V → ℝ) (sym : �
     intro i _;apply Finset.sum_congr rfl;intro j _;rw [sym j i]
   have scale : (∑ i,∑ j,c i j*rounded flow i j) =
       ((∑ i,∑ j,c i j*flow i j)+(∑ i,∑ j,c i j*flow j i))/4 := by
-    simp [rounded,mul_div_assoc,mul_add,Finset.sum_add_distrib,Finset.sum_div]
+    simp_rw [rounded, ← mul_div_assoc, mul_add, ← Finset.sum_div, Finset.sum_add_distrib]
   rw [scale,flip];ring
 
 theorem better_assignment (U Wone Whalf : ℝ) :
