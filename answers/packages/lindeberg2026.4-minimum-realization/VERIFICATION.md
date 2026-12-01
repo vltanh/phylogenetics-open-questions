@@ -1,0 +1,10 @@
+# Checks and formalization scope
+
+- Ran the Python reference solver on all 512 directed relations among the three nonsingleton pairs of three taxa, plus 500 seeded relations also involving singletons. In both DAG and network conventions the optimum matched enumeration of every topologically ordered DAG on those three leaves with at most four internal vertices, the universal witness bound for these inputs.
+- Verified the arcs in every returned test witness by computing reachability, sinks, roots, unique LCAs and raw comparison strictness independently. Checked six graph coloring examples in each convention, including the four-clique, and three empty-relation boundaries.
+- Built the TeX with Tectonic, extracted PDF text and checked cross-references. The standalone Palomar v0.4 metadata and Lean source policy were checked statically. The Challenge and Results signatures and the Solution references were compared syntactically.
+- The Lean library contains seven explicit unfinished proofs. The Challenge has seven matching deliberate placeholders. No Lean compilation, kernel verification, axiom audit or Palomar registration ran.
+
+The source bridge is in `lean/palomar/MinimumRealization/formalization.yaml`. Concrete Lean declarations cover the DAG and network witness bounds, extraction of a coloring, construction from a coloring, exact value, decision transfer and the fixed-partition closure criterion. The paper proves the complexity-class statements, the degree threshold and the internal-cost approximation result. The comparator declarations model finite reachability orders and the least closure. No formal assertion of running time or completeness for a machine complexity class is supplied.
+
+The exact solver is exponential in the number of supported two-element pairs. It emits the transitive DAG of all strict comparabilities. The chromatic construction produces a height-two tree directly when a coloring is given. The subcubic linear-time result applies to the encoded family.
