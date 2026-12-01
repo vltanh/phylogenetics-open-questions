@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\title{Local density suffices for constructing phylogenetic networks from rooted triplets}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+To and Habib asked for a relaxation of triplet density admitting polynomial construction at every fixed level. We give a sufficient condition on each block of the taxon co-occurrence graph. A block can have logarithmically many missing triples and the input can omit a cubic number globally. We also obtain a limitation on any bound based solely on the total number of missing triples: for every fixed $k\ge1$ and $\epsilon>0$, consistency remains NP-hard with at most $n^\epsilon$ missing triples, even when the co-occurrence graph is complete.
+\end{abstract}
+\section{Formulation}
+The taxa form a nonempty finite set $X$, $n=|X|$. A requirement $ab\mid c$ on distinct taxa means that the paths to $a,b$ meet below the branching point separating $c$ in some tree displayed by the network. A set $T$ may require several resolutions of the same triple. Each requirement may use its own tree. The networks are rooted binary phylogenetic DAGs: the root has outdegree two, the leaves are bijectively labelled, and other vertices have indegree and outdegree $(1,2)$ or $(2,1)$. A switching retains one incoming edge at each reticulation. Its tree is obtained by trimming unlabelled dead ends and suppressing unary nodes. The level is the maximum number of reticulations in a nontrivial biconnected component of the underlying undirected graph, or zero for a tree. A single leaf is allowed as a degenerate tree.
+
+To and Habib \cite[§4, p.~287]{TH} ask whether the requirement of at least one resolution per three-subset can be relaxed while retaining polynomial construction for fixed level. Habib and To repeat the question \cite[§6, p.~1250013-29]{HT}. Their dense-input construction \cite[Thms.~1--2]{TH} applies at every fixed $k$ and even minimizes reticulations under a level cap. The revised bound is given in \cite[Thm.~2]{HT}. These are algorithms for \emph{all} the required triplets and allow extra displayed triplets. Without density, deciding consistency is NP-hard at level one \cite[Thm.~7]{JNS} and at every fixed $k\ge2$ \cite[Thm.~2]{IKM}. Our positive and negative results below concern level-at-most-$k$ consistency.
+
+\section{Factorization by observed taxa}
+Make an undirected graph $G_T$ on $X$ by joining any two taxa appearing in a common requirement. This is the primal graph of the three-uniform support hypergraph. Its blocks are its maximal biconnected subgraphs, counting bridges and isolated vertices by convention. Every input cell spans a triangle and so belongs to exactly one block. For $B\subseteq X$ let $T[B]$ retain the requirements whose three leaves lie in $B$. Write $\lambda(X,T)$ for the minimum level of a consistent network. A finite level always suffices. For example, a finite family of full binary trees extending the individual triplets can be displayed by taking disjoint copies under a binary scaffold and merging the occurrences of each labelled leaf through an indegree-two merge tree with one final labelled leaf. Each original tree is obtained by choosing all its leaf occurrences in one switching and trimming the rest.
+
+\begin{lemma}\label{lem:join}
+If $X_1,X_2$ meet in exactly one taxon $x$ and each has a consistent network $N_i$ for $T_i$, there is a network for $T_1\cup T_2$ of level at most $\max_i\operatorname{level}(N_i)$. The same holds for disjoint sets.
+\end{lemma}
+\begin{proof}
+In $N_1$ replace its leaf labelled $x$ by the root of $N_2$, preserving the incoming edge of the former leaf and retaining the $x$ inside $N_2$. That edge is a bridge, the root of $N_2$ now has indegree one, and every old nontrivial block stays inside one of the two original networks. To preserve a triplet of $T_1$ use its old switching above and any switching below. When restricted to $X_1$, the lower tree supplies exactly $x$. A triplet in $T_2$ uses its old switching below; a path from above leads to its root. A singleton witness acts as the identity at the common leaf. For disjoint sets join the two roots below a fresh binary root.
+\end{proof}
+
+\begin{theorem}\label{thm:block}
+For any input, $\lambda(X,T)=\max_{B\text{ block of }G_T}\lambda(B,T[B])$. Witness networks can be assembled in time polynomial in the combined size of the witnesses and the input.
+\end{theorem}
+\begin{proof}
+Restrict any global witness to $B$: retain the vertices and arcs on root-to-$B$ paths, discard the unused taxa and suppress vertices of indegree and outdegree one and a unary root. If suppression creates duplicate arcs, coalesce the copies and repeat suppression as necessary. Each switching witnessing a retained triplet has its three paths in this subnetwork, with duplicate arcs interchangeable. No new reticulation is created, and deleting arcs or suppressing degree-two vertices cannot merge distinct nontrivial blocks into one. Indeed a cycle after suppression lifts to an old cycle, and two internally disjoint paths certifying a common block lift through the subdivided edges. Thus restriction does not increase level. This proves the lower bound, including singleton blocks.
+
+For the upper bound, the standard incidence graph of blocks and articulation taxa is a tree in each connected component. Start from any block and process adjacent new blocks away from it. When a block is added, it intersects the already processed taxa only at its parent articulation. Multiple children may use the same articulation; the assembled network retains exactly one leaf with that label after each substitution. Apply Lemma~\ref{lem:join} and finally join the separate components. Every requirement is preserved in its own block. Each substitution is a pointer change at one leaf and the leaf dictionary can be updated in polynomial time.
+\end{proof}
+This is an identity for the maximum reticulation count per block of the \emph{network}. It makes no additivity assertion for the total count.
+
+\section{Completing only local holes}
+Let $h_B$ be the number of three-subsets of $B$ for which $T[B]$ contains no resolution. Write $h=\max_B h_B$, and let $D_k(b)$ be a nondecreasing upper bound on the time of the published dense solver on at most $b$ taxa, including a suitable polynomial cost for supplying its input.
+\begin{theorem}\label{thm:alg}
+An algorithm returning a consistent level-at-most-$k$ network, or reporting infeasibility, runs in
+\[
+    \operatorname{poly}(n+|T|)+O\!\left(\sum_B 3^{h_B} D_k(|B|)\right)
+\]
+up to polynomial witness assembly time. In particular, for each fixed $k$ and fixed $c$, construction is polynomial under $h\le c\log(n+1)$.
+\end{theorem}
+\begin{proof}
+Compute blocks by depth-first search and assign each requirement to its triangle's block. In each block enumerate the three choices of one resolution for every unsupported triple. Keep \emph{all} previously required resolutions. A feasible local witness displays at least one resolution of every missing triple, obtained for example by taking any one of its switchings; those choices give an enumerated dense completion that is feasible. Conversely a completion witness satisfies the original block. Invoke the dense solver on successive completions until it returns a network for the block; reject if a block has none. Singleton blocks use a single leaf. Apply Theorem~\ref{thm:block}. The number of blocks and their total order are polynomial, and $3^{c\log(n+1)}$ is polynomial.
+\end{proof}
+For example a chain of $m$ three-leaf blocks sharing successive articulation taxa has $2m+1$ leaves and only $m$ observed cells; $h=0$. One can also attach arbitrarily large dense blocks at articulations. These inputs admit a cubic number of unsupported triples globally. For a single block, the theorem includes arbitrary logarithmic omissions.
+
+\section{Padding obstruction}
+\begin{theorem}\label{thm:hard}
+Fix $k\ge1$ and a real $\epsilon>0$. Consistency is NP-hard even if $G_T$ is complete and at most $n^\epsilon$ three-subsets lack a resolution.
+\end{theorem}
+\begin{proof}
+The higher-level hardness source requires each nontrivial network block to have at least three outgoing cut arcs \cite[Def.~1 and following paragraph]{IKM}. This does not affect feasibility here. Every such block has a unique entry (the root for the highest block), and its outgoing bridges lead to disjoint descendant subnetworks. After contraction of the exits to labelled placeholders, every switching restricts to a tree on those placeholders. On one or two placeholders this tree is unique. Replace any block with fewer than three exits by the corresponding single branch or binary fork, keeping its descendant subnetworks; this preserves all displayed trees and does not increase level. Iteration gives the restricted witness required by the cited theorem.
+
+Start with an arbitrary instance on $m\ge3$ taxa of the fixed-$k$ hardness theorem cited above. Choose a fixed positive integer $d\ge 3/\epsilon$. Pad to $n=m^d+2$ leaves by adjoining new distinct dummy taxa in a fixed order. Keep $T$ on the old leaves and put exactly one resolution on each triple containing at least one dummy, taking its largest dummy as outgroup. For every old witness, attach the dummy leaves one at a time above its root under successive new binary roots, in increasing order. This realizes all prescribed resolutions without raising its level. Conversely any new witness restricts to an old one by the restriction in Theorem~\ref{thm:block}. The padded instance has just the old missing cells, at most $\binom m3\le n^\epsilon$. Every pair appears in a triple meeting a dummy, so the primal graph is complete. The explicit construction uses $O(n^3)$ entries and time polynomial in $m$ for fixed $\epsilon$. This transfers NP-hardness.
+\end{proof}
+The bound leaves a gap between logarithmic and arbitrarily small positive powers for unrestricted patterns of missing cells. It also permits other tractable classes whose structure gives more information than the hole count.
+
+\paragraph{Checks.} The companion Python driver computes the blocks, enumerates local completions, and records joins and leaf substitutions for a supplied dense witness solver. An independent enumerator of exact level-one display masks checked all $4{,}096$ requirement sets on four taxa, $64$ choices of resolutions on two three-taxon blocks sharing one leaf, and all $4{,}096$ four-taxon instances padded to five taxa. Isolated leaves and repeated use of one articulation were checked separately.
+
+\begin{thebibliography}{9}
+\bibitem{TH} T.-H.~To and M.~Habib, Level-$k$ phylogenetic networks are constructable from a dense triplet set in polynomial time, CPM (2009), 275--288. \href{https://doi.org/10.1007/978-3-642-02441-2_25}{Publisher}.
+\bibitem{HT} M.~Habib and T.-H.~To, Constructing a minimum phylogenetic network from a dense triplet set, \emph{J.\ Bioinform.\ Comput.\ Biol.} 10 (2012), 1250013. \href{https://doi.org/10.1142/S0219720012500138}{Publisher}.
+\bibitem{JNS} J.~Jansson, N.~B.~Nguyen and W.-K.~Sung, Algorithms for combining rooted triplets into a galled phylogenetic network, \emph{SIAM J.\ Comput.} 35 (2006), 1098--1121. \href{https://doi.org/10.1137/S0097539704446529}{Publisher}.
+\bibitem{IKM} L.~van Iersel, S.~Kelk and M.~Mnich, Uniqueness, intractability and exact algorithms: reflections on level-$k$ phylogenetic networks, \emph{J.\ Bioinform.\ Comput.\ Biol.} 7 (2009), 597--623. \href{https://doi.org/10.1142/S0219720009004308}{Publisher}.
+\end{thebibliography}
+\end{document}
