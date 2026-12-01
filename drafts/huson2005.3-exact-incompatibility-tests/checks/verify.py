@@ -122,6 +122,6 @@ if __name__ == "__main__":
     report = {"structural_graph_checks": a, "exact_graph_laws": b,
               "triangulations_checked": c, "heterogeneous_circle_calibrations": d,
               "largest_circle_taxon_count": 9,
-              "lean_compiled": False, "status": "all exact Python checks passed"}
+              "kernel_evidence": "checks/build-repair-verification.json (separate executed audit)", "status": "all exact Python checks passed"}
     print(json.dumps(report, indent=2))
     (Path(__file__).parent / "verification.json").write_text(json.dumps(report, indent=2) + "\n")

@@ -30,4 +30,4 @@ for p in list((root / "SplitTest").glob("*.lean")) + [root / "palomar/SplitTest/
     text = re.sub(r"--[^\n]*", "", text)
     assert not re.search(r"\b(sorry|admit|axiom)\b", text), p
 assert len(re.findall(r"\bsorry\b", challenge)) == len(config["theorem_names"])
-print(f"Aligned shared definitions and {len(config['theorem_names'])} exact statements; no proof holes; Lean not compiled.")
+print(f"Aligned shared definitions and {len(config['theorem_names'])} exact statements; no proof holes; see current executed kernel evidence in docs/AUDIT.md.")

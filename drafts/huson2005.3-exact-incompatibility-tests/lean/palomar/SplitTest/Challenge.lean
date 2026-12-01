@@ -9,6 +9,9 @@ namespace SplitTest
 
 open MeasureTheory
 
+-- Compatibility spelling of the original irreflexivity proposition.
+abbrev Irreflexive {α : Sort*} (r : α → α → Prop) : Prop := ∀ a, ¬ r a a
+
 variable {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Coordinates in a compatible support contain no conflicting pair. -/

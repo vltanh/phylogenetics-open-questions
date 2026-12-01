@@ -27,18 +27,21 @@ theorem extend_compatible (hsymm : Symmetric E) (hirr : Irreflexive E)
   have hno : ∀ u ∈ T, ¬ E u v := by simpa using h
   have hIns : Compatible E (insert v T) := by
     intro i hi j hj hij
-    rcases Finset.mem_insert.mp hi with rfl | hi
-    · rcases Finset.mem_insert.mp hj with rfl | hj
-      · exact hirr v hij
+    rcases Finset.mem_insert.mp hi with hiv | hi
+    · subst i
+      rcases Finset.mem_insert.mp hj with hjv | hj
+      · subst j
+        exact hirr v hij
       · exact hno j hj (hsymm hij)
-    · rcases Finset.mem_insert.mp hj with rfl | hj
-      · exact hno i hi hij
+    · rcases Finset.mem_insert.mp hj with hjv | hj
+      · subst j
+        exact hno i hi hij
       · exact hTC i hi j hj hij
   have hInF : insert v T ∈ F := by
     simp only [F, Finset.mem_filter, Finset.mem_powerset, Finset.subset_univ, true_and]
     exact ⟨((Finset.mem_filter.mp hT).2.1).trans (Finset.subset_insert _ _), hIns⟩
   have hcard := hmax (insert v T) hInF
-  rw [Finset.card_insert_of_not_mem hv] at hcard
+  rw [Finset.card_insert_of_notMem hv] at hcard
   omega
 
 theorem rejection_subset_outside (Z : ι → Ω → ℝ) (t θ : ι → ℝ)
@@ -69,8 +72,8 @@ theorem saturation_monotone (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset
     split_ifs
     · exact_mod_cast hmn
     · exact le_rfl
-  exact ⟨i, j, hij, lt_of_lt_of_le hi (add_le_add_right (hpoint i) _),
-    lt_of_lt_of_le hj (add_le_add_right (hpoint j) _)⟩
+  exact ⟨i, j, hij, lt_of_lt_of_le hi (add_le_add_left (hpoint i) _),
+    lt_of_lt_of_le hj (add_le_add_left (hpoint j) _)⟩
 
 theorem saturation_union (Z : ι → Ω → ℝ) (t : ι → ℝ)
     {S : Finset ι} (hS : MaxCompatible E S) :
@@ -86,17 +89,17 @@ theorem saturation_union (Z : ι → Ω → ℝ) (t : ι → ℝ)
     obtain ⟨m, hm⟩ := exists_nat_gt (t i - Z i ω)
     apply Set.mem_iUnion.mpr
     refine ⟨m, i, j, hij, ?_, ?_⟩
-    · simp only [saturation, if_pos hi]
+    · simp only [saturation, ite_eq_left hi]
       linarith
     · simpa [saturation, hj] using hZj
 
-/-- Theorem 1(a): the least-favourable sequence has the asserted supremum, for arbitrary noise. -/
+/-- Theorem 1(a): the least-favourable sequence has the asserted supremum, for arbitrary noise. Formal part of `thm:general`. -/
 theorem saturation_probability [MeasurableSpace Ω] (μ : Measure Ω)
     (Z : ι → Ω → ℝ) (t : ι → ℝ) {S : Finset ι} (hS : MaxCompatible E S) :
     (⨆ m : ℕ, μ (rejection E Z t (saturation S m))) = μ (outsideEvent Z t S) := by
   rw [← (saturation_monotone E Z t S).measure_iUnion, saturation_union E Z t hS]
 
-/-- Theorem 1(b): exact null envelope; no independence or Gaussian assumption is used. -/
+/-- Theorem 1(b): exact null envelope; no independence or Gaussian assumption is used. Formal part of `thm:general`. -/
 theorem exact_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
     (Z : ι → Ω → ℝ) (t : ι → ℝ)
     (hsymm : Symmetric E) (hirr : Irreflexive E) :
@@ -128,7 +131,7 @@ theorem outside_complement (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset 
     Finset.mem_sdiff, Finset.mem_univ, true_and, not_forall, not_le]
   tauto
 
-/-- Theorem 2(a): the outside probability factors under actual independence of the noise. -/
+/-- Theorem 2(a): the outside probability factors under actual independence of the noise. Formal part of `thm:independent`. -/
 theorem independent_outside_probability [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset ι)
     (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ) :
@@ -144,7 +147,7 @@ theorem independent_outside_probability [MeasurableSpace Ω] (μ : Measure Ω)
   intro i _
   exact ⟨Set.Iic (t i), measurableSet_Iic, rfl⟩
 
-/-- Theorem 2(b): the full heterogeneous independent-coordinate calibration. -/
+/-- Theorem 2(b): the full heterogeneous independent-coordinate calibration. Formal part of `thm:independent`. -/
 theorem independent_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ)
     (hsymm : Symmetric E) (hirr : Irreflexive E)
@@ -157,7 +160,7 @@ theorem independent_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
   funext S
   exact independent_outside_probability μ Z t S.val hZ hind
 
-/-- Corollary 3(a): for a common tail probability, the smallest maximal support is worst. -/
+/-- Corollary 3(a): for a common tail probability, the smallest maximal support is worst. Formal part of `cor:homogeneous`. -/
 theorem uniform_null_envelope_max [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ)
     (hsymm : Symmetric E) (hirr : Irreflexive E)
@@ -172,12 +175,12 @@ theorem uniform_null_envelope_max [MeasurableSpace Ω] (μ : Measure Ω)
   apply le_antisymm
   · apply iSup_le
     intro S
-    exact tsub_le_tsub_left (pow_le_pow_of_le_one (zero_le q) hqone (hcard S)) 1
+    exact tsub_le_tsub_left (pow_le_pow_of_le_one (show (0 : ℝ≥0∞) ≤ q from bot_le) hqone (hcard S)) 1
   · obtain ⟨S, hS⟩ := hatt
     apply le_iSup_of_le S
     rw [hS]
 
-/-- Corollary 3(b): common tail probability and common maximal-support size. -/
+/-- Corollary 3(b): common tail probability and common maximal-support size. Formal part of `cor:homogeneous`. -/
 theorem uniform_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ)
     (hsymm : Symmetric E) (hirr : Irreflexive E)
@@ -191,13 +194,14 @@ theorem uniform_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
   rw [independent_null_envelope E μ Z t hsymm hirr hZ hind]
   simp only [hq, Finset.prod_const, hcard, iSup_const]
 
-/-- Proposition 4: a finite-amplitude incompatible pair gives a genuine power lower bound. -/
+/-- Proposition 4: a finite-amplitude incompatible pair gives a genuine power lower bound. Formal part of `prop:power`. -/
 theorem pair_power_lower_bound [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t θ : ι → ℝ)
     (hind : iIndepFun Z μ) (hirr : Irreflexive E) {i j : ι} (hij : E i j) :
     μ {ω | t i - θ i < Z i ω} * μ {ω | t j - θ j < Z j ω} ≤
       μ (rejection E Z t θ) := by
   have hne : i ≠ j := by intro h; subst j; exact hirr i hij
+  change μ (Z i ⁻¹' Set.Ioi (t i - θ i)) * μ (Z j ⁻¹' Set.Ioi (t j - θ j)) ≤ _
   rw [← (hind.indepFun hne).measure_inter_preimage_eq_mul
     (Set.Ioi (t i - θ i)) (Set.Ioi (t j - θ j)) measurableSet_Ioi measurableSet_Ioi]
   apply measure_mono

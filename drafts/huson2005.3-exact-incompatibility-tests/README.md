@@ -1,6 +1,9 @@
 # Exact calibration of incompatible-split tests
 
-**Question:** `huson2005.3` (Huson and Bryant, 2006). **Status:** partial advance; source-audited Lean draft, uncompiled.
+**Current verification (2026-12-01): Partial scope retained.** All 8 original targets pass the full pinned build and actual con-ron/NanoDa/Lean checks. The enforcing audit checks 89 public/private/generated declarations using only Lean’s standard three axioms. [Audit](docs/AUDIT.md) · [Source fidelity](checks/source-fidelity.json) · [Portable evidence](checks/integration-evidence) · [Deterministic archive](submission.zip).
+
+
+**Question:** `huson2005.3` (Huson and Bryant, 2006). **Status:** Partial advance; all eight original targets compiled and kernel-checked.
 
 The [paper](docs/paper.pdf) determines the exact worst-case null rejection probability of the incompatible-pair rule in a fixed additive-noise experiment. Its noise law may be arbitrarily dependent. Independence yields an explicit heterogeneous product formula; for a complete circular split system, calibration reduces to a cubic polygon dynamic program.
 
@@ -39,17 +42,16 @@ The included example has size `79/250` and a least-favourable support consisting
 
 The exact checks passed 11,614 structural event identities, 308 finite independent/dependent laws, 625 triangulations, and 140 heterogeneous calibrations through nine taxa. They are corroboration, not proofs for arbitrary size.
 
-To perform the **remaining** machine-verification steps in a Lean-enabled environment:
+To reproduce the completed pinned machine-verification checks:
 
 ```bash
 cd lean
-lake update
 lake build
 lake env lean scripts/Audit.lean
-# Run Palomar Comparator using palomar/SplitTest/comparator.json.
+lake env lake comparator --config=../checks/integration-evidence/comparator-both.json
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The proof library and Solution contain no `sorry`, `admit`, or added axioms. The Challenge contains exactly eight intentional theorem placeholders. **Lean compilation, kernel checking, and Palomar comparison have not been run.** Source-level review does not imply machine verification.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The proof library and Solution contain no `sorry`, `admit`, or added axioms. The Challenge contains exactly eight intentional theorem placeholders. **The full pinned build, all eight original targets, enforcing whole-library audit, con-ron, NanoDa and Lean checks passed.** See [the current audit](docs/AUDIT.md).
 
 ## Paper–Lean correspondence
 
