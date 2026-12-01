@@ -19,10 +19,11 @@ TARGETS = [
 
 def body(path):
     text = path.read_text()
-    text = re.sub(r"^import .*\n", "", text, flags=re.M)
+    text = re.sub(r"^(?:public )?import .*\n", "", text, flags=re.M)
+    text = text.removeprefix("module\n")
     text = text.replace("namespace BalancedMoments\n", "")
     text = text.removesuffix("end BalancedMoments\n")
-    text = re.sub(r"^noncomputable section\n", "", text, flags=re.M)
+    text = re.sub(r"^(?:@\[expose\] public )?noncomputable section\n", "", text, flags=re.M)
     text = re.sub(r"\nend\s*\Z", "\n", text)
     return text.strip()
 
@@ -36,7 +37,7 @@ def generate():
         if match is None:
             raise ValueError("target header missing: " + name)
         statements.append(match.group() + " := by\n  sorry")
-    prefix = "import Mathlib\n\nnoncomputable section\nopen Filter Topology\nnamespace BalancedMomentsChallenge\n\n"
+    prefix = "module\npublic import Mathlib\n\n@[expose] public noncomputable section\nopen Filter Topology\nnamespace BalancedMomentsChallenge\n\n"
     suffix = "\n\nend BalancedMomentsChallenge\n"
     return {
         "Solution.lean": prefix + defs + "\n\n" + proofs + suffix,
@@ -67,7 +68,7 @@ def main():
         assert not re.search(r"\b(sorry|admit|axiom|unsafe)\b", f.read_text()), f
     solution = (folder / "Solution.lean").read_text()
     assert not re.search(r"\b(sorry|admit|axiom|unsafe)\b", solution)
-    assert solution.count("import ") == 1 and solution.startswith("import Mathlib\n")
+    assert solution.count("import ") == 1 and solution.startswith("module\npublic import Mathlib\n")
     print(f"{len(TARGETS)} target headers and all shared definitions/proofs synchronized; source scan passed")
 
 

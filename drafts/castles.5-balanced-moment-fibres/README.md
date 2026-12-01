@@ -32,6 +32,7 @@ python checks/verify.py
 python checks/fibre.py checks/example.json 0.5 0.25
 python lean/scripts/sync_submission.py --check
 python checks/package.py --check
+python checks/verify_package.py
 ```
 
 The independent symbolic checker builds two cherry populations and enumerates
@@ -43,11 +44,7 @@ prototype; its output is not a statistical confidence interval.
 
 ## Verification boundary
 
-The mathematics and proof source have been reviewed as a **Lean draft**.
-Lean compilation, kernel verification, runtime axiom inspection, Comparator and
-NanoDa have **not** run. The proof library and independent Solution contain no
-proof admissions or new axioms. Only the independent Challenge has intentional
-target placeholders. Source synchronization checks do not establish elaboration.
+The pinned Lean build and all **19 original targets** pass. The complete import-all audit checks **402 public, private and generated declarations** using only the standard axioms. Actual **con-ron verifies 16,481 exported declarations**; **NanoDa and Lean** also accept. All original model equations, theorem headers, pins and mathematical proof routes are preserved. [Current audit](docs/AUDIT.md) · [Measured receipt](checks/root-verification.json) · [Source fidelity](checks/source-fidelity.json). The original question remains **Partial**. No external submission or acceptance is claimed.
 
 The paper and Lean start from the original, explicitly stated balanced MSC moment
 formulas. Their continuous-time coalescent derivation is cited published background;

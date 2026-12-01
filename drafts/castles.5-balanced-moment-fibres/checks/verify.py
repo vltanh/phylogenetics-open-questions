@@ -183,6 +183,6 @@ if __name__ == "__main__":
     result = {"status": "passed", "rooted_merger_histories": histories,
               "symbolic_moment_equalities": 10, "symbolic_fibre_equalities": 10,
               "positive_local_fibre_replays": replay, "witnesses": witnesses,
-              "lean_compilation": "not run"}
+              "verification_record": "checks/root-verification.json"}
     (ROOT / "checks" / "results.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

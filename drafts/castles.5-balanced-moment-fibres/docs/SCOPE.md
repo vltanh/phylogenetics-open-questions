@@ -83,3 +83,7 @@ neither Lean elaboration nor kernel verification was performed.
    review. Those checks were deliberately not replaced by claims of verification.
 
 No external Palomar submission has been made.
+
+## Executed compiler and kernel verification
+
+The earlier uncompiled statements record original source-review provenance. The current pinned build, all 19 targets,402-declaration whole audit and actual con-ron (16,481)/NanoDa/Lean now pass. The question remains Partial. See AUDIT.md for exact current scope, source fidelity and proof routes.

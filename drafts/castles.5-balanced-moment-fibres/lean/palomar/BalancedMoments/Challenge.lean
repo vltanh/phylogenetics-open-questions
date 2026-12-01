@@ -1,6 +1,7 @@
-import Mathlib
+module
+public import Mathlib
 
-noncomputable section
+@[expose] public noncomputable section
 open Filter Topology
 namespace BalancedMomentsChallenge
 

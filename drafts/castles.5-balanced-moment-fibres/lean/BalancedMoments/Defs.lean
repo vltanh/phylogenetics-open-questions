@@ -1,10 +1,11 @@
-import Mathlib
+module
+public import Mathlib
 
 /-! The published balanced-quartet conditional first-moment model of
 Tabatabaee--Zhang--Warnow--Mirarab (2023), in survival coordinates. -/
 namespace BalancedMoments
 
-noncomputable section
+@[expose] public noncomputable section
 
 @[ext] structure Parameters where
   x : ℝ

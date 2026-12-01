@@ -1,1 +1,2 @@
-import BalancedMoments.Lengths
+module
+public import BalancedMoments.Lengths

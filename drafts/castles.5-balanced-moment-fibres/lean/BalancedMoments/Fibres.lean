@@ -1,7 +1,8 @@
-import BalancedMoments.Defs
+module
+public import BalancedMoments.Defs
 
 namespace BalancedMoments
-noncomputable section
+@[expose] public noncomputable section
 open Filter Topology
 
 theorem H_pos {x : ℝ} (hx : 0 < x) (h1 : x < 1) : 0 < H x := by
@@ -184,7 +185,7 @@ theorem reconstruct_means {p : Parameters} (hp : Valid p) {z : ℝ}
     change deltaI (reconstruct p z) + deltaA p + deltaC p =
       p.c * (survival p - 1) / denominator p at h
     linarith
-  apply Means.ext <;> simp only [means, reconstruct, hi, ha, hb, hna, hnb, hnc, hnd]
+  apply Means.ext <;> simp only [means, hi, ha, hb, hna, hnb, hnc, hnd] <;> rfl
 
 theorem reconstruct_self {p : Parameters} (hp : Valid p) : reconstruct p p.x = p := by
   have hx : p.x ≠ 0 := ne_of_gt hp.1

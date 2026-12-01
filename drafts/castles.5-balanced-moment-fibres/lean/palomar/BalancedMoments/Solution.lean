@@ -1,6 +1,7 @@
-import Mathlib
+module
+public import Mathlib
 
-noncomputable section
+@[expose] public noncomputable section
 open Filter Topology
 namespace BalancedMomentsChallenge
 
@@ -314,7 +315,7 @@ theorem reconstruct_means {p : Parameters} (hp : Valid p) {z : ℝ}
     change deltaI (reconstruct p z) + deltaA p + deltaC p =
       p.c * (survival p - 1) / denominator p at h
     linarith
-  apply Means.ext <;> simp only [means, reconstruct, hi, ha, hb, hna, hnb, hnc, hnd]
+  apply Means.ext <;> simp only [means, hi, ha, hb, hna, hnb, hnc, hnd] <;> rfl
 
 theorem reconstruct_self {p : Parameters} (hp : Valid p) : reconstruct p p.x = p := by
   have hx : p.x ≠ 0 := ne_of_gt hp.1
@@ -434,7 +435,8 @@ theorem log_two_bounds : (2 : ℝ) / 3 < logTwo ∧ logTwo < 1 := by
     norm_num [logTwo] at h ⊢
     exact h
   · have h := Real.log_lt_sub_one_of_pos (x := (2 : ℝ)) (by norm_num) (by norm_num)
-    simpa [logTwo] using h
+    norm_num [logTwo] at h ⊢
+    exact h
 
 theorem h_bounds : (1 : ℝ) / 6 < shortH ∧ (7 : ℝ) / 12 < longH ∧
     longH = 2 * shortH + 1 / 4 := by
@@ -496,7 +498,11 @@ theorem swapped_valid {a b : ℝ} (ha : 10 ≤ a) (ha1 : a ≤ 11)
   have hla : 0 < 30 + logTwo * a - 2 * logTwo * swappedA a := by
     have hi := swap_left_change a
     have hv : 0 < logTwo * (a + 2) / (4 * longH) := by positivity
-    linarith
+    have hi' : 2 * logTwo * swappedA a - logTwo * a =
+        -(logTwo * (a + 2) / (4 * longH)) := by
+      rw [hi]
+      ring
+    linarith only [hi', hv]
   have hterm : logTwo * (b + 1) / (4 * shortH) < 30 := by
     apply (div_lt_iff₀ (by positivity : 0 < 4 * shortH)).2
     have ht := mul_lt_mul_of_pos_right hL.2 (by linarith : 0 < b + 1)
@@ -526,8 +532,9 @@ theorem swapped_is_reconstruction (a b : ℝ) :
     field_simp [hA]
     ring
   apply Parameters.ext <;>
-    norm_num [swapped, reconstruct, base, survival, hra, hrb, nonmatchA,
-      nonmatchB, nonmatchC, nonmatchD, leftLength, rightLength, log_half, log_quarter] <;> ring
+    simp only [swapped, reconstruct, hra, hrb, nonmatchA, nonmatchB, nonmatchC,
+      nonmatchD, leftLength, rightLength, log_half, log_quarter] <;>
+      norm_num [base, survival, log_half, log_quarter] <;> ring
 
 theorem swapped_same_means {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     means (swapped a b) = means (base a b) := by
