@@ -1,0 +1,9 @@
+# Source and check report
+
+The main repository already credits the June 2026 preprint for the extrema of Maranca–Rosenberg's at-most-k ranking. An all-state PR title and branch search for the question and the multifurcating ranking found no previous dedicated resolution. The earlier binary-rank PRs #640 and #642 concern moments and extremal values on the binary domain.
+
+Both source encodings use the same finite upper bound on the allowed degree of every tree being compared. The Colijn–Plazzotta supplementary enumeration allows unary vertices; the survey's trees do not. The manuscript restricts that numerical map to the survey's domain. It supplies the comparison between the two encodings, transfers both extremal results to the original map, verifies the two imbalance conditions, and separates exact arithmetic from bit complexity. It compares all fixed caps through a shared ordinal order of type epsilon-zero and gives a uniform finite-forest comparison algorithm. One specified choice of cap for numeric values on every n-leaf domain is max(2,n). The absolute integer ranks depend on this choice. The preprint is cited as a preprint.
+
+The Python routine independently enumerated shape sets and compared both numeric encodings with a bottom-up per-vertex implementation using word-sized identifiers. It checked equality classes, maxima, minima, and the star's rank on each leaf class. The largest size tested for caps 2, 3, 4, 5, 6 and 7 was respectively 12, 10, 9, 7, 7 and 6. These are 850, 1,874, 1,014, 140, 143 and 54 distinct shapes across the tested size classes of each cap.
+
+Tectonic rendered a three-page PDF. Palomar's metadata loader and static source inspection passed and the Challenge, Solution and implementation contain ten textually aligned theorem statements. All ten Lean implementation proofs are explicitly unfinished. Lean compilation, kernel audit and comparator execution were deferred.

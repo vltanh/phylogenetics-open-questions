@@ -1,0 +1,111 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{The exact level-two guarantee for rooted triplet consistency}
+\author{Research draft for van Iersel et al., Section 5, item 3}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The greatest fraction of an arbitrary set of rooted triplets guaranteed to be displayed by a binary level-two network is $0.610426439486259\ldots$, a root of an explicit sextic. The maximizing construction recursively uses the four occupied sides of the generator previously used to prove the $0.61$ lower bound. An integer certificate excludes the other generators and proves the requisite global optimization over side weights. The optimum is an absolute fraction of the supplied triplets.
+\end{abstract}
+
+\section{Question and reduction to generator masses}
+For $n\ge3$ let $F(n)$ be the greatest number of the $3\binom n3$ rooted binary triplets displayed by a network on $n$ distinct taxa with at most two reticulations per biconnected block. Each nontrivial block in the original network convention has at least three outgoing arcs. The input may contain any number of resolutions on a triple, including zero. A displayed triplet is realized by some choice of one incoming edge at every reticulation. Van Iersel et al.\ ask for the greatest constant $\tau$ for which every nonempty input $T$ admits a level-two network displaying at least $\tau |T|$ triplets \cite[Section 5, item 3, p.~678]{orig}. Byrka et al.\ ask about optimal full-input topologies \cite{byrka}. Their Theorem~1 relabels any fixed topology in polynomial time to attain its full-input fraction on arbitrary input. Consequently $\tau=\inf_n F(n)/(3\binom n3)$. Their Theorem~3 constructs a chain of copies of one generator and proves $\tau\ge0.61$.
+
+The earlier finite-size dynamic program \cite[Theorems 1--3, Proposition 4]{prior} gives an attaining topology for each $n$, in $O(N^8)$ arithmetic operations through $N$ at level two and $O_k(N^{5k-2}+N^3)$ at fixed level $k$. Its Lean library verifies the optimization in the generator representation and checks all five level-at-most-two coefficient tables. The limiting cubic reduction was proved in \cite[Theorem 3]{higher}. We recall the argument to specify exactly the continuous optimization certified below.
+
+A binary root is either an ordinary split or belongs to a root block with a simple generator. Its outgoing bridges lead to child networks of sizes $a_i$. Each edge side supports an ordered list of children and each reticulation sink side supports one child. Denote by $d_{stu}$ the number of resolutions in excess of one on distinct marked sides $s,t,u$, and by $e_{st}$ the corresponding excess on two separate marks of edge side $s$ and one of $t$. Put $e_{st}=0$ if $s$ is a sink or $s=t$. They are obtained by direct enumeration of at most four switchings; their independent source is the checked table in \cite{prior}. Two leaves of one child always pair together against an outside leaf. Three separate exits on one side have a fixed order.
+
+Choose nonnegative masses $w_s$ of sum one, and a set $I$ of recursive sides containing every sink side. On an edge outside $I$ attach individually all leaves allocated to it. Define
+\[
+ A=\sum_{s<t<u} d_{stu} w_sw_tw_u+
+  \tfrac12 \sum_{s\notin I,t} e_{st}w_s^2w_t,\quad
+ D=1-\sum_{s\in I}w_s^3,\qquad \lambda_* =\max_{G,I,w}\frac{6A}{D}.
+\]
+At a unit mass on a recursive side set this ratio to zero; the numerator is quadratic in the outside mass and the denominator is of first order. Generators $G$ range over one level-one generator and four level-two generators. The ordinary split contributes no cross-child excess.
+
+\begin{lemma}\label{lem:reduce}
+$\tau=(1+\lambda_*)/3$.
+\end{lemma}
+\begin{proof}
+Assign the labels independently to sides of any chosen module. Recurse independently within each side of $I$ and stop on groups of size at most two. For every pair, the probability of remaining together in one continuing branch through $h$ rounds is at most $(\sum_{s\in I}w_s^2)^h$, which tends to zero off the degenerate vertices. A union bound gives almost-sure termination for every finite input. Omit empty subtrees and suppress unary paths, redundant parallel arcs and one-exit blocks. Replace any two-exit block by an ordinary binary split joining its two exit children. After a switching, these two exits meet at one split, so every triple inside or crossing the module has the same displayed profile after replacement. The remaining blocks obey the original three-exit convention, and joining at bridges preserves the level. The expected bonus above one resolution on any fixed triple satisfies $b=6A+(1-D)b$, hence $b=6A/D$. Some finite topology achieves the expectation on the full input.
+
+For the reverse bound put $\beta=\lambda_*/6$. Induct on $n$ to bound the finite excess $F(n)-\binom n3$ by $\beta(n^3-n)$. At an ordinary root, add the child bounds. In a root generator use the exact finite count of \cite{prior}, with unnormalized totals $w_s=\sum_{i\in s}a_i$ and $L_s=\sum_t e_{st} w_t$. The triple bonus across three distinct sides is the first term of $A$. The bonus for two distinct exits on the same side against an outside exit is $L_s\sum_{i<j\in s}a_i a_j$. Adding child upper bounds leaves the side expression $L_sw_s^2/2+\sum_{i\in s}(\beta a_i^3-L_s a_i^2/2)$ and the common term $-\beta n$. The function $\beta x^2-L_s x/2$ is convex on $[0,w_s]$, so its weighted sum with weights $a_i$ is at most $\max(0,\beta w_s^3-L_sw_s^2/2)$. Each side is thus bounded by its individual-leaf or single-child choice. Homogeneity and the definition of $\lambda_*$ bound the excess by $\beta(n^3-n)$. Take $n\to\infty$ and combine with the construction.
+\end{proof}
+
+\section{The maximizing four-side family}
+Label the five edge sides of generator L2a by $0,1,2,3,4$ in the order of arcs $(0,1),(0,2),(1,2),(1,3),(2,3)$; its sink at vertex 3 is side 5. First use only sides $2,3,4,5$, with masses $a,b,c,d$. Attach individual leaves to the first three and recurse at the sink. This is the generator family of Byrka et al., whose rounded proportions were $0.385,0.07,0.26,0.285$ \cite[proof of Theorem 3]{byrka}. Here the exact polynomial is
+\[
+ 6A=6(abc+2abd+2acd+bcd)+3\bigl[a^2(c+d)+b^2d+c^2d\bigr],\qquad D=1-d^3.
+\]
+\begin{lemma}\label{lem:calc}
+Let $z$ denote the unique root in $(0.61042643,0.61042645)$ of
+\begin{align*}
+ Q(z)={}&59049z^6-5095710z^5+110524257z^4+207716616z^3\\
+        &{}-212930640z^2-6938112z+21413824 .
+\end{align*}
+The maximum of $6A/D$ on this family is $\lambda_0=3z-1$. It satisfies
+$8312/10000<\lambda_0<8400/10000$.
+\end{lemma}
+\begin{proof}
+For $d<1$ put $p=a/(1-d)$, $r=c/(1-d)$. At fixed $p,d$, the part depending on $r$ is proportional to $3pr(2-p-2r)$; its maximum occurs at $r=\min(1-p,(2-p)/4)$. Write $H(p)=3p(2-p)^2/8$ for $p\le2/3$ and $H(p)=3p^2(1-p)$ for $p\ge2/3$. Put $J(p)=3(1+2p-2p^2)$. The objective reduces to
+\[
+ R(p,d)=\frac{(1-d)^2H(p)+d(1-d)J(p)}{1+d+d^2}.
+\]
+Both $H,J$ increase up to $p=1/2$ and decrease from $p=2/3$. At $d=0$ the maximum is $4/9$; at $d=1$ the limit is zero. For instance $(a,b,c,d)=(387,67,260,286)/1000$ gives $R>8312/10000$ after optimizing $r$, so a maximizer has $0<d<1$. On the interval $[1/2,2/3]$ the $p$-derivative is positive at $1/2$ and negative at $2/3$, hence an interior maximizer must satisfy
+\[
+ d=\frac{(p-2)(3p-2)}{3(p^2+8p-4)},\quad
+ P(p)=18p^6+210p^5+731p^4-1888p^3+360p^2+608p-208=0.
+\]
+The first equation solves $R_p=0$ and substitution into $R_d=0$ gives the second (the displayed denominator is positive on this interval). The signs of the Sturm sequence of $P$ at $1/2$ are $+--++--$, and at $2/3$ are $---+---$. Thus there is exactly one root in the interval, between $0.54243390671548$ and $0.54243390671551$. At this root,
+\[
+ R=\frac{-48(p-2)(2p-1)(2p^3-3p+2)}
+             {27p^4+144p^3+376p^2-448p+112}.
+\]
+Eliminating $p$ gives $Q((1+R)/3)=0$. Exact rational sign and Sturm checks in \texttt{algebra.py} isolate $(1+R)/3$ in the stated interval and count precisely one root of $Q$ there. The maximizing proportions are approximately $(0.387437,0.066551,0.260269,0.285744)$.
+\end{proof}
+
+\section{Certificate for all other choices}
+For a fixed generator and assignment $I$, define a symmetric tensor $T(\lambda)$ by $T_{sss}=\lambda$ on recursive sides and zero on other sides, $T_{sst}=e_{st}$ when $s\notin I$ and zero otherwise, and $T_{stu}=d_{stu}$ for distinct sides. Its cubic evaluation $K_\lambda(w)=T(\lambda)[w,w,w]$ equals $6A+\lambda\sum_I w_s^3$. Write $P_\lambda(w)=K_\lambda(w)-\lambda(\sum_s w_s)^3$. It is enough to prove $P_{\lambda_0}\le0$ on the nonnegative simplex. At fixed mass vector $P_\lambda$ decreases with $\lambda$. Use the rational endpoints $l=8312/10000$, $u=8400/10000$.
+
+\begin{lemma}\label{lem:eliminate}
+$P_{\lambda_0}\le0$ on every generator and every assignment. The five coefficient tables and integer certificate in the standalone source suffice to verify the inequality.
+\end{lemma}
+\begin{proof}
+First consider L1, L2b, L2c and L2d in the naming of \cite{prior}. Multiply $-P_l$ by $(\sum w_s)^{M-3}$. A sufficient condition for nonnegativity on all nonnegative vectors is that every monomial coefficient be nonnegative. For each composition $h_1+\cdots+h_m=M$ into nonnegative integers, expansion of the multinomial gives the following integer test after canceling the common positive multinomial factor:
+\begin{align*}
+10000\sum_{s<t<v}d_{stv}h_sh_th_v+
+ \sum_s \max\left\{8312\binom{h_s}3,\;10000\binom{h_s}2\sum_t e_{st}h_t\right\}
+ \le 8312\binom M3 .
+\end{align*}
+At a vertex side the first quantity alone is used. The maximum outside the first sum verifies every edge-side choice simultaneously. Equivalently, the normalized coefficient is the expectation of the tensor entry on three drawn balls sampled without replacement from the indicated counts. The program \texttt{polya.cpp} checks all compositions. The degrees are $14,25,25,20$ for L1, L2b, L2c, L2d, with $120$, $3{,}365{,}856$, $3{,}365{,}856$, $53{,}130$ passing tests.
+
+For L2a there are $2^5=32$ assignments of its edge sides. The supplied prefix trees certify each using rational simplices. For a simplex with vertices $v_i$, its Bernstein coefficients for $P$ are the polarized entries $P[v_i,v_j,v_k]$. Nonpositive entries make $P$ nonpositive throughout. The verifier implements four rules.
+\begin{itemize}
+\item U certifies these entries are nonpositive for $P_l$, and then uses $\lambda_0\ge l$.
+\item C applies when sides $2,3,4$ individually carry leaves. Let $L$ move all mass of sides 0 and 1 to side 2. If every polarized entry of $P_\lambda(Lw)-P_\lambda(w)$ is nonnegative at both $l,u$, linearity in $\lambda$ makes it nonnegative at $\lambda_0$. Lemma~\ref{lem:calc} bounds the image on the four-side face.
+\item D removes barycentric vertex $i$ in favor of $j$ when $P_\lambda[v_j,v_b,v_c]\ge P_\lambda[v_i,v_b,v_c]$ for every $b,c$ at both endpoints. The derivative transferring barycentric weight from $i$ to $j$ is nonnegative along the transfer, so the remaining face bounds the original simplex.
+\item S bisects the edge $v_iv_j$. Replacing $i$ by its midpoint or replacing $j$ by that midpoint yields two simplices covering the original one. Their polarized entries follow by multilinearity. Multiplication by eight per bisection clears every denominator.
+\end{itemize}
+\texttt{replay.py} checks these inequalities and all tree branches using arbitrary-precision integers from the five source coefficient tables. Across the 32 modes the counts are 10,492 U leaves, 133 C leaves, 1,451 D steps and 10,593 S steps. Search choices are dispensable for verification; the certificate contains only the rules and vertex indices. This proves the claimed domination for all L2a assignments. All source tables were also compared directly to a separate switching enumeration.
+\end{proof}
+
+\begin{theorem}
+The maximum universal level-two triplet fraction $\tau$ is the root $z$ in Lemma~\ref{lem:calc}, approximately $0.610426439486259$. A chain of four-side L2a modules with the specified proportions achieves the guarantee in expectation before relabelling. For each $n$ an attaining finite worst-case topology and deterministic relabelling are computable by the cited algorithms.
+\end{theorem}
+\begin{proof}
+The indicated core is feasible and gives $\lambda_0$. Lemma~\ref{lem:eliminate} proves $6A\le\lambda_0D$ for every module, including degenerate choices. Apply Lemma~\ref{lem:reduce}.
+\end{proof}
+The optimizing limit neither requires one deterministic rounding rule to be extremal for every finite $n$ nor implies hardness of approximating the best network for an individual input. The earlier finite optimizer answers the former finite-size construction problem.
+
+\begin{thebibliography}{5}
+\bibitem{orig} L. van Iersel et al. Constructing level-2 phylogenetic networks from triplets. IEEE/ACM TCBB 6, 667--681 (2009). \url{https://doi.org/10.1109/TCBB.2009.22}.
+\bibitem{byrka} J. Byrka, P. Gawrychowski, K. T. Huber and S. Kelk. Worst-case optimal approximation algorithms for maximizing triplet consistency within phylogenetic networks. J. Discrete Algorithms 8, 65--75 (2010). \url{https://doi.org/10.1016/j.jda.2009.01.004}.
+\bibitem{prior} Repository manuscript, Exact full-triplet optimization through finite generator states. \url{https://github.com/vltanh/phylogenetics-open-questions/pull/51}.
+\bibitem{higher} Repository manuscript, The worst-case triplet deficit of level-$k$ networks is of order $1/k$. \url{https://github.com/vltanh/phylogenetics-open-questions/pull/641}.
+\end{thebibliography}
+\end{document}
