@@ -101,7 +101,7 @@ theorem delayed_peak_twice {n : ℕ} (hn : 2 ≤ n) :
   rw [profile_initial hn]
   have hf₁ : (n.factorial : ℝ) ≠ 0 := by positivity
   have hf₂ : ((2 * n - 1).factorial : ℝ) ≠ 0 := by positivity
-  simp only [lengthProfile, if_pos rfl, delayedR]
+  simp only [lengthProfile, ite_true, delayedR]
   field_simp [hf₁, hf₂] <;> ring
 
 theorem no_fixed_patience (h : ℕ) (hh : 1 ≤ h) :

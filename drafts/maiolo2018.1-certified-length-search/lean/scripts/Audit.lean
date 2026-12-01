@@ -1,6 +1,5 @@
-import PIPLength.Main
+import PIPLength.Solution
 
--- Prepared for later execution; not executed during draft verification.
 #print axioms PIPLength.jc_convolution
 #print axioms PIPLength.root_pair_closed
 #print axioms PIPLength.singleton_closed
@@ -41,3 +40,19 @@ import PIPLength.Main
 #print axioms PIPLength.frontier_grouping
 #print axioms PIPLength.frontier_scan
 #print axioms PIPLength.forward_scan_stopping_certificate
+open Lean Elab Command
+
+elab "#auditPIPLength" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`PIPLength).isPrefixOf moduleName && moduleName != `PIPLength.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditPIPLength

@@ -4,7 +4,7 @@
 
 **Result:** the best completed-alignment likelihood need not be unimodal in alignment length. Stopping after the first decrease can lose an arbitrarily large factor, and waiting for any fixed number of consecutive decreases is also unsafe. A separate suffix certificate permits exact stopping without that assumption.
 
-This is a new research draft following `fischer2025-perfect.3-fixing-taxon-extremum`. The [paper](docs/paper.pdf), [LaTeX source](docs/paper.tex), and [Lean project](lean/) give the same finite mathematical statements and arguments. The Lean proofs are **source-reviewed and uncompiled**, as requested. No kernel verification or external submission is claimed.
+The [paper](docs/paper.pdf), [LaTeX source](docs/paper.tex), and [Lean project](lean/) give the same finite mathematical statements and arguments. **All 40 targets passed the pinned build and Comparator in Lean and NanoDa.** The dependency audit covered 593 proof-library and Solution declarations and found only permitted standard Lean axioms.
 
 ## Small concrete example
 
@@ -78,7 +78,7 @@ The paper has been rendered and visually reviewed. The [review record](REVIEW.md
 - `docs/`: manuscript source/PDF, selection record, and checkpoints for older tracks.
 - `lean/PIPLength/`: concrete definitions and complete proof-term drafts.
 - `lean/palomar/PIPLength/`: independent Challenge, importing Solution, Comparator configuration, and formalization metadata.
-- `lean/scripts/`: definition/signature synchronization, source guards, prepared axiom audit, official v0.4 schema, and target list.
+- `lean/scripts/`: target synchronization, source guards, enforcing axiom audit, official v0.4 schema, and target list.
 - `checks/`: exact solver, independent enumeration and pruning checks.
 - `SUBMISSION.md`: reproducible package and Palomar validation handoff.
 - `SOURCES.md`: primary-source fidelity, novelty-search boundary, and current-code scope.

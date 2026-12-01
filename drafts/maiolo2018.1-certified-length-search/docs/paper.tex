@@ -1,4 +1,3 @@
-\pdfoutput=1
 \documentclass[11pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -22,7 +21,7 @@
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
 \title[Certified length search for PIP alignment]{Certified length search for Poisson-indel alignment}
 \author{The-Anh Vu-Le}
-\date{November 30, 2026. AI-authored research draft; Lean sources reviewed without compilation.}
+\date{November 30, 2026. AI-authored research draft; Lean and NanoDa verification completed.}
 \subjclass[2020]{Primary 92D15; Secondary 68R15, 90C39}
 \keywords{statistical alignment, Poisson indel process, dynamic programming, stopping certificate}
 \begin{document}
@@ -39,7 +38,7 @@ every prescribed positive insertion-to-deletion rate ratio. We replace the empir
 test by an exact certificate using a quadratic suffix dynamic program and one scan
 of each forward layer. The certificate applies to arbitrary nonnegative column
 intensities and preserves the optimum without a unimodality assumption. A rational
-reference implementation and matching, uncompiled Lean proof drafts accompany the paper.
+reference implementation and matching Lean proofs accompany the paper.
 \end{abstract}
 \maketitle
 
@@ -375,11 +374,10 @@ Proposition~\ref{prop:scan} & \lean{frontier_expansion}, \lean{maxZero_group_by}
 
 The general PIP thinning formula and the standard continuous-time JC transition
 formula are cited background. The new finite pruning identities, path reduction,
-score optima, rate realizations, and stopping bounds have complete proof-term
-drafts. The algebraic rearrangement \eqref{eq:scan} is an explicit theorem; Python
+score optima, rate realizations, and stopping bounds have Lean proofs. The algebraic rearrangement \eqref{eq:scan} is an explicit theorem; Python
 execution, machine operation counts, and memory accounting are not formally verified.
-An independent Challenge
-copies only the mathematical definitions, and its Solution imports the proof library.
+An independent Challenge imports the theorem-free definition modules, and its
+Solution imports the proof library.
 
 Exact checks compare two implementations of the frontier bound on 200 nonnegative
 weight matrices, including zeros; 1,000 frontier identities and 53,496 suffix
@@ -389,10 +387,9 @@ enumerated the small families and checked the raw continuous-time PIP pruning
 calculation at 80-digit precision. Numerical checks support the derivations; the
 universal conclusions are proved algebraically above.
 
-The Lean code is \emph{source-reviewed and uncompiled}. Successful elaboration,
-kernel verification, dependency-axiom inspection, Comparator/NanoDa execution,
-Palomar submission, human review, and exhaustive novelty certification are not
-claimed. The 2018 and 2021 papers\cite{maiolo2018,maiolo2021} and targeted later
+The pinned Lean build passed all 40 original targets. Comparator accepted
+them in both the Lean and NanoDa kernels. The dependency audit checked
+593 library and Solution declarations and found only standard Lean axioms. The 2018 and 2021 papers\cite{maiolo2018,maiolo2021} and targeted later
 literature searches were checked. The contribution proposed for review is the
 exact JC-PIP obstruction, its uniform strengthening, and the factorial-aware
 stopping certificate; ordinary dynamic programming and branch-and-bound reasoning

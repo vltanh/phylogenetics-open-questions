@@ -158,7 +158,8 @@ theorem frontier_grouping {α β : Type*} [DecidableEq α] [DecidableEq β]
   have h := maxZero_group_by xs FrontierEntry.key FrontierEntry.weight
     (fun q => suffixBound w q.1 q.2 k) (frontierStates xs) hcover
     (fun q => suffixBound_nonneg w hw q.1 q.2 k)
-  simpa only [FrontierEntry.bound, FrontierEntry.key, forwardScan, prefixBest] using h
+  change maxZero (xs.map (fun e => e.weight * suffixBound w e.left e.right k)) = _
+  simpa only [FrontierEntry.key, forwardScan, prefixBest] using h
 
 /-- Paper equation (scan): concrete recursive frontier equals one maximum per state. -/
 theorem frontier_scan {α β : Type*} [DecidableEq α] [DecidableEq β]

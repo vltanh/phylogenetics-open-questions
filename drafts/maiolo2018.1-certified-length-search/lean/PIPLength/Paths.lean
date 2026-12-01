@@ -146,7 +146,7 @@ theorem diagonalPath_data (p : ℕ) :
   | succ p ih =>
     rcases ih with ⟨hx, hy, hs⟩
     simp [diagonalPath, GridPath.rows, GridPath.cols, GridPath.pairs,
-      hx, hy, hs, diagonal, Finset.range_succ, Finset.image_insert]
+      hx, hy, hs, diagonal, Finset.range_add_one, Finset.image_insert]
 
 theorem completionPath_data (p r : ℕ) :
     (completionPath p r).rows = p + r ∧ (completionPath p r).cols = p + r ∧

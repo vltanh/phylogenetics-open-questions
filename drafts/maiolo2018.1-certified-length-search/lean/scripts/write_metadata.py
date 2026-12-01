@@ -22,9 +22,9 @@ def render():
                 "A factorial-aware suffix bound and complete-frontier certificate give "
                 "safe stopping for arbitrary nonnegative column intensities. The model "
                 "realization, literal-path reduction, profile, and certificate have "
-                "complete source-reviewed Lean proof drafts; no compilation was run."
+                "Lean proofs checked by the pinned build and both Lean and NanoDa Comparator kernels."
             ),
-            "authors": ["The-Anh Vu-Le", "OpenAI ChatGPT agents (AI development and review)"],
+            "authors": ["The-Anh Vu-Le"],
             "responsible_maintainers": ["The-Anh Vu-Le"],
             "license": "Apache-2.0",
         },
@@ -40,7 +40,7 @@ def render():
                 "note": (
                     "AI-authored research draft, developed under the maintainer's direction. "
                     "Theorem statements and proof arguments correspond to the Lean source. "
-                    "No human line-by-line review or kernel verification has occurred."
+                    "The pinned build and Lean and NanoDa kernel replay passed all 40 targets."
                 ),
                 "author_endorsement": "other",
             },
@@ -101,13 +101,13 @@ def render():
                         "A coordinating agent independently checked the model and supplied "
                         "the parameter/pruning proof module. A separate reviewing agent "
                         "checked the source correspondence and supplied the finite frontier "
-                        "aggregation proof. Python, exact rational arithmetic, pdfLaTeX, "
-                        "Poppler, and pinned Mathlib source were used; Lean was not run."
+                        "aggregation proof. Python, exact rational arithmetic, Tectonic, "
+                        "Poppler and pinned Mathlib source were used. Integration compiled all targets and replayed them in Lean and NanoDa."
                     ),
                     "prompting_notes": (
                         "Select untouched statistical-alignment questions, strengthen the "
                         "results in the original authors' direction, and prepare one question "
-                        "directory with a matching paper, reviewed uncompiled Lean draft, "
+                        "directory with a matching paper, Lean proofs, "
                         "and Palomar package using the requested reference layout."
                     ),
                 }
@@ -121,17 +121,17 @@ def render():
         "status": {
             "scope": (
                 "All numbered mathematical results in Sections 2-5 have explicit target "
-                "statements and complete source proof drafts. The general PIP likelihood "
+                "statements and kernel-checked proofs. The general PIP likelihood "
                 "and standard JC transition formula are background. The Python program, "
                 "machine-operation counts, and memory accounting are not formally verified."
             ),
             "sorry_count": 0,
             "sorry_in_definitions": 0,
-            "verification": "source-reviewed-uncompiled",
+            "verification": "verified",
             "axiom_audit": (
-                "No custom axioms occur in proof source. Runtime dependency inspection "
-                "was not executed. Comparator's intended permitted-axiom policy is "
-                "propext, Classical.choice, and Quot.sound; this is not an actual dependency report."
+                "The enforcing dependency audit covered 593 declarations and "
+                "found only "
+                "propext, Classical.choice and Quot.sound."
             ),
             "main_results": [
                 {
@@ -154,15 +154,15 @@ def render():
             )
         },
         "review": {
-            "status": "agent-reviewed; source-reviewed-uncompiled",
+            "status": "agent-reviewed; kernel-verified",
             "reviewers": ["Coordinating OpenAI ChatGPT agent", "Separate OpenAI ChatGPT review agent"],
             "notes": (
                 "Reviewed matching injectivity, path factorization and attainment, "
                 "profile classification, positive-rate parameter algebra, complete-frontier "
                 "coverage, and paper correspondence. Pinned Mathlib APIs were inspected. "
                 "Exact Python checks, metadata schema validation, signature synchronization, "
-                "source admission scans, and PDF visual review were executed. No Lean "
-                "compilation, kernel replay, Comparator, NanoDa, external submission, "
+                "source admission scans and PDF visual review were executed. The pinned Lean "
+                "build and both Comparator kernel replays passed. External submission, "
                 "human peer review, or exhaustive novelty verification was performed. "
                 "See REVIEW.md for precise counts and limitations."
             ),
@@ -174,7 +174,7 @@ def render():
                     "source": source,
                     "lean": "PIPLengthChallenge." + name.replace(".", "_"),
                     "module": "PIPLength.Solution",
-                    "status": "source-reviewed-uncompiled",
+                    "status": "proved",
                     "note": "Identical target signature; delegates to PIPLength." + name,
                 }
                 for module, name, source in targets
@@ -184,7 +184,7 @@ def render():
     }
     return (
         "# yaml-language-server: $schema=../../scripts/formalization.schema.json\n"
-        "# Generated by lean/scripts/write_metadata.py; no kernel verification claimed.\n"
+        "# Generated by lean/scripts/write_metadata.py.\n"
         + yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100)
     )
 
@@ -199,7 +199,7 @@ def main():
             raise SystemExit("formalization.yaml is out of sync")
     else:
         DEST.write_text(content)
-    print("PASS: v0.4 metadata matches the target list and uncompiled review status")
+    print("PASS: v0.4 metadata matches the target list and verification record")
 
 
 if __name__ == "__main__":

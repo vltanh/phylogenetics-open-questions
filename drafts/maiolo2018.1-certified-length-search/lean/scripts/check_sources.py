@@ -20,7 +20,10 @@ def main():
         assert not forbidden.search(text), path
     challenge = (ROOT / "palomar/PIPLength/Challenge.lean").read_text()
     imports = re.findall(r"^import (.*)$", challenge, flags=re.M)
-    assert imports == ["Mathlib"], imports
+    assert imports == ["PIPLength.AggregationDefs"], imports
+    for name in ("Defs.lean", "AggregationDefs.lean"):
+        source = (ROOT / "PIPLength" / name).read_text()
+        assert not re.search(r"^(?:private |protected )?(?:theorem|lemma|axiom) ", source, flags=re.M), name
     targets = json.loads((ROOT / "scripts/targets.json").read_text())
     assert len(re.findall(r"\bsorry\b", challenge)) == len(targets)
     manifest = json.loads((ROOT / "lake-manifest.json").read_text())
@@ -34,7 +37,7 @@ def main():
     target_names = json.loads((ROOT / "palomar/PIPLength/comparator.json").read_text())["theorem_names"]
     assert [x["lean"] for x in metadata["alignment"]["statements"]] == target_names
     print(f"PASS: {len(files)} proof/definition files have no admissions or custom axioms; "
-          f"pins and official v0.4 metadata validate. Lean and Comparator were not run.")
+          f"pins and official v0.4 metadata validate. This check is static.")
 
 
 if __name__ == "__main__":

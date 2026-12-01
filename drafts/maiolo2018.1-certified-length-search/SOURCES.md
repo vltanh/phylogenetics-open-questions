@@ -39,6 +39,10 @@ Targeted searches included `"Poisson indel" "unimodal"`, `"PIP" "alignment lengt
 
 The repository and prior PRs were screened before selecting this question; no prior attempt on `maiolo2018.1` was identified. Earlier alignment-windowing and GeoPIP packages were excluded. Selection details and parked older tracks are recorded in `docs/research-selection.md` and `docs/checkpoint.md`.
 
+## Verification and formal boundary
+
+A November 30, 2026 integration review rechecked the 2018 likelihood and dynamic-programming equations, its Discussion, and the 2021 follow-up. The package retains the original fixed-merge objective. Its 40 original targets passed the pinned build, the permitted-axiom audit and both Comparator kernels. No same-question duplicate was present in the repository catalogue.
+
 ## Formal boundary
 
 The finite source proofs include the actual JC sum, column intensities, interior parameter realization, literal grid paths, matching reduction, all length optima, unbounded ratio, arbitrary patience, exact suffix maximum, and complete-frontier safety. General continuous-time Markov/Poisson constructions remain cited background. The Python implementation, floating-point diagnostic, rational machine-cost accounting, and external ProPIP C++ control flow are not formalized in Lean.

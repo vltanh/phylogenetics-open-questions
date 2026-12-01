@@ -64,6 +64,7 @@ theorem letters_equal_iff {n i j : ℕ} (hn : 1 ≤ n) :
     by_cases hj : j + 1 = n
     · have hj' : j = n - 1 := by omega
       simp [leftLetter, rightLetter, hj, endpoint, hj']
+      omega
     · have hj' : j ≠ n - 1 := by omega
       simp [leftLetter, rightLetter, hj, endpoint, hj']
   · by_cases hj : j + 1 = n <;>
@@ -89,12 +90,14 @@ theorem identities_classification {n : ℕ} {s : Matching} (hn : 1 ≤ n)
   by_cases he : endpoint n ∈ s
   · have hs' := endpoint_forces_singleton hn hs he
     subst s
-    simp [identities, letters_equal_iff hn]
+    simp only [identities, Finset.filter_singleton]
+    have heq := (letters_equal_iff (i := 0) (j := n - 1) hn).2 rfl
+    simpa only [endpoint, heq, if_pos, Finset.card_singleton]
   · have hempty : s.filter (fun a => leftLetter a.1 = rightLetter n a.2) = ∅ := by
       apply Finset.eq_empty_iff_forall_notMem.mpr
       intro a ha
       rcases Finset.mem_filter.mp ha with ⟨has, hletter⟩
-      have hae := (letters_equal_iff hn).mp hletter
+      have hae : a = endpoint n := by simpa only [Prod.eta] using (letters_equal_iff hn).mp hletter
       subst a
       exact he has
     have hs' : s ≠ {endpoint n} := by
@@ -126,8 +129,8 @@ theorem product_indicator {ι : Type*} [DecidableEq ι] (s : Finset ι)
   | empty => simp
   | @insert a s ha ih =>
     by_cases hP : P a
-    · simp [ha, hP, ih, pow_succ, mul_comm]
-    · simp [ha, hP, ih]
+    · simp [Finset.filter_insert, ha, hP, ih, pow_succ, mul_comm]
+    · simp [Finset.filter_insert, ha, hP, ih]
 
 theorem matching_score_factorization {n : ℕ} {s : Matching} (hs : IsMatching n s)
     (g R : ℝ) : matchingScore n g R s = g ^ (2 * n) * normalizedScore n R s := by
@@ -148,8 +151,8 @@ theorem profile_upper {n p : ℕ} {s : Matching} {R : ℝ} (hn : 1 ≤ n)
       (if p = 1 then R else 1) / ((2 * n - p).factorial : ℝ) := by
   have hd : (0 : ℝ) < ((2 * n - p).factorial : ℝ) := by positivity
   by_cases hp1 : p = 1
-  · subst p
-    simp only [normalizedScore, hp, if_true]
+  · rw [hp1] at hp hd ⊢
+    simp only [normalizedScore, hp, ite_true]
     exact div_le_div_of_nonneg_right (identity_power_le hn hs hR) (le_of_lt hd)
   · have hz := identities_zero_of_card_ne_one hn hs (by omega)
     simp [normalizedScore, hz, hp, hp1]

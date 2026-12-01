@@ -1,28 +1,17 @@
 #!/usr/bin/env python3
 """Regenerate/check independent definitions and matching Palomar targets.
 
-The Challenge imports only Mathlib; both environments use identically named
-definitions. The Solution imports the actual proof library, never the Challenge.
+The Challenge imports only the theorem-free definition modules. The Solution
+imports the proof library, and both environments share the exact same definitions.
 This is a text audit. It does not replace elaboration or Comparator.
 """
 import argparse
 import json
 from pathlib import Path
 import re
-import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 PAL = ROOT / "palomar/PIPLength"
-BEGIN = "-- BEGIN SHARED DEFINITIONS\n"
-END = "-- END SHARED DEFINITIONS\n"
-
-
-def shared(path):
-    s = path.read_text()
-    assert s.count(BEGIN) == s.count(END) == 1, path
-    return s[s.index(BEGIN):s.index(END) + len(END)]
-
-
 def header(module, name):
     s = (ROOT / f"PIPLength/{module}.lean").read_text()
     pattern = re.compile(r"^theorem " + re.escape(name) + r"\b(?P<rest>.*?) := by", re.M | re.S)
@@ -35,13 +24,10 @@ def header(module, name):
 
 def render():
     targets = json.loads((ROOT / "scripts/targets.json").read_text())
-    definitions = shared(ROOT / "PIPLength/Defs.lean")
-    if (ROOT / "PIPLength/AggregationDefs.lean").exists():
-        definitions += "\n" + shared(ROOT / "PIPLength/AggregationDefs.lean")
-    challenge = "import Mathlib\n\n" + definitions + "\n"
+    challenge = "import PIPLength.AggregationDefs\n\n"
     challenge += "namespace PIPLengthChallenge\nopen PIPLength\nnoncomputable section\n\n"
     solution = "import PIPLength.Main\n\nnamespace PIPLengthChallenge\nopen PIPLength\nnoncomputable section\n\n"
-    names, audit = [], ["import PIPLength.Main", "", "-- Prepared for later execution; not executed during draft verification."]
+    names, audit = [], ["import PIPLength.Solution", ""]
     for module, name, source in targets:
         target, head = header(module, name)
         challenge += f"/-- {source}. -/\n{head} := by\n  sorry\n\n"
@@ -54,9 +40,10 @@ def render():
                   "theorem_names": names, "definition_names": [],
                   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
                   "enable_nanoda": True}
+    audit.append('open Lean Elab Command\n\nelab "#auditPIPLength" : command => do\n  let env ← getEnv\n  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]\n  let mut count : Nat := 0\n  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do\n    if (`PIPLength).isPrefixOf moduleName && moduleName != `PIPLength.Challenge then\n      for declaration in data.constNames do\n        count := count + 1\n        let dependencies ← liftCoreM <| collectAxioms declaration\n        unless dependencies.all (allowed.contains ·) do\n          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"\n  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."\n\n#auditPIPLength\n')
     return {PAL / "Challenge.lean": challenge, PAL / "Solution.lean": solution,
             PAL / "comparator.json": json.dumps(comparator, indent=2) + "\n",
-            ROOT / "scripts/Audit.lean": "\n".join(audit) + "\n"}
+            ROOT / "scripts/Audit.lean": "\n".join(audit).rstrip() + "\n"}
 
 
 def main():
@@ -70,7 +57,7 @@ def main():
         else:
             path.write_text(contents)
     n = len(json.loads((ROOT / "scripts/targets.json").read_text()))
-    print(f"PASS: independent definitions, {n} target signatures, comparator and prepared audit synchronize")
+    print(f"PASS: independent definitions, {n} target signatures, comparator and enforcing audit synchronize")
 
 
 if __name__ == "__main__":

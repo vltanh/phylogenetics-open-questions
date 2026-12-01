@@ -70,7 +70,7 @@ theorem rawBest_attained {α β : Type*} (w : Weights α β)
   induction x generalizing y with
   | nil =>
     induction y with
-    | nil => exact ⟨Alignment.nil, rfl⟩
+    | nil => exact ⟨Alignment.nil, by simp [Alignment.raw, rawBest]⟩
     | cons b y ih =>
       rcases ih with ⟨a, ha⟩
       exact ⟨Alignment.right b a, by simpa only [Alignment.raw, rawBest, ha]⟩
@@ -88,15 +88,18 @@ theorem rawBest_attained {α β : Type*} (w : Weights α β)
       let V := w.right b * rawBest w (a :: x) y
       by_cases hmv : max L V ≤ M
       · refine ⟨Alignment.pair a b pm, ?_⟩
+        simp only [Alignment.raw, rawBest]
         change w.pair a b * pm.raw w = max M (max L V)
         rw [hm, max_eq_left hmv]
       · have hmv' : M ≤ max L V := le_of_lt (lt_of_not_ge hmv)
         by_cases hlv : V ≤ L
         · refine ⟨Alignment.left a pl, ?_⟩
+          simp only [Alignment.raw, rawBest]
           change w.left a * pl.raw w = max M (max L V)
           rw [hl, max_eq_right hmv', max_eq_left hlv]
         · have hlv' : L ≤ V := le_of_lt (lt_of_not_ge hlv)
           refine ⟨Alignment.right b pr, ?_⟩
+          simp only [Alignment.raw, rawBest]
           change w.right b * pr.raw w = max M (max L V)
           rw [hr, max_eq_right hmv', max_eq_right hlv']
 
