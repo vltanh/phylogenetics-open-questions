@@ -1,7 +1,7 @@
 import ClockSearch.Main
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Classical
 namespace ClockSearchChallenge
 open ClockSearch
 

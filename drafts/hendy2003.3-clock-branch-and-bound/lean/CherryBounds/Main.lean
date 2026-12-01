@@ -17,7 +17,6 @@ theorem marginal_likelihood_factorization (n : G → R → G → ℕ)
     (∏ d, ∏ r, (q d*s r)^(cellCount n d r)) =
       likelihood (pairCount n) q * likelihood (outsideCount n) s := by
   simp_rw [mul_pow, prod_mul_distrib]
-  rw [prod_mul_distrib]
   congr 1
   · unfold likelihood pairCount
     apply prod_congr rfl
@@ -43,11 +42,11 @@ theorem factored_symmetric_bound (hG : ∀ d : G, d+d=0)
       (p d r) (q d*s r) (hp d r) (hmass d r) (hsym d r)
   have hprod : fullLikelihood n p ≤
       ∏ d, ∏ r, (q d*s r)^(cellCount n d r)*correction (n d r) (translate d) := by
-    apply prod_le_prod
+    apply prod_le_prod₀
     · intro d hd
       exact prod_nonneg (fun r hr => likelihood_nonnegative (n d r) (hp d r))
     · intro d hd
-      exact prod_le_prod (fun r hr => likelihood_nonnegative (n d r) (hp d r))
+      exact prod_le_prod₀ (fun r hr => likelihood_nonnegative (n d r) (hp d r))
         (fun r hr => hcell d r)
   have he : (∏ d, ∏ r, (q d*s r)^(cellCount n d r)*correction (n d r) (translate d)) =
       (∏ d, ∏ r, (q d*s r)^(cellCount n d r)) * cherryCorrection n := by

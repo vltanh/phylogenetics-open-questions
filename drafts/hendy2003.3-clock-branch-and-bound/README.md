@@ -2,7 +2,7 @@
 
 **Result status: Claimed.** This package answers `hendy2003.3` with a branch-and-bound method for homogeneous-clock CFN and JC likelihood on any finite number of taxa. It returns a finite-positive model and a certified interval containing the finite-edge likelihood supremum, with any requested positive absolute or multiplicative tolerance.
 
-The status describes the mathematical claim. The Lean draft is source-reviewed and **uncompiled**; no kernel, Comparator or NanoDa verification is claimed.
+The pinned Lean build, all 59 original target axiom audits and independent Comparator checks with both Lean and NanoDa kernels pass. A complete audit covers 445 declarations from ClockSearch, CherryBounds and Solution; only the standard Lean dependencies occur.
 
 ## Result
 
@@ -39,8 +39,10 @@ Input lists integer-labelled states, nonnegative integer counts, and model `CFN`
 
 ## Formal scope and provenance
 
-There are **59 exact statement targets**, covering the actual Markov pruning likelihood, compact clock coordinates, projection, interval bounds, finite dyadic optimization, explicit depth/state bounds, and absolute/relative certificate implications. The Challenge imports only Mathlib; its shared definitions and target headers are checked against the proof sources. Only Challenge contains intentional proof holes.
+There are **59 exact statement targets**, covering the actual Markov pruning likelihood, compact clock coordinates, projection, interval bounds, finite dyadic optimization, explicit depth/state bounds, and absolute/relative certificate implications. The Challenge imports only Mathlib; its shared definitions and target headers are checked against the proof sources. Only Challenge contains intentional proof holes. All 80 ClockSearch and 55 CherryBounds original theorem/lemma headers, both definition files and the 59-target manifest are preserved. See `checks/statement-fidelity.json` and `checks/verification.json` for the recorded comparison and checks.
 
 The graph insertion/ranking enumerators and imperative queue are not extracted from Lean. Their coverage and invariant proofs are in the paper, with independent finite tests. The generic main Lean theorem takes a finite chart family explicitly; valid clock ranks supply the graph interpretation and positive lengths on all actual edges.
 
 The package credits Hendy–Holland's cherry method and Sainudiin–Yoshida's established interval likelihood work. `CherryBounds` and `cherry_bound.py` reuse the `hendy2003.4` draft (PR 231). Equal-input pruning definitions and basic bounds adapt the `dinh2016.1` draft (PR 219). All required sources are included; sibling directories are not runtime dependencies.
+
+Rebuild the deterministic `submission.zip` and integrity manifests with `python3 checks/package.py`. Reproduce the complete dependency audit with `lake env lean scripts/FullAudit.lean` from `lean/`.

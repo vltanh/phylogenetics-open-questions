@@ -122,7 +122,9 @@ theorem pool_likelihood_maximum (n : I → ℕ) (root : I) (S : Finset I)
       rw [← sum_mul, sum_sub_distrib] at hs
       simp only [sum_const, nsmul_eq_mul] at hs
       have hmean := pool_mean_identity n S ⟨root,hcert.1⟩
-      nlinarith
+      have hz : (∑ i ∈ S, (n i:ℝ)) - (S.card:ℝ) * poolMean n S = 0 := by
+        nlinarith [hmean]
+      simpa only [hz, zero_mul] using hs
     have hterm : ∀ i, (n i:ℝ)*p i/poolDistribution n S i ≤
         (countTotal n:ℝ)*p i + ((countTotal n:ℝ)/poolMean n S) *
           (if i ∈ S then ((n i:ℝ)-poolMean n S)*p i else 0) := by
@@ -140,7 +142,7 @@ theorem pool_likelihood_maximum (n : I → ℕ) (root : I) (S : Finset I)
           apply le_of_eq
           field_simp [hniR,ne_of_gt hN]
           <;> ring
-    have hs := sum_le_sum (fun i hi => hterm i)
+    have hs := sum_le_sum (s := (univ : Finset I)) (fun i hi => hterm i)
     rw [sum_add_distrib, ← mul_sum, ← mul_sum, hp.1.2, mul_one,
       Fintype.sum_ite_mem] at hs
     have hprod : (countTotal n:ℝ)/poolMean n S *

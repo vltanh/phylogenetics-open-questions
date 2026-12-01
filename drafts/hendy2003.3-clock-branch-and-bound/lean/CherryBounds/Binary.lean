@@ -4,8 +4,14 @@ namespace CherryBounds
 noncomputable section
 open Finset
 
+private theorem univ_binary : (univ : Finset (ZMod 2)) = {0,1} := by decide
+
+private theorem binary_one_ne_zero : (1 : ZMod 2) ≠ 0 := by decide
+
+private theorem binary_two_eq_zero : (2 : ZMod 2) = 0 := by decide
+
 theorem binary_total (a b : ℕ) : countTotal (binaryCounts a b) = a+b := by
-  simp [countTotal, binaryCounts, Fin.sum_univ_two]
+  simp [countTotal, binaryCounts, univ_binary]
 
 theorem binary_zero_correction (a b : ℕ) :
     correction (binaryCounts a b) (translate (0:ZMod 2)) =
@@ -13,21 +19,23 @@ theorem binary_zero_correction (a b : ℕ) :
   by_cases hn : a+b=0
   · have ha : a=0 := by omega
     have hb : b=0 := by omega
-    simp [ha,hb,correction,likelihood,binaryCounts,binaryB]
+    simp [ha,hb,correction,likelihood,binaryCounts,binaryB,univ_binary,binary_one_ne_zero]
   have hN : (a:ℝ)+b ≠ 0 := by exact_mod_cast hn
   have h0 : symEmpirical (binaryCounts a b) (translate (0:ZMod 2)) 0 =
       (a:ℝ)/((a:ℝ)+b) := by
-    simp [symEmpirical, binary_total, hn, symCount, binaryCounts, translate]
-    field_simp
+    simp only [symEmpirical, binary_total, if_neg hn]
+    simp [symCount, binaryCounts, translate, binary_one_ne_zero]
+    field_simp [hN]
     <;> ring
   have h1 : symEmpirical (binaryCounts a b) (translate (0:ZMod 2)) 1 =
       (b:ℝ)/((a:ℝ)+b) := by
-    simp [symEmpirical, binary_total, hn, symCount, binaryCounts, translate]
-    field_simp
+    simp only [symEmpirical, binary_total, if_neg hn]
+    simp [symCount, binaryCounts, translate, binary_one_ne_zero]
+    field_simp [hN]
     <;> ring
   have hprod : correction (binaryCounts a b) (translate (0:ZMod 2)) =
       ((a:ℝ)/((a:ℝ)+b))^a * ((b:ℝ)/((a:ℝ)+b))^b := by
-    simpa [correction,likelihood,Fin.prod_univ_two,binaryCounts] using
+    simpa [correction,likelihood,univ_binary,binaryCounts,binary_one_ne_zero] using
       congrArg₂ (fun x y : ℝ => x^a*y^b) h0 h1
   rw [hprod]
   have ha : (a:ℝ)/((a:ℝ)+b) = (1/2)*(2*(a:ℝ)/((a:ℝ)+b)) := by ring
@@ -44,9 +52,11 @@ theorem binary_nonzero_correction (a b : ℕ) :
     by_cases hn : a+b=0
     · simp [symEmpirical, binary_total, hn]
     · have hN : (a:ℝ)+b ≠ 0 := by exact_mod_cast hn
-      fin_cases g <;>
-        norm_num [symEmpirical, binary_total, hn, symCount, binaryCounts, translate] <;>
-        field_simp <;> ring
+      have hc : g = 0 ∨ g = 1 := by decide +revert
+      rcases hc with rfl | rfl <;>
+        simp only [symEmpirical, binary_total, if_neg hn] <;>
+        norm_num [symCount, binaryCounts, translate, binary_one_ne_zero, binary_two_eq_zero] <;>
+        field_simp [hN] <;> ring_nf <;> simp [binary_two_eq_zero]
   simp only [correction, likelihood, hq]
   rw [prod_pow_eq_pow_sum]
   rw [show (∑ g, binaryCounts a b g) = a+b from binary_total a b]

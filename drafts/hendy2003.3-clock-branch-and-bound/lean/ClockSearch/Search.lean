@@ -4,6 +4,7 @@ import ClockSearch.Interval
 
 noncomputable section
 open Finset
+open scoped Classical
 
 namespace ClockSearch
 
@@ -159,7 +160,7 @@ theorem split_depth_cap {M : Type*} [DecidableEq M] (depth : M → ℕ)
   intro i
   by_cases hij : i=j
   · subst i
-    simp only [Function.update_same]
+    simp only [Function.update_self]
     omega
   · simpa [Function.update_of_ne hij] using hcap i
 

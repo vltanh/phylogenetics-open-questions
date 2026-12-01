@@ -1,8 +1,8 @@
 # Paper and formal-source correspondence
 
-**Result status: Claimed. Formal status: source-reviewed and uncompiled.**
+**Result status: Claimed. Formal status: pinned build, all 59 target audits and both Comparator kernels pass; complete axiom audit covers 445 declarations.**
 
-The 59 target headers below are copied literally from the proof library into an independent Challenge and matching Solution. The shared definitions are copied literally. This establishes source correspondence; it is not Lean elaboration or kernel verification.
+The 59 target headers below are copied literally from the proof library into an independent Challenge and matching Solution. The shared definitions are copied literally. All 135 original library theorem/lemma headers and both definition files are preserved. These source comparisons supplement the executed kernel checks.
 
 ## Scope boundaries
 
@@ -17,7 +17,7 @@ The 59 target headers below are copied literally from the proof library into an 
 
 ## Reused source
 
-The eight CherryBounds modules and rational cherry-bound CLI are copied unchanged from hendy2003.4 (PR 231). ClockSearch.Defs/Pruning adapt the equal-input background from dinh2016.1 (PR 219). Those earlier results are credited rather than presented as new targets of this question.
+The eight CherryBounds modules and rational cherry-bound CLI are included standalone from hendy2003.4 (PR 231), with its verified compiler proof repairs synchronized during integration. Their original statements and definition bodies are unchanged. ClockSearch.Defs/Pruning adapt the equal-input background from dinh2016.1 (PR 219). Those earlier results are credited rather than presented as new targets of this question.
 
 ## Exact target index
 

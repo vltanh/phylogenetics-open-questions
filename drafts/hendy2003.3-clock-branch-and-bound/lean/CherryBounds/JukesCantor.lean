@@ -18,7 +18,8 @@ theorem binomial_floor_maximum (a b : ℕ) (lower p : ℝ)
     have haR : (a:ℝ) ≠ 0 := by exact_mod_cast ha
     have hc : clippedRate a b lower = 1 := by
       simp [clippedRate,hb,haR,max_eq_right (le_of_lt hl1)]
-    simp only [hb,hc,pow_zero,mul_one,one_pow]
+    rw [hc]
+    simp only [hb,pow_zero,mul_one,one_pow]
     exact pow_le_one₀ (by linarith) hp1
   have hbR : 0 < (b:ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hb
   have hfrac : (a:ℝ)/((a:ℝ)+b) < 1 := (div_lt_iff₀ hN).2 (by linarith)
@@ -71,9 +72,16 @@ theorem equal_other_factorization {I : Type*} [Fintype I] [DecidableEq I]
 theorem jc_pair_form (θ : ℝ) (g : DNA) :
     pairMass (jcKernel θ) g =
       if g=0 then (1+3*θ^2)/4 else (1-θ^2)/4 := by
+  have hu : (univ : Finset DNA) = {(0,0), (0,1), (1,0), (1,1)} := by decide
+  have hcases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
+  have h10 : (1 : ZMod 2) ≠ 0 := by decide
   rcases g with ⟨x,y⟩
-  fin_cases x <;> fin_cases y <;>
-    norm_num [pairMass,jcKernel,kimuraKernel,Fintype.sum_prod_type,Fin.sum_univ_two] <;> ring
+  rcases hcases x with rfl | rfl <;> rcases hcases y with rfl | rfl <;>
+    norm_num [pairMass,hu,jcKernel,kimuraKernel,Prod.ext_iff,h10] <;> ring_nf
+  all_goals
+    split_ifs with h
+    · ring
+    · exact False.elim (h (by decide))
 
 theorem jc_pair_upper (n : DNA → ℕ) (θ : ℝ) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
     likelihood n (pairMass (jcKernel θ)) ≤ jcPairUpper (n 0) (otherCount n 0) := by

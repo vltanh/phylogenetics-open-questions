@@ -123,7 +123,7 @@ end ClockSearch
 
 namespace ClockSearchChallenge
 open ClockSearch
-open scoped BigOperators
+open scoped BigOperators Classical
 
 theorem unit_product {M : Type*} (s : Finset M) {z : M → ℝ} (hz : Cube z) :
     0 ≤ ∏ i ∈ s, z i ∧ (∏ i ∈ s, z i) ≤ 1 := by

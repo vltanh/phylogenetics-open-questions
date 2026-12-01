@@ -26,7 +26,7 @@ for target in targets:
 assert set(ch)==set(so)=={t['name'] for t in targets}
 def without_comments(text):
     return re.sub(r'--[^\n]*','',re.sub(r'/-[\s\S]*?-/','',text))
-for path in list(lib.glob('*.lean'))+list((root/'lean/CherryBounds').glob('*.lean'))+[pal/'Solution.lean']:
+for path in list(lib.glob('*.lean'))+list((root/'lean/CherryBounds').glob('*.lean'))+[pal/'Solution.lean',root/'lean/scripts/FullAudit.lean']:
     assert not re.search(r'\b(sorry|admit|axiom|unsafe|native_decide)\b',without_comments(path.read_text())),path
 assert len(re.findall(r'\bsorry\b',without_comments(challenge)))==len(targets)
 config=json.loads((pal/'comparator.json').read_text())
@@ -39,4 +39,5 @@ metadata=json.loads((pal/'formalization.yaml').read_text())
 assert len(metadata['alignment']['statements'])==len(targets)
 assert {s['lean'] for s in metadata['alignment']['statements']}==set(config['theorem_names'])
 print(json.dumps({'status':'passed','matching_targets':len(targets),
-                  'implementation_and_solution_proof_holes':0,'Lean_compilation':False},indent=2))
+                  'implementation_and_solution_proof_holes':0,'compiles_Lean_in_this_check':False,
+                  'recorded_verification':json.loads((root/'checks/verification.json').read_text())},indent=2))

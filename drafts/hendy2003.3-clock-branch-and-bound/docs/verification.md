@@ -1,14 +1,14 @@
 # Verification record
 
-Date: 29 November 2026 (Chicago).
+Date: 1 December 2026 (Chicago).
 
 ## Status
 
 **Result status: Claimed** for `hendy2003.3`: an arbitrary-taxon clock likelihood branch-and-bound method with finite absolute or multiplicative objective certificates.
 
-**Formal status: complete source-reviewed, uncompiled proof drafts.** No Lean invocation, elaboration, kernel check, axiom-extraction execution, Comparator run, NanoDa run or Palomar upload was performed. Independent computations cannot establish that Lean accepts the sources.
+**Formal status: kernel-checked finite development.** The pinned full build and all 59 original target axiom audits pass. Comparator accepts the independently exported solution with both Lean and NanoDa kernels. The complete audit in `lean/scripts/FullAudit.lean` covers all 445 declarations from the imported ClockSearch, CherryBounds and Solution modules and finds only `propext`, `Quot.sound` and `Classical.choice`. External Palomar upload and specialist human review remain pending.
 
-The implementation libraries and Solution contain no `sorry`, `admit`, custom `axiom`, `unsafe` or `native_decide`. Only the independent Challenge has intentional holes: exactly 59. Mathlib is pinned to commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` with Lean `v4.37.0-rc1`. Comparator permits only the three standard axioms and enables NanoDa for later checking.
+The implementation libraries and Solution contain no `sorry`, `admit`, custom `axiom`, `unsafe` or `native_decide`. Only the independent Challenge has intentional holes: exactly 59. Mathlib is pinned to commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` with Lean `v4.37.0-rc1`. Comparator permits only the three standard axioms and ran with NanoDa enabled.
 
 ## Exact implementation checks
 
@@ -42,10 +42,10 @@ The reviewer corrected two reporting details: the initial prefix has **one taxon
 
 The absolute scale is raw ordered-pattern likelihood. Relative mode certifies `U/B ≤ 1 + ρ`; `depth_bound_tolerance = ρ B₀` is only a sufficient uniform-depth tolerance. It is not the promised final absolute gap. Finite accuracy does not imply exact ML topology selection, a unique optimizer or finite-length attainment.
 
-The eight CherryBounds files and cherry-bound CLI are reused unchanged from PR 231. Basic equal-input definitions and pruning proofs adapt PR 219. Prior interval ML methods are credited to Sainudiin and Yoshida. No novelty claim is made for those components.
+The eight CherryBounds files and cherry-bound CLI are reused standalone from PR 231. Integration copied the verified companion proof repairs; all original theorem statements and definition bodies are preserved, and the Python cherry-bound CLI remains unchanged. Basic equal-input definitions and pruning proofs adapt PR 219. Prior interval ML methods are credited to Sainudiin and Yoshida. No novelty claim is made for those components.
 
 ## PDF review and final source state
 
-The nine-page PDF was built with `pdflatex`, rendered with Poppler, and all nine pages were visually inspected. Equations, theorem numbering, the correspondence table and bibliography are readable without clipping. The final log has no overfull boxes or unresolved references. Render images and transient TeX files are ignored by version control and excluded from the submission archive.
+The refreshed PDF is rebuilt with Tectonic, rendered with Poppler and visually inspected. Equations, theorem numbering, the correspondence table and bibliography are readable without clipping. The final log has no overfull boxes or unresolved references. Render images and transient TeX files are ignored by version control and excluded from the submission archive.
 
-After the final reporting corrections, the exact checks passed again. The audit also verified that all eight reused CherryBounds modules and the cherry-bound CLI are byte-identical to their source package. The saved `checks/audit_results.json` records the 59-target and official v0.4 schema checks. No Lean-related command was run.
+The exact checks were rerun. All eight reused CherryBounds modules and the cherry-bound CLI match the current verified companion package. Archival comparison separately confirms that all 80 ClockSearch and 55 CherryBounds original theorem/lemma headers, both definition files and all 59 original targets are unchanged. Proof repairs make implicit arithmetic types/bounds explicit, fix continuity and interval simplification, update the function-update API and open the Classical scope for finite-function instances. The saved `checks/audit_results.json` records the structural/schema checks; it does not itself rerun compilation. `checks/verification.json` records the executed build and kernel checks. The deterministic archive checks every stored byte against its source.

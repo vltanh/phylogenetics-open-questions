@@ -49,8 +49,8 @@ for module in modules:
                         'named_arguments':args,'paper':paper[module]})
 defs=(lib/'Defs.lean').read_text().split('-- BEGIN SHARED DEFINITIONS\n',1)[1].split('-- END SHARED DEFINITIONS',1)[0]
 challenge='import Mathlib\n\n-- BEGIN SHARED DEFINITIONS\n'+defs+'-- END SHARED DEFINITIONS\n\n'
-challenge+='namespace ClockSearchChallenge\nopen ClockSearch\nopen scoped BigOperators\n\n'
-solution='import ClockSearch.Main\n\nnoncomputable section\nopen scoped BigOperators\nnamespace ClockSearchChallenge\nopen ClockSearch\n\n'
+challenge+='namespace ClockSearchChallenge\nopen ClockSearch\nopen scoped BigOperators Classical\n\n'
+solution='import ClockSearch.Main\n\nnoncomputable section\nopen scoped BigOperators Classical\nnamespace ClockSearchChallenge\nopen ClockSearch\n\n'
 for target in targets:
     challenge+=target['header']+' := by\n  sorry\n\n'
     arguments=' '.join('('+arg+' := '+arg+')' for arg in target['named_arguments'])

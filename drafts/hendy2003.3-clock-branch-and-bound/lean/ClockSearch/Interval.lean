@@ -53,7 +53,7 @@ theorem interval_prune_upper {S E A : Type*} [Fintype S] [DecidableEq S]
   induction t generalizing s with
   | leaf e a =>
       have h := upper_kernel_dominates π (hbox e).1 (hbox e).2 s (y a)
-      simpa [prune,refresh,average,eq_comm] using h
+      simpa [prune,refresh,average,upperPrune,eq_comm] using h
   | fork e l r ihl ihr =>
       apply le_min (unit (.fork e l r) s).2
       rw [prune,refresh_kernel]

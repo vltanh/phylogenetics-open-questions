@@ -12,7 +12,9 @@ lemma continuous_sum_real {X I : Type*} [TopologicalSpace X]
   induction s using Finset.induction_on with
   | empty => simpa using (continuous_const : Continuous (fun _ : X => (0:ℝ)))
   | @insert i s hi ih =>
-      simpa [sum_insert hi] using (hf i).add ih
+      convert (hf i).add ih using 1
+      ext x
+      simp [sum_insert hi, Pi.add_apply]
 
 lemma continuous_product_real {X I : Type*} [TopologicalSpace X]
     (s : Finset I) (f : I → X → ℝ) (hf : ∀ i, Continuous (f i)) :
@@ -21,7 +23,9 @@ lemma continuous_product_real {X I : Type*} [TopologicalSpace X]
   induction s using Finset.induction_on with
   | empty => simpa using (continuous_const : Continuous (fun _ : X => (1:ℝ)))
   | @insert i s hi ih =>
-      simpa [prod_insert hi] using (hf i).mul ih
+      convert (hf i).mul ih using 1
+      ext x
+      simp [prod_insert hi, Pi.mul_apply]
 
 lemma continuous_pruning {S E A : Type*} [Fintype S] [DecidableEq S]
     (π : Stationary S) (y : A → S) (t : Tree E A) (s : S) :
@@ -45,7 +49,7 @@ theorem ranked_likelihood_continuous {S E A M : Type*}
   have hlift : Continuous (rankLift ranks) := by
     apply continuous_pi
     intro e
-    exact continuous_product_real (ranks e) (fun i z => z i) (fun i => continuous_apply i)
+    exact continuous_product_real (ranks e) (fun i (z : M → ℝ) => z i) (fun i => continuous_apply i)
   have hsite (j : Fin N) : Continuous (fun z : E → ℝ => siteProb π 1 t z (data j)) :=
     continuous_sum_real univ (fun s z => π.prob s*prune π 1 z (data j) t s)
       (fun s => continuous_const.mul (continuous_pruning π (data j) t s))
@@ -97,7 +101,7 @@ theorem interior_grid_cover {M : Type*} (q : ℕ) {z : M → ℝ} (hz : Cube z) 
     ∃ v : M → Fin (q+1), ∀ i, |z i-interiorGrid q v i| ≤ 2/((q:ℝ)+2) := by
   let v : M → Fin (q+1) := fun i =>
     ⟨⌊(q:ℝ)*z i⌋₊, Nat.lt_succ_iff.mpr
-      (Nat.floor_le_of_le (by nlinarith [(hz i).2, Nat.cast_nonneg q]))⟩
+      (Nat.floor_le_of_le (show (q:ℝ)*z i ≤ (q:ℝ) by nlinarith [(hz i).2, (Nat.cast_nonneg q : (0:ℝ) ≤ q)]))⟩
   refine ⟨v,?_⟩
   intro i
   have hd : 0 < (q:ℝ)+2 := by positivity

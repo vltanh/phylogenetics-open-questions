@@ -10,7 +10,9 @@ theorem projected_mass_nonnegative {Ω X : Type*} [Fintype Ω] [DecidableEq X]
     0 ≤ projectedMass mass observe x := by
   apply sum_nonneg
   intro ω hω
-  split_ifs <;> positivity
+  split_ifs
+  · exact hmass ω
+  · exact le_rfl
 
 theorem projected_mass_probability {Ω X : Type*}
     [Fintype Ω] [Fintype X] [DecidableEq X]
@@ -31,7 +33,9 @@ theorem projection_dominates {Ω X Y : Type*} [Fintype Ω]
   by_cases h : observe ω=x
   · simp [h,Function.comp_def]
   · simp only [h,if_false]
-    split_ifs <;> positivity
+    split_ifs
+    · exact hmass ω
+    · exact le_rfl
 
 theorem projected_likelihood_bound {Ω X Y : Type*} [Fintype Ω]
     [DecidableEq X] [DecidableEq Y] {N : ℕ}

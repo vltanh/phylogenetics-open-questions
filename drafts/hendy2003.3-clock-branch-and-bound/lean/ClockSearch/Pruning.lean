@@ -95,7 +95,7 @@ theorem prune_bounds (π : Stationary S) {u : ℝ} (hu : 0 ≤ u ∧ u ≤ 1)
       constructor
       · simp only [Tree.leaves, floorProb, pow_one, prune, refresh, hav]
         split_ifs <;> nlinarith [(leaf_fidelity hu hz e).1]
-      · exact (refresh_bounds π (leaf_fidelity hu hz e)
+      · exact (refresh_bounds π (a := 0) (b := 1) (leaf_fidelity hu hz e)
           (fun v => by split_ifs <;> norm_num) s).2
   | fork e l r ihl ihr =>
       have hcl : 0 ≤ floorProb π u l.leaves := pow_nonneg
@@ -152,7 +152,7 @@ theorem prune_lipschitz (π : Stationary S) {u : ℝ} (hu : 0 ≤ u ∧ u ≤ 1)
           prune π u w y l v * prune π u w y r v| ≤ (l.edges : ℝ) * δ + r.edges * δ :=
         (product_abs ⟨nonneg z hz r v, (prune_bounds π hu hz y r v).2⟩
           ⟨nonneg w hw l v, (prune_bounds π hu hw y l v).2⟩).trans (add_le_add (ihl v) (ihr v))
-      have h := (refresh_abs π (hw e) hf hfg s).trans (add_le_add_right (hzw e) _)
+      have h := (refresh_abs π (hw e) hf hfg s).trans (add_le_add (hzw e) le_rfl)
       simpa [prune, Tree.edges, Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_assoc] using h
 
 theorem site_lipschitz (π : Stationary S) {u : ℝ} (hu : 0 ≤ u ∧ u ≤ 1)

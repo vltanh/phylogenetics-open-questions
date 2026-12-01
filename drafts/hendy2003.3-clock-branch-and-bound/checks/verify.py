@@ -197,7 +197,7 @@ def run():
         else:raise AssertionError('Invalid input accepted')
     Path('checks/example_results.json').write_text(json.dumps(examples,indent=2)+'\n')
     report={'status':'passed','counts':dict(counts),'enumeration':tree_counts,
-            'Lean_compilation':False,'all_arithmetic':'exact Python Fraction; integer combinatorics'}
+            'compiles_Lean_in_this_check':False,'all_arithmetic':'exact Python Fraction; integer combinatorics'}
     Path('checks/check_results.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))
 
