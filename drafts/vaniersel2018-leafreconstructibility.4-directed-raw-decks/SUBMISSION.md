@@ -68,9 +68,11 @@ lake env lean scripts/Audit.lean
 ~~~
 
 The pinned build passed, and the axiom audit of the library and Solution found
-only `propext`, `Classical.choice` and `Quot.sound`. Sandboxed Comparator also
-replayed all 13 targets with the default Lean kernel. The bundled Comparator
-configuration enables NanoDa in environments that provide it.
+only `propext`, `Classical.choice` and `Quot.sound`. Comparator replayed all 13 targets with both NanoDa and Lean default kernels
+on December 1, 2026. The exhaustive audit also checks every library/Solution
+declaration: all 168 passed. Reproduce the kernel replay with
+`lake env lake comparator --config=palomar/RawDeck/comparator.json`.
+Actual executed evidence hashes are recorded in `checks/kernel-verification.json`.
 
 ## Scope to retain in submission text
 

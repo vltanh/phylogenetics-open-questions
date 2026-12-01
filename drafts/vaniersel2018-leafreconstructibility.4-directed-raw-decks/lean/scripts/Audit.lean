@@ -28,3 +28,20 @@ import RawDeck.Solution
 #print axioms RawDeckChallenge.three_card_reconstruction
 #print axioms RawDeck.full_deck_reconstruction
 #print axioms RawDeckChallenge.full_deck_reconstruction
+
+open Lean Elab Command
+
+elab "#auditRawDeck" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`RawDeck).isPrefixOf moduleName && moduleName != `RawDeck.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditRawDeck

@@ -47,8 +47,12 @@ The theorem gives a **suitable** determining set of at most three cards. The
 decoder scans the full deck to select its witnesses; this is not a claim that
 any three cards or three arbitrary queries suffice.
 
-All 13 configured targets passed the pinned Lean build, axiom audit and
-sandboxed Comparator replay with the default Lean kernel. The mathematical
+All 13 original configured targets passed the pinned Lean build, exact axiom
+audit, and Comparator with both NanoDa and Lean kernels on December 1, 2026.
+The exhaustive audit checks 168 library/Solution declarations and permits only
+`propext`, `Classical.choice`, and `Quot.sound`. All 46 original theorem/lemma
+headers, mathematical definitions, Challenge statements and Comparator
+configuration are preserved. The mathematical
 conclusion applies to the stated raw-deletion model with at least four
 indegree-one leaves.
 

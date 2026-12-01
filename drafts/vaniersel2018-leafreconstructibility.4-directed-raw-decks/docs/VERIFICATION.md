@@ -47,8 +47,11 @@ The pinned build `lake build RawDeck Palomar` passed with Lean 4.37.0-rc1 and
 Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. All 13 original
 targets passed the axiom audit in the canonical proof library and the Solution.
 The proofs use only `propext`, `Quot.sound` and `Classical.choice`. The independent
-Challenge and Solution replayed successfully in sandboxed Comparator with the
-default Lean kernel. NanoDa is enabled in the bundled configuration.
+Challenge and Solution replayed successfully in Comparator with both NanoDa
+and Lean default kernels on December 1, 2026. The expanded
+`lean/scripts/Audit.lean` rejects unpermitted axioms across all 168
+library/Solution declarations; this exhaustive check also passed. Actual
+evidence hashes appear in `checks/kernel-verification.json`.
 
 The source repairs clarify multiset count rewrites, acyclic sibling witnesses,
 and the isomorphism and inverse calculations. The graph definitions and all 13
@@ -87,3 +90,44 @@ No sharpness result or theorem for fewer than four leaves is claimed.
 Labelled leaves with several parents, or deletion that prunes sinks, removes
 unary roots, or merges parallel arcs, are outside the theorem.
 
+
+## Source-literal integration review (December 1, 2026)
+
+**Catalogue status remains Partial; the original PR stays open.**
+The primary published 2018 source, Section 10, p.2065, asks about
+leaf-reconstructibility of directed acyclic phylogenetic networks with a
+single root and labelled leaves. It does not supply a full directed
+deletion convention there. Its earlier Sections 3 and 8 use distinct raw
+and cleaned undirected observations. The present theorem chooses one
+explicit raw directed convention and assumes at least four indegree-one
+labelled leaves; it does not determine all possible readings of the
+unqualified directed question.
+
+Huber et al. (2015, online 2014) already give nonuniqueness for pruned
+induced subnets on every proper leaf subset. Their restriction starts at
+the lowest stable ancestor, discards vertices outside retained paths, and
+removes degeneracies and parallel arcs. Erdős et al. (2019), Section 2.1,
+explicitly explain why those rooted/pruned counterexamples cannot simply
+be transferred to raw leaf deletion. Thus that negative literature result
+is credited but does not make this positive raw theorem a literature answer
+to the whole catalogue question.
+
+The original source PDF has SHA-256 `bd2f0af725d5ba551639d60cd338c67a0ce9f1f9f1b665dd0a7c6bc29253c219`.
+All 46 original theorem/lemma headers, finite graph definitions, Challenge
+file and Comparator configuration match the immutable PR snapshot exactly.
+Solution wrappers also match after removing their updated verification
+comment. No proof or mathematical statement was changed in this replay;
+only the audit, verification records and documentation were extended.
+The proof route remains the manuscript's terminal-vertex alternative,
+two-card sibling recognition, degree detection, and lifted inverse
+isomorphisms. Parent multisets represent arc multiplicity literally and
+the leaf-parent map imposes exactly one incoming arc per labelled leaf.
+The claims about a polynomial decoder and its implementation are outside
+the numbered Lean targets.
+
+A fresh primary-source/literature screen found no published version of the
+present raw directed three-card theorem. The imported question map assigns
+this exact question only to #379; the packages for .7 and .9 concern
+different reconstruction questions. This is bounded screening rather than
+a proof of originality. The raw snapshot remains immutable, and no
+external registry acceptance or human peer review is represented.

@@ -50,3 +50,22 @@ main file tree, 307 visible branches and 285 open/closed pull requests, plus
 targeted commit searches and generic combinatorics, network and identifiability
 research ledgers. No earlier approach to this exact directed raw-deck question
 was found. Existing unrooted tree-deck projects concern different observations.
+
+## Integration review, December 1, 2026
+
+The original published 2018 PDF was checked directly at Section 10, p.2065,
+including its reference to the directed counterexamples. Its SHA-256 is
+`bd2f0af725d5ba551639d60cd338c67a0ce9f1f9f1b665dd0a7c6bc29253c219`. The directed question is not supplied with a complete
+deck operation there; the raw theorem is therefore retained as **Partial**,
+with the original PR open. The theorem's positive raw result and the
+2015 negative pruned-subnet result have different observations.
+
+The author manuscript of [Huber et al.](https://ueaeprints.uea.ac.uk/id/eprint/50279/2/submitted_main.pdf)
+was rechecked at the subnet definition (manuscript pp.8–9), and the published
+[Erdős et al. Section 2.1](https://doi.org/10.1007/s00285-019-01405-9)
+explicitly separates local deletion from more extensive pruning. Fresh
+searches combining directed/rooted/raw/leaf-reconstructibility/three-card
+returned no published exact raw theorem. The question-package provenance
+map associates this identifier only with #379; the imported packages for
+.7 and .9 concern other questions. The source archive and canonical repair
+are copies of one contribution, not separate answers.
