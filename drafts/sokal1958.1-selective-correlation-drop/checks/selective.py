@@ -2,6 +2,8 @@
 
 Rows are taxa, columns are complete, equally weighted numeric characters.
 The input step is the number of taxa after admission (at least three).
+The numerical null is an independent spherical candidate; this is not a
+distribution-free same-group membership test.
 """
 import argparse
 from dataclasses import dataclass
@@ -144,7 +146,8 @@ def calculate(rows, step):
     center = data[order[:-1]].mean(axis=0)
     rho = np.linalg.norm(center)
     if rho == 0:
-        return {"order": order, "drop": levels[-2], "conditional_tail": 1.,
+        return {"null_model": "Independent spherical candidate; zero resultant gives a constant drop",
+                "order": order, "drop": levels[-2], "conditional_tail": 1.,
                 "constant_drop": True}
     axis = center / rho
     target = data[order[-1]]
@@ -162,7 +165,8 @@ def calculate(rows, step):
     if mass <= 0:
         raise ValueError("the specified selection event has zero numerical mass")
     numerator = sum(angle_mass(max(lo, z), hi, shape) for lo, hi in kept)
-    return {"order": order, "drop": levels[-2]-levels[-1], "selection_mass": mass,
+    return {"null_model": "Independent spherical candidate, conditional on the prefix and transverse direction",
+            "order": order, "drop": levels[-2]-levels[-1], "selection_mass": mass,
             "conditional_tail": numerator/mass, "fixed_group_tail": angle_mass(z, inf, shape),
             "intervals": kept, "meridian": meridian}
 
@@ -180,6 +184,7 @@ def main():
     if args.scan is not None:
         if not 0 < args.scan < 1 or len(rows) < 3:
             raise ValueError("scanning requires an interior level and at least three taxa")
+        print("Scan calibration assumes a joint null of independent spherical rows.")
         budget = args.scan / (len(rows)-2)
         for step in range(3, len(rows)+1):
             result = calculate(rows, step)
