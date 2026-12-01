@@ -2,7 +2,8 @@
 
 Question: `smrt.2`, DeGiorgio and Degnan (2010), Discussion, Summary, p. 566.
 This draft gives the complete three-taxon spectrum for a stationary finite-state
-reversible generator, including arbitrary scalar population clocks. It does not
+reversible generator, with deterministic terminal exposures and separate constant
+scalar clocks in the internal and root populations. It does not
 claim the first general coalescent likelihood machinery or solve SMRT-ML consistency.
 
 ## Final general result
@@ -18,7 +19,7 @@ duration `h`. With `R(z)=b/(b+2tz)`, its bracket is
 multiplied by `c_ijk exp(-Ax-By-Cz)`. The stable evaluator uses the equivalent
 symmetric bridge `D(a+r(x+y),rz;h)` in the first term. All 15 numbered-result
 targets have independent matching Challenge/Solution signatures. The 190-pattern
-independent genealogy-quadrature check passes. The Lean draft remains uncompiled.
+independent genealogy-quadrature check passes. The pinned build and both Comparator kernels passed all 15 targets.
 
 ## Common-clock specialization and original derivation
 
@@ -88,7 +89,7 @@ identities, and finite tensor inversion. The MSC is specified by the standard
 four coalescent-history integrals; construction of a stochastic-process measure
 and the finite-dimensional spectral theorem for a supplied reversible generator
 are background, not re-formalized. No extra axioms or assumed integral identities
-are introduced. Lean sources are manually reviewed and deliberately uncompiled.
+are introduced. The scope of the pinned build and axiom audit is recorded in the verification metadata.
 
 ## Literature distinction
 

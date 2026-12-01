@@ -1,6 +1,11 @@
 module
 
 public import ReversibleTriples.Defs
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -17,7 +22,7 @@ theorem integral_laplaceWindow (z h : ℝ) :
   by_cases hz : z = 0
   · simp [laplaceWindow, hz]
   · rw [intervalIntegral.integral_comp_mul_left Real.exp (neg_ne_zero.mpr hz)]
-    simp only [intervalIntegral.integral_exp, mul_zero, Real.exp_zero, smul_eq_mul]
+    simp only [integral_exp, mul_zero, Real.exp_zero, smul_eq_mul]
     simp only [laplaceWindow, if_neg hz, inv_neg]
     ring
 
@@ -52,8 +57,7 @@ theorem decayBridge_eq (u v h : ℝ) :
       rw [← Real.exp_add]
       congr 1
       ring
-    field_simp [hne]
-    nlinarith [he]
+    rw [← mul_div_assoc, mul_sub, mul_one, he]
 
 /-- Lemma 2.1(e): exchanging the two decay rates preserves the bridge. -/
 theorem decayBridge_symm (u v h : ℝ) : decayBridge u v h = decayBridge v u h := by

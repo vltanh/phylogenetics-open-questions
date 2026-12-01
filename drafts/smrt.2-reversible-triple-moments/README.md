@@ -5,10 +5,11 @@ site-pattern extensions beyond CFN. **Status:** a complete explicit
 three-taxon reversible-model formula; partial scope relative to the full
 question. Historical priority for equivalent formulas is not claimed.
 
-The formula evaluates every spectral moment for any finite-state stationary
-reversible generator, including JC, HKY and GTR. It allows different internal
-and ancestral population sizes, arbitrary terminal mutation exposures, and
-different scalar mutation rates by population. Finite tensor inversion gives
+The formula evaluates every spectral moment for a shared stationary,
+irreducible finite-state reversible generator, including JC, HKY and GTR. It
+uses one sampled lineage per species. The internal and root populations can
+have different constant coalescence rates and constant scalar mutation
+multipliers. Terminal mutation exposures can vary independently. Finite tensor inversion gives
 all site-pattern probabilities. It also handles finite rate categories,
 including invariant sites.
 
@@ -53,25 +54,23 @@ targets covering every numbered result of the paper. The Challenge's definitions
 are copied verbatim; all Challenge/Solution/library signatures match. The only
 intentional proof holes are the 15 independent Challenge statements.
 
-**Formal status: source-reviewed, uncompiled draft.** No Lean kernel run,
-executed axiom audit, Comparator, NanoDa, or external Palomar submission is
-claimed. The prepared audit checks every project declaration against the three
-standard axioms once run after compilation. The coordinating agent independently derived the formula, reviewed all four
-Lean modules against the numbered results, and visually inspected all six PDF
-pages; see [review record](checks/review-results.json). No independent human
-review was performed.
+The pinned build passed. The kernel axiom audit checked 56 project
+declarations, and Comparator accepted all 15 targets in both Lean and NanoDa.
+The coordinating agent independently derived the formula and reviewed the
+formal scope. The current PDF was rendered and visually checked. See the
+[review record](checks/review-results.json).
 
 ```sh
 cd lean
 lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/ReversibleTriples/comparator.json
+LEAN_NUM_THREADS=1 lake build
+LEAN_NUM_THREADS=1 lake env lean -j1 scripts/Audit.lean
+PATH="$(lean --print-prefix)/bin:$PATH" LEAN_NUM_THREADS=1 \
+  lake comparator --config=palomar/ReversibleTriples/comparator.json
 ```
 
 The project pins Lean/Mathlib `v4.37.0-rc1`, with the Mathlib commit pinned by
-`lake-manifest.json`. Comparator/NanoDa require a supported runner.
-From `docs/`, `latexmk -pdf paper.tex` rebuilds the manuscript.
+`lake-manifest.json`. The local Comparator run used the bundled NanoDa executable. From `docs/`, `latexmk -pdf paper.tex` rebuilds the manuscript.
 
 ## Formal boundary
 

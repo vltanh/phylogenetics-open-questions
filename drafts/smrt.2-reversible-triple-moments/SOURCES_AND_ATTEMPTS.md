@@ -1,6 +1,6 @@
 # Sources, priorities, and unresolved work
 
-Access checked November 29, 2026. Only primary papers, author pages, and
+Access checked November 29–30, 2026. Only primary papers, author pages, and
 publisher/PubMed records were used for mathematical provenance.
 
 ## Original question
@@ -55,7 +55,8 @@ author-hosted versions; Chifman–Kubatko's arXiv record is https://arxiv.org/ab
    definitions agree statically. All 190 site probabilities in five reference
    models agree with direct matrix-exponential genealogy quadrature within
    1.53e-16 in the observed run. Extra state counts and boundary models pass
-   marginal, mass, symmetry, and inversion checks. Lean has not been compiled.
+   marginal, mass, symmetry, and inversion checks. All 15 targets passed the pinned
+   Lean build and Comparator in both kernels.
 
 ## Exact scope and remaining work
 

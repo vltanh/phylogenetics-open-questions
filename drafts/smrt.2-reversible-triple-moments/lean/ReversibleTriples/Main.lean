@@ -2,6 +2,9 @@ module
 
 public import ReversibleTriples.Integrals
 public import ReversibleTriples.Spectral
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -75,7 +78,7 @@ theorem clock_formula (c a b s h x y z : ℝ) :
 theorem zero_mode (a b h r t A B C : ℝ) (ha : a ≠ 0) (hb : b ≠ 0) :
     closedMoment 1 a b h r t A B C 0 0 0 = 1 := by
   unfold closedMoment rootResponse laplaceWindow
-  simp only [mul_zero, zero_add, add_zero, sub_zero, neg_zero, Real.exp_zero, mul_one, one_mul,
+  simp only [mul_zero, zero_mul, add_zero, sub_zero, neg_zero, Real.exp_zero, mul_one, one_mul,
     if_neg ha]
   field_simp [ha, hb]
   ring

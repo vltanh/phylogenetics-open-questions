@@ -47,7 +47,9 @@ def main():
     solution = (dest/"Solution.lean").read_text()
     defs = (ROOT/"ReversibleTriples/Defs.lean").read_text()
     assert shared(challenge) == shared(defs), "Challenge definitions differ"
-    assert "public import Mathlib\n" in challenge
+    imports = re.findall(r"(?m)^public import (\S+)$", challenge)
+    assert imports == re.findall(r"(?m)^public import (\S+)$", defs)
+    assert imports and all(module.startswith("Mathlib.") for module in imports)
     assert "import ReversibleTriples" not in challenge
     cs, ss = signatures(challenge), signatures(solution)
     assert cs == ss, "Challenge/Solution signatures differ"
@@ -74,8 +76,7 @@ def main():
                   library_modules=len(library), library_theorems=len(libsignatures),
                   library_admissions=0, solution_admissions=0,
                   deliberate_challenge_holes=len(names),
-                  shared_definitions_sha256=hashlib.sha256(shared(defs).encode()).hexdigest(),
-                  lean_compiled=False, kernel_audit=False, comparator=False, nanoda=False)
+                  shared_definitions_sha256=hashlib.sha256(shared(defs).encode()).hexdigest())
     (ROOT.parent/"checks/source-results.json").write_text(json.dumps(report, indent=2)+"\n")
     print(json.dumps(report, indent=2))
 

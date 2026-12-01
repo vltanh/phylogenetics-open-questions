@@ -43,7 +43,8 @@ def main():
     shared = defs[defs.index(begin):defs.index(end)+len(end)]
     dest = ROOT/"palomar/ReversibleTriples"
     dest.mkdir(parents=True, exist_ok=True)
-    head = "module\n\npublic import Mathlib\n\n@[expose] public section\n\n"
+    imports = "".join(line + "\n" for line in defs.splitlines() if line.startswith("public import Mathlib."))
+    head = "module\n\n" + imports + "\n@[expose] public section\n\n"
     sharedhead = ("\nnoncomputable section\nnamespace ReversibleTriplesChallenge\n"
                   "open ReversibleTriples MeasureTheory\nopen scoped BigOperators\n\n")
     challenge = head+shared+sharedhead
@@ -55,8 +56,7 @@ def main():
         challenge += f"/-- {source}. Independent statement; intentional proof hole. -/\n{signature} := by\n  sorry\n\n"
         solution += f"/-- {source}. Same statement as the independent Challenge. -/\n{signature} := by\n  exact ReversibleTriples.{name}{(' '+args) if args else ''}\n\n"
         mapping.append(dict(source=source, declaration="ReversibleTriples."+name,
-                            module=origins[name], target="ReversibleTriplesChallenge."+name,
-                            status="source-reviewed-uncompiled"))
+                            module=origins[name], target="ReversibleTriplesChallenge."+name))
     tail = "end ReversibleTriplesChallenge\nend\n"
     (dest/"Challenge.lean").write_text(challenge+tail)
     (dest/"Solution.lean").write_text(solution+tail)

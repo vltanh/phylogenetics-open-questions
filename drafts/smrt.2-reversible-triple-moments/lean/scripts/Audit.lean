@@ -7,7 +7,7 @@ import all ReversibleTriples.Spectral
 import all ReversibleTriples.Main
 import all ReversibleTriples.Solution
 
-/-! Optional kernel dependency audit, prepared but not executed.
+/-! Kernel dependency audit for the proof library and Solution.
 Run `lake env lean scripts/Audit.lean` after compiling the library and Solution.
 The independent Challenge is deliberately not imported. -/
 

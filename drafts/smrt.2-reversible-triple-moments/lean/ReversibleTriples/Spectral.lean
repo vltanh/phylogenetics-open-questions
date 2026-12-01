@@ -1,6 +1,8 @@
 module
 
 public import ReversibleTriples.Defs
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
