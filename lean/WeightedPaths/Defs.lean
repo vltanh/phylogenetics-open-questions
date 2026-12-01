@@ -106,4 +106,14 @@ def second : Weighted 3 := theta ⟨6,10,4,12,2,2,1,1,1⟩
 
 def diamondData (L d : ℝ) : Table 2 := fun _ _ => {L,L,L+d,L+d}
 
+def uniqueCenter : WeightVector := ⟨16,14,18,22,2,10,3,4,1⟩
+def multipleCenter : WeightVector := ⟨4,10,2,13,3,2,2,2,1⟩
+
+def coordinates (w : WeightVector) : List ℝ := [w.l,w.m,w.r,w.a,w.b,w.c,w.p,w.q,w.h]
+def nearCenter (u v : WeightVector) : Prop :=
+  ∀ ab ∈ (coordinates u).zip (coordinates v), |ab.1-ab.2|<1/100
+
+def dataAt (v : WeightVector) : Table 3 := fun i j =>
+  (routes (theta v).graph i j).val.map (lengthOf (theta v))
+
 end WeightedPaths
