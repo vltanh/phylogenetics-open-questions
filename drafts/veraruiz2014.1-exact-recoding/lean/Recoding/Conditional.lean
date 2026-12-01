@@ -31,7 +31,7 @@ theorem product_by_margins (source : I → B) (target : I → C) (q : B → C �
 theorem same_margins_same_likelihood (source : I → B) (y z : I → C)
     (q : B → C → ℝ) (h : ∀ a c, margin source y a c = margin source z a c) :
     (∏ t, q (source t) (y t)) = ∏ t, q (source t) (z t) := by
-  rw [product_by_margins, product_by_margins]
+  rw [product_by_margins source y q, product_by_margins source z q]
   simp_rw [h]
 
 /-- A proposed recoding is a null model precisely through its state-to-block transition law. -/

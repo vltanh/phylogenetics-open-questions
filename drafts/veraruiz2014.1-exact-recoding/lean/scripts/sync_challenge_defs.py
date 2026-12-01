@@ -38,4 +38,4 @@ for path,text in outputs.items():
         assert path.read_text()==text, 'Out of sync: '+str(path)
     else:
         path.write_text(text)
-print('Exact definitions and five challenge/solution signatures '+('match' if check else 'synchronized')+'. Lean was not compiled.')
+print('Exact definitions and five challenge/solution signatures '+('match' if check else 'synchronized')+'.')

@@ -63,7 +63,11 @@ theorem blockRate_rankOne (x : S → ℝ) (e : ℝ) (b : S → C) (i : S) (c : C
     · subst k; by_cases hbc : b i = c <;> simp [rankOneQ, hbc]
     · by_cases hbc : b k = c <;> simp [rankOneQ, hik, hbc]
   simp_rw [blockRate, hexpand]
-  simp [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, blockMass]
+  simp [Finset.sum_sub_distrib, Finset.sum_add_distrib, blockMass]
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  by_cases hk : b k = c <;> simp [hk]
 
 theorem blockRate_difference (x : S → ℝ) (e : ℝ) (b : S → C)
     (i j : S) (hij : b i = b j) (c : C) :
@@ -102,9 +106,9 @@ theorem three_values_not_binary_constant (x : S → ℝ) (hx : ThreeValues x)
   obtain ⟨i, j, k, hij, hik, hjk⟩ := hx
   cases hi : b i <;> cases hj : b j <;> cases hk : b k
   all_goals first
-    | exact hij (hc i j (by simp [hi, hj]))
-    | exact hik (hc i k (by simp [hi, hk]))
-    | exact hjk (hc j k (by simp [hj, hk]))
+    | exact hij (hc i j (hi.trans hj.symm))
+    | exact hik (hc i k (hi.trans hk.symm))
+    | exact hjk (hc j k (hj.trans hk.symm))
 
 theorem binary_lumpability_iff_zero (x : S → ℝ) (hx : ThreeValues x)
     (e : ℝ) (he : e ≠ 0) (b : S → Bool) :
@@ -126,20 +130,21 @@ theorem augmented_blockMass (a : S → ℝ) (B : ℝ)
       (if b (Sum.inr 0) = c then (∑ i, a i) + 1 else 0) -
       (if b (Sum.inr 1) = c then B else 0) -
       (if b (Sum.inr 2) = c then 2 * (∑ i, a i) + 1 - B else 0) := by
-  simp only [blockMass, Fintype.sum_sum_type, Fin.sum_univ_three, augmented,
-    Fin.isValue, ↓reduceIte, sourceMass]
+  norm_num [blockMass, Fintype.sum_sum_type, Fin.sum_univ_three, augmented, sourceMass]
   split_ifs <;> ring
 
 theorem sourceMass_nonnegative (a : S → ℝ) (ha : ∀ i, 0 < a i)
     (b : S ⊕ Fin 3 → Bool) (c : Bool) : 0 ≤ sourceMass a b c := by
-  exact Finset.sum_nonneg (fun i _ => by split_ifs <;> positivity)
+  exact Finset.sum_nonneg fun i _ => by
+    by_cases hi : b (Sum.inl i) = c <;> simp [hi, (ha i).le]
 
 theorem selected_entry_le (a : S → ℝ) (ha : ∀ i, 0 < a i)
     (b : S ⊕ Fin 3 → Bool) (c : Bool) (i : S) (hi : b (Sum.inl i) = c) :
     a i ≤ sourceMass a b c := by
   have := Finset.single_le_sum (s := Finset.univ)
     (f := fun j => if b (Sum.inl j) = c then a j else 0)
-    (fun j _ => by split_ifs <;> positivity)
+    (fun j _ => by
+      by_cases hj : b (Sum.inl j) = c <;> simp [hj, (ha j).le])
     (Finset.mem_univ i)
   simpa [sourceMass, hi] using this
 
@@ -162,7 +167,8 @@ theorem negative_markers_separate (a : S → ℝ) (B : ℝ)
       split_ifs <;> linarith
     linarith
   · fin_cases k
-    · rw [if_pos hs] at hm
+    · change b (Sum.inr 0) = c at hs
+      rw [if_pos hs] at hm
       linarith
     · exact hn1 hs
     · exact hn2 hs

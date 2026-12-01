@@ -1,6 +1,6 @@
 # Research and source review record
 
-Date: 2026-11-29. This is an AI-agent review record, not a human referee report or kernel certificate.
+Initial agent review on November 29, 2026. Pinned verification on November 30, 2026.
 
 ## Selection
 
@@ -23,11 +23,11 @@ Definitions use the actual finite models and do not assume a desired conclusion 
 The independent challenge copies the definitions, and its solution has identical target signatures.
 The static synchronization script enforces these copies; it does not establish type correctness.
 
-The exact computational checks are corroborating finite evidence. Lean elaboration, kernel proof
-checking, the axiom audit, Comparator, and NanoDa have not been run. The pinned Mathlib source was
-consulted for API names and signatures. Only the independent Challenge contains intended `sorry`
-placeholders; proof modules and Solution contain no `sorry`, `admit`, or custom `axiom` declarations.
-The allowed-axiom configuration is a future verification constraint, not a completed dependency audit.
+The exact computational checks are corroborating finite evidence. The project builds with pinned
+Lean and Mathlib. Comparator accepted all five targets in the Lean default and NanoDa kernels.
+The five substantive targets and their Solution counterparts use only `propext`,
+`Classical.choice`, and `Quot.sound`. The Challenge contains five deliberate placeholders.
+The proof modules and Solution contain zero admitted proofs.
 
 All PDF pages were rendered and inspected for clipping, overflow, missing glyphs and layout issues.
 The metadata validates against the included official `formalization.yaml` v0.4 schema. The archive
@@ -47,3 +47,6 @@ pre-assumed factorization certificate. Classical CTMC interpretation, total-prob
 and SUBSET SUM NP-completeness are explicit background. The reduction's positive-rate and
 arbitrary-closeness estimates are in the Lean source. Hardness concerns variable alphabet size;
 fixed 20-state hardness, power superiority, and same-data post-selection validity are not claimed.
+The exact conditional test applies to every fixed finite alphabet and an iid sequence pair.
+The twenty-state reference check verifies the structural classification. The exact sampling
+check enumerates a four-state, six-site example.

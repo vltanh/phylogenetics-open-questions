@@ -25,7 +25,7 @@ partition: either every block has zero perturbation sum or each block is contain
 A concrete three-marker encoding of SUBSET SUM then proves that finding a binary lumpable recoding
 is NP-complete for variable alphabet size, even arbitrarily close to equal input. The hardness does
 not concern the fixed twenty-state alphabet. We supply exact reference algorithms, computational
-checks, and an uncompiled Lean draft for the finite algebraic and conditional-probability statements.
+checks, and verified Lean proofs for the finite algebraic and conditional-probability statements.
 \end{abstract}
 
 \section{The question and the scope}
@@ -42,17 +42,17 @@ alphabet. For a matrix $M$ on $S$, write
  M(i,B_c)=\sum_{j:b(j)=c} M_{ij},\qquad B_c=b^{-1}(c).
 \]
 We call $M$ lumpable for $b$ when $M(i,B_c)=M(j,B_c)$ for every $c$ and every $i,j$ in the same
-block. This is the usual row-sum criterion for strong lumpability. The criterion itself is
-classical, as are its stochastic-process interpretation and the correspondence between generator
-lumpability and lumpability of every transition matrix in its semigroup \cite{GH26}. Our formal
-statements use this explicit finite matrix criterion.
+block. This is the classical row-sum criterion for strong lumpability \cite{GH26}.
+The generator and its full transition semigroup are linked by the same block-invariance
+criterion \cite[Eq.~(8)]{VR14}. Our formal statements use the explicit finite matrix criterion.
 
 The sampling theorem concerns the observable conditional transition matrix
 $P_{ij}=\Pr(Y=j\mid X=i)$ for an iid pair of aligned sequences. It does not assume reversibility.
 For a globally stationary, reversible, homogeneous tree model, this matrix is the transition
-matrix over the path between the two taxa, as in the original paper \cite{VR14}.
-The CTMC interpretation is background here; neither a process construction nor matrix-exponential
-functional calculus is claimed as a new formalized result.
+matrix over the path between the two taxa \cite{VR14}. The exact test can be applied to the
+same observed pair counts for amino acids. The specific fitted likelihood-ratio and parametric
+bootstrap procedures in the original paper are outside the formal statements, as is the CTMC
+interpretation of the pairwise transition matrix.
 
 \section{An exact test for any prescribed alphabet reduction}
 Let the aligned sites be $t=1,\ldots,L$. Condition on the original source sequence
@@ -206,8 +206,8 @@ have bit lengths polynomial in the input length. The standard restriction $0<B<A
 SUM NP-complete: the excluded boundary and out-of-range instances are decided immediately. A
 binary partition is a polynomial-size certificate and can be checked by exact rational row sums
 in $O(N^2)$ arithmetic operations. The classical NP-completeness of SUBSET SUM is background
-\cite{Karp72}; the Lean draft proves the concrete iff encoding and the matrix estimates, not a
-formal Turing-machine complexity theory.
+\cite{Karp72}. The Lean proofs cover the concrete reduction and matrix estimates. The
+complexity-class consequence uses polynomial encoding and verification in the preceding argument.
 
 There is no contradiction with efficient algorithms for the coarsest lumpable refinement of a
 given initial partition \cite{DHS03}. That problem has prescribed distinctions to respect. Here
@@ -230,7 +230,7 @@ can be expensive for large margins; no polynomial bound in sequence length is cl
 data, standard random-permutation methods may be used with their own exact Monte Carlo calibration
 \cite{HG18}; that sampling implementation is not supplied or newly proved here.
 
-The draft Lean files use the actual matrix \eqref{eq:Q}, finite state maps, finite site sequences,
+The Lean proofs use the actual matrix \eqref{eq:Q}, finite state maps, finite site sequences,
 products of cell probabilities, and explicit margin fibres. No definition includes the conclusion
 of a theorem as an assumption. The finite sample theorem is expressed as the normalized sum of
 the actual iid likelihood over the rejection event, so it is exactly the conditional probability
@@ -255,11 +255,9 @@ Rate and perturbation estimates & \texttt{rankOne\_rate\_matrix},
 \end{tabular}
 \end{center}
 
-OpenAI Codex generated this manuscript, the hand arguments, and the accompanying code.
-No person has reviewed them. The source draft has been reviewed by agents against the hand arguments and exact computations. It has
-\emph{not} been compiled or checked by Lean's kernel, and must not be described as a machine-verified
-proof. Palomar challenge statements and solution wrappers accompany it. The outstanding validation
-step is compilation and external review; the draft is not evidence of an accepted Palomar submission.
+OpenAI Codex generated the manuscript, arguments, and code. The pinned Lean project builds.
+Comparator verified all five registered targets in the Lean and NanoDa kernels. The axiom audit
+recorded only standard Lean axioms. Independent human review and external submission remain pending.
 
 Within the original authors' direction, the remaining substantive work is a power comparison
 against fitted reversible likelihood-ratio tests, scalable exact or calibrated Monte Carlo software,

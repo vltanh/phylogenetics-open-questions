@@ -4,10 +4,9 @@
 Vera-Ruiz et al. (2014) ask to extend nucleotide lumpability tests to amino acids
 ([original paper](https://doi.org/10.1186/1471-2105-15-S2-S8), Introduction, p. 2).
 
-**Status:** candidate mathematical results, agent-reviewed and checked by exact finite arithmetic.
-The Lean proof draft has **not been compiled or checked by Lean's kernel**. It contains no proof
-placeholders outside the intentionally unsolved Palomar challenge. No person has reviewed this
-AI-generated manuscript or proof, and no external Palomar submission has been made.
+The pinned Lean project builds and Comparator verified all five targets in the Lean and NanoDa
+kernels. The substantive library and Solution have zero admitted proofs. The manuscript and proof
+sources have received agent review and exact finite checks. See the [review record](docs/review.md).
 
 ## Results
 
@@ -28,9 +27,10 @@ AI-generated manuscript or proof, and no external Palomar submission has been ma
    size**, using classical SUBSET SUM NP-completeness. It does not assert hardness for fixed 20 states.
 
 The results are in [docs/paper.pdf](docs/paper.pdf), with [LaTeX source](docs/paper.tex).
-The original question's generalization has an exact finite-pair formulation here. Empirical power
-comparison with the fitted reversible likelihood-ratio test, efficient inference for large
-margins, and recoding selection using the same data remain open in this package.
+The exact conditional test generalizes the original row-sum testing problem to a prescribed
+recoding of any finite alphabet, including twenty amino acids. Extensions of the original
+reversible likelihood-ratio and parametric bootstrap procedures, scalable evaluation, and
+inference after recoding selection remain separate tasks.
 
 ## Why this question, and what was excluded
 
@@ -91,15 +91,15 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`:
 - `lean/palomar/Recoding/Solution.lean`: the identical five signatures, using the proof library;
 - `comparator.json`: the five targets and permitted standard axioms;
 - `formalization.yaml`: v0.4 provenance, scope, review and statement correspondence;
-- `lean/scripts/Audit.lean`: intended kernel axiom report after compilation;
+- `lean/scripts/Audit.lean`: axiom report for all five substantive targets;
 - `lean/scripts/sync_challenge_defs.py`: static definition/signature synchronization.
 
-The toolchain and Mathlib are pinned to `v4.37.0-rc1`. The files are prepared for review and
-submission, but compilation, comparator execution, and a kernel axiom audit remain to be run.
-The deliberate `sorry` terms occur only in the challenge. Source checks are not kernel verification.
+The toolchain and Mathlib are pinned to `v4.37.0-rc1`. The project builds with these pins.
+The axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`. The challenge
+contains the five deliberate placeholders. External submission remains pending.
 
 ## Archive and submission entry point
 
-See [SUBMISSION.md](SUBMISSION.md) for project paths, reproducible checks and optional kernel-validation commands.
+See [SUBMISSION.md](SUBMISSION.md) for project paths, reproducible checks and kernel-verification commands.
 The complete source package is [submission.zip](submission.zip), with SHA-256 manifests.
 The additional review record is [docs/review.md](docs/review.md).

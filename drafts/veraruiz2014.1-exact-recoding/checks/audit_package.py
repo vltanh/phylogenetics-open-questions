@@ -69,8 +69,7 @@ def audit(root):
     report = {'package': root.name, 'independent_targets': len(targets),
               'intentional_challenge_holes': holes, 'proof_files_scanned': scanned,
               'metadata_schema': 'v0.4', 'schema_validation': 'passed',
-              'source_placeholder_scan': 'passed', 'lean_compiled': False,
-              'kernel_or_comparator_run': False}
+              'source_placeholder_scan': 'passed', 'script_invokes_lean': False}
     print(json.dumps(report, indent=2))
 
 

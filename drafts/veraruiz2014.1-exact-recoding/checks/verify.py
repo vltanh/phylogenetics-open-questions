@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Exact rational reference algorithms and independent small-instance checks.
-No Lean invocation; all theorem claims remain source-audited drafts.
+This script checks exact finite examples and does not invoke Lean.
 """
 from collections import Counter, defaultdict
 from fractions import Fraction as F
@@ -214,7 +214,7 @@ def check_all():
         assert sum(w for w,p in weighted_outcomes if p <= threshold) <= threshold
     report['conditional_sequence_outcomes'] = len(weighted_outcomes)
     report['conditional_margin_fibres'] = len(fibres)
-    report['status'] = 'all exact rational checks passed; Lean was not compiled'
+    report['status'] = 'all exact rational checks passed'
     return report
 
 

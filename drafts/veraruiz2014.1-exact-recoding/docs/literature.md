@@ -4,7 +4,7 @@ Checked November 29, 2026. This records what was actually established, not a gua
 
 | Source | Relevance | Distinction / use |
 |---|---|---|
-| [Vera-Ruiz et al. 2014](https://doi.org/10.1186/1471-2105-15-S2-S8) | The introduction explicitly proposes generalization from nucleotides to amino acids. The tests section gives a Markov-chain chi-square test and a fitted reversible likelihood-ratio test. | Exact conditional finite-pair test follows the same row-sum null and works for all finite alphabets. We do not claim improved power over their likelihood-ratio test. |
+| [Vera-Ruiz et al. 2014](https://doi.org/10.1186/1471-2105-15-S2-S8) | The introduction explicitly proposes generalization from nucleotides to amino acids. The tests section gives a Markov-chain chi-square test and a fitted reversible likelihood-ratio test. | The paper’s equations (8) and (10) express the row-sum null. The exact conditional test of that null works for every finite alphabet with an iid sequence pair and a prescribed recoding. |
 | [Vera-Ruiz, Robinson and Jermiin 2022](https://doi.org/10.1093/sysbio/syab074) | Broadens evolutionary conditions, with DNA recoding the stated subject. | Does not establish the present rank-one all-partition classification or the positive-reversible binary-selection reduction. |
 | [Jernigan and Baran 2003](https://doi.org/10.1016/S0167-7152(03)00126-3) | General Markov-chain lumpability test; corrected degrees of freedom `(m−1)(n−m)`. | This formula and the row-sum criterion are prior work, not new theorems claimed here. |
 | [Hemerik and Goeman 2018](https://doi.org/10.1007/s11749-017-0571-1) | Exact randomization and random-permutation testing. | General randomization principle is prior work. This package proves its concrete finite recoding formulation and does not supply the Monte Carlo extension. |
@@ -25,7 +25,6 @@ same definitions in Lean. The conditional exact test is a proved application of 
 
 ## Remaining work
 
-- Compile the source draft and run the Comparator and axiom audit.
 - Independent human review and a broader specialist novelty check.
 - Evaluate power and scalable exact/calibrated Monte Carlo implementation for real amino-acid data.
 - Handle inferential validity when recoding groups are chosen on the same observed data.
