@@ -228,7 +228,10 @@ def internal_nodes(tree):
 
 def newick(tree, labels):
     if isinstance(tree, int):
-        return labels[tree]
+        label = labels[tree]
+        if not label or any(ch.isspace() or ch in "()[],:;_'" for ch in label):
+            return "'" + label.replace("'", "''") + "'"
+        return label
     return "(" + ",".join(newick(t, labels) for t in tree) + ")"
 
 

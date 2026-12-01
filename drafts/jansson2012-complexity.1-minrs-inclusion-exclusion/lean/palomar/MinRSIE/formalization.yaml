@@ -4,7 +4,7 @@ version: "v0.4"
 project:
   name: "An inclusion-exclusion improvement for minimally resolved phylogenetic supertrees"
   description: >-
-    A source-reviewed, uncompiled Lean proof draft for the finite weighted-partition
+    A verified Lean formalization of the finite weighted-partition
     calculation underlying an O*((1+sqrt(2))^n) exact MinRS algorithm. The signed
     integer polynomial is proved to count covering tuples, and its low-degree
     coefficients count exact partitions with a specified nonnegative cost.
@@ -64,13 +64,13 @@ related_formalizations: []
 
 status:
   scope: >-
-    Every numbered finite-algebra result in the paper has an explicit proof draft
+    Every numbered finite-algebra result in the paper has a Lean proof
     and statement map. The actual polynomial identity, coefficient cardinality,
     finite feasible-cost set equality, witness split, and exact exponential sum
     are represented concretely. Raw-tree equivalence is cited background;
     interpreter semantics, integer-operation implementation, and asymptotic
-    machine running time are not separately formalized. No Lean compilation,
-    Comparator, NanoDa, or executed axiom audit is claimed.
+    machine running time are outside the formal scope. The pinned Lean build, source
+    and Solution axiom audits, and sandboxed Comparator with NanoDa passed.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -83,7 +83,8 @@ automation:
       tool_setup: >-
         One agent developed the MinRS application, polynomial proof, Lean draft,
         exact implementation, and manuscript; the parent agent independently
-        reviewed the algebra, work bound, and source interfaces. No compiler was run.
+        reviewed the algebra, work bound, and source interfaces. An integration agent
+        repaired elaboration and ran the build, axiom audits, and Comparator.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -91,11 +92,8 @@ automation:
       prompting_notes: "Investigate longstanding combinatorics questions, strengthen results, and prepare one question per PR with paper, matching Lean draft, and Palomar files."
   spend_usd: "not tracked"
   notes: >-
-    The maintainer directed the work. All mathematical and implementation checks
-    described as passed are exact Python or source-structure checks. Listed axioms
-    are the standard permitted/expected axioms; their transitive dependencies
-    still require the supplied kernel audit. No person has reviewed the proof
-    line by line, and no submission has been made.
+    The maintainer directed the work. The checks include exact Python enumeration,
+    source structure, the pinned build, both axiom audits, and Comparator with NanoDa.
 
 fidelity:
   divergences: >-
@@ -103,29 +101,28 @@ fidelity:
     and proof arguments in paper and Lean. The adopted component-partition model
     is linked to raw trees through cited published results rather than a newly
     formalized raw-tree library. Runtime implementation analysis is prose; the
-    exact finite exponential-work inequality is formalized. This is an
-    uncompiled proof draft, not a verified executable.
+    exact finite exponential-work inequality is checked in Lean.
 
 review:
-  status: "source-reviewed-uncompiled"
+  status: "agent-reviewed"
   reviewers: ["OpenAI Codex agent team; no human specialist review"]
   notes: >-
     Exact raw-tree enumeration and generic polynomial checks passed. Definitions
     and all nine Challenge/Solution signatures agree byte for byte after
-    whitespace normalization of signatures. Kernel compilation, comparator
-    validation, specialist review, and comprehensive novelty checking remain pending.
+    whitespace normalization of signatures. The pinned build, axiom audits, and
+    sandboxed Comparator with NanoDa passed.
 
 alignment:
   namespace: "MinRSIEChallenge"
   statements:
-    - {source: "Lemma 1", lean: "MinRSIEChallenge.degree_rigidity", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
-    - {source: "Theorem 2", lean: "MinRSIEChallenge.signedPolynomial_eq_covers", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
-    - {source: "Theorem 3, cardinality", lean: "MinRSIEChallenge.coefficient_eq_count", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
-    - {source: "Theorem 3, positivity", lean: "MinRSIEChallenge.coefficient_pos_iff", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
-    - {source: "Corollary 4", lean: "MinRSIEChallenge.algebraicCosts_eq_feasibleCosts", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
-    - {source: "Proposition 5", lean: "MinRSIEChallenge.witness_split_iff", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
-    - {source: "Theorem 6(1)", lean: "MinRSIEChallenge.component_card_bound", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
-    - {source: "Theorem 6(2)", lean: "MinRSIEChallenge.componentWork_bound", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
-    - {source: "Proper full-child boundary", lean: "MinRSIEChallenge.permittedBlocks_full_iff", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+    - {source: "Lemma 1", lean: "MinRSIEChallenge.degree_rigidity", module: "MinRSIE.Solution", status: "proved"}
+    - {source: "Theorem 2", lean: "MinRSIEChallenge.signedPolynomial_eq_covers", module: "MinRSIE.Solution", status: "proved"}
+    - {source: "Theorem 3, cardinality", lean: "MinRSIEChallenge.coefficient_eq_count", module: "MinRSIE.Solution", status: "proved"}
+    - {source: "Theorem 3, positivity", lean: "MinRSIEChallenge.coefficient_pos_iff", module: "MinRSIE.Solution", status: "proved"}
+    - {source: "Corollary 4", lean: "MinRSIEChallenge.algebraicCosts_eq_feasibleCosts", module: "MinRSIE.Solution", status: "proved"}
+    - {source: "Proposition 5", lean: "MinRSIEChallenge.witness_split_iff", module: "MinRSIE.Solution", status: "proved"}
+    - {source: "Theorem 6(1)", lean: "MinRSIEChallenge.component_card_bound", module: "MinRSIE.Solution", status: "proved"}
+    - {source: "Theorem 6(2)", lean: "MinRSIEChallenge.componentWork_bound", module: "MinRSIE.Solution", status: "proved"}
+    - {source: "Proper full-child boundary", lean: "MinRSIEChallenge.permittedBlocks_full_iff", module: "MinRSIE.Solution", status: "proved"}
 
 acknowledgements: "Lean, Mathlib, and the authors of the cited combinatorial and algebraic algorithms."

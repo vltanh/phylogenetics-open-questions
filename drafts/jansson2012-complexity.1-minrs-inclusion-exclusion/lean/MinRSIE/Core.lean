@@ -4,7 +4,6 @@ import MinRSIE.Defs
 The finite algebraic core. The proof does not assume an optimization oracle or
 the correctness of inclusion-exclusion; it applies Mathlib's proved finite
 inclusion-exclusion theorem and expands the actual polynomial product.
-This is a source-reviewed draft: compilation has deliberately not been run.
 -/
 
 open scoped BigOperators
@@ -30,7 +29,7 @@ theorem totalSize_eq_sum_multiplicity (p : Plan c r) :
 theorem covers_iff_multiplicity_pos (p : Plan c r) :
     Covers p ↔ ∀ x : Fin c, 0 < multiplicity p x := by
   classical
-  simp [Covers, multiplicity, Finset.card_pos]
+  simp [Covers, multiplicity, Finset.card_pos, Finset.Nonempty]
 
 theorem partition_covers {p : Plan c r} (h : ExactPartition p) : Covers p := by
   apply (covers_iff_multiplicity_pos p).2
@@ -53,6 +52,7 @@ theorem partition_iff_cover_and_size (p : Plan c r) :
   · intro h
     refine ⟨partition_covers h, ?_⟩
     rw [totalSize_eq_sum_multiplicity]
+    simp only [ExactPartition] at h
     simp [h]
   · rintro ⟨hc, hs⟩ x
     have hpos := (covers_iff_multiplicity_pos p).1 hc
@@ -133,13 +133,10 @@ theorem prod_factors_eq_restricted (N : ℕ) (F : Families c r)
   rw [Fintype.prod_sum]
   apply Finset.sum_congr rfl
   intro p _
-  rw [Fintype.prod_ite_zero, prod_monomials, mem_missing_inter]
-  simp only [forall_and]
-  change (if Allowed F p ∧ (∀ i, Disjoint (p i) Y) then
-      (Polynomial.X : Polynomial ℤ) ^ encodedDegree N w p else 0) =
-    if (∀ i, Disjoint (p i) Y) then planMonomial N F w p else 0
-  by_cases ha : Allowed F p <;> by_cases hd : ∀ i, Disjoint (p i) Y <;>
-    simp [planMonomial, ha, hd]
+  rw [Fintype.prod_ite_zero, prod_monomials]
+  simp only [mem_missing_inter, forall_and]
+  by_cases ha : ∀ i, p i ∈ F i <;> by_cases hd : ∀ i, Disjoint (p i) Y <;>
+    simp [planMonomial, Allowed, ha, hd]
 
 /-- Paper Theorem 2: the signed polynomial counts allowed full covers. -/
 theorem signedPolynomial_eq_covers (N : ℕ) (F : Families c r)
@@ -156,7 +153,7 @@ theorem signedPolynomial_eq_covers (N : ℕ) (F : Families c r)
   rw [← h, sum_restrict]
   apply Finset.sum_congr rfl
   intro p _
-  rw [mem_cover_inter]
+  simp only [mem_cover_inter]
   by_cases hc : Covers p <;> by_cases ha : Allowed F p <;>
     simp [hc, ha, planMonomial]
 
@@ -190,7 +187,7 @@ theorem coefficient_pos_iff (N q : ℕ) (F : Families c r)
       ∃ p : Plan c r, Good F w q p := by
   rw [coefficient_eq_count N q F w hq]
   norm_cast
-  simp [Finset.card_pos]
+  simp [Finset.card_pos, Finset.Nonempty]
 
 /-- Paper Corollary 4: scanning the polynomial and scanning partitions agree. -/
 theorem algebraicCosts_eq_feasibleCosts (N : ℕ) (F : Families c r)
@@ -209,17 +206,19 @@ theorem allowed_refine_iff (F : Families c r) (p : Plan c r)
   classical
   constructor
   · intro h
-    refine ⟨?_, ?_⟩
-    · intro i
-      by_cases hi : i = j
-      · subst i
-        exact (Finset.mem_filter.1 (by simpa [refine] using h j)).1
-      · simpa [refine, hi] using h i
-    · exact (Finset.mem_filter.1 (by simpa [refine] using h j)).2
+    have hj : p j ∈ F j ∧ decide (x ∈ p j) = present := by
+      simpa [refine] using h j
+    obtain ⟨hj, hpres⟩ := hj
+    refine ⟨?_, hpres⟩
+    intro i
+    by_cases hi : i = j
+    · subst i
+      exact hj
+    · simpa [refine, hi] using h i
   · rintro ⟨h, hx⟩ i
     by_cases hi : i = j
     · subst i
-      simpa [refine] using Finset.mem_filter.2 ⟨h j, hx⟩
+      simpa [refine] using And.intro (h j) hx
     · simpa [refine, hi] using h i
 
 /-- Paper Proposition 5: an exact membership decision preserves a feasible branch. -/

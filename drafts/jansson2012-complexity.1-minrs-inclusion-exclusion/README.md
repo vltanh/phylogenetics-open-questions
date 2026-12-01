@@ -88,15 +88,14 @@ constant-factor performance, so no practical speedup is claimed.
 
 ## Verification and Palomar status
 
-**Source-reviewed, uncompiled Lean draft.** Lean compilation, the axiom audit,
-Comparator, and NanoDa have not been run. The implementation and Solution
-contain no `sorry`, `admit`, or new axioms. Nine placeholders occur deliberately
-in the independent Challenge. All nine Challenge/Solution signatures and shared
-definitions are checked for exact source agreement.
+**The pinned Lean build and sandboxed Comparator verified all nine original targets.**
+NanoDa and Lean’s default kernel accepted the targets. The source and Solution
+axiom audits found only `propext`, `Classical.choice`, and `Quot.sound`. The
+independent Challenge contains nine intentional placeholders.
 
 Lean is pinned to `v4.37.0-rc1`; Mathlib is locked by the copied dependency
-manifest to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The following are the
-remaining machine checks, not commands already claimed to have succeeded:
+manifest to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Reproduce the verified
+build and checks with these commands.
 
 ```sh
 cd lean
@@ -107,9 +106,8 @@ lake env lake comparator --config=palomar/MinRSIE/comparator.json
 ```
 
 The archive includes the manuscript, license, project and dependency files,
-Challenge/Solution, metadata, reproducible checks, and a hash manifest. It is
-prepared for submission, not submitted or accepted. Its entry project path is
-`lean`. The metadata describes the uncompiled state explicitly.
+Challenge/Solution, metadata, reproducible checks, and a hash manifest. The Lean
+project is at `lean`.
 
 ## References and attribution
 

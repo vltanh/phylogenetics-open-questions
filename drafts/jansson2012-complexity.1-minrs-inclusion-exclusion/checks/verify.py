@@ -156,7 +156,7 @@ def main():
               "independently_enumerated_rooted_tree_counts": tree_counts,
               "bryant_example": {"printed_2018_recurrence": printed,
                                  "corrected_ie_algorithm": corrected},
-              "lean_compilation": "not run; source-reviewed draft"}
+              "script_invokes_lean": False}
     out = Path(__file__).with_name("results.json")
     out.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

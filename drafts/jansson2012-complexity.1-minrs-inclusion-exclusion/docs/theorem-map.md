@@ -37,6 +37,7 @@ reference program is independently checked against raw rooted trees.
 
 ## Verification status
 
-No Lean compilation, axiom-audit execution, Comparator run, or NanoDa run was
-performed. This is a source-reviewed proof draft with no implementation holes,
-not a kernel-verified formalization. Metadata and archive retain this status.
+The pinned build and sandboxed Comparator with NanoDa verified all nine original
+targets. The source and Solution axiom audits found only `propext`,
+`Classical.choice`, and `Quot.sound`. The archived PR matches all 29 changed
+files of its Git head byte for byte.

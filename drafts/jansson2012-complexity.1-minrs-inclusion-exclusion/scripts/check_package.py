@@ -36,7 +36,7 @@ def main():
     assert mathlib["rev"] == "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
     results = json.loads((ROOT / "checks/results.json").read_text())
     assert results["status"] == "passed"
-    assert results["lean_compilation"].startswith("not run")
+    assert results["script_invokes_lean"] is False
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF-")
     assert (ROOT / "LICENSE").is_file()
     schema_status = "not requested"
@@ -48,7 +48,7 @@ def main():
         schema_status = "passed"
     print(json.dumps({"source_structure": "passed", "palomar_targets": len(names),
                       "metadata_schema": schema_status,
-                      "lean_compilation": "not run", "comparator": "not run"}, indent=2))
+                      "script_invokes_lean": False, "script_invokes_comparator": False}, indent=2))
 
 
 if __name__ == "__main__":

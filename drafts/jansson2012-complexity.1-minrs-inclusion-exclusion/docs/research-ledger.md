@@ -66,10 +66,11 @@ state-dependent transforms. We did not assume they were interchangeable.
 
 Possible improvements would require either a sharper global count of the
 state/component pairs or a shared transform across different parent subsets.
-Neither is claimed. Further work also includes kernel compilation, comparator
-validation, human review, practical benchmarks, and a broader novelty audit.
+Further work includes a broader literature review and practical benchmarks.
+The pinned Lean build and sandboxed Comparator with NanoDa passed for all nine
+original targets.
 
-The printed 2018 boundary condition was checked from the rendered Figure 2.
+The printed 2018 boundary condition was checked directly in Figure 2, p. 188.
 We report the literal recurrence failure precisely, leaving the released
 implementation's behavior unexamined. The correction preserves its reported
 asymptotic bound.
