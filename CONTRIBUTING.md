@@ -184,7 +184,15 @@ No generic Draft/Verified label is assigned to the contribution. Its claim remai
 
 The primary question has one stable ID. Keep question status (Open, Partial, Claimed, Solved) separate from individual coverage and evidence. A complete unpublished answer supports Claimed; a partial result supports Partial if no stronger answer exists; Solved requires a checked published resolution. Statement-only and audit contributions do not settle the question by themselves. Do not downgrade valid earlier evidence because a new claim is narrower. For a retraction, recompute status from remaining valid evidence.
 
-After migration, the answer index is generated from claim manifests and the contributor register. Catalogue entries and generated question pages link stable claim IDs. Run the index/validation commands in the repository and review the scoped diff; do not manually invent index or verification entries. See [MIGRATION.md](MIGRATION.md) for activation of the new index.
+After migration, the answer index is generated from claim manifests and the contributor register. Catalogue entries and generated question pages link stable claim IDs. Run the index/validation commands in the repository and review the scoped diff; do not manually invent index or verification entries. Once the migration activates `answers/`, run:
+
+```sh
+python3 tools/scripts/index_claims.py
+python3 tools/scripts/index_claims.py --check
+python3 tools/checks/test_index_claims.py
+```
+
+The validator checks the manifest structure, contributor and question IDs, scope, evidence fields and generated index; it does not verify mathematical correctness, authorship consent or copyright ownership. Until the migration is activated it deliberately refuses to replace the legacy index with an empty one. See [MIGRATION.md](MIGRATION.md) for the migration sequence.
 
 Fork if needed, branch from main and submit one focused PR using the [template](.github/pull_request_template.md). Include the exact question and claim IDs, scope, novelty, paper/Lean mapping, evidence, limitations, named authors/claimants, roles, AI disclosure and rights/consent confirmation. Use existing labels `Claimed`, `Partial`, `Literature` when appropriate; never use a complete-answer label for a mere formal statement.
 
