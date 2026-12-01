@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A linear-factor approximation for minimum quartet inconsistency}
+\author{}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+On a complete unweighted quartet input with $n$ taxa, we give a deterministic polynomial-time algorithm with at most $n$ times the minimum number of disagreements. For each fixed $c>0$, a choice of constants gives factor $cn$ for all sufficiently large $n$. The proof first reduces the quartet objective to complete rooted triplet systems and then reduces the leading constant of a linear rooted approximation by enumerating a fixed-size reference subtree and correcting a bounded number of attachment predictions. Its polynomial degree is too large for routine implementation. A constant-factor guarantee remains open.
+\end{abstract}
+
+\section{The objective}
+Gramm and Niedermeier \cite{GN} ask for an approximation of minimum quartet inconsistency within $n$, or even within a constant. There is exactly one resolved unrooted topology on each four-element subset of the input taxa. The output is an unrooted binary tree on the same labels, minimizing the number of four-subsets on which it disagrees with the input. The complementary maximization PTAS \cite{JKL} alone gives an additive error. Della Vedova et al.\ \cite{DV} obtained a cleaning guarantee depending on the optimum and conjectured a linear bound for a different pair-merging algorithm. Wu, You and Lin \cite{WYL} solve instances with at most $cn$ errors exactly for fixed $c$ by using anchors. Lin \cite{Lin} uses anchors in a later subexponential exact algorithm. Here all approximation algorithms are polynomial in the full input size.
+
+\begin{theorem}\label{th:transfer}
+Suppose complete rooted triplets on $m=n-1$ labels have a polynomial algorithm of factor $f(m)\ge1$. Complete quartet inconsistency on $n\ge4$ labels has factor
+\[
+  1+\frac{4(n-3)}n\bigl(1+f(n-1)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Choose each taxon $a$ in turn as permanent outgroup. The quartet on $a,x,y,z$ dictates the rooted triple on $x,y,z$. Reattach $a$ to each rooted output and score the resulting tree against every quartet; return the lowest score. Fix an optimal tree $T^*$ of global cost $k$. Denote the number of its errors containing $a$ by $e_a$. Each error has four anchors, hence $\sum_a e_a=4k$ \cite[Lemma 2.2]{WYL}. For this anchor the rooted candidate has at most $f(n-1)e_a$ input errors. By the triangle inequality it differs from $T^*$ in at most $(1+f(n-1))e_a$ anchored triplets.
+
+On four other leaves, identical rooted triples imply identical rooted restriction and hence identical unrooted quartet. For example, a cherry of their four-leaf rooted tree is a pair $x,y$ whose other two leaves both induce $xy\mid z$. Such a pair determines the unrooted split. Every unanchored quartet disagreement therefore contains an anchored triple disagreement. Each discrepant triple lies in $n-4$ unanchored four-sets and gives one anchored quartet, so the two full trees disagree on at most $(n-3)(1+f(n-1))e_a$ four-sets. Add $k$ for input errors and use a minimum-error anchor.
+\end{proof}
+The weighted Min-Cut-Split algorithm on $s$ labels gives factor $\max(1,s-2)$ \cite{BGJ}. By itself Theorem~\ref{th:transfer} thus proves an $O(n)$ bound. We reduce its coefficient to answer the literal question.
+
+\section{Fixing a reference subtree}
+A rooted tree displays $xy\mid z$ when the least common ancestor of $x,y$ is a strict descendant of the least common ancestor of all three. Let $T^*$ be a binary tree on $m$ leaves minimizing its disagreements with a complete unweighted rooted input. Take a subset $A$ of $b\ge2$ leaves as anchors. The binary restriction $B=T^*|_A$ is the backbone. Count its stem above the root as an extra edge, so there are $2b-1$ locations. Attaching a new leaf to one such edge gives each distinct rooted one-leaf extension of $B$ exactly once. The full set of triples of that new leaf with two anchors identifies the true edge: the old triples already agree, and all rooted triples determine a binary tree. Equivalently the clade of anchor descendants below the new junction and its position among the nested anchor clades distinguish the edges. Enumerate $B$ rather than trusting the reported triples on $A$.
+
+\begin{lemma}\label{lem:sample}
+If $m\ge2b$ and $T^*$ has $g$ errors, some choice of $A$ has both properties:
+each backbone edge receives at most $4\lceil m/b\rceil$ other leaves, and the locations inferred from all triplets with two anchors are wrong for at most $12b^2 g/m^2$ leaves. Use any default edge when no extension fits.
+\end{lemma}
+\begin{proof}
+Choose a planar embedding of $T^*$ and partition its depth-first leaf order into $b$ consecutive blocks of sizes $\lfloor m/b\rfloor,\lceil m/b\rceil$. Pick one leaf uniformly and independently among the first $\lfloor m/b\rfloor$ positions in each block. Every anchor-free interval meets at most two adjacent blocks, so its length is at most $2\lceil m/b\rceil$. On an edge, the highest original vertex whose anchor descendants equal the edge's lower anchor clade has a descendant interval $I$. At the bottom, the first vertex where these anchors branch (or the anchor leaf itself) has an interval $J\subseteq I$. Exactly the nonanchor leaves in $I\setminus J$ attach on the edge. For the stem, $I$ is the whole leaf order. Thus at most two anchor-free intervals occur, for every sample.
+
+If a leaf $x$ other than the anchors has only correct triples with two anchors, their unique matching extension is its true location. Charge each wrong assignment to an erroneous triple with two sampled leaves. For a given pair the probability that both are sampled is zero in one block, and at most $1/\lfloor m/b\rfloor^2\le4b^2/m^2$ in different blocks. A triple has three candidate pairs. The expected number of misassigned leaves is at most $12b^2g/m^2$ (even counting witnesses repeatedly). Some sample attains at most the mean and every sample meets the size guarantee. The algorithm may enumerate all $b$-subsets without knowing the leaf order.
+\end{proof}
+
+\begin{lemma}\label{lem:local}
+Fix a rooted binary backbone and an arbitrary partition of all remaining labels into sets $G_e$ assigned to its edges, including the stem. All compatible refinements are obtained by installing, independently on each edge $e$, a rooted binary tree on $G_e\cup\{*_e\}$, replacing the marker by the subtree below the edge. For any weighted multiset of requested rooted triplets the total cost decomposes as a fixed nonnegative loss plus one weighted rooted triplet objective per edge.
+\end{lemma}
+\begin{proof}
+Along each edge cut out the subtree below its bottom endpoint, replacing that attachment by a single marked leaf. Conversely substitution from the leaves upward recovers the full tree. A tree on the marker alone leaves an empty group unchanged.
+
+A triple with three group leaves on one edge is read inside that edge's tree. If exactly two leaves $x,y$ are in $G_e$, consider its third leaf $z$. When $z$ lies below $e$ (an anchor below it, or a member of a strictly descendant edge), replace $z$ by $*_e$ and read a local triple. This includes the case in which $x,y$ attach at different points along the same path. Otherwise $xy\mid z$ is forced since $x,y$ descend from the upper attachment and $z$ is outside it. Finally, when no edge has two group leaves, on each occupied edge the restriction to its one named leaf and the subtree below has only one possible shape: it is that leaf paired with the lower subtree if the latter is nonempty. Suppress empty and unary branches. This determines the restriction from $B$ and the locations alone, also when some or all queried labels are anchors. Thus each query is fixed or contributes exactly one local weighted request. Contradictory requests on one local triple are retained with their individual weights.
+\end{proof}
+
+For completeness, Min-Cut-Split constructs a graph on a current set of $s$ labels, putting the weight of each preferred triplet $xy\mid z$ on edge $xy$. Make a global minimum cut; recurse on triples entirely within each side. Each crossing preferred pair forces exactly its weight in loss. The top split of the comparison tree restricted to the current set is a cut whose crossing preferred pairs are among its errors. Thus every recursive cut costs at most the weight of comparator errors entirely inside the current set. A given erroneous triple is charged only on its chain of containing subproblems of size at least three, of which there are at most $s-2$. Summing proves the weighted guarantee. This also handles repeated conflicting requests and zero capacities.
+
+\begin{theorem}\label{th:root}
+Complete unweighted rooted triplets on $m$ leaves have a deterministic polynomial approximation with factor $\max(1,m/6)$. More generally for each fixed $\epsilon>0$ there is a deterministic polynomial algorithm with factor $\max(1,\epsilon m)$.
+\end{theorem}
+\begin{proof}
+First take $b=64$. For $m<2b$ enumerate all rooted binary trees; this is bounded work for fixed $b$. For larger instances include an arbitrary tree among the candidates. If $g\ge m^2$ this candidate costs at most $\binom m3\le(m/6)g$. Otherwise enumerate every backbone set, topology, and the locations of all other leaves predicted by their triples with two anchors. For each such prediction enumerate every correction of at most $12b^2$ leaves, assigning each corrected leaf any of the $2b-1$ locations. Discard assignments with a group exceeding $4\lceil m/b\rceil$. By Lemma~\ref{lem:sample} one retained assignment agrees with $T^*$ on every location. Apply weighted Min-Cut-Split on each group with its marker. Each has at most $m/8+1$ labels since $4\lceil m/b\rceil\le 8m/b=m/8$. Lemma~\ref{lem:local} bounds the cost of their assembly by $(m/8)g$: the fixed loss is nonnegative and the candidate comparator is obtained by restricting $T^*$ on each edge. Return the tree of least full-input loss.
+
+For arbitrary fixed $\epsilon$ take $b\ge\max(2,8/\epsilon)$ and $C=\max(1,1/(6\epsilon))$. An arbitrary tree suffices when $g\ge C m^2$. In the complementary case enumerate at most $\lceil 12 b^2 C\rceil$ corrections. Now $4\lceil m/b\rceil\le\epsilon m$. The algorithm does not require $g$. Its search uses $O(m^{b+\lceil12b^2 C\rceil})$ choices, times a factor depending only on $b,C$ and polynomial work for prediction, min-cut and full scoring. Exhaustive search at $m<2b$ is also bounded by a function of those constants.
+\end{proof}
+
+\begin{theorem}\label{th:main}
+Complete unweighted minimum quartet inconsistency has a deterministic polynomial-time $n$-approximation. For every fixed $c>0$ it has a deterministic polynomial-time $cn$-approximation for all sufficiently large $n$.
+\end{theorem}
+\begin{proof}
+Use Theorems~\ref{th:transfer} and~\ref{th:root}. For $n\ge7$ the ratio is at most
+$1+4(n-3)(n+5)/(6n)\le n$, as $n^2-7n+30>0$. For $4\le n<7$ solve the finite cases exactly; fewer than four labels have no quartet cost. More generally take $\epsilon=c/8$ and sufficiently large $n$, so that $1+4(1+\epsilon(n-1))\le cn$. Small cases can be solved exactly. The stronger direction asking for a constant independent of $n$ remains unresolved.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{GN} J. Gramm and R. Niedermeier. Minimum quartet inconsistency is fixed parameter tractable. CPM 2001, 241--256. \href{https://doi.org/10.1007/3-540-48194-x_23}{DOI}.
+\bibitem{JKL} T. Jiang, P. Kearney and M. Li. A polynomial time approximation scheme for inferring evolutionary trees from quartet topologies and its application. SIAM J. Comput. 30 (2000/2001), 1942--1961. \href{https://doi.org/10.1137/S0097539799361683}{DOI}.
+\bibitem{DV} G. Della Vedova, T. Jiang, J. Li and J. Wen. Approximating minimum quartet inconsistency (abstract). SODA 2002, 894--895. \href{https://doi.org/10.1145/545381.545497}{DOI}.
+\bibitem{WYL} G. Wu, J.-H. You and G. Lin. A polynomial time algorithm for the minimum quartet inconsistency problem with $O(n)$ quartet errors. Information Processing Letters 100 (2006), 167--171. \href{https://doi.org/10.1016/j.ipl.2006.05.013}{DOI}.
+\bibitem{BGJ} J. Byrka, S. Guillemot and J. Jansson. New results on optimizing rooted triplets consistency. Discrete Applied Mathematics 158 (2010), 1136--1147. \href{https://doi.org/10.1016/j.dam.2010.03.004}{DOI}.
+\bibitem{Lin} C.-C. Lin. A logarithm-free subexponential algorithm for minimum quartet inconsistency. \href{https://arxiv.org/abs/2611.01569}{arXiv:2611.01569}, 2026.
+\end{thebibliography}\end{document}
