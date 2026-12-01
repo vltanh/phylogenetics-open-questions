@@ -1,4 +1,11 @@
-import Mathlib
+import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 namespace PaparaErasureChallenge
 
@@ -85,7 +92,7 @@ def fullLikelihood (pA pC nullA nullC : ℝ) (t : Trace) : ℝ :=
 /-- A JC pruning message is `(weight(A), weight(C))`; G,T have the C weight. -/
 abbrev Message := ℝ × ℝ
 
-def jcStep (x : ℝ) (v : Message) : Message :=
+noncomputable def jcStep (x : ℝ) (v : Message) : Message :=
   (((1 + 3*x) * v.1 + 3*(1-x) * v.2) / 4,
    ((1-x) * v.1 + (3+x) * v.2) / 4)
 
@@ -96,15 +103,15 @@ inductive JCExpr where
   | edge (x : ℝ) (nonneg : 0 ≤ x) (atMostOne : x ≤ 1) (child : JCExpr)
   | join (left right : JCExpr)
 
-def message : JCExpr → Message
+noncomputable def message : JCExpr → Message
   | .leaf => (1, 0)
   | .edge x _ _ child => jcStep x (message child)
   | .join left right => joinMsg (message left) (message right)
 
 def MessageValid (v : Message) : Prop := 0 < v.1 ∧ 0 ≤ v.2 ∧ v.2 ≤ v.1
 
-def probA (v : Message) : ℝ := v.1 / (v.1 + 3*v.2)
-def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
+noncomputable def probA (v : Message) : ℝ := v.1 / (v.1 + 3*v.2)
+noncomputable def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
 
 
  theorem count_query (base : Bool) (t : Trace) :
@@ -172,7 +179,7 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
     goodCapacity q m ≤ countBase true q ∧ goodCapacity q m ≤ m ∧
     badCapacity q m ≤ countBase false q ∧
     goodCapacity q m + badCapacity q m = min (countBase true q + countBase false q) m := by
-  unfold goodCapacity badCapacity
+  simp only [goodCapacity, badCapacity]
   omega
 
  theorem erased_valid (q : Word) (m : ℕ) : Valid q m (erasedTrace q m) := by
@@ -228,10 +235,10 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
 
 /-- Exact excess above the all-mismatch-erasing witness. -/
  theorem erase_excess {q : Word} {m : ℕ} {t : Trace}
-    (ht : Valid q m t) (δ λ : ℝ) :
-    cost δ λ t - cost δ λ (erasedTrace q m) =
-      λ * ((goodCapacity q m : ℝ) - kept true t) +
-      (δ - λ) * kept false t + gapCharge t := by
+    (ht : Valid q m t) (δ «λ» : ℝ) :
+    cost δ «λ» t - cost δ «λ» (erasedTrace q m) =
+      «λ» * ((goodCapacity q m : ℝ) - kept true t) +
+      (δ - «λ») * kept false t + gapCharge t := by
   rcases valid_bounds ht with ⟨_,_,ha,hb⟩
   have he := erased_valid q m
   rcases valid_bounds he with ⟨_,_,hea,heb⟩
@@ -243,14 +250,14 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
   rw [hka] at hea'
   rw [hkb] at heb'
   simp only [cost, Nat.cast_add, hka, hkb, hg, Nat.cast_zero]
-  linear_combination λ * hea' + λ * heb' - λ * ha' - λ * hb'
+  linear_combination «λ» * hea' + «λ» * heb' - «λ» * ha' - «λ» * hb'
 
 /-- Exact excess when mismatches are cheaper than discarding them. -/
  theorem full_excess {q : Word} {m : ℕ} {t : Trace}
-    (ht : Valid q m t) (δ λ : ℝ) :
-    cost δ λ t - cost δ λ (fullTrace q m) =
+    (ht : Valid q m t) (δ «λ» : ℝ) :
+    cost δ «λ» t - cost δ «λ» (fullTrace q m) =
       δ * ((goodCapacity q m : ℝ) - kept true t) +
-      (λ - δ) * ((goodCapacity q m : ℝ) + badCapacity q m -
+      («λ» - δ) * ((goodCapacity q m : ℝ) + badCapacity q m -
         (kept true t + kept false t)) + gapCharge t := by
   rcases valid_bounds ht with ⟨_,_,ha,hb⟩
   rcases valid_bounds (full_valid q m) with ⟨_,_,hfa,hfb⟩
@@ -262,49 +269,49 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
   rw [hka] at hfa'
   rw [hkb] at hfb'
   simp only [cost, Nat.cast_add, hka, hkb, hg, Nat.cast_zero]
-  linear_combination λ * hfa' + λ * hfb' - λ * ha' - λ * hb'
+  linear_combination «λ» * hfa' + «λ» * hfb' - «λ» * ha' - «λ» * hb'
 
- theorem erased_optimal {q : Word} {m : ℕ} {δ λ : ℝ}
-    (hλ : 0 ≤ λ) (hδ : λ ≤ δ) : PrimaryOptimal q m δ λ (erasedTrace q m) := by
+ theorem erased_optimal {q : Word} {m : ℕ} {δ «λ» : ℝ}
+    («hλ» : 0 ≤ «λ») (hδ : «λ» ≤ δ) : PrimaryOptimal q m δ «λ» (erasedTrace q m) := by
   refine ⟨erased_valid q m, ?_⟩
   intro t ht
   have hk : (kept true t : ℝ) ≤ goodCapacity q m := by exact_mod_cast (valid_bounds ht).1
-  have h1 := mul_nonneg hλ (sub_nonneg.mpr hk)
+  have h1 := mul_nonneg «hλ» (sub_nonneg.mpr hk)
   have h2 := mul_nonneg (sub_nonneg.mpr hδ) (Nat.cast_nonneg (kept false t))
   have hg : (0 : ℝ) ≤ gapCharge t := Nat.cast_nonneg _
-  have he := erase_excess ht δ λ
+  have he := erase_excess ht δ «λ»
   linarith
 
- theorem full_optimal {q : Word} {m : ℕ} {δ λ : ℝ}
-    (hδ : 0 ≤ δ) (hλ : δ ≤ λ) : PrimaryOptimal q m δ λ (fullTrace q m) := by
+ theorem full_optimal {q : Word} {m : ℕ} {δ «λ» : ℝ}
+    (hδ : 0 ≤ δ) («hλ» : δ ≤ «λ») : PrimaryOptimal q m δ «λ» (fullTrace q m) := by
   refine ⟨full_valid q m, ?_⟩
   intro t ht
   have hk : (kept true t : ℝ) ≤ goodCapacity q m := by exact_mod_cast (valid_bounds ht).1
   have hsum : (kept true t : ℝ) + kept false t ≤ goodCapacity q m + badCapacity q m := by
     exact_mod_cast (valid_bounds ht).2.1
   have h1 := mul_nonneg hδ (sub_nonneg.mpr hk)
-  have h2 := mul_nonneg (sub_nonneg.mpr hλ) (sub_nonneg.mpr hsum)
+  have h2 := mul_nonneg (sub_nonneg.mpr «hλ») (sub_nonneg.mpr hsum)
   have hg : (0 : ℝ) ≤ gapCharge t := Nat.cast_nonneg _
-  have he := full_excess ht δ λ
+  have he := full_excess ht δ «λ»
   linarith
 
- theorem tied_primary_iff {q : Word} {m : ℕ} {t : Trace} {λ : ℝ}
-    (hλ : 0 < λ) (ht : Valid q m t) :
-    PrimaryOptimal q m λ λ t ↔
+ theorem tied_primary_iff {q : Word} {m : ℕ} {t : Trace} {«λ» : ℝ}
+    («hλ» : 0 < «λ») (ht : Valid q m t) :
+    PrimaryOptimal q m «λ» «λ» t ↔
       kept true t = goodCapacity q m ∧ gapCharge t = 0 := by
   have hk : (kept true t : ℝ) ≤ goodCapacity q m := by exact_mod_cast (valid_bounds ht).1
   have hg : (0 : ℝ) ≤ gapCharge t := Nat.cast_nonneg _
-  have he := erase_excess ht λ λ
-  have hopt := erased_optimal (q := q) (m := m) (le_of_lt hλ) (le_refl λ)
+  have he := erase_excess ht «λ» «λ»
+  have hopt := erased_optimal (q := q) (m := m) (le_of_lt «hλ») (le_refl «λ»)
   constructor
   · intro h
     have hle := h.2 _ (erased_valid q m)
-    have hnonneg := mul_nonneg (le_of_lt hλ) (sub_nonneg.mpr hk)
+    have hnonneg := mul_nonneg (le_of_lt «hλ») (sub_nonneg.mpr hk)
     have hk' : (kept true t : ℝ) = goodCapacity q m := by nlinarith
     have hg' : (gapCharge t : ℝ) = 0 := by nlinarith
     exact ⟨by exact_mod_cast hk', by exact_mod_cast hg'⟩
   · rintro ⟨hk',hg'⟩
-    have heq : cost λ λ t = cost λ λ (erasedTrace q m) := by
+    have heq : cost «λ» «λ» t = cost «λ» «λ» (erasedTrace q m) := by
       rw [hk',hg'] at he
       simp at he
       linarith
@@ -313,26 +320,26 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
     rw [heq]
     exact hopt.2 u hu
 
- theorem expensive_mismatch_iff {q : Word} {m : ℕ} {t : Trace} {δ λ : ℝ}
-    (hλ : 0 < λ) (hδ : λ < δ) (ht : Valid q m t) :
-    PrimaryOptimal q m δ λ t ↔
+ theorem expensive_mismatch_iff {q : Word} {m : ℕ} {t : Trace} {δ «λ» : ℝ}
+    («hλ» : 0 < «λ») (hδ : «λ» < δ) (ht : Valid q m t) :
+    PrimaryOptimal q m δ «λ» t ↔
       kept true t = goodCapacity q m ∧ kept false t = 0 ∧ gapCharge t = 0 := by
   have hk : (kept true t : ℝ) ≤ goodCapacity q m := by exact_mod_cast (valid_bounds ht).1
   have hb : (0 : ℝ) ≤ kept false t := Nat.cast_nonneg _
   have hg : (0 : ℝ) ≤ gapCharge t := Nat.cast_nonneg _
-  have he := erase_excess ht δ λ
-  have hopt := erased_optimal (q := q) (m := m) (le_of_lt hλ) (le_of_lt hδ)
+  have he := erase_excess ht δ «λ»
+  have hopt := erased_optimal (q := q) (m := m) (le_of_lt «hλ») (le_of_lt hδ)
   constructor
   · intro h
     have hle := h.2 _ (erased_valid q m)
-    have h1 := mul_nonneg (le_of_lt hλ) (sub_nonneg.mpr hk)
+    have h1 := mul_nonneg (le_of_lt «hλ») (sub_nonneg.mpr hk)
     have h2 := mul_nonneg (le_of_lt (sub_pos.mpr hδ)) hb
     have hk' : (kept true t : ℝ) = goodCapacity q m := by nlinarith
     have hb' : (kept false t : ℝ) = 0 := by nlinarith
     have hg' : (gapCharge t : ℝ) = 0 := by nlinarith
     exact ⟨by exact_mod_cast hk', by exact_mod_cast hb', by exact_mod_cast hg'⟩
   · rintro ⟨hk',hb',hg'⟩
-    have heq : cost δ λ t = cost δ λ (erasedTrace q m) := by
+    have heq : cost δ «λ» t = cost δ «λ» (erasedTrace q m) := by
       rw [hk',hb',hg'] at he
       simp at he
       linarith
@@ -341,28 +348,28 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
     rw [heq]
     exact hopt.2 u hu
 
- theorem cheap_mismatch_iff {q : Word} {m : ℕ} {t : Trace} {δ λ : ℝ}
-    (hδ : 0 < δ) (hλ : δ < λ) (ht : Valid q m t) :
-    PrimaryOptimal q m δ λ t ↔
+ theorem cheap_mismatch_iff {q : Word} {m : ℕ} {t : Trace} {δ «λ» : ℝ}
+    (hδ : 0 < δ) («hλ» : δ < «λ») (ht : Valid q m t) :
+    PrimaryOptimal q m δ «λ» t ↔
       kept true t = goodCapacity q m ∧ kept false t = badCapacity q m ∧ gapCharge t = 0 := by
   have hk : (kept true t : ℝ) ≤ goodCapacity q m := by exact_mod_cast (valid_bounds ht).1
   have hs : (kept true t : ℝ) + kept false t ≤ goodCapacity q m + badCapacity q m := by
     exact_mod_cast (valid_bounds ht).2.1
   have hg : (0 : ℝ) ≤ gapCharge t := Nat.cast_nonneg _
-  have he := full_excess ht δ λ
-  have hopt := full_optimal (q := q) (m := m) (le_of_lt hδ) (le_of_lt hλ)
+  have he := full_excess ht δ «λ»
+  have hopt := full_optimal (q := q) (m := m) (le_of_lt hδ) (le_of_lt «hλ»)
   constructor
   · intro h
     have hle := h.2 _ (full_valid q m)
     have h1 := mul_nonneg (le_of_lt hδ) (sub_nonneg.mpr hk)
-    have h2 := mul_nonneg (le_of_lt (sub_pos.mpr hλ)) (sub_nonneg.mpr hs)
+    have h2 := mul_nonneg (le_of_lt (sub_pos.mpr «hλ»)) (sub_nonneg.mpr hs)
     have hk' : (kept true t : ℝ) = goodCapacity q m := by nlinarith
     have hs' : (kept true t : ℝ) + kept false t = goodCapacity q m + badCapacity q m := by nlinarith
     have hb' : (kept false t : ℝ) = badCapacity q m := by linarith
     have hg' : (gapCharge t : ℝ) = 0 := by nlinarith
     exact ⟨by exact_mod_cast hk', by exact_mod_cast hb', by exact_mod_cast hg'⟩
   · rintro ⟨hk',hb',hg'⟩
-    have heq : cost δ λ t = cost δ λ (fullTrace q m) := by
+    have heq : cost δ «λ» t = cost δ «λ» (fullTrace q m) := by
       rw [hk',hb',hg'] at he
       simp at he
       linarith
@@ -371,9 +378,9 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
     rw [heq]
     exact hopt.2 u hu
 
- theorem every_tied_retention (q : Word) (m j : ℕ) {λ : ℝ} (hλ : 0 < λ)
+ theorem every_tied_retention (q : Word) (m j : ℕ) {«λ» : ℝ} («hλ» : 0 < «λ»)
     (hj : j ≤ badCapacity q m) :
-    ∃ t, PrimaryOptimal q m λ λ t ∧ kept false t = j := by
+    ∃ t, PrimaryOptimal q m «λ» «λ» t ∧ kept false t = j := by
   let t := select q (goodCapacity q m) j
   rcases select_counts q (goodCapacity q m) j with ⟨ha,hb,hg,hr⟩
   have hk := (capacities q m).1
@@ -388,14 +395,14 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
     constructor
     · exact select_query q _ _
     · simpa [span, hka, hkb, t, hg] using hsum
-  exact ⟨t, (tied_primary_iff hλ ht).2 ⟨hka,hgc⟩,hkb⟩
+  exact ⟨t, (tied_primary_iff «hλ» ht).2 ⟨hka,hgc⟩,hkb⟩
 
  theorem zero_kept_bad_iff_likelihood_best {q : Word} {m : ℕ} {t : Trace}
-    {λ pA pC : ℝ} (hλ : 0 < λ) (hA : 0 < pA) (hC0 : 0 ≤ pC) (hC1 : pC < 1)
-    (ht : PrimaryOptimal q m λ λ t) :
-    (∀ u, PrimaryOptimal q m λ λ u → retainedLikelihood pA pC u ≤ retainedLikelihood pA pC t)
+    {«λ» pA pC : ℝ} («hλ» : 0 < «λ») (hA : 0 < pA) (hC0 : 0 ≤ pC) (hC1 : pC < 1)
+    (ht : PrimaryOptimal q m «λ» «λ» t) :
+    (∀ u, PrimaryOptimal q m «λ» «λ» u → retainedLikelihood pA pC u ≤ retainedLikelihood pA pC t)
       ↔ kept false t = 0 := by
-  have hkt := ((tied_primary_iff hλ ht.1).1 ht).1
+  have hkt := ((tied_primary_iff «hλ» ht.1).1 ht).1
   have hpos : 0 < pA ^ goodCapacity q m := pow_pos hA _
   have pow_le : ∀ j : ℕ, pC ^ j ≤ 1 := by
     intro j
@@ -416,35 +423,35 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
   constructor
   · intro h
     by_contra hn
-    have he := erased_optimal (q := q) (m := m) (le_of_lt hλ) (le_refl λ)
+    have he := erased_optimal (q := q) (m := m) (le_of_lt «hλ») (le_refl «λ»)
     have hle := h _ he
     rcases erased_counts q m with ⟨hka,hkb,_⟩
     have hsmall := pow_lt (kept false t) (by omega)
     simp only [retainedLikelihood, hka, hkb, pow_zero, mul_one, hkt] at hle
     nlinarith
   · intro hb u hu
-    have hku := ((tied_primary_iff hλ hu.1).1 hu).1
+    have hku := ((tied_primary_iff «hλ» hu.1).1 hu).1
     simp only [retainedLikelihood, hkt, hku, hb, pow_zero, mul_one]
     exact mul_le_of_le_one_right (le_of_lt hpos) (pow_le _)
 
  theorem global_erasure {Θ : Type*} {q : Word} {m : ℕ} {t : Trace}
-    {λ : ℝ} (pA pC : Θ → ℝ) (hλ : 0 < λ)
+    {«λ» : ℝ} (pA pC : Θ → ℝ) («hλ» : 0 < «λ»)
     (hA : ∀ θ, 0 < pA θ) (hC0 : ∀ θ, 0 ≤ pC θ) (hC1 : ∀ θ, pC θ < 1)
-    (θ : Θ) (ht : PrimaryOptimal q m λ λ t)
-    (hbest : ∀ u θ', PrimaryOptimal q m λ λ u →
+    (θ : Θ) (ht : PrimaryOptimal q m «λ» «λ» t)
+    (hbest : ∀ u θ', PrimaryOptimal q m «λ» «λ» u →
       retainedLikelihood (pA θ') (pC θ') u ≤ retainedLikelihood (pA θ) (pC θ) t) :
     kept false t = 0 := by
-  apply (zero_kept_bad_iff_likelihood_best hλ (hA θ) (hC0 θ) (hC1 θ) ht).1
+  apply (zero_kept_bad_iff_likelihood_best «hλ» (hA θ) (hC0 θ) (hC1 θ) ht).1
   intro u hu
   exact hbest u θ hu
 
  theorem full_likelihood_tied_formula {q : Word} {m : ℕ} {t : Trace}
-    {λ pA pC nullA nullC : ℝ} (hλ : 0 < λ) (ht : PrimaryOptimal q m λ λ t) :
+    {«λ» pA pC nullA nullC : ℝ} («hλ» : 0 < «λ») (ht : PrimaryOptimal q m «λ» «λ» t) :
     fullLikelihood pA pC nullA nullC t =
       pA ^ goodCapacity q m * pC ^ kept false t *
       nullA ^ (countBase true q - goodCapacity q m) *
       nullC ^ (countBase false q - kept false t) := by
-  have hk := ((tied_primary_iff hλ ht.1).1 ht).1
+  have hk := ((tied_primary_iff «hλ» ht.1).1 ht).1
   rcases valid_bounds ht.1 with ⟨_,_,ha,hb⟩
   have hda : discarded true t = countBase true q - goodCapacity q m := by omega
   have hdb : discarded false t = countBase false q - kept false t := by omega
@@ -467,10 +474,10 @@ def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
   <;> ring
 
  theorem full_likelihood_neutral {q : Word} {m : ℕ} {t u : Trace}
-    {λ pA pC nullA : ℝ} (hλ : 0 < λ)
-    (ht : PrimaryOptimal q m λ λ t) (hu : PrimaryOptimal q m λ λ u) :
+    {«λ» pA pC nullA : ℝ} («hλ» : 0 < «λ»)
+    (ht : PrimaryOptimal q m «λ» «λ» t) (hu : PrimaryOptimal q m «λ» «λ» u) :
     fullLikelihood pA pC nullA pC t = fullLikelihood pA pC nullA pC u := by
-  rw [full_likelihood_tied_formula hλ ht, full_likelihood_tied_formula hλ hu]
+  rw [full_likelihood_tied_formula «hλ» ht, full_likelihood_tied_formula «hλ» hu]
   have htC := (valid_bounds ht.1).2.2.2
   have huC := (valid_bounds hu.1).2.2.2
   have hpT : pC ^ kept false t * pC ^ (countBase false q - kept false t) = pC ^ countBase false q := by

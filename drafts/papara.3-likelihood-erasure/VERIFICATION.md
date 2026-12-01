@@ -28,8 +28,8 @@ The remaining targets are the explicit witness feasibility and count lemmas. Run
 - 2,667 likelihood instances, with null-C emissions below/equal/above the corresponding phylogenetic probability.
 - The coordinating agent independently implemented a different DP and checked 1,134 mixed-query instances with reference-gap opening 4 and extension 1. This supports the proof's reliance on positive gap costs, rather than the particular opening default.
 
-All five PDF pages were rendered with Poppler and visually inspected. No clipped text, overlap or missing glyphs was observed. Schema validation and archive checks are recorded separately during final coordination.
+The manuscript was built twice with the same SHA-256 digest. Every page was rendered with Poppler and visually checked. The v0.4 metadata schema, deterministic source archive, and extracted-file checksums passed.
 
-## Not executed
+## Lean build and Comparator
 
-No Lean compilation/elaboration, kernel proof check, runtime `#print axioms`, Comparator, NanoDa, external Palomar submission or human peer review. Proof terms are reviewed drafts; those formal gates remain pending. In particular, no result is described as kernel-verified.
+Lean `v4.37.0-rc1` with Mathlib pinned to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` built the library and both Palomar modules. The original 31 target statements are preserved, with Lean identifier quoting added for `λ` and `hλ`. The kernel inspected the axioms of the 31 original library proofs and the 31 independent Solution proofs. All use only `propext`, `Classical.choice`, and `Quot.sound`. Comparator accepted all 31 Solution targets using the Lean default kernel. The local run disabled NanoDa in a temporary configuration because its executable was unavailable.

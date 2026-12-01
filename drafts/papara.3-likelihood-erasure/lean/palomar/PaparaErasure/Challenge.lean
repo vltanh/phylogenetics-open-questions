@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Data.Real.Basic
 
 namespace PaparaErasureChallenge
 
@@ -85,7 +85,7 @@ def fullLikelihood (pA pC nullA nullC : ℝ) (t : Trace) : ℝ :=
 /-- A JC pruning message is `(weight(A), weight(C))`; G,T have the C weight. -/
 abbrev Message := ℝ × ℝ
 
-def jcStep (x : ℝ) (v : Message) : Message :=
+noncomputable def jcStep (x : ℝ) (v : Message) : Message :=
   (((1 + 3*x) * v.1 + 3*(1-x) * v.2) / 4,
    ((1-x) * v.1 + (3+x) * v.2) / 4)
 
@@ -96,15 +96,15 @@ inductive JCExpr where
   | edge (x : ℝ) (nonneg : 0 ≤ x) (atMostOne : x ≤ 1) (child : JCExpr)
   | join (left right : JCExpr)
 
-def message : JCExpr → Message
+noncomputable def message : JCExpr → Message
   | .leaf => (1, 0)
   | .edge x _ _ child => jcStep x (message child)
   | .join left right => joinMsg (message left) (message right)
 
 def MessageValid (v : Message) : Prop := 0 < v.1 ∧ 0 ≤ v.2 ∧ v.2 ≤ v.1
 
-def probA (v : Message) : ℝ := v.1 / (v.1 + 3*v.2)
-def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
+noncomputable def probA (v : Message) : ℝ := v.1 / (v.1 + 3*v.2)
+noncomputable def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
 
 
 theorem count_query (base : Bool) (t : Trace) :
@@ -161,69 +161,69 @@ theorem full_counts (q : Word) (m : ℕ) :
   sorry
 
 theorem erase_excess {q : Word} {m : ℕ} {t : Trace}
-    (ht : Valid q m t) (δ λ : ℝ) :
-    cost δ λ t - cost δ λ (erasedTrace q m) =
-      λ * ((goodCapacity q m : ℝ) - kept true t) +
-      (δ - λ) * kept false t + gapCharge t := by
+    (ht : Valid q m t) (δ «λ» : ℝ) :
+    cost δ «λ» t - cost δ «λ» (erasedTrace q m) =
+      «λ» * ((goodCapacity q m : ℝ) - kept true t) +
+      (δ - «λ») * kept false t + gapCharge t := by
   sorry
 
 theorem full_excess {q : Word} {m : ℕ} {t : Trace}
-    (ht : Valid q m t) (δ λ : ℝ) :
-    cost δ λ t - cost δ λ (fullTrace q m) =
+    (ht : Valid q m t) (δ «λ» : ℝ) :
+    cost δ «λ» t - cost δ «λ» (fullTrace q m) =
       δ * ((goodCapacity q m : ℝ) - kept true t) +
-      (λ - δ) * ((goodCapacity q m : ℝ) + badCapacity q m -
+      («λ» - δ) * ((goodCapacity q m : ℝ) + badCapacity q m -
         (kept true t + kept false t)) + gapCharge t := by
   sorry
 
-theorem erased_optimal {q : Word} {m : ℕ} {δ λ : ℝ}
-    (hλ : 0 ≤ λ) (hδ : λ ≤ δ) : PrimaryOptimal q m δ λ (erasedTrace q m) := by
+theorem erased_optimal {q : Word} {m : ℕ} {δ «λ» : ℝ}
+    («hλ» : 0 ≤ «λ») (hδ : «λ» ≤ δ) : PrimaryOptimal q m δ «λ» (erasedTrace q m) := by
   sorry
 
-theorem full_optimal {q : Word} {m : ℕ} {δ λ : ℝ}
-    (hδ : 0 ≤ δ) (hλ : δ ≤ λ) : PrimaryOptimal q m δ λ (fullTrace q m) := by
+theorem full_optimal {q : Word} {m : ℕ} {δ «λ» : ℝ}
+    (hδ : 0 ≤ δ) («hλ» : δ ≤ «λ») : PrimaryOptimal q m δ «λ» (fullTrace q m) := by
   sorry
 
-theorem tied_primary_iff {q : Word} {m : ℕ} {t : Trace} {λ : ℝ}
-    (hλ : 0 < λ) (ht : Valid q m t) :
-    PrimaryOptimal q m λ λ t ↔
+theorem tied_primary_iff {q : Word} {m : ℕ} {t : Trace} {«λ» : ℝ}
+    («hλ» : 0 < «λ») (ht : Valid q m t) :
+    PrimaryOptimal q m «λ» «λ» t ↔
       kept true t = goodCapacity q m ∧ gapCharge t = 0 := by
   sorry
 
-theorem expensive_mismatch_iff {q : Word} {m : ℕ} {t : Trace} {δ λ : ℝ}
-    (hλ : 0 < λ) (hδ : λ < δ) (ht : Valid q m t) :
-    PrimaryOptimal q m δ λ t ↔
+theorem expensive_mismatch_iff {q : Word} {m : ℕ} {t : Trace} {δ «λ» : ℝ}
+    («hλ» : 0 < «λ») (hδ : «λ» < δ) (ht : Valid q m t) :
+    PrimaryOptimal q m δ «λ» t ↔
       kept true t = goodCapacity q m ∧ kept false t = 0 ∧ gapCharge t = 0 := by
   sorry
 
-theorem cheap_mismatch_iff {q : Word} {m : ℕ} {t : Trace} {δ λ : ℝ}
-    (hδ : 0 < δ) (hλ : δ < λ) (ht : Valid q m t) :
-    PrimaryOptimal q m δ λ t ↔
+theorem cheap_mismatch_iff {q : Word} {m : ℕ} {t : Trace} {δ «λ» : ℝ}
+    (hδ : 0 < δ) («hλ» : δ < «λ») (ht : Valid q m t) :
+    PrimaryOptimal q m δ «λ» t ↔
       kept true t = goodCapacity q m ∧ kept false t = badCapacity q m ∧ gapCharge t = 0 := by
   sorry
 
-theorem every_tied_retention (q : Word) (m j : ℕ) {λ : ℝ} (hλ : 0 < λ)
+theorem every_tied_retention (q : Word) (m j : ℕ) {«λ» : ℝ} («hλ» : 0 < «λ»)
     (hj : j ≤ badCapacity q m) :
-    ∃ t, PrimaryOptimal q m λ λ t ∧ kept false t = j := by
+    ∃ t, PrimaryOptimal q m «λ» «λ» t ∧ kept false t = j := by
   sorry
 
 theorem zero_kept_bad_iff_likelihood_best {q : Word} {m : ℕ} {t : Trace}
-    {λ pA pC : ℝ} (hλ : 0 < λ) (hA : 0 < pA) (hC0 : 0 ≤ pC) (hC1 : pC < 1)
-    (ht : PrimaryOptimal q m λ λ t) :
-    (∀ u, PrimaryOptimal q m λ λ u → retainedLikelihood pA pC u ≤ retainedLikelihood pA pC t)
+    {«λ» pA pC : ℝ} («hλ» : 0 < «λ») (hA : 0 < pA) (hC0 : 0 ≤ pC) (hC1 : pC < 1)
+    (ht : PrimaryOptimal q m «λ» «λ» t) :
+    (∀ u, PrimaryOptimal q m «λ» «λ» u → retainedLikelihood pA pC u ≤ retainedLikelihood pA pC t)
       ↔ kept false t = 0 := by
   sorry
 
 theorem global_erasure {Θ : Type*} {q : Word} {m : ℕ} {t : Trace}
-    {λ : ℝ} (pA pC : Θ → ℝ) (hλ : 0 < λ)
+    {«λ» : ℝ} (pA pC : Θ → ℝ) («hλ» : 0 < «λ»)
     (hA : ∀ θ, 0 < pA θ) (hC0 : ∀ θ, 0 ≤ pC θ) (hC1 : ∀ θ, pC θ < 1)
-    (θ : Θ) (ht : PrimaryOptimal q m λ λ t)
-    (hbest : ∀ u θ', PrimaryOptimal q m λ λ u →
+    (θ : Θ) (ht : PrimaryOptimal q m «λ» «λ» t)
+    (hbest : ∀ u θ', PrimaryOptimal q m «λ» «λ» u →
       retainedLikelihood (pA θ') (pC θ') u ≤ retainedLikelihood (pA θ) (pC θ) t) :
     kept false t = 0 := by
   sorry
 
 theorem full_likelihood_tied_formula {q : Word} {m : ℕ} {t : Trace}
-    {λ pA pC nullA nullC : ℝ} (hλ : 0 < λ) (ht : PrimaryOptimal q m λ λ t) :
+    {«λ» pA pC nullA nullC : ℝ} («hλ» : 0 < «λ») (ht : PrimaryOptimal q m «λ» «λ» t) :
     fullLikelihood pA pC nullA nullC t =
       pA ^ goodCapacity q m * pC ^ kept false t *
       nullA ^ (countBase true q - goodCapacity q m) *
@@ -237,8 +237,8 @@ theorem null_factorization (a b k j : ℕ) (hk : k ≤ a) (hj : j ≤ b)
   sorry
 
 theorem full_likelihood_neutral {q : Word} {m : ℕ} {t u : Trace}
-    {λ pA pC nullA : ℝ} (hλ : 0 < λ)
-    (ht : PrimaryOptimal q m λ λ t) (hu : PrimaryOptimal q m λ λ u) :
+    {«λ» pA pC nullA : ℝ} («hλ» : 0 < «λ»)
+    (ht : PrimaryOptimal q m «λ» «λ» t) (hu : PrimaryOptimal q m «λ» «λ» u) :
     fullLikelihood pA pC nullA pC t = fullLikelihood pA pC nullA pC u := by
   sorry
 

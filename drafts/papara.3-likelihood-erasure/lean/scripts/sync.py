@@ -11,10 +11,14 @@ headers=[]
 for name,body in parts:
     header=body.split(' := by',1)[0]
     headers.append((name,header))
-intro='import Mathlib\n\nnamespace PaparaErasureChallenge\n'
+def imports(source):
+    return ''.join(line + '\n' for line in source.splitlines() if line.startswith('import Mathlib.'))
+
+common_imports=imports(defs)
+intro='\nnamespace PaparaErasureChallenge\n'
 end='\nend PaparaErasureChallenge\n'
-challenge=intro+defbody+'\n'+''.join('\ntheorem '+n+h+' := by\n  sorry\n' for n,h in headers)+end
-solution=intro+defbody+'\n'+proofbody+end
+challenge=common_imports+intro+defbody+'\n'+''.join('\ntheorem '+n+h+' := by\n  sorry\n' for n,h in headers)+end
+solution=common_imports+imports(proof)+intro+defbody+'\n'+proofbody+end
 folder=root/'palomar/PaparaErasure'
 outputs={folder/'Challenge.lean':challenge,folder/'Solution.lean':solution,
 root/'scripts/Audit.lean':'import PaparaErasure.Main\n\n'+''.join('#print axioms PaparaErasure.'+n+'\n' for n,h in headers)}
@@ -31,5 +35,5 @@ for p in list((root/'PaparaErasure').glob('*.lean'))+[folder/'Solution.lean']:
     s=re.sub(r'(?s)/\-.*?\-/','',p.read_text()); s=re.sub(r'--[^\n]*','',s)
     assert not re.search(r'\b(sorry|admit|axiom|unsafe|native_decide)\b',s),p
 assert len(challenge.encode())<100*1024 and len(challenge.splitlines())<=1000
-assert 'import Mathlib\n'==challenge[:len('import Mathlib\n')]
+assert common_imports and challenge.startswith(common_imports + intro)
 print(f'{len(headers)} target headers, copied definitions and full proof replay synchronized; source guards passed')

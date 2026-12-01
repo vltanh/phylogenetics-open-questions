@@ -1,7 +1,7 @@
 # Palomar handoff
 
 - Question: `papara.3`.
-- Project path: `papara.3-likelihood-erasure/lean`.
+- Project path: `drafts/papara.3-likelihood-erasure/lean`.
 - Challenge: `lean/palomar/PaparaErasure/Challenge.lean`.
 - Solution: `lean/palomar/PaparaErasure/Solution.lean`.
 - Comparator: `lean/palomar/PaparaErasure/comparator.json`.
@@ -9,9 +9,9 @@
 - 31 targets; Challenge imports only Mathlib and contains concrete definitions copied from the implementation. Intentional holes occur only in Challenge.
 - Lean/Mathlib: `v4.37.0-rc1`; Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`; complete dependency manifest included.
 
-The source package is prepared for Palomar verification. **It has not been submitted or kernel-checked.** The user's instruction permitted an uncompiled proof draft. Successful source synchronization does not replace elaboration, comparison, or an axiom audit.
+All 31 targets passed the pinned build and default-kernel Comparator. The kernel axiom audit checked the original library and the independent Solution replay.
 
-## Run before external submission
+## Reproduce the checks
 
 From the question directory:
 
@@ -20,12 +20,19 @@ python3 checks/verify.py
 python3 lean/scripts/sync.py --check
 cd lean
 lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/PaparaErasure/comparator.json
+LEAN_NUM_THREADS=1 lake build
+LEAN_NUM_THREADS=1 lake env lean -j1 scripts/Audit.lean
+LEAN_NUM_THREADS=1 lake comparator --config=palomar/PaparaErasure/comparator.json
 ```
 
-Comparator/NanoDa and its sandbox/runtime must be installed and available in the submission environment. Check that only the standard Lean axioms `propext`, `Quot.sound`, `Classical.choice` occur, and that every target matches the Challenge. These commands are a pending handoff, not reported successful runs.
+The permitted axioms are `propext`, `Quot.sound`, and `Classical.choice`. The shipped configuration requests NanoDa verification. The local default-kernel run used a temporary copy because NanoDa was unavailable:
+
+```sh
+config=$(mktemp --suffix=.json)
+jq '.enable_nanoda=false' palomar/PaparaErasure/comparator.json > "$config"
+LEAN_NUM_THREADS=1 lake comparator --config="$config"
+rm "$config"
+```
 
 ## Archive
 

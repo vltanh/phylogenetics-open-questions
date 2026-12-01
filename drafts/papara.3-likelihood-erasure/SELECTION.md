@@ -57,6 +57,5 @@ claimed as new.
 
 Each question has its own directory and separate PR. The paper, concrete Lean
 statements, independent Challenge/Solution, executable checks, and submission
-metadata are reviewed together. Lean compilation is intentionally omitted under
-the task instruction; these are source-reviewed proof drafts, not kernel-checked
-proofs. No external Palomar submission or acceptance is claimed.
+metadata are reviewed together. The follow-up verification of this package
+passed the pinned Lean build, axiom audit, and default-kernel Comparator.

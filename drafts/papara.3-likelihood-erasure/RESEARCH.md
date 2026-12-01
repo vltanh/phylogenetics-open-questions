@@ -14,6 +14,6 @@ A retention restriction alone was rejected as a statistical repair: changing whi
 - Efficient globally certified optimization over all tied traces and continuous placement parameters for realistic references and substitution mixtures.
 - Fidelity to particular released binaries, including output validation and minimum-retention rules.
 - Runtime evaluation and implementation inside current PaPaRa, EPA or PhyLAT.
-- Independent human review, exhaustive literature review and Lean kernel validation.
+- Independent human review and exhaustive literature review.
 
 The exact homogeneous-family characterization and failure mode are a partial answer to the design question, not its empirical or general algorithmic completion.

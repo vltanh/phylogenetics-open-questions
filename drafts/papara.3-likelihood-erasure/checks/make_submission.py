@@ -4,7 +4,8 @@ import pathlib,hashlib,tarfile,gzip,io
 root=pathlib.Path(__file__).resolve().parents[1]
 exclude={'submission.tar.gz','submission.sha256','PAYLOAD_SHA256SUMS.txt'}
 files=sorted(p for p in root.rglob('*') if p.is_file() and p.name not in exclude
-             and '__pycache__' not in p.parts and p.suffix not in {'.aux','.log','.out','.pyc'})
+             and not {'.lake', '__pycache__'}.intersection(p.relative_to(root).parts)
+             and p.suffix not in {'.aux','.log','.out','.pyc'})
 manifest=''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(root).as_posix()+'\n' for p in files)
 (root/'PAYLOAD_SHA256SUMS.txt').write_text(manifest)
 files.append(root/'PAYLOAD_SHA256SUMS.txt')

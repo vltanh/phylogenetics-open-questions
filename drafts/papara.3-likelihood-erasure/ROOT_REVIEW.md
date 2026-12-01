@@ -39,11 +39,10 @@ source-faithful recurrence tests the published 2/1 values.
 ## Formal and submission status
 
 The paper's trace normalization and recursive JC pruning are explicit. The
-production executable and its rejection/retention filters are not formalized or
-tested. Lean proof terms are reviewed without compilation or kernel execution;
-no executed axiom audit, Comparator, NanoDa, or external submission is claimed.
-Final synchronization, metadata, PDF, and archive checks are recorded elsewhere
-in this package.
+production executable and its retention filters are outside the formal scope.
+The follow-up pinned build, kernel axiom audit, and default-kernel Comparator
+passed all 31 targets. NanoDa was unavailable locally. See the verification record
+for the exact audit and the companion checks.
 
 ## Final package review
 
@@ -59,9 +58,7 @@ Metadata passed the official formalization.yaml v0.4 JSON schema at
 `351a8fde2398f75215fc3e4ada37061d0ef4f151`. Human attribution and automation
 provenance are separated; the original-proof source has relationship `other`.
 The standalone archive includes the repository license. Its payload and checksum
-were rebuilt after these notes and checked against the final source. These are
-source and packaging checks; the unexecuted formal gates listed above remain
-unexecuted.
+were rebuilt after these notes and checked against the final source.
 
 ## Cross-review
 

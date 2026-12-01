@@ -14,7 +14,7 @@ For any A/C query order with `a` As, `b` Cs and any reference width `m`, put `K 
 
 Every listed pair has an explicit gap-free witness; penalized internal reference gaps never occur in a primary optimum. Free reference overhangs are implicit.
 
-At the published equality `δ = λ = 3`, subsequent placement-likelihood maximization retains **K As and no Cs**. This is true at each placement and under optimization over any family of placement parameters satisfying the stated positivity conditions. A query `A C^b` can become a single perfectly matching A; an all-C query can become an entirely missing row.
+At the published equality `δ = λ = 3`, subsequent placement-likelihood maximization retains **K As and no Cs**. This holds at each placement and at every attained joint optimum over the stated parameter family. The comparison needs the erasing trace to be available at the same placement parameters. A query `A C^b` can become a single perfectly matching A; an all-C query can become an entirely missing row.
 
 For an arbitrary finite Jukes–Cantor reference tree with A observed at every site, the conditional probability of a query C is at most `1/4`. Retaining `j` Cs therefore multiplies likelihood by at most `4^(−j)`. The constant is sharp in the closed edge-parameter domain. An explicit null-emission formulation accounts for the discarded observed bases and yields a neutrality identity when the phylogenetic and null C emissions agree.
 
@@ -41,9 +41,9 @@ python3 checks/make_submission.py
 
 Exact checks passed 13,797 source-recurrence instances, 465 independent explicit-trace comparisons (10,211 literal traces), 4,285 JC edge transforms, 3,225 message joins and 2,667 likelihood instances. The coordinating agent separately checked 1,134 recurrence cases with a different positive gap-opening cost. All five manuscript pages were rendered and inspected.
 
-**Lean status: source-reviewed and uncompiled.** No Lean elaboration/kernel run, actual axiom audit, Comparator/NanoDa execution, external Palomar submission, acceptance, exhaustive novelty certificate or human peer review is claimed. The declaration-level proof terms have no admissions or custom axioms. Intentional Challenge holes are separate from the library and Solution.
+The pinned Lean build, axiom audit, and default-kernel Comparator passed all 31 targets. The library and Solution proofs use only the permitted standard Lean axioms. Only Challenge contains intentional proof placeholders. NanoDa was unavailable locally.
 
-[SUBMISSION.md](SUBMISSION.md) gives the pending verification commands and exact project/configuration paths. [VERIFICATION.md](VERIFICATION.md) maps the paper to Lean and records the limits.
+[SUBMISSION.md](SUBMISSION.md) gives the reproduction commands and exact project paths. [VERIFICATION.md](VERIFICATION.md) maps the paper to Lean and records the limits.
 
 ## Credits and license
 

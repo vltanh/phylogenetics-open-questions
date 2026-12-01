@@ -8,12 +8,23 @@
 \newcommand{\LL}{\mathcal L}
 \newcommand{\A}{\mathrm A}\newcommand{\C}{\mathrm C}
 \title{Likelihood tie-breaking can erase mismatches\protect\\in reference alignment}
-\author{Research draft prepared under the direction of The-Anh Vu-Le\protect\\\small AI-authored; mathematical and Lean source review only}
+\author{Research draft prepared under the direction of The-Anh Vu-Le\protect\\\small AI-assisted mathematical draft}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Berger and Stamatakis proposed selecting among equal-score PaPaRa alignments by maximum-likelihood placement. We give a complete score-threshold classification on monotypic references, for arbitrary read and reference lengths. At the published 2011 equality of mismatch and query-discard penalties, all primary-optimal traces retain the maximum feasible number of matching bases, while mismatching bases are optional. If discarded bases are absent from the placement data, likelihood maximization erases every mismatch. This holds at every placement and therefore also under joint optimization of placement parameters. For Jukes--Cantor evolution on any finite reference tree whose observed sites are all A, retaining $j$ C bases incurs a likelihood factor at most $4^{-j}$; the constant is sharp in the closed branch-parameter domain. We also isolate the missing null-emission factors and prove a neutrality identity for scoring all observed query bases. The result is a theoretical obstruction to the all-ties proposal, not an evaluation of a PaPaRa executable or a claim about its later scoring defaults.
+Berger and Stamatakis proposed selecting among equally scoring PaPaRa
+alignments by maximum-likelihood placement. We characterize the optimal
+retained counts for all-A reference alignments and A/C queries of arbitrary
+length. Under the 2011 defaults, mismatch and discard penalties are equal.
+Every optimal alignment keeps as many matching bases as possible, and some
+also keep mismatches. If discarded bases contribute no likelihood factor,
+the secondary optimization erases every mismatch, including at any attained
+joint optimum over the placement parameters. Under Jukes--Cantor evolution
+on a finite reference tree, retaining $j$ C bases incurs a likelihood factor
+at most $4^{-j}$. The bound is sharp in the closed edge-parameter domain.
+When discarded bases receive explicit null emissions, the score is unchanged
+by mismatch erasure if the null and phylogenetic C emissions agree.
 \end{abstract}
 
 \section{Question and exact scope}
@@ -71,7 +82,7 @@ Suppose every reference alignment column has the same observed pattern, all A. A
 \[
  R(t)=p_A^k p_C^j.                              \tag{4}
 \]
-The omitted query bases contribute no factor in this rule. The reference likelihood is constant across candidate alignments and across branch insertions that preserve the fixed reference tree, so (4) determines their order.
+The omitted query bases contribute no factor in this rule. The reference likelihood is positive and common to alignment candidates at the same placement parameters. Branch insertions that preserve the reference tree also preserve this factor.
 
 \begin{theorem}[Exact likelihood-selected retention]\label{thm:erasure}
 Assume $\delta=\lambda>0$, $p_A>0$, and $0\leq p_C<1$. Among all primary-optimal traces, a trace maximizes (4) if and only if $j=0$. It therefore retains exactly $K$ A bases and no C base.
@@ -79,7 +90,7 @@ Assume $\delta=\lambda>0$, $p_A>0$, and $0\leq p_C<1$. Among all primary-optimal
 More generally, let placements be indexed by any nonempty parameter set, with $p_A>0$ and $0\leq p_C<1$ at each parameter. Every attained global maximum over primary-optimal traces and placement parameters has $j=0$.
 \end{theorem}
 \begin{proof}
-Theorem~\ref{thm:primary} fixes $k=K$. The positive factor $p_A^K$ is constant. The remaining factor $p_C^j$ equals 1 at $j=0$ and is strictly smaller at every $j>0$. The trace $E$ is available. For a putative global maximizer with $j>0$, keep its parameters fixed and replace its trace by $E$; this strictly improves its likelihood.
+Theorem~\ref{thm:primary} fixes $k=K$. The positive factor $p_A^K$ is constant. The remaining factor $p_C^j$ equals 1 at $j=0$ and is strictly smaller at every $j>0$. The trace $E$ is available in the full set of primary ties. Replacing a trace with $j>0$ by $E$ at the same parameters strictly improves the likelihood.
 \end{proof}
 
 For a read with no A bases, the optimal secondary output is an entirely unobserved query. For $q=\A\C^b$ with $m\geq1$, it keeps one A and erases every C: the nonempty output has perfect identity to the reference while retaining only $1/(b+1)$ of the query. These are arbitrary-length families, not fixed-size exceptions. A minimum-retention or nonempty-output rule changes the optimization problem; the present theorem does not assert how a particular executable implements such a rule.
@@ -138,7 +149,7 @@ Equation (7) identifies the omitted factors explicitly. A retention constraint a
 
 The companion \texttt{checks/solver.py} constructs the exact retained-count spectrum and an explicit trace for each requested pair. A separate routine implements the original two-matrix recurrence and propagates every tied count pair. The independent enumeration in \texttt{checks/verify.py} inspects literal keep/discard/gap traces. These implement the homogeneous-reference family; they are not a general replacement for PaPaRa or PhyLAT.
 
-All numbered results have source-reviewed Lean proof terms, with the same trace cost and JC operations as the manuscript. The following map lists the principal declarations; helper lemmas include query conservation, explicit selection counts, feasibility, gap normalization, and message closure.
+The Lean proofs use the same trace cost and JC operations as the manuscript. The following map lists the principal declarations; helper lemmas include query conservation, explicit selection counts, feasibility, gap normalization, and message closure.
 
 \begin{center}\small
 \begin{tabular}{@{}p{0.23\linewidth}p{0.70\linewidth}@{}}\toprule
@@ -150,7 +161,7 @@ Theorem~\ref{thm:jc} & \texttt{message\_valid}, \texttt{jc\_probability\_bounds}
 Proposition~\ref{prop:null} & \texttt{full\_likelihood\_tied\_formula}, \texttt{null\_factorization}, \texttt{full\_likelihood\_neutral}\\\bottomrule
 \end{tabular}\end{center}
 
-Lean compilation, kernel checking, executed axiom inspection, Comparator, and NanoDa were not run. The package contains independent Challenge and Solution files, pins Lean and Mathlib, and is prepared for those submission checks. The interpretation of the recursive pruning operations as standard JC tree likelihood and of free-overhang trace normalization as the published recurrence is documented at source level; there is no separately formalized equivalence to a production executable. Runtime accounting and the Python interpreter are not formalized.
+The pinned Lean build, kernel axiom audit, and default-kernel Comparator passed all 31 targets. The audit found only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. NanoDa was unavailable locally. The source audit documents the connection to JC placement likelihood and the published recurrence. The formal proofs use normalized traces and recursive pruning expressions.
 
 The main remaining question is whether a candidate-generation and complete-observation likelihood scheme improves alignment or placement on heterogeneous data. This draft establishes neither that guarantee nor a general scalable joint optimizer. Its contribution for review is the exact arbitrary-length score classification, the associated mismatch-erasure theorem, and the uniform concrete-tree quantitative bound. Targeted source searches found no statement of this combination, but publication priority and independent human review are unverified.
 

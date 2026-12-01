@@ -1,6 +1,6 @@
 # Source audit
 
-Checked on 2026-11-29. Primary sources were read, not merely citation snippets.
+Primary sources checked on November 29–30, 2026.
 
 ## Original question and recurrence
 
@@ -15,7 +15,7 @@ Berger and Stamatakis, *Aligning short reads to reference alignments and trees*,
 
 The normalized trace model gives explicit reference-gap steps their affine run cost and encodes free outer reference gaps by the start/finish offsets. For a monotypic reference, changing an offset cannot change costs or per-site emissions. For m >= 1 an insertion-only trace can start at the first reference column (a free reference prefix) and repeatedly use the insertion transition; it is not dependent on allowing a last-row endpoint at column zero.
 
-The manuscript does **not** claim an original or present binary accepts an entirely missing query for downstream placement. No minimum-retention rule occurs in the inspected mathematical recurrence; executable validation/error handling is a separate issue. The nonempty `A C^b` family avoids reliance on an all-gap output.
+The mathematical recurrence has no minimum-retention rule. The nonempty `A C^b` family gives an example with one retained base. Erasure follows when the candidate set contains the erasing trace at the same placement parameters. A finite subset of ties can exclude that trace. The likelihood calculation uses a positive reference likelihood and independent site emissions that agree across copies of the all-A reference pattern. The paper discusses GTR with gamma rate variation as a placement model. The quantitative `1/4` emission bound is for JC.
 
 ## Closest subsequent methods
 
@@ -23,6 +23,8 @@ The manuscript does **not** claim an original or present binary accepts an entir
 2. Berger and Stamatakis, *PaPaRa 2.0: A Vectorized Algorithm for Probabilistic Phylogeny-Aware Alignment Extension*, [technical report](https://cme.h-its.org/exelixis/pubs/Exelixis-RRDR-2012-5.pdf). A probabilistic gap model and optional expansion of the reference alignment change the original setting.
 3. Alachiotis, Berger and Stamatakis, *Coupling SIMD and SIMT architectures to boost performance of a phylogeny-aware alignment kernel*, BMC Bioinformatics 13 (2012), 196, DOI [10.1186/1471-2105-13-196](https://doi.org/10.1186/1471-2105-13-196). The methods text explicitly says its defaults differ from the 2011 defaults.
 4. The [official software page](https://cme.h-its.org/exelixis/web/software/papara/index.html) and `sim82/papara_nt` source at commit `242b717d5e64ff5614dd3f365bcbd809f3d991af` were inspected to avoid attributing the old recurrence to the later program. The later `stepwise_align.h` uses a different score-maximization kernel. It was not run.
+
+Matsen, Kodner, and Armbrust describe cancellation of sites with unknown query states in placement likelihood calculations. Their placement score compares positions for a fixed query alignment. [pplacer](https://doi.org/10.1186/1471-2105-11-538)
 
 ## Novelty boundary
 

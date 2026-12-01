@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Data.Real.Basic
 
 namespace PaparaErasure
 
@@ -85,7 +85,7 @@ def fullLikelihood (pA pC nullA nullC : ℝ) (t : Trace) : ℝ :=
 /-- A JC pruning message is `(weight(A), weight(C))`; G,T have the C weight. -/
 abbrev Message := ℝ × ℝ
 
-def jcStep (x : ℝ) (v : Message) : Message :=
+noncomputable def jcStep (x : ℝ) (v : Message) : Message :=
   (((1 + 3*x) * v.1 + 3*(1-x) * v.2) / 4,
    ((1-x) * v.1 + (3+x) * v.2) / 4)
 
@@ -96,14 +96,14 @@ inductive JCExpr where
   | edge (x : ℝ) (nonneg : 0 ≤ x) (atMostOne : x ≤ 1) (child : JCExpr)
   | join (left right : JCExpr)
 
-def message : JCExpr → Message
+noncomputable def message : JCExpr → Message
   | .leaf => (1, 0)
   | .edge x _ _ child => jcStep x (message child)
   | .join left right => joinMsg (message left) (message right)
 
 def MessageValid (v : Message) : Prop := 0 < v.1 ∧ 0 ≤ v.2 ∧ v.2 ≤ v.1
 
-def probA (v : Message) : ℝ := v.1 / (v.1 + 3*v.2)
-def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
+noncomputable def probA (v : Message) : ℝ := v.1 / (v.1 + 3*v.2)
+noncomputable def probC (v : Message) : ℝ := v.2 / (v.1 + 3*v.2)
 
 end PaparaErasure
