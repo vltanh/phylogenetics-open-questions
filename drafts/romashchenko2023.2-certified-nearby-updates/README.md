@@ -3,10 +3,10 @@
 **Question:** `romashchenko2023.2` — update a node's phylo-k-mer list from a
 nearby node's probability matrix instead of enumerating it from scratch.
 
-**Result: Claimed. Formal verification: Partial.** The package supplies an
-exact update algorithm, a useful stability certificate, and an exponential
-output obstruction under an arbitrarily small one-column change. The Lean
-proof is a source-reviewed, uncompiled draft; kernel verification is pending.
+**Result: Claimed.** The package supplies an exact reusable-anchor update, a
+stability certificate, and an exponential output obstruction under an arbitrarily
+small one-column change. All 48 Lean targets passed the axiom audit and
+sandboxed Comparator with Lean's default kernel.
 
 ## What the algorithm reuses
 
@@ -96,17 +96,17 @@ Both positive and negative search outputs are explicitly defined and proved.
 Lean/Mathlib is pinned to `v4.37.0-rc1`, Mathlib commit
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Challenge definitions and signatures
 are copied exactly from canonical sources. Its placeholders are intentional.
-Solution supplies the complete proof source and imports only Mathlib. The
-static synchronization checker does not elaborate Lean.
+Solution supplies the complete proof source and imports only Mathlib.
+The axiom audits found only the three standard Lean axioms. See the
+[verification record](VERIFICATION.md) for the local Comparator configuration.
 
-Downstream commands, **not run in this session**:
+To reproduce the build and axiom audit:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/NearbyUpdates/comparator.json
 ```
 
 Submission project path:
@@ -118,7 +118,7 @@ the formalized result.
 ## Credits
 
 The-Anh Vu-Le directed the research. ChatGPT agents developed the paper,
-implementation and Lean draft. No independent human review is claimed.
+implementation and Lean development. No independent human review is claimed.
 Romashchenko, Linard, Rivals and Pardi posed the original question. General
 prefix enumeration, dynamic programming and likelihood-ratio bounds are
 credited as established techniques.

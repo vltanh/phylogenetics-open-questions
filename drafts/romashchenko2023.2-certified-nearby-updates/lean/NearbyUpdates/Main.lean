@@ -13,7 +13,7 @@ theorem lt_finset_sup {α : Type*} (s : Finset α) (f : α → Weight) (t : Weig
 theorem mul_finset_sup {α : Type*} (s : Finset α) (f : α → Weight) (c : Weight) :
     c * s.sup f = s.sup (fun a => c * f a) := by
   exact Finset.apply_sup_eq_sup_comp_of_linearOrder (fun x : Weight => c*x)
-    (fun _ _ h => mul_le_mul_left' h c) (by simp)
+    (fun _ _ h => mul_le_mul_of_nonneg_left h (show 0 ≤ c from zero_le)) (by simp)
 
 theorem mem_words_succ (sigma h a : ℕ) (w : Word) :
     a :: w ∈ words sigma (h+1) ↔ a < sigma ∧ w ∈ words sigma h := by
@@ -113,18 +113,22 @@ theorem enumerate_exact (P Q : Matrix) (sigma j h : ℕ) (mode : Mode)
   induction h generalizing j mode c w with
   | zero =>
       by_cases hc : c * bound P Q sigma j 0 mode ≤ eps
-      · simp only [enumerate,if_pos hc,Finset.not_mem_empty,false_iff,not_and]
+      · simp only [enumerate,if_pos hc,Finset.notMem_empty,false_iff,not_and]
         intro hw
         have he : w = [] := by simpa [words] using hw
         subst w
         simpa [bound,pathScore] using (not_lt_of_ge hc)
-      · simp [enumerate,hc,words,pathScore,bound,lt_of_not_ge hc]
+      · rw [enumerate, ite_eq_right hc]
+        cases w with
+        | nil => simpa [words, pathScore, bound] using lt_of_not_ge hc
+        | cons a w => simp [words]
   | succ h ih =>
       by_cases hc : c * bound P Q sigma j (h+1) mode ≤ eps
       · rw [enumerate,if_pos hc]
-        simp only [Finset.not_mem_empty,false_iff,not_and]
+        simp only [Finset.notMem_empty,false_iff,not_and]
         intro hw hs
-        have hb := mul_le_mul_left' (path_le_bound P Q sigma j (h+1) mode w hw) c
+        have hb := mul_le_mul_of_nonneg_left (path_le_bound P Q sigma j (h+1) mode w hw)
+          (show 0 ≤ c from zero_le)
         exact (not_lt_of_ge (hb.trans hc)) hs
       · rw [enumerate,if_neg hc]
         simp only [Finset.mem_biUnion,Finset.mem_range,Finset.mem_image]
@@ -189,7 +193,7 @@ theorem cut_score_le (P : Matrix) (sigma j : ℕ) (b : Cut) (w : Word)
     (hw : w ∈ cutWords sigma b) : score P j w ≤ cutBound P sigma j b := by
   obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp hw
   rw [score_append]
-  exact mul_le_mul_left' (score_le_bound P sigma (j+b.1.length) b.2 v hv) _
+  exact mul_le_mul_of_nonneg_left (score_le_bound P sigma (j+b.1.length) b.2 v hv) zero_le
 
 /-- The retained cuts partition the rejected complement, rather than assuming it. -/
 theorem frontier_partition (P : Matrix) (sigma j h : ℕ) (eps c : Weight) (w : Word) :
@@ -197,9 +201,7 @@ theorem frontier_partition (P : Matrix) (sigma j h : ℕ) (eps c : Weight) (w : 
       w ∈ words sigma h ∧ c * score P j w ≤ eps := by
   induction h generalizing j c w with
   | zero =>
-      by_cases hc : c ≤ eps
-      · simp [frontier,bound,terminal,hc,cutWords,words,score]
-      · simp [frontier,bound,terminal,hc,cutWords,words,score]
+      cases w <;> by_cases hc : c ≤ eps <;> simp [frontier, bound, terminal, hc, cutWords, words, score]
   | succ h ih =>
       by_cases hc : c * bound P P sigma j (h+1) .all ≤ eps
       · rw [frontier,if_pos hc]
@@ -208,7 +210,8 @@ theorem frontier_partition (P : Matrix) (sigma j h : ℕ) (eps c : Weight) (w : 
           have hb' : b = ([],h+1) := Finset.mem_singleton.mp hb
           subst b
           have hw' : w ∈ words sigma (h+1) := by simpa [cutWords] using hw
-          exact ⟨hw',(mul_le_mul_left' (score_le_bound P sigma j (h+1) w hw') c).trans hc⟩
+          exact ⟨hw',(mul_le_mul_of_nonneg_left (score_le_bound P sigma j (h+1) w hw')
+            (show 0 ≤ c from zero_le)).trans hc⟩
         · rintro ⟨hw,hs⟩
           exact ⟨([],h+1),Finset.mem_singleton_self _,by simpa [cutWords] using hw⟩
       · rw [frontier,if_neg hc]
@@ -255,7 +258,7 @@ theorem frontier_disjoint (P : Matrix) (sigma j h : ℕ) (eps c : Weight)
       simp only [frontier] at hb hd
       split_ifs at hb hd with hc
       · exact (Finset.mem_singleton.mp hb).trans (Finset.mem_singleton.mp hd).symm
-      · exact False.elim (Finset.not_mem_empty _ hb)
+      · exact False.elim (Finset.notMem_empty _ hb)
   | succ h ih =>
       by_cases hc : c * bound P P sigma j (h+1) .all ≤ eps
       · rw [frontier,if_pos hc] at hb hd
@@ -315,15 +318,16 @@ theorem ratio_domination (P Q : Matrix) (sigma j h : ℕ) (w : Word)
       have hparts : P j a ≠ 0 ∧ score P (j+1) u ≠ 0 := by
         simpa [score,mul_ne_zero_iff] using hp
       have hr : Q j a / P j a ≤ ratioColumn P Q sigma j :=
-        Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ha,hparts.1⟩)
+        Finset.le_sup (f := fun a => Q j a / P j a)
+          (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ha,hparts.1⟩)
       have hhead : Q j a ≤ ratioColumn P Q sigma j * P j a := by
-        simpa [div_mul_cancel₀ _ hparts.1] using mul_le_mul_right' hr (P j a)
+        simpa [div_mul_cancel₀ _ hparts.1] using mul_le_mul_of_nonneg_right hr (show 0 ≤ P j a from zero_le)
       have htail := ih (j+1) u hu hparts.2
       calc
         score Q j (a::u) = Q j a * score Q (j+1) u := rfl
         _ ≤ (ratioColumn P Q sigma j * P j a) *
             (ratioProduct P Q sigma (j+1) h * score P (j+1) u) := by
-          exact mul_le_mul hhead htail (zero_le _) (zero_le _)
+          exact mul_le_mul hhead htail zero_le zero_le
         _ = ratioProduct P Q sigma j (h+1) * score P j (a::u) := by
           simp [ratioProduct,score,mul_assoc,mul_comm,mul_left_comm]
 
@@ -359,7 +363,7 @@ theorem common_entries_exact (P Q : Matrix) (sigma j h : ℕ) (eps : Weight) (w 
       ⟨hw,by simpa using hle⟩
     have hrisk : eps < ratioProduct P Q sigma j h * cutBound P sigma j b :=
       hq.trans_le ((ratio_domination P Q sigma j h w hw hp).trans
-        (mul_le_mul_left' (cut_score_le P sigma j b w hwb) _))
+        (mul_le_mul_of_nonneg_left (cut_score_le P sigma j b w hwb) zero_le))
     obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp hwb
     have htail : score P (j+b.1.length) v ≠ 0 := by
       rw [score_append] at hp
@@ -386,16 +390,17 @@ theorem no_risky_blocks (P Q : Matrix) (sigma j h : ℕ) (eps : Weight)
     (hsafe : ratioProduct P Q sigma j h *
       (frontier P sigma eps j h 1).sup (cutBound P sigma j) ≤ eps) :
     risky P Q sigma eps j h = ∅ := by
-  apply Finset.eq_empty_iff_forall_not_mem.mpr
+  apply Finset.eq_empty_iff_forall_notMem.mpr
   intro b hb
   obtain ⟨hf,hr⟩ := Finset.mem_filter.mp hb
-  have hbnd := mul_le_mul_left' (Finset.le_sup hf : cutBound P sigma j b ≤
-    (frontier P sigma eps j h 1).sup (cutBound P sigma j)) (ratioProduct P Q sigma j h)
+  have hbnd := mul_le_mul_of_nonneg_left (Finset.le_sup hf : cutBound P sigma j b ≤
+    (frontier P sigma eps j h 1).sup (cutBound P sigma j))
+    (show 0 ≤ ratioProduct P Q sigma j h from zero_le)
   exact (not_lt_of_ge (hbnd.trans hsafe)) hr
 
 theorem risk_threshold_monotone (R eps x y : Weight) (hxy : x ≤ y)
     (hx : eps < R*x) : eps < R*y := by
-  exact hx.trans_le (mul_le_mul_left' hxy R)
+  exact hx.trans_le (mul_le_mul_of_nonneg_left hxy zero_le)
 
 theorem no_entrant_certificate (P Q : Matrix) (sigma j h : ℕ) (eps : Weight)
     (hsafe : ratioProduct P Q sigma j h *
@@ -447,8 +452,8 @@ theorem updated_maximum_score (P Q : Matrix) (sigma h : ℕ) (eps : Weight)
   apply le_antisymm (Finset.sup_mono (Finset.filter_subset _ _))
   change starts.sup (fun j => score Q j w) ≤ _
   rw [he]
-  apply Finset.le_sup
-  exact Finset.mem_filter.mpr ⟨hj,by simpa [mergedScore,he] using hlive⟩
+  exact Finset.le_sup (f := fun j => score Q j w)
+    (Finset.mem_filter.mpr ⟨hj,by simpa [mergedScore,he] using hlive⟩)
 
 theorem frontier_shape (P : Matrix) (sigma j h : ℕ) (eps c : Weight) (b : Cut)
     (hb : b ∈ frontier P sigma eps j h c) : b.1.length + b.2 = h := by
@@ -459,7 +464,7 @@ theorem frontier_shape (P : Matrix) (sigma j h : ℕ) (eps c : Weight) (b : Cut)
       · have he := Finset.mem_singleton.mp hb
         subst b
         simp
-      · exact False.elim (Finset.not_mem_empty _ hb)
+      · exact False.elim (Finset.notMem_empty _ hb)
   | succ h ih =>
       by_cases hc : c * bound P P sigma j (h+1) .all ≤ eps
       · rw [frontier,if_pos hc] at hb
@@ -529,7 +534,7 @@ theorem new_entries_exact (P Q : Matrix) (sigma j h : ℕ) (eps : Weight) (w : W
   constructor
   · rintro (hc | hb)
     · exact ⟨hc.1,hc.2.2.1,hc.2.2.2⟩
-    · exact ⟨hb.1,by rw [hb.2.1]; exact zero_le _,hb.2.2⟩
+    · exact ⟨hb.1,by rw [hb.2.1]; exact zero_le,hb.2.2⟩
   · rintro ⟨hw,hle,hq⟩
     by_cases hp : score P j w = 0
     · exact Or.inr ⟨hw,hp,hq⟩
@@ -621,7 +626,7 @@ theorem perturbed_positive (delta : Weight) (hd : delta < half) (i a : ℕ)
   · subst i
     have haa : a = 0 ∨ a = 1 := by omega
     rcases haa with rfl | rfl
-    · simpa [perturbed] using add_pos_of_pos_of_nonneg hp (zero_le delta)
+    · simpa [perturbed] using add_pos_of_pos_of_nonneg hp (show 0 ≤ delta from zero_le)
     · simpa [perturbed] using (tsub_pos_iff_lt.mpr hd : 0 < half-delta)
   · simpa [perturbed,hi,uniform,ha] using hp
 
@@ -645,7 +650,7 @@ theorem perturbation_distance (delta : Weight) (hd : delta ≤ half) (i a : ℕ)
 
 theorem uniform_list_empty (h : ℕ) :
     enumerate uniform uniform 2 (half^h) 0 h 1 .all = ∅ := by
-  apply Finset.eq_empty_iff_forall_not_mem.mpr
+  apply Finset.eq_empty_iff_forall_notMem.mpr
   intro w hw
   obtain ⟨hw',hq,hs⟩ := (enumerate_probability uniform uniform 2 0 h .all (half^h) 1 w).mp hw
   have he := uniform_score 0 h w hw'
@@ -667,7 +672,7 @@ theorem perturbed_list (delta : Weight) (hd : 0 < delta) (n : ℕ) :
       have hle : score (perturbed delta) 0 (1::v) ≤ half^(n+1) := by
         simp only [score,perturbed,if_pos rfl,if_neg (by decide : (1:ℕ) ≠ 0),ht]
         calc
-          (half-delta)*half^n ≤ half*half^n := mul_le_mul_right' (tsub_le_self) _
+          (half-delta)*half^n ≤ half*half^n := mul_le_mul_of_nonneg_right tsub_le_self zero_le
           _ = half^(n+1) := by rw [pow_succ]; ac_rfl
       exact False.elim ((not_lt_of_ge hle) hs)
   · intro hw

@@ -18,13 +18,18 @@
 - Static synchronization of independent Challenge definitions/signatures and
   complete Solution proof source; no admissions, custom axioms or unsafe
   proof shortcuts in canonical or Solution source.
-- Relevant pinned Mathlib APIs reviewed at commit
-  `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-- Metadata validated against the official Palomar v0.4 schema.
-- Independent agent source review found no mathematical blocker in the
-  frontier partition, support-state searches, finite probe bounds, rescoring,
-  maximum aggregation or perturbation construction. This is source review,
-  not Lean kernel verification or independent human review.
+- All Lake targets built on Lean `v4.37.0-rc1` and Mathlib
+  `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. All 48 canonical and Solution
+  statements match the original PR signatures.
+- Both the canonical and independent Solution axiom audits found only
+  `propext`, `Quot.sound` and `Classical.choice`.
+- Sandboxed Comparator accepted all 48 statements from separately exported
+  Challenge and Solution modules using the default Lean kernel. The temporary
+  local configuration set `enable_nanoda: false`.
+- The metadata passed the bundled Palomar v0.4 schema. The updated paper PDF
+  was built with Tectonic, and the regenerated archive and file digests passed
+  integrity checks.
+- The original static review is recorded in `checks/source_review.json`.
 - The final implementation rerun includes iterative packed-word power
   construction and linear window iteration; the counts above are from that
   rerun.
@@ -38,15 +43,15 @@ ratio-screened common-support entrants, new-support entrants, composed update,
 changed-column rescoring, maximum aggregation and exponential perturbation
 example. Finite prefix-probe and frontier-cardinality bounds are targets.
 
-The Python implementation is independently checked rather than formally
-refined from Lean. Its sorted frontier, binary search, packed codes, occurrence
-index and dictionary implementation are outside formal scope, as are machine
-bit costs and the stable-family operation derivation.
+The Python tests check the sorted frontier, binary search, packed codes,
+occurrence index and dictionary implementation. The Lean statements cover
+the underlying mathematical search and its finite bounds. The implementation,
+machine bit costs and the stable-family operation derivation are outside formal
+scope.
 
-## Not executed or established
+## Remaining checks
 
-Lean elaboration/compilation, kernel verification, runtime axiom dependency
-inspection, Comparator and NanoDa. No biological benchmark, optimized IPK
-integration, universal speedup, low-memory guarantee, dynamic re-anchoring
-bound or independent human review is claimed. Source review can miss
-elaboration errors. The research result is Claimed; formal status is Partial.
+NanoDa, biological benchmarks, optimized IPK integration and independent
+human review remain open. The measured probe comparison uses a prepared
+anchor and a cold prefix baseline. The storage and re-anchoring costs
+depend on the workload.
