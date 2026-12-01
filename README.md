@@ -1,5 +1,7 @@
 # Theoretical open questions in phylogenetics
 
+**Catalogue v2 infrastructure:** [specification](docs/CATALOGUE.md) · [contributing](CONTRIBUTING.md) · [citation](CITATION.cff). Legacy statistics below remain historical during the migration.
+
 Ongoing research on theoretical questions from the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) for which this project claims an answer. Draft packages collect manuscripts, Lean formalizations and independent checks. [Question catalogue](questions.tsv) · [Drafts](drafts.tsv) · [Open claimed PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+is%3Aopen+label%3AClaimed)
 
 ## Repository statistics
