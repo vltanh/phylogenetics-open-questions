@@ -1,6 +1,6 @@
 # Verification record
 
-Date: 2026-11-29. Status: **source-reviewed, uncompiled Lean draft**.
+Status **Claimed**. November 30, 2026 verification.
 
 ## Mathematical and computational checks performed
 
@@ -10,21 +10,21 @@ Date: 2026-11-29. Status: **source-reviewed, uncompiled Lean draft**.
 4. Independent uniform-witness enumeration: **6,612 paths**, **6,625 strict comparisons**; exact initialization followed by transient length one and period two. Separate recurrence reproduction agrees.
 5. Source-level audit of **21** independent Challenge/Solution target statements, verbatim shared definitions, Challenge imports, dependency pins, and no admission or new-axiom commands in library/Solution sources.
 6. v0.4 metadata checked against the official schema, retrieved as blob `19f4a46a1bc0e4798dca7bcb7ed57281b1c8c996`.
-7. Manuscript PDF rendered and visually checked after layout fixes. Its numbered statements and mathematical certificate tables have corresponding Lean targets.
+7. The updated manuscript PDF was rebuilt with Tectonic and checked for clipping. Its numbered statements and mathematical certificate tables have corresponding Lean targets.
 8. Deterministic archive checked byte-for-byte against its source files and SHA-256 manifest.
 
 The coordinating agent independently rederived both numerical witnesses; another agent reviewed mathematical and formal-source correspondence. These are AI reviews, not human peer review.
 
-## Not performed
+## Lean verification
 
-- Lean parsing/elaboration or compilation.
-- Lean kernel verification or an executed axiom dependency audit.
-- Palomar Comparator or NanoDa.
-- External Palomar submission or acceptance.
-- Reproduction of historical FASTP, current MULTALIN, or its biological default score matrices.
-- Exhaustive novelty certification.
-
-`decide` in the Lean draft requests future kernel reduction of complete finite certificates. The presence of that source command is not a completed kernel check. The generic perturbation, maximum-selection, clustering and orbit arguments are source-reviewed proofs. Exact Python computations cannot substitute for their eventual Lean elaboration.
+All 21 target statements passed the pinned Lean build and enforcing audit. Only
+`propext`, `Quot.sound` and `Classical.choice` occur as axioms. The kernel checks
+finite comparisons separately for each merge and initial pair, using Boolean
+list tests and their membership lemmas. The sandboxed Comparator accepted
+all 21 statements with Lean's default kernel from independent module exports.
+The temporary local configuration disables NanoDa. The tracked configuration
+enables NanoDa for downstream verification. The package has no external
+Palomar submission or acceptance.
 
 ## Scope
 

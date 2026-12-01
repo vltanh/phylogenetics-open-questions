@@ -6,17 +6,34 @@ public import CorpetCycle.Main
 
 namespace CorpetCycle.Uniform
 
-set_option maxRecDepth 1000000
-set_option maxHeartbeats 0
+set_option maxRecDepth 8000
+set_option maxHeartbeats 1200000
 
 @[simp] lemma eval_parameters (f : Feature) :
     eval f parameters = (integerScore f : ℝ) := by
   simp [eval, parameters, integerScore, Int.cast_sum, Int.cast_mul]
 
 /-- The seven merge certificates include the transient from exact initialization. -/
-theorem exact_certificates : ∀ c ∈ certificates, ExactMerge c.1 c.2.1 c.2.2 := by decide
+theorem exact_certificates : ∀ c ∈ certificates, ExactMerge c.1 c.2.1 c.2.2 := by
+  intro c hc
+  fin_cases hc
+  all_goals
+    unfold ExactMerge
+    constructor
+    · decide +kernel
+    · apply trace_forall_of_all
+      decide +kernel
 
-theorem exact_initial_certificates : ∀ p ∈ pairs 4, ExactInitial p.1 p.2 := by decide
+theorem exact_initial_certificates : ∀ p ∈ pairs 4, ExactInitial p.1 p.2 := by
+  intro p hp
+  fin_cases hp
+  all_goals
+    unfold ExactInitial
+    constructor
+    · apply trace_exists_of_any
+      decide +kernel
+    · apply trace_forall_of_all
+      decide +kernel
 
 lemma align_of_exact {P Q : Profile} {t : Trace} (h : ExactMerge P Q t) :
     align parameters P Q = mergeTrace P Q t := by
@@ -79,25 +96,6 @@ lemma progressive_values :
   · simp only [treeV,cherry,progressive,h01,h013,hV]
     decide
 
-lemma uniform_initialization : initialTree = startTree := by
-  have h01 := exact_initial_score (exact_initial_certificates (0,1) (by decide))
-  have h02 := exact_initial_score (exact_initial_certificates (0,2) (by decide))
-  have h03 := exact_initial_score (exact_initial_certificates (0,3) (by decide))
-  have h12 := exact_initial_score (exact_initial_certificates (1,2) (by decide))
-  have h13 := exact_initial_score (exact_initial_certificates (1,3) (by decide))
-  have h23 := exact_initial_score (exact_initial_certificates (2,3) (by decide))
-  norm_num [initialValue] at h01 h02 h03 h12 h13 h23
-  norm_num [initialTree,guide,agglomerate,chooseMax,pairs,clusterScore,
-    mergeClusters,initialClusters,leaves,h01,h02,h03,h12,h13,h23,startTree,cherry]
-
-lemma guide_values :
-    guide (fun i j => eval (pairFeature alignmentU i j) parameters) = treeV ∧
-    guide (fun i j => eval (pairFeature alignmentV i j) parameters) = treeU := by
-  norm_num [guide,agglomerate,chooseMax,pairs,clusterScore,mergeClusters,
-    initialClusters,leaves,eval_parameters,integerScore,values,pairFeature,
-    projectedColumns,internalColumns,pairFeatureRuns,residueFeature,gapFeature,
-    alignmentU,alignmentV,treeU,treeV,cherry,Fin.sum_univ_succ]
-
 /-- Strictness of every non-forced guide choice in the uniform run. -/
 theorem uniform_guide_strict :
     (∀ p ∈ pairs 4, p ≠ (0,1) → initialValue p.1 p.2 < initialValue 0 1) ∧
@@ -117,6 +115,111 @@ theorem uniform_guide_strict :
       2 * integerScore (pairFeature alignmentV 2 3) := by
   decide
 
+private theorem guide_after_01 (s : ℕ → ℕ → ℝ)
+    (hfirst : ∀ p ∈ pairs 4, p ≠ (0,1) → s p.1 p.2 < s 0 1)
+    (winner : Cell) (hw : winner ∈ pairs 3)
+    (hsecond : ∀ p ∈ pairs 3, p ≠ winner →
+      clusterScore s [cherry, .leaf 2, .leaf 3] p <
+        clusterScore s [cherry, .leaf 2, .leaf 3] winner) :
+    guide s = agglomerate s 1 (mergeClusters [cherry, .leaf 2, .leaf 3] winner) := by
+  have ha : chooseMax (clusterScore s initialClusters) (pairs initialClusters.length) =
+      some (0,1) := by
+    apply chooseMax_eq_of_strict
+    · decide
+    · intro p hp hne
+      have hh := hfirst p hp hne
+      change p ∈ [(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)] at hp
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;>
+        simpa [clusterScore, initialClusters, leaves] using hh
+  have hb : chooseMax (clusterScore s [cherry, .leaf 2, .leaf 3])
+      (pairs ([cherry, .leaf 2, .leaf 3] : List Tree).length) = some winner :=
+    chooseMax_eq_of_strict _ hw hsecond
+  rw [guide, agglomerate, ha]
+  change agglomerate s 2 [cherry, .leaf 2, .leaf 3] = _
+  rw [agglomerate, hb]
+
+lemma uniform_initialization : initialTree = startTree := by
+  have h01 := exact_initial_score (exact_initial_certificates (0,1) (by decide))
+  have h02 := exact_initial_score (exact_initial_certificates (0,2) (by decide))
+  have h03 := exact_initial_score (exact_initial_certificates (0,3) (by decide))
+  have h12 := exact_initial_score (exact_initial_certificates (1,2) (by decide))
+  have h13 := exact_initial_score (exact_initial_certificates (1,3) (by decide))
+  have h23 := exact_initial_score (exact_initial_certificates (2,3) (by decide))
+  norm_num [initialValue] at h01 h02 h03 h12 h13 h23
+  unfold initialTree
+  calc
+    _ = agglomerate pairOptimum 1 (mergeClusters [cherry, .leaf 2, .leaf 3] (0,1)) := by
+      refine guide_after_01 pairOptimum ?_ (0,1) (by decide) ?_
+      · intro p hp hne
+        change p ∈ [(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)] at hp
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
+        · exact (hne rfl).elim
+        all_goals norm_num [h01, h02, h03, h12, h13, h23]
+      · intro p hp hne
+        change p ∈ [(0,1),(0,2),(1,2)] at hp
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl | rfl
+        · exact (hne rfl).elim
+        all_goals norm_num [clusterScore, cherry, leaves, h02, h03, h12, h13, h23]
+    _ = startTree := agglomerate_two pairOptimum _ _
+
+lemma guide_values :
+    guide (fun i j => eval (pairFeature alignmentU i j) parameters) = treeV ∧
+    guide (fun i j => eval (pairFeature alignmentV i j) parameters) = treeU := by
+  obtain ⟨_, hU, hV, _, _, hU02, hU23, hV02, hV03⟩ := uniform_guide_strict
+  let u i j := eval (pairFeature alignmentU i j) parameters
+  let v i j := eval (pairFeature alignmentV i j) parameters
+  change guide u = treeV ∧ guide v = treeU
+  have hu : ∀ p ∈ pairs 4, p ≠ (0,1) → u p.1 p.2 < u 0 1 := by
+    intro p hp hn
+    simp only [u, eval_parameters]
+    exact_mod_cast hU p hp hn
+  have hv : ∀ p ∈ pairs 4, p ≠ (0,1) → v p.1 p.2 < v 0 1 := by
+    intro p hp hn
+    simp only [v, eval_parameters]
+    exact_mod_cast hV p hp hn
+  constructor
+  · calc
+      _ = agglomerate u 1 (mergeClusters [cherry, .leaf 2, .leaf 3] (0,2)) := by
+        apply guide_after_01 u hu _ (by decide)
+        intro p hp hn
+        change p ∈ [(0,1),(0,2),(1,2)] at hp
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl | rfl
+        · have h : u 0 2 + u 1 2 < u 0 3 + u 1 3 := by
+            simp only [u, eval_parameters]
+            exact_mod_cast hU02
+          simp [clusterScore, cherry, leaves]
+          linarith
+        · exact (hn rfl).elim
+        · have h : 2 * u 2 3 < u 0 3 + u 1 3 := by
+            simp only [u, eval_parameters]
+            exact_mod_cast hU23
+          simp [clusterScore, cherry, leaves]
+          linarith
+      _ = treeV := agglomerate_two u _ _
+  · calc
+      _ = agglomerate v 1 (mergeClusters [cherry, .leaf 2, .leaf 3] (1,2)) := by
+        apply guide_after_01 v hv _ (by decide)
+        intro p hp hn
+        change p ∈ [(0,1),(0,2),(1,2)] at hp
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl | rfl
+        · have h : v 0 2 + v 1 2 < 2 * v 2 3 := by
+            simp only [v, eval_parameters]
+            exact_mod_cast hV02
+          simp [clusterScore, cherry, leaves]
+          linarith
+        · have h : v 0 3 + v 1 3 < 2 * v 2 3 := by
+            simp only [v, eval_parameters]
+            exact_mod_cast hV03
+          simp [clusterScore, cherry, leaves]
+          linarith
+        · exact (hn rfl).elim
+      _ = treeU := agglomerate_two v _ _
+
 /-- Paper Theorem 2: uniform match 11, mismatch 1, gap 14 already gives a
     two-cycle, reached after one step from exact pairwise initialization. -/
 theorem uniform_cycle :
@@ -131,8 +234,10 @@ theorem uniform_cycle :
 /-- The ordinary score rises from 151 to 164 and then falls back to 151. -/
 theorem uniform_scores :
     sumPairs parameters alignmentU = 164 ∧ sumPairs parameters alignmentV = 151 := by
-  norm_num [sumPairs,pairs,eval_parameters,integerScore,values,pairFeature,
-    projectedColumns,internalColumns,pairFeatureRuns,residueFeature,gapFeature,
-    alignmentU,alignmentV,Fin.sum_univ_succ]
+  have hu : ((pairs 4).map fun p => integerScore (pairFeature alignmentU p.1 p.2)).sum = 164 := by
+    decide +kernel
+  have hv : ((pairs 4).map fun p => integerScore (pairFeature alignmentV p.1 p.2)).sum = 151 := by
+    decide +kernel
+  simp [sumPairs_of_integer parameters integerScore eval_parameters, hu, hv]
 
 end CorpetCycle.Uniform

@@ -10,7 +10,7 @@ import all CorpetCycle.Main
 import all CorpetCycle.Uniform
 import all CorpetCycle.Solution
 
-/-! Future kernel axiom report; not executed for this source-reviewed draft. -/
+/-! Kernel axiom report for the checked library and Solution. -/
 
 #print axioms CorpetCycle.dominance_sound
 #print axioms CorpetCycle.parameters_positive

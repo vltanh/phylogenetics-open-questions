@@ -65,7 +65,7 @@ theorem robust_initialization {θ : Parameters} (hθ : InBox θ) : initialTree �
   · intro p hp hne
     have hh := dominance_sound hθ (guide_certificates.1.1 p hp hne)
     change p ∈ [(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)] at hp
-    simp only [List.mem_cons, List.mem_singleton] at hp
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;>
       simpa only [h01,h02,h03,h12,h13,h23] using hh
   · rw [h01,h02,h03]
@@ -133,13 +133,19 @@ theorem no_strict_decreasing_potential {θ : Parameters} (hθ : InBox θ) :
   intro t ht
   exact neg_lt_neg (hV t ht)
 
+theorem sumPairs_of_integer (θ : Parameters) (score : Feature → ℤ)
+    (hscore : ∀ f, eval f θ = (score f : ℝ)) (P : Profile) :
+    sumPairs θ P = (((pairs 4).map fun p => score (pairFeature P p.1 p.2)).sum : ℤ) := by
+  simp [sumPairs, hscore, Function.comp_def]
+
 /-- Paper Corollary 3: the actual sum-of-pairs score drops by 38 at the center. -/
 theorem center_score_drop :
     sumPairs centerParameters alignmentA = 417 ∧
     sumPairs centerParameters alignmentB = 379 ∧
     sumPairs centerParameters alignmentB < sumPairs centerParameters alignmentA := by
-  norm_num [sumPairs, pairs, pairFeature, projectedColumns, internalColumns, pairFeatureRuns, alignmentA, alignmentB,
-    eval, centerParameters, center, residueFeature, gapFeature, Fin.sum_univ_succ]
+  simp only [sumPairs_of_integer centerParameters centerScore eval_center,
+    center_certificate_values.2.2.1, center_certificate_values.2.2.2]
+  norm_num
 
 /-- Paper Proposition 1: the radius 4/5 is sharp for preserving every strict
     guide-tree comparison of these two displayed alignments. -/

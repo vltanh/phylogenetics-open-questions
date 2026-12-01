@@ -87,6 +87,7 @@ end CorpetCycleChallenge
 
 namespace CorpetCycleUniformChallenge
 
+open CorpetCycle (pairs pairFeature sumPairs)
 open CorpetCycle.Uniform
 
 theorem exact_certificates : ∀ c ∈ certificates, ExactMerge c.1 c.2.1 c.2.2 := by

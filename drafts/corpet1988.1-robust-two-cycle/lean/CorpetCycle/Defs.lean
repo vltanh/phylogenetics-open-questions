@@ -267,7 +267,7 @@ noncomputable def sumPairs (θ : Parameters) (P : Profile) : ℝ :=
 def centerParameters : Parameters := fun i => (center i : ℝ)
 
 /-- A boundary point: the two alternative second cluster merges tie. -/
-def boundaryParameters : Parameters := ![(76:ℝ)/5, (79:ℝ)/5, 1, 29, (41:ℝ)/5, 19, 13]
+noncomputable def boundaryParameters : Parameters := ![(76:ℝ)/5, (79:ℝ)/5, 1, 29, (41:ℝ)/5, 19, 13]
 
 namespace Uniform
 

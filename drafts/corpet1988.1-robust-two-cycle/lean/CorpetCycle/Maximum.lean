@@ -15,6 +15,7 @@ lemma chooseMax_none (xs : List α) : chooseMax score xs = none ↔ xs = [] := b
   | nil => simp [chooseMax]
   | cons a xs =>
       cases h : chooseMax score xs <;> simp [chooseMax, h]
+      split <;> simp
 
 lemma chooseMax_mem {xs : List α} {a : α} (h : chooseMax score xs = some a) : a ∈ xs := by
   induction xs generalizing a with
@@ -106,7 +107,9 @@ lemma initial_optimum_of_certificate {θ : Parameters} (hθ : InBox θ)
   cases hx : chooseMax score (traces P.length Q.length) with
   | none =>
       have hempty := (chooseMax_none score _).mp hx
-      simp only [hempty, List.not_mem_nil] at ht
+      change t ∈ traces P.length Q.length at ht
+      rw [hempty] at ht
+      simp at ht
   | some u =>
       have hu := chooseMax_mem score hx
       have hle := chooseMax_upper score hx t ht

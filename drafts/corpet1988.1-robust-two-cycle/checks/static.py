@@ -32,4 +32,4 @@ manifest=json.loads((LEAN/'lake-manifest.json').read_text())
 assert (LEAN/'lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
 assert next(x for x in manifest['packages'] if x['name']=='mathlib')['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
 print(f'{len(targets)} synchronized target statements; proof-source and dependency-pin checks passed.')
-print('Lean elaboration/kernel checks, axiom audit, Comparator and NanoDa were NOT run.')
+print('This command checks source alignment and the dependency pins.')

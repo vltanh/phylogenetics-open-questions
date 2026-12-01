@@ -2,9 +2,9 @@
 
 **Question:** `corpet1988.1`, from *Multiple sequence alignment with hierarchical clustering* (1988), [doi:10.1093/nar/16.22.10881](https://doi.org/10.1093/nar/16.22.10881).
 
-The published alignment–clustering iteration does not always converge. This directory gives two four-sequence counterexamples, a [five-page manuscript](docs/paper.pdf), complete source-reviewed Lean drafts, exact executable checks, and an independent Palomar package. The mathematical scope is the original scoring framework, with exact pairwise initialization specified explicitly.
+The published alignment–clustering iteration does not always converge. This directory gives two four-sequence counterexamples, a [manuscript](docs/paper.pdf), Lean proofs, exact executable checks, and an independent Palomar package. The mathematical scope is the original scoring framework, with exact pairwise initialization specified explicitly.
 
-**Formal status: uncompiled draft.** No Lean elaboration, kernel check, runtime axiom audit, Comparator, or NanoDa run has been performed. The paper and targets are synchronized, and independent exact enumerations confirm the finite witnesses. This is not a claim of machine-certified proof or Palomar acceptance.
+**Claimed.** All 21 Lean targets passed the pinned build, enforcing axiom audit, and sandboxed Comparator with Lean's default kernel. Independent exact enumerations also confirm both witnesses.
 
 ## Results
 
@@ -55,7 +55,7 @@ python3 checks/static.py
 - `PALOMAR.md`, `VERIFICATION.md`, `SOURCES.md`: submission instructions, audit scope, and source fidelity.
 - `submission.zip`: self-contained project snapshot, with `lean/` as its project path.
 
-## Future kernel verification
+## Reproduce the Lean build and audit
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`, including exact dependency revisions. With those dependencies available:
 
@@ -64,10 +64,9 @@ cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/CorpetCycle/comparator.json
 ```
 
-These commands are supplied for subsequent checking and were not executed here. Independent Challenge holes are intentional specifications; proof libraries and Solution have no theorem holes or new axiom declarations.
+The standalone Challenge contains 21 intentional placeholders. The local Comparator run used exported Challenge and Solution modules with NanoDa disabled in a temporary configuration. See [the verification record](VERIFICATION.md) for scope.
 
 ## Review and credit
 
