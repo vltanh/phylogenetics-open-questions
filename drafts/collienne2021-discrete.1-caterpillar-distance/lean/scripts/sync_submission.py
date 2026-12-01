@@ -47,9 +47,19 @@ def theorem_spans(source):
     for k,match in enumerate(declarations):
         if match.group(1)!='theorem':continue
         name=re.match(r'theorem (\w+)\b',source[match.start():]).group(1)
-        proof=source.index(':=',match.start())
         end=declarations[k+1].start() if k+1<len(declarations) else len(source)
-        assert proof<end,f'missing proof assignment: {name}'
+        depth = 0
+        for token in re.finditer(r':=|[()[\]{}⟨⟩]',source[match.start():end]):
+            if token[0] == ':=':
+                if depth == 0:
+                    proof = match.start() + token.start()
+                    break
+            elif token[0] in '([{⟨':
+                depth += 1
+            else:
+                depth -= 1
+        else:
+            raise ValueError(f'missing proof assignment: {name}')
         yield name,match.start(),proof,end
 
 
@@ -95,7 +105,7 @@ def generated():
     assert len(set(names))==len(names),'duplicate theorem name'
     solution=clean('import Mathlib\n\n'
         '/-! Standalone complete proof replay, including the attributed companion transfer.\n'
-        'Source-reviewed and uncompiled. No kernel verification is claimed. -/\n\n'
+        'The supplied audit lists the exported proof targets. -/\n\n'
         +'\n'.join('/- Source module: '+module+' -/\n'+without_imports(source)
                   for module,source in modules))
     challenge=clean('import Mathlib\n\n'
@@ -120,7 +130,7 @@ def generated():
         'theorem_names':names,'definition_names':[],
         'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
     audit=clean('\n'.join('import '+module for module,_ in modules)
-        +'\n\n/-! Supplied runtime audit. Not executed during source review. -/\n\n'
+        +'\n\n/-! Runtime axiom audit for the canonical modules. -/\n\n'
         +'\n'.join('#print axioms '+name for name in names))
     return {DEST/'Challenge.lean':challenge,DEST/'Solution.lean':solution,
         DEST/'comparator.json':json.dumps(comparator,indent=2)+'\n',

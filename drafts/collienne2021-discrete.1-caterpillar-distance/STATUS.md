@@ -16,6 +16,6 @@ The practical executable computes the entire distance in O(n log n) operations u
 
 ## Remaining gap and disposition
 
-No mathematical subcase of the original primary-source caterpillar question is intentionally left open. This remains a **claimed research result** pending external review and Lean compilation. The sources are source-reviewed, uncompiled drafts; no kernel verification is claimed.
+The result covers the primary-source caterpillar question for every nontrivial labelled caterpillar. The pinned Lean package verifies the formula under the explicit unit-minimum and finite affine subdivision premises. The paper supplies the comparison with published FindPath+ and explains the interval subdivision argument.
 
 Expanded-path output time, faster general-tree distances, and exact Euclidean time-tree geodesics are separate problems. The question is ready for external review; further throughput should go to a new untouched question rather than a smaller caterpillar subclass.

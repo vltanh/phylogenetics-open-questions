@@ -558,16 +558,18 @@ def walkCost {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
   | .facet _ _ _ _ _ _ _ tail => walkCost norm tail
 
 def walkSegments {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
-    {x y} : Walk Adj x y → ℕ
-  | .nil _ _ _ => 0
-  | .segment _ _ _ _ _ tail => walkSegments tail + 1
-  | .facet _ _ _ _ _ _ _ tail => walkSegments tail
+    {x y} (w : Walk Adj x y) : ℕ := by
+  induction w with
+  | nil => exact 0
+  | segment _ _ _ _ _ _ n => exact n + 1
+  | facet _ _ _ _ _ _ _ _ n => exact n
 
 def walkFacets {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
-    {x y} : Walk Adj x y → ℕ
-  | .nil _ _ _ => 0
-  | .segment _ _ _ _ _ tail => walkFacets tail
-  | .facet _ _ _ _ _ _ _ tail => walkFacets tail + 1
+    {x y} (w : Walk Adj x y) : ℕ := by
+  induction w with
+  | nil => exact 0
+  | segment _ _ _ _ _ _ n => exact n
+  | facet _ _ _ _ _ _ _ _ n => exact n + 1
 
 def distance {N : ℕ} {C : Type*} (Adj : Slot N → C → C → Prop)
     (norm : Clock N → Clock N → ℝ) (x y : C × Clock N) : ℝ :=
@@ -1001,7 +1003,7 @@ theorem parentSlot_zero {n : ℕ} : parentSlot (0 : Fin (n + 2)) = 0 := by
 theorem parentSlot_succ {n : ℕ} (i : Fin (n + 1)) : parentSlot i.succ = i := by
   sorry
 
-theorem parentSlot_monotone {n : ℕ} : Monotone (parentSlot (n := by
+theorem parentSlot_monotone {n : ℕ} : Monotone (parentSlot (n := n)) := by
   sorry
 
 def catParent {n : ℕ} (c : CatChamber n) (a : Fin (n + 2)) : Fin (n + 1) :=
@@ -1481,10 +1483,11 @@ inductive UnitGridWalk {N : ℕ} {C : Type*} (Adj : Slot N → C → C → Prop)
       UnitGridWalk Adj (c,u) z
 
 def unitGridCost {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
-    {x y} : UnitGridWalk Adj x y → ℝ
-  | .nil _ _ _ => 0
-  | .time _ _ _ _ _ _ tail => 1 + unitGridCost tail
-  | .facet _ _ _ _ _ _ _ tail => 1 + unitGridCost tail
+    {x y} (w : UnitGridWalk Adj x y) : ℝ := by
+  induction w with
+  | nil => exact 0
+  | time _ _ _ _ _ _ _ total => exact 1 + total
+  | facet _ _ _ _ _ _ _ _ total => exact 1 + total
 
 def prependClockPath {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
     {c : C} {u v : IClock N} {z : C × IClock N} :

@@ -41,7 +41,9 @@ theorem quantize_facet {N : ℕ} {δ : ℝ} {u : Clock N} (i : Slot N)
 theorem slack_facet {N : ℕ} (δ : ℝ) {u : IClock N} (i : Slot N)
     (hunit : u i.hi = u i.lo + 1) : slack δ u i.lo = slack δ u i.hi := by
   have hr : (u i.hi : ℝ) = (u i.lo : ℝ) + 1 := by exact_mod_cast hunit
-  simp only [slack, hr, Slot.lo, Slot.hi, Nat.cast_add, Nat.cast_one]
+  unfold slack
+  rw [hr]
+  simp only [Slot.lo, Slot.hi, Nat.cast_add, Nat.cast_one]
   ring
 
 theorem l1_slack {N : ℕ} {δ : ℝ} (hδ : 0 ≤ δ) (u v : IClock N) :
@@ -184,8 +186,11 @@ theorem closeGridWalk_cost_bound {N : ℕ} {C : Type*}
   have hq := projectGridWalk_cost_bound (le_of_lt hδ) q
   have hu' := roundedSlack_l1_error hδ u
   have hv' := roundedSlack_l1_error hδ v
-  simp only [closeGridWalk, walkCost, appendWalk_cost, add_zero]
-  rw [l1_symm (roundedSlack δ v) v]
+  simp only [closeGridWalk, walkCost]
+  unfold roundedSlack at hu' hv' ⊢
+  rw [appendWalk_cost]
+  simp only [walkCost, add_zero]
+  rw [l1_symm (slack δ (quantize δ v)) v]
   change walkCost l1 (projectGridWalk δ (le_of_lt hδ) q) ≤ _ at hq
   linarith
 

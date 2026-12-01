@@ -36,7 +36,9 @@ theorem zero_adjacent_tie {n : ℕ} (h : Profile (Fin (n + 2)))
   have hu := fineClocks_cone o h ho
   by_cases hr : r = 0
   · subst r
-    rw [cat_bottom_swap]
+    have hbottom : catOfOrder (swapFineOrder o (0 : Fin (n + 1)).castSucc
+        (0 : Fin (n + 1)).succ) = catOfOrder o := cat_bottom_swap o
+    rw [hbottom]
     exact ⟨.nil (catOfOrder o) (fineClocks o h) hu, rfl⟩
   · have hpos : 0 < r.val := by
       have hne : r.val ≠ 0 := fun hv => hr (Fin.ext hv)
@@ -66,7 +68,11 @@ theorem zero_tie_gallery {n : ℕ} (h : Profile (Fin (n + 2)))
         (catOfOrder q, fineClocks q h) (catOfOrder p, fineClocks p h),
         TimeTreeLimit.walkCost TimeTreeLimit.l1 w = 0 := by
     intro q
-    refine wf.induction q (fun q ih hq => ?_)
+    refine wf.induction (C := fun q => InFine q h →
+      ∃ w : TimeTreeLimit.Walk CatAdj
+        (catOfOrder q, fineClocks q h) (catOfOrder p, fineClocks p h),
+        TimeTreeLimit.walkCost TimeTreeLimit.l1 w = 0) q ?_
+    intro q ih hq
     by_cases hmono : Monotone (p.symm ∘ q)
     · have heq := fine_eq_of_relative_monotone q p hmono
       subst q

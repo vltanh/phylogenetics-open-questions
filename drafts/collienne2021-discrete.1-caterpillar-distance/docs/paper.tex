@@ -26,17 +26,15 @@ spines. Then
  d_{\DCT_m}(T,R)=d_{\RNNI}(\bar T,\bar R)
  +\sum_a\abs{h_a-g_a}-2\min_a\max(h_a,g_a)+\min_a h_a+\min_a g_a.
 \]
-The additional height calculation takes linear time. The published
+The height term takes linear time. The published
 $O(n\sqrt{\log n})$ inversion-counting algorithm therefore yields the same
-bound for the complete discrete distance, answering the question in Section~4.2
-of Collienne et al. (2021). The supplied practical implementation uses a
+bound for the discrete distance and answers Section~4.2 of Collienne et al. (2021). The supplied practical implementation uses a
 Fenwick tree and takes $O(n\log n)$ operations. The catalogue's transcription
 $O(\sqrt n\log n)$ is sublinear and cannot hold for explicit raw inputs; a
 linear input-probe lower bound explains this discrepancy. A sharper underlying
 result is a four-piece geodesic formula for the intrinsic $\ell_1$ metric on
-all physical caterpillar time trees, including tied times. Lean proof sources
-and a standalone Palomar package accompany the draft. They have been
-source-reviewed, not compiled or kernel-verified.
+all physical caterpillar time trees, including tied times. The pinned Lean
+build and the axiom audit of all 303 exported proofs pass.
 \end{abstract}
 
 \section{Question and conventions}
@@ -190,11 +188,21 @@ $s_\delta(u)_j=u_j+j\delta$, direct algebra for these operations gives
 Each rank descent contributes exactly the extra $\delta$; raises and
 settlements have the same cost. The topology schedule is independent of the
 times, and its number of descents is the published ranked distance $K$.
-The equivalence of these batched operations with the original FindPath+
-unit moves is the stable-gap compression proved in the companion
-draft \cite{compressed}. Those proof sources are also included locally.
-The correspondence between their trace model and this clock-program interface
-is a documented prose bridge, not a claimed cross-model kernel theorem.
+
+To see the correspondence with Algorithm~3 of \cite{dct}, let $i$ be the
+next occupied target rank and let $r$ be its target time. All ranks below $i$
+are already fixed. Clearing the preceding empty target times (lines 9--13)
+updates the suffix clocks $u_j$ to $\max(u_j,r+j-i)$ for $j\ge i$, charging
+the sum of the increments by stable-gap compression \cite{compressed}.
+When the active MRCA has rank $j>i$, lines 3--8 first lower its time to
+$u_{j-1}+1$ and then make the unique occupied-rank move. The clock vector
+keeps those occupied times and the MRCA rank becomes $j-1$. The total cost
+is $u_j-u_{j-1}$. At rank $i$ the remaining descent settles the clock at $r$.
+These steps preserve the fixed prefix. Induction on the target ranks gives
+the same clock-program schedule for every valid input clock pair, since
+the occupied-rank moves depend only on the ranked topology and the target
+cluster. The companion source proofs check the compression, and this
+argument identifies their trace with the clock program.
 
 For completeness, the continuous interpretation of the zero-spacing cost
 does not assume continuous shortestness. Quantize a weak ordered clock vector
@@ -306,9 +314,9 @@ rank-slack transfer. The finite affine interval-subdivision fact and the
 published literal DCT/FindPath shortestness facts are explicit foundations;
 the new metric identity is not assumed. The standalone Challenge and Solution
 retain identical concrete definitions and theorem signatures. The Solution
-contains complete proof sources and no placeholders. Source and signature
-checks are not a substitute for Lean elaboration: no compilation, kernel
-replay, Comparator run or Palomar acceptance is claimed.
+contains complete proof sources and no placeholders. The pinned toolchain
+elaborates the canonical and standalone libraries. All 303 configured
+Solution statements pass the kernel axiom audit and the local Lean Comparator.
 
 The independent checker constructs the literal finite caterpillar DCT graph
 using legal unit time moves and NNI moves, with no use of the formula or

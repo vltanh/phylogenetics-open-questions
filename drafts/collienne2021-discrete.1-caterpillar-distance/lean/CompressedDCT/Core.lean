@@ -8,7 +8,7 @@ theorem clear_raised (k : ℕ) (u : Profile) :
   funext j
   unfold clearOne raised
   by_cases h : u j ≤ k + j
-  · simp only [max_eq_right h, if_pos rfl]
+  · simp only [ite_true, max_eq_right h]
     have h' : u j ≤ k + 1 + j := by omega
     rw [max_eq_right h']
     omega
@@ -117,7 +117,7 @@ theorem update_between {N i a b c : ℕ} {u : Profile}
     by_cases e : j = i
     · subst j
       have h := ha.1 i hj
-      simp only [Function.update_same] at h ⊢
+      simp only [Function.update_self] at h ⊢
       omega
     · simpa [Function.update, e] using ha.1 j hj
   · intro j k hjk hk
@@ -125,12 +125,12 @@ theorem update_between {N i a b c : ℕ} {u : Profile}
     · subst j
       have ek : k ≠ i := by omega
       have h := hb.2 i k hjk hk
-      simp only [Function.update_same, Function.update_of_ne ek] at h ⊢
+      simp only [Function.update_self, Function.update_of_ne ek] at h ⊢
       omega
     · by_cases ek : k = i
       · subst k
         have h := ha.2 j i hjk hk
-        simp only [Function.update_same, Function.update_of_ne ej] at h ⊢
+        simp only [Function.update_self, Function.update_of_ne ej] at h ⊢
         omega
       · simpa [Function.update, ej, ek] using ha.2 j k hjk hk
 
@@ -149,7 +149,7 @@ theorem length_block_up {N i a d : ℕ} {u : Profile} (hi : i < N)
       funext j
       by_cases e : j = i
       · subst j
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
       · simp [Function.update, e]
 
@@ -163,8 +163,8 @@ theorem clock_path_reverse {N k : ℕ} {u v : Profile}
     | refl => simpa using hp
     | snoc hq hs ih => simpa [Nat.add_assoc] using ClockPath.snoc ih hs
   induction h with
-  | refl u => exact ClockPath.refl u
-  | @snoc u v w k h hs ih =>
+  | refl => exact ClockPath.refl _
+  | @snoc v w k h hs ih =>
       rcases hs with ⟨hv, hw, i, hi, hc⟩
       have reverse : ClockStep N w v := ⟨hw, hv, i, hi, hc.symm⟩
       have first : ClockPath N w v 1 := ClockPath.snoc (ClockPath.refl w) reverse
@@ -244,7 +244,6 @@ theorem total_block_bound (N : ℕ) :
             _ = _ := by simp [Finset.sum_add_distrib, Nat.mul_comm]
         rw [hs]
         simp [phaseBudget]
-        omega
       rw [h]
       nlinarith
 

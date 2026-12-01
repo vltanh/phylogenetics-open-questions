@@ -1,7 +1,7 @@
 import Mathlib
 
 /-! Standalone complete proof replay, including the attributed companion transfer.
-Source-reviewed and uncompiled. No kernel verification is claimed. -/
+The supplied audit lists the exported proof targets. -/
 
 /- Source module: CaterpillarDistance.Defs -/
 /-! Physical caterpillar profiles and the finite cherry-chart path model.
@@ -165,7 +165,7 @@ theorem fine_cost_eq_chartCost {n : ℕ} {o : FineOrder n}
     fineCost o h g = chartCost h g := by
   have hsum : leafL1 h g =
       ∑ i : Fin (n + 2), |h.height (o i) - g.height (o i)| := by
-    exact (o.sum_comp (fun i => |h.height i - g.height i|)).symm
+    exact (Equiv.sum_comp o (fun i => |h.height i - g.height i|)).symm
   rw [chartCost, hsum, Fin.sum_univ_succ, fine_first_minimum hh,
     fine_first_minimum hg]
   unfold fineCost fineClocks
@@ -398,7 +398,7 @@ theorem potential_chart_lipschitz {ι : Type*} [Fintype ι] [Nonempty ι]
   let H := max (h.height a) (h.height b)
   have score := capped_score_lipschitz S h.height u.height v.height
     (chart_cap_minimum h u hu) (chart_cap_minimum h v hv)
-  have first : ||v.base-H|-|u.base-H|| ≤ |u.base-v.base| := by
+  have first : abs (|v.base-H| - |u.base-H|) ≤ |u.base-v.base| := by
     have one := abs_sub_le v.base u.base H
     have two := abs_sub_le u.base v.base H
     rw [abs_sub_comm v.base u.base] at one
@@ -416,6 +416,7 @@ theorem formula_self {ι : Type*} [Fintype ι] [Nonempty ι]
   have up : bottleneck h h ≤ h.base := by simpa [ha] using bottleneck_le h h a
   have he := le_antisymm up low
   simp [formula,leafL1,he]
+  ring
 
 theorem chart_walk_lower {ι : Type*} [Fintype ι] [Nonempty ι]
     (h : Profile ι) {u v : Profile ι} (w : ChartWalk u v) :
@@ -527,6 +528,7 @@ theorem four_piece_cost {ι : Type*} [Fintype ι] [Nonempty ι]
     sub_zero,add_zero]
   rw [abs_of_nonpos (sub_nonpos.mpr hm),abs_of_nonneg (sub_nonneg.mpr gm)]
   unfold formula
+  unfold raised middle at hs
   linarith
 
 theorem chart_distance_formula {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -769,7 +771,8 @@ theorem chart_segment_refines (subdivision : AffineIntervalSubdivision)
   have witness : ∃ w : FineWalk (chartBlend h g shared timeZero)
       (chartBlend h g shared timeOne), fineWalkCost w = chartCost h g := by
     exact ⟨refineCovered h g shared p,by simpa [timeZero,timeOne] using hc⟩
-  simpa only [chartBlend_zero,chartBlend_one] using witness
+  rw [chartBlend_zero, chartBlend_one] at witness
+  exact witness
 
 theorem chart_walk_refines (subdivision : AffineIntervalSubdivision)
     {n : ℕ} {h g : Profile (Fin (n+2))} (p : ChartWalk h g) :
@@ -856,16 +859,18 @@ def walkCost {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
   | .facet _ _ _ _ _ _ _ tail => walkCost norm tail
 
 def walkSegments {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
-    {x y} : Walk Adj x y → ℕ
-  | .nil _ _ _ => 0
-  | .segment _ _ _ _ _ tail => walkSegments tail + 1
-  | .facet _ _ _ _ _ _ _ tail => walkSegments tail
+    {x y} (w : Walk Adj x y) : ℕ := by
+  induction w with
+  | nil => exact 0
+  | segment _ _ _ _ _ _ n => exact n + 1
+  | facet _ _ _ _ _ _ _ _ n => exact n
 
 def walkFacets {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
-    {x y} : Walk Adj x y → ℕ
-  | .nil _ _ _ => 0
-  | .segment _ _ _ _ _ tail => walkFacets tail
-  | .facet _ _ _ _ _ _ _ tail => walkFacets tail + 1
+    {x y} (w : Walk Adj x y) : ℕ := by
+  induction w with
+  | nil => exact 0
+  | segment _ _ _ _ _ _ n => exact n
+  | facet _ _ _ _ _ _ _ _ n => exact n + 1
 
 def distance {N : ℕ} {C : Type*} (Adj : Slot N → C → C → Prop)
     (norm : Clock N → Clock N → ℝ) (x y : C × Clock N) : ℝ :=
@@ -1089,7 +1094,7 @@ theorem walk_projection_lower {N : ℕ} {C : Type*}
   induction w with
   | nil c u hu => simpa [walkCost] using le_of_eq (self u)
   | @segment c u v hu hv z tail ih =>
-      exact le_trans (triangle u v z.2) (add_le_add_left ih _)
+      exact le_trans (triangle u v z.2) (add_le_add le_rfl ih)
   | facet c d i u hu tie edge tail ih => exact ih
 
 theorem translated_l1 {N : ℕ} {a : ℝ} (ha : 0 ≤ a) (u : Clock N) :
@@ -1131,7 +1136,7 @@ theorem distance_in_one_chamber {N : ℕ} {C : Type*}
 
 theorem cone_translate {N : ℕ} {u : Clock N} (hu : Cone u)
     {a : ℝ} (ha : 0 ≤ a) : Cone (fun i => u i+a) := by
-  exact ⟨fun i => add_nonneg (hu.1 i) ha,fun i j hij => add_le_add_right (hu.2 hij) a⟩
+  exact ⟨fun i => add_nonneg (hu.1 i) ha,fun i j hij => add_le_add (hu.2 hij) le_rfl⟩
 
 /-- The dimension factor sqrt(N) is attained within every ranked chamber. -/
 theorem sharp_dimension_example {N : ℕ} {C : Type*}
@@ -1190,11 +1195,8 @@ theorem root_raise_cone {N : ℕ} {u : Clock (N+1)} (hu : Cone u) :
   · intro i j hij
     by_cases hi : i = Fin.last N
     · have hj : j = Fin.last N := by
-        apply Fin.ext
-        have ht := j.isLt
-        have hl : i.val ≤ j.val := hij
-        simp only [hi,Fin.val_last] at hl
-        omega
+        rw [hi] at hij
+        exact le_antisymm (Fin.le_last j) hij
       simp [hi,hj]
     · by_cases hj : j = Fin.last N
       · have h := hu.2 (show i ≤ Fin.last N by exact Fin.le_last i)
@@ -1244,11 +1246,11 @@ theorem no_scalar_conversion (N : ℕ) {C : Type*}
   rintro ⟨a,h⟩
   let u : Clock (N+2) := fun _ => 0
   have hu : Cone u := ⟨by intro i; simp [u],by intro i j hij; simp [u]⟩
-  have hs := sharp_single_coordinate c hu
+  have hs := sharp_single_coordinate (Adj := Adj) c hu
   have he := h u _ hu (root_raise_cone hu)
   rw [hs.1,hs.2] at he
   have ha : a = 1 := by linarith
-  have ht := sharp_dimension_example c hu
+  have ht := sharp_dimension_example (Adj := Adj) c hu
   have he' := h u (fun i => u i+1) hu (cone_translate hu (by norm_num))
   rw [ht.1,ht.2,ha,one_mul] at he'
   have hsq := Real.sq_sqrt (show (0:ℝ) ≤ N+2 by positivity)
@@ -1302,7 +1304,9 @@ theorem quantize_facet {N : ℕ} {δ : ℝ} {u : Clock N} (i : Slot N)
 theorem slack_facet {N : ℕ} (δ : ℝ) {u : IClock N} (i : Slot N)
     (hunit : u i.hi = u i.lo + 1) : slack δ u i.lo = slack δ u i.hi := by
   have hr : (u i.hi : ℝ) = (u i.lo : ℝ) + 1 := by exact_mod_cast hunit
-  simp only [slack, hr, Slot.lo, Slot.hi, Nat.cast_add, Nat.cast_one]
+  unfold slack
+  rw [hr]
+  simp only [Slot.lo, Slot.hi, Nat.cast_add, Nat.cast_one]
   ring
 
 theorem l1_slack {N : ℕ} {δ : ℝ} (hδ : 0 ≤ δ) (u v : IClock N) :
@@ -1445,8 +1449,11 @@ theorem closeGridWalk_cost_bound {N : ℕ} {C : Type*}
   have hq := projectGridWalk_cost_bound (le_of_lt hδ) q
   have hu' := roundedSlack_l1_error hδ u
   have hv' := roundedSlack_l1_error hδ v
-  simp only [closeGridWalk, walkCost, appendWalk_cost, add_zero]
-  rw [l1_symm (roundedSlack δ v) v]
+  simp only [closeGridWalk, walkCost]
+  unfold roundedSlack at hu' hv' ⊢
+  rw [appendWalk_cost]
+  simp only [walkCost, add_zero]
+  rw [l1_symm (slack δ (quantize δ v)) v]
   change walkCost l1 (projectGridWalk δ (le_of_lt hδ) q) ≤ _ at hq
   linarith
 
@@ -1734,7 +1741,8 @@ theorem equal_clock_of_cut_membership {n : ℕ}
     have hsle : s ≤ i.hi := (hrel i.hi hilo).mp (by simpa [hr] using lohi)
     have hs : s = i.hi := by
       apply Fin.ext
-      have h1 : i.val < s.val := by simpa [hr, TimeTreeLimit.Slot.lo] using hrs
+      rw [hr] at hrs
+      have h1 : i.val < s.val := hrs
       have h2 : s.val ≤ i.val + 1 := hsle
       change s.val = i.val + 1
       omega
@@ -1823,7 +1831,9 @@ theorem cat_adjacent_swap {n : ℕ} (o : FineOrder n)
       change ¬ r.val + 1 ≤ (r.val - 1) + 1
       omega
     have hj := congrFun heq j
-    exact hn (hj ▸ hm)
+    change prefixClade o j = prefixClade (swapFineOrder o r.castSucc r.succ) j at hj
+    rw [hj] at hm
+    exact hn hm
   · intro j hj
     have hne : r.val ≠ j.val + 1 := by
       intro heq
@@ -1889,7 +1899,9 @@ theorem zero_adjacent_tie {n : ℕ} (h : Profile (Fin (n + 2)))
   have hu := fineClocks_cone o h ho
   by_cases hr : r = 0
   · subst r
-    rw [cat_bottom_swap]
+    have hbottom : catOfOrder (swapFineOrder o (0 : Fin (n + 1)).castSucc
+        (0 : Fin (n + 1)).succ) = catOfOrder o := cat_bottom_swap o
+    rw [hbottom]
     exact ⟨.nil (catOfOrder o) (fineClocks o h) hu, rfl⟩
   · have hpos : 0 < r.val := by
       have hne : r.val ≠ 0 := fun hv => hr (Fin.ext hv)
@@ -1919,7 +1931,11 @@ theorem zero_tie_gallery {n : ℕ} (h : Profile (Fin (n + 2)))
         (catOfOrder q, fineClocks q h) (catOfOrder p, fineClocks p h),
         TimeTreeLimit.walkCost TimeTreeLimit.l1 w = 0 := by
     intro q
-    refine wf.induction q (fun q ih hq => ?_)
+    refine wf.induction (C := fun q => InFine q h →
+      ∃ w : TimeTreeLimit.Walk CatAdj
+        (catOfOrder q, fineClocks q h) (catOfOrder p, fineClocks p h),
+        TimeTreeLimit.walkCost TimeTreeLimit.l1 w = 0) q ?_
+    intro q ih hq
     by_cases hmono : Monotone (p.symm ∘ q)
     · have heq := fine_eq_of_relative_monotone q p hmono
       subst q
@@ -1994,7 +2010,7 @@ theorem lower_leftmost_valid {N : ℕ} {u v : IClock N}
   · intro j
     by_cases hj : j = i
     · subst j
-      simp only [Function.update_same]
+      simp only [Function.update_self]
       have h := hv.1 i
       omega
     · simpa only [Function.update_of_ne hj] using hu.1 j
@@ -2003,9 +2019,9 @@ theorem lower_leftmost_valid {N : ℕ} {u v : IClock N}
     · subst a
       by_cases hb : b = i
       · subst b
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
-      · simp only [Function.update_same, Function.update_of_ne hb]
+      · simp only [Function.update_self, Function.update_of_ne hb]
         have h := hu.2 i b hab
         omega
     · by_cases hb : b = i
@@ -2013,7 +2029,7 @@ theorem lower_leftmost_valid {N : ℕ} {u v : IClock N}
         have hai : a < i := lt_of_le_of_ne hab ha
         have hleft := left a hai
         have h := hv.2 a i hab
-        simp only [Function.update_of_ne ha, Function.update_same]
+        simp only [Function.update_of_ne ha, Function.update_self]
         omega
       · simpa only [Function.update_of_ne ha, Function.update_of_ne hb] using hu.2 a b hab
 
@@ -2025,7 +2041,7 @@ theorem raise_rightmost_valid {N : ℕ} {u v : IClock N}
   · intro j
     by_cases hj : j = i
     · subst j
-      simp only [Function.update_same]
+      simp only [Function.update_self]
       have h := hu.1 i
       omega
     · simpa only [Function.update_of_ne hj] using hu.1 j
@@ -2034,17 +2050,17 @@ theorem raise_rightmost_valid {N : ℕ} {u v : IClock N}
     · subst a
       by_cases hb : b = i
       · subst b
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
       · have hib : i < b := lt_of_le_of_ne hab (Ne.symm hb)
         have hright := right b hib
         have h := hv.2 i b hab
-        simp only [Function.update_same, Function.update_of_ne hb]
+        simp only [Function.update_self, Function.update_of_ne hb]
         omega
     · by_cases hb : b = i
       · subst b
         have h := hu.2 a i hab
-        simp only [Function.update_of_ne ha, Function.update_same]
+        simp only [Function.update_of_ne ha, Function.update_self]
         omega
       · simpa only [Function.update_of_ne ha, Function.update_of_ne hb] using hu.2 a b hab
 
@@ -2059,7 +2075,7 @@ theorem lower_potential {N : ℕ} (u v : IClock N) (i : Fin N) (hi : v i < u i) 
     intro j
     by_cases hj : j = i
     · subst j
-      simp only [Function.update_same, Int.cast_sub, Int.cast_one, if_pos rfl]
+      simp only [Function.update_self, Int.cast_sub, Int.cast_one, ite_true]
       rw [abs_of_nonneg (by linarith : 0 ≤ (u i : ℝ) - (v i : ℝ)),
         abs_of_nonneg (by linarith : 0 ≤ (u i : ℝ) - 1 - (v i : ℝ))]
       ring
@@ -2084,7 +2100,7 @@ theorem raise_potential {N : ℕ} (u v : IClock N) (i : Fin N) (hi : u i < v i) 
     intro j
     by_cases hj : j = i
     · subst j
-      simp only [Function.update_same, Int.cast_add, Int.cast_one, if_pos rfl]
+      simp only [Function.update_self, Int.cast_add, Int.cast_one, ite_true]
       rw [abs_of_nonpos (by linarith : (u i : ℝ) - (v i : ℝ) ≤ 0),
         abs_of_nonpos (by linarith : (u i : ℝ) + 1 - (v i : ℝ) ≤ 0)]
       ring
@@ -2104,17 +2120,17 @@ theorem decreasing_clock_step {N : ℕ} {u v : IClock N}
     ∃ u' : IClock N, IValid u' ∧ UnitClockStep u u' ∧
       clockSteps u' v + 1 = clockSteps u v := by
   classical
-  let over : Finset (Fin N) := Finset.univ.filter fun i => v i < u i
-  by_cases ho : over.Nonempty
-  · let i := over.min' ho
-    have him : i ∈ over := Finset.min'_mem over ho
+  let excess : Finset (Fin N) := Finset.univ.filter fun i => v i < u i
+  by_cases ho : excess.Nonempty
+  · let i := excess.min' ho
+    have him : i ∈ excess := Finset.min'_mem excess ho
     have hi : v i < u i := (Finset.mem_filter.mp him).2
     have hleft : ∀ j, j < i → u j ≤ v j := by
       intro j hji
       by_contra hj
       have hju : v j < u j := lt_of_not_ge hj
-      have hjm : j ∈ over := by simp [over, hju]
-      have hij : i ≤ j := Finset.min'_le over j hjm
+      have hjm : j ∈ excess := by simp [excess, hju]
+      have hij : i ≤ j := Finset.min'_le excess j hjm
       exact (not_le_of_gt hji) hij
     exact ⟨Function.update u i (u i - 1), lower_leftmost_valid hu hv i hi hleft,
       ⟨i, Or.inl rfl⟩, lower_potential u v i hi⟩
@@ -2125,7 +2141,7 @@ theorem decreasing_clock_step {N : ℕ} {u v : IClock N}
       funext i
       have hlo : ¬v i < u i := by
         intro hi
-        exact ho ⟨i, by simp [over, hi]⟩
+        exact ho ⟨i, by simp [excess, hi]⟩
       have hhi : ¬u i < v i := by
         intro hi
         exact hnone ⟨i, by simp [under, hi]⟩
@@ -2152,7 +2168,7 @@ theorem integer_manhattan_expansion {N : ℕ} (u v : IClock N)
       ∃ p : UnitClockPath u v, unitClockLength p = clockSteps u v := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
         intro a ha hk
         by_cases heq : a = v
         · subst a
@@ -2206,7 +2222,7 @@ theorem step_clock_stair {N : ℕ} (δ : ℝ) (e : Event N) (u v : Clock N) :
       funext j
       by_cases e : j = i.hi
       · subst j
-        simp only [stepClock,stair,Function.update_same,add_zero]
+        simp only [stepClock,stair,Function.update_self,add_zero]
         simp only [Slot.lo,Slot.hi]
         push_cast
         ring
@@ -2232,7 +2248,7 @@ theorem step_cost_stair {N : ℕ} (δ : ℝ) (e : Event N) (u v : Clock N) :
       simp only [stepCost,stair,eventCross,mul_one,Slot.lo,Slot.hi]
       push_cast
       ring
-  | settle i => simp [stepCost,stair,eventCross]; ring
+  | settle i => simp [stepCost,stair,eventCross]
 
 /-- Exact full-program identity, including its final clock state. This is an
 algebraic theorem for every finite schedule, with no validity assumptions. -/
@@ -2247,8 +2263,7 @@ theorem execute_stair {N : ℕ} (δ : ℝ) (es : List (Event N)) (u v : Clock N)
       rw [ih,step_cost_stair]
       apply Prod.ext
       · rfl
-      · cases e <;> simp only [crossings,eventCross,Nat.cast_add,Nat.cast_one] <;>
-          dsimp <;> ring
+      · cases e <;> simp only [crossings,eventCross,Nat.cast_add,Nat.cast_one] <;> ring
 
 /-- The graph's extra rank charge is exactly the number of ranked crossings. -/
 theorem grid_program_decomposition {N : ℕ} (δ : ℝ) (es : List (Event N))
@@ -2272,14 +2287,14 @@ theorem continuous_step_clock {N : ℕ} (δ : ℝ) (e : Event N) :
   | cross i =>
       by_cases h : j = i.hi
       · subst j
-        simp only [stepClock,Function.update_same]
+        simp only [stepClock,Function.update_self]
         fun_prop
       · simp only [stepClock,Function.update_of_ne h]
         fun_prop
   | settle i =>
       by_cases h : j = i
       · subst j
-        simp only [stepClock,Function.update_same]
+        simp only [stepClock,Function.update_self]
         fun_prop
       · simp only [stepClock,Function.update_of_ne h]
         fun_prop
@@ -2290,7 +2305,7 @@ theorem continuous_step_cost {N : ℕ} (δ : ℝ) (e : Event N) :
   cases e with
   | raise i =>
       simp only [stepCost]
-      apply continuous_finset_sum
+      apply continuous_finsetSum
       intro j hj
       exact ((continuous_apply j).comp hs).sub (by fun_prop)
   | cross i => simp only [stepCost]; fun_prop
@@ -2304,8 +2319,8 @@ theorem continuous_execute {N : ℕ} (δ : ℝ) (es : List (Event N)) :
   | cons e es ih =>
       have ht : Continuous (fun p : Clock N × Clock N =>
           execute δ es (stepClock δ e p.1 p.2) p.2) :=
-        ih.comp ((continuous_step_clock δ e).prod_mk continuous_snd)
-      exact ht.fst.prod_mk ((continuous_step_cost δ e).add ht.snd)
+        ih.comp ((continuous_step_clock δ e).prodMk continuous_snd)
+      exact ht.fst.prodMk ((continuous_step_cost δ e).add ht.snd)
 
 theorem continuous_value {N : ℕ} (es : List (Event N)) :
     Continuous (fun p : Clock N × Clock N => value es p.1 p.2) :=
@@ -2414,7 +2429,8 @@ theorem execute_translate {N : ℕ} (b δ : ℝ) (es : List (Event N)) (u v : Cl
 
 theorem value_translate {N : ℕ} (b : ℝ) (es : List (Event N)) (u v : Clock N) :
     value es (fun j => u j+b) (fun j => v j+b) = value es u v := by
-  exact congrArg Prod.snd (execute_translate b 0 es u v)
+  simpa only [value] using congrArg (fun x : Clock N × ℝ => x.2)
+    (execute_translate b 0 es u v)
 
 theorem max_close {a b c d ε : ℝ}
     (ha : |a-c| ≤ ε) (hb : |b-d| ≤ ε) :
@@ -2526,7 +2542,8 @@ theorem scaled_grid_program {N : ℕ} {δ : ℝ} (hδ : 0 ≤ δ)
   calc
     _ = (execute δ es (embed δ u) (embed δ v)).2 := by
       have h := congrArg Prod.snd (execute_scale hδ 1 es (embed 1 u) (embed 1 v))
-      simpa only [embed,mul_one,one_mul] using h.symm
+      unfold embed at h ⊢
+      simpa only [mul_one,one_mul] using h.symm
     _ = _ := grid_program_decomposition δ es u v
 
 /-- Quantitative convergence follows from proved program perturbation bounds;
@@ -2741,10 +2758,11 @@ inductive UnitGridWalk {N : ℕ} {C : Type*} (Adj : Slot N → C → C → Prop)
       UnitGridWalk Adj (c,u) z
 
 def unitGridCost {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
-    {x y} : UnitGridWalk Adj x y → ℝ
-  | .nil _ _ _ => 0
-  | .time _ _ _ _ _ _ tail => 1 + unitGridCost tail
-  | .facet _ _ _ _ _ _ _ tail => 1 + unitGridCost tail
+    {x y} (w : UnitGridWalk Adj x y) : ℝ := by
+  induction w with
+  | nil => exact 0
+  | time _ _ _ _ _ _ _ total => exact 1 + total
+  | facet _ _ _ _ _ _ _ _ total => exact 1 + total
 
 def prependClockPath {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
     {c : C} {u v : IClock N} {z : C × IClock N} :
@@ -2759,8 +2777,9 @@ theorem prependClockPath_cost {N : ℕ} {C : Type*}
   induction p with
   | nil a ha => simp [prependClockPath, unitClockLength]
   | @step a b ha hb move v tail ih =>
-      simp only [prependClockPath, unitGridCost, unitClockLength, ih,
-        Nat.cast_add, Nat.cast_one]
+      change 1 + unitGridCost (prependClockPath tail q) =
+        ((unitClockLength tail + 1 : ℕ) : ℝ) + unitGridCost q
+      rw [ih, Nat.cast_add, Nat.cast_one]
       ring
 
 def expandGridWalk {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
@@ -2781,7 +2800,8 @@ theorem expandGridWalk_cost {N : ℕ} {C : Type*}
       simp only [expandGridWalk, gridCost, prependClockPath_cost, ih,
         Classical.choose_spec (integer_manhattan_expansion u v hu hv)]
   | @facet c d i u hu unit edge z tail ih =>
-      simp only [expandGridWalk, unitGridCost, gridCost, ih]
+      change 1 + unitGridCost (expandGridWalk tail) = 1 + gridCost tail
+      rw [ih]
 
 theorem unit_clock_step_l1 {N : ℕ} {u v : IClock N} (move : UnitClockStep u v) :
     il1 u v = 1 := by
@@ -2794,7 +2814,7 @@ theorem unit_clock_step_l1 {N : ℕ} {u v : IClock N} (move : UnitClockStep u v)
       intro j
       by_cases hj : j = i
       · subst j
-        simp only [Function.update_same, Int.cast_sub, Int.cast_one, if_pos rfl]
+        simp only [Function.update_self, Int.cast_sub, Int.cast_one, ite_true]
         rw [show (u i : ℝ) - ((u i : ℝ) - 1) = 1 by ring]
         norm_num
       · simp [Function.update_of_ne hj, hj]
@@ -2808,7 +2828,7 @@ theorem unit_clock_step_l1 {N : ℕ} {u v : IClock N} (move : UnitClockStep u v)
       intro j
       by_cases hj : j = i
       · subst j
-        simp only [Function.update_same, Int.cast_add, Int.cast_one, if_pos rfl]
+        simp only [Function.update_self, Int.cast_add, Int.cast_one, ite_true]
         rw [show (u i : ℝ) - ((u i : ℝ) + 1) = -1 by ring]
         norm_num
       · simp [Function.update_of_ne hj, hj]
@@ -2897,7 +2917,7 @@ theorem raised_valid {N : ℕ} (k : Fin N) : TimeTreeLimit.IValid (raisedClock k
   · intro i
     by_cases hi : i=k
     · subst i
-      simp only [raisedClock,Function.update_same,baselineClock]
+      simp only [raisedClock,Function.update_self,baselineClock]
       omega
     · simp only [raisedClock,Function.update_of_ne hi,baselineClock]
       omega
@@ -2911,11 +2931,11 @@ theorem raised_valid {N : ℕ} (k : Fin N) : TimeTreeLimit.IValid (raisedClock k
       · have hvne : k.val ≠ j.val := fun he => hj (Fin.ext he.symm)
         have hvne' : (k.val : ℤ) ≠ j.val := by exact_mod_cast hvne
         have hvlt : (k.val : ℤ) < j.val := by omega
-        simp only [raisedClock,Function.update_same,Function.update_of_ne hj,baselineClock]
+        simp only [raisedClock,Function.update_self,Function.update_of_ne hj,baselineClock]
         omega
     · by_cases hj : j=k
       · subst j
-        simp only [raisedClock,Function.update_same,Function.update_of_ne hi,baselineClock]
+        simp only [raisedClock,Function.update_self,Function.update_of_ne hi,baselineClock]
         omega
       · simp only [raisedClock,Function.update_of_ne hi,Function.update_of_ne hj,baselineClock]
         omega
@@ -2928,7 +2948,7 @@ theorem raised_clock_unit {N : ℕ} (j : Fin N) :
 theorem raised_differs {N : ℕ} (j : Fin N) : raisedClock j ≠ baselineClock N := by
   intro heq
   have h := congrFun heq j
-  simp only [raisedClock,Function.update_same] at h
+  simp only [raisedClock,Function.update_self] at h
   omega
 
 /-- If all inputs agreeing on a transcript's queried coordinates receive its
@@ -2988,7 +3008,8 @@ theorem same_profile_gallery {n : ℕ} (c d : CatChamber n)
     rw [heq]
     exact catProfile_clocks d (chosenOrder d) (chosenOrder_realizes d) v hv
   have gallery := zero_tie_gallery h (chosenOrder c) (chosenOrder d) hc hd
-  simpa only [catOf_chosen,cu,cv] using gallery
+  rw [catOf_chosen, catOf_chosen, cu, cv] at gallery
+  exact gallery
 
 theorem walk_realization {n : ℕ} {x y : CatChamber n × TimeTreeLimit.Clock (n+1)}
     (p : TimeTreeLimit.Walk CatAdj x y) :
@@ -3077,7 +3098,9 @@ theorem dct_minimum_value {n : ℕ} {c d : CatChamber n}
     exact lower p
   apply le_antisymm
   · exact csInf_le bounded ⟨w,hw⟩
-  · apply le_csInf ⟨D,⟨w,hw⟩⟩
+  · have nonempty : {r | ∃ w : TimeTreeLimit.UnitGridWalk CatAdj (c,p) (d,q),
+        TimeTreeLimit.unitGridCost w = r}.Nonempty := ⟨D, ⟨w, hw⟩⟩
+    apply le_csInf nonempty
     rintro r ⟨p,rfl⟩
     exact lower p
 
@@ -3442,7 +3465,7 @@ theorem clear_raised (k : ℕ) (u : Profile) :
   funext j
   unfold clearOne raised
   by_cases h : u j ≤ k + j
-  · simp only [max_eq_right h, if_pos rfl]
+  · simp only [ite_true, max_eq_right h]
     have h' : u j ≤ k + 1 + j := by omega
     rw [max_eq_right h']
     omega
@@ -3551,7 +3574,7 @@ theorem update_between {N i a b c : ℕ} {u : Profile}
     by_cases e : j = i
     · subst j
       have h := ha.1 i hj
-      simp only [Function.update_same] at h ⊢
+      simp only [Function.update_self] at h ⊢
       omega
     · simpa [Function.update, e] using ha.1 j hj
   · intro j k hjk hk
@@ -3559,12 +3582,12 @@ theorem update_between {N i a b c : ℕ} {u : Profile}
     · subst j
       have ek : k ≠ i := by omega
       have h := hb.2 i k hjk hk
-      simp only [Function.update_same, Function.update_of_ne ek] at h ⊢
+      simp only [Function.update_self, Function.update_of_ne ek] at h ⊢
       omega
     · by_cases ek : k = i
       · subst k
         have h := ha.2 j i hjk hk
-        simp only [Function.update_same, Function.update_of_ne ej] at h ⊢
+        simp only [Function.update_self, Function.update_of_ne ej] at h ⊢
         omega
       · simpa [Function.update, ej, ek] using ha.2 j k hjk hk
 
@@ -3583,7 +3606,7 @@ theorem length_block_up {N i a d : ℕ} {u : Profile} (hi : i < N)
       funext j
       by_cases e : j = i
       · subst j
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
       · simp [Function.update, e]
 
@@ -3597,8 +3620,8 @@ theorem clock_path_reverse {N k : ℕ} {u v : Profile}
     | refl => simpa using hp
     | snoc hq hs ih => simpa [Nat.add_assoc] using ClockPath.snoc ih hs
   induction h with
-  | refl u => exact ClockPath.refl u
-  | @snoc u v w k h hs ih =>
+  | refl => exact ClockPath.refl _
+  | @snoc v w k h hs ih =>
       rcases hs with ⟨hv, hw, i, hi, hc⟩
       have reverse : ClockStep N w v := ⟨hw, hv, i, hi, hc.symm⟩
       have first : ClockPath N w v 1 := ClockPath.snoc (ClockPath.refl w) reverse
@@ -3678,7 +3701,6 @@ theorem total_block_bound (N : ℕ) :
             _ = _ := by simp [Finset.sum_add_distrib, Nat.mul_comm]
         rw [hs]
         simp [phaseBudget]
-        omega
       rw [h]
       nlinarith
 
@@ -3919,7 +3941,7 @@ theorem suffix_block {N k : ℕ} {u v : Profile}
     by_cases e : j = k
     · subst j
       simp [suffix, hk, Nat.add_sub_of_le (inc k hk)]
-    · have iff : (k + 1 ≤ j ∧ j < N) ↔ (k ≤ j ∧ j < N) := by omega
+    · have iff : (k < j ∧ j < N) ↔ (k ≤ j ∧ j < N) := by omega
       simp [w, suffix, Function.update, e, iff]
   have ha : ClockValid N (Function.update w k (u k)) := by
     rw [hstart]
@@ -4021,7 +4043,7 @@ theorem lca_plug {α : Type*} [DecidableEq α] (c : Context α) (t : Shape α)
         intro h; apply hao; exact Finset.mem_union_left _ h
       have hbo' : b ∉ outside c := by
         intro h; apply hbo; exact Finset.mem_union_left _ h
-      simp only [plug, lca, if_pos ⟨ha', hb'⟩]
+      simp only [plug, lca, if_pos (And.intro ha' hb')]
       exact ih hao' hbo'
   | right r x c ih =>
       have hax : a ∉ leaves x := by
@@ -4033,7 +4055,7 @@ theorem lca_plug {α : Type*} [DecidableEq α] (c : Context α) (t : Shape α)
       have hbo' : b ∉ outside c := by
         intro h; apply hbo; exact Finset.mem_union_right _ h
       simp only [plug, lca, if_neg (by tauto : ¬(a ∈ leaves x ∧ b ∈ leaves x)),
-        if_pos ⟨ha', hb'⟩]
+        if_pos (And.intro ha' hb')]
       exact ih hao' hbo'
 
 /-- Every actual crossing, at any depth of a raw tree, drops the MRCA rank by one. -/
@@ -4042,32 +4064,32 @@ theorem crossing_actual {α : Type*} [DecidableEq α] {a b : α}
     j = k + 1 ∧ lca a b s = some j ∧ lca a b t = some k := by
   cases h with
   | rank i t hat noedge => exact ⟨rfl, hat, rank_crossing_lca hat⟩
-  | nni i c x y z ha hb hxz hyz hao hbo =>
-      have hlocal := nni_crossing_lca i x y z ha hb hxz hyz
-      have ha0 : a ∈ leaves (.fork (i + 1) (.fork i x y) z) := by simp [leaves, ha]
-      have hb0 : b ∈ leaves (.fork (i + 1) (.fork i x y) z) := by simp [leaves, hb]
-      have ha1 : a ∈ leaves (.fork (i + 1) (.fork i x z) y) := by simp [leaves, ha]
-      have hb1 : b ∈ leaves (.fork (i + 1) (.fork i x z) y) := by simp [leaves, hb]
+  | nni _ c x y z ha hb hxz hyz hao hbo =>
+      have hlocal := nni_crossing_lca k x y z ha hb hxz hyz
+      have ha0 : a ∈ leaves (.fork (k + 1) (.fork k x y) z) := by simp [leaves, ha]
+      have hb0 : b ∈ leaves (.fork (k + 1) (.fork k x y) z) := by simp [leaves, hb]
+      have ha1 : a ∈ leaves (.fork (k + 1) (.fork k x z) y) := by simp [leaves, ha]
+      have hb1 : b ∈ leaves (.fork (k + 1) (.fork k x z) y) := by simp [leaves, hb]
       exact ⟨rfl, (lca_plug c _ ha0 hb0 hao hbo).trans hlocal.1,
         (lca_plug c _ ha1 hb1 hao hbo).trans hlocal.2⟩
-  | oriented i outer inner c x y z pair hxz hyz hao hbo =>
-      have hlocal := nni_oriented_pair_lca i outer inner x y z pair hxz hyz
-      have ha0 : a ∈ leaves (forkWith outer (i + 1) (forkWith inner i x y) z) := by
+  | oriented _ outer inner c x y z pair hxz hyz hao hbo =>
+      have hlocal := nni_oriented_pair_lca k outer inner x y z pair hxz hyz
+      have ha0 : a ∈ leaves (forkWith outer (k + 1) (forkWith inner k x y) z) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inl (Or.inl ha)
         · exact Or.inr ha
-      have hb0 : b ∈ leaves (forkWith outer (i + 1) (forkWith inner i x y) z) := by
+      have hb0 : b ∈ leaves (forkWith outer (k + 1) (forkWith inner k x y) z) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inr hb
         · exact Or.inl (Or.inl hb)
-      have ha1 : a ∈ leaves (forkWith outer (i + 1) (forkWith inner i x z) y) := by
+      have ha1 : a ∈ leaves (forkWith outer (k + 1) (forkWith inner k x z) y) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inl (Or.inl ha)
         · exact Or.inl (Or.inr ha)
-      have hb1 : b ∈ leaves (forkWith outer (i + 1) (forkWith inner i x z) y) := by
+      have hb1 : b ∈ leaves (forkWith outer (k + 1) (forkWith inner k x z) y) := by
         simp only [leaves_forkWith, Finset.mem_union]
         rcases pair with ⟨ha, hb⟩ | ⟨hb, ha⟩
         · exact Or.inl (Or.inr hb)
@@ -4200,7 +4222,7 @@ theorem down_steps_closed (i d : ℕ) (u : Profile) :
       funext j
       by_cases e : j = i
       · subst j
-        simp only [Function.update_same]
+        simp only [Function.update_self]
         omega
       · simp [Function.update, e]
 
@@ -4231,7 +4253,7 @@ theorem compile_event {α : Type*} (N : ℕ) (e : Event α) (st : State α)
       · apply Prod.ext
         · funext j
           by_cases hj : p ≤ j ∧ j < N
-          · have hlocal := sweep_on_domain (N := N - p)
+          · have hlocal := sweep_on_domain (N := N - p) (s := s)
               (u := tailProfile p u) ready.2 (j - p) (by omega)
             simpa only [sourceApply, compiledApply, offsetRaised, splice,
               if_pos hj] using hlocal
@@ -4761,12 +4783,12 @@ theorem crossing_preserves_dct_valid {α : Type*} [DecidableEq α]
     (cross : Crossing a b s j t k) (valid : DCTValid N u s) :
     DCTValid N u t := by
   cases cross with
-  | rank i t hat noedge =>
-      have hi : i + 1 < N := ranked_rank_bound t valid.1 (lca_rank_mem a b t hat)
+  | rank _ _ hat noedge =>
+      have hi : k + 1 < N := ranked_rank_bound s valid.1 (lca_rank_mem a b s hat)
       exact rank_swap_dct_valid valid hi noedge
-  | nni i c x y z ha hb hxz hyz hao hbo =>
+  | nni _ c x y z ha hb hxz hyz hao hbo =>
       exact nni_context_dct_valid c x y z valid
-  | oriented i outer inner c x y z pair hxz hyz hao hbo =>
+  | oriented _ outer inner c x y z pair hxz hyz hao hbo =>
       exact nni_oriented_context_dct_valid outer inner c x y z valid
 
 end CompressedDCT
@@ -4821,8 +4843,8 @@ theorem offset_raised_clock_valid {N : ℕ} {u : Profile}
     · have hpj : p ≤ j := by omega
       have ei : p + (i - p) = i := Nat.add_sub_of_le hpi
       have ej : p + (j - p) = j := Nat.add_sub_of_le hpj
-      simpa only [offsetRaised, splice, if_pos ⟨hpi, hi⟩,
-        if_pos ⟨hpj, hj⟩, raised, tailProfile, ei, ej] using
+      simpa only [offsetRaised, splice, if_pos (And.intro hpi hi),
+        if_pos (And.intro hpj hj), raised, tailProfile, ei, ej] using
         (max_lt_max (hu.2 i j hij hj) (show r + (i - p) < r + (j - p) by omega))
     · have hprefix : offsetRaised N p r u i = u i :=
         offset_raised_prefix u (by omega)
@@ -4877,12 +4899,12 @@ theorem suffix_gap_compression {N p k s : ℕ} {u : Profile}
         (raised (k + s) (tailProfile p u) j - tailProfile p u j)) ∧
     ClockPath N u (offsetRaised N p (k + s) u)
       (sweepCharge (N - p) k s (tailProfile p u)) := by
-  have cost := general_gap_cost (N := N - p) (u := tailProfile p u) lower
+  have cost := general_gap_cost (N := N - p) (s := s) (u := tailProfile p u) lower
   refine ⟨?_, cost, ?_⟩
   · funext j
     by_cases hj : p ≤ j ∧ j < N
     · simpa only [offsetRaised, splice, if_pos hj] using
-        sweep_on_domain (N := N - p) (u := tailProfile p u) lower
+        sweep_on_domain (N := N - p) (s := s) (u := tailProfile p u) lower
           (j - p) (by omega)
     · simp [offsetRaised, splice, hj]
   · rw [cost]
@@ -4896,7 +4918,7 @@ theorem offset_raised_height {N p r m : ℕ} {u : Profile}
   intro j hj
   by_cases hpj : p ≤ j
   · have e : p + (j - p) = j := Nat.add_sub_of_le hpj
-    simp only [offsetRaised, splice, if_pos ⟨hpj, hj⟩, raised, tailProfile, e]
+    simp only [offsetRaised, splice, if_pos (And.intro hpj hj), raised, tailProfile, e]
     exact max_le (bound j hj) (by omega)
   · simpa [offsetRaised, splice, hpj] using bound j hj
 

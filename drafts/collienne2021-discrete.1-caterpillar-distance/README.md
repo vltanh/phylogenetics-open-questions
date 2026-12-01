@@ -1,6 +1,6 @@
 # Complete caterpillar distances in discrete coalescent tree space
 
-**Result status: Claimed.** The original authors’ full complexity question is answered for arbitrary labelled caterpillars, arbitrary cherries, and arbitrary valid integer event times. This is an AI-assisted, source-reviewed research draft. Lean has **not been compiled or kernel-verified**.
+**Result status: Claimed.** The original authors’ full complexity question is answered for arbitrary labelled caterpillars, arbitrary cherries, and arbitrary valid integer event times. The pinned Lean package builds and its 303 exported proofs pass the kernel axiom audit. The discrete theorem takes the published shortest-path input and finite affine interval subdivision as explicit premises.
 
 Question: `collienne2021-discrete.1` in [questions.tsv](../../questions.tsv). The catalogue writes `O(√n log n)`. The primary source’s Section 4.2 and Corollary 2 actually ask for **O(n√(log n))**. The former is sublinear and impossible for explicit raw inputs; the paper gives a linear input-probe lower bound. The latter is attained by the new formula and the published inversion-counting algorithm.
 
@@ -38,7 +38,7 @@ h → max(h,M) → max(min(h,g),M) → max(g,M) → g
 
 uses four legal cherry-chart segments. The first two retain a source cherry, and the last two retain a target cherry. Its cost is exactly the displayed height formula. A Lipschitz potential proves that every competing caterpillar path costs at least this much. Finite ranked-chamber refinement preserves the cost.
 
-The discrete result then follows from an exact rank-staircase identity and a finite-grid metric transfer. The relevant companion proof sources are included here. Published FindPath+ shortestness and **DCT** caterpillar convexity supply the external graph facts; the forward FindPath+ path itself need not remain a caterpillar.
+The discrete result then follows from an exact rank-staircase identity and a finite-grid metric transfer. The relevant companion proof sources are included here. Published FindPath+ shortestness and **DCT** caterpillar convexity supply the external graph facts. The latter supplies a caterpillar witness for the value of the unrestricted FindPath+ path.
 
 ## Files
 
@@ -76,4 +76,4 @@ python checks/verify_metadata.py
 python checks/build_submission.py --check
 ```
 
-The independent checks cover 52,896 small-graph pairs, 2,956 ranked permutations, 920 random general-engine comparisons, exact four-piece paths, 100-digit clocks, and a 20,000-leaf input. These are implementation checks, not a proof by enumeration. No human review, Lean elaboration, runtime axiom audit, Comparator run, Palomar submission, or acceptance is claimed.
+The independent checks cover 52,896 small-graph pairs, 2,956 ranked permutations, 920 random general-engine comparisons, exact four-piece paths, 100-digit clocks, and a 20,000-leaf input. See the [verification record](VERIFICATION.md) for the pinned Lean audit and the [statement correspondence](THEOREM_MAP.md) for the formal premises.

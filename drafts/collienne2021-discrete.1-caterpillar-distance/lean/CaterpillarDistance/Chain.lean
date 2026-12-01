@@ -167,7 +167,8 @@ theorem equal_clock_of_cut_membership {n : ℕ}
     have hsle : s ≤ i.hi := (hrel i.hi hilo).mp (by simpa [hr] using lohi)
     have hs : s = i.hi := by
       apply Fin.ext
-      have h1 : i.val < s.val := by simpa [hr, TimeTreeLimit.Slot.lo] using hrs
+      rw [hr] at hrs
+      have h1 : i.val < s.val := hrs
       have h2 : s.val ≤ i.val + 1 := hsle
       change s.val = i.val + 1
       omega
@@ -256,7 +257,9 @@ theorem cat_adjacent_swap {n : ℕ} (o : FineOrder n)
       change ¬ r.val + 1 ≤ (r.val - 1) + 1
       omega
     have hj := congrFun heq j
-    exact hn (hj ▸ hm)
+    change prefixClade o j = prefixClade (swapFineOrder o r.castSucc r.succ) j at hj
+    rw [hj] at hm
+    exact hn hm
   · intro j hj
     have hne : r.val ≠ j.val + 1 := by
       intro heq

@@ -94,6 +94,7 @@ theorem four_piece_cost {ι : Type*} [Fintype ι] [Nonempty ι]
     sub_zero,add_zero]
   rw [abs_of_nonpos (sub_nonpos.mpr hm),abs_of_nonneg (sub_nonneg.mpr gm)]
   unfold formula
+  unfold raised middle at hs
   linarith
 
 theorem chart_distance_formula {ι : Type*} [Fintype ι] [Nonempty ι]

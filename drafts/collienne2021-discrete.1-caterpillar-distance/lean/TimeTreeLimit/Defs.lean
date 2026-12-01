@@ -55,16 +55,18 @@ def walkCost {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
   | .facet _ _ _ _ _ _ _ tail => walkCost norm tail
 
 def walkSegments {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
-    {x y} : Walk Adj x y → ℕ
-  | .nil _ _ _ => 0
-  | .segment _ _ _ _ _ tail => walkSegments tail + 1
-  | .facet _ _ _ _ _ _ _ tail => walkSegments tail
+    {x y} (w : Walk Adj x y) : ℕ := by
+  induction w with
+  | nil => exact 0
+  | segment _ _ _ _ _ _ n => exact n + 1
+  | facet _ _ _ _ _ _ _ _ n => exact n
 
 def walkFacets {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
-    {x y} : Walk Adj x y → ℕ
-  | .nil _ _ _ => 0
-  | .segment _ _ _ _ _ tail => walkFacets tail
-  | .facet _ _ _ _ _ _ _ tail => walkFacets tail + 1
+    {x y} (w : Walk Adj x y) : ℕ := by
+  induction w with
+  | nil => exact 0
+  | segment _ _ _ _ _ _ n => exact n
+  | facet _ _ _ _ _ _ _ _ n => exact n + 1
 
 def distance {N : ℕ} {C : Type*} (Adj : Slot N → C → C → Prop)
     (norm : Clock N → Clock N → ℝ) (x y : C × Clock N) : ℝ :=

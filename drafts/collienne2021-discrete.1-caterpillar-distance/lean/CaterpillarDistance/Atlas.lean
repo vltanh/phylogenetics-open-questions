@@ -82,7 +82,7 @@ theorem fine_cost_eq_chartCost {n : ℕ} {o : FineOrder n}
     fineCost o h g = chartCost h g := by
   have hsum : leafL1 h g =
       ∑ i : Fin (n + 2), |h.height (o i) - g.height (o i)| := by
-    exact (o.sum_comp (fun i => |h.height i - g.height i|)).symm
+    exact (Equiv.sum_comp o (fun i => |h.height i - g.height i|)).symm
   rw [chartCost, hsum, Fin.sum_univ_succ, fine_first_minimum hh,
     fine_first_minimum hg]
   unfold fineCost fineClocks

@@ -1,8 +1,8 @@
 # Paper / formal statement correspondence
 
-**Result status: Claimed. All Lean proofs are source-reviewed and uncompiled.**
+**Result status: Claimed. All 303 exported proofs pass the pinned Lean axiom audit.**
 
-The standalone Solution includes the complete dependency-ordered sources under `CaterpillarDistance` and the attributed companion namespaces `TimeTreeLimit` and `CompressedDCT`. Challenge retains the same definitions and signatures and replaces theorem bodies only. The source synchronizer compares the full replay, checks namespace/section nesting, and rejects proof holes or custom axiom declarations in canonical sources and Solution. These are text checks, not Lean elaboration.
+The standalone Solution includes the complete dependency-ordered sources under `CaterpillarDistance` and the attributed companion namespaces `TimeTreeLimit` and `CompressedDCT`. Challenge retains the same definitions and signatures and replaces theorem bodies only. The source synchronizer compares the full replay, checks namespace/section nesting, and rejects proof holes or custom axiom declarations in canonical sources and Solution. The [verification record](VERIFICATION.md) documents the separate Lake build and kernel audit.
 
 ## New numbered statements
 
@@ -19,7 +19,7 @@ The standalone Solution includes the complete dependency-ordered sources under `
 
 ## Replayed transfer, rather than an assumed new result
 
-Seven companion modules are included unchanged from `collienne2021-discrete.5-l1-discretization`:
+Seven companion modules are included with pinned toolchain compatibility fixes from `collienne2021-discrete.5-l1-discretization`:
 
 | Modules | Relevant declarations | Role |
 | --- | --- | --- |
@@ -28,9 +28,9 @@ Seven companion modules are included unchanged from `collienne2021-discrete.5-l1
 | `Norms`, `Walks` | `liftWalk`, `projectGridWalk`, `distance_eq_grid_limit` | Concrete finite-walk quantization/projection, endpoint corrections, and the metric transfer. |
 | `Metric`, `UnitGrid` | `grid_value_small_error`, `distance_eq_value_from_unit`, `grid_distance_decomposition` | The needed limit hypothesis is derived from the program, then the exact discrete decomposition is proved. |
 
-Nine additional `CompressedDCT` modules are copied unchanged from the `.2` companion. They supply stable suffix-gap compression, legal clock paths, actual topology transition validity, and exact source/compiled trace assembly. Their full definitions and proofs are also replayed. The correspondence between that raw trace model and the three clock-program operations is the documented source/prose interface; no new cross-model kernel equality is asserted.
+Nine additional `CompressedDCT` modules come from the `.2` companion with local compatibility fixes. They supply stable suffix-gap compression, legal clock paths, actual topology transition validity, and exact source/compiled trace assembly. Their full definitions and proofs are replayed. The source audit gives the paper-level correspondence between that raw trace model and the three clock-program operations.
 
-These are companion research proofs, not cited as independently published or machine-verified background. Their definitions and proofs are inside both the canonical package and full standalone replay.
+The definitions and proofs from the unpublished companion drafts are included in the canonical package and pass the standalone replay.
 
 ## Explicit external foundations
 
@@ -39,7 +39,7 @@ The main theorem has two external mathematical inputs.
 1. `AffineIntervalSubdivision`: a generic finite cover of `[0,1]` by closed cells defined by affine inequalities admits a finite subordinate subdivision. Its statement contains no tree, metric, formula, or caterpillar assumption. The paper gives the elementary sorted-boundary argument. The new code instantiates its inequalities, assembles fine walks, and proves exact length preservation.
 2. `source`: for the fixed ranked FindPath schedule and every pair of valid integer clock vectors, the original program value is a minimum in the **literal unit graph** on concrete prefix-clade caterpillars. Published FindPath+ shortestness supplies the value; published DCT caterpillar convexity supplies a restricted caterpillar minimum. Neither continuous optimality nor the new formula is assumed.
 
-The published ranked inversion formula, its Chan–Pătraşcu backend, and the ordinary nested-prefix representation of caterpillars are identified in the source audit. The chosen schedule’s topology description is the same documented source interface used in the companion transfer.
+The published ranked inversion formula, its Chan–Pătraşcu backend, and the ordinary nested-prefix representation of caterpillars are identified in the source audit. The source audit gives the phase-by-phase correspondence between the clock program and the original Algorithm 3.
 
 The formal unit graph has no fixed ceiling. The primary source's discussion accompanying Algorithm 3, page 12, proves distance independence of every ceiling at least the larger endpoint root height. That established equality identifies the formal value with each admissible DCT_m; it is not presented as a newly kernel-derived height theorem here.
 

@@ -1,16 +1,22 @@
 # Verification record
 
-**Result status: Claimed. Source-reviewed, uncompiled research draft.**
+**Result status: Claimed.** The pinned Lake build passes for `CaterpillarDistance`,
+`TimeTreeLimit`, `CompressedDCT`, and `Palomar` under Lean 4.37.0-rc1 and
+Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The 303 configured
+Solution theorem names use only `propext`, `Quot.sound`, and `Classical.choice`.
 
-No Lean compiler, kernel replay, runtime axiom audit, Comparator/NanoDa, or Palomar submission was run. This follows the requested workflow; it does not establish that the draft elaborates without further corrections.
+Lake Comparator accepted all 303 names against the independently elaborated
+Challenge using the default Lean kernel. The local run disabled NanoDa in
+a scratch copy because its executable was unavailable. The shipped
+configuration retains NanoDa for registry use.
 
 ## Mathematical and source review
 
 The responsible agent derived the full height formula, its capped-score potential lower bound, and its four-piece upper path. The coordinating agent independently checked the argument, especially disjoint cherries, crowded/tied heights, the empty two-leaf remainder, the published DCT convexity input, and word-RAM versus bit complexity. It contributed the concrete fine atlas and prefix-clade realization. A separate agent supplied and checked the finite zero-cost tie-gallery argument. The final graph/profile bridge uses both path directions, not only an arithmetic cost identity.
 
-The companion transfer sources were already reviewed during the `.5` package and are included unchanged, together with all nine `.2` stable-compression modules. They prove the new metric-limit and compression steps locally. Their distinct program/trace representations are connected by the documented source/prose correspondence, not a claimed kernel theorem between the two models. The discrete source premise is literal unit-move shortestness, restricted using published caterpillar convexity. A generic finite affine interval-subdivision principle remains an explicitly documented geometric foundation.
+The companion transfer sources were already reviewed during the `.5` package and are included with local compatibility fixes, together with all nine `.2` stable-compression modules. They prove the new metric-limit and compression steps locally. The [source audit](SOURCE_AUDIT.md) matches the three clock events to the published FindPath+ algorithm phase by phase. The discrete source premise is literal unit-move shortestness, restricted using published caterpillar convexity. A generic finite affine interval-subdivision principle remains an explicitly documented geometric foundation.
 
-Selected pinned Mathlib APIs were inspected, including finite minima, finite sums, `Tuple.sort`, `Tuple.monotone_sort`, `Tuple.unique_monotone`, permutation sums, lexicographic descent, finite well-foundedness, and adjacent monotonicity. Section/namespace nesting is checked statically. Source/API review is not compilation.
+Selected pinned Mathlib APIs were inspected, including finite minima, finite sums, `Tuple.sort`, `Tuple.monotone_sort`, `Tuple.unique_monotone`, permutation sums, lexicographic descent, finite well-foundedness, and adjacent monotonicity. Section/namespace nesting is checked statically. The Lake build independently checks elaboration.
 
 ## Independent finite graph checks
 
@@ -43,4 +49,4 @@ The source synchronizer verifies identical Challenge/Solution definitions and th
 
 Metadata is checked against the bundled official `formalization.yaml` v0.4 schema. Deterministic archive verification checks the ZIP’s exact payload, the file hash manifest, and its SHA-256 digest. Every generated text file has exactly one final newline. The root Lake package name is `CaterpillarDistance` in both configuration and manifest.
 
-The six-page paper is built with LaTeX and visually inspected. All references resolve and there are no overfull boxes. Publication, external mathematical review, Lean elaboration, and Palomar acceptance remain future independent checks.
+The six-page paper is built with LaTeX and visually inspected. All references resolve and there are no overfull boxes. The manuscript retains its claimed research status pending external review.

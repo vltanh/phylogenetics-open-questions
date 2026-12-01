@@ -171,7 +171,7 @@ theorem potential_chart_lipschitz {ι : Type*} [Fintype ι] [Nonempty ι]
   let H := max (h.height a) (h.height b)
   have score := capped_score_lipschitz S h.height u.height v.height
     (chart_cap_minimum h u hu) (chart_cap_minimum h v hv)
-  have first : ||v.base-H|-|u.base-H|| ≤ |u.base-v.base| := by
+  have first : abs (|v.base-H| - |u.base-H|) ≤ |u.base-v.base| := by
     have one := abs_sub_le v.base u.base H
     have two := abs_sub_le u.base v.base H
     rw [abs_sub_comm v.base u.base] at one
@@ -189,6 +189,7 @@ theorem formula_self {ι : Type*} [Fintype ι] [Nonempty ι]
   have up : bottleneck h h ≤ h.base := by simpa [ha] using bottleneck_le h h a
   have he := le_antisymm up low
   simp [formula,leafL1,he]
+  ring
 
 theorem chart_walk_lower {ι : Type*} [Fintype ι] [Nonempty ι]
     (h : Profile ι) {u v : Profile ι} (w : ChartWalk u v) :

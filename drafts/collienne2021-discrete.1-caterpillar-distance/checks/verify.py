@@ -170,7 +170,7 @@ if __name__ == '__main__':
               'random_general_oracle_checks':check_random(),
               'iterative_input_check':check_iterative_parser(),
               'rejected_invalid_inputs':check_invalid(),
-              'lean_compilation':'not run, as requested'}
+              'lean_compilation':'not run by this Python checker'}
     destination = Path(__file__).with_name('verification.json')
     destination.write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))

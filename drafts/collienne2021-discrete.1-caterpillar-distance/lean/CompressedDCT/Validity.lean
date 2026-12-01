@@ -489,12 +489,12 @@ theorem crossing_preserves_dct_valid {α : Type*} [DecidableEq α]
     (cross : Crossing a b s j t k) (valid : DCTValid N u s) :
     DCTValid N u t := by
   cases cross with
-  | rank i t hat noedge =>
-      have hi : i + 1 < N := ranked_rank_bound t valid.1 (lca_rank_mem a b t hat)
+  | rank _ _ hat noedge =>
+      have hi : k + 1 < N := ranked_rank_bound s valid.1 (lca_rank_mem a b s hat)
       exact rank_swap_dct_valid valid hi noedge
-  | nni i c x y z ha hb hxz hyz hao hbo =>
+  | nni _ c x y z ha hb hxz hyz hao hbo =>
       exact nni_context_dct_valid c x y z valid
-  | oriented i outer inner c x y z pair hxz hyz hao hbo =>
+  | oriented _ outer inner c x y z pair hxz hyz hao hbo =>
       exact nni_oriented_context_dct_valid outer inner c x y z valid
 
 end CompressedDCT

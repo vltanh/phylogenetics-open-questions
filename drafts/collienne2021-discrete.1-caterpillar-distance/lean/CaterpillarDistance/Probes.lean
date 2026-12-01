@@ -28,7 +28,7 @@ theorem raised_valid {N : ℕ} (k : Fin N) : TimeTreeLimit.IValid (raisedClock k
   · intro i
     by_cases hi : i=k
     · subst i
-      simp only [raisedClock,Function.update_same,baselineClock]
+      simp only [raisedClock,Function.update_self,baselineClock]
       omega
     · simp only [raisedClock,Function.update_of_ne hi,baselineClock]
       omega
@@ -42,11 +42,11 @@ theorem raised_valid {N : ℕ} (k : Fin N) : TimeTreeLimit.IValid (raisedClock k
       · have hvne : k.val ≠ j.val := fun he => hj (Fin.ext he.symm)
         have hvne' : (k.val : ℤ) ≠ j.val := by exact_mod_cast hvne
         have hvlt : (k.val : ℤ) < j.val := by omega
-        simp only [raisedClock,Function.update_same,Function.update_of_ne hj,baselineClock]
+        simp only [raisedClock,Function.update_self,Function.update_of_ne hj,baselineClock]
         omega
     · by_cases hj : j=k
       · subst j
-        simp only [raisedClock,Function.update_same,Function.update_of_ne hi,baselineClock]
+        simp only [raisedClock,Function.update_self,Function.update_of_ne hi,baselineClock]
         omega
       · simp only [raisedClock,Function.update_of_ne hi,Function.update_of_ne hj,baselineClock]
         omega
@@ -59,7 +59,7 @@ theorem raised_clock_unit {N : ℕ} (j : Fin N) :
 theorem raised_differs {N : ℕ} (j : Fin N) : raisedClock j ≠ baselineClock N := by
   intro heq
   have h := congrFun heq j
-  simp only [raisedClock,Function.update_same] at h
+  simp only [raisedClock,Function.update_self] at h
   omega
 
 /-- If all inputs agreeing on a transcript's queried coordinates receive its

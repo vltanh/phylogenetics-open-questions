@@ -24,7 +24,7 @@ import CompressedDCT.Assembly
 import CompressedDCT.Validity
 import CompressedDCT.Suffix
 
-/-! Supplied runtime audit. Not executed during source review. -/
+/-! Runtime axiom audit for the canonical modules. -/
 
 #print axioms CaterpillarDistance.fine_first_minimum
 #print axioms CaterpillarDistance.fine_second_minimum

@@ -195,7 +195,8 @@ theorem chart_segment_refines (subdivision : AffineIntervalSubdivision)
   have witness : ∃ w : FineWalk (chartBlend h g shared timeZero)
       (chartBlend h g shared timeOne), fineWalkCost w = chartCost h g := by
     exact ⟨refineCovered h g shared p,by simpa [timeZero,timeOne] using hc⟩
-  simpa only [chartBlend_zero,chartBlend_one] using witness
+  rw [chartBlend_zero, chartBlend_one] at witness
+  exact witness
 
 theorem chart_walk_refines (subdivision : AffineIntervalSubdivision)
     {n : ℕ} {h g : Profile (Fin (n+2))} (p : ChartWalk h g) :

@@ -32,7 +32,8 @@ theorem same_profile_gallery {n : ℕ} (c d : CatChamber n)
     rw [heq]
     exact catProfile_clocks d (chosenOrder d) (chosenOrder_realizes d) v hv
   have gallery := zero_tie_gallery h (chosenOrder c) (chosenOrder d) hc hd
-  simpa only [catOf_chosen,cu,cv] using gallery
+  rw [catOf_chosen, catOf_chosen, cu, cv] at gallery
+  exact gallery
 
 theorem walk_realization {n : ℕ} {x y : CatChamber n × TimeTreeLimit.Clock (n+1)}
     (p : TimeTreeLimit.Walk CatAdj x y) :
@@ -121,7 +122,9 @@ theorem dct_minimum_value {n : ℕ} {c d : CatChamber n}
     exact lower p
   apply le_antisymm
   · exact csInf_le bounded ⟨w,hw⟩
-  · apply le_csInf ⟨D,⟨w,hw⟩⟩
+  · have nonempty : {r | ∃ w : TimeTreeLimit.UnitGridWalk CatAdj (c,p) (d,q),
+        TimeTreeLimit.unitGridCost w = r}.Nonempty := ⟨D, ⟨w, hw⟩⟩
+    apply le_csInf nonempty
     rintro r ⟨p,rfl⟩
     exact lower p
 

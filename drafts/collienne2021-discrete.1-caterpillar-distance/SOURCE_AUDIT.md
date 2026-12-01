@@ -20,13 +20,38 @@ Theoretical time is measured in words of O(log m+log n) bits, large enough for t
 
 ## Companion results included with attribution
 
-`lean/TimeTreeLimit/{Defs,Program,Norms,Walks,Metric,IntegerPaths,UnitGrid}.lean` are copied from this project’s `collienne2021-discrete.5-l1-discretization` draft. They prove exact staircase conjugacy, continuity, legal unit expansion, finite-walk quantization/projection, and the metric limit from literal integer-grid shortestness. They are replayed inside the standalone package. The companion is an AI-assisted research draft, **not a published or independently verified result**.
+`lean/TimeTreeLimit/{Defs,Program,Norms,Walks,Metric,IntegerPaths,UnitGrid}.lean` come from this project’s `collienne2021-discrete.5-l1-discretization` draft and include compatibility fixes for the pinned Lean toolchain. They prove exact staircase conjugacy, continuity, legal unit expansion, finite-walk quantization/projection, and the metric limit from literal integer-grid shortestness. They are replayed inside the standalone package. The companion is an unpublished AI-assisted research draft.
 
-All nine `lean/CompressedDCT` modules from the `.2` companion are included unchanged too. They prove exact stable-gap compression, clock legality, raw topology transitions, and suffix-aware trace assembly. Identifying that trace model with the three-event clock program remains an explicitly documented prose/source bridge. Including both proof developments does not assert a nonexistent cross-model kernel theorem.
+The package also includes all nine `lean/CompressedDCT` modules from the `.2` companion with local compatibility fixes. They prove exact stable-gap compression, clock legality, raw topology transitions, and suffix-aware trace assembly. The clock-program correspondence is a paper-level argument.
 
 `checks/reference_dct.py` is the attributed independent comparison engine from the companion `.2`/`.5` work. The new production algorithm does not call it. The small-state BFS checker does not use this engine or the candidate formula to create its graph.
 
-The published FindPath+ theorem supplies minimum length for the fixed topology schedule. Published DCT caterpillar convexity makes that same value a minimum in the restricted caterpillar graph. The copied transfer can therefore be instantiated on actual caterpillar chambers even though its scheduled witness may leave them.
+### Matching the fixed clock program to FindPath+
+
+Number occupied ranks from zero. At the start of phase `i`, all lower ranks have
+their target clusters and times. Write `r` for the target time at rank `i`. Clearing
+the preceding target-empty times by Algorithm 3, lines 9–13, changes a suffix
+clock `u[j]` to `max(u[j], r+j-i)` for `j ≥ i` and charges exactly the sum of the
+increments. This is `Event.raise i` at spacing one. If there are no empty target
+times to clear, strict ordering already implies the same lower bounds.
+
+At time `r`, Algorithm 3, lines 3–8, lowers the active MRCA for the next target
+cluster. While its occupied rank is `j > i`, length moves first lower its time to
+`u[j-1]+1`. The following NNI or rank move lowers the MRCA rank to `j-1` and
+preserves the occupied clock vector. These moves are `Event.cross` at the
+slot `j-1`, with total cost `u[j]-u[j-1]`. At rank `i`, the MRCA descends the
+remaining empty times to `r`, exactly `Event.settle i`. Both operations preserve the
+fixed target prefix. The phase invariant therefore holds for every valid
+integer clock pair. The ranks of the active MRCAs and the choices of
+occupied-rank moves depend only on the current ranked topology and target
+cluster. Thus the same event sequence works for all clock pairs, and its
+crossings are the ranked FindPath moves.
+
+Published FindPath+ shortestness gives the value for the fixed schedule.
+Published DCT caterpillar convexity supplies a shortest witness in the
+caterpillar graph at that same value. This establishes the paper-level
+instance of the `source` premise in `CaterpillarDistance.dct_caterpillar_formula`.
+[Collienne et al., Algorithm 3 and Theorems 1 and 3](https://doi.org/10.1007/s00285-021-01685-0).
 
 ## Actual tree representation and geometric foundation
 
@@ -44,4 +69,4 @@ Primary-source literature searches included the exact question, discrete coalesc
 
 ## Claims excluded
 
-No new result is claimed for the published ranked inversion formula, Chan–Pătraşcu counting, DCT caterpillar convexity, or FindPath+ shortestness. No Euclidean exact-geodesic algorithm, general-tree subquadratic bound, Lean kernel replay, human review, Palomar submission, or acceptance is claimed.
+No new result is claimed for the published ranked inversion formula, Chan–Pătraşcu counting, DCT caterpillar convexity, or FindPath+ shortestness. No Euclidean exact-geodesic algorithm, general-tree subquadratic bound, external human review, Palomar submission, or acceptance is claimed.
