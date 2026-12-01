@@ -1,0 +1,69 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,microtype}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Ph}{\Phi}
+\title{Exact extremal Colijn--Plazzotta ranks}
+\author{Research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The periodic exponential scale of the smallest rank and the doubly exponential scale of the largest rank determine the exact integers by rounding, including the smallest leaf sizes. We also give finite multinomial sums depending only on the binary digits of the leaf count. For each odd modulus the minimum can be read by a finite automaton.
+\end{abstract}
+\section{The extremal sequences}
+Write $a_n,b_n$ for the smallest and largest Colijn--Plazzotta ranks of unlabelled unordered rooted binary trees with $n\ge1$ leaves. A leaf has rank 1. Daughter ranks $v\ge w$ give the parent rank $\binom v2+w+1$. Fischer et al.\ ask for closed formulas on p.~243 of their \href{https://doi.org/10.1007/978-3-031-39800-1_21}{Chapter 21}. Rosenberg's \href{https://doi.org/10.1016/j.dam.2020.11.021}{Theorems 6 and 9, Corollaries 7 and 10} identify the unique extremizers as the maximally balanced tree and the caterpillar. With $a_1=b_1=1$ his recurrences are
+\[
+ a_{2m}=1+\tfrac12a_m(a_m+1),\qquad
+ a_{2m+1}=1+a_m+\tbinom{a_{m+1}}2,\qquad
+ b_{m+1}=2+\tbinom{b_m}2.
+\]
+His Proposition 11 gives $b_n=1+a_{2^{n-2}}$ for $n\ge2$ and his Corollary 14 gives $b_n\sim2M_n$, where $M_n=\beta^{2^n}$ and $\beta\approx1.05653$.
+Doboli, Hwang and Rosenberg's \href{https://doi.org/10.4230/LIPIcs.AofA.2024.18}{Proposition 3 and Corollary 10} give an exact logarithmic identity with a correction series and, in particular, $a_n\sim2L_n$, where $L_n=2^{nP(\log_2 n)}$ and $P$ is their 1-periodic function. Its defining series uses values of the minimum sequence. The finite sum in Section 3 supplies an independent expression.
+\section{Exact rounding}
+\begin{theorem}
+For every $n\ge1$, $a_n=\lfloor2L_n-1/2\rfloor$. For $n\ge2$, $b_n=\lfloor2M_n+1/2\rfloor$. As $n\to\infty$, writing $c=11/16$,
+\[
+ a_n=2L_n-\tfrac12-c/L_n+O(L_n^{-3}),\quad
+ b_n=2M_n+\tfrac12-c/M_n+O(M_n^{-3}).
+\]
+\end{theorem}
+\begin{proof}
+Set $z_n=a_n/2+1/4$, $y_n=b_n/2-1/4$ and $H(x)=x^2+c$. Then $z_{2n}=H(z_n)$ and $y_{n+1}=H(y_n)$. For $x\ge3/4$ the iterates $x_j=H^{\circ j}(x)$ increase and
+\[
+ \log\Ph(x):=\lim_{k\to\infty}2^{-k}\log x_k
+ =\log x+\sum_{j\ge0}2^{-j-1}\log(1+c/x_j^2).
+\]
+The series converges by comparison with a geometric series. Hence $\Ph(x)>x$ and $\Ph(H(x))=\Ph(x)^2$. This logarithmic telescoping and eventual lattice rounding for quadratic orbits go back to \href{https://doi.org/10.1080/00150517.1973.12430815}{Aho and Sloane (1973), pp.~433--434, (20)--(21)}. Here the shifts and the all-index bounds matter.
+If $d>0$ and $c<d(2x-1)+d^2$, then $H(x_j)+d<(x_j+d)^2$ at every step. Iterating and taking roots gives $\Ph(x)\le x+d$. For $x\ge5/4$ take $d=c/(2x-1)\le11/24<1/2$. For $x=3/4$ we have $x_2=9/4$. At $x_2$ take $d=3/16$, for which the right side of the comparison condition is $177/256>c$. Thus
+\[
+ \Ph(3/4)^4\le 9/4+3/16=624/256<(5/4)^4.
+\]
+All $z_n$ and all $y_n$ with $n\ge2$ are either $3/4$ or at least $5/4$. In particular $0<\Ph(x)-x<1/2$ throughout these two sequences.
+
+Fix $n$. By periodicity $L_{2^kn}=L_n^{2^k}$, so the published asymptotic along this subsequence implies $z_{2^kn}^{2^{-k}}\to L_n$. Similarly $M_{n+k}=M_n^{2^k}$ gives $y_{n+k}^{2^{-k}}\to M_n$. Consequently $\Ph(z_n)=L_n$ and $\Ph(y_n)=M_n$ in the stated ranges. Rounding gives the two identities.
+
+For $x\ge2$, $x_j\ge x^{2^j}$. The tail $j\ge1$ in the logarithmic series is $O(x^{-4})$ by $\log(1+t)\le t$. Exponentiating gives $\Ph(x)=x+c/(2x)+O(x^{-3})$. Substituting $x=\Ph(x)+O(1/\Ph(x))$ in the correction gives the two additive expansions.
+\end{proof}
+\section{A finite sum from the bits of the leaf count}
+Write $n=(1e_1\cdots e_k)_2$. Let $E(x)=(x^2+3x+2)/2$, $O(x,y)=(y^2+y)/2+x+1$, and put
+\[
+ T_0=(E(x),O(x,y)),\qquad T_1=(O(x,y),E(y)).
+\]
+For $T_e=(A,B)$ write $C_e(s,t;i,j)=[x^iy^j]A^sB^t$. These coefficients use only the displayed fixed polynomials. Explicitly, for the coefficients $p_u,q_v$ of $A,B$ indexed by exponent pairs, sum
+$ s!t!\prod_u p_u^{h_u}/h_u!\prod_v q_v^{\ell_v}/\ell_v!$
+over nonnegative multiplicities on their supports with $\sum h_u=s$, $\sum\ell_v=t$, $\sum h_u u+\sum\ell_v v=(i,j)$.
+\begin{theorem}
+Let $S(n)$ sum over all integer pairs $s_d,t_d\ge0$ at $0\le d\le k$ with $s_d+t_d\le2^{k-d}$, $s_0=0$ and $(s_k,t_k)=(1,0)$, as follows:
+\[
+ S(n)=\sum\prod_{d=1}^k C_{e_d}(s_d,t_d;s_{d-1},t_{d-1}).
+\]
+Then $a_n=1+S(n)$ for $n\ge1$ and $b_n=2+S(2^{n-2})$ for $n\ge2$, with $b_1=1$.
+For each odd $m\ge3$, the sequence $a_n\bmod m$ is 2-automatic. After the initial leading one, at most $m^2$ states and $O(\log n)$ fixed-modulus operations suffice.
+\end{theorem}
+\begin{proof}
+Set $X_j=a_j-1$. Appending a bit $e$ to the index $j$ transforms $(X_j,X_{j+1})$ by $T_e$, starting from $(0,1)$. This follows by substitution in the published recurrence. To expand the first coordinate of the final composition, start with the monomial $x$ and substitute $T_{e_k},\ldots,T_{e_1}$ successively. Each substitution at most doubles the total degree. Collecting equal monomials gives the stated coefficient product and degree cutoffs. At $(0,1)$ just the monomials with first exponent zero survive. The empty sum gives $S(1)=0$. Rosenberg's relation gives the maximum formula. This finite sum can be large. The original recurrence is preferable for ordinary exact integer evaluation.
+
+In $\mathbb Z/m\mathbb Z$ use the inverse of 2 in both maps. Reading the binary digits of $n$ from left to right after the leading 1 propagates the residue pair, so output its first coordinate plus one modulo $m$. A separate initial state can skip leading zeros.
+\end{proof}
+\end{document}
