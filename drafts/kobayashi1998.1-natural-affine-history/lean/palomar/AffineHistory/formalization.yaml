@@ -1,0 +1,115 @@
+version: "v0.4"
+project:
+  name: "The minimum history for exact affine gap scoring in multiple alignment"
+  description: >-
+    For natural unweighted affine sum-of-pairs scoring, the strict age order of the rows
+    gives exactly the equivalence classes of prefixes for future opening counts. At the
+    midpoint of identical two-letter strings every ordered partition occurs and two-column
+    complete continuations separate any two shapes. Every predictor of their aggregate
+    incremental costs admits an injection from the set of ordered partitions, and that set
+    suffices for all future opening counts.
+  authors: ["Formal Phylogenetics project"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68R15", "05A18"]
+sources:
+  - title: "The minimum history for exact affine gap scoring in multiple alignment"
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "The complete-continuation probes and corresponding sharp memory theorem."
+  - title: "Improvement of the A* Algorithm for Multiple Sequence Alignment"
+    authors: ["Hirotada Kobayashi", "Hiroshi Imai"]
+    id: "doi:10.11234/gi1990.9.120"
+    relationship: background
+    type: article
+    note: "The question posed in section 8."
+    author_endorsement: not-contacted
+  - title: "Gap costs for multiple sequence alignment"
+    authors: ["Stephen F. Altschul"]
+    id: "doi:10.1016/S0022-5193(89)80196-1"
+    relationship: background
+    type: article
+    note: "Natural projected affine gap costs."
+    author_endorsement: not-contacted
+  - title: "An iterative method for faster sum-of-pairs multiple sequence alignment"
+    authors: ["Knut Reinert", "Jens Stoye", "Torsten Will"]
+    id: "doi:10.1093/bioinformatics/16.9.808"
+    relationship: background
+    type: article
+    note: "Published A* implementation for quasi-natural affine gap costs."
+    author_endorsement: not-contacted
+  - title: "Aligning alignments exactly"
+    authors: ["John Kececioglu", "Dean Starrett"]
+    id: "doi:10.1145/974614.974626"
+    relationship: background
+    type: article
+    note: "Ordered-partition shape for counting natural gap openings."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: "All five theorems in the accompanying draft. The A* implementation is a separately tested illustration."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 family"]
+      framework: "OpenAI Codex"
+      tool_setup: "One coordinating agent and one research agent using the formalize-math-paper skill 4.8.1."
+      cost:
+        wall_time: "not tracked by phase"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Screen long-standing theoretical questions, check literature, strengthen the result and verify the accompanying Lean paper."
+  spend_usd: "not tracked"
+  notes: "The research agent wrote the proofs, manuscript and implementation. The question directory records provenance in docs/CREDITS.md."
+fidelity:
+  divergences: "The paper and Lean use the same natural projection convention and two-column completions. Prefix masks are stored newest first in Lean."
+review:
+  status: self-assessed
+  reviewers: ["Codex research agent"]
+  notes: "No human line-by-line review has been recorded."
+alignment:
+  namespace: "AffineHistoryChallenge"
+  statements:
+    - source: "Theorem 1"
+      lean: "AffineHistoryChallenge.future_exact"
+      module: "AffineHistory.Solution"
+      status: proved
+    - source: "Theorem 2"
+      lean: "AffineHistoryChallenge.shape_characterization"
+      module: "AffineHistory.Solution"
+      status: proved
+    - source: "Theorem 3"
+      lean: "AffineHistoryChallenge.realizes_shape"
+      module: "AffineHistory.Solution"
+      status: proved
+    - source: "Theorem 4"
+      lean: "AffineHistoryChallenge.completed_probe"
+      module: "AffineHistory.Solution"
+      status: proved
+    - source: "Theorem 4"
+      lean: "AffineHistoryChallenge.completed_shape"
+      module: "AffineHistory.Solution"
+      status: proved
+    - source: "Theorem 4"
+      lean: "AffineHistoryChallenge.probe_legal"
+      module: "AffineHistory.Solution"
+      status: proved
+    - source: "Theorem 4"
+      lean: "AffineHistoryChallenge.affine_cost_shape"
+      module: "AffineHistory.Solution"
+      status: proved
+    - source: "Theorem 5"
+      lean: "AffineHistoryChallenge.memory_lower_bound"
+      module: "AffineHistory.Solution"
+      status: proved
+    - source: "Theorem 5"
+      lean: "AffineHistoryChallenge.memory_upper_bound"
+      module: "AffineHistory.Solution"
+      status: proved
+acknowledgements: "Lean 4 and Mathlib."
