@@ -18,7 +18,7 @@ Also cite specific contributed questions and answers by their authors, title, ID
 - [Contributor register](contributors.json) and [credit policy](CONTRIBUTORS.md).
 - [AI-agent workflow](AGENTS.md) — example prompts for questions and answers.
 - [Schemas](schemas/) and [templates](tools/templates/) — metadata format.
-- [Migration and compatibility](MIGRATION.md).
+- [Migration and historical records](MIGRATION.md) · [Immutable source and relocation map](history.json).
 
 Each question has a stable directory `questions/<question-id>/` with `question.json`, optional `Statement.lean`, and any number of independent records in `answers/<answer-id>/answer.json`. Local answers may include a paper and Lean package; external answers only require metadata and verifiable references. Original conjectures and literature-derived questions have different provenance. A precise Lean statement is encouraged but not falsely claimed where none exists.
 
@@ -30,10 +30,11 @@ Question status (open, partial, claimed, solved) is independent from an answer's
 python -m pip install -r tools/requirements.txt
 python tools/registry.py validate
 python tools/registry.py index --output /tmp/phylogenetics-index.json
+python tools/registry.py render
 python -m unittest discover -s tools/tests
 ```
 
-The generated JSON index is a view, not a second source of truth. See [MIGRATION.md](MIGRATION.md) for legacy compatibility, preserved research payloads and the pinned source snapshot.
+The generated JSON index is a view, not a second source of truth. The registry initially contains 6,598 imported questions and 756 answer records. The 693 historical research-package trees were relocated byte-for-byte; the root legacy archives and TSV indexes have been removed. See [MIGRATION.md](MIGRATION.md) for the preserved historical source and verification limits.
 
 ## License
 

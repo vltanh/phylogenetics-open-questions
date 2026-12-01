@@ -45,7 +45,7 @@ tools/
 .github/
 ```
 
-Metadata is canonical. Do not hand-maintain a global table or move a question when its status changes. Generated indexes are JSON views. Historical payloads and legacy automation may remain during migration; follow [MIGRATION.md](MIGRATION.md).
+Metadata is canonical. Do not hand-maintain a global table or move a question when its status changes. Generated indexes are JSON views. Historical payloads are preserved under a legacy answer's `payload/` directory, with original immutable links and a separate metadata record. New contributions use the canonical package layout above. See [MIGRATION.md](MIGRATION.md).
 
 ## Contribute a question
 
@@ -105,4 +105,6 @@ Use [CONTRIBUTORS.md](CONTRIBUTORS.md). Add consenting human contributors to con
 python -m pip install -r tools/requirements.txt
 python tools/registry.py validate
 python tools/registry.py index --output /tmp/phylogenetics-index.json
+# Optional: generate or refresh human-readable question pages.
+python tools/registry.py render
 ```

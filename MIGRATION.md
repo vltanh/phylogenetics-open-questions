@@ -1,11 +1,26 @@
-# Migration and compatibility
+# Registry migration and historical records
 
-The canonical registry is per-question JSON with nested answer records. No top-level answers directory is needed. The legacy checkout at https://github.com/vltanh/phylogenetics-open-questions/tree/91309e9b35fd394be8c7cc32707f13e91699ea13 is the migration source.
+The canonical registry is per-question JSON with nested answer records. The migration source is [commit 91309e9b35fd394be8c7cc32707f13e91699ea13](https://github.com/vltanh/phylogenetics-open-questions/tree/91309e9b35fd394be8c7cc32707f13e91699ea13).
 
-The initial import preserves question IDs, text, status, provenance, related works, package associations and actual historical checks. Imported answer records point to the same repository at the **immutable legacy commit**, preserving reproducibility without duplicating large proof trees or changing registered Palomar paths. A legacy label is not proof of current verification; raw historical evidence is retained and unclassified coverage is used where the index makes no specific primary-question claim. Original literature authors and responsible registered claimants are distinct. Published works in a legacy question's bibliography are not automatically promoted to complete answers.
+## Completed migration
 
-Existing `drafts/`, `research/`, TSV indexes, and their CI/scripts remain available until a separate checked payload and consumer migration. Do not add new contributions to those structures. When migrating a payload to local questions/<id>/answers/<id>, retain old immutable links; update every relative dependency, README, CI and external catalogue reference, test representative builds and preserve unique files/variants and PR provenance. Once consumers use JSON and all old artifacts are demonstrably accessible, remove the obsolete root directories/tables and retire batch scripts. Do not delete historical records or alter immutable registered Palomar versions.
+- Imported 6,598 question records and 756 answer records. Retained catalogue IDs, statements, source references, existing statuses, related-work text, PR associations and all indexed Lean build inventory rows.
+- Moved all 693 root research-package trees into `questions/<question-id>/answers/<answer-id>/payload/`. Every relocated Git tree hash matched its original tree exactly. Nested variants remain in their preserved parent payload, with their own answer metadata and a repository-relative location.
+- Generated question pages and historical answer wrappers. Removed the redundant root `drafts/`, `research/`, TSV catalogue indexes and batch-specific CI/tools from the current checkout. The source commit preserves all old paths, original files, scripts, PR snapshots, research notes and other records.
+- Retained Apache-2.0 and all original notices in relocated packages. No external work was relicensed.
 
-`tools/registry.py` validates the JSON registry and generates a JSON index. The one-way legacy import helper is for migration only. It never deletes sources. Keep the source commit explicit and run on a clean checkout. If old TSV changes arrive during transition, review and reconcile them rather than overwriting independent new questions or answers.
+The [import](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46667986422) and [relocation](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46669274925) workflows succeeded. The [history record](history.json) maps every original root package to its new path.
 
-Apache-2.0 remains the repository license; preserve externally licensed works' own terms.
+## Reproducibility and limits
+
+Historical packages were moved **without rewriting their content**. Their internal root-relative links, CI commands or build configuration may still expect the original layout. For exact historical reproduction, check out the immutable source commit or the original recorded PR/Palomar revision. This migration did not rebuild hundreds of Lean projects or audit each manuscript's byline and source fidelity. Historical labels and build inventory are retained in answer metadata, not reclassified as freshly verified. Published works listed as related literature were not automatically promoted into complete answers.
+
+Existing Palomar registrations refer to their original immutable commits and paths; the relocation does not change those registrations or claim new registration. New packages follow the current canonical layout in CONTRIBUTING.md.
+
+Existing open research PRs and external consumers of the removed TSVs or old paths need to adopt the new structure. Reconcile changes against the question and answer records, retaining the original PR/commit provenance and checking all affected links and builds. The separate Formal Phylogenetics catalogue website and external automation were not modified by this migration.
+
+## Tooling
+
+`tools/registry.py validate` checks schema, contributor references, coverage, locations and evidence structure. `tools/registry.py index --output /tmp/phylogenetics-index.json` generates the complete JSON index on demand. `tools/registry.py render` generates or refreshes question pages without overwriting hand-authored pages. The one-time import and relocation code remains available for reproducibility; execute it only on an appropriate historical migration checkout, not on the completed registry. All legacy snapshots remain accessible through Git history.
+
+Apache-2.0 remains the repository license; external answers retain their own terms.
