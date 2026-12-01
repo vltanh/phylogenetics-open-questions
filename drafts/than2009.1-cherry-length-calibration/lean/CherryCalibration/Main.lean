@@ -36,7 +36,7 @@ theorem eventRate_pos (k : ℕ) (hk : 1 ≤ k) : 0 < eventRate k := by
 theorem rootProcess_eq (m : ℕ) (hm : 1 ≤ m) : rootProcess m = rootChance m := by
   revert hm
   induction m using Nat.strong_induction_on with
-  | h m ih =>
+  | ind m ih =>
       intro hm
       cases m with
       | zero => omega
@@ -46,13 +46,14 @@ theorem rootProcess_eq (m : ℕ) (hm : 1 ≤ m) : rootProcess m = rootChance m :
           | succ m =>
               have hprev : rootProcess (m + 1) = rootChance (m + 1) :=
                 ih (m + 1) (by omega) (by omega)
-              change (1 + mergerRate (m + 2) * rootProcess (m + 1)) / eventRate (m + 2) = _
+              change (1 + mergerRate (m + 2) * rootProcess (m + 1)) / eventRate (m + 2) =
+                rootChance (m + 2)
               rw [hprev]
               apply (div_eq_iff (ne_of_gt (eventRate_pos (m + 2) (by omega)))).2
               have hr := root_recurrence (m + 2) (by omega)
               have heq : m + 2 - 1 = m + 1 := by omega
               rw [heq] at hr
-              simpa [mul_comm] using hr.symm
+              exact hr.symm.trans (mul_comm (eventRate (m + 2)) (rootChance (m + 2)))
 
 theorem root_continuation (m : ℕ) (hm : 1 ≤ m) : Continuation m (rootChance m) := by
   rw [← rootProcess_eq m hm]
@@ -111,7 +112,7 @@ theorem one_step_lower {m k : ℕ} {a b pMerge pWait : ℝ}
     rootChance m ≤ stepValue k a b (rootChance (m - 1)) (rootChance m) := hbase
     _ ≤ stepValue k a b pMerge pWait := by
       unfold stepValue
-      exact add_le_add (add_le_add_left (mul_le_mul_of_nonneg_left hMerge hcoef) a)
+      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hMerge hcoef))
         (mul_le_mul_of_nonneg_left hWait hw)
 
 theorem one_step_upper {k : ℕ} {a b pMerge pWait : ℝ}
@@ -126,7 +127,7 @@ theorem one_step_upper {k : ℕ} {a b pMerge pWait : ℝ}
   calc
     stepValue k a b pMerge pWait ≤ stepValue k a b (1 / 3) (1 / 3) := by
       unfold stepValue
-      exact add_le_add (add_le_add_left (mul_le_mul_of_nonneg_left hMerge hcoef) a)
+      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hMerge hcoef))
         (mul_le_mul_of_nonneg_left hWait hw)
     _ ≤ 1 / 3 := by
       unfold stepValue waitWeight eventRate
@@ -167,7 +168,7 @@ theorem blend_exists {a b p : ℝ} (hab : a ≤ b) (hap : a ≤ p) (hpb : p ≤ 
   · refine ⟨0, le_rfl, by norm_num, ?_⟩
     have hp : p = a := by linarith
     simp [hp]
-  · have hd : 0 < b - a := by linarith
+  · have hd : 0 < b - a := sub_pos.mpr (lt_of_le_of_ne hab h)
     refine ⟨(p - a) / (b - a), div_nonneg (by linarith) (le_of_lt hd), ?_, ?_⟩
     · apply (div_le_one hd).2
       linarith

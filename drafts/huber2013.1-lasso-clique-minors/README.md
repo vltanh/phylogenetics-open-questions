@@ -1,8 +1,6 @@
 # Lasso branching is exactly clique-minor order
 
-**Result status: Partial.** The draft characterizes realizable root degrees from the cord graph through clique minors. It does not characterize every lasso for a specified or unknown rooted tree.
-
-This label records coverage of the catalogue question. The Lean source is reviewed and uncompiled; kernel acceptance, external expert review and Palomar submission remain pending.
+**Result status: Partial.** The result characterizes realizable root degrees from the cord graph through clique minors. Characterizing every lasso for a specified or unknown tree remains open.
 
 **Question:** `huber2013.1` (Huber–Popescu, 2013): understand rooted-tree lassos directly from the cord graph, without the unknown tree's child-edge graphs.
 
@@ -33,7 +31,7 @@ These are transfers of published graph-minor theorems, not claims to have newly 
 - [Eppstein, 2009](https://doi.org/10.7155/jgaa.00183): NP-completeness of clique-minor order; the reduction's graphs are connected.
 - [Fomin et al., 2020](https://arxiv.org/abs/2004.11621): `n^{o(n)}` lower bound under ETH.
 
-## Lean draft and exact scope
+## Lean scope
 
 The Lean source uses actual recursive leaf-labelled trees, with disjoint child supports and at least two children per internal vertex. Connectivity is the standard finite-cut condition, and minor models are concrete finite branch sets. No predicate assumes the desired equivalence.
 
@@ -51,7 +49,7 @@ The formalized class is defined using the published child-edge theorem, exactly 
 
 The optimization theorem uses the untruncated clique-minor spectrum, including orders zero and one. The library proves every minor order is at most the taxon count, the root spectrum is nonempty for connected sets of at least two taxa, both maxima are attained, and the complete degree spectrum is the interval ending at the ordinary Hadwiger number. The constructive existence proof uses only binary joins; a separate predicate classifying binary trees is not a submitted target.
 
-**Verification status:** complete source draft, statically audited and reviewed by a separate research agent; Lean compilation and kernel/Comparator execution were deliberately not run. There are no `sorry` or added `axiom` declarations in the proof library or Solution. Eight intentional `sorry` statements occur in the independent Challenge. The package is prepared for Palomar, not submitted or certified by Palomar.
+**Verification.** The pinned Lake build, both axiom audits, and independent Comparator with Lean’s default kernel passed all eight targets.
 
 ## Independent computation
 

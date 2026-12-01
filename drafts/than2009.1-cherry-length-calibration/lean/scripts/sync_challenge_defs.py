@@ -46,11 +46,35 @@ def generated():
     conf = dict(challenge_module='CherryCalibration.Challenge', solution_module='CherryCalibration.Solution',
                 theorem_names=['CherryCalibrationChallenge.'+t for t in ARGS], definition_names=[],
                 permitted_axioms=['propext','Quot.sound','Classical.choice'], enable_nanoda=True)
+    audit = """import Lean.Elab.Command
+import CherryCalibration.Main
+import CherryCalibration.Solution
+
+"""
+    audit += ''.join('#print axioms CherryCalibration.' + theorem + '\n' for theorem in ARGS)
+    audit += """
+open Lean Elab Command
+
+elab "#auditCherryCalibration" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`CherryCalibration).isPrefixOf moduleName && moduleName != `CherryCalibration.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditCherryCalibration
+"""
     return {
         'lean/palomar/CherryCalibration/Challenge.lean': challenge,
         'lean/palomar/CherryCalibration/Solution.lean': solution,
         'lean/palomar/CherryCalibration/comparator.json': json.dumps(conf,indent=2)+'\n',
-        'lean/scripts/Audit.lean': 'import CherryCalibration.Main\n\n'+''.join('#print axioms CherryCalibration.'+t+'\n' for t in ARGS),
+        'lean/scripts/Audit.lean': audit,
         'checks/targets.json': json.dumps(list(ARGS),indent=2)+'\n',
     }
 

@@ -102,7 +102,7 @@ theorem complete_model_aux (n : ℕ) {S : Finset α} {k : ℕ}
       apply ih N
       have heq : Union N.part = insert y (Union M.part) :=
         enlargeModel_union M i hxi hyS hyU hxy
-      rw [heq, Finset.card_insert_of_not_mem hyU]
+      rw [heq, Finset.card_insert_of_notMem hyU]
       omega
 
 theorem complete_model {S : Finset α} {k : ℕ} (hS : Connected G S)
@@ -117,7 +117,10 @@ noncomputable def RootedLasso.toTree {S : Finset α} {k : ℕ}
 def RootedLasso.toModel {S : Finset α} {k : ℕ}
     (T : RootedLasso G S k) : CliqueModel G S k where
   part := T.part
-  subset i := T.cover ▸ part_subset_union T.part i
+  subset i := by
+    intro a ha
+    have hm : a ∈ Union T.part := part_subset_union T.part i ha
+    simpa only [T.cover] using hm
   connected i := tree_connected (T.child i)
   disjoint := T.disjoint
   adjacent := T.adjacent
@@ -146,7 +149,7 @@ theorem root_degree_iff_clique_model {S : Finset α} {k : ℕ}
 theorem root_spectrum_eq_minor_spectrum {S : Finset α} (hS : Connected G S) :
     RootSpectrum G S = MinorSpectrum G S := by
   ext k
-  simp only [RootSpectrum, MinorSpectrum, Set.mem_setOf_eq]
+  simp only [RootSpectrum, MinorSpectrum, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨hk, hT⟩
     exact ⟨hk, (root_degree_iff_clique_model hS hk).mp hT⟩
@@ -162,12 +165,12 @@ def CliqueModel.restrict {S : Finset α} {k m : ℕ}
     intro h
     apply hij
     apply Fin.ext
-    exact congrArg Fin.val h)
+    exact congrArg (fun x : Fin k => x.val) h)
   adjacent i j hij := M.adjacent _ _ (by
     intro h
     apply hij
     apply Fin.ext
-    exact congrArg Fin.val h)
+    exact congrArg (fun x : Fin k => x.val) h)
 
 theorem root_degree_downward_closed {S : Finset α} {k m : ℕ}
     (hS : Connected G S) (hm : 2 ≤ m) (hmk : m ≤ k)

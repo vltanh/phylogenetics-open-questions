@@ -1,6 +1,6 @@
 # Verification record
 
-Completed on 29 November 2026:
+Checks repeated on 30 November 2026:
 
 - Primary-source checks and prior-package screening; the solved MRP route was excluded and the known conditional monophyly bound was credited.
 - Independent mathematical/source review by the coordinating agent, including staged outside arrivals and the distinction between topological reconciliation and realized lineages.
@@ -12,6 +12,9 @@ Completed on 29 November 2026:
 - Five-page paper compiled from LaTeX, all pages rendered and visually inspected. No unresolved references or overfull boxes.
 - The illustrative exact-binomial CLI invocation with 8 taxa, 268 loci and 2 failed cherry clades gives a 95% coalescent-length interval approximately `[3.21776547, 6.90744007]`, under the stated independent exact-gene-tree model. This is not a raw-data reanalysis.
 
-Not run: Lean compilation, kernel replay, executed axiom dependency inspection, Comparator, NanoDa, or external Palomar submission. Source review and finite checks do not establish those forms of verification.
+All 21 targets passed the pinned Lean build and sandboxed Comparator with
+Lean's default kernel. The enforcing audit checked 125 library and Solution
+declarations and reported only `propext`, `Quot.sound` and
+`Classical.choice`. NanoDa was disabled locally.
 
 Formal scope: the concrete finite first-event continuation model and its algebraic/likelihood consequences. The raw MSC probability-space construction, the genealogy-to-kernel semantic bridge and classical binomial coverage are explicit background outside Lean. The original question remains partial.

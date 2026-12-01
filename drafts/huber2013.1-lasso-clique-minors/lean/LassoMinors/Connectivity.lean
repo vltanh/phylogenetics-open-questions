@@ -5,7 +5,7 @@ variable {α : Type*} [DecidableEq α] {G : SimpleGraph α}
 
 theorem cross_symm {A B : Finset α} (h : Cross G A B) : Cross G B A := by
   obtain ⟨a, ha, b, hb, hab⟩ := h
-  exact ⟨b, hb, a, ha, G.symm hab⟩
+  exact ⟨b, hb, a, ha, hab.symm⟩
 
 theorem cross_mono {A B A' B' : Finset α} (hA : A ⊆ A') (hB : B ⊆ B')
     (h : Cross G A B) : Cross G A' B' := by
@@ -100,9 +100,9 @@ noncomputable def binaryJoin {A B : Finset α} (a : LassoTree G A)
   classical
   have children : ∀ i : Fin 2, LassoTree G (pairParts A B i) := by
     intro i
-    fin_cases i
-    · simpa [pairParts] using a
-    · simpa [pairParts] using b
+    by_cases hi : i = 0
+    · simpa [pairParts, hi] using a
+    · simpa [pairParts, hi] using b
   have disj : ∀ i j : Fin 2, i ≠ j →
       Disjoint (pairParts A B i) (pairParts A B j) := by
     intro i j hij
@@ -136,7 +136,7 @@ theorem extend_tree (n : ℕ) {S : Finset α} (hS : Connected G S) :
         simpa [Finset.union_singleton] using
           (show Nonempty (LassoTree G (A ∪ {y})) from ⟨binaryJoin t (.leaf y) hd he⟩)
       apply ih (insert y A) (Finset.insert_subset_iff.mpr ⟨hyS, hA⟩)
-      · rw [Finset.card_insert_of_not_mem hyA]
+      · rw [Finset.card_insert_of_notMem hyA]
         omega
       · exact hjoin
 

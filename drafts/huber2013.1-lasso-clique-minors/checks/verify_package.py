@@ -43,4 +43,4 @@ for path in (ROOT / "docs/paper.pdf", ROOT / "docs/paper.tex",
              PAL / "formalization.yaml", LEAN / "lake-manifest.json"):
     assert path.is_file() and path.stat().st_size > 0, path
 print("PASS: eight signatures, copied definitions, proof-hole scan, target map, required artifacts")
-print("Lean/Comparator execution: NOT RUN")
+print("Source checks complete. Use Lake and Comparator to check the proofs.")

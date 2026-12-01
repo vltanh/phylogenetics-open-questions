@@ -8,15 +8,15 @@ merger before either focal lineage merges with an outsider.
 -/
 namespace CherryCalibration
 
-def rootChance (m : ℕ) : ℝ := 2 / (3 * ((m : ℝ) + 1))
-def mergerRate (k : ℕ) : ℝ := (k : ℝ) * ((k : ℝ) - 1) / 2
-def eventRate (k : ℕ) : ℝ := 1 + 2 * (k : ℝ) + mergerRate k
-def rootProcess : ℕ → ℝ
+noncomputable def rootChance (m : ℕ) : ℝ := 2 / (3 * ((m : ℝ) + 1))
+noncomputable def mergerRate (k : ℕ) : ℝ := (k : ℝ) * ((k : ℝ) - 1) / 2
+noncomputable def eventRate (k : ℕ) : ℝ := 1 + 2 * (k : ℝ) + mergerRate k
+noncomputable def rootProcess : ℕ → ℝ
   | 0 => 0
   | 1 => 1 / 3
   | m + 2 => (1 + mergerRate (m + 2) * rootProcess (m + 1)) / eventRate (m + 2)
-def waitWeight (k : ℕ) (a b : ℝ) : ℝ := 1 - a * eventRate k - b
-def stepValue (k : ℕ) (a b pMerge pWait : ℝ) : ℝ :=
+noncomputable def waitWeight (k : ℕ) (a b : ℝ) : ℝ := 1 - a * eventRate k - b
+noncomputable def stepValue (k : ℕ) (a b pMerge pWait : ℝ) : ℝ :=
   a + (a * mergerRate k + b) * pMerge + waitWeight k a b * pWait
 
 /-- Finite first-event continuations.  The failure branch has value zero and
@@ -36,12 +36,12 @@ inductive Continuation : ℕ → ℝ → Prop
       (hp : Continuation m p) (hq : Continuation m q) :
       Continuation m ((1 - z) * p + z * q)
 
-def maxFailure (m : ℕ) : ℝ := 1 - rootChance m
+noncomputable def maxFailure (m : ℕ) : ℝ := 1 - rootChance m
 def scoreMean (x p : ℝ) : ℝ := x * (1 - p)
-def staggeredChance (m : ℕ) (z : ℝ) : ℝ :=
+noncomputable def staggeredChance (m : ℕ) (z : ℝ) : ℝ :=
   (1 - z) / 3 + z * rootChance m
-def balancedMean (x y : ℝ) : ℝ := x * (2 / 3 + y / 9)
-def balancedClade (x y : ℝ) : ℝ :=
+noncomputable def balancedMean (x y : ℝ) : ℝ := x * (2 / 3 + y / 9)
+noncomputable def balancedClade (x y : ℝ) : ℝ :=
   1 - x + x * ((1 - y) / 3 + 2 * y / 9)
 
 /-- Probability of a particular ordered binary score string, for independent loci. -/

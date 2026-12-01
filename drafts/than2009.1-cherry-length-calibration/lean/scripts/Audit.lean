@@ -1,4 +1,6 @@
+import Lean.Elab.Command
 import CherryCalibration.Main
+import CherryCalibration.Solution
 
 #print axioms CherryCalibration.rootProcess_eq
 #print axioms CherryCalibration.root_recurrence
@@ -21,3 +23,20 @@ import CherryCalibration.Main
 #print axioms CherryCalibration.balanced_relation
 #print axioms CherryCalibration.collision_parameters
 #print axioms CherryCalibration.collision_all_samples
+
+open Lean Elab Command
+
+elab "#auditCherryCalibration" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`CherryCalibration).isPrefixOf moduleName && moduleName != `CherryCalibration.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditCherryCalibration
