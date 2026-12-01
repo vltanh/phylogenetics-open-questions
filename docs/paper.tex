@@ -1,0 +1,81 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.87in]{geometry}\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}\newcommand{\1}{\mathbf1}
+\title{Counting trees of minimum leaf-depth variance}\author{Research draft}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+We give a finite piecewise formula for the minimum leaf-depth variance on every dyadic interval, an unordered-tree recursion that counts every minimizing shape including ties between depth profiles, and an independent count of 26,463 minimizing shapes on 184 leaves. At every fixed deficit below a power of two the binary minimizer count is eventually polynomial in the height parameter. For arbitrary outdegrees the answer agrees with a sequence published in 2006.
+\end{abstract}
+\section{Profile intervals}
+For a rooted tree on $n$ leaves of depths $d_i$, write $V=n^{-1}\sum d_i^2-(n^{-1}\sum d_i)^2$. Trees are unlabelled, unordered and have no vertex with only one child. Fischer et al.\ \cite[pp.~73--74]{survey} ask for a general explicit binary minimum, the shapes attaining it, and their count for both binary and arbitrary rooted trees. Coronado et al.\ \cite[Thm.~2, Def.~3, Lemma~1 and Algorithm~1]{cor} give necessary binary profiles and find a minimum in $O(n\log n)$ operations. Schubr's independent November 2026 preprint \cite[Thm.~5]{sch} finds a minimizing profile in $O((1+\log n)^5)$ bit operations; it also gives the affine score used below in its proof of Theorem~6. We use those results with attribution. The interval formula includes all ties and the subsequent recursion counts tree shapes within each active profile.
+
+If $n=2^m$, the minimum is zero and the unique binary minimizer is the perfect tree. For a whole open block $2^m<n<2^{m+1}$, form the types $t=(H,I)$ with $H=m+1$ or $m+2$ and $I\subseteq\{5,\ldots,H-2\}$. Define integers
+\[
+ j_t=|I|,\quad c_t=2^H-\sum_{r\in I}(2^r-1),\quad b_t=\sum_{r\in I}r,\quad
+ A_t=3c_t+\sum_{r\in I}r^2+2b_t,\quad B_t=(c_t+b_t)^2.
+\]
+Let $J_t=[\lfloor(c_t+j_t)/2\rfloor+1,c_t]\cap[2^m+1,2^{m+1}-1]$ on the integers. Define a set of integers $D(s,t)$ from $a=A_s-A_t$ and $b=B_s-B_t$ by
+\[
+ D(s,t)=
+ \begin{cases}
+ (-\infty,\lfloor(b-1)/a\rfloor],&a>0,\\
+ [\lfloor b/a\rfloor+1,\infty),&a<0,\\
+ \mathbb Z,& a=0,\ b>0,\\
+ \varnothing,& a=0,\ b\le0 .
+ \end{cases}
+\qquad
+ E_t=J_t\setminus\bigcup_s (J_s\cap D(s,t)).
+\]
+\begin{theorem}\label{profiles}
+Put $e_t=\1_{n\in E_t}$. On the whole open block the variance minimum equals
+\[
+ \frac{\sum_t e_t(A_t n-B_t-2n^2)}{n^2\sum_t e_t}.
+\]
+The minimizing binary trees are exactly the realizations of the following profiles, one for each $e_t=1$: one leaf at every depth $H-r$ for $r\in I$, $u=c_t-n$ leaves at depth $H-1$, and $v=2n-c_t-j_t$ at depth $H$.
+\end{theorem}
+\begin{proof}
+Coronado et al.'s structural necessity applies to each minimizer (for $n=3$ check the unique tree). Kraft's equality at level $H$ and the leaf count force $u,v$ as above. They are feasible exactly for $u\ge0$, $v>0$. Every such profile is realized: combine the even number of deepest leaves in pairs, using Kraft equality inductively. Thus $J_t$ is the exact feasibility interval, and distinct feasible types give distinct profiles. Using the deficits from $H$ gives
+\[
+ n^2 V=n\Bigl(u+\sum r^2\Bigr)-(u+b_t)^2=A_tn-B_t-2n^2.
+\]
+For a competing feasible type $s$, strict improvement occurs precisely when $a n<b$, giving the displayed integer half-lines. Deleting their union retains the entire tied set, which is nonempty by necessity. Every summand with $e_t=1$ has the same score. This gives the stated expression without a minimization over trees or a recursive evaluation at smaller leaf counts.
+\end{proof}
+
+\section{Counting shapes}
+For a profile $p=(p_0,\ldots,p_H)$, let $N(p)$ count unordered full binary shapes with those leaf multiplicities by depth. Trailing zeros may be omitted. Write $K_H(p)=\sum_{d=0}^H p_d2^{H-d}$. A lone leaf profile has count one. Profiles with $K_H(p)\ne2^H$ or with a root leaf and any other leaf have count zero.
+\begin{theorem}\label{counts}
+For a non-leaf feasible profile set $s=(p_1,\ldots,p_H)$. Using lexicographic vector order, its count is
+\[
+ N(p)=\sum_{\substack{a+b=s,\ K_{H-1}(a)=K_{H-1}(b)=2^{H-1}\\a<b}}N(a)N(b)
+ +\sum_{\substack{2a=s,\ K_{H-1}(a)=2^{H-1}}}\binom{N(a)+1}{2}.
+\]
+The requested binary count is $\sum_t e_t N(p_t)$ on open blocks, and one at powers of two. In the arbitrary-degree case it is Franklin Adams-Watters' OEIS A120803.
+\end{theorem}
+\begin{proof}
+Removing the root partitions the leaf multiplicities between an unordered pair of daughter profiles. Unequal profiles distinguish the two children, whereas equal profiles require a size-two multiset of daughter shapes. This proves the recurrence and counts each minimizing tree once. It is finite: the profile vectors shorten after each split.
+
+For arbitrary degrees zero variance is possible (take the star), and equality requires all leaves at the same level \cite[p.~6]{cor}. These are exactly the series-reduced balanced rooted trees of Adams-Watters \cite{oeis}; his published height recurrence also gives their counts. Namely $E_0(z)=z$, and if $E_h(z)=\sum a_{h,k}z^k$ then
+\[
+ E_{h+1}(z)=\prod_{k\ge1}(1-z^k)^{-a_{h,k}}-1-E_h(z).
+\]
+Children form an unordered multiset of at least two height-$h$ trees. The sought count is $[z^n]\sum_{h=0}^{\lfloor\log_2 n\rfloor}E_h(z)$.
+\end{proof}
+
+At $n=184$ Theorem~\ref{profiles} selects one leaf at depth two, nine at seven and 174 at eight, with $n^2 V=8055$ \cite[Fig.~2]{cor}. There are \textbf{26,463} shapes. For an independent calculation, fix the depth-two leaf in a perfect tree of height eight. Each of the three remaining depth-two subtrees may collapse sibling pairs at depth eight. Let $P_0(x)=1+x$ and $P_{s+1}=(P_s(x)^2+P_s(x^2))/2$, which counts orbits of marked leaves of a perfect height-$s$ tree. One of the three subtrees is the special leaf's sister; the other two are interchangeable. The number is $[x^9]P_5(x)P_6(x)=26{,}463$.
+
+\section{A fixed deficit below a power of two}
+\begin{theorem}\label{poly}
+For every fixed $r\ge1$, the number of minimizing binary tree shapes on $2^h-r$ leaves is eventually a polynomial in $h$ with rational coefficients.
+\end{theorem}
+\begin{proof}
+Schubr \cite[Thm.~9]{sch} identifies a finite set of minimizing patterns which stabilizes once $2^h-r>\max(16C_r^2,r+C_r+2)$, for his explicit $C_r$. In each pattern only a bounded number of leaves have depth different from $h$, at a fixed list of offsets from $h$. Choose $L\ge1$ larger than all shallow offsets in all these patterns. Above level $s=h-L$ every vertex is internal, giving a perfect upper tree. Below its $2^s$ positions a subtree has height at most $L+1$ and belongs to a fixed finite set of shapes. The neutral shape is the perfect height-$L$ tree: any other shape contains a leaf at nonzero offset from $h$. Hence only boundedly many positions contain nonneutral shapes.
+
+Color the positions by their nonneutral subtree shapes. For a fixed vector of color multiplicities $\alpha$, let $P_{s,\alpha}$ be the number of orbits under the automorphisms of the perfect upper tree. With $P_s(\mathbf x)=\sum_\alpha P_{s,\alpha}\mathbf x^\alpha$, unordered daughters give $P_{s+1}=(P_s(\mathbf x)^2+P_s(\mathbf x^2))/2$, $P_0=1+\sum_i x_i$. The constant term is one. At weight $k=|\alpha|\ge2$ the forward difference $P_{s+1,\alpha}-P_{s,\alpha}$ consists of products at positive weights summing to $k$, and the possible half-weight term. Induction starting with the constant single-color coefficients shows that the difference is polynomial of degree at most $k-2$; discrete summation makes $P_{s,\alpha}$ polynomial of degree at most $k-1$. The empty coloring has constant count one. Each target profile permits a fixed finite set of color multiplicities: matching its nonzero offsets is sufficient since Kraft then forces the depth-$h$ leaf count. Once there are enough positions, the required number is the sum of the corresponding polynomials. Finally sum over the distinct stabilized profiles. The binary marking recurrence in the univariate case is also used in the companion Sackin-minimizer count \cite{sackin}.
+\end{proof}
+\begin{thebibliography}{9}
+\bibitem{survey} M.~Fischer et al., \href{https://doi.org/10.1007/978-3-031-39800-1_7}{Tree Balance Indices, Chapter 7} (2023).
+\bibitem{cor} T.~M.~Coronado, A.~Mir, F.~Rossell\'o, L.~Rotger, \href{https://doi.org/10.1186/s12859-020-3405-1}{On Sackin's original proposal: the variance of the leaves' depths as a phylogenetic balance index}, BMC Bioinformatics (2020).
+\bibitem{sch} S.~Schubr, \href{https://research.luminaryoddities.org/three-conjectures-on-minimum-leaf-depth-variance-in-binary-trees/v/1}{Three conjectures on minimum leaf-depth variance in binary trees}, independent preprint, edition 1, Nov.~29, 2026.
+\bibitem{oeis} F.~T.~Adams-Watters, \href{https://oeis.org/A120803}{OEIS A120803: Number of series-reduced balanced trees with $n$ leaves} (2006).
+\bibitem{sackin} \href{https://github.com/vltanh/phylogenetics-open-questions/pull/602}{Closed count of binary Sackin minimizers}, companion source package.
+\end{thebibliography}\end{document}
