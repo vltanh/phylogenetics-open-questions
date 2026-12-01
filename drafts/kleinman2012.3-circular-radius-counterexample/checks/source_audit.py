@@ -17,9 +17,9 @@ c, s = signatures(challenge), signatures(solution)
 assert c == s and len(c) == 8, "Expected eight identical Challenge/Solution signatures"
 config = json.loads((pal / "comparator.json").read_text())
 assert set(config["theorem_names"]) == {"CircularRadiusChallenge." + n for n in c}
-assert re.findall(r"^import (.+)$", challenge, re.M) == ["Mathlib"]
+assert re.findall(r"^(?:public )?import (.+)$", challenge, re.M) == ["Mathlib"]
 assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
-source = "\n".join(p.read_text() for p in (lean / "CircularRadius").glob("*.lean"))
+source = "\n".join(p.read_text() for p in (lean / "CircularRadius").rglob("*.lean"))
 core = signatures(source)
 for name in c:
     assert c[name] == core[name], f"Core signature differs: {name}"
@@ -36,4 +36,4 @@ for name in ("docs/paper.tex", "docs/paper.pdf", "checks/verification.json", "le
     path = root / name
     assert path.is_file() and path.stat().st_size, path
 print("PASS: eight target signatures, genuine copied definitions, hole/axiom scan, and package files")
-print("Lean, kernel axiom audit, and Comparator: NOT RUN")
+print("Runtime verification is recorded separately in checks/integration-verification.json")

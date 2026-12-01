@@ -133,10 +133,9 @@ def main(write_data=False, write_report=False):
         'source_metric_distance': '2/3', 'strict_midpoint_error': '1/3',
         'midpoint_common_minimum_score': '37/4',
         'reconstruction_method_upper_bound': '1/3',
-        'lean_compilation': 'not run', 'comparator': 'not run',
     }
     if write_data:
-        lines = ['import CircularRadius.Defs', '', 'namespace CircularRadius', '',
+        lines = ['module', '', 'public import CircularRadius.Defs', '', '@[expose] public section', '', 'namespace CircularRadius', '',
                  '/-- Reproducible table; separately checked against the tour definition. -/',
                  'def coefficientTable : Fin 30 → Fin 25 → ℤ :=', '  ![']
         for i, a in enumerate(COEFFICIENTS):

@@ -1,70 +1,34 @@
 # Mathematical, source and package audit
 
-Review date: 29 November 2026 (America/Chicago).
+Verification date: 1 December 2026 (America/Chicago).
 
-## Mathematical checks
+## Source and scope
 
-The research agent's exact checker reconstructs the complete permutation
-orbit and all Hamilton tours directly. An independent coordinating-agent
-calculation separately regenerated all 30 systems, all 12 unoriented tours,
-and the two compatible tours per system. It reproduced both distinguished
-coefficient arrays and every one of the 870 ordered-pair radius comparisons.
-All gaps on true splits are nonnegative, all norms are positive, and the
-minimum signal/L1 ratio is exactly one third. Minimum directed split
-difference is one.
+The complete local copy of Kleinman's published thesis was read directly. Definition 3.6.1, printed p.46, normalizes minimum evolution by ordinary total split weight. Conjecture 3.6.9, p.50 (PDF p.59), concerns a permutation-closed collection of circular split systems and half its minimum directed split difference. It imposes no maximality restriction. The constructed orbit satisfies those hypotheses. Its exact radius is 1/3 while the proposed value is 1/2. The strict-metric midpoint gives the same upper bound for every deterministic rule recovering the exact member of this orbit.
 
-The two weighted source metrics were independently recomputed from their
-split weights. Both minimum weights are one, their infinity-norm separation
-is two thirds, and the midpoint is a strict metric. The source-independent
-obstruction therefore applies to every deterministic exact-support recovery
-rule. It does not depend on a choice of score or tie-breaking rule.
+The source's circular-ordering background and Levy–Pachter's balanced tour averages are credited prior work. Their compatible-order guarantee is different from exact support recovery: both witness supports admit the same ordering. No published direct complete resolution of this conjecture was located in the bounded literature review. The catalogue status remains **Claimed**, since this is our complete unpublished counterexample.
 
-The generic radius proof uses the real cone inequality for sufficiency and
-an explicit sign-noise input for necessity. Its statement explicitly permits
-arbitrary real coordinate arrays. The concrete obstruction is separately
-verified inside the strict-metric domain. Neither result assumes a desired
-radius or a finite list of sampled edge lengths.
+## Fidelity and proof repairs
 
-## Source and manuscript alignment
+All 45 original public and private theorem statements are unchanged. Mathematical bodies in Defs.lean are unchanged; only module/export headers were added and the whole definition file remains copied into Challenge. Real-coercion repairs expose the existing finite-sum functions before applying norm_cast or rewriting symmetry. No hypothesis, model, weight convention, radius constant or conclusion was changed.
 
-The complete family is defined as an actual permutation orbit. A separate
-closed check proves that the 30-element indexing table enumerates that orbit
-exactly and without duplicates. Tours arise from all permutations; the
-canonical coefficients are defined from the actual compatible-tour sets.
-The coefficient table is verified against these definitions before use.
+Original permutation, tour, coefficient, system and metric definitions are retained. A checked universe equality selects Mathlib's computable permutation enumeration. A checked twelve-tour table and thirty two-tour rows are derived from those definitions. Circularity and coefficient checks are split by fixed system, and all 870 ordered-pair radius certificates are checked by kernel reduction. Bounded tour membership is simplified before finite decision to avoid enumerating all subsets of 25 coordinates. A generic bit-mask composition proof and five checked star-transposition certificates prove arbitrary relabelling by permutation induction. Pendant neutrality follows from the already verified normalization identities; minimum split separation follows from the original injective equal-cardinality enumeration. These repairs package the same mathematical constructions and finite certificates.
 
-The manuscript and proof source use the same minimum over all positive
-split weights and the same exact-support reconstruction target. The known
-neighbor-net compatible-order guarantee is distinguished explicitly.
-The paper's coefficient formula is formalized as equivalent all-pair ratio
-inequalities. The cyclic-family statements, strict metric midpoint, exact
-scores and universal upper bound have corresponding declarations.
+Module/public-import/expose headers prevent recursive legacy-warning replay and preserve transparency across the linear proof chain. No native_decide, unsafe code, custom axiom, sorry or admit occurs in the solution. Eight intentional sorry placeholders occur only in the independent Challenge.
 
-Source review identified a required noncomputability annotation for real
-comparison in the sign function. A correctly scoped noncomputable section
-now covers the definitions, without making the finite definitions opaque.
-The generic real inequality explicitly multiplies the certificate by the
-positive minimum weight before concluding the score gap.
+## Measured verification
 
-## Package checks
+| Check | Result |
+|---|---|
+| Pinned complete build | Passed, batch 3704; Lean v4.37.0-rc1 |
+| Mathlib revision | 31ce06eaadf4a200c0e1407c5f10953cf606b8f8 |
+| Original Comparator targets | All eight accepted by NanoDa and the default Lean kernel |
+| Enforcing audit | 4,208 declarations; all 85 library modules and Solution imported with import all; Challenge excluded |
+| Permitted dependencies | propext, Classical.choice, Quot.sound |
+| Definition/signature/static checks | Passed; all original 45 theorem statements preserved |
+| Exact replay | 30 systems, 12 tours, two compatible tours per system, 450 consistency checks, 870 pair certificates, 3,600 permutation/system checks |
+| Boundary arithmetic | Minimum weights 1; metric separation 2/3; strict midpoint error 1/3; common global minimum score 37/4 |
 
-The static audit passes: eight identical Challenge/Solution signatures,
-matching Comparator targets, a byte-for-byte copy of the complete definitions,
-and no proof holes or added axioms in the solution library. Intentional
-placeholders occur only in the independent Challenge. Finite declarations
-use ordinary `decide`, not `native_decide` or unsafe code.
-Registry metadata validates against the formalization.yaml v0.4 schema.
+The real-parameter radius characterization and positive-weight cone bound are proved generally; the weight vector and error parameters are not finite samples. The concrete information-theoretic witness uses a strict metric. Integer coefficient norms/signals 12 and 4 become 3/2 and 1/2 after the score's division by 8.
 
-Exact Python replay passed, including 450 normalized split comparisons,
-870 ordered-pair certificates, 3,600 permutation/system comparisons, the
-strict metric inequalities, and the midpoint's global minimum of 37/4.
-The six-page PDF was built successfully and every page visually inspected.
-
-## Verification boundary
-
-Lean elaboration, kernel verification, the executable axiom audit, and the
-Palomar Comparator have **not** been run. Finite reduction time and memory
-requirements are unmeasured. These are source-reviewed proof drafts, not a
-claim of completed machine verification. No external submission or human
-peer review is claimed. Bibliographic priority remains subject to independent
-confirmation. The larger-taxon pattern is only a research checkpoint.
+The raw source/Python checks, schema validation, rebuilt PDF and deterministic standalone archive are recorded in checks/integration-verification.json. No external Palomar registration, specialist review, source-author endorsement or proof of bibliographic priority is claimed. The larger-taxon observation remains unproved research material in RESEARCH_CHECKPOINT.md and is outside the manuscript theorem claims.

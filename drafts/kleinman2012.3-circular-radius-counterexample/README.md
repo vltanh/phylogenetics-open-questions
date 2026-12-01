@@ -1,8 +1,8 @@
 # Split separation does not determine the recovery radius of circular systems
 
-**Result status: Claimed.** The five-taxon counterexample is a claimed refutation of Conjecture 3.6.9. The canonical criterion attains radius1/3 and no exact-support method can do better on that family.
+**Result status: Claimed.** The five-taxon counterexample is a claimed refutation of Conjecture 3.6.9. The canonical criterion attains radius 1/3 and no exact-support method can do better on that family.
 
-This label records coverage of the catalogue question. The Lean source is reviewed and uncompiled; kernel acceptance, external expert review and Palomar submission remain pending.
+The pinned Lean build, all eight original Comparator targets, NanoDa and the default Lean kernel pass. An enforcing audit covers all 4,208 declarations of the 85 library modules and Solution. This is our unpublished Claimed result; it is not a verified literature answer.
 
 This directory addresses `kleinman2012.3`, Conjecture 3.6.9 of
 [Kleinman's 2012 thesis](https://escholarship.org/uc/item/6cp9n3nj).
@@ -16,11 +16,7 @@ rules out interpreting the conjecture as a claim about the best possible
 method: no reconstruction rule can exceed $1/3$ on this family, even on
 strict metric observations.
 
-**Status:** the exact arithmetic replay and independent mathematical and
-source reviews passed. This is an **uncompiled Lean proof draft**. Lean's
-kernel and the Palomar Comparator have not been run; no external submission
-has been made. Finite proofs use ordinary `decide`, with unmeasured reduction
-time and memory requirements. See [the audit](docs/AUDIT.md).
+Verification was completed on 1 December 2026 with Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Only `propext`, `Classical.choice` and `Quot.sound` occur in the library audit. See [the audit](docs/AUDIT.md) and [the measured verification record](checks/integration-verification.json). External specialist review and Palomar submission have not been performed.
 
 ## The family and the criterion
 
@@ -71,7 +67,7 @@ $$
 R=\min_{S\ne U}\frac{H_{SU}}{N_{SU}}.
 $$
 
-The Lean draft proves both directions of this characterization, including
+The Lean library proves both directions of this characterization, including
 the sharp sign-vector construction. On the entire 30-system family the
 exact certificates give $N_{SU}\le3H_{SU}$. Equality occurs at
 
@@ -103,8 +99,6 @@ an ordering. The results therefore do not conflict.
 
 ## Proof and submission layout
 
-The project follows
-[`fischer2025-perfect.3-fixing-taxon-extremum`](../fischer2025-perfect.3-fixing-taxon-extremum).
 The [Challenge](lean/palomar/CircularRadius/Challenge.lean) imports only
 Mathlib and copies the complete genuine [definitions](lean/CircularRadius/Defs.lean).
 The [Solution](lean/palomar/CircularRadius/Solution.lean) proves identical
@@ -124,7 +118,7 @@ statements from the library. Its eight targets are:
 Auxiliary declarations verify orbit completeness, circularity, incompatible
 splits, raw/table coefficient equality, all real-parameter certificates,
 the strict metric inequalities and attainment of boundary distances.
-Only the independent Challenge contains intentional proof placeholders.
+Only the independent Challenge contains intentional proof placeholders. The original 45 theorem statements and mathematical definition bodies are preserved. Finite proofs use kernel reduction in a linear module chain, with proved permutation-universe, twelve-tour and compatible-tour table bridges. Relabelling uses a proved bit-mask action, five checked star transpositions and permutation induction. These are implementation repairs of the same constructions and certificates.
 
 ## Reproduction
 
@@ -143,12 +137,10 @@ enumeration independently removes rotations and reversals. The midpoint,
 all strict triangle inequalities and its exact global minimum are checked
 without an optimizer or floating-point arithmetic.
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The following checks remain
-unexecuted:
+Lean and Mathlib are pinned to `v4.37.0-rc1`. These checks passed:
 
 ```sh
 cd lean
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/CircularRadius/comparator.json
@@ -156,11 +148,9 @@ lake env lake comparator --config=palomar/CircularRadius/comparator.json
 
 The Palomar bundle is in
 [`lean/palomar/CircularRadius/`](lean/palomar/CircularRadius/), including
-registry metadata and Comparator configuration. Its project path is
-`kleinman2012.3-circular-radius-counterexample/lean`.
+registry metadata and Comparator configuration. Use `drafts/kleinman2012.3-circular-radius-counterexample/lean` in the integrated repository, or `lean/` after unpacking the standalone archive.
 
-The six-page PDF was built with two passes of `pdflatex paper.tex` from
-`docs/`, and every page was visually inspected.
+The PDF was rebuilt with Tectonic and every page visually inspected. The standalone [submission archive](submission.zip) includes the paper, all Lean sources, checks, pinned metadata and [license](LICENSE). Run `python3 checks/package.py --check` to verify its deterministic contents and [checksum](submission.sha256).
 
 ## Scope, priority and credits
 
@@ -177,8 +167,8 @@ peer review remain pending.
 
 The-Anh Vu-Le directed the research. OpenAI Codex developed the argument,
 performed exact computations and independent agent reviews, and prepared
-the paper, proof draft and submission files.
+the paper, formalization and submission files. The ongoing integration repaired and compiled the original proof, audited all declarations and checked the exported solution. See [credits](docs/CREDITS.md).
 
 ## License
 
-Apache-2.0 ([repository license](../../docs/LICENSE)).
+Apache-2.0 ([license](LICENSE)).

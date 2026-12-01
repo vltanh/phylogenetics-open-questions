@@ -53,5 +53,4 @@ circular ordering whose full split system contains the true support. Our two
 distinct supports share a compatible circular ordering. Exact identification
 of the member of the specified family, as in Conjecture 3.6.9, is the task here.
 
-Lean and the Palomar Comparator have not been executed. Source review and
-exact arithmetic replay are not reported as completed kernel verification.
+The five-taxon formalization passes its pinned Lean build, complete declaration audit and both Comparator kernels. These checks verify the stated five-taxon result and do not prove the deferred larger-taxon pattern.

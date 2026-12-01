@@ -37,8 +37,6 @@ No earlier resolution of this particular conjecture or the five-taxon
 optimal-radius obstruction was located. This is a search result, not a proof
 of bibliographic novelty; independent priority review remains appropriate.
 
-The repository's 213-PR inventory available in the session was checked.
-Question `kleinman2012.1` was already completed and was left untouched.
-The present question `kleinman2012.3` had no prior matching work. Existing
-nonbinary-tree and BME-polytope threads were avoided; every system used here
-contains a pair of incompatible splits.
+The current catalogue and canonical packages were reviewed during integration. `kleinman2012.1` concerns whether optimal radius characterizes balanced minimum evolution on binary tree topologies. The present `kleinman2012.3` concerns split separation for circular systems and supplies an information-theoretic obstruction on a genuinely cyclic five-taxon orbit. They are not duplicate whole contributions.
+
+The source alignment was rechecked against the complete catalogue-paper copy on 30 November 2026. A bounded online update searched the conjecture number and circular-system recovery-radius terminology and reread the primary Levy–Pachter paper (Definition 20 and Corollary 36). No published complete answer to the literal conjecture was found. This search does not establish priority. The unpublished contribution remains Claimed, and no literature-solved status is asserted.

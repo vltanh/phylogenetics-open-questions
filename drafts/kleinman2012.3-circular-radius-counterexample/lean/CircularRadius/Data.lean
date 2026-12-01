@@ -1,4 +1,8 @@
-import CircularRadius.Defs
+module
+
+public import CircularRadius.Defs
+
+@[expose] public section
 
 namespace CircularRadius
 

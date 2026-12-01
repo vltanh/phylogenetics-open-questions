@@ -1,5 +1,9 @@
-import CircularRadius.Robustness
-import CircularRadius.Certificates
+module
+
+public import CircularRadius.Robustness
+public import CircularRadius.Certificates
+
+@[expose] public section
 
 set_option autoImplicit false
 open scoped BigOperators

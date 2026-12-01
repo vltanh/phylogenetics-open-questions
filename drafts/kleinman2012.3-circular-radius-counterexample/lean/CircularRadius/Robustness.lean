@@ -1,4 +1,8 @@
-import CircularRadius.Defs
+module
+
+public import CircularRadius.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 open scoped BigOperators
@@ -182,12 +186,14 @@ theorem certified_has_third_radius (a : Coefficients) (hc : Certified a) :
   have hnR : 0 < l1 (fun p : Coord => ((a j p - a i p : ℤ) : ℝ)) := by
     unfold normDifference at hn
     unfold l1
+    dsimp
     exact_mod_cast hn
   have hsR : l1 (fun p : Coord => ((a j p - a i p : ℤ) : ℝ)) ≤
       3 * signal (system i) (fun s p => (cut s p : ℝ))
         (fun p : Coord => ((a j p - a i p : ℤ) : ℝ)) := by
     unfold normDifference totalSignal gap at hs
     unfold l1 signal
+    dsimp
     exact_mod_cast hs
   have hcertificate : (1 / 3 : ℝ) * l1 (fun p : Coord => ((a j p - a i p : ℤ) : ℝ)) ≤
       signal (system i) (fun s p => (cut s p : ℝ))
@@ -215,6 +221,7 @@ theorem positive_scaling_preserves_strict_metric (d : Coord → ℤ) (k : ℝ)
   · intro i
     simp [hdiag i]
   · intro i j
+    change (d (i,j) : ℝ) / k = (d (j,i) : ℝ) / k
     rw [hsym i j]
   · intro i j hne
     apply div_pos _ hk
