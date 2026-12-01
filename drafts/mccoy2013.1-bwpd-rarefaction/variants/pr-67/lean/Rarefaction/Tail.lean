@@ -7,9 +7,10 @@ theorem balanceWeight_eq_balancePower (θ : ℝ) (m k : ℕ) (hk : k ≤ m) :
     balanceWeight θ m k = balancePower θ m (min k (m - k)) := by
   have heq : min k (m - k) = 0 ↔ k = 0 ∨ m ≤ k := by omega
   by_cases hz : k = 0 ∨ m ≤ k
-  · simp only [balanceWeight, balancePower, if_pos hz, heq.mpr hz, if_pos rfl]
+  · simp [balanceWeight, balancePower, hz, heq.mpr hz]
   · have hnz : min k (m - k) ≠ 0 := fun h => hz (heq.mp h)
-    simp only [balanceWeight, balancePower, if_neg hz, if_neg hnz]
+    simp only [balanceWeight, balancePower, if_neg hz, if_neg hnz, Nat.cast_min, Nat.cast_sub hk]
+    rfl
 
 lemma cumulative_differences (h : ℕ → ℝ) (b M : ℕ) (hb : b ≤ M) :
     (∑ r ∈ range M, if r < b then h (r + 1) - h r else 0) = h b - h 0 := by

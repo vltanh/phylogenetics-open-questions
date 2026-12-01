@@ -14,8 +14,18 @@ for name in ["CovarianceDefs", "CovarianceCounting", "Covariance", "Tail"]:
     assert not re.search(r"\b(sorry|admit|axiom|native_decide)\b", src), name
 challenge = (ROOT / "lean/palomar/Rarefaction/Challenge.lean").read_text()
 solution = (ROOT / "lean/palomar/Rarefaction/Solution.lean").read_text()
-assert all(line.split()[1].startswith("Mathlib") for line in challenge.splitlines() if line.startswith("import "))
+assert [line for line in challenge.splitlines() if line.startswith("import ")] == [
+    "import Rarefaction.CovarianceDefs"
+]
+for module, allowed in [
+    ("Defs", set()),
+    ("CovarianceDefs", {"Rarefaction.Defs"}),
+]:
+    source = (ROOT / f"lean/Rarefaction/{module}.lean").read_text()
+    imports = {line.split()[1] for line in source.splitlines() if line.startswith("import ")}
+    assert {name for name in imports if not name.startswith("Mathlib")} == allowed
+    assert not re.search(r"^(theorem|lemma)\s", source, re.M), module
 assert ".Challenge" not in solution
 assert not re.search(r"\b(sorry|admit|axiom)\b", solution)
 subprocess.run([sys.executable, str(ROOT / "lean/scripts/sync_challenge.py"), "--check"], check=True)
-print("PASS: six prior source hashes preserved; four new modules have no proof holes/custom axioms; 22 targets synchronized. New Lean proofs remain uncompiled.")
+print("PASS: six prior source hashes preserved; four new modules have no proof holes/custom axioms; 22 targets synchronized.")

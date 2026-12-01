@@ -27,11 +27,7 @@ targets = [
  ("Tail", "balance_tail_transform", "m w h hzero"),
  ("CovarianceCounting", "triangle_card_le", "m"),
 ]
-defs = (root / "Rarefaction/Defs.lean").read_text()
-extra_defs = (root / "Rarefaction/CovarianceDefs.lean").read_text()
-extra_defs = extra_defs[extra_defs.index("namespace Rarefaction"):]
-defs = "import Mathlib\n" + defs + "\n" + extra_defs
-challenge = defs + "\nnamespace RarefactionChallenge\nopen Finset Rarefaction\n\n"
+challenge = "import Rarefaction.CovarianceDefs\n\nnamespace RarefactionChallenge\nopen Finset Rarefaction\n\n"
 solution = "import Rarefaction.Depth\nimport Rarefaction.BalanceOne\nimport Rarefaction.Covariance\nimport Rarefaction.Tail\n\nnamespace RarefactionChallenge\nopen Finset Rarefaction\n\n"
 for mod, name, args in targets:
     src = (root / f"Rarefaction/{mod}.lean").read_text()
@@ -63,4 +59,4 @@ for filename, content in outputs.items():
             raise SystemExit(f"Generated file differs: {filename}")
     else:
         out.write_text(content)
-print("Challenge definitions and statements synchronized." if not check else "Challenge/Solution synchronization checked.")
+print("Challenge definition import and statements synchronized." if not check else "Challenge/Solution synchronization checked.")

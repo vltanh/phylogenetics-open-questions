@@ -140,7 +140,9 @@ theorem three_fiber_card {α : Type*} [DecidableEq α] (A B C : Finset α) (hAB 
         three_parts hT⟩
       · exact mem_powersetCard.mpr ⟨inter_subset_right, hiT⟩
       · exact mem_powersetCard.mpr ⟨inter_subset_right, hjT⟩
-      · exact mem_powersetCard.mpr ⟨inter_subset_right, by omega⟩
+      · refine mem_powersetCard.mpr ⟨inter_subset_right, ?_⟩
+        change (T ∩ C).card = m - i - j
+        omega
   simpa only [card_product, card_powersetCard, mul_assoc] using hbij.symm
 
 /-- Three cells suffice for joint moments of nested or disjoint rooted tree splits. -/

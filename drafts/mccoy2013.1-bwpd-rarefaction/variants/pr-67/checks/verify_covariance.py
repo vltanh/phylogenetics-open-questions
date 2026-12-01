@@ -83,7 +83,7 @@ def main():
     result = {"status": "passed", "method": "exhaustive labelled subsets, no random sampling",
               "max_population_for_tables": 8, "counts": dict(checked),
               "example": {k: str(v) for k, v in moments(counts, edges, 3, 1, True).items()},
-              "lean_compiled": False}
+              "script_invokes_lean": False}
     print(json.dumps(result, indent=2))
     (ROOT / "checks/covariance-results.json").write_text(json.dumps(result, indent=2) + "\n")
 

@@ -1,8 +1,8 @@
 # Exact rarefaction moments and unbiasedness of balance-weighted phylogenetic diversity
 
-> **Verification status.** The original 12 targets were checked by Lean and NanoDa in the [predecessor CI run](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271054693). Their six source modules are unchanged. This extension adds 10 source-reviewed proof drafts for covariance, variance and a reusable tail transform. The additions have not been compiled or kernel-checked. All original numerical checks and 3,180 new checks pass; the expanded 22-target Challenge/Solution synchronization passes.
+> **Verification status.** The pinned Lean build and sandboxed Comparator with NanoDa verified all 22 targets. The transitive axiom audit passed for 154 library and Solution declarations. The six source modules inherited from PR #7 are byte-identical to the predecessor, and the independent finite checks reproduced every recorded result.
 
-Question [`mccoy2013.1`](../../../../questions.tsv), from McCoy and Matsen (2013), asks for the expectation of BWPDθ under rarefaction.
+Question [`mccoy2013.1`](../../../../questions.tsv) asks for the expectation of BWPDθ and other abundance-weighted alpha measures under rarefaction. The finite-sum formulas here cover BWPDθ and arbitrary edge-additive count scores for fixed assignments. [McCoy and Matsen (2013), p. 8](https://matsen.fredhutch.org/papers/mccoy2013abundance.pdf#page=8)
 
 ## Result and scope
 
@@ -21,9 +21,9 @@ The additional finite-population results derive unbiased sample averages, Jensen
 
 A balanced population of four reads, sampled to depth three, has zero θ = 0 bias but θ = 1 bias `1/3`. Therefore increasing θ does not universally reduce absolute rarefaction bias. This does not contradict the original empirical observations.
 
-## New extension: exact variance and reusable tails
+## Exact variance and reusable tails
 
-This package extends the existing work in [PR #7](https://github.com/vltanh/phylogenetics-open-questions/pull/7). Its new result computes **every covariance and the full variance of any edge-additive count score** on a rooted-tree split family. It applies to BWPD at arbitrary exponents, with no fixed number of taxa, reads, edges or branching degrees.
+This variant extends PR #7’s expectation and unbiasedness results to joint moments and variance on a laminar split family. Those covariance calculations overlap PR #62’s standalone supplement, which also proves a Chebyshev bound. This variant adds a reusable balance-tail table and its exact connection to the BWPD score. [PR #7](https://github.com/vltanh/phylogenetics-open-questions/pull/7) · [PR #62 supplement](../../covariance/README.md)
 
 For two rooted-tree sides, either one contains the other or they are disjoint. They therefore partition the observed reads into three cells. If the cell sizes are `a,b,c`, the joint count probability is
 
@@ -51,7 +51,7 @@ The six-read, four-taxon example at depth three and exponent one returns exact m
 - [`lean/Rarefaction/Bias.lean`](lean/Rarefaction/Bias.lean): unbiased averaging, Jensen, balance-power concavity.
 - [`lean/Rarefaction/Depth.lean`](lean/Rarefaction/Depth.lean): nested subsampling and monotonicity in sampling depth.
 - [`lean/Rarefaction/BalanceOne.lean`](lean/Rarefaction/BalanceOne.lean): sharp single-cut and whole-tree unbiasedness criteria.
-- [`lean/Rarefaction/CovarianceDefs.lean`](lean/Rarefaction/CovarianceDefs.lean), [`CovarianceCounting.lean`](lean/Rarefaction/CovarianceCounting.lean), [`Covariance.lean`](lean/Rarefaction/Covariance.lean): three-cell subset bijection, joint tables and complete variance proof drafts.
+- [`lean/Rarefaction/CovarianceDefs.lean`](lean/Rarefaction/CovarianceDefs.lean), [`CovarianceCounting.lean`](lean/Rarefaction/CovarianceCounting.lean), [`Covariance.lean`](lean/Rarefaction/Covariance.lean): three-cell subset bijection, joint tables and the full variance proof.
 - [`lean/Rarefaction/Tail.lean`](lean/Rarefaction/Tail.lean): balance-tail identity and the endpoint bridge.
 - [`algorithm/rarefaction.py`](algorithm/rarefaction.py): deterministic mean/variance evaluator and reusable tails.
 - [`checks/verify_covariance.py`](checks/verify_covariance.py): 3,180 independent checks of the new probability tables, means and variances.
@@ -80,7 +80,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`. The comparator requires a host supporting bubblewrap and a compatible `nanoda_bin` on `PATH`. The [CI workflow](../../../../.github/workflows/placement-theory.yml) supplies reproducible setup, pinning NanoDa to `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, the revision selected by the Lean toolchain. The only `sorry` declarations are the unanswered Challenge targets; the Solution imports the proved library rather than the Challenge. No submission to Palomar has been made.
 
-The predecessor audit checked all 90 declarations then present in the proof-library and Solution modules. The expanded audit has not been run. It is configured to fail if any declaration depends on an axiom other than `propext`, `Classical.choice`, or `Quot.sound`. It also requires all principal manuscript results to be present. The independent Challenge's deliberate holes are excluded from the proof dependency graph.
+The expanded audit checked every library and Solution declaration and found only `propext`, `Classical.choice`, and `Quot.sound`. The Challenge imports the shared definition-only modules, so it and Solution use precisely the same elaborated definitions. All 22 Challenge/Solution signatures match the original source PR.
 
 The Python evaluator accepts nonnegative exponents. Its checks cover `N ≤ 9`, every depth and split abundance, five exponents, and overlapping splits: 3,324 checks pass. Probabilities and θ = 0/1 values use exact rational arithmetic; other powers use floating point. For `N=8, m=4`, splits of sizes `3,4`, lengths `3/2,2/3`, and θ = 1, the exact mean is `1271/840`.
 
@@ -88,6 +88,6 @@ A separate direct-subset computation checks all 235 combinations of `1 ≤ N ≤
 
 ## Limits and remaining work
 
-The expectation formula uses definite individual-to-tree assignments. A fractional placement distribution does not produce a binary hypergeometric count; Jensen's theorem covers its bias but the fast binary-count transform does not. The new three-cell formulas cover variance for definite assignments and laminar split families. Compact fractional-moment formulas, sample-size error bounds, faster large-tree covariance aggregation, extrapolation to unseen species, and empirical improvements in biological inference remain open here. The extended proof terms still require elaboration, dependency audit, and comparator verification before any new kernel-verification claim.
+The expectation formula uses definite individual-to-tree assignments. A fractional placement distribution does not produce a binary hypergeometric count; Jensen's theorem covers its bias but the fast binary-count transform does not. The new three-cell formulas cover variance for definite assignments and laminar split families. Compact fractional-moment formulas, sample-size error bounds, faster large-tree covariance aggregation, extrapolation to unseen species, and empirical improvements in biological inference remain open here.
 
 Sources: [McCoy and Matsen 2013](https://doi.org/10.7717/peerj.157), [Nipperess and Matsen 2013](https://doi.org/10.1111/2041-210X.12042), [Hsieh and Chao 2017](https://doi.org/10.1093/sysbio/syw073). Search checked November 29, 2026; no exhaustive novelty guarantee is claimed. The project and paper were generated by OpenAI Codex at the maintainer's request and have not received human mathematical review.
