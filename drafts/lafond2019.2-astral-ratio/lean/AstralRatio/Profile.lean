@@ -23,7 +23,8 @@ def dSet (q : Support k H M) : Finset (Fin M) := q.2.2.2.2.1
   (Finset.mem_powersetCard.mp q.2.2.2.2.2).2
 
 def aCount (q : Support k H M) : Fin 5 :=
-  ⟨q.1.1.1.val + q.1.1.2.1.val, by have := q.1.2; unfold countTotal at this; omega⟩
+  ⟨q.1.1.1.val + q.1.1.2.1.val, Nat.lt_succ_iff.mpr
+    (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_trans (Nat.le_add_right _ _) (le_of_eq q.1.2)))⟩
 
 def outgroupPresent (q : Support k H M) : Bool :=
   decide (∃ j ∈ dSet q, j.val + 1 = M)
@@ -40,12 +41,15 @@ theorem support_diagram_valid (q : Support k H M) :
     diagramValid (aCount q) q.1.1.2.2.1 (outgroupPresent q) := by
   have hs := q.1.2
   unfold countTotal at hs
-  unfold diagramValid aCount
+  simp only [diagramValid, aCount, Fin.val_mk]
   constructor
   · omega
   · intro hr
     have hd := outgroup_positive q hr
     omega
+
+@[simp] def sortFinset {α : Type*} [LinearOrder α] (s : Finset α) : List α :=
+  s.sort
 
 def selectedList (q : Support k H M) : List (Fin k) := (pSet q).sort (· ≤ ·)
 
@@ -61,17 +65,17 @@ theorem selected_nodup (q : Support k H M) : (selectedList q).Nodup := by
 
 def position (q : Support k H M) (i : Fin k) : Option (Fin 4) :=
   if hi : i ∈ selectedList q then
-    some ⟨(selectedList q).idxOf i, by
-      have hlt := List.idxOf_lt_length_iff.mpr hi
-      have hs := q.1.2
-      rw [selected_length] at hlt
-      unfold countTotal at hs
-      omega⟩
+    some ⟨(selectedList q).idxOf i, Nat.lt_of_lt_of_le (List.idxOf_lt_length_iff.mpr hi)
+      (Nat.le_trans (le_of_eq (selected_length q)) (Nat.le_of_lt_succ q.1.1.1.isLt))⟩
   else none
 
 theorem position_none (q : Support k H M) (i : Fin k) :
     position q i = none ↔ i ∉ pSet q := by
-  by_cases hi : i ∈ selectedList q <;> simp [position, hi] at *
+  by_cases hi : i ∈ pSet q
+  · have hs := (selected_mem q i).mpr hi
+    simp [position, hi, hs]
+  · have hs : i ∉ selectedList q := fun h => hi ((selected_mem q i).mp h)
+    simp [position, hi, hs]
 
 theorem position_get (q : Support k H M) (i : Fin k) (s : Fin 4) :
     position q i = some s ↔ (selectedList q)[s.val]? = some i := by
@@ -83,7 +87,6 @@ theorem position_get (q : Support k H M) (i : Fin k) (s : Fin 4) :
       have hv := congrArg Fin.val he
       rw [← hv]
       exact List.getElem?_idxOf hi
-    · cases h
   · intro h
     obtain ⟨hb, hget⟩ := List.getElem?_eq_some_iff.mp h
     have hi : i ∈ selectedList q := hget ▸ List.getElem_mem hb
@@ -128,14 +131,14 @@ def selectedEmbedding (q : Support k H M) : Fin q.1.1.1.val ↪ Fin k where
   inj' := by
     intro i j hij
     have h := (selected_nodup q).get_inj_iff.mp hij
-    exact Fin.ext (congrArg Fin.val h)
+    exact Fin.ext (congrArg (fun x : Fin (selectedList q).length => x.val) h)
 
 theorem selected_embedding_range (q : Support k H M) (i : Fin k) :
     i ∈ Set.range (selectedEmbedding q) ↔ i ∈ pSet q := by
   constructor
   · rintro ⟨j, rfl⟩
     have h := List.get_mem (selectedList q) ⟨j.val, by simpa using j.isLt⟩
-    simpa [selectedEmbedding] using h
+    exact (selected_mem q _).mp h
   · intro hi
     obtain ⟨j, hj⟩ := List.mem_iff_get.mp ((selected_mem q i).mpr hi)
     refine ⟨⟨j.val, by simpa using j.isLt⟩, ?_⟩
@@ -143,7 +146,9 @@ theorem selected_embedding_range (q : Support k H M) (i : Fin k) :
 
 def slotEmbedding (p : Fin 5) : Fin p.val ↪ Fin 4 where
   toFun i := ⟨i.val, by omega⟩
-  inj' := by intro i j h; exact Fin.ext (congrArg Fin.val h)
+  inj' := by
+    intro i j h
+    exact Fin.ext (congrArg (fun x : Fin 4 => x.val) h)
 
 theorem selected_position (q : Support k H M) (j : Fin q.1.1.1.val) :
     position q (selectedEmbedding q j) = some (slotEmbedding q.1.1.1 j) := by
@@ -206,7 +211,7 @@ theorem support_small_cost_chart (q : Support k H M) :
 @[simp] theorem site_central_cost (q : Support k H M) :
     siteProfileCost q (truth q) = (supportErrors k H M q : ℚ) := by
   rw [site_profile_formula]
-  simp only [delta, if_pos rfl, Int.cast_zero, mul_zero, zero_add]
+  simp only [delta, eq_self, if_true, Int.cast_zero, mul_zero, zero_add]
   exact_mod_cast (support_small_cost_chart q).1
 
 theorem site_other_cost (q : Support k H M) (target : Fin 4) (ht : target ≠ truth q) :
@@ -230,7 +235,7 @@ theorem changed_ballot_cost (q : Support k H M) (i : Fin k)
         (outgroupPresent q) x) ≠ truth q := by simpa [ballot, hp] using hi
     have hc := (support_small_cost_chart q).2.2 x hx hchange
     rw [site_profile_formula]
-    simp [ballot, hp, delta, Ne.symm hchange, hc]
+    simp [ballot, hp, delta, Ne.symm hchange, hc, sub_eq_add_neg]
 
 theorem site_profile_nonneg_gain (hk : 3 ≤ k) (q : Support k H M) (target : Fin 4) :
     (supportErrors k H M q : ℚ) ≤ siteProfileCost q target := by
@@ -269,10 +274,10 @@ theorem central_profile_unique (hk : 4 ≤ k) (t : Support k H M → Fin 4)
     (ht : profileCost t = instanceOpt k H M) : t = truth := by
   funext q
   by_contra hq
-  have hstrict : profileCost truth < profileCost t := by
+  have hstrict : profileCost (truth : Support k H M → Fin 4) < profileCost t := by
     apply Finset.sum_lt_sum
     · intro s _
-      simpa using site_profile_nonneg_gain (by omega) s (t s)
+      simpa using site_profile_nonneg_gain (show 3 ≤ k by omega) s (t s)
     · exact ⟨q, Finset.mem_univ _, by simpa using site_profile_positive_gain hk q (t q) hq⟩
   rw [central_profile_cost, ht] at hstrict
   exact (lt_irrefl _ hstrict)

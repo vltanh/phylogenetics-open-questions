@@ -20,34 +20,34 @@ theorem fourSet_embedding_injective :
     Function.Injective (fun q : Support k H (m+1) => fourSet (quartetEmbedding q)) := by
   exact AstralRatio.fourSet_embedding_injective
 
-theorem actualCost_distance_sum (hk : 2 ≤ k) (t : Tree (Taxon k H m)) :
+theorem actualCost_distance_sum (hk : 2 ≤ k) (t : AstralHierarchy.Tree (Taxon k H m)) :
     actualCost t = ∑ i : Fin k, treeDistance (inputInstance k H m hk i) t := by
   exact AstralRatio.actualCost_distance_sum hk t
 
 theorem central_instance_optimal (hk : 3 ≤ k) :
-    IsPhylogenetic (centralInstance k H m (by omega)) ∧
-    actualCost (centralInstance k H m (by omega)) = instanceOpt k H (m+1) ∧
-    ∀ t : Tree (Taxon k H m), IsPhylogenetic t →
+    IsPhylogenetic (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) ∧
+    actualCost (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) = instanceOpt k H (m+1) ∧
+    ∀ t : AstralHierarchy.Tree (Taxon k H m), IsPhylogenetic t →
       instanceOpt k H (m+1) ≤ actualCost t := by
   exact AstralRatio.central_instance_optimal hk
 
 theorem restricted_instance_optimum (hk : 3 ≤ k) (i₀ : Fin k) (h₀ : i₀.val=0) :
-    UnionEligible (by omega) (inputInstance k H m (by omega) i₀) ∧
-    actualCost (inputInstance k H m (by omega) i₀) =
+    UnionEligible (Nat.le_trans (Nat.le_succ 2) hk) (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) ∧
+    actualCost (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) =
       instanceOpt k H (m+1) + instanceGap k H (m+1) ∧
-    ∀ t : Tree (Taxon k H m), UnionEligible (by omega) t →
+    ∀ t : AstralHierarchy.Tree (Taxon k H m), UnionEligible (Nat.le_trans (Nat.le_succ 2) hk) t →
       instanceOpt k H (m+1) + instanceGap k H (m+1) ≤ actualCost t := by
   exact AstralRatio.restricted_instance_optimum hk i₀ h₀
 
-theorem central_instance_unique (hk : 4 ≤ k) (t : Tree (Taxon k H m))
+theorem central_instance_unique (hk : 4 ≤ k) (t : AstralHierarchy.Tree (Taxon k H m))
     (ht : IsPhylogenetic t) (heq : actualCost t = instanceOpt k H (m+1)) :
-    clusters t = clusters (centralInstance k H m (by omega)) := by
+    clusters t = clusters (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hk))) := by
   exact AstralRatio.central_instance_unique hk t ht heq
 
 theorem restricted_instance_unique (hk : 4 ≤ k) (i₀ : Fin k) (h₀ : i₀.val=0)
-    (t : Tree (Taxon k H m)) (ht : UnionEligible (by omega) t)
+    (t : AstralHierarchy.Tree (Taxon k H m)) (ht : UnionEligible (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hk)) t)
     (heq : actualCost t = instanceOpt k H (m+1) + instanceGap k H (m+1)) :
-    clusters t = clusters (inputInstance k H m (by omega) i₀) := by
+    clusters t = clusters (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hk)) i₀) := by
   exact AstralRatio.restricted_instance_unique hk i₀ h₀ t ht heq
 
 theorem medoid_bound {X : Type*} (d : X → X → ℚ) (k : ℕ) (hk : 0 < k)
@@ -72,16 +72,16 @@ theorem two_input_positive_example :
 theorem fixed_k_sharpness (k : ℕ) (hk : 3 ≤ k) (ε : ℚ) (hε : 0<ε) :
     ∃ H m : ℕ, ∃ i₀ : Fin k,
       i₀.val=0 ∧
-      IsPhylogenetic (centralInstance k H m (by omega)) ∧
-      UnionEligible (by omega) (inputInstance k H m (by omega) i₀) ∧
-      0 < actualCost (centralInstance k H m (by omega)) ∧
-      (∀ t : Tree (Taxon k H m), IsPhylogenetic t →
-        actualCost (centralInstance k H m (by omega)) ≤ actualCost t) ∧
-      (∀ t : Tree (Taxon k H m), UnionEligible (by omega) t →
-        actualCost (inputInstance k H m (by omega) i₀) ≤ actualCost t) ∧
+      IsPhylogenetic (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) ∧
+      UnionEligible (Nat.le_trans (Nat.le_succ 2) hk) (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) ∧
+      0 < actualCost (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) ∧
+      (∀ t : AstralHierarchy.Tree (Taxon k H m), IsPhylogenetic t →
+        actualCost (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) ≤ actualCost t) ∧
+      (∀ t : AstralHierarchy.Tree (Taxon k H m), UnionEligible (Nat.le_trans (Nat.le_succ 2) hk) t →
+        actualCost (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) ≤ actualCost t) ∧
       sharpFactor k - ε <
-        actualCost (inputInstance k H m (by omega) i₀) /
-          actualCost (centralInstance k H m (by omega)) := by
+        actualCost (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) /
+          actualCost (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) := by
   exact AstralRatio.fixed_k_sharpness k hk ε hε
 
 theorem sharp_finite_gap (k t : ℕ) (hk : 3≤k) (ht : 1≤t) :
@@ -93,8 +93,8 @@ theorem sharp_finite_gap (k t : ℕ) (hk : 3≤k) (ht : 1≤t) :
 theorem quadratic_actual_ratio (k : ℕ) (hk : 3 ≤ k) :
     Fintype.card (Taxon k (k^2) (k^2-1))=k+3*k^2 ∧
     (2 : ℚ)-3/k <
-      actualCost (inputInstance k (k^2) (k^2-1) (by omega) ⟨0,by omega⟩) /
-        actualCost (centralInstance k (k^2) (k^2-1) (by omega)) := by
+      actualCost (inputInstance k (k^2) (k^2-1) (Nat.le_trans (Nat.le_succ 2) hk) ⟨0, Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hk⟩) /
+        actualCost (centralInstance k (k^2) (k^2-1) (Nat.le_trans (Nat.le_succ 2) hk)) := by
   exact AstralRatio.quadratic_actual_ratio k hk
 
 end AstralRatioChallenge

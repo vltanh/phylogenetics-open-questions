@@ -18,7 +18,7 @@ Independent review strengthened the original finite estimate from `2k/t` to `(kâ
 
 The proof source develops binary hierarchies and laminar maximality, literal ordered caterpillars, pruning and suppression, injective relabeling, all bounded four-taxon restriction diagrams, arbitrary-size support counts, actual source trees, and the forced minority states. Thus the arithmetic theorem is connected to the claimed phylogenetic construction. Exact graph checks independently use shortest-path distances and edge cuts.
 
-The package records source review rather than a Lean kernel result. No compilation or Palomar verification was requested or performed.
+The pinned Lean build, axiom audit and local Lean-kernel Comparator replay passed for all 13 targets. NanoDa replay is pending.
 
 ## What remains open
 

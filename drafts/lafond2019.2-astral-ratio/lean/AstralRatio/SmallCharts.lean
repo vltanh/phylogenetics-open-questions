@@ -14,7 +14,7 @@ instance separatesDecidable (S : Finset (Fin 4)) (a b c d : Fin 4) :
   unfold Separates
   infer_instance
 
-instance optDisplaysDecidable (t : Option (Tree (Fin 4))) (a b c d : Fin 4) :
+instance optDisplaysDecidable (t : Option (AstralHierarchy.Tree (Fin 4))) (a b c d : Fin 4) :
     Decidable (OptDisplays t a b c d) := by
   unfold OptDisplays
   infer_instance
@@ -37,18 +37,18 @@ instance diagramValidDecidable (a c : Fin 5) (r : Bool) :
   unfold diagramValid
   infer_instance
 
-def listTree (xs : List (Fin 4)) : Option (Tree (Fin 4)) := prependOpt xs none
+def listTree (xs : List (Fin 4)) : Option (AstralHierarchy.Tree (Fin 4)) := prependOpt xs none
 
-def smallCentral (a c : Fin 5) (outgroup : Bool) : Option (Tree (Fin 4)) :=
+def smallCentral (a c : Fin 5) (outgroup : Bool) : Option (AstralHierarchy.Tree (Fin 4)) :=
   prependOpt (dLabels a c outgroup) (join (listTree (aLabels a)) (listTree (cLabels a c)))
 
 def smallMoved (a c : Fin 5) (outgroup : Bool) (mover : Fin 4) :
-    Option (Tree (Fin 4)) :=
+    Option (AstralHierarchy.Tree (Fin 4)) :=
   prependOpt (dLabels a c outgroup)
     (join (listTree ((aLabels a).filter (fun x => x ≠ mover)))
       (join (some (.leaf mover)) (listTree (cLabels a c))))
 
-def rawState (t : Option (Tree (Fin 4))) : Fin 4 :=
+def rawState (t : Option (AstralHierarchy.Tree (Fin 4))) : Fin 4 :=
   if OptDisplays t 0 1 2 3 then 0 else
   if OptDisplays t 0 2 1 3 then 1 else
   if OptDisplays t 0 3 1 2 then 2 else 3

@@ -49,7 +49,7 @@ The theorem concerns optimization over the **original union of input splits**. A
 
 Lean represents a binary unrooted tree by rooting at one fixed leaf and recording the remaining binary hierarchy. The constructed trees, quartet restrictions, missing split, forced quartet discrepancies, and cost counts are explicit. Quartet supports use canonical disjoint block coordinates. They are not supplied as unproved profile or incidence assumptions.
 
-The mathematical arguments and Lean proof source have been reviewed across the parallel agents. Executed verification uses exact integer/rational computations and static source checks. **Lean elaboration, compilation, kernel replay, Comparator, and NanoDa have not been run.** The proof library and Solution contain no intentional proof holes; only the independent Challenge has its required target holes. See `VERIFICATION.md` for the precise checks and formal statement mapping.
+The pinned Lean build, axiom audit and local Comparator replay passed for all 13 targets. The proof library and Solution have no admissions. The independent Challenge contains the intentional theorem placeholders. Exact graph, subset-DP and rational checks also passed. NanoDa replay is pending. See `VERIFICATION.md` for the precise checks and formal statement mapping.
 
 The layout and pinned environment follow `fischer2025-perfect.3-fixing-taxon-extremum`. Reproduce the executed checks from this directory:
 
@@ -62,4 +62,4 @@ python checks/check_submission.py
 python checks/package_submission.py --check
 ```
 
-The first four checks require Python's standard library; metadata validation also uses PyYAML and jsonschema. These commands do not compile Lean or submit anything to Palomar.
+The first four checks require Python's standard library. Metadata validation also uses PyYAML and jsonschema. From `lean/`, run `lake build` and `lake env lean scripts/Audit.lean` to repeat the build and library target axiom inventory.

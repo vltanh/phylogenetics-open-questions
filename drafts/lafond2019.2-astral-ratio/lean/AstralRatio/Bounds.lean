@@ -25,7 +25,7 @@ theorem forced_window_lower (hk : 3 ≤ k) (i : Fin k) (t : Support k H M → Fi
   have he : (forcedSingles (H := H) (M := M) i).card * ((k : ℚ) - 2) ≤
       ∑ q ∈ forcedSingles i, profileGain q (t q) := by
     calc
-      _ = ∑ _q ∈ forcedSingles i, ((k : ℚ) - 2) := by simp
+      _ = ∑ _q ∈ forcedSingles i, ((k : ℚ) - 2) := by simp <;> ring
       _ ≤ _ := by
         apply Finset.sum_le_sum
         intro q hq
@@ -38,7 +38,7 @@ theorem forced_window_lower (hk : 3 ≤ k) (i : Fin k) (t : Support k H M → Fi
   have hf : (forcedDoubles (H := H) (M := M) i).card * ((k : ℚ) - 3) ≤
       ∑ q ∈ forcedDoubles i, profileGain q (t q) := by
     calc
-      _ = ∑ _q ∈ forcedDoubles i, ((k : ℚ) - 3) := by simp
+      _ = ∑ _q ∈ forcedDoubles i, ((k : ℚ) - 3) := by simp <;> ring
       _ ≤ _ := by
         apply Finset.sum_le_sum
         intro q hq
@@ -84,7 +84,7 @@ theorem first_profile_attains (hk : 3 ≤ k) (i₀ : Fin k) (h₀ : i₀.val = 0
         have herr := forcedSingles_errors i₀ q hq
         simp only [profileGain, hcost, herr, Nat.cast_one]
         ring
-      _ = _ := by simp
+      _ = _ := by simp <;> ring
   have hf : (∑ q ∈ F, profileGain q (ballot q i₀)) = F.card * ((k : ℚ) - 3) := by
     calc
       _ = ∑ _q ∈ F, ((k : ℚ) - 3) := by
@@ -95,7 +95,7 @@ theorem first_profile_attains (hk : 3 ≤ k) (i₀ : Fin k) (h₀ : i₀.val = 0
         have herr := forcedDoubles_errors i₀ q hq
         simp only [profileGain, hcost, herr, Nat.cast_ofNat]
         ring
-      _ = _ := by simp
+      _ = _ := by simp <;> ring
   have hsum : (∑ q : Support k H M, profileGain q (ballot q i₀)) =
       ∑ q ∈ E ∪ F, profileGain q (ballot q i₀) := by
     symm

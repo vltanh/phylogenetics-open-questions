@@ -59,9 +59,8 @@ end AstralHierarchy
 namespace AstralHierarchy
 variable {α : Type*} [DecidableEq α]
 
-def optClusters : Option (Tree α) → Finset (Finset α)
-  | none => ∅
-  | some t => clusters t
+def optClusters (t : Option (Tree α)) : Finset (Finset α) :=
+  t.elim ∅ clusters
 
 def join : Option (Tree α) → Option (Tree α) → Option (Tree α)
   | none, r => r
@@ -86,7 +85,7 @@ instance separatesDecidable (S : Finset (Fin 4)) (a b c d : Fin 4) :
   unfold Separates
   infer_instance
 
-instance optDisplaysDecidable (t : Option (Tree (Fin 4))) (a b c d : Fin 4) :
+instance optDisplaysDecidable (t : Option (AstralHierarchy.Tree (Fin 4))) (a b c d : Fin 4) :
     Decidable (OptDisplays t a b c d) := by
   unfold OptDisplays
   infer_instance
@@ -101,18 +100,18 @@ def dLabels (a c : Fin 5) (outgroup : Bool) : List (Fin 4) :=
   (fourLabels.drop (a.val + c.val)).take
     ((if outgroup then 3 else 4) - (a.val + c.val))
 
-def listTree (xs : List (Fin 4)) : Option (Tree (Fin 4)) := prependOpt xs none
+def listTree (xs : List (Fin 4)) : Option (AstralHierarchy.Tree (Fin 4)) := prependOpt xs none
 
-def smallCentral (a c : Fin 5) (outgroup : Bool) : Option (Tree (Fin 4)) :=
+def smallCentral (a c : Fin 5) (outgroup : Bool) : Option (AstralHierarchy.Tree (Fin 4)) :=
   prependOpt (dLabels a c outgroup) (join (listTree (aLabels a)) (listTree (cLabels a c)))
 
 def smallMoved (a c : Fin 5) (outgroup : Bool) (mover : Fin 4) :
-    Option (Tree (Fin 4)) :=
+    Option (AstralHierarchy.Tree (Fin 4)) :=
   prependOpt (dLabels a c outgroup)
     (join (listTree ((aLabels a).filter (fun x => x ≠ mover)))
       (join (some (.leaf mover)) (listTree (cLabels a c))))
 
-def rawState (t : Option (Tree (Fin 4))) : Fin 4 :=
+def rawState (t : Option (AstralHierarchy.Tree (Fin 4))) : Fin 4 :=
   if OptDisplays t 0 1 2 3 then 0 else
   if OptDisplays t 0 2 1 3 then 1 else
   if OptDisplays t 0 3 1 2 then 2 else 3
@@ -166,10 +165,14 @@ def dSet (q : Support k H M) : Finset (Fin M) := q.2.2.2.2.1
   (Finset.mem_powersetCard.mp q.2.2.2.2.2).2
 
 def aCount (q : Support k H M) : Fin 5 :=
-  ⟨q.1.1.1.val + q.1.1.2.1.val, by have := q.1.2; unfold countTotal at this; omega⟩
+  ⟨q.1.1.1.val + q.1.1.2.1.val, Nat.lt_succ_iff.mpr
+    (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_trans (Nat.le_add_right _ _) (le_of_eq q.1.2)))⟩
 
 def outgroupPresent (q : Support k H M) : Bool :=
   decide (∃ j ∈ dSet q, j.val + 1 = M)
+
+@[simp] def sortFinset {α : Type*} [LinearOrder α] (s : Finset α) : List α :=
+  s.sort
 
 def selectedList (q : Support k H M) : List (Fin k) := (pSet q).sort (· ≤ ·)
 
@@ -179,12 +182,8 @@ def selectedList (q : Support k H M) : List (Fin k) := (pSet q).sort (· ≤ ·)
 
 def position (q : Support k H M) (i : Fin k) : Option (Fin 4) :=
   if hi : i ∈ selectedList q then
-    some ⟨(selectedList q).idxOf i, by
-      have hlt := List.idxOf_lt_length_iff.mpr hi
-      have hs := q.1.2
-      rw [selected_length] at hlt
-      unfold countTotal at hs
-      omega⟩
+    some ⟨(selectedList q).idxOf i, Nat.lt_of_lt_of_le (List.idxOf_lt_length_iff.mpr hi)
+      (Nat.le_trans (le_of_eq (selected_length q)) (Nat.le_of_lt_succ q.1.1.1.isLt))⟩
   else none
 
 def truth (q : Support k H M) : Fin 4 :=
@@ -207,15 +206,18 @@ namespace AstralRatio
 open AstralHierarchy
 variable {α : Type*} [DecidableEq α]
 
-def optComb (xs : List α) : Option (Tree α) := prependOpt xs none
+def optComb (xs : List α) : Option (AstralHierarchy.Tree α) := prependOpt xs none
 
 def fourSet (f : Fin 4 → α) : Finset α := Finset.univ.image f
 
-noncomputable def stateOn (t : Option (Tree α)) (f : Fin 4 → α) : Fin 4 := by
+theorem four_neZero : NeZero 4 := Nat.instNeZeroSucc
+
+noncomputable def stateOn (t : Option (AstralHierarchy.Tree α)) (f : Fin 4 → α) : Fin 4 := by
   classical
-  exact if OptDisplays t (f 0) (f 1) (f 2) (f 3) then 0 else
-    if OptDisplays t (f 0) (f 2) (f 1) (f 3) then 1 else
-    if OptDisplays t (f 0) (f 3) (f 1) (f 2) then 2 else 3
+  let slot := fun i : ℕ => @OfNat.ofNat (Fin 4) i (@Fin.instOfNat 4 four_neZero i)
+  exact if OptDisplays t (f (slot 0)) (f (slot 1)) (f (slot 2)) (f (slot 3)) then slot 0 else
+    if OptDisplays t (f (slot 0)) (f (slot 2)) (f (slot 1)) (f (slot 3)) then slot 1 else
+    if OptDisplays t (f (slot 0)) (f (slot 3)) (f (slot 1)) (f (slot 2)) then slot 2 else slot 3
 
 end AstralRatio
 
@@ -247,7 +249,7 @@ def tailD (k H m : ℕ) : List (Taxon k H m) :=
 def rootTaxon (k H m : ℕ) : Taxon k H m := dTag (Fin.last m)
 
 def selectedA (q : Support k H (m+1)) : List (Taxon k H m) :=
-  (selectedList q).map pTag ++ ((bSet q).sort (· ≤ ·)).map bTag
+  (selectedList q).map pTag ++ (sortFinset (bSet q)).map bTag
 
 def selectedC (q : Support k H (m+1)) : List (Taxon k H m) :=
   ((cSet q).sort (· ≤ ·)).map cTag
@@ -259,7 +261,10 @@ def quartetList (q : Support k H (m+1)) : List (Taxon k H m) :=
   selectedA q ++ selectedC q ++ selectedD q
 
 @[simp] theorem selectedA_length (q : Support k H (m+1)) :
-    (selectedA q).length = (aCount q).val := by simp [selectedA, aCount]
+    (selectedA q).length = (aCount q).val := by
+  rw [selectedA, List.length_append, List.length_map, List.length_map,
+    selected_length, sortFinset, Finset.length_sort, bSet_card]
+  rfl
 
 @[simp] theorem selectedC_length (q : Support k H (m+1)) :
     (selectedC q).length = q.1.1.2.2.1.val := by simp [selectedC]
@@ -271,7 +276,7 @@ theorem quartetList_length (q : Support k H (m+1)) : (quartetList q).length = 4 
   simpa [quartetList, aCount, countTotal, Nat.add_assoc] using q.1.2
 
 def quartetEmbedding (q : Support k H (m+1)) (i : Fin 4) : Taxon k H m :=
-  (quartetList q)[i.val]'(by rw [quartetList_length]; exact i.isLt)
+  (quartetList q)[i.val]'(Nat.lt_of_lt_of_le i.isLt (le_of_eq (quartetList_length q).symm))
 
 end AstralRatio
 
@@ -280,10 +285,10 @@ namespace AstralRatio
 open AstralHierarchy
 variable {α : Type*} [DecidableEq α]
 
-def relocated (tail : List α) (left right : Tree α) (x : α) : Tree α :=
+def relocated (tail : List α) (left right : AstralHierarchy.Tree α) (x : α) : AstralHierarchy.Tree α :=
   prepend tail (.fork left (.fork (.leaf x) right))
 
-def central (tail : List α) (left right : Tree α) : Tree α :=
+def central (tail : List α) (left right : AstralHierarchy.Tree α) : AstralHierarchy.Tree α :=
   prepend tail (.fork left right)
 
 end AstralRatio
@@ -293,23 +298,23 @@ namespace AstralRatio
 open AstralHierarchy
 variable {k H m : ℕ}
 
-def treeOrLeaf {α : Type*} (fallback : α) : Option (Tree α) → Tree α
-  | none => .leaf fallback
-  | some t => t
+def treeOrLeaf {α : Type*} (fallback : α) (t : Option (AstralHierarchy.Tree α)) :
+    AstralHierarchy.Tree α :=
+  t.getD (.leaf fallback)
 
-def Ainstance (k H m : ℕ) (hk : 2 ≤ k) : Tree (Taxon k H m) :=
-  treeOrLeaf (pTag ⟨0, by omega⟩) (optComb (fullA k H m))
+def Ainstance (k H m : ℕ) (hk : 2 ≤ k) : AstralHierarchy.Tree (Taxon k H m) :=
+  treeOrLeaf (pTag ⟨0, Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hk⟩) (optComb (fullA k H m))
 
-def Cinstance (k H m : ℕ) : Tree (Taxon k H m) :=
-  treeOrLeaf (cTag ⟨0, by omega⟩) (optComb (fullC k H m))
+def Cinstance (k H m : ℕ) : AstralHierarchy.Tree (Taxon k H m) :=
+  treeOrLeaf (cTag ⟨0, Nat.zero_lt_succ m⟩) (optComb (fullC k H m))
 
-def AminusInstance (k H m : ℕ) (_hk : 2 ≤ k) (i : Fin k) : Tree (Taxon k H m) :=
+def AminusInstance (k H m : ℕ) (_hk : 2 ≤ k) (i : Fin k) : AstralHierarchy.Tree (Taxon k H m) :=
   treeOrLeaf (pTag i) (optComb ((fullA k H m).filter (fun x => x ≠ pTag i)))
 
-def centralInstance (k H m : ℕ) (hk : 2 ≤ k) : Tree (Taxon k H m) :=
+def centralInstance (k H m : ℕ) (hk : 2 ≤ k) : AstralHierarchy.Tree (Taxon k H m) :=
   central (tailD k H m) (Ainstance k H m hk) (Cinstance k H m)
 
-def inputInstance (k H m : ℕ) (hk : 2 ≤ k) (i : Fin k) : Tree (Taxon k H m) :=
+def inputInstance (k H m : ℕ) (hk : 2 ≤ k) (i : Fin k) : AstralHierarchy.Tree (Taxon k H m) :=
   relocated (tailD k H m) (AminusInstance k H m hk i) (Cinstance k H m) (pTag i)
 
 end AstralRatio
@@ -346,18 +351,18 @@ namespace AstralRatio
 open AstralHierarchy
 variable {k H m : ℕ}
 
-noncomputable def actualTable (t : Tree (Taxon k H m)) : Support k H (m+1) → Fin 4 :=
+noncomputable def actualTable (t : AstralHierarchy.Tree (Taxon k H m)) : Support k H (m+1) → Fin 4 :=
   fun q => stateOn (some t) (quartetEmbedding q)
 
-def IsPhylogenetic (t : Tree (Taxon k H m)) : Prop :=
+def IsPhylogenetic (t : AstralHierarchy.Tree (Taxon k H m)) : Prop :=
   Valid t ∧ leaves t = (Finset.univ : Finset (Taxon k H m)).erase (rootTaxon k H m)
 
-def UnionEligible (hk : 2 ≤ k) (t : Tree (Taxon k H m)) : Prop :=
+def UnionEligible (hk : 2 ≤ k) (t : AstralHierarchy.Tree (Taxon k H m)) : Prop :=
   IsPhylogenetic t ∧ ∀ S ∈ clusters t, ∃ i : Fin k, S ∈ clusters (inputInstance k H m hk i)
 
-noncomputable def actualCost (t : Tree (Taxon k H m)) : ℚ := profileCost (actualTable t)
+noncomputable def actualCost (t : AstralHierarchy.Tree (Taxon k H m)) : ℚ := profileCost (actualTable t)
 
-noncomputable def treeDistance (s t : Tree (Taxon k H m)) : ℚ :=
+noncomputable def treeDistance (s t : AstralHierarchy.Tree (Taxon k H m)) : ℚ :=
   hamming (actualTable s) (actualTable t)
 
 end AstralRatio
@@ -378,34 +383,34 @@ theorem fourSet_embedding_injective :
     Function.Injective (fun q : Support k H (m+1) => fourSet (quartetEmbedding q)) := by
   sorry
 
-theorem actualCost_distance_sum (hk : 2 ≤ k) (t : Tree (Taxon k H m)) :
+theorem actualCost_distance_sum (hk : 2 ≤ k) (t : AstralHierarchy.Tree (Taxon k H m)) :
     actualCost t = ∑ i : Fin k, treeDistance (inputInstance k H m hk i) t := by
   sorry
 
 theorem central_instance_optimal (hk : 3 ≤ k) :
-    IsPhylogenetic (centralInstance k H m (by omega)) ∧
-    actualCost (centralInstance k H m (by omega)) = instanceOpt k H (m+1) ∧
-    ∀ t : Tree (Taxon k H m), IsPhylogenetic t →
+    IsPhylogenetic (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) ∧
+    actualCost (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) = instanceOpt k H (m+1) ∧
+    ∀ t : AstralHierarchy.Tree (Taxon k H m), IsPhylogenetic t →
       instanceOpt k H (m+1) ≤ actualCost t := by
   sorry
 
 theorem restricted_instance_optimum (hk : 3 ≤ k) (i₀ : Fin k) (h₀ : i₀.val=0) :
-    UnionEligible (by omega) (inputInstance k H m (by omega) i₀) ∧
-    actualCost (inputInstance k H m (by omega) i₀) =
+    UnionEligible (Nat.le_trans (Nat.le_succ 2) hk) (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) ∧
+    actualCost (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) =
       instanceOpt k H (m+1) + instanceGap k H (m+1) ∧
-    ∀ t : Tree (Taxon k H m), UnionEligible (by omega) t →
+    ∀ t : AstralHierarchy.Tree (Taxon k H m), UnionEligible (Nat.le_trans (Nat.le_succ 2) hk) t →
       instanceOpt k H (m+1) + instanceGap k H (m+1) ≤ actualCost t := by
   sorry
 
-theorem central_instance_unique (hk : 4 ≤ k) (t : Tree (Taxon k H m))
+theorem central_instance_unique (hk : 4 ≤ k) (t : AstralHierarchy.Tree (Taxon k H m))
     (ht : IsPhylogenetic t) (heq : actualCost t = instanceOpt k H (m+1)) :
-    clusters t = clusters (centralInstance k H m (by omega)) := by
+    clusters t = clusters (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hk))) := by
   sorry
 
 theorem restricted_instance_unique (hk : 4 ≤ k) (i₀ : Fin k) (h₀ : i₀.val=0)
-    (t : Tree (Taxon k H m)) (ht : UnionEligible (by omega) t)
+    (t : AstralHierarchy.Tree (Taxon k H m)) (ht : UnionEligible (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hk)) t)
     (heq : actualCost t = instanceOpt k H (m+1) + instanceGap k H (m+1)) :
-    clusters t = clusters (inputInstance k H m (by omega) i₀) := by
+    clusters t = clusters (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hk)) i₀) := by
   sorry
 
 theorem medoid_bound {X : Type*} (d : X → X → ℚ) (k : ℕ) (hk : 0 < k)
@@ -430,16 +435,16 @@ theorem two_input_positive_example :
 theorem fixed_k_sharpness (k : ℕ) (hk : 3 ≤ k) (ε : ℚ) (hε : 0<ε) :
     ∃ H m : ℕ, ∃ i₀ : Fin k,
       i₀.val=0 ∧
-      IsPhylogenetic (centralInstance k H m (by omega)) ∧
-      UnionEligible (by omega) (inputInstance k H m (by omega) i₀) ∧
-      0 < actualCost (centralInstance k H m (by omega)) ∧
-      (∀ t : Tree (Taxon k H m), IsPhylogenetic t →
-        actualCost (centralInstance k H m (by omega)) ≤ actualCost t) ∧
-      (∀ t : Tree (Taxon k H m), UnionEligible (by omega) t →
-        actualCost (inputInstance k H m (by omega) i₀) ≤ actualCost t) ∧
+      IsPhylogenetic (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) ∧
+      UnionEligible (Nat.le_trans (Nat.le_succ 2) hk) (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) ∧
+      0 < actualCost (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) ∧
+      (∀ t : AstralHierarchy.Tree (Taxon k H m), IsPhylogenetic t →
+        actualCost (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) ≤ actualCost t) ∧
+      (∀ t : AstralHierarchy.Tree (Taxon k H m), UnionEligible (Nat.le_trans (Nat.le_succ 2) hk) t →
+        actualCost (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) ≤ actualCost t) ∧
       sharpFactor k - ε <
-        actualCost (inputInstance k H m (by omega) i₀) /
-          actualCost (centralInstance k H m (by omega)) := by
+        actualCost (inputInstance k H m (Nat.le_trans (Nat.le_succ 2) hk) i₀) /
+          actualCost (centralInstance k H m (Nat.le_trans (Nat.le_succ 2) hk)) := by
   sorry
 
 theorem sharp_finite_gap (k t : ℕ) (hk : 3≤k) (ht : 1≤t) :
@@ -451,8 +456,8 @@ theorem sharp_finite_gap (k t : ℕ) (hk : 3≤k) (ht : 1≤t) :
 theorem quadratic_actual_ratio (k : ℕ) (hk : 3 ≤ k) :
     Fintype.card (Taxon k (k^2) (k^2-1))=k+3*k^2 ∧
     (2 : ℚ)-3/k <
-      actualCost (inputInstance k (k^2) (k^2-1) (by omega) ⟨0,by omega⟩) /
-        actualCost (centralInstance k (k^2) (k^2-1) (by omega)) := by
+      actualCost (inputInstance k (k^2) (k^2-1) (Nat.le_trans (Nat.le_succ 2) hk) ⟨0, Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hk⟩) /
+        actualCost (centralInstance k (k^2) (k^2-1) (Nat.le_trans (Nat.le_succ 2) hk)) := by
   sorry
 
 -- END TARGETS

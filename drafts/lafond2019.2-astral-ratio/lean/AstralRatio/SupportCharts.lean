@@ -41,7 +41,7 @@ theorem fullD_split (k H m : ℕ) :
   simp [fullD, tailD, rootTaxon, List.finRange_succ_last]
 
 def selectedA (q : Support k H (m+1)) : List (Taxon k H m) :=
-  (selectedList q).map pTag ++ ((bSet q).sort (· ≤ ·)).map bTag
+  (selectedList q).map pTag ++ (sortFinset (bSet q)).map bTag
 def selectedC (q : Support k H (m+1)) : List (Taxon k H m) :=
   ((cSet q).sort (· ≤ ·)).map cTag
 def selectedD (q : Support k H (m+1)) : List (Taxon k H m) :=
@@ -50,7 +50,10 @@ def quartetList (q : Support k H (m+1)) : List (Taxon k H m) :=
   selectedA q ++ selectedC q ++ selectedD q
 
 @[simp] theorem selectedA_length (q : Support k H (m+1)) :
-    (selectedA q).length = (aCount q).val := by simp [selectedA, aCount]
+    (selectedA q).length = (aCount q).val := by
+  rw [selectedA, List.length_append, List.length_map, List.length_map,
+    selected_length, sortFinset, Finset.length_sort, bSet_card]
+  rfl
 @[simp] theorem selectedC_length (q : Support k H (m+1)) :
     (selectedC q).length = q.1.1.2.2.1.val := by simp [selectedC]
 @[simp] theorem selectedD_length (q : Support k H (m+1)) :
@@ -72,6 +75,7 @@ theorem quartetList_nodup (q : Support k H (m+1)) : (quartetList q).Nodup := by
     apply List.nodup_append.mpr
     refine ⟨hc, hd, ?_⟩
     simp [selectedC, selectedD, List.disjoint_left, cTag, dTag]
+  rw [quartetList, List.append_assoc]
   apply List.nodup_append.mpr
   refine ⟨hA, hCD, ?_⟩
   simp [selectedA, selectedC, selectedD, List.disjoint_left,
@@ -79,7 +83,7 @@ theorem quartetList_nodup (q : Support k H (m+1)) : (quartetList q).Nodup := by
 
 /-- The actual four taxa, in movable, stationary, C, D order. -/
 def quartetEmbedding (q : Support k H (m+1)) (i : Fin 4) : Taxon k H m :=
-  (quartetList q)[i.val]'(by rw [quartetList_length]; exact i.isLt)
+  (quartetList q)[i.val]'(Nat.lt_of_lt_of_le i.isLt (le_of_eq (quartetList_length q).symm))
 
 theorem quartetEmbedding_injective (q : Support k H (m+1)) :
     Function.Injective (quartetEmbedding q) := by
@@ -209,12 +213,11 @@ theorem support_chart_lists (q : Support k H (m+1)) :
 
 theorem position_embedding (q : Support k H (m+1)) (i : Fin k) (s : Fin 4)
     (hs : position q i = some s) : quartetEmbedding q s = pTag i := by
-  have hg := (position_get q i s).mp hs
-  have hb : s.val < (selectedList q).length := by
-    simpa using position_bound q i s hs
+  obtain ⟨_, hvalue⟩ := List.getElem?_eq_some_iff.mp ((position_get q i s).mp hs)
+  have hb := position_bound q i s hs
   have hget : (quartetList q)[s.val]? = some (pTag i) := by
     simp [quartetList, selectedA, List.getElem?_append, hb,
-      List.getElem?_map, hg]
+      List.getElem?_map, hvalue]
   have he : (quartetList q)[s.val]? = some (quartetEmbedding q s) := by
     simp [quartetEmbedding, quartetList_length, s.isLt]
   exact Option.some.inj (he.symm.trans hget)

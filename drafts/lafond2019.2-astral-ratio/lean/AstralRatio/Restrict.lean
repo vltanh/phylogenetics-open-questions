@@ -12,9 +12,8 @@ def optLeaves : Option (Tree α) → Finset α
   | none => ∅
   | some t => leaves t
 
-def optClusters : Option (Tree α) → Finset (Finset α)
-  | none => ∅
-  | some t => clusters t
+def optClusters (t : Option (Tree α)) : Finset (Finset α) :=
+  t.elim ∅ clusters
 
 /-- Join surviving children, suppressing a unary vertex. -/
 def join : Option (Tree α) → Option (Tree α) → Option (Tree α)
@@ -37,10 +36,10 @@ theorem mem_optClusters_join (l r : Option (Tree α)) (A : Finset α) :
   cases l with
   | none =>
     cases r with
-    | none => simp [join, optClusters, optLeaves]
+    | none => simp [join, optClusters, Option.elim, optLeaves]
     | some r =>
-      simp only [join, optClusters, optLeaves, Finset.empty_union,
-        Finset.not_mem_empty, false_or]
+      simp only [join, optClusters, Option.elim, optLeaves, Finset.empty_union,
+        Finset.notMem_empty, false_or]
       constructor
       · exact Or.inl
       · rintro (h | ⟨rfl, _⟩)
@@ -49,15 +48,15 @@ theorem mem_optClusters_join (l r : Option (Tree α)) (A : Finset α) :
   | some l =>
     cases r with
     | none =>
-      simp only [join, optClusters, optLeaves, Finset.union_empty,
-        Finset.not_mem_empty, false_or]
+      simp only [join, optClusters, Option.elim, optLeaves, Finset.union_empty,
+        Finset.notMem_empty, false_or]
       constructor
       · exact Or.inl
       · rintro (h | ⟨rfl, _⟩)
         · exact h
         · exact leaves_mem_clusters l
     | some r =>
-      simp only [join, optClusters, optLeaves, clusters,
+      simp only [join, optClusters, Option.elim, optLeaves, clusters,
         Finset.mem_insert, Finset.mem_union]
       constructor
       · rintro (h | h | h)
@@ -75,7 +74,7 @@ theorem leaves_restrict (t : Tree α) (S : Finset α) :
   | leaf a =>
     by_cases ha : a ∈ S <;> simp [restrict, optLeaves, leaves, ha]
   | fork l r ihl ihr =>
-    simp [restrict, optLeaves_join, ihl, ihr, leaves, Finset.union_inter_distrib]
+    simp [restrict, optLeaves_join, ihl, ihr, leaves, Finset.union_inter_distrib_right]
 
 /-- Pruning has exactly the nonempty intersections of the original clusters. -/
 theorem clusters_restrict (t : Tree α) (S B : Finset α) :
@@ -83,8 +82,13 @@ theorem clusters_restrict (t : Tree α) (S B : Finset α) :
       ∃ A ∈ clusters t, A ∩ S = B ∧ B.Nonempty := by
   induction t with
   | leaf a =>
-    by_cases ha : a ∈ S <;>
-      simp [restrict, optClusters, clusters, ha, Finset.singleton_inter]
+    by_cases ha : a ∈ S
+    · simp [restrict, optClusters, Option.elim, clusters, ha]
+      constructor
+      · rintro rfl
+        simp
+      · exact fun h => h.1.symm
+    · simp [restrict, optClusters, Option.elim, clusters, ha, eq_comm]
   | fork l r ihl ihr =>
     rw [restrict, mem_optClusters_join]
     constructor
@@ -94,13 +98,13 @@ theorem clusters_restrict (t : Tree α) (S B : Finset α) :
       · obtain ⟨A, hA, he, hn⟩ := ihr.mp h
         exact ⟨A, right_cluster hA, he, hn⟩
       · refine ⟨leaves (.fork l r), leaves_mem_clusters _, ?_, hne⟩
-        simpa [leaves, leaves_restrict, Finset.union_inter_distrib] using h.symm
+        simpa [leaves, leaves_restrict, Finset.union_inter_distrib_right] using h.symm
     · rintro ⟨A, hA, he, hn⟩
       simp only [clusters, Finset.mem_insert, Finset.mem_union] at hA
       rcases hA with ha | ha | ha
       · right; right
         refine ⟨?_, hn⟩
-        simpa [ha, leaves_restrict, Finset.union_inter_distrib] using he.symm
+        simpa [ha, leaves_restrict, Finset.union_inter_distrib_right] using he.symm
       · exact Or.inl (ihl.mpr ⟨A, ha, he, hn⟩)
       · exact Or.inr (Or.inl (ihr.mpr ⟨A, ha, he, hn⟩))
 

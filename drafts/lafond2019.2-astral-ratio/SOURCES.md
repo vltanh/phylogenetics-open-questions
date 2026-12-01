@@ -10,7 +10,9 @@ The theorem here fixes the supplied set to the union of the input splits. It doe
 
 ## Credited background versus new contribution
 
-The Hamming triangle inequality, quartet determinacy, compatibility of tree splits, binary hierarchy maximality, and metric medoid bound are background. The draft provides elementary arguments or proof source for the uses it makes of them. No novelty is claimed for those facts or for the ASTRAL dynamic program.
+The journal version already gives a nonexact instance in Figure 4. Its four eight-taxon inputs contribute 280 quartet votes. The reported agreement scores are 176 with input splits and 180 unrestricted, giving a WMQI cost ratio of 104/100. The authors also report that their augmented heuristic recovers the optimum on this example. The sharp supremum studied here concerns the input-split restriction in Corollary 1. [Journal author manuscript](https://hal.science/hal-02154302/document).
+
+The Hamming triangle inequality, quartet determinacy, compatibility of tree splits, binary hierarchy maximality, and metric medoid bound are background. The best-input approximation is credited to Bansal, Dong and Fernández-Baca. [Comparing and aggregating partially resolved trees](https://doi.org/10.1016/j.tcs.2011.08.027). The draft provides elementary arguments or proof source for the uses it makes of them. No novelty is claimed for those facts or for the ASTRAL dynamic program.
 
 The proposed contribution is the explicit leaf-relocation family, its forced-crossing lower bound against all eligible split recombinations, exact optimum formulas, uniqueness for `k≥4`, fixed-`k` sharpness, and the quantitative polynomial-size family. These are research-draft claims, not an assertion of peer-reviewed priority. The source and repository review did not identify a prior resolution of this catalogue question.
 

@@ -110,15 +110,13 @@ abbrev ForcedDouble (k M : ℕ) (i : Fin k) := {j : Fin k // j ≠ i} × Fin M �
 
 theorem forced_single_card (H M : ℕ) :
     Fintype.card (ForcedSingle H M) = H * M^2 := by
-  simp [ForcedSingle, Fintype.card_prod]
-  ring
+  simp [ForcedSingle, Fintype.card_prod, pow_two]
 
 theorem forced_double_card (k M : ℕ) (i : Fin k) :
     Fintype.card (ForcedDouble k M i) = (k - 1) * M^2 := by
   have hc : Fintype.card {j : Fin k // j ≠ i} = k - 1 := by
     classical
     simpa using Fintype.card_subtype_compl (p := fun j : Fin k => j = i)
-  simp [ForcedDouble, Fintype.card_prod, hc]
-  ring
+  simp [ForcedDouble, Fintype.card_prod, hc, pow_two]
 
 end AstralRatio

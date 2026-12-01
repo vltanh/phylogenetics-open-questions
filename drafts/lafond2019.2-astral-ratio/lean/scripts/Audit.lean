@@ -4,7 +4,7 @@ public import AstralRatio.Main
 
 @[expose] public section
 
--- Prepared for a future kernel replay. This command file has not been run.
+-- Axiom inventory for the library target statements.
 #print axioms AstralRatio.quartet_support_coverage
 #print axioms AstralRatio.fourSet_embedding_injective
 #print axioms AstralRatio.actualCost_distance_sum

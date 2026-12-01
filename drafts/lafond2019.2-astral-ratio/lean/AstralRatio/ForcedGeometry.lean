@@ -31,7 +31,7 @@ theorem single_quartetEmbedding (i : Fin k) (z : ForcedSingle H (m+1)) :
   fin_cases s <;> simp [quartetEmbedding,single_quartetList]
 
 theorem double_quartetList_lt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hij : i<z.1.1) :
+    (hij : i < z.1.1) :
     quartetList (doubleSupport (H:=H) i z)=
       [pTag i,pTag z.1.1,cTag z.2.1,dTag z.2.2] := by
   simp [quartetList,selectedA,selectedC,selectedD,selectedList,
@@ -39,7 +39,7 @@ theorem double_quartetList_lt (i : Fin k) (z : ForcedDouble k (m+1) i)
     pair_sort_of_lt i z.1.1 hij]
 
 theorem double_quartetList_gt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hji : z.1.1<i) :
+    (hji : z.1.1 < i) :
     quartetList (doubleSupport (H:=H) i z)=
       [pTag z.1.1,pTag i,cTag z.2.1,dTag z.2.2] := by
   have he : ({i,z.1.1} : Finset (Fin k))={z.1.1,i} := by
@@ -50,14 +50,14 @@ theorem double_quartetList_gt (i : Fin k) (z : ForcedDouble k (m+1) i)
     he,pair_sort_of_lt z.1.1 i hji]
 
 theorem double_quartetEmbedding_lt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hij : i<z.1.1) :
+    (hij : i < z.1.1) :
     quartetEmbedding (doubleSupport (H:=H) i z)=
       ![pTag i,pTag z.1.1,cTag z.2.1,dTag z.2.2] := by
   funext s
   fin_cases s <;> simp [quartetEmbedding,double_quartetList_lt i z hij]
 
 theorem double_quartetEmbedding_gt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hji : z.1.1<i) :
+    (hji : z.1.1 < i) :
     quartetEmbedding (doubleSupport (H:=H) i z)=
       ![pTag z.1.1,pTag i,cTag z.2.1,dTag z.2.2] := by
   funext s
@@ -79,12 +79,12 @@ theorem single_position (i : Fin k) (z : ForcedSingle H (m+1)) :
   simp [selectedList,pSet,singleSupport,singletonPick]
 
 theorem double_position_lt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hij : i<z.1.1) : position (doubleSupport (H:=H) i z) i=some 0 := by
+    (hij : i < z.1.1) : position (doubleSupport (H:=H) i z) i=some 0 := by
   apply (position_get (doubleSupport (H:=H) i z) i 0).mpr
   simp [selectedList,pSet,doubleSupport,pairPick,pair_sort_of_lt i z.1.1 hij]
 
 theorem double_position_gt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hji : z.1.1<i) : position (doubleSupport (H:=H) i z) i=some 1 := by
+    (hji : z.1.1 < i) : position (doubleSupport (H:=H) i z) i=some 1 := by
   have he : ({i,z.1.1} : Finset (Fin k))={z.1.1,i} := by
     ext a
     simp [or_comm]
@@ -98,13 +98,13 @@ theorem single_ballot (i : Fin k) (z : ForcedSingle H (m+1)) :
     central_mover_chart (outgroupPresent (singleSupport i z)) 0 (by decide)
 
 theorem double_ballot_lt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hij : i<z.1.1) : ballot (doubleSupport (H:=H) i z) i=1 := by
+    (hij : i < z.1.1) : ballot (doubleSupport (H:=H) i z) i=1 := by
   simp only [ballot,double_position_lt i z hij]
   simpa [aCount,doubleSupport] using
     central_mover_chart (outgroupPresent (doubleSupport (H:=H) i z)) 0 (by decide)
 
 theorem double_ballot_gt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hji : z.1.1<i) : ballot (doubleSupport (H:=H) i z) i=2 := by
+    (hji : z.1.1 < i) : ballot (doubleSupport (H:=H) i z) i=2 := by
   simp only [ballot,double_position_gt i z hji]
   simpa [aCount,doubleSupport] using
     central_mover_chart (outgroupPresent (doubleSupport (H:=H) i z)) 1 (by decide)
@@ -112,7 +112,7 @@ theorem double_ballot_gt (i : Fin k) (z : ForcedDouble k (m+1) i)
 section DisplayPermutations
 variable {α : Type*} [DecidableEq α]
 
-theorem displays_swap_right {t : Tree α} {a b c d : α}
+theorem displays_swap_right {t : AstralHierarchy.Tree α} {a b c d : α}
     (h : Displays t a b c d) : Displays t a b d c := by
   obtain ⟨S,hS,h⟩ := h
   refine ⟨S,hS,?_⟩
@@ -120,12 +120,12 @@ theorem displays_swap_right {t : Tree α} {a b c d : α}
   · exact Or.inl ⟨h.1,h.2.1,h.2.2.2,h.2.2.1⟩
   · exact Or.inr ⟨h.2.1,h.1,h.2.2.1,h.2.2.2⟩
 
-theorem displays_swap_pairs {t : Tree α} {a b c d : α}
+theorem displays_swap_pairs {t : AstralHierarchy.Tree α} {a b c d : α}
     (h : Displays t a b c d) : Displays t c d a b := by
   obtain ⟨S,hS,h⟩ := h
   exact ⟨S,hS,h.elim Or.inr Or.inl⟩
 
-theorem stateOn_zero_iff (t : Tree α) (f : Fin 4 → α) :
+theorem stateOn_zero_iff (t : AstralHierarchy.Tree α) (f : Fin 4 → α) :
     stateOn (some t) f=0 ↔ Displays t (f 0) (f 1) (f 2) (f 3) := by
   classical
   change (if Displays t (f 0) (f 1) (f 2) (f 3) then (0 : Fin 4) else
@@ -133,7 +133,7 @@ theorem stateOn_zero_iff (t : Tree α) (f : Fin 4 → α) :
     if Displays t (f 0) (f 3) (f 1) (f 2) then 2 else 3)=0 ↔ _
   split_ifs <;> simp_all
 
-theorem stateOn_of_display_one (t : Tree α) (ht : Valid t) (f : Fin 4 → α)
+theorem stateOn_of_display_one (t : AstralHierarchy.Tree α) (ht : Valid t) (f : Fin 4 → α)
     (h : Displays t (f 0) (f 2) (f 1) (f 3)) : stateOn (some t) f=1 := by
   classical
   have hn : ¬Displays t (f 0) (f 1) (f 2) (f 3) := by
@@ -144,7 +144,7 @@ theorem stateOn_of_display_one (t : Tree α) (ht : Valid t) (f : Fin 4 → α)
     if Displays t (f 0) (f 3) (f 1) (f 2) then 2 else 3)=1
   simp [hn,h]
 
-theorem stateOn_of_display_two (t : Tree α) (ht : Valid t) (f : Fin 4 → α)
+theorem stateOn_of_display_two (t : AstralHierarchy.Tree α) (ht : Valid t) (f : Fin 4 → α)
     (h : Displays t (f 0) (f 3) (f 1) (f 2)) : stateOn (some t) f=2 := by
   classical
   have hn₀ : ¬Displays t (f 0) (f 1) (f 2) (f 3) := by
@@ -173,7 +173,7 @@ end DisplayPermutations
   simp [fullC,dTag,cTag]
 
 theorem forced_single_state (i : Fin k) (z : ForcedSingle H (m+1))
-    (candidate : Tree (Taxon k H m)) (ht : Valid candidate)
+    (candidate : AstralHierarchy.Tree (Taxon k H m)) (ht : Valid candidate)
     (hcut : insert (pTag i) (fullC k H m).toFinset ∈ clusters candidate) :
     stateOn (some candidate) (quartetEmbedding (singleSupport i z))=1 := by
   have hd := crossing_displays candidate (fullC k H m).toFinset
@@ -184,7 +184,7 @@ theorem forced_single_state (i : Fin k) (z : ForcedSingle H (m+1))
   simpa [single_quartetEmbedding] using hd
 
 theorem forced_double_state_lt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hij : i<z.1.1) (candidate : Tree (Taxon k H m)) (ht : Valid candidate)
+    (hij : i < z.1.1) (candidate : AstralHierarchy.Tree (Taxon k H m)) (ht : Valid candidate)
     (hcut : insert (pTag i) (fullC k H m).toFinset ∈ clusters candidate) :
     stateOn (some candidate) (quartetEmbedding (doubleSupport (H:=H) i z))=1 := by
   have hd := crossing_displays candidate (fullC k H m).toFinset
@@ -195,7 +195,7 @@ theorem forced_double_state_lt (i : Fin k) (z : ForcedDouble k (m+1) i)
   simpa [double_quartetEmbedding_lt i z hij] using hd
 
 theorem forced_double_state_gt (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (hji : z.1.1<i) (candidate : Tree (Taxon k H m)) (ht : Valid candidate)
+    (hji : z.1.1 < i) (candidate : AstralHierarchy.Tree (Taxon k H m)) (ht : Valid candidate)
     (hcut : insert (pTag i) (fullC k H m).toFinset ∈ clusters candidate) :
     stateOn (some candidate) (quartetEmbedding (doubleSupport (H:=H) i z))=2 := by
   have hd := crossing_displays candidate (fullC k H m).toFinset
@@ -206,14 +206,14 @@ theorem forced_double_state_gt (i : Fin k) (z : ForcedDouble k (m+1) i)
   simpa [double_quartetEmbedding_gt i z hji] using displays_swap_pairs hd
 
 theorem forced_single_diff (i : Fin k) (z : ForcedSingle H (m+1))
-    (candidate : Tree (Taxon k H m)) (ht : Valid candidate)
+    (candidate : AstralHierarchy.Tree (Taxon k H m)) (ht : Valid candidate)
     (hcut : insert (pTag i) (fullC k H m).toFinset ∈ clusters candidate) :
     stateOn (some candidate) (quartetEmbedding (singleSupport i z))≠truth (singleSupport i z) := by
   rw [forced_single_state i z candidate ht hcut,single_truth]
   decide
 
 theorem forced_double_diff (i : Fin k) (z : ForcedDouble k (m+1) i)
-    (candidate : Tree (Taxon k H m)) (ht : Valid candidate)
+    (candidate : AstralHierarchy.Tree (Taxon k H m)) (ht : Valid candidate)
     (hcut : insert (pTag i) (fullC k H m).toFinset ∈ clusters candidate) :
     stateOn (some candidate) (quartetEmbedding (doubleSupport (H:=H) i z))≠
       truth (doubleSupport (H:=H) i z) := by
@@ -225,7 +225,7 @@ theorem forced_double_diff (i : Fin k) (z : ForcedDouble k (m+1) i)
 
 /-- Actual candidates with the crossing cluster have the precise minority ballot,
     not merely an assumed disagreement count. -/
-theorem forced_state_matches (i : Fin k) (candidate : Tree (Taxon k H m))
+theorem forced_state_matches (i : Fin k) (candidate : AstralHierarchy.Tree (Taxon k H m))
     (ht : Valid candidate)
     (hcut : insert (pTag i) (fullC k H m).toFinset ∈ clusters candidate)
     (q : Support k H (m+1)) (hq : q ∈ forcedSingles i ∪ forcedDoubles i) :
@@ -238,7 +238,7 @@ theorem forced_state_matches (i : Fin k) (candidate : Tree (Taxon k H m))
     · rw [forced_double_state_lt i z hij candidate ht hcut,double_ballot_lt i z hij]
     · rw [forced_double_state_gt i z hji candidate ht hcut,double_ballot_gt i z hji]
 
-theorem forced_state_diff (i : Fin k) (candidate : Tree (Taxon k H m))
+theorem forced_state_diff (i : Fin k) (candidate : AstralHierarchy.Tree (Taxon k H m))
     (ht : Valid candidate)
     (hcut : insert (pTag i) (fullC k H m).toFinset ∈ clusters candidate)
     (q : Support k H (m+1)) (hq : q ∈ forcedSingles i ∪ forcedDoubles i) :
@@ -298,10 +298,10 @@ theorem extra_embedding_outside (i₀ i y : Fin k)
     (hne : quartetEmbedding (extraSupport (H:=H) i₀ i y hi hy₀ hyi c) s≠pTag i) :
     quartetEmbedding (extraSupport (H:=H) i₀ i y hi hy₀ hyi c) s ∉
       insert (pTag i) (fullC k H m).toFinset := by
-  obtain ⟨j,hj⟩ := extra_embedding_P i₀ i y hi hy₀ hyi c s hs
-  have hji : pTag (H:=H) (m:=m) j≠pTag i := by simpa [hj] using hne
-  rw [hj]
-  simpa using hji
+  obtain ⟨j, hj⟩ := extra_embedding_P (H := H) i₀ i y hi hy₀ hyi c s hs
+  rw [hj] at hne ⊢
+  intro h
+  exact (Finset.mem_insert.mp h).elim hne (pTag_not_mem_fullC j)
 
 theorem extra_mover_position (i₀ i y : Fin k)
     (hi : i≠i₀) (hy₀ : y≠i₀) (hyi : y≠i) (c : Fin (m+1)) (h₀ : i₀.val=0) :
@@ -314,7 +314,7 @@ theorem extra_mover_position (i₀ i y : Fin k)
   cases hs : position q i with
   | none => exact False.elim (((position_none q i).mp hs) hiq)
   | some s =>
-    refine ⟨s,hs,?_⟩
+    refine ⟨s,rfl,?_⟩
     have hb : s.val<3 := by simpa [q,extraSupport] using position_bound q i s hs
     have hn : s≠0 := by
       intro he
@@ -326,7 +326,7 @@ theorem extra_mover_position (i₀ i y : Fin k)
     outside both families charged by the general restricted lower bound. -/
 theorem extra_forced_diff (i₀ i y : Fin k)
     (hi : i≠i₀) (hy₀ : y≠i₀) (hyi : y≠i) (c : Fin (m+1)) (h₀ : i₀.val=0)
-    (candidate : Tree (Taxon k H m)) (ht : Valid candidate)
+    (candidate : AstralHierarchy.Tree (Taxon k H m)) (ht : Valid candidate)
     (hcut : insert (pTag i) (fullC k H m).toFinset ∈ clusters candidate) :
     stateOn (some candidate) (quartetEmbedding (extraSupport (H:=H) i₀ i y hi hy₀ hyi c))≠
       truth (extraSupport (H:=H) i₀ i y hi hy₀ hyi c) := by

@@ -49,7 +49,7 @@ theorem gain_nonneg (k : ℕ) (hk : 3 ≤ k) (s : SiteKind) (r : Fin 4) :
 theorem gain_pos (k : ℕ) (hk : 4 ≤ k) (s : SiteKind) (r : Fin 4)
     (hr : r ≠ 0) : 0 < gain k s r := by
   have hkr : (4 : ℚ) ≤ k := by exact_mod_cast hk
-  cases s <;> fin_cases r <;> simp_all [gain, siteCost, errorCount] <;> linarith
+  cases s <;> fin_cases r <;> simp [gain, siteCost, errorCount] at hr ⊢ <;> linarith
 
 variable {Q : Type*} [Fintype Q] [DecidableEq Q]
 
@@ -98,7 +98,7 @@ theorem forced_cost (k : ℕ) (hk : 3 ≤ k) (kind : Q → SiteKind)
         intro q hq
         rcases hE q hq with ⟨hs, hr⟩
         simp [hs, hr]
-      _ = _ := by simp
+      _ = _ := by simp <;> ring
   have hsumF : ∑ q ∈ F, gain k (kind q) (r q) =
       F.card * ((k : ℚ) - 3) := by
     calc
@@ -107,7 +107,7 @@ theorem forced_cost (k : ℕ) (hk : 3 ≤ k) (kind : Q → SiteKind)
         intro q hq
         rcases hF q hq with ⟨hs, hr⟩
         simpa only [hs] using double_gain k (r q) hr
-      _ = _ := by simp
+      _ = _ := by simp <;> ring
   have hle : ∑ q ∈ E ∪ F, gain k (kind q) (r q)
       ≤ ∑ q, gain k (kind q) (r q) := by
     apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
@@ -139,7 +139,7 @@ theorem attained_cost (k : ℕ) (kind : Q → SiteKind) (r : Q → Fin 4)
         intro q hq
         rcases hE q hq with ⟨hs, hr⟩
         simp [hs, hr]
-      _ = _ := by simp
+      _ = _ := by simp <;> ring
   have hf : ∑ q ∈ F, gain k (kind q) (r q) = F.card * ((k : ℚ) - 3) := by
     calc
       _ = ∑ _q ∈ F, ((k : ℚ) - 3) := by
@@ -147,7 +147,7 @@ theorem attained_cost (k : ℕ) (kind : Q → SiteKind) (r : Q → Fin 4)
         intro q hq
         rcases hF q hq with ⟨hs, hr⟩
         simpa only [hs] using double_gain k (r q) hr
-      _ = _ := by simp
+      _ = _ := by simp <;> ring
   rw [he, hf]
   ring
 
@@ -189,8 +189,7 @@ theorem medoid_bound {X : Type*} (d : X → X → ℚ) (k : ℕ) (hk : 0 < k)
     intro i j
     by_cases h : i = j
     · subst j
-      simp only [hself, if_pos rfl]
-      linarith
+      simp [hself, two_mul]
     · simpa [f, h, hsymm center (p j)] using htriangle (p i) center (p j)
   have htotal : (∑ i, ∑ j, d (p i) (p j)) ≤
       2 * ((k : ℚ) - 1) * ∑ i, f i := by
@@ -202,7 +201,7 @@ theorem medoid_bound {X : Type*} (d : X → X → ℚ) (k : ℕ) (hk : 0 < k)
       _ = 2 * ((k : ℚ) - 1) * ∑ i, f i := by
         simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib,
           Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-        simp [Finset.mul_sum, Finset.sum_mul]
+        simp [← Finset.mul_sum, ← Finset.sum_mul]
         ring
   by_contra h
   push_neg at h

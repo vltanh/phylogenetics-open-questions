@@ -17,20 +17,20 @@ def FourDistinct {α : Type*} (a b c d : α) : Prop :=
 section Generic
 variable {α : Type*} [DecidableEq α]
 
-theorem displays_swap_left_iff (t : Tree α) (a b c d : α) :
+theorem displays_swap_left_iff (t : AstralHierarchy.Tree α) (a b c d : α) :
     Displays t a b c d ↔ Displays t b a c d := by
   constructor <;> intro h <;>
     exact displays_swap_pairs (displays_swap_right (displays_swap_pairs h))
 
-theorem displays_swap_right_iff (t : Tree α) (a b c d : α) :
+theorem displays_swap_right_iff (t : AstralHierarchy.Tree α) (a b c d : α) :
     Displays t a b c d ↔ Displays t a b d c :=
   ⟨displays_swap_right, displays_swap_right⟩
 
-theorem displays_swap_pairs_iff (t : Tree α) (a b c d : α) :
+theorem displays_swap_pairs_iff (t : AstralHierarchy.Tree α) (a b c d : α) :
     Displays t a b c d ↔ Displays t c d a b :=
   ⟨displays_swap_pairs, displays_swap_pairs⟩
 
-theorem stateOn_one_iff (t : Tree α) (ht : Valid t) (f : Fin 4 → α) :
+theorem stateOn_one_iff (t : AstralHierarchy.Tree α) (ht : Valid t) (f : Fin 4 → α) :
     stateOn (some t) f = 1 ↔ Displays t (f 0) (f 2) (f 1) (f 3) := by
   classical
   constructor
@@ -41,7 +41,7 @@ theorem stateOn_one_iff (t : Tree α) (ht : Valid t) (f : Fin 4 → α) :
     split_ifs at h with h0 h1 h2 <;> simp_all
   · exact stateOn_of_display_one t ht f
 
-theorem stateOn_two_iff (t : Tree α) (ht : Valid t) (f : Fin 4 → α) :
+theorem stateOn_two_iff (t : AstralHierarchy.Tree α) (ht : Valid t) (f : Fin 4 → α) :
     stateOn (some t) f = 2 ↔ Displays t (f 0) (f 3) (f 1) (f 2) := by
   classical
   constructor
@@ -52,9 +52,10 @@ theorem stateOn_two_iff (t : Tree α) (ht : Valid t) (f : Fin 4 → α) :
     split_ifs at h with h0 h1 h2 <;> simp_all
   · exact stateOn_of_display_two t ht f
 
+set_option maxHeartbeats 400000 in
 /-- Reordering the same four leaves does not lose any displayed resolution.
     All 24 permutations are exhausted after removing repeated-index cases. -/
-theorem displays_permutation_iff (t u : Tree α) (ht : Valid t) (hu : Valid u)
+theorem displays_permutation_iff (t u : AstralHierarchy.Tree α) (ht : Valid t) (hu : Valid u)
     (f : Fin 4 → α) (he : stateOn (some t) f = stateOn (some u) f)
     (i j r s : Fin 4) (hd : FourDistinct i j r s) :
     Displays t (f i) (f j) (f r) (f s) ↔ Displays u (f i) (f j) (f r) (f s) := by
@@ -67,9 +68,41 @@ theorem displays_permutation_iff (t u : Tree α) (ht : Valid t) (hu : Valid u)
   have h2 : Displays t (f 0) (f 3) (f 1) (f 2) ↔
       Displays u (f 0) (f 3) (f 1) (f 2) := by
     rw [← stateOn_two_iff t ht f, ← stateOn_two_iff u hu f, he]
-  fin_cases i <;> fin_cases j <;> fin_cases r <;> fin_cases s <;>
-    simp_all [FourDistinct, displays_swap_left_iff, displays_swap_right_iff,
-      displays_swap_pairs_iff]
+  have swapLeft {a b c d : α} (h : Displays t a b c d ↔ Displays u a b c d) :
+      Displays t b a c d ↔ Displays u b a c d :=
+    (displays_swap_left_iff t b a c d).trans (h.trans (displays_swap_left_iff u a b c d))
+  have swapRight {a b c d : α} (h : Displays t a b c d ↔ Displays u a b c d) :
+      Displays t a b d c ↔ Displays u a b d c :=
+    (displays_swap_right_iff t a b d c).trans (h.trans (displays_swap_right_iff u a b c d))
+  have swapPairs {a b c d : α} (h : Displays t a b c d ↔ Displays u a b c d) :
+      Displays t c d a b ↔ Displays u c d a b :=
+    (displays_swap_pairs_iff t c d a b).trans (h.trans (displays_swap_pairs_iff u a b c d))
+  fin_cases i <;> fin_cases j <;> fin_cases r <;> fin_cases s <;> simp [FourDistinct] at hd
+  all_goals first
+    | exact h0
+    | exact swapLeft (h0)
+    | exact swapRight (h0)
+    | exact swapRight (swapLeft (h0))
+    | exact swapPairs h0
+    | exact swapLeft (swapPairs h0)
+    | exact swapRight (swapPairs h0)
+    | exact swapRight (swapLeft (swapPairs h0))
+    | exact h1
+    | exact swapLeft (h1)
+    | exact swapRight (h1)
+    | exact swapRight (swapLeft (h1))
+    | exact swapPairs h1
+    | exact swapLeft (swapPairs h1)
+    | exact swapRight (swapPairs h1)
+    | exact swapRight (swapLeft (swapPairs h1))
+    | exact h2
+    | exact swapLeft (h2)
+    | exact swapRight (h2)
+    | exact swapRight (swapLeft (h2))
+    | exact swapPairs h2
+    | exact swapLeft (swapPairs h2)
+    | exact swapRight (swapPairs h2)
+    | exact swapRight (swapLeft (swapPairs h2))
 
 def ThreeIn (S : Finset α) (a b c d : α) : Prop :=
   (a ∈ S ∧ b ∈ S ∧ c ∈ S) ∨ (a ∈ S ∧ b ∈ S ∧ d ∈ S) ∨
@@ -80,7 +113,7 @@ def SeparatingQuartet (S : Finset α) (a b c d : α) : Prop :=
   (Separates S a c b d ∨ Separates S b d a c) ∨
   (Separates S a d b c ∨ Separates S b c a d)
 
-def HasResolution (t : Tree α) (a b c d : α) : Prop :=
+def HasResolution (t : AstralHierarchy.Tree α) (a b c d : α) : Prop :=
   Displays t a b c d ∨ Displays t a c b d ∨ Displays t a d b c
 
 /-- A binary branching either keeps three selected taxa together or already
@@ -90,9 +123,9 @@ theorem three_union_step (L R : Finset α) (a b c d : α)
     ThreeIn L a b c d ∨ ThreeIn R a b c d ∨
       SeparatingQuartet L a b c d ∨ SeparatingQuartet R a b c d := by
   simp only [ThreeIn, SeparatingQuartet, Separates, Finset.mem_union] at *
-  tauto
+  grind
 
-theorem resolution_of_clusters_subset {t u : Tree α} (a b c d : α)
+theorem resolution_of_clusters_subset {t u : AstralHierarchy.Tree α} (a b c d : α)
     (hsub : clusters t ⊆ clusters u) (h : HasResolution t a b c d) :
     HasResolution u a b c d := by
   rcases h with ⟨S, hS, hs⟩ | ⟨S, hS, hs⟩ | ⟨S, hS, hs⟩
@@ -100,7 +133,7 @@ theorem resolution_of_clusters_subset {t u : Tree α} (a b c d : α)
   · exact Or.inr (Or.inl ⟨S, hsub hS, hs⟩)
   · exact Or.inr (Or.inr ⟨S, hsub hS, hs⟩)
 
-theorem resolution_of_separating_cluster (t : Tree α) (S : Finset α)
+theorem resolution_of_separating_cluster (t : AstralHierarchy.Tree α) (S : Finset α)
     (a b c d : α) (hS : S ∈ clusters t) (h : SeparatingQuartet S a b c d) :
     HasResolution t a b c d := by
   rcases h with h | h | h
@@ -110,7 +143,7 @@ theorem resolution_of_separating_cluster (t : Tree α) (S : Finset α)
 
 /-- Literal binary-tree induction proves quartet resolution, allowing one
     selected taxon outside the rooted hierarchy (the external outgroup). -/
-theorem hasResolution_of_three (t : Tree α) (a b c d : α)
+theorem hasResolution_of_three (t : AstralHierarchy.Tree α) (a b c d : α)
     (hd : FourDistinct a b c d) (h : ThreeIn (leaves t) a b c d) :
     HasResolution t a b c d := by
   induction t generalizing a b c d with
@@ -148,7 +181,7 @@ theorem threeIn_erase [Fintype α] (r : α) (f : Fin 4 → α) (hf : Function.In
   by_cases h0 : f 0 = r <;> by_cases h1 : f 1 = r <;>
     by_cases h2 : f 2 = r <;> by_cases h3 : f 3 = r <;> simp_all [FourDistinct]
 
-theorem stateOn_lt_three_of_three (t : Tree α) (ht : Valid t) (f : Fin 4 → α)
+theorem stateOn_lt_three_of_three (t : AstralHierarchy.Tree α) (ht : Valid t) (f : Fin 4 → α)
     (hf : Function.Injective f) (h : ThreeIn (leaves t) (f 0) (f 1) (f 2) (f 3)) :
     (stateOn (some t) f).val < 3 := by
   rcases hasResolution_of_three t _ _ _ _ (fourDistinct_embedding f hf) h with h0 | h1 | h2
@@ -161,7 +194,7 @@ theorem stateOn_lt_three_of_three (t : Tree α) (ht : Valid t) (f : Fin 4 → α
 
 /-- Quartet determinacy only needs four distinct leaves. A missing cluster
     supplies a,b,c in the three crossing regions and the external outgroup r. -/
-theorem clusters_subset_of_distinct_displays (t u : Tree α) (hu : Valid u)
+theorem clusters_subset_of_distinct_displays (t u : AstralHierarchy.Tree α) (hu : Valid u)
     (hsame : leaves t = leaves u) (r : α) (hroot : r ∉ leaves u)
     (hdisplay : ∀ a b c d, FourDistinct a b c d →
       Displays t a b c d → Displays u a b c d) : clusters t ⊆ clusters u := by
@@ -208,7 +241,7 @@ variable {k H m : ℕ}
 
 /-- Every valid full candidate displays exactly one quartet on each support;
     the sentinel value 3 never occurs in the phylogenetic search space. -/
-theorem full_tree_state_resolved (t : Tree (Taxon k H m)) (ht : Valid t)
+theorem full_tree_state_resolved (t : AstralHierarchy.Tree (Taxon k H m)) (ht : Valid t)
     (hleaves : leaves t =
       (Finset.univ : Finset (Taxon k H m)).erase (rootTaxon k H m))
     (q : Support k H (m+1)) : (stateOn (some t) (quartetEmbedding q)).val < 3 := by
@@ -216,7 +249,7 @@ theorem full_tree_state_resolved (t : Tree (Taxon k H m)) (ht : Valid t)
   simpa only [hleaves] using
     threeIn_erase (rootTaxon k H m) (quartetEmbedding q) (quartetEmbedding_injective q)
 
-theorem distinct_displays_of_support_states (t u : Tree (Taxon k H m))
+theorem distinct_displays_of_support_states (t u : AstralHierarchy.Tree (Taxon k H m))
     (ht : Valid t) (hu : Valid u)
     (hstates : ∀ q : Support k H (m+1),
       stateOn (some t) (quartetEmbedding q) = stateOn (some u) (quartetEmbedding q))
@@ -249,7 +282,7 @@ theorem distinct_displays_of_support_states (t u : Tree (Taxon k H m))
 
 /-- Equality of the actual quartet table implies equality of the labelled
     unrooted topology, represented by clusters relative to the same outgroup. -/
-theorem clusters_eq_of_support_states (t u : Tree (Taxon k H m))
+theorem clusters_eq_of_support_states (t u : AstralHierarchy.Tree (Taxon k H m))
     (ht : Valid t) (hu : Valid u) (hsame : leaves t = leaves u)
     (hroot : rootTaxon k H m ∉ leaves t)
     (hstates : ∀ q : Support k H (m+1),

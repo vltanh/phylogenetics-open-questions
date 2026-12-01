@@ -24,10 +24,7 @@ theorem fullC_nodup (k H m : ℕ) : (fullC k H m).Nodup :=
   (List.nodup_finRange (m+1)).map (@cTag_injective k H m)
 
 theorem tailD_nodup (k H m : ℕ) : (tailD k H m).Nodup := by
-  have hf : Function.Injective (Fin.castSucc : Fin m → Fin (m+1)) := by
-    intro i j h
-    exact Fin.ext (congrArg Fin.val h)
-  exact ((List.nodup_finRange m).map hf).map (@dTag_injective k H m)
+  exact ((List.nodup_finRange m).map (Fin.castSucc_injective m)).map (@dTag_injective k H m)
 
 theorem blockA_card (k H m : ℕ) : (blockA k H m).card = k + H := by
   calc
@@ -93,7 +90,8 @@ theorem fullA_minus_nonempty (k H m : ℕ) (hk : 2 ≤ k) (i : Fin k) :
   intro he
   have hm : pTag j ∈ (fullA k H m).filter (fun x => x ≠ pTag i) := by
     simp [fullA, pTag, bTag, htag, hji]
-  simpa [he] using hm
+  rw [he] at hm
+  exact List.not_mem_nil hm
 
 @[simp] theorem pTag_mem_blockA (i : Fin k) : pTag i ∈ blockA k H m := by
   simp [blockA, fullA, pTag, bTag]
@@ -147,17 +145,17 @@ theorem source_leaf_set (k H m : ℕ) :
 
 /-- Total extraction from an optional literal tree. The fallback is never used
     by any nonempty component below, as proved in the three specification lemmas. -/
-def treeOrLeaf {α : Type*} (fallback : α) : Option (Tree α) → Tree α
-  | none => .leaf fallback
-  | some t => t
+def treeOrLeaf {α : Type*} (fallback : α) (t : Option (AstralHierarchy.Tree α)) :
+    AstralHierarchy.Tree α :=
+  t.getD (.leaf fallback)
 
-def Ainstance (k H m : ℕ) (hk : 2 ≤ k) : Tree (Taxon k H m) :=
-  treeOrLeaf (pTag ⟨0, by omega⟩) (optComb (fullA k H m))
+def Ainstance (k H m : ℕ) (hk : 2 ≤ k) : AstralHierarchy.Tree (Taxon k H m) :=
+  treeOrLeaf (pTag ⟨0, Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hk⟩) (optComb (fullA k H m))
 
-def Cinstance (k H m : ℕ) : Tree (Taxon k H m) :=
-  treeOrLeaf (cTag ⟨0, by omega⟩) (optComb (fullC k H m))
+def Cinstance (k H m : ℕ) : AstralHierarchy.Tree (Taxon k H m) :=
+  treeOrLeaf (cTag ⟨0, Nat.zero_lt_succ m⟩) (optComb (fullC k H m))
 
-def AminusInstance (k H m : ℕ) (_hk : 2 ≤ k) (i : Fin k) : Tree (Taxon k H m) :=
+def AminusInstance (k H m : ℕ) (_hk : 2 ≤ k) (i : Fin k) : AstralHierarchy.Tree (Taxon k H m) :=
   treeOrLeaf (pTag i) (optComb ((fullA k H m).filter (fun x => x ≠ pTag i)))
 
 theorem Ainstance_spec (k H m : ℕ) (hk : 2 ≤ k) :
@@ -174,7 +172,8 @@ theorem AminusInstance_spec (k H m : ℕ) (hk : 2 ≤ k) (i : Fin k) :
       some (AminusInstance k H m hk i) := by
   obtain ⟨t, ht⟩ := optComb_some ((fullA k H m).filter (fun x => x ≠ pTag i))
     (fullA_minus_nonempty k H m hk i)
-  simp [AminusInstance, ht, treeOrLeaf]
+  rw [AminusInstance, ht]
+  rfl
 
 theorem leaves_Ainstance (k H m : ℕ) (hk : 2 ≤ k) :
     leaves (Ainstance k H m hk) = blockA k H m := by
@@ -201,10 +200,10 @@ theorem AminusInstance_valid (k H m : ℕ) (hk : 2 ≤ k) (i : Fin k) :
     Valid (AminusInstance k H m hk i) :=
   optComb_valid _ ((fullA_nodup k H m).filter _) _ (AminusInstance_spec k H m hk i)
 
-def centralInstance (k H m : ℕ) (hk : 2 ≤ k) : Tree (Taxon k H m) :=
+def centralInstance (k H m : ℕ) (hk : 2 ≤ k) : AstralHierarchy.Tree (Taxon k H m) :=
   central (tailD k H m) (Ainstance k H m hk) (Cinstance k H m)
 
-def inputInstance (k H m : ℕ) (hk : 2 ≤ k) (i : Fin k) : Tree (Taxon k H m) :=
+def inputInstance (k H m : ℕ) (hk : 2 ≤ k) (i : Fin k) : AstralHierarchy.Tree (Taxon k H m) :=
   relocated (tailD k H m) (AminusInstance k H m hk i) (Cinstance k H m) (pTag i)
 
 theorem centralInstance_opt (k H m : ℕ) (hk : 2 ≤ k) :
@@ -216,8 +215,8 @@ theorem centralInstance_opt (k H m : ℕ) (hk : 2 ≤ k) :
 theorem inputInstance_opt (k H m : ℕ) (hk : 2 ≤ k) (i : Fin k) :
     optRelocated (fullA k H m) (fullC k H m) (tailD k H m) (pTag i) =
       some (inputInstance k H m hk i) := by
-  simp [optRelocated, AminusInstance_spec k H m hk i, Cinstance_spec, join,
-    prependOpt_some, inputInstance, relocated]
+  rw [optRelocated, AminusInstance_spec k H m hk i, Cinstance_spec]
+  simp [join, prependOpt_some, inputInstance, relocated]
 
 theorem centralInstance_valid (k H m : ℕ) (hk : 2 ≤ k) :
     Valid (centralInstance k H m hk) := by

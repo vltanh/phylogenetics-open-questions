@@ -68,7 +68,9 @@ theorem mapOpt_prependOpt (f : α → β) (xs : List α) (t : Option (Tree α)) 
     mapOpt f (prependOpt xs t) = prependOpt (xs.map f) (mapOpt f t) := by
   induction xs with
   | nil => rfl
-  | cons a xs ih => simp [prependOpt, mapOpt_join, mapOpt, mapTree, ih]
+  | cons a xs ih =>
+    rw [prependOpt, mapOpt_join, ih, List.map_cons, prependOpt]
+    rfl
 
 /-- Ordinary pruning, extended to an already empty component. -/
 def prune : Option (Tree α) → Finset α → Option (Tree α)
@@ -80,7 +82,7 @@ theorem join_none_right (t : Option (Tree α)) : join t none = t := by
 
 theorem prune_join (l r : Option (Tree α)) (S : Finset α) :
     prune (join l r) S = join (prune l S) (prune r S) := by
-  cases l <;> cases r <;> simp [prune, join, restrict, join_none_right]
+  cases l <;> cases r <;> first | rfl | exact (join_none_right _).symm
 
 theorem prune_prependOpt (xs : List α) (t : Option (Tree α)) (S : Finset α) :
     prune (prependOpt xs t) S =
@@ -88,8 +90,9 @@ theorem prune_prependOpt (xs : List α) (t : Option (Tree α)) (S : Finset α) :
   induction xs with
   | nil => rfl
   | cons a xs ih =>
-    by_cases ha : a ∈ S <;>
-      simp [prependOpt, prune_join, prune, restrict, ha, ih, join]
+    rw [prependOpt, prune_join, ih]
+    change join (if a ∈ S then some (.leaf a) else none) _ = _
+    by_cases ha : a ∈ S <;> simp [ha, prependOpt] <;> rfl
 
 theorem optDisplays_prune (t : Option (Tree α)) (S : Finset α)
     (a b c d : α) (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S) :
@@ -107,24 +110,26 @@ open AstralHierarchy
 variable {α : Type*} [DecidableEq α]
 
 /-- A comb on a complete ordered list; the empty list gives no component. -/
-def optComb (xs : List α) : Option (Tree α) := prependOpt xs none
+def optComb (xs : List α) : Option (AstralHierarchy.Tree α) := prependOpt xs none
 
 theorem optComb_cons (a : α) (xs : List α) :
     optComb (a :: xs) = join (some (.leaf a)) (optComb xs) := rfl
 
-theorem optLeaves_prependOpt (xs : List α) (t : Option (Tree α)) :
+theorem optLeaves_prependOpt (xs : List α) (t : Option (AstralHierarchy.Tree α)) :
     optLeaves (prependOpt xs t) = xs.toFinset ∪ optLeaves t := by
   induction xs with
   | nil => simp [prependOpt]
   | cons a xs ih =>
-    simp [prependOpt, optLeaves_join, ih, optLeaves, leaves,
-      Finset.union_assoc, Finset.singleton_union, Finset.insert_union]
+    rw [prependOpt, optLeaves_join, ih]
+    change ({a} : Finset α) ∪ (xs.toFinset ∪ optLeaves t) = _
+    simp [Finset.singleton_union]
 
 theorem optComb_leaves (xs : List α) : optLeaves (optComb xs) = xs.toFinset := by
-  simp [optComb, optLeaves_prependOpt, optLeaves]
+  rw [optComb, optLeaves_prependOpt]
+  simp [optLeaves]
 
 theorem optComb_some (xs : List α) (hne : xs ≠ []) :
-    ∃ t : Tree α, optComb xs = some t := by
+    ∃ t : AstralHierarchy.Tree α, optComb xs = some t := by
   cases xs with
   | nil => exact False.elim (hne rfl)
   | cons a xs =>
@@ -132,7 +137,7 @@ theorem optComb_some (xs : List α) (hne : xs ≠ []) :
     | none => exact ⟨.leaf a, by rw [optComb_cons, he]; rfl⟩
     | some t => exact ⟨.fork (.leaf a) t, by rw [optComb_cons, he]; rfl⟩
 
-theorem optComb_valid (xs : List α) (hn : xs.Nodup) (t : Tree α)
+theorem optComb_valid (xs : List α) (hn : xs.Nodup) (t : AstralHierarchy.Tree α)
     (ht : optComb xs = some t) : Valid t := by
   induction xs generalizing t with
   | nil => simp [optComb, prependOpt] at ht
@@ -140,13 +145,13 @@ theorem optComb_valid (xs : List α) (hn : xs.Nodup) (t : Tree α)
     have hnd : a ∉ xs ∧ xs.Nodup := List.nodup_cons.mp hn
     cases he : optComb xs with
     | none =>
-      have ht' : Tree.leaf a = t := by
+      have ht' : AstralHierarchy.Tree.leaf a = t := by
         apply Option.some.inj
         simpa only [optComb_cons, he, join] using ht
       subst t
       trivial
     | some u =>
-      have ht' : Tree.fork (.leaf a) u = t := by
+      have ht' : AstralHierarchy.Tree.fork (.leaf a) u = t := by
         apply Option.some.inj
         simpa only [optComb_cons, he, join] using ht
       subst t
@@ -155,7 +160,7 @@ theorem optComb_valid (xs : List α) (hn : xs.Nodup) (t : Tree α)
       refine ⟨True.intro, ih hnd.2 u he, ?_⟩
       simpa [leaves, hu] using hnd.1
 
-theorem prependOpt_append (xs ys : List α) (t : Option (Tree α)) :
+theorem prependOpt_append (xs ys : List α) (t : Option (AstralHierarchy.Tree α)) :
     prependOpt (xs ++ ys) t = prependOpt xs (prependOpt ys t) := by
   induction xs with
   | nil => rfl
@@ -167,18 +172,20 @@ theorem optComb_append_singleton (xs : List α) (last : α) :
 
 theorem mapOpt_optComb {β : Type*} [DecidableEq β] (f : α → β) (xs : List α) :
     mapOpt f (optComb xs) = optComb (xs.map f) := by
-  simp [optComb, mapOpt_prependOpt, mapOpt]
+  rw [optComb, mapOpt_prependOpt]
+  rfl
 
 theorem prune_optComb (xs : List α) (S : Finset α) :
     prune (optComb xs) S = optComb (xs.filter (fun a => a ∈ S)) := by
-  simp [optComb, prune_prependOpt, prune]
+  rw [optComb, prune_prependOpt]
+  rfl
 
 /-- Literal optional trees before pruning. D is the ordered tail after removing
     the designated outgroup; A contains all movable leaves before stationary leaves. -/
-def optCentral (A C D : List α) : Option (Tree α) :=
+def optCentral (A C D : List α) : Option (AstralHierarchy.Tree α) :=
   prependOpt D (join (optComb A) (optComb C))
 
-def optRelocated (A C D : List α) (y : α) : Option (Tree α) :=
+def optRelocated (A C D : List α) (y : α) : Option (AstralHierarchy.Tree α) :=
   prependOpt D (join (optComb (A.filter (fun z => z ≠ y)))
     (join (some (.leaf y)) (optComb C)))
 
@@ -186,7 +193,7 @@ theorem optRelocated_eq_central (A C D : List α) (y : α) :
     optRelocated A C D y = optCentral (A.filter (fun z => z ≠ y)) (y :: C) D := rfl
 
 theorem optCentral_some (A C D : List α) (hA : A ≠ []) (hC : C ≠ []) :
-    ∃ t : Tree α, optCentral A C D = some t := by
+    ∃ t : AstralHierarchy.Tree α, optCentral A C D = some t := by
   obtain ⟨a, ha⟩ := optComb_some A hA
   obtain ⟨c, hc⟩ := optComb_some C hC
   exact ⟨prepend D (.fork a c), by simp [optCentral, ha, hc, join, prependOpt_some]⟩
@@ -197,7 +204,7 @@ theorem optCentral_valid (A C D : List α) (hA : A ≠ []) (hC : C ≠ [])
     (hnA : A.Nodup) (hnC : C.Nodup) (hnD : D.Nodup)
     (hdAC : Disjoint A.toFinset C.toFinset)
     (hdD : Disjoint D.toFinset (A.toFinset ∪ C.toFinset))
-    (t : Tree α) (ht : optCentral A C D = some t) : Valid t := by
+    (t : AstralHierarchy.Tree α) (ht : optCentral A C D = some t) : Valid t := by
   obtain ⟨a, ha⟩ := optComb_some A hA
   obtain ⟨c, hc⟩ := optComb_some C hC
   have hla : leaves a = A.toFinset := by
@@ -218,19 +225,22 @@ def fourSet (f : Fin 4 → α) : Finset α := Finset.univ.image f
 theorem mem_fourSet (f : Fin 4 → α) (i : Fin 4) : f i ∈ fourSet f := by
   exact Finset.mem_image_of_mem f (Finset.mem_univ i)
 
+theorem four_neZero : NeZero 4 := Nat.instNeZeroSucc
+
 /-- Resolution of four actual named taxa, with 3 denoting an unresolved support. -/
-noncomputable def stateOn (t : Option (Tree α)) (f : Fin 4 → α) : Fin 4 := by
+noncomputable def stateOn (t : Option (AstralHierarchy.Tree α)) (f : Fin 4 → α) : Fin 4 := by
   classical
-  exact if OptDisplays t (f 0) (f 1) (f 2) (f 3) then 0 else
-    if OptDisplays t (f 0) (f 2) (f 1) (f 3) then 1 else
-    if OptDisplays t (f 0) (f 3) (f 1) (f 2) then 2 else 3
+  let slot := fun i : ℕ => @OfNat.ofNat (Fin 4) i (@Fin.instOfNat 4 four_neZero i)
+  exact if OptDisplays t (f (slot 0)) (f (slot 1)) (f (slot 2)) (f (slot 3)) then slot 0 else
+    if OptDisplays t (f (slot 0)) (f (slot 2)) (f (slot 1)) (f (slot 3)) then slot 1 else
+    if OptDisplays t (f (slot 0)) (f (slot 3)) (f (slot 1)) (f (slot 2)) then slot 2 else slot 3
 
 theorem stateOn_mapOpt (f : Fin 4 → α) (hf : Function.Injective f)
-    (t : Option (Tree (Fin 4))) : stateOn (mapOpt f t) f = rawState t := by
+    (t : Option (AstralHierarchy.Tree (Fin 4))) : stateOn (mapOpt f t) f = rawState t := by
   classical
   simp only [stateOn, rawState, optDisplays_mapOpt f hf]
 
-theorem stateOn_prune (t : Option (Tree α)) (f : Fin 4 → α) :
+theorem stateOn_prune (t : Option (AstralHierarchy.Tree α)) (f : Fin 4 → α) :
     stateOn (prune t (fourSet f)) f = stateOn t f := by
   classical
   simp only [stateOn,
@@ -244,32 +254,28 @@ theorem stateOn_prune (t : Option (Tree α)) (f : Fin 4 → α) :
 theorem filter_ne_filter (xs : List α) (y : α) (S : Finset α) :
     (xs.filter (fun z => z ≠ y)).filter (fun z => z ∈ S) =
       (xs.filter (fun z => z ∈ S)).filter (fun z => z ≠ y) := by
-  induction xs with
-  | nil => rfl
-  | cons z xs ih =>
-    by_cases hzy : z = y <;> by_cases hzS : z ∈ S <;> simp [hzy, hzS, ih]
+  simp only [List.filter_filter, Bool.and_comm]
 
 theorem filter_map_ne {β : Type*} [DecidableEq β] (f : β → α)
     (hf : Function.Injective f) (xs : List β) (y : β) :
     (xs.map f).filter (fun z => z ≠ f y) = (xs.filter (fun z => z ≠ y)).map f := by
-  induction xs with
-  | nil => rfl
-  | cons z xs ih =>
-    by_cases hzy : z = y
-    · subst z; simp [ih]
-    · have hfzy : f z ≠ f y := fun he => hzy (hf he)
-      simp [hzy, hfzy, ih]
+  rw [List.filter_map]
+  congr 1
+  apply congrArg (fun predicate : β → Bool => xs.filter predicate)
+  funext z
+  simp [Function.comp_apply, hf.eq_iff]
 
 theorem filter_ne_filter_absent (xs : List α) (y : α) (S : Finset α)
     (hy : y ∉ S) :
     (xs.filter (fun z => z ≠ y)).filter (fun z => z ∈ S) =
       xs.filter (fun z => z ∈ S) := by
-  induction xs with
-  | nil => rfl
-  | cons z xs ih =>
-    by_cases hzy : z = y
-    · subst z; simp [hy, ih]
-    · by_cases hzS : z ∈ S <;> simp [hzy, hzS, ih]
+  rw [List.filter_filter]
+  apply congrArg (fun predicate : α → Bool => xs.filter predicate)
+  funext z
+  by_cases hz : z ∈ S
+  · have hne : z ≠ y := fun he => hy (he ▸ hz)
+    simp [hz, hne]
+  · simp [hz]
 
 /-- Exact structural pruning identity, using only the enumerated block lists. -/
 theorem prune_central_chart (A C D : List α) (a c : Fin 5) (r : Bool)
@@ -302,16 +308,21 @@ theorem prune_relocated_chart (A C D : List α) (a c : Fin 5) (r : Bool)
     mapOpt f (prependOpt (dLabels a c r)
       (join (optComb ((aLabels a).filter (fun z => z ≠ x)))
         (join (some (.leaf x)) (optComb (cLabels a c)))))
+  have hprune : prune (some (.leaf (f x))) (fourSet f) = some (.leaf (f x)) := by
+    simp [prune, restrict, mem_fourSet]
+  have hmap : mapOpt f (some (.leaf x)) = some (.leaf (f x)) := rfl
   simp only [prune_prependOpt, prune_join, prune_optComb, hdel, hC, hD,
-    prune, restrict, mem_fourSet, if_pos, mapOpt_prependOpt, mapOpt_join,
-    mapOpt_optComb, mapOpt, mapTree]
+    hprune, mapOpt_prependOpt, mapOpt_join, mapOpt_optComb, hmap]
 
 /-- If the mover is not selected, pruning undoes its relocation exactly. -/
 theorem prune_unselected (A C D : List α) (y : α) (S : Finset α) (hy : y ∉ S) :
     prune (optRelocated A C D y) S = prune (optCentral A C D) S := by
+  have hprune : prune (some (.leaf y)) S = none := by
+    simp [prune, restrict, hy]
   unfold optRelocated optCentral
-  simp only [prune_prependOpt, prune_join, prune_optComb, prune, restrict, hy,
-    if_false, filter_ne_filter_absent A y S hy, join]
+  simp only [prune_prependOpt, prune_join, prune_optComb, hprune,
+    filter_ne_filter_absent A y S hy]
+  rfl
 
 theorem central_state_chart (A C D : List α) (a c : Fin 5) (r : Bool)
     (f : Fin 4 → α) (hf : Function.Injective f)

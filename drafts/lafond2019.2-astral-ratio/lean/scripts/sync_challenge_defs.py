@@ -2,7 +2,7 @@
 """Copy the exact independent definition closure into the Palomar Challenge.
 
 The Challenge imports only Mathlib. Its copied declarations are definitions,
-Decidable instances, and nine elementary cardinality/indexing lemmas required
+Decidable instances, and ten elementary cardinality and indexing lemmas required
 by dependent definitions. It contains no chart, geometry, score, optimization,
 or approximation proof. The Solution imports the proof library, never Challenge.
 Run from any directory, with --check to verify without writing.
@@ -29,10 +29,10 @@ GROUPS = [
   ['Pick','CountVector','countTotal','Distribution','SupportFiber','Support']),
  ('Profile','AstralRatio','variable {k H M : ℕ}',
   ['pSet','bSet','cSet','dSet','pSet_card','bSet_card','cSet_card','dSet_card',
-   'aCount','outgroupPresent','selectedList','selected_length','position',
+   'aCount','outgroupPresent','sortFinset','selectedList','selected_length','position',
    'truth','ballot','siteProfileCost','profileCost']),
  ('Charts','AstralRatio','open AstralHierarchy\nvariable {α : Type*} [DecidableEq α]',
-  ['optComb','fourSet','stateOn']),
+  ['optComb','fourSet','four_neZero','stateOn']),
  ('SupportCharts','AstralRatio','open AstralHierarchy\nvariable {k H m : ℕ}',
   ['Taxon','pTag','bTag','cTag','dTag','fullA','fullC','fullD','tailD','rootTaxon',
    'selectedA','selectedC','selectedD','quartetList','selectedA_length',

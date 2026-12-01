@@ -1,6 +1,6 @@
 # Verification record
 
-Research and source review: 29 November 2026. This record distinguishes executed checks from formal verification that has not been run.
+Research and source review began on 29 November 2026. This record covers mathematical review, formal verification and independent computational checks.
 
 ## Executed exact checks
 
@@ -32,22 +32,18 @@ Topological equality is equality of the complete cluster family after choosing t
 
 The exact commands and machine-readable static receipts accompany the package:
 
-- `lean/scripts/sync_challenge_defs.py --check`: all 85 declarations in the independent definition closure agree with the proof library.
+- `lean/scripts/sync_challenge_defs.py --check`: all 87 declarations in the independent definition closure agree with the proof library.
 - `checks/source_audit.py`: compares all 13 target signatures against the library and both interfaces; scans all 19 proof modules and Solution for proof holes, custom axioms, and unsafe/external declarations; checks independent Challenge imports and intentional target-hole count.
 - `checks/check_submission.py`: validates the v0.4 metadata schema, target alignment, pinned manifest, module headers, root license, and package size limits.
 - `checks/package_submission.py --check`: verifies every archived source byte, deterministic archive contents, and SHA-256 manifest.
 
-The five-page manuscript passed a two-pass pdfLaTeX build, Poppler rendering, and visual review of every page. The final LaTeX log has no warnings or overfull/underfull boxes. The final source and target counts are in `checks/source_audit_results.json` and `checks/submission-review.json`.
+The revised manuscript passed a LaTeX build, Poppler rendering and visual review of every page. The rendered paper has no unresolved references or overfull boxes. The final source and target counts are in `checks/source_audit_results.json` and `checks/submission-review.json`.
 
-## Not executed
+## Lean verification
 
-- Lean elaboration, compilation, or kernel replay.
-- The commands in `lean/scripts/Audit.lean`.
-- Comparator or NanoDa.
-- A Palomar submission or external peer review.
-- A human line-by-line mathematical review.
+The pinned build and axiom audit passed for all 13 targets. Comparator replay passed in Lean's default kernel with NanoDa disabled in the local run. The shipped configuration enables NanoDa. The audit covered all 13 targets and 946 library and Solution declarations. It found only `propext`, `Quot.sound` and `Classical.choice`. External Palomar submission and peer review are pending.
 
-Thus `axioms: []` in metadata means no custom axiom declarations occur in the supplied proof source; it is not a kernel dependency report. The permitted standard axioms in the Comparator configuration have not been checked by running that tool. The source review and exact finite computations do not justify calling this a compiled or kernel-verified formalization.
+From `lean/`, run `lake build` and `lake env lean scripts/Audit.lean` to repeat the build and library target axiom inventory.
 
 ## Scope
 

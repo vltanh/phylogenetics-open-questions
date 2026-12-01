@@ -14,7 +14,7 @@ def prepend : List α → Tree α → Tree α
   | a :: xs, t => .fork (.leaf a) (prepend xs t)
 
 /-- A caterpillar with ordered prefix and final leaf; always nonempty. -/
-def comb (prefix : List α) (last : α) : Tree α := prepend prefix (.leaf last)
+def comb (xs : List α) (last : α) : Tree α := prepend xs (.leaf last)
 
 theorem leaves_prepend (xs : List α) (t : Tree α) :
     leaves (prepend xs t) = xs.toFinset ∪ leaves t := by
@@ -39,9 +39,9 @@ theorem cluster_prepend (xs : List α) (t : Tree α) {A : Finset α}
   | nil => exact hA
   | cons a xs ih => exact right_cluster ih
 
-theorem suffix_cluster (prefix suffix : List α) (last : α) :
-    (suffix ++ [last]).toFinset ∈ clusters (comb (prefix ++ suffix) last) := by
-  have h := cluster_prepend prefix (comb suffix last)
+theorem suffix_cluster (xs suffix : List α) (last : α) :
+    (suffix ++ [last]).toFinset ∈ clusters (comb (xs ++ suffix) last) := by
+  have h := cluster_prepend xs (comb suffix last)
     (leaves_mem_clusters (comb suffix last))
   simpa [comb, prepend_append, leaves_prepend, leaves, List.toFinset_append] using h
 
@@ -70,7 +70,7 @@ theorem valid_comb (xs : List α) (last : α) (hn : (xs ++ [last]).Nodup) :
     obtain ⟨ha, hxs⟩ := List.nodup_cons.mp hn
     change Valid (.fork (.leaf a) (comb xs last))
     refine ⟨True.intro, ih hxs, ?_⟩
-    simpa [leaves, leaves_comb] using ha
+    simpa [leaves, leaves_comb, and_comm] using ha
 
 theorem singleton_cluster (t : Tree α) (a : α) (ha : a ∈ leaves t) :
     {a} ∈ clusters t := by

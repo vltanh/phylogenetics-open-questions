@@ -11,17 +11,17 @@ open AstralHierarchy
 variable {α ι : Type*} [DecidableEq α] [Fintype ι] [DecidableEq ι]
 
 /-- The outgroup is attached externally at the root. The D-tail may be empty. -/
-def relocated (tail : List α) (left right : Tree α) (x : α) : Tree α :=
+def relocated (tail : List α) (left right : AstralHierarchy.Tree α) (x : α) : AstralHierarchy.Tree α :=
   prepend tail (.fork left (.fork (.leaf x) right))
 
-def central (tail : List α) (left right : Tree α) : Tree α :=
+def central (tail : List α) (left right : AstralHierarchy.Tree α) : AstralHierarchy.Tree α :=
   prepend tail (.fork left right)
 
-def allowedClusters (tail : List α) (left : ι → Tree α)
-    (right : Tree α) (move : ι → α) : Finset (Finset α) :=
+def allowedClusters (tail : List α) (left : ι → AstralHierarchy.Tree α)
+    (right : AstralHierarchy.Tree α) (move : ι → α) : Finset (Finset α) :=
   Finset.univ.biUnion (fun i => clusters (relocated tail (left i) right (move i)))
 
-theorem relocated_leaves (tail : List α) (left right : Tree α) (x : α)
+theorem relocated_leaves (tail : List α) (left right : AstralHierarchy.Tree α) (x : α)
     (A C : Finset α) (hx : x ∈ A)
     (hl : leaves left = A.erase x) (hr : leaves right = C) :
     leaves (relocated tail left right x) = tail.toFinset ∪ (A ∪ C) := by
@@ -33,7 +33,7 @@ theorem relocated_leaves (tail : List α) (left right : Tree α) (x : α)
     simp [hx]
   · simp [h]
 
-theorem relocated_valid (tail : List α) (left right : Tree α) (x : α)
+theorem relocated_valid (tail : List α) (left right : AstralHierarchy.Tree α) (x : α)
     (A C : Finset α) (hx : x ∈ A)
     (hl : leaves left = A.erase x) (hr : leaves right = C)
     (hleft : Valid left) (hright : Valid right) (hAC : Disjoint A C)
@@ -64,7 +64,7 @@ theorem relocated_valid (tail : List α) (left right : Tree α) (x : α)
 
 /-- A complete classification of all input clusters sufficient for the missing
     central-split argument. These are literal clusters of the constructed trees. -/
-theorem relocated_cluster_cases (tail : List α) (left right : Tree α) (x : α)
+theorem relocated_cluster_cases (tail : List α) (left right : AstralHierarchy.Tree α) (x : α)
     (A C S : Finset α) (hx : x ∈ A)
     (hl : leaves left = A.erase x) (hr : leaves right = C)
     (hS : S ∈ clusters (relocated tail left right x)) :
@@ -81,7 +81,9 @@ theorem relocated_cluster_cases (tail : List α) (left right : Tree α) (x : α)
   · simp only [clusters, Finset.mem_insert, Finset.mem_union,
       Finset.mem_singleton] at h
     rcases h with h | h | h | h | h
-    · exact Or.inr (Or.inr (Or.inr (Or.inl (by simpa [← hinner, h]))))
+    · refine Or.inr (Or.inr (Or.inr (Or.inl ?_)))
+      rw [h, ← hinner]
+      exact Finset.Subset.rfl
     · exact Or.inl (by simpa [hl] using cluster_subset_leaves left h)
     · exact Or.inr (Or.inr (Or.inl (by simpa [leaves, hr] using h)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (by simp [h]))))
@@ -94,7 +96,7 @@ theorem laminar_singleton (A : Finset α) (x : α) : Laminar A {x} := by
   · exact Or.inr (Or.inr (Finset.singleton_subset_iff.mpr hx))
   · exact Or.inl (Finset.disjoint_singleton_right.mpr hx)
 
-theorem only_crossing_cluster (tail : List α) (left right : Tree α) (x : α)
+theorem only_crossing_cluster (tail : List α) (left right : AstralHierarchy.Tree α) (x : α)
     (A C S : Finset α) (hx : x ∈ A)
     (hl : leaves left = A.erase x) (hr : leaves right = C)
     (hAC : Disjoint A C) (hS : S ∈ clusters (relocated tail left right x))
@@ -110,7 +112,7 @@ theorem only_crossing_cluster (tail : List α) (left right : Tree α) (x : α)
   · obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp h
     exact False.elim (hcross (laminar_singleton A a))
 
-theorem central_missing_input (tail : List α) (left right : Tree α) (x : α)
+theorem central_missing_input (tail : List α) (left right : AstralHierarchy.Tree α) (x : α)
     (A C : Finset α) (hx : x ∈ A) (hA : 2 ≤ A.card) (hC : C.Nonempty)
     (hl : leaves left = A.erase x) (hr : leaves right = C)
     (hAC : Disjoint A C) : A ∉ clusters (relocated tail left right x) := by
@@ -127,8 +129,8 @@ theorem central_missing_input (tail : List α) (left right : Tree α) (x : α)
   · exact hcA (h (Finset.mem_union_right _ hc))
   · omega
 
-theorem central_missing_allowed (tail : List α) (left : ι → Tree α)
-    (right : Tree α) (move : ι → α) (A C : Finset α)
+theorem central_missing_allowed (tail : List α) (left : ι → AstralHierarchy.Tree α)
+    (right : AstralHierarchy.Tree α) (move : ι → α) (A C : Finset α)
     (hmove : ∀ i, move i ∈ A) (hA : 2 ≤ A.card) (hC : C.Nonempty)
     (hl : ∀ i, leaves (left i) = A.erase (move i)) (hr : leaves right = C)
     (hAC : Disjoint A C) : A ∉ allowedClusters tail left right move := by
@@ -139,8 +141,8 @@ theorem central_missing_allowed (tail : List α) (left : ι → Tree α)
 
 /-- Every split-restricted literal binary hierarchy must actually contain one
     of the crossing clusters C∪{x}. Maximality is proved in Hierarchy.lean. -/
-theorem candidate_has_crossing (tail : List α) (left : ι → Tree α)
-    (right : Tree α) (move : ι → α) (A C : Finset α) (candidate : Tree α)
+theorem candidate_has_crossing (tail : List α) (left : ι → AstralHierarchy.Tree α)
+    (right : AstralHierarchy.Tree α) (move : ι → α) (A C : Finset α) (candidate : AstralHierarchy.Tree α)
     (hmove : ∀ i, move i ∈ A) (hA : 2 ≤ A.card) (hC : C.Nonempty)
     (hl : ∀ i, leaves (left i) = A.erase (move i)) (hr : leaves right = C)
     (hAC : Disjoint A C) (hsub : A ⊆ leaves candidate)
@@ -159,7 +161,7 @@ theorem candidate_has_crossing (tail : List α) (left : ι → Tree α)
 
 /-- A crossing cluster forces the actual minority quartet, including when d
     is the external root leaf and is absent from every rooted cluster. -/
-theorem crossing_displays (candidate : Tree α) (C : Finset α)
+theorem crossing_displays (candidate : AstralHierarchy.Tree α) (C : Finset α)
     (x y c d : α) (hcut : insert x C ∈ clusters candidate)
     (hc : c ∈ C) (hyx : y ≠ x) (hdx : d ≠ x)
     (hyC : y ∉ C) (hdC : d ∉ C) : Displays candidate x c y d := by

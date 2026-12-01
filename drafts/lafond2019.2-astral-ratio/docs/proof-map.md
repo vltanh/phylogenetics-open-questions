@@ -41,6 +41,6 @@ The paper's positive `M` is Lean's `m+1`; this loses no positive size. `Taxon k 
 
 Theorem 1's supremum formulation is expressed by the generic metric upper bound, actual positive-cost epsilon witnesses for every fixed `k≥3`, and the exact `k=2` median argument with a positive example. This proves the same sharp guarantee without introducing an infimum over a separate graph-isomorphism quotient. Theorem 2's uniqueness targets conclude equality of all clusters of any optimum with the stated witness. They do not stop at equality of an assumed cost profile.
 
-The independent Challenge duplicates the exact definition closure and nine elementary indexing/cardinality lemmas required by dependent types. It imports only Mathlib and contains no optimization, geometry, chart, or approximation proof. Its 13 theorem holes are intentional. The Solution imports the proof library and has no holes. Static checks compare all 13 target signatures with both the Challenge and the library.
+The independent Challenge duplicates the exact definition closure and ten elementary indexing and cardinality lemmas required by dependent types. It imports only Mathlib and contains no optimization, geometry, chart, or approximation proof. Its 13 theorem holes are intentional. The Solution imports the proof library and has no holes. Static checks compare all 13 target signatures with both the Challenge and the library.
 
-**Verification level:** complete source-reviewed proof drafts. No Lean elaboration, compilation, kernel replay, Comparator, or NanoDa was run.
+**Verification:** the pinned Lean build, axiom audit and local Lean-kernel Comparator replay passed for all 13 targets. NanoDa replay is pending.

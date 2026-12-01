@@ -37,8 +37,7 @@ theorem support_ext (q r : Support k H M)
   rcases r with ⟨w, p', b', c', d'⟩
   dsimp at hv
   cases hv
-  apply Sigma.ext rfl
-  apply HEq.of_eq
+  refine congrArg (Sigma.mk v) ?_
   exact Prod.ext (Subtype.ext hp) (Prod.ext (Subtype.ext hb)
     (Prod.ext (Subtype.ext hc) (Subtype.ext hd)))
 
@@ -75,13 +74,13 @@ theorem forcedSingles_card (i : Fin k) : (forcedSingles (H := H) (M := M) i).car
   have h : (Finset.univ.image (singleSupport (H := H) (M := M) i)).card =
       (Finset.univ : Finset (ForcedSingle H M)).card :=
     Finset.card_image_iff.mpr (singleSupport_injective (H := H) (M := M) i).injOn
-  simpa [forcedSingles, forced_single_card] using h
+  simpa only [forcedSingles, Finset.card_univ, forced_single_card] using h
 
 theorem forcedDoubles_card (i : Fin k) : (forcedDoubles (H := H) (M := M) i).card = (k-1)*M^2 := by
   have h : (Finset.univ.image (doubleSupport (H := H) (M := M) i)).card =
       (Finset.univ : Finset (ForcedDouble k M i)).card :=
     Finset.card_image_iff.mpr (doubleSupport_injective (H := H) (M := M) i).injOn
-  simpa [forcedDoubles, forced_double_card] using h
+  simpa only [forcedDoubles, Finset.card_univ, forced_double_card] using h
 
 theorem forced_disjoint (i : Fin k) :
     Disjoint (forcedSingles (H := H) (M := M) i) (forcedDoubles i) := by
@@ -90,7 +89,9 @@ theorem forced_disjoint (i : Fin k) :
   obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hq
   obtain ⟨y, _, hy⟩ := Finset.mem_image.mp hq'
   have hp := congrArg (fun q : Support k H M => (pSet q).card) hy
-  norm_num [singleSupport, doubleSupport, pSet, singletonPick, pairPick, Ne.symm y.1.2] at hp
+  simp only [pSet_card] at hp
+  change 2 = 1 at hp
+  omega
 
 @[simp] theorem singleSupport_errors (i : Fin k) (z : ForcedSingle H M) :
     supportErrors k H M (singleSupport i z) = 1 := by
@@ -165,20 +166,19 @@ theorem mem_forced_iff (i : Fin k) (q : Support k H M) :
 
 theorem position_first (q : Support k H M) (i₀ : Fin k) (h₀ : i₀.val = 0)
     (hi : i₀ ∈ pSet q) : position q i₀ = some 0 := by
-  have hn : (pSet q).Nonempty := ⟨i₀,hi⟩
-  have hmin : (pSet q).min' hn = i₀ := by
-    apply Fin.ext
-    have hle := Finset.min'_le (pSet q) i₀ hi
-    have hv : ((pSet q).min' hn).val ≤ i₀.val := hle
-    omega
+  have hn : (pSet q).Nonempty := ⟨i₀, hi⟩
   have hlen : 0 < (selectedList q).length := by
     rw [selected_length, ← pSet_card]
     exact Finset.card_pos.mpr hn
+  have hsorted : List.Pairwise (· ≤ ·) (selectedList q) :=
+    Finset.pairwise_sort (pSet q) (· ≤ ·)
+  obtain ⟨j, hj⟩ := List.mem_iff_get.mp ((selected_mem q i₀).mpr hi)
+  have hfirst := hsorted.rel_get_of_le (a := ⟨0, hlen⟩) (b := j) (Nat.zero_le j.val)
+  rw [hj] at hfirst
   apply (position_get q i₀ 0).mpr
-  rw [List.getElem?_eq_getElem hlen]
-  congr 1
-  simpa [selectedList, hmin] using
-    (Finset.sorted_zero_eq_min' (s := pSet q) (h := hlen))
+  change (selectedList q)[0]? = some i₀
+  refine List.getElem?_eq_some_iff.mpr ⟨hlen, Fin.ext ?_⟩
+  exact Nat.le_antisymm hfirst (by rw [h₀]; exact Nat.zero_le _)
 
 theorem first_ballot_changes (q : Support k H M) (i₀ : Fin k) (h₀ : i₀.val = 0) :
     ballot q i₀ ≠ truth q ↔ q ∈ forcedSingles i₀ ∪ forcedDoubles i₀ := by

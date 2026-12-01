@@ -74,7 +74,9 @@ theorem assemble_extracts (S : Finset (Taxon k H m)) :
     assemble (extractP S) (extractB S) (extractC S) (extractD S) = S := by
   ext x
   rcases x with (i | j) | (u | v) <;>
-    simp [assemble, extractP, extractB, extractC, extractD, pTag, bTag, cTag, dTag]
+    simp [assemble, extractP, extractB, extractC, extractD, pTag, bTag, cTag, dTag] <;>
+    exact ⟨fun h => (Finset.mem_filter.mp h).2, fun h =>
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩⟩
 
 theorem extracts_card_sum (S : Finset (Taxon k H m)) :
     (extractP S).card + (extractB S).card + (extractC S).card + (extractD S).card =

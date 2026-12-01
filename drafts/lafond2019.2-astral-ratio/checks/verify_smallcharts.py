@@ -96,7 +96,7 @@ def main():
                       "ordered_alternative_pairs": distinct_pairs,
                       "block_distributions": distributions,
                       "method": "integer graph distances and four-point condition",
-                      "lean_compiled": False, "result": "PASS"}
+                      "result": "PASS"}
     text=json.dumps(result,indent=2)+"\n"
     Path(__file__).with_name("smallchart-results.json").write_text(text)
     print(text,end="")
