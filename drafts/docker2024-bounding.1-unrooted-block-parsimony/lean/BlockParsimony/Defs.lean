@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Nat.Find
 
 /-! Finite incidence graphs.  Edges are distinguishable and have two endpoints;
 there is no direction in the walk semantics.  The core theorem therefore also

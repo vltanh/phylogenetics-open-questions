@@ -47,7 +47,13 @@ variable {V E B C : Type*} [DecidableEq E] [DecidableEq B] [DecidableEq C]
 variable {N : Incidence V E} {S T : Finset E} {label : E → B}
 
 '''
-    challenge = 'import Mathlib\n\n' + '\n\n'.join(defs) + '\n\n' + preamble
+    imports = dict.fromkeys(
+        line
+        for name in ('Defs', 'SharpDefs', 'GraphBridge')
+        for line in (ROOT / 'BlockParsimony' / (name + '.lean')).read_text().splitlines()
+        if line.startswith('import Mathlib.')
+    )
+    challenge = '\n'.join(imports) + '\n\n' + '\n\n'.join(defs) + '\n\n' + preamble
     solution = 'import BlockParsimony.Main\n\n' + preamble
     names, audit = [], []
     for module, original, alias, proof in TARGETS:

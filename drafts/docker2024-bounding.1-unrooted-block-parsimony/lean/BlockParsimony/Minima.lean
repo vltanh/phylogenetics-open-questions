@@ -1,4 +1,5 @@
 import BlockParsimony.Counting
+import Mathlib.Tactic.Ring
 
 namespace BlockParsimony
 open scoped BigOperators
@@ -10,7 +11,7 @@ theorem minimum_attained {A : Type*} [Nonempty A] (f : A → ℕ) :
     ∃ a, f a = minimum f := by
   classical
   unfold minimum
-  exact Nat.find_spec _
+  exact Nat.find_spec (p := fun n => ∃ a : A, f a = n) _
 
 theorem minimum_le {A : Type*} [Nonempty A] (f : A → ℕ) (a : A) :
     minimum f ≤ f a := by
@@ -53,7 +54,8 @@ theorem soft_le_parsimony (N : Incidence V E) (family : Finset (Finset E))
   obtain ⟨x, hx⟩ := parsimony_attained N T allowed
   calc
     softScore N family allowed ≤ score N T x.val :=
-      minimum_le _ (⟨T, hT⟩, x)
+      minimum_le (fun z : Members family × Colorings allowed => score N z.1.val z.2.val)
+        (⟨T, hT⟩, x)
     _ = parsimony N T allowed := hx
 
 /-- A fixed target is an approximation for the entire family of spanning

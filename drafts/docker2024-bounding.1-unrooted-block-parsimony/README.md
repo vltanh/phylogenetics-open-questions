@@ -38,7 +38,7 @@ The mathematical algorithm uses `O(|V|+|E|+L*c*|V|)` operations with unsorted ad
 
 ## Formal scope and verification status
 
-**Source-reviewed proof draft; no Lean compilation was requested or performed.** No kernel replay, transitive axiom audit, Comparator, NanoDa, external peer review or Palomar submission is claimed.
+**All 21 Lean targets passed the pinned build, axiom audit, and local Comparator.** Local Comparator used the default Lean kernel with NanoDa disabled. The shipped configuration enables NanoDa. Both axiom audits report only `propext`, `Quot.sound`, and `Classical.choice`.
 
 The Lean source provides:
 
@@ -56,7 +56,7 @@ The Lean source provides:
 
 All numbered paper results match these finite-incidence statements. **Ordinary maximal-block construction, the incidence/native-block cardinality identification, display/suppression correspondence, rooted-DAG switching connectivity, the sharper cubic-ladder topology, and operation counts remain explicit paper/implementation bridges.** The formalization does not disguise these bridges as a parsimony inequality hypothesis.
 
-The independent Challenge imports only Mathlib and contains theorem-free copies of all definitions. The Solution proves the same 21 target statements using the library. Only Challenge targets contain intentional placeholders; no proof module or Solution contains an admission or custom axiom. Successful Lean elaboration remains a review task.
+The independent Challenge imports only Mathlib and contains theorem-free copies of all definitions. The Solution proves the same 21 target statements using the library. The Challenge has 21 deliberate theorem placeholders. The library and Solution supply complete proofs.
 
 ## Checks
 
@@ -67,17 +67,16 @@ python lean/scripts/sync_palomar.py --check
 
 The exact checks cover 45 connected graphs, 160 spanning trees, 278 block restrictions, 450 binary/ternary ambiguity instances, 1600 DP-vs-exhaustive comparisons, 800 coloring transfers, 12 sharp cubic ladders and 13 sharp fans. The proofs are uniform; these finite checks are supplementary evidence.
 
-Future verification commands, **not executed in this draft**:
+To reproduce the pinned build and axiom audit, run
 
 ```sh
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/BlockParsimony/comparator.json
+lake env lean -j1 scripts/Audit.lean
 ```
 
-Lean/Mathlib are pinned to `v4.37.0-rc1`; the copied manifest fixes the dependency commits. The Palomar project path is `docker2024-bounding.1-unrooted-block-parsimony/lean`. Metadata and Comparator files are under `lean/palomar/BlockParsimony/`.
+Use Lean `v4.37.0-rc1` with the dependency commits in `lean/lake-manifest.json`. The Palomar project path is `drafts/docker2024-bounding.1-unrooted-block-parsimony/lean`. Run `lake comparator --config=palomar/BlockParsimony/comparator.json` from `lean/` in an environment with NanoDa installed.
 
 ## Attribution and remaining questions
 

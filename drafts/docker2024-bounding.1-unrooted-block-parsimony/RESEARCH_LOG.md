@@ -1,6 +1,6 @@
 # Network-parsimony research record
 
-Date: 2026-11-29. Primary question: `docker2024-bounding.1`; also addresses `.2`.
+Started 2026-11-29 and updated 2026-11-30. Primary question: `docker2024-bounding.1`; also addresses `.2`.
 
 ## Selection and stopped older routes
 
@@ -32,9 +32,9 @@ Targeted searches on 2026-11-29 for the source title together with unrooted, non
 
 `checks/solver.py` is a standard-library reference implementation. `checks/verify.py` checks it against exhaustive spanning-tree/assignment enumeration on small graphs and verifies the uniform witness constructions over finite ranges.
 
-Lean proof source was reviewed without compilation. `lean/scripts/sync_palomar.py --check` checks 21 exact target headers and definition copies. Only the independent Challenge has placeholders. Ordinary block identification, phylogenetic display correspondence and runtime remain outside the formal proof; native SimpleGraph tree-cardinality budgets are included in the Lean source.
+The pinned build passed using Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The library and Solution audits covered the 21 targets in each copy and report only `propext`, `Quot.sound`, and `Classical.choice`. Local Comparator accepted all targets with the default Lean kernel and NanoDa disabled. `lean/scripts/sync_palomar.py --check` checks exact target headers and definition copies. The manuscript supplies the ordinary block identification, display correspondence, and runtime analysis. The Lean library proves native SimpleGraph tree-cardinality budgets.
 
-No external Palomar submission, human peer review or author contact was made. Future work is to compile and audit the proof sources, formalize the remaining ordinary-graph bridge, and obtain external mathematical/priority review. No general FTMPPN closure is claimed.
+No external Palomar submission, human peer review or author contact was made. Formalizing the remaining ordinary-graph bridge and obtaining external mathematical and priority review remain open. No general FTMPPN closure is claimed.
 
 ## Independent review before PR
 
@@ -42,7 +42,10 @@ The root agent and a separate sibling agent reviewed the piecewise graph bound,
 zero-score case, minima, rooted reticulation injection, and sharp constructions.
 A separately written root checker passed 40 small graphs, 369 spanning trees,
 674 block restrictions and 640 allowed-state instances. The package's own exact
-checks were independently rerun. Iterative Tarjan traversal also passed a
+checks were independently rerun. A separate exhaustive enumeration gave
+switching scores 1 and 2 for a binary character on networks with a single
+reticulation of indegree 2 through 8. The reticulation's block has cycle rank
+one less than its indegree. Iterative Tarjan traversal also passed a
 10,000-vertex path and cycle, avoiding Python recursion limits.
 
 Review qualified the spanning-tree replacement argument for unrestricted graph
@@ -51,5 +54,4 @@ repaired generated theorem headers that had stopped at named-argument ':='
 tokens, confirmed all 21 complete Challenge/Solution statements, and checked
 the project identity and official v0.4 metadata. Native SimpleGraph tree
 cardinality is formalized; ordinary-block identification and the phylogenetic
-display bridge remain the explicit paper-level boundaries. No compilation or
-external submission was performed.
+display bridge remain the explicit paper-level boundaries.

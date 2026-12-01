@@ -1,4 +1,7 @@
 import BlockParsimony.Defs
+import Mathlib.Data.Fintype.Fin
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Tactic.DeriveFintype
 
 namespace BlockParsimony
 
@@ -31,11 +34,13 @@ def fan (q : ℕ) : Incidence (FanVertex q) (FanEdge q) where
 def fanIndex {q : ℕ} : FanEdge q → Fin q
   | .left i | .right i | .zero i | .one i => i
 
-def fanGoodEdges {q : ℕ} (i₀ : Fin q) : Finset (FanEdge q) :=
-  Finset.univ.filter (fun e => match e with | .right i => i = i₀ | _ => True)
+noncomputable def fanGoodEdges {q : ℕ} (i₀ : Fin q) : Finset (FanEdge q) := by
+  classical
+  exact Finset.univ.filter (fun e => match e with | .right i => i = i₀ | _ => True)
 
-def fanBadEdges {q : ℕ} (i₀ : Fin q) : Finset (FanEdge q) :=
-  Finset.univ.filter (fun e => match e with | .left i => i = i₀ | _ => True)
+noncomputable def fanBadEdges {q : ℕ} (i₀ : Fin q) : Finset (FanEdge q) := by
+  classical
+  exact Finset.univ.filter (fun e => match e with | .left i => i = i₀ | _ => True)
 
 def fanAllowed {q : ℕ} : FanVertex q → Set Bool
   | .zero _ => {false}
@@ -53,26 +58,26 @@ def fanBadColor {q : ℕ} : FanVertex q → Bool
 def fanPairPath {q : ℕ} (i : Fin q) : Walk (fan q) (.zero i) (.one i) :=
   .cons (.zero i) (Or.inr ⟨rfl, rfl⟩)
     (.cons (.right i) (Or.inl ⟨rfl, rfl⟩)
-      (.cons (.one i) (Or.inl ⟨rfl, rfl⟩) (.nil (.one i))))
+      (.cons (.one i) (Or.inl ⟨rfl, rfl⟩) (.nil (FanVertex.one i))))
 
 def fanGoodRootPath {q : ℕ} (i₀ : Fin q) : ∀ v, Walk (fan q) v .left
-  | .left => .nil .left
-  | .middle i => .cons (.left i) (Or.inr ⟨rfl, rfl⟩) (.nil .left)
+  | .left => .nil (FanVertex.left : FanVertex q)
+  | .middle i => .cons (.left i) (Or.inr ⟨rfl, rfl⟩) (.nil (FanVertex.left : FanVertex q))
   | .zero i => .cons (.zero i) (Or.inr ⟨rfl, rfl⟩)
-      (.cons (.left i) (Or.inr ⟨rfl, rfl⟩) (.nil .left))
+      (.cons (.left i) (Or.inr ⟨rfl, rfl⟩) (.nil (FanVertex.left : FanVertex q)))
   | .right => .cons (.right i₀) (Or.inr ⟨rfl, rfl⟩)
-      (.cons (.left i₀) (Or.inr ⟨rfl, rfl⟩) (.nil .left))
+      (.cons (.left i₀) (Or.inr ⟨rfl, rfl⟩) (.nil (FanVertex.left : FanVertex q)))
   | .one i => .cons (.one i) (Or.inr ⟨rfl, rfl⟩)
       (.cons (.right i₀) (Or.inr ⟨rfl, rfl⟩)
-        (.cons (.left i₀) (Or.inr ⟨rfl, rfl⟩) (.nil .left)))
+        (.cons (.left i₀) (Or.inr ⟨rfl, rfl⟩) (.nil (FanVertex.left : FanVertex q))))
 
 def fanBadRootPath {q : ℕ} (i₀ : Fin q) : ∀ v, Walk (fan q) v .right
-  | .right => .nil .right
-  | .middle i => .cons (.right i) (Or.inl ⟨rfl, rfl⟩) (.nil .right)
+  | .right => .nil (FanVertex.right : FanVertex q)
+  | .middle i => .cons (.right i) (Or.inl ⟨rfl, rfl⟩) (.nil (FanVertex.right : FanVertex q))
   | .zero i => .cons (.zero i) (Or.inr ⟨rfl, rfl⟩)
-      (.cons (.right i) (Or.inl ⟨rfl, rfl⟩) (.nil .right))
-  | .one i => .cons (.one i) (Or.inr ⟨rfl, rfl⟩) (.nil .right)
+      (.cons (.right i) (Or.inl ⟨rfl, rfl⟩) (.nil (FanVertex.right : FanVertex q)))
+  | .one i => .cons (.one i) (Or.inr ⟨rfl, rfl⟩) (.nil (FanVertex.right : FanVertex q))
   | .left => .cons (.left i₀) (Or.inl ⟨rfl, rfl⟩)
-      (.cons (.right i₀) (Or.inl ⟨rfl, rfl⟩) (.nil .right))
+      (.cons (.right i₀) (Or.inl ⟨rfl, rfl⟩) (.nil (FanVertex.right : FanVertex q)))
 
 end BlockParsimony

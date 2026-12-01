@@ -1,4 +1,5 @@
 import BlockParsimony.Minima
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 namespace BlockParsimony
 

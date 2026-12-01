@@ -23,12 +23,14 @@ theorem score_positive_of_walk (N : Incidence V E) (S : Finset E) (x : V → C)
 theorem fan_good_spans {q : ℕ} (i₀ : Fin q) : Spans (fan q) (fanGoodEdges i₀) := by
   apply spans_of_root_walks .left (fanGoodRootPath i₀)
   intro v
-  cases v <;> simp [fanGoodRootPath, Walk.edges, fanGoodEdges]
+  cases v <;> simp [fanGoodRootPath, Walk.edges, fanGoodEdges,
+    Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_filter]
 
 theorem fan_bad_spans {q : ℕ} (i₀ : Fin q) : Spans (fan q) (fanBadEdges i₀) := by
   apply spans_of_root_walks .right (fanBadRootPath i₀)
   intro v
-  cases v <;> simp [fanBadRootPath, Walk.edges, fanBadEdges]
+  cases v <;> simp [fanBadRootPath, Walk.edges, fanBadEdges,
+    Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_filter]
 
 theorem fan_good_feasible (q : ℕ) : ∀ v : FanVertex q, fanGoodColor v ∈ fanAllowed v := by
   intro v
@@ -43,7 +45,9 @@ theorem fan_good_score {q : ℕ} (i₀ : Fin q) :
     score (fan q) (fanGoodEdges i₀) fanGoodColor = 1 := by
   have heq : changes (fan q) (fanGoodEdges i₀) fanGoodColor = {FanEdge.right i₀} := by
     ext e
-    cases e <;> simp [changes, fanGoodEdges, fan, fanGoodColor]
+    simp only [changes, fanGoodEdges, Finset.mem_filter, Finset.mem_univ,
+      true_and, Finset.mem_singleton]
+    cases e <;> simp [fan, fanGoodColor]
   simp [score, heq]
 
 /-- The bad spanning graph has an explicit q-change extension. -/
@@ -52,7 +56,8 @@ theorem fan_bad_score {q : ℕ} (i₀ : Fin q) :
   have heq : changes (fan q) (fanBadEdges i₀) fanBadColor =
       (Finset.univ : Finset (Fin q)).image FanEdge.one := by
     ext e
-    cases e <;> simp [changes, fanBadEdges, fan, fanBadColor]
+    simp only [changes, fanBadEdges, Finset.mem_filter, Finset.mem_univ, true_and]
+    cases e <;> simp [fan, fanBadColor, Finset.mem_image]
   unfold score
   rw [heq, Finset.card_image_of_injective]
   · exact Fintype.card_fin q
@@ -76,7 +81,9 @@ theorem fan_bad_lower {q : ℕ} (i₀ : Fin q) (x : Colorings (fanAllowed (q := 
       1 ≤ localScore (fan q) (fanBadEdges i₀) fanIndex i x.val := by
     intro i
     apply score_positive_of_walk (fan q) _ x.val (fanPairPath i)
-    · simp [fanPairPath, Walk.edges, piece, fanBadEdges, fanIndex]
+    · simp only [fanPairPath, Walk.edges, Finset.insert_subset_iff, Finset.empty_subset,
+        piece, fanBadEdges, Finset.mem_filter, Finset.mem_univ, true_and]
+      simp [fanIndex]
     · have hz : x.val (.zero i) = false := by simpa [fanAllowed] using x.property (.zero i)
       have ho : x.val (.one i) = true := by simpa [fanAllowed] using x.property (.one i)
       simp [hz, ho]

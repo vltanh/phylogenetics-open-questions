@@ -158,7 +158,7 @@ theorem zero_piece_transfer (hspan : Spans N S)
     (hzero : localScore N S label b x = 0) : localScore N T label b x = 0 := by
   classical
   apply Finset.card_eq_zero.mpr
-  apply Finset.eq_empty_iff_forall_not_mem.mpr
+  apply Finset.eq_empty_of_forall_notMem
   intro e he
   obtain ⟨heT, hchange⟩ := Finset.mem_filter.mp he
   obtain ⟨_, hb⟩ := Finset.mem_filter.mp heT
