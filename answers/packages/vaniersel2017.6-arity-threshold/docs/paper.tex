@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{amsmath,amssymb,amsthm,geometry,hyperref,booktabs}
+\geometry{margin=1in}\newtheorem{theorem}{Theorem}\newcommand{\res}{\mathbin{|}}
+\title{The arity threshold for transferring level-one subnet displays}
+\author{Formal Phylogenetics research draft}\date{December 1, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Van Iersel, Moulton, de Swart and Wu proved that compatible level-one binets have a common level-one display. We show that the analogue for trinets fails on four taxa and two observations. Among 432 ordered pairs of binary level-one trinets on fixed overlapping triples that agree on their common binet, nine have minimum display level zero, 417 have minimum level one and six have minimum level two. We characterize the six exceptions and exhibit a two-reticulation witness for each. For every $k\ge3$, two level-one $k$-nets on $k+1$ taxa suffice to obstruct transfer.
+\end{abstract}
+\section{Arity and level}
+A rooted binary network is a finite simple acyclic digraph with root of degrees $(0,2)$, labelled leaves of degrees $(1,0)$, and interior vertices of types $(1,2)$ and $(2,1)$. The last type consists of reticulations. The level is the largest reticulation count of a biconnected component of the underlying graph. For $Y$ of size at least two, retain all paths from its lowest stable ancestor to its leaves and repeatedly suppress indegree-one/outdegree-one vertices and collapse parallel arcs. The lowest stable ancestor is the last common vertex on every root path to every leaf of $Y$. The result $N\res Y$ is compared up to leaf-labelled digraph isomorphism. We require $N\res X=N$ on the full leaf set $X$ (recoverability). Display of a collection requires equality of the restrictions for the specified subsets. Section~2 of \cite{vi} gives these conventions.
+
+For pairs, Theorem~3 of \cite{vi} says that binary level-one observations displayed by some binary network can always be displayed by a binary level-one network. Section~8 asks if this theorem extends to triples and what further information $k$-nets carry. Huber et al.\ \cite[Thm.~4]{h} proved NP-completeness for level-one trinet display; that theorem alone does not supply a pair of negative instances with a common higher-level witness. PR~599 counts 426 level-one realizable pairs among 432 with agreeing binets \cite{pr}. We use its enumerator and establish the form and common minimum level of all six exceptions.
+
+\section{The six exceptions}
+Fix ordered observations on $\{a,c,d\}$ and $\{b,c,d\}$. Write $U_z,V_z,W_z$ for three level-one trinets on $\{z,c,d\}$. Each consists of a gall, with two internally disjoint paths from its source to its reticulation and $z$ below the reticulation. In $U_z$, the first path has successive side leaves $c,d$, from source to reticulation, and the other has none. In $V_z$ the order is $d,c$. In $W_z$ the paths have one side leaf each. On deleting $z$, all three give the same tree binet on $c,d$.
+\begin{theorem}\label{classify}
+Every pair of binary level-one trinets on these two triples with agreeing common binet has a binary display of level at most two. Its minimum level is two precisely for $(I_a,J_b)$ with $I,J\in\{U,V,W\}$ and $I\ne J$. The remaining pairs have minimum level zero if both trinets are trees and one otherwise.
+\end{theorem}
+\begin{proof}
+We first give the exhaustive finite calculation for the lower level. In a binary level-one graph the root has either two outgoing cut arcs or it is the source of the root gall. In the former case take an unordered pair of child networks. In the latter case one child network hangs from the reticulation and the two sides carry ordered lists of child networks read downwards. Side exchange is the sole symmetry after fixing the bottom and the unordered sides. At least one side has a child since the network is simple. All these children have distinct nonempty label sets partitioning the labels, and are recursively level one. This is the root specification in Bouvel et al.\ \cite[Sec.~5.1]{bgm}. It applies here because every gall contains at least one side attachment and a bottom attachment. The reverse constructions are a fork and a gall joined by bridges. The root split or the unique root gall recovers the factors. Thus sorting the two fork children and sorting the two side lists gives one term per network.
+
+Here is pseudocode for the complete finite calculation; $\operatorname{Net}(\{x\})=\{x\}$. Each part in an ordered partition is nonempty; the empty set has one empty ordered partition.
+\begin{quote}\ttfamily\small
+For $\operatorname{Net}(S)$ with $|S|>1$, start an empty set.\\
+For every nonempty proper subset $D$ of $S$ and $b$ in $\operatorname{Net}(D)$:\\
+\hspace*{1em}Insert fork($b,t$) for $t$ in $\operatorname{Net}(S-D)$.\\
+\hspace*{1em}For each ordered partition of $S-D$ choose one network per part.\\
+\hspace*{2em}Split the resulting list at every gap, including the ends.\\
+\hspace*{2em}Insert gall($b$, prefix, suffix).\\
+Return the set of resulting terms.
+\end{quote}
+Restriction erases unwanted leaves. For an ordinary fork with one surviving child keep that child. For a gall erase empty side entries. If only the bottom remains, return it. If the bottom disappears, each surviving side becomes its ordinary rooted caterpillar of child terms and the two resulting sides meet in a fork, suppressing empty or single branches. Otherwise retain the gall. These rules follow directly by path pruning and suppression; when the remaining labels lie in one attached piece its recovered root supplies the required lowest stable ancestor instead. Hence restriction of the terms gives induced subnets.
+
+Generate the three classes of terms on $acd,bcd,abcd$. Compare the pair of restrictions of each four-leaf term with the cartesian product of the first two classes, first discarding pairs with different $cd$ restrictions. The complete tabulation is
+\[
+\begin{array}{lr}
+\text{terms on a fixed triple / on four labels} &36\;/\;723\\
+\text{pairs with matching }cd &432\\
+\text{pairs in the four-leaf image, including tree pairs} &426\\
+\text{tree pairs in the image} &9\\
+\text{pairs outside the image} &(U,V),(V,U),(U,W),(W,U),(V,W),(W,V).
+\end{array}
+\]
+The names in the last row use $a$ in the first trinet and $b$ in the second. The executable compares sets of canonical terms, so the last row tests their identities as well as their cardinalities. Only the nine pairs of trees can be displayed by a tree; each is present among the restrictions of four-leaf trees.
+
+For the upper bound it suffices to give two adjacency lists. Reverse the names of $c,d$ or interchange $a,b$ to generate all six exceptions. Each graph has root 8, reticulations 2 and 9, and the following outgoing neighbors at its nonleaves:
+\[
+\begin{array}{c|rrrrrrr|l}
+ &8&7&6&4&10&2&9&\text{leaves at }0,1,3,5\\\hline
+G_1&9,7&2,6&10,4&2,3&9,5&1&0&a,b,d,c\\
+G_2&9,7&4,6&2,5&10,3&9,2&1&0&a,b,c,d .
+\end{array}
+\]
+The ordering $8,7,6,4,10,9,2,5,3,1,0$ respects all arcs in both graphs. The degree conditions hold, and no vertex below 8 lies on every path to all four leaves (the path through 9 to $a$ and one through 7 to $b$ have no common descendant vertex). For $G_1$, pruning to $acd$ retains a gall with bottom $a$ and consecutive side exits $d,c$; pruning to $bcd$ retains a gall with bottom $b$ and successive $c,d$. For $G_2$, pruning to $acd$ gives bottom $a$ and side exits $d,c$; on $bcd$ the exits $c,d$ lie on distinct sides above $b$. These are $(V,U)$ and $(V,W)$. Each graph has only two reticulations and the restrictions excluded level one. This proves the classification.
+\end{proof}
+\section{Sharp transfer threshold}
+\begin{theorem}\label{arity}
+For every $k\ge3$ there is a binary recoverable network on $k+1$ taxa of level two with two induced level-one $k$-nets that have no common binary level-one display.
+\end{theorem}
+\begin{proof}
+In $G_1$ replace $c$ by an ordinary rooted binary tree $C$ on $k-2$ fresh leaves. For $k=3$ use a singleton. The replacement joins at a bridge and preserves the two reticulations in their original block. Take the two restrictions omitting $a$ and $b$, respectively. These stick the same tree in place of $c$ in the corresponding trinets, and both are level one. Suppose a common level-one display existed. Keep $a,b,d$ and one leaf of $C$. In a level-one network restriction to nested sets composes, by the fork/gall erasure rules above: deleting the bottom changes the two paths into caterpillars and later pruning still removes precisely the same side factors. Equivalently one can apply Observation~1 of \cite{h} to the induced trinets in the two $k$-nets, using the same erasure rules for their display inside the putative network. We would obtain a level-one display of $(V_a,U_b)$, contrary to Theorem~\ref{classify}. This uses the smallest possible number of taxa for two distinct $k$-subsets. Adding the remaining observed level-one restrictions of the input network cannot restore compatibility.
+\end{proof}
+In particular, individually level-one observations can certify a need for a joint block of higher level as soon as their arity reaches three. The known information hierarchy across full decks is a separate fact. For every $n\ge3$, Huber et al.\ \cite[Thm.~2]{parity} give distinct recoverable binary networks on $n$ leaves that agree on every proper subset. Taking $n=k+1$ gives a full $(k+1)$-net distinction invisible in all $k$-nets. Van Iersel and Moulton \cite[Thm.~1]{ca} identify cut-arc leaf sets from complete trinets in recoverable binary networks. Neither published result asserts the transfer theorem in question. The more general request to describe all additional properties of arbitrary networks visible at arity $k$ remains open.
+\section*{Checks}
+The finite proof uses the reference enumerator of PR~599. The two new graph witnesses were also checked by root-path enumeration, lowest stable ancestors and explicit repeated suppression, independently of term restriction. Both routines retain taxon labels. The accompanying Lean draft gives the class theorem and arbitrary-$k$ obstruction with explicit open proofs. The TeX was compiled; Lean and Comparator were deferred. OpenAI Codex developed the argument and artifacts under the catalogue maintainer's direction.
+\begin{thebibliography}{10}
+\bibitem{vi} L. van Iersel, V. Moulton, E. de Swart, T. Wu. Binets: Fundamental building blocks for phylogenetic networks. \href{https://doi.org/10.1007/s11538-017-0275-4}{Bull. Math. Biol. 79 (2017)}, Secs.~2, 4, 8.
+\bibitem{h} K. T. Huber, L. van Iersel, V. Moulton, C. Scornavacca, T. Wu. Reconstructing phylogenetic level-1 networks from nondense binet and trinet sets. \href{https://doi.org/10.1007/s00453-015-0069-8}{Algorithmica 77 (2017)}.
+\bibitem{bgm} M. Bouvel, P. Gambette, M. Mansouri. Counting phylogenetic networks of level 1 and 2. \href{https://doi.org/10.1007/s00285-020-01543-5}{J. Math. Biol. (2020)}.
+\bibitem{pr} Formal Phylogenetics. Trinet compatibility on bounded-treewidth supports. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/599}{PR 599}, executable finite counts.
+\bibitem{parity} K. T. Huber, V. Moulton, M. Steel, T. Wu. How much information is needed to infer reticulate evolutionary histories? \href{https://doi.org/10.1093/sysbio/syu076}{Syst. Biol. 64 (2015)}, 102--111.
+\bibitem{ca} L. van Iersel, V. Moulton. Trinets encode tree-child and level-2 phylogenetic networks. \href{https://arxiv.org/abs/1210.0362}{J. Math. Biol. (2014)}.
+\end{thebibliography}
+\end{document}
