@@ -1,0 +1,1 @@
+The 2019 Dagstuhl working group of Laurent Bulteau, Mark Jones, Rolf Niedermeier and Till Tantau posed the insertion-only and full-edit questions and anticipated a supersequence algorithm. Their CPM 2022 paper proves the deletion-only counterpart. The present manuscript supplies the single-insertion search and infeasible-subfamily bound. Full citations appear in the paper.
