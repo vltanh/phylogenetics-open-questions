@@ -4,7 +4,9 @@ Ongoing research on theoretical questions from the [Formal Phylogenetics catalog
 
 ## Repository statistics
 
-The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 12:44 p.m. Central.
+The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 1:20 p.m. Central.
+
+PR figures cover the 654-PR snapshot, with PR #581’s verified merge and label correction applied afterward.
 
 ### Our theoretical results on `main`
 
@@ -13,12 +15,12 @@ The table counts our theoretical questions once each: complete claims listed in 
 | Catalogue status | Questions | With references in `works` |
 | --- | ---: | ---: |
 | Solved | 39 | 35 |
-| Claimed | 270 | 30 |
+| Claimed | 271 | 30 |
 | Partial | 211 | 51 |
 | Open | 0 | 0 |
-| **Total** | **520** | **116** |
+| **Total** | **521** | **116** |
 
-These complete claims cover 232 open problems and 77 further-work questions posed across 222 source papers. Of the 309 questions with complete claims, 42 are linked to indexed PRs carrying both `Claimed` and `Literature`. 28 of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
+These complete claims cover 233 open problems and 77 further-work questions posed across 223 source papers. Of the 310 questions with complete claims, 42 are linked to indexed PRs carrying both `Claimed` and `Literature`. 28 of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
 
 Across our drafts on `main`, **211 distinct theoretical questions are marked `Partial`** in the catalogue. The draft list records 211 under `Advances` and 0 under `Settles`, as shown above.
 
@@ -28,20 +30,20 @@ A complete theorem can advance a compound question without answering every compo
 
 | Draft review | Packages |
 | --- | ---: |
-| Verified | 302 |
+| Verified | 303 |
 | Partial | 10 |
 | Source-reviewed (uncompiled) | 2 |
 | Draft (uncompiled) | 2 |
 | Draft | 1 |
-| **Total** | **317** |
+| **Total** | **318** |
 
 | Latest recorded Lean check | Lake projects |
 | --- | ---: |
-| Passed build and target axiom audit | 283 |
+| Passed build and target axiom audit | 284 |
 | Passed build | 38 |
 | Compilation failed | 0 |
 | Timed out | 0 |
-| **Total** | **321** |
+| **Total** | **322** |
 
 The draft table counts packages that list at least one theoretical question in `Settles`. The Lean table counts projects belonging to those packages. One question may have several packages. [Draft list](drafts.tsv) · [Lean build inventory](research/pull-requests/lean-build-audit.tsv)
 
@@ -51,12 +53,12 @@ The table counts PRs opened by the repository owner that address theoretical que
 
 | Label | Open | Merged | Closed without merge | Total on GitHub | Current revision indexed on `main` |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **All `Claimed` PRs** | **39** | **209** | **7** | **255** | **255** |
-| Also `Literature` | 17 | 47 | 3 | 67 | 67 |
+| **All `Claimed` PRs** | **52** | **210** | **7** | **269** | **269** |
+| Also `Literature` | 18 | 47 | 3 | 68 | 68 |
 | Also `Partial` | 1 | 0 | 0 | 1 | 1 |
 | Also `Duplicated` | 0 | 4 | 7 | 11 | 11 |
 
-All 39 open claimed PRs have their current revisions indexed on `main`. A PR can address more than one question. [Claimed PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3AClaimed) · [PR index on `main`](research/pull-requests/pull-requests.tsv)
+All 52 open claimed PRs have their current revisions indexed on `main`. A PR can address more than one question. [Claimed PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3AClaimed) · [PR index on `main`](research/pull-requests/pull-requests.tsv)
 
 PR #31 is a mixed package: its verified historical Waterman answer is `Literature`, its own extensions are `Claimed`, and its remaining partial questions keep the PR open.
 
