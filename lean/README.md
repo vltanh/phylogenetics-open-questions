@@ -1,0 +1,5 @@
+# Rooted subtree transfer and root-marker visibility
+
+This standalone Lake project accompanies the Formal Phylogenetics note on question `hein1996.1`. The draft has seven targets, six unfinished implementation proofs, and seven intentional Challenge placeholders. See the [source definitions](TransferRatio/Defs.lean), [draft proofs](TransferRatio/Results.lean) and [Palomar metadata](palomar/TransferRatio/formalization.yaml). The root-marker characterization is proved in the manuscript. The published quadratic, factor-two approximation is due to Olver et al., using the Bordewich–Semple distance identity. The mathematical references are in the metadata. The-Anh Vu-Le directed the research. OpenAI Codex performed the source comparison, developed the companion test, and drafted the code. This package has received no independent assessment.
+
+The deferred checks from this directory are `lake build`, `lake env lean scripts/Audit.lean` and, in a Comparator-equipped environment, `lake env lake comparator --config=palomar/TransferRatio/comparator.json`. Draft proof holes currently prevent verification.
