@@ -114,14 +114,14 @@ theorem five_equations_iff (c : K) (F : Spectrum K) (h : InChart c F) :
     have hR : ∀ j, rowMinor c F 0 j = 0 := by
       intro j
       fin_cases j
-      · simp [rowMinor]
+      · dsimp [rowMinor]; ring
       · simpa [residuals] using hq 0
       · simpa [residuals] using hq 1
       · simpa [residuals] using hq 4
     have hC : ∀ j, colMinor c F 0 j = 0 := by
       intro j
       fin_cases j
-      · simp [colMinor]
+      · dsimp [colMinor]; ring
       · simpa [residuals] using hq 2
       · simpa [residuals] using hq 3
       · have heq : (c * rowA F 0) * colMinor c F 0 3 = 0 := by

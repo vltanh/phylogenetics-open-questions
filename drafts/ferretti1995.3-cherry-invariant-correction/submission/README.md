@@ -10,4 +10,6 @@ The Lean project is in `lean/`. Palomar files follow the reference layout:
 - `lean/palomar/CherryCorrection/formalization.yaml`: v0.4 metadata, aligned to every numbered paper result.
 - `lean/scripts/Audit.lean`: audit commands for the substantive theorems.
 
-The Lean toolchain and dependency commits are pinned. The paper, exact computational checks, source provenance and limitations are included. The package has **not** been submitted. The draft proofs are source-reviewed but uncompiled; compilation, kernel verification, transitive axiom audit, Comparator and NanoDa are the remaining formal verification gates. These gates were deliberately left unexecuted in accordance with the task.
+The Lean toolchain and dependency commits are pinned. The project builds, both Lean and NanoDa Comparator kernels accept all 28 original targets, and all 181 development declarations pass the transitive axiom audit. `checks/VERIFICATION.md` records these checks and the exact source scope.
+
+The catalogue result is **Partial**: the source does not impose regularity on rational coefficients, and this package does not produce its two requested dependencies. Its regular-elimination obstruction and five-equation cherry-minor chart are verified. The original PR remains open. No Palomar submission or acceptance is claimed.

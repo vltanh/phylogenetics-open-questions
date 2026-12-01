@@ -4,7 +4,7 @@
 
 The question is `ferretti1995.3`, tagged algebraic/theoretical and open in the catalogue at base commit `0960bcc`. The supplied inventory covered 113 remote branches and their question directories. It contained no earlier draft directory for this question. The current repository and branch inventory were checked before developing the correction. This supports the narrower statement “no prior repository attempt found,” not a universal priority claim.
 
-The closely related `ferretti1995.2` concerns Kimura two-parameter relations; the catalogue already records substantial later ideal-theoretic work. It was not selected. The chosen question dates to 1995, has four explicit polynomials that permit direct audit, and can be answered in the original authors' intended direction by deciding whether the proposed equation elimination is valid.
+The closely related `ferretti1995.2` concerns Kimura two-parameter relations; the catalogue already records substantial later ideal-theoretic work. It was not selected. The chosen question dates to 1995, has four explicit polynomials that permit direct audit, and permits an exact study of whether regular equation elimination is valid. The regularity restriction is an additional condition, so this study is partial progress on the literal catalogue request.
 
 ## Sources actually inspected
 
@@ -18,7 +18,7 @@ Targeted literature searches, including the queries `"Ferretti" "Sankoff" "invar
 
 The topology is the balanced rooted quartet `((A,B),(C,D))`, with six edge matrices `[[1−a,a],[ca,1−ca]]`, a fixed original parameter `c>1`, edge range `0<a<1/(2c)`, and arbitrary root distribution. Rows and columns of the spectrum index the two cherries in binary lexicographic order. The Lean `sourceQuadratics` definition transcribes all four printed polynomials literally; `source_quadratics_eq` proves equality with the four stated minors.
 
-The source's anticipated dependencies have rational frequency-dependent coefficients. Ordinary algebraic independence alone would not refute their existence: Koszul syzygies and rational identities always exist. The relevant obstruction is regular elimination at model points. The final argument proves coefficient vanishing there, both in ambient space and modulo normalization. This interpretation is made explicit throughout the paper.
+The source's anticipated dependencies have rational frequency-dependent coefficients. Ordinary algebraic independence alone would not refute their existence: Koszul syzygies and rational identities always exist. The relevant obstruction is regular elimination at model points. The final argument proves coefficient vanishing there, both in ambient space and modulo normalization. The source does not state that regularity restriction. Thus this interpretation studies a narrower problem; proving its obstruction does not refute the existence of the unrestricted rational identities literally requested on p. 156. Those two requested identities are not supplied here, and the catalogue status is Partial. The original PR should remain open.
 
 ## Established and abandoned routes
 
@@ -34,4 +34,4 @@ The witness construction was strengthened from isolated rational examples to a s
 - We do not deny rational identities with poles or coefficients vanishing on the model.
 - We do not present the completion formula as a statistical estimator or as guaranteeing nonnegative completions for arbitrary input.
 - The signed normalized section is not claimed to be a stochastic section.
-- Formal elaboration and kernel verification remain unexecuted, as requested. The supplied Lean source contains complete proof drafts and no assumed mathematical bridge.
+- The source-literal task of finding the two further rational-coefficient dependencies remains unanswered. The package does not identify a regularity assumption in the source and does not claim a full resolution from its regular-minimality theorem.

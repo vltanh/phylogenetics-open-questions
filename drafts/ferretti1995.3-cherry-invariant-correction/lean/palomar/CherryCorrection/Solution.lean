@@ -1,6 +1,6 @@
 import CherryCorrection.Main
 
-/-! Complete source-reviewed draft solutions; uncompiled. -/
+/-! Solutions checked against the independent Challenge targets. -/
 
 namespace CherryCorrectionChallenge
 
