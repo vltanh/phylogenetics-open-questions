@@ -14,7 +14,7 @@ Calling `align(strings)` in `checks/align.py` builds guaranteed Carrillo–Lipma
 
 ## Lean and Palomar
 
-Eight local solution declarations compiled on Lean/Mathlib v4.36.0. The axiom audit passed for 64 declarations. The challenge contains the intentional benchmark holes. External-kernel comparison is pending.
+Eight local solution declarations compiled on Lean/Mathlib v4.36.0. The axiom audit passed for 64 declarations. The challenge contains the intentional benchmark holes. Comparator accepts all eight targets under con-ron, NanoDa and Lean. Every original Lean file and configuration is unchanged.
 
 | Paper | Lean targets |
 | --- | --- |
@@ -24,3 +24,5 @@ Eight local solution declarations compiled on Lean/Mathlib v4.36.0. The axiom au
 | Theorem 4, prefix count and diagonal family | `prefix_bound`, `diagonal_moves` |
 
 The code proves the path sets agree, and proves the combinatorial prefix bound used in the runtime analysis. The paper supplies the implementation-level cost accounting. Run `lake build` and `lake env lean scripts/Audit.lean` in `lean/`. [Challenge](lean/palomar/ProjectionMoves/Challenge.lean), [solution](lean/palomar/ProjectionMoves/Solution.lean), [registry metadata](lean/palomar/ProjectionMoves/formalization.yaml).
+
+[Source review and exact scope](docs/VERIFICATION.md) · [Review packet](SUBMISSION.md) · [Checked standalone archive](submission.zip).
