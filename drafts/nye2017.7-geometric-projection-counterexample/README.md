@@ -2,7 +2,7 @@
 
 **Question:** `nye2017.7`, Algorithm 3 of [Nye, Tang, Weyenberg and Yoshida (2017)](https://doi.org/10.1093/biomet/asx047).
 
-**Partial result.** The proposed greedy geodesic update can converge from an entire interval of permitted perimeter starts to the wrong projection, with arbitrarily large error. This settles universal correctness negatively. Whether every run converges as a sequence remains open.
+**Partial result.** The proposed greedy geodesic update can converge from an entire interval of permitted perimeter starts to the wrong projection, with arbitrarily large error. This settles universal correctness negatively. Whether every run converges as a sequence remains open, so the original question stays **Partial** and its PR remains open.
 
 For every real `R ≥ 2`, work in the three-page Euclidean open book. Let
 
@@ -21,11 +21,11 @@ The witness belongs to the precise mean locus, using weights `(0, 1/2, 1/2)`. Th
 - `lean/ProjectionFailure/Defs.lean`: distances, geodesics, mean locus and the exact Algorithm 3 selection/schedule.
 - `lean/ProjectionFailure/Main.lean`: checked proofs for the coordinate model.
 - `lean/palomar/ProjectionFailure/`: standalone Challenge with byte-for-byte copied definitions and only Mathlib imports, matching Solution, formalization metadata and Comparator configuration.
-- `lean/scripts/Audit.lean`: axiom reports to run after compilation.
+- `lean/scripts/Audit.lean`: original target axiom reports; `lean/scripts/FullAudit.lean`: enforcing audit of every library/Solution declaration, including private/generated helpers.
 - `checks/verify.py`: exact rational checks of geodesics, spine crossings, strict candidate selection, trajectories, mean witnesses and challenge alignment.
 - `checks/alignment.json`, `checks/verification.json`, `checks/REVIEW.md`: claim correspondence and actual checks performed.
 
-All **15 Lean targets** passed the pinned build, axiom audit, and local Comparator. The local run used the default Lean kernel with NanoDa disabled. The shipped configuration enables NanoDa. The library and Solution audits report only `propext`, `Quot.sound`, and `Classical.choice`. The Challenge contains 15 intentional theorem holes.
+All **15 unchanged Lean targets** pass the pinned build, exact-target axiom audit and Comparator using both NanoDa and Lean default kernels. The enforcing full audit checks 108 library/Solution declarations, including private/generated helpers, and allows only `propext`, `Quot.sound` and `Classical.choice`. All 30 original theorem/lemma signatures and mathematical definitions are preserved. The Challenge contains 15 intentional theorem holes. [Measured verification](checks/kernel-verification.json), [standalone package](SUBMISSION.md).
 
 ## Reproduce
 
@@ -39,12 +39,11 @@ Build with Lean `v4.37.0-rc1` and the Mathlib revision in `lean/lake-manifest.js
 
 ```sh
 cd lean
-lake exe cache get
 lake build
-lake env lean -j1 scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
 ```
 
-Run `lake comparator --config=palomar/ProjectionFailure/comparator.json` from `lean/` in an environment with NanoDa installed.
+Run `lake env lake comparator --config=palomar/ProjectionFailure/comparator.json` from `lean/` in an environment with the configured NanoDa kernel available. Static metadata/source checks: `python3 checks/audit.py` with PyYAML/jsonschema. Verify the standalone bundle with `python3 checks/build_submission.py --check`.
 
 Rebuild the paper with a standard TeX installation:
 
