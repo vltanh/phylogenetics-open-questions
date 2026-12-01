@@ -21,12 +21,15 @@ even on positive-optimum instances, unless P equals NP.
 \section{The local comparison}
 Hein constructs the set of strings between two sequence sets
 \cite[eqs.~2--4]{H} and asks for simultaneous comparison of more than
-two graphs \cite[p.~644]{H}. In his introductory unit metric, insertions,
+two graphs \cite[p.~644]{H}. His introductory model on p.~628 assigns unit cost to single-letter indels
+ and substitutions. In this unit metric, insertions,
 deletions and substitutions of unequal symbols cost one. For $k\ge1$
 nonempty finite DAG languages $L_1,\ldots,L_k$ over $\Sigma$, define
 \[
  S(z)=\sum_{i=1}^k\min_{x\in L_i}\ed(z,x).
 \]
+This paper addresses that introductory unit model; affine-gap extensions
+and global progressive-tree optimization are outside its scope.
 For $k=2$, its optimum is the minimum endpoint distance and its minimizers
 are precisely the between strings. For general $k$ this is the local
 star with one shared center. The result concerns the optimum of this
@@ -154,6 +157,27 @@ unsatisfiable instances give optimum at least $r+1$; a polynomial-time
 $\rho$-approximation would decide 3-SAT. A proposed center can be scored
 in polynomial time by ordinary sequence-to-DAG edit alignment.
 \end{proof}
+
+\section*{Verification and formal scope}
+All twelve original targets pass the pinned Lean 4.36.0 build and exact
+axiom audit. The exhaustive library/Solution audit checks 177 declarations
+including private and generated helpers, with only the standard logical
+axioms. Comparator accepts the unchanged targets using con-ron, NanoDa
+and Lean's default kernel. All original Lean sources, 27 theorem/lemma
+signatures and the Comparator configuration are unchanged.
+
+The formal core proves block/path equivalence and attained cost, strict
+rank progress and all-stay exclusion, clause acceptance, exact violation
+costs, all minimizing assignments and the positive padding identity. The
+finite shortest-path output construction, its state and operation counts,
+epsilon normalization and the two-input metric interpretation are paper
+arguments. Classical hardness and approximation consequences use the
+stated computational reductions and known 3-SAT hardness; their complexity
+models are not formalized in Lean. The executable DAG procedure is checked
+against an independent edit oracle on 84 full-language cases and 155
+Max-SAT cases; its general refinement to Lean is not proved. These
+unpublished contributions remain claimed. Published minimax consensus
+and zero-score clause-automaton feasibility are credited separately.
 
 \begin{thebibliography}{9}
 \bibitem{H} J. Hein. Unified approach to alignment and phylogenies.

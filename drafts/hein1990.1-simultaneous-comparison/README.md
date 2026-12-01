@@ -4,7 +4,7 @@
 
 The graph has at most the product of the input vertex counts. Computing it takes polynomial time for fixed k. If k is supplied as input, even binary deterministic width-two graphs of equal depth can encode the exact number of false clauses of every Boolean assignment. The zero-cost feasibility case has prior automata-intersection reductions. Preserving positive assignment costs rules out every fixed multiplicative approximation on positive optima unless P equals NP.
 
-[Paper PDF](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Literature and credits](docs/CREDITS.md)
+[Paper PDF](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Literature and credits](docs/CREDITS.md) · [Source and verification report](docs/VERIFICATION.md) · [Standalone checks](SUBMISSION.md)
 
 ## Implementation
 
@@ -14,7 +14,7 @@ Run `python3 checks/verify.py`. The tests compare both the entire output languag
 
 ## Lean and Palomar
 
-The twelve local solution declarations compiled with Lean and Mathlib v4.36.0. The axiom audit passed for 177 declarations. The benchmark's intentional holes occur in the challenge. Independent external-kernel comparison is pending.
+All twelve unchanged solution targets pass the pinned Lean 4.36.0 build, exact-target axiom audit and Comparator using con-ron, NanoDa and Lean default kernels. The exhaustive audit checks 177 declarations including private/generated helpers and permits only `propext`, `Classical.choice` and `Quot.sound`. The twelve intentional benchmark holes occur only in Challenge. All original Lean files, 27 theorem/lemma signatures and Comparator configuration are preserved.
 
 | Paper | Lean declarations |
 | --- | --- |
@@ -23,4 +23,6 @@ The twelve local solution declarations compiled with Lean and Mathlib v4.36.0. T
 | Theorem 3, exact assignment cost and all minimizing centers | `clause_graph`, `clause_distance`, `score_assignment`, `wrong_length`, `optimum_iff`, `zero_iff` |
 | Theorem 4, positive-optimum gap | `positive_gap` |
 
-The constructive cost identity and minimizer correspondence are the formal reduction. The paper gives the graph sizes, shortest-path complexity and the consequences for polynomial-time decision and approximation using standard 3-SAT hardness. Run `lake build` and `lake env lean scripts/Audit.lean` in `lean/`. [Challenge](lean/palomar/StarGraphs/Challenge.lean), [solution](lean/palomar/StarGraphs/Solution.lean), [registry metadata](lean/palomar/StarGraphs/formalization.yaml).
+The constructive cost identity and minimizer correspondence are the formal reduction. The finite shortest-path output construction, its implementation refinement, operation counts, epsilon normalization and the k=2 between-string interpretation have manuscript proofs; the formal targets establish the block/path equivalence and optimal-loop exclusion on which that construction rests. The paper gives the graph sizes, shortest-path complexity and the consequences for polynomial-time decision and approximation using standard 3-SAT hardness. Run `lake build` and `lake env lean scripts/Audit.lean` in `lean/`. [Challenge](lean/palomar/StarGraphs/Challenge.lean), [solution](lean/palomar/StarGraphs/Solution.lean), [registry metadata](lean/palomar/StarGraphs/formalization.yaml).
+
+The source introduces unit costs on p.628 before its p.644 proposal. Affine gap costs and global progressive-tree optimization are outside this package. Published binary singleton hardness, minimax regular-language consensus and clause-automata zero-score feasibility are credited background. The additive local result and positive-gap extension remain our **Claimed** contribution; the bounded literature search found no complete published answer for these exact statements.
