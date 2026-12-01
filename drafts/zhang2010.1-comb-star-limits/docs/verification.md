@@ -7,15 +7,13 @@
 - The package's separate exact checker enumerated 60 contracted cases and 340 complete internal/leaf Markov histories. It also checked 3,906 finite correlation lists, 5,704 extremal comparisons and 10 resolution comparisons. All calculations used `fractions.Fraction`; outputs are in `checks/verification-results.json`.
 - The explicit finite Fitch table is connected to the mass convolution by `merge_pushforward`; symmetric edge transition and path multiplication are used to derive `comb_two_step` and `comb_factorization`. The latter is not a premise.
 - Proof-source review fixed multiplication of the geometric induction identity, explicit positive-factor cancellation in equality cases, consistent power normalization in the coordinate bound, and the distinction between actual leaf count and the Lean recursion index.
-- All definitions are copied exactly into Challenge and Solution. Solution replays all source proofs under the independent namespace because separately declared inductive types cannot be identified by a mere namespace change. The static replay checker audits 22 target signatures and 63 theorem drafts.
+- All definitions are copied exactly into Challenge and Solution. Solution replays the source proofs under the independent namespace with its own `FitchState` type. The static replay checker audits 22 target signatures and 63 theorem bodies.
 - `formalization.yaml` validated against the official v0.4 schema (`formalization.yaml` repository release schema).
-- The paper was compiled twice; there were no undefined references or overfull boxes. All five pages were rendered to PNG for review.
+- The rebuilt PDF was rendered and visually inspected. The TeX log contains no unresolved references or overfull boxes.
 
-## Explicitly not completed
+## Pinned Lean verification
 
-No Lean compilation, kernel axiom audit, Comparator or NanoDa execution occurred. This is the user's requested uncompiled proof-draft workflow. Static absence of admitted proofs does not prove elaboration or kernel acceptance; syntax/API/tactic issues may remain. Standard axioms in the metadata are the expected allowance, not an executed dependency audit.
-
-No human line-by-line review, exhaustive novelty certification, Palomar submission or acceptance is claimed.
+The November 30, 2026 build passed with pinned Lean and Mathlib. Comparator accepted the 22 targets in the Lean default and NanoDa kernels. The audit of all 126 library and Solution declarations found only `propext`, `Classical.choice`, and `Quot.sound`. The proof library and Solution contain zero admitted proofs. Independent human review and external submission remain pending.
 
 ## Paper/Lean agreement
 

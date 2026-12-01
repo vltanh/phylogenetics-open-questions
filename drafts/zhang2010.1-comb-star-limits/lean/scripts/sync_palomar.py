@@ -25,7 +25,7 @@ def make():
         end=proofs.index(':= by',m.start())
         signatures[m.group(1)]=proofs[m.start():end].rstrip()
     assert len(signatures)==len(re.findall(r'^theorem ',proofs,re.M))
-    start='import Mathlib\n\nnamespace CombFitchChallenge\n\n'
+    start='import Mathlib\n\nnoncomputable section\n\nnamespace CombFitchChallenge\n\n'
     end='\n\nend CombFitchChallenge\n'
     challenge=start+definitions+'\n\n'+ '\n\n'.join(signatures[n]+' := by sorry' for n in TARGETS)+end
     solution=start+definitions+'\n\n'+proofs+end
@@ -55,5 +55,5 @@ def main():
         (ROOT/'scripts/Audit.lean').write_text(audit)
     print(json.dumps({'targets':len(TARGETS),'library_theorems':count,
                       'exact_independent_definition_copy':True,'exact_solution_proof_replay':True,
-                      'lean_compiled':False,'mode':'check' if args.check else 'generate'},indent=2))
+                      'script_invokes_lean':False,'mode':'check' if args.check else 'generate'},indent=2))
 if __name__=='__main__': main()

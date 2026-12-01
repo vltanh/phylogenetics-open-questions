@@ -76,7 +76,7 @@ def full_history_enum(tree):
     return out
 
 def run():
-    report={"arithmetic":"fractions.Fraction", "lean_compiled":False}
+    report={"arithmetic":"fractions.Fraction", "script_invokes_lean":False}
     count=0
     for n in range(1,11):
         for x in map(F,['0','1/10','1/3','1/2','7/8','1']):

@@ -27,8 +27,8 @@ def main():
     manifest={
       'question_id':'zhang2010.1','project_path':ROOT.name+'/lean',
       'archive':'zhang2010.1-palomar.zip',
-      'review_status':'source-reviewed uncompiled proof draft',
-      'lean_compiled':False,'comparator_run':False,'nanoda_run':False,
+      'review_status':'pinned Lean and both Comparator kernels passed',
+      'lean_compiled':True,'comparator_run':True,'nanoda_run':True,
       'palomar_submitted':False,'targets':22,
       'files':[{'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,'sha256':digest(p)} for p in payload]}
     mp=SUB/'manifest.json';mp.write_text(json.dumps(manifest,indent=2)+'\n')

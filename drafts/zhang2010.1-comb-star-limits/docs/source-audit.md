@@ -12,7 +12,7 @@ Reviewed 29 November 2026.
 
 ## Existing results credited
 
-The source already gives the two-state set-probability recurrences, the exact general-comb two-step recurrence, and a parity-dependent product expansion. The closed contracted-comb expression is their explicit geometric specialization; this work does not label the recurrence or generic dynamic programming as new. The source's star-like paragraph leaves leaf number and the order/joint nature of the limiting parameters implicit. The draft supplies exact errors, the precise two-scale criterion, sharp timing equality cases and a complete temporal-comb saturation characterization.
+The source already gives the two-state set-probability recurrences, the exact general-comb two-step recurrence, and a parity-dependent product expansion. The closed contracted-comb expression is their explicit geometric specialization; this work does not label the recurrence or generic dynamic programming as new. The source's star-like paragraph leaves leaf number and the order/joint nature of the limiting parameters implicit. This work supplies exact errors, the precise two-scale criterion, sharp timing equality cases and a complete temporal-comb saturation characterization.
 
 ## Novelty screening
 
@@ -28,6 +28,6 @@ Repository base: `0960bcc7ac47dc7e28b8be676aaefecac5665507`. The main catalogue 
 - Arbitrary-tree convergence (`zhang2010.2`) is outside this result and remains open here.
 - Zero total correlation supports a continuous normalized gain, but division by zero is never used for an actual ratio.
 
-## Next work
+## Pinned verification
 
-Run the supplied pinned Lean build and Comparator/NanoDa checks; resolve any elaboration errors. Obtain independent human mathematical review and a broader priority search before publication. No additional mathematical lemma is left assumed in the finite comb factorization or epsilon saturation proof.
+The pinned Lean build, axiom audit, and both Comparator kernels passed. The finite comb factorization and epsilon saturation proof use only standard Lean axioms. See the [verification record](verification.md). Independent human review and exhaustive priority review remain pending.

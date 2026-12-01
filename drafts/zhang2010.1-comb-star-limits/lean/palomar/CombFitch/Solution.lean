@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace CombFitchChallenge
 
 open scoped BigOperators
@@ -128,9 +130,9 @@ def balancedFourLaw (x : ℝ) : Law :=
 open FitchState
 open scoped BigOperators
 
-theorem pathProduct_exp (λ : ℝ) (t : ℕ → ℝ) (n : ℕ) :
-    pathProduct (fun j => Real.exp (-λ * t j)) n =
-      Real.exp (-λ * ∑ j ∈ Finset.range n, t j) := by
+theorem pathProduct_exp («λ» : ℝ) (t : ℕ → ℝ) (n : ℕ) :
+    pathProduct (fun j => Real.exp (-«λ» * t j)) n =
+      Real.exp (-«λ» * ∑ j ∈ Finset.range n, t j) := by
   induction n with
   | zero => simp [pathProduct]
   | succ n ih =>
@@ -176,15 +178,17 @@ theorem accuracy_bias (p : Law) (hp : total p = 1) :
 
 theorem collapsed_total (x : ℝ) (n : ℕ) : total (collapsedLaw x n) = 1 := by
   induction n with
-  | zero => simp [collapsedLaw, total, leafLaw]
-  | succ n ih => rw [collapsedLaw, merge_total, ih]; simp [total, leafLaw]
+  | zero => simp [collapsedLaw, total, leafLaw] <;> ring
+  | succ n ih =>
+      rw [collapsedLaw, merge_total, ih]
+      simp [total, leafLaw] <;> ring
 
 theorem comb_total (a : ℕ → ℝ) (n : ℕ) : total (combLaw a n) = 1 := by
   induction n with
   | zero => simp [combLaw, pureYes, total]
   | succ n ih =>
       rw [combLaw, merge_total, edge_total, ih]
-      simp [total, leafLaw]
+      simp [total, leafLaw] <;> ring
 
 theorem comb_bias_step (a : ℕ → ℝ) (n : ℕ) :
     bias (combLaw a (n + 1)) =
@@ -211,7 +215,7 @@ theorem comb_two_step (a : ℕ → ℝ) (n : ℕ) :
 theorem comb_factorization (a : ℕ → ℝ) (n : ℕ) :
     bias (combLaw a n) = pathProduct a n * gain (selected a n) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases n with
       | zero => simp [combLaw, pureYes, bias, pathProduct, selected, gain]
       | succ n =>
@@ -240,7 +244,7 @@ theorem collapsed_two_step (x : ℝ) (n : ℕ) :
 theorem collapsed_geometric (x : ℝ) (n : ℕ) :
     bias (collapsedLaw x n) = x * geometric (factor x) (n / 2) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases n with
       | zero => simp [collapsedLaw, bias, leafLaw, geometric]; ring
       | succ n =>
@@ -255,7 +259,7 @@ theorem collapsed_geometric (x : ℝ) (n : ℕ) :
 theorem geometric_mul (q : ℝ) (m : ℕ) :
     (1 - q) * geometric q m = 1 - q ^ (m + 1) := by
   induction m with
-  | zero => simp [geometric]; ring
+  | zero => simp [geometric]
   | succ m ih =>
       calc
         (1 - q) * geometric q (m + 1) =
@@ -354,7 +358,7 @@ theorem defect_step (x : ℝ) (xs : List ℝ) :
 
 theorem selected_length (a : ℕ → ℝ) (n : ℕ) : (selected a n).length = n / 2 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases n with
       | zero => simp [selected]
       | succ n =>
@@ -378,7 +382,7 @@ theorem pathProduct_bounds (a : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i ∧ a i ≤ 
 theorem selected_valid (a : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i ∧ a i ≤ 1) (n : ℕ) :
     Valid (selected a n) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases n with
       | zero => exact valid_nil
       | succ n =>
@@ -412,7 +416,7 @@ theorem prefix_tail (xs : List ℝ) (j m : ℕ) :
     prefixEnergy xs.tail j m = prefixEnergy xs (j + 1) m := by
   induction m generalizing j with
   | zero => rfl
-  | succ m ih => simp only [prefixEnergy, coord_tail, ih]; congr 1
+  | succ m ih => simp only [prefixEnergy, coord_tail, ih]
 
 theorem valid_tail (xs : List ℝ) (h : Valid xs) : Valid xs.tail := by
   cases xs with
@@ -570,7 +574,10 @@ theorem gain_maximum_iff (xs : List ℝ) (x : ℝ) (h : Valid xs)
         have hte : gain xs = gain (List.replicate xs.length x) := by
           rcases mul_eq_zero.mp hp with hp | hp <;> linarith
         have htall := hi.mp hte
-        simp [hue, htall]
+        intro v hv
+        rcases List.mem_cons.mp hv with hv | hv
+        · exact hv.trans hue
+        · exact htall v hv
       · intro hall
         have hue : u = x := hall u (by simp)
         have htall : ∀ v ∈ xs, v = x := by intro v hv; exact hall v (by simp [hv])
@@ -648,7 +655,7 @@ theorem tendsZero_add {f g : ℕ → ℝ} (hf : TendsZero f) (hg : TendsZero g) 
   intro n hn
   have hfn := h₁ n (le_trans (le_max_left _ _) hn)
   have hgn := h₂ n (le_trans (le_max_right _ _) hn)
-  have ht := abs_add (f n) (g n)
+  have ht := abs_add_le (f n) (g n)
   linarith
 
 theorem tendsZero_scale {f : ℕ → ℝ} (hf : TendsZero f) (c : ℝ) :
@@ -701,7 +708,7 @@ theorem prefix_tendsZero (s : ℕ → List ℝ)
   | zero => exact tendsZero_zero
   | succ m ih =>
       have hp := tendsZero_add (hs j) (tendsZero_scale (ih (j + 1)) (1 / 4))
-      simpa only [prefixEnergy, div_eq_mul_inv, one_div, mul_comm] using hp
+      simpa only [prefixEnergy, div_eq_mul_inv, one_div, mul_comm, one_mul, mul_one] using hp
 
 /-- Complete saturation criterion, valid for arbitrary finite correlation rows.
 Missing entries are one, so this single condition also forces row lengths to grow. -/
@@ -741,9 +748,11 @@ theorem saturation_forces_growth (s : ℕ → List ℝ) (hv : ∀ n, Valid (s n)
       obtain ⟨N, hN⟩ := (saturation_iff s hv).mp hs j (1 / 2) (by norm_num)
       refine ⟨N, ?_⟩
       intro n hn
+      change j + 1 ≤ (s n).length
       by_contra hnot
       have hlen : (s n).length ≤ j := by omega
       have hh := hN n hn
+      change |coord (s n) j ^ 2| < 1 / 2 at hh
       rw [coord_missing (s n) j hlen] at hh
       norm_num at hh
 

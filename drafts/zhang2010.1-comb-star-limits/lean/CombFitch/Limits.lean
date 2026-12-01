@@ -25,7 +25,7 @@ theorem tendsZero_add {f g : ℕ → ℝ} (hf : TendsZero f) (hg : TendsZero g) 
   intro n hn
   have hfn := h₁ n (le_trans (le_max_left _ _) hn)
   have hgn := h₂ n (le_trans (le_max_right _ _) hn)
-  have ht := abs_add (f n) (g n)
+  have ht := abs_add_le (f n) (g n)
   linarith
 
 theorem tendsZero_scale {f : ℕ → ℝ} (hf : TendsZero f) (c : ℝ) :
@@ -78,7 +78,7 @@ theorem prefix_tendsZero (s : ℕ → List ℝ)
   | zero => exact tendsZero_zero
   | succ m ih =>
       have hp := tendsZero_add (hs j) (tendsZero_scale (ih (j + 1)) (1 / 4))
-      simpa only [prefixEnergy, div_eq_mul_inv, one_div, mul_comm] using hp
+      simpa only [prefixEnergy, div_eq_mul_inv, one_div, mul_comm, one_mul, mul_one] using hp
 
 /-- Complete saturation criterion, valid for arbitrary finite correlation rows.
 Missing entries are one, so this single condition also forces row lengths to grow. -/
@@ -118,9 +118,11 @@ theorem saturation_forces_growth (s : ℕ → List ℝ) (hv : ∀ n, Valid (s n)
       obtain ⟨N, hN⟩ := (saturation_iff s hv).mp hs j (1 / 2) (by norm_num)
       refine ⟨N, ?_⟩
       intro n hn
+      change j + 1 ≤ (s n).length
       by_contra hnot
       have hlen : (s n).length ≤ j := by omega
       have hh := hN n hn
+      change |coord (s n) j ^ 2| < 1 / 2 at hh
       rw [coord_missing (s n) j hlen] at hh
       norm_num at hh
 

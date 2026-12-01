@@ -4,9 +4,9 @@ namespace CombFitch
 open FitchState
 open scoped BigOperators
 
-theorem pathProduct_exp (λ : ℝ) (t : ℕ → ℝ) (n : ℕ) :
-    pathProduct (fun j => Real.exp (-λ * t j)) n =
-      Real.exp (-λ * ∑ j ∈ Finset.range n, t j) := by
+theorem pathProduct_exp («λ» : ℝ) (t : ℕ → ℝ) (n : ℕ) :
+    pathProduct (fun j => Real.exp (-«λ» * t j)) n =
+      Real.exp (-«λ» * ∑ j ∈ Finset.range n, t j) := by
   induction n with
   | zero => simp [pathProduct]
   | succ n ih =>
@@ -52,15 +52,17 @@ theorem accuracy_bias (p : Law) (hp : total p = 1) :
 
 theorem collapsed_total (x : ℝ) (n : ℕ) : total (collapsedLaw x n) = 1 := by
   induction n with
-  | zero => simp [collapsedLaw, total, leafLaw]
-  | succ n ih => rw [collapsedLaw, merge_total, ih]; simp [total, leafLaw]
+  | zero => simp [collapsedLaw, total, leafLaw] <;> ring
+  | succ n ih =>
+      rw [collapsedLaw, merge_total, ih]
+      simp [total, leafLaw] <;> ring
 
 theorem comb_total (a : ℕ → ℝ) (n : ℕ) : total (combLaw a n) = 1 := by
   induction n with
   | zero => simp [combLaw, pureYes, total]
   | succ n ih =>
       rw [combLaw, merge_total, edge_total, ih]
-      simp [total, leafLaw]
+      simp [total, leafLaw] <;> ring
 
 theorem comb_bias_step (a : ℕ → ℝ) (n : ℕ) :
     bias (combLaw a (n + 1)) =
@@ -87,7 +89,7 @@ theorem comb_two_step (a : ℕ → ℝ) (n : ℕ) :
 theorem comb_factorization (a : ℕ → ℝ) (n : ℕ) :
     bias (combLaw a n) = pathProduct a n * gain (selected a n) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases n with
       | zero => simp [combLaw, pureYes, bias, pathProduct, selected, gain]
       | succ n =>
@@ -116,7 +118,7 @@ theorem collapsed_two_step (x : ℝ) (n : ℕ) :
 theorem collapsed_geometric (x : ℝ) (n : ℕ) :
     bias (collapsedLaw x n) = x * geometric (factor x) (n / 2) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases n with
       | zero => simp [collapsedLaw, bias, leafLaw, geometric]; ring
       | succ n =>
@@ -131,7 +133,7 @@ theorem collapsed_geometric (x : ℝ) (n : ℕ) :
 theorem geometric_mul (q : ℝ) (m : ℕ) :
     (1 - q) * geometric q m = 1 - q ^ (m + 1) := by
   induction m with
-  | zero => simp [geometric]; ring
+  | zero => simp [geometric]
   | succ m ih =>
       calc
         (1 - q) * geometric q (m + 1) =

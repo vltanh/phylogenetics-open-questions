@@ -45,7 +45,7 @@ theorem defect_step (x : ℝ) (xs : List ℝ) :
 
 theorem selected_length (a : ℕ → ℝ) (n : ℕ) : (selected a n).length = n / 2 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases n with
       | zero => simp [selected]
       | succ n =>
@@ -69,7 +69,7 @@ theorem pathProduct_bounds (a : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i ∧ a i ≤ 
 theorem selected_valid (a : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i ∧ a i ≤ 1) (n : ℕ) :
     Valid (selected a n) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases n with
       | zero => exact valid_nil
       | succ n =>
@@ -103,7 +103,7 @@ theorem prefix_tail (xs : List ℝ) (j m : ℕ) :
     prefixEnergy xs.tail j m = prefixEnergy xs (j + 1) m := by
   induction m generalizing j with
   | zero => rfl
-  | succ m ih => simp only [prefixEnergy, coord_tail, ih]; congr 1
+  | succ m ih => simp only [prefixEnergy, coord_tail, ih]
 
 theorem valid_tail (xs : List ℝ) (h : Valid xs) : Valid xs.tail := by
   cases xs with
@@ -261,7 +261,10 @@ theorem gain_maximum_iff (xs : List ℝ) (x : ℝ) (h : Valid xs)
         have hte : gain xs = gain (List.replicate xs.length x) := by
           rcases mul_eq_zero.mp hp with hp | hp <;> linarith
         have htall := hi.mp hte
-        simp [hue, htall]
+        intro v hv
+        rcases List.mem_cons.mp hv with hv | hv
+        · exact hv.trans hue
+        · exact htall v hv
       · intro hall
         have hue : u = x := hall u (by simp)
         have htall : ∀ v ∈ xs, v = x := by intro v hv; exact hall v (by simp [hv])

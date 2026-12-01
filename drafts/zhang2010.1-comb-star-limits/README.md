@@ -2,7 +2,7 @@
 
 **Question:** `zhang2010.1`, Zhang, Shen, Yang and Li (2010), Section 5, p. 1773.
 
-**Status:** proposed precise resolution for the original binary-comb contraction model, with a broader characterization of temporal combs. Lean proofs are source-reviewed drafts and have **not been compiled**.
+The original binary-comb contraction question has an exact finite answer and a joint-limit criterion. The pinned Lean build and all 22 Comparator targets passed with the Lean and NanoDa kernels.
 
 ## Result
 
@@ -12,7 +12,7 @@ For an `N`-leaf comb retaining its binary resolution while its internal evolutio
 A_N(x)=\frac12+\frac{2x}{3+x^2}\left(1-\left(\frac{1-x^2}{4}\right)^k\right).
 \]
 
-The source's proposed coefficient `4/3` requires **both leaf number and height to tend to infinity**. At a fixed leaf number the coefficient is `(4/3)(1-4^(-k))`. The finite error is exactly
+The source's proposed coefficient `4/3` for the bias `2A_N − 1` requires **both leaf number and height to tend to infinity**. At a fixed leaf number the coefficient is `(4/3)(1-4^(-k))`. The finite error is exactly
 
 \[
 \left(\frac12+\frac{2x}{3}\right)-A_N(x)
@@ -30,7 +30,7 @@ The general comb recurrence, its expanded product formula, and a `4/3` upper bou
 
 - [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex): five pages with proofs and a theorem-to-Lean table.
 - [Lean source](lean/CombFitch/Main.lean): literal Fitch-state convolution, symmetric edge transitions, finite formulas, sharp bounds, and a full epsilon proof of the limit criterion.
-- [Independent Challenge](lean/palomar/CombFitch/Challenge.lean) and [Solution](lean/palomar/CombFitch/Solution.lean): **22 targets**, with **63** library theorem drafts replayed in the independent namespace.
+- [Independent Challenge](lean/palomar/CombFitch/Challenge.lean) and [Solution](lean/palomar/CombFitch/Solution.lean): **22 targets**, with **63** library theorems replayed in the independent namespace.
 - [Comparator configuration](lean/palomar/CombFitch/comparator.json), [v0.4 metadata](lean/palomar/CombFitch/formalization.yaml), pinned Lean/Mathlib and audit commands.
 - [Exact independent checks](checks/verify.py), [results](checks/verification-results.json), [verification report](docs/verification.md), and [submission manifest](submission/manifest.json).
 - [Palomar submission archive](submission/zhang2010.1-palomar.zip), containing this self-contained question directory.
@@ -46,8 +46,9 @@ The general comb recurrence, its expanded product formula, and a `4/3` upper bou
 | Actual-star and balanced-resolution differences | 10 comparisons |
 | Independent copied definitions, target signatures and exact proof replay | Pass |
 | Metadata against official v0.4 schema | Pass |
+| Pinned Lean build, axiom audit and both Comparator kernels | All 22 targets passed |
 
-**Not run:** Lean compilation, kernel axiom inspection, Comparator or NanoDa. The code has no proof holes or new axiom declarations in the library or Solution; the Challenge's 22 holes are intentional. Source review and exact finite checks do not establish successful elaboration. No Palomar submission or acceptance, and no independent human review, is claimed.
+The proof library and Solution have zero admitted proofs. The Challenge contains 22 deliberate placeholders. See the [verification record](docs/verification.md) for scope and dependencies.
 
 ## Reproduction
 
@@ -59,13 +60,13 @@ python checks/build_package.py
 
 To regenerate the paper, run `pdflatex -interaction=nonstopmode -halt-on-error paper.tex` twice in `docs/`. Regenerate the Challenge/Solution with `python lean/scripts/sync_palomar.py` after changing library sources. The independent `FitchState` inductive type prevents silently identifying two differently declared types: Solution therefore replays every proof in the copied namespace.
 
-Commands supplied for a later formal validation run, **not executed here**:
+To repeat the pinned Lean verification after installing the dependencies:
 
 ```sh
 cd lean
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake env lake comparator --config=palomar/CombFitch/comparator.json
 ```
 

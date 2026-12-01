@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace CombFitchChallenge
 
 open scoped BigOperators
@@ -125,9 +127,9 @@ def starThreeLaw (x : ℝ) (s : FitchState) : ℝ :=
 def balancedFourLaw (x : ℝ) : Law :=
   merge (merge (leafLaw x) (leafLaw x)) (merge (leafLaw x) (leafLaw x))
 
-theorem pathProduct_exp (λ : ℝ) (t : ℕ → ℝ) (n : ℕ) :
-    pathProduct (fun j => Real.exp (-λ * t j)) n =
-      Real.exp (-λ * ∑ j ∈ Finset.range n, t j) := by sorry
+theorem pathProduct_exp («λ» : ℝ) (t : ℕ → ℝ) (n : ℕ) :
+    pathProduct (fun j => Real.exp (-«λ» * t j)) n =
+      Real.exp (-«λ» * ∑ j ∈ Finset.range n, t j) := by sorry
 
 theorem merge_pushforward (p q : Law) (s : FitchState) :
     merge p q s = pushforward p q s := by sorry

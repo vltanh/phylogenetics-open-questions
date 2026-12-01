@@ -5,6 +5,8 @@ Finite symmetric two-state laws and the literal Fitch intersection/union rule.
 `yes` means the true ancestral state; `tie` means the two-element Fitch set.
 All main definitions are duplicated verbatim in the independent Challenge.
 -/
+noncomputable section
+
 namespace CombFitch
 
 open scoped BigOperators
