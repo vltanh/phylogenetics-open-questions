@@ -1,4 +1,8 @@
-import QuintetAmalgamation.Defs
+module
+
+public import QuintetAmalgamation.Defs
+
+@[expose] public section
 
 /-!
 Actual finite binary trees and deletion/suppression pruning.  `empty` is a
@@ -138,14 +142,15 @@ theorem fork_left_mem_splits {l r : Tree α} (h : (Tree.fork l r).Good) :
   have hb : a ∈ l.leaves := by rw [he]; exact Finset.mem_union_right _ ha
   exact Finset.disjoint_left.mp hd hb ha
 
-/-- A finite, explicit enumeration, used only to certify the five-leaf lemma. -/
-def allTrees : ℕ → Finset α → Finset (Tree α)
-  | 0, _ => ∅
+/-- Ordered representatives for the certificate. A multiset avoids testing
+tree equality to deduplicate intermediate products. -/
+def allTrees : ℕ → Finset α → Multiset (Tree α)
+  | 0, _ => 0
   | fuel + 1, A =>
-      if A.card = 1 then A.image Tree.leaf
-      else (splits A).biUnion fun B =>
-        ((allTrees fuel B).product (allTrees fuel (A \ B))).image
-          (fun p => Tree.fork p.1 p.2)
+      if A.card = 1 then A.val.map Tree.leaf
+      else (splits A).val.bind fun B =>
+        (allTrees fuel B).bind fun l =>
+          (allTrees fuel (A \ B)).map (Tree.fork l)
 
 /-- The enumeration covers actual reduced, distinct-label trees, not assumed shapes. -/
 theorem allTrees_complete (fuel : ℕ) (t : Tree α) (hg : t.Good)
@@ -169,9 +174,9 @@ theorem allTrees_complete (fuel : ℕ) (t : Tree α) (hg : t.Good)
             simp only [Tree.size]
             omega
           rw [allTrees, if_neg hc]
-          refine Finset.mem_biUnion.mpr ⟨l.leaves, fork_left_mem_splits hg, ?_⟩
-          refine Finset.mem_image.mpr ⟨(l, r), ?_, rfl⟩
-          refine Finset.mem_product.mpr ⟨ih l hl hnl hsl, ?_⟩
+          refine Multiset.mem_bind.mpr ⟨l.leaves, fork_left_mem_splits hg, ?_⟩
+          refine Multiset.mem_bind.mpr ⟨l, ih l hl hnl hsl, ?_⟩
+          refine Multiset.mem_map.mpr ⟨r, ?_, rfl⟩
           rw [Tree.leaves_fork_sdiff_left hg]
           exact ih r hr hnr hsr
 

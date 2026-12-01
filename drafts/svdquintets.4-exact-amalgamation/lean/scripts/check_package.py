@@ -112,7 +112,7 @@ def main():
     print("PASS: 17 exact source/Challenge/Solution signatures; four numbered paper claims mapped")
     print("PASS: standalone minimal definitions; no proof holes outside Challenge; pinned dependencies")
     print("PASS: enforcing Audit covers all library modules and submission targets")
-    print("SOURCE CHECK ONLY: Lean elaboration, finite kernel reductions, Audit, and Comparator were not executed")
+    print("SOURCE CHECK ONLY: this command checks source alignment and dependencies")
 
 
 if __name__ == "__main__":

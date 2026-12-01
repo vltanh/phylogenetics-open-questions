@@ -1,4 +1,10 @@
-import QuintetAmalgamation.Tree
+module
+
+public import QuintetAmalgamation.Tree
+
+@[expose] public section
+
+open scoped NNReal
 
 /-!
 The canonical quintet is `(01, 2, 34)`. Its display predicate uses the two
@@ -17,16 +23,23 @@ theorem centerPattern_comm (B C D : Finset Five) :
 
 theorem centerHit_comm (B C D : Finset Five) : centerHit B C D = centerHit C B D := by
   unfold centerHit
-  rw [centerPattern_comm]
+  by_cases h : centerPattern B C D
+  · rw [ite_eq_left h, ite_eq_left ((centerPattern_comm B C D).mp h)]
+  · have h' := fun hp => h ((centerPattern_comm B C D).mpr hp)
+    rw [ite_eq_right h, ite_eq_right h']
+
+private theorem empty_ne_leftPair : (∅ : Finset Five) ≠ leftPair := by decide
+private theorem empty_ne_middle : (∅ : Finset Five) ≠ middle := by decide
+private theorem empty_ne_rightPair : (∅ : Finset Five) ≠ rightPair := by decide
 
 @[simp] theorem centerHit_empty_left (C D : Finset Five) : centerHit ∅ C D = 0 := by
-  simp [centerHit, centerPattern, leftPair, middle, rightPair]
+  simp [centerHit, centerPattern, empty_ne_leftPair, empty_ne_middle, empty_ne_rightPair]
 
 @[simp] theorem centerHit_empty_right (B D : Finset Five) : centerHit B ∅ D = 0 := by
-  simp [centerHit, centerPattern, leftPair, middle, rightPair]
+  simp [centerHit, centerPattern, empty_ne_leftPair, empty_ne_middle, empty_ne_rightPair]
 
 @[simp] theorem centerHit_empty_outside (B C : Finset Five) : centerHit B C ∅ = 0 := by
-  simp [centerHit, centerPattern, leftPair, middle, rightPair]
+  simp [centerHit, centerPattern, empty_ne_leftPair, empty_ne_middle, empty_ne_rightPair]
 
 def centers : Tree Five → ℕ
   | .empty => 0
@@ -39,15 +52,30 @@ theorem centers_join (l r : Tree Five) :
       centerHit l.leaves r.leaves (Finset.univ \ (l.leaves ∪ r.leaves)) := by
   cases l <;> cases r <;> simp [Tree.join, centers, Tree.leaves]
 
-/-- This is a kernel-reduction proof term, not `native_decide` or an external
-oracle. The enumeration has 1,680 ordered representatives (105 unordered rooted
-trees, or 15 unrooted quintets). No Lean execution is claimed in this draft. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+section FiniteCertificate
+
+set_option maxRecDepth 12000
+set_option maxHeartbeats 1800000
+
+/-- The root split partitions the five-leaf certification. Each test filters
+out the representatives satisfying the identity and checks that none remain. -/
+private theorem finite_five_root (B : Finset Five)
+    (hB : B ∈ splits (Finset.univ : Finset Five)) :
+    ((allTrees 4 B).bind fun l =>
+      (allTrees 4 (Finset.univ \ B)).map (Tree.fork l)).filter
+        (fun t => centers t ≠ if Displays t then 1 else 0) = 0 := by
+  fin_cases hB <;> decide +kernel
+
 theorem finite_five_identity :
     ∀ t ∈ allTrees 5 (Finset.univ : Finset Five),
       centers t = if Displays t then 1 else 0 := by
-  decide +kernel
+  intro t ht
+  have hcard : (Finset.univ : Finset Five).card ≠ 1 := by decide
+  rw [allTrees, ite_eq_right hcard] at ht
+  obtain ⟨B, hB, ht⟩ := Multiset.mem_bind.mp ht
+  exact not_not.mp (Multiset.filter_eq_nil.mp (finite_five_root B hB) t ht)
+
+end FiniteCertificate
 
 @[simp] theorem selectedLeaves_empty (pick : α → Option Five) :
     selectedLeaves pick Tree.empty = ∅ := rfl
@@ -71,14 +99,20 @@ theorem pruning_preserves_centers (pick : α → Option Five) (t : Tree α) :
   | fork l r ihl ihr =>
       simp [selectedCenters, Tree.prune, centers_join, ihl, ihr]
 
+section
+
+-- Reuse the checked enumeration theorem without unfolding the representatives.
+attribute [local irreducible] allTrees
+
 /-- The unrestricted local identity. Exactly five distinct selected leaves are
 required; the full tree may have arbitrarily many other leaves and any root. -/
-theorem quintet_locality (pick : α → Option Five) (t : Tree α)
+theorem quintet_locality (pick : α → Option Five) (t : QuintetAmalgamation.Tree α)
     (hnodup : (t.labels.filterMap pick).Nodup)
     (hfull : selectedLeaves pick t = Finset.univ) :
     selectedCenters pick t = if Displays (Tree.prune pick t) then 1 else 0 := by
   rw [pruning_preserves_centers]
   let u := Tree.prune pick t
+  change centers u = if Displays u then 1 else 0
   have hg : u.Good := Tree.good_prune pick t hnodup
   have hu : u.leaves = Finset.univ := by simpa [u] using hfull
   have hn : u ≠ Tree.empty := by
@@ -89,8 +123,11 @@ theorem quintet_locality (pick : α → Option Five) (t : Tree α)
     rw [← Tree.good_card hg, hu]
     simp
   have hm : u ∈ allTrees 5 (Finset.univ : Finset Five) := by
-    simpa [hu] using allTrees_complete 5 u hg hn hs.le
+    rw [← hu]
+    exact allTrees_complete 5 u hg hn hs.le
   exact finite_five_identity u hm
+
+end
 
 section Weighted
 
@@ -134,7 +171,7 @@ theorem score_eq_weighted_centers (pick : ι → α → Option Five) (w : ι →
 
 /-- Weighted intact-quintet agreement is an additive local tree score. -/
 theorem weighted_quintet_locality (pick : ι → α → Option Five) (w : ι → ℝ≥0)
-    (t : Tree α) (hnodup : ∀ i, (t.labels.filterMap (pick i)).Nodup)
+    (t : QuintetAmalgamation.Tree α) (hnodup : ∀ i, (t.labels.filterMap (pick i)).Nodup)
     (hfull : ∀ i, selectedLeaves (pick i) t = Finset.univ) :
     t.score (quintetWeight pick w) = displayScore pick w t := by
   rw [score_eq_weighted_centers]
@@ -178,14 +215,14 @@ theorem selected_nodup (pick : α → Option Five) (hp : SelectorInjective pick)
 
 /-- Anchored semantics from ordinary tree and input validity hypotheses. -/
 theorem anchored_score_of_valid (pick : ι → α → Option Five) (w : ι → ℝ≥0)
-    (anchor : α) (A : Finset α) (t : Tree α)
+    (anchor : α) (A : Finset α) (t : QuintetAmalgamation.Tree α)
     (ht : t.Good) (hn : t ≠ Tree.empty) (hA : t.leaves = A) (ha : anchor ∉ A)
     (hinj : ∀ i, SelectorInjective (pick i))
     (hfull : ∀ i, selectSet (pick i) ({anchor} ∪ A) = Finset.univ) :
     t.score (quintetWeight pick w) = displayScore pick w (Tree.fork (.leaf anchor) t) := by
   have hg : (Tree.fork (.leaf anchor) t).Good := by
     apply (Tree.good_fork_iff (.leaf anchor) t).mpr
-    refine ⟨Tree.good_leaf anchor, ht, by intro he; cases he, hn, ?_⟩
+    refine ⟨Tree.good_leaf anchor, ht, by simp, hn, ?_⟩
     apply Finset.disjoint_left.mpr
     intro a hab hat
     have he : a = anchor := Finset.mem_singleton.mp hab

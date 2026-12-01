@@ -1,10 +1,10 @@
 # Verification and fidelity record
 
-Status: **Claimed**, source-reviewed draft. Date: 29 November 2026, America/Chicago. No human line-by-line review, Lean compilation, executed kernel certificate, axiom audit, Comparator/NanoDa run, Palomar submission or acceptance is claimed.
+Status **Claimed**. The November 30, 2026 integration review checked all 17 Lean statements with the pinned build, enforcing axiom audit, and sandboxed default-kernel Comparator. No independent human review or external Palomar submission is claimed.
 
 ## Mathematical review
 
-Parallel agents developed actual-tree locality and the constrained recurrence, independently reviewed the finite quartet algebra, and checked source APIs against pinned Mathlib. A separate reviewer checked the recurrence, actual graph semantics, and package dependency closure. Root review checked the objective, index order, counterexample, complexity qualifications, tests and manuscript. These are mathematical and source reviews, not formal execution.
+Parallel agents developed actual-tree locality and the constrained recurrence, independently reviewed the finite quartet algebra, and checked source APIs against pinned Mathlib. A separate reviewer checked the recurrence, actual graph semantics, and package dependency closure. Root review checked the objective, index order, counterexample, complexity qualifications, tests and manuscript. The subsequent build and Comparator results are recorded below.
 
 The four numbered paper claims correspond to these 17 submission targets:
 
@@ -15,7 +15,7 @@ The four numbered paper claims correspond to these 17 submission targets:
 | Theorem 3 | `incidence_semantics`, `representable_iff_balanced`, `transfer_inverse`, `incidence_rank`, `transfer_blockShift`, `exists_nonnegative_shift` |
 | Theorem 4 | `counterexample_nonnegative`, `counterexample_direct_optimum`, `counterexample_expanded_values`, `counterexample_expanded_unique`, `counterexample_no_positive_approximation` |
 
-The implementation proves pruning and suppression on actual ordered rooted trees. Display is defined by the two quintet cherry splits. A proved completeness lemma reduces the five-leaf identity to all 1,680 ordered representatives, and the unrestricted result follows by pruning preservation. This is not a theorem conditional on an unproved center oracle. The finite `decide` proof term is supplied but has not been executed by Lean here.
+The implementation proves pruning and suppression on actual ordered rooted trees. Display is defined by the two quintet cherry splits. A proved completeness lemma reduces the five-leaf identity to all 1,680 ordered representatives, and the unrestricted result follows by pruning preservation. The kernel checks each root split separately. A multiset of ordered representatives avoids deduplicating intermediate trees, and each check filters for counterexamples and proves the resulting multiset empty.
 
 The dynamic program uses `WithBot NNReal`, with bottom meaning infeasibility. Its source proves both feasibility directions, attainment, and comparison against every admissible competitor. The anchored result assumes explicit input validity, injective taxon selection, coverage, anchor exclusion and sufficient recursion fuel. Those are the manuscript's tree/input conventions, not hidden optimum or locality assumptions. The reference implementation uses exact `Fraction` arithmetic and visits each unordered split once; the local-score symmetry is proved in source.
 
@@ -51,15 +51,16 @@ The six-taxon example was run and returned `23/2`. The saved output is reproduci
 
 ## Source and submission checks
 
-`python3 lean/scripts/check_package.py` checks identical shared definition blocks in the standalone Challenge, exact Challenge/Solution target statements, target-list/Comparator/metadata agreement, and absence of unintended proof admissions or extra axioms in implementation sources. The Challenge imports only Mathlib; it has the intended 17 submission holes. The Solution imports the implementation and discharges the same signatures. The checker is a source check and does not establish elaboration.
+`python3 lean/scripts/check_package.py` checks identical shared definition blocks in the standalone Challenge, exact Challenge/Solution target statements, target-list/Comparator/metadata agreement, and absence of unintended proof admissions or extra axioms in implementation sources. The Challenge imports only Mathlib; it has the intended 17 submission holes. The Solution imports the implementation and discharges the same signatures. Both shared definition blocks live in one canonical module so Lean generates
+the same auxiliary constants in the library and Challenge.
 
-Lean is pinned to `v4.37.0-rc1`, with Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` in the manifest. API review used that Mathlib source and Lean core source. The package supplies an enforcing axiom-audit script and Comparator configuration permitting only `propext`, `Quot.sound`, and `Classical.choice`; neither was executed. Ordinary elaboration errors or a failed finite reduction remain possible until an external build runs.
+Lean is pinned to `v4.37.0-rc1`, with Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` in the manifest. API review used that Mathlib source and Lean core source. The pinned Lake build checked the finite certificate in a 12 GiB memory cgroup with one Lean thread. The enforcing audit checked 443 library declarations. That audit and all 17 independent target checks found only the permitted `propext`, `Quot.sound`, and `Classical.choice` axioms. The sandboxed Comparator accepted the separately exported Challenge and Solution using the default Lean kernel, with NanoDa disabled in a temporary configuration.
 
-The v0.4 metadata records every target and the uncompiled status. The submission project path is `svdquintets.4-exact-amalgamation/lean`. Its structure follows the requested `fischer2025-perfect.3-fixing-taxon-extremum` reference.
+The v0.4 metadata records all 17 verified targets. The submission project path is `svdquintets.4-exact-amalgamation/lean`. Its structure follows the requested `fischer2025-perfect.3-fixing-taxon-extremum` reference.
 
 ## Manuscript and corrections
 
-The five-page PDF was rebuilt with pdfLaTeX and all five rendered pages were visually inspected. The final log had no overfull/underfull box warnings or unresolved references. The bibliography uses A. Richards and dates the Vachaspati slides to 8 March 2016.
+The updated PDF was rebuilt with Tectonic and checked for out-of-page text and unresolved references. The bibliography uses A. Richards and dates the Vachaspati slides to 8 March 2016.
 
 Independent review found and corrected: undeclared implicit Lean type variables under `autoImplicit = false`; source simplification/API details; the unrestricted complexity bound's missing `+1` when the input is empty; explicit preprocessing qualifications; and recursive reconstruction that failed on a 1,100-taxon caterpillar. The final matrix source includes the nonnegative-shift assertion so that Theorem 3 has no omitted formal conclusion.
 
@@ -67,4 +68,4 @@ Independent review found and corrected: undeclared implicit Lean type variables 
 
 The paper's deterministic claims are complete as stated. Python execution/parser correctness and operation counts are not formalized. Arithmetic-operation bounds do not include the bit complexity of growing rationals. A restricted family can exclude the unconstrained optimum. The fixed-five-taxon score-image criterion is not claimed to characterize all interacting collections on larger taxon sets. No sequence-level statistical consistency, first-ever quintet assembly, polynomial unrestricted algorithm or optimization-hardness result is claimed.
 
-The prior-work record explicitly credits existing assembly and generic dynamic programming and documents inaccessible source text. Remaining statistical and scaling work is separated from the proven objective and exact characterization.
+The prior-work record explicitly credits existing assembly and generic dynamic programming and records the full-text check of Richards’s original question. Remaining statistical and scaling work is separated from the proven objective and exact characterization.

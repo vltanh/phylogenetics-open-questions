@@ -1,12 +1,12 @@
 # Lean source and Palomar package
 
-**Claimed; source reviewed, not compiled.** The four numbered manuscript results
-have 17 submission targets. `scripts/targets.json` records their exact source
+**Claimed.** The 17 submission targets passed the pinned build, axiom audit,
+and sandboxed default-kernel Comparator. `scripts/targets.json` records their exact source
 modules and paper labels.
 
-- `QuintetAmalgamation/Defs.lean` and `QuartetDefs.lean` contain only the target
-  definitions. The standalone Challenge copies both blocks under their original
-  namespaces and imports only Mathlib.
+- `QuintetAmalgamation/Defs.lean` contains both blocks of target definitions.
+  The standalone Challenge copies both blocks in the same order and imports
+  Mathlib. `QuartetDefs.lean` re-exports the shared definitions.
 - `Tree.lean` proves deletion/suppression facts and finite enumeration completeness;
   `Locality.lean` proves unrestricted, weighted, and anchored quintet locality.
 - `DP.lean` proves feasibility, attainment and exact constrained optimization, with
@@ -24,23 +24,22 @@ python3 lean/scripts/check_package.py
 
 The check compares copied definitions and all target signatures, rejects proof
 holes outside Challenge, verifies source alignment and dependency pins, and
-checks coverage by the enforcing audit. It does not elaborate Lean.
+checks coverage by the enforcing audit.
 
-On a machine with the pinned toolchain, the remaining validation commands are:
+To reproduce the build and axiom audit on the pinned toolchain:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/QuintetAmalgamation/comparator.json
 ```
 
-`Audit.lean` imports every library module with proof visibility and fails on any
-axiom beyond `propext`, `Classical.choice`, and `Quot.sound`. It is supplied but has
-not been executed. The finite five-leaf proof uses `decide +kernel`; no native
-oracle is used, and its kernel reduction has likewise not been executed. The
-independent Python graph and matrix checks are documented in the main README.
+`Audit.lean` imports every library module with proof visibility. Its run found
+only `propext`, `Classical.choice`, and `Quot.sound`. The build checked the finite
+five-leaf proof with `decide +kernel`, one check for each root split. The tracked
+Comparator configuration enables NanoDa. The sandboxed local check used
+a temporary configuration with NanoDa disabled.
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`. No external Palomar submission or
 acceptance is claimed. The library and Solution contain no intentional admissions;

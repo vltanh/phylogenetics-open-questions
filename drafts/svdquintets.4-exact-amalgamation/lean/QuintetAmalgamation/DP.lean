@@ -1,4 +1,10 @@
-import QuintetAmalgamation.Locality
+module
+
+public import QuintetAmalgamation.Locality
+
+@[expose] public section
+
+open scoped NNReal
 
 /-!
 Exact constrained cluster dynamic programming. `⊥` means infeasible and is
@@ -113,12 +119,12 @@ theorem dp_dominates (C : Finset (Finset α)) (W : Finset α → Finset α → �
           apply Finset.le_sup_of_le (fork_left_mem_splits hg)
           rw [Tree.leaves_fork_sdiff_left hg]
           simp only [Tree.score, WithBot.coe_add]
-          exact add_le_add_right (add_le_add (ih l hl hsl) (ih r hr hsr)) _
+          exact add_le_add (add_le_add (ih l hl hsl) (ih r hr hsr)) le_rfl
 
 /-- Exact feasibility, including cluster families with missing subproblems. -/
 theorem dp_feasible_iff (C : Finset (Finset α)) (W : Finset α → Finset α → ℝ≥0)
     (fuel : ℕ) (A : Finset α) (hsize : A.card ≤ fuel) :
-    dp C W fuel A ≠ ⊥ ↔ ∃ t : Tree α, Allowed C t ∧ t.leaves = A := by
+    dp C W fuel A ≠ ⊥ ↔ ∃ t : QuintetAmalgamation.Tree α, Allowed C t ∧ t.leaves = A := by
   constructor
   · intro h
     rcases dp_attained C W fuel A h with ⟨t, ht, hA, hs⟩
@@ -135,9 +141,9 @@ theorem dp_feasible_iff (C : Finset (Finset α)) (W : Finset α → Finset α �
 No maximizer or global optimality hypothesis occurs in this theorem. -/
 theorem dp_optimal (C : Finset (Finset α)) (W : Finset α → Finset α → ℝ≥0)
     (fuel : ℕ) (A : Finset α) (hsize : A.card ≤ fuel) (h : dp C W fuel A ≠ ⊥) :
-    ∃ t : Tree α, Allowed C t ∧ t.leaves = A ∧
+    ∃ t : QuintetAmalgamation.Tree α, Allowed C t ∧ t.leaves = A ∧
       (t.score W : WithBot ℝ≥0) = dp C W fuel A ∧
-      ∀ u : Tree α, Allowed C u → u.leaves = A → u.score W ≤ t.score W := by
+      ∀ u : QuintetAmalgamation.Tree α, Allowed C u → u.leaves = A → u.score W ≤ t.score W := by
   rcases dp_attained C W fuel A h with ⟨t, ht, hA, hscore⟩
   refine ⟨t, ht, hA, hscore, ?_⟩
   intro u hu huA
@@ -156,10 +162,10 @@ theorem anchored_dp_optimal [Fintype ι]
     (ha : anchor ∉ A) (hinj : ∀ i, SelectorInjective (pick i))
     (hfull : ∀ i, selectSet (pick i) ({anchor} ∪ A) = Finset.univ)
     (hsize : A.card ≤ fuel) (h : dp C (quintetWeight pick w) fuel A ≠ ⊥) :
-    ∃ t : Tree α, Allowed C t ∧ t.leaves = A ∧
+    ∃ t : QuintetAmalgamation.Tree α, Allowed C t ∧ t.leaves = A ∧
       (t.score (quintetWeight pick w) : WithBot ℝ≥0) =
         dp C (quintetWeight pick w) fuel A ∧
-      ∀ u : Tree α, Allowed C u → u.leaves = A →
+      ∀ u : QuintetAmalgamation.Tree α, Allowed C u → u.leaves = A →
         displayScore pick w (Tree.fork (.leaf anchor) u) ≤
           displayScore pick w (Tree.fork (.leaf anchor) t) := by
   rcases dp_optimal C (quintetWeight pick w) fuel A hsize h with

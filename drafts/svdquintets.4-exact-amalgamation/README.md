@@ -4,7 +4,7 @@
 
 The broad assembly direction already has literature precedents. Calamai–Rubei characterize compatible quintet systems; Vachaspati's 2016 slides explain generic tripartition dynamic programming and mention quintet inference; Yakici's 2023 thesis assembles inferred quintets using matrix representation with parsimony. These precedents and the established constrained tree dynamic-programming framework are explicitly credited. This package does not claim the first quintet assembly method. See [the search record](docs/SEARCH.md) for inspected sources, repository coverage, and access limits.
 
-The [five-page manuscript](docs/paper.pdf) and [LaTeX source](docs/paper.tex) give four complete mathematical claims. The Lean draft supplies matching proof terms, reviewed against pinned source APIs. **Lean has not been compiled; its finite reduction certificates, axiom audit and Comparator have not been executed.** There is no claim of kernel verification or Palomar submission.
+The [manuscript](docs/paper.pdf) and [LaTeX source](docs/paper.tex) give four mathematical results. All 17 Lean targets passed the pinned build, axiom audit, and sandboxed Comparator with the default Lean kernel.
 
 ## Results
 
@@ -82,21 +82,20 @@ The independent graph oracle deletes leaves and suppresses degree-two vertices. 
 
 The formal source proves actual tree pruning, display/locality, weighted and anchor identities, exact feasibility and attained optimality, and all finite matrix claims. It does not take the locality theorem as an assumption. The five-leaf certificate covers every reduced representative by a proved enumeration-completeness argument. Python parsing and execution, operation counts, guide selection and sequence-level statistical accuracy are outside the formal proof. Details appear in [the review record](docs/REVIEW.md).
 
-The package pins Lean and Mathlib to `v4.37.0-rc1`; the Mathlib commit is recorded in `lake-manifest.json`. Only the standalone Challenge has intentional admissions. The implementation and Solution have none. These commands are supplied for **future external validation**, and have not been run here:
+The package pins Lean and Mathlib to `v4.37.0-rc1` and records the Mathlib commit in `lake-manifest.json`. The standalone Challenge has 17 intentional placeholders. Use these commands to reproduce the build and axiom audit:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/QuintetAmalgamation/comparator.json
 ```
 
-The source-only package checker confirms copied definition blocks and all 17 target signatures, plus their agreement with Comparator and metadata. It is not a Lean elaborator or kernel checker.
+The package checker confirms both copied definition blocks and all 17 target signatures and checks their agreement with Comparator and metadata. The local Comparator run used exported Challenge and Solution modules and disabled NanoDa in a temporary configuration.
 
 ## Palomar package and layout
 
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`. The project path for submission is **`svdquintets.4-exact-amalgamation/lean`**. The [Palomar directory](lean/palomar/QuintetAmalgamation/) contains a Mathlib-only Challenge, matching Solution, Comparator configuration and v0.4 metadata. External kernel validation remains outstanding; the package has not been submitted.
+The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`. The project path for submission is **`svdquintets.4-exact-amalgamation/lean`**. The [Palomar directory](lean/palomar/QuintetAmalgamation/) contains a Mathlib-only Challenge, matching Solution, Comparator configuration and v0.4 metadata. The tracked Comparator configuration enables NanoDa for downstream use. No external Palomar submission or acceptance is claimed.
 
 | Path | Contents |
 | --- | --- |
@@ -106,10 +105,10 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`. The project pa
 | `examples/` | Input/output and the quartet-expansion counterexample |
 | `lean/QuintetAmalgamation/` | Shared definitions, actual-tree proofs, constrained optimization and matrix proofs |
 | `lean/palomar/QuintetAmalgamation/` | Submission statements, solution and configuration |
-| `lean/scripts/` | Source alignment checker, target list and future axiom audit |
+| `lean/scripts/` | Source alignment checker, target list and axiom audit |
 
 ## Remaining work
 
 The deterministic claims are complete within their stated scope. Statistical estimation of input quintets, selection of an adequate restricted family, large-data performance engineering, and a global representability criterion across interacting quintet supports remain separate questions. Literature already answers the broad existence of quintet-assembly methods; this package strengthens that direction with a specific exact objective and its structural guarantees.
 
-The-Anh Vu-Le directed the work. OpenAI ChatGPT prepared the mathematics, code and draft formalization with parallel independent source reviews. No human line-by-line review is claimed. Apache-2.0; see the repository [license](../../docs/LICENSE).
+The-Anh Vu-Le directed the work. OpenAI ChatGPT prepared the mathematics, code and Lean formalization with independent reviews. No human line-by-line review is claimed. Apache-2.0; see the repository [license](../../docs/LICENSE).

@@ -42,7 +42,7 @@ The review asked separately whether assembly already exists, whether the generic
 
 A. Richards, *SVDquintets: a new tool for species tree inference*, [doi:10.1101/2022.06.01.494348](https://doi.org/10.1101/2022.06.01.494348).
 
-The official [bioRxiv metadata API](https://api.biorxiv.org/details/biorxiv/10.1101/2022.06.01.494348) and Crossref metadata/abstract were inspected. They identify Andrew Richards; the correct manuscript citation is **A. Richards**. The catalog supplies the Section 6 assembly wording. Attempts to retrieve the full bioRxiv HTML/PDF/XML were blocked by HTTP 403/429. We therefore do not claim a full-text inspection of the original paper.
+The original audit used the [bioRxiv metadata API](https://api.biorxiv.org/details/biorxiv/10.1101/2022.06.01.494348) and Crossref metadata. The November 30 integration review inspected the full June 2, 2022 preprint preserved in the local paper library. In Section 6, p. 17, Richards asks for ways to infer larger trees from quintet inputs analogous to quartet assembly. The same section separately discusses sample sparsity and rank-based inference on larger taxon sets. The assembly request leaves choice of objective and search space open.
 
 ### 2. Compatible quintet systems: Calamai–Rubei (2016)
 

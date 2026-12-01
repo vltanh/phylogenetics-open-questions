@@ -1,9 +1,9 @@
 module
-
 public import QuintetAmalgamation.Main
 
-/-! Exact Challenge signatures, proved from the independently imported library.
-This source draft has not been compiled or checked by Comparator. -/
+open scoped NNReal
+
+/-! Exact Challenge signatures, proved from the independently imported library. -/
 
 @[expose] public section
 
@@ -13,7 +13,7 @@ open QuintetAmalgamation
 variable {α ι : Type*} [DecidableEq α] [Fintype ι]
 
 /-- Theorem 1: unrestricted unique-center identity, `thm:center`. -/
-theorem quintet_locality (pick : α → Option Five) (t : Tree α)
+theorem quintet_locality (pick : α → Option Five) (t : QuintetAmalgamation.Tree α)
     (hnodup : (t.labels.filterMap pick).Nodup)
     (hfull : selectedLeaves pick t = Finset.univ) :
     selectedCenters pick t = if Displays (Tree.prune pick t) then 1 else 0 := by
@@ -21,14 +21,14 @@ theorem quintet_locality (pick : α → Option Five) (t : Tree α)
 
 /-- Theorem 1: weighted identity, `thm:center`. -/
 theorem weighted_quintet_locality (pick : ι → α → Option Five) (w : ι → ℝ≥0)
-    (t : Tree α) (hnodup : ∀ i, (t.labels.filterMap (pick i)).Nodup)
+    (t : QuintetAmalgamation.Tree α) (hnodup : ∀ i, (t.labels.filterMap (pick i)).Nodup)
     (hfull : ∀ i, selectedLeaves (pick i) t = Finset.univ) :
     t.score (quintetWeight pick w) = displayScore pick w t := by
   exact QuintetAmalgamation.weighted_quintet_locality pick w t hnodup hfull
 
 /-- Theorem 1: anchored identity under valid input, `thm:center`. -/
 theorem anchored_score_of_valid (pick : ι → α → Option Five) (w : ι → ℝ≥0)
-    (anchor : α) (A : Finset α) (t : Tree α)
+    (anchor : α) (A : Finset α) (t : QuintetAmalgamation.Tree α)
     (ht : t.Good) (hn : t ≠ Tree.empty) (hA : t.leaves = A) (ha : anchor ∉ A)
     (hinj : ∀ i, SelectorInjective (pick i))
     (hfull : ∀ i, selectSet (pick i) ({anchor} ∪ A) = Finset.univ) :
@@ -38,15 +38,15 @@ theorem anchored_score_of_valid (pick : ι → α → Option Five) (w : ι → �
 /-- Theorem 2: exact feasibility, `thm:dp`. -/
 theorem dp_feasible_iff (C : Finset (Finset α)) (W : Finset α → Finset α → ℝ≥0)
     (fuel : ℕ) (A : Finset α) (hsize : A.card ≤ fuel) :
-    dp C W fuel A ≠ ⊥ ↔ ∃ t : Tree α, Allowed C t ∧ t.leaves = A := by
+    dp C W fuel A ≠ ⊥ ↔ ∃ t : QuintetAmalgamation.Tree α, Allowed C t ∧ t.leaves = A := by
   exact QuintetAmalgamation.dp_feasible_iff C W fuel A hsize
 
 /-- Theorem 2: attained constrained optimum, `thm:dp`. -/
 theorem dp_optimal (C : Finset (Finset α)) (W : Finset α → Finset α → ℝ≥0)
     (fuel : ℕ) (A : Finset α) (hsize : A.card ≤ fuel) (h : dp C W fuel A ≠ ⊥) :
-    ∃ t : Tree α, Allowed C t ∧ t.leaves = A ∧
+    ∃ t : QuintetAmalgamation.Tree α, Allowed C t ∧ t.leaves = A ∧
       (t.score W : WithBot ℝ≥0) = dp C W fuel A ∧
-      ∀ u : Tree α, Allowed C u → u.leaves = A → u.score W ≤ t.score W := by
+      ∀ u : QuintetAmalgamation.Tree α, Allowed C u → u.leaves = A → u.score W ≤ t.score W := by
   exact QuintetAmalgamation.dp_optimal C W fuel A hsize h
 
 /-- Theorem 2: intact-quintet optimizer with anchor, `thm:dp`. -/
@@ -56,10 +56,10 @@ theorem anchored_dp_optimal [Fintype ι]
     (ha : anchor ∉ A) (hinj : ∀ i, SelectorInjective (pick i))
     (hfull : ∀ i, selectSet (pick i) ({anchor} ∪ A) = Finset.univ)
     (hsize : A.card ≤ fuel) (h : dp C (quintetWeight pick w) fuel A ≠ ⊥) :
-    ∃ t : Tree α, Allowed C t ∧ t.leaves = A ∧
+    ∃ t : QuintetAmalgamation.Tree α, Allowed C t ∧ t.leaves = A ∧
       (t.score (quintetWeight pick w) : WithBot ℝ≥0) =
         dp C (quintetWeight pick w) fuel A ∧
-      ∀ u : Tree α, Allowed C u → u.leaves = A →
+      ∀ u : QuintetAmalgamation.Tree α, Allowed C u → u.leaves = A →
         displayScore pick w (Tree.fork (.leaf anchor) u) ≤
           displayScore pick w (Tree.fork (.leaf anchor) t) := by
   exact QuintetAmalgamation.anchored_dp_optimal C pick w anchor A fuel ha hinj hfull hsize h

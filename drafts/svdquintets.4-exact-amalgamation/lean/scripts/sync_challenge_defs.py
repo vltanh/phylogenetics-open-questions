@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CHALLENGE = ROOT / "palomar/QuintetAmalgamation/Challenge.lean"
 BLOCKS = [
     ("QuintetAmalgamation/Defs.lean", "SHARED DEFINITIONS"),
-    ("QuintetAmalgamation/QuartetDefs.lean", "SHARED QUARTET DEFINITIONS"),
+    ("QuintetAmalgamation/Defs.lean", "SHARED QUARTET DEFINITIONS"),
 ]
 
 

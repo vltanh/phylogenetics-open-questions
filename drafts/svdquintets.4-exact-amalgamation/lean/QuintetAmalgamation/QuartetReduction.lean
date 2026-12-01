@@ -1,4 +1,8 @@
-import QuintetAmalgamation.QuartetDefs
+module
+
+public import QuintetAmalgamation.QuartetDefs
+
+@[expose] public section
 
 noncomputable section
 
@@ -9,8 +13,7 @@ Canonical order: first the singleton taxon 0,...,4; then the three lexicographic
 pairings of the remaining four taxa.  A row is a quintet; a column is the quartet
 on the four taxa other than its singleton index.  The same order indexes both.
 The finite deletion check below connects the explicit linear algebra to actual
-quintet restrictions.  All proofs are supplied as source-reviewed, uncompiled
-Lean drafts.  No kernel-verification claim is made.
+quintet restrictions.
 -/
 
 namespace QuintetAmalgamation.QuartetReduction
@@ -28,13 +31,16 @@ theorem displays_iff_neighbors (i j : Fin 15) :
     Displays i j ↔
       j = neighbors i 0 ∨ j = neighbors i 1 ∨ j = neighbors i 2 ∨
       j = neighbors i 3 ∨ j = neighbors i 4 := by
+  unfold Displays
   fin_cases i <;> fin_cases j <;> decide
 
 theorem incidence_semantics (i j : Fin 15) :
     incidence i j = if restrictQuartet i (center j) = quartet j then 1 else 0 := by
-  change incidence i j = if Displays i j then 1 else 0
-  rw [displays_iff_neighbors]
-  rfl
+  unfold incidence
+  by_cases h : restrictQuartet i (center j) = quartet j
+  · rw [ite_eq_left ((displays_iff_neighbors i j).mp h), ite_eq_left h]
+  · have hn := fun hs => h ((displays_iff_neighbors i j).mpr hs)
+    rw [ite_eq_right hn, ite_eq_right h]
 
 /-- Summing the five quartet weights displayed by a candidate quintet. -/
 
@@ -46,7 +52,13 @@ theorem transfer_eq_mulVec (a : Scores) : transfer a = incidence.mulVec a := by
 
 theorem incidence_symmetric : incidence.transpose = incidence := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [incidence, neighbors, Matrix.transpose_apply]
+  have hs :
+      (i = neighbors j 0 ∨ i = neighbors j 1 ∨ i = neighbors j 2 ∨
+        i = neighbors j 3 ∨ i = neighbors j 4) ↔
+      (j = neighbors i 0 ∨ j = neighbors i 1 ∨ j = neighbors i 2 ∨
+        j = neighbors i 3 ∨ j = neighbors i 4) := by
+    fin_cases i <;> fin_cases j <;> decide
+  simp only [Matrix.transpose_apply, incidence, hs]
 
 def total (w : Scores) : ℝ := ∑ i, w i
 
@@ -236,7 +248,7 @@ theorem counterexample_expanded_values :
 theorem counterexample_expanded_unique (i : Fin 15) (h : i ≠ 0) :
     expandedScores counterexample i < expandedScores counterexample 0 := by
   rw [counterexample_expanded_values]
-  fin_cases i <;> norm_num at h ⊢
+  fin_cases i <;> first | exact (h rfl).elim | norm_num
 
 theorem counterexample_expanded_winner_zero : counterexample 0 = 0 := by
   norm_num [counterexample]
