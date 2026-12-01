@@ -36,6 +36,27 @@ def main():
     for p in list((LEAN / "WatermanCandidates").glob("*.lean")) + [PALOMAR / "Solution.lean"]:
         code = without_comments(p.read_text())
         assert not re.search(r"\b(sorry|admit|axiom)\b", code), str(p)
+    fidelity = json.loads((ROOT / "checks/target-fidelity.json").read_text())
+    for name, expected in fidelity["original_headers"].items():
+        base = PALOMAR if name in {"Challenge.lean", "Solution.lean"} else LEAN / "WatermanCandidates"
+        assert headers((base / name).read_text()) == expected, name
+    for name, record in fidelity["configuration"].items():
+        assert hashlib.sha256((LEAN / name).read_bytes()).hexdigest() == record["current_sha256"]
+        if name != "lakefile.toml":
+            assert record["original_sha256"] == record["current_sha256"]
+    expected_sources = json.loads((ROOT / "checks/lean-source-sha256.json").read_text())
+    current_sources = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                       for p in sorted(LEAN.rglob("*.lean")) if ".lake" not in p.relative_to(LEAN).parts}
+    assert current_sources == expected_sources
+    receipt = json.loads((ROOT / "checks/kernel-verification.json").read_text())
+    assert receipt["source_manifest_sha256"] == hashlib.sha256(
+        (ROOT / "checks/lean-source-sha256.json").read_bytes()).hexdigest()
+    assert receipt["comparator"]["targets"] == len(targets)
+    assert receipt["comparator"]["nanoda"] and receipt["comparator"]["lean_default"]
+    replay = (ROOT / receipt["comparator"]["log"]).read_text()
+    assert "nanoda kernel accepts the solution" in replay
+    assert "Lean default kernel accepts the solution" in replay
+    assert "Your solution is okay!" in replay
     files = sorted(p for p in ROOT.rglob("*") if p.is_file() and
                    not any(part in {".lake", "__pycache__"} for part in p.relative_to(ROOT).parts) and
                    (p.suffix in {".lean", ".toml", ".json", ".yaml", ".tex", ".py", ".md"}

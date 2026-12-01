@@ -1,7 +1,23 @@
 # Verification record
 
-Date: 2026-11-29. All 22 formal targets passed the pinned Lean build, declaration audit,
+Reviewed again: 2026-12-01. All 22 formal targets passed the pinned Lean build, declaration audit,
 and Comparator replay in Lean and Nanoda.
+
+The fresh integration replay is batch 3662. The full enforcing audit checks all 182
+project declarations, including private and generated declarations, against the three
+permitted standard axioms. Both actual kernels accepted the independently compared
+Solution. Logs and source hashes are recorded in `checks/kernel-verification.json`.
+The original PR #31 definitions, toolchain and dependency manifest are byte-identical.
+The earlier Lake glob repair from `WatermanCandidates.+` to `WatermanCandidates.*`
+is a build-configuration change; it changes no mathematical statement.
+
+Source review now includes Altschul's 1987 thesis, Chapter III, pp. 43–46. Its
+identical-homopolymer construction on pp. 44–45 already supplies the historical-set
+linear-growth answer. The catalogue therefore marks that question Solved / Literature.
+The package's general characterization, explicit fixed strict witness, scan identity
+and constant-pairing extension remain Claimed contributions. Distribution-specific
+average behavior and the separately pruned algorithm do not make this literal
+historical-set answer Partial. PR #31 stays open because other packages in it are Partial.
 
 ## Mathematical and source review
 

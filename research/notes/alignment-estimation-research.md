@@ -35,7 +35,7 @@ on an unsupported stronger claim.
 | `kececioglu1993.5-greedy-trace-guarded/` | With three rows and weights in `{1,2,4}`, every complete least-loss run scores 8 while the exact optimum is `max(2n+4,8)`. | A guarantee or counterexample satisfying the original pairwise-trace promise and source-component restriction; simple variants. |
 | `zhai2017.2-exact-segmentation-marginal/` | Exact infinite-segmentation resummation, a finite `O(m n²)` arithmetic algorithm after PIP pruning inputs, and posterior count moments. | Integration with tree/alignment search, empirical performance, and correlated categories. |
 
-The catalogue marks the first two as partial and GeoPIP as claimed. The
+Updated2026-12-01: the catalogue marks Waterman1984.1 Solved from verified Altschul1987 literature, the trace contribution Partial, and GeoPIP Claimed. Our Waterman generalization and constant-pairing extension remain Claimed. PR31 remains open for its other Partial packages. The
 pinned Lean builds, transitive axiom audits, and both Comparator kernels
 passed for all six packages in this round.
 
@@ -72,6 +72,8 @@ give improved algorithms. Accordingly, an exact counterexample here is a
 formal worst-case analysis, not the first observation of poor behavior. An
 average-case statement requires an input distribution; the raw-set result alone
 does not settle `waterman1984.2` for the further pruned algorithm.
+
+Altschul’s [1987 thesis, Chapter III pp44–45](https://hdl.handle.net/1721.1/102708), already gives the identical-homopolymer construction and linear historical candidate counts. The source and actual-alignment proof have now been verified; the literal historical question is Solved / Literature. Strict unit-subadditivity is explicit in our exact post-diagonal formula, avoiding affine-equality degeneracy in the source wording. Our broader characterization and constant-pairing extension remain Claimed. The fresh Waterman replay passes all22 targets, an enforcing182-declaration audit and both actual kernels. The mixed PR stays open for the genuine Partial questions.
 
 ### Maximum weight trace
 
