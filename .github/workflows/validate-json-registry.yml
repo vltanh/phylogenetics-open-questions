@@ -1,0 +1,31 @@
+name: Validate JSON registry
+on:
+  pull_request:
+    paths:
+      - 'questions/**'
+      - 'schemas/**'
+      - 'contributors.json'
+      - 'tools/registry.py'
+      - 'tools/tests/**'
+      - 'tools/templates/**'
+      - 'tools/requirements.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m unittest discover -s tools/tests
+      - run: |
+          if find questions -name question.json -print -quit | grep -q .; then
+            python tools/registry.py validate
+            python tools/registry.py index --output /tmp/registry.json
+          else
+            echo "Registry has not yet been populated; tests only."
+          fi
