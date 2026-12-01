@@ -43,4 +43,4 @@ metadata = json.loads((pal / "formalization.yaml").read_text())
 assert len(metadata["alignment"]["statements"]) == len(targets)
 print(json.dumps({"status": "passed", "matching_targets": len(targets),
                   "complete_implementation_and_solution_sources": True,
-                  "Lean_compilation": False}, indent=2))
+                  "Lean_execution": "not invoked by this checker; recorded in docs/verification.md"}, indent=2))

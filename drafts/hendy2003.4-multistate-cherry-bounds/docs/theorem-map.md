@@ -1,7 +1,6 @@
 # Paper–Lean correspondence
 
-All declarations are in namespace `CherryBounds`. All proof sources are
-**uncompiled, source-reviewed drafts**. The standalone Challenge and Solution
+All declarations are in namespace `CherryBounds`. All 36 original targets pass independent **Lean and NanoDa** checks. The complete development audit covers 198 declarations. The standalone Challenge and Solution
 expose 36 matching targets, listed exactly in `targets.json`.
 
 | Paper | Exact claim | Source and principal declarations |

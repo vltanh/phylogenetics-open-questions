@@ -1,50 +1,26 @@
 # Palomar submission package
 
-The complete deliverable is the entire `hendy2003.4-multistate-cherry-bounds`
-directory. It follows `fischer2025-perfect.3-fixing-taxon-extremum`.
+The complete question directory contains the manuscript, pinned Lean project, independent Challenge/Solution, v0.4 metadata, exact checks and deterministic archive. The unpublished complete result remains **Claimed**.
 
-**Result status: Claimed** for `hendy2003.4`, the JC/K2P/K3P extension of the
-original clock-model likelihood bound for arbitrary taxon counts.
-**Formal verification status: source-reviewed and uncompiled.** These are
-separate assessments; Claimed does not mean kernel verified or accepted.
+The pinned project builds. All **36 original targets** pass both Lean and NanoDa kernels. An enforcing full audit checks **198 declarations** with only `propext`, `Classical.choice` and `Quot.sound`. The shared definition block and original theorem statements are preserved; Challenge retains 36 intentional placeholders. See [verification.md](verification.md) for execution, source scope and the formalization boundary.
 
-## Included
-
-- `docs/paper.pdf` and `docs/paper.tex`.
-- `lean/lean-toolchain`, `lean/lakefile.toml`, and the pinned manifest.
-- Complete `lean/CherryBounds/` proof drafts.
-- Independent `lean/palomar/CherryBounds/Challenge.lean`, importing only Mathlib
-  and copying shared definitions exactly.
-- Matching `Solution.lean`, `comparator.json`, and v0.4 `formalization.yaml`.
-- `lean/scripts/Audit.lean`, definition synchronization and wrapper scripts.
-- Exact computational checks, CLI, examples, literature and theorem map.
-
-The Solution implements all 36 targets. The Challenge intentionally leaves
-those obligations open. The strict Comparator configuration permits only
-`propext`, `Quot.sound`, and `Classical.choice`; NanoDa is enabled.
-
-## Preparation completed without Lean
+From the package root run:
 
 ```sh
 python checks/verify.py
 python checks/source_audit.py
 python lean/scripts/sync_challenge_defs.py --check
+python checks/package.py
+python checks/package.py --check
 ```
 
-The draft is ready for a submission workflow that accepts an explicitly
-**uncompiled, source-reviewed proof draft**. It is not described as a
-kernel-verified result. Metadata records this status throughout.
+From `lean/`, reproduce formal verification in the pinned environment with:
 
-## Later validation commands — not run in this work
+```sh
+lake build
+lake env lean scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
+lake env lake comparator --config=palomar/CherryBounds/comparator.json
+```
 
-From `lean/`, the standard project preparation/build can be run, followed by
-the audit script and the installed Comparator workflow using
-`palomar/CherryBounds/comparator.json`. Resolve any elaboration or API issue
-before changing the verification status. The saved `Audit.lean` prints the
-axioms for each Solution theorem after a successful build.
-
-The supplied `submission.zip` preserves the question-directory root and all
-its source paths, excluding transient TeX files, bytecode caches and rendering
-intermediates. The archive contents are checked byte-for-byte against the
-included source files. No external
-Palomar upload, account action or message to third parties has been performed.
+Comparator must be provisioned. Rebuild `docs/paper.tex`, inspect the PDF and regenerate the archive after changing any source. The archive excludes build caches and transient TeX outputs and includes a SHA-256 source manifest. No external Palomar upload, human endorsement or acceptance is claimed.

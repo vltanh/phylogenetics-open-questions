@@ -1,7 +1,7 @@
 import Mathlib
 
 /-! Independent statement specification. Only the Challenge contains intentional
-proof placeholders. Implementation and Solution are complete uncompiled drafts. -/
+proof placeholders. Executed verification is recorded in docs/verification.md. -/
 namespace CherryBounds
 noncomputable section
 open Finset

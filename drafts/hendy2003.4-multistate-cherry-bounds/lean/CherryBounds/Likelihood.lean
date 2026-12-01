@@ -63,8 +63,8 @@ theorem likelihood_score_certificate (n : I → ℕ) (p q : I → ℝ)
     · have hlog := Real.log_le_sub_one_of_pos (div_pos (hppos i hi) (hqpos i hi))
       rw [Real.log_div (ne_of_gt (hppos i hi)) (ne_of_gt (hqpos i hi))] at hlog
       have hm := mul_le_mul_of_nonneg_left hlog (show 0 ≤ (n i:ℝ) by positivity)
-      nlinarith
-  have hs := sum_le_sum (fun i hi => ht i)
+      simpa only [mul_sub, mul_div_assoc, mul_one] using hm
+  have hs := sum_le_sum (s := (univ : Finset I)) (fun i hi => ht i)
   rw [sum_sub_distrib, sum_sub_distrib] at hs
   have hncast : (∑ i, (n i:ℝ)) = (countTotal n:ℝ) := by
     simp [countTotal]

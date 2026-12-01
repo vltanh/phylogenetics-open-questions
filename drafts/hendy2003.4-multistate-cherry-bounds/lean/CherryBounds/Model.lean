@@ -30,12 +30,13 @@ theorem kimura_probability (a b c d : ℝ)
   · intro g
     unfold kimuraKernel
     split_ifs <;> assumption
-  · simpa [kimuraKernel, Fintype.sum_prod_type, Fin.sum_univ_two,
-      add_assoc, add_left_comm, add_comm] using hs
+  · have hu : (univ : Finset DNA) = {(0,0), (0,1), (1,0), (1,1)} := by decide
+    simpa [hu, kimuraKernel, add_assoc, add_left_comm, add_comm] using hs
 
 theorem jc_probability (θ : ℝ) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
     IsProbability (jcKernel θ) := by
-  apply kimura_probability <;> dsimp [jcKernel]
+  unfold jcKernel
+  apply kimura_probability
   · positivity
   · linarith
   · linarith
@@ -60,7 +61,7 @@ theorem generative_eq_pruning (K : G → ℝ) (w : Ω → ℝ)
   apply sum_congr rfl
   intro ω hω
   by_cases hr : outside ω = r
-  · simp [hr]
+  · simp [hr, ite_and]
   · simp [hr]
 
 theorem pair_nonnegative {K : G → ℝ} (hK : ∀ g, 0 ≤ K g) (d : G) :
@@ -76,7 +77,7 @@ theorem pair_probability {K : G → ℝ} (hK : IsProbability K) :
     intro u
     calc
       (∑ d, K (u+d)) = ∑ d, K d := by
-        simpa [translate, add_comm] using (translate u).sum_comp K
+        simpa [translate, add_comm] using Equiv.sum_comp (translate u) K
       _ = 1 := hK.2
   simp_rw [← mul_sum, ht, mul_one]
   exact hK.2
@@ -84,7 +85,7 @@ theorem pair_probability {K : G → ℝ} (hK : IsProbability K) :
 theorem autocorrelation_gap (K : G → ℝ) (d : G) :
     ∑ g, (K g - K (g+d))^2 = 2 * (pairMass K 0 - pairMass K d) := by
   have hs : (∑ g, K (g+d)^2) = ∑ g, K g^2 :=
-    (translate d).sum_comp (fun g => K g^2)
+    Equiv.sum_comp (translate d) (fun g => K g^2)
   have he : (∑ g, (K g-K (g+d))^2) =
       (∑ g, K g^2) - 2*(∑ g, K g*K (g+d)) + ∑ g, K (g+d)^2 := by
     simp_rw [show ∀ a b : ℝ, (a-b)^2 = a^2-2*(a*b)+b^2 by
@@ -114,7 +115,9 @@ theorem outside_probability {w : Ω → ℝ} (hw : IsProbability w)
   · intro r
     apply sum_nonneg
     intro ω hω
-    split_ifs <;> positivity
+    split_ifs
+    · exact hw.1 ω
+    · exact le_rfl
   · unfold outsideMass
     rw [sum_comm]
     simpa using hw.2
@@ -143,7 +146,7 @@ theorem cell_mass (K : G → ℝ) (w : Ω → ℝ)
   · simp only [if_pos hr]
     have hs : (∑ g, K (g-parent ω)*K (g-parent ω+d)) = pairMass K d := by
       simpa [translate, sub_eq_add_neg, pairMass] using
-        (translate (-parent ω)).sum_comp (fun g => K g*K (g+d))
+        Equiv.sum_comp (translate (-parent ω)) (fun g => K g*K (g+d))
     simp_rw [mul_assoc]
     rw [← mul_sum, hs]
     ring
@@ -163,7 +166,8 @@ theorem cell_swap (K : G → ℝ) (w : Ω → ℝ)
       g+d-parent ω+d = g-parent ω+(d+d) := by abel
       _ = g-parent ω := by rw [hd, add_zero]
   by_cases hr : outside ω = r
-  · simp only [if_pos hr, h1, h2]
+  · simp only [if_pos hr]
+    rw [h2, h1]
     ring
   · simp [hr]
 

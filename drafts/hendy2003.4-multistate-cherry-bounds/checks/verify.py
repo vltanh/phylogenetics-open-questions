@@ -285,7 +285,7 @@ def main():
                      "exact_JC_pair_cases": jc_cases,
                      "unequal_arm_counterexample": counterexample,
                      "pruned_example": example["discard_wrong_tree"],
-                     "Lean_compilation": False}, indent=2))
+                     "Lean_execution": "not invoked by this checker; recorded in docs/verification.md"}, indent=2))
 
 
 if __name__ == "__main__":

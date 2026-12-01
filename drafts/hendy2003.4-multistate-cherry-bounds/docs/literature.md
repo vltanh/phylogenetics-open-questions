@@ -15,7 +15,7 @@ on p. ii72. The original result assumes a homogeneous molecular clock;
 violating the clock is listed as a separate investigation. The present theorem
 therefore answers the requested JC/K2P/K3P extension without introducing a
 new clock restriction. This is a claim of coverage, not an assertion of
-established novelty, external review, or completed Lean checking.
+established novelty or external human review. The integrated package now passes the pinned build, all 36 original target audits and both kernels.
 
 M. D. Hendy and B. R. Holland (2003), *Upper bounds on maximum likelihood for
 phylogenetic trees*, Bioinformatics 19(Suppl. 2), ii66--ii72.
@@ -110,3 +110,11 @@ phenomena:
   as a solution to the finite-edge continuum conjecture.
 
 These searches are a documented screening, not proof of absence of prior work.
+
+## Integration source review — 30 November 2026
+
+The complete original publisher PDF was read from the catalogue paper collection. Page ii67 gives the molecular-clock model, p.ii71 asks for JC/K2P/K3P extensions, and p.ii72 treats clock violations separately. The simulation parameterization uses a common rate and node times. The new equal-arm kernels therefore retain the original clock setting. General unequal-arm kernels remain outside the result; the supplied positive JC counterexample demonstrates that boundary.
+
+A refreshed primary-source search also inspected Refaat and Darwiche, [*An Upper Bound on the Global Optimum in Parameter Estimation* (UAI2015)](https://www.auai.org/uai2015/proceedings/papers/114.pdf). Its general Bayesian-network/MRF decomposition uses fully observed variables; Section6 cites Hendy–Holland as related prior work. It does not give the equal-arm four-state swap-orbit correction or its exact cell relaxation. This is relevant general likelihood-bound background, rather than a verified complete answer to this precise extension request.
+
+No complete published resolution of this exact arbitrary-taxon JC/K2P/K3P cherry correction was verified in the bounded source review. The result remains unpublished and Claimed. No duplicate whole contribution was found in the catalogue; the separate clock-search and nonclock questions have different scopes.

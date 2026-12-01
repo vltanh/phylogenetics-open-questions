@@ -1,5 +1,6 @@
 # Selection record — 29 November 2026
 
+Historical selection record from the original draft. Current execution evidence for this package is in [verification.md](verification.md).
 ## Scope and duplication audit
 
 The task targets theoretical entries in the catalogue's **Statistical consistency and model misspecification** family. At base commit `0960bcc7ac47dc7e28b8be676aaefecac5665507`, the family contains 96 entries, including 75 theoretical questions. The continuation audit inspected all 213 pull requests returned by the repository search (open and closed, through PR #213), the question and draft catalogues, existing question directories, and retrieved prior-attempt records. Exact question identifiers were compared with titles and bodies. Citation-only name matches were not treated as previous attempts.

@@ -6,8 +6,7 @@ bounds of Hendy and Holland to JC, K2P and K3P.
 **Result status: Claimed.** The draft answers the catalogue's four-state
 extension request for the original homogeneous molecular-clock setting, for
 every number of taxa. The clock condition already belongs to the original
-theorem; removing it is a separate problem. This status describes the scope
-of the mathematical claim, not independent certification or Lean compilation.
+theorem; removing it is a separate problem. This unpublished complete result remains Claimed after the formal checks below.
 
 The bound works for any number of taxa and every finite group
 `G = (Z/2Z)^k`. An explicit independent-edge Markov calculation gives the
@@ -16,8 +15,7 @@ The resulting correction is the optimal one for that stated relaxation.
 The package includes a pooled two-leaf bound and a stronger, exact JC pair
 bound, with an exact rational recursive pruning CLI.
 
-**Verification status:** complete, source-reviewed Lean proof drafts; **not
-compiled or kernel checked**. No Comparator or NanoDa execution is claimed.
+**Verification status:** the pinned project builds, and all **36 original targets pass both Lean and NanoDa**. A full enforcing audit checks **198 declarations**, allowing only the three standard axioms.
 The 36 standalone Challenge/Solution targets have matching statements and
 literally copied independent definitions. Specialist priority review remains
 necessary.
@@ -55,7 +53,7 @@ nonzero difference creates two two-element swap orbits.
 - [Literature and stopped-route record](docs/literature.md),
   [theorem map](docs/theorem-map.md), [verification record](docs/verification.md),
   and [submission instructions](docs/submission.md).
-- `lean/CherryBounds/`: explicit models and complete proof drafts.
+- `lean/CherryBounds/`: explicit models and checked proofs.
 - `lean/palomar/CherryBounds/`: independent Challenge, Solution, strict
   Comparator configuration and v0.4 metadata.
 
@@ -108,6 +106,4 @@ MLE. The Python loops and graph parser are not extracted from Lean. The Lean
 library proves the independent-edge observation model, its bound, and the
 composition/pruning certificate.
 
-The package follows `fischer2025-perfect.3-fixing-taxon-extremum`. Compilation,
-kernel auditing and submission are deliberately separate steps described in
-the submission guide.
+The package follows `fischer2025-perfect.3-fixing-taxon-extremum`. Reproduce the performed formal checks from `lean/` with `lake build`, `lake env lean scripts/Audit.lean`, `lake env lean scripts/FullAudit.lean`, and `lake env lake comparator --config=palomar/CherryBounds/comparator.json` in a provisioned Comparator environment. Build and verify the refreshed archive with `python checks/package.py` and `python checks/package.py --check`. No Palomar submission or human endorsement is claimed.

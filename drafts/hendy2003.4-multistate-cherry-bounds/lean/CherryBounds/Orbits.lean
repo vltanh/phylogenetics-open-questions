@@ -9,7 +9,7 @@ variable {I : Type u} [Fintype I] [Nonempty I]
 theorem sym_count_sum (n : I → ℕ) (τ : Equiv.Perm I) :
     ∑ i, symCount n τ i = 2*(countTotal n:ℝ) := by
   unfold symCount
-  rw [sum_add_distrib, τ.sum_comp (fun i => (n i:ℝ))]
+  rw [sum_add_distrib, Equiv.sum_comp τ (fun i => (n i:ℝ))]
   simp [countTotal]
   ring
 
@@ -59,7 +59,7 @@ theorem symmetric_likelihood_maximum (n : I → ℕ) (τ : Equiv.Perm I)
         apply sum_congr rfl
         intro i hi
         rw [hpsym, sym_empirical_invariant n τ hτ]
-      _ = _ := τ.sum_comp (fun i => (n i:ℝ)*p i/symEmpirical n τ i)
+      _ = _ := Equiv.sum_comp τ (fun i => (n i:ℝ)*p i/symEmpirical n τ i)
   have htwice : 2*(∑ i, (n i:ℝ)*p i/symEmpirical n τ i) =
       ∑ i, symCount n τ i*p i/symEmpirical n τ i := by
     calc
@@ -83,7 +83,7 @@ theorem symmetric_likelihood_maximum (n : I → ℕ) (τ : Equiv.Perm I)
         field_simp [hi, ne_of_gt hNR]
         <;> ring
       exact le_of_eq he
-  have hs := sum_le_sum (fun i hi => hterm i)
+  have hs := sum_le_sum (s := (univ : Finset I)) (fun i hi => hterm i)
   rw [← mul_sum, hp.2, mul_one, ← htwice] at hs
   linarith
 
