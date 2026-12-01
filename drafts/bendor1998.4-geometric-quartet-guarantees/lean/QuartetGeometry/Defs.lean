@@ -15,8 +15,8 @@ def interior (k : ℕ) (d : ℕ → ℕ → ℝ) : ℝ :=
 
 /-- Boundary correction evaluated on that same pair. -/
 def boundary (k : ℕ) (d : ℕ → ℕ → ℝ) : ℝ :=
-  2*(∑ j ∈ Finset.range k, d 0 j - d k j) +
-    ∑ i ∈ Finset.range k, d i k - d i 0
+  2*(∑ j ∈ Finset.range k, (d 0 j - d k j)) +
+    ∑ i ∈ Finset.range k, (d i k - d i 0)
 
 /-- Color tuples of a fixed sum used to select just one resolution
     per lifted four-set. -/

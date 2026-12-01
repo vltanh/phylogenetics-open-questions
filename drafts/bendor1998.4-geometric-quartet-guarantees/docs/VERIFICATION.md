@@ -10,7 +10,7 @@ The paper and explicit constructions were reviewed independently within the proj
 
 Each pair coefficient was zero. For parameters one and two the check also formed the translated profiles explicitly and evaluated both output orders directly. For parameter three it enumerated all 2,436 generator tuples over the cells and checked every pair using the translation orbit of its XOR difference. The three-color unit lift at parameter one contains 1,296 distinct four-sets, with all 576 observed pair coefficients zero.
 
-The PDF builds with `latexmk -pdf docs/paper.tex`. The Palomar contract, metadata schema, independent Challenge copy and repository source checks passed. The Lean draft has proof bodies for the declared statements in the Solution. The Challenge contains the expected placeholders. Compilation, independent kernel replay and registry submission are pending.
+The PDF was rebuilt with Tectonic from the retained LaTeX source. All fourteen original targets pass the pinned complete Lean build and target axiom audit. The import-all audit checks 82 public/private/generated declarations; only `propext`, `Classical.choice` and `Quot.sound` are permitted. Comparator checks the same targets with con-ron (9,043 declarations in verified mode), NanoDa and Lean default. The independent Challenge contains its expected target placeholders and does not import the project. Exact shared definitions, the official metadata schema, registry source requirements, original signature fidelity, proof-route boundaries and deterministic archive checks pass. No external registry submission is recorded. Actual receipts are in [kernel-verification.json](../checks/kernel-verification.json).
 
 | Manuscript argument | Lean coverage |
 |---|---|

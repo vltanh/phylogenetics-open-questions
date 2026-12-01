@@ -15,4 +15,4 @@ JSON
 python3 -B checks/verify.py
 ```
 
-The executable checks test 108,675 tree–profile pairs, including every optimum on each small instance. [The verification record](docs/VERIFICATION.md) lists the formal coverage. Eleven [Lean draft proof bodies](lean/PaddedQuartets/Results.lean) and a [Palomar package](lean/palomar/PaddedQuartets/formalization.yaml) are included. Lean compilation, kernel replay and registry submission are pending.
+The executable checks test 108,675 tree–profile pairs, including every optimum on each small instance. [The verification record](docs/VERIFICATION.md) lists the formal coverage. Eleven [Lean proof bodies](lean/PaddedQuartets/Results.lean) and a [Palomar package](lean/palomar/PaddedQuartets/formalization.yaml) are included. The original pinned build, all eleven targets, the whole-library axiom audit and actual con-ron/NanoDa/Lean replay now pass. [Measured receipt](checks/root-verification.json).

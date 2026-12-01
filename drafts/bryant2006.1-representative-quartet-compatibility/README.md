@@ -15,4 +15,4 @@ JSON
 python3 -B checks/verify.py
 ```
 
-[Lean definitions](lean/QuartetWidth/Defs.lean), [draft proofs](lean/QuartetWidth/Results.lean) and [Palomar package](lean/palomar/QuartetWidth/formalization.yaml) are included. The nine uncompiled Lean components cover the restriction-table recurrence, representative witnesses, bag coverage, finite cardinality and width bounds. The full phylogenetic encoding and amalgamation proofs are in the manuscript. Compilation, kernel replay and registry submission are pending.
+[Lean definitions](lean/QuartetWidth/Defs.lean), [verified Lean components](lean/QuartetWidth/Results.lean) and [Palomar package](lean/palomar/QuartetWidth/formalization.yaml) are included. The nine Lean components cover the restriction-table recurrence, representative witnesses, bag coverage, finite cardinality and width bounds. The full phylogenetic encoding and amalgamation proofs are in the manuscript. The original pinned build, all nine targets, the whole-library axiom audit and actual con-ron/NanoDa/Lean replay now pass. [Measured receipt](checks/root-verification.json).

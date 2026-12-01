@@ -18,6 +18,10 @@ The checks compared every partially resolved input on four through six labelled 
 
 Independent exhaustive checks of full supertrees on seven taxa agreed on 180 profiles, with 125 compatible and 55 incompatible. Every third profile was also solved with witness reconstruction enabled, and accepted witnesses were independently checked by their displayed splits. The certified-width fallback was tested on three paths and a clique on eight vertices. Independent review checked the encoding at multifurcations, width transfer, compatible bag amalgamation and balanced separators.
 
-## Formal coverage
+## Executed formal verification
 
-The paper PDF builds. Palomar metadata, the metadata schema, static Lean source rules and exact sharing of the definitions between the library and Challenge all passed. The Lean source contains nine draft proof bodies. It treats minimum representatives, quartet bag coverage, the cardinality of union bags, the local table's equivalence to existence of compatible assignments on its full decomposition tree, elementary state counts and the separator width arithmetic. The topology-specific completeness, gluing and running-time proofs are manuscript arguments. No Lean build, kernel replay, external registry submission or external peer review has been completed.
+Root batch 3687 passes the full pinned build and all **9 original targets**. The exhaustive import-all audit checks **89 public/private/generated declarations**. Actual con-ron verifies **3998 declarations**; NanoDa and Lean also accept. Only `propext`, `Classical.choice` and `Quot.sound` occur. All original Lean files, models, theorem types, proof bodies, pins and Comparator targets are byte-identical.
+
+Lean verifies directional minimum witnesses, bag coverage and union cardinality, width arithmetic, the actual Boolean bag-assignment recurrence, finite state counts and separator inequalities. Binary representative completeness, unresolved-vertex refinement, phylogenetic amalgamation, display/primal decomposition implementation and full running-time proofs remain manuscript arguments.
+
+Historical explicit-FPT question Solved/Literature; own degree-sensitive representative-quartet algorithm remains Claimed. [Measured receipt](../checks/root-verification.json) · [Source and proof-route report](AUDIT.md).
