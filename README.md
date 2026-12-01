@@ -4,7 +4,7 @@ Ongoing research on theoretical questions from the [Formal Phylogenetics catalog
 
 ## Repository statistics
 
-The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 3:47 a.m. Central.
+The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 3:54 a.m. Central.
 
 ### Our claimed theoretical questions on `main`
 
