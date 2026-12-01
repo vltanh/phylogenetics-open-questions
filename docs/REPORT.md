@@ -1,0 +1,5 @@
+# Verification
+
+The direct implementation constructs an st-order by adding open ears and then orients the complete graph after restoring the deleted vertex. It checked the unique source, exactly two sinks, order and degree constraints for all 1,792 labelled noncomplete 3-connected simple graphs on five and six vertices. The construction is combinatorial; none of these tests asserts that a numerical Euclidean optimizer solved a hard instance. The network generator checked every required binary/tree-child degree, the reticulation count and the undirected root radius at heights 1–13. A rational inequality with outward classical bounds on pi and sqrt(3) certifies the 8,191-gall obstruction.
+
+Tectonic rendered the TeX. Static checks compare Palomar metadata, the source contract and the eight theorem signatures. Eight implementation proofs are marked `sorry`. Lean compilation, the axiom audit and kernel comparison were deferred. The draft encodes unchanged-graph feasibility for the reduction and the geometric part of the semialgebraic translation. Published complexity of the source problem and polynomial running time are justified in the paper.

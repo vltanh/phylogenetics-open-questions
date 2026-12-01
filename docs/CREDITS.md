@@ -1,0 +1,7 @@
+# Sources and conventions
+
+Moulton and Wu, Section 6, p. 1296, explicitly ask about straight-line arcs whose Euclidean lengths are proportional to their weights. Positive common scale is immaterial. Their Section 3 allows sink taxa of indegree greater than one and forbids an indegree-one/outdegree-one vertex. The two-sink reduction uses precisely that convention. The area obstruction uses conventional binary networks with indegree-one leaves. [Original formulation](https://doi.org/10.1109/TCBB.2022.3185670)
+
+Cabello, Demaine and Rote, Theorem 2, already prove NP-hardness for undirected planar 3-connected graphs with unit edge lengths. Their Theorem 1 also gives a positive result for near-triangulations. Even and Tarjan show how to find a bipolar numbering in linear time. Combining those results with the explicit two-sink orientation transfers the former decision problem without altering any metric constraint. [Graph-drawing theorem](https://jgaa.info/index.php/jgaa/article/view/paper145), [bipolar numbering](https://doi.org/10.1016/0304-3975(76)90086-4)
+
+Pinelis proves existence of a convex polygon with prescribed cyclic side lengths under the strict polygon inequalities. This draft gives the exterior-cone attachment method for arbitrary weighted trees on that cycle, the congruent-gall packing obstruction, and an upward obstruction for the unit rhombus. [Cyclic polygon theorem](https://doi.org/10.1007/s00022-005-1752-8)
