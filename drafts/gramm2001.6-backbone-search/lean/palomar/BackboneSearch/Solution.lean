@@ -14,9 +14,9 @@ theorem partial_lower (c : Costs) (B T : BTree) : retained B T c ≤ internal c 
   exact BackboneSearch.partial_lower c B T
 
 theorem safe_pruning (c : Costs) (B : BTree) (xs : List Nat) (valid : proper B xs)
-    (T : BTree) (child : T∈grow B xs) (k : Nat) (over : k<bound c B xs) :
-    k<internal c T := by
-  exact BackboneSearch.safe_pruning c B xs valid T child k over
+    (T : BTree) (child : T∈grow B xs) (k : Nat) («over» : k<bound c B xs) :
+    k < internal c T := by
+  exact BackboneSearch.safe_pruning c B xs valid T child k «over»
 
 theorem monotone_bound (c : Costs) (B : BTree) (x : Nat) (xs : List Nat)
     (valid : proper B (x::xs)) (p : List Bool) (edge : p∈sites B) :
@@ -50,7 +50,7 @@ theorem separated (t : Nat) (pos : 0<t) :
     let xs := (List.range t).map (·+4)
     ∃ (prefer : Finset Nat → Fin 3),
       let c : Costs := fun q s => if s=prefer q then 0 else 1
-      (∀ B∈initial, ∀ T∈grow B xs, 2*t≤internal c T) ∧
+      (∀ B∈initial, ∀ T∈grow B xs, 2*t ≤ internal c T) ∧
       (∃ B∈initial, ∃ T∈grow B xs, internal c T=2*t) ∧
       (initial.map (fun B => visit true c (2*t-1) B xs)).sum=3 ∧
       ∀ r, 4≤r → r≤t+4 → r.choose 4≤2*t-1 →
