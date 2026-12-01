@@ -14,13 +14,14 @@ Matsen fit subsplit Bayesian networks to overlapping topology posteriors.
 [Ronquist et al. (2004)](https://doi.org/10.1007/978-1-4020-2330-9_10), [Karcher et al. (2024)](https://doi.org/10.1007/s11538-024-01338-5)
 
 This package gives the exact unrestricted optimum of the forward-KL objective
-on common-core covers. A restricted subsplit Bayesian network family can
+on common-core covers. Karcher et al. explicitly allow positive weights;
+normalizing those weights only rescales the objective. A restricted subsplit Bayesian network family can
 have a larger optimum. The construction builds on established KL pooling
 and Markov melding. [Abbas (2009)](https://doi.org/10.1287/deca.1080.0133), [Goudie et al. (2019)](https://doi.org/10.1214/18-BA1104)
 
 The original objective is **forward** `KL(input || restricted output)`. Zero-support fillers can be required for optimality. The algorithm returns an optimizer of that objective; it does not recover, or claim consistency for, the posterior from a joint analysis of the original sequence data. The construction is a canonical subset of all amalgamations and is not claimed to maximize global entropy.
 
-General overlapping covers, branch lengths, unresolved trees, restricted SBN optima, and global maximum-entropy amalgamation remain open here. Prior PRs #14, #26 and #60 concern different questions (Huggins squared path loss, Holder per-branch loss, and MC3 barriers); those results are not reused as new work.
+General overlapping covers, branch lengths, unresolved trees, restricted SBN optima, and global maximum-entropy amalgamation are separate extensions outside this theorem. The original broad question is Solved by verified published methods; our complete common-core optimization extension remains Claimed. Prior PRs #14, #26 and #60 concern different questions (Huggins squared path loss, Holder per-branch loss, and MC3 barriers); those results are not reused as new work.
 
 ## Files
 
@@ -50,6 +51,8 @@ python checks/amalgamate.py input.json --draws 10 --seed 1
 python checks/verify.py
 python checks/independent_tree_audit.py
 python lean/scripts/sync_submission.py --check
+# Requires the packages in checks/requirements.txt:
+python checks/source_audit.py
 ```
 
 Input masses are exact rationals. The reported KL value is floating point; distributions and sampler weights remain exact. Optional enumeration in the Python API is exponential in the number of local conditional supports and is used only for small checks.
@@ -67,9 +70,12 @@ The formal tree model uses concrete binary trees with attachment lists on every 
 
 ## Verification status
 
-All 14 targets passed the pinned build, enforcing dependency audit and
-sandboxed Comparator with Lean's default kernel. The audit covered 317
-library and Solution declarations. NanoDa was disabled in the local run.
+All 14 targets passed the fresh pinned build, target dependency audits and
+sandboxed Comparator under both NanoDa and Lean's default kernel. The enforcing
+whole-library audit covered 317 library and Solution declarations and allowed
+only the three standard dependencies. All 42 original public library theorem
+headers and all 14 submission targets are preserved. See [the source and model
+review](docs/AUDIT.md) and [the verification receipt](checks/kernel-verification.json).
 
 Executed checks:
 

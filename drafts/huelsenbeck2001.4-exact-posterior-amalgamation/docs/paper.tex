@@ -9,7 +9,7 @@
 \newcommand{\restr}[2]{#1|_{#2}}
 \title{Exact amalgamation of Bayesian tree posteriors\\on a common taxon core}
 \author{The-Anh Vu-Le\\\small Research draft developed with OpenAI Codex}
-\date{Research draft, 29 November 2026}
+\date{Research draft, 1 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -25,12 +25,14 @@ distribution on the union of overlapping taxon sets to a collection of
 topology posterior distributions. We address the exact unrestricted optimum
 of that later objective on common-core covers.
 
-Karcher et al. define the weighted forward-KL objective
+Karcher et al. define the forward-KL objective and explicitly allow positive
+weights. We normalize the weights, which rescales the loss without changing its
+optimizers:
 \begin{equation}\label{eq:objective}
  L(Q)=\sum_{i=1}^k w_i\KL(P_i\Vert Q_i),\qquad
  Q_i=\restr{Q}{X_i},\quad w_i>0,\quad \sum_iw_i=1,
 \end{equation}
-and optimize tractable subsplit-network parameterizations. Here $Q$ ranges over all finite distributions on rooted binary trees on $X=\bigcup_iX_i$. We assume a \emph{sunflower taxon cover}:
+They optimize tractable subsplit-network parameterizations. Here $Q$ ranges over all finite distributions on rooted binary trees on $X=\bigcup_iX_i$. We assume a \emph{sunflower taxon cover}:
 \[
  X_i=C\mathbin{\dot\cup} A_i,\qquad C\ne\varnothing,
  \qquad A_i\cap A_j=\varnothing\quad(i\ne j).
@@ -148,9 +150,12 @@ This objective alone leaves conditional dependence among petals unidentified. It
 The exact checker verifies 63,040 decomposition cases, all 375 compatible three-petal tuples with a three-taxon core and one private taxon per petal, 120 rational posterior examples, and 263 missing-core filler events. An independent implementation enumerates all 105 global five-taxon binary trees, their 75 compatible local-tree pairs, and 100 further rational posterior examples. These checks support the implementation; the identities above are symbolic proofs.
 
 \section{Lean correspondence and status}
-All 14 theorem targets passed the pinned build and sandboxed Comparator
-with Lean's default kernel. The enforcing dependency audit covered 317
-library and Solution declarations. NanoDa was disabled in the local run.
+All 14 theorem targets passed a fresh pinned build and sandboxed Comparator
+under both NanoDa and Lean's default kernel. The enforcing dependency audit
+covered 317 library and Solution declarations, with only the standard
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}
+dependencies. All 42 original public library theorem headers and the 14
+submission target statements are preserved.
 The standalone Challenge contains 14 intentional theorem placeholders.
 
 The mathematical objects in the formal statements are finite mass arrays and concrete rooted binary trees in attachment coordinates. The decomposition and literal pruning lemmas prove the coordinate construction, and \texttt{sampler\_tree\_marginal} composes the probability calculation with the actual tree retraction. Child permutations are represented by an explicit inductive relation. Choosing a consistent plane representative of an unordered core is a coordinate convention, not a distributional assumption. No claim about an arbitrary external Newick parser or MCMC program is formalized.
@@ -169,7 +174,7 @@ Corollary~\ref{thm:optimum} & \texttt{barycenter\_probability}, \texttt{loss\_lo
 \end{center}
 
 \begingroup
-\small
+\footnotesize
 \begin{thebibliography}{9}
 \setlength{\itemsep}{0pt}
 \setlength{\parsep}{0pt}

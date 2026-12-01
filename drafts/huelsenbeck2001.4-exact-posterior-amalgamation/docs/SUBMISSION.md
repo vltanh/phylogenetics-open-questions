@@ -1,6 +1,6 @@
 # Review record and Palomar handoff
 
-Prepared 29 November 2026. This package follows the repository's
+Reviewed 1 December 2026. This package follows the repository's
 `fischer2025-perfect.3-fixing-taxon-extremum` layout.
 
 ## Submission fields
@@ -34,11 +34,18 @@ in the proof library or Solution. Registry metadata validates against the offici
 formalization.yaml v0.4 schema. The manuscript PDF was built with LaTeX, rendered,
 and visually inspected.
 
-All 14 theorem targets passed the pinned build and sandboxed Comparator with
-Lean's default kernel. The enforcing dependency audit checked 317 library and
-Solution declarations and reported only the permitted standard axioms.
-The local Comparator run disabled NanoDa and used independent Challenge and
-Solution exports. There has been no external registry submission.
+All 14 theorem targets passed the fresh pinned build and sandboxed Comparator
+under both NanoDa and Lean's default kernel in one invocation. The enforcing
+dependency audit checked 317 library and Solution declarations and reported only
+the permitted standard axioms. The original 42 public library theorem headers
+and 14 target statements are preserved. Machine-readable receipts and raw logs
+are in `checks/kernel-verification.json` and `checks/runtime/`. There has been
+no external registry submission.
+
+[Source and model review](AUDIT.md) distinguishes the original question's verified
+2024 literature solution from our complete, unpublished common-core extension.
+The extension remains Claimed; its artifact merits Verified status. General-cover
+optimization and pooled-data posterior reconstruction are separate tasks.
 
 ## Reproduce local checks
 
@@ -48,6 +55,7 @@ From this question directory:
 python checks/verify.py
 python checks/independent_tree_audit.py
 python lean/scripts/sync_submission.py --check
+python checks/source_audit.py
 python checks/package_submission.py --check
 ```
 
@@ -60,7 +68,8 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-The tracked Comparator configuration enables NanoDa.
+The tracked Comparator configuration enables both checked kernels. The source
+audit requires `pip install -r checks/requirements.txt`.
 
 ## Portable archive
 

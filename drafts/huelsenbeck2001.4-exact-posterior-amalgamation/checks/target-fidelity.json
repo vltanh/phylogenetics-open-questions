@@ -1,0 +1,356 @@
+{
+  "original_pr": 112,
+  "original_head": "937ffc1207122659705dc34e36a14b3ef1772e53",
+  "original_source_root": "huelsenbeck2001.4-exact-posterior-amalgamation",
+  "original_public_theorem_headers_preserved": 42,
+  "submission_target_headers_preserved": 14,
+  "normalization": "Whitespace and explicit PosteriorAmalgamation.Tree qualification only. No mathematical target changes.",
+  "original_files": [
+    {
+      "file": "lean/PosteriorAmalgamation/Coupling.lean",
+      "sha256": "6fcf38109ff3e7484fa05ff5cc28bdafc1b5437d7f90ae56fc5f602ec44befca",
+      "byte_identical_to_original": false,
+      "public_theorem_headers": 6,
+      "theorem_headers": {
+        "product_total": {
+          "private": false,
+          "signature": "{I A : Type*} [Fintype I] [Fintype A] (a : I \u2192 A \u2192 \u211d) (ha : \u2200 i, \u2211 x, a i x = 1) : (\u2211 f : I \u2192 A, \u220f i, a i (f i)) = 1"
+        },
+        "product_marginal": {
+          "private": false,
+          "signature": "{I A : Type*} [Fintype I] [Fintype A] (a : I \u2192 A \u2192 \u211d) (ha : \u2200 i, \u2211 x, a i x = 1) (i : I) (x : A) : (\u2211 f : I \u2192 A, if f i = x then \u220f j, a j (f j) else 0) = a i x"
+        },
+        "coupling_total": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] (r : S \u2192 \u211d) (a : I \u2192 S \u2192 A \u2192 \u211d) (hr : \u2211 s, r s = 1) (ha : \u2200 i s, \u2211 x, a i s x = 1) : (\u2211 s, \u2211 f : I \u2192 A, r s * \u220f i, a i s (f i)) = 1"
+        },
+        "coupling_marginal": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] (r : S \u2192 \u211d) (a : I \u2192 S \u2192 A \u2192 \u211d) (ha : \u2200 i s, \u2211 x, a i s x = 1) (i : I) (s : S) (x : A) : (\u2211 f : I \u2192 A, if f i = x then r s * \u220f j, a j s (f j) else 0) = r s * a i s x"
+        },
+        "coupling_pushforward": {
+          "private": false,
+          "signature": "{I S A B : Type*} [Fintype I] [Fintype S] [Fintype A] (r : S \u2192 \u211d) (a : I \u2192 S \u2192 A \u2192 \u211d) (ha : \u2200 i s, \u2211 x, a i s x = 1) (i : I) (s : S) (g : A \u2192 B) (y : B) : (\u2211 f : I \u2192 A, if g (f i) = y then r s * \u220f j, a j s (f j) else 0) = \u2211 x, if g x = y then r s * a i s x else 0"
+        },
+        "sampler_tree_marginal": {
+          "private": false,
+          "signature": "{I S K C A : Type*} [Fintype I] [Fintype S] [Fintype K] [DecidableEq I] (xs : List I) (hn : xs.Nodup) (i : I) (hi : i \u2208 xs) (t : S \u2192 PosteriorAmalgamation.Tree C) (d : (s : S) \u2192 I \u2192 K \u2192 Decor (PosteriorAmalgamation.Tree A) (t s)) (r : S \u2192 \u211d) (a : I \u2192 S \u2192 K \u2192 \u211d) (ha : \u2200 i s, \u2211 x, a i s x = 1) (u : PosteriorAmalgamation.Tree (C \u2295 A)) : (\u2211 s, \u2211 f : I \u2192 K, if PosteriorAmalgamation.Tree.prune (Decor.keep i) (Decor.decode Sum.inl (fun z => z.2.map (fun x => Sum.inr (z.1,x))) (Decor.assemble xs (fun j => d s j (f j)))) = some u then r s * \u220f j, a j s (f j) else 0) = \u2211 s, \u2211 x : K, if Decor.decode Sum.inl (PosteriorAmalgamation.Tree.map Sum.inr) (d s i x) = u then r s * a i s x else 0"
+        }
+      }
+    },
+    {
+      "file": "lean/PosteriorAmalgamation/Defs.lean",
+      "sha256": "72d350ae61ff2e59c7706611e4bfe1508981fee577202f3c9711412fb7b66098",
+      "byte_identical_to_original": true,
+      "public_theorem_headers": 0,
+      "theorem_headers": {}
+    },
+    {
+      "file": "lean/PosteriorAmalgamation/Information.lean",
+      "sha256": "ddce2f5cd0ef23e097c31bd26c609448ca4ff482f405402f9ed9b3b0d58ece3a",
+      "byte_identical_to_original": false,
+      "public_theorem_headers": 19,
+      "theorem_headers": {
+        "entropyTerm_self": {
+          "private": false,
+          "signature": "(p : \u211d) : entropyTerm p p = 0"
+        },
+        "entropy_self": {
+          "private": false,
+          "signature": "{\u03a9 : Type*} [Fintype \u03a9] (p : \u03a9 \u2192 \u211d) : entropy p p = 0"
+        },
+        "entropy_eq_KL": {
+          "private": false,
+          "signature": "{\u03a9 : Type*} [Fintype \u03a9] {p q : \u03a9 \u2192 \u211d} (hp : Probability p) (hq : Probability q) : entropy p q = \u2211 x, p x * (Real.log (p x) - Real.log (q x))"
+        },
+        "entropyTerm_nonneg": {
+          "private": false,
+          "signature": "{p q : \u211d} (hp : 0 \u2264 p) (hq : 0 \u2264 q) (hs : 0 < p \u2192 0 < q) : 0 \u2264 entropyTerm p q"
+        },
+        "entropyTerm_zero_iff": {
+          "private": false,
+          "signature": "{p q : \u211d} (hp : 0 \u2264 p) (hq : 0 \u2264 q) (hs : 0 < p \u2192 0 < q) : entropyTerm p q = 0 \u2194 p = q"
+        },
+        "entropy_nonneg": {
+          "private": false,
+          "signature": "{\u03a9 : Type*} [Fintype \u03a9] {p q : \u03a9 \u2192 \u211d} (hp : \u2200 x, 0 \u2264 p x) (hq : \u2200 x, 0 \u2264 q x) (hs : Dominates q p) : 0 \u2264 entropy p q"
+        },
+        "entropy_zero_iff": {
+          "private": false,
+          "signature": "{\u03a9 : Type*} [Fintype \u03a9] {p q : \u03a9 \u2192 \u211d} (hp : \u2200 x, 0 \u2264 p x) (hq : \u2200 x, 0 \u2264 q x) (hs : Dominates q p) : entropy p q = 0 \u2194 p = q"
+        },
+        "term_product": {
+          "private": true,
+          "signature": "{p r a b : \u211d} (hp : 0 \u2264 p) (hr : 0 \u2264 r) (ha : 0 \u2264 a) (hb : 0 \u2264 b) (hpr : 0 < p \u2192 0 < r) (hab : 0 < p \u2192 0 < a \u2192 0 < b) : entropyTerm (p*a) (r*b) = a * entropyTerm p r + p * entropyTerm a b + (r-p)*(b-a)"
+        },
+        "entropy_chain": {
+          "private": false,
+          "signature": "{A : Type*} [Fintype A] {p r : \u211d} {a b : A \u2192 \u211d} (hp : 0 \u2264 p) (hr : 0 \u2264 r) (ha : Probability a) (hb : Probability b) (hpr : 0 < p \u2192 0 < r) (hab : 0 < p \u2192 Dominates b a) : (\u2211 x, entropyTerm (p * a x) (r * b x)) = entropyTerm p r + p * entropy a b"
+        },
+        "barycenter_nonneg": {
+          "private": false,
+          "signature": "{I S : Type*} [Fintype I] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} (hw : \u2200 i, 0 \u2264 w i) (hp : \u2200 i s, 0 \u2264 p i s) (s : S) : 0 \u2264 barycenter w p s"
+        },
+        "barycenter_positive": {
+          "private": false,
+          "signature": "{I S : Type*} [Fintype I] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hp : \u2200 i s, 0 \u2264 p i s) {i : I} {s : S} (hi : 0 < p i s) : 0 < barycenter w p s"
+        },
+        "barycenter_probability": {
+          "private": false,
+          "signature": "{I S : Type*} [Fintype I] [Fintype S] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} (hw : Probability w) (hp : \u2200 i, Probability (p i)) : Probability (barycenter w p)"
+        },
+        "term_barycenter": {
+          "private": true,
+          "signature": "{p m r : \u211d} (hm : 0 < m) (hr : 0 < r) : entropyTerm p r = entropyTerm p m + entropyTerm m r + (p-m)*(Real.log m - Real.log r)"
+        },
+        "barycenter_cell": {
+          "private": false,
+          "signature": "{I : Type*} [Fintype I] {w p : I \u2192 \u211d} {r : \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i, 0 \u2264 p i) (hr : 0 \u2264 r) (hs : 0 < (\u2211 i, w i*p i) \u2192 0 < r) : (\u2211 i, w i*entropyTerm (p i) r) = (\u2211 i, w i*entropyTerm (p i) (\u2211 j, w j*p j)) + entropyTerm (\u2211 i, w i*p i) r"
+        },
+        "barycenter_identity": {
+          "private": false,
+          "signature": "{I S : Type*} [Fintype I] [Fintype S] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (hs : Dominates r (barycenter w p)) : (\u2211 i, w i * entropy (p i) r) = js w p + entropy (barycenter w p) r"
+        },
+        "loss_decomposition": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (ha : \u2200 i s, Probability (a i s)) (hb : \u2200 i s, Probability (b i s)) (hs : Dominates r (barycenter w p)) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : loss w p a r b = js w p + entropy (barycenter w p) r + conditionalGap w p a b"
+        },
+        "conditionalGap_nonneg": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} (hw : \u2200 i, 0 \u2264 w i) (hp : \u2200 i s, 0 \u2264 p i s) (ha : \u2200 i s x, 0 \u2264 a i s x) (hb : \u2200 i s x, 0 \u2264 b i s x) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : 0 \u2264 conditionalGap w p a b"
+        },
+        "loss_lower_bound": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (ha : \u2200 i s, Probability (a i s)) (hb : \u2200 i s, Probability (b i s)) (hs : Dominates r (barycenter w p)) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : js w p \u2264 loss w p a r b"
+        },
+        "loss_attained": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a : I \u2192 S \u2192 A \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (ha : \u2200 i s, Probability (a i s)) : loss w p a (barycenter w p) a = js w p"
+        },
+        "loss_eq_iff": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (ha : \u2200 i s, Probability (a i s)) (hb : \u2200 i s, Probability (b i s)) (hs : Dominates r (barycenter w p)) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : loss w p a r b = js w p \u2194 r = barycenter w p \u2227 \u2200 i s, 0 < p i s \u2192 a i s = b i s"
+        },
+        "js_zero_iff": {
+          "private": false,
+          "signature": "{I S : Type*} [Fintype I] [Fintype S] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hp : \u2200 i s, 0 \u2264 p i s) : js w p = 0 \u2194 \u2200 i, p i = barycenter w p"
+        }
+      }
+    },
+    {
+      "file": "lean/PosteriorAmalgamation/Main.lean",
+      "sha256": "9ebcced9c0549f9dea7be372a767afb245cc5c4e95361f5d274b35fad66ed585",
+      "byte_identical_to_original": true,
+      "public_theorem_headers": 0,
+      "theorem_headers": {}
+    },
+    {
+      "file": "lean/PosteriorAmalgamation/Trees.lean",
+      "sha256": "dae77b81610567dd2599800280a45007aeb6005d7ad6472df30933a4d6a9de95",
+      "byte_identical_to_original": false,
+      "public_theorem_headers": 17,
+      "theorem_headers": {
+        "map_map": {
+          "private": false,
+          "signature": "(f : \u03b1 \u2192 \u03b2) (g : \u03b2 \u2192 \u03b3) (t : PosteriorAmalgamation.Tree \u03b1) : (t.map f).map g = t.map (g \u2218 f)"
+        },
+        "prune_map": {
+          "private": false,
+          "signature": "(f : \u03b2 \u2192 Option \u03b3) (g : \u03b1 \u2192 \u03b2) (t : PosteriorAmalgamation.Tree \u03b1) : prune f (t.map g) = prune (fun x => f (g x)) t"
+        },
+        "prune_some": {
+          "private": false,
+          "signature": "(f : \u03b1 \u2192 \u03b2) (t : PosteriorAmalgamation.Tree \u03b1) : prune (fun x => some (f x)) t = some (t.map f)"
+        },
+        "prune_none": {
+          "private": false,
+          "signature": "(t : PosteriorAmalgamation.Tree \u03b1) : prune (fun _ : \u03b1 => (none : Option \u03b2)) t = none"
+        },
+        "count_join": {
+          "private": false,
+          "signature": "[DecidableEq \u03b1] (l r : Option (PosteriorAmalgamation.Tree \u03b1)) (a : \u03b1) : optionCount (join l r) a = optionCount l a + optionCount r a"
+        },
+        "prune_count": {
+          "private": false,
+          "signature": "[DecidableEq \u03b1] [DecidableEq \u03b2] (f : \u03b1 \u2192 Option \u03b2) (a : \u03b1) (b : \u03b2) (h : \u2200 x, f x = some b \u2194 x = a) (t : PosteriorAmalgamation.Tree \u03b1) : optionCount (prune f t) b = count t a"
+        },
+        "Same.count_eq": {
+          "private": false,
+          "signature": "[DecidableEq \u03b1] {s t : PosteriorAmalgamation.Tree \u03b1} (h : Same s t) (a : \u03b1) : count s a = count t a"
+        },
+        "decode_prepend": {
+          "private": false,
+          "signature": "(c : C \u2192 \u03b1) (f : P \u2192 PosteriorAmalgamation.Tree \u03b1) {t : PosteriorAmalgamation.Tree C} (p : P) (d : Decor P t) : decode c f (prepend p d) = PosteriorAmalgamation.Tree.fork (f p) (decode c f d)"
+        },
+        "select_append": {
+          "private": false,
+          "signature": "[DecidableEq \u03b9] (i : \u03b9) (xs ys : List (\u03b9 \u00d7 P)) : select i (xs ++ ys) = select i xs ++ select i ys"
+        },
+        "select_block": {
+          "private": false,
+          "signature": "[DecidableEq \u03b9] (i j : \u03b9) (xs : List P) : select i (xs.map (fun p => (j,p))) = if j = i then xs else []"
+        },
+        "select_tagged_absent": {
+          "private": false,
+          "signature": "[DecidableEq \u03b9] {i : \u03b9} (xs : List \u03b9) (f : \u03b9 \u2192 List P) (hi : i \u2209 xs) : select i (tagged xs f) = []"
+        },
+        "select_tagged": {
+          "private": false,
+          "signature": "[DecidableEq \u03b9] {i : \u03b9} (xs : List \u03b9) (f : \u03b9 \u2192 List P) (hn : xs.Nodup) (hi : i \u2208 xs) : select i (tagged xs f) = f i"
+        },
+        "project_assemble": {
+          "private": false,
+          "signature": "[DecidableEq \u03b9] (xs : List \u03b9) (hn : xs.Nodup) (i : \u03b9) (hi : i \u2208 xs) {t : PosteriorAmalgamation.Tree C} (d : \u03b9 \u2192 Decor P t) : project i (assemble xs d) = d i"
+        },
+        "prune_hang": {
+          "private": true,
+          "signature": "[DecidableEq \u03b9] (i : \u03b9) (xs : List (\u03b9 \u00d7 PosteriorAmalgamation.Tree A)) (t : PosteriorAmalgamation.Tree (C \u2295 (\u03b9 \u00d7 A))) (u : PosteriorAmalgamation.Tree (C \u2295 A)) (h : PosteriorAmalgamation.Tree.prune (keep i) t = some u) : PosteriorAmalgamation.Tree.prune (keep i) (hang (fun z => z.2.map (fun a => Sum.inr (z.1,a))) xs t) = some (hang (PosteriorAmalgamation.Tree.map Sum.inr) (select i xs) u)"
+        },
+        "prune_decode": {
+          "private": false,
+          "signature": "[DecidableEq \u03b9] (i : \u03b9) {t : PosteriorAmalgamation.Tree C} (d : Decor (\u03b9 \u00d7 PosteriorAmalgamation.Tree A) t) : PosteriorAmalgamation.Tree.prune (keep i) (decode Sum.inl (fun z => z.2.map (fun a => Sum.inr (z.1,a))) d) = some (decode Sum.inl (PosteriorAmalgamation.Tree.map Sum.inr) (project i d))"
+        },
+        "sunflower_gluing": {
+          "private": false,
+          "signature": "[DecidableEq \u03b9] (xs : List \u03b9) (hn : xs.Nodup) {t : PosteriorAmalgamation.Tree C} (d : \u03b9 \u2192 Decor (PosteriorAmalgamation.Tree A) t) (i : \u03b9) (hi : i \u2208 xs) : PosteriorAmalgamation.Tree.prune (keep i) (decode Sum.inl (fun z => z.2.map (fun a => Sum.inr (z.1,a))) (assemble xs d)) = some (decode Sum.inl (PosteriorAmalgamation.Tree.map Sum.inr) (d i))"
+        },
+        "decompose_same": {
+          "private": false,
+          "signature": "(t : PosteriorAmalgamation.Tree (C \u2295 A)) : PosteriorAmalgamation.Tree.Same (decompose t).decode t"
+        },
+        "decompose_core": {
+          "private": false,
+          "signature": "(t : PosteriorAmalgamation.Tree (C \u2295 A)) : PosteriorAmalgamation.Tree.prune (fun x => match x with | Sum.inl c => some c | Sum.inr _ => none) t = (decompose t).core"
+        }
+      }
+    },
+    {
+      "file": "lean/palomar/PosteriorAmalgamation/Challenge.lean",
+      "sha256": "f1118b765e401d6381a7f51ac5109c253d7b60488dd22c0accb8fc0d8be1d876",
+      "byte_identical_to_original": false,
+      "public_theorem_headers": 14,
+      "theorem_headers": {
+        "retained_taxon_count": {
+          "private": false,
+          "signature": "[DecidableEq \u03b1] [DecidableEq \u03b2] (f : \u03b1 \u2192 Option \u03b2) (a : \u03b1) (b : \u03b2) (h : \u2200 x, f x = some b \u2194 x = a) (t : PosteriorAmalgamation.Tree \u03b1) : optionCount (prune f t) b = count t a"
+        },
+        "child_swap_counts": {
+          "private": false,
+          "signature": "[DecidableEq \u03b1] {s t : PosteriorAmalgamation.Tree \u03b1} (h : Same s t) (a : \u03b1) : count s a = count t a"
+        },
+        "coordinate_decomposition": {
+          "private": false,
+          "signature": "(t : PosteriorAmalgamation.Tree (C \u2295 A)) : PosteriorAmalgamation.Tree.Same (decompose t).decode t"
+        },
+        "induced_core": {
+          "private": false,
+          "signature": "(t : PosteriorAmalgamation.Tree (C \u2295 A)) : PosteriorAmalgamation.Tree.prune (fun x => match x with | Sum.inl c => some c | Sum.inr _ => none) t = (decompose t).core"
+        },
+        "sunflower_gluing": {
+          "private": false,
+          "signature": "[DecidableEq \u03b9] (xs : List \u03b9) (hn : xs.Nodup) {t : PosteriorAmalgamation.Tree C} (d : \u03b9 \u2192 Decor (PosteriorAmalgamation.Tree A) t) (i : \u03b9) (hi : i \u2208 xs) : PosteriorAmalgamation.Tree.prune (keep i) (decode Sum.inl (fun z => z.2.map (fun a => Sum.inr (z.1,a))) (assemble xs d)) = some (decode Sum.inl (PosteriorAmalgamation.Tree.map Sum.inr) (d i))"
+        },
+        "sampler_normalization": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] (r : S \u2192 \u211d) (a : I \u2192 S \u2192 A \u2192 \u211d) (hr : \u2211 s, r s = 1) (ha : \u2200 i s, \u2211 x, a i s x = 1) : (\u2211 s, \u2211 f : I \u2192 A, r s * \u220f i, a i s (f i)) = 1"
+        },
+        "actual_tree_marginals": {
+          "private": false,
+          "signature": "{I S K C A : Type*} [Fintype I] [Fintype S] [Fintype K] [DecidableEq I] (xs : List I) (hn : xs.Nodup) (i : I) (hi : i \u2208 xs) (t : S \u2192 PosteriorAmalgamation.Tree C) (d : (s : S) \u2192 I \u2192 K \u2192 Decor (PosteriorAmalgamation.Tree A) (t s)) (r : S \u2192 \u211d) (a : I \u2192 S \u2192 K \u2192 \u211d) (ha : \u2200 i s, \u2211 x, a i s x = 1) (u : PosteriorAmalgamation.Tree (C \u2295 A)) : (\u2211 s, \u2211 f : I \u2192 K, if PosteriorAmalgamation.Tree.prune (Decor.keep i) (Decor.decode Sum.inl (fun z => z.2.map (fun x => Sum.inr (z.1,x))) (Decor.assemble xs (fun j => d s j (f j)))) = some u then r s * \u220f j, a j s (f j) else 0) = \u2211 s, \u2211 x : K, if Decor.decode Sum.inl (PosteriorAmalgamation.Tree.map Sum.inr) (d s i x) = u then r s * a i s x else 0"
+        },
+        "ordinary_kl": {
+          "private": false,
+          "signature": "{\u03a9 : Type*} [Fintype \u03a9] {p q : \u03a9 \u2192 \u211d} (hp : Probability p) (hq : Probability q) : entropy p q = \u2211 x, p x * (Real.log (p x) - Real.log (q x))"
+        },
+        "core_probability": {
+          "private": false,
+          "signature": "{I S : Type*} [Fintype I] [Fintype S] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} (hw : Probability w) (hp : \u2200 i, Probability (p i)) : Probability (barycenter w p)"
+        },
+        "exact_gap": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (ha : \u2200 i s, Probability (a i s)) (hb : \u2200 i s, Probability (b i s)) (hs : Dominates r (barycenter w p)) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : loss w p a r b = js w p + entropy (barycenter w p) r + conditionalGap w p a b"
+        },
+        "sharp_lower_bound": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (ha : \u2200 i s, Probability (a i s)) (hb : \u2200 i s, Probability (b i s)) (hs : Dominates r (barycenter w p)) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : js w p \u2264 loss w p a r b"
+        },
+        "attainment": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a : I \u2192 S \u2192 A \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (ha : \u2200 i s, Probability (a i s)) : loss w p a (barycenter w p) a = js w p"
+        },
+        "all_optimal_marginals": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (ha : \u2200 i s, Probability (a i s)) (hb : \u2200 i s, Probability (b i s)) (hs : Dominates r (barycenter w p)) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : loss w p a r b = js w p \u2194 r = barycenter w p \u2227 \u2200 i s, 0 < p i s \u2192 a i s = b i s"
+        },
+        "exact_compatibility": {
+          "private": false,
+          "signature": "{I S : Type*} [Fintype I] [Fintype S] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hp : \u2200 i s, 0 \u2264 p i s) : js w p = 0 \u2194 \u2200 i, p i = barycenter w p"
+        }
+      }
+    },
+    {
+      "file": "lean/palomar/PosteriorAmalgamation/Solution.lean",
+      "sha256": "ea07cf7b890dd64fd6b8e22c8a3e9c411afe401c40e7cd1e9ec13bac25ff35ac",
+      "byte_identical_to_original": false,
+      "public_theorem_headers": 14,
+      "theorem_headers": {
+        "retained_taxon_count": {
+          "private": false,
+          "signature": "[DecidableEq \u03b1] [DecidableEq \u03b2] (f : \u03b1 \u2192 Option \u03b2) (a : \u03b1) (b : \u03b2) (h : \u2200 x, f x = some b \u2194 x = a) (t : PosteriorAmalgamation.Tree \u03b1) : optionCount (prune f t) b = count t a"
+        },
+        "child_swap_counts": {
+          "private": false,
+          "signature": "[DecidableEq \u03b1] {s t : PosteriorAmalgamation.Tree \u03b1} (h : Same s t) (a : \u03b1) : count s a = count t a"
+        },
+        "coordinate_decomposition": {
+          "private": false,
+          "signature": "(t : PosteriorAmalgamation.Tree (C \u2295 A)) : PosteriorAmalgamation.Tree.Same (decompose t).decode t"
+        },
+        "induced_core": {
+          "private": false,
+          "signature": "(t : PosteriorAmalgamation.Tree (C \u2295 A)) : PosteriorAmalgamation.Tree.prune (fun x => match x with | Sum.inl c => some c | Sum.inr _ => none) t = (decompose t).core"
+        },
+        "sunflower_gluing": {
+          "private": false,
+          "signature": "[DecidableEq \u03b9] (xs : List \u03b9) (hn : xs.Nodup) {t : PosteriorAmalgamation.Tree C} (d : \u03b9 \u2192 Decor (PosteriorAmalgamation.Tree A) t) (i : \u03b9) (hi : i \u2208 xs) : PosteriorAmalgamation.Tree.prune (keep i) (decode Sum.inl (fun z => z.2.map (fun a => Sum.inr (z.1,a))) (assemble xs d)) = some (decode Sum.inl (PosteriorAmalgamation.Tree.map Sum.inr) (d i))"
+        },
+        "sampler_normalization": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] (r : S \u2192 \u211d) (a : I \u2192 S \u2192 A \u2192 \u211d) (hr : \u2211 s, r s = 1) (ha : \u2200 i s, \u2211 x, a i s x = 1) : (\u2211 s, \u2211 f : I \u2192 A, r s * \u220f i, a i s (f i)) = 1"
+        },
+        "actual_tree_marginals": {
+          "private": false,
+          "signature": "{I S K C A : Type*} [Fintype I] [Fintype S] [Fintype K] [DecidableEq I] (xs : List I) (hn : xs.Nodup) (i : I) (hi : i \u2208 xs) (t : S \u2192 PosteriorAmalgamation.Tree C) (d : (s : S) \u2192 I \u2192 K \u2192 Decor (PosteriorAmalgamation.Tree A) (t s)) (r : S \u2192 \u211d) (a : I \u2192 S \u2192 K \u2192 \u211d) (ha : \u2200 i s, \u2211 x, a i s x = 1) (u : PosteriorAmalgamation.Tree (C \u2295 A)) : (\u2211 s, \u2211 f : I \u2192 K, if PosteriorAmalgamation.Tree.prune (Decor.keep i) (Decor.decode Sum.inl (fun z => z.2.map (fun x => Sum.inr (z.1,x))) (Decor.assemble xs (fun j => d s j (f j)))) = some u then r s * \u220f j, a j s (f j) else 0) = \u2211 s, \u2211 x : K, if Decor.decode Sum.inl (PosteriorAmalgamation.Tree.map Sum.inr) (d s i x) = u then r s * a i s x else 0"
+        },
+        "ordinary_kl": {
+          "private": false,
+          "signature": "{\u03a9 : Type*} [Fintype \u03a9] {p q : \u03a9 \u2192 \u211d} (hp : Probability p) (hq : Probability q) : entropy p q = \u2211 x, p x * (Real.log (p x) - Real.log (q x))"
+        },
+        "core_probability": {
+          "private": false,
+          "signature": "{I S : Type*} [Fintype I] [Fintype S] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} (hw : Probability w) (hp : \u2200 i, Probability (p i)) : Probability (barycenter w p)"
+        },
+        "exact_gap": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (ha : \u2200 i s, Probability (a i s)) (hb : \u2200 i s, Probability (b i s)) (hs : Dominates r (barycenter w p)) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : loss w p a r b = js w p + entropy (barycenter w p) r + conditionalGap w p a b"
+        },
+        "sharp_lower_bound": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (ha : \u2200 i s, Probability (a i s)) (hb : \u2200 i s, Probability (b i s)) (hs : Dominates r (barycenter w p)) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : js w p \u2264 loss w p a r b"
+        },
+        "attainment": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a : I \u2192 S \u2192 A \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (ha : \u2200 i s, Probability (a i s)) : loss w p a (barycenter w p) a = js w p"
+        },
+        "all_optimal_marginals": {
+          "private": false,
+          "signature": "{I S A : Type*} [Fintype I] [Fintype S] [Fintype A] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} {a b : I \u2192 S \u2192 A \u2192 \u211d} {r : S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hws : \u2211 i, w i = 1) (hp : \u2200 i s, 0 \u2264 p i s) (hr : \u2200 s, 0 \u2264 r s) (ha : \u2200 i s, Probability (a i s)) (hb : \u2200 i s, Probability (b i s)) (hs : Dominates r (barycenter w p)) (hc : \u2200 i s, 0 < p i s \u2192 Dominates (b i s) (a i s)) : loss w p a r b = js w p \u2194 r = barycenter w p \u2227 \u2200 i s, 0 < p i s \u2192 a i s = b i s"
+        },
+        "exact_compatibility": {
+          "private": false,
+          "signature": "{I S : Type*} [Fintype I] [Fintype S] {w : I \u2192 \u211d} {p : I \u2192 S \u2192 \u211d} (hw : \u2200 i, 0 < w i) (hp : \u2200 i s, 0 \u2264 p i s) : js w p = 0 \u2194 \u2200 i, p i = barycenter w p"
+        }
+      }
+    }
+  ]
+}
