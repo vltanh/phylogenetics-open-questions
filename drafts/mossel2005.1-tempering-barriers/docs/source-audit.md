@@ -1,6 +1,6 @@
-# Draft proof audit
+# Proof and verification audit
 
-Date: 29 November 2026. Scope: source review and independent exact checks; **no Lean compilation**.
+Updated 30 November 2026. This audit covers the published question and likelihood input, the pinned Lean proofs and the independent exact checks.
 
 ## Mathematical review
 
@@ -24,7 +24,7 @@ Lean/Mathlib: `v4.37.0-rc1`; Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf
 | Prior-power envelope | `Real.self_le_rpow_of_le_one`, `Real.rpow_le_one`, `Real.one_le_rpow`, `Real.rpow_le_self_of_one_le`, `setIntegral_const` |
 | Resource inversion | `Real.exp_add`, `Real.le_log_iff_exp_le` |
 
-Source API inspection cannot establish elaboration or kernel acceptance. The draft supplies `scripts/Audit.lean` and Comparator configuration for that later stage.
+The pinned build passed after choosing the nonnegative-real product inequality in `Products.lean` and unfolding the decidable finite adjacency predicate before evaluating the certificate in `Topology.lean`. These changes preserve all 18 original targets.
 
 ## Executed checks
 
@@ -37,8 +37,10 @@ Source API inspection cannot establish elaboration or kernel acceptance. The dra
 
 `lean/scripts/sync_submission.py --check` passed: 18 copied theorem signatures, identical independent Challenge definitions, and no source-level admissions or custom axioms in the library or Solution. The Challenge alone has intentional specification holes.
 
-`formalization.yaml` validated against the v0.4 JSON schema. The PDF was generated twice with LaTeX and all seven pages were rendered and visually inspected; no overflow or unresolved references remained.
+The full pinned `lake build` passed. The source axiom audit found only `propext`, `Classical.choice`, and `Quot.sound` across all 18 targets. Sandboxed Comparator checked every target with NanoDa and Lean’s default kernel. The original archived PR head has 24 byte-identical payloads.
 
-## Pending
+The v0.4 metadata schema passed validation. All pages of the regenerated PDF were rendered and visually inspected.
 
-Lean elaboration, kernel/axiom extraction, Comparator/NanoDa execution, and independent human mathematical/novelty review. The original likelihood construction, MH path construction, and raw-tree encoding bridge remain explicitly outside the formalized new argument.
+## Scope
+
+The phylogenetic application uses the published likelihood estimate and standard Metropolis–Hastings invariance. The graph interpretation is independently checked by enumerating actual five-leaf moves. The exact formal claims retain their stated measurable trajectory, product measure, and move-support hypotheses.

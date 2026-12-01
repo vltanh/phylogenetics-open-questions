@@ -2,7 +2,7 @@
 
 ## Selection
 
-Source checked on 29 November 2026: `questions.tsv` at base commit `0960bcc7ac47dc7e28b8be676aaefecac5665507`, main directories and PR bodies through #52. The primary question is `mossel2005.1`; `mossel2006.4` repeats it. Both had no existing draft listed. The direction is a rigorous analysis of Metropolis coupling on the authors' mixture obstruction.
+Mossel and Vigoda ask whether Metropolis-coupled MCMC overcomes mixture bottlenecks in the Science paper, p. 2209, and again in their Annals paper, §3, p. 2233. The catalogue records these as `mossel2005.1` and `mossel2006.4`. PR #60 supplies the single curated package addressing both. [Science](https://www2.stat.duke.edu/~scs/Projects/Trees/Theory/MosselVigoda2005_Science.pdf#page=4) · [Annals author copy](https://arxiv.org/pdf/q-bio/0505002v5#page=19)
 
 ## Established
 
@@ -24,12 +24,11 @@ Source checked on 29 November 2026: `questions.tsv` at base commit `0960bcc7ac47
 - Mossel–Vigoda (2006), Lemma 20 gives the uniform likelihood gap; Section 3 asks about MC3. [Paper](https://arxiv.org/abs/q-bio/0505002).
 - Altekar et al. (2004), DOI [10.1093/bioinformatics/btg427](https://doi.org/10.1093/bioinformatics/btg427), specifies posterior-density heating and swap acceptance.
 - Woodard–Schmidler–Huber (2009), DOI [10.1214/EJP.v14-638](https://doi.org/10.1214/EJP.v14-638), already gives general sufficient conditions for torpid parallel tempering. This package makes no general-priority claim over those theorems.
-- Mossel–Vigoda's 2006 response, DOI [10.1126/science.1124180](https://doi.org/10.1126/science.1124180), acknowledges finite experimental success on their example and asks for theoretical/systematic understanding. A fixed-ladder asymptotic worst-start result does not contradict that observation.
+- Ronquist et al. observed successful traversal on a finite mixture example, including with three heated chains. Mossel and Vigoda’s response asks for a theoretical or systematic account of when it succeeds. The present asymptotic bound uses worst-case initialization. [Comment](https://doi.org/10.1126/science.1123622) · [Response](https://doi.org/10.1126/science.1124180)
 
 ## Outstanding obligations
 
-1. Compile the draft with the pinned Lean/Mathlib and fix any elaboration issues; then run kernel/axiom audit and Comparator/NanoDa. No compilation was requested or performed.
-2. Independent human mathematical/novelty review, particularly of the exact prior-coordinate convention and source likelihood input.
-3. Generalize to ladders whose inverse temperatures approach zero; a lower bound alone cannot prove a schedule sufficient.
-4. Study direct peak-jump proposals and typical initial distributions.
-5. If full end-to-end Lean verification is desired, formalize the original source's likelihood construction/concentration estimates, MH invariant-path construction and raw tree graph representation. None is silently claimed here.
+1. Independent human mathematical/novelty review, particularly of the exact prior-coordinate convention and source likelihood input.
+2. Generalize to ladders whose inverse temperatures approach zero; a lower bound alone cannot prove a schedule sufficient.
+3. Study direct peak-jump proposals and typical initial distributions.
+4. The end-to-end phylogenetic application would also require formalizing the source likelihood and concentration estimates, a Metropolis–Hastings invariant trajectory, and the raw tree graph representation.

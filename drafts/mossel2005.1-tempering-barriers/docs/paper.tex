@@ -18,15 +18,15 @@
 \maketitle
 \begin{center}\footnotesize
 Research directed by The-Anh Vu-Le; manuscript, proof drafts and checks prepared
-with OpenAI Codex. No independent human review or Lean compilation is claimed.
+with OpenAI Codex. Lean and Comparator with NanoDa checked the formal results.
 \end{center}
 \begin{abstract}
-Mossel and Vigoda asked whether Metropolis-coupled MCMC avoids the bottleneck of their two-tree mixture. We give a negative answer for every fixed finite ladder of positive inverse temperatures, for joint topology and continuous branch-length samplers whose local moves cannot jump directly between the two peak topologies. The conclusion concerns the cold coordinate itself. If every heated intermediate-to-peak mass ratio is at most $K e^{-\beta_i G}$, conditioning the product stationary law on all replicas occupying the smaller cold peak gives cold-event bias at least $1/2-tkK e^{-\beta_{\min}G}$ after $t$ elementary transitions. The proof cancels the potentially very small mass of that conditioning event. Uniform likelihood bounds are integrated \emph{after} heating, so the argument applies to joint-state targets rather than substituting a powered marginal likelihood. The published mixture estimates have $G=cN$ for $N$ sites. A finite resource inequality also requires $\beta_{\min}G\le\log(4tkK)$ before this initialization can be within $1/4$ in cold total variation. Arbitrarily hot, data-dependent ladders remain unresolved. The accompanying uncompiled Lean draft states and proves all new numbered results with the same probability spaces and hypotheses.
+Mossel and Vigoda asked whether Metropolis-coupled MCMC avoids the bottleneck of their two-tree mixture. We give a negative answer for every fixed finite ladder of positive inverse temperatures, for joint topology and continuous branch-length samplers whose local moves cannot jump directly between the two peak topologies. The conclusion concerns the cold coordinate itself. If every heated intermediate-to-peak mass ratio is at most $K e^{-\beta_i G}$, conditioning the product stationary law on all replicas occupying the smaller cold peak gives cold-event bias at least $1/2-tkK e^{-\beta_{\min}G}$ after $t$ elementary transitions. The proof cancels the potentially very small mass of that conditioning event. Uniform likelihood bounds are integrated \emph{after} heating, so the argument applies to joint-state targets rather than substituting a powered marginal likelihood. The published mixture estimates have $G=cN$ for $N$ sites. A finite resource inequality also requires $\beta_{\min}G\le\log(4tkK)$ before this initialization can be within $1/4$ in cold total variation. Arbitrarily hot, data-dependent ladders remain unresolved. The accompanying Lean formalization checks all new numbered results with the same probability spaces and hypotheses.
 \end{abstract}
 
 \section{Question and scope}
 
-The catalogue question \code{mossel2005.1} asks whether Metropolis coupling can overcome the phylogenetic mixture bottleneck; the same question is repeated in Section 3 of the full paper \cite{mv2005,mv2006}. General failures of tempering were established independently in other settings \cite{woodard}. Our contribution is a direct cold-marginal bound for the original phylogenetic obstruction, including continuous branch parameters, arbitrary swap frequencies and all positive fixed ladders.
+Mossel and Vigoda ask whether Metropolis coupling can overcome the phylogenetic mixture bottleneck on p.~2209 of the Science paper and in Section~3 of the Annals paper \cite{mv2005,mv2006}. The catalogue records these as \code{mossel2005.1} and \code{mossel2006.4}. General failures of tempering were established independently in other settings \cite{woodard}. Our contribution is a direct cold-marginal bound for the original phylogenetic obstruction, including continuous branch parameters, arbitrary swap frequencies and all positive fixed ladders.
 
 The distinction between a fixed ladder and a ladder changing with the amount of data is essential. We prove a worst-initialization lower bound. It does not say that every initialization is bad, that every finite data set mixes slowly, or that taking inverse temperatures to zero cannot help. It does not cover moves that can directly replace one peak topology by the other. The existing experiments in the 2006 discussion \cite{reply} and the asymptotic statement here concern different quantifiers.
 
@@ -266,7 +266,7 @@ Lemma 4.1 & \code{fifteen\_distinct\_encodings}, \code{peaks\_not\_adjacent}, \c
 \end{center}
 
 \paragraph{Verification status.}
-The user requested draft Lean without compilation. The files have been reviewed at source level, checked against Mathlib's pinned source APIs, and checked mechanically for matching definitions and theorem signatures. No Lean elaboration, kernel checking, axiom extraction, NanoDa or Comparator execution has been performed. The proof library and Solution have no source-level admissions or custom axioms. The independent Challenge deliberately contains theorem specification holes. The term ``draft'' is essential; source inspection is not kernel verification.
+The pinned Lean build passed. Sandboxed Comparator checked all eighteen target statements with NanoDa and Lean’s default kernel. The axiom audit found only \code{propext}, \code{Quot.sound}, and \code{Classical.choice}. The independent Challenge has eighteen intentional specification holes.
 
 The exact Python checker constructs all fifteen tree encodings and their SPR/NNI neighborhoods. It also checks rational MC3 kernels with and without within-topology hidden states: row sums, detailed balance, the product exit-layer identity, and the cold-event inequalities. These targets exercise the new argument. They are not claimed to be likelihoods optimized for an alignment and do not replace the published analytic input.
 
@@ -277,7 +277,7 @@ python checks/verify.py
 python lean/scripts/sync_submission.py --check
 \end{verbatim}\end{quote}
 Build this PDF with \code{pdflatex paper.tex} in \code{docs/}.
-Future kernel checking and Palomar comparison commands are given in the README. No external Palomar submission or acceptance is claimed.
+The README lists the commands to reproduce the build, audit, and comparison.
 
 \begin{thebibliography}{9}
 \bibitem{mv2005} E. Mossel and E. Vigoda.

@@ -21,6 +21,7 @@ theorem peak_cherries :
 /-- Direct finite certificate for the local-move obstruction used by the sampler. -/
 theorem peaks_not_adjacent :
     peakOne ≠ peakTwo ∧ ¬ adjacent5 peakOne peakTwo ∧ ¬ adjacent5 peakTwo peakOne := by
+  unfold adjacent5
   decide
 
 /-- Continuous branch variables are arbitrary: only the topology projection

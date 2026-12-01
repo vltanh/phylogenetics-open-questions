@@ -1,6 +1,6 @@
 # Fixed heating leaves an exponential barrier in phylogenetic MC3
 
-**Question:** `mossel2005.1`, repeated as `mossel2006.4`. Does Metropolis coupling overcome the two-tree-mixture bottleneck?
+**Question —** does Metropolis coupling overcome the two-tree-mixture bottleneck? The catalogue records it as `mossel2005.1` and `mossel2006.4`. [Science, p. 2209](https://www2.stat.duke.edu/~scs/Projects/Trees/Theory/MosselVigoda2005_Science.pdf#page=4) · [Annals of Applied Probability, §3](https://arxiv.org/pdf/q-bio/0505002v5#page=19)
 
 **Result:** every fixed finite ladder of positive inverse temperatures still has exponential **cold-coordinate** worst-initialization mixing time on the published Mossel–Vigoda mixture event. The theorem permits continuous branch lengths, arbitrary within-topology parameter updates, correctly accepted coordinate permutations, and NNI/SPR/TBR topology proposals. The full question remains **partial** because ladders approaching inverse temperature zero and larger topology proposals are not settled.
 
@@ -58,9 +58,9 @@ There are **18 independently restated Palomar targets**. Challenge definitions a
 
 ## Verification status
 
-**Agent-reviewed and mechanically source-audited Lean draft; not compiled.** This follows the requested no-compilation workflow. Source checks verify definition/signature identity and absence of proof admissions or custom axioms. Lean elaboration, kernel/axiom checks, NanoDa and Comparator execution remain pending. The intentional Challenge holes are the specifications, not proved-library admissions.
+The pinned Lean build and sandboxed Comparator verified all 18 targets with NanoDa and Lean’s default kernel. The axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`. Only the independent Challenge has intentional specification holes. The target definitions and signatures match the original package.
 
-The independent exact checker validates all fifteen topology encodings against actual SPR moves, NNI inclusion, peak nonadjacency, and rational MC3 kernels with and without within-topology hidden states. It checks row sums, detailed balance, exit-layer mass cancellation and cold-event bounds. Its rational targets are supplementary tests of the probability argument, not optimized phylogenetic likelihoods. The [audit record](docs/source-audit.md) lists inspected APIs, executed checks, and the remaining kernel checks.
+The independent exact checker validates all fifteen topology encodings against actual SPR moves, NNI inclusion, peak nonadjacency, and rational MC3 kernels with and without within-topology hidden states. It checks row sums, detailed balance, exit-layer mass cancellation and cold-event bounds. Its rational targets test the probability argument. The audit records the source review and all verification commands. [Audit record](docs/source-audit.md)
 
 ```sh
 python checks/verify.py
@@ -70,7 +70,7 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`, following the requested reference layout. Future verification commands, deliberately not run for this draft:
+Reproduce the verified build and checks with the pinned Lean and Mathlib release `v4.37.0-rc1`.
 
 ```sh
 cd lean

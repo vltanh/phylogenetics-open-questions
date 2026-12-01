@@ -95,7 +95,7 @@ theorem oneExit_mass_bound (ν : I → Measure X) [∀ i, IsFiniteMeasure (ν i)
   calc
     (∏ j, (ν j).real (if j = i then C else A)) ≤
         ∏ j, (if j = i then r i else 1) * (ν j).real A := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · intro j _
         exact measureReal_nonneg
       · intro j _
