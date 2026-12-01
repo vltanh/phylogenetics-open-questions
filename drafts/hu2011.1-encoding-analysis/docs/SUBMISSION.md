@@ -1,6 +1,6 @@
 # Palomar submission notes
 
-- Project directory: `hu2011.1-encoding-analysis/lean`.
+- Repository project directory: `drafts/hu2011.1-encoding-analysis/lean`.
 - Lean and Mathlib: `v4.37.0-rc1`, with the committed lockfile.
 - Challenge: `palomar/AdjacencyRigidity/Challenge.lean`.
 - Solution: `palomar/AdjacencyRigidity/Solution.lean`.
@@ -13,7 +13,6 @@ The Challenge imports only Mathlib. Its complete definitions are copied from
 not import the Challenge. The synchronization script checks definitions and
 statement signatures against their generated forms.
 
-The package is prepared for submission as a reviewed proof draft. Before
-representing it as mechanically verified, run the build, axiom audit, and
-Comparator commands in the README and resolve any elaboration issues. No
-submission or external acceptance has been performed.
+All 14 targets passed the pinned build, axiom audits, and independent Comparator
+with Lean’s default kernel. The shipped configuration also enables NanoDa.
+The reproduction commands are in the package README.

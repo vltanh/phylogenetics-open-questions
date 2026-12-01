@@ -15,7 +15,7 @@ theorem gain_eq (q : Matching α → Matching α → ℝ) (M : Matching α)
       intro N
       apply Subtype.ext
       exact creation_unique hold N.property.1 N.property.2 }
-  simpa only [gain, Fintype.sum_unique]
+  simp only [gain, Fintype.sum_unique] <;> rfl
 
 /-- The DCJ successors that destroy an existing adjacency are indexed exactly
 by the new partner of its first endpoint. -/

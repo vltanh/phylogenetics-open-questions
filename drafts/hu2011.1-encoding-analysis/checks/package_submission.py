@@ -39,14 +39,13 @@ def main():
     (out / 'SHA256SUMS').write_text(f'{digest}  {archive.name}\n')
     (out / 'README.md').write_text(
         '# Prepared submission bundle\n\n'
-        f'`{archive.name}` contains the paper, proof draft, independent Challenge/Solution, '
+        f'`{archive.name}` contains the paper, verified proof, independent Challenge/Solution, '
         'pinned Lean project, metadata and reproduction scripts.\n\n'
         f'After extraction, the Palomar project path is `{root.name}/lean`. '
         'The comparator configuration and formalization metadata are under '
         '`lean/palomar/`.\n\n'
         'Run the commands in the package README to compile the proof and execute Comparator. '
-        'The current package has been reviewed as source; Lean compilation, kernel axiom '
-        'audit, Comparator and NanoDa have not been run. No submission or acceptance is claimed.\n\n'
+        'The pinned build, axiom audits, and default-kernel Comparator passed all fourteen targets.\n\n'
         f'This build contains {len(files)} files. Archive contents were compared byte for byte '
         'with the source files. SHA-256 is recorded in `SHA256SUMS`. '
         'Rebuild with `python3 checks/package_submission.py`.\n'

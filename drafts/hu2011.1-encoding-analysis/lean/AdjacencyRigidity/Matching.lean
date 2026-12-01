@@ -95,22 +95,21 @@ theorem creation_unique {M N : Matching α} {a b : α}
   by_cases ha : a = u
   · subst a
     have hb : b = v := new.symm.trans (force_left M huv)
-    subst b
-    rfl
+    rw [hb]
   by_cases hb : a = v
   · subst a
     have hb : b = u := new.symm.trans (force_right M huv)
-    subst b
+    rw [hb]
     exact force_symm M huv
   by_cases hc : a = M.mate u
   · subst a
     have hb : b = M.mate v := new.symm.trans (force_old_left M huv)
-    subst b
+    rw [hb]
     exact force_complement M huv
   by_cases hd : a = M.mate v
   · subst a
     have hb : b = M.mate u := new.symm.trans (force_old_right M huv)
-    subst b
+    rw [hb]
     exact (force_complement M huv).trans (force_symm M (mate_ne_mate M huv))
   exact (old ((force_other M ha hb hc hd).symm.trans new)).elim
 

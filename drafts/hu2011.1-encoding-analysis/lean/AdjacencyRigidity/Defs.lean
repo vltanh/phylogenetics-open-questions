@@ -34,7 +34,8 @@ def force (M : Matching α) (a b : α) : Matching α where
   mate x := Equiv.swap (M.mate a) b (M.mate (Equiv.swap (M.mate a) b x))
   involutive := by
     intro x
-    simp only [Equiv.swap_apply_self, M.involutive]
+    simp only [Equiv.swap_apply_self]
+    rw [M.involutive (Equiv.swap (M.mate a) b x), Equiv.swap_apply_self]
   noFixed := by
     intro x hx
     have h := congrArg (Equiv.swap (M.mate a) b) hx

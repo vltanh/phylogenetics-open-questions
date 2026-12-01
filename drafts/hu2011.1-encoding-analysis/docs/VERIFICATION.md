@@ -1,6 +1,6 @@
 # Verification record
 
-Date: 2026-11-29.
+Verification updated November 30, 2026.
 
 ## Completed
 
@@ -23,11 +23,10 @@ Date: 2026-11-29.
 - The final five-page PDF, including the optimal-constant theorem, was rebuilt
   and every page visually inspected.
 
-The added sharpness check exhausts all 90 three-gene events: minimum rate 1,
-maximum rate 4, and maximum adjacency-gain oscillation 1. The Lean draft
-uses finite decisions over all 6^6 maps to classify the fifteen matchings and
-over 15^2 * 6^2 candidate comparisons to verify the natural-valued levels.
-These finite Lean decisions have not been executed.
+The sharpness check exhausts all 90 three-gene events and gives minimum rate 1,
+maximum rate 4, and maximum adjacency-gain oscillation 1. Lean classifies the
+fifteen matchings by choosing two pairs and proving the last pair is forced.
+The kernel checks the finite natural-valued creation comparisons.
 
 The Python DCJ generator independently removes two edges and enumerates both
 reconnections. It is compared against the conjugation-based forcing operation
@@ -35,12 +34,11 @@ used in Lean. Union-find is exact here: every constraint equates two distinct
 event-rate variables, so the number of connected components is precisely the
 dimension of their solution space over the reals.
 
-## Not run
+## Kernel verification
 
-Lean compilation, the kernel axiom audit, Comparator, and NanoDa. The user did
-not require compilation. The proof source is reviewed, not kernel verified;
-elaboration or tactic errors may remain. No claim of Palomar submission,
-acceptance, human peer review, or exhaustive novelty certification is made.
+All 14 original targets passed the pinned build and the independent default-kernel
+Comparator. The library and Solution axiom audits found only the permitted standard
+Lean axioms.
 
 ## Scope of the formal claims
 

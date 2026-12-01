@@ -45,12 +45,7 @@ algorithm is claimed.
   [batch selection](docs/SELECTION.md), and
   [verification record](docs/VERIFICATION.md).
 
-**Verification status:** the mathematical arguments and Lean source have been
-reviewed by agents. Every proof-development declaration and Solution target has
-a complete body, without proof admissions or new axioms. The Challenge has
-14 intentional placeholders. **Lean compilation, kernel axiom auditing,
-Comparator, and NanoDa were not run**; elaboration errors may remain. These are
-reviewed proof drafts, not kernel-verified results.
+**Verification.** The pinned Lake build, library and Solution axiom audits, and independent Comparator with Lean’s default kernel passed all 14 targets.
 
 ## Exact checks
 
@@ -77,7 +72,7 @@ The checker also verifies all 90 directed events of a strictly positive three-ge
 rate function with gain oscillation `1` and event-rate spread `3`. This proves the
 universal factor `3` is optimal; the Lean draft exhausts all fifteen concrete
 matchings and all valid creation comparisons using kernel-reducible finite decisions.
-The finite decisions have not been executed by Lean.
+The pinned build checked the table coverage and each finite creation comparison.
 
 ## Reproduction and submission
 
