@@ -1,7 +1,8 @@
-import PendantInfluence.Defs
+module
+public import PendantInfluence.Defs
 
 namespace PendantInfluence
-noncomputable section
+@[expose] public noncomputable section
 
 private theorem law_ext {a b : Law} (h₁ : a.good=b.good) (h₂ : a.bad=b.bad)
     (h₃ : a.tie=b.tie) : a=b := by
@@ -205,7 +206,7 @@ theorem uniform_chain_difference (ss : List Side) (x y : ℝ) :
       simp only [uniformChain,profile_orient,clone_profile]
       dsimp [stem,merge,leafProfile] at *
       constructor
-      · rw [List.length_cons,pow_succ]
+      · rw [pow_succ]
         calc
           _ = ((uniformChain ss y).1*(profile (uniformChain ss y).2).d-
                (uniformChain ss x).1*(profile (uniformChain ss x).2).d)/2 := by ring
@@ -382,7 +383,7 @@ theorem strict_interior_negative (r b : Side) (ss : List Side) :
   have hn := negative_exact r b ss (1/4) (3/4)
   have hp : 0 < accuracy t-accuracy t' := by
     have hh : 0 < ((3/4:ℝ)-1/4)/(2:ℝ)^(ss.length+3) := by positivity
-    dsimp [t,t']; linarith
+    dsimp [t,t']; simp only [neg_div] at hn; linarith
   obtain ⟨ε,he₀,he₁,hgap⟩ := positive_near_zero hc (by simpa [smooth_zero] using hp)
   refine ⟨ε,he₀,he₁,smooth_interior t (negative_valid r b ss (by norm_num)) ⟨he₀,he₁⟩,
     smooth_interior t' (negative_valid r b ss (by norm_num)) ⟨he₀,he₁⟩,?_,?_,?_⟩
@@ -517,7 +518,7 @@ theorem cached_scan_coverage (t : Tree) (v : Linear) :
       have hright := congrArg (List.map (true :: ·))
         (hr (advance y (stem x (cachedValue (cacheTree l))) v))
       simp only [List.map_map] at hleft hright
-      simpa only [Function.comp_def] using congrArg (fun a => [false]::[true]::a)
+      simpa only [Function.comp_def,List.cons_append] using congrArg (fun a => [false]::[true]::a)
         (congrArg₂ (· ++ ·) hleft hright)
 -- END TARGET
 
@@ -542,4 +543,5 @@ theorem cached_linear_work (t : Tree) :
       omega
 -- END TARGET
 
+end
 end PendantInfluence

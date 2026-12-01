@@ -18,7 +18,7 @@ The broad catalogue question should remain **Partial**: optimal taxon selection,
 
 ## Verification
 
-The Lean sources are **source-reviewed, uncompiled proof drafts**. No kernel, executed axiom audit, Comparator/NanoDa run, or Palomar acceptance is claimed. The standalone Challenge/Solution copy the definitions exactly, with **18 matching target signatures**. The proved sources contain no `sorry`, `admit`, added axioms, or `native_decide`. Intentional Challenge placeholders are kept separate.
+The pinned Lean build, all **18 original targets**, the **1,006-declaration** whole-library axiom audit and actual **con-ron, NanoDa and Lean** checks pass. [Current audit](docs/AUDIT.md) and [measured receipt](checks/root-verification.json) record the exact scope and evidence. No external submission or acceptance is claimed. The standalone Challenge/Solution copy the definitions exactly, with **18 matching target signatures**. The proved sources contain no `sorry`, `admit`, added axioms, or `native_decide`. Intentional Challenge placeholders are kept separate.
 
 Independent exact verification passes **229 literal vertex-history comparisons**, **456 finite edge-change identities**, **178 prescribed-topology signed witnesses**, and **178 strict-interior perturbation checks**. The scanner uses integer vertex IDs to avoid copying long path strings on caterpillars. All five PDF pages have been rendered and visually reviewed.
 
@@ -27,6 +27,8 @@ python3 checks/verify.py
 python3 checks/solver.py                         # exact three-leaf demonstration
 python3 checks/solver.py input.json              # arbitrary tree
 python3 lean/scripts/sync_submission.py --check
+python3 checks/verify_package.py
+python3 checks/build_submission.py --check
 ```
 
 Input is `null` for a leaf or `[[retention,left],[retention,right]]`, with exact rational retention strings in `[0,1]`. Output gives the accuracy and each edge's signed influence. Negative influence means lengthening that edge increases accuracy.
@@ -48,6 +50,6 @@ The Lean cached traversal uses address-indexed lists as its mathematical output 
 
 ## Submission package
 
-[Submission instructions](SUBMISSION.md) identify the pinned project, independent Challenge/Solution, Comparator configuration, official v0.4 metadata, and remaining machine checks. No external submission has been made.
+[Submission instructions](SUBMISSION.md) identify the pinned project, independent Challenge/Solution, Comparator configuration, official v0.4 metadata, and completed machine checks. No external submission has been made.
 
-The user directed the research. OpenAI Codex agents developed and reviewed the mathematics, source drafts, implementation, and manuscript. No independent human review is claimed. Apache-2.0, as in the parent repository.
+The user directed the research. OpenAI Codex agents developed and reviewed the mathematics, proof sources, implementation, and manuscript. No independent human review is claimed. Apache-2.0, as in the parent repository.

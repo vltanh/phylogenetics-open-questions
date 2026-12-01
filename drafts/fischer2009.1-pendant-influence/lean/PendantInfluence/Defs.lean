@@ -1,4 +1,5 @@
-import Mathlib
+module
+public import Mathlib
 
 /-!
 Exact finite-tree Fitch probabilities under the binary copy/redraw model.
@@ -7,7 +8,7 @@ The three Law coordinates denote the literal messages {truth}, {other}, {both}.
 -/
 namespace PendantInfluence
 
-noncomputable section
+@[expose] public noncomputable section
 
 structure Law where
   good : ℝ
@@ -232,4 +233,5 @@ def scanVisits : Cached → ℕ
   | .leaf => 1
   | .fork _ _ l _ r => scanVisits l+scanVisits r+1
 
+end
 end PendantInfluence

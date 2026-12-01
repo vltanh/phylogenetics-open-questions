@@ -30,3 +30,7 @@ The task requested older untouched parsimony questions, one question directory p
 ## Validation boundary
 
 Independent exact enumeration computes full joint vertex-state probabilities and literal Fitch sets, separately from the profile solver. Source synchronization checks definitions and all 18 submission signatures; metadata validates against the official v0.4 schema. Lean elaboration, compilation, kernel checks, axiom audits, Comparator and NanoDa remain unrun as requested. No external submission was made.
+
+## Subsequent executed verification
+
+The original pinned build, all18 targets, exhaustive1006-declaration audit and actual con-ron/NanoDa/Lean replay now pass. The earlier uncompiled statements above record the original source-review stage. Current evidence, source fidelity and formal boundaries are in docs/AUDIT.md. The question remains Partial.

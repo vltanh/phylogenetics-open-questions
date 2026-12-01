@@ -1,8 +1,9 @@
-import Mathlib
+module
+public import Mathlib
 
 namespace PendantInfluenceChallenge
 
-noncomputable section
+@[expose] public noncomputable section
 
 structure Law where
   good : ℝ
@@ -227,6 +228,9 @@ def scanVisits : Cached → ℕ
   | .leaf => 1
   | .fork _ _ l _ r => scanVisits l+scanVisits r+1
 
+end
+
+public section
 theorem literal_profile (t : Tree) : toLaw (profile t)=law t := by
   sorry
 
@@ -321,4 +325,5 @@ theorem cached_linear_work (t : Tree) :
     passVisits t+scanVisits (cacheTree t)=4*forks t+2 := by
   sorry
 
+end
 end PendantInfluenceChallenge

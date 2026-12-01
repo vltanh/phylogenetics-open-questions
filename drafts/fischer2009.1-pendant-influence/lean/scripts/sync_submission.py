@@ -22,18 +22,16 @@ def artifacts():
         statements.append((name,signature))
     names=[n for n,_ in statements]
     assert len(names)==len(set(names)) and names
-    base='import Mathlib\n\nnamespace '+CNS+'\n'+defs_body
-    challenge=base+'\n'.join(sig+' := by\n  sorry\n' for _,sig in statements)+'\nend '+CNS+'\n'
+    base='module\npublic import Mathlib\n\nnamespace '+CNS+'\n'+defs_body
+    challenge=base+'\npublic section\n'+'\n'.join(sig+' := by\n  sorry\n' for _,sig in statements)+'\nend\nend '+CNS+'\n'
     solution=base+proof_body+'\nend '+CNS+'\n'
     config={'challenge_module':NS+'.Challenge','solution_module':NS+'.Solution',
             'theorem_names':[CNS+'.'+n for n in names], 'definition_names':[],
             'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
-    audit='import '+NS+'.Main\n\n'+'\n'.join('#print axioms '+NS+'.'+n for n in names)+'\n'
     return {
         ROOT/'palomar'/NS/'Challenge.lean':challenge,
         ROOT/'palomar'/NS/'Solution.lean':solution,
         ROOT/'palomar'/NS/'comparator.json':json.dumps(config,indent=2)+'\n',
-        ROOT/'scripts'/'Audit.lean':audit,
     },names
 
 def main():
@@ -54,5 +52,5 @@ def main():
         code=strip_comments(text)
         assert not re.search(r'\b(sorry|admit|axiom|native_decide)\b',code),label
     assert len(re.findall(r'\bsorry\b',strip_comments(outputs[ROOT/'palomar'/NS/'Challenge.lean'])))==len(names)
-    print(f'PASS: {len(names)} exact targets, independent definitions, proof-source placeholder scan; Lean uncompiled.')
+    print(f'PASS: {len(names)} exact targets, independent definitions, proof-source placeholder scan; build and kernel results are recorded separately.')
 if __name__=='__main__':main()
