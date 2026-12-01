@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Which frequency distance preserves a maximum-likelihood triplet?
+  description: A source-faithful distance insertion rule, an optimal metric at fixed drift parameters,
+    and exact examples reversing two distance rankings under known and profiled nuisance parameters.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.ST
+  - q-bio.PE
+  msc2020:
+  - 62C05
+  - 62F10
+  - 92D15
+sources:
+- title: Maximum-likelihood estimation of evolutionary trees from continuous characters
+  authors:
+  - Joseph Felsenstein
+  id: pmc:PMC1762641
+  type: article
+  location: https://pmc.ncbi.nlm.nih.gov/articles/PMC1762641/
+  relationship: adapts
+  note: Original distance substitution and measures (32) and (35).
+  author_endorsement: not-contacted
+- title: 'Phylogenies from gene frequencies: a statistical problem'
+  authors:
+  - Joseph Felsenstein
+  id: doi:10.1093/sysbio/34.3.300
+  type: article
+  location: https://doi.org/10.1093/sysbio/34.3.300
+  relationship: background
+  note: Finite-population drift comparison of frequency distances.
+  author_endorsement: not-contacted
+- title: 'Estimation of the coancestry coefficient: basis for a short-term genetic distance'
+  authors:
+  - John Reynolds
+  - B. S. Weir
+  - C. C. Cockerham
+  id: doi:10.1093/genetics/105.3.767
+  type: article
+  location: https://doi.org/10.1093/genetics/105.3.767
+  relationship: background
+  note: Drift-based distances.
+  author_endorsement: not-contacted
+- title: Genetic distances and reconstruction of phylogenetic trees from microsatellite DNA
+  authors:
+  - Naoko Takezaki
+  - Masatoshi Nei
+  id: doi:10.1093/genetics/144.1.389
+  type: article
+  location: https://doi.org/10.1093/genetics/144.1.389
+  relationship: background
+  note: Simulation comparisons of topology recovery using other models.
+  author_endorsement: not-contacted
+- title: 'Evolutionary trees from DNA sequences: a maximum likelihood approach'
+  authors:
+  - Joseph Felsenstein
+  id: doi:10.1007/BF01734359
+  type: article
+  location: https://doi.org/10.1007/BF01734359
+  relationship: background
+  note: Finite-state pruning likelihood.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 16 uncompiled compared targets, 4 direct implementation proof holes. Separate rational code exhaustively
+    checks the numerical statements.
+  sorry_count: 4
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Original likelihood and genetic-distance papers, exhaustive rational population experiments,
+      independent manuscript review, TeX rendering, registry source checks and schema validation. No Lean
+      build.
+  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+fidelity:
+  divergences: Partial for dated rooted triplets, observed biallelic population counts, and a source-named
+    pair of measures. The benchmark varies prior-free fixed starting count or uses finite nuisance profiling
+    as stated. The model-dependent optimal metric assumes specified parameters.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex coordinating agent
+  notes: The coordinating agent independently reviewed the contrast coefficient, conditional optimality,
+    repeated-count obstruction and separate profile experiment. Lean remains uncompiled.
+alignment:
+  namespace: DriftDistanceChallenge
+  statements:
+  - source: Section 1, Brownian contrast cost after inserting distances
+    lean: DriftDistanceChallenge.quadratic_identity
+    module: DriftDistance.Solution
+    status: stated
+  - source: Section 1, monotonicity in the selected pair distance
+    lean: DriftDistanceChallenge.closest_pair
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 1, rooted triplet likelihood and the common-factor cancellation
+    lean: DriftDistanceChallenge.exact_factor
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 1, multiplication across independent loci
+    lean: DriftDistanceChallenge.independent_loci
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 1, off-diagonal range of the optimal metric
+    lean: DriftDistanceChallenge.offdiag_range
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 1, positive distance with the triangle inequality
+    lean: DriftDistanceChallenge.metric_properties
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 1, equality with actual ML on distinct observations
+    lean: DriftDistanceChallenge.distinct_winners
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 1, every conventional metric selects the repeated pair
+    lean: DriftDistanceChallenge.forced_pair
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 1, ties when all values coincide
+    lean: DriftDistanceChallenge.all_equal
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 1, sharp criterion for always reporting an ML winner
+    lean: DriftDistanceChallenge.universal_metric_iff
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 2, integer-radical chord comparison
+    lean: DriftDistanceChallenge.radical_order
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 2, repeated counts and strict mixed-pair likelihood ratio
+    lean: DriftDistanceChallenge.same_count_obstruction
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 2, exact restriction to four informative sorted triples at six copies
+    lean: DriftDistanceChallenge.four_reduction
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 2, opposite rankings for true-topology success
+    lean: DriftDistanceChallenge.success_reversal
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 2, opposite rankings for exact-ML agreement
+    lean: DriftDistanceChallenge.agreement_reversal
+    module: DriftDistance.Solution
+    status: stated
+  - source: Theorem 2, opposite agreement rankings under maximum over 45 nuisance settings
+    lean: DriftDistanceChallenge.profiled_reversal
+    module: DriftDistance.Solution
+    status: stated
