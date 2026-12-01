@@ -1,6 +1,9 @@
-# Research selection and boundaries
+# Historical research selection and boundaries
 
 Date: 2026-11-29. Primary catalogue question: `pardi2015.2`.
+
+This file records the original research selection. Current compiled verification,
+source fidelity and Partial scope are documented in [docs/REPORT.md](docs/REPORT.md).
 
 ## Initial target and stopping point
 

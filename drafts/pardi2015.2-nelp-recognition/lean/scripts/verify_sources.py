@@ -66,7 +66,7 @@ def main():
     assert config["enable_nanoda"] is True
     print(json.dumps({"status": "passed", "targets": len(ch),
                       "definition_blocks": "exact match",
-                      "proof_admissions": 0, "lean_compilation": "not run"}, indent=2))
+                      "proof_admissions": 0, "invokes_lean": False, "measured_verification": "checks/kernel-verification.json"}, indent=2))
 
 
 if __name__ == "__main__":

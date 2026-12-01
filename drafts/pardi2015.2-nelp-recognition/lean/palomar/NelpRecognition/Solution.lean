@@ -1,5 +1,7 @@
 module
 public import NelpRecognition.Main
+public import NelpRecognition.Defs
+import all NelpRecognition.Defs
 @[expose] public section
 
 namespace NelpRecognitionChallenge

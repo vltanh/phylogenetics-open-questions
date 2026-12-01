@@ -12,22 +12,22 @@ open scoped BigOperators
 /-- Spine vertices `0,...,n`, followed by `n` private leaves and two terminal leaves. -/
 abbrev Vertex (n : ℕ) := Sum (Fin (n + 1)) (Fin (n + 2))
 
-def root (n : ℕ) : Vertex n := .inl ⟨0, by omega⟩
-def terminal (n : ℕ) : Vertex n := .inr ⟨n, by omega⟩
+def root (n : ℕ) : Vertex n := .inl ⟨0, Nat.zero_lt_succ n⟩
+def terminal (n : ℕ) : Vertex n := .inr ⟨n, Nat.lt_succ_of_lt (Nat.lt_succ_self n)⟩
 
 /-- The literal rooted binary caterpillar adjacency list. -/
 def children {n : ℕ} : Vertex n → Finset (Vertex n)
   | .inr _ => ∅
   | .inl i =>
       if h : i.val < n then
-        {.inl ⟨i.val + 1, by omega⟩, .inr ⟨i.val, by omega⟩}
+        {.inl ⟨i.val + 1, Nat.succ_lt_succ h⟩, .inr ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩}
       else
-        {.inr ⟨n, by omega⟩, .inr ⟨n + 1, by omega⟩}
+        {.inr ⟨n, Nat.lt_succ_of_lt (Nat.lt_succ_self n)⟩, .inr ⟨n + 1, Nat.lt_succ_self (n + 1)⟩}
 
 /-- The unique incoming neighbour of each nonroot vertex. -/
 def parent {n : ℕ} : Vertex n → Option (Vertex n)
-  | .inl i => if h : i.val = 0 then none else some (.inl ⟨i.val - 1, by omega⟩)
-  | .inr j => some (.inl ⟨min j.val n, by omega⟩)
+  | .inl i => if h : i.val = 0 then none else some (.inl ⟨i.val - 1, (Nat.sub_le i.val 1).trans_lt i.isLt⟩)
+  | .inr j => some (.inl ⟨min j.val n, (Nat.min_le_right j.val n).trans_lt (Nat.lt_succ_self n)⟩)
 
 def rank {n : ℕ} : Vertex n → ℕ
   | .inl i => i.val

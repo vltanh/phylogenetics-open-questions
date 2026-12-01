@@ -1,6 +1,6 @@
 # Recognizing the NELP certificate for canonical network inference
 
-**Question:** `pardi2015.2`. **Status:** partial research result, source-reviewed Lean draft.
+**Question:** `pardi2015.2`. **Status:** **Partial**, with all 18 original Lean targets verified. The original PR remains open.
 
 NELP means that no two distinct weighted directed paths with the same endpoints
 have the same total length. Pardi and Scornavacca use it to guarantee uniqueness
@@ -15,7 +15,7 @@ Equal-Subset-Sum. It does not claim hardness for ordinary single-length trees.
 
 ## Deliverables
 
-- [Draft paper](docs/paper.pdf) and [TeX source](docs/paper.tex).
+- [Paper](docs/paper.pdf) and [TeX source](docs/paper.tex).
 - [Lean definitions](lean/NelpRecognition/Defs.lean),
   [caterpillar reduction](lean/NelpRecognition/Caterpillar.lean), and
   [root-only counting](lean/NelpRecognition/Counting.lean).
@@ -57,8 +57,16 @@ of the Lean fuel-unrolled specification does not have the table's runtime.
   Intentional proof holes occur only in the independent Challenge.
 - Lean is pinned to `v4.37.0-rc1` and Mathlib to
   `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-- **No Lean compilation, kernel verification, executed axiom audit, Comparator
-  or NanoDa run is claimed.** These are complete source-reviewed proof drafts.
+- The pinned full build and all 18 original target axiom checks pass. The whole
+  import-all audit checks **279 public/private/generated declarations** using
+  only `propext`, `Classical.choice` and `Quot.sound`.
+- Comparator accepts the original statements with **con-ron (5,821 verified
+  declarations), NanoDa and Lean**. The original comparison config remains unchanged;
+  a separate runtime config adds con-ron. [Measured receipts](checks/kernel-verification.json).
+- Only finite-index proof certificates and proof/import mechanics were repaired.
+  Kernel-checked `rfl` equalities preserve the four original data functions.
+  All original theorem statements and mathematical definitions are preserved.
+  [Source and scope report](docs/REPORT.md).
 - The graph path representation, generic adjacency-to-walk correspondence,
   external Equal-Subset-Sum hardness theorem and complexity-class bookkeeping
   are described explicitly in the paper. No missing bridge is hidden in an
@@ -68,7 +76,8 @@ This is a partial advance on canonical inference: it gives an exact certificate
 test and a worst-case barrier. It does not supply a complete network-search
 method, and the unrestricted multivalued canonical-form conjecture
 `pardi2015.1` remains open. The existing one-sided separation lemma already
-implies a singleton-length competitor case, recorded with attribution.
+implies a singleton-length competitor case, recorded with attribution. This
+literature observation is not a complete answer to the inference question.
 
 ## Reproduction
 
@@ -86,16 +95,17 @@ cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-Prepared commands for a later formal check; these were **not executed**:
+Formal checks executed on the pinned toolchain:
 
 ```sh
 cd lean
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/NelpRecognition/comparator.json
+lake env lean scripts/OriginalDefinitions.lean
+lake env lake comparator --config=../checks/integration-evidence/comparator-both.json
 ```
 
+The deterministic archive and reproduction instructions are in [SUBMISSION.md](SUBMISSION.md).
 The Palomar project path is `pardi2015.2-nelp-recognition/lean`. The package is
 prepared for submission review; no external submission or acceptance is claimed.
 
@@ -110,5 +120,6 @@ the positive-input convention and cited complexity result were checked in
 [Mucha et al. (2019)](https://doi.org/10.4230/LIPIcs.ESA.2019.73).
 The dynamic-programming ingredients are classical. The proposed contribution
 is the exact restricted NELP characterization and its integration with the
-canonical-inference question. External mathematical and priority review remain
-outstanding. This draft was prepared with GPT-6 Astra Pro / OpenAI Codex.
+canonical-inference question. No human peer review or exhaustive priority certification is claimed. The
+original draft credits GPT-6 Astra Pro / OpenAI Codex; repair and verification
+credits are in [docs/CREDITS.md](docs/CREDITS.md).

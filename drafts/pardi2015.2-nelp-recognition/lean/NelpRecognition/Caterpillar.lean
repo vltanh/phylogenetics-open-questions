@@ -18,7 +18,7 @@ theorem spine_has_two_children {n : ℕ} (i : Fin (n + 1)) :
   · simp [children, h]
   · have hne : (⟨n, by omega⟩ : Fin (n + 2)) ≠ ⟨n + 1, by omega⟩ := by
       intro he
-      have := congrArg Fin.val he
+      have hv : n = n+1 := congrArg Fin.val he
       omega
     simp [children, h, hne]
 
@@ -39,24 +39,47 @@ theorem child_rank_increases {n : ℕ} {u v : Vertex n} (h : v ∈ children u) :
 theorem parent_none_iff_root {n : ℕ} (v : Vertex n) :
     parent v = none ↔ v = root n := by
   cases v with
-  | inr j => simp [parent, root]
-  | inl i => simp [parent, root, Fin.ext_iff]
+  | inr j => constructor <;> intro h <;> cases h
+  | inl i =>
+    constructor
+    · intro h
+      have hz : i.val=0 := by
+        by_contra hz
+        simp only [parent,dif_neg hz,Option.some_ne_none] at h
+      exact congrArg Sum.inl (Fin.ext hz)
+    · intro h
+      have hi : i=⟨0,by omega⟩ := Sum.inl.inj h
+      subst i
+      simp [parent]
 
 theorem children_iff_parent {n : ℕ} (u v : Vertex n) :
     v ∈ children u ↔ parent v = some u := by
   cases u with
   | inr i =>
     cases v with
-    | inr j => simp [children, parent]
-    | inl j => by_cases hj : j.val = 0 <;> simp [children, parent, hj]
+    | inr j => simp only [children,Finset.notMem_empty,parent,Option.some.injEq,Sum.inl_ne_inr]
+    | inl j =>
+      by_cases hj : j.val=0 <;>
+        simp only [children,Finset.notMem_empty,parent,hj,↓reduceDIte,reduceCtorEq,Option.some.injEq,Sum.inl_ne_inr]
   | inl i =>
     cases v with
     | inl j =>
-      by_cases hi : i.val < n <;> by_cases hj : j.val = 0 <;>
-        simp [children, parent, hi, hj, Fin.ext_iff] <;> omega
+      by_cases hi : i.val<n <;> by_cases hj : j.val=0 <;>
+        simp only [children,parent,hi,hj,↓reduceDIte,Finset.mem_insert,Finset.mem_singleton,
+          Sum.inl.injEq,Sum.inl_ne_inr,Sum.inr_ne_inl,reduceCtorEq,Option.some.injEq,
+          Fin.ext_iff,Fin.val_mk,false_or,or_false] <;>
+        (have ii := i.isLt
+         have jj := j.isLt
+         have hsub : (j.val-1 : Nat)<n :=
+           (Nat.sub_lt (Nat.pos_of_ne_zero hj) (by decide : 0<1)).trans_le (Nat.le_of_lt_succ jj)
+         change _ ↔ ((j.val-1 : Nat)=i.val)
+         constructor <;> intro h <;> first | contradiction | omega)
     | inr j =>
-      by_cases hi : i.val < n <;>
-        simp [children, parent, hi, Fin.ext_iff] <;> omega
+      by_cases hi : i.val<n <;>
+        simp only [children,parent,hi,↓reduceDIte,Finset.mem_insert,Finset.mem_singleton,
+          Sum.inr.injEq,Sum.inl_ne_inr,Sum.inr_ne_inl,Option.some.injEq,
+          Sum.inl.injEq,Fin.ext_iff,Fin.val_mk,false_or,or_false] <;>
+        have ii := i.isLt <;> have jj := j.isLt <;> omega
 
 theorem terminal_path_length {n : ℕ} (a : Fin n → ℕ) (s : Finset (Fin n)) :
     pathLength a (terminalPath s) = n + 1 + subsetWeight a s := by

@@ -33,11 +33,11 @@ theorem root_only_iff {α : Type*} (E : α → α → ℕ → Prop) (r : α)
   · intro h t p q hp hq heq
     exact h r t p q hp hq heq
   · intro h s t p q hp hq heq
-    obtain ⟨prefix, hprefix⟩ := hr s
-    have hpaths := h t (prefix ++ p) (prefix ++ q)
+    obtain ⟨commonPath, hprefix⟩ := hr s
+    have hpaths := h t (commonPath ++ p) (commonPath ++ q)
       (walkValid_append E hprefix hp) (walkValid_append E hprefix hq)
       (by simp [walkLength_append, heq])
-    exact List.append_left_cancel hpaths
+    exact List.append_cancel_left hpaths
 
 theorem histogram_append (xs ys : List ℕ) (d : ℕ) :
     histogram (xs ++ ys) d = histogram xs d + histogram ys d := by
@@ -67,7 +67,7 @@ theorem histogram_extensions (f : ℕ → List ℕ) (es : List (ℕ × ℕ)) (d 
 
 theorem histogram_base (v d : ℕ) : histogram (baseWeights v) d = baseCount v d := by
   by_cases hv : v = 0 <;> by_cases hd : d = 0 <;>
-    simp [baseWeights, baseCount, histogram, hv, hd]
+    simp [baseWeights, baseCount, histogram, hv, hd] <;> omega
 
 theorem histogram_recurrence (ins : Incoming) (fuel v d : ℕ) :
     histogram (pathWeights ins (fuel + 1) v) d = baseCount v d +
@@ -147,7 +147,10 @@ theorem pathWeights_stable (ins : Incoming) (h : Ordered ins) (fuel v : ℕ)
 theorem pathWeights_complete (ins : Incoming) (h : Ordered ins) (fuel v : ℕ)
     (hv : v ≤ fuel) : pathWeights ins fuel v = pathWeights ins v v := by
   induction fuel generalizing v with
-  | zero => have : v = 0 := by omega; subst v; rfl
+  | zero =>
+    have : v = 0 := by omega
+    subst v
+    rfl
   | succ fuel ih =>
     by_cases hv' : v ≤ fuel
     · rw [pathWeights_stable ins h fuel v hv', ih v hv']
@@ -173,10 +176,10 @@ theorem pathWeights_length_bound (ins : Incoming) (W : ℕ)
         · simpa [baseWeights, hv] using hb
         · simp [baseWeights, hv] at hb
       omega
-    · obtain ⟨e, he, hd⟩ := List.mem_flatMap.mp he
-      obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hd
+    · obtain ⟨e, hoption, shifted⟩ := List.mem_flatMap.mp he
+      obtain ⟨x, hx, rfl⟩ := List.mem_map.mp shifted
       have hx' := ih e.1 x hx
-      have he' := hw v e he
+      have he' := hw v e hoption
       nlinarith
 
 end NelpRecognition
