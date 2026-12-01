@@ -8,3 +8,5 @@
 - [Attribution](docs/CREDITS.md)
 
 Run `python3 checks/verify.py` from this directory. It compares totals for 1–50 leaves with the published recurrences and compares every depth through the leaf count with direct unordered-shape enumeration for 1–11 leaves. The three-page PDF was built with Tectonic. The Lean draft has four implementation proof holes. Compilation, the axiom audit and Comparator are deferred.
+
+[Standalone Palomar source at its immutable revision](https://github.com/vltanh/phylogenetics-open-questions/tree/d76bccaf70c998366c75951235857eeb2ab76aa3)
