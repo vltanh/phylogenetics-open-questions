@@ -4,7 +4,7 @@ Ongoing research on theoretical questions from the [Formal Phylogenetics catalog
 
 ## Repository statistics
 
-The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 3:34 a.m. Central.
+The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 3:47 a.m. Central.
 
 ### Our claimed theoretical questions on `main`
 
@@ -20,7 +20,7 @@ Each question below is marked `theoretical` in the catalogue and appears in the 
 
 These claims cover 224 open problems and 70 further-work questions posed across 214 source papers. Of the 294 questions, 32 are linked to indexed PRs carrying both `Claimed` and `Literature`. 21 of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
 
-Across our drafts on `main`, **199 distinct theoretical questions are marked `Partial`** in the catalogue. Of these, 199 appear in a draft’s `Advances` column and 0 appear in `Settles`, as shown above.
+Across our drafts on `main`, **200 distinct theoretical questions are marked `Partial`** in the catalogue. Of these, 200 appear in a draft’s `Advances` column and 0 appear in `Settles`, as shown above.
 
 A complete theorem can advance a compound question without answering every component. For example, the [balanced-history growth result](drafts/disanto2019-enumeration.1-balanced-history-asymptotics/docs/AUDIT.md) remains Claimed and Verified, while its catalogue entry remains Partial for the separate generating-method request.
 
