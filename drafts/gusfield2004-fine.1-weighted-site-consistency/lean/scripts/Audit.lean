@@ -11,7 +11,18 @@ public meta import Lean.DocString
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
 -- With several papers (references/multi-paper.md), `find ProjectName` in place of `find SiteConsistency`
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
+import all SiteConsistency.DPAssembly
+import all SiteConsistency.DPBase
+import all SiteConsistency.DPChoices
+import all SiteConsistency.DPContext
+import all SiteConsistency.DPCount
+import all SiteConsistency.DPCut
+import all SiteConsistency.DPInjection
+import all SiteConsistency.DPMarked
+import all SiteConsistency.DPSum
+import all SiteConsistency.DPValue
 import all SiteConsistency.Defs
+import all SiteConsistency.Geometry
 import all SiteConsistency.Results
 import all SiteConsistency.Solution
 

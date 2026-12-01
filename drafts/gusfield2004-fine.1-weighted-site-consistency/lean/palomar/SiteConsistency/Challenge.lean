@@ -1,11 +1,11 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 -- BEGIN SHARED DEFINITIONS
 namespace SiteConsistency
 
-/-- An arm lists attached subtrees from the top of the gall toward the reticulation. -/
+/- An arm lists attached subtrees from the top of the gall toward the reticulation. -/
 mutual
   inductive Net (α : Type) where
     | tip (x : α)
@@ -33,7 +33,7 @@ inductive Tail {α : Type} : Arm α → Arm α → Prop where
   | here (a) : Tail a a
   | later {a b : Arm α} (t : Net α) : Tail a b → Tail (.cons t a) b
 
-/-- A gain lies in a subtree, below a fork, or along one arm. Its transmission
+/- A gain lies in a subtree, below a fork, or along one arm. Its transmission
 through the reticulation determines whether the bottom subtree is included. -/
 mutual
   inductive Gain {α : Type} : Net α → List α → Prop where
