@@ -1,10 +1,10 @@
 # Explicit density for the three-taxon star posterior limit
 
-**Mathematical formula claimed. Analytic Lean supplement verified. Statistical formalization partial.**
+**Result status: Claimed — complete mathematical answer for the original clocklike three-taxon model.** The Lean formalization covers the analytic core; the statistical bridge remains a paper proof.
 
 This package concerns `steel2007-bayesian.1` in the canonical three-taxon CFN model with a clocklike generating star and proper smooth priors positive at that star. Steel and Matsen's original question asks for the joint density. Steel's later SC1 entry asks for a joint or marginal density, marks that formulation **SOLVED** and credits Susko (2008). Susko's accessible abstract describes the four-taxon case, and his full article was unavailable for this review. [Original question](https://matsen.fredhutch.org/papers/steel2007bayesian.pdf#page=3), [Steel's SC1 update](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf#page=5), [Susko's abstract](https://academic.oup.com/sysbio/article-abstract/57/4/602/1631919)
 
-The package supplies a proposed explicit density refinement, a global scalar-root inverse, a practical evaluator and partial formalization of the limiting law. The exact novelty of the inverse-Jacobian expression is **unconfirmed** because Susko's full 2008 article could not be obtained. The paper derives its mathematical formula independently and leaves priority open.
+The manuscript derives the full joint weak-limit density under the original model and prior assumptions, together with a global scalar-root inverse and practical evaluator. Equal topology probabilities and a common smooth positive branch prior give equal local weights, recovering Steel and Matsen's setting. The Lean coverage is partial and mapped separately below. The exact novelty of the inverse-Jacobian expression is **unconfirmed** because Susko's full 2008 article could not be obtained. The paper derives its mathematical formula independently and leaves priority open.
 
 Let `H(z) = integral_0^infinity exp(z*u-u*u/2) du`, `m(z)=H'(z)/H(z)`, and let `Z1+Z2+Z3=0`, with variances 1 and pairwise covariance -1/2. For arbitrary positive local prior weights, `Pi = wi H(Zi) / sum_j wj H(Zj)`. Given an interior posterior vector `p`, a unique scalar `c>0` satisfies
 
@@ -39,6 +39,10 @@ The mathematical formula is exact. The evaluator uses ordinary floating point an
 
 ## Verification boundary
 
-The pinned Lean build and axiom audit pass for all 21 analytic targets. They include the actual half-line Gaussian kernel, the global scalar inverse, and the positive Jacobian determinant. The paper's central limit theorem, likelihood localization, measure change of variables and inverse-function assembly remain outside Lean.
+The complete pinned Lean build, all 21 target axiom audits, and the whole-library audit of 190 declarations passed. Comparator accepted all 21 targets under both Lean and NanoDa. They include the actual half-line Gaussian kernel, the global scalar inverse, and the positive Jacobian determinant. The paper's central limit theorem, likelihood localization, measure change of variables and inverse-function assembly remain outside Lean.
 
-See `THEOREM_MAP.md` for the exact formal scope and `LITERATURE.md` for the source comparison.
+All 41 original public theorem signatures are preserved, and `Defs.lean` is byte-identical to the PR source. See `checks/MODEL_REVIEW.md` for the literal source-model comparison, `THEOREM_MAP.md` for formal coverage, and `LITERATURE.md` for the unresolved publication-priority comparison.
+
+The refreshed six-page PDF was checked visually on every page. The deterministic
+archive builder records and verifies every payload hash. Licensed under
+[Apache-2.0](LICENSE).

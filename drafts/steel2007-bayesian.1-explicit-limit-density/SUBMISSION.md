@@ -45,6 +45,6 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-The build and all 21 axiom checks passed. Local Comparator also passed all 21 theorem targets with Lean's default kernel. The shipped configuration enables NanoDa. The local run used a copy of the configuration with NanoDa disabled because its executable was unavailable.
+The full pinned build and all 21 target axiom checks passed. The whole-library audit checked 190 declarations and found only `propext`, `Quot.sound`, and `Classical.choice`. The shipped Comparator configuration passed all 21 theorem targets under both Lean and NanoDa on 1 December 2026.
 
 See `THEOREM_MAP.md` for the exact formal scope. The manuscript's stochastic limit, multivariate change of variables and inverse-function assembly remain outside Lean.

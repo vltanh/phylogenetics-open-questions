@@ -31,7 +31,7 @@ The review independently checked the CFN branch map, the score covariance, the l
 
 ## Lean verification
 
-The pinned Lake build succeeded. All 21 targeted proofs passed the kernel and axiom audit using only `propext`, `Quot.sound` and `Classical.choice`. Comparator passed using Lean's default kernel, with NanoDa disabled locally because its executable was unavailable.
+The pinned Lake build succeeded. All 21 targeted proofs passed the kernel and axiom audit using only `propext`, `Quot.sound` and `Classical.choice`. Integration verification on 1 December 2026 reran the shipped Comparator configuration and passed all 21 targets under both Lean and NanoDa. The whole-library audit checked 190 declarations and found only the three permitted standard dependencies. All 41 original public theorem signatures remain unchanged; the definitions file is byte-identical to the original PR.
 
 ## Remaining formal work
 

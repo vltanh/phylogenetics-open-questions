@@ -22,3 +22,20 @@ import StarDensity.Solution
 #print axioms StarDensityChallenge.actual_posterior_inverse_exists
 #print axioms StarDensityChallenge.actual_kernel_ratio_injective
 #print axioms StarDensityChallenge.actual_kernel_jacobian_positive
+
+open Lean Elab Command
+
+elab "#auditStarDensity" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`StarDensity).isPrefixOf moduleName && moduleName != `StarDensity.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditStarDensity
