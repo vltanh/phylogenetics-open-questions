@@ -1,5 +1,6 @@
 module
 public import LogDetRate.Defs
+public import LogDetRate.Concentration
 
 public noncomputable section
 namespace LogDetRate
@@ -281,6 +282,49 @@ theorem signed_sample {n k : ℕ} (hn : k ≤ n) (hk : 0 < k) (x y : Fin n → F
   field_simp
   rw [mul_assoc, ← mul_pow]; simp [hn']
 
+private theorem kernel_population_mean {k : ℕ} (x y : A → Fin k) (p : A → ℝ) :
+    finiteMean (sampleWeight p) (fun v : Fin k → A => signedKernel (x ∘ v) (y ∘ v)) =
+      (k.factorial : ℝ)*(joint x y p).det := by
+  classical
+  have hprod (σ τ : Equiv.Perm (Fin k)) :
+      finiteMean (sampleWeight p) (fun v : Fin k → A =>
+        ∏ i, if x (v i)=σ i ∧ y (v i)=τ i then (1:ℝ) else 0) =
+      ∏ i, joint x y p (σ i) (τ i) := by
+    unfold finiteMean sampleWeight
+    change (∑ v : Fin k → A, (∏ i, p (v i))*
+      (∏ i, if x (v i)=σ i ∧ y (v i)=τ i then (1:ℝ) else 0)) = _
+    simp_rw [← Finset.prod_mul_distrib]
+    calc
+      _ = ∏ i : Fin k, ∑ a : A, p a*(if x a=σ i ∧ y a=τ i then (1:ℝ) else 0) :=
+        (Fintype.prod_sum (fun (i : Fin k) (a : A) => p a*(if x a=σ i ∧ y a=τ i then (1:ℝ) else 0))).symm
+      _ = _ := by
+        unfold joint
+        apply Finset.prod_congr rfl
+        intro i hi
+        apply Finset.sum_congr rfl
+        intro a ha
+        split_ifs <;> simp
+  calc
+    _ = finiteMean (sampleWeight p) (fun v : Fin k → A =>
+        ∑ τ : Equiv.Perm (Fin k), ((Equiv.Perm.sign τ : ℤ):ℝ)*
+          ∑ σ : Equiv.Perm (Fin k), ((Equiv.Perm.sign σ : ℤ):ℝ)*
+            ∏ i, if x (v i)=σ i ∧ y (v i)=τ i then (1:ℝ) else 0) := by
+      apply congrArg (finiteMean (sampleWeight p))
+      funext v
+      exact kernel_expansion (x ∘ v) (y ∘ v)
+    _ = ∑ τ : Equiv.Perm (Fin k), ((Equiv.Perm.sign τ : ℤ):ℝ)*
+        ∑ σ : Equiv.Perm (Fin k), ((Equiv.Perm.sign σ : ℤ):ℝ)*
+          ∏ i, joint x y p (σ i) (τ i) := by
+      rw [finiteMean_sum]
+      apply Finset.sum_congr rfl
+      intro τ hτ
+      rw [finiteMean_const_mul, finiteMean_sum]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro σ hσ
+      rw [finiteMean_const_mul, hprod]
+    _ = _ := signed_mean _
+
 /-- Finite multinomial law for a pair of observed states, including singular
 empirical tables. The bound follows by randomizing the order of independent blocks. -/
 theorem signed_tail [DecidableEq A] {n k : ℕ} (hk : 0 < k) (hn : k ≤ n)
@@ -289,7 +333,26 @@ theorem signed_tail [DecidableEq A] {n k : ℕ} (hk : 0 < k) (hn : k ≤ n)
     massOf n p (fun c => t ≤ |(k.factorial : ℝ) *
       (adjusted n k (joint x y (empirical n c)).det - (joint x y p).det)|) ≤
       2*Real.exp (-(n/k : ℕ) * t^2 / 2) := by
-  sorry
+  classical
+  let H := fun v : Fin k → A => signedKernel (x ∘ v) (y ∘ v)
+  have hpop : finiteMean (sampleWeight p) H = (k.factorial : ℝ)*(joint x y p).det :=
+    kernel_population_mean x y p
+  have hs (s : Fin n → A) : uStatistic n k H s = (k.factorial : ℝ)*
+      adjusted n k (joint x y (empirical n (fun a => countVector s a))).det := by
+    rw [empirical_joint_count]
+    simpa only [uStatistic, H, Function.comp_def] using signed_sample hn hk (x ∘ s) (y ∘ s)
+  have htail := bounded_uStatistic_tail p hp hp1 hk hn H
+    (fun v => signedKernel_mem_Icc (x ∘ v) (y ∘ v)) t ht
+  rw [massOf_eq_ordered]
+  calc
+    _ = finiteMean (sampleWeight p) (fun s : Fin n → A =>
+        if t ≤ |uStatistic n k H s-finiteMean (sampleWeight p) H| then 1 else 0) := by
+      apply congrArg (finiteMean (sampleWeight p))
+      funext s
+      apply congrArg (fun z : ℝ => if t ≤ |z| then (1:ℝ) else 0)
+      rw [hs, hpop]
+      ring
+    _ ≤ _ := htail
 
 theorem mass_union [DecidableEq A] (p : A → ℝ) (hp : ∀ i, 0 ≤ p i) (n : ℕ)
     (bad : (A → ℕ) → Prop) (fail : E → (A → ℕ) → Prop)

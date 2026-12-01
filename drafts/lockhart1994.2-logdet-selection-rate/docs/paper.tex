@@ -8,7 +8,7 @@
 \newcommand{\D}{\mathcal D}
 \title{How rapidly does LogDet neighbor joining select one topology?}
 \author{The-Anh Vu-Le}
-\date{Research draft, November 2026}
+\date{Research draft, 1 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -187,6 +187,29 @@ For every outcome at least one of the two target labels is incorrect. The sum of
 is therefore at least the mass of the common component, proving the bound. Taking
 $\eta\downarrow0$ rules out any uniform length guaranteeing error below $1/2$.
 \end{proof}
+
+\section{Verification and scope of the formalization}
+All seventeen original Challenge targets pass the pinned Lean 4.37.0-rc1 build and the
+Lean, con-ron and NanoDa kernels. An enforcing audit covers 168 public and private declarations,
+allowing only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+There are no library proof holes or project axioms. The signed-tail proof follows the argument
+of Theorem~\ref{det}: exact permutation averaging, independent disjoint-block moment bounds,
+Jensen symmetrization and the two exponential Markov bounds. The finite count-law pushforward,
+the population determinant expectation and the empirical count-table identity are proved explicitly.
+The bounded-variable Hoeffding lemma and Jensen inequality are proved Mathlib dependencies;
+a general U-statistic tail theorem is not assumed.
+
+The formal statements use finite families of linear comparison guards. They prove the NJ score,
+reduction and pendant-shift formulas and the sharp guard-ball criterion, but do not recursively
+construct an entire NJ tree algorithm. The identification of those guards with a whole topology,
+including structural ties and several joining orders, is a manuscript argument implemented
+independently in Python. Likewise, the formal finite-type inequalities concern an arbitrary bad
+count event and exact likelihood ratios; the topology interpretation and conversion to relative
+entropy are given above. The formal common-component lower bound treats a deterministic estimator
+of the ordered observations. The independently checked Python program is not extracted from Lean.
+It passes 156 exact determinant identities, five type bounds and three direct ordered-sample
+comparisons, with singular, tied and abstaining cases. These boundaries concern the extent of
+machine checking, while the mathematical convergence claim retains the stated iid-site model.
 
 \begin{thebibliography}{9}
 \bibitem{lock} P. J. Lockhart, M. A. Steel, M. D. Hendy and D. Penny (1994).

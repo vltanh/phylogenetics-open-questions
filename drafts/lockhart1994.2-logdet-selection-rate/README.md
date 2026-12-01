@@ -25,18 +25,20 @@ counts = {
 assert certified_tree(counts, 4, 2, Fraction(11, 10), Fraction(1, 100)) == ((0, 1),)
 ```
 
-## Lean draft and Palomar package
+## Verified Lean and standalone package
 
-All 17 Challenge statements elaborate. Fourteen have complete proofs checked with Lean, con-ron and nanoda. The signed U-statistic concentration bound in Theorem 2 has one open Lean proof. The proofs of both Theorem 3 guarantees use it. The manuscript proves the missing bound by randomizing disjoint blocks and applying Hoeffding’s lemma. The full Comparator configuration awaits this proof before registry submission. [Core definitions](lean/LogDetRate/Defs.lean) · [Proofs](lean/LogDetRate/Main.lean) · [Challenge](lean/palomar/LogDetRate/Challenge.lean) · [Solution](lean/palomar/LogDetRate/Solution.lean) · [Metadata](lean/palomar/LogDetRate/formalization.yaml)
+All seventeen original targets pass the pinned full build and all three Comparator kernels: Lean, con-ron and NanoDa. An enforcing audit checks all 168 public/private package declarations and permits only `propext`, `Classical.choice` and `Quot.sound`. There are no library proof holes or project axioms. The concentration proof follows the manuscript's random-permutation, independent-block, Jensen and exponential-Markov argument; the iid count-law and determinant-statistic bridges are proved explicitly. [Definitions](lean/LogDetRate/Defs.lean) · [Concentration](lean/LogDetRate/Concentration.lean) · [Proofs](lean/LogDetRate/Main.lean) · [Challenge](lean/palomar/LogDetRate/Challenge.lean) · [Solution](lean/palomar/LogDetRate/Solution.lean) · [Audit and scope](docs/AUDIT.md)
+
+The Lean statements use finite families of linear joining guards. They prove the NJ score and reduction formulas, sharp guard-ball criterion and probability bounds, but do not construct an entire recursive NJ tree algorithm. The manuscript and Python implementation connect those guards to topology, tie handling and whole-tree enumeration. The Python program is checked independently, rather than extracted from Lean. This is a claimed theoretical answer for LogDet neighbor joining under the stated independent-site model; it is not a rate for arbitrary dependence between sites or for every possible LogDet tree-selection algorithm.
 
 | Manuscript | Lean scope |
 | --- | --- |
 | 1. Joining trace | Score, reduction, exact ball criterion, pendant and merged shifts |
-| 2. Signed statistic | Population identity and every-sample identity proved. Concentration proof open |
+| 2. Signed statistic | Population identity, every-sample identity and exact concentration bound |
 | 3. Error and certificate | Population and observed-data probability guarantees derived from signed concentration |
 | 4. Finite-type rate | Multinomial normalization, likelihood ratio, modal type and two-sided mass bounds |
 | 5. No uniform rate | Explicit quartet laws, all six pair determinants, positivity and common-component estimator lower bound |
 
-From this directory run `python3 checks/verify.py`. The program verifies 156 exact determinant identities and tests the topology bound, singular or tied inputs, certification, abstention and small-sample enumeration against ordered samples. To build Lean, run `cd lean && lake build && lake env lean scripts/Audit.lean`. The audit tracks exactly which declarations may depend on the single remaining proof obligation.
+From this directory run `python3 checks/verify.py`. The program verifies 156 exact determinant identities and tests the topology bound, singular or tied inputs, certification, abstention and small-sample enumeration against ordered samples. To build Lean, run `cd lean && lake build && lake env lean scripts/Audit.lean`. The audit rejects any nonstandard axiom, including `sorryAx`, throughout the library and Solution.
 
-The standalone branch is `packages/lockhart1994.2`. Its project and manifest paths are `lean`, `palomar/LogDetRate/comparator.json` and `palomar/LogDetRate/formalization.yaml`, with the latter two relative to the Lean root. [Contributions](docs/CREDITS.md)
+[submission.zip](submission.zip) contains the standalone package, including the pinned Lean project, manuscript/PDF, metadata and exact computational checker. Run `python3 checks/package.py --check` to verify it. The Lake root is `lean/`; the Comparator configuration and metadata are `palomar/LogDetRate/comparator.json` and `palomar/LogDetRate/formalization.yaml` relative to it. See [submission instructions](SUBMISSION.md) and [contributions](docs/CREDITS.md). No external registry submission, acceptance or human specialist endorsement is claimed.
