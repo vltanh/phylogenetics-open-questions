@@ -41,24 +41,24 @@ theorem tk4_stationary_mean (q : Rates) {ω : ℝ} (hω : ω ≠ 1) :
     q.meanDistance ω = 2 * ω * (q.x + q.y) + q.z := by
   exact @RateVariation.tk4_stationary_mean q ω hω
 
-theorem inverseOdd_difference {λ₁ λ₂ x₁ x₂ m₁ m₂ : ℝ}
-    (hλ : λ₁ ≠ λ₂) :
-    inverseOddDiag λ₁ λ₂ x₁ x₂ m₂ - inverseOddDiag λ₁ λ₂ x₁ x₂ m₁ =
-      (x₂ - x₁) * (m₁ - m₂) / (λ₁ - λ₂) := by
-  exact @RateVariation.inverseOdd_difference λ₁ λ₂ x₁ x₂ m₁ m₂ hλ
+theorem inverseOdd_difference {«λ₁» «λ₂» x₁ x₂ m₁ m₂ : ℝ}
+    (hEigen : «λ₁» ≠ «λ₂») :
+    inverseOddDiag «λ₁» «λ₂» x₁ x₂ m₂ - inverseOddDiag «λ₁» «λ₂» x₁ x₂ m₁ =
+      (x₂ - x₁) * (m₁ - m₂) / («λ₁» - «λ₂») := by
+  exact @RateVariation.inverseOdd_difference «λ₁» «λ₂» x₁ x₂ m₁ m₂ hEigen
 
-theorem inverseOdd_trace {λ₁ λ₂ x₁ x₂ m₁ m₂ : ℝ}
-    (hλ : λ₁ ≠ λ₂) (htrace : m₁ + m₂ = λ₁ + λ₂) :
-    inverseOddDiag λ₁ λ₂ x₁ x₂ m₁ + inverseOddDiag λ₁ λ₂ x₁ x₂ m₂ = x₁ + x₂ := by
-  exact @RateVariation.inverseOdd_trace λ₁ λ₂ x₁ x₂ m₁ m₂ hλ htrace
+theorem inverseOdd_trace {«λ₁» «λ₂» x₁ x₂ m₁ m₂ : ℝ}
+    (hEigen : «λ₁» ≠ «λ₂») (htrace : m₁ + m₂ = «λ₁» + «λ₂») :
+    inverseOddDiag «λ₁» «λ₂» x₁ x₂ m₁ + inverseOddDiag «λ₁» «λ₂» x₁ x₂ m₂ = x₁ + x₂ := by
+  exact @RateVariation.inverseOdd_trace «λ₁» «λ₂» x₁ x₂ m₁ m₂ hEigen htrace
 
 theorem gammaInverse_forward {α x : ℝ} (hα : 0 < α) (hx : 0 ≤ x) :
     gammaInverse α (gammaForward α x) = x := by
   exact @RateVariation.gammaInverse_forward α x hα hx
 
-theorem gammaForward_inverse {α λ : ℝ} (hα : 0 < α) (hλ : 0 < λ) :
-    gammaForward α (gammaInverse α λ) = λ := by
-  exact @RateVariation.gammaForward_inverse α λ hα hλ
+theorem gammaForward_inverse {α «λ» : ℝ} (hα : 0 < α) (hEigen : 0 < «λ») :
+    gammaForward α (gammaInverse α «λ») = «λ» := by
+  exact @RateVariation.gammaForward_inverse α «λ» hα hEigen
 
 theorem gammaForward_bounds {α x : ℝ} (hα : 0 < α) (hx : 0 < x) :
     0 < gammaForward α x ∧ gammaForward α x < 1 := by
@@ -68,9 +68,9 @@ theorem gammaForward_strictAnti {α x y : ℝ} (hα : 0 < α)
     (hx : 0 ≤ x) (hxy : x < y) : gammaForward α y < gammaForward α x := by
   exact @RateVariation.gammaForward_strictAnti α x y hα hx hxy
 
-theorem gammaInverse_eq_decay (α λ : ℝ) :
-    gammaInverse α λ = decay (-Real.log λ) (1 / α) := by
-  exact @RateVariation.gammaInverse_eq_decay α λ
+theorem gammaInverse_eq_decay (α «λ» : ℝ) :
+    gammaInverse α «λ» = decay (-Real.log «λ») (1 / α) := by
+  exact @RateVariation.gammaInverse_eq_decay α «λ»
 
 theorem decay_forward {α x : ℝ} (hα : 0 < α) (hx : 0 ≤ x) :
     decay (-Real.log (gammaForward α x)) (1 / α) = x := by
@@ -87,17 +87,17 @@ theorem known_shape_distance (p : SpectralTK4) {α : ℝ} (hα : 0 < α)
       p.meanDistance := by
   exact @RateVariation.known_shape_distance p α hα h₀ h₁ h₂
 
-theorem jc_joint_reconstruction (λ : ℝ) : joint (1 / 2) (jcCounts λ) = jcJoint λ := by
-  exact @RateVariation.jc_joint_reconstruction λ
+theorem jc_joint_reconstruction («λ» : ℝ) : joint (1 / 2) (jcCounts «λ») = jcJoint «λ» := by
+  exact @RateVariation.jc_joint_reconstruction «λ»
 
-theorem jc_summary (λ : ℝ) :
-    summarize (jcCounts λ) =
-      ⟨5 * (1 - λ) / 8, 5 * (1 - λ) / 8, 5 * (1 - λ) / 8, 5 * (1 - λ) / 8⟩ := by
-  exact @RateVariation.jc_summary λ
+theorem jc_summary («λ» : ℝ) :
+    summarize (jcCounts «λ») =
+      ⟨5 * (1 - «λ») / 8, 5 * (1 - «λ») / 8, 5 * (1 - «λ») / 8, 5 * (1 - «λ») / 8⟩ := by
+  exact @RateVariation.jc_summary «λ»
 
-theorem jc_same_observation {α λ : ℝ} (hα : 0 < α) (hλ : 0 < λ) :
-    gammaForward α ((4 / 3 : ℝ) * jcDistance α λ) = λ := by
-  exact @RateVariation.jc_same_observation α λ hα hλ
+theorem jc_same_observation {α «λ» : ℝ} (hα : 0 < α) (hEigen : 0 < «λ») :
+    gammaForward α ((4 / 3 : ℝ) * jcDistance α «λ») = «λ» := by
+  exact @RateVariation.jc_same_observation α «λ» hα hEigen
 
 theorem entropySecant_equal_center {A B : ℝ} (hA : 1 < A) (hAB : A < B) :
     entropySecant 1 (A + B - 1) < entropySecant A B := by
@@ -208,12 +208,12 @@ theorem balanced_exact_witness :
     summarize (jcCounts (1 / 4)) = ⟨15 / 32, 15 / 32, 15 / 32, 15 / 32⟩ := by
   exact @RateVariation.balanced_exact_witness
 
-theorem boundary_same_observation {ω α λ : ℝ} (hω : ω ≠ 1)
-    (hα : 0 < α) (hλ : 0 < λ) :
-    (boundaryRates ω α λ).evenDecay ω = gammaInverse α λ ∧
-    gammaForward α ((boundaryRates ω α λ).evenDecay ω) = λ ∧
-    (boundaryRates ω α λ).meanDistance ω = boundaryDistance ω α λ := by
-  exact @RateVariation.boundary_same_observation ω α λ hω hα hλ
+theorem boundary_same_observation {ω α «λ» : ℝ} (hω : ω ≠ 1)
+    (hα : 0 < α) (hEigen : 0 < «λ») :
+    (boundaryRates ω α «λ»).evenDecay ω = gammaInverse α «λ» ∧
+    gammaForward α ((boundaryRates ω α «λ»).evenDecay ω) = «λ» ∧
+    (boundaryRates ω α «λ»).meanDistance ω = boundaryDistance ω α «λ» := by
+  exact @RateVariation.boundary_same_observation ω α «λ» hω hα hEigen
 
 theorem boundary_fits_all {ω Δ c r : ℝ} (hr : 0 < r) :
     fitsShape ω ((2 * ω - 1) * Δ) Δ 0 c c r := by

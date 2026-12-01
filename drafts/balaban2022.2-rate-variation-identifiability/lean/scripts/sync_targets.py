@@ -103,7 +103,7 @@ def main():
         text = re.sub(r'--[^\n]*', '', text)
         assert not re.search(r'\b(sorry|admit|axiom|unsafe|implemented_by|native_decide)\b', text), path
     print(f'PASS: {len(targets())} independent signatures, copied definitions, canonical wrappers; '
-          'no development proof holes. Lean remains uncompiled.')
+          'no development proof holes.')
 
 
 if __name__ == '__main__':

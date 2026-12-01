@@ -13,7 +13,7 @@ namespace RateVariation
 @[ext] structure Summary where
   ac : ℝ
   ag : ℝ
-  at : ℝ
+  «at» : ℝ
   cg : ℝ
 
 /-- The four disjoint substitution classes in NSB equations (10)--(11). -/
@@ -30,10 +30,10 @@ def summarize (f : Counts) : Summary :=
     f.total - f.q₁, f.total - f.q₂⟩
 
 def recover (s : Summary) : Counts :=
-  ⟨(-6 * s.ag + 4 * s.ac + 2 * s.at + 2 * s.cg) / 5,
-    (4 * s.ag - 6 * s.ac + 2 * s.at + 2 * s.cg) / 5,
-    (2 * s.ag + 2 * s.ac - 4 * s.at + s.cg) / 5,
-    (2 * s.ag + 2 * s.ac + s.at - 4 * s.cg) / 5⟩
+  ⟨(-6 * s.ag + 4 * s.ac + 2 * s.«at» + 2 * s.cg) / 5,
+    (4 * s.ag - 6 * s.ac + 2 * s.«at» + 2 * s.cg) / 5,
+    (2 * s.ag + 2 * s.ac - 4 * s.«at» + s.cg) / 5,
+    (2 * s.ag + 2 * s.ac + s.«at» - 4 * s.cg) / 5⟩
 
 def sameAT (ω : ℝ) (f : Counts) : ℝ := ω - f.q₁ - (f.p + f.r) / 2
 def sameCG (ω : ℝ) (f : Counts) : ℝ := 1 - ω - f.q₂ - (f.p + f.r) / 2
@@ -65,14 +65,14 @@ def Rates.meanDistance (q : Rates) (ω : ℝ) : ℝ :=
 
 /-- The diagonal of the inverse matrix function, obtained by interpolation
 at the two distinct odd eigenvalues. -/
-def inverseOddDiag (λ₁ λ₂ x₁ x₂ m : ℝ) : ℝ :=
-  x₁ + (x₂ - x₁) * (λ₁ - m) / (λ₁ - λ₂)
+def inverseOddDiag («λ₁» «λ₂» x₁ x₂ m : ℝ) : ℝ :=
+  x₁ + (x₂ - x₁) * («λ₁» - m) / («λ₁» - «λ₂»)
 
 /-- Gamma(shape, rate=shape) Laplace transform at a nonnegative decay. -/
 def gammaForward (α x : ℝ) : ℝ := Real.exp (-α * Real.log (1 + x / α))
 
 /-- Negative inverse Laplace transform; meaningful for α>0 and 0<λ≤1. -/
-def gammaInverse (α λ : ℝ) : ℝ := α * (Real.exp (-Real.log λ / α) - 1)
+def gammaInverse (α «λ» : ℝ) : ℝ := α * (Real.exp (-Real.log «λ» / α) - 1)
 
 /-- Inverse-shape coordinates r=1/α and a=-log λ avoid real-power conventions. -/
 def decay (a r : ℝ) : ℝ := (Real.exp (a * r) - 1) / r
@@ -117,18 +117,18 @@ def SpectralTK4.meanDistance (p : SpectralTK4) : ℝ :=
   (p.x₁ + p.x₂ + (8 * p.ω * (1 - p.ω) - 1) * p.x₀) / 4
 
 /-- JC joint distribution with stationary frequencies one quarter. -/
-def jcJoint (λ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  fun i j => if i = j then (1 + 3 * λ) / 16 else (1 - λ) / 16
+def jcJoint («λ» : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  fun i j => if i = j then (1 + 3 * «λ») / 16 else (1 - «λ») / 16
 
-def jcCounts (λ : ℝ) : Counts :=
-  ⟨(1 - λ) / 4, (1 - λ) / 4, (1 - λ) / 8, (1 - λ) / 8⟩
+def jcCounts («λ» : ℝ) : Counts :=
+  ⟨(1 - «λ») / 4, (1 - «λ») / 4, (1 - «λ») / 8, (1 - «λ») / 8⟩
 
-def jcDistance (α λ : ℝ) : ℝ := (3 / 4 : ℝ) * gammaInverse α λ
+def jcDistance (α «λ» : ℝ) : ℝ := (3 / 4 : ℝ) * gammaInverse α «λ»
 
 /-- Reducible TK4 boundary: only the A↔C and T↔G cross rates are nonzero. -/
-def boundaryRates (ω α λ : ℝ) : Rates := ⟨(1 - ω) * gammaInverse α λ, 0, 0⟩
+def boundaryRates (ω α «λ» : ℝ) : Rates := ⟨(1 - ω) * gammaInverse α «λ», 0, 0⟩
 
-def boundaryDistance (ω α λ : ℝ) : ℝ := 2 * ω * (1 - ω) * gammaInverse α λ
+def boundaryDistance (ω α «λ» : ℝ) : ℝ := 2 * ω * (1 - ω) * gammaInverse α «λ»
 
 end RateVariation
 -- END SHARED DEFINITIONS

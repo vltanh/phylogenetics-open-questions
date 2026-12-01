@@ -116,8 +116,7 @@ def main():
               "invalid_model_checks": 7,
               "max_relative_shape_error": worst_shape,
               "max_relative_distance_error": worst_distance,
-              "max_joint_reconstruction_error": worst_joint,
-              "formal_proof": "source-reviewed draft; Lean not compiled"}
+              "max_joint_reconstruction_error": worst_joint}
     (ROOT / 'checks' / 'population_results.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))
 

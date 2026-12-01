@@ -34,12 +34,11 @@ theorem spectral_fits (p : SpectralTK4) {α : ℝ} (hα : 0 < α) (hp : p.valid)
     · rw [forward_inverse_exponential hα h₀.le,
         forward_inverse_exponential hα h₁.le, forward_inverse_exponential hα h₂.le]
       have hdiv := (div_le_div_iff_of_pos_right hα).2 hz
+      rw [add_div] at hdiv
       linarith
   · rw [forward_inverse_exponential hα h₂.le,
       forward_inverse_exponential hα h₁.le, forward_inverse_exponential hα h₀.le]
-    have he := congrArg
-      (fun t : ℝ => t * (gammaForward α p.x₁ - gammaForward α p.x₂) / α) hdir
-    nlinarith only [he]
+    linear_combination ((gammaForward α p.x₁ - gammaForward α p.x₂) / α) * hdir
 
 theorem spectral_log_domain (p : SpectralTK4) {α : ℝ} (hα : 0 < α) (hp : p.valid) :
     0 < -Real.log (gammaForward α p.x₁) ∧
@@ -98,18 +97,18 @@ theorem balanced_exact_witness :
   · rw [jc_summary]
     norm_num
 
-theorem boundary_same_observation {ω α λ : ℝ} (hω : ω ≠ 1)
-    (hα : 0 < α) (hλ : 0 < λ) :
-    (boundaryRates ω α λ).evenDecay ω = gammaInverse α λ ∧
-    gammaForward α ((boundaryRates ω α λ).evenDecay ω) = λ ∧
-    (boundaryRates ω α λ).meanDistance ω = boundaryDistance ω α λ := by
+theorem boundary_same_observation {ω α «λ» : ℝ} (hω : ω ≠ 1)
+    (hα : 0 < α) (hEigen : 0 < «λ») :
+    (boundaryRates ω α «λ»).evenDecay ω = gammaInverse α «λ» ∧
+    gammaForward α ((boundaryRates ω α «λ»).evenDecay ω) = «λ» ∧
+    (boundaryRates ω α «λ»).meanDistance ω = boundaryDistance ω α «λ» := by
   have hv : 1 - ω ≠ 0 := sub_ne_zero.mpr (Ne.symm hω)
-  have he : (boundaryRates ω α λ).evenDecay ω = gammaInverse α λ := by
+  have he : (boundaryRates ω α «λ»).evenDecay ω = gammaInverse α «λ» := by
     simp only [boundaryRates, Rates.evenDecay, add_zero]
     field_simp [hv]
   refine ⟨he, ?_, ?_⟩
   · rw [he]
-    exact gammaForward_inverse hα hλ
+    exact gammaForward_inverse hα hEigen
   · unfold boundaryRates Rates.meanDistance boundaryDistance
     field_simp [hv]
     <;> ring
@@ -120,7 +119,6 @@ theorem boundary_fits_all {ω Δ c r : ℝ} (hr : 0 < r) :
   constructor
   · exact ⟨hr, by simp only [zero_mul, Real.exp_zero]; linarith⟩
   · simp only [zero_mul, Real.exp_zero]
-    ring
 
 theorem boundary_distance_witness {ω : ℝ} (hω : 0 < ω) (hω' : ω < 1) :
     boundaryDistance ω 1 (1 / 4) = 6 * ω * (1 - ω) ∧

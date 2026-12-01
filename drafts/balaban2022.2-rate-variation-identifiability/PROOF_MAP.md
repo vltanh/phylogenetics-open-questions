@@ -29,4 +29,4 @@ The paper contains eight numbered mathematical results. Every numbered result is
 
 ## Review status
 
-The mathematical arguments and pinned Mathlib API names were reviewed by the research agent, root reviewer and an independent research agent. The exact development is **uncompiled**. The source checker reports no `sorry`, `admit`, custom `axiom`, unsafe escape or native decision shortcut in the proof development. Intentional Challenge placeholders are excluded from that count. No runtime axiom dependencies have been inspected; the Comparator's permitted list is a policy, not an observed audit result.
+The pinned development built successfully, and the default Lean Comparator accepted all 43 Challenge statements against the Solution. The canonical axiom audit found only `propext`, `Classical.choice` and `Quot.sound`. The source checker audits placeholders in the proof development. The standalone Challenge retains its intentional placeholders. NanoDa remains pending.

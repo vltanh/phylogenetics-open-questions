@@ -1,11 +1,10 @@
 # Palomar handoff
 
-Prepared for downstream verification and submission. No external submission
-or acceptance has occurred. The Lean proof is a source-reviewed, uncompiled
-draft; compilation, kernel axiom inspection, Comparator and NanoDa remain pending.
+The pinned Lake build, axiom inspection and default Lean Comparator replay
+passed for all 43 targets. NanoDa and external submission remain pending.
 
 - Repository: `https://github.com/vltanh/phylogenetics-open-questions`
-- Project path: `balaban2022.2-rate-variation-identifiability/lean`
+- Project path: `drafts/balaban2022.2-rate-variation-identifiability/lean`
 - Challenge: `palomar/RateVariation/Challenge.lean`
 - Solution: `palomar/RateVariation/Solution.lean`
 - Comparator: `palomar/RateVariation/comparator.json`
@@ -30,8 +29,8 @@ lake env lake comparator --config=palomar/RateVariation/comparator.json
 ```
 
 Comparator and NanoDa require their normal supported environment, including
-bubblewrap where required. These commands are provided for the recipient;
-they were not run during this no-compilation draft preparation.
+bubblewrap where required. Use a temporary configuration with
+`enable_nanoda` set to false to reproduce the default Lean kernel replay.
 
 Build the complete handoff archive from the package root:
 

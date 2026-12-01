@@ -46,9 +46,9 @@ python3 lean/scripts/sync_targets.py
 python3 checks/check_metadata.py
 ```
 
-The checker independently constructs the physical 4×4 generator and enumerates replacement mismatches from all 16 joint states. All 155 roundtrips and seven rejection checks passed. Largest relative shape error was `3.93e-11`; distance error was `9.45e-12`. A positive pair-distribution matrix with a negative inverted cross rate is correctly rejected, even though the scalar equation has a solution.
+The checker independently constructs the physical 4×4 generator and enumerates replacement mismatches from all 16 joint states. All 155 roundtrips and seven rejection checks passed. The local rerun measured maximum relative errors of `8.90e-12` for shape and `2.14e-12` for distance. A positive pair-distribution matrix with a negative inverted cross rate is correctly rejected, even though the scalar equation has a solution.
 
-The **43 Lean targets are source-reviewed and uncompiled**. The development contains no proof placeholders; the independent Challenge deliberately contains the 43 posed statements with placeholders. A text checker verifies copied definitions, identical target signatures and explicit wrappers to the canonical proofs. It does not establish elaboration or kernel acceptance. Actual axiom inspection, Comparator and NanoDa remain pending.
+All **43 Lean targets** passed the pinned Lake build, axiom inspection and the local Comparator with the default Lean kernel. The axiom audit found only `propext`, `Classical.choice` and `Quot.sound`. The independent Challenge contains the 43 posed statements with intentional placeholders. NanoDa remains pending.
 
 The formal model starts from explicit population counts, block entries and the Gamma spectral observation formula. The standard Gamma-density integral and CTMC spectral decomposition are credited background. Python refinement, finite-genome error bounds, the upstream NSB Jaccard corrections and biological placement accuracy remain outside the formal boundary.
 

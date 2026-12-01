@@ -45,7 +45,12 @@ private theorem secantGap_hasDerivAt (C x : ℝ) (hx : 0 < x)
   have h₃ := Real.hasDerivAt_mul_log hx.ne'
   have h₄ := ((hasDerivAt_id x).const_mul (2 : ℝ)).const_sub (C + 1)
   convert ((h₂.sub h₃).const_mul (C - 1)).sub
-    (h₄.mul_const (C * Real.log C)) using 1 <;> ring
+    (h₄.mul_const (C * Real.log C)) using 1
+  all_goals
+    first
+    | funext y
+      simp only [secantGap, Pi.sub_apply, Function.comp_apply, id_eq, add_comm C 1] <;> ring
+    | ring
 
 private theorem secantGap_strictConcave (C : ℝ) (hC : 1 < C) :
     StrictConcaveOn ℝ (Icc 1 ((C + 1) / 2)) (secantGap C) := by
@@ -112,8 +117,8 @@ theorem entropySecant_one_mono {C D : ℝ} (hC : 1 < C) (hCD : C ≤ D) :
   have hD : 1 < D := lt_of_lt_of_le hC hCD
   have h := Real.convexOn_mul_log.monotoneOn_slope_gt
     (show (1 : ℝ) ∈ Ici 0 by norm_num)
-    (show C ∈ {y ∈ Ici (0 : ℝ) | 1 < y} from ⟨by linarith, hC⟩)
-    (show D ∈ {y ∈ Ici (0 : ℝ) | 1 < y} from ⟨by linarith, hD⟩) hCD
+    (show C ∈ {y ∈ Ici (0 : ℝ) | 1 < y} from ⟨show 0 ≤ C by linarith, hC⟩)
+    (show D ∈ {y ∈ Ici (0 : ℝ) | 1 < y} from ⟨show 0 ≤ D by linarith, hD⟩) hCD
   simpa only [slope_def_field, entropySecant] using h
 
 /-- A positive right shift and/or contraction raises the entropy secant.

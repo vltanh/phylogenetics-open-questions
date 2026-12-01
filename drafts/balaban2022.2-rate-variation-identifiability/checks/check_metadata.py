@@ -27,7 +27,7 @@ def main():
     assert {item['lean'] for item in metadata['alignment']['statements']} == expected
     assert set(item['source'] for item in metadata['alignment']['statements']) == set(mapping)
     assert metadata['status']['sorry_count'] == metadata['status']['sorry_in_definitions'] == 0
-    assert 'axioms' not in metadata['status'], 'An unrun axiom audit must not claim a result'
+    assert set(metadata['status']['axioms']) == {'propext', 'Quot.sound', 'Classical.choice'}
     assert (META / 'Challenge.lean').read_text().count('  sorry\n') == len(targets)
     manifest = json.loads((LEAN / 'lake-manifest.json').read_text())
     mathlib = next(p for p in manifest['packages'] if p['name'] == 'mathlib')
@@ -38,7 +38,8 @@ def main():
     result = {'status': 'passed', 'schema': 'official formalization.yaml v0.4',
               'numbered_paper_claims': 8, 'matched_targets': len(targets),
               'definition_sync': 'run lean/scripts/sync_targets.py',
-              'kernel_verification': 'not run', 'actual_axiom_audit': 'not run'}
+              'kernel_verification_record': metadata['alignment']['verification'],
+              'axiom_record': metadata['status']['axioms']}
     (ROOT / 'checks/metadata_results.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))
 

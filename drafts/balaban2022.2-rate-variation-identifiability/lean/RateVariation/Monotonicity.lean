@@ -24,8 +24,9 @@ theorem expRatio_hasDerivAt {q c r : ℝ} (hc : 0 < c) (hr : 0 < r) :
           (Real.exp (c * r) - 1) ^ 2) r := by
   have hq := (((hasDerivAt_id r).const_mul q).exp).sub_const 1
   have hc' := (((hasDerivAt_id r).const_mul c).exp).sub_const 1
+  unfold expRatio
   convert hq.div hc' (exp_sub_one_pos hc hr).ne' using 1 <;>
-    simp only [expRatio] <;> ring
+    first | (funext x; rfl) | (simp only [id_eq, mul_one]; ring)
 
 theorem expRatio_derivative_neg {q c r : ℝ}
     (hq : 0 < q) (hqc : q < c) (hr : 0 < r) :
@@ -37,7 +38,7 @@ theorem expRatio_derivative_neg {q c r : ℝ}
     linarith
   have hconv : Real.exp (-(q * r)) <
       1 - q / c + (q / c) * Real.exp (-(c * r)) := by
-    have h := Real.strictConvexOn_exp.2
+    have h := strictConvexOn_exp.2
       (show (0 : ℝ) ∈ (univ : Set ℝ) from mem_univ _)
       (show -(c * r) ∈ (univ : Set ℝ) from mem_univ _)
       (show (0 : ℝ) ≠ -(c * r) by nlinarith [mul_pos hc hr])
@@ -113,8 +114,9 @@ theorem shapeRatio_hasDerivAt {a b c r : ℝ} (hc : 0 < c) (hr : 0 < r) :
   have ha := ((hasDerivAt_id r).const_mul a).exp
   have hb := ((hasDerivAt_id r).const_mul b).exp
   have hc' := (((hasDerivAt_id r).const_mul c).exp).sub_const 1
+  unfold shapeRatio
   convert (hb.sub ha).div hc' (exp_sub_one_pos hc hr).ne' using 1 <;>
-    simp only [shapeRatio] <;> ring
+    first | (funext x; rfl) | (simp only [Pi.sub_apply, id_eq, mul_one]; ring)
 
 theorem shapeRatio_derivative_pos {a b c r : ℝ} (ha : 0 < a) (hab : a < b)
     (hc : 0 < c) (hr : admissible a b c r) :

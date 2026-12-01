@@ -56,21 +56,21 @@ theorem tk4_stationary_mean (q : Rates) {ω : ℝ} (hω : ω ≠ 1) :
   field_simp [hv]
   <;> ring
 
-theorem inverseOdd_difference {λ₁ λ₂ x₁ x₂ m₁ m₂ : ℝ}
-    (hλ : λ₁ ≠ λ₂) :
-    inverseOddDiag λ₁ λ₂ x₁ x₂ m₂ - inverseOddDiag λ₁ λ₂ x₁ x₂ m₁ =
-      (x₂ - x₁) * (m₁ - m₂) / (λ₁ - λ₂) := by
+theorem inverseOdd_difference {«λ₁» «λ₂» x₁ x₂ m₁ m₂ : ℝ}
+    (hEigen : «λ₁» ≠ «λ₂») :
+    inverseOddDiag «λ₁» «λ₂» x₁ x₂ m₂ - inverseOddDiag «λ₁» «λ₂» x₁ x₂ m₁ =
+      (x₂ - x₁) * (m₁ - m₂) / («λ₁» - «λ₂») := by
   unfold inverseOddDiag
-  field_simp [sub_ne_zero.mpr hλ]
+  field_simp [sub_ne_zero.mpr hEigen]
   <;> ring
 
-theorem inverseOdd_trace {λ₁ λ₂ x₁ x₂ m₁ m₂ : ℝ}
-    (hλ : λ₁ ≠ λ₂) (htrace : m₁ + m₂ = λ₁ + λ₂) :
-    inverseOddDiag λ₁ λ₂ x₁ x₂ m₁ + inverseOddDiag λ₁ λ₂ x₁ x₂ m₂ = x₁ + x₂ := by
-  have hm : m₂ = λ₁ + λ₂ - m₁ := by linarith
+theorem inverseOdd_trace {«λ₁» «λ₂» x₁ x₂ m₁ m₂ : ℝ}
+    (hEigen : «λ₁» ≠ «λ₂») (htrace : m₁ + m₂ = «λ₁» + «λ₂») :
+    inverseOddDiag «λ₁» «λ₂» x₁ x₂ m₁ + inverseOddDiag «λ₁» «λ₂» x₁ x₂ m₂ = x₁ + x₂ := by
+  have hm : m₂ = «λ₁» + «λ₂» - m₁ := by linarith
   rw [hm]
   unfold inverseOddDiag
-  field_simp [sub_ne_zero.mpr hλ]
+  field_simp [sub_ne_zero.mpr hEigen]
   <;> ring
 
 theorem gammaInverse_forward {α x : ℝ} (hα : 0 < α) (hx : 0 ≤ x) :
@@ -83,16 +83,16 @@ theorem gammaInverse_forward {α x : ℝ} (hα : 0 < α) (hx : 0 ≤ x) :
   field_simp [hα.ne']
   <;> ring
 
-theorem gammaForward_inverse {α λ : ℝ} (hα : 0 < α) (hλ : 0 < λ) :
-    gammaForward α (gammaInverse α λ) = λ := by
-  have he : 1 + (α * (Real.exp (-Real.log λ / α) - 1)) / α =
-      Real.exp (-Real.log λ / α) := by
+theorem gammaForward_inverse {α «λ» : ℝ} (hα : 0 < α) (hEigen : 0 < «λ») :
+    gammaForward α (gammaInverse α «λ») = «λ» := by
+  have he : 1 + (α * (Real.exp (-Real.log «λ» / α) - 1)) / α =
+      Real.exp (-Real.log «λ» / α) := by
     field_simp [hα.ne']
     <;> ring
-  have he' : -α * (-Real.log λ / α) = Real.log λ := by
+  have he' : -α * (-Real.log «λ» / α) = Real.log «λ» := by
     field_simp [hα.ne']
     <;> ring
-  simp only [gammaForward, gammaInverse, he, Real.log_exp, he', Real.exp_log hλ]
+  simp only [gammaForward, gammaInverse, he, Real.log_exp, he', Real.exp_log hEigen]
 
 theorem gammaForward_bounds {α x : ℝ} (hα : 0 < α) (hx : 0 < x) :
     0 < gammaForward α x ∧ gammaForward α x < 1 := by
@@ -106,12 +106,12 @@ theorem gammaForward_strictAnti {α x y : ℝ} (hα : 0 < α)
     (hx : 0 ≤ x) (hxy : x < y) : gammaForward α y < gammaForward α x := by
   have hx' : 0 < 1 + x / α := by positivity
   have harg : 1 + x / α < 1 + y / α := by
-    exact add_lt_add_left ((div_lt_div_iff_of_pos_right hα).2 hxy) 1
+    exact add_lt_add_of_le_of_lt le_rfl ((div_lt_div_iff_of_pos_right hα).2 hxy)
   have hlog := Real.log_lt_log hx' harg
   exact Real.exp_lt_exp.mpr (mul_lt_mul_of_neg_left hlog (neg_neg_of_pos hα))
 
-theorem gammaInverse_eq_decay (α λ : ℝ) :
-    gammaInverse α λ = decay (-Real.log λ) (1 / α) := by
+theorem gammaInverse_eq_decay (α «λ» : ℝ) :
+    gammaInverse α «λ» = decay (-Real.log «λ») (1 / α) := by
   simp only [gammaInverse, decay, div_eq_mul_inv, one_mul, inv_inv]
   ring
 
@@ -143,22 +143,22 @@ theorem known_shape_distance (p : SpectralTK4) {α : ℝ} (hα : 0 < α)
   simp only [correctedDistance, SpectralTK4.meanDistance,
     decay_forward hα h₀, decay_forward hα h₁, decay_forward hα h₂]
 
-theorem jc_joint_reconstruction (λ : ℝ) : joint (1 / 2) (jcCounts λ) = jcJoint λ := by
+theorem jc_joint_reconstruction («λ» : ℝ) : joint (1 / 2) (jcCounts «λ») = jcJoint «λ» := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [joint, jcCounts, jcJoint, sameAT, sameCG] <;> ring
 
-theorem jc_summary (λ : ℝ) :
-    summarize (jcCounts λ) =
-      ⟨5 * (1 - λ) / 8, 5 * (1 - λ) / 8, 5 * (1 - λ) / 8, 5 * (1 - λ) / 8⟩ := by
+theorem jc_summary («λ» : ℝ) :
+    summarize (jcCounts «λ») =
+      ⟨5 * (1 - «λ») / 8, 5 * (1 - «λ») / 8, 5 * (1 - «λ») / 8, 5 * (1 - «λ») / 8⟩ := by
   apply Summary.ext <;> simp only [summarize, jcCounts, Counts.total] <;> ring
 
-theorem jc_same_observation {α λ : ℝ} (hα : 0 < α) (hλ : 0 < λ) :
-    gammaForward α ((4 / 3 : ℝ) * jcDistance α λ) = λ := by
-  have he : (4 / 3 : ℝ) * jcDistance α λ = gammaInverse α λ := by
+theorem jc_same_observation {α «λ» : ℝ} (hα : 0 < α) (hEigen : 0 < «λ») :
+    gammaForward α ((4 / 3 : ℝ) * jcDistance α «λ») = «λ» := by
+  have he : (4 / 3 : ℝ) * jcDistance α «λ» = gammaInverse α «λ» := by
     unfold jcDistance
     ring
   rw [he]
-  exact gammaForward_inverse hα hλ
+  exact gammaForward_inverse hα hEigen
 
 end RateVariation
