@@ -118,10 +118,20 @@ def run(root, source):
     pages = registry.render_pages(root, people, questions, answers)
     # Stage the proposed migration and check every original Git subtree.
     registry.git(root, "add", "-A")
+    # A clean checkout can contain tracked files matching .gitignore; a normal
+    # add would omit them at their new paths. Force-stage the moved payloads,
+    # then verify every tree hash before allowing the commit.
+    registry.git(root, "add", "-f", "--", *mapping.values())
     staged = registry.git(root, "write-tree").strip()
     staged_trees = trees(root, staged, "-r")
     for old_path, new in mapping.items():
-        registry.require(staged_trees.get(new) == roots[old_path], f"payload tree hash mismatch: {old_path} -> {new}")
+        if staged_trees.get(new) != roots[old_path]:
+            def leaves(rev):
+                return {x.split("\t", 1)[1]: x.split("\t", 1)[0] for x in registry.git(root, "ls-tree", "-r", "-z", rev).split("\0") if x}
+            before = leaves(f"{source}:{old_path}")
+            after = leaves(f"{staged}:{new}")
+            diff = [k for k in sorted(before.keys() | after.keys()) if before.get(k) != after.get(k)]
+            raise ValueError(f"payload tree hash mismatch: {old_path} -> {new}: {[(k, before.get(k), after.get(k)) for k in diff[:12]]}")
     print(json.dumps({"verified_payload_trees": len(mapping), "question_records": len(questions),
                       "answer_records": len(answers), "rendered_pages": pages, "staged_tree": staged}, indent=2))
 
