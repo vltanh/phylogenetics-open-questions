@@ -26,7 +26,7 @@ def generated():
     defs=(ROOT/'PosteriorAmalgamation'/'Defs.lean').read_text()
     defs=defs.split('-- BEGIN SHARED DEFINITIONS\n',1)[1].split('-- END SHARED DEFINITIONS',1)[0]
     head='import Mathlib\n\nnoncomputable section\n\nnamespace PosteriorAmalgamation\n\n'+defs+'\nend PosteriorAmalgamation\n\n'
-    opens='open scoped BigOperators\nopen PosteriorAmalgamation PosteriorAmalgamation.Tree PosteriorAmalgamation.Decor\nnamespace PosteriorAmalgamationChallenge\n\n'
+    opens='open scoped BigOperators Classical\nopen PosteriorAmalgamation PosteriorAmalgamation.Tree PosteriorAmalgamation.Decor\nnamespace PosteriorAmalgamationChallenge\n\n'
     challenge=head+opens
     solution='import PosteriorAmalgamation.Main\n\nnoncomputable section\n\n'+opens
     for name,module,decl,qualified,source in TARGETS:
@@ -35,13 +35,37 @@ def generated():
         if not match:raise ValueError(decl)
         end=text.index(' := by',match.start())
         signature=text[match.start():end].replace('theorem '+decl,'theorem '+name,1)
+        signature=re.sub(r'(?<![\w.])Tree\b', 'PosteriorAmalgamation.Tree', signature)
         challenge+=f'/-- {source}. -/\n'+signature+' := by\n  sorry\n\n'
         solution+=f'/-- {source}. -/\n'+signature+' := by\n  apply PosteriorAmalgamation.'+qualified+' <;> assumption\n\n'
     challenge+='end PosteriorAmalgamationChallenge\n';solution+='end PosteriorAmalgamationChallenge\n'
     config={'challenge_module':'PosteriorAmalgamation.Challenge','solution_module':'PosteriorAmalgamation.Solution',
             'theorem_names':['PosteriorAmalgamationChallenge.'+t[0] for t in TARGETS],
             'definition_names':[],'permitted_axioms':['propext','Classical.choice','Quot.sound'],'enable_nanoda':True}
-    audit='import PosteriorAmalgamation.Main\n\n'+''.join('#print axioms PosteriorAmalgamation.'+t[3]+'\n'for t in TARGETS)
+    audit = """import Lean.Elab.Command
+import PosteriorAmalgamation.Main
+import PosteriorAmalgamation.Solution
+
+"""
+    audit += ''.join('#print axioms PosteriorAmalgamation.' + target[3] + '\n' for target in TARGETS)
+    audit += """
+open Lean Elab Command
+
+elab "#auditPosteriorAmalgamation" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`PosteriorAmalgamation).isPrefixOf moduleName && moduleName != `PosteriorAmalgamation.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditPosteriorAmalgamation
+"""
     return {PKG/'Challenge.lean':challenge,PKG/'Solution.lean':solution,PKG/'comparator.json':json.dumps(config,indent=2)+'\n',ROOT/'scripts'/'Audit.lean':audit}
 
 args=argparse.ArgumentParser();args.add_argument('--check',action='store_true');check=args.parse_args().check
@@ -54,4 +78,4 @@ for path in list((ROOT/'PosteriorAmalgamation').glob('*.lean'))+[PKG/'Solution.l
     text=re.sub(r'/\-.*?\-/','',path.read_text(),flags=re.S)
     text=re.sub(r'--[^\n]*','',text)
     if re.search(r'\b(sorry|admit|axiom|native_decide)\b',text):raise SystemExit('PROOF HOLE '+str(path))
-print(f'{len(TARGETS)} exact standalone signatures; definitions synchronized; no admissions in proof library/Solution; NOT compiled')
+print(f'{len(TARGETS)} exact standalone signatures; definitions synchronized; no admissions in proof library/Solution')

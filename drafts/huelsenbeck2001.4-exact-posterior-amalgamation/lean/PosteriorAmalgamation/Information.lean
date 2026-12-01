@@ -30,7 +30,7 @@ theorem entropyTerm_nonneg {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q)
     have h := Real.log_le_sub_one_of_pos (div_pos hqq hpp)
     rw [Real.log_div (ne_of_gt hqq) hz] at h
     have hm := mul_le_mul_of_nonneg_left h hp
-    have he : p * (q / p - 1) = q - p := by field_simp; ring
+    have he : p * (q / p - 1) = q - p := by field_simp
     rw [he] at hm
     simp only [entropyTerm, if_neg hz]
     linarith
@@ -51,7 +51,7 @@ theorem entropyTerm_zero_iff {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q)
       have h := Real.log_lt_sub_one_of_pos (div_pos hqq hpp) hr
       rw [Real.log_div (ne_of_gt hqq) hz] at h
       have hm := mul_lt_mul_of_pos_left h hpp
-      have hx : p * (q / p - 1) = q - p := by field_simp; ring
+      have hx : p * (q / p - 1) = q - p := by field_simp
       rw [hx] at hm
       simp only [entropyTerm, if_neg hz] at he
       linarith
@@ -183,13 +183,16 @@ theorem barycenter_identity {I S : Type*} [Fintype I] [Fintype S]
     (∑ i, w i * entropy (p i) r) = js w p + entropy (barycenter w p) r := by
   calc
     _ = ∑ s, ∑ i, w i * entropyTerm (p i s) (r s) := by
-      simp [entropy, Finset.mul_sum, Finset.sum_comm]
+      simp only [entropy, Finset.mul_sum]
+      exact Finset.sum_comm
     _ = ∑ s, ((∑ i, w i * entropyTerm (p i s) (barycenter w p s)) +
         entropyTerm (barycenter w p s) (r s)) := by
       apply Finset.sum_congr rfl
       intro s _
       exact barycenter_cell hw hws (fun i => hp i s) (hr s) (hs s)
-    _ = _ := by simp [js, entropy, Finset.sum_add_distrib, Finset.mul_sum, Finset.sum_comm]
+    _ = _ := by
+      simp only [js, entropy, Finset.sum_add_distrib, Finset.mul_sum]
+      rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
 
 /-- Complete gap formula for the original weighted forward-KL objective. -/
 theorem loss_decomposition {I S A : Type*} [Fintype I] [Fintype S] [Fintype A]

@@ -9,7 +9,7 @@ Prepared 29 November 2026. This package follows the repository's
 |---|---|
 | Repository | `vltanh/phylogenetics-open-questions` |
 | Branch | `research/bayes-huelsenbeck2001-amalgamation` |
-| Project path from repository root | `huelsenbeck2001.4-exact-posterior-amalgamation/lean` |
+| Project path from repository root | `drafts/huelsenbeck2001.4-exact-posterior-amalgamation/lean` |
 | Challenge module | `PosteriorAmalgamation.Challenge` |
 | Solution module | `PosteriorAmalgamation.Solution` |
 | Comparator config from project path | `palomar/PosteriorAmalgamation/comparator.json` |
@@ -34,13 +34,13 @@ in the proof library or Solution. Registry metadata validates against the offici
 formalization.yaml v0.4 schema. The manuscript PDF was built with LaTeX, rendered,
 and visually inspected.
 
-**Lean has not been compiled.** Source review and finite computations do not establish
-kernel acceptance. Lean elaboration, kernel checking, the axiom audit, Comparator,
-NanoDa, and Palomar submission remain unrun. No author endorsement or human
-line-by-line review is claimed. The manuscript and README identify the proved
-scope, representation conventions, cited background and remaining questions.
+All 14 theorem targets passed the pinned build and sandboxed Comparator with
+Lean's default kernel. The enforcing dependency audit checked 317 library and
+Solution declarations and reported only the permitted standard axioms.
+The local Comparator run disabled NanoDa and used independent Challenge and
+Solution exports. There has been no external registry submission.
 
-## Reproduce the available checks
+## Reproduce local checks
 
 From this question directory:
 
@@ -51,17 +51,16 @@ python lean/scripts/sync_submission.py --check
 python checks/package_submission.py --check
 ```
 
-Future formal validation, when a Lean environment is available:
+From the pinned Lean project:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/PosteriorAmalgamation/comparator.json
 ```
 
-These commands are supplied for the validation stage; they were not run here.
+The tracked Comparator configuration enables NanoDa.
 
 ## Portable archive
 

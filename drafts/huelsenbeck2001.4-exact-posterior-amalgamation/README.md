@@ -8,7 +8,15 @@ A concrete attachment-list construction supplies actual binary supertrees, and a
 
 ## Scope and prior work
 
-The broad 2001 proposal has already been studied, most directly by [Karcher, Zhang and Matsen (2024)](https://doi.org/10.1007/s11538-024-01338-5). The contribution here is a proposed exact characterization of their forward-KL objective for a uniform cover class, not a claim to have invented Bayesian supertrees or the KL chain rule. Their SBN-restricted family can have a larger optimum. KL pooling is credited to [Abbas (2009)](https://doi.org/10.1287/deca.1080.0133), and marginal replacement/conditional-product joining to [Goudie et al. (2019), Markov melding](https://doi.org/10.1214/18-BA1104). This is a scoped tree-specific characterization note; novelty of this combined tree-specific result remains a research claim.
+Published methods already implement the broad 2001 proposal. Ronquist,
+Huelsenbeck and Britton use weighted bipartition summaries. Karcher, Zhang and
+Matsen fit subsplit Bayesian networks to overlapping topology posteriors.
+[Ronquist et al. (2004)](https://doi.org/10.1007/978-1-4020-2330-9_10), [Karcher et al. (2024)](https://doi.org/10.1007/s11538-024-01338-5)
+
+This package gives the exact unrestricted optimum of the forward-KL objective
+on common-core covers. A restricted subsplit Bayesian network family can
+have a larger optimum. The construction builds on established KL pooling
+and Markov melding. [Abbas (2009)](https://doi.org/10.1287/deca.1080.0133), [Goudie et al. (2019)](https://doi.org/10.1214/18-BA1104)
 
 The original objective is **forward** `KL(input || restricted output)`. Zero-support fillers can be required for optimality. The algorithm returns an optimizer of that objective; it does not recover, or claim consistency for, the posterior from a joint analysis of the original sequence data. The construction is a canonical subset of all amalgamations and is not claimed to maximize global entropy.
 
@@ -48,7 +56,7 @@ Input masses are exact rationals. The reported KL value is floating point; distr
 
 ## Mathematical and formal alignment
 
-| Paper | Draft Lean |
+| Paper | Verified Lean declarations |
 |---|---|
 | Lemma 1: coordinate decomposition and label counts | `decompose_same`, `decompose_core`, `Tree.prune_count`, `Tree.Same.count_eq` |
 | Theorem 2: simultaneous lift, normalized sampler, actual tree marginals | `Decor.sunflower_gluing`, `coupling_total`, `coupling_marginal`, `coupling_pushforward`, `sampler_tree_marginal` |
@@ -59,7 +67,9 @@ The formal tree model uses concrete binary trees with attachment lists on every 
 
 ## Verification status
 
-**Source-reviewed draft; Lean not compiled.** No kernel or Comparator acceptance is claimed. No Palomar submission was made. The proof library and Solution contain no admissions or custom axioms; intentional Challenge holes specify the problems.
+All 14 targets passed the pinned build, enforcing dependency audit and
+sandboxed Comparator with Lean's default kernel. The audit covered 317
+library and Solution declarations. NanoDa was disabled in the local run.
 
 Executed checks:
 
@@ -68,7 +78,7 @@ Executed checks:
 - 120 exact rational posterior cases, including 263 missing-core filler events.
 - Independent whole-space audit: 105 global trees, 75 compatible local pairs, 100 rational posterior pairs.
 
-Lean and Mathlib are pinned to `v4.37.0-rc1` / `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The separate schema, source-interface, PDF and archive audits are recorded by the integration review.
+Lean and Mathlib are pinned to `v4.37.0-rc1` / `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The submission record gives the scope of the schema, source-interface, PDF and archive checks.
 
 ## Credits and license
 

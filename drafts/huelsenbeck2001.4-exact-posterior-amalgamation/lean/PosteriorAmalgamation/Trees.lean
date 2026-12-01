@@ -74,7 +74,12 @@ namespace Decor
     select i (xs.map (fun p => (j,p))) = if j = i then xs else [] := by
   induction xs with
   | nil => simp [select]
-  | cons a xs ih => by_cases h : j = i <;> simp [select, h, ih]
+  | cons a xs ih =>
+    by_cases h : j = i
+    · subst j
+      simp [select] at ih ⊢
+      exact ih
+    · simp [select, h, ih]
 
 theorem select_tagged_absent [DecidableEq ι] {i : ι} (xs : List ι)
     (f : ι → List P) (hi : i ∉ xs) : select i (tagged xs f) = [] := by
@@ -94,7 +99,9 @@ theorem select_tagged [DecidableEq ι] {i : ι} (xs : List ι)
     have hnx := List.nodup_cons.mp hn
     by_cases hji : j = i
     · subst j
-      simp [tagged, select_tagged_absent xs f hnx.1]
+      change select i ((f i).map (fun p => (i,p)) ++ tagged xs f) = f i
+      rw [select_append, select_block, if_pos rfl,
+        select_tagged_absent xs f hnx.1, List.append_nil]
     · have hix : i ∈ xs := by simpa [hji, Ne.symm hji] using hi
       simpa [tagged, hji] using ih hnx.2 hix
 
@@ -109,6 +116,8 @@ theorem project_assemble [DecidableEq ι] (xs : List ι) (hn : xs.Nodup)
       project i (assemble xs (fun j => (d j).2.1)),
       project i (assemble xs (fun j => (d j).2.2))) = d i
     rw [select_tagged xs (fun j => (d j).1) hn hi, hl, hr]
+    rcases d i with ⟨stem, dl, dr⟩
+    rfl
 
 
 private theorem prune_hang [DecidableEq ι] (i : ι) (xs : List (ι × Tree A))
@@ -121,10 +130,17 @@ private theorem prune_hang [DecidableEq ι] (i : ι) (xs : List (ι × Tree A))
   | nil => exact h
   | cons z xs ih =>
     rcases z with ⟨j,v⟩
+    change Tree.join (Tree.prune (keep i) (v.map (fun a => Sum.inr (j,a))))
+        (Tree.prune (keep i) (hang (fun z => z.2.map (fun a => Sum.inr (z.1,a))) xs t)) = _
+    rw [ih]
     by_cases hji : j = i
     · subst j
-      simp [hang, Tree.prune, Tree.prune_map, keep, Tree.join, select, ih]
-    · simp [hang, Tree.prune, Tree.prune_map, keep, Tree.join, select, hji, ih]
+      have hselect : select i ((i,v) :: xs) = v :: select i xs := by simp [select]
+      rw [hselect]
+      simp [Tree.prune_map, keep, Tree.join, hang]
+    · have hselect : select i ((j,v) :: xs) = select i xs := by simp [select, hji]
+      rw [hselect]
+      simp [Tree.prune_map, keep, Tree.join, hji]
 
 /-- The coordinate projection is literal taxon pruning on decoded binary trees. -/
 theorem prune_decode [DecidableEq ι] (i : ι) {t : Tree C}
@@ -159,25 +175,25 @@ theorem decompose_same (t : Tree (C ⊕ A)) :
     cases el : decompose l with
     | privateOnly a =>
       cases er : decompose r with
-      | privateOnly b => simpa [decompose, el, er, Decomposed.decode, Tree.map] using
-          Tree.Same.fork (by simpa [el, Decomposed.decode] using hl)
-            (by simpa [er, Decomposed.decode] using hr)
+      | privateOnly b =>
+        simp only [decompose, el, er, Decomposed.decode, Tree.map]
+        exact Tree.Same.fork (by simpa [el, Decomposed.decode] using hl)
+          (by simpa [er, Decomposed.decode] using hr)
       | shared t d =>
-        simpa [decompose, el, er, Decomposed.decode, Decor.decode_prepend] using
-          Tree.Same.fork (by simpa [el, Decomposed.decode] using hl)
-            (by simpa [er, Decomposed.decode] using hr)
+        simp only [decompose, el, er, Decomposed.decode, Decor.decode_prepend]
+        exact Tree.Same.fork (by simpa [el, Decomposed.decode] using hl)
+          (by simpa [er, Decomposed.decode] using hr)
     | shared t d =>
       cases er : decompose r with
       | privateOnly b =>
         simp only [decompose, el, er, Decomposed.decode, Decor.decode_prepend]
         apply Tree.Same.trans (Tree.Same.swap _ _)
-        simpa [decompose, el, er, Decomposed.decode, Decor.decode_prepend] using
-          Tree.Same.fork (by simpa [el, Decomposed.decode] using hl)
-            (by simpa [er, Decomposed.decode] using hr)
+        exact Tree.Same.fork (by simpa [el, Decomposed.decode] using hl)
+          (by simpa [er, Decomposed.decode] using hr)
       | shared u e =>
-        simpa [decompose, el, er, Decomposed.decode, Decor.decode, Decor.hang] using
-          Tree.Same.fork (by simpa [el, Decomposed.decode] using hl)
-            (by simpa [er, Decomposed.decode] using hr)
+        simp only [decompose, el, er, Decomposed.decode, Decor.decode, Decor.hang, List.foldr_nil]
+        exact Tree.Same.fork (by simpa [el, Decomposed.decode] using hl)
+          (by simpa [er, Decomposed.decode] using hr)
 
 /-- Decomposition computes the literal restriction to the shared core. -/
 theorem decompose_core (t : Tree (C ⊕ A)) :

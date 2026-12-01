@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,hyperref,microtype}
 \hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -17,7 +17,13 @@ Let finitely many rooted binary tree distributions have taxon sets with the same
 \end{abstract}
 
 \section{Problem, prior work, and scope}
-Huelsenbeck et al.\ \cite{huelsenbeck} proposed constructing large Bayesian trees from smaller overlapping analyses. That broad program has since been pursued, including the Bayesian supertree work reviewed and extended by Karcher, Zhang and Matsen\ \cite{karcher}. The catalogue entry \texttt{huelsenbeck2001.4} is therefore not a wholly untouched problem despite its open label. We address a precise unrestricted optimization question within that program.
+Huelsenbeck et al.~\cite{huelsenbeck} proposed constructing large Bayesian
+trees from smaller overlapping analyses. Ronquist, Huelsenbeck and
+Britton~\cite{ronquist} developed Bayesian supertrees from weighted
+bipartition summaries. Karcher, Zhang and Matsen~\cite{karcher} fit a
+distribution on the union of overlapping taxon sets to a collection of
+topology posterior distributions. We address the exact unrestricted optimum
+of that later objective on common-core covers.
 
 Karcher et al. define the weighted forward-KL objective
 \begin{equation}\label{eq:objective}
@@ -142,12 +148,15 @@ This objective alone leaves conditional dependence among petals unidentified. It
 The exact checker verifies 63,040 decomposition cases, all 375 compatible three-petal tuples with a three-taxon core and one private taxon per petal, 120 rational posterior examples, and 263 missing-core filler events. An independent implementation enumerates all 105 global five-taxon binary trees, their 75 compatible local-tree pairs, and 100 further rational posterior examples. These checks support the implementation; the identities above are symbolic proofs.
 
 \section{Lean correspondence and status}
-The Lean code is a source-reviewed, uncompiled draft. No kernel acceptance or Palomar acceptance is claimed. Its proof modules have no admissions or problem-specific axioms. The standalone Challenge contains intentional theorem placeholders; the Solution supplies proof terms through the library. Definitions are synchronized and statement signatures are checked by the packaging script.
+All 14 theorem targets passed the pinned build and sandboxed Comparator
+with Lean's default kernel. The enforcing dependency audit covered 317
+library and Solution declarations. NanoDa was disabled in the local run.
+The standalone Challenge contains 14 intentional theorem placeholders.
 
 The mathematical objects in the formal statements are finite mass arrays and concrete rooted binary trees in attachment coordinates. The decomposition and literal pruning lemmas prove the coordinate construction, and \texttt{sampler\_tree\_marginal} composes the probability calculation with the actual tree retraction. Child permutations are represented by an explicit inductive relation. Choosing a consistent plane representative of an unordered core is a coordinate convention, not a distributional assumption. No claim about an arbitrary external Newick parser or MCMC program is formalized.
 
 \begin{center}\small
-\begin{tabular}{p{0.19\linewidth}p{0.74\linewidth}}
+\begin{tabular}{p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.74\linewidth}}
 \toprule
 Paper result & Lean declarations\\
 \midrule
@@ -159,11 +168,19 @@ Corollary~\ref{thm:optimum} & \texttt{barycenter\_probability}, \texttt{loss\_lo
 \end{tabular}
 \end{center}
 
+\begingroup
+\small
 \begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+\raggedright
 \bibitem{huelsenbeck} J. P. Huelsenbeck, F. Ronquist, R. Nielsen and J. P. Bollback.
 Bayesian inference of phylogeny and its impact on evolutionary biology.
 \emph{Science} 294 (2001), 2310--2314.
 \href{https://doi.org/10.1126/science.1065889}{doi:10.1126/science.1065889}.
+\bibitem{ronquist} F. Ronquist, J. P. Huelsenbeck and T. Britton.
+Bayesian supertrees. In \emph{Phylogenetic Supertrees}, pp.~193--224, 2004.
+\href{https://doi.org/10.1007/978-1-4020-2330-9_10}{doi:10.1007/978-1-4020-2330-9\_10}.
 \bibitem{karcher} M. D. Karcher, C. Zhang and F. A. Matsen IV.
 Variational supertrees for Bayesian phylogenetics.
 \emph{Bulletin of Mathematical Biology} 86 (2024), 114.
@@ -181,4 +198,5 @@ Joining and splitting models with Markov melding.
 \bibitem{cover} T. M. Cover and J. A. Thomas.
 \emph{Elements of Information Theory}, second edition. Wiley, 2006.
 \end{thebibliography}
+\endgroup
 \end{document}

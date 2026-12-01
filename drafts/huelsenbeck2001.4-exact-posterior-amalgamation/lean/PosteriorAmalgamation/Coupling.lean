@@ -1,7 +1,7 @@
 import PosteriorAmalgamation.Trees
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Classical
 namespace PosteriorAmalgamation
 
 /-- Conditional independence supplies an explicit joint law, not an assumption of gluing. -/
@@ -119,7 +119,17 @@ theorem sampler_tree_marginal {I S K C A : Type*}
       intro f _
       rw [Decor.sunflower_gluing xs hn (fun j => d s j (f j)) i hi]
       simp
-    _ = _ := coupling_pushforward r a ha i s
-      (fun x => Decor.decode Sum.inl (Tree.map Sum.inr) (d s i x)) u
+    _ = _ := by
+      convert coupling_pushforward r a ha i s
+        (fun x => Decor.decode Sum.inl (Tree.map Sum.inr) (d s i x)) u using 1
+      · apply Finset.sum_congr
+        · apply Finset.ext
+          intro f
+          simp only [Finset.mem_univ]
+        · intro f _
+          split_ifs <;> rfl
+      · apply Finset.sum_congr rfl
+        intro x _
+        split_ifs <;> rfl
 
 end PosteriorAmalgamation
