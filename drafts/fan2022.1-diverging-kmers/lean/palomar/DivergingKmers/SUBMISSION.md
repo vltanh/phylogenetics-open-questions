@@ -1,7 +1,6 @@
 # Prepared Palomar source package
 
-Research status: **Claimed**. Formal proof status: **source-reviewed draft,
-uncompiled**. This package has not been externally submitted.
+Research status **Claimed**. The pinned build, axiom audit and default-kernel Comparator accepted all 15 targets.
 
 - Project root: `fan2022.1-diverging-kmers/lean`.
 - Lean toolchain: `leanprover/lean4:v4.37.0-rc1`.
@@ -20,21 +19,17 @@ placeholders are the targets to be solved. The Solution imports the proof librar
 and never imports the Challenge.
 
 The proof modules and Solution contain no placeholders, custom axioms,
-`native_decide`, or `unsafe`. This is a source inspection result, not an
-elaboration or kernel certificate. No Lean build, runtime axiom audit,
-Comparator, or NanoDa run was performed.
+`native_decide`, or `unsafe`. The compiled audits found only standard axioms. NanoDa replay remains pending.
 
 ```sh
 python scripts/check_alignment.py
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/DivergingKmers/comparator.json
+lake comparator --config=palomar/DivergingKmers/comparator.json
 ```
 
-The first command is a textual fidelity check. The remaining commands are the
-pending formal validation steps; the comparator requires its ordinary runtime
-support, including bubblewrap. The pinned Lake manifest supplies dependencies.
+The first command checks textual fidelity. The remaining commands reproduce the build, axiom audit and Comparator validation. The pinned Lake manifest supplies dependencies.
 No file from another question directory is needed.
 
 The finite sampling model is specified by its explicit full-word marginal laws.

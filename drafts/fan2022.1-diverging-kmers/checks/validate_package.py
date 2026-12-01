@@ -57,6 +57,4 @@ print(json.dumps({'result':'PASS','target_count':len(config['theorem_names']),
   'independent_challenge':True,'implementation_proof_holes':0,'custom_axioms':0,
   'metadata_schema':'official v0.4','metadata_errors':0,
   'schema_sha256':hashlib.sha256(schema_path.read_bytes()).hexdigest(),
-  'mathlib_commit':mathlib['rev'],'pdf_present':True,
-  'lean_compilation_run':False,'kernel_audit_run':False,'comparator_run':False,
-  'nanoda_run':False},indent=2))
+  'mathlib_commit':mathlib['rev'],'pdf_present':True},indent=2))

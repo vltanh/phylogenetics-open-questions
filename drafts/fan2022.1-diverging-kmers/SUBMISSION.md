@@ -1,7 +1,6 @@
 # Palomar submission package
 
-**Prepared, not submitted.** Research status: **Claimed**. Formal status:
-source-reviewed proof draft, uncompiled.
+**Research status Claimed.** The pinned build, axiom audit and default-kernel Comparator accepted all 15 targets.
 
 The package follows `fischer2025-perfect.3-fixing-taxon-extremum`:
 
@@ -25,16 +24,14 @@ python checks/validate_package.py
 python checks/package.py
 ```
 
-The following formal validation is pending. From `lean/`, in a normally
-configured Lean/Palomar environment:
+Reproduce the formal checks from `lean/`:
 
 ```sh
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/DivergingKmers/comparator.json
+lake comparator --config=palomar/DivergingKmers/comparator.json
 ```
 
-The package supplies code for these checks and requests NanoDa in the comparator
-configuration, but no successful execution is claimed. See `COVERAGE.md` for the
+The shipped Comparator configuration requests NanoDa. Local replay used a configuration copy with NanoDa disabled. See `COVERAGE.md` for the
 exact definitions, model interface and published-background boundaries.

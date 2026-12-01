@@ -7,7 +7,6 @@ law and the actual iid correlated-pair law. They do not assume a tail bound,
 covariance conclusion, boundary-recovery conclusion or decoder property.
 All dependence between different leaf pairs is allowed.
 
-Source-reviewed draft, not compiled.
 -/
 
 noncomputable section
@@ -134,7 +133,7 @@ theorem simultaneous_decoded_risk {Ω V P : Type*}
 
 /-- Each unordered pair is listed once: choose its larger endpoint, then a
 strictly smaller endpoint. -/
-def PairIndex (n : ℕ) := Σ j : Fin n, Fin j.val
+abbrev PairIndex (n : ℕ) := Σ j : Fin n, Fin j.val
 
 def lowerEndpoint {n : ℕ} (p : PairIndex n) : Fin n :=
   ⟨p.2.val, p.2.isLt.trans p.1.isLt⟩
@@ -154,7 +153,7 @@ private theorem sum_indices_eq_choose_two (n : ℕ) :
   | zero => simp
   | succ n ih =>
     simp only [Finset.sum_range_succ, ih, Nat.choose_succ_succ, Nat.choose_one_right]
-    omega
+    exact Nat.add_comm _ _
 
 theorem pairIndex_card (n : ℕ) : Fintype.card (PairIndex n) = n.choose 2 := by
   calc

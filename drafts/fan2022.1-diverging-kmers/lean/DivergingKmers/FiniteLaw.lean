@@ -111,7 +111,7 @@ theorem decoded_error_transfer (P : FiniteLaw Ω) (f g : Ω → ℝ)
     · exact Or.inr (by simpa [hb,hgood ω hb] using h)
   exact (event_mono P _ _ hsub).trans
     ((event_union P bad (fun ω => ε ≤ |f ω-μ|)).trans
-      (add_le_add_left (finite_chebyshev P f μ ε hε) _))
+      (add_le_add le_rfl (finite_chebyshev P f μ ε hε)))
 
 theorem clip_error (x t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     |max 0 (min 1 x)-t| ≤ |x-t| := by

@@ -1,7 +1,6 @@
 # Verification record
 
-Mathematical status: **Claimed**. Lean status: **source-reviewed, uncompiled draft**.
-No external submission, acceptance, human peer review or kernel certificate is claimed.
+Mathematical status **Claimed**. The pinned Lean build, axiom audit and default-kernel Comparator accepted all 15 configured targets.
 
 ## Mathematical review
 
@@ -12,9 +11,7 @@ The bound counts each leaf's boundary event once and never conditions the iid
 moment calculation on decoding success. Independent reviews also checked the
 arbitrary-divergence limit and the scope of the fixed-k necessity argument.
 
-The source files use the pinned Mathlib APIs inspected in the Mathlib checkout.
-Review found and corrected sum-rewrite and expectation-linearity source issues.
-This is a source review, not a claim that the remaining code elaborates.
+The Lean repair verifies the four-edge classification by checking the least endpoint, then cancelling a shared endpoint and comparing the remaining endpoints. The build also checks the conversions between finite words and natural-number ranges and the moments under the normalized finite iid law.
 
 ## Reproducible exact checks
 
@@ -42,7 +39,7 @@ saved counts above are the repository's test record.
 ## Statement and package checks
 
 `python lean/scripts/check_alignment.py` compares the full core definitions,
-23 additional exact definition/law-construction blocks, and 15 public target
+25 additional exact definition/law-construction blocks, and 15 public target
 signatures. It confirms that the independent Challenge imports only Mathlib,
 that Solution does not import Challenge, and that proof source has no holes or
 extra axioms. Only the Challenge's 15 intentional target placeholders remain.
@@ -56,15 +53,6 @@ its SHA-256 and per-file manifest, then reads every archived member back and
 checks its content hash. The manuscript PDF and its source are both included.
 All final PDF pages were rendered and visually inspected.
 
-## Deliberately unrun
+## Kernel checks
 
-- Lean elaboration and compilation.
-- Compiled theorem dependency/axiom audit.
-- Lean kernel replay, Comparator and NanoDa.
-- Human review or external Palomar submission.
-
-The future audit script prints the axiom dependencies of every public proof
-declaration and every Solution target; the Comparator configuration separately
-permits only Lean's standard classical foundations. Their sources are included,
-but execution has not been claimed. The independent Challenge
-contains target holes by design; it is not a proof artifact to be trusted.
+The pinned Lake build and the bundled axiom audit of 121 declarations passed with standard axioms only. Comparator accepted all 15 configured targets with Lean’s default kernel. Local replay used a configuration copy with NanoDa disabled because NanoDa was unavailable.

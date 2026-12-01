@@ -1,18 +1,18 @@
-import all DivergingKmers.Boundary
-import all DivergingKmers.BoundaryProbability
-import all DivergingKmers.Covariance
-import all DivergingKmers.Decoder
-import all DivergingKmers.Defs
-import all DivergingKmers.Edges
-import all DivergingKmers.FiniteLaw
-import all DivergingKmers.Growth
-import all DivergingKmers.Main
-import all DivergingKmers.PairLaw
-import all DivergingKmers.Realization
-import all DivergingKmers.Solution
+import DivergingKmers.Boundary
+import DivergingKmers.BoundaryProbability
+import DivergingKmers.Covariance
+import DivergingKmers.Decoder
+import DivergingKmers.Defs
+import DivergingKmers.Edges
+import DivergingKmers.FiniteLaw
+import DivergingKmers.Growth
+import DivergingKmers.Main
+import DivergingKmers.PairLaw
+import DivergingKmers.Realization
+import DivergingKmers.Solution
 
 /-! Future axiom-dependency report for every public proof declaration and all Solution targets.
-This script has not been run. Comparator separately enforces its permitted-axiom list. -/
+Comparator separately enforces its permitted-axiom list. -/
 
 #print axioms DivergingKmers.histogram_eval
 #print axioms DivergingKmers.spectrum_eval
@@ -30,6 +30,8 @@ This script has not been run. Comparator separately enforces its permitted-axiom
 #print axioms DivergingKmers.periodicSeed_surjective
 #print axioms DivergingKmers.periodic_card
 #print axioms DivergingKmers.periodic_iff_endpoints
+#print axioms DivergingKmers.uniformWordWeight_nonnegative
+#print axioms DivergingKmers.uniformWordWeight_normalized
 #print axioms DivergingKmers.uniform_periodic_mass
 #print axioms DivergingKmers.pairIID_left_event
 #print axioms DivergingKmers.pairIID_right_event

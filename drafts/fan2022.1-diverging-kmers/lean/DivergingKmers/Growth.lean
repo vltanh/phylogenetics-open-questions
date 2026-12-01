@@ -7,7 +7,6 @@ and usable number of starts all diverge. The second theorem applies the finite
 sampling-model theorem at every index and squeezes the actual failure probability.
 Neither convergence nor a statistical error estimate is assumed.
 
-Source-reviewed, uncompiled draft.
 -/
 
 noncomputable section

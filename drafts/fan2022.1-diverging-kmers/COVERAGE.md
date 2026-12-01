@@ -1,6 +1,6 @@
 # Exact paper–Lean correspondence
 
-**Status: source-reviewed proof draft, uncompiled.** The statements below match
+**Status: 15 verified Lean targets.** The statements below match
 the manuscript. Textual matching does not establish elaboration or kernel validity.
 
 ## Definitions and sampling model
@@ -80,5 +80,4 @@ that assumes the advertised statistical conclusion.
 Implementation/Solution proof holes and added axioms: zero by source scan.
 Intentional Challenge targets: 15. Definitions and target signatures: identical
 by the supplied source checker. Metadata: official v0.4 schema validation.
-Elaboration, compiled axiom dependencies, Lean kernel replay, Comparator and
-NanoDa: **not run**. The package is prepared for those next validation steps.
+The pinned build and axiom audit passed. Comparator accepted all 15 targets with Lean’s default kernel. NanoDa replay remains pending.

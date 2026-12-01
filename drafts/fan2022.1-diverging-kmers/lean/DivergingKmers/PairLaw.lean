@@ -54,7 +54,12 @@ theorem iid_character_moment {I : Type*} [Fintype I] [DecidableEq I]
   classical
   simp only [expect, pairIID, iidWeight, character_as_full_product,
     ← Finset.prod_mul_distrib]
-  rw [← Fintype.prod_sum]
+  let site (i : I) (z : Bool × Bool) : ℝ :=
+    siteWeight ρ z * ((if i ∈ F then sign z.1 else 1) *
+      (if i ∈ G then sign z.2 else 1))
+  change (∑ z : I → Bool × Bool, ∏ i, site i (z i)) = _
+  rw [← Fintype.prod_sum site]
+  unfold site
   have hsite (i : I) :
       (∑ z : Bool × Bool, siteWeight ρ z *
         ((if i ∈ F then sign z.1 else 1) * (if i ∈ G then sign z.2 else 1))) =

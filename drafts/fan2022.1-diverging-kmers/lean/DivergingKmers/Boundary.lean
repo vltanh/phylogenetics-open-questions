@@ -7,7 +7,6 @@ the suffix by telescoping the actual histogram. `recoveredLagFeature` depends on
 on a count vector and its negative-flow suffix. The uniform-word collision mass is
 derived by a bijection with the freely chosen initial period.
 
-Source-reviewed draft, not compiled.
 -/
 
 noncomputable section
@@ -28,7 +27,7 @@ theorem spectrum_eval {R : Type*} [Semiring R]
   exact histogram_eval (fun i => block x i k) (m + 1 - k) f
 
 theorem prefix_block (x : ℕ → Bool) (i h : ℕ) :
-    prefix (block x i (h + 1)) = block x i h := by
+    «prefix» (block x i (h + 1)) = block x i h := by
   ext j
   rfl
 
@@ -136,7 +135,7 @@ theorem periodic_unique {a h : ℕ} (ha : 0 < a)
   have heq : ∀ n : ℕ, ∀ hn : n < a + h, x ⟨n, hn⟩ = y ⟨n, hn⟩ := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro hn
       by_cases hna : n < a
       · exact hseed ⟨n, hna⟩
@@ -203,27 +202,44 @@ theorem periodic_iff_endpoints {a h : ℕ} (w : Fin (a + h) → Bool) :
   · intro he i
     exact (congrFun he i).symm
 
+theorem uniformWordWeight_nonnegative (n : ℕ) : 0 ≤ 1 / (2 : ℝ) ^ n := by
+  positivity
+
+theorem uniformWordWeight_normalized (n : ℕ) :
+    (∑ _ : Fin n → Bool, 1 / (2 : ℝ) ^ n) = 1 := by
+  have hp : (2 : ℝ) ^ n ≠ 0 := by positivity
+  simp [hp]
+
 def uniformWordLaw (n : ℕ) : FiniteLaw (Fin n → Bool) where
-  weight := fun _ => 1 / (2 : ℝ) ^ n
-  nonnegative := by intro w; positivity
-  normalized := by
-    classical
-    have hp : (2 : ℝ) ^ n ≠ 0 := by positivity
-    simp [Fintype.card_fun, hp]
+  weight := fun _ => 1 / ((2 : ℕ) : ℝ) ^ n
+  nonnegative := fun _ => uniformWordWeight_nonnegative n
+  normalized := uniformWordWeight_normalized n
 
 /-- Exact boundary-collision probability, valid even when the endpoint words
 overlap. The first `a` bits are free; the remaining `h` bits are forced. -/
 theorem uniform_periodic_mass {a h : ℕ} (ha : 0 < a) :
     eventMass (uniformWordLaw (a + h)) (PeriodicWord a h) = 1 / (2 : ℝ) ^ h := by
   classical
-  unfold eventMass
-  change (∑ w : Fin (a + h) → Bool,
-    if PeriodicWord a h w then 1 / (2 : ℝ) ^ (a + h) else 0) = _
-  rw [← Finset.sum_filter]
-  simp only [Finset.sum_const, nsmul_eq_mul]
-  rw [← Fintype.card_subtype (PeriodicWord a h), periodic_card ha]
-  push_cast
-  rw [pow_add]
-  field_simp
+  simp only [eventMass, uniformWordLaw]
+  let isPeriodic := PeriodicWord a h
+  let weight : ℝ := 1 / (2 : ℝ) ^ (a + h)
+  have hsum :
+      (∑ w : Fin (a + h) → Bool, if isPeriodic w then weight else 0) =
+        ∑ _w ∈ Finset.univ.filter isPeriodic, weight := by
+    exact (Finset.sum_filter isPeriodic (fun _ => weight)).symm
+  calc
+    _ = (∑ w : Fin (a + h) → Bool, if isPeriodic w then weight else 0) := by
+      apply Finset.sum_congr rfl
+      intro w _
+      by_cases hw : PeriodicWord a h w <;> simp [isPeriodic, weight, hw]
+    _ = _ := hsum.trans (by
+      simp only [Finset.sum_const, nsmul_eq_mul]
+      rw [← Fintype.card_subtype isPeriodic]
+      have hcard : Fintype.card {w // isPeriodic w} = 2 ^ a := periodic_card ha
+      rw [hcard]
+      push_cast
+      dsimp [weight]
+      rw [pow_add]
+      field_simp)
 
 end DivergingKmers

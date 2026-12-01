@@ -3,7 +3,7 @@ import DivergingKmers.PairLaw
 
 /-! Exact boundary-collision probabilities under the actual finite iid pair law.
 The full word marginals are proved uniform by summing the other word; no boundary
-probability or reconstruction conclusion is assumed. Source-reviewed, uncompiled.
+probability or reconstruction conclusion is assumed.
 -/
 
 noncomputable section
@@ -37,9 +37,12 @@ theorem pairIID_left_event (n : ℕ) (ρ : ℝ) (hρ0 : -1 ≤ ρ) (hρ1 : ρ �
   calc
     _ = ∑ xy : (Fin n → Bool) × (Fin n → Bool),
         if E xy.1 then ∏ i, siteWeight ρ (xy.1 i, xy.2 i) else 0 := by
-      simpa only [splitPairWords, iidWeight, Equiv.coe_fn_mk, Prod.eta] using
-        (splitPairWords n).sum_comp (fun xy =>
-          if E xy.1 then ∏ i, siteWeight ρ (xy.1 i, xy.2 i) else 0)
+      rw [← (splitPairWords n).sum_comp (fun xy =>
+        if E xy.1 then ∏ i, siteWeight ρ (xy.1 i, xy.2 i) else 0)]
+      apply Finset.sum_congr rfl
+      intro z _
+      by_cases hz : E (fun i => (z i).1) <;>
+        simp [splitPairWords, iidWeight, hz]
     _ = ∑ x : Fin n → Bool, ∑ y : Fin n → Bool,
         if E x then ∏ i, siteWeight ρ (x i, y i) else 0 :=
       Fintype.sum_prod_type _
@@ -48,7 +51,7 @@ theorem pairIID_left_event (n : ℕ) (ρ : ℝ) (hρ0 : -1 ≤ ρ) (hρ1 : ρ �
       intro x _
       by_cases hx : E x
       · simp only [if_pos hx]
-        rw [← Fintype.prod_sum]
+        rw [← Fintype.prod_sum (fun (i : Fin n) (b : Bool) => siteWeight ρ (x i, b))]
         simp_rw [site_left_sum]
         simp [one_div_pow]
       · simp [hx]
@@ -65,9 +68,12 @@ theorem pairIID_right_event (n : ℕ) (ρ : ℝ) (hρ0 : -1 ≤ ρ) (hρ1 : ρ �
   calc
     _ = ∑ xy : (Fin n → Bool) × (Fin n → Bool),
         if E xy.2 then ∏ i, siteWeight ρ (xy.1 i, xy.2 i) else 0 := by
-      simpa only [splitPairWords, iidWeight, Equiv.coe_fn_mk, Prod.eta] using
-        (splitPairWords n).sum_comp (fun xy =>
-          if E xy.2 then ∏ i, siteWeight ρ (xy.1 i, xy.2 i) else 0)
+      rw [← (splitPairWords n).sum_comp (fun xy =>
+        if E xy.2 then ∏ i, siteWeight ρ (xy.1 i, xy.2 i) else 0)]
+      apply Finset.sum_congr rfl
+      intro z _
+      by_cases hz : E (fun i => (z i).2) <;>
+        simp [splitPairWords, iidWeight, hz]
     _ = ∑ y : Fin n → Bool, ∑ x : Fin n → Bool,
         if E y then ∏ i, siteWeight ρ (x i, y i) else 0 :=
       Fintype.sum_prod_type_right _
@@ -76,7 +82,7 @@ theorem pairIID_right_event (n : ℕ) (ρ : ℝ) (hρ0 : -1 ≤ ρ) (hρ1 : ρ �
       intro y _
       by_cases hy : E y
       · simp only [if_pos hy]
-        rw [← Fintype.prod_sum]
+        rw [← Fintype.prod_sum (fun (i : Fin n) (b : Bool) => siteWeight ρ (b, y i))]
         simp_rw [site_right_sum]
         simp [one_div_pow]
       · simp [hy]

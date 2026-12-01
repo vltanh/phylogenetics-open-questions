@@ -25,6 +25,7 @@ theorem fiberMoment_card (ρ : ℝ) (L i r p s : ℕ) :
     _ = _ := by
       rw [← Finset.sum_product']
       simp only [Finset.sum_boole, fiber]
+      rfl
 
 theorem fiber_same_diagonal (ρ : ℝ) (L i r : ℕ) (hr : 0 < r) :
     fiberMoment ρ L i r i r = L := by
@@ -33,7 +34,9 @@ theorem fiber_same_diagonal (ρ : ℝ) (L i r : ℕ) (hr : 0 < r) :
     omega
   change (∑ j ∈ Finset.range L, ∑ u ∈ Finset.range L,
     if edgeMatch i r i r j u then ρ^(edge i r ∆ edge i r).card else 0) = L
-  simp [hmatch]
+  have hfilter : (Finset.range L).filter (fun x => x < L) = Finset.range L :=
+    Finset.filter_true_of_mem (fun _ hx => Finset.mem_range.mp hx)
+  simp [hmatch, hfilter]
 
 theorem fiber_same_offdiagonal_card (L i p r : ℕ) (hr : 0 < r) (hip : i ≠ p) :
     (fiber L i r p r).card ≤ 2 := by
@@ -41,9 +44,11 @@ theorem fiber_same_offdiagonal_card (L i p r : ℕ) (hr : 0 < r) (hip : i ≠ p)
     intro z hz
     have h := (Finset.mem_filter.mp hz).2
     rw [edge_match_same r i p z.1 z.2 hr] at h
-    simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq]
-    simp only [Prod.mk.injEq] at h
-    omega
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    rcases h with ⟨h, _⟩ | ⟨hj, hu⟩ | ⟨hj, hu⟩
+    · exact (hip h).elim
+    · exact Or.inl (Prod.ext hj.symm hu.symm)
+    · exact Or.inr (Prod.ext hu.symm hj.symm)
   exact (Finset.card_le_card hsub).trans Finset.card_le_two
 
 theorem fiber_same_offdiagonal_le (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
@@ -93,7 +98,19 @@ theorem fiber_disjoint_exact (ρ : ℝ) (L r s i p : ℕ)
   change (∑ j ∈ Finset.range L, ∑ u ∈ Finset.range L,
     if edgeMatch i r p s j u then ρ^(edge i r ∆ edge p s).card else 0) = ρ^4
   simp_rw [hmatch _ _ hr hs hrs ht, symmDiff_card_disjoint r s i p hr hs ht]
-  simp [hi,hp]
+  rw [Finset.sum_eq_single i]
+  · rw [Finset.sum_eq_single p]
+    · simp
+    · intro u _ hu
+      simp [Ne.symm hu]
+    · intro h
+      exact (h hp).elim
+  · intro j _ hj
+    apply Finset.sum_eq_zero
+    intro u _
+    simp [Ne.symm hj]
+  · intro h
+    exact (h hi).elim
 
 theorem fiber_touch_contribution_le (ρ : ℝ) (L r s i p : ℕ)
     (hr : 0 < r) (hs : 0 < s) (hrs : r ≠ s) (ht : touches i r p s) :
@@ -134,7 +151,7 @@ theorem averaged_variance_bound (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
     · subst s
       simp only [if_true]
       have hd := covariance_diagonal_bound ρ hρ0 hρ1 L (r+1) (by omega)
-      linarith [Nat.cast_nonneg (R := ℝ) L]
+      linarith [Nat.cast_nonneg (α := ℝ) L]
     · simp only [if_neg (Ne.symm h), zero_add]
       exact covariance_distinct_bound ρ L (r+1) (s+1) (by omega) (by omega) (by omega)
   have htotal : (∑ r ∈ Finset.range R, ∑ s ∈ Finset.range R,
@@ -152,6 +169,7 @@ theorem averaged_variance_bound (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
           simp [Finset.sum_add_distrib,hr]; ring
         rw [Finset.sum_congr rfl hrow]
         simp
+        ring
   have hL' : (0:ℝ) < L := Nat.cast_pos.mpr hL
   have hR' : (0:ℝ) < R := Nat.cast_pos.mpr hR
   unfold averagedVariancePolynomial

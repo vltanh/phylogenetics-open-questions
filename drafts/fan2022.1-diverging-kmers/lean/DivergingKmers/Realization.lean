@@ -7,7 +7,7 @@ Every expectation below is the finite sum against `pairIID`, whose weights and
 normalization are derived in `PairLaw`.  No independence, moment, covariance, or
 mean-square conclusion is supplied as an extra hypothesis.  `finiteLag_eq_lagSum`
 identifies the finite-sample statistic with the lag sums used by the spectrum
-reconstruction.  This is a source-reviewed, uncompiled draft.
+reconstruction.
 -/
 
 noncomputable section
@@ -150,7 +150,13 @@ private theorem lagProduct_mul_expansion {L R : ℕ} (r s : Fin R)
         character (finiteEdge j r) (fun q => (z q).2) *
         character (finiteEdge p s) (fun q => (z q).1) *
         character (finiteEdge u s) (fun q => (z q).2) := by
-  simp only [lagProduct, finiteLag, Finset.sum_mul, Finset.mul_sum]
+  let term (t : Fin R) (proj : Bool × Bool → Bool) (i : Fin L) :=
+    character (finiteEdge i t) (fun q => proj (z q))
+  change ((∑ i, term r Prod.fst i) * (∑ j, term r Prod.snd j)) *
+    ((∑ p, term s Prod.fst p) * (∑ u, term s Prod.snd u)) = _
+  rw [Fintype.sum_mul_sum (term r Prod.fst) (term r Prod.snd),
+    Fintype.sum_mul_sum (term s Prod.fst) (term s Prod.snd)]
+  simp_rw [Finset.sum_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
   rw [Finset.sum_comm]
@@ -160,17 +166,29 @@ private theorem lagProduct_mul_expansion {L R : ℕ} (r s : Fin R)
   intro j _
   apply Finset.sum_congr rfl
   intro u _
+  dsimp [term]
   ring
+
+private theorem sum_fin_pair (n : ℕ) (f : ℕ → ℕ → ℝ) :
+    (∑ i : Fin n, ∑ j : Fin n, f i j) = ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, f i j := by
+  calc
+    _ = ∑ i : Fin n, ∑ j ∈ Finset.range n, f i j :=
+      Finset.sum_congr rfl (fun i _ => Fin.sum_univ_eq_sum_range (f i) n)
+    _ = _ := Fin.sum_univ_eq_sum_range (fun i => ∑ j ∈ Finset.range n, f i j) n
 
 theorem lagProduct_second_moment (ρ : ℝ) (hρ0 : -1 ≤ ρ) (hρ1 : ρ ≤ 1)
     {L R : ℕ} (r s : Fin R) :
     expect (pairIID (I := Fin (L + R)) ρ hρ0 hρ1)
       (fun z => lagProduct r z * lagProduct s z) =
       covariancePolynomial ρ L (r.val + 1) (s.val + 1) + (L : ℝ)^2 * ρ^4 := by
-  simp_rw [lagProduct_mul_expansion, expect_sum, finite_four_moment,
-    Fin.sum_univ_eq_sum_range]
-  change (∑ i ∈ Finset.range L, ∑ p ∈ Finset.range L,
-      fiberMoment ρ L i (r.val + 1) p (s.val + 1)) = _
+  simp_rw [lagProduct_mul_expansion, expect_sum, finite_four_moment]
+  have hinner (i p : Fin L) :
+      (∑ j : Fin L, ∑ u : Fin L,
+        fourthMoment ρ i (r.val + 1) p (s.val + 1) j u) =
+        fiberMoment ρ L i (r.val + 1) p (s.val + 1) :=
+    sum_fin_pair L _
+  simp_rw [hinner]
+  rw [sum_fin_pair L (fun i p => fiberMoment ρ L i (r.val + 1) p (s.val + 1))]
   unfold covariancePolynomial
   simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   ring
@@ -229,9 +247,9 @@ theorem actual_mean_square_identity (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 
           (lagProduct r z - (L : ℝ)*ρ^2) *
             (lagProduct s z - (L : ℝ)*ρ^2)) / ((R : ℝ)*L)^2 := by
     rw [actual_centered z ρ hL hR, div_pow, pow_two, Fintype.sum_mul_sum]
-  simp_rw [hsquare, expect_div, expect_sum, lagProduct_covariance,
-    Fin.sum_univ_eq_sum_range]
-  <;> rfl
+  simp_rw [hsquare, expect_div, expect_sum, lagProduct_covariance]
+  unfold averagedVariancePolynomial
+  rw [sum_fin_pair R (fun r s => covariancePolynomial ρ L (r + 1) (s + 1))]
 
 theorem actual_mean_square_bound (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
     (L R : ℕ) (hL : 0 < L) (hR : 0 < R) :

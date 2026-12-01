@@ -1,6 +1,6 @@
 # Claimed: arbitrarily slowly diverging k-mer lengths suffice
 
-**Question `fan2022.1` — Claimed mathematical result; source-reviewed, uncompiled Lean draft.**
+**Question `fan2022.1` — Claimed mathematical result with 15 verified Lean targets.**
 
 For the stationary two-state symmetric substitution model in the source paper,
 whole-sequence oriented k-mer multiplicities support universally consistent
@@ -12,8 +12,7 @@ fixed-k obstruction of Fan, Legried and Roch; the contribution here is the
 count-only estimator, finite error analysis, and sufficiency for arbitrary
 divergence.
 
-This is a research claim pending external review. Neither peer review nor a Lean
-kernel certificate is claimed.
+This is a research claim pending external review. The pinned build, axiom audit and default-kernel Comparator all passed.
 
 ## Finite guarantee
 
@@ -100,15 +99,13 @@ change the sampling law.
 The proof library derives actual finite probabilities and estimator moments.
 It does not assume the advertised covariance, decoder correctness, risk bound
 or convergence as a hypothesis. Fifteen independent Challenge/Solution targets
-have matching signatures. Core definitions and 23 additional definition/law
+have matching signatures. Core definitions and 25 additional definition/law
 construction blocks are copied exactly into the independent Challenge, which
 imports only Mathlib. Solution imports the proof library and never Challenge.
 
 The implementation and Solution contain no `sorry`, `admit`, custom axioms,
 `native_decide` or `unsafe` shortcuts. Fifteen deliberate `sorry` placeholders
-occur only in the independent Challenge. These are source-inspection findings.
-**Lean elaboration, compilation, runtime axiom auditing, Comparator and NanoDa
-have not been run.**
+occur only in the independent Challenge. The pinned build and axiom audit passed all 15 targets. Comparator accepted the Solution with Lean’s default kernel. NanoDa was unavailable for local replay.
 
 Exhaustive checks cover 36,868 binary word/length cases, including 4,072 balanced
 spectra, 131,964 recovered lag entries, 750 exact covariance cases and 56,875
@@ -127,8 +124,8 @@ python checks/package.py
 
 Ordinary LaTeX builds `docs/paper.tex`. The project uses Lean
 `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`,
-matching the requested reference layout. The commands for future kernel and
-Comparator validation are in [SUBMISSION.md](SUBMISSION.md).
+matching the requested reference layout. The commands for reproducing the kernel and
+Comparator checks are in [SUBMISSION.md](SUBMISSION.md).
 
 The remaining scientific questions include noisy/canonicalized spectra,
 indel models, optimal finite-sample constants, and efficient regimes where the

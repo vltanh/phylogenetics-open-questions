@@ -1,8 +1,7 @@
 import DivergingKmers.Growth
 
 /-! Independent solution wrapper. It does not import the Challenge.
-All target types below match the independent Challenge and the source library.
-Proof source has been reviewed but not compiled. -/
+All target types below match the independent Challenge and the source library. -/
 noncomputable section
 open Filter
 open scoped Topology BigOperators symmDiff

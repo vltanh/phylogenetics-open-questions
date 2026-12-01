@@ -6,8 +6,7 @@ that the explicitly defined laws are nonnegative and normalized. None assumes
 an estimator, moment, covariance, risk, or reconstruction conclusion.
 
 The deliberate target placeholders belong only to this challenge. The matching
-Solution and proof modules supply proof source without placeholders; neither
-Lean nor the comparator has been run. -/
+Solution and proof modules supply proof source without placeholders. -/
 
 noncomputable section
 open Filter
@@ -43,10 +42,10 @@ def character {I : Type*} [DecidableEq I] (F : Finset I) (x : I → Bool) : ℝ 
 
 def edge (i r : ℕ) : Finset ℕ := {i, i+r}
 
-def touches (i r p s : ℕ) : Prop :=
+abbrev touches (i r p s : ℕ) : Prop :=
   i = p ∨ i = p+s ∨ i+r = p ∨ i+r = p+s
 
-def edgeMatch (i r p s j u : ℕ) : Prop :=
+abbrev edgeMatch (i r p s j u : ℕ) : Prop :=
   edge i r ∆ edge p s = edge j r ∆ edge u s
 
 def moment (ρ : ℝ) (F G : Finset ℕ) : ℝ :=
@@ -79,7 +78,7 @@ def histogram {A : Type*} [Fintype A] [DecidableEq A]
 def spectrum (x : ℕ → Bool) (m k : ℕ) (w : Fin k → Bool) : ℕ :=
   histogram (fun i => block x i k) (m+1-k) w
 
-def prefix {k : ℕ} (w : Fin (k+1) → Bool) : Fin k → Bool :=
+def «prefix» {k : ℕ} (w : Fin (k+1) → Bool) : Fin k → Bool :=
   fun j => w ⟨j, by omega⟩
 
 def suffix {k : ℕ} (w : Fin (k+1) → Bool) : Fin k → Bool :=
@@ -87,12 +86,12 @@ def suffix {k : ℕ} (w : Fin (k+1) → Bool) : Fin k → Bool :=
 
 def flow {k : ℕ} (c : (Fin (k+1) → Bool) → ℕ) (v : Fin k → Bool) : ℤ :=
   ∑ w, (c w : ℤ) *
-    ((if prefix w = v then 1 else 0) - (if suffix w = v then 1 else 0))
+    ((if «prefix» w = v then 1 else 0) - (if suffix w = v then 1 else 0))
 
 def lagSum (x : ℕ → Bool) (L r : ℕ) : ℝ :=
   ∑ i ∈ Finset.range L, sign (x i) * sign (x (i+r))
 
-def PeriodicWord (a h : ℕ) (x : Fin (a+h) → Bool) : Prop :=
+abbrev PeriodicWord (a h : ℕ) (x : Fin (a+h) → Bool) : Prop :=
   ∀ i : Fin h, x ⟨a+i, by omega⟩ = x ⟨i, by omega⟩
 
 def riskBudget (n m k : ℕ) (ε : ℝ) : ℝ :=
@@ -138,14 +137,23 @@ def recoveredLagFeature {h : ℕ} (c : (Fin (h + 1) → Bool) → ℕ)
     sign (t ⟨j, by omega⟩) * sign (t ⟨j + r, by omega⟩)
 -- END SHARED recoveredLagFeature
 
+-- BEGIN SHARED uniformWordWeight_nonnegative
+theorem uniformWordWeight_nonnegative (n : ℕ) : 0 ≤ 1 / (2 : ℝ) ^ n := by
+  positivity
+-- END SHARED uniformWordWeight_nonnegative
+
+-- BEGIN SHARED uniformWordWeight_normalized
+theorem uniformWordWeight_normalized (n : ℕ) :
+    (∑ _ : Fin n → Bool, 1 / (2 : ℝ) ^ n) = 1 := by
+  have hp : (2 : ℝ) ^ n ≠ 0 := by positivity
+  simp [hp]
+-- END SHARED uniformWordWeight_normalized
+
 -- BEGIN SHARED uniformWordLaw
 def uniformWordLaw (n : ℕ) : FiniteLaw (Fin n → Bool) where
-  weight := fun _ => 1 / (2 : ℝ) ^ n
-  nonnegative := by intro w; positivity
-  normalized := by
-    classical
-    have hp : (2 : ℝ) ^ n ≠ 0 := by positivity
-    simp [Fintype.card_fun, hp]
+  weight := fun _ => 1 / ((2 : ℕ) : ℝ) ^ n
+  nonnegative := fun _ => uniformWordWeight_nonnegative n
+  normalized := uniformWordWeight_normalized n
 -- END SHARED uniformWordLaw
 
 -- BEGIN SHARED finiteEdge
@@ -239,7 +247,7 @@ def familyFailure {Ω V P : Type*} {L R h : ℕ}
 -- END SHARED familyFailure
 
 -- BEGIN SHARED PairIndex
-def PairIndex (n : ℕ) := Σ j : Fin n, Fin j.val
+abbrev PairIndex (n : ℕ) := Σ j : Fin n, Fin j.val
 -- END SHARED PairIndex
 
 -- BEGIN SHARED lowerEndpoint

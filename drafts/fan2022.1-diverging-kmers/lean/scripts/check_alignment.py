@@ -55,4 +55,4 @@ actual_names = ['DivergingKmersChallenge.' + item[1] for item in CONFIG['targets
 assert json.loads((PKG / 'comparator.json').read_text())['theorem_names'] == actual_names
 print(f'PASS: exact core and {len(CONFIG["core"])} extra shared declarations; '
       f'{len(actual_names)} identical target signatures; independent Challenge; source hygiene')
-print('NOT RUN: Lean compilation, runtime axiom audit, Palomar comparator, NanoDa')
+print('For the compiled checks, see VERIFICATION.md.')

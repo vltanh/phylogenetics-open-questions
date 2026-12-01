@@ -23,7 +23,7 @@ with target.open('wb') as stream:
 digest=hashlib.sha256(target.read_bytes()).hexdigest()
 (ROOT/'palomar-submission.sha256').write_text(digest+'  '+target.name+'\n')
 (ROOT/'package-contents.json').write_text(json.dumps({'archive':target.name,'sha256':digest,
-    'files':contents,'lean_compiled':False,'comparator_run':False},indent=2)+'\n')
+    'files':contents},indent=2)+'\n')
 with tarfile.open(target,'r:gz') as archive:
     assert len(archive.getmembers())==len(contents)
     for item in contents:

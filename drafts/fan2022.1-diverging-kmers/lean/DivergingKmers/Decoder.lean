@@ -8,7 +8,6 @@ Uniqueness follows from `negative_flow_suffix`. The deterministic equality with
 the finite-sample statistic and the complete iid-pair risk bound are proved below;
 no decoder, covariance, or mean-square assertion is a hypothesis.
 
-Source-reviewed, uncompiled draft.
 -/
 
 noncomputable section
@@ -89,8 +88,9 @@ theorem pair_boundary_mass_bound (L R h : ℕ) (hm : h < L + R)
   have hu := event_union (pairIID ρ hρ0 hρ1)
     (fun z : Fin (L + R) → Bool × Bool => boundaryCollision (fun i => (z i).1) h)
     (fun z : Fin (L + R) → Bool × Bool => boundaryCollision (fun i => (z i).2) h)
-  simp_rw [pairIID_left_event, pairIID_right_event,
-    uniform_boundary_mass (L + R) h hm] at hu
+  have hl := pairIID_left_event (L + R) ρ hρ0 hρ1 (fun x => boundaryCollision x h)
+  have hr := pairIID_right_event (L + R) ρ hρ0 hρ1 (fun x => boundaryCollision x h)
+  rw [hl, hr, uniform_boundary_mass (L + R) h hm] at hu
   calc
     _ ≤ 1 / (2 : ℝ)^h + 1 / (2 : ℝ)^h := hu
     _ = _ := by ring
