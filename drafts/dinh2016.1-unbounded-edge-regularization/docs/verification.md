@@ -1,9 +1,8 @@
 # Verification record
 
-Date: 29 November 2026. Question status: **Claimed**. Proof status:
-**source-reviewed, uncompiled draft**. The question classification concerns
-the requested removal of the known upper branch bound; it does not mean
-machine verification or closure of all the original paper's rate questions.
+The pinned Lean build and compiled axiom audit passed for all 33 configured
+targets. The mathematical scope is the removal of the known upper branch
+bound under the original fixed-model and positive pendant-floor assumptions.
 
 ## Executed
 
@@ -15,14 +14,17 @@ machine verification or closure of all the original paper's rate questions.
 
 The source mathematics and Lean APIs were independently reviewed by the root agent. The review confirmed the main matrix argument, compactness/Borel–Cantelli interface and explicit scope boundary; an unmatched parenthesis, an unused ill-typed intermediate estimate, and missing nonzero denominator hints were corrected. No human line-by-line review has occurred.
 
-## Not executed
+## Compiled proof checks
 
-- Lean compilation or elaboration;
-- the axiom audit in `lean/scripts/Audit.lean`;
-- Comparator or NanoDa;
-- an external Palomar submission.
-
-These remain real gates. A text/signature audit cannot certify Lean elaboration or the kernel proof. The package contains complete proof source without implementation placeholders, not a claimed machine-verified theorem.
+`lake build UnboundedEdges Palomar` passed with Lean 4.37.0-rc1 and Mathlib
+commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The 33 compiled targets
+use only `propext`, `Quot.sound` and `Classical.choice`. Sandboxed Comparator
+replayed all 33 separate Challenge and Solution targets with the default Lean
+kernel. The bundled configuration also enables NanoDa. Lean's reserved
+lambda token was replaced with an ordinary binder for the penalty weight.
+The remaining repairs handle scoped notation, finite-net inequalities,
+finite pruning sums, and the compact-sublevel comparison.
+The definitions and theorem statements retain their original mathematical scope.
 
 ## Matching and background
 
@@ -30,7 +32,7 @@ The [theorem map](theorem-map.md) and metadata enumerate every target. Ordinary 
 
 ## Previous integration review
 
-The integrating agent reran the independent checks and the 32-target source audit successfully. Metadata validates against the official `formalization.yaml` v0.4 JSON schema, with exactly the Comparator target set. An additional agent independently reviewed the matrix floor, semigroup argument, realizable representatives and finite-net concentration, and the explicit natural-number cardinality bound was made robust before casting. The six-page final PDF was visually inspected. No Lean compilation or kernel verification was performed. The deterministic archive is checked byte for byte against the packaged sources, and the PR is restricted to this question directory.
+The integrating agent reran the independent checks and the 32-target source audit successfully. Metadata validates against the official `formalization.yaml` v0.4 JSON schema, with exactly the Comparator target set. An additional agent independently reviewed the matrix floor, semigroup argument, realizable representatives and finite-net concentration, and the explicit natural-number cardinality bound was made robust before casting. The six-page final PDF was visually inspected. That review used source-level checks. The deterministic archive is checked byte for byte against the packaged sources, and the PR is restricted to this question directory.
 
 ## Continuation review
 
@@ -54,4 +56,4 @@ schema and matches the Comparator target list exactly. The revised six-page
 PDF was rebuilt twice through `latexmk`, rendered with Poppler, and all six
 pages were visually inspected. No unresolved references or overfull boxes
 were reported. The new coordinate formula and the Claimed status are visible
-in the rendered manuscript. Lean was not invoked.
+in the rendered manuscript. The compiled checks above were performed in the subsequent repository integration review.

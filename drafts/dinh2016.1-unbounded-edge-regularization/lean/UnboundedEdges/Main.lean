@@ -11,5 +11,5 @@ Main declarations, all in namespace `UnboundedEdges`:
 
 The graph/BHV/CTMC identification boundary is documented in the paper and theorem map.
 Question status: Claimed for the catalogue's upper-cap-removal request.
-This is a source-reviewed, uncompiled draft. No kernel-verification claim is made.
+The formal targets and reproducible checks are documented in the package.
 -/

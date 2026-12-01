@@ -1,7 +1,7 @@
 import UnboundedEdges.Main
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Topology
 open MeasureTheory ProbabilityTheory Filter
 namespace UnboundedEdgesChallenge
 open UnboundedEdges
@@ -117,46 +117,46 @@ theorem mesh_bias {D s N a q : ℝ} (ha : 0 < a) (hq : 0 < q) (hN : 0 < N)
 theorem minimizer_exists {Θ : Type*} [TopologicalSpace Θ]
     (L R : Θ → ℝ) (hL : Continuous L) (hR : Continuous R)
     (hL0 : ∀ θ, 0 ≤ L θ) (hcompact : ∀ b, IsCompact {θ | R θ ≤ b})
-    (θ₀ : Θ) {λ : ℝ} (hλ : 0 < λ) :
-    ∃ θ, approximateMinimizer L R λ 0 θ := by
-  exact UnboundedEdges.minimizer_exists L R hL hR hL0 hcompact θ₀ hλ
+    (θ₀ : Θ) {regWeight : ℝ} (hWeight : 0 < regWeight) :
+    ∃ θ, approximateMinimizer L R regWeight 0 θ := by
+  exact UnboundedEdges.minimizer_exists L R hL hR hL0 hcompact θ₀ hWeight
 
 theorem basic_inequality {Θ : Type*} (L Lhat R : Θ → ℝ) (truth fit : Θ)
-    {λ ε η : ℝ} (hλ : 0 ≤ λ) (hR : ∀ θ, 0 ≤ R θ)
+    {regWeight ε η : ℝ} (hWeight : 0 ≤ regWeight) (hR : ∀ θ, 0 ≤ R θ)
     (herror : ∀ θ, |Lhat θ - L θ| ≤ ε)
-    (hfit : approximateMinimizer Lhat R λ η fit) :
-    L fit - L truth + λ * R fit ≤ 2 * ε + η + λ * R truth ∧
-    L fit - L truth ≤ 2 * ε + η + λ * R truth := by
-  exact UnboundedEdges.basic_inequality L Lhat R truth fit hλ hR herror hfit
+    (hfit : approximateMinimizer Lhat R regWeight η fit) :
+    L fit - L truth + regWeight * R fit ≤ 2 * ε + η + regWeight * R truth ∧
+    L fit - L truth ≤ 2 * ε + η + regWeight * R truth := by
+  exact UnboundedEdges.basic_inequality L Lhat R truth fit hWeight hR herror hfit
 
 theorem penalty_localization {Θ : Type*} (L Lhat R : Θ → ℝ) (truth fit : Θ)
-    {λ ε η : ℝ} (hλ : 0 < λ) (hR : ∀ θ, 0 ≤ R θ)
+    {regWeight ε η : ℝ} (hWeight : 0 < regWeight) (hR : ∀ θ, 0 ≤ R θ)
     (htruth : ∀ θ, L truth ≤ L θ)
     (herror : ∀ θ, |Lhat θ - L θ| ≤ ε)
-    (hfit : approximateMinimizer Lhat R λ η fit) :
-    R fit ≤ R truth + (2 * ε + η) / λ := by
-  exact UnboundedEdges.penalty_localization L Lhat R truth fit hλ hR htruth herror hfit
+    (hfit : approximateMinimizer Lhat R regWeight η fit) :
+    R fit ≤ R truth + (2 * ε + η) / regWeight := by
+  exact UnboundedEdges.penalty_localization L Lhat R truth fit hWeight hR htruth herror hfit
 
 theorem observed_localization {Θ : Type*} (Lhat R : Θ → ℝ) (guide fit : Θ)
-    {λ η : ℝ} (hλ : 0 < λ) (hL : ∀ θ, 0 ≤ Lhat θ)
-    (hfit : approximateMinimizer Lhat R λ η fit) :
-    R fit ≤ R guide + (Lhat guide + η) / λ := by
-  exact UnboundedEdges.observed_localization Lhat R guide fit hλ hL hfit
+    {regWeight η : ℝ} (hWeight : 0 < regWeight) (hL : ∀ θ, 0 ≤ Lhat θ)
+    (hfit : approximateMinimizer Lhat R regWeight η fit) :
+    R fit ≤ R guide + (Lhat guide + η) / regWeight := by
+  exact UnboundedEdges.observed_localization Lhat R guide fit hWeight hL hfit
 
 theorem observed_radius {Θ : Type*} [MetricSpace Θ] (Lhat : Θ → ℝ) (guide fit : Θ)
-    {λ η : ℝ} (hλ : 0 < λ) (hL : ∀ θ, 0 ≤ Lhat θ)
-    (hfit : approximateMinimizer Lhat (fun θ => dist θ guide ^ 2) λ η fit) :
-    dist fit guide ≤ Real.sqrt ((Lhat guide + η) / λ) := by
-  exact UnboundedEdges.observed_radius Lhat guide fit hλ hL hfit
+    {regWeight η : ℝ} (hWeight : 0 < regWeight) (hL : ∀ θ, 0 ≤ Lhat θ)
+    (hfit : approximateMinimizer Lhat (fun θ => dist θ guide ^ 2) regWeight η fit) :
+    dist fit guide ≤ Real.sqrt ((Lhat guide + η) / regWeight) := by
+  exact UnboundedEdges.observed_radius Lhat guide fit hWeight hL hfit
 
 theorem observed_coordinate_cap {Θ I : Type*}
     (Lhat radius : Θ → ℝ) (coordinate : I → Θ → ℝ) (centre : I → ℝ)
-    (reference fit : Θ) {λ η : ℝ} (hλ : 0 < λ) (hL : ∀ θ, 0 ≤ Lhat θ)
+    (reference fit : Θ) {regWeight η : ℝ} (hWeight : 0 < regWeight) (hL : ∀ θ, 0 ≤ Lhat θ)
     (hcoordinate : ∀ i θ, |coordinate i θ - centre i| ≤ radius θ)
-    (hfit : approximateMinimizer Lhat (fun θ => radius θ ^ 2) λ η fit) :
+    (hfit : approximateMinimizer Lhat (fun θ => radius θ ^ 2) regWeight η fit) :
     ∀ i, coordinate i fit ≤ centre i +
-      Real.sqrt (radius reference ^ 2 + (Lhat reference + η) / λ) := by
-  exact UnboundedEdges.observed_coordinate_cap Lhat radius coordinate centre reference fit hλ hL hcoordinate hfit
+      Real.sqrt (radius reference ^ 2 + (Lhat reference + η) / regWeight) := by
+  exact UnboundedEdges.observed_coordinate_cap Lhat radius coordinate centre reference fit hWeight hL hcoordinate hfit
 
 theorem squared_distance_compact {Θ : Type*} [MetricSpace Θ] [ProperSpace Θ]
     (guide : Θ) (b : ℝ) : IsCompact {θ | dist θ guide ^ 2 ≤ b} := by
@@ -173,15 +173,15 @@ theorem regularized_consistency {Θ : Type*} [MetricSpace Θ]
     (L R : Θ → ℝ) (hL : Continuous L) (hR : ∀ θ, 0 ≤ R θ)
     (hcompact : ∀ b, IsCompact {θ | R θ ≤ b}) (truth : Θ)
     (hmin : ∀ θ, L truth ≤ L θ) (hunique : ∀ θ, L θ = L truth → θ = truth)
-    (Lhat : ℕ → Θ → ℝ) (fit : ℕ → Θ) (λ ε η : ℕ → ℝ)
-    (hλ : ∀ n, 0 < λ n)
-    (hλ0 : Tendsto λ atTop (𝓝 0)) (hε0 : Tendsto ε atTop (𝓝 0))
+    (Lhat : ℕ → Θ → ℝ) (fit : ℕ → Θ) (regWeight ε η : ℕ → ℝ)
+    (hWeight : ∀ n, 0 < regWeight n)
+    (hWeight0 : Tendsto regWeight atTop (𝓝 0)) (hε0 : Tendsto ε atTop (𝓝 0))
     (hη0 : Tendsto η atTop (𝓝 0))
     (herror : ∀ᶠ n in atTop, ∀ θ, |Lhat n θ - L θ| ≤ ε n)
-    (hfit : ∀ᶠ n in atTop, approximateMinimizer (Lhat n) R (λ n) (η n) (fit n))
-    {B : ℝ} (hschedule : ∀ᶠ n in atTop, 2 * ε n + η n ≤ B * λ n) :
+    (hfit : ∀ᶠ n in atTop, approximateMinimizer (Lhat n) R (regWeight n) (η n) (fit n))
+    {B : ℝ} (hschedule : ∀ᶠ n in atTop, 2 * ε n + η n ≤ B * regWeight n) :
     Tendsto fit atTop (𝓝 truth) := by
-  exact UnboundedEdges.regularized_consistency L R hL hR hcompact truth hmin hunique Lhat fit λ ε η hλ hλ0 hε0 hη0 herror hfit hschedule
+  exact UnboundedEdges.regularized_consistency L R hL hR hcompact truth hmin hunique Lhat fit regWeight ε η hWeight hWeight0 hε0 hη0 herror hfit hschedule
 
 theorem ae_uniform_from_tail {Θ Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (L : Θ → ℝ)
@@ -196,26 +196,26 @@ theorem ae_regularized_consistency {Θ Ω : Type*} [MetricSpace Θ] [MeasurableS
     (L R : Θ → ℝ) (hL : Continuous L) (hR : ∀ θ, 0 ≤ R θ)
     (hcompact : ∀ b, IsCompact {θ | R θ ≤ b}) (truth : Θ)
     (hmin : ∀ θ, L truth ≤ L θ) (hunique : ∀ θ, L θ = L truth → θ = truth)
-    (Lhat : ℕ → Ω → Θ → ℝ) (fit : ℕ → Ω → Θ) (λ ε η δ : ℕ → ℝ)
-    (hλ : ∀ n, 0 < λ n)
-    (hλ0 : Tendsto λ atTop (𝓝 0)) (hε0 : Tendsto ε atTop (𝓝 0))
+    (Lhat : ℕ → Ω → Θ → ℝ) (fit : ℕ → Ω → Θ) (regWeight ε η δ : ℕ → ℝ)
+    (hWeight : ∀ n, 0 < regWeight n)
+    (hWeight0 : Tendsto regWeight atTop (𝓝 0)) (hε0 : Tendsto ε atTop (𝓝 0))
     (hη0 : Tendsto η atTop (𝓝 0)) (hδ : ∀ n, 0 ≤ δ n) (hsum : Summable δ)
     (htail : ∀ n, μ.real {ω | ∃ θ, ε n < |Lhat n ω θ - L θ|} ≤ δ n)
     (hfit : ∀ᵐ ω ∂μ, ∀ᶠ n in atTop,
-      approximateMinimizer (Lhat n ω) R (λ n) (η n) (fit n ω))
-    {B : ℝ} (hschedule : ∀ᶠ n in atTop, 2 * ε n + η n ≤ B * λ n) :
+      approximateMinimizer (Lhat n ω) R (regWeight n) (η n) (fit n ω))
+    {B : ℝ} (hschedule : ∀ᶠ n in atTop, 2 * ε n + η n ≤ B * regWeight n) :
     ∀ᵐ ω ∂μ, Tendsto (fun n => fit n ω) atTop (𝓝 truth) := by
-  exact UnboundedEdges.ae_regularized_consistency μ L R hL hR hcompact truth hmin hunique Lhat fit λ ε η δ hλ hλ0 hε0 hη0 hδ hsum htail hfit hschedule
+  exact UnboundedEdges.ae_regularized_consistency μ L R hL hR hcompact truth hmin hunique Lhat fit regWeight ε η δ hWeight hWeight0 hε0 hη0 hδ hsum htail hfit hschedule
 
 theorem localized_rate {Θ : Type*} [MetricSpace Θ]
-    (L Lhat R : Θ → ℝ) (truth fit : Θ) {λ ε η B A : ℝ} {m : ℕ}
-    (hλ : 0 < λ) (hR : ∀ θ, 0 ≤ R θ) (hmin : ∀ θ, L truth ≤ L θ)
+    (L Lhat R : Θ → ℝ) (truth fit : Θ) {regWeight ε η B A : ℝ} {m : ℕ}
+    (hWeight : 0 < regWeight) (hR : ∀ θ, 0 ≤ R θ) (hmin : ∀ θ, L truth ≤ L θ)
     (herror : ∀ θ, |Lhat θ - L θ| ≤ ε)
-    (hfit : approximateMinimizer Lhat R λ η fit)
-    (hschedule : 2 * ε + η ≤ B * λ) (hA : 0 ≤ A)
+    (hfit : approximateMinimizer Lhat R regWeight η fit)
+    (hschedule : 2 * ε + η ≤ B * regWeight) (hA : 0 ≤ A)
     (hinverse : ∀ θ, R θ ≤ R truth + B → dist θ truth ^ m ≤ A * (L θ - L truth)) :
-    dist fit truth ^ m ≤ A * (2 * ε + η + λ * R truth) := by
-  exact UnboundedEdges.localized_rate L Lhat R truth fit hλ hR hmin herror hfit hschedule hA hinverse
+    dist fit truth ^ m ≤ A * (2 * ε + η + regWeight * R truth) := by
+  exact UnboundedEdges.localized_rate L Lhat R truth fit hWeight hR hmin herror hfit hschedule hA hinverse
 
 theorem refresh_kernel (π : Stationary S) (x : ℝ) (f : S → ℝ) (s : S) :
     refresh π x f s = ∑ v, (x * (if s = v then 1 else 0) + (1 - x) * π.prob v) * f v := by

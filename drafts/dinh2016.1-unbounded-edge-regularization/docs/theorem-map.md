@@ -1,11 +1,10 @@
 # Theorem and formalization map
 
-All proof sources are uncompiled. The Challenge imports only Mathlib and contains the exact shared definitions. Every submitted signature matches its library and Solution header.
+The library and Solution compile on the pinned toolchain. The Challenge imports only Mathlib and copies the shared definitions. Its 33 theorem statements match the library and Solution.
 
-**Question status: Claimed.** The requested upper-cap removal is established by
-Theorem 3 and Proposition 5, with consistency in Theorem 6. This classification
-does not assert Lean kernel verification or settle the separate adaptive-rate
-questions.
+Theorem 3 gives uniform concentration without a candidate upper cap.
+Proposition 5 gives observable branch-coordinate caps, and Theorem 6
+establishes consistency under the stated compactness and identifiability hypotheses.
 
 | Paper result | Lean target | Module |
 | --- | --- | --- |

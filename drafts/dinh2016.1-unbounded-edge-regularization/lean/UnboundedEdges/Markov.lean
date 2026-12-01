@@ -54,8 +54,9 @@ theorem matrix_floor (P : E → S → S → ℝ) (hP : Stochastic P)
 
 theorem matrix_bounds (π : Stationary S) (P : E → S → S → ℝ) (hP : Stochastic P)
     {c : ℝ} (hc : 0 ≤ c) (y : A → S) (t : Tree E A) (hf : LeafFloor P c t) :
-    c ^ t.leaves ≤ matrixProb π t P y ∧ matrixProb π t P y ≤ 1 :=
-  average_bounds π (fun s => ⟨matrix_floor P hP hc y t hf s, (matrix_unit P hP y t s).2⟩)
+    c ^ t.leaves ≤ matrixProb π t P y ∧ matrixProb π t P y ≤ 1 := by
+  classical
+  exact average_bounds π (fun s => ⟨matrix_floor P hP hc y t hf s, (matrix_unit P hP y t s).2⟩)
 
 lemma kernel_abs (P Q : E → S → S → ℝ) (hQ : Stochastic Q)
     (e : E) (s : S) {f g : S → ℝ} {δ b : ℝ} (hδ : 0 ≤ δ)
@@ -76,7 +77,7 @@ lemma kernel_abs (P Q : E → S → S → ℝ) (hQ : Stochastic Q)
          _ = b := by rw [← Finset.sum_mul, hQ.2]; ring
   calc |(∑ v, P e s v * f v) - ∑ v, Q e s v * g v| =
       |(∑ v, (P e s v - Q e s v) * f v) + ∑ v, Q e s v * (f v - g v)| := by
-        congr 1; simp [sub_mul, mul_sub, Finset.sum_sub_distrib]; ring
+        congr 1; simp [sub_mul, mul_sub, Finset.sum_sub_distrib]
        _ ≤ |∑ v, (P e s v - Q e s v) * f v| + |∑ v, Q e s v * (f v - g v)| := abs_add_le _ _
        _ ≤ Fintype.card S * δ + b := add_le_add hfirst hsecond
 
@@ -85,6 +86,7 @@ theorem matrix_lipschitz [Nonempty S] (π : Stationary S)
     {δ : ℝ} (hδ : 0 ≤ δ) (hPQ : ∀ e s v, |P e s v - Q e s v| ≤ δ)
     (y : A → S) (t : Tree E A) :
     |matrixProb π t P y - matrixProb π t Q y| ≤ Fintype.card S * t.edges * δ := by
+  classical
   apply average_abs π
   intro s
   have hs : (1 : ℝ) ≤ Fintype.card S := by exact_mod_cast (Nat.succ_le_of_lt (Fintype.card_pos_iff.mpr (inferInstance : Nonempty S)))
@@ -121,7 +123,7 @@ theorem matrix_loss_lipschitz [Nonempty S] (π : Stationary S)
   have hp : 0 < c ^ t.leaves := pow_pos hc _
   have h := log_lipschitz hp (matrix_bounds π P hP hc.le y t hfP).1 (matrix_bounds π Q hQ hc.le y t hfQ).1
   have hh := div_le_div_of_nonneg_right (matrix_lipschitz π P Q hP hQ hδ hPQ y t) hp.le
-  simpa [matrixLoss, neg_sub_neg, abs_sub_comm] using h.trans hh
+  simpa only [matrixLoss, neg_sub_neg, abs_sub_comm] using h.trans hh
 
 /-- A semigroup lower bound uses P(e), with no mixing-time or upper-length bound. -/
 theorem semigroup_pendant_floor (P : ℝ → S → S → ℝ) {e t c : ℝ}
@@ -189,8 +191,7 @@ theorem markov_uniform_tail {Θ T Ω : Type*} [Nonempty Θ] [Nonempty S]
   have hb : ε + 2 * b = ε + 4 * D * Fintype.card S / (c ^ n * q) := by dsimp [b]; ring
   rw [hb] at hout
   convert hout using 1
-  · rfl
-  · simp [Fintype.card_prod, Fintype.card_fun, pow_two]
-    ring
+  simp [Fintype.card_prod, Fintype.card_fun, pow_two]
+  ring
 
 end UnboundedEdges

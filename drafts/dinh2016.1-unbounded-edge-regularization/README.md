@@ -2,11 +2,9 @@
 
 This directory addresses **`dinh2016.1`**, the request in Section 8 of [Dinh, Ho, Suchard and Matsen (2018)](https://doi.org/10.1214/17-AOS1592) to remove the known upper branch-length bound from their regularized likelihood analysis.
 
-**Question status: Claimed.** The draft supplies both requested ingredients:
-uniform likelihood convergence on the entire unbounded-edge domain and
-regularizer-imposed bounds on the fitted branches. Together they give
-consistency under the original retained model hypotheses. This is a claim to
-answer the catalogue question, not a claim of Lean kernel verification.
+The theorem gives uniform likelihood convergence on the unbounded-edge domain
+and regularizer-imposed bounds on the fitted branches. Together they give
+consistency under the retained fixed-model and pendant-floor hypotheses.
 
 The [paper](docs/paper.pdf) proves a uniform concentration bound over **all finite candidate branch lengths**, for any fixed irreducible reversible finite-state substitution model. The known positive lower bound on pendant lengths is retained. The proof covers transition matrices, chooses actual finite-length representatives, and keeps polynomial taxon dependence in the likelihood bound. It then supplies existence, localization and consistency for approximate regularized minima.
 
@@ -36,7 +34,9 @@ The underlying Markov pruning, semigroup lower bound and finite-net probability 
 
 ## Verification status
 
-**This is a source-reviewed, uncompiled Lean draft.** No Lean elaboration, kernel verification, axiom audit execution, Comparator run or NanoDa run has occurred. No human has reviewed the proof line by line. There are no proof holes or custom axioms in the proof library or Solution. The independent Challenge contains one intentional `sorry` for each of its 33 targets.
+All 33 original targets passed the pinned Lean build, compiled axiom audit,
+and sandboxed Comparator replay with the default Lean kernel.
+The independent Challenge contains one intentional placeholder per target.
 
 Executed checks:
 
@@ -51,7 +51,7 @@ Executed checks:
 | Actual-parameter finite-net representatives | 128 cases |
 | Confidence calibration and exact mesh inequalities | 18 cases |
 
-The numerical checks corroborate the mathematics; they are not a substitute for the unfinished compilation gate. See [verification notes](docs/verification.md).
+The verification notes record the exact arithmetic checks and compiled proof audit. [Verification notes](docs/verification.md)
 
 ## Files and Palomar
 
@@ -61,7 +61,7 @@ The structure follows `fischer2025-perfect.3-fixing-taxon-extremum`:
 docs/paper.tex, paper.pdf       manuscript
 docs/theorem-map.md             complete paper/formal interface
 docs/literature.md              novelty and scope review
-docs/verification.md            executed checks and remaining gates
+docs/verification.md            numerical and compiled checks
 docs/submission.md              package status and submission instructions
 lean/UnboundedEdges/            definitions and proof library
 lean/palomar/UnboundedEdges/    independent Challenge, Solution, comparator, metadata
@@ -83,12 +83,12 @@ cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-Future compilation and submission checks, deliberately **not run** for this draft:
+To reproduce the compiled checks:
 
 ```sh
 cd lean
 lake exe cache get
-lake build
+lake build UnboundedEdges Palomar
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/UnboundedEdges/comparator.json
 ```

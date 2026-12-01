@@ -30,7 +30,8 @@ This older question was investigated first. The original paper uses the observed
 
 ## Verification terminology
 
-The paper and Lean source are reviewed together, with independent finite checks. No Lean compilation, elaboration, kernel checking, Comparator, or NanoDa run is claimed. Challenge-file placeholders are intentional submission targets; implementation and solution files must contain no proof holes. The Palomar package is structurally prepared for submission; it has not been submitted or accepted.
+The paper and Lean source were reviewed together with independent numerical checks.
+All 33 configured targets passed the pinned Lean build and compiled axiom audit.
 
 ## This question
 

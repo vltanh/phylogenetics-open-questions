@@ -99,8 +99,8 @@ def badEvent {S E A T Ω : Type*} [Fintype S] [DecidableEq S]
       population μ Y (loss π u (trees τ) z)|}
 
 def approximateMinimizer {Θ : Type*} (L R : Θ → ℝ)
-    (λ η : ℝ) (θ : Θ) : Prop :=
-  ∀ x, L θ + λ * R θ ≤ L x + λ * R x + η
+    (regWeight η : ℝ) (θ : Θ) : Prop :=
+  ∀ x, L θ + regWeight * R θ ≤ L x + regWeight * R x + η
 
 end UnboundedEdges
 -- END SHARED DEFINITIONS

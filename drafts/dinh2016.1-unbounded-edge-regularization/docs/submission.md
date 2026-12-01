@@ -4,9 +4,8 @@
 specific request to remove the known upper branch-length bound, retaining
 the original fixed-model and positive pendant-floor assumptions.
 
-**Proof status: source-reviewed, uncompiled draft.** This classification does
-not mean Lean kernel verification. The package has not been submitted to
-Palomar.
+**Proof status.** All 33 targets passed the pinned Lean build and compiled
+axiom audit. Sandboxed Comparator replay also passed all 33 targets with the default Lean kernel.
 
 The question directory follows
 `fischer2025-perfect.3-fixing-taxon-extremum` and contains the paper source/PDF,
@@ -20,11 +19,12 @@ arbitrary penalty centre, with comparison against any feasible reference.
 The BHV split-coordinate inequality used to instantiate it is explicitly
 cited background, as documented in the theorem map.
 
-Completed checks use Python and the PDF toolchain only:
+The package and compiled checks can be reproduced from the question directory:
 
 ```sh
 python3 lean/scripts/sync_challenge_defs.py --check
 python3 checks/verify.py
+(cd lean && lake build UnboundedEdges Palomar && lake env lean scripts/Audit.lean)
 ```
 
 Metadata is checked against the official v0.4 schema, and the rendered paper
@@ -32,6 +32,5 @@ is inspected. The supplied `submission.zip` preserves the question-directory roo
 transient caches and TeX intermediates. Its contents are checked byte-for-byte
 before publication.
 
-Later Lean preparation/build, axiom audit, Comparator and NanoDa checks are
-deliberately not run in this work. They must pass before changing the proof
-status to kernel verified. No external submission or acceptance is claimed.
+The bundled Comparator configuration enables NanoDa in environments that
+provide it.

@@ -1,7 +1,7 @@
 import UnboundedEdges.Model
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators NNReal
 open MeasureTheory ProbabilityTheory
 
 namespace UnboundedEdges
@@ -39,7 +39,7 @@ lemma empirical_abs {Ω B : Type*} {N : ℕ} (hN : 0 < N)
       simp [empirical, ← Finset.sum_sub_distrib, ← sub_div, abs_div, abs_of_pos hNr]
     _ ≤ (∑ _ : Fin N, b) / N := div_le_div_of_nonneg_right
       ((Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun i _ => hfg (Y i ω)))) hNr.le
-    _ = b := by simp; field_simp [hNr.ne']; ring
+    _ = b := by simp; field_simp [hNr.ne']
 
 lemma population_abs {Ω B : Type*} [MeasurableSpace Ω]
     [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B] {N : ℕ} (hN : 0 < N)
@@ -61,7 +61,7 @@ lemma population_abs {Ω B : Type*} [MeasurableSpace Ω]
       simp [population, ← Finset.sum_sub_distrib, ← sub_div, abs_div, abs_of_pos hNr]
     _ ≤ (∑ _ : Fin N, b) / N := div_le_div_of_nonneg_right
       ((Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun i _ => hi i))) hNr.le
-    _ = b := by simp; field_simp [hNr.ne']; ring
+    _ = b := by simp; field_simp [hNr.ne']
 
 /-- Hoeffding for independent finite observations, allowing different site laws. -/
 theorem bounded_mean_tail {Ω B : Type*} [MeasurableSpace Ω]
@@ -77,7 +77,7 @@ theorem bounded_mean_tail {Ω B : Type*} [MeasurableSpace Ω]
   have hc : (c : ℝ) = C ^ 2 / 4 := by
     dsimp [c]
     push_cast
-    rw [Real.norm_eq_abs, abs_of_pos hC]
+    rw [abs_of_pos hC]
     ring
   have hX : iIndepFun X μ := hY.comp
     (fun i y => f y - ∫ v, f (Y i v) ∂μ) (fun _ => measurable_of_countable _)
@@ -118,7 +118,7 @@ theorem bounded_mean_tail {Ω B : Type*} [MeasurableSpace Ω]
   calc
     μ.real {ω | ε < |empirical Y f ω - population μ Y f|} ≤
         μ.real ({ω | (N : ℝ) * ε ≤ ∑ i, X i ω} ∪ {ω | (N : ℝ) * ε ≤ ∑ i, -X i ω}) :=
-      measureReal_mono hsub
+      measureReal_mono hsub (measure_ne_top μ _)
     _ ≤ μ.real {ω | (N : ℝ) * ε ≤ ∑ i, X i ω} + μ.real {ω | (N : ℝ) * ε ≤ ∑ i, -X i ω} :=
       measureReal_union_le _ _
     _ ≤ 2 * Real.exp (-2 * N * ε ^ 2 / C ^ 2) := by
@@ -154,7 +154,10 @@ theorem finite_parameter_net {Θ T I : Type*} [Nonempty Θ]
   rw [hg] at h2
   have htri := abs_sub_le (encode θ i) (gridPoint q (code θ).2 i) (encode (net (code θ)) i)
   rw [abs_sub_comm (gridPoint q (code θ).2 i)] at htri
-  linarith
+  calc
+    _ ≤ _ := htri
+    _ ≤ 1 / (q : ℝ) + 1 / (q : ℝ) := add_le_add h1 h2
+    _ = 2 / (q : ℝ) := by ring
 
 theorem finite_net_tail {Θ I Ω B : Type*} [Fintype I] [MeasurableSpace Ω]
     [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
@@ -175,12 +178,19 @@ theorem finite_net_tail {Θ I Ω B : Type*} [Fintype I] [MeasurableSpace Ω]
     have ht2 := abs_sub_le (empirical Y (score (net i)) ω) (population μ Y (score (net i))) (population μ Y (score θ))
     rw [abs_sub_comm (population μ Y (score (net i)))] at ht2
     refine Set.mem_iUnion.mpr ⟨i, ?_⟩
-    change ε < _
-    linarith
+    change ε < |empirical Y (score (net i)) ω - population μ Y (score (net i))|
+    change ε + 2 * b < |empirical Y (score θ) ω - population μ Y (score θ)| at hθ
+    apply lt_of_not_ge
+    intro hle
+    apply (not_le_of_gt hθ)
+    calc
+      _ ≤ _ := ht1
+      _ ≤ b + (ε + b) := add_le_add he (ht2.trans (add_le_add hle hp))
+      _ = ε + 2 * b := by ring
   have ht (i : I) : μ.real (ev i) ≤ 2 * Real.exp (-2 * N * ε ^ 2 / C ^ 2) :=
     bounded_mean_tail hN μ Y hY hmeas _ hC hε (hrange (net i))
   calc
-    μ.real {ω | ∃ θ, ε + 2 * b < |empirical Y (score θ) ω - population μ Y (score θ)|} ≤ μ.real (⋃ i, ev i) := measureReal_mono hsub
+    μ.real {ω | ∃ θ, ε + 2 * b < |empirical Y (score θ) ω - population μ Y (score θ)|} ≤ μ.real (⋃ i, ev i) := measureReal_mono hsub (measure_ne_top μ _)
     _ ≤ ∑ i, μ.real (ev i) := measureReal_iUnion_fintype_le ev
     _ ≤ ∑ _ : I, 2 * Real.exp (-2 * N * ε ^ 2 / C ^ 2) := Finset.sum_le_sum (fun i _ => ht i)
     _ = _ := by simp; ring
@@ -243,9 +253,9 @@ theorem uniform_tail {S E A T Ω : Type*} [Fintype S] [DecidableEq S] [Nonempty 
       rw [hleaves] at h
       have hd : ((trees τ).edges : ℝ) ≤ D := by exact_mod_cast hnodes τ
       have hb : (trees τ).edges * (1 / (q : ℝ)) / floorProb π u n ≤ b := by
-        dsimp [b, a]; apply (div_le_iff₀ ha).mpr
-        field_simp [hqr.ne', ha.ne']
-        nlinarith
+        change (trees τ).edges * (1 / (q : ℝ)) / a ≤ (D : ℝ) / (a * q)
+        rw [mul_one_div, div_div, mul_comm (q : ℝ) a]
+        exact div_le_div_of_nonneg_right hd (mul_nonneg ha.le hqr.le)
       exact h.trans hb
     have he := empirical_abs hN Y hclose ω
     have hp := population_abs hN μ Y hmeas hclose
@@ -262,15 +272,19 @@ theorem uniform_tail {S E A T Ω : Type*} [Fintype S] [DecidableEq S] [Nonempty 
       linarith
     apply Set.mem_iUnion.mpr
     refine ⟨(τ, v), ?_⟩
-    change ε < _
+    change ε < |empirical Y (loss π u (trees τ) (gridPoint q v)) ω -
+      population μ Y (loss π u (trees τ) (gridPoint q v))|
+    change ε + 2 * D / (floorProb π u n * q) <
+      |empirical Y (loss π u (trees τ) z) ω - population μ Y (loss π u (trees τ) z)| at hbad
     have hb : 2 * b = 2 * D / (floorProb π u n * q) := by dsimp [b, a]; ring
-    linarith
+    rw [← hb] at hbad
+    exact lt_of_not_ge (fun hle => (not_le_of_gt hbad) (htri.trans (add_le_add_left hle _)))
   have hnet (v : T × (E → Fin (q + 1))) : μ.real (net v) ≤ 2 * Real.exp (-2 * N * ε ^ 2 / C ^ 2) := by
     apply bounded_mean_tail hN μ Y hY hmeas _ hC hε
     intro y
     simpa only [hleaves, C, a] using loss_bounds π ⟨hu.1.le, hu.2⟩ (hcube v.2) y (trees v.1)
   calc
-    μ.real (badEvent π u trees μ Y (ε + 2 * D / (floorProb π u n * q))) ≤ μ.real (⋃ v, net v) := measureReal_mono hsub
+    μ.real (badEvent π u trees μ Y (ε + 2 * D / (floorProb π u n * q))) ≤ μ.real (⋃ v, net v) := measureReal_mono hsub (measure_ne_top μ _)
     _ ≤ ∑ v, μ.real (net v) := measureReal_iUnion_fintype_le net
     _ ≤ ∑ _ : T × (E → Fin (q + 1)), 2 * Real.exp (-2 * N * ε ^ 2 / C ^ 2) :=
       Finset.sum_le_sum (fun v _ => hnet v)

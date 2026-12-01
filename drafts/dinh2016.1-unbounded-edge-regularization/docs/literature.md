@@ -2,10 +2,9 @@
 
 Question: **dinh2016.1**. Source review date: 29 November 2026.
 
-**Question status: Claimed.** The specific upper-cap-removal request is covered
-in the original fixed-model setting. The classification is separate from the
-uncompiled proof status and does not extend to the original paper's entire
-adaptive-rate programme.
+The original upper-cap-removal request is covered in the fixed-model setting.
+All 33 Lean statements passed the pinned build and axiom audit. The original
+paper's adaptive-rate programme uses additional inverse bounds.
 
 ## Original question
 
@@ -39,6 +38,5 @@ Targeted primary-source searches for the original title, unbounded edges, upper 
 - Remove the positive pendant lower bound while retaining the same global bounded-log-score method. The present proof needs that floor.
 - Establish optimized explicit BHV inverse constants and all adaptive-fast-convergence conclusions on the enlarged domain. The supplied parameter rate is conditional on a stated inverse inequality.
 - Give an efficient globally certified likelihood optimization algorithm. The observed radius only bounds the region containing approximate global minima.
-- Complete Lean elaboration, kernel auditing, Comparator and NanoDa checks. No such execution was performed.
 
 Classical inputs: Billera–Holmes–Vogtmann (2001), DOI [10.1006/aama.2001.0759](https://doi.org/10.1006/aama.2001.0759); Semple and Steel, *Phylogenetics* (2003); Norris, *Markov Chains* (1997). The paper and theorem map list precisely where these inputs enter.

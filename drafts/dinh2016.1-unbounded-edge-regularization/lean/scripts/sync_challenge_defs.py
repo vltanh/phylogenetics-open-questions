@@ -79,7 +79,7 @@ def main():
     defs = (ROOT/'UnboundedEdges/Defs.lean').read_text()
     production = '\n'.join(p.read_text() for p in sorted((ROOT/'UnboundedEdges').glob('*.lean')))
     headers = signatures(production)
-    common = ('noncomputable section\nopen scoped BigOperators\n'
+    common = ('noncomputable section\nopen scoped BigOperators Topology\n'
               'open MeasureTheory ProbabilityTheory Filter\n'
               'namespace UnboundedEdgesChallenge\nopen UnboundedEdges\n'
               'variable {S E A : Type*} [Fintype S] [DecidableEq S]\n\n')

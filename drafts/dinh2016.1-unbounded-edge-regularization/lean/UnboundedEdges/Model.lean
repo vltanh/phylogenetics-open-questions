@@ -95,7 +95,8 @@ theorem prune_bounds (π : Stationary S) {u : ℝ} (hu : 0 ≤ u ∧ u ≤ 1)
       constructor
       · simp only [Tree.leaves, floorProb, pow_one, prune, refresh, hav]
         split_ifs <;> nlinarith [(leaf_fidelity hu hz e).1]
-      · exact (refresh_bounds π (leaf_fidelity hu hz e)
+      · exact (refresh_bounds π (a := 0) (b := 1) (leaf_fidelity hu hz e)
+          (f := fun v => if v = y a then (1 : ℝ) else 0)
           (fun v => by split_ifs <;> norm_num) s).2
   | fork e l r ihl ihr =>
       have hcl : 0 ≤ floorProb π u l.leaves := pow_nonneg
@@ -152,7 +153,7 @@ theorem prune_lipschitz (π : Stationary S) {u : ℝ} (hu : 0 ≤ u ∧ u ≤ 1)
           prune π u w y l v * prune π u w y r v| ≤ (l.edges : ℝ) * δ + r.edges * δ :=
         (product_abs ⟨nonneg z hz r v, (prune_bounds π hu hz y r v).2⟩
           ⟨nonneg w hw l v, (prune_bounds π hu hw y l v).2⟩).trans (add_le_add (ihl v) (ihr v))
-      have h := (refresh_abs π (hw e) hf hfg s).trans (add_le_add_right (hzw e) _)
+      have h := (refresh_abs π (hw e) hf hfg s).trans (add_le_add_left (hzw e) _)
       simpa [prune, Tree.edges, Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_assoc] using h
 
 theorem site_lipschitz (π : Stationary S) {u : ℝ} (hu : 0 ≤ u ∧ u ≤ 1)
@@ -196,7 +197,7 @@ lemma log_lipschitz {a x y : ℝ} (ha : 0 < a) (hx : a ≤ x) (hy : a ≤ y) :
     have h := Real.log_le_sub_one_of_pos (div_pos hp hq)
     rw [Real.log_div hp.ne' hq.ne'] at h
     have hm := mul_le_mul_of_nonneg_right h hq.le
-    have heq : (x / y - 1) * y = x - y := by field_simp [hq.ne']; ring
+    have heq : (x / y - 1) * y = x - y := by field_simp [hq.ne']
     rw [heq] at hm
     apply (le_div_iff₀ ha).mpr
     exact (mul_le_mul_of_nonneg_left hy hl).trans hm
@@ -224,6 +225,6 @@ theorem loss_lipschitz (π : Stationary S) {u : ℝ} (hu : 0 ≤ u ∧ u < 1)
     (site_bounds π ⟨hu.1, hu.2.le⟩ hw y t).1
   have hh := div_le_div_of_nonneg_right (site_lipschitz π ⟨hu.1, hu.2.le⟩ hz hw hδ hzw y t)
     (floor_pos π hu.2 t.leaves).le
-  simpa [loss, neg_sub_neg, abs_sub_comm] using h.trans hh
+  simpa only [loss, neg_sub_neg, abs_sub_comm] using h.trans hh
 
 end UnboundedEdges
