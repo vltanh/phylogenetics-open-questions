@@ -75,7 +75,7 @@ proof admission occurs outside the ten intentional Challenge holes.
 `checks/kernel-verification.json` records actual build/kernel log hashes.
 
 The full audit also generated the dependency routes saved in
-`checks/proof-routes.tsv`. They agree with the manuscript’s proof route:
+`checks/proof-routes.tsv` (four columns; `-` denotes an empty field). They agree with the manuscript’s proof route:
 key ordering uses the entropy identity; atom/tails use the normalizer and
 key order; test validity uses total positivity; the collision uses the
 entropy identity. No cited population-genetic theorem is an unproved
