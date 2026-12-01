@@ -1,48 +1,50 @@
-## Question and contribution
+## Claim
 
-- Question ID:
-- Source paper (DOI/link and theorem/conjecture/page):
-- Exact statement or scope:
-- Contribution type: complete answer / partial answer / literature answer / statement-only / audit / other
-- Proposed catalogue status (unchanged / Open / Partial / Claimed / Solved):
-- Draft directory:
+- Question ID and source paper (DOI/link and location):
+- Claim ID / package path (or legacy path during transition):
+- Title:
+- Claimant IDs / names:
+- Human authors:
+- Kind (proof, counterexample, algorithm, characterization, literature, formalization, audit, other):
+- Coverage (complete, partial, not-an-answer):
+- Proposed question status (unchanged / Open / Partial / Claimed / Solved):
+- Exact statement and significance:
 
-## Result and significance
+## Prior work and novelty
 
-<!-- State precisely what is established, why it matters, and for an algorithm its inputs, correctness and complexity. -->
+<!-- Original source, related existing claims and PRs, literature, and what this contribution adds. -->
 
-## Existing work and novelty
+## Paper, Lean and verification
 
-<!-- Link related drafts, issues and open/closed PRs. Cite primary literature and distinguish known results from new ones. -->
+- Paper-to-Lean declaration mapping / source correspondence:
+- Toolchain:
+- Build:
+- Axiom audit:
+- Comparator:
+- Independent checks:
+- Statement-fidelity check:
+- Human review (who, what, if any):
+- Checked revision and reproducible commands:
+- Palomar package/entry, if applicable:
 
-## Formalization and verification
+<!-- Distinguish passed, failed, timeout, not-run, not-applicable, unknown. No generic verification label. -->
 
-- Manuscript / Lean declaration mapping:
-- Scope of formalization and source-statement correspondence:
-- Lean toolchain and dependencies:
-- Build / target axiom audit / Comparator:
-- Independent checks / reproducibility commands:
+## Limitations
 
-<!-- Report actual outcomes (passed, failed, timeout, not run, not applicable). Never claim verification for unrun checks. -->
+<!-- Precisely identify unresolved mathematical parts, scope restrictions and missing evidence. -->
 
-## Remaining gaps
+## Credit, rights and provenance
 
-<!-- State what is not proved, not formalized or not checked. For compound questions, list unresolved components. -->
+<!-- Contributor register IDs and roles, author consent, actual AI/model roles, citations, licenses and previous revisions. -->
 
-## Credits and provenance
+- [ ] Named claimants authorized this contribution and its attribution.
+- [ ] Author list and contributor roles are accurate; AI assistance and actual human review are disclosed.
+- [ ] I have the rights necessary to submit the material under the currently applicable license; third-party notices are preserved.
 
-<!-- Name human contributors/reviewers and AI tools/models, with their actual roles. Include citations and licenses for reused material. -->
+## Package checklist
 
-## Checklist
-
-Mark applicable items; explain any not applicable or incomplete above.
-
-- [ ] I checked the original question, related repository work and literature.
-- [ ] This PR covers one primary question and reuses its existing draft home if applicable.
-- [ ] The result and status reflect the original question's exact scope; any limitations are explicit.
-- [ ] Manuscript and Lean statements agree, or differences are documented.
-- [ ] Claimed formal proofs have no admitted target or unproved axiom in their dependencies; statement-only placeholders are identified.
-- [ ] Actual verification results and reproduction commands are recorded; unrun checks are identified.
-- [ ] Applicable Palomar files are prepared with matching statements; no external submission is implied.
-- [ ] Catalogue and draft indexes are updated and generated pages refreshed if needed.
-- [ ] Original sources, contributors, automation and verification roles are credited; contributed material is license-compatible.
+- [ ] One scoped claim/primary question; no duplicate or overwritten independent work.
+- [ ] Original statement, literature and existing contributions checked.
+- [ ] Required README, metadata, paper/Lean/checks and applicable Palomar files supplied, or missing files explained.
+- [ ] Claims match evidence and original hypotheses; no admitted target or fabricated verification.
+- [ ] Applicable indexes updated using active tooling; no unrelated changes.

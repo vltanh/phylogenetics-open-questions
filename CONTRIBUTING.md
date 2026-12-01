@@ -1,115 +1,193 @@
-# Contributing to Formal Phylogenetics
+# Contribution standard
 
-We welcome contributions from researchers, students, and AI-assisted teams. Our aim is a traceable, reviewable record of theoretical questions and answers, not merely a list of purported solutions. Contributions may be small or substantial: a faithful Lean statement, a literature correction, a proof or counterexample, an algorithm and its guarantees, an intermediate lemma, a reproducibility check, or an audit of previous work.
+[Formal Phylogenetics](https://github.com/formal-phylogenetics) welcomes named human contributors, including people using AI systems for research. A package is a **claim by its contributor(s)**, not a provisional object with a generic "draft" status. A claim can be a complete answer, a partial theorem, a literature resolution, a formal statement or an audit. Coverage, human review and machine verification are recorded independently.
 
-Please [cite the project](CITATION.cff) if it informs your research, and credit the source paper and any specific results you build on.
+This is the target standard; follow the [transition plan](MIGRATION.md) until the new paths are activated. See [credit and responsibility](CONTRIBUTORS.md) and [applicable licensing](LICENSING.md).
 
-## 1. Choose a question and coordinate
+## 1. Select and scope
 
-1. Read [questions.tsv](questions.tsv); filter `kind = theoretical` for theoretical research. Record the exact question ID, wording, source paper, and location in that paper. Read the paper's surrounding definitions and assumptions.
-2. Find its home in [questions/directories.tsv](questions/directories.tsv), [drafts.tsv](drafts.tsv) (including `Settles` and `Advances`), and [the PR-to-question map](research/pull-requests/question-paths.tsv). Search both [open and closed pull requests](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr) and [issues](https://github.com/vltanh/phylogenetics-open-questions/issues?q=is%3Aissue) for the ID and related topics. Read the existing papers, Lean statements, and unresolved gaps.
-3. Search the literature for equivalent formulations, earlier proofs, disproofs and partial results. Prefer the original paper and primary sources; record stable links/DOIs and what each source actually establishes.
-4. If useful, open an issue titled `[question-id] Proposed contribution` or comment on the existing issue/PR with the intended scope and approach. This is coordination, not an exclusive reservation. Small fixes need not start with an issue.
+Read `questions.tsv` and the source paper, including definitions and quantifiers. Search all existing packages, open and closed PRs, issues, and primary literature for answers and equivalent formulations. In the transition, use `drafts.tsv` and the existing question-directory/PR indexes; in the new layout use `answers.tsv` and `answers/<question-id>/`. Cite precise theorem/page/DOI references; distinguish known results from new contributions. For coordination, comment on the relevant issue/PR or open an issue naming the question ID and intended scope. Coordination is not an exclusive reservation.
 
-Do not duplicate an existing package or silently overwrite its work. Extend the existing question home or coordinate with the maintainers on an alternative approach. If proposing a new question, include a precise mathematical statement, provenance, and rationale; coordinate its catalogue ID before adding a row.
+One PR should contribute or revise one claim for one primary question. Different contributors or materially independent answers to the same question get different claim IDs; revisions of the same claim keep its ID. Do not overwrite another person's answer. A statement-only formalization is legitimate but is not a mathematical resolution.
 
-## 2. Choose the contribution type
-
-| Type | Minimum deliverable |
-| --- | --- |
-| Statement / formalization only | Faithful mathematical statement and Lean definitions/theorem target, with explicit assumptions and source correspondence. No solution claim. |
-| Complete answer | Self-contained proof, counterexample, or algorithm with the required correctness/complexity guarantee, covering every component of the original question. |
-| Partial answer | Precise proved scope, supporting evidence, and an explicit list of remaining gaps. |
-| Literature answer | Exact theorem, citation, hypotheses, and a proof or explanation of how it answers the question; distinguish new work from the published result. |
-| Audit / correction | Exact claim, revision, or declaration examined; reproducible evidence, implications, and proposed correction. |
-
-An answer can also be a useful negative result. An experiment or finite enumeration is not a proof of an unbounded claim unless there is a justified reduction to that finite set.
-
-## 3. Structure the research package
-
-Use [fischer2025-perfect.3-fixing-taxon-extremum](drafts/fischer2025-perfect.3-fixing-taxon-extremum/) as a reference, adapting it to the problem. One primary question has one draft home; put extensions and alternative approaches inside that home. If the question only has a generated catalogue page, create a research package under `drafts/<question-id>-<short-topic>/`, not in a generated `questions/` page.
+## 2. Canonical directory structure
 
 ```text
-drafts/<question-id>-<short-topic>/
-  README.md                 question, result, status, credits, reproduction
-  docs/
-    paper.tex               self-contained manuscript and references
-    paper.pdf               rendered manuscript, when available
-    AUDIT.md                scope, assumptions, checks, remaining gaps
-  lean/
-    lean-toolchain          pinned toolchain
-    lakefile.toml           pinned dependencies/project configuration
-    lake-manifest.json      dependency lockfile, when generated
-    <Module>/               definitions, lemmas, proof
-    scripts/                axiom audit / statement correspondence checks
-    palomar/<Module>/       Challenge.lean, Solution.lean,
-                            comparator.json, formalization.yaml
-  checks/                   independent scripts, small fixtures, certificates
+/
+  README.md                 purpose, navigation, citation and status
+  CITATION.cff              repository citation
+  CONTRIBUTING.md           contribution and package contract
+  CONTRIBUTORS.md           attribution and responsibility
+  contributors.tsv          registered human contributors
+  AGENTS.md                 agent workflow and example prompt
+  LICENSE                   applicable root license
+  LICENSING.md              scope, third-party and history policy
+  questions.tsv             canonical question catalogue
+  answers.tsv               generated claim index
+  questions/
+    <question-id>/
+      README.md             generated question, source, status, claim links
+  answers/
+    <question-id>/
+      <claim-id>/
+        README.md            self-contained claim landing page
+        claim.json           structured authorship, scope and provenance
+        VERIFICATION.md      reproducible evidence and limitations
+        CITATION.cff         optional claim-specific bibliographic metadata
+        paper/
+          paper.tex          self-contained manuscript
+          references.bib     bibliographic sources
+          paper.pdf          compiled paper, if build available
+          figures/           optional local figures and their source
+        lean/
+          lean-toolchain     pinned Lean release
+          lakefile.toml      OR lakefile.lean, not both
+          lake-manifest.json pinned dependency revisions
+          <Module>/
+            Definitions.lean
+            Lemmas.lean
+            Main.lean        proof development (split as necessary)
+          scripts/
+            Audit.lean       target axiom audit
+            ...              statement sync / comparison scripts
+          palomar/
+            <Module>/
+              Challenge.lean
+              Solution.lean
+              comparator.json
+              formalization.yaml
+        checks/
+          README.md          optional independent check instructions
+          ...                scripts, small data and certificates
+  tools/
+    scripts/                 reusable indexing, validation and packaging
+    templates/               blank contribution templates
+    checks/                  reusable cross-package test infrastructure
+  .github/
+    pull_request_template.md
+    workflows/               CI and project-wide validation
 ```
 
-This is the recommended full-answer layout, not a barrier to contributing statements, literature notes or corrections. Include applicable files only; explain missing deliverables rather than adding empty or misleading placeholders.
+Use the exact question ID from the catalogue. Choose a stable claim slug such as `vltanh-fixing-taxon-extremum` (lowercase letters, digits, hyphens, and no path separators). Its global identifier is `<question-id>/<claim-id>`. The contributor prefix is a naming convention, not an ownership rule. Namespaces and internal proof module names should be meaningful and stable.
 
-The README should link to the source question, state the exact theorem or counterexample and its scope, explain the argument, identify related work, list the paper-to-Lean correspondence, give reproducible commands and report the actual verification and authorship/automation status. The manuscript should explain why the result matters, precisely distinguish novelty from prior work, and state any algorithm's inputs, outputs, assumptions and complexity. Document the provenance, version and license of external code and data; do not copy source papers without permission.
+The README, manifest and verification record are mandatory for all new claims. Complete and partial mathematical answers should include a substantive paper and matching Lean development, with a Palomar package for formalized research results; report missing pieces explicitly instead of manufacturing placeholders. For statement-only work, include the statement and formal definitions (and a clear note explaining its source fidelity), not a fake proved Solution. Literature or audit notes may use a substantive Markdown or TeX explanation instead of a full paper if the claim does not warrant one. Optional files must not be empty promises.
 
-## 4. Formalize and verify
+## 3. README format
 
-- Start with the original question's quantifiers, model, definitions, admissible instances and requested conclusion. Use a standalone Lean target with Mathlib and necessary definitions. Explain any equivalent reformulation or abstraction with a source bridge; do not hide an unproved biological or combinatorial assumption in a definition or hypothesis.
-- For a complete answer, align the manuscript and Lean theorem statements exactly; map all substantive results to declarations, and explicitly identify anything not formalized. For partial results, specify the restriction and what remains open.
-- Pin Lean and dependencies. Use `lake build` and a target axiom audit when the environment permits. A proved target must not depend on `sorryAx`, fabricated axioms, an admitted target, or an unproved lemma presented as proved. Report the actual axioms (the reference package uses `propext`, `Classical.choice`, `Quot.sound`).
-- If preparing Palomar, follow the reference package: a Challenge with the exact statements, a separate Solution proving them without assuming the Challenge's admitted statements, a Comparator configuration, and accurate formalization metadata. The Challenge's deliberate statement placeholders are allowed; the Solution and proof dependencies must not rely on them. Check definition synchronization and Comparator when possible. Preparing a package is not submitting or registering it; obtain authorization before any external submission.
-- Independently test algorithms, constructions and computational certificates where useful. Document exact commands, dependencies, inputs, seeds, output and the bounds of the check. A counterexample must satisfy the original assumptions. Do not label a finite check as an unrestricted proof.
+Use the following headings in order:
 
-Typical commands, run from the draft directory (adapt names and commands to your actual project):
+1. **Title and summary:** precise result title, claim ID, question ID, named claimant(s), authors, coverage, current review and verification summary, and one-paragraph scientific motivation.
+2. **Original question:** bibliographic source with DOI/URL and exact statement/location; identify every requested component, model assumption and definition. Quote short statements appropriately; otherwise give a faithful paraphrase and link.
+3. **Claim:** numbered mathematical statements with quantifiers, ranges, and conclusions; clearly identify restrictions, counterexample scope or conditional hypotheses. Do not substitute a weaker question silently.
+4. **Significance and proof idea:** why it matters, what is new versus known, and how the argument or algorithm works.
+5. **Paper and formalization:** link manuscript/source, map each theorem to its Lean declaration, document source equivalence and any divergences.
+6. **Verification and limitations:** link VERIFICATION.md, state actual human and mechanical evidence, list all unresolved parts and assumptions. An accepted PR is not peer review.
+7. **Citation and credits:** copyable claim citation, source-paper references, named human roles and explicit AI/model attribution. Link claim.json and the contributor register.
+
+## 4. Paper format
+
+Use `paper/paper.tex` with a standard article/amsart class, standard AMS math environments and an uncluttered scholarly style. Commit the source, references and required local inputs; render `paper.pdf` when available. Use a descriptive filename only for additional appendices, not as a replacement for the canonical entry point.
+
+Required content for a full mathematical paper:
+
+- Title and **human author byline**, with consent; affiliations/ORCID optional. Credit AI assistance and other contributors explicitly in acknowledgements, not as human authors.
+- Abstract: original problem, exact result, scope, methods and significance; no unsupported novelty claim.
+- Introduction: biological/mathematical motivation, original source and its question, relevant literature and what is new.
+- Definitions and notation: phylogenetic objects, model, quantifiers, hypotheses, equivalences to the source.
+- Main results: numbered theorems/lemmas, statement of the original question and precise answer. Prove each claim with a self-contained argument or properly cited established theorem. Include sharp examples, boundary cases and limitations as applicable.
+- Algorithm/results section when relevant: pseudocode, inputs/outputs, correctness, time/space complexity, statistical conditions, and reproducible experiments. Finite checks do not prove an unrestricted claim without a justified reduction.
+- Formal verification section: paper-to-Lean theorem table, exact toolchain, assumptions and differences, which evidence was actually checked, and Palomar information if applicable.
+- Conclusion/open parts; author contributions and AI disclosure; references with DOI/arXiv/URL and stable identifiers.
+
+The paper and Lean must assert the same mathematical claims, including scope and quantifiers. A formalized auxiliary theorem is not a proof of the original question without a justified bridge. A partial answer must state both what is proved and what remains open.
+
+## 5. Lean and Palomar format
+
+Keep definitions transparent, proof modules modular, dependencies pinned and checkable. Use the source statement as the target before devising the proof. The current [Palomar submission standard](https://palomar-registry.org/how-to-submit) is authoritative for external registration.
+
+For an applicable Palomar package, place the following in the selected nested Lake project:
+
+| File | Required content |
+| --- | --- |
+| Challenge.lean | Small independent, human-auditable definitions and exact target declarations, with docstrings and permitted core/allowlisted imports only. Deliberate `sorry` is allowed here to state the challenge. |
+| Solution.lean | Same declaration names and types, actual proofs from the proof library; do not import/assume admitted Challenge results. |
+| comparator.json | Dotted `challenge_module` and `solution_module`, exact compared `theorem_names` and `definition_names`, standard permitted axioms only. |
+| formalization.yaml | Upstream v0.4 metadata: project name, description, human authors, license, responsible maintainers, classifications, bibliographic source relationships and originality, automation, status, review, statement alignment and fidelity gaps. |
+
+Use `module` headers on every regular Lean source and split files to meet Palomar's current whole-repository limits (10,000 lines per regular Lean file; Challenge additionally at most 1,000 lines/100 KiB, preferably substantially shorter). Ensure the Challenge depends only on Palomar-allowed statement dependencies, while Solution can use pinned proof dependencies. Use exactly one Lakefile and commit the manifest. The three standard axioms are `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`, `Lean.ofReduceBool`, custom axioms or unproved assumptions in purported proofs. Explicit conditional hypotheses are allowed when they are part of the stated claim.
+
+A typical Comparator file (replace names with the actual declarations):
+
+```json
+{
+  "challenge_module": "Claim.Challenge",
+  "solution_module": "Claim.Solution",
+  "theorem_names": ["ClaimStatement.main_result"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
+```
+
+Use the [formalization.yaml standard](https://github.com/mathlib-initiative/formalization.yaml) and the [Palomar starter](https://github.com/PalomarRegistry/PalomarTemplate) for exact schema and toolchain compatibility. The project license must match the root license for the exact submitted commit. An AI system belongs in automation metadata; no invented human review, affiliation, author endorsement, submission status or costs. Use original-proof sources for genuinely original proofs and source-based relationships for known results, as required by the registry.
+
+Record the full commit SHA and paths for any external submission:
+
+```text
+project_path: answers/<question-id>/<claim-id>/lean
+comparator_config_path: answers/<question-id>/<claim-id>/lean/palomar/<Module>/comparator.json
+formalization_metadata_path: answers/<question-id>/<claim-id>/lean/palomar/<Module>/formalization.yaml
+```
+
+Preparing files is not registering a result. Obtain authorization from responsible authors/maintainers before submission; a successful local Comparator run is not a Palomar registration. See the [licensing proposal](LICENSING.md) and [migration plan](MIGRATION.md) for existing immutable registrations.
+
+## 6. Structured claim and verification records
+
+The mandatory `claim.json` uses the following fields; see the [template](tools/templates/claim/claim.json).
+
+| Field | Meaning |
+| --- | --- |
+| schema_version | Metadata contract version, initially 1 |
+| question_id, claim_id, title | Stable identifiers and title |
+| kind | proof, counterexample, algorithm, characterization, literature, formalization, audit, other |
+| coverage | complete, partial, not-an-answer (relative to the primary question) |
+| lifecycle | active, superseded, withdrawn |
+| claimants, authors | Arrays of registered human contributor IDs; claimants accept responsibility, authors match the byline |
+| credits | Array of contributor IDs, role strings and concrete work descriptions |
+| automation | Array of tools/models, framework and actual roles; empty only when none used |
+| scope, limitations | Exact claimed result, restrictions and unresolved parts |
+| settles, advances | Question IDs fully answered or meaningfully advanced by this contribution; disjoint |
+| review | Human review status (not-reviewed, reviewed, concerns-raised), named registered reviewers and notes |
+| verification | Separate results for lean_build, axiom_audit, comparator, independent_checks, statement_fidelity; each records state and evidence |
+| provenance | Original source references, related claim IDs, PR URLs/commit history and applicable license |
+| palomar | Optional external records, with full immutable SHA, actual paths and entry URL/status |
+
+Use verification states `not-run`, `passed`, `failed`, `timeout`, `not-applicable` and `unknown` for legacy evidence that cannot be recovered. A passed build is not an axiom audit, Comparator result or source-fidelity check. State whether the fidelity check was human, AI-assisted or automated and what was actually compared. Link exact evidence, commands, toolchain, dependencies and the checked revision in VERIFICATION.md; do not pretend a check was run. A check of an earlier commit must be identified as such, not silently applied to the current revision.
+
+Typical checks, from the package root (adapt paths to the actual project):
 
 ```sh
+(cd paper && latexmk -pdf paper.tex)
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-# If these scripts/configuration exist:
-python3 scripts/sync_challenge_defs.py --check
-# lake env lake comparator --config=palomar/<Module>/comparator.json
+# If provided:
+# python3 scripts/sync_challenge_defs.py --check
+# lake env lake comparator --config=palomar/Claim/comparator.json
 cd ..
-# python3 checks/verify.py
-# (cd docs && latexmk -pdf paper.tex)
+# Run the documented checks/ commands
 ```
 
-Record successes, failures, timeouts and checks not run. If Lean cannot be run, submit the draft with an explicit uncompiled status and the exact commands for a reviewer; never report an unrun build, axiom audit, or Comparator as passing. Mechanical proof checking verifies the formal statement, not automatically its correspondence to the original paper, novelty, or human review.
+No generic Draft/Verified label is assigned to the contribution. Its claim remains attributable even if it is uncompiled, challenged, superseded or withdrawn. A mathematical correction updates lifecycle and evidence without erasing historical credit.
 
-## 5. Classify the result and update the index
+## 7. Index and PR review
 
-Keep the catalogue question status distinct from draft/PR review and mechanical verification.
+The primary question has one stable ID. Keep question status (Open, Partial, Claimed, Solved) separate from individual coverage and evidence. A complete unpublished answer supports Claimed; a partial result supports Partial if no stronger answer exists; Solved requires a checked published resolution. Statement-only and audit contributions do not settle the question by themselves. Do not downgrade valid earlier evidence because a new claim is narrower. For a retraction, recompute status from remaining valid evidence.
 
-| Question status | Meaning |
-| --- | --- |
-| Open | No established answer to the question; a statement-only contribution does not change this. |
-| Partial | A case, bound, model, or component is answered; at least one part remains open. |
-| Claimed | A proposed complete answer to the original question, including an unpublished result. This is not necessarily peer-reviewed or mechanically verified. |
-| Solved | A verified published result answers the original question in full, as defined by the repository. |
+After migration, the answer index is generated from claim manifests and the contributor register. Catalogue entries and generated question pages link stable claim IDs. Run the index/validation commands in the repository and review the scoped diff; do not manually invent index or verification entries. See [MIGRATION.md](MIGRATION.md) for activation of the new index.
 
-Preserve stronger existing evidence when adding a new contribution; do not downgrade another result merely because your own draft is partial. A draft can be complete and verified in a narrower scope while the original compound question remains Partial.
+Fork if needed, branch from main and submit one focused PR using the [template](.github/pull_request_template.md). Include the exact question and claim IDs, scope, novelty, paper/Lean mapping, evidence, limitations, named authors/claimants, roles, AI disclosure and rights/consent confirmation. Use existing labels `Claimed`, `Partial`, `Literature` when appropriate; never use a complete-answer label for a mere formal statement.
 
-For answer packages, make scoped, consistent edits to [drafts.tsv](drafts.tsv) (including `Directory`, `Question`, `Settles`, `Advances`, `Review`, Lean declarations and `Scope of verification`) and [questions.tsv](questions.tsv) when appropriate. Use `Settles` only for questions the result purports to answer in full, and `Advances` for meaningful partial progress. Statement-only contributions must not be indexed as settling a question. Record the actual verification level; use the existing vocabulary (e.g. Verified, Partial, Source-reviewed (uncompiled), Draft (uncompiled)) as appropriate and explain its scope. Do not invent evidence or treat a PR label as verification.
+Maintainers check the original statement, provenance, attribution, correctness and scope, licensing, and reproducibility. They may include a clearly scoped claim even if some verification is pending; this is not endorsement or peer review. Reviewers should preserve distinct independent claims and evidence rather than overwrite them.
 
-Regenerate and check the question-directory index after relevant table edits:
-
-```sh
-python3 tools/scripts/sync_question_directories.py
-python3 tools/scripts/sync_question_directories.py --check
-```
-
-Run any other relevant package-specific CI checks. Review the diff, keep unrelated catalogue changes out, and avoid editing generated statistics or PR inventories manually unless the maintainer requests it.
-
-## 6. Submit a pull request
-
-Fork the repository if you do not have write access. Make a topic branch from current `main`, commit the scoped changes, and open a PR targeting `main`. Use a title such as `[Claimed] <question-id>: <result>`, `[Partial] <question-id>: <scope>`, `[Literature] <question-id>: <citation>`, `[Formalization] <question-id>: <statement>`, or `[Audit] <question-id>: <finding>`.
-
-Use the [PR checklist](.github/pull_request_template.md). Link related issues/PRs, cite the source, and explain the exact result, novelty, formalization coverage, tests, gaps, credits and any intended status change. Request existing labels such as `Claimed`, `Partial` or `Literature` when applicable; maintainers can apply them if you lack permissions. Do not apply Claimed to a statement-only contribution or to an incomplete answer.
-
-Keep authorship and AI involvement transparent: state who directed, researched, wrote, formalized, reviewed, and ran checks, naming tools/models when known. Distinguish AI-generated content, human checking, and machine verification. Never claim a person reviewed work without their confirmation. Submit only material you have the right to contribute under the repository's [Apache-2.0 license](docs/LICENSE); observe the attribution and licensing requirements of reused material.
-
-Maintainers review scope, prior work, statement fidelity, correctness, reproduction and status before merging. Be prepared to revise. A merged PR or a successful Lean build is not a claim of peer review or acceptance by an external venue.
-
-## AI agents
-
-Follow [AGENTS.md](AGENTS.md) for a step-by-step workflow and an example prompt. The same quality and attribution standards apply to human and AI-assisted contributions.
+See [AGENTS.md](AGENTS.md) for a copyable AI-agent workflow.
