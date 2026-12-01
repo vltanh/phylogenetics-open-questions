@@ -34,7 +34,7 @@ def levelAtMost (g : Graph) (k : ℕ) : Prop :=
 
 def reduced (g : Graph) : Prop :=
   ∀ C, block g C → (∀ D, block g D → C ⊆ D → D = C) →
-    2 ≤ (g.arcs.filter (fun e => decide (e.1 ∈ C ∧ e.2 ∉ C))).length
+    3 ≤ (g.arcs.filter (fun e => decide (e.1 ∈ C ∧ e.2 ∉ C))).length
 
 structure Network extends Graph where
   leaf : ℕ → ℕ
