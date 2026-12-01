@@ -42,7 +42,7 @@ def credit (l r : Bool) (gL gR : Nat) : Nat :=
 def clipOne (pending : Bool) (v : Option α) := if pending then none else v
 def remains (pending : Bool) (v : Option α) := pending && !v.isSome
 
-def prefix (w : Words α k) (x : Pos k) (i : Fin k) := (w i).take (x i)
+def «prefix» (w : Words α k) (x : Pos k) (i : Fin k) := (w i).take (x i)
 def suffix (w : Words α k) (x : Pos k) (i : Fin k) := (w i).drop (x i)
 def finish (w : Words α k) : Pos k := fun i => (w i).length
 def zero (k : Nat) : Pos k := fun _ => 0
@@ -54,7 +54,7 @@ def lower (d : Prices α k) (w : Words α k) : Nat :=
   ∑ i, ∑ j, if i < j then pairOpt (d i j) (w i) (w j) else 0
 def region (d : Prices α k) (w : Words α k) (U : Nat) (x : Pos k) :=
   bounded w x ∧ ∀ i j, i < j →
-    pairOpt (d i j) (prefix w x i) (prefix w x j) +
+    pairOpt (d i j) («prefix» w x i) («prefix» w x j) +
       pairOpt (d i j) (suffix w x i) (suffix w x j) + lower d w ≤
         U + pairOpt (d i j) (w i) (w j)
 
@@ -126,7 +126,7 @@ theorem multi_clip (d : Prices α k) (hd : ∀ i j, i < j → sides (d i j) ∧ 
 
 theorem dominance (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
     (x : Pos k) (r : Nat) (h : bounded w (shift x r)) (A B C : Aln α k)
-    (ha : valid A (prefix w x)) (hb : valid B (prefix w (shift x r)))
+    (ha : valid A («prefix» w x)) (hb : valid B («prefix» w (shift x r)))
     (hc : valid C (suffix w x)) (cheaper : cost d B ≤ cost d A) :
     ∃ Z, valid Z (suffix w (shift x r)) ∧ cost d B + cost d Z ≤ cost d A + cost d C := by
   sorry
@@ -144,7 +144,7 @@ theorem run_in_region (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
 
 theorem allowed_prefix (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
     (A B : Aln α k) (x : Pos k) (hbound : bounded w x)
-    (ha : valid A (prefix w x)) (hb : valid B (suffix w x)) (U : Nat)
+    (ha : valid A («prefix» w x)) (hb : valid B (suffix w x)) (U : Nat)
     (budget : cost d A + cost d B ≤ U) : region d w U x := by
   sorry
 

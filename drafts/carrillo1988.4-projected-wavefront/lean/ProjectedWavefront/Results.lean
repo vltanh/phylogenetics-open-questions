@@ -1,5 +1,6 @@
 module
-public import ProjectedWavefront.Defs
+public import ProjectedWavefront.SearchComplete
+public import ProjectedWavefront.Band
 public section
 noncomputable section
 namespace ProjectedWavefront
@@ -7,6 +8,7 @@ namespace ProjectedWavefront
 theorem gaps_necessary (d : Price α) (hd : zeroDiag d)
     (contract : ∀ A : Aln α 2, spell A 0 ≠ [] → spell A 1 ≠ [] →
       pairSum d (clipped (fun _ => 1) A) 0 1 ≤ pairSum d A 0 1) : sides d := by
+  change ∀ x, d x x = 0 at hd
   constructor
   · intro a b
     have h (x y : α) : d (some y) none ≤ d (some x) none := by
@@ -27,15 +29,18 @@ theorem column_credit (d : Price α) (gL gR : Nat) (hd : zeroDiag d)
     (l r : Bool) (x y : Option α) :
     d (clipOne l x) (clipOne r y) + credit (remains l x) (remains r y) gL gR ≤
       d x y + credit l r gL gR := by
+  change ∀ x, d x x = 0 at hd
   cases l <;> cases r <;> cases x <;> cases y <;>
-    simp [clipOne,credit,remains,hL,hR,hd] <;> omega
+    simp [clipOne,credit,remains,hL,hR,hd]
 
 theorem first_clip (d : Price α) (hd : zeroDiag d) (hc : sides d) (A : Aln α 2)
     (h0 : spell A 0 ≠ []) (h1 : spell A 1 ≠ []) :
     pairSum d (clipped (fun _ => 1) A) 0 1 ≤ pairSum d A 0 1 := by
-  -- Compare the two first occupied columns. The earlier gap pays for any
-  -- increase at the later letter, even if that letter was an exact match.
-  sorry
+  let a := (spell A 0).head h0
+  let b := (spell A 1).head h1
+  have hL : ∀ x, d (some x) none = d (some a) none := fun x => hc.1 x a
+  have hR : ∀ x, d none (some x) = d none (some b) := fun x => hc.2 x b
+  simpa [natCredit] using pair_clip_credit d _ _ hd hL hR A (fun _ => 1) 0 1
 
 theorem last_clip (d : Price α) (hd : zeroDiag d) (hc : sides d) (A : Aln α 2)
     (h0 : spell A.reverse 0 ≠ []) (h1 : spell A.reverse 1 ≠ []) :
@@ -46,13 +51,11 @@ theorem multi_clip (d : Prices α k) (hd : ∀ i j, i < j → sides (d i j) ∧ 
     (A : Aln α k) (w : Words α k) (ha : valid A w) (r : Nat) (hr : ∀ i,r ≤ (w i).length) :
     valid (clipped (fun _ => r) A) (fun i => (w i).drop r) ∧
       cost d (clipped (fun _ => r) A) ≤ cost d A := by
-  -- Project to each pair and apply first_clip r times. Removing globally
-  -- empty columns has zero cost and leaves the projected row words intact.
-  sorry
+  exact ⟨valid_clipped A w ha (fun _ => r),cost_clipped d hd A r⟩
 
 theorem dominance (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
     (x : Pos k) (r : Nat) (h : bounded w (shift x r)) (A B C : Aln α k)
-    (ha : valid A (prefix w x)) (hb : valid B (prefix w (shift x r)))
+    (ha : valid A («prefix» w x)) (hb : valid B («prefix» w (shift x r)))
     (hc : valid C (suffix w x)) (cheaper : cost d B ≤ cost d A) :
     ∃ Z, valid Z (suffix w (shift x r)) ∧ cost d B + cost d Z ≤ cost d A + cost d C := by
   have hprices : ∀ i j, i < j → sides (d i j) ∧ zeroDiag (d i j) := by
@@ -64,28 +67,27 @@ theorem dominance (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
     simp [suffix,shift] at *
     omega
   obtain ⟨hz,hcost⟩ := multi_clip d hprices C (suffix w x) hc r hrs
-  exact ⟨_, by simpa [suffix,shift,List.drop_drop,Nat.add_comm] using hz, Nat.add_le_add cheaper hcost⟩
+  have hwords : (fun i => (suffix w x i).drop r) = suffix w (shift x r) := by
+    funext i
+    simp [suffix,shift,List.drop_drop,Nat.add_comm]
+  exact ⟨clipped (fun _ => r) C,hwords ▸ hz,Nat.add_le_add cheaper hcost⟩
 
 theorem common_cancel (d : Price α) (hd : zeroDiag d) (hc : sides d)
     (u v : List α) (a : α) :
     pairOpt d (a::u) (a::v) = pairOpt d u v ∧
     pairOpt d (u++[a]) (v++[a]) = pairOpt d u v := by
-  -- Append/prepend the free column for one inequality. Use first_clip or
-  -- last_clip on a minimizing alignment for the other inequality.
-  sorry
+  exact cancel_common d hd hc u v a
 
 theorem run_in_region (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
     (c : Fin k) (U : Nat) (x : Pos k) (r : Nat)
     (hx : region d w U x) (run : common w c x r) : region d w U (shift x r) := by
-  -- common_cancel preserves both prefix and suffix pair scores at each step.
-  sorry
+  exact free_region d hd w c U x r hx run
 
 theorem allowed_prefix (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
     (A B : Aln α k) (x : Pos k) (hbound : bounded w x)
-    (ha : valid A (prefix w x)) (hb : valid B (suffix w x)) (U : Nat)
+    (ha : valid A («prefix» w x)) (hb : valid B (suffix w x)) (U : Nat)
     (budget : cost d A + cost d B ≤ U) : region d w U x := by
-  -- Allocate all nonselected pair costs their independent pairwise minima.
-  sorry
+  exact prefix_region d hd w A B x hbound ha hb U budget
 
 theorem farthest_unique (c : Fin k) (x y : Pos k) (h : diag c x = diag c y)
     (le : x c ≤ y c) (ge : y c ≤ x c) : x = y := by
@@ -98,10 +100,7 @@ theorem farthest_unique (c : Fin k) (x y : Pos k) (h : diag c x = diag c y)
 theorem search_value (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
     (hk : 2 ≤ k) (c : Fin k) (U : Nat) :
     result d w c U = if optimum d w ≤ U then some (optimum d w) else none := by
-  -- Starting at the origin, follow an optimal continuation through finalized
-  -- positive layers. dominance replaces a discarded seed by its retained
-  -- representative and free run. Positive layer increments force termination.
-  sorry
+  exact result_correct d hd w c U
 
 theorem proper_separations (k m : Nat) (hm : 0 < m) (hk : m < k) :
     k-1 ≤ m*(k-m) := by
@@ -116,9 +115,7 @@ theorem band (d : Prices α k) (hd : allowedPrices d) (hk : 2 ≤ k)
       g ≤ d i j (some a) none ∧ g ≤ d i j none (some a))
     (A : Aln α k) (w : Words α k) (ha : valid A w) (i j : Fin k) :
     Nat.dist ((w i).length) ((w j).length) ≤ cost d A / ((k-1)*g) := by
-  -- Each proper column costs at least (k-1)*g and changes each offset by
-  -- at most one. A full column has no effect on the difference.
-  sorry
+  exact alignment_band d hk g hg gap A w ha i j
 
 theorem key_count (k b R : Nat) :
     Fintype.card (Fin (b+1) × (Fin (k-1) → Fin (2*R+1))) =

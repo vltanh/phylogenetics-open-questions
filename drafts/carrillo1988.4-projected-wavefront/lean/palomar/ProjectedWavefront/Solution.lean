@@ -36,7 +36,7 @@ theorem multi_clip (d : Prices α k) (hd : ∀ i j, i < j → sides (d i j) ∧ 
 
 theorem dominance (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
     (x : Pos k) (r : Nat) (h : bounded w (shift x r)) (A B C : Aln α k)
-    (ha : valid A (prefix w x)) (hb : valid B (prefix w (shift x r)))
+    (ha : valid A («prefix» w x)) (hb : valid B («prefix» w (shift x r)))
     (hc : valid C (suffix w x)) (cheaper : cost d B ≤ cost d A) :
     ∃ Z, valid Z (suffix w (shift x r)) ∧ cost d B + cost d Z ≤ cost d A + cost d C := by
   exact ProjectedWavefront.dominance d hd w x r h A B C ha hb hc cheaper
@@ -54,7 +54,7 @@ theorem run_in_region (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
 
 theorem allowed_prefix (d : Prices α k) (hd : allowedPrices d) (w : Words α k)
     (A B : Aln α k) (x : Pos k) (hbound : bounded w x)
-    (ha : valid A (prefix w x)) (hb : valid B (suffix w x)) (U : Nat)
+    (ha : valid A («prefix» w x)) (hb : valid B (suffix w x)) (U : Nat)
     (budget : cost d A + cost d B ≤ U) : region d w U x := by
   exact ProjectedWavefront.allowed_prefix d hd w A B x hbound ha hb U budget
 

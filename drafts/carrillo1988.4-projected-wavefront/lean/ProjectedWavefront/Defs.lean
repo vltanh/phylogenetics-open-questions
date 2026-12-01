@@ -42,7 +42,7 @@ def credit (l r : Bool) (gL gR : Nat) : Nat :=
 def clipOne (pending : Bool) (v : Option α) := if pending then none else v
 def remains (pending : Bool) (v : Option α) := pending && !v.isSome
 
-def prefix (w : Words α k) (x : Pos k) (i : Fin k) := (w i).take (x i)
+def «prefix» (w : Words α k) (x : Pos k) (i : Fin k) := (w i).take (x i)
 def suffix (w : Words α k) (x : Pos k) (i : Fin k) := (w i).drop (x i)
 def finish (w : Words α k) : Pos k := fun i => (w i).length
 def zero (k : Nat) : Pos k := fun _ => 0
@@ -54,7 +54,7 @@ def lower (d : Prices α k) (w : Words α k) : Nat :=
   ∑ i, ∑ j, if i < j then pairOpt (d i j) (w i) (w j) else 0
 def region (d : Prices α k) (w : Words α k) (U : Nat) (x : Pos k) :=
   bounded w x ∧ ∀ i j, i < j →
-    pairOpt (d i j) (prefix w x i) (prefix w x j) +
+    pairOpt (d i j) («prefix» w x i) («prefix» w x j) +
       pairOpt (d i j) (suffix w x i) (suffix w x j) + lower d w ≤
         U + pairOpt (d i j) (w i) (w j)
 
