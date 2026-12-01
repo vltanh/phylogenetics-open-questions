@@ -1,0 +1,94 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\pr}{\mathbb P}
+\title{Confidence sets for Neyman's clock triplet with an unknown number of states}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Neyman's 1971 Model 1 asks for a confidence region for an outgroup, a time ratio, a rate and the number of possible states, inferred from five equality-pattern counts. We invert the population map for every finite state count, including two, and give the exact image conditions. The remaining scalar equation is strictly monotone. Pulling a multinomial confidence sequence back through the map gives finite-sample simultaneous coverage of all four parameters, also at data-dependent stopping times. The state-count projection is a finite union of integer intervals and can include an infinite tail. A conditional binomial test answers Neyman's separate question about discordant counts.
+\end{abstract}
+
+\section{The experiment and its inverse}
+Neyman \cite[pp.~9--10,15--20]{ney} observes $N$ independent sites. A site is all different, has just taxon $i$ different ($i=1,2,3$), or is all equal. These are his categories 1 through 5. For an outgroup hypothesis $o$ we list that taxon first, so $P_2$ is its odd-taxon probability. The Markov chain on $s\ge2$ states jumps at rate $\lambda$ to a uniformly chosen other state. The first split is one unit before the present and the sister split is $0<\tau<1$ before the present. Without this normalization only the product of the actual root age and rate is estimable. The two-state analytic likelihood solution of Yang \cite{yang} and the four-state solution of Chor, Hendy and Snir \cite{chor} treat specified alphabet sizes. Neyman's five cells discard state names, even when the alphabet is unknown.
+
+Put $u=1/s$, $k=\lambda/(1-u)$, $a=e^{-k}$ and $b=e^{-k\tau}$, so $0<a<b<1$. Let $H$ be the probability the sisters match, $D$ the match probability for either outgroup pair, and $J$ the probability all three match. Substituting in Neyman's formulas (25)--(28) gives
+\begin{align}
+ H&=u+(1-u)b^2,&D&=u+(1-u)a^2,\label{pairs}\\
+ J&=uH+(D-u)\{2u+(1-2u)b\}.\label{joint}
+\end{align}
+For example the transition kernel at fidelity $c$ has entry $u+c(1_{i=j}-u)$. The two daughter fidelities are $b$, the outgroup fidelity is $a$, and the edge between the splits has fidelity $a/b$. Multiplying and summing the kernels yields \eqref{pairs}--\eqref{joint} independently of the initial state. The five probabilities in outgroup order are
+\begin{equation}\label{p}
+ p=(1-H-2D+2J,\ H-J,\ D-J,\ D-J,\ J).
+\end{equation}
+
+\begin{theorem}\label{inverse}
+In the resolved, finite positive-rate model the five probabilities uniquely determine $s,\lambda,\tau,o$. A probability vector is in the image exactly under the following conditions. Its three pair match probabilities have a unique maximum $H<1$ and equal smaller values $D>0$. There is a reciprocal integer $u=1/s$ with $s\ge2$, $u<D$, satisfying
+\[
+ J=F(u;H,D)=uH+(D-u)\bigg(2u+(1-2u)\sqrt{\frac{H-u}{1-u}}\bigg).
+\]
+The outgroup is opposite the maximal pair. Solve the displayed equation on $[0,\min(D,1/2)]$, keeping a root only if it satisfies the reciprocal and strict parameter conditions. Then $a=\sqrt{(D-u)/(1-u)}$, $b=\sqrt{(H-u)/(1-u)}$, $\lambda=-(1-u)\log a$ and $\tau=\log b/\log a$.
+\end{theorem}
+\begin{proof}
+Equation \eqref{pairs} gives the unique sister pair. For fixed $0<D\le H<1$, put $b=\sqrt{(H-u)/(1-u)}$, $A=2u+(1-2u)b$. On the interior of the search interval $b>0$ and $b'=-(1-b^2)/(2b(1-u))$. The derivative $F'=H-A+(D-u)A'$ is affine in the value of $D$ when $H,u$ are fixed. At the two endpoints of the range $u\le D\le H$ its values are
+\[
+  -(1-b)((1-u)b+u),\qquad
+  -\tfrac12(1-b)^2((3-2u)b+2u),
+\]
+both negative. Thus $F$ decreases strictly, extending continuously to both endpoints. This proves uniqueness and permits bisection. Conversely the candidate parameters yield the specified pair probabilities and $J$, which determine all five cells by inclusion and exclusion. The open clock parameter restrictions follow from $u<D<H<1$.
+\end{proof}
+The compactified infinite-alphabet limit has $u=0$ and $F(0)=D\sqrt H$. Strict decrease separates it from every finite interior law. On the star boundary $\tau=1$ the three pair matches tie. The same monotone inversion with $D=H<1$ gives $s,\lambda$, and all three outgroups represent the same law. On the coincident-sister boundary $\tau=0$, $H=1$ and $J=D$. Every $u=1/s<D$ gives that law on choosing $a^2=(D-u)/(1-u)$, so the clock rate and state count are confounded. A zero rate gives the all-equal law, independent of $s$, $\tau$, and $o$.
+
+\section{Finite-sample confidence sets}
+Let $n_i$ be cell counts after $N$ sites; $L_n(p)=\prod_{i=1}^5p_i^{n_i}$ is the likelihood for any one ordered string with those counts, with $0^0=1$. Let
+\[
+  Q_n=\frac{4!\prod_i n_i!}{(N+4)!},\qquad
+  C_N=\{(o,s,a,b):L_n(p(o,s,a,b))>\alpha Q_n\}
+\]
+for $0<\alpha<1$. The observation order is needed only for repeatedly reporting sets along a data stream. A final count vector suffices for membership at one time.
+
+\begin{theorem}\label{cover}
+For each Model 1 parameter, $\pr\{\theta\in C_N\ \text{for all } N\}\ge1-\alpha$. For $N>0$ every retained law obeys
+\[
+ D_{\mathrm{KL}}(\hat p\Vert p)<\frac{\log\big[\binom{N+4}{4}/\alpha\big]}{N},\qquad \hat p=n/N .
+\]
+Almost surely, every retained candidate is eventually arbitrarily close to the true interior $(\tau,\lambda)$, and every retained outgroup and finite integer state count eventually equals the true one.
+\end{theorem}
+\begin{proof}
+The uniform Dirichlet predictive law gives $Q_n$ to each ordered string of type $n$: it starts at one and gives the next category $i$ probability $(n_i+1)/(N+5)$. Under a fixed candidate $p$, $Q_n/L_n(p)$ is nonnegative with conditional expectation at most its current value; the sum of the predictive probabilities over the support of $p$ is at most one. This also treats the zero-probability all-different cell at $s=2$. Ville's inequality gives all-time coverage, as in multinomial confidence sequences of Lindon and Malek \cite{lm}. Equivalently, sum the true probabilities of disjoint first-crossing strings; each is at most $\alpha$ times its predictive probability. No penalty is incurred by projecting the full set onto any desired coordinates.
+
+There are $\binom{N+4}{4}$ count vectors and each has predictive probability $1/\binom{N+4}{4}$. The probability of the observed type under its empirical MLE is at most one, giving $L_n(\hat p)\le\binom{N+4}{4}Q_n$. Taking logs proves the displayed bound. Pinsker's inequality and the strong law yield uniform contraction of retained laws to the true law. Compactify the transformed domain to $u\in\{1/2,1/3,\ldots\}\cup\{0\}$, $0\le a\le b\le1$, with three outgroups. A sequence of parameter points whose laws converge to an interior law has a convergent subsequence in this compact set; its limit maps to the true probability vector. Theorem~\ref{inverse}'s strictly decreasing equation gives a unique $u>0$, then uniquely recovers both fidelities and outgroup, also ruling out limiting parameter boundaries. Thus all such parameter sequences converge to the true point. The finite integer and outgroup are locally isolated there.
+\end{proof}
+
+\begin{theorem}\label{algorithm}
+For rational $\alpha$, membership at rational fidelities takes only rational operations. For each outgroup, the projection of $C_N$ to $s$ is an effectively computable finite union of integer intervals, possibly including one unbounded interval. If the saturated multinomial maximum likelihood under the constraint $P_3=P_4$ is at most $\alpha Q_n$, the entire candidate outgroup is excluded.
+\end{theorem}
+\begin{proof}
+By \eqref{pairs}--\eqref{p}, $L_n$ is polynomial in $u,a,b$. Temporarily relax $u$ to real $0<u\le1/2$ and eliminate $a,b$ subject to $0<a<b<1$ and the membership inequality. Real quantifier elimination gives finitely many intervals or points with real algebraic endpoints. Intersect with $u=1/s$ by reciprocal ordering and exact comparison with integer endpoints. This handles an unbounded alphabet without searching to an arbitrary cutoff. Under $P_3=P_4$ the unrestricted likelihood is maximized by the empirical frequencies with the third and fourth frequencies replaced by their average, including zero-count cases. This is an upper bound for every candidate with that outgroup.
+\end{proof}
+
+\begin{theorem}\label{discord}
+For a specified outgroup at a fixed sample size, conditional on $m=N_3+N_4$, the count $N_3$ has the $\mathrm{Binomial}(m,1/2)$ distribution whenever that conditioning event has positive probability. The exact two-sided $p$-value is
+\[
+ \min\!\left(1,\ 2^{1-m}\sum_{k=0}^{\min(N_3,N_4)}\binom{m}{k}\right).
+\]
+Retaining outgroups whose $p$-value exceeds $\alpha$ gives a confidence set for the true outgroup at the fixed sample size. Each false outgroup is excluded with probability tending to one in the resolved interior.
+\end{theorem}
+\begin{proof}
+Given the discordant pool, the conditional success probability is $P_3/(P_3+P_4)=1/2$. The empty pool has $p$-value one. Each tail of an exact two-sided rejection set carries at most $\alpha/2$ probability. Only rejection of the true outgroup can remove it from the reported set. For a wrong outgroup the two pooled odd probabilities are $H-J$ and $D-J$, which differ by $H-D>0$. Their total is positive, so the pool grows and its empirical split converges to a value different from $1/2$. The two-sided fair-binomial tail then tends to zero.
+\end{proof}
+The fixed-sample discordance test and the anytime full-parameter region can be reported separately. A joint intersection claim needs a joint calibration, for example prespecified error budgets summing to $\alpha$ at a fixed sample size.
+
+For the counts $(120,348,108,108,340)$ from 1,024 sites, $s=4$, $a=1/2$, $b=3/4$ with the first odd taxon as outgroup passes the 95\% full-parameter test. Both other outgroups fail even the pooled likelihood upper bound. Their conditional $p$-values are $1.747\times10^{-30}$ while the first gives one. The code computes candidate membership and the pooled bound exactly, inverts population moments numerically, and emits a real quantifier-elimination query for an exact alphabet projection. Elimination may be expensive at large sample sizes.
+
+\begin{thebibliography}{9}
+\bibitem{ney} J.~Neyman (1971). Molecular studies of evolution: a source of novel statistical problems. \href{https://doi.org/10.1016/B978-0-12-307550-5.50005-8}{Statistical Decision Theory and Related Topics}.
+\bibitem{yang} Z.~Yang (2000). Complexity of the simplest phylogenetic estimation problem. \href{https://doi.org/10.1098/rspb.2000.0974}{Proceedings of the Royal Society B}.
+\bibitem{chor} B.~Chor, M.~D. Hendy and S.~Snir (2006). Maximum likelihood Jukes--Cantor triplets: analytic solutions. \href{https://doi.org/10.1093/molbev/msj069}{Molecular Biology and Evolution}.
+\bibitem{lm} M.~Lindon and A.~Malek (2022). Anytime-valid inference for multinomial count data. \href{https://papers.neurips.cc/paper_files/paper/2022/hash/12f3bd5d2b7d93eadc1bf508a0872dc2-Abstract-Conference.html}{NeurIPS}.
+\end{thebibliography}
+\end{document}
