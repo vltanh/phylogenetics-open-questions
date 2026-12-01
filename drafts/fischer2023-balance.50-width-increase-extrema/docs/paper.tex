@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Extremal level-width increases in rooted tree shapes}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a rooted binary tree with \(n\) leaves, a level-width increase
+of at least \(2s\) is attainable exactly when
+\(n\ge4s+\lceil\log_2 s\rceil-\operatorname{popcount}(s-1)\).
+This gives the maximum for every \(n\) and a construction of all
+maximizers. For rooted nonunary trees of arbitrary degree we give a
+finite cycle-index sum counting all minimizers, and an explicit
+two-coordinate recursive statistic for the index.
+\end{abstract}
+
+\section{Question}
+Let \(w_i(T)\) count vertices, including leaves, at depth \(i\).
+For \(n\ge2\) the modified maximum difference in widths is
+\(G(T)=\max_{0\le i<H}(w_{i+1}-w_i)\), with \(H\) the largest edge
+depth. A rooted phylogenetic shape is unlabelled, unordered, and each
+internal vertex has at least two children. Binary shapes have exactly
+two children at every internal vertex. Fischer et al.\
+\cite[Section 23.6, pp.~306--307]{survey} ask for recursion, the
+binary maximum at non-powers of two and its maximizers, and the number
+of arbitrary-degree shapes attaining minimum one. Theorem 23.13 of the
+survey gives the power-of-two binary maximum and uniqueness;
+Corollary 23.2 and Theorem 23.14 give the minimum and its binary
+equality case. Here we use the signed difference, so the distinct
+absolute-difference index in Section 24.5 is outside this problem.
+
+\section{A recursive statistic on arbitrary degrees}
+\begin{theorem}\label{thm:rec}
+The index belongs to a recursive tree shape statistic of length two in
+the sense of \cite[Section 4.2, p.~42]{survey}.
+\end{theorem}
+\begin{proof}
+Let \(p_0,p_1,\ldots\) be the primes in increasing order and encode the
+width profile by \(E(T)=\prod_{j=0}^{H}p_j^{w_j(T)}\). Define
+\(\sigma(\prod_j p_j^{a_j})=\prod_j p_{j+1}^{a_j}\).
+The leaf starts at \((0,2)\), with zero serving as the recursion's base
+for an empty list of differences. Given any multiset of child pairs
+\((G_i,E_i)\), compute \(x=2\prod_i\sigma(E_i)\) and return
+\((g(x),x)\), where \(g\) reads successive prime exponents through the
+last nonzero one and takes the largest successive increase. For a
+singleton profile let \(g=0\). Widths add pointwise across children after
+shifting by one level, proving the recursion. The maps are symmetric
+in their inputs; define them to be constant on inputs outside the
+natural-number encoding if a total map on real vectors is desired.
+Only the width profile is encoded. No injective code for the entire
+tree is required. This is a fixed two-coordinate recursion; its
+integers can grow with tree size.
+\end{proof}
+
+\section{The binary maximum}
+Write \(b(x)\) for the popcount of the nonnegative integer \(x\).
+\begin{theorem}\label{thm:max}
+For \(s\ge1\), put \(F(s)=4s+\lceil\log_2 s\rceil-b(s-1)\).
+A binary tree on exactly \(n\) leaves with \(G\ge2s\) exists if and
+only if \(F(s)\le n\). Consequently the maximum is one for \(n=2,3\);
+otherwise it is \(2s_n\), where \(s_n\) is the largest \(s\ge1\)
+with \(F(s)\le n\).
+\end{theorem}
+\begin{proof}
+The first increase in a binary tree is one. A later increase arises
+when \(a\) internal vertices at depth \(d\) yield \(2a\) positions at
+depth \(d+1\), of which \(v\) fork. The increase into depth \(d+2\)
+is \(2(v-a)\). For a gain of at least \(2s\) we need \(a\ge s\)
+and \(v\ge a+s\). There must be at least
+\(\lceil a/2^j\rceil\) internal ancestors \(j\) levels above the
+\(a\) vertices, and \(d\ge d_0=\lceil\log_2 a\rceil\).
+The count of forks on all levels is therefore at least
+\[
+ 2a+s+\sum_{j=1}^{d_0}\lceil a/2^j\rceil .
+\]
+The last sum is \(d_0+a-1-b(a-1)\), because
+\(\lceil a/2^j\rceil=1+\lfloor(a-1)/2^j\rfloor\) and summing the
+floors counts each binary digit's contribution. The lower bound on
+leaves is one plus the fork count. It increases strictly with \(a\)
+(as seen in the original sum), hence is minimized at \(a=s\),
+giving \(F(s)\).
+
+To attain the bound, place \(s\) consecutive distinguished vertices at
+depth \(\lceil\log_2 s\rceil\), at the left end of an oriented complete
+tree at that depth. Keep their ancestors and give each of these ancestors
+both child positions, making unused positions leaves. At each
+distinguished vertex fork, then fork both of its children. Make the
+grandchildren leaves. The ancestor counts attain each ceiling exactly,
+and the last gain is \(2s\). For any larger \(n\), grow further binary
+subtrees from the last grandchildren to increase leaf count by any
+specified amount while preserving that gain. Consecutive widths after
+the root are even. This proves the maximum formula, including the
+initial cases.
+\end{proof}
+
+\begin{theorem}\label{thm:forms}
+For \(n\ge4\) all maximizers are obtained as follows. Choose \(a\ge s_n\)
+and \(d\ge\lceil\log_2 a\rceil\) with
+\[
+ 1+2a+s_n+\sum_{j=1}^d\lceil a/2^j\rceil\le n.
+\]
+Build a binary prefix terminating at or before depth \(d\); select any
+\(a\) of its depth-\(d\) positions. Fork these \(a\) positions, leave
+all other depth-\(d\) positions as leaves, and fork exactly \(a+s_n\)
+of the resulting \(2a\) children. If the prefix contained \(r\) forks
+above depth \(d\), retain only constructions with
+\(r+2a+s_n\le n-1\). Distribute the remaining \(n-1-r-2a-s_n\)
+forks arbitrarily among binary subtrees rooted at the
+\(2(a+s_n)\) grandchildren. Forget orientation and any marks.
+\end{theorem}
+\begin{proof}
+Every construction has \(n\) leaves and a witnessed gain of \(2s_n\),
+so it is optimal. Conversely, select any level at which a maximizing
+tree attains its largest increase. In the notation of
+Theorem~\ref{thm:max}, \(v=a+s_n\). Cutting off everything below
+the grandchildren gives exactly one of the permitted prefixes with
+marked forks. The unused fork budget determines the total size of
+the attachments, which have no further restrictions. The same tree
+can have more than one marked realization.
+\end{proof}
+For example \(F(1),\ldots,F(6)=4,8,13,16,22,25\). At a power of two
+\(n=4s\) with \(s\) a power of two, equality forces the fully occupied
+prefix and zero remaining budget, recovering the survey's maximizer.
+
+\section{Counting arbitrary-degree minimizers}
+Every shape with at least two leaves has \(G\ge1\) at the root, and
+the binary caterpillar attains one. To count all equality cases, let
+\(\mathcal W_n\) consist of finite vectors \(w=(1,w_1,\ldots,w_h)\)
+with \(h\ge1\), \(2\le w_i\le n\) for \(1\le i\le h\),
+\(\sum_iw_i\le2n-1\), and \(w_{i+1}\le w_i+1\).
+For a partition \(\lambda\) with \(m_j\) cycles of length \(j\), set
+\(z_\lambda=\prod_j j^{m_j}m_j!\).
+Given the cycles \(a_i\) of a parent permutation and \(b_j\) of a child
+permutation, define the polynomial
+\[
+ T_{\lambda,\mu}(z)=\sum_{\phi}
+   \left(\prod_j a_{\phi(j)}\right) z^{\sum_{i:L_i=0}a_i},
+ \qquad L_i=\sum_{\phi(j)=i} b_j/a_i.
+\]
+Sum over assignments \(\phi\) of child cycles to parent cycles
+with \(a_{\phi(j)}\mid b_j\) and \(L_i\ne1\) for every \(i\).
+Index individual cycles even when their lengths coincide.
+\begin{theorem}\label{thm:min}
+The number of unlabelled, unordered, nonunary \(n\)-leaf minimizers is
+\[
+ [z^n]\sum_{w\in\mathcal W_n}
+ \sum_{\lambda_i\vdash w_i\ (0\le i\le h)}
+ z^{w_h}\frac{\prod_{i=0}^{h-1} T_{\lambda_i,\lambda_{i+1}}(z)}
+                 {\prod_{i=0}^h z_{\lambda_i}} .
+\]
+For \(n=2,\ldots,10\) the values are \(1,1,2,3,6,11,22,44,92\).
+\end{theorem}
+\begin{proof}
+A tree with \(n\) leaves and no unary vertex has at most \(n-1\)
+internal vertices and hence at most \(2n-1\) total vertices. Every
+nonroot level contains at least two vertices. Thus \(\mathcal W_n\)
+includes every possible profile of a minimizer. Fix a profile, label
+the positions in each level, and specify the parent of each position
+below the root. This yields a rooted tree precisely when the permitted
+parent maps are used, namely those with all fibre sizes zero or at
+least two. Components attach back to the unique root. The direct
+product of the symmetric groups of the levels acts by relabelling;
+its orbits give the required unlabelled shapes.
+
+In the fixed-point average, adjacent permutations require an equivariant
+parent map. A child cycle of length \(b_j\) maps onto a parent cycle of
+length \(a_i\mid b_j\); its chosen starting position has \(a_i\)
+possible images. Each vertex of that parent cycle receives
+\(b_j/a_i\) children. The condition \(L_i\ne1\) forbids unary vertices
+and an empty cycle contributes \(a_i\) leaves. These choices give
+exactly \(T_{\lambda,\mu}\). The maps between distinct pairs of levels
+are independently chosen once the permutations are specified. Every
+terminal position is a leaf, contributing \(z^{w_h}\). The fraction
+of permutations of type \(\lambda\) is \(1/z_\lambda\). Burnside's
+lemma and leaf-count extraction give the sum. The profile inequalities
+ensure \(G=1\) for each tree counted.
+\end{proof}
+
+\paragraph{Checks.}
+A direct multiset-of-child-shapes enumeration agrees with the cycle sum
+on all arbitrary tree shapes through 10 leaves. Binary maximum values
+agree with every unlabelled binary shape through 16 leaves and with
+all attainable ordered width profiles through 22. The encoded
+recursion also agrees with the literal levels of every arbitrary
+shape tested through 10 leaves.
+\begin{thebibliography}{9}
+\bibitem{survey} M.~Fischer et al. \emph{Tree Balance Indices} (2023),
+\href{https://doi.org/10.1007/978-3-031-39800-1_4}{Section 4.2} and
+\href{https://doi.org/10.1007/978-3-031-39800-1_23}{Section 23.6}.
+\end{thebibliography}
+\end{document}
