@@ -6,4 +6,8 @@ Analyse Metropolis-coupled MCMC (MC3), as used in MrBayes, on such mixtures; it 
 
 Mossel, Vigoda (2006). [Limitations of Markov chain Monte Carlo algorithms for Bayesian inference of phylogeny](<https://doi.org/10.1214/105051600000000538>). Section 3 (Future directions), p. 2233.
 
+## Related drafts
+
+- [Fixed heating leaves an exponential barrier in phylogenetic MC3](<../../drafts/mossel2005.1-tempering-barriers/>)
+
 [Question catalogue](../../questions.tsv)

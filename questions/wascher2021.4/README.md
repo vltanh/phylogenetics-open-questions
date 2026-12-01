@@ -6,4 +6,8 @@ Derive rigorous error-rate bounds for ML species tree estimation from multilocus
 
 Wascher, Kubatko (2021). [Consistency of SVDQuartets and Maximum Likelihood for Coalescent-Based Species Tree Estimation](<https://doi.org/10.1093/sysbio/syaa039>). Theoretical Comparison, pp. 19–20.
 
+## Related drafts
+
+- [Integrated multilocus likelihood from site-pattern invariants](<../../drafts/wascher2021.1-multilocus-likelihood/>)
+
 [Question catalogue](../../questions.tsv)
