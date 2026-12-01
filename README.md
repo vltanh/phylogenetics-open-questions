@@ -13,7 +13,7 @@ The claims belong to their named human contributors, not automatically to the pr
 
 The catalogue uses **Open**, **Partial**, **Claimed**, and **Solved**. Partial means at least one part of the original question remains open; Claimed means a contributor proposes a complete answer; Solved means a published answer has been checked against the original question. These are question-level statuses, not ratings of individual contributions.
 
-The previous catalogue snapshot (December 1, 2026, 4:57 a.m. Central) records 296 theoretical questions with complete answers in the repository, of which 33 are marked Solved and 263 Claimed; 200 further theoretical questions are marked Partial and have associated work. These are historical snapshot counts, not a fresh tally of the live repository.
+The [December 1, 2026, 5:35 a.m. Central snapshot](https://github.com/vltanh/phylogenetics-open-questions/blob/da454920c340d33764dcde6ef7983a4ea449b226/README.md#repository-statistics) records 297 theoretical questions with proposed or published complete answers in the repository: 33 Solved and 264 Claimed. Another 200 theoretical questions are marked Partial and have associated work. Among 309 Lake projects associated with the complete-answer packages, 271 had passed the build and target axiom audit and 38 had passed the build. These are historical snapshot counts, not a fresh tally of the live repository. The linked snapshot preserves the detailed PR, catalogue, and verification breakdown.
 
 ## Cite Formal Phylogenetics
 
