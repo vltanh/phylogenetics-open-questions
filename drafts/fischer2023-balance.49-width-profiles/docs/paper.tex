@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Exact width distributions for uniform and Yule phylogenetic trees}
+\author{Formal Phylogenetics research project}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compute the expectation and variance of maximum level width at every leaf count for the two models in the tree-balance survey. For the uniform model, a state with two integers counts trees subject to a width bound. For Yule trees, two integer partitions suffice while one level is being exposed. This gives a polynomial arithmetic bound for the uniform model and a subexponential bound for Yule trees. A binary tree's maximum width is twice the maximum width of its internal skeleton, except at one leaf. This identity transfers published width asymptotics to the phylogenetic statistic.
+\end{abstract}
+
+\section{Models and width}
+Fischer et al.\ define $W$ by counting \emph{all} vertices at each depth and taking the largest count. Their fact sheet asks for its mean and variance under Yule and uniform sampling \cite[pp.~298--300]{survey}. Their Figure~23.8 already gives exact distributions for $n=14$. We give exact integer recurrences for all $n$. For $n=1$ the width is one in both laws.
+
+In the uniform model every rooted, unordered, fully binary tree on a fixed set of $n$ distinct leaf labels is equally probable. Independently orient its $n-1$ pairs of children and erase the labels. Each plane shape has exactly $n!$ labellings, and each labelled nonplane tree has $2^{n-1}$ plane representations. Thus the resulting plane shape is uniform among $Z_U(n)=\binom{2n-2}{n-1}/n$ Catalan trees.
+
+In the Yule model grow a cherry at one uniformly chosen leaf at each step. Giving the new children plane positions yields $Z_Y(n)=(n-1)!$ equiprobable plane growth histories. A tree with left and right leaf counts $a,b$ admits $\binom{a+b-2}{a-1}$ interleavings of its two child histories following the root event. In particular the weight of a plane shape under either law is the product of its vertex factors
+\[
+ K_U(a,b)=1,\qquad K_Y(a,b)=\binom{a+b-2}{a-1}
+\]
+over internal vertices. The Yule growth construction and dependence of these two laws on shape are discussed by Kersting et al.\ \cite[section 2]{models}.
+
+Write $I$ for the largest number of internal vertices at a depth. For $n\ge2$, $W=2I$, since every nonroot level contains precisely the children of the previous level's internal vertices. Also $I\le \lfloor n/2\rfloor$ since subtrees of distinct internal vertices at one level have disjoint leaf sets and at least two leaves each.
+
+\section{Integer recurrences}
+\begin{theorem}\label{th:partition}
+For $c\ge0$, the weight $F_M(n,c)$ of $n$-leaf trees with $I\le c$ is given by the following transfer for either $M=U$ or $M=Y$. Start with the multiset $(n)$ when $n>1$ and the empty multiset otherwise. At a level boundary with multiset $P$ of the leaf counts of its internal subtrees, return $0$ if $|P|>c$ and $1$ if $P=\varnothing$. Otherwise start a second, empty multiset $Q$.
+\begin{enumerate}
+\item Remove one occurrence of the largest pending size $s$ from $P$. Sum over ordered $a+b=s$ with $a,b\ge1$. Multiply each continuation by $K_M(a,b)$, adding to $Q$ just the members of $(a,b)$ greater than one.
+\item A state with $|Q|>c$ has value zero. When all parents have been processed, start the next level with $Q$.
+\end{enumerate}
+Memoizing these states computes the full distribution in $\exp(O(\sqrt n))$ integer arithmetic operations, including a polynomial factor absorbed in the exponent.
+\end{theorem}
+\begin{proof}
+For a fixed plane forest, pending slots are distinguishable by their positions in the tree. Future split weights and the width constraint depend on these positions only through their remaining leaf counts. Consequently a fixed rule may choose one of several equal-sized slots; the sum over the two ordered children at each split already accounts for their positions. Equivalently the continuation of every named state with given multisets has the same value by induction. For the induction, $\sum_{s\in P\cup Q}(s-1)$ drops by one on processing an internal parent; when moving to a new level there is no further boundary transition until a split occurs or the state is terminal. Discarding child sizes one removes only slots with no further branching. This proves the transfer and the upper-width test. Each multiset sums to at most $n$, so each is one of $\sum_{i=0}^np(i)$ integer partitions, where $p(i)$ counts partitions of $i$. For completeness,
+\[
+ p(i)e^{-ti}\le\prod_{a\ge1}(1-e^{-ta})^{-1},
+ \qquad \log\prod_{a\ge1}(1-e^{-ta})^{-1}
+ =\sum_{j\ge1}\frac{1}{j(e^{tj}-1)}\le \frac{\pi^2}{6t}.
+\]
+Taking $t=1/\sqrt n$ proves the stated estimate. Generating children, sorting, looking up states and trying all $c\le n$ add polynomial factors. Every value has polynomially many bits: even without the cap a forest continuation is bounded by the product of Catalan numbers (uniform), or factorials of subtree sizes (Yule), with total size at most $n$. Binomial factors can be tabulated in advance.
+\end{proof}
+
+\begin{theorem}\label{th:uniform}
+Let $B_c(t,0)=1$. For $r>0$ let
+\[
+ B_c(t,r)=\sum_{i=1}^{\min(t,r,c)}\binom ti B_c(2i,r-i).
+\]
+Then $F_U(n,c)=B_c(1,n-1)$. All uniform width probabilities and both moments take $O(n^4)$ integer arithmetic operations and $O(n^2)$ working integers.
+\end{theorem}
+\begin{proof}
+At $t$ plane positions on the current level choose the $i$ internal vertices. This uses $i$ of the $r$ remaining forks and creates $2i$ positions for the next level. Choosing no fork with $r>0$ cannot finish the tree. When $r=0$ all current positions are leaves. The successive choices determine the plane tree uniquely. Each cap has $O(n^2)$ states and each state one sum of length $O(n)$. Run the caps in sequence, reusing storage.
+\end{proof}
+
+\begin{theorem}\label{th:mom}
+For $n\ge2$ set $m=\lfloor n/2\rfloor$. For $1\le i\le m$ let $p_i=(F_M(n,i)-F_M(n,i-1))/Z_M(n)$. Then
+\[
+ \mathbb E_M W=2\sum_{i=1}^m i p_i,\qquad
+ \operatorname{Var}_M W=4\sum_{i=1}^m i^2p_i-(\mathbb E_M W)^2 .
+\]
+\end{theorem}
+\begin{proof}
+Adjacent differences select exactly the trees with $I=i$. Divide by the total weight and use $W=2I$. At a single leaf the moments are one and zero.
+\end{proof}
+
+\section{Published asymptotics and finite checks}
+Deleting the external leaves in the uniform plane law gives an ordinary ordered binary tree with $m=n-1$ vertices. A node with one child has two possible child positions. After forgetting unary orientation this is a simply generated tree with weights $(1,2,1)$, since the number of representations is two per unary vertex. In Drmota and Gittenberger's Theorem~2 \cite[p.~389]{gw}, $\phi(t)=(1+t)^2$ has critical point $\tau=1$ and critical offspring variance $1/2$. Its support is aperiodic. Their first two moment constants are $\sigma\sqrt{\pi/2}$ and $\sigma^2\pi^2/6$ (use the removable limit at the zeta pole in the first). Multiplication by two for $W$ gives
+\[
+ \mathbb E_U W\sim \sqrt{\pi m},\qquad
+ \operatorname{Var}_U W\sim (\pi^2/3-\pi)m .
+\]
+In the Yule case the internal skeleton has the random binary search tree law: the root sizes split uniformly into $a,b$ with $a+b=n$, by dividing the interleaving product $K_Y(a,b)(a-1)!(b-1)!$ by $(n-1)!$, and the two sides have independent recursive laws. This is also the random-permutation search-tree split, by the uniform rank of the first key. Chauvin, Drmota and Jabbour-Hattab \cite[p.~1042]{bst} give almost sure internal width asymptotic to $m/\sqrt{4\pi\log m}$ in the search-tree growth coupling. Consequently the all-vertex width is asymptotic there to $m/\sqrt{\pi\log m}$. These asymptotic statements are consequences of the cited results. The integer recurrences above are finite distribution calculations.
+
+At four leaves the mean and variance are $(12/5,16/25)$ under uniform sampling and $(8/3,8/9)$ under Yule sampling. The supplied checks construct each plane tree directly by leaf expansion through eleven leaves, using weight one per distinct plane shape in one comparison and the number of growth histories in the other. They also compare the two uniform transfers at every feasible cap through twenty leaves.
+
+\begin{thebibliography}{9}
+\bibitem{survey} M. Fischer et al., \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_23}{Chapter 23}, Springer, 2023.
+\bibitem{models} S. J. Kersting et al., \emph{Tree balance in phylogenetic models}, Phil. Trans. R. Soc. B 380 (2025), 20230303. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11867160/}{Full text}.
+\bibitem{gw} M. Drmota and B. Gittenberger, \emph{The width of Galton--Watson trees conditioned by the size}, DMTCS 6 (2004), 387--400. \href{https://dmtcs.episciences.org/articles/323}{Full text}.
+\bibitem{bst} B. Chauvin, M. Drmota and J. Jabbour-Hattab, \emph{The profile of binary search trees}, Ann. Appl. Probab. 11 (2001), 1042--1062. \href{https://doi.org/10.1214/aoap/1015345394}{Article}.
+\end{thebibliography}
+\end{document}
