@@ -13,7 +13,7 @@ def gap (m d : ℕ) : ℤ :=
 /-- Position j uses one-based numbering on the right string; the left string is constant. -/
 def sub (m j : ℕ) : ℤ :=
   if j < 2*m then 128*(m:ℤ)^2 else if j=2*m then 96*(m:ℤ)^2 else 8192*(m:ℤ)^2
-def prefix (m h : ℕ) : ℤ :=
+def «prefix» (m h : ℕ) : ℤ :=
   (2*slope m - 28*(m:ℤ))*h - if h=2*m then shock m else 0
 
 /-- Path scores of the full block-gap alignment on the two prefixes. -/
@@ -73,34 +73,34 @@ theorem gap_increments (m d : ℕ) (hm : 0 < m) (hd : 1 ≤ d) (hn : d+1 < 16*m)
     0 < gap m (d+2) - gap m (d+1) ∧
     gap m (d+2) - gap m (d+1) < gap m (d+1) - gap m d := by sorry
 
-theorem fixed_substitutions (m : ℕ) (hm : 0<m) :
+theorem fixed_substitutions (m : ℕ) (hm : 0< m) :
     sub m 1=128*(m:ℤ)^2 ∧ sub m (2*m)=96*(m:ℤ)^2 ∧
     sub m (2*m+1)=8192*(m:ℤ)^2 := by sorry
 
-theorem prefix_paths (m i : ℕ) (hm : 0<m) (lo : 10*m≤i) (hi : i≤11*m) :
-    (∀ h, h≤2*m → optimum m i h=prefix m h+gap m (i-h)) ∧
-    (∀ j, 2*m<j → j≤9*m →
-      IsLeast {c : ℤ | ∃ h : ℕ, h≤2*m ∧ c=prefix m h+gap m (i-h)+gap m (j-h)}
+theorem prefix_paths (m i : ℕ) (hm : 0< m) (lo : 10*m≤ i) (hi : i≤11*m) :
+    (∀ h, h≤2*m → optimum m i h=«prefix» m h+gap m (i-h)) ∧
+    (∀ j, 2*m< j → j≤9*m →
+      IsLeast {c : ℤ | ∃ h : ℕ, h≤2*m ∧ c=«prefix» m h+gap m (i-h)+gap m (j-h)}
         (optimum m i j)) := by sorry
 
-theorem curve_expansion (m i h j : ℕ) (hm : 0<m) (lo : 10*m≤i) (hi : i≤11*m)
-    (small : h≤2*m) (past : h<j) :
+theorem curve_expansion (m i h j : ℕ) (hm : 0< m) (lo : 10*m≤ i) (hi : i≤11*m)
+    (small : h≤2*m) (past : h< j) :
     curve m i h j=common m i j+2*(h:ℤ)*((j:ℤ)-(14*m-i))-2*(h:ℤ)^2-
       (if h=2*m then shock m else 0) := by sorry
 
 theorem ordinary_difference (t h l j : ℤ) :
     (2*h*(j-t)-2*h^2)-(2*l*(j-t)-2*l^2)=2*(l-h)*(t+h+l-j) := by sorry
 
-theorem fresh_premium (m d : ℕ) (hd : 0<d) :
+theorem fresh_premium (m d : ℕ) (hd : 0< d) :
     gap m d + gap m 1 - gap m (d+1)=opener m+2*d := by sorry
 
 theorem probe_ceiling (n j : ℕ) (score : ℕ → ℕ → ℤ) (strict eager : Bool) :
     (replay n score strict eager j).probed.length ≤ j-1 := by sorry
 
-theorem lazy_rectangle (m : ℕ) (hm : 0<m) (strict : Bool) :
+theorem lazy_rectangle (m : ℕ) (hm : 0< m) (strict : Bool) :
     (m+1)^2*(2*m-1) ≤ rectangle m strict := by sorry
 
-theorem eager_rectangle (m : ℕ) (hm : 0<m) (strict : Bool) :
+theorem eager_rectangle (m : ℕ) (hm : 0< m) (strict : Bool) :
     (m+1)*(2*m)*(2*m-1)/2 ≤ early m strict := by sorry
 
 end WatermanScanChallenge

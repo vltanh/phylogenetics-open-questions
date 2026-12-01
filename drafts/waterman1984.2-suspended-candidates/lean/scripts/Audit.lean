@@ -11,8 +11,21 @@ public meta import Lean.DocString
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
 -- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
-import all WatermanScan.Defs
 import all WatermanScan.Bounds
+import all WatermanScan.Defs
+import all WatermanScan.Eager
+import all WatermanScan.Exceptional
+import all WatermanScan.Feasible
+import all WatermanScan.GapSums
+import all WatermanScan.Lazy
+import all WatermanScan.LazyBirth
+import all WatermanScan.LazyProgram
+import all WatermanScan.OptimalPrefix
+import all WatermanScan.PathPotential
+import all WatermanScan.Paths
+import all WatermanScan.Program
+import all WatermanScan.Scores
+import all WatermanScan.SubSums
 import all WatermanScan.Solution
 
 /-!
@@ -94,7 +107,7 @@ meta def isLibraryModule (m : Name) : Bool :=
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut s : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
+  for (m, d) in env.header.moduleNames.zip env.header.moduleData do
     if isLibraryModule m then
       for c in d.constNames do
         s := s.insert c
