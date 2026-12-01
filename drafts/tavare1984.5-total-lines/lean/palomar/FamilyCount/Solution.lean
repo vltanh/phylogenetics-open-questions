@@ -55,7 +55,7 @@ theorem mixture_error (z u d T : ℝ) (hz : 0<z) (hu : 0≤u) (huT : u≤T)
   FamilyCount.mixture_error z u d T hz hu huT hd
 
 theorem geometric_certificate (mass r : ℝ) (h : 0≤r) (hr : r<1) (a : ℕ → ℝ)
-    (hbound : ∀ k, a k ≤ mass*r^k) (ha : Summable a) (hm : 0≤mass) :
+    (hbound : ∀ k, a k ≤ mass*r^k) (ha : Summable a) (hm : 0 ≤ mass) :
     ∑' k, a k ≤ mass/(1-r) :=
   FamilyCount.geometric_certificate mass r h hr a hbound ha hm
 

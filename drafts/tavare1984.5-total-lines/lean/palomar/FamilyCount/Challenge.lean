@@ -71,7 +71,7 @@ theorem mixture_error (z u d T : ℝ) (hz : 0<z) (hu : 0≤u) (huT : u≤T)
     (hd : |d|≤1) : |u/(z+u)*d| ≤ T/(z+T) := by sorry
 
 theorem geometric_certificate (mass r : ℝ) (h : 0≤r) (hr : r<1) (a : ℕ → ℝ)
-    (hbound : ∀ k, a k ≤ mass*r^k) (ha : Summable a) (hm : 0≤mass) :
+    (hbound : ∀ k, a k ≤ mass*r^k) (ha : Summable a) (hm : 0 ≤ mass) :
     ∑' k, a k ≤ mass/(1-r) := by sorry
 
 end FamilyCountChallenge

@@ -39,6 +39,7 @@ theorem mean_loss (qs : List ℝ) :
   have h := mark_affine qs 0
   simp only [zero_add] at h
   rw [h]
+  clear h
   induction qs with
   | nil => simp [futureLoss]
   | cons q qs ih => simp [futureLoss] at ih ⊢; linarith
@@ -64,8 +65,8 @@ theorem mean_displacement (a : ℕ → ℝ) (future : ℕ → List ℝ) (n : ℕ
 theorem pair_identity (θ t : ℝ) (hθ : 0 ≤ θ) :
     (1-Real.exp (-(rate θ 2)*t))*(1-freeze θ 2) =
       (1-Real.exp (-(1+θ)*t))/(1+θ) := by
-  have h : rate θ 2=1+θ := by unfold rate;norm_num;ring
-  rw [h];unfold freeze;norm_num;field_simp;ring
+  have h : rate θ 2=1+θ := by unfold rate;norm_num <;> ring
+  rw [h];unfold freeze;norm_num <;> field_simp <;> ring
 
 theorem rate_factor (θ : ℝ) (k : ℕ) :
     rate θ (k+3)-rate θ 2 = ((k:ℝ)+1)*(k+4+θ)/2 := by
@@ -78,7 +79,7 @@ theorem moment_closed (θ : ℝ) (hθ : 0 ≤ θ) (k : ℕ) :
   | zero => simp [moment];field_simp <;> ring
   | succ k ih =>
     rw [show moment (k+1) θ = moment k θ * (rate θ (k+3)/(rate θ (k+3)-rate θ 2)) by
-      simp [moment,Finset.prod_range_succ]]
+      simp only [moment,Finset.prod_range_succ]]
     rw [ih,rate_factor]
     unfold rate
     push_cast
@@ -99,11 +100,12 @@ theorem mixture_error (z u d T : ℝ) (hz : 0<z) (hu : 0≤u) (huT : u≤T)
     _ ≤ T/(z+T) := by rw [mul_one, div_le_div_iff₀ h₁ h₂];nlinarith [mul_nonneg hz.le (sub_nonneg.mpr huT)]
 
 theorem geometric_certificate (mass r : ℝ) (h : 0≤r) (hr : r<1) (a : ℕ → ℝ)
-    (hbound : ∀ k, a k ≤ mass*r^k) (ha : Summable a) (hm : 0≤mass) :
+    (hbound : ∀ k, a k ≤ mass*r^k) (ha : Summable a) (hm : 0 ≤ mass) :
     ∑' k, a k ≤ mass/(1-r) := by
-  have geom := summable_geometric_of_norm_lt_one (show ‖r‖<1 by simpa [Real.norm_eq_abs,abs_of_nonneg h] using hr)
+  have hnorm : ‖r‖ < 1 := by simpa [Real.norm_eq_abs, abs_of_nonneg h] using hr
+  have geom := summable_geometric_of_norm_lt_one hnorm
   calc
     _ ≤ ∑' k : ℕ, mass*r^k := ha.tsum_le_tsum hbound (geom.mul_left mass)
-    _ = mass/(1-r) := by rw [tsum_mul_left,tsum_geometric_of_norm_lt_one];ring <;> simpa [Real.norm_eq_abs,abs_of_nonneg h] using hr
+    _ = mass/(1-r) := by rw [tsum_mul_left,tsum_geometric_of_norm_lt_one hnorm,div_eq_mul_inv]
 
 end FamilyCount

@@ -10,7 +10,7 @@
 Tavaré asked for a more manageable treatment of the total number of families in a sample when lines may start at a reference time or at a subsequent mutation. Published old/new partition laws determine its distribution. We give an implementation based on independent marks on a stopped pure-death chain, a rational total-variation error certificate, and an exact Wasserstein distance from the limiting Ewens count law, including its leading long-time coefficient.
 \end{abstract}
 \section{The sample families}
-In Griffiths' definition a mutation starts a new line, and each distinct surviving ancestor at the reference time counts as a separate founder \cite[Section 5]{g80}. Founders may have the same observed state. Tavaré contrasted the total count with the count of original lines \cite[Section 10]{t84}. Watterson derived the joint distribution of family partitions with old and new roots \cite{w84}; Griffiths \cite[eq.~(2.29) and the following discussion]{g06} revisits the sample law. These distributions give a literature answer by summing the numbers of occupied old and new families. We seek a direct calculation of that count and its approach to equilibrium.
+In Griffiths' definition a mutation starts a new line, and each distinct surviving ancestor at the reference time counts as a separate founder \cite[Section 5]{g80}. Founders may have the same observed state. Tavaré contrasted the total count with the count of original lines \cite[Section 10]{t84}. Watterson derived the joint distribution of family partitions with old and new roots \cite{w84}; Griffiths \cite[eq.~(2.29) and the following discussion]{g06} revisits the sample law. These distributions give a literature answer by summing the numbers of occupied old and new families. Griffiths already gives the total-count distribution and mean, together with the pair-identity formula \cite[Section~5]{g80}; these are prior results. We seek a direct calculation of that count and its approach to equilibrium.
 
 Consider the neutral constant-size Kingman coalescent of $n\ge1$ sample labels with scaled mutation rate $\theta\ge0$. In a backward exploration two active blocks merge at pair rate one; a block hit by its first mutation freezes at rate $\theta/2$. At horizon $t$, frozen and still-active blocks each contribute one family. Once a single active block remains, its subsequent freezing changes its designation but preserves the total partition. Stop the chain then. Let $B(t)$ be the number of active blocks in this stopped chain, and $K_n(t)$ the total number of families. For $j\ge2$ set
 \[
@@ -65,6 +65,27 @@ For $n=1$ return the singleton law. Otherwise uniformize the stopped chain at ra
 Set $\mu=\Lambda t$, $w_m=\mu^m/m!$, $Z_R=\sum_{m=0}^R w_m$. If $R+2>\mu$, the omitted unnormalized mass is at most $T_R=w_{R+1}/(1-\mu/(R+2))$ by comparison with a geometric tail. The exact count law is a mixture of the normalized truncated law (tick count at most $R$) and the omitted law. Their mixture remainder is at most $T_R/(Z_R+T_R)$. The same bound applies after the random marking kernel by using identical marks when the clock counts agree. This bound tends to zero; increase $R$ until it is below tolerance. Only rational arithmetic is needed. Each pure-death vector update costs $O(n)$. Descending through $b$, multiply the previous conditional mark polynomial by the next linear factor and add its shifted coefficients with weight $a_b(t)$. These operations cost $O(n^2)$ together. Keeping only the current active vectors, polynomial, and output takes $O(n)$ storage. The bounds count arithmetic operations, not bits of the intermediate rationals.
 \end{proof}
 The implementation compares its factorization with a separate Markov chain on labelled active and frozen partitions. It also checks identity probabilities and the Wasserstein formula against full discrete cumulative distributions. The horizon counts common descent without intervening mutation. Inferring identity from matching recurrent allele states requires an observation model.
+\section*{Verification and formal scope}
+All twelve original targets pass the pinned Lean 4.37.0-rc1 build and
+exact-target axiom checks, and Comparator using NanoDa and Lean's default
+kernel. The enforcing full audit checks 57 library/Solution declarations,
+including private and generated helpers, with only the standard logical
+axioms. All thirteen original theorem/lemma signatures and all definitions
+are preserved; one whitespace correction prevents accidental parsing of
+the mass nonnegativity hypothesis as an unrelated Mathlib notation.
+
+The formal core proves finite mark-polynomial and coupling identities,
+rate factorization, the telescoped coefficient and two truncation
+inequalities. The concrete continuous-time process, exponential race and
+thinning arguments, restriction to specified labels, W1-law instantiation,
+waiting-time limit, and evaluator refinement/complexity are manuscript
+arguments with the stated probability inputs. The original distribution
+question has a published old/new partition answer. The new distance,
+coefficient and certified evaluation remain claimed contributions.
+The independent exact checker passes 128 labelled-partition comparisons
+and 18 truncation refinements. Neither human peer review nor external
+registry acceptance is represented.
+
 \begin{thebibliography}{9}
 \bibitem{g80} R. C. Griffiths. Lines of descent in the diffusion approximation of neutral Wright--Fisher models. \emph{Theor. Popul. Biol.} 17 (1980), 37--50. \href{https://doi.org/10.1016/0040-5809(80)90013-1}{Section 5}.
 \bibitem{t84} S. Tavaré. Line-of-descent and genealogical processes, and their applications in population genetics models. \emph{Theor. Popul. Biol.} 26 (1984), 119--164. \href{https://doi.org/10.1016/0040-5809(84)90027-3}{Original question}.

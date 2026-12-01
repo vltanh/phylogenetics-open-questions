@@ -11,4 +11,14 @@ python3 checks/verify.py
 
 The independent check on labelled active and frozen partitions compared 128 distributions, identity probabilities and Wasserstein distances. A second series checked 18 refinements of the truncation tolerance. [Reference evaluator](checks/family_counts.py) · [Independent check](checks/verify.py)
 
-**Lean status is draft, uncompiled.** Twelve benchmark declarations cover the conditional rank polynomial, no-freeze probability, optimality of the monotone coupling, finite mixture identity, telescoped coefficient, and two truncation inequalities. The paper supplies the continuous-time waiting-time argument and invokes standard exponential race, thinning and convergence results. [Lean draft](lean/FamilyCount/Laws.lean) · [Comparator](lean/palomar/FamilyCount/comparator.json) · [Palomar metadata](lean/palomar/FamilyCount/formalization.yaml)
+**All twelve original targets pass** the pinned Lean 4.37.0-rc1 build, exact-target axiom audit and Comparator using NanoDa and Lean default kernels. The enforcing whole-library audit checks 57 declarations, including private/generated helpers, with only `propext`, `Quot.sound` and `Classical.choice`. The thirteen original public/private theorem/lemma signatures and all definitions are preserved; one lexical whitespace correction is documented in the [verification report](docs/VERIFICATION.md). The targets cover the conditional rank polynomial, no-freeze probability, optimality of the monotone coupling, finite mixture identity, telescoped coefficient, and two truncation inequalities. The paper supplies the continuous-time waiting-time argument and invokes standard exponential race, thinning and convergence results. [Formal proofs](lean/FamilyCount/Laws.lean) · [Comparator](lean/palomar/FamilyCount/comparator.json) · [Palomar metadata](lean/palomar/FamilyCount/formalization.yaml)
+
+
+The published distribution answers the original further-work question and
+is credited as **Literature/Solved**. The exact Wasserstein distance,
+leading coefficient and certified evaluator remain our **Claimed**
+extension. Formal checking does not change that unpublished status.
+The continuous-time process construction, stochastic limit and evaluator
+refinement/complexity are manuscript arguments beyond the finite Lean
+core. [Verification and source scope](docs/VERIFICATION.md) ·
+[Standalone reproduction](SUBMISSION.md).
