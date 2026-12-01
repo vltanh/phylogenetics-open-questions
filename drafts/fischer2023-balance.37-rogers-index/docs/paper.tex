@@ -1,0 +1,77 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}\newcommand{\Var}{\operatorname{Var}}
+\title{Exact coefficient formulas and limit laws for Rogers' index}
+\author{Research draft}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Rogers' index counts unequal-size forks in a binary tree. We express its finite mean and variance under Yule and uniform sampling by a constant number of power-series products. This gives all sizes through $N$ at the cost of polynomial multiplication. The limiting fractions of unequal forks are respectively $2-2\log 2$ and $2-4/\pi$, each with positive Gaussian fluctuations.
+\end{abstract}
+\section{Counting equal splits}
+In a rooted binary tree of $n$ leaves, write $B$ for the number of forks with equal daughter leaf counts and $J=n-1-B$ for Rogers' index. The stairs1 statistic is $J/(n-1)$ for $n\ge2$, and is zero at $n=1$. Equal leaf counts suffice even when the two daughters have different shapes. Fischer et al.\ \cite[pp.~225--227, 314--315]{survey} ask for the mean and variance of each statistic under Yule and uniform sampling of distinctly labelled trees (PDA). Rogers \cite[pp.~99--100]{ro} describes moment and distribution recursions for both laws and reports numerical comparisons for the alternative normalization $J/(n-2)$. Bauman and Rosenberg \cite[Sec.~6, App.~A.17 and A.28]{br} give a harmonic-number Yule mean and the Yule variance via daughter-count covariances. Generic split-toll moment recursions also apply \cite{general}. The following coefficient formulas avoid recursive moment evaluations and determine all finite sizes for both models.
+
+Let $c_i=C_{i-1}=\binom{2i-2}{i-1}/i$ for $i\ge1$. Write $[z^k]$ for coefficient extraction. All integrals below have zero constant term. For PDA define
+\begin{align}
+ L&=(1-4z)^{-1/2},\qquad D=\sum_{i\ge1} c_i^2 z^{2i},\nonumber\\
+ G_U&=LD,\qquad H_U=L\Bigl(2G_U^2+4\sum_{i\ge1}c_i[z^i]G_U\,z^{2i}\Bigr).\label{pu}
+\end{align}
+For Yule define
+\begin{align}
+ G_Y&=\frac{-z+2\log(1+z)}{(1-z)^2},\nonumber\\
+ H_Y&=\frac{1}{(1-z)^2}\int_0^z(1-t)^2\bigl(2G_Y(t)^2+4G_Y(t^2)\bigr)\,dt.\label{py}
+\end{align}
+\begin{theorem}\label{mom}
+For $n\ge1$ put $(g,h)=([z^n]G_U,[z^n]H_U)/c_n$ under PDA and $(g,h)=([z^{n-1}]G_Y,[z^{n-1}]H_Y)$ under Yule, dividing both components in the first case. Then
+\[
+ \E J=n-1-g,\qquad \Var J=h+g-g^2.
+\]
+The stairs1 mean and variance are these quantities divided by $n-1$ and $(n-1)^2$ for $n\ge2$. All four moment tables through size $N$ cost $O(M(N)+N)$ rational operations, where $M(N)$ is the cost of multiplying two degree-$N$ polynomials over the rationals.
+\end{theorem}
+\begin{proof}
+Under PDA, orient forks at random, obtaining uniform plane full binary trees. Give each tree weight $z^n u^B$ and sum to form $T$. If $P_i(u)=[z^i]T$ then
+\[
+ T=z+T^2+(u-1)\sum_{i\ge1}P_i(u)^2z^{2i}.
+\]
+An ordered pair is counted in $T^2$ and receives one extra factor $u$ precisely at equal sizes. At $u=1$ this is the Catalan series with coefficients $c_i$ and $(1-2T)^{-1}=L$. Differentiating once and twice in $u$ gives \eqref{pu}: the derivative of the diagonal contributes $4c_i[z^i]G_U$ to the second derivative. Division by $c_n$ gives the first and second factorial moments of $B$.
+
+Under Yule the ordered split is uniform on $i=1,\ldots,n-1$, with independent daughters. Write $P_i(u)=\E u^{B_i}$, $Y=\sum_{i\ge1}P_i(u)z^{i-1}$. Multiplying the branching recursion by $n-1$ gives
+\[
+ Y'=Y^2+(u-1)\sum_{i\ge1}P_i(u)^2z^{2i-2},\quad Y(0,u)=1,
+\]
+where the prime differentiates in $z$. At $u=1$, $Y=(1-z)^{-1}$. The first derivative in $u$ solves $G_Y'=2G_Y/(1-z)+1/(1-z^2)$ with zero constant. The second solves $H_Y'=2H_Y/(1-z)+2G_Y^2+4G_Y(z^2)$ with zero constant. The integrating factor $(1-z)^2$ gives \eqref{py}. Finally $\Var J=\Var B$. Catalans, central binomials, logarithm coefficients, integration, substitution $z\mapsto z^2$ and pointwise products cost $O(N)$; only a constant number of polynomial multiplications remains. These are arithmetic-operation counts. The included exact implementation uses Karatsuba multiplication.
+\end{proof}
+
+\section{Linear means and variances}
+Put $a_Y=2-2\log 2$ and $a_U=2-4/\pi$.
+\begin{theorem}\label{lim}
+For either model $M$ there is $v_M>0$ with
+\[
+ \E J_n=n a_M+o(\sqrt n),\qquad
+ \Var J_n/n\to v_M,\qquad (J_n-na_M)/\sqrt n\ \xrightarrow{d}\ N(0,v_M).
+\]
+For $n\ge4$, $\Var J_n/n\ge4/45$ under Yule and $\Var J_n/n\ge1/20$ under PDA. In particular the variances of stairs1 are asymptotic to $v_M/n$ and its corresponding centered Gaussian limits have scale $\sqrt n$. Thresholding stairs1 at $2/3$ distinguishes the laws with error $O(1/n)$ under each.
+\end{theorem}
+\begin{proof}
+On a four-leaf clade $J$ takes 0 or 2 with probabilities $q$ and $1-q$, where $q=1/3$ for Yule and $1/5$ for PDA. The clade-sum variance identity \cite[Thms.~1--2]{general} retains $4q(1-q)$ times the expected number of four-leaf clades. Its lower bounds are $n/10$ and $5n/64$ respectively, giving the asserted finite inequalities.
+
+The random binary search tree on $n-1$ keys has the Yule split at each node when external leaves are reinstated. The bounded equal-size indicator toll satisfies Holmgren--Janson \cite[Cor.~1.15]{hj}, giving the variance equivalent and Gaussian limit for $B$. The coefficient of $G_Y$ is $(n)(-1+2\log2)+O(1)$: convolving the numerator with $(1-z)^{-2}$ gives $n$ times its sum of coefficients through $n-1$, minus their first weighted sum. The alternating-series tail is $O(1/n)$ and its partial first weighted sums are bounded. Reflecting $B$ to $J$ gives $a_Y$ and preserves the variance and centered normal law.
+
+For PDA take the critical Galton--Watson law with mass $1/2$ each on offspring 0 and 2, conditioned on $2n-1$ vertices. All plane trees of that order are equally probable. Put $f=1$ on equal-size forks and zero elsewhere. At order $2s-1$ its second moment vanishes for odd $s$ and, for even $s\ge2$, equals $c_{s/2}^2/c_s=O(s^{-3/2})$ by Stirling's bounds. Thus $\E f(T_m)^2\to0$ and $\sum_m(\E f(T_m)^2)^{1/2}/m<\infty$ over admissible orders. Janson \cite[Thm.~1.5]{ja} gives the variance equivalent and normal limit for $B$, centered at $(2n-1)\E f(T)$ up to $o(\sqrt n)$, with $T$ unconditioned. The variance constant is twice the value in his Eq.~(1.17). The finite inequalities above guarantee nondegeneracy.
+
+Conditional on a fork of $T$, its two daughters have independent internal-node counts with probabilities $p_a=C_a/(2\cdot4^a)$ for $a\ge0$. Consequently $2\E f(T)=\sum_{a\ge0}p_a^2$. Write $d_a=C_a/4^a$. The beta integral gives $d_a=(2/\pi)\int_0^1x^{a-1/2}(1-x)^{1/2}dx$. Multiply by $d_a$ and sum using $\sum d_a x^a=2/(1+\sqrt{1-x})$. Substitution $x=\sin^2\theta$ yields
+\[
+ \sum_{a\ge0}d_a^2=\frac8\pi\int_0^{\pi/2}\frac{\cos^2\theta}{1+\cos\theta}d\theta
+ =\frac8\pi(2-\pi/2).
+\]
+Thus $1-2\E f(T)=2-4/\pi$. The inequalities $\log2>2/3$ (strict convexity of $1/x$) and $\pi>3$ put $a_Y<2/3<a_U$. The mean separation and variance equivalent give the final bound by Chebyshev's inequality.
+\end{proof}
+\begin{thebibliography}{9}
+\bibitem{survey} M.~Fischer et al., \href{https://doi.org/10.1007/978-3-031-39800-1_19}{Tree Balance Indices, Chapter 19} and \href{https://doi.org/10.1007/978-3-031-39800-1_23}{Section 23.8} (2023).
+\bibitem{ro} J.~S.~Rogers, \href{https://doi.org/10.1093/sysbio/45.1.99}{Central moments and probability distributions of three measures of phylogenetic tree imbalance}, Systematic Biology 45 (1996), 99--110.
+\bibitem{br} D.~J.~Bauman and N.~A.~Rosenberg, \href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape} (2026).
+\bibitem{general} \href{https://github.com/vltanh/phylogenetics-open-questions/pull/616}{Exact moments for symmetric split tolls}, companion research draft, Thms.~1--2.
+\bibitem{hj} C.~Holmgren and S.~Janson, \href{https://doi.org/10.1214/EJP.v20-3627}{Limit laws for functions of fringe trees for binary search trees and random recursive trees}, EJP (2015).
+\bibitem{ja} S.~Janson, \href{https://arxiv.org/abs/1312.1211}{Asymptotic normality of fringe subtrees and additive functionals in conditioned Galton--Watson trees} (2016).
+\end{thebibliography}\end{document}

@@ -1,0 +1,165 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\title{The phylogenetic \(\widehat s\)-shape statistic as a binary-search-tree functional}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The \(\widehat s\)-shape statistic on \(n\) phylogenetic leaves equals
+Fill's shape functional on \(n-1\) binary-search-tree keys. This
+identification supplies both model laws, including the uniform
+variance asymptotic \(8(1-\log2)n\log n\) in natural-log units.
+We give exact finite moment sums including the root. A comparison
+with a cherry-count test proves that the equal-prior test based on
+the shape statistic distinguishes Yule from uniform sampling with
+exponentially decreasing error.
+\end{abstract}
+
+\section{Which logarithm and which size?}
+Following Fischer et al.\ \cite[Ch.~9, pp.~89--91]{survey}, for a binary
+tree with \(n\) leaves define
+\(S(T)=\sum_{v\text{ internal}}\log(n_v-1)\), where \(n_v\) counts
+descendant leaves, including those below the root. The survey notes
+the convention of base two. We use natural logs; dividing by
+\(\log b\) gives the statistic in any base \(b>1\), and divides
+the variance by \((\log b)^2\).
+
+After orienting the two children of every fork independently and
+uniformly, remove the external leaves to obtain an ordered binary
+skeleton with \(m=n-1\) keys. A subtree with \(k\) descendant leaves
+has exactly \(k-1\) keys. Fill's shape functional \(X_m\)
+\cite{fill,fillkapur} has toll \(\log m\) at a nonempty skeleton
+root. Hence \(S_n=X_{n-1}\) pointwise. Under uniform labelled
+sampling (PDA), each plane shape has the same number of labellings and
+each labelled unoriented tree has the same number of orientations,
+so the skeleton is uniform on the \(C_m\) Catalan shapes, with
+\(C_j=\binom{2j}j/(j+1)\). Under Yule the oriented ranked
+history law gives a uniform left subtree size among \(0,\ldots,m-1\)
+keys and independent subtrees given their sizes, exactly the
+random-permutation binary search tree law.
+
+Cleary, Fischer and St.~John \cite[Sec.~2]{cleary} distinguish
+two phylogenetic statistics using the tolls \(\log(n_v-1)\)
+and \(\log n_v\), the latter called their \(Q\)-shape statistic.
+The internal-key count above explains which statistic receives
+Fill's moment theorem. Their exchangeable clade sum (Proposition 10
+in the journal article) runs to \(n-1\); counting all the vertices
+of the stated statistic requires adding the deterministic root
+\(\log(n-1)\). Bauman--Rosenberg \cite[Sec.~6.1]{br} point this
+out for Yule. The same correction applies to PDA.
+
+\section{The published solution}
+For \(2\le k\le n\), write \(A(n,k)\) for the expected number of
+\(k\)-leaf clades, and \(p_k(i)\) for the left daughter probability
+at \(1\le i<k\). Under Yule use
+\(A_Y(n,n)=1\), \(A_Y(n,k)=2n/[k(k+1)]\) for \(k<n\), and
+\(p_k^Y(i)=1/(k-1)\). For PDA use
+\[
+ A_U(n,k)=\binom nk\frac{\phi(k)\phi(n-k+1)}{\phi(n)},
+ \quad \phi(k)=(2k-3)!!,\ \phi(1)=1,\qquad
+ p^U_k(i)=C_{i-1}C_{k-i-1}/C_{k-1}.
+\]
+These clade expectations follow from Zhu, Than and Wu
+\cite[Cor.~1; Thms.~1,3]{zhu}. Put \(\mu_1=0\) and
+\begin{align*}
+ \mu_n&=\sum_{k=2}^n A(n,k)\log(k-1),\\
+ v_n&=\sum_{k=2}^n A(n,k)\sum_{i=1}^{k-1}p_k(i)
+ (\mu_i+\mu_{k-i}+\log(k-1)-\mu_k)^2 .
+\end{align*}
+Then \(\E S_n=\mu_n\) and \(\Var S_n=v_n\), including at \(n=1\).
+Indeed the root split gives two independent subtrees conditional on
+size. Total variance is the expected sum of daughter variances plus
+the conditional-mean variance in the inner sum. Unfolding this
+recursion counts every clade once. This is the size-toll case of the
+published binary moment recurrence \cite[Lemma~1.31]{martinez};
+the two clade-sum forms are also proved for general split tolls in
+\cite{companion}. Both tables through \(N\) take \(O(N^2)\)
+arithmetic operations using the displayed clade formulas or the
+root-split recursions.
+
+For PDA put \(m=n-1\) and \(c=\sum_{j\ge1}C_j4^{-j}\log j\).
+Fill and Kapur \cite[Sec.~4, (4.2), (4.6), Thm.~4.2]{fillkapur}
+give
+\[
+ \E S_n=cn-2\sqrt{\pi m}+O(1),\qquad
+ \Var S_n=8(1-\log2)m\log m+O(m).
+\]
+Their centered, variance-standardized statistic converges in law to
+the standard normal. Fill \cite{fill} proves asymptotic normality
+also under random permutation sampling. Both laws and their height
+and leaf conventions follow here from the pointwise correspondence.
+
+\section{An exponential error bound}
+With equal prior probabilities for the models, choose Yule if
+\(S(T)\le\log C_{n-1}\), and choose PDA otherwise.
+The likelihood interpretation of this statistic is classical
+\cite{fill,cleary}. For completeness, write \(Q(T)\) for the
+probability of an individual plane shape under Yule. The root-split
+product gives \(Q(T)=\prod_v(n_v-1)^{-1}=e^{-S(T)}\), while its
+PDA probability equals \(1/C_{n-1}\). Thus the rule is optimal
+for equal priors. The same likelihood ratio holds after forgetting
+the orientation, since it is constant on all representatives of an
+unordered shape.
+\begin{theorem}
+There are constants \(A,c_0>0\) independent of \(n\) such that
+each of the two error probabilities of this \(S\)-only rule is at
+most \(Ae^{-c_0 n}\).
+\end{theorem}
+\begin{proof}
+Compare with the rule that chooses Yule when the cherry count \(J_n\)
+is at least \(7n/24\). Under Yule a new cherry appears precisely
+when the leaf selected to split was outside all current cherries.
+Hence for \(X_m=J_m-m/3\),
+\[
+ X_{m+1}=(1-2/m)X_m+\epsilon_{m+1},\qquad
+ \E(\epsilon_{m+1}\mid T_m)=0,\quad |\epsilon_{m+1}|\le1.
+\]
+For \(n\ge3\), \(X_3=0\), and \(X_n\) is a sum of these martingale
+differences with deterministic weights in \([0,1]\). Azuma's
+inequality bounds the lower-tail error by \(e^{-n/1152}\).
+
+In a plane skeleton with \(j\) cherries, the cherries are childless
+keys, there are \(j-1\) keys with two children and \(n-2j\)
+keys with one child. Suppressing the latter gives a full binary
+skeleton with \(j\) leaves. Inserting unary chains in its
+\(2j-1\) available positions (edges and the stem) and choosing the
+side of each unary child gives exactly
+\[
+ C_{j-1}\binom{n-2}{2j-2}2^{n-2j}
+\]
+such plane skeletons. Since \(C_{j-1}\le4^{j-1}\) and
+\(C_{n-1}\asymp4^{n-1}n^{-3/2}\), the PDA upper-tail probability
+is bounded by a constant times \(n^{3/2}\) times the corresponding
+upper tail of \(\mathrm{Bin}(n-2,1/2)\) at \(2j-2\ge7n/12-2\).
+For sufficiently large \(n\) this threshold exceeds the binomial
+mean by at least \(n/24\), giving \(e^{-\Omega(n)}\) by Hoeffding's
+inequality. Both cherry-test errors are exponentially small. The
+sum of the corresponding likelihood-test errors is no larger, by
+equal-prior optimality. Changing the constants covers the finitely
+many small sizes.
+\end{proof}
+\paragraph{Exact checks.}
+Through eleven leaves, exhaustive enumeration verified both likelihood
+weights, the cherry counting formula, and all linear and quadratic
+coefficients when \(\log(k)\) is represented in the formal symbols
+\(\log p\) at primes \(p\). The cherry sum normalizes to the Catalan
+number through 256 leaves.
+\begin{thebibliography}{9}
+\bibitem{survey} M.~Fischer et al., \emph{Tree Balance Indices}
+(2023), \href{https://doi.org/10.1007/978-3-031-39800-1_9}{Ch.~9}.
+\bibitem{fill} J.~A.~Fill, \href{https://onlinelibrary.wiley.com/doi/abs/10.1002/\%28SICI\%291098-2418\%28199601\%298\%3A1\%3C1\%3A\%3AAID-RSA1\%3E3.0.CO\%3B2-1}{On the distribution of binary search trees under the random permutation model}, RSA (1996).
+\bibitem{fillkapur} J.~A.~Fill and N.~Kapur, \href{https://doi.org/10.1016/j.tcs.2004.05.010}{Limiting distributions for additive functionals on Catalan trees}, TCS (2004).
+\bibitem{cleary} S.~Cleary, M.~Fischer and K.~St.~John,
+\href{https://doi.org/10.1007/s11538-025-01522-1}{The GFB tree and tree imbalance indices} (2025).
+\bibitem{br} D.~J.~Bauman and N.~A.~Rosenberg,
+\href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape} (2026).
+\bibitem{zhu} S.~Zhu, C.~Than and T.~Wu, \href{https://arxiv.org/abs/1407.3880}{Clades and clans: a comparison study of two evolutionary models} (2015).
+\bibitem{martinez} T.~Martínez Coronado, \href{https://portalinvestigacio.uib.es/documentos/618a15fb284ce15c8f46422f}{New results on old and new balance indices}, thesis (2020).
+\bibitem{companion} T.-A.~Vu-Le, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/616}{Finite Colless-like moments and a uniform variance bound}, companion draft (2026).
+\end{thebibliography}
+\end{document}

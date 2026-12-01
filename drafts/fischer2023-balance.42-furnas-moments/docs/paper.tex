@@ -1,0 +1,92 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.9in]{geometry}\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}\newcommand{\E}{\mathbb E}\newcommand{\Var}{\operatorname{Var}}
+\title{Furnas ranks under Yule and uniform sampling}\author{Research draft}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+The finite moments of a Furnas rank require rank distributions only up to half the target leaf count. Under Yule sampling the fractional rank approaches one, with mean deficit of order $n^{-1/2}$ and variance of order $(\log n)/n$; we give both leading constants and the scaled deficit distribution. Under uniform sampling of labelled trees the fractional rank instead approaches a continuous singular law of full support. Its mean and variance have convergent series representations.
+\end{abstract}
+\section{Exact finite moments}
+Let $W_n$ count unordered, unlabelled rooted full binary trees with $n$ leaves. Furnas \cite{fu} orders the two daughters first by leaf number and then by their within-size ranks. Tree pairs are ordered lexicographically, smaller daughter first. $R_n$ is the resulting one-based rank in $[1,W_n]$; $X_n=R_n/W_n$. Fischer et al.\ \cite[pp.~249--251]{survey} ask for the mean and variance of $R_n$ under Yule and uniform (PDA) sampling of distinctly labelled trees. The separate equal-topology model has uniform ranks \cite{models}. Yule and PDA put unequal probabilities on these ranks. Results for the Colijn--Plazzotta rank, which interleaves different leaf counts, concern a different order \cite{cp}.
+
+Let $i\le j=n-i$ be daughter sizes. The block begins after $C_{n,i}=\sum_{k<i}W_kW_{n-k}$ preceding ranks. Its length is $W_i W_j$ for $i<j$ and $W_i(W_i+1)/2$ for $i=j$, giving $W_n$ by summing block lengths starting with $W_1=1$. Let $A,B$ be independent daughter ranks under their respective size laws. By Furnas' rule \cite[Thm.~22.2]{survey}, within an unequal block
+\[
+ R_n=C_{n,i}+(A-1)W_j+B.
+\]
+Within an equal block, put $a=\min(A,B),\ b=\max(A,B)$ and $h(a)=C_{n,i}+(a-1)W_i-a(a-1)/2$. Then $R_n=h(a)+b$. In a random orientation the probability of ordered sizes $(i,j)$ is $1/(n-1)$ under Yule, or $\operatorname{Cat}_{i-1}\operatorname{Cat}_{j-1}/\operatorname{Cat}_{n-1}$ under PDA, where $\operatorname{Cat}_k=\binom{2k}{k}/(k+1)$. Denote its product with $2-\mathbf1_{i=j}$ by $s_{n,i}$, the unoriented split probability.
+
+\begin{theorem}\label{fin}
+All means and variances through $N$ are obtained using $O(N^2+W_{\max(1,\lfloor N/2\rfloor)})$ exact arithmetic operations and storage of that order. For each $k=1,2$, sum the following conditional $k$th raw moments with weights $s_{n,i}$. For $i<j$ take the $k$th moment of $C_{n,i}-W_j+W_j A+B$ by independence. For $i=j$, with $p_a=\Pr(R_i=a)$, use
+\[
+ \sum_{a=1}^{W_i}\!p_a^2(h(a)+a)^k+
+ 2\sum_{a=1}^{W_i}\!p_a\sum_{d=0}^k\binom kd h(a)^{k-d}
+    \sum_{b>a} b^dp_b.
+\]
+Subtract the square of the first moment from the second to get the variance. Both raw moments of the singleton are one.
+\end{theorem}
+\begin{proof}
+The formulas follow from the rank rule by separating $a=b$ from $a<b$. For the last block the three suffix sums for $d=0,1,2$ are maintained in one backward scan. For other blocks previous moment pairs suffice. Precompute each size-$i$ rank mass table for $i\le N/2$ by listing each permissible pair of child ranks once in lexicographic order, assigning it the split probability times the two daughter probabilities; double unequal daughter ranks only in the equal-size block. This uses $O(W_i+i)$ operations per table. Costs of the backward scans are of the same order, once per $i$. Prefix offsets and the other split contributions take $O(N^2)$ in total. The estimate $W_i\sim c\rho^{-i}i^{-3/2}$ below implies $\sum_{i\le m}W_i=O(W_m)$. The cost counts field operations, with no assumption of bounded integer bit size. The executable version stores integer history weights in the smaller rank tables.
+\end{proof}
+
+\section{Yule fractional ranks}
+Broutin--Flajolet \cite[Lemma~1, Eqs.~(1)--(3)]{bf} record the classical enumeration
+\[
+ W(z)=\sum_{i\ge1}W_i z^i=z+\tfrac12(W(z)^2+W(z^2)),\quad
+ W(\rho)=1,\quad W_n=c\rho^{-n}n^{-3/2}(1+O(1/n)),\quad c>0.
+\]
+Here $2\rho+W(\rho^2)=1$, so $0<\rho<1/2$, and $c=\sqrt{2\rho+2\rho^2W'(\rho^2)}/(2\sqrt\pi)$.
+\begin{theorem}\label{yule}
+Under Yule sampling, $D_n=1-X_n$ satisfies
+\[
+ \Pr(\sqrt n D_n\le x)\to\begin{cases}x/\sqrt{x^2+16c^2},&x\ge0,\\0,&x<0,\end{cases}
+ \quad \E D_n\sim4c/\sqrt n,\quad \Var X_n\sim8c^2(\log n)/n.
+\]
+Consequently $\E R_n=W_n(1-4c/\sqrt n+o(n^{-1/2}))$ and $\Var R_n\sim8c^2 W_n^2(\log n)/n$.
+\end{theorem}
+\begin{proof}
+Write $u_{n,j}$ for the length of block $j$ divided by $W_n$. Given smaller size $i$, $D_n$ is between $\sum_{j>i}u_{n,j}$ and $\sum_{j\ge i}u_{n,j}$. For $j<n/2$ the enumeration gives, uniformly,
+\[
+ u_{n,j}=c j^{-3/2}(1-j/n)^{-3/2}(1+O(1/j)).
+\]
+The middle block, if present, is $O(n^{-3/2})$. Thus $D_n\le C i^{-1/2}$. For $i/n\to x\in(0,1/2)$, either tail bound is a Riemann sum giving
+\[
+ \sqrt n D_n\to c\int_x^{1/2}[t(1-t)]^{-3/2}\,dt
+ =2c(1-2x)/\sqrt{x(1-x)}.
+\]
+Under Yule $i/n$ tends to uniform on $(0,1/2)$ with density two: the discrete masses are $2/(n-1)$ off the middle. The preceding limits are uniform away from the endpoints, proving weak convergence to $4cV/\sqrt{1-V^2}$ with $V$ uniform on $(0,1)$. This gives the stated CDF. For $i\le\epsilon n$ the scaled mean contribution is at most $(2C\sqrt n/(n-1))\sum_{i\le\epsilon n} i^{-1/2}=O(\sqrt\epsilon)$, so means converge to $4c\int_0^1 v/\sqrt{1-v^2}\,dv=4c$.
+
+For second moments, $(1-j/n)^{-3/2}=1+O(j/n)$ uniformly for $j\le n/2$. Summing the errors $O(j^{-5/2}+j^{-1/2}/n)$ and bounding the omitted infinite tail gives
+\[
+ D_n=2ci^{-1/2}+O(i^{-3/2}+n^{-1/2}),
+\]
+uniformly throughout the observed block. After squaring and summing over the possible $i$, the error terms before division by $n-1$ are bounded by a constant, as $\sum i^{-2}=O(1)$ and $n^{-1/2}\sum_{i\le n/2} i^{-1/2}=O(1)$. Thus $\E D_n^2=8c^2(\log n)/n+O(1/n)$; $(\E D_n)^2=O(1/n)$.
+\end{proof}
+
+\section{Uniform labelled trees}
+Let $I\ge1$ have mass $q_i=2\operatorname{Cat}_{i-1}4^{-i}$, and conditionally let $K$ have the PDA rank law at size $i$. Set
+\[
+ L_i=\sum_{j<i}W_j\rho^j,\qquad U=L_I+\rho^I(K-1),\qquad V=\rho^I .
+\]
+\begin{theorem}\label{pda}
+Under PDA, $X_n$ converges weakly and in every positive moment to the law of the convergent series $X=U_1+V_1U_2+V_1V_2U_3+\cdots$ for iid copies $(U_j,V_j)$. The law has full support on $[0,1]$, has no atoms and is singular with respect to Lebesgue measure. With
+\[
+ \mu=\frac{\E U}{1-\E V},\qquad s^2=\frac{\Var(U+V\mu)}{1-\E V^2}>0,
+\]
+we have $\E R_n\sim\mu W_n$ and $\Var R_n\sim s^2 W_n^2$.
+\end{theorem}
+\begin{proof}
+The limiting mass of each fixed smaller daughter size $i$ is $q_i$ by the Catalan split ratio. The Catalan generating function gives $\sum_i q_i=1$, hence these discrete laws are tight. For fixed $i$ and $n>2i$, conditional on $K=k$ the exact rank rule gives
+\[
+ X_n=C_{n,i}/W_n+(W_{n-i}/W_n)(k-1+X_{n-i}).
+\]
+The intercept and multiplier converge to $L_i+\rho^i(k-1)$ and $\rho^i$. The limiting maps $x\mapsto U+Vx$ send $[0,1]$ into itself and contract by at most $\rho$. Their nested random intervals give the stated series and its unique fixed law. To prove convergence, take the limsup $d$ of the order-one Wasserstein distance between $X_n$ and this fixed law. Couple the discrete first choices on $i\le m$, including $K$ there, with vanishing mismatch probability for fixed $m$. In each such case couple the remaining laws optimally; their limsup transportation cost is at most $\rho d$, and the finite affine coefficient errors vanish. The limsup cost of the other cases is at most $2\sum_{i>m}q_i$, since the interval diameter is one. Sending $m\to\infty$ yields $d\le\rho d$. Bounded support gives convergence of all positive moments. Independence of the tail in $X=U+VX'$ now yields the moment identities.
+
+The intervals $[L_i+(k-1)\rho^i,L_i+k\rho^i]$, $1\le k\le W_i$, tile $[0,1)$ up to shared endpoints because $W(\rho)=1$. Every finite nested interval has positive probability and diameters shrink uniformly, giving full support. Each first-choice probability is at most $1/2$ (the masses $q_i$ decrease from $1/2$). A fixed point lies in at most two positive-length intervals at each depth, with any uncovered endpoint representing only a limit of adjacent intervals. Its mass is therefore at most $2^{1-m}$ at depth $m$, proving atomlessness and $s^2>0$. Ignoring the resulting countable endpoint set, a point has a unique sequence of choices. Under Lebesgue measure, these choices are iid with each symbol probability equal to its interval length. Under the PDA limit their probabilities are $q_i\Pr(R_i=k)$. The first symbol $(1,1)$ thus has limiting empirical frequency $\rho$ under Lebesgue and $1/2$ under the PDA law, by the strong law of large numbers. Since $\rho<1/2$, disjoint full-measure frequency sets prove singularity.
+\end{proof}
+\begin{thebibliography}{9}
+\bibitem{fu} G.~W.~Furnas, \href{https://doi.org/10.1007/BF01890123}{The generation of random, binary unordered trees}, J. Classification (1984).
+\bibitem{survey} M.~Fischer et al., \href{https://doi.org/10.1007/978-3-031-39800-1_22}{Tree Balance Indices, Chapter 22} (2023).
+\bibitem{models} S.~J.~Kersting, K.~Wicke, M.~Fischer, \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11867160/}{Tree balance in phylogenetic models}, Fig.~1 (2025).
+\bibitem{bf} N.~Broutin and P.~Flajolet, \href{https://algo.inria.fr/flajolet/Publications/BrFl08.pdf}{The height of random binary unlabelled trees} (2008), pp.~122--123.
+\bibitem{cp} L.~Devroye et al., \href{https://doi.org/10.1007/s11538-025-01538-7}{Tree Height and the Asymptotic Mean of the Colijn--Plazzotta Rank of Unlabeled Binary Rooted Trees} (2025).
+\end{thebibliography}\end{document}
