@@ -1,34 +1,128 @@
+import json
+import shutil
+import tempfile
 import unittest
+from pathlib import Path
+
+import format as formatter
 from index import build_index
-from model import fingerprint, derived_status
+from model import ROOT, Derived, fingerprint, independent, load
+from validate import problems
 
-class CatalogueTests(unittest.TestCase):
-    def test_resolution_and_extension(self):
-        d={"questions":{"q":{"id":"q","statement":"Question","status":"open","status_basis":{"type":"derived","note":"test"}}},"answers":{"a":{"id":"a","status":"established"},"b":{"id":"b","status":"claimed"}},"relationships":{"r":{"id":"r","question_id":"q","answer_id":"a","type":"resolution"},"s":{"id":"s","question_id":"q","answer_id":"b","type":"extension"}},"formalizations":{},"permissions":{"v":{"active":True}},"verifications":{}}
-        def assess(key,target,outcome):
-            d["verifications"][key]={"type":"answer_fidelity","target_id":target,"independent":True,"outcome":outcome,"verifier_id":"v","revision":{"target_sha256":fingerprint(d,"answer_fidelity",target)}}
-        assess("v1","s","passed"); self.assertEqual(derived_status(d,"q"),"open")
-        assess("v2","r","passed"); self.assertEqual(derived_status(d,"q"),"solved")
-        d["questions"]["q"]["status"]="solved"; self.assertEqual(derived_status(d,"q"),"solved")
-        assess("v3","r","substantive_discrepancy"); self.assertEqual(derived_status(d,"q"),"open")
-        d["permissions"]["v"]["active"]=False; self.assertEqual(derived_status(d,"q"),"open")
-        d["questions"]["q"]["statement"]="Changed"; self.assertEqual(derived_status(d,"q"),"open")
+CURATOR = [{"contributor": "m", "role": "curator"}]
+PAPERS = {"p2020": {"hub": "network"}, "q2021": {"hub": "network"}}
 
-    def test_index_links_each_target_type(self):
-        d = {
-            "questions": {"q": {"id": "q"}},
-            "answers": {"a": {"id": "a"}},
-            "relationships": {"rel": {"id": "rel", "question_id": "q", "answer_id": "a"}},
-            "formalizations": {
-                "stmt": {"id": "stmt", "target_type": "question", "target_id": "q"},
-                "proof": {"id": "proof", "target_type": "answer", "target_id": "a"},
-            },
-        }
-        indexed = build_index(d)
-        self.assertEqual(indexed["questions"]["q"]["formalization_ids"], ["stmt"])
-        self.assertEqual(indexed["answers"]["a"]["formalization_ids"], ["proof"])
-        self.assertEqual(indexed["questions"]["q"]["relationship_ids"], ["rel"])
-        self.assertEqual(indexed["answers"]["a"]["relationship_ids"], ["rel"])
-        self.assertNotIn("relationship_ids", d["questions"]["q"])
 
-if __name__=="__main__": unittest.main()
+def catalogue():
+    return {
+        "questions": {"p2020.1": {"id": "p2020.1", "source": {"paper": "p2020", "location": "p. 1", "part": "open_problem", "quote": "…"},
+                                  "statement": "Question", "kind": "theoretical", "related_questions": [], "credits": CURATOR}},
+        "answers": {
+            "d": {"id": "d", "title": "Draft", "statement": "Draft result", "publication": "draft", "standing": "current",
+                  "sources": [{"citation": {"title": "A preprint", "url": "https://arxiv.org/abs/2601.00001"}}], "credits": [{"contributor": "ai", "role": "author"}, {"contributor": "m", "role": "director"}],
+                  "attribution_note": "…", "dependencies": [], "references": [], "pull_requests": []},
+            "pub": {"id": "pub", "title": "Published", "statement": "Published result", "publication": "published", "standing": "current",
+                    "sources": [{"paper": "q2021", "location": "Theorem 2"}], "credits": CURATOR,
+                    "attribution_note": "…", "dependencies": [], "references": [], "pull_requests": []},
+        },
+        "relationships": {},
+        "formalizations": {},
+        "assessments": {},
+        "contributors": {"m": {"id": "m", "type": "human", "name": "Maintainer", "note": "…"},
+                         "ai": {"id": "ai", "type": "ai", "name": "Agent", "note": "…"},
+                         "r": {"id": "r", "type": "human", "name": "Reviewer", "note": "…"}},
+    }
+
+
+def link(d, answer, kind):
+    rid = f"p2020.1--{answer}"
+    d["relationships"][rid] = {"id": rid, "question_id": "p2020.1", "answer_id": answer, "type": kind, "scope": "…", "credits": [{"contributor": "m", "role": "claimant"}]}
+    return rid
+
+
+def check(d, rid, verifier, outcome):
+    key = f"a{len(d['assessments'])}"
+    d["assessments"][key] = {"id": key, "type": "answer_fidelity", "target_id": rid, "verifier_id": verifier,
+                             "revision": {"target_sha256": fingerprint(d, "answer_fidelity", rid), "source_commit": "0" * 40},
+                             "outcome": outcome, "date": "2026-12-01", "note": "…", "evidence": ["…"]}
+    return d["assessments"][key]
+
+
+class Status(unittest.TestCase):
+    def test_links_count_unless_rejected(self):
+        d = catalogue()
+        self.assertEqual(Derived(d).status("p2020.1"), "open")
+        partial = link(d, "d", "partial_answer")
+        self.assertEqual(Derived(d).status("p2020.1"), "partial")
+        link(d, "pub", "extension")
+        self.assertEqual(Derived(d).status("p2020.1"), "partial")
+        d["relationships"][partial]["type"] = "resolution"
+        self.assertEqual(Derived(d).status("p2020.1"), "claimed")
+        published = link(d, "pub", "resolution")
+        self.assertEqual(Derived(d).status("p2020.1"), "solved")
+        check(d, published, "r", "substantive_discrepancy")
+        self.assertEqual(Derived(d).status("p2020.1"), "claimed")
+        d["answers"]["d"]["standing"] = "withdrawn"
+        self.assertEqual(Derived(d).status("p2020.1"), "open")
+
+    def test_check_levels_and_independence(self):
+        d = catalogue()
+        rid = link(d, "d", "resolution")
+        self.assertEqual(Derived(d).check[rid], "unchecked")
+        self.assertFalse(independent(d, check(d, rid, "m", "passed")))
+        self.assertEqual(Derived(d).check[rid], "checked")
+        self.assertTrue(independent(d, check(d, rid, "r", "minor_discrepancy")))
+        self.assertEqual(Derived(d).check[rid], "independently_checked")
+
+    def test_display_text_leaves_checks_current(self):
+        d = catalogue()
+        rid = link(d, "d", "resolution")
+        check(d, rid, "r", "passed")
+        d["questions"]["p2020.1"]["known"] = "What is known now"
+        d["answers"]["d"]["credits"].append({"contributor": "r", "role": "curator"})
+        self.assertEqual(Derived(d).check[rid], "independently_checked")
+        d["questions"]["p2020.1"]["statement"] = "Changed"
+        self.assertEqual(Derived(d).check[rid], "unchecked")
+
+
+class Index(unittest.TestCase):
+    def test_papers_pose_and_answer(self):
+        d = catalogue()
+        link(d, "pub", "resolution")
+        index = build_index(d, Derived(d))
+        self.assertEqual(index["questions"]["p2020.1"]["status"], "solved")
+        self.assertEqual(index["papers"]["p2020"]["poses"], ["p2020.1"])
+        self.assertEqual(index["papers"]["q2021"]["answers"], [{"question": "p2020.1", "answer": "pub", "type": "resolution"}])
+
+
+class Validate(unittest.TestCase):
+    def test_references(self):
+        d = catalogue()
+        link(d, "d", "resolution")
+        d["answers"]["d"]["sources"] = [{"paper": "unlisted"}]
+        check(d, "p2020.1--d", "ai", "failed")
+        found = problems(d, PAPERS)
+        self.assertTrue(any("paper unlisted" in p for p in found))
+        self.assertTrue(any("does not fit answer_fidelity" in p for p in found))
+        self.assertFalse(problems(catalogue(), PAPERS))
+
+
+class Format(unittest.TestCase):
+    def test_one_record_per_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(ROOT / "schemas", root / "schemas")
+            d = catalogue()
+            rid = link(d, "d", "resolution")
+            for directory in ("questions", "answers", "relationships", "formalizations", "assessments", "contributors"):
+                (root / directory).mkdir()
+            (root / "answers" / "bundle.json").write_text(json.dumps(list(d["answers"].values())))
+            (root / "relationships" / "x.json").write_text(json.dumps({**d["relationships"][rid], "id": "x"}))
+            formatter.main(root)
+            self.assertEqual(sorted(p.name for p in (root / "answers").iterdir()), ["d.json", "pub.json"])
+            self.assertEqual([p.name for p in (root / "relationships").iterdir()], [f"{rid}.json"])
+            self.assertEqual(load(root)["answers"]["pub"], d["answers"]["pub"])
+
+
+if __name__ == "__main__":
+    unittest.main()

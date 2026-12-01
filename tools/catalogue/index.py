@@ -1,62 +1,92 @@
 #!/usr/bin/env python3
-"""Read-only catalogue statistics and cross-linked JSON index."""
+"""Statistics of the catalogue, and the index of its records with what the records imply.
+
+    python tools/catalogue/index.py                      statistics
+    python tools/catalogue/index.py --output index.json  the full index
+
+The index adds to each question its status and its links (relationship, answer, type, check level),
+to each paper the questions it poses and the questions it answers, and to each package the records
+that use it.
+"""
 import argparse
-from collections import Counter, defaultdict
 import json
+from collections import Counter, defaultdict
 from pathlib import Path
 
-from model import current, load
+from model import Derived, current, independent, load
 
 
-def summarize(data):
-    result = {
-        "counts": {key: len(rows) for key, rows in data.items()},
-        "question_status": Counter(q["status"] for q in data["questions"].values()),
-        "question_status_basis": Counter(q["status_basis"]["type"] for q in data["questions"].values()),
-        "answer_origin": Counter(a["origin"] for a in data["answers"].values()),
-        "answer_status": Counter(a["status"] for a in data["answers"].values()),
-        "relationships": Counter(r["type"] for r in data["relationships"].values()),
+def summarize(data, derived):
+    return {
+        "records": {key: len(rows) for key, rows in data.items()},
+        "question_status": Counter(derived.status(q) for q in data["questions"]),
+        "answers": Counter(f"{a['publication']} / {a['standing']}" for a in data["answers"].values()),
+        "relationships": Counter(f"{r['type']} / {derived.check[r['id']]}" for r in data["relationships"].values()),
         "formalization_targets": Counter(f["target_type"] for f in data["formalizations"].values()),
-        "assessments": Counter(),
+        "assessments": Counter(
+            " / ".join((a["type"], data["contributors"][a["verifier_id"]]["type"], a["outcome"],
+                        "current" if current(data, a) else "earlier revision"))
+            for a in data["assessments"].values()),
     }
-    for group in ("reviews", "verifications"):
-        for record in data[group].values():
-            verifier = record["verifier_id"]
-            state = "current" if current(data, record) and data["permissions"][verifier]["active"] else "historical"
-            key = " / ".join((record["type"], data["contributors"][verifier]["type"], record["outcome"], state))
-            result["assessments"][key] += 1
-    return result
 
 
-def build_index(data):
-    links = defaultdict(list)
-    for rel in data["relationships"].values():
-        links["question", rel["question_id"], "relationship_ids"].append(rel["id"])
-        links["answer", rel["answer_id"], "relationship_ids"].append(rel["id"])
+def build_index(data, derived):
+    formalized = defaultdict(list)
     for f in data["formalizations"].values():
-        links[f["target_type"], f["target_id"], "formalization_ids"].append(f["id"])
-    index = dict(data)
-    for key in ("question", "answer"):
-        collection = key + "s"
-        index[collection] = {
-            rid: {
-                **record,
-                **{field: sorted(links[key, rid, field]) for field in ("relationship_ids", "formalization_ids")},
-            }
-            for rid, record in data[collection].items()
-        }
-    return index
+        formalized[f["target_type"], f["target_id"]].append(f["id"])
+    answered = defaultdict(list)
+    for rel in data["relationships"].values():
+        answered[rel["answer_id"]].append(rel["id"])
+
+    questions = {}
+    for qid, q in data["questions"].items():
+        links = [{"relationship": r["id"], "answer": r["answer_id"], "type": r["type"], "check": derived.check[r["id"]],
+                  "counts": derived.counts(r)} for r in sorted(derived.links[qid], key=lambda r: r["id"])]
+        questions[qid] = {**q, "status": derived.status(qid), "links": links,
+                          "formalization_ids": sorted(formalized["question", qid])}
+    answers = {aid: {**a, "relationship_ids": sorted(answered[aid]), "formalization_ids": sorted(formalized["answer", aid])}
+               for aid, a in data["answers"].items()}
+    relationships = {rid: {**r, "check": derived.check[rid]} for rid, r in data["relationships"].items()}
+    assessments = {cid: {**c, "current": current(data, c), "independent": independent(data, c)}
+                   for cid, c in data["assessments"].items()}
+
+    papers = defaultdict(lambda: {"poses": [], "answers": []})
+    for qid, q in data["questions"].items():
+        if "paper" in q["source"]:
+            papers[q["source"]["paper"]]["poses"].append(qid)
+    for rel in data["relationships"].values():
+        for source in data["answers"][rel["answer_id"]]["sources"]:
+            if "paper" in source:
+                papers[source["paper"]]["answers"].append(
+                    {"question": rel["question_id"], "answer": rel["answer_id"], "type": rel["type"]})
+
+    packages = defaultdict(lambda: {"answers": [], "formalizations": [], "questions": set(), "pull_requests": set()})
+    for a in data["answers"].values():
+        if "package" in a:
+            entry = packages[a["package"]]
+            entry["answers"].append(a["id"])
+            entry["pull_requests"].update(a["pull_requests"])
+            entry["questions"].update(data["relationships"][r]["question_id"] for r in answered[a["id"]])
+    for f in data["formalizations"].values():
+        packages[f["package"]]["formalizations"].append(f["id"])
+
+    return {**data, "questions": questions, "answers": answers, "relationships": relationships,
+            "assessments": assessments,
+            "papers": {pid: papers[pid] for pid in sorted(papers)},
+            "packages": {path: {k: sorted(v) for k, v in packages[path].items()} for path in sorted(packages)}}
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, help="Write the full JSON index to this path")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--output", type=Path, help="write the full index to this path")
     args = parser.parse_args()
     data = load()
+    derived = Derived(data)
     if args.output is None:
-        print(json.dumps(summarize(data), indent=2, sort_keys=True))
+        print(json.dumps(summarize(data, derived), indent=2, sort_keys=True))
     else:
-        args.output.write_text(json.dumps(build_index(data), ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        text = json.dumps(build_index(data, derived), ensure_ascii=False, indent=2, sort_keys=True)
+        args.output.write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

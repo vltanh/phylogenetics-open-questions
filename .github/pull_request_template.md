@@ -1,12 +1,12 @@
 ## Contribution
 
-- Stable question and answer or formalization IDs
-- Source, exact claim and remaining scope
-- Published prior results and separate project contributions
-- Authors, contributor roles and AI assistance
+- Question, answer, relationship, formalization or assessment IDs
+- Source, exact claim and the scope of each relationship
+- Published results apart from the contributions of this pull request
+- Contributors and their roles, AI tools included
 
 ## Evidence
 
-- Immutable source and reproduction commands
-- Mathematical review, fidelity and Lean checks that ran
-- Validation output from `python tools/catalogue/validate.py`
+- Package or immutable source, and reproduction commands
+- The checks that ran: builds, axiom audits, reviews
+- Output of `python tools/catalogue/validate.py`

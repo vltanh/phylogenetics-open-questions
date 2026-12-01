@@ -4,8 +4,7 @@
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      "$ref": "#/$defs/id"
     },
     "target_type": {
       "enum": [
@@ -14,35 +13,16 @@
       ]
     },
     "target_id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      "$ref": "#/$defs/id"
     },
-    "contributors": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
-      },
-      "uniqueItems": true
-    },
-    "attribution_note": {
-      "type": "string",
-      "minLength": 1
-    },
-    "language": {
-      "enum": [
-        "Lean"
-      ]
-    },
-    "source": {
-      "type": "string",
-      "minLength": 1
+    "package": {
+      "$ref": "#/$defs/text"
     },
     "declarations": {
       "type": "array",
+      "uniqueItems": true,
       "items": {
-        "type": "string",
-        "minLength": 1
+        "$ref": "#/$defs/text"
       }
     },
     "toolchain": {
@@ -54,26 +34,62 @@
     "dependencies": {
       "type": "array",
       "items": {
-        "type": "string",
-        "minLength": 1
+        "$ref": "#/$defs/text"
       }
     },
-    "legacy": {
-      "type": "object",
-      "additionalProperties": true
+    "credits": {
+      "$ref": "#/$defs/credits"
+    },
+    "attribution_note": {
+      "$ref": "#/$defs/text"
     }
   },
   "required": [
     "id",
     "target_type",
     "target_id",
-    "contributors",
-    "attribution_note",
-    "language",
-    "source",
+    "package",
     "declarations",
     "toolchain",
-    "dependencies"
+    "dependencies",
+    "credits",
+    "attribution_note"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "credits": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contributor",
+          "role"
+        ],
+        "properties": {
+          "contributor": {
+            "$ref": "#/$defs/id"
+          },
+          "role": {
+            "enum": [
+              "author",
+              "director",
+              "formalizer",
+              "claimant",
+              "curator"
+            ]
+          }
+        }
+      }
+    }
+  }
 }
