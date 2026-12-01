@@ -19,9 +19,9 @@ theorem certification {Ω : Type*} [DecidableEq Ω] (n : ℕ) (t u : Tree)
     (Q : Finset Quartet) (hq : defines n t Q) (hu : good n u) (ne : clades u≠clades t)
     (w : Ω → ℝ) (hw : ∀ z,0≤w z) (accept : Finset Ω) (pass : Quartet → Finset Ω)
     (gate : ∀ q∈Q, accept⊆pass q) (α : ℝ)
-    (local : ∀ q∈Q, ¬displays u q → weight w (pass q)≤α) :
+    (level : ∀ q∈Q, ¬displays u q → weight w (pass q)≤α) :
     weight w accept≤α := by
-  exact ManyTaxa.certification n t u Q hq hu ne w hw accept pass gate α local
+  exact ManyTaxa.certification n t u Q hq hu ne w hw accept pass gate α level
 
 theorem integrate_training {S : Type*} [Fintype S] (w fail : S → ℝ) (α : ℝ)
     (hw : ∀ s,0≤w s) (sum1 : ∑ s,w s=1) (cond : ∀ s,fail s≤α) :

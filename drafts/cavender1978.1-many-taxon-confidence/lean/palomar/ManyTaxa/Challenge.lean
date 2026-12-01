@@ -68,7 +68,7 @@ theorem certification {Ω : Type*} [DecidableEq Ω] (n : ℕ) (t u : Tree)
     (Q : Finset Quartet) (hq : defines n t Q) (hu : good n u) (ne : clades u≠clades t)
     (w : Ω → ℝ) (hw : ∀ z,0≤w z) (accept : Finset Ω) (pass : Quartet → Finset Ω)
     (gate : ∀ q∈Q, accept⊆pass q) (α : ℝ)
-    (local : ∀ q∈Q, ¬displays u q → weight w (pass q)≤α) :
+    (level : ∀ q∈Q, ¬displays u q → weight w (pass q)≤α) :
     weight w accept≤α := by
   sorry
 

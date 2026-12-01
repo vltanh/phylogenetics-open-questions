@@ -4,7 +4,7 @@ from itertools import combinations,product
 from random import Random
 from math import comb
 from confidence import *
-from bands import band,check_witness,incompatibility,rows,splits,tail
+from bands import band,check_witness,circuit,incompatibility,rows,splits,tail
 
 
 def all_trees(taxa):
@@ -98,6 +98,7 @@ def path_test():
         w={i:1 for i in q}
         if check_witness(constraints,w): break
     else: raise AssertionError('required quartet circuit missing')
+    assert circuit([constraints[i][0] for i in w])==[1,1,1,1]
     assert not check_witness(rows(true,bands),w)
     for n in [3,7,11]:
         for p in [F(1,19),F(1,4),F(7,20)]:
