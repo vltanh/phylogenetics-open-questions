@@ -4,19 +4,31 @@ namespace QuartetSignatures
 
 theorem card_sig2 (t : Tree) : Fintype.card (Sig2 t) = internalCount t := by
   induction t with
-  | tip => simp [Sig2, internalCount]
-  | fork l r ihl ihr => simp [Sig2, internalCount, ihl, ihr, Nat.add_assoc]
+  | tip => exact Fintype.card_empty
+  | fork l r ihl ihr =>
+    change Fintype.card (Sig2 l ⊕ (Sig2 r ⊕ Unit)) = internalCount l + internalCount r + 1
+    rw [Fintype.card_sum, Fintype.card_sum, Fintype.card_unit, ihl, ihr]
+    omega
 
 theorem card_sig3 (t : Tree) : Fintype.card (Sig3 t) = tripleCount t := by
   induction t with
-  | tip => simp [Sig3, tripleCount]
-  | fork l r ihl ihr => simp [Sig3, tripleCount, card_sig2, ihl, ihr, Nat.add_assoc]
+  | tip => exact Fintype.card_empty
+  | fork l r ihl ihr =>
+    change Fintype.card (Sig3 l ⊕ (Sig3 r ⊕ (Sig2 l ⊕ Sig2 r))) =
+      tripleCount l + tripleCount r + internalCount l + internalCount r
+    rw [Fintype.card_sum, Fintype.card_sum, Fintype.card_sum, ihl, ihr, card_sig2, card_sig2]
+    omega
 
 theorem card_sig4 (t : Tree) : Fintype.card (Sig4 t) = quartetCount t := by
   induction t with
-  | tip => simp [Sig4, quartetCount]
+  | tip => exact Fintype.card_empty
   | fork l r ihl ihr =>
-    simp [Sig4, quartetCount, card_sig2, card_sig3, ihl, ihr, Nat.add_assoc]
+    change Fintype.card (Sig4 l ⊕ (Sig4 r ⊕ (Sig3 l ⊕ (Sig3 r ⊕ (Sig2 l × Sig2 r))))) =
+      quartetCount l + quartetCount r + tripleCount l + tripleCount r +
+        internalCount l * internalCount r
+    rw [Fintype.card_sum, Fintype.card_sum, Fintype.card_sum, Fintype.card_sum,
+      Fintype.card_prod, ihl, ihr, card_sig3, card_sig3, card_sig2, card_sig2]
+    omega
 
 theorem choose_two_succ (n : ℕ) : (n + 1).choose 2 = n.choose 2 + n := by
   simpa [Nat.add_comm] using Nat.choose_succ_succ n 1
@@ -91,7 +103,7 @@ theorem merge_size {l r : Tree} (a : Profile l) (b : Profile r) :
 
 theorem prune_size {t : Tree} (c : Choice t) :
     profileSize (prune c) = min (selectedSize c) 5 := by
-  induction t generalizing c with
+  induction t with
   | tip => cases c <;> rfl
   | fork l r ihl ihr =>
     rcases c with ⟨a, b⟩
@@ -100,7 +112,7 @@ theorem prune_size {t : Tree} (c : Choice t) :
     omega
 
 theorem sig2_realized (t : Tree) (s : Sig2 t) : ∃ c : Choice t, prune c = .two s := by
-  induction t generalizing s with
+  induction t with
   | tip => exact Empty.elim s
   | fork l r ihl ihr =>
     rcases s with s | s
@@ -113,7 +125,7 @@ theorem sig2_realized (t : Tree) (s : Sig2 t) : ∃ c : Choice t, prune c = .two
         exact ⟨(oneChoice l, oneChoice r), by simp [prune, merge]⟩
 
 theorem sig3_realized (t : Tree) (s : Sig3 t) : ∃ c : Choice t, prune c = .three s := by
-  induction t generalizing s with
+  induction t with
   | tip => exact Empty.elim s
   | fork l r ihl ihr =>
     rcases s with s | s
@@ -129,7 +141,7 @@ theorem sig3_realized (t : Tree) (s : Sig3 t) : ∃ c : Choice t, prune c = .thr
           exact ⟨(oneChoice l, c), by simp [prune, hc, merge]⟩
 
 theorem sig4_realized (t : Tree) (s : Sig4 t) : ∃ c : Choice t, prune c = .four s := by
-  induction t generalizing s with
+  induction t with
   | tip => exact Empty.elim s
   | fork l r ihl ihr =>
     rcases s with s | s
@@ -168,7 +180,7 @@ theorem quartet_classification {t : Tree} (c : Choice t) (hc : selectedSize c = 
   | one => simp [hp, profileSize] at h
   | two s => simp [hp, profileSize] at h
   | three s => simp [hp, profileSize] at h
-  | four s => exact ⟨s, hp⟩
+  | four s => exact ⟨s, rfl⟩
   | many => simp [hp, profileSize] at h
 
 /-- Theorem 3: the root-decomposition count used by the linear-time DP. -/
@@ -176,7 +188,7 @@ theorem quartet_recursion (l r : Tree) :
     Fintype.card (Sig4 (.fork l r)) = Fintype.card (Sig4 l) + Fintype.card (Sig4 r) +
       Fintype.card (Sig3 l) + Fintype.card (Sig3 r) +
       Fintype.card (Sig2 l) * Fintype.card (Sig2 r) := by
-  simp [Sig4, Nat.add_assoc]
+  simp only [card_sig4, card_sig3, card_sig2, quartetCount]
 
 theorem choose_three_succ (n : ℕ) : (n + 1).choose 3 = n.choose 3 + n.choose 2 := by
   simpa [Nat.add_comm] using Nat.choose_succ_succ n 2
@@ -235,6 +247,8 @@ theorem four_slot_product {α β γ δ : Type*} (A : Finset α) (B : Finset β)
     (h : γ → ℕ) (k : δ → ℕ) :
     ((∑ a ∈ A, f a) * (∑ b ∈ B, g b)) * ((∑ c ∈ C, h c) * (∑ d ∈ D, k d)) =
       ∑ a ∈ A, ∑ b ∈ B, ∑ c ∈ C, ∑ d ∈ D, (f a * g b) * (h c * k d) := by
-  simp only [Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_mul_sum A B f g, Finset.sum_mul_sum C D h k]
+  rw [Finset.sum_mul]
+  simp_rw [Finset.sum_mul, Finset.mul_sum]
 
 end QuartetSignatures

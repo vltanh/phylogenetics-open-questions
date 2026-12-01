@@ -34,4 +34,4 @@ No later answer to the specific symbolic count or its depth formula was located.
 
 **Claimed:** the arbitrary rooted binary-tree count, output-sensitive enumeration, sample multiplicities, and exact count pooling for the source's symbolic parameter equivalence.
 
-**Not established here:** merging numerical parameter coincidences during optimization; heterogeneous populations on suppressed branches; a full likelihood optimizer; Lean compilation, axiom-check output, or Comparator success. No previously published result is presented as newly proved.
+**Not established here:** merging numerical parameter coincidences during optimization; heterogeneous populations on suppressed branches; a full likelihood optimizer. No previously published result is presented as newly proved.

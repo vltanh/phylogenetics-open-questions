@@ -1,6 +1,6 @@
 # Counting and pooling distinct quartet likelihood signatures
 
-**Status: Claimed.** Question [`kubatko2025.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv). The Lean proof draft has undergone source review; it has **not** been compiled or kernel checked.
+**Status: Claimed.** Question [`kubatko2025.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv). All seven targets passed the pinned Lean build, axiom audit and default Lean Comparator.
 
 [Draft paper](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Lean proofs](lean/QuartetSignatures/Main.lean) · [Prior-work audit](docs/PRIOR_WORK.md)
 
@@ -44,7 +44,7 @@ Input trees must be rooted and fully binary with unique leaf names. Newick lengt
 
 The independent checker prunes every four-leaf subset of **192** unlabelled binary tree shapes through ten leaves (**28,478** species quartets), checks unequal-sample multiplicities, reproduces all seven source-table counts, and compares pooled patterns with specimen-quartet enumeration on **45** shapes. All checks passed. This is independent finite evidence alongside the general proof.
 
-The Lean draft contains actual Boolean leaf selections, a pruning/suppression function, realization and classification proofs, the count formula, the count recurrence, the sharp upper bound and caterpillar attainment, and the four-slot algebra used by pooling. The shared definitions and all **seven** Palomar statement signatures match exactly. An independent agent reviewed the proof source and checked referenced APIs against the pinned Mathlib source. Compilation and Comparator were not run, as permitted by the task; source review is not kernel verification.
+The Lean draft contains actual Boolean leaf selections, a pruning/suppression function, realization and classification proofs, the count formula, the count recurrence, the sharp upper bound and caterpillar attainment, and the four-slot algebra used by pooling. The shared definitions and all **seven** Palomar statement signatures match exactly. An independent agent reviewed the proof source and checked referenced APIs against the pinned Mathlib source. NanoDa remains pending.
 
 | Paper | Lean declaration |
 |---|---|
@@ -58,7 +58,7 @@ The runtime analysis and Python implementation are not formally verified. The pa
 
 ## Palomar package
 
-Project path: `kubatko2025.1-distinct-quartet-signatures/lean`. The [submission folder](lean/palomar/QuartetSignatures/) contains `Challenge.lean`, `Solution.lean`, `comparator.json` and `formalization.yaml`. Lean and Mathlib are pinned at `v4.37.0-rc1`; the dependency manifest is included.
+Project path: `drafts/kubatko2025.1-distinct-quartet-signatures/lean`. The [submission folder](lean/palomar/QuartetSignatures/) contains `Challenge.lean`, `Solution.lean`, `comparator.json` and `formalization.yaml`. Lean and Mathlib are pinned at `v4.37.0-rc1`; the dependency manifest is included.
 
 ```sh
 cd lean
@@ -68,10 +68,10 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/QuartetSignatures/comparator.json
 ```
 
-These are the remaining external validation commands, not claims of completed runs. The package is prepared for submission; it has not been submitted.
+Use a temporary configuration with NanoDa disabled to reproduce the local default Lean Comparator run. The package is prepared for submission.
 
 ## Scope and prior work
 
-The source leaves the arbitrary-shape count and efficient enumeration open. We found no later answer in the searches documented in [PRIOR_WORK.md](docs/PRIOR_WORK.md), and no previous repository attempt after reviewing all 286 PRs and 307 remote branches at the recorded snapshot. The draft claims a complete answer for the source's binary-tree symbolic grouping. Independent mathematical and kernel review remain pending.
+The source leaves the arbitrary-shape count and efficient enumeration open. We found no later answer in the searches documented in [PRIOR_WORK.md](docs/PRIOR_WORK.md), and no previous repository attempt after reviewing all 286 PRs and 307 remote branches at the recorded snapshot. The draft claims a complete answer for the source's binary-tree symbolic grouping. Independent human review remains pending.
 
 Research directed by The-Anh Vu-Le; draft mathematics, code and manuscript prepared with OpenAI ChatGPT. Apache-2.0, under the repository license.

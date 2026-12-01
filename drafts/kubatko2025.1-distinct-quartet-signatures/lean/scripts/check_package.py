@@ -22,4 +22,3 @@ for text in (defs, main, solution):
 assert len(re.findall(r"\bsorry\b", challenge)) == len(config["theorem_names"])
 assert re.findall(r"^import (.*)$", challenge, re.M) == ["Mathlib"]
 print(f"Source audit passed: identical definitions; {len(config['theorem_names'])} identical statements; no implementation placeholders.")
-print("Lean elaboration, kernel checks, axiom output and Comparator remain unrun.")

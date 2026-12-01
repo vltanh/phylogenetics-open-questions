@@ -23,7 +23,7 @@ def Sig4 : Tree → Type
   | .fork l r => Sum (Sig4 l)
       (Sum (Sig4 r) (Sum (Sig3 l) (Sum (Sig3 r) (Sig2 l × Sig2 r))))
 
-instance sig2Fintype (t : Tree) : Fintype (Sig2 t) := by
+noncomputable instance sig2Fintype (t : Tree) : Fintype (Sig2 t) := by
   induction t with
   | tip => exact inferInstanceAs (Fintype Empty)
   | fork l r ihl ihr =>
@@ -31,7 +31,7 @@ instance sig2Fintype (t : Tree) : Fintype (Sig2 t) := by
     letI : Fintype (Sig2 r) := ihr
     exact inferInstanceAs (Fintype (Sum (Sig2 l) (Sum (Sig2 r) Unit)))
 
-instance sig3Fintype (t : Tree) : Fintype (Sig3 t) := by
+noncomputable instance sig3Fintype (t : Tree) : Fintype (Sig3 t) := by
   induction t with
   | tip => exact inferInstanceAs (Fintype Empty)
   | fork l r ihl ihr =>
@@ -40,7 +40,7 @@ instance sig3Fintype (t : Tree) : Fintype (Sig3 t) := by
     exact inferInstanceAs
       (Fintype (Sum (Sig3 l) (Sum (Sig3 r) (Sum (Sig2 l) (Sig2 r)))))
 
-instance sig4Fintype (t : Tree) : Fintype (Sig4 t) := by
+noncomputable instance sig4Fintype (t : Tree) : Fintype (Sig4 t) := by
   induction t with
   | tip => exact inferInstanceAs (Fintype Empty)
   | fork l r ihl ihr =>
@@ -79,7 +79,7 @@ def Choice : Tree → Type
   | .fork l r => Choice l × Choice r
 
 def selectedSize : {t : Tree} → Choice t → ℕ
-  | .tip, b => if b then 1 else 0
+  | .tip, b => if (show Bool from b) then 1 else 0
   | .fork _ _, (a, b) => selectedSize a + selectedSize b
 
 inductive Profile (t : Tree) where
@@ -118,7 +118,7 @@ def merge {l r : Tree} : Profile l → Profile r → Profile (.fork l r)
   | _, _ => .many
 
 def prune : {t : Tree} → Choice t → Profile t
-  | .tip, b => if b then .one else .zero
+  | .tip, b => if (show Bool from b) then .one else .zero
   | .fork _ _, (a, b) => merge (prune a) (prune b)
 
 def emptyChoice : (t : Tree) → Choice t
