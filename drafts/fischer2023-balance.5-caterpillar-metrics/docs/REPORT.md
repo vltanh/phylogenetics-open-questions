@@ -1,0 +1,9 @@
+# Source and check report
+
+The cited discussion names partition, quartet, and Colijn–Plazzotta distances as examples. We use the original unweighted CP metrics and specify the relative-labelling convention for labelled metrics. The rooted partition and triplet formulas allow arbitrary rooted shapes without unary nodes; the CP histogram theorem uses the binary domain of the referenced metrics. The example about unrooted splits and quartets addresses what happens when the root is removed. Arbitrary reweightings and newly chosen tree metrics are outside the question's named examples.
+
+The root-rank conclusion follows from Rosenberg's existing extrema. New calculations distinguish the two CP histograms, prove the sharp Euclidean bound, give the rooted RF optimum and its global extrema, and optimize triplet label orders explicitly. The original 1993 quartet distance is defined on unrooted trees. The all-state repository PR search found a caterpillar result for discrete coalescent metrics in #283, which addresses a different distance and its ranked domain. The binary extrema in #642 and the multifurcating orders in #646 give related source references.
+
+The standard-library script checked all binary shapes through 16 leaves, including every equality case of the Euclidean and triplet bounds, and all unary-free shapes through 12 for the RF maximum and triplet extrema. It separately compared every possible relative caterpillar labelling on all shapes through seven leaves for rooted RF and through six for rooted triplets. Both exhaustive optima agreed with the formulas.
+
+Tectonic rendered the three-page PDF. Palomar's metadata loader and static source inspection passed. Twelve Challenge, Solution and implementation declarations have textually matching signatures. The implementation has twelve unfinished proofs. Lean compilation, kernel audit and comparator execution were deferred.
