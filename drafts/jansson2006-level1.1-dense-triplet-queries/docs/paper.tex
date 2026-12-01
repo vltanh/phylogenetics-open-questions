@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+\title{How many entries must a dense triplet consistency algorithm inspect?}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Jansson, Nguyen and Sung gave a cubic-time construction of a level-one network for a dense triplet set, answering the running-time question of Jansson and Sung. We prove a matching cell-query lower bound for randomized decision even on tables with exactly one resolution per triple. A known positive table witnessed by a single gall has a cubic number of entries at which one change makes it inconsistent with every level-one network.
+\end{abstract}
+\section{Problem and published upper bound}
+A rooted binary phylogenetic network has one source, labelled leaves of indegree one, and internal nonroot vertices of indegree and outdegree $(1,2)$ or $(2,1)$. The root has outdegree two. A gall consists of two internally disjoint directed paths from a split to a reticulation. At level one the underlying biconnected components contain at most one reticulation each. A switching keeps one incoming arc at each reticulation, trims unlabelled dead ends and suppresses unary vertices. A required triplet $uv\mid w$ is displayed if some switching induces the cherry $u,v$ on these three leaves. Different requirements may use different switchings.
+
+Jansson and Sung \cite[§5, p.~68]{JS} asked to improve their $O(n^6)$ running time (Theorem 11) for dense inputs, which have at least one resolution on every three-subset of the $n$ taxa. Jansson, Nguyen and Sung \cite[Fig.~6, Lemmas 14--15, Theorem 6, pp.~1110--1112]{JNS} provide precisely the requested construction in $O(n^3)$ time, including rejection when no witness exists. Their galled networks are binary level-one networks under the definitions above. The method decomposes the dense set into nested closed sets of leaves and solves simple-network quotients. Its time is linear in the size of an explicit triplet set, since that size lies between $\binom n3$ and $3\binom n3$. This published theorem supplies the upper bound. Our question is whether a decision algorithm can skip most entries if it can access any one directly.
+
+\section{A table with many sensitive entries}
+A cell is an unordered triple of distinct taxa. In the rest of the paper each cell stores a single member of the triple, the outgroup. A table is positive if some binary level-one network displays all its entries.
+
+\begin{lemma}\label{lem:five}
+Use leaves $x,x',y,y',z$ in blocks $A=\{x,x'\}$, $B=\{y,y'\}$ and $C=\{z\}$. Whenever a cell meets just two blocks, prescribe its singleton-block member as outgroup. For cells meeting all three, specify the \emph{block} of the outgroup by the following arrays (rows $x,x'$, columns $y,y'$):
+\[
+ P=\begin{pmatrix}A&A\\A&B\end{pmatrix},\qquad
+ Q=\begin{pmatrix}C&A\\A&B\end{pmatrix}.
+\]
+Then $P$ is positive and $Q$ is negative.
+\end{lemma}
+\begin{proof}
+Attach the two cherries $A,B$ on opposite sides of a gall, with $z$ below its reticulation. The two choices of incoming arc allow the outgroup of any three-block cell to belong to either $A$ or $B$. The two-block cells hold in both switchings.
+
+An SN-set is a leaf set $S$ such that every input triplet with two leaves in $S$ and one outside places the outsider as outgroup. For dense data these sets are laminar \cite[§3, Lemma 7]{JNS}. For $Q$, both $A$ and $B$ are SN-sets. A proper SN-set meeting multiple blocks must be a union of whole blocks, by laminarity with $A$ and $B$. Each two-block union fails: a three-block entry puts the outgroup inside the union, since the array uses all three symbols. Thus $A,B,C$ are exactly the maximal proper SN-sets. Contracting these three children at the root of the SN-tree produces all three incompatible resolutions on the quotient. By \cite[Lemma 14]{JNS}, consistency would imply a simple network on the three blocks displaying them all. A simple network with one gall has just two switchings, each displaying one rooted three-leaf tree. This is impossible.
+\end{proof}
+
+\begin{theorem}\label{thm:family}
+For every $n\ge5$ there is a positive table $P_n$ with at least $\lfloor(n-2)/3\rfloor^3$ different cells such that changing that cell alone to a specified alternative yields a negative table.
+\end{theorem}
+\begin{proof}
+Partition $n-2$ labels into nonempty $A_0,B_0,C$ with sizes differing by at most one. Add marker leaves $a',b'$ to form $A=A_0\cup\{a'\}$ and $B=B_0\cup\{b'\}$. Choose any rooted binary tree within each block. Use its induced topology on same-block cells, and use the singleton-block member as outgroup on two-block cells. On a cross cell $(a,b,c)$ set the outgroup to $a$ unless $(a,b)=(a',b')$, in which case set it to $b'$. Substituting the three block trees into the gall in Lemma~\ref{lem:five} witnesses positivity.
+
+For each $(x,y,z)\in A_0\times B_0\times C$ change the outgroup to $z$ on that cell. On $x,a',y,b',z$ the resulting table is $Q$. Restricting a level-one witness to a subset of taxa preserves the displayed triplets on those taxa and admits a level-one witness there: in the rooted split/gall decomposition, trim empty pendant pieces, suppress unary branches, and collapse a gall if either no descendant below the reticulation survives or the two sides have no surviving side branches. In the first case the surviving side branches form a tree at that blob, and in the second the surviving lower piece replaces it. With a nonempty bottom and branches on just one side the direct arc on the other side is retained. This is also the usual restriction by pruning and suppression. Lemma~\ref{lem:five} rules out the restricted witness. The product of the three block sizes gives the stated bound.
+\end{proof}
+
+\section{Randomized decision}
+\begin{theorem}
+Fix $0\le\varepsilon<1/2$. Any randomized adaptive algorithm deciding consistency of a singly resolved table with error at most $\varepsilon$ on each promised input must inspect at least
+\[
+ (1-2\varepsilon)\lfloor(n-2)/3\rfloor^3
+\]
+distinct cells in expectation on $P_n$. The promise may explicitly list $P_n$ and the alternative for each candidate cell and guarantee either the unchanged table or a single candidate change.
+\end{theorem}
+\begin{proof}
+Fix a candidate $e$ and couple the run on $P_n$ and its $e$-edit using the same random tape. Until the first query of $e$, answers and adaptive choices agree. In particular the difference between acceptance probabilities is at most the probability that $e$ is inspected on $P_n$. Correctness forces that difference to be at least $1-2\varepsilon$. Sum over candidates and apply linearity of expectation to the indicators of inspection; repeated queries cannot improve the bound. The argument applies also to variable stopping times for algorithms that halt almost surely.
+\end{proof}
+Thus the published cubic order is optimal even for decision in this random-access model. Time bounds here count individual cells, with no precomputed input-specific summaries and no operations returning many packed cells at unit cost.
+
+\paragraph{Finite checks.} The included program enumerates root splits and gall sides recursively over all partitions into pendant leaf sets. It deduplicates triplet display masks and finds 1,530 distinct masks on five labels. It checks both arrays against all masks, computes their SN-sets separately, and checks 1,000 single-cell changes for block sizes from one through four. The arbitrary-size result follows from the proofs above.
+\begin{thebibliography}{9}
+\bibitem{JS} J.~Jansson and W.-K.~Sung, Inferring a level-1 phylogenetic network from a dense set of rooted triplets, \emph{Theoret.\ Comput.\ Sci.} 363 (2006), 60--68. \href{https://doi.org/10.1016/j.tcs.2006.06.022}{Publisher}.
+\bibitem{JNS} J.~Jansson, N.~B.~Nguyen and W.-K.~Sung, Algorithms for combining rooted triplets into a galled phylogenetic network, \emph{SIAM J.\ Comput.} 35 (2006), 1098--1121. \href{https://doi.org/10.1137/S0097539704446529}{Publisher}.
+\end{thebibliography}
+\end{document}
