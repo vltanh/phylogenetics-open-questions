@@ -6,21 +6,21 @@ Ongoing research on theoretical questions from the [Formal Phylogenetics catalog
 
 The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 12:44 p.m. Central.
 
-### Our claimed theoretical questions on `main`
+### Our theoretical results on `main`
 
-Each question below is marked `theoretical` in the catalogue and appears in the `Settles` column of at least one repository draft. The table counts each question once, using its current catalogue status.
+The table counts our theoretical questions once each: complete claims listed in a draft’s `Settles` column, plus questions marked `Partial` and listed in `Advances`. `Solved` is reserved for complete published answers verified by us; our complete unpublished answers remain `Claimed`. Imported proposals awaiting review are tracked in the PR table.
 
 | Catalogue status | Questions | With references in `works` |
 | --- | ---: | ---: |
 | Solved | 39 | 35 |
 | Claimed | 270 | 30 |
-| Partial | 0 | 0 |
+| Partial | 210 | 51 |
 | Open | 0 | 0 |
-| **Total** | **309** | **65** |
+| **Total** | **519** | **116** |
 
-These claims cover 232 open problems and 77 further-work questions posed across 222 source papers. Of the 309 questions, 42 are linked to indexed PRs carrying both `Claimed` and `Literature`. 28 of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
+These complete claims cover 232 open problems and 77 further-work questions posed across 222 source papers. Of the 309 questions with complete claims, 42 are linked to indexed PRs carrying both `Claimed` and `Literature`. 28 of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
 
-Across our drafts on `main`, **209 distinct theoretical questions are marked `Partial`** in the catalogue. Of these, 209 appear in a draft’s `Advances` column and 0 appear in `Settles`, as shown above.
+Across our drafts on `main`, **210 distinct theoretical questions are marked `Partial`** in the catalogue. The draft list records 210 under `Advances` and 0 under `Settles`, as shown above.
 
 A complete theorem can advance a compound question without answering every component. For example, the [balanced-history growth result](drafts/disanto2019-enumeration.1-balanced-history-asymptotics/docs/AUDIT.md) remains Claimed and Verified, while its catalogue entry remains Partial for the separate generating-method request.
 
