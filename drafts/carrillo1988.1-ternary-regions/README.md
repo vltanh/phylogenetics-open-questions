@@ -12,7 +12,7 @@ Our companion result concerns a subsequent search whose input is a collection of
 
 ## Lean and Palomar
 
-Run `lake build` and `lake env lean scripts/Audit.lean` in `lean/`. Nine solution declarations compiled under Lean/Mathlib v4.36.0. The standard-axiom audit passed for 173 declarations. The Challenge contains nine intentional benchmark holes. Independent kernel comparison is pending.
+Run `lake build` and `lake env lean scripts/Audit.lean` in `lean/`. All nine unchanged targets pass the pinned Lean 4.36.0 build, exact-target axiom audit and Comparator using con-ron, NanoDa and Lean default kernels. The exhaustive audit checks 173 library/Solution declarations, including private/generated helpers, with only `propext`, `Classical.choice` and `Quot.sound`. All original Lean files, twelve theorem/lemma signatures and Comparator configuration are preserved. Challenge alone contains nine intentional benchmark holes. [Source and verification report](docs/VERIFICATION.md) · [Standalone reproduction](SUBMISSION.md).
 
 | Paper | Solution statements |
 | --- | --- |
@@ -21,3 +21,5 @@ Run `lake build` and `lake env lean scripts/Audit.lean` in `lean/`. Nine solutio
 | Theorem 3, complete alignments | `middle_order`, `complete_paths`, `alternative_cost` |
 
 The Lean statements give the two endpoint models, unique encoding for each other model, complete path types and two-column cost. The manuscript deduces the decision and counting consequences using 3-SAT and explains why every unrestricted optimum survives. [Challenge](lean/palomar/HigherProjection/Challenge.lean) · [Solution](lean/palomar/HigherProjection/Solution.lean) · [Registry metadata](lean/palomar/HigherProjection/formalization.yaml).
+
+The historical question remains **Literature/Solved**; the arbitrary-table alignment construction remains our separate **Claimed** extension. Generic nonconstant satisfiability and enumeration hardness are prior work. The new promises are the alignment interpretation, exact path bijection, optimum preservation and common cost. Their classical complexity and alignment bridges are manuscript arguments beyond the stated formal core.
