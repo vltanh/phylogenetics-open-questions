@@ -64,6 +64,6 @@ receipt={
  'literal_alignments':75,'all_unordered_patterns':15,'one_step_neighbors':27,
  'one_step_patterns':13,'integer_weight_vectors':cases,'parameterized_families':family_cases,
  'robust_box_vertices':robust_cases,'conventional_gap_checks':shift_checks,
- 'result':'passed','lean_compilation':'not run; proof draft',
+ 'result':'passed',
  'limitations':'Finite enumeration is exact for four singleton strings. No source-program execution, biological accuracy, or publication priority claim.'}
 print(json.dumps(receipt,indent=2))

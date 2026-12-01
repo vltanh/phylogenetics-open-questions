@@ -31,8 +31,16 @@ The weighted tests include repeated columns and rational weights. They test the 
 - The five-page paper is rendered and visually inspected after reference resolution.
 - `checks/package.py` creates a deterministic archive, records member hashes and verifies its bytes against the local deliverables.
 
-## Not executed / not claimed
+## Lean verification
 
-Lean compilation, elaboration, kernel replay, runtime `#print axioms`, Comparator and NanoDa were not executed. Static inspection does not establish any of those properties. The source-level proof is a verified draft in the review sense permitted by the task, not a kernel-verified artifact.
+The pinned build and sandboxed Comparator with Lean's default kernel accepted
+all 20 targets. The enforcing audit covered 98 library and Solution
+declarations. Only `propext`, `Quot.sound` and `Classical.choice` occur as
+axioms. NanoDa was disabled in the local Comparator run.
+
+The source question asks to optimize an order for general alignments and
+to infer a tree from the filtered alignment. The verified result treats
+exact population shuffle scores for binary doubleton columns and leaves
+the overall two-stage question open.
 
 The cited source complexity theorem, general complexity-class formalism, equivalence of classical circle representations, Held–Karp recurrence/runtime and Python-to-Lean refinement are identified mathematical/algorithmic background. Every numbered finite statement in the manuscript has matching Lean targets. No external Palomar submission, acceptance, human review or exhaustive novelty result is claimed.

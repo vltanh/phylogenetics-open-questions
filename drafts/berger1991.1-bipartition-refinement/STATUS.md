@@ -2,7 +2,7 @@
 
 **Catalogue question:** `berger1991.1`.
 
-The status applies to the original question as a whole. The stated restricted-model theorems remain proposed mathematical results; they are not promoted to a complete solution by the existence of a paper or a proof draft.
+The Lean results concern the stated four-singleton refinement model. The original question has a broader scope.
 
 ## Established
 
@@ -14,10 +14,8 @@ The original MUSEQAL initialization and scoring defaults, longer sequences, and 
 
 ## Decision
 
-Retain the established result as a **Partial** answer and move to fresh questions unless a concrete route closes the remaining source-level gap.
-
-**Claimed** is reserved for a proposed full resolution of the stated catalogue question. It does not mean that Lean has been compiled, that a kernel or external reviewer has accepted the proof, or that publication priority has been certified.
+Retain the established result as a **Partial** answer and keep its original PR open.
 
 ## Verification boundary
 
-The accompanying Lean source was mathematically and statically reviewed. No Lean compilation, kernel verification, Comparator/NanoDa run or external Palomar submission has been performed. Exact finite checks test the supplied implementations; they do not replace the general arguments.
+The pinned Lake build and default-kernel Comparator accepted all 26 configured statements. The library and Solution axiom audits found only standard Lean axioms. The exact companion used independent finite enumerations.

@@ -4,7 +4,9 @@
 
 The catalogue has 45 theoretical questions in the exact **Alignment quality** family. This package targets only `dress2008.4` (2008). Before selection, local `main` and 113 remote refs were screened for directories matching those IDs, and prior alignment PRs were checked by the coordinating session. No existing directory or prior attempt for this question was found. The 2008 source was read before selecting the theorem. The 2015 Boyce tie-instability question was the reserved fallback and was not worked on in this package.
 
-The question is advanced, not declared fully solved: first-stage exact optimization has a strong hardness boundary and the entire doubleton class has an exact TSP characterization. General-column algorithms and downstream tree guarantees remain open here.
+The partial answer gives a first-stage hardness boundary and an exact TSP
+characterization for doubleton columns. General-column algorithms and
+downstream tree inference remain outside the package.
 
 ## Primary sources checked
 
@@ -13,6 +15,13 @@ The question is advanced, not declared fully solved: first-stage exact optimizat
 3. **Papadimitriou and Yannakakis (1993).** [DOI](https://doi.org/10.1287/moor.18.1.1). Established `(1,2)`-TSP context. The draft does not claim a new TSP theorem or transfer multiplicative approximation guarantees through an additive identity.
 4. **Held and Karp (1962).** [DOI](https://doi.org/10.1137/0110015), [IBM source record](https://research.ibm.com/publications/a-dynamic-programming-approach-to-sequencing-problems). The implementation uses their established subset-DP idea; machine-cost and implementation-refinement proofs are not formalized.
 5. **Expansion of gene clusters, circular orders, and the shortest Hamiltonian path problem (2018).** [DOI](https://doi.org/10.1007/s00285-017-1197-3), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC6060901/). Screened as related circular-order work. Its Robinson/Kalmanson genetic-distance setting and evolutionary gene-cluster model differ from optimizing the Noisy shuffle-cutoff objective.
+
+6. **Korostensky and Gonnet (2000).** Their TSP constructs circular orders
+   from pairwise PAM distances. The exact Noisy cutoff objective here counts
+   retained columns by their shuffled breakpoint scores. [Primary paper](https://doi.org/10.1093/bioinformatics/16.7.619)
+7. **Misof et al. (2014).** Their follow-up compares Noisy scores for orders
+   from Neighbor-Net, QNet, and a guide tree and studies filtering and
+   downstream tree stability. [Primary paper](https://doi.org/10.1186/s13015-014-0022-4)
 
 ## Novelty audit
 
@@ -34,6 +43,6 @@ The algebra and graph reduction are deliberately simple and their ingredients ar
 1. Algorithms and approximation guarantees for arbitrary binary/multistate columns and biologically appropriate losses.
 2. A principled coupling or concentration analysis for optimizing a finite-sample shuffle score.
 3. Statistical and empirical analysis of the complete two-stage reconstruction procedure.
-4. Lean elaboration/kernel replay, executed axiom audit, Comparator/NanoDa and human mathematical/novelty review.
+4. NanoDa and independent human review.
 
 The first-stage reduction is complete within its stated class; these remaining items are not hidden assumptions of that reduction.

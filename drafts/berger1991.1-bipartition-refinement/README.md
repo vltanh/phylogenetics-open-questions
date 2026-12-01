@@ -2,7 +2,7 @@
 
 **Result status: Partial.** See [STATUS.md](STATUS.md) for the established result, unresolved part of the original question, and decision to move on.
 
-**Question:** `berger1991.1` (Berger–Munson, 1991). **Status:** partial mathematical answer for an explicitly stated refinement model; manually reviewed, uncompiled Lean proof draft.
+**Question:** `berger1991.1` (Berger–Munson, 1991). **Status:** partial answer for the stated refinement model, verified in Lean.
 
 A split-and-realign iteration can remain trapped even when it considers **all seven bipartitions**, performs exact profile realignment, and allows arbitrary tied updates. For four distinct singleton strings, the two alignments `ab|cd` and `cd|ab` form a closed basin precisely when twelve explicit inequalities hold. The paper classifies this entire six-dimensional scoring cone, rather than checking one random schedule.
 
@@ -29,7 +29,7 @@ The general limitation of hill climbing was already known. The contribution prop
 
 The mathematics was checked against independent literal-profile enumerations. The Lean sources mirror every numbered paper statement and use no added axioms, admitted proofs or native-computation oracle in the library or Solution. The independent Challenge intentionally leaves its theorem proofs open.
 
-**Lean was not compiled.** These are proof scripts reviewed at source level, not kernel-verified theorems. Comparator, NanoDa, actual axiom dependency checks and external Palomar submission were not run. The supplied package is prepared for those checks and submission review; no acceptance is claimed.
+The pinned Lake build, library and Solution axiom audits, and independent Comparator with Lean’s default kernel passed all 26 targets.
 
 | Check | Result |
 | --- | --- |
@@ -55,7 +55,7 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 
 The diagnostic accepts six rational weights and reports the exact global optimum, all best neighbors, all twelve cone margins, and the best exit score. It is a small exact diagnostic for this characterized class, not a general-purpose biological aligner.
 
-Optional downstream kernel checks, not run here:
+Run the pinned Lean verification from the question directory.
 
 ```sh
 cd lean
@@ -67,7 +67,7 @@ lake env lake comparator --config=palomar/RefinementTrap/comparator.json
 
 ## Palomar package
 
-[PALOMAR.md](PALOMAR.md) gives project coordinates and the remaining validation steps. [The v0.4 metadata](lean/palomar/RefinementTrap/formalization.yaml) maps all statements and reports draft status. Run `python3 checks/package.py` to reproduce `submission.zip`, its member manifest and SHA-256 checksum.
+[PALOMAR.md](PALOMAR.md) gives project coordinates and verification commands. [The v0.4 metadata](lean/palomar/RefinementTrap/formalization.yaml) maps all 26 statements to the verified Solution. Run `python3 checks/package.py` to reproduce `submission.zip`, its member manifest and SHA-256 checksum.
 
 The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`: `docs/`, `lean/`, independent `lean/palomar/`, `checks/`, and an audit script. Lean 4.37.0-rc1 and the exact Mathlib dependency revision are pinned.
 

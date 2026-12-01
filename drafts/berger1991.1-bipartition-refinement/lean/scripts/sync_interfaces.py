@@ -46,4 +46,4 @@ for path in (P/NS).glob('*.lean'):
  assert not re.search(r'\b(sorry|admit|axiom|native_decide)\b',re.sub(r'/\-.*?\-/','',text,flags=re.S)),path
 assert 'sorry' not in solution
 print(json.dumps({'targets':len(heads),'definitions':'identical source bodies',
- 'headers':'identical signatures','proofs':'source reviewed, uncompiled','mode':'check' if check else 'write'}))
+ 'headers':'identical signatures','mode':'check' if check else 'write'}))

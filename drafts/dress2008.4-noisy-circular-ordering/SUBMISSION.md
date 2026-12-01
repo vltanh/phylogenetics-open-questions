@@ -1,6 +1,6 @@
 # Palomar submission handoff
 
-The complete source package is `submission.zip`; `submission.sha256` hashes that archive and `submission-files.sha256` hashes every source member. The package is prepared for the next validation stage, not externally submitted.
+The complete source package is `submission.zip`; `submission.sha256` hashes that archive and `submission-files.sha256` hashes every source member. The archive contains the locally verified proof package.
 
 ## Project inputs
 
@@ -32,8 +32,19 @@ To validate metadata against an official local schema checkout, additionally run
 python checks/audit.py --schema /path/to/formalization.yaml/schema/v0.4.schema.json
 ```
 
-## Pending validation
+## Pinned build and dependency audit
 
-From `lean/`, a maintainer can build the proof library and Solution, run the axiom script, and invoke the current official Comparator against the provided configuration. Build logs, runtime axiom results and Comparator/NanoDa output should be recorded before upgrading the formal status. No successful build or service check is asserted here.
+From the Lean project:
 
-The external submission should identify the final pushed PR commit, this project root and configuration, include the manuscript and metadata, and retain the explicit source-reviewed/uncompiled status until those checks pass. The paper's cited complexity and algorithmic background are outside the finite target scope. No additional authorization is assumed for contacting the paper's authors or submitting to an external service.
+```sh
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
+
+All 20 targets passed the pinned build and sandboxed Comparator with Lean's
+default kernel. The enforcing audit covered 98 library and Solution
+declarations. The recorded Comparator run used independent Challenge and
+Solution exports with NanoDa disabled. The checked-in configuration enables
+NanoDa. The manuscript cites the complexity and algorithmic background for
+its finite results. There has been no external registry submission.

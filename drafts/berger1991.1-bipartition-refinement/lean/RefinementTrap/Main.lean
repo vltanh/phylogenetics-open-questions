@@ -90,7 +90,7 @@ theorem family_cone (u v k : ℝ) (hu : 0 < u) (huv : u < v)
   intro i
   have he := congrFun (family_competitor_scores u v k) i
   rw [he, (family_named_scores u v k).1]
-  fin_cases i <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_succ] <;> linarith
+  fin_cases i <;> simp <;> linarith
 
 /-- The global optimum is attained, and equals twice the alternative-pair reward. -/
 theorem family_global_optimum (u v k : ℝ) (hu : 0 < u) (huv : u < v)
@@ -119,7 +119,7 @@ theorem exit_barrier (u v k : ℝ) (hu : 0 < u) (huv : u < v)
   · rw [score_of_pattern h]
     have he := congrFun (family_competitor_scores u v k) i
     rw [he]
-    fin_cases i <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_succ] <;> linarith
+    fin_cases i <;> simp <;> linarith
 
 /-- The barrier is attained by the explicit path `ab|cd -> b|ac|d -> ac|bd`. -/
 theorem barrier_attained (u v k : ℝ) :
@@ -163,7 +163,7 @@ theorem every_ratio (r : ℝ) (hr : (1 / 2 : ℝ) < r) (hr1 : r < 1) :
   refine ⟨family_cone r 1 (r + 1) hpos hr1 htwo (le_refl _), ?_, ?_, ?_⟩
   · simpa using hg.2.2
   · simpa using hn.2.1
-  · rw [hn.1, hn.2.1]; norm_num; ring
+  · rw [hn.1, hn.2.1]; norm_num
 
 
 /-- Under the exact trap inequalities, only the three perfect matchings can be global. -/
@@ -246,7 +246,7 @@ theorem concrete_counterexample :
   have hc := family_cone 2 3 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hn := family_named_scores 2 3 5
   have hg := family_global_optimum 2 3 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  exact ⟨(strictTrap_iff_cone _).mpr hc, by simpa using hn.1,
-    by simpa using hn.2.1, by simpa using hg.2.2⟩
+  exact ⟨(strictTrap_iff_cone _).mpr hc, by norm_num at hn; exact hn.1,
+    by norm_num at hn; exact hn.2.1, by norm_num at hg; exact hg.2.2⟩
 
 end RefinementTrap

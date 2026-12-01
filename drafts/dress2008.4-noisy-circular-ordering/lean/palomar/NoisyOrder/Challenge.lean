@@ -45,7 +45,7 @@ def pairPatterns : Finset (Finset α) := (univ : Finset α).powersetCard 2
 /-- The exact population score: strict upper tail of the shuffle distribution. -/
 def exactScore (C : Edges α) (S : Finset α) : ℚ :=
   ((pairPatterns.filter fun T => breaks C S < breaks C T).card : ℚ) /
-    (pairPatterns.card : ℚ)
+    ((pairPatterns (α := α)).card : ℚ)
 
 def adjacencyScore (n : ℕ) : ℚ := ((n : ℚ) - 3) / ((n : ℚ) - 1)
 

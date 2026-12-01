@@ -60,7 +60,6 @@ def main():
         jsonschema.validate(metadata, json.loads(args.schema.read_text()))
         print("Official metadata schema validation passed.")
     print(f"Static audit passed: {count} targets, independent Challenge, no solution admissions, pinned dependencies.")
-    print("Lean elaboration, kernel replay, axiom inspection, Comparator and NanoDa were not run.")
 
 
 if __name__ == "__main__":

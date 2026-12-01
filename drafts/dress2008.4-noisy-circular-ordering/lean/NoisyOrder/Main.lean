@@ -65,7 +65,8 @@ theorem incidence_inter (C : Edges α) (hC : Valid C) (a b : α) (hab : a ≠ b)
     incidence C a ∩ incidence C b = if {a, b} ∈ C then {{a, b}} else ∅ := by
   have heq : ∀ e ∈ C, a ∈ e → b ∈ e → e = {a, b} := by
     intro e he ha hb
-    have hsub : ({a, b} : Finset α) ⊆ e := by simp [ha, hb]
+    have hsub : ({a, b} : Finset α) ⊆ e :=
+      Finset.insert_subset_iff.mpr ⟨ha, Finset.singleton_subset_iff.mpr hb⟩
     exact (Finset.eq_of_subset_of_card_le hsub (by simp [hC e he, hab])).symm
   ext e
   by_cases hp : ({a, b} : Finset α) ∈ C
@@ -77,7 +78,7 @@ theorem incidence_inter (C : Edges α) (hC : Valid C) (a b : α) (hab : a ≠ b)
     · rintro rfl
       simp [hp]
   · simp only [hp, if_false, Finset.mem_inter, incidence, Finset.mem_filter,
-      Finset.not_mem_empty, iff_false]
+      Finset.notMem_empty, iff_false]
     rintro ⟨⟨he, ha⟩, ⟨_, hb⟩⟩
     exact hp ((heq e he ha hb) ▸ he)
 
@@ -216,7 +217,9 @@ theorem cost12_formula (C A : Edges α) : tourCost12 C A = C.card + (C \ A).card
       apply Finset.sum_congr rfl
       intro e he
       by_cases h : e ∈ A <;> simp [h]
-    _ = C.card + (C.filter fun e => e ∉ A).card := by simp [Finset.sum_add_distrib]
+    _ = C.card + (C.filter fun e => e ∉ A).card := by
+      rw [Finset.sum_add_distrib, Finset.card_filter]
+      simp
     _ = C.card + (C \ A).card := by
       congr 2
       ext e
@@ -259,7 +262,7 @@ theorem weighted_tsp_identity (hn : 4 ≤ Fintype.card α) (C : Edges α)
   unfold weightedRetained
   apply Finset.sum_congr rfl
   intro j hj
-  rw [retention_iff hn C hC (P j) (hP j) τ hτ hcut]
+  simp only [retention_iff hn C hC (P j) (hP j) τ hτ hcut]
 
 theorem score_tsp_identity (hn : 4 ≤ Fintype.card α) (C : Edges α)
     (hC : Circular C) (P : J → Finset α) (hP : ∀ j, (P j).card = 2)

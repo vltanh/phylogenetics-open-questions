@@ -1,6 +1,9 @@
 module
 
-import NoisyOrder.Solution
+public meta import Lean.Elab.Command
+import all NoisyOrder.Defs
+import all NoisyOrder.Main
+import all NoisyOrder.Solution
 
 #print axioms NoisyOrderChallenge.literal_breaks_eq
 #print axioms NoisyOrderChallenge.regular_handshake
@@ -22,3 +25,20 @@ import NoisyOrder.Solution
 #print axioms NoisyOrderChallenge.same_optimum_orders
 #print axioms NoisyOrderChallenge.weighted_tsp_identity
 #print axioms NoisyOrderChallenge.score_tsp_identity
+
+open Lean Elab Command
+
+elab "#auditNoisyOrder" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`NoisyOrder).isPrefixOf moduleName && moduleName != `NoisyOrder.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditNoisyOrder

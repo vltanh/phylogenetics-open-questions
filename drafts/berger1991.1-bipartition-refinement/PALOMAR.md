@@ -1,6 +1,6 @@
 # Palomar submission preparation
 
-- Project directory: `berger1991.1-bipartition-refinement/lean`.
+- Repository project directory: `drafts/berger1991.1-bipartition-refinement/lean`.
 - Challenge: `palomar/RefinementTrap/Challenge.lean`.
 - Solution: `palomar/RefinementTrap/Solution.lean`.
 - Comparator configuration: `palomar/RefinementTrap/comparator.json`.
@@ -11,9 +11,9 @@
 
 There are 26 targets. The Challenge imports only Mathlib and repeats the exact literal alignment/profile definitions. The Solution independently repeats those definitions and proves byte-matching theorem headers using the library. Challenge placeholders are intentional; the library and Solution have no admitted source proofs or custom axioms.
 
-## Required downstream validation
+## Reproduce the verification
 
-This is a source-reviewed, **uncompiled** proof draft. Run the following in the pinned project before representing it as kernel-verified or accepted:
+All 26 targets passed the pinned build and the independent Comparator with Lean’s default kernel. The following commands reproduce the pinned build and use the shipped Comparator configuration.
 
 ```sh
 lake exe cache get
@@ -23,7 +23,7 @@ python3 scripts/sync_interfaces.py --check
 lake env lake comparator --config=palomar/RefinementTrap/comparator.json
 ```
 
-The Comparator executable and its normal sandbox must be supplied by the Palomar verification environment. No sandbox bypass or external submission is part of this package. Review source fidelity, manuscript claims and literature priority before submission.
+The shipped Comparator configuration also enables NanoDa. The checked run used its sandbox with Lean’s default kernel.
 
 ## Reproducible archive
 

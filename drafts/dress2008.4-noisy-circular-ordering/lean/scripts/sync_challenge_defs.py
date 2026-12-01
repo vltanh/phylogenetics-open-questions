@@ -53,8 +53,33 @@ def generated():
         solution += header + f" := by\n  exact NoisyOrder.{name} {args}\n\n"
     challenge += "end NoisyOrderChallenge\n"
     solution += "end NoisyOrderChallenge\n"
-    audit = "module\n\nimport NoisyOrder.Solution\n\n" + "".join(
-        f"#print axioms NoisyOrderChallenge.{name}\n" for name in TARGETS)
+    audit = """module
+
+public meta import Lean.Elab.Command
+import all NoisyOrder.Defs
+import all NoisyOrder.Main
+import all NoisyOrder.Solution
+
+"""
+    audit += "".join(f"#print axioms NoisyOrderChallenge.{name}\n" for name in TARGETS)
+    audit += """
+open Lean Elab Command
+
+elab "#auditNoisyOrder" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`NoisyOrder).isPrefixOf moduleName && moduleName != `NoisyOrder.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditNoisyOrder
+"""
     config = {
         "challenge_module": "NoisyOrder.Challenge",
         "solution_module": "NoisyOrder.Solution",
