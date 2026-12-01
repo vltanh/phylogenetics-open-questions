@@ -1,0 +1,17 @@
+# Scope and checks
+
+**Question.** Gramm defines signed orderings of the same distinct genes, with two fixed endpoint markers, in §§7.1–7.2. The parameter in §7.3, p. 131, and §9.4, p. 164, is the total breakpoint-distance budget divided by the number of input orderings. The algorithm applies in that model with no restriction on the number of orderings or chromosome length. Its bound also implies FPT for the two larger parameters considered there. [Gramm's thesis](https://d-nb.info/973911271/34)
+
+**Earlier results.** The original Algorithm BM and the later kernel results use total target distance. The all-state PR and literature search located PR 549, which covers sublinear denominators and records an XP bound for the average. PRs 505, 513 and 518 concern the maximum individual distance of a center. This manuscript optimizes the sum and gives a single-exponential algorithm in its mean. For the companion question on a practical normalization, the average pairwise distance gives observable factor-two bounds on every profile. An empirical growth law as genomes are added remains a separate question. [Earlier paper](https://doi.org/10.1093/bioinformatics/18.suppl_2.S128) · [Kernel theorem](https://doi.org/10.1186/s13015-024-00269-z) · [Previous PR](https://github.com/vltanh/phylogenetics-open-questions/pull/549)
+
+| Manuscript | Library declaration | Correspondence |
+|---|---|---|
+| Lemma 1 | `frequencyBounds` | Multiplied integer inequalities count medium edges and retained light edges. |
+| Theorem 2 | `heavyExchange` | Reachability uses fixed pairs and the optimum's retained majority adjacencies. |
+| Corollary 3 | `openedOnce` | Each proper closed component omits exactly one heavy edge. Every other component omits none. |
+| Theorem 4 | `solverCorrect`, `optimalScore`, `witnessAtScore`, `tableBound` | The subset recurrence optimizes one orientation and opening per component. The decision uses total distance. The attained optimum has the computed score, and the number of subset-table slots obeys the stated exponential bound. |
+| Corollary 5 | `dispersionBounds` | The ordered pair sum and optimum are compared after clearing denominators. |
+
+The vertices numbered 0 and 1 are the marker endpoints. Other fixed pairs are gene extremities. Cutting the marker edge of an alternating Hamiltonian cycle and reading from start to end recovers exactly one signed ordering. This bijection is described in the paper. The Lean declarations work directly with the matching representation. The Python solver implements the forward subset recurrence with predecessor pointers. The Lean draft specifies an equivalent backward recurrence. The draft states the table-size bound. The manuscript accounts for the polynomial work per slot and the reconstruction algorithm. The two recurrence implementations have no compiled equivalence proof.
+
+**Executed checks.** Python compared the solver against independent signed-successor scores and exhaustive optimization for 2,032 profiles. It also checked positive and negative budgets on twelve proper-cycle families of seven through eighteen genes and the empty gene set. The TeX built to PDF. The Palomar metadata parser, static source inspector and signature comparison ran on all eight targets. Each library and each Challenge target has one unfinished proof. Lean compilation, the kernel audit, Comparator and Palomar registration were deferred.
