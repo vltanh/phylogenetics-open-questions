@@ -46,4 +46,13 @@ theorem face_support {m : ℕ} (S : Finset (Fin m → ℝ)) (hn : S.Nonempty)
       (∑ v ∈ S, w v)=1 ∧ ∀ i, 0<∑ v ∈ S, w v*v i := by
   exact WeightedPaths.face_support S hn hv
 
+theorem unique_cube {v : WeightVector} (hv : nearCenter v uniqueCenter) :
+    optimal (dataAt v) (theta v) ∧ ∀ F, realizes F (dataAt v) → weightedIso F (theta v) := by
+  exact WeightedPaths.unique_cube hv
+
+theorem multiple_cube {v : WeightVector} (hv : nearCenter v multipleCenter) :
+    ∃ H : Weighted 3, optimal (dataAt v) (theta v) ∧ optimal (dataAt v) H ∧
+      ¬weightedIso (theta v) H ∧ ∀ F, realizes F (dataAt v) → weightedIso F (theta v) ∨ weightedIso F H := by
+  exact WeightedPaths.multiple_cube hv
+
 end WeightedPathsChallenge
