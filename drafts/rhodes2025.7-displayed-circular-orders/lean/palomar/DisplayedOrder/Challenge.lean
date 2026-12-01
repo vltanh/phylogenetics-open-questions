@@ -34,12 +34,12 @@ def optionWord (b : V → Bool) : Option (Tree L V) → List L
   | some t => word b t
 
 def shape4 (k : Fin 5) (a b c d : L) (r s t : V) : Tree L V :=
-  match k with
+  match k.val with
   | 0 => .node r (.node s (.node t (.leaf a) (.leaf b)) (.leaf c)) (.leaf d)
   | 1 => .node r (.node s (.leaf a) (.node t (.leaf b) (.leaf c))) (.leaf d)
   | 2 => .node r (.node s (.leaf a) (.leaf b)) (.node t (.leaf c) (.leaf d))
   | 3 => .node r (.leaf a) (.node s (.node t (.leaf b) (.leaf c)) (.leaf d))
-  | 4 => .node r (.leaf a) (.node s (.leaf b) (.node t (.leaf c) (.leaf d)))
+  | _ => .node r (.leaf a) (.node s (.leaf b) (.node t (.leaf c) (.leaf d)))
 
 def vertices : Tree L V → List V
   | .leaf _ => []
@@ -49,13 +49,19 @@ abbrev Q := Fin 3
 
 abbrev Taxon4 := Fin 4
 
-def side (q : Q) (a : Taxon4) : Bool := match q with
+abbrev quartetIndex (i : ℕ) : Q := @Fin.ofNat 3 ⟨Nat.succ_ne_zero 2⟩ i
+
+abbrev quartetTaxon (i : ℕ) : Taxon4 := @Fin.ofNat 4 ⟨Nat.succ_ne_zero 3⟩ i
+
+def side (q : Q) (a : Taxon4) : Bool := match q.val with
   | 0 => decide (a.val < 2)
   | 1 => decide (a.val % 2 = 0)
-  | 2 => decide (a = 0 ∨ a = 3)
+  | _ => decide (a.val = 0 ∨ a.val = 3)
 
 def pairTopology (a b : Taxon4) : Q :=
-  if side 0 a = side 0 b then 0 else if side 1 a = side 1 b then 1 else 2
+  if side (quartetIndex 0) a = side (quartetIndex 0) b then quartetIndex 0
+  else if side (quartetIndex 1) a = side (quartetIndex 1) b then quartetIndex 1
+  else quartetIndex 2
 
 def crosses (q : Q) : List Taxon4 → Prop
   | [a,b,c,d] => side q a = side q c ∧ side q b = side q d ∧ side q a ≠ side q b
@@ -74,12 +80,10 @@ structure Frame (V : Type) where
   base : Q
   forbidden : Q
 
-def base4 (k : Fin 5) (a b c d : Taxon4) : Q := match k with
-  | 0 => pairTopology a b
-  | 1 => pairTopology b c
-  | 2 => pairTopology a b
-  | 3 => pairTopology b c
-  | 4 => pairTopology c d
+def base4 (k : Fin 5) (a b c d : Taxon4) : Q :=
+  if k.val = 0 ∨ k.val = 2 then pairTopology a b
+  else if k.val = 1 ∨ k.val = 3 then pairTopology b c
+  else pairTopology c d
 
 def frame4 {V : Type} : Tree Taxon4 V → Option (Frame V)
   | .node _ (.node s (.node t (.leaf a) (.leaf b)) (.leaf c)) (.leaf d) =>
@@ -94,10 +98,11 @@ def frame4 {V : Type} : Tree Taxon4 V → Option (Frame V)
       some ⟨s,t,pairTopology c d,pairTopology a c⟩
   | _ => none
 
-def bits3 (r s t : Bool) : Fin 3 → Bool
+def bits3 (r s t : Bool) (i : Fin 3) : Bool :=
+  match i.val with
   | 0 => r
   | 1 => s
-  | 2 => t
+  | _ => t
 
 structure Edge (V : Type) where
   u : V
@@ -116,10 +121,10 @@ def Check.valid {L V : Type} (t : Tree L V) (c : Check L) : Prop :=
   ∃ z, Tree.prune c.select t = some z ∧ Tree.count z = 4 ∧ (Tree.leaves z).Nodup
 
 def reduced {L V : Type} (t : Tree L V) (c : Check L) : Tree Taxon4 V :=
-  (Tree.prune c.select t).getD (.leaf 0)
+  (Tree.prune c.select t).getD (.leaf (quartetTaxon 0))
 
 def getFrame {L V : Type} (v0 : V) (t : Tree L V) (c : Check L) : Frame V :=
-  (frame4 (reduced t c)).getD ⟨v0,v0,0,0⟩
+  (frame4 (reduced t c)).getD ⟨v0, v0, quartetIndex 0, quartetIndex 0⟩
 
 def edgeFor {L V : Type} (v0 : V) (t : Tree L V) (c : Check L) : Option (Edge V) :=
   let f := getFrame v0 t c
@@ -181,12 +186,13 @@ noncomputable def quartetDistance (q : Q) (pendant : Taxon4 → ℝ) (t : ℝ)
     (a b : Taxon4) : ℝ :=
   if a = b then 0 else pendant a + pendant b + if side q a = side q b then 0 else t
 
-noncomputable def fourSum (d : Taxon4 → Taxon4 → ℝ) : Q → ℝ
-  | 0 => d 0 1 + d 2 3
-  | 1 => d 0 2 + d 1 3
-  | 2 => d 0 3 + d 1 2
+noncomputable def fourSum (d : Taxon4 → Taxon4 → ℝ) (j : Q) : ℝ :=
+  if j.val = 0 then d (quartetTaxon 0) (quartetTaxon 1) + d (quartetTaxon 2) (quartetTaxon 3)
+  else if j.val = 1 then d (quartetTaxon 0) (quartetTaxon 2) + d (quartetTaxon 1) (quartetTaxon 3)
+  else d (quartetTaxon 0) (quartetTaxon 3) + d (quartetTaxon 1) (quartetTaxon 2)
 
-noncomputable def pendantSum (p : Taxon4 → ℝ) : ℝ := p 0 + p 1 + p 2 + p 3
+noncomputable def pendantSum (p : Taxon4 → ℝ) : ℝ :=
+  p (quartetTaxon 0) + p (quartetTaxon 1) + p (quartetTaxon 2) + p (quartetTaxon 3)
 
 noncomputable def mass {I : Type} [Fintype I] (w len : I → ℝ) (top : I → Q) (j : Q) : ℝ :=
   ∑ i, if top i = j then w i * len i else 0
@@ -197,7 +203,7 @@ noncomputable def meanDistance {I : Type} [Fintype I] (w len : I → ℝ)
 
 noncomputable def commonSum {I : Type} [Fintype I] (w len : I → ℝ)
     (pendant : I → Taxon4 → ℝ) : ℝ :=
-  ∑ i, w i * (pendantSum (pendant i) + 2*len i)
+  ∑ i, w i * (pendantSum (pendant i) + ((2 : ℕ) : ℝ) * len i)
 
 def MaximumIndex (s : Q → ℝ) (j : Q) : Prop := ∀ k, s k ≤ s j
 end DisplayedOrder

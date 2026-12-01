@@ -22,7 +22,7 @@ The root review found no substantive mathematical blocker after these repairs. A
 
 ## Deliberate limitations
 
-The pinned Lean build and standard axiom audit passed, including the finite rotation table checked by the kernel. Comparator, NanoDa, and external Palomar submission remain pending.
+All 22 targets passed the pinned build, standard axiom audit and local default Lean Comparator. NanoDa and external Palomar submission remain pending.
 
 A source review cannot establish that every tactic elaborates against the pinned Mathlib release. The proposed network theorem also has remaining Lean graph interfaces, listed exactly in `COVERAGE.md`. The submission bundle is prepared for review, not represented as an already accepted formalization.
 

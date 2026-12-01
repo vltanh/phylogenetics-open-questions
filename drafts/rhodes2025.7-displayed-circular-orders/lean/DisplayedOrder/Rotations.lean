@@ -5,13 +5,19 @@ namespace DisplayedOrder
 abbrev Q := Fin 3
 abbrev Taxon4 := Fin 4
 
-def side (q : Q) (a : Taxon4) : Bool := match q with
+abbrev quartetIndex (i : ℕ) : Q := @Fin.ofNat 3 ⟨Nat.succ_ne_zero 2⟩ i
+
+abbrev quartetTaxon (i : ℕ) : Taxon4 := @Fin.ofNat 4 ⟨Nat.succ_ne_zero 3⟩ i
+
+def side (q : Q) (a : Taxon4) : Bool := match q.val with
   | 0 => decide (a.val < 2)
   | 1 => decide (a.val % 2 = 0)
-  | 2 => decide (a = 0 ∨ a = 3)
+  | _ => decide (a.val = 0 ∨ a.val = 3)
 
 def pairTopology (a b : Taxon4) : Q :=
-  if side 0 a = side 0 b then 0 else if side 1 a = side 1 b then 1 else 2
+  if side (quartetIndex 0) a = side (quartetIndex 0) b then quartetIndex 0
+  else if side (quartetIndex 1) a = side (quartetIndex 1) b then quartetIndex 1
+  else quartetIndex 2
 
 def crosses (q : Q) : List Taxon4 → Prop
   | [a,b,c,d] => side q a = side q c ∧ side q b = side q d ∧ side q a ≠ side q b
@@ -32,12 +38,10 @@ structure Frame (V : Type) where
   base : Q
   forbidden : Q
 
-def base4 (k : Fin 5) (a b c d : Taxon4) : Q := match k with
-  | 0 => pairTopology a b
-  | 1 => pairTopology b c
-  | 2 => pairTopology a b
-  | 3 => pairTopology b c
-  | 4 => pairTopology c d
+def base4 (k : Fin 5) (a b c d : Taxon4) : Q :=
+  if k.val = 0 ∨ k.val = 2 then pairTopology a b
+  else if k.val = 1 ∨ k.val = 3 then pairTopology b c
+  else pairTopology c d
 
 def frame4 {V : Type} : Tree Taxon4 V → Option (Frame V)
   | .node _ (.node s (.node t (.leaf a) (.leaf b)) (.leaf c)) (.leaf d) =>
@@ -52,10 +56,11 @@ def frame4 {V : Type} : Tree Taxon4 V → Option (Frame V)
       some ⟨s,t,pairTopology c d,pairTopology a c⟩
   | _ => none
 
-def bits3 (r s t : Bool) : Fin 3 → Bool
+def bits3 (r s t : Bool) (i : Fin 3) : Bool :=
+  match i.val with
   | 0 => r
   | 1 => s
-  | 2 => t
+  | _ => t
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 10000000 in
@@ -114,10 +119,10 @@ def Check.valid {L V : Type} (t : Tree L V) (c : Check L) : Prop :=
   ∃ z, Tree.prune c.select t = some z ∧ Tree.count z = 4 ∧ (Tree.leaves z).Nodup
 
 def reduced {L V : Type} (t : Tree L V) (c : Check L) : Tree Taxon4 V :=
-  (Tree.prune c.select t).getD (.leaf 0)
+  (Tree.prune c.select t).getD (.leaf (quartetTaxon 0))
 
 def getFrame {L V : Type} (v0 : V) (t : Tree L V) (c : Check L) : Frame V :=
-  (frame4 (reduced t c)).getD ⟨v0,v0,0,0⟩
+  (frame4 (reduced t c)).getD ⟨v0, v0, quartetIndex 0, quartetIndex 0⟩
 
 def edgeFor {L V : Type} (v0 : V) (t : Tree L V) (c : Check L) : Option (Edge V) :=
   let f := getFrame v0 t c

@@ -8,17 +8,18 @@ noncomputable def quartetDistance (q : Q) (pendant : Taxon4 → ℝ) (t : ℝ)
     (a b : Taxon4) : ℝ :=
   if a = b then 0 else pendant a + pendant b + if side q a = side q b then 0 else t
 
-noncomputable def fourSum (d : Taxon4 → Taxon4 → ℝ) : Q → ℝ
-  | 0 => d 0 1 + d 2 3
-  | 1 => d 0 2 + d 1 3
-  | 2 => d 0 3 + d 1 2
+noncomputable def fourSum (d : Taxon4 → Taxon4 → ℝ) (j : Q) : ℝ :=
+  if j.val = 0 then d (quartetTaxon 0) (quartetTaxon 1) + d (quartetTaxon 2) (quartetTaxon 3)
+  else if j.val = 1 then d (quartetTaxon 0) (quartetTaxon 2) + d (quartetTaxon 1) (quartetTaxon 3)
+  else d (quartetTaxon 0) (quartetTaxon 3) + d (quartetTaxon 1) (quartetTaxon 2)
 
-noncomputable def pendantSum (p : Taxon4 → ℝ) : ℝ := p 0 + p 1 + p 2 + p 3
+noncomputable def pendantSum (p : Taxon4 → ℝ) : ℝ :=
+  p (quartetTaxon 0) + p (quartetTaxon 1) + p (quartetTaxon 2) + p (quartetTaxon 3)
 
 theorem quartet_four_sum (q j : Q) (p : Taxon4 → ℝ) (t : ℝ) :
     fourSum (quartetDistance q p t) j = pendantSum p + if q = j then 0 else 2*t := by
   fin_cases q <;> fin_cases j <;>
-    simp [fourSum,quartetDistance,side,pendantSum] <;> ring
+    simp [fourSum, quartetDistance, side, pendantSum, quartetTaxon, Fin.ofNat] <;> ring
 
 noncomputable def mass {I : Type} [Fintype I] (w len : I → ℝ) (top : I → Q) (j : Q) : ℝ :=
   ∑ i, if top i = j then w i * len i else 0
@@ -29,7 +30,7 @@ noncomputable def meanDistance {I : Type} [Fintype I] (w len : I → ℝ)
 
 noncomputable def commonSum {I : Type} [Fintype I] (w len : I → ℝ)
     (pendant : I → Taxon4 → ℝ) : ℝ :=
-  ∑ i, w i * (pendantSum (pendant i) + 2*len i)
+  ∑ i, w i * (pendantSum (pendant i) + ((2 : ℕ) : ℝ) * len i)
 
 theorem mean_four_sum {I : Type} [Fintype I] (w len : I → ℝ) (top : I → Q)
     (pendant : I → Taxon4 → ℝ) (j : Q) :
@@ -38,11 +39,11 @@ theorem mean_four_sum {I : Type} [Fintype I] (w len : I → ℝ) (top : I → Q)
   classical
   have hh : fourSum (meanDistance w len top pendant) j =
       ∑ i, w i * fourSum (quartetDistance (top i) (pendant i) (len i)) j := by
-    fin_cases j <;> simp only [fourSum,meanDistance]
+    fin_cases j <;> norm_num [fourSum, meanDistance]
     all_goals rw [← Finset.sum_add_distrib]
     all_goals apply Finset.sum_congr rfl; intro i hi; ring
   rw [hh]
-  simp only [commonSum,mass,Finset.mul_sum,← Finset.sum_sub_distrib]
+  simp only [commonSum, Nat.cast_ofNat, mass, Finset.mul_sum, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i hi
   rw [quartet_four_sum]

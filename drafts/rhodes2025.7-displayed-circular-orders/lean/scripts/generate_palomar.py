@@ -40,7 +40,7 @@ namespace Tree
 variable {L K V : Type}
 '''+defs('Tree',['leaves','count','word','prune','optionWord','shape4','vertices'])+'''
 end Tree
-'''+defs('Rotations',['Q','Taxon4','side','pairTopology','crosses'])+'''
+'''+defs('Rotations',['Q','Taxon4','quartetIndex','quartetTaxon','side','pairTopology','crosses'])+'''
 
 '''+SOURCES['Rotations'].split('instance (q : Q)',1)[1].split('\ndef allowed',1)[0].join(['instance (q : Q)',''])+'''
 

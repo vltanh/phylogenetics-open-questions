@@ -101,12 +101,12 @@ theorem three_shape (t : Tree L V) (h : count t = 3) :
         exact Or.inl ⟨u, v, a, b, c, rfl⟩
 
 def shape4 (k : Fin 5) (a b c d : L) (r s t : V) : Tree L V :=
-  match k with
+  match k.val with
   | 0 => .node r (.node s (.node t (.leaf a) (.leaf b)) (.leaf c)) (.leaf d)
   | 1 => .node r (.node s (.leaf a) (.node t (.leaf b) (.leaf c))) (.leaf d)
   | 2 => .node r (.node s (.leaf a) (.leaf b)) (.node t (.leaf c) (.leaf d))
   | 3 => .node r (.leaf a) (.node s (.node t (.leaf b) (.leaf c)) (.leaf d))
-  | 4 => .node r (.leaf a) (.node s (.leaf b) (.node t (.leaf c) (.leaf d)))
+  | _ => .node r (.leaf a) (.node s (.leaf b) (.node t (.leaf c) (.leaf d)))
 
 theorem four_shape (z : Tree L V) (h : count z = 4) :
     ∃ (k : Fin 5) (a b c d : L) (r s t : V), z = shape4 k a b c d r s t := by

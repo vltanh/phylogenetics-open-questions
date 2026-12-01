@@ -6,7 +6,7 @@ Research draft for **rhodes2025.7**, extending blob circular order beyond the ou
 
 **Claimed** is the status of the original question. It asks whether a meaningful extension exists; the manuscript supplies one, proves agreement with the authors' order on the original class, gives a recognizer for its domain, and identifies its positive-distance meaning. This is a proposed mathematical resolution supported by the stated proofs and reviews, awaiting independent human and novelty review.
 
-**Partial** is the status of the Lean formalization. All 22 finite tree and algebraic Solution targets passed the pinned Lean build and standard axiom audit. The graph oracle, graph/model interfaces, and explicit family remain paper-level. The distinction is also recorded in the manuscript and Palomar metadata.
+**Partial** is the status of the Lean formalization. All 22 targets passed the pinned build, standard axiom audit and local default Lean Comparator. The graph oracle, graph/model interfaces, and explicit family remain paper-level. The distinction is also recorded in the manuscript and Palomar metadata.
 
 ## Result
 
@@ -27,7 +27,7 @@ The network recognition and parameter-uniform characterization are the proposed 
 - `checks/verify.py` and `checks/results.json`: independent switching, quartet, rotation, order-set and family checks.
 - `COVERAGE.md`: statement-by-statement scope; `REVIEW.md`: review findings; `RESEARCH_RECORD.md`: selection and novelty audit; `VERIFICATION.md`: reproducible checks and limits.
 
-The Challenge has 22 intentional statement placeholders. The pinned Lean build and axiom audit passed for the Solution. Comparator, NanoDa, and external Palomar submission remain pending.
+The Challenge has 22 intentional statement placeholders. NanoDa and external Palomar submission remain pending.
 
 The literal finite tree and algebraic targets have complete source proofs. The **DAG oracle, switching-to-fork bridge, embedding interpretation, runtime proof, and explicit non-outer-planar family are handwritten mathematics with executable checks**, not Lean graph theorems. That remaining interface is stated in the paper, metadata and review record.
 

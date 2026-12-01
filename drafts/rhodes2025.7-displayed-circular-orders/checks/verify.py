@@ -152,6 +152,6 @@ def main():
  example=butterfly(5,2)
  Path('checks/example.json').write_text(json.dumps(example,indent=2)+'\n')
  Path('checks/example-output.json').write_text(json.dumps(R.recognize(example),indent=2)+'\n')
- result={'checks':dict(counts),'Lean_compilation':'not performed','random_seed':9041,'source':'independent switching enumeration and all circle enumeration'}
+ result={'checks':dict(counts),'runs_lean':False,'random_seed':9041,'source':'independent switching enumeration and all circle enumeration'}
  Path('checks/results.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
 if __name__=='__main__':main()

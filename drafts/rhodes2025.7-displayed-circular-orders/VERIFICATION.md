@@ -36,7 +36,7 @@ python3 checks/audit_sources.py
 
 The audit verifies generated Challenge/Solution synchronization, 22 target headers, independent Challenge imports, absence of proof escapes in library/Solution sources, local import existence, Comparator target correspondence and official v0.4 metadata validation. The Challenge's 22 `sorry` holes are intentional; they are not in the proof library or Solution.
 
-The allowed standard axioms in the Comparator are `propext`, `Quot.sound` and `Classical.choice`. The packaged axiom queries ran successfully. All 22 Solution targets use only these axioms.
+The allowed standard axioms in the Comparator are `propext`, `Quot.sound` and `Classical.choice`. All 22 Solution targets use only these axioms. All 22 targets passed the pinned build, standard axiom audit and local default Lean Comparator.
 
 ## PDF
 
@@ -44,8 +44,8 @@ The 10-page manuscript was compiled from LaTeX and all rendered pages were visua
 
 ## What remains unverified
 
-Comparator, NanoDa, external Palomar submission, and independent human review remain pending. The graph oracle and graph-to-tree/mixture bridges have complete handwritten arguments, executable finite checks and multi-agent source review; they are not encoded in the current Lean library. See `COVERAGE.md`.
+NanoDa, external Palomar submission, and independent human review remain pending. The graph oracle and graph-to-tree/mixture bridges have complete handwritten arguments, executable finite checks and multi-agent source review; they are not encoded in the current Lean library. See `COVERAGE.md`.
 
 ## Independent rerun of the shared-cache revision
 
-The root agent reran the entire revised suite and reproduced every recorded total, including 86,579 shared states, 4,704 indexed comparisons and the 2,409-vertex/1,207-state case. It also independently reviewed cache-state sufficiency, the forgotten-rank invariant, explicit-stack transitions, the nested-order LCA recurrence and branch extraction, finding no blocker. The finite Lean targets remain unchanged at 22; no new graph formalization or compilation is claimed.
+The root agent reran the entire revised suite and reproduced every recorded total, including 86,579 shared states, 4,704 indexed comparisons and the 2,409-vertex/1,207-state case. It also independently reviewed cache-state sufficiency, the forgotten-rank invariant, explicit-stack transitions, the nested-order LCA recurrence and branch extraction, finding no blocker. The finite Lean statements and formal scope remain as stated in the coverage map.

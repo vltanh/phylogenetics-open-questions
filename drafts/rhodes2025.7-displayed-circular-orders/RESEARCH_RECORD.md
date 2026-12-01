@@ -1,6 +1,6 @@
 # Selection and novelty record
 
-Question: **rhodes2025.7**, the authors' proposed extension of circular blob order beyond outer-labeled planar networks. Source: John A. Rhodes, Hector Baños, Jingcheng Xu and Cécile Ané, *Identifying circular orders for blobs in phylogenetic networks*, DOI [10.1016/j.aam.2024.102804](https://doi.org/10.1016/j.aam.2024.102804), especially Sections 4–7. Local source checked against arXiv:2402.11693v2.
+Question: **rhodes2025.7**, the authors' proposed extension of circular blob order beyond outer-labeled planar networks. Source: John A. Rhodes, Hector Baños, Jingcheng Xu and Cécile Ané, *Identifying circular orders for blobs in phylogenetic networks*, DOI [10.1016/j.aam.2024.102804](https://doi.org/10.1016/j.aam.2024.102804), especially Sections 4–7. Local source checked against arXiv:2402.11693v2. Definition 15 already intersects orders compatible with displayed trees at the induced four-object level for extended outer-labeled planar blobs. Section 7 motivates extending this property using non-outer-labeled-planar funnel examples. The all-network recognition, complete ambiguity and positive-mixture theorem are the new claims.
 
 **Question status: Claimed. Formalization status: Partial.** The original request is existential. The proposed extension, original-class agreement, algorithm, positive-data characterization and non-outer-labeled planar family together constitute the claimed mathematical answer. The compiled Lean project covers the finite core. The graph interfaces remain to be formalized.
 
