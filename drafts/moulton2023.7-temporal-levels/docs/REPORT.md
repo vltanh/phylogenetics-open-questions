@@ -1,0 +1,11 @@
+# Research and source checks
+
+Theorem 3 proves that all compatible time assignments on a rooted binary level-one network share one bounded integer column assignment. Theorem 4 gives an exact criterion for every clock on an explicit six-leaf binary normal level-two network. Its contemporaneous-leaf obstruction allows Jordan curves. Earlier leaf termination recovers straight-line drawings under the precise inequalities in the theorem.
+
+Proposition 1 specializes published track planarity after subdivision. Proposition 2 describes a finite search for a drawable clock. The paper does not determine the complexity of selecting an unspecified clock without enumerating orders.
+
+The binary Lean predicate includes the singleton. The level bound is imposed on every vertex-induced 2-connected subgraph of size at least three, equivalently on maximal such blocks. The comparison states abstract Jordan-arc planarity, exact temporal equalities, strict arcs, the normalized row-order certificate, one universal column assignment and the full level-two clock criterion. Real levels in Proposition 1 can be ranked via a height homeomorphism. Linear running times, the constructive geometry and the perturbation radii are analyzed in the paper. Nine implementation statements have an explicit `sorry` each. The Challenge repeats those nine targets with its own holes. Compilation, axiom audit and comparator execution were deferred.
+
+`python checks/times.py` checks integer segment intersections, verifies 4,035 straight drawings of ordered binary level-one block shapes with at least one gall through seven leaves under three compatible clocks per shape, and cross-checks strip recognition through four leaves. An independent permutation recognizer accepts exactly the predicted schedules on 165 tests of the six-leaf example, including simultaneous hybrid times and all 27 before/equal/after choices for the three earlier leaves in both event orders and three fork orders. A staggered straight coordinate witness is also checked.
+
+Tectonic rendered the TeX source. The Palomar submission metadata parser, source layout checker and local comparison of the nine statement signatures across Main, Challenge and Solution ran. No executable test supplies an infinite-family proof.
