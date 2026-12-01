@@ -1,0 +1,5 @@
+# Attribution and checks
+
+The-Anh Vu-Le directed the catalogue research. OpenAI Codex (GPT-6) located the sources, derived the insertion and spectral identities, drafted the TeX and Lean and wrote the exact arithmetic checker. Goh, Fuchs and Zhang supplied the edge-enumeration argument for Sackin. Bartoszek, Coronado, Mir and Rosselló supplied the published unconditional quadratic mean. No human mathematical review has been recorded.
+
+The finite checks evaluate the one-step identity for all shapes through nine leaves and three nonpolynomial scores. They compare the conditional formula with explicit zero-, one- and two-step growth for every seed through six leaves and a basis of symmetric homogeneous scores in each degree 0 through 6. The quadratic mean was compared with Bartoszek et al. through 50 leaves. Tectonic rendered the three-page PDF. Palomar metadata and source inspection and the five implementation/Challenge/Solution signature comparisons ran. Lean compilation, axiom audit and Comparator were deferred.
