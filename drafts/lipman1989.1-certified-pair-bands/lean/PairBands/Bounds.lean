@@ -44,9 +44,13 @@ theorem scalar_cap {E H : Type*} [Fintype E] [Fintype H] [DecidableEq E]
       apply le_of_eq
       apply Finset.sum_congr rfl
       intro f hf
-      simp [z, show f ≠ e by rintro rfl; exact away h hf]
+      have hfe : f ≠ e := by
+        intro heq
+        subst f
+        exact away h hf
+      simp [z, hfe]
   have bound := weak_duality block gain x z hx cover
-  have zz : (∑ f, z f) = ∑ f ∈ Finset.univ.erase e, c f-p f := by
+  have zz : (∑ f, z f) = ∑ f ∈ Finset.univ.erase e, (c f - p f) := by
     rw [← Finset.sum_erase_add _ _ (Finset.mem_univ e)]
     simp only [z,if_pos,add_zero]
     apply Finset.sum_congr rfl
@@ -80,9 +84,9 @@ theorem optimal_certificate {E H : Type*} [Fintype E] [Fintype H] [DecidableEq E
   · intro z' hz'; rw [← equal]; exact weak_duality block gain x z' hx hz'
 
 /-- A minimum-through-a-vertex identity on any path model with independent prefix and suffix minima. -/
-theorem prefix_suffix (prefix suffix : Set ℝ) (a b : ℝ)
-    (ha : IsLeast prefix a) (hb : IsLeast suffix b) :
-    IsLeast {x : ℝ | ∃ u ∈ prefix, ∃ v ∈ suffix, x=u+v} (a+b) := by
+theorem prefix_suffix («prefix» suffix : Set ℝ) (a b : ℝ)
+    (ha : IsLeast «prefix» a) (hb : IsLeast suffix b) :
+    IsLeast {x : ℝ | ∃ u ∈ «prefix», ∃ v ∈ suffix, x=u+v} (a+b) := by
   constructor
   · exact ⟨a,ha.1,b,hb.1,rfl⟩
   · rintro x ⟨u,hu,v,hv,rfl⟩; exact add_le_add (ha.2 hu) (hb.2 hv)

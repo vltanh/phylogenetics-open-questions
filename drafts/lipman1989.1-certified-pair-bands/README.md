@@ -11,6 +11,8 @@ python3 checks/pair_bounds.py 0 1 01 010 --pair 0 3 --budget 9
 python3 checks/verify.py
 ```
 
-**Lean status is draft, uncompiled.** Nine benchmark declarations cover the packing inequalities, scalar cap, cell exclusion, matching primal and dual certificates, path composition, and finite examples. The manuscript invokes standard strong linear-programming duality for the existence of an optimal certificate. [Lean draft](lean/PairBands/Bounds.lean) · [Standalone checker](checks/verify.py)
+**Lean verified.** The pinned full build and all nine targets pass Lean and NanoDa; the enforcing whole-project audit checks 46 declarations with only the standard three axioms. Nine benchmark declarations cover the packing inequalities, scalar cap, cell exclusion, matching primal and dual certificates, path composition, and finite examples. The manuscript invokes standard strong linear-programming duality for the existence of an optimal certificate. [Lean draft](lean/PairBands/Bounds.lean) · [Standalone checker](checks/verify.py)
 
 The standalone Palomar-format package has project path `lean`. [Comparator](lean/palomar/PairBands/comparator.json) · [Submission metadata](lean/palomar/PairBands/formalization.yaml) · [Credits](docs/CREDITS.md)
+
+[Source review and formal boundary](docs/VERIFICATION.md) · [Review packet](SUBMISSION.md) · [Standalone archive](submission.zip).

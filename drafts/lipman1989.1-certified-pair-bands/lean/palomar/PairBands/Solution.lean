@@ -40,10 +40,10 @@ theorem optimal_certificate {E H : Type*} [Fintype E] [Fintype H] [DecidableEq E
     (∀ z' : E → ℝ, Covers block gain z' → (∑ e, z e) ≤ ∑ e, z' e) :=
   PairBands.optimal_certificate block gain x z hx hz equal
 
-theorem prefix_suffix (prefix suffix : Set ℝ) (a b : ℝ)
-    (ha : IsLeast prefix a) (hb : IsLeast suffix b) :
-    IsLeast {x : ℝ | ∃ u ∈ prefix, ∃ v ∈ suffix, x=u+v} (a+b) :=
-  PairBands.prefix_suffix prefix suffix a b ha hb
+theorem prefix_suffix («prefix» suffix : Set ℝ) (a b : ℝ)
+    (ha : IsLeast «prefix» a) (hb : IsLeast suffix b) :
+    IsLeast {x : ℝ | ∃ u ∈ «prefix», ∃ v ∈ suffix, x=u+v} (a+b) :=
+  PairBands.prefix_suffix «prefix» suffix a b ha hb
 
 theorem scalar_instance : optimum [[false],[true],[false,false],[false,true]] = some 8 ∧
     optimum [[false],[true],[false,true]] = some 4 ∧
