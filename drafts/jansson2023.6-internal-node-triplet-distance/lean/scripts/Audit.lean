@@ -1,4 +1,4 @@
-import TripletDistance
+import TripletDistance.Main
 
 #print axioms TripletDistance.pair2_subset_singleton
 #print axioms TripletDistance.singleton_cross_zero

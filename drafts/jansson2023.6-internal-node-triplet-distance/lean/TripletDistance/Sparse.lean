@@ -54,7 +54,8 @@ theorem singleton_inter_factor_zero (w : L → ℚ) (a : L) (B : Finset L) :
           (mass w {a} - mass w ({a} ∩ nodeCluster C b))) *
           mass w (Y ∩ nodeCluster C b) := by ring
       _ = 0 := by rw [singleton_inter_factor_zero]; simp
-  simp [denseGamma2, childSum, hz]
+  simp only [denseGamma2, childSum, pair2_singleton, pair2_singleton_inter, hz,
+    Finset.sum_const_zero, add_zero, mul_zero, zero_mul, sub_zero]
 
 @[simp] theorem gamma2_empty (w : L → ℚ) (C : I → Finset L)
     (K : ChildSet I L) (Y : Finset L) : denseGamma2 w C K ∅ Y = 0 := by

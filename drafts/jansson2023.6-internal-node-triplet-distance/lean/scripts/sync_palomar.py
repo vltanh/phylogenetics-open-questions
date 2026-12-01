@@ -67,7 +67,7 @@ def render():
         'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
         'enable_nanoda': True,
     }
-    audit = 'import TripletDistance\n\n' + '\n'.join(
+    audit = 'import TripletDistance.Main\n\n' + '\n'.join(
         '#print axioms TripletDistance.' + n
         for module in MODULES[1:] for n in TARGETS[module]) + '\n'
     return {

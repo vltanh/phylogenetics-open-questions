@@ -22,7 +22,6 @@ holes are intentional. `Audit.lean` prints axiom dependencies for the library
 targets. Comparator is configured for the independent matching targets and
 the standard axioms only; NanoDa is enabled.
 
-**Prepared for submission, not submitted or accepted.** Compilation, the axiom
-audit, Comparator and NanoDa remain to be run. The registry's source-level
-`proved` entries mean that complete proof scripts are supplied, not that kernel
-replay has occurred. See `VERIFICATION.md` for the exact formal boundary.
+The pinned build and target dependency audit passed. Comparator accepted
+all 19 targets in Lean and NanoDa. The submission metadata records those
+checks, and [VERIFICATION.md](VERIFICATION.md) gives their scope and commands.

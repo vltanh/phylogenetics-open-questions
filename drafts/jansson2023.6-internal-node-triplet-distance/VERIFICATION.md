@@ -1,8 +1,9 @@
 # Verification record
 
-The mathematics and Lean source are draft research artifacts. **No Lean
-compilation or kernel replay was requested or run.** Complete proof scripts
-are provided; their successful elaboration remains unverified.
+The pinned Lean build passed on November 30, 2026. Comparator accepted all
+19 original targets in both Lean and NanoDa. The dependency audit checked
+188 library and Solution declarations and found only `propext`,
+`Classical.choice` and `Quot.sound`.
 
 ## Exact executable checks
 
@@ -60,7 +61,23 @@ axiom declarations; the Challenge has exactly 19 intentional holes. Both
 standalone Palomar files import only Mathlib. The Solution repeats the
 canonical proof bodies with the namespace changed.
 
-The five-page PDF was built twice with resolved references and inspected on
+The refreshed PDF was rebuilt with resolved references and inspected on
 every page. The deterministic ZIP and all member hashes pass regeneration
 and read-back checks. The exact checker counts appear in `checks/report.json`.
 Human review, source-author endorsement and Palomar acceptance are not claimed.
+
+
+## Reproducing the formal checks
+
+Run from `lean/` with the pinned dependencies.
+
+```sh
+lake build
+lake env lean scripts/Audit.lean
+PATH="$(lean --print-prefix)/bin:$PATH" lake env lake comparator --config=palomar/TripletDistance/comparator.json
+```
+
+Integration repaired singleton-cancellation simplification and an unintended
+recursive rewrite of the ordered-pair decomposition. The original target
+statements and definition bodies were preserved. The audit command now
+imports the built `TripletDistance.Main` module.

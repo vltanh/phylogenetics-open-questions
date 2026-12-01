@@ -138,7 +138,8 @@ theorem singleton_inter_factor_zero (w : L → ℚ) (a : L) (B : Finset L) :
           (mass w {a} - mass w ({a} ∩ nodeCluster C b))) *
           mass w (Y ∩ nodeCluster C b) := by ring
       _ = 0 := by rw [singleton_inter_factor_zero]; simp
-  simp [denseGamma2, childSum, hz]
+  simp only [denseGamma2, childSum, pair2_singleton, pair2_singleton_inter, hz,
+    Finset.sum_const_zero, add_zero, mul_zero, zero_mul, sub_zero]
 
 @[simp] theorem gamma2_empty (w : L → ℚ) (C : I → Finset L)
     (K : ChildSet I L) (Y : Finset L) : denseGamma2 w C K ∅ Y = 0 := by
@@ -292,9 +293,17 @@ theorem pair2_ordered (w : L → ℚ) (s : Finset L) :
   have square : mass w s ^ 2 =
       mass (fun a => w a ^ 2) s +
       ∑ a ∈ s, ∑ b ∈ s, if a ≠ b then w a * w b else 0 := by
-    rw [pow_two, mass, Finset.sum_mul_sum]
-    simp_rw [pointwise, Finset.sum_add_distrib]
-    simp [mass, eq_comm]
+    calc
+      _ = ∑ a ∈ s, ∑ b ∈ s,
+          ((if a = b then w a ^ 2 else 0) +
+            (if a ≠ b then w a * w b else 0)) := by
+        rw [pow_two, mass, Finset.sum_mul_sum]
+        apply Finset.sum_congr rfl
+        intro a ha
+        apply Finset.sum_congr rfl
+        intro b hb
+        exact pointwise a b
+      _ = _ := by simp [Finset.sum_add_distrib, mass, eq_comm]
   unfold pair2
   rw [square]
   ring

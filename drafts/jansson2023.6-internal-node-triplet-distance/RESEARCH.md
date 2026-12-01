@@ -53,7 +53,6 @@ not a second novelty claim.
 
 ## Remaining work
 
-- Lean elaboration, kernel replay, compiled axiom audit and Comparator/NanoDa.
 - Human mathematical and literature review.
 - Optimized array implementation and benchmarking against `qtd` and the
   cache-oblivious O(n log n) implementation. No empirical speed superiority is

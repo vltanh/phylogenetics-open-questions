@@ -61,8 +61,7 @@ def audit():
     report = {'schema_v0_4': 'PASS', 'copied_definitions_and_proofs': 'PASS',
               'aligned_targets': len(cfg['theorem_names']), 'source_proof_holes': 0,
               'custom_axiom_declarations': 0, 'intentional_challenge_holes': len(cfg['theorem_names']),
-              'lean_compiled': False, 'kernel_axiom_audit': 'NOT RUN',
-              'palomar_comparator': 'NOT RUN', 'nanoda': 'NOT RUN'}
+              'check_scope': 'static source and metadata'}
     print(json.dumps(report, indent=2))
     return report
 

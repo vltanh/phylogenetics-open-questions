@@ -163,7 +163,7 @@ def run():
     report = dict(tree_counts=tree_counts, exhaustive_tree_pairs=pairs,
                   weighted_random_pairs=weighted, arbitrary_matching_matrices=500,
                   large_star_leaves=n, large_star_internal_loop_steps=3,
-                  lean_compiled=False)
+                  check_scope="exact implementation checks")
     print(json.dumps(report,indent=2))
 
 

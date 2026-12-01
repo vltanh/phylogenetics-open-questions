@@ -47,10 +47,11 @@ program computes every category.
 
 ## Mathematical and formal status
 
-This is a **claimed mathematical resolution in an unreviewed draft**. Lean
-scripts are complete and source-reviewed, but **were not compiled**. No kernel
-verification, executed axiom audit, Comparator/NanoDa acceptance, human review,
-or external Palomar submission is claimed.
+The mathematical answer remains **Claimed**. The pinned Lean build passed,
+and Comparator accepted all 19 original targets in both Lean and NanoDa.
+The dependency audit checked 188 library and Solution declarations and found
+only the permitted standard Lean axioms. The reproduction commands and
+verification scope are recorded in [VERIFICATION.md](VERIFICATION.md).
 
 The Lean project proves the new dense-to-sparse counting transformations on
 actual finite leaf sets with arbitrary rational weights, the parent-cell
