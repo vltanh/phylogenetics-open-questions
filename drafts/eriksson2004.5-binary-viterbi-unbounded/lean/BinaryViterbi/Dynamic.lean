@@ -76,12 +76,15 @@ theorem faceBest_correct (t : Tree) (p : Bool) (q : ℝ) :
             obtain ⟨hu0, hv0, hei, hej⟩ := join_face hzero
             have hua := (ha i).1 u hu hu0
             have hvb := (hb j).1 v hv hv0
+            rw [score_join]
+            simp only [Counts.faceScore] at hua hvb
             cases p <;> cases i <;> cases j <;>
-              simp_all [faceBest, Counts.edge, Counts.faceScore, score_join]
-              <;> try { linarith [le_max_left (faceBest a false q) (1 + faceBest a true q),
+              norm_num [Counts.edge] at hei <;> norm_num [Counts.edge] at hej <;>
+              norm_num [faceBest, Counts.edge, Counts.faceScore]
+              <;> linarith [le_max_left (faceBest a false q) (1 + faceBest a true q),
                     le_max_right (faceBest a false q) (1 + faceBest a true q),
                     le_max_left (faceBest b false q) (1 + faceBest b true q),
-                    le_max_right (faceBest b false q) (1 + faceBest b true q)] }
+                    le_max_right (faceBest b false q) (1 + faceBest b true q)]
       · obtain ⟨x0, hx0, hz0, hs0⟩ := (ha false).2
         obtain ⟨x1, hx1, hz1, hs1⟩ := (ha true).2
         obtain ⟨y0, hy0, ht0, hr0⟩ := (hb false).2

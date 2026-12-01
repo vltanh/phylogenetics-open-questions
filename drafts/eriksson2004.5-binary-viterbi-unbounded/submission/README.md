@@ -1,11 +1,11 @@
 # Palomar submission package
 
-**Status: source-reviewed proof draft; Lean uncompiled; not submitted.**
+**Result status: Claimed (unpublished). The pinned build, twelve independent Lean/NanoDa target comparisons, and 333-declaration whole-library audit pass. Not submitted to Palomar.**
 
 | Field | Value |
 | --- | --- |
 | Catalogue question | `eriksson2004.5` |
-| Project path | `eriksson2004.5-binary-viterbi-unbounded/lean` |
+| Project path | Repository: `drafts/eriksson2004.5-binary-viterbi-unbounded/lean`; archive: `eriksson2004.5-binary-viterbi-unbounded/lean` |
 | Challenge module | `BinaryViterbi.Challenge` |
 | Solution module | `BinaryViterbi.Solution` |
 | Target namespace | `BinaryViterbiChallenge` |
@@ -44,7 +44,7 @@ python3 checks/check_package.py --archive
 the ZIP hash. The package checker compares manifest hashes both to the working
 files and to the ZIP bytes, and checks for missing or surplus entries.
 
-## Formal verification still to execute
+## Executed formal verification
 
 After extracting, enter the project path and run:
 
@@ -61,7 +61,5 @@ check has already passed. After building, run
 not an added Lake dependency of this project.
 
 The Comparator configuration permits only `propext`, `Quot.sound`, and
-`Classical.choice` and requests NanoDa verification. This is a requested policy,
-not an executed axiom report. Record the actual build, audit, Comparator, and
-NanoDa outcomes before describing the package as kernel-verified. No external
+`Classical.choice` and requests NanoDa verification. Both kernels accept all twelve independent targets. The whole-library/Solution audit confirms only these dependencies across 333 declarations. See [integration review](../docs/REVIEW.md) for source and statement fidelity, repairs and exact computational checks. No external
 Palomar submission has been made.

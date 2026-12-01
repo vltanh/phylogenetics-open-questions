@@ -6,6 +6,8 @@ transition parameters. A `Tree` is rooted and full binary: every vertex has eith
 zero or two children. `Realizes` is the literal edge-count recursion for all binary
 labelings; no independent-set representation or optimization conclusion is assumed.
 -/
+noncomputable section
+
 -- BEGIN SHARED DEFINITIONS
 namespace BinaryViterbi
 

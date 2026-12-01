@@ -59,7 +59,11 @@ theorem touching_line {a b c d lo mid hi : ℝ} (hl : lo < mid) (hu : mid < hi)
     have hb : 0 < b - d := lt_of_not_ge h
     have hp : 0 < (b - d) * (hi - mid) := mul_pos hb (by linarith)
     nlinarith
-  constructor <;> nlinarith
+  have hbd : b = d := by linarith
+  constructor
+  · rw [hbd] at hmid
+    linarith
+  · exact hbd
 
 /-- The two free face coordinates of every maximizer, in literal transition counts. -/
 theorem optimal_profile (k r : ℕ) (hk : 1 ≤ k) (hr : r ≤ k) {x : Counts}
@@ -161,7 +165,7 @@ theorem point_injective : Function.Injective Counts.point := by
   · have hc := congrFun h 3
     simpa [Counts.point] using hc
 
-def scoreMap (n : ℕ) (q : ℝ) : (Fin 4 → ℝ) →ₗ[ℝ] ℝ :=
+noncomputable def scoreMap (n : ℕ) (q : ℝ) : (Fin 4 → ℝ) →ₗ[ℝ] ℝ :=
   LinearMap.proj 1 + (1 - q / 2) • LinearMap.proj 2 - (n : ℝ) • LinearMap.proj 3
 
 @[simp] theorem scoreMap_point (n : ℕ) (q : ℝ) (x : Counts) :
@@ -196,7 +200,7 @@ theorem strict_support_extreme {S : Set (Fin 4 → ℝ)} {v : Fin 4 → ℝ}
       · left
         rw [← add_smul, hab, one_smul]
       · right
-        have hp : 0 < b * (l v - l y) := mul_pos hbp (by linarith)
+        have hp : 0 < b * (l x - l y) := mul_pos hbp (by linarith)
         simp only [map_add, map_smul, smul_eq_mul]
         nlinarith
     · right

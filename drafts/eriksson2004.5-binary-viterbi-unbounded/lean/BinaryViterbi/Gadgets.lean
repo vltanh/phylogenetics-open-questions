@@ -55,6 +55,7 @@ theorem even_values (j : ℕ) {q : ℝ} (hq : 0 ≤ q) (hqu : q ≤ 1) :
     (attached (evenGadget j) q).1 = (2 * j : ℝ) * (3 - q) ∧
     best (evenGadget j) q = (2 * j : ℝ) * (3 - q) + hinge (2 * j + 1) q := by
   have hleaf : best .leaf q = 1 - q := by
+    change max 0 (1 - q) = 1 - q
     exact max_eq_right (by linarith)
   have hleaf0 : (attached .leaf q).1 = 0 := rfl
   induction j with
@@ -80,7 +81,8 @@ theorem even_values (j : ℕ) {q : ℝ} (hq : 0 ≤ q) (hqu : q ≤ 1) :
         simp only [evenGadget, attached_fork_one, attached_fork_zero, ih.2, hleaf]
         push_cast
         ring
-      refine ⟨hu, ?_⟩
+      refine ⟨?_, ?_⟩
+      · simpa only [Nat.cast_add, Nat.cast_one] using hu
       change max (attached (evenGadget (j + 1)) q).1
           (attached (evenGadget (j + 1)) q).2 = _
       rw [hu, hs]
@@ -92,7 +94,7 @@ theorem even_values (j : ℕ) {q : ℝ} (hq : 0 ≤ q) (hqu : q ≤ 1) :
                 congr 1 <;> ring
         _ = (2 * (j + 1) : ℝ) * (3 - q) + hinge (2 * j + 1 + 2) q := by
               rw [max_shift, hinge_sub_two hq]
-        _ = _ := by congr 2; omega
+        _ = _ := by simp only [Nat.cast_add, Nat.cast_one]; congr 2 <;> omega
 
 theorem odd_values (j : ℕ) {q : ℝ} (hq : 0 ≤ q) (hqu : q ≤ 1) :
     (attached (oddGadget j) q).1 =
@@ -137,6 +139,6 @@ theorem gadget_values (J j : ℕ) {q : ℝ} (hq : 0 ≤ q) (hqu : q ≤ 1)
   refine ⟨hu, hs, ?_⟩
   change max (attached (gadget J j) q).1 (attached (gadget J j) q).2 = _
   rw [hu, hs, max_eq_left]
-  linarith [le_max_left 0 (1 - (2 * j + 1 : ℝ) * q)]
+  linarith [(hinge_bounds (m := 2 * j + 1) (by omega) hq hqu).1]
 
 end BinaryViterbi

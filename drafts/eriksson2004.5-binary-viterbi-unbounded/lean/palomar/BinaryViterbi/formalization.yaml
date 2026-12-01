@@ -2,12 +2,11 @@
 version: v0.4
 project:
   name: Binary Viterbi polytopes have unboundedly many vertices
-  description: Source-reviewed, uncompiled Lean proof draft disproving Eriksson (2004), Conjecture 4.
-    For every k >= 1, an explicit rooted full binary tree with 30*k^2 + 42*k - 1 vertices has at least
-    k+1 distinct exposed vertices in the four-parameter fully observed binary homogeneous Viterbi polytope.
-    The development includes literal labelings, exact support recurrences, insulated gadgets, the root
-    correction, a finite penalty exposing the profiles in the full polytope, and membership in Mathlib
-    real convex-hull extremePoints.
+  description: Kernel-checked Lean formalization disproving Eriksson (2004), Conjecture 4. For every k >= 1, an
+    explicit rooted full binary tree with 30*k^2 + 42*k - 1 vertices has at least k+1 distinct exposed vertices
+    in the four-parameter fully observed binary homogeneous Viterbi polytope. The development includes literal labelings,
+    exact support recurrences, insulated gadgets, the root correction, a finite penalty exposing the profiles in
+    the full polytope, and membership in Mathlib real convex-hull extremePoints.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -32,8 +31,8 @@ sources:
   type: original-proof
   location: Theorems 1.1 and 4.1, Lemmas 2.1-4.2 of the accompanying paper
   relationship: formalizes
-  note: AI-assisted research draft in this directory. The accompanying Lean source is reviewed and uncompiled;
-    no kernel or human peer-review claim is made.
+  note: 'AI-assisted unpublished research draft in this directory. All twelve independent targets pass Lean and
+    NanoDa comparison. Result status: Claimed; no human endorsement or registry submission is claimed.'
   license: Apache-2.0
   author_endorsement: n/a
 - title: Toric ideals of homogeneous phylogenetic models
@@ -44,8 +43,8 @@ sources:
   location: ISSAC 2004, Section 3, Conjecture 4; author PDF https://www.nickeriksson.com/pdf/phylogenetic-paper.pdf
   relationship: background
   note: Supplies the original uniform-bound conjecture, fully observed model, independent transition parameters,
-    and full binary tree convention. The present construction disproves the conjecture. No row-normalized
-    stochastic parameter claim is made.
+    and full binary tree convention. The present construction disproves the conjecture. No row-normalized stochastic
+    parameter claim is made.
   author_endorsement: not-contacted
 - title: Viterbi sequences and polytopes
   authors:
@@ -62,23 +61,24 @@ automation:
   - method: agent
     framework: OpenAI Codex
     tool_setup: A research agent developed the construction, manuscript, Lean draft, exact rational dynamic-programming
-      checks, and packaging. A coordinating agent independently reviewed the mathematics and core Lean
-      source, checked pinned Mathlib signatures, refreshed the duplicate/literature audit, and reran the
-      computation.
-    prompting_notes: Select untouched algebraic phylogenetics questions, prioritize longstanding tractable
-      problems, strengthen toward the original authors intent, and provide a paper with matching reviewed
-      uncompiled Lean proof and Palomar package.
-  notes: The user directed the project. AI agents wrote and reviewed the proof and sources. Model-version
-    details and measured costs were not independently recorded. No person is claimed to have checked the
-    proof line by line. No Lean compilation, axiom-audit execution, Comparator, NanoDa, or Palomar submission
-    occurred.
+      checks, and packaging. A coordinating agent independently reviewed the mathematics and core Lean source, checked
+      pinned Mathlib signatures, refreshed the duplicate/literature audit, and reran the computation. Integration
+      repaired proof elaboration while preserving all original theorem statements and the shared definition block,
+      then ran the pinned build, dependency audits, both independent kernels, exact DP checks and artifact refresh.
+    prompting_notes: Select untouched algebraic phylogenetics questions, prioritize longstanding tractable problems,
+      strengthen toward the original authors intent, and provide a paper with matching reviewed Lean proof and Palomar
+      package.
+  notes: The user directed the project. AI agents wrote and reviewed the proof and sources. Model-version details
+    and measured costs were not independently recorded. No person is claimed to have checked the proof line by line.
+    The pinned build, executable dependency audit and independent Lean/NanoDa comparisons pass. No Palomar registry
+    submission occurred.
 status:
-  scope: Proof-draft-uncompiled. Every main mathematical claim of the manuscript is represented by the
-    same construction and proof in the library and twelve independent Challenge/Solution targets. The
-    paper-to-Lean table lists auxiliary claims. The at-most-n square-root asymptotic observation is an
-    elementary consequence of the exact size formula and is not separately formalized. Bibliographical
-    background is not asserted as formalized. Zero admission counts below are source scans, not elaboration
-    or axiom-audit results.
+  scope: 'Kernel-checked formal targets. Result status: Claimed (unpublished). Every main mathematical claim of
+    the manuscript is represented by the same construction and proof in the library and twelve independent Challenge/Solution
+    targets. The paper-to-Lean table lists auxiliary claims. The at-most-n square-root asymptotic observation is
+    an elementary consequence of the exact size formula and is not separately formalized. Bibliographical background
+    is not asserted as formalized. The pinned build, twelve independent Lean/NanoDa target comparisons, and enforced
+    whole-library/Solution audit of 333 declarations pass.'
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -142,88 +142,94 @@ status:
     sorry_count: 0
     comparator_config: palomar/BinaryViterbi/comparator.json
     literature_dependencies: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 fidelity:
-  divergences: 'No mathematical strengthening or weakening is hidden in the translation: Tree enforces
-    full binary branching, Realizes represents all observed vertex labelings, and polytope is a real convex
-    hull of actual transition counts. The main result concerns four independent transition parameters,
-    exactly as in the source. Natural-number size equality is stated as nodes + 1 = 30*k*k + 42*k, avoiding
-    truncated subtraction. Formal source review is complete, but elaboration remains unexecuted.'
+  divergences: 'No mathematical strengthening or weakening is hidden in the translation: Tree enforces full binary
+    branching, Realizes represents all observed vertex labelings, and polytope is a real convex hull of actual transition
+    counts. The main result concerns four independent transition parameters, exactly as in the source. Natural-number
+    size equality is stated as nodes + 1 = 30*k*k + 42*k, avoiding truncated subtraction. All original theorem statements
+    and the shared mathematical definition block are preserved. A noncomputable section outside that block enables
+    classical real operations; the scoreMap type and defining expression are unchanged. Elaboration, audits and
+    both independent kernels pass.'
 review:
-  status: agent-reviewed; proof-draft-uncompiled
+  status: agent-reviewed; kernel-checked
   reviewers:
   - OpenAI Codex research agent
   - OpenAI Codex coordinating agent
-  notes: Independent mathematical review checked the actual-tree face bridge, gadget recurrences, assembly
-    correction, all count formulas, and full convex-hull exposure. Source review checked the main Lean
-    proof structure and cited Mathlib APIs. Exact DP passed 192 rational parameter checks and 90 unique-profile
-    checks for k=1..12. All six PDF pages were visually reviewed. Metadata, statement headers, synchronized
-    definitions, source admission scans, and archive hashes were checked. No Lean kernel or human peer
-    review is claimed. The actual used-axiom lists are intentionally omitted because the audit has not
-    been executed; the comparator permitted-axiom list is only a policy.
+  notes: Independent mathematical review checked the actual-tree face bridge, gadget recurrences, assembly correction,
+    all count formulas, and full convex-hull exposure. Source review checked the main Lean proof structure and cited
+    Mathlib APIs. Exact DP passed 192 rational parameter checks and 90 unique-profile checks for k=1..12. All six
+    PDF pages were visually reviewed. Metadata, statement headers, synchronized definitions, source admission scans,
+    and archive hashes were checked.  Pinned build, twelve independent Lean/NanoDa comparisons, and the enforced
+    333-declaration dependency audit pass. No human peer review, author endorsement or Palomar registry submission
+    is claimed.
 alignment:
   namespace: BinaryViterbiChallenge
-  status: proof-draft-uncompiled
+  status: kernel-checked
   statements:
   - source: Lemma 2.1
     lean: BinaryViterbiChallenge.faceBest_correct
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Dynamic
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Lemma 2.2
     lean: BinaryViterbiChallenge.complete_faceBest
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Dynamic
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Lemma 3.1
     lean: BinaryViterbiChallenge.even_values
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Gadgets
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Lemma 3.2
     lean: BinaryViterbiChallenge.gadget_values
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Gadgets
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Theorem 1.1; Theorem 4.1
     lean: BinaryViterbiChallenge.construction_size
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Assembly
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Lemma 3.3
     lean: BinaryViterbiChallenge.comb_rootedBest
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Assembly
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Theorem 4.1
     lean: BinaryViterbiChallenge.support_formula
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Assembly
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Theorem 4.1
     lean: BinaryViterbiChallenge.regime_correct
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Vertices
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Lemma 4.2
     lean: BinaryViterbiChallenge.optimal_profile
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Vertices
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Lemma 4.2
     lean: BinaryViterbiChallenge.full_unique
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Vertices
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Theorem 1.1
     lean: BinaryViterbiChallenge.many_vertices
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Vertices
-    status: proof-draft-uncompiled
+    status: kernel-checked
   - source: Theorem 1.1
     lean: BinaryViterbiChallenge.binary_vertices_unbounded
     module: BinaryViterbi.Solution
     library_module: BinaryViterbi.Vertices
-    status: proof-draft-uncompiled
-  auxiliary_claims: README.md and Section 5 of docs/paper.pdf map each numbered paper claim and auxiliary
-    bridge to its source declaration.
+    status: kernel-checked
+  auxiliary_claims: README.md and Section 5 of docs/paper.pdf map each numbered paper claim and auxiliary bridge
+    to its source declaration.
 acknowledgements: Lean 4, Mathlib, and the repository reference layout fischer2025-perfect.3-fixing-taxon-extremum.

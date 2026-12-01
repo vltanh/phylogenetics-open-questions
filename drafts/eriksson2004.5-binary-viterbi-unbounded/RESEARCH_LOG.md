@@ -85,9 +85,13 @@ compilation, axiom audit, Comparator, or NanoDa run was performed.
   transition matrices, an additional restriction excluded in the original
   polytope formulation.
 - The same source's general quadratic-generation and Gröbner-basis questions.
-- Lean elaboration, kernel verification, the executed axiom audit, Comparator,
-  and independent human review of the submitted draft.
+- Independent human review and Palomar registry submission of the draft.
 
 Optional symmetries can add further vertices, but were not incorporated into
 the claimed theorem. The packaged result focuses on the proved parametric
 family and complete model-to-polytope argument.
+
+
+## Integration verification — 30 November 2026
+
+The pinned Lean/Mathlib project now builds. All twelve original targets pass independent Challenge comparison with both Lean and NanoDa kernels. The whole-library/Solution audit permits only standard axioms across 333 declarations. All 53 original theorem headers and the complete shared definition block are preserved. Exact all-labeling DP reruns pass the 192 parameter and 90 unique-profile checks. Repairs, formal boundaries and artifact checks are recorded in [docs/REVIEW.md](docs/REVIEW.md). The unpublished result remains Claimed.

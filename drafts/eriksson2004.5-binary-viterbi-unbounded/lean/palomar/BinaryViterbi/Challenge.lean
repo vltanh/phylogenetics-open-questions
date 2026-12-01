@@ -2,6 +2,8 @@ import Mathlib
 
 /-! Independent statement environment: only Mathlib is imported. -/
 
+noncomputable section
+
 -- BEGIN SHARED DEFINITIONS
 namespace BinaryViterbi
 

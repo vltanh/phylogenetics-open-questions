@@ -118,17 +118,17 @@ def check_metadata(targets: list[dict]) -> None:
     jsonschema.Draft7Validator(schema).validate(metadata)
     assert metadata["status"]["sorry_count"] == 0
     assert metadata["status"]["sorry_in_definitions"] == 0
-    assert "axioms" not in metadata["status"], "Unexecuted audit must not be reported as audited"
-    assert metadata["alignment"]["status"] == "proof-draft-uncompiled"
+    assert metadata["status"]["axioms"] == ["propext", "Quot.sound", "Classical.choice"]
+    assert metadata["alignment"]["status"] == "kernel-checked"
     entries = metadata["alignment"]["statements"]
     assert [e["lean"] for e in entries] == [f"BinaryViterbiChallenge.{t['name']}" for t in targets]
-    assert all(e["status"] == "proof-draft-uncompiled" for e in entries)
+    assert all(e["status"] == "kernel-checked" for e in entries)
     results = json.loads((ROOT / "checks/results.json").read_text())
-    assert results["status"] == "passed" and results["lean_compiled"] is False
+    assert results["status"] == "passed" and results["lean_compiled_by_this_check"] is False
     assert results["parameter_checks"] == 192 and results["unique_profile_checks"] == 90
     assert results["largest_actual_tree_vertices"] == 4823
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF-")
-    print("PASS: offline v0.4 schema, honest uncompiled status, paper and saved exact-check report")
+    print("PASS: offline v0.4 schema, current formal status, paper and saved exact-check report")
 
 
 def check_archive() -> None:

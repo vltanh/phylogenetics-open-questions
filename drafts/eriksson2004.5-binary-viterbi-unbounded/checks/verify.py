@@ -130,7 +130,7 @@ def main(max_k):
       'max_k':max_k, 'parameter_checks':checks, 'unique_profile_checks':vertices,
       'largest_actual_tree_vertices':largest, 'all_vertex_labelings_allowed':True,
       'finite_11_penalty':'minus the number of vertices',
-      'rows':rows, 'lean_compiled':False,
+      'rows':rows, 'lean_compiled_by_this_check':False,
     }
     print(json.dumps(result,indent=2))
     return result

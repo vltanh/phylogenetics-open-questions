@@ -1,6 +1,6 @@
 # Binary Viterbi polytopes have unboundedly many vertices
 
-This research draft disproves the uniform vertex bound in Eriksson's 2004
+**Result status: Claimed.** This unpublished research draft disproves the uniform vertex bound in Eriksson's 2004
 Conjecture 4, catalogue question **`eriksson2004.5`**. For every integer `k ≥ 1`
 it constructs a rooted full binary tree with
 
@@ -22,8 +22,7 @@ constructed profiles are attained by row-normalized stochastic matrices.
 The [paper](docs/paper.pdf), [LaTeX source](docs/paper.tex),
 [Lean proof draft](lean/BinaryViterbi/Main.lean), and
 [submission instructions](submission/README.md) are included.
-**The Lean sources have been reviewed but have not been compiled.** No kernel,
-axiom-audit, Comparator, NanoDa, or Palomar acceptance result is claimed.
+**The pinned Lean/Mathlib project builds.** All twelve original targets pass independent Challenge comparison with both Lean and NanoDa kernels. The enforced whole-library/Solution audit checks **333 declarations**, permitting only `propext`, `Classical.choice`, and `Quot.sound`. No Palomar registry submission or human endorsement is claimed. See [integration review](docs/REVIEW.md).
 
 ## What the construction proves
 
@@ -97,8 +96,7 @@ not asserted as a new formalized theorem. The exact target list is in
 
 The proof and its connection to the original model were independently reviewed
 by a second AI agent. The manuscript was compared to the Lean declarations and
-proof structure, and all six PDF pages were visually inspected. These are source
-and mathematical reviews, not Lean elaboration or human peer review.
+proof structure, and all six PDF pages were visually inspected. The pinned build, executable dependency audits and independent two-kernel comparison also pass; human peer review remains pending.
 
 [`checks/verify.py`](checks/verify.py) independently builds the actual full
 binary trees and optimizes over **all vertex labelings**, using integer counts
@@ -136,7 +134,7 @@ cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-The following **have not been run** and remain the formal verification gates:
+Reproduce the executed formal checks:
 
 ```sh
 cd lean
@@ -145,14 +143,7 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-The separately executed `python3 lean/scripts/sync_challenge_defs.py --check`
-passed. After building, run [leanprover/comparator](https://github.com/leanprover/comparator)
-against `palomar/BinaryViterbi/comparator.json` using its documented CLI and
-required sandbox dependencies. Comparator is not an added Lake dependency in
-this project, and no unverified invocation is prescribed here. Lean is pinned
-to `v4.37.0-rc1`; the Mathlib manifest fixes revision
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The metadata and audit scripts do not
-claim that the permitted standard axioms have actually been audited.
+The `python3 lean/scripts/sync_challenge_defs.py --check` synchronization check passes. Independent comparison was executed with `lake env lake comparator --config=palomar/BinaryViterbi/comparator.json` in an environment containing Comparator and its sandbox dependencies. Both the Lean default and NanoDa kernels accept all twelve targets. Comparator is not an added Lake dependency in this project. Lean is pinned to `v4.37.0-rc1`; the Mathlib manifest fixes revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The shipped audit enforces the standard dependency set across every library and Solution declaration.
 
 ## Prior work and scope
 
@@ -185,7 +176,7 @@ verification claims and automation provenance were not carried into this draft.
 ## Credits and license
 
 The-Anh Vu-Le directed the research task. OpenAI Codex agents developed the
-construction, manuscript, uncompiled Lean proof draft, independent mathematical
+construction, manuscript, Lean proofs, independent mathematical
 review, computations, and packaging. No human line-by-line review is claimed.
 The metadata records this provenance without inferring model-version details.
 

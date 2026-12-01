@@ -64,9 +64,9 @@ theorem comb_values (J k : ℕ) (hk : 1 ≤ k) {q : ℝ}
         have hg := gadget_values J 1 hq hqu hJ
         simp only [comb]
         constructor
-        · simpa [prefixScore, hingeSum, Finset.sum_range_succ] using hg.1
+        · convert hg.1 using 1 <;> norm_num [prefixScore, hingeSum, Finset.sum_range_succ] <;> ring <;> simp
         constructor
-        · simpa [prefixScore, hingeSum, Finset.sum_range_succ] using hg.2.2
+        · convert hg.2.2 using 1 <;> norm_num [prefixScore, hingeSum, Finset.sum_range_succ] <;> ring <;> simp
         · intro hf; omega
       · have hk' : 1 ≤ k := by omega
         have hp := ih hk'
@@ -101,7 +101,9 @@ theorem comb_rootedBest (J k : ℕ) (hk : 1 ≤ k) {q : ℝ}
     change max (attached (gadget J 1) q).1 ((attached (gadget J 1) q).2 - 1) = _
     rw [hg.1, hg.2.1, max_eq_left]
     · simp [prefixScore, hingeSum, Finset.sum_range_succ, parityLoss]
-    · linarith [le_max_left 0 (1 - (3 : ℝ) * q)]
+      left
+      ring
+    · linarith [(hinge_bounds (m := 2 * 1 + 1) (by omega) hq hqu).1]
   · have hk2 : 2 ≤ k := by omega
     have hc := comb_values J k hk hq hqu hJ
     unfold rootedBest
