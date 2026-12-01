@@ -35,4 +35,4 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/FourState/comparator.json
 ```
 
-For Palomar use the package's `lean/` directory as project root, `palomar/FourState/comparator.json` as Comparator configuration and `palomar/FourState/formalization.yaml` as metadata. Rebuild the manuscript with `tectonic docs/paper.tex`.
+For Palomar the whole question directory is the standalone source tree, including its [root license](LICENSE) and manuscript. Use `lean` for the Lake project, `lean/palomar/FourState/comparator.json` for Comparator, and `lean/palomar/FourState/formalization.yaml` for metadata. Rebuild the manuscript with `tectonic docs/paper.tex`.
