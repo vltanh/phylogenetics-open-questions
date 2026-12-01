@@ -1,0 +1,204 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\title{Exact neutrality tests when an assay merges alleles}
+\author{Formal Phylogenetics research draft}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ewens's neutral sampling law makes the number of distinct alleles sufficient
+for the mutation parameter. He asked how the analysis changes when distinct
+alleles can have the same assay readout. For a known, parameter-independent
+finite observation channel, we give the observed likelihood and its minimal
+sufficient statistic. A finite coefficient matrix determines which randomized
+tests have exact size at every concentration and which specified alternatives
+admit power above size. With two equally probable mobility classes, the
+observed allele count already fails to be sufficient in a sample of four.
+\end{abstract}
+
+\section{What is observed}
+Ewens's analysis conditions on the latent number of alleles. On p.~105 he
+points out that experimentally indistinguishable alleles violate his
+resolution assumption \cite{ewens}. Ohta and Kimura modeled electrophoretic
+mobility by stepwise changes of charge and estimated the effective number of
+detectable alleles \cite{ohta}. Slatkin constructed an exact test from the
+fully resolved Ewens law \cite{slatkin}. We keep Ewens's neutral law for the
+sample partition and specify the observation process separately.
+
+Let $\mathcal B_n$ be the partitions of $n$ labelled genes. For
+$b\in\mathcal B_n$ write $k(b)$ for its number of blocks and
+$w_b=\prod_{B\in b}(|B|-1)!$. Its Ewens probability at concentration $t>0$
+is $w_bt^{k(b)}/Z_n(t)$, with $Z_n(t)=\prod_{i=0}^{n-1}(t+i)$.
+The finite report space is $Y$. A supplied channel $A_{by}$ is the
+conditional probability of reporting $y$ given $b$, nonnegative with
+$\sum_y A_{by}=1$. It is the same at every $t$. For instance, an assay can
+label each distinct latent allele by an apparent mobility and pool the
+sample copies with matching mobilities. Its probabilities may depend on
+the entire partition. A channel for ancestry-dependent charge evolution
+would require a derivation or calibration of its conditional law at each
+partition; parameter-independence is an assumption here.
+
+\begin{theorem}
+(a) $\sum_b w_bt^{k(b)}=Z_n(t)$ for every real $t$.
+(b) For $t>0$, the marginal report law $p_t(y)=\sum_b A_{by}w_bt^{k(b)}/Z_n(t)$
+is nonnegative and sums to one.
+(c) Write $P_y(T)=\sum_b w_b A_{by}T^{k(b)}$.
+Then $p_t(y)=P_y(t)/Z_n(t)$ and
+\[
+ a_{yk}:=[T^k]P_y=\sum_{b:k(b)=k} w_b A_{by},\qquad a_{yk}=0\quad(k>n).
+\]
+\end{theorem}
+\begin{proof}
+Add a gene to a partition on $n$ genes. A new singleton multiplies its
+weight times $t^{k(b)}$ by $t$, while joining a block of size $m$
+multiplies it by $m$. Deleting the new gene uniquely reverses the extension.
+The sum of the block sizes is $n$, so the new total is $(t+n)$ times the old
+one, starting at one for the empty sample. This proves (a). Sum the marginal
+law over reports and apply the row sums of $A$ and (a); each summand is
+nonnegative. Evaluating monomials and collecting coefficients proves (c).
+\end{proof}
+
+\section{Conditioning}
+A report is possible when $A_{by}>0$ for some $b$. Then $P_y(t)>0$ at all
+$t>0$. For these reports let $S(y)=P_y/P_y(1)$, a polynomial represented
+by at most $n+1$ real coefficients. A summary $s$ is sufficient when the
+conditional distribution on each possible fibre is independent of $t$.
+\begin{theorem}
+(a) For possible $y,v$, $p_t(y)/p_t(v)$ is constant on $t>0$ if and
+only if $S(y)=S(v)$.
+(b) A summary $s$ is sufficient if and only if
+$s(y)=s(v)$ implies $S(y)=S(v)$ for all possible $y,v$.
+(c) The summary $S$ itself is sufficient.
+\end{theorem}
+\begin{proof}
+Compare the ratio at $t$ with the ratio at $1$. Cancelling $Z_n$ and
+the positive reference values gives $S(y)(t)=S(v)(t)$. Equality on the
+positive reals is polynomial equality. This proves (a).
+If the conditional laws on a fibre are constant, their pairwise ratios
+are constant. Conversely, if all possible reports on the fibre have the
+same profile, then for any such $y$ and each $v$ in the fibre,
+$p_t(y)p_1(v)=p_1(y)p_t(v)$. This also holds at an impossible $v$.
+Sum over the fibre and divide by its positive masses to obtain the
+conditional probability of $y$ at $t$ as its probability conditional on
+that fibre at $1$. This proves (b); apply it with $s=S$ for (c).
+\end{proof}
+
+The proportional-likelihood principle behind minimal sufficiency is
+classical \cite{lehmann}. Here the coefficient rows give a finite way
+to apply it to allele merging. Within a profile class, the conditional
+weights are proportional to $P_y(1)$. This gives exact conditional
+null probabilities for any chosen test statistic.
+
+\section{Exact size and power}
+Let $r_y$ be the probability of rejecting on readout $y$.
+\begin{theorem}
+For a cell $D\subseteq Y$, the exact-size identity
+$\sum_{y\in D} r_yp_t(y)=\alpha\sum_{y\in D}p_t(y)$ at all $t>0$
+is equivalent to
+\[
+ \sum_{y\in D} r_y a_{yk}=\alpha\sum_{y\in D}a_{yk}
+ \quad(0\le k\le n).
+\]
+This algebraic equivalence also holds for real weights $r_y,\alpha$.
+\end{theorem}
+\begin{proof}
+Clear the positive denominator $Z_n(t)$ and compare the polynomials
+$\sum_{y\in D}r_y P_y$ and $\alpha\sum_{y\in D}P_y$. Evaluations agree
+at every positive real precisely when all coefficients agree. Higher
+coefficients vanish by Theorem 1.
+\end{proof}
+For a positive-mass cell, division by its mass gives the usual conditional
+size. For the following power question take $D=Y$ and write $a_k=(a_{yk})_y$.
+
+\begin{theorem}
+Let $q$ be a vector on $Y$ with $\sum_y q_y=1$, and $0<\alpha<1$.
+There exists $r\in[0,1]^Y$ of exact size $\alpha$ at all $t>0$ with
+$\sum_y r_y q_y>\alpha$ if and only if
+$q\notin\operatorname{span}_{\R}\{a_0,\ldots,a_n\}$.
+For a specified alternative report law $q$, the sum on the left is its
+rejection probability.
+\end{theorem}
+\begin{proof}
+For necessity, the score $r-\alpha\boldsymbol1$ defines a linear
+functional vanishing on every $a_k$ by Theorem 3. It is positive at $q$.
+For sufficiency choose a linear functional $\phi$ vanishing on the span
+with $\phi(q)\ne0$. Set $g_y=\phi(e_y)/\phi(q)$, with $e_y$ the $y$th
+coordinate vector. Expanding in that basis gives $g\cdot q=1$ and
+$g\cdot a_k=0$ for every $k$. Put
+\[
+ \epsilon=\frac{\min(\alpha,1-\alpha)}{1+\sum_y |g_y|},
+ \qquad r_y=\alpha+\epsilon g_y.
+\]
+Then $0\le r_y\le1$, Theorem 3 gives exact size, and the rejection
+probability at $q$ is $\alpha+\epsilon$.
+\end{proof}
+Thus a calibrated conditional probability and an increased rejection
+probability under a particular alternative answer different questions.
+The latter has a finite linear span criterion.
+
+\section{Mobility and loss of resolution}
+\begin{theorem}
+(a) Under perfect reporting of a partition, two profiles agree exactly
+when their block counts agree.
+(b) Given a latent partition, independently assign each block one of two
+equiprobable apparent mobilities. Report the smaller of the two pooled
+copy counts, allowing zero. This gives a probability channel for every $n$.
+(c) At $n=4$, the probability ratio of the reports $3+1$ and $2+2$ is
+$20/9$ at $t=1$ and $2$ at $t=2$.
+(d) For any distribution $d$ on a finite report space, there is a
+parameter-independent channel producing $d$ at every $t>0$.
+\end{theorem}
+\begin{proof}
+For (a), the numerator for a fully resolved $b$ is $w_b T^{k(b)}$;
+after normalization the monomial recovers $k(b)$.
+For (b), list all possible totals in the first apparent class with
+multiplicity. Start with $[0]$. For a block of size $m$, append to
+the current list a copy with $m$ added to every entry.
+There are $2^{k(b)}$ entries. Replacing each total $s$ by
+$\min(s,n-s)$ and dividing the counts by the list length gives
+nonnegative probabilities of total mass one.
+For (c), extend the empty partition four times by the recursion of
+Theorem 1 and use the list construction in (b) on every resulting
+partition. Evaluating the resulting rational sums at $1$ and $2$
+gives the displayed ratios. The Lean proof checks the finite sums
+by reduction; the companion program enumerates the partitions independently.
+For (d), take every row of the channel to be $d$ and use Theorem 1(a).
+\end{proof}
+
+Both reports in (c) have two observed classes, so conditioning on the
+observed class count can retain dependence on the mutation parameter.
+The fair-mark model is an illustrative model of mobility collisions.
+The named two-class totals also have the classical two-colour urn law
+of Blackwell and MacQueen \cite{blackwell}; the companion check uses its
+beta-binomial probabilities as an independent comparison.
+Ewens supplied no calibration for the experimental error. Even a pure
+merger can return a single apparent class on every sample, a point-mass
+case of (d). Recovering a nontrivial assay's sampling distribution from
+laboratory measurements requires information about its mobility process.
+
+\begin{thebibliography}{9}
+\bibitem{ewens} W. J. Ewens. The sampling theory of selectively neutral alleles.
+\emph{Theoretical Population Biology} 3 (1972), 87--112.
+\href{https://doi.org/10.1016/0040-5809(72)90035-4}{doi:10.1016/0040-5809(72)90035-4}.
+\bibitem{ohta} T. Ohta and M. Kimura. A model of mutation appropriate to estimate
+the number of electrophoretically detectable alleles in a finite population.
+\emph{Genetical Research} 22 (1973), 201--204.
+\href{https://doi.org/10.1017/S0016672300012994}{doi:10.1017/S0016672300012994}.
+\bibitem{slatkin} M. Slatkin. An exact test for neutrality based on the Ewens
+sampling distribution. \emph{Genetical Research} 64 (1994), 71--74.
+\href{https://doi.org/10.1017/S0016672300032560}{doi:10.1017/S0016672300032560}.
+\bibitem{blackwell} D. Blackwell and J. B. MacQueen. Ferguson distributions via
+P\'olya urn schemes. \emph{Annals of Statistics} 1 (1973), 353--355.
+\href{https://doi.org/10.1214/aos/1176342372}{doi:10.1214/aos/1176342372}.
+\bibitem{lehmann} E. L. Lehmann and H. Scheffé. Completeness, similar regions,
+and unbiased estimation, Part I. \emph{Sankhy\=a} 10 (1950), 305--340.
+\href{https://doi.org/10.1007/978-1-4614-1412-4_23}{Collected works reprint}.
+\end{thebibliography}
+\end{document}
