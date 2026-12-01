@@ -1,0 +1,33 @@
+# Source and formalization review
+
+## Question and published work
+
+Gramm's dissertation treats unmodified real measurements, positive row and column thresholds, and a single ordering that is strictly increasing in every selected row. Section 3.2, pp. 27–28, discusses W[1]-hardness in the retained dimensions. In the independently issued research-directions list, §10.1.1, p. 169, he asks for parameters or special cases allowing exact algorithms. He singles out the total input column count as a plausible parameter. Ben-Dor et al., Theorem 3.1, use ties in the input. Neither strict permutations for all input rows nor automatic tie breaking is licensed as a general restriction. [Original open problem](https://d-nb.info/973911271/34) · [Ben-Dor et al.](https://doi.org/10.1089/10665270360688075)
+
+Trapp and Prokopyev, Propositions 1 and 2, enumerate ordered subsets of columns or sets of rows followed by a longest chain. Their proofs give exact algorithms parameterized by either total input dimension and accommodate the separate thresholds. Humrich et al., §III.D, provide a second published FPT treatment of the total column count. Their bounded MILP supports a fixed column count and row-count constraints. These are complete literature answers to the existential question; maximizing area by itself would be insufficient to enforce both dimensions. [Trapp and Prokopyev](https://doi.org/10.1287/ijoc.1090.0358) · [Humrich, Gärtner and Garriga](https://doi.org/10.1109/ICDM.2011.10)
+
+Hochbaum and Levin, §2, introduce the three-deletion constraint for a violated row comparison in a fixed reference order. Their optimization minimizes deleted entries and gives an approximation. Their Lemma 4.1 relates adjacent disagreements to a binary biclustering formulation. We use their comparison constraint in a two-budget exact search. Theorem 2 gives separate Clique reductions preserving each single deletion parameter, on rank permutations with disjoint adjacent swaps. Theorem 3 gives a two-quota independent set characterization and an exact algorithm for a bounded vertex cover of the row–pair graph. These contributions and the published input-dimension results have separate catalogue records. [Hochbaum and Levin](https://doi.org/10.1145/2438645.2438651)
+
+We searched the current catalogue, research packages, question relationships and titles and bodies of all 685 GitHub PRs through #685 (open, closed and merged), using the question ID, OPSM and order-preserving submatrix variants. No earlier research package matched. We searched the primary literature for exact algorithms, parameterized complexity, conflict covers, rank inversions, deletion budgets and bipartite biclustering. We found no prior source establishing both one-sided lower bounds on this restricted family. The positive answers fulfill Gramm's request; other structural parameters and more efficient practical searches remain possible. [Historical question catalogue](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv)
+
+## Paper to Lean
+
+Lean quantifies over real entries with zero-based row and column indices. `OPSM` requires a set of exactly k rows and a duplicate-free ordered list of exactly s columns satisfying all strict comparisons. Inputs may have several equal entries. In a `Reference` they may be placed in any weakly sorted order. Any selected anchor has strictly increasing values on the surviving columns. Thus choosing the implementation's stable index order has the same effect on witnesses as any admissible tie-breaking. The search compares adjacent entries, includes the anchor among retained rows, and tracks separate minimum row and column counts.
+
+| Paper result | Lean target | Representation and unfinished obligation |
+|---|---|---|
+| Theorem 1 | `budget_decision` | Correctness of the recursion with the first n−k+1 references. The reference family can be any family of full sorted column orders. |
+| Theorem 1 | `search_nodes` | Upper bound on nodes of the full branching tree. The comparison and list-scan costs in the paper are given by inspection of the algorithm. |
+| Theorem 2, row budget | `row_clique` | Exact iff for a normalized simple edge list, a target at least two, enough vertices and enough edges. The matrix entries, rows, dimensions and budgets are concrete. |
+| Theorem 2, column budget | `column_clique` | Exact iff for the second rank construction under the same guards. The polynomial cost of writing the matrices, the W[1]-completeness of Clique, and the immediate preprocessed cases are justified in the manuscript. |
+| Theorem 3 | `cover_decision` | All disputed pairs form a matching. A valid vertex cover is supplied per reference. The equivalence enumerates its traces and closes under compatible outside vertices. The greedy cover bound and RAM costs are manuscript arguments. |
+
+All five implementation proofs are explicit `sorry`. The five Challenge placeholders are intentional. The Python search stops at its first successful branch and returns witnesses. The uncompiled Lean search records the decision and counts the full search tree. Neither target claims that the Python interpreter has verified runtime. The published input-dimension algorithms are cited background with no Lean verification asserted.
+
+## Checks
+
+- The reference and structural solvers were compared with direct column-permutation enumeration for 13,530 threshold decisions on small matrices. This includes all ternary 2-by-3, binary 3-by-3 and binary 2-by-4 inputs and 100 deterministic random 5-by-5 matrices. The structural solver participates on its matching domain.
+- For both Clique constructions, independent Clique enumeration was compared with the solver's answer for all simple graphs on 2–4 vertices and all targets from 2 through the graph order (420 comparisons). Tests validate the returned witnesses.
+- Forty six-row, twelve-column tied rank matrices supplied 2,880 additional decisions for the structural solver. The oracle enumerated row subsets and computed a longest chain in their common strict order.
+- The paper was typeset twice with pdfLaTeX, then inspected with pdfinfo and pdftotext. Package checks matched five implementation, Challenge and Solution statement headers and metadata targets. The ZIP was extracted and its members compared byte for byte with the Lean sources. Palomar source and metadata inspections were run separately from Lean compilation.
+- No Lean compilation, axiom audit, Comparator run or Palomar registry preflight took place. No independent mathematical or fidelity assessment has been recorded.
