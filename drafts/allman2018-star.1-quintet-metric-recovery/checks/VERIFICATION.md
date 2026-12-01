@@ -1,6 +1,6 @@
 # Verification record
 
-Date: 29 November 2026.
+Initial source review on 29 November 2026. Pinned verification on 30 November 2026.
 
 The manuscript and Lean sources have been reviewed by agents. The parent agent
 independently checked the closed inverse formulas against the published Table 2,
@@ -32,16 +32,17 @@ proof source for `sorry`, `admit`, `axiom` and `native_decide`, checks that Solu
 does not import Challenge, and validates the metadata against the official v0.4
 schema. The only proof holes are the 19 deliberate Challenge placeholders.
 
-The manuscript PDF was rendered and its five pages visually inspected. The
-TeX log contains no overfull boxes. The package builder compares every archived
-file byte-for-byte with its source and records SHA-256 digests.
+The manuscript PDF was rendered and visually inspected. The TeX log contains
+no overfull boxes. The package builder compares every archived file byte-for-byte
+with its source and records SHA-256 digests.
 
-## Not executed
+## Pinned Lean verification
 
-No Lean compilation, elaboration, kernel check, Comparator/Nanoda run, or theorem
-axiom audit has been executed. Standard-library lemma use was source-reviewed,
-but this does not rule out elaboration errors. Actual axiom dependencies are
-therefore omitted from the metadata instead of being reported as an empty list.
+`lake build` passes with the pinned Lean and Mathlib versions. The shipped
+Comparator configuration checks all 19 Challenge/Solution targets successfully
+with the Lean default kernel and NanoDa. The supplied axiom audit covers 68
+library and Solution declarations. Their only axiom dependencies are
+`propext`, `Classical.choice`, and `Quot.sound`.
 
 The stochastic derivation of the MSC probability maps and the published
 unrooted-topology theorem are external literature dependencies. Neither is

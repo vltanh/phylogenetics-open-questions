@@ -5,20 +5,20 @@ namespace UstarQuintet
 /- The root contrasts specialize the published split-invariant root tests. -/
 theorem cat_signals (p : Parameters) :
     leftSignal (caterpillar p) = 0 ∧ rightSignal (caterpillar p) = catGap p := by
-  norm_num [leftSignal, rightSignal, caterpillar, catGap] <;>
-    repeat' constructor <;> ring
+  refine ⟨?_, ?_⟩ <;>
+    norm_num [leftSignal, rightSignal, caterpillar, catGap] <;> ring
 
 theorem bal_signals (p : Parameters) :
     leftSignal (balanced p) = 0 ∧ rightSignal (balanced p) = 0 ∧
     middleSignal (balanced p) = balGap p := by
-  norm_num [leftSignal, rightSignal, middleSignal, balanced, balGap] <;>
-    repeat' constructor <;> ring
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [leftSignal, rightSignal, middleSignal, balanced, balGap] <;> ring
 
 theorem pseudo_signals (p : Parameters) :
     leftSignal (pseudo p) = 0 ∧ rightSignal (pseudo p) = 0 ∧
     middleSignal (pseudo p) = 0 := by
-  norm_num [leftSignal, rightSignal, middleSignal, pseudo] <;>
-    repeat' constructor <;> ring
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [leftSignal, rightSignal, middleSignal, pseudo] <;> ring
 
 theorem reverse_left (q : Data) : leftSignal (reverseData q) = -rightSignal q := by
   norm_num [leftSignal, rightSignal, reverseData] <;> ring
@@ -60,9 +60,8 @@ theorem model_signature (r : Root) (p : Parameters) (hp : Positive p) :
   have hb := bal_gap_positive p hp
   cases r <;>
     simp only [RootSignature, model, reverse_left, reverse_right, reverse_middle,
-      swap_left, swap_right, swap_middle, hcl, hcr, hbl, hbr, hbk, hpl, hpr, hpk,
-      neg_zero, neg_neg] <;>
-    repeat' constructor <;> first | rfl | linarith
+      swap_left, swap_right, hcl, hcr, hbl, hbr, hbk, hpl, hpr, hpk,
+      neg_zero, neg_neg, neg_lt_zero, hc, hb, and_true]
 
 theorem signature_unique (r s : Root) (q : Data)
     (hr : RootSignature r q) (hs : RootSignature s q) : r = s := by
@@ -88,8 +87,8 @@ theorem signal_distance_formulas (d : Data) :
     leftSignal (recoverSplits d) = (d 2 + d 3 - d 5 - d 6)/2 ∧
     rightSignal (recoverSplits d) = (d 2 + d 5 - d 3 - d 6)/2 ∧
     middleSignal (recoverSplits d) = (3*d 0 + d 1 + d 4 - d 7 - d 8 - 3*d 9)/2 := by
-  norm_num [leftSignal, rightSignal, middleSignal, recoverSplits] <;>
-    repeat' constructor <;> ring
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [leftSignal, rightSignal, middleSignal, recoverSplits] <;> ring
 
 theorem signal_distance_bounds (ε : ℝ) (d d' : Data) (h : Within ε d d') :
     |leftSignal (recoverSplits d) - leftSignal (recoverSplits d')| ≤ 2*ε ∧
@@ -108,6 +107,8 @@ theorem signal_distance_bounds (ε : ℝ) (d d' : Data) (h : Within ε d d') :
   have h7 := abs_le.mp (h 7)
   have h8 := abs_le.mp (h 8)
   have h9 := abs_le.mp (h 9)
-  repeat' constructor <;> apply abs_le.mpr <;> constructor <;> linarith
+  refine ⟨?_, ?_, ?_⟩ <;> apply abs_le.mpr <;> constructor <;>
+    linarith [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2, h3.1, h3.2, h4.1, h4.2,
+      h5.1, h5.2, h6.1, h6.2, h7.1, h7.2, h8.1, h8.2, h9.1, h9.2]
 
 end UstarQuintet

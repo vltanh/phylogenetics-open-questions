@@ -7,8 +7,8 @@ theorem cat_coordinates (p : Parameters) :
     catV (caterpillar p) = p.x*p.y^3 ∧
     catT (caterpillar p) = p.x*p.y^3*p.z^6 ∧
     catU (caterpillar p) = p.x*p.y := by
-  norm_num [catX, catY, catV, catT, catU, caterpillar] <;>
-    repeat' constructor <;> ring
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
+    norm_num [catX, catY, catV, catT, catU, caterpillar] <;> ring
 
 theorem caterpillar_inverse (p : Parameters) (hx : p.x ≠ 0) (hy : p.y ≠ 0) :
     catX (caterpillar p) = p.x ∧ catY (caterpillar p) = p.y ∧
@@ -24,7 +24,8 @@ theorem bal_coordinates (p : Parameters) :
     balX (balanced p) = p.x ∧
     balT (balanced p) = p.x*p.y^3*p.z ∧
     balU (balanced p) = p.x*p.y*p.z := by
-  norm_num [balX, balT, balU, balanced] <;> repeat' constructor <;> ring
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [balX, balT, balU, balanced] <;> ring
 
 theorem balanced_inverse (p : Parameters)
     (hx : p.x ≠ 0) (hy : p.y ≠ 0) (hz : p.z ≠ 0) :
@@ -46,7 +47,8 @@ theorem pseudo_coordinates (p : Parameters) :
     pcA (pseudo p) = p.x*p.y + 2*p.x ∧
     pcB (pseudo p) = p.x*p.y + 2*p.y ∧
     pcDelta (pseudo p) = p.x-p.y := by
-  norm_num [pcA, pcB, pcDelta, pseudo] <;> repeat' constructor <;> ring
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [pcA, pcB, pcDelta, pseudo] <;> ring
 
 theorem pseudo_pair_inverse (p : Parameters) (hx : 0 ≤ p.x) (hy : 0 ≤ p.y) :
     pcX (pseudo p) = p.x ∧ pcY (pseudo p) = p.y := by

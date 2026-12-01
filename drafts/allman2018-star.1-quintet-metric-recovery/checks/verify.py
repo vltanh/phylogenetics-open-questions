@@ -256,7 +256,7 @@ def main():
     result={}
     for check in (check_quintets,check_symbolic,check_kingman,check_decoder,check_boundary):
         result.update(check())
-    result["Lean_status"]="source-reviewed draft; no compilation or kernel check executed"
+    result["script_invokes_lean"]=False
     print(json.dumps(result,indent=2))
 
 

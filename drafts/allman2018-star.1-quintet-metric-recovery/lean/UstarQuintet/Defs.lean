@@ -3,7 +3,7 @@ import Mathlib
 noncomputable section
 
 /-!
-Canonical definitions for the source-reviewed, uncompiled proof draft.
+Canonical definitions for quintet USTAR recovery.
 Coordinates are ordered ab, ac, ad, ae, bc, bd, be, cd, ce, de.
 The three polynomial maps below are the published Table 2 of
 Allman--Degnan--Rhodes, BMB 80 (2018), 64--103. Their MSC interpretation

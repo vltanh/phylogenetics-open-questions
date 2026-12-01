@@ -1,8 +1,8 @@
 # Palomar submission preparation
 
-Status: **source-reviewed, uncompiled proof draft**. The package is prepared for
-review. Lean compilation, Comparator, Nanoda and the axiom audit remain unrun.
-There has been no external Palomar submission.
+The pinned Lean build passed. Comparator verified all 19 targets with both
+the Lean default kernel and NanoDa. The axiom audit is recorded in the
+[verification record](checks/VERIFICATION.md). External submission remains pending.
 
 ## Layout
 
@@ -19,7 +19,7 @@ The reference layout is `fischer2025-perfect.3-fixing-taxon-extremum`.
 - `lean/palomar/UstarQuintet/formalization.yaml`: official schema-v0.4 metadata,
   source credits, boundaries, review status and paper-to-Lean mapping.
 - `lean/scripts/Audit.lean`: `#print axioms` for every substantive theorem and
-  Solution target. Its output has not been claimed or fabricated.
+  Solution target.
 - `checks/formalization-v0.4.schema.json`: the official schema copied for offline
   validation; source URL appears in its `$id` field.
 
@@ -53,21 +53,20 @@ elaborates Lean or determines actual theorem axiom dependencies. The final
 command builds `submission.zip`, `submission.zip.sha256`, and `MANIFEST.sha256`,
 and checks archive bytes against source files.
 
-## Remaining verification before a machine-verified claim
+## Pinned Lean verification
 
 With the pinned Lean toolchain available, enter `lean/` and run:
 
 ```sh
 lake build
 lake env lean scripts/Audit.lean
+export PATH="$(lean --print-prefix)/bin:$PATH"
+lake env lake comparator --config=palomar/UstarQuintet/comparator.json
 ```
 
-Then run `leanprover/comparator` against
-`palomar/UstarQuintet/comparator.json`, using its documented invocation for the
-installed comparator revision. Its Challenge and Solution environments must
-remain separate. Inspect the actual axiom audit and Comparator/Nanoda output,
-repair any elaboration failures, and update metadata only after these checks
-succeed. No specific successful output is anticipated here.
+Comparator checks the Challenge and Solution in separate environments. The
+axiom audit found only `propext`, `Classical.choice`, and `Quot.sound` across the
+library and Solution declarations.
 
 ## Scope for review
 

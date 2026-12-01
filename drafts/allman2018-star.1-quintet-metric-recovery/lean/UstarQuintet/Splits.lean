@@ -58,6 +58,7 @@ theorem swap_involution (q : Data) : swapDE (swapDE q) = q := by
   funext i
   fin_cases i <;> rfl
 
+set_option maxHeartbeats 2000000 in
 /-- Exact distribution-level identity, also valid for signed weights of mass one. -/
 theorem recover_weighted_gene_distances (w : Fin 15 → ℝ) (hw : ∑ t, w t = 1) :
     recoverSplits (weightedData w geneDistances) = weightedData w geneSplits := by

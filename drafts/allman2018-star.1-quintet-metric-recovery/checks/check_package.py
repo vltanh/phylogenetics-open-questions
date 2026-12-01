@@ -28,4 +28,3 @@ config=json.loads((folder/"comparator.json").read_text())
 assert len(config["theorem_names"])==19
 assert (folder/"Challenge.lean").read_text().count("  sorry\n")==19
 print("Static proof-hole/import checks and official v0.4 schema validation passed.")
-print("No Lean elaboration, kernel verification, Comparator or axiom audit was run.")

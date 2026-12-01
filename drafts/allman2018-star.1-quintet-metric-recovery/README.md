@@ -7,13 +7,13 @@ uses arithmetic, square roots and logarithms. A known rooted shape needs only
 three selected split marginals. The general question for one larger-taxon
 distance matrix remains open.
 
-The [paper](docs/paper.pdf), [Lean proof draft](lean/UstarQuintet/Main.lean),
+The [paper](docs/paper.pdf), [Lean proofs](lean/UstarQuintet/Main.lean),
 [independent checks](checks/verify.py), [decoder](checks/recover.py), and
 [Palomar review archive](submission.zip) accompany the result.
-**The Lean development is source-reviewed and uncompiled.** No Lean elaboration,
-kernel check, Comparator run or axiom audit has been performed. The proof library
-and Solution contain no admitted proofs or added axioms; the independent
-Challenge has its 19 deliberate placeholders. See [verification](checks/VERIFICATION.md).
+The pinned Lean build and all 19 Comparator targets passed both the Lean and
+NanoDa kernel checks. The proof library and Solution contain no admitted proofs or
+added axioms. The Challenge has 19 deliberate placeholders. See
+[verification](checks/VERIFICATION.md).
 
 ## Main statements
 
@@ -106,10 +106,9 @@ require PyYAML and jsonschema. Results are in [RESULTS.json](checks/RESULTS.json
 ## Palomar package and provenance
 
 [PALOMAR.md](PALOMAR.md) describes the pinned project, independent Challenge and
-Solution, Comparator configuration, exact statement alignment, and remaining
-verification commands. The review archive includes this entire directory's
-substantive files and a SHA-256 manifest. It is prepared for submission, not
-submitted or represented as kernel-verified.
+Solution, Comparator configuration, exact statement alignment, and verification
+commands. The review archive includes this entire directory's substantive files
+and a SHA-256 manifest. External submission remains pending.
 
 The-Anh Vu-Le directed the project. GPT-6 Astra Pro agents derived and reviewed
 the new algebra, wrote the proof draft and manuscript, and implemented the
