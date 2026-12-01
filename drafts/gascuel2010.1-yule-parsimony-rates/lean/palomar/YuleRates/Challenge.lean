@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 -- BEGIN SHARED DEFINITIONS
 namespace YuleRates

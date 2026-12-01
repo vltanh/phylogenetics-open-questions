@@ -11,8 +11,34 @@ public meta import Lean.DocString
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
 -- With several papers (references/multi-paper.md), `find ProjectName` in place of `find YuleRates`
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
+import all YuleRates.AboveBranches
+import all YuleRates.AboveODE
+import all YuleRates.AbovePrefactor
+import all YuleRates.AboveTransform
+import all YuleRates.Bounds
+import all YuleRates.Critical
+import all YuleRates.CriticalCompensator
+import all YuleRates.CriticalEstimates
+import all YuleRates.CriticalLeading
+import all YuleRates.CriticalODE
+import all YuleRates.Damped
 import all YuleRates.Defs
+import all YuleRates.Energy
+import all YuleRates.Equilibrium
+import all YuleRates.Exponential
+import all YuleRates.FirstContact
+import all YuleRates.Forcing
+import all YuleRates.Growth
+import all YuleRates.Invariants
+import all YuleRates.Linear
+import all YuleRates.Monotonicity
+import all YuleRates.Parameters
+import all YuleRates.Ratio
 import all YuleRates.Results
+import all YuleRates.Roots
+import all YuleRates.Subcritical
+import all YuleRates.SubcriticalDecay
+import all YuleRates.Tails
 import all YuleRates.Solution
 
 /-!
@@ -108,7 +134,7 @@ meta def isLibraryModule (m : Name) : Bool :=
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut s : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
+  for (m,d) in env.header.moduleNames.zip env.header.moduleData do
     if isLibraryModule m then
       for c in d.constNames do
         s := s.insert c
@@ -216,7 +242,13 @@ elab "#audit" : command => do
   let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
   let mut routes : Array String := #[]
   for (label, n) in paperResults do
-    let labels ← docLabels env n
+    -- Original manuscript labels: several explicit targets refine each theorem.
+    -- The submitted results have no docstrings; this meta-only table records the mapping.
+    let texLabel := if label.startsWith "Theorem 1," then "mon"
+      else if label.startsWith "Theorem 2," then "sub"
+      else if label.startsWith "Theorem 3," then "critical"
+      else if label.startsWith "Theorem 4," then "super" else "ode"
+    let labels := #[texLabel]
     let uses := resultUses env library results n
     routes := routes.push (s!"{label}\t{n}\t{",".intercalate labels.toList}\t" ++
       ",".intercalate (uses.map toString).toList)

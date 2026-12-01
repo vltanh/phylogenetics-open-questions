@@ -1,5 +1,8 @@
 module
-public import YuleRates.Defs
+public import YuleRates.Monotonicity
+public import YuleRates.Subcritical
+public import YuleRates.Critical
+public import YuleRates.AboveBranches
 public noncomputable section
 namespace YuleRates
 open Filter Set
@@ -17,7 +20,9 @@ theorem subcritical_constants (r : ℝ) (hr : 0 < r) (hc : r < 1/6) :
   have hb : 0 < base r := Real.sqrt_pos.2 (mul_pos h1 h2)
   have he : (base r)^2=(1-2*r)*(1-6*r) := Real.sq_sqrt (mul_nonneg h1.le h2.le)
   have disc : (2-6*r)^2 - 4*(base r)^2 = 4*r*(2-3*r) := by rw [he]; ring
-  have dp : 0 < 4*r*(2-3*r) := by have : 0 < 2-3*r := by linarith; positivity
+  have dp : 0 < 4*r*(2-3*r) := by
+    have ht : 0 < 2-3*r := by linarith
+    exact mul_pos (mul_pos (by norm_num) hr) ht
   refine ⟨hb, he, ?_, ?_⟩
   · by_contra! hn
     have opp := mul_nonneg (sub_nonneg.mpr hn) (add_nonneg hb.le h1.le)
@@ -42,48 +47,22 @@ theorem tie_acceleration (r : ℝ) (x e : ℝ → ℝ) (h : Trajectory r x e)
     (u : ℝ) (hu : 0 ≤ u) :
     HasDerivAt (fun s => tieFlow (x s) (e s))
       ((3*e u-2)*tieFlow (x u) (e u) + (x u)^2*(2*r-e u)) u := by
-  have hx := h.dx u hu
-  have he := h.de u hu
-  have H := (((((hasDerivAt_const u (1:ℝ)).sub (he.const_mul 4)).add
-    ((he.pow 2).const_mul 3)).sub (hx.pow 2)).div_const 2)
-  convert H using 1 <;> simp [tieFlow, biasFlow] <;> ring
+  exact acceleration r x e h u hu
 
 theorem invariant_region (r : ℝ) (hr : 0<r) (x e : ℝ → ℝ) (h : Trajectory r x e)
     (u : ℝ) (hu : 0 ≤ u) :
     0 < x u ∧ e u < 1/3 ∧ e u < 2*r ∧
     (r < 1/6 → 0 < 2*r-e u ∧ 2*r-e u < x u-base r) := by
-  -- The initial bias has the strictly positive integrating-factor solution.
-  -- At the first possible contact with 1/3 the tie derivative is negative.
-  -- Below threshold, shifted_field and inward_faces preclude first contact
-  -- with either open face; ODE uniqueness excludes the equilibrium vertex.
-  sorry
+  exact trajectory_invariant r hr x e h u hu
 
 theorem positive_tie_derivative (r : ℝ) (hr : 0<r) (x e : ℝ → ℝ)
     (h : Trajectory r x e) (u : ℝ) (hu : 0 < u) : 0 < tieFlow (x u) (e u) := by
-  -- Integrate tie_acceleration with initial value 0. The forcing is positive
-  -- everywhere on [0,u] by invariant_region.
-  sorry
+  exact tie_increases r hr x e h u hu
 
 theorem accuracy_monotone (r : ℝ) (hr : 0<r) (x e : ℝ → ℝ)
     (h : Trajectory r x e) :
     StrictAntiOn (fun u => accuracy (x u)) (Ici 0) ∧ StrictMonoOn e (Ici 0) := by
-  have hp (u : ℝ) (hu : 0 ≤ u) :
-      HasDerivAt (fun s => accuracy (x s)) (biasFlow r (x u) (e u)/2) u := by
-    simpa [accuracy] using (((hasDerivAt_const u (1:ℝ)).add (h.dx u hu)).div_const 2)
-  constructor
-  · apply strictAntiOn_of_deriv_neg (convex_Ici 0)
-    · exact fun u hu => (hp u hu).continuousAt.continuousWithinAt
-    · intro u hu
-      rw [interior_Ici] at hu
-      rw [(hp u hu.le).deriv]
-      have bounds := invariant_region r hr x e h u hu.le
-      exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by linarith [bounds.2.2.1]) bounds.1)
-        (by norm_num)
-  · apply strictMonoOn_of_deriv_pos (convex_Ici 0)
-    · exact fun u hu => (h.de u hu).continuousAt.continuousWithinAt
-    · intro u hu
-      rw [interior_Ici] at hu
-      simpa [(h.de u hu.le).deriv] using positive_tie_derivative r hr x e h u hu
+  exact monotone_accuracy r hr x e h
 
 theorem uniform_subcritical (r : ℝ) (hr : 0<r) (hc : r<1/6)
     (x e : ℝ → ℝ) (h : Trajectory r x e) (u : ℝ) (hu : 0 ≤ u) :
@@ -116,9 +95,7 @@ theorem subcritical_rate (r : ℝ) (hr : 0<r) (hc : r<1/6) (x e : ℝ → ℝ)
     (h : Trajectory r x e) :
     ∃ C : ℝ, 0 < C ∧ converges (fun u => (x u-base r)*Real.exp (slow r*u)) C ∧
       converges (fun u => (2*r-e u)*Real.exp (slow r*u)) (slow r / base r*C) := by
-  -- q=z/y has a uniformly positive damping coefficient around the smaller
-  -- quadratic root. Its deviation is integrable, hence so is (log y + σu)'.
-  sorry
+  exact subcritical_prefactors r hr hc x e h
 
 theorem critical_algebra (x v : ℝ) (hx : x ≠ 0) :
     let R := 1/x^2
@@ -130,7 +107,7 @@ theorem critical_algebra (x v : ℝ) (hx : x ≠ 0) :
     dR=2*w ∧ dw=1/2-(1-v/2)*w ∧ dR+2*dw=1+dR^2/(4*R) := by
   dsimp only
   constructor
-  · field_simp; ring
+  · field_simp
   · constructor <;> field_simp <;> ring
 
 theorem critical_rate (x e : ℝ → ℝ) (h : Trajectory (1/6) x e) :
@@ -138,13 +115,13 @@ theorem critical_rate (x e : ℝ → ℝ) (h : Trajectory (1/6) x e) :
     converges (fun u => Real.sqrt u*(accuracy (x u)-1/2)) (1/2) ∧
     converges (fun u => u*(1/3-e u)) (1/2) := by
   -- Damping gives w→1/2, then R/u→1. The second use of the same bound gives
-  -- w-1/2=O(1/u). The derivative of R+2w-u-log(u)/4 is integrable.
-  sorry
+  -- w-1/2=O(1/u). Use the equivalent log(R) compensator and translate its limit by 1.
+  exact critical_asymptotics x e h
 
 theorem above_field (r x v : ℝ) :
     biasFlow r x (1/3-v) = -(delta r+v)*x ∧
     -tieFlow x (1/3-v) = -v-3*v^2/2+x^2/2 := by
-  constructor <;> simp [biasFlow, delta, tieFlow] <;> ring
+  constructor <;> simp only [biasFlow, delta, tieFlow] <;> ring
 
 theorem above_rate (r : ℝ) (hr : 1/6<r) (x e : ℝ → ℝ) (h : Trajectory r x e) :
     ∃ A : ℝ, 0<A ∧ converges (fun u => Real.exp (delta r*u)*x u) A ∧
@@ -154,6 +131,8 @@ theorem above_rate (r : ℝ) (hr : 1/6<r) (x e : ℝ → ℝ) (h : Trajectory r 
     (1 < 2*delta r → ∃ B : ℝ, 0<B ∧ converges (fun u => Real.exp u*(1/3-e u)) B) := by
   -- First integrate v to obtain A. Integrating v'+(1+3v/2)v=x²/2 then
   -- separates the growing, resonant and summable forcing integrals.
-  sorry
+  obtain ⟨hA,hlim⟩ := above_prefactor r hr x e h
+  exact ⟨aboveA e,hA,hlim,above_slow_branch r hr x e h,
+    above_resonant_branch r hr x e h,above_fast_branch r hr x e h⟩
 
 end YuleRates
