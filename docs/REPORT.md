@@ -1,0 +1,10 @@
+# Verification report
+
+Tectonic compiled the four-page PDF; text extraction and the final log were inspected. The executable uses exact rational arithmetic.
+
+- A whole-network generator enumerated topological vertex-type and parent choices, canonicalized the full labelled graphs under type-preserving permutations and independently computed their levels by deleting individual arc copies. All 48 small cells agreed with the unrestricted-multigraph series, including hybrid sinks, parallel arcs and empty taxon sets.
+- Generator catalogue sizes through strict rank three were 1, 4 and 65. All 12 published reduced rooted-network counts through six leaves at levels one and two agreed with Table 2 of Bouvel, Gambette and Mansouri.
+- Six new reduced level-three leaf totals matched independent computations at u=1 and by summing the rank-marked terms. Multiplication by the common denominator verified the strict rank-three head numerator, including vanishing higher coefficients through degree 24. The numerator is exact because each summand has known degree after clearing the denominator.
+- The radius and amplitude were evaluated with 50-decimal-digit arithmetic using the rational heads. Numerical constants are reported as approximations.
+
+The draft Lean definitions use directed arc lists with multiplicity, finite labelled ordinary leaf sets, bridges by indexed arc deletion, graph isomorphisms preserving multiplicities, incidence group actions, side cycles, the two coefficient recurrences and the rank-three polynomial. Nine library statements have explicit unfinished proofs. They cover finite-size and rank bounds, fixed-label divergence, exact enumeration, Lagrange extraction, the rank-three numerator, six totals and the asymptotic formula. The fixed-level running-time argument and numerical approximation of the constants are in the manuscript. The static v0.4 metadata parser, registry Lean source policy and nine Challenge/Solution signatures were checked. Lean compilation and comparator execution were deferred.
