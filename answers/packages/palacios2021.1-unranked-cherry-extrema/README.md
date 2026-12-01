@@ -8,3 +8,5 @@
 - [Attribution and verification](docs/CREDITS.md)
 
 Run `python3 checks/verify.py` to reproduce the independent counting, graft recovery by image cardinality and weighted-skeleton checks. Five implementation proofs remain unfinished. Lean compilation, the axiom audit and Comparator were deferred.
+
+[Standalone Palomar source at its immutable revision](https://github.com/vltanh/phylogenetics-open-questions/tree/2235f0464013b1a697a4dc033f4295105e594711)
