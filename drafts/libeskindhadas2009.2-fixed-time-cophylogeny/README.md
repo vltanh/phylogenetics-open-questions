@@ -11,10 +11,10 @@ host tip. The reduction gives an exact bijection between proper
 three-colourings of a nonempty loopless four-regular graph and feasible association maps. Every
 feasible map in the constructed family uses **no host switch**.
 
-The result answers the source's proposed stronger-hardness direction. It is a
-research claim pending specialist review, with a complete **source-reviewed,
-uncompiled Lean draft**. No kernel verification, executed axiom audit,
-Comparator/NanoDa execution, human review or external submission is claimed.
+The result answers the source's proposed stronger-hardness direction and
+remains a research claim. The pinned build passed, and all 19 original targets
+were accepted by Comparator in both Lean and NanoDa. The dependency audit
+checked 353 library and Solution declarations and found only standard Lean axioms.
 
 ## Why this is the relevant gap
 
@@ -71,7 +71,7 @@ The standard NP-completeness of graph three-colourability is cited background,
 not an extra Lean axiom. The paper's complexity lift uses the explicit linear
 construction and polynomial finite verification; the Lean targets certify the
 mathematical reduction and graph/event semantics, rather than a Turing-machine
-complexity library. This is not a promise of successful Lean elaboration.
+complexity library. [Verification record](VERIFICATION.md) gives the formal checks.
 
 ## Reproduce
 
@@ -83,11 +83,12 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-The first two commands were run. The last two are provided for subsequent
-compilation and kernel review and have **not** been run for this draft.
-Comparator settings are in
-`lean/palomar/FixedTimeCophylogeny/comparator.json`; use them with an installed
-Palomar comparator in its standard sandbox.
+These commands passed locally. Run Comparator from `lean/` with the pinned
+Lean binary directory on `PATH`.
+
+```sh
+PATH="$(lean --print-prefix)/bin:$PATH" lake env lake comparator --config=palomar/FixedTimeCophylogeny/comparator.json
+```
 
 To regenerate the PDF, run `pdflatex` twice on `docs/paper.tex` with
 `-output-directory=docs`. The five-page PDF was rendered and visually reviewed.

@@ -1,6 +1,16 @@
 import FixedTimeCophylogeny.Defs
 namespace FixedTimeCophylogeny
 
+local instance (u v : HostVertex) : Decidable (reaches u v) :=
+  inferInstanceAs (Decidable (v ∈ descendants u))
+local instance (p c : HostEdge) : Decidable (stays p c) :=
+  inferInstanceAs (Decidable (p = c ∨ reaches (hTarget p) (hSource c)))
+local instance (a c : HostEdge) : Decidable (through a c) :=
+  inferInstanceAs (Decidable (a = c ∨ reaches (hTarget a) (hSource c)))
+local instance (p a b : HostEdge) : Decidable (fork p a b) :=
+  inferInstanceAs (Decidable (∃ x y : HostEdge, x ≠ y ∧ hSource x = hTarget p ∧
+    hSource y = hTarget p ∧ through x a ∧ through y b))
+
 theorem reachability_table : ∀ u v : HostVertex,
     reaches u v ↔ pathWithin 12 u v = true := by decide
 

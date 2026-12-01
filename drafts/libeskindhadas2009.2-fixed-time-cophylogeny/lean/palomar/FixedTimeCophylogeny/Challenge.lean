@@ -150,21 +150,21 @@ def position {n m : ℕ} (A : Assignment n m) : ParasiteNode n m → HostEdge
 inductive PArc {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
     ParasiteNode n m → ParasiteNode n m → Prop
   | stem_test (i : Fin (m-1)) :
-      PArc I hm (stemNode i) (testNode ⟨i.val,by have := i.isLt; omega⟩)
+      PArc I hm (stemNode i) (testNode ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le m 1)⟩)
   | stem_next (i j : Fin (m-1)) (h : j.val = i.val+1) :
       PArc I hm (stemNode i) (stemNode j)
   | stem_last (i : Fin (m-1)) (h : i.val+1 = m-1) :
-      PArc I hm (stemNode i) (testNode ⟨m-1,by omega⟩)
+      PArc I hm (stemNode i) (testNode ⟨m-1, Nat.sub_lt (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hm) (Nat.zero_lt_succ 0)⟩)
   | test_side (e : Fin m) (side : Fin 2) :
       PArc I hm (testNode e) (mergeNode (endpoint I e side) (portMerge I e side))
   | merge_next (v : Fin n) (i j : Fin 3) (h : j.val = i.val+1) :
       PArc I hm (mergeNode v i) (mergeNode v j)
-  | merge_tip (v : Fin n) : PArc I hm (mergeNode v 2) (tipNode v)
+  | merge_tip (v : Fin n) : PArc I hm (mergeNode v ⟨2, Nat.lt_succ_self 2⟩) (tipNode v)
 
 abbrev PReach {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :=
   Relation.ReflTransGen (PArc I hm)
 
-def pRoot {n m : ℕ} (hm : 2 ≤ m) : ParasiteNode n m := stemNode ⟨0,by omega⟩
+def pRoot {n m : ℕ} (hm : 2 ≤ m) : ParasiteNode n m := stemNode ⟨0, Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) hm)⟩
 
 def parentTest {n m : ℕ} (I : Incidence n m) (v : Fin n) (j : Fin 4) :
     ParasiteNode n m := testNode (I.port.symm (v,j)).1
@@ -172,25 +172,25 @@ def parentTest {n m : ℕ} (I : Incidence n m) (v : Fin n) (j : Fin 4) :
 def pParents {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
     ParasiteNode n m → List (ParasiteNode n m)
   | Sum.inl i => if h : i.val = 0 then []
-      else [stemNode ⟨i.val-1,by have := i.isLt; omega⟩]
+      else [stemNode ⟨i.val-1, Nat.lt_of_le_of_lt (Nat.sub_le i.val 1) i.isLt⟩]
   | Sum.inr (Sum.inl e) => if h : e.val < m-1 then [stemNode ⟨e.val,h⟩]
-      else [stemNode ⟨m-2,by omega⟩]
+      else [stemNode ⟨m-2, Nat.sub_lt_sub_left (Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) hm) (Nat.lt_succ_self 1)⟩]
   | Sum.inr (Sum.inr (Sum.inl (v,j))) =>
-      ![[parentTest I v 0,parentTest I v 1],
-        [mergeNode v 0,parentTest I v 2],
-        [mergeNode v 1,parentTest I v 3]] j
-  | Sum.inr (Sum.inr (Sum.inr v)) => [mergeNode v 2]
+      ![[parentTest I v ⟨0, Nat.zero_lt_succ 3⟩,parentTest I v ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 2)⟩],
+        [mergeNode v ⟨0, Nat.zero_lt_succ 2⟩,parentTest I v ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1))⟩],
+        [mergeNode v ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩,parentTest I v ⟨3, Nat.lt_succ_self 3⟩]] j
+  | Sum.inr (Sum.inr (Sum.inr v)) => [mergeNode v ⟨2, Nat.lt_succ_self 2⟩]
 
 def pChildren {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
     ParasiteNode n m → List (ParasiteNode n m)
-  | Sum.inl i => [testNode ⟨i.val,by have := i.isLt; omega⟩,
+  | Sum.inl i => [testNode ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le m 1)⟩,
       if h : i.val+1 < m-1 then stemNode ⟨i.val+1,h⟩
-        else testNode ⟨m-1,by omega⟩]
+        else testNode ⟨m-1, Nat.sub_lt (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hm) (Nat.zero_lt_succ 0)⟩]
   | Sum.inr (Sum.inl e) =>
-      [mergeNode (endpoint I e 0) (portMerge I e 0),
-       mergeNode (endpoint I e 1) (portMerge I e 1)]
+      [mergeNode (endpoint I e ⟨0, Nat.zero_lt_succ 1⟩) (portMerge I e ⟨0, Nat.zero_lt_succ 1⟩),
+       mergeNode (endpoint I e ⟨1, Nat.lt_succ_self 1⟩) (portMerge I e ⟨1, Nat.lt_succ_self 1⟩)]
   | Sum.inr (Sum.inr (Sum.inl (v,j))) =>
-      ![[mergeNode v 1],[mergeNode v 2],[tipNode v]] j
+      ![[mergeNode v ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩],[mergeNode v ⟨2, Nat.lt_succ_self 2⟩],[tipNode v]] j
   | Sum.inr (Sum.inr (Sum.inr _)) => []
 
 def eventValid (m t : ℕ) (parent : HostEdge) (children : List HostEdge) : Prop :=

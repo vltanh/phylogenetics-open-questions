@@ -25,16 +25,16 @@ def position {n m : ℕ} (A : Assignment n m) : ParasiteNode n m → HostEdge
 inductive PArc {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
     ParasiteNode n m → ParasiteNode n m → Prop
   | stem_test (i : Fin (m-1)) :
-      PArc I hm (stemNode i) (testNode ⟨i.val,by have := i.isLt; omega⟩)
+      PArc I hm (stemNode i) (testNode ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le m 1)⟩)
   | stem_next (i j : Fin (m-1)) (h : j.val = i.val+1) :
       PArc I hm (stemNode i) (stemNode j)
   | stem_last (i : Fin (m-1)) (h : i.val+1 = m-1) :
-      PArc I hm (stemNode i) (testNode ⟨m-1,by omega⟩)
+      PArc I hm (stemNode i) (testNode ⟨m-1, Nat.sub_lt (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hm) (Nat.zero_lt_succ 0)⟩)
   | test_side (e : Fin m) (side : Fin 2) :
       PArc I hm (testNode e) (mergeNode (endpoint I e side) (portMerge I e side))
   | merge_next (v : Fin n) (i j : Fin 3) (h : j.val = i.val+1) :
       PArc I hm (mergeNode v i) (mergeNode v j)
-  | merge_tip (v : Fin n) : PArc I hm (mergeNode v 2) (tipNode v)
+  | merge_tip (v : Fin n) : PArc I hm (mergeNode v ⟨2, Nat.lt_succ_self 2⟩) (tipNode v)
 
 theorem parasite_arcs_increase {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     {u v : ParasiteNode n m} (h : PArc I hm u v) : pTime u < pTime v := by
@@ -53,7 +53,7 @@ theorem parasite_no_loop {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
 abbrev PReach {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :=
   Relation.ReflTransGen (PArc I hm)
 
-def pRoot {n m : ℕ} (hm : 2 ≤ m) : ParasiteNode n m := stemNode ⟨0,by omega⟩
+def pRoot {n m : ℕ} (hm : 2 ≤ m) : ParasiteNode n m := stemNode ⟨0, Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) hm)⟩
 
 theorem reaches_stem {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     (j : ℕ) (hj : j < m-1) : PReach I hm (pRoot hm) (stemNode ⟨j,hj⟩) := by
@@ -69,11 +69,11 @@ theorem reaches_test {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     (e : Fin m) : PReach I hm (pRoot hm) (testNode e) := by
   by_cases he : e.val < m-1
   · exact (reaches_stem I hm e.val he).tail (PArc.stem_test ⟨e.val,he⟩)
-  · have hlast : e = ⟨m-1,by omega⟩ := by apply Fin.ext; have := e.isLt; omega
+  · have hlast : e = ⟨m-1,by omega⟩ := by apply Fin.ext; simp only [Fin.val_mk]; have := e.isLt; omega
     rw [hlast]
     have hp : m-2 < m-1 := by omega
     exact (reaches_stem I hm (m-2) hp).tail
-      (PArc.stem_last ⟨m-2,hp⟩ (by omega))
+      (PArc.stem_last ⟨m-2,hp⟩ (by simp only [Fin.val_mk]; omega))
 
 theorem incoming_port_arc {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     (v : Fin n) (j : Fin 4) :
@@ -103,7 +103,10 @@ theorem root_reaches_every_node {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
 theorem root_has_no_parent {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     (v : ParasiteNode n m) : ¬ PArc I hm v (pRoot hm) := by
   intro h
-  cases h
+  have ht := parasite_arcs_increase I hm h
+  have lower : 2 ≤ pTime v := by
+    rcases v with i | e | ⟨v,j⟩ | v <;> simp only [pTime] <;> omega
+  have rootTime : pTime (pRoot (n := n) hm) = 2 := rfl
   omega
 
 /-- Every arc of a feasible source map is a no-switch arc. This is a
@@ -125,7 +128,9 @@ theorem feasible_all_arcs_stay {n m : ℕ} {I : Incidence n m} {hm : 2 ≤ m}
       obtain ⟨b,hb0⟩ := ha.2.2.1 (endpoint I e 1) (portMerge I e 1)
       rw [hk,ha0,hb0] at hf
       have hg : ∀ k a b : Color, fork (pairEdge k) (colorEdge a) (colorEdge b) →
-          stays (pairEdge k) (colorEdge a) ∧ stays (pairEdge k) (colorEdge b) := by decide
+          stays (pairEdge k) (colorEdge a) ∧ stays (pairEdge k) (colorEdge b) := by
+        unfold fork stays through reaches
+        decide
       have hs := hg k a b hf
       fin_cases side
       · simpa [position,hk,ha0] using hs.1
@@ -143,14 +148,14 @@ def parentTest {n m : ℕ} (I : Incidence n m) (v : Fin n) (j : Fin 4) :
 def pParents {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
     ParasiteNode n m → List (ParasiteNode n m)
   | Sum.inl i => if h : i.val = 0 then []
-      else [stemNode ⟨i.val-1,by have := i.isLt; omega⟩]
+      else [stemNode ⟨i.val-1, Nat.lt_of_le_of_lt (Nat.sub_le i.val 1) i.isLt⟩]
   | Sum.inr (Sum.inl e) => if h : e.val < m-1 then [stemNode ⟨e.val,h⟩]
-      else [stemNode ⟨m-2,by omega⟩]
+      else [stemNode ⟨m-2, Nat.sub_lt_sub_left (Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) hm) (Nat.lt_succ_self 1)⟩]
   | Sum.inr (Sum.inr (Sum.inl (v,j))) =>
-      ![[parentTest I v 0,parentTest I v 1],
-        [mergeNode v 0,parentTest I v 2],
-        [mergeNode v 1,parentTest I v 3]] j
-  | Sum.inr (Sum.inr (Sum.inr v)) => [mergeNode v 2]
+      ![[parentTest I v ⟨0, Nat.zero_lt_succ 3⟩,parentTest I v ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 2)⟩],
+        [mergeNode v ⟨0, Nat.zero_lt_succ 2⟩,parentTest I v ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1))⟩],
+        [mergeNode v ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩,parentTest I v ⟨3, Nat.lt_succ_self 3⟩]] j
+  | Sum.inr (Sum.inr (Sum.inr v)) => [mergeNode v ⟨2, Nat.lt_succ_self 2⟩]
 
 theorem parents_spec {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     (x y : ParasiteNode n m) : PArc I hm x y ↔ x ∈ pParents I hm y := by
@@ -163,11 +168,13 @@ theorem parents_spec {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
         simp only [pParents,dif_neg hj,List.mem_singleton]
         congr 2
         apply Fin.ext
+        simp only [Fin.val_mk]
         omega
     | stem_last i h =>
-        simp only [pParents,lt_self_iff_false,dif_neg,List.mem_singleton]
+        simp only [pParents, lt_self_iff_false, dite_false, List.mem_singleton]
         congr 2
         apply Fin.ext
+        simp only [Fin.val_mk]
         omega
     | test_side e side =>
         generalize hq : I.port (e,side) = q
@@ -175,9 +182,23 @@ theorem parents_spec {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
           rw [←hq]; exact I.port.symm_apply_apply _
         rcases q with ⟨v,j⟩
         simp only [endpoint,portMerge,hq]
-        fin_cases j <;> simp [pParents,attach,parentTest,hs]
+        have hparent : parentTest I v j = testNode e :=
+          congrArg (fun pair : Fin m × Fin 2 => testNode pair.1) hs
+        fin_cases j
+        · simp only [pParents, attach]
+          apply List.mem_cons.mpr
+          exact Or.inl hparent.symm
+        · simp only [pParents, attach]
+          apply List.mem_cons.mpr
+          exact Or.inr (List.mem_singleton.mpr hparent.symm)
+        · simp only [pParents, attach]
+          apply List.mem_cons.mpr
+          exact Or.inr (List.mem_singleton.mpr hparent.symm)
+        · simp only [pParents, attach]
+          apply List.mem_cons.mpr
+          exact Or.inr (List.mem_singleton.mpr hparent.symm)
     | merge_next v i j h =>
-        fin_cases i <;> fin_cases j <;> norm_num at h ⊢ <;> simp [pParents]
+        fin_cases i <;> fin_cases j <;> simp_all [pParents]
     | merge_tip v => simp [pParents]
   · intro h
     rcases y with i | e | ⟨v,j⟩ | v
@@ -185,18 +206,18 @@ theorem parents_spec {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
       · simp [pParents,hi] at h
       · simp only [pParents,dif_neg hi,List.mem_singleton] at h
         subst x
-        exact PArc.stem_next _ i (by have := i.isLt; omega)
+        exact PArc.stem_next _ i (by simp only [Fin.val_mk]; have := i.isLt; omega)
     · by_cases he : e.val < m-1
       · simp only [pParents,dif_pos he,List.mem_singleton] at h
         subst x
         exact PArc.stem_test ⟨e.val,he⟩
       · simp only [pParents,dif_neg he,List.mem_singleton] at h
         subst x
-        have hl : e = ⟨m-1,by omega⟩ := by apply Fin.ext; have := e.isLt; omega
+        have hl : e = ⟨m-1,by omega⟩ := by apply Fin.ext; simp only [Fin.val_mk]; have := e.isLt; omega
         rw [hl]
-        exact PArc.stem_last ⟨m-2,by omega⟩ (by omega)
+        exact PArc.stem_last ⟨m-2,by omega⟩ (by simp only [Fin.val_mk]; omega)
     · fin_cases j
-      · simp only [pParents,Matrix.cons_val_zero,List.mem_cons,List.mem_singleton] at h
+      · simp [pParents] at h
         rcases h with h | h
         · subst x; exact incoming_port_arc I hm v 0
         · subst x; exact incoming_port_arc I hm v 1
@@ -244,14 +265,14 @@ theorem parents_nodup {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
 
 def pChildren {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
     ParasiteNode n m → List (ParasiteNode n m)
-  | Sum.inl i => [testNode ⟨i.val,by have := i.isLt; omega⟩,
+  | Sum.inl i => [testNode ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le m 1)⟩,
       if h : i.val+1 < m-1 then stemNode ⟨i.val+1,h⟩
-        else testNode ⟨m-1,by omega⟩]
+        else testNode ⟨m-1, Nat.sub_lt (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hm) (Nat.zero_lt_succ 0)⟩]
   | Sum.inr (Sum.inl e) =>
-      [mergeNode (endpoint I e 0) (portMerge I e 0),
-       mergeNode (endpoint I e 1) (portMerge I e 1)]
+      [mergeNode (endpoint I e ⟨0, Nat.zero_lt_succ 1⟩) (portMerge I e ⟨0, Nat.zero_lt_succ 1⟩),
+       mergeNode (endpoint I e ⟨1, Nat.lt_succ_self 1⟩) (portMerge I e ⟨1, Nat.lt_succ_self 1⟩)]
   | Sum.inr (Sum.inr (Sum.inl (v,j))) =>
-      ![[mergeNode v 1],[mergeNode v 2],[tipNode v]] j
+      ![[mergeNode v ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩],[mergeNode v ⟨2, Nat.lt_succ_self 2⟩],[tipNode v]] j
   | Sum.inr (Sum.inr (Sum.inr _)) => []
 
 theorem children_spec {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
@@ -269,18 +290,18 @@ theorem children_spec {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
         simp [pChildren,hi]
     | test_side e side => fin_cases side <;> simp [pChildren]
     | merge_next v i j h =>
-        fin_cases i <;> fin_cases j <;> norm_num at h ⊢ <;> simp [pChildren]
+        fin_cases i <;> fin_cases j <;> simp_all [pChildren]
     | merge_tip v => simp [pChildren]
   · intro h
     rcases x with i | e | ⟨v,j⟩ | v
-    · simp only [pChildren,List.mem_cons,List.mem_singleton] at h
+    · simp only [pChildren,List.mem_cons,List.not_mem_nil,or_false] at h
       rcases h with h | h
       · subst y; exact PArc.stem_test i
       · by_cases hi : i.val+1 < m-1
         · rw [dif_pos hi] at h; subst y; exact PArc.stem_next i _ rfl
         · rw [dif_neg hi] at h; subst y
           exact PArc.stem_last i (by have := i.isLt; omega)
-    · simp only [pChildren,List.mem_cons,List.mem_singleton] at h
+    · simp only [pChildren,List.mem_cons,List.not_mem_nil,or_false] at h
       rcases h with h | h
       · subst y; exact PArc.test_side e 0
       · subst y; exact PArc.test_side e 1
@@ -313,7 +334,7 @@ theorem parasite_binary_degrees {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
   rcases v with i | e | ⟨v,j⟩ | v
   · by_cases hi : i.val = 0
     · have hz : i = ⟨0,by omega⟩ := by apply Fin.ext; exact hi
-      subst i
+      rw [hz]
       simp [pParents,pChildren,pRoot]
     · simp [pParents,pChildren,hi]
   · dsimp [pParents,pChildren]; split_ifs <;> simp

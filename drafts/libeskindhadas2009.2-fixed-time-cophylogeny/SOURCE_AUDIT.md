@@ -74,13 +74,15 @@ shorter structural proof with exactly three merger vertices per variable.
 
 ## Remaining work
 
-1. Compile the complete pinned Lean project, fix any elaboration issues, and
-   run the independent statement comparator and kernel replay.
-2. Obtain specialist review of the original reticulate-parasite event-map
+The integration built the pinned project, checked dependencies and replayed
+all 19 targets in Lean and NanoDa. The original question and local event
+constraints were checked again against Sections 3 and 6 of the 2009 paper.
+
+1. Obtain specialist review of the original reticulate-parasite event-map
    interpretation, especially if a user intends a different biological model
    with additional rules at parasite hybridization vertices.
-3. Strengthen the host restriction if possible: the minimum host reticulation
+2. Strengthen the host restriction if possible: the minimum host reticulation
    count needed for hardness and the tree-child/reticulation-visible boundary
    are not determined here.
-4. This theorem does not supply a good approximation or a heuristic for
+3. This theorem does not supply a good approximation or a heuristic for
    feasible positive-cost instances. Those are separate questions.

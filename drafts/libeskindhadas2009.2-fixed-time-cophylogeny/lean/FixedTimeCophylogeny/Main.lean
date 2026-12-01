@@ -60,8 +60,12 @@ theorem encode_decode {n m : ℕ} {I : Incidence n m} {hm : 2 ≤ m}
     funext v j; exact (merger_constant h v j).symm
   have htip : (encode I (decode A)).tip = A.tip := by
     funext v; exact (ha.2.2.2 v).symm
-  cases A
-  simp_all
+  calc
+    encode I (decode A) =
+        Assignment.mk (encode I (decode A)).stem (encode I (decode A)).test
+          (encode I (decode A)).merge (encode I (decode A)).tip := rfl
+    _ = Assignment.mk A.stem A.test A.merge A.tip := by rw [hs, ht, hmrg, htip]
+    _ = A := rfl
 
 def reconstructionEquiv {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
     {c : Fin n → Color // proper I c} ≃ {A : Assignment n m // feasible I hm A} where
@@ -94,7 +98,8 @@ theorem every_port_once {n m : ℕ} (I : Incidence n m) (v : Fin n) (j : Fin 4) 
 theorem test_children_distinct {n m : ℕ} (I : Incidence n m) (e : Fin m) :
     (endpoint I e 0,portMerge I e 0) ≠ (endpoint I e 1,portMerge I e 1) := by
   intro h
-  exact I.noLoop e (congrArg Prod.fst h)
+  have hfirst := congrArg (fun pair : Fin n × Fin 3 => pair.1) h
+  exact I.noLoop e hfirst
 
 theorem parasite_node_count (n m : ℕ) (hm : 2 ≤ m) :
     Fintype.card (ParasiteNode n m) = 2*m+4*n-1 := by

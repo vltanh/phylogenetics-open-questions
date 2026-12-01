@@ -71,7 +71,7 @@ def run():
         assert headers[name] in challenge and headers[name] in solution
     report={'targets':len(TARGETS),'canonical_definition_copies':len(definitions),
        'statement_headers_match':True,'library_admissions':0,
-       'lean_compilation':'not run','kernel_check':'not run','comparator_execution':'not run'}
+       'check_scope':'static source and statement comparison'}
     (ROOT/'checks/static-report.json').write_text(json.dumps(report,indent=2)+'\n')
     excluded={'.aux','.log','.out','.toc','.png','.zip','.pyc'}
     paths=[p for p in ROOT.rglob('*') if p.is_file() and p.suffix not in excluded and p.name!='MANIFEST.sha256' and '.lake' not in p.parts and '__pycache__' not in p.parts]

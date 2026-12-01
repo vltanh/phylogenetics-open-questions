@@ -44,7 +44,7 @@ theorem duplicate_pair_stays (m t : ℕ) (p a b : HostEdge)
   constructor
   · exact ⟨a,by simp,ha⟩
   · intro c hc
-    simp only [List.mem_cons,List.mem_singleton] at hc
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
     rcases hc with rfl | rfl
     · exact Or.inl ha
     · exact Or.inl hb
@@ -70,7 +70,7 @@ theorem merger_interior (m : ℕ) (j c : Fin 3) :
 
 theorem general_stem_event {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     (A : Assignment n m) (ha : allowed A) (i : Fin (m-1)) :
-    eventValid m (pTime (stemNode i)) (position A (stemNode i))
+    eventValid m (pTime (n := n) (stemNode i)) (position A (stemNode i))
       ((pChildren I hm (stemNode i)).map (position A)) := by
   simp only [pTime,position,pChildren,List.map_cons,List.map_nil,ha.1 i]
   apply duplicate_pair_stays
@@ -80,7 +80,7 @@ theorem general_stem_event {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
 
 theorem general_test_event {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     (A : Assignment n m) (ha : allowed A) (e : Fin m) :
-    eventValid m (pTime (testNode e)) (position A (testNode e))
+    eventValid m (pTime (n := n) (testNode e)) (position A (testNode e))
       ((pChildren I hm (testNode e)).map (position A)) ↔
     fork (A.test e) (A.merge (endpoint I e 0) (portMerge I e 0))
       (A.merge (endpoint I e 1) (portMerge I e 1)) := by
@@ -90,7 +90,7 @@ theorem general_test_event {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
 
 theorem general_merger_event {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     (A : Assignment n m) (ha : allowed A) (v : Fin n) (j : Fin 3) :
-    eventValid m (pTime (mergeNode v j)) (position A (mergeNode v j))
+    eventValid m (pTime (m := m) (mergeNode v j)) (position A (mergeNode v j))
       ((pChildren I hm (mergeNode v j)).map (position A)) ↔
     ![stays (A.merge v 0) (A.merge v 1),
       stays (A.merge v 1) (A.merge v 2),
@@ -136,7 +136,8 @@ theorem source_feasibility_iff_coloring {n m : ℕ} (I : Incidence n m) (hm : 2 
 theorem source_association_map_bijection {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
     Nonempty ({c : Fin n → Color // proper I c} ≃
       {A : Assignment n m // generalFeasible I hm A}) := by
-  refine ⟨{ toFun := fun c => ⟨encode I c.val,
+  refine ⟨{
+    toFun := fun c => ⟨encode I c.val,
       (event_semantics_specialization I hm _).2 (encode_feasible I hm c.val c.property)⟩
     invFun := fun A => ⟨decode A.val,
       decode_proper ((event_semantics_specialization I hm _).1 A.property)⟩

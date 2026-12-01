@@ -27,13 +27,19 @@ Date: 2026-11-30.
 - Submission archive is regenerated deterministically and compared
   byte-for-byte against its included source files.
 
-## Not performed
+## Pinned Lean verification
 
-No Lean compilation, kernel proof checking, executed axiom audit, Palomar
-Comparator, NanoDa replay, con-ron replay, external submission or independent
-human peer review was run. The formal files are complete **source-reviewed
-proof drafts**, not machine-verified proofs. Source/header checks do not
-establish elaboration or kernel correctness.
+The pinned build passed for all library and Palomar targets. Comparator
+accepted all 19 original targets in both Lean and NanoDa. The enforcing audit
+checked 353 library and Solution declarations and found only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+Integration supplied computational decidability for the finite host rules and
+repaired finite-index and list-membership elaboration. Three internal helper
+statements now spell out their existing parasite-node type parameters. The
+19 comparison targets retain their original signatures. Explicit Fin
+constructors and standard bound proofs make the copied model definitions
+independent of compiler-generated proof names.
 
 ## Formal boundary
 
