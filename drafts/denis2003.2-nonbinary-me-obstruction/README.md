@@ -1,6 +1,6 @@
 # When unresolved trees defeat object-weighted minimum evolution
 
-**Question:** `denis2003.2` (2003). **Status:** mathematical research draft; Lean source-reviewed and uncompiled. The precise scope is admitting unresolved **candidate** trees under positive object weights, with a binary source tree.
+**Question:** `denis2003.2` (2003). **Status:** Claimed, with pinned Lean, axiom and Comparator verification. The precise scope is admitting unresolved **candidate** trees under positive object weights, with a binary source tree.
 
 ## Result
 
@@ -31,11 +31,11 @@ The independent checks passed 90 general star fits, 270 binary fits, 270 complet
 
 ## Formal scope and validation
 
-The Lean project proves statements about the actual finite WLS objective. It verifies normal equations explicitly and proves their minimization and uniqueness implications. Definitions in the standalone Challenge are copied literally from the definition-only modules; exported Solution statements are literal copies of the Challenge types.
+The Lean project proves statements about the actual finite WLS objective. It verifies normal equations explicitly and proves their minimization and uniqueness implications. The independent Challenge imports only the three theorem-free definition modules. Exported Solution statements are literal copies of the Challenge types. Sharing these modules preserves the identity of generated match helpers used by the finite path matrices.
 
 The four-block extension uses the same supported-cut incidence model in the paper and Lean. The standard correspondence of compatible edge splits with reduced tree path matrices is explicit background; general graph datatypes, probability-limit consequences and refinement of the Python code are not formalized. The paper explains the literal all-order tree construction, and the exact checks independently build it.
 
-**No Lean compilation was performed.** Elaboration, kernel checking, transitive axiom collection, Comparator and NanoDa are pending. The proof library and Solution contain no admissions or custom axioms; only the Challenge has intentional holes. A source scan is not a kernel check.
+All ten library modules and the Challenge/Solution targets build on the pinned toolchain. The enforcing audit checks all 227 library and Solution declarations and permits only `propext`, `Classical.choice` and `Quot.sound`. Comparator accepts all 18 original target statements with both NanoDa and Lean default kernels. All 62 original library theorem signatures and all mathematical definition bodies are unchanged; definition declarations gained `noncomputable` where real division requires it. Proof repairs preserve the manuscript arguments. Only the Challenge has intentional specification holes.
 
 ```sh
 cd lean
@@ -50,7 +50,7 @@ Lean/Mathlib are pinned to `v4.37.0-rc1`, following the Fischer reference layout
 
 ## Prior work and interpretation
 
-The 2003 question's exact wording is taken from the repository catalogue; its original discussion could not be retrieved during this source audit. The publisher abstract confirms the object-weighted model and binary consistency context. The conclusion applies to the stated unresolved-candidate interpretation and does not settle true-polytomy inference when candidates are forced to remain binary.
+The original 2003 paper was read during integration. Section 2 defines binary candidate and source trees, model (3) has exactly the variance `1/(wi wj)` used here, and Section 5 (p. 76) proposes relaxing the tree-degree hypothesis to permit nonbinary trees. Our positive star witness disproves the unrestricted extension that admits unresolved candidates. Its fitted branches are positive, so all three original length conventions agree on the witness. The separate problem of nonbinary truth with an exclusively binary candidate set remains outside this result.
 
 General WLS inconsistency (Gascuel–Bryant–Denis, 2001), general consistency criteria for linear length scores (Willson, 2005), and least-squares edge-estimator theory (Mihaescu–Pachter, 2008) are credited. Novelty of this explicit classification and family is provisional pending specialist review. No catalogue entry is marked solved by this package.
 
@@ -61,7 +61,7 @@ The-Anh Vu-Le directed the research. OpenAI agents selected the question, develo
 ## Downloadable submission bundle
 
 [`submission.zip`](submission.zip) contains this complete question directory, including the paper,
-proof draft, independent Challenge/Solution, metadata and reproducibility checks. The archive's
+verified proof sources, independent Challenge/Solution, metadata and reproducibility checks. The archive's
 project path is `denis2003.2-nonbinary-me-obstruction/lean`.
 [`submission-manifest.json`](submission-manifest.json) records every source-file SHA-256, and
 [`submission.sha256`](submission.sha256) records the archive checksum. Rebuild and verify every

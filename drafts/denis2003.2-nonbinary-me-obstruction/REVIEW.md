@@ -1,6 +1,6 @@
 # Independent review record
 
-Date: 2026-11-29. Review performed by OpenAI ChatGPT agents; no human peer review is claimed.
+Dates: 2026-11-29 research review; 2026-11-30 integration verification. Review performed by OpenAI ChatGPT agents; no human peer review is claimed.
 
 ## Mathematical and source review
 
@@ -28,20 +28,38 @@ in the enforcing audit, all eighteen solution wrappers, and the dependency pins.
 - Independently reran `python -B checks/verify.py`: 90 star projections, 270 binary projections,
   270 quartet classifications, 8,855 weight-range cases, 97 positive-family cases, 30 literal
   binary-subtree grafts, 256 robustness vertices, 64 NNLS active faces and 100 loss identities.
-- `python -B lean/scripts/sync_package.py --check`: 18 exact statement interfaces, literal
-  independent definitions, no source admissions/custom axioms in library/Solution.
-- Validated metadata against the official formalization.yaml v0.4 JSON schema. The optional
-  actual-axiom list is omitted because no dependency extraction has been run.
+- `python -B lean/scripts/sync_package.py --check`: 18 exact statement interfaces, shared theorem-free
+  definition modules, no source admissions/custom axioms in library/Solution.
+- Validated metadata against the official formalization.yaml v0.4 JSON schema. The enforcing Lean audit also extracted the transitive dependencies of all 227 library/Solution declarations, permitting only standard axioms.
 - Compiled the LaTeX paper and rendered every page for visual inspection.
 - The archive builder checks every archived byte and records SHA-256 hashes.
 
-## Pending verification and source limits
+## Pinned Lean verification and original source alignment
 
-Lean elaboration/compilation, kernel validation, executable axiom inspection, Comparator and
-NanoDa were not run, as requested. Source review and exact arithmetic checks do not replace
-kernel validation. The enforcing audit permits only `propext`, `Quot.sound` and `Classical.choice`.
+The pinned full build and all 18 original Solution target axiom checks pass. The shipped
+enforcing audit checks 227 declarations, including auxiliary declarations, and allows only
+`propext`, `Classical.choice` and `Quot.sound`. The shipped Comparator configuration passes
+with both NanoDa and Lean default kernels. All 62 original library theorem signatures are
+unchanged. Repairs add the required `noncomputable` modifiers to definition-only modules,
+expose a normal-equation hypothesis before rewriting, normalize finite indices, close scalar
+simplifications, and parenthesize the two summands of the graft orthogonality identity.
 
-The original 2003 discussion was inaccessible. The exact question and candidate interpretation
-are attributed to the catalogue; the primary abstract and nearby literature were checked.
-RESEARCH.md documents these boundaries. Historical priority remains provisional pending
-specialist review. No external submission is claimed.
+The Challenge imports the three theorem-free definition modules. Copying their finite matrix
+notation generated different match-helper constants in the two environments; shared imports
+make the actual definition identity explicit without importing any proof into the Challenge.
+A separate source check confirms unchanged mathematical definition bodies and target types.
+The manuscript proof routes are preserved by these repairs.
+
+The original 2003 article was read from the local catalogue paper collection. Section 2,
+pp. 66–67, gives the exact object-weight model and restricts both source and candidate trees
+to binary shapes. Theorem 2, p. 75, establishes binary consistency. Section 5, p. 76,
+proposes allowing nonbinary trees without specifying a truth-only restriction. The positive
+star witness refutes an unrestricted extension that admits unresolved candidates. All three
+original branch-length conventions agree on these positive fits. Exclusively binary search
+with nonbinary truth remains outside the result.
+
+No direct published resolution of this precise object-weighted obstruction was located in
+the bounded literature review. Related general WLS counterexamples and linear-score and
+edge-estimation theory remain credited in RESEARCH.md. This unpublished complete negative
+answer is catalogued as Claimed. Historical priority remains provisional pending specialist
+review. No external submission is claimed.

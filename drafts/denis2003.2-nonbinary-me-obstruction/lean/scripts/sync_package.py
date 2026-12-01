@@ -44,14 +44,14 @@ def shared_definitions():
 
 
 def metadata():
-    branch = 'research/distance-denis2003-nonbinary-20261129'
+    branch = 'main'
     source = ('https://github.com/vltanh/phylogenetics-open-questions/tree/' + branch +
-              '/denis2003.2-nonbinary-me-obstruction')
+              '/drafts/denis2003.2-nonbinary-me-obstruction')
     return {
         'version': 'v0.4',
         'project': {
             'name': 'When unresolved trees defeat object-weighted minimum evolution',
-            'description': 'Exact quartet WLS classification, a sharp taxon-weight range, positive counterexamples, finite supported-cut decorations and a nonnegative binary-fit obstruction. Source-reviewed uncompiled proof draft.',
+            'description': 'Exact quartet WLS classification, a sharp taxon-weight range, positive counterexamples, finite supported-cut decorations and a nonnegative binary-fit obstruction. Pinned Lean, axiom-audit and Comparator verified original contribution.',
             'authors': ['The-Anh Vu-Le'], 'license': 'Apache-2.0',
             'responsible_maintainers': ['The-Anh Vu-Le']},
         'classification': {'arxiv': ['q-bio.PE', 'math.CO'], 'msc2020': ['92D15', '62F12', '05C05']},
@@ -65,7 +65,7 @@ def metadata():
              'id': 'doi:10.1016/S0166-218X(02)00285-8', 'type': 'article',
              'location': 'Discrete Applied Mathematics 127 (2003), 63–77',
              'relationship': 'background', 'author_endorsement': 'not-contacted',
-             'note': 'Catalogue denis2003.2 gives the nonbinary question; original abstract read, original discussion unavailable during audit. Our interpretation admits unresolved candidate topologies.'},
+             'note': 'Original paper read: Section 2 defines binary source and candidate trees and model (3) gives exactly 1/(wi wj) pair variances. Section 5, p. 76, proposes relaxing tree degree. Our positive unresolved-candidate witness refutes the unrestricted extension; all three original length conventions agree on it.'},
             {'title': 'Strengths and limitations of the minimum evolution principle',
              'authors': ['Olivier Gascuel', 'David Bryant', 'François Denis'],
              'id': 'doi:10.1080/106351501753328767', 'type': 'article',
@@ -84,34 +84,36 @@ def metadata():
              'note': 'Prior edge-estimator and independence-of-irrelevant-pairs characterization.'}],
         'related_formalizations': [],
         'status': {
-            'scope': 'All numbered finite algebraic claims of the draft, using actual finite WLS losses, explicit unique quartet minimizers and supported-cut models for decorations. General tree graph/split representation, asymptotic probability consequences, code refinement and literature priority are not kernel claims. No Lean execution performed.',
+            'scope': 'All numbered finite algebraic claims of the draft, using actual finite WLS losses, explicit unique quartet minimizers and supported-cut models for decorations. General tree graph/split representation, asymptotic probability consequences, code refinement and literature priority are not kernel claims. Pinned build, full declaration axiom audit and all 18 Comparator targets passed with NanoDa and Lean default kernels.',
             'sorry_count': 0, 'sorry_in_definitions': 0,
-            'axiom_note': 'Actual transitive axiom dependencies were not evaluated. Comparator permits only propext, Classical.choice and Quot.sound; run scripts/Audit.lean.'},
+            'axiom_note': 'The enforcing scripts/Audit.lean checks all 227 library and Solution declarations and accepts only propext, Classical.choice and Quot.sound. Comparator separately checks all 18 original target proofs with NanoDa and Lean default kernels.'},
         'automation': {
             'methods': [{'method': 'agent', 'models': ['GPT-6 Astra Pro'],
                 'framework': 'OpenAI ChatGPT',
-                'tool_setup': 'Parallel question selection, symbolic/rational construction, independent mathematical and source review, actual graph-path checks, no Lean compiler invocation.',
+                'tool_setup': 'Parallel question selection, symbolic/rational construction, independent mathematical and source review, actual graph-path checks, pinned Lean build, full declaration audit, independent Challenge/Solution, Comparator and NanoDa kernel checks.',
                 'cost': {'wall_time': 'not tracked', 'spend_usd': 'not tracked', 'hardware': 'shared Linux workspace'},
                 'prompting_notes': 'Select untouched distance-based gene-tree theoretical questions; strengthen results; one directory per question, draft paper, source-reviewed Lean and Palomar package.'}],
             'spend_usd': 'not tracked',
             'notes': 'The user directed the project; AI agents developed the argument, code and manuscript. No human peer review or source-author endorsement claimed.'},
         'fidelity': {'divergences': 'The numbered paper statements and Challenge use the same finite models and hypotheses. Standard compatible-split/tree-path interpretation and statistical consistency consequences are explicitly outside the finite formal language. This is an original draft contribution, not a formalization of the entire 2003 paper.'},
-        'review': {'status': 'agent-reviewed, uncompiled',
+        'review': {'status': 'agent-reviewed, Lean and NanoDa verified',
                   'reviewers': ['independent research and integration agents'],
-                  'notes': 'Exact normal-equation and graph checks passed. Lean elaboration, kernel checks, axiom collection, Comparator and NanoDa remain unrun. Novelty provisional.'},
+                  'notes': 'Exact normal-equation and graph checks, pinned Lean build, 227-declaration axiom audit and all 18 Comparator targets passed with NanoDa and Lean default kernels. All 62 original theorem signatures preserved. Original 2003 paper reviewed. Historical priority provisional.'},
         'alignment': {'namespace': 'NonbinaryMEChallenge',
                       'statements': [{'source': paper, 'lean': 'NonbinaryMEChallenge.' + name,
                                       'module': 'NonbinaryME.Solution',
-                                      'status': 'source-reviewed-uncompiled',
-                                      'note': 'Complete proof term draft; not kernel verified.'}
+                                      'status': 'verified',
+                                      'note': 'Pinned Lean build and Comparator verified, with NanoDa and Lean default kernels.'}
                                      for module, name, args, paper in TARGETS]},
         'acknowledgements': 'Lean 4, Mathlib and the cited primary authors.'}
 
 
 def generated_files():
     defs = shared_definitions()
+    assert not re.search(r'^(?:theorem|lemma|axiom|constant)\b', defs, re.M), 'Challenge definition modules must contain only definitions'
+    assert not re.search(r"^\s*(theorem|lemma|axiom|constant)\b", defs, re.M), "Definition modules must be theorem-free"
     header = '\n\nnamespace NonbinaryMEChallenge\n\nopen NonbinaryME\n\n'
-    challenge = 'import Mathlib\n\n' + defs + header
+    challenge = 'import NonbinaryME.Defs\nimport NonbinaryME.BinaryDefs\nimport NonbinaryME.ConstrainedDefs\n' + header
     solution = 'import NonbinaryME.Main\n' + header
     for module, name, args, paper in TARGETS:
         sig = signature(module, name)
@@ -149,8 +151,8 @@ def main():
             text = re.sub(r'--[^\n]*', '', text)
             assert not re.search(r'\b(sorry|admit|axiom)\b', text), path
         assert len(TARGETS) == len({x[1] for x in TARGETS})
-        print(f'PASS: {len(TARGETS)} literal interfaces and copied definitions; no proof-source admissions.')
-        print('Lean/compiler/axiom/Comparator/NanoDa checks were not run.')
+        print(f'PASS: {len(TARGETS)} literal interfaces and shared theorem-free definition modules; no proof-source admissions.')
+        print('This source-consistency check does not execute Lean; see REVIEW.md for the completed independent build and kernel checks.')
 
 
 if __name__ == '__main__':

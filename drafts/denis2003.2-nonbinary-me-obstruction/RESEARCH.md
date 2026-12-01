@@ -1,6 +1,6 @@
 # Research record and scope
 
-Date: 29 November 2026. Question source: `questions.tsv`, `denis2003.2`.
+Research date: 29 November 2026. Source and integration verification: 30 November 2026. Question source: `questions.tsv`, `denis2003.2`.
 
 ## Selection
 
@@ -12,16 +12,16 @@ The initial candidate scan considered `gilks2011.2–.5`, `levy2005.3`, and `mis
 
 ## Source audit
 
-- **Denis–Gascuel (2003)**, DOI `10.1016/S0166-218X(02)00285-8`: publisher abstract read. It confirms the special object-weighted model between OLS and WLS and the consistency result. The original 2003 discussion could not be fetched through publisher, author-hosted, CiteSeer or archive routes. Thus the exact nonbinary question is attributed through the catalogue, not misrepresented as directly read. The mathematical paper explicitly defines its unresolved-candidate interpretation.
+- **Denis–Gascuel (2003)**, DOI `10.1016/S0166-218X(02)00285-8`: the original published article was read from the catalogue paper collection. Section 2, pp. 66–67, defines binary source and candidate trees and unrestricted real fitted branch lengths. Model (3) has pair variances `1/(wi wj)` and zero covariances, exactly the model here. Theorem 2, p. 75, proves consistency for all-BL, absolute-BL and positive-BL lengths. Section 5, p. 76, proposes relaxing tree degree to permit nonbinary trees without restricting that proposal to true polytomies. The positive unresolved-candidate obstruction therefore refutes this unrestricted extension. On its strictly positive fits all three length conventions coincide.
 - **Gascuel–Bryant–Denis (2001)**, DOI `10.1080/106351501753328767`: primary PDF text retrieved in search. The factorized variance `1/(wi wj)` is their taxon-weighted-LS model. Their displayed p.624 six-taxon WLS example concerns a general variance matrix. Their distinctions among all-BL, positive-BL, absolute-BL and non-negative-BL are material; we do not conflate an unrestricted LS fit with a constrained one.
 - **Willson (2005)**, DOI `10.1016/j.dam.2005.03.005`: general consistent linear-score formulas are established background. The use of cut coefficients and linear-score comparison is not claimed as a new idea.
 - **Mihaescu–Pachter (2008)**, DOI `10.1073/pnas.0802089105`: independence-of-irrelevant-pairs and semimultiplicative variance characterizations are prior edge-estimation theory, credited rather than repackaged.
 
-Searches targeted object/taxon-weighted minimum evolution, nonbinary or unresolved candidates, star counterexamples, and the named primary papers. No prior source for the exact quartet weight cone, sharp ratio `7+4√3`, or the displayed positive family was located. This is a bounded novelty check, not a guarantee of priority.
+Searches on 29–30 November 2026 targeted object/taxon-weighted minimum evolution, nonbinary or unresolved candidates, star counterexamples, and the named primary papers. No prior source for the exact quartet weight cone, sharp ratio `7+4√3`, or the displayed positive family was located. This is a bounded novelty check, not a guarantee of priority.
 
 ## What is established
 
-The complete quartet WLS formulas, actual minimization, classification, exact weight criterion, sharp universal weight range, positive family, finite supported-cut extension, and score-order robustness are proved in the draft. The exact checks independently solve normal equations and evaluate literal graph paths. The family is unrestricted in its continuous parameters and admits binary source trees with arbitrarily many leaves.
+The complete quartet WLS formulas, actual minimization, classification, exact weight criterion, sharp universal weight range, positive family, finite supported-cut extension, and score-order robustness are proved in the manuscript and verified in the pinned Lean development. The exact checks independently solve normal equations and evaluate literal graph paths. The family is unrestricted in its continuous parameters and admits binary source trees with arbitrarily many leaves.
 
 The finite split-incidence theorem is stronger algebraically than its tree interpretation: no compatibility assumption is needed for the normal-equation identity. Compatibility is used only to interpret those columns as a physical phylogenetic tree. This separation is stated identically in the paper and coverage map.
 
@@ -29,12 +29,12 @@ The rational witness also disproves the nonnegative-constrained variant even wit
 
 ## What remains open or unverified
 
-- The original authors' intended distinction between nonbinary truth and nonbinary candidates needs checking against the inaccessible final discussion.
+- Nonbinary truth with an exclusively binary candidate set is a separate restricted formulation. The published final discussion does not specify that restriction, and this package does not resolve it.
 - A full classification for arbitrary higher-degree nonbinary candidates is not given. The sharp weight threshold is a quartet/star result.
 - The full statistical behavior of data-dependent variance estimates, and empirical applicability to substitution-model variances, are not established.
 - The score-error radius does not assert branch positivity throughout the entire perturbation box.
-- The Lean source is uncompiled. Elaboration, kernel validation, dependency audit, Comparator, NanoDa, human review and external Palomar submission remain pending.
+- Human specialist review, definitive historical priority and external Palomar submission remain pending. The pinned build, full declaration axiom audit and all 18 Comparator checks passed with both NanoDa and Lean default kernels.
 
 ## Reproduction and stopping rule
 
-The package preserves the useful complete result rather than extending indefinitely into every least-squares convention. Run `python checks/verify.py` and `python lean/scripts/sync_package.py --check`. The next formal step is compiler/comparator validation; the next research step is original-source and specialist novelty review, followed by higher-degree classifications if useful.
+The package preserves the useful complete result rather than extending indefinitely into every least-squares convention. Run `python checks/verify.py` and `python lean/scripts/sync_package.py --check`. Pinned compiler, declaration-audit and Comparator validation have passed. Specialist novelty review and higher-degree classifications remain possible research directions.

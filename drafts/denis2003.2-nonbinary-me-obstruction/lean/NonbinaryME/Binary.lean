@@ -25,7 +25,7 @@ theorem binary_injective (s : Split) : Function.Injective (predict (binaryMatrix
       Fin.sum_univ_succ] at h0 h1 h2 h3 h4 h5
   all_goals
     funext e
-    fin_cases e <;> linarith
+    fin_cases e <;> dsimp <;> linarith
 
 theorem binaryReconstruct_prediction (s : Split) (q : Pair → ℝ)
     (hq : BinaryRelation s q) :
@@ -107,8 +107,7 @@ theorem binary_true_total (v : Pair → ℝ) (hv : ∀ p, 0 < v p)
     (b : Leaf → ℝ) (h : ℝ) (s : Split) :
     total (fitBinary v (quartet b h s) s) = total b + h := by
   have hg := binary_quartet_gap v hv b h s s
-  simp only [if_pos rfl] at hg
-  linarith
+  simpa using sub_eq_zero.mp (by simpa using hg)
 
 theorem wrong_binary_strict (v : Pair → ℝ) (hv : ∀ p, 0 < v p)
     (b : Leaf → ℝ) (h : ℝ) (hh : 0 < h) (t s : Split) (hst : s ≠ t) :

@@ -58,8 +58,8 @@ theorem supported_cut_orthogonal {X : Type*} [Fintype X] [DecidableEq X]
       · simp [cutCoeff, z, hx, hy]
   calc
     _ = ∑ x, ∑ y,
-        (z x * w x) * (w y * familyResidual r (g x) (g y)) +
-        (z y * w y) * (w x * familyResidual r (g y) (g x)) := by
+        ((z x * w x) * (w y * familyResidual r (g x) (g y)) +
+          (z y * w y) * (w x * familyResidual r (g y) (g x))) := by
       apply Finset.sum_congr rfl
       intro x hx
       apply Finset.sum_congr rfl

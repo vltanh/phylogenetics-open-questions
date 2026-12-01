@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-Every listed formal statement uses the same hypotheses and finite definitions as the corresponding numbered paper result. Each is exported independently to Challenge/Solution. This is a statement of source correspondence, not a compilation claim.
+Every listed formal statement uses the same hypotheses and finite definitions as the corresponding numbered paper result. Each is exported independently to Challenge/Solution. The pinned build, enforcing axiom audit and all 18 Comparator targets have passed.
 
 | Paper | Formal targets | Scope |
 | --- | --- | --- |
@@ -22,4 +22,4 @@ The paper's standard correspondence from compatible cuts to an arbitrary reduced
 
 ## Validation distinction
 
-Definitions are copied literally into the standalone Challenge, which imports only Mathlib. Solution target types match the Challenge byte-for-byte and call the full proof library. No proof-module or Solution admissions/custom axioms occur; Challenge holes are deliberate. Neither static checks nor exact finite examples establish Lean elaboration or kernel acceptance. The prepared enforcing axiom audit and comparator must still be run.
+The Challenge imports only the three theorem-free definition modules, sharing exactly the objects used by the proof library. This avoids distinct generated match-helper constants from duplicating finite matrix definitions. Solution target types match the Challenge byte-for-byte and call the full proof library. All 62 original library theorem signatures and mathematical definition bodies are preserved. Pinned builds pass; the enforcing audit checks 227 declarations with only `propext`, `Classical.choice` and `Quot.sound`. Comparator checks all 18 targets, with NanoDa and Lean default kernels accepting the exported proofs. Challenge holes are deliberate and excluded from the proof-library audit.

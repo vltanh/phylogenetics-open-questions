@@ -26,7 +26,7 @@ theorem star_injective : Function.Injective (predict starMatrix) := by
   have h3 := congrFun h 3
   simp [predict, starMatrix, leftEnd, rightEnd, Fin.sum_univ_succ] at h0 h1 h2 h3
   funext i
-  fin_cases i <;> linarith
+  fin_cases i <;> dsimp <;> linarith
 
 theorem flux_zero (v d : Pair → ℝ) :
     flux v d 0 + flux v d 1 + flux v d 2 = 0 := by
@@ -159,7 +159,7 @@ theorem family_normal (r : ℝ) (hr : 0 < r) (b : Leaf → ℝ) (h : ℝ) :
       objectVariance, familyWeights, familyFit, familyShift, cutVector,
       Fin.sum_univ_succ, inv_inv]
   all_goals
-    field_simp [hd] <;> simp [familyDen] <;> ring
+    field_simp [hd] <;> simp [familyDen] <;> ring <;> simp
 
 theorem family_is_fit (r : ℝ) (hr : 0 < r) (b : Leaf → ℝ) (h : ℝ) :
     familyFit r b h = fitStar (objectVariance (familyWeights r)) (quartet b h 2) := by

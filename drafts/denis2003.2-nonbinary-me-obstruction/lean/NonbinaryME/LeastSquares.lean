@@ -10,6 +10,7 @@ theorem normal_loss_gap {P E : Type*} [Fintype P] [Fintype E]
     loss w d M y = loss w d M x +
       ∑ p, w p * (predict M y p - predict M x p) ^ 2 := by
   classical
+  unfold Normal at hn
   have cross : ∑ p, w p * (d p - predict M x p) *
       (predict M y p - predict M x p) = 0 := by
     calc
