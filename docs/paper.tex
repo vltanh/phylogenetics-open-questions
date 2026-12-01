@@ -1,0 +1,72 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Exact parsimony tests with dependent groups of characters}
+\author{}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Cavender asked how characters sharing a developmental or adaptive cause could enter his parsimony test. We group them into prespecified modules. Under the null quartet, each character has a valid one-character law conditional on earlier modules; the dependence within a module is unrestricted. We compute the exact worst-case size of the original rejection statistic in $O(N^2)$ rational arithmetic operations. The extremal process has fixed one-character quartet laws at every stage. A different class of dependent modules, including positively correlated neighboring split indicators, retains the ordinary binomial cutoff. The model distinguishes dependence of the measured character patterns from dependence of the evidence entering the test.
+\end{abstract}
+
+\section{The null and its one-character bound}
+Cavender~\cite[pp. 218, 224, 228]{C} tests a proposed topology of four taxa. On a fixed true split let $N_0,N_1,N_2$ count characters supporting the true quartet and the two alternatives. Remaining patterns favor no topology. We follow his displayed rejection regions on pp. 218 and 224: reject the null if $\max(N_1,N_2)-N_0>r$. Thus the integral threshold in our formulas is $k=r+1$ for integral $r$. This is a test of the specified true topology. Cavender's objection to between-character independence uses teeth and claws as two observations that might reflect one adaptation. Dependence of transitions along the branches within a character is a separate issue on the same page.
+
+In Cavender's stationary binary model (Table 3), an edge copies its parent with probability $1-\lambda$ and redraws an independent Bernoulli-$\pi$ state with probability $\lambda$, $0\le\lambda\le1$. In his notation the $1\to0$ transition probability is $z=\lambda(1-\pi)$. This is the binary equal-input model; the component representation is classical~\cite{CS}. Draw a stationary root and apply the edge kernels on the true topology. For the ordinary experiment observe all $N$ characters. We also treat a separate experiment observing a fixed number of nonconstant characters from their conditional laws. This latter design differs from estimating a missing total $N$ in Cavender's equations (3)--(5). The earlier repository draft for question 1981.4 gives the conditional single-site bound and a history-dependent binomial test for a wrong selected winner. Here the statistic is the source's rejection of a specified null, and within-module histories can violate even the single-character conditional bound.
+
+\begin{lemma}\label{lem:site}
+Write $w$ for the probability that a character supports either wrong split and $v$ for the probability of a nonconstant pattern. Then $w\le\pi(1-\pi)\le1/4$, and $3w\le v$. For either design there is, for every $0\le q\le q_{\max}$, a genuine one-character law that puts probability $q$ on a single wrong split, zero on the true and the other wrong splits, and all remaining mass on neutral patterns. Here $q_{\max}=1/4$ for ordinary and $1/3$ for conditional sampling.
+\end{lemma}
+\begin{proof}
+Deleting the redraw edges partitions the leaves into blocks of equal state, independent Bernoulli-$\pi$ across blocks. Average over the finitely many deletion sets. With $u=\pi(1-\pi)$, one block gives zero wrong probability; two blocks also give zero, since a two-block partition with two pairs must display the true split. With three blocks there is one copied pair and two singletons. A copied cherry gives zero wrong probability. A copied crossing pair gives $w=u$, $v=3u$. With four blocks $w=4u^2$ and $v=1-\pi^4-(1-\pi)^4=2u(2-u)$, so both bounds follow from $u\le1/4$. The single-site extremum also appears for the ordinary test in Cavender~\cite[p. 225]{C}.
+
+For sharpness take true split $AB|CD$ and force $A=C$ by copying through their path at $\pi=1/2$. Let $B,D$ independently flip from this common state with probabilities $t\in[0,1/2]$ and $1/2$, respectively. Only the wrong split $AC|BD$ can be supported. Its ordinary probability is $t/2$. Conditional on variation it is $t/(1+t)$. Both functions attain their stated intervals.
+\end{proof}
+
+\section{Arbitrary dependence within an adaptive module}
+Fix the sizes $b_1,\ldots,b_g\ge1$ before seeing the data, with $\sum_j b_j=N$. Each module may respond to earlier observed modules. Inside module $j$ assume only that, conditional on all preceding modules, every member has probability at most $q_j$ of supporting either wrong split. This holds if each member's marginal conditional on the preceding modules is a quartet law of the relevant kind with the prescribed bound. Members can share a latent developmental program or activate together. There is no constraint after revealing part of the current module. The exact sharpness statement below uses the class of all such couplings; stronger biological mechanisms can give smaller sizes. Group identification from the same character states would require accounting for that selection.
+
+For a function $f$ on $\{0,\dots,b\}$ let $H_b f(\mu)$ denote the upper boundary at $\mu$ of the convex hull of $(d,f(d))$. Equivalently this is the maximum linear interpolation through two integer points straddling $\mu$, including a point mass at an integral $\mu$. Define $V_{g+1}(s)=\mathbf{1}_{s\ge k}$ and work backwards:
+\[
+ V_j(s)=H_{b_j}\bigl(d\mapsto V_{j+1}(s+d)\bigr)(b_jq_j).
+\]
+Use $0\le s\le\sum_{i<j}b_i$.
+\begin{theorem}\label{th:dp}
+The null rejection probability at threshold $k\ge1$ is at most $V_1(0)$. For every list of ordinary caps $q_j\le1/4$, or conditional caps $q_j\le1/3$, equality holds for a process whose character marginals conditional on all earlier modules are fixed one-character laws on the same null quartet. The computation uses $O(N^2)$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+The wrong-support count $S$ dominates $\max(N_1,N_2)-N_0$. At the start of a module its additional count $D$ has $0\le D\le b$ and conditional mean at most $bq$. The continuation value is nondecreasing in $s$, by induction from the terminal payoff. Any count law of mean below $bq$ can increase its mean to $bq$ without lowering its expectation of a nondecreasing payoff: mix it with a point mass at $b$. At prescribed mean the available pairs (mean, expected payoff) form exactly the convex hull above. The optimal expected payoff is attained on an upper edge, or at one vertex. Backwards conditioning proves the upper bound. This is a finite-support application of the general concave-envelope method for martingale bounds~\cite{BN}.
+
+Conversely, at accumulated count $s$, sample $D$ from the two-point law on the maximizing edge, then choose a uniform $D$-subset of the $b$ module members. Each member is marked with conditional probability $\mathbb{E}[D]/b=q$, independent of $s$ at the marginal level. Use the one-character law from Lemma~\ref{lem:site}, drawing each marked member's pattern conditional on its specified wrong split and each unmarked member's pattern conditional on being neutral. Events of zero weight require no conditional draw. This recovers the full prescribed marginal law of each member and yields $N_0=N_2=0$ on every outcome. Thus rejection coincides with the terminal payoff and every Bellman step attains its value. This proves sharpness for the quartet null itself.
+
+A monotone scan of $b+1$ ordered points computes an upper hull in $O(b+1)$ operations, deleting the middle of the last three points whenever slopes fail to decrease. Every point is pushed once and deleted at most once. There are at most $N+1$ states per module, and $\sum_j(b_j+1)\le2N$. Boundary policies can be retained to produce an extremal distribution. For rational caps, common denominators grow by at most a factor equal to each cap denominator times $\mathrm{lcm}(1,\ldots,b_j)$ per layer, so their bit lengths are polynomial in the input with the characters listed explicitly.
+\end{proof}
+
+\section{When the original cutoff still works}
+\begin{theorem}\label{th:bin}
+Suppose that conditional on every preceding module history, the within-module wrong count is stochastically dominated by $\mathrm{Bin}(b_j,q_j)$. Then the ordinary independent-character calibration is valid: bound rejection by the tail of the sum of independent $\mathrm{Bin}(b_j,q_j)$ variables. It is sharp even in a class that allows positive within-module dependence between wrong-support indicators.
+\end{theorem}
+\begin{proof}
+The continuation tail as a function of accumulated count is nondecreasing, so replacing each conditional count law by the binomial comparator in backward order bounds it by independent convolution. For attainment draw the binomial count independently across modules. Given count $d$, mark $d$ consecutive members in a circular order, with uniform starting position. This can model a segment of jointly expressed features. Each member is marked with probability $q_j$. Use the single-wrong-split pattern construction above. Now the rejection count is exactly the sum of the sampled binomials. For four members and $0<q<1$ the probability that two neighbors are both marked is $q^2+q^2(1-q)^2/2$: relative to a uniformly chosen subset only the case $d=2$ differs, contributing $\binom42 q^2(1-q)^2(1/4-1/6)$. Thus the indicators themselves can be dependent while the calibration is unchanged. A common latent environment that preserves the conditional comparator can also be integrated out.
+\end{proof}
+For singleton modules Theorem~\ref{th:dp} gives the same independent convolution even for history-adaptive individual laws. For one unrestricted module and $1\le k\le N$, the sharp tail is $\min(1,Nq/k)$, by the single upper hull or a mixture of counts $0,k$ when $Nq\le k$, and of counts $k,N$ otherwise. Refining a prespecified module partition at a common cap imposes more conditional constraints, so its sharp tail cannot increase. The older suggestion to keep related characters together when resampling~\cite{F} provides useful biological context; here modules are used for exact finite-sample testing.
+
+At $N=30$ with ordinary cap $1/4$, Cavender's printed example uses $r=13$, i.e.\ $k=14$. The exact tail and the smallest positive $k$ attaining level $.05$ are:
+\[
+\begin{array}{r|rrrrrrr}
+\text{equal module size} & 1&2&3&5&10&15&30\\
+\hline
+\Pr(\text{reject}),\ \text{supremum} &.00818&.05960&.11690&.23933&.36748&.51897&.53571\\
+\text{smallest }k&13&15&16&20&24&31&31
+\end{array}
+\]
+Here $31$ denotes an empty rejection region. These are exact-law calibrations for specified character groupings, not estimates of how frequently any morphological module occurs.
+
+\begin{thebibliography}{9}
+\bibitem{C} J. A. Cavender. Tests of phylogenetic hypotheses under generalized models. Mathematical Biosciences 54 (1981), 217--229. \href{https://doi.org/10.1016/0025-5564(81)90087-0}{DOI}.
+\bibitem{CS} M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants for equal input models. Journal of Mathematical Biology 74 (2017), 1107--1138. \href{https://doi.org/10.1007/s00285-016-1055-8}{DOI}.
+\bibitem{BN} M. Beiglb\"ock and M. Nutz. Martingale inequalities and deterministic counterparts. Electronic Journal of Probability 19 (2014), no. 95. \href{https://doi.org/10.1214/EJP.v19-3270}{Article}.
+\bibitem{F} J. Felsenstein. Confidence limits on phylogenies: an approach using the bootstrap. Evolution 39 (1985), 783--791. \href{https://doi.org/10.1111/j.1558-5646.1985.tb00420.x}{DOI}.
+\end{thebibliography}\end{document}
