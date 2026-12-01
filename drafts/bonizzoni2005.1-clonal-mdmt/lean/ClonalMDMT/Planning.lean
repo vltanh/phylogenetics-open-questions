@@ -76,7 +76,9 @@ theorem table_cells (T : Shape) (p : ℕ) :
 theorem optimum_le (T : Shape) {k p : ℕ} (h : k ≤ p) :
     optimum T p ≤ k + dp T k := by
   induction p with
-  | zero => have : k = 0 := by omega; subst k; simp [optimum]
+  | zero =>
+      obtain rfl := Nat.le_zero.mp h
+      simp [optimum]
   | succ p ih =>
       by_cases hk : k ≤ p
       · exact le_trans (min_le_left _ _) (ih hk)
@@ -104,7 +106,7 @@ theorem clone_plan {S : Species α} (hu : S.unique) {a : α} {A : Path}
       | leaf hm =>
           have he := leaf_path_unique hu hm ha
           subst p
-          exact ⟨.leaf, by simp [Plan.height], by simp [Plan.cost, Placement.cost]⟩
+          exact ⟨.leaf, by simp [Plan.height], rfl⟩
   | fork w L R ihL ihR =>
       cases M with
       | @fork _ _ _ _ q r hl hr l rr =>
@@ -118,14 +120,16 @@ theorem clone_plan {S : Species α} (hu : S.unique) {a : α} {A : Path}
               have h₁ : p.length + pl.height ≤ A.length := by omega
               have h₂ : p.length + pr.height ≤ A.length := by omega
               omega
-            · simp [Plan.cost, Placement.cost, hd, epl, epr]
+            · change w + pl.cost + pr.cost = l.cost + rr.cost + (if p = q ∨ p = r then w else 0)
+              rw [if_pos hd, epl, epr]
               omega
           · have hql := prefix_strict hl (fun he => hd (Or.inl he))
             have hrl := prefix_strict hr (fun he => hd (Or.inr he))
             refine ⟨.split pl pr, ?_, ?_⟩
             · simp only [Plan.height]
               omega
-            · simp [Plan.cost, Placement.cost, hd, epl, epr]
+            · change pl.cost + pr.cost = l.cost + rr.cost + (if p = q ∨ p = r then w else 0)
+              rw [if_neg hd, Nat.add_zero, epl, epr]
 
 /-- Count the duplication nodes on the singleton spine; all other steps are
 strict descents along the species path to a. This is the model-to-DP reduction. -/
@@ -137,7 +141,10 @@ theorem spine_plan {S : Species α} (hu : S.unique) {a : α} {A : Path}
   induction bs generalizing p with
   | nil =>
       obtain ⟨P, hh, hc⟩ := clone_plan hu ha M
-      exact ⟨0, by simp, P, by simpa using hh, by simpa using hc.symm⟩
+      refine ⟨0, by simp, P, by simpa using hh, ?_⟩
+      change M.cost = 0 + P.cost
+      rw [Nat.zero_add]
+      exact hc.symm
   | cons b bs ih =>
       cases M with
       | @fork _ _ _ _ q r hl hr l rr =>
@@ -149,13 +156,15 @@ theorem spine_plan {S : Species α} (hu : S.unique) {a : α} {A : Path}
                 refine ⟨k + 1, by simpa using Nat.succ_le_succ hk, P, ?_, ?_⟩
                 · simp only [List.length_cons]
                   omega
-                · simp only [Placement.cost, if_pos hd]
+                · change 0 + rr.cost + (if p = q ∨ p = r then 1 else 0) = k + 1 + P.cost
+                  rw [if_pos hd, hc]
                   omega
               · have hpr := prefix_strict hr (fun he => hd (Or.inr he))
                 refine ⟨k, Nat.le_succ_of_le hk, P, ?_, ?_⟩
                 · simp only [List.length_cons]
                   omega
-                · simpa [Placement.cost, hd] using hc
+                · change 0 + rr.cost + (if p = q ∨ p = r then 1 else 0) = k + P.cost
+                  simpa only [if_neg hd, Nat.zero_add, Nat.add_zero] using hc
 
 theorem placement_lower {S : Species α} {a : α} {bs : List α} {T : Shape}
     (ht : Target S bs a) {p : Path} (M : Placement S (pad bs (clone a T)) p) :

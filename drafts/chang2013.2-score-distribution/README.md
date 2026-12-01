@@ -2,7 +2,7 @@
 
 Question **`chang2013.2`** (Chang, Górecki and Eulenstein, 2013): chart the distribution of reconciliation costs over candidate species trees for a fixed dataset.
 
-This draft gives a **complete finite joint histogram** of duplication and loss scores over all rooted binary species trees, for any fixed rooted binary gene forest. It allows repeated gene copies, missing species, arbitrary numbers of taxa and families, and singleton families. One directory contains the manuscript, implementation, Lean drafts, and Palomar files.
+This draft gives a **complete finite joint histogram** of duplication and loss scores over all rooted binary species trees, for any fixed rooted binary gene forest. It allows repeated gene copies, missing species, arbitrary numbers of taxa and families, and singleton families. One directory contains the manuscript, implementation, Lean proofs, and Palomar files.
 
 ## Result
 
@@ -29,9 +29,11 @@ The supplied six-species example has **945** candidate trees and **37** distinct
 
 ## Verification status
 
-- **Paper proof and Lean-source draft:** the full LCA bridge, local nonnegativity, species-tree completeness, and inside recurrence are present, not hypotheses supplied to a convolution theorem.
+- **Paper and Lean proofs.** the full LCA bridge, local nonnegativity, species-tree completeness, and inside recurrence are present, not hypotheses supplied to a convolution theorem.
 - **Independent executable checks:** 91 gene forests, 16,995 directly scored species trees, and 16,050 exhaustive conditional unranking outputs pass. The checker uses leaf insertion and path LCAs rather than the DP's subset recurrence or local scoring formula.
-- **Lean was not compiled.** There is no kernel, NanoDa, Comparator, or Palomar-acceptance claim. The 14 Challenge/Solution signatures and copied definitions are checked statically.
+- **Pinned verification.** Sandboxed Comparator accepted all 14 original
+  targets with Lean and NanoDa. An enforcing dependency audit checked 286
+  local declarations for the permitted standard axioms.
 
 The Lean model uses canonical recursive species trees directly. A separate unordered-tree quotient, Newick parser, coefficient-dictionary implementation, resource semantics, and full unranking implementation are outside the formalized core. The paper identifies these boundaries. The Python checks do not replace the unrestricted proof.
 
@@ -44,12 +46,16 @@ The Lean model uses canonical recursive species trees directly. A separate unord
 - `lean/palomar/ScoreDistribution/`: independent Challenge, Solution, Comparator configuration, v0.4 metadata.
 - `checks/`: exact solver, independent verifier, static audit, reproducible package builder.
 - `STATUS.md`: source audit, prior-art exclusions, remaining work.
-- `SUBMISSION.md`: submission path and pending verification commands.
+- `SUBMISSION.md`: submission path and verification commands.
 
 ## Contribution and limits
 
 This is a generating-function extension of established subset optimization, not a claim to invent root-split dynamic programming. Chang et al. already counted optimal and worst-case trees. Górecki et al. (2017) gave specialized mean formulas. The proposed contribution is the full joint finite histogram for arbitrary fixed multicopy forests, with exact local-score semantics and conditional enumeration.
 
-The catalogue question remains **partial**: asymptotic distributions, other event models, and all missing-species conventions remain outside this result. Publication priority requires specialist review. No Palomar registration or submission was made.
+The catalogue question remains **Partial**. The histogram uses the unpruned
+host for each family. Chang et al. also treat deep-coalescence and
+Robinson–Foulds costs, and §3.2 uses the minus method for missing taxa.
+Those distributions and asymptotic laws remain outside this package.
+[Chang et al.](https://doi.org/10.1142/S0219720013420055)
 
 The-Anh Vu-Le directed the project; OpenAI ChatGPT agents wrote the research draft, implementation, and Lean source, with parallel agent source review. Apache-2.0.

@@ -96,7 +96,8 @@ theorem sep_inside {A B : Finset ℕ} {p : GeneFork} (h : sep A B p) :
     parentSupport p ⊆ A ∪ B := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact Finset.union_subset_union h1 h2
-  · simpa [Finset.union_comm] using Finset.union_subset_union h2 h1
+  · exact Finset.union_subset (h1.trans Finset.subset_union_right)
+      (h2.trans Finset.subset_union_left)
 
 theorem specs_outside (t : Tree) (p : GeneFork) (h : ¬parentSupport p ⊆ leaves t) :
     specs t p = 0 := by
@@ -150,7 +151,8 @@ theorem dup_telescope (t : Tree) (p : GeneFork) :
   | leaf a => simp [dupSigned, specs, leaves]
   | fork l r ihl ihr =>
       simp only [dupSigned, rootDup, specs, leaves, ihl, ihr]
-      ring
+      by_cases hp : parentSupport p ⊆ leaves l ∪ leaves r <;>
+        simp only [bit, hp, if_true, if_false] <;> omega
 
 theorem duplication_bridge (t : Tree) (ht : WellFormed t) (p : GeneFork)
     (hp : ValidFork p) (hin : parentSupport p ⊆ leaves t) :
@@ -181,7 +183,10 @@ theorem sum_crossing (cs : List (Finset ℕ)) (p : GeneFork) :
       2 * (cs.map fun C => bit (parentSupport p ⊆ C)).sum := by
   induction cs with
   | nil => simp
-  | cons C cs ih => simp only [List.map_cons, List.sum_cons, crossing_identity, ih]; ring
+  | cons C cs ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [ih, crossing_identity]
+      ring
 
 /-- Exact standard LCA loss score, with each family born at its root LCA. -/
 theorem loss_bridge (t : Tree) (ht : WellFormed t) (p : GeneFork)
@@ -243,18 +248,30 @@ theorem score_signed (t : Tree) (ht : WellFormed t) (F : Profile) (hF : ValidPro
       obtain ⟨hDL, hLL⟩ := ihl hl
       obtain ⟨hDR, hLR⟩ := ihr hr
       obtain ⟨hD, hE⟩ := local_nonneg (leaves l) (leaves r) hd F hF
-      have sumD : (F.map (dupSigned (.fork l r))).sum = localDup (leaves l) (leaves r) F +
-          (F.map (dupSigned l)).sum + (F.map (dupSigned r)).sum := by
-        induction F with
-        | nil => simp [localDup]
-        | cons p F ih => simp only [List.map_cons, List.sum_cons, dupSigned, localDup] at *; omega
-      have sumL : (F.map (lossSigned (.fork l r))).sum = localLoss (leaves l) (leaves r) F +
-          (F.map (lossSigned l)).sum + (F.map (lossSigned r)).sum := by
-        induction F with
-        | nil => simp [localLoss]
-        | cons p F ih => simp only [List.map_cons, List.sum_cons, lossSigned, localLoss] at *; omega
+      have sumD (ps : Profile) : (ps.map (dupSigned (.fork l r))).sum =
+          localDup (leaves l) (leaves r) ps + (ps.map (dupSigned l)).sum +
+            (ps.map (dupSigned r)).sum := by
+        unfold localDup
+        induction ps with
+        | nil => simp
+        | cons p ps ih =>
+          simp only [List.map_cons, List.sum_cons]
+          rw [ih]
+          simp only [dupSigned]
+          omega
+      have sumL (ps : Profile) : (ps.map (lossSigned (.fork l r))).sum =
+          localLoss (leaves l) (leaves r) ps + (ps.map (lossSigned l)).sum +
+            (ps.map (lossSigned r)).sum := by
+        unfold localLoss
+        induction ps with
+        | nil => simp
+        | cons p ps ih =>
+          simp only [List.map_cons, List.sum_cons]
+          rw [ih]
+          simp only [lossSigned]
+          omega
       simp only [score, Nat.cast_add]
-      rw [Int.toNat_of_nonneg hD, Int.toNat_of_nonneg hE, hDL, hDR, hLL, hLR, sumD, sumL]
+      rw [Int.toNat_of_nonneg hD, Int.toNat_of_nonneg hE, hDL, hDR, hLL, hLR, sumD F, sumL F]
       exact ⟨rfl, rfl⟩
 
 /-- Both histogram exponents equal the independently defined standard LCA costs. -/

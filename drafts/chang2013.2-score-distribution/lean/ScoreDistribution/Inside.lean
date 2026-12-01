@@ -52,10 +52,7 @@ theorem trees_sound (k : ℕ) (C : Finset ℕ) (t : Tree) (ht : t ∈ trees k C)
           apply Finset.disjoint_left.mpr
           intro a ha hb
           exact (Finset.mem_sdiff.mp hb).2 ha
-        have hu : A ∪ (C \ A) = C := by
-          ext a
-          simp only [Finset.mem_union, Finset.mem_sdiff]
-          aesop
+        have hu : A ∪ (C \ A) = C := Finset.union_sdiff_of_subset hAC
         refine ⟨?_, ?_, ?_⟩
         · exact ⟨hcl, hcr, by simpa [hll, hlr] using hd, by simpa [hll, hlr] using hm⟩
         · simpa [leaves, hll, hlr] using hu
@@ -87,7 +84,8 @@ theorem trees_complete (t : Tree) (ht : Canonical t) (k : ℕ) (hk : height t �
           have hsplit : leaves l ∈ splits (leaves l ∪ leaves r) := by
             rw [mem_splits, hdiff]
             exact ⟨Finset.subset_union_left, leaves_nonempty l, leaves_nonempty r, hm⟩
-          simp only [trees, leaves, if_neg hcard, Finset.mem_biUnion]
+          change Tree.fork l r ∈ trees (k + 1) (leaves l ∪ leaves r)
+          rw [trees, if_neg hcard, Finset.mem_biUnion]
           refine ⟨leaves l, hsplit, ?_⟩
           apply Finset.mem_image.mpr
           refine ⟨(l, r), ?_, rfl⟩
@@ -138,7 +136,7 @@ theorem sum_branch {R : Type*} [CommSemiring R] (tip : ℕ → R)
       join A B * (∑ l ∈ trees k A, treeWeight tip join l) *
         (∑ r ∈ trees k B, treeWeight tip join r) := by
   rw [Finset.sum_image]
-  · rw [Finset.sum_product]
+  · rw [Finset.product_eq_sprod, Finset.sum_product]
     calc
       (∑ l ∈ trees k A, ∑ r ∈ trees k B, treeWeight tip join (.fork l r)) =
           ∑ l ∈ trees k A, ∑ r ∈ trees k B,
@@ -152,6 +150,7 @@ theorem sum_branch {R : Type*} [CommSemiring R] (tip : ℕ → R)
       _ = join A B * (∑ l ∈ trees k A, treeWeight tip join l) *
           (∑ r ∈ trees k B, treeWeight tip join r) := by
             simp_rw [Finset.mul_sum, Finset.sum_mul]
+            rw [Finset.sum_comm]
   · intro p _ q _ hpq
     exact Prod.ext (Tree.fork.inj hpq).1 (Tree.fork.inj hpq).2
 

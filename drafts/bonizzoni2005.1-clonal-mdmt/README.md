@@ -2,15 +2,17 @@
 
 **Question:** [`bonizzoni2005.1`](../../questions.tsv), Bonizzoni–Della Vedova–Dondi (2005).
 **Status:** exact restricted-class result; unrestricted MDMT complexity remains open.
-**Formal status:** source-reviewed Lean proof draft, **uncompiled**.
+**Formal status:** all 14 targets checked by the pinned Lean build, axiom audit, and Comparator with Lean and NanoDa.
 
 ## Result
 
 Let a gene tree be a spine of `p` distinct singleton species ending in an
 arbitrary binary clonal tree `T`, whose leaves all belong to one further
 species. Optimize over **every** binary species tree on these labels and
-every inclusion-preserving map, using the source's equality-based duplication
-predicate. The exact optimum is
+every ancestor-preserving map with the label constraint, using the
+equality-based duplication predicate. This is the convention used by the
+source’s fixed-species dynamic program. The literal comparison of label sets
+across unrelated gene nodes is a separate model, as described in [the source audit](AUDIT.md). The exact optimum is
 
 \[
 \operatorname{MDMT}_p(T)=\min_{0\le k\le p}\{k+F_T(k)\},
@@ -89,9 +91,9 @@ Challenge/Solution statements are generated from production theorem headers.
 Only the Challenge has intentional proof placeholders. Lean/Mathlib are
 pinned to `v4.37.0-rc1`, with the reference dependency manifest.
 
-No compilation, Lean kernel acceptance, axiom audit, Comparator execution,
-NanoDa validation, Palomar registration, independent human review, source
-author endorsement or full resolution of the catalogue question is claimed.
+The formal checks cover the primitive map model, the exact restricted
+optimum and companion inequalities. The source convention and general
+complexity question are discussed in [the source audit](AUDIT.md).
 
 ## Sources and credits
 

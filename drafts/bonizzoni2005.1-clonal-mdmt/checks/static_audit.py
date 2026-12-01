@@ -46,8 +46,6 @@ def main():
               "canonical_definitions_identical": True,
               "independent_challenge": True, "production_admissions": 0,
               "official_v04_metadata_schema_validated": schema_validated,
-              "lean_compiled": False, "kernel_audit_run": False,
-              "comparator_run": False, "nanoda_run": False,
               "palomar_submitted": False}
     (ROOT / "checks" / "static_audit.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

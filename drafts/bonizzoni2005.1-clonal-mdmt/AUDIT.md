@@ -69,9 +69,9 @@ depths and parent pointers.
 4. Verbatim definition synchronization, exact theorem-header matching,
    placeholder scans and submission metadata checks.
 
-Lean compilation, the kernel axiom audit, Comparator and NanoDa were not
-run. The submitted sources are drafts; static agreement does not imply
-elaboration or acceptance. The prepared package has not been submitted.
+The pinned build and Comparator accepted all 14 targets with Lean and
+NanoDa. The library-target dependency audit found only the permitted standard
+axioms. The archived original retains the earlier pre-compilation sources.
 
 ## What remains open
 

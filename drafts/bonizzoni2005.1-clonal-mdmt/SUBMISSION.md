@@ -1,7 +1,7 @@
 # Palomar handoff
 
 Question: `bonizzoni2005.1`.
-Project path: `bonizzoni2005.1-clonal-mdmt/lean`.
+Project path: `drafts/bonizzoni2005.1-clonal-mdmt/lean`.
 Metadata: `palomar/ClonalMDMT/formalization.yaml` relative to that project.
 Comparator: `palomar/ClonalMDMT/comparator.json`.
 Prepared archive: `submission/ClonalMDMT-source.tar.gz`.
@@ -22,22 +22,22 @@ python checks/static_audit.py
 
 See `checks/results.json` and `checks/static_audit.json` for receipts.
 The official formalization v0.4 JSON schema was used to validate metadata.
-`submission/SHA256SUMS` records the source snapshot. The archive is ready
-for a compilation/validation attempt, not represented as accepted by Palomar.
+`submission/SHA256SUMS` records the source snapshot. The pinned build and the shipped Comparator accepted all 14 targets with Lean and NanoDa.
 
-## Machine verification still to run
+## Reproduce machine verification
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake env lake comparator --config=palomar/ClonalMDMT/comparator.json
 ```
 
 The dependency manifest and toolchain pin match the Fischer reference
 package. Comparator is configured to allow only standard Lean axioms and
-to run NanoDa. No runtime outcome is asserted until those commands succeed.
+to run NanoDa.
 
 ## Paper
 

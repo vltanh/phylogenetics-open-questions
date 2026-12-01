@@ -1,6 +1,6 @@
 # Palomar submission package
 
-Project path: `chang2013.2-score-distribution/lean`
+Project path: `drafts/chang2013.2-score-distribution/lean`
 
 - Challenge: `ScoreDistribution.Challenge`
 - Solution: `ScoreDistribution.Solution`
@@ -8,17 +8,21 @@ Project path: `chang2013.2-score-distribution/lean`
 - Comparator: `lean/palomar/ScoreDistribution/comparator.json`
 - Archive: `palomar-submission.zip`
 
-The package is ready for the **verification/submission workflow**, with source-level audits and exact computational receipts. It is not a record of Palomar acceptance. The user-requested draft workflow did not require compilation; actual submission should first run:
+The pinned build and sandboxed Comparator accepted all 14 original targets
+with Lean and NanoDa under the shipped configuration. Reproduce the pinned
+build and target dependency audit with these commands.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/ScoreDistribution/comparator.json
 ```
 
-The solution sources contain no proof admissions or extra axioms. The standalone Challenge deliberately has 14 theorem placeholders. Its definitions are copied byte-for-byte from `ScoreDistribution/Defs.lean` and checked by `checks/static_audit.py`. The source declarations and manuscript share the same LCA model, score decomposition, and subset recurrence. Compilation/API repair remains a verification step; no kernel or comparator success has been inferred from the static checks.
+The solution sources contain no proof admissions or extra axioms. The standalone Challenge deliberately has 14 theorem placeholders. Its definitions are copied byte-for-byte from `ScoreDistribution/Defs.lean` and checked by `checks/static_audit.py`. The source declarations and manuscript share the same LCA model, score decomposition, and subset recurrence. The local Comparator run used separate Challenge and Solution exports with
+the pinned toolchain’s `bin` directory first on `PATH`. The enforcing audit
+checked 286 library and Solution declarations and accepted only the standard
+`propext`, `Quot.sound`, and `Classical.choice` dependencies.
 
 To regenerate the immutable source archive after edits:
 

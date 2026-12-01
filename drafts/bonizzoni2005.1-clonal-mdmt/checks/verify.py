@@ -165,7 +165,7 @@ def main():
               "independent_species_tree_optimizations": species_comparisons,
               "perfect_two_parameter_checks": perfect_cases,
               "arbitrary_shape_height_checks": height_cases,
-              "verification_boundary": "Finite checks only; Lean was not compiled."}
+              "verification_boundary": "Finite checks for the prototype and the stated small instances."}
     print(json.dumps(report, indent=2))
 
 

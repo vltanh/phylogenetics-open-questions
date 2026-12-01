@@ -19,7 +19,7 @@ theorem prefix_eq_of_length {p q : Path} (h : Prefix p q)
   have hx : x.length = 0 := by
     simp only [List.length_append] at he
     omega
-  have : x = [] := List.length_eq_zero.mp hx
+  have : x = [] := List.length_eq_zero_iff.mp hx
   simp [this]
 
 theorem prefix_strict {p q : Path} (h : Prefix p q) (hne : p ≠ q) :

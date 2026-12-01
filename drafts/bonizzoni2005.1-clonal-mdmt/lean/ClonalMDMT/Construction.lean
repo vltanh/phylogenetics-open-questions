@@ -14,7 +14,7 @@ theorem clone_build {S : Species α} {a : α} {H : ℕ}
   | leaf =>
       refine ⟨branch H, .leaf ha, branch_prefix ?_, ?_⟩
       · simpa [Plan.height] using hh
-      · simp [Plan.cost, Placement.cost]
+      · exact Nat.le_refl 0
   | @dup w L R pl pr ihL ihR =>
       have hL : d + pl.height ≤ H := by
         have := le_max_left pl.height pr.height
@@ -27,7 +27,8 @@ theorem clone_build {S : Species α} {a : α} {H : ℕ}
       obtain ⟨q, l, hl, hcL⟩ := ihL d hL
       obtain ⟨r, rr, hr, hcR⟩ := ihR d hR
       refine ⟨branch d, .fork hl hr l rr, prefix_refl _, ?_⟩
-      simp only [Placement.cost, Plan.cost]
+      change l.cost + rr.cost + (if branch d = q ∨ branch d = r then w else 0) ≤
+        w + pl.cost + pr.cost
       split_ifs <;> omega
   | @split w L R pl pr ihL ihR =>
       have hL : d + 1 + pl.height ≤ H := by
@@ -55,7 +56,9 @@ theorem clone_build {S : Species α} {a : α} {H : ℕ}
           omega
       refine ⟨branch d, .fork (prefix_trans hb hl) (prefix_trans hb hr) l rr,
         prefix_refl _, ?_⟩
-      simp only [Placement.cost, if_neg hd, Plan.cost]
+      change l.cost + rr.cost + (if branch d = q ∨ branch d = r then w else 0) ≤
+        pl.cost + pr.cost
+      rw [if_neg hd]
       omega
 
 def SideLeaves (S : Species α) (j : ℕ) : List α → Prop
@@ -76,7 +79,8 @@ theorem caterpillar_sides (bs : List α) (a : α) :
   | nil => trivial
   | cons b bs ih =>
       refine ⟨?_, side_lift ih⟩
-      simpa [branch] using (@LeafAt.left α (.leaf b) (caterpillar bs a) [] b (.here b))
+      change LeafAt (.fork (.leaf b) (caterpillar bs a)) [false] b
+      exact .left (.here b)
 
 theorem caterpillar_anchor (bs : List α) (a : α) :
     LeafAt (caterpillar bs a) (branch bs.length) a := by
@@ -99,7 +103,10 @@ theorem pad_build {S : Species α} {a : α} {H : ℕ}
       have he : k = 0 := by simpa using hk
       subst k
       obtain ⟨r, M, hr, hc⟩ := clone_build ha P d (by simpa using hh)
-      exact ⟨r, M, hr, by simpa using hc⟩
+      refine ⟨r, M, hr, ?_⟩
+      change M.cost ≤ 0 + P.cost
+      rw [Nat.zero_add]
+      exact hc
   | cons b bs ih =>
       have hl := side_prefix hdj
       cases k with
@@ -124,14 +131,17 @@ theorem pad_build {S : Species α} {a : α} {H : ℕ}
               simp only [branch_length] at he'
               omega
           refine ⟨branch d, .fork hl hbr (.leaf hside.1) rr, prefix_refl _, ?_⟩
-          simpa [Placement.cost, hdup] using hc
+          change 0 + rr.cost + (if branch d = branch j ++ [false] ∨ branch d = r then 1 else 0) ≤
+            0 + P.cost
+          simpa only [if_neg hdup, Nat.zero_add, Nat.add_zero] using hc
       | succ k =>
           have hk' : k ≤ bs.length := by simpa using hk
           have hb : d + (bs.length - k) + P.height ≤ H := by
             simpa using hh
           obtain ⟨r, rr, hr, hc⟩ := ih (j + 1) d k hside.2 (by omega) hk' hb
           refine ⟨branch d, .fork hl hr (.leaf hside.1) rr, prefix_refl _, ?_⟩
-          simp only [Placement.cost]
+          change 0 + rr.cost + (if branch d = branch j ++ [false] ∨ branch d = r then 1 else 0) ≤
+            k + 1 + P.cost
           split_ifs <;> omega
 
 theorem canonical_attains {a : α} {bs : List α} (hn : (bs ++ [a]).Nodup)
