@@ -27,4 +27,4 @@ for path in [*list((ROOT / "UniformSampling").glob("*.lean")), PAL / "Solution.l
     assert not re.search(r"\b(sorry|admit|axiom|unsafe)\b", text), path
 print(json.dumps({"source_alignment": "passed", "targets": len(targets),
                   "solution_holes": 0, "new_axioms": 0,
-                  "lean_compiled": False}, indent=2))
+                  "check_runs_lean": False}, indent=2))

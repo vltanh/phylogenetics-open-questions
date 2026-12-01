@@ -2,7 +2,7 @@
 
 **Mathematical status: Claimed. Formalization status: Partial, kernel-checked.**
 
-The pinned Lean build passed, and all ten Solution targets passed the axiom audit. The independent Challenge deliberately has ten `sorry` placeholders; the proof library, its definitions and Solution have none and introduce no axioms.
+All ten targets passed the pinned build, axiom audit and default Lean Comparator. The independent Challenge deliberately has ten `sorry` placeholders; the proof library, its definitions and Solution have none and introduce no axioms.
 
 ## Exact formal objects
 
@@ -48,4 +48,4 @@ python checks/verify.py
 python lean/scripts/check_sources.py
 ```
 
-The first script checks independent literal words and raw small DAGs as well as rank and graph inverse identities. The second checks exact definition/signature synchronization and absence of proof holes/new axioms in the library and Solution; it is explicitly not a compiler. `lean/scripts/Audit.lean` records optional future axiom-inspection commands. The pinned Lean/Mathlib environment and Comparator configuration are included so that later compilation and independent checking can be performed.
+The first script checks independent literal words and raw small DAGs as well as rank and graph inverse identities. The second checks exact definition/signature synchronization and absence of proof holes/new axioms in the library and Solution; it is explicitly not a compiler. `lean/scripts/Audit.lean` reproduces the principal axiom checks. NanoDa remains pending.

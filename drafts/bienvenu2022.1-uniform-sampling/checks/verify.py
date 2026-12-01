@@ -81,7 +81,7 @@ def literal_binary_graphs(n, k):
 
 
 def main():
-    report = {"status": "passed", "lean_compiled": False}
+    report = {"status": "passed", "check_runs_lean": False}
     subset_cases = 0
     for size in range(9):
         for k in range(size + 1):

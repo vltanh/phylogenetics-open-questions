@@ -28,6 +28,6 @@ identities. All four PDF pages were rendered and visually inspected, with no cli
 
 No mathematical blocker was found. This is **partial formal coverage and source review**,
 not full formal verification of the graph sampler. Challenge, Solution and canonical target
-signatures and copied definitions are checked by source. Lean elaboration, compilation,
-kernel replay, runtime axiom inspection, Comparator and NanoDa have not run. The exact
+signatures and copied definitions are checked by source. All ten targets passed the pinned build, axiom inspection
+and default Lean Comparator in the integration review. NanoDa remains pending. The exact
 paper-to-Lean correspondence and published bridge are in `PROOF_SCOPE.md`.

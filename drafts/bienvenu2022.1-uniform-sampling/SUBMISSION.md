@@ -1,8 +1,8 @@
 # Palomar submission handoff
 
-The pinned Lean build passed, and all ten Solution targets passed the axiom audit. The following record describes the initial source review.
+All ten targets passed the pinned build, axiom audit and default Lean Comparator. NanoDa remains pending.
 
-**Mathematical result: Claimed. Formalization: Partial, source-reviewed and uncompiled.**
+**Mathematical result: Claimed. Formalization: Partial, kernel-checked.**
 The package is prepared for submission; no external Palomar submission has occurred.
 
 This follows the `fischer2025-perfect.3-fixing-taxon-extremum` layout: paper in `docs/`, pinned
@@ -23,7 +23,7 @@ To rebuild the archive after any change, run `python3 checks/package.py`. The ar
 the paper, program, proof sources, metadata, source-question snapshot, checks and documentation.
 `SHA256SUMS` lists its source/paper members; `palomar-submission.zip.sha256` gives the archive digest.
 
-The following kernel verification commands are supplied for follow-up and were **not run**:
+Reproduce the kernel checks from the pinned Lean project.
 
 ```sh
 cd lean
@@ -33,9 +33,9 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/UniformSampling/comparator.json
 ```
 
-Comparator requires the separately installed `leanprover/comparator` tooling. The supplied
-axiom-inspection script reports dependencies of the principal targets; the permitted standard
-axioms are listed in the comparator configuration. No measured axiom report is claimed.
+Comparator requires the separately installed `leanprover/comparator` tooling. Use a temporary
+configuration with NanoDa disabled to reproduce local default Lean replay. The inspected
+proofs use only standard Lean axioms.
 
 Read `PROOF_SCOPE.md` and `PRIOR_WORK.md` before submission. The record-counting and probability
 layer has complete proof scripts. The published literal-word/decorated-network bijection,
