@@ -2,7 +2,9 @@
 
 [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source and Lean audit](docs/REPORT.md)
 
-**Literature and Claimed** for `gramm2003-consensus.31`. Humrich, Gärtner and Garriga gave an exact algorithm parameterized by the total number of input columns. The paper here gives an exact search with row and column deletion budgets, a polynomial kernel, and W[1]-hardness when either budget alone is the parameter. The reductions already work on rows formed by disjoint adjacent swaps in the same baseline ordering. [Published algorithm, Sections III.C–D](https://doi.org/10.1109/ICDM.2011.10)
+Supplement to the manuscript for `gramm2003-consensus.31`. Theorem 2 gives a polynomial kernel for the sum of the row and column deletion budgets. It keeps original rows and columns and preserves each budget separately. The companion manuscript contains the anchored algorithm and the same two hardness constructions. This supplement also spells out their exact optimum values. [Question PR #711](https://github.com/vltanh/phylogenetics-open-questions/pull/711)
+
+Trapp and Prokopyev's Propositions 1–2 already answer Gramm's request for tractable parameters using either total input dimension. Humrich, Gärtner and Garriga give an additional algorithm parameterized by the number of input columns. [Trapp and Prokopyev](https://doi.org/10.1287/ijoc.1090.0358) · [Humrich et al.](https://doi.org/10.1109/ICDM.2011.10)
 
 The [Python solver](checks/opsm.py) accepts a nonempty rectangular matrix and two deletion budgets. It returns the retained rows and an admissible column order, or `None`. The kernel returns the original identifiers that must be kept in the reduced instance. The two graph constructors reproduce the hardness instances. Run `python3 -B checks/check.py` to repeat the finite checks.
 
