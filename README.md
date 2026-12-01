@@ -4,7 +4,7 @@ Ongoing research on theoretical questions from the [Formal Phylogenetics catalog
 
 ## Repository statistics
 
-The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 3:33 a.m. Central.
+The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 3:34 a.m. Central.
 
 ### Our claimed theoretical questions on `main`
 
@@ -39,7 +39,7 @@ A complete theorem can advance a compound question without answering every compo
 | --- | ---: |
 | Passed build and target axiom audit | 268 |
 | Passed build | 38 |
-| Compilation failed | 1 |
+| Compilation failed | 0 |
 | Timed out | 0 |
 | **Total** | **306** |
 
