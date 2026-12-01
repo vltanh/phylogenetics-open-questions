@@ -4,7 +4,7 @@ Ongoing research on theoretical questions from the [Formal Phylogenetics catalog
 
 ## Repository statistics
 
-The catalogue and build figures come from `main` at `200ca879`. GitHub PR states and labels were checked on November 30, 2026 at 8:52 p.m. Central.
+The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on November 30, 2026 at 8:52 p.m. Central.
 
 ### Our claimed theoretical questions on `main`
 
@@ -12,13 +12,13 @@ Each question below is marked `theoretical` in the catalogue and appears in the 
 
 | Catalogue status | Questions | With references in `works` |
 | --- | ---: | ---: |
-| Solved | 50 | 17 |
-| Claimed | 191 | 22 |
+| Solved | 20 | 20 |
+| Claimed | 221 | 26 |
 | Partial | 2 | 0 |
 | Open | 0 | 0 |
-| **Total** | **243** | **39** |
+| **Total** | **243** | **46** |
 
-These claims cover 197 open problems and 46 further-work questions posed across 182 source papers. Of the 243 questions, 20 are linked to indexed PRs carrying both `Claimed` and `Literature`. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
+These claims cover 197 open problems and 46 further-work questions posed across 182 source papers. Of the 243 questions, 20 are linked to indexed PRs carrying both `Claimed` and `Literature`. Nine of those questions meet the catalogue’s `Solved` criterion. The `works` column includes published work and preprints. [Question catalogue](questions.tsv) · [Draft list](drafts.tsv) · [PR-to-question map](research/pull-requests/question-paths.tsv)
 
 ### Draft packages and Lean on `main`
 
@@ -56,7 +56,7 @@ Of the 62 open claimed PRs, 59 have their current revisions indexed on `main` an
 
 ## The questions
 
-Filter the [question catalogue](questions.tsv) to `kind = theoretical` and match the question `id` to `Settles` in the [draft list](drafts.tsv) to find claims on `main`. An ID follows the paper's catalogue ID and the question's position in that paper. For example, `fischer2025-perfect.3` is the third question of Fischer et al. (2025). The catalogue records the source, the question as posed, its status and any supporting work. `Solved` records a complete answer accepted in the catalogue, `Claimed` a proposed complete answer, and `Partial` a case, bound or weaker form of the result.
+Filter the [question catalogue](questions.tsv) to `kind = theoretical` and match the question `id` to `Settles` in the [draft list](drafts.tsv) to find claims on `main`. An ID follows the paper's catalogue ID and the question's position in that paper. For example, `fischer2025-perfect.3` is the third question of Fischer et al. (2025). The catalogue records the source, the question as posed, its status and any supporting work. `Solved` means we verified that a published result answers the original question in full. `Claimed` records a proposed complete answer, including complete answers verified in our unpublished drafts. `Partial` records a case, bound or weaker form of the result.
 
 The [question directory index](questions/directories.tsv) gives the repository
 path for each open or partially answered question. A question with a dedicated
