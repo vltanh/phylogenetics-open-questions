@@ -47,3 +47,5 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
 The Python checks use the standard library. The literal-set replay checks every feasible labeled message for alphabets of size 2 through 10 and heights 0 through 16. The finite Lean rows use kernel reduction. The universal stabilization proof is independent of the rows and of the Python calculations.
+
+The December 1, 2026 integration replay passes the original v4.19 build. [FullAudit.lean](FullAudit.lean) checks all 411 safe logical project declarations, including private and generated helpers, with only standard axioms. It separately excludes 433 unsafe compiler-generated `_cstage` runtime implementations, which Lean prevents from entering proofs; their erased proof fields are not extra trusted axioms. Original mathematical sources and pins are unchanged. [Executed evidence](checks/kernel-verification.json).

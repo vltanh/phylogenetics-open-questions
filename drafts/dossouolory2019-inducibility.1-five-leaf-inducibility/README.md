@@ -38,3 +38,5 @@ python3 verify.py
 ```
 
 The default build checks the rational certificate and prints the axioms of the main theorems. The standalone Python check uses exact arithmetic and independently verifies the counting identity on every five-taxon subset of all 187 shapes with five through ten leaves. It then checks all 571,915 Bernstein transitions directly, independently of the rectangle compression used in Lean.
+
+The December 1, 2026 integration replay passes the original v4.35 build, including the full rational table certificate. [The enforcing audit](scripts/FullAudit.lean) checks all 836 declarations of this project with only standard axioms. Original mathematical sources and pins are unchanged; the verified sibling growth project remains the local dependency. [Executed evidence](checks/kernel-verification.json).
