@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Locus}{\Pi(V)}
+\title{Arbitrarily inaccurate limits of the geometric projection algorithm\vspace{-0.3em}}
+\author{The-Anh Vu-Le}
+\date{Verified partial result: 1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Nye, Tang, Weyenberg and Yoshida proposed a greedy geodesic algorithm for
+projecting onto the locus of weighted Fr\'echet means. We give an exact
+counterexample family in the three-page Euclidean open book. Every initialization
+in a positive-length interval of the permitted geodesic perimeter converges to
+the same incorrect point. Its squared projection error is $R^2+1$, whereas the
+true minimum is $4$, for every $R\ge2$. The family therefore has no constant
+approximation guarantee. The failure holds for every positive step size at most
+one at the bad vertex, and the published step sizes give an explicit convergent
+trajectory on the whole interval. The result rules out unconditional correctness
+of the proposed projection algorithm; it does not show that its iterates fail to
+converge. Lean checks 15 targets for the open-book coordinate arguments.
+\end{abstract}
+
+\section{The question and the exact update}
+
+The question recorded as \texttt{nye2017.7} asks for a convergence analysis of
+Algorithm 3 of \cite{Nye2017}. For vertices $V=\{v_0,v_1,v_2\}$, its target is
+the mean locus
+\[
+ \Locus=\left\{\mathop{\rm argmin}_{y\in\B}
+   \sum_{j=0}^2 w_jd(y,v_j)^2:
+   w_j\ge0,\ \sum_jw_j=1\right\}.
+\]
+The metric space used below is CAT(0), so each weighted mean is unique. In the
+formal coordinate representation, duplicate labels for a point on the spine
+represent the same geometric point.
+
+Write $[x,v]_s$ for the point a proportion $s$ along the constant-speed geodesic
+from $x$ to $v$. Given $x_n$, the published algorithm constructs
+\[
+ s_n=\frac1{n+2},\qquad y_{n,j}=[x_n,v_j]_{s_n},\qquad
+ x_{n+1}=y_{n,r_n},\quad r_n\in\arg\min_jd(z,y_{n,j}).                 \tag{1}
+\]
+Its accompanying weight counter does not affect this update. The paper permits
+an initial estimate and, for three vertices, samples an initial point from the
+geodesic perimeter. It stops numerically when a fixed recent window of iterates
+has small diameter. We analyse the infinite sequence underlying that test.
+The source explicitly leaves convergence unproved and reports empirical failures
+which it attributes to local minima \cite[\S\S4.1--4.2]{Nye2017}. Our contribution
+is an exact family, an interval of failing initializations, and an unbounded
+error ratio, rather than the observation that local minima might occur.
+
+\section{The open book and the example}
+
+Let $T_3$ be the metric tripod with three rays, and let
+$\B=\RR\times T_3$ have its product metric. Represent a point by $(u,r,j)$,
+where $u\in\RR$, $r\ge0$, and $j\in\{0,1,2\}$. All $(u,0,j)$ represent
+the same spine point. The squared metric is
+\[
+ d\big((u,r,i),(v,t,j)\big)^2=(u-v)^2+
+ \begin{cases}(r-t)^2&i=j,\\(r+t)^2&i\ne j.\end{cases}                \tag{2}
+\]
+The horizontal coordinate of a geodesic is affine. For different pages, its
+signed radial coordinate is $(1-s)r-st$: a nonnegative value stays on the
+initial page and a negative value is negated on the destination page. For the
+same page, the radial coordinate is $(1-s)r+st$. These formulas imply
+\[
+ d(p,[p,q]_s)^2=s^2d(p,q)^2,\qquad
+ d([p,q]_s,q)^2=(1-s)^2d(p,q)^2.                                   \tag{3}
+\]
+
+For $R\ge2$, put
+\[
+\begin{array}{lll}
+ v_0=(0,1,0),&v_1=(R,R^2,1),&v_2=(R,R^2,2),\\[2pt]
+ z=(R,2,0),&m=(R,0,0).&
+\end{array}                                                       \tag{4}
+\]
+Set $A=R^2+1$, $C=R^2+A^2$, and define
+\[
+ P(q)=(Rq,1-Aq,0),\qquad 0\le q\le A^{-1}.                         \tag{5}
+\]
+This is the common initial portion of both $[v_0,v_1]$ and $[v_0,v_2]$.
+Its length is $\sqrt C/A>0$, so the initializations in (5) form a genuine
+interval of the geodesic perimeter.
+
+\begin{theorem}[Exact bad trajectory]\label{thm:trajectory}
+For every $R\ge2$, every $q_0\in[0,A^{-1}]$, and every sequence satisfying
+(1) with $x_0=P(q_0)$, the selected vertex is uniquely $v_0$ at every step and
+\[
+ x_n=P\left(\frac{q_0}{n+1}\right),\qquad
+ d(x_n,v_0)^2=\frac{Cq_0^2}{(n+1)^2}.                              \tag{6}
+\]
+In particular $x_n\to v_0$, and at every iteration
+$d(z,x_n)^2\ge R^2+1$. More generally, for every $s\in(0,1]$ and every
+$q\in[0,A^{-1}]$, the unique selected candidate is
+$[P(q),v_0]_s=P((1-s)q)$. Thus $v_0$ is a wrong fixed point for every
+positive step schedule with step sizes at most one.
+\end{theorem}
+
+\begin{proof}
+Along either full geodesic from $v_0$ to $v_1$ or $v_2$, use its affine
+parameter $t\in[0,1]$. Its horizontal coordinate is $Rt$ and its signed
+radial coordinate, viewed from page zero, is $1-At$. Whether or not the
+geodesic has crossed the spine, (2) gives
+\[
+ f(t):=d\big(z,[v_0,v_i]_t\big)^2
+ =R^2(1-t)^2+(1+At)^2
+ =R^2+1+2t+Ct^2\quad(i=1,2).                                     \tag{7}
+\]
+The polynomial $f$ is strictly increasing on $[0,\infty)$ because $C>0$.
+From $P(q)$, the candidate toward $v_0$ has parameter $a=(1-s)q$,
+whereas either other candidate has parameter $b=q+s(1-q)$. Here
+$a\ge0$ and $b-a=s>0$. Thus $f(a)<f(b)$, proving the strict choice
+claim without any tie-breaking assumption. The published schedule gives
+$q_{n+1}=(n+1)q_n/(n+2)$, hence (6) by induction. Equation (2) gives
+the squared distance in (6), which tends to zero, and (7) gives the error
+lower bound. Setting $q=0$ proves the fixed-point assertion.
+\end{proof}
+
+\section{The correct projection is an actual weighted mean}
+
+\begin{lemma}[Locus witness]\label{lem:witness}
+The spine point $m$ belongs to $\Locus$. It is the mean with weights
+$(0,1/2,1/2)$, and $d(z,m)^2=4$.
+\end{lemma}
+
+\begin{proof}
+For a point $(u,r,j)$ on page 1 or 2, the mean objective with those weights
+equals $(u-R)^2+r^2+R^4$. On page 0 it equals
+$(u-R)^2+(r+R^2)^2$. Both expressions are minimized at $u=R,r=0$,
+where their value is $R^4$. Formula (2) gives $d(z,m)^2=4$.
+\end{proof}
+
+\begin{lemma}[Interior means on page zero]\label{lem:interior}
+Suppose $w_j\ge0$, $\sum_jw_j=1$, and $(u,r,0)$ is their mean with
+$r>0$. If $q=w_1+w_2$, then
+\[
+ u=Rq,\qquad r=1-Aq.                                               \tag{8}
+\]
+\end{lemma}
+
+\begin{proof}
+On page zero the mean objective, up to a constant independent of $u,r$, is
+\[
+ (u-Rq)^2+r^2-2(1-Aq)r.                                           \tag{9}
+\]
+Let $a=1-Aq$. Comparison of a minimizing point with $(u,0,0)$ yields
+$r^2-2ar\le0$; because $r>0$, this forces $a>0$. The point $(Rq,a,0)$
+is consequently allowed. Comparing with it in (9) gives
+$(u-Rq)^2+(r-a)^2\le0$, proving (8).
+\end{proof}
+
+\begin{theorem}[Exact optimum and unbounded error]\label{thm:optimum}
+For every $R\ge2$,
+\[
+ \min_{p\in\Locus} d(z,p)^2=4,
+ \qquad m\in\arg\min_{p\in\Locus}d(z,p)^2.                        \tag{10}
+\]
+The limit in Theorem~\ref{thm:trajectory} has squared-error ratio
+$(R^2+1)/4$. Therefore, for every $K\ge0$ there is an instance and a valid
+constant run of Algorithm 3 whose error exceeds $K$ times the optimal error.
+Every initialization in (5) has error at least the same ratio at every finite
+iteration as well.
+\end{theorem}
+
+\begin{proof}
+A point on page 1 or 2 has squared distance
+$(R-u)^2+(2+r)^2\ge4$ from $z$. The same lower bound holds at every
+spine point. If a locus point is on page 0 with $r>0$,
+Lemma~\ref{lem:interior} expresses it as $P(q)$ with $q\ge0$.
+Equation (7) then gives distance squared at least $R^2+1\ge5$.
+Lemma~\ref{lem:witness} attains 4. Since $d(z,v_0)^2=R^2+1$, the stated
+ratio follows. For an explicit choice in the last assertion take
+$R=2+2K$: then $R\ge2$ and $R^2+1>4K$.
+The last assertion follows from Theorem~\ref{thm:trajectory}.
+\end{proof}
+
+\section{Interpretation in BHV tree space}
+
+The book model is the familiar local geometry at a codimension-one BHV face.
+The counterexample can also be realized using the five-leaf split coordinates
+\[
+ e=12\mid345,\quad s_0=34\mid125,\quad
+ s_1=35\mid124,\quad s_2=45\mid123.
+\]
+All three $s_j$ are compatible with $e$ and are mutually incompatible. The
+three orthants with coordinates $(e,s_j)$ form a nonnegative-coordinate book.
+Translate every horizontal coordinate above by a fixed $H>0$, using it as the
+length of $e$; use $r$ as the length of $s_j$. Pendant lengths may be fixed
+and equal. The common-split product formula for BHV geodesics preserves all
+distances and updates in the construction \cite{BHV2001,OwenProvan2011}.
+The common-split sector is closed and convex. The CAT(0) nearest-point
+projection onto it decreases the squared distance to each vertex by at least
+the squared distance to the sector. Thus all weighted means of these vertices
+lie in the sector. The three resolutions above are its only other internal
+splits. For any weights $w$, the book objective separates in the horizontal
+coordinate, with unique minimizing value $R(w_1+w_2)\in[0,R]$. Restricting
+to horizontal coordinates at least $-H$ therefore preserves the entire mean
+locus after translation. The midpoint witness is the mean of two trees on
+their geodesic.
+
+The formal theorem is stated in the explicit open-book coordinate model (2).
+The graph/split realization and the standard BHV common-split product theorem
+connect the Lean model to tree space. Even without that
+identification, the example already rules out a theorem based only on CAT(0)
+geometry that would guarantee correct projection by (1).
+
+The result has a precise limit. The constructed sequences converge, so general
+convergence of the iterates remains an open issue. Multiple starts or a different
+update rule may still be useful. Neither the paper's empirical observations nor
+its heuristic use of the algorithm is contradicted. What is ruled out is an
+unconditional global-projection guarantee, or any uniform approximation ratio,
+for the stated update from its permitted initializations.
+
+\section{Formal scope and reproducibility}
+
+The Lean project defines coordinates, squared distance, geodesics, the mean locus,
+greedy selection, and the exact schedule. The independent Challenge copies the
+definitions byte for byte and imports Mathlib modules. The Solution imports the
+proof library. The Challenge contains deliberate theorem placeholders. The
+library and Solution contain complete proofs.
+
+\begin{center}\small
+\begin{tabular}{p{.40\linewidth}p{.54\linewidth}}
+\toprule
+Mathematical claim & Main Lean theorem(s)\\
+\midrule
+Coordinate geodesics (3) & \texttt{geo\_valid}, \texttt{geo\_distance\_left/right}\\
+Perimeter initialization (5) & \texttt{stem\_on\_perimeter}\\
+Theorem \ref{thm:trajectory} & \texttt{greedy\_next\_iff}, \texttt{run\_formula}\\
+Distance, convergence, error in Theorem \ref{thm:trajectory} & \texttt{run\_distance}, \texttt{run\_converges}, \texttt{run\_error\_lower\_bound}\\
+Lemma \ref{lem:witness} & \texttt{midpoint\_in\_locus}\\
+Lemma \ref{lem:interior} & \texttt{mean\_page\_zero}\\
+Theorem \ref{thm:optimum} & \texttt{midpoint\_is\_projection}\newline \texttt{arbitrarily\_bad\_projection}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The accompanying exact-rational checker evaluates the actual geodesic formula,
+checks candidate selection through spine crossings, verifies trajectory formulas,
+and compares the Challenge and Solution signatures. The pinned Lean build and
+runtime axiom audits passed. Local Comparator accepted all 15 targets using
+NanoDa and the default Lean kernel. An enforcing whole-library audit
+checks 108 declarations including private and generated helpers, using only
+the standard three logical axioms. The general convergence question remains
+open, so this contribution is classified as partial. A focused primary-literature search found the
+source's empirical local-minimum discussion but no prior publication of the
+counterexample family proved here; priority has not been established by an
+exhaustive literature review.
+
+\begin{thebibliography}{9}
+\bibitem{Nye2017}
+T. M. W. Nye, X. Tang, G. Weyenberg and R. Yoshida,
+Principal component analysis and the locus of the Fr\'echet mean in the space
+of phylogenetic trees, \emph{Biometrika} \textbf{104} (2017), 901--922.
+\href{https://doi.org/10.1093/biomet/asx047}{doi:10.1093/biomet/asx047}.
+Algorithm 3 and its initialization/stopping discussion: pp. 914--915;
+further theory: p. 921. Preprint:
+\href{https://arxiv.org/abs/1609.03045}{arXiv:1609.03045}.
+\bibitem{BHV2001}
+L. J. Billera, S. P. Holmes and K. Vogtmann,
+Geometry of the space of phylogenetic trees,
+\emph{Advances in Applied Mathematics} \textbf{27} (2001), 733--767.
+\href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{OwenProvan2011}
+M. Owen and J. S. Provan,
+A fast algorithm for computing geodesic distances in tree space,
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+\textbf{8} (2011), 2--13.
+\href{https://doi.org/10.1109/TCBB.2010.3}{doi:10.1109/TCBB.2010.3}.
+\end{thebibliography}
+\end{document}

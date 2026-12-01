@@ -1,0 +1,578 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,needspace}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\muvec}{\boldsymbol\mu}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\mult}{mult}
+\title{Small-prime fingerprints for phylogenetic\newline path-multiplicity distances}
+\author{AI-assisted research draft\\Directed by The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Asano et al. asked whether efficient network-comparison methods extend to
+path-multiplicity, or $\mu$, distance. We develop two algorithms that evaluate
+scalar fingerprints directly on the graph, without constructing full vectors.
+The integer method gives a one-sided error bound with explicit magnitude costs.
+The strengthened method chooses a fresh small prime each round: bad-prime
+control from actual path-count bounds gives error at most $\binom M2/2^t$
+for $M$ vertices and $t$ rounds. An elementary explicit prime supply ensures
+$O(\log(M+2))$-bit scalars even when path counts are exponentially large.
+Every answer is a deterministic lower bound, and retained extra coordinates
+can only improve it. Each round charges one addition per edge. These results
+hold for arbitrary finite simple directed acyclic graphs with repeated or
+internal target marks, including ordinary leaf-based $\mu$-representations.
+Linear hashing and the path recurrence are classical. The contribution is
+the concrete network algorithm, rigorous finite error and prime-size bounds,
+and explicit preprocessing and bit accounting. The accompanying Lean sources
+are reviewed drafts, without compilation or kernel-checking claims.
+\end{abstract}
+
+\section{Question, scope, and contribution}
+
+Asano, Jansson, Sadakane, Uehara and Valiente \cite{asano} give algorithms for
+Robinson--Foulds comparison and ask in their final remarks whether the techniques
+can be extended to tripartitions and $\mu$-distance. This paper addresses the
+$\mu$ part of catalogue question \texttt{asano2012.3}. The tripartition problem
+is left open.
+
+Cardona, Rossell\'o and Valiente \cite{cardona} associate with every network
+vertex its vector of path multiplicities to the labelled leaves. Their
+representation is a multiset: different vertices with identical vectors must
+still be counted separately. The resulting dissimilarity is a metric on the
+classes where that representation is injective. We do not extend those
+injectivity theorems to additional network classes.
+
+The underlying probabilistic argument is the familiar linear-fingerprint
+principle, within the classical universal-hashing programme \cite{carter}.
+The graph recurrence is also prior work \cite{cardona}. The integer implementation
+evaluates this recurrence directly on scalar integers. Section~6 then gives
+a small-prime implementation with rigorous control of primes that annihilate
+unequal path-count differences.
+Equality of fingerprints is probabilistic evidence; it is not a deterministic
+certificate of equality. The algorithm has a stated one-sided error probability.
+
+\section{Graphs, actual paths, and scalar sweeps}
+
+Let $N$ be a finite simple directed acyclic graph. Number its vertices
+$0,\ldots,m-1$ so that each edge $i\to j$ has $j<i$. At vertex $i$ there is
+either no mark or one mark $a\in A$, where $A$ is a finite target set. Different
+vertices may have the same mark. No connectedness, root, degree, level, or
+tree-child assumption is needed. An ordinary rooted phylogenetic network is
+obtained by marking each leaf with its taxon and leaving internal vertices
+unmarked.
+
+A marked path starts at a specified vertex, follows zero or more actual edges,
+and stops at an occurrence of a target mark. Stopping at an internal mark is
+permitted, while paths may also continue past it to later marks. Write
+$\mu_i(a)$ for the number of paths from $i$ stopping at mark $a$, and put
+$p_i=\sum_{a\in A}\mu_i(a)$. Denote the children of $i$ by $C_i$, and write
+$s_i(a)=1$ if vertex $i$ is marked $a$, and zero otherwise.
+
+\begin{lemma}[Path recurrence]\label{lem:paths}
+For every vertex $i$ and target $a$,
+\[
+ \mu_i(a)=s_i(a)+\sum_{j\in C_i}\mu_j(a).
+\]
+\end{lemma}
+\begin{proof}
+A path either stops immediately at $i$, if it has the requested mark, or takes
+one uniquely specified first edge $i\to j$ and continues along a path starting
+at $j$. These alternatives are disjoint and exhaustive. This is also the
+recursive type of actual paths in the Lean model.
+\end{proof}
+
+For integer weights $w_a$, initialize a scalar at each vertex with the weight
+of its mark, or zero. Visit the vertices in increasing order and compute
+\begin{equation}\label{eq:sweep}
+ h_i(w)=\begin{cases}w_a&\text{if $i$ is marked $a$,}\\0&\text{otherwise}\end{cases}
+            +\sum_{j\in C_i}h_j(w).
+\end{equation}
+The already computed values are stored in an array.
+
+\begin{lemma}[Scalar evaluation]\label{lem:linear}
+The sweep gives $h_i(w)=\sum_{a\in A}\mu_i(a)w_a$ at every vertex.
+In particular, weights all equal to one give $p_i$.
+\end{lemma}
+\begin{proof}
+Induct on the vertex order, substitute the already established child
+identities in \eqref{eq:sweep}, and interchange the two finite sums. The
+coefficient of $w_a$ is the expression of Lemma~\ref{lem:paths}.
+\end{proof}
+
+\begin{lemma}[Magnitude bounds]\label{lem:bits}
+For every vertex $i$, $p_i\le 2^i$. If $0\le w_a<Q$ for each target, then
+\[
+ 0\le h_i(w)\le (Q-1)p_i\le (Q-1)2^i.
+\]
+\end{lemma}
+\begin{proof}
+The first inequality follows inductively from
+$p_i\le1+\sum_{j<i}2^j=2^i$, since there is at most one mark at a vertex
+and no repeated edge. The other inequalities follow from nonnegativity,
+Lemma~\ref{lem:linear}, and $w_a\le Q-1$.
+\end{proof}
+
+\begin{lemma}[Addition count]\label{lem:cost}
+Apart from initializing vertex values, one scalar sweep performs exactly
+$E_N$ additions along graph edges, where $E_N$ is the number of edges of $N$.
+\end{lemma}
+\begin{proof}
+The value for vertex $i$ starts at its mark weight, and the algorithm adds one
+stored value for each member of $C_i$. The number of such additions is
+$\sum_i\card{C_i}=E_N$. The formal addition trace contains exactly these edges.
+\end{proof}
+
+\section{Finite collision bounds and repetition}
+
+Take $Q\ge1$, and let $\Omega=\{0,\ldots,Q-1\}^{A}$ with its uniform
+distribution. For a vector $v\in\N^A$, set $H_w(v)=\sum_a v_aw_a$ as an
+integer. Thus $h_i(w)=H_w(\muvec_i)$.
+
+\begin{lemma}[One integer coordinate]\label{lem:collision}
+If $u\ne v$, and $S=\{w\in\Omega:H_w(u)=H_w(v)\}$, then
+$Q\card S\le\card\Omega$. Consequently $\Pr(H_w(u)=H_w(v))\le1/Q$.
+\end{lemma}
+\begin{proof}
+Choose $a$ with $u_a\ne v_a$. The map
+\[
+ S\times\{0,\ldots,Q-1\}\longrightarrow\Omega,\qquad
+ (w,c)\longmapsto w[a\leftarrow c]
+\]
+is injective. Indeed, equal images give equal replacement values and equal
+original coordinates away from $a$. Subtracting the two original collision
+equations then gives $(u_a-v_a)(w_a-w'_a)=0$. In the integers the nonzero first
+factor forces $w_a=w'_a$. Counting this injection proves the inequality.
+\end{proof}
+
+Draw independent $w^{(1)},\ldots,w^{(t)}\in\Omega$, and retain the whole tuple
+\[
+ F_W(v)=(H_{w^{(1)}}(v),\ldots,H_{w^{(t)}}(v)).
+\]
+
+\begin{lemma}[Repeated coordinates]\label{lem:repeat}
+For unequal $u,v$, at most $\card\Omega^t/Q^t$ of the tuples
+$W\in\Omega^t$ satisfy $F_W(u)=F_W(v)$.
+\end{lemma}
+\begin{proof}
+The collision set is $S^t$. Raise the integer inequality of
+Lemma~\ref{lem:collision} to the power $t$.
+\end{proof}
+
+\begin{theorem}[Simultaneous separation]\label{thm:union}
+Given any indexed family of $M$ vectors, repetitions allowed, the fraction
+of samples that identify at least one unequal pair is at most
+$\binom M2/Q^t$. More exactly, its bad-sample set $\mathcal B$ satisfies
+\[
+ \card{\mathcal B}\,Q^t\le \binom M2\,(Q^{\card A})^t.
+\]
+\end{theorem}
+\begin{proof}
+Take the union of the collision events over the $\binom M2$ unordered index
+pairs. Equal vectors contribute no bad event. Bound the size of a union by
+the sum of its event sizes and apply Lemma~\ref{lem:repeat}.
+\end{proof}
+
+\section{Multiplicity, lower bounds, and refinement}
+
+For finite multisets $S,T$ define
+\[
+ D(S,T)=\card S+\card T-2\card{S\cap T}
+       =\sum_x\left|\mult_S(x)-\mult_T(x)\right|,
+\]
+where multiset intersection uses the minimum multiplicity. We use the
+unnormalized symmetric-difference convention. A convention dividing the
+distance by two is handled simply by dividing every output by two.
+
+\begin{lemma}[Contraction]\label{lem:contract}
+$D(S,T)=\card{S\setminus T}+\card{T\setminus S}$, with multiset subtraction.
+For every function $f$, $D(f(S),f(T))\le D(S,T)$.
+\end{lemma}
+\begin{proof}
+The subtraction identity follows by splitting each multiset into its common
+and residual parts. Every occurrence in $S\cap T$ remains common after
+applying $f$, so $f(S\cap T)$ is a submultiset of $f(S)\cap f(T)$.
+Cardinalities of the two individual multisets are unchanged. Substitute these
+facts in the displayed formula for $D$.
+\end{proof}
+
+\begin{lemma}[Exactness on observed support]\label{lem:exact}
+If $f$ is injective on the support of $S$ and $T$ together, then
+$D(f(S),f(T))=D(S,T)$.
+\end{lemma}
+\begin{proof}
+For an empty domain the assertion is immediate. Otherwise, on the observed
+image choose the inverse of $f$, and extend it arbitrarily
+elsewhere. Apply Lemma~\ref{lem:contract} first to $f$, then to this inverse.
+\end{proof}
+
+\begin{lemma}[Refinement]\label{lem:refine}
+For functions $h,p$,
+$D((p\circ h)(S),(p\circ h)(T))\le D(h(S),h(T))$.
+\end{lemma}
+\begin{proof}
+Apply contraction to $p$ and the two multisets $h(S),h(T)$.
+\end{proof}
+
+\begin{corollary}\label{cor:network}
+The fingerprint distance for network path-count multisets is always a lower
+bound. Keeping additional coordinates can only increase it, for every
+deterministic choice of weights.
+\end{corollary}
+\begin{proof}
+Apply Lemmas~\ref{lem:contract} and~\ref{lem:refine}; dropping coordinates
+is a projection of the longer tuple.
+\end{proof}
+
+\section{The algorithm and its costs}
+
+For two graphs, form a shared list of their target marks. Draw the $t$ weight
+vectors, and evaluate \eqref{eq:sweep} in each graph. Sort the resulting
+tuples in each graph lexicographically, preserving repetitions. Merge the
+two sorted arrays and count matched pairs of occurrences. If the count is
+$c$, return $M-2c$. Equal tuples each consume one occurrence from both arrays.
+
+\begin{theorem}[Network-distance guarantee]\label{thm:main}
+Let $N,N'$ have $m,n$ vertices and $M=m+n$ in total. Let $d=\card A$, and
+choose $W$ uniformly from the $Q^{dt}$ possible arrays of weights, with $Q>0$.
+The algorithm returns a value $\widehat d_W$ satisfying the following claims.
+\begin{enumerate}
+\item Its scalar outputs equal $F_W(\muvec_i)$ for the actual paths of each graph.
+\item $\widehat d_W\le d_\mu(N,N')$ for every $W$.
+\item On every sample separating all unequal node vectors,
+      $\widehat d_W=d_\mu(N,N')$.
+\item $\Pr(\widehat d_W\ne d_\mu(N,N'))\le\binom M2/Q^t$.
+\item Restricting the retained coordinates cannot increase $\widehat d_W$.
+\end{enumerate}
+These statements hold for repeated target marks at internal vertices as well
+as for ordinary leaf marks.
+\end{theorem}
+\begin{proof}
+The first part is Lemma~\ref{lem:linear}. The sorting and merging step computes
+the multiset formula for $D$. Parts 2, 3 and 5 follow from
+Lemmas~\ref{lem:contract}--\ref{lem:refine}. By part 3, every failure sample
+belongs to the bad-sample set of Theorem~\ref{thm:union}, applied to all $M$
+node vectors in both graphs. Dividing its finite cardinality bound by the
+sample-space size proves part 4. No graph restrictions were used.
+\end{proof}
+
+\paragraph{Parameter choice.}
+For $Q=2^b$ with $b\ge1$, choose the least positive $t$ such that
+$\binom M2\,2^{-bt}\le\eps$. The code uses exact rational arithmetic for this
+choice and reports the rational bound. When $M\ge2$, a single coordinate is enough if
+$b\ge\lceil\log_2(\binom M2/\eps)\rceil$. There is no reason to discard
+previous coordinates when strengthening an answer.
+
+\paragraph{Arithmetic and bit accounting.}
+The empty pair has distance zero. For $M>0$, let $E$ be the total edge count
+and $P=\max_i p_i$ in the two graphs. One extra
+all-one sweep computes $P$ if this diagnostic is wanted. Set
+$B=\max(1,\lceil\log_2(P+1)\rceil)$. The fingerprint phase performs exactly
+$tE$ edge additions, plus $O(tM+td)$ initialization work. Its integers have at
+most $B+b$ bits by Lemma~\ref{lem:bits}. Standard comparison sorting and merging
+take $O(tM\log(2+M))$ integer comparisons in the worst case. With elementary
+integer addition and comparison, the arithmetic-bit bound is
+\[
+ O\bigl(t(E+M\log(2+M))(B+b)+tdb\bigr).
+\]
+This accounting uses an indexed RAM with unit-cost graph addressing and index
+arithmetic; it counts the bit costs of numerical values explicitly. The stored
+fingerprints use $O(tM(B+b))$ bits, in addition to the graph and
+the $td$ random weights. The uniform estimate $B\le\max(m,n)$ holds when
+$M>0$, with the harmless convention $B\ge1$. The measured value of $B$ is
+often smaller. The method removes the target dimension from each graph
+addition; it does not pretend that arbitrarily large path counts fit in one
+machine word. A uniform speed improvement for every parameter regime is not
+claimed. These implementation cost deductions use the proved addition and
+magnitude bounds together with standard array and sorting costs; no Lean
+machine-cost or extracted-code verification is claimed.
+
+\paragraph{Why use integers?}
+For any fixed modulus, unequal path-count vectors can become identical
+modulo that modulus, regardless of the random leaf weights. The finite
+counting proof here works directly over the integers, so it needs no bound
+on the path multiplicities and no prime-selection assumption. Section~6
+controls the obstruction explicitly when using freshly selected small primes.
+
+\section{Small-prime fingerprints: logarithmic-size scalars}
+
+The integer method's scalar sizes reflect the path multiplicities. We now remove
+that dependence by choosing a fresh small prime in every round. All statements
+continue to concern actual marked paths, without assuming an equality oracle.
+Write $M=m+n$ for the combined number of vertices. A prime pool $P$ is a finite
+set of distinct primes at least three, of size $K\ge4M$, with $K>0$.
+
+A round chooses $p$ uniformly from $P$, then chooses each target weight
+independently and uniformly in $\mathbb F_p$. The scalar sweep is performed
+modulo $p$, and its residue at each vertex is stored in $\{0,\ldots,p-1\}$.
+The same prime and target weights are shared between the two graphs. Different
+rounds are independent, and the complete tuple of residues is retained.
+
+\begin{lemma}[Actual modular evaluation]\label{lem:modular}
+The modular sweep at vertex $i$ equals
+$\sum_a\mu_i(a)w_a$ in $\mathbb F_p$. Every coordinate of every node vector
+in the two graphs is at most $2^M$.
+\end{lemma}
+\begin{proof}
+The first assertion follows by the first-edge recurrence, exactly as in
+Lemma~\ref{lem:linear}, now in $\mathbb F_p$. Each coordinate is at most
+$p_i\le2^i\le2^M$ by Lemma~\ref{lem:bits}.
+\end{proof}
+
+\begin{lemma}[Bad primes]\label{lem:badprimes}
+A positive integer $D\le2^M$ has at most $M$ distinct prime divisors.
+Consequently, for unequal vectors with coordinates at most $2^M$, at most
+$M$ primes in $P$ divide a fixed nonzero coordinate difference.
+\end{lemma}
+\begin{proof}
+The product of the distinct prime divisors of $D$ divides $D$ and is at least
+$2^r$, where $r$ is their number. Thus $2^r\le D\le2^M$ and $r\le M$.
+The primes in the pool are distinct. Apply the bound to the absolute value
+of the nonzero difference; the Lean proof orders the two coordinates and
+uses their positive natural-number difference.
+\end{proof}
+
+For a precise finite probability space, let
+\[
+ \mathcal W=\prod_{q\in P}\mathbb F_q^A,\qquad
+ \mathcal R=P\times\mathcal W.
+\]
+Choose a uniform element $(p,w)$ and read only $w_p$. Each prime has exactly
+$|\mathcal W|$ samples above it, so the prime choice is uniform. The Cartesian
+product's uniform marginal at $p$ is uniform in $\mathbb F_p^A$. This has
+exactly the same observable distribution as the implemented two-stage draw.
+The implementation generates no unused weights for other primes. Sampling
+uniformly from the disjoint union of the different-size spaces
+$\mathbb F_p^A$ would instead bias the prime choice and is not our algorithm.
+
+\begin{lemma}[Good-prime collisions]\label{lem:goodprime}
+Fix $p\in P$ and two vectors $u,v$ with a coordinate difference nonzero
+modulo $p$. If $C_p\subseteq\mathcal W$ is their collision set at $p$, then
+$p|C_p|\le|\mathcal W|$.
+\end{lemma}
+\begin{proof}
+Choose a nonzero coordinate difference at $a$. Map $(w,c)\in C_p\times\mathbb F_p$
+to the product weight array obtained by replacing only $w_p(a)$ by $c$.
+Equality of two images determines $c$, all other primes' arrays, and the other
+coordinates at $p$. Subtracting the collision equations and canceling the
+nonzero field coefficient determines the original $w_p(a)$. This is an
+injection into $\mathcal W$.
+\end{proof}
+
+\begin{lemma}[One-round separation]\label{lem:half}
+If $K\ge4M$ and $u\ne v$ have coordinates at most $2^M$, then a round
+collides with probability at most $1/2$. Equivalently, twice the number of
+collision samples in $\mathcal R$ is at most $|\mathcal R|$.
+\end{lemma}
+\begin{proof}
+Choose a nonzero coordinate difference. There are $B\le M$ bad primes by
+Lemma~\ref{lem:badprimes}. A bad prime has collision probability at most one;
+a good prime has collision probability at most $1/p\le1/3$ by
+Lemma~\ref{lem:goodprime}. Averaging with equal prime probabilities gives
+\[
+ \Pr(\text{collision})\le \frac{B}{K}+\frac{K-B}{3K}
+ =\frac13+\frac{2B}{3K}\le\frac12.
+\]
+The Lean proof sums the integer inequalities $3|C_p|\le|\mathcal W|$
+for good primes and $|C_p|\le|\mathcal W|$ for bad primes before dividing.
+\end{proof}
+
+\begin{theorem}[Modular network-distance guarantee]\label{thm:modular}
+For a nonempty prime pool with $K\ge4M$, the modular algorithm has the following
+properties for every finite marked DAG pair and every number $t$ of rounds.
+\begin{enumerate}
+\item The computed scalar outputs equal the modular fingerprints of actual
+path-count vectors.
+\item Every output is at most the true multiset $\mu$-distance.
+\item Every sample separating the unequal observed node vectors gives equality.
+\item The error probability is at most $\binom M2/2^t$; more precisely,
+$2^t|\mathrm{Fail}|\le\binom M2|\mathcal R|^t$.
+\item Retaining additional coordinates can only improve the lower bound.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:modular} and the multiset results of Section~4 for parts
+1--3 and 5. For each unequal pair, independent repetition raises the collision
+fraction of Lemma~\ref{lem:half} to the power $t$. Take the union over the
+$\binom M2$ index pairs. Equal vectors contribute no bad event, and every
+incorrect distance belongs to a bad event by part 3. This also proves the
+integer counting inequality, without an assumed stochastic collision oracle.
+\end{proof}
+
+\Needspace{8\baselineskip}
+\begin{lemma}[Scalar magnitude]\label{lem:modularbits}
+Every stored scalar for a round using prime $p$ is smaller than $p$.
+\end{lemma}
+\begin{proof}
+The scalar is represented by the canonical residue of its element of
+$\mathbb Z/p\mathbb Z$. A cached sweep maintains this representation after
+each edge addition. Its temporary sum is smaller than $2p$, so one conditional
+subtraction restores the invariant; this loop is the supplied implementation.
+The Lean target is the canonical-residue bound, not an imperative loop proof.
+\end{proof}
+
+\begin{corollary}[Explicit prime supply]\label{cor:supply}
+For every $M\ge0$, there are at least $4(M+1)$ primes at most
+$256(M+1)^2$. In particular, a pool of exactly $4M+3$ odd primes can be chosen
+below that bound.
+\end{corollary}
+\begin{proof}
+Put $k=16(M+1)$ and $N=k^2$. The elementary Chebyshev estimate formalized in
+Mathlib gives $N\log2/\log N\le\pi(N)$ for $N\ge4$
+\cite{mathlibchebyshev}. Since $\log2\ge1/2$ and
+$\log N=2\log k\le2k$, it follows that $\pi(N)\ge k/4=4(M+1)$.
+Delete the prime two, then choose a subset of $4M+3$ of the remaining primes.
+The Lean proof includes this subset construction and inherits primality,
+distinctness and the bound from the finite set of primes at most $N$.
+\end{proof}
+
+\begin{corollary}[Quasilinear prime supply]\label{cor:fastsupply}
+Let $k$ be the binary length of $M+1$, so $k=\lfloor\log_2(M+1)\rfloor+1$.
+There are at least $8(M+1)$ primes at most $N=64(M+1)k$. A pool of exactly
+$4M+3$ odd primes can therefore be chosen below $N=O((M+1)\log(M+2))$.
+The prime-count inequality also holds for any integer $k\ge1$ satisfying
+$M+1\le2^k$ and $k\le2^k$.
+\end{corollary}
+\begin{proof}
+Under the displayed hypotheses, $N\le2^{6+2k}$, so
+$\log N\le(6+2k)\log2$. Chebyshev's bound gives
+$\pi(N)\ge N/(6+2k)\ge8(M+1)$, since $64k\ge8(6+2k)$ for $k\ge1$.
+Binary length satisfies the hypotheses: $M+1<2^k$, $k\ge1$, and every
+nonnegative integer $k$ satisfies $k<2^k$. The Lean proof instantiates
+\texttt{Nat.size}, using its strict upper power bound and positivity theorem.
+Remove two and select the required subset as before.
+\end{proof}
+
+\paragraph{Implementation and costs.}
+The command-line option \texttt{--method modular} selects this algorithm; the
+integer method remains available. Choose the least positive $t$ with
+$\binom M2/2^t\le\eps$. The code uses exact rational arithmetic, fresh uniform
+prime indices, and rejection sampling of field weights. In the example,
+$t=26$ gives error at most $33/33554432<10^{-6}$. The pool has 51 primes,
+its largest is 239, and every stored scalar uses at most eight bits. Both
+methods return the exact distance four in the recorded demonstration.
+
+Given a pool whose largest prime is $L$, the fingerprint work has exactly $tE$
+edge additions. Deterministic comparison sorting gives arithmetic-bit cost
+$O(t(E+M\log(2+M))\log(2+L))$, on the same indexed-RAM convention as Section~5.
+Independent rejection sampling uses $O(t(d+1)\log(2+L))$ expected random bits.
+Fingerprint storage is $O(tM\log(2+L))$ bits. Corollary~\ref{cor:fastsupply}
+makes the scalar bit width $O(\log(M+2))$, regardless of the path count.
+This replaces the integer method's potentially linear bit width, at the
+cost of additional independent coordinates.
+
+The implementation constructs the first $4M+3$ odd primes by doubling an
+Eratosthenes sieve and caches the immutable pool for reuse at the same vertex
+budget. The explicit bound $N=64(M+1)k$ guarantees termination. Uncached
+preprocessing takes $O(N\log\log N)$ indexed sieve operations and $O(N)$ bits,
+so it is quasilinear in $M$, as well as reusable. Numerical index arithmetic
+can be charged an additional $O(\log N)$ factor in a fully bit-charged model. Neither sieve correctness nor the executable's imperative operations
+are extracted from Lean; the formal prime-supply and finite sampling theorems
+justify their mathematical specification.
+
+\section{Formalization, implementation, and remaining work}
+
+The formal graph datatype adds one vertex together with its actual finite
+set of older out-neighbours and an optional mark. Its independent path type
+is a disjoint union of the stopping alternative and all first-edge choices.
+Path counts are cardinalities of that type. The scalar recurrence and the
+computed distance contain no path-vector input. The final proof connects
+them to those path cardinalities. The finite probability statements count
+all weight arrays exactly, so there is no unformalized stochastic-independence
+hypothesis hidden in the proof.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.60\linewidth}}
+\toprule
+Paper statement & Principal Lean declarations\\
+\midrule
+Lemma 2.1 & \texttt{pathCount\_new}, \texttt{count\_eq\_eval}\\
+Lemma 2.2 & \texttt{eval\_eq\_linearHash}, \texttt{mass\_eq\_total\_paths}\\
+Lemma 2.3 & \texttt{mass\_bound}, \texttt{scalar\_bound\_by\_mass}, \texttt{scalar\_bound}\\
+Lemma 2.4 & \texttt{additionTrace\_length}\\
+Lemmas 3.1--3.2 & \texttt{scalar\_collision\_count}, \texttt{pair\_collision\_count}\\
+Theorem 3.3 & \texttt{bad\_sample\_count}\\
+Lemmas 4.1--4.3 & \texttt{distance\_eq\_symmetric\_difference}, \texttt{distance\_map\_le},
+\texttt{distance\_map\_eq\_of\_injOn}, \texttt{distance\_refinement}\\
+Corollary 4.4 & \texttt{estimate\_le\_true}, \texttt{estimate\_refines}\\
+Theorem 5.1 & \texttt{computedSketches\_eq}, \texttt{computed\_le\_true},
+\texttt{exact\_of\_not\_bad}, \texttt{network\_failure\_count},
+\texttt{network\_failure\_probability}, \texttt{computed\_refines}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.60\linewidth}}
+\toprule
+Modular statement & Principal Lean declarations\\
+\midrule
+Lemma 6.1 & \texttt{modular\_eval\_eq}, \texttt{pathCount\_le\_power}\\
+Lemma 6.2 & \texttt{prime\_divisor\_count}\\
+Lemma 6.3 & \texttt{fixed\_prime\_collision\_count}\\
+Lemma 6.4 & \texttt{prime\_scalar\_collision\_count}\\
+Theorem 6.5 & \texttt{modular\_computed\_eq}, \texttt{modular\_computed\_le},
+\texttt{modular\_exact\_of\_not\_bad}, \texttt{modular\_network\_failure\_count},
+\texttt{modular\_network\_failure\_probability}, \texttt{modular\_computed\_refines}\\
+Lemma 6.6 & \texttt{modular\_scalar\_bound}\\
+Corollary 6.7 & \texttt{prime\_supply\_quadratic}, \texttt{exists\_small\_prime\_pool}\\
+Corollary 6.8 & \texttt{prime\_supply\_quasilinear}, \texttt{prime\_supply\_bitlength},
+\texttt{exists\_fast\_prime\_pool}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Python program accepts either ordinary rooted leaf-marked networks or
+arbitrary marked DAGs. Its core keeps only scalar arrays and sorted tuples.
+Independent checks enumerate actual vertex-sequence paths, rather than
+reusing the scalar recurrence as the reference oracle. They cover all 1,099
+simple topologically ordered DAGs on one through five vertices, 2,198 marking
+variants, 17,362 literal marked paths, 1,170 exact pairwise collision laws,
+and 64 complete two-round graph sampling laws. Source synchronization and
+package metadata checks are also supplied.
+
+The Lean proof scripts have been inspected against the stated mathematics
+and the pinned Mathlib source. They have not been elaborated or kernel
+checked; neither Comparator nor NanoDa has run. The Python implementation,
+its parser and random-bit provider are not extracted certified Lean code.
+The paper and independent Challenge/Solution files state the same finite
+results, with explicit scope. These are AI-assisted research drafts, prepared
+for further checking and specialist review, not a claim of human review,
+historical priority, or Palomar acceptance.
+
+The modular extension additionally checks literal path reductions, weighted
+prime sampling and a network with $2^{100}$ marked paths. Its stored residues
+remain small. The next substantial questions are deterministic exact comparison without
+full vectors, faster exact verification of matched fingerprint classes, and
+the tripartition half of the original question. Network-isomorphism claims
+beyond published $\mu$-injective classes remain separate.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{asano} T. Asano, J. Jansson, K. Sadakane, R. Uehara and G. Valiente.
+Faster computation of the Robinson--Foulds distance between phylogenetic
+networks. \emph{Information Sciences} 197 (2012), 77--90.
+\href{https://doi.org/10.1016/j.ins.2012.01.038}{doi:10.1016/j.ins.2012.01.038}.
+\bibitem{cardona} G. Cardona, F. Rossell\'o and G. Valiente.
+Comparison of tree-child phylogenetic networks.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+6(4) (2009), 552--569. Preprint 2007.
+\href{https://doi.org/10.1109/TCBB.2007.70270}{doi:10.1109/TCBB.2007.70270}.
+\bibitem{carter} J. L. Carter and M. N. Wegman.
+Universal classes of hash functions.
+\emph{Journal of Computer and System Sciences} 18(2) (1979), 143--154.
+\href{https://doi.org/10.1016/0022-0000(79)90044-8}{doi:10.1016/0022-0000(79)90044-8}.
+\bibitem{mathlibchebyshev} The Mathlib contributors.
+\texttt{Mathlib/NumberTheory/Chebyshev.lean}, theorem
+\texttt{Chebyshev.pi\_ge\_of\_four\_le}; pinned Mathlib revision
+\texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}.
+\href{https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/NumberTheory/Chebyshev.lean}{Primary formal source}.
+\end{thebibliography}
+\end{document}

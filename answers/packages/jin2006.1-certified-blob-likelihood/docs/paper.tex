@@ -1,0 +1,343 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\av}[1]{\overline{#1}}
+\title{Certified component messages for best-tree network likelihood}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the best-displayed-tree likelihood criterion, ancestral states are summed
+while reticulation choices are maximized. We characterize exactly when replacing
+all feasible component messages by their coordinatewise maximum preserves this
+order of operations. An explicit three-leaf Jukes--Cantor gall has local
+overestimate factor $417/400$. All its ordinary branches have substitution
+probability $3/8$, its transfer branch is instantaneous, and its inheritance
+probabilities are $25/39$ and $14/39$. An incoming ordinary branch turns the local
+error into a strict uniform domination. Attaching $m$ copies to any binary
+scaffold gives level-1 examples on $3m$ taxa whose relaxed score exceeds their
+best feasible switching score by at least $(8295/8176)^m$. We also give an exact
+feasible-message recurrence and a safe dominance rule. The general efficient
+inference question of Jin et al. (2006) remains \textbf{Partial}. All new numbered
+claims have matching source-reviewed Lean proof drafts; compilation and kernel
+verification have not been run.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+
+Catalogue question \texttt{jin2006.1} asks for more efficient algorithms for
+HGT-oriented likelihood. Jin et al.~\cite{jin} distinguish averaging or maximizing
+ancestral assignments from averaging or maximizing displayed-tree choices.
+Their Equation (5) includes inheritance weights in the best-tree score. Their
+Section 3 proposes processing biconnected components and gives the running-time
+expression $O(|\mathcal B|2^{r_*}|B_*|)$, without specifying the intercomponent
+message recurrence for the mixed sum/max cases.
+
+The recurrence audited here is explicit: first maximize the conditional message
+separately at each possible ancestral state at a component root, then propagate
+that one message by ordinary sum-product pruning. This is an upper relaxation.
+Our examples invalidate its use as an exact best-tree calculation. The source
+does not supply pseudocode establishing that its implementation used this
+recurrence; we do not claim to refute every algorithm with its advertised bound.
+The distinction matters when implementing the component suggestion.
+
+Major progress on the broad runtime question already exists. NetRAX~\cite{netrax}
+shares conditional likelihood vectors among displayed trees and supports the
+weighted-average and best-tree objectives. Kelk et al.~\cite{kelk} prove
+level-1 hardness for choosing one common tree for a multi-column alignment; our
+single-site, weighted, fixed-parameter construction concerns a different issue.
+The general marginal-MAP obstruction, propagation of sets of factors, and
+certified approximation are established ideas~\cite{maua}. We claim the concrete
+phylogenetic construction and its uniform amplification, and supply the elementary
+validity criterion and exact recurrence as an auditable repair, not a new general
+MAP framework. The neighboring HMM request \texttt{jin2006.2} was answered in the
+literature by NET-HMM~\cite{snir}; it is not a new result here. The 2007 erratum
+to~\cite{jin} corrects figures and a caption, not the component recurrence.
+
+\section{Exactly when one message suffices}
+
+Let $I$ be a nonempty finite set of component choices, $A$ a finite interface
+state set, and $g_i(a)\in\R$ their conditional messages. A nonnegative context
+$c:A\to\R_{\geq0}$ gives
+\[
+ F(c)=\max_{i\in I}\sum_{a\in A}c(a)g_i(a),\qquad
+ U(c)=\sum_{a\in A}c(a)M(a),\quad M(a)=\max_{i\in I}g_i(a).
+\]
+The same choice $i$ must serve every ancestral state in $F$.
+
+\begin{theorem}[Context criterion]\label{thm:criterion}
+We have $F(c)\leq U(c)$. Equality holds if and only if some $i\in I$ satisfies
+$g_i(a)=M(a)$ at every state with $c(a)>0$.
+\end{theorem}
+\begin{proof}
+Each summand for a fixed $i$ is at most $c(a)M(a)$, proving the bound. If an
+attaining choice $i$ also attains equality of the sums, then
+$\sum_a c(a)(M(a)-g_i(a))=0$. Every summand is nonnegative, so every
+positive-weight deficit vanishes. Conversely, a choice with all these deficits
+zero attains the upper score.
+\end{proof}
+
+\begin{corollary}[Universal criterion]\label{cor:universal}
+The replacement by $M$ is exact for every nonnegative context if and only if
+there exists a componentwise greatest feasible message: some $i$ has
+$g_i(a)=M(a)$ for all $a$.
+\end{corollary}
+\begin{proof}
+Necessity follows by taking $c(a)=1$ in Theorem~\ref{thm:criterion}; sufficiency
+follows for each context from the same theorem.
+\end{proof}
+
+\begin{lemma}[Safe deletion]\label{lem:dominance}
+If feasible messages $f,g$ satisfy $f(a)\leq g(a)$ for every $a$, then every
+nonnegative context scores $f$ at most as highly as $g$.
+\end{lemma}
+\begin{proof}
+Multiply each coordinate inequality by $c(a)\geq0$ and add. Thus deleting $f$
+while retaining its feasible dominator $g$ preserves the best context score.
+\end{proof}
+
+These statements include zero context weights and tied maximizers. No strict
+positivity or unique-switching assumption is required.
+
+\section{A finite JC69 gall}
+
+Use states $0,1,2,3$ and the stochastic channel
+\[
+ K(a,b)=\begin{cases}5/8,&a=b,\\1/8,&a\ne b.\end{cases}
+\]
+This is a finite positive-length JC69 transition with fidelity $1/2$.
+The gall has vertices $v,x,y,h,A,B,C$ and arcs
+\[
+v\to x,\ v\to y,\ x\to A,\ y\to B,\ y\to h,\ x\to h,\ h\to C.
+\]
+Its root is $v$, its reticulation is $h$, and its observations are $A=C=0$,
+$B=1$. Every ordinary arc uses $K$; the horizontal arc $x\to h$ uses the
+identity channel. Let choice $0$ retain $y\to h$, and choice $1$ retain
+$x\to h$, with probabilities $p_0=25/39$ and $p_1=14/39$.
+For each choice define the actual weighted ancestral-state sum
+\[
+g_s(v)=p_s\sum_{x,y,h=0}^3 K(v,x)K(v,y)K(x,0)K(y,1)R_s(x,y,h)K(h,0),
+\]
+where $R_0(x,y,h)=K(y,h)$ and $R_1(x,y,h)=\boldsymbol1_{x=h}$.
+The uniform-root factor $1/4$ will be applied after this conditional message.
+
+\begin{lemma}[Exact messages]\label{lem:values}
+In state order $0,1,2,3$, the two feasible messages and their envelope are
+\[
+g_0=\frac{(1225,825,375,375)}{79872},\qquad
+g_1=\frac{(1344,784,336,336)}{79872},\qquad
+M=\frac{(1344,825,375,375)}{79872}.
+\]
+\end{lemma}
+\begin{proof}
+The unweighted sums are respectively $(49,33,15,15)/2048$ and
+$(96,56,24,24)/2048$. These follow by substituting the sixteen entries of $K$
+in the displayed sum and summing over $x,y,h$. Multiplying by $25/39$ and
+$14/39$ gives the first two vectors; coordinatewise maximization gives the
+third. The Lean proof expands the same finite Markov sum, without taking the
+message table as an assumption.
+\end{proof}
+
+Write $\av f=\frac14\sum_a f(a)$.
+\begin{proposition}[Local overestimate]\label{prop:local}
+Both feasible uniform-root scores equal $175/19968$. The envelope score is
+$973/106496$, and
+\[
+\frac{\av M}{\max(\av g_0,\av g_1)}=\frac{417}{400}>1.
+\]
+\end{proposition}
+\begin{proof}
+The feasible numerator sums are both $2800$, whereas the envelope numerator
+sum is $2919$. Divide by $4\cdot79872$ and reduce the fractions.
+\end{proof}
+
+For an incoming ordinary edge let $(Kf)(a)=\sum_bK(a,b)f(b)$.
+\begin{lemma}[Incoming-edge amplification]\label{lem:stem}
+For every real message $f$, $\av{Kf}=\av f$. Put
+$\alpha=8295/8176>1$. For every $s\in\{0,1\}$ and every state $a$,
+\[
+\alpha(Kg_s)(a)\leq(KM)(a).
+\]
+Equality holds for $s=1$, $a=0$, so $\alpha$ is the greatest uniform
+coefficient for this inequality.
+\end{lemma}
+\begin{proof}
+Column sums of $K$ are one, proving preservation of the mean. Also
+$Kf=\frac12 f+\frac18(\sum_b f(b))\boldsymbol1$. Thus, over the common
+denominator $8\cdot79872$, the two feasible stem messages have numerators
+\[
+(7700,6100,4300,4300),\qquad(8176,5936,4144,4144),
+\]
+while the relaxed stem message has numerator $(8295,6219,4419,4419)$.
+The least of the eight positive coordinate ratios is $8295/8176$, at the
+stated choice and state. This proves the bound and its optimality.
+\end{proof}
+
+\section{Exponential failure on level-1 networks}
+
+A scaffold is a full binary tree, specified recursively as a bud or a fork of
+two scaffolds. Replace every bud by the preceding gall, using distinct taxon
+names. Give every scaffold edge channel $K$. A scaffold with $m$ buds then has
+$m$ disjoint galls, $m$ reticulations, and $3m$ observed leaves. All nontrivial
+undirected biconnected components are four-cycles with one reticulation, so the
+network is level 1. The number of taxa and reticulations is unrestricted.
+
+A plan chooses one Boolean switching at each bud. Let $E_t(s)$ be its
+conditional message across an incoming ordinary edge. The recursion is
+\[
+ E_{\bullet}(s)=Kg_s,\qquad
+ E_{(l,r)}(s_l,s_r)=K\bigl(E_l(s_l)E_r(s_r)\bigr),
+\]
+where multiplication is coordinatewise. Define the relaxed recursion by
+$U_{\bullet}=KM$ and $U_{(l,r)}=K(U_lU_r)$. At the physical root the incoming
+edge is virtual: Lemma~\ref{lem:stem} shows that removing it does not change
+the uniform-root likelihood. Thus the actual best-tree score is
+$B_t=\max_s\av{E_t(s)}$ and the one-message relaxed score is $\av{U_t}$.
+The recursion contains the full product of inheritance probabilities, since
+each bud message contains its own $p_s$.
+
+\begin{theorem}[Uniform amplification]\label{thm:amplification}
+For every scaffold $t$ with $m$ buds, every plan $s$, and every state $a$,
+\[
+ \alpha^m E_t(s)(a)\leq U_t(a),\qquad
+ 0<B_t,\qquad \frac{\av{U_t}}{B_t}\geq\alpha^m.
+\]
+\end{theorem}
+\begin{proof}
+The first assertion at a bud is Lemma~\ref{lem:stem}. At a fork, multiply the
+two inductive inequalities; all quantities are nonnegative. The powers multiply
+to $\alpha^{m_l+m_r}$. Applying the nonnegative linear map $K$ preserves the
+inequality. This proves the statewise claim by structural induction.
+Every feasible message is strictly positive: the tabulated gall messages are
+positive, $K$ has positive entries, and the recursion uses products and sums.
+The finite maximum $B_t$ is therefore positive. Average the statewise inequality
+for a plan attaining $B_t$ and divide by $B_t$.
+\end{proof}
+
+\begin{corollary}[Every size]\label{cor:size}
+Let $t_0$ be a bud and $t_{n+1}=(\bullet,t_n)$. Then $t_n$ has $n+1$ buds and
+$\alpha^{n+1} B_{t_n}\leq\av{U_{t_n}}$.
+\end{corollary}
+\begin{proof}
+The bud count follows by induction from $1$ and the fork recurrence.
+Apply Theorem~\ref{thm:amplification}.
+\end{proof}
+
+In the graph construction, replacing every bud by its three-taxon gall gives,
+for $n\geq1$, a binary root, $n+1$ reticulations, and $3(n+1)$ taxa.
+Since $\alpha>1$, no constant multiplicative approximation bound independent of
+the reticulation count can validate this shortcut, even for these fixed
+probabilities and level-1 networks. This is a failure of the specified relaxation,
+not a complexity lower bound on all algorithms for the source objective.
+
+\section{Exact feasible-message propagation}
+
+Retain a table $\mathcal F_t$ of whole feasible messages. Start with
+$\mathcal F_{\bullet}=\{Kg_0,Kg_1\}$ and use
+\[
+\mathcal F_{(l,r)}=\{K(fg):f\in\mathcal F_l,\ g\in\mathcal F_r\}.
+\]
+Equal vectors may be merged. A witness plan can be retained with every vector.
+
+\begin{theorem}[Exact table]\label{thm:table}
+For every scaffold $t$ and message $f$,
+\[
+ f\in\mathcal F_t\quad\Longleftrightarrow\quad
+ \text{there exists a plan }s\text{ with }E_t(s)=f.
+\]
+The table is nonempty and $\max_{f\in\mathcal F_t}\av f=B_t$.
+\end{theorem}
+\begin{proof}
+At a bud the two table entries correspond to the two Boolean plans. At a fork,
+a pair of feasible child messages gives the paired plan, and every paired plan
+has such a pair of child messages. Structural induction gives both directions.
+The default plan choosing $0$ everywhere proves nonemptiness. Taking the same
+finite maximum through the equality of feasible message sets proves the score
+identity.
+\end{proof}
+
+Lemma~\ref{lem:dominance} permits coordinatewise dominated entries to be removed
+while keeping a feasible dominator. All contexts obtained by conditioning on an
+interface state and summing nonnegative probabilities are nonnegative. Therefore
+this deletion remains safe when the message is inserted into the surrounding
+tree. The included exact-rational implementation provides both the unpruned
+recurrence and this deletion rule, and checks them against explicit displayed-tree
+pruning on generated HGT DAGs. The generic factor-set idea is credited
+to~\cite{maua}; polynomial table size and production speedups are not asserted.
+
+\section{Verification and remaining work}
+
+The formal model uses exactly the finite JC sum in Section 3 and the recursive
+binary-scaffold messages in Sections 4--5. The binary DAG construction is given
+explicitly by its arcs and recursive grafting; the Lean development uses this
+syntax rather than a separate graph-isomorphism library. The reference checker
+independently constructs DAGs, deletes one incoming reticulation edge per plan,
+and performs Markov pruning, checking the bridge from that graph representation
+to the message formulas. General graph decomposition, branch optimization, and
+the other mixed likelihood criterion are outside the result.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper statement & Lean target(s), namespace \texttt{BlobLikelihood}\\
+\midrule
+Theorem 2.1 & \texttt{envelope\_bound}, \texttt{envelope\_exact\_iff}\\
+Corollary 2.2 & \texttt{universal\_collapse\_iff}\\
+Lemma 2.3 & \texttt{dominance\_safe}\\
+Lemma 3.1 & \texttt{jc\_gall\_values}\\
+Proposition 3.2 & \texttt{jc\_gall\_gap}\\
+Lemma 3.3 & \texttt{mean\_stem}, \texttt{jc\_stem\_factor}\\
+Theorem 4.1 & \texttt{scaffold\_amplification}, \texttt{scaffold\_ratio}\\
+Corollary 4.2 & \texttt{arbitrary\_size}\\
+Theorem 5.1 & \texttt{frontier\_exact}, \texttt{frontier\_best}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The supplied Lean and independent Palomar Solution contain complete proof scripts,
+with no admitted goals or new axioms. Only the independent Challenge contains
+the designated placeholders. Source review and exact arithmetic checks are not
+kernel verification: Lean compilation, the Comparator, and NanoDa have not been
+run. All thirteen target signatures and copied definitions are checked by a
+reproducible static audit. The package is prepared for submission but has not
+been submitted. Further work includes a formally verified implementation for
+arbitrary component tensors and benchmarking certified frontier pruning against
+existing displayed-tree methods. The complete catalogue question remains Partial.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the project. OpenAI Codex, GPT-6 Astra Pro, developed and
+wrote this AI-assisted draft, its proof scripts, and its checks. External
+mathematical review and a complete priority assessment remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{jin} G. Jin, L. Nakhleh, S. Snir, and T. Tuller.
+Maximum likelihood of phylogenetic networks. \emph{Bioinformatics} 22 (2006),
+2604--2611. \href{https://doi.org/10.1093/bioinformatics/btl452}{doi:10.1093/bioinformatics/btl452}.
+Erratum: 23 (2007), 1046--1047,
+\href{https://doi.org/10.1093/bioinformatics/btm075}{doi:10.1093/bioinformatics/btm075}.
+\bibitem{netrax} S. Lutteropp, C. Scornavacca, A. M. Kozlov, B. Morel, and A. Stamatakis.
+NetRAX: accurate and fast maximum likelihood phylogenetic network inference.
+\emph{Bioinformatics} 38 (2022), 3725--3733.
+\href{https://doi.org/10.1093/bioinformatics/btac396}{doi:10.1093/bioinformatics/btac396}.
+\bibitem{kelk} S. Kelk, F. Pardi, C. Scornavacca, and L. van Iersel.
+Finding a most parsimonious or likely tree in a network with respect to an alignment.
+\emph{J. Math. Biol.} 78 (2019), 527--547.
+\href{https://doi.org/10.1007/s00285-018-1282-2}{doi:10.1007/s00285-018-1282-2}.
+\bibitem{maua} D. D. Mau\'a and C. P. de Campos.
+Anytime marginal maximum a posteriori inference.
+\emph{Proceedings of ICML} (2012), 1471--1478.
+\url{https://icml.cc/2012/papers/728.pdf}.
+\bibitem{snir} S. Snir and T. Tuller.
+The NET-HMM approach: phylogenetic network inference by combining maximum
+likelihood and hidden Markov models. \emph{J. Bioinform. Comput. Biol.} 7
+(2009), 625--644. \href{https://doi.org/10.1142/S021972000900428X}{doi:10.1142/S021972000900428X}.
+\end{thebibliography}
+\end{document}

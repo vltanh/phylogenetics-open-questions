@@ -1,0 +1,653 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\RR}{\mathbb R}
+\title{Finite-block support and switching-coordinate recovery\\
+for heterogeneous recombination}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite library of distinct emission distributions, we construct an explicit
+multilinear statistic that is dual to each constant-state experiment. A library
+of $M$ distributions needs $M-1$ sites. If the total probability of changing the
+hidden state is $q$, the statistic differs from its initial mixture weight by
+at most $(B+1)q$, with an explicit coefficient bound $B$. A positive lower
+bound on nonzero initial weights therefore gives exact support recovery, even
+when different models have different numbers of hidden states and unknown,
+unequal switching probabilities. We instantiate this result in the finite
+cumulative-XOR experiment of the Francis--Moulton recombination--mutation
+model. For at most $R$ reticulations the threshold is $2^{-R-1}$ and a sufficient
+condition is $(B+1)(L-1)\sum_v p_v<2^{-R-1}$. Zero switching probabilities are
+allowed. We also characterize every state permutation preserving an independent
+binary-switching transition matrix when each rate lies in $(0,1)\setminus\{1/2\}$:
+it is a permutation of equally matched rate coordinates followed by bit
+translations. Squaring the transition matrix gives positive weighted-cube
+intervals, which recover the coordinates and original rates by exact rational
+operations. This includes repeated rates and rates above one half. Grouping
+identical rows further recovers the full rate multiset for every interior
+rate vector, including half-rate coordinates; only their number, not their
+original coordinate wiring, is recovered at rate one half. A boundary example
+shows why rate identification cannot extend to all endpoint rates.
+Together these results address complementary parts of catalogue question
+\texttt{francis2018-identifiability.3}. Statistical recovery of the hidden
+transition matrix and phylogenetic graph reconstruction are explicitly credited
+external inputs; unknown mutation parameters remain outside the claims.
+The accompanying Lean files are source-reviewed drafts and have not been compiled.
+\end{abstract}
+
+\section{The question and precise scope}
+
+Francis and Moulton~\cite{FM} introduce a discrete recombination--mutation model
+and ask about giving each reticulation its own switching probability. Their
+model begins with a uniformly chosen parent assignment. Subsequent sites
+independently flip each reticulation's choice. The tree mutation parameter
+$\mu$ is fixed, with $0<\mu<1/|\Sigma|$. Their embedded spanning trees retain
+vertices of degree two. Their Theorems 3.3 and 3.5 identify tree-child networks
+from those trees, while their probabilistic argument uses a small common
+switching probability.
+
+We give a uniform, explicit small-switching result. Competing networks may
+have different reticulation counts and different switching vectors. The
+observable is a fixed finite block distribution, not an infinite sequence of
+moments or a statistic of the hidden tree. The required finite library must
+contain every candidate emission distribution. Its size can be very large;
+we make no efficient-enumeration or practical sample-complexity claim.
+
+The formal development starts with finite probability tables, constructs the
+independent switch-mask law, and uses the actual cumulative-XOR state trace.
+It does not formalize phylogenetic graph isomorphism, the known reconstruction
+theorem for embedded trees, or construction of the mutation table from a
+graph. Those connections are stated explicitly in Section~\ref{sec:network}.
+No continuous-time limit is used.
+
+The second part starts from the transition matrix, given up to an arbitrary
+permutation of its hidden states. We recover its binary coordinates and rates
+throughout the interior except at half-rate coordinates. This removes a
+parameter-label ambiguity left after generic hidden-state labels have been
+identified. A row-class reduction extends rate-multiset recovery to half-rate
+coordinates. These are statements about an exact matrix, with a constructive
+certificate algorithm. Its connection to observed alignments uses a published
+hidden Markov model identification theorem, stated separately below.
+
+\section{An exact dual observable}
+
+Let $\mathcal T$ be a finite set of candidate emissions on a finite alphabet
+$\mathcal A$. Write $P_s(a)$ for the probability of $a$ under candidate $s$.
+Fix a target $t$. Choose an index set $I$, a rival $r_i\ne t$ for each $i\in I$,
+and a probe $f_i:\mathcal A\to[0,1]$. Require that every $s\ne t$ occurs as
+some rival, and that
+\[
+ u_i(s)=\sum_a P_s(a)f_i(a),\qquad
+ d_i=u_i(t)-u_i(r_i)\ne0.
+\]
+Define
+\[
+ g_i(a)=\frac{f_i(a)-u_i(r_i)}{d_i},\qquad
+ G_t(x)=\prod_{i\in I}g_i(x_i),\qquad
+ B_t=\prod_{i\in I}|d_i|^{-1}.
+\]
+Distinct probability vectors always permit the construction: for each rival
+choose a character on which its probability differs from the target and use
+its indicator as the probe. One coordinate per rival gives $|I|=M-1$, where
+$M=|\mathcal T|$. For $M=1$, the empty product is one and support recovery is
+trivial. Repeated rivals are also allowed.
+
+\begin{lemma}[Product moment]\label{thm:product}
+For any state assignment $s:I\to\mathcal T$, independent observations at the
+sites satisfy
+\[
+ \sum_{x\in\mathcal A^I}\left(\prod_i P_{s_i}(x_i)\right)G_t(x)
+ =\prod_i \sum_a P_{s_i}(a)g_i(a).
+\]
+\end{lemma}
+\begin{proof}
+Multiply the two products inside the sum and distribute each finite sum over
+the coordinates. This is an identity of finite sums, with no probabilistic
+limiting argument.
+\end{proof}
+
+\begin{theorem}[Duality]\label{thm:dual}
+For every constant candidate $s$,
+\[
+ \E_{P_s^{\otimes I}}G_t=\ind_{\{s=t\}}.
+\]
+Moreover $|g_i(a)|\le |d_i|^{-1}$, hence $|G_t(x)|\le B_t$, and the absolute
+conditional expectation of $G_t$ under every nonconstant state assignment is
+at most $B_t$.
+\end{theorem}
+\begin{proof}
+The mean of the $i$th factor is $(u_i(s)-u_i(r_i))/d_i$. If $s=t$, every factor
+has mean one. Otherwise a coordinate with rival $s$ has mean zero. Apply
+Lemma~\ref{thm:product}. Since $f_i(a)$ and $u_i(r_i)$ both belong to $[0,1]$,
+the numerator has absolute value at most one. Multiply the bounds. The same
+bound on conditional means follows by the triangle inequality and
+normalization of each probability table.
+\end{proof}
+
+The construction is related to interpolation: each rival contributes one
+factor annihilating its constant experiment. The argument needs pairwise
+distinct emissions, and does not assume their linear independence as
+one-site vectors.
+
+\section{Support recovery under an arbitrary path law}
+
+Let $\Omega$ be any finite hidden experiment with probability weights $W$.
+An outcome $o$ specifies an initial label $h(o)$ and site labels $s_i(o)$.
+Conditional on these labels, observations at the sites have the product law.
+The observable block probability is therefore
+\[
+ D(x)=\sum_o W(o)\prod_iP_{s_i(o)}(x_i).
+\]
+Define
+\[
+ w_t=\sum_{o:h(o)=t}W(o),\qquad
+ q=\sum_{o:\exists i,\ s_i(o)\ne h(o)}W(o),\qquad
+ A_t=\sum_xD(x)G_t(x).
+\]
+The quantity $q$ counts paths that leave their initial emission label at any
+observed site; changing a parent assignment without changing the emission
+label can only reduce it.
+
+\begin{theorem}[Perturbation]\label{thm:perturb}
+For any product score with the duality and bound of Theorem~\ref{thm:dual},
+\[
+ |A_t-w_t|\le (B_t+1)q.
+\]
+\end{theorem}
+\begin{proof}
+Finite summation and Lemma~\ref{thm:product} express $A_t$ as the $W$-average
+of conditional scores. Subtract the $W$-average of $\ind_{\{h(o)=t\}}$.
+On every constant path the difference is zero by duality. On every other
+path its absolute value is at most $B_t+1$. Sum with the nonnegative weights
+$W(o)$.
+\end{proof}
+
+\begin{proposition}[Observable error]\label{thm:l1}
+For arbitrary real arrays $D,\widehat D$ and any score bounded by $B$,
+\[
+ \left|\sum_x\widehat D(x)G(x)-\sum_xD(x)G(x)\right|
+ \le B\sum_x|\widehat D(x)-D(x)|.
+\]
+\end{proposition}
+\begin{proof}
+Subtract the sums, apply the triangle inequality termwise, and use
+$|G(x)|\le B$.
+\end{proof}
+
+\begin{proposition}[Threshold with observation error]\label{thm:threshold}
+Suppose $m>0$, $w=0$ or $w\ge m$, $|a-w|\le e$, and
+$|\widehat a-a|\le\eta$. If $e+\eta<m/2$, then
+\[
+ \widehat a>m/2\quad\Longleftrightarrow\quad w>0.
+\]
+\end{proposition}
+\begin{proof}
+The triangle inequality gives $|\widehat a-w|\le e+\eta<m/2$.
+For $w=0$ this puts $\widehat a$ below the threshold. For $w\ge m$ it puts
+$\widehat a$ strictly above it.
+\end{proof}
+
+Thus all candidate labels can be screened using a common known lower bound
+$m$ on their nonzero initial masses. If an estimated block law has certified
+$\ell^1$ error at most $\epsilon$, a sufficient target-specific condition is
+$(B_t+1)q+B_t\epsilon<m/2$. This is a deterministic error certificate; it is
+not by itself a confidence statement for one dependent alignment.
+
+\section{Independent switches and the actual RM trace}
+
+Let $J$ index independent Bernoulli switches, with probabilities
+$p_j\in[0,1]$. A switch mask $b:J\to\{0,1\}$ has probability
+\[
+ \pi(b)=\prod_{j\in J}p_j^{b_j}(1-p_j)^{1-b_j}.
+\]
+The implementation uses a conditional expression for each factor, so that
+boundary values $p_j=0$ and $p_j=1$ need no convention about $0^0$.
+Let $\rho$ be any initial-state law, independent of the mask. The joint law
+$W(s,b)=\rho(s)\pi(b)$ is normalized. Suppose a deterministic routing trace
+has label $\ell(s)$ at every site when $b$ is the all-zero mask.
+
+\begin{lemma}[Independent-switch budget]\label{thm:budget}
+The probability $q$ of leaving the initial label obeys
+\[
+ q\le 1-\prod_j(1-p_j)\le\sum_jp_j.
+\]
+The initial label masses are $\sum_{s:\ell(s)=t}\rho(s)$.
+\end{lemma}
+\begin{proof}
+The product law normalizes by summing each Bernoulli coordinate. The
+all-zero mask has mass $\prod_j(1-p_j)$, and it gives a constant-label path.
+For the second inequality induct on the switch set: if the previous
+no-switch probability is $C\in[0,1]$, adjoining a switch of probability $p$
+increases the failure probability by $pC\le p$. Summing out the mask also
+gives the stated initial masses.
+\end{proof}
+
+For the RM experiment with $r$ reticulations and $L\ge1$ sites, take
+$S=\{0,1\}^r$ and $J=\{0,\ldots,L-2\}\times\{1,\ldots,r\}$.
+The parent assignment at site $i$, numbered from zero, is exactly
+\[
+ s_i(v)=s_0(v)\ \mathsf{xor}\
+ \left(\sum_{0\le j<i}b_{jv}\pmod2\right).
+\]
+Each $b_{jv}$ has probability $p_v$. This explicitly implements repeated
+parent switching, including switches back to the initial parent. The
+all-zero identity is immediate from the parity sum, and
+$\sum_{j,v}p_v=(L-1)\sum_vp_v$. A uniform initial law exists and gives mass
+$2^{-r}$ to every parent assignment.
+
+\begin{theorem}[Uniform heterogeneous RM recovery]\label{thm:rm}
+Fix integers $R\ge r$ and $L\ge1$. Let $\ell:S\to\mathcal T$ assign an emission label
+to each parent assignment; injectivity of $\ell$ is not required. Use the
+actual cumulative-XOR trace above, independent mutation emissions $P$, and
+uniform initialization. For any target's dual score, if
+\[
+ (B_t+1)(L-1)\sum_{v=1}^r p_v<2^{-R-1},
+\]
+then
+\[
+ A_t>2^{-R-1}\quad\Longleftrightarrow\quad
+ \text{some parent assignment has label }t.
+\]
+\end{theorem}
+\begin{proof}
+Every present label has initial mass at least $2^{-r}\ge2^{-R}$; a missing
+label has mass zero. Lemma~\ref{thm:budget} bounds the change mass by
+$(L-1)\sum_vp_v$. Apply Theorem~\ref{thm:perturb} and
+Proposition~\ref{thm:threshold} with $m=2^{-R}$ and $\eta=0$. The finite
+uniform law, the cumulative-XOR formula, and its zero-mask property are all
+included in the Lean statement chain.
+\end{proof}
+
+For a finite library with $M\ge2$, take $L=M-1$ and use $B=\max_tB_t$.
+The singleton library has known support and needs no observation; it is handled
+separately. Lean uses natural-number subtraction in its more general statement,
+so the switch count is $\max\{L-1,0\}$ there.
+A single sufficient condition for $L\ge1$ is
+$(B+1)(L-1)\sum_vp_v<2^{-R-1}$, or the more restrictive coordinatewise bound
+$(B+1)(L-1)R\max_vp_v<2^{-R-1}$. These bounds are uniform over competing
+models. They do not require equal switching vectors, equal reticulation
+counts, or a positive lower bound on any switching probability. Zero
+switching affects ergodicity of a single realized alignment, but not the
+uniform initial mixture that defines its block distribution.
+
+\section{Recovering coordinates from the switching matrix}\label{sec:rates}
+
+For a finite coordinate set $I$ and rates $p_i$, write $S_I=\{0,1\}^I$ and
+\[
+ b_p(a,b)=\begin{cases}1-p,&a=b,\\p,&a\ne b,\end{cases}
+ \qquad T_p(x,y)=\prod_{i\in I}b_{p_i}(x_i,y_i).
+\]
+This is the one-boundary transition matrix of independent parent-choice
+switching. Let $x^{(i)}$ denote $x$ with precisely coordinate $i$ flipped.
+Throughout the recovery theorem assume
+\begin{equation}\label{eq:interior}
+ 0<p_i<1,\qquad p_i\ne\tfrac12\quad(i\in I).
+\end{equation}
+No ordering, distinctness, or smallness assumption is imposed on the rates.
+
+\begin{lemma}[The actual two-step kernel]\label{thm:square}
+For every real rate vector,
+\[
+ (T_p^2)(x,y)=\sum_{z\in S_I}T_p(x,z)T_p(z,y)=T_q(x,y),
+ \qquad q_i=2p_i(1-p_i).
+\]
+Under~\eqref{eq:interior}, every $q_i$ lies in $(0,1/2)$.
+\end{lemma}
+\begin{proof}
+Distribute the sum over the intermediate binary coordinates. At one coordinate,
+two independent switches change the bit with probability $2p(1-p)$, while
+the unchanged probability is $(1-p)^2+p^2=1-2p(1-p)$. These polynomial
+identities also hold for arbitrary real $p$. Under the stated hypotheses,
+$q_i>0$ and $1/2-q_i=2(p_i-1/2)^2>0$.
+\end{proof}
+
+Call $z$ \emph{between} $x$ and $y$ when it agrees with them on every
+coordinate where $x$ and $y$ agree. For a positive matrix $K$, its product
+interval equality is
+\begin{equation}\label{eq:interval}
+ K(x,z)K(z,y)=K(x,x)K(x,y).
+\end{equation}
+
+\begin{lemma}[Product intervals]\label{thm:interval}
+If $0<q_i<1/2$ for every $i$, then
+\[
+ T_q(x,z)T_q(z,y)\le T_q(x,x)T_q(x,y),
+\]
+with equality precisely when $z$ is between $x$ and $y$.
+\end{lemma}
+\begin{proof}
+If $x_i\ne y_i$, the two possible values of $z_i$ both give the factor
+$q_i(1-q_i)$ on either side. If $x_i=y_i$, agreement of $z_i$ gives
+$(1-q_i)^2$ on both sides; disagreement gives $q_i^2<(1-q_i)^2$ on the
+left. All factors are positive, so their products are equal exactly when
+no coordinate gives a strict inequality.
+\end{proof}
+
+Define a matrix edge between distinct states $x,y$ when every $z$ satisfying
+\eqref{eq:interval} is $x$ or $y$. This uses the entries of $K$ alone and
+is therefore invariant under any simultaneous row and column permutation.
+
+\begin{theorem}[Canonical cube and coordinates]\label{thm:cube}
+Assume~\eqref{eq:interior} and put $Q=T_p^2$. Distinct $x,y$ are a matrix
+edge of $Q$ if and only if $y=x^{(i)}$ for some unique $i\in I$.
+Furthermore, for any base state $x$,
+\[
+ Q(x,x^{(i)})Q(x^{(i)},y)=Q(x,x)Q(x,y)
+ \quad\Longleftrightarrow\quad x_i\ne y_i.
+\]
+Thus the neighbors of one base state provide the coordinates of every state,
+up to an ordering of those neighbors and the choice of base state.
+\end{theorem}
+\begin{proof}
+Apply Lemmas~\ref{thm:square} and~\ref{thm:interval}. The interval of a pair
+differing in one bit contains exactly its endpoints. Conversely, choose
+a differing coordinate $i$. The state $x^{(i)}$ lies in the interval and
+differs from $x$; indecomposability forces $y=x^{(i)}$. Flipping different
+coordinates gives different states. Finally, $x^{(i)}$ lies between $x$
+and $y$ exactly when $x_i\ne y_i$, which proves the coordinate test.
+\end{proof}
+
+\begin{proposition}[Original rate recovery]\label{thm:rate}
+If $0<p_j<1$ for every $j$, then for every $x$ and $i$,
+\[
+ p_i=\frac{T_p(x,x^{(i)})}{T_p(x,x)+T_p(x,x^{(i)})}.
+\]
+The formula recovers the original rate, including which side of $1/2$ it lies
+on, rather than only its squared-kernel value $2p_i(1-p_i)$.
+\end{proposition}
+\begin{proof}
+Put $c=\prod_{j\ne i}(1-p_j)>0$. The numerator is $p_ic$ and the
+diagonal term is $(1-p_i)c$, so the denominator is $c$.
+\end{proof}
+
+\begin{theorem}[Complete state-permutation characterization]\label{thm:rigidity}
+Let $p$ on $I$ and $p'$ on $J$ both satisfy~\eqref{eq:interior}, and let
+$e:S_I\to S_J$ be a bijection. The identity
+\[
+ T_p(x,y)=T_{p'}(e(x),e(y))\qquad(x,y\in S_I)
+\]
+holds if and only if there is a coordinate bijection $\sigma:I\to J$ such
+that
+\[
+ p_i=p'_{\sigma(i)},\qquad
+ e(y)_{\sigma(i)}=e(0)_{\sigma(i)}\ \mathsf{xor}\ y_i
+ \qquad(y\in S_I,\ i\in I).
+\]
+In particular, the unlabelled transition matrix determines the dimension,
+the rate multiset with multiplicities, and the binary coordinate system up
+to coordinate permutations and bit translations.
+\end{theorem}
+\begin{proof}
+Matrix squaring commutes with relabelling, as follows by reindexing its
+finite intermediate-state sum. Product intervals and matrix edges are also
+preserved. Fix the zero base state. By Theorem~\ref{thm:cube}, $e$ bijects
+its neighbors with the neighbors of $e(0)$, giving a bijection $\sigma$ of
+coordinate sets. The rate ratio of Proposition~\ref{thm:rate} is unchanged
+by relabelling, hence $p_i=p'_{\sigma(i)}$.
+The coordinate test in Theorem~\ref{thm:cube} gives
+$e(y)_{\sigma(i)}\ne e(0)_{\sigma(i)}$ exactly when $y_i=1$, which is the
+displayed binary formula. For the converse, simultaneous bit translation
+preserves equality or inequality of a coordinate's endpoints, and a
+coordinate bijection reindexes the product. Matching rates therefore give
+the same matrix entries.
+\end{proof}
+
+\subsection{Half-rate coordinates and the canonical row quotient}
+
+Split an arbitrary interior rate vector into its non-half coordinates $I$
+and half-rate coordinates $J$. Put $h=|J|$ and write a state as $(x,a)$,
+where $x\in\{0,1\}^I$ and $a\in\{0,1\}^J$. The actual independent-switch
+kernel on this disjoint union of coordinate sets will be denoted by $K$.
+
+\begin{lemma}[Fair-coordinate factor]\label{thm:fairfactor}
+For every real vector $p$ on $I$, with no range hypothesis
+needed for this algebraic identity,
+\[
+ K((x,a),(y,b))=2^{-h}T_p(x,y).
+\]
+\end{lemma}
+\begin{proof}
+Split the coordinate product over $I$ and $J$. Each factor in $J$ is
+$1/2$ regardless of the endpoint bits, so their product is $2^{-h}$.
+The Lean definition uses the actual switching product on $I\sqcup J$.
+\end{proof}
+
+\begin{theorem}[Canonical row quotient]\label{thm:halfquotient}
+Assume the rates in $I$ satisfy~\eqref{eq:interior}. Two rows of $K$ are
+equal if and only if their non-half components $x$ are equal. Each row class
+therefore has exactly $2^h$ states. For every source state $(x,a)$, summing
+over the target row class indexed by $y$ gives
+\[
+ \sum_{b\in\{0,1\}^J}K((x,a),(y,b))=T_p(x,y).
+\]
+Thus the canonical equal-row quotient is precisely the non-half switching
+kernel.
+\end{theorem}
+\begin{proof}
+First the non-half kernel has distinct rows. If its rows at $x,y$ were
+equal, their two-step rows would also be equal. Symmetry then gives
+$T_q(x,y)T_q(y,x)=T_q(x,x)^2$. Lemma~\ref{thm:interval} says that $y$
+lies between $x$ and itself, forcing $x=y$. The positive common factor in
+Lemma~\ref{thm:fairfactor} now proves the equal-row characterization for
+$K$. Mapping $(x,b)$ to $b$ bijects each class with $\{0,1\}^J$, proving
+its size. Summing the factorization over its $2^h$ target states proves
+the quotient identity.
+\end{proof}
+
+\begin{theorem}[All interior rate multisets]\label{thm:allrates}
+Let two independent switching kernels have non-half coordinate sets $I,I'$
+with interior rates $p,p'$, and half-rate coordinate sets $J,J'$. If an
+arbitrary bijection of their full state sets preserves every transition
+entry, then
+\[
+ |J|=|J'|\quad\text{and}\quad
+ \exists\sigma:I\mathrel{\cong}I'\quad
+ p_i=p'_{\sigma(i)}\quad(i\in I).
+\]
+Consequently the unlabelled switching transition matrix determines the
+entire rate multiset, with multiplicities, for every rate vector in $(0,1)^r$.
+\end{theorem}
+\begin{proof}
+An entry-preserving state bijection preserves equality of rows and hence
+bijections their equal-row classes. Theorem~\ref{thm:halfquotient} gives
+class sizes $2^{|J|}$ and $2^{|J'|}$, so $|J|=|J'|$. The bijection descends
+to a bijection of non-half state sets. Summing over corresponding classes
+gives an entry-preserving bijection between the two quotient kernels,
+which are $T_p,T_{p'}$. Apply Theorem~\ref{thm:rigidity} to identify the
+non-half rates. Appending the identified number of half-rates proves the
+last assertion.
+\end{proof}
+
+The half-rate coordinates have no distinguished wiring within these
+classes: any independent permutation of the states inside each row class
+preserves the matrix. The quotient coordinates and all rate multiplicities
+are identifiable, while a particular binary labelling of each fair part is
+a choice.
+
+\paragraph{Exact reconstruction algorithm.}
+Given a $K\times K$ matrix $T$ in arbitrary state order, group identical
+rows and verify that the class sizes agree and are powers of two. Aggregate
+entries over target classes. On this quotient matrix compute its square,
+choose a base class, and find its matrix-edge neighbors using
+\eqref{eq:interval}. Read the original non-half rates using
+Proposition~\ref{thm:rate}, and assign quotient bits by the coordinate test.
+Append $h$ half-rates, with arbitrary binary labels inside each class.
+Finally verify that the resulting full product kernel equals every input
+entry. The program
+\texttt{checks/rates.py} performs all operations over rational numbers and
+rejects an input that fails its certificate checks. It uses $O(K^3)$ rational
+arithmetic operations with a dense matrix input; no bound independent of
+numerator and denominator bit lengths is asserted. Since $K=2^r$ for $r$
+reticulations, this
+is not a polynomial bound in the reticulation count. Exact equality tests
+do not provide a numerical stability guarantee for estimated matrices.
+
+\begin{proposition}[An endpoint obstruction]\label{thm:boundary}
+On two coordinates, the switching kernels with rate vectors $(1,0)$ and
+$(1,1)$ are conjugate by the involution
+\[
+ e(a,b)=(a,a\ \mathsf{xor}\ b),
+\]
+although their rate multisets differ. Thus rate recovery from an unlabelled
+transition matrix cannot include all rates in $[0,1]$.
+\end{proposition}
+\begin{proof}
+The first kernel deterministically sends $(a,b)$ to $(1-a,b)$; applying
+$e$ turns that into the simultaneous flip of both image coordinates,
+which is the second kernel. Applying $e$ twice is the identity. One rate
+vector contains zero and the other does not, so no coordinate bijection
+matches their rates.
+\end{proof}
+
+This is a transition-matrix obstruction. It is not a counterexample for
+phylogenetic emissions constrained by a particular network. Half-rate
+coordinates fall outside the full cube-rigidity theorem but their
+multiplicity is recovered by Theorem~\ref{thm:halfquotient}. This does not
+solve observation-law identification of a singular hidden Markov model.
+
+\section{Phylogenetic application and remaining boundaries}\label{sec:network}
+
+Fix a finite labelled taxon set, a reticulation bound $R$, an alphabet, and
+the known mutation parameter. There are finitely many binary networks with
+these bounds, hence finitely many embedded spanning trees. For the source
+class, take the library of distinct unsuppressed unrooted $X$-trees and
+their mutation distributions. Those distributions are distinct under the
+stated mutation parameter; this is the tree-model input underlying
+\cite[Section 4]{FM}. Choose one separating character for each ordered
+pair of library entries. Theorem~\ref{thm:rm} then identifies the entire
+embedded-tree set whenever the common sufficient switching bound holds.
+For tree-child networks with no reticulation adjacent to the root, the
+published graph reconstruction theorem turns this into network
+identifiability. In particular, the reticulation count need not be supplied
+exactly: the reconstructed tree set determines it in this class.
+
+This last graph interpretation uses published input and is not presented as
+a mechanized graph theorem. The finite-law theorem applies more generally
+when different assignments yield the same emission label, but such a label
+set need not determine a general network.
+
+\paragraph{Published hidden-state identification input.}
+Alexandrovich, Holzmann and Leister~\cite[Theorem 1 and Corollaries 3--4]{AHL}
+identify the state count, transition matrix, and emissions of an ergodic
+full-rank finite hidden Markov model with distinct emission laws, up to a
+common state permutation. Linear independence of the emission laws is not
+required. Under~\eqref{eq:interior}, the switching matrix is strictly
+positive. Its binary tensor factors have eigenvalues $1$ and $1-2p_i$,
+so it is invertible. Uniform initialization is stationary. When parent
+assignments have distinct emissions, this published result therefore
+supplies the unlabelled matrix to which Theorem~\ref{thm:rigidity} applies.
+It yields switching coordinates and their rates, with no small-rate bound.
+For the source tree-child class, the credited emission and graph results
+also identify the network. Attaching a recovered coordinate to a named
+graph reticulation uses the graph-to-parent-assignment correspondence;
+that correspondence and the hidden Markov identification theorem are
+outside the Lean formalization.
+
+The package does not settle half-rate singularities in the phylogenetic
+model, the converse question for equal embedded-tree sets, unknown mutation
+parameters, or root-adjacent reticulations with non-$X$-tree emissions.
+
+The proof uses direct finite inequalities throughout. In the accepted
+manuscript of \cite{FM}, the displayed logarithmic step following its
+equation (8) uses an inequality of the form $\log(a+b)<\log a+\log b$.
+That inequality is not valid for positive probabilities. This observation
+concerns that proof step, not the truth of its identifiability conclusion;
+the present direct bound supplies an alternative small-switching argument.
+
+\section{Implementation, verification, and formal correspondence}
+
+The reference program chooses a maximally separating character for each
+ordered pair, emits rational coefficients and a certified switching budget,
+and evaluates scores against a supplied block distribution. A forward
+recursion evaluates scores in a specified hidden-state experiment without
+enumerating observed words. Library enumeration and reliable estimation of
+the full block law can dominate cost, so the program is a certificate tool.
+
+The exact checks include a three-taxon one-reticulation tree-child network
+and a competing ordinary tree. Every binary mutation probability is
+computed by summing actual hidden-vertex assignments, retaining degree-two
+vertices. Nine target checks verify the complete two-site law and threshold.
+Additional checks cover 300 finite-library target cases, duplicate labels,
+zero and unequal switching probabilities, and 101 explicit XOR histories.
+The matrix-recovery checks cover 86 exact non-half cases, including all state
+permutations of the selected one- and two-coordinate examples, repeated
+rates, rates on either side of $1/2$, and random permutations in dimensions
+three through five. They check the two-step identity, all product intervals,
+coordinate recovery, exact reconstructed matrices, and the endpoint shear.
+Another 25 exact cases test half-rate row classes, their cardinalities,
+the quotient entries, and reconstruction, including all-half kernels.
+
+{\small
+\begin{longtable}{p{.32\linewidth}p{.60\linewidth}}
+\toprule
+Paper result & Lean declaration in \texttt{IndependentSwitching}\\
+\midrule
+Lemma~\ref{thm:product} & \texttt{product\_moment}\\
+Theorem~\ref{thm:dual} & \texttt{dual\_score}, \texttt{centered\_factor\_bound},
+\texttt{product\_score\_bound}, \texttt{conditional\_score\_bound}\\
+Theorem~\ref{thm:perturb} & \texttt{score\_perturbation},
+\texttt{centered\_score\_perturbation}\\
+Proposition~\ref{thm:l1} & \texttt{observable\_l1\_error}\\
+Proposition~\ref{thm:threshold} & \texttt{noisy\_support\_threshold}\\
+Lemma~\ref{thm:budget} & \texttt{independent\_change\_budget},
+\texttt{heterogeneous\_switch\_budget}, \texttt{independent\_initial\_mass}\\
+Theorem~\ref{thm:rm} & \texttt{rm\_support\_recovery}; dependencies include
+\texttt{uniform\_parent\_choices}, \texttt{xor\_state\_zero},
+\texttt{vertex\_switch\_budget}\\
+Lemma~\ref{thm:square} & \texttt{cube\_transition\_square},
+\texttt{squared\_rate\_range}\\
+Lemma~\ref{thm:interval} & \texttt{cube\_interval\_le},
+\texttt{cube\_interval\_iff}\\
+Theorem~\ref{thm:cube} & \texttt{square\_edge\_iff},
+\texttt{cube\_flip\_injective}, \texttt{square\_coordinate\_test}\\
+Proposition~\ref{thm:rate} & \texttt{edge\_rate\_recovers}\\
+Theorem~\ref{thm:rigidity} & \texttt{switching\_cube\_iff};
+\texttt{switching\_rates\_identifiable} is its rate consequence\\
+Lemma~\ref{thm:fairfactor} & \texttt{half\_kernel\_formula}\\
+Theorem~\ref{thm:halfquotient} & \texttt{half\_rows\_iff},
+\texttt{half\_class\_size}, \texttt{half\_aggregate}\\
+Theorem~\ref{thm:allrates} & \texttt{all\_interior\_rates\_identifiable}\\
+Proposition~\ref{thm:boundary} & \texttt{shear\_involutive},
+\texttt{boundary\_kernels\_conjugate}, \texttt{boundary\_rates\_not\_equivalent}\\
+\bottomrule
+\end{longtable}
+}
+
+The new formal statements use finite real-valued probability tables with
+explicit nonnegativity and normalization, and actual product switching kernels
+with explicit rate hypotheses. Twenty-four Palomar declarations are
+provided independently of the proof module. Their headers are generated
+from the source and compared exactly. The Challenge's placeholders are
+intentional; the proof library and Solution contain none. This revision has
+not been compiled, kernel-checked, or run through Palomar. Source inspection
+and rational checks are the verification performed. External mathematical
+and priority review remain outstanding.
+
+\paragraph{Acknowledgement.}
+Prepared with GPT-6 Astra Pro through OpenAI Codex. The AI system developed
+the argument and wrote the proof draft, reference implementation, and paper.
+
+\begin{thebibliography}{9}
+\bibitem{FM} A. Francis and V. Moulton,
+\emph{Identifiability of tree-child phylogenetic networks under a probabilistic
+recombination-mutation model of evolution}, Journal of Theoretical Biology
+446 (2018), 160--167.
+\href{https://doi.org/10.1016/j.jtbi.2018.03.011}{doi:10.1016/j.jtbi.2018.03.011}.
+Accepted manuscript:
+\url{https://ueaeprints.uea.ac.uk/id/eprint/66480/4/Accepted_manuscript.pdf}.
+\bibitem{AHL} G. Alexandrovich, H. Holzmann and A. Leister,
+\emph{Nonparametric identification and maximum likelihood estimation for
+hidden Markov models}, Biometrika 103 (2016), 423--434.
+\href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}.
+\url{https://arxiv.org/abs/1404.4210}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\DeltaN}{\Delta_{m-1}}
+\newcommand{\LL}{\ell}
+\title{Connected maximum-likelihood regions for phylogenetic models\\
+\large A partial answer to Yang's sample-space question}
+\author{Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Yang (2000) asked whether the sample-space region assigned to each tree topology
+remains contiguous beyond his three-species example. We give a general
+connectedness criterion in the closed multinomial simplex. If a set of fitted
+distributions is path-connected, then the data having an attained finite global
+maximum-likelihood fit in that set form a path-connected region. No uniqueness
+or continuous choice of the initial maximum is required. The proof follows a
+data point toward a fitted distribution; at every positive interpolation time,
+that fit becomes the unique maximizing distribution. The result includes zero
+coordinates, has a strict-topology version under an explicit exclusive-core
+hypothesis, and survives arbitrary tie-breaking between distributions when
+labels are fixed on the model. A literal finite-generator construction covers
+finite-state tree models of any size. Convexity of logarithmic Voronoi cells is
+existing work; the contribution is its application to the catalogue question,
+with the support, tie, and labeling conditions made precise. The catalogue
+status remains \textbf{Partial}. Lean proofs are source-reviewed, uncompiled
+drafts; no kernel or Palomar acceptance is claimed.
+\end{abstract}
+
+\section{The question and its precise scope}
+Yang's Section 5(a) asks whether each tree topology has a contiguous portion of
+the sample space in more general phylogeny-estimation problems \cite{yang}.
+His Figure 4 uses the continuous simplex of pattern frequencies, with finite
+sample discreteness set aside. His Table 4 also records ties. We retain the
+continuous interpretation and distinguish three notions of a winning region:
+having a maximizing distribution in a specified model stratum, strictly beating
+competing topology models, and selecting a maximizing distribution and then
+assigning its fixed label. These notions need not coincide at degenerate trees.
+
+For a finite alphabet of size $m$, write
+\[
+\DeltaN=\{p\in\mathbb R^m:p_i\geq0,\ \sum_i p_i=1\}.
+\]
+Let $M\subseteq\DeltaN$ be the whole candidate model, and $A\subseteq M$ a
+specified topology model or distribution stratum. Write $p\ll q$ when
+$p_i>0$ implies $q_i>0$. When $p\ll q$, define the finite score
+$\LL_p(q)=\sum_i p_i\log q_i$, interpreting $0\log0=0$.
+When $p\not\ll q$, its extended score is $-\infty$.
+A finite global optimizer is a $q\in M$ with $p\ll q$ and
+$\LL_p(r)\leq\LL_p(q)$ for every $r\in M$ with $p\ll r$.
+Our primary region is
+\[
+W_M(A)=\{p\in\DeltaN:\text{some finite global optimizer belongs to }A\}.
+\tag{1}
+\]
+Attainment is part of this definition; compactness is not required for the
+theorem. If $M$ is compact and contains a strictly positive distribution,
+every dataset has a finite optimizer: the extended score is upper
+semicontinuous on $M$, bounded above by zero, and finite somewhere.
+
+\paragraph{Prior work and attribution.}
+Alexandr and Heaton prove that logarithmic Voronoi cells, the inverse cells of
+maximum-likelihood estimation, are convex (Proposition 4 of the 2020 preprint,
+subsequently published in 2021) \cite{alexandr}. The affine
+comparison of log likelihoods and Gibbs' inequality are classical. We do not
+claim either as new. Our connected-region conclusion is a short consequence
+of that geometry, supplemented here by explicit boundary and tie arguments.
+Searches found no earlier repository attempt on \texttt{yang2000.2} and no
+source explicitly applying this criterion to Yang's question. This is not an
+exhaustive publication-priority claim. The accompanying audit records both
+the known result and the search limitations.
+
+\section{The fitted-distribution segment}
+\begin{lemma}[Gibbs inequality with support]\label{lem:gibbs}
+For $q,r\in\DeltaN$ with $q\ll r$,
+$\LL_q(r)\leq\LL_q(q)$, with equality only when $q=r$.
+\end{lemma}
+\begin{proof}
+For each coordinate with $q_i>0$, apply $\log x\leq x-1$ to $x=r_i/q_i$.
+The residual
+$r_i-q_i+q_i\log q_i-q_i\log r_i$ is nonnegative, strictly positive
+when $q_i\ne r_i$. If $q_i=0$, the same residual is $r_i$.
+Summing the residuals cancels $\sum_i(r_i-q_i)$ and proves the result,
+including strictness. Thus every model point is its own unique maximizing
+\emph{distribution}, even if several parameter values represent it.
+\end{proof}
+
+\begin{theorem}[Segment and strictification]\label{thm:segment}
+Suppose $q$ is a finite global optimizer at $p$. For $0\leq t\leq1$, put
+$p_t=(1-t)p+tq$. Then $q$ remains a finite global optimizer at $p_t$.
+For every $t>0$, it is the unique maximizing distribution.
+\end{theorem}
+\begin{proof}
+For $t>0$, $p_t$ has exactly the support of $q$, since $p\ll q$.
+A competitor with finite score at $p_t$ therefore satisfies $q\ll r$ and
+$p\ll r$. Its likelihood difference is
+\[
+\LL_{p_t}(q)-\LL_{p_t}(r)
+ =(1-t)[\LL_p(q)-\LL_p(r)]
+   +t[\LL_q(q)-\LL_q(r)]. \tag{2}
+\]
+The first bracket is nonnegative by optimality; the second is nonnegative
+by Lemma~\ref{lem:gibbs}, and strictly positive for $r\ne q$.
+Competitors outside the support condition have score $-\infty$.
+The endpoint $t=0$ is the assumption.
+\end{proof}
+
+\begin{proposition}[Approximate-fit margin]\label{prop:margin}
+For finite score comparisons, if
+$\LL_p(q)-\LL_p(r)\geq-\varepsilon$ and $t\leq1$, then
+\[
+\LL_{p_t}(q)-\LL_{p_t}(r)
+\geq tD(q\Vert r)-(1-t)\varepsilon, \tag{3}
+\]
+where $D(q\Vert r)=\LL_q(q)-\LL_q(r)$ when $q\ll r$.
+\end{proposition}
+\begin{proof}
+Multiply the initial inequality by $1-t\geq0$ and use (2).
+\end{proof}
+For a whole competitor class, (3) is useful only when the initial error bound
+holds uniformly over that class; it does not certify that a numerical local
+optimum is global.
+
+\section{Connected regions, ties, and strict topology comparison}
+\begin{theorem}[Connected fitted strata]\label{thm:region}
+If $A\subseteq M\subseteq\DeltaN$ is nonempty and path-connected, then
+$W_M(A)$ is path-connected. In particular, it suffices that
+$A=f(D)$ for a continuous map on a nonempty path-connected parameter domain $D$.
+\end{theorem}
+\begin{proof}
+Every $q\in A$ belongs to $W_M(A)$ by Lemma~\ref{lem:gibbs}.
+Given $p,p'\in W_M(A)$, choose optimizers $q,q'\in A$.
+The segment from $p$ to $q$ stays in $W_M(A)$ by
+Theorem~\ref{thm:segment}; join $q$ to $q'$ inside $A$, then follow the
+segment from $q'$ to $p'$ in reverse. Their concatenation is the desired path.
+Continuous images of path-connected sets are path-connected.
+\end{proof}
+
+Let $B\subseteq M$ denote the union of competing topology models. Define
+$W_M^{>}(A;B)$ as the data with an optimizer $q\in A$ whose score is strictly
+larger than every finite-score competitor in $B$.
+If each competing model attains its maximum, this is exactly strict comparison
+of its optimized likelihood. Pointwise strictness alone is not strict separation
+from an unattained supremum.
+\begin{theorem}[Strict topology regions]\label{thm:strict}
+If $A$ is nonempty and path-connected and $A\cap B=\varnothing$, then
+$W_M^{>}(A;B)$ is path-connected.
+\end{theorem}
+\begin{proof}
+Every $q\in A$ strictly beats every distinct $r\in B$ at data $q$ by
+Lemma~\ref{lem:gibbs}. Starting from a strict-winning $p$, the segment toward
+its optimizer $q$ stays strict: at $t=0$ this is the assumption, and for
+$t>0$ Theorem~\ref{thm:segment} excludes every $r\ne q$.
+Connect the fitted endpoints inside $A$ as before.
+\end{proof}
+To apply this to a fixed tree model $M_T$, use the exclusive core
+$A=M_T\setminus B$ and check its connectedness. Connectedness of $M_T$
+alone does not establish this hypothesis. For example, the Bernoulli family
+$M_T=\Delta_1$ and competitor $B=\{(1/2,1/2)\}$ have a connected $M_T$
+but a strict region with two components.
+
+\begin{theorem}[Arbitrary distribution tie-breaking]\label{thm:selector}
+Assume a selector $s$ chooses a finite global optimizer for every
+$p\in\DeltaN$. It need not be continuous. If $A\subseteq M$ is nonempty
+and path-connected, then $\{p:s(p)\in A\}$ is path-connected.
+\end{theorem}
+\begin{proof}
+The selector fixes every model point, because the maximizing distribution at
+that point is unique. If $s(p)=q\in A$, Theorem~\ref{thm:segment} forces
+$s(p_t)=q$ for every $t>0$; the same is true at $t=0$ by choice.
+The three-stage path in Theorem~\ref{thm:region} therefore works again.
+\end{proof}
+This covers a fixed labeling of model distributions whose label fibers are
+path-connected, followed by arbitrary selection between tied distributions.
+It does not cover a labeling that assigns different topology names to the
+\emph{same} distribution according to the input dataset.
+
+\begin{proposition}[Incidence deformation]\label{prop:incidence}
+Let $I_A=\{(p,q):q\in A\text{ is a finite global optimizer at }p\}$.
+The continuous map
+$H_t(p,q)=((1-t)p+tq,q)$ is a strong deformation retraction of $I_A$
+onto $\{(q,q):q\in A\}$. Thus the incidence space has the homotopy type of $A$.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:segment} proves that $H_t$ stays in $I_A$.
+It is the identity at zero, lands on the diagonal at one, and fixes the diagonal
+at all times. Its coordinate formula is continuous.
+\end{proof}
+This statement concerns the incidence space. We do not infer a deformation
+retraction of the data region, whose optimizer correspondence can be multivalued.
+
+\section{Tree models of arbitrary size}
+\begin{theorem}[Literal finite-generator application]\label{thm:generator}
+Let $E,G,O$ be finite sets, with $G\ne\varnothing$, and let
+$F:G^E\to O$ be any fixed observation map. For independent choice laws
+$\theta_e\in\Delta_{|G|-1}$, put
+\[
+P_\theta(o)=\sum_{a:F(a)=o}\prod_{e\in E}\theta_e(a_e). \tag{4}
+\]
+The map $\theta\mapsto P_\theta$ is continuous, normalized and nonnegative.
+Its image is path-connected. Its attained global-ML region against any larger
+candidate model is path-connected. The same holds for any path-connected
+continuous parameter restriction whose rows remain probability laws.
+\end{theorem}
+\begin{proof}
+The finite sum of finite products is continuous and nonnegative. Summing (4)
+over $o$ gives
+$\sum_a\prod_e\theta_e(a_e)=\prod_e\sum_g\theta_e(g)=1$.
+The product of simplices is path-connected by coordinatewise interpolation.
+Apply Theorem~\ref{thm:region}, or its continuous-image version for the restriction.
+\end{proof}
+
+A finite-state rooted Markov tree is a literal instance. Independently
+pre-sample the root state and, for each edge and each possible parent state,
+the child state returned on that input. Traverse the fixed tree from the root
+and record its leaf states; this defines $F$. The unused pre-sampled responses
+sum to one. The remaining factors are precisely the usual joint-state product,
+summed over ancestral states \cite{felsenstein}. Thus the theorem applies to
+every finite tree size, including unresolved topologies.
+
+For continuous-time models, fixed substitution generators and nonnegative
+finite branch lengths yield continuous transition matrices. Their branch
+parameter orthants are path-connected. Molecular-clock height inequalities
+also give convex domains. Continuous rate or mixture parameters can be included
+when their admissible domain is path-connected. These conclusions concern the
+chosen, attained model or stratum; arbitrary compactifications are not silently
+assumed to preserve path-connectedness. For identifiable proper topology
+strata, Theorem~\ref{thm:strict} additionally applies once exclusivity and the
+specified stratum's connectedness are checked. No general identifiability
+theorem for mixtures is claimed.
+
+\paragraph{What this settles and what remains.}
+Theorem~\ref{thm:region} gives a positive answer for the continuous attained-fit
+interpretation of Yang's question whenever the topology's distribution set is
+path-connected, a class covering the parameterizations above.
+Theorems~\ref{thm:strict} and \ref{thm:selector} give precise stronger versions
+with explicit extra hypotheses. We leave the catalogue status Partial because
+``each topology's partition'' does not fix the treatment of overlapping
+degenerate model strata, unattained limits, or model-dependent topology
+identifiability. Connectivity does not imply convexity, simple connectivity of
+the data region, an easy likelihood optimizer, or connectivity of a finite
+alignment grid. In fact, for the saturated model $M=\DeltaN$,
+$W_M(A)=A$ for every $A\subseteq\DeltaN$: self-uniqueness proves both inclusions.
+There can be no general theorem for arbitrary disconnected label cores.
+
+\section{Formal correspondence and verification status}
+The five Lean modules use literal real frequency vectors, finite sums,
+support predicates, and Mathlib's \texttt{IsPathConnected}. The actual
+logarithmic inequality is proved from Mathlib's scalar log bound; it is not a
+hypothesis. The interpolation, path concatenation, uniqueness, and finite
+generative law follow the proofs above.
+\begin{center}\small
+\begin{tabular}{@{}p{0.28\linewidth}p{0.64\linewidth}@{}}
+\toprule
+Paper result & Lean declarations (namespace \texttt{MLRegions})\\\midrule
+Lemma 2.1 & \texttt{self\_score\_max}, \texttt{self\_score\_strict}\\
+Theorem 2.2 & \texttt{optimal\_mix}, \texttt{optimal\_mix\_strict}\\
+Proposition 2.3 & \texttt{approximate\_gap}\\
+Theorem 3.1 & \texttt{region\_path\_connected}, \texttt{parameterized\_region\_path\_connected}\\
+Theorem 3.2 & \texttt{separated\_region\_path\_connected}\\
+Theorem 3.3 & \texttt{selected\_region\_path\_connected}\\
+Proposition 3.4 & \texttt{slide\_continuous}, \texttt{slide\_preserves\_incidence},
+\texttt{slide\_endpoints}, \texttt{slide\_fixes\_diagonal}\\
+Theorem 4.1 & \texttt{emitted\_probability}, \texttt{emitted\_continuous},
+\texttt{productDomain\_path\_connected}, \texttt{finite\_generator\_region},
+\texttt{restricted\_generator\_region}\\
+Saturated-model identity & \texttt{saturated\_region}\\\bottomrule
+\end{tabular}
+\end{center}
+The incidence proposition is represented by its four explicit deformation
+properties, not a separate abstract homotopy-equivalence object. The
+interpretation of the arbitrary observation map as a tree traversal, general
+compactness/attainment facts, and particular model identifiability facts are
+mathematical applications outside the formal core. They are not encoded as
+unstated assumptions in the core theorems. An independent exact checker uses
+rational finite generators and product likelihoods, including zero supports.
+The package supplies an independent Mathlib-only Challenge/Solution pair with
+19 targets, a strict comparator configuration and a reproducible submission
+archive. The Lean sources were reviewed without compilation; kernel checking,
+comparator execution and Palomar submission remain to be performed.
+
+\begin{thebibliography}{9}
+\bibitem{yang} Z. Yang. Complexity of the simplest phylogenetic estimation
+problem. \emph{Proceedings of the Royal Society B} 267 (2000), 109--116.
+\href{https://doi.org/10.1098/rspb.2000.0974}{doi:10.1098/rspb.2000.0974}.
+\bibitem{alexandr} Y. Alexandr and A. Heaton. Logarithmic Voronoi cells.
+\emph{Algebraic Statistics} 12 (2021), 75--95.
+\href{https://doi.org/10.2140/astat.2021.12.75}{doi:10.2140/astat.2021.12.75}.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA sequences:
+a maximum likelihood approach. \emph{Journal of Molecular Evolution} 17
+(1981), 368--376.
+\href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\end{thebibliography}
+\end{document}

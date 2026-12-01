@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Edge means and Gini corrections for continuous phylogenetic placement uncertainty},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{result}{Theorem}
+\newtheorem{lemma}[result]{Lemma}
+\newtheorem{proposition}[result]{Proposition}
+\newtheorem{corollary}[result]{Corollary}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\title{Edge means and Gini corrections for\ continuous phylogenetic placement uncertainty}
+\author{The-Anh Vu-Le\thanks{Draft prepared with OpenAI ChatGPT agents. All fifteen Solution targets passed the pinned Lean build and standard axiom audit.}}
+\date{29 November 2026}
+\begin{document}
+\lefthyphenmin=2
+\righthyphenmin=3
+\maketitle
+\begin{abstract}
+Phylogenetic edge probabilities discard uncertainty about attachment position within an edge. For arbitrary Borel probability laws on the bounded edges of a finite reference tree, we express the continuous expected distance between placements as the mean-point distance plus a sum of squared edge probabilities times within-edge Gini mean differences. The conditional means give a sharp interval for the missing correction, with point masses and endpoint mixtures attaining its two boundaries. A universal loss bound is one half of the largest occupied edge length; it applies to nonuniform, singular, and atomic laws. We also bound the displacement from arbitrary representatives, including likelihood modes. A rational-arithmetic prototype evaluates finite mixtures of atoms and nonuniform integer-Beta densities, followed by a linear tree pass. The compiled Lean project uses actual probability-measure integrals and an explicit affine-edge distance model. Obtaining model-based posterior laws and certifying their approximation remain separate tasks.
+\end{abstract}
+
+\section{Question and scope}
+The catalogue question \texttt{pplacer.1} originates in Matsen, Kodner and Armbrust~\cite{pplacer}. Their Equation~(1) already integrates attachment location and pendant length to compute marginal likelihoods of edges. The extension suggested after their Equation~(4) concerns the uncertainty statistic: preserve attachment-position spread inside expected distance between placement locations (EDPL), instead of putting all mass on one representative point of each edge.
+
+Expected pairwise dissimilarity has a long history~\cite{rao}. Evans and Matsen~\cite{evans} define spread placements in Section~1.2. Taking the second measure in their Equation~(6) to be a point mass at the root and using their cut-integral representation gives the generic continuous EDPL numerator $2\int m(u)(1-m(u))\,du$, where $m(u)$ is the posterior mass distal to the cut at $u$. Dividing by the total tree length gives the normalized statistic. The contribution here is its edge-wise mean-point correction and sharp certificates. The existing \texttt{pplacer.1-continuous-edpl} package evaluates uniform-segment mixtures and gives their exact midpoint correction. Here the laws within edges are arbitrary: no density, continuity, or finite-support condition is imposed.
+
+\paragraph{Formal model.}
+Let $E$ be a finite index set of oriented edges. For coefficients $c_{ef},a_{ef}\in\R$, define
+\[
+d_{ef}(x,y)=
+\begin{cases}
+|x-y|,&e=f,\\
+c_{ef}+a_{ef}x+a_{fe}y,&e\ne f.
+\end{cases}
+\]
+This is the exact input model of the Lean development; the identities below hold even for coefficient arrays that do not describe a metric. A geometric tree is an instance. For two different edges, the connecting path exits and enters through fixed endpoints, so distance is affine in their coordinates, with $a_{ef},a_{fe}\in\{-1,1\}$. The path length between those endpoints supplies the constant. For one edge, distance is absolute coordinate difference. Conversion from a graph representation to these coefficients is not formalized.
+
+Let $\mu_e$ be a Borel probability law on $\R$. When an edge length $L_e>0$ is specified, we require $\mu_e([0,L_e])=1$. Let $p_e\ge0$ and $\sum_ep_e=1$ for the probabilistic application. Define
+\begin{align*}
+m_e&=\int x\,d\mu_e(x), &
+g_e&=\int_{\R^2}|x-y|\,d(\mu_e\otimes\mu_e)(x,y),\\
+D&=\sum_{e,f}p_ep_f\int_{\R^2}d_{ef}(x,y)\,d(\mu_e\otimes\mu_f), &
+D_m&=\sum_{e,f}p_ep_fd_{ef}(m_e,m_f).
+\end{align*}
+The product measure encodes independent draws. Normalized EDPL is $D/S$, where $S>0$ is total reference-tree length. We work with the numerator; dividing any bound by $S$ gives its normalized version.
+
+\section{An arbitrary law on one edge}
+\begin{lemma}[Chord majorant]\label{lem:chord}
+For $x,y\in[0,L]$,
+\[
+L|x-y|\le L(x+y)-2xy.
+\]
+\end{lemma}
+\begin{proof}
+If $x\le y$, the difference between the right side and left side is $2x(L-y)\ge0$. If $y\le x$, it is $2y(L-x)\ge0$.
+\end{proof}
+
+\begin{result}[Mean and Gini bounds]\label{thm:gini}
+Let $L>0$ and let $\mu$ be any Borel probability measure with $\mu([0,L])=1$. Put $m=\int x\,d\mu$ and $g=\int|x-y|\,d(\mu\otimes\mu)$. Then
+\[
+0\le m\le L,\qquad 0\le g\le \frac{2m(L-m)}{L}.
+\]
+\end{result}
+\begin{proof}
+The coordinate is bounded almost everywhere and therefore integrable. Integrating $0\le x\le L$ proves the mean bound. On the product measure the two coordinates, their difference, its absolute value, and their product are integrable. Nonnegativity gives $g\ge0$. Integrate Lemma~\ref{lem:chord} and use the product-measure factorization
+$\int xy\,d(\mu\otimes\mu)=(\int x\,d\mu)^2=m^2$. Thus $Lg\le2Lm-2m^2$, and division by $L$ proves the claim. These integrability steps are supplied in the Lean proof, not assumed as the conclusion of an integration rule.
+\end{proof}
+
+\begin{proposition}[Sharp extremizers]\label{prop:sharp}
+For $L\ge0$ and $0\le q\le1$, the law
+$\nu_q=(1-q)\delta_0+q\delta_L$ is a probability measure supported on $[0,L]$, with
+\[
+\int x\,d\nu_q=qL,\qquad g(\nu_q)=2q(1-q)L.
+\]
+The point mass $\delta_m$ has mean $m$ and Gini difference zero. Consequently, for each $L>0$ and $m\in[0,L]$, the point mass and $\nu_{m/L}$ attain the lower and upper bounds of Theorem~\ref{thm:gini}, respectively, while preserving the prescribed mean.
+\end{proposition}
+\begin{proof}
+The weights are nonnegative and sum to one. Only draws from different endpoints contribute to Gini difference; their total probability is $2q(1-q)$ and their distance is $L$. The mean is $qL$. A double draw from one point always has distance zero. Substitute $q=m/L$ for the last assertion. The Lean proof defines these laws as sums of scaled Dirac measures and evaluates the literal integrals.
+\end{proof}
+
+\section{Compression on a tree}
+\begin{result}[Exact mean--Gini decomposition]\label{thm:compression}
+In the affine-edge model, let each $\mu_e$ be a probability measure with integrable coordinate. For arbitrary real weights $p_e$,
+\[
+\boxed{D=D_m+\sum_e p_e^2g_e.}
+\]
+In particular, the conclusion applies to arbitrary bounded edge laws.
+\end{result}
+\begin{proof}
+For distinct edges, linearity and independence give
+\[
+\int d_{ef}(x,y)\,d(\mu_e\otimes\mu_f)
+=c_{ef}+a_{ef}m_e+a_{fe}m_f=d_{ef}(m_e,m_f).
+\]
+For $e=f$, the full integral is $g_e$, whereas $d_{ee}(m_e,m_e)=0$. Sum these identities with weights $p_ep_f$. Only diagonal pairs contribute to the correction.
+\end{proof}
+
+\begin{corollary}[Sharp interval from means]\label{cor:interval}
+If $L_e>0$ and $\mu_e([0,L_e])=1$ for every $e$, then
+\[
+0\le D-D_m\le U:=\sum_e p_e^2\frac{2m_e(L_e-m_e)}{L_e}.
+\]
+The interval $[D_m,D_m+U]$ is sharp given the edge masses, means, lengths, and cross-edge coefficients: its endpoints are attainable by replacing every edge law by its point-mass or endpoint-mixture extremizer.
+\end{corollary}
+\begin{proof}
+Multiply Theorem~\ref{thm:gini} by $p_e^2$ and sum in Theorem~\ref{thm:compression}. Proposition~\ref{prop:sharp} preserves each mean while making each correction zero or maximal. The cross-edge terms are unchanged, proving simultaneous attainment.
+\end{proof}
+
+\begin{corollary}[Mesh-size certificate]\label{cor:mesh}
+Suppose additionally that $p_e\ge0$, $\sum_ep_e=1$, and $0<L_e\le h$. Then
+\[
+D-D_m\le h/2.
+\]
+\end{corollary}
+\begin{proof}
+Completing the square gives $2m_e(L_e-m_e)/L_e\le L_e/2\le h/2$. Moreover $0\le p_e\le1$, so $\sum_ep_e^2\le\sum_ep_e=1$. Apply Corollary~\ref{cor:interval}. The formal proof also treats an empty index type: the condition $\sum_ep_e=1$ excludes it.
+\end{proof}
+
+Half the mass at each endpoint of one length-$h$ edge has $D=h/2$ and $D_m=0$ by Proposition~\ref{prop:sharp}; hence the constant is sharp. Uniform mass on that edge has Gini difference $h/3$, as in the earlier uniform-segment package. The bound $h/2$ addresses a larger class of laws; it is not an improvement of the numerical constant for uniform laws.
+
+\section{Means versus likelihood representatives}
+For representatives $r_e$, put $D_r=\sum_{e,f}p_ep_fd_{ef}(r_e,r_f)$. A representative need not equal the conditional mean; in particular, a likelihood mode generally does not.
+
+\begin{result}[Representative displacement]\label{thm:representative}
+If $p_e\ge0$, $\sum_ep_e=1$, and $|a_{ef}|\le1$ for $e\ne f$, then
+\[
+|D_m-D_r|\le 2\sum_ep_e|m_e-r_e|.
+\]
+This algebraic statement does not require integrability or a support assumption on the measures defining $m_e$; in its probabilistic application those assumptions hold as above.
+\end{result}
+\begin{proof}
+For distinct edges,
+\[
+|d_{ef}(m_e,m_f)-d_{ef}(r_e,r_f)|
+\le |m_e-r_e|+|m_f-r_f|.
+\]
+For equal edges both self-distances vanish, and the same inequality holds. The triangle inequality for finite sums, nonnegative weights, and $\sum_ep_e=1$ imply
+\begin{align*}
+|D_m-D_r|
+&\le\sum_{e,f}p_ep_f\bigl(|m_e-r_e|+|m_f-r_f|\bigr)\\
+&=2\sum_ep_e|m_e-r_e|.
+\end{align*}
+\end{proof}
+
+Thus $D_m$ is a lower bound for continuous EDPL in the stated model, but the current pplacer point statistic need not be that lower bound. The displacement certificate is the extra term needed when comparing to its mode representatives. Edge probabilities and mode coordinates alone do not determine the conditional means or Gini terms.
+
+\section{Evaluation and reproducible checks}
+The formal results require three scalars per edge: posterior mass $p_e$, mean $m_e$, and Gini difference $g_e$. A tree algorithm can use the raw first moment $M_e=p_em_e$ and raw Gini term $G_e=p_e^2g_e$ to handle zero-mass edges without division.
+
+The supplied Python prototype accepts finite mixtures of atoms and scaled Beta densities with positive integer shape parameters. On $[u,v]$, its component density with mass $w$ is
+\[
+\rho(x)=\frac{w(x-u)^{a-1}(v-x)^{b-1}}
+{(v-u)^{a+b-1}B(a,b)},\quad a,b\in\{1,2,\ldots\}.
+\]
+This family includes uniform and nonuniform polynomial densities. Its nonnegativity follows from the component representation; the implementation does not infer nonnegativity from sampled values of an arbitrary polynomial. A sweep through atom locations and density breakpoints maintains cumulative mass and first moment. Polynomial integration computes the raw Gini term exactly. The mathematical correctness of this preprocessing implementation is tested but is outside the Lean scope.
+
+After summaries are available, a postorder traversal evaluates $D_m$. If $b_e$ is the posterior mass strictly beyond the distal endpoint of an edge whose own component mass is $p_e$, the contribution of that edge after mean replacement is
+\[
+2\left[m_e(b_e+p_e)(1-b_e-p_e)+(L_e-m_e)b_e(1-b_e)\right].
+\]
+This is the usual tree-cut calculation: mass on the distal side changes when the cut crosses the mean point. The traversal accumulates descendant masses and adds the Gini corrections. It uses a linear number of arithmetic operations in $|E|$ after preprocessing. Rational bit complexity and density preprocessing costs are additional. This algorithm and the graph-to-coordinate interpretation are not Lean-extracted or formally verified.
+
+The checks use exact rational arithmetic in 247 cases: 160 arbitrary-tree atomic instances compared against explicit pairwise path distances, 16 analytic nonuniform Beta examples, 60 mixed density-and-atom cases compared with an independent CDF integral, and 11 endpoint extremizers. They cover zero occupied mass, repeated locations, edge endpoints, overlapping densities, and both sharp certificate endpoints. For density $2x$ on a unit edge, the prototype obtains $m=2/3$, $g=4/15$, and the sharp upper certificate from its mean alone is $4/9$.
+
+\section{Formal status and remaining tasks}
+All numbered results above have corresponding Lean proof bodies, without \texttt{sorry}, \texttt{admit}, or custom axioms in the proof library or Solution. The separate Challenge intentionally contains theorem placeholders. Literal Challenge/Solution signatures and shared definitions have been checked. All fifteen Solution targets passed the pinned build, axiom audit and Lean and NanoDa Comparator. The bundled audit checked 66 library and Solution declarations. Both independent kernels accepted the solution.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.65\linewidth}}
+\toprule
+Paper & Lean declarations in \texttt{EdgeSpread} \\
+\midrule
+Lemma~1 & \texttt{chord\_bound} \\
+Theorem~2 & \texttt{mean\_mem\_interval}, \texttt{gini\_nonnegative}, \texttt{gini\_upper} \\
+Proposition~3 & \texttt{endpointLaw\_probability}, \texttt{endpointLaw\_support}, \texttt{endpoint\_exact}, \texttt{dirac\_exact}, \texttt{upper\_attainment} \\
+Theorem~4 & \texttt{spread\_decomposition} \\
+Corollary~5 & \texttt{spread\_bounds}, \texttt{mean\_replacement\_attains}, \texttt{endpoint\_replacement\_attains} \\
+Corollary~6 & \texttt{spread\_mesh\_bound} \\
+Theorem~7 & \texttt{representative\_error} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The project pins Lean and Mathlib at \texttt{v4.37.0-rc1}; its Palomar directory contains independent definitions, matching statements, a solution, comparator configuration, metadata, and an enforcing axiom audit. The broader scientific tasks remain to derive or estimate edge laws from likelihood calculations, certify approximation of those laws, integrate summaries into placement software, and measure computational cost and uncertainty calibration. No empirical accuracy improvement or literature priority for the elementary probability inequalities is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{pplacer}
+F. A. Matsen, R. B. Kodner and E. V. Armbrust.
+\emph{pplacer: linear time maximum-likelihood and Bayesian phylogenetic placement of sequences onto a fixed reference tree}.
+BMC Bioinformatics 11 (2010), 538.
+\href{https://doi.org/10.1186/1471-2105-11-538}{doi:10.1186/1471-2105-11-538}.
+\bibitem{evans}
+S. N. Evans and F. A. Matsen.
+\emph{The phylogenetic Kantorovich--Rubinstein metric for environmental sequence samples}.
+Journal of the Royal Statistical Society, Series B 74 (2012), 569--592.
+\href{https://doi.org/10.1111/j.1467-9868.2011.01018.x}{doi:10.1111/j.1467-9868.2011.01018.x}.
+\bibitem{rao}
+C. R. Rao.
+\emph{Diversity and dissimilarity coefficients: a unified approach}.
+Theoretical Population Biology 21 (1982), 24--43.
+\href{https://doi.org/10.1016/0040-5809(82)90004-1}{doi:10.1016/0040-5809(82)90004-1}.
+\end{thebibliography}
+\end{document}

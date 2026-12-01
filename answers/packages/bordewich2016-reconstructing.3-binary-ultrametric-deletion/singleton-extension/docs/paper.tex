@@ -1,0 +1,126 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Exact singleton tree-child distances: forbidden triples and taxon deletion}
+\author{The-Anh Vu-Le}
+\date{November 30, 2026 --- Claimed result with checked finite Lean proofs}
+\begin{document}\maketitle
+\begin{abstract}
+For the positive-tree-arc binary ultrametric tree-child network model,
+exact singleton sets of all simple up-down distances are realizable if
+and only if every distinct triple has one shorter distance and two equal
+larger ones. This gives an exact forbidden-triple hitting-set formulation,
+an $O(3^k n^3)$ parameterized deletion algorithm, and a 3-approximation.
+These algorithmic ideas are classical for ultrametric outliers; the
+new emphasis is the exact original network model and positive binary
+support-tree bridge.
+\end{abstract}
+\section{The source model}
+Bordewich and Tokac (2016) define rooted binary tree-child networks
+with nonnegative arc lengths, strictly positive tree arcs, and all
+root-to-leaf paths of equal weight. Each prescribed distance set must
+equal the entire set of simple up-down path lengths between a pair;
+one selected path is insufficient. We assume strictly positive symmetric
+singleton off-diagonal distances with zero diagonal.
+\begin{lemma}
+Choosing one incoming edge at every reticulation and suppressing unary
+vertices produces an equidistant rooted binary tree on precisely the
+original taxa, with all edges strictly positive. Its pair distances
+belong to the corresponding network distance sets.
+\end{lemma}
+\begin{proof}
+The selected arcs form a rooted arborescence by acyclicity and the
+unique-parent property. Every internal vertex retains an indegree-one
+tree child, so it cannot become an extra terminal vertex. Every
+branching vertex has at most two selected children. Each compressed
+edge from a branching vertex either begins with a positive tree arc,
+or begins with an arc to a reticulation, whose only child is a tree
+vertex or leaf and whose next arc is therefore positive.
+Nonnegative remaining arc lengths make every compressed edge positive.
+Deleting a unary root stem subtracts the same length from every
+root-to-leaf path. The unique selected-tree path between a pair is
+a simple up-down path already present in the network.
+\end{proof}
+\section{Characterization by strict triples}
+Call a three-taxon set good if its distances, sorted, have the form
+$s,t,t$ with $s<t$. Equilateral triples are forbidden.
+\begin{lemma}
+A finite strictly positive symmetric distance matrix is realizable
+by a positive-edge rooted binary ultrametric tree if and only if
+every triple is good.
+\end{lemma}
+\begin{proof}
+For necessity, two of three leaves lie below one child of their
+three-leaf least common ancestor. Their pairwise LCA is deeper by a
+positive edge, giving a strictly shorter distance than the two equal
+cross distances. Conversely, let $M$ be the largest pair distance
+and define $a\sim b$ when $a=b$ or $d(a,b)<M$. Good triples imply
+the weak ultrametric inequality, so this is an equivalence relation.
+A maximum-distance pair forces at least two classes; three classes
+would give an equilateral triple, so there are exactly two. Recursively
+construct both subtrees and join their roots beneath a new root
+of height $M/2$ above the leaves. Each child has height strictly
+below $M/2$, making all edges positive. Cross distances equal $M$,
+within-class distances agree by induction. There are at most $n-1$
+joins, each needing $O(n^2)$ comparisons.
+\end{proof}
+\begin{theorem}
+Exact realization of singleton distances by the original binary
+ultrametric tree-child class is equivalent to realization by a
+positive rooted binary ultrametric tree and to the condition that
+every triple is good.
+\end{theorem}
+\begin{proof}
+The support-tree lemma turns any exact singleton realization into
+a positive binary tree with the same pair distances. Every such tree
+is itself an admissible tree-child network, with just one up-down
+path per pair. Apply the preceding lemma.
+\end{proof}
+\section{Hitting-set identity and algorithms}
+Define the hypergraph $\mathcal{H}(d)$ to contain exactly the
+forbidden triples.
+\begin{theorem}
+For every deletion set $K$, the remainder $X\setminus K$ is exactly
+realizable if and only if $K$ intersects every hyperedge in
+$\mathcal{H}(d)$. Hence the minimum number of deleted taxa equals
+the minimum three-element hitting-set size of $\mathcal{H}(d)$.
+\end{theorem}
+\begin{proof}
+No forbidden triple is fully retained exactly when every forbidden
+triple meets $K$. The previous theorem makes this criterion
+both necessary and sufficient for positive binary realization.
+\end{proof}
+\begin{theorem}
+The singleton taxon-deletion problem has an
+$O(3^k n^3)$ exact parameterized reconstruction algorithm and a
+polynomial-time 3-approximation for minimum deletions.
+\end{theorem}
+\begin{proof}
+For exact search, find a forbidden triple and branch on deleting
+each of its three labels. Any feasible deletion must select one,
+giving soundness and completeness. Depth is at most $k$ and a
+triple scan costs $O(n^3)$. Construct the tree when no obstruction
+remains. For approximation, greedily select pairwise-disjoint
+forbidden triples and remove all their labels. If $m$ triples
+are selected, any solution deletes at least $m$ taxa, while
+this algorithm deletes $3m$. If fewer than two labels remain,
+retain any original positive pair instead, which only decreases
+the deletion cost; a single label is allowed by the source model.
+\end{proof}
+\section{Prior art and verification boundary}
+The generic ultrametric outlier 3-approximation and triple hitting
+are known from Sidiropoulos, Dingkang Wang and Yusu Wang,
+\emph{Metric embeddings with outliers}, SODA 2017,
+\url{https://doi.org/10.1137/1.9781611974782.43}.
+The exact network model is from Bordewich--Tokac (2016),
+\url{https://doi.org/10.1016/j.dam.2016.05.011}.
+Tree-child support-tree theory is discussed by Francis--Moulton
+(2018), \url{https://doi.org/10.1016/j.jtbi.2018.03.011},
+and Pons--Semple--Steel (2019),
+\url{https://doi.org/10.1007/s00285-018-1296-9}.
+The multivalued problem remains open. All three finite hitting-set and
+packing targets passed the Lean build and local axiom audit.
+\end{document}

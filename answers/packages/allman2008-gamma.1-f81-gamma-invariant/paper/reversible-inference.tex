@@ -1,0 +1,27 @@
+\section{Inference from a reversible DNA alignment}\label{gtrfit}
+The identifiability proof distinguishes exact eigenvalue ties and exact distance ties. Sampling noise can break either equality. An estimator can avoid classifying these ties by fitting (\ref{spectraltensor}) directly to all 256 labeled quartet counts. A change of orthonormal basis within a degenerate eigenspace leaves the pattern probabilities invariant.
+
+For each of the three splits, parameterize the off-diagonal generator entries by $Q_{xy}=s_{xy}\pi_y$ with symmetric exchangeabilities $s_{xy}$, then normalize the mean rate. Contract the variable-site tensor against the four dual basis matrices $(\pi_x u_i(x))_{xi}$ and mix the result with the constant-pattern law of mass $p$. This evaluates the gamma integral analytically, with no rate categories. The companion program maximizes the resulting multinomial log likelihood numerically over frequencies, relative exchangeabilities, $p,\alpha$ and five edge lengths. It fits each split from multiple starting points and reports each objective value, convergence status and active search bounds. Model restrictions are imposed before optimization. For example, HKY85 ties the two transition exchangeabilities, TN93 lets them differ, and T92 additionally constrains frequencies using GC content. The search bounds and local optimizer affect the reported numerical fits.
+
+\begin{proposition}[A finite-alignment confidence set and compact-domain consistency]
+Let $n_x$ be the counts of the 256 labeled patterns in $N$ independent quartet columns and $\ell(\theta)=\sum_x n_x\log P_\theta(x)$. For $0<\delta<1$ set
+\[
+ c_\delta=\log\delta+\log\frac{\Gamma(128)}{\Gamma(N+128)}
+   +\sum_x\log\frac{\Gamma(n_x+1/2)}{\Gamma(1/2)}.
+\]
+The set of all model parameters on all splits with $\ell(\theta)\ge c_\delta$ contains the generating parameter with probability at least $1-\delta$. On any compact parameter domain in the model that contains the truth, fits whose per-site log likelihood approaches the global maximum to $o(1)$ converge almost surely to the true parameter, identifying equivalent representations of a contracted star.
+\end{proposition}
+\begin{proof}
+The integrated likelihood $m$ of an ordered alignment under a Dirichlet$(1/2,\ldots,1/2)$ prior on the unrestricted pattern simplex satisfies $\log m=c_\delta-\log\delta$. Since $m$ is a probability law, the likelihood ratio $m/P_\theta(\text{alignment})$ has expectation at most one under each $\theta$. Markov's inequality gives the first conclusion. Membership of a parameter is checked with one likelihood evaluation. Exclusion of an entire split would require an upper bound on its global likelihood. For consistency, every pattern has positive probability by irreducibility, positive pendant lengths and $p<1$. On the compact domain continuity bounds these probabilities away from zero. The empirical per-site log likelihood converges uniformly by the strong law on finitely many pattern frequencies. The population gap is a Kullback--Leibler divergence and vanishes only at the identified parameter by Theorem~\ref{allgtr}. Compactness gives a strictly positive gap off every neighborhood of that parameter.
+\end{proof}
+
+\paragraph{Short alignments.}
+An independent implementation combined matrix-exponential pruning with 64-node generalized Gauss--Laguerre quadrature. Across 24 named model specifications the maximum absolute difference in a pattern cell was $1.54\times10^{-15}$ or less on the supplied fixtures. Separate fixtures exercise both branches of Lemma~\ref{sep}. For two illustrative GTR alignments, we used $\pi=(.30,.20,.18,.32)$, exchangeabilities $(1,2.5,.8,1.2,3,.7)$ in AC, AG, AT, CG, CT, GT order, $p=.2$, $\alpha=1.3$, and lengths $(.08,.15,.11,.18,.14)$ on $AB\mid CD$. Counts were drawn independently from the exact quartet law using the reproducible seed in the repository.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule Sites & Best split & Log-likelihood lead & $\widehat p$ & $\widehat\alpha$\\\midrule
+500 & $AB\mid CD$ & 31.95 & 0.00 & 0.71\\
+1,000 & $AB\mid CD$ & 48.05 & 0.00 & 0.82\\\bottomrule
+\end{tabular}
+\end{center}
+The lead is over the second-best numerical split. Both winning fits reached the zero-invariant boundary despite positive generating mass. These two examples illustrate how topology can be resolved while the rate law is poorly estimated. An accuracy comparison with other estimators would require replicated simulations.

@@ -1,0 +1,211 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: 'Complementing rooted triplets: hardness of maximum duplication and RF supertrees'
+  description: 'Exact complementary-triplet reductions on actual recursive binary species trees: duplication
+    score m+C and RF score 2(m+C), actual LCA reconciliation bridge, taxon and shape preservation, threshold
+    equivalence and L-reduction arithmetic. Lean proof drafts are written and manually reviewed but have
+    not been compiled. Published MaxRTC hardness supplies the external complexity source.'
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.CC
+  - q-bio.PE
+  msc2020:
+  - 68Q17
+  - 92D15
+sources:
+- title: 'Complementing rooted triplets: hardness of maximum duplication and RF supertrees'
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/hardness-round2-20261129/chang2013.1-maximization-hardness
+  relationship: other
+  note: Accompanying draft manuscript docs/paper.tex. All Lean proofs are uncompiled drafts; the complexity
+    corollaries use external published source theorems.
+- title: Exact solutions for species tree inference from discordant gene trees
+  authors:
+  - Wen-Chieh Chang
+  - Paweł Górecki
+  - Oliver Eulenstein
+  id: doi:10.1142/S0219720013420055
+  type: article
+  location: Journal of Bioinformatics and Computational Biology 11(5), 1342005 (2013)
+  relationship: background
+  note: Question chang2013.1. Indexed abstract and catalogue question consulted; full publisher PDF unavailable.
+    This work treats incomplete input gene trees with standard Dup and rooted RF conventions.
+  author_endorsement: not-contacted
+- title: Worst-case optimal approximation algorithms for maximizing triplet consistency within phylogenetic
+    networks
+  authors:
+  - Jaroslaw Byrka
+  - Pawel Gawrychowski
+  - Katharina T. Huber
+  - Steven Kelk
+  id: doi:10.1016/j.jda.2009.01.004
+  type: article
+  location: https://arxiv.org/abs/0710.3258
+  relationship: background
+  note: Observation 1 and appendix supply MaxRTC APX-hardness with a common taxon and fixed caterpillar
+    shape; not re-formalized here.
+  author_endorsement: not-contacted
+- title: New results on optimizing rooted triplets consistency
+  authors:
+  - Jaroslaw Byrka
+  - Sylvain Guillemot
+  - Jesper Jansson
+  id: doi:10.1016/j.dam.2010.03.004
+  type: article
+  location: https://dflund.se/~jj/Publications/MaxRTC6_DAM_2010.pdf
+  relationship: background
+  note: Theorem 5 supplies minimally dense MaxRTC NP-hardness, a separate source promise from sparse APX-hardness.
+  author_endorsement: not-contacted
+- title: Robinson-Foulds supertrees
+  authors:
+  - Mukul S. Bansal
+  - J. Gordon Burleigh
+  - Oliver Eulenstein
+  - David Fernández-Baca
+  id: doi:10.1186/1748-7188-5-18
+  type: article
+  location: https://pmc.ncbi.nlm.nih.gov/articles/PMC2846952/
+  relationship: background
+  note: Standard incomplete-taxon rooted RF definition.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Exact tree-score, decision, and approximation reductions. Published MaxRTC
+    hardness and polynomial certificate complexity supply the complexity corollaries.
+    The pinned Lean build and transitive axiom audit passed. Comparator accepted
+    all 24 targets using Lean and NanoDa. The standalone Challenge retains
+    intentional theorem placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research agent selected the question, derived and manually reviewed the proof,
+      wrote Lean drafts and paper, and independently checked actual node reconciliations and tree pruning.
+      Root agent reviewed and integrated.
+    prompting_notes: Develop high-impact theoretical hardness results; supply paper and matching Lean
+      draft; compilation not needed.
+  notes: No human mathematical review, kernel check, or external Palomar submission is claimed. Standard
+    axioms are permitted by config but actual dependencies have not been audited.
+fidelity:
+  divergences: Actual trees and LCA mappings are formalized. Three-leaf restriction is represented by
+    its LCA-determined resolution and literal five-cluster tree, not a separate generic pruning function.
+    Complexity-class corollaries rely on cited published MaxRTC results and prose polynomial-time reasoning;
+    exact witness equivalences and approximation arithmetic are formalized. All proof sources remain uncompiled.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex research agent; root-agent integration review
+  notes: "Pinned Lean build, axiom audit, and both Comparator kernels passed for all 24 targets."
+alignment:
+  namespace: TripletMaxChallenge
+  statements:
+  - source: Lemma 2.1
+    lean: TripletMaxChallenge.lca_nontrivial_ne_leaf
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Lemma 2.2: LCA trichotomy'
+    lean: TripletMaxChallenge.lca_trichotomy
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Proposition 2.3: duplication'
+    lean: TripletMaxChallenge.dup_eq_mismatch
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Proposition 2.3: literal cluster computation'
+    lean: TripletMaxChallenge.tinyRF_eq
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Proposition 2.3: RF'
+    lean: TripletMaxChallenge.rf_eq_twice_dup
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: output size'
+    lean: TripletMaxChallenge.complement_length
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: taxon union'
+    lean: TripletMaxChallenge.complement_usedTaxa
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: taxon promises'
+    lean: TripletMaxChallenge.complement_taxa_predicate
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: common taxon'
+    lean: TripletMaxChallenge.common_taxon_preserved
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: duplication score'
+    lean: TripletMaxChallenge.complement_dup_score
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: RF score'
+    lean: TripletMaxChallenge.complement_rf_score
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: duplication decision reduction'
+    lean: TripletMaxChallenge.dup_decision_reduction
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: RF decision reduction'
+    lean: TripletMaxChallenge.rf_decision_reduction
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: restricted duplication reduction'
+    lean: TripletMaxChallenge.restricted_dup_decision_reduction
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: restricted RF reduction'
+    lean: TripletMaxChallenge.restricted_rf_decision_reduction
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: optimizer equivalence'
+    lean: TripletMaxChallenge.dup_order_iff
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Proposition 4.1: exact optimum gap'
+    lean: TripletMaxChallenge.exact_dup_gap
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.1: triple multiplicity'
+    lean: TripletMaxChallenge.complement_block_count
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.2: combined score'
+    lean: TripletMaxChallenge.combined_score
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Theorem 3.2: combined optimizers'
+    lean: TripletMaxChallenge.combined_order_iff
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Proposition 4.1: general L bounds'
+    lean: TripletMaxChallenge.l_reduction_bounds_general
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Proposition 4.1: general approximation bound'
+    lean: TripletMaxChallenge.approximation_transfer_general
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Proposition 4.1: one-third L bounds'
+    lean: TripletMaxChallenge.l_reduction_bounds
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+  - source: 'Proposition 4.1: one-third approximation bound'
+    lean: TripletMaxChallenge.approximation_transfer
+    module: TripletMax.Solution
+    status: Lean and NanoDa checked
+acknowledgements: Lean 4 and Mathlib; cited source authors.

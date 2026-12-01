@@ -1,0 +1,454 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\K}{K}
+\title{The exact reach of homogeneous binary edge subdivision}
+\author{The-Anh Vu-Le\thanks{AI-assisted research draft. OpenAI Codex agents developed the
+argument, Lean proof draft, computations, and manuscript; a separate agent reviewed the mathematics
+and source. No human peer review or Lean kernel verification is claimed.}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Eriksson proposed approximating general Markov tree models by subdividing the
+edges of a homogeneous model. We give an exact answer for binary stochastic
+transition matrices when subdivision vertices are marginalized. A family is a
+uniform limit of positive integer powers of one stochastic matrix exactly when
+it has a common stationary parameter and belongs to one of three classes:
+nonnegative determinants; arbitrary determinants with the symmetric stationary
+law; or powers, together with zero, of one admissible negative eigenvalue.
+The criterion holds for arbitrary indexed families and has explicit geometric
+and parity-grid approximation constructions. On every finite rooted tree,
+the total-variation error is at most the sum of the edge row errors. The same
+criterion is necessary for approximation of the fully observed joint law when
+all parent-state probabilities are positive. A positive, commuting pair already
+gives a three-vertex tree that cannot be approximated. The accompanying Lean
+sources express the matrices, hidden path sums, joint laws, and complete proof;
+they have been source-reviewed and remain uncompiled.
+\end{abstract}
+
+\section{The subdivision question}
+Eriksson's homogeneous binary model assigns the same transition matrix to every
+edge of a rooted tree. His introduction suggests approximation of the general
+model ``in some sense'', perhaps by subdividing edges
+\cite[Section 1]{eriksson}. Here we make the stochastic interpretation precise:
+one binary row-stochastic matrix $A$ is used on every new edge; an original edge
+$e$ is replaced by a path of $m_e\geq1$ edges; the new vertices are hidden and
+summed out. The effective transition matrix on $e$ is then $A^{m_e}$.
+
+This interpretation is an explicit scope choice. Eriksson relaxes row sums
+in his algebraic invariant calculations. We do not identify arbitrary real
+edge weights followed by global normalization with stochastic transition
+matrices. Nor do we assert a necessary criterion on leaf distributions when
+original branching vertices are hidden.
+
+For $p,t\in\R$, define
+\begin{equation}\label{eq:K}
+\K_p(t)=\begin{pmatrix}
+1-p+pt & p(1-t)\\
+(1-p)(1-t) & p+(1-p)t
+\end{pmatrix}.
+\end{equation}
+Call $(p,t)$ \emph{admissible} if
+\begin{equation}\label{eq:adm}
+0\leq p\leq1,\quad -1\leq t\leq1,\quad
+p(1-t)\leq1,\quad(1-p)(1-t)\leq1.
+\end{equation}
+These conditions ensure that $\K_p(t)$ is stochastic. Write
+$d(A,B)=\max_{i,j}|A_{ij}-B_{ij}|$ for the entry distance.
+
+\begin{theorem}\label{thm:main}
+Let $E$ be any index set and let $(M_e)_{e\in E}$ be binary stochastic
+matrices. The following are equivalent.
+\begin{enumerate}
+\item For every $\varepsilon>0$ there are a binary stochastic matrix $A$ and
+positive integers $(m_e)_{e\in E}$ such that
+$d(A^{m_e},M_e)<\varepsilon$ for every $e$.
+\item There are $p\in[0,1]$ and real numbers $t_e$ such that
+$M_e=\K_p(t_e)$ for every $e$, and at least one of the following holds:
+\begin{enumerate}
+\item[(a)] $0\leq t_e\leq1$ for every $e$;
+\item[(b)] $p=1/2$ and $-1\leq t_e\leq1$ for every $e$;
+\item[(c)] there is one admissible $\lambda\in(-1,0)$ such that, for every
+$e$, either $t_e=0$ or $t_e=\lambda^{m}$ for some positive integer $m$.
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+For finite $E$, condition~1 is exactly membership in the Euclidean closure of
+the common-power families. For arbitrary $E$ it is uniform approximation in
+the displayed coordinate distance. The same base is required for the entire
+family at each precision; it may change as the precision improves.
+
+The positive-determinant single-matrix embedding problem is classical:
+Kendall's theorem says that a binary stochastic matrix is continuously
+embeddable exactly when its determinant is positive; see
+Baake and Sumner~\cite[Theorem 2.4]{baake}. That result explains the positive
+semigroup ingredient. Our target is the simultaneous discrete-power closure,
+including zero determinants, asymmetric negative eigenvalues, and the
+symmetric parity boundary.
+
+\section{Kernels, grids, and limits}
+\begin{lemma}\label{lem:kernels}
+Every binary stochastic matrix has the form $\K_p(t)$ for an admissible
+$(p,t)$, with $t$ its determinant. Moreover,
+\[
+\K_p(s)\K_p(t)=\K_p(st),\qquad \K_p(t)^m=\K_p(t^m).
+\]
+For a stochastic matrix $M$, the law $(1-p,p)$ is stationary exactly when
+$M=\K_p(\det M)$. If $(p,-1)$ is admissible, then $p=1/2$.
+\end{lemma}
+\begin{proof}
+Write $M=\left(\begin{smallmatrix}1-a&a\\b&1-b\end{smallmatrix}\right)$,
+with $a,b\in[0,1]$. If $a+b>0$, put $p=a/(a+b)$ and $t=1-a-b$.
+Direct substitution gives the representation and the admissibility
+inequalities. If $a+b=0$, then $M=I=\K_p(1)$ for any $p\in[0,1]$.
+Multiplication of the two displayed matrices proves the product identity;
+induction gives the power identity. Stationarity reduces to
+$(1-p)a=pb$, which is equivalent to $a=p(a+b)$ and
+$b=(1-p)(a+b)$. Finally, admissibility at $t=-1$ gives
+$2p\leq1$ and $2(1-p)\leq1$.
+\end{proof}
+
+\begin{lemma}\label{lem:grids}
+Let $0<r<1$.
+\begin{enumerate}
+\item If $t\in[0,1]$ and $\varepsilon>1-r$, there is a positive integer $m$
+with $|r^m-t|<\varepsilon$.
+\item If $t\in[-1,1]$ and $\varepsilon>3(1-r)$, there is a positive integer
+$m$ with $|(-r)^m-t|<\varepsilon$.
+\item If $|\lambda|<1$, its positive powers have absolute value smaller than
+any prescribed positive number.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For $t>0$, take the least $m\geq0$ with $r^m<t$. Since $t\leq1$, $m\geq1$.
+Minimality gives $r^{m-1}\geq t$, and therefore
+\[
+0<t-r^m\leq r^{m-1}(1-r)\leq1-r.
+\]
+For $t=0$, use convergence of $r^m$ to zero. This also proves the third
+assertion after replacing $r$ by $|\lambda|$; zero itself causes no difficulty.
+
+For the second assertion, apply the first to the base $r^2$ and the target
+$|t|$, with tolerance $\varepsilon-(1-r)$. This tolerance exceeds
+$1-r^2$, since $1-r^2\leq2(1-r)$. The resulting even exponent $2n$ works
+when $t\geq0$. When $t<0$, use the odd exponent $2n+1$. Changing from
+$r^{2n}$ to $r^{2n+1}$ costs at most $1-r$, and the odd power of $-r$
+has the required sign.
+\end{proof}
+
+\begin{lemma}\label{lem:limits}
+Suppose $u_n\to\lambda$, $m_n\geq1$, and $u_n^{m_n}\to t$.
+If $|\lambda|<1$ and $t\ne0$, then $t=\lambda^m$ for some positive integer
+$m$. If $t<0$, then $\lambda<0$.
+\end{lemma}
+\begin{proof}
+Choose $c$ with $|\lambda|<c<1$. Eventually $|u_n|<c$ and
+$|u_n^{m_n}|>|t|/2$. Choose $N$ with $c^N<|t|/2$. These inequalities
+force $m_n<N$. Some positive exponent therefore occurs infinitely often;
+on that subsequence, continuity gives $t=\lambda^m$.
+
+If $t<0$ and $\lambda>0$, then $u_n$ and all its positive integer powers
+are eventually nonnegative, a contradiction. If $\lambda=0$, the first
+part gives $t=0^m=0$, again a contradiction.
+\end{proof}
+
+\section{Proof of the exact criterion}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First suppose the approximation exists. Choose approximants at accuracy
+$1/(n+1)$, writing the bases as $A_n=\K_{p_n}(\lambda_n)$ by
+Lemma~\ref{lem:kernels}. The pairs $(p_n,\lambda_n)$ lie in the compact
+rectangle $[0,1]\times[-1,1]$. Pass to one subsequence on which they converge
+to $(p,\lambda)$. All admissibility inequalities are closed, so $(p,\lambda)$
+is admissible.
+
+For each fixed $e$, determinant continuity and the power identity give
+\[
+\lambda_n^{m_{e,n}}\longrightarrow t_e:=\det M_e.
+\]
+Passing to the limit in the two off-diagonal entries gives
+$M_e=\K_p(t_e)$. The same subsequence works for every $e$ because it was
+chosen using only the shared base parameters. No compactness or diagonal
+argument over the index set is needed.
+
+If all $t_e$ are nonnegative, case~(a) holds. Otherwise choose an edge index
+with $t_e<0$. Lemma~\ref{lem:limits} gives $\lambda<0$. If $\lambda=-1$,
+admissibility forces $p=1/2$, giving case~(b). If $-1<\lambda<0$, apply
+the first part of Lemma~\ref{lem:limits} separately to every nonzero $t_e$.
+It gives exactly case~(c). The constant-exponent subsequences may differ
+between indices; the limiting base $\lambda$ is already fixed.
+
+Conversely, suppose a listed representation is given. For case~(a), choose
+\[
+\delta=\min\{\varepsilon/4,1/4\},\qquad r=1-\delta,
+\]
+and take the common stochastic base $A=\K_p(r)$. Lemma~\ref{lem:grids}
+chooses a positive exponent separately for each target $t_e$.
+For fixed $p\in[0,1]$,
+\begin{equation}\label{eq:entrybound}
+d(\K_p(s),\K_p(t))\leq |s-t|,
+\end{equation}
+so the resulting matrix errors are smaller than $\varepsilon$.
+
+For case~(b), choose
+$\delta=\min\{\varepsilon/8,1/4\}$, $r=1-\delta$, and
+$A=\K_{1/2}(-r)$. This base is stochastic. The parity construction in
+Lemma~\ref{lem:grids} and \eqref{eq:entrybound} give the desired exponents.
+For case~(c), use the fixed base $A=\K_p(\lambda)$. Retain the exact
+exponents of nonzero targets and choose sufficiently large positive
+exponents for the zero targets. These constructions have uniform error
+and therefore apply even when $E$ is infinite.
+\end{proof}
+
+For finite input families these proofs give direct subdivision constructions.
+In the positive case, successive powers of $r$ locate each target. In the
+symmetric case, even and odd powers locate the two sign classes. In the
+discrete case, an exact-power representation supplies the nonzero lengths,
+and geometric decay supplies the lengths for zero targets. We do not claim
+a polynomial-time recognition algorithm for arbitrary real input matrices.
+
+\section{Consequences and a strict obstruction}
+\begin{corollary}\label{cor:positive}
+For a family of binary stochastic matrices whose determinants are all
+nonnegative, simultaneous homogeneous subdivision approximation is possible
+if and only if the matrices have a common stationary probability law.
+\end{corollary}
+\begin{proof}
+Every approximable family has the common representation obtained above,
+and hence the stationary law $(1-p,p)$. Conversely, a common stationary law
+gives that representation by Lemma~\ref{lem:kernels}, and case~(a) applies.
+The statement includes identity and singular transition matrices.
+\end{proof}
+
+\begin{proposition}\label{prop:obstruction}
+The strictly positive stochastic matrices
+\[
+B=\K_{1/3}(-1/4)=\begin{pmatrix}7/12&5/12\\5/6&1/6\end{pmatrix},
+\qquad
+C=\K_{1/3}(1/2)=\begin{pmatrix}5/6&1/6\\1/3&2/3\end{pmatrix}
+\]
+commute and have the same stationary law, but cannot be simultaneously
+approximated by positive integer powers of one binary stochastic matrix.
+\end{proposition}
+\begin{proof}
+Commutation follows from Lemma~\ref{lem:kernels}. The determinant of $B$
+forces case~(a) to fail. Its off-diagonal entries force the common stationary
+parameter to equal $1/3$, so case~(b) also fails. In case~(c), admissibility
+would imply
+\[
+\frac23(1-\lambda)\leq1,\qquad -\frac12\leq\lambda<0.
+\]
+A positive power value of this negative $\lambda$ requires an exponent at
+least two. Its absolute value is therefore at most $1/4$, whereas
+$\det C=1/2$. This excludes case~(c).
+\end{proof}
+
+The argument uses the general elementary bound
+\[
+\lambda<0,\quad |\lambda|\leq\rho\leq1,\quad m\geq1,
+\quad \lambda^m>0
+\quad\Longrightarrow\quad \lambda^m\leq\rho^2.
+\]
+Thus commutation and a shared stationary law do not characterize the
+negative-determinant part of the closure. The discrete-power restriction is
+essential.
+
+\section{The full tree distribution}
+Let $T$ be any finite rooted tree with root law $\rho$ and binary stochastic
+edge matrices $M_e$. Every original vertex is observed. Its joint law is
+\begin{equation}\label{eq:joint}
+P_M(x)=\rho(x_{\mathrm{root}})
+\prod_{e=(u,v)}(M_e)_{x_u x_v}.
+\end{equation}
+We use $\TV(P,Q)=\tfrac12\sum_x|P(x)-Q(x)|$. The root law is held fixed
+throughout every approximation.
+
+\begin{lemma}\label{lem:paths}
+After replacing edge $e$ by a path of $m_e\geq1$ copies of $A$ and summing
+over the new vertices, the joint law on the original vertices is
+$P_{(A^{m_e})_e}$.
+\end{lemma}
+\begin{proof}
+For one path define $H_0(i,j)=\mathbf1_{i=j}$ and
+\[
+H_{m+1}(i,j)=\sum_{s\in\{0,1\}}H_m(i,s)A_{sj}.
+\]
+This is the literal sum over the successive hidden labels, so induction gives
+$H_m(i,j)=(A^m)_{ij}$. Distinct original edges have disjoint new internal
+vertices. Their path sums multiply in \eqref{eq:joint}, proving the assertion.
+The Lean definition of the subdivided marginal performs exactly these
+successive hidden-state sums.
+\end{proof}
+
+\begin{theorem}\label{thm:tv}
+For two stochastic edge families on the same tree and the same root law,
+\[
+\TV(P_M,P_N)\leq
+\sum_e\max_i\TV\bigl(M_e(i,\cdot),N_e(i,\cdot)\bigr)
+=\sum_e d(M_e,N_e).
+\]
+The same upper bound holds after any further marginalization. In particular,
+Theorem~\ref{thm:main} supplies subdivision approximations to every such
+tree distribution whenever its edge family satisfies the classification.
+\end{theorem}
+\begin{proof}
+Add vertices in parent-before-child order. Suppose $P,Q$ are the distributions
+on the older vertices, and the new conditional rows are $a,b$. Pointwise,
+\[
+Pa-Qb=(P-Q)a+Q(a-b).
+\]
+Nonnegativity and the row sums of $a$ give, after summation over the new
+child and all older histories,
+\[
+\|Pa-Qb\|_1\leq\|P-Q\|_1+
+\sum_{\text{history}}Q(\text{history})\|a-b\|_1.
+\]
+Thus adding one edge increases total variation by at most its largest row
+error. Induction proves the sum bound. For binary rows that error is the
+absolute difference of their off-diagonal entries, so the largest row error
+equals $d(M_e,N_e)$.
+
+Marginalization groups terms into fibers. The triangle inequality bounds
+the absolute value of each fiber sum by the sum of its absolute values,
+so total variation cannot increase. To achieve tree error less than
+$\varepsilon$ on a tree with $n$ edges, approximate each matrix to error
+less than $\varepsilon/(n+1)$ using the constructions above.
+\end{proof}
+
+\begin{lemma}\label{lem:conditioning}
+For every original edge $e=(u,v)$,
+\[
+P_M(X_u=i,X_v=j)=P_M(X_u=i)(M_e)_{ij}.
+\]
+If $P_M(X_u=i)\geq\gamma>0$, then for any stochastic family $N$,
+\[
+\gamma\,|(M_e)_{ij}-(N_e)_{ij}|\leq4\TV(P_M,P_N).
+\]
+\end{lemma}
+\begin{proof}
+Eliminating the last child preserves every event on older vertices, because
+its conditional row sums to one. Repeating this elimination gives the
+parent-child identity; when the distinguished edge is the last edge, it
+follows directly by summing its other child labels.
+
+Put $u=P_M(X_u=i)$, $v=P_N(X_u=i)$, $a=(M_e)_{ij}$, and $b=(N_e)_{ij}$.
+Every event-probability discrepancy is bounded by $2D$, where
+$D=\TV(P_M,P_N)$. Hence $|ua-vb|\leq2D$ and $|u-v|\leq2D$.
+Since $0\leq b\leq1$,
+\[
+u|a-b|=|(ua-vb)+(v-u)b|\leq4D.
+\]
+The lower bound on $u$ proves the claim. The constant is sufficient for
+the closure argument; no sharpness is asserted.
+\end{proof}
+
+\begin{theorem}\label{thm:distribution}
+Suppose every parent state of every original edge has positive probability
+under $P_M$. Then the fully observed joint law $P_M$ is approximable in
+total variation by homogeneous subdivisions, with the same root law, if
+and only if its edge matrices satisfy Theorem~\ref{thm:main}.
+\end{theorem}
+\begin{proof}
+There are finitely many parent-state probabilities, so positivity is equivalent
+to a common lower bound $\gamma>0$; if there are no edges, the condition is
+vacuous. Necessity follows from Lemma~\ref{lem:conditioning}: joint error
+less than $\varepsilon\gamma/4$ forces all edge-entry errors to be less than
+$\varepsilon$. Apply Theorem~\ref{thm:main}. Sufficiency is
+Theorem~\ref{thm:tv}.
+\end{proof}
+
+\begin{corollary}\label{cor:star}
+On the three-vertex rooted star with uniform root law, use $B$ and $C$ from
+Proposition~\ref{prop:obstruction} on the two edges. Every joint probability
+is positive, and this fully observed general Markov distribution cannot be
+approximated by homogeneous stochastic subdivisions.
+\end{corollary}
+\begin{proof}
+Every matrix entry is positive and the root probabilities are $1/2$. Both
+edges therefore have parent-state probabilities $1/2$. Apply
+Theorem~\ref{thm:distribution} and Proposition~\ref{prop:obstruction}.
+\end{proof}
+
+The necessity in Theorem~\ref{thm:distribution} uses observations at the
+original parents. It is not transferred to leaf marginals: hidden internal
+states can have alternative parameter representations. Sufficiency and the
+error budget do transfer to every marginal. Targets with zero parent-state
+probabilities are excluded from the distribution necessity theorem, while
+the matrix-family classification itself includes all stochastic boundary cases.
+
+\section{Verification and remaining scope}
+The substantive Lean development represents a binary kernel by its two
+off-diagonal entries and proves that its recursively defined powers are the
+usual powers of its $2\times2$ matrix. Trees are built by adjoining a child to
+an earlier vertex. Histories retain all original labels. The joint law,
+hidden path sums, parent-child marginals, and total variation are literal
+finite sums and products. The compact-subsequence and bounded-exponent
+arguments are included in the source, not assumed as hypotheses.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.74\textwidth}@{}}
+\toprule
+Paper claim & Lean declarations\\\midrule
+Theorem~\ref{thm:main} & \texttt{subdivision\_approx\_iff}, \texttt{approximable\_classified}, \texttt{classified\_approximable}\\
+Lemma~\ref{lem:kernels} & \texttt{stochastic\_spectral}, \texttt{spectral\_mul}, \texttt{spectral\_power}, \texttt{matrix\_power}, \texttt{stationary\_iff\_spectral}, \texttt{admissible\_neg\_one}\\
+Lemma~\ref{lem:grids} & \texttt{geometric\_grid}, \texttt{signed\_grid}, \texttt{small\_positive\_power}\\
+Lemma~\ref{lem:limits} & \texttt{nonzero\_power\_limit}, \texttt{negative\_power\_limit}\\
+Corollary~\ref{cor:positive} & \texttt{nonnegative\_approx\_iff}, \texttt{stationary\_iff\_spectral}\\
+Proposition~\ref{prop:obstruction} & \texttt{positive\_power\_bound}, \texttt{obstruction\_positive}, \texttt{obstruction\_commutes}, \texttt{obstruction\_not\_approximable}\\
+Lemma~\ref{lem:paths} & \texttt{pathSum\_eq\_power}, \texttt{subdividedMarginal\_eq\_joint}\\
+Theorem~\ref{thm:tv} & \texttt{extension\_tv\_le}, \texttt{joint\_tv\_le}, \texttt{marginal\_tv\_le}, \texttt{approximable\_distribution}\\
+Lemma~\ref{lem:conditioning} & \texttt{pairMass\_formula}, \texttt{event\_error}, \texttt{conditional\_entry\_error}\\
+Theorem~\ref{thm:distribution} & \texttt{nondegenerate\_iff}, \texttt{distribution\_approximable}, \texttt{distribution\_approx\_iff}\\
+Corollary~\ref{cor:star} & \texttt{star\_joint\_positive}, \texttt{star\_nondegenerate}, \texttt{star\_not\_distribution\_approximable}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Status.} These are source-reviewed, uncompiled Lean proof
+drafts. The substantive proof sources contain no admissions or added axioms.
+Only the independent Challenge contains intentional proof placeholders.
+No successful elaboration, kernel verification, executed axiom audit,
+Comparator, NanoDa, or Palomar acceptance is claimed.
+
+An independent standard-library Python implementation uses exact fractions.
+It checks 225 normal-form and matrix-power cases, 600 explicit sums over hidden
+path states, 56 constructive approximation coordinates, 84 whole-tree and
+leaf-marginal error bounds, and 1,344 conditional-recovery inequalities. The
+largest tested subdivision length is 670. It also checks the positivity,
+commutation, and parent marginals of the explicit obstruction. These are
+finite consistency checks, not substitutes for the universal proof.
+
+Repository and pull-request searches found no earlier entry for
+\texttt{eriksson2004.6}. The inspected literature did not reveal this
+simultaneous closure classification. This is a documented search finding,
+not a guarantee of global priority. The classical single-matrix embedding
+result is credited above. The problem for arbitrary real unnormalized edge
+weights, a complete necessity criterion with only leaves observed, and the
+zero-parent-probability boundary of joint-law approximation remain outside
+the result proved here.
+
+\begin{thebibliography}{9}
+\bibitem{eriksson}
+N.~Eriksson.
+\emph{Toric ideals of homogeneous phylogenetic models}.
+Proceedings of ISSAC 2004, 149--154.
+\href{https://doi.org/10.1145/1005285.1005308}{doi:10.1145/1005285.1005308}.
+Author version: \url{https://www.nickeriksson.com/pdf/phylogenetic-paper.pdf}.
+
+\bibitem{baake}
+M.~Baake and J.~Sumner.
+\emph{Embedding of Markov matrices for $d\leq4$}.
+Journal of Mathematical Biology 89 (2024), article 23.
+\href{https://doi.org/10.1007/s00285-024-02112-w}{doi:10.1007/s00285-024-02112-w}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1016 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs}
+\usepackage[letterpaper,margin=0.92in,top=0.80in,bottom=0.82in]{geometry}
+\usepackage{xcolor,fancyhdr,tikz}
+\usepackage[colorlinks=true,urlcolor=teal!65!black,linkcolor=black]{hyperref}
+\hypersetup{pdftitle={The exponential growth constant for leaf-induced shapes of a rooted binary tree},pdfauthor={The-Anh Vu-Le}}
+\definecolor{ink}{HTML}{18342E}
+\definecolor{accent}{HTML}{246B58}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Leaf-induced binary tree shapes}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\heading}[1]{\par\smallskip{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rows}{\mathcal V}
+\begin{document}
+
+\title{The exponential growth constant for leaf-induced shapes\\of a rooted binary tree}
+\author{The-Anh Vu-Le}
+\date{}
+\maketitle
+\begin{abstract}
+Taking all subsamples of the leaves of a single phylogenetic tree produces a family of
+rooted tree shapes. We determine the largest possible exponential growth rate of this
+family. If $S(n)$ is the maximum number of distinct nonempty restrictions of a rooted
+binary tree with $n$ leaves, then $S(n)=\Theta(65^{n/10})$ and the exponential
+growth constant is $65^{1/10}$. A path carrying a periodic sequence of side
+branches realizes this rate. For the
+upper bound we give a weighted inequality for attaching a branch and an explicit
+finite certificate of 24 weights. These two ingredients reduce the proof for arbitrary
+trees to integer comparisons on trees with at most nine leaves per branch.
+A Lean formalization proves the limit, determining the exponential base in
+Problem~5.2 of Clifton et al. At a prescribed sampling fraction the
+exponential rate exists and is maximized uniquely at $212/325$. We determine
+the rate on a neighborhood of that fraction, including the $n^{-1/2}$ factor
+for a single deck. A separate elementary proof
+shows that omitting $d=o(\sqrt n)$ leaves gives a maximum asymptotic to
+$(2n/3)^d/d!$. Every maximizing host is obtained from a bounded-size
+tree by inserting copies of the ten-leaf period. Positive leading constants
+exist along each residue class modulo ten.
+\end{abstract}
+\section{Introduction}
+A taxon sample from a rooted phylogeny retains a branching pattern on the sampled taxa. When the observation records topology alone and taxon identities are discarded, different samples can produce the same rooted shape. Every three-taxon sample gives the same shape, whereas four-taxon samples can distinguish a balanced split from a caterpillar. A host with $n$ taxa admits $2^n-1$ nonempty samples. How many distinct shapes can those samples represent in a single host? This is an output-size question for algorithms that enumerate the possible outcomes of taxon subsampling. Clifton et al.\ asked for improved upper and lower bounds on its largest value over all $n$-taxon hosts \cite[Problem~5.2]{decks}.
+
+For a nonempty subset of leaves, take the subtree connecting them, root it at their
+most recent common ancestor, and suppress each vertex with a single child. Forget
+the taxon labels and the order of siblings. Let $\DD(T)$ be the set of shapes so
+obtained from $T$, let $|T|$ be its leaf count, and put
+$S(T)=|\DD(T)|$ and $S(n)=\max_{|T|=n}S(T)$. The empty outcome is excluded.
+\heading{Theorem}
+With $p=65^{1/10}$ one has $S(n)=\Theta(p^n)$. In particular,
+\[
+\boxed{\displaystyle \lim_{n\to\infty}S(n)^{1/n}=65^{1/10}
+      =1.51806838442875841086\ldots .}
+\]
+The proof gives $S(n)+1\leq (32/49)p^n$ for every $n\geq10$.
+A repeating sequence of side branches explains how one host can support this many distinct outcomes. The upper bound, obtained from a finite certificate checked in integer arithmetic, limits the possible gain from every other arrangement of branches.
+
+
+A count over all sample sizes leaves open which samples carry the diversity.
+Section~\ref{sec:deletions} treats samples missing a small number of taxa by
+grouping the leaves that a restriction cannot distinguish. Sections~\ref{sec:entropy}
+and~\ref{sec:marked} give a growth rate at each sampling fraction and determine
+the unique fraction at which one fixed sample size has the full exponential base.
+Section~\ref{sec:stability} characterizes the hosts attaining the growth rate
+and proves convergence of the leading factors on residue classes.
+These statements count each observed shape once, independently of its frequency
+among samples.
+
+\section{Related work}
+The relevant counting questions depend on what is held fixed. The classical
+enumeration of Otter \cite{otter} counts all rooted tree shapes in a class.
+For rooted unordered full binary trees on $k$ leaves, the relevant counts are
+the Wedderburn--Etherington numbers $b_k$ \cite{etherington}. Their generating
+function $B(z)=\sum_{k\ge1}b_k z^k$ satisfies
+$B(z)=z+(B(z)^2+B(z^2))/2$: the extra term accounts for two identical children.
+In particular $b_k$ bounds the number of $k$-leaf shapes in any one host. Counting all possible shapes separately
+at each $k$ discards the requirement that the same host must realize them.
+That requirement is central here.
+
+For particular hosts, Dossou-Olory obtained a nonlinear recurrence and an asymptotic
+formula for the number of distinct shapes in leaf-Fibonacci trees \cite{fib}.
+The parameter in that recurrence is the order of the Fibonacci construction; the
+leaf count of the tree of order $j$ is $F_{j+2}$. Dossou-Olory and Boadi
+\cite{complete} treated complete $d$-ary trees and $d$-ary caterpillars. For the
+complete binary tree on $2^h$ leaves, their exponential base per leaf is approximately
+$1.24602$. They also determined the minimum for general topological trees on
+$n\geq5$ leaves. Precisely the star and binary caterpillar have only $n$ distinct
+restrictions. These results illustrate the range of behaviour within individual
+families.
+
+Clifton et al.\ \cite{decks} study both the set of restricted shapes at each
+sample size (the deck) and the multiset retaining occurrence counts (the multideck).
+For the maximum of the sum of the deck cardinalities, their Theorems 4.10 and 4.13
+give $S(n)=O(1.8648^n)$ and $S(n)=\Omega(5^{n/4})$. Their upper proof compares the
+available $k$-leaf shapes with the $\binom nk$ samples. Their lower construction
+repeats a four-leaf arrangement of side branches. Problem~5.2 asks for improved
+asymptotic bounds. The ten-leaf construction below improves the lower bound, and a
+weighted count that is stable under every root split proves its optimality in
+exponential order.
+
+Two other extremal problems help locate the scope of this result. Universal trees
+must contain every shape of a specified size. For a universal host for $k$-leaf
+shapes, Clifton et al. give an $\Omega(k\log k)$ lower bound and an $O(k^2)$
+upper bound on the minimum host size \cite{universal}. Inducibility fixes one shape and maximizes its sampling density
+\cite{induce}. Here each shape contributes once even when many subsets induce it.
+Czabarka, Székely and Wagner also obtained the base $5^{1/4}$ for a graph-theoretic
+problem counting isomorphism classes of ordinary subtrees in a host of a given
+vertex order \cite{ordinary}. Leaf restriction allows path suppression and measures
+host size in leaves, so that result does not imply the phylogenetic bound.
+
+\section{The lower construction}
+
+Write $(A,B)$ for the tree joining two shapes under a new root. Let $L$ be a
+leaf, $C=(L,L)$, $H=(L,C)$, and $G=(L,(C,H))$. The six-leaf tree $G$ has
+nine induced shapes. The counts in sizes one through six are $1,1,1,2,3,1$.
+Indeed its five-leaf shapes are $(C,H)$, $(L,(L,H))$, and $(L,(C,C))$,
+and these contain both four-leaf shapes.
+
+Along a path attach the side branches $L,C,L,G$, repeat this block $t$ times,
+and finish with a seven-leaf tree (Figure~\ref{fig:block}). Retain all seven terminal leaves. Each side
+can disappear or contribute one shape, a letter in $\DD(G)$. The surviving
+word determines the induced tree and can be recovered from it. With more than
+seven leaves, exactly one child continues toward the terminal tree and has at
+least seven leaves. Record the other child and repeat.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.03cm,y=0.68cm,thick,line cap=round,
+  dot/.style={circle,fill=black,inner sep=1.5pt},
+  tip/.style={circle,fill=accent,inner sep=1.8pt}]
+  \draw (0,0) -- (6.7,0);
+  \foreach \x in {0,1.5,3,4.9} \node[dot] at (\x,0) {};
+  \node[above] at (0,0) {\small root};
+  \node[right] at (6.7,0) {\small continuation};
+  \draw (0,0) -- (0,-1) (1.5,0) -- (1.5,-.6)
+    (1.14,-1.18) -- (1.5,-.6) -- (1.86,-1.18) (3,0) -- (3,-1);
+  \draw (4.9,0) -- (4.9,-.57) -- (4.22,-1.16)
+    (4.9,-.57) -- (5.55,-1.16) -- (5,-1.82)
+    (5.55,-1.16) -- (6.1,-1.82) -- (5.85,-2.43)
+    (6.1,-1.82) -- (6.5,-2.43) -- (6.25,-3.02)
+    (6.5,-2.43) -- (6.75,-3.02)
+    (4.73,-2.43) -- (5,-1.82) -- (5.27,-2.43);
+  \foreach \x/\y in {0/-1,1.14/-1.18,1.86/-1.18,3/-1,4.22/-1.16,4.73/-2.43,5.27/-2.43,5.85/-2.43,6.25/-3.02,6.75/-3.02}
+    \node[tip] at (\x,\y) {};
+  \node[below] at (0,-1.07) {$L$};
+  \node[below] at (1.5,-1.22) {$C$};
+  \node[below] at (3,-1.07) {$L$};
+  \node at (4.4,-1.94) {$G$};
+\end{tikzpicture}
+\caption{One period of the lower construction. The four side branches have
+ten leaves in total. The right edge leads to another period or to the terminal
+tree. A sample may skip each side branch or retain one of its induced shapes.}
+\label{fig:block}
+\end{figure}
+
+The count uses the last-letter decomposition familiar from distinct-subsequence enumeration \cite{words}. Here a position can supply any letter from the deck of a side tree. Let $e_s$ count the distinct attainable words ending in letter $s$ and put
+$D=1+\sum_s e_s$ for the count including the empty word. At a position allowing
+$s$, replace $e_s$ by the old $D$. Each old word can acquire that final letter,
+and every old word already ending in $s$ has an attainable prefix. Counts for
+disallowed letters stay fixed. After each $G$, all nine counts equal $v$, with
+$v=0$ initially. Through the next three positions $L,C,L$, the successive totals
+are $2+17v$, $5+41v$, and $8+65v$. The next $G$ sets all counts to $8+65v$.
+Consequently
+\[
+ S(10t+7)\ \geq\ 1+9\frac{65^t-1}{8}
+               =\frac{9\cdot65^t-1}{8}.
+\]
+Joining an extra leaf above the old root preserves every old restriction, so
+$S(n)$ is nondecreasing. Taking $t=\lfloor(n-7)/10\rfloor$ gives
+$S(n)=\Omega(p^n)$ for arbitrary $n$.
+
+There is a short certificate for the factor 65 that avoids counting interactions
+between successive blocks. Let $U$ be the words attainable from $L,C,L$, and
+$V$ those attainable from $L,C,L,G$. The calculation for the first block gives
+$|U|=8$ and $|V|=73$. Every proper prefix of a word in $V$ occurs before the
+last position and hence belongs to $U$. Thus $V\setminus U$ consists of 65
+words, none a prefix of another. Concatenating one of these words per block
+gives $65^t$ distinct words, decodable from left to right. The Lean proof
+uses this construction and checks the single-block counts directly.
+
+\subsection{Optimal order within the three-branch family}
+\label{sec:branch-family}
+The choice of period can be derived by hand if the side branches are drawn
+from $L,C,G$. We show that every order of these three branches has a word
+count of order at most $p^n$ in its total leaf cost~$n$. The periodic example
+achieves that rate. Here the order is arbitrary and the terminal tree is fixed.
+
+Immediately after a $G$, let $v$ be the common last-letter count. Set $v=0$
+before the first position. The seven counts for letters other than $L,C$
+remain fixed until the next $G$. Put $U=1+7v$ and
+$(X,Y)=(e_L+U,e_C+U)$. The total count is $D=X+Y-U$. A position of type $L$
+sends $(X,Y)$ to $(X+Y,Y)$, while a position of type $C$ sends it to
+$(X+Y,X+Y)$.
+
+Starting at equal coordinates $X=Y$, a run of $r$ leaves followed by a cherry
+multiplies the common coordinate by $r+2$ and costs $r+2$ leaves. A final run
+of $r$ leaves multiplies the initial common coordinate by $r+2$ to give
+$X+Y$, at a cost of $r$ leaves. Thus a gap of cost $k$ gives $X+Y=m(1+8v)$,
+where $m$ is a product of parts of size at least two summing to $k+2$. The
+next $G$ sets the new common count to $v'=X+Y-U$, so
+\[
+                 1+8v'=(8m-7)(1+8v).
+\]
+
+Let $M(k)$ be the largest product of parts with that sum. Splitting a part
+$j\ge5$ into $3$ and $j-3$ increases the product. A part of four can be
+split into two twos, and three twos can be replaced by two threes with a
+larger product. The remainder modulo three therefore determines the number
+of twos among the maximizing parts. In particular,
+$M(0)=2$, $M(1)=3$, $M(2)=4$, and $M(k+3)=3M(k)$.
+For $R(k)=8M(k)-7$ the six initial values are $9,17,25,41,65,89$, and
+$R(k+3)=3R(k)+14$.
+
+We claim $R(k)\le p^{k+6}$ for all $k\ge0$. Since $3/2<p<19/12$,
+the cases $k=0,1,2$ follow by using the powers of $3/2$.
+For $k=3$ one has $p^9=65/p>780/19>41$. For $k=4$ the inequality is
+equality, and $65p>89$ treats $k=5$. At $k\ge3$ we have $R(k)\ge41$, so
+\[
+        R(k+3)\le (3+14/41)R(k)<(3/2)^3R(k)<p^3R(k).
+\]
+This proves the claim by advancing the last three initial cases in steps
+of three. Equality requires $k=4$, and the maximizing parts of $k+2=6$
+are $3,3$. The corresponding positions are $L,C,L$.
+
+Multiplying the inequalities over completed gaps bounds $1+8v$ by $p$
+raised to the cost of those gaps and their closing branches. In the final
+gap, $D\le m(1+8v)$ and each part $d\ge2$ satisfies $d\le p^d$.
+Indeed $2\le p^2$ and $(d+1)/d\le3/2<p$. Therefore the entire word count is
+at most $p^{n+2}$. A restriction of the host is described by a word and a
+choice of induced shape or the empty outcome at the terminal tree. For a
+fixed terminal tree this incurs only a constant factor. The Lean development
+formalizes this argument in \texttt{Growth/Spine.lean}. The argument here
+establishes optimality within the three-branch family. The upper bound for
+arbitrary binary trees is proved in Sections~4--5.
+
+\section{Weighted restriction counts}
+Call the nine shapes in $I=\DD(G)$ tracked. A vector $a$ has one nonnegative
+coordinate $a_s$ for each $s\in I$ and a default coordinate $h$. Set $a_s=h$
+for every untracked shape. We use vectors for which $a_s\leq h$ and
+$a_u\leq a_s$ whenever $u\in\DD(s)$. The set $I$ is closed under taking
+induced shapes, so these conditions can be checked on $I$.
+
+Count the empty shape $\varnothing$ as well, writing $\DD^+(T)=\DD(T)\cup\{\varnothing\}$.
+Give the empty shape and the one-leaf shape weight $h$. For a non-leaf shape
+$r=(u,v)$ define $\wt_a(r)=\min(a_u,a_v)$ and put
+\[
+ W_a(T)=\sum_{r\in\DD^+(T)}\wt_a(r).
+\]
+This definition uses the coordinates of the two children. In particular,
+$W_{\1}(T)=S(T)+1$. The weighted count is coordinatewise increasing and
+positively homogeneous.
+
+For a nonempty side tree $J$, write $A=I\cap\DD(J)$ and
+$g=\sum_{s\in\DD(J)}a_s$. Define the vector $E_Ja$ by
+\[
+ (E_Ja)_s=\begin{cases}g&s\in A,\\g+a_s&s\in I\setminus A,\end{cases}
+ \qquad (E_Ja)_{\rm default}=g+h .
+\]
+The same formula assigns $g+h$ to each untracked shape.
+
+\heading{Attachment lemma}
+For all nonempty trees $J,B$ and every vector with the stated properties,
+\[
+                    W_a((J,B))\ \leq\ W_{E_Ja}(B).
+\]
+To prove this, retain the outcomes from $\DD^+(B)$ except for each non-leaf
+shape with a root child in $A$. Every shape set aside is a join of a shape from
+$\DD(J)$ and a shape from $\DD(B)$, since its other child is itself induced by
+$B$. The retained outcomes keep their original weights.
+
+The remaining outcomes can be covered for a total additional weight of at
+most $g|\DD^+(B)|$. For each $s\in\DD(J)$ and each nonempty $u\in\DD(B)$
+allow weight $a_s$ for the outcome $(s,u)$. Its actual weight is at most $a_s$.
+For $u=\varnothing$ the same allowance covers any non-leaf $s$ arising from
+$J$ alone. Its root children are induced by $s$, so $\wt_a(s)\leq a_s$.
+The singleton and empty shapes were retained from $B$.
+
+For each $r\in\DD^+(B)$ the new weight $\wt_{E_Ja}(r)$ is $g$ plus its
+retained weight, counting its retained weight as zero if it was set aside.
+For a non-leaf shape this follows by taking the minimum of its two updated child
+coordinates. For the singleton and empty shapes it follows from the updated
+default. Summation gives the claimed inequality.
+
+We also use a bound valid at every split. Each outcome of $(X,Y)$ is represented
+by a pair in $\DD^+(X)\times\DD^+(Y)$, interpreting a join with the empty shape
+as returning the other input. Since all weights are at most $h$,
+\[
+ W_a((X,Y))\leq h\,W_{\1}(X)\,W_{\1}(Y).
+\]
+
+\section{The certificate and the extremal bound}
+Put $K=49/32$. The 24 vectors $\rows$ specified in Appendix~\ref{app:data} satisfy the following
+finite facts, verified by the accompanying \texttt{verify\_exact\_growth.py}.
+\begin{enumerate}
+\item $\1\in\rows$. Every vector satisfies the coordinate hypotheses of the
+attachment lemma and has default $h\leq K$.
+\item For every $a\in\rows$ and every $J$ on at most nine leaves, there is
+$b\in\rows$ such that $p^{-|J|}E_Ja\leq b$ coordinatewise.
+\item For every $a\in\rows$ and every $X,Y$ on at most nine leaves each with
+$n=|X|+|Y|\geq10$, one has $W_a((X,Y))\leq p^n/K$.
+\end{enumerate}
+
+We prove, simultaneously for all $a\in\rows$, that
+\[
+        W_a(T)\leq p^{|T|}/K \qquad (|T|\geq10).
+\]
+Let $T=(X,Y)$ have $n$ leaves. Induct on $n$. If both children have at most
+nine leaves, fact 3 proves the assertion, including the initial cases.
+If one child $J$ has at most nine leaves and the other child $B$ has at least
+ten, choose $b$ as in fact 2. The attachment lemma, monotonicity, homogeneity
+and the induction hypothesis give
+\[
+ W_a(T)\ \leq\ W_{E_Ja}(B)
+        \ \leq\ p^{|J|}W_b(B)
+        \ \leq\ p^{|J|+|B|}/K .
+\]
+If both children have at least ten leaves, the general split bound, fact 1
+and the induction hypothesis at the all-ones vector give
+\[
+ W_a(T)\leq h W_{\1}(X)W_{\1}(Y)
+       \leq K\,\frac{p^{|X|}}{K}\frac{p^{|Y|}}{K}
+       =\frac{p^n}{K}.
+\]
+These cases exhaust all splits. Setting $a=\1$ gives the universal upper bound.
+Combining it with the family in Section~3 proves the theorem.
+
+\heading{Reproducing the finite proof}
+Run \texttt{python3 verify\_exact\_growth.py} with Python 3.10 or later. The
+script generates every unordered tree on at most nine leaves by joining smaller
+trees. There are 94 such shapes. It calculates each deck by retaining shapes
+from either child alone and adjoining all unordered joins drawn from both
+nonempty child decks. This recursion follows by partitioning a leaf subset
+between the two children.
+
+The verifier checks 2,256 transitions for fact 2. For fact 3 it considers all
+4,372 unordered pairs of small trees whose combined size is at least ten,
+giving 104,928 inequalities across the vectors. Success requires every
+inequality. All comparisons use the identity $p^{10}=65$ and integer arithmetic.
+
+The Lean development proves the same upper bound directly from the recursive
+definition of a deck. Its small profiles carry both the leaf count and the
+deck, and closure under joining proves the list covers every tree on at most
+nine leaves. For 68 profiles the weighted induction bound already holds for
+every row, so the attachment lemma applies with any of these profiles as the
+continuing branch. For the remaining 26 profiles the kernel checks the base
+inequalities on pairs. Inexpensive cardinality bounds discharge a pair whenever
+they suffice. The proof of the limit uses the periodic lower construction and
+squeezes the $n$th root between two sequences tending to $p$.
+In \texttt{Solution.lean}, \texttt{LeafGrowth.growth\_order} gives the
+two-sided $\Theta$ estimate and \texttt{LeafGrowth.exact\_growth} gives the
+$n$th-root limit.
+
+
+\section{Omitting a small number of leaves}\label{sec:deletions}
+Let $D_k(T)$ be the number of distinct $k$-leaf restrictions and let
+$M(n,k)=\max_{|T|=n}D_k(T)$. Set $D_0(T)=M(n,0)=1$ to count the empty
+sample when needed. Clifton et al.\ determine $M(n,n-1)$ exactly in
+Theorem~4.9 of \cite{decks}, obtaining $2n/3+O(1)$. The following extension
+to several deletions has an elementary proof.
+
+\heading{Theorem (sparse deletions)}
+Set $t=\lfloor(n-3)/3\rfloor$ and $m=\lfloor(2n-1)/3\rfloor$ with $n\ge3$.
+Then
+\[
+  2^d\binom{t}{d}\ \le\ M(n,n-d)\ \le\ \binom{m+d-1}{d}
+       \qquad(0\le d<n),
+\]
+where the lower bound is zero for $d>t$. Uniformly for $1\le d=o(n)$,
+\[
+ M(n,n-d)=\frac{(2n/3)^d}{d!}\exp\!\left(O\left(\frac{d^2}{n}\right)\right).
+ \tag{1}\label{eq:sparse}
+\]
+In particular the ratio to $(2n/3)^d/d!$ tends to one for every
+$d=o(\sqrt n)$, including every fixed positive number of deletions.
+
+\emph{Upper bound.}
+Look at the tree on internal vertices alone. A vertex has zero, one or two
+internal children. Its vertices with zero internal children are the $c$
+cherries of the original tree. On suppressing the vertices with one internal
+child, we have a full binary tree with $c$ tips and $c-1$ branching vertices.
+Each surviving vertex has a possibly empty chain of suppressed vertices
+immediately above it, including a possible chain above the new root. Each
+suppressed vertex contributes a single pendant leaf.
+
+Partition the original leaves as follows. At each tip, group both leaves
+of the cherry together with all the pendant leaves on its incoming chain.
+This entire piece is a caterpillar, so keeping $j$ of its leaves always gives
+the same $j$-leaf caterpillar. At a branching vertex, group the pendant
+leaves on its incoming chain if that chain is nonempty. Keeping $j$ leaves
+from this chain places $j$ successive single leaves above the retained
+descendant tree. If that descendant tree vanishes, the $j$ leaves alone
+give a caterpillar (or the empty outcome). Thus the number retained from
+each group specifies the whole restriction, by reconstruction from the tips
+upwards.
+
+If $r$ branching vertices have a nonempty incoming chain, the number of
+groups is $g=c+r$. Since $r\le c-1$ and $r\le n-2c$,
+\[
+        g\le\min(2c-1,n-c)\le(2n-1)/3.
+\]
+Every $d$-deletion outcome is described by nonnegative counts, one per
+group, summing to $d$. Allowing each group arbitrarily many deletions gives
+at most $\binom{g+d-1}{d}$ such vectors.
+
+\emph{Lower bound.}
+Attach $t$ pairs of side branches $L,C$ along a path. Retain every leaf of
+a terminal tree on $n-3t\in\{3,4,5\}$ leaves. Each pair offers three choices:
+\[
+\begin{array}{c|ccc}
+\text{operation}&\text{keep all three leaves}&\text{omit the singleton}&
+                                      \text{omit one cherry leaf}\\
+\text{word}&LC&C&LL
+\end{array}
+\]
+The continuation always has at least three leaves, so the induced tree
+recovers the word by reading off its smaller side until reaching the fixed
+terminal. These three words form a prefix code. An initial $C$ consumes
+one letter, and an initial $L$ consumes two. Hence choosing $d$ pairs
+and either deletion in each gives $2^d\binom td$ distinct shapes.
+
+Multiplying the finite bounds by $d!$ and taking $d$th roots bounds the
+result between $2(t-d+1)$ and $m+d-1$ when $d\le t$. Both are
+$2n/3+O(d)$ for $d\ge1$. Taking logarithms gives \eqref{eq:sparse}.
+The two finite inequalities are formalized together in
+\texttt{LeafGrowth.sparse\_deletion\_bounds}. The Lean theorem
+\texttt{Deletions.sparse\_asymptotic} also proves the relative limit
+for every integer sequence with $d^2/n\to0$.
+
+\section{A growth rate for every sampling fraction}\label{sec:entropy}
+Write $H(x)=-x\log x-(1-x)\log(1-x)$, with $0\log0=0$. There is a continuous
+concave function $h:[0,1]\to\mathbb R$ such that for every $\alpha\in[0,1]$
+\[
+    \frac{1}{n}\log M(n,k_n)\longrightarrow h(\alpha)
+           \qquad\text{whenever }k_n/n\longrightarrow\alpha .
+   \tag{2}\label{eq:entropy}
+\]
+At rational $\alpha=a/b$ in $(0,1)$ this gives the exact characterization
+$h(a/b)=\sup_{j\ge1}\log M(jb,ja)/(jb)$.
+
+\emph{Proof.}
+Joining two hosts supplies the unordered pair of the two sampled shapes.
+When both samples are nonempty, each outcome has at most two preimages.
+Different sample sizes determine the order as well. In particular, if one
+joins $j$ copies of a host on $N$ leaves along a path and samples $K>0$
+leaves in each, the first join loses at most a factor of two and every
+subsequent join is injective, since its two sample sizes differ. This gives
+at least $M(N,K)^j/2$ shapes.
+
+For $0<\alpha<1$, let $h(\alpha)$ be the largest subsequential upper
+limit of $\log M(N,K)/N$ over $N\to\infty$, $K/N\to\alpha$. Such a
+sequence exists by diagonal selection and $1\le M(N,K)\le 2^N$.
+Choose $(N,K)$ along that sequence and take
+$c=\lceil(|K-\alpha N|+2)/\min(\alpha,1-\alpha)\rceil$.
+Then $0<\alpha(N+c)-K<c$ and $c/N\to0$. For this fixed pair and any
+target sequence in \eqref{eq:entropy}, put $j=\lfloor n/(N+c)\rfloor$.
+The remaining host size $r=n-jN$ satisfies $r/j\to c$, while
+$(k_n-jK)/j\to\alpha(N+c)-K$. For all sufficiently large $n$ a filler
+tree on $r$ leaves therefore supplies a nonempty sample of exactly
+$k_n-jK$ leaves. Joining it loses at most one further factor of two.
+Consequently the lower limit is at least $\log M(N,K)/(N+c)$. Letting
+$N\to\infty$ proves \eqref{eq:entropy}. The repeated-copy bound along
+multiples of $b$ proves the stated supremum formula.
+
+At the endpoints $\log M(n,k)\le\log\binom nk\le nH(k/n)$ gives
+$h(0)=h(1)=0$. To see concavity, join two hosts with relative sizes tending
+to $\lambda$ and $1-\lambda$, and sampling fractions tending to any two
+points of $(0,1)$. The loss $\log 2$ disappears after division by $n$.
+Continuity in the interior follows from finite concavity, and continuity
+at the endpoints follows from $0\le h\le H$.
+
+Two endpoint asymptotics follow by hand. Let $b_j$ denote the number of
+unordered rooted binary shapes on $j$ leaves and let
+$b=\lim b_j^{1/j}$, the Wedderburn--Etherington growth constant
+\cite{decks,etherington}. Then
+\[
+ \lim_{\alpha\downarrow0}\frac{h(\alpha)}{\alpha}=\log b,\qquad
+ h(1-\epsilon)=\epsilon\log(1/\epsilon)
+       +(1+\log(2/3))\epsilon+O(\epsilon^2).
+ \tag{3}\label{eq:ends}
+\]
+For the first assertion, $M(n,k)\le b_k$ gives the upper bound. Joining
+one copy of every $j$-leaf shape gives a finite universal host of some
+size $N_j$. Replication gives
+$h(j/N_j)\ge\log(b_j)/N_j$. Concavity and $h(0)=0$ imply
+$h(\alpha)/\alpha\ge \log(b_j)/j$ whenever $0<\alpha\le j/N_j$.
+Now let $j\to\infty$. For the second assertion, put $d/n\to\epsilon$
+in the finite bounds of Section~\ref{sec:deletions}. Stirling's formula
+bounds $h(1-\epsilon)$ below by $H(3\epsilon)/3+\epsilon\log2$ for
+$0<\epsilon<1/3$, and above by
+$(2/3+\epsilon)H(\epsilon/(2/3+\epsilon))$. Expanding both at zero gives
+the same two terms in \eqref{eq:ends}.
+
+\section{The sampling fraction of maximal diversity}\label{sec:marked}
+There is exactly one sampling fraction at which the full exponential growth
+rate survives, namely
+\[
+                   \alpha_* = \frac{212}{325}.
+\]
+In fact the curve $h$ is explicit on an open interval around $\alpha_*$.
+Define the polynomial
+\[
+ Q(z)=z^3+7z^4+11z^5+12z^6+14z^7+13z^8+6z^9+z^{10}.
+\]
+For every positive $z$ sufficiently close to one,
+\[
+ \alpha(z)=\frac{zQ'(z)}{10Q(z)},\qquad
+ h(\alpha(z))=\tfrac1{10}\log Q(z)-\alpha(z)\log z .
+ \tag{4}\label{eq:local}
+\]
+The construction and coefficient estimate below are by hand. The upper
+bound for arbitrary trees uses the strict inequalities of the finite certificate.
+
+\subsection{Counting the chosen leaves in one block}
+Give each letter $s\in I$ the monomial $z^{|s|}$. Their sum is
+$A=z+z^2+z^3+2z^4+3z^5+z^6$.
+The eight words before the $G$ position are the empty word, $L,C,LL,LC,CL,LLL,LCL$.
+Their polynomial by leaf count is $U=1+z+2z^2+3z^3+z^4$.
+Appending one of the nine letters gives each nonempty word attainable in
+the full block exactly once by its last letter and prefix. Removing the
+seven nonempty old words gives $Q=AU-(U-1)$. Prefix decoding from
+Section~3 now gives at least
+\[
+                [z^j]Q(z)^t
+   \quad\text{distinct shapes on }7+j\text{ leaves in a }(10t+7)\text{-leaf host}.
+ \tag{5}\label{eq:coded}
+\]
+In particular $Q(1)=65$ and $Q'(1)=424$. A uniformly chosen codeword uses
+$424/65$ leaves per block of ten, giving the stated $212/325$.
+The Lean theorem \texttt{SampleSize.layer\_lower} formalizes the coefficient
+bound using a fixed six-leaf restriction of the same seven-leaf terminal.
+That six-leaf caterpillar lies outside $I$, and every further continuation
+has more than six leaves, so it too can be distinguished from every side letter.
+
+There is also an elementary way to see directly why this fraction attains
+the full base. In $65s$ blocks choose each of the 65 codewords exactly $s$
+times. Every concatenation uses $424s$ leaves on the sides. The number
+of such words is at least $65^{65s}/(65s+1)^{65}$. Indeed there are at most
+$(65s+1)^{65}$ vectors of multiplicities, and the balanced vector has the
+largest multinomial coefficient: moving one occurrence from a count $a$
+to a count $b$ with $a>b+1$ increases that coefficient by $a/(b+1)$.
+The seven terminal leaves give a sampling fraction tending to $212/325$.
+Equation~\eqref{eq:entropy} and the total upper bound now give
+$h(212/325)=\log p$.
+
+\subsection{Marking sample size in the upper proof}
+Put $P_z=Q(z)^{1/10}$ and
+$F_T(z)=\sum_{k=0}^{|T|}D_k(T)z^k$. We prove, for $z$ in an open interval
+about one and all $|T|\ge10$, that
+\[
+                           F_T(z)\le P_z^{|T|}/K .
+ \tag{6}\label{eq:marked}
+\]
+Multiply each summand of $W_a(T)$ by $z^{|s|}$, with the empty shape of
+size zero. In $E_Ja$ replace the gain by $g=\sum_{s\in\DD(J)}z^{|s|}a_s$.
+The attachment proof still applies: joining $s$ to $u$ multiplies the
+allowance $z^{|s|}a_s$ by $z^{|u|}$. Putting $u=\varnothing$ covers $s$
+alone. The general split bound is $h_a F_X(z)F_Y(z)$, where $h_a$ is the
+default coordinate. Thus the same induction works once the three finite
+facts of Section~5 hold with $p$ replaced by $P_z$.
+
+Here is a continuous choice of all the rows. Row zero is still all ones.
+To obtain row one, put $b_0=2z^3+z^4$, $d_0=2z^2+z^3$ and use the vector
+\[
+ f_L=b_0,\quad f_C=b_0+d_0,\quad
+ f_s=U\ (s\in I\setminus\{L,C\}),\quad f_*=QU/(Q-1).
+\]
+Scale it to have default $K$. To check the formula, start immediately
+after $E_G$ with each tracked coordinate equal to one. The gains of the
+subsequent $E_L,E_C,E_L$ are $z,d_0,b_0$. The final tracked coordinates
+are exactly the displayed ones. Their weighted sum is
+$AU-z(U-b_0)-z^2(U-b_0-d_0)=AU-(U-1)=Q$. Starting the full cycle at
+$f$ therefore gives an initial gain $Q$ at $G$ and increases the default
+over the four steps by $Q(1+z+d_0+b_0)=QU$. Our choice of $f_*$ makes
+the whole vector multiply by $Q$. All entries reduce to the original
+normalized row at $z=1$.
+
+Define each remaining row by its instruction in the appendix, now dividing
+by $P_z^{|J|}$. These 22 transitions and the return from row four via $L$
+are identities throughout a neighborhood of one. For the other 2,233
+transitions the verifier checks that at $z=1$ there is a target strictly
+larger in \emph{every} coordinate. All 104,928 base inequalities are strict
+there. Indeed, in the cleared integer comparison of the appendix, the
+left side is divisible by seven and the right side has prime factors
+only $2,5,13$. The default caps are strict except the one fixed at $K$
+by normalization. Lean also checks the strict transitions and proves the
+base strictness in \texttt{Growth/Strict.lean}.
+Each strict inequality persists on an open interval. There are finitely
+many of them, so their intervals have a common open intersection containing
+one. The initial rows are monotone under restriction there: the leaf,
+cherry, remaining tracked shapes and default have increasing weights in
+row one. Each extension preserves monotonicity because its reset set is
+closed under restriction. Positivity and the induction of Section~5 now
+give \eqref{eq:marked}. Together with $F_T(z)\ge z^7Q(z)^t$ in the periodic
+family and padding by up to nine leaves, this also gives
+$\lim_n(\max_{|T|=n}F_T(z))^{1/n}=P_z$ on this interval.
+
+\subsection{Extracting the profile}
+Write $q_i=[z^i]Q$ and choose independent random variables $Y_1,\ldots,Y_t$
+with $\Pr_z(Y=i)=q_i z^i/Q(z)$. Their mean is $\mu=zQ'/Q$, and their
+variance $v$ is positive because both 3 and 4 occur. Differentiating the
+finite sum gives $d\mu/d\log z=v$. Thus $\alpha(z)=\mu/10$ parametrizes
+an open interval. For integers $j=t\mu+O(1)$,
+\[
+ [w^j]Q(w)^t \sim
+          \frac{Q(z)^t z^{-j}}{\sqrt{2\pi t v}} .
+ \tag{7}\label{eq:lclt}
+\]
+For completeness, the coefficient times $z^j/Q(z)^t$ is the probability
+that the sum is $j$. With $\phi(u)=\mathbb E_z e^{iuY}$, Fourier inversion
+expresses this probability as $(2\pi)^{-1}\int_{-\pi}^{\pi}
+\phi(u)^t e^{-iju}\,du$. The consecutive support points give
+$|\phi(u)|<1$ for $0<|u|\le\pi$. Near zero,
+$\phi(u)e^{-i\mu u}=1-vu^2/2+O(|u|^3)$, hence
+$|\phi(u)|\le e^{-vu^2/4}$ there. Substituting $u=y/\sqrt t$ and applying
+dominated convergence on this neighborhood gives $1/\sqrt{2\pi tv}$.
+The rest of the integral is exponentially small.
+
+Take $k=\lfloor\alpha(z)n\rfloor$, $t=\lfloor(n-7)/10\rfloor$ and
+$j=k-7$, so $j=t\mu+O(1)$. Equations \eqref{eq:coded} and \eqref{eq:lclt}
+give the lower bound in \eqref{eq:local}. In fact this lower bound applies
+for every $z>0$ and hence every $3/10<\alpha<1$, since $\mu$ increases from
+3 to 10 as $z$ goes from zero to infinity. In the interval where
+\eqref{eq:marked} holds, the matching upper bound is
+$M(n,k)z^k\le P_z^n/K$ by \eqref{eq:marked}. In particular there exists
+$a>0$ such that $M(n,\lfloor212n/325\rfloor)\ge a p^n/\sqrt n$
+for all sufficiently large $n$. The curvature of the profile is explicit as
+well. Differentiating \eqref{eq:local} gives $h'(\alpha)=-\log z$ and
+$h''(\alpha)=-10/v$. At $z=1$ the polynomial gives
+$v=10804/4225$.
+
+The weighted upper bound also controls every other fraction. Put
+$f(s)=\log Q(e^s)/10$. Then $f(0)=\log p$, $f'(0)=\alpha_*$, and
+$f(s)\le\log p+\alpha_*s+Bs^2$ for some $B>0$ and $|s|\le s_0$.
+Given $0\le d\le n$, choose $s=bd/n$ with
+$0<b\le\min(s_0,1/(2B))$. Bounding the high tail by
+$e^{-s(\alpha_*n+d)}F_T(e^s)$ and the low tail using $-s$ gives
+\[
+   \sum_{|k-\alpha_* n|\ge d}D_k(T)
+       \le \frac{2}{K}\,p^n\exp\!\left(-\frac{b d^2}{2n}\right)
+       \qquad (|T|=n\ge10).
+ \tag{8}\label{eq:tails}
+\]
+Thus $h(\alpha)<\log p$ at every $\alpha\ne\alpha_*$, and every sample
+size maximizing $M(n,k)$ satisfies $k=\alpha_*n+O(\sqrt{n\log n})$.
+In hosts realizing at least a fixed positive fraction of $S(n)$, dividing
+\eqref{eq:tails} by the number of shapes gives concentration on the
+$\sqrt n$ scale for the size of a uniformly chosen distinct shape.
+
+\section{Which hosts attain the growth rate?}\label{sec:stability}
+Call an occurrence of the period four consecutive attachment vertices with
+off-path subtrees $L,C,L,G$, in root-to-tip order. Include the four vertices
+and all four off-path subtrees in the occurrence, and exclude the subtree at
+its continuing edge. Let $r(T)$ be the fewest leaves left after contracting
+vertex-disjoint occurrences, each to its continuation. This contraction
+removes exactly ten leaves per occurrence. The remaining tree is called
+the core. Figure~\ref{fig:core} illustrates why periods can lie on several
+branches of one host.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.86cm,y=0.75cm,thick,line cap=round,
+  period/.style={draw=accent,fill=white,rounded corners=1pt,inner sep=2.3pt,
+                 font=\small,text=accent}]
+  \draw (0,0)--(1.8,0)--(2.8,1.05)--(4.4,1.05);
+  \draw (1.8,0)--(2.8,-1.05)--(4.4,-1.05);
+  \node[period] at (.85,0) {$L,C,L,G$};
+  \node[period] at (3.4,1.05) {$L,C,L,G$};
+  \node[period] at (3.4,-1.05) {$L,C,L,G$};
+  \fill (1.8,0) circle (1.7pt);
+  \foreach \y in {-1.05,1.05} \fill[accent] (4.4,\y) circle (2pt);
+  \draw[->,thin] (5.15,0)--(7.05,0) node[midway,above,font=\small]{contract};
+  \draw (7.8,0)--(9,.72) (7.8,0)--(9,-.72);
+  \fill (7.8,0) circle (1.7pt);
+  \foreach \y in {-.72,.72} \fill[accent] (9,\y) circle (2pt);
+\end{tikzpicture}
+\caption{Each box represents the ten side leaves and four attachment
+vertices of Figure~\ref{fig:block}. Contracting the three boxes in this
+32-leaf host gives the two-leaf cherry.}
+\label{fig:core}
+\end{figure}
+
+\heading{Theorem (structure of extremal hosts)}
+There are absolute constants $a,b>0$ such that, for every $n$-leaf
+host $T$ with $n\ge10$,
+\[
+        p^n e^{-b r(T)} \ \le\ S(T)+1
+        \ \le\ K^{-1}p^n e^{-a r(T)} .                  \tag{9}\label{eq:rigidity}
+\]
+Consequently $S(T_n)^{1/n}\to p$ if and only if $r(T_n)=o(n)$ for a
+sequence of $n$-leaf hosts. For each fixed $c>0$, every host with
+$S(T)\ge c p^n$ has a core of bounded size, with a bound depending only
+on $c$. In particular this applies to every exact maximizer at every $n$.
+The upper bound in \eqref{eq:rigidity} uses the strict comparisons of the
+certificate. Its converse has a direct decoding proof.
+
+\emph{Upper bound.}
+Work at $z=1$ and follow the induction of Section~5 from the all-ones row.
+Use the 23 identities designated in Section~\ref{sec:marked} whenever their
+row and side match. For every other small attachment choose one of its
+strictly dominating rows. Finiteness and positivity give a common
+$0<\theta<1$ such that each such attachment costs a factor of at most
+$\theta$ in the normalized induction bound. The strict base inequalities
+give the same conclusion for a terminal split with two small children,
+after increasing $\theta$ if necessary. At a split with two large children
+the two factors multiply, since the induction continues in the all-ones
+row on each child.
+
+Let $s$ count the strict attachments and $B$ the terminal splits. Induction
+now gives $S(T)+1\le p^n\theta^{s+B}/K$. There are $B-1$ splits with
+two large children, so the intervening single-child paths form at most
+$2B-1$ runs, counting the run above the first split. Cutting at the $s$
+strict attachments leaves at most $2B-1+s$ runs of identities.
+
+In the directed graph of the row instructions, every edge increases its
+row index except the edge $4\to1$. The only directed cycle is
+$2\xrightarrow{L}3\xrightarrow{C}4\xrightarrow{L}1\xrightarrow{G}2$,
+as is seen directly from the parent column of the table. In a run of
+identities, every edge outside this cycle occurs at most once and the
+cycle edges form a single consecutive segment. Its complete turns starting
+at row two are disjoint occurrences of the period. At most three initial
+and three final edges of the segment are unused. There are at most 23 other
+edges in a run. Each unused side costs at most nine leaves, and each terminal
+split contains at most 18 leaves. The occurrences on different paths are
+vertex-disjoint. They give
+\[
+ r(T)\le 18B+9s+9(23+6)(2B-1+s)\le 600(B+s).
+\]
+The upper inequality follows with $a=-\log(\theta)/600$.
+
+\emph{Lower bound.}
+Contract a maximum packing, leaving a core with $r=r(T)\ge1$ leaves.
+To recover $T$, insert strings of periods on the edges of the core and
+possibly above its root. There are $2r-1$ possible positions, one immediately
+above each core vertex. Write $m=(n-r)/10$ and let $u\le 2r-1$ be the
+number of occupied positions. Work upwards in the core. A binary join of
+two sets of nonempty outputs loses at most a factor of two, since its root
+determines the unordered pair. At an occupied position retain all the
+side leaves in its bottom period. Attaching these four fixed side shapes
+is injective on continuation shapes, by cancellation in an unordered pair.
+Every output now has at least eleven leaves. For each higher period at
+that position, the 65 prefix-free words give distinct outputs jointly with
+the choices below. Indeed equal outputs force the two words to be
+prefix-comparable by reading off side children of size at most six. The
+prefix code then fixes the word, and cancellation recovers the continuation.
+Multiplying over the core gives $S(T)\ge 2^{-(r-1)}65^{m-u}$.
+Since $65^m=p^{n-r}$, this implies the lower inequality in
+\eqref{eq:rigidity}, for example with $b=\log p+2\log65+\log2$.
+The equivalence and bounded-core assertions follow by taking logarithms
+and applying the lower bound for $S(n)$ from Section~3.
+
+\subsection{Leading constants along residue classes}
+For every $j\in\{0,\ldots,9\}$ there is $c_j>0$ such that
+\[
+                         S(10t+j)\sim c_j65^t .
+\]
+Only the boundedness in the earlier total-count theorem is needed for the
+upper part of this conclusion. The monotonicity that yields convergence
+has a short hand proof.
+
+Write $I=\DD(G)$ as before. Given any host $T$, attach one period above it.
+For each continuation shape outside $I$, use any of the 65 prefix-free
+words. A join of an $I$-letter with a continuation outside $I$ is itself
+outside $I$, since $I$ is closed under restriction. At every common
+decoding step the child outside $I$ identifies the continuation. Thus two
+equal outputs force their words to be prefix-comparable, and then equal,
+after which cancellation recovers the original shape. The attached $G$ side
+also supplies all nine shapes of $I$. Maximizing over the starting host
+gives, for every $n\ge1$,
+\[
+                       S(n+10)-9\ \ge\ 65(S(n)-9).       \tag{10}\label{eq:pump}
+\]
+For fixed $j$, $(S(10t+j)-9)/65^t$ is therefore nondecreasing starting
+with $10t+j\ge1$. It is bounded above by Section~5 and eventually positive
+by Section~3, so it has a positive finite limit. Adding back $9/65^t$
+gives the claim. The proof also identifies $c_j$ as the supremum of these
+shifted ratios. The Lean theorem \texttt{LeafGrowth.residue\_limit} gives
+the positive limit starting at any offset $n\ge10$.
+
+\subsection{The polynomial factor for a single sample size}\label{sec:single}
+In an open interval of sampling fractions around $\alpha_*$, the exact
+exponential rate in \eqref{eq:local} has a universal polynomial factor:
+\[
+ M(n,\lfloor\alpha n\rfloor)
+      =\Theta_\alpha\!\left(\frac{e^{n h(\alpha)}}{\sqrt n}\right).
+ \tag{11}\label{eq:sharp}
+\]
+In particular, $\max_k M(n,k)=\Theta(p^n/\sqrt n)$. Every host maximizing
+a single deck at $k=\lfloor\alpha n\rfloor$ in this interval has a bounded
+core, with the bound allowed to depend on $\alpha$. We prove the stronger
+pointwise estimate
+\[
+ z^kD_k(T)\le C P_z^n e^{-b_1r(T)}/\sqrt n                 \tag{12}\label{eq:pointwise}
+\]
+for $z$ in a closed interval about one with one in its interior. All
+constants in \eqref{eq:pointwise} can be chosen uniformly on that interval.
+
+\emph{Weighted word counts.}
+For a sequence of side branches, count each attainable word once with
+weight $z$ to the sum of its letters' leaf counts. Let $H$ be the total,
+including the empty word, and let $e_s$ be the total of words ending in
+$s$, divided by $z^{|s|}$. At an allowed position $e_s$ becomes the old
+$H$ for each allowed $s$. All other $e_s$ stay fixed. Consequently the
+coordinates $a_s=H-e_s$, with default $H$, evolve by the marked attachment
+rule, starting from ones. The exact rule resets every allowed coordinate
+to the gain. Resetting only its tracked coordinates, as in the certificate,
+gives an upper bound: each update is a nonnegative linear map on the
+coordinates, and an extra reset only reduces an entry. For a run of small
+sides of total cost $l$ with $s$ strict transitions, its word count is
+therefore at most $K P_z^l\theta^s$. Shrink the closed interval, if
+necessary, so that one $\theta<1$ works throughout, by the strict
+comparisons of Section~\ref{sec:marked}. The same argument as for the
+upper half of \eqref{eq:rigidity} gives
+$F_J(z)\le P_z^{|J|}e^{-a r(J)}/K$ whenever $|J|\ge10$, uniformly in $z$.
+
+\emph{One long string of periods.}
+Let $W_t(w)$ be the polynomial counting \emph{all} words on $t$ periods.
+Immediately after a $G$ all nine divided counts $e_s$ have a common
+value $v$, initially zero, and $H=1+A v$. Through $L,C,L$ the gain
+in $H$ is $(U-1)(1+(A-1)v)$ by the three gains computed in
+Section~\ref{sec:marked}, with $w$ as the marker. Thus the next $G$
+sets $v'=U+Qv$. It follows that
+\[
+                  W_t=1+AU\sum_{i=0}^{t-1}Q^i .
+\]
+For a nonnegative polynomial $B$ write
+$\|B\|_{z,\infty}=\max_j z^j[w^j]B(w)$.
+The Fourier proof of \eqref{eq:lclt}, taking absolute values before
+integrating, gives $\|Q^i\|_{z,\infty}\le C Q(z)^i/\sqrt{i+1}$ for
+\emph{every} coefficient. This is uniform on our closed interval:
+the tilted variance has a positive minimum, the third moment is bounded,
+and away from zero the characteristic function has modulus bounded
+strictly below one by compactness. Multiplication by $AU$ costs at most
+$A(z)U(z)$. Since $Q(z)$ is bounded away from one on the high side,
+summing the last display gives
+$\|W_t\|_{z,\infty}\le C'Q(z)^t/\sqrt{t+1}$.
+For instance, split the sum at $i=t/2$ and use a geometric series on
+each half.
+
+\emph{The rest of the host.}
+If $r=r(T)\ge n/2$, the weighted structural upper bound already implies
+\eqref{eq:pointwise}, with a reduced exponent $b_1>0$. Otherwise choose
+a maximum packing of periods. At one of its at most $2r-1$ core positions
+there is a string of $t\ge n/(40r)$ periods. Let $V$ be its continuing
+subtree. The path above this string has $q$ large side branches $J_i$
+and $q+1$ intervening runs of small sides. Any restriction can be described
+by a word on that upper path, a word on the string, and a terminal outcome
+from $V$, possibly empty. Reading the selected side shapes and suppressing
+empty branches reconstructs the restriction, and their leaf counts add.
+The upper path's word polynomial is bounded coefficient by coefficient by
+the product of the word polynomials of its runs and the $F_{J_i}$.
+Each factor chooses a word for its own positions, and concatenation
+covers every upper word.
+
+Let $s$ be the total of strict transitions on the small runs, each
+starting with the all-ones row. The $q+1$ factors of $K$ from those runs
+cancel all but one of the $q$ factors of $1/K$ from the large sides.
+Applying the weighted structural bound to $V$ as well (using a uniform
+constant for $|V|<10$), the product of all the outside factors at $z$ is
+at most
+\[
+ C P_z^{n-10t}\exp\{-a'(s+r(V)+\textstyle\sum_i r(J_i))\}
+\]
+for some $a'>0$. To relate its exponent to $r(T)$, pack the $t$ middle
+periods, use maximum packings inside $V$ and the $J_i$, and select the
+complete cycle turns in each small run. As in the proof of
+\eqref{eq:rigidity}, at most $9s+9\cdot29(s+q+1)$ small-side leaves are
+uncovered. Thus, with $E=s+r(V)+\sum_i r(J_i)$, we have
+$r(T)\le271E+270$, using $q\le\sum_i r(J_i)$. This constructs a packing
+regardless of which periods the original maximum packing used on the
+upper path.
+
+Finally $\|B W_t\|_{z,\infty}\le B(z)\|W_t\|_{z,\infty}$ for every
+polynomial $B$ with nonnegative coefficients. Multiplying the middle
+and outside bounds gives $C P_z^n e^{-b' r}/\sqrt{t+1}$. The lower bound
+on $t$ costs a factor of at most $\sqrt{40r}/\sqrt n$ in place of
+$1/\sqrt{t+1}$. Absorbing $\sqrt r$ into half of the exponential penalty
+proves \eqref{eq:pointwise}.
+
+For $k=\lfloor\alpha(z)n\rfloor$ the lower estimate
+\eqref{eq:lclt} matches \eqref{eq:pointwise} up to a constant and forces
+$r=O_z(1)$ for any maximizing host. This proves \eqref{eq:sharp}. At
+$z=1$ the same upper bound applies to every $k$. Moreover, using
+$\log z=s$ proportional to $(k-\alpha_*n)/n$ as in \eqref{eq:tails}
+gives, for absolute $c,C>0$,
+\[
+       M(n,k)\le C\frac{p^n}{\sqrt n}
+                   \exp\!\left(-c\frac{(k-\alpha_*n)^2}{n}\right).
+\]
+Comparison with the central lower bound improves the localization of
+every maximizing sample size to $k=\alpha_*n+O(\sqrt n)$. In a host
+realizing at least a fixed positive fraction of $S(n)$, the variance of the
+size of a uniformly chosen distinct shape is of order $n$. The upper bound
+follows by summing the tail bound in \eqref{eq:tails}. The pointwise bound gives each size
+probability at most $C/\sqrt n$, so any interval of radius
+$\delta\sqrt n$ about the mean has mass at most one half for a sufficiently
+small fixed $\delta>0$ and large $n$.
+
+\section{Further questions}
+The intermediate parts of the curve $h$ outside the interval in
+\eqref{eq:local} remain to be determined. The leading multiplicative constants for the largest single decks in
+\eqref{eq:sharp} are also open. For the sum of all decks,
+Section~\ref{sec:stability} proves that ten residue-class constants exist.
+Their values, the possible bounded cores of exact maximizers, and the
+placement of periods on a maximizing core remain to be determined.
+
+\paragraph{Computation and authorship.}
+The accompanying Python verifier uses exact integer arithmetic. OpenAI Codex
+generated the proof, certificate, software and manuscript in an interactive
+research session. The repository maintainer is The-Anh Vu-Le. Independent expert
+review is pending.
+
+\appendix
+\section{Certificate data}\label{app:data}
+Define $P=(L,H)$, $B=(C,C)$, $F=(L,B)$ and $J=(C,H)$, in addition to
+$L,C,H,G$ in Section~3. The alphabet $I$ consists of
+\[
+       L,\ C,\ H,\ P,\ B,\ (L,P),\ F,\ J,\ G.
+\]
+Let $a_0=\1$. For $a_1$, divide all entries in the following row by 2080.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Coordinate & $L$ & $C$ & Each of the other seven & Default\\
+\midrule
+Numerator & 1176 & 2352 & 3136 & 3185\\
+\bottomrule
+\end{tabular}
+\end{center}
+The relative coordinates in this row come from the period. If their sum
+is $x$, then $E_G$ sets all nine tracked coordinates to $x$. The next
+three operators $E_L,E_C,E_L$ give the final coordinates $3x$ for the leaf,
+$6x$ for the cherry and $8x$ for each of the other seven shapes. Their sum
+is $65x$. The default increases by $x+x+3x+3x=8x$. For a vector multiplied
+by $65$ over the period, normalizing its initial default to $1$ gives
+$1+8x=65$, so $x=8$. Dividing the final coordinates by $65$ gives the initial
+relative weights $24/65$, $48/65$, and $64/65$. Scaling the default to
+$K=49/32$ gives the row above. The remaining checks ensure that this choice
+also controls the transitions away from the period.
+
+Each entry $(i,k,Z)$ below specifies $a_i=p^{-|Z|}E_Za_k$. This table
+defines all remaining vectors and does not require a search.
+\begin{center}
+\begin{tabular}{rrl@{\hspace{3.5em}}rrl}
+\toprule
+$i$ & $k$ & $Z$ & $i$ & $k$ & $Z$\\
+\midrule
+2 & 1 & $G$      & 13 & 1 & $(C,B)$ \\
+3 & 2 & $L$      & 14 & 2 & $C$ \\
+4 & 3 & $C$      & 15 & 3 & $H$ \\
+5 & 0 & $C$      & 16 & 5 & $L$ \\
+6 & 1 & $H$      & 17 & 6 & $L$ \\
+7 & 1 & $P$      & 18 & 9 & $L$ \\
+8 & 1 & $B$      & 19 & 10 & $L$ \\
+9 & 1 & $F$      & 20 & 14 & $L$ \\
+10 & 1 & $J$     & 21 & 15 & $L$ \\
+11 & 1 & $(L,F)$ & 22 & 17 & $C$ \\
+12 & 1 & $(C,P)$ & 23 & 21 & $C$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each vector has the form $u/(2080p^e)$ for an integer vector $u$ and a
+nonnegative integer $e$. Applying an instruction replaces $u$ by $E_Zu$
+and increases $e$ by $|Z|$. To compare coordinates $x/(2080p^e)$ and
+$y/(2080p^f)$, the exact test for the first to be at most the second is
+\[
+                        x^{10}65^f\leq y^{10}65^e .
+\]
+For a base tree $(X,Y)$, enumerate the distinct unordered root-child pairs
+of its induced non-leaf shapes. Let $u_*$ be the default entry of $u$, and
+use that entry for all untracked shapes. Its integer score is
+\[
+ w=2u_*+\sum_{\{s,t\}}\min(u_s,u_t),
+\]
+where an equal-child pair is included once when present. Fact 3 is exactly
+$(49w)^{10}\leq(32\cdot2080)^{10}65^{n+e}$.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{decks} A. Clifton, É. Czabarka, A. Dossou-Olory, K. Liu, S. Loeb,
+U. Okur, L. Székely and K. Wicke. Decks of rooted binary trees.
+\emph{European Journal of Combinatorics} 124 (2025), 104076.
+\href{https://doi.org/10.1016/j.ejc.2024.104076}{doi:10.1016/j.ejc.2024.104076}.
+\bibitem{universal} A. Clifton, É. Czabarka, K. Liu, S. Loeb, U. Okur, L. Székely
+and K. Wicke. Universal rooted phylogenetic tree shapes and universal tanglegrams.
+\href{https://arxiv.org/abs/2308.06580}{arXiv:2308.06580} (2023).
+\bibitem{ordinary} É. Czabarka, L. A. Székely and S. Wagner. On the number of
+nonisomorphic subtrees of a tree. \emph{Journal of Graph Theory} 87 (2018), 89--95.
+\href{https://doi.org/10.1002/jgt.22144}{doi:10.1002/jgt.22144}.
+\bibitem{induce} É. Czabarka, L. A. Székely and S. Wagner. Inducibility in binary
+trees and crossings in random tanglegrams. \emph{SIAM Journal on Discrete Mathematics} 31 (2017), 1732--1750. \href{https://doi.org/10.1137/16M1060741}{doi:10.1137/16M1060741}.
+\bibitem{fib} A. A. V. Dossou-Olory. Leaf-induced subtrees of leaf-Fibonacci trees.
+\emph{Discrete Mathematics Letters} 1 (2019), 1--7.
+\href{https://arxiv.org/abs/1811.06392}{arXiv:1811.06392}.
+\bibitem{complete} A. A. V. Dossou-Olory and I. Boadi. On isomorphism classes of
+leaf-induced subtrees in topological trees.
+\href{https://arxiv.org/abs/2206.14287}{arXiv:2206.14287} (2022).
+\bibitem{words} C. Elzinga, S. Rahmann and H. Wang. Algorithms for subsequence
+combinatorics. \emph{Theoretical Computer Science} 409 (2008), 394--404.
+\href{https://doi.org/10.1016/j.tcs.2008.08.035}{doi:10.1016/j.tcs.2008.08.035}.
+\bibitem{etherington} I. M. H. Etherington. Non-associate powers and a functional
+equation. \emph{Mathematical Gazette} 21 (1937), 36--39.
+\href{https://doi.org/10.2307/3605743}{doi:10.2307/3605743}.
+\bibitem{otter} R. Otter. The number of trees. \emph{Annals of Mathematics}
+49 (1948), 583--599. \href{https://doi.org/10.2307/1969048}{doi:10.2307/1969048}.
+\end{thebibliography}
+\endgroup
+\end{document}

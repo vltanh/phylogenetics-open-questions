@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\mathrm{OPT}}
+\title{Approximating maximum-weight trace by ordered labels and row shifts}
+\author{}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+For weighted matches between ordered rows, let $W$ be the total positive input weight and let $L$ be the maximum number of participating positions in a row. We give a polynomial-time algorithm attaining $W/[4(L-1)]$ for $L\ge2$, and all of $W$ for $L=1$. A minimum cut finds the least weighted total column displacement $D^*$. It yields both a potentially stronger rounding guarantee and an upper certificate for the optimal trace. For arbitrary numbers of rows of length $L$, instances with a single compatible match per row pair have optimal value at most $(1/L+\varepsilon)W$. Thus the dependence on $L$ in a guarantee measured against $W$ is sharp up to a constant. A universal constant relative to the optimal trace remains open.
+\end{abstract}
+
+\section{Which approximation problem?}
+Kececioglu's Definition 3 and Section 6 ask about a constant worst-case approximation for maximum-weight trace~\cite{K}. Each character belongs to an ordered row. A trace is a subset of the candidate matches whose connected components admit a linear order respecting the strict order within every row. Its score is the sum of selected weights. We consider rational weights to specify the algorithm's input. Discard nonpositive matches: deleting edges preserves feasibility. Keep the $N$ positions incident to the remaining matches $E$, and put $W=\sum_{e\in E}w_e$. When $W=0$ the empty trace is optimal. Below $W>0$ and $N\ge2$.
+
+An integer label $t_v$ for each retained position, strictly increasing along each row, gives a feasible trace consisting of all matches with equally labeled endpoints. Conversely, topologically ordering the components of any feasible trace gives such labels and keeps every one of its matches. If several components occupy a column, they can be ordered arbitrarily within it: every directed row constraint strictly increases the label. Thus optimizing the total weight of equalities gives the original optimum. Removing blank columns bounds labels by $0,\ldots,N-1$ and weakly decreases pairwise displacement. Omitted characters can be reinserted by spacing the retained columns more widely than the longest original row, preserving their equalities and order.
+
+Kececioglu and Myers~\cite[Section 5.2]{KM} report a spanning-tree approximation attaining $2/k$ of optimum on $k$ rows. The branch-and-cut treatment of Reinert et al.~\cite{R} addresses exact optimization. Korostensky and Gonnet~\cite{KG} approximate a circular-tour scoring function. The catalogue's separate greedy obstruction for question 1993.5 concerns a particular heuristic. Our guarantees below parameterize the original trace objective by row length, mean displacement, and the interaction graph.
+
+\section{A cut and a rounding algorithm}
+Write $d_e(t)=|t_u-t_v|$ for a match $e=uv$, $D(t)=\sum_e w_e d_e(t)$, and $S(t)=\sum_{e:d_e(t)=0}w_e$. Minimize $D$ over ordered integer labels and call its minimum $D^*$.
+\begin{theorem}\label{th:cut}
+A single minimum cut computes $D^*$ and minimizing labels $t^*$. Moreover
+\[
+ W-D^*\ \le\ S(t^*)\ \le\ \OPT\ \le\ W-\frac{D^*}{N-1}.
+\]
+\end{theorem}
+\begin{proof}
+Use a threshold vertex $(v,h)$ for each $1\le h<N$, with source-side membership meaning $t_v\ge h$. Write $(v,0)=s$ and $(v,N)=z$ for the terminals. Add arcs $(v,h+1)\to(v,h)$ for $1\le h<N-1$. For consecutive surviving positions $u,v$ of a row add $(u,h)\to(v,h+1)$ for $0\le h<N$. Give all these arcs capacity $1+(N-1)W$. For each match add arcs both ways of capacity $w_e$ between its endpoints at each same threshold $1\le h<N$. There are $O(N^2)$ vertices and $O(N^2+N|E|)$ arcs. Distinct consecutive labels assigned by scanning one row at a time exhibit a cut costing at most $(N-1)W$. A minimum cut consequently respects every implication. Its threshold prefixes describe precisely the ordered labels. A match crosses in the charged direction at $d_e(t)$ thresholds. Hence the finite cut cost is exactly $D(t)$. This construction specializes the ordered-label cut technique of Ishikawa~\cite{I}. Rational capacities may be scaled by a common denominator of polynomial bit length.
+
+Every missed match has positive integer displacement, so the total missed weight for $t^*$ is at most $D^*$. Take an optimal trace, label its occupied columns consecutively, and count only its missed matches in $D$. Each costs at most $(N-1)w_e$, whence $D^*\le (N-1)(W-\OPT)$.
+\end{proof}
+
+\begin{theorem}\label{th:shift}
+Given feasible labels $t$ and integer $K\ge1$, a deterministic polynomial-time algorithm for $K=O(N)$ returns feasible labels of score at least
+\[
+ G_t(K)=\sum_e w_e\frac{(K-d_e(t))_+}{K^2}\ \ge\ \frac{W}{K}-\frac{D(t)}{K^2}.
+\]
+For labels in $0,\ldots,N-1$, the best value over all positive integer widths occurs with $K\le\max(1,2\max_e d_e(t))$.
+\end{theorem}
+\begin{proof}
+Shift each row by an independent uniform integer in $0,\ldots,K-1$. The ordering within a row is preserved. For endpoints in distinct rows with gap $d$, exactly $(K-d)_+$ of the $K^2$ ordered pairs of offsets make their new labels equal. The formula follows by linearity of expectation and $(K-d)_+\ge K-d$. Fix the row offsets in order. The conditional mean before a choice is the average of the $K$ conditional means afterwards, so selecting a maximizer preserves the bound. To score one candidate offset it suffices to evaluate its incident matches. A fixed neighbor gives a deterministic equality and a free one gives probability $1/K$ or zero. With $K\ge\max d_e(t)$ the displayed bound is an equality. Its derivative as a real function of $K$ is $(2D(t)-WK)/K^3$, nonpositive for $K\ge2\max d_e(t)$. The zero-gap case attains $W$ at $K=1$.
+\end{proof}
+
+\begin{corollary}\label{cor:bounds}
+Put $A=D^*/W$. Optimizing the width from the cut labels returns at least $W/(2\max(1,\lceil2A\rceil))$. If $L$ is the largest number of retained positions in any row, a second run from the consecutive within-row ranks returns at least $W/[4(L-1)]$ for $L\ge2$, and $W$ for $L=1$. Both bounds also hold with $\OPT$ in the numerator.
+\end{corollary}
+\begin{proof}
+At $K=\max(1,\lceil2A\rceil)$, $D^*\le WK/2$. Theorem~\ref{th:shift} gives $W/(2K)$. For rank labels, $d_e\le L-1$. At $K=2(L-1)$ each edge contributes at least $w_e/[4(L-1)]$. Exhaustive width selection is at least as good, even if the displayed width lies past the searched interval. For $L=1$ all rank labels coincide. Finally $W\ge\OPT$.
+\end{proof}
+
+\section{Combining certificates with the spanning-tree method}
+Let $P_{ij}$ be the optimal pairwise trace weight and $P=\sum_{i<j}P_{ij}$. A two-row dynamic program computes $P_{ij}$: at prefix $(a,b)$ choose the maximum of skipping either last position or coalescing them and adding their available positive weight (zero for a missing edge). Store traceback pairs of positive weight. In the row interaction graph, give edge $ij$ weight $P_{ij}$ and let $F$ be a maximum-weight spanning forest. Write $p(F)=\sum_{ij\in F}P_{ij}$.
+\begin{lemma}\label{lem:forest}
+The forest gives a trace worth at least $p(F)$ and $\OPT\le P$. In particular $p(F)\ge 2P/k$ for $k\ge2$ participating rows. If the interaction graph is covered by $a\ge1$ forests, $p(F)\ge P/a$.
+\end{lemma}
+\begin{proof}
+A joint trace restricts to a pairwise trace in each pair. To realize the selected pair alignments, remove a leaf row and induct on the forest. Align the new leaf to its neighbor by refining the existing alignment: keep all existing columns and insert columns as necessary between successive neighbor positions for the new unmatched positions. Any slots shared with existing columns can instead use freshly inserted columns there. All old matches and all selected new matches survive. The implementation equivalently identifies the selected pairs and topologically sorts the quotient. The $k$ stars around each row are forests and their total weights sum to $2P$. Each extends to a spanning forest, proving the first ratio. A cover by $a$ forests has total weight at least $P$ across its members, proving the second.
+\end{proof}
+Return the best trace from both shift runs and the spanning forest. An instance then carries the lower certificate from its actual score and the upper certificate $\min(P,W-D^*/(N-1))$. Equality certifies optimality. For a forest interaction graph the pairwise upper bound is attained exactly.
+
+\section{A limitation of total-input-weight bounds}
+\begin{theorem}\label{th:barrier}
+For each integer $L\ge1$ and $\varepsilon>0$ there exist rows of length $L$ with one unit match per unordered row pair and $\OPT\le (1/L+\varepsilon)W$.
+\end{theorem}
+\begin{proof}
+Choose $k\ge2$ rows and in each of their $M=\binom{k}{2}$ pairs choose one of the $L^2$ position pairs independently and uniformly. Each pair in isolation is a valid alignment. Fix a joint labeling. In each pair of rows at most $L$ position pairs can share a label since their labels increase strictly. The number of satisfied matches is a sum of $M$ independent indicators, of mean at most $M/L$. Hoeffding's inequality~\cite{H} bounds the probability of exceeding $(1/L+\varepsilon)M$ by $\exp(-2\varepsilon^2 M)$. At most $(kL)^{kL}$ labelings need be considered after compressing columns. Their union has probability at most
+$\exp(kL\log(kL)-\varepsilon^2 k(k-1))<1$ for all sufficiently large $k$. Some instance therefore satisfies the bound for every labeling.
+\end{proof}
+This limits certificates expressed as a fraction of $W$ even on pairwise-consistent inputs. The worst-case constant-factor approximation relative to $\OPT$ when the number of rows, row length and mean displacement all grow is still unresolved.
+
+\begin{thebibliography}{9}
+\bibitem{K} J. Kececioglu. The maximum weight trace problem in multiple sequence alignment. CPM 1993, pp. 106--119, especially p. 118. \href{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}{Author's copy}.
+\bibitem{KM} J. Kececioglu and E. W. Myers. Combinatorial algorithms for DNA sequence assembly. Algorithmica 13 (1995), 7--51. \href{https://doi.org/10.1007/BF01188580}{DOI}.
+\bibitem{R} K. Reinert, H.-P. Lenhof, P. Mutzel, K. Mehlhorn and J. Kececioglu. A branch-and-cut algorithm for multiple sequence alignment. RECOMB 1997. \href{https://experts.arizona.edu/en/publications/branch-and-cut-algorithm-for-multiple-sequence-alignment/}{Publication record}.
+\bibitem{KG} C. Korostensky and G. H. Gonnet. Near optimal multiple sequence alignments using a traveling salesman problem approach. SPIRE 1999. \href{https://people.inf.ethz.ch/gonnet/papers/spirefinal/node4.html}{Scoring function}.
+\bibitem{I} H. Ishikawa. Exact optimization for Markov random fields with convex priors. IEEE TPAMI 25 (2003), 1333--1336. \href{https://hfs.w.waseda.jp/MRF.pdf}{Author's copy}.
+\bibitem{H} W. Hoeffding. Probability inequalities for sums of bounded random variables. JASA 58 (1963), 13--30. \href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,129 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{An efficient fit for Yule's finite-age genus-size distribution}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Yule fitted the age of a taxonomic group and the ratio of its specific to generic mutation rates by matching the frequency of monotypic genera and the mean genus size. He asked for a fit with smaller sampling errors. Under his multinomial sampling calculation, one score update from the moment fit attains the full Fisher information. We prove that the asymptotic covariance decreases strictly in every parameter direction at every positive finite age and rate ratio. At the four parameter pairs in Yule's Table IV, the resulting model-based first-order standard errors fall by 31--40\% for age and 29--38\% for the ratio. We give the precise range of the original moment equations and apply the update to the four appendix histograms.
+\end{abstract}
+
+\section{The distribution that Yule fitted}
+Yule measured age $\tau>0$ in doubling periods of the number of species within a genus. He wrote $\rho>0$ for the specific mutation rate divided by the generic mutation rate. His finite-time frequencies include a primordial group and younger genera. He used the fraction of single-species genera and the mean number of species per genus to estimate $\tau,\rho$ by inverse interpolation (pp.~51--53). On pp.~62--64 he calculated the sampling errors and asked for a more precise method \cite{yule}. Throughout, $N$ sampled genera have independent sizes with his normalized frequencies, equivalently multinomial frequency counts conditional on $N$. This is the sampling experiment used by his error calculation. Sampling one reconstructed tree under specified root, stopping, ascertainment or survival conditions can require another likelihood.
+
+Put $a=2^{-\tau}$, $\theta=1/\rho$ and $b=1-a$. A genus of a given age has a positive geometric size $K$ with success parameter $U$ equal to two raised to minus that age. The normalized age frequency from exponential growth, cut off at the present group age, gives $U=\max(a,V)$ where $P(V\leq u)=u^\theta$ on $[0,1]$. The mass $a^\theta$ at $a$ is the primordial fraction. With $A=a^{\theta+1}$ the resulting mass is
+\begin{equation}
+ p_k=A b^{k-1}+\theta\int_a^1 u^\theta(1-u)^{k-1}\,du,\qquad k=1,2,\ldots .\label{law}
+\end{equation}
+At infinite age the primordial mass disappears. Likelihood computation for that limiting one-parameter Yule--Simon distribution was studied by Garcia Garcia \cite{garcia}. Reed and Hughes fit related models for live genera with different age and birth--death assumptions \cite{reed}. Lambert gives distributional and independence results for ages, sizes and coalescence times under explicit process and sampling conventions \cite{lambert}. These references motivate the model distinction. Our contribution concerns the efficiency loss of Yule's two actual summaries throughout the two-parameter finite-age family. Fisher's likelihood theory, which Yule cited, and Le Cam's one-step construction supply the general estimation method \cite{fisher,lecam}.
+
+\section{Starting from Yule's summaries}
+\begin{theorem}\label{start}
+Let $f=P(K=1)$ and $M=\E K$. Then
+\[
+ f=\frac{\theta+a^{\theta+1}}{1+\theta},\qquad
+ M=\begin{cases}(\theta-a^{\theta-1})/(\theta-1)&\theta\ne1,\\ 1-\log a&\theta=1.\end{cases}
+\]
+For $0<f<1$, set $s=f/(1-f)$. An interior solution exists precisely when $1/f<M$ and either $s\leq1$ or $M<s/(s-1)$. Whenever it exists, it is unique and can be found by scalar bisection.
+\end{theorem}
+\begin{proof}
+The geometric mixture proves normalization and positivity in \eqref{law}. For differentiable $g$, integration by parts gives $\E g(U)=g(1)-\int_a^1 g'(u)u^\theta\,du$. Use $g(u)=u$ and $g(u)=1/u$ for the two formulas. Write $w=-u^\theta\log u$. Differentiating this identity gives $f_a=a^\theta$, $f_\theta=\int_a^1 w$, $M_a=-a^\theta/a^2$ and $M_\theta=-\int_a^1 w/u^2$. Thus
+\[
+  \det D(f,M)=a^\theta\int_a^1 w(u)(a^{-2}-u^{-2})\,du>0.
+\]
+For fixed $f$, $a=[f-(1-f)\theta]^{1/(1+\theta)}$ with $0<\theta<s$. The derivative of $M$ on this curve equals the determinant divided by $f_a$, hence is positive. At the left endpoint $M\to1/f$. At the right endpoint $a\to0$ and the upper limit is $s/(s-1)$ for $s>1$, and infinity for $s\leq1$. For $s=1$ this follows also from $(a^{-z}-1)/z\geq-\log a$ for $z=1-\theta>0$. This gives both the open range and the bisection bracket.
+\end{proof}
+
+\section{What the two summaries lose}
+Write $S_k=\nabla\log p_k$ and $I=\E(S_K S_K^T)$. Define $T=(\mathbf1_{K=1},K)^T$, $\Sigma=\Var T$ and $J=D\E T$. Either coordinate system may be used, provided it is used throughout. Computing $S_k$ in $(a,\theta)$ requires only
+\begin{align}
+ p_{k,a}&=a^\theta b^{k-2}(1-ka),\label{a}\\
+ p_{k,\theta}&=A\log(a)b^{k-1}+\int_a^1 u^\theta(1+\theta\log u)(1-u)^{k-1}\,du.\label{shape}
+\end{align}
+The lower endpoint derivative of the integral cancels the $\theta$ part of the atom derivative in \eqref{a}. The shape derivative follows by differentiation on the finite integration interval.
+
+\begin{theorem}\label{gain}
+At every $0<a<1$, $\theta>0$, if a directional score is affine in $k$ for every $k\geq2$, its direction is zero. Consequently
+\[
+  I-J^T\Sigma^{-1}J\succ0,\qquad
+  J^{-1}\Sigma J^{-T}-I^{-1}\succ0 .
+\]
+Both conclusions about information order are preserved by the change to $(\tau,\rho)$.
+\end{theorem}
+\begin{proof}
+Set $h=\theta b/a$. Substituting $u=a+bz$ in the continuous part of \eqref{law} gives
+\[
+ \frac{p_k}{A b^{k-1}}=1+h\int_0^1(1+bz/a)^\theta(1-z)^{k-1}\,dz .
+\]
+The integral of $z^j(1-z)^{k-1}$ is $j!/[k(k+1)\cdots(k+j)]$. Expand $(1+bz/a)^\theta$ through $z^2$. The error is bounded by $Cz^3$ on each compact interior parameter neighborhood, also after one parameter derivative, since all relevant mixed derivatives are continuous there. The displayed ratio is therefore
+\[
+ 1+\frac{h}{k}+\frac{h^2}{k(k+1)}
+ +\frac{h^3(1-1/\theta)}{k(k+1)(k+2)}+O(k^{-4}).
+\]
+Taking its logarithm yields, with the same differentiated order of remainder,
+\[
+ \log p_k-\log(A b^{k-1})=
+  \frac{h}{k}+\frac{h^2}{2k^2}+\frac{C_3}{k^3}+O(k^{-4}),\qquad
+ C_3=-h^2+h^3(1/3-1/\theta).
+\]
+If $D_v\log p_k$ is affine for all $k\geq2$, subtract the affine score of the atom $A b^{k-1}$. What remains is affine and tends to zero, so vanishes identically. Comparing coefficients gives $D_vh=0$ and then $D_vC_3=0$. With $v=(x,y)$ the last quantity equals $h^3 y/\theta^2$, so $y=0$. Now $D_vh=-\theta x/a^2$ gives $x=0$.
+
+All sizes have positive mass. The functions $1,\mathbf1_{K=1},K$ are linearly independent on this support, hence $\Sigma\succ0$. Differentiating the total mass and the means gives $\E S_K=0$ and $\E[(T-\E T)S_K^T]=J$. The covariance of the projection of $S_K$ onto centered summaries is $J^T\Sigma^{-1}J$. In every nonzero direction the residual has positive variance by the preceding nonaffineness. It has finite variance since $p_k\leq b^{k-1}$ and \eqref{a}--\eqref{shape} give $\lVert S_k\rVert\leq C(1+k)$ locally. The Jacobian is invertible by Theorem~\ref{start}. For positive matrices $B\prec I$, diagonalization of $B^{-1/2}I B^{-1/2}$ gives $B^{-1}-I^{-1}\succ0$. Set $B=J^T\Sigma^{-1}J$. The coordinate change has nonsingular diagonal differential, so the inequalities transform by congruence.
+\end{proof}
+
+\section{A single efficient update}
+Use original coordinates $\eta=(\tau,\rho)$. For any histogram with counts $n_k$ and $N=\sum_k n_k>0$, obtain the starting value $\widetilde\eta$ by Theorem~\ref{start} with the empirical summaries. Use $(1,1)$ if the empirical pair falls outside the interior range. Transform the derivatives by $\partial_\tau=-(\log2)a\partial_a$ and $\partial_\rho=-\rho^{-2}\partial_\theta$. Evaluate
+\[
+ v=I(\widetilde\eta)^{-1}\frac1N\sum_k n_kS_k(\widetilde\eta),\qquad
+ \widehat\eta_j=\widetilde\eta_j\exp(v_j/\widetilde\eta_j)\quad (j=1,2).
+\]
+\begin{theorem}\label{efficient}
+For independent observations from \eqref{law} at any $\eta=(\tau,\rho)>0$, the estimator is positive in both coordinates and
+\[
+ \sqrt N(\widehat\eta-\eta)=I(\eta)^{-1}\frac{1}{\sqrt N}\sum_{i=1}^N S_{K_i}(\eta)+o_p(1)
+ \ \Longrightarrow\ \mathcal N(0,I(\eta)^{-1}).
+\]
+Its first-order variance is strictly smaller than that of Yule's two-summary fit for every nonzero linear contrast.
+\end{theorem}
+\begin{proof}
+The sample summaries satisfy the multivariate central limit theorem since all moments of $K$ are finite. The strict interior range and invertible Jacobian give a locally smooth inverse and $\widetilde\eta-\eta=O_p(N^{-1/2})$; the fallback probability tends to zero. The inverse-function delta method gives $J^{-1}\Sigma J^{-T}$ as the asymptotic covariance of the moment fit. On a compact neighborhood inside the parameter domain, normalized derivatives $|\partial^r p_k|/p_k$ are bounded by $C_r(1+k)^r$ through order three. Indeed $p_k\geq A b^{k-1}$, derivatives of the endpoint terms introduce at most one factor linear in $k$ per differentiation and bounded factors $b^{-1},a^{-1},\log a$, and shape derivatives of the integral have bounded multipliers there. These bounds pass to log derivatives. The geometric tail therefore permits differentiation of mass and expectations, giving $\E\nabla S_K=-I$ and continuity of the information. The law of large numbers for the Hessian at the truth and the integrable uniform third-derivative bound imply that its empirical average along the segment to $\widetilde\eta$ tends to $-I$ in probability. Taylor expansion of the mean score cancels $\widetilde\eta-\eta$ after the update. Indeed $v=O_p(N^{-1/2})$ and exponentiation adds $O_p(N^{-1})$ relative to $\widetilde\eta+v$. Positivity follows from the exponential. The central limit theorem for the score sum and Theorem~\ref{gain} give the conclusions.
+\end{proof}
+
+\section{The four original samples}
+The first table compares asymptotic standard errors of the two procedures at the same Table~IV parameters and $N$. We recomputed both under \eqref{law}. Yule's historical error calculation used the observed genus-size dispersion. The last decimals of his interpolated estimates also differ from solving the moment equations directly.
+\begin{center}
+\begin{tabular}{lrrrrrrr}\toprule
+ & $N$ & $\tau$ & $\rho$ & old $\tau$ & new $\tau$ & old $\rho$ & new $\rho$\\\midrule
+Chrysomelidae &627&6.280&1.925&.3727&.2243&.1660&.1034\\
+Cerambycinae &1024&4.980&1.188&.4203&.2575&.0772&.0523\\
+Snakes &293&4.260&1.253&.5481&.3659&.1588&.1130\\
+Lizards &259&4.281&1.496&.4589&.3172&.2081&.1487\\\bottomrule
+\end{tabular}
+\end{center}
+Here are the fitted parameters from the species-per-genus histograms printed in the appendix, using the genus counts at their original resolution. The Cerambycinae histogram on p.~86 sums to 5,719 species; Table~IV on p.~53 gives 5,718. We retained the appendix count of four genera of size 12.
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+ & moment $\tau$ & moment $\rho$ & updated $\tau$ & updated $\rho$\\\midrule
+Chrysomelidae &6.3134&1.9235&6.4123&1.9087\\
+Cerambycinae &4.9741&1.1879&4.7521&1.2351\\
+Snakes &4.2663&1.2503&4.1012&1.3153\\
+Lizards &4.3171&1.4915&4.7135&1.3451\\\bottomrule
+\end{tabular}
+\end{center}
+The gain concerns repeated multinomial sampling from the stated family. The two tables give model-based first-order precision and fitted values respectively. For dependence, heterogeneity between genera, or coarse grouping, the sampling variance would require that observation model.
+
+\begin{thebibliography}{9}
+\bibitem{yule} G.~U. Yule (1925). A mathematical theory of evolution, based on the conclusions of Dr. J.~C. Willis, F.R.S. \emph{Phil. Trans. R. Soc. B} 213, 21--87. \href{https://doi.org/10.1098/rstb.1925.0002}{DOI}.
+\bibitem{fisher} R.~A. Fisher (1922). On the mathematical foundations of theoretical statistics. \emph{Phil. Trans. R. Soc. A} 222, 309--368. \href{https://doi.org/10.1098/rsta.1922.0009}{DOI}.
+\bibitem{lecam} L. Le Cam (1956). On the asymptotic theory of estimation and testing hypotheses. \emph{Proc. Third Berkeley Symposium}, vol.~I, 129--156. \href{https://doi.org/10.1525/9780520313880-014}{DOI}.
+\bibitem{reed} W.~J. Reed and B.~D. Hughes (2002). On the size distribution of live genera. \emph{J. Theor. Biol.} 217, 125--135. \href{https://doi.org/10.1006/jtbi.2002.3009}{DOI}.
+\bibitem{garcia} J.~M. Garcia Garcia (2011). A fixed-point algorithm to estimate the Yule--Simon distribution parameter. \emph{Appl. Math. Comput.} 217, 8560--8566. \href{https://doi.org/10.1016/j.amc.2011.03.092}{DOI}.
+\bibitem{lambert} A. Lambert (2025). Ages, sizes and (trees within) trees of taxa and of urns, from Yule to today. \emph{Phil. Trans. R. Soc. B} 380, 20230305. \href{https://doi.org/10.1098/rstb.2023.0305}{DOI}.
+\end{thebibliography}
+\end{document}

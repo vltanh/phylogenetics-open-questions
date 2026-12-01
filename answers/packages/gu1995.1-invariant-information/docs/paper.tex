@@ -1,0 +1,323 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\al}{\alpha}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\Ieff}{I_{\mathrm{eff}}}
+\newcommand{\Iknown}{I_{\mathrm{known}}}
+\newcommand{\E}{\mathbb E}
+\title{How gamma-rate uncertainty hides invariant sites\\on a DNA tripod}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\textbf{Partial answer to \texttt{gu1995.1}; scoped results Claimed.}\\
+\small Paper and Lean source reviewed by agents; no Lean compilation, kernel audit, nor Palomar comparison was run. No human review is claimed.
+\end{center}
+\begin{abstract}
+Gu, Fu and Li asked how accurately the invariant-site fraction can be estimated when a gamma rate distribution also places many sites near rate zero. We calculate the exact leading loss of information in a continuous Gamma+I Jukes--Cantor model on three DNA sequences, with known positive pendant lengths. If the gamma shape is $\al\downarrow0$, the variable-site fraction is $w>0$, and $L=\log(1/\al)$, the efficient per-site Fisher information for the invariant fraction, with shape unknown, is asymptotic to $\al C/(wL^3)$. When shape is known it is asymptotic to $15\al L/(16w)$. Thus estimating shape costs a fourth power of $L$ in relative efficiency. We give the explicit positive coefficient $C$, prove its sharp lower bound with equality exactly for equal pendant lengths, and prove a general finite-spectral formula that yields the DNA result. The result concerns all labeled site patterns, not a lossy pairwise summary. It quantifies a boundary-information obstruction, but does not supply a uniform finite-sample estimator or solve the general unknown-tree estimation question.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+The catalogue entry \texttt{gu1995.1} asks for accurate estimation of the proportion of invariant sites in the setting introduced by Gu, Fu and Li \cite{gu}. We focus on the particular difficulty that a continuous gamma distribution with small shape also has much of its mass close to zero. Identifiability, numerical optimization, and the amount of statistical information at this boundary are different questions.
+
+Existing literature already addresses substantial parts of the estimation problem. Steel, Huson and Lockhart give a capture--recapture approach to invariant-site estimation \cite{steel}. Chai and Housworth analyze an identifiability argument for continuous GTR+$\Gamma$+I, with its stated model conditions \cite{chai}. Nguyen, von Haeseler and Minh give an improved optimization heuristic for the commonly implemented discrete-gamma model \cite{nguyen}. Jia, Lo and Ho investigate sensitivity to rate-heterogeneity modeling and the number of discrete categories \cite{jia}. We do not claim that invariant-site estimation itself is new or unanswered.
+
+The repository also contains related work. The directory \texttt{allman2008-gamma.1} treats joint parameter identification, a regular seven-reading quartet inverse, fixed-parameter sampling laws, and confidence boxes. The directory \texttt{allman2008-gamma.3} treats rate calibration and joint estimation. Their fixed-interior-point and compact-domain statements do not give the small-shape profiled-information limit proved here. The exact Gu identifier was absent from the audited 286 pull requests, 308 remote branch trees, and all-path history at base commit \texttt{0960bcc7}. The audit and its limits are recorded in \path{docs/literature-audit.md}; failure to find a matching theorem is not a guarantee of novelty.
+
+We fix a rooted three-leaf star with pendant lengths $x,y,z>0$. The root is uniform on four states. Conditional on a rate $r$, the JC transition on an edge of length $x$ has diagonal $(1+3\ee^{-rx})/4$ and off-diagonal $(1-\ee^{-rx})/4$. These are spectral length units; conventional JC substitution lengths are obtained by multiplying by $3/4$. A site has rate zero with probability $\theta=1-w$, and otherwise has Gamma(shape $\al$, rate $\al$), independently across sites. The same rate is used on every edge of a site. Physically $0<w<1$; the analytic limits below hold for every fixed $w>0$. The pendant lengths are \emph{known and fixed}. We do not infer the lengths, substitution matrix, topology, or a discrete-gamma approximation.
+
+Our formal starting point is the standard gamma Laplace transform
+\begin{equation}\label{laplace}
+ g_s(\al)=\E[\ee^{-sR}]=(1+s/\al)^{-\al}
+ =\exp[-\al\log(1+s/\al)],\qquad F_s(\al)=1-g_s(\al).
+\end{equation}
+The classical gamma integral supplies this modeling identity. The Lean development defines the right-hand side directly: it does not construct the probability measure or formalize its integral. All numbered results below concern this explicit observational law and its actual derivatives.
+
+\section{Exact information and the full DNA observation}
+Consider finitely many nonconstant categories $i\in\mathcal I$. Write their variable-site probabilities as $q_i(\al)$ and derivatives as $d_i(\al)$. The observed probabilities are $p_i=wq_i$ and $p_0=1-wk$, where
+\[
+ k=\sum_iq_i,\qquad h=\sum_id_i,\qquad A=\sum_i\frac{d_i^2}{q_i},\qquad
+ H=\frac12\sum_{i,j}\frac{(q_id_j-q_jd_i)^2}{q_iq_j}.
+\]
+For a genuine positive law, the Fisher entries for $(w,\al)$ are obtained by summing $(\partial_u p)(\partial_v p)/p$ over the categories. Define $\Ieff=I_{ww}-I_{w\al}^2/I_{\al\al}$. Replacing $w$ by $\theta=1-w$ changes only the sign of the cross entry, so this is also the efficient information for $\theta$.
+
+\begin{theorem}[Exact finite-category identities]\label{exact}
+If every $q_i\ne0$, then $H=kA-h^2$. If also $w\ne0$ and $1-wk\ne0$, then
+\begin{align*}
+ I_{ww}&=\frac{k}{w(1-wk)},&
+ I_{w\al}&=\frac{h}{1-wk},&
+ I_{\al\al}&=wA+\frac{w^2h^2}{1-wk}
+             =\frac{w(A-wH)}{1-wk},\\
+ \det I&=\frac{H}{1-wk}.&&&
+\end{align*}
+If additionally $A-wH\ne0$, then
+\begin{equation}\label{schur}
+ \Ieff=\frac{H}{w(A-wH)}.
+\end{equation}
+For $q_i>0$, $H\geq0$. If moreover $w>0$, $1-wk>0$, and $A>0$, then $A-wH>0$.
+\end{theorem}
+\begin{proof}
+For nonzero $a,b$, expand
+\[
+ \frac{(ay-bx)^2}{ab}=\frac{ay^2}{b}+\frac{bx^2}{a}-2xy.
+\]
+Sum this equality over $i,j$ to obtain $H=kA-h^2$. The category-zero contribution to $I_{ww}$ is $k^2/(1-wk)$ and the other contributions sum to $k/w$; this gives its displayed form. The cross contributions are $wkh/(1-wk)+h$, and the shape contributions are $wA+w^2h^2/(1-wk)$. Substitution and common denominators give the determinant and Schur complement. Nonnegativity follows termwise in $H$. Finally,
+\[
+ A-wH=(1-wk)A+wh^2>0
+\]
+under the stated positivity hypotheses.
+\end{proof}
+
+For the DNA tripod let $s_1=x+y$, $s_2=x+z$, $s_3=y+z$, and $T=x+y+z$. There are five equality classes: all equal, exactly $12$ equal, exactly $13$ equal, exactly $23$ equal, and all different. Their multiplicities among the 64 labeled patterns are
+\[
+ (m_0,m_1,m_2,m_3,m_4)=(4,12,12,12,24).
+\]
+Define the linear Laplace-class map
+\[
+ B(g)=\begin{pmatrix}
+ (1+3g_1+3g_2+3g_3+6g_T)/16\\
+ 3(1+3g_1-g_2-g_3-2g_T)/16\\
+ 3(1+3g_2-g_1-g_3-2g_T)/16\\
+ 3(1+3g_3-g_1-g_2-2g_T)/16\\
+ 3(1-g_1-g_2-g_3+2g_T)/8
+ \end{pmatrix}.
+\]
+Here the nonconstant variable-site probabilities, in the middle-three and all-different order, are
+\begin{equation}\label{jcq}
+ \begin{split}
+ q_i&=\frac3{16}(-3F_{s_i}+F_{s_j}+F_{s_k}+2F_T),\\
+ q_D&=\frac38(F_{s_1}+F_{s_2}+F_{s_3}-2F_T),
+ \end{split}
+ \qquad \{i,j,k\}=\{1,2,3\}.
+\end{equation}
+
+\begin{lemma}[Grouping preserves the full observation]\label{group}
+For edge survival variables $u,v,z$, the root-averaged probability of a labeled JC pattern in class $c$ is
+\[
+ \frac{B(uv,uz,vz,uvz)_c}{m_c}.
+\]
+After the substitution $g=(1-F_{s_1},1-F_{s_2},1-F_{s_3},1-F_T)$, the Gamma+I class law is exactly
+\[
+ p_c=(1-w)\mathbf1_{\{c=0\}}+wB(g)_c,
+ \qquad p=(1-w\sum_iq_i,wq_1,wq_2,wq_3,wq_D),
+\]
+and $\sum_cp_c=1$. For any labeled sample with class labels $c_1,\ldots,c_n$,
+\[
+ \prod_{j=1}^n\frac{p_{c_j}}{m_{c_j}}
+ =\left(\prod_{j=1}^n m_{c_j}^{-1}\right)\prod_{j=1}^n p_{c_j}.
+\]
+For arbitrary class vectors $p,u,v$, with every $p_c\ne0$, the Fisher-entry reduction is
+\[
+ \sum_{a,b,c\in\{1,2,3,4\}}
+ \frac{(u_{C(a,b,c)}/m_{C(a,b,c)})(v_{C(a,b,c)}/m_{C(a,b,c)})}
+ {p_{C(a,b,c)}/m_{C(a,b,c)}}
+ =\sum_{c=0}^4\frac{u_cv_c}{p_c}.
+\]
+Thus equality-class counts retain the likelihood and Fisher information of the full labeled sample.
+\end{lemma}
+\begin{proof}
+Multiply the three JC transition entries and average over the four root states. The resulting five polynomials are the displayed $B$ with arguments $uv,uz,vz,uvz$. The Lean source checks all 64 labeled cases. Conditional edge survival products are $\ee^{-r s_i}$ and $\ee^{-rT}$; applying the background transform \eqref{laplace} gives the stated substitution. Replacing each $g_s$ by $1-F_s$ yields \eqref{jcq} and normalization by polynomial algebra. The likelihood identity is multiplication and rearrangement. Each class has $m_c$ terms in the last sum, each equal to $u_cv_c/(m_cp_c)$, which proves the Fisher identity. These polynomial, mixture, product, and finite-sum identities are all formal targets; the gamma integral is background as specified above.
+\end{proof}
+
+\section{A general small-shape information theorem}
+Use $t=\log(1/\al)$, so $\al=\ee^{-t}$ and the limit is $t\to\infty$. For $s>0$ put
+\[
+ z_s(t)=t+\log(s+\ee^{-t})=\log(1+s/\ee^{-t}),\qquad
+ D_s(t)=\ee^{-\ee^{-t}z_s(t)}\left(z_s(t)-\frac{s}{s+\ee^{-t}}\right).
+\]
+\begin{lemma}[Cancellation-safe gamma expansions]\label{gamma}
+For $s,\al>0$,
+\[
+ F_s'(\al)=\ee^{-\al\log(1+s/\al)}
+ \left(\log(1+s/\al)-\frac{s}{s+\al}\right).
+\]
+In particular $D_s(t)=F_s'(\ee^{-t})$, and
+\begin{align}
+ t\left(\frac{F_s(\ee^{-t})}{\ee^{-t}}-t-\log s\right)&\longrightarrow0,\label{probrem}\\
+ t\left(D_s(t)-t-\log s+1\right)&\longrightarrow0.\label{derrem}
+\end{align}
+\end{lemma}
+\begin{proof}
+The derivative follows by the chain and product rules. Write $a=\ee^{-t}$ and $z=z_s(t)$. First,
+\[
+ 0\leq\log(s+a)-\log s\leq a/s,
+ \qquad z/t\longrightarrow1,\qquad at^m\longrightarrow0
+\]
+for every nonnegative integer $m$. Hence $az\to0$, $at z^2\to0$, and $t(\log(s+a)-\log s)\to0$. For sufficiently large $t$, the elementary bound $|\ee^u-1-u|\leq u^2$ for $|u|\leq1$ gives
+\[
+ \left|t\left(\frac{1-\ee^{-az}}a-z\right)\right|\leq atz^2\longrightarrow0.
+\]
+Adding the logarithmic increment proves \eqref{probrem}. The bound $|\ee^u-1|\leq2|u|$ for $|u|\leq1$ gives
+\[
+ |t^2(\ee^{-az}-1)|\leq2(at^3)|z/t|\longrightarrow0.
+\]
+Finally expand the derivative remainder as
+\[
+ t\big(D_s-t-\log s+1\big)
+ =t^2(\ee^{-az}-1)\frac{z-s/(s+a)}t
+   +t\big(\log(s+a)-\log s\big)+\frac{ta}{s+a}.
+\]
+The three terms tend to zero, since the fraction in the first tends to one. This proves \eqref{derrem}. The additional factor $t$ in both remainder statements is essential for the next cancellation.
+\end{proof}
+
+\begin{lemma}[The first surviving cross term]\label{cross}
+Let $\mathcal I$ be finite and let $q_i(t),d_i(t)$ satisfy
+\[
+ t\big(q_i(t)/\ee^{-t}-a_it-b_i\big)\to0,
+ \qquad t\big(d_i(t)-a_it-b_i+a_i\big)\to0.
+\]
+Then
+\[
+ \frac{q_id_j-q_jd_i}{\ee^{-t}}\longrightarrow a_ib_j-a_jb_i.
+\]
+If each $a_i\ne0$, then, with $K=\sum_i a_i$,
+\[
+ t^2H(q,d)\to H(a,b),\qquad
+ \frac{\ee^{-t}}t A(q,d)\to K,\qquad
+ \frac{\ee^{-t}}t\big(A(q,d)-wH(q,d)\big)\to K.
+\]
+Also $k(q)/(\ee^{-t}t)\to K$ and $k(q)\to0$.
+\end{lemma}
+\begin{proof}
+The hypotheses imply $q_i/(\ee^{-t}t)\to a_i$ and $d_i/t\to a_i$. Put
+\[
+ R_i=t(q_i/\ee^{-t}-a_it-b_i),\qquad
+ S_i=t(d_i-a_it-b_i+a_i).
+\]
+Direct expansion gives the exact identity
+\begin{align*}
+ (q_id_j-q_jd_i)/\ee^{-t}
+ &=R_i(d_j/t)-R_j(d_i/t)\\
+ &\quad +(a_i+b_i/t)S_j-(a_j+b_j/t)S_i
+       +a_ib_j-a_jb_i.
+\end{align*}
+The first four terms vanish. For the wedge sum use
+\[
+ \frac{((q_id_j-q_jd_i)/\ee^{-t})^2}
+ {(q_i/(\ee^{-t}t))(q_j/(\ee^{-t}t))}
+ =t^2\frac{(q_id_j-q_jd_i)^2}{q_iq_j}.
+\]
+The limiting denominators are nonzero, so take each limit and sum. Similarly,
+\[
+ \frac{(d_i/t)^2}{q_i/(\ee^{-t}t)}
+ =\frac{\ee^{-t}}t\frac{d_i^2}{q_i}\longrightarrow a_i.
+\]
+The correction $(\ee^{-t}/t)wH$ tends to zero because $t^2H$ has a finite limit. Summing the leading probabilities gives the mass statements.
+\end{proof}
+
+\begin{theorem}[Finite-spectral information law]\label{spectral}
+Let $M=(M_{ij})$ be a real matrix with finite row and column sets, and let all $s_j>0$. Define
+\[
+ q_i(t)=\sum_jM_{ij}F_{s_j}(\ee^{-t}),\qquad
+ d_i(t)=\sum_jM_{ij}D_{s_j}(t),\qquad
+ a_i=\sum_jM_{ij},\quad b_i=\sum_jM_{ij}\log s_j.
+\]
+Assume every $a_i>0$ and $K=\sum_i a_i\ne0$. Define
+\begin{equation}\label{constant}
+ C(M,s)=\sum_i\frac{b_i^2}{a_i}-\frac{(\sum_i b_i)^2}{K}.
+\end{equation}
+For every fixed $w\ne0$, the algebraic Fisher expressions satisfy
+\[
+ \frac{t^3}{\ee^{-t}}\Ieff(w,q(t),d(t))\longrightarrow\frac{C(M,s)}w,
+ \qquad
+ \frac{I_{ww}(w,q(t))}{\ee^{-t}t}\longrightarrow\frac Kw.
+\]
+The same limits hold for any $q,d$ satisfying the two remainder hypotheses of Lemma~\ref{cross}, with the same positive $a_i$ and nonzero $K$. When $w>0$, sufficiently large $t$ gives positive nonconstant probabilities and a positive constant probability. If $d$ is the actual shape derivative of $q$, as it is automatically in the finite-spectral case, these expressions are the Fisher information of that probability law. No gamma expansion is an assumed hypothesis in the finite-spectral specialization.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{gamma} and finite linearity prove exactly the two remainder hypotheses of Lemma~\ref{cross}. The function $d_i(t)$ is the derivative of the displayed $q_i$ with respect to $\al$, evaluated at $\al=\ee^{-t}$, by finite linearity of differentiation.
+
+The leading coefficients give $q_i/(\ee^{-t}t)\to a_i>0$, so all $q_i>0$ eventually. Also $k\to0$, so $1-wk\to1$. Lemma~\ref{cross} gives $(\ee^{-t}/t)(A-wH)\to K\ne0$. All denominators required by Theorem~\ref{exact} are therefore nonzero eventually. Moreover the wedge identity gives
+\[
+ H(a,b)=K\sum_i b_i^2/a_i-(\sum_i b_i)^2=KC(M,s).
+\]
+Using \eqref{schur},
+\[
+ \frac{t^3}{\ee^{-t}}\Ieff
+ =\frac{t^2H}{w(\ee^{-t}/t)(A-wH)}
+ \longrightarrow\frac{KC(M,s)}{wK}=\frac{C(M,s)}w.
+\]
+Finally,
+\[
+ \frac{I_{ww}}{\ee^{-t}t}
+ =\frac{k/(\ee^{-t}t)}{w(1-wk)}\longrightarrow\frac Kw.
+\]
+The proof also establishes the general remainder version without spectral assumptions.
+\end{proof}
+
+\section{The exact DNA-tripod coefficient}
+Set
+\[
+ \bar\ell=\frac{\log s_1+\log s_2+\log s_3}{3},\qquad
+ C_{\rm JC}(x,y,z)=3\sum_{i=1}^3(\log s_i-\bar\ell)^2
+                  +\frac{18}{5}(\log T-\bar\ell)^2.
+\]
+\begin{lemma}[JC specialization]\label{jcconstant}
+In the nonconstant-category order $12,13,23,D$ and column order $s_1,s_2,s_3,T$, the coefficient matrix is
+\[
+ M=\begin{pmatrix}
+ -9/16&3/16&3/16&6/16\\
+ 3/16&-9/16&3/16&6/16\\
+ 3/16&3/16&-9/16&6/16\\
+ 3/8&3/8&3/8&-3/4
+ \end{pmatrix}.
+\]
+Its row sums are $(3/16,3/16,3/16,3/8)$, $K=15/16$, and $C(M,s)=C_{\rm JC}(x,y,z)$. For $x,y,z,w>0$, every category in the Gamma+I class law is positive for all sufficiently large $t$.
+\end{lemma}
+\begin{proof}
+The matrix is \eqref{jcq}. Summing its rows gives the stated coefficients. Substitution in \eqref{constant}, expansion, and collection of the four logarithmic variables gives $C_{\rm JC}$. This is a polynomial identity over the logarithmic variables. Positivity follows from the positive row sums and $1-wk\to1$, as in Theorem~\ref{spectral}.
+\end{proof}
+
+\begin{theorem}[Fourth-power logarithmic efficiency loss]\label{main}
+Fix $x,y,z,w>0$ and the explicit JC observational expressions of Lemma~\ref{group}. As $\al\downarrow0$, write $L=\log(1/\al)$. The following algebraic information limits hold:
+\begin{align*}
+ \frac{L^3}{\al}\Ieff&\longrightarrow\frac{C_{\rm JC}(x,y,z)}w,\\
+ \frac{\Iknown}{\al L}&\longrightarrow\frac{15}{16w},\\
+ L^4\frac{\Ieff}{\Iknown}&\longrightarrow\frac{16}{15}C_{\rm JC}(x,y,z).
+\end{align*}
+For $0<w<1$, these are the information limits of the \emph{full labeled site-pattern observation} in the continuous Gamma+I JC model with known fixed pendant lengths. Here $\Iknown=I_{ww}$ when shape is known, and $\Ieff$ profiles shape as a nuisance parameter. The displayed formulas also define the algebraic extension to every fixed $w>0$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{spectral} using Lemma~\ref{jcconstant}. Lemma~\ref{group} identifies the categorical information with the full labeled information. Dividing the first limit by the second gives the third, since $15/(16w)>0$. The substitution $\al=\ee^{-t}$ is a bijection between the sufficiently small positive shapes and sufficiently large $t$, with $L=t$.
+\end{proof}
+
+\begin{corollary}[A sharp positive coefficient on every tripod]\label{sharp}
+For $x,y,z>0$,
+\[
+ C_{\rm JC}(x,y,z)\geq\frac{18}{5}\log^2(3/2)>0,
+\]
+and equality holds if and only if $x=y=z$. In particular, equal pendant lengths do not eliminate the leading information term.
+\end{corollary}
+\begin{proof}
+Each $s_i<T$, so $\log T-\bar\ell>0$ and the sum-of-squares formula already gives strict positivity. By concavity of $\log$ and $s_1+s_2+s_3=2T$,
+\[
+ \bar\ell\leq\log(2T/3),\qquad
+ \log T-\bar\ell\geq\log(3/2)>0.
+\]
+The variance term is nonnegative, giving the bound. If the bound is attained, the variance term must be zero, so $\log s_1=\log s_2=\log s_3$. Strict monotonicity of $\log$ on positive numbers gives $s_1=s_2=s_3$, hence $x=y=z$. Conversely, for equal lengths $s_i=2x$ and $T=3x$, direct substitution gives the bound exactly.
+\end{proof}
+
+\section{Interpretation, remaining work, and verification}
+The four-power logarithmic loss occurs even when an oracle supplies the three branch lengths and the JC model. The gamma-shape score and the invariant-fraction score become almost collinear as shape decreases. The wedge identity isolates their first noncancelling component. This explains why an optimizer can have difficulty separating genuinely invariant sites from extremely slowly evolving variable sites even in a correctly specified continuous-rate model. It also supplies an explicit leading coefficient for assessing local information at a given tripod geometry.
+
+The information is per site. We make no minimax lower-bound claim, no uniform statement for parameters moving with alignment length, and no claim that a Cramer--Rao calculation alone proves finite-sample impossibility. A matching, uniformly controlled estimator would require additional analysis. Unknown lengths, four or more leaves, general reversible generators, boundary values of the invariant fraction, and discrete-gamma approximation schemes remain separate questions. In particular, this does not complete the broad estimation problem posed in 1995.
+
+The Lean draft follows the displayed proofs: finite algebra, the actual analytic derivative and cancellation-safe remainders, finite sums and limits, and the explicit JC specialization. All numbered statements have corresponding independent Challenge/Solution targets, listed in \path{docs/statement-map.md}. The only nonformal modeling step is the classical gamma integral \eqref{laplace}; no leading expansion or information limit is assumed. The source has no proof holes outside the intentionally incomplete independent Challenge. Static signature and definition comparisons, exact symbolic checks of the biological and Fisher algebra, and high-precision sanity checks accompany it. These checks do not replace Lean elaboration, kernel checking, or the Palomar comparator, which were not run. The package is prepared for those checks and makes that boundary explicit.
+
+\begin{thebibliography}{9}
+\bibitem{gu} X. Gu, Y.-X. Fu, and W.-H. Li. Maximum likelihood estimation of the heterogeneity of substitution rate among nucleotide sites. \emph{Molecular Biology and Evolution} 12(4):546--557, 1995. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040235}{doi:10.1093/oxfordjournals.molbev.a040235}.
+\bibitem{steel} M. Steel, D. Huson, and P. J. Lockhart. Invariable sites models and their use in phylogeny reconstruction. \emph{Systematic Biology} 49(2):225--232, 2000. \href{https://doi.org/10.1093/sysbio/49.2.225}{doi:10.1093/sysbio/49.2.225}.
+\bibitem{chai} J. Chai and E. A. Housworth. On Rogers' proof of identifiability for the GTR+$\Gamma$+I model. \emph{Systematic Biology} 60(5):713--718, 2011. \href{https://doi.org/10.1093/sysbio/syr023}{doi:10.1093/sysbio/syr023}.
+\bibitem{nguyen} L.-T. Nguyen, A. von Haeseler, and B. Q. Minh. Complex models of sequence evolution require accurate estimators as exemplified with the invariable site plus gamma model. \emph{Systematic Biology} 67(3):552--558, 2018. \href{https://doi.org/10.1093/sysbio/syx092}{doi:10.1093/sysbio/syx092}.
+\bibitem{jia} F. Jia, N. Lo, and S. Y. W. Ho. The impact of modelling rate heterogeneity among sites on phylogenetic estimates of intraspecific evolutionary rates and timescales. \emph{PLOS ONE} 9(5):e95722, 2014. \href{https://doi.org/10.1371/journal.pone.0095722}{doi:10.1371/journal.pone.0095722}.
+\end{thebibliography}
+\end{document}

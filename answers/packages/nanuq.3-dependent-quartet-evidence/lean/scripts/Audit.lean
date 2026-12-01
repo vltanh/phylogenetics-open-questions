@@ -1,0 +1,25 @@
+import QuartetEvidence.Main
+import QuartetEvidence.Solution
+
+#print axioms QuartetEvidenceChallenge.multiplier_average
+#print axioms QuartetEvidenceChallenge.multiplier_nonneg
+#print axioms QuartetEvidenceChallenge.beta_bet_bounds
+#print axioms QuartetEvidenceChallenge.beta_predictive_factors
+#print axioms QuartetEvidenceChallenge.pair_capital_zero
+#print axioms QuartetEvidenceChallenge.pair_capital_left
+#print axioms QuartetEvidenceChallenge.pair_capital_right
+#print axioms QuartetEvidenceChallenge.beta_strategy_bounds
+#print axioms QuartetEvidenceChallenge.beta_wealth_counts
+#print axioms QuartetEvidenceChallenge.stopped_capital_le
+#print axioms QuartetEvidenceChallenge.axis_step
+#print axioms QuartetEvidenceChallenge.cut_nonneg
+#print axioms QuartetEvidenceChallenge.stopped_cut_evalue
+#print axioms QuartetEvidenceChallenge.hit_capital_bound
+#print axioms QuartetEvidenceChallenge.cut_crossing_bound
+#print axioms QuartetEvidenceChallenge.familywise_crossing_bound
+#print axioms QuartetEvidenceChallenge.fdp_bound
+#print axioms QuartetEvidenceChallenge.threshold_selfconsistent
+#print axioms QuartetEvidenceChallenge.stopped_fdr
+#print axioms QuartetEvidenceChallenge.stopped_fdr_level
+#print axioms QuartetEvidenceChallenge.universal_one_locus_iff
+#print axioms QuartetEvidenceChallenge.current_locus_selection_bias

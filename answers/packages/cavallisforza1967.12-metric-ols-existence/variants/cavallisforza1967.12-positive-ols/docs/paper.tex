@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\R}{\mathbb R}
+\title{Nonnegative ordinary least-squares branch lengths exist for every metric}
+\author{Research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cavalli-Sforza and Edwards (1967, p.~564) asked whether an additive-tree least-squares fit without negative branches can always be found by changing tree form. We prove that for every finite pseudometric there is an unrooted binary topology whose unconstrained ordinary least-squares fit has nonnegative edge lengths. Moreover the best nonnegative fit over all trees is attained in this way. The proof resolves all zero internal edges of a globally optimal fit with signed pendant lengths: a balanced identity among cut vectors forces the residual to be orthogonal to every refinement direction. For arbitrary dissimilarities the answer is negative, and the globally optimal signed fit need not be nonnegative even for Euclidean distances.
+\end{abstract}
+\section{Question and prior work}
+Let $X$ be a finite leaf set, $|X|\ge3$, and $d=(d_{ij})_{\{i,j\}\subset X}$ a real symmetric dissimilarity vector. For a split $A|X\setminus A$ write $c_A(i,j)=1$ if exactly one of $i,j$ belongs to $A$, and zero otherwise. A tree $T$ with edge lengths $b_e$ predicts $x=\sum_e b_e c_{A_e}$. Ordinary least squares (OLS) on a fixed topology means minimization of $\|d-x\|_2^2$ over all real coefficients, not nonnegative least squares (NNLS). The question is the existence of a topology with a nonnegative OLS fit \cite{cse}. In particular, p.~556 explicitly notes that the additive-tree procedure allows distances not representable in a metric space. Thus the nonmetric counterexample in Section 4 answers the unrestricted question negatively; the positive theorem for metrics identifies a broad setting where the desired topology does exist. Constrained optimization \cite{felsenstein} does not itself imply this. Hosseini and Wormald~\cite{hosseini}, Lemma 1 and Section 3.2, prove that a negative internal OLS edge admits an NNI replacement with positive fitted length, but note that signs of adjacent edges can deteriorate. Their equation (11) is the pendant formula below. We give a global existence argument, rather than asserting termination of a local repair heuristic.
+\section{Balanced projection}
+Work in a finite-dimensional real inner-product space $E$. For $x\in C\subset E$, call $v$ a feasible local direction if some $\epsilon>0$ satisfies $x+tv\in C$ for $0\le t\le\epsilon$. Call $v$ balanced at $x$ if it is the first member of a finite sequence of feasible local directions whose vector sum is zero. Repetition is allowed.
+\begin{lemma}[Projection and local directions]\label{proj}
+If $C$ is closed and nonempty, each $d\in E$ has a nearest point $x\in C$. At any such point every feasible local direction $v$ satisfies $\langle d-x,v\rangle\le0$. Every balanced direction satisfies $\langle d-x,v\rangle=0$.
+\end{lemma}
+\begin{proof}
+Intersect $C$ with the closed ball around $d$ through any point $x_0\in C$. This is a nonempty compact set; minimizing distance there also minimizes it on $C$. Put $r=d-x$. If $\langle r,v\rangle>0$, choose $t=\min(\epsilon,\langle r,v\rangle/(\|v\|^2+1))>0$. Then $t\|v\|^2\le\langle r,v\rangle$ and
+$\|r-tv\|^2-\|r\|^2=t^2\|v\|^2-2t\langle r,v\rangle<0$, a contradiction. If $\sum_i v_i=0$, all $\langle r,v_i\rangle\le0$ and their sum is zero, so every one vanishes.
+\end{proof}
+\begin{theorem}[Balanced refinement theorem]\label{balanced}
+Let $C\subset E$ be nonempty and closed, and suppose that for each $x\in C$ a set $V_x\subset E$ of vectors is specified, each balanced at $x$. Then every nearest point $x$ to $d$ in $C$ is also a least-squares fit on the affine space $x+\operatorname{span}_{\R}V_x$:
+\[
+ \|d-x\|\le \|d-(x+u)\| \quad(u\in\operatorname{span}_{\R}V_x).
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{proj}, the linear functional $\langle d-x,\cdot\rangle$ vanishes on $V_x$ and hence on its span. Expand the square of $\|(d-x)-u\|$; the cross term is zero.
+\end{proof}
+\section{Application to all phylogenetic tree topologies}
+\begin{theorem}\label{main}
+For every finite dissimilarity vector, a global minimum over all unrooted binary trees with unrestricted pendant lengths and nonnegative internal lengths exists. Every binary refinement of any such minimizing tree after its zero internal edges are contracted is an unconstrained OLS optimum on that refinement (new edges have length zero). If $d$ satisfies the triangle inequalities, these fits have all lengths nonnegative. Consequently the minimum RSS among all topologies whose unconstrained OLS estimates are nonnegative equals the global NNLS minimum over all topologies.
+\end{theorem}
+\begin{proof}
+There are finitely many labeled binary topologies. The path-incidence columns of any one are linearly independent: for a pendant edge choose leaves in the two other subtrees at its incident vertex and recover its length by half the two distances to the pendant leaf minus their mutual distance; for an internal edge choose one leaf in each of the four adjacent subtrees and recover its length as half a cross-pair sum minus a same-side-pair sum. These formulas also apply to signed lengths. Thus the image of the closed orthant with free pendant coordinates is closed in its (closed, finite-dimensional) linear span. The finite union $C$ of these images is closed and contains zero. Lemma~\ref{proj} gives a minimizer.
+
+Choose a representation of a minimizer and contract the zero internal edges, giving a possibly multifurcating tree $T_0$ with positive remaining internal edges and signed pendant edges. Every existing edge split is a feasible two-sided direction: perturb its length a sufficiently small amount while keeping internal lengths nonnegative. Zero pendant lengths cause no obstruction because pendant coordinates are unrestricted. Thus an existing column is balanced via $(v,-v)$.
+
+At a vertex of degree $k\ge4$, let $B_1,\ldots,B_k$ partition the leaf set into its incident blocks. For each nonempty proper subset $S\subset[k]$ put $c_S=c_{\cup_{i\in S} B_i}$. Every $c_S$ is a feasible positive direction: singleton or co-singleton splits already exist; all others are obtained by splitting the vertex into two joined vertices, with a new internal length $t\ge0$, and resolving any remaining multifurcations by zero edges. A single such perturbation suffices; simultaneous compatibility of all possible cuts is not required.
+
+Coordinatewise,
+\[
+ \sum_{\varnothing\ne S\subsetneq[k]}c_S
+   =2^{k-2}\sum_{i=1}^k c_{\{i\}}. \tag{1}
+\]
+For leaves in one block both sides are zero. For leaves in two distinct blocks, exactly $2^{k-1}$ subsets separate their blocks, and exactly two singleton cuts separate them. The equality counts oriented subsets, including both a split and its complement. Consequently the sequence of all positive cut directions and $2^{k-2}$ copies of each negative singleton direction sums to zero. It includes every possible refinement cut. Reorder to put any chosen cut first. It is balanced.
+
+For any binary refinement $T$, each edge is either an existing split or such a refinement cut at some vertex of $T_0$. Therefore all columns are balanced. The fitted vector $x$ belongs to the span of these columns (new weights zero), so Theorem~\ref{balanced} implies least-squares optimality over the entire signed column space. This proves the internal-edge assertion for all dissimilarities.
+
+It remains to show that a pendant edge of a binary OLS fit is nonnegative for a pseudometric. Let $i$ be its leaf and $A,B$ the other two blocks incident to the same vertex. Write $\bar d_{UV}$ for the mean of $d_{ab}$ over $a\in U,b\in V$. For residual $r=d-x$, the normal equations on the three incident edges imply
+\[
+ R_{iA}+R_{iB}=R_{iA}+R_{AB}=R_{iB}+R_{AB}=0,
+\]
+where $R_{UV}$ is the sum of residual entries between the blocks. Hence each sum is zero. The three means are therefore the same for $d$ and $x$. In the predicted distances, cancellation along paths gives
+\[
+ 2 b_i=\bar d_{iA}+\bar d_{iB}-\bar d_{AB}\ge0. \tag{2}
+\]
+The inequality is the average of $d_{ia}+d_{ib}\ge d_{ab}$; if each triangle on distinct leaves is strict, the inequality is strict. Equivalently, the algebraic lemma used here is that three real block means satisfying $a+b\ge c$ and $2p=a+b-c$ have $p\ge0$. The argument does not require positivity of the observed distances beyond the triangle conditions.
+
+Thus a global optimum over the larger space with signed pendants has a fully nonnegative realization. Since the NNLS feasible space is contained in that larger space, the two optimal values coincide. Minimizing over all topologies with nonnegative OLS fits gives the same value, since one such topology realizes the NNLS optimum and any such fit is NNLS-feasible.
+\end{proof}
+\begin{corollary}
+An exact algorithm for globally optimal NNLS on a pseudometric is: enumerate binary topologies, solve their ordinary normal equations, discard fits having any negative length, and choose a remaining fit of minimum RSS. At least one remains. This is a reduction to unconstrained least squares, not a polynomial-time topology search.
+\end{corollary}
+\section{Scope and sharp counterexamples}
+For arbitrary positive dissimilarities the answer to the original existence question is no. With three taxa and $d_{12}=4,d_{13}=d_{23}=1$, the only unrooted binary topology fits exactly and $b_3=(1+1-4)/2=-1$. These are squared Euclidean distances from points $0,2,1$. The conclusion for metrics is therefore an essential strengthening, not a redefinition of the original question.
+
+Even strict Euclidean metrics can have a globally best signed fit with negative length. Let $d_{12}=d_{34}=3$ and all four cross distances equal $5/2$. These are the Euclidean distances of $(\pm3/2,0,0)$ and $(0,\pm3/2,\sqrt7/2)$. On $12|34$ put all pendant lengths $3/2$ and internal length $-1/2$. This gives RSS zero. Any other topology requires equality of its two cross sums, but the observed three quartet sums are $6,5,5$, so no other topology fits exactly. Thus the unique global signed topology has a negative edge. Theorem~\ref{main} asserts an optimum over nonnegative fits, not over signed fits.
+\section{Formalization and reproducibility}
+The Lean challenge gives the abstract balanced projection theorem and its local-direction lemmas, plus the scalar pendant inequality (2). The proof uses the same squared-norm expansion and balanced finite sum. The combinatorial application in Section 3, including closedness and identity (1) for concrete phylogenetic trees, is supplied in this manuscript but is not mechanized in the present draft. The Python checker independently checks (1) at degrees 3--10 and the examples by exact rational arithmetic. The pinned Lean build and local axiom audits passed for all six formal targets. Comparator and NanoDa validation remain pending. The mathematical proof above does not rely on numerical tests.
+\begin{thebibliography}{9}
+\bibitem{cse} L. L. Cavalli-Sforza and A. W. F. Edwards. Phylogenetic analysis: models and estimation procedures. \emph{Evolution} 21 (1967), 550--570. \href{https://doi.org/10.1111/j.1558-5646.1967.tb03411.x}{DOI}.
+\bibitem{felsenstein} J. Felsenstein. An alternating least squares approach to inferring phylogenies from pairwise distances. \emph{Systematic Biology} 46 (1997), 101--111. \href{https://doi.org/10.1093/sysbio/46.1.101}{DOI}.
+\bibitem{hosseini} S. S. Hosseini and N. Wormald. Semi-labeled unrooted binary tree optimization subject to nonnegativity. \emph{Networks} 80 (2022), 249--263. \href{https://doi.org/10.1002/net.22090}{DOI}.
+\end{thebibliography}
+\end{document}

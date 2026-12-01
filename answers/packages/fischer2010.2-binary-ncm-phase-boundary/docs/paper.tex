@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem*{identity}{Threshold identity}
+\newcommand{\R}{\mathbb R}
+\newcommand{\MP}{\operatorname{MP}}
+\newcommand{\ML}{\operatorname{ML}}
+\newcommand{\mix}{\operatorname{mix}}
+\title{A sharp cap interval for binary no-common-mechanism likelihood on binary trees}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; independent review pending}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fischer and Thatte asked whether binary-state maximum parsimony and maximum likelihood can disagree under a common upper bound on edge substitution probabilities arbitrarily close to $1/2$. For every unrooted binary phylogenetic tree, every binary character $f$, and every cap $1-1/\sqrt2\leq u\leq1/2$, we obtain the exact formula
+\[
+\max_{0\leq p_e\leq u}P(f\mid T,p)=\tfrac12 u^{\ell_T(f)}.
+\]
+The proof uses three regions for normalized conditional likelihood vectors, indexed by the three possible Fitch sets. It supplies a bound on the entire continuous parameter box and an explicit attaining assignment. Independent sites give $2^{-N}u^{\ell_T(S)}$, so maximum likelihood and maximum parsimony have identical weak orders and optimal-tree sets for every alignment and every number of taxa. Together with the separate low-cap conflict construction, this identifies the exact universal-agreement threshold within binary topologies. All six numbered results have matching Lean source statements. These drafts have been source reviewed and checked by independent exact finite calculations, but have not been compiled or kernel verified. The present formal scope does not include arbitrary multifurcations.
+\end{abstract}
+
+\section{Question and precise scope}
+Under the symmetric two-state model, an edge with parameter $p_e$ changes state with probability $p_e$ and preserves it with probability $1-p_e$; the root state is uniform. Parameters may vary independently among edges and among sites. Tuffley and Steel's unrestricted no-common-mechanism result gives maximum likelihood $2^{-N-\ell_T(S)}$ at cap $1/2$ \cite{ts}. Fischer and Thatte \cite{ft}, Proposition 3.2 and their discussion, exhibited failure of equality of the optimal-tree sets at caps below $1-1/\sqrt2$. They asked whether failure can occur arbitrarily near $1/2$, recorded as \texttt{fischer2010.2} in the supplied catalogue.
+
+The word ``binary'' has two different roles. Character states here are always binary. The topologies in the numbered theorems are also binary: each unobserved internal vertex has degree three. The original question permits internal degree greater than three. We therefore record the present theorem as a uniform resolution of the binary-topology class, and do not silently promote it to a formal resolution for all phylogenetic trees. No fixed bound on the number of taxa, alignment length, or number of candidate trees occurs in the theorem.
+
+The companion directory \texttt{fischer2010.1-binary-bounded-ncm-conflict} gives disjoint MP/ML optimizer sets for every $0<u<1-1/\sqrt2$, with five taxa and a cap-dependent alignment length. That lower-cap statement is separately packaged and is not an assumption or import of the present Lean development. The two results make the interval here sharp for binary topologies. A bounded primary-literature search found no subsequent general high-cap formula; a complete priority review remains open.
+
+\section{Actual likelihood and parsimony recurrences}
+Root an unrooted binary tree at a distinguished observed leaf with state $s\in\{0,1\}$. A component $t$ beyond its edge is either an observed leaf or a fork of two components. Each constructor owns its incoming edge. This encoding avoids an artificial degree-two root. It represents a labelled phylogenetic tree with a character after the taxon names are replaced by their observed states; repeated states do not identify leaf positions.
+
+Let $M(t)=(M_0(t),M_1(t))$ be the conditional likelihood vector given the state of the parent of the component. A leaf of state $0$ has vector $(1-p,p)$ and a leaf of state $1$ has $(p,1-p)$. At a fork with child vectors $(a,b)$ and $(c,d)$, the incoming edge gives
+\begin{equation}\label{eq:mix}
+ M(t)=((1-p)ac+pbd,\;pac+(1-p)bd).
+\end{equation}
+This is the Markov sum over the two states at the vertex, not a maximum over hidden states. The full character probability is $M_s(t)/2$.
+
+The conditional parsimony minimum $L_s(t)$ equals $[s\ne b]$ at a leaf of state $b$, and at a fork is
+\[
+ L_s(t)=\min\{L_0(t_1)+L_0(t_2)+[s\ne0],\;
+                  L_1(t_1)+L_1(t_2)+[s\ne1]\}.
+\]
+Here $[A]$ is $1$ when $A$ holds and $0$ otherwise. Thus the definition minimizes the actual number of changed edges, conditional on the observed root state.
+
+Write the usual bottom-up Fitch summary as $(k,F)$, where $F$ is one of $0,1,*$, representing $\{0\},\{1\},\{0,1\}$. A leaf has score zero and its observed singleton. Equal singleton tags merge without a charge; a tie and a singleton merge to the singleton; two ties merge to a tie. Opposite singletons merge to a tie and add one. Direct inspection of the nine pairs gives
+\begin{equation}\label{eq:fitch}
+ L_s(t)=k(t)+[s\notin F(t)].
+\end{equation}
+The Lean theorem \texttt{parsimony\_summary} proves this identity by induction from the minimum recurrence above.
+
+\section{Three invariant regions}
+Fix $0<u\leq1/2$ and put $a=1-u$. Assume $2a^2\leq1$. Define
+\begin{align*}
+ R_0&=\{(x,y):x,y\geq0,\ x+y\leq1,\ y\leq u\},\\
+ R_1&=\{(x,y):(y,x)\in R_0\},\\
+ R_*&=\{(x,y):0\leq x,y\leq1,\ x+y\leq2a\}.
+\end{align*}
+For vectors $(x,y),(X,Y)$ let $A=xX$, $B=yY$, and write
+$\mix_p(A,B)=((1-p)A+pB,pA+(1-p)B)$.
+
+\begin{theorem}\label{thm:regions}
+For every $0\leq p\leq u$, the following four closures hold, together with their state-swapped and child-swapped forms:
+\begin{align*}
+ R_0\times R_0&\longrightarrow R_0, &
+ R_0\times R_*&\longrightarrow R_0,\\
+ R_0\times R_1&\longrightarrow uR_*, &
+ R_*\times R_*&\longrightarrow R_*.
+\end{align*}
+The map in each case is $\mix_p(xX,yY)$.
+\end{theorem}
+\begin{proof}
+All coordinates are nonnegative and their sum is $A+B$. Each output coordinate is affine in $p$, so its upper bound follows from the endpoints $p=0,u$.
+
+For two $R_0$ inputs, $A+B\leq x+y\leq1$ and $B\leq y\leq u$. Using $x\leq1-y$, $X\leq1-Y$, and $y,Y\leq u$ gives
+\[
+ uA+aB\leq u(1-y)(1-Y)+ayY
+ =u-u(y+Y)+yY\leq u.
+\]
+This proves the singleton bound at the remaining endpoint.
+
+For $R_0$ and $R_*$ the sum is again at most $1$, since $X,Y\leq1$. At $p=0$, $B\leq y\leq u$. At $p=u$, replace $x$ by $1-y$ and use the exact identity
+\[
+ u-\{u(1-y)X+ayY\}
+ =(u-y)(1-X)+y\{1-a(X+Y)\}\geq0.
+\]
+The last term is nonnegative because $a(X+Y)\leq2a^2\leq1$. This is the only closure that needs the threshold condition.
+
+For opposite singletons, $x\leq1-y$, $Y\leq1-X$, and $y,X\leq u$. Thus $A,B\leq u$ and
+\[
+ A+B\leq y+X-2yX\leq2u(1-u).
+\]
+For the final inequality, the deficit equals
+$(u-y)(1-2u)+(u-X)(1-2y)\geq0$.
+Both mixed coordinates are at most $u$ and their sum at most $2ua$. Dividing by $u$ gives $R_*$. Finally, for two tie regions, $A,B\leq1$ and $A+B\leq x+y\leq2a$, proving the fourth closure.
+\end{proof}
+
+\begin{theorem}\label{thm:invariant}
+For every component $t$ and every admissible assignment of its edge parameters,
+\[
+ M(t)=u^{k(t)}(x,y)\quad\text{for some }(x,y)\in R_{F(t)}.
+\]
+\end{theorem}
+\begin{proof}
+At a leaf the assertion follows from $0\leq p\leq u$. At a fork, factor the two child powers out of \eqref{eq:mix} and apply Theorem~\ref{thm:regions}. Exactly the opposite-singleton case introduces one additional factor of $u$, matching the Fitch charge. This proves the statement for arbitrary tree size by structural induction.
+\end{proof}
+
+\begin{theorem}\label{thm:upper}
+For every admissible continuous parameter assignment and either parent state $s$,
+\[
+ M_s(t)\leq u^{L_s(t)}.
+\]
+\end{theorem}
+\begin{proof}
+In a singleton region, the matching-state coordinate is at most $1$ and the other at most $u$. In the tie region both coordinates are at most $1$. Multiply these bounds by $u^{k(t)}$ and use \eqref{eq:fitch}. This bounds the entire parameter box directly; no unproved reduction to a finite corner calculation is used.
+\end{proof}
+
+\section{Attainment and complete optimizer equivalence}
+\begin{theorem}\label{thm:lower}
+For every $0\leq u\leq1$, every component $t$, and every parent state $s$, there is an admissible assignment such that $M_s(t)\geq u^{L_s(t)}$.
+\end{theorem}
+\begin{proof}
+Choose an extension attaining the parsimony minimum. Set $p_e=0$ on each unchanged edge and $p_e=u$ on each changed edge. Its term in the conditional Markov sum is exactly $u^{L_s(t)}$; all other terms are nonnegative. In the Lean source the extension and assignment are built together by recursion: at each fork choose the better of the two explicitly defined conditional costs, apply the child induction hypotheses, and retain that nonnegative summand. Thus existence of the minimizing extension or of the parameter witness is not assumed.
+\end{proof}
+
+\begin{theorem}\label{thm:maximum}
+If $0<u\leq1/2$ and $2(1-u)^2\leq1$, then:
+\begin{enumerate}
+\item For every character and unrooted binary tree,
+$\max P(f\mid T,p)=\tfrac12u^{\ell_T(f)}$.
+\item For every finite alignment $S$ of $N$ independent sites,
+$\max P(S\mid T,\Theta)=2^{-N}u^{\ell_T(S)}$.
+\end{enumerate}
+Both maxima are attained by admissible parameters.
+\end{theorem}
+\begin{proof}
+The first statement follows by combining Theorems~\ref{thm:upper} and~\ref{thm:lower} and multiplying by the uniform root probability. Under no common mechanism, choose an attaining parameter assignment independently at each site. Products of nonnegative probabilities preserve the sitewise upper bounds, and the product of the attaining values is $2^{-N}u^{\sum_f\ell_T(f)}$. The formal statements use \texttt{IsGreatest} on the actual sets of achievable likelihood values; they are not merely equations for a defined surrogate score.
+\end{proof}
+
+\begin{identity}
+The inequalities $0<u\leq1/2$ and $2(1-u)^2\leq1$ are equivalent to
+$1-\sqrt{1/2}\leq u\leq1/2$.
+\end{identity}
+\begin{proof}
+On the interval in question, $1-u\geq0$. Comparing its square with $1/2$ gives the result. Conversely, the stated lower endpoint is positive. This arithmetic equivalence is the separate Lean theorem \texttt{goodCap\_iff}.
+\end{proof}
+
+\begin{theorem}\label{thm:order}
+For every cap in this interval and every two candidate binary topologies on the same alignment,
+\[
+ \max P(S\mid T_1)\leq\max P(S\mid T_2)
+ \quad\Longleftrightarrow\quad
+ \ell_{T_2}(S)\leq\ell_{T_1}(S).
+\]
+Consequently the sets of maximum-likelihood and maximum-parsimony candidates agree, including all ties, in any candidate collection.
+\end{theorem}
+\begin{proof}
+The factor $2^{-N}$ is positive, and $u^k$ strictly decreases with the nonnegative integer $k$ because $0<u<1$. Apply Theorem~\ref{thm:maximum}. The optimizer assertion follows by quantifying this pairwise equivalence over all other candidates. Finiteness of the candidate collection is not needed for this equivalence.
+\end{proof}
+
+\section{Formal alignment and reproducibility}
+The Lean project pins Lean \texttt{v4.37.0-rc1}. Its Mathlib revision is
+\begin{center}\small\texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}.\end{center}
+Definitions of tree components, actual probabilities, admissibility, and the actual minimum recurrence occur in \texttt{BinaryPhase/Defs.lean}. The independent Challenge copies these definitions verbatim and imports only Mathlib. Solution imports the proof modules and restates exactly the same theorem signatures.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}}
+\toprule
+Paper statement & Lean declarations in \texttt{BinaryPhase}\\
+\midrule
+Equation~\eqref{eq:fitch} & \texttt{parsimony\_summary}\\
+Theorem 1 & \texttt{zero\_zero}, \texttt{zero\_tie}, \texttt{zero\_one}, \texttt{tie\_tie}\\
+Theorem 2 & \texttt{normalized\_message}\\
+Theorem 3 & \texttt{message\_upper}\\
+Theorem 4 & \texttt{exists\_message\_ge}\\
+Theorem 5 & \texttt{site\_maximum}, \texttt{alignment\_maximum}\\
+Threshold identity & \texttt{goodCap\_iff}\\
+Theorem 6 & \texttt{likelihood\_order}, \texttt{optimizer\_iff}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Independent Python checks use exact rational arithmetic on the real recurrences: all 102 ordered component shapes and state patterns through five total leaves, all 43,152 parameter-corner evaluations at caps $3/10,1/3,2/5,1/2$, 816 maxima, and 500 larger random interior-parameter and attainment checks through 21 leaves. A below-threshold check at $u=1/4$ gives conditional maximum $9/128>u^2=1/16$, confirming that the invariant is not accidentally asserting the false low-cap bound.
+
+These are finite diagnostic checks, not a proof of the uniform result. The Lean source has no proof holes outside the designated Challenge targets, and source-only scripts check shared definitions and exact target signatures. No Lean elaboration, kernel verification, axiom audit, Comparator execution, or NanoDa replay has occurred. The paper and source therefore remain a research draft requiring those checks and independent mathematical review.
+
+\paragraph{Remaining scope.}
+For a multifurcation, one can pair opposite singleton child tags before joining ties and remaining majority tags. Added zero-probability edges preserve the Markov sum, and this grouping preserves both conditional parsimony minima. Turning this observation into a formal arbitrary-degree refinement theorem requires a separate datatype and a parameter-transport proof. It is recorded as the next extension, not as a theorem already covered by this package. More-than-two-state models and common-mechanism models are also outside scope.
+
+\begin{thebibliography}{9}
+\bibitem{ft} M. Fischer and B. Thatte.
+Revisiting an equivalence between maximum parsimony and maximum likelihood methods in phylogenetics.
+\emph{Bulletin of Mathematical Biology} 72 (2010), 208--220.
+\href{https://doi.org/10.1007/s11538-009-9446-2}{doi:10.1007/s11538-009-9446-2}.
+Author version: \url{https://arxiv.org/abs/0808.3609}.
+\bibitem{ts} C. Tuffley and M. Steel.
+Links between maximum likelihood and maximum parsimony under a simple model of site substitution.
+\emph{Bulletin of Mathematical Biology} 59 (1997), 581--607.
+\href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+\end{thebibliography}
+\end{document}

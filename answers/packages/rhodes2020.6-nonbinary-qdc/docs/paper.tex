@@ -1,0 +1,344 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calls}{\operatorname{calls}}
+\newcommand{\mass}{\operatorname{mass}}
+\newcommand{\ideal}{\operatorname{ideal}}
+\newcommand{\ind}{\mathbf 1}
+\title{A sharp confidence cutoff for nonbinary quartet distance consensus}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft prepared with OpenAI ChatGPT}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Rhodes proposed extending quartet distance consensus (QDC) to nonbinary species
+trees by recognizing nearly equal quartet frequencies. We give an explicit
+one-sided cutoff and its sharp deterministic error guarantee. If each estimated
+coordinate is accurate to $\eps$, the rule makes no false local resolution and
+recovers a resolved quartet whenever its major--minor probability gap is larger
+than $3\eps$. The constant is optimal among all rules under the same coordinate
+error assumption, even for probability vectors: at equality a midpoint is
+compatible with both a star and a resolved quartet. We prove finite-family,
+finite-probability, and eventual-recovery transfer results. Applying published
+multispecies-coalescent laws, Hoeffding's inequality, and Rhodes' nonbinary
+metrization gives an explicit recovery guarantee with unequal quartet sample
+counts and a strongly consistent cutoff schedule. A rational-arithmetic
+implementation preserves genuine polytomies in exact additive reconstruction.
+The formal package covers the five transfer theorems, with complete but
+uncompiled Lean proof scripts; the established stochastic and tree-metric
+bridges are identified separately.
+\end{abstract}
+
+\section{Question and contribution boundary}
+The catalogue question \texttt{rhodes2020.6} asks for a nonbinary extension of
+QDC, as proposed in Remark~16 of Rhodes~\cite{rhodes}. This is a question about
+recovering hard polytomies of the species tree. Allowing unresolved \emph{gene}
+trees as input is a different issue.
+
+Neither the star-frequency criterion nor the nonbinary quartet metrization is
+new. Sayyari and Mirarab~\cite{polytomy} developed quartet-based tests of a
+polytomy. Rhodes' Theorem~2 already proves the appropriate metrization for trees
+of arbitrary degree. NANUQ~\cite{nanuq}, Theorem~36, already uses changing
+significance levels in a consistency argument, although its species networks
+are binary. Weighted QDC's consistency theorem~\cite{weighted}, Theorem~5.3,
+likewise assumes a binary species tree. Our bounded literature search found no
+direct prior statement of the sharp cutoff below or its complete nonbinary-QDC
+calibration. This is not a certificate that no such result exists.
+
+The original proposal is completed here at the level of an explicit ideal-input
+algorithm and a conditional mathematical argument. Overall package status is
+\textbf{Partial}: the new finite statements below have matching Lean drafts,
+but the complete MSC probability space, concentration theorem, and graph
+reconstruction theorem have not been formalized in this project. Gene-tree
+estimation error and practical accuracy comparisons are outside this result.
+
+\section{An optimal local cutoff}
+Index the three resolved quartet topologies by $I=\{0,1,2\}$, and write
+\[
+ u_i=\frac13,\qquad
+ p_i^{r,g}=\begin{cases}\frac13+\frac{2g}{3}&i=r,\\
+                         \frac13-\frac{g}{3}&i\ne r.
+             \end{cases}
+\]
+Here $r\in I$ and $0<g\le1$ describe a resolved quartet; the unresolved star is
+represented separately by $u$. Under the MSC, $g=1-e^{-t}$ for induced internal
+length $t>0$. The case $g=0$ is the star boundary, not a distinct resolved
+topology. The algebraic results also hold for the indicated larger scalar
+domains in their Lean declarations.
+
+For an estimate $h\in\R^I$ and radius $\eps\ge0$, define
+\[
+ \operatorname{Close}(h,p,\eps)\iff \forall i\in I,\ |h_i-p_i|\le\eps,
+ \qquad
+ \calls(h,\eps)=\{i\in I:h_i>1/3+\eps\}.
+\]
+An empty call set means unresolved. A singleton means its resolution. More than
+one call is a conflict and must not be silently turned into a resolved quartet.
+The hypotheses below exclude that conflict. They do not require $h$ itself to
+be a probability vector; the sharpness example is one.
+
+\begin{theorem}[Local soundness and exact recovery]\label{thm:local}
+Let $\eps\ge0$.
+\begin{enumerate}
+\item If $\operatorname{Close}(h,u,\eps)$, then $\calls(h,\eps)=\varnothing$.
+\item If $g\ge0$ and $\operatorname{Close}(h,p^{r,g},\eps)$, then
+      $\calls(h,\eps)\subseteq\{r\}$.
+\item If additionally $g>3\eps$, then $\calls(h,\eps)=\{r\}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For a star, every estimate is at most $1/3+\eps$. For a resolved quartet and
+$i\ne r$, the true coordinate is $1/3-g/3\le1/3$, so the same upper bound
+excludes a call of $i$. At the true topology,
+\[
+ h_r\ge\frac13+\frac{2g}{3}-\eps>\frac13+\eps
+\]
+when $g>3\eps$. The inequality in the definition of a call is strict, so its
+boundary behavior is part of the statement.
+\end{proof}
+
+\begin{theorem}[Sharp radius for distinguishing a star]\label{thm:sharp}
+Fix $r\in I$ and $0<g\le1$. Put $z=(u+p^{r,g})/2$. Then $z$ is a probability
+vector and
+\[
+ \|z-u\|_\infty=\|z-p^{r,g}\|_\infty=g/3.
+\]
+Consequently, when $\eps\ge g/3$, no deterministic classifier of the estimated
+vector can always return ``star'' throughout the radius-$\eps$ ball about $u$
+and always return $r$ throughout the radius-$\eps$ ball about $p^{r,g}$.
+Together with Theorem~\ref{thm:local}, this gives the exact uniform robustness
+threshold $\eps<g/3$ for distinguishing these classes and recovering the
+resolved topology.
+\end{theorem}
+\begin{proof}
+The coordinates of $z$ are $1/3+g/3$ at $r$, and $1/3-g/6$ at the other two
+indices. They are nonnegative and sum to one. Its differences from either
+center have absolute values $g/3,g/6,g/6$. Thus the same input $z$ belongs to
+both closed balls when $\eps\ge g/3$, but the stipulated outputs differ.
+For smaller radii Theorem~\ref{thm:local} applies. The lower bound concerns
+arbitrary bounded coordinate error, not a claim of optimal statistical constants
+for a particular sampling experiment.
+\end{proof}
+
+A range rule using $\max_i h_i-\min_i h_i>2\eps$ is also sound, but the usual
+worst-case argument needs $g>4\eps$ for exact recovery. The one-sided rule uses
+the known star center instead and achieves the optimal $3\eps$ threshold.
+
+\section{Finite families and probability transfer}
+Let $\Q$ be a finite set of quartet indices. A truth table
+$\theta:\Q\to\{\star\}\cup I$ specifies the star or the resolved topology on
+each quartet. Set
+\[
+ \ideal(\theta_q)=\begin{cases}\varnothing&\theta_q=\star,\\
+                              \{r\}&\theta_q=r.
+                  \end{cases}
+\]
+Give each resolved quartet a gap $g_q>0$ and law $p_q=p^{r,g_q}$; stars have law
+$p_q=u$. Estimates and radii can differ by quartet. No independence between
+different quartet indices is assumed.
+
+\begin{theorem}[Family recovery and decoder composition]\label{thm:family}
+Suppose $\eps_q\ge0$, every resolved quartet has $g_q>3\eps_q$, and
+$\operatorname{Close}(h_q,p_q,\eps_q)$ for all $q\in\Q$. Then the whole call
+table equals the ideal call table. In particular, for every function $F$ on
+call tables,
+\[
+ F\bigl((\calls(h_q,\eps_q))_{q\in\Q}\bigr)
+   =F\bigl((\ideal(\theta_q))_{q\in\Q}\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Apply the star or resolved case of Theorem~\ref{thm:local} at each index.
+Equality of functions is pointwise equality; applying $F$ preserves it.
+\end{proof}
+
+For explicit finite probability transfer, let $\Omega$ be a finite outcome
+space with weights $w_\omega\ge0$. Define
+$\mass_w(A)=\sum_{\omega\in\Omega}w_\omega\ind\{\omega\in A\}$.
+For probability weights the sum is one, but the next result only needs
+nonnegativity. Write $h_q(\omega)$ for the estimated vector, and let
+\[
+ E_{q,i}=\{\omega:|h_{q,i}(\omega)-p_{q,i}|>\eps_q\}.
+\]
+
+\begin{theorem}[Finite error budget transfer]\label{thm:prob}
+Under the margin and nonnegative-radius hypotheses of
+Theorem~\ref{thm:family}, suppose
+$\mass_w(E_{q,i})\le b_{q,i}$ for each $q,i$. If $B$ is the set of outcomes for
+which some quartet call differs from its ideal call, then
+\[
+ \mass_w(B)\le\sum_{q\in\Q}\sum_{i\in I}b_{q,i}.
+\]
+Every subsequent deterministic decoder has the same bound for disagreeing with
+its output on the ideal table.
+\end{theorem}
+\begin{proof}
+Outside $\bigcup_{q,i} E_{q,i}$, all coordinate error bounds hold, so
+Theorem~\ref{thm:family} excludes $B$. Pointwise,
+\[
+ w_\omega\ind\{\omega\in B\}
+ \le\sum_{q,i}w_\omega\ind\{\omega\in E_{q,i}\}.
+\]
+If $\omega\notin B$, this follows from nonnegativity. Otherwise at least one
+summand equals $w_\omega$. Sum over the finite outcome space, exchange finite
+sums, and apply the given coordinate budgets. Decoder error is a subset of
+table error. This argument does not invoke independence of the errors.
+\end{proof}
+
+\begin{theorem}[Eventual exact recovery]\label{thm:eventual}
+Let $h_{m,q}$ and $\eps_{m,q}$ be sequences of estimates and nonnegative radii
+for the fixed finite truth table above. Suppose that for every $q$ the
+coordinate error bound eventually holds, and that for each resolved $q$ the
+strict inequality $3\eps_{m,q}<g_q$ eventually holds. Then the entire call
+table, and hence every fixed decoder of that table, eventually agrees with its
+ideal value.
+\end{theorem}
+\begin{proof}
+For each quartet choose an index after which its coordinate bounds hold, and,
+if resolved, an index after which its margin inequality holds. The maximum of
+these finitely many indices works for all quartets. Apply
+Theorem~\ref{thm:family} at every later index. This is a deterministic
+eventual-recovery statement; a stochastic process supplies its hypotheses
+separately.
+\end{proof}
+
+\section{Application using published MSC and tree-metric inputs}
+This section records how the five formal targets apply to the original
+question. The MSC marginal law, Hoeffding concentration, eventual probabilistic
+events, and the graph-theoretic tree decoder are established mathematical
+inputs, not newly formalized theorems in this package.
+
+Let $T$ be a fixed species tree on $n\ge4$ taxa, allowing internal vertices of
+arbitrary degree. Zero-length edges are contracted. Let $Q=\binom n4$. The
+standard MSC quartet laws used in QDC~\cite{rhodes,polytomy} have exactly the
+form $u$ or $p^{r,1-e^{-t_q}}$ above. From independent true gene trees, suppose
+quartet $q$ appears $m_q>0$ times. Taxon deletion may be heterogeneous and
+correlated across taxa, provided the entire deletion pattern is independent of
+the entire gene-tree sample. Conditional on that pattern, the selected observations for each
+fixed quartet remain independent with that quartet's MSC law.
+
+For $0<\delta<1$, use
+\begin{equation}\label{eq:radius}
+ \eps_q=\sqrt{\frac{\log(6Q/\delta)}{2m_q}}.
+\end{equation}
+Hoeffding's inequality~\cite{hoeffding} gives coordinate tail probability at
+most $2e^{-2m_q\eps_q^2}=\delta/(3Q)$. The finite outcome space can be the
+finite set of all observed gene-tree topology lists. Theorem~\ref{thm:prob}
+therefore gives simultaneous exact quartet recovery with probability at least
+$1-\delta$ whenever every positive gap satisfies $g_q>3\eps_q$. Equivalently,
+the quartet-specific sufficient sample condition is
+\begin{equation}\label{eq:budget}
+ m_q>\frac{9}{2g_q^2}\log\frac{6Q}{\delta}\qquad (g_q>0).
+\end{equation}
+The inequality is strict. Stars require no positive gap, and a fully star tree
+has no margin conditions. If every positive internal species-tree edge is at
+least $f$, replacing $g_q$ by $1-e^{-f}$ gives a uniform sufficient bound.
+This is a topology-uniform result for arbitrary finite $n$, not a fixed-size
+enumeration. An unobserved quartet is missing information and is not treated
+as evidence of a biological star.
+
+Even when the positive-gap conditions fail, the same simultaneous coordinate
+event guarantees that every nonempty local call is correct by
+Theorem~\ref{thm:local}. It does \emph{not} guarantee that replacing all other
+quartets by stars gives a correct global tree. The exact-recovery claim uses
+the full margin condition. A data-derived unresolved call alone is not a
+finite-sample certificate of a hard polytomy.
+
+On the recovered call table define, for distinct taxa,
+\begin{equation}\label{eq:distance}
+ d(x,y)=2\#\{q:q\hbox{ contains and separates }x,y\}+2n-4.
+\end{equation}
+A resolved quartet separates its four cross pairs; an unresolved quartet
+separates \emph{all six} pairs, with unit contribution to the count. It must
+not be replaced by three resolutions each of weight $1/3$: that would give
+contribution $2/3$ to each pair and is a different construction. Rhodes'
+Theorem~2 identifies \eqref{eq:distance} with an additive metric of the exact
+nonbinary tree. Apply an exact additive-metric decoder which returns arbitrary
+vertex degrees. Binary NJ alone is not a specified polytomy decoder; an
+implementation using NJ would also need to remove any artificial zero-length
+edges on exact additive input. The supplied implementation uses additive
+phylogeny directly.
+
+For a fully observed growing sample of $m$ genes, setting
+$\delta_m=(m+1)^{-2}$ in \eqref{eq:radius} gives $\eps_m\to0$ and a summable
+sequence of simultaneous failure bounds. The usual first Borel--Cantelli
+argument supplies eventual coordinate accuracy almost surely. Every fixed
+positive gap eventually exceeds $3\eps_m$, and
+Theorem~\ref{thm:eventual} gives eventual equality with the exact nonbinary
+topology. With missing taxa the same argument works when
+$m_q(m)/\log(m+1)\to\infty$ for every quartet; independent gene-by-gene
+sampling with a fixed positive occurrence probability for every quartet satisfies
+this condition almost surely. Merely having $m_q\to\infty$ is not enough for
+this particular globally calibrated schedule without a rate condition.
+
+This establishes the proposed ideal-input extension mathematically, conditional
+only on the stated published inputs. It does not prove consistency under a
+fixed amount of gene-tree estimation bias. Nor does the deterministic
+sharpness of $3\eps$ assert that the sample bound's numerical constant is
+statistically minimax.
+
+\section{Implementation and verification}
+The program \texttt{algorithm/qdc.py} takes one count triple per four-taxon
+set, evaluates the cutoff, accumulates \eqref{eq:distance}, and reconstructs
+an exact additive tree using rational arithmetic. Its core also accepts
+rationally specified radii. The convenience Hoeffding radius uses ordinary
+floating-point logarithms and square roots, not interval-certified evaluation.
+If the estimated call table produces a nonadditive matrix, the program reports
+that condition; the success theorem guarantees it will not occur on the exact
+recovery event. For precomputed counts, cutoff and distance construction take
+$O(n^4)$ arithmetic operations, followed by $O(n^3)$ additive reconstruction
+and verification. Counts can be streamed into an $O(n^2)$ distance matrix;
+the supplied simple interface retains the $O(n^4)$ table.
+
+The independent checker enumerates all labeled unrooted phylogenetic trees
+without degree-two vertices for $n=4,5,6,7$, by binary insertion followed by
+all internal-edge contractions. Their counts are $4,26,236,2752$, respectively.
+For each it compares the quartet-derived metric with the separate edge-weight
+formula in Rhodes' theorem, reconstructs the tree, and checks every nontrivial
+split. It also checks the classification pipeline and 3027 exact rational
+local-error cases, including the sharp midpoint boundary. These finite checks
+detect implementation errors; they are not the proof of the unrestricted
+theorems.
+
+The five numbered theorems are the formal targets. The Palomar Challenge copies
+definitions verbatim; the Solution imports the library and repeats its target
+statements. Complete proof scripts have been source-reviewed, with no admissions
+outside the Challenge. Lean compilation, kernel checking, the axiom audit,
+Comparator, and NanoDa have not run. See \texttt{VERIFICATION.md} for the
+declaration mapping and external bridges.
+
+Full certification still requires connecting MSC sampling to the concentration
+interface and formalizing the additive decoder. Practical investigation should
+compare the cutoffs with existing tests and analyze gene-tree estimation error.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\bibitem{rhodes} J.~A. Rhodes.
+Topological metrizations of trees, and new quartet methods of tree inference.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+17(6):2107--2118, 2020.
+\href{https://doi.org/10.1109/TCBB.2019.2917204}{doi:10.1109/TCBB.2019.2917204}.
+\bibitem{polytomy} E. Sayyari and S. Mirarab.
+Testing for polytomies in phylogenetic species trees using quartet frequencies.
+\emph{Genes} 9(3):132, 2018.
+\href{https://doi.org/10.3390/genes9030132}{doi:10.3390/genes9030132}.
+\bibitem{nanuq} E.~S. Allman, H. Ba\~nos, and J.~A. Rhodes.
+NANUQ: a method for inferring species networks from gene trees under the
+coalescent model. \emph{Algorithms for Molecular Biology} 14:24, 2019.
+\href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
+\bibitem{weighted} S. Yourdkhani and J.~A. Rhodes.
+Inferring metric trees from weighted quartets via an intertaxon distance.
+\emph{Bulletin of Mathematical Biology} 82:97, 2020.
+\href{https://doi.org/10.1007/s11538-020-00773-4}{doi:10.1007/s11538-020-00773-4}.
+\bibitem{hoeffding} W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58(301):13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

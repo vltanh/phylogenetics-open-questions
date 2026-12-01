@@ -1,0 +1,379 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,lmodern,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Q}{Q_4}
+\newcommand{\Sthree}{S_3}
+\newcommand{\C}{\mathcal C}
+\newcommand{\F}{F_N}
+\newcommand{\B}{B_N}
+\newcommand{\U}{U}
+\title{The exact ternary inducibility of the star quartet}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026\\\small Claimed result; 19 Lean targets checked}
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+\begin{abstract}
+Let $Q_4$ be the rooted four-leaf tree whose two root branches are a
+three-leaf star and a leaf. We prove $I_3(Q_4)=59/416$, settling the
+exact-value question posed by Dossou-Olory and Wagner in 2019.
+More precisely, every ternary topological tree with $N$ leaves has at most
+$59N^4/9984-N^2/24+N/26$ induced copies. Equality holds precisely when,
+after suppressing the binary root and changing the centre, the tree has
+four identical complete ternary branches; in particular $N=4\cdot3^h$.
+The proof combines a constructive change-of-centre argument, a sharp
+branch potential, and a homogeneous quartic certificate on the centroid
+polytope. The original authors' construction supplies the matching lower
+bound. All numbered results have corresponding Lean proof scripts;
+the pinned Lean build and axiom audit passed for all nineteen targets.
+\end{abstract}
+
+\section{Question and results}
+
+A ternary topological tree is a finite rooted tree in which every nonleaf
+has two or three children. Leaf-induced subtrees are formed by taking
+the minimal rooted connecting subtree and suppressing vertices with a
+single child. Write $c(H,T)$ for the number of leaf subsets inducing $H$,
+and $\gamma(H,T)=c(H,T)/\binom{|T|}{|H|}$ when $|T|\ge |H|$.
+Here $S_3$ is the three-leaf star and $Q_4$ has root branches $S_3$ and a leaf.
+
+Dossou-Olory and Wagner~\cite{DW19} proved
+\[
+ \frac{59}{416}\le I_3(Q_4)\le\frac{73848853}{514606225}
+\]
+and asked for the exact value. Their lower construction has root branches
+that are complete ternary trees of consecutive heights. We prove its
+optimality. The construction and the coupled $S_3,Q_4$ recurrences are
+prior work; the sharp upper bound is the contribution here.
+
+\begin{theorem}\label{thm:answer}
+The ternary inducibility of $Q_4$ is $I_3(Q_4)=59/416$.
+Equivalently, $59/416$ is the greatest limit of the ordinary densities
+$\gamma(Q_4,T_j)$ along ternary topological trees with $|T_j|\to\infty$.
+\end{theorem}
+
+Set
+\[
+ U(N)=\frac{59N^4}{9984}-\frac{N^2}{24}+\frac{N}{26}.
+\]
+Let $C_h$ be the complete ternary tree of height $h$, so $C_0$ is a leaf.
+A centre consists of two, three, or four incident rooted branch trees.
+The two-branch case represents an edge subdivision. A change of centre
+moves into an adjacent branch, grouping the other incident branches into
+the new upward branch; precise recursive operations appear in Section~4.
+
+\begin{theorem}\label{thm:finite}
+Every ternary topological tree $T$ with $N$ leaves satisfies
+$c(Q_4,T)\le U(N)$. Equality holds if and only if its initial root centre
+can be changed by the operations of Section~4 into a four-branch centre
+$(C_h,C_h,C_h,C_h)$ for some $h\ge0$. Consequently equality requires
+$N=4\cdot3^h$, and is attained for every such $N$.
+\end{theorem}
+
+In ordinary unrooted language, suppress a binary root first. The equality
+tree then has a degree-four centre and four identical complete ternary
+branches. The theorem also specifies a literal recursive equality criterion,
+which is the endpoint formalized in Lean; a separate graph-isomorphism
+quotient and arbitrary-graph rerooting API are not asserted to be formalized.
+The finite bound need not be attained at other leaf counts and is not a
+formula for their exact finite maximum.
+
+\section{Counts and the recursive model}
+
+Write $n(T)=|T|$, $s(T)=c(S_3,T)$ and $q(T)=c(Q_4,T)$. The formal model is
+the inductive type
+\[
+ T=\texttt{leaf}\ \mid\ \texttt{fork}(A,B)\ \mid\ \texttt{triple}(A,B,C).
+\]
+Ordered child positions provide bookkeeping; the counts are symmetric in
+the children. The functions $n,s,q$ are defined recursively. A leaf has
+values $(1,0,0)$. At a root with branches $T_i$, sizes $n_i$ and total $n$,
+\begin{align}
+ s(T)&=\sum_i s(T_i)+
+ \begin{cases}n_1n_2n_3,&\text{three branches},\\0,&\text{two branches},\end{cases}\label{eq:s}\\
+ q(T)&=\sum_i\bigl(q(T_i)+(n-n_i)s(T_i)\bigr).\label{eq:q}
+\end{align}
+These primitive allocation recursions count unordered leaf subsets:
+an induced star either lies in one branch or uses one leaf from each of
+three branches. An induced $Q_4$ either lies in one branch or uses three
+leaves inducing a star there and one leaf in a different branch. These
+cases are disjoint and exhaustive, and each choice has exactly one stated
+allocation. This gives a bijective interpretation of the formal counts
+as the usual induced-subtree counts, by induction on $T$.
+
+Equivalently, a ternary vertex whose child components have $a,b,c$ leaves
+and whose outside component has $N-a-b-c$ leaves contributes
+$(N-a-b-c)abc$ to $q(T)$. After forgetting the root and suppressing a
+binary root, this is the product of the four incident component sizes at
+a degree-four vertex. Thus $q(T)$ counts unresolved unrooted quartets.
+A three-child root has no outside leaves and contributes zero. This is
+also a direct interpretation of the invariant proved recursively below.
+
+\begin{lemma}\label{lem:complete}
+For $m=3^h=n(C_h)$,
+\[
+ s(C_h)=\frac{m^3-m}{24},\qquad
+ q(C_h)=\frac{m^4}{312}-\frac{m^2}{24}+\frac{m}{26}.
+\]
+\end{lemma}
+\begin{proof}
+For $h=0$ both counts are zero. Equations~\eqref{eq:s}--\eqref{eq:q}
+give $s(C_{h+1})=3s(C_h)+m^3$ and
+$q(C_{h+1})=3q(C_h)+6m\,s(C_h)$. Substitution gives the displayed formulas
+with $m$ replaced by $3m$.
+\end{proof}
+
+\section{A sharp bound for branches}
+
+For a real total parameter $N$, define
+\[
+ B_N(x)=\frac{Nx^3}{24}-\frac{x^4}{26},\qquad
+ F_N(T)=q(T)+(N-n(T))s(T),
+\]
+and $\Delta_N(T)=B_N(n(T))-n(T)B_N(1)-F_N(T)$.
+
+\begin{lemma}\label{lem:branch}
+If $16n(T)\le13N$, then $\Delta_N(T)\ge0$.
+If $2n(T)\le N$, equality holds if and only if $T=C_h$ for some $h\ge0$.
+Equivalently, every internal split is ternary with three equal-sized
+branches having the same property.
+\end{lemma}
+\begin{proof}
+The allocation recursions give
+\[
+ F_N(\texttt{fork}(A,B))=F_N(A)+F_N(B),
+\]
+and, with $x=a+b+c$,
+\[
+ F_N(\texttt{triple}(A,B,C))=F_N(A)+F_N(B)+F_N(C)+(N-x)abc.
+\]
+The deficit is zero at a leaf. For a binary split $x=a+b$, its increment is
+\begin{equation}\label{eq:gap2}
+ B_N(x)-B_N(a)-B_N(b)
+ =\frac{ab\{x(13N-16x)+8ab\}}{104}.
+\end{equation}
+For a ternary split, put $e_2=ab+bc+ca$ and $e_3=abc$. The increment is
+\begin{equation}\label{eq:gap3}
+ B_N(x)-\sum B_N(a)-(N-x)abc
+ =\frac{(13N-16x)(xe_2-9e_3)+8(e_2^2-3xe_3)}{104}.
+\end{equation}
+Here the sum is over $a,b,c$. Both bracketed symmetric expressions are
+nonnegative, by the identities
+\begin{align*}
+ xe_2-9e_3&=a(b-c)^2+b(c-a)^2+c(a-b)^2,\\
+ 2(e_2^2-3xe_3)&=(ab-bc)^2+(bc-ca)^2+(ca-ab)^2.
+\end{align*}
+Thus induction proves nonnegativity whenever $16x\le13N$; each child
+inherits this condition.
+
+For the equality assertion assume $2x\le N$. All branch sizes are
+positive integers. The binary increment~\eqref{eq:gap2} is strictly
+positive. In~\eqref{eq:gap3}, $13N-16x\ge10x>0$, so its vanishing forces
+$a=b=c$, and this condition also suffices. Each child deficit is
+nonnegative. Hence a zero deficit forces three equal branches, each
+with zero deficit, recursively. The only such trees are the $C_h$:
+inductively the children are complete, and equality of their sizes
+$3^i$ forces equality of their heights. The converse follows from the
+same identities.
+\end{proof}
+
+\section{A constructive centroid and its quartic}
+
+For a centre $\mathcal C=(T_1,\ldots,T_r)$, $r\in\{2,3,4\}$, let
+$N=\sum_i n(T_i)$ and define
+\[
+ V(\mathcal C)=\sum_i F_N(T_i)+
+ \begin{cases}\prod_i n(T_i),&r=4,\\0,&r=2,3.\end{cases}
+\]
+The initial centre is the two or three branches of the original root;
+its value is exactly $q(T)$. A four-centre has the same value as the
+rooted representative $\texttt{fork}(T_1,\texttt{triple}(T_2,T_3,T_4))$.
+
+The allowed operations are cyclic permutations and the following moves.
+If the first branch is $\texttt{fork}(A,B)$ or $\texttt{triple}(A,B,C)$,
+replace it by its children and append the upward branch formed from the
+remaining branches. With one remaining branch, retain it; with two,
+form their fork; with three, form their triple. The resulting centre
+has three or four branches. These are operations on actual recursive
+trees, not assumptions about arbitrary branch masses.
+
+\begin{lemma}\label{lem:centroid}
+Every allowed operation, and every finite sequence of them, preserves
+$N$ and $V$. Every centre can be transformed by these operations into
+a balanced centre, where each branch has at most $N/2$ leaves.
+\end{lemma}
+\begin{proof}
+Preservation follows by substitution in~\eqref{eq:s}--\eqref{eq:q}.
+For example, the move
+\[
+ (\texttt{triple}(A,B,C),D,E)\longmapsto(A,B,C,\texttt{fork}(D,E))
+\]
+transfers the term
+$(d+e)abc$ from the former triple's contribution to the new four-centre
+product. The other five moves follow from the same two recurrences.
+
+If a centre is unbalanced, rotate a branch of size $x>N/2$ into its first
+position. This branch is not a leaf. Move into it. Each of its children
+has fewer than $x$ leaves, and the upward branch has $N-x<x$ leaves.
+The old heavy branch was the largest. Hence the maximum branch size
+strictly decreases. Strong induction on this positive integer gives
+termination at a balanced centre.
+\end{proof}
+
+\begin{theorem}\label{thm:quartic}
+Let $a,b,c,d\ge0$ have sum $N$ and satisfy $2a,2b,2c,2d\le N$.
+With
+\[
+ t=|a+b-c-d|+|a+c-b-d|+|a+d-b-c|,
+\]
+one has
+\begin{equation}\label{eq:quartic}
+ B_N(a)+B_N(b)+B_N(c)+B_N(d)+abcd+\frac{3t^4}{9984}
+ \le\frac{59N^4}{9984}.
+\end{equation}
+Without the nonnegative $t$ term, equality holds if and only if
+$a=b=c=d=N/4$.
+\end{theorem}
+\begin{proof}
+Put $x=a+b-c-d$, $y=a+c-b-d$, $z=a+d-b-c$. The centroid constraints
+imply $|x|+|y|+|z|\le N$: this follows by expanding the eight possible
+signed sums and using the four upper and four lower bounds on the masses.
+For $s_2=x^2+y^2+z^2$, $p_4=x^4+y^4+z^4$ and
+$p_{22}=x^2y^2+x^2z^2+y^2z^2$, direct expansion gives the deficit
+\begin{align*}
+ D&=59N^4-9984\left(\sum B_N(a)+abcd\right)\\
+  &=36N^2s_2-324Nxyz-33p_4+114p_{22}.
+\end{align*}
+Replacing $x,y,z$ by their absolute values does not increase $D$.
+We may therefore suppose they are nonnegative. Write
+$t=x+y+z\le N$, $q=xy+xz+yz$ and $r=xyz$. The certificate is
+\begin{align}
+ D={}&36N(N-t)s_2+36(N-t)(ts_2-9r)+3t^4\notag\\
+    &+60t(tq-9r)+48(q^2-3tr).\label{eq:certificate}
+\end{align}
+Every term apart from the displayed $3t^4$ is nonnegative:
+\begin{align*}
+ s_2-q&=\tfrac12\bigl((x-y)^2+(y-z)^2+(z-x)^2\bigr),\\
+ tq-9r&=x(y-z)^2+y(z-x)^2+z(x-y)^2,\\
+ ts_2-9r&=t(s_2-q)+(tq-9r),\\
+ q^2-3tr&=\tfrac12\bigl((xy-yz)^2+(yz-zx)^2+(zx-xy)^2\bigr).
+\end{align*}
+Thus $D\ge3t^4$, proving~\eqref{eq:quartic}. If the bound without this
+term is an equality, $t=0$, so $x=y=z=0$ and all four masses are $N/4$.
+Substitution proves the converse, including $N=0$.
+\end{proof}
+
+\section{Finite optimality and the limiting density}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+For a nonleaf tree, apply Lemma~\ref{lem:centroid} to its initial centre.
+At the resulting balanced centre every branch satisfies the hypotheses
+of Lemma~\ref{lem:branch}. Apply its bound to each branch, and pad the
+branch sizes with zeros if there are fewer than four. Theorem~\ref{thm:quartic}
+then gives
+\[
+ q(T)=V(\mathcal C)\le\frac{59N^4}{9984}-NB_N(1)=U(N).
+\]
+The one-leaf case is immediate and strict.
+
+The total deficit is exactly the sum of the nonnegative central quartic
+deficit and the branch deficits $\Delta_N(T_i)$. Equality therefore
+forces four positive branch masses all equal to $N/4$, and every branch
+must be a complete ternary tree. Equal leaf counts force equal heights,
+giving $(C_h,C_h,C_h,C_h)$. Conversely, all these branch deficits and the
+central deficit vanish. Invariance under centre changes proves the
+stated if-and-only-if criterion.
+\end{proof}
+
+\begin{lemma}\label{lem:extremal}
+Let $W_h=\texttt{fork}(C_h,C_{h+1})$.
+Its leaf count is $n(W_h)=4\cdot3^h$ and its copy count is $q(W_h)=U(n(W_h))$.
+Its density satisfies $\gamma(Q_4,W_h)\to59/416$ as $h\to\infty$.
+\end{lemma}
+\begin{proof}
+This is the consecutive-height complete-ternary construction of~\cite{DW19}.
+Its centre can be placed at the root of its second branch, giving four
+copies of $C_h$. Alternatively, substitute Lemma~\ref{lem:complete} in
+the fork recurrence. Both give $q(W_h)=U(4\cdot3^h)$. Dividing by
+$\binom{N}{4}$ and letting $N=4\cdot3^h\to\infty$ gives
+$24(59/9984)=59/416$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:answer}]
+For every growing sequence of ternary trees, the finite upper bound gives
+\[
+ \gamma(Q_4,T)\le
+ \frac{24U(N)}{N(N-1)(N-2)(N-3)}\longrightarrow\frac{59}{416}.
+\]
+Consequently every density limit is at most $59/416$.
+Lemma~\ref{lem:extremal} supplies a sequence attaining that limit.
+The usual inducibility is equivalently this greatest asymptotic density;
+one may also use the standard monotonicity of finite extremal densities
+under random leaf restriction~\cite{DW21}.
+\end{proof}
+
+\section{Formal scope, checks and prior-work audit}
+
+The Lean development starts from the literal recursive model and allocation
+counts of Section~2. It proves the branch inequalities and equality
+recursion, actual centre moves and their terminating descent, the
+quartic certificate, the finite bound and equality characterization,
+and the greatest-limit statement for ordinary densities. No hypothesis
+assumes centroid existence, the desired count bound, or a candidate's
+extremality. The bijection to ordinary leaf subsets is explained in
+Section~2; a separate primitive graph library and graph-isomorphism bridge
+are outside the formal scope.
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}p{0.20\linewidth}p{0.72\linewidth}@{}}
+\toprule
+Manuscript & Lean endpoints in namespace \texttt{QFour}\\
+\midrule
+Theorem~\ref{thm:answer} & \texttt{ternary\_inducibility}\\
+Theorem~\ref{thm:finite} & \texttt{tree\_bound}, \texttt{tree\_equality}, \texttt{equality\_leaf\_counts}\\
+Lemma~\ref{lem:complete} & \texttt{leaves\_complete}, \texttt{stars\_complete}, \texttt{copies\_complete}\\
+Lemma~\ref{lem:branch} & \texttt{branch\_bound}, \texttt{branch\_equality}, \texttt{perfect\_iff\_complete}\\
+Lemma~\ref{lem:centroid} & \texttt{reachable\_total}, \texttt{reachable\_value}, \texttt{centroid}\\
+Theorem~\ref{thm:quartic} & \texttt{central\_quartic\_stability}, \texttt{central\_quartic\_eq\_iff}\\
+Lemma~\ref{lem:extremal} & \texttt{extremal\_leaves}, \texttt{extremal\_copies}, \texttt{extremal\_density\_limit}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Status is \textbf{Claimed}. Proof scripts contain no intended admissions;
+the independent challenge contains only its explicit target holes.
+The pinned Lean build and axiom audit passed. Comparator and NanoDa replay remain pending.
+The accompanying standard-library checker exhausts 679 rooted shapes
+with 2--9 leaves, directly checks 47,118 three-leaf and 67,020 four-leaf
+restrictions, and independently checks unrooted quartet products and the
+centre descent. These finite checks are supporting evidence only.
+
+The repository audit checked main, historical discussion, branches,
+commits and both open and closed pull requests. An existing $A_5$ project uses a
+symbol $Q$ for a different, binary quartet and contains no $Q_4$ argument.
+No earlier repository attempt at this exact question was found. Primary
+literature searches included the 2021 follow-up~\cite{DW21}, recent binary
+tree sum-of-squares work~\cite{BP26}, and rooted/unrooted quartet literature.
+No subsequent exact answer was located. This bounded audit does not
+establish priority; its queries, scope and access limitations are recorded
+in \texttt{docs/RESEARCH.md}.
+
+\begin{thebibliography}{9}
+\bibitem{DW19} A.~A.~V. Dossou-Olory and S. Wagner,
+On the inducibility of small trees,
+\emph{Discrete Mathematics \& Theoretical Computer Science} 21(4) (2019).
+\href{https://doi.org/10.23638/DMTCS-21-4-13}{doi:10.23638/DMTCS-21-4-13}.
+\bibitem{DW21} A.~A.~V. Dossou-Olory and S. Wagner,
+Further results on the inducibility of $d$-ary trees,
+\emph{Australasian Journal of Combinatorics} 81(1) (2021), 1--24.
+\href{https://ajc.maths.uq.edu.au/pdf/81/ajc_v81_p001.pdf}{Publisher text}.
+\bibitem{BP26} D. Brosch and D. Puges,
+Getting to the root of the problem: sums of squares for limits of trees,
+\emph{Mathematical Programming} 218 (2026), 505--561; online 2025.
+\href{https://doi.org/10.1007/s10107-025-02305-1}{doi:10.1007/s10107-025-02305-1}.
+\end{thebibliography}
+\end{document}

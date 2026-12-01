@@ -1,0 +1,224 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,microtype,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Pp}{\mathbb P}
+\title{Merger-history certificates for linear clade invariants}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; no independent human review}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Allman, Degnan and Rhodes exhibited six additional linear clade invariants on four and five taxa and asked for general constructions explaining them. We use the numbers of mergers on population edges to separate this problem from coalescent waiting times. Concrete Kingman count polynomials are linearly independent; an adaptive, postorder argument consequently characterizes all linear identities in the finite count-history model by their conditional scores. Literal pair-merger certificates verify all six published relations, and each remains valid under arbitrary mixtures of the same count histories. A direct first-merger argument gives an explicit family for two sibling cherries with arbitrarily many singleton outgroups at a multifurcating root. Its three-contrast projection has exactly one linear relation, and identifies two signed entrance quantities. This is a constructive partial answer: direct structural explanations of the other small-tree source relations remain open. All 30 original Lean targets compile and pass Lean and NanoDa; the finite-model boundaries are stated explicitly.
+\end{abstract}
+
+\section{Question, model and scope}
+For a rooted gene tree $G$ and a nontrivial subset $C$ of its leaf labels, write
+$I_C(G)=1$ when $C$ is a clade of $G$, and zero otherwise. A linear clade statistic is
+\[
+ L_c(G)=\sum_C c_C I_C(G),\qquad \E L_c=\sum_C c_C p_C.
+\]
+The coefficients may be rational. Allman--Degnan--Rhodes (ADR) \cite{ADR} constructed clade invariants by exchangeability within species clades. Their Appendix B gives six more linear generators, on the five rooted binary shapes with four or five leaves, which that construction does not generate. Question \texttt{allman2011-clades.6} asks for general constructions of these extra relations.
+
+The finite model used here has an especially direct operational meaning. On a population edge with $k$ entering lineages, fix the number of exiting lineages. Perform the required number of binary mergers, choosing each current unordered pair uniformly. Repeat on all edges in a fixed postorder. At the root, continue until one lineage remains. Each lineage retains its complete descendant rooted tree. A vector of edge counts is called a \emph{count history}; incompatible vectors are discarded. Conditional on a count history, every ranked pair-merger sequence has equal weight, since the successive numbers of available pairs depend only on that history.
+
+In the usual multispecies coalescent (MSC), waiting times and the uniform pair choices are independent, and the edge count probabilities are the classical pure-death probabilities \cite{Tavare,Rosenberg}. This identifies the finite construction with the count-conditioned MSC law. The probabilities and this conditioning interpretation are established background; they are not a new stochastic-process construction in the Lean development.
+
+Two different results must be kept separate. Section~2 gives an all-size completeness criterion for an explicit finite postorder protocol with the concrete count polynomials. Section~3 instantiates literal trees, clades and mergers for the six source relations. Section~4 gives a direct structural family without solving a nullspace. We do not claim that finite nullspace computation alone meets the request for a closed non-computational basis at every topology.
+
+\section{Separating counts from waiting times}
+Use zero-based lineage indices: state $j$ means $j+1$ lineages. Put
+$\lambda_j=\binom{j+1}{2}$, so $\lambda_0=0,\lambda_1=1,\lambda_2=3,\ldots$.
+For $0\le j\le k$, define
+\begin{equation}\label{eq:g}
+ g_{kj}(x)=\left(\prod_{r=j+1}^{k}\lambda_r\right)
+ \sum_{i=j}^{k}\frac{x^{\lambda_i}}
+ {\prod_{r=j,\ r\ne i}^{k}(\lambda_r-\lambda_i)}.
+\end{equation}
+Empty products equal one. At $x=e^{-t}$ this is the familiar probability of going from $k+1$ to $j+1$ lineages in time $t$. Formula~\eqref{eq:g}, as opposed to an unevaluated transition oracle, is the formal starting definition.
+
+\begin{lemma}[Concrete branch separation]\label{lem:sep}
+For every $k\ge0$, the polynomials $g_{k0},\ldots,g_{kk}$ are linearly independent over $\Q$. If $\sum_{j=0}^k a_jg_{kj}(x)=0$ for every rational $0<x<1$, then every $a_j$ is zero.
+\end{lemma}
+\begin{proof}
+The smallest exponent present in $g_{kj}$ is $\lambda_j$. Its coefficient is nonzero: every factor in its numerator is positive, and the denominator has only nonzero differences of distinct rates. Coefficients at $\lambda_i$ vanish for $i<j$. In a zero linear combination, inspect the coefficients at $\lambda_0,\lambda_1,\ldots$ in order to obtain $a_0=a_1=\cdots=0$. A polynomial zero at all rational points of $(0,1)$ has infinitely many roots and is identically zero.
+\end{proof}
+
+An \emph{adaptive count protocol} is a finite rooted decision tree. A leaf contains a rational score. At a decision vertex with $k+1$ entering lineages, the $k+1$ children correspond to $j+1$ exiting lineages and are weighted by $g_{kj}(x)$, using a fresh parameter $x$ at that depth. Different children may have different later entering counts. Its value is obtained by multiplying and summing these weights and its leaf scores.
+
+\begin{theorem}[Adaptive count-history criterion]\label{thm:protocol}
+The value of an adaptive count protocol vanishes on every rational assignment in the open survival-parameter cube if and only if every leaf score is zero. It also vanishes on every unrestricted rational assignment if and only if every leaf score is zero.
+\end{theorem}
+\begin{proof}
+Induct on the decision tree. Fix all parameters after the first decision. Lemma~\ref{lem:sep} forces each child value to be zero. Now fix that first count and apply induction to that child, whose entering counts are thereby fixed. The converse follows by repeated weighted summation. This adaptive step is essential: one must not assume independence of a global product family while allowing its entering counts to vary unconditionally.
+\end{proof}
+
+For a species tree, process the finite edges in postorder, and use the conditional expected clade statistic as the terminal score. Earlier counts determine each later entering count, so this is precisely an adaptive count protocol. Thus the criterion gives a finite rational construction of the full linear-invariant space in this representation: intersect the kernels of the conditional clade-score rows. It applies to any finite number of taxa and allows multifurcations and prescribed multiple samples. It is a completeness criterion, not a claim that the resulting kernel has a simple closed basis. The Lean theorem proves the explicit protocol statement; a general compiler from a raw species-tree datatype to this protocol is not formalized here.
+
+\section{All six additional source relations}
+The following first-step recursion supplies elementary certificates. Given a forest $F$ with $k$ components and $r$ further mergers in its current population, average the continuation value over its $\binom{k}{2}$ possible first pairs and replace $r$ by $r-1$. With $r=0$, pass to the next population; at the root perform $k-1$ mergers. At the terminal tree evaluate the sum of its specified clade coefficients. This uses only finite pair choices, not edge-length expressions or elimination of polynomial parameters.
+
+For compactness write $p_{AB}$ for $p_{\{a,b\}}$. The six expressions below are ADR's existing generators; their coefficients are not claimed as new.
+\begin{align}
+ L_{4b}={}&p_{AB}-p_{CD}-2p_{ABC}+2p_{ACD},\label{eq:4b}\\
+ L_{4c}={}&p_{AB}+2p_{AC}+9p_{CD}-p_{ABC}-11p_{ABD}-4p_{ACD},\label{eq:4c}\\
+ L_{5b,1}={}&22p_{CD}+5p_{DE}-5p_{ABC}-22p_{ABD}+15p_{CDE}\notag\\
+ &+10p_{ABCD}-25p_{ABDE}-20p_{ACDE},\label{eq:5b1}\\
+ L_{5b,2}={}&11p_{AB}+22p_{AC}-25p_{DE}+14p_{ABC}-22p_{ABD}-44p_{ACD}\notag\\
+ &+24p_{CDE}-50p_{ABCD}+4p_{ABDE}+56p_{ACDE},\label{eq:5b2}\\
+ L_{5p}={}&p_{AB}-p_{DE}-6p_{ABC}-2p_{ABD}+2p_{ADE}+6p_{CDE},\label{eq:5p}\\
+ L_{5c}={}&5p_{AB}+10p_{AC}+24p_{CD}+62p_{DE}+2p_{ABC}-20p_{ABD}\notag\\
+ &-29p_{ABE}+8p_{ACD}-58p_{ACE}+45p_{CDE}-7p_{ABCD}\notag\\
+ &-76p_{ABCE}-44p_{ABDE}+2p_{ACDE}.\label{eq:5c}
+\end{align}
+In~\eqref{eq:5b2}, $22p_{AC}$ is linear. A superscript ``2'' appearing in some preprint/OCR presentations must not be copied into this linear relation.
+
+\begin{proposition}[Count-conditioned source certificates]\label{prop:small}
+For the matching topology in Table~\ref{tab:strata}, each expression above has conditional mean zero for every feasible count history. Consequently it vanishes under every mixture of those histories, even if that mixture is not generated by Kingman waiting times. The mean of the literal tree score equals the displayed linear functional of its literal clade frequencies.
+\end{proposition}
+\begin{proof}
+Apply the first-step recursion. Table~\ref{tab:strata} lists all feasible count vectors and the number $N$ of ranked histories in each stratum. The sum of the terminal integer scores is zero in every listed stratum, for each expression assigned to the row. This is an integer certificate: divide by $N>0$ to obtain the mean. The accompanying definitions specify literal rooted trees, their descendant label sets and pair mergers, so no clade-probability table is an input.
+
+For example, for the four-taxon caterpillar, first condition on whether $AB$ has merged. If it has, a further ingroup merger gives score zero; otherwise the three equally likely root first pairs give scores $0,-10,10$. If it has not, condition on zero, one or two ingroup mergers. The zero-merger root law gives $12(2/9)-16(1/6)=0$. With one merger, the nine equally weighted two-stage choices have score sum zero. With two, the three ingroup first pairs give scores $0,1,-1$. The same recursion, with the coefficients in~\eqref{eq:5b1}--\eqref{eq:5c}, gives the remaining rows. Finally expectation commutes with a finite sum, and arbitrary mixture weights preserve zero.
+\end{proof}
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{p{0.26\linewidth}p{0.64\linewidth}}
+\toprule
+Topology and expression & Count vectors $(x,y,z):N$ (omit $z$ for four taxa)\\
+\midrule
+$((a,b),(c,d))$; $L_{4b}$ & $(0,0):18$, $(0,1):3$, $(1,0):3$, $(1,1):1$\\[3pt]
+$(((a,b),c),d)$; $L_{4c}$ & $(0,0):18$, $(0,1):9$, $(0,2):3$, $(1,0):3$, $(1,1):1$\\[3pt]
+$(((a,b),c),(d,e))$; both $L_{5b}$ & $(0,0,0):180$, $(0,0,1):18$, $(0,1,0):54$, $(0,1,1):9$, $(0,2,0):9$, $(0,2,1):3$, $(1,0,0):18$, $(1,0,1):3$, $(1,1,0):3$, $(1,1,1):1$\\[3pt]
+$(((a,b),(d,e)),c)$; $L_{5p}$ & $(0,0,0):180$, $(0,0,1):108$, $(0,0,2):54$, $(0,0,3):18$, $(0,1,0):18$, $(0,1,1):9$, $(0,1,2):3$, $(1,0,0):18$, $(1,0,1):9$, $(1,0,2):3$, $(1,1,0):3$, $(1,1,1):1$\\[3pt]
+$((((a,b),c),d),e)$; $L_{5c}$ & $(0,0,0):180$, $(0,0,1):108$, $(0,0,2):54$, $(0,0,3):18$, $(0,1,0):54$, $(0,1,1):27$, $(0,1,2):9$, $(0,2,0):9$, $(0,2,1):3$, $(1,0,0):18$, $(1,0,1):9$, $(1,0,2):3$, $(1,1,0):3$, $(1,1,1):1$\\
+\bottomrule
+\end{tabular}
+\caption{All 45 distinct nonempty strata. Variables count mergers, not exiting lineages. For balanced five taxa, $x$ is on $ab$, $y$ on $abc$, $z$ on $de$; for the pseudocaterpillar, $x,y$ are on $ab,de$ and $z$ on their common stem. Each listed integer score sum is zero.}\label{tab:strata}
+\end{table}
+
+The table gives finite first-step certificates for all the extra small-tree expressions. It does not prove that the displayed generators, together with ADR's Theorem~6, span the full small-tree invariant spaces; the dimensions in ADR are prior computations. Our new completeness statement is Theorem~\ref{thm:protocol} for the explicit count model.
+
+\section{A closed family with arbitrarily many outgroups}
+Let $A=\{a,b\}$ and $B=\{d,e\}$ be sibling cherries. Their common ancestral population has a stem before meeting $m\ge1$ singleton outgroups $c_1,\ldots,c_m$ at the root. Choose $c=c_1$. For $m>1$ the species root is multifurcating. No claim is made that the same coefficients work after an arbitrary binary resolution of this root.
+
+Let $\Delta$ be the probability that $A$ alone has collapsed on entry to the common stem minus the probability that $B$ alone has collapsed. Let $\theta$ be the probability of no merger on that stem when three lineages enter. Exchangeable binary merger choices are sufficient; its waiting-time distribution can be arbitrary. In the usual MSC with cherry lengths $x,y$ and stem length $z$, $\Delta=e^{-y}-e^{-x}$ and $\theta=e^{-3z}$. These interpretations are background consequences of the model; we use $\Delta,\theta$ as entrance parameters in the theorem.
+
+We need only two elementary root probabilities. Let $Q_r(b)$ be the chance that $r$ designated lineages form a clade among $r+b$ lineages at a uniform-pair root. Mixed designated/outside mergers fail. Therefore $Q_2(0)=Q_3(0)=1$ and
+\[
+ Q_2(b)=\frac{1+\binom b2 Q_2(b-1)}{\binom{b+2}2},\qquad
+ Q_3(b)=\frac{3Q_2(b)+\binom b2 Q_3(b-1)}{\binom{b+3}2}\quad(b\ge1).
+\]
+\begin{lemma}[Pair and triple root probabilities]\label{lem:root}
+For every $b\ge1$, $Q_2(b)=2/[3(b+1)]$ and $Q_3(b)=1/[(b+1)(b+2)]$.
+\end{lemma}
+\begin{proof}
+Substitute the claimed expressions into the displayed first-step recursions and induct on $b$. The initial values are $Q_2(1)=1/3$ and $Q_3(1)=1/6$. These are the pair/triple cases of classical monophyly probabilities \cite{Rosenberg}; their elementary derivation is included for the construction.
+\end{proof}
+
+Define the three contrasts
+\[
+ D_0=p_{AB}-p_{DE},\qquad D_1=p_{ABD}-p_{ADE},\qquad D_2=p_{ABC}-p_{CDE}.
+\]
+Conditional on $A$ alone having collapsed, call its lineage $U$ and the two $B$ lineages $V,W$. If none merge on the stem, the contrasts are
+\[
+ (1-q_2,q_2,q_2-q_3),\qquad
+ q_2=Q_2(m+1),\quad q_3=Q_3(m).
+\]
+If one or two stem mergers occur, average over the three first pairs. The contrast triple is $(2/3,1/3,0)$. In particular, for a sole $VW$ merger, the root events $U\cup\{c\}$ and $VW\cup\{c\}$ are exchangeable and cancel; the other two first pairs contaminate the relevant clades. Conditional on $B$ alone collapsing the signs reverse. With both or neither collapsed, the expected contrasts are zero by swapping the two cherries. Thus
+\begin{equation}\label{eq:table}
+ (D_0,D_1,D_2)=\Delta\{\theta(1-q_2,q_2,q_2-q_3)+(1-\theta)(2/3,1/3,0)\}.
+\end{equation}
+The primitive conditional rows are displayed below. Here $q'_2=Q_2(m)$, and the six columns are the probabilities of $A,B,ABD,ADE,ABC,CDE$.
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\toprule
+Stem outcome & $A$ & $B$ & $ABD$ & $ADE$ & $ABC$ & $CDE$\\\midrule
+None & $1$ & $q_2$ & $q_2$ & $0$ & $q_2$ & $q_3$\\
+Only $VW$ & $1$ & $1$ & $0$ & $0$ & $q'_2$ & $q'_2$\\
+Only $UV$ & $1$ & $0$ & $1$ & $0$ & $0$ & $0$\\
+Only $UW$ & $1$ & $0$ & $0$ & $0$ & $0$ & $0$\\
+Both, first $VW$ & $1$ & $1$ & $0$ & $0$ & $0$ & $0$\\
+Both, first $UV$ & $1$ & $0$ & $1$ & $0$ & $0$ & $0$\\
+Both, first $UW$ & $1$ & $0$ & $0$ & $0$ & $0$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{lemma}[Finite conditioning bridge]\label{lem:conditioning}
+Give the no-merger row weight $\theta$, each one-merger row weight $\alpha$, and each two-merger row weight $\beta$. Assume $\theta+3\alpha+3\beta=1$ and call the weighted mean $H$. For any six-channel background $R$ invariant under swapping each adjacent pair of columns, and any entrance weights $u,v$, the contrasts of $R+uH+v\tau H$ equal~\eqref{eq:table} with $\Delta=u-v$, where $\tau$ swaps each adjacent column pair.
+\end{lemma}
+\begin{proof}
+The sums of the three one-merger rows and of the three two-merger rows both have contrast vector $(2,1,0)$. The no-merger row has contrasts $(1-q_2,q_2,q_2-q_3)$. Normalization gives the weighted stem expression. The background cancels, and the swapped contribution changes sign, giving the factor $u-v$.
+\end{proof}
+The formal definition now starts with these primitive clade channels, proves this finite conditioning bridge, and then derives~\eqref{eq:table}. Their all-size literal forest interpretation follows from the first-pair cases above; a general forest-to-table equivalence is not yet formalized.
+
+\begin{theorem}[Fan construction and characterization]\label{thm:fan}
+For the entrance/continuation model~\eqref{eq:table}, for every $m\ge1$,
+\begin{align*}
+D_0&=\Delta\left(\frac23+\frac{m\theta}{3(m+2)}\right),&
+D_1&=\Delta\left(\frac13-\frac{m\theta}{3(m+2)}\right),&
+D_2&=\frac{(2m-1)\Delta\theta}{3(m+1)(m+2)}.
+\end{align*}
+Consequently
+\begin{equation}\label{eq:fan}
+ (2m-1)(p_{AB}-p_{DE}-2p_{ABD}+2p_{ADE})
+ -3m(m+1)(p_{ABC}-p_{CDE})=0.
+\end{equation}
+Moreover $aD_0+bD_1+cD_2=0$ identically in the entrance parameters if and only if
+\[
+ b=-2a,\qquad (2m-1)c=-3m(m+1)a.
+\]
+The projection therefore has exactly one independent homogeneous linear relation.
+\end{theorem}
+\begin{proof}
+Insert Lemma~\ref{lem:root} into~\eqref{eq:table} and simplify. For completeness of the relation, set $(\Delta,\theta)=(1,0)$ to obtain $b=-2a$, and then $(1,1)$ to obtain the second equation. Conversely these two equations make the displayed formulas vanish identically. Although the algebraic theorem allows arbitrary rational parameters, the same necessity follows on any open feasible parameter rectangle, by polynomial identity.
+\end{proof}
+
+For $m=1$, equation~\eqref{eq:fan} is exactly ADR's pseudocaterpillar relation~\eqref{eq:5p}. With no outgroups, the first two conditional contrasts instead give $D_0-2D_1=0$, which is the balanced-quartet relation after relabeling. For $m=2,3,4,\ldots$, the explicit coefficients in~\eqref{eq:fan} give an unbounded family at the specified root fans.
+
+\begin{corollary}[Entrance recovery]\label{cor:recovery}
+In the same model,
+\[
+ D_0+D_1=\Delta,\qquad
+ 3(m+1)(m+2)D_2=(2m-1)\Delta\theta.
+\]
+Thus the contrasts identify $\Delta$ and $\Delta\theta$; they identify $\theta$ when $\Delta\ne0$.
+\end{corollary}
+\begin{proof}
+Add the first two formulas of Theorem~\ref{thm:fan} and multiply its third by the denominator. The zero-asymmetry case is an unavoidable singularity: every contrast then vanishes.
+\end{proof}
+
+\section{Formal correspondence, validation and remaining scope}
+The project pins Lean/Mathlib at \texttt{v4.37.0-rc1}. All 30 original targets pass the pinned build, target axiom audits and both Comparator kernels, NanoDa and Lean. An enforcing whole-library audit checks 389 declarations with only standard axioms. All original theorem statements and mathematical definitions are preserved. Proof-bearing sources contain complete proof terms, with intentional holes confined to the independent Challenge. Source review and exact finite calculations are not substitutes for kernel verification.
+
+\begin{center}\small
+\begin{tabular}{p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.61\linewidth}}
+\toprule
+Paper claim & Lean declarations\\\midrule
+Lemma~\ref{lem:sep} & \texttt{count\_polynomials\_independent}\newline \texttt{count\_kernel\_separates\_open}\\
+Theorem~\ref{thm:protocol} & \texttt{protocol\_zero\_iff}\newline \texttt{protocol\_open\_zero\_iff}\\
+Proposition~\ref{prop:small} & the six \texttt{...\_extra} declarations\newline \texttt{all\_extra\_means}\newline \texttt{arbitrary\_history\_mixture}\newline \texttt{score\_frequency\_bridge}\\
+Lemma~\ref{lem:root} & \texttt{pair\_root\_probability}\newline \texttt{triple\_root\_probability}\\
+Lemma~\ref{lem:conditioning} & \texttt{stem\_conditioning\_table}\newline \texttt{entrance\_conditioning\_table}\newline \texttt{fan\_conditioning\_bridge}\\
+Theorem~\ref{thm:fan} & \texttt{fan\_closed\_form}\newline \texttt{fan\_linear\_invariant}\newline \texttt{fan\_all\_linear\_relations}\newline \texttt{balanced\_four\_fan}\\
+Corollary~\ref{cor:recovery} & \texttt{fan\_asymmetry\_recovery}\newline \texttt{fan\_survival\_recovery}\newline \texttt{fan\_identifies\_parameters}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the small shapes, the code starts with actual binary trees and clades, and has an explicit bridge between the integer tree score and its clade-frequency functional. For arbitrary size, the code proves the precise postorder protocol theorem; compiling an arbitrary raw species tree to it remains outside the formal language. For the fan, the code proves the pair/triple recurrence solutions and every result from the explicitly stated continuation table, while the general forest-to-table interpretation is a reviewed combinatorial argument. We do not present either interface as a proved Lean theorem.
+
+The independent checks use both complete ranked trees and a separate set-partition/event process. They compare every small-tree clade marginal, verify all source certificates, solve pair/triple recurrences exactly, check literal root forests, and check the concrete count polynomials against normalization and their forward equations. The reproducible counts and exact outputs are in \texttt{checks/results.json}.
+
+The immediate source question remains partially answered: finite certificates cover all six additional small-tree relations, while the direct structural family explains the balanced-quartet and pseudocaterpillar cases. Structural constructions for the remaining source relations are still missing. A closed basis for arbitrary binary topologies, arbitrary resolutions of the fan root and inference with empirical frequencies are further directions, not additional gates imposed on the original question. The existing full-ideal work on question \texttt{allman2011-clades.8} is separate and is not duplicated. Generic finite-state spectral and conditioning methods, the count probabilities, and the monophyly formulas are established ingredients; no exhaustive historical-priority certification is claimed for their combination here.
+
+\begin{thebibliography}{9}
+\bibitem{ADR} E. S. Allman, J. H. Degnan and J. A. Rhodes. Determining species tree topologies from clade probabilities under the coalescent. \emph{Journal of Theoretical Biology} 289 (2011), 96--106. \href{https://doi.org/10.1016/j.jtbi.2011.08.006}{doi:10.1016/j.jtbi.2011.08.006}.
+\bibitem{Tavare} S. Tavar\'e. Line-of-descent and genealogical processes, and their applications in population genetics models. \emph{Theoretical Population Biology} 26 (1984), 119--164. \href{https://doi.org/10.1016/0040-5809(84)90027-3}{doi:10.1016/0040-5809(84)90027-3}.
+\bibitem{Rosenberg} N. A. Rosenberg. The shapes of neutral gene genealogies in two species: probabilities of monophyly, paraphyly, and polyphyly in a coalescent model. \emph{Evolution} 57 (2003), 1465--1477. \href{https://doi.org/10.1111/j.0014-3820.2003.tb00355.x}{doi:10.1111/j.0014-3820.2003.tb00355.x}.
+\end{thebibliography}
+\end{document}

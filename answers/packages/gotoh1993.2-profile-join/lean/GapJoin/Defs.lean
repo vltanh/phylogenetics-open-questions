@@ -1,0 +1,116 @@
+module
+public import Mathlib.Data.List.Sort
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Order.Ring.Nat
+public import Mathlib.Data.Nat.Log
+
+@[expose] public section
+namespace GapJoin
+
+/-- A row's boundary ages on the two sides of a join and its multiplicity. -/
+structure Row where
+  left : Nat
+  right : Nat
+  wt : Nat
+  deriving DecidableEq, Repr
+
+def mass (xs : List Row) : Nat := (xs.map Row.wt).sum
+
+def pairs {α β} (f : α → β → Nat) (xs : List α) (ys : List β) : Nat :=
+  (xs.map fun a => (ys.map (f a)).sum).sum
+
+def rightCost (a b : Row) : Nat := if a.right < b.right then a.wt * b.wt else 0
+
+def domCost (a b : Row) : Nat := if a.left < b.left then rightCost a b else 0
+
+def Sorted (xs : List Row) : Prop := xs.Pairwise (fun a b => a.right ≤ b.right)
+
+/-- The second result counts inspected list heads, charging a tail scan when sources run out. -/
+def sweep : List Row → List Row → Nat → Nat × Nat
+  | [], ys, seen => (seen * mass ys, ys.length)
+  | _ :: _, [], _ => (0, 0)
+  | a :: xs, b :: ys, seen =>
+    if a.right < b.right then
+      let recResult := sweep xs (b :: ys) (seen + a.wt)
+      (recResult.1, recResult.2 + 1)
+    else
+      let recResult := sweep (a :: xs) ys seen
+      (seen * b.wt + recResult.1, recResult.2 + 1)
+termination_by xs ys _ => xs.length + ys.length
+
+/-- Ranks live in [lo, lo + 2^depth). Both lists arrive sorted by right age.
+The second result charges one call, one inspection per partitioned row, and the sweep inspections. -/
+def solve : Nat → Nat → List Row → List Row → Nat × Nat
+  | 0, _, _, _ => (0, 1)
+  | depth + 1, lo, xs, ys =>
+    let mid := lo + 2^depth
+    let (xlo, xhi) := xs.partition (fun a => a.left < mid)
+    let (ylo, yhi) := ys.partition (fun a => a.left < mid)
+    let l := solve depth lo xlo ylo
+    let r := solve depth mid xhi yhi
+    let s := sweep xlo yhi 0
+    (l.1 + r.1 + s.1, l.2 + r.2 + s.2 + xs.length + ys.length + 1)
+
+def bounded (lo hi : Nat) (xs : List Row) : Prop :=
+  ∀ x ∈ xs, lo ≤ x.left ∧ x.left < hi
+
+def ordered (xs : List Row) : List Row :=
+  xs.mergeSort (fun a b => decide (a.right ≤ b.right))
+
+/-- Sum the two directed dominance counts after arranging each group by its right ranks. -/
+def join (depth : Nat) (xs ys : List Row) : Nat × Nat :=
+  let a := ordered xs
+  let b := ordered ys
+  let ab := solve depth 0 a b
+  let ba := solve depth 0 b a
+  (ab.1 + ba.1, ab.2 + ba.2)
+
+abbrev Col (I : Type*) := I → Bool
+
+/-- The nearest occupied column, with length as the sentinel for a row of gaps. -/
+def age {I} (h : List (Col I)) (i : I) := h.findIdx (fun c => c i)
+
+/-- A projected column after erasing double gaps. -/
+def symbol : Bool → Bool → Option Ordering
+  | true, true => some .eq
+  | true, false => some .lt
+  | false, true => some .gt
+  | false, false => none
+
+def projection {I} (h : List (Col I)) (i j : I) : List Ordering :=
+  h.filterMap (fun c => symbol (c i) (c j))
+
+def runCount (last : Ordering) : List Ordering → Nat
+  | [] => 0
+  | x :: xs => (if x ≠ .eq ∧ x ≠ last then 1 else 0) + runCount x xs
+
+def sameGap (u v : Ordering) : Nat := if u ≠ .eq ∧ u = v then 1 else 0
+
+def rankDir (u v : Nat) : Ordering :=
+  if u < v then .lt else if v < u then .gt else .eq
+
+def profile {I} (leftRank : Nat → Nat) (p s : List (Col I)) (wt : I → Nat) (i : I) : Row :=
+  ⟨leftRank (age p.reverse i), age s i, wt i⟩
+
+def gapTotal {I} (xs ys : List I) (wt : I → Nat) (h : List (Col I)) : Nat :=
+  pairs (fun i j => wt i * wt j * runCount .eq (projection h i j)) xs ys
+
+/-- Both inputs are already in increasing right-coordinate order. -/
+def joinSorted (d : Nat) (a b : List Row) : Nat × Nat :=
+  let ab := solve d 0 a b
+  let ba := solve d 0 b a
+  (ab.1 + ba.1, ab.2 + ba.2)
+
+def swap (a : Row) : Row := ⟨a.right,a.left,a.wt⟩
+
+def columnRow {I} (p : List (Col I)) (c : Col I) (w : I → Nat) (i : I) : Row :=
+  swap (profile id p [c] w i)
+
+def columnMass {I} (q : Bool) (c : Col I) (w : I → Nat) (xs : List I) : Nat :=
+  (xs.map fun i => if c i = q then w i else 0).sum
+
+def singleTotal {I} (c : Col I) (w : I → Nat) (xs ys : List I) : Nat :=
+  columnMass true c w xs * columnMass false c w ys +
+  columnMass false c w xs * columnMass true c w ys
+
+end GapJoin

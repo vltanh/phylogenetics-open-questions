@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Sparse WITCH-NG consensus with exact dense traceback ties"
+  description: >-
+    Partial result for catalogue question witch-ng.1. A sparse weighted-chain
+    consensus kernel with the same exact-rational score and diagonal/up/left
+    traceback convention as the pinned WITCH-NG dense implementation. Classical
+    sparse DP is credited. The Lean proof is a source-reviewed, uncompiled draft;
+    no kernel, Comparator, NanoDa, or Palomar acceptance is claimed.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W32", "92D20"]
+sources:
+  - title: "Sparse WITCH-NG consensus with exact dense traceback ties"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "AI-assisted draft accompanying these exact statements; see THEOREM_MAP.md for boundaries."
+  - title: "WITCH-NG: efficient and accurate alignment of datasets with sequence length heterogeneity"
+    authors: ["Baqiao Liu", "Tandy Warnow"]
+    id: "doi:10.1093/bioadv/vbad024"
+    type: article
+    location: "Bioinformatics Advances 3(1), vbad024 (2023)"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Defines the consensus optimization; asks for optimized DP in Section 7."
+  - title: "A fast algorithm for computing longest common subsequences"
+    authors: ["James W. Hunt", "Thomas G. Szymanski"]
+    id: "doi:10.1145/359581.359603"
+    type: article
+    relationship: background
+    note: "Prior sparse matching paradigm; no generic sparse-DP novelty claim."
+  - title: "Sparse dynamic programming I: linear cost functions"
+    authors: ["David Eppstein", "Zvi Galil", "Raffaele Giancarlo", "Giuseppe F. Italiano"]
+    id: "doi:10.1145/146637.146650"
+    type: article
+    relationship: background
+    note: "Prior weighted sparse DP."
+  - title: "A new data structure for cumulative frequency tables"
+    authors: ["Peter M. Fenwick"]
+    id: "doi:10.1002/spe.4380240306"
+    type: article
+    relationship: background
+    note: "Prefix implementation background; array refinement is outside this formal draft."
+related_formalizations: []
+status:
+  scope: >-
+    All five numbered mathematical results: endpoint attainment and upper bounds;
+    optimal chain value; equality with the dense recurrence; exact boundary selector
+    and literal numeric guard bridges; whole traceback equivalence, uniqueness,
+    existence, feasibility, and optimality. Finite rational weights and one-based
+    coordinates. Source-reviewed draft, no compilation. Does not formalize Fenwick
+    arrays, asymptotic/bit cost, binary64, Python/Rust refinement, HMM generation,
+    or empirical full-pipeline speed. Partial status refers to the original question.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel question audit; one agent developed the sparse kernel, proofs,
+        paper and package. The parent independently reviewed scoring/tie semantics,
+        supplied a separate all-prefix selector check and Rust integration draft,
+        and reviewed source statements. Lean and Rust were not compiled.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace"
+      prompting_notes: "Select untouched scalable-alignment questions, research literature, produce one question directory and PR with paper, Lean draft and Palomar package."
+  notes: >-
+    Exact Python and independent finite checks passed. These are not kernel
+    verification. No human line-by-line review or external submission is claimed.
+review:
+  status: agent-reviewed
+  reviewers: ["authoring agent", "independent parent agent", "independent cross-question agent"]
+  notes: >-
+    Source-level mathematical and statement review only. The cross-question
+    reviewer checked Defs, Scores, Ties, Main and the Python/Rust source,
+    identifying the corrected noncomputable Finset.toList declaration issue.
+    No Lean build, Comparator, NanoDa, Rust execution or Palomar acceptance.
+fidelity:
+  divergences: >-
+    None among the numbered mathematical statements. The unnumbered support
+    bound, source audit, implementation invariants and complexity discussion
+    are paper-level arguments, explicitly outside Lean machine-code refinement.
+alignment:
+  namespace: "SparseConsensusChallenge"
+  status: "draft-uncompiled"
+  statements:
+    - source: "Lemma 1"
+      lean: ["SparseConsensusChallenge.chain_weight_le_endpoint", "SparseConsensusChallenge.endpoint_attained"]
+      status: "draft-uncompiled"
+    - source: "Theorem 2"
+      lean: "SparseConsensusChallenge.rectangle_optimal"
+      status: "draft-uncompiled"
+    - source: "Theorem 3"
+      lean: "SparseConsensusChallenge.sparse_dense_value"
+      status: "draft-uncompiled"
+    - source: "Theorem 4"
+      lean: ["SparseConsensusChallenge.dense_first_iff_preferred", "SparseConsensusChallenge.preferred_unique", "SparseConsensusChallenge.diagonal_guard", "SparseConsensusChallenge.up_guard"]
+      status: "draft-uncompiled"
+    - source: "Corollary 5"
+      lean: ["SparseConsensusChallenge.sparse_trace_iff_dense", "SparseConsensusChallenge.sparse_trace_unique", "SparseConsensusChallenge.sparse_trace_exists", "SparseConsensusChallenge.sparse_trace_optimal"]
+      status: "draft-uncompiled"
+acknowledgements: "Lean, Mathlib, the WITCH/WITCH-NG authors, and the cited sparse-DP and prefix-data-structure literature."

@@ -1,0 +1,5 @@
+import InfinitePrefix.Main
+#print axioms InfinitePrefix.prefix_testing_bound
+#print axioms InfinitePrefix.prefix_projective_consistency
+#print axioms InfinitePrefix.necessary_prefix_budget
+#print axioms InfinitePrefix.near_linear_prefix_bound

@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\title{Nonnegative generalized Pauplin indices\\for every circular split system}
+\author{AI-assisted research draft prepared under the direction of The-Anh Vu-Le}
+\date{1 December 2026\quad\textbf{Status: Claimed}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every nonempty circular split system, we construct a right inverse of its
+split-incidence matrix whose generalized Pauplin index has only nonnegative
+coefficients. The construction prescribes the row-sum vector of a right
+inverse by a rank-one correction and uses half the incidence vector of a
+witnessing cycle. We describe all attainable index matrices and give their
+exact affine dimension, including the smaller dimension that can arise after
+requiring nonnegativity. These results give a claimed answer to catalogue
+question \texttt{moulton2024.7}. The linear-algebra ingredients and circular
+four-point formula are classical; the contribution is their application to
+this specific existence and parameter-count question. The pinned Lean build and both independent Comparator kernels accept all 32 finite proof targets. The original mathematical statements and definitions are preserved.
+\end{abstract}
+
+\section{The question and its exact domain}
+Moulton, Spillner and Wicke define generalized Pauplin indices using right
+inverses of split-incidence matrices \cite[Section~7]{MSW}. Their conclusion
+asks which circular systems admit such an index with nonnegative coefficients,
+and how many parameters its coefficient matrix has. Their full circular case
+is explicit; restricting its inverse to fewer columns can produce negative
+coefficients. The construction below repairs this problem for every circular
+subsystem. The unrestricted affine family and its nonnegative part can have
+different dimensions, so both counts are given.
+
+Let $X=\{0,\ldots,n-1\}$, $n\geq3$, and let $\mathcal S$ be a nonempty set of
+$s$ distinct splits with two nonempty sides; singleton splits are allowed. Put $E=\binom X2$ and $p=|E|$.
+The incidence matrix $M\in\R^{\mathcal S\times E}$ has $M_{S,e}=1$ if $e$
+crosses $S$, and zero otherwise. A right inverse $R\in\R^{E\times\mathcal S}$
+satisfies $MR=I_s$. Write the coefficient matrix of its generalized Pauplin
+index as the vector indexed by $(S,x)\in\mathcal S\times X$:
+\begin{equation}\label{eq:source}
+ \Gamma_R(S,x)=\frac12\sum_{y\ne x}\sum_{T\in\mathcal S}
+ M_{S,\{x,y\}} R_{\{x,y\},T}.
+\end{equation}
+Define $B:\R^E\to\R^{\mathcal S\times X}$ by
+\begin{equation}\label{eq:B}
+ (Bt)_{S,x}=\frac12\sum_{e\ni x}M_{S,e}t_e.
+\end{equation}
+Thus $\Gamma_R=B(R\one)$. These definitions agree with the source index;
+no alternative diversity measure is introduced.
+
+A witnessing circular order identifies every split with a unique interval
+$[a,b]\mid X\setminus[a,b]$, $0\leq a\leq b<n-1$, using its side avoiding
+$n-1$. All calculations below are in this labelled interval model. The empty
+split system is excluded, as in the source convention; its empty coefficient
+matrix would have dimension zero.
+
+\section{A nonnegative right inverse for every circular system}
+\begin{lemma}[Prescribing the row sums]\label{lem:lift}
+Suppose $s>0$ and $R_0$ is a right inverse of $M$. Then the possible vectors
+$R\one$, over all right inverses $R$, are exactly the solutions of $Mt=\one$.
+For any such $t$ and any chosen column $j$, the formula
+\[
+ R=R_0+(t-R_0\one)e_j^{\mathsf T}
+\]
+is a right inverse and satisfies $R\one=t$. Consequently the attainable
+index matrices are exactly $\{Bt:Mt=\one\}$.
+\end{lemma}
+\begin{proof}
+The forward implication is $M(R\one)=\one$. Conversely,
+$M(t-R_0\one)=0$, so the displayed correction does not change $MR_0=I_s$.
+Its row sums change by exactly $t-R_0\one$. Equation~\eqref{eq:source}
+then gives the assertion about indices.
+\end{proof}
+
+For an unordered pair $xy$ let $e_{xy}$ be its unit vector, and set $e_{xx}=0$.
+Indices on the circle are interpreted modulo $n$.
+\begin{lemma}[Interval extraction]\label{lem:extraction}
+For each interval $[a,b]$, put
+\[
+ q_{a,b}=\tfrac12(e_{a,b+1}+e_{a-1,b}-e_{a,b}-e_{a-1,b+1}).
+\]
+If $m_{u,v}$ is the cut row of interval $[u,v]$, then
+$m_{u,v}q_{a,b}=1$ when $(u,v)=(a,b)$ and is zero otherwise.
+Thus the columns $q_{a,b}$ for any circular subsystem form a right inverse.
+\end{lemma}
+\begin{proof}
+Write $c(x,y)=1$ if exactly one of $x,y$ is in $[u,v]$, and zero otherwise.
+Twice the product in question is
+\[
+ c(a,b+1)+c(a-1,b)-c(a,b)-c(a-1,b+1).
+\]
+Changing an endpoint to its predecessor or successor can change membership
+only across the two boundaries of $[u,v]$. The mixed difference above is two
+precisely when its two boundaries are the boundaries of $[a,b]$, and is zero
+otherwise. Equivalently, substituting $c(x,y)=h_x+h_y-2h_xh_y$, where
+$h_x=\one_{[u,v]}(x)$, factors the displayed expression as
+$2(h_a-h_{a-1})(h_b-h_{b+1})$. Because $u\leq v<n-1$ and $a\leq b<n-1$,
+the two nonzero factors can occur together only at $a=u,b=v$.
+The column statement follows from the identity for all row intervals.
+This is the circular extraction formula credited in \cite[Eq.~(23)]{MSW}
+to Chepoi and Fichet \cite{CF}, included with its arithmetic verification.
+\end{proof}
+
+\begin{lemma}[The cycle vector and completeness]\label{lem:cycle}
+Let $t^\circ=\tfrac12\sum_{x\in X}e_{x,x+1}$ for a witnessing circular
+order. Then $Mt^\circ=\one$ and $Bt^\circ\geq0$.
+For every real vector $t$, including signed vectors,
+\[
+ \sum_{x\in X}(Bt)_{S,x}=(Mt)_S.
+\]
+In particular, $\ker B\subseteq\ker M$.
+\end{lemma}
+\begin{proof}
+An interval crosses the cycle exactly at the edges entering its first taxon
+and leaving its last taxon. Its cut weight is therefore $1/2+1/2=1$.
+Every term in~\eqref{eq:B} is nonnegative for $t^\circ$. In the sum over
+$x$, each unordered pair has exactly two endpoints, cancelling the factor
+$1/2$ and giving the stated identity. Its application to $Bt=0$ proves the
+kernel inclusion.
+\end{proof}
+
+\begin{theorem}[Universal circular existence]\label{thm:exist}
+Every nonempty circular split system on at least three taxa admits a right
+inverse $R$ for which all coefficients of $\Gamma_R$ are nonnegative and
+each split row sums to one. Explicitly, form $R_0$ from Lemma~\ref{lem:extraction}
+and correct one column as in Lemma~\ref{lem:lift}, with $t=t^\circ$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:extraction} supplies $MR_0=I_s$ without a rank assumption.
+Lemma~\ref{lem:cycle} supplies $Mt^\circ=\one$; Lemma~\ref{lem:lift} gives
+$R\one=t^\circ$. Therefore $\Gamma_R=Bt^\circ\geq0$, with all row sums one.
+\end{proof}
+
+\section{All attainable matrices and their parameter count}
+\begin{theorem}[Full affine family]\label{thm:affine}
+For a circular system, the set of attainable coefficient matrices is
+\[
+ \mathcal G=Bt^\circ+B(\ker M),\qquad
+ \dim\mathcal G=\rank B-s.
+\]
+Thus the parameter count can be computed by rational matrix elimination.
+\end{theorem}
+\begin{proof}
+The equation $Mt=\one$ is equivalent to $t=t^\circ+u$ with $u\in\ker M$,
+and Lemma~\ref{lem:lift} gives equality with the full attainable set.
+The restriction of $B$ to $\ker M$ has kernel $\ker B$, by
+Lemma~\ref{lem:cycle}. Rank-nullity gives
+\[
+ \dim B(\ker M)=(p-\rank M)-(p-\rank B)=\rank B-s,
+\]
+where $\rank M=s$ follows from the explicit right inverse.
+\end{proof}
+
+\begin{lemma}[Singleton recovery]\label{lem:singleton}
+If $\mathcal S$ contains every singleton split, then for distinct $x,y$,
+\[
+ (Bt)_{\{x\}\mid X\setminus\{x\},y}=t_{xy}/2.
+\]
+Consequently $B$ is injective, and $Bt\geq0$ is equivalent to $t\geq0$.
+\end{lemma}
+\begin{proof}
+Among pairs incident to $y$, the only one crossing the singleton split at
+$x$ is $xy$. This proves the identity, which recovers every coordinate of
+$t$. The sign implication in the other direction follows directly from the
+nonnegative entries of $B$.
+\end{proof}
+\begin{corollary}\label{cor:singleton}
+If every singleton split occurs, then $\dim\mathcal G=\binom n2-s$.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:singleton}, $\rank B=p=\binom n2$. Substitute in
+Theorem~\ref{thm:affine}.
+\end{proof}
+
+\section{The dimension after nonnegativity is imposed}
+Let $\mathcal P=\{t:Mt=\one,\ Bt\geq0\}$ and $\mathcal G_+=B\mathcal P$.
+Define the forced-zero coordinates
+\[
+ Z=\{(S,x):(Bt)_{S,x}=0\text{ for every }t\in\mathcal P\},
+ \qquad A=\begin{pmatrix}M\\B_Z\end{pmatrix}.
+\]
+Here $B_Z$ consists of the rows of $B$ indexed by $Z$; no rows are added
+when $Z$ is empty. For a nonempty set its affine dimension means the dimension
+of the linear span of all differences of its points.
+
+\begin{lemma}[The direction of the feasible image]\label{lem:face}
+The span of differences of points in $\mathcal G_+$ is exactly $B(\ker A)$.
+\end{lemma}
+\begin{proof}
+First choose $t^*\in\mathcal P$ with $(Bt^*)_i>0$ for every $i\notin Z$.
+Such a point exists: for each unforced coordinate choose a feasible point
+where that coordinate is positive, and average these finitely many points
+with any initially feasible point. Nonnegativity prevents cancellation.
+
+The difference of any two feasible points lies in $\ker A$, giving one
+inclusion. Conversely, let $u\in\ker A$. At a forced coordinate both
+$(Bt^*)_i$ and $(Bu)_i$ are zero. At each other coordinate $(Bt^*)_i>0$;
+hence, because there are finitely many coordinates, a sufficiently small
+$\epsilon>0$ makes $Bt^*+\epsilon Bu\geq0$. Also $M(t^*+\epsilon u)=\one$.
+It follows that
+\[
+ Bu=\epsilon^{-1}\bigl(B(t^*+\epsilon u)-Bt^*\bigr)
+\]
+belongs to the span of feasible differences. This proves equality.
+\end{proof}
+
+\begin{theorem}[Exact nonnegative parameter count]\label{thm:face}
+For every circular system in the stated domain,
+\[
+ \boxed{\dim\mathcal G_+=\rank B-\rank\begin{pmatrix}M\\B_Z\end{pmatrix}.}
+\]
+This count need not equal $\rank B-s$. More generally the formula holds for
+any finite real matrices $M,B$ with $\mathcal P\ne\varnothing$ and
+$\ker B\subseteq\ker M$.
+\end{theorem}
+\begin{proof}
+We have $\ker B\subseteq\ker A$. Rank-nullity for $B$ restricted to
+$\ker A$ therefore gives
+$\dim B(\ker A)=\rank B-\rank A$. Apply Lemma~\ref{lem:face}.
+For circular systems feasibility follows from $t^\circ$.
+\end{proof}
+
+\section{Computation, evidence and boundaries}
+A complete parameterization is obtained by choosing a basis $N$ for $\ker M$
+and writing $\Gamma=Bt^\circ+BNz$. Remove linearly dependent columns of $BN$
+to obtain independent parameters. Nonnegativity is then the explicit finite
+system $Bt^\circ+BNz\geq0$.
+To determine $Z$, maximize each coordinate of this vector under these
+inequalities. Each maximum is between zero and one, because coefficients
+are nonnegative and each split row sums to one. A coordinate is forced zero
+exactly when its maximum is zero. Thus at most $sn$ bounded rational linear
+programs, followed by rational rank computation, determine the exact count.
+The linear programming and minimal-face argument are standard; no new
+general-purpose LP method is claimed.
+
+The supplied Python implementation uses rational elimination and SymPy's
+rational simplex routine. Before each LP it removes the equalities and
+starts from the known feasible cycle vector. It checks the resulting primal
+point and a matching rational dual certificate by exact arithmetic. For
+$g=g_0+Cz$, a multiplier $\lambda\geq0$ with
+$C^{\mathsf T}\lambda=-C_i^{\mathsf T}$ bounds coordinate $i$ above by
+$g_{0,i}+g_0^{\mathsf T}\lambda$; equality with the primal value certifies the
+maximum. These certificates establish the computed forced-zero decisions
+without trusting a solver's termination flag. The Python-to-Lean refinement,
+LP implementation and bit-complexity analysis are outside the formal boundary.
+The executable is a reference implementation, not a benchmarked conservation
+software package.
+
+The check suite compares the original nested right-inverse formula with the
+compressed $B(R\one)$ formula, tests the explicit four-point inverse, tests
+rank-one corrections at noncanonical targets, and compares image-basis ranks
+with the dimension formula. Its finite examples distinguish the unrestricted
+and nonnegative dimensions. They are regression evidence; the all-size claims
+come from the proofs above.
+
+\section{Formal correspondence and research status}
+The result is marked \textbf{Claimed}: the stated circular existence and both
+parameter-count questions are answered in this draft. No assertion is made
+about the separate maximum-sized noncircular question
+\texttt{moulton2024.8}, biological ranking quality, or published priority.
+A bounded primary-source and repository search found no earlier answer to the
+selected question; the search scope and related work are recorded in
+\texttt{SOURCE\_AUDIT.md} and \texttt{REPOSITORY\_AUDIT.md}.
+
+The Lean development represents $N$ taxa by \texttt{Fin (n+1)}, so its integer
+\texttt{n} equals $N-1$. Unordered pairs are increasing pairs; each circular
+split is its interval avoiding the last taxon. Duplicate intervals are
+excluded by an explicit injectivity hypothesis. The original nested index
+formula is separately defined and proved equal to the compressed formula.
+All numbered results above have matching proof declarations; the classical
+extraction identities are also proved, not assumed.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.25\textwidth}>{\raggedright\arraybackslash}p{.67\textwidth}@{}}
+\toprule
+Paper result & Principal Lean declarations (namespace \texttt{Pauplin})\\\midrule
+Lemma 2.1 & \texttt{rowSums\_constraint}, \texttt{correctedInverse\_spec}, \texttt{attainable\_iff}\\
+Lemma 2.2 & \texttt{interval\_extraction\_identity}, \texttt{circular\_rightInverse}\\
+Lemma 2.3 & \texttt{interval\_cycle\_boundaries}, \texttt{cycleWeights\_constraint}, \texttt{indexMap\_complete}\\
+Theorem 2.4 & \texttt{circular\_nonnegative\_exists}\\
+Theorem 3.1 & \texttt{image\_translate}, \texttt{image\_kernel\_dimension}, \texttt{circular\_full\_dimension}\\
+Lemma 3.2 & \texttt{singleton\_recovery}, \texttt{singleton\_index\_injective}, \texttt{singleton\_nonnegative\_iff}\\
+Corollary 3.3 & \texttt{singleton\_full\_dimension}\\
+Lemma 4.1 & \texttt{strict\_feasible\_exists}, \texttt{small\_positive\_step}, \texttt{feasibleDirections\_eq}\\
+Theorem 4.2 & \texttt{nonnegative\_dimension}, \texttt{circular\_nonnegative\_dimension}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Verification status.}
+The canonical library and independent Solution contain no intentional proof
+holes or custom axioms. The Challenge intentionally leaves target proofs open.
+Signatures and copied definitions are checked by a source audit. The pinned Lean/Mathlib build and all 32 original theorem target axiom audits pass. The independent Comparator accepts the Solution with both Lean and NanoDa kernels. The enforcing audit checks all 284 declarations from the canonical library and independent Solution and finds only \texttt{propext}, \texttt{Quot.sound} and \texttt{Classical.choice}. All original theorem/lemma headers and mathematical definitions remain unchanged; only proof fields and proof scripts were repaired. The 17 copied definitions form fixed context, rather than definition-synthesis holes. Specialist human review and external Palomar submission remain pending.
+The authoring and coordinating agents reviewed the argument; no human
+line-by-line review is asserted.
+
+\begin{thebibliography}{9}
+\bibitem{MSW} V. Moulton, A. Spillner and K. Wicke.
+Phylogenetic Diversity Indices from an Affine and Projective Viewpoint.
+\emph{Bulletin of Mathematical Biology} 86 (2024), 103.
+\href{https://doi.org/10.1007/s11538-024-01332-x}{doi:10.1007/s11538-024-01332-x}.
+\bibitem{CF} V. Chepoi and B. Fichet. A note on circular decomposable metrics.
+\emph{Geometriae Dedicata} 69 (1998), 237--240.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,32 @@
+import QuartetEvidence.Optimality
+
+#print axioms QuartetEvidence.raw_eq_fourier
+#print axioms QuartetEvidence.raw13_eq_fourier
+#print axioms QuartetEvidence.raw14_eq_fourier
+#print axioms QuartetEvidence.contrast_ternary
+#print axioms QuartetEvidence.observed_plus
+#print axioms QuartetEvidence.observed_minus
+#print axioms QuartetEvidence.observed_zero
+#print axioms QuartetEvidence.observed_correct_split
+#print axioms QuartetEvidence.observed_wrong_split
+#print axioms QuartetEvidence.observed_third_split
+#print axioms QuartetEvidence.signal_formula
+#print axioms QuartetEvidence.activity_formula
+#print axioms QuartetEvidence.null_law_in_triangle
+#print axioms QuartetEvidence.null_vertices
+#print axioms QuartetEvidence.null_convex_coefficients
+#print axioms QuartetEvidence.admissible_iff_universal
+#print axioms QuartetEvidence.actual_family_iff
+#print axioms QuartetEvidence.closed_frontier
+#print axioms QuartetEvidence.frontier_undominated
+#print axioms QuartetEvidence.finite_hitting_bound
+#print axioms QuartetEvidence.anytime_bound
+#print axioms QuartetEvidence.cfn_anytime_bound
+#print axioms QuartetEvidence.low_oracle_admissible
+#print axioms QuartetEvidence.high_oracle_admissible
+#print axioms QuartetEvidence.low_oracle_optimal
+#print axioms QuartetEvidence.high_oracle_optimal
+#print axioms QuartetEvidence.null_growth_nonpositive
+#print axioms QuartetEvidence.scaled_alternative
+#print axioms QuartetEvidence.boundary_gain
+#print axioms QuartetEvidence.boundary_sign_bound

@@ -1,0 +1,17 @@
+import PairRates.Main
+import PairRates.Solution
+
+#print axioms PairRatesChallenge.generator_jets
+#print axioms PairRatesChallenge.defect_identity
+#print axioms PairRatesChallenge.pair_compatible_iff
+#print axioms PairRatesChallenge.all_orders_iff
+#print axioms PairRatesChallenge.third_defect_nonnegative
+#print axioms PairRatesChallenge.triple_compatible_iff
+#print axioms PairRatesChallenge.positive_rigidity
+#print axioms PairRatesChallenge.extension_iff
+#print axioms PairRatesChallenge.second_order_unique
+#print axioms PairRatesChallenge.second_order_calibration
+#print axioms PairRatesChallenge.sharp_order_witness
+#print axioms PairRatesChallenge.kernel_characterization
+#print axioms PairRatesChallenge.component_equivalence
+#print axioms PairRatesChallenge.component_edge_uniform

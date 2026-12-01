@@ -1,0 +1,412 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\IC}{\operatorname{IC}}
+\title{Pseudocount dilution preserves approximation hardness\newline in local multiple alignment}
+\author{Research draft for catalogue question \texttt{akutsu2000.2}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For ungapped local multiple alignment scored by average information content,
+we give a quantitative reduction from the unsmoothed objective to the objective
+obtained by adding background-proportional pseudocounts. The reduction allows
+every duplicate input row to choose its substring independently. Convexity then
+rounds these choices to one common choice per original row, without decreasing
+the smoothed score. A dimension-free relative-entropy inequality controls the
+loss multiplicatively, even when the optimal information content is arbitrarily
+small. Fixed rational pseudocount mass, and effectively sublinear rational mass
+schedules of polynomial height, therefore inherit the published absence of a
+PTAS unless P=NP. The reduction is a PTAS reduction, not an L-reduction.
+Seven numbered mathematical statements have matching Lean proof drafts.
+The scripts have been reviewed but not compiled; the complexity consequence
+uses published hardness and a separate bit-complexity argument.
+\end{abstract}
+
+\section{Question, model, and scope}
+Akutsu, Arimura, and Shimozono asked how pseudocounts affect approximability
+in their RECOMB 2000 paper~\cite{aas2000}. Their expanded paper~\cite{aas2007},
+Section 6, repeats the question after proving APX-hardness for the pure
+relative-entropy objective. Its Theorem 4.1 already establishes hardness for
+a binary alphabet and the uniform background. We use that theorem as an
+external complexity result.
+
+An instance consists of $n\ge1$ strings $s_i$, each of length at least
+$L\ge1$. A feasible solution chooses a length-$L$ substring from every row.
+Rows are indexed; repeated strings are permitted, as they are in the published
+hardness construction. Write $p_j(a)$ for the fraction of selected letters
+equal to $a$ in column $j$, and fix a background distribution $q(a)>0$.
+Our logarithms are natural. Multiplying every score by $1/\log 2$ recovers
+the units used in~\cite{aas2007} and leaves approximation ratios unchanged.
+The score is
+\[
+ \IC(p)=\frac1L\sum_{j=1}^{L}\KL(p_j\Vert q),\qquad
+ \KL(p\Vert q)=\sum_a p(a)\log\frac{p(a)}{q(a)}.
+\]
+The convention is $0\log0=0$.
+
+For total pseudocount mass $\alpha\ge0$, we study precisely the plug-in score
+formed from frequencies
+\[
+ \widehat p_j(a)=\frac{N p_j(a)+\alpha q(a)}{N+\alpha}
+       =(1-\epsilon)p_j(a)+\epsilon q(a),\qquad
+ \epsilon=\frac{\alpha}{N+\alpha},
+\]
+where $N$ is the number of observed rows of the instance being scored. Set
+$\IC_\epsilon(p)=\IC((1-\epsilon)p+\epsilon q)$.
+This definition specifies the mathematical meaning of pseudocounts in this
+note. It does not assert that every Bayesian or log-odds scoring convention
+has this form.
+
+The contribution is a source-matched reduction and a reusable quantitative
+certificate. Functional domination is an established method for proving
+divergence inequalities~\cite{sasonverdu}; convex rounding is also standard.
+We make no priority claim for those general techniques. Our primary-source
+search did not locate a direct complexity resolution of this pseudocount
+question. This is a restricted resolution for the stated scoring convention,
+not a classification of every pseudocount scheme.
+
+\section{A relative bound that survives small optimal scores}
+Let
+\[
+ f(u)=u\log u-u+1,\qquad
+ c(\epsilon)=1-\epsilon+\epsilon\log\epsilon.
+\]
+Then $f(0)=1$, $f(1)=0$, and $c(0)=1$, $c(1)=0$.
+
+\begin{theorem}[Scalar dilution]
+For $u\ge0$ and $0\le\epsilon\le1$,
+\[
+ c(\epsilon) f(u)\le f(\epsilon+(1-\epsilon)u)
+                       \le(1-\epsilon)f(u).
+\]
+The lower coefficient is the largest coefficient valid for every $u\ge0$:
+if $d f(u)\le f(\epsilon+(1-\epsilon)u)$ for all $u\ge0$, then
+$d\le c(\epsilon)$. Also, for every $\epsilon\ge0$,
+\[
+ c(\epsilon)\ge0,\qquad c(\epsilon)\ge1-2\sqrt\epsilon.
+\]
+\end{theorem}
+\begin{proof}
+Convexity of $f$ gives the upper bound by mixing $u$ with $1$.
+For the lower bound the endpoint cases $\epsilon=0,1$ are immediate.
+Suppose $0<\epsilon<1$, put $t=1-\epsilon$, $c=f(\epsilon)$, and define
+$h(u)=f(\epsilon+tu)-cf(u)$. Then
+$h(0)=h(1)=h'(1)=0$, and, for $u>0$,
+\[
+ h''(u)=\frac{t(t-c)u-c\epsilon}{u(\epsilon+tu)}.
+\]
+The inequality $\log\epsilon<\epsilon-1$ gives $0<c<t^2<t$.
+Consequently $r=c\epsilon/[t(t-c)]$ lies in $(0,1)$;
+$h$ is concave on $[0,r]$ and convex on $[r,\infty)$.
+The tangent at $1$ shows $h\ge0$ on $[r,\infty)$.
+Concavity and the nonnegative endpoint values $h(0),h(r)$ give
+$h\ge0$ on $[0,r]$. Substituting $u=0$ proves optimality of the scalar
+coefficient. Nonnegativity of $c$ follows from $f\ge0$.
+Finally, for $\epsilon>0$, apply $\log x\le x-1$ to
+$x=1/\sqrt\epsilon$ to obtain
+$-\epsilon\log\epsilon\le2\sqrt\epsilon-2\epsilon$;
+the stated weaker lower bound follows. At $\epsilon=0$ it is equality.
+\end{proof}
+
+\begin{theorem}[Information-content sandwich]
+For a finite alphabet, $q(a)>0$, and a nonnegative vector $p$, define
+$D_q(p)=\sum_a q(a)f(p(a)/q(a))$. For $0\le\epsilon\le1$,
+\[
+ c(\epsilon)D_q(p)\le D_q((1-\epsilon)p+\epsilon q)
+                       \le(1-\epsilon)D_q(p).
+\]
+If $\sum_a p(a)=\sum_a q(a)$, then
+$D_q(p)=\sum_a p(a)\log(p(a)/q(a))$ exactly.
+The empirical profiles of every nonempty local-alignment instance have
+unit column sums. Averaging the inequalities over columns therefore gives
+\begin{equation}\label{eq:sandwich}
+ c(\epsilon)\IC(p)\le\IC_\epsilon(p)\le(1-\epsilon)\IC(p).
+\end{equation}
+The same averaged inequalities hold for arbitrary nonnegative profiles
+using $D_q$ in the definition of the score.
+\end{theorem}
+\begin{proof}
+Multiply Theorem 1 by $q(a)$ with $u=p(a)/q(a)$ and sum.
+The affine terms in $f$ cancel when the total masses agree.
+Each selected row has exactly one letter per column, so its indicator
+vector has total one; averaging rows preserves this sum. Finally, average
+the pointwise inequalities using the nonnegative factor $1/L$.
+\end{proof}
+
+An additive error bound alone would be insufficient here: the published
+hard instances can have very small optimal information content. The
+multiplicative coefficient in~\eqref{eq:sandwich} is independent of the
+alphabet, the smallest background probability, the number of rows, and
+the motif length.
+
+\section{Rounding independently chosen copies}
+The next statement uses profiles without requiring their column sums to be
+one; this makes it apply to partial sums while rounding.
+
+\begin{theorem}[Convex rounding]
+The functions $\IC$ and $\IC_\epsilon$ are convex on nonnegative profiles,
+for $q(a)>0$ and $0\le\epsilon\le1$.
+More generally, let $F$ be any convex real-valued function on that set.
+For a nonnegative profile $b$ and a nonempty finite family $v_c$ of
+nonnegative profiles, some $c$ satisfies
+\[
+ F\left(b+\frac1r\sum_c v_c\right)\le F(b+v_c).
+\]
+For any finite set of groups $i$, this rounding can be performed
+successively to obtain choices $c_i$ with
+\[
+ F\left(b+\sum_i\frac1r\sum_c v_{i,c}\right)
+       \le F\left(b+\sum_i v_{i,c_i}\right).
+\]
+\end{theorem}
+\begin{proof}
+$f$ is convex on $[0,\infty)$, and positive rescaling, addition, and
+composition with an affine map preserve convexity. This proves the score
+claims, including the boundary case of zero empirical frequencies.
+The profile $b+r^{-1}\sum_c v_c$ is the mean of the profiles $b+v_c$.
+Jensen's inequality shows that its score is at most the mean of their
+scores, hence at most one of them. Apply this observation to one group
+at a time, with all other groups included in $b$. Later steps do not
+alter the choices in groups already rounded.
+\end{proof}
+
+Let $I^{(r)}$ be the instance obtained by making $r\ge1$ copies of each
+original row. It has $N=nr$ rows. Copies are ordinary independent rows:
+the input does not require their starts to agree.
+
+\begin{theorem}[Feasible replication and collapse]
+Copying each original chosen substring $r$ times preserves its empirical
+profile exactly. Conversely, every feasible alignment $x$ of $I^{(r)}$
+can be changed to a feasible original alignment $y$ satisfying
+\[
+ \IC_\epsilon(p_x)\le\IC_\epsilon(p_y).
+\]
+\end{theorem}
+\begin{proof}
+For the first assertion, both the count of every letter and the number
+of rows are multiplied by $r$.
+For the second, let $v_{i,c}$ be $1/n$ times the indicator profile of the
+substring currently selected in copy $c$ of row $i$.
+The replicated profile is $\sum_i r^{-1}\sum_c v_{i,c}$.
+Apply Theorem 3 with $F=\IC_\epsilon$ and $b=0$.
+Every selected option was already a valid substring of row $i$, so the
+resulting original alignment is feasible. Operationally, for each row
+group consider its at most $r$ currently selected starts, set every copy
+in that group to the best of those starts, and continue to the next
+group. Each group considers at most $r$ candidates, giving at most $nr$
+score evaluations. This count is ordinary algorithm accounting outside
+the formal statement.
+\end{proof}
+
+\section{Quantitative approximation transfer}
+\begin{theorem}[Exact transfer]
+Fix $0\le\epsilon\le1$ and $\eta\le1$. Suppose a feasible alignment $x$
+of $I^{(r)}$ satisfies
+\[
+ \IC_\epsilon(p_x)\ge(1-\eta)\IC_\epsilon(p_z)
+ \quad\hbox{for every feasible replicated alignment }z.
+\]
+Then a feasible original alignment $y$ satisfies, for every feasible
+original alignment $z$,
+\begin{equation}\label{eq:transfer}
+ (1-\epsilon)\IC(p_y)\ge
+          (1-\eta)c(\epsilon)\IC(p_z).
+\end{equation}
+In particular, when $\epsilon<1$, the guaranteed approximation ratio is
+$(1-\eta)c(\epsilon)/(1-\epsilon)$.
+\end{theorem}
+\begin{proof}
+Collapse $x$ by Theorem 4 and lift $z$ to the replicated instance using
+its original choice in every copy. Applying the lower and upper parts
+of~\eqref{eq:sandwich} gives
+\[
+ (1-\eta)c(\epsilon)\IC(p_z)
+ \le(1-\eta)\IC_\epsilon(p_z)
+ \le\IC_\epsilon(p_x)
+ \le\IC_\epsilon(p_y)
+ \le(1-\epsilon)\IC(p_y).
+\]
+No positive lower bound on the optimum is needed.
+\end{proof}
+
+\begin{theorem}[Explicit tolerance and fixed-mass threshold]
+Let $0\le\delta\le1$ and $0\le\epsilon\le\delta^2/16$.
+Then $c(\epsilon)\ge1-\delta/2$; a $(1-\delta/2)$-approximate
+replicated smoothed alignment collapses to a $(1-\delta)$-approximate
+original unsmoothed alignment.
+For $\alpha\ge0$ and an integer $N>0$,
+\[
+ 16\alpha\le\delta^2N
+       \quad\Longrightarrow\quad
+ \frac{\alpha}{N+\alpha}\le\frac{\delta^2}{16}.
+\]
+For integers $n\ge1$ and $r\ge0$, the condition
+$16\alpha\le\delta^2r$ implies $16\alpha\le\delta^2nr$.
+The pseudocount mixture identity in Section 1 is exact whenever its
+denominators are nonzero.
+\end{theorem}
+\begin{proof}
+$\sqrt\epsilon\le\delta/4$ and Theorem 1 give the coefficient bound.
+Then
+$(1-\delta/2)c(\epsilon)\ge(1-\delta/2)^2\ge1-\delta$.
+Apply Theorem 5 and use $(1-\epsilon)\IC(p_y)\le\IC(p_y)$.
+For the threshold, $N+\alpha\ge N$ and the assumed inequality give
+$\alpha/(N+\alpha)\le\alpha/N\le\delta^2/16$.
+The replication implication follows from $nr\ge r$.
+Clearing denominators proves the mixture identity.
+\end{proof}
+
+\begin{theorem}[Square-root-sized schedules]
+For real $\alpha,\delta,K$, an integer $N\ge0$, and $\alpha\ge0$,
+\[
+ \alpha^2\le K^2N,\qquad 256K^2\le\delta^4N
+ \quad\Longrightarrow\quad 16\alpha\le\delta^2N.
+\]
+\end{theorem}
+\begin{proof}
+Multiplication of the two assumptions by $256$ and $N$, respectively,
+gives $(16\alpha)^2\le\delta^4N^2$. Both quantities
+$16\alpha$ and $\delta^2N$ are nonnegative, so comparison of their
+squares proves the assertion.
+\end{proof}
+
+\section{Complexity consequence and its formal boundary}
+For a fixed rational mass $\alpha\ge0$, request error $\delta/2$ from
+a hypothetical PTAS for the smoothed problem and use
+\[
+ r=\max\{1,\lceil16\alpha/\delta^2\rceil\}
+\]
+copies of each row. For each fixed $0<\delta<1$, this is a constant
+factor increase in the explicit input size. Theorems 4--6 turn the answer
+into an unsmoothed $(1-\delta)$-approximation in polynomial time.
+Together with~\cite[Theorem 4.1]{aas2007}, this rules out a PTAS unless
+P=NP, already on the binary uniform-background subproblem. The dependence
+of $r$ on $\delta$ makes this a PTAS reduction; no L-reduction or
+MAX-SNP-hardness assertion is being made.
+
+There is no hidden exact-real comparison oracle in this consequence.
+For the binary uniform background and $\alpha=A/B$ in lowest terms,
+put $D=2(BN+A)$ and $z_{j,a}=2B k_{j,a}+A$, where $k_{j,a}$ is an integer
+letter count. Every score comparison has the same positive denominator
+$LD$ and the same additive term. It is therefore equivalent to comparing
+the positive integers
+\[
+ \prod_{j,a} z_{j,a}^{\,z_{j,a}},\qquad 0^0:=1.
+\]
+Their bit length is at most $1+LD\lceil\log_2(\max\{2,D\})\rceil$.
+For fixed $A,B$, this is polynomial in the explicit input size.
+The at most $nr$ rounding evaluations thus admit exact polynomial-time
+integer implementations.
+
+The same argument covers a fixed nonnegative rational schedule
+$\alpha(N)=A_N/B_N$ if (i) $A_N,B_N$ can be computed in polynomial time
+and their numerical values are bounded by a polynomial in $N$, and
+(ii) for each positive rational $\delta$ a computable $M(\delta)\ge1$
+satisfies
+\[
+ N\ge M(\delta)\Longrightarrow16\alpha(N)\le\delta^2N.
+\]
+Take $r=M(\delta)$, so $nr\ge M(\delta)$. No polynomial dependence
+of $M$ on $1/\delta$ is required for a PTAS reduction. This includes
+fixed rational mass and rational schedules such as
+$\alpha(N)=\lfloor N^\beta\rfloor$ for a fixed rational
+$0\le\beta<1$. Theorem 7 supplies an explicit threshold for
+$\alpha(N)\le K\sqrt N$, including rounded square-root mass.
+All statements concern the same unrestricted motif-length regime as
+the external hardness theorem.
+
+\paragraph{Formal boundary.}
+The seven numbered mathematical statements are represented by named Lean
+targets, including actual feasible substring choices, independent copied
+rows, convex collapse, and the quantitative error bound. Elementary
+evaluation counts and the bit-complexity accounting in this section are
+ordinary mathematical arguments; polynomial-time Turing machines, the
+published Max-Cut reduction, and P versus NP are not formalized here.
+The package must not be described as a kernel-verified APX-hardness proof.
+
+\section{What remains open}
+This argument does not classify total mass proportional to $N$ or larger:
+replication no longer makes $\epsilon$ vanish. It also leaves pseudocount
+vectors not proportional to the scoring background, alignment-dependent
+priors, integrated Bayesian scores, and sharper positive approximation
+algorithms for the original IC objective. These are distinct extensions,
+not consequences of a vanishing-mass reduction. Bounded motif length is
+a different regime; the source paper explicitly discusses algorithms
+there~\cite{aas2007}.
+
+\section{Proof artifacts and checks}
+The implementation defines local inputs by indexed letters and bounded
+substring starts. Its replicated input has product row index $R\times C$,
+so no feasibility condition identifies the starts of its copies.
+\texttt{Scalar.lean} proves the analytic inequality;
+\texttt{Clone.lean} proves convexity and feasible collapse;
+\texttt{Transfer.lean} proves the score and tolerance transfer.
+An independent Palomar challenge contains the definitions and theorem
+statements, and the solution supplies the library proofs. The challenge
+does not import solution declarations.
+
+The Lean code is a complete, reviewed proof draft with no intentional proof
+holes outside the challenge templates. It has not been compiled, and no
+kernel, Comparator, or NanoDa verification is claimed. Small exhaustive
+alignment checks and numerical analytic checks are supplied as supporting
+regression evidence, not as replacements for the proofs.
+
+\subsection*{Exact statement map}
+Every name below is in the namespace \texttt{AkutsuPseudocount}.
+The independently stated Palomar wrappers, whose complete names are listed
+in \texttt{checks/targets.json}, have exactly the same hypotheses and
+conclusions. The table includes every numbered mathematical statement;
+the complexity consequence is subject to the formal boundary above.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.08\linewidth}p{0.85\linewidth}@{}}
+\toprule
+Paper & Library declarations \\
+\midrule
+1 & \texttt{scalar\_smoothing\_lower}, \texttt{scalar\_smoothing\_upper},
+\texttt{scalar\_coefficient\_optimal}, \texttt{dilutionCoeff\_nonneg},
+\texttt{dilutionCoeff\_sqrt\_lower} \\[3pt]
+2 & \texttt{relativeEntropy\_smoothing\_bounds},
+\texttt{relativeEntropy\_eq\_standard},
+\texttt{LocalInstance.profile\_normalized},
+\texttt{information\_smoothing\_bounds} \\[3pt]
+3 & \texttt{information\_convex}, \texttt{smoothedInformation\_convex},
+\texttt{round\_one\_group}, \texttt{round\_groups} \\[3pt]
+4 & \texttt{LocalInstance.lift\_profile},
+\texttt{LocalInstance.round\_copies} \\[3pt]
+5 & \texttt{LocalInstance.transfer\_approximation} \\[3pt]
+6 & \texttt{dilutionCoeff\_tolerance},
+\texttt{LocalInstance.transfer\_tolerance},
+\texttt{dilution\_mass\_threshold},
+\texttt{replication\_mass\_threshold},
+\texttt{count\_smoothing\_identity} \\[3pt]
+7 & \texttt{square\_root\_mass\_threshold} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{aas2000}
+T. Akutsu, H. Arimura, and S. Shimozono.
+On approximation algorithms for local multiple alignment.
+RECOMB 2000, pp. 1--7.
+\url{https://doi.org/10.1145/332306.332311}.
+\bibitem{aas2007}
+T. Akutsu, H. Arimura, and S. Shimozono.
+Hardness results on local multiple alignment of biological sequences.
+Information and Media Technologies 2(2), 514--522, 2007.
+Reprinted from IPSJ Digital Courier 3, 174--182.
+\url{https://www.jstage.jst.go.jp/article/imt/2/2/2_2_514/_pdf}.
+\bibitem{sasonverdu}
+I. Sason and S. Verd\'u.
+$f$-divergence inequalities.
+IEEE Transactions on Information Theory 62(11), 5973--6006, 2016.
+\url{https://arxiv.org/abs/1508.00335}.
+\end{thebibliography}
+\end{document}

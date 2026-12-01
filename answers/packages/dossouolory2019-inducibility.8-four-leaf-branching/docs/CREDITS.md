@@ -1,0 +1,7 @@
+# Credits and verification procedure
+
+The-Anh Vu-Le directed the research and repository integration. The original 29 November 2026 package credits OpenAI Codex (recorded model label GPT-6 Astra Pro) for the argument, source review, manuscript, uncompiled proof scripts and exact computations. Those checks did not establish kernel correctness.
+
+The ongoing integration used the formalize-math-paper skill version 4.8.1 with OpenAI Codex. The assigned worker preserved original PR #294, read the original source and follow-up, reviewed the literal model and proof route, repaired elaboration without changing 36 theorem/lemma statements, compiled the pinned project and audited every public/private declaration. Full build batch 3710, both Comparator kernels and the enforcing 154-declaration audit passed on 1 December 2026. Companion computations, the manuscript PDF, metadata and deterministic archive were refreshed. All scratch and build evidence is disk-backed; Lean build scopes used a 9 GiB memory bound, zero swap and LEAN_NUM_THREADS=1. Exact token/cost and total human effort measurements are unavailable and are not estimated.
+
+The proof follows the manuscript's analytic smoothing and finite-tree induction, rather than relying on the companion finite search. No independent human specialist review, source-author endorsement, external Palomar submission or registration is claimed. Lean, Mathlib, the Comparator and the cited original authors are credited infrastructure and mathematical background.

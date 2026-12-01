@@ -1,0 +1,218 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\title[Five-cycle inversion from compressed quartet scores]{Exact parameter recovery and stochastic recognition for five-component BROOQS matrices}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026. Partial research draft; scoped results claimed. Lean source reviewed, not compiled.}
+\subjclass[2020]{92D15, 62B10, 14P10}
+\keywords{phylogenetic network, quartet concordance factor, identifiability, BROOQS}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{abstract}
+BROOQS asks whether cycle inheritance probabilities and branch lengths can be recovered from its compressed pairwise quartet-score matrix. For every strictly positive five-component cycle, we give a complete inverse for the four numerical parameters visible to these component quartets, an exact stochastic-image test, and a finite recovery procedure for the cyclic order and hybrid component. Four linear contrasts suffice: one quadratic recovers the middle edge, and rational formulas recover inheritance and the two remaining tree edges. The inverse has no exceptional locus in the open stochastic domain. Eleven explicit sign certificates exclude all incorrect circular orders. A global stability bound controls the middle edge and a mixed outer-edge parameter. The result applies to five-component blobs with arbitrarily many taxa in their attached components. Larger blobs, noisy constrained fitting, and parameters absent from the component-quartet law remain open.
+\end{abstract}
+\maketitle
+
+\section{Question, prior work, and precise scope}
+Question \texttt{brooqs.8} asks for inheritance and branch-length inference from the BROOQS $F$-matrix \cite{BROOQS}. Numerical identifiability from the \emph{full quartet concordance factors} is already established for cycles of size at least five by Allman, Ba\~nos, Garrote-Lopez and Rhodes \cite[Propositions 22 and 24]{ABGR}. Ba\~nos \cite{Banos} gives earlier topological identifiability results. BROOQS itself also establishes that $F$ encodes the cycle order and identifies the hybrid component; our finite sign certificates are an explicit five-component specialization of those topological facts. Those results are credited; this paper addresses retention of numerical information after the BROOQS compression, its explicit inverse, and exact stochastic recognition. The original question remains \textbf{Partial}; the positive five-component problem below is \textbf{Claimed} complete.
+
+A repository audit searched all 402 remote refs, question directories, commit messages, and PR search results. No earlier BROOQS original attempt was found. Literature searches found the source paper's explicit request for $F$-parameter recovery and the full-CF results above, but no inverse for this compressed five-component map. These are search findings, not a guarantee of publication priority. The source's current abstract treats spectral consistency as a conjecture; this paper uses no spectral-consistency assertion. Earlier cached source versions contain stronger spectral claims and are not used to settle that conjecture.
+
+Fix a cycle with component order $0,1,2,3,4$, hybrid component $0$, and inheritance probability $g$ toward parent $1$. Deleting the hybrid component leaves the path $1$--$2$--$3$--$4$. Write $x,y,z$ for the exponentials of the negatives of its three edge lengths. Throughout,
+\begin{equation}\label{eq:domain}0<g,x,y,z<1.\end{equation}
+The complementary inheritance probability is $1-g$. The two incoming hybrid-edge lengths and the component attachments are absent from the local law when one lineage is sampled from each chosen component. We do not infer those lengths. Recovering $x,y,z$ recovers their finite positive coalescent lengths through $-\log x,-\log y,-\log z$.
+
+This is a component-level statement. Each component may contain any number of taxa and additional level-1 structure: quartet CFs select one taxon from each of four distinct components. Such a restriction has at most one sampled lineage below the target hybrid node, so the standard local two-tree mixture applies. Averaging over taxa within each component retains that same local law. The derivation of this NMSC restriction is standard background \cite{ABGR}; the finite CF table and every step after it are explicit in the formal draft.
+
+\section{The compressed model and four informative contrasts}
+For canonical quartet categories $ab|cd,ac|bd,ad|bc$, define
+\[
+ r(t)=(1-2t/3,t/3,t/3),\qquad
+ q(g,a,b)=g\,r(a)+(1-g)(b/3,b/3,1-2b/3).
+\]
+The five quartet rows, indexed by their omitted component, are
+\begin{equation}\label{eq:quartets}
+ r(y),\quad q(g,y,z),\quad q(g,xy,z),\quad q(g,x,yz),\quad q(g,x,y).
+\end{equation}
+This also follows by using positions $(1,1,2,3,4)$ and $(4,1,2,3,4)$ for the two parental trees: the internal survival probability of a quartet is the product of path-edge survivals between its middle two positions.
+
+The BROOQS matrix has $F_{ii}=0$ and
+\[
+ F_{ij}=\sum_{\{k,l\}\subseteq\{0,1,2,3,4\}\setminus\{i,j\}}CF(ij|kl)
+ \quad(i\ne j).
+\]
+Every row sums to four, since each of the four quartets containing a fixed component contributes its three CFs once. Define cyclic contrasts, with indices modulo five,
+\[
+ \Delta_{ij}=F_{i,j+1}+F_{i+1,j}-F_{ij}-F_{i+1,j+1},
+ \qquad (A,B,E,C,D)=(\Delta_{02},\Delta_{03},\Delta_{13},\Delta_{14},\Delta_{24}).
+\]
+
+\begin{proposition}[Exact aggregation bridge]\label{prop:bridge}
+The normalized CF table \eqref{eq:quartets} has
+\begin{align*}
+ A&=(1-g)(1-y)(z+3),& B&=(1-g)(y+3)(1-z),\\
+ C&=g(y+3)(1-x),& D&=g(1-y)(x+3),&E&=0.
+\end{align*}
+In the stochastic domain all four informative contrasts are strictly positive, and $E$ is the unique zero among the five cyclic contrasts.
+\end{proposition}
+\begin{proof}
+Each CF row sums to one. Substitute the three quartet terms defining each $F_{ij}$ into the five contrasts and collect terms. For example, $F_{01}$ uses the first category of rows $2,3,4$, while $F_{02}$ uses row $1$'s first category and the second category of rows $3,4$. The full explicit aggregation is given in the Lean definition \lean{aggregate}. The resulting products have positive factors under \eqref{eq:domain}.
+\end{proof}
+
+\begin{proposition}[No further matrix information is needed]\label{prop:linear}
+A symmetric zero-diagonal $5\times5$ real matrix whose rows sum to four is uniquely determined by $A,B,C,D,E$. Its upper-triangle entries are the following numerators divided by six:
+\[
+\begin{array}{c|l@{\qquad}c|l}
+01&-A-B+3C+D+E+6&02&-A-B-C+D-E+6\\
+03&A-B-C-D-E+6&04&A+3B-C-D+E+6\\
+12&3A+B-C+D-E+6&13&-A+B-C-D-E+6\\
+14&-A-B-C-D+E+6&23&-A+B+C-D+3E+6\\
+24&-A-B+C-D-E+6&34&A-B+C+3D-E+6.
+\end{array}
+\]
+Conversely, this table has row sums four and the prescribed five contrasts.
+\end{proposition}
+\begin{proof}
+The five row equations and five contrast equations are a square linear system in the ten upper-triangle entries. Substitution verifies the displayed solution; eliminating the five row equations in each entry proves uniqueness. The source proof does this directly by linear arithmetic, without assuming a matrix inverse.
+\end{proof}
+
+\section{Global inverse and exact stochastic image}
+Put $S=A+D$, $T=B+C$, and $w=gx+(1-g)z$. The sums factor as
+\begin{equation}\label{eq:st}
+ S=(1-y)(3+w),\qquad T=(y+3)(1-w).
+\end{equation}
+Define
+\[
+ P_{S,T}(t)=4t^2+(8+S-T)t+3S+T-12,
+\]
+\begin{equation}\label{eq:root}
+ Y(S,T)=\frac{\sqrt{(8+S-T)^2-16(3S+T-12)}-(8+S-T)}{8}.
+\end{equation}
+
+\begin{theorem}[Complete numerical recovery]\label{thm:inverse}
+For every point in \eqref{eq:domain},
+\[
+ P_{S,T}(t)=4(t-y)(t+2+w).
+\]
+Consequently $y=Y(S,T)$ is the unique positive root, and
+\begin{equation}\label{eq:inverse}
+ g=\frac14\left(\frac{D}{1-y}+\frac{C}{y+3}\right),\qquad
+ x=1-\frac{C}{g(y+3)},\qquad
+ z=1-\frac{B}{(1-g)(y+3)}.
+\end{equation}
+The four parameters are globally identifiable from $F$ for the prescribed orientation, with no exceptional stochastic parameter values.
+\end{theorem}
+\begin{proof}
+Expanding \eqref{eq:st} gives $S-T=4(w-y)$ and $3S+T-12=-4y(2+w)$, yielding the factorization. Since $y,w\in(0,1)$, the second root is negative. The two terms in the inheritance formula are $g(x+3)$ and $g(1-x)$; their sum is $4g$. The remaining formulas rearrange $C$ and $B$. All denominators are positive. If two parameter points give the same matrix, they give the same contrasts, hence the same positive root and all the same recovered parameters.
+\end{proof}
+
+\begin{theorem}[Exact stochastic-image test]\label{thm:image}
+Let $F$ be symmetric, zero-diagonal, with every row sum four. It belongs to the positive five-cycle model in the specified orientation if and only if $E=0$ and the following tests hold:
+\begin{align}
+ &A,B,C,D>0,\qquad 3S+T<12,\label{eq:test1}\\
+ &D(y+3)>3C(1-y),\qquad A(y+3)>3B(1-y),\label{eq:test2}
+\end{align}
+where $y=Y(S,T)$. When \eqref{eq:test1} holds, $y\in(0,1)$ automatically. The unique parameters are given by \eqref{eq:inverse}.
+\end{theorem}
+\begin{proof}
+Necessity of \eqref{eq:test1} follows from Proposition~\ref{prop:bridge} and the factorization at zero. The two differences in \eqref{eq:test2} are
+$4gx(1-y)(y+3)$ and $4(1-g)z(1-y)(y+3)$, respectively, and are positive.
+
+Conversely, $P(0)=3S+T-12<0$ and $P(1)=4S>0$. Its leading coefficient is positive and its constant coefficient negative, so it has exactly one positive root, which lies in $(0,1)$ and equals \eqref{eq:root}. The root equation is equivalent to
+\begin{equation}\label{eq:balance}
+ \frac{S}{1-y}+\frac{T}{y+3}=4.
+\end{equation}
+For a contrast pair $(U,V)$ define
+\[
+ m(U,V)=\frac14\left(\frac{V}{1-y}+\frac{U}{y+3}\right),
+ \qquad e(U,V)=1-\frac{U}{m(U,V)(y+3)}.
+\]
+Both masses $m(C,D),m(B,A)$ are positive and sum to one by \eqref{eq:balance}. The corresponding inequalities in \eqref{eq:test2} are exactly $e(C,D)>0$ and $e(B,A)>0$; positivity of $U$ gives both edges less than one. Set $g=m(C,D)$, $x=e(C,D)$ and $z=e(B,A)$. Direct substitution gives
+\[
+ m(U,V)(y+3)(1-e(U,V))=U,\quad
+ m(U,V)(1-y)(e(U,V)+3)=V.
+\]
+Thus all four contrasts are recovered. Proposition~\ref{prop:linear}, together with $E=0$, then recovers the entire matrix, completing sufficiency.
+\end{proof}
+
+\section{Unknown order and hybrid component}
+There are twelve cyclic orders modulo rotation and reversal, represented by orders starting at $0$ with second entry smaller than last entry. This normalization is a convention for component labels, independent of the unknown hybrid location.
+
+\begin{theorem}[Finite recovery without a spectral conjecture]\label{thm:order}
+For a matrix generated by \eqref{eq:domain}, the true cyclic order is the unique one of the twelve representatives whose five cyclic contrasts are all nonnegative. In that order there is exactly one zero contrast. Its two gap indices identify the hybrid component: if the zero is $\Delta_{h+1,h+3}$, the hybrid component is $h$, with gap indices interpreted as an unordered cyclic pair. Rotating the order to start at this hybrid component gives the unique numerical inverse of Theorem~\ref{thm:inverse}, up to reversing the parental convention.
+\end{theorem}
+\begin{proof}
+Relabel so the true order is $01234$ and hybrid is $0$. Proposition~\ref{prop:bridge} gives true-order contrasts $(A,B,0,C,D)$. Each wrong order has the following strictly negative witness:
+\[
+\begin{array}{c|c@{\qquad}c|c@{\qquad}c|c}
+01243&-B&01324&-A&01342&-A-B\\
+01423&-A-B&01432&-B&02134&-C\\
+02143&-B&02314&-A-D&02413&-A-D\\
+03124&-C&03214&-D&&
+\end{array}
+\]
+Every witness follows by substituting the linear table in Proposition~\ref{prop:linear}. These are all eleven alternatives. Rotating the unique zero $\Delta_{13}$ gives the stated hybrid rule. Reversal exchanges the two parents, so $g$ is replaced by $1-g$ and $x,z$ exchange roles. The arithmetic inverse then applies. The finite representation of all twelve normalized orders is explicitly checked in the formal draft.
+\end{proof}
+
+\section{A stability estimate and an exact implementation}
+The recovered outer parameters can be sensitive near inheritance or edge boundaries. The two compressed parameters in \eqref{eq:st} nevertheless satisfy a uniform bound.
+
+\begin{theorem}[Global stability of the collapsed inverse]\label{thm:stability}
+Let $(y,w),(y',w')\in[0,1]^2$ give $(S,T),(S',T')$ through \eqref{eq:st}. If $|S-S'|,|T-T'|\le\varepsilon$, then
+\[
+ |y-y'|\le\varepsilon/2,\qquad |w-w'|\le\varepsilon/2.
+\]
+In particular, if the four informative contrasts of two valid parameter points differ coordinatewise by at most $\delta$, then their middle edges differ by at most $\delta$.
+\end{theorem}
+\begin{proof}
+Put $\bar y=(y+y')/2$, $\bar w=(w+w')/2$, and $d=8+4(\bar y+\bar w)\ge8$. Exact subtraction and elimination give
+\begin{align*}
+ d(y-y')&=-(3+\bar y)(S-S')-(1-\bar y)(T-T'),\\
+ d(w-w')&=-(1-\bar w)(S-S')-(3+\bar w)(T-T').
+\end{align*}
+The two coefficients in each row are nonnegative and sum to four. Taking absolute values yields a bound $4\varepsilon/d\le\varepsilon/2$. The contrast statement follows because each of $S,T$ is a sum of two informative contrasts.
+\end{proof}
+
+The exact implementation \texttt{checks/five\_cycle.py} takes a rational $5\times5$ matrix, verifies symmetry, diagonal and row sums, checks all twelve orders, rotates to the hybrid component, applies the stochastic-image test, and returns exact quadratic-algebraic parameters. Reconstructing all five quartet distributions verifies every returned matrix entry. There are only a constant number of algebraic operations and sign tests for a fixed five-component blob; no numerical optimization is needed. This operation count does not assert constant bit complexity. The implementation uses SymPy for exact algebraic arithmetic and also supplies decimal displays.
+
+This is a population inverse and exact model-membership calculator. A noisy empirical matrix will generally fail the exact zero-contrast equation; the implementation deliberately reports it outside this exact image. It is not yet a statistical fitting procedure. The formulas can serve as algebraic starting points, but a practical projection, uncertainty quantification, and analysis of noisy order recovery require further work. Likewise, selecting five rows from the compressed matrix of a larger blob does not yield the five-component matrix, because the omitted quartet contributions remain. Extending the inverse to all larger blobs is therefore a separate problem.
+
+Independent checks verify the symbolic quartet-to-matrix bridge, all five row sums and contrasts, the quadratic factorization, 625 exact rational parameter round trips, 7,500 order comparisons, 625 stability comparisons, 81 exact radical image inversions, and twelve fully relabelled reconstructions. The eleven wrong-order certificates are exported for inspection. Finite checks support, rather than replace, the proofs.
+
+\section{Formal correspondence and submission status}
+The Lean draft has explicit finite CF rows, the actual BROOQS aggregation, a five-by-five matrix chart, positivity assumptions, real square root, stochastic membership, all twelve normalized orders, and stability bounds. The general graph-to-NMSC restriction and $-\log$ conversion are standard background, not separately formalized. The algebraic law after that restriction is fully explicit; no desired identifiability or injectivity statement is assumed.
+
+\begin{center}\small
+\begin{tabular}{p{0.17\textwidth}p{0.76\textwidth}}\toprule
+Paper result&Representative declarations in \texttt{FiveCycle}\\\midrule
+Proposition~\ref{prop:bridge}&\lean{quartet_normalization}, \lean{population_chart}, \lean{positive_contrasts}, \lean{unique_zero}\\
+Proposition~\ref{prop:linear}&\lean{chart_row}, \lean{chart_contrasts}, \lean{linear_inverse}\\
+Theorem~\ref{thm:inverse}&\lean{factorization}, \lean{root_spec}, \lean{recover_forward}, \lean{population_injective}\\
+Theorem~\ref{thm:image}&\lean{balance}, \lean{pair_inverse}, \lean{inverse_certificate}, \lean{image_iff}\\
+Theorem~\ref{thm:order}&\lean{orders_complete}, \lean{unique_order}, \lean{rotated_zero}, \lean{parental_reversal}\\
+Theorem~\ref{thm:stability}&\lean{collapsed_stability}\\\bottomrule
+\end{tabular}
+\end{center}
+The independent Challenge imports Mathlib and copies only the shared definitions. Its intentional proof holes are separate from the admission-free implementation and Solution. Literal target-header synchronization and official v0.4 metadata validation are provided. The proof draft has undergone mathematical and source review, not Lean compilation, kernel checking, Comparator or NanoDa execution. No human expert endorsement, external Palomar submission, or acceptance is claimed. The manuscript and code were AI-assisted.
+
+\begin{thebibliography}{9}
+\bibitem{BROOQS} S.~Arasti and S.~Mirarab,
+BROOQS: Quartet-based Resolution of Level-1 Hybridization Cycles without Tests of Symmetry, bioRxiv (2026), current version 2.
+\url{https://doi.org/10.64898/2026.08.31.748319}.
+\bibitem{ABGR} E.~S.~Allman, H.~Ba\~nos, M.~Garrote-Lopez and J.~A.~Rhodes,
+Identifiability of Level-1 Species Networks from Gene Tree Quartets,
+\emph{Bulletin of Mathematical Biology} \textbf{86} (2024), 110.
+\url{https://doi.org/10.1007/s11538-024-01339-4}.
+\bibitem{Banos} H.~Ba\~nos,
+Identifying Species Network Features from Gene Tree Quartets Under the Coalescent Model,
+\emph{Bulletin of Mathematical Biology} \textbf{81} (2019), 494--534.
+\url{https://doi.org/10.1007/s11538-018-0485-4}.
+\end{thebibliography}
+\end{document}

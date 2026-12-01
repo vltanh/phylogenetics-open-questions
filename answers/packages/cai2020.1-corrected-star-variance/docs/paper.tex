@@ -1,0 +1,332 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\N}{\mathbb N}
+\title{Corrected star quartet laws and finite-locus counterexamples
+to a proposed variance minimum}
+\author{The-Anh Vu-Le\thanks{Research draft developed with OpenAI Codex (GPT-6 Astra Pro). The author directed the work; AI agents developed the calculations, proof drafts and implementation. No author endorsement or independent human review is claimed.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We revisit the star-phylogeny variance baseline accompanying the quartet goodness-of-fit test of Cai and An\'e. The published two-quartet laws for two and three shared taxa disagree with the Kingman coalescent. We give exact corrected laws, verified by two independent finite calculations, and an exact finite-locus calibration method. A six-taxon two-deme network has a smaller variance and a smaller source-centred second moment than the star for the published likelihood-ratio outlier rule on three loci. The difference is an explicit positive rational number. We also give a finite backward-equation certificate for this network and a conditional Hermite-series certificate for the intended asymptotic comparison. The overall catalogue status is \textbf{Partial}: the Gaussian identification required for the original asymptotic conjecture, and the continuous-time interpretation of the finite ODE certificate, are stated mathematical bridges rather than claimed Lean formalizations. All Lean files are source-reviewed, uncompiled drafts.
+\end{abstract}
+
+\section{Question, statistic and scope}
+Question \texttt{cai2020.1} records the conjecture in Section 4.2 of Cai and An\'e~\cite{cai}: among phylogenies with a fixed number of taxa, the star minimizes the variance of their quartet-outlier statistic. Their displayed star formula is explicitly asymptotic in the number of genes. Their finite simulation correction estimates a second moment; the distinction matters when the quartet test is not exactly calibrated.
+
+Consider $m$ independent, complete gene trees on $n$ taxa, and let $N=\binom n4$. For each four-taxon set $q$, a deterministic outlier rule applied to its three topology counts gives $Y_q\in\{0,1\}$. At significance level $\alpha$, the source statistic is
+\[
+ S=\sum_qY_q,\qquad Z=\frac{S-N\alpha}{\sqrt{N\alpha(1-\alpha)}}.
+\]
+Write $p_m=\Pp(Y_q=1)$ when this marginal is common. Then
+\begin{equation}\label{eq:bias}
+ \E Z^2=\Var Z+\frac{N(p_m-\alpha)^2}{\alpha(1-\alpha)}.
+\end{equation}
+Our finite counterexample lowers both quantities because the two models have the same $p_m$. It is not, by itself, a resolution of the source's asymptotic conjecture.
+
+The probability models below use a fixed candidate network and independent loci. They do not refit network parameters on each data set, handle different missing-taxon patterns, or account for gene-tree estimation error. The category-invariance assumption is explicit: a rule must be unchanged by permuting its three counts before arbitrary pairs can be aggregated solely by their taxon overlap. The source's Pearson and likelihood-ratio rules satisfy this condition.
+
+\section{The correct star laws}
+Under the Kingman jump chain, each unordered pair of current lineages is equally likely to merge. Waiting times do not affect the resulting topology. A complete history on $k$ labels has probability $1/H_k$, where
+\[
+ H_k=\prod_{j=2}^k\binom j2.
+\]
+We record a quartet at the first merger joining two of its four surviving ancestral lineages. The corresponding pair determines its unrooted split. For two quartets, categories are $01|23$, $02|13$, $03|12$ in their listed taxon orders. Kingman's restriction consistency reduces a pair to its union of at most eight taxa~\cite{kingman}.
+
+\begin{theorem}[Exact finite star tables]\label{thm:tables}
+For $q=1234$, use $q'=5678,1567,1256,1235$ for overlap $0,1,2,3$, respectively. The exact joint laws are
+\[
+ P_0=P_1=\frac19\mathbf 1\mathbf 1^T,\quad
+ P_2=\frac1{225}\begin{pmatrix}37&19&19\\19&28&28\\19&28&28\end{pmatrix},\quad
+ P_3=\frac1{15}\begin{pmatrix}3&1&1\\1&3&1\\1&1&3\end{pmatrix}.
+\]
+The respective history counts, listed row by row, are
+\[
+\begin{array}{c|r|l}
+|q\cap q'|&H_{|q\cup q'|}&\text{nine cell counts}\\\hline
+0&1587600&(176400,176400,176400,176400,176400,176400,176400,176400,176400)\\
+1&56700&(6300,6300,6300,6300,6300,6300,6300,6300,6300)\\
+2&2700&(444,228,228,228,336,336,228,336,336)\\
+3&180&(36,12,12,12,36,12,12,12,36).
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+For a forest of disjoint leaf sets and two recorded categories, enumerate every unordered lineage pair, merge its leaf sets and update any unresolved quartet. Once both categories are fixed, the number of completions is $H_k$ for the remaining $k$ lineages. Otherwise sum over all next pairs. This gives the displayed integer tables by a finite recursion with no assumed probability table. The Lean statements evaluate this recursion.
+
+An independent check enumerates rooted labelled trees and weights a root with subtrees of sizes $a,b$ by $\binom{a+b-2}{a-1}$ times the two subtree weights, counting compatible merger orders. Restricting these trees to each quartet gives the same tables. There are $105,945,10395,135135$ rooted labelled topologies on $5,6,7,8$ leaves. In particular, on five leaves there is only one unrooted shape and fifteen labelled unrooted trees, each of probability $1/15$; this alone forces the displayed $P_3$.
+\end{proof}
+
+The source supplement instead gives diagonal/off-diagonal entries $19/105,8/105$ for $P_3$, and $\bigl(\begin{smallmatrix}5&3&3\\3&4&4\\3&4&4\end{smallmatrix}\bigr)/33$ for $P_2$. These are unequal to the actual finite coalescent laws. The source couples quartet restrictions through initial pairwise exponential clocks. Marginal quartet sampling does not justify that joint coupling: merging lineages changes which clocks govern subsequent shared ancestry. The correction concerns this theoretical baseline, not a claim that the software's simulation-based correction uses the incorrect table.
+
+\begin{theorem}[Contrast-space algebra]\label{thm:spectrum}
+Let $\Sigma=(3I-\mathbf1\mathbf1^T)/9$ be the single-quartet covariance and $C_j=P_j-\mathbf1\mathbf1^T/9$. On the orthogonal contrast vectors $u=(2,-1,-1)$ and $v=(0,1,-1)$, $\Sigma$ has eigenvalue $1/3$. The eigenvalues of $C_2$ are $2/25,0$ and those of $C_3$ are $2/15,2/15$. Thus the standardized cross-correlation pairs are
+\[
+ (6/25,0)\quad\text{and}\quad(2/5,2/5).
+\]
+\end{theorem}
+\begin{proof}
+Multiply the displayed rational matrices by $u,v$. Their squared norms are $6,2$ and their inner product is zero. All identities are exact rational calculations.
+\end{proof}
+
+\section{Finite-locus experiments and actual moments}
+For a count vector $a\in\N^3$, write $e_i$ for the $i$th unit vector. For a one-locus law $P$, define the backward count operator
+\[
+ W_0^P F(a,b)=F(a,b),\qquad
+ W_{m+1}^P F(a,b)=\sum_{i,j}P_{ij}\,W_m^P F(a+e_i,b+e_j).
+\]
+The analogous three-term operator $U_m^p$ acts on a single count vector. Choosing $F$ as the indicator of one final count pair gives its exact probability; choosing $F(a,b)=R(a)R(b)$ gives the joint outlier probability. This is the independent-locus count experiment, not a Gaussian approximation.
+
+\begin{theorem}[Count recurrence]\label{thm:counts}
+Both operators preserve constants when the transition weights sum to one. The pair operator preserves nonnegativity for nonnegative weights and rewards, and is additive in its reward. If $\sum_jP_{ij}=p_i$, then
+\[
+ W_m^P[(a,b)\mapsto f(a)](a_0,b_0)=U_m^p f(a_0).
+\]
+If $P_{ij}=p_iq_j$, then for every $m$ and every pair of rewards,
+\[
+ W_m^P[(a,b)\mapsto f(a)g(b)](a_0,b_0)
+   =U_m^p f(a_0)\,U_m^q g(b_0).
+\]
+Consequently the overlap-zero and overlap-one outlier probabilities equal $p_m^2$ under the star law for every $m$.
+\end{theorem}
+\begin{proof}
+Induct on $m$. Normalization uses the sum of the transition weights. For a marginal reward, sum over $j$ first. For the product law, distribute the product of the two three-term sums. No limiting argument is used.
+\end{proof}
+
+For an invariant rule, let $b_{2,m}$ and $b_{3,m}$ denote the joint rejection probabilities under $P_2,P_3$. The number of peers of one quartet with overlap two and three is respectively
+\[
+ c_2=\binom42\binom{n-4}{2}=3(n-4)(n-5),\qquad c_3=4(n-4).
+\]
+Thus the exact finite-locus variance is
+\begin{equation}\label{eq:finitevar}
+ \Var Z=\frac{p_m(1-p_m)+c_2(b_{2,m}-p_m^2)+c_3(b_{3,m}-p_m^2)}{\alpha(1-\alpha)}.
+\end{equation}
+Equation~\eqref{eq:bias} then gives the source-centred second moment. In particular, finite calibration must use the actual $p_m$, not replace it by $\alpha$.
+
+The following theorem states the probability-to-moment step with its assumptions, rather than merely checking algebra on a proposed variance formula.
+\begin{theorem}[Finite indicator moments]\label{thm:moments}
+On a finite probability space with nonnegative normalized weights, let $(Y_i)_{i\in I}$ be indicators, $|I|=N$, and $\E Y_i=p$. Suppose, for every $i$,
+\[
+ \sum_{j\ne i}\E(Y_iY_j)
+ =(N-1)p^2+c_2(b_2-p^2)+c_3(b_3-p^2).
+\]
+Put $V=p(1-p)+c_2(b_2-p^2)+c_3(b_3-p^2)$. Then
+\[
+ \E\Bigl(\sum_iY_i-Np\Bigr)^2=NV,
+\quad
+ \E\Bigl(\sum_iY_i-N\alpha\Bigr)^2
+ =N\{V+N(p-\alpha)^2\}.
+\]
+\end{theorem}
+\begin{proof}
+Finite-sum interchange gives $\E\sum_iY_i=Np$. Expand the square, use $Y_i^2=Y_i$ on the diagonal, and insert the assumed off-diagonal row sums. Expanding the two centring constants gives the displayed formulas. This argument is formalized on an actual finite weighted sample space.
+\end{proof}
+
+\section{A finite-time two-deme certificate}
+Sample six leaves. At a common hybridization time, each leaf lineage independently chooses one of two ancestral populations with probability $1/2$. Run the Kingman coalescent separately in the two populations for time $T$, then merge them into one ancestral population and complete the genealogy. This is a network-coalescent construction: each hybrid node has the two donor fans as parents and a single sampled descendant. Pendant edges can be positive. Multifurcating donor fans, or their zero-length binary refinements, implement the exact model. Positive binary refinements are discussed separately below.
+
+Let $x=e^{-T}$. A six-leaf unrooted binary tree has either three cherries (the balanced shape) or two cherries (the caterpillar). The model is exchangeable in leaf labels, so it is determined by its balanced-shape probability $b(x)$.
+
+\begin{theorem}[Finite backward-equation certificate]\label{thm:deme}
+The two-deme shape recursion has the polynomial coefficient certificate
+\[
+ b(x)=\frac{31}{160}+\frac{3x^2}{64}-\frac{3x^4}{32}
+       +\frac{x^6}{16}-\frac{3x^{10}}{320}.
+\]
+It satisfies
+\[
+ \frac15-b(x)=\frac{(1-x^2)^3(2-9x^2-3x^4)}{320}.
+\]
+At $x=1/3$ the exact values are
+\[
+ b=\frac{3895}{19683},\qquad
+ \frac15-b=\frac{208}{98415},\qquad
+ \rho=\frac{1+b}{5}=\frac{23578}{98415}<\frac6{25}.
+\]
+\end{theorem}
+\begin{proof}
+A state is a pair of rooted forests $(A,B)$. Its within-population merger rate is
+$q=\binom{|A|}{2}+\binom{|B|}{2}$, with one successor for each unordered pair in either forest. Its boundary value at $T=0$ is the balanced-shape probability obtained by ordinary Kingman completion of $A\cup B$.
+
+If a successor has an exponential term $c_r e^{-rT}$, with $r<q$, the first-event recurrence contributes
+\[
+ \frac{c_r}{q-r}(e^{-rT}-e^{-qT}).
+\]
+The finite certificate verifies, at every reachable state, the initial-value identity and every coefficient equation
+\[
+ \sum_r c_r=\text{boundary value},\qquad
+ (q-r)c_r=\sum_{\text{successors}}c^{\rm succ}_r,
+\]
+and verifies that no exponent exceeds $q$. The independent Python implementation identifies 93 reachable unlabelled forest states after canonicalization. The Lean certificate traverses ordered shape and forest representations, without claiming that same state count. Averaging the initial split sizes with probabilities $\binom6k/64$ gives the displayed coefficients. Independent labelled-forest and unlabelled-shape calculations agree.
+
+For reproducibility, the conditional polynomials for split sizes $0/6$, $1/5$, $2/4$, $3/3$ are respectively
+\[
+\begin{split}
+&1/5,\qquad 1/6+x^6/12-x^{10}/20,\\
+&1/3-2x^2/5+2x^4/5-2x^6/15,\\
+&3x^2/4-9x^4/10+7x^6/20.
+\end{split}
+\]
+The final factorization and specialization are rational polynomial algebra.
+\end{proof}
+
+The passage from the checked coefficient equations to probabilities of the continuous-time process uses uniqueness of the finite backward system. The Lean draft checks the finite certificate, not that ODE uniqueness theorem or the graph-to-process interpretation. These are explicit background bridges.
+
+There are fifteen labelled balanced trees and ninety labelled caterpillars. For the two quartets $1234,1256$, their respective integer pair tables are
+\[
+ B=\begin{pmatrix}3&1&1\\1&2&2\\1&2&2\end{pmatrix},\qquad
+ C=\begin{pmatrix}14&8&8\\8&11&11\\8&11&11\end{pmatrix}.
+\]
+Our finite permutation enumeration checks both orbit sizes and both tables. The mixture $bB/15+(1-b)C/90$ equals
+\begin{equation}\label{eq:rho}
+ P(\rho)=\begin{pmatrix}
+ (1+2\rho)/9&(1-\rho)/9&(1-\rho)/9\\
+ (1-\rho)/9&(2+\rho)/18&(2+\rho)/18\\
+ (1-\rho)/9&(2+\rho)/18&(2+\rho)/18
+ \end{pmatrix},\qquad \rho=(1+b)/5.
+\end{equation}
+Every five-leaf restriction is exchangeable and hence uniform on the fifteen unrooted quintets. Its three-overlap table remains $P_3$.
+
+\section{An exact whole-data finite counterexample}
+At $m=3$, the published likelihood-ratio rule at $\alpha=1/20$ rejects precisely when the three observed categories agree. Indeed its comparison is exactly
+\[
+ \alpha\,3^m\prod_{i=0}^2n_i^{n_i}>m^m,\qquad 0^0=1.
+\]
+For three counts summing to three, the only products are $27,4,1$; comparison with $20$ selects the constant category. The Pearson rule at its usual cutoff also selects these counts: the possible statistics are $6,2,0$, and $2\log20\in(2,6)$.
+
+\begin{theorem}[Whole-gene finite-locus refutation]\label{thm:finitecounter}
+Consider the following two explicit distributions on the 105 labelled six-leaf unrooted binary trees:
+\[
+\begin{array}{c|cc|c}
+ &\text{weight per balanced tree}&\text{weight per caterpillar}&\text{total weight}\\\hline
+\text{star}&3&2&225\\
+\text{two-deme witness}&11685&7894&885735.
+\end{array}
+\]
+Draw three independent complete trees and apply the published $G$ outlier rule at level $1/20$ to all fifteen quartets. Both models have $\E S=5/3$. For the actual random variable $Z$, the positive differences in variance and in source-centred second moment coincide and equal
+\begin{equation}\label{eq:gap}
+ \Var Z_{\rm star}-\Var Z_{\rm deme}
+ =\E Z_{\rm star}^2-\E Z_{\rm deme}^2
+ =\frac{2457763055567872}{2444957193623956875}>0.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The weights normalize because there are fifteen balanced and ninety caterpillar trees. The witness balanced probability is $15(11685)/885735=3895/19683$, as in Theorem~\ref{thm:deme}.
+
+The Lean model explicitly constructs all 105 distinct trees from the two permutation orbits, records their fifteen quartet categories, draws all ordered triples with product weights, and sums the actual outlier count. It checks both first-moment numerators
+\[
+ 18984375,\qquad 1158137618032400625,
+\]
+and both numerators for $(20S-15)^2$,
+\[
+ 18832307625,\qquad1148661702486111027375.
+\]
+The normalizers for the first moments are $225^3$ and $885735^3$. Since $Z^2=(20S-15)^2/285$, the second-moment normalizers are $285$ times those cubes. Both first moments equal $5/3$. Subtraction gives~\eqref{eq:gap}; the common squared bias is $605/513$, so the variance difference is the same.
+
+An independent derivation uses $p_3=1/9$, $b_{3,3}=29/1125$ and
+\[
+ b_{2,3}(\rho)=\sum_{i,j}P(\rho)_{ij}^3
+             =\frac{\rho^3+6\rho^2+2}{162}.
+\]
+Substituting the two values of $\rho$ into~\eqref{eq:finitevar} gives the identical fraction. The executable checker also evaluates all $2\cdot105^3$ weighted whole-data cases independently of this pair-table aggregation.
+\end{proof}
+
+The strict gap is about $0.001005237663$. The star variance is $493952/106875\simeq4.6217731$, while the witness variance is $90380636989258624/19559657548991655\simeq4.6207679$. These are finite-locus quantities and must not be compared with the asymptotic variances below.
+
+For an $n$-leaf donor-fan version, the same six-leaf restrictions apply. Exchangeability makes overlap-zero and overlap-one quartets independent: permuting three private labels acts transitively on one quartet's categories while fixing the other. Three-overlap laws are unchanged. Thus the covariance-row gap for every $n\ge6$ is
+\[
+ \Delta_n=\frac{(n-4)(n-5)}2\Delta_6>0.
+\]
+The algebraic scaling is included in Lean. Its stochastic application uses Kingman and independent-inheritance sampling consistency as stated background.
+
+\section{Conditional asymptotic certificate and the remaining bridge}
+For standardized Gaussian quartet contrasts, the two-overlap law has correlations $(\rho,0)$. If $c=-2\log\alpha$, condition on the correlated coordinate to obtain an even function $h$. The standard Hermite expansion~\cite[Section 6]{kw} gives
+\[
+ V(\rho)=\sum_{k\ge0}\frac{a_k^2}{(2k+2)!}\rho^{2k+2},\quad
+ a_0=\E[\mathbf1_{X^2+Y^2>c}(X^2-1)]
+     =\frac c2e^{-c/2}>0.
+\]
+The last equality follows by rotational symmetry and the $\chi^2_2$ density:
+$\E[S\mathbf1_{S>c}]=(c+2)e^{-c/2}$.
+
+\begin{theorem}[Conditional positive-series comparison]\label{thm:series}
+Let $0\le s<r$ and $c>0$. Suppose two real numbers $C_s,C_r$ are represented by the displayed convergent Hermite series at $s,r$, using the same coefficients, and suppose $a_0=(c/2)e^{-c/2}$. Then
+\[
+ C_r-C_s\ge\frac{((c/2)e^{-c/2})^2}{2}(r^2-s^2)>0.
+\]
+\end{theorem}
+\begin{proof}
+Subtract the two convergent series. Every term is nonnegative, so retain its $k=0$ term. The coefficient and $r^2-s^2$ are positive. The Lean statement has the two series representations and the coefficient identity as visible hypotheses; it assumes no monotonicity or comparison conclusion.
+\end{proof}
+
+\paragraph{Mathematical extension, not a complete Lean claim.}
+Combining the standard multivariate central limit theorem, the Gaussian/Hermite identification, and Theorem~\ref{thm:series} gives a route to a full negative answer to the intended asymptotic conjecture. The witness has $s=23578/98415<r=6/25$, unchanged three-overlap covariance, and positive two-overlap multiplicity for every $n\ge6$. The exact coefficient factorization gives an entire interval $3x^4+9x^2<2$, $0<x<1$. For each fixed significance level, continuity also preserves the strict comparison under sufficiently small positive, time-consistent binary refinements of the donor fans. This paragraph's Gaussian identification and continuity application are not formalized here. The package therefore does not mark the original asymptotic question as formally closed. A smaller variance than the corrected star baseline does not disprove the much smaller published numerical expression as a possible universal lower bound; the global infimum and that separate numerical inequality remain unresolved here.
+
+For orientation, a Laguerre expansion~\cite{dlmf} with $z=-\log\alpha$ and
+$\beta_k=\alpha[L_k(z)-L_{k-1}(z)]$ gives the corrected star constants
+\[
+ v_2=\sum_{k\ge1}\beta_k^2\frac{\binom{2k}{k}}{4^k}(6/25)^{2k},\qquad
+ v_3=\sum_{k\ge1}\beta_k^2(2/5)^{2k}.
+\]
+At $\alpha=.05$, $v_2\simeq0.000653412885911$ and $v_3\simeq0.003755447560108$. The corrected 23-taxon star formula is approximately $21.122434431851$, versus $12.702155457104$ using the published constants. At six taxa the corrected star asymptotic variance is approximately $1.715032795712$, and the finite-time network expression is $1.714738954554$. The exact-rational numerical certificate is conditional on the stated analytic series identity; it is not evidence that Lean has proved that identity.
+
+\section{Formalization and verification boundaries}
+The Lean library and independent Palomar Solution contain complete proof terms or finite \texttt{decide} computations; the independent Challenge alone contains intentional placeholders. They have \textbf{not been compiled}. No Lean kernel, Comparator, NanoDa or external submission success is claimed. Static review can miss elaboration errors, and the large whole-data finite checks may be expensive to reduce in Lean.
+
+The core statements are mapped as follows:
+\begin{center}\small
+\begin{tabular}{p{0.22\linewidth}p{0.70\linewidth}}
+\toprule
+Paper & Lean coverage\\\midrule
+Theorems 1--2 & Actual merger recursion, four count tables, corrected rational laws, source-table inequality and contrast-space algebra.\\
+Theorem 3 & All-$m$ count-experiment normalization, nonnegativity, marginals and product factorization.\\
+Theorem 4 & Actual finite weighted indicator sums with explicit common-mean and off-diagonal-row hypotheses.\\
+Theorem 5 & Rooted-forest recurrence; all reachable coefficient initial-value, support and generator identities; exact averaged polynomial and factorization.\\
+Theorem 6 & All 105 distinct gene encodings, weight totals, actual whole-data first and second moments, exact variance gap.\\
+Theorem 7 & Positive-series comparison with explicit \texttt{HasSum} and coefficient hypotheses.\\\bottomrule
+\end{tabular}
+\end{center}
+Background bridges not implemented in Lean are Kingman sampling consistency and the stochastic interpretation of the topology encodings; graph-to-two-deme equivalence and continuous-time backward-system uniqueness; the central limit theorem and Gaussian integral/Hermite identification; and positive-edge continuity. The executable cubic implementation and its complexity argument below are not a verified refinement of the Lean recurrence. These limitations are repeated in the submission metadata.
+
+\appendix
+\section{Cubic exact calibration implementation}
+The reference implementation evaluates the actual count experiment in $O(m^3)$ arithmetic operations and $O(m^2)$ stored count states. Integer bit complexity is additional; this is an exact calibration tool, not a claim of near-linear production performance. The implementation is checked against a separate $O(m^5)$ full two-quartet count convolution and against whole-gene-tree experiments.
+
+For overlap three,
+\[
+ P_3=\frac2{15}I+\frac1{15}\mathbf1\mathbf1^T.
+\]
+At each site either draw one shared category with integer weight two, or independently draw two categories with integer weight one; the total weight is fifteen. For $|a|=k\le m$, let $F_k(a)$ count the uniform category completions of $a$ to a rejected $m$-count. Start with $F_m(a)=R(a)$ and recurse
+\[
+ F_k(a)=F_{k+1}(a+e_0)+F_{k+1}(a+e_1)+F_{k+1}(a+e_2).
+\]
+The joint rejection numerator is
+\[
+ \sum_{k=0}^m\sum_{a_0+a_1+a_2=k}
+   \binom{m}{a_0,a_1,a_2,m-k}\,2^k\,F_k(a)^2,
+\]
+with denominator $15^m$. The factor selects shared sites and their categories; each of the two independent suffixes has $F_k(a)$ accepted assignments. A downward sweep needs two triangular layers.
+
+For overlap two, retain only whether each category is zero. The two binary flags have integer weights
+$\bigl(\begin{smallmatrix}37&38\\38&112\end{smallmatrix}\bigr)$ and denominator $225$. Conditional on the flags, all nonzero categories are independent fair choices. Precompute
+\[
+ f(k)=2^{-(m-k)}\sum_{j=0}^{m-k}\binom{m-k}{j}R(k,j,m-k-j).
+\]
+A two-dimensional binary-count recursion computes the joint flag counts, followed by their weighted sum against $f(k)f(\ell)$. It visits $O(m^3)$ states in total and stores two square layers. Both descriptions are exact regroupings of the count experiment; the program's global regrouping and loop complexity are paper-level implementation arguments, not extra Lean claims.
+
+\begin{thebibliography}{9}
+\bibitem{cai} R. Cai and C. An\'e. Assessing the fit of the multi-species network coalescent to multi-locus data. \emph{Bioinformatics} 37(5), 634--641, 2021. \href{https://doi.org/10.1093/bioinformatics/btaa863}{doi:10.1093/bioinformatics/btaa863}. Original article and supplement: \url{https://par.nsf.gov/servlets/purl/10225145}.
+\bibitem{kingman} J. F. C. Kingman. The coalescent. \emph{Stochastic Processes and their Applications} 13, 235--248, 1982. \href{https://doi.org/10.1016/0304-4149(82)90011-4}{doi:10.1016/0304-4149(82)90011-4}.
+\bibitem{kw} C. A. J. Klaassen and J. A. Wellner. Efficient estimation in the bivariate normal copula model: normal margins are least favourable. \emph{Bernoulli} 3(1), 55--77, 1997. \href{https://doi.org/10.2307/3318652}{doi:10.2307/3318652}. Hermite covariance expansion: Section 6 of the \href{https://sites.stat.washington.edu/jaw/JAW-papers/jaw-klaassen-97Berntxt.pdf}{author manuscript}.
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions. Section 18.18, Hille--Hardy and Mehler formulas, equations 18.18.27--28. \url{https://dlmf.nist.gov/18.18}.
+\end{thebibliography}
+\end{document}

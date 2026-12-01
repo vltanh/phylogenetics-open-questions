@@ -1,0 +1,454 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\RA}{\operatorname{RA}}
+\newcommand{\K}{\mathcal K}
+\newcommand{\C}{\mathcal C}
+\title{Arbitrarily accurate parsimony reconstruction at the critical weighted branching value}
+\author{The-Anh Vu-Le\\\small Agent-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Roch and Wang proved that maximum parsimony reconstructs the root of a binary
+CFN tree uniformly better than chance when a weighted branching value exceeds
+$3/2$, and asked whether failure of this condition necessarily forces accuracy
+to $1/2$. We construct a family at equality whose accuracy can be arbitrarily
+close to one, uniformly over every finite complete cutset. For an integer
+$a\ge4$, give every edge from depth $n$ to depth $n+1$ correlation
+$3(n+a+1)^2/((n+a)(4(n+a)+7-a))$. Its weighted branching value is exactly
+$3/2$, while every cutset has accuracy at least $1-3/(2a)$. Each fixed member
+has positive edge noise uniformly bounded away from zero. The concrete case
+$a=4$ has accuracy at least $5/8$ and substitution probabilities in
+$[1/152,1/8]$. The proof establishes a convex invariant for unequal child
+messages and a general nonstationary lower-barrier criterion. The strictly
+subcritical necessity question remains open. Accompanying Lean
+proof drafts model the actual CFN channel and Fitch combination rule; they
+have been mathematically reviewed and checked against exact symbolic and
+rational calculations, but have not been compiled or kernel-verified.
+\end{abstract}
+
+\section{Question, model, and scope}
+Let $T$ be the infinite rooted full binary tree with root $\rho$. At the root
+choose a uniform state in $\{0,1\}$. Independently along each edge from depth
+$n$ to depth $n+1$, copy the parent state with probability $(1+\theta_n)/2$
+and flip it with probability $(1-\theta_n)/2$. This is a spherically symmetric
+CFN model. Edge correlation, rather than substitution probability, is denoted
+by $\theta_n$ throughout.
+
+A finite complete cutset is a finite antichain meeting every infinite root
+path. Truncating at such a cutset produces a finite full binary rooted tree.
+Conversely, every finite tree generated recursively by a leaf or a fork of
+two such trees describes a complete prefix cutset. We use this recursion
+without restricting the two child cutsets to the same height. Allowing the
+root itself as a cutset does not affect the branching value or the result.
+
+For a finite cutset $\pi$, use the Fitch algorithm on its observed states.
+At a fork, intersect the child sets when their intersection is nonempty,
+and take their union otherwise. If the root set contains both states,
+choose uniformly. Write $\RA_\pi$ for the probability of recovering the root
+state. For $\kappa>0$, define
+\begin{equation}\label{eq:mass}
+ M_\kappa(\pi)=\sum_{x\in\pi}\prod_{i=0}^{|x|-1}\frac{\theta_i}{\kappa},
+ \qquad
+ B(\theta)=\sup\{\kappa>0:\inf_{\pi\in\C(T)}M_\kappa(\pi)>0\}.
+\end{equation}
+Roch and Wang's Theorem 1.2 establishes $\inf_\pi\RA_\pi>1/2$ if
+$\inf_n\theta_n>0$ and $B(\theta)>3/2$ \cite{RW21}. The question immediately
+after their Corollary 1.4 asks whether failure of the branching condition
+necessarily leads to chance accuracy. This is catalogue question
+\texttt{roch2021.1}. Our example satisfies $B(\theta)=3/2$. It therefore
+refutes necessity of the stated strict condition, while leaving the case
+$B(\theta)<3/2$ unresolved.
+
+The constant-weight threshold and recurrences are established background
+\cite{Steel89,ZSYL10,RW21}. We do not claim these facts as new. The present
+contribution is the invariant for unequal children, its nonstationary
+barrier consequence, and the explicit critical counterexample valid for all
+finite cutsets. Searches of the source paper, its authors' publication
+records, and related indexed literature did not identify this construction;
+historical priority remains subject to expert review.
+
+\section{An invariant for unequal child messages}
+Condition on the true state at a vertex. Let $\alpha$, $\beta$, and $\gamma$
+be the probabilities that its Fitch set is respectively the correct
+singleton, the wrong singleton, or both states. Define
+\[
+ d=\alpha-\beta,\qquad u=3(\alpha+\beta)-2.
+\]
+The inverse transformation is
+\begin{equation}\label{eq:law}
+ (\alpha,\beta,\gamma)=
+ \left(\frac{2+u+3d}{6},\frac{2+u-3d}{6},\frac{1-u}{3}\right).
+\end{equation}
+An observed leaf has $(d,u)=(1,1)$. Uniform tie-breaking gives
+$\RA=(1+d)/2$.
+
+\begin{lemma}[CFN/Fitch realization]\label{lem:recurrence}
+For child messages $a=(d,u)$ and $b=(e,v)$ with the same incident correlation
+$\theta$, the parent message is
+\begin{equation}\label{eq:combine}
+ D=\frac{\theta}{6}\big((4-v)d+(4-u)e\big),\qquad
+ U=\frac32\theta^2de-\frac12uv.
+\end{equation}
+The conditional distribution obtained by applying the actual CFN edge
+channels and the Fitch rule recursively is exactly \eqref{eq:law} evaluated
+at the recursively computed message. Its accuracy is $(1+d)/2$.
+\end{lemma}
+\begin{proof}
+Across an incident edge, the correct and wrong singleton probabilities
+become $(1+\theta)\alpha/2+(1-\theta)\beta/2$ and the same expression with
+$\alpha,\beta$ exchanged; the ambiguous probability stays $\gamma$.
+The two subtrees are independent conditional on the parent state. Summing
+the products over the nine ordered pairs of child outcomes, with the
+intersection-or-union rule, gives \eqref{eq:combine} after substitution of
+\eqref{eq:law}. The leaf identity and induction prove the recursive claim.
+Simultaneously flipping all states exchanges the two singleton labels and
+preserves the CFN law, so the conditional accuracy is also the accuracy
+under a uniform root state. Finally $\alpha+\gamma/2=(1+d)/2$.
+\end{proof}
+
+Define the triangle
+\begin{equation}\label{eq:triangle}
+ \K=\{(d,u):0\le u\le d,\quad 3d\le2+u\}.
+\end{equation}
+Its vertices are $V_0=(0,0)$, $V_1=(2/3,0)$, and $V_2=(1,1)$.
+Every point has barycentric coefficients
+\[
+ w_0=(2+u-3d)/2,\quad w_1=3(d-u)/2,\quad w_2=u.
+\]
+These coefficients are nonnegative and sum to one exactly on $\K$.
+Moreover, points in $\K$ satisfy $0\le u\le d\le1$.
+
+\begin{lemma}[Triangle invariant]\label{lem:triangle}
+If $a,b\in\K$ and $3/4\le\theta\le1$, then the parent message
+$(D,U)$ in \eqref{eq:combine} belongs to $\K$.
+The child messages may differ.
+\end{lemma}
+\begin{proof}
+Each of $U$, $D-U$, and $2+U-3D$ is affine separately in each child
+message. Its value is therefore the convex combination, with weights
+$w_i(a)w_j(b)$, of its values at the nine ordered vertex pairs.
+By symmetry, the following six rows suffice.
+\begin{center}
+\small
+\begin{tabular}{c c c c}
+\toprule
+Pair & $U$ & $D-U$ & $2+U-3D$\\
+\midrule
+$V_0,V_0$ & $0$ & $0$ & $2$\\
+$V_0,V_1$ & $0$ & $4\theta/9$ & $2(3-2\theta)/3$\\
+$V_0,V_2$ & $0$ & $2\theta/3$ & $2(1-\theta)$\\
+$V_1,V_1$ & $2\theta^2/3$ & $2\theta(4-3\theta)/9$
+ & $2(\theta-1)(\theta-3)/3$\\
+$V_1,V_2$ & $\theta^2$ & $\theta(1-\theta)$
+ & $(\theta-1)(\theta-2)$\\
+$V_2,V_2$ & $(3\theta^2-1)/2$ & $(1-\theta)(3\theta+1)/2$
+ & $3(\theta-1)^2/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every entry is nonnegative on $[3/4,1]$. Consequently all three defining
+slacks of the parent triangle are nonnegative.
+\end{proof}
+
+\begin{lemma}[Scalar lower bound]\label{lem:lower}
+If $a=(d,u),b=(e,v)\in\K$, $0\le\delta\le1$, $d,e\ge\delta$, and
+$\theta\ge0$, then
+\[
+ D\ge\frac{\theta}{3}\delta(4-\delta).
+\]
+\end{lemma}
+\begin{proof}
+Using $u\le d$, $v\le e$, and $d,e\ge0$ gives
+\[
+ D\ge\frac{\theta}{3}(2d+2e-de).
+\]
+The difference between the right-hand polynomial and its value at
+$d=e=\delta$ is
+\[
+ 2d+2e-de-\delta(4-\delta)
+ =(d-\delta)(2-e)+(e-\delta)(2-\delta)\ge0,
+\]
+because $e\le1$ and $\delta\le1$.
+\end{proof}
+
+\section{A general barrier criterion}
+\begin{theorem}[Nonstationary barriers]\label{thm:barrier}
+Let $\theta_n\in[3/4,1]$, $\delta_n\in[0,1]$, and suppose that, for every
+$n\ge0$,
+\begin{equation}\label{eq:barrier}
+ \delta_n\le\frac{\theta_n}{3}\delta_{n+1}(4-\delta_{n+1}).
+\end{equation}
+For every finite complete cutset below a node at depth $n$, its message lies
+in $\K$, its bias satisfies $d\ge\delta_n$, and its conditional accuracy
+is at least $(1+\delta_n)/2$.
+\end{theorem}
+\begin{proof}
+Induct on the finite full binary tree encoding the cutset, with its starting
+depth arbitrary. At a leaf the message is $(1,1)$, which is in $\K$ and
+has $d\ge\delta_n$. At a fork the induction hypotheses apply at depth
+$n+1$ independently to both child trees. Lemma~\ref{lem:triangle} preserves
+$\K$, while Lemma~\ref{lem:lower} and \eqref{eq:barrier} give the desired
+bias. Lemma~\ref{lem:recurrence} gives the accuracy. No equal-height
+assumption enters this induction.
+\end{proof}
+
+\begin{proposition}[Probability normalization]\label{prop:probability}
+Under Theorem~\ref{thm:barrier}'s assumptions, the recursively computed
+three-outcome CFN/Fitch law is nonnegative and sums to one, for every finite
+cutset and starting depth.
+\end{proposition}
+\begin{proof}
+For $(d,u)\in\K$, the three expressions in \eqref{eq:law} are nonnegative:
+use $u,d\ge0$, $3d\le2+u$, and $u\le1$, respectively. Their sum is one.
+Apply Theorem~\ref{thm:barrier} and Lemma~\ref{lem:recurrence}.
+\end{proof}
+
+\section{Explicit reconstruction at the critical value}
+Set
+\begin{equation}\label{eq:weights}
+ \delta_n=\frac1{n+4},\qquad
+ \theta_n=\frac{3(n+5)^2}{(n+4)(4n+19)}.
+\end{equation}
+The weights are obtained by solving \eqref{eq:barrier} with equality for
+the chosen reciprocal barrier. Their slow approach to the constant-weight
+threshold is central to the construction.
+
+\begin{lemma}[Weights and exact barrier]\label{lem:weights}
+For every $n\ge0$, the weights in \eqref{eq:weights} satisfy
+\[
+ \frac34\le\theta_n\le\frac{75}{76},\qquad
+ \frac1{152}\le p_n:=\frac{1-\theta_n}{2}\le\frac18,
+ \qquad
+ \delta_n=\frac{\theta_n}{3}\delta_{n+1}(4-\delta_{n+1}).
+\]
+\end{lemma}
+\begin{proof}
+All denominators are positive. For the lower correlation bound, subtracting
+$3(n+4)(4n+19)/4$ from $3(n+5)^2$ gives $(15n+72)/4>0$.
+For the upper bound, multiplying the claimed inequality by
+$76(n+4)(4n+19)$ leaves $72n^2+345n\ge0$.
+The probability bounds follow by the decreasing affine transformation
+$(1-\theta)/2$. Substitution of \eqref{eq:weights} proves the barrier
+identity by cancellation.
+\end{proof}
+
+Thus all edges are genuine noisy CFN edges, uniformly separated from both
+zero noise and a completely random channel. In the rate-one continuous-time
+convention $\theta=e^{-2\ell}$, their lengths satisfy
+\[
+ 0<\tfrac12\log(76/75)\le\ell_n\le\tfrac12\log(4/3)<\infty.
+\]
+This is simply the logarithmic reparameterization of Lemma~\ref{lem:weights};
+the formal model and statements use substitution probabilities directly.
+
+\begin{theorem}[Uniform reconstruction over all cutsets]\label{thm:reconstruction}
+For the weights \eqref{eq:weights}, every finite complete cutset satisfies
+$\RA_\pi\ge5/8$.
+\end{theorem}
+\begin{proof}
+The barrier has $0<\delta_n\le1$, so Lemma~\ref{lem:weights} verifies every
+assumption of Theorem~\ref{thm:barrier}. At the root $\delta_0=1/4$, giving
+$(1+\delta_0)/2=5/8$.
+\end{proof}
+
+\begin{lemma}[Critical and supercritical cut masses]\label{lem:masses}
+For the weights \eqref{eq:weights}:
+\begin{enumerate}
+\item Every finite cutset, including one starting at any depth, has
+$M_{3/2}\ge1$ when mass is measured from that starting node.
+\item For every $\kappa>3/2$ and $\varepsilon>0$, some level cutset has
+$M_\kappa<\varepsilon$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the first part, the leaf mass is one. A fork's mass is
+$\theta_n/(3/2)$ times the sum of its two child masses. Since
+$\theta_n\ge3/4$, two child masses at least one give a parent mass at least
+one. Structural induction treats all cutsets.
+
+For the second part, direct cancellation gives
+\[
+ \theta_n\le\frac34+\frac1{n+4}.
+\]
+Fix $\kappa>3/2$ and put
+$r=(\kappa+3/2)/(2\kappa)\in(0,1)$. Choose $N$ large enough that
+$1/(n+4)<(\kappa-3/2)/4$ for all $n\ge N$. Then
+$2\theta_n/\kappa\le r$ for all $n\ge N$. A level cutset of depth $N+m$
+has mass
+\[
+ M_\kappa(N+m)=
+ \left(\prod_{i=0}^{N-1}\frac{2\theta_i}{\kappa}\right)
+ \left(\prod_{i=N}^{N+m-1}\frac{2\theta_i}{\kappa}\right)
+ \le A r^m,
+\]
+where the finite prefix product $A$ is positive. A sufficiently large $m$
+makes this less than $\varepsilon$.
+\end{proof}
+
+\begin{theorem}[Exact weighted branching value]\label{thm:branching}
+The set in \eqref{eq:mass} has greatest element $3/2$. In particular,
+$B(\theta)=3/2$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:masses}(1) supplies a uniform positive lower bound at
+$\kappa=3/2$. Lemma~\ref{lem:masses}(2) rules out every larger $\kappa$.
+\end{proof}
+
+\begin{corollary}[Failure of necessity at equality]\label{cor:counterexample}
+There exists a full binary CFN tree with every edge substitution probability
+in $[1/152,1/8]$, weighted branching value $3/2$, and maximum-parsimony root
+accuracy at least $5/8$ on every finite complete cutset. Thus the strict
+branching condition in Roch--Wang Theorem 1.2 is not necessary for uniform
+reconstruction.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:weights}, Lemma~\ref{lem:weights}, and
+Theorems~\ref{thm:reconstruction} and \ref{thm:branching}.
+\end{proof}
+
+\section{Arbitrarily accurate critical reconstruction}
+The same invariant permits a stronger family. For an integer $a\ge4$, set
+\begin{equation}\label{eq:family}
+ \delta_n^{(a)}=\frac{a-3}{n+a},\qquad
+ \theta_n^{(a)}=\frac{3(n+a+1)^2}{(n+a)(4(n+a)+7-a)}.
+\end{equation}
+The case $a=4$ recovers \eqref{eq:weights} exactly.
+
+\begin{theorem}[Near-perfect critical family]\label{thm:family}
+For every integer $a\ge4$, the sequences \eqref{eq:family} satisfy the
+barrier assumptions of Theorem~\ref{thm:barrier}. They have weighted
+branching value $3/2$, and every finite complete cutset satisfies
+\[
+ \RA_\pi\ge1-\frac{3}{2a}.
+\]
+With $q_a=(1-\theta_0^{(a)})/2$, one has $q_a>0$ and every edge
+substitution probability lies in $[q_a,1/8]$.
+\end{theorem}
+\begin{proof}
+Write $N=n+a$ and $D=N(4N+7-a)>0$. The difference between the numerator
+of $\theta_n^{(a)}$ and $3D/4$ is
+$3((a+1)N+4)/4>0$. The upper bound
+$\theta_n^{(a)}\le\theta_0^{(a)}$ follows from the identity
+\begin{align*}
+ &3(a+1)^2 D-3(N+1)^2a(3a+7)\\
+ &\hspace{1cm}=3n\big(Na^2+Na+4N+3a+7\big)\ge0.
+\end{align*}
+Moreover,
+\[
+ 1-\theta_0^{(a)}=\frac{a-3}{a(3a+7)}>0.
+\]
+These facts give the stated uniform probability interval. Direct
+cancellation gives
+\[
+ \delta_n^{(a)}=\frac{\theta_n^{(a)}}3\delta_{n+1}^{(a)}
+                 (4-\delta_{n+1}^{(a)}),\qquad 0<\delta_n^{(a)}\le1.
+\]
+Theorem~\ref{thm:barrier} therefore gives the claimed accuracy at depth zero.
+
+For branching, the lower bound $\theta_n^{(a)}\ge3/4$ gives critical cut
+masses at least one, exactly as in Lemma~\ref{lem:masses}. For the upper
+bound it suffices to note
+\[
+ \theta_n^{(a)}\le\frac34+\frac{a+4}{n+a}
+                 \le\frac34+\frac{a+4}{n+1}.
+\]
+After the positive denominator is cleared, four times the first
+inequality's residual is
+$9a^2+13an+73a+61n+100\ge0$. The second follows from $a\ge1$.
+The eventual geometric-contraction proof of Lemma~\ref{lem:masses}(2)
+applies with the numerator constant $a+4$. Thus no parameter $\kappa>3/2$
+has a uniform positive cut-mass bound, proving the exact branching value.
+\end{proof}
+
+\begin{corollary}[Arbitrary accuracy at equality]\label{cor:arbitrary}
+For every $\varepsilon>0$, there is a full binary CFN tree of weighted
+branching value $3/2$, with all edge substitution probabilities in a fixed
+interval $[q,1/8]$ for some $q>0$, whose maximum-parsimony root accuracy is
+at least $1-\varepsilon$ for every finite complete cutset.
+\end{corollary}
+\begin{proof}
+Choose an integer $a>4+3/(2\varepsilon)$ and apply
+Theorem~\ref{thm:family}. The positive bound $q=q_a$ depends on the chosen
+family member; no positive lower-noise bound common to all
+$\varepsilon$ is asserted.
+\end{proof}
+
+\section{Formalization, checks, and remaining question}
+The accompanying Lean development uses a recursive \texttt{Cut} type,
+which encodes arbitrary finite complete prefix cutsets, and explicitly
+defines the correct/wrong/ambiguous channel, the nine-outcome Fitch
+convolution, and its accuracy. The recurrence identity is proved by
+finite case expansion and polynomial normalization. The invariant proof
+uses the barycentric identity and all nine ordered vertex pairs. The
+branching argument uses only a rational tail estimate, the Archimedean
+property, and decay of a geometric sequence. No stochastic-model or
+reconstruction theorem is assumed as a problem-specific axiom.
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Paper result & Declaration in \texttt{CriticalFitch.Main}\\
+\midrule
+Lemma 1 & \texttt{fitch\_message\_identity}\\
+Lemma 2 & \texttt{fitch\_triangle}\\
+Lemma 3 & \texttt{fitch\_scalar\_bound}\\
+Theorem 4 & \texttt{fitch\_barrier}\\
+Proposition 5 & \texttt{fitch\_distribution}\\
+Lemma 6 & \texttt{critical\_weights}\\
+Theorem 7 & \texttt{critical\_reconstruction}\\
+Lemma 8(1), (2) & \texttt{critical\_cut\_mass}, \texttt{large\_kappa\_vanishing}\\
+Theorem 9 & \texttt{critical\_branching}\\
+Corollary 10 & \texttt{critical\_counterexample}\\
+Theorem 11 & \texttt{near\_perfect\_family}\\
+Corollary 12 & \texttt{critical\_arbitrary\_accuracy}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Palomar challenge repeats theorem-free model definitions
+and contains only the thirteen deliberate target holes. Its solution imports
+the completed proof drafts. Static checks compare every target signature
+and the shared definitions. An exact checker verifies the polynomial
+identities and rational finite-cutset instances, including direct
+integration over CFN edge flips on small trees. These checks supplement
+mathematical review; they do not establish Lean elaboration or kernel
+acceptance. Compilation, the elaborated axiom audit, Comparator, and NanoDa
+remain to be run before a verified formalization is claimed. No submission
+or acceptance is asserted.
+
+The case $B(\theta)<3/2$ remains open here, as do a full characterization
+of critical-weight reconstruction and optimized accuracy bounds for individual
+members of the family. The result does not settle the separate i.i.d.-weight question
+\texttt{roch2021.2}. The barrier theorem is a reusable sufficient condition
+for nonstationary spherical trees, not a claimed necessary criterion.
+
+\begin{thebibliography}{9}
+\bibitem{RW21}
+S. Roch and K.-C. Wang.
+Sufficient condition for root reconstruction by parsimony on binary trees
+with general weights.
+\emph{Electronic Communications in Probability} 26 (2021), paper 55, 1--13.
+\href{https://doi.org/10.1214/21-ECP423}{doi:10.1214/21-ECP423}.
+\href{https://arxiv.org/abs/1708.02524}{arXiv:1708.02524}.
+
+\bibitem{ZSYL10}
+L. Zhang, J. Shen, J. Yang, and G. Li.
+Analyzing the Fitch method for reconstructing ancestral states on
+ultrametric phylogenetic trees.
+\emph{Bulletin of Mathematical Biology} 72 (2010), 1760--1782.
+\href{https://doi.org/10.1007/s11538-010-9505-8}{doi:10.1007/s11538-010-9505-8}.
+
+\bibitem{Steel89}
+M. A. Steel.
+\emph{Distributions on Bicoloured Evolutionary Trees}.
+Ph.D. thesis, Massey University, 1989.
+\end{thebibliography}
+\end{document}

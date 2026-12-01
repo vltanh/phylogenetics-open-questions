@@ -1,0 +1,185 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A compatible-input obstruction for exact-ratio Quartets MaxCut
+  description: Partial result for catalogue qmc.2. The exact good-edge/bad-edge-ratio cut rule has a unique
+    bad split on compatible unweighted thin quartet inputs. The explicit six-taxon seed extends to every
+    n at least six with forced agreement ratio two thirds. A sharp weighted threshold and a concrete integer
+    class-replacement recurrence give a worst-case upper barrier (7-sqrt(33))/2. The statements use explicit
+    compatible split systems and concrete quartet classes. This is an agent-reviewed Lean source draft,
+    not compiled or kernel checked; actual stochastic QMC implementations and the tight worst-case ratio
+    are outside the claim.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C85
+  - 92D15
+sources:
+- title: A compatible-input obstruction for exact-ratio Quartets MaxCut
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex, Sections 2–4
+  relationship: formalizes
+  note: New AI-assisted draft; source proofs reviewed, no compilation. The source paper and the formal
+    statements use compatible split systems explicitly.
+- title: 'Quartets MaxCut: A Divide and Conquer Quartets Algorithm'
+  authors:
+  - Sagi Snir
+  - Satish Rao
+  id: doi:10.1109/TCBB.2008.133
+  type: article
+  location: IEEE/ACM TCBB 7(4), 704–718 (2010); catalogue qmc.2
+  relationship: background
+  note: The target further-work question. Full 2010 author PDF was unavailable; algorithm semantics were
+    checked in the accessible primary 2012 and Snir–Yuster texts.
+  author_endorsement: not-contacted
+- title: 'Quartet MaxCut: A Fast Algorithm for Amalgamating Quartet Trees'
+  authors:
+  - Sagi Snir
+  - Satish Rao
+  id: doi:10.1016/j.ympev.2011.06.021
+  type: article
+  location: Molecular Phylogenetics and Evolution 62 (2012), 1–8, Section 2.1.1
+  relationship: background
+  note: Primary graph and recursive-routing conventions. The claimed obstruction concerns an ideal exact-ratio
+    optimizer.
+  author_endorsement: not-contacted
+- title: Reconstructing Approximate Phylogenetic Trees from Quartet Samples
+  authors:
+  - Sagi Snir
+  - Raphael Yuster
+  type: article
+  location: SODA 2010 author manuscript, Section 2.2; https://math.haifa.ac.il/raphy/papers/quartets.pdf
+  relationship: background
+  note: Good and bad graph edges and cut outcome contributions. Sampled-input guarantees are not contradicted
+    by this adversarial input.
+  author_endorsement: not-contacted
+- title: Optimal Phylogenetic Reconstruction from Sampled Quartets
+  authors:
+  - Dionysis Arvanitakis
+  - Vaggos Chatziafratis
+  - Yiyuan Luo
+  - Konstantin Makarychev
+  id: arxiv:2604.17461
+  type: article
+  location: STOC 2026; doi:10.1145/3798129.3800885
+  relationship: background
+  note: Credited later progress resolving the screened sampled-reconstruction direction, not presented
+    as a new result.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Partial mathematical answer for the ideal exact-ratio cut criterion. Source-reviewed proofs cover
+    the sharp seed certificate, representative transfer and unique maximizing split, compatible thin active
+    concrete inputs and exact forced score, all n≥6, and the explicit Pell limiting family. No Lean, Lake,
+    Comparator or NanoDa execution has occurred. Graph-to-split representation and binary class refinement
+    are the paper’s explicit standard mathematical interpretation. No formal stochastic QMC execution
+    model or sharp lower approximation guarantee is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT
+    tool_setup: 'Parallel AI research: repository/literature audit, construction and finite exact checker,
+      source Lean proofs, and independent mathematical/source review. No Lean compilation was requested
+      or performed.'
+    prompting_notes: Choose untouched long-standing quartet amalgamation questions, strengthen the results,
+      and prepare separate PRs and Palomar packages.
+  notes: The proof library and Solution contain no source holes. Standard axioms listed are the permitted
+    intended set; a kernel axiom audit has not been run.
+fidelity:
+  divergences: The paper and Lean use the same concrete quartet construction and compatible split formulation.
+    The graph-to-split tree correspondence and existence of binary refinements are explained as the mathematical
+    interpretation, not formalized in a separate graph library. Historical/implementation discussion,
+    exhaustive Python counts and bibliographic claims are not Lean theorems. No unverified compilation
+    claim is made.
+review:
+  status: agent-reviewed source draft; uncompiled
+  reviewers:
+  - Independent mathematical/source review agent
+  - Independent arithmetic proof agent
+  notes: Reviewed the 64-cut polynomial certificate, unweighted representative factor and equality case
+    including trivial projections, compatibility, thinness/activity, irreversible score, and integer recurrence.
+    Corrections to source proof structure and module visibility were applied. No human line-by-line review,
+    kernel check, Comparator execution or Palomar submission has occurred.
+alignment:
+  namespace: RatioObstructionChallenge
+  statements:
+  - source: 'Theorem 2.1: complete weighted inequality'
+    lean: RatioObstructionChallenge.seed_deficit_nonneg
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 2.1: strict equality classification'
+    lean: RatioObstructionChallenge.seed_deficit_zero
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 2.1: exact rival threshold'
+    lean: RatioObstructionChallenge.sharp_threshold
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Lemma 3.1 and Theorem 3.2: unique expanded ratio maximum'
+    lean: RatioObstructionChallenge.unique_ratio
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 3.2: explicit compatible source splits'
+    lean: RatioObstructionChallenge.compatible_family
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 3.2: at most one input per four-taxon support'
+    lean: RatioObstructionChallenge.thin_family
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 3.2: every taxon appears'
+    lean: RatioObstructionChallenge.active_family
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 3.2: every completion has exact displayed count'
+    lean: RatioObstructionChallenge.forced_agreement
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Corollary 3.3: every n at least six'
+    lean: RatioObstructionChallenge.every_order
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 4.1: integer recurrence invariant'
+    lean: RatioObstructionChallenge.pell_invariant
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 4.1: width growth'
+    lean: RatioObstructionChallenge.pell_growth
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 4.1: quantitative error bound'
+    lean: RatioObstructionChallenge.ratio_error
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 4.1: arbitrary positive tolerance'
+    lean: RatioObstructionChallenge.ratios_approach
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 3.2: exact agreement fraction'
+    lean: RatioObstructionChallenge.forced_fraction
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+  - source: 'Theorem 4.1: actual admissible unweighted family'
+    lean: RatioObstructionChallenge.pell_instances
+    module: RatioObstruction.Solution
+    status: source proof supplied; uncompiled
+acknowledgements: Lean 4 and Mathlib; the original QMC authors; independent AI source review.
