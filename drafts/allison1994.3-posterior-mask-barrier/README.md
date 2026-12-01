@@ -1,8 +1,8 @@
 # Sharp posterior-mass bounds for alignment-table masks
 
 **Question:** `allison1994.3` (Allison and Wallace, 1994).
-**Research status:** partial response in a fixed three-phase pair-HMM.
-**Formal status:** source-reviewed Lean draft, **not compiled or kernel-verified**.
+**Research status:** **Partial** response in a fixed three-phase pair-HMM.
+**Formal status:** pinned Lean build and sandboxed default-kernel Comparator passed all 25 targets.
 
 A fixed, proper DNA pair-HMM gives `n+1` equiprobable alignments of `A^n` with
 `A^n`. Keeping `q` complete histories in an arbitrary DP-table mask requires
@@ -38,7 +38,7 @@ validation, or exhaustive novelty certification is claimed.
   small mask checks, minimizing-mask routine, and direct sampler.
 - `SOURCES.md`: primary sources and bounded literature audit.
 - `CHECKPOINT.md`: the still-open original one-state route and rejected alternatives.
-- `VERIFICATION.md`: exact checks performed and checks not run.
+- `VERIFICATION.md`: reproducible verification record.
 - `submission.zip`, `SUBMISSION.json`: standalone project archive and SHA-256.
 
 ## Reproduce
@@ -47,19 +47,16 @@ validation, or exhaustive novelty certification is claimed.
 python3 checks/verify.py
 python3 lean/scripts/sync_package.py --check
 python3 checks/package.py --check
-# Optional future formal verification, not run for this draft:
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/PosteriorMask/comparator.json
 ```
 
 The proof library and independent Solution contain no `sorry`, `admit`, new
 axiom declarations, or `native_decide`. Challenge holes are intentional.
-Static source agreement is not a successful elaboration, axiom audit, or kernel
-check. The archive is prepared for Palomar; no external submission or
-acceptance occurred.
+The local Comparator replay used Lean’s default kernel with NanoDa disabled.
+The archive is prepared for Palomar submission.
 
 ## Credit and license
 

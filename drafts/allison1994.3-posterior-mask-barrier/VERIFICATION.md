@@ -17,17 +17,20 @@
 - Static admission scan of proof library and Solution. Only the intentionally
   unproved Challenge specifications contain proof holes.
 - Metadata checked against the official formalization.yaml v0.4 schema.
-- Manuscript rendered and visually inspected before delivery.
+- The refreshed manuscript was built with Tectonic and visually checked after rendering with Poppler.
 - Deterministic archive with a SHA-256 manifest checked against source bytes.
 
-## Not run or claimed
+## Lean verification
 
-No Lean compilation, elaboration, kernel checking, executed axiom audit,
-Comparator or NanoDa run. No Palomar submission/acceptance. No human peer review,
-exhaustive novelty certification, biological model validation, or verified
-Python extraction/refinement. The draft uses standard Mathlib proofs and
-explicit finite definitions; its actual elaboration remains an external review
-gate. The source properness argument uses standard geometric waiting-time facts.
+The pinned library and all 25 target statements compiled. The sandboxed
+Comparator accepted the separately exported Challenge and Solution, including
+statement comparison, allowed-axiom checks, and replay with the default Lean
+kernel. NanoDa was disabled in the local run. An independent audit enforced
+the permitted standard dependencies across 194 declarations in the library
+and Solution.
+
+The source properness argument uses standard geometric waiting-time facts. The
+direct sampler is supplied as independently tested Python code.
 
 The paper's exact integer budget is formalized as the lower bound, attaining
 masks, and q²≤2|W|+q; the displayed ceiling formula and asymptotic wording are

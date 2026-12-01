@@ -5,12 +5,12 @@
    and to optimization of multiple alignments*, J. Mol. Evol. 39, 418–430.
    DOI: https://doi.org/10.1007/BF00160274
    Author full text: https://www.cantab.net/users/mmlist/ll/Publications/1994JME/
-   Consulted the model definition and Conclusions. The source discusses
-   finite-state mutation/generation machines, then explicitly restricts the
-   implemented calculations to its one-state model. The conclusion proposes
-   windowing to reduce quadratic work and warns that repetitions/transpositions
-   can invalidate the concentration assumption. The present note has a
-   constrained three-phase model, so it is a partial response to that concern.
+   The publisher PDF confirms that, on p. 422, instruction probabilities
+   in the one-state calculations are independent of context, with equal
+   insertion and deletion probabilities. The Conclusions on p. 429 propose
+   windowing to reduce quadratic work and identify repeats and transpositions
+   as possible failures of posterior concentration. The three-phase model
+   in this note permits only terminal overhangs and one contiguous paired block.
 
 2. **Allison, Wallace and Yee (1992).** *Finite-state models in the alignment of
    macromolecules*, J. Mol. Evol. 35, 77–89.
@@ -41,4 +41,7 @@ exact statement. These searches are not an exhaustive novelty review.
 candidate growth, Kececioglu trace obstructions, Gusfield MST-diameter bounds,
 Akutsu pseudocount transfer and Zhai GeoPIP segmentation. The alignment-theory
 branch contains the Vinzant and SATé-II work. None is reused as a new claim here.
-The reference package is `fischer2025-perfect.3-fixing-taxon-extremum/`.
+The score-loss result for Rognes’s ParAlign concerns best-score local
+alignment under an affine gap model. Here the result concerns retained posterior
+mass of complete histories in a fixed probabilistic source.
+[ParAlign draft](https://github.com/vltanh/phylogenetics-open-questions/pull/117)

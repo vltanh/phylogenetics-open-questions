@@ -11,7 +11,7 @@ theorem phase_lengths (n l m d : ℕ) :
 /-- Counting pair instructions also proves that the displayed histories are distinct. -/
 theorem history_pair_count (n m : ℕ) :
     (history n m).count Step.pair = m := by
-  simp [history, List.count_append]
+  simp [history, List.count_replicate, beq_iff_eq]
 
 theorem history_injective (n : ℕ) : Function.Injective (history n) := by
   intro a b h
@@ -136,7 +136,7 @@ theorem sum_ge_triangular (S : Finset ℕ) : triangular S.card ≤ ∑ m∈S, m 
     h S.card S rfl
   intro q
   induction q using Nat.strong_induction_on with
-  | h q ih =>
+  | ind q ih =>
     intro T hT
     by_cases hn : T.Nonempty
     · let M := T.max' hn
@@ -200,7 +200,7 @@ theorem sharp_mask (n q : ℕ) (hq : 1≤q) (hqn : q≤n+1) :
     · intro hm
       obtain ⟨hmn, hsub⟩ := Finset.mem_filter.mp hm
       by_contra hmout
-      have hmpos : 0<m := by
+      have hmpos : 0 < m := by
         have := Nat.le_of_not_lt (fun h => hmout (mem_range.mpr h))
         omega
       have hc : (n-m+1,1) ∈ matchCells n m := by
@@ -275,7 +275,7 @@ theorem geometric_sum_identity (ρ : ℝ) (q : ℕ) :
 theorem geometric_sum_positive (ρ : ℝ) (hρ : 0≤ρ) (n : ℕ) :
     0<geometricSum ρ (n+1) := by
   have h := Finset.single_le_sum (f:=fun m:ℕ => ρ^m)
-    (fun m _ => pow_nonneg hρ m) (show 0∈range(n+1) by simp)
+    (fun m _ => pow_nonneg hρ m) (show 0 ∈ range (n+1) by simp)
   simp only [pow_zero] at h
   exact lt_of_lt_of_le zero_lt_one h
 

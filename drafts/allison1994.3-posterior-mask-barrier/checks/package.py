@@ -29,6 +29,6 @@ else:
     meta={'question':'allison1994.3','archive':'submission.zip','sha256':sha256(archive.read_bytes()).hexdigest(),
           'project_path':'lean','challenge_module':'PosteriorMask.Challenge','solution_module':'PosteriorMask.Solution',
           'comparator':'lean/palomar/PosteriorMask/comparator.json','targets':25,
-          'formal_status':'source-reviewed uncompiled draft','external_submission':False}
+          'formal_status':'25 targets verified by pinned Lean and sandboxed default-kernel Comparator','external_submission':False}
     (root/'SUBMISSION.json').write_text(json.dumps(meta,indent=2)+'\n')
 print(f'{len(files)} source files + manifest; archive byte check passed' if '--check' in sys.argv else f'Packaged {len(files)} source files + manifest')
