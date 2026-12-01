@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{result}{Theorem}
+\newcommand{\dist}{\delta}
+\title{A sharp marker bound for the signed reversal median}
+\author{Formal Phylogenetics research project}
+\date{Research draft, November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gramm asked whether the reversal median of signed linear permutations can be found in fixed-parameter time for the total distance $d$. We prove that the common-strip condensation used in GRAPPA leaves at most $2d+1$ markers on every feasible instance, independently of the number of inputs. The bound is attained for every $d$. This gives an exact algorithm, a conventional polynomial kernel, and a lossless encoding of the unresolved condensed instances in $O((d+1)\log(d+2))$ bits.
+\end{abstract}
+
+\paragraph{Problem and earlier work.}
+The inputs are $k\ge1$ linear permutations $P_1,\ldots,P_k$ of the same $n$ distinct markers, each with a sign. The two ends are fixed. A reversal reverses a contiguous interval and negates its signs. Write $\dist(P,Q)$ for the shortest number of reversals, and minimize $\sum_i\dist(M,P_i)$ over signed permutations $M$ of the markers. The decision parameter $d$ bounds this sum. Repetitions among the input permutations are permitted. The empty marker set has optimum zero.
+Gramm poses this problem in \cite[\S7.5, question 2, p.~135]{gramm}.
+Moret et al.\ already replace shared adjacencies by single signed markers, both for sets of genomes and when solving a median subproblem, and state preservation of inversion distance and labeling \cite[paragraph on condensation]{moret}. Exact three-input solvers and NP-hardness are treated in \cite{caprara}. Pairwise signed inversion distance is computable in linear time \cite{bader}. The total-distance kernels of Cunha, Sau and Souza cover five other permutation metrics \cite[Theorem~4.2]{cunha}. We found no explicit total-distance bound for the signed reversal median in those sources. Our contribution is to quantify the earlier condensation using the optimum and derive the resulting complexity bounds.
+
+\paragraph{Signed strips.}
+For consecutive signed markers $a,b$, the internal adjacency is the class
+$[a,b]=\{(a,b),(-b,-a)\}$. Equivalently it is the unordered pair
+$\{-a,b\}$ of exposed extremities. Let $A(P)$ be the set of internal adjacencies.
+As each physical marker occurs once, $|A(P)|=n-1$ if $n>0$. Set
+$C=\bigcap_i A(P_i)$. Cut $P_1$ at every adjacency outside $C$.
+Every resulting strip occurs as a contiguous word or as its signed reverse in every input. Indeed, once a marker and its orientation are located, each common extremity edge forces the next marker and its sign. Starting at the first marker and following these forced adjacencies recovers the entire run, forwards or backwards. Distinct runs have disjoint marker sets. Let $r$ be the number of strips.
+
+\begin{result}[Exact retraction]\label{r:retract}
+The optimum on the $r$ signed strips equals the original optimum. Every optimal contracted solution expands to an optimum on the original markers.
+\end{result}
+\begin{proof}
+Keep the first physical marker of each reference strip and delete the others to obtain the restriction $p$. After choosing the reference orientations, one may number the strips $1,\ldots,r$. For each retained marker define $e$ by substituting its reference strip in the reference sign, and its signed reverse in the opposite sign. Then $e(p(P_i))=P_i$. Restricting a reversed interval yields a reversal of the surviving contiguous interval, or no move when empty. Expanding a reversal yields the single reversal containing precisely the complete blocks in its interval. Mapping paths therefore gives $\dist(p(X),p(Y))\le\dist(X,Y)$ and $\dist(e(U),e(V))\le\dist(U,V)$. Since $p(e(U))=U$, expansion also preserves pairwise distance exactly. Restrict any proposed median and expand any proposed contracted median to obtain both inequalities between optima. This argument permits original solutions that cut shared runs.
+\end{proof}
+
+\begin{result}[Local bound]\label{r:edge}
+A single signed reversal destroys at most two internal adjacencies. Along a path of length $t$, at most $2t$ of the starting adjacencies are absent at the end.
+\end{result}
+\begin{proof}
+All adjacencies internal to the interval stay in the same extremity class after the reversal. Only its two interval boundaries can lose an edge. Charge each starting adjacency absent at the end to the first move that destroys it.
+\end{proof}
+
+\begin{result}[Sharp marker bound]\label{r:budget}
+For $n>0$ and optimum at most $d$, one has $r\le 2d+1$. Every $d\ge0$ attains equality.
+\end{result}
+\begin{proof}
+Write $M$ for a feasible center. A reference adjacency outside $C$ is either absent in $M$, or present in $M$ and absent in some $P_i$ with $i>1$. Theorem~\ref{r:edge} gives
+\[
+ |A(P_1)\setminus C|\ \le\ |A(P_1)\setminus A(M)|+
+ \sum_{i>1}|A(M)\setminus A(P_i)|
+ \ \le\ 2\sum_i\dist(M,P_i).
+\]
+Each missing reference adjacency adds precisely one strip.
+For sharpness take the identity on $2d+1$ markers and change the sign of every even marker to form the second input. Each of the $2d$ internal adjacencies disappears, since exactly one endpoint changes sign and the physical labels are distinct. The $d$ single-marker reversals attain distance $d$, and Theorem~\ref{r:edge} gives the matching lower bound. Two inputs have optimum equal to their distance by the triangle inequality. For any fixed $k\ge2$, duplicate the identity until there are $k$ inputs. The identity still attains this score. The example covers $d=0$.
+\end{proof}
+
+\begin{result}[Algorithm and compression]\label{r:algorithm}
+Signed reversal median is fixed-parameter tractable in $d$. It admits a conventional kernel with at most $d$ permutations on $2d+1$ markers apart from fixed yes/no instances. Unresolved inputs also admit a lossless encoding, up to relabeling after condensation, in $O((d+1)\log(d+2))$ bits.
+\end{result}
+\begin{proof}
+Intersect the adjacency sets and contract the strips. This takes polynomial time, for example $O(kn\log(kn+2))$ comparison operations using sorting for $n>0$. Reject if $r>2d+1$. Enumerate all $N=2^r r!$ signed permutations and sum their distances to the $k$ inputs, using $O(kr)$ time per permutation for $r>0$ with \cite{bader}. The minimum yields the answer and an expanded optimal median by Theorem~\ref{r:retract}. Alternatively, breadth-first search from each distinct contracted input gives its distances to all $N$ candidates in a connected, undirected graph. Connectivity follows by successively bringing each desired marker to its position with one reversal and, when necessary, changing its sign with a singleton reversal. Breadth-first search uses $O(k N (r+1)^3)$ expected time with hashed tuples, since at most $r(r+1)/2$ neighbors per state each take $O(r+1)$ work to construct and hash. Both time bounds have the form $f(d)\operatorname{poly}(kn)$. For optimization without a supplied budget one may increase $d$ from zero up to the first success.
+
+If $k>d$, every feasible center must coincide with some input, since every different word costs at least one. Evaluate all input candidates in polynomial time by \cite{bader} and return a fixed yes/no instance. This step retrieves an optimum whenever the answer is yes. When $k\le d$, renumber the contracted markers. The explicit array encoding then takes $O((d+1)^2\log(d+2))$ bits including signs and the parameter.
+
+For the shorter encoding, let $S_i=\sum_j\dist(P_i,P_j)$ on the contracted input. Any feasible center gives
+$\sum_i S_i\le 2(k-1)\sum_j\dist(M,P_j)\le2(k-1)d$
+by the triangle inequality and the zero diagonal. Choose an input minimizing $S_i$ and reject if its value exceeds $2d$. Relabel and reorient the marker alphabet globally so that this chosen input is the identity. This signed bijection commutes with reversal. Describe each input by a shortest sequence of interval operations from the identity. These sequences use at most $2d$ intervals altogether. Compute a shortest path by repeatedly testing all intervals for a unit decrease of the pairwise distance. Each test uses \cite{bader}. The number of iterations is polynomial in the marker count, since a signed permutation can be sorted in at most two moves per marker. Write $r,k,d$, the $k$ sequence lengths and the two endpoints of each interval. Each integer costs $O(\log(d+2))$ bits, using a self-delimiting header for $d$ and fixed widths thereafter. Replay the sequences to recover the compacted profile in the relabeled alphabet. The kernel above uses the ordinary array input format. The shorter encoding uses reversal scripts. Expansion of a reported median uses the strip dictionary and the relabeling retained by the search algorithm.
+\end{proof}
+
+\paragraph{Implementation and scope of the formal check.}
+The companion solver uses breadth-first search with multiplicities. It returns a minimizing signed permutation, or infeasibility at the supplied budget. Independent checks compare its output with exhaustive unrestricted median search, including profiles with repeated inputs and endpoint reversals. The Lean library proves signed-word projection and expansion on paths, budget preservation for a strip dictionary recovering every input, the two-edge and $2d$ bounds, the large-profile criterion, and the averaging estimate needed in script compression. The paper constructs maximal strips and the sharpness family, and accounts for enumeration and bits. The polynomial pairwise algorithm is taken from \cite{bader}.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm, \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}, PhD thesis, Tübingen, 2003. \url{https://d-nb.info/973911271/34}.
+\bibitem{moret} B. Moret, S. Wyman, D. Bader, T. Warnow and M. Yan, A new implementation and detailed study of breakpoint analysis, \emph{Pacific Symposium on Biocomputing} 6 (2001), 583--594. \url{https://www.cs.unm.edu/~moret/psb01.pdf}.
+\bibitem{caprara} A. Caprara, The reversal median problem, \emph{INFORMS J. Comput.} 15 (2003), 93--113. \url{https://doi.org/10.1287/ijoc.15.1.93.15155}.
+\bibitem{bader} D. A. Bader, B. M. E. Moret and M. Yan, A linear-time algorithm for computing inversion distance between signed permutations with an experimental study, \emph{J. Comput. Biol.} 8 (2001), 483--491. \url{https://doi.org/10.1089/106652701753216503}.
+\bibitem{cunha} L. Cunha, I. Sau and U. Souza, On the parameterized complexity of the median and closest problems under some permutation metrics, \emph{Algorithms Mol. Biol.} 19 (2024), 24. \url{https://doi.org/10.1186/s13015-024-00269-z}.
+\end{thebibliography}
+\end{document}
