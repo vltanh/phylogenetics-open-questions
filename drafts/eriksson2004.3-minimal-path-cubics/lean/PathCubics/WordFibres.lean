@@ -21,7 +21,13 @@ def WordInFibre (L s : ℕ) (u : Word L →₀ ℕ) : Prop :=
 
 @[simp] theorem wordColumnMap_single_n {L : ℕ} (w : Word L) (a : ℕ) :
     wordColumnMap L (Finsupp.single w a) = a • wordColumn w := by
-  simp only [wordColumnMap,Finsupp.liftAddHom_apply_single]
+  simp only [wordColumnMap, Finsupp.liftAddHom_apply_single] <;> rfl
+
+private theorem wordColumnMap_single_apply {L : ℕ} (w : Word L) (a : ℕ) (r : Fin 4) :
+    wordColumnMap L (Finsupp.single w a) r = a * wordColumn w r := by
+  rw [wordColumnMap_single_n]
+  change a • wordColumn w r = _
+  exact nsmul_eq_mul _ _
 
 /-- Each position between consecutive symbols contributes to exactly one
 of the four transition counters. -/
@@ -50,8 +56,7 @@ theorem wordColumnMap_sum {L : ℕ} (u : Word L →₀ ℕ) :
   | zero => simp
   | single_add w a u hw ha ih =>
     have hc := congrArg (fun x : ℕ => a*x) (wordColumn_sum w)
-    simp only [map_add,wordColumnMap_single_n,Pi.add_apply,Pi.smul_apply,
-      smul_eq_mul,nsmul_eq_mul,Finsupp.degree_single]
+    simp only [map_add, Pi.add_apply, wordColumnMap_single_apply, Finsupp.degree_single]
     nlinarith
 
 /-- No extra cubic-degree hypothesis is needed on the stated parameter range. -/
@@ -140,8 +145,7 @@ theorem zero_up_monomial_expands {L : ℕ} (u : Word L →₀ ℕ)
   | single_add w a u hw ha ih =>
     intro hup
     have hsplit : a * wordColumn w 1 + wordColumnMap L u 1 = 0 := by
-      simpa only [map_add,wordColumnMap_single_n,Pi.add_apply,Pi.smul_apply,
-        smul_eq_mul,nsmul_eq_mul] using hup
+      simpa only [map_add, Pi.add_apply, wordColumnMap_single_apply] using hup
     have hu : wordColumnMap L u 1 = 0 := (Nat.add_eq_zero_iff.mp hsplit).2
     by_cases haz : a = 0
     · simpa [haz] using ih hu
@@ -156,11 +160,9 @@ theorem zero_up_monomial_expands {L : ℕ} (u : Word L →₀ ℕ)
     · rw [monoDegree_add,hcd,hd,map_add,Finsupp.degree_single]
     · change (c.steps+v.steps).degree = _
       rw [map_add,hct,ht]
-      simp only [map_add,wordColumnMap_single_n,Pi.add_apply,Pi.smul_apply,
-        smul_eq_mul,nsmul_eq_mul]
+      simp only [map_add, Pi.add_apply, wordColumnMap_single_apply]
     · rw [zeroLoops_add,hcz,hzv]
-      simp only [map_add,wordColumnMap_single_n,Pi.add_apply,Pi.smul_apply,
-        smul_eq_mul,nsmul_eq_mul]
+      simp only [map_add, Pi.add_apply, wordColumnMap_single_apply]
 
 /-- Actual full-word cubic monomials, with no advance restriction on their
 variables, have exactly the previously described two kinds of normal form. -/
@@ -254,7 +256,7 @@ theorem expandMono_shares_iff {L : ℕ} (u v : Mono L) :
       exact Or.inr (Or.inl ⟨by simpa using hu,by simpa using hv⟩)
     have hm : 0 < u.steps.mapDomain
         (fun i => atomIntoWord L (.inr (0,i))) w := by
-      simpa [expandMono,Finsupp.single_apply,h₀,h₀.symm,h₁,h₁.symm] using hu
+      simpa [expandMono,Finsupp.single_apply,h₀,Ne.symm h₀,h₁,Ne.symm h₁] using hu
     obtain ⟨i,hi⟩ := Finsupp.mem_range_of_mapDomain_ne_zero (Nat.ne_of_gt hm)
     subst w
     exact Or.inr (Or.inr ⟨i,by simpa using hu,by simpa using hv⟩)

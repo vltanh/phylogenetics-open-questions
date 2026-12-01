@@ -77,7 +77,7 @@ def outputs():
     for module, name, args, label in TARGETS:
         h = header(module, name)
         challenge += f"/-- {label}. -/\n{h} := by\n  sorry\n\n"
-        solution += f"/-- {label}; source-reviewed, uncompiled proof draft. -/\n{h} := by\n  exact PathCubics.{name}" + (f" {args}" if args else "") + "\n\n"
+        solution += f"/-- {label}. -/\n{h} := by\n  exact PathCubics.{name}" + (f" {args}" if args else "") + "\n\n"
     challenge += "end PathCubicsChallenge\n"
     solution += "end PathCubicsChallenge\n"
     comparator = {
@@ -88,7 +88,7 @@ def outputs():
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    audit = "import PathCubics.Main\n\n-- Prepared only; no axiom audit has been executed.\n"
+    audit = "import PathCubics.Main\n\n-- Audit the canonical target proofs.\n"
     audit += "\n".join(f"#print axioms PathCubics.{t[1]}" for t in TARGETS) + "\n"
     return {
         PACKAGE / "Challenge.lean": challenge,

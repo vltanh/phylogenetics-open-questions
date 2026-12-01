@@ -16,10 +16,11 @@ def stepWord (L : ℕ) (i : Fin L) : List Bool :=
   List.replicate (L - i.val) true ++ List.replicate (i.val + 1) false
 
 /-- Counts an ordered transition in a word, without initial-state parameters. -/
-def countTransition (a b : Bool) : List Bool → ℕ
-  | [] => 0
-  | [_] => 0
-  | x :: y :: xs => (if x = a ∧ y = b then 1 else 0) + countTransition a b (y :: xs)
+def countTransition (a b : Bool) (w : List Bool) : ℕ :=
+  List.recOn w 0 fun x tail count =>
+    match tail with
+    | [] => 0
+    | y :: _ => (if x = a ∧ y = b then 1 else 0) + count
 
 /-- Monomials on the no-`false → true` face: two constant words and the
 `L` genuine words with one `true → false` transition. -/
@@ -45,15 +46,15 @@ The fourth coordinate follows from the common length and is not an assumption. -
 def InFibre (L s : ℕ) (u : Mono L) : Prop :=
   monoDegree u = 3 ∧ u.steps.degree = 2 ∧ zeroLoops u = L + s
 
-def leftMono {L s : ℕ} (p : Pair L s) : Mono L :=
+noncomputable def leftMono {L s : ℕ} (p : Pair L s) : Mono L :=
   ⟨1, 0, Finsupp.single p.1.1 1 + Finsupp.single p.1.2 1⟩
 
-def rightMono {L s : ℕ} (p : Pair L (L + s)) : Mono L :=
+noncomputable def rightMono {L s : ℕ} (p : Pair L (L + s)) : Mono L :=
   ⟨0, 1, Finsupp.single p.1.1 1 + Finsupp.single p.1.2 1⟩
 
 abbrev Vertex (L s : ℕ) := Pair L s ⊕ Pair L (L + s)
 
-def asMono {L s : ℕ} : Vertex L s → Mono L
+noncomputable def asMono {L s : ℕ} : Vertex L s → Mono L
   | .inl p => leftMono p
   | .inr p => rightMono p
 
@@ -96,6 +97,9 @@ abbrev CubicPart (L : ℕ) := (q : CubicIndex L) → Bridge L q.2.val
 /-- Whether a single indexed fibre has only one possible bridge. -/
 def ForcedIndex (L : ℕ) (q : CubicIndex L) : Prop :=
   pairCount q.2.val = 1 ∧ pairCount (L - 2 - q.2.val) = 1
+
+instance (L : ℕ) (q : CubicIndex L) : Decidable (ForcedIndex L q) :=
+  inferInstanceAs (Decidable (_ ∧ _))
 
 /-- Symbols for the flat words and the two oriented single-transition words. -/
 abbrev Atom (L : ℕ) := Fin 2 ⊕ (Fin 2 × Fin L)
@@ -225,7 +229,7 @@ def UpWordInFibre (L s : ℕ) (u : Word L →₀ ℕ) : Prop :=
 
 -- END INDEPENDENT DEFINITIONS
 
-/-- Lemma 1: actual word columns; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: actual word columns. -/
 theorem stepWord_counts (L : ℕ) (i : Fin L) :
     countTransition false false (stepWord L i) = i.val ∧
     countTransition false true (stepWord L i) = 0 ∧
@@ -233,13 +237,13 @@ theorem stepWord_counts (L : ℕ) (i : Fin L) :
     countTransition true true (stepWord L i) = L-1-i.val := by
   exact PathCubics.stepWord_counts L i
 
-/-- Lemma 1: no-reverse word classification; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: no-reverse word classification. -/
 theorem no_up_word_classification (L : ℕ) (w : List Bool)
     (hlen : w.length = L+1) (hup : countTransition false true w = 0) :
     w = flatWord L false ∨ w = flatWord L true ∨ ∃ i : Fin L, w = stepWord L i := by
   exact PathCubics.no_up_word_classification L w hlen hup
 
-/-- Lemma 1: symbols are actual words; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: symbols are actual words. -/
 theorem atomColumn_is_word_counts (L : ℕ) (v : Atom L) :
     atomColumn L v = ![countTransition false false (atomWord L v),
       countTransition false true (atomWord L v),
@@ -247,7 +251,7 @@ theorem atomColumn_is_word_counts (L : ℕ) (v : Atom L) :
       countTransition true true (atomWord L v)] := by
   exact PathCubics.atomColumn_is_word_counts L v
 
-/-- Lemma 1: derive actual word support and statistics; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: derive actual word support and statistics. -/
 theorem zero_up_monomial_expands {L : ℕ} (u : Word L →₀ ℕ)
     (hup : wordColumnMap L u 1 = 0) :
     ∃ v : Mono L, expandMono v = u ∧ monoDegree v = u.degree ∧
@@ -255,125 +259,125 @@ theorem zero_up_monomial_expands {L : ℕ} (u : Word L →₀ ℕ)
       zeroLoops v = wordColumnMap L u 0 := by
   exact PathCubics.zero_up_monomial_expands u hup
 
-/-- Lemma 1: actual full-word cubic fibre normalization; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: actual full-word cubic fibre normalization. -/
 theorem word_fibre_normal_form {L s : ℕ} (u : Word L →₀ ℕ)
     (hu : WordInFibre L s u) :
     (∃ p : Pair L s, u = expandMono (leftMono p)) ∨
     (∃ p : Pair L (L+s), u = expandMono (rightMono p)) := by
   exact PathCubics.word_fibre_normal_form u hu
 
-/-- Lemma 1: full transition columns force cubic degree; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: full transition columns force cubic degree. -/
 theorem wordInFibre_iff_columns {L s : ℕ} (hL : 2 ≤ L) (hs : s ≤ L-2)
     (u : Word L →₀ ℕ) :
     WordInFibre L s u ↔ wordColumnMap L u = ![L+s,0,2,2*L-2-s] := by
   exact PathCubics.wordInFibre_iff_columns hL hs u
 
-/-- Lemma 1: no identifications under actual-word expansion; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: no identifications under actual-word expansion. -/
 theorem expandMono_injective (L : ℕ) : Function.Injective (@expandMono L) := by
   exact PathCubics.expandMono_injective L
 
-/-- Lemma 1: actual-word variable-sharing relation; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: actual-word variable-sharing relation. -/
 theorem expandMono_shares_iff {L : ℕ} (u v : Mono L) :
     (∃ w : Word L, 0 < expandMono u w ∧ 0 < expandMono v w) ↔
       SharesVariable u v := by
   exact PathCubics.expandMono_shares_iff u v
 
-/-- Lemma 1: every displayed monomial is in the actual fibre; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: every displayed monomial is in the actual fibre. -/
 theorem expanded_vertex_in_fibre {L s : ℕ} (v : Vertex L s) :
     WordInFibre L s (expandMono (asMono v)) := by
   exact PathCubics.expanded_vertex_in_fibre v
 
-/-- Lemma 1: reversal of actual transition counts; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: reversal of actual transition counts. -/
 theorem count_reverse (a b : Bool) (w : List Bool) :
     countTransition a b w.reverse = countTransition b a w := by
   exact PathCubics.count_reverse a b w
 
-/-- Lemma 1: actual fibre in the other orientation; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: actual fibre in the other orientation. -/
 theorem up_word_fibre_normal_form {L s : ℕ} (u : Word L →₀ ℕ)
     (hu : UpWordInFibre L s u) :
     (∃ p : Pair L s, u = reverseExponents (expandMono (leftMono p))) ∨
     (∃ p : Pair L (L+s), u = reverseExponents (expandMono (rightMono p))) := by
   exact PathCubics.up_word_fibre_normal_form u hu
 
-/-- Lemma 1: reversed fibre has no extra degree assumption; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: reversed fibre has no extra degree assumption. -/
 theorem upWordInFibre_iff_columns {L s : ℕ} (hL : 2 ≤ L) (hs : s ≤ L-2)
     (u : Word L →₀ ℕ) :
     UpWordInFibre L s u ↔ wordColumnMap L u = ![L+s,2,0,2*L-2-s] := by
   exact PathCubics.upWordInFibre_iff_columns hL hs u
 
-/-- Lemma 1: every reversed displayed monomial is valid; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: every reversed displayed monomial is valid. -/
 theorem up_expanded_vertex_in_fibre {L s : ℕ} (v : Vertex L s) :
     UpWordInFibre L s (reverseExponents (expandMono (asMono v))) := by
   exact PathCubics.up_expanded_vertex_in_fibre v
 
-/-- Lemma 1: reversal preserves the actual quadratic graph; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: reversal preserves the actual quadratic graph. -/
 theorem reverseExponents_shares_iff {L : ℕ} (u v : Word L →₀ ℕ) :
     (∃ w : Word L, 0 < reverseExponents u w ∧ 0 < reverseExponents v w) ↔
       ∃ w : Word L, 0 < u w ∧ 0 < v w := by
   exact PathCubics.reverseExponents_shares_iff u v
 
-/-- Lemma 1: compressed monomial normalization; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: compressed monomial normalization. -/
 theorem fibre_normal_form {L s : ℕ} (u : Mono L) (hu : InFibre L s u) :
     (∃ p : Pair L s, u = leftMono p) ∨
     (∃ p : Pair L (L+s), u = rightMono p) := by
   exact PathCubics.fibre_normal_form u hu
 
-/-- Lemma 1: unique monomial encoding; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: unique monomial encoding. -/
 theorem asMono_injective {L s : ℕ} : Function.Injective (@asMono L s) := by
   exact PathCubics.asMono_injective
 
-/-- Lemma 1: exactly two quadratic components; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: exactly two quadratic components. -/
 theorem quadraticConnected_iff {L s : ℕ} (u v : Vertex L s) :
     QuadraticConnected u v ↔ side u = side v := by
   exact PathCubics.quadraticConnected_iff u v
 
-/-- Lemma 1: first component size; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: first component size. -/
 theorem low_card (L s : ℕ) (hs : s < L) :
     Fintype.card (Pair L s) = pairCount s := by
   exact PathCubics.low_card L s hs
 
-/-- Lemma 1: second component size; source-reviewed, uncompiled proof draft. -/
+/-- Lemma 1: second component size. -/
 theorem high_card (L s : ℕ) (hL : 2 ≤ L) (hs : s ≤ L - 2) :
     Fintype.card (Pair L (L+s)) = pairCount (L-2-s) := by
   exact PathCubics.high_card L s hL hs
 
-/-- Corollary 3: number of bridges in a fibre; source-reviewed, uncompiled proof draft. -/
+/-- Corollary 3: number of bridges in a fibre. -/
 theorem bridge_card (L s : ℕ) (hL : 2 ≤ L) (hs : s ≤ L - 2) :
     Fintype.card (Bridge L s) = pairCount s * pairCount (L-2-s) := by
   exact PathCubics.bridge_card L s hL hs
 
-/-- Theorem 2: connectivity criterion; source-reviewed, uncompiled proof draft. -/
+/-- Theorem 2: connectivity criterion. -/
 theorem connects_iff_nonempty (L s : ℕ) (hL : 2 ≤ L) (hs : s ≤ L-2)
     (S : Finset (Bridge L s)) : Connects S ↔ S.Nonempty := by
   exact PathCubics.connects_iff_nonempty L s hL hs S
 
-/-- Theorem 2: minimal graph bridges; source-reviewed, uncompiled proof draft. -/
+/-- Theorem 2: minimal graph bridges. -/
 theorem minimalBridges_iff_card_one (L s : ℕ) (hL : 2 ≤ L) (hs : s ≤ L-2)
     (S : Finset (Bridge L s)) : MinimalBridges S ↔ S.card = 1 := by
   exact PathCubics.minimalBridges_iff_card_one L s hL hs S
 
-/-- Theorem 2: number of indexed fibres; source-reviewed, uncompiled proof draft. -/
+/-- Theorem 2: number of indexed fibres. -/
 theorem cubic_index_card (L : ℕ) : Fintype.card (CubicIndex L) = 2 * (L-1) := by
   exact PathCubics.cubic_index_card L
 
-/-- Corollary 3: all independent bridge choices; source-reviewed, uncompiled proof draft. -/
+/-- Corollary 3: all independent bridge choices. -/
 theorem cubic_part_card_fourth_power (L : ℕ) (hL : 2 ≤ L) :
     Fintype.card (CubicPart L) = (∏ s : Fin (L-1), pairCount s.val) ^ 4 := by
   exact PathCubics.cubic_part_card_fourth_power L hL
 
-/-- Corollary 3: forced bridge indices; source-reviewed, uncompiled proof draft. -/
+/-- Corollary 3: forced bridge indices. -/
 theorem indispensable_count (L : ℕ) (hL : 2 ≤ L) :
     Fintype.card {q : CubicIndex L // ForcedIndex L q} =
       if L = 2 then 2 else if L = 3 then 4 else if L = 4 then 2 else 0 := by
   exact PathCubics.indispensable_count L hL
 
-/-- Equation (1): genuine quadratic invariants; source-reviewed, uncompiled proof draft. -/
+/-- Equation (1): genuine quadratic invariants. -/
 theorem pair_difference_lower (K : Type*) [CommRing K] [Nontrivial K]
     {L t : ℕ} (o : Fin 2) (p q : Pair L t) :
     pairPolynomial K o p - pairPolynomial K o q ∈ LowerRelations K L := by
   exact PathCubics.pair_difference_lower K o p q
 
-/-- Equation (1): polynomial replacement identity; source-reviewed, uncompiled proof draft. -/
+/-- Equation (1): polynomial replacement identity. -/
 theorem slide_reduction (K : Type*) [CommRing K] {L s : ℕ}
     (o : Fin 2) (b c : Bridge L s) :
     slide K o b =
@@ -382,33 +386,33 @@ theorem slide_reduction (K : Type*) [CommRing K] {L s : ℕ}
       MvPolynomial.X (.inl 1) * (pairPolynomial K o c.2 - pairPolynomial K o b.2) := by
   exact PathCubics.slide_reduction K o b c
 
-/-- Section 2: valid cubic invariants; source-reviewed, uncompiled proof draft. -/
+/-- Section 2: valid cubic invariants. -/
 theorem slide_in_kernel (K : Type*) [CommRing K] {L s : ℕ}
     (o : Fin 2) (b : Bridge L s) : parameterMap K L (slide K o b) = 0 := by
   exact PathCubics.slide_in_kernel K o b
 
-/-- Section 2: restricted presentation equality; source-reviewed, uncompiled proof draft. -/
+/-- Section 2: restricted presentation equality. -/
 theorem selected_ideal_eq (K : Type*) [CommRing K] [Nontrivial K]
     (L : ℕ) (c : CubicPart L) : SelectedIdeal K L c = PresentedIdeal K L := by
   exact PathCubics.selected_ideal_eq K L c
 
-/-- Section 2: restricted presentation lies in kernel; source-reviewed, uncompiled proof draft. -/
+/-- Section 2: restricted presentation lies in kernel. -/
 theorem presented_ideal_le_kernel (K : Type*) [CommRing K] (L : ℕ) :
     PresentedIdeal K L ≤ RingHom.ker (parameterMap K L) := by
   exact PathCubics.presented_ideal_le_kernel K L
 
-/-- Section 2: commutation with actual word parameterization; source-reviewed, uncompiled proof draft. -/
+/-- Section 2: commutation with actual word parameterization. -/
 theorem embed_parameterMap (K : Type*) [CommRing K] (L : ℕ)
     (f : MvPolynomial (Atom L) K) :
     fullParameterMap K L (embedAtoms K L f) = parameterMap K L f := by
   exact PathCubics.embed_parameterMap K L f
 
-/-- Section 2: unconditional full-word presentation equality; source-reviewed, uncompiled proof draft. -/
+/-- Section 2: unconditional full-word presentation equality. -/
 theorem full_selected_ideal_eq (K : Type*) [CommRing K] [Nontrivial K]
     (L : ℕ) (c : CubicPart L) : FullSelectedIdeal K L c = FullPresentedIdeal K L := by
   exact PathCubics.full_selected_ideal_eq K L c
 
-/-- Section 2: explicit published spanning input; source-reviewed, uncompiled proof draft. -/
+/-- Section 2: explicit published spanning input. -/
 theorem full_path_selected_eq_kernel (K : Type*) [CommRing K] [Nontrivial K]
     (L : ℕ) (c : CubicPart L) (hHT : HaraTakemuraSpanning K L) :
     FullSelectedIdeal K L c = RingHom.ker (fullParameterMap K L) := by

@@ -2,7 +2,9 @@
 
 ## Source relationship
 
-Eriksson's 2004 path conjecture asks both a cubic degree bound and the exact number of cubic generators. Hara–Takemura's 2011 Theorem 3.1 supplies a degree-at-most-three Markov basis for the same full observed-word model without initial parameters. Their text explicitly notes that the displayed basis need not be minimal. We use that result as background, and refine its cubic part.
+Eriksson’s Conjecture 3 asks for a cubic degree bound and the exact number of cubic generators. The path is rooted at an endpoint, as in the serial transitions of the paper’s path example. The root has uniform weight and all vertices are observed. A fixed common scalar has no effect on this homogeneous toric kernel. [Eriksson, Conjecture 3 and Table 2](https://www.nickeriksson.com/pdf/phylogenetic-paper.pdf#page=2)
+
+Hara–Takemura's 2011 Theorem 3.1 supplies a degree-at-most-three Markov basis for the same full observed-word model without initial parameters. Their text explicitly notes that the displayed basis need not be minimal. We use that result as background, and refine its cubic part.
 
 The new finite argument classifies each special cubic fibre into two cliques, identifies every minimal bridge, counts independent choices, and finds when an individual bridge is forced. The polynomial identity reduces any bridge to any other bridge in its fibre modulo genuine quadrics. Its full-word ideal consequence is proved independently of the source spanning theorem.
 
@@ -27,14 +29,14 @@ The field-independent replacement identity and ideal equalities are stated over 
 
 The degree-(n) broom route `eriksson2004.4` was stopped on discovering PR #41 with the same result and a stronger count. No duplicate broom result is submitted here. The coordinating agent screened 267 algebraic/theoretical entries (242 not marked publication-solved) and all 52 existing PR bodies. The path problem was chosen for a short, complete refinement of a long-standing exact-minimality question.
 
-Searches used the 2004 author paper, the 2011 journal article and author preprint, and targeted later-literature queries for cubic minimality, indispensability, and minimal Markov bases of the two-state model without initial parameters. They did not locate the full classification stated here. This is a bounded literature search, not a certification of publication priority. The (n=3) indispensable moves and the sliding moves themselves are already in the literature.
+Searches used the 2004 author paper, the 2011 journal article and author preprint, and targeted later-literature queries for cubic minimality, indispensability, and minimal Markov bases of the two-state model without initial parameters. They did not locate the full classification stated here. This is a bounded literature search, not a certification of publication priority. Hara–Takemura also gives the indispensable three-vertex move and reports four cubics for the four-vertex case. Equation (3.3) and its time reversal supply the sliding moves for the general spanning result. [Hara–Takemura, Theorem 3.1 and Example 3.1](https://www.jstage.jst.go.jp/article/jjss/41/1/41_1_033/_pdf#page=8)
 
 ## Review and reproducibility
 
 - Independent agent source review checked the finite pair and bridge arguments and the full-word polynomial replacement. It requested the graph/ideal distinction above and a direct bridge from actual full-word exponent vectors to the compressed monomial model. That bridge was added in `WordFibres.lean`, independently re-reviewed, and extended to both orientations in `Reversal.lean`.
 - Source review corrected a brittle recursive rewrite in `Words.count_two_blocks`, marked `fibreEquiv` noncomputable, verified version-specific Mathlib API names, and synchronized all independent statement headers.
 - Exact Python enumeration includes original duplicate word variables; it is not limited to a quotient by equal columns.
-- No Lean or Palomar verifier was run. Standard expected axioms are listed as expectations, not an executed dependency report.
+- Pinned Lean and Mathlib built the complete project. The 33 targets use only `propext`, `Quot.sound`, and `Classical.choice`. The default Comparator accepted all targets under the Lean default kernel and NanoDa.
 
 All automation was under the maintainer's direction. No human line-by-line proof review or source-author endorsement is claimed.
 

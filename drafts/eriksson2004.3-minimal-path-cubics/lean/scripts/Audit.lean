@@ -1,6 +1,6 @@
 import PathCubics.Main
 
--- Prepared only; no axiom audit has been executed.
+-- Audit the canonical target proofs.
 #print axioms PathCubics.stepWord_counts
 #print axioms PathCubics.no_up_word_classification
 #print axioms PathCubics.atomColumn_is_word_counts

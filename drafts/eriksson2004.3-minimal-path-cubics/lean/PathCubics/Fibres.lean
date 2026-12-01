@@ -12,12 +12,13 @@ theorem degree_two_pair {L : ℕ} (u : Fin L →₀ ℕ) (hu : u.degree = 2) :
     ∃ i j : Fin L, i ≤ j ∧ u = Finsupp.single i 1 + Finsupp.single j 1 := by
   classical
   have hc : u.toMultiset.card = 2 := by
-    simpa [Finsupp.degree, Finsupp.sum] using hu
+    rw [Finsupp.card_toMultiset]
+    exact hu
   obtain ⟨i,j,hij⟩ := Multiset.card_eq_two.mp hc
   have he : u = Finsupp.single i 1 + Finsupp.single j 1 := by
     ext k
     have h := congrArg (Multiset.count k) hij
-    simpa [Finsupp.single_apply, eq_comm] using h
+    simpa [Multiset.count_cons, Multiset.count_singleton, Finsupp.single_apply, eq_comm, add_comm] using h.symm
   by_cases h : i ≤ j
   · exact ⟨i,j,h,he⟩
   · exact ⟨j,i,le_of_not_ge h, by simpa [add_comm] using he⟩
@@ -59,7 +60,7 @@ theorem fibre_normal_form {L s : ℕ} (u : Mono L) (hu : InFibre L s u) :
     (∃ p : Pair L (L+s), u = rightMono p) := by
   obtain ⟨hd,ht,hz⟩ := hu
   obtain ⟨i,j,hij,hsteps⟩ := degree_two_pair u.steps ht
-  have hw : weight L u.steps = i.val + j.val := by simp [hsteps]
+  have hw : weight L u.steps = i.val + j.val := by rw [hsteps, map_add, weight_single, weight_single, one_mul, one_mul]
   have hc : u.flat0 + u.flat1 = 1 := by
     unfold monoDegree at hd
     omega
@@ -117,7 +118,7 @@ noncomputable def fibreEquiv (L s : ℕ) : Vertex L s ≃ {u : Mono L // InFibre
       · exact ⟨.inr p, Subtype.ext hp.symm⟩
 
 theorem step_positive_iff {L : ℕ} (i j k : Fin L) :
-    0 < (Finsupp.single i (1 : ℕ) + Finsupp.single j 1) k ↔ k = i ∨ k = j := by
+    0 < (Finsupp.single i 1 + Finsupp.single j 1 : Fin L →₀ ℕ) k ↔ k = i ∨ k = j := by
   classical
   by_cases hi : k = i <;> by_cases hj : k = j <;>
     simp [Finsupp.single_apply,hi,hj,eq_comm]
@@ -130,7 +131,8 @@ theorem quadraticStep_iff {L s : ℕ} (u v : Vertex L s) :
     cases v with
     | inl q => simp [QuadraticStep,SharesVariable,asMono,leftMono,side]
     | inr q =>
-      simp only [QuadraticStep,SharesVariable,asMono,leftMono,rightMono,side]
+      simp only [QuadraticStep, SharesVariable, asMono, leftMono, rightMono, side,
+        Mono.flat0, Mono.flat1, Mono.steps]
       constructor
       · rintro (h | h | ⟨i,hi,hj⟩)
         · omega
@@ -145,7 +147,8 @@ theorem quadraticStep_iff {L s : ℕ} (u v : Vertex L s) :
     cases v with
     | inr q => simp [QuadraticStep,SharesVariable,asMono,rightMono,side]
     | inl q =>
-      simp only [QuadraticStep,SharesVariable,asMono,leftMono,rightMono,side]
+      simp only [QuadraticStep, SharesVariable, asMono, leftMono, rightMono, side,
+        Mono.flat0, Mono.flat1, Mono.steps]
       constructor
       · rintro (h | h | ⟨i,hi,hj⟩)
         · omega
@@ -171,7 +174,6 @@ theorem quadraticConnected_iff {L s : ℕ} (u v : Vertex L s) :
 constant word. This remains true when a component contains many monomials. -/
 theorem no_quadratic_crossing {L s : ℕ} (p : Pair L s) (q : Pair L (L+s)) :
     ¬ QuadraticConnected (.inl p) (.inr q) := by
-  rw [quadraticConnected_iff]
-  decide
+  simp [quadraticConnected_iff, side]
 
 end PathCubics

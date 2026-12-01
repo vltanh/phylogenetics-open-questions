@@ -86,6 +86,12 @@ theorem pairCount_eq_one (t : ℕ) : pairCount t = 1 ↔ t ≤ 1 := by
 
 theorem bridge_forced_iff (L s : ℕ) (hL : 2 ≤ L) (hs : s ≤ L - 2) :
     Fintype.card (Bridge L s) = 1 ↔ s ≤ 1 ∧ L - 2 - s ≤ 1 := by
-  rw [bridge_card L s hL hs, Nat.mul_eq_one_iff, pairCount_eq_one, pairCount_eq_one]
+  rw [bridge_card L s hL hs]
+  constructor
+  · intro h
+    exact ⟨(pairCount_eq_one _).1 (Nat.eq_one_of_mul_eq_one_right h),
+      (pairCount_eq_one _).1 (Nat.eq_one_of_mul_eq_one_left h)⟩
+  · rintro ⟨ha, hb⟩
+    rw [(pairCount_eq_one _).2 ha, (pairCount_eq_one _).2 hb]
 
 end PathCubics

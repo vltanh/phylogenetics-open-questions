@@ -16,10 +16,11 @@ def stepWord (L : ℕ) (i : Fin L) : List Bool :=
   List.replicate (L - i.val) true ++ List.replicate (i.val + 1) false
 
 /-- Counts an ordered transition in a word, without initial-state parameters. -/
-def countTransition (a b : Bool) : List Bool → ℕ
-  | [] => 0
-  | [_] => 0
-  | x :: y :: xs => (if x = a ∧ y = b then 1 else 0) + countTransition a b (y :: xs)
+def countTransition (a b : Bool) (w : List Bool) : ℕ :=
+  List.recOn w 0 fun x tail count =>
+    match tail with
+    | [] => 0
+    | y :: _ => (if x = a ∧ y = b then 1 else 0) + count
 
 /-- Monomials on the no-`false → true` face: two constant words and the
 `L` genuine words with one `true → false` transition. -/
@@ -45,15 +46,15 @@ The fourth coordinate follows from the common length and is not an assumption. -
 def InFibre (L s : ℕ) (u : Mono L) : Prop :=
   monoDegree u = 3 ∧ u.steps.degree = 2 ∧ zeroLoops u = L + s
 
-def leftMono {L s : ℕ} (p : Pair L s) : Mono L :=
+noncomputable def leftMono {L s : ℕ} (p : Pair L s) : Mono L :=
   ⟨1, 0, Finsupp.single p.1.1 1 + Finsupp.single p.1.2 1⟩
 
-def rightMono {L s : ℕ} (p : Pair L (L + s)) : Mono L :=
+noncomputable def rightMono {L s : ℕ} (p : Pair L (L + s)) : Mono L :=
   ⟨0, 1, Finsupp.single p.1.1 1 + Finsupp.single p.1.2 1⟩
 
 abbrev Vertex (L s : ℕ) := Pair L s ⊕ Pair L (L + s)
 
-def asMono {L s : ℕ} : Vertex L s → Mono L
+noncomputable def asMono {L s : ℕ} : Vertex L s → Mono L
   | .inl p => leftMono p
   | .inr p => rightMono p
 
@@ -96,6 +97,9 @@ abbrev CubicPart (L : ℕ) := (q : CubicIndex L) → Bridge L q.2.val
 /-- Whether a single indexed fibre has only one possible bridge. -/
 def ForcedIndex (L : ℕ) (q : CubicIndex L) : Prop :=
   pairCount q.2.val = 1 ∧ pairCount (L - 2 - q.2.val) = 1
+
+instance (L : ℕ) (q : CubicIndex L) : Decidable (ForcedIndex L q) :=
+  inferInstanceAs (Decidable (_ ∧ _))
 
 /-- Symbols for the flat words and the two oriented single-transition words. -/
 abbrev Atom (L : ℕ) := Fin 2 ⊕ (Fin 2 × Fin L)

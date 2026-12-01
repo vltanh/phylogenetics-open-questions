@@ -1,6 +1,6 @@
 # Prepared Palomar submission
 
-The package follows the repository's `fischer2025-perfect.3-fixing-taxon-extremum` layout. It is prepared for review and submission; no submission has been made.
+The package follows the repository's `fischer2025-perfect.3-fixing-taxon-extremum` layout and is prepared for review.
 
 ## Entry points
 
@@ -22,7 +22,7 @@ The Challenge imports only Mathlib and repeats the definitions independently. Ea
 
 Lean: `leanprover/lean4:v4.37.0-rc1`. Mathlib: `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The lockfile records transitive dependencies. Formalization metadata uses schema v0.4. Comparator permits only the expected standard axioms `propext`, `Quot.sound`, and `Classical.choice`, and enables NanoDa.
 
-The user's requested deliverable is an uncompiled, source-reviewed Lean draft. Accordingly **none** of the following has been run: Lean elaboration, kernel checking, axiom inspection, Comparator, NanoDa, or Palomar submission. A future submitter should run those gates in the pinned environment and resolve any elaboration issues before representing the submission as mechanically verified.
+The pinned Lake build and axiom audit passed all 33 targets. The default Comparator accepted the independent Solution under both the Lean default kernel and NanoDa.
 
 The full-kernel target has the explicit argument `hHT : HaraTakemuraSpanning K L`. The supplied metadata identifies the precise source theorem. The unconditional full-word presentation equality is a separate target. The complete minimal-binomial-basis interpretation uses a cited general fibre criterion outside the formal development; it is not hidden in the target definition or claimed as an unconditional formal result.
 
@@ -35,9 +35,9 @@ python lean/scripts/sync_challenge_defs.py --check
 
 To rebuild the PDF with an available TeX installation, run `pdflatex` twice in `docs/` and inspect the rendered pages. The repository includes only the `.tex` and final `.pdf`, not TeX build intermediates.
 
-## Branch and pending verifier commands
+## Reproduce formal verification
 
-Branch: `research/algebraic-path-cubics`. Project path: `eriksson2004.3-minimal-path-cubics/lean`. Run these commands from that project after reviewing the source draft:
+Run these commands from the `lean/` project.
 
 ```sh
 lake exe cache get
@@ -47,4 +47,4 @@ python3 scripts/sync_challenge_defs.py --check
 lake env lake comparator --config=palomar/PathCubics/comparator.json
 ```
 
-These commands have not been executed. The complete archive is `submission/palomar-submission.zip` relative to the question directory.
+The complete archive is `submission/palomar-submission.zip` relative to the question directory.

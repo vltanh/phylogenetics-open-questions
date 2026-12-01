@@ -2,11 +2,11 @@
 
 **Question:** [`eriksson2004.3`](../../questions.tsv), the exact cubic part of the homogeneous binary path ideal.
 
-**Status:** research manuscript, source-reviewed Lean proof draft, and prepared Palomar package. Lean has **not** been compiled or kernel checked.
+**Status:** the pinned Lean build and default Comparator passed all 33 targets. Comparator checked the independent statements with both the Lean default kernel and NanoDa.
 
 ## Result
 
-For a path on $n\ge3$ observed binary vertices, there are exactly $2n-4$ necessary cubic multidegrees. Each relevant cubic fibre has two quadratic components. Any one bridge between them can be selected, independently in every fibre. Combined with the published spanning theorem of Hara–Takemura (2011) and the standard toric fibre criterion, this gives exactly $2n-4$ cubics in every minimal binomial generating set, and classifies all possible cubic portions.
+For an endpoint-rooted path on $n\ge3$ observed binary vertices, there are exactly $2n-4$ necessary cubic multidegrees. Each relevant cubic fibre has two quadratic components. Any one bridge between them can be selected, independently in every fibre. Combined with the published spanning theorem of Hara–Takemura (2011) and the standard toric fibre criterion, this gives exactly $2n-4$ cubics in every minimal binomial generating set, and classifies all possible cubic portions.
 
 Put $L=n-1$ and $p(s)=\lfloor s/2\rfloor+1$. The number of cubic portions, up to sign and after normalizing nonzero coefficients, is
 
@@ -38,9 +38,9 @@ The polynomial replacement identity is proved in the draft for the ring on **all
 ## Files
 
 - [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- `lean/PathCubics/`: substantive definitions and proof drafts.
+- `lean/PathCubics/`: substantive definitions and proofs.
 - `lean/palomar/PathCubics/`: independent Challenge/Solution, Comparator configuration, and formalization metadata.
-- `lean/scripts/`: exact source synchronization and prepared axiom audit.
+- `lean/scripts/`: exact source synchronization and axiom audit.
 - `checks/verify.py` and `checks/results.json`: independent exact finite checks.
 - [Submission instructions](docs/SUBMISSION.md) and `submission-manifest.json`.
 
@@ -50,7 +50,7 @@ The exact Python check passed on **488,138 cubic monomials**: all monomials in t
 
 Source review checked theorem statements, mathematics, and relevant Mathlib APIs. Independent agents reviewed the pair, fibre, bridge, polynomial, full-word aggregation, and reversal arguments and requested corrections recorded in `docs/SCOPE.md`. Challenge definitions and target headers are synchronized exactly. Metadata is checked against the official v0.4 schema. The final PDF is rendered and visually inspected.
 
-**Not performed:** Lean elaboration, kernel verification, axiom audit execution, Comparator/NanoDa execution, Palomar submission, or external expert review. The expected standard logical basis is `propext`, `Quot.sound`, and `Classical.choice`; no executed audit is claimed. Only the Challenge has intentional `sorry` placeholders.
+The axiom audit checked all 33 targets and found only `propext`, `Quot.sound`, and `Classical.choice`. The independent Challenge contains the intentional proof placeholders.
 
 Run the non-Lean checks from this directory:
 
@@ -59,7 +59,7 @@ python checks/verify.py
 python lean/scripts/sync_challenge_defs.py --check
 ```
 
-Lean is pinned to `leanprover/lean4:v4.37.0-rc1`; Mathlib is pinned to commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` in `lake-manifest.json`. No Lean compilation is needed to reproduce the checks above.
+Lean is pinned to `leanprover/lean4:v4.37.0-rc1`; Mathlib is pinned to commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` in `lake-manifest.json`. The Python scripts above run independently. The submission instructions give the pinned Lake, axiom audit, and Comparator commands.
 
 ## Selection and pivot
 
@@ -83,4 +83,4 @@ python3 checks/make_submission.py
 sha256sum -c submission/SHA256SUMS
 ```
 
-The archive is prepared for review; no external submission has been made.
+The archive is prepared for review.

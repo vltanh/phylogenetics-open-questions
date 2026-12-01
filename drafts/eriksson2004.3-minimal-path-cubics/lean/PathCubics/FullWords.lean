@@ -8,7 +8,9 @@ namespace PathCubics
   change AddMonoidAlgebra.mapDomain (wordColumnMap L)
       (AddMonoidAlgebra.single (Finsupp.single w 1) (1 : K)) = _
   rw [AddMonoidAlgebra.mapDomain_single]
-  simp only [wordColumnMap,Finsupp.liftAddHom_apply_single,one_nsmul]
+  simp only [wordColumnMap,Finsupp.liftAddHom_apply_single]
+  change AddMonoidAlgebra.single ((1 : ℕ) • wordColumn w) (1 : K) = _
+  rw [one_nsmul]
 
 @[simp] theorem parameterMap_C (K : Type*) [CommRing K] (L : ℕ) (r : K) :
     parameterMap K L (MvPolynomial.C r) = AddMonoidAlgebra.single 0 r := by

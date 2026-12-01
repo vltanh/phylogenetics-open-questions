@@ -12,7 +12,7 @@ theorem count_replicate (a b x : Bool) (r : ℕ) :
     | zero => simp [List.replicate_succ,countTransition]
     | succ r =>
       simp only [List.replicate_succ,countTransition] at ih ⊢
-      split_ifs <;> omega
+      split_ifs at ih ⊢ <;> omega
 
 theorem count_two_blocks (a b x y : Bool) (r s : ℕ) :
     countTransition a b (List.replicate (r+1) x ++ List.replicate (s+1) y) =

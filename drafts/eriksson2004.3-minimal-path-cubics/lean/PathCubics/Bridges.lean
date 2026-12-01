@@ -14,8 +14,10 @@ theorem connects_iff_nonempty (L s : ℕ) (hL : 2 ≤ L) (hs : s ≤ L-2)
     let q := (highEquiv L s hL hs).symm ⟨0,by simp [pairCount]⟩
     have hc := h (.inl p) (.inr q)
     have hq : QuadraticConnected (.inl p) (.inr q) := by
-      simpa only [BridgeStep, Finset.not_mem_empty, false_and, exists_false, or_false]
-        using hc
+      have hstep : @BridgeStep L s ∅ ≤ @QuadraticStep L s := by
+        intro u v huv
+        simpa [BridgeStep] using huv
+      exact Relation.ReflTransGen.mono hstep _ _ hc
     exact no_quadratic_crossing p q hq
   · rintro ⟨b,hb⟩ u v
     have low (p q : Pair L s) :

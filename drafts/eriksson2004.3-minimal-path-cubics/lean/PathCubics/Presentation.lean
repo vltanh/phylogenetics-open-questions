@@ -23,7 +23,8 @@ theorem atomColumn_is_word_counts (L : ℕ) (v : Atom L) :
     columnMap L (Finsupp.single v 1) = atomColumn L v := by
   classical
   ext r
-  simp [columnMap,Finsupp.single_apply]
+  change (∑ i : Atom L, Finsupp.single v (1 : ℕ) i * atomColumn L i r) = atomColumn L v r
+  simp only [Finsupp.single_apply, ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq]
 
 @[simp] theorem parameterMap_X (K : Type*) [CommRing K] (L : ℕ) (v : Atom L) :
     parameterMap K L (MvPolynomial.X v) =
@@ -127,6 +128,7 @@ theorem presented_ideal_le_kernel (K : Type*) [CommRing K] (L : ℕ) :
     PresentedIdeal K L ≤ RingHom.ker (parameterMap K L) := by
   apply Ideal.span_le.mpr
   intro f hf
+  change f ∈ RingHom.ker (parameterMap K L)
   rw [RingHom.mem_ker]
   rcases hf with hf | ⟨q,b,rfl⟩
   · exact hf.1
