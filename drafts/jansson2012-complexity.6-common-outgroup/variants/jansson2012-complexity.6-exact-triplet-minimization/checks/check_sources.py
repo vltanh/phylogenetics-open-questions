@@ -22,4 +22,4 @@ mathlib = next(p for p in manifest['packages'] if p['name'] == 'mathlib')
 assert mathlib['rev'] == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
 print(json.dumps({'source_modules_checked': checked,
                   'proof_holes_outside_challenge': 0,
-                  'formal_status': 'source-reviewed, uncompiled'}, indent=2))
+                  'formal_status': 'Static checks passed; pinned build and kernel evidence recorded in checks/build-repair-verification.json'}, indent=2))

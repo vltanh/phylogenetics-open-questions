@@ -178,7 +178,7 @@ def main():
          'rational_family_cases':cases,'graft_graph_cases':grafts,
          'symbolic_inverse_identities':7,'pair_coefficients':[str(x) for x in K],
          'fourth_cycle':str(fourth(lawC)),'fourth_triangle':str(fourth(lawT)),
-         'full_law_total_variation':str(tv),'lean_compilation':'not run'}
+         'full_law_total_variation':str(tv),'lean_compilation':'Not executed by this mathematical checker; current build and kernel evidence is recorded in build-repair-verification.json.'}
     print(json.dumps(out,indent=2))
     (Path(__file__).parent/'results.json').write_text(json.dumps(out,indent=2)+'\n')
 if __name__=='__main__':main()

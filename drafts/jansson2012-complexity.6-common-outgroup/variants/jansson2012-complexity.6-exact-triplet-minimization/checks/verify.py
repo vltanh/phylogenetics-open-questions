@@ -136,7 +136,7 @@ def main():
         'triplet_input_instances': instances,
         'max_taxa_in_exhaustive_tree_comparison': 6,
         'bryant_example': example,
-        'lean': 'Source-reviewed draft; compilation, kernel replay and Comparator not run.'
+        'lean': 'Not executed by this mathematical checker; current pinned build and kernels are recorded in build-repair-verification.json.'
     }
     (Path(__file__).parent / 'results.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(receipt, indent=2))

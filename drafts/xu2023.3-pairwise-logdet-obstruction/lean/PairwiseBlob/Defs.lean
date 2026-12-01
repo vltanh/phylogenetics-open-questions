@@ -115,9 +115,9 @@ def hasUniqueMinimum (v : Fin 3 → ℝ) : Prop :=
   ∃ i, ∀ j, j ≠ i → v i < v j
 
 /-- The joint 4-by-4 JC pair matrix for a uniform root. -/
-def jcPair (z : ℝ) (i j : Fin 4) : ℝ := if i = j then (1+3*z)/16 else (1-z)/16
+noncomputable def jcPair (z : ℝ) (i j : Fin 4) : ℝ := if i = j then (1+3*z)/16 else (1-z)/16
 
-def logDet (z : ℝ) : ℝ := -(3/4 : ℝ) * Real.log z
+noncomputable def logDet (z : ℝ) : ℝ := -(3/4 : ℝ) * Real.log z
 
 def cycleFourth (x y z w γ a b c d : ℝ) : ℝ :=
   a*b*c*d*(γ*y*z+(1-γ)*x*w)
@@ -164,10 +164,10 @@ def collisionRegion : Set Parameters := {θ | admissible θ ∧
   (θ 7)^2*(fC θ)^2*(2*fProd θ-θ 0) < fProd θ ∧
   4*(θ 8)^2*(2*fProd θ-θ 0) < fProd θ}
 
-def witness : Parameters := ![1/196,4/5,4/5,175/197,1/2,1/20,1/2,1/2,5/56]
+noncomputable def witness : Parameters := ![1/196,4/5,4/5,175/197,1/2,1/20,1/2,1/2,5/56]
 
-def shapeU (k F : ℝ) : ℝ := Real.sqrt (F/k)
-def shapeQ (k F : ℝ) : ℝ := Real.sqrt (k/(2*F-k))
+noncomputable def shapeU (k F : ℝ) : ℝ := Real.sqrt (F/k)
+noncomputable def shapeQ (k F : ℝ) : ℝ := Real.sqrt (k/(2*F-k))
 
 /-- Common decorations, including arbitrary pendant-tree attachments. -/
 def graftKernel {α : Type*} [DecidableEq α] (block : α → Fin 4)

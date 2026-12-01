@@ -9,10 +9,15 @@ theorem block_card (e m b : ℕ) :
   | zero => by_cases h : b = 0 <;> simp [BlockHistory, blockWays, h]
   | succ m ih =>
       cases b with
-      | zero => simp [BlockHistory, blockWays]
+      | zero =>
+          have eq : BlockHistory e (m+1) 0 ≃ Empty := Equiv.refl _
+          rw [Fintype.card_congr eq]
+          simp [blockWays]
       | succ b =>
-          simp [BlockHistory, blockWays, Fintype.card_sum, Fintype.card_prod,
-            ih, Nat.mul_comm]
+          have eq : BlockHistory e (m+1) (b+1) ≃
+              ((BlockHistory e m (b+1) × Fin (2*m+b+1)) ⊕ (BlockHistory e m b × Fin (e-b))) := Equiv.refl _
+          rw [Fintype.card_congr eq]
+          simp [blockWays, Fintype.card_sum, Fintype.card_prod, ih, Nat.mul_comm]
 
 theorem a_above (m b : ℕ) (h : m < b) : a m b = 0 := by
   induction m generalizing b with
@@ -37,9 +42,14 @@ theorem block_closed (e m b : ℕ) :
 theorem good_card (e : ℕ) (ms : List ℕ) :
     Fintype.card (GoodHistory e ms) = goodWays e ms := by
   induction ms generalizing e with
-  | nil => simp [GoodHistory, goodWays]
+  | nil =>
+      have eq : GoodHistory e [] ≃ Unit := Equiv.refl _
+      rw [Fintype.card_congr eq]
+      simp [goodWays]
   | cons m ms ih =>
-      simp [GoodHistory, goodWays, Fintype.card_sigma, Fintype.card_prod, block_card, ih]
+      have eq : GoodHistory e (m::ms) ≃ (Σ b : Fin (m+1), BlockHistory e m b.val × GoodHistory (e-b.val) ms) := Equiv.refl _
+      rw [Fintype.card_congr eq]
+      simp [goodWays, Fintype.card_sigma, Fintype.card_prod, block_card, ih]
 
 theorem falling_join (e b c : ℕ) :
     e.descFactorial b * (e - b).descFactorial c = e.descFactorial (b + c) := by
@@ -47,12 +57,24 @@ theorem falling_join (e b c : ℕ) :
     (Nat.descFactorial_mul_descFactorial (n := e) (k := b) (m := b + c)
       (Nat.le_add_right b c))
 
+
+/-- Reindex the recursive occupancy type through its literal product
+without relying on definitional equality of Fintype instance proofs. -/
+private theorem sum_occupancies_cons {A : Type*} [AddCommMonoid A] (m : Nat) (ms : List Nat)
+    (f : Occupancies (m::ms) → A) :
+    (∑ bs : Occupancies (m::ms),f bs)=∑ b : Fin (m+1),∑ bs : Occupancies ms,f (b,bs) := by
+  let eq : Occupancies (m::ms) ≃ (Fin (m+1) × Occupancies ms) := Equiv.refl _
+  calc
+    _ = ∑ bs : Fin (m+1) × Occupancies ms,f bs := Fintype.sum_equiv eq _ _ (fun _ => rfl)
+    _ = _ := Fintype.sum_prod_type _
+
 theorem count_formula (e : ℕ) (ms : List ℕ) : goodWays e ms = closedCount e ms := by
   induction ms generalizing e with
-  | nil => simp [goodWays, closedCount, Occupancies, used, occupancyWeight]
+  | nil =>
+      letI : Unique (Occupancies []) := inferInstanceAs (Unique Unit)
+      simp [goodWays,closedCount,used,occupancyWeight]
   | cons m ms ih =>
-      simp only [goodWays, block_closed, ih, closedCount, Occupancies,
-        Fintype.sum_prod_type, used, occupancyWeight]
+      simp only [goodWays, block_closed, ih, closedCount, sum_occupancies_cons, used, occupancyWeight]
       apply Finset.sum_congr rfl
       intro b hb
       rw [Finset.mul_sum]
@@ -77,7 +99,9 @@ theorem excessive_occupancy_zero (e : ℕ) (ms : List ℕ) (bs : Occupancies ms)
   simp [Nat.descFactorial_eq_zero_iff_lt.mpr h]
 
 theorem full_card (e n : ℕ) : Fintype.card (FullHistory e n) = totalWays e n := by
-  simp [FullHistory, totalWays, Fintype.card_pi]
+  have eq : FullHistory e n ≃ ((s : Fin n) → Fin (e+2*s.val)) := Equiv.refl _
+  rw [Fintype.card_congr eq,Fintype.card_pi]
+  simp [totalWays]
 
 theorem total_positive (e n : ℕ) (he : 0 < e) : 0 < totalWays e n := by
   unfold totalWays
@@ -91,7 +115,7 @@ theorem coefficient_convolution (m : ℕ) (ms : List ℕ) (b : ℕ) :
     coefficient (m :: ms) b =
       ∑ j : Fin (m + 1), if j.val ≤ b then a m j.val * coefficient ms (b - j.val) else 0 := by
   classical
-  simp only [coefficient, Occupancies, Fintype.sum_prod_type, used, occupancyWeight]
+  simp only [coefficient, sum_occupancies_cons, used, occupancyWeight]
   apply Finset.sum_congr rfl
   intro j hj
   by_cases h : j.val ≤ b
@@ -99,7 +123,7 @@ theorem coefficient_convolution (m : ℕ) (ms : List ℕ) (b : ℕ) :
     apply Finset.sum_congr rfl
     intro bs hbs
     have heq : j.val + used ms bs = b ↔ used ms bs = b - j.val := by omega
-    by_cases he : used ms bs = b - j.val <;> simp [heq, he]
+    by_cases he : used ms bs = b - j.val <;> simp [heq, he,Nat.add_sub_of_le h]
   · simp only [if_neg h]
     apply Finset.sum_eq_zero
     intro bs hbs
@@ -138,7 +162,7 @@ theorem remove_zero_colors (e : ℕ) (ms : List ℕ) :
   | cons m ms ih =>
       by_cases hm : m = 0
       · subst m
-        simpa only [removeZeros, if_pos rfl, zero_color] using ih e
+        simpa only [removeZeros, ite_true, zero_color] using ih e
       · simp only [removeZeros, if_neg hm, goodWays]
         apply Finset.sum_congr rfl
         intro b hb
@@ -155,7 +179,7 @@ theorem singleton_petals (e r : ℕ) : goodWays e (List.replicate r 1) = e.descF
       rw [List.replicate_succ, one_color_step, ih]
       cases e with
       | zero => simp [Nat.zero_descFactorial_succ]
-      | succ e => simp [Nat.succ_descFactorial_succ]
+      | succ e => simpa only [Nat.add_sub_cancel] using (Nat.succ_descFactorial_succ e r).symm
 
 theorem positive_weight_uses_slots (ms : List ℕ) (bs : Occupancies ms)
     (hp : ∀ m ∈ ms, 0 < m) (hw : 0 < occupancyWeight ms bs) :
@@ -166,7 +190,13 @@ theorem positive_weight_uses_slots (ms : List ℕ) (bs : Occupancies ms)
       rcases bs with ⟨b, bs⟩
       have hm : 0 < m := hp m (by simp)
       have hparts : 0 < a m b.val ∧ 0 < occupancyWeight ms bs := by
-        exact Nat.mul_pos_iff.mp hw
+        constructor
+        · apply Nat.pos_of_ne_zero
+          intro ha
+          simpa [occupancyWeight,ha] using hw
+        · apply Nat.pos_of_ne_zero
+          intro hb
+          simpa [occupancyWeight,hb] using hw
       have hb : 0 < b.val := by
         by_contra h
         have hb0 : b.val = 0 := by omega
@@ -197,7 +227,7 @@ theorem a_one_positive (m : ℕ) (hm : 0 < m) : 0 < a m 1 := by
       | zero => norm_num [a]
       | succ m ih =>
           change 0 < (2 * (m + 1) + 0 + 1) * a (m + 1) 1 + a (m + 1) 0
-          exact Nat.add_pos_left (Nat.mul_pos (by omega) ih) _
+          exact Nat.add_pos_left (Nat.mul_pos (by omega) (ih (by omega))) _
 
 theorem good_positive (e : ℕ) (ms : List ℕ)
     (hp : ∀ m ∈ ms, 0 < m) (h : ms.length ≤ e) : 0 < goodWays e ms := by
@@ -213,7 +243,10 @@ theorem good_positive (e : ℕ) (ms : List ℕ)
         exact Nat.mul_pos he (a_one_positive m hm)
       let j : Fin (m + 1) := ⟨1, by omega⟩
       have ht : 0 < blockWays e m j.val * goodWays (e - j.val) ms := Nat.mul_pos hb hg
-      exact lt_of_lt_of_le ht (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j))
+      apply lt_of_lt_of_le ht
+      change blockWays e m j.val*goodWays (e-j.val) ms ≤
+        ∑ b : Fin (m+1),blockWays e m b.val*goodWays (e-b.val) ms
+      exact Finset.single_le_sum (f := fun b : Fin (m+1) => blockWays e m b.val*goodWays (e-b.val) ms) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
 
 theorem capacity_iff (e : ℕ) (ms : List ℕ)
     (hp : ∀ m ∈ ms, 0 < m) : 0 < goodWays e ms ↔ ms.length ≤ e := by

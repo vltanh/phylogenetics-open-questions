@@ -19,7 +19,9 @@ theorem cycle_graph_certificate :
     connectedByCuts (switchedEdges cycleEdges 5) ∧
     (switchedEdges cycleEdges 7).card = 8 ∧
     (switchedEdges cycleEdges 5).card = 8 := by
-  decide
+  unfold binaryDAG connectedByCuts nontrivialBridgeSide
+  repeat' apply And.intro
+  all_goals decide +kernel
 
 /-- Theorem 2.1(b): the AD-side is separated by the bridge H--W. -/
 theorem triangle_graph_certificate :
@@ -32,7 +34,9 @@ theorem triangle_graph_certificate :
     connectedByCuts (switchedEdges triangleEdges 4) ∧
     (switchedEdges triangleEdges 5).card = 8 ∧
     (switchedEdges triangleEdges 4).card = 8 := by
-  decide
+  unfold binaryDAG connectedByCuts nontrivialBridgeSide
+  repeat' apply And.intro
+  all_goals decide +kernel
 
 /-- Theorem 2.2: each literal path is a simple path between the indicated taxa
 in the appropriate displayed switching. -/
@@ -41,7 +45,8 @@ theorem literal_path_certificates :
     goodPairPaths cycleEdges 5 cyclePathsR cycleVerticesR ∧
     goodPairPaths triangleEdges 5 trianglePathsL triangleVerticesL ∧
     goodPairPaths triangleEdges 4 trianglePathsR triangleVerticesR := by
-  decide
+  unfold goodPairPaths
+  decide +kernel
 
 /-- Theorem 2.3(a): all six cycle correlations are computed from literal paths. -/
 theorem cycle_paths_evaluate (r₁ r₂ x z w γ a b c d : ℝ) :
@@ -66,7 +71,8 @@ theorem literal_root_path_certificates :
     goodRootPaths cycleEdges 5 cycleRootPathsR cycleRootVerticesR ∧
     goodRootPaths triangleEdges 5 triangleRootPathsL triangleRootVerticesL ∧
     goodRootPaths triangleEdges 4 triangleRootPathsR triangleRootVerticesR := by
-  decide
+  unfold goodRootPaths
+  decide +kernel
 
 /-- Theorem 2.4(a): the fourth cycle coefficient is evaluated on literal paths. -/
 theorem cycle_parity_evaluate (r₁ r₂ x z w γ a b c d : ℝ) :

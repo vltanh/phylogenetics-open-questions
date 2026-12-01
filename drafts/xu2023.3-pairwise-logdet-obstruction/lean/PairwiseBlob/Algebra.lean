@@ -127,13 +127,19 @@ theorem positive_cycle_unique_minimum (x y z w γ a b c d : ℝ)
   rcases cycle_product_gaps x y z w γ a b c d with ⟨h0,h1⟩
   have hxs : 0 < 1-x^2 := by nlinarith
   have hys : 0 < 1-y^2 := by nlinarith
+  have hx0 := hx.1
+  have hy0 := hy.1
+  have hγ0 := hγ.1
+  have hγ1 : 0 < 1-γ := by linarith [hγ.2]
   have hp0 : 0 < a*b*c*d*(1-γ)*x*w*(1-y^2) := by positivity
   have hp1 : 0 < a*b*c*d*γ*y*z*(1-x^2) := by positivity
   refine ⟨2,?_⟩
   intro j hj
   fin_cases j
-  · linarith
-  · linarith
+  · change products (cycleKernel x y z w γ a b c d) 2 < products (cycleKernel x y z w γ a b c d) 0
+    linarith
+  · change products (cycleKernel x y z w γ a b c d) 2 < products (cycleKernel x y z w γ a b c d) 1
+    linarith
   · exact (hj rfl).elim
 
 /-- Theorem 4.2: the nonanomalous triangle has tied minimum products. -/
@@ -153,12 +159,12 @@ theorem triangle_no_unique_minimum (k f g a b c d : ℝ)
     nlinarith [hh]
   rintro ⟨i,hi⟩
   fin_cases i
-  · have hh := hi 1 (by decide)
-    linarith
-  · have hh := hi 0 (by decide)
-    linarith
-  · have hh := hi 0 (by decide)
-    linarith
+  · have hh : products (triangleReduced k f g a b c d) 0 < products (triangleReduced k f g a b c d) 1 := by simpa using hi 1 (by decide)
+    exact (ne_of_lt hh) h01
+  · have hh : products (triangleReduced k f g a b c d) 1 < products (triangleReduced k f g a b c d) 0 := by simpa using hi 0 (by decide)
+    exact (ne_of_lt hh) h01.symm
+  · have hh : products (triangleReduced k f g a b c d) 2 < products (triangleReduced k f g a b c d) 0 := by simpa using hi 0 (by decide)
+    exact not_lt_of_ge h02 hh
 
 /-- Theorem 4.3(a): unique-minimum detection is invariant under any relabelling. -/
 theorem unique_minimum_permutation (v : Fin 3 → ℝ) (σ : Equiv.Perm (Fin 3)) :

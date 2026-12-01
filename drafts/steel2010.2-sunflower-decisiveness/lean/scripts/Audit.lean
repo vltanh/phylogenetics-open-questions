@@ -1,8 +1,9 @@
-import all Sunflower.Defs
-import all Sunflower.Main
-import all Sunflower.Solution
+import Lean.Elab.Command
+import Sunflower.Defs
+import Sunflower.Main
+import Sunflower.Solution
 
--- Run only after compiling. No output from this audit is claimed in this draft.
+-- Enforcing target and complete-library audit after the pinned build.
 #print axioms Sunflower.block_card
 #print axioms Sunflower.a_above
 #print axioms Sunflower.block_closed
@@ -53,3 +54,18 @@ import all Sunflower.Solution
 #print axioms SunflowerChallenge.merge_singles
 #print axioms SunflowerChallenge.overlap_prevents_uniqueness
 #print axioms SunflowerChallenge.observation_monotonicity
+
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext,``Classical.choice,``Quot.sound]
+  let modules : List Name := [`Sunflower.Defs,`Sunflower.Main,`Sunflower.Solution]
+  let mut checked : Nat := 0
+  for (m,d) in env.header.moduleNames.zip env.header.moduleData do
+    if modules.contains m then
+      for c in d.constNames do
+        let axioms ← Lean.collectAxioms c
+        unless axioms.all allowed.contains do throwError "{c} depends on {axioms}"
+        checked := checked+1
+  unless checked>0 do throwError "No library declarations audited"
+  logInfo m!"Audited {checked} public/private Sunflower declarations."

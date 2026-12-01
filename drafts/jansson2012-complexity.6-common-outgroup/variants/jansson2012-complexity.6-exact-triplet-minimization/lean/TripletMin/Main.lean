@@ -70,7 +70,7 @@ theorem stepCosts_eq_algebraicCosts {α : Type*} [DecidableEq α] {c r : ℕ}
 
 theorem subset_weight_sum {α : Type*} [DecidableEq α] (U : Finset α) :
     (∑ S ∈ U.powerset, (2 : ℝ) ^ S.card) = (3 : ℝ) ^ U.card := by
-  simpa using (Finset.sum_pow_mul_eq_add_pow (2 : ℝ) 1 U)
+  simpa only [one_pow,mul_one,show (2 : ℝ)+1=3 by norm_num] using (Finset.sum_pow_mul_eq_add_pow (2 : ℝ) 1 U)
 
 theorem finite_work_bound {α : Type*} [DecidableEq α]
     (U : Finset α) (c : Finset α → ℕ)
@@ -169,7 +169,7 @@ theorem unordered_partition_padding {c : ℕ} (Q : Finset (Finset (Fin c)))
     apply Subtype.ext
     by_contra hBC
     apply (Finset.disjoint_left.mp (hdisj B.2 C.2 hBC)) (hrep B)
-    simpa only [heq] using hrep C
+    simpa only [heq,id_eq] using hrep C
   let p : PartitionIE.Plan c c := fun i =>
     if h : ∃ B : Q, rep B = i then (Classical.choose h).1 else ∅
   have hplaced (B : Q) : p (rep B) = B.1 := by
@@ -185,7 +185,8 @@ theorem unordered_partition_padding {c : ℕ} (Q : Finset (Finset (Fin c)))
       dsimp only [p]
       rw [dif_pos hex]
     · left
-      simp [p, hex]
+      dsimp only [p]
+      exact dif_neg hex
   have hmembership (i x : Fin c) (hx : x ∈ p i) :
       ∃ B : Q, x ∈ B.1 ∧ rep B = i := by
     rcases hcases i with hempty | ⟨B, hB, hr⟩
@@ -200,7 +201,8 @@ theorem unordered_partition_padding {c : ℕ} (Q : Finset (Finset (Fin c)))
     obtain ⟨B, hBQ, hxB⟩ := Finset.mem_biUnion.mp hx
     let b : Q := ⟨B, hBQ⟩
     refine ⟨rep b, ?_, ?_⟩
-    · rw [hplaced b]
+    · change x∈p (rep b)
+      rw [hplaced b]
       exact hxB
     · intro i hxi
       obtain ⟨d, hxd, hdi⟩ := hmembership i x hxi
@@ -320,7 +322,7 @@ theorem joinScore_eq_sum_planBlocks {α : Type*} [DecidableEq α] {c r : ℕ}
     intro i hi j _hj hij
     obtain ⟨x, hx⟩ := (Finset.mem_filter.mp hi).2
     obtain ⟨k, _hk, hu⟩ := (exactPartition_iff_unique_slot p).mp hp x
-    exact (hu i hx).trans (hu j (hij ▸ hx)).symm
+    exact (hu i hx).trans (hu j (show x∈p j from by rw [← hij]; exact hx)).symm
   have hsum : (∑ i : Fin r, childCost S blocks opt (p i)) =
       ∑ i ∈ active, childCost S blocks opt (p i) := by
     symm

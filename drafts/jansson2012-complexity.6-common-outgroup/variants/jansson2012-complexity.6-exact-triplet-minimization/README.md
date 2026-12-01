@@ -1,5 +1,8 @@
 # Minimum-triplet supertrees in O*(3^n) time
 
+**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 22 original targets pass; con-ron, NanoDa and Lean accept the solution. The enforcing whole-library audit checks 150 public/private declarations using only the standard three axioms. See [current audit and source fidelity](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
+
+
 Question **`jansson2012-complexity.6`** asks about inferring a rooted tree that
 displays the input triplets while introducing as few additional triplets as
 possible. This directory improves the recorded exact algorithm from **O*(4^n)
@@ -12,11 +15,7 @@ the published Aho-component recurrence. It does not claim a new general
 inclusion–exclusion technique. See the [paper](docs/paper.pdf), its
 [LaTeX source](docs/paper.tex), and the [statement map](docs/theorem-map.md).
 
-**Proof status:** the Lean draft has been reviewed at source level and contains
-no proof holes outside the independent Challenge. Lean compilation,
-elaboration, kernel replay, axiom auditing, Comparator, and NanoDa have **not**
-been run. The executable checks below are independent mathematical checks,
-not a substitute for those steps. No external submission has been made.
+**Proof status:** the pinned build, all 22 original targets and 150-declaration enforcing complete-library audit pass. Con-ron, NanoDa and Lean accept the solution. No proof holes occur outside the independent Challenge. Executable checks corroborate the mathematical model; the tree/component interface and algorithmic boundaries below remain explicit. No external submission or human specialist review is claimed.
 
 ## Result and scope
 
@@ -93,7 +92,7 @@ Mathlib and independently repeats the substantive definitions. Its deliberate
 `sorry` placeholders are not imported by the Solution.
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`; the manifest records Mathlib
-commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. When compilation is desired:
+commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Reproduce the pinned compilation with:
 
 ```sh
 cd lean
@@ -104,8 +103,8 @@ python3 scripts/prepare_palomar.py --check
 lake env lake comparator --config=palomar/TripletMin/comparator.json
 ```
 
-These commands are provided for the next verification stage; they were not
-run in preparing this draft. Comparator permits only the standard axioms
+These commands were executed in the compilation repair. The saved configuration
+checks/integration-evidence/comparator-both.json also runs con-ron. Comparator permits only the standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
 
 Rebuild the paper with `latexmk -pdf paper.tex` in `docs/`. Rebuild the

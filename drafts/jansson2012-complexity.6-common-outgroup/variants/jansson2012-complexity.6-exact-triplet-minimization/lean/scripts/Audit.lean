@@ -1,11 +1,9 @@
-module
-
-public meta import Lean.Elab.Command
-import all PartitionIE.Defs
-import all PartitionIE.Core
-import all TripletMin.Defs
-import all TripletMin.Main
-import all TripletMin.Solution
+import Lean.Elab.Command
+import PartitionIE.Defs
+import PartitionIE.Core
+import TripletMin.Defs
+import TripletMin.Main
+import TripletMin.Solution
 
 /-!
 Future axiom-dependency audit. Not executed during preparation of this draft.
