@@ -1,11 +1,9 @@
 # Palomar validation handoff
 
-Status: prepared package; not submitted, accepted, kernel-verified, or reviewed
-by Palomar. Lean source review and exact finite computations have been performed;
-compilation was not requested and has not run.
+The pinned full build, all 31 original target axiom audits and both Lean and NanoDa Comparator kernels pass. The complete audit in `lean/scripts/FullAudit.lean` covers 512 library and independent Solution declarations, finding only `propext`, `Quot.sound` and `Classical.choice`. The package is prepared; no external submission or acceptance is claimed.
 
 - Question: `spin.2` — **Claimed theoretical resolution**, for arbitrary finite taxon counts under the stated iid linear-symmetry model.
-- Project directory: `spin.2-sparse-orbit-inference/lean`.
+- Project directory: `drafts/spin.2-sparse-orbit-inference/lean`.
 - Challenge: `palomar/SparseSPIn/Challenge.lean`.
 - Solution: `palomar/SparseSPIn/Solution.lean`.
 - Comparator: `palomar/SparseSPIn/comparator.json` (31 targets).
@@ -23,26 +21,21 @@ python checks/sync_targets.py --check
 python checks/build_submission.py --check
 ```
 
-## Validation still to run
+## Executed formal validation
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
 lake env lake comparator --config=palomar/SparseSPIn/comparator.json
 ```
 
-The last command requires the Comparator runner and its sandbox dependencies.
-The configuration requests NanoDa and permits only Lean's usual standard
-axioms. The prepared axiom command has not been executed. Metadata lists the
-intended permitted standard axioms rather than an experimentally observed
-transitive dependency inventory.
+Both Comparator kernels accepted all 31 original targets. The complete audit checks all imported library and independent Solution declarations and permits only the three standard dependencies.
 
-Only Challenge contains intentional theorem holes. Solution independently
-copies the definitions and statement signatures, then proves them from the
-implementation library. `sync_targets.py --check` verifies these copies exactly;
-it is not a substitute for elaboration or kernel verification.
+Challenge and Solution import only Mathlib and copy the same complete source context. Solution replays all source proofs; Challenge removes only the 31 configured target proofs and retains the 35 supporting proofs. `sync_targets.py --check` verifies deterministic source correspondence without itself invoking Lean. The build, actual dependency audits and independent kernel checks were executed separately.
+
 
 `submission.zip` contains package files at their relative paths, so extracting
 it into a directory makes `lean/` the project root. `MANIFEST.sha256` hashes all

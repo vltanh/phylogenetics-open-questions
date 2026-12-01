@@ -39,23 +39,30 @@ TARGETS = {
  "universal_finite_consistency": ("p hp hp0 J R hfree j htrue hfirst δ hδ", "Theorem 12: universal finite-alphabet consistency"),
 }
 def generated():
- body = ""
- for filename in ["Defs.lean", "SelectorDefs.lean"]:
-  defs = (ROOT / "lean/SparseSPIn" / filename).read_text()
-  body += defs.split("namespace SparseSPIn\n", 1)[1].rsplit("end SparseSPIn", 1)[0]
- main = "\n".join((ROOT / "lean/SparseSPIn" / filename).read_text() for filename in
-                   ["Main.lean", "Moments.lean", "Amplification.lean", "Selector.lean", "Consistency.lean"])
- prefix = "\nnoncomputable section\nopen scoped BigOperators Classical\n\nnamespace SparseSPInChallenge\n"
- challenge = "import Mathlib\n" + prefix + body
- solution = "import SparseSPIn.Consistency\n" + prefix + body
- for name, (args, _) in TARGETS.items():
-  match = re.search(r"^theorem " + name + r"\b.*? := by", main, re.M | re.S)
+ # Replay the same complete proofs against the independent literal definitions.
+ # Recursive copied definitions are not assumed equal through wrapper elaboration.
+ solution = "import Mathlib\n\n"
+ for filename in ["Defs.lean", "SelectorDefs.lean", "Main.lean", "Moments.lean",
+                  "Amplification.lean", "Selector.lean", "Consistency.lean"]:
+  part = (ROOT / "lean/SparseSPIn" / filename).read_text()
+  part = re.sub(r"(?m)^import [^\n]*\n", "", part)
+  part = part.replace("namespace SparseSPIn\n", "namespace SparseSPInChallenge\n")
+  part = part.replace("end SparseSPIn\n", "end SparseSPInChallenge\n")
+  part = part.replace("SparseSPIn.", "SparseSPInChallenge.")
+  solution += part.strip() + "\nend\n\n" # close each module's noncomputable section
+
+ # Preserve module/section binder scopes in the independent Challenge as well.
+ challenge = solution
+ for name in TARGETS:
+  match = re.search(r"^theorem " + re.escape(name) + r"\b.*? := by", challenge, re.M | re.S)
   assert match, name
-  header = match.group()[:-len(" := by")]
-  challenge += "\n" + header + " := by\n  sorry\n"
-  solution += "\n" + header + f" := by\n  exact SparseSPIn.{name} {args}\n"
- challenge += "\nend SparseSPInChallenge\n"
- solution += "\nend SparseSPInChallenge\n"
+  proof = match.end() - len(" := by")
+  following = re.search(r"\n(?=\S)", challenge[match.end():])
+  end = len(challenge) if following is None else match.end() + following.start() + 1
+  challenge = challenge[:proof] + " := by\n  sorry\n\n" + challenge[end:]
+ assert challenge.count("  sorry\n") == len(TARGETS)
+ challenge = challenge.rstrip() + "\n"
+ solution = solution.rstrip() + "\n"
  comparator = {"challenge_module":"SparseSPIn.Challenge", "solution_module":"SparseSPIn.Solution",
   "theorem_names":["SparseSPInChallenge." + n for n in TARGETS], "definition_names":[],
   "permitted_axioms":["propext","Quot.sound","Classical.choice"],"enable_nanoda":True}

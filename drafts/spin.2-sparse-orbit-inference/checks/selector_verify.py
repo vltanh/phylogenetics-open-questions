@@ -119,6 +119,6 @@ result = {"status": "passed", "total_assertions": sum(checks.values()),
           "hierarchy_examples": {name: {"taxa": row["taxa"], "sites": row["sites"],
              "selected": row["selected_symmetry_class"], "risk": row["risk_upper_bound"],
              "block_size": row["block_size"]} for name, row in hierarchy_results.items()},
-          "note": "Exact arithmetic and finite enumerations; no Lean compilation or empirical performance claim."}
+          "note": "Exact arithmetic and finite enumerations; this numerical script does not compile Lean or measure empirical performance."}
 (ROOT / "checks/selector-results.json").write_text(json.dumps(result, indent=2) + "\n")
 print(json.dumps(result, indent=2))

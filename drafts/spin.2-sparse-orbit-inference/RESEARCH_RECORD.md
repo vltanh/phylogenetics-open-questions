@@ -124,6 +124,14 @@ conditional statistic rather than a universal impossibility theorem.
 Sharper power/sample guarantees under phylogenetic restrictions; correlated sites
 outside the stated conditional symmetry law; missing-data mechanisms; a
 stochastic mixture-membership criterion; empirical comparison with SPIn; mathematical
-and novelty review by an independent specialist; Lean compilation and Palomar
-validation. These remain limitations and further research directions; the claimed
+and novelty review by an independent specialist; external Palomar validation. These remain limitations and further research directions; the claimed
 catalogue resolution is the theoretical sampling-based extension stated above.
+
+
+## Integration review, 1 December 2026
+
+The original published SPIn PDF was read directly at Discussion p.936. It already states that implementation uses observed-pattern invariants and explicitly asks for sampling-based statistical work beyond its 21-species limit. The claimed addition is the calibrated finite-iid linear-symmetry selector and its power/consistency statements, rather than observed-pattern sparsity or a new general e-value/median principle. A refreshed primary-source screen did not identify a complete published instance of that extension. Stochastic mixture membership and practical performance remain outside the claimed theorem.
+
+The pinned full build, all 31 original target axiom audits and both Lean and NanoDa Comparator kernels pass. The complete audit in `lean/scripts/FullAudit.lean` covers 512 library and independent Solution declarations, finding only `propext`, `Quot.sound` and `Classical.choice`.
+
+All 66 original theorem headers are preserved, with only the intended `n` made explicit in `totalVariation_to_uniform`. `Defs.lean`, `SelectorDefs.lean` and the comparator configuration are byte-identical to the original PR. Proof repairs make finite-product and count-sum rewrites explicit, supply finite-function/test arguments and finite-set witnesses, and use nonnegative multiplication directly in strict-inequality arguments. The independent Solution replays the same complete proofs against its literal copied definitions. Challenge retains the same module/section scopes and 35 supporting proofs, replacing only the 31 configured target proofs with intentional holes. No equality between recursive model copies or desired probability conclusion is assumed.

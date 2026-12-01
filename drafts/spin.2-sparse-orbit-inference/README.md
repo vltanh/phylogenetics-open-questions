@@ -5,7 +5,7 @@ SPIn's linear orbit-symmetry hierarchy to arbitrary taxon counts, with sampling-
 inference, explicit finite-sample calibration and power, and universal consistency
 for every fixed finite iid pattern distribution. This answers the catalogue's
 request for a larger-species statistical extension in SPIn's linear-model setting.
-The claim is supported by source-reviewed, uncompiled proof drafts. Biological
+The finite Lean proofs pass the pinned build and both independent Comparator kernels. Biological
 stochastic-mixture membership, missing data, realistic-data validation and sharper
 power under phylogenetic restrictions remain separate directions for further work.
 
@@ -113,12 +113,9 @@ multinomial moment identity, majority risk, median accuracy, finite selection
 error, exact integer rule, and finite consistency cutoffs. No desired probability
 bound or law-of-large-numbers conclusion is assumed.
 
-**Lean is a mathematically reviewed, source-reviewed, uncompiled draft.** No
-elaboration, kernel verification, executed transitive axiom audit, Comparator,
-NanoDa or external Palomar submission is claimed. Only Challenge contains
-intentional proof placeholders; the proof library and Solution contain none.
-The actual model-to-group interpretation is cited background, and Python-to-Lean
-implementation refinement is not formalized.
+The pinned full build, all 31 original target axiom audits and both Lean and NanoDa Comparator kernels pass. The complete audit in `lean/scripts/FullAudit.lean` covers 512 library and independent Solution declarations, finding only `propext`, `Quot.sound` and `Classical.choice`. Only Challenge contains intentional proof placeholders; library and Solution contain none. External Palomar submission and specialist human review remain pending. The model-to-group interpretation, Monte Carlo exchangeability/prefix scheduling and Python refinement retain their explicit paper-level boundaries.
+
+All 66 original theorem headers are preserved, with only the intended `n` made explicit in `totalVariation_to_uniform`. `Defs.lean`, `SelectorDefs.lean` and the comparator configuration are byte-identical to the original PR. Proof repairs make finite-product and count-sum rewrites explicit, supply finite-function/test arguments and finite-set witnesses, and use nonnegative multiplication directly in strict-inequality arguments. The independent Solution replays the same complete proofs against its literal copied definitions. Challenge retains the same module/section scopes and 35 supporting proofs, replacing only the 31 configured target proofs with intentional holes. No equality between recursive model copies or desired probability conclusion is assumed.
 
 `checks/results.json` records 24,039 exact assertions on actual groups, adaptive finite
 cylinders, factorial identities, stopping bounds, rank validity, marginal
@@ -143,7 +140,7 @@ outside the Lean probability targets.
 - `RESEARCH_RECORD.md`, `SELECTION_AUDIT.md`: literature, repository search and limits.
 - `SUBMISSION.md`, `submission.zip`: Palomar validation handoff.
 
-See [submission instructions](SUBMISSION.md) for the commands still to execute.
+See [submission instructions](SUBMISSION.md) and [verification record](docs/VERIFICATION.md) for executed checks and reproduction commands.
 
 ## Credits
 

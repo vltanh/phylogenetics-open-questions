@@ -71,7 +71,8 @@ theorem mean_two_coordinates (p : α → ℝ) (hp : ∑ a, p a = 1)
   let F : Fin N → α → ℝ := fun t a =>
     (if t = i then f a else 1) * (if t = j then g a else 1)
   have hx (x : Sample α N) : (∏ t, F t (x t)) = f (x i) * g (x j) := by
-    simp [F, Finset.prod_mul_distrib]
+    simp only [F, Finset.prod_mul_distrib]
+    simp
   have hs (t : Fin N) : (∑ a, p a * F t a) =
       (if t = i then (∑ a, p a * f a) else 1) *
       (if t = j then (∑ a, p a * g a) else 1) := by
@@ -82,14 +83,15 @@ theorem mean_two_coordinates (p : α → ℝ) (hp : ∑ a, p a = 1)
       · simp [F, hi, hj, hp]
   have h := tensor_mean p N F
   simp_rw [hx, hs] at h
-  simpa [Finset.prod_mul_distrib] using h
+  simp only [Finset.prod_mul_distrib] at h
+  simpa using h
 
 theorem count_mean (p : α → ℝ) (hp : ∑ a, p a = 1) (N : ℕ) (a : α) :
     iidMean p N (fun x => rawCount x a) = N * p a := by
   unfold rawCount
   rw [mean_sum]
   have ht (t : Fin N) : iidMean p N (fun x => if x t = a then 1 else 0) = p a := by
-    rw [mean_coordinate p hp]
+    rw [mean_coordinate p hp N t (fun z : α => if z = a then 1 else 0)]
     simp [mul_ite]
   simp [ht]
 
@@ -99,7 +101,7 @@ theorem count_square_mean (p : α → ℝ) (hp : ∑ a, p a = 1) (N : ℕ) (a : 
   have hx (x : Sample α N) : (rawCount x a) ^ 2 =
       ∑ i, ∑ j, (if x i = a then (1 : ℝ) else 0) *
         (if x j = a then (1 : ℝ) else 0) := by
-    simp [rawCount, pow_two, Finset.sum_mul_sum]
+    simp only [rawCount, pow_two, Finset.sum_mul_sum]
   have hc (i j : Fin N) : iidMean p N (fun x =>
       (if x i = a then (1 : ℝ) else 0) * (if x j = a then (1 : ℝ) else 0)) =
       (p a) ^ 2 + (if i = j then p a - (p a) ^ 2 else 0) := by
@@ -109,9 +111,10 @@ theorem count_square_mean (p : α → ℝ) (hp : ∑ a, p a = 1) (N : ℕ) (a : 
           (if x i = a then (1 : ℝ) else 0) * (if x i = a then (1 : ℝ) else 0) =
             if x i = a then 1 else 0 := by split_ifs <;> ring
       simp_rw [hb]
-      rw [mean_coordinate p hp]
+      rw [mean_coordinate p hp N i (fun z : α => if z = a then 1 else 0)]
       simp [mul_ite]
-    · rw [mean_two_coordinates p hp N i j hij]
+    · rw [mean_two_coordinates p hp N i j hij
+        (fun z : α => if z = a then 1 else 0) (fun z : α => if z = a then 1 else 0)]
       simp [mul_ite, hij, pow_two]
   simp_rw [hx, mean_sum, hc]
   simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
@@ -177,7 +180,7 @@ theorem block_risk_nonnegative (p : α → ℝ) (hp0 : ∀ a, 0 ≤ p a)
   unfold blockRisk iidMean
   apply Finset.sum_nonneg
   intro x _
-  exact mul_nonneg (iid_weight_nonnegative p hp0 N x) (by split_ifs <;> norm_num)
+  exact mul_nonneg (iid_weight_nonnegative p hp0 N x) (by dsimp only; split_ifs <;> norm_num)
 
 theorem calibrated_block_failure (p : α → ℝ) (hp : ∑ a, p a = 1)
     (hp0 : ∀ a, 0 ≤ p a) (N : ℕ) (hN : 0 < N)

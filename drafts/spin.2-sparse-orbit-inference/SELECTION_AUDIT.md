@@ -79,4 +79,7 @@ published work or not to have a clear new algorithmic advance.
 
 Each question package adds its own exact theorem scope, source notes, verification
 record and remaining work. Source-reviewed Lean drafts are not described as
-kernel-verified; no compilation or external Palomar submission is asserted.
+externally accepted; the integration build, actual axiom audits and both kernels now pass, while external submission remains pending.
+
+
+Integration verification on 1 December 2026: The pinned full build, all 31 original target axiom audits and both Lean and NanoDa Comparator kernels pass. The complete audit in `lean/scripts/FullAudit.lean` covers 512 library and independent Solution declarations, finding only `propext`, `Quot.sound` and `Classical.choice`. The source question remains Claimed, since this complete answer is unpublished.

@@ -74,7 +74,10 @@ theorem first_accepted_mem (J : ℕ) (R : Fin (J + 1) → α → α → Prop)
     Accepted (R (firstAccepted J R med ε h)) med ε := by
   classical
   unfold firstAccepted
-  exact (Finset.mem_filter.mp (Finset.min'_mem _ _)).2
+  exact (Finset.mem_filter.mp (Finset.min'_mem
+    (Finset.univ.filter (fun j : Fin (J + 1) => Accepted (R j) med ε))
+    (by obtain ⟨j, hj⟩ := h
+        exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩⟩))).2
 
 theorem first_accepted_le (J : ℕ) (R : Fin (J + 1) → α → α → Prop)
     (med : α → α → ℝ) (ε : ℝ) (h : ∃ j, Accepted (R j) med ε)
@@ -184,9 +187,11 @@ theorem integer_rejection_equivalence (D : ℝ) (N : ℕ) (hN : 0 < N)
     have he : (N : ℝ) ^ 2 * (D / N) ^ 2 = D ^ 2 := by field_simp [hn0]
     simpa only [he, hscale] using hm
   · intro h
-    apply (mul_lt_mul_left (sq_pos_of_pos hn)).mp
+    by_contra hnot
+    have hm := mul_le_mul_of_nonneg_left (le_of_not_gt hnot) (sq_nonneg (N : ℝ))
     have he : (N : ℝ) ^ 2 * (D / N) ^ 2 = D ^ 2 := by field_simp [hn0]
-    simpa only [he, hscale] using h
+    rw [he, hscale] at hm
+    exact (not_le_of_gt h) hm
 
 theorem squared_gap_sufficient (d ε : ℝ) (N : ℕ) (hN : 0 < N)
     (hε : 0 ≤ ε) (hcal : (N : ℝ) * ε ^ 2 = 32)

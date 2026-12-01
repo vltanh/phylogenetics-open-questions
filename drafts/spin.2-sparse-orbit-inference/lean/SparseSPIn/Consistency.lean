@@ -73,8 +73,10 @@ theorem universal_finite_consistency (p : α → ℝ) (hp : ∑ a, p a = 1)
   have hlarge : 32 < (N : ℝ) * η ^ 2 :=
     (div_lt_iff₀ (sq_pos_of_pos hη)).mp (lt_of_lt_of_le hM hMN)
   have hsquare : ε ^ 2 < η ^ 2 := by
-    apply (mul_lt_mul_left hn).mp
-    simpa only [hcal] using hlarge
+    by_contra hnot
+    have hm := mul_le_mul_of_nonneg_left (le_of_not_gt hnot) (le_of_lt hn)
+    rw [hcal] at hm
+    exact (not_le_of_gt hlarge) hm
   have hsmall : ε ≤ η := le_of_lt
     ((sq_lt_sq₀ (le_of_lt hε) (le_of_lt hη)).mp hsquare)
   have hgap : ∀ i < j, ∃ a b, R i a b ∧ 2 * ε < |p a - p b| := by

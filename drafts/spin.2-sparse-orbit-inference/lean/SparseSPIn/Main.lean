@@ -123,7 +123,7 @@ theorem singleton_orbit_blindness (s : ι → ℕ) (hs : ∀ i, 0 < s i)
   apply Finset.eq_empty_iff_forall_notMem.mpr
   intro k hk
   obtain ⟨hkt, hx⟩ := (Finset.mem_filter.mp hk).2
-  have hc : (x k).1 = (x t).1 := congrArg Sigma.fst hx
+  have hc := congrArg (fun z : Observation s => z.1) hx
   have he : k = t := hdistinct hc
   subst k
   exact (lt_irrefl t.val) hkt
@@ -376,7 +376,7 @@ theorem perturbed_normalized {n : ℕ} (hn : 0 < n) (η : ℝ) :
   exact one_div_mul_cancel hcard
 
 theorem totalVariation_to_uniform {n : ℕ} (η : ℝ) (hη : 0 ≤ η) :
-    totalVariation (perturbed η) (fun _ => uniformMass n) = η / 2 := by
+    totalVariation (perturbed (n := n) η) (fun _ => uniformMass n) = η / 2 := by
   have hb : 0 ≤ uniformMass n := by unfold uniformMass; positivity
   have hx (x : Word n) : |perturbed η x - uniformMass n| = uniformMass n * η := by
     have he : perturbed η x - uniformMass n = uniformMass n * η * wordContrast x := by

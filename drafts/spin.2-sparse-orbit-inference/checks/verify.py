@@ -136,6 +136,6 @@ check(biased["models"]["SSM"]["first_exact_threshold_crossing"] == 8,
 
 report = {"status": "passed", "arithmetic": "exact rational except diagnostic logarithms",
           "checks": dict(checks), "total_assertions": sum(checks.values()),
-          "lean_compilation": "not run"}
+          "lean_compilation_by_this_check": "not run"}
 print(json.dumps(report, indent=2))
 (ROOT / "checks" / "results.json").write_text(json.dumps(report, indent=2) + "\n")
