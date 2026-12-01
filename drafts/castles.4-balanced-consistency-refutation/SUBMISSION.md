@@ -13,9 +13,9 @@ layout. It is prepared for review and submission; it has **not** been submitted.
 - `docs/paper.tex` and `docs/paper.pdf`: complete manuscript.
 - `lean/CastlesBias/`: canonical model, algebra, sampling and inconsistency proofs.
 - `lean/palomar/CastlesBias/Challenge.lean`: independent statement file with 30 intentional placeholders.
-- `lean/palomar/CastlesBias/Solution.lean`: independent complete proof draft, importing only Mathlib.
+- `lean/palomar/CastlesBias/Solution.lean`: independent compiled proof, importing only Mathlib.
 - `formalization.yaml`, official v0.4 schema, and `comparator.json` in that same folder.
-- `lean/scripts/Audit.lean`: standard-axiom audit prepared for a later compiled run.
+- `lean/scripts/Audit.lean`: compiled standard-axiom audit.
 - `checks/`: source audit, exact checks, licensed upstream code, diagnostic, and archive audit.
 - `MANIFEST.sha256`: every source file's digest; `submission.zip`: deterministic archive.
 
@@ -27,7 +27,7 @@ layout. It is prepared for review and submission; it has **not** been submitted.
 - Python 3.11+; NumPy, SymPy, mpmath, PyYAML and jsonschema versions in `checks/requirements.txt`.
 - Rendering: LaTeX with standard packages and Poppler.
 
-## Source verification without compilation
+## Source and archive checks
 
 ```sh
 python -m pip install -r checks/requirements.txt
@@ -41,17 +41,22 @@ After intentionally changing canonical Lean files, regenerate snapshots with
 `python -B lean/scripts/sync_submission.py --write`, then repeat the source audit.
 Rebuild the archive with `python -B checks/package.py` after changing any file.
 
-These checks verify literal target correspondence, snapshot equality, absence
-of source admissions in Solution, metadata structure, pins, and archive bytes.
-They do **not** verify Lean elaboration or kernel acceptance.
+These checks verify target correspondence, snapshot equality, proof-source
+integrity, metadata, pins and archive bytes.
 
-## Later formal checking
+## Compiled proof checks
 
-The task requested an uncompiled proof draft. No Lean compiler, Lake build,
-Comparator, NanoDa or runtime axiom audit has been invoked. When compiled
-verification is separately performed, build the independent modules with the
-pinned dependencies, run the supplied audit against Solution only, and run the
-configured Comparator. Challenge must never be imported into Solution or Audit.
+From the question directory:
+
+```sh
+cd lean
+lake build CastlesBias Palomar
+lake env lean scripts/Audit.lean
+```
+
+The pinned build, compiled axiom audit and sandboxed Comparator replay passed.
+The local replay used the default Lean kernel. The bundled configuration also
+enables NanoDa in environments that provide it.
 
 Permitted logical axioms in the configuration are the standard Lean/Mathlib
 ones: `propext`, `Quot.sound`, and `Classical.choice`. There are no new axioms

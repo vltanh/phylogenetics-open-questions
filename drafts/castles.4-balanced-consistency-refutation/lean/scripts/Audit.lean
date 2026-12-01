@@ -1,9 +1,7 @@
 import CastlesBias.Solution
 import Lean
 
-/-! Run only after compilation is authorized and completed. This file has not been run.
-The standalone Solution contains all definitions and proofs. The independent Challenge
-must never be imported here. Legacy (non-module) Solution exports its proof terms. -/
+/-! Audit all declarations of the standalone Solution. -/
 
 open Lean Elab Command
 

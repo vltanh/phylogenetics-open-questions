@@ -108,8 +108,8 @@ def codeLengths (M N : Edge → ℝ) (pHat : ℝ) (e : Edge) : ℝ :=
   if e = .inner then codeInternal (M .inner) (N .inner)
   else codeTerminal (M e) (N e) (codeInternal (M .inner) (N .inner)) pHat
 
-def scaledRates (p : Parameters) (λ : ℝ) : Parameters :=
-  { p with a := λ * p.a, b := λ * p.b }
+def scaledRates (p : Parameters) (rateScale : ℝ) : Parameters :=
+  { p with a := rateScale * p.a, b := rateScale * p.b }
 def rayJ (p : Parameters) : ℝ := trueInternal p
 def rayK (p : Parameters) : ℝ := p.a * H p.s + p.b * H p.t
 def rayR (p : Parameters) : ℝ := (1 - x p) * (1 - y p)

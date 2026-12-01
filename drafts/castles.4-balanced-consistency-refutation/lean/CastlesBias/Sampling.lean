@@ -2,7 +2,7 @@ import CastlesBias.Rays
 
 namespace CastlesBias
 open Filter MeasureTheory ProbabilityTheory
-open scoped Topology BigOperators
+open scoped Topology BigOperators Function
 noncomputable section
 
 theorem channel_measurable (j : Channel) : Measurable (channel j) := by
@@ -32,7 +32,6 @@ theorem normalized_nonmatch_ratio {a b n : ℝ} (hn : n ≠ 0) :
       have hbn : b = n := by simpa using (div_eq_iff hn).mp he
       exact sub_eq_zero.mpr hbn.symm
     field_simp [hn, hb, hden]
-    ring
 
 theorem pseudocount_identity (n : ℕ) (hn : 0 < n) (m : ℝ) :
     (3 * (m / n) - 1 - (n : ℝ)⁻¹) / (2 * (1 + (n : ℝ)⁻¹)) =
@@ -77,8 +76,8 @@ theorem eventually_positive_counts {Ω : Type*} (G : ℕ → Ω → Gene) (ω : 
     {ρ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ < 1)
     (hcount : Tendsto (fun n => average G none n ω) atTop (𝓝 ρ)) :
     ∀ᶠ n in atTop, 0 < n ∧ 0 < matchingCount G n ω ∧ 0 < nonmatchingCount G n ω := by
-  have hlo := hcount.eventually (gt_mem_nhds hρ)
-  have hhi := hcount.eventually (lt_mem_nhds hρ1)
+  have hlo := hcount.eventually (lt_mem_nhds hρ)
+  have hhi := hcount.eventually (gt_mem_nhds hρ1)
   filter_upwards [hlo, hhi, eventually_ge_atTop 1] with n hnlo hnhi hn
   have hnp : 0 < n := by omega
   have hnr : (0 : ℝ) < n := by exact_mod_cast hnp
@@ -129,13 +128,13 @@ theorem conditional_means_and_pseudocount_tendsto {Ω : Type*} (G : ℕ → Ω �
   · intro e
     have he : matchProbability p * matchMean p e / matchProbability p = matchMean p e := by
       field_simp [ne_of_gt hρ]
-    simpa only [empiricalMatch, expectedChannel, he] using
+    simpa only [empiricalMatch, expectedChannel, he] using!
       (h (some (true, e))).div hcount (ne_of_gt hρ)
   constructor
   · intro e
     have he : (1 - matchProbability p) * nonmatchMean p e / (1 - matchProbability p) =
         nonmatchMean p e := by field_simp [hρn]
-    simpa only [empiricalNonmatch, expectedChannel, he] using
+    simpa only [empiricalNonmatch, expectedChannel, he] using!
       (h (some (false, e))).div (hOne.sub hcount) hρn
   · have hn : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
     have hinv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (𝓝 0) :=
@@ -145,7 +144,7 @@ theorem conditional_means_and_pseudocount_tendsto {Ω : Type*} (G : ℕ → Ω �
     have he : (3 * matchProbability p - 1 - 0) / (2 * (1 + 0)) = 1 - q p := by
       dsimp [matchProbability]
       ring
-    simpa only [empiricalPHat, he] using hz
+    simpa only [empiricalPHat, he] using! hz
 
 theorem eventually_regular_code_domain {Ω : Type*} (G : ℕ → Ω → Gene)
     {p : Parameters} (hp : Valid p) (ω : Ω)
@@ -157,17 +156,18 @@ theorem eventually_regular_code_domain {Ω : Type*} (G : ℕ → Ω → Gene)
   rcases matching_probability_bounds hp with ⟨hρ, hρ1⟩
   have hcounts := eventually_positive_counts G ω hρ hρ1 (h none)
   rcases conditional_means_and_pseudocount_tendsto G hp ω h with ⟨hM, hN, hP⟩
-  have hNpos := (hN .inner).eventually (gt_mem_nhds hp.2.2.2.2.1)
+  have hc : 0 < nonmatchMean p .inner := hp.2.2.2.2.1
+  have hNpos := (hN .inner).eventually (lt_mem_nhds hc)
   have hgap : ∀ᶠ n in atTop,
       empiricalNonmatch G n ω .inner < empiricalMatch G n ω .inner := by
     have hz := ((hM .inner).sub (hN .inner)).eventually
-      (gt_mem_nhds (sub_pos.mpr (internal_mean_gap hp)))
+      (lt_mem_nhds (sub_pos.mpr (internal_mean_gap hp)))
     exact hz.mono (fun _ hz => sub_pos.mp hz)
   have hq := q_bounds hp
-  have hplo := hP.eventually (gt_mem_nhds (by linarith : 0 < 1 - q p))
-  have hphi := hP.eventually (lt_mem_nhds (by linarith : 1 - q p < 1))
-  filter_upwards [hcounts, hNpos, hgap, hplo, hphi] with n hc hn hg hl hh
-  exact ⟨hc.1, hc.2.1, hc.2.2, hn, hg, hl, hh⟩
+  have hplo := hP.eventually (lt_mem_nhds (by linarith : 0 < 1 - q p))
+  have hphi := hP.eventually (gt_mem_nhds (by linarith : 1 - q p < 1))
+  filter_upwards [hcounts, hNpos, hgap, hplo, hphi] with n hcounts hn hg hl hh
+  exact ⟨hcounts.1, hcounts.2.1, hcounts.2.2, hn, hg, hl, hh⟩
 
 theorem original_castles_ae_limit {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (G : ℕ → Ω → Gene)

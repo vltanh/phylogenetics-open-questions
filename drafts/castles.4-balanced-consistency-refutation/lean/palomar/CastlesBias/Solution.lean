@@ -111,8 +111,8 @@ def codeLengths (M N : Edge → ℝ) (pHat : ℝ) (e : Edge) : ℝ :=
   if e = .inner then codeInternal (M .inner) (N .inner)
   else codeTerminal (M e) (N e) (codeInternal (M .inner) (N .inner)) pHat
 
-def scaledRates (p : Parameters) (λ : ℝ) : Parameters :=
-  { p with a := λ * p.a, b := λ * p.b }
+def scaledRates (p : Parameters) (rateScale : ℝ) : Parameters :=
+  { p with a := rateScale * p.a, b := rateScale * p.b }
 def rayJ (p : Parameters) : ℝ := trueInternal p
 def rayK (p : Parameters) : ℝ := p.a * H p.s + p.b * H p.t
 def rayR (p : Parameters) : ℝ := (1 - x p) * (1 - y p)
@@ -339,7 +339,10 @@ theorem code_internal_eq_taylor {M N : ℝ} (hN : 0 < N) (hMN : N < M) :
     field_simp [hn]
     ring
   unfold codeInternal
-  rw [if_pos hMN, hr, Real.sqrt_mul (sq_nonneg (3 / N)), Real.sqrt_sq hscale]
+  rw [if_pos hMN]
+  change (3 * ((M - N) / N) + Real.sqrt (3 * ((M - N) / N) * (4 + 3 * ((M - N) / N)))) *
+    N / 6 = taylor N (M - N)
+  rw [hr, Real.sqrt_mul (sq_nonneg (3 / N)), Real.sqrt_sq hscale]
   unfold taylor
   field_simp [hn]
   ring
@@ -352,9 +355,9 @@ theorem code_internal_tendsto {M N : ℕ → ℝ} {m n : ℝ}
     (hM : Tendsto M atTop (𝓝 m)) (hN : Tendsto N atTop (𝓝 n))
     (hn : 0 < n) (hmn : n < m) :
     Tendsto (fun k => codeInternal (M k) (N k)) atTop (𝓝 (taylor n (m - n))) := by
-  have hpos : ∀ᶠ k in atTop, 0 < N k := hN.eventually (gt_mem_nhds hn)
+  have hpos : ∀ᶠ k in atTop, 0 < N k := hN.eventually (lt_mem_nhds hn)
   have hlt : ∀ᶠ k in atTop, N k < M k :=
-    (hM.sub hN).eventually (gt_mem_nhds (sub_pos.mpr hmn)) |>.mono
+    (hM.sub hN).eventually (lt_mem_nhds (sub_pos.mpr hmn)) |>.mono
       (fun _ h => sub_pos.mp h)
   have heq : (fun k => codeInternal (M k) (N k)) =ᶠ[atTop]
       (fun k => taylor (N k) (M k - N k)) := by
@@ -364,7 +367,8 @@ theorem code_internal_tendsto {M N : ℕ → ℝ} {m n : ℝ}
 
 theorem population_code_internal {p : Parameters} (hp : Valid p) :
     codeInternal (matchMean p .inner) (nonmatchMean p .inner) = populationInternal p := by
-  rw [code_internal_eq_taylor hp.2.2.2.2.1 (internal_mean_gap hp)]
+  have hn : 0 < nonmatchMean p .inner := hp.2.2.2.2.1
+  rw [code_internal_eq_taylor hn (internal_mean_gap hp)]
   simp [populationInternal, matchMean, nonmatchMean, meanDifference]
 
 theorem population_terminal_formula {p : Parameters} (hp : Valid p) (e : Edge)
@@ -409,7 +413,8 @@ theorem code_lengths_tendsto {p : Parameters} (hp : Valid p)
   have hThree : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds
   have hlog : Tendsto (fun n => -Real.log (1 - P n)) atTop (𝓝 (depth p)) := by
     have hq : 1 - (1 - q p) ≠ 0 := by have := (q_bounds hp).1; linarith
-    simpa [population_log_depth] using ((hOne.sub hP).log hq).neg
+    rw [← population_log_depth p]
+    exact ((hOne.sub hP).log hq).neg
   apply tendsto_pi_nhds.2
   intro e
   by_cases he : e = .inner
@@ -423,7 +428,7 @@ theorem code_lengths_tendsto {p : Parameters} (hp : Valid p)
         ((hM e).sub (hN e))).div_const 3)
     have heq := population_terminal_formula hp e he
     rw [codeTerminal, population_log_depth] at heq
-    simpa only [codeLengths, if_neg he, codeTerminal, heq] using hall
+    simpa only [codeLengths, if_neg he, codeTerminal, heq, Pi.div_apply] using hall
 
 theorem bias_factorization {p : Parameters} (hp : Valid p) :
     biasPolynomial p = D p * (populationInternal p - trueInternal p) *
@@ -467,7 +472,8 @@ theorem underestimation_witness :
   have hb := (taylor_bounds hp.2.2.2.2.1 (delta_pos hp)).2
   change populationInternal (witness 10) < deltaInner (witness 10) + 1 / 3 at hb
   rcases witness_values 10 with ⟨hi, hΔ⟩
-  rw [hi, hΔ] at *
+  rw [hΔ] at hb
+  rw [hi]
   have hL := log_two_bounds.2
   linarith
 
@@ -477,7 +483,8 @@ theorem overestimation_witness :
   have hb := (taylor_bounds hp.2.2.2.2.1 (delta_pos hp)).1
   change deltaInner (witness (1 / 10)) < populationInternal (witness (1 / 10)) at hb
   rcases witness_values (1 / 10) with ⟨hi, hΔ⟩
-  rw [hi, hΔ] at *
+  rw [hΔ] at hb
+  rw [hi]
   have hL := log_two_bounds.1
   linarith
 
@@ -633,10 +640,10 @@ open Filter MeasureTheory ProbabilityTheory
 open scoped Topology BigOperators
 noncomputable section
 
-theorem scaled_valid {p : Parameters} (hp : Valid p) {λ : ℝ} (hλ : 0 < λ) :
-    Valid (scaledRates p λ) := by
+theorem scaled_valid {p : Parameters} (hp : Valid p) {rateScale : ℝ} (hScale : 0 < rateScale) :
+    Valid (scaledRates p rateScale) := by
   rcases hp with ⟨hs, ht, ha, hb, hc, hla, hlb, hlc, hld⟩
-  exact ⟨hs, ht, mul_pos hλ ha, mul_pos hλ hb, hc, hla, hlb, hlc, hld⟩
+  exact ⟨hs, ht, mul_pos hScale ha, mul_pos hScale hb, hc, hla, hlb, hlc, hld⟩
 
 theorem ray_basic_positive {p : Parameters} (hp : Valid p) :
     0 < rayJ p ∧ 0 < rayK p ∧ 0 < rayR p := by
@@ -683,8 +690,8 @@ theorem ray_coefficients_positive {p : Parameters} (hp : Valid p) :
   dsimp [rayA, rayB, rayC]
   exact ⟨mul_pos hJ (directional_deficit_pos hp), by positivity, by positivity⟩
 
-theorem ray_polynomial (p : Parameters) (λ : ℝ) :
-    biasPolynomial (scaledRates p λ) = -rayA p * λ ^ 2 + rayB p * λ + rayC p := by
+theorem ray_polynomial (p : Parameters) (rateScale : ℝ) :
+    biasPolynomial (scaledRates p rateScale) = -rayA p * rateScale ^ 2 + rayB p * rateScale + rayC p := by
   dsimp [biasPolynomial, scaledRates, U, D, trueInternal, rayA, rayB, rayC,
     rayJ, rayK, rayR, q, x, y]
   ring
@@ -712,50 +719,52 @@ theorem positive_root_laws {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) 
   have hr : 0 < r := by dsimp [r, positiveRoot]; positivity
   exact ⟨hr, hroot, by change 0 < A * r - B; linarith⟩
 
-theorem quadratic_signs {A B C λ : ℝ} (hA : 0 < A) (hB : 0 < B)
-    (hC : 0 < C) (hλ : 0 < λ) :
-    (0 < -A * λ ^ 2 + B * λ + C ↔ λ < positiveRoot A B C) ∧
-    (-A * λ ^ 2 + B * λ + C = 0 ↔ λ = positiveRoot A B C) ∧
-    (-A * λ ^ 2 + B * λ + C < 0 ↔ positiveRoot A B C < λ) := by
+theorem quadratic_signs {A B C rateScale : ℝ} (hA : 0 < A) (hB : 0 < B)
+    (hC : 0 < C) (hScale : 0 < rateScale) :
+    (0 < -A * rateScale ^ 2 + B * rateScale + C ↔ rateScale < positiveRoot A B C) ∧
+    (-A * rateScale ^ 2 + B * rateScale + C = 0 ↔ rateScale = positiveRoot A B C) ∧
+    (-A * rateScale ^ 2 + B * rateScale + C < 0 ↔ positiveRoot A B C < rateScale) := by
   let r := positiveRoot A B C
   rcases positive_root_laws hA hB hC with ⟨hr, hroot, hcoef⟩
-  have hf : -A * λ ^ 2 + B * λ + C = (r - λ) * (A * (r + λ) - B) := by
+  have hf : -A * rateScale ^ 2 + B * rateScale + C = (r - rateScale) * (A * (r + rateScale) - B) := by
     change A * r ^ 2 - B * r - C = 0 at hroot
     linear_combination -hroot
-  have hc : 0 < A * (r + λ) - B := by
+  have hc : 0 < A * (r + rateScale) - B := by
     change 0 < A * r - B at hcoef
-    nlinarith [mul_pos hA hλ]
+    nlinarith [mul_pos hA hScale]
   constructor
   · rw [hf, mul_pos_iff_of_pos_right hc, sub_pos]
   constructor
   · rw [hf, mul_eq_zero, or_iff_left (ne_of_gt hc), sub_eq_zero]
     exact eq_comm
-  · have hn : -A * λ ^ 2 + B * λ + C < 0 ↔ 0 < -(-A * λ ^ 2 + B * λ + C) := neg_pos.symm
+  · have hn : -A * rateScale ^ 2 + B * rateScale + C < 0 ↔ 0 < -(-A * rateScale ^ 2 + B * rateScale + C) := neg_pos.symm
     rw [hn, hf, ← neg_mul, mul_pos_iff_of_pos_right hc]
-    change 0 < -(r - λ) ↔ r < λ
+    change 0 < -(r - rateScale) ↔ r < rateScale
     constructor <;> intro h <;> linarith
 
-theorem exact_rate_threshold {p : Parameters} (hp : Valid p) {λ : ℝ} (hλ : 0 < λ) :
+theorem exact_rate_threshold {p : Parameters} (hp : Valid p) {rateScale : ℝ} (hScale : 0 < rateScale) :
     0 < threshold p ∧
-    (trueInternal (scaledRates p λ) < populationInternal (scaledRates p λ) ↔ λ < threshold p) ∧
-    (populationInternal (scaledRates p λ) = trueInternal (scaledRates p λ) ↔ λ = threshold p) ∧
-    (populationInternal (scaledRates p λ) < trueInternal (scaledRates p λ) ↔ threshold p < λ) := by
+    (trueInternal (scaledRates p rateScale) < populationInternal (scaledRates p rateScale) ↔ rateScale < threshold p) ∧
+    (populationInternal (scaledRates p rateScale) = trueInternal (scaledRates p rateScale) ↔ rateScale = threshold p) ∧
+    (populationInternal (scaledRates p rateScale) < trueInternal (scaledRates p rateScale) ↔ threshold p < rateScale) := by
   rcases ray_coefficients_positive hp with ⟨hA, hB, hC⟩
-  rcases internal_bias_classification (scaled_valid hp hλ) with ⟨ho, he, hu⟩
+  rcases internal_bias_classification (scaled_valid hp hScale) with ⟨ho, he, hu⟩
   rw [ray_polynomial] at ho he hu
-  rcases quadratic_signs hA hB hC hλ with ⟨qo, qe, qu⟩
+  rcases quadratic_signs hA hB hC hScale with ⟨qo, qe, qu⟩
   exact ⟨(positive_root_laws hA hB hC).1, ho.trans qo, he.trans qe, hu.trans qu⟩
 
-theorem ray_estimate_envelope {p : Parameters} (hp : Valid p) {λ : ℝ} (hλ : 0 < λ) :
-    3 * (λ * rayK p + p.c * rayR p) / D p < populationInternal (scaledRates p λ) ∧
-    populationInternal (scaledRates p λ) <
-      3 * (λ * rayK p + p.c * rayR p) / D p + p.c / 3 := by
-  have hs := scaled_valid hp hλ
+theorem ray_estimate_envelope {p : Parameters} (hp : Valid p) {rateScale : ℝ} (hScale : 0 < rateScale) :
+    3 * (rateScale * rayK p + p.c * rayR p) / D p < populationInternal (scaledRates p rateScale) ∧
+    populationInternal (scaledRates p rateScale) <
+      3 * (rateScale * rayK p + p.c * rayR p) / D p + p.c / 3 := by
+  have hs := scaled_valid hp hScale
   have hb := taylor_bounds hs.2.2.2.2.1 (delta_pos hs)
-  have he : deltaInner (scaledRates p λ) = 3 * (λ * rayK p + p.c * rayR p) / D p := by
+  have he : deltaInner (scaledRates p rateScale) = 3 * (rateScale * rayK p + p.c * rayR p) / D p := by
     dsimp [deltaInner, U, scaledRates, rayK, rayR, D, q, x, y]
     ring
-  simpa only [populationInternal, he, scaledRates] using hb
+  change deltaInner (scaledRates p rateScale) < populationInternal (scaledRates p rateScale) ∧
+    populationInternal (scaledRates p rateScale) < deltaInner (scaledRates p rateScale) + p.c / 3 at hb
+  simpa only [he] using hb
 
 end
 end CastlesBias
@@ -764,7 +773,7 @@ end CastlesBias
 -- BEGIN SOURCE Sampling.lean
 namespace CastlesBias
 open Filter MeasureTheory ProbabilityTheory
-open scoped Topology BigOperators
+open scoped Topology BigOperators Function
 noncomputable section
 
 theorem channel_measurable (j : Channel) : Measurable (channel j) := by
@@ -794,7 +803,6 @@ theorem normalized_nonmatch_ratio {a b n : ℝ} (hn : n ≠ 0) :
       have hbn : b = n := by simpa using (div_eq_iff hn).mp he
       exact sub_eq_zero.mpr hbn.symm
     field_simp [hn, hb, hden]
-    ring
 
 theorem pseudocount_identity (n : ℕ) (hn : 0 < n) (m : ℝ) :
     (3 * (m / n) - 1 - (n : ℝ)⁻¹) / (2 * (1 + (n : ℝ)⁻¹)) =
@@ -839,8 +847,8 @@ theorem eventually_positive_counts {Ω : Type*} (G : ℕ → Ω → Gene) (ω : 
     {ρ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ < 1)
     (hcount : Tendsto (fun n => average G none n ω) atTop (𝓝 ρ)) :
     ∀ᶠ n in atTop, 0 < n ∧ 0 < matchingCount G n ω ∧ 0 < nonmatchingCount G n ω := by
-  have hlo := hcount.eventually (gt_mem_nhds hρ)
-  have hhi := hcount.eventually (lt_mem_nhds hρ1)
+  have hlo := hcount.eventually (lt_mem_nhds hρ)
+  have hhi := hcount.eventually (gt_mem_nhds hρ1)
   filter_upwards [hlo, hhi, eventually_ge_atTop 1] with n hnlo hnhi hn
   have hnp : 0 < n := by omega
   have hnr : (0 : ℝ) < n := by exact_mod_cast hnp
@@ -891,13 +899,13 @@ theorem conditional_means_and_pseudocount_tendsto {Ω : Type*} (G : ℕ → Ω �
   · intro e
     have he : matchProbability p * matchMean p e / matchProbability p = matchMean p e := by
       field_simp [ne_of_gt hρ]
-    simpa only [empiricalMatch, expectedChannel, he] using
+    simpa only [empiricalMatch, expectedChannel, he] using!
       (h (some (true, e))).div hcount (ne_of_gt hρ)
   constructor
   · intro e
     have he : (1 - matchProbability p) * nonmatchMean p e / (1 - matchProbability p) =
         nonmatchMean p e := by field_simp [hρn]
-    simpa only [empiricalNonmatch, expectedChannel, he] using
+    simpa only [empiricalNonmatch, expectedChannel, he] using!
       (h (some (false, e))).div (hOne.sub hcount) hρn
   · have hn : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
     have hinv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (𝓝 0) :=
@@ -907,7 +915,7 @@ theorem conditional_means_and_pseudocount_tendsto {Ω : Type*} (G : ℕ → Ω �
     have he : (3 * matchProbability p - 1 - 0) / (2 * (1 + 0)) = 1 - q p := by
       dsimp [matchProbability]
       ring
-    simpa only [empiricalPHat, he] using hz
+    simpa only [empiricalPHat, he] using! hz
 
 theorem eventually_regular_code_domain {Ω : Type*} (G : ℕ → Ω → Gene)
     {p : Parameters} (hp : Valid p) (ω : Ω)
@@ -919,17 +927,18 @@ theorem eventually_regular_code_domain {Ω : Type*} (G : ℕ → Ω → Gene)
   rcases matching_probability_bounds hp with ⟨hρ, hρ1⟩
   have hcounts := eventually_positive_counts G ω hρ hρ1 (h none)
   rcases conditional_means_and_pseudocount_tendsto G hp ω h with ⟨hM, hN, hP⟩
-  have hNpos := (hN .inner).eventually (gt_mem_nhds hp.2.2.2.2.1)
+  have hc : 0 < nonmatchMean p .inner := hp.2.2.2.2.1
+  have hNpos := (hN .inner).eventually (lt_mem_nhds hc)
   have hgap : ∀ᶠ n in atTop,
       empiricalNonmatch G n ω .inner < empiricalMatch G n ω .inner := by
     have hz := ((hM .inner).sub (hN .inner)).eventually
-      (gt_mem_nhds (sub_pos.mpr (internal_mean_gap hp)))
+      (lt_mem_nhds (sub_pos.mpr (internal_mean_gap hp)))
     exact hz.mono (fun _ hz => sub_pos.mp hz)
   have hq := q_bounds hp
-  have hplo := hP.eventually (gt_mem_nhds (by linarith : 0 < 1 - q p))
-  have hphi := hP.eventually (lt_mem_nhds (by linarith : 1 - q p < 1))
-  filter_upwards [hcounts, hNpos, hgap, hplo, hphi] with n hc hn hg hl hh
-  exact ⟨hc.1, hc.2.1, hc.2.2, hn, hg, hl, hh⟩
+  have hplo := hP.eventually (lt_mem_nhds (by linarith : 0 < 1 - q p))
+  have hphi := hP.eventually (gt_mem_nhds (by linarith : 1 - q p < 1))
+  filter_upwards [hcounts, hNpos, hgap, hplo, hphi] with n hcounts hn hg hl hh
+  exact ⟨hcounts.1, hcounts.2.1, hcounts.2.2, hn, hg, hl, hh⟩
 
 theorem original_castles_ae_limit {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (G : ℕ → Ω → Gene)

@@ -39,7 +39,7 @@ assert metadata['version'] == 'v0.4'
 schema = json.loads((palomar/'v0.4.schema.json').read_text())
 jsonschema.Draft202012Validator(schema).validate(metadata)
 assert {x['lean'] for x in metadata['alignment']['statements']} == {'CastlesBias.'+x for x in sync.TARGETS}
-assert all(x['status'] == 'proof-draft-uncompiled' for x in metadata['alignment']['statements'])
+assert all(x['status'] == 'verified-by-comparator' for x in metadata['alignment']['statements'])
 report = {
     'result': 'PASS',
     'snapshot_targets': len(sync.TARGETS),
@@ -49,9 +49,6 @@ report = {
     'challenge_intentional_placeholders': len(sync.TARGETS),
     'metadata_schema': 'official v0.4',
     'mathlib_revision': pin,
-    'lean_compiled': False,
-    'kernel_audit_executed': False,
-    'comparator_executed': False,
 }
 (ROOT/'checks'/'source-audit.json').write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
 print(json.dumps(report, indent=2, sort_keys=True))

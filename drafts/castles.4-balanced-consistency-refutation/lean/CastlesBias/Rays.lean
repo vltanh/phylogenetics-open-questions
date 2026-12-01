@@ -5,10 +5,10 @@ open Filter MeasureTheory ProbabilityTheory
 open scoped Topology BigOperators
 noncomputable section
 
-theorem scaled_valid {p : Parameters} (hp : Valid p) {λ : ℝ} (hλ : 0 < λ) :
-    Valid (scaledRates p λ) := by
+theorem scaled_valid {p : Parameters} (hp : Valid p) {rateScale : ℝ} (hScale : 0 < rateScale) :
+    Valid (scaledRates p rateScale) := by
   rcases hp with ⟨hs, ht, ha, hb, hc, hla, hlb, hlc, hld⟩
-  exact ⟨hs, ht, mul_pos hλ ha, mul_pos hλ hb, hc, hla, hlb, hlc, hld⟩
+  exact ⟨hs, ht, mul_pos hScale ha, mul_pos hScale hb, hc, hla, hlb, hlc, hld⟩
 
 theorem ray_basic_positive {p : Parameters} (hp : Valid p) :
     0 < rayJ p ∧ 0 < rayK p ∧ 0 < rayR p := by
@@ -55,8 +55,8 @@ theorem ray_coefficients_positive {p : Parameters} (hp : Valid p) :
   dsimp [rayA, rayB, rayC]
   exact ⟨mul_pos hJ (directional_deficit_pos hp), by positivity, by positivity⟩
 
-theorem ray_polynomial (p : Parameters) (λ : ℝ) :
-    biasPolynomial (scaledRates p λ) = -rayA p * λ ^ 2 + rayB p * λ + rayC p := by
+theorem ray_polynomial (p : Parameters) (rateScale : ℝ) :
+    biasPolynomial (scaledRates p rateScale) = -rayA p * rateScale ^ 2 + rayB p * rateScale + rayC p := by
   dsimp [biasPolynomial, scaledRates, U, D, trueInternal, rayA, rayB, rayC,
     rayJ, rayK, rayR, q, x, y]
   ring
@@ -84,50 +84,52 @@ theorem positive_root_laws {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) 
   have hr : 0 < r := by dsimp [r, positiveRoot]; positivity
   exact ⟨hr, hroot, by change 0 < A * r - B; linarith⟩
 
-theorem quadratic_signs {A B C λ : ℝ} (hA : 0 < A) (hB : 0 < B)
-    (hC : 0 < C) (hλ : 0 < λ) :
-    (0 < -A * λ ^ 2 + B * λ + C ↔ λ < positiveRoot A B C) ∧
-    (-A * λ ^ 2 + B * λ + C = 0 ↔ λ = positiveRoot A B C) ∧
-    (-A * λ ^ 2 + B * λ + C < 0 ↔ positiveRoot A B C < λ) := by
+theorem quadratic_signs {A B C rateScale : ℝ} (hA : 0 < A) (hB : 0 < B)
+    (hC : 0 < C) (hScale : 0 < rateScale) :
+    (0 < -A * rateScale ^ 2 + B * rateScale + C ↔ rateScale < positiveRoot A B C) ∧
+    (-A * rateScale ^ 2 + B * rateScale + C = 0 ↔ rateScale = positiveRoot A B C) ∧
+    (-A * rateScale ^ 2 + B * rateScale + C < 0 ↔ positiveRoot A B C < rateScale) := by
   let r := positiveRoot A B C
   rcases positive_root_laws hA hB hC with ⟨hr, hroot, hcoef⟩
-  have hf : -A * λ ^ 2 + B * λ + C = (r - λ) * (A * (r + λ) - B) := by
+  have hf : -A * rateScale ^ 2 + B * rateScale + C = (r - rateScale) * (A * (r + rateScale) - B) := by
     change A * r ^ 2 - B * r - C = 0 at hroot
     linear_combination -hroot
-  have hc : 0 < A * (r + λ) - B := by
+  have hc : 0 < A * (r + rateScale) - B := by
     change 0 < A * r - B at hcoef
-    nlinarith [mul_pos hA hλ]
+    nlinarith [mul_pos hA hScale]
   constructor
   · rw [hf, mul_pos_iff_of_pos_right hc, sub_pos]
   constructor
   · rw [hf, mul_eq_zero, or_iff_left (ne_of_gt hc), sub_eq_zero]
     exact eq_comm
-  · have hn : -A * λ ^ 2 + B * λ + C < 0 ↔ 0 < -(-A * λ ^ 2 + B * λ + C) := neg_pos.symm
+  · have hn : -A * rateScale ^ 2 + B * rateScale + C < 0 ↔ 0 < -(-A * rateScale ^ 2 + B * rateScale + C) := neg_pos.symm
     rw [hn, hf, ← neg_mul, mul_pos_iff_of_pos_right hc]
-    change 0 < -(r - λ) ↔ r < λ
+    change 0 < -(r - rateScale) ↔ r < rateScale
     constructor <;> intro h <;> linarith
 
-theorem exact_rate_threshold {p : Parameters} (hp : Valid p) {λ : ℝ} (hλ : 0 < λ) :
+theorem exact_rate_threshold {p : Parameters} (hp : Valid p) {rateScale : ℝ} (hScale : 0 < rateScale) :
     0 < threshold p ∧
-    (trueInternal (scaledRates p λ) < populationInternal (scaledRates p λ) ↔ λ < threshold p) ∧
-    (populationInternal (scaledRates p λ) = trueInternal (scaledRates p λ) ↔ λ = threshold p) ∧
-    (populationInternal (scaledRates p λ) < trueInternal (scaledRates p λ) ↔ threshold p < λ) := by
+    (trueInternal (scaledRates p rateScale) < populationInternal (scaledRates p rateScale) ↔ rateScale < threshold p) ∧
+    (populationInternal (scaledRates p rateScale) = trueInternal (scaledRates p rateScale) ↔ rateScale = threshold p) ∧
+    (populationInternal (scaledRates p rateScale) < trueInternal (scaledRates p rateScale) ↔ threshold p < rateScale) := by
   rcases ray_coefficients_positive hp with ⟨hA, hB, hC⟩
-  rcases internal_bias_classification (scaled_valid hp hλ) with ⟨ho, he, hu⟩
+  rcases internal_bias_classification (scaled_valid hp hScale) with ⟨ho, he, hu⟩
   rw [ray_polynomial] at ho he hu
-  rcases quadratic_signs hA hB hC hλ with ⟨qo, qe, qu⟩
+  rcases quadratic_signs hA hB hC hScale with ⟨qo, qe, qu⟩
   exact ⟨(positive_root_laws hA hB hC).1, ho.trans qo, he.trans qe, hu.trans qu⟩
 
-theorem ray_estimate_envelope {p : Parameters} (hp : Valid p) {λ : ℝ} (hλ : 0 < λ) :
-    3 * (λ * rayK p + p.c * rayR p) / D p < populationInternal (scaledRates p λ) ∧
-    populationInternal (scaledRates p λ) <
-      3 * (λ * rayK p + p.c * rayR p) / D p + p.c / 3 := by
-  have hs := scaled_valid hp hλ
+theorem ray_estimate_envelope {p : Parameters} (hp : Valid p) {rateScale : ℝ} (hScale : 0 < rateScale) :
+    3 * (rateScale * rayK p + p.c * rayR p) / D p < populationInternal (scaledRates p rateScale) ∧
+    populationInternal (scaledRates p rateScale) <
+      3 * (rateScale * rayK p + p.c * rayR p) / D p + p.c / 3 := by
+  have hs := scaled_valid hp hScale
   have hb := taylor_bounds hs.2.2.2.2.1 (delta_pos hs)
-  have he : deltaInner (scaledRates p λ) = 3 * (λ * rayK p + p.c * rayR p) / D p := by
+  have he : deltaInner (scaledRates p rateScale) = 3 * (rateScale * rayK p + p.c * rayR p) / D p := by
     dsimp [deltaInner, U, scaledRates, rayK, rayR, D, q, x, y]
     ring
-  simpa only [populationInternal, he, scaledRates] using hb
+  change deltaInner (scaledRates p rateScale) < populationInternal (scaledRates p rateScale) ∧
+    populationInternal (scaledRates p rateScale) < deltaInner (scaledRates p rateScale) + p.c / 3 at hb
+  simpa only [he] using hb
 
 end
 end CastlesBias

@@ -106,8 +106,8 @@ def codeLengths (M N : Edge → ℝ) (pHat : ℝ) (e : Edge) : ℝ :=
   if e = .inner then codeInternal (M .inner) (N .inner)
   else codeTerminal (M e) (N e) (codeInternal (M .inner) (N .inner)) pHat
 
-def scaledRates (p : Parameters) (λ : ℝ) : Parameters :=
-  { p with a := λ * p.a, b := λ * p.b }
+def scaledRates (p : Parameters) (rateScale : ℝ) : Parameters :=
+  { p with a := rateScale * p.a, b := rateScale * p.b }
 def rayJ (p : Parameters) : ℝ := trueInternal p
 def rayK (p : Parameters) : ℝ := p.a * H p.s + p.b * H p.t
 def rayR (p : Parameters) : ℝ := (1 - x p) * (1 - y p)
@@ -167,7 +167,7 @@ namespace CastlesBias
 open scoped BigOperators
 
 open Filter MeasureTheory ProbabilityTheory
-open scoped Topology
+open scoped Topology Function
 
 theorem original_internal_formula {p : Parameters} (hp : Valid p) :
     (3 * x p * (p.a - p.c) + p.c * q p + 3 * y p * (p.b - p.c) +
@@ -246,21 +246,21 @@ theorem ray_coefficients_positive {p : Parameters} (hp : Valid p) :
     0 < rayA p ∧ 0 < rayB p ∧ 0 < rayC p := by
   sorry
 
-theorem ray_polynomial (p : Parameters) (λ : ℝ) :
-    biasPolynomial (scaledRates p λ) = -rayA p * λ ^ 2 + rayB p * λ + rayC p := by
+theorem ray_polynomial (p : Parameters) (rateScale : ℝ) :
+    biasPolynomial (scaledRates p rateScale) = -rayA p * rateScale ^ 2 + rayB p * rateScale + rayC p := by
   sorry
 
-theorem exact_rate_threshold {p : Parameters} (hp : Valid p) {λ : ℝ} (hλ : 0 < λ) :
+theorem exact_rate_threshold {p : Parameters} (hp : Valid p) {rateScale : ℝ} (hScale : 0 < rateScale) :
     0 < threshold p ∧
-    (trueInternal (scaledRates p λ) < populationInternal (scaledRates p λ) ↔ λ < threshold p) ∧
-    (populationInternal (scaledRates p λ) = trueInternal (scaledRates p λ) ↔ λ = threshold p) ∧
-    (populationInternal (scaledRates p λ) < trueInternal (scaledRates p λ) ↔ threshold p < λ) := by
+    (trueInternal (scaledRates p rateScale) < populationInternal (scaledRates p rateScale) ↔ rateScale < threshold p) ∧
+    (populationInternal (scaledRates p rateScale) = trueInternal (scaledRates p rateScale) ↔ rateScale = threshold p) ∧
+    (populationInternal (scaledRates p rateScale) < trueInternal (scaledRates p rateScale) ↔ threshold p < rateScale) := by
   sorry
 
-theorem ray_estimate_envelope {p : Parameters} (hp : Valid p) {λ : ℝ} (hλ : 0 < λ) :
-    3 * (λ * rayK p + p.c * rayR p) / D p < populationInternal (scaledRates p λ) ∧
-    populationInternal (scaledRates p λ) <
-      3 * (λ * rayK p + p.c * rayR p) / D p + p.c / 3 := by
+theorem ray_estimate_envelope {p : Parameters} (hp : Valid p) {rateScale : ℝ} (hScale : 0 < rateScale) :
+    3 * (rateScale * rayK p + p.c * rayR p) / D p < populationInternal (scaledRates p rateScale) ∧
+    populationInternal (scaledRates p rateScale) <
+      3 * (rateScale * rayK p + p.c * rayR p) / D p + p.c / 3 := by
   sorry
 
 theorem witness_valid {r : ℝ} (hr : 0 < r) : Valid (witness r) := by

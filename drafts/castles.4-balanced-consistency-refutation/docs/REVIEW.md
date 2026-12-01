@@ -68,11 +68,14 @@ radical typo. The known Taylor bias is credited prominently in the abstract.
 The history replay is credited reuse from the companion first-moment package.
 The new estimator, threshold and interval checks are specific to this question.
 
-Final source audit: 62 complete canonical theorem bodies and 30 independent
+The source audit found 62 canonical theorem bodies and 30 independent
 Palomar targets, with matching target headers, no Solution admissions, and valid
-official v0.4 metadata. The seven-page PDF was built twice and visually checked;
-the final LaTeX log has no warnings, overflow boxes or unresolved references.
+official v0.4 metadata. The manuscript PDF was rebuilt from its LaTeX source.
 
-No Lean compilation, kernel verification, runtime axiom audit, Comparator,
-NanoDa, independent human review, original-author endorsement or external
-Palomar submission is represented as having occurred.
+The compiled build passed on Lean 4.37.0-rc1 with Mathlib
+`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. All 30 original targets passed the
+compiled axiom audit and sandboxed Comparator replay with the default Lean
+kernel. The existing Solution audit checked 114 declarations and accepted
+only `propext`, `Quot.sound` and `Classical.choice`. The repairs address
+reserved binder names, neighborhood and pointwise limit APIs, and arithmetic
+rewrites. The original theorem hypotheses and conclusions are preserved.

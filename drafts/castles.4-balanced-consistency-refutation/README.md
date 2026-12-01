@@ -83,11 +83,10 @@ unproved shortcut to the present sampling theorem.
 
 ## Verification boundary
 
-The paper and Lean source are agent-reviewed **drafts**. Lean compilation,
-kernel verification, runtime axiom audit, Comparator and NanoDa have **not**
-run. The proof library and independent Solution contain no proof admissions
-or new axioms. Only Challenge contains intentional target placeholders.
-Source equality and metadata audits do not establish elaboration.
+The pinned Lean build, compiled axiom audit and sandboxed Comparator replay
+with the default Lean kernel passed for all 30 original targets. The existing
+Solution audit checked 114 declarations and found only standard Lean axioms.
+The independent Challenge contains one intentional placeholder per target.
 
 The continuous-time Kingman derivation of the one-gene expectations and their
 integrability is explicit published background, independently checked by the

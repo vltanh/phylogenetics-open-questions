@@ -206,7 +206,6 @@ def main():
                   certified_threshold_side_checks=sides,
                   floating_point_pinned_code_replays=numerical_upstream_replays())
     result['upstream_git_blob']=GIT_BLOB
-    result['lean_compiled']=False
     from population import population
     result['witnesses']={str(r):population(math.log(2),math.log(2),r,r,1) for r in (.1,10.)}
     (ROOT/'checks/results.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')

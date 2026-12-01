@@ -94,7 +94,7 @@ consistency question partial: one admissible failure suffices, and we prove more
 
 ## Verification status
 
-Complete source-reviewed Lean proof draft; no compilation, kernel check,
-axiom audit, Comparator or NanoDa execution. Independent Challenge and Solution
-each import only Mathlib. Pinned dependencies and exact header synchronization
-are supplied. Python computations are checks, not proofs extracted from Lean.
+The pinned Lean build, axiom audit and sandboxed default-kernel Comparator
+replay passed for all 30 targets. The independent Challenge and Solution each
+import only Mathlib. The Python checks independently test the algebra, model
+moments and pinned code expressions.

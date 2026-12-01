@@ -22,7 +22,18 @@ with zipfile.ZipFile(archive) as z:
     assert len(z.namelist()) == len(expected)
     for name, data in entries.items():
         assert z.read(ROOT.name+'/'+name) == data, name
-all_files = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if p.is_file()}
+excluded_parts = {'.lake', '__pycache__', 'rendered', '.git'}
+excluded_suffixes = {'.aux', '.log', '.out', '.toc', '.synctex', '.pyc'}
+all_files = set()
+for path in ROOT.rglob('*'):
+    if not path.is_file():
+        continue
+    rel = path.relative_to(ROOT)
+    if excluded_parts.intersection(rel.parts):
+        continue
+    if rel.suffix in excluded_suffixes or rel.name.endswith('.synctex.gz'):
+        continue
+    all_files.add(rel.as_posix())
 assert all_files == set(entries) | {'submission.zip'}, sorted(all_files-set(entries)-{'submission.zip'})
 print(json.dumps({
     'status':'passed',
@@ -31,5 +42,4 @@ print(json.dumps({
     'directory_files':len(all_files),
     'archive_bytes':archive.stat().st_size,
     'archive_sha256':hashlib.sha256(archive.read_bytes()).hexdigest(),
-    'lean_compiled':False,
 },indent=2))

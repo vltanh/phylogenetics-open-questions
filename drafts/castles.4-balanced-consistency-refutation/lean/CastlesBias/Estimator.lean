@@ -29,7 +29,10 @@ theorem code_internal_eq_taylor {M N : ℝ} (hN : 0 < N) (hMN : N < M) :
     field_simp [hn]
     ring
   unfold codeInternal
-  rw [if_pos hMN, hr, Real.sqrt_mul (sq_nonneg (3 / N)), Real.sqrt_sq hscale]
+  rw [if_pos hMN]
+  change (3 * ((M - N) / N) + Real.sqrt (3 * ((M - N) / N) * (4 + 3 * ((M - N) / N)))) *
+    N / 6 = taylor N (M - N)
+  rw [hr, Real.sqrt_mul (sq_nonneg (3 / N)), Real.sqrt_sq hscale]
   unfold taylor
   field_simp [hn]
   ring
@@ -42,9 +45,9 @@ theorem code_internal_tendsto {M N : ℕ → ℝ} {m n : ℝ}
     (hM : Tendsto M atTop (𝓝 m)) (hN : Tendsto N atTop (𝓝 n))
     (hn : 0 < n) (hmn : n < m) :
     Tendsto (fun k => codeInternal (M k) (N k)) atTop (𝓝 (taylor n (m - n))) := by
-  have hpos : ∀ᶠ k in atTop, 0 < N k := hN.eventually (gt_mem_nhds hn)
+  have hpos : ∀ᶠ k in atTop, 0 < N k := hN.eventually (lt_mem_nhds hn)
   have hlt : ∀ᶠ k in atTop, N k < M k :=
-    (hM.sub hN).eventually (gt_mem_nhds (sub_pos.mpr hmn)) |>.mono
+    (hM.sub hN).eventually (lt_mem_nhds (sub_pos.mpr hmn)) |>.mono
       (fun _ h => sub_pos.mp h)
   have heq : (fun k => codeInternal (M k) (N k)) =ᶠ[atTop]
       (fun k => taylor (N k) (M k - N k)) := by
@@ -54,7 +57,8 @@ theorem code_internal_tendsto {M N : ℕ → ℝ} {m n : ℝ}
 
 theorem population_code_internal {p : Parameters} (hp : Valid p) :
     codeInternal (matchMean p .inner) (nonmatchMean p .inner) = populationInternal p := by
-  rw [code_internal_eq_taylor hp.2.2.2.2.1 (internal_mean_gap hp)]
+  have hn : 0 < nonmatchMean p .inner := hp.2.2.2.2.1
+  rw [code_internal_eq_taylor hn (internal_mean_gap hp)]
   simp [populationInternal, matchMean, nonmatchMean, meanDifference]
 
 theorem population_terminal_formula {p : Parameters} (hp : Valid p) (e : Edge)
@@ -99,7 +103,8 @@ theorem code_lengths_tendsto {p : Parameters} (hp : Valid p)
   have hThree : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds
   have hlog : Tendsto (fun n => -Real.log (1 - P n)) atTop (𝓝 (depth p)) := by
     have hq : 1 - (1 - q p) ≠ 0 := by have := (q_bounds hp).1; linarith
-    simpa [population_log_depth] using ((hOne.sub hP).log hq).neg
+    rw [← population_log_depth p]
+    exact ((hOne.sub hP).log hq).neg
   apply tendsto_pi_nhds.2
   intro e
   by_cases he : e = .inner
@@ -113,7 +118,7 @@ theorem code_lengths_tendsto {p : Parameters} (hp : Valid p)
         ((hM e).sub (hN e))).div_const 3)
     have heq := population_terminal_formula hp e he
     rw [codeTerminal, population_log_depth] at heq
-    simpa only [codeLengths, if_neg he, codeTerminal, heq] using hall
+    simpa only [codeLengths, if_neg he, codeTerminal, heq, Pi.div_apply] using hall
 
 theorem bias_factorization {p : Parameters} (hp : Valid p) :
     biasPolynomial p = D p * (populationInternal p - trueInternal p) *
@@ -157,7 +162,8 @@ theorem underestimation_witness :
   have hb := (taylor_bounds hp.2.2.2.2.1 (delta_pos hp)).2
   change populationInternal (witness 10) < deltaInner (witness 10) + 1 / 3 at hb
   rcases witness_values 10 with ⟨hi, hΔ⟩
-  rw [hi, hΔ] at *
+  rw [hΔ] at hb
+  rw [hi]
   have hL := log_two_bounds.2
   linarith
 
@@ -167,7 +173,8 @@ theorem overestimation_witness :
   have hb := (taylor_bounds hp.2.2.2.2.1 (delta_pos hp)).1
   change deltaInner (witness (1 / 10)) < populationInternal (witness (1 / 10)) at hb
   rcases witness_values (1 / 10) with ⟨hi, hΔ⟩
-  rw [hi, hΔ] at *
+  rw [hΔ] at hb
+  rw [hi]
   have hL := log_two_bounds.1
   linarith
 

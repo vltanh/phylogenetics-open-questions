@@ -23,7 +23,7 @@ def expected():
     challenge = ('import Mathlib\n\n' + banner +
         '/-! Independent statement file. Target admissions are intentional and are not proof claims. -/\n\n' +
         definitions + '\n\nnamespace CastlesBias\n\nopen scoped BigOperators\n\n' +
-        'open Filter MeasureTheory ProbabilityTheory\nopen scoped Topology\n\n')
+        'open Filter MeasureTheory ProbabilityTheory\nopen scoped Topology Function\n\n')
     for name in TARGETS:
         pattern = rf'^theorem {re.escape(name)}\b[\s\S]*? := by'
         matches = re.findall(pattern, all_source, re.M)
@@ -44,9 +44,7 @@ def expected():
     audit = '''import CastlesBias.Solution
 import Lean
 
-/-! Run only after compilation is authorized and completed. This file has not been run.
-The standalone Solution contains all definitions and proofs. The independent Challenge
-must never be imported here. Legacy (non-module) Solution exports its proof terms. -/
+/-! Audit all declarations of the standalone Solution. -/
 
 open Lean Elab Command
 
