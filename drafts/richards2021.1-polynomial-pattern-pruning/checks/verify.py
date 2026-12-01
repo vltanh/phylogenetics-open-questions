@@ -91,7 +91,7 @@ def run():
     report['five_taxon_full_posterior']={'topologies':105,'all_positive':True,'sum':'1',
        'one_site_lily_shared_equal':True,'maximizers':[k for k,v in probs.items() if v==max(probs.values())]}
     print(f'105-topology posterior verified in {time.perf_counter()-start:.3f}s',flush=True)
-    report['lean_compiled']=False
+    report['lean_compiled_by_this_numerical_check']=False
     report['status']='passed'
     return report
 
