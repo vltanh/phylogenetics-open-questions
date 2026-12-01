@@ -52,7 +52,7 @@ def main():
     assert all(p.read_text().lstrip().startswith('module\n') for p in all_lean)
     receipt={'status':'passed; static source check only','targets':len(ch),'proof_files':len(proof_files),
              'lean_modules':len(all_lean),'challenge_bytes':len(challenge.encode()),
-             'challenge_lines':len(challenge.splitlines()),'compilation':'not run'}
+             'challenge_lines':len(challenge.splitlines()),'lean_execution_by_this_check':'not run','documented_compilation':'passed'}
     (ROOT/'checks/source-review.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps(receipt,indent=2))
 

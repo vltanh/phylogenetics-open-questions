@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create or verify a deterministic, self-contained Palomar source archive.
 
-The immutable Git coordinates are in PALOMAR.json alongside this archive.
+The integration and historical Git coordinates are in PALOMAR.json alongside this archive.
 They are external to its payload to avoid a self-referential commit/hash.
 """
 from __future__ import annotations

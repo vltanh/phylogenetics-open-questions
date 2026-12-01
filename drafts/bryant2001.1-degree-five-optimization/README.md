@@ -3,7 +3,7 @@
 **Question:** `bryant2001.1` — Bryant and Steel (2001), extension of their
 `O(n^(d+2))` split-constrained quartet optimization bound to larger fixed degrees.
 
-**Draft resolution:** an exact **`O_d(n^(d+2))` algorithm for every fixed
+**Claimed resolution, verified in pinned Lean:** an exact **`O_d(n^(d+2))` algorithm for every fixed
 `d >= 4`**, including signed rational quartet weights and infeasible inputs,
 under the broader assumption of a rooted weak hierarchy. Combined with the
 published weakly-compatible degree-three case, this answers the original
@@ -11,9 +11,13 @@ all-fixed-degree conjecture. This revision strengthens the earlier degree-five
 partial result in the same question directory.
 
 The mathematical proof and exact prototype have independent cross-reviews.
-The Lean development is a complete, source-reviewed **uncompiled draft**.
-No kernel verification, external expert endorsement or Palomar acceptance is
-claimed. The appropriate status is a full **draft claim**, pending those checks.
+The full pinned Lean build passes; an enforcing module-aware audit checks all
+217 library/Solution declarations with only standard axioms. Comparator accepts
+all 24 original targets with both NanoDa and Lean default kernels. All 69
+original public and private theorem statements are preserved, and the shared
+definition module is byte-identical to the original PR archive. This unpublished
+complete result remains Claimed. No human specialist endorsement or external
+Palomar submission is claimed.
 
 ## What establishes the bound
 
@@ -41,7 +45,7 @@ original weakly-compatible split input class.
   credit, and the formalization boundary.
 - `checks/solver.py`: exact rational optimizer with the new trie enumerator.
 - `checks/verify.py`, `checks/verification.json`: independent finite checks.
-- `lean/DegreeFive/`: complete uncompiled proof sources, including the generic
+- `lean/DegreeFive/`: verified proof sources, including the generic
   multiclass counting lemma and actual partition-labeling/decoding bridges.
 - `lean/palomar/DegreeFive/`: **24** independent Challenge/Solution targets,
   Comparator configuration and v0.4 metadata.
@@ -59,11 +63,12 @@ and all 256 Boolean-cube masks. The optimizer matches direct tree scoring on
 64 signed-rational profiles, considering 39,256 literal trees and scoring
 1,744 feasible trees. Degree six is included.
 
-The proof interfaces and copied definitions are synchronized. Source checks,
-metadata validation and rendered-PDF review are recorded separately from Lean
-elaboration. No Lean compilation, kernel check, executed axiom audit,
-Comparator/NanoDa run or external Palomar submission has occurred. Proof holes
-occur only in the intentional Challenge.
+The proof interfaces and copied definitions are synchronized. The pinned full
+build, enforcing audit, Comparator, metadata validation, exact checks and
+rendered-PDF review passed during integration on 30 November 2026. The audit
+allows only `propext`, `Classical.choice` and `Quot.sound`. Proof holes occur
+only in the intentional Challenge. [REVIEW.md](REVIEW.md) records scope and
+[docs/CREDITS.md](docs/CREDITS.md) records the integration work.
 
 The published tree/decomposition correspondence and quartet recurrence, RAM
 accounting, the standard interval example and Python-to-Lean extraction remain
@@ -87,7 +92,7 @@ quartet weights are zero; signed integers and fraction strings such as `"7/2"`
 are supported. The example is a rooted weak hierarchy outside weak split
 compatibility and returns score `7/2`.
 
-The implementation uses an actual binary prefix trie and exact Python rational
+The complexity bound counts arithmetic operations, following the source model; rational bit complexity is outside the claim. The implementation uses an actual binary prefix trie and exact Python rational
 arithmetic. Its purpose is a reproducible small-instance optimizer; no claim of
 large biological-dataset scalability is made.
 
@@ -114,8 +119,7 @@ the question and quartet recurrence; Haussler and Long are credited for the
 classical multiclass counting framework. No person has endorsed the manuscript
 or certified every proof. The package follows the repository's Apache-2.0 license.
 
-`PALOMAR.json` identifies the immutable scoped source revision and submission
-paths. The archive contains the full payload and `PAYLOAD.sha256`;
+`PALOMAR.json` identifies the integrated package and submission paths. The archive contains the full payload and `PAYLOAD.sha256`;
 `palomar-submission.zip.sha256` records its hash. Regenerate with
 `python checks/package_submission.py` only after deliberate source changes,
-then update the scoped source coordinates as described in `SUBMISSION.md`.
+then select the final reviewed commit as described in `SUBMISSION.md`.

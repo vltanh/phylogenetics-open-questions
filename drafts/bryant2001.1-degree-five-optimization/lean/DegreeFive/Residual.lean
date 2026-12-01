@@ -6,12 +6,14 @@ public import DegreeFive.Hull
 namespace DegreeFive
 variable {α : Type*} [DecidableEq α]
 
+set_option synthInstance.maxSize 1000 in
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 /-- The eight-corner check: with all four first-two-coordinate cells present,
 weak hierarchy leaves only a constant or a signed coordinate as the third bit. -/
 theorem cube_classification : ∀ P : Finset Cube, CubeWeak P → CubeCross P →
     ∃ i : Fin 6, ∀ p ∈ P, p.2.2 = gate i p.1 p.2.1 := by
+  unfold CubeWeak CubeCross
   decide
 
 theorem side_mem {C : Finset (Finset α)} {R A : Finset α}
@@ -88,7 +90,8 @@ theorem crossing_residual_classification {C : Finset (Finset α)}
     intro x
     by_cases hxR : x ∈ R
     · have hb := hbits x hxR
-      simpa [gate, hxR] using hb
+      have hbool : decide (x ∈ D) = decide (x ∉ A) := by simpa [gate] using hb
+      simpa [hxR] using (decide_eq_decide.mp hbool)
     · have hxD : x ∉ D := fun h => hxR (hDsub h)
       simp [hxD, hxR]
   · right; right; left
@@ -105,7 +108,8 @@ theorem crossing_residual_classification {C : Finset (Finset α)}
     intro x
     by_cases hxR : x ∈ R
     · have hb := hbits x hxR
-      simpa [gate, hxR] using hb
+      have hbool : decide (x ∈ D) = decide (x ∉ B) := by simpa [gate] using hb
+      simpa [hxR] using (decide_eq_decide.mp hbool)
     · have hxD : x ∉ D := fun h => hxR (hDsub h)
       simp [hxD, hxR]
 
@@ -118,7 +122,7 @@ theorem noncross_laminar {R A B : Finset α} {a : α}
   push_neg at hc
   obtain ⟨s, t, hst⟩ := hc
   have he : side R A s ∩ side R B t = ∅ :=
-    Finset.not_nonempty_iff_eq_empty.mp hst
+    hst
   cases s <;> cases t
   · have ha : a ∈ side R A false ∩ side R B false := by
       simp [side, haR, haA, haB]
@@ -211,7 +215,7 @@ theorem residual_count {C : Finset (Finset α)} (hW : WeakHierarchy C)
       exact no_three_disjoint_residuals hW
         (Finset.mem_filter.mp hAF).2.1 (Finset.mem_filter.mp hBF).2.1
         (Finset.mem_filter.mp hDF).2.1 da db dc
-    have hmap : Set.MapsTo Finset.card (↑F) (↑(Finset.range R.card)) := by
+    have hmap : Set.MapsTo (fun A : Finset α => A.card) (F : Set (Finset α)) ((Finset.range R.card) : Set ℕ) := by
       intro A hAF
       have ha : ResidualSide C R A := (Finset.mem_filter.mp hAF).2.1
       exact Finset.mem_range.mpr (Finset.card_lt_card ha.2.2.1)

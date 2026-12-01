@@ -177,7 +177,7 @@ theorem prefix_step_exact {n q : ℕ} (C : Finset (Finset (Fin (n + 1))))
     apply Finset.mem_filter.mpr
     refine ⟨?_, hv⟩
     apply Finset.mem_image.mpr
-    refine ⟨(Fin.init f, f (Fin.last n)), ?_, Fin.snoc_init_self⟩
+    refine ⟨(Fin.init f, f (Fin.last n)), ?_, Fin.snoc_init_self f⟩
     apply Finset.mem_product.mpr
     refine ⟨?_, Finset.mem_univ _⟩
     apply Finset.mem_filter.mpr
@@ -248,6 +248,7 @@ theorem partition_has_coloring {n r : ℕ} {C P : Finset (Finset (Fin n))}
         rw [← hP.2.2.2]
         exact Finset.mem_biUnion.mpr ⟨(e.symm j).val, (e.symm j).property, hx'⟩
       simp [orientedFiber, f, hx, hm]
+      exact Ne.symm (Fin.succ_ne_zero j)
   have hparent : orientedFiber 0 0 f = V := by
     ext x
     by_cases hx : x ∈ V <;> simp [orientedFiber, f, hx]

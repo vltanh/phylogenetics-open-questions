@@ -51,7 +51,7 @@ private theorem extend_chop {n q : ℕ} (f : Fin (n + 1) → Fin q) :
 
 private theorem castSucc_inj (n : ℕ) : Function.Injective (@Fin.castSucc n) := by
   intro i j h
-  exact Fin.ext (congrArg Fin.val h)
+  exact Fin.ext (congrArg (fun x : Fin (n+1) => x.val) h)
 
 private noncomputable def prefixFamily {n q : ℕ} (F : Finset (Fin (n + 1) → Fin q)) :
     Finset (Fin n → Fin q) := by
@@ -129,7 +129,7 @@ private theorem slice_intersection_dimension {n q d : ℕ}
         rw [hv, huv i hiI]
         simp [S₀, hiI]
   have h := hF _ hs
-  rw [card_insert_of_not_mem hlast,
+  rw [card_insert_of_notMem hlast,
     card_image_of_injective _ (castSucc_inj n)] at h
   omega
 
@@ -222,7 +222,7 @@ private theorem class_card_recurrence {n q B : ℕ}
       _ = q * q * B := by simp [mul_assoc]
   calc
     F.card ≤ (R ∪ D).card := card_le_card hcover
-    _ ≤ R.card + D.card := card_union_le
+    _ ≤ R.card + D.card := card_union_le _ _
     _ ≤ A.card + q * q * B := Nat.add_le_add hR hD
 
 private theorem power_step (x d : ℕ) : x ^ (d + 1) + x ^ d ≤ (x + 1) ^ (d + 1) := by

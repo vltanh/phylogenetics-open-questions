@@ -6,6 +6,8 @@ public import DegreeFive.Residual
 namespace DegreeFive
 variable {α : Type*} [DecidableEq α]
 
+attribute [local simp] Finset.insert_subset_iff Finset.singleton_subset_iff
+
 theorem part_subset {C P : Finset (Finset α)} {V A : Finset α}
     (hP : Partition C P V) (hA : A ∈ P) : A ⊆ V := by
   intro x hx
@@ -87,7 +89,8 @@ theorem two_child_signature {U V : Finset α} {C P : Finset (Finset α)}
   have hparent : hull U C {a,b} = V := hab.trans hspan
   have hAB : A.val ≠ B.val := by
     intro hAB
-    have hpair : {a,b} ⊆ A.val := by simp [haA, hAB, hbB]
+    have hpair : {a,b} ⊆ A.val :=
+      Finset.insert_subset_iff.mpr ⟨haA, Finset.singleton_subset_iff.mpr (hAB.symm ▸ hbB)⟩
     have hVA : V ⊆ A.val := by rw [← hparent]; exact hull_le (hP.1 A.property) hpair
     exact (part_proper hP A.property hr).2 hVA
   have eA : ∃ a' ∈ A.val, hull U C {a,a'} = A.val := by
@@ -174,9 +177,10 @@ theorem decomposition_signature {U V : Finset α} {C P : Finset (Finset α)}
   let A := child₁ U C s
   let B := child₂ U C s
   let P' := (P.erase A).erase B
-  have hB' : B ∈ P.erase A := by simp [hB, Ne.symm hAB]
+  have hB' : B ∈ P.erase A := Finset.mem_erase.mpr ⟨Ne.symm hAB, hB⟩
   have hcardP' : P'.card = P.card - 2 := by
-    simp only [P', Finset.card_erase_of_mem hB', Finset.card_erase_of_mem hA]
+    change ((P.erase A).erase B).card = _
+    rw [Finset.card_erase_of_mem hB', Finset.card_erase_of_mem hA]
     omega
   have htwo : 1 < P'.card := by omega
   obtain ⟨D, F, hD, hF, hDF⟩ := Finset.one_lt_card_iff.mp htwo
@@ -199,8 +203,15 @@ theorem decomposition_signature {U V : Finset α} {C P : Finset (Finset α)}
     Finset.mem_powersetCard.mpr ⟨hEP.trans hP.1, hcardE⟩
   have hset : P = insert A (insert B (insert D (insert F E))) := by
     ext X
-    simp only [E, P', Finset.mem_insert, Finset.mem_erase]
-    aesop
+    by_cases hXA : X = A
+    · subst X; simp [A, hA]
+    by_cases hXB : X = B
+    · subst X; simp [B, hB]
+    by_cases hXD : X = D
+    · subst X; simp [hDP]
+    by_cases hXF : X = F
+    · subst X; simp [hFP]
+    simp [E, P', hXA, hXB, hXD, hXF]
   have hDE : D ∉ E := by simp [E]
   have hFE : F ∉ E := by simp [E]
   have hres : residual U C s E = D ∪ F := by
@@ -218,14 +229,28 @@ theorem decomposition_signature {U V : Finset α} {C P : Finset (Finset α)}
       ext x
       have hn : x ∈ F → x ∉ D := fun hf hd => Finset.disjoint_left.mp hdis hd hf
       simp only [Finset.mem_sdiff, Finset.mem_union]
-      aesop
-    simpa only [assemble, hres, hdiff] using hset.symm
+      constructor
+      · rintro ⟨hd | hf, hnD⟩
+        · exact (hnD hd).elim
+        · exact hf
+      · intro hf
+        exact ⟨Or.inr hf, hn hf⟩
+    change insert A (insert B (insert D (insert (residual U C s E \ D) E))) = P
+    rw [hres, hdiff]
+    exact hset.symm
   · refine ⟨F, hf, hp, ?_⟩
     have hdiff : (D ∪ F) \ F = D := by
       ext x
       have hn : x ∈ D → x ∉ F := fun hd hf => Finset.disjoint_left.mp hdis hd hf
       simp only [Finset.mem_sdiff, Finset.mem_union]
-      aesop
-    simpa only [assemble, hres, hdiff, Finset.insert_comm F D] using hset.symm
+      constructor
+      · rintro ⟨hd | hf, hnF⟩
+        · exact hd
+        · exact (hnF hf).elim
+      · intro hd
+        exact ⟨Or.inl hd, hn hd⟩
+    change insert A (insert B (insert F (insert (residual U C s E \ F) E))) = P
+    rw [hres, hdiff, Finset.insert_comm F D]
+    exact hset.symm
 
 end DegreeFive

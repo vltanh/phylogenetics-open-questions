@@ -17,7 +17,7 @@ Its general optimization bound is `O(n^4 k + n^2 d k^(d-1))`. It already counts,
 represents and enumerates all optimum trees; those features are not new here.
 
 The repository main tree, prior PR summaries and branch search did not identify
-an earlier attempt for this question. Searches for the exact question,
+an earlier attempt for this question. Searches on 29–30 November 2026 for the exact question,
 `split constrained quartet optimization`, weak compatibility with degree and
 decomposition terms, and the original title with `Natarajan` found no later
 resolution of this particular exponent. This is a limited source audit, not a
@@ -27,7 +27,7 @@ The multiclass counting background is Haussler and Long, *A generalization of
 Sauer's lemma*, Journal of Combinatorial Theory A 71 (1995), 219–240,
 DOI [10.1016/0097-3165(95)90001-2](https://doi.org/10.1016/0097-3165(95)90001-2).
 Its publication and subject were verified from the publisher's indexed record.
-The author technical-report PDF returned gateway errors during direct retrieval;
+The author technical-report PDF returned gateway errors during the research source review;
 we do not claim to have read it in full. The exact coarse bound used here is
 proved self-contained in the paper and `Sauer.lean`, so no inaccessible source
 statement is being assumed as a formal axiom.
@@ -108,15 +108,18 @@ boundaries are stated in the paper. The entire proof library and Solution are
 complete source drafts without custom axioms or admitted proofs; only the
 independent Challenge contains intentional holes.
 
-No Lean compilation, kernel checking, executed axiom audit, Comparator/NanoDa
-run, external Palomar submission or acceptance has occurred. Static source
-review and finite Python checks do not establish elaboration.
+Integration on 30 November 2026 verified the pinned full Lean build, all 217
+library/Solution declarations in an enforcing module-aware audit, and all 24
+original Comparator targets with both NanoDa and Lean default kernels. All 69
+public and private theorem statements and the definition module match the
+immutable PR archive. Proof repairs preserve the manuscript routes. No external
+Palomar submission or human specialist endorsement is claimed.
 
 ## Current scope and remaining work
 
 The mathematical draft now resolves the original all-fixed-degree question;
 it is no longer just the degree-five partial result. This remains a draft
-claim pending Lean elaboration and expert review. The broader rooted result is
+claim with pinned Lean and kernel verification; historical priority and expert review remain open. The broader rooted result is
 stated for `d >= 4`; no new `O(n^5)` degree-three algorithm is claimed for that
 broader class.
 

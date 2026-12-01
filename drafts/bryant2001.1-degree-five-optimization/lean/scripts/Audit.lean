@@ -1,7 +1,14 @@
 module
 
-public import DegreeFive.Count
-public import DegreeFive.Colorings
+public meta import Lean.Elab.Command
+import all DegreeFive.Defs
+import all DegreeFive.Hull
+import all DegreeFive.Residual
+import all DegreeFive.Signatures
+import all DegreeFive.Count
+import all DegreeFive.Sauer
+import all DegreeFive.Colorings
+import all DegreeFive.Solution
 
 #print axioms DegreeFive.pair_generated
 #print axioms DegreeFive.cluster_count
@@ -27,3 +34,20 @@ public import DegreeFive.Colorings
 #print axioms DegreeFive.colored_enumeration_exact
 #print axioms DegreeFive.prefix_count
 #print axioms DegreeFive.weak_iff_pair_closure
+
+open Lean Elab Command
+
+elab "#auditDegreeFive" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (`DegreeFive).isPrefixOf moduleName && moduleName != `DegreeFive.Challenge then
+      for declaration in data.constNames do
+        count := count + 1
+        let dependencies ← liftCoreM <| collectAxioms declaration
+        unless dependencies.all (allowed.contains ·) do
+          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"
+  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."
+
+#auditDegreeFive

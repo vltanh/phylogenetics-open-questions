@@ -116,17 +116,20 @@ theorem degree_exponent {n k d : ℕ} (hk : k ≤ n ^ 2) (hd : 5 ≤ d) :
     _ = n ^ (7 + 2 * (d - 5)) := by rw [← pow_mul, ← pow_add]
     _ = n ^ (2 * d - 3) := by congr 1; omega
 
+set_option synthInstance.maxSize 1000 in
+set_option maxRecDepth 100000 in
 /-- An actual rooted weak hierarchy whose associated split system displays
 all three quartets on four non-root taxa. -/
 theorem strict_scope_example : WeakHierarchy nonCircularExample ∧
     ¬ WeaklyCompatible nonCircularExample := by
   constructor
-  · decide
+  · unfold WeakHierarchy
+    decide
   · intro h
     have hq : AllThreeQuartets nonCircularExample 1 2 3 4 :=
-      ⟨⟨{1,2}, by decide, by decide⟩,
-       ⟨{1,3}, by decide, by decide⟩,
-       ⟨{1,4}, by decide, by decide⟩⟩
+      ⟨⟨{1,2}, by decide, by unfold SplitDisplays; decide⟩,
+       ⟨{1,3}, by decide, by unfold SplitDisplays; decide⟩,
+       ⟨{1,4}, by decide, by unfold SplitDisplays; decide⟩⟩
     exact h 1 2 3 4 (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) hq
 

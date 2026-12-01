@@ -6,6 +6,8 @@ public import DegreeFive.Defs
 namespace DegreeFive
 variable {α : Type*} [DecidableEq α]
 
+attribute [local simp] Finset.insert_subset_iff Finset.singleton_subset_iff
+
 theorem weak_forbids {C : Finset (Finset α)} (h : WeakHierarchy C)
     {A B D : Finset α} (hA : A ∈ C) (hB : B ∈ C) (hD : D ∈ C)
     {x y z : α} (xA : x ∈ A) (xB : x ∈ B) (xD : x ∉ D)
@@ -59,7 +61,7 @@ theorem hull_idem (U : Finset α) (C : Finset (Finset α)) (A : Finset α) :
 
 theorem hull_mono_closed {U : Finset α} {C : Finset (Finset α)} {A B : Finset α}
     (hAB : A ⊆ hull U C B) : hull U C A ⊆ hull U C B := by
-  simpa [hull_idem] using (hull_mono hAB)
+  simpa [hull_idem] using (hull_mono (U := U) (C := C) hAB)
 
 theorem hull_eq_of_generate {U : Finset α} {C : Finset (Finset α)}
     {A B : Finset α} (hAB : A ⊆ B) (hBA : B ⊆ hull U C A) :
@@ -120,18 +122,18 @@ theorem pair_generated {U : Finset α} {C : Finset (Finset α)}
       · refine ⟨a, by simp [ha], c, by simp, ?_⟩
         apply hull_eq_of_generate (by simp [ha])
         have haAC : a ∈ hull U C {a, c} :=
-          subset_hull U C (by simp [haU, hcU]) (by simp)
+          subset_hull U C (A := {a,c}) (by simp [haU, hcU]) (by simp)
         have hcAC : c ∈ hull U C {a, c} :=
-          subset_hull U C (by simp [haU, hcU]) (by simp)
+          subset_hull U C (A := {a,c}) (by simp [haU, hcU]) (by simp)
         have hh : hull U C {a, b} ⊆ hull U C {a, c} :=
           hull_mono_closed (by simp [haAC, hbAC])
         exact Finset.insert_subset_iff.mpr ⟨hcAC, hS.trans hh⟩
       · refine ⟨b, by simp [hb], c, by simp, ?_⟩
         apply hull_eq_of_generate (by simp [hb])
         have hbBC : b ∈ hull U C {b, c} :=
-          subset_hull U C (by simp [hbU, hcU]) (by simp)
+          subset_hull U C (A := {b,c}) (by simp [hbU, hcU]) (by simp)
         have hcBC : c ∈ hull U C {b, c} :=
-          subset_hull U C (by simp [hbU, hcU]) (by simp)
+          subset_hull U C (A := {b,c}) (by simp [hbU, hcU]) (by simp)
         have hh : hull U C {a, b} ⊆ hull U C {b, c} :=
           hull_mono_closed (by simp [haBC, hbBC])
         exact Finset.insert_subset_iff.mpr ⟨hcBC, hS.trans hh⟩
