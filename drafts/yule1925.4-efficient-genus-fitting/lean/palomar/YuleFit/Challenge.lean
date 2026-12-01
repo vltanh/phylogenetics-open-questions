@@ -122,7 +122,7 @@ theorem one_step_both_coordinates (t ρ A B D s h : ℝ) (ht : 0<t) (hρ : 0<ρ)
 
 theorem mass_and_moments (a θ : ℝ) (ha : 0<a) (hb : a<1) (hθ : 0<θ) :
     (∑' k, prob a θ k)=1 ∧ prob a θ 0=singleton a θ ∧
-    (∑' k, (k+1:ℝ)*prob a θ k)=meanSize a θ := by
+    (∑' k : ℕ, (k+1:ℝ)*prob a θ k)=meanSize a θ := by
   sorry
 
 theorem score_gradient (a θ : ℝ) (ha : 0<a) (hb : a<1) (hθ : 0<θ) (k : ℕ) :

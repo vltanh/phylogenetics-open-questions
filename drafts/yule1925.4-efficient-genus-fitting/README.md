@@ -19,6 +19,16 @@ The first command recomputes both manuscript tables. The second checks histogram
 
 ## Formalization
 
-The uncompiled Lean draft contains 18 aligned targets and nine direct implementation proof holes. The target list includes the exact feasibility range, strict covariance difference, asymptotic linear expansion, and a normal limit expressed by characteristic functions under the product likelihood. The mathematical proofs are in the manuscript. The package contains the Challenge, Solution, comparator configuration, strict axiom audit, metadata and root license. Kernel checks and registry preflight remain pending. [Draft status](docs/REPORT.md) · [Palomar metadata](lean/palomar/YuleFit/formalization.yaml)
+All 18 original targets compile on the original Lean 4.37.0-rc1 and Mathlib pins. The whole-library audit checks 880 declarations and permits only `propext`, `Classical.choice` and `Quot.sound`. Both actual Comparator kernels, NanoDa and Lean default, accept the complete solution. The proofs retain the original probability law, empirical starting rule and exponential update; no model or asymptotic conclusion is assumed. [Verification receipts](checks/kernel-verification.json) · [Statement fidelity](checks/target-fidelity.json) · [Palomar metadata](lean/palomar/YuleFit/formalization.yaml)
+
+The formal targets include exact moment feasibility and uniqueness, strict covariance order, the actual estimator’s asymptotic expansion, and its Gaussian characteristic-function limit. Numerical quadrature, the manuscript’s standalone interpretation of the moment fit’s asymptotic covariance, and deriving an iid sampling experiment from a separately conditioned branching process remain outside those 18 targets. The complete theoretical answer is **Claimed**: no complete matching literature answer has been verified. [Scope and source review](docs/REPORT.md)
+
+From `lean`, reproduce the proof checks with:
+
+```sh
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/YuleFit/comparator.json
+```
 
 The standalone source ref is `packages/yule1925.4`. The Lean project root is `lean`, and the registry input paths are `palomar/YuleFit/comparator.json` and `palomar/YuleFit/formalization.yaml`.
