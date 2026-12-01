@@ -1,0 +1,91 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Confidence tests for a binary tree on many taxa}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Steel's 1989 thesis answered Cavender's question about extending quartet confidence tests to arbitrary taxon counts. We give two complementary implementations for Cavender's independent binary character model. An independently proposed tree on $n$ taxa can be validated by $n-3$ defining quartets, testing each at the full nominal level. We give both a parsimony validation and a paired-character validation with power tending to one on every fixed positive interior tree. For a full-data confidence collection, simultaneous pairwise correlation bands give a linear feasibility problem per candidate. With positive rational band endpoints, exclusion can be witnessed by an integer dependency on at most $2n-2$ inequalities and checked using rational multiplication.
+\end{abstract}
+
+\section{Historical resolution and sampling model}
+Cavender (1978) treated four labelled taxa and asked for a test on more taxa \cite[pp.~271--273,275--277]{cav}. His independent binary characters change on edge $e$ with probability $p_e\in[0,1/2)$, independently across edges and characters. Write $X_i\in\{-1,1\}$ for a tip sign and $s_e=1-2p_e$. Let $T$ be an unrooted binary topology on $n\geq4$ labelled taxa. For each character,
+\[
+ R_{ij}=\mathbb E[X_iX_j]=\prod_{e\in\operatorname{path}(i,j)}s_e.
+\]
+The root state cancels. Restricting to a quartet and suppressing degree-two vertices preserves the model, since products of independent edge signs on disjoint paths are independent and their mean fidelities multiply.
+
+\textbf{Prior resolution.} Steel's thesis, Section 8, Theorem 8.7(1), proves that confidence collections with uniform finite-character coverage and pointwise convergence exist for arbitrary binary trees with interior branch probabilities. Theorem 8.15 takes quartet confidence collections at level $1-\alpha/\binom n4$, excludes incompatible whole trees, and gives polynomial-time membership tests for two such collections \cite[pp.~153--157,163--164]{steel}. This resolves the catalogue question in the literature. Our first construction conditions on one independent proposal; our second constructs one full-data confidence collection through pairwise bands. Both reuse known statistical and tree-combinatorial principles.
+
+\section{A smallest defining collection}
+Root the tree next to one designated leaf $z$ and regard the other $n-1$ leaves as a rooted binary tree. A quartet $xy\mid cz$ says that $x,y$ form the closer rooted pair among $x,y,c$. A collection defines $T$ if no other labelled binary topology displays all its quartets.
+\begin{theorem}\label{witness}
+Every $T$ has a defining collection of $n-3$ quartets all containing $z$. Every defining collection of displayed quartets has at least $n-3$ members.
+\end{theorem}
+\begin{proof}
+While more than two nonanchor leaves remain, choose a cherry $x,y$. Its parent has a sibling subtree. Choose a leaf $c$ of that subtree, record $xy\mid cz$, delete $x$ and suppress the cherry parent. Recursion ends on the unique three-taxon tree. To reverse a deletion, the restored tree can be obtained by attaching $x$ to an edge of the old unrooted tree. At the old neighbor of $y$, the three incident directions contain $y,c,z$ respectively, and the first is just the pendant edge of $y$. Attaching in either of the other two directions pairs $x$ with $c$ or $z$ in the quartet. Thus the recorded quartet forces the unique correct insertion. There are $n-3$ deletions.
+
+Around any internal edge the four incident subtrees admit two alternative nearest-neighbor interchanges. A quartet can detect this interchange only if it samples all four subtrees. A given quartet has at most one such edge: the two branch vertices of its spanning subtree must be adjacent in the original tree, and their connecting edge is then determined. A defining collection must distinguish interchanges at all $n-3$ internal edges. This proves the bound. Minimal quartet encodings are established objects \cite{bocker,moan}.
+\end{proof}
+
+\section{Independent validation}
+Select a candidate $T_0$ and a defining quartet collection using training characters. Hold independent characters back for validation. A local test for a fixed proposed quartet has level $\alpha$ if its probability of certifying that quartet under each other quartet topology is at most $\alpha$, uniformly over the model's parameters.
+\begin{theorem}\label{hold}
+Certify $T_0$ exactly when every defining quartet passes its local level-$\alpha$ test. Conditional on the training data, the probability of certifying an incorrect $T_0$ is at most $\alpha$. Consequently, returning $\{T_0\}$ on certification and the set of all topologies otherwise has coverage at least $1-\alpha$. The maximum of the local valid $p$-values is a valid $p$-value for the fixed training-selected proposal under the hypothesis that it is incorrect.
+\end{theorem}
+\begin{proof}
+Condition on the training data. If $T_0$ is incorrect, Theorem~\ref{witness} supplies one fixed defining quartet it gets wrong. Certification is a subset of the event that this wrong quartet passes. The same validation characters may be used for every quartet. Integrating the conditional bound gives unconditional coverage. This is an intersection--union test \cite{berger}. The method of local testing may itself be training-selected. Trying multiple validations on the held-out data and accepting the most favorable requires separate calibration.
+\end{proof}
+
+\begin{theorem}\label{local}
+For a proposed split $ab\mid cd$, each of the following local tests meets Theorem~\ref{hold}'s condition.
+\begin{enumerate}
+\item Count informative characters supporting each of the three quartet splits. If $d$ is the proposed split's count minus the largest competitor count in $N$ observations, use the upper tail of $\operatorname{Bin}(N,1/4)$ at $\max(d,0)$.
+\item Make $m$ disjoint ordered pairs of validation characters $(X,Y)$. For each competing pairing $ij\mid k\ell$, retain the nonzero signs of
+\[
+ D=(X_aX_b)(Y_cY_d)-(X_iX_j)(Y_kY_\ell).
+\]
+With $u$ positive signs out of $v$ retained, use $P\{\operatorname{Bin}(v,1/2)\geq u\}$. Take the maximum of the two competitors' tail probabilities. Under a true resolved split with positive pendant fidelities and internal fidelity $s<1$, the test has power tending to one.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Under a wrong proposal, the disjoint within-pair paths of the true split must each show discordance for a proposed-split informative character to occur. Each discordance has probability at most $1/2$ and the two events are independent. The wrong split's support count thus has binomial success probability at most $1/4$, and it bounds its parsimony margin from above. This implements Cavender's parsimony preference using an inclusive tail. No use of his printed critical-value table is needed.
+
+In the true quartet let $H$ be the product of the four pendant fidelities. The true correlation product is $H$ and each competing product is $Hs^2$. This follows from path factorization. Independent sites make $\mathbb ED=R_{ab}R_{cd}-R_{ij}R_{k\ell}$. Under a wrong proposal compare it with the true split; the resulting mean is nonpositive. The values of $D$ are $-2,0,2$, so given a nonzero comparison its positive-sign probability is at most $1/2$. Given $v$, the positives are binomial by independence between site pairs, and the test is valid also at $v=0$. Under the correct split each comparison has strictly positive gap $\Delta=H(1-s^2)$. The law of large numbers and the binomial upper-tail bound imply consistency. Independent paired characters and quartet invariants are also used in the related repository work on Cavender's sequential quartet question \cite{prior}.
+\end{proof}
+For a correct candidate let $\Delta_*$ be the smallest of its $n-3$ quartet gaps and $h_m=\sqrt{8\log(1/\alpha)/m}$. If $\Delta_*>h_m$, the conditional probability of failing paired validation is at most
+\[
+ 2(n-3)\exp[-m(\Delta_*-h_m)^2/8].
+\]
+Indeed the binomial sign tail is at most $\exp[-(\sum D)^2/(8v)]$ when $\sum D>0$, by Hoeffding's inequality \cite{hoeffding}. Thus sample mean at least $h_m$ suffices. Apply the same inequality to bounded variables in $[-2,2]$ and sum over the $2(n-3)$ comparisons. This multiplicity factor bounds power loss. Each validation test uses level $\alpha$.
+
+One training algorithm computes empirical $R_{ij}$. On each retained leaf set it selects a pair $x,y$ maximizing the number of anchors $c$ for which the empirical product for $xy\mid cz$ exceeds both others. Delete $x$, recurse, then restore $x$ beside $y$. If all population quartets have positive gaps, their inferred maximum products are jointly correct with probability tending to one for fixed $n$. Exactly the cherries attain every available third-leaf comparison in the true tree: a noncherry has a third leaf in a clade with one member below their common ancestor. The recursion therefore reconstructs $T$ on that event. Letting both training and validation sizes tend to infinity yields a consistent singleton report with uniform finite-sample coverage. Ordinary parsimony can lack this consistency \cite{fels}.
+
+\section{Testing many candidates on all characters}
+Suppose simultaneous fidelity bands $[L_{ij},U_{ij}]\subseteq[0,1]$ have coverage $1-\alpha$. For example, invert two binomial tails for each pair's disagreement probability with total pair budget $\alpha/\binom n2$, round the resulting interval outward on a rational grid, and transform by $s=1-2p$. At every sample size $k$ one may instead allocate the fraction $1/[k(k+1)]$ of that total budget. Since the fractions sum to one, the bands then hold simultaneously over pairs and times. Pair observations may be dependent across pairs.
+\begin{theorem}\label{bands}
+On any candidate with $E=2n-3$ edges, let $a_{ij}$ be its row of path-edge indicators. Keep it if there are nonnegative edge lengths $x$ such that
+\[
+ -\log U_{ij}\leq a_{ij}x\leq-\log L_{ij}
+\]
+for every pair. Omit a right-hand inequality when $L_{ij}=0$. An upper endpoint $U_{ij}=0$ excludes all finite-length candidates. The resulting full-data collection contains the true tree with probability at least $1-\alpha$, including after inspecting any collection of nominated topologies. For positive rational endpoints, every infeasible system has a rationally verifiable certificate supported on at most $E+1=2n-2$ rows.
+\end{theorem}
+\begin{proof}
+Set $x_e=-\log(1-2p_e)$. On the simultaneous band event these actual lengths satisfy all inequalities. Conversely, any feasible solution is an edge-fidelity assignment in $(0,1]$ meeting the specified bands. Inclusion means compatibility with the pair bands. The logged constraints have integer matrix $A$ and right sides $b_i=\log w_i$ with $w_i$ equal to $U_{ij}$, $1/L_{ij}$ or $1$. By Farkas' alternative, infeasibility is equivalent to $y\geq0$, $A^Ty=0$, $y^Tb<0$. Normalize $\sum y_i=1$ and minimize $y^Tb$ on the resulting compact polytope. An optimal vertex has at most $E+1$ positive components by the rank of the equality constraints. The equality matrix and normalized right side are integral, so that vertex is rational, even though the objective has logarithms. Clear denominators. Then $\prod_i w_i^{y_i}<1$ is an exact certificate checked by rational arithmetic. An empty endpoint is handled before taking logarithms. The test is a linear program per candidate in real arithmetic. The provided exact circuit enumerator is a finite fallback for small instances.
+\end{proof}
+For example, with five taxa and true rooted representation $((1,2),(3,4))$ beside anchor 0, take fidelities $3/4$ on pendant edges and $2/3$ on internal edges. Singleton rational bands around these exact pair fidelities exclude $((1,3),(2,4))$ with four path rows. This is a deterministic certificate example. In a separate seeded example, 200 independent training and 900 validation sites under the same topology give paired validation $p=1.51\times10^{-7}$. Coverage follows from the theorems for every sample size.
+
+\begin{thebibliography}{9}
+\bibitem{cav} J.~A. Cavender (1978). Taxonomy with confidence. \emph{Math. Biosci.} 40, 271--280. \href{https://doi.org/10.1016/0025-5564(78)90089-5}{DOI}.
+\bibitem{steel} M.~A. Steel (1989). \emph{Distributions on bicoloured evolutionary trees}. PhD thesis, Massey University, Section 8. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/msteel_thesis.pdf}{Author's copy}.
+\bibitem{bocker} S. B\"ocker, A.~W.~M. Dress and M. Steel (1999). Patching up $X$-trees. \emph{Ann. Comb.} 3, 1--12. \href{https://doi.org/10.1007/BF01609870}{DOI}.
+\bibitem{moan} E. Moan and J. Rusinko. Combinatorics of linked systems of quartet trees. \href{https://arxiv.org/abs/1405.2464}{Author preprint}.
+\bibitem{berger} R.~L. Berger (1982). Multiparameter hypothesis testing and acceptance sampling. \emph{Technometrics} 24. \href{https://doi.org/10.1080/00401706.1982.10487790}{DOI}.
+\bibitem{hoeffding} W. Hoeffding (1963). Probability inequalities for sums of bounded random variables. \emph{JASA} 58. \href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\bibitem{fels} J. Felsenstein (1978). Cases in which parsimony or compatibility methods will be positively misleading. \emph{Syst. Zool.} 27. \href{https://doi.org/10.1093/sysbio/27.4.401}{DOI}.
+\bibitem{prior} Repository draft, Sharp sequential evidence for CFN quartets. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/131}{Cavender 1978.5}.
+\end{thebibliography}
+\end{document}
