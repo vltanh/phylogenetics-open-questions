@@ -12,6 +12,18 @@ The checks compare 160 small raw alignment grids, 130 minimum-cut solutions, 100
 
 ## Formalization
 
-There are 16 uncompiled Lean targets and six explicit remaining proof obligations. The statements include the actual column scores, raw-to-canonical normalization, the binary cut, isolating contractions, degree sums, the one-anchor gadget and the decoding bound. The complexity-class encodings and the external algorithmic inputs are paper-level arguments. No Lean build or kernel replay was run. [Definitions](lean/AnchorCut/Defs.lean) · [Draft proofs](lean/AnchorCut/Results.lean) · [Challenge](lean/palomar/AnchorCut/Challenge.lean) · [Palomar metadata](lean/palomar/AnchorCut/formalization.yaml).
+All 16 original targets compile on the original Lean 4.36.0 and Mathlib pins. All six implementation admissions are completed, and the enforcing whole-library audit checks 214 declarations, including private and generated helpers, with only standard axioms. The actual configured NanoDa and Lean default kernels accepted all 16 targets. [Verification](checks/kernel-verification.json) · [Original statement and model fidelity](checks/target-fidelity.json)
 
-Standalone package branch `packages/carrillo1988.6`.
+The proofs cover the actual raw column scores, normalization, canonical labeling energy, binary cut identity, isolating-set inequality, gadget auxiliary optimum, terminal repairs and decoding, and exact optimum identity. The original `two_approximation` target transfers an assumed rounding bound through a nonnegative additive base. Published max-flow and Kleinberg–Tardos algorithms, repeated contraction implementation, running-time bounds and NP/MAX SNP language encodings remain manuscript-level arguments. [Source/model report](docs/REPORT.md) · [Definitions](lean/AnchorCut/Defs.lean) · [Proofs](lean/AnchorCut/Results.lean) · [Challenge](lean/palomar/AnchorCut/Challenge.lean) · [Metadata](lean/palomar/AnchorCut/formalization.yaml)
+
+The historical weighted-variant direction has verified literature answers. Our specified single-anchor complexity threshold remains **Claimed**, with a **Verified** formal artifact. It does not classify unrestricted weighted metric alignment or settle the unweighted metric PTAS question.
+
+From `lean`, reproduce the checks with:
+
+```sh
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/AnchorCut/comparator.json
+```
+
+[Current standalone archive](carrillo1988.6-weighted-anchor-cut.zip).

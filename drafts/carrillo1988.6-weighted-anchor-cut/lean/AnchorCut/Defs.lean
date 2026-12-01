@@ -34,7 +34,7 @@ def score [Fintype R] (s : Fin p → α) (x : R → α) (d : R → Price α)
     (E : List (Edge R α)) (A : Placement R p W) :=
   (∑ i, anchorRaw s x A i (d i)) + (E.map (fun e => pairRaw x A e.u e.v e.d)).sum
 
-def canonical (f : R → Fin p) : Placement R p p := ⟨OrderEmbedding.refl _, f⟩
+def canonical (f : R → Fin p) : Placement R p p := ⟨(OrderIso.refl _).toOrderEmbedding, f⟩
 
 def base (e : Edge R α) (x : R → α) := e.d (some (x e.u)) (some (x e.v))
 def capacity (e : Edge R α) (x : R → α) :=
@@ -73,10 +73,10 @@ def unitD (x y : Option (Fin 3)) : ℝ := if x = y then 0 else 1
 
 /-- The actual positively weighted pairs: two per edge subdivision and two per pin. -/
 def hardScore (G : Graph n) (T : Fin 3 → Fin n) (A : Placement (HardRow G T) 3 W) : ℝ :=
-  (∑ j : Fin G.length, pairRaw (hardLetter G T) A (.inl (G.get j).1) (.inr (.inl j)) unitD +
-      pairRaw (hardLetter G T) A (.inl (G.get j).2) (.inr (.inl j)) unitD) +
-  (∑ a : Copies G T, anchorRaw id (hardLetter G T) A (.inr (.inr a)) unitD +
-      pairRaw (hardLetter G T) A (.inl (T a.1)) (.inr (.inr a)) unitD)
+  (∑ j : Fin G.length, (pairRaw (hardLetter G T) A (.inl (G.get j).1) (.inr (.inl j)) unitD +
+      pairRaw (hardLetter G T) A (.inl (G.get j).2) (.inr (.inl j)) unitD)) +
+  (∑ a : Copies G T, (anchorRaw id (hardLetter G T) A (.inr (.inr a)) unitD +
+      pairRaw (hardLetter G T) A (.inl (T a.1)) (.inr (.inr a)) unitD))
 
 def hardOpt (G : Graph n) (T : Fin 3 → Fin n) : ℝ :=
   sInf {z | ∃ (W : Nat) (A : Placement (HardRow G T) 3 W), hardScore G T A = z}
