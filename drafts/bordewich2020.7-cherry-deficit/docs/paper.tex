@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Recognizing tree-child display near the maximum cherry count}
+\author{Formal Phylogenetics research project}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For rooted binary trees on the same $n$ taxa, let $c$ count the different
+unordered pairs that occur as cherries. We decide whether one binary
+tree-child network displays every input tree in polynomial time for each
+fixed $d=2n-3-c\ge0$, and construct a network on the same taxa in
+the affirmative case. The number of input trees and the number of
+reticulations may both grow. We also characterize the exact power of
+cherry data alone: a graph of individually requested cherries is
+realizable if and only if it is 2-degenerate. A linear-time algorithm gives
+a single network realizing all the requested cherries in suitable
+switchings. Unrestricted binary tree-child co-display remains open.
+\end{abstract}
+
+\section{Path components and the question}
+
+Section~5.1, item~6, p.~150 of the Dagstuhl report~\cite{dag} asks whether
+the existence of a binary tree-child network displaying a given set
+of at least three binary trees can be decided in polynomial time.
+All trees have the same full leaf set $X$, $n=|X|\ge2$. A binary
+network is a rooted acyclic digraph having tree vertices of indegree one
+and outdegree two, reticulations of indegree two and outdegree one,
+a root of outdegree two, and leaves bijectively labelled by $X$.
+Every nonleaf of a tree-child network has a child of indegree one.
+A switching chooses one incoming arc per reticulation and discards the
+others. Suppressing resulting unary vertices, including a unary root,
+gives a displayed rooted binary tree. Each input tree may use its own
+switching. Additional displayed trees are allowed.
+
+Wu and Zhang~\cite[Theorems 3.1, 3.4 and 3.7]{wz} established upper
+bounds on the number of distinct cherries and their degree distribution.
+They give a two-tree construction and examples of three trees on an
+even number of leaves that cannot be co-displayed. Their unrestricted
+existence construction for multiple trees permits reticulations with
+indegree greater than two. The published fixed-parameter optimization
+of van Iersel et al.~\cite{fpt} uses a reticulation-number bound.
+The lineage taxon strings of Zhang et al.~\cite{lts} encode ordered
+paths and reconstruct networks by common supersequences. The
+hardness of optimizing the hybridization number for line trees
+in~\cite{lines} concerns a numerical bound and allows high-indegree
+reticulations. The polynomial display-set reconstruction
+of Bordewich et al.~\cite{normal} requires the entire display set of a
+normal network. Here every reticulation is binary, and the input is
+a subset of the required network's display set.
+
+\paragraph{Path description.}
+By Wu and Zhang~\cite[Lemma~3.6]{wz}, a binary tree-child network on
+$X$ is displayed by one on $X$ whose tree components each contain one
+labelled leaf. Thus we may enlarge a witness to have this form. Deleting
+the arcs entering reticulations gives $n$ paths, one ending in each
+taxon. Write $P_x$ for the path ending at $x$. The root belongs to
+the first path. Every other path starts with a reticulation and receives
+two arcs whose tails are distinct vertices (attachment sites, or slots)
+of earlier paths in some topological ordering of the paths. They may
+both be slots on the same donor path. The component multigraph $D$
+has one vertex per taxon and an arc $x\to y$ per slot on $P_x$ entering
+$P_y$. It is acyclic with $2n-2$ arcs. The root component has indegree
+zero and every other vertex has indegree two.
+
+Conversely an acyclic multigraph with these indegrees, a unique root,
+and ordered outgoing arcs at each vertex gives a binary tree-child
+network. For each taxon, lay out the slots on its path in the given
+order, followed by its leaf. Put a reticulation above this path unless
+it is the root path. Draw from every slot the one arc to the reticulation
+for which it was assigned. On the root path the first slot is the root.
+The graph is simple even when a donor has two slots with the same
+target. Reachability follows from the unique source. Every switching
+leaves a spanning tree after unary suppression.
+
+\section{The graph of possible cherries}
+
+Let $F$ be a simple graph on $X$. It is \emph{covered} if there is a
+binary tree-child network in which each edge $xy\in F$ occurs as a
+cherry in at least one displayed tree. A graph is 2-degenerate if
+it admits an order in which each vertex has at most two earlier
+neighbours. Successively deleting vertices of degree at most two and
+reversing the deletion order finds such an order or certifies failure.
+
+\begin{theorem}\label{ch}
+A graph is covered if and only if it is 2-degenerate. A covering path
+description, or an induced subgraph of minimum degree at least three
+certifying impossibility, can be constructed in $O(n+|E(F)|)$ time.
+\end{theorem}
+\begin{proof}
+Normalize a covering network to singleton paths as above. In a switched
+tree, if $x,y$ form a cherry, the branching vertex must lie on $P_x$ or
+$P_y$: its continuing path leads to its own leaf. Following the
+side branch leads to the unique leaf at the end of the receiving
+path, which must be the other cherry leaf. Thus $xy$ belongs to the
+underlying simple graph of $D$. Its component order gives each taxon at
+most two earlier neighbours. This proves necessity for every induced
+subgraph of $F$.
+
+For sufficiency use a degeneracy order $1,\ldots,n$. Each taxon
+$j\ge3$ chooses its earlier neighbours in $F$ as donors and fills
+the list to two distinct earlier donors, using taxa 1 and 2 as needed.
+Taxon 2 has two slots on donor 1. On every donor path place the
+attachments to taxa $j\ge3$ in decreasing order of $j$ from top to
+bottom. Put one slot for taxon 2 above all ordinary slots of path 1
+and its other slot below them. This is a valid path description.
+It is constructed by one pass over $j$ in decreasing order.
+
+To display an edge $xy$, $x<y$, choose donor $x$ for $y$, using the
+bottom slot when $y=2$. Keep the suffix of $P_x$ below this slot and
+the whole of $P_y$ free of other selected attachments. Any other taxon
+with a donor outside $\{x,y\}$ selects one there. A taxon $z\ge3$ with
+both donors inside has the two distinct donors $x,y$, hence $z>y$.
+It can use $P_x$ above the slot for $y$. The only remaining case
+is $z=2$ with $x=1<y$ and $y>2$. It selects the top slot on $P_1$.
+Thus the chosen branching vertex has precisely $x$ and $y$ below it
+after unary suppression. Scanning and maintaining the low-degree
+queue takes linear time. A failed peeling leaves the stated certificate.
+\end{proof}
+
+In particular $c=|E(F)|\le 2n-3$, recovering the bound of~\cite{wz}.
+Theorem~\ref{ch} tests whether all individual cherry requests can be met. For example $K_{3,3}$ violates degeneracy although its every
+subset of $k\ge2$ vertices spans at most $2k-3$ edges. Adding an isolated
+taxon also provides a low-degree vertex for the global cherry-degree
+test. Three perfect matchings of $K_{3,3}$ can be made actual cherries
+of three seven-taxon trees (use the isolated taxon as a singleton at
+the top of each tree). All three trees are rejected by peeling. A family
+passing this test may still fail co-display of its complete trees.
+
+\section{Testing a candidate component multigraph}
+
+Fix $D$ with the required indegrees and a topological order $<$. For
+each input tree $T$ label each subtree by its smallest descendant
+taxon. At each fork continue down the child retaining its label $i$
+and record the other child's label $j$ in a string $s_i(T)$ in order
+from root to leaf on this path. Every taxon except the first appears
+once in these strings. The path for its minimum starts at the root.
+
+\begin{lemma}\label{strings}
+The trees are displayed by some ordering of the slots of $D$ if and
+only if at every donor $i$ there exists an ordering of its actual
+outgoing multiset of targets that contains every $s_i(T)$ as a
+subsequence.
+\end{lemma}
+\begin{proof}
+In a switching, the continuing path ends at $i$ and all its side
+subtrees have larger minima. When an arc enters path $j$, that
+path continues to $j$ and its side subtrees have larger minima.
+Thus the path description recovered by the minimum rule is exactly
+the switching with unused slots removed. Conversely choose these
+subsequence embeddings independently for each input tree and donor.
+A taxon $j$ occurs precisely once as a target in a tree, so the selected
+slots give exactly one parent for its path. Reattaching the paths at
+those slots reconstructs that tree, by the same fork decomposition.
+Every input uses the same slot order on each donor.
+\end{proof}
+
+\begin{lemma}\label{row}
+Given strings without repeated symbols and a multiset of allowed slots
+with one or two copies per symbol, the test of Lemma~\ref{strings} for
+one donor, with a witness, takes $(2p)!$ times a polynomial in input
+size, where $p$ symbols have two slots.
+\end{lemma}
+\begin{proof}
+Reject any requested symbol missing from the multiset. Enumerate the
+orders of the $2p$ distinguished slots, including unused slots. For
+each string make precedence edges between consecutive occurrences.
+Identify all occurrences of a single-slot symbol in a shared vertex
+and add any unused singletons as isolated vertices. Keep every occurrence
+of a two-slot symbol private. A cycle precludes a common row, since
+all precedence edges represent strict spatial order.
+
+For fixed ordered distinguished slots assign them odd stages
+$1,3,\ldots,4p-1$. The gaps, including both ends, have even stages
+$0,2,\ldots,4p$. Each private occurrence can take either odd stage
+assigned to its symbol; a shared vertex can occupy any even gap.
+For an edge $a\to b$ require the stage to increase strictly if
+either endpoint is private and weakly otherwise. Different labels in
+a given string cannot occupy the same distinguished slot.
+In a topological order of the precedence graph, choose the earliest
+allowed stage satisfying all incoming bounds. Any feasible assignment
+is pointwise at least this greedy one, by induction. Failure excludes
+the proposed slot order. On success place the shared vertices within
+each gap in their topological order and insert the distinguished slots
+between gaps. This gives the desired row. It includes unused slots
+and every string embeds with its original strict order. Conversely a
+common row supplies a slot order and an assignment, so the procedure
+will find a witness.
+\end{proof}
+
+\section{The cherry deficit algorithm}
+
+\begin{theorem}\label{def}
+For any number of binary trees on $n$ common leaves with $c$ distinct
+cherries and $d=2n-3-c\ge0$, binary tree-child co-display and network
+construction take time
+\[
+ {\binom{n}{2}+d\choose d+1}\,(2d+2)!\,(mn)^{O(1)}
+\]
+for $m$ input trees. Instances with $c>2n-3$ are infeasible.
+\end{theorem}
+\begin{proof}
+Form the graph of input cherries and run the peeling test. Every
+singleton-path witness has $2n-2$ component arcs; its underlying
+undirected multigraph contains one occurrence of every cherry edge.
+Guess the missing multiset of $d+1$ unordered pairs of distinct taxa.
+The displayed binomial coefficient counts all choices with repetition.
+Discard multiplicities greater than two and try each possible source.
+
+An acyclic orientation of this multigraph with incoming degrees zero
+at that source and two elsewhere is unique if it exists. Strip vertices
+whose outstanding required indegree is zero, direct all remaining
+incident edges outward, and subtract their multiplicities from the
+demands of the neighbours. A negative demand, or a nonempty residual
+graph with no zero-demand vertex, certifies failure. In every acyclic
+solution each current source is forced and a source must exist.
+An empty residual with all requirements met gives an orientation and a
+topological order. Any one such order suffices by Lemma~\ref{strings}.
+
+For the resulting $D$, run Lemmas~\ref{strings} and~\ref{row}.
+Every doubled symbol on a donor path consumes at least one of the
+extra guessed edge copies. Thus at most $d+1$ such symbols occur
+over all donors. Testing the rows separately fits the stated time
+bound. If every row passes, put their orders together to produce the
+network. If every guess fails then no normalized witness exists.
+Normalization preserves all the input trees, giving completeness.
+\end{proof}
+
+This yields a polynomial-time algorithm on the whole class
+$c=2n-3$, and on each fixed-deficit class. These bounds allow
+unbounded taxon sets and reticulation numbers. The spanning simple
+graphs of the extremal individual-cherry systems are exactly the
+2-degenerate graphs with $2n-3$ edges, by Theorem~\ref{ch} and the
+edge bound. The unrestricted complexity of deciding whether complete
+trees can be co-displayed remains unresolved.
+
+\begin{thebibliography}{9}
+\bibitem{dag} M.~Bordewich et al., Algorithms and Complexity in
+Phylogenetics. \href{https://doi.org/10.4230/DagRep.9.10.134}{Dagstuhl
+Reports 9(10), 134--159 (2020)}.
+\bibitem{wz} Y.~Wu and L.~Zhang, Can multiple phylogenetic trees be
+displayed in a tree-child network simultaneously?
+\href{https://arxiv.org/abs/2207.02629}{arXiv:2207.02629} (2022).
+\bibitem{fpt} L.~van Iersel et al., A practical fixed-parameter
+algorithm for constructing tree-child networks from multiple binary trees.
+\href{https://doi.org/10.1007/s00453-021-00914-8}{Algorithmica 84, 917--960 (2022)}.
+\bibitem{lts} L.~Zhang, N.~Abhari, C.~Colijn and Y.~Wu,
+A fast and scalable method for inferring phylogenetic networks from trees
+by aligning lineage taxon strings.
+\href{https://doi.org/10.1101/gr.277669.123}{Genome Research 33, 1053--1060 (2023)}.
+\bibitem{lines} L.~Bulteau and L.~Zhang, The tree-child network inference problem for line trees
+and the shortest common supersequence problem for permutation strings.
+\href{https://doi.org/10.1016/j.jcss.2024.103546}{JCSS 144, 103546 (2024)}.
+\bibitem{normal} M.~Bordewich, S.~Linz and C.~Semple, When is a set of
+phylogenetic trees displayed by a normal network?
+\href{https://arxiv.org/abs/2407.06638}{arXiv:2407.06638}, JCSS (2026).
+\end{thebibliography}
+\end{document}
