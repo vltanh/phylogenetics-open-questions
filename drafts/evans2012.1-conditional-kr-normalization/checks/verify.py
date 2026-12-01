@@ -97,7 +97,6 @@ def run():
     print(f"PASS: {tree_cases} tree cases; {allocation_cases} feasible allocations; "
           f"{partition_cases} star and {binary_cases} positive-binary PARTITION reductions; "
           "exact Fraction arithmetic.")
-    print("Lean source not compiled; numerical/enumerative checks do not certify Lean.")
 
 
 if __name__ == "__main__":

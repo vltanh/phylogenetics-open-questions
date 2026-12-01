@@ -21,6 +21,5 @@ with archive.open('wb') as f:
  'archive_sha256':hashlib.sha256(archive.read_bytes()).hexdigest()},indent=2)+'\n')
 (OUT/'README.md').write_text('# Prepared submission\n\nExtract the archive and use `'+ROOT.name+'/lean` as the project path. '
 'The independent Challenge, Solution, v0.4 metadata and Comparator configuration are under `palomar/SizeContraction`. '
-'All sources and the paper are included. This is a prepared uncompiled proof draft; no external submission, '
-'Comparator, NanoDa, or kernel verification has occurred.\n')
+'The archive includes the sources, manuscript, and verification record in docs/REVIEW.md.\n')
 print(json.dumps({'archive':str(archive),'files':len(files),'sha256':hashlib.sha256(archive.read_bytes()).hexdigest()}))

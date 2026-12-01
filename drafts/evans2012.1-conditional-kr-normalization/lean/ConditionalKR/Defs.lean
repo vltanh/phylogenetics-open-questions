@@ -24,14 +24,13 @@ def Choice : PoolTree → Type
   | .edge _ t => Choice t
   | .fork t u => Choice t × Choice u
 
-instance choiceFintype (t : PoolTree) : Fintype (Choice t) := by
-  induction t with
-  | leaf c => exact inferInstanceAs (Fintype (Fin (c + 1)))
-  | edge l t ih => exact ih
-  | fork t u iht ihu =>
-    letI : Fintype (Choice t) := iht
-    letI : Fintype (Choice u) := ihu
-    exact inferInstanceAs (Fintype (Choice t × Choice u))
+instance choiceFintype : (t : PoolTree) → Fintype (Choice t)
+  | .leaf c => inferInstanceAs (Fintype (Fin (c + 1)))
+  | .edge _ t => choiceFintype t
+  | .fork t u =>
+    letI : Fintype (Choice t) := choiceFintype t
+    letI : Fintype (Choice u) := choiceFintype u
+    inferInstanceAs (Fintype (Choice t × Choice u))
 
 def selected : (t : PoolTree) → Choice t → ℕ
   | .leaf _, a => a.val

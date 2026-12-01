@@ -25,12 +25,12 @@ theorem literal_gap_table : ∀ (g : Fin 3) (mask : Fin 8),
 
 theorem expected_gap_zero (w : Fin 8 → ℝ) :
     expectedGap w 0 = -4 * centralMass w := by
-  simp [expectedGap, literal_gap_table, centralMass, Fin.sum_univ_succ]
+  simp (config := { decide := true }) [expectedGap, literal_gap_table, centralMass, Fin.sum_univ_succ]
   <;> ring
 
 theorem expected_gap_one (w : Fin 8 → ℝ) :
     expectedGap w 1 = 4 * centralMass w := by
-  simp [expectedGap, literal_gap_table, centralMass, Fin.sum_univ_succ]
+  simp (config := { decide := true }) [expectedGap, literal_gap_table, centralMass, Fin.sum_univ_succ]
   <;> ring
 
 theorem expected_gap_two (w : Fin 8 → ℝ) : expectedGap w 2 = 0 := by

@@ -1,6 +1,5 @@
 import ConditionalKR.Main
 
--- Not run in this draft. Execute after the first successful build.
 #print axioms ConditionalKR.no_reference_only_scale
 #print axioms ConditionalKR.dp_correct
 #print axioms ConditionalKR.normalized_bounds

@@ -5,7 +5,7 @@ namespace ConditionalKR
 open scoped BigOperators
 
 theorem selected_le_mass (t : PoolTree) (a : Choice t) : selected t a ≤ mass t := by
-  induction t generalizing a with
+  induction t with
   | leaf c => exact Nat.le_of_lt_succ a.isLt
   | edge l t ih => exact ih a
   | fork t u iht ihu => exact Nat.add_le_add (iht a.1) (ihu a.2)
@@ -176,7 +176,7 @@ theorem subdivision_score (l₁ l₂ : ℕ) (t : PoolTree) (a : Choice t) :
 
 /-- Paper Lemma 4(b): zero pooled mass on a pendant edge has no effect. -/
 theorem empty_branch_score (l : ℕ) (t : PoolTree) (a : Choice t) :
-    score (.fork t (.edge l (.leaf 0))) (a, 0) = score t a := by
+    score (.fork t (.edge l (.leaf 0))) (a, (0 : Fin 1)) = score t a := by
   simp [score, selected, mass, Nat.dist]
 
 /-- Paper Lemma 4(c): complementing a split preserves its balanced discrepancy. -/
@@ -213,7 +213,9 @@ theorem subdivision_invariant (l₁ l₂ : ℕ) (t : PoolTree) (k : ℕ) (a : Ch
     maximum (.edge (l₁ + l₂) t) k = maximum (.edge l₁ (.edge l₂ t)) k ∧
     normalized (.edge (l₁ + l₂) t) k a = normalized (.edge l₁ (.edge l₂ t)) k a := by
   have hm : maximum (.edge (l₁ + l₂) t) k = maximum (.edge l₁ (.edge l₂ t)) k := by
-    apply maximum_of_equiv _ _ (Equiv.refl (Choice t))
+    let e : Choice (.edge (l₁ + l₂) t) ≃ Choice (.edge l₁ (.edge l₂ t)) :=
+      Equiv.refl (Choice t)
+    apply maximum_of_equiv _ _ e
     · intro b; rfl
     · intro b; exact (subdivision_score l₁ l₂ t b).symm
   exact ⟨hm, by simp only [normalized, hm, subdivision_score]⟩
@@ -221,15 +223,17 @@ theorem subdivision_invariant (l₁ l₂ : ℕ) (t : PoolTree) (k : ℕ) (a : Ch
 /-- Paper Lemma 4(f): arbitrary unused pendant length changes neither quantity. -/
 theorem empty_extension_invariant (l : ℕ) (t : PoolTree) (k : ℕ) (a : Choice t) :
     maximum (.fork t (.edge l (.leaf 0))) k = maximum t k ∧
-    normalized (.fork t (.edge l (.leaf 0))) k (a, 0) = normalized t k a := by
+    normalized (.fork t (.edge l (.leaf 0))) k (a, (0 : Fin 1)) = normalized t k a := by
   let e : Choice t ≃ Choice (.fork t (.edge l (.leaf 0))) :=
-    { toFun := fun b => (b, 0)
+    { toFun := fun b => (b, (0 : Fin 1))
       invFun := fun b => b.1
       left_inv := fun _ => rfl
-      right_inv := fun b => Prod.ext rfl (Subsingleton.elim _ _) }
+      right_inv := fun b => Prod.ext rfl (Subsingleton.elim (0 : Fin 1) b.2) }
   have hm : maximum t k = maximum (.fork t (.edge l (.leaf 0))) k := by
     apply maximum_of_equiv _ _ e
-    · intro b; simp [e, selected]
+    · intro b
+      change selected t b + 0 = selected t b
+      exact Nat.add_zero _
     · intro b; exact empty_branch_score l t b
   exact ⟨hm.symm, by simp only [normalized, ← hm, empty_branch_score]⟩
 
@@ -273,7 +277,7 @@ theorem star_partition_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
         by_cases h : a i = c i
         · simp [h]
         · have hz : a i = 0 := (hend i).resolve_right h
-          simp [h, hz]
+          rw [if_neg h, hz]
       _ = n := hsum
   · rintro ⟨s, hs⟩
     let a : ι → ℕ := fun i => if i ∈ s then c i else 0

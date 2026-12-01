@@ -18,8 +18,8 @@ The standard MSC exponential waiting law and independence of populations are mod
 - All 24 subsets of the three physical internal edges of the protected gene topologies.
 - Full finite-branch MSC distributions for both deterministic witnesses, each on all 945 rooted binary gene trees, using a separate rational pure-death spectral transition calculation.
 - 22 independent Challenge/Solution statement headers and shared definition copies, plus proof-hole/import scan.
-- Five-page manuscript PDF generated with pdfLaTeX and rendered with Poppler. All five page images were visually inspected: no clipped text, overlapping content, or overflowing displays. The final TeX log contains no overfull-box, undefined-reference, or warning messages.
+- The manuscript was regenerated from TeX, and all page images were rendered and inspected. The reproducible release archive agrees byte for byte with its checksummed source payload.
 
-## Not run
+## Lean verification
 
-Lean compilation; kernel replay; executed axiom audit; Comparator; NanoDa; external Palomar submission; human peer review. The source proofs are complete drafts, not kernel-verified results. The Python computations do not change this status.
+The pinned build compiled the proof library and the Challenge and Solution modules. All 22 Solution target signatures agree with the archived PR. The axiom audit reported only `propext`, `Quot.sound`, and `Classical.choice` as dependencies across the targets. The shipped Comparator accepted all 22 targets in NanoDa and the default Lean kernel.

@@ -94,6 +94,8 @@ def historyCount (species : Fin 2) (l r : Bool) (g : Fin 3) : ℕ :=
 def historyTotal (species : Fin 2) (l r : Bool) : ℕ :=
   (rootHistories 3 (branchForest species l r)).length
 
+noncomputable section
+
 def historyProbability (species : Fin 2) (l r : Bool) (g : Fin 3) : ℝ :=
   (historyCount species l r g : ℝ) / historyTotal species l r
 
@@ -118,8 +120,8 @@ def rightSurvival (u : ℝ) : ℝ := 2*u/(1+u)
 
 /-- Independent failures of the two long cherry branches have probability
 2*epsilon-epsilon^2. The value b is their conditional mean score difference. -/
-def finiteGain (epsilon protected b : ℝ) : ℝ :=
-  (1-epsilon)^2 * protected + (2*epsilon-epsilon^2) * b
+def finiteGain (epsilon protectedMean b : ℝ) : ℝ :=
+  (1-epsilon)^2 * protectedMean + (2*epsilon-epsilon^2) * b
 
 def badMean {Ω : Type*} [Fintype Ω] (species : Fin 2) (mu : Ω → ℝ)
     (G : Ω → SplitTree) : ℝ :=
@@ -130,5 +132,7 @@ def badMean {Ω : Type*} [Fintype Ω] (species : Fin 2) (mu : Ω → ℝ)
 def modelGain {Ω : Type*} [Fintype Ω] (species : Fin 2) (z w epsilon : ℝ)
     (K : Fin 3 → Fin 8 → ℝ) (mu : Ω → ℝ) (G : Ω → SplitTree) : ℝ :=
   finiteGain epsilon (protectedGain species z w K) (badMean species mu G)
+
+end
 
 end SizeContraction

@@ -24,14 +24,13 @@ def Choice : PoolTree → Type
   | .edge _ t => Choice t
   | .fork t u => Choice t × Choice u
 
-instance choiceFintype (t : PoolTree) : Fintype (Choice t) := by
-  induction t with
-  | leaf c => exact inferInstanceAs (Fintype (Fin (c + 1)))
-  | edge l t ih => exact ih
-  | fork t u iht ihu =>
-    letI : Fintype (Choice t) := iht
-    letI : Fintype (Choice u) := ihu
-    exact inferInstanceAs (Fintype (Choice t × Choice u))
+instance choiceFintype : (t : PoolTree) → Fintype (Choice t)
+  | .leaf c => inferInstanceAs (Fintype (Fin (c + 1)))
+  | .edge _ t => choiceFintype t
+  | .fork t u =>
+    letI : Fintype (Choice t) := choiceFintype t
+    letI : Fintype (Choice u) := choiceFintype u
+    inferInstanceAs (Fintype (Choice t × Choice u))
 
 def selected : (t : PoolTree) → Choice t → ℕ
   | .leaf _, a => a.val
@@ -125,7 +124,7 @@ theorem subdivision_score (l₁ l₂ : ℕ) (t : PoolTree) (a : Choice t) :
 
 -- Lemma 4(2), score
 theorem empty_branch_score (l : ℕ) (t : PoolTree) (a : Choice t) :
-    score (.fork t (.edge l (.leaf 0))) (a, 0) = score t a := by
+    score (.fork t (.edge l (.leaf 0))) (a, (0 : Fin 1)) = score t a := by
   sorry
 
 -- Lemma 4(3)
@@ -148,7 +147,7 @@ theorem subdivision_invariant (l₁ l₂ : ℕ) (t : PoolTree) (k : ℕ) (a : Ch
 -- Lemma 4(2), maximum and ratio
 theorem empty_extension_invariant (l : ℕ) (t : PoolTree) (k : ℕ) (a : Choice t) :
     maximum (.fork t (.edge l (.leaf 0))) k = maximum t k ∧
-    normalized (.fork t (.edge l (.leaf 0))) k (a, 0) = normalized t k a := by
+    normalized (.fork t (.edge l (.leaf 0))) k (a, (0 : Fin 1)) = normalized t k a := by
   sorry
 
 -- Theorem 5(a)

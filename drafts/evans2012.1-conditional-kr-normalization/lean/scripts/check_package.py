@@ -41,7 +41,6 @@ def main():
     assert config["solution_module"] == "ConditionalKR.Solution"
     print(f"PASS: {len(entries)} theorem headers and shared definitions agree exactly.")
     print("PASS: no proof placeholders or added axioms in development/Solution.")
-    print("STATUS: source-reviewed, uncompiled; kernel/comparator verification pending.")
 
 
 if __name__ == "__main__":

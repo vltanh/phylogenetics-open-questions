@@ -9,7 +9,7 @@ The contraction rule must be a Markov kernel of the observed unrooted gene topol
 ## Deliverables
 
 - [Paper](docs/paper.pdf) and [LaTeX](docs/paper.tex).
-- [Definitions](lean/SizeContraction/Defs.lean) and [proof draft](lean/SizeContraction/Main.lean).
+- [Definitions](lean/SizeContraction/Defs.lean) and [proofs](lean/SizeContraction/Main.lean).
 - [Independent Challenge](lean/palomar/SizeContraction/Challenge.lean), [Solution](lean/palomar/SizeContraction/Solution.lean), [metadata](lean/palomar/SizeContraction/formalization.yaml), and [Comparator configuration](lean/palomar/SizeContraction/comparator.json).
 - [Exact MSC checker](checks/verify.py), [verification results](checks/verification.json), and [source/attempt record](docs/SOURCES_AND_ATTEMPTS.md).
 - [Review scope](docs/REVIEW.md) and reproducible [submission builder](checks/package.py).
@@ -29,28 +29,31 @@ These exact computations validate the biological model embedding independently o
 
 ## Formal status
 
-The Lean files supply complete proof terms, with no admissions or added axioms outside the intentional Challenge holes. **They are source-reviewed, uncompiled drafts.** No Lean kernel check, executed axiom audit, Comparator, NanoDa, or external Palomar submission is claimed.
+The pinned Lean build and axiom audit passed for all 22 targets. The shipped Comparator accepted the Solution in both NanoDa and the default Lean kernel. The Challenge contains the intentional proof placeholders.
 
 The formalized finite model includes literal six-label genealogies, unrooted split extraction, all 15 quartet sets, every retention subset, explicit Kingman pair mergers, independent two-lineage branch survival events, arbitrary normalized exceptional-event laws, positive branch realization by logarithms, and the strict score inequalities. Standard MSC waiting-time laws and the strong-law inference consequence are cited mathematical background; no continuous-time probability space is constructed.
 
 ## Reproduction
 
 ```sh
-python checks/verify.py
-python lean/scripts/sync.py --check
+python3 checks/verify.py
+python3 checks/independent_audit.py
+python3 lean/scripts/sync.py --check
 cd lean
 lake exe cache get
+export LEAN_NUM_THREADS=1
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/SizeContraction/comparator.json
+lake env lean -j1 scripts/Audit.lean
+lake comparator --config=palomar/SizeContraction/comparator.json
 cd ../docs
 pdflatex -output-format=pdf -interaction=nonstopmode -halt-on-error paper.tex
 pdflatex -output-format=pdf -interaction=nonstopmode -halt-on-error paper.tex
 cd ..
-python checks/package.py
+python3 checks/package.py
 ```
 
-Only the Python/static and PDF checks have been run. The Lean/Comparator commands are supplied for the next verification stage. Toolchain and Mathlib are pinned to `v4.37.0-rc1`, following the requested fixing-taxon package.
+Lean is pinned to `v4.37.0-rc1` and Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Comparator finds the bundled NanoDa executable through the toolchain bin directory added above.
 
 ## Credits
 

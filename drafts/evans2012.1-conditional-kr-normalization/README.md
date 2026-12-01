@@ -22,7 +22,7 @@ The complexity classification uses the established NP-completeness of PARTITION.
 * [Definitions](lean/ConditionalKR/Defs.lean) and [proof development](lean/ConditionalKR/Main.lean).
 * [Challenge](lean/palomar/ConditionalKR/Challenge.lean), [Solution](lean/palomar/ConditionalKR/Solution.lean), [comparator configuration](lean/palomar/ConditionalKR/comparator.json), and [metadata](lean/palomar/ConditionalKR/formalization.yaml).
 
-**Lean source is reviewed but uncompiled.** There are no `sorry`, `admit`, or added axioms in the development or Solution. The Challenge deliberately leaves proof holes. The requested workflow did not require compilation; no Lean build, axiom audit, or comparator execution has occurred. Therefore this is a submission-structured draft, not a kernel-verified or accepted Palomar submission. Elaboration or theorem-name issues may remain until the first build.
+The pinned build and shipped Comparator accepted all 15 targets with Lean and NanoDa. The library and Solution targets depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
 All numbered results of the manuscript map to the Lean declarations listed in the manuscript and metadata. The established tree-KR transport identity is cited background: both the paper and Lean use the same finite cut-score definition. The formal lengths are nonnegative integers; the prototype uses exact rational lengths. Clearing a common denominator preserves all normalized ratios.
 
@@ -34,17 +34,18 @@ python lean/scripts/check_package.py
 
 The finite checks pass on 714 tree cases, 5,894 feasible allocations, 363 star reductions, and 351 positive-binary reductions. They compare the dynamic program with independent cut-based exhaustive enumeration using exact fractions, and check cut reversal, zero-mass extensions, subdivisions, sharpness, and the zero-denominator convention.
 
-When compilation is desired:
+Reproduce the pinned build and kernel checks.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake env lake comparator --config=palomar/ConditionalKR/comparator.json
 ```
 
-The toolchain and Mathlib pin follow the requested reference package, `v4.37.0-rc1`. The comparator command additionally needs the external comparator runner and its sandbox dependencies; this draft follows the reference layout rather than claiming those tools have run.
+The toolchain and Mathlib pin follow the requested reference package, `v4.37.0-rc1`.
 
 ## Scope and remaining work
 
