@@ -35,7 +35,8 @@ def expected():
     config=dict(challenge_module='CherryTV.Challenge',solution_module='CherryTV.Solution',
                 theorem_names=['CherryTVChallenge.'+n for n in TARGETS],definition_names=[],
                 permitted_axioms=['propext','Quot.sound','Classical.choice'],enable_nanoda=True)
-    audit='import CherryTV.Comparison\n\n'+'\n'.join('#print axioms CherryTV.'+n for n in TARGETS)+'\n'
+    audit='import CherryTV.Comparison\nimport CherryTV.Solution\n\n'+'\n'.join('#print axioms CherryTV.'+n for n in TARGETS)+'\n'
+    audit += '\nopen Lean Elab Command'+'\n\nelab "#auditCherryTV" : command => do\n  let env ← getEnv\n  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]\n  let mut count : Nat := 0\n  for (moduleName, data) in env.header.moduleNames.zip env.header.moduleData do\n    if (`CherryTV).isPrefixOf moduleName && moduleName != `CherryTV.Challenge then\n      for declaration in data.constNames do\n        count := count + 1\n        let dependencies ← liftCoreM <| collectAxioms declaration\n        unless dependencies.all (allowed.contains ·) do\n          throwError m!"Unexpected dependencies in {declaration}: {dependencies}"\n  logInfo m!"Audited {count} declarations; only the permitted standard dependencies occur."\n\n#auditCherryTV\n'
     return {'palomar/CherryTV/Challenge.lean':challenge,'palomar/CherryTV/Solution.lean':solution,
             'palomar/CherryTV/comparator.json':json.dumps(config,indent=2)+'\n',
             'scripts/Audit.lean':audit}

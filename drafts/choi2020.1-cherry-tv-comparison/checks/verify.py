@@ -95,8 +95,8 @@ def main():
             'gradient_pointwise_checks':count,'independent_unlabelled_shapes':shape_count,
             'shape_orders':'4..12','comparison_certificate':'2*(t+2)*(t^3+2*t^2+t+6)>0 for t>=0',
             'examples':[summary(n,d) for n in (4,5,6,10,20)],
-            'lean_compiled':False,'kernel_checked':False,
-            'scope':'Exact finite computations and symbolic identity; all-order proof is in the paper and uncompiled Lean draft.'}
+            'invokes_lean':False,'invokes_kernels':False,
+            'scope':'Exact finite computations and symbolic identity; all-order proof is in the paper and the separately kernel-checked Lean library.'}
     Path(__file__).with_name('verification.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
 

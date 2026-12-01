@@ -1,6 +1,7 @@
 # Source and novelty audit
 
-Audit date: November 29, 2026. Status: **Claimed**, pending expert and kernel review.
+Audit updated December 1, 2026. Status: **Claimed**, complete unpublished answer;
+local kernel verification passed, with human expert review outstanding.
 
 ## Original question and established results
 
@@ -64,4 +65,33 @@ boundary orders n=4,5, published means, and strict polynomial comparison.
 The implementation independently enumerates nonplane tree shapes, assigns
 exact YHK/PDA weights, and suppresses the root. The all-order proof does not
 depend on those computations. Formal source copying and metadata are checked
-by `checks/audit.py`; actual elaboration and axiom dependencies remain pending.
+by `checks/audit.py`; actual elaboration, both kernels, and exhaustive axiom
+dependencies have now been checked separately (see docs/VERIFICATION.md).
+
+## Integration source review (December 1, 2026)
+
+The original published PDF, Section 6, p.104, asks whether numerical evidence
+that the YHK rooted/unrooted cherry distance is bounded above by the PDA
+distance can be established analytically; this would identify the YHK limit
+as zero. The present strict inequality answers that literal theoretical
+question for every n >= 4, and separately proves convergence to zero.
+The neighboring pitchfork conjecture is a separate question (`choi2020.2`).
+
+Primary source: [Choi--Thompson--Wu (2020)](https://doi.org/10.1016/j.tpb.2020.02.001),
+Sections 3--5 and 6, p.104. Published PDF SHA-256:
+`ab9b1b58ce82045892d661a33d144d385b9c1d0bdf25db17a890328498cddb14`.
+The cherry transitions have birth coefficient (n-2c)/d at cherry count c,
+with d=n for YHK, d=2n-1 for rooted PDA, and d=2n-3 for unrooted PDA.
+The formal index is k=c-1; rooted laws start at n=2 with one cherry and
+unrooted laws at n=4 with two. Thus these are the published probability
+recurrences, with no comparison or moment formula added as a hypothesis.
+Identification with the published random-tree processes is credited
+background; raw graph processes are outside the formalization.
+
+Fresh searches for cherry/YHK/rooted/unrooted/total-variation comparisons
+and review of the [2021 urn follow-up](https://pmc.ncbi.nlm.nih.gov/articles/PMC8460594/)
+found no published proof of this exact all-order comparison. The follow-up
+develops limit laws, rather than the finite-distance comparison. This is
+bounded screening, not a guarantee of originality. The imported PR package
+map associates only #313 with `choi2020.1`; source/canonical duplicates are
+provenance copies, and #315 concerns the different pitchfork question.

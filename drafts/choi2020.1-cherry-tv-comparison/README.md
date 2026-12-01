@@ -1,8 +1,10 @@
 # A strict Yule-PDA comparison for rooted and unrooted cherry counts
 
-**Claimed: complete mathematical answer to `choi2020.1`.** The paper and Lean
-sources are review drafts. Lean compilation and kernel verification have not
-been run; no Palomar submission or acceptance is claimed.
+**Claimed: complete mathematical answer to `choi2020.1`.** The pinned Lean
+build, all 18 original targets, both Comparator kernels, and an exhaustive
+280-declaration axiom audit passed on December 1, 2026. This is our unpublished
+claim; no verified complete literature resolution was found. External Palomar
+submission and human peer review have not occurred.
 
 For every number of leaves `n >= 4`, let `dY(n)` and `dP(n)` be the distances
 between rooted and unrooted cherry-count distributions under YHK and PDA.
@@ -58,7 +60,10 @@ formal refinement of the Python calculator are outside the Lean project.
 Eighteen independent Challenge/Solution targets match the library statements
 and canonical definitions exactly. The only proof placeholders are the 18
 intentional Challenge holes. Library and Solution source contain no admissions
-or custom axioms. This is a **source audit**, not an executed kernel axiom audit.
+or custom axioms. The executed audit finds only `propext`, `Classical.choice`, and `Quot.sound`.
+All 38 original theorem/lemma headers, mathematical definitions, Challenge
+statements, and Comparator configuration are preserved. See the
+[verification and source-scope report](docs/VERIFICATION.md).
 
 ## Reproduce
 
@@ -77,7 +82,7 @@ polynomial. These finite computations validate the implementation; the
 all-order argument is an induction, not an extrapolation from the checks.
 
 Lean/Mathlib are pinned to `v4.37.0-rc1`, Mathlib commit
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The pending commands are in
+`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The executed commands and standalone reproduction steps are in
 [SUBMISSION.md](SUBMISSION.md). Build the manuscript with `pdflatex paper.tex`
 twice from `docs/`.
 

@@ -1,45 +1,34 @@
-# Palomar submission handoff
+# Standalone verification and submission
 
-**Prepared for submission; not submitted.** Source-reviewed, uncompiled draft.
+All local verification passed on December 1, 2026. The package remains
+**Claimed**: a complete unpublished answer to `choi2020.1`, with the exact
+formal boundary documented in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
-- Repository: `https://github.com/vltanh/phylogenetics-open-questions`
-- Branch: `research/random-choi2020-1-tv-20261129`
-- Project path: `choi2020.1-cherry-tv-comparison/lean`
-- Comparator: `palomar/CherryTV/comparator.json`
-- Metadata: `palomar/CherryTV/formalization.yaml`
-- Standalone archive: `submission.zip`, with `submission.sha256` and
-  `checks/MANIFEST.sha256`.
-
-The archive includes the paper PDF/source, license, all Lean sources, exact
-dependency pins, standalone Challenge/Solution, audit scripts, checks, receipts,
-and the official v0.4 metadata schema. The Challenge imports only Mathlib.
-Its 18 theorem placeholders are intentional; Solution and library have none.
-
-## Checks already performed
+From the package root, with SymPy, PyYAML, and jsonschema available:
 
 ```sh
-python checks/verify.py
-python checks/audit.py
-python checks/package.py --check
+python3 checks/verify.py
+python3 checks/audit.py
+python3 checks/package.py --check
 ```
 
-## Required before a kernel-verified submission
+From `lean/`, using its pinned Lean/Mathlib versions:
 
 ```sh
-cd lean
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/CherryTV/comparator.json
 ```
 
-Use the supplied manifest and exact pinned Lean and Mathlib version. Run the
-receiving Palomar service's Comparator entry point with the included
-`palomar/CherryTV/comparator.json`; the package does not bundle an unpinned
-external Comparator executable. The configuration enables NanoDa and allows only the standard axioms
-`propext`, `Quot.sound`, `Classical.choice`.
+The build compiles all canonical modules and the standalone Challenge/Solution.
+The audit prints all 18 canonical target dependencies and rejects unpermitted
+axioms in every library/Solution declaration. Comparator accepts the unchanged
+18 targets with both NanoDa and Lean kernels. `Challenge.lean` and
+`Solution.lean` independently import only Mathlib and use identical copied
+definitions. Only the Challenge has the 18 intentional proof holes.
 
-Compilation, runtime axiom inspection, Comparator, and NanoDa have not been
-executed. Any elaboration fixes should be propagated with
-`python scripts/sync_palomar.py`, followed by the static audit and archive rebuild.
-Record the final immutable Git commit when actually submitting. No claim is
-made about Palomar availability, acceptance, or external review.
+The standalone `submission.zip` contains source, manuscript PDF, metadata,
+checks, and `checks/MANIFEST.sha256`; `submission.sha256` records its digest.
+After any edit, regenerate with `python3 checks/package.py` and verify with
+`--check`. External Palomar acceptance, registry publication, and human expert
+review have not occurred.

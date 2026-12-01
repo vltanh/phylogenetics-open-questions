@@ -4,8 +4,10 @@ namespace CherryTV
 
 lemma mean_succ (N : ℕ) (p : Mass) :
     mean (N + 1) p = mean N p + ((N : ℝ) + 2) * p (N + 1) := by
-  simp [mean, Finset.sum_range_succ, Nat.cast_add, Nat.cast_one]
-  <;> ring
+  unfold mean
+  rw [Finset.sum_range_succ]
+  push_cast
+  ring
 
 lemma mean_shift (N : ℕ) (p : Mass) :
     mean (N + 1) (shift p) = mean N p + mass N p := by
@@ -59,13 +61,17 @@ theorem rootP_mean (t : ℕ) :
   induction t with
   | zero => norm_num [rootP, mean, point, Finset.sum_range_succ]
   | succ t ih =>
-    rw [rootP, show (t + 1) + 2 = (t + 2) + 1 by omega,
-      advance_mean (rootP_law t), ih]
+    rw [rootP, show (t + 1) + 2 = (t + 2) + 1 by omega]
+    have hm := advance_mean (rootP_law t) (d := 2 * ((t : ℝ) + 2) - 1)
+    simp only [Nat.cast_add, Nat.cast_ofNat] at hm
+    rw [hm, ih]
     push_cast
     have h1 : 2 * (t : ℝ) + 1 ≠ 0 := by positivity
     have h3 : 2 * (t : ℝ) + 3 ≠ 0 := by positivity
-    have hd : 2 * ((t : ℝ) + 2) - 1 ≠ 0 := by nlinarith [Nat.cast_nonneg t]
+    have hd : 2 * ((t : ℝ) + 2) - 1 ≠ 0 := by nlinarith [Nat.cast_nonneg (α := ℝ) t]
     field_simp
+    <;> ring_nf
+    <;> field_simp
     <;> ring
 
 /-- The published unrooted PDA mean, derived from the concrete recurrence. -/
@@ -75,13 +81,17 @@ theorem unrootP_mean (t : ℕ) :
   induction t with
   | zero => norm_num [unrootP, mean, point, Finset.sum_range_succ]
   | succ t ih =>
-    rw [unrootP, show (t + 1) + 4 = (t + 4) + 1 by omega,
-      advance_mean (unrootP_law t), ih]
+    rw [unrootP, show (t + 1) + 4 = (t + 4) + 1 by omega]
+    have hm := advance_mean (unrootP_law t) (d := 2 * ((t : ℝ) + 4) - 3)
+    simp only [Nat.cast_add, Nat.cast_ofNat] at hm
+    rw [hm, ih]
     push_cast
     have h3 : 2 * (t : ℝ) + 3 ≠ 0 := by positivity
     have h5 : 2 * (t : ℝ) + 5 ≠ 0 := by positivity
-    have hd : 2 * ((t : ℝ) + 4) - 3 ≠ 0 := by nlinarith [Nat.cast_nonneg t]
+    have hd : 2 * ((t : ℝ) + 4) - 3 ≠ 0 := by nlinarith [Nat.cast_nonneg (α := ℝ) t]
     field_simp
+    <;> ring_nf
+    <;> field_simp
     <;> ring
 
 theorem pda_mean_gap (t : ℕ) :

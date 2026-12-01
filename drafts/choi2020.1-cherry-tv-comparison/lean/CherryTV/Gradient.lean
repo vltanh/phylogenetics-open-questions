@@ -49,6 +49,9 @@ theorem gradient_identity (t k : ℕ) :
     · rcases k with _ | k
       · norm_num [unrootY, rootY, advance, birth, stay, shift, point, yBound]
       · simp [unrootY, rootY, advance, birth, stay, shift, point, yBound]
+        intro h
+        subst k
+        norm_num
   | succ t ih =>
     have h2 : (t : ℝ) + 2 ≠ 0 := by positivity
     have h4 : ((t : ℝ) + 2) + 2 ≠ 0 := by positivity
@@ -105,7 +108,7 @@ theorem yule_upper_bound (t : ℕ) : yDistance t ≤ yBound t := by
         rw [hms, hm]; norm_num
   rw [exact_distance]
   calc
-    _ ≤ yBound t / 2 * 2 := mul_le_mul_of_nonneg_left hsum (by positivity)
+    _ ≤ yBound t / 2 * 2 := mul_le_mul_of_nonneg_left hsum (div_nonneg (yBound_pos t).le (by norm_num))
     _ = yBound t := by ring
 
 end CherryTV

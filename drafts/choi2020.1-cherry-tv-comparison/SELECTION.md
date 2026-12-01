@@ -32,3 +32,7 @@ partial answer must be credited in its PR.
 The separately recorded root and information drafts have their own formal
 scope and review status. This selection record makes no mathematical claim
 about their completion.
+
+This is a historical selection record. The ongoing integration review on
+December 1, 2026 verified this package locally; see docs/VERIFICATION.md.
+Its historical catalogue/branch counts do not describe the current repository.

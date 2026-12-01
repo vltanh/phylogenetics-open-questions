@@ -23,7 +23,7 @@ theorem mean_gap_le_width_tv {n : ℕ} {p q : Mass}
   let w : ℝ := ((n : ℝ) - 2) / 4
   have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hw : 0 ≤ w := by dsimp [w]; linarith
-  have hterm : ∀ k, (((k : ℝ) + 1) - c) * (q k - p k) ≤ w * |p k - q k| := by
+  have hterm : ∀ (k : ℕ), (((k : ℝ) + 1) - c) * (q k - p k) ≤ w * |p k - q k| := by
     intro k
     by_cases hk : n < 2 * (k + 1)
     · simp [hp.2.1 k hk, hq.2.1 k hk]
@@ -32,10 +32,10 @@ theorem mean_gap_le_width_tv {n : ℕ} {p q : Mass}
       have hka : |((k : ℝ) + 1) - c| ≤ w := by
         rw [abs_le]
         dsimp [c, w]
-        constructor <;> nlinarith [Nat.cast_nonneg k]
+        constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) k]
       calc
         _ ≤ |(((k : ℝ) + 1) - c) * (q k - p k)| := le_abs_self _
-        _ = |((k : ℝ) + 1) - c| * |p k - q k| := by rw [abs_mul, abs_sub_comm]
+        _ = |((k : ℝ) + 1) - c| * |p k - q k| := by rw [abs_mul, abs_sub_comm (q k) (p k)]
         _ ≤ _ := mul_le_mul_of_nonneg_right hka (abs_nonneg _)
   calc
     mean n q - mean n p =
@@ -63,7 +63,7 @@ theorem pda_lower_bound (t : ℕ) : pBound t ≤ pDistance t := by
     have h5 : 2 * (t : ℝ) + 5 ≠ 0 := by positivity
     field_simp
     <;> ring
-  apply (mul_le_mul_right hw).mp
+  apply (mul_le_mul_iff_left₀ hw).mp
   rw [he]
   convert h using 1 <;> simp [pDistance, Nat.cast_add, Nat.cast_ofNat] <;> ring
 
@@ -98,7 +98,7 @@ theorem yule_distance_tends_to_zero :
       (fun t : ℕ => ((t : ℝ) + 3) * (t + 2)) Filter.atTop Filter.atTop := by
     apply Filter.tendsto_atTop_mono
       (f := fun t : ℕ => (t : ℝ)) (fun t => ?_) tendsto_natCast_atTop_atTop
-    nlinarith [Nat.cast_nonneg t, sq_nonneg (t : ℝ)]
+    nlinarith [Nat.cast_nonneg (α := ℝ) t, sq_nonneg (t : ℝ)]
   have hlim : Filter.Tendsto yBound Filter.atTop (nhds 0) :=
     hden.const_div_atTop 4
   apply squeeze_zero _ yule_upper_bound hlim

@@ -78,7 +78,7 @@ lemma mass_extend {n N : ℕ} {p : Mass} (hp : Supported n p) (hN : n ≤ N) :
   induction j with
   | zero => simp
   | succ j ih =>
-    rw [show n + (j + 1) = (n + j) + 1 by omega, mass_succ, ih,
+    rw [show n + (j + 1) = (n + j) + 1 by omega, mass_succ, ih (by omega),
       support_zero hp (by omega), add_zero]
 
 lemma mean_extend {n N : ℕ} {p : Mass} (hp : Supported n p) (hN : n ≤ N) :
@@ -116,7 +116,7 @@ lemma advance_nonneg {n : ℕ} {d : ℝ} {p : Mass}
   have hs : ∀ k, 0 ≤ stay n d p k := by
     intro k
     apply mul_nonneg _ (hp.1 k)
-    have hk : 0 ≤ (k : ℝ) := Nat.cast_nonneg k
+    have hk : 0 ≤ (k : ℝ) := Nat.cast_nonneg (α := ℝ) k
     have h : ((n : ℝ) - 2 * ((k : ℝ) + 1)) / d ≤ 1 := by
       apply (div_le_one hd0).2
       linarith
@@ -152,13 +152,17 @@ theorem advance_law {n : ℕ} {d : ℝ} {p : Mass}
 lemma point0_law : IsLaw 2 (point 0) := by
   refine ⟨?_, ?_, ?_⟩
   · intro k; dsimp [point]; split_ifs <;> norm_num
-  · intro k hk; have : k ≠ 0 := by omega; simp [point, this]
+  · intro k hk
+    have h : k ≠ 0 := by omega
+    simp [point, h]
   · norm_num [mass, point, Finset.sum_range_succ]
 
 lemma point1_law : IsLaw 4 (point 1) := by
   refine ⟨?_, ?_, ?_⟩
   · intro k; dsimp [point]; split_ifs <;> norm_num
-  · intro k hk; have : k ≠ 1 := by omega; simp [point, this]
+  · intro k hk
+    have h : k ≠ 1 := by omega
+    simp [point, h]
   · norm_num [mass, point, Finset.sum_range_succ]
 
 theorem rootY_law (t : ℕ) : IsLaw (t + 2) (rootY t) := by
@@ -178,7 +182,7 @@ theorem rootP_law (t : ℕ) : IsLaw (t + 2) (rootP t) := by
   | zero => exact point0_law
   | succ t ih =>
     have hd : ((t + 2 : ℕ) : ℝ) ≤ 2 * ((t : ℝ) + 2) - 1 := by
-      push_cast; nlinarith [Nat.cast_nonneg t]
+      push_cast; nlinarith [Nat.cast_nonneg (α := ℝ) t]
     simpa [rootP, Nat.add_assoc] using advance_law (by omega : 0 < t + 2) hd ih
 
 theorem unrootP_law (t : ℕ) : IsLaw (t + 4) (unrootP t) := by
@@ -186,7 +190,7 @@ theorem unrootP_law (t : ℕ) : IsLaw (t + 4) (unrootP t) := by
   | zero => exact point1_law
   | succ t ih =>
     have hd : ((t + 4 : ℕ) : ℝ) ≤ 2 * ((t : ℝ) + 4) - 3 := by
-      push_cast; nlinarith [Nat.cast_nonneg t]
+      push_cast; nlinarith [Nat.cast_nonneg (α := ℝ) t]
     simpa [unrootP, Nat.add_assoc] using advance_law (by omega : 0 < t + 4) hd ih
 
 lemma advance_sub (n d : ℝ) (p q : Mass) (k : ℕ) :
@@ -236,6 +240,9 @@ theorem gradient_identity (t k : ℕ) :
     · rcases k with _ | k
       · norm_num [unrootY, rootY, advance, birth, stay, shift, point, yBound]
       · simp [unrootY, rootY, advance, birth, stay, shift, point, yBound]
+        intro h
+        subst k
+        norm_num
   | succ t ih =>
     have h2 : (t : ℝ) + 2 ≠ 0 := by positivity
     have h4 : ((t : ℝ) + 2) + 2 ≠ 0 := by positivity
@@ -292,13 +299,15 @@ theorem yule_upper_bound (t : ℕ) : yDistance t ≤ yBound t := by
         rw [hms, hm]; norm_num
   rw [exact_distance]
   calc
-    _ ≤ yBound t / 2 * 2 := mul_le_mul_of_nonneg_left hsum (by positivity)
+    _ ≤ yBound t / 2 * 2 := mul_le_mul_of_nonneg_left hsum (div_nonneg (yBound_pos t).le (by norm_num))
     _ = yBound t := by ring
 
 lemma mean_succ (N : ℕ) (p : Mass) :
     mean (N + 1) p = mean N p + ((N : ℝ) + 2) * p (N + 1) := by
-  simp [mean, Finset.sum_range_succ, Nat.cast_add, Nat.cast_one]
-  <;> ring
+  unfold mean
+  rw [Finset.sum_range_succ]
+  push_cast
+  ring
 
 lemma mean_shift (N : ℕ) (p : Mass) :
     mean (N + 1) (shift p) = mean N p + mass N p := by
@@ -352,13 +361,17 @@ theorem rootP_mean (t : ℕ) :
   induction t with
   | zero => norm_num [rootP, mean, point, Finset.sum_range_succ]
   | succ t ih =>
-    rw [rootP, show (t + 1) + 2 = (t + 2) + 1 by omega,
-      advance_mean (rootP_law t), ih]
+    rw [rootP, show (t + 1) + 2 = (t + 2) + 1 by omega]
+    have hm := advance_mean (rootP_law t) (d := 2 * ((t : ℝ) + 2) - 1)
+    simp only [Nat.cast_add, Nat.cast_ofNat] at hm
+    rw [hm, ih]
     push_cast
     have h1 : 2 * (t : ℝ) + 1 ≠ 0 := by positivity
     have h3 : 2 * (t : ℝ) + 3 ≠ 0 := by positivity
-    have hd : 2 * ((t : ℝ) + 2) - 1 ≠ 0 := by nlinarith [Nat.cast_nonneg t]
+    have hd : 2 * ((t : ℝ) + 2) - 1 ≠ 0 := by nlinarith [Nat.cast_nonneg (α := ℝ) t]
     field_simp
+    <;> ring_nf
+    <;> field_simp
     <;> ring
 
 /-- The published unrooted PDA mean, derived from the concrete recurrence. -/
@@ -368,13 +381,17 @@ theorem unrootP_mean (t : ℕ) :
   induction t with
   | zero => norm_num [unrootP, mean, point, Finset.sum_range_succ]
   | succ t ih =>
-    rw [unrootP, show (t + 1) + 4 = (t + 4) + 1 by omega,
-      advance_mean (unrootP_law t), ih]
+    rw [unrootP, show (t + 1) + 4 = (t + 4) + 1 by omega]
+    have hm := advance_mean (unrootP_law t) (d := 2 * ((t : ℝ) + 4) - 3)
+    simp only [Nat.cast_add, Nat.cast_ofNat] at hm
+    rw [hm, ih]
     push_cast
     have h3 : 2 * (t : ℝ) + 3 ≠ 0 := by positivity
     have h5 : 2 * (t : ℝ) + 5 ≠ 0 := by positivity
-    have hd : 2 * ((t : ℝ) + 4) - 3 ≠ 0 := by nlinarith [Nat.cast_nonneg t]
+    have hd : 2 * ((t : ℝ) + 4) - 3 ≠ 0 := by nlinarith [Nat.cast_nonneg (α := ℝ) t]
     field_simp
+    <;> ring_nf
+    <;> field_simp
     <;> ring
 
 theorem pda_mean_gap (t : ℕ) :
@@ -410,7 +427,7 @@ theorem mean_gap_le_width_tv {n : ℕ} {p q : Mass}
   let w : ℝ := ((n : ℝ) - 2) / 4
   have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hw : 0 ≤ w := by dsimp [w]; linarith
-  have hterm : ∀ k, (((k : ℝ) + 1) - c) * (q k - p k) ≤ w * |p k - q k| := by
+  have hterm : ∀ (k : ℕ), (((k : ℝ) + 1) - c) * (q k - p k) ≤ w * |p k - q k| := by
     intro k
     by_cases hk : n < 2 * (k + 1)
     · simp [hp.2.1 k hk, hq.2.1 k hk]
@@ -419,10 +436,10 @@ theorem mean_gap_le_width_tv {n : ℕ} {p q : Mass}
       have hka : |((k : ℝ) + 1) - c| ≤ w := by
         rw [abs_le]
         dsimp [c, w]
-        constructor <;> nlinarith [Nat.cast_nonneg k]
+        constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) k]
       calc
         _ ≤ |(((k : ℝ) + 1) - c) * (q k - p k)| := le_abs_self _
-        _ = |((k : ℝ) + 1) - c| * |p k - q k| := by rw [abs_mul, abs_sub_comm]
+        _ = |((k : ℝ) + 1) - c| * |p k - q k| := by rw [abs_mul, abs_sub_comm (q k) (p k)]
         _ ≤ _ := mul_le_mul_of_nonneg_right hka (abs_nonneg _)
   calc
     mean n q - mean n p =
@@ -450,7 +467,7 @@ theorem pda_lower_bound (t : ℕ) : pBound t ≤ pDistance t := by
     have h5 : 2 * (t : ℝ) + 5 ≠ 0 := by positivity
     field_simp
     <;> ring
-  apply (mul_le_mul_right hw).mp
+  apply (mul_le_mul_iff_left₀ hw).mp
   rw [he]
   convert h using 1 <;> simp [pDistance, Nat.cast_add, Nat.cast_ofNat] <;> ring
 
@@ -485,7 +502,7 @@ theorem yule_distance_tends_to_zero :
       (fun t : ℕ => ((t : ℝ) + 3) * (t + 2)) Filter.atTop Filter.atTop := by
     apply Filter.tendsto_atTop_mono
       (f := fun t : ℕ => (t : ℝ)) (fun t => ?_) tendsto_natCast_atTop_atTop
-    nlinarith [Nat.cast_nonneg t, sq_nonneg (t : ℝ)]
+    nlinarith [Nat.cast_nonneg (α := ℝ) t, sq_nonneg (t : ℝ)]
   have hlim : Filter.Tendsto yBound Filter.atTop (nhds 0) :=
     hden.const_div_atTop 4
   apply squeeze_zero _ yule_upper_bound hlim
