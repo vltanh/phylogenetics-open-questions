@@ -1,10 +1,10 @@
 # Palomar submission package
 
-**Research status: Claimed** for `richards2021.1` under stationary JC69 and the multispecies coalescent, including the published Yule-prior integration. See [STATUS.md](STATUS.md). The formal-verification status remains **source-reviewed and uncompiled**.
+**Research status: Claimed** for `richards2021.1` under stationary JC69 and the multispecies coalescent, including the published Yule-prior integration. See [STATUS.md](STATUS.md). The pinned build, all target axiom audits and both Comparator kernels pass.
 
 | Entry | Value |
 | --- | --- |
-| Repository project path | `richards2021.1-polynomial-pattern-pruning/lean` |
+| Repository project path | `drafts/richards2021.1-polynomial-pattern-pruning/lean` |
 | Challenge module | `PatternPruning.Challenge` |
 | Independent Solution module | `PatternPruning.Solution` |
 | Submission namespace | `PatternPruningChallenge` |
@@ -28,7 +28,7 @@ python3 lean/scripts/sync.py --check
 
 The complete checks use Python and `mpmath`. Both production exact evaluators, the interval evaluator and the independent labeled-genealogy oracle use standard-library arithmetic. Official v0.4 schema validation and rendered PDF inspection are included in the coordinator's review. These checks do not constitute Lean kernel verification.
 
-The generated Challenge and Solution both import only Mathlib. They share every definition, theorem header, namespace and section binder. Only theorem proof bodies are removed in Challenge; Solution imports neither Challenge nor the project library. The library and Solution have no `sorry`, `admit` or custom `axiom` declarations. The configured permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
+The generated Challenge and Solution both import only Mathlib. They share every definition, theorem header, namespace and section binder. Only the 33 configured target proof bodies are removed in Challenge; supporting proofs remain intact. Solution imports neither Challenge nor the project library. The library and Solution have no `sorry`, `admit` or custom `axiom` declarations. The configured permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
 
 ## Regeneration
 
@@ -36,19 +36,20 @@ The generated Challenge and Solution both import only Mathlib. They share every 
 python3 lean/scripts/sync.py
 ```
 
-## Deferred formal validation
+## Executed formal validation
 
-The following commands are for the receiving environment. They have not been run here:
+The pinned full build, all 33 original target axiom audits and both Lean and NanoDa Comparator kernels pass. A complete audit covers 965 library and independent Solution declarations, with only `propext`, `Quot.sound` and `Classical.choice` as dependencies. Reproduction commands:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
 lake env lake comparator --config=palomar/PatternPruning/comparator.json
 ```
 
-Comparator is configured to request NanoDa and needs its usual runtime dependencies. No runtime or success claim is made for these commands.
+Comparator is configured to request NanoDa and needs its usual runtime dependencies. Both kernels accepted the independent Solution.
 
 ## Archive
 

@@ -1,6 +1,6 @@
 # Coordinating review
 
-Review date: 29 November 2026. **Status: Claimed**, subject to the precise
+Review updated: 1 December 2026. **Status: Claimed**, subject to the precise
 model and verification boundaries in the paper and submission metadata.
 
 ## Mathematical review
@@ -79,8 +79,13 @@ and age-integral targets are distinct from that external interpretation.
 
 The source was reviewed against Mathlib commit
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. A second research agent independently
-reviewed the mathematical and source bridges. **No Lean compilation,
-elaboration, kernel verification, executed axiom audit, Comparator, or
-NanoDa run was performed.** Python checks and PDF generation do not replace
-kernel verification. No external Palomar submission, merge, or specialist
-endorsement is claimed.
+reviewed the mathematical and source bridges. The pinned full build, all 33 original target axiom audits and both Lean and NanoDa Comparator kernels pass. A complete audit covers 965 library and independent Solution declarations, with only `propext`, `Quot.sound` and `Classical.choice` as dependencies. Specialist endorsement and external submission remain pending.
+
+
+## Integration source and compiler review
+
+All 92 original theorem headers are preserved after escaping the reserved identifiers `λ` and `hλ`; `Defs.lean` and the comparator configuration are byte-identical to the archived PR. Proof repairs normalize finite products/sums, retain recursive call boundaries during rewriting, and use the pinned Mathlib matrix-exponential transparency convention. The challenge generator now finds the top-level theorem assignment instead of cutting at a named argument, and removes only the 33 configured target proofs while retaining all 59 supporting proofs. No target or model was weakened.
+
+The published Richards–Kubatko PDF was re-read directly at Section 2.5, page 12 and its Yule prior at Section 2.4. Crossref and the bioRxiv primary API confirm the title, author, date and abstract of SVDquintets (doi:10.1101/2022.06.01.494348): it reports JC/MSC five-species probabilities with a relaxed clock. That prior five-taxon calculation remains credited; the full preprint was not available in this refresh. The bounded screen did not identify a published arbitrary-n algorithm with the stated polynomial conditional bound and exact arbitrary-n Yule calculation. The complete unpublished contribution remains Claimed.
+
+Exact checks were rerun: normalized 1,024-entry five-taxon and 4,096-entry six-taxon tables, annihilators through capacity ten, six leaf marginalizations, 105 rooted five-taxon posterior weights, independent labelled-genealogy checks on 86 canonical patterns and a shared-age two-site calculation. The positive interval matches a separate 100-digit two-taxon formula. The static and executable checks do not extract or verify the Python implementation.

@@ -17,7 +17,7 @@ theorem rootMoment_bounds (c r : ℝ) (hc : 0 ≤ c) (hr : 0 < r)
   | succ fuel ih =>
       by_cases hz : degree s = 0
       · simp [rootMoment, hz]
-      · have hλ := lambda_pos c r hc hr (degree s) (Nat.pos_of_ne_zero hz)
+      · have «hλ» := lambda_pos c r hc hr (degree s) (Nat.pos_of_ne_zero hz)
         have hnum : 0 ≤ ∑ a : Fin 6, c * ((rawMoves s a).1 : ℝ) *
             rootMoment c r fuel (rawMoves s a).2 := by
           apply Finset.sum_nonneg
@@ -35,6 +35,6 @@ theorem rootMoment_bounds (c r : ℝ) (hc : 0 ≤ c) (hr : 0 < r)
             _ ≤ lambda c r (degree s) := by
               exact le_add_of_nonneg_right (mul_nonneg hr.le (Nat.cast_nonneg _))
         simp only [rootMoment, if_neg hz]
-        exact ⟨div_nonneg hnum hλ.le, (div_le_one hλ).mpr hupper⟩
+        exact ⟨div_nonneg hnum «hλ».le, (div_le_one «hλ»).mpr hupper⟩
 
 end PatternPruning

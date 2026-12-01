@@ -18,7 +18,9 @@ A finite symbolic extension integrates independent exponential species waiting t
 - [Independent Challenge](lean/palomar/PatternPruning/Challenge.lean), [Solution](lean/palomar/PatternPruning/Solution.lean), [metadata](lean/palomar/PatternPruning/formalization.yaml) and [submission instructions](SUBMISSION.md).
 - Executable exact and interval algorithms, examples and independent checks in `checks/`.
 
-**Formal status:** 33 principal targets and 92 synchronized theorem headers; no admissions or custom axioms in the library or Solution. The proofs have been source-reviewed against pinned Mathlib. Lean compilation, kernel verification, axiom auditing, Comparator and NanoDa have not been run. Challenge's holes are deliberate. No external submission is claimed.
+**Formal status:** The pinned full build, all 33 original target axiom audits and both Lean and NanoDa Comparator kernels pass. A complete audit covers 965 library and independent Solution declarations, with only `propext`, `Quot.sound` and `Classical.choice` as dependencies. The independent Challenge has 33 intentional holes; the library and Solution have no admissions or custom axioms. No external submission is claimed.
+
+All 92 original theorem headers are preserved after escaping the reserved identifiers `λ` and `hλ`; `Defs.lean` and the comparator configuration are byte-identical to the archived PR. Proof repairs normalize finite products/sums, retain recursive call boundaries during rewriting, and use the pinned Mathlib matrix-exponential transparency convention. The challenge generator now finds the top-level theorem assignment instead of cutting at a named argument, and removes only the 33 configured target proofs while retaining all 59 supporting proofs. No target or model was weakened.
 
 ## Run the algorithms
 

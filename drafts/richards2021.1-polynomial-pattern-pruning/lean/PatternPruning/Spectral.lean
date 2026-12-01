@@ -90,55 +90,56 @@ theorem exp_eq_lagrange_sum (Q : A) (v : ι → ℝ)
 end Exponential
 
 /-- The degree-n polynomial used to propagate a population edge. -/
-def spectralPolynomial (n : ℕ) (λ : Fin (n+1) → ℝ) (t : ℝ) : Polynomial ℝ :=
-  ∑ i, Polynomial.C (Real.exp (-λ i * t)) *
-    Lagrange.basis Finset.univ (fun j => -λ j) i
+def spectralPolynomial (n : ℕ) («λ» : Fin (n+1) → ℝ) (t : ℝ) : Polynomial ℝ :=
+  ∑ i, Polynomial.C (Real.exp (-«λ» i * t)) *
+    Lagrange.basis Finset.univ (fun j => -«λ» j) i
 
-theorem spectralPolynomial_natDegree_le (n : ℕ) (λ : Fin (n+1) → ℝ)
-    (hλ : Function.Injective λ) (t : ℝ) :
-    (spectralPolynomial n λ t).natDegree ≤ n := by
-  have hv : Function.Injective (fun j => -λ j) := by
+theorem spectralPolynomial_natDegree_le (n : ℕ) («λ» : Fin (n+1) → ℝ)
+    («hλ» : Function.Injective «λ») (t : ℝ) :
+    (spectralPolynomial n «λ» t).natDegree ≤ n := by
+  have hv : Function.Injective (fun j => -«λ» j) := by
     intro i j h
-    exact hλ (neg_injective h)
+    exact «hλ» (neg_injective h)
   unfold spectralPolynomial
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro i _
   calc
-    _ ≤ (Lagrange.basis Finset.univ (fun j => -λ j) i).natDegree :=
+    _ ≤ (Lagrange.basis Finset.univ (fun j => -«λ» j) i).natDegree :=
       Polynomial.natDegree_C_mul_le _ _
     _ = n := by
       rw [Lagrange.natDegree_basis hv.injOn (Finset.mem_univ i)]
       simp
 
+set_option backward.isDefEq.respectTransparency false in
 open scoped Matrix.Norms.Operator in
 theorem matrix_exp_eq_lagrange_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (Q : Matrix ι ι ℝ) (n : ℕ) (λ : Fin (n+1) → ℝ)
-    (hλ : Function.Injective λ)
+    (Q : Matrix ι ι ℝ) (n : ℕ) («λ» : Fin (n+1) → ℝ)
+    («hλ» : Function.Injective «λ»)
     (hzero : Polynomial.aeval Q
-      (∏ k : Fin (n+1), (Polynomial.X + Polynomial.C (λ k))) = 0) (t : ℝ) :
+      (∏ k : Fin (n+1), (Polynomial.X + Polynomial.C («λ» k))) = 0) (t : ℝ) :
     NormedSpace.exp (t • Q) =
-      ∑ i, Real.exp (-λ i * t) • Polynomial.aeval Q
-        (Lagrange.basis Finset.univ (fun j => -λ j) i) := by
-  have hv : Function.Injective (fun j => -λ j) := by
+      ∑ i, Real.exp (-«λ» i * t) • Polynomial.aeval Q
+        (Lagrange.basis Finset.univ (fun j => -«λ» j) i) := by
+  have hv : Function.Injective (fun j => -«λ» j) := by
     intro i j h
-    exact hλ (neg_injective h)
+    exact «hλ» (neg_injective h)
   have hz : Polynomial.aeval Q
-      (Lagrange.nodal Finset.univ (fun j => -λ j)) = 0 := by
+      (Lagrange.nodal Finset.univ (fun j => -«λ» j)) = 0 := by
     simpa only [Lagrange.nodal, map_neg, sub_neg_eq_add] using hzero
-  have h := exp_eq_lagrange_sum Q (fun j => -λ j) hv hz t
-  have hscalar (i : Fin (n+1)) : t * -λ i = -λ i * t := mul_comm _ _
+  have h := exp_eq_lagrange_sum Q (fun j => -«λ» j) hv hz t
+  have hscalar (i : Fin (n+1)) : t * -«λ» i = -«λ» i * t := mul_comm _ _
   simpa only [hscalar] using h
 
 /-- The exact edge operator is polynomial evaluation, with n+1 scalar
 exponentials. Sparse Horner application need not form a dense matrix. -/
 theorem spectralPolynomial_evaluates_to_exp {ι : Type*}
     [Fintype ι] [DecidableEq ι]
-    (Q : Matrix ι ι ℝ) (n : ℕ) (λ : Fin (n+1) → ℝ)
-    (hλ : Function.Injective λ)
+    (Q : Matrix ι ι ℝ) (n : ℕ) («λ» : Fin (n+1) → ℝ)
+    («hλ» : Function.Injective «λ»)
     (hzero : Polynomial.aeval Q
-      (∏ k : Fin (n+1), (Polynomial.X + Polynomial.C (λ k))) = 0) (t : ℝ) :
-    Polynomial.aeval Q (spectralPolynomial n λ t) = NormedSpace.exp (t • Q) := by
-  rw [matrix_exp_eq_lagrange_sum Q n λ hλ hzero t]
+      (∏ k : Fin (n+1), (Polynomial.X + Polynomial.C («λ» k))) = 0) (t : ℝ) :
+    Polynomial.aeval Q (spectralPolynomial n «λ» t) = NormedSpace.exp (t • Q) := by
+  rw [matrix_exp_eq_lagrange_sum Q n «λ» «hλ» hzero t]
   simp only [spectralPolynomial, map_sum, map_mul, Polynomial.aeval_C,
     Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
 

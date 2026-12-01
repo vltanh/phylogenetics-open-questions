@@ -69,7 +69,8 @@ theorem rootMoment_succ_stable (c r : ℝ) (fuel : ℕ) (s : Counts)
   | succ fuel ih =>
       by_cases hz : degree s = 0
       · simp [rootMoment, hz]
-      · simp only [rootMoment, if_neg hz]
+      · conv_lhs => rw [rootMoment, if_neg hz]
+        conv_rhs => rw [rootMoment, if_neg hz]
         congr 1
         apply Finset.sum_congr rfl
         intro a _

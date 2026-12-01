@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Rebuild/check independent Palomar sources without invoking Lean.
 
-Challenge retains every definition and declaration header, but replaces theorem
-proofs with deliberate holes. Solution contains the complete independent proof
+Challenge retains every definition and declaration header, replacing only the
+33 configured target proofs with deliberate holes. Supporting proofs remain intact. Solution contains the complete independent proof
 source and imports only Mathlib. Namespace/section binders are preserved.
 """
 from pathlib import Path
@@ -15,9 +15,25 @@ MODULES = ['Defs', 'Generator', 'Filtration', 'Spectral', 'Pruning', 'Bridge', '
 TARGETS = ['state_card_le', 'move_lowers', 'sum_move_weights', 'lambda_strictMono', 'generator_diagonal', 'sum_generator_row', 'generator_annihilator', 'spectralPolynomial_natDegree_le', 'actual_generator_spectral', 'actual_edge_spectral', 'rootMoment_succ_stable', 'rootMoment_recurrence', 'rootMoment_bounds', 'prune_eq_expansion', 'site_probability_eq_expansion', 'expansion_length', 'evolve_preserves_support', 'prune_support', 'convolution_has_no_truncation', 'CostShape.forkWork_bound', 'CostShape.normalized_work_bound', 'retained_subtree_capacity', 'waitKernel_integral', 'productKernel_integral', 'priorDensity_integral', 'finite_exponential_prior_integral', 'exponentialMonomial_mul', 'priorExpansion_correct', 'prior_site_probability_expansion', 'actual_prior_integral', 'exponentialMonomial_finite_product', 'actual_alignment_expansion', 'actual_alignment_prior_integral']
 THEOREM = re.compile(r'(?m)^(?:@\[[^\n]*\]\s+)?(?:theorem|lemma)\s+([A-Za-z_][\w\']*)')
 
+def proof_start(source, start):
+    """Find the theorem assignment, skipping named arguments in its type."""
+    depth = 0
+    for i in range(start, len(source) - 1):
+        c = source[i]
+        if c in '([{':
+            depth += 1
+        elif c in ')]}':
+            depth -= 1
+        elif source.startswith(':=', i) and depth == 0:
+            return i
+    raise AssertionError('missing top-level theorem proof')
+
 def holes(source):
+    selected = {name.rsplit('.', 1)[-1] for name in TARGETS}
     for match in reversed(list(THEOREM.finditer(source))):
-        proof = source.index(':=', match.end())
+        if match[1] not in selected:
+            continue
+        proof = proof_start(source, match.end())
         following = re.search(r'\n(?=\S)', source[proof + 2:])
         end = len(source) if following is None else proof + 2 + following.start() + 1
         source = source[:proof] + ':= by\n  sorry\n\n' + source[end:]
@@ -46,7 +62,7 @@ def produce():
     source = source.replace('end PatternPruning\n', 'end PatternPruningChallenge\n')
     source = source.rstrip() + '\n'
     challenge = holes(source).rstrip() + '\n'
-    assert len(THEOREM.findall(source)) == challenge.count('  sorry\n')
+    assert len(TARGETS) == challenge.count('  sorry\n')
     config = dict(challenge_module='PatternPruning.Challenge', solution_module='PatternPruning.Solution',
                   theorem_names=['PatternPruningChallenge.' + x for x in TARGETS], definition_names=[],
                   permitted_axioms=['propext', 'Quot.sound', 'Classical.choice'], enable_nanoda=True)
@@ -74,7 +90,7 @@ def main():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(value)
     print(json.dumps(dict(main_targets=len(TARGETS), all_declaration_headers=declarations,
-                          definitions_and_proofs_synchronized=True, lean_compiled=False)))
+                          definitions_and_proofs_synchronized=True, lean_compiled_by_this_static_check=False)))
 
 if __name__ == '__main__':
     main()

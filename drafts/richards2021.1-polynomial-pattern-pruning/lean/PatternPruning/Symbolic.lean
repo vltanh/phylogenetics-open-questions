@@ -95,12 +95,18 @@ theorem convolve_sum_right {κ : Type*} [Fintype κ] (n : ℕ) (u : Vec n) (a : 
 
 theorem leafExpansion_value (n : ℕ) (x : Fin 4) (t : ι → ℝ) :
     exponentialVectorValue (leafExpansion (ι := ι) n x) t = observation n x := by
-  simp [exponentialVectorValue, leafExpansion, exponentialMonomial, observation]
+  change (∑ a : Fin 4, exponentialMonomial (fun _ : ι => 0) t •
+    ((walsh a x / 4) • basisCharge n a)) = observation n x
+  simp [exponentialMonomial, observation]
 
 theorem forkExpansion_value {n : ℕ} (A B : ExponentialVector ι n) (t : ι → ℝ) :
     exponentialVectorValue (forkExpansion A B) t =
       convolve n (exponentialVectorValue A t) (exponentialVectorValue B t) := by
-  simp only [exponentialVectorValue, forkExpansion, Fintype.sum_prod_type]
+  change (∑ ab : A.Index × B.Index,
+    exponentialMonomial (fun j => A.weight ab.1 j + B.weight ab.2 j) t •
+      convolve n (A.coefficient ab.1) (B.coefficient ab.2)) = _
+  rw [Fintype.sum_prod_type]
+  unfold exponentialVectorValue
   rw [convolve_sum_left]
   simp_rw [convolve_sum_right, convolve_smul_left, convolve_smul_right, smul_smul,
     ← exponentialMonomial_mul]
@@ -117,7 +123,11 @@ theorem edgeExpansion_value {n : ℕ} (p : Population) (m : WaitingMask ι)
     (A : ExponentialVector ι n) (t : ι → ℝ) :
     exponentialVectorValue (edgeExpansion p m A) t =
       evolve n p.c p.r (∑ j, m.value j * t j) (exponentialVectorValue A t) := by
-  simp only [exponentialVectorValue, edgeExpansion, Fintype.sum_prod_type]
+  change (∑ ak : A.Index × Fin (n+1),
+    exponentialMonomial (fun j => A.weight ak.1 j + lambda p.c p.r ak.2 * m.value j) t •
+      (A.coefficient ak.1 ᵥ* projector n p.c p.r ak.2)) = _
+  rw [Fintype.sum_prod_type]
+  unfold exponentialVectorValue
   rw [map_sum]
   simp_rw [map_smul, actual_edge_spectral n p.c p.r p.hc p.hr,
     Finset.smul_sum, smul_smul]

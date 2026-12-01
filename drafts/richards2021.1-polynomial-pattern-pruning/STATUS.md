@@ -20,7 +20,9 @@ The entire (4^n) output table, the number of species topologies, the symbolic ag
 
 The stochastic JC/Kingman interpretation uses standard character identities and sampling consistency; the Lean draft formalizes the explicit finite recurrence and its subsequent algebra and integrals, not a construction of random genealogies. The Python implementation is checked but not formally verified as executable code.
 
-**Verification remains source-level.** The Lean draft has no admissions in its library or Solution and has been independently source-reviewed, but it has not been compiled or kernel checked. Human specialist review, exhaustive prior-art review, Comparator/NanoDa execution and external submission remain outstanding. “Claimed” describes the proposed mathematical solution, not those verification steps.
+The pinned full build, all 33 original target axiom audits and both Lean and NanoDa Comparator kernels pass. A complete audit covers 965 library and independent Solution declarations, with only `propext`, `Quot.sound` and `Classical.choice` as dependencies. Human specialist review, exhaustive prior-art review and external submission remain outstanding. The unpublished complete theoretical answer remains Claimed.
+
+All 92 original theorem headers are preserved after escaping the reserved identifiers `λ` and `hλ`; `Defs.lean` and the comparator configuration are byte-identical to the archived PR. Proof repairs normalize finite products/sums, retain recursive call boundaries during rewriting, and use the pinned Mathlib matrix-exponential transparency convention. The challenge generator now finds the top-level theorem assignment instead of cutting at a named argument, and removes only the 33 configured target proofs while retaining all 59 supporting proofs. No target or model was weakened.
 
 ## Work decision
 

@@ -94,7 +94,7 @@ theorem sumTerms_fixed_fork (n : ℕ) (a : ℝ × Vec n) (l : List (ℝ × Vec n
   | nil => simp
   | cons b l ih =>
       simp only [List.map_cons, sumTerms_cons, ih, convolve_add_right,
-        convolve_smul_left, convolve_smul_right, smul_smul]
+        convolve_smul_left, convolve_smul_right, smul_smul, mul_comm]
 
 theorem sumTerms_fork (n : ℕ) (l r : List (ℝ × Vec n)) :
     sumTerms n (l.flatMap fun a => r.map fun b => (a.1*b.1, convolve n a.2 b.2)) =
@@ -110,7 +110,7 @@ exponentially many leaf-charge assignments. -/
 theorem prune_eq_expansion (n : ℕ) (T : Tree) :
     prune n T = sumTerms n (expansion n T) := by
   induction T with
-  | leaf x => simp [prune, expansion, sumTerms, observation, List.map_ofFn, List.sum_ofFn]
+  | leaf x => simp [prune, expansion, sumTerms, observation, List.map_ofFn, List.sum_ofFn, Fin.sum_univ_succ]
   | fork l r hl hr => rw [prune, hl, hr, expansion, sumTerms_fork]
   | edge c r t child h => rw [prune, h, expansion, sumTerms_edge]
 
@@ -134,7 +134,7 @@ theorem flatMap_map_length {α β γ : Type*} (l : List α) (r : List β) (f : �
     (l.flatMap fun a => r.map (f a)).length = l.length*r.length := by
   induction l with
   | nil => simp
-  | cons a l ih => simp [ih, Nat.succ_mul]
+  | cons a l ih => simp [ih, Nat.succ_mul, Nat.add_comm]
 
 theorem expansion_length (n : ℕ) (T : Tree) :
     (expansion n T).length = 4^(leafCount T) := by

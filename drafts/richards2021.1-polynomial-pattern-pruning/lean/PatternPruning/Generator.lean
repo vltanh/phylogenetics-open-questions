@@ -43,15 +43,12 @@ theorem move_lowers (s : Counts) (a : Fin 6)
     dsimp [degree]
     omega
   · norm_num [rawMoves] at h ⊢
-    have hpos := mul_ne_zero_iff.mp (ne_of_gt h)
     dsimp [degree]
     omega
   · norm_num [rawMoves] at h ⊢
-    have hpos := mul_ne_zero_iff.mp (ne_of_gt h)
     dsimp [degree]
     omega
   · norm_num [rawMoves] at h ⊢
-    have hpos := mul_ne_zero_iff.mp (ne_of_gt h)
     dsimp [degree]
     omega
 
@@ -137,6 +134,5 @@ theorem sum_generator_row (n : ℕ) (c r : ℝ) (s : State n) :
   simp only [hmove]
   rw [← Finset.mul_sum, sum_move_weights]
   simp [lambda, grade]
-  ring
 
 end PatternPruning

@@ -1,6 +1,8 @@
 # Paper–Lean alignment
 
-This is a source-reviewed **uncompiled** proof draft. There are 33 principal targets and 92 synchronized theorem headers. No compiler, kernel, axiom audit, Comparator or NanoDa run is claimed. The algebraic target statements are the manuscript's finite computational claims with their hypotheses preserved; the separate stochastic and implementation boundaries are listed below.
+The pinned full build, all 33 original target axiom audits and both Lean and NanoDa Comparator kernels pass. A complete audit covers 965 library and independent Solution declarations, with only `propext`, `Quot.sound` and `Classical.choice` as dependencies. There are 33 principal targets and 92 synchronized theorem headers. The finite statements retain their original hypotheses; stochastic and implementation boundaries are listed below.
+
+All 92 original theorem headers are preserved after escaping the reserved identifiers `λ` and `hλ`; `Defs.lean` and the comparator configuration are byte-identical to the archived PR. Proof repairs normalize finite products/sums, retain recursive call boundaries during rewriting, and use the pinned Mathlib matrix-exponential transparency convention. The challenge generator now finds the top-level theorem assignment instead of cutting at a named argument, and removes only the 33 configured target proofs while retaining all 59 supporting proofs. No target or model was weakened.
 
 ## Actual definitions
 
@@ -66,6 +68,6 @@ All listed names have the `PatternPruning.` library prefix and `PatternPruningCh
 
 ## Submission synchronization
 
-`lean/scripts/sync.py` concatenates the library modules in dependency order and removes project imports. It preserves all declarations, definitions, structure fields, local instances, namespace scopes and section binders. The independent Solution imports only Mathlib. Challenge is generated from the same text by replacing theorem proof bodies with deliberate holes, while retaining definitions intact. The script checks byte-for-byte regeneration, target membership and absence of admissions/custom axioms in the full source.
+`lean/scripts/sync.py` concatenates the library modules in dependency order and removes project imports. It preserves all declarations, definitions, structure fields, local instances, namespace scopes and section binders. The independent Solution imports only Mathlib. Challenge is generated from the same text by replacing only the 33 configured target proofs with deliberate holes, retaining the 59 supporting proofs and every definition. The script checks byte-for-byte regeneration, target membership and absence of admissions/custom axioms in the full source.
 
-The metadata, Comparator list and `targets.json` refer to the same 33 principal declarations. The remaining 59 proved theorem headers are supporting lemmas, not hidden assumptions. Source synchronization is distinct from successful Lean elaboration or kernel checking; those remain deferred.
+The metadata, Comparator list and `targets.json` refer to the same 33 principal declarations. The remaining 59 proved theorem headers are supporting lemmas, not hidden assumptions. Source synchronization itself does not rerun Lean. The pinned build, all target audits, complete declaration audit and both Comparator kernels were executed separately and passed.

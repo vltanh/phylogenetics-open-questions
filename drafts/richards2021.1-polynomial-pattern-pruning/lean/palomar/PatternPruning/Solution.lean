@@ -145,15 +145,12 @@ theorem move_lowers (s : Counts) (a : Fin 6)
     dsimp [degree]
     omega
   · norm_num [rawMoves] at h ⊢
-    have hpos := mul_ne_zero_iff.mp (ne_of_gt h)
     dsimp [degree]
     omega
   · norm_num [rawMoves] at h ⊢
-    have hpos := mul_ne_zero_iff.mp (ne_of_gt h)
     dsimp [degree]
     omega
   · norm_num [rawMoves] at h ⊢
-    have hpos := mul_ne_zero_iff.mp (ne_of_gt h)
     dsimp [degree]
     omega
 
@@ -239,7 +236,6 @@ theorem sum_generator_row (n : ℕ) (c r : ℝ) (s : State n) :
   simp only [hmove]
   rw [← Finset.mul_sum, sum_move_weights]
   simp [lambda, grade]
-  ring
 
 end PatternPruningChallenge
 
@@ -250,22 +246,21 @@ namespace PatternPruningChallenge
 
 open scoped Matrix
 
-noncomputable def degreeProduct (λ : ℕ → ℝ) : ℕ → Polynomial ℝ
-  | 0 => Polynomial.X + Polynomial.C (λ 0)
-  | k+1 => (Polynomial.X + Polynomial.C (λ (k+1))) * degreeProduct λ k
+noncomputable def degreeProduct («λ» : ℕ → ℝ) : ℕ → Polynomial ℝ
+  | 0 => Polynomial.X + Polynomial.C («λ» 0)
+  | k+1 => (Polynomial.X + Polynomial.C («λ» (k+1))) * degreeProduct «λ» k
 
-theorem degreeProduct_eq_range (λ : ℕ → ℝ) (n : ℕ) :
-    degreeProduct λ n = ∏ k ∈ Finset.range (n+1),
-      (Polynomial.X + Polynomial.C (λ k)) := by
+theorem degreeProduct_eq_range («λ» : ℕ → ℝ) (n : ℕ) :
+    degreeProduct «λ» n = ∏ k ∈ Finset.range (n+1),
+      (Polynomial.X + Polynomial.C («λ» k)) := by
   induction n with
   | zero => simp [degreeProduct]
   | succ n ih =>
-      rw [degreeProduct, ih, Finset.prod_range_succ]
-      exact mul_comm _ _
+      simp only [degreeProduct, ih, Finset.prod_range_succ, mul_comm]
 
-theorem degreeProduct_eq_fin (λ : ℕ → ℝ) (n : ℕ) :
-    degreeProduct λ n = ∏ k : Fin (n+1),
-      (Polynomial.X + Polynomial.C (λ k)) := by
+theorem degreeProduct_eq_fin («λ» : ℕ → ℝ) (n : ℕ) :
+    degreeProduct «λ» n = ∏ k : Fin (n+1),
+      (Polynomial.X + Polynomial.C («λ» k)) := by
   rw [degreeProduct_eq_range, Finset.prod_range]
 
 section General
@@ -273,11 +268,11 @@ section General
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Killing the top diagonal grade lowers the support by one entire level. -/
-theorem shifted_support_lowers (Q : Matrix ι ι ℝ) (d : ι → ℕ) (λ : ℕ → ℝ)
-    (hdiag : ∀ i, Q i i = -λ (d i))
+theorem shifted_support_lowers (Q : Matrix ι ι ℝ) (d : ι → ℕ) («λ» : ℕ → ℝ)
+    (hdiag : ∀ i, Q i i = -«λ» (d i))
     (hupper : ∀ i j, i ≠ j → d i ≤ d j → Q i j = 0)
     (k : ℕ) (v : ι → ℝ) (hv : ∀ i, k < d i → v i = 0) :
-    ∀ i, k ≤ d i → (v ᵥ* (Q + λ k • (1 : Matrix ι ι ℝ))) i = 0 := by
+    ∀ i, k ≤ d i → (v ᵥ* (Q + «λ» k • (1 : Matrix ι ι ℝ))) i = 0 := by
   intro i hi
   have hsum : (∑ j, v j * Q j i) = v i * Q i i := by
     apply Finset.sum_eq_single i
@@ -287,7 +282,7 @@ theorem shifted_support_lowers (Q : Matrix ι ι ℝ) (d : ι → ℕ) (λ : ℕ
       · rw [hupper j i hji (by omega), mul_zero]
     · simp
   rw [Matrix.vecMul_add, Matrix.vecMul_smul, Matrix.vecMul_one]
-  change (∑ j, v j * Q j i) + λ k * v i = 0
+  change (∑ j, v j * Q j i) + «λ» k * v i = 0
   rw [hsum, hdiag]
   by_cases hik : d i = k
   · rw [hik]
@@ -296,25 +291,25 @@ theorem shifted_support_lowers (Q : Matrix ι ι ℝ) (d : ι → ℕ) (λ : ℕ
     ring
 
 /-- Degree n+1, rather than the cubic state-space dimension, suffices. -/
-theorem vecMul_degreeProduct_zero (Q : Matrix ι ι ℝ) (d : ι → ℕ) (λ : ℕ → ℝ)
-    (hdiag : ∀ i, Q i i = -λ (d i))
+theorem vecMul_degreeProduct_zero (Q : Matrix ι ι ℝ) (d : ι → ℕ) («λ» : ℕ → ℝ)
+    (hdiag : ∀ i, Q i i = -«λ» (d i))
     (hupper : ∀ i j, i ≠ j → d i ≤ d j → Q i j = 0)
     (n : ℕ) (v : ι → ℝ) (hv : ∀ i, n < d i → v i = 0) :
-    v ᵥ* Polynomial.aeval Q (degreeProduct λ n) = 0 := by
+    v ᵥ* Polynomial.aeval Q (degreeProduct «λ» n) = 0 := by
   induction n generalizing v with
   | zero =>
-      have hlower := shifted_support_lowers Q d λ hdiag hupper 0 v hv
-      have hshift : Polynomial.aeval Q (degreeProduct λ 0) =
-          Q + λ 0 • (1 : Matrix ι ι ℝ) := by
+      have hlower := shifted_support_lowers Q d «λ» hdiag hupper 0 v hv
+      have hshift : Polynomial.aeval Q (degreeProduct «λ» 0) =
+          Q + «λ» 0 • (1 : Matrix ι ι ℝ) := by
         simp [degreeProduct, Algebra.algebraMap_eq_smul_one]
       rw [hshift]
       funext i
       exact hlower i (Nat.zero_le _)
   | succ n ih =>
-      have hlower := shifted_support_lowers Q d λ hdiag hupper (n+1) v hv
+      have hlower := shifted_support_lowers Q d «λ» hdiag hupper (n+1) v hv
       have hshift : Polynomial.aeval Q
-          (Polynomial.X + Polynomial.C (λ (n+1))) =
-          Q + λ (n+1) • (1 : Matrix ι ι ℝ) := by
+          (Polynomial.X + Polynomial.C («λ» (n+1))) =
+          Q + «λ» (n+1) • (1 : Matrix ι ι ℝ) := by
         simp [Algebra.algebraMap_eq_smul_one]
       simp only [degreeProduct, map_mul, hshift]
       rw [← Matrix.vecMul_vecMul]
@@ -322,17 +317,17 @@ theorem vecMul_degreeProduct_zero (Q : Matrix ι ι ℝ) (d : ι → ℕ) (λ : 
       intro i hi
       exact hlower i (by omega)
 
-theorem graded_annihilator (Q : Matrix ι ι ℝ) (d : ι → ℕ) (λ : ℕ → ℝ)
-    (hdiag : ∀ i, Q i i = -λ (d i))
+theorem graded_annihilator (Q : Matrix ι ι ℝ) (d : ι → ℕ) («λ» : ℕ → ℝ)
+    (hdiag : ∀ i, Q i i = -«λ» (d i))
     (hupper : ∀ i j, i ≠ j → d i ≤ d j → Q i j = 0)
     (n : ℕ) (hd : ∀ i, d i ≤ n) :
     Polynomial.aeval Q (∏ k : Fin (n+1),
-      (Polynomial.X + Polynomial.C (λ k))) = 0 := by
+      (Polynomial.X + Polynomial.C («λ» k))) = 0 := by
   rw [← degreeProduct_eq_fin]
   apply Matrix.ext_of_single_vecMul
   intro i
   rw [Matrix.vecMul_zero]
-  apply vecMul_degreeProduct_zero Q d λ hdiag hupper n
+  apply vecMul_degreeProduct_zero Q d «λ» hdiag hupper n
   intro j hj
   exact (not_lt_of_ge (hd j) hj).elim
 
@@ -439,55 +434,56 @@ theorem exp_eq_lagrange_sum (Q : A) (v : ι → ℝ)
 end Exponential
 
 /-- The degree-n polynomial used to propagate a population edge. -/
-def spectralPolynomial (n : ℕ) (λ : Fin (n+1) → ℝ) (t : ℝ) : Polynomial ℝ :=
-  ∑ i, Polynomial.C (Real.exp (-λ i * t)) *
-    Lagrange.basis Finset.univ (fun j => -λ j) i
+def spectralPolynomial (n : ℕ) («λ» : Fin (n+1) → ℝ) (t : ℝ) : Polynomial ℝ :=
+  ∑ i, Polynomial.C (Real.exp (-«λ» i * t)) *
+    Lagrange.basis Finset.univ (fun j => -«λ» j) i
 
-theorem spectralPolynomial_natDegree_le (n : ℕ) (λ : Fin (n+1) → ℝ)
-    (hλ : Function.Injective λ) (t : ℝ) :
-    (spectralPolynomial n λ t).natDegree ≤ n := by
-  have hv : Function.Injective (fun j => -λ j) := by
+theorem spectralPolynomial_natDegree_le (n : ℕ) («λ» : Fin (n+1) → ℝ)
+    («hλ» : Function.Injective «λ») (t : ℝ) :
+    (spectralPolynomial n «λ» t).natDegree ≤ n := by
+  have hv : Function.Injective (fun j => -«λ» j) := by
     intro i j h
-    exact hλ (neg_injective h)
+    exact «hλ» (neg_injective h)
   unfold spectralPolynomial
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro i _
   calc
-    _ ≤ (Lagrange.basis Finset.univ (fun j => -λ j) i).natDegree :=
+    _ ≤ (Lagrange.basis Finset.univ (fun j => -«λ» j) i).natDegree :=
       Polynomial.natDegree_C_mul_le _ _
     _ = n := by
       rw [Lagrange.natDegree_basis hv.injOn (Finset.mem_univ i)]
       simp
 
+set_option backward.isDefEq.respectTransparency false in
 open scoped Matrix.Norms.Operator in
 theorem matrix_exp_eq_lagrange_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (Q : Matrix ι ι ℝ) (n : ℕ) (λ : Fin (n+1) → ℝ)
-    (hλ : Function.Injective λ)
+    (Q : Matrix ι ι ℝ) (n : ℕ) («λ» : Fin (n+1) → ℝ)
+    («hλ» : Function.Injective «λ»)
     (hzero : Polynomial.aeval Q
-      (∏ k : Fin (n+1), (Polynomial.X + Polynomial.C (λ k))) = 0) (t : ℝ) :
+      (∏ k : Fin (n+1), (Polynomial.X + Polynomial.C («λ» k))) = 0) (t : ℝ) :
     NormedSpace.exp (t • Q) =
-      ∑ i, Real.exp (-λ i * t) • Polynomial.aeval Q
-        (Lagrange.basis Finset.univ (fun j => -λ j) i) := by
-  have hv : Function.Injective (fun j => -λ j) := by
+      ∑ i, Real.exp (-«λ» i * t) • Polynomial.aeval Q
+        (Lagrange.basis Finset.univ (fun j => -«λ» j) i) := by
+  have hv : Function.Injective (fun j => -«λ» j) := by
     intro i j h
-    exact hλ (neg_injective h)
+    exact «hλ» (neg_injective h)
   have hz : Polynomial.aeval Q
-      (Lagrange.nodal Finset.univ (fun j => -λ j)) = 0 := by
+      (Lagrange.nodal Finset.univ (fun j => -«λ» j)) = 0 := by
     simpa only [Lagrange.nodal, map_neg, sub_neg_eq_add] using hzero
-  have h := exp_eq_lagrange_sum Q (fun j => -λ j) hv hz t
-  have hscalar (i : Fin (n+1)) : t * -λ i = -λ i * t := mul_comm _ _
+  have h := exp_eq_lagrange_sum Q (fun j => -«λ» j) hv hz t
+  have hscalar (i : Fin (n+1)) : t * -«λ» i = -«λ» i * t := mul_comm _ _
   simpa only [hscalar] using h
 
 /-- The exact edge operator is polynomial evaluation, with n+1 scalar
 exponentials. Sparse Horner application need not form a dense matrix. -/
 theorem spectralPolynomial_evaluates_to_exp {ι : Type*}
     [Fintype ι] [DecidableEq ι]
-    (Q : Matrix ι ι ℝ) (n : ℕ) (λ : Fin (n+1) → ℝ)
-    (hλ : Function.Injective λ)
+    (Q : Matrix ι ι ℝ) (n : ℕ) («λ» : Fin (n+1) → ℝ)
+    («hλ» : Function.Injective «λ»)
     (hzero : Polynomial.aeval Q
-      (∏ k : Fin (n+1), (Polynomial.X + Polynomial.C (λ k))) = 0) (t : ℝ) :
-    Polynomial.aeval Q (spectralPolynomial n λ t) = NormedSpace.exp (t • Q) := by
-  rw [matrix_exp_eq_lagrange_sum Q n λ hλ hzero t]
+      (∏ k : Fin (n+1), (Polynomial.X + Polynomial.C («λ» k))) = 0) (t : ℝ) :
+    Polynomial.aeval Q (spectralPolynomial n «λ» t) = NormedSpace.exp (t • Q) := by
+  rw [matrix_exp_eq_lagrange_sum Q n «λ» «hλ» hzero t]
   simp only [spectralPolynomial, map_sum, map_mul, Polynomial.aeval_C,
     Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
 
@@ -590,7 +586,7 @@ theorem sumTerms_fixed_fork (n : ℕ) (a : ℝ × Vec n) (l : List (ℝ × Vec n
   | nil => simp
   | cons b l ih =>
       simp only [List.map_cons, sumTerms_cons, ih, convolve_add_right,
-        convolve_smul_left, convolve_smul_right, smul_smul]
+        convolve_smul_left, convolve_smul_right, smul_smul, mul_comm]
 
 theorem sumTerms_fork (n : ℕ) (l r : List (ℝ × Vec n)) :
     sumTerms n (l.flatMap fun a => r.map fun b => (a.1*b.1, convolve n a.2 b.2)) =
@@ -606,7 +602,7 @@ exponentially many leaf-charge assignments. -/
 theorem prune_eq_expansion (n : ℕ) (T : Tree) :
     prune n T = sumTerms n (expansion n T) := by
   induction T with
-  | leaf x => simp [prune, expansion, sumTerms, observation, List.map_ofFn, List.sum_ofFn]
+  | leaf x => simp [prune, expansion, sumTerms, observation, List.map_ofFn, List.sum_ofFn, Fin.sum_univ_succ]
   | fork l r hl hr => rw [prune, hl, hr, expansion, sumTerms_fork]
   | edge c r t child h => rw [prune, h, expansion, sumTerms_edge]
 
@@ -630,7 +626,7 @@ theorem flatMap_map_length {α β γ : Type*} (l : List α) (r : List β) (f : �
     (l.flatMap fun a => r.map (f a)).length = l.length*r.length := by
   induction l with
   | nil => simp
-  | cons a l ih => simp [ih, Nat.succ_mul]
+  | cons a l ih => simp [ih, Nat.succ_mul, Nat.add_comm]
 
 theorem expansion_length (n : ℕ) (T : Tree) :
     (expansion n T).length = 4^(leafCount T) := by
@@ -709,7 +705,8 @@ theorem rootMoment_succ_stable (c r : ℝ) (fuel : ℕ) (s : Counts)
   | succ fuel ih =>
       by_cases hz : degree s = 0
       · simp [rootMoment, hz]
-      · simp only [rootMoment, if_neg hz]
+      · conv_lhs => rw [rootMoment, if_neg hz]
+        conv_rhs => rw [rootMoment, if_neg hz]
         congr 1
         apply Finset.sum_congr rfl
         intro a _
@@ -749,7 +746,7 @@ theorem rootMoment_bounds (c r : ℝ) (hc : 0 ≤ c) (hr : 0 < r)
   | succ fuel ih =>
       by_cases hz : degree s = 0
       · simp [rootMoment, hz]
-      · have hλ := lambda_pos c r hc hr (degree s) (Nat.pos_of_ne_zero hz)
+      · have «hλ» := lambda_pos c r hc hr (degree s) (Nat.pos_of_ne_zero hz)
         have hnum : 0 ≤ ∑ a : Fin 6, c * ((rawMoves s a).1 : ℝ) *
             rootMoment c r fuel (rawMoves s a).2 := by
           apply Finset.sum_nonneg
@@ -767,7 +764,7 @@ theorem rootMoment_bounds (c r : ℝ) (hc : 0 ≤ c) (hr : 0 < r)
             _ ≤ lambda c r (degree s) := by
               exact le_add_of_nonneg_right (mul_nonneg hr.le (Nat.cast_nonneg _))
         simp only [rootMoment, if_neg hz]
-        exact ⟨div_nonneg hnum hλ.le, (div_le_one hλ).mpr hupper⟩
+        exact ⟨div_nonneg hnum «hλ».le, (div_le_one «hλ»).mpr hupper⟩
 
 end PatternPruningChallenge
 
@@ -1248,12 +1245,18 @@ theorem convolve_sum_right {κ : Type*} [Fintype κ] (n : ℕ) (u : Vec n) (a : 
 
 theorem leafExpansion_value (n : ℕ) (x : Fin 4) (t : ι → ℝ) :
     exponentialVectorValue (leafExpansion (ι := ι) n x) t = observation n x := by
-  simp [exponentialVectorValue, leafExpansion, exponentialMonomial, observation]
+  change (∑ a : Fin 4, exponentialMonomial (fun _ : ι => 0) t •
+    ((walsh a x / 4) • basisCharge n a)) = observation n x
+  simp [exponentialMonomial, observation]
 
 theorem forkExpansion_value {n : ℕ} (A B : ExponentialVector ι n) (t : ι → ℝ) :
     exponentialVectorValue (forkExpansion A B) t =
       convolve n (exponentialVectorValue A t) (exponentialVectorValue B t) := by
-  simp only [exponentialVectorValue, forkExpansion, Fintype.sum_prod_type]
+  change (∑ ab : A.Index × B.Index,
+    exponentialMonomial (fun j => A.weight ab.1 j + B.weight ab.2 j) t •
+      convolve n (A.coefficient ab.1) (B.coefficient ab.2)) = _
+  rw [Fintype.sum_prod_type]
+  unfold exponentialVectorValue
   rw [convolve_sum_left]
   simp_rw [convolve_sum_right, convolve_smul_left, convolve_smul_right, smul_smul,
     ← exponentialMonomial_mul]
@@ -1270,7 +1273,11 @@ theorem edgeExpansion_value {n : ℕ} (p : Population) (m : WaitingMask ι)
     (A : ExponentialVector ι n) (t : ι → ℝ) :
     exponentialVectorValue (edgeExpansion p m A) t =
       evolve n p.c p.r (∑ j, m.value j * t j) (exponentialVectorValue A t) := by
-  simp only [exponentialVectorValue, edgeExpansion, Fintype.sum_prod_type]
+  change (∑ ak : A.Index × Fin (n+1),
+    exponentialMonomial (fun j => A.weight ak.1 j + lambda p.c p.r ak.2 * m.value j) t •
+      (A.coefficient ak.1 ᵥ* projector n p.c p.r ak.2)) = _
+  rw [Fintype.sum_prod_type]
+  unfold exponentialVectorValue
   rw [map_sum]
   simp_rw [map_smul, actual_edge_spectral n p.c p.r p.hc p.hr,
     Finset.smul_sum, smul_smul]
