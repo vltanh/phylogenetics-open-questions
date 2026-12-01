@@ -22,3 +22,5 @@ The first command enumerated 723 labelled level-one four-leaf graphs via canonic
 | `arity_threshold` | Two distinct (k)-subsets of a ((k+1))-set have binary level-one observations, a simultaneous binary display of level at most two and no simultaneous level-one display. |
 
 The [pinned Lake project](lean) includes independent Challenge definitions, wrappers, configuration and metadata. All three proof bodies remain `sorry` in [Results.lean](lean/ArityThreshold/Results.lean). Compilation, axiom checking, Comparator and Palomar preflight are deferred. OpenAI Codex developed the mathematics, code and draft at the direction of The-Anh Vu-Le. The implementation adapts the Apache-licensed PR 599 enumerator and graph checker. The graph representation builds on the [canonical binet package](https://github.com/vltanh/phylogenetics-open-questions/pull/688).
+
+The Palomar registry metadata parser accepted the original-proof provenance, project description and remaining metadata fields.
