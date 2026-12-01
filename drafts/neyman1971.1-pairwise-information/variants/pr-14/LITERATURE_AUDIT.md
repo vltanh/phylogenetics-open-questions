@@ -1,10 +1,17 @@
 # Literature and scope audit
 
-Audit date: 29 November 2026. This is a targeted source check, not an exhaustive novelty certification.
+The original literature audit was updated after checking the full chapter and comparing the two repository versions.
 
 ## Original question
 
-The catalogue's `neyman1971.1` quotes the question from Section 3, p. 11 of Jerzy Neyman's *Molecular Studies of Evolution: A Source of Novel Statistical Problems* (1971), DOI [10.1016/B978-0-12-307550-5.50005-8](https://doi.org/10.1016/B978-0-12-307550-5.50005-8). It explicitly compares five site-comparison outcome counts on three taxa with their three pairwise difference counts. The accessible book preview did not include p. 11; the question's location and wording were taken from the supplied catalogue.
+Section 3 of the original chapter defines the five site-comparison outcomes
+on pp. 9–10 and asks on p. 11 when the three pairwise differences are sufficient
+and how much information they can lose. Neyman’s equations (2)–(7) already give
+the affine reconstruction of the three singleton counts from the differences
+and the all-distinct count. His example with pairwise differences `(43,43,12)`
+allows seven all-distinct counts, the even integers from 0 to 12. The variant
+formalizes the reconstruction and gives the exact fibre and sharp size at
+every length. [Neyman’s chapter](https://doi.org/10.1016/B978-0-12-307550-5.50005-8)
 
 ## Relevant prior results
 
@@ -18,4 +25,8 @@ For this exact five-count compression, the paper collects and proves a uniform f
 
 The likelihood-ratio criterion is the definition of sufficiency in Lean, exactly as identified in the paper. The five-class reduction itself may lose information under asymmetric labelled nucleotide models; that earlier loss is not included in this comparison. Families with structural zeros require separate support analysis, apart from the explicitly proved binary and small-sample cases.
 
-No source author has been contacted. Human review of mathematical significance and novelty remains appropriate before submission.
+The curated package from PR #11 proves the same fibre, positive-family
+sufficiency, and conditional divergence results using its own Lean proofs.
+It also gives the fixed-length sufficiency classification for arbitrary zero
+supports, summary-only enumeration, the relative-entropy chain rule, and
+rank-one Fisher-information loss. [Curated package](../../README.md)
