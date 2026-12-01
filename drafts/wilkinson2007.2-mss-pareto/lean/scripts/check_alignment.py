@@ -82,7 +82,7 @@ def main():
     print(json.dumps({'targets': len(TARGETS), 'source_files_checked': checked,
                      'challenge_only_placeholders': len(TARGETS),
                      'definitions_and_signatures_match': True,
-                     'lean_compilation_performed': False}, indent=2))
+                     'checker_invokes_lean': False}, indent=2))
 
 
 if __name__ == '__main__':

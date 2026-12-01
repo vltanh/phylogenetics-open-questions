@@ -26,7 +26,7 @@ def main():
             assert z.read(ROOT.name+'/'+p.relative_to(ROOT).as_posix()) == p.read_bytes()
     print(json.dumps({'metadata_schema':'v0.4','metadata_valid':True,
                       'payload_files':len(paths),'archive_integrity':True,
-                      'lean_compilation_performed':False},indent=2))
+                      'checker_invokes_lean':False},indent=2))
 
 
 if __name__ == '__main__':

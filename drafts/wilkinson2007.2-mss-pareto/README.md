@@ -4,7 +4,7 @@
 
 The inputs are binary rooted trees on six ingroup taxa, with one common outgroup. Every input displays `01|2`; the unique MSS optimum displays `02|1`. Its unnormalized Manhattan path-difference score is **54**, and every different topology scores at least **56**, including multifurcating candidates. Taking the strict consensus of the optima preserves the conflicting triplet.
 
-This is a draft claim addressing the catalogue's question, with an explicit source-access limitation: the full 2007 question paper was inaccessible in this session. The objective was checked against the author-hosted CLANN manual and the full 2016 Manhattan path-difference paper. See [source audit and selection ledger](docs/sources.md).
+The question on p. 333 of Wilkinson et al. (2007) is identified by the catalogue. The publisher extract is accessible and the Results text could not be retrieved. The CLANN manual and the 2016 Manhattan path-difference paper verify the objective. [Source audit](docs/sources.md)
 
 ## Deliverables
 
@@ -30,9 +30,7 @@ Deleting all outgroup-pair terms also leaves the same unique optimum, now with s
 
 The semantic tree model is an arbitrary valid binary refinement with an independent retain/contract flag on every internal edge. Structural induction, using finite initialization and join-closure certificates, covers every such presentation. Ordinary multifurcating trees admit these presentations. The proof therefore does not rely on assuming completeness of an opaque list or restricting candidates to binary trees.
 
-**Completed:** exact Python score and cone checks, independent graph enumeration with BFS distances, source review, matching Challenge/Solution definitions and signatures, placeholder audit, metadata-schema validation, and PDF rendering/visual inspection. The independent enumeration finds 945 binary trees and 2,752 trees after contractions; the finite cover has 2,752 full-mask rows.
-
-**Not run:** Lean compilation, Lean kernel verification, Comparator or NanoDa. The user requested a draft without compilation. Every proof body is present, and the draft uses `decide +kernel` for finite arithmetic; source inspection is not a substitute for executing Lean. Eight intentional placeholders occur only in `Challenge.lean`. The paper makes the same distinction.
+The pinned Lean build, axiom audit, and default Comparator pass for all eight targets. Comparator verified the independent Challenge and Solution using NanoDa and Lean’s default kernel. The finite proof checks the 2,752 full-mask rows by kernel reduction. Independent graph enumeration starts with 945 binary trees and obtains 2,752 after contractions, then recomputes the scores using breadth-first search. [Verification report](docs/verification.md)
 
 ## Reproduction
 
@@ -47,15 +45,16 @@ python checks/check_package.py
 
 `checks/verify.py --write` regenerates the explicit Lean table and exact report. `lean/scripts/check_alignment.py --write` regenerates the independent Challenge and Solution wrappers from canonical source signatures. Neither command compiles Lean.
 
-For a later formal verification run, the Lean project is under `lean/`, pinned to Lean and Mathlib `v4.37.0-rc1` with an immutable dependency manifest:
+The Lean project under `lean/` pins Lean and Mathlib `v4.37.0-rc1`. Run the build, axiom audit, and Comparator from that directory.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/MSSPareto/comparator.json
 ```
 
-Comparator should then use `palomar/MSSPareto/comparator.json`; NanoDa is enabled there. See [SUBMISSION.md](SUBMISSION.md) for archive scope and remaining execution steps. No external submission has been made.
+The configuration enables NanoDa. [Submission package](SUBMISSION.md)
 
 No minimum-taxon claim, classification of every failing profile, or continuous branch-length result is asserted. Duplication-only GTP's previously published answer is credited in the source ledger and is not claimed as new.

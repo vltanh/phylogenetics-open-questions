@@ -15,7 +15,7 @@ The substantive deliverable is a three-input counterexample with a **unique** co
 
 ## Primary sources inspected
 
-1. **Wilkinson, Cotton, Lapointe and Pisani (2007), _Properties of Supertree Methods in the Consensus Setting_, Systematic Biology 56:330–337.** [DOI](https://doi.org/10.1080/10635150701245370). This is the source of catalogue question `wilkinson2007.2`. The repository's `questions.tsv` row was read, together with the earlier PR audit. The publisher's full PDF could not be retrieved in this session (HTTP 403); exact question attribution therefore follows the catalogue, not a claimed fresh full-text reading. The original paper should be checked by a human before presenting this as a settled historical open question.
+1. **Wilkinson, Cotton, Lapointe and Pisani (2007), _Properties of Supertree Methods in the Consensus Setting_, Systematic Biology 56:330–337.** [DOI](https://doi.org/10.1080/10635150701245370). This is the source of catalogue question `wilkinson2007.2`. The catalogue locates the question in the Results on p. 333. The publisher's extract is accessible and the university repository has a bibliographic record. The full Results text was unavailable from both sources. [Publisher extract](https://academic.oup.com/sysbio/article-abstract/56/2/330/1689950) · [University of Glasgow record](https://eprints.gla.ac.uk/271459/)
 
 2. **Creevey, _CLANN: Construction of Supertrees and exploration of phylogenomic information from partially overlapping datasets_, version 3 manual (2004/2005), pp. 11–15.** [Author/institution-hosted manual](https://pure.aber.ac.uk/ws/portalfiles/portal/2544124/Creevey_2005_Clann_Construction_of_Supertrees_and_exploration_of_phylogenomic_information_from_partially_overlapping_datasets.pdf). The method section was read. MSS compares path-length matrices by sums of absolute differences, after restriction to the source leaf set. It discusses normalization by the number of pairwise comparisons. The manual counts intervening internal nodes; for distinct leaves this is edge count minus one, which cancels in every difference. With identical leaf sets the normalizing factor is common to all input terms and cannot change the optimizer.
 
@@ -40,4 +40,4 @@ Targeted searches also combined “most similar supertree”, “Manhattan path-
 
 ## What remains open
 
-No minimality claim is made for six ingroup taxa or three input trees. A structural classification of all MSS profiles preserving unanimous triplets remains open here. Efficient detection of endangered unanimous triplets in large profiles is also not supplied. The source-reviewed Lean draft has not been compiled, and Comparator/NanoDa have not been executed.
+No minimality claim is made for six ingroup taxa or three input trees. A structural classification of all MSS profiles preserving unanimous triplets remains open here. Efficient detection of endangered unanimous triplets in large profiles is also not supplied.

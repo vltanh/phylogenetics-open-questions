@@ -1,16 +1,9 @@
-module
-
-public meta import Lean.Elab.Command
-import all MSSPareto.Defs
-import all MSSPareto.Data
-import all MSSPareto.Certificate
-import all MSSPareto.Main
-import all MSSPareto.Weights
-import all MSSPareto.Solution
+import Lean.Elab.Command
+import MSSPareto.Solution
 
 open Lean Elab Command
 
-/-- Future kernel dependency audit; not executed in this draft session. -/
+/-- Check the permitted kernel axioms for the certificate and its public targets. -/
 elab "#audit_mss" : command => do
   let permitted : List Name := [``propext, ``Quot.sound, ``Classical.choice]
   let roots : List Name := [

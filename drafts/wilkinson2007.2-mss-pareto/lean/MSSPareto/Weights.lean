@@ -75,7 +75,7 @@ theorem weighted_difference (H : Family) (a b c : ℝ) :
     weightedScore a b c H - weightedScore a b c target =
       a*(deltaA H : ℝ)+b*(deltaB H : ℝ)+c*(deltaC H : ℝ) := by
   have hc := concrete_costs.1
-  simp only [Prod.mk.inj_iff] at hc
+  simp only [Prod.mk.injEq] at hc
   rcases hc with ⟨hA,hB,hC⟩
   simp only [weightedScore, hA, hB, hC, deltaA, deltaB, deltaC]
   push_cast
@@ -121,7 +121,7 @@ theorem competitor_differences (a b c : ℝ) :
     weightedScore a b c (clusters inputA) - weightedScore a b c target = 2*f₃ a b c ∧
     weightedScore a b c (clusters inputB) - weightedScore a b c target = 2*f₄ a b c := by
   have hc := concrete_costs
-  simp only [Prod.mk.inj_iff] at hc
+  simp only [Prod.mk.injEq] at hc
   rcases hc with ⟨⟨h1,h2,h3⟩,⟨h4,h5,h6⟩,⟨h7,h8,h9⟩,
     ⟨h10,h11,h12⟩,⟨h13,h14,h15⟩⟩
   simp only [weightedScore, h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15]

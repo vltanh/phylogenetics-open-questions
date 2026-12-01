@@ -22,7 +22,9 @@ The proof quantifier is over arbitrary valid `Tree` presentations, not indices o
 
 Definitions, tree literals, cost vectors, gap thresholds, triplet directions, contraction flags and all four weight inequalities were compared between the paper, scripts and Lean source. The independent Challenge is generated from the exact canonical definition block. Its eight signatures match the canonical theorems and Solution wrappers byte for byte. A source-token scan excludes admitted proofs, custom axioms and native evaluation from all implementation files. Eight deliberate placeholders appear only in the Challenge.
 
-The certificate's finite Lean proofs use `decide +kernel`, supported by the pinned Lean version. These are complete proof scripts, but **they have not been elaborated or executed**. Their runtime and memory use have not been measured. Consequently, no successful kernel-check, axiom-audit output, Comparator result or NanoDa result is claimed. This fulfills the requested no-compilation draft stage, with exact computational verification and source review clearly separated from formal verification.
+Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` build both `MSSPareto` and `Palomar`. The eight audited Solution declarations each depend only on `propext`, `Quot.sound`, and `Classical.choice`. The default Comparator checks the independent Challenge and Solution. Both NanoDa and the Lean default kernel accepted all eight targets.
+
+The finite proofs use `decide +kernel` over explicit lists. The join check tests ordered disjoint pairs and lifts to both orders by commutativity. A balanced index reduces lookup time and checks equality of the requested family at the leaf. The score and dual-cone check verifies separate subtrees of the full-mask index. The Python generator reproduces the retained split families and the independent graph program reproduces the scores and cone counts.
 
 ## Paper alignment
 
