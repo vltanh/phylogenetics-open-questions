@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Weighted site consistency from a consecutive-ones ordering}
+\author{}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+For a binary matrix on $n$ rows and $m$ columns, choose columns of maximum total weight whose supports form a laminar family. We give an $O(nm)$ algorithm on every matrix with the consecutive-ones property for column supports, including every zero-rooted galled-tree matrix. The input is the matrix itself. A traceback returns a minimum-cost deletion set. A second pass counts the optimal sets containing each column, using $O(nm)$ arithmetic operations on integers of $O(m)$ bits in addition to the score arithmetic. The recurrence works on distinct row endpoints, so repeated endpoints and repeated columns do not increase the number of states.
+\end{abstract}
+
+\section{The matrix problem}
+Write $S_j=\{i:M_{ij}=1\}$. Gusfield, Eddhu and Langley \cite[\S4.1]{gusfield} use the known all-zero root convention. Columns conflict precisely when $S_j\cap S_k,S_j\setminus S_k,S_k\setminus S_j$ are all nonempty. A subfamily avoiding such pairs is called laminar. The minimum number of columns to delete is the complement of a maximum-cardinality laminar family. We give column $j$ a positive deletion cost $w_j$ and maximize the sum of costs retained. For a value and a single witness zero-cost columns can be discarded before optimization. The counting statements below assume positive costs.
+
+The 2004 paper conjectured a linear-time algorithm for matrices derived on a galled tree. Asano, Evans, Uehara and Valiente \cite{asano} subsequently reported a linear-time solution. Asano, Rossell\'o and Valiente \cite{template} distinguish solving the problem with the conflict graph supplied from building that graph from an arbitrary matrix. Our construction acts on the dense matrix directly. It extends to consecutive-ones matrices whose conflict graphs are not even bipartite. For example, the three intervals $[1,3],[2,4],[3,5]$ are pairwise in conflict. Gusfield et al.'s Theorem 4.1 excludes this triangle for galled-tree data.
+
+\begin{lemma}\label{interval}
+In a galled tree of the 2004 model, one ordering of the sampled rows makes every nonempty column support a closed interval.
+\end{lemma}
+\begin{proof}
+Attach an all-zero marker leaf to the root and, if needed, attach separately labelled leaves to sampled vertices. The underlying undirected graph is a cactus: its blocks are edges or cycles. Embed it in a disk with the leaves on the boundary. Such an embedding can be built by successively attaching an edge or a polygon for each block in its own outer-face sector at its attachment vertex. A fixed column selects at each reticulation the parent transmitting that coordinate. Removing the other incoming arc at every reticulation produces an embedded tree carrying the column. A single gain from zero gives either an empty observed support or one side of an edge split in that tree, with the marker in the opposite side. If two leaf pairs on opposite sides alternated on the boundary of the disk, the two paths joining the pairs would intersect, whereas they lie in disjoint components of the edge-deleted tree. Thus the support is a circular interval avoiding the marker. Cutting the common circular order at the marker gives the required linear order. The same argument underlies circularity of level-one network splits \cite{gambette}.
+\end{proof}
+
+A consecutive-ones algorithm applied to the transposed incidence description finds and verifies a row order, or rejects the matrix, in $O(n+m+\sum_j |S_j|)$ time once the incidences are available \cite{booth}. The input needs no candidate graph, order or network. Rejection certifies failure of this interval promise. We give no general optimality algorithm on the rejected inputs.
+
+\section{Maximum weight and traceback}
+In an accepted order the pairwise conflict predicate depends only on interval endpoints, including equality at a shared endpoint. Compress the distinct endpoints to ranks $0,\ldots,t-1$ by marking their row positions and scanning the order. This preserves inclusion and disjointness because the endpoint map is strictly increasing. In particular, $t\le \min(n,2m)$. Combine identical nonempty intervals into one block of total weight $W_{ab}$, using zero for an absent interval. Copies have identical conflicts and are mutually compatible, so every optimum retaining one retains all. Empty supports are always retained and contribute a constant.
+
+Let $D_{ab}$ be the largest total weight of blocks contained in $[a,b]$ that can be kept simultaneously. Set $D_{ab}=0$ for $a>b$ and $K_{ab}=\{k:a\le k<b,\ W_{ak}>0\}$.
+\begin{theorem}\label{rec}
+For $0\le a\le b<t$,
+\[
+ D_{ab}=W_{ab}+\max\bigl(\{D_{a+1,b}\}\cup
+       \{D_{a,k}+D_{k+1,b}: k\in K_{ab}\}\bigr).
+\]
+The optimum, its complementary deletion cost, and a witnessing set of column indices can be found in $O(nm)$ time for positive $n,m$ and word-sized score sums.
+\end{theorem}
+\begin{proof}
+A block $[a,b]$, when present, is compatible with every contained interval and is forced. Remove it temporarily. If no remaining chosen block starts at $a$, all choices lie in $[a+1,b]$. Otherwise let $[a,k]$ be the longest chosen one starting at $a$. Any other proper chosen interval intersecting it must lie inside: an interval containing it must also start at $a$ and cannot be longer. All remaining intervals lie to its right. Conversely the union of two optimal subfamilies in $[a,k]$ and $[k+1,b]$ is compatible, and contains $[a,k]$ because its weight is positive. This gives the recurrence and a unique case for each optimal family.
+
+Fill in decreasing order of $a$ and increasing order of $b$. Within a state scan the endpoints of blocks starting at $a$ and ignore $k\ge b$. Each block is examined at most $t$ times. Dense initialization costs $O(t^2)$, and $t^2\le 2nm,\ tm\le nm$. Extraction of endpoints, grouping, input and order checks take $O(nm+n+m)$ time. Keeping one maximizing choice per state suffices for traceback. A unary step removes the leftmost row and a binary step splits into disjoint nonempty ranges, so traceback has $O(t)$ steps apart from writing the output. Auxiliary table storage is $O(t^2+m)$ after preprocessing. For empty dimensions return all columns at zero deletion cost. Larger weights give the same bound in exact score additions and comparisons.
+\end{proof}
+
+\begin{theorem}\label{count}
+The number of optimal retention sets and the number containing each labelled column can be found in $O(nm)$ arithmetic operations for positive $n,m$. Thus the columns forced to be retained or forced to be deleted are determined with the same operation bound.
+\end{theorem}
+\begin{proof}
+Let $N_{ab}=1$ for empty intervals. For a nonempty state sum over the maximizing alternatives from Theorem~\ref{rec}. The skip alternative contributes $N_{a+1,b}$ and split $k$ contributes $N_{a,k}N_{k+1,b}$. The longest proper left-anchored block distinguishes the alternatives including in ties, and the split subfamilies have disjoint domains. These counts therefore enumerate distinct column subsets. Set the root context count to one, with every other context count initially zero. Process states in reverse table order. For a maximizing skip, propagate the parent's contexts to the child. For each maximizing split, add to either child's contexts the product of the parent's contexts and the sibling's number of solutions. By induction a context counts a completed optimal derivation with that one state left open. Two children never overlap, and along a branch the interval strictly decreases, so each nonempty state occurs at most once in a derivation. An interval block is retained exactly when its full state occurs: every chosen block is eventually exposed at a state boundary by the traceback. Consequently the number retaining each member of the block is its context count times its inside count. Empty supports occur in every optimum. Comparing a column's count to zero and to the total identifies the two forced classes.
+
+There are at most $2^m$ possible labelled choices. The inside counts and the nonempty context counts each fit in $O(m+1)$ bits. The implementation can skip propagating to empty states, whose outside values are unused. Running the two table passes costs $O(t^2+tm)$ arithmetic operations. Counts may be exponential; the ordinary decision and traceback algorithm omits this integer arithmetic.
+\end{proof}
+For the three mutually conflicting intervals above with unit costs there are three optimal retention sets. Each keeps one column and deletes two. With costs $2,3,1$ the second column is present in the unique optimum.
+
+\section{Implementation and checks}
+The Python solver accepts a row order or requests one from a C++ adapter to the PC-tree implementation of Fink, Pfretzschner and Rutter \cite{pc}. An unconstrained additional leaf converts circular orders to linear orders. The adapter uses the authors' union-find implementation. The strict worst-case recognition bound in Theorem~\ref{rec} uses the classical PQ-tree algorithm \cite{booth}. The interval recurrence and counting pass are implemented directly. Weighted independent-set algorithms on a given circle graph are prior work \cite{circle}. Here the state bound uses distinct matrix endpoints and the input size counts raw matrix entries.
+
+The checks compare deletion costs, traceback witnesses, exact solution counts and every marginal count to enumeration of all retained subsets for all 1,024 interval families on four rows and 140 weighted instances with shuffled rows, ties, repeated supports and empty columns. On all 512 binary $3\times3$ matrices the order adapter agreed with testing all six permutations (506 accepted), and all accepted optima were independently enumerated.
+
+\begin{thebibliography}{9}
+\bibitem{gusfield} D. Gusfield, S. Eddhu and C. Langley. The fine structure of galls in phylogenetic networks. INFORMS J. Comput. 16 (2004), 459--469. \href{https://doi.org/10.1287/ijoc.1040.0099}{Article}.
+\bibitem{asano} T. Asano, P. Evans, R. Uehara and G. Valiente. Site consistency in phylogenetic networks with recombination. Algorithmics in Bioinformatics, Texts in Algorithmics 6 (2006), 15--26. \href{https://www.jaist.ac.jp/~uehara/pub/books.html}{Author bibliography}.
+\bibitem{template} T. Asano, F. Rossell\'o and G. Valiente. Efficient computation of template matrices. \href{https://bioinfo.uib.es/~cesc/recerca/publicacions/jmda-template.pdf}{Author manuscript}, introduction.
+\bibitem{gambette} P. Gambette, V. Berry and C. Paul. Quartets and unrooted phylogenetic networks. \href{https://doi.org/10.1142/S0219720012500047}{Article}, Theorem 2.
+\bibitem{booth} K. Booth and G. Lueker. Testing for the consecutive ones property, interval graphs, and graph planarity using PQ-tree algorithms. J. Comput. Syst. Sci. 13 (1976), 335--379. \href{https://doi.org/10.1016/S0022-0000(76)80045-1}{Article}.
+\bibitem{pc} S. D. Fink, M. Pfretzschner and I. Rutter. Experimental comparison of PC-trees and PQ-trees. ESA (2021). \href{https://doi.org/10.4230/LIPIcs.ESA.2021.43}{Article}.
+\bibitem{circle} A. Apostolico, M. J. Atallah and S. E. Hambrusch. New clique and independent set algorithms for circle graphs. Discrete Appl. Math. 36 (1992), 1--24. \href{https://doi.org/10.1016/0166-218X(92)90200-T}{Article}.
+\end{thebibliography}\end{document}

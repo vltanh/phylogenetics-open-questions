@@ -90,7 +90,7 @@ def main():
     assert metadata["pins"]["metadata_schema_sha256"] == digest(schema_path)
     assert [a["lean"] for a in metadata["alignment"]["statements"]] == prefixed
     assert metadata["status"]["sorry_count"] == 0
-    assert metadata["status"]["compilation"] == "not run"
+    assert metadata["status"]["compilation"] == "passed"
     assert metadata["submission"]["status"] == "prepared, not submitted"
 
     manifest = json.loads((LEAN / "lake-manifest.json").read_text())
@@ -118,9 +118,9 @@ def main():
         "metadata_schema": "v0.4",
         "metadata_schema_valid": True,
         "pinned_dependency_count": len(manifest["packages"]),
-        "lean_compilation": "not run",
-        "kernel_verification": "not run",
-        "comparator_nanoda_axiom_audit": "prepared, not run",
+        "recorded_lean_compilation": metadata["status"]["compilation"],
+        "recorded_kernel_verification": metadata["status"]["kernel_verification"],
+        "recorded_axiom_audit": metadata["status"]["axiom_audit"],
         "sha256": {
             str(path.relative_to(ROOT)): digest(path)
             for path in proof_files + [PALOMAR / "Challenge.lean", PALOMAR / "comparator.json",

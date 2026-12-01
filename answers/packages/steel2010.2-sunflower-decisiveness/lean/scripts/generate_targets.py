@@ -66,11 +66,10 @@ def generated():
         'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
         'enable_nanoda': True,
     }
-    audit = ('import all Sunflower.Defs\nimport all Sunflower.Main\n'
-             'import all Sunflower.Solution\n\n'
-             '-- Run only after compiling. No output from this audit is claimed in this draft.\n')
+    audit = 'import Lean.Elab.Command\nimport Sunflower.Defs\nimport Sunflower.Main\nimport Sunflower.Solution\n\n-- Enforcing target and complete-library audit after the pinned build.\n'
     for namespace in ('Sunflower', 'SunflowerChallenge'):
         audit += '\n'.join(f'#print axioms {namespace}.{n}' for n in ARGS) + '\n'
+    audit += '\nopen Lean Elab Command\nrun_cmd do\n  let env ← getEnv\n  let allowed : List Name := [``propext,``Classical.choice,``Quot.sound]\n  let modules : List Name := [`Sunflower.Defs,`Sunflower.Main,`Sunflower.Solution]\n  let mut checked : Nat := 0\n  for (m,d) in env.header.moduleNames.zip env.header.moduleData do\n    if modules.contains m then\n      for c in d.constNames do\n        let axioms ← Lean.collectAxioms c\n        unless axioms.all allowed.contains do throwError "{c} depends on {axioms}"\n        checked := checked+1\n  unless checked>0 do throwError "No library declarations audited"\n  logInfo m!"Audited {checked} public/private Sunflower declarations."\n'
     return {'palomar/Sunflower/Challenge.lean': challenge,
             'palomar/Sunflower/Solution.lean': solution,
             'palomar/Sunflower/comparator.json': json.dumps(config, indent=2) + '\n',

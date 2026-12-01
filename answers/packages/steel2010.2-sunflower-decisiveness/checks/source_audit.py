@@ -30,7 +30,7 @@ def main():
     assert len(names) == 25 and len(set(names)) == len(names)
     assert len(re.findall(r'^  sorry$', challenge, re.M)) == len(names)
     metadata = (LEAN / 'palomar/Sunflower/formalization.yaml').read_text()
-    assert 'version: "v0.4"' in metadata and 'compilation: not-run' in metadata
+    assert re.search(r"^version: ['\"]?v0\.4['\"]?$", metadata, re.M) and 'compilation: passed' in metadata
     for name in names:
         assert name in metadata, f'{name} missing from alignment metadata'
     assert (LEAN / 'lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
@@ -42,7 +42,7 @@ def main():
                  'docs/theorem-map.md', 'docs/verification.md', 'docs/research-ledger.md'):
         assert (ROOT / name).is_file(), name
     print(f'PASS: {len(names)} complete targets; no source proof holes/custom axioms; pins and package inventory match.')
-    print('Scope: static source consistency only; Lean compilation and Comparator were not run.')
+    print('Scope: this script checks source consistency; recorded build and kernel results are in checks/build-repair-verification.json.')
 
 
 if __name__ == '__main__':

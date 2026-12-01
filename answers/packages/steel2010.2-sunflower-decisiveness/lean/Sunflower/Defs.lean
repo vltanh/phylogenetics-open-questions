@@ -5,6 +5,10 @@ representation or random-tree generation is postulated as a Lean axiom. The
 connection to phylogenetic trees is the cited, classical insertion bijection. -/
 
 -- BEGIN SHARED DEFINITIONS
+namespace Finset
+/-- Compatibility name for the finite-set pairwise predicate. -/
+abbrev Pairwise {α : Type*} (s : Finset α) (r : α → α → Prop) : Prop := (s : Set α).Pairwise r
+end Finset
 namespace Sunflower
 open scoped BigOperators
 
@@ -99,6 +103,9 @@ def coefficient (ms : List ℕ) (b : ℕ) : ℕ :=
 
 /-- Every full insertion history chooses one of E+2s edges at step s. -/
 def FullHistory (e n : ℕ) := (s : Fin n) → Fin (e + 2 * s.val)
+
+instance fullHistoryFintype (e n : ℕ) : Fintype (FullHistory e n) :=
+  inferInstanceAs (Fintype ((s : Fin n) → Fin (e+2*s.val)))
 
 def totalWays (e n : ℕ) : ℕ := ∏ s : Fin n, (e + 2 * s.val)
 
