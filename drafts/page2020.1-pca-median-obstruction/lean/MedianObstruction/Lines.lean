@@ -21,7 +21,7 @@ lemma three_residuals_lower {h r : ℝ} (hh : 0 ≤ h) (hr : h ≤ r) (a b : ℝ
         exact le_trans (le_min (by dsimp; linarith) (by dsimp; linarith))
           (le_max_left _ _)
       have hR : -b ≤ residual a b (left r) := by
-        change -b ≤ gap (-r - a) (-b)
+        simp only [residual, left, down, zero_sub]
         rw [gap_y_top (by linarith) (by linarith)]
         exact le_min (by linarith) (by linarith)
       linarith
@@ -31,14 +31,14 @@ lemma three_residuals_lower {h r : ℝ} (hh : 0 ≤ h) (hr : h ≤ r) (a b : ℝ
         exact le_trans (le_min (by dsimp; linarith) (by dsimp; linarith))
           (le_max_left _ _)
       have hQ : -a ≤ residual a b (down r) := by
-        change -a ≤ gap (-a) (-r - b)
+        simp only [residual, left, down, zero_sub]
         rw [gap_x_top (by linarith) (by linarith)]
         exact le_min (by linarith) (by linarith)
       linarith
     · by_cases hab : a ≤ b
       · by_cases hah : a ≤ -h
         · have hQ : h ≤ residual a b (down r) := by
-            change h ≤ gap (-a) (-r - b)
+            simp only [residual, left, down, zero_sub]
             rw [gap_x_top (by linarith) (by linarith)]
             exact le_min (by linarith) (by linarith)
           linarith
@@ -47,13 +47,13 @@ lemma three_residuals_lower {h r : ℝ} (hh : 0 ≤ h) (hr : h ≤ r) (a b : ℝ
             exact le_trans (le_min (by dsimp; linarith) (by dsimp; linarith))
               (le_max_left _ _)
           have hQ : -a ≤ residual a b (down r) := by
-            change -a ≤ gap (-a) (-r - b)
+            simp only [residual, left, down, zero_sub]
             rw [gap_x_top (by linarith) (by linarith)]
             exact le_min (by linarith) (by linarith)
           linarith
       · by_cases hbh : b ≤ -h
         · have hR : h ≤ residual a b (left r) := by
-            change h ≤ gap (-r - a) (-b)
+            simp only [residual, left, down, zero_sub]
             rw [gap_y_top (by linarith) (by linarith)]
             exact le_min (by linarith) (by linarith)
           linarith
@@ -62,7 +62,7 @@ lemma three_residuals_lower {h r : ℝ} (hh : 0 ≤ h) (hr : h ≤ r) (a b : ℝ
             exact le_trans (le_min (by dsimp; linarith) (by dsimp; linarith))
               (le_max_left _ _)
           have hR : -b ≤ residual a b (left r) := by
-            change -b ≤ gap (-r - a) (-b)
+            simp only [residual, left, down, zero_sub]
             rw [gap_y_top (by linarith) (by linarith)]
             exact le_min (by linarith) (by linarith)
           linarith
@@ -86,31 +86,31 @@ theorem centered_line_lower {h r s a b : ℝ} (hh : 0 ≤ h) (hr : h ≤ r) (hs 
     (-h - a = -h - b ∧ a ≤ -h) at hon
   rcases hon with ⟨ha, hb⟩ | ⟨hb, ha⟩ | ⟨hab, ha⟩
   · have hQ : h ≤ residual a b (down r) := by
-      change h ≤ gap (-a) (-r - b)
+      simp only [residual, left, down, zero_sub]
       rw [gap_x_top (by linarith) (by linarith)]
       exact le_min (by linarith) (by linarith)
     have hS : h ≤ residual a b (down s) := by
-      change h ≤ gap (-a) (-s - b)
+      simp only [residual, left, down, zero_sub]
       rw [gap_x_top (by linarith) (by linarith)]
       exact le_min (by linarith) (by linarith)
     norm_num [lineLoss, total, sample] at *
     linarith
   · have hR : h ≤ residual a b (left r) := by
-      change h ≤ gap (-r - a) (-b)
+      simp only [residual, left, down, zero_sub]
       rw [gap_y_top (by linarith) (by linarith)]
       exact le_min (by linarith) (by linarith)
     have hT : h ≤ residual a b (left s) := by
-      change h ≤ gap (-s - a) (-b)
+      simp only [residual, left, down, zero_sub]
       rw [gap_y_top (by linarith) (by linarith)]
       exact le_min (by linarith) (by linarith)
     norm_num [lineLoss, total, sample] at *
     linarith
   · have hQ : h ≤ residual a b (down r) := by
-      change h ≤ gap (-a) (-r - b)
+      simp only [residual, left, down, zero_sub]
       rw [gap_x_top (by linarith) (by linarith)]
       exact le_min (by linarith) (by linarith)
     have hS : h ≤ residual a b (down s) := by
-      change h ≤ gap (-a) (-s - b)
+      simp only [residual, left, down, zero_sub]
       rw [gap_x_top (by linarith) (by linarith)]
       exact le_min (by linarith) (by linarith)
     norm_num [lineLoss, total, sample] at *
@@ -133,9 +133,15 @@ private lemma noUnique_max {v w : Fin 3 → ℝ}
   intro i
   rcases le_total (v i) (w i) with hi | hi
   · obtain ⟨j, hj, hij⟩ := hw i
-    exact ⟨j, hj, by rw [max_eq_right hi]; exact le_trans hij (le_max_right _ _)⟩
+    exact ⟨j, hj, by
+      dsimp only
+      rw [max_eq_right hi]
+      exact le_trans hij (le_max_right _ _)⟩
   · obtain ⟨j, hj, hij⟩ := hv i
-    exact ⟨j, hj, by rw [max_eq_left hi]; exact le_trans hij (le_max_left _ _)⟩
+    exact ⟨j, hj, by
+      dsimp only
+      rw [max_eq_left hi]
+      exact le_trans hij (le_max_left _ _)⟩
 
 private def cross (p q : Point) : Fin 3 → ℝ :=
   ![max (p.1 + q.2) (p.2 + q.1), max p.2 q.2, max p.1 q.1]
@@ -195,8 +201,13 @@ private lemma line_of_noUnique (w : Fin 3 → ℝ) (p : Point)
   obtain ⟨i, hi, h0⟩ := hp 0
   obtain ⟨j, hj, h1⟩ := hp 1
   obtain ⟨k, hk, h2⟩ := hp 2
-  fin_cases i <;> fin_cases j <;> fin_cases k <;>
-    norm_num [vec] at hi hj hk h0 h1 h2
+  fin_cases i <;> fin_cases j <;> fin_cases k
+  all_goals (try norm_num [vec] at hi)
+  all_goals (try norm_num [vec] at hj)
+  all_goals (try norm_num [vec] at hk)
+  all_goals (try norm_num [vec] at h0)
+  all_goals (try norm_num [vec] at h1)
+  all_goals (try norm_num [vec] at h2)
   all_goals
     unfold OnLine
     first

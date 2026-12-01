@@ -50,7 +50,7 @@ def main():
         assert (PAL / required).is_file()
     print(f"PASS: {len(targets)} identical library/Challenge/Solution statements; independent definitions;")
     print("      no proof holes or extra axioms in library/Solution; pinned dependencies and comparator targets.")
-    print("STATUS: source-level audit only; Lean compilation and kernel/comparator execution NOT performed.")
+    print("This script checks source alignment. Lake and Comparator check compilation and proofs.")
 
 
 if __name__ == "__main__":

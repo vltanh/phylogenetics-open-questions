@@ -106,10 +106,10 @@ theorem project_segment {u v x : Dissimilarity} (hx : OnFullSegment u v x) (k : 
       max (u i + t) (v i) =
         max ((u i - u 1 + k) + l) (v i - v 1 + k) + (v 1 - k) := by
     rw [← max_shift]
-    congr 1 <;> dsimp [l] <;> ring
+    congr 1 <;> (try dsimp [l]) <;> ring
   have hbase : max (u 1 + t) (v 1) = max l 0 + v 1 := by
     rw [← max_shift]
-    congr 1 <;> dsimp [l] <;> ring
+    congr 1 <;> (try dsimp [l]) <;> ring
   refine ⟨l, ?_⟩
   apply Prod.ext
   · change x 0 - x 1 + k =
@@ -125,6 +125,6 @@ theorem all_same_binary_topology {H k h r s : ℝ} (hh : 0 < h) (hk : 0 < k)
     (hr : h ≤ r) (hrs : r ≤ s) (hH : k + s < H) (i : Fin 5) :
     BalancedFourTree (fullSample H k h r s i) := by
   fin_cases i <;> norm_num [BalancedFourTree, fullSample, sample, embed, center, down, left]
-  all_goals repeat' constructor <;> linarith
+  all_goals exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
 end MedianObstruction

@@ -69,7 +69,7 @@ theorem extended_unique_median {ι : Type*} (H k h r s : ℝ) (b : ι → ℝ)
   have hl := full_median_lower H k h r s (restrict x) d
     (fun i => extended_restrict_upper (hd i))
   have hn := hd 0 (.inl 1) (.inl 1)
-  have hz : d 0 = 0 := by dsimp at hn; linarith
+  have hz : d 0 = 0 := by linarith
   refine ⟨x (.inl 1) - extend (embed H k (center h)) b (.inl 1), ?_⟩
   intro i
   have hi := hd 0 i (.inl 1)
@@ -129,7 +129,7 @@ theorem graft_new_triple {H : ℝ} {core : ℕ → ℕ → ℝ}
   simp only [graftDistance, if_neg (ne_of_lt hik), if_neg (ne_of_lt hjk),
     if_neg (ne_of_lt hij), hik', hjk', hij', if_neg (not_lt.mpr hk)]
   constructor
-  · rfl
+  · trivial
   · by_cases hj : j < 4
     · rw [if_pos hj]
       have h := hcore i j (lt_trans hij hj) hj

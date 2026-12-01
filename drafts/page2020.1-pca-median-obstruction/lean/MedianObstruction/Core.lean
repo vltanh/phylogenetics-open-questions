@@ -35,29 +35,28 @@ lemma dist_triangle (p q z : Point) : dist p z ≤ dist p q + dist q z := by
   have hx : |p.1 - z.1| ≤ dist p q + dist q z := by
     calc
       |p.1 - z.1| = |(p.1 - q.1) + (q.1 - z.1)| := by congr 1; ring
-      _ ≤ |p.1 - q.1| + |q.1 - z.1| := abs_add _ _
+      _ ≤ |p.1 - q.1| + |q.1 - z.1| := abs_add_le _ _
       _ ≤ _ := add_le_add (dist_x p q) (dist_x q z)
   have hy : |p.2 - z.2| ≤ dist p q + dist q z := by
     calc
       |p.2 - z.2| = |(p.2 - q.2) + (q.2 - z.2)| := by congr 1; ring
-      _ ≤ |p.2 - q.2| + |q.2 - z.2| := abs_add _ _
+      _ ≤ |p.2 - q.2| + |q.2 - z.2| := abs_add_le _ _
       _ ≤ _ := add_le_add (dist_y p q) (dist_y q z)
   have hxy : |(p.1 - p.2) - (z.1 - z.2)| ≤ dist p q + dist q z := by
     calc
       |(p.1 - p.2) - (z.1 - z.2)| =
           |((p.1 - p.2) - (q.1 - q.2)) + ((q.1 - q.2) - (z.1 - z.2))| := by
         congr 1; ring
-      _ ≤ _ := abs_add _ _
+      _ ≤ _ := abs_add_le _ _
       _ ≤ _ := add_le_add (dist_xy p q) (dist_xy q z)
   exact max_le hx (max_le hy hxy)
 
 lemma anchors_distance {c : ℝ} (hc : 0 ≤ c) : dist (down c) (left c) = 2 * c := by
-  have hn : -c ≤ 0 := by linarith
-  simp only [dist, down, left, zero_sub, sub_zero, abs_of_nonneg hc, abs_of_nonpos hn]
-  have h2 : 0 ≤ 2 * c := by linarith
-  convert (show max c (max c (2 * c)) = 2 * c by
-    rw [max_eq_right (by linarith), max_eq_right (by linarith)]) using 1 <;>
-    congr 1 <;> simp [abs_of_nonneg h2] <;> ring
+  have habs : |c - -c| = 2 * c := by
+    rw [show c - -c = 2 * c by ring, abs_of_nonneg (by positivity)]
+  have hle : c ≤ 2 * c := by linarith
+  simp only [dist, down, left, zero_sub, neg_neg, sub_zero, abs_neg,
+    abs_of_nonneg hc, habs, max_eq_right hle]
 
 lemma center_anchor_distance {h c : ℝ} (hh : 0 ≤ h) (hc : h ≤ c) :
     dist (center h) (down c) = c ∧ dist (center h) (left c) = c := by
@@ -86,8 +85,9 @@ theorem median_at_center {h r s : ℝ} (hh : 0 ≤ h) (hr : h ≤ r) (hs : h ≤
     medianLoss h r s (center h) = 2 * r + 2 * s := by
   obtain ⟨hR, hL⟩ := center_anchor_distance hh hr
   obtain ⟨hS, hT⟩ := center_anchor_distance hh hs
-  simp [medianLoss, total, sample, dist_symm (down r), dist_symm (down s),
-    dist_symm (left r), dist_symm (left s), hR, hL, hS, hT, dist]
+  have hzero : dist (center h) (center h) = 0 := (dist_zero_iff _ _).2 rfl
+  simp [medianLoss, total, sample, dist_symm (down r) (center h), dist_symm (down s) (center h),
+    dist_symm (left r) (center h), dist_symm (left s) (center h), hR, hL, hS, hT, hzero]
   <;> ring
 
 theorem unique_median {h r s : ℝ} (hh : 0 ≤ h) (hr : h ≤ r) (hs : h ≤ s)

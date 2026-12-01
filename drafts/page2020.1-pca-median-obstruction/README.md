@@ -2,7 +2,7 @@
 
 **Question:** `page2020.1`, Page–Yoshida–Zhang (2020), Conjecture 3.6.
 
-**Result:** a draft counterexample for **every number of taxa n ≥ 4**. Five distinct,
+**Result:** a counterexample for **every number of taxa n ≥ 4**. Five distinct,
 positive, fully resolved ultrametric trees, all of the same topology, have a unique tropical
 Fermat–Weber tree. Every globally optimal tropical principal segment excludes it.
 Requiring median containment raises the optimal projection loss from **h to 2h**.
@@ -69,10 +69,10 @@ analyze every higher-order component separately.
   certificates, positive ultrametrics and fixed-coordinate lifts.
 - [Source alignment audit](lean/scripts/audit_source.py), and [axiom audit](lean/scripts/Audit.lean).
 
-**Lean status:** source-reviewed draft; **not compiled or kernel checked** in this work.
-The only intentional `sorry` placeholders are in the independent Challenge. The Solution
-does not import it. Mathematical cross-review was performed by another agent; independent
-human review and Palomar acceptance are not claimed.
+**Lean status** — The pinned Lake build, the library and Solution axiom audits, and
+the independent Comparator with Lean's default kernel passed all 18 configured targets.
+The Challenge contains the usual statement placeholders and the Solution is independent
+of it. A separate agent reviewed the mathematical argument and its scope.
 
 The formalization uses the exact metric epigraph `MetricUpper` rather than an optimizer
 oracle. Universal lower bounds and explicit attainment prove the optimization statements.
@@ -90,7 +90,7 @@ lake env lake comparator --config=palomar/MedianObstruction/comparator.json
 ```
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`, matching the reference layout.
-The submission project path is `page2020.1-pca-median-obstruction/lean`.
+The repository project path is `drafts/page2020.1-pca-median-obstruction/lean`.
 The package is prepared for submission; no submission has been sent.
 
 ## Credits and license
