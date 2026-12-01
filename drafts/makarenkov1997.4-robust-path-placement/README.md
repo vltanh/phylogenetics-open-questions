@@ -19,7 +19,7 @@ Use a complete symmetric guide distance matrix. A symmetric weight matrix is opt
 
 ## Lean and Palomar
 
-Six proof-library modules compiled before the final package was assembled. The ten Challenge/Solution wrappers, executable axiom audit and external comparator are draft and were not compiled or executed. Shared definitions, the Palomar metadata contract and registry source requirements were checked. [Submission files](lean/palomar/RobustPlacement)
+The full pinned build and all ten original targets pass NanoDa and Lean. The enforcing whole-project audit checks 51 declarations with only the standard three axioms. All 19 original library statements and every original Lean file/configuration are unchanged. Shared definitions and official v0.4 metadata are checked. [Submission files](lean/palomar/RobustPlacement)
 
 | Paper | Lean coverage |
 | --- | --- |
@@ -28,3 +28,5 @@ Six proof-library modules compiled before the final package was assembled. The t
 | Theorem 4 | The two-anchor error bound and the unavoidable minimax loss in the sharpness example. The explicit tree realization is given in the paper. |
 
 [Implementation](checks/placement.py) · [Credits](docs/CREDITS.md)
+
+[Source review and exact scope](docs/VERIFICATION.md) · [Review packet](SUBMISSION.md) · [Checked standalone archive](submission.zip).
