@@ -4,7 +4,7 @@ Ongoing research on theoretical questions from the [Formal Phylogenetics catalog
 
 ## Repository statistics
 
-The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 3:28 a.m. Central.
+The catalogue and build figures use the repository tables on `main`. GitHub PR states and labels were checked on December 01, 2026 at 3:33 a.m. Central.
 
 ### Our claimed theoretical questions on `main`
 
@@ -38,9 +38,9 @@ A complete theorem can advance a compound question without answering every compo
 | Latest recorded Lean check | Lake projects |
 | --- | ---: |
 | Passed build and target axiom audit | 268 |
-| Passed build | 37 |
+| Passed build | 38 |
 | Compilation failed | 1 |
-| Timed out | 1 |
+| Timed out | 0 |
 | **Total** | **306** |
 
 The draft table counts packages that list at least one theoretical question in `Settles`. The Lean table counts projects belonging to those packages. One question may have several packages. [Draft list](drafts.tsv) · [Lean build inventory](research/pull-requests/lean-build-audit.tsv)
