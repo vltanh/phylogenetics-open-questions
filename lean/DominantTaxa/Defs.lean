@@ -1,0 +1,79 @@
+module
+public import Mathlib
+@[expose] public noncomputable section
+
+namespace DominantTaxa
+
+/-- P a b c is the positive observation ab|c. Only observations on X are used. -/
+abbrev Table := ℕ → ℕ → ℕ → Prop
+
+def Dense (P : Table) (X : Finset ℕ) : Prop :=
+  (∀ a ∈ X, ∀ b ∈ X, ∀ c ∈ X, P a b c ↔ P b a c) ∧
+  (∀ a ∈ X, ∀ b ∈ X, ∀ c ∈ X, P a b c → a ≠ b ∧ a ≠ c ∧ b ≠ c) ∧
+  ∀ a ∈ X, ∀ b ∈ X, ∀ c ∈ X, a ≠ b → a ≠ c → b ≠ c →
+    P a b c ∨ P a c b ∨ P b c a
+
+def SN (P : Table) (X C : Finset ℕ) : Prop :=
+  C.Nonempty ∧ C ⊆ X ∧ ∀ a ∈ C, ∀ b ∈ C, ∀ z ∈ X \ C, ¬ P a z b
+
+def Represents (P : Table) (X C : Finset ℕ) (r : ℕ) : Prop :=
+  r ∈ C ∧ ∀ x ∈ C, ∀ u ∈ X \ C, ∀ v ∈ X \ C,
+    (P x u v → P r u v) ∧ (P u v x → P u v r)
+
+def Good (P : Table) (X C : Finset ℕ) : Prop :=
+  SN P X C ∧ ∃ r, Represents P X C r
+
+def Child (P : Table) (X U C : Finset ℕ) : Prop :=
+  Good P X C ∧ C ⊂ U ∧ ¬ ∃ D, Good P X D ∧ C ⊂ D ∧ D ⊂ U
+
+noncomputable def Reps (P : Table) (X U : Finset ℕ) (r : Finset ℕ → ℕ) : Finset ℕ := by
+  classical
+  exact (U.powerset.filter (Child P X U)).image r
+
+abbrev Arcs := Finset (ℕ × ℕ)
+
+def parents (E : Arcs) (v : ℕ) := (E.filter (fun e => e.2 = v)).image Prod.fst
+def kids (E : Arcs) (v : ℕ) := (E.filter (fun e => e.1 = v)).image Prod.snd
+
+/-- Topologically numbered vertices and the bijection from X to the labelled leaves. -/
+structure Network (X : Finset ℕ) where
+  verts : Finset ℕ
+  arcs : Arcs
+  root : ℕ
+  lab : ℕ → ℕ
+  root_mem : root ∈ verts
+  endpoints : ∀ e ∈ arcs, e.1 ∈ verts ∧ e.2 ∈ verts ∧ e.1 < e.2
+  root_degree : (parents arcs root).card = 0 ∧ (kids arcs root).card = 2
+  label_inj : Set.InjOn lab (X : Set ℕ)
+  leaf_degree : ∀ x ∈ X, lab x ∈ verts ∧ (parents arcs (lab x)).card = 1 ∧ (kids arcs (lab x)).card = 0
+  internal_degree : ∀ v ∈ verts, v ≠ root → v ∉ X.image lab →
+    ((parents arcs v).card = 1 ∧ (kids arcs v).card = 2) ∨
+    ((parents arcs v).card = 2 ∧ (kids arcs v).card = 1)
+
+def reach (E : Arcs) := Relation.ReflTransGen (fun u v : ℕ => (u,v) ∈ E)
+
+def connectedOn (E : Arcs) (B : Finset ℕ) : Prop :=
+  ∀ u ∈ B, ∀ v ∈ B, Relation.ReflTransGen
+    (fun a b : ℕ => a ∈ B ∧ b ∈ B ∧ ((a,b) ∈ E ∨ (b,a) ∈ E)) u v
+
+def capped {X : Finset ℕ} (N : Network X) (k : ℕ) : Prop :=
+  ∀ B ⊆ N.verts, 3 ≤ B.card → connectedOn N.arcs B →
+    (∀ v ∈ B, connectedOn N.arcs (B.erase v)) →
+      (B.filter (fun v => (parents N.arcs v).card = 2)).card ≤ k
+
+def switched {X : Finset ℕ} (N : Network X) (F : Arcs) : Prop :=
+  F ⊆ N.arcs ∧ ∀ v ∈ N.verts, v ≠ N.root → (parents F v).card = 1
+
+def displays {X : Finset ℕ} (N : Network X) (a b c : ℕ) : Prop :=
+  ∃ F : Arcs, switched N F ∧ ∃ u ∈ N.verts,
+    reach F u (N.lab a) ∧ reach F u (N.lab b) ∧ ¬ reach F u (N.lab c)
+
+def feasible (k : ℕ) (P : Table) (X : Finset ℕ) : Prop :=
+  X.card ≤ 1 ∨ ∃ N : Network X, capped N k ∧
+    ∀ a ∈ X, ∀ b ∈ X, ∀ c ∈ X, P a b c → displays N a b c
+
+noncomputable def outgroups (P : Table) (X : Finset ℕ) : Finset ℕ := by
+  classical
+  exact X.filter (fun z => ∃ a ∈ X, ∃ b ∈ X, P a b z)
+
+end DominantTaxa
