@@ -56,7 +56,7 @@ theorem zero_passes (x y τ : ℝ) (hy : y = 0) (he : |x - y| ≤ τ) :
 theorem gap_rejects (x y τ : ℝ) (he : |x - y| ≤ τ)
     (hgap : 2 * τ < |y|) : τ < |x| := by
   have ht : |y| ≤ |y - x| + |x| := by
-    have h := abs_add (y - x) x
+    have h := abs_add_le (y - x) x
     have heq : (y - x) + x = y := by ring
     rw [heq] at h
     exact h

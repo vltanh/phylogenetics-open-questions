@@ -4,6 +4,9 @@ namespace SparseClades
 
 open Finset
 
+-- Match the Challenge's ambient universe reservation; no theorem gains this variable.
+variable {α : Type*} [DecidableEq α]
+
 /-- Finite weighted union bound for simultaneous errors, without distributional shortcuts. -/
 theorem simultaneous_second_moment_bound {Ω J : Type*} [Fintype Ω] [Fintype J]
     (w : Ω → ℝ) (err : Ω → J → ℝ) (τ : ℝ)
@@ -44,7 +47,10 @@ theorem sum_second_moment_identity {Ω ι : Type*} [Fintype Ω] [Fintype ι]
   calc
     (∑ ω, w ω * (∑ i, x i ω) ^ 2) =
         ∑ ω, ∑ i, ∑ j, w ω * (x i ω * x j ω) := by
+      apply Finset.sum_congr rfl
+      intro ω hω
       simp only [pow_two, Finset.sum_mul, Finset.mul_sum]
+      rw [Finset.sum_comm]
     _ = ∑ i, ∑ j, ∑ ω, w ω * (x i ω * x j ω) := by
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
@@ -84,7 +90,10 @@ theorem uncorrelated_average_bound {Ω ι : Type*} [Fintype Ω] [Fintype ι]
       (fun ω => ((∑ i, x i ω) / (Fintype.card ι : ℝ)) ^ 2) =
       weightedMean w (fun ω => (∑ i, x i ω) ^ 2) / (Fintype.card ι : ℝ) ^ 2 := by
     unfold weightedMean
-    simp only [div_pow, mul_div_assoc, Finset.sum_div]
+    rw [Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro ω hω
+    ring
   rw [hid]
   calc
     weightedMean w (fun ω => (∑ i, x i ω) ^ 2) / (Fintype.card ι : ℝ) ^ 2 ≤

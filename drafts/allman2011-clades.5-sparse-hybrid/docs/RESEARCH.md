@@ -73,5 +73,4 @@ a separate study; no partial theorem is being re-labelled as its solution.
 
 ## Remaining evidence needed
 
-Specialist literature/novelty review, compiled Lean verification, substantial
-empirical comparisons, and calibration with inferred gene trees remain.
+Integration review on December 1, 2026 completed the pinned build, all 33 targets, both kernels and a 208-declaration whole-library audit. Specialist priority review and a general finite-sample comparison with greedy remain open. Inferred-gene-tree calibration is a further extension; no empirical benchmark is added to the original theoretical task.

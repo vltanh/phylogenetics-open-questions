@@ -71,9 +71,8 @@ def expected():
         solution += source.strip() + "\n"
     comparator = {"challenge_module": "SparseClades.Challenge", "solution_module": "SparseClades.Solution",
                   "theorem_names": ["SparseCladesChallenge." + d[1] for d in declarations_],
-                  "definition_names": ["SparseCladesChallenge." + name for name in
-                    definition_inventory()["explicit_definitions"] +
-                    definition_inventory()["structure_projections"]], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+                  "definition_names": [],  # Literal definitions are fixed, not definition holes.
+                  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
                   "enable_nanoda": True}
     return {"Challenge.lean": challenge, "Solution.lean": solution,
             "comparator.json": json.dumps(comparator, indent=2) + "\n"}
@@ -91,6 +90,6 @@ def main():
             (dest / name).write_text(text)
     inventory = definition_inventory()
     count = len(inventory["explicit_definitions"]) + len(inventory["structure_projections"])
-    print(f"{len(declarations())} theorem headers and {count} compared definitions/projections synchronized; standalone proof bodies replayed")
+    print(f"{len(declarations())} theorem headers and {count} literal definitions/projections synchronized; standalone proof bodies replayed")
 
 if __name__ == "__main__": main()

@@ -1,6 +1,6 @@
 # A sparse hybrid of clade frequencies and clade invariants
 
-**Partial — source-reviewed, uncompiled Lean draft.**
+**Partial — all 33 original targets compiled and accepted by Lean and NanoDa.**
 
 Question [`allman2011-clades.5`](docs/source-question.json) asks for species-tree
 inference that combines frequent clades with clade invariants. This package
@@ -26,8 +26,7 @@ Original STAR already provides statistically consistent clade-frequency
 inference ([Allman–Degnan–Rhodes 2013](https://doi.org/10.1089/cmb.2012.0101)).
 This is not a first-existence claim. The sparse implementation of the authors'
 proposed hybrid and its finite-error contract are the contribution pursued here.
-Accuracy superiority on typical finite data, noisy gene trees and correlated
-loci remain open. See [STATUS.md](STATUS.md) and [the audit](docs/RESEARCH.md).
+A general finite-sample accuracy comparison with greedy consensus remains open. This is the source’s explicit finite-data objective; a single favorable example and generic consistency do not prove it. No new empirical benchmark is imposed. Noisy gene trees and correlated loci are further extensions. See [STATUS.md](STATUS.md) and [the audit](docs/RESEARCH.md).
 
 ## Run
 
@@ -68,8 +67,7 @@ generic converse and high-frequency theorem are credited background inputs.
 The continuous-time MSC construction, standard Hoeffding/Borel–Cantelli
 application, Python refinement and full machine-cost model are not mechanized.
 
-**No Lean compilation, kernel checking, Comparator, NanoDa or runtime axiom
-inventory was performed.** The implementation and Solution have no admitted
+**The pinned build, target axiom audits and both Comparator kernels pass.** The enforcing whole-library audit checks 208 declarations with only standard axioms. All original theorem signatures, shared definitions and the Challenge are preserved. Proof and Comparator-interface repairs are recorded in [the verification report](docs/VERIFICATION.md). The implementation and Solution have no admitted
 proofs or custom axioms; the Challenge contains the intended 33 holes.
 Finite exact checks do not imply Lean elaboration or publication novelty.
 
@@ -81,7 +79,7 @@ Finite exact checks do not imply Lean elaboration or publication novelty.
 - Metadata: `palomar/SparseClades/formalization.yaml`
 - Pinned toolchain: Lean/Mathlib `v4.37.0-rc1`
 
-After compiling, run `lake env lean scripts/Audit.lean` and the configured
+To replay verification, run `lake env lean scripts/Audit.lean` and the configured
 Comparator. See [SUBMISSION.md](SUBMISSION.md). This package is prepared for
 validation/submission review; no external submission or acceptance is claimed.
 

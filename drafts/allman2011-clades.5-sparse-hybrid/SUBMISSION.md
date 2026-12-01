@@ -16,16 +16,15 @@ Solution replays the complete proof bodies of all four canonical modules
 against its own identical definitions, with only imports and namespace changed.
 It contains no admissions or references to the original project namespace.
 
-Before claiming formal validation:
+To replay the executed formal checks:
 
 ```sh
 cd lean
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/SparseClades/comparator.json
 ```
 
-These commands have **not** been run. The package includes source audits,
+The pinned build, target audits, NanoDa, Lean and whole-library audit have passed. The enforcing audit checks 208 declarations. The original definitions, Challenge and all 33 target signatures are preserved; see docs/VERIFICATION.md for proof and interface repairs. The package includes source audits,
 exact checks and manuscript sources; the handoff archive is reproducible.
 No accepted submission or human author endorsement is implied.

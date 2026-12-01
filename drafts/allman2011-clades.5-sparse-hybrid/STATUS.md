@@ -1,6 +1,6 @@
 # Status: Partial
 
-## Established in the manuscript and source draft
+## Established in the manuscript and checked formal core
 
 Sparse exact invariant evaluation, conservative hierarchy construction,
 compatible-anchor retention, an explicit finite-data recovery theorem,
@@ -22,16 +22,12 @@ published results. No novelty is claimed for them.
 
 ## Remaining
 
-The original authors' finite-data accuracy goal remains open. We have one
-exact positive-branch example and a generic asymptotic theorem, not evidence
-of superiority on typical biological datasets. Stronger variance calibration,
+The original authors' finite-data accuracy objective remains open as a general mathematical comparison. The package gives one exact positive-branch example and a generic asymptotic theorem, rather than a finite-sample improvement theorem over a specified typical-data regime. This does not add an empirical testing requirement. Stronger variance calibration,
 gene-tree inference error, missing taxa, multiple alleles and correlated
 loci require further work. Uniform positive model separation is unavailable
 near short-branch or exceptional parameter sets.
 
 ## Verification
 
-33 independently specified target headers and literal definitions are
-synchronized. Exact arithmetic checks pass. Lean was source-reviewed but not
-compiled; kernel/Comparator/NanoDa/axiom-audit execution remains pending.
+All 33 original target statements compile and pass target axiom audits, NanoDa and Lean. The enforcing whole-library audit checks 208 declarations with only standard axioms. Definitions and the Challenge are byte-identical. Exact arithmetic checks pass. See docs/VERIFICATION.md for the proof/interface repairs and biological mechanization boundary.
 No Palomar submission was made. Historical priority needs specialist review.

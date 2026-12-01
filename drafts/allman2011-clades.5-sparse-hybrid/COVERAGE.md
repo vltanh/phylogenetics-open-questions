@@ -1,9 +1,7 @@
 # Paper-to-source coverage
 
 Every numbered manuscript result has concrete source-level counterparts.
-All are uncompiled proof drafts. Comparator also checks all 22 explicit
-definitions and all three `CladeTree` projections; the structure declaration
-is copied literally and checked by the source audit. Names below are in namespace `SparseClades`;
+All 33 original targets compile and pass both kernels. The 22 explicit definitions and three `CladeTree` projections are fixed copied definitions, not definition holes; literal synchronization and recursive dependency comparison check them. The structure declaration is copied literally and checked by the source audit. Names below are in namespace `SparseClades`;
 the independent exported copies use namespace `SparseCladesChallenge`.
 Challenge and Solution both import only Mathlib. The Solution contains the
 complete canonical proof bodies with their local declarations; the source audit
@@ -43,5 +41,4 @@ checks this literal replay after removing imports and renaming the namespace.
    implementation, arbitrary-precision rational arithmetic, dictionary costs,
    and bitset runtime are not execution-time/refinement theorems in Lean.
 
-There is no assertion that the project elaborates or that a kernel has accepted
-these source proofs. Only deliberate Challenge placeholders remain.
+All 33 original targets now compile and pass NanoDa and Lean. The enforcing whole-library audit checks 208 declarations with standard axioms only. Only deliberate Challenge placeholders remain; concrete biological interpretation boundaries above still apply.

@@ -14,7 +14,7 @@ The exact snapshot and final duplicate recheck are in `selection-audit.json`.
 
 All three are **Partial** for their original broad questions. The positive
 results are research claims supported by source review and exact finite
-checks; their Lean sources were not compiled. They were developed in parallel.
+checks; their Lean sources had not been compiled at the time of selection. They were developed in parallel. The December 1 integration review has since compiled this sparse-hybrid package and accepted all 33 original targets under both kernels; see VERIFICATION.md.
 
 ## Existing repository work excluded
 

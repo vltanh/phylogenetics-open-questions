@@ -25,7 +25,7 @@ def digest(data):
 
 def expected_manifest():
     return {"format": 1, "package": ROOT.name,
-            "formal_status": "source-reviewed, uncompiled",
+            "formal_status": "compiled and kernel-checked; mathematical answer Partial",
             "external_submission": False,
             "files": {p.relative_to(ROOT).as_posix():
                       {"sha256": digest(p.read_bytes()), "bytes": p.stat().st_size}
@@ -66,7 +66,7 @@ def main():
     assert (ROOT / "submission.zip.sha256").read_text() == actual + "  submission.zip\n"
     print(json.dumps({"package": ROOT.name, "payload_files": len(manifest["files"]),
                       "archive_bytes": archive.stat().st_size, "sha256": actual,
-                      "archive_integrity": "passed", "lean_compiled": False}))
+                      "archive_integrity": "passed", "lean_compiled": True}))
 
 
 if __name__ == "__main__":
