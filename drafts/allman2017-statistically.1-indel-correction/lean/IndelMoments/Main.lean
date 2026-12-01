@@ -1,3 +1,6 @@
-import IndelMoments.LeafRecovery
-import IndelMoments.StarRecovery
-import IndelMoments.TreeNormalizedMetric
+module
+public import IndelMoments.LeafRecovery
+public import IndelMoments.StarRecovery
+public import IndelMoments.TreeNormalizedMetric
+
+@[expose] public section

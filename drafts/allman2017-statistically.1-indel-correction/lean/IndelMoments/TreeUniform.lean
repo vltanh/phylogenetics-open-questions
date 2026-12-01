@@ -1,25 +1,20 @@
-import IndelMoments.TreeChannel
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeChannel
+
+@[expose] public section
 
 namespace IndelMoments.Tree
 
 noncomputable section
 
-def offspringLaw (θ : Parameters) : Law ℕ :=
-  bind (bernoulliLaw θ.survival) fun d =>
-    mapped (bernoulliLaw θ.insertion) fun b =>
-      (if d then 1 else 0) + (if b then 1 else 0)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def lengthChannel (θ : Parameters) : ℕ → Law ℕ
-  | 0 => point 0
-  | n + 1 => bind (offspringLaw θ) fun a =>
-      mapped (lengthChannel θ n) fun b => a + b
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def lengthAlong : List Parameters → ℕ → Law ℕ
-  | [], n => point n
-  | θ :: rest, n => bind (lengthChannel θ n) (lengthAlong rest)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def rootedPath (path : List Parameters) (m : ℕ) : Law (List Bool) :=
-  bind (uniformString m) (along path)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem uniform_mass (n : ℕ) : mean (uniformString n) (fun _ => 1) = 1 := by
   induction n with
@@ -48,6 +43,7 @@ theorem uniform_site (θ : Parameters) (f : List Bool → ℝ) :
     mean_point, mean_bernoulli]
   ring
 
+/-- Formal part of `lem:tree-channel`. -/
 theorem uniform_channel (θ : Parameters) (n : ℕ) (f : List Bool → ℝ) :
     mean (uniformString n) (fun x => mean (channel θ x) f) =
       mean (lengthChannel θ n) (fun m => mean (uniformString m) f) := by
@@ -88,6 +84,7 @@ theorem uniform_channel (θ : Parameters) (n : ℕ) (f : List Bool → ℝ) :
           rw [mean_swap]
           simp only [lengthChannel, mean_bind, mean_mapped]
 
+/-- Formal part of `lem:tree-channel`. -/
 theorem uniform_along (path : List Parameters) (n : ℕ) (f : List Bool → ℝ) :
     mean (rootedPath path n) f =
       mean (lengthAlong path n) (fun m => mean (uniformString m) f) := by
@@ -130,7 +127,7 @@ theorem uniform_mean_sign_sq (n : ℕ) :
   induction n with
   | zero => simp [uniformString, mean_point, signStat]
   | succ n ih =>
-      rw [uniform_sign_step]
+      rw [uniform_sign_step n (fun t => t^2)]
       have he (x : List Bool) : ((1 + signStat x) ^ 2 + (-1 + signStat x) ^ 2) / 2 =
           signStat x ^ 2 + 1 := by ring
       rw [mean_congr _ he, mean_add, ih, mean_const _ (uniform_mass n)]
@@ -141,7 +138,7 @@ theorem uniform_mean_sign_fourth (n : ℕ) :
   induction n with
   | zero => simp [uniformString, mean_point, signStat]
   | succ n ih =>
-      rw [uniform_sign_step]
+      rw [uniform_sign_step n (fun t => t^4)]
       have he (x : List Bool) : ((1 + signStat x) ^ 4 + (-1 + signStat x) ^ 4) / 2 =
           signStat x ^ 4 + 6 * signStat x ^ 2 + 1 := by ring
       rw [mean_congr _ he]

@@ -1,4 +1,7 @@
-import IndelMoments.Channel
+module
+public import IndelMoments.Channel
+
+@[expose] public section
 
 namespace IndelMoments
 
@@ -6,6 +9,7 @@ noncomputable section
 
 open scoped BigOperators
 
+/-- Formal part of `thm:ancestor`. -/
 theorem recovered_parameters (p rho u : ℝ) (hp : p ≠ 0) (hr : rho ≠ 0) :
     recoveredInsertion (momentOne p rho) (momentTwo p rho u) = u ∧
     recoveredSurvival (momentOne p rho) (momentTwo p rho u) (lengthRatio p u) = p ∧
@@ -81,7 +85,7 @@ theorem feasible_recovery {a b r : ℝ} (h : FeasibleMoments a b r) :
   · unfold lengthRatio recoveredSurvival recoveredInsertion
     ring
 
-/-- Complete image characterization, including probability-one insertion (b=0). -/
+/-- Complete image characterization, including probability-one insertion (b=0). Formal part of `thm:ancestor`. -/
 theorem feasible_iff_exists {a b r : ℝ} :
     FeasibleMoments a b r ↔ ∃ p rho u : ℝ, Admissible p rho u ∧
       momentOne p rho = a ∧ momentTwo p rho u = b ∧ lengthRatio p u = r := by

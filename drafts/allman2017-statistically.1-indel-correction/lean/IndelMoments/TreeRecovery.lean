@@ -1,4 +1,8 @@
-import IndelMoments.TreeLaw
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeLaw
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -7,27 +11,21 @@ namespace IndelMoments.Tree
 noncomputable section
 
 -- BEGIN TREE RECOVERY DEFINITIONS
-def normalizedLengthCovariance (mi mj ll : ℝ) : ℝ :=
-  (ll - mi * mj) / (mi * mj)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def ancestralMeanFromMoments (mi mj ll ss qq : ℝ) : ℝ :=
-  (1 + normalizedLengthCovariance mi mj ll - 2 * qq / ss ^ 2)⁻¹
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def pathInterceptFromMoments (mi r ss ts : ℝ) : ℝ :=
-  ts / ss - mi * (1 + r)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def edgeSurvivalFromMoments (mv mi upper lower : ℝ) : ℝ :=
-  1 - (upper - lower) * mv / mi
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def edgeInsertionFromMoments (mw mv p : ℝ) : ℝ := mv / mw - p
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def substitutionProductFromMoments (mv ss survivalProduct : ℝ) : ℝ :=
-  ss / (mv * survivalProduct)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def substitutionSquareFromMoments (mi mj ss growthProduct survivalProduct : ℝ) : ℝ :=
-  ss ^ 2 / (mi * mj) * growthProduct / survivalProduct ^ 2
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def attenuationDistance (r : ℝ) : ℝ := -Real.log r
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 -- END TREE RECOVERY DEFINITIONS
 
 /-- The fork length covariance identifies the normalized ancestral variance. -/
@@ -86,7 +84,7 @@ theorem edge_insertion_inverse (mw p u : ℝ) (hm : mw ≠ 0) :
   field_simp [hm]
   <;> ring
 
-/-- The normalized variance strictly grows whenever offspring variance is positive. -/
+/-- The normalized variance strictly grows whenever offspring variance is positive. Formal part of `thm:tree-inverse`. -/
 theorem normalized_variance_increment (m v s w : ℝ) (hm : m ≠ 0) (hs : s ≠ 0) :
     (s ^ 2 * v + w * m) / (s * m) ^ 2 =
       v / m ^ 2 + w / (s ^ 2 * m) := by
@@ -124,13 +122,13 @@ theorem attenuation_distance_product {ι : Type*} (E : Finset ι) (rho : ι → 
   unfold attenuationDistance
   rw [Real.log_prod (fun e he => ne_of_gt (hr e he)), Finset.sum_neg_distrib]
 
-/-- Three branches recover each positive edge correlation, including root degree ≥3. -/
+/-- Three branches recover each positive edge correlation, including root degree ≥3. Formal part of `prop:tree-normalized`. -/
 theorem pendant_correlation_square (a b c : ℝ) (hb : b ≠ 0) (hc : c ≠ 0) :
     (a * b) * (a * c) / (b * c) = a ^ 2 := by
   field_simp [hb, hc]
   <;> ring
 
-/-- Four branch witnesses isolate any edge between internal vertices. -/
+/-- Four branch witnesses isolate any edge between internal vertices. Formal part of `prop:tree-normalized`. -/
 theorem internal_correlation_square (a b c d r : ℝ)
     (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
     (a * r * c) * (b * r * d) / ((a * b) * (c * d)) = r ^ 2 := by
@@ -142,7 +140,7 @@ theorem positive_correlation_square_injective (a b : ℝ)
   nlinarith [sq_nonneg (a - b)]
 
 /-- A binary root contributes the product of its two incident correlations to
-every path crossing the root; the separated edge labels do not occur here. -/
+every path crossing the root; the separated edge labels do not occur here. Formal part of `prop:tree-normalized`. -/
 theorem binary_root_product_gauge (a b a' b' left right : ℝ)
     (h : a * b = a' * b') : left * a * b * right = left * a' * b' * right := by
   calc

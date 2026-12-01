@@ -1,5 +1,9 @@
-import IndelMoments.TreeIndelQuotient
-import IndelMoments.TreeTopologyObserved
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeIndelQuotient
+public import IndelMoments.TreeTopologyObserved
+
+@[expose] public section
 
 /-!
 The lexicographic pair of actual recovered ancestral moments identifies the
@@ -16,52 +20,23 @@ noncomputable section
 open IndelMoments.TreeTopology
 
 -- BEGIN LEX TOPOLOGY DEFINITIONS
-def routeAncestorMean {t : Evolution} (first second : TipRoute t) (m : ℕ) : ℝ :=
-  ancestralMeanFromMoments
-    (routeMoment first second m lengthStat (fun _ => 1))
-    (routeMoment first second m (fun _ => 1) lengthStat)
-    (routeMoment first second m lengthStat lengthStat)
-    (routeMoment first second m signStat signStat)
-    (routeMoment first second m pairStat pairStat)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def routeLexLabel {t : Evolution} (first second : TipRoute t) (m : ℕ) : ℝ ×ₗ ℝ :=
-  toLex (routeRelativeVariance first second m, routeAncestorMean first second m)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def treeLexMatrix {α : Type*} [DecidableEq α] {t : Evolution}
-    (leaf : α → TipRoute t) (m : ℕ) (a b : α) : ℝ ×ₗ ℝ :=
-  if a = b then 0 else routeLexLabel (leaf a) (leaf b) m
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- The original LCA lies below the chosen component representative along a
+/- The original LCA lies below the chosen component representative along a
 pure-indel path. Its two descendants retain their original joint law. -/
-structure QuotientPairPlacement (t : Evolution) (first second : TipRoute t)
-    (representative : List Parameters) where
-  pureTail : List Parameters
-  tail_positive : PathPositive pureTail
-  tail_pure : PurePath pureTail
-  original : PairPlacement t first second (representative ++ pureTail)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- A structural presentation of the pure-substitution contraction. All
+/- A structural presentation of the pure-substitution contraction. All
 fields concern original paths/routes or valid edge parameters. In particular,
 strictly nested internal quotient clades are separated by at least one edge
 whose insertion/deletion action is nontrivial. -/
-structure LexTopologyPlacement {α : Type*} [Fintype α] [DecidableEq α]
-    (H : Hierarchy α) (t : Evolution) (leaf : α → TipRoute t) where
-  nodePath : Finset α → List Parameters
-  root_path : nodePath Finset.univ = []
-  node_positive : ∀ C ∈ H.clusters, PathPositive (nodePath C)
-  pairs : ∀ a b : α, a ≠ b →
-    QuotientPairPlacement t (leaf a) (leaf b) (nodePath (H.pairAncestor a b)) ⊕
-      QuotientPairPlacement t (leaf b) (leaf a) (nodePath (H.pairAncestor a b))
-  nested_paths : ∀ A ∈ H.clusters, ∀ B ∈ H.clusters,
-    2 ≤ A.card → A ⊆ B → A ≠ B →
-    ∃ extension : List Parameters,
-      nodePath A = nodePath B ++ extension ∧ PathPositive extension ∧
-      ∃ θ ∈ extension, ¬ PureIndel θ
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def placedLexHeight {α : Type*} [Fintype α] [DecidableEq α]
-    {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
-    (placement : LexTopologyPlacement H t leaf) (m : ℕ) (C : Finset α) : ℝ ×ₗ ℝ :=
-  nodeLabel (placement.nodePath C) m
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 -- END LEX TOPOLOGY DEFINITIONS
 
 theorem placed_ancestor_mean {t : Evolution} {first second : TipRoute t}
@@ -148,7 +123,7 @@ theorem observed_lex_is_cophenetic {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- The population algorithm reads only moments of one original generated
 tree. Its output is the complete pure-substitution quotient hierarchy; neither
-the latent hierarchy nor the certificate is supplied to the algorithm. -/
+the latent hierarchy nor the certificate is supplied to the algorithm. Formal part of `thm:tree-topology`. -/
 theorem recover_quotient_from_actual_tree {α : Type*} [Fintype α] [DecidableEq α]
     {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
     (placement : LexTopologyPlacement H t leaf) (ht : t.Valid) (m : ℕ) (hm : 0 < m) :
@@ -162,7 +137,7 @@ theorem nodeLabel_root (m : ℕ) : nodeLabel [] m = toLex (0, (m : ℝ)) := by
   simp
 
 /-- The least off-diagonal lexicographic label gives both the zero root
-variance and its unknown fixed length, including the case m = 1. -/
+variance and its unknown fixed length, including the case m = 1. Formal part of `thm:tree-topology`. -/
 theorem quotient_root_label_is_min {α : Type*} [Fintype α] [DecidableEq α]
     {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
     (placement : LexTopologyPlacement H t leaf) (ht : t.Valid) (m : ℕ) (hm : 0 < m)

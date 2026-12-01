@@ -1,4 +1,7 @@
-import IndelMoments.Recovery
+module
+public import IndelMoments.Recovery
+
+@[expose] public section
 
 namespace IndelMoments
 
@@ -7,7 +10,7 @@ noncomputable section
 open scoped BigOperators
 
 /-- Integrating both independent leaf channels leaves exactly shared originals.
-Inserted letters are independent between leaves even at the same ancestral site. -/
+Inserted letters are independent between leaves even at the same ancestral site. Formal part of `lem:bridge`. -/
 theorem two_leaf_window_moment {I J : Type*} [Fintype I] [Fintype J]
     [DecidableEq I] [DecidableEq J] (rho₁ rho₂ : ℝ) (W₁ W₂ : Window I J) :
     twoLeafLetterAverage rho₁ rho₂ (fun x e₁ z₁ e₂ z₂ =>
@@ -30,6 +33,7 @@ theorem two_leaf_window_moment {I J : Type*} [Fintype I] [Fintype J]
     by_cases hz₁ : W₁.inserted = ∅ <;> by_cases hz₂ : W₂.inserted = ∅ <;>
     simp [ho, hz₁, hz₂, mul_pow]
 
+set_option maxHeartbeats 2000000 in
 theorem two_leaf_conditional_cross_moment {A B I J : Type*}
     [Fintype A] [Fintype B] [Fintype I] [Fintype J]
     [DecidableEq I] [DecidableEq J]
@@ -57,8 +61,8 @@ theorem two_leaf_conditional_cross_moment {A B I J : Type*}
     intros
     ring
   simp_rw [heq, average_const_mul]
-  exact congrArg (fun q => (v i * w j) * q)
-    (two_leaf_window_moment rho₁ rho₂ (a i) (b j))
+  simpa only [twoLeafLetterAverage,average_const_mul,average_mul_const] using
+    congrArg (fun q => (v i * w j) * q) (two_leaf_window_moment rho₁ rho₂ (a i) (b j))
 
 theorem two_leaf_conditional_one {m : ℕ} (rho₁ rho₂ : ℝ)
     (d₁ b₁ d₂ b₂ : Fin m → Bool) :
@@ -71,7 +75,16 @@ theorem two_leaf_conditional_one {m : ℕ} (rho₁ rho₂ : ℝ)
   rw [two_leaf_conditional_cross_moment]
   simp [Fintype.sum_prod_type, Fintype.sum_bool, slotWindow,
     slotActive, Finset.mul_sum, mul_comm, mul_left_comm, mul_assoc]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro j hj ne
+    simp [ne]
+  · simp
 
+/-- Formal part of `thm:leafmoments`. -/
 theorem two_leaf_exact_one (m : ℕ) (p₁ rho₁ u₁ p₂ rho₂ u₂ : ℝ) :
     leafOneMoment m p₁ rho₁ u₁ p₂ rho₂ u₂ =
       (m : ℝ) * leafAmplitude p₁ rho₁ p₂ rho₂ := by
@@ -177,17 +190,22 @@ theorem two_leaf_conditional_two {m : ℕ} (rho₁ rho₂ : ℝ)
       · have hij : i < j := by have h := ha.1; simp [slotPosition] at h; omega
         have hcard : ({i, j} : Finset (Fin m)).card = 2 :=
           Finset.card_pair (ne_of_lt hij)
-        simp only [pairWindow, slotWindow, if_true, Finset.singleton_union,
-          Finset.union_empty, Finset.empty_union, and_true, true_and, hcard]
+        have original : (pairWindow (i,true) (j,true)).original={i,j} := by
+          simp [pairWindow,slotWindow]
+        have inserted : (pairWindow (i,true) (j,true)).inserted=∅ := by
+          simp [pairWindow,slotWindow]
+        rw [original,inserted]
+        simp only [and_true,true_and,hcard]
         simp only [mul_assoc, ← Finset.mul_sum]
         rw [two_leaf_pair_row (rho₁ * rho₂) d₂ b₂ i j hij]
+        simp only [ite_true]
       · simp [adjacentWeight, ha]
   simp_rw [hrow]
   simp [Fintype.sum_prod_type, Fintype.sum_bool, pairWindow, slotWindow,
     Finset.mul_sum, mul_comm, mul_left_comm, mul_assoc]
 
 /-- Arbitrarily separated originals become consecutive precisely when every
-intervening active slot is absent. -/
+intervening active slot is absent. Formal part of `lem:gap`. -/
 theorem adjacent_originals_gap_iff {m : ℕ} (d b : Fin m → Bool)
     (i j : Fin m) (hij : i < j) :
     Adjacent d b (i, true) (j, true) ↔
@@ -239,10 +257,8 @@ theorem adjacent_weight_product {m : ℕ} (d b : Fin m → Bool)
   classical
   rw [adjacentWeight, adjacent_originals_gap_iff d b i j hij,
     no_bits_product, no_bits_product]
-  cases hi : d i <;> cases hj : d j <;>
-    by_cases hd : ∀ k ∈ Finset.Ioo i j, d k = false <;>
-    by_cases hb : ∀ k ∈ Finset.Ioc i j, b k = false <;>
-    simp [hi, hj, hd, hb]
+  simp only [Finset.mem_Ioo,Finset.mem_Ioc,and_imp]
+  split_ifs <;> simp_all
 
 /-- A mixed presence/absence cylinder is evaluated directly from its finite
 product law. Disjointness is the only independence-side condition. -/
@@ -253,14 +269,16 @@ theorem average_mixed_indicators {I : Type*} [Fintype I] [DecidableEq I]
         (∏ i ∈ T, if x i then (0 : ℝ) else 1)) =
       (∏ i ∈ S, p i) * ∏ i ∈ T, (1 - p i) := by
   classical
-  have hf : ∀ x,
+  have hf : ∀ x : I → Bool,
       (∏ i ∈ S, if x i then (1 : ℝ) else 0) *
         (∏ i ∈ T, if x i then (0 : ℝ) else 1) =
       ∏ i, (if i ∈ S then (if x i then (1 : ℝ) else 0) else 1) *
         (if i ∈ T then (if x i then (0 : ℝ) else 1) else 1) := by
     intro x
     rw [Finset.prod_mul_distrib, Finset.prod_ite_mem_eq, Finset.prod_ite_mem_eq]
-  rw [average_congr p hf, average_product]
+  rw [average_congr p hf, average_product p (fun i v =>
+    (if i∈S then (if v then (1:ℝ) else 0) else 1)*
+    (if i∈T then (if v then (0:ℝ) else 1) else 1))]
   have he : ∀ i, (∑ v : Bool, bernoulli (p i) v *
       ((if i ∈ S then (if v then (1 : ℝ) else 0) else 1) *
         (if i ∈ T then (if v then (0 : ℝ) else 1) else 1))) =
@@ -274,6 +292,7 @@ theorem average_mixed_indicators {I : Type*} [Fintype I] [DecidableEq I]
   simp_rw [he]
   rw [Finset.prod_mul_distrib, Finset.prod_ite_mem_eq, Finset.prod_ite_mem_eq]
 
+/-- Formal part of `lem:gap`. -/
 theorem history_adjacent_gap {m : ℕ} (p u : ℝ)
     (i j : Fin m) (hij : i < j) :
     historyAverage p u (fun d b => adjacentWeight d b (i, true) (j, true)) =
@@ -287,8 +306,10 @@ theorem history_adjacent_gap {m : ℕ} (p u : ℝ)
     · exact (lt_irrefl _ hk.1).elim
     · exact (lt_irrefl _ hk.2).elim
   unfold historyAverage
-  simp_rw [adjacent_weight_product _ _ i j hij, average_const_mul,
-    average_selected_product, average_mul_const]
+  simp_rw [adjacent_weight_product _ _ i j hij,average_const_mul]
+  rw [average_selected_product (fun _ : Fin m => u) (Finset.Ioc i j)
+    (fun _ v => if v then (0:ℝ) else 1)]
+  simp_rw [average_mul_const]
   have hd := average_mixed_indicators (fun _ : Fin m => p) {i, j}
     (Finset.Ioo i j) hdis
   have hd' : average (fun _ : Fin m => p) (fun d =>
@@ -346,7 +367,7 @@ theorem two_leaf_history_pair {m : ℕ} (p₁ u₁ p₂ u₂ : ℝ) (i j : Fin m
     simp [twoLeafHistoryAverage, historyAverage, average_const, hij]
 
 /-- Exact finite two-leaf law for the actual overlapping two-mer contrasts.
-The shared ancestor is integrated out and is never observed. -/
+The shared ancestor is integrated out and is never observed. Formal part of `thm:leafmoments`. -/
 theorem two_leaf_exact_two (m : ℕ) (p₁ rho₁ u₁ p₂ rho₂ u₂ : ℝ) :
     leafTwoMoment m p₁ rho₁ u₁ p₂ rho₂ u₂ =
       leafAmplitude p₁ rho₁ p₂ rho₂ ^ 2 * leafNoInsertion u₁ u₂ *
@@ -364,7 +385,8 @@ theorem two_leaf_exact_two (m : ℕ) (p₁ rho₁ u₁ p₂ rho₂ u₂ : ℝ) :
           adjacentWeight d₁ b₁ (i, true) (j, true) *
             adjacentWeight d₂ b₂ (i, true) (j, true)) := by
     unfold twoLeafHistoryAverage historyAverage
-    simp_rw [average_const_mul, average_sum]
+    simp_rw [average_const_mul,average_mul_const,average_sum]
+    simp_rw [average_const_mul,average_mul_const]
   rw [hlinear]
   simp_rw [two_leaf_history_pair]
   unfold gapPolynomial

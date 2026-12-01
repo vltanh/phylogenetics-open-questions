@@ -1,4 +1,7 @@
-import IndelMoments.Fourier
+module
+public import IndelMoments.Fourier
+
+@[expose] public section
 
 namespace IndelMoments
 
@@ -11,15 +14,17 @@ theorem average_selected_product {I : Type*} [Fintype I] [DecidableEq I]
     average p (fun x => ∏ i ∈ S, f i (x i)) =
       ∏ i ∈ S, ∑ v : Bool, bernoulli (p i) v * f i v := by
   classical
-  have heq : ∀ x, (∏ i ∈ S, f i (x i)) =
+  have heq : ∀ x : I → Bool, (∏ i ∈ S, f i (x i)) =
       ∏ i, if i ∈ S then f i (x i) else 1 := by
     intro x
     exact (Finset.prod_ite_mem_eq S (fun i => f i (x i))).symm
-  rw [average_congr p heq, average_product]
+  rw [average_congr p heq, average_product p (fun i b => if i ∈ S then f i b else 1)]
   rw [← Finset.prod_ite_mem_eq S]
   apply Finset.prod_congr rfl
   intro i _
-  by_cases hi : i ∈ S <;> simp [hi, bernoulli_mass]
+  by_cases hi : i ∈ S
+  · simp only [hi,ite_true]
+  · simpa only [hi,ite_false,mul_one] using bernoulli_mass (p i)
 
 theorem average_indicator {I : Type*} [Fintype I] [DecidableEq I]
     (p : I → ℝ) (i : I) :
@@ -67,7 +72,6 @@ theorem pair_window_signal {m : ℕ} (s t : Slot m) (x e z : Fin m → Bool)
   · simp [pairWindow, slotWindow, windowSignal, character, slotBit, sign_beq]
     ring
   · simp [pairWindow, slotWindow, windowSignal, character, slotBit, sign_beq]
-    ring
   · have hij : i ≠ j := by intro h; subst j; simp [slotPosition] at hst
     simp [pairWindow, slotWindow, windowSignal, character, slotBit, hij, sign_beq] <;> ring
 
@@ -119,6 +123,7 @@ theorem adjacent_originals_iff {n : ℕ} (d b : Fin (n + 1) → Bool) (i : Fin n
     · have hj : j = i.succ := by
         apply Fin.ext
         simp [slotPosition] at hv₁ hv₂
+        simp only [Fin.val_succ]
         omega
       simpa [hj, slotActive] using hb
     · simp [slotPosition] at hv₁ hv₂ <;> omega
@@ -162,6 +167,8 @@ theorem conditional_one_moment {m : ℕ} (rho : ℝ) (d b : Fin m → Bool) :
   rw [conditional_cross_moment]
   simp [Fintype.sum_prod_type, Fintype.sum_bool, slotWindow,
     slotActive, Finset.mul_sum, mul_comm]
+  rw [Finset.sum_ite]
+  simp [mul_comm]
 
 theorem conditional_two_moment {n : ℕ} (rho : ℝ)
     (d b : Fin (n + 1) → Bool) :
@@ -187,7 +194,7 @@ theorem conditional_two_moment {n : ℕ} (rho : ℝ)
     · have he := pair_homology_iff i st.1 st.2 ha.1
       by_cases hm : st = ((i.castSucc, true), (i.succ, true))
       · subst st
-        simp [adjacentWeight, ha, originalPairs_card, originalPairs, pairWindow, slotWindow]
+        simp [adjacentWeight, ha, originalPairs_card, originalPairs, pairWindow, slotWindow,castSucc_ne_succ]
       · have hne : ¬(st.1 = (i.castSucc, true) ∧ st.2 = (i.succ, true)) := by
           rintro ⟨hs, ht⟩
           exact hm (Prod.ext hs ht)
@@ -219,6 +226,7 @@ theorem exact_two_moment (n : ℕ) (p rho u : ℝ) :
   simp_rw [average_indicator_pair (fun _ => p) _ _ (castSucc_ne_succ _)]
   simp [momentTwo] <;> ring
 
+/-- Formal part of `thm:leafmoments`. -/
 theorem exact_length_moment (m : ℕ) (p u : ℝ) :
     fullLengthMoment m p u = (m : ℝ) * lengthRatio p u := by
   unfold fullLengthMoment historyAverage outputLength

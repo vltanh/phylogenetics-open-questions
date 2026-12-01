@@ -1,5 +1,8 @@
-import IndelMoments.TwoLeaf
-import IndelMoments.LengthVariance
+module
+public import IndelMoments.TwoLeaf
+public import IndelMoments.LengthVariance
+
+@[expose] public section
 
 namespace IndelMoments
 
@@ -9,7 +12,7 @@ noncomputable section
 identify every branch survival, insertion probability, and mutation correlation.
 Only actual leaf one/two-mer cross moments and leaf length means/variances occur
 in the hypotheses. The ancestral length is prescribed, but its sequence is not.
-The no-insertion probabilities and mutation correlations must be positive. -/
+The no-insertion probabilities and mutation correlations must be positive. Formal part of `thm:star`. -/
 theorem three_leaf_star_identifiable (n : ℕ)
     (p rho u q sigma v : Fin 3 → ℝ)
     (hp : ∀ i, 0 < p i ∧ p i ≤ 1)
@@ -85,9 +88,15 @@ theorem three_leaf_star_identifiable (n : ℕ)
       (hh 0 1 (by decide)) (hh 0 2 (by decide)) (hh 1 2 (by decide))
     intro i
     fin_cases i
-    · have he := ht.1; linarith
-    · have he := ht.2.1; linarith
-    · have he := ht.2.2; linarith
+    · change u 0=v 0
+      have he := ht.1
+      linarith
+    · change u 1=v 1
+      have he := ht.2.1
+      linarith
+    · change u 2=v 2
+      have he := ht.2.2
+      linarith
   have hpall : ∀ i : Fin 3, p i = q i := by
     intro i
     have hi := hs i

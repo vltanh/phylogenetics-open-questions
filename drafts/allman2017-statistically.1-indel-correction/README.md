@@ -9,8 +9,8 @@ The question comes from [Allman, Rhodes and Sullivant (2017)](https://doi.org/10
 Read the [paper](docs/paper.pdf), [source](docs/paper.tex),
 [tree theorem](docs/tree-section.tex), and [verification record](docs/VERIFICATION.md).
 The package contains an exact rational reconstruction program, literal-string
-checks, source-reviewed Lean drafts, and **178 independent Palomar targets**.
-**Lean compilation, kernel audits, Comparator and NanoDa have not run.**
+checks, compiled Lean proofs, and **178 independent Palomar targets**.
+**All 178 targets pass the pinned build, complete 1233-declaration standard-axiom audit and actual con-ron/NanoDa/Lean checks.** [Current audit](docs/AUDIT.md).
 
 ## Main result and model
 
@@ -112,8 +112,7 @@ routes and pure tails to quotient clades. Moment identities and strict labels
 are proved, not certificate assumptions. Automatic certificate construction,
 global edge-witness selection, the classical additive-tree uniqueness theorem
 and Python refinement are outside the formal sources. The paper and target map
-record that boundary. Source review does not establish Lean elaboration or kernel
-verification.
+record that boundary. All original formal targets are now compiled and kernel-checked; this modular boundary is retained.
 
 The exact suite passes:
 
@@ -189,13 +188,13 @@ the paper, pinned proof project, independent Mathlib-only Challenge, Solution,
 Comparator configuration, official-v0.4 metadata and checksums. After extraction
 the project path is `allman2017-statistically.1-indel-correction/lean`.
 The **178 targets** and **142 copied definition commands** are source-audited.
-These later validation commands have **not** run:
+Reproduce the completed machine verification:
 
 ```sh
 cd lean
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/IndelMoments/comparator.json
+lake env lake comparator --config=../checks/integration-evidence/comparator-both.json
 ```
 
 No Palomar submission or acceptance is claimed. The-Anh Vu-Le directed the

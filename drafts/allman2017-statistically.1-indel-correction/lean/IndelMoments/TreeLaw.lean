@@ -1,32 +1,29 @@
-import IndelMoments.Channel
+module
+public import IndelMoments.Defs
+public import IndelMoments.Channel
+
+@[expose] public section
 
 namespace IndelMoments.Tree
 
 noncomputable section
 
-/-- A finite law represented without combining repeated outcomes. -/
-abbrev Law (α : Type*) := List (ℝ × α)
+/- A finite law represented without combining repeated outcomes. -/
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def mean {α : Type*} : Law α → (α → ℝ) → ℝ
-  | [], _ => 0
-  | a :: rest, f => a.1 * f a.2 + mean rest f
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def point {α : Type*} (x : α) : Law α := [(1, x)]
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def scale {α : Type*} (w : ℝ) (μ : Law α) : Law α :=
-  μ.map fun a => (w * a.1, a.2)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def bind {α β : Type*} : Law α → (α → Law β) → Law β
-  | [], _ => []
-  | a :: rest, f => scale a.1 (f a.2) ++ bind rest f
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def mapped {α β : Type*} (μ : Law α) (f : α → β) : Law β :=
-  bind μ fun x => point (f x)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def bernoulliLaw (p : ℝ) : Law Bool := [(p, true), (1 - p, false)]
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def Valid {α : Type*} (μ : Law α) : Prop :=
-  mean μ (fun _ => 1) = 1 ∧ ∀ a ∈ μ, 0 ≤ a.1
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem mean_congr {α : Type*} (μ : Law α) {f g : α → ℝ}
     (h : ∀ x, f x = g x) : mean μ f = mean μ g := by
@@ -77,7 +74,10 @@ theorem mean_scale {α : Type*} (w : ℝ) (μ : Law α) (f : α → ℝ) :
     mean (scale w μ) f = w * mean μ f := by
   induction μ with
   | nil => simp [scale, mean]
-  | cons a rest ih => simp [scale, mean, ih, mul_add, mul_assoc]
+  | cons a rest ih =>
+      change (w*a.1)*f a.2+mean (scale w rest) f=w*(a.1*f a.2+mean rest f)
+      rw [ih]
+      ring
 
 theorem mean_bind {α β : Type*} (μ : Law α) (f : α → Law β) (g : β → ℝ) :
     mean (bind μ f) g = mean μ (fun x => mean (f x) g) := by
@@ -111,7 +111,7 @@ theorem bernoulli_valid (p : ℝ) (hp : 0 ≤ p) (hp₁ : p ≤ 1) :
   constructor
   · simp [bernoulliLaw, mean] <;> ring
   · intro a ha
-    simp only [bernoulliLaw, List.mem_cons, List.mem_singleton] at ha
+    simp only [bernoulliLaw, List.mem_cons, List.not_mem_nil,or_false] at ha
     rcases ha with rfl | rfl
     · exact hp
     · exact sub_nonneg.mpr hp₁
@@ -143,54 +143,32 @@ theorem mean_swap {α β : Type*} (μ : Law α) (ν : Law β) (f : α → β →
     mean μ (fun x => mean ν (f x)) = mean ν (fun y => mean μ (fun x => f x y)) := by
   induction μ with
   | nil =>
-      induction ν with
-      | nil => rfl
-      | cons a rest ih => simp [mean, ih]
+      simpa only [mean] using (mean_zero ν).symm
   | cons a rest ih =>
       simp only [mean, mean_add, mean_const_mul, ih]
 
-structure Parameters where
-  survival : ℝ
-  correlation : ℝ
-  insertion : ℝ
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def Parameters.Valid (θ : Parameters) : Prop :=
-  0 ≤ θ.survival ∧ θ.survival ≤ 1 ∧
-    0 ≤ θ.correlation ∧ θ.correlation ≤ 1 ∧
-    0 ≤ θ.insertion ∧ θ.insertion ≤ 1
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def growth (θ : Parameters) : ℝ := θ.survival + θ.insertion
-def attenuation (θ : Parameters) : ℝ := θ.survival * θ.correlation
-def offspringVariance (θ : Parameters) : ℝ :=
-  θ.survival * (1 - θ.survival) + θ.insertion * (1 - θ.insertion)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- Literal emitted chunk: an insertion precedes an independently retained original. -/
-def siteLaw (θ : Parameters) (x : Bool) : Law (List Bool) :=
-  bind (bernoulliLaw θ.survival) fun d =>
-    bind (bernoulliLaw θ.insertion) fun b =>
-      bind (bernoulliLaw ((1 + θ.correlation) / 2)) fun e =>
-        mapped (bernoulliLaw (1 / 2)) fun z =>
-          (if b then [z] else []) ++ (if d then [x == e] else [])
+/- Literal emitted chunk: an insertion precedes an independently retained original. -/
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- The actual finite sequence channel, concatenating independent site outputs. -/
-def channel (θ : Parameters) : List Bool → Law (List Bool)
-  | [] => point []
-  | x :: xs => bind (siteLaw θ x) fun a =>
-      mapped (channel θ xs) fun b => a ++ b
+/- The actual finite sequence channel, concatenating independent site outputs. -/
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def uniformString : ℕ → Law (List Bool)
-  | 0 => point []
-  | n + 1 => bind (bernoulliLaw (1 / 2)) fun x =>
-      mapped (uniformString n) fun xs => x :: xs
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def along : List Parameters → List Bool → Law (List Bool)
-  | [], x => point x
-  | θ :: rest, x => bind (channel θ x) (along rest)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def lengthStat (x : List Bool) : ℝ := x.length
-def signStat (x : List Bool) : ℝ := (x.map IndelMoments.sign).sum
-def pairStat (x : List Bool) : ℝ := (signStat x ^ 2 - lengthStat x) / 2
-def mixedStat (x : List Bool) : ℝ := lengthStat x * signStat x
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem site_valid (θ : Parameters) (hθ : θ.Valid) (x : Bool) : Valid (siteLaw θ x) := by
   rcases hθ with ⟨hp, hp₁, hr, hr₁, hu, hu₁⟩

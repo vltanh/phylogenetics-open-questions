@@ -144,7 +144,7 @@ def main():
                   rejected_observation_triples=infeasible,
                   symmetric_DNA_projection_cases=dna_projection,
                   arithmetic='fractions.Fraction; all comparisons exact',
-                  lean_compiled=False,
+                  lean_verification_record="checks/build-repair-verification.json",
                   result='PASS')
     print(json.dumps(report, indent=2))
     Path(__file__).with_name('results.json').write_text(json.dumps(report, indent=2)+'\n')

@@ -1,4 +1,8 @@
-import IndelMoments.TreeLaw
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeLaw
+
+@[expose] public section
 
 namespace IndelMoments.Tree
 
@@ -49,6 +53,7 @@ theorem site_mean_pair (θ : Parameters) (x : Bool) :
   cases x <;>
     simp [siteLaw, mean_bind, mean_mapped, mean_bernoulli,
       pairStat, signStat, lengthStat, IndelMoments.sign] <;> ring
+  all_goals exact Or.inr (Or.inr True.intro)
 
 theorem site_mean_mixed (θ : Parameters) (x : Bool) :
     mean (siteLaw θ x) mixedStat =
@@ -72,7 +77,7 @@ theorem channel_mass (θ : Parameters) (x : List Bool) :
       simp only [channel, mean_bind, mean_mapped, ih]
       exact site_mass θ x
 
-/-- The first-moment regressions are obtained from the literal sequence channel. -/
+/-- The first-moment regressions are obtained from the literal sequence channel. Formal part of `lem:tree-channel`. -/
 theorem channel_mean_length (θ : Parameters) (x : List Bool) :
     mean (channel θ x) lengthStat = growth θ * lengthStat x := by
   induction x with
@@ -83,6 +88,7 @@ theorem channel_mean_length (θ : Parameters) (x : List Bool) :
         mean_const _ (site_mass θ x), site_mean_length]
       simp [lengthStat] <;> ring
 
+/-- Formal part of `lem:tree-channel`. -/
 theorem channel_mean_sign (θ : Parameters) (x : List Bool) :
     mean (channel θ x) signStat = attenuation θ * signStat x := by
   induction x with
@@ -94,7 +100,7 @@ theorem channel_mean_sign (θ : Parameters) (x : List Bool) :
       simp [signStat] <;> ring
 
 /-- The nonlocal pair contrast is a polynomial in observed one-mer counts and
-length. It has a closed regression even though adjacent two-mer contrasts do not. -/
+length. It has a closed regression even though adjacent two-mer contrasts do not. Formal part of `lem:tree-channel`. -/
 theorem channel_mean_pair (θ : Parameters) (x : List Bool) :
     mean (channel θ x) pairStat = attenuation θ ^ 2 * pairStat x := by
   induction x with
@@ -108,7 +114,7 @@ theorem channel_mean_pair (θ : Parameters) (x : List Bool) :
       ring
 
 /-- This mixed moment separates survival from insertion after arbitrary path
-composition. No conditional moment formula is postulated. -/
+composition. No conditional moment formula is postulated. Formal part of `lem:tree-channel`. -/
 theorem channel_mean_mixed (θ : Parameters) (x : List Bool) :
     mean (channel θ x) mixedStat = attenuation θ *
       (growth θ * mixedStat x + (1 - θ.survival) * signStat x) := by
@@ -122,6 +128,7 @@ theorem channel_mean_mixed (θ : Parameters) (x : List Bool) :
         site_mean_length, site_mean_sign]
       simp [mixedStat, lengthStat, signStat, growth] <;> ring
 
+/-- Formal part of `lem:tree-channel`. -/
 theorem channel_mean_length_sq (θ : Parameters) (x : List Bool) :
     mean (channel θ x) (fun y => lengthStat y ^ 2) =
       growth θ ^ 2 * lengthStat x ^ 2 + offspringVariance θ * lengthStat x := by
@@ -138,17 +145,11 @@ theorem channel_mean_length_sq (θ : Parameters) (x : List Bool) :
         site_mean_length_sq, site_mean_length]
       simp [lengthStat] <;> ring
 
-def pathGrowth : List Parameters → ℝ
-  | [] => 1
-  | θ :: rest => growth θ * pathGrowth rest
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def pathAttenuation : List Parameters → ℝ
-  | [] => 1
-  | θ :: rest => attenuation θ * pathAttenuation rest
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def pathIntercept : List Parameters → ℝ
-  | [] => 0
-  | θ :: rest => pathGrowth rest * (1 - θ.survival) + pathIntercept rest
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem pathGrowth_append (first second : List Parameters) :
     pathGrowth (first ++ second) = pathGrowth first * pathGrowth second := by

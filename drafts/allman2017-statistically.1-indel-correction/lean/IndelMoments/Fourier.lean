@@ -1,4 +1,7 @@
-import IndelMoments.Defs
+module
+public import IndelMoments.Defs
+
+@[expose] public section
 
 namespace IndelMoments
 
@@ -10,7 +13,7 @@ theorem sign_sq (b : Bool) : sign b ^ 2 = 1 := by
   cases b <;> norm_num [sign]
 
 theorem bernoulli_mass (p : ℝ) : (∑ b : Bool, bernoulli p b) = 1 := by
-  simp [bernoulli, Fintype.sum_bool]; ring
+  simp [bernoulli]
 
 theorem bernoulli_sign (p : ℝ) :
     (∑ b : Bool, bernoulli p b * sign b) = 2 * p - 1 := by
@@ -50,7 +53,7 @@ theorem average_product {I : Type*} [Fintype I] [DecidableEq I]
   classical
   unfold average productWeight
   simp_rw [← Finset.prod_mul_distrib]
-  simpa using (Finset.sum_prod_piFinset (Finset.univ : Finset Bool)
+  simpa only [Fintype.piFinset_univ] using (Finset.sum_prod_piFinset (Finset.univ : Finset Bool)
     (fun i b => bernoulli (p i) b * f i b))
 
 theorem average_const {I : Type*} [Fintype I] [DecidableEq I]
@@ -66,13 +69,13 @@ theorem average_character {I : Type*} [Fintype I] [DecidableEq I]
   have heq : ∀ x, character S x = ∏ i, if i ∈ S then sign (x i) else 1 := by
     intro x
     simpa only [character] using (Finset.prod_ite_mem_eq S (fun i => sign (x i))).symm
-  rw [average_congr p heq, average_product]
+  rw [average_congr p heq, average_product p (fun i b => if i ∈ S then sign b else 1)]
   simp only [← Finset.prod_ite_mem_eq S (fun i => 2 * p i - 1)]
   apply Finset.prod_congr rfl
   intro i _
   by_cases hi : i ∈ S
-  · simp [hi, bernoulli_sign]
-  · simp [hi, bernoulli_mass]
+  · simpa only [hi,ite_true] using bernoulli_sign (p i)
+  · simpa only [hi,ite_false,mul_one] using bernoulli_mass (p i)
 
 theorem uniform_character {I : Type*} [Fintype I] [DecidableEq I]
     (S : Finset I) :
@@ -95,7 +98,8 @@ theorem walsh_orthogonality {I : Type*} [Fintype I] [DecidableEq I]
     intro x
     rw [Finset.prod_mul_distrib, Finset.prod_ite_mem_eq, Finset.prod_ite_mem_eq]
     rfl
-  rw [average_congr _ hfactor, average_product]
+  rw [average_congr _ hfactor, average_product (fun _ : I => (1 : ℝ)/2)
+    (fun i b => (if i ∈ S then sign b else 1)*(if i ∈ T then sign b else 1))]
   have hone : ∀ i, (∑ b : Bool, bernoulli (1 / 2) b *
       ((if i ∈ S then sign b else 1) * (if i ∈ T then sign b else 1))) =
       if (i ∈ S ↔ i ∈ T) then (1 : ℝ) else 0 := by
@@ -155,7 +159,8 @@ theorem conditional_cross_moment {A B I J : Type*}
   have h : ∀ x e z, character (a i) x * (weight j * windowSignal (b j) x e z) =
       weight j * (character (a i) x * windowSignal (b j) x e z) := by intros; ring
   simp_rw [h, average_const_mul]
-  exact congrArg (fun v => weight j * v) (window_cross_moment rho (a i) (b j))
+  simpa only [letterAverage,average_const_mul] using
+    congrArg (fun v => weight j * v) (window_cross_moment rho (a i) (b j))
 
 /-- The signal can be evaluated from a k-mer count vector alone. -/
 theorem count_contrast_eq {A : Type*} [Fintype A] {k : ℕ}

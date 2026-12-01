@@ -1,6 +1,10 @@
-import Mathlib
+module
+public import Mathlib
 
 -- BEGIN SHARED DEFINITIONS Defs
+-- BEGIN ORIGINAL SHARED DEFINITIONS Defs
+@[expose] public section
+
 /-!
 Finite, explicit probability laws and observable count contrasts.
 No probability or moment identity is an assumption in these definitions.
@@ -204,9 +208,9 @@ def lengthVarianceRatio (p u : ℝ) : ℝ := p * (1 - p) + u * (1 - u)
 end
 
 end IndelMoments
--- END SHARED DEFINITIONS Defs
+-- END ORIGINAL SHARED DEFINITIONS Defs
 
--- BEGIN SHARED DEFINITIONS TreeLaw
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeLaw
 namespace IndelMoments.Tree
 
 noncomputable section
@@ -283,9 +287,9 @@ def mixedStat (x : List Bool) : ℝ := lengthStat x * signStat x
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeLaw
+-- END ORIGINAL SHARED DEFINITIONS TreeLaw
 
--- BEGIN SHARED DEFINITIONS TreeChannel
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeChannel
 namespace IndelMoments.Tree
 
 noncomputable section
@@ -305,9 +309,9 @@ def pathIntercept : List Parameters → ℝ
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeChannel
+-- END ORIGINAL SHARED DEFINITIONS TreeChannel
 
--- BEGIN SHARED DEFINITIONS TreeUniform
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeUniform
 namespace IndelMoments.Tree
 
 noncomputable section
@@ -332,9 +336,9 @@ def rootedPath (path : List Parameters) (m : ℕ) : Law (List Bool) :=
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeUniform
+-- END ORIGINAL SHARED DEFINITIONS TreeUniform
 
--- BEGIN SHARED DEFINITIONS TreeMarginal
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeMarginal
 namespace IndelMoments.Tree
 
 noncomputable section
@@ -348,6 +352,9 @@ def Observation : Evolution → Type
   | .tip => List Bool
   | .edge _ t => Observation t
   | .fork t u => Observation t × Observation u
+
+-- Dependent output types must reduce during current implicit-transparency matching.
+attribute [reducible] Observation
 
 def Evolution.Valid : Evolution → Prop
   | .tip => True
@@ -412,9 +419,9 @@ def forkLaw (trunk left right : List Parameters) (x : List Bool) :
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeMarginal
+-- END ORIGINAL SHARED DEFINITIONS TreeMarginal
 
--- BEGIN SHARED DEFINITIONS TreeFork
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeFork
 namespace IndelMoments.Tree
 
 noncomputable section
@@ -436,9 +443,9 @@ def forkMoment (trunk left right : List Parameters) (m : ℕ)
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeFork
+-- END ORIGINAL SHARED DEFINITIONS TreeFork
 
--- BEGIN SHARED DEFINITIONS TreeRecovery
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeRecovery
 open scoped BigOperators
 
 namespace IndelMoments.Tree
@@ -470,9 +477,9 @@ def attenuationDistance (r : ℝ) : ℝ := -Real.log r
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeRecovery
+-- END ORIGINAL SHARED DEFINITIONS TreeRecovery
 
--- BEGIN SHARED DEFINITIONS TreeTopology
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeTopology
 namespace IndelMoments.TreeTopology
 
 noncomputable section
@@ -519,9 +526,9 @@ def recoverHierarchy (R : α → α → β) : Finset (Finset α) :=
 end
 
 end IndelMoments.TreeTopology
--- END SHARED DEFINITIONS TreeTopology
+-- END ORIGINAL SHARED DEFINITIONS TreeTopology
 
--- BEGIN SHARED DEFINITIONS TreeObservedRecovery
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeObservedRecovery
 namespace IndelMoments.Tree
 
 noncomputable section
@@ -581,9 +588,9 @@ def observedTreeMoment (context : TreeContext) {t u : Evolution}
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeObservedRecovery
+-- END ORIGINAL SHARED DEFINITIONS TreeObservedRecovery
 
--- BEGIN SHARED DEFINITIONS TreeTopologyObserved
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeTopologyObserved
 namespace IndelMoments.Tree
 
 noncomputable section
@@ -648,12 +655,14 @@ def placedHeight {α : Type*} [Fintype α] [DecidableEq α]
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeTopologyObserved
+-- END ORIGINAL SHARED DEFINITIONS TreeTopologyObserved
 
--- BEGIN SHARED DEFINITIONS TreeIndelQuotient
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeIndelQuotient
 namespace IndelMoments.Tree
 
 noncomputable section
+
+attribute [local instance] Classical.propDecidable
 
 def PureIndel (θ : Parameters) : Prop := θ.survival = 1 ∧ θ.insertion = 0
 
@@ -674,9 +683,9 @@ def quotientPureCorrelation (trunk left right : List Parameters) (m : ℕ) : ℝ
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeIndelQuotient
+-- END ORIGINAL SHARED DEFINITIONS TreeIndelQuotient
 
--- BEGIN SHARED DEFINITIONS TreeLexTopologyObserved
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeLexTopologyObserved
 namespace IndelMoments.Tree
 
 noncomputable section
@@ -727,9 +736,9 @@ def placedLexHeight {α : Type*} [Fintype α] [DecidableEq α]
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeLexTopologyObserved
+-- END ORIGINAL SHARED DEFINITIONS TreeLexTopologyObserved
 
--- BEGIN SHARED DEFINITIONS TreeNormalizedMetric
+-- BEGIN ORIGINAL SHARED DEFINITIONS TreeNormalizedMetric
 namespace IndelMoments.Tree
 
 noncomputable section
@@ -748,7 +757,8 @@ def normalizedSignMoment (trunk left right : List Parameters) (m : ℕ) : ℝ :=
 end
 
 end IndelMoments.Tree
--- END SHARED DEFINITIONS TreeNormalizedMetric
+-- END ORIGINAL SHARED DEFINITIONS TreeNormalizedMetric
+-- END SHARED DEFINITIONS Defs
 
 namespace IndelMomentsChallenge
 
@@ -756,6 +766,8 @@ noncomputable section
 
 open IndelMoments
 open scoped BigOperators
+
+attribute [local instance] Classical.propDecidable
 
 section
 
@@ -1635,7 +1647,10 @@ theorem tree_pair_marginal (context : TreeContext) {t u : Evolution}
     (ht : (plug context (.fork t u)).Valid) (x : List Bool)
     (f : List Bool → List Bool → ℝ) :
     mean (generate (plug context (.fork t u)) x) (fun observed =>
-      let focused := by
+      let focused := focusValue context observed
+      f (tipValue left focused.1) (tipValue right focused.2)) =
+      mean (forkLaw (contextPath context) (tipPath left) (tipPath right) x)
+        (fun observed => f observed.1 observed.2) := by
   sorry
 
 end
@@ -1650,7 +1665,10 @@ theorem tree_pair_random_root (context : TreeContext) {t u : Evolution}
     (ht : (plug context (.fork t u)).Valid) (root : Law (List Bool))
     (f : List Bool → List Bool → ℝ) :
     mean (bind root (generate (plug context (.fork t u)))) (fun observed =>
-      let focused := by
+      let focused := focusValue context observed
+      f (tipValue left focused.1) (tipValue right focused.2)) =
+      mean (bind root (forkLaw (contextPath context) (tipPath left) (tipPath right)))
+        (fun observed => f observed.1 observed.2) := by
   sorry
 
 end
@@ -1765,7 +1783,9 @@ theorem tree_observed_fork_moment (context : TreeContext) {t u : Evolution}
     (f g : List Bool → ℝ) :
     mean (bind (uniformString m) (generate (plug context (.fork t u))))
       (fun observed =>
-        let focused := by
+        let focused := focusValue context observed
+        f (tipValue left focused.1) * g (tipValue right focused.2)) =
+      forkMoment (contextPath context) (tipPath left) (tipPath right) m f g := by
   sorry
 
 end
@@ -2837,7 +2857,12 @@ theorem observed_quotient_edge_survival
     (ha : PathPositive after) (hd : PathPositive down) (hi : PathPositive inside)
     (ho : PathPositive outside) (hθ : θ.Positive)
     (hbPure : PurePath before) (haPure : PurePath after) :
-    let bridge := by
+    let bridge := before ++ θ :: after
+    edgeSurvivalFromMoments
+      (forkAncestorMean (trunk ++ bridge) down inside m)
+      (forkMoment (trunk ++ bridge) down inside m lengthStat (fun _ => 1))
+      (forkIntercept trunk (bridge ++ down) outside m)
+      (forkIntercept (trunk ++ bridge) down inside m) = θ.survival := by
   sorry
 
 end
@@ -2853,7 +2878,15 @@ theorem observed_quotient_edge_insertion
     (ha : PathPositive after) (hd : PathPositive down) (hi : PathPositive inside)
     (ho : PathPositive outside) (hθ : θ.Positive)
     (hbPure : PurePath before) (haPure : PurePath after) :
-    let bridge := by
+    let bridge := before ++ θ :: after
+    edgeInsertionFromMoments
+      (forkAncestorMean trunk (bridge ++ down) outside m)
+      (forkAncestorMean (trunk ++ bridge) down inside m)
+      (edgeSurvivalFromMoments
+        (forkAncestorMean (trunk ++ bridge) down inside m)
+        (forkMoment (trunk ++ bridge) down inside m lengthStat (fun _ => 1))
+        (forkIntercept trunk (bridge ++ down) outside m)
+        (forkIntercept (trunk ++ bridge) down inside m)) = θ.insertion := by
   sorry
 
 end

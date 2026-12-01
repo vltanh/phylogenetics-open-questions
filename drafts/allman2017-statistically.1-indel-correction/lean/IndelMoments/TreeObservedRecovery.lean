@@ -1,65 +1,37 @@
-import IndelMoments.TreeFork
-import IndelMoments.TreeRecovery
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeFork
+public import IndelMoments.TreeRecovery
+
+@[expose] public section
 
 namespace IndelMoments.Tree
 
 noncomputable section
 
 -- BEGIN OBSERVED TREE DEFINITIONS
-/-- Inclusive insertion boundary; only survival and substitution correlation
+/- Inclusive insertion boundary; only survival and substitution correlation
 must be strictly positive for the recovery denominators. -/
-def Parameters.Positive (θ : Parameters) : Prop :=
-  θ.Valid ∧ 0 < θ.survival ∧ 0 < θ.correlation
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def PathPositive (path : List Parameters) : Prop :=
-  ∀ θ ∈ path, θ.Positive
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def forkRelativeVariance (trunk left right : List Parameters) (m : ℕ) : ℝ :=
-  normalizedLengthCovariance
-    (forkMoment trunk left right m lengthStat (fun _ => 1))
-    (forkMoment trunk left right m (fun _ => 1) lengthStat)
-    (forkMoment trunk left right m lengthStat lengthStat)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def forkAncestorMean (trunk left right : List Parameters) (m : ℕ) : ℝ :=
-  ancestralMeanFromMoments
-    (forkMoment trunk left right m lengthStat (fun _ => 1))
-    (forkMoment trunk left right m (fun _ => 1) lengthStat)
-    (forkMoment trunk left right m lengthStat lengthStat)
-    (forkMoment trunk left right m signStat signStat)
-    (forkMoment trunk left right m pairStat pairStat)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def forkIntercept (trunk left right : List Parameters) (m : ℕ) : ℝ :=
-  pathInterceptFromMoments
-    (forkMoment trunk left right m lengthStat (fun _ => 1))
-    (forkRelativeVariance trunk left right m)
-    (forkMoment trunk left right m signStat signStat)
-    (forkMoment trunk left right m mixedStat signStat)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def pathSurvival : List Parameters → ℝ
-  | [] => 1
-  | θ :: rest => θ.survival * pathSurvival rest
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def pathCorrelation : List Parameters → ℝ
-  | [] => 1
-  | θ :: rest => θ.correlation * pathCorrelation rest
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def pathSubstitutionDistance : List Parameters → ℝ
-  | [] => 0
-  | θ :: rest => attenuationDistance θ.correlation + pathSubstitutionDistance rest
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def forkPureCorrelation (trunk left right : List Parameters) (m : ℕ) : ℝ :=
-  substitutionProductFromMoments (forkAncestorMean trunk left right m)
-    (forkMoment trunk left right m signStat signStat)
-    (pathSurvival left * pathSurvival right)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- A moment of the actual joint distribution on all observed leaf strings. -/
-def observedTreeMoment (context : TreeContext) {t u : Evolution}
-    (left : TipRoute t) (right : TipRoute u) (m : ℕ)
-    (f g : List Bool → ℝ) : ℝ :=
-  mean (bind (uniformString m) (generate (plug context (.fork t u))))
-    (fun observed =>
-      let focused := focusValue context observed
-      f (tipValue left focused.1) * g (tipValue right focused.2))
+/- A moment of the actual joint distribution on all observed leaf strings. -/
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 -- END OBSERVED TREE DEFINITIONS
 
 theorem positive_growth (θ : Parameters) (hθ : θ.Positive) : 0 < growth θ := by
@@ -111,7 +83,7 @@ theorem nodeMean_pos (trunk : List Parameters) (m : ℕ)
   exact mul_pos (by exact_mod_cast hm) (pathGrowth_pos trunk ht)
 
 /-- This inverse is evaluated on the literal emitted-string observations,
-not on a separately postulated moment map. -/
+not on a separately postulated moment map. Formal part of `thm:tree-inverse`. -/
 theorem fork_relative_variance_recovered (trunk left right : List Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk)
     (hl : PathPositive left) (hr : PathPositive right) :
@@ -123,6 +95,7 @@ theorem fork_relative_variance_recovered (trunk left right : List Parameters) (m
     (ne_of_gt (pathGrowth_pos left hl)) (ne_of_gt (pathGrowth_pos right hr))
   simpa only [nodeVariance, sub_add_cancel, mul_assoc, mul_comm, mul_left_comm] using h
 
+/-- Formal part of `thm:tree-inverse`. -/
 theorem fork_ancestral_mean_recovered (trunk left right : List Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk)
     (hl : PathPositive left) (hr : PathPositive right) :
@@ -138,6 +111,7 @@ theorem fork_ancestral_mean_recovered (trunk left right : List Parameters) (m : 
   simpa only [nodeVariance, sub_add_cancel, mul_pow, div_eq_mul_inv,
     mul_assoc, mul_comm, mul_left_comm] using h
 
+/-- Formal part of `thm:tree-inverse`. -/
 theorem fork_intercept_recovered (trunk left right : List Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk)
     (hl : PathPositive left) (hr : PathPositive right) :
@@ -193,7 +167,7 @@ theorem node_relative_variance_strict_extension
         simpa [List.append_assoc] using lt_trans hfirst hnext
 
 /-- A pendant survival probability is recovered directly from the mixed
-moment intercept at its parent. -/
+moment intercept at its parent. Formal part of `prop:tree-edges`. -/
 theorem observed_pendant_survival (trunk right : List Parameters) (θ : Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk) (hr : PathPositive right)
     (hθ : θ.Positive) :
@@ -202,6 +176,7 @@ theorem observed_pendant_survival (trunk right : List Parameters) (θ : Paramete
     (pathPositive_cons θ [] hθ (by simp [PathPositive])) hr]
   simp [pathIntercept, pathGrowth]
 
+/-- Formal part of `prop:tree-edges`. -/
 theorem observed_pendant_insertion (trunk right : List Parameters) (θ : Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk) (hr : PathPositive right)
     (hθ : θ.Positive) :
@@ -211,7 +186,7 @@ theorem observed_pendant_insertion (trunk right : List Parameters) (θ : Paramet
   have hsingle := pathPositive_cons θ [] hθ (by simp [PathPositive])
   rw [observed_pendant_survival _ _ _ _ hm ht hr hθ,
     fork_ancestral_mean_recovered _ _ _ _ hm ht hsingle hr, fork_left_length]
-  simpa only [pathGrowth, mul_one] using
+  simpa only [pathGrowth, mul_one,growth] using
     edge_insertion_inverse (nodeMean trunk m) θ.survival θ.insertion
       (ne_of_gt (nodeMean_pos trunk m hm ht))
 
@@ -341,8 +316,10 @@ theorem observed_tree_relative_variance (context : TreeContext) {t u : Evolution
       (observedTreeMoment context left right m lengthStat lengthStat) =
       nodeVariance (contextPath context) m / nodeMean (contextPath context) m ^ 2 := by
   unfold observedTreeMoment
+  rw [tree_observed_fork_moment context left right htree m lengthStat (fun _ => 1),
+    tree_observed_fork_moment context left right htree m (fun _ => 1) lengthStat]
   simp only [tree_observed_fork_moment context left right htree m]
-  exact fork_relative_variance_recovered _ _ _ _ hm ht hl hr
+  exact fork_relative_variance_recovered (contextPath context) (tipPath left) (tipPath right) m hm ht hl hr
 
 theorem observed_tree_ancestor_mean (context : TreeContext) {t u : Evolution}
     (left : TipRoute t) (right : TipRoute u)
@@ -357,8 +334,10 @@ theorem observed_tree_ancestor_mean (context : TreeContext) {t u : Evolution}
       (observedTreeMoment context left right m pairStat pairStat) =
       nodeMean (contextPath context) m := by
   unfold observedTreeMoment
+  rw [tree_observed_fork_moment context left right htree m lengthStat (fun _ => 1),
+    tree_observed_fork_moment context left right htree m (fun _ => 1) lengthStat]
   simp only [tree_observed_fork_moment context left right htree m]
-  exact fork_ancestral_mean_recovered _ _ _ _ hm ht hl hr
+  exact fork_ancestral_mean_recovered (contextPath context) (tipPath left) (tipPath right) m hm ht hl hr
 
 theorem observed_tree_path_intercept (context : TreeContext) {t u : Evolution}
     (left : TipRoute t) (right : TipRoute u)
@@ -375,8 +354,10 @@ theorem observed_tree_path_intercept (context : TreeContext) {t u : Evolution}
       (observedTreeMoment context left right m mixedStat signStat) =
       pathIntercept (tipPath left) := by
   unfold observedTreeMoment
+  rw [tree_observed_fork_moment context left right htree m lengthStat (fun _ => 1),
+    tree_observed_fork_moment context left right htree m (fun _ => 1) lengthStat]
   simp only [tree_observed_fork_moment context left right htree m]
-  exact fork_intercept_recovered _ _ _ _ hm ht hl hr
+  exact fork_intercept_recovered (contextPath context) (tipPath left) (tipPath right) m hm ht hl hr
 
 theorem observed_tree_substitution_distance (context : TreeContext) {t u : Evolution}
     (left : TipRoute t) (right : TipRoute u)
@@ -395,8 +376,10 @@ theorem observed_tree_substitution_distance (context : TreeContext) {t u : Evolu
         (pathSurvival (tipPath left) * pathSurvival (tipPath right))) =
       pathSubstitutionDistance (tipPath left) + pathSubstitutionDistance (tipPath right) := by
   unfold observedTreeMoment
+  rw [tree_observed_fork_moment context left right htree m lengthStat (fun _ => 1),
+    tree_observed_fork_moment context left right htree m (fun _ => 1) lengthStat]
   simp only [tree_observed_fork_moment context left right htree m]
-  exact observed_substitution_distance _ _ _ _ hm ht hl hr
+  exact observed_substitution_distance (contextPath context) (tipPath left) (tipPath right) m hm ht hl hr
 
 end
 

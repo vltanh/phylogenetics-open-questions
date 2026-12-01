@@ -1,20 +1,19 @@
-import IndelMoments.TreeLexTopologyObserved
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeLexTopologyObserved
+
+@[expose] public section
 
 namespace IndelMoments.Tree
 
 noncomputable section
 
 -- BEGIN NORMALIZED TREE METRIC DEFINITIONS
-def edgeNormalizedCorrelation (θ : Parameters) : ℝ := attenuation θ ^ 2 / growth θ
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def pathNormalizedCorrelation : List Parameters → ℝ
-  | [] => 1
-  | θ :: rest => edgeNormalizedCorrelation θ * pathNormalizedCorrelation rest
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def normalizedSignMoment (trunk left right : List Parameters) (m : ℕ) : ℝ :=
-  (forkMoment trunk left right m signStat signStat) ^ 2 /
-    (forkMoment trunk left right m lengthStat (fun _ => 1) *
-      forkMoment trunk left right m (fun _ => 1) lengthStat)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 -- END NORMALIZED TREE METRIC DEFINITIONS
 
 theorem edgeNormalizedCorrelation_pos (θ : Parameters) (hθ : θ.Positive) :
@@ -37,7 +36,7 @@ theorem edgeNormalizedCorrelation_le_one (θ : Parameters) (hθ : θ.Positive) :
   nlinarith
 
 /-- The observable attenuation has a zero-length edge precisely for a full
-identity channel, not for a pure-substitution edge with correlation below one. -/
+identity channel, not for a pure-substitution edge with correlation below one. Formal part of `prop:tree-normalized`. -/
 theorem edgeNormalizedCorrelation_eq_one_iff (θ : Parameters) (hθ : θ.Positive) :
     edgeNormalizedCorrelation θ = 1 ↔
       θ.survival = 1 ∧ θ.insertion = 0 ∧ θ.correlation = 1 := by
@@ -109,6 +108,7 @@ theorem normalized_sign_factorization (trunk left right : List Parameters) (m : 
   field_simp [hM, hL, hR]
   <;> ring
 
+/-- Formal part of `prop:tree-normalized`. -/
 theorem actual_tree_normalized_sign_factorization (context : TreeContext) {t u : Evolution}
     (left : TipRoute t) (right : TipRoute u)
     (htree : (plug context (.fork t u)).Valid) (m : ℕ) (hm : 0 < m)
@@ -119,6 +119,8 @@ theorem actual_tree_normalized_sign_factorization (context : TreeContext) {t u :
         observedTreeMoment context left right m (fun _ => 1) lengthStat) =
       pathNormalizedCorrelation (tipPath left) * pathNormalizedCorrelation (tipPath right) := by
   unfold observedTreeMoment
+  rw [tree_observed_fork_moment context left right htree m lengthStat (fun _ => 1),
+    tree_observed_fork_moment context left right htree m (fun _ => 1) lengthStat]
   simp only [tree_observed_fork_moment context left right htree m]
   exact normalized_sign_factorization _ _ _ _ hm ht hl hr
 

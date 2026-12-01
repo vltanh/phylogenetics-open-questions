@@ -15,13 +15,16 @@ from sync_challenge import LEAN, PAL, TREE_MODULES, commands, definition_blocks,
 
 def main():
     targets = json.loads((LEAN / 'scripts/targets.json').read_text())
+    modules = {'IndelMoments.'+f.stem for f in (LEAN/'IndelMoments').glob('*.lean')} | {'IndelMoments.Solution'}
+    imports = re.findall(r'^import all (\S+)$', (LEAN/'scripts/Audit.lean').read_text(), re.M)
+    assert len(imports)==len(modules) and set(imports)==modules, 'Exhaustive audit must explicitly import all every library module and Solution'
     expected, axiom_script = render()
     for name, text in expected.items():
         assert (PAL / name).read_text() == text, f'{name} differs from generated source'
     assert (LEAN / 'scripts/Audit.lean').read_text() == axiom_script
     challenge = expected['Challenge.lean']
     solution = expected['Solution.lean']
-    assert re.findall(r'^import (.+)$', challenge, re.M) == ['Mathlib']
+    assert re.findall(r'^(?:public )?import (.+)$', challenge, re.M) == ['Mathlib']
     definitions = definition_blocks()
     definition_count = 0
     source_names = set()
@@ -61,7 +64,7 @@ def main():
                          'source_declaration':info['qualified'],
                          'challenge_declaration':'IndelMomentsChallenge.'+target['name'],
                          'header_sha256':sha256(info['signature'].encode()).hexdigest(),
-                         'status':'source-reviewed proof draft; uncompiled'})
+                         'status':'source-aligned; current build/kernel evidence is recorded separately'})
     result = {'result':'PASS', 'target_signatures':len(targets), 'preserved_legacy_targets':39,
               'copied_definition_commands':definition_count, 'definition_blocks':len(definitions),
               'definitions':'byte-identical source commands', 'challenge_imports':['Mathlib'],
@@ -70,7 +73,7 @@ def main():
               'solution_admissions':0, 'new_axiom_declarations':0,
               'formalization_schema':'official v0.4: PASS',
               'formalization_schema_sha256':sha256(schema_path.read_bytes()).hexdigest(),
-              'lean_compiled':False, 'kernel_checked':False, 'comparator_run':False, 'nanoda_run':False}
+              'verification_evidence':'checks/build-repair-verification.json', 'static_audit_only':True}
     (LEAN.parent / 'checks/palomar-audit.json').write_text(json.dumps(result,indent=2)+'\n')
     (LEAN.parent / 'checks/formal-coverage.json').write_text(json.dumps(coverage,indent=2)+'\n')
     print(json.dumps(result, indent=2))

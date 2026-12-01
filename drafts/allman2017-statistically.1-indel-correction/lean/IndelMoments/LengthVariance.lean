@@ -1,4 +1,7 @@
-import IndelMoments.Channel
+module
+public import IndelMoments.Channel
+
+@[expose] public section
 
 namespace IndelMoments
 
@@ -39,7 +42,7 @@ theorem average_indicator_sum_square {I : Type*} [Fintype I] [DecidableEq I]
       rw [average_congr _ hid, average_indicator]
       simp <;> ring
     · rw [average_indicator_pair _ i j hij]
-      simp [hij.symm]
+      simp [Ne.symm hij]
   rw [average_congr _ hexpand]
   simp_rw [average_sum, hpair]
   simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
@@ -74,6 +77,7 @@ theorem exact_length_second_moment (m : ℕ) (p u : ℝ) :
   simp [lengthVarianceRatio, lengthRatio]
   ring
 
+/-- Formal part of `thm:leafmoments`. -/
 theorem exact_length_variance (m : ℕ) (p u : ℝ) :
     fullLengthVariance m p u = (m : ℝ) * lengthVarianceRatio p u := by
   unfold fullLengthVariance

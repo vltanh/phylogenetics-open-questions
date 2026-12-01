@@ -1,5 +1,8 @@
-import IndelMoments.LengthVariance
-import IndelMoments.TwoLeaf
+module
+public import IndelMoments.LengthVariance
+public import IndelMoments.TwoLeaf
+
+@[expose] public section
 
 namespace IndelMoments
 
@@ -98,7 +101,7 @@ theorem leaf_observation_invariants (n : ℕ)
 
 /-- Complete four-label characterization for the six selected population
 statistics. Individual branch substitution correlations remain constrained only
-through their product; this is not a finite fiber for all six parameters. -/
+through their product; this is not a finite fiber for all six parameters. Formal part of `thm:fiber`. -/
 theorem leaf_observation_equivalence (n : ℕ)
     {p₁ rho₁ u₁ p₂ rho₂ u₂ q₁ sigma₁ v₁ q₂ sigma₂ v₂ : ℝ}
     (ha : leafAmplitude p₁ rho₁ p₂ rho₂ ≠ 0)
@@ -130,7 +133,7 @@ theorem leaf_observation_equivalence (n : ℕ)
 
 /-- Away from certain insertion, a distinct label alternative must swap both
 branches, and it exists algebraically precisely on the equality H=K.
-The four-label theorem above also covers the excluded boundary cases. -/
+The four-label theorem above also covers the excluded boundary cases. Formal part of `thm:fiber`. -/
 theorem nonboundary_label_classification {p₁ u₁ p₂ u₂ q₁ v₁ q₂ v₂ : ℝ}
     (hu₁ : u₁ ≠ 1) (hu₂ : u₂ ≠ 1)
     (h₁ : (q₁ = p₁ ∧ v₁ = u₁) ∨ (q₁ = u₁ ∧ v₁ = p₁))
@@ -141,8 +144,10 @@ theorem nonboundary_label_classification {p₁ u₁ p₂ u₂ q₁ v₁ q₂ v�
         leafNoInsertion u₁ u₂ = (1 - p₁) * (1 - p₂)) := by
   have hc₁ : 1 - u₁ ≠ 0 := sub_ne_zero.mpr (Ne.symm hu₁)
   have hc₂ : 1 - u₂ ≠ 0 := sub_ne_zero.mpr (Ne.symm hu₂)
-  rcases h₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-    rcases h₂ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  unfold leafNoInsertion at hH
+  rcases h₁ with ⟨hq1,hv1⟩ | ⟨hq1,hv1⟩ <;>
+    rcases h₂ with ⟨hq2,hv2⟩ | ⟨hq2,hv2⟩
+  all_goals subst q₁; subst v₁; subst q₂; subst v₂
   · exact Or.inl ⟨rfl, rfl, rfl, rfl⟩
   · have he : u₂ = p₂ := by
       have he := mul_left_cancel₀ hc₁ hH
@@ -173,7 +178,7 @@ theorem positive_correlation_factorization (r : ℝ) :
     exact ⟨1, r, by norm_num, le_rfl, hr, hr₁, one_mul r⟩
 
 /-- A concrete, fully positive pair of indel labelings has identical selected
-observations at every ancestral length but different substitution products. -/
+observations at every ancestral length but different substitution products. Formal part of `prop:collision`. -/
 theorem two_leaf_observational_collision (m : ℕ) :
     fullLengthMoment m (4 / 5) (3 / 5) = fullLengthMoment m (3 / 5) (4 / 5) ∧
     fullLengthVariance m (4 / 5) (3 / 5) = fullLengthVariance m (3 / 5) (4 / 5) ∧

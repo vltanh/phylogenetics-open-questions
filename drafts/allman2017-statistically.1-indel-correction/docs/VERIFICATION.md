@@ -1,6 +1,6 @@
 # Verification and formal coverage
 
-Updated on 2026-11-29. **Original question: Partial. Scoped results: Claimed.**
+Updated on 2026-12-01. **Original question: Partial. Scoped results: Claimed.**
 
 ## Mathematical result
 
@@ -17,7 +17,7 @@ lexicographic strictness/equality, pure-component means/intercepts, original-law
 quotient edge inverses, the survival cancellation, normalized sign factorization,
 and the identity-edge equality boundary. The contracted sign process is never
 assumed to be a new independent star. Sensitive pinned Mathlib declarations were
-inspected. This is source review, not Lean elaboration or kernel verification.
+inspected. The pinned build and independent kernel checks now pass; current repair details and evidence are in [AUDIT.md](AUDIT.md).
 
 ## Exact executable checks
 
@@ -75,20 +75,18 @@ stochastic/hierarchy claim to the corresponding source targets and credits the
 classical reconstruction ingredient.
 
 The independent Mathlib-only Challenge contains **178 targets**, preserving all
-39 original targets, and **142 byte-identical definition commands across 13
-source blocks**. Solution headers exactly match the Challenge and source. No
+39 original targets, and **142 unchanged definition commands relocated from 13 original blocks to common Defs**. Current Solution headers match the Challenge and full original library types. Five malformed original generated headers, truncated at let assignments, were restored; the other 173 and all 279 original library headers are unchanged. No
 Solution/library proof admissions or new axiom declarations were found. Metadata
 passes the official v0.4 schema. `checks/palomar-audit.json` and
 `checks/formal-coverage.json` record the current inventory.
 
-The 12-page PDF was built successfully and every page was visually inspected; no clipping, overflow or unresolved references remained.
+The current PDF was rebuilt; the executed build log is included in portable evidence.
 The deterministic archive builder compares every bundled file byte for byte
 with its source and writes checksums.
 
-## Not performed
+## Current machine verification and remaining review
 
-Lean compilation, kernel axiom auditing, Comparator, NanoDa, human peer review
-and Palomar submission were not performed. Elaboration errors may remain.
+The full 178-target build, exhaustive 1,233-declaration standard-axiom audit and actual con-ron, NanoDa and Lean checks passed. Human peer review and Palomar submission were not performed.
 The package is prepared for submission, not submitted or accepted. Finite exact
 checks supplement the proof and do not establish finite-sample phylogenetic
 accuracy. No universal novelty certification is claimed; the final full text of

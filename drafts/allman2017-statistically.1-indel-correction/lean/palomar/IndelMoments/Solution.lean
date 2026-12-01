@@ -1,4 +1,7 @@
-import IndelMoments.Main
+module
+public import IndelMoments.Main
+
+@[expose] public section
 
 namespace IndelMomentsChallenge
 
@@ -6,6 +9,8 @@ noncomputable section
 
 open IndelMoments
 open scoped BigOperators
+
+attribute [local instance] Classical.propDecidable
 
 section
 
@@ -885,7 +890,10 @@ theorem tree_pair_marginal (context : TreeContext) {t u : Evolution}
     (ht : (plug context (.fork t u)).Valid) (x : List Bool)
     (f : List Bool → List Bool → ℝ) :
     mean (generate (plug context (.fork t u)) x) (fun observed =>
-      let focused := by
+      let focused := focusValue context observed
+      f (tipValue left focused.1) (tipValue right focused.2)) =
+      mean (forkLaw (contextPath context) (tipPath left) (tipPath right) x)
+        (fun observed => f observed.1 observed.2) := by
   exact IndelMoments.Tree.tree_pair_marginal context left right ht x f
 
 end
@@ -900,7 +908,10 @@ theorem tree_pair_random_root (context : TreeContext) {t u : Evolution}
     (ht : (plug context (.fork t u)).Valid) (root : Law (List Bool))
     (f : List Bool → List Bool → ℝ) :
     mean (bind root (generate (plug context (.fork t u)))) (fun observed =>
-      let focused := by
+      let focused := focusValue context observed
+      f (tipValue left focused.1) (tipValue right focused.2)) =
+      mean (bind root (forkLaw (contextPath context) (tipPath left) (tipPath right)))
+        (fun observed => f observed.1 observed.2) := by
   exact IndelMoments.Tree.tree_pair_random_root context left right ht root f
 
 end
@@ -1015,7 +1026,9 @@ theorem tree_observed_fork_moment (context : TreeContext) {t u : Evolution}
     (f g : List Bool → ℝ) :
     mean (bind (uniformString m) (generate (plug context (.fork t u))))
       (fun observed =>
-        let focused := by
+        let focused := focusValue context observed
+        f (tipValue left focused.1) * g (tipValue right focused.2)) =
+      forkMoment (contextPath context) (tipPath left) (tipPath right) m f g := by
   exact IndelMoments.Tree.tree_observed_fork_moment context left right ht m f g
 
 end
@@ -2087,7 +2100,12 @@ theorem observed_quotient_edge_survival
     (ha : PathPositive after) (hd : PathPositive down) (hi : PathPositive inside)
     (ho : PathPositive outside) (hθ : θ.Positive)
     (hbPure : PurePath before) (haPure : PurePath after) :
-    let bridge := by
+    let bridge := before ++ θ :: after
+    edgeSurvivalFromMoments
+      (forkAncestorMean (trunk ++ bridge) down inside m)
+      (forkMoment (trunk ++ bridge) down inside m lengthStat (fun _ => 1))
+      (forkIntercept trunk (bridge ++ down) outside m)
+      (forkIntercept (trunk ++ bridge) down inside m) = θ.survival := by
   exact IndelMoments.Tree.observed_quotient_edge_survival trunk before after down inside outside θ m hm ht hb ha hd hi ho hθ hbPure haPure
 
 end
@@ -2103,7 +2121,15 @@ theorem observed_quotient_edge_insertion
     (ha : PathPositive after) (hd : PathPositive down) (hi : PathPositive inside)
     (ho : PathPositive outside) (hθ : θ.Positive)
     (hbPure : PurePath before) (haPure : PurePath after) :
-    let bridge := by
+    let bridge := before ++ θ :: after
+    edgeInsertionFromMoments
+      (forkAncestorMean trunk (bridge ++ down) outside m)
+      (forkAncestorMean (trunk ++ bridge) down inside m)
+      (edgeSurvivalFromMoments
+        (forkAncestorMean (trunk ++ bridge) down inside m)
+        (forkMoment (trunk ++ bridge) down inside m lengthStat (fun _ => 1))
+        (forkIntercept trunk (bridge ++ down) outside m)
+        (forkIntercept (trunk ++ bridge) down inside m)) = θ.insertion := by
   exact IndelMoments.Tree.observed_quotient_edge_insertion trunk before after down inside outside θ m hm ht hb ha hd hi ho hθ hbPure haPure
 
 end

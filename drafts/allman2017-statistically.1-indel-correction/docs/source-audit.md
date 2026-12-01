@@ -128,8 +128,7 @@ substitution metric. This is not a claim to be first in the general research are
   between generative tree and clade hierarchy, global all-edge witness selection,
   and executable refinement. The certificate-based stochastic-to-topology
   composition itself is now proved.
-- Run Lean elaboration, kernel dependency audits, Comparator and NanoDa, followed
-  by external source/priority review. These were not run in this task.
+- The pinned build, exhaustive axiom audit and actual con-ron/NanoDa/Lean now pass; see AUDIT.md. External source/priority review remains incomplete.
 
 ## Other catalogue screening in this continuation
 

@@ -1,5 +1,9 @@
-import IndelMoments.TreeObservedRecovery
-import IndelMoments.TreeTopology
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeObservedRecovery
+public import IndelMoments.TreeTopology
+
+@[expose] public section
 
 /-!
 Composition from the joint law on one actual finite tree to the recovered
@@ -18,69 +22,28 @@ noncomputable section
 open IndelMoments.TreeTopology
 
 -- BEGIN OBSERVED TOPOLOGY DEFINITIONS
-/-- Embed a route through the hole in a tree context. -/
-def liftRoute : (context : TreeContext) → {t : Evolution} →
-    TipRoute t → TipRoute (plug context t)
-  | .hole, _, route => route
-  | .edge θ context, _, route => .edge θ (liftRoute context route)
-  | .left context sibling, _, route => .left (liftRoute context route)
-  | .right sibling context, _, route => .right (liftRoute context route)
+/- Embed a route through the hole in a tree context. -/
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- A branching presentation of two specified routes in the same whole tree.
+/- A branching presentation of two specified routes in the same whole tree.
 Heterogeneous route equality is needed only because `tree_eq` changes the
 dependent route type. All its fields are structural or parameter hypotheses. -/
-structure PairPlacement (t : Evolution) (first second : TipRoute t)
-    (trunk : List Parameters) where
-  context : TreeContext
-  leftTree : Evolution
-  rightTree : Evolution
-  left : TipRoute leftTree
-  right : TipRoute rightTree
-  tree_eq : plug context (.fork leftTree rightTree) = t
-  first_eq : HEq (liftRoute context (TipRoute.left (u := rightTree) left)) first
-  second_eq : HEq (liftRoute context (TipRoute.right (t := leftTree) right)) second
-  ancestor_path : contextPath context = trunk
-  left_positive : PathPositive (tipPath left)
-  right_positive : PathPositive (tipPath right)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- A raw moment in the joint law on every leaf of the fixed whole tree. -/
-def routeMoment {t : Evolution} (first second : TipRoute t) (m : ℕ)
-    (f g : List Bool → ℝ) : ℝ :=
-  mean (bind (uniformString m) (generate t))
-    (fun observed => f (tipValue first observed) * g (tipValue second observed))
+/- A raw moment in the joint law on every leaf of the fixed whole tree. -/
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def routeRelativeVariance {t : Evolution} (first second : TipRoute t) (m : ℕ) : ℝ :=
-  normalizedLengthCovariance
-    (routeMoment first second m lengthStat (fun _ => 1))
-    (routeMoment first second m (fun _ => 1) lengthStat)
-    (routeMoment first second m lengthStat lengthStat)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def treeCovarianceMatrix {α : Type*} [DecidableEq α] {t : Evolution}
-    (leaf : α → TipRoute t) (m : ℕ) (a b : α) : ℝ :=
-  if a = b then 0 else routeRelativeVariance (leaf a) (leaf b) m
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- A structural correspondence between a biological clade hierarchy and
+/- A structural correspondence between a biological clade hierarchy and
 the paths/routes of one generated tree. Nested internal clades are separated
 by a nonempty path of edges with positive offspring variance. Fork bracketing
 does not count as an evolutionary edge. -/
-structure TopologyPlacement {α : Type*} [Fintype α] [DecidableEq α]
-    (H : Hierarchy α) (t : Evolution) (leaf : α → TipRoute t) where
-  nodePath : Finset α → List Parameters
-  root_path : nodePath Finset.univ = []
-  node_positive : ∀ C ∈ H.clusters, PathPositive (nodePath C)
-  pairs : ∀ a b : α, a ≠ b →
-    PairPlacement t (leaf a) (leaf b) (nodePath (H.pairAncestor a b)) ⊕
-      PairPlacement t (leaf b) (leaf a) (nodePath (H.pairAncestor a b))
-  nested_paths : ∀ A ∈ H.clusters, ∀ B ∈ H.clusters,
-    2 ≤ A.card → A ⊆ B → A ≠ B →
-    ∃ extension : List Parameters,
-      nodePath A = nodePath B ++ extension ∧ PathPositive extension ∧
-      (∀ θ ∈ extension, 0 < offspringVariance θ) ∧ extension ≠ []
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def placedHeight {α : Type*} [Fintype α] [DecidableEq α]
-    {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
-    (placement : TopologyPlacement H t leaf) (m : ℕ) (C : Finset α) : ℝ :=
-  nodeVariance (placement.nodePath C) m / nodeMean (placement.nodePath C) m ^ 2
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 -- END OBSERVED TOPOLOGY DEFINITIONS
 
 theorem tipValue_liftRoute (context : TreeContext) {t : Evolution}
@@ -104,6 +67,7 @@ theorem placed_pair_moment {t : Evolution} {first second : TipRoute t}
   rcases placement with ⟨context, leftTree, rightTree, left, right,
     tree_eq, first_eq, second_eq, ancestor_path, left_positive, right_positive⟩
   cases tree_eq
+  change routeMoment first second m f g = forkMoment trunk (tipPath left) (tipPath right) m f g
   have hfirst : liftRoute context (TipRoute.left (u := rightTree) left) = first :=
     eq_of_heq first_eq
   have hsecond : liftRoute context (TipRoute.right (t := leftTree) right) = second :=

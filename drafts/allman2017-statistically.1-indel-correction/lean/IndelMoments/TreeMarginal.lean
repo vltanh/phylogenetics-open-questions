@@ -1,4 +1,8 @@
-import IndelMoments.TreeLaw
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeLaw
+
+@[expose] public section
 
 namespace IndelMoments.Tree
 
@@ -8,77 +12,31 @@ noncomputable section
 polytomy by bracketing independent branches, without adding zero-rate channels
 or assuming the biological tree is binary. Only `edge` applies a channel. -/
 
-inductive Evolution where
-  | tip : Evolution
-  | edge : Parameters → Evolution → Evolution
-  | fork : Evolution → Evolution → Evolution
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def Observation : Evolution → Type
-  | .tip => List Bool
-  | .edge _ t => Observation t
-  | .fork t u => Observation t × Observation u
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def Evolution.Valid : Evolution → Prop
-  | .tip => True
-  | .edge θ t => θ.Valid ∧ t.Valid
-  | .fork t u => t.Valid ∧ u.Valid
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def generate : (t : Evolution) → List Bool → Law (Observation t)
-  | .tip, x => point x
-  | .edge θ t, x => bind (channel θ x) (generate t)
-  | .fork t u, x => bind (generate t x) fun a =>
-      mapped (generate u x) fun b => (a, b)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-inductive TipRoute : Evolution → Type
-  | tip : TipRoute .tip
-  | edge (θ : Parameters) {t : Evolution} (route : TipRoute t) : TipRoute (.edge θ t)
-  | left {t u : Evolution} (route : TipRoute t) : TipRoute (.fork t u)
-  | right {t u : Evolution} (route : TipRoute u) : TipRoute (.fork t u)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def tipPath : {t : Evolution} → TipRoute t → List Parameters
-  | _, .tip => []
-  | _, .edge θ route => θ :: tipPath route
-  | _, .left route => tipPath route
-  | _, .right route => tipPath route
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def tipValue : {t : Evolution} → TipRoute t → Observation t → List Bool
-  | _, .tip, x => x
-  | _, .edge _ route, x => tipValue route x
-  | _, .left route, x => tipValue route x.1
-  | _, .right route, x => tipValue route x.2
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- A context specifies every ancestral edge and all discarded sibling subtrees
+/- A context specifies every ancestral edge and all discarded sibling subtrees
 above a selected branching point. The hole itself performs no evolution. -/
-inductive TreeContext where
-  | hole : TreeContext
-  | edge : Parameters → TreeContext → TreeContext
-  | left : TreeContext → Evolution → TreeContext
-  | right : Evolution → TreeContext → TreeContext
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def plug : TreeContext → Evolution → Evolution
-  | .hole, t => t
-  | .edge θ context, t => .edge θ (plug context t)
-  | .left context sibling, t => .fork (plug context t) sibling
-  | .right sibling context, t => .fork sibling (plug context t)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def contextPath : TreeContext → List Parameters
-  | .hole => []
-  | .edge θ context => θ :: contextPath context
-  | .left context _ => contextPath context
-  | .right _ context => contextPath context
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def focusValue : (context : TreeContext) → {t : Evolution} →
-    Observation (plug context t) → Observation t
-  | .hole, _, x => x
-  | .edge _ context, _, x => focusValue context x
-  | .left context _, _, x => focusValue context x.1
-  | .right _ context, _, x => focusValue context x.2
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def forkLaw (trunk left right : List Parameters) (x : List Bool) :
-    Law (List Bool × List Bool) :=
-  bind (along trunk x) fun z =>
-    bind (along left z) fun a =>
-      mapped (along right z) fun b => (a, b)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem generate_valid (t : Evolution) (ht : t.Valid) (x : List Bool) :
     Valid (generate t x) := by
@@ -209,7 +167,7 @@ theorem tree_pair_marginal (context : TreeContext) {t u : Evolution}
 
 /-- The same marginal reduction holds for any finite random root sequence.
 Together with `generate_valid`, a valid root law defines a genuine joint law
-on every observed leaf string. -/
+on every observed leaf string. Formal part of `prop:tree-fork`. -/
 theorem tree_pair_random_root (context : TreeContext) {t u : Evolution}
     (left : TipRoute t) (right : TipRoute u)
     (ht : (plug context (.fork t u)).Valid) (root : Law (List Bool))

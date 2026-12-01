@@ -214,7 +214,7 @@ def main():
                   three_leaf_star_cases=9, star_conditional_emitted_string_records=star_records,
                   star_parameters_recovered_per_case=9,
                   arithmetic='fractions.Fraction; exact finite sums on emitted strings',
-                  lean_compiled=False, result='PASS')
+                  lean_verification_record="checks/build-repair-verification.json", result='PASS')
     print(json.dumps(report, indent=2))
     Path(__file__).with_name('two_leaf_results.json').write_text(json.dumps(report, indent=2)+'\n')
 

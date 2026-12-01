@@ -1,25 +1,23 @@
-import IndelMoments.TreeUniform
-import IndelMoments.TreeMarginal
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeUniform
+public import IndelMoments.TreeMarginal
+
+@[expose] public section
 
 namespace IndelMoments.Tree
 
 noncomputable section
 
-def nodeMean (trunk : List Parameters) (m : ℕ) : ℝ :=
-  mean (rootedPath trunk m) lengthStat
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def nodeSecond (trunk : List Parameters) (m : ℕ) : ℝ :=
-  mean (rootedPath trunk m) (fun x => lengthStat x ^ 2)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def nodeVariance (trunk : List Parameters) (m : ℕ) : ℝ :=
-  nodeSecond trunk m - nodeMean trunk m ^ 2
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- Actual two-leaf observed moment after an arbitrary ancestral path and two
+/- Actual two-leaf observed moment after an arbitrary ancestral path and two
 independent arbitrary descendant paths. -/
-def forkMoment (trunk left right : List Parameters) (m : ℕ)
-    (f g : List Bool → ℝ) : ℝ :=
-  mean (bind (uniformString m) (forkLaw trunk left right))
-    (fun observed => f observed.1 * g observed.2)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem rooted_sign_mean (trunk : List Parameters) (m : ℕ) :
     mean (rootedPath trunk m) signStat = 0 := by
@@ -61,6 +59,7 @@ theorem fork_factorization (trunk left right : List Parameters) (m : ℕ)
   simp only [forkMoment, forkLaw, rootedPath, mean_bind, mean_mapped,
     mean_const_mul, mean_mul_const]
 
+/-- Formal part of `prop:tree-fork`. -/
 theorem fork_sign_moment (trunk left right : List Parameters) (m : ℕ) :
     forkMoment trunk left right m signStat signStat =
       nodeMean trunk m * pathAttenuation left * pathAttenuation right := by
@@ -72,6 +71,7 @@ theorem fork_sign_moment (trunk left right : List Parameters) (m : ℕ) :
   rw [mean_congr _ he, mean_const_mul, rooted_sign_second]
   ring
 
+/-- Formal part of `prop:tree-fork`. -/
 theorem fork_pair_moment (trunk left right : List Parameters) (m : ℕ) :
     forkMoment trunk left right m pairStat pairStat =
       ((nodeSecond trunk m - nodeMean trunk m) / 2) *
@@ -85,6 +85,7 @@ theorem fork_pair_moment (trunk left right : List Parameters) (m : ℕ) :
   rw [mean_congr _ he, mean_const_mul, rooted_pair_second]
   ring
 
+/-- Formal part of `prop:tree-fork`. -/
 theorem fork_length_moment (trunk left right : List Parameters) (m : ℕ) :
     forkMoment trunk left right m lengthStat lengthStat =
       nodeSecond trunk m * pathGrowth left * pathGrowth right := by
@@ -97,6 +98,7 @@ theorem fork_length_moment (trunk left right : List Parameters) (m : ℕ) :
   change (pathGrowth left * pathGrowth right) * nodeSecond trunk m = _
   ring
 
+/-- Formal part of `prop:tree-fork`. -/
 theorem fork_mixed_moment (trunk left right : List Parameters) (m : ℕ) :
     forkMoment trunk left right m mixedStat signStat =
       pathAttenuation left * pathAttenuation right *
@@ -128,7 +130,7 @@ theorem fork_right_length (trunk left right : List Parameters) (m : ℕ) :
   simp only [along_mass, one_mul, along_mean_length, mean_const_mul, nodeMean]
 
 /-- The fork laws above are actual leaf observables in every finite generated
-tree, with every unused branch integrated out by the marginal theorem. -/
+tree, with every unused branch integrated out by the marginal theorem. Formal part of `prop:tree-fork`. -/
 theorem tree_observed_fork_moment (context : TreeContext) {t u : Evolution}
     (left : TipRoute t) (right : TipRoute u)
     (ht : (plug context (.fork t u)).Valid) (m : ℕ)
@@ -173,6 +175,7 @@ theorem node_second_step (trunk : List Parameters) (θ : Parameters) (m : ℕ) :
   simp only [mean_bind, along_append, along, mean_bind, mean_point,
     channel_mean_length_sq, mean_add, mean_const_mul]
 
+/-- Formal part of `thm:tree-inverse`. -/
 theorem node_variance_step (trunk : List Parameters) (θ : Parameters) (m : ℕ) :
     nodeVariance (trunk ++ [θ]) m =
       growth θ ^ 2 * nodeVariance trunk m + offspringVariance θ * nodeMean trunk m := by

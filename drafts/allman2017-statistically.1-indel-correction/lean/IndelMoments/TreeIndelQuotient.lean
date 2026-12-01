@@ -1,28 +1,28 @@
-import IndelMoments.TreeObservedRecovery
+module
+public import IndelMoments.Defs
+public import IndelMoments.TreeObservedRecovery
+
+@[expose] public section
 
 namespace IndelMoments.Tree
 
 noncomputable section
 
+attribute [local instance] Classical.propDecidable
+
 -- BEGIN INDEL QUOTIENT DEFINITIONS
-/-- This condition removes indels, but imposes no restriction on substitution. -/
-def PureIndel (θ : Parameters) : Prop := θ.survival = 1 ∧ θ.insertion = 0
+/- This condition removes indels, but imposes no restriction on substitution. -/
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def PurePath (path : List Parameters) : Prop := ∀ θ ∈ path, PureIndel θ
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-/-- Used only for indel coefficients and survival products. This operation does
+/- Used only for indel coefficients and survival products. This operation does
 not replace the original sign process by an independent process on a star. -/
-def erasePure (path : List Parameters) : List Parameters := by
-  classical
-  exact path.filter (fun θ => decide (¬ PureIndel θ))
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def nodeLabel (trunk : List Parameters) (m : ℕ) : ℝ ×ₗ ℝ :=
-  toLex (nodeVariance trunk m / nodeMean trunk m ^ 2, nodeMean trunk m)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def quotientPureCorrelation (trunk left right : List Parameters) (m : ℕ) : ℝ :=
-  substitutionProductFromMoments (forkAncestorMean trunk left right m)
-    (forkMoment trunk left right m signStat signStat)
-    (pathSurvival (erasePure left) * pathSurvival (erasePure right))
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 -- END INDEL QUOTIENT DEFINITIONS
 
 theorem offspringVariance_nonneg (θ : Parameters) (hθ : θ.Valid) :
@@ -31,7 +31,7 @@ theorem offspringVariance_nonneg (θ : Parameters) (hθ : θ.Valid) :
   exact add_nonneg (mul_nonneg hp (sub_nonneg.mpr hp₁))
     (mul_nonneg hu (sub_nonneg.mpr hu₁))
 
-/-- Positive survival leaves exactly two zero-offspring-variance possibilities. -/
+/-- Positive survival leaves exactly two zero-offspring-variance possibilities. Formal part of `lem:tree-lex`. -/
 theorem zero_offspringVariance_iff (θ : Parameters) (hθ : θ.Positive) :
     offspringVariance θ = 0 ↔
       θ.survival = 1 ∧ (θ.insertion = 0 ∨ θ.insertion = 1) := by
@@ -133,6 +133,7 @@ theorem nodeLabel_step_le (trunk : List Parameters) (θ : Parameters) (m : ℕ)
   · rw [nodeLabel_pure_step trunk θ m hp]
   · exact le_of_lt (nodeLabel_step_lt_of_not_pure trunk θ m hm ht hθ hp)
 
+/-- Formal part of `lem:tree-lex`. -/
 theorem nodeLabel_step_eq_iff (trunk : List Parameters) (θ : Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk) (hθ : θ.Positive) :
     nodeLabel (trunk ++ [θ]) m = nodeLabel trunk m ↔ PureIndel θ := by
@@ -144,6 +145,7 @@ theorem nodeLabel_step_eq_iff (trunk : List Parameters) (θ : Parameters) (m : �
     exact lt_irrefl _ hlt
   · exact nodeLabel_pure_step trunk θ m
 
+/-- Formal part of `lem:tree-lex`. -/
 theorem nodeLabel_step_lt_iff (trunk : List Parameters) (θ : Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk) (hθ : θ.Positive) :
     nodeLabel trunk m < nodeLabel (trunk ++ [θ]) m ↔ ¬ PureIndel θ := by
@@ -193,6 +195,7 @@ theorem nodeLabel_extension_lt (trunk extension : List Parameters) (m : ℕ)
         have hrest := ih (trunk ++ [θ]) ht' hr ⟨η, hη, hnonpure⟩
         simpa [List.append_assoc] using lt_of_le_of_lt hfirst hrest
 
+/-- Formal part of `lem:tree-lex`. -/
 theorem nodeLabel_extension_eq_iff (trunk extension : List Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk) (he : PathPositive extension) :
     nodeLabel (trunk ++ extension) m = nodeLabel trunk m ↔ PurePath extension := by
@@ -201,7 +204,11 @@ theorem nodeLabel_extension_eq_iff (trunk extension : List Parameters) (m : ℕ)
   · intro heq
     by_contra hp
     have hactive : ∃ θ ∈ extension, ¬ PureIndel θ := by
-      simpa only [PurePath, not_forall, not_implies] using hp
+      by_contra noWitness
+      apply hp
+      intro θ hθ
+      by_contra nonpure
+      exact noWitness ⟨θ,hθ,nonpure⟩
     have hlt := nodeLabel_extension_lt trunk extension m hm ht he hactive
     rw [heq] at hlt
     exact lt_irrefl _ hlt
@@ -264,7 +271,7 @@ theorem node_mean_append_path (trunk path : List Parameters) (m : ℕ) :
   ring
 
 /-- A surviving quotient edge may have pure-substitution segments on either
-side. Its survival is still obtained from original-tree pair observations. -/
+side. Its survival is still obtained from original-tree pair observations. Formal part of `prop:tree-edges`. -/
 theorem observed_quotient_edge_survival
     (trunk before after down inside outside : List Parameters) (θ : Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk) (hb : PathPositive before)
@@ -290,7 +297,7 @@ theorem observed_quotient_edge_survival
     (ne_of_gt (nodeMean_pos _ _ hm hlower)) (ne_of_gt (pathGrowth_pos down hd))
 
 /-- The insertion inverse uses that recovered survival, so all numerical
-inputs in this statement are original observed fork moments. -/
+inputs in this statement are original observed fork moments. Formal part of `prop:tree-edges`. -/
 theorem observed_quotient_edge_insertion
     (trunk before after down inside outside : List Parameters) (θ : Parameters) (m : ℕ)
     (hm : 0 < m) (ht : PathPositive trunk) (hb : PathPositive before)
@@ -325,7 +332,7 @@ theorem erasePure_cons (θ : Parameters) (rest : List Parameters) :
   by_cases hθ : PureIndel θ <;> simp [erasePure, hθ]
 
 /-- Erasure preserves all indel regressions and, crucially, the exact
-survival factor in every original leaf-to-leaf path. -/
+survival factor in every original leaf-to-leaf path. Formal part of `prop:tree-metric`. -/
 theorem erasePure_profiles (path : List Parameters) :
     pathGrowth (erasePure path) = pathGrowth path ∧
       pathIntercept (erasePure path) = pathIntercept path ∧
@@ -363,6 +370,7 @@ theorem quotient_substitution_distance_recovered (trunk left right : List Parame
   rw [(erasePure_profiles left).2.2, (erasePure_profiles right).2.2]
   exact observed_substitution_distance trunk left right m hm ht hl hr
 
+/-- Formal part of `prop:tree-metric`. -/
 theorem actual_tree_quotient_substitution_distance (context : TreeContext) {t u : Evolution}
     (left : TipRoute t) (right : TipRoute u)
     (htree : (plug context (.fork t u)).Valid) (m : ℕ) (hm : 0 < m)

@@ -1,4 +1,8 @@
-import Mathlib
+module
+public import IndelMoments.Defs
+public import Mathlib
+
+@[expose] public section
 
 /-!
 Exact recovery of an arbitrary finite rooted hierarchy from its cophenetic
@@ -24,21 +28,13 @@ noncomputable section
 variable {α : Type*} [Fintype α] [DecidableEq α]
 variable {β : Type*} [LinearOrder β] [Zero β]
 
-/-- The leaf-cluster representation of a finite rooted tree without unary
+/- The leaf-cluster representation of a finite rooted tree without unary
 vertices. Distinct intersecting clusters are nested. -/
-structure Hierarchy (α : Type*) [Fintype α] [DecidableEq α] where
-  clusters : Finset (Finset α)
-  nonempty : ∀ C ∈ clusters, C.Nonempty
-  root_mem : Finset.univ ∈ clusters
-  singleton_mem : ∀ a : α, {a} ∈ clusters
-  laminar : ∀ A ∈ clusters, ∀ B ∈ clusters,
-    A ⊆ B ∨ B ⊆ A ∨ Disjoint A B
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 namespace Hierarchy
 
-def IsPairAncestor (H : Hierarchy α) (a b : α) (C : Finset α) : Prop :=
-  C ∈ H.clusters ∧ a ∈ C ∧ b ∈ C ∧
-    ∀ D ∈ H.clusters, a ∈ D → b ∈ D → C ⊆ D
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem exists_pairAncestor (H : Hierarchy α) (a b : α) :
     ∃ C, H.IsPairAncestor a b C := by
@@ -59,9 +55,7 @@ theorem exists_pairAncestor (H : Hierarchy α) (a b : α) :
     simpa [heq]
   · exact False.elim (Finset.disjoint_left.mp hdis haC haD)
 
-def pairAncestor (H : Hierarchy α) (a b : α) : Finset α := by
-  classical
-  exact Finset.univ.filter (fun x => ∀ C ∈ H.clusters, a ∈ C → b ∈ C → x ∈ C)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem pairAncestor_spec (H : Hierarchy α) (a b : α) :
     H.IsPairAncestor a b (H.pairAncestor a b) := by
@@ -123,7 +117,11 @@ theorem cluster_pair_witness (H : Hierarchy α) {C : Finset α}
     intro hCA
     exact hAneC (Finset.Subset.antisymm hAC hCA)
   obtain ⟨b, hbC, hbA⟩ : ∃ b ∈ C, b ∉ A := by
-    simpa only [Finset.subset_iff, not_forall, not_implies] using hnot
+    by_contra noWitness
+    apply hnot
+    intro b hbC
+    by_contra hbA
+    exact noWitness ⟨b,hbC,hbA⟩
   have hab : a ≠ b := by
     intro heq
     exact hbA (heq ▸ haA)
@@ -145,14 +143,11 @@ theorem cluster_pair_witness (H : Hierarchy α) {C : Finset α}
   have hAD_eq : A = D := Finset.eq_of_subset_of_card_le hAD hDAcard
   exact hbA (hAD_eq.symm ▸ hbD)
 
-/-- Internal heights increase strictly toward descendants. No condition is
+/- Internal heights increase strictly toward descendants. No condition is
 placed on singleton heights, so zero-variance pendant edges are allowed. -/
-def InternalHeights (H : Hierarchy α) (height : Finset α → β) : Prop :=
-  ∀ A ∈ H.clusters, ∀ B ∈ H.clusters,
-    2 ≤ A.card → A ⊆ B → A ≠ B → height B < height A
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
-def cophenetic (H : Hierarchy α) (height : Finset α → β) (a b : α) : β :=
-  if a = b then 0 else height (H.pairAncestor a b)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem height_le_of_subset (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) {A B : Finset α}
@@ -164,10 +159,9 @@ theorem height_le_of_subset (H : Hierarchy α) {height : Finset α → β}
 
 end Hierarchy
 
-/-- A cluster computed solely from an observed off-diagonal matrix and a
+/- A cluster computed solely from an observed off-diagonal matrix and a
 threshold. The pivot is included without reading a diagonal entry. -/
-def thresholdCluster (R : α → α → β) (a : α) (t : β) : Finset α :=
-  Finset.univ.filter (fun b => b = a ∨ t ≤ R a b)
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 theorem thresholdCluster_eq (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) {C : Finset α}
@@ -203,15 +197,12 @@ theorem thresholdCluster_eq (H : Hierarchy α) {height : Finset α → β}
         (H.pairAncestor_card hne) hsub
       simpa [Hierarchy.cophenetic, hne] using hle
 
-/-- Explicit reconstruction: singleton clades, together with every cluster
+/- Explicit reconstruction: singleton clades, together with every cluster
 thresholded at the observed value of a distinct leaf pair. -/
-def recoverHierarchy (R : α → α → β) : Finset (Finset α) :=
-  (Finset.univ.image (fun a : α => ({a} : Finset α))) ∪
-    ((Finset.univ.filter (fun p : α × α => p.1 ≠ p.2)).image
-      (fun p => thresholdCluster R p.1 (R p.1 p.2)))
+-- Shared mathematical definition relocated unchanged to IndelMoments.Defs.
 
 /-- The complete rooted hierarchy is identified for an arbitrary finite
-number of leaves. There is no supplied clade list in the reconstruction. -/
+number of leaves. There is no supplied clade list in the reconstruction. Formal part of `thm:tree-topology`. -/
 theorem recoverHierarchy_exact (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) :
     recoverHierarchy (H.cophenetic height) = H.clusters := by
