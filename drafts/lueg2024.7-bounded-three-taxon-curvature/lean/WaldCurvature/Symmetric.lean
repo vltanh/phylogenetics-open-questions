@@ -14,6 +14,23 @@ theorem axis_transverse_nonneg (w : V) :
   · exact div_nonneg (add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _))
       (sq_nonneg _)) (by norm_num)
 
+private def symmetricInverseCore (r : ℝ) : M :=
+  !![1+r,-r,-r; -r,1+r,-r; -r,-r,1+r]
+
+private theorem inverse_equicorrelation (r : ℝ) (h₁ : 1-r ≠ 0) (h₂ : 2*r+1 ≠ 0) :
+    inverseCorrelation (equicorrelation r) =
+      ((1-r)*(2*r+1))⁻¹ • symmetricInverseCore r := by
+  have hdet : delta (equicorrelation r) = (1-r)^2 * (2*r+1) := by
+    simp [delta, equicorrelation]
+    ring
+  rw [inverseCorrelation, hdet]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [equicorrelation, symmetricInverseCore] <;>
+    field_simp [h₁, h₂] <;> ring
+
+set_option maxHeartbeats 2400000 in
+set_option maxRecDepth 4000 in
 theorem equicorrelation_tensors (r : ℝ) (hr : 0 ≤ r) (hr1 : r < 1) (w : V) :
     quadratic (gramMatrix (equicorrelation r)) w =
       axisGram r * axisPart w + transverseGram r * transversePart w ∧
@@ -24,26 +41,26 @@ theorem equicorrelation_tensors (r : ℝ) (hr : 0 ≤ r) (hr1 : r < 1) (w : V) :
   have h2 : r + 1 ≠ 0 := by linarith
   have h3 : 2*r + 1 ≠ 0 := by linarith
   have h4 : 2*r^2 + 1 ≠ 0 := by positivity
-  have hd : delta (equicorrelation r) = (r-1)^2 * (2*r+1) := by
-    simp [delta, equicorrelation]; ring
-  have hh : delta (squaredCoordinates (equicorrelation r)) =
-      (r-1)^2 * (r+1)^2 * (2*r^2+1) := by
-    simp [delta, squaredCoordinates, equicorrelation]; ring
-  have hdne : delta (equicorrelation r) ≠ 0 := by
-    rw [hd]
-    exact mul_ne_zero (pow_ne_zero _ h1) h3
-  have hhne : delta (squaredCoordinates (equicorrelation r)) ≠ 0 := by
-    rw [hh]
-    exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ h1) (pow_ne_zero _ h2)) h4
-  simp only [delta, squaredCoordinates, equicorrelation] at hdne hhne
-  constructor <;>
-    simp [quadratic, gramMatrix, curvatureMatrix, bivectorMatrix, curvatureNumerator,
-      gram, metric, normalInner, normalPair, dot, diagonal, tangent, e,
-      inverseCorrelation, squaredCoordinates, equicorrelation, axisGram, transverseGram,
-      axisPart, transversePart, lowerCurvature, upperCurvature,
-      Matrix.trace, Matrix.mul_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ,
-      delta] <;>
-    field_simp [h1, h2, h3, h4, hdne, hhne] <;> ring
+  have hr' : 1-r ≠ 0 := sub_ne_zero.mpr (Ne.symm (ne_of_lt hr1))
+  have hp : 1-r^2 = (1-r)*(1+r) := by ring
+  have hrs : 1-r^2 ≠ 0 := by
+    rw [hp]
+    exact mul_ne_zero hr' (by linarith)
+  have hi := inverse_equicorrelation r hr' h3
+  have hii : inverseCorrelation (squaredCoordinates (equicorrelation r)) =
+      (((1-r)*(1+r))*(2*r^2+1))⁻¹ • symmetricInverseCore (r^2) := by
+    change inverseCorrelation (equicorrelation (r^2)) = _
+    simpa only [hp] using inverse_equicorrelation (r^2) hrs h4
+  constructor
+  · simp [quadratic, gramMatrix, bivectorMatrix, gram, metric, tangent, e,
+      hi, symmetricInverseCore, axisGram, transverseGram, axisPart, transversePart,
+      Matrix.trace, Matrix.mul_apply, Fin.sum_univ_succ]
+    field_simp [h1, h2, h3, h4, hr'] <;> ring
+  · simp [quadratic, curvatureMatrix, bivectorMatrix, curvatureNumerator, normalInner,
+      normalPair, dot, diagonal, tangent, e, hi, hii, symmetricInverseCore, axisGram,
+      transverseGram, axisPart, transversePart, lowerCurvature, upperCurvature,
+      Matrix.trace, Matrix.mul_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
+    field_simp [h1, h2, h3, h4, hr'] <;> ring
 
 theorem positive_gram_weights (r : ℝ) (hr : 0 ≤ r) (hr1 : r < 1) :
     0 < axisGram r ∧ 0 < transverseGram r := by
@@ -107,17 +124,35 @@ theorem extrema_attained (r : ℝ) (hr : 0 ≤ r) (hr1 : r < 1) :
     norm_num [axisPart, transversePart]
     field_simp [ne_of_gt hp.2] <;> ring
 
+private theorem rational_continuous_at_zero (p q : ℝ → ℝ) (hp : Continuous p)
+    (hq : Continuous q) (h0 : q 0 ≠ 0) :
+    ContinuousAt (fun r : ℝ => p r / q r) 0 :=
+  hp.continuousAt.div hq.continuousAt h0
+
+private theorem limit_from_value (f : ℝ → ℝ) (hf : ContinuousAt f 0)
+    {v : ℝ} (hv : f 0 = v) : Filter.Tendsto f (nhds 0) (nhds v) := by
+  subst v
+  exact hf
+
 theorem extrema_limits :
     Filter.Tendsto lowerCurvature (nhds 0) (nhds (1/8)) ∧
     Filter.Tendsto upperCurvature (nhds 0) (nhds (1/8)) := by
   have hl : ContinuousAt lowerCurvature 0 := by
     unfold lowerCurvature
-    fun_prop (disch := norm_num)
+    apply rational_continuous_at_zero
+    · fun_prop
+    · fun_prop
+    · norm_num
   have hu : ContinuousAt upperCurvature 0 := by
     unfold upperCurvature
-    fun_prop (disch := norm_num)
+    apply rational_continuous_at_zero
+    · fun_prop
+    · fun_prop
+    · norm_num
+  have hlo : lowerCurvature 0 = 1/8 := by norm_num [lowerCurvature]
+  have hup : upperCurvature 0 = 1/8 := by norm_num [upperCurvature]
   constructor
-  · simpa [lowerCurvature] using hl.tendsto
-  · simpa [upperCurvature] using hu.tendsto
+  · exact limit_from_value lowerCurvature hl hlo
+  · exact limit_from_value upperCurvature hu hup
 
 end WaldCurvature

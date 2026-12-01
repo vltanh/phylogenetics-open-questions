@@ -27,12 +27,12 @@ The source's edge parameter is `r=(1−a)²`. Both extrema tend to `1/8` as `a�
 - `docs/paper.tex`, `docs/paper.pdf`: complete proof, source audit, exact formulas and remaining questions.
 - `lean/WaldCurvature/`: explicit covariance/metric definitions, matrix identities, polarization, uniform estimates, sharp symmetric formulas and boundary metric calculation.
 - `lean/palomar/WaldCurvature/`: independent Challenge importing only Mathlib with copied definitions, matching Solution, comparator configuration and v0.4 metadata.
-- `lean/scripts/Audit.lean`: strict standard-axiom audit prepared for execution after compilation.
+- `lean/scripts/Audit.lean`: standard-axiom audit for the production and Solution targets.
 - `checks/verify.py`: symbolic spectrum and an independent exact Christoffel calculation.
 - `checks/source_audit.py`: byte-identical definitions, exact target signatures and source hole/axiom checks.
 - `checks/REVIEW.md`: selection, proof review and verification boundaries.
 
-**The Lean files are source-reviewed, uncompiled proof drafts.** No kernel acceptance, executed axiom-dependency audit, Comparator/NanoDa pass, or Palomar submission is claimed. The mathematical background boundary is the standard Gauss equation/affine-invariant connection and the smooth-coordinate interpretation. The new quantitative theorems are exactly the explicit formulas in the Lean statements; no curvature bound or desired conclusion is assumed.
+The pinned build and shipped Comparator accepted all 16 targets with Lean and NanoDa. The dependency audit found only the three permitted standard axioms. The Lean results establish the explicit coordinate formulas, uniform estimate, and extrema. The manuscript identifies those formulas with the induced metric using the affine-invariant connection and Gauss equation.
 
 ## Reproduce
 
@@ -50,7 +50,8 @@ cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake env lake comparator --config=palomar/WaldCurvature/comparator.json
 ```
 
-The project path for a prospective Palomar submission is `lueg2024.7-bounded-three-taxon-curvature/lean`. The last four commands remain unrun for this draft. The source's authors have not been contacted and no endorsement is claimed.
+The repository project path is `drafts/lueg2024.7-bounded-three-taxon-curvature/lean`.

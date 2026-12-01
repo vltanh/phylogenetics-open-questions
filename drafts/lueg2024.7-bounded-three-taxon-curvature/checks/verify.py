@@ -124,7 +124,7 @@ def check():
 
     result = {'independent_connection_comparisons': comparisons,
               'symbolic_spectrum': 'passed', 'arbitrary_plane_identity_at_I': 'passed',
-              'flat_boundary_metric': 'passed', 'lean_compiled': False}
+              'flat_boundary_metric': 'passed'}
     print(json.dumps(result, indent=2))
     return result
 

@@ -81,48 +81,130 @@ theorem error_controls_curvature (x w : V) (hw : 0 < squareNorm w)
   have hnon : 0 ≤ tensorError x := add_nonneg (entryMass_nonneg _) (entryMass_nonneg _)
   exact ratio_estimate _ _ _ _ hw hnon he h.1 h.2
 
+private theorem inverse_continuous : ContinuousAt inverseCorrelation (0 : V) := by
+  have coord (i : Fin 3) : Continuous (fun x : V => x i) := continuous_apply i
+  have hdelta : Continuous delta := by
+    unfold delta
+    exact ((((continuous_const.add (((continuous_const.mul (coord 0)).mul
+      (coord 1)).mul (coord 2))).sub ((coord 0).pow 2)).sub
+      ((coord 1).pow 2)).sub ((coord 2).pow 2))
+  have hnonzero : delta (0 : V) ≠ 0 := by norm_num [delta]
+  have hinv : ContinuousAt (fun x : V => (delta x)⁻¹) 0 :=
+    hdelta.continuousAt.inv₀ hnonzero
+  have diag (i : Fin 3) : Continuous (fun x : V => 1 - (x i)^2) :=
+    continuous_const.sub ((coord i).pow 2)
+  have off (i j k : Fin 3) : Continuous (fun x : V => x i * x j - x k) :=
+    ((coord i).mul (coord j)).sub (coord k)
+  have hadj : Continuous (fun x : V =>
+      (!![1 - (x 2)^2, x 1 * x 2 - x 0, x 0 * x 2 - x 1;
+          x 1 * x 2 - x 0, 1 - (x 1)^2, x 0 * x 1 - x 2;
+          x 0 * x 2 - x 1, x 0 * x 1 - x 2, 1 - (x 0)^2] : M)) := by
+    apply continuous_matrix
+    intro i j
+    fin_cases i <;> fin_cases j
+    all_goals first | exact diag _ | exact off _ _ _
+  unfold inverseCorrelation
+  exact hinv.smul hadj.continuousAt
+
+private theorem inverse_squares_continuous :
+    ContinuousAt (fun x : V => inverseCorrelation (squaredCoordinates x)) 0 := by
+  have hs : ContinuousAt squaredCoordinates (0 : V) := by
+    apply continuousAt_pi'
+    intro i
+    exact (continuous_apply i).continuousAt.pow 2
+  have hz : squaredCoordinates (0 : V) = 0 := by
+    ext i
+    simp [squaredCoordinates]
+  exact inverse_continuous.comp_of_eq hs hz
+
+private theorem trace_continuous : Continuous (Matrix.trace : M → ℝ) :=
+  continuous_id.matrix_trace
+
+private theorem metric_continuous (u v : V) :
+    ContinuousAt (fun x : V => metric x u v) 0 := by
+  unfold metric
+  exact trace_continuous.continuousAt.comp'
+    (((inverse_continuous.mul continuousAt_const).mul inverse_continuous).mul continuousAt_const)
+
+private theorem normal_pair_continuous (u v : V) (i : Fin 3) :
+    ContinuousAt (fun x : V => normalPair x u v i) 0 := by
+  unfold normalPair diagonal
+  exact (continuous_apply_apply i i).continuousAt.comp'
+    ((continuousAt_const.mul inverse_continuous).mul continuousAt_const)
+
+private theorem curvature_numerator_continuous (u v : V) :
+    ContinuousAt (fun x : V => curvatureNumerator x u v) 0 := by
+  let mixed (u v : V) (x : V) :=
+    inverseCorrelation x * tangent u * inverseCorrelation x * tangent v
+  have hm (u v : V) : ContinuousAt (mixed u v) 0 :=
+    ((inverse_continuous.mul continuousAt_const).mul inverse_continuous).mul continuousAt_const
+  have hc := (hm u v).sub (hm v u)
+  have ht := (trace_continuous.continuousAt.comp' (hc.mul hc)).div_const 4
+  have hn (u₁ v₁ u₂ v₂ : V) :
+      ContinuousAt (fun x : V => normalInner x (normalPair x u₁ v₁) (normalPair x u₂ v₂)) 0 := by
+    have hi (i j : Fin 3) :
+        ContinuousAt (fun x : V => inverseCorrelation (squaredCoordinates x) i j) 0 :=
+      (continuous_apply_apply i j).continuousAt.comp' inverse_squares_continuous
+    have hp (u v : V) (i : Fin 3) :
+        ContinuousAt (fun x : V => normalPair x u v i) 0 := normal_pair_continuous u v i
+    simp only [normalInner, dot, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
+    fun_prop
+  exact (ht.add (hn u u v v)).sub (hn u v u v)
+
+private theorem bivector_entries_continuous (f : V → V → V → ℝ)
+    (hf : ∀ u v : V, ContinuousAt (fun x : V => f x u v) 0) (i j : Fin 3) :
+    ContinuousAt (fun x : V => bivectorMatrix (f x) i j) 0 := by
+  fin_cases i <;> fin_cases j <;> simp [bivectorMatrix] <;> fun_prop
+
 @[fun_prop] theorem curvature_entries_continuous (i j : Fin 3) :
-    ContinuousAt (fun x : V => curvatureMatrix x i j) 0 := by
-  fin_cases i <;> fin_cases j <;>
-    simp [curvatureMatrix, bivectorMatrix, curvatureNumerator, normalInner, normalPair,
-      dot, diagonal, tangent, e, inverseCorrelation, delta, squaredCoordinates,
-      Matrix.trace, Matrix.mul_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;>
-    fun_prop (disch := norm_num)
+    ContinuousAt (fun x : V => curvatureMatrix x i j) 0 :=
+  bivector_entries_continuous curvatureNumerator curvature_numerator_continuous i j
 
 @[fun_prop] theorem gram_entries_continuous (i j : Fin 3) :
     ContinuousAt (fun x : V => gramMatrix x i j) 0 := by
-  fin_cases i <;> fin_cases j <;>
-    simp [gramMatrix, bivectorMatrix, gram, metric, tangent, e, inverseCorrelation,
-      delta, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_succ] <;>
-    fun_prop (disch := norm_num)
+  apply bivector_entries_continuous gram
+  intro u v
+  exact ((metric_continuous u u).mul (metric_continuous v v)).sub ((metric_continuous u v).pow 2)
 
 theorem tensorError_continuous : ContinuousAt tensorError 0 := by
-  simp only [tensorError, entryMass, Fin.sum_univ_succ, Pi.sub_apply]
+  change ContinuousAt (fun x : V => tensorError x) 0
+  simp only [tensorError, entryMass, Fin.sum_univ_succ, Matrix.sub_apply]
   fun_prop
 
 theorem tensorError_zero : tensorError 0 = 0 := by
   simp [tensorError, tensors_at_independence.1, tensors_at_independence.2, entryMass]
 
-/-- Full uniform limit over all tangent two-planes, not only the symmetric path. -/
+section
+attribute [local irreducible] tensorError sectional curvatureMatrix gramMatrix quadratic squareNorm
+
+/-- Uniform limit over all tangent two-planes and approaches. -/
 theorem uniform_eighth_limit (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ x : V in 𝓝 0, ∀ w : V, 0 < squareNorm w →
       0 < quadratic (gramMatrix x) w ∧ |sectional x w - 1/8| < ε := by
   have hmin : tensorError 0 < min ε 1 := by
     rw [tensorError_zero]
     exact lt_min hε (by norm_num)
-  filter_upwards [tensorError_continuous.eventually_lt continuousAt_const hmin] with x hx
-  intro w hw
+  have hnear : ∀ᶠ x : V in 𝓝 (0 : V), tensorError x < min ε 1 :=
+    ContinuousAt.eventually_lt (f := tensorError) (g := fun _ : V => min ε 1)
+      tensorError_continuous continuousAt_const hmin
+  refine hnear.mono ?_
+  intro x hx w hw
   have he1 : tensorError x ≤ 1 := le_of_lt (lt_of_lt_of_le hx (min_le_right _ _))
   have heε : tensorError x < ε := lt_of_lt_of_le hx (min_le_left _ _)
   have h := error_controls_curvature x w hw he1
   exact ⟨h.1, lt_of_le_of_lt h.2 heε⟩
 
+private theorem bounds_of_close_to_eighth (y : ℝ) (hy : |y - 1/8| < 1/8) :
+    0 < y ∧ y < 1/4 := by
+  obtain ⟨h_lower, h_upper⟩ := abs_lt.mp hy
+  constructor <;> linarith only [h_lower, h_upper]
+
 theorem eventually_positive_bounded :
     ∀ᶠ x : V in 𝓝 0, ∀ w : V, 0 < squareNorm w →
       0 < sectional x w ∧ sectional x w < 1/4 := by
-  filter_upwards [uniform_eighth_limit (1/8) (by norm_num)] with x hx
-  intro w hw
-  have h := (abs_lt.mp (hx w hw).2)
-  constructor <;> linarith
+  exact (uniform_eighth_limit (1/8) (by norm_num)).mono
+    (fun x hx w hw => bounds_of_close_to_eighth (sectional x w) (hx w hw).2)
+
+end
 
 end WaldCurvature

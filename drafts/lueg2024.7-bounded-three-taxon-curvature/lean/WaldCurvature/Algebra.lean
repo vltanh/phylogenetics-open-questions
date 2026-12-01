@@ -52,6 +52,7 @@ theorem every_bivector_simple (w : V) : ∃ u v : V, wedge u v = w := by
   · refine ⟨![1,0,-w 2 / w 0], ![0,w 0,w 1], ?_⟩
     ext i; fin_cases i <;> simp [wedge, h0] <;> field_simp <;> ring
 
+set_option maxHeartbeats 1600000 in
 theorem tensors_at_independence :
     curvatureMatrix 0 = scalarIdentity (1/2) ∧
     gramMatrix 0 = scalarIdentity 4 := by
@@ -85,21 +86,16 @@ theorem path_metric_separates (a b : ℝ) (ha : a^2 ≠ 1) (hb : b^2 ≠ 1) :
     metric (pathCoordinates a b) (pathDirectionB a) (pathDirectionB a) = edgeMetric b := by
   have hda : 1-a^2 ≠ 0 := sub_ne_zero.mpr (Ne.symm ha)
   have hdb : 1-b^2 ≠ 0 := sub_ne_zero.mpr (Ne.symm hb)
-  have hd : delta (pathCoordinates a b) = (1-a^2)*(1-b^2) := by
-    simp [delta, pathCoordinates]
+  have hd : delta (![a, a * b, b] : V) = (1 - a^2) * (1 - b^2) := by
+    simp [delta]
     ring
-  have hdne : delta (pathCoordinates a b) ≠ 0 := by
-    rw [hd]
-    exact mul_ne_zero hda hdb
-  simp only [delta, pathCoordinates, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two] at hdne
   constructor
   · simp [metric, pathCoordinates, pathDirectionA, tangent, inverseCorrelation,
-      edgeMetric, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_succ, delta]
-    field_simp [hda, hdb, hdne] <;> ring
+      edgeMetric, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_succ, hd]
+    field_simp [hda, hdb] <;> ring
   constructor <;>
     simp [metric, pathCoordinates, pathDirectionA, pathDirectionB, tangent, inverseCorrelation,
-      edgeMetric, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_succ, delta] <;>
-    field_simp [hda, hdb, hdne] <;> ring
+      edgeMetric, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_succ, hd] <;>
+    field_simp [hda, hdb] <;> ring
 
 end WaldCurvature
