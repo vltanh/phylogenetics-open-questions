@@ -41,11 +41,6 @@ TARGETS = [
 ]
 
 
-def definitions(module):
-    text = (LEAN / "QRInconsistency" / f"{module}.lean").read_text()
-    return text[text.index("namespace QRInconsistency"):].rstrip() + "\n"
-
-
 def declaration(module, name):
     text = (LEAN / "QRInconsistency" / f"{module}.lean").read_text()
     match = re.search(r"^theorem " + re.escape(name) + r"\b[\s\S]*? := by", text, re.M)
@@ -55,9 +50,7 @@ def declaration(module, name):
 
 
 def generated():
-    shared = "".join(f"-- BEGIN SHARED {name}\n{definitions(name)}-- END SHARED {name}\n\n"
-                     for name in ["Defs", "FiniteDefs"])
-    challenge = "import Mathlib\n\n" + shared + "namespace QRInconsistencyChallenge\n\nopen QRInconsistency\nopen scoped BigOperators Topology\n\n"
+    challenge = "import QRInconsistency.FiniteDefs\n\nnamespace QRInconsistencyChallenge\n\nopen QRInconsistency\nopen scoped BigOperators Topology\n\n"
     solution = "import QRInconsistency.Main\n\nnamespace QRInconsistencyChallenge\n\nopen QRInconsistency\nopen scoped BigOperators Topology\n\n"
     for module, name, args in TARGETS:
         statement = declaration(module, name)
@@ -73,8 +66,8 @@ def generated():
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    audit = "import QRInconsistency.Main\n\n" + "\n".join(
-        "#print axioms QRInconsistency." + name for _, name, _ in TARGETS) + "\n"
+    audit = "import QRInconsistency.Solution\n\n" + "\n".join(
+        "#print axioms QRInconsistencyChallenge." + name for _, name, _ in TARGETS) + "\n"
     return {
         PALOMAR / "Challenge.lean": challenge,
         PALOMAR / "Solution.lean": solution,
@@ -119,8 +112,11 @@ def verify_sources():
             assert forbidden == ["sorry"] * len(TARGETS)
         else:
             assert not forbidden, (p, forbidden)
-    assert (PALOMAR / "Challenge.lean").read_text().splitlines()[0] == "import Mathlib"
-    print(f"PASS: {len(TARGETS)} exact interfaces, both canonical definition blocks, source admission audit.")
+    assert (PALOMAR / "Challenge.lean").read_text().splitlines()[0] == "import QRInconsistency.FiniteDefs"
+    for name in ("Defs", "FiniteDefs"):
+        code = strip_comments((LEAN / "QRInconsistency" / f"{name}.lean").read_text())
+        assert not re.search(r"\b(theorem|lemma|axiom|sorry|admit)\b", code)
+    print(f"PASS: {len(TARGETS)} exact interfaces, theorem-free model modules, source admission audit.")
 
 
 def source_files():

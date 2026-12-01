@@ -76,14 +76,16 @@ theorem law_positive (x y z : ℝ)
   fin_cases i <;> simp [balancedLaw, leading, second, side, middle] <;>
     linarith [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2]
 
+set_option maxHeartbeats 1600000 in
 theorem law_strict_order (x y z : ℝ)
     (hx : 0 < x ∧ x < 1) (hy : 0 < y ∧ y < 1) (hz : 0 < z ∧ z < 1) :
     ∀ i j, level j < level i → balancedLaw x y z j < balancedLaw x y z i := by
   have h := positive_profile x y z hx hy hz
   intro i j hij
   fin_cases i <;> fin_cases j <;>
-    norm_num [level, balancedLaw, leading, second, side, middle] at hij ⊢ <;>
-    linarith [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2]
+    norm_num [level, leading, second, side, middle] at hij <;>
+    simp only [balancedLaw, leading, second, side, middle] <;>
+    norm_num <;> linarith [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2]
 
 theorem middle_lt_third (x y z : ℝ)
     (hx : 0 < x ∧ x < 1) (hy : 0 < y ∧ y < 1) (hz : 0 < z ∧ z < 1) :

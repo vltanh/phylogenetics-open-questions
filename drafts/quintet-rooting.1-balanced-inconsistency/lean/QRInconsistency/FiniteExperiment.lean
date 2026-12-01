@@ -83,9 +83,9 @@ theorem expectation_rename (p : QuintetVector) (e : Equiv.Perm (Fin 15))
           ∑ i, p (e i) * expectation p n (fun w => f (e i, w)) := by
         apply Finset.sum_congr rfl
         intro i _
-        rw [ih, he]
+        rw [ih (fun w => f (e i, w)), he]
       _ = ∑ i, p i * expectation p n (fun w => f (i, w)) :=
-        e.sum_comp (fun i => p i * expectation p n (fun w => f (i, w)))
+        Equiv.sum_comp e (fun i => p i * expectation p n (fun w => f (i, w)))
 
 theorem count_rename (e : Equiv.Perm (Fin 15)) (n : ℕ)
     (w : History n) (i : Fin 15) :
@@ -94,7 +94,7 @@ theorem count_rename (e : Equiv.Perm (Fin 15)) (n : ℕ)
   | zero => rfl
   | succ n ih =>
     simp only [count, rename, ih]
-    rw [e.apply_eq_iff_eq_symm_apply]
+    simp only [e.apply_eq_iff_eq_symm_apply]
 
 theorem empirical_rename (e : Equiv.Perm (Fin 15)) (n : ℕ)
     (w : History n) (i : Fin 15) :
@@ -144,7 +144,12 @@ theorem six_cones_cover (f : QuintetVector) (hne : f 4 ≠ f 11) :
   have h5 := h (5 : Fin 6)
   simp only [ConeEvent, cone, within, contrast, middlePermutation,
     Equiv.refl_apply, Equiv.trans_apply, Equiv.swap_apply_def] at h0 h1 h2 h3 h4 h5
-  norm_num at h0 h1 h2 h3 h4 h5
+  norm_num [Equiv.swap_apply_def] at h0 h1 h2 h3 h4 h5
+  rw [add_comm (|f 5 - f 8|) (|f 4 - f 11|)] at h3
+  rw [abs_sub_comm (f 8) (f 11), abs_sub_comm (f 5) (f 4),
+    add_comm (|f 11 - f 8|) (|f 4 - f 5|)] at h4
+  rw [abs_sub_comm (f 5) (f 11)] at h2 h5
+  rw [add_comm (|f 11 - f 5|) (|f 4 - f 8|)] at h5
   have hcut1 : 2 * (f 4 + f 11 - f 5 - f 8) ^ 2 ≤
       (f 4 - f 11) ^ 2 + (f 5 - f 8) ^ 2 := by
     apply opposite_cut_bound (f 1 - f 2)
@@ -154,12 +159,12 @@ theorem six_cones_cover (f : QuintetVector) (hne : f 4 ≠ f 11) :
       (f 4 - f 5) ^ 2 + (f 11 - f 8) ^ 2 := by
     apply opposite_cut_bound (f 1 - f 2)
     · convert h1 using 1 <;> congr 2 <;> ring
-    · convert h4 using 1 <;> simp only [abs_sub_comm] <;> congr 2 <;> ring
+    · convert h4 using 1 <;> congr 2 <;> ring
   have hcut3 : 2 * (f 4 + f 8 - f 11 - f 5) ^ 2 ≤
       (f 4 - f 8) ^ 2 + (f 11 - f 5) ^ 2 := by
     apply opposite_cut_bound (f 1 - f 2)
-    · convert h2 using 1 <;> simp only [abs_sub_comm] <;> congr 2 <;> ring
-    · convert h5 using 1 <;> simp only [abs_sub_comm] <;> congr 2 <;> ring
+    · convert h2 using 1 <;> congr 2 <;> ring
+    · convert h5 using 1 <;> congr 2 <;> ring
   have hs : (f 4 - f 11) ^ 2 ≤ 0 := by
     nlinarith [sq_nonneg (f 4 - f 5), sq_nonneg (f 4 - f 8),
       sq_nonneg (f 11 - f 5), sq_nonneg (f 11 - f 8), sq_nonneg (f 5 - f 8)]
@@ -176,7 +181,12 @@ theorem cone_probability_lower (p : QuintetVector) (hp : ∀ i, 0 ≤ p i)
     by_cases hne : empirical n w 4 ≠ empirical n w 11
     · obtain ⟨k, hk⟩ := six_cones_cover (empirical n w) hne
       have hrew : ConeEvent (empirical n (rename (middlePermutation k) n w)) := by
-        simpa only [empirical_rename, middlePermutation_symm] using hk
+        have he : empirical n (rename (middlePermutation k) n w) =
+            fun i => empirical n w (middlePermutation k i) := by
+          funext i
+          rw [empirical_rename, middlePermutation_symm]
+        rw [he]
+        exact hk
       have hs := Finset.single_le_sum
         (fun (j : Fin 6) _ => indicator_nonneg
           (ConeEvent (empirical n (rename (middlePermutation j) n w)))) (Finset.mem_univ k)
@@ -190,7 +200,8 @@ theorem cone_probability_lower (p : QuintetVector) (hp : ∀ i, 0 ≤ p i)
       expectation p n (fun w => indicator
         (ConeEvent (empirical n (rename (middlePermutation k) n w)))) =
         probability p n (fun w => ConeEvent (empirical n w)) :=
-    expectation_rename p (middlePermutation k) (middlePermutation_preserves p hm k) n _
+    expectation_rename p (middlePermutation k) (middlePermutation_preserves p hm k) n
+      (fun w => indicator (ConeEvent (empirical n w)))
   simp only [hi] at he
   simpa [probability] using he
 
@@ -410,7 +421,7 @@ theorem order_failure_energy (p : QuintetVector) {g : ℝ}
   · simp [indicator, hv]
     positivity
   · have hbad : ∃ i j, level j < level i ∧ empirical n w i < empirical n w j := by
-      simpa only [ValidOrder, not_forall, not_imp, not_le] using hv
+      simpa only [ValidOrder, not_forall, not_imp, not_le, exists_prop] using hv
     obtain ⟨i, j, hij, hcounts⟩ := hbad
     have hc : count n w i < count n w j :=
       (div_lt_div_iff_of_pos_right hnR).mp hcounts
@@ -422,9 +433,11 @@ theorem order_failure_energy (p : QuintetVector) {g : ℝ}
         ((count n w j - (n : ℝ) * p j) - (count n w i - (n : ℝ) * p i)) ^ 2 :=
       (sq_le_sq₀ (by positivity) (by exact (mul_nonneg hnR.le hg.le).trans hdiff.le)).2 hdiff.le
     have hi : (count n w i - (n : ℝ) * p i) ^ 2 ≤ squaredError p n w :=
-      Finset.single_le_sum (fun k _ => sq_nonneg _) (Finset.mem_univ i)
+      Finset.single_le_sum
+        (fun k _ => sq_nonneg (count n w k - (n : ℝ) * p k)) (Finset.mem_univ i)
     have hj : (count n w j - (n : ℝ) * p j) ^ 2 ≤ squaredError p n w :=
-      Finset.single_le_sum (fun k _ => sq_nonneg _) (Finset.mem_univ j)
+      Finset.single_le_sum
+        (fun k _ => sq_nonneg (count n w k - (n : ℝ) * p k)) (Finset.mem_univ j)
     rw [show indicator (¬ValidOrder (empirical n w)) = 1 by simp [indicator, hv]]
     nlinarith [sq_nonneg ((count n w i - (n : ℝ) * p i) +
       (count n w j - (n : ℝ) * p j))]
@@ -444,7 +457,7 @@ theorem finite_order_concentration (p : QuintetVector) (hp : ∀ i, 0 ≤ p i)
   have hcancel : (n : ℝ) *
       (probability p n (fun w => ¬ValidOrder (empirical n w)) * ((n : ℝ) * g ^ 2)) ≤
       (n : ℝ) * 4 := by nlinarith
-  exact (mul_le_mul_left hnR).mp hcancel
+  exact (mul_le_mul_iff_right₀ hnR).mp hcancel
 
 /-- A finite, full categorical-experiment failure bound; hence QR cannot be
 consistent when q>0 and its population has positive separation between levels. -/

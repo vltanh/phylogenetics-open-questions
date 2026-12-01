@@ -7,7 +7,7 @@ namespace QRInconsistency
 
 open scoped BigOperators
 
-def History : ℕ → Type
+noncomputable def History : ℕ → Type
   | 0 => Unit
   | n + 1 => Fin 15 × History n
 
@@ -16,7 +16,7 @@ noncomputable def expectation (p : QuintetVector) :
   | 0, f => f ()
   | n + 1, f => ∑ i : Fin 15, p i * expectation p n (fun w => f (i, w))
 
-def count : (n : ℕ) → History n → QuintetVector
+noncomputable def count : (n : ℕ) → History n → QuintetVector
   | 0, _ => fun _ => 0
   | n + 1, w => fun i => (if w.1 = i then 1 else 0) + count n w.2 i
 
@@ -30,14 +30,14 @@ noncomputable def indicator (P : Prop) : ℝ := by
 noncomputable def probability (p : QuintetVector) (n : ℕ)
     (A : History n → Prop) : ℝ := expectation p n (fun w => indicator (A w))
 
-def rename (e : Equiv.Perm (Fin 15)) : (n : ℕ) → History n → History n
+noncomputable def rename (e : Equiv.Perm (Fin 15)) : (n : ℕ) → History n → History n
   | 0, _ => ()
   | n + 1, w => (e w.1, rename e n w.2)
 
 /-- Six equally distributed assignments of two of the four middle coordinates
 to the positive side of the contrast.  The orientations inside each pair do not
 matter.  Every listed permutation is an involution. -/
-def middlePermutation (k : Fin 6) : Equiv.Perm (Fin 15) :=
+noncomputable def middlePermutation (k : Fin 6) : Equiv.Perm (Fin 15) :=
   match k.val with
   | 0 => Equiv.refl _
   | 1 => Equiv.swap 11 5
@@ -46,16 +46,16 @@ def middlePermutation (k : Fin 6) : Equiv.Perm (Fin 15) :=
   | 4 => Equiv.swap 4 8
   | _ => Equiv.swap 4 5
 
-def ConeEvent (f : QuintetVector) : Prop := cone (f 1) (f 2) (f 4) (f 11) (f 5) (f 8)
+noncomputable def ConeEvent (f : QuintetVector) : Prop := cone (f 1) (f 2) (f 4) (f 11) (f 5) (f 8)
 
-def StrictWrong (weight : ℝ) (f : QuintetVector) : Prop :=
+noncomputable def StrictWrong (weight : ℝ) (f : QuintetVector) : Prop :=
   plusScore f weight < balancedScore f weight ∨
   minusScore f weight < balancedScore f weight
 
-def MiddleMass (p : QuintetVector) (q : ℝ) : Prop :=
+noncomputable def MiddleMass (p : QuintetVector) (q : ℝ) : Prop :=
   p 4 = q ∧ p 11 = q ∧ p 5 = q ∧ p 8 = q
 
-def LevelGap (p : QuintetVector) (g : ℝ) : Prop :=
+noncomputable def LevelGap (p : QuintetVector) (g : ℝ) : Prop :=
   ∀ i j, level j < level i → g ≤ p i - p j
 
 noncomputable def squaredError (p : QuintetVector) (n : ℕ) (w : History n) : ℝ :=

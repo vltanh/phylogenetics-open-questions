@@ -15,6 +15,7 @@ theorem profileGap_pos (x y z : ℝ)
       (lt_min (sub_pos.mpr h.2.2.1)
         (lt_min (sub_pos.mpr h.2.2.2.1) (sub_pos.mpr h.2.1))))
 
+set_option maxHeartbeats 1600000 in
 theorem law_level_gap (x y z : ℝ)
     (hx : 0 < x ∧ x < 1) (hy : 0 < y ∧ y < 1) (hz : 0 < z ∧ z < 1) :
     LevelGap (balancedLaw x y z) (profileGap x y z) := by
@@ -33,7 +34,8 @@ theorem law_level_gap (x y z : ℝ)
       (le_trans (min_le_right _ _) (min_le_right _ _)))
   intro i j hij
   fin_cases i <;> fin_cases j <;>
-    norm_num [level, balancedLaw, leading, second, side, middle] at hij ⊢ <;>
+    norm_num [level, leading, second, side, middle] at hij <;>
+    norm_num [balancedLaw, leading, second, side, middle] <;>
     linarith [hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2.1, hp.2.2.2.2.2]
 
 theorem balanced_middle_mass (x y z : ℝ) :

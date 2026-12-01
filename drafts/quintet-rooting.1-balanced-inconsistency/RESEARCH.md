@@ -42,4 +42,4 @@ The exact multinomial covariance and the local cone yield a hand-derived Gaussia
 
 ## Review boundary
 
-All numbered paper results have matching source-level Lean statements and proofs. The published continuous-time MSC probability formula and finite root-to-class table are the model/interpretation inputs. No compilation, kernel verification, Comparator/NanoDa execution, or external Palomar registration has been performed.
+All numbered paper results have matching Lean statements and proofs. The pinned build, both Comparator kernels and the full dependency audit passed. The published continuous-time MSC probability formula and finite root-to-class table are explicit inputs to the model interpretation.

@@ -1,6 +1,6 @@
 # Quintet Rooting is inconsistent on every positive balanced quintet
 
-**Status:** **Claimed (solved)** for `quintet-rooting.1` and its duplicate `qr-star.1`.
+**Status:** **Claimed** for `quintet-rooting.1` and its duplicate `qr-star.1`.
 
 **Primary question:** `quintet-rooting.1` (Tabatabaee, Sarker and Warnow, 2022).
 The duplicate consistency question `qr-star.1` supplies context and is not a second package.
@@ -40,9 +40,9 @@ The separate [asymptotic research note](docs/asymptotic-notes.md) derives a shar
 
 ## Verification status
 
-The Lean proofs are **source-reviewed, uncompiled drafts**. No Lean elaboration, kernel check, executed axiom audit, Comparator, NanoDa, external submission, or acceptance is claimed. There are no source admissions or custom axioms in the proof library or Solution. Only the independent Challenge has intentional proof placeholders. The Challenge imports Mathlib alone and copies both canonical definition modules exactly; it does not import the solution library.
+The pinned Lean build passed all 23 targets. Comparator accepted the Solution in Lean and NanoDa. The dependency audit checked 225 library and Solution declarations and found only the permitted standard axioms. The Challenge imports the two model modules containing only definitions. It restates the original theorem targets with deliberate proof holes.
 
-The original MSC-to-15-topology-law correspondence is cited background. It is independently checked by enumerating Kingman histories and suppressing roots; this package does not re-formalize the continuous-time MSC process. The actual statistical experiment in Lean is the finite product law with those explicit probabilities. It assumes no asymptotic error bound or score-separation conclusion.
+The original MSC-to-15-topology-law correspondence is cited background. It was independently checked by enumerating Kingman histories and suppressing roots; this package does not re-formalize the continuous-time MSC process. The actual statistical experiment in Lean is the finite product law with those explicit probabilities. It assumes no asymptotic error bound or score-separation conclusion.
 
 ## Reproduce
 
@@ -56,11 +56,10 @@ python3 checks/package.py --check
 
 Rebuild the PDF with `latexmk -pdf paper.tex` in `docs/`. After source changes, `python3 checks/package.py` regenerates the independent interfaces and deterministic archive.
 
-The following verification steps are prepared but were not run:
+Run the formal verification from the Lean project directory.
 
 ```sh
 cd lean
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/QRInconsistency/comparator.json

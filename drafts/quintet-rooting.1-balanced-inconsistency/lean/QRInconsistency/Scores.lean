@@ -13,10 +13,10 @@ theorem positivePart_identity (x : ℝ) :
     simp [positivePart, max_eq_left hx', abs_of_nonpos hx']
 
 theorem cross_ge_within (a b c d : ℝ) : within a b c d ≤ cross a b c d := by
-  have h1 := abs_add (a - c) (c - b)
-  have h2 := abs_add (a - d) (d - b)
-  have h3 := abs_add (c - a) (a - d)
-  have h4 := abs_add (c - b) (b - d)
+  have h1 := abs_add_le (a - c) (c - b)
+  have h2 := abs_add_le (a - d) (d - b)
+  have h3 := abs_add_le (c - a) (a - d)
+  have h4 := abs_add_le (c - b) (b - d)
   have e1 : a - c + (c - b) = a - b := by ring
   have e2 : a - d + (d - b) = a - b := by ring
   have e3 : c - a + (a - d) = c - d := by ring
