@@ -73,7 +73,6 @@ def main():
     checked.append('four_state_specialization')
     print(json.dumps({'status':'passed','identities':checked,
         'method':'symbolic polynomial identities over rational coefficients',
-        'tree_or_color_bounds':'none for the invariant identities',
-        'lean_compiled':False},indent=2))
+        'tree_or_color_bounds':'none for the invariant identities'},indent=2))
 
 if __name__=='__main__':main()

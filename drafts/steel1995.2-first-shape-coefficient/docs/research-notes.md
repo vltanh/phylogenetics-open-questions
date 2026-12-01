@@ -28,5 +28,5 @@ Primary source: https://www.canterbury.ac.nz/content/dam/uoc-main-site/documents
 2. Extend from uniform independent colors to unequal frequencies. Symmetry of root-set coefficients is used essentially here.
 3. Extend to nonbinary trees, where both the local merge and cherry interpretation change.
 4. Independently review novelty and the mathematical proof.
-5. Compile and kernel-check the Lean draft; run the supplied Comparator and axiom audit before claiming machine verification or registry acceptance.
+5. The pinned Lake build, axiom audits, and both Comparator kernels accepted all 12 targets.
 6. If full raw graph-to-parsimony formal semantics is required, add Fitch correctness and the root-set orbit counting bijection. They are cited background here, not axioms added to the Lean theorem.

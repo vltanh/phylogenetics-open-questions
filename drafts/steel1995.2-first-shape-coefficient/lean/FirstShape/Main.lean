@@ -11,7 +11,10 @@ theorem profile_invariant (x : ℚ) (t : Shape) : Invariant x t := by
   | leaf =>
       constructor <;>
         norm_num [profile, zeroProfile, stats, lowA1, lowB1, lowA2, lowB2,
-          lowC2, third, correctedThird, closedThird] <;> ring
+          lowC2, third, correctedThird, closedThird] <;>
+        first
+        | (right; ring)
+        | ring
   | fork a b ha hb =>
       have ha3 : (profile x a).a3 = correctedThird x (stats a) -
           x * (profile x a).b3 - x * (x - 1) / 2 * (profile x a).c3 -
@@ -121,7 +124,7 @@ theorem third_count_formula (r : ℚ) (t : Shape) (ht : Large t) :
   rcases large_stats t ht with ⟨hi, hb, hc⟩
   rw [corrected_count]
   simp only [correctedThird]
-  rw [hi, hb, hc, stats_n]
+  rw [hb, hi, hc, stats_n]
   ring
 
 /-- Corollary 1.2: exact score-three difference for equal-sized trees. -/

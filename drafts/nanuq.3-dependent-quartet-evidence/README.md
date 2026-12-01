@@ -9,7 +9,7 @@ familywise option for false non-cut seed labels. The method needs no estimated c
 matrix or fitted species network. This is a **constructive partial answer** using established
 betting and e-BH ideas; publication priority and power relative to existing methods remain open.
 
-The [paper](docs/paper.pdf), [LaTeX source](docs/paper.tex), [proof draft](lean/QuartetEvidence/Main.lean),
+The [paper](docs/paper.pdf), [LaTeX source](docs/paper.tex), [Lean proof](lean/QuartetEvidence/Main.lean),
 and [Palomar files](lean/palomar/QuartetEvidence/) follow the reference package layout.
 
 ## What is proved in the draft
@@ -63,10 +63,9 @@ covered. `fwer_crossings` is the separate cumulative crossing output.
   occur in the library or Solution; 22 intentional placeholders occur only in the Challenge.
 - Submission metadata validates against the official v0.4 schema.
 
-**Lean compilation was omitted as requested.** These are mathematically reviewed and
-source-reviewed proof drafts, not kernel-verified proofs. Lean/Lake, the runtime axiom audit,
-Comparator and NanoDa have not been run. See [SUBMISSION.md](SUBMISSION.md) for the prepared
-verification commands and submission paths.
+The pinned build and sandboxed Comparator passed all 22 targets with Lean’s
+default kernel and NanoDa. An enforcing audit checked the permitted standard
+dependencies of 151 local declarations. [Verification commands](SUBMISSION.md)
 
 ## Boundaries that matter
 
@@ -91,6 +90,9 @@ or continuous-time process formalization is asserted.
   quartet outliers for goodness-of-fit to a candidate network.
 - [Wang–Ramdas (2022)](https://arxiv.org/abs/2009.02824) introduced e-BH and its guarantee under
   arbitrary dependence. That general principle is prior art.
+- Wang, Dandapanthula and Ramdas (2025) establish stopped e-BH for e-processes
+  valid under the same global filtration. Here each history contains all
+  completed loci. [Stopped e-BH](https://doi.org/10.1016/j.spl.2025.110512)
 - [Shafer et al. (2011)](https://doi.org/10.1214/10-STS347) covers established betting evidence.
 - [TINNiK (2024)](https://doi.org/10.1186/s13015-024-00266-2) supplies the broader phylogenetic
   cut-model context, not a theorem proved by this package.

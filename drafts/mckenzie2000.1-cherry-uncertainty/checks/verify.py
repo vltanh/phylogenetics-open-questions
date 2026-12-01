@@ -115,7 +115,7 @@ def main():
               "source_target_pairs": tree_pairs, "radius_checks": radius_checks,
               "witness_checks": witness_checks, "exact_null_checks": law_checks,
               "enumeration": per_n,
-              "lean_compilation": "not run (requested draft workflow)"}
+              "script_invokes_lean": False}
     print(json.dumps(report, indent=2))
 
 

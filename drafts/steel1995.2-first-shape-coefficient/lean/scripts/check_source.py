@@ -21,4 +21,4 @@ cfg=json.loads((p/'palomar/FirstShape/comparator.json').read_text())
 assert cfg['theorem_names']==['FirstShapeChallenge.'+n for n in b]
 assert challenge.count('  sorry\n')==len(b)
 print(json.dumps({'status':'passed','targets':len(b),'definition_fidelity':'exact',
-                 'statement_fidelity':'exact','proof_holes':0,'lean_compiled':False},indent=2))
+                 'statement_fidelity':'exact','proof_holes':0},indent=2))

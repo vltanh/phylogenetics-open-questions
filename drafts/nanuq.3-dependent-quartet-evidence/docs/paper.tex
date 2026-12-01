@@ -1,9 +1,8 @@
-\pdfoutput=1
 \documentclass[11pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.9in]{geometry}
 \usepackage{xcolor}
 \usepackage[hyphens]{url}
 \usepackage{xurl}
@@ -19,7 +18,7 @@
 \newcommand{\lean}[1]{\nolinkurl{#1}}
 \title[Exact dependent-quartet evidence]{Exact sequential quartet tests under within-locus dependence}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026. Research draft; Lean source reviewed, not compiled.}
+\date{November 29, 2026. Research draft with Lean and NanoDa verification.}
 \subjclass[2020]{Primary 62G10; Secondary 62L10, 92D15}
 \keywords{quartet concordance factor, tree of blobs, e-value, multiple testing, optional stopping}
 \setlength{\emergencystretch}{1em}
@@ -56,11 +55,12 @@ without specifying a candidate network or its numerical parameters.
 The underlying statistical tools are established. Likelihood-ratio betting,
 nonnegative martingales, and their maximal inequalities are classical; modern
 accounts appear in \cite{SSVV}. Wang and Ramdas introduced e-BH and proved its
-false discovery rate guarantee under arbitrary dependence \cite{WR}. We use that
-principle, supply its finite proof, and specialize it to the three-axis quartet
-null. The contribution is the explicit composite-null construction, exact sparse
-sampling implementation, and a common formal treatment of its limitations. A
-publication-priority review beyond these sources remains necessary.
+false discovery rate guarantee under arbitrary dependence \cite{WR}.
+Wang, Dandapanthula and Ramdas establish stopped e-BH on a common global
+filtration \cite{WDR}. We use histories of completed loci and establish validity
+from conditional equality in that filtration. The specialization gives an
+explicit three-axis construction, exact sparse count updates and finite
+certificates for its limitations.
 
 A \emph{cut concordance factor} is a probability vector with at least two equal
 coordinates. It includes both major and minor distinct entries. This is the cut
@@ -331,7 +331,7 @@ dependence; these examples have strictly positive false-rejection probabilities,
 so the numerical checks are not confined to vacuous non-rejection cases.
 
 The Lean development uses real arithmetic and explicit finite histories. Every
-numbered result above has a proof draft in \texttt{QuartetEvidence/Main.lean};
+numbered result above has a verified proof in \texttt{QuartetEvidence/Main.lean}.
 Table~\ref{tab:alignment} gives the correspondence. In particular the mean
 capital law is derived from conditional category equality, not assumed as a
 surrogate for the scientific theorem. The formal statements permit a supplied
@@ -363,11 +363,10 @@ Proposition~\ref{prop:bias} & \lean{current_locus_selection_bias} \\
 \end{tabular}
 \end{table}
 
-The implementation and proof drafts were AI-written and reviewed at source level.
-Lean compilation, kernel replay, the runtime axiom audit, Comparator/NanoDa and human
-review remain pending. Independent Challenge/Solution statements and submission
-metadata are supplied. The catalogue question remains \emph{partial}: this is an
-exact dependence-safe option, with no optimal-power or full-reconstruction claim.
+The pinned Lean build passed. The sandboxed Comparator accepted all 22
+targets with Lean and NanoDa, and the local audit checked the standard axiom
+dependencies of 151 declarations. The catalogue question remains \emph{partial}.
+The finite guarantees apply to cut-CF screening and false non-cut seeds.
 
 \begin{thebibliography}{9}
 \bibitem{NANUQ}
@@ -388,6 +387,10 @@ G.~Shafer, A.~Shen, N.~Vereshchagin, and V.~Vovk,
 Test martingales, Bayes factors and p-values,
 \emph{Statistical Science} \textbf{26} (2011), 84--101.
 \url{https://doi.org/10.1214/10-STS347}.
+\bibitem{WDR}
+H.~Wang, S.~Dandapanthula, and A.~Ramdas, Anytime-valid FDR control with the
+stopped e-BH procedure, \emph{Statistics \& Probability Letters} \textbf{226}
+(2025), 110512. \url{https://doi.org/10.1016/j.spl.2025.110512}.
 \bibitem{TINNIK}
 E.~S.~Allman, H.~Ba\~nos, J.~D.~Mitchell, and J.~A.~Rhodes,
 TINNiK: inference of the tree of blobs of a species network under the coalescent model,

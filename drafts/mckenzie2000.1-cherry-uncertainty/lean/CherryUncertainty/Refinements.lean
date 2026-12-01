@@ -77,7 +77,9 @@ def addSingles : ℕ → Macro → Macro
 
 theorem addPairs_not_single (n : ℕ) (m : Macro) (hm : m.isSingle = false) :
     (addPairs n m).isSingle = false := by
-  cases n <;> simp [addPairs, Macro.isSingle, hm]
+  cases n with
+  | zero => exact hm
+  | succ n => rfl
 
 @[simp] theorem addBlocks_singles (n : ℕ) (m : Macro) :
     (addBlocks n m).singles = m.singles := by
@@ -93,11 +95,15 @@ theorem addPairs_not_single (n : ℕ) (m : Macro) (hm : m.isSingle = false) :
 
 theorem addBlocks_not_single (n : ℕ) (m : Macro) (hm : m.isSingle = false) :
     (addBlocks n m).isSingle = false := by
-  cases n <;> simp [addBlocks, Macro.isSingle, hm]
+  cases n with
+  | zero => exact hm
+  | succ n => rfl
 
 theorem addSingles_not_single (n : ℕ) (m : Macro) (hm : m.isSingle = false) :
     (addSingles n m).isSingle = false := by
-  cases n <;> simp [addSingles, Macro.isSingle, hm]
+  cases n with
+  | zero => exact hm
+  | succ n => rfl
 
 @[simp] theorem addSingles_singles (n : ℕ) (m : Macro) :
     (addSingles n m).singles = m.singles + n := by
@@ -112,8 +118,8 @@ theorem addSingles_cherries (n : ℕ) (m : Macro) (hm : m.isSingle = false) :
   induction n with
   | zero => rfl
   | succ n ih =>
-      simp [addSingles, Macro.cherries, Macro.isSingle,
-        addSingles_not_single n m hm, ih]
+      rw [addSingles, Macro.cherries, addSingles_not_single n m hm, ih]
+      rfl
 
 /-- Pair `2a` singletons, combine these pairs and all blocks, then attach remaining
 singletons one at a time to an already nonsingleton seed. -/

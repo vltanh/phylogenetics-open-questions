@@ -125,8 +125,7 @@ def main():
                              'r4':exact_counts(t,4)[3],'r5':exact_counts(t,5)[3]})
     result={'status':'passed','subset_recurrence_checks':recurrence_checks,
             'direct_coloration_enumeration_checks':brute_checks,
-            'difference_checks':difference_checks,'examples':examples,
-            'lean_compilation':'not run (user requested draft without compilation)'}
+            'difference_checks':difference_checks,'examples':examples}
     print(json.dumps(result,indent=2))
 
 if __name__=='__main__':

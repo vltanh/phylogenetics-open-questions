@@ -22,19 +22,18 @@ theorem multiplier_average {Ω : Type*} [Fintype Ω] (p : Ω → ℝ)
           apply Finset.sum_congr rfl
           intro x hx
           split_ifs <;> ring
-    _ = _ := by simp only [Finset.sum_add_distrib, Finset.mul_sum,
-      Finset.sum_sub_distrib]
+    _ = _ := by
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib]
 
 /-- Every bet in [-1,1] gives a nonnegative multiplier. -/
 theorem multiplier_nonneg (b : ℝ) (hb : -1 ≤ b ∧ b ≤ 1)
     (i j z : Fin 3) (hij : i ≠ j) : 0 ≤ multiplier b i j z := by
   unfold multiplier
   by_cases hi : z = i
-  · have hj : z ≠ j := by intro h; exact hij (hi.symm.trans h)
-    simp [hi, hj]
+  · simp [hi, hij]
     linarith [hb.1]
   · by_cases hj : z = j
-    · simp [hi, hj]
+    · simp [hj, hij.symm]
       linarith [hb.2]
     · simp [hi, hj]
 
@@ -120,14 +119,12 @@ theorem beta_wealth_counts {Ω : Type*} (label : Ω → Fin 3) (axis : Fin 3)
       by_cases hu : use h = true
       · simp only [hu, if_true]
         by_cases hi : label x = first axis
-        · have hj : label x ≠ second axis := by
-            intro hj
-            exact first_ne_second axis (hi.symm.trans hj)
-          simp only [hi, hj, if_true, if_false, multiplier, sub_zero, mul_one]
+        · simp only [hi, first_ne_second axis, if_true, if_false, multiplier,
+            sub_zero, mul_one]
           exact (pair_capital_left _ _).symm
         · by_cases hj : label x = second axis
-          · simp only [hi, hj, if_false, if_true, multiplier, zero_sub,
-              mul_neg, mul_one]
+          · simp only [hj, (first_ne_second axis).symm, if_false, if_true,
+              multiplier, zero_sub, mul_neg, mul_one]
             simpa only [sub_eq_add_neg] using (pair_capital_right _ _).symm
           · simp [hi, hj, multiplier]
       · simp [hu, multiplier]
@@ -186,10 +183,9 @@ lemma stopped_sum {Ω Q : Type*} [Fintype Ω] (p : List Ω → Ω → ℝ)
   | zero => rfl
   | succ n ih =>
       simp only [stopped]
-      split
-      · simp_all
-      · simp_all only [ite_false]
-        simp_rw [ih, Finset.mul_sum]
+      split_ifs
+      · rfl
+      · simp_rw [ih, Finset.mul_sum]
         rw [Finset.sum_comm]
 
 /-- Finite-horizon optional stopping, proved by backward induction. -/

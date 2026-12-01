@@ -10,10 +10,20 @@ package in the inspected `main` catalogue or tree-of-blobs PRs #15, #38 and #49.
 
 ## Source audit and direction
 
-The original NANUQ discussion explicitly raises dependence among tests of empirical quartet
-counts. Cai and Ané (2021) already correct dependence for a different target, the global fit of
-a specified candidate network. Wang and Ramdas (2022) already give the general arbitrary-
-dependence e-BH theorem. This package claims neither invention.
+The original NANUQ discussion on p. 18 raises dependence among star and
+tree-like tests of empirical quartet counts. The finite result here tests
+the broader cut-CF null used by TINNiK, including equal axes with a distinct
+minority entry. [NANUQ](https://doi.org/10.1186/s13015-019-0159-2)
+
+Cai and Ané calibrate a global goodness-of-fit statistic for a specified
+candidate network. [Candidate-network goodness of fit](https://doi.org/10.1093/bioinformatics/btaa863)
+
+Wang and Ramdas established arbitrary-dependence e-BH. Wang, Dandapanthula
+and Ramdas established stopped e-BH on a common global filtration and
+explained why local-filtration validity can fail at a global stopping
+time. The quartet procedure proves validity for the full observed history
+directly from a fixed conditional equality axis. [e-BH](https://arxiv.org/abs/2009.02824)
+[Stopped e-BH](https://arxiv.org/abs/2502.08539)
 
 The retained route specializes predictable betting to the full three-axis cut-CF null. It
 provides exact finite guarantees for non-cut decisions, a practical count implementation, and
@@ -32,15 +42,12 @@ minimum. It is marked partial pending novelty review and practical power assessm
 
 ## Remaining work
 
-1. Run Lean, the axiom audit, Comparator and NanoDa on the pinned project; fix source-level issues
-   uncovered by execution. No such execution is claimed.
-2. Independent human review and a broader publication-priority check of the specific composite-
-   null implementation.
-3. Quantitative power and choice of mixture/predictable bets under biologically relevant CFs;
+1. Independent review of the three-axis composite-null implementation.
+2. Quantitative power and choice of mixture/predictable bets under biologically relevant CFs;
    no optimality or uniform sample-complexity theorem is claimed.
-4. Whole-pipeline consistency and reconstruction error accounting, including closure amplification.
-5. Gene-tree uncertainty, informative missingness and arbitrary across-locus dependence when the
+3. Whole-pipeline consistency and reconstruction error accounting, including closure amplification.
+4. Gene-tree uncertainty, informative missingness and arbitrary across-locus dependence when the
    conditional equality-axis condition does not hold.
 
-The package should not change the catalogue to “solved” solely on the strength of these
-source-reviewed finite statements.
+The result covers finite cut-CF screening and false non-cut seed control. The
+separate star-versus-tree test and full network inference remain beyond its scope.

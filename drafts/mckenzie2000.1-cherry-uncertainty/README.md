@@ -4,7 +4,7 @@ Question: **`mckenzie2000.1`**, McKenzie and Steel (2000), statistics / random p
 
 This package computes **every cherry count attainable within a rooted Robinson–Foulds ball**, with actual witnessing trees. It then maximizes an exact Yule or rooted PDA p-value over those counts. Given a justified coverage-failure bound δ for that ball, adding δ yields a conservative test without assumptions about reconstruction bias or independence.
 
-**Status: partial research result; source-reviewed Lean draft, not compiled.** The general combinatorial argument and independent exact computations are complete. Estimator-specific calibration of the radius remains open. No claim of specialist-confirmed novelty, kernel verification, Comparator acceptance, or Palomar submission is made.
+**Status — partial research result.** The pinned Lean build and Comparator with NanoDa passed all eight formal targets. Estimator-specific calibration of the radius remains open.
 
 ## Results
 
@@ -35,7 +35,7 @@ The sparse DP is intended for modest reconstruction radii. A loose scalar-state 
 
 The independent checker uses direct clade-set differences, not the DP recurrence, to compare **120,364 source–target pairs**, covering all labelled targets on 2–7 leaves and every source shape. It verifies **117 radius cases**, **274 witness trees**, **75 local refinement profiles**, and **71 exact null/tail checks**. Results are in [checks/verification.json](checks/verification.json).
 
-The Lean draft proves the paper's five numbered results in eight submitted declarations. The implementation and Solution contain no theorem holes or added axioms. The standalone Challenge has eight deliberate placeholders. Static synchronization verifies copied definitions and exact theorem signatures. **Lean compilation, axiom audit execution, and Comparator replay have not been run**, following the requested draft workflow.
+Lean verifies the paper's five numbered results in eight declarations. The pinned build and sandboxed Comparator with NanoDa passed. The axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`. Static synchronization checks the copied definitions and exact theorem signatures. The standalone Challenge contains eight deliberate placeholders.
 
 | Paper result | Lean declaration |
 |---|---|
@@ -55,7 +55,7 @@ The formal objects are binary shapes, actual binary macros, and their substituti
 - `lean/palomar/CherryUncertainty/`: independent Challenge, matching Solution, Comparator configuration, and v0.4 `formalization.yaml`.
 - `submission.zip`: self-contained draft submission project and accompanying paper/checks.
 
-Verification commands, to run before claiming a verified submission:
+Reproduce the verified build and target checks with these commands.
 
 ```sh
 cd lean
@@ -65,7 +65,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/CherryUncertainty/comparator.json
 ```
 
-Project path: `mckenzie2000.1-cherry-uncertainty/lean`. The metadata states `draft-uncompiled`; the package has not been submitted.
+The Lean project is in `mckenzie2000.1-cherry-uncertainty/lean`.
 
 ## What remains open
 
