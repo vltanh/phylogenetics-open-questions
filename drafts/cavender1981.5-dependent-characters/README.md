@@ -1,24 +1,45 @@
 # Exact parsimony tests with dependent groups of characters
 
-**Claimed · cavender1981.5.** Cavender asked for a biologically motivated alternative to independence between characters. He gave the example of correlated teeth and claws reflecting one adaptation. The manuscript treats prespecified groups of traits that may share an activation pattern or developmental cause. It gives an exact finite-sample test for the same topology rejection region and a class of positively dependent characters for which the original independent-character calibration still applies. [Original paper, pp. 218, 224 and 228](https://doi.org/10.1016/0025-5564(81)90087-0)
+**Claimed · `cavender1981.5`. All ten original Lean targets are verified.** Prespecified groups may contain arbitrarily dependent characters and may respond to earlier groups. The original fixed-null parsimony rejection statistic has an exact worst-case calibration, attained by actual stationary quartet character marginals. A class with binomial-dominated group counts retains the independent-character calibration while permitting positively dependent neighboring indicators.
 
-For a proposed true quartet let N₀ count support for it, and N₁,N₂ count support for the two alternatives. The printed rejection region is the union max(N₁,N₂) − N₀ > r. Inside each prespecified group we allow any joint law. Conditional on all earlier groups, only a one-character bound on support for a wrong split is required. The sharp cap is 1/4 for ordinary characters and 1/3 for a fixed sample of nonconstant characters. The latter sampling design conditions directly on variation. Cavender's separate equations for an estimated unknown total sample size use a different experiment.
+[Cavender (1981), p. 228](https://doi.org/10.1016/0025-5564(81)90087-0) asks for a biologically sensible weakening of independence between characters, giving correlated teeth and claws as an example. Prespecified groups with a shared developmental or adaptive cause provide such a model. This is a complete unpublished **Claimed** answer. No complete published calibration answer to the literal statistical question was verified. General concave envelopes and grouped resampling are credited as prior methods.
 
-A backward recurrence computes the worst-case rejection probability in O(N²) arithmetic operations. Every extremal policy can be realized using genuine stationary binary quartet marginals on the same true tree. A group whose wrong-support count is conditionally dominated by the corresponding binomial retains the independent calibration. A cyclic activation example exhibits positive correlation between the neighboring wrong-support indicators while retaining that exact count law.
+[Paper PDF](docs/paper.pdf) · [Source/model audit](docs/AUDIT.md) · [Credits](docs/CREDITS.md) · [Machine receipt](checks/kernel-verification.json)
 
-The existing repository draft for question 1981.4 established a conditional single-character bound and a selected-winner calibration with dependence on previous individual observations. This package uses the displayed original rejection of a fixed null and allows unrestricted dependence within a group. Grouped character resampling and the general concave-envelope method are credited in the [manuscript](docs/paper.pdf). [Editable paper](docs/paper.tex)
+The source displays the rejection region as a union on both pp. 218 and 224, so the statistic is `max(N1,N2)−N0 > r`, with inclusive integer threshold `k=r+1`. The adjacent p. 218 prose says “both”; the artifact follows the repeated displayed formulas. Ordinary sampling and a fixed sample of nonconstant patterns are separate experiments. The latter does not reinterpret Cavender's unknown-total-sample formulas.
 
-## Reproduce
+| Result | Original Lean targets | Status |
+| --- | --- | --- |
+| Actual one-character bounds and witnesses | `ordinary_cap`, `four_blocks`, `site_bounds`, `witness_masses` | Proved for the original transition kernels and full patterns |
+| Sharp adaptive-group calibration | `event_domination`, `interpolate_mean`, `sharp_module_test` | Proved, including an explicit attaining full-pattern process |
+| Count-dominated calibration | `classical_calibration`, `neighboring_dependence` | Proved, with an actual binomial-count cyclic construction |
+| Single unrestricted group | `one_module` | Proved: `min(1,b*q/k)` |
+
+Full pinned build, all ten target axiom audits, the whole-library audit of **503 declarations**, and **both NanoDa and Lean default-kernel replays** pass. There are no solution admissions, custom axioms or `native_decide`. Only the independent Challenge has ten intended placeholders; no placeholder enters Solution's dependencies. The permitted foundations are `propext`, `Classical.choice` and `Quot.sound`.
+
+The original and current toolchain, Lake configuration, manifest and Comparator configuration are identical: Lean `v4.37.0-rc1`, Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, and both enabled kernels. The only definition-text repair quotes the reserved binder `λ` as `«λ»`, independently in both copies. All original mathematical expressions and theorem quantifiers are retained. Every Lean source is hashed in the source receipt.
+
+The formal proof follows the finite corner, upper-hull, count-marking and backward-conditioning arguments. The [audit](docs/AUDIT.md) explains the supporting-line proof, the exact uniform-subset realization for adaptive attainment, and the separate cyclic realization for count-dominated attainment. No moment, hull-attainment or full-pattern realization oracle is assumed. An additional proved bridge identifies the witness with a concrete quartet law with valid edges.
+
+Run from this directory:
 
 ```sh
-python3 checks/verify.py
-python3 checks/calibrate.py
+python3 -B checks/verify.py
+python3 -B checks/independent_verify.py
+python3 -B checks/calibrate.py
+python3 -m pip install -r checks/requirements.txt
+python3 checks/source_audit.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+python3 ../checks/route_check.py check ../docs/paper_routes.tsv --deps .lake/route_deps.tsv
+lake env lake comparator --config=palomar/DependentQuartets/comparator.json
 ```
 
-The calculator reports exact rational worst-case tails for 30 ordinary characters and the smallest gap meeting a 5% threshold. In Cavender's example r = 13 means a gap of at least 14. Treating every character as a separate module gives probability 0.00818; fifteen arbitrary pairs give 0.05960. For one unrestricted 30-character module it rises to 15/28. These are null model probabilities.
+The original checker passes 400 hull comparisons, 184 complete policy calibrations and 192 site corners. A separate exact-fraction checker evaluates 170 actual transition laws, 60 sharp full-pattern joint laws, 22,754 positive joint outcomes, ten adaptive replays, and two binomial-total laws with dependent neighbors. All full-pattern marginals and count distributions agree. Two negative controls confirm that uniform-subset and cyclic constructions generally give different joint laws.
 
-The tests compare 400 hulls to direct two-point optimization, 184 complete calibrations to a recursive extremal-law oracle, and all optimizing policies to independent forward probability propagation. They also examine 192 one-character corner laws, the closed forms for a single module and singleton modules, and the exact four-character neighbor probability.
+For 30 ordinary characters and Cavender's `r=13` (`k=14`), singleton groups give `0.00817919`; fifteen arbitrary pairs give `0.0596030`; one unrestricted group gives `15/28`. These are model calibrations, not measured biological frequencies. The implementation's `O(N²)` arithmetic and bit complexity, partition-refinement and singleton-module deductions are mathematical or executable arguments outside the ten original Lean targets.
 
-## Lean and Palomar
+[Challenge](lean/palomar/DependentQuartets/Challenge.lean) · [Solution](lean/palomar/DependentQuartets/Solution.lean) · [Metadata](lean/palomar/DependentQuartets/formalization.yaml) · [Portable archive](submission.zip)
 
-The [proof draft](lean/DependentQuartets/Bounds.lean) accompanies ten uncompiled [benchmark statements](lean/palomar/DependentQuartets). Six proof bodies are written. Four explicit obligations cover the five-edge corner expansion, the sharp adaptive-module theorem, the count-domination theorem and the one-module closed form. The corresponding proofs are in the paper. The metadata, source structure, benchmark names and synchronized definitions were checked. Compilation and kernel verification are pending.
+Prepared and reviewed with OpenAI Codex agents; no independent human review or source-author endorsement is claimed.

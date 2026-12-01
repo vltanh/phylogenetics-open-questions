@@ -1,5 +1,8 @@
 module
-public import DependentQuartets.Defs
+public import DependentQuartets.Sites
+public import DependentQuartets.OneModule
+public import DependentQuartets.Witness
+public import DependentQuartets.Classical
 public noncomputable section
 namespace DependentQuartets
 open scoped BigOperators
@@ -17,16 +20,13 @@ theorem site_bounds (p : ℝ) (hp : p ∈ Set.Icc (0:ℝ) 1) (edge : Fin 5 → �
     (he : ∀ i, edge i ∈ Set.Icc (0:ℝ) 1) :
     eventMass (quartet p edge) wrong ≤ p*(1-p) ∧
     3*eventMass (quartet p edge) wrong ≤ eventMass (quartet p edge) varies := by
-  -- Pending: multilinear corner decomposition of the five actual transition kernels.
-  sorry
+  exact actual_site_bounds p hp edge he
 
 theorem witness_masses (mode : Sampling) (q : ℝ) (hq : 0 ≤ q) (hc : q ≤ cap mode) :
     eventMass (witnessLaw mode q) wrong=q ∧
     eventMass (witnessLaw mode q) (fun x => decide (evidence x = .truth ∨ evidence x = .wrongB))=0 ∧
     (∑ x : Pattern, witnessLaw mode q x)=1 := by
-  -- Sixteen patterns, with A=C, uniform D and the mode-specific flip probability on B.
-  cases mode <;> norm_num [eventMass, wrong, witnessLaw, cap, varies, evidence, Fin.sum_univ_succ,
-    Fintype.sum_pi_type] at * <;> field_simp <;> ring
+  exact witness_masses_concrete mode q hq hc
 
 theorem event_domination (t a b k : ℕ) (h : t+k ≤ max a b) : k ≤ a+b := by
   omega
@@ -44,16 +44,16 @@ theorem sharp_module_test (mode : Sampling) (bs : List Block) (k : ℕ) (hk : 1 
     (caps : ∀ B ∈ bs, B.q ≤ cap mode) :
     (∀ X : Experiment bs, admissible X → rejection k X 0 0 0 ≤ bellman k bs 0) ∧
     ∃ X : Experiment bs, fixedMarginal mode X ∧ admissible X ∧ rejection k X 0 0 0 = bellman k bs 0 := by
-  -- Pending: hull envelope induction and uniform fixed-size marking lifted to full pattern laws.
-  sorry
+  exact ⟨fun X ad => adaptive_upper k X ad 0 0 0 0 (by omega),
+    adaptive_attainment mode k bs caps 0⟩
 
 theorem classical_calibration (mode : Sampling) (bs : List Block) (k : ℕ) (hk : 1 ≤ k)
     (caps : ∀ B ∈ bs, B.q ≤ cap mode) :
     (∀ X : Experiment bs, dominated X → rejection k X 0 0 0 ≤ independentTail k bs 0) ∧
     ∃ X : Experiment bs, dominated X ∧ fixedMarginal mode X ∧
       rejection k X 0 0 0 = independentTail k bs 0 := by
-  -- Pending: finite stochastic domination and cyclic marking on each module.
-  sorry
+  exact ⟨fun X dom => dominated_upper k X dom 0 0 0 0 (by omega),
+    classical_attainment mode k bs caps 0⟩
 
 theorem neighboring_dependence (q : ℝ) (hq : 0 < q) (h1 : q < 1) :
     neighborJoint q=q^2+q^2*(1-q)^2/2 ∧ q^2<neighborJoint q := by
@@ -65,6 +65,5 @@ theorem neighboring_dependence (q : ℝ) (hq : 0 < q) (h1 : q < 1) :
 
 theorem one_module (B : Block) (k : ℕ) (hk : 1≤k) (hb : k≤B.b) :
     bellman k [B] 0 = min 1 (B.b*B.q/k) := by
-  -- Pending: the two extremal chord cases with endpoints (0,k) and (k,b).
-  sorry
+  simpa only [bellman,Nat.zero_add] using threshold_hull B k hk hb
 end DependentQuartets

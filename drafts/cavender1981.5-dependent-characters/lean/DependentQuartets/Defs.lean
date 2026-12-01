@@ -13,8 +13,8 @@ def evidence (x : Pattern) : Evidence :=
 def wrong (x : Pattern) : Bool := decide (evidence x = .wrongA ∨ evidence x = .wrongB)
 def varies (x : Pattern) : Bool := decide (∃ i, x i ≠ x 0)
 def twoState (p : ℝ) (bit : Bool) : ℝ := if bit then p else 1-p
-def kernel (p λ : ℝ) (a b : Bool) : ℝ :=
-  (if a=b then 1-λ else 0) + λ*twoState p b
+def kernel (p «λ» : ℝ) (a b : Bool) : ℝ :=
+  (if a=b then 1-«λ» else 0) + «λ»*twoState p b
 def quartet (p : ℝ) (edge : Fin 5 → ℝ) (x : Pattern) : ℝ :=
   ∑ a : Bool, ∑ b : Bool, twoState p a * kernel p (edge 0) a b *
     kernel p (edge 1) a (x 0) * kernel p (edge 2) a (x 1) *
