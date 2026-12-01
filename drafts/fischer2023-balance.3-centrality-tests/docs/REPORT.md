@@ -1,0 +1,5 @@
+# Checks
+
+The verifier uses Python standard-library integers and fractions throughout. It evaluated all thirty balance/imbalance obstructions on the exact witness trees, including both closeness ties, and checked every tabulated millionth floor from the intervals. Integer power iteration produces a positive test vector only; the spectral radius is then enclosed by rational inequalities and every eigenvector entry is bounded by monotonicity of tree ratios. Integer square roots round the Euclidean normalization outward.
+
+Tectonic rendered the paper. Static Palomar metadata, source inspections and six comparator signatures passed. Each implementation statement has an explicit unfinished proof. Lean compilation, kernel comparison and axiom auditing were deferred. The declarations encode rooted shapes, undirected branch weights, both normalizations of the positive eigenvector, all five vertex aggregates and the finite witnesses. The rational certification algorithm appears in the companion checker.

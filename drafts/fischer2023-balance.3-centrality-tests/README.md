@@ -1,0 +1,3 @@
+# Phylogenetic balance and centrality aggregates
+
+All five aggregate choices proposed by Fischer et al. fail both the balance and imbalance definitions for both vertex centralities studied by Chindelevitch et al. The conclusion also holds under the authors' alternate eigenvector normalization. The [paper](docs/paper.pdf) lists every finite witness and gives a rational protocol for bounding the positive eigenvector without a numerical eigensolver. Run `python checks/certificate.py` to verify every sign and the reported interval endpoints. See [sources](docs/CREDITS.md) and [verification](docs/REPORT.md).
