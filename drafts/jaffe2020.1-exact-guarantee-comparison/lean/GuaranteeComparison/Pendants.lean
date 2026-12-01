@@ -12,10 +12,12 @@ theorem scalePendants_down (c : ℝ) (t : Branch) (i : t.Leaves) :
   | leaf w => rfl
   | fork w l r il ir =>
       rcases i with i | i
-      · simpa [scalePendants, scaleLeavesEquiv, down, mul_assoc, mul_left_comm] using
-          congrArg (fun x => w * x) (il i)
-      · simpa [scalePendants, scaleLeavesEquiv, down, mul_assoc, mul_left_comm] using
-          congrArg (fun x => w * x) (ir i)
+      · change w * (l.scalePendants c).down (l.scaleLeavesEquiv c i) = c * (w * l.down i)
+        rw [il i]
+        ring
+      · change w * (r.scalePendants c).down (r.scaleLeavesEquiv c i) = c * (w * r.down i)
+        rw [ir i]
+        ring
 
 theorem scalePendants_kernel (c : ℝ) (t : Branch) (i j : t.Leaves) :
     (t.scalePendants c).kernel (t.scaleLeavesEquiv c i) (t.scaleLeavesEquiv c j) =

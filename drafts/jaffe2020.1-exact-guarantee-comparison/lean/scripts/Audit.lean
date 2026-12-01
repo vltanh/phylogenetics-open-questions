@@ -1,7 +1,7 @@
 import GuaranteeComparison.Pendants
 import GuaranteeComparison.Solution
 
-/-! Run only after compilation. No transitive axiom audit has been run. -/
+/-! Reproduce the transitive axiom audit of the original targets. -/
 
 #print axioms GuaranteeComparison.abs_entry_le_opNorm
 #print axioms GuaranteeComparisonChallenge.abs_entry_le_opNorm

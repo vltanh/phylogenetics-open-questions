@@ -53,7 +53,7 @@ theorem kernel_bounds (δ η : ℝ) (hδ : 0 < δ) (hη : η < 1) (t : Branch) :
   induction t with
   | leaf w =>
       intro ht i j hij
-      exact (hij (Subsingleton.elim _ _)).elim
+      exact (hij (show i = j from Subsingleton.elim (α := Unit) i j)).elim
   | fork w l r il ir =>
       rintro ⟨hwδ, hwη, hl, hr⟩ i j hij
       rcases i with i | i <;> rcases j with j | j
@@ -63,11 +63,14 @@ theorem kernel_bounds (δ η : ℝ) (hδ : 0 < δ) (hη : η < 1) (t : Branch) :
       · exact ir hr i j (fun h => hij (congrArg Sum.inr h))
 
 @[simp] theorem mass_leaf (w : ℝ) : (Branch.leaf w).mass = w := by
-  simp [mass, down, Leaves]
+  change (∑ _ : Unit, w) = w
+  simp
 
 @[simp] theorem mass_fork (w : ℝ) (l r : Branch) :
     (Branch.fork w l r).mass = w * (l.mass + r.mass) := by
-  simp [mass, down, Fintype.sum_sum_type, Finset.mul_sum, mul_add]
+  change (∑ i : l.Leaves ⊕ r.Leaves, (Branch.fork w l r).down i) = _
+  erw [Fintype.sum_sum_type]
+  simp [down, mass, Finset.mul_sum, mul_add]
 
 theorem mass_lower (δ η : ℝ) (hδ : 1 / 2 ≤ δ) (t : Branch) :
     t.Valid δ η → δ ≤ t.mass := by
@@ -85,7 +88,9 @@ theorem mass_lower (δ η : ℝ) (hδ : 1 / 2 ≤ δ) (t : Branch) :
 theorem externalRow_fork_left (w : ℝ) (l r : Branch) (s : ℝ) (i : l.Leaves) :
     (Branch.fork w l r).externalRow s (.inl i) =
       l.externalRow (r.mass + w * s) i := by
-  simp only [externalRow, kernel, down, Fintype.sum_sum_type]
+  change (∑ j : l.Leaves ⊕ r.Leaves, (Branch.fork w l r).kernel _ j) + _ = _
+  erw [Fintype.sum_sum_type]
+  simp only [externalRow, kernel, down]
   rw [← Finset.mul_sum]
   dsimp [mass]
   ring
@@ -93,7 +98,9 @@ theorem externalRow_fork_left (w : ℝ) (l r : Branch) (s : ℝ) (i : l.Leaves) 
 theorem externalRow_fork_right (w : ℝ) (l r : Branch) (s : ℝ) (i : r.Leaves) :
     (Branch.fork w l r).externalRow s (.inr i) =
       r.externalRow (l.mass + w * s) i := by
-  simp only [externalRow, kernel, down, Fintype.sum_sum_type]
+  change (∑ j : l.Leaves ⊕ r.Leaves, (Branch.fork w l r).kernel _ j) + _ = _
+  erw [Fintype.sum_sum_type]
+  simp only [externalRow, kernel, down]
   rw [← Finset.mul_sum]
   dsimp [mass]
   ring
@@ -133,11 +140,11 @@ theorem cherry_or_leaf (δ η : ℝ) (hδ : 0 < δ) (t : Branch) :
       right
       rcases il hl with ⟨wl, rfl⟩ | ⟨i, j, hij, hvalue⟩
       · rcases ir hr with ⟨wr, rfl⟩ | ⟨i, j, hij, hvalue⟩
-        · refine ⟨.inl (), .inr (), by simp, ?_⟩
+        · refine ⟨.inl (), .inr (), (by intro h; cases h), ?_⟩
           change δ ^ 2 ≤ wl * wr
           simpa [pow_two] using mul_le_mul hl.1 hr.1 hδ.le (hδ.trans_le hl.1).le
-        · exact ⟨.inr i, .inr j, by simpa, hvalue⟩
-      · exact ⟨.inl i, .inl j, by simpa, hvalue⟩
+        · exact ⟨.inr i, .inr j, fun h => hij (Sum.inr.inj h), hvalue⟩
+      · exact ⟨.inl i, .inl j, fun h => hij (Sum.inl.inj h), hvalue⟩
 
 end Branch
 
@@ -179,21 +186,27 @@ theorem kernel_nonneg (T : Tripod) (δ η : ℝ) (hδ : 0 < δ) (hη : η < 1)
 theorem row_first (T : Tripod) (i : T.first.Leaves) :
     (∑ j, T.kernel (.inl i) j) =
       T.first.externalRow (T.second.mass + T.third.mass) i := by
+  change (∑ j : T.first.Leaves ⊕ (T.second.Leaves ⊕ T.third.Leaves), T.kernel _ j) = _
+  erw [Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp [kernel, Branch.kernel, Branch.down, Branch.externalRow, Branch.mass,
-    Fintype.sum_sum_type, Finset.mul_sum, mul_add]
+    Finset.mul_sum, mul_add]
 
 theorem row_second (T : Tripod) (i : T.second.Leaves) :
     (∑ j, T.kernel (.inr (.inl i)) j) =
       T.second.externalRow (T.first.mass + T.third.mass) i := by
+  change (∑ j : T.first.Leaves ⊕ (T.second.Leaves ⊕ T.third.Leaves), T.kernel _ j) = _
+  erw [Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp [kernel, Branch.kernel, Branch.down, Branch.externalRow, Branch.mass,
-    Fintype.sum_sum_type, Finset.mul_sum, mul_add]
+    Finset.mul_sum, mul_add]
   ring
 
 theorem row_third (T : Tripod) (i : T.third.Leaves) :
     (∑ j, T.kernel (.inr (.inr i)) j) =
       T.third.externalRow (T.first.mass + T.second.mass) i := by
+  change (∑ j : T.first.Leaves ⊕ (T.second.Leaves ⊕ T.third.Leaves), T.kernel _ j) = _
+  erw [Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp [kernel, Branch.kernel, Branch.down, Branch.externalRow, Branch.mass,
-    Fintype.sum_sum_type, Finset.mul_sum, mul_add]
+    Finset.mul_sum, mul_add]
   ring
 
 theorem row_lower (T : Tripod) (δ η : ℝ) (hδ : 1 / 2 ≤ δ)
@@ -221,12 +234,12 @@ theorem cherry (T : Tripod) (δ η : ℝ) (hδ : 0 < δ) (hT : T.Valid δ η) :
   rcases Branch.cherry_or_leaf δ η hδ a ha with ⟨wa, rfl⟩ | ⟨i, j, hij, hval⟩
   · rcases Branch.cherry_or_leaf δ η hδ b hb with ⟨wb, rfl⟩ | ⟨i, j, hij, hval⟩
     · rcases Branch.cherry_or_leaf δ η hδ c hc with ⟨wc, rfl⟩ | ⟨i, j, hij, hval⟩
-      · refine ⟨.inl (), .inr (.inl ()), by simp, ?_⟩
+      · refine ⟨.inl (), .inr (.inl ()), (by intro h; cases h), ?_⟩
         change δ ^ 2 ≤ wa * (1 * wb)
         simpa [pow_two] using mul_le_mul ha.1 hb.1 hδ.le (hδ.trans_le ha.1).le
-      · exact ⟨.inr (.inr i), .inr (.inr j), by simpa, hval⟩
-    · exact ⟨.inr (.inl i), .inr (.inl j), by simpa, hval⟩
-  · exact ⟨.inl i, .inl j, by simpa, hval⟩
+      · exact ⟨.inr (.inr i), .inr (.inr j), fun h => hij (Sum.inr.inj (Sum.inr.inj h)), hval⟩
+    · exact ⟨.inr (.inl i), .inr (.inl j), fun h => hij (Sum.inl.inj (Sum.inr.inj h)), hval⟩
+  · exact ⟨.inl i, .inl j, fun h => hij (Sum.inl.inj h), hval⟩
 
 theorem opNorm_lower_cherry (T : Tripod) (δ η : ℝ) (hδ : 0 < δ)
     (hT : T.Valid δ η) : δ ^ 2 ≤ ‖T.kernel‖ := by

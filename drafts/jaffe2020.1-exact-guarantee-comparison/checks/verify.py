@@ -151,7 +151,7 @@ def run() -> dict:
             "smallest_reverse_radius_gap": min_reverse_gap, "examples": examples,
             "exact_checks": "Fraction path products, range bounds, cherry/row bounds, pendant scaling",
             "numerical_checks": "NumPy eigvalsh for norms and box vertices; noninteger powers use float",
-            "lean": "not compiled; no kernel, Comparator, NanoDa or axiom audit executed"}
+            "formal_verification": "separate from this Python checker; see VERIFICATION.md"}
 
 
 if __name__ == "__main__":

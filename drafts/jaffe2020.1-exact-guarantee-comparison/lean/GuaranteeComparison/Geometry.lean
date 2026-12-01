@@ -193,7 +193,7 @@ theorem positive_spike_separator (B : Matrix ι ι ℝ) (q r b : ℝ)
     · have hval : B k l = r := by
         rcases hpair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · exact heq
-        · rw [← hB.1 i j, heq]
+        · exact (hB.1 _ _).trans heq
       simp only [spike, if_pos hpair, hval]
       exact ⟨by linarith, by have := hB1 i j hij; rw [heq] at this; linarith⟩
     · simp only [spike, if_neg hpair, add_zero]

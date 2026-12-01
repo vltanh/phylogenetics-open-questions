@@ -1,6 +1,6 @@
 # Exact comparison of the NJ and SNJ recovery certificates
 
-Question: **`jaffe2020.1`**, Jaffe et al. (2021), Section 6, p. 133. This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`.
+Question: **`jaffe2020.1`**, Jaffe et al. (2021), Section 6, p. 133. Imported from PR #191; catalogue status: **Claimed**. The accompanying answer is unpublished.
 
 ## Result
 
@@ -42,7 +42,7 @@ These are comparisons of **sufficient certificates**. No comparison of empirical
 | `lean/palomar/GuaranteeComparison/Solution.lean` | Identical target signatures with complete proofs from the library |
 | `lean/palomar/GuaranteeComparison/comparator.json` | Comparator configuration, including NanoDa request |
 | `lean/palomar/GuaranteeComparison/formalization.yaml` | Schema v0.4 metadata and accurate verification disclosure |
-| `lean/scripts/Audit.lean` | Prepared transitive axiom audit, not executed |
+| `lean/scripts/Audit.lean`, `lean/scripts/FullAudit.lean` | Reproduce target and full development axiom audits |
 | `lean/scripts/sync_palomar.py` | Reproduces copied definitions, target signatures, wrappers and audit |
 | `checks/verify.py`, `checks/results.json` | Independent graph/path-product and numerical spectral checks |
 | `checks/static_check.py`, `checks/static-results.json` | Source hygiene, exact signature/definition synchronization and schema validation |
@@ -53,9 +53,9 @@ Challenge and Solution intentionally use the same definition names in separate e
 
 ## Verification status
 
-**Complete, source-reviewed Lean proof drafts; uncompiled.** No Lean command was run. No successful elaboration, kernel check, transitive axiom audit, Comparator execution, or NanoDa execution is claimed. Proof-development files and Solution contain no `sorry`, `admit`, added `axiom`, `unsafe`, or `native_decide`. Only Challenge's 18 deliberate holes remain. Listing permitted standard axioms in the Comparator configuration does not claim that actual dependencies were audited.
+**Verified in the pinned Lean environment on November 30, 2026.** The full project builds, all 18 original target signatures pass Comparator with the Lean and NanoDa kernels, and a transitive audit of all 235 development declarations finds only `propext`, `Classical.choice`, and `Quot.sound`. Proof-development files and Solution contain no `sorry`, `admit`, added `axiom`, `unsafe`, or `native_decide`. Only Challenge's 18 deliberate holes remain. Original definitions and theorem signatures are preserved.
 
-Mathematical proofs were independently reviewed by the coordinating agent. The PDF was built and all six pages visually inspected. A separate graph-based checker covers 84 trees with 4–32 leaves, 9,732 rational path entries and pendant identities, 84 exact cherry bounds, 522 exact row bounds, and 13,056 small-tree box vertices. It also checks 77 positive one-pair witnesses and 84 strict upper witnesses. Floating-point spectral calculations are explicitly separated from exact rational checks.
+Mathematical proofs were independently reviewed by the coordinating agent. The updated PDF was rebuilt and all six pages visually inspected. A separate graph-based checker covers 84 trees with 4–32 leaves, 9,732 rational path entries and pendant identities, 84 exact cherry bounds, 522 exact row bounds, and 13,056 small-tree box vertices. It also checks 77 positive one-pair witnesses and 84 strict upper witnesses. Floating-point spectral calculations are explicitly separated from exact rational checks.
 
 Pinned environment: Lean `v4.37.0-rc1`; Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. See `lean/lake-manifest.json` for all dependencies.
 
@@ -71,15 +71,17 @@ latexmk -pdf -halt-on-error -interaction=nonstopmode -cd docs/paper.tex
 python checks/package.py
 ```
 
-Python checks need `numpy`, `PyYAML`, and `jsonschema`; other imports are standard library. The source/schema check runs no Lean. To perform the explicitly deferred formal verification in a suitable environment:
+Python checks need `numpy`, `PyYAML`, and `jsonschema`; other imports are standard library. The source/schema check runs no Lean. To reproduce formal verification in the pinned environment:
 
 ```bash
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lean scripts/FullAudit.lean
+lake env lake comparator --config=palomar/GuaranteeComparison/comparator.json
 ```
 
-The manifest is pinned; do not replace it with newer dependency revisions when reproducing this draft. After successful builds, run `leanprover/comparator` against `palomar/GuaranteeComparison/comparator.json` using that tool's documented CLI. The archive is prepared for submission, but has not been uploaded to Palomar and has no acceptance or completed verification claim.
+The manifest is pinned; do not replace it with newer dependency revisions when reproducing this draft. Comparator must be available in the environment for the last command. The archive is prepared for submission, but has not been uploaded to Palomar and has no registry acceptance claim.
 
 The work is AI-assisted and has not had independent human review. See the manuscript, metadata, and verification record for precise scope.
