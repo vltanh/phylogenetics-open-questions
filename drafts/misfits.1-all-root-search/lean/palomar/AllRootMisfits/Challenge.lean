@@ -196,6 +196,7 @@ end AllRootMisfits
 namespace AllRootMisfitsChallenge
 open AllRootMisfits
 open scoped BigOperators
+local notation "Tree" => AllRootMisfits.Tree
 variable {α : Type*} [DecidableEq α]
 variable {I J : Type*} [Fintype I] [Fintype J]
 

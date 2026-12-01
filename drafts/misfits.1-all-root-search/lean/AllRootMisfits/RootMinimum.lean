@@ -28,7 +28,9 @@ theorem mergeSet_single_mem (a : α) (s : Finset α) : a ∈ mergeSet {a} s := b
     rcases Finset.mem_inter.mp hb with ⟨hba, hbs⟩
     have hba' : b = a := Finset.mem_singleton.mp hba
     subst b
-    simp [mergeSet, hi, hbs]
+    have hne : (({a} : Finset α) ∩ s).Nonempty :=
+      ⟨a, Finset.mem_inter.mpr ⟨Finset.mem_singleton_self a, hbs⟩⟩
+    simp [mergeSet, hne, hbs]
   · simp [mergeSet, hi]
 
 /-- Exposing a leaf at the root makes its state a Fitch-optimal root state. -/

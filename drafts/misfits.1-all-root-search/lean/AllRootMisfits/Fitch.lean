@@ -41,7 +41,7 @@ theorem merge_local_lower (s t : Finset α) (parent a : α) :
     · by_cases hs : a ∈ s
       · have ht := disj a hs
         simp [mergeExtra, mergeSet, hi, miss, hp, hs, ht]
-      · simp [mergeExtra, mergeSet, hi, miss, hp, hs]
+      · simp [mergeExtra, mergeSet, hi, miss, hp, hs] <;> omega
     · have hps : parent ∉ s := fun h => hp (Finset.mem_union_left _ h)
       have hpt : parent ∉ t := fun h => hp (Finset.mem_union_right _ h)
       by_cases he : parent = a
@@ -63,8 +63,9 @@ theorem merge_local_attained (s t : Finset α) (hs : s.Nonempty) (ht : t.Nonempt
       simp [mergeExtra, mergeSet, hi, miss, hp, hps, hpt, mismatch]
     · obtain ⟨a, ha⟩ := hi
       have he : parent ≠ a := by rintro rfl; exact hp ha
+      have hne : (s ∩ t).Nonempty := ⟨a, ha⟩
       rcases Finset.mem_inter.mp ha with ⟨has, hat⟩
-      exact ⟨a, by simp [mergeExtra, mergeSet, hi, miss, hp, has, hat, mismatch, he]⟩
+      exact ⟨a, by simp [mergeExtra, mergeSet, hne, miss, hp, has, hat, mismatch, he]⟩
   · have disj : ∀ a, a ∈ s → a ∉ t := by
       intro a has hat
       exact hi ⟨a, Finset.mem_inter.mpr ⟨has, hat⟩⟩
@@ -129,7 +130,7 @@ theorem boundary_attained (t : Tree α) (parent : α) :
 theorem stem_optimal (zero : α) (t : Tree α) :
     (∀ x : Extension t, stemCost zero t ≤ boundaryCost t x zero) ∧
     ∃ x : Extension t, boundaryCost t x zero = stemCost zero t :=
-  ⟨boundary_lower t · zero, boundary_attained t zero⟩
+  ⟨fun x => boundary_lower t x zero, boundary_attained t zero⟩
 
 theorem boundary_internal (t : Tree α) (x : Extension t) (parent : α) :
     boundaryCost t x parent = internalCost t x + mismatch parent (rootState t x) := by
@@ -139,7 +140,7 @@ theorem internal_lower (t : Tree α) (x : Extension t) :
     (fitch t).score ≤ internalCost t x := by
   have h := boundary_lower t x (rootState t x)
   rw [boundary_internal] at h
-  simp only [mismatch, if_pos rfl, Nat.add_zero, response] at h
+  simp [mismatch, response] at h
   omega
 
 theorem unrooted_optimal (t : Tree α) :
@@ -180,8 +181,10 @@ theorem mergeExtra_triple (s t u : Finset α) :
   · have hstu : ¬ (s ∩ t ∩ u).Nonempty := by
       rintro ⟨a, ha⟩
       exact hst ⟨a, (Finset.mem_inter.mp ha).1⟩
+    have hstu' : ¬ (s ∩ (t ∩ u)).Nonempty := by
+      simpa only [Finset.inter_assoc] using hstu
     by_cases hsu : (s ∩ u).Nonempty <;> by_cases htu : (t ∩ u).Nonempty <;>
-      simp [mergeExtra, mergeSet, hst, hstu, inter_union_nonempty, hsu, htu]
+      simp [mergeExtra, mergeSet, hst, hstu, hstu', inter_union_nonempty, hsu, htu]
 
 /-- Only the score is associative. The Fitch state set generally is not. -/
 theorem join_score_assoc (s t u : Summary α) :
@@ -195,11 +198,16 @@ theorem join_score_assoc (s t u : Summary α) :
         (u.states ∩ s.states).Nonempty) ↔
       ((s.states ∩ t.states).Nonempty ∨ (s.states ∩ u.states).Nonempty ∨
         (t.states ∩ u.states).Nonempty) := by
-    simp only [Finset.inter_comm]; tauto
-  rw [htri, hor] at h2
+    rw [Finset.inter_comm t.states s.states, Finset.inter_comm u.states s.states]
+    exact ⟨fun h => h.elim (fun htu => Or.inr (Or.inr htu))
+      (fun h => h.elim Or.inl (fun hsu => Or.inr (Or.inl hsu))),
+      fun h => h.elim (fun hst => Or.inr (Or.inl hst))
+        (fun h => h.elim (fun hsu => Or.inr (Or.inr hsu)) Or.inl)⟩
+  simp only [htri, hor] at h2
   have hc : mergeExtra (mergeSet t.states u.states) s.states =
       mergeExtra s.states (mergeSet t.states u.states) := by
-    simp [mergeExtra, Finset.inter_comm]
+    unfold mergeExtra
+    rw [Finset.inter_comm (mergeSet t.states u.states) s.states]
   rw [hc] at h2
   simp only [join]
   omega

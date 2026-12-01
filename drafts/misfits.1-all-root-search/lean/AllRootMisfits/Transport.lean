@@ -174,7 +174,7 @@ theorem optimum_binary_bounds (supply : I → ℕ) (demand : J → ℕ)
       (objective_mono base (fun i j => base i j + penalty i j) x
         (fun _ _ => Nat.le_add_right _ _))
   · have h := hx.2 y hy.1
-    rw [objective_add] at h
+    rw [objective_add base penalty y] at h
     have hpen := objective_binary_bound supply demand penalty y hy.1 hp
     omega
 
@@ -191,7 +191,7 @@ theorem optimum_weighted_bounds (supply : I → ℕ) (demand : J → ℕ)
       (objective_mono base (fun i j => base i j + penalty i j) x
         (fun _ _ => Nat.le_add_right _ _))
   · have h := hx.2 y hy.1
-    rw [objective_add] at h
+    rw [objective_add base penalty y] at h
     have hpen := objective_row_bound supply demand penalty y cap hy.1 hp
     omega
 
@@ -207,7 +207,7 @@ theorem optimal_root_sensitivity (supply : I → ℕ) (demand : J → ℕ)
   have hb := objective_binary_bound supply demand p y hy.1 hp
   have hbase : objective base y ≤ objective (fun i j => base i j + q i j) y :=
     objective_mono _ _ _ (fun _ _ => Nat.le_add_right _ _)
-  rw [objective_add] at ho
+  rw [objective_add base p y] at ho
   omega
 
 /-- Row cap zero handles unused destination capacity; real rows have cap one. -/
@@ -222,7 +222,7 @@ theorem optimal_root_sensitivity_weighted (supply : I → ℕ) (demand : J → �
   have hb := objective_row_bound supply demand p y cap hy.1 hp
   have hbase : objective base y ≤ objective (fun i j => base i j + q i j) y :=
     objective_mono _ _ _ (fun _ _ => Nat.le_add_right _ _)
-  rw [objective_add] at ho
+  rw [objective_add base p y] at ho
   omega
 
 /-- Equality to a pairwise-root lower bound requires one common root and a base-optimal flow. -/

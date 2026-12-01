@@ -23,14 +23,23 @@ The implementation was also adjusted after review to remove copied root-path str
 | Source synchronization | 22 Challenge/Solution headers and independent shared definitions match exactly |
 | Static source guards | Every Lean file has a module header; no admissions or added axioms in proof modules/Solution; Challenge limits respected |
 | Submission metadata | Validated against the official v0.4 schema |
-| Manuscript PDF | Five pages, compiled twice without warnings; every page rendered and visually inspected by an independent agent |
+| Pinned Lean v4.37.0-rc1 and Mathlib | Build passed |
+| Independent Comparator | All 22 targets accepted by Lean and NanoDa |
+| Library and Solution dependency audit | 418 declarations use only permitted standard axioms |
+| Manuscript PDF | Refreshed after verification and visually checked |
 | Submission archive | Deterministic source-member manifest and byte-for-byte archive comparison passed; checksum in `submission.sha256` |
 
-Commands are in the README. These finite checks test concrete risks; they are not substitutes for the general proofs.
+The README gives the commands for the finite checks. Run the following from the Lean project directory to reproduce the target checks.
+
+```bash
+lake build
+lake env lean scripts/Audit.lean
+PATH="$(lean --print-prefix)/bin:$PATH" lake env lake comparator --config=palomar/AllRootMisfits/comparator.json
+```
 
 ## Formal verification boundary
 
-The Lean sources are uncompiled, as permitted by the request. No successful elaboration, kernel check, runtime axiom audit, Comparator or NanoDa execution is claimed. The intended standard axiom allowance is `propext`, `Quot.sound`, and `Classical.choice`; the actual dependency inventory must be checked by the supplied audit module during submission validation.
+The dependency checks allow `propext`, `Quot.sound` and `Classical.choice`. The independent Challenge contains deliberate proof holes, while all audited declarations belong to the proof library or Solution.
 
 The mathematical targets use actual finite binary trees and ancestral assignments. Transport certificates prove optimality for every feasible integer flow. The all-root theorem proves the selected certified result is optimal over all enumerated root edges and every feasible flow. General OSM group semantics are credited to the published source, and the internal operation of the external transportation primitive is not assumed as a Lean axiom: only its verifiable output conditions enter the certificate theorem.
 

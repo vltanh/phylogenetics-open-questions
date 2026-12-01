@@ -1,6 +1,6 @@
 # Source and novelty review
 
-Screened on 29 November 2026 for question `misfits.1`, family **Alignment quality**, kind **theoretical**. The repository catalogue marks this question open. The coordinator screened all 113 then-current remote refs and found no directory for this question; a separate search of those refs for `misfits` and `psar` also returned no prior package. Existing fixed-root parsimony and group-theoretic results are credited below.
+Screened on 29 November 2026 for question `misfits.1`, family **Alignment quality**, kind **theoretical**. The repository catalogue listed this question as open at the time of screening. The coordinator screened all 113 then-current remote refs and found no directory for this question; a separate search of those refs for `misfits` and `psar` also returned no prior package. Existing fixed-root parsimony and group-theoretic results are credited below.
 
 | Primary source | Checked content | Role here |
 |---|---|---|
@@ -21,4 +21,4 @@ Targeted searches used combinations of `MISFITS`, `root`, `rooting`, `search`, `
 
 ## Research checkpoint
 
-The finite all-root optimization/implementation direction is completed as a reviewed draft. No fallback question was developed. Strongly polynomial capacity-solver engineering, sharing transportation work between adjacent roots, integration into the historical MISFITS executable, statistical calibration after root minimization, and biological performance remain outside this package. None is needed for the stated exact optimization result.
+The finite all-root optimization/implementation direction has been implemented and its finite mathematical claims checked in Lean. No fallback question was developed. Strongly polynomial capacity-solver engineering, sharing transportation work between adjacent roots, integration into the historical MISFITS executable, statistical calibration after root minimization, and biological performance remain outside this package. None is needed for the stated exact optimization result.

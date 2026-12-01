@@ -9,7 +9,10 @@ variable {α : Type*} [DecidableEq α]
 theorem cached_compile (t : Tree α) : cachedSummary (compileTree t) = fitch t := by
   induction t with
   | leaf a => rfl
-  | fork l r hl hr => simp [compileTree, cachedSummary, fitch, hl, hr]
+  | fork l r hl hr =>
+      change join (cachedSummary (compileTree l)) (cachedSummary (compileTree r)) =
+        join (fitch l) (fitch r)
+      rw [hl, hr]
 
 theorem scan_compile (zero : α) (t outside : Tree α) :
     scan zero (compileTree t) (fitch outside) =
@@ -18,7 +21,10 @@ theorem scan_compile (zero : α) (t outside : Tree α) :
   | leaf a => rfl
   | fork l r hl hr =>
       simp only [compileTree, scan, cached_compile, rootings, List.map_cons, List.map_append]
-      rw [hl (.fork r outside), hr (.fork l outside)]
+      have hleft := hl (.fork r outside)
+      have hright := hr (.fork l outside)
+      simp only [fitch] at hleft hright
+      rw [hleft, hright]
       rfl
 
 /-- The cached two-pass computation equals literal evaluation at every root. -/
@@ -97,7 +103,10 @@ theorem rootings_map {β : Type*} (f : α → β) (t outside : Tree α) :
   | leaf a => rfl
   | fork l r hl hr =>
       simp only [Tree.map, rootings, List.map_cons, List.map_append]
-      rw [hl (.fork r outside), hr (.fork l outside)]
+      have hleft := hl (.fork r outside)
+      have hright := hr (.fork l outside)
+      simp only [Tree.map] at hleft hright
+      rw [hleft, hright]
 
 theorem allRootings_map {β : Type*} (f : α → β) (l r : Tree α) :
     allRootings (l.map f) (r.map f) = (allRootings l r).map (Tree.map f) := by

@@ -29,4 +29,4 @@ python checks/package_submission.py
 
 The archive contains this complete question directory, with the `lean/` subdirectory as the project root. The packaging script records every source member and its SHA-256 hash in `submission-manifest.json`; it excludes its own outputs, transient TeX products, bytecode, and dependency/build caches. Re-running it after edits recreates the archive deterministically.
 
-Submission validation must still elaborate the project, execute the supplied axiom audit, and run Comparator/NanoDa using the supplied configuration. These steps have not been run locally. The bundle is prepared for that validation; no external submission or acceptance is claimed. All mathematical statements, standard-background boundaries, automated authorship, and source-review status are recorded in the metadata and manuscript.
+The pinned build, axiom audit and both Comparator kernels passed locally. See [the verification record](VERIFICATION.md) for reproduction commands and results. The metadata and manuscript record the mathematical scope and automated authorship.

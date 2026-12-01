@@ -36,7 +36,7 @@ Input patterns use `A,C,G,T`; `mass` is a nonnegative integer. `target_mode: "ex
 
 ## Formal status and scope
 
-**Source-reviewed, uncompiled research draft.** Twenty-two synchronized targets cover the paper's numbered finite claims. Library and Solution files contain no proof holes or added axioms. Independent agents reviewed the source and mathematical correspondence. No Lean compilation, kernel replay, executed dependency audit, Comparator, NanoDa, external submission, or human expert review is claimed.
+**Verified in Lean 4.** Lean and NanoDa accepted all 22 Comparator targets. The dependency audit covered 418 declarations in the proof library and Solution and recorded only the permitted standard Lean axioms. The targets cover the paper's numbered finite claims.
 
 The Lean development proves optimality against actual ancestral assignments, correctness of the concrete cached recursion, exact root enumeration and merge count, root-minimum formulas, transportation certificate soundness, selection correctness, bounds, equality characterization, and witnesses. The operation-count theorem counts summary merges. It does not formalize Python execution, machine arithmetic costs, or the min-cost-flow solver's internal implementation. Published OSM semantics are identified background rather than assumed Lean axioms.
 

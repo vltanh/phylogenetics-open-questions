@@ -52,6 +52,7 @@ def contents():
     context = """namespace AllRootMisfitsChallenge
 open AllRootMisfits
 open scoped BigOperators
+local notation "Tree" => AllRootMisfits.Tree
 variable {α : Type*} [DecidableEq α]
 variable {I J : Type*} [Fintype I] [Fintype J]
 
@@ -62,9 +63,9 @@ variable {I J : Type*} [Fintype I] [Fintype J]
     for module, name, arguments, paper in TARGETS:
         head = signature(module, name)
         challenge += f"/-- {paper}. Deliberate independent challenge hole. -/\n{head} := by\n  sorry\n\n"
-        solution += f"/-- {paper}. Source-reviewed, uncompiled proof wrapper. -/\n{head} := by\n  exact AllRootMisfits.{name}{' ' + arguments if arguments else ''}\n\n"
+        solution += f"/-- {paper}. Verified proof wrapper. -/\n{head} := by\n  exact AllRootMisfits.{name}{' ' + arguments if arguments else ''}\n\n"
         alignment.append({"source": paper, "lean": "AllRootMisfitsChallenge." + name,
-                          "module": "AllRootMisfits.Solution", "status": "source-reviewed-uncompiled",
+                          "module": "AllRootMisfits.Solution", "status": "proved",
                           "library": f"AllRootMisfits/{module}.lean"})
     challenge += "end AllRootMisfitsChallenge\n"
     solution += "end AllRootMisfitsChallenge\n"
@@ -101,7 +102,7 @@ def main():
             assert not re.search(r"\b(sorry|admit|axiom|unsafe)\b", source), f"Admission or axiom in {path}"
     challenge = ROOT / "palomar/AllRootMisfits/Challenge.lean"
     assert len(challenge.read_text().splitlines()) <= 1000 and challenge.stat().st_size <= 100 * 1024
-    print(f"{len(TARGETS)} exact target headers, independent definitions, module headers and admission guards pass. Lean not compiled.")
+    print(f"{len(TARGETS)} exact target headers, independent definitions, module headers and admission guards pass. This check is static.")
 
 
 if __name__ == "__main__":
