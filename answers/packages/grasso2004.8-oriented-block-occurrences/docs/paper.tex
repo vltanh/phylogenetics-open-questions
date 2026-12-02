@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Signed block alignment and ambiguity certificates for rearranged strings}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An ordinary partial-order alignment can fail to represent all
+homologies across rearrangements and duplicated blocks. For a
+supplied block library, we give an exact decoder for an
+orientation-aware block alignment with unknown boundaries and
+bounded within-block edit distance. The decoder retains distinct
+copies, allows unaligned material, and identifies every block
+occurrence that appears in all optimal decodings.
+\end{abstract}
+
+\section{Question and scope}
+
+Grasso and Lee \cite[p.~1555]{grasso} call for methods and benchmarks
+for alignments with large indels, terminal additions, inversions,
+transpositions and duplications. Paten et al.\ \cite{cactus} directly
+describe the order restriction of poset alignments and introduce
+algorithms for genome alignments that allow arbitrary rearrangements
+and duplication. Their Cactus graph refinement and simulated genomes
+fit part of the request. The Alignathon \cite[Data sets]{alignathon}
+benchmarks simulated multiple-genome alignments with known homology
+under rearrangements, indels and copy changes. The published
+benchmark format represents genome alignments. Grasso and Lee's
+proposed PO-MSA benchmark with explicitly unaligned regions and
+all five edit types is a distinct requirement.
+
+Our model concerns block-level homology relative to a supplied
+dictionary. It does not infer the library, the evolutionary event
+order, or a choice of one orthologue among several homologous copies.
+The algorithmic check uses strings over an artificial alphabet;
+the full biological benchmark remains open.
+
+\section{An obstruction for ordinary PO-MSA}
+
+Consider an ordinary column partial order with one directed thread
+per input sequence. Every occurrence of a residue on a thread has a
+vertex, homologous positions asserted to share one column are
+identified, and consecutive positions advance in the graph order.
+Two strings with distinct homologous blocks in orders \(AB\) and
+\(BA\) give a directed path \(A\leadsto B\) and a directed path
+\(B\leadsto A\) if both homologous blocks are required to share their
+respective columns. This is incompatible with acyclicity. The same
+obstruction holds for any two ordered coordinates of a reversed
+block if their true correspondences are required and both threads
+are directed forward in the original input coordinates.
+Likewise, two homologous appearances of one column in a single
+sequence would force that column to precede itself.
+To retain these relationships, we keep separate physical
+occurrence records, their order on each thread, and signed links to
+block families. Those links do not identify vertices of the order
+graph.
+
+\section{Candidate intervals and exact decoding}
+
+Let \(W_1,\ldots,W_K\) be nonempty dictionary words over a finite
+alphabet. Fix a letter involution \(\iota\), which can be the identity.
+Each word has a forward and a reverse orientation. The reverse word
+reads the original in reverse order after applying \(\iota\).
+Assume a nonnegative integer radius \(t\) for ordinary unit-cost
+Levenshtein distance. Given an observed word \(x\) of length \(N\),
+put an edge \(a\to b\) for every interval \(x_{a+1:b}\) of positive
+length within distance \(t\) of one oriented dictionary word.
+Parallel edges record different family-orientation identities.
+There is also one literal edge \(a\to a+1\) at each position.
+A literal edge records unaligned material. A path from 0 to \(N\)
+is a nonoverlapping decoding with no order constraint on family
+identities and no restriction on how many times they can occur.
+
+Use a lexicographic score with additive components. A block edge
+scores \((b-a,-d)\), where \(d\) is its edit distance. A literal
+edge scores \((0,0)\). The first coordinate maximizes the total
+number of recognized observed letters. The second minimizes the
+total edit distance among those maximum-coverage decodings.
+
+\begin{theorem}[Optimal decoding and occurrence certainty]\label{thm:cert}
+For \(B=\max_i |W_i|\), the candidate graph can be constructed in
+\(O((N+1)K(B+t)(t+1))\) arithmetic operations.
+It has \(O(N+NK(2t+1))\) edges. A forward and backward pass
+compute the optimal score, characterize every edge on some optimum,
+and identify every edge on all optima. The passes use linear time
+in the graph size in arithmetic operations, counting additions and
+multiplications of path counts as operations.
+\end{theorem}
+
+\begin{proof}
+For each start \(a\) and oriented word, run the edit-distance prefix
+recurrence against at most the next \(B+t\) symbols.
+Any edit path with cost at most \(t\) remains within width \(t\) of
+the main diagonal because displacement requires that many indels.
+Use that band and enumerate endpoints with lengths within \(t\)
+of the oriented word's length. This computes all viable candidate
+edges within the stated bound. Every edge advances the observed
+coordinate, so the graph is acyclic.
+
+Let \(L(a)\) and \(R(b)\) be the optimum prefix and suffix scores
+from the endpoints to those boundaries. Let \(V=L(N)\) be the optimum
+whole score. Edge \(e=(a,b)\) of score \(s(e)\) belongs to at least
+one optimum exactly when \(L(a)+s(e)+R(b)=V\).
+Let \(c(a)\) count optimal prefixes and \(d(b)\) optimal suffixes.
+Compute them by summing counts when predecessors tie for the best
+score. If the score equality holds, exactly \(c(a)d(b)\) optimal
+paths use \(e\), since prefix, edge and suffix determine such a path
+uniquely. Otherwise none use it. Edge \(e\) is mandatory precisely
+when this count equals \(c(N)\). Keep edges with their labels when
+counting, even if they are parallel. The optimum scores and counts
+can be computed in the advertised number of graph passes.
+\end{proof}
+
+The count integers may have a number of bits growing with the
+instance size. The arithmetic bounds exclude that bit cost.
+Individual edit scripts within a block can be recovered from a
+banded traceback. The all-optima certificate concerns block
+membership and orientation, with distinct within-block edit scripts
+outside its count.
+
+\section{Admitting the five kinds of large edit}
+
+Apply the decoder independently to each input string and emit
+its ordered list of occurrence records plus the selected literal
+positions. Link records for the same dictionary family in the
+appropriate orientation, through the corresponding dictionary word.
+This yields a compact alignment with one record per physical copy.
+Homology represented by a family link can be expanded into explicit
+pairs if desired. The representation distinguishes inserted
+unrecognized material, material at the two ends, absent dictionary
+blocks, reversed blocks, moved blocks and repeated blocks. It does
+not infer whether an absence is a deletion or the ancestral state
+without additional historical assumptions.
+
+\begin{theorem}[An exact class admitting arbitrary block edits]
+Suppose \(t=0\), the oriented dictionary is prefix-free with
+distinct indexed words, and new literal material uses no letter
+appearing in the dictionary. For any concatenation of dictionary
+blocks and such literal material, decoding is unique and recovers
+each block family and orientation. The blocks' order, multiplicity,
+and the placement of literal material can be arbitrary.
+\end{theorem}
+\begin{proof}
+The given concatenation codes every position with a dictionary
+alphabet letter by a block edge. No block edge uses a literal
+alphabet letter. The maximal first score is therefore the number
+of dictionary alphabet positions. Every optimal path must cover all
+of them with block edges. At the first position of each such run,
+prefix-freeness gives a unique block that can begin there. Repeating
+this argument within each run proves uniqueness. Literal positions
+can only be consumed by their literal edges.
+\end{proof}
+
+In particular a move, reversal or copy can act on arbitrary
+runs of full blocks, reversing their order when appropriate.
+Deletion removes whole blocks. An insertion can add recognized
+blocks or arbitrary runs of literal material. Terminal extensions
+are positioned at the first or last coordinate. The conditional
+class supports all of these in one set of inputs. The finite
+checker also compares bounded-error decoding and its mandatory
+edges with exhaustive segmentation. For noisy real data the
+certificate may leave some occurrences unresolved, and use of a
+known dictionary still needs justification.
+
+\section*{Credits}
+Catherine Grasso and Christopher Lee posed the problem.
+The-Anh Vu-Le directed this draft. OpenAI Codex assisted with the
+proof, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{grasso} C. Grasso and C. Lee.
+Combining partial order alignment and progressive multiple sequence
+alignment increases alignment speed and scalability to very large
+alignment problems. \emph{Bioinformatics} 20:1546--1556, 2004.
+\href{https://doi.org/10.1093/bioinformatics/bth126}{DOI}.
+\bibitem{cactus} B. Paten et al. Cactus: Algorithms for genome
+multiple sequence alignment. \emph{Genome Res.} 21:1512--1528, 2011.
+\href{https://doi.org/10.1101/gr.123356.111}{DOI}.
+\bibitem{alignathon} D. Earl et al. Alignathon: a competitive assessment
+of whole-genome alignment methods. \emph{Genome Res.} 24:2077--2089, 2014.
+\href{https://doi.org/10.1101/gr.174920.114}{DOI}.
+\end{thebibliography}
+\end{document}
