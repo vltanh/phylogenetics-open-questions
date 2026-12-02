@@ -1,0 +1,13 @@
+# Coordinate-specific Bayesian substitution matrices
+
+[Zhu’s question](../../../questions/zhu1998.3.json) asks for a separate substitution matrix at each matched pair of residue positions. The draft retains the original global PAM or BLOSUM index, its background terms, and the uniform prior on monotone alignments within each block count. Local conservation labels have priors indexed by both original residue coordinates. Independent labels collapse exactly to mixture odds. A Markov variant carries the latest label through unpaired steps and gives exact joint posteriors for local matches and their labels.
+
+The original author follow-up uses a one-query profile. Thorne, Kishino and Felsenstein and Sammut and Huttley supply related regional evolutionary models. SSALN combines separate structural-context score components and HHsearch compares profile columns. The manuscript spells out how the local label choices combine with Zhu’s original Bayesian block priors. [Zhu et al., §§2, 3.1–3.2, 4.2.2 and 5](https://doi.org/10.1093/bioinformatics/14.1.25), [Zhu, Lüthy and Lawrence, pp. 298–299](https://cdn.aaai.org/ISMB/1999/ISMB99-034.pdf), [Sammut and Huttley, Figs. 1–5](https://doi.org/10.1007/s00239-010-9409-0).
+
+- [Draft paper](docs/paper.pdf) and [TeX source](docs/paper.tex).
+- [Rational reference implementation](checks/local_pair_priors.py) and [executable checks](checks/verify.py). Use Python 3.10 or later and the standard library. The reference accepts positive residue backgrounds, externally supplied joint emissions and per-match transitions, and a block-count prior. Its output contains the evidence, the joint global and block count posterior, and joint match and label probabilities.
+- [Draft Lean project](lean/) and [standalone Palomar sources](lean/palomar/LocalPairMatrices/). Nine theorem proofs remain unfinished. The draft contains the normalized likelihood with background terms, canonical path and count prior, exact marginal recurrences and independent-label collapse. Complexity is stated in the manuscript for the table implementation. Compilation was deferred.
+
+For fixed regime counts and block cap, the method keeps the original quadratic order in sequence length. Learning the prior or emission family from the input sequences and checking biological calibration are separate tasks. The model treats coordinate covariates as supplied, and the posterior requires positive observation evidence.
+
+Zhu, Liu and Lawrence posed the question and wrote the original block-prior recurrence. Codex derived the extension and collapse, wrote the reference and check code, and drafted the Lean package under vltanh’s research direction.
