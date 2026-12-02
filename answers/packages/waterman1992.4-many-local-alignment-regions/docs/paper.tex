@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Many distinct optima in high-dimensional local alignment}
+\author{Formal Phylogenetics research note}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Waterman, Eggert and Lander asked how to handle parametric protein alignment when all 210 independent entries of a symmetric substitution matrix may vary. We prove an output-size barrier: two strings of length 381 over a 20-letter alphabet can have at least $2^{190}$ distinct full-dimensional optimality regions, even when the gap penalty is fixed. The construction admits a size-linear formula for the score on a region containing all these optima.
+\end{abstract}
+
+\section{Model and question}
+Waterman, Eggert and Lander \cite[eqs.~(1)--(2), pp.~6090--6091]{WEL} maximize the score of a local alignment over start and end points. Their dynamic program permits a paired-letter step, a gap step consuming a letter of the first string, and a gap step consuming a letter of the second. Their linear gap penalty charges each gap step, and the recurrence permits consecutive steps of opposite gap types. In their protein example they vary a common offset of the PAM250 substitution matrix and two affine gap parameters. They ask for new ideas to handle the 210 scalar entries of the symmetric protein matrix (Practical Implementation, p.~6093).
+
+We use a fixed gap cost of one per unpaired letter and let the entries of the symmetric substitution-score matrix $s$ vary independently. An alignment is a path consuming contiguous substrings of the two input strings, with no cost for letters outside the substrings. The empty alignment is permitted. The score of a path is the sum of its paired-letter scores minus the number of gap steps. An alignment summary records each unordered paired-letter count and the total gap count. At the fixed gap score, each summary defines an affine function of $s$. We count regions where one distinct summary is uniquely optimal; multiple alignments with that summary may tie.
+
+\section{A family with many exposed summaries}
+Let the alphabet have $k$ ordinary letters and one additional marker $\#$, where $k\ge1$. Enumerate all $d=k(k+1)/2$ unordered pairs of ordinary letters, including diagonals, in any order as $(a_i,b_i)$, $i=1,\dots,d$. Use the two strings
+\[
+ X=\#a_1\#a_2\#\cdots\#a_d\#,\qquad
+ Y=\#b_1\#b_2\#\cdots\#b_d\#.
+\]
+Both have length $2d+1$.
+
+\begin{theorem}\label{thm:regions}
+Assume $M=s(\#,\#)>2d$ and every other substitution score is at most zero. The optimal local alignment score of $X,Y$ is
+\begin{equation}\label{eq:formula}
+ (d+1)M+\sum_{i=1}^d\max\{s(a_i,b_i),-2\}.
+\end{equation}
+Every optimal alignment pairs all markers in order. If no $s(a_i,b_i)$ equals $-2$, the alignment summary is unique, and it uses pair $(a_i,b_i)$ exactly when $s(a_i,b_i)>-2$. There are at least $2^d$ distinct optimal summaries with open full-dimensional optimality regions in the space of symmetric scores.
+\end{theorem}
+
+\begin{proof}
+Pair all $d+1$ markers and use two gap steps between successive marker pairs. This is legal and scores $(d+1)M-2d > dM$. Any local alignment missing at least one marker pair scores at most $dM$, because every remaining score contribution is nonpositive. It follows that each optimum pairs all markers. Each row contains exactly $d+1$ markers. The path order forces their $i$th occurrences to pair, and the first and last paired markers force the path to span both strings. Inside each interval the path either pairs its two letters or uses two opposite gap steps. These choices are independent and give \eqref{eq:formula}.
+
+Given any subset of the $d$ pairs, use score $-1$ for its elements, $-3$ for the others, $-3$ for mixed marker--ordinary pairs and $M=2d+1$. Each subset defines a nonempty open region by keeping every score other than $M$ strictly negative, imposing $M>2d$, and keeping each ordinary score strictly on its designated side of $-2$. These strict inequalities define a full-dimensional set in the space of symmetric matrix entries. Every parameter in it has the same unique optimal summary. Different subsets give different counts in at least one coordinate. Thus any output that explicitly lists the full diagram must contain at least $2^d$ summaries, even if it lists just one per region.
+\end{proof}
+
+For $k=19$, there are 20 letters, $d=190$ and $2d+1=381$. The 20-letter matrix has 210 distinct entries, including the marker scores. Formula \eqref{eq:formula} uses only $d$ scalar comparisons within the described parameter region, so the example rules out practical full explicit enumeration on worst-case inputs while allowing compact representations or point queries. The weights need not belong to PAM or to a specified family of evolutionary log-odds matrices. The claim is about independent score entries.
+
+\section{Prior algorithms and scope}
+Pachter and Sturmfels \cite[Polytope Propagation and Parametric Sequence Alignment]{PS} compute score-summary polytopes by recursive convex hulls and Minkowski sums. Their pair-HMM example consumes complete sequences. The polytope recurrence also applies to local paths: add zero-weight start edges to all grid nodes and zero-weight edges from those nodes to a common terminal. Each edge records its paired-letter or gap contribution, and the optimum is a linear functional on the convex hull of the resulting path summaries. This gives an exact recurrence without traversing the parameter space by its regions.
+
+Fern\'andez-Baca, Sepp\"al\"ainen and Slutzki \cite[Theorem 13]{FSS} give a polynomial upper bound in the sequence lengths and count when the alphabet is fixed, with an exponent depending on the alphabet size. Our lower bound grows exponentially with the number of free entries when the alphabet is allowed to vary, and shows the magnitude possible even for a fixed protein alphabet. Dewey et al.\ \cite[Table 2 and Alignment Polytopes]{DHWSP} computed alignment polytopes in up to five dimensions for an intron pair and developed an oracle-based hull algorithm. Their computations and our lower bound concern different score dimensions. General compact representations for all independent entries and practical restrictions grounded in protein scoring remain open here.
+
+\paragraph{Credits.}
+Michael Waterman, Mark Eggert and Eric Lander posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed and reviewed the construction, wrote the finite checks and the manuscript, and drafted the Lean and Palomar statements. Lean compilation is deferred.
+
+\begin{thebibliography}{9}
+\bibitem{WEL} M. S. Waterman, M. Eggert and E. Lander. Parametric sequence comparisons. \emph{Proc. Natl. Acad. Sci. USA} 89, 6090--6093 (1992).
+\href{https://doi.org/10.1073/pnas.89.13.6090}{doi:10.1073/pnas.89.13.6090}.
+\bibitem{PS} L. Pachter and B. Sturmfels. Parametric inference for biological sequence analysis. \emph{Proc. Natl. Acad. Sci. USA} 101, 16138--16143 (2004).
+\href{https://doi.org/10.1073/pnas.0406011101}{doi:10.1073/pnas.0406011101}.
+\bibitem{FSS} D. Fern\'andez-Baca, T. Sepp\"al\"ainen and G. Slutzki. Parametric multiple sequence alignment and phylogeny construction. \emph{J. Discrete Algorithms} 2, 271--287 (2004).
+\href{https://doi.org/10.1016/S1570-8667(03)00078-9}{doi:10.1016/S1570-8667(03)00078-9}.
+\bibitem{DHWSP} C. N. Dewey, P. M. Huggins, K. Woods, B. Sturmfels and L. Pachter. Parametric alignment of Drosophila genomes. \emph{PLoS Comput. Biol.} 2, e73 (2006).
+\href{https://doi.org/10.1371/journal.pcbi.0020073}{doi:10.1371/journal.pcbi.0020073}.
+\end{thebibliography}
+\end{document}
