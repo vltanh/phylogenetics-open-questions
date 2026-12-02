@@ -24,10 +24,7 @@ theorem frequency_sum {q r : ℕ} (z : State q r) :
           (if a = e.val.2 then 1 - grid r i else 0) := by
       funext a
       by_cases h1 : a = e.val.1
-      · have h2 : a ≠ e.val.2 := by
-          intro h2
-          exact pair_ne e (h1.symm.trans h2)
-        simp [frequency, h1, h2]
+      · simp [frequency, h1, pair_ne e]
       · simp [frequency, h1]
     rw [hfun, Finset.sum_add_distrib]
     simp <;> ring
@@ -45,7 +42,7 @@ theorem frequency_injective (q r : ℕ) :
 
 lemma ofFn_probability {q r s : ℕ} (z : State q r) (w : Fin (s + 1) → Fin q) :
     wordProbability z (List.ofFn w) = fullSamplingMatrix q r s z w := by
-  simp [wordProbability, fullSamplingMatrix, List.map_ofFn, List.prod_ofFn]
+  simp [wordProbability, fullSamplingMatrix, List.map_ofFn, List.prod_ofFn, Fin.prod_univ_succ]
 
 lemma two_allele_word {q r s : ℕ} (w : Fin (s + 1) → Fin q)
     (e : AllelePair q) (hcover : ∀ t, w t = e.val.1 ∨ w t = e.val.2)
@@ -88,7 +85,8 @@ lemma two_allele_word {q r s : ℕ} (w : Fin (s + 1) → Fin q)
   have hcompl : Finset.univ.filter (fun t => t ∉ L) = Lᶜ := by ext t; simp
   rw [hfilter, hcompl, Finset.prod_const, Finset.prod_const,
     sampling_entry_is_probability]
-  simp [wordProbability, canonicalWord, hfirst, hsecond]
+  simp only [wordProbability, canonicalWord, List.map_append, List.map_replicate,
+    List.prod_append, List.prod_replicate, hfirst, hsecond]
 
 lemma three_allele_word_zero {q r s : ℕ} (w : Fin (s + 1) → Fin q)
     (a b c : Fin q) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
@@ -164,7 +162,8 @@ lemma canonical_column_in_full {q r s : ℕ} (c : State q s) :
     apply List.ext_getElem
     · simp [canonical_word_length]
     · intro i hi hi'
-      simp [w]
+      simp only [List.getElem_ofFn, w]
+      rfl
   refine ⟨w, ?_⟩
   intro z
   rw [sampling_entry_is_probability, ← hw, ofFn_probability]

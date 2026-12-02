@@ -43,7 +43,7 @@ lemma selected_kernel_eq {r s m : ℕ} (hmr : m ≤ r) (hms : m ≤ s) :
     have hj := j.isLt
     omega
   rw [hpow]
-  simp only [pow_add, pow_one]
+  simp only [Fin.val_castLE, pow_add, pow_one]
   ring
 
 lemma selected_matrix_blocks {q r s m : ℕ} (hmr : m ≤ r) (hms : m ≤ s) :
@@ -90,7 +90,7 @@ theorem selected_matrix_nonsingular {q r s m : ℕ}
     exact (sub_pos.mpr (grid_lt_one r _)).ne'
   · intro i j h
     have hij := grid_injective r h
-    exact Fin.ext (congrArg Fin.val hij)
+    exact Fin.ext (congrArg (fun x : Fin r => x.val) hij)
 
 theorem selected_matrix_det_pos {q r s m : ℕ}
     (hmr : m ≤ r) (hms : m ≤ s) :
@@ -115,9 +115,9 @@ theorem sampling_rank (q r s : ℕ) :
     (samplingMatrix q r s).rank = q + min r s * q.choose 2 := by
   apply le_antisymm
   · rcases le_total r s with hrs | hsr
-    · simpa [Nat.min_eq_left hrs, card_states] using
+    · simpa [Nat.min_eq_left hrs, card_states, card_pairs] using
         (samplingMatrix q r s).rank_le_card_height
-    · simpa [Nat.min_eq_right hsr, card_states] using
+    · simpa [Nat.min_eq_right hsr, card_states, card_pairs] using
         (samplingMatrix q r s).rank_le_card_width
   · have hminor := Matrix.rank_of_det_ne_zero
       (selected_matrix_nonsingular (q := q) (Nat.min_le_left r s) (Nat.min_le_right r s))
@@ -151,6 +151,10 @@ theorem square_sampling_nonsingular (q r : ℕ) :
     (samplingMatrix q r r).det ≠ 0 := by
   have h := selected_matrix_nonsingular (q := q) (r := r) (s := r)
     (m := r) le_rfl le_rfl
-  simpa [selectedMatrix, indexEmbed, Matrix.submatrix] using h
+  have same : selectedMatrix q r r r le_rfl le_rfl = samplingMatrix q r r := by
+    ext i j
+    cases i <;> cases j <;> rfl
+  rw [same] at h
+  exact h
 
 end PomoReduction
