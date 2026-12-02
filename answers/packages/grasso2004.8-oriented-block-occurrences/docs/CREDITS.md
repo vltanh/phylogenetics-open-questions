@@ -1,6 +1,6 @@
 # Credits and proof scope
 
-Catherine Grasso and Christopher Lee posed the question. Paten and collaborators developed Cactus. Earl and the Alignathon team developed the cited evaluation. The-Anh Vu-Le directed the draft. OpenAI Codex assisted with its derivations, checks and Lean statements.
+Catherine Grasso and Christopher Lee posed the question. Raphael, Zhi, Tang and Pevzner documented the ordinary POA obstruction for shuffled domains and introduced ABA. Paten and collaborators developed Cactus. Earl and the Alignathon team developed the cited evaluation. The-Anh Vu-Le directed the draft. OpenAI Codex assisted with its derivations, checks and Lean statements.
 
 | Declaration | Remaining formal proof |
 | --- | --- |
