@@ -1,0 +1,113 @@
+version: v0.4
+project:
+  name: A Bayesian block model for multiple sequence alignment
+  description: Exact two-row specialization and profile Gibbs updates for a multirow
+    block posterior.
+  authors:
+  - The Phylogenetics Open Questions contributors
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - stat.CO
+  msc2020:
+  - 92D20
+  - 65C40
+sources:
+- title: A Bayesian block model for multiple sequence alignment
+  authors:
+  - The Phylogenetics Open Questions contributors
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/blob/f567dc602842997681f0ae915ae333df0f5a4b79/answers/packages/zhu1998.4-block-gibbs/docs/paper.tex
+  relationship: other
+  note: Draft manuscript.
+- title: Bayesian adaptive sequence alignment algorithms
+  authors:
+  - Jun Zhu
+  - Jun S. Liu
+  - Charles E. Lawrence
+  id: doi:10.1093/bioinformatics/14.1.25
+  type: article
+  location: Bioinformatics 14 (1998), Sections 2.1–2.3 and 5.
+  relationship: background
+  note: The pair posterior and proposed Gibbs extension.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Eleven draft targets for normalization, pair specialization, profile path
+    weights and the finite-state chain.
+  sorry_count: 11
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary literature, TeX, exact Python and a draft Lean project.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Develop an exact Gibbs extension and defer Lean compilation.
+  spend_usd: not tracked
+fidelity:
+  divergences: The Lean draft states the unnormalized pair equality and the row conditional
+    via an abstract complete fiber. The exact partition and detailed balance imply
+    normalization as in the paper. Arithmetic-operation complexity and the standard
+    almost-sure ergodic corollary are left to the manuscript.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI Codex
+  notes: The exact Python verifier ran. Lean and Comparator were deferred.
+alignment:
+  namespace: BlockGibbsChallenge
+  statements:
+  - source: Section 1, normalization of the column likelihood
+    lean: BlockGibbsChallenge.column_normalized
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Theorem 1, exact unnormalized pair posterior specialization
+    lean: BlockGibbsChallenge.source_pair_specialization
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Section 2, three moves reconstruct the original display
+    lean: BlockGibbsChallenge.inflate_moves
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Section 2, path bijection for a fixed complement profile
+    lean: BlockGibbsChallenge.paths_bijective
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Theorem 2, forward sums give the conditional partition
+    lean: BlockGibbsChallenge.forward_partition
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Theorem 2, the traceback law is the row conditional
+    lean: BlockGibbsChallenge.traceback_correct
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Theorem 3, each conditional update satisfies detailed balance
+    lean: BlockGibbsChallenge.heat_bath_balance
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Theorem 3, reachability of the fixed singleton display
+    lean: BlockGibbsChallenge.detach_connects
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Theorem 3, the pair complement depends only on the fixed row sequence
+    lean: BlockGibbsChallenge.pair_complement_fixed
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Theorem 3, random-scan detailed balance
+    lean: BlockGibbsChallenge.scan_balance
+    module: BlockGibbs.Solution
+    status: stated
+  - source: Theorem 3, finite positive irreducible aperiodic kernel limit
+    lean: BlockGibbsChallenge.finite_scan_limit
+    module: BlockGibbs.Solution
+    status: stated
