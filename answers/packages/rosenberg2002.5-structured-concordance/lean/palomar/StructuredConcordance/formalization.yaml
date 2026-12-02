@@ -1,0 +1,145 @@
+version: v0.4
+project:
+  name: Concordance probabilities with migration and multiple samples per species
+  description: The method gives Rosenberg's topological, Takahata, and monophyletic
+    concordance probabilities for three species with arbitrary finite samples under
+    finite demographic epochs and eventual coalescence. Its monophyletic calculation
+    also applies to any rooted binary species tree. General nonmonophyletic collapsed
+    topologies on more than three species are outside this result.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+sources:
+- title: Concordance probabilities with migration and multiple samples per species
+  authors:
+  - The-Anh Vu-Le
+  type: paper
+  location: docs/paper.tex, Theorem 1 and Proposition 2
+  relationship: formalizes
+  note: Draft written by OpenAI Codex. See docs/CLAIM_MAP.md.
+  author_endorsement: n/a
+- title: The probability of topological concordance of gene trees and species trees
+  authors:
+  - Noah A. Rosenberg
+  id: https://doi.org/10.1006/tpbi.2001.1568
+  type: paper
+  location: Section 2.1 and Fig. 2; Sections 3 and 5.6
+  relationship: adapts
+  note: Defines all three concordance events and proposes extensions to population
+    structure.
+  author_endorsement: not-contacted
+- title: Genealogical histories in structured populations
+  authors:
+  - Seiji Kumagai
+  - Marcy K. Uyenoyama
+  id: https://doi.org/10.1016/j.tpb.2015.01.003
+  type: paper
+  location: Section 2
+  relationship: background
+  note: Finite transient and absorbing coalescent configurations with migration.
+  author_endorsement: not-contacted
+- title: The probability of joint monophyly of samples of gene lineages for all species
+    in an arbitrary species tree
+  authors:
+  - Rohan S. Mehta
+  - Mike Steel
+  - Noah A. Rosenberg
+  id: https://doi.org/10.1089/cmb.2021.0647
+  type: paper
+  location: Equation (11)
+  relationship: background
+  note: Exact joint monophyly probabilities in the unstructured multispecies coalescent.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.PE
+  - stat.CO
+  msc2020:
+  - 92D15
+  - 60J28
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary-source and all-state pull request searches, mathematical derivation,
+      sparse Python calculation, independent labeled-history checks, TeX and Lean
+      source drafting.
+    prompting_notes: One question package per PR. Draft Lean source and defer compilation.
+  notes: The-Anh Vu-Le directed the research. Codex wrote the derivation and verification
+    artifacts.
+status:
+  scope: The method gives Rosenberg's topological, Takahata, and monophyletic concordance
+    probabilities for three species with arbitrary finite samples under finite demographic
+    epochs and eventual coalescence. Its monophyletic calculation also applies to
+    any rooted binary species tree. General nonmonophyletic collapsed topologies on
+    more than three species are outside this result.
+  sorry_count: 6
+  sorry_in_definitions: 0
+  challenge_placeholders: 7
+  axiom_status: Axiom audit deferred. Six library theorem proof bodies use sorry.
+  compiled: false
+  kernel_verified: false
+  comparator_run: false
+  nanoda_run: false
+  main_results:
+  - declaration: StructuredConcordanceChallenge.migration_rate
+    file: palomar/StructuredConcordance/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/StructuredConcordance/comparator.json
+  - declaration: StructuredConcordanceChallenge.within_type_rate
+    file: palomar/StructuredConcordance/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/StructuredConcordance/comparator.json
+  - declaration: StructuredConcordanceChallenge.between_type_rate
+    file: palomar/StructuredConcordance/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/StructuredConcordance/comparator.json
+  - declaration: StructuredConcordanceChallenge.boundary_invariant
+    file: palomar/StructuredConcordance/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/StructuredConcordance/comparator.json
+  - declaration: StructuredConcordanceChallenge.forward_lumping
+    file: palomar/StructuredConcordance/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/StructuredConcordance/comparator.json
+  - declaration: StructuredConcordanceChallenge.monophyly_obstruction
+    file: palomar/StructuredConcordance/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/StructuredConcordance/comparator.json
+  - declaration: StructuredConcordanceChallenge.occupancy_count
+    file: palomar/StructuredConcordance/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/StructuredConcordance/comparator.json
+fidelity:
+  divergences: The declarations concern count multiplicities, boundary reassignment,
+    the projected generator, a clade obstruction and the state count. The epoch probability
+    and full pathwise monophyly arguments appear in the paper, as mapped in docs/CLAIM_MAP.md.
+review:
+  status: agent-reviewed, uncompiled
+  reviewers:
+  - OpenAI Codex research agent
+  notes: Checked unstructured formulas, a labeled-history reference, stochastic assignments,
+    and synthetic larger samples. Lean, Comparator and NanoDa deferred.
+alignment:
+  namespace: StructuredConcordanceChallenge
+  statements:
+  - source: Theorem 1, aggregate migration intensity
+    lean: StructuredConcordanceChallenge.migration_rate
+  - source: Theorem 1, within-type coalescence intensity
+    lean: StructuredConcordanceChallenge.within_type_rate
+  - source: Theorem 1, between-type coalescence intensity
+    lean: StructuredConcordanceChallenge.between_type_rate
+  - source: Theorem 1, equality of boundary kernels on count classes
+    lean: StructuredConcordanceChallenge.boundary_invariant
+  - source: Theorem 1, generator lumping
+    lean: StructuredConcordanceChallenge.forward_lumping
+  - source: Theorem 1, species-clade incompatibility
+    lean: StructuredConcordanceChallenge.monophyly_obstruction
+  - source: Proposition 2, bounded weak compositions
+    lean: StructuredConcordanceChallenge.occupancy_count
+acknowledgements: Rosenberg's original question, the structured-coalescent and monophyly
+  literature, Mathlib, and the repository reference package.
