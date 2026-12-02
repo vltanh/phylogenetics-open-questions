@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Training-informed matrix and block priors for the Bayes aligner}
+\author{Codex \and vltanh (research direction)}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Zhu, Liu and Lawrence proposed replacing their uniform matrix and block count priors by informed distributions while retaining uncertainty. We learn a joint matrix and block prior from independent reference cases in a hierarchical model. A count-state recurrence performs the exact posterior prediction even when some reference classes are latent, and it factors by block when each reference block count is known. Under the model we prove predictive risk identities for pair probabilities and entire alignments. A fully enumerated example improves both losses over the original uniform prior and every fixed matrix and block setting.
+\end{abstract}
+
+\section{Historical scope}
+Zhu et al.\ give each alignment a global score matrix $\psi$ and a number $K$ of matched blocks. Their standard prior is uniform on both parameters and uniform on all monotone matchings with $K$ blocks once $K$ is fixed \cite[§2.2]{zhu}. In the protein database benchmark they compare the integrated Bayes aligner against Smith--Waterman with previously tuned fixed settings. Performance is structural-neighbor retrieval at several false-positive rates, with VAST structural neighbors used to judge their own retrieval experiment \cite[§4.1 and Fig.~1]{zhu}. The Discussion treats free and fixed settings as two extremes and reports a qualitative preliminary assessment of informed priors \cite[p.~36]{zhu}. Our comparisons keep the original likelihood and compare a uniform grid prior, a point prior on the same grid, and a learned prior. This isolates the prior from the simultaneous differences in the historical Smith--Waterman comparison.
+
+The authors' later database-search model uses posterior alignment columns to build a query profile and retains their earlier block-count priors for model--sequence comparison \cite[pp.~298--299]{zhu99}. Liu and Lawrence also describe posterior alignment inference with alternative priors in a Bayesian global alignment framework \cite[pp.~44--48]{liu99}. Liang et al.\ use a hierarchical prior to borrow information about indel parameters from 82 curated BAliBASE alignments in an enolase analysis. Their comparisons include Bayes factors and posterior errors for indel parameters \cite[§§3--5 and Table~1]{liang}. Rodriguez and Schmidler give prior and posterior gap parameter distributions in a joint Bayesian protein structure and sequence aligner \cite[Fig.~4]{rod}. These applications demonstrate distinct ways to use previous information and uncertainty. Here the targets are the original Bayes aligner's matrix and block grid and predictive losses for the alignment.
+
+\section{Model and training recurrence}
+Fix a stratum of related alignment tasks and choose a common finite grid $\mathcal Z$ of feasible $z=(k,\psi)$ pairs with $D=|\mathcal Z|\ge1$. Feasible block counts are part of the stratum design. For each case with $n$ and $m$ residues, write $N_k$ for the number of its canonical matchings with $k$ blocks. Conditional on $z$, use
+\[
+ P(A,x,y\mid z)=
+ \frac{\mathbf 1\{\mathrm{blocks}(A)=k\}}{N_k}\,
+ C_\psi(x,y)\prod_{(i,j)\in A} W_\psi(x_i,y_j),
+\]
+where $C_\psi$ is the product of background probabilities and $W_\psi$ is the observed match odds. The background vectors are positive, each matrix represents a normalized joint residue law, and the prior support contains only counts feasible for every case in the stratum. The resulting class likelihood is the original separable block likelihood \cite[§§2.1--2.3]{zhu}. Lengths can vary within the stratum when this common support condition holds.
+
+Let $\theta=(\theta_z)_{z\in\mathcal Z}$ have Dirichlet prior with $\alpha_z>0$ and $\alpha_+=\sum_z\alpha_z$. Given $\theta$, training cases and the independent target case draw classes from $\theta$ and then draw their observations using their class laws. The training information for case $t$ is represented by
+\[
+ \ell_{tz} = P(\mathrm{observed\ training\ information\ of\ case\ }t\mid z).
+\]
+A labelled class sets all other entries to zero. If the matrix label is unavailable, sum over its possible values in the posterior calculation. A supplied reference alignment may observe $K$ directly and give an observed-pair likelihood for each matrix. A training case without a reference can instead use the original matrix-and-block evidence table from the forward recurrence. The entries must describe the actual observed data, including any label restrictions. Assume each training row is nonnegative with at least one positive entry. The set of training cases is external to the target.
+
+For a count vector $c=(c_z)_{z\in\mathcal Z}$ write $e_z$ for the $z$-th unit vector, $|c|=\sum_zc_z$, and
+\[
+ M_\alpha(c)=\frac{\prod_z(\alpha_z)_{c_z}}{(\alpha_+)_{|c|}},
+ \qquad (a)_r=a(a+1)\cdots(a+r-1),\qquad (a)_0=1.
+\]
+This is the normalized Dirichlet integral of the monomial $\theta^c$. Let $a_0(0)=1$ and set all other initial coefficients to zero. Compute
+\[
+ a_t(c)=\sum_{z:c_z>0}\ell_{tz}\,a_{t-1}(c-e_z).
+\]
+
+\begin{theorem}[Predictive prior from soft training cases]\label{thm:training}
+After $T$ training cases, the exact predictive prior for the target class is
+\[
+ w_z =
+ \frac{\sum_{|c|=T} a_T(c)M_\alpha(c)(\alpha_z+c_z)}
+      {(\alpha_++T)\sum_{|c|=T}a_T(c)M_\alpha(c)}.
+\]
+If all training classes are observed, this reduces to $(\alpha_z+n_z)/(\alpha_++T)$, where $n_z$ is the observed count. If all training block counts are observed but their matrix labels can be latent, then
+\[
+ w_{k,\psi}=\frac{\alpha_{k+}+n_k}{\alpha_++T}\,
+ \widehat w_{\psi\mid k}.
+\]
+Here $\alpha_{k+}=\sum_\psi\alpha_{k,\psi}$ and $\widehat w_{\psi\mid k}$ is the same soft-case algorithm restricted to the matrix grid and cases with count $k$.
+\end{theorem}
+\begin{proof}
+The likelihood given $\theta$ is a product of the $T$ linear forms $\sum_z\theta_z\ell_{tz}$. Multiplying the last form into its predecessor gives the coefficient recursion. Integration of each monomial against the Dirichlet density shifts its exponents, giving the moment $M_\alpha(c)$. With a target draw of class $z$, the numerator includes the shifted moment $M_\alpha(c+e_z)$, which equals $M_\alpha(c)(\alpha_z+c_z)/(\alpha_++T)$. Positive training evidence follows from the existence of a positive product coefficient and positivity of its moment. Fully observed labels leave one count vector.
+
+When block counts are observed, the total count in each block group is fixed at $n_k$. The coefficient factors into one polynomial per group. The moment splits into
+\[
+ \frac{\prod_k(\alpha_{k+})_{n_k}}{(\alpha_+)_T}
+ \prod_k\frac{\prod_\psi(\alpha_{k,\psi})_{c_{k,\psi}}}{(\alpha_{k+})_{n_k}} .
+\]
+The first factor is constant over the count vectors allowed by the training data. After normalization, the posterior count weights factor by group. Splitting the final multiplier into the block weight $(\alpha_{k+}+n_k)/(\alpha_++T)$ and the corresponding within-block matrix multiplier proves the formula.
+\end{proof}
+
+Taking a symmetric Dirichlet prior gives uniform predictive weights before training. With positive finite shapes, the informed predictive distribution maintains positive mass on all grid states. Observed class counts give the usual shrinkage to their empirical frequencies. For a general soft dataset there are at most $\binom{t+D-1}{D-1}$ count states at step $t$, with $D$ choices per state. That exact training calculation is useful for small grids, short soft datasets, or block-factorized fits. Fully labelled training requires only state counts. For target prediction one uses the resulting weights in the original forward and backward tables once, at the same sequence-length order as before.
+
+\section{Predictive risk and strict improvement}
+For a fixed training dataset, let the predictive truth for the target be the stated hierarchical model. Throughout this section, all expectations are conditional on that training dataset. Write $p_e^*(X)$ for the predictive posterior probability of match $e=(i,j)$ given target observations $X=(x,y)$, using the weights $w$. An alternative grid prior defines a competing prediction $q_e(X)$. The per-alignment Brier loss considered here is the sum over matched-pair indicators of squared prediction errors, including unpaired cells. Also let $A^*(X)$ maximize the predictive posterior probability of the entire matching.
+
+\begin{theorem}[Conditional risk identity]\label{thm:risk}
+The expected excess Brier loss of $q$ over $p^*$ equals
+\[
+ \sum_e\mathbb E_X\!\left[(q_e(X)-p_e^*(X))^2\right].
+\]
+The expected excess whole-matching zero--one loss of a decision $A_q(X)$ over $A^*(X)$ equals
+\[
+ \mathbb E_X\!\left[
+ P(A^*(X)\mid X,\mathrm{training})-P(A_q(X)\mid X,\mathrm{training})
+ \right].
+\]
+A positive-probability difference in the pair probabilities is sufficient for strict Brier improvement. A positive-probability event on which the alternative chooses a strictly lower posterior matching is sufficient for strict discrete improvement.
+\end{theorem}
+\begin{proof}
+Condition on $X$. For indicator $Y_e$ of match $e$, expand the difference between $(Y_e-q_e)^2$ and $(Y_e-p_e^*)^2$. Its cross term vanishes because $\mathbb E(Y_e\mid X)=p_e^*$. Take expectations and sum over events. For a chosen alignment $a$, the conditional zero--one risk is $1-P(a\mid X,\mathrm{training})$. Subtracting the risk for a maximizing decision gives the second identity.
+\end{proof}
+
+\paragraph{Exact reproducible case.}
+Take two sequences of length two over a binary alphabet, both with uniform marginals. The allowed block counts are zero or one. For both matrix settings the joint emission is the equal-input distribution with parameter $\eta=1/4$ or $3/4$, so match odds are $1+\eta$ for equal letters and $1-\eta$ otherwise. There is one empty matching with zero blocks and five one-block matchings, four singletons and the full diagonal. Use $\alpha_z=1$ on all four classes in the order $(0,\mathrm{weak}),(0,\mathrm{strong}),(1,\mathrm{weak}),(1,\mathrm{strong})$. Condition on one labelled weak one-block reference and three labelled strong one-block references. Then $w=(1/8,1/8,1/4,1/2)$, and the target population is the hierarchical predictive population conditional on those observations.
+
+On $X=(00,00)$ the informed full diagonal's predictive mass divided by the background factor is $123/320$, above the empty matching's $1/4$ and every single match's $19/80$. On $X=(00,11)$, all possible matches have odds below one, so the empty matching beats every nonempty alignment. The uniform grid prior always selects the empty matching, since a one-block alignment has at most $(7/4)^2$ times the background and its prior mass is $1/10$. Any fixed setting selects either an empty matching for all $X$ or a nonempty matching for all $X$, depending on its block count. Hence the informed discrete decision is strictly better than all of them.
+
+On $X=(00,00)$ the informed posterior probability of matching the first residues is $199/507$. It is $61/213$ under the uniform prior, $0$ under the two fixed zero-block settings, and $3/7$ or $11/23$ under the fixed one-block settings. These observations have positive predictive probability. The theorem gives strict Brier improvement in every comparison. Table~\ref{tab:risk} records both risk calculations by exact rational enumeration of the 16 observable sequence pairs and their six possible matchings.
+
+\begin{table}[ht]
+ \centering
+ \begin{tabular}{lcc}
+ \toprule
+ Prior used for inference & Whole-matching zero--one risk & Pair Brier risk\\
+ \midrule
+ Informed predictive & $917/1280$ & $0.62439$\\
+ Uniform grid & $3/4$ & $0.65410$\\
+ Fixed zero-block, either matrix & $3/4$ & $0.90000$\\
+ Fixed one-block, weak & $957/1280$ & $0.66329$\\
+ Fixed one-block, strong & $957/1280$ & $0.66628$\\
+ \bottomrule
+ \end{tabular}
+ \caption{Conditional predictive risks for the exact binary fixture. Brier risks are rounded for display.}
+ \label{tab:risk}
+\end{table}
+
+The gain is a model-based predictive comparison with the same likelihood for every strategy. The guarantee concerns datasets generated by the stated training and target law after conditioning on the reference data. The biological question of which reference strata, matrices and hyperparameters improve structural-neighbor retrieval on held-out protein families remains empirical.
+
+\section*{Attribution}
+Jun Zhu, Jun S. Liu and Charles E. Lawrence proposed the informed-prior question and developed the original aligner. Codex derived and checked the finite training calculation and exact example, and drafted the formalization under vltanh's research direction. Lean compilation and proof completion are deferred.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{zhu} J. Zhu, J.~S. Liu and C.~E. Lawrence. Bayesian adaptive sequence alignment algorithms. \emph{Bioinformatics} 14(1):25--39, 1998. \href{https://doi.org/10.1093/bioinformatics/14.1.25}{doi:10.1093/bioinformatics/14.1.25}.
+\bibitem{zhu99} J. Zhu, R. L\"uthy and C.~E. Lawrence. Database search based on Bayesian alignment. \emph{ISMB}, 297--305, 1999. \href{https://cdn.aaai.org/ISMB/1999/ISMB99-034.pdf}{Proceedings PDF}.
+\bibitem{liu99} J.~S. Liu and C.~E. Lawrence. Bayesian inference on biopolymer models. \emph{Bioinformatics} 15(1):38--52, 1999. \href{https://doi.org/10.1093/bioinformatics/15.1.38}{doi:10.1093/bioinformatics/15.1.38}.
+\bibitem{liang} L.-J. Liang, R.~E. Weiss, B. Redelings and M.~A. Suchard. Improving phylogenetic analyses by incorporating additional information from genetic sequence databases. \emph{Bioinformatics} 25(19):2530--2536, 2009. \href{https://doi.org/10.1093/bioinformatics/btp473}{doi:10.1093/bioinformatics/btp473}.
+\bibitem{rod} A. Rodriguez and S.~C. Schmidler. Bayesian protein structure alignment. \emph{Annals of Applied Statistics} 8(4):2068--2095, 2014. \href{https://doi.org/10.1214/14-AOAS780}{doi:10.1214/14-AOAS780}.
+\end{thebibliography}
+\end{document}

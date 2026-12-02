@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Training-informed matrix and block priors for the Bayes aligner"
+  description: >-
+    A count-polynomial recurrence integrates a common Dirichlet prior over
+    latent matrix and block-count training classes. The predictive weights
+    improve two alignment losses in an exactly enumerated finite example.
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["vltanh"]
+
+classification:
+  arxiv: ["q-bio.QM", "stat.CO"]
+  msc2020: ["92D20", "62F15", "68W40"]
+
+sources:
+  - title: "Training-informed matrix and block priors for the Bayes aligner"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf in the answer package"
+    relationship: other
+    note: "The two theorems and the finite fixture specify the targets."
+  - title: "Bayesian adaptive sequence alignment algorithms"
+    authors: ["Jun Zhu", "Jun S. Liu", "Charles E. Lawrence"]
+    id: "doi:10.1093/bioinformatics/14.1.25"
+    type: article
+    location: "Bioinformatics 14(1), §§2.2, 4.1 and p. 36"
+    relationship: background
+    note: "Defines the original matrix and block prior, compares Bayes to SSEARCH, and proposes informed priors."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Eight proof targets cover the count polynomial and finite predictive weights,
+    hard-label shrinkage, block factorization, the two conditional risk identities,
+    and the exact fixture's strict comparisons. Proofs remain unfinished and uncompiled.
+  sorry_count: 8
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex checked the primary papers, derived the training and fixture results, performed enumeration checks, and drafted the Lean package."
+      prompting_notes: "vltanh directed catalogue research, asked for the original performance scope, and deferred Lean compilation."
+
+fidelity:
+  divergences: >-
+    The Dirichlet moments are specified in closed rational form. Lean's recurrence is
+    extensional and uses bounded count-coordinate enumeration. The Python and manuscript
+    give sparse updates and their operation counts. General risk identities are stated
+    conditional on an observation, then exact joint risks are specified for the finite fixture.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "A separate Codex agent reviewed the grouped moment factorization and strict-risk example. Formal statement headers were checked at source level."
+
+alignment:
+  namespace: "InformedBlockPriorsChallenge"
+  statements:
+    - source: "Theorem 1, training likelihood coefficients"
+      lean: "InformedBlockPriorsChallenge.count_recurrence_exact"
+      module: "InformedBlockPriors.Solution"
+      status: stated
+    - source: "Theorem 1, Dirichlet moment shift"
+      lean: "InformedBlockPriorsChallenge.dirichlet_moment_shift"
+      module: "InformedBlockPriors.Solution"
+      status: stated
+    - source: "Theorem 1, exact soft-case predictive weights"
+      lean: "InformedBlockPriorsChallenge.training_predictive_exact"
+      module: "InformedBlockPriors.Solution"
+      status: stated
+    - source: "Theorem 1, observed class counts"
+      lean: "InformedBlockPriorsChallenge.observed_classes_shrink"
+      module: "InformedBlockPriors.Solution"
+      status: stated
+    - source: "Theorem 1, factorization for observed block counts"
+      lean: "InformedBlockPriorsChallenge.observed_blocks_factor"
+      module: "InformedBlockPriors.Solution"
+      status: stated
+    - source: "Theorem 2, conditional Brier identity"
+      lean: "InformedBlockPriorsChallenge.conditional_brier_identity"
+      module: "InformedBlockPriors.Solution"
+      status: stated
+    - source: "Theorem 2, whole-alignment decision risk"
+      lean: "InformedBlockPriorsChallenge.conditional_decision_identity"
+      module: "InformedBlockPriors.Solution"
+      status: stated
+    - source: "Section 3, strict risk improvement of the binary fixture"
+      lean: "InformedBlockPriorsChallenge.fixture_strict_improvements"
+      module: "InformedBlockPriors.Solution"
+      status: stated
+
+acknowledgements: "Zhu, Liu and Lawrence posed the question. vltanh directed the project. Codex wrote the paper, implementation, and draft formalization."
