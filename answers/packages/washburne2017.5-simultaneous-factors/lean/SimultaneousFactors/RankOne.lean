@@ -67,7 +67,8 @@ lemma span_swap_min (S : Finset ℕ) (hS : S.Nonempty) (c : ℕ)
     · exact S.le_max' _ (Finset.mem_of_mem_erase hz)
   have huv := V.min'_le_max' hV
   have hab := S.min'_le_max' hS
-  simp only [span, dif_pos hV, dif_pos hS]
+  change span V < span S
+  simp only [span, dite_eq_left hV, dite_eq_left hS]
   change V.max' hV - V.min' hV < S.max' hS - S.min' hS
   omega
 
@@ -91,7 +92,8 @@ lemma span_swap_max (S : Finset ℕ) (hS : S.Nonempty) (c : ℕ)
       omega
   have huv := V.min'_le_max' hV
   have hab := S.min'_le_max' hS
-  simp only [span, dif_pos hV, dif_pos hS]
+  change span V < span S
+  simp only [span, dite_eq_left hV, dite_eq_left hS]
   change V.max' hV - V.min' hV < S.max' hS - S.min' hS
   omega
 
@@ -140,7 +142,7 @@ theorem consecutive_window_optimal (x : ℕ → ℝ) (hx : Monotone x)
       have hc' : c ∉ S.erase z := fun h => hc (Finset.mem_of_mem_erase h)
       have hVcard : V.card = r := by
         dsimp [V]
-        rw [Finset.card_insert_of_not_mem hc', Finset.card_erase_of_mem hz, hcard]
+        rw [Finset.card_insert_of_notMem hc', Finset.card_erase_of_mem hz, hcard]
         omega
       have hVsub : V ⊆ Finset.range n := by
         intro i hi

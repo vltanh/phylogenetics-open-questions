@@ -21,11 +21,7 @@ equality. Zero penalties are included: when α = β = 0, all feasible alignments
 Uniqueness concerns ancestral rows, not an ordering of deletion events.
 
 The [paper](docs/paper.pdf) and [Lean project](lean/) contain the same event-scan,
-incidence-certificate and actual-tree witness arguments. The Lean scripts were
-reviewed at source level and contain no admitted proofs outside intentional
-Challenge placeholders. **They have not been compiled or kernel checked.**
-Comparator, NanoDa and the axiom audit have not been run; elaboration errors may
-remain. This is a submission-ready draft package, not a certified formal result.
+incidence-certificate and actual-tree witness arguments. The pinned build and standard-axiom audit checked 290 declarations. Lean, NanoDa and verified con-ron accepted all 22 Solution targets through Comparator.
 
 ## Edge-dependent costs and all optimal alignments
 

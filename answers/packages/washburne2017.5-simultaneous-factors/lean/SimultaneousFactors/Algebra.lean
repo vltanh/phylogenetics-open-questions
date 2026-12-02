@@ -47,7 +47,8 @@ theorem refinement_score (x : ι → κ → ℝ) (t : Refinement ι) (h : t.Vali
     rcases h with ⟨hl, hr, hd⟩
     simp only [Refinement.score, Refinement.bins, Refinement.taxa,
       List.map_append, List.sum_append]
-    rw [split_identity x _ _ hl.taxa_nonempty hr.taxa_nonempty hd, ihl hl, ihr hr]
+    rw [split_identity x _ _ (Refinement.taxa_nonempty hl) (Refinement.taxa_nonempty hr) hd,
+      ihl hl, ihr hr]
     ring
 
 theorem order_independent (x : ι → κ → ℝ) (t u : Refinement ι)
@@ -72,7 +73,8 @@ theorem refinement_scatter_score (x : ι → κ → ℝ) (t : Refinement ι) (h 
     rcases h with ⟨hl, hr, hd⟩
     simp only [Refinement.score, Refinement.bins, Refinement.taxa,
       List.map_append, List.sum_append]
-    rw [split_identity x _ _ hl.taxa_nonempty hr.taxa_nonempty hd, ihl hl, ihr hr]
+    rw [split_identity x _ _ (Refinement.taxa_nonempty hl) (Refinement.taxa_nonempty hr) hd,
+      ihl hl, ihr hr]
     unfold within
     rw [energy_union x _ _ hd]
     ring
@@ -125,11 +127,11 @@ lemma scatter_eq_centered_cost (x : ℕ → ℝ) (S : Finset ℕ) (hS : S.Nonemp
   simp
 
 lemma affine_coordinate (x : ι → ℝ) (S : Finset ι) (a b : ℝ) :
-    (∑ i ∈ S, (a * x i + b) ^ 2) - (∑ i ∈ S, a * x i + b) ^ 2 / S.card =
+    (∑ i ∈ S, (a * x i + b) ^ 2) - (∑ i ∈ S, (a * x i + b)) ^ 2 / S.card =
       a ^ 2 * ((∑ i ∈ S, (x i) ^ 2) - (∑ i ∈ S, x i) ^ 2 / S.card) := by
   by_cases hS : S.Nonempty
   · have hn : (S.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Finset.card_ne_zero.mpr hS)
-    have hs : (∑ i ∈ S, a * x i + b) = a * (∑ i ∈ S, x i) + S.card * b := by
+    have hs : (∑ i ∈ S, (a * x i + b)) = a * (∑ i ∈ S, x i) + S.card * b := by
       simp [Finset.sum_add_distrib, ← Finset.mul_sum]
     have hq : (∑ i ∈ S, (a * x i + b) ^ 2) =
         a ^ 2 * (∑ i ∈ S, (x i) ^ 2) + (2 * a * b) * (∑ i ∈ S, x i) +

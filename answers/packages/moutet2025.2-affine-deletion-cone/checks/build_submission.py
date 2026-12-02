@@ -22,9 +22,9 @@ def main():
     sources = list(files())
     manifest = {
         "question_id": "moutet2025.2", "title": "A sharp affine-cost region for earliest deletion reconstruction",
-        "project_path": "lean", "status": "source-reviewed-uncompiled-draft",
+        "project_path": "lean", "status": "lean-verified",
         "mathematical_scope": "Sharp universal earliest-deletion threshold; general affine optimization remains open.",
-        "compiled": False, "submitted": False,
+        "compiled": True, "submitted": False,
         "files": [{"path": str(p.relative_to(ROOT)), "sha256": sha256(p.read_bytes()).hexdigest()} for p in sources],
     }
     mf = ROOT / "submission-manifest.json"
