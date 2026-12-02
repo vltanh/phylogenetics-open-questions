@@ -1,6 +1,6 @@
 # Exact MDMT for a clonal subtree with a singleton spine
 
-**Question:** [`bonizzoni2005.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Bonizzoni–Della Vedova–Dondi (2005).
+**Question:** [`bonizzoni2005.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions/bonizzoni2005.1.json), Bonizzoni–Della Vedova–Dondi (2005).
 **Status:** exact restricted-class result; unrestricted MDMT complexity remains open.
 **Formal status:** all 14 targets checked by the pinned Lean build, axiom audit, and Comparator with Lean and NanoDa.
 
