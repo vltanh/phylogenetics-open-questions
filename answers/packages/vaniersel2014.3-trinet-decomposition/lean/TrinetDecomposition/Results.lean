@@ -5,7 +5,8 @@ namespace TrinetDecomposition
 variable {V L : Type} [DecidableEq V] [DecidableEq L]
 
 theorem restriction_transitive (N P R : Network V L) (Y Z : Finset L)
-    (hY : Restriction N Y P) (hZ : Restriction P Z R) : Restriction N Z R := by
+    (binary : Binary N) (hY : Restriction N Y P) (hZ : Restriction P Z R) :
+    Restriction N Z R := by
   sorry
 
 theorem shortest_trace (N : Network V L) (T : TrinetTable V L) (C : Finset L)

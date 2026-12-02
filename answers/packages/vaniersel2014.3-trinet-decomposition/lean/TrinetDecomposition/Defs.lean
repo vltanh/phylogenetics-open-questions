@@ -55,7 +55,10 @@ def Binary (N : Network V L) : Prop :=
 def Recoverable (N : Network V L) : Prop := LSA N N.labels N.root
 
 def Iso {W : Type} [DecidableEq W] (N : Network V L) (M : Network W L) : Prop :=
-  N.labels = M.labels ∧ ∃ f : {v // v ∈ N.vertices} ≃ {w // w ∈ M.vertices},
+  N.labels = M.labels ∧
+  (∀ e ∈ N.arcs, e.1 ∈ N.vertices ∧ e.2 ∈ N.vertices) ∧
+  (∀ e ∈ M.arcs, e.1 ∈ M.vertices ∧ e.2 ∈ M.vertices) ∧
+  ∃ f : {v // v ∈ N.vertices} ≃ {w // w ∈ M.vertices},
     (∀ u v, (u.val, v.val) ∈ N.arcs ↔ ((f u).val, (f v).val) ∈ M.arcs) ∧
     (∀ u, u.val = N.root → (f u).val = M.root) ∧
     ∀ x ∈ N.labels, ∀ u, u.val = N.leaf x → (f u).val = M.leaf x

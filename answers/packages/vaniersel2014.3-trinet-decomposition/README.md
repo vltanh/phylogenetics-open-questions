@@ -4,7 +4,7 @@
 
 - [Draft paper](docs/paper.pdf) and [TeX](docs/paper.tex)
 - [Python algorithm](code/decompose.py) and [executable checks](code/check.py)
-- [Draft Lean definitions](lean/TrinetDecomposition/Defs.lean), [targets](lean/TrinetDecomposition/Results.lean), and [standalone Palomar source](lean/palomar/TrinetDecomposition)
+- [Draft Lean definitions](lean/TrinetDecomposition/Defs.lean), [targets](lean/TrinetDecomposition/Results.lean), and [standalone Palomar source archive](palomar-source.zip) with [SHA-256](palomar-source.zip.sha256)
 - [Verification and statement scope](docs/REPORT.md) and [credits](docs/CREDITS.md)
 
 Run `python -B code/check.py` from this directory with Python 3.10 or newer. It compares recovery from independently numbered trinets with direct bridge decompositions of 201 synthetic or published networks, covering 5,897 trinets. The public `decompose(trinets)` function takes a dictionary keyed by three-label frozensets, with a `Network(root, arcs, leaves)` as each value. Each branching component returns its representative-to-exit map and restrictions on representative labels. The input must be the complete induced table of a recoverable binary network.
