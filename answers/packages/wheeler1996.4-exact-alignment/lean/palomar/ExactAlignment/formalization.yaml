@@ -1,0 +1,93 @@
+version: v0.4
+project:
+  name: Direct optimization can score above fixed-alignment parsimony
+  description: Exact alignment equivalence and exhaustive counterexamples for the
+    Wheeler down-pass.
+  authors:
+  - Formal Phylogenetics Project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D20
+  - 68W32
+sources:
+- title: Direct optimization can score above fixed-alignment parsimony
+  authors:
+  - Formal Phylogenetics Project
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/5837c16e6ca033a005cb55e13e375f4541450e92/answers/packages/wheeler1996.4-exact-alignment
+  relationship: other
+  note: Draft manuscript.
+- title: 'Optimization alignment: the end of multiple sequence alignment in phylogenetics?'
+  authors:
+  - Ward Wheeler
+  id: doi:10.1111/j.1096-0031.1996.tb00189.x
+  type: article
+  location: Cladistics 12 (1996), 1–9
+  relationship: background
+  note: Pages 2–4 define the score and median profile. Page 8 asks about the comparison.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Six draft declarations for exact costs and the three- and four-leaf counterexamples.
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Source comparison, exhaustive finite checking, mathematical proof,
+      manuscript and draft theorem files.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Document an outcome and defer Lean compilation.
+  spend_usd: not tracked
+fidelity:
+  divergences: Arbitrary finite rooted trees are parent-indexed for the exact scoring
+    comparison. The counterexample uses ordered binary trees with indexed leaves,
+    as the quantified scores are unchanged by child order. The Lean targets state
+    the extrema, the unique minimum alignment in the three-leaf instance, and the
+    existence of the quartet witness. The Python checker documents the extra profile
+    and traceback counts.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI Codex
+  notes: No Lean or Comparator run.
+alignment:
+  namespace: ExactAlignmentChallenge
+  statements:
+  - source: Theorem 1, comparison to each fixed alignment
+    lean: ExactAlignmentChallenge.exact_le_static
+    module: ExactAlignment.Solution
+    status: stated
+  - source: Theorem 1, equality with the best fixed alignment
+    lean: ExactAlignmentChallenge.exact_equals_best_alignment
+    module: ExactAlignment.Solution
+    status: stated
+  - source: Theorem 2, every root and traceback
+    lean: ExactAlignmentChallenge.three_tip_downpass
+    module: ExactAlignment.Solution
+    status: stated
+  - source: Theorem 2, unique alignment and fixed-alignment parsimony score
+    lean: ExactAlignmentChallenge.three_tip_static
+    module: ExactAlignment.Solution
+    status: stated
+  - source: Theorem 3, minimum down-pass score across all rooted trees and all tracebacks
+    lean: ExactAlignmentChallenge.four_tip_downpass
+    module: ExactAlignment.Solution
+    status: stated
+  - source: Theorem 3, static quartet witness and exact optimum
+    lean: ExactAlignmentChallenge.four_tip_static
+    module: ExactAlignment.Solution
+    status: stated
