@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\emergencystretch}{1em}
+\title{Likelihood weights for recoded quartet characters}
+\author{The-Anh Vu-Le and OpenAI Codex}
+\date{Research draft for catalogue question \texttt{yang1994-comparison.1}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an equal-input quartet with equal pendant lengths and arbitrary finite mixtures of edge retentions, a weighted parsimony analysis after one binary recoding gives exactly the marginal likelihood ranking at each fixed model parameter. The two contributing multiplicity types are $2+2$ and $2+1+1$. The latter cannot influence ordinary Fitch parsimony through any scalar weight, but favors the pairing of its two repeated states. Under a uniform state distribution, a mixed-rate $2+2$ pattern always receives greater weight than a $2+1+1$ pattern when a positive-weight class has positive lengths. Exact slow- and fast-rate limits show why no universal fixed ratio between these two weights matches likelihood. Counts give a linear-time summary for repeated evaluation of the restricted quartet likelihood during parameter fitting.
+\end{abstract}
+
+\section{Question and model}
+Yang, Goldman and Friday~\cite[pp.~322--323]{yang94} compare the probabilities of site patterns under HKY85 and HKY85+$\Gamma$ on alternative quartet topologies. They ask whether the relation between variability and a site's log-likelihood contribution can improve the weights in parsimony. Their Table~4 already gives topological likelihood contrasts for patterns such as ACAT, whose three-state Fitch length ties across all quartet splits. This suggests measuring a site's evidence by its likelihood contrast across candidate trees. Williams and Fitch's combinational weighting~\cite{williams}, as discussed on p.~322 of the original, weights patterns by their occurrence frequencies. We derive a quantitative exact alternative for a specified class of quartet models.
+
+A site has four observed states $x=(x_1,x_2,x_3,x_4)$ from an alphabet of size $k\ge2$. A topology $S$ is a pairing $ij\mid hl$ of its four leaves. In each rate class the four pendant transitions share one retention $r$, with internal retention $z$. We use the equal-input transition
+\[
+P_r(a,b)=r\,\mathbf 1_{a=b}+(1-r)\pi_b,
+\]
+where all entries of the stationary distribution $\pi$ are positive. The transition on the internal edge is $P_z$, with the same $\pi$ within a class. The root has distribution $\pi$ and can be located at either internal vertex. This is Felsenstein's transition~\cite[Eq.~(7)]{f81}. We allow an arbitrary finite mixture with nonnegative weights summing to one. Each class may have its own $r,z,\pi$, shared across the three candidate split models. Retentions belong to $[0,1]$, and at least one positive-weight class has $0<r<1$ and $0<z<1$. The other classes may include invariable sites with $r=z=1$. A fixed scalar site-rate mixture on positive, equal pendant lengths and a positive internal length is a special case. Independent sites can have different supplied mixtures. In the uniform-state results, each class has $\pi_a=1/k$. All observations are unambiguous and complete.
+
+\section{Exact recoding and weights}
+For one rate class define the star probability and the two-tip joint probability
+\begin{align*}
+U(x)&=\sum_a\pi_a\prod_{m=1}^4 P_r(a,x_m),\\
+M(u,v)&=\sum_a\pi_a P_r(a,u)P_r(a,v)
+       =(1-r^2)\pi_u\pi_v + r^2\pi_u\mathbf 1_{u=v}.
+\end{align*}
+Expanding the two terms of the internal transition gives
+\begin{equation}\label{eq:factor}
+p_S(x)=zU(x)+(1-z)M(x_i,x_j)M(x_h,x_l),\qquad S=ij\mid hl.
+\end{equation}
+The first term is obtained by retaining the internal state, and the second by an independent draw of the other internal state. The expression for $M$ follows from stationarity and reversibility, or by directly multiplying the two factors. Write $p_S(x)$ for the corresponding mixture probability when several classes are present.
+
+For $2+2$ and $2+1+1$ patterns, let $S_x$ be the split that places a repeated state together. In the $2+2$ case it then groups both pairs of repeated states. In the $2+1+1$ case its other pair consists of the two different singleton states. Write $p_+(x)$ for $p_{S_x}(x)$ and $p_-(x)$ for the common probability on the two other splits. These probabilities are positive. Define $w(x)=\log(p_+(x)/p_-(x))$. For other multiplicity types set $w(x)=0$. For a $2+1+1$ pattern form the new binary character $x^*$ by coding the repeated state as 1 and both singleton states as 0. For other patterns keep $x^*=x$. Let $m_S$ be its unordered Fitch parsimony length.
+
+\begin{theorem}[Exact weighted recoding]\label{thm:recoding}
+For any site in this model, the probability is constant across splits for multiplicities $4$, $3+1$, and $1+1+1+1$. For multiplicities $2+2$ and $2+1+1$ the weight $w(x)$ is strictly positive. For an alignment with independent sites, minimizing $\sum_x w(x)m_S(x^*)$ is equivalent, including ties, to maximizing the likelihood over the three splits with the same fixed model parameters. Each nonzero weight depends on the state multiset and on the site's mixture, and can be computed before evaluating the three parsimony scores.
+\end{theorem}
+\begin{proof}
+For $r<1$ in Eq.~\eqref{eq:factor}, factor out $(1-r^2)^2\prod_{m=1}^4\pi_{x_m}$. The remaining factor is the product over the two pairs in $S$ of $1$ for a mismatch, and $1+r^2/((1-r^2)\pi_u)$ for a matched state $u$. If all states are equal the two matches are the same on every split. If the multiplicities are $3+1$, exactly one match of the repeated state occurs on every split. When all four states differ, no split has a match. For $2+2$ and $2+1+1$, exactly one split has matches and the other splits give the same, strictly lower product. For $r=1$ both cherries necessarily match in any pattern of positive probability. This gives the same neutral and discordant equalities and can only increase the favored probability relative to discordant splits. The star term depends only on the state multiset. At least one class gives both strict inequalities and positive probabilities, so the mixture does as well. On either contributing type, $x^*$ has two binary groups of size two, after distinguishing its two states without changing equality in the $2+2$ case. Its length is $1$ on $S_x$ and $2$ on the other splits. Thus its log probability is $\log p_-(x)+w(x)(2-m_S(x^*))$. All terms except the weighted parsimony length are independent of the split. Sum over sites.
+\end{proof}
+
+\begin{proposition}[Limit of reweighting the original characters]\label{prop:limit}
+At every parameter in this model with $k\ge3$, some single-site data have a unique likelihood-preferred split and tie under all scalar weights on the original Fitch character. For a data set without $2+1+1$ columns the original Fitch scores can be weighted to reproduce all fixed-parameter likelihood differences. In particular the latter result applies to every binary data set.
+\end{proposition}
+\begin{proof}
+A $2+1+1$ character has Fitch length two on every split. Joining the repeated states gives one change in the other cherry and one change across the interior. On either other pairing each cherry costs one change and the ancestral sets intersect in the repeated state. No scalar coefficient on a constant split score can turn it into a strict comparison. The converse follows from Theorem~\ref{thm:recoding} because in the absence of $2+1+1$ patterns no contributing character is recoded.
+\end{proof}
+
+\section{Weights in the uniform model}
+In a uniform class put $\alpha=P_r(a,a)=(1+(k-1)r)/k$ and $\beta=P_r(a,b)=(1-r)/k$ for $a\ne b$. Write $m_+=M(a,a)$, $m_-=M(a,b)$, so $m_+-m_-=r^2/k$. Each site's $2+2$ and $2+1+1$ probabilities on a discordant split have the form $b_d=zU_d+(1-z)m_-^2$ for $d\in\{22,211\}$. The common star terms are
+\begin{align*}
+U_{22}&=\frac{2\alpha^2\beta^2+(k-2)\beta^4}{k},\\
+U_{211}&=\frac{\alpha^2\beta^2+2\alpha\beta^3+(k-3)\beta^4}{k}.
+\end{align*}
+The greater probability on the matching split is $b_d+g_d$, where
+\[
+g_{22}=(1-z)(m_+-m_-)(m_++m_-),\qquad
+ g_{211}=(1-z)(m_+-m_-)m_-.
+\]
+For a mixture, average $b_d$ and $g_d$ separately under the class weights, obtaining $\bar b_d,\bar g_d$. Then $w_d=\log(1+\bar g_d/\bar b_d)$.
+
+\begin{theorem}[Relative weights and rate regimes]\label{thm:regimes}
+For a uniform finite mixture with $k\ge3$, $w_{22}>w_{211}>0$. For a single class with pendant length $a>0$, internal length $b>0$, and site rate $t>0$, take $r=e^{-at}$, $z=e^{-bt}$. As $t\downarrow0$,
+\begin{align*}
+w_{22}(t)+\log t &\longrightarrow \log\!\left(\frac{bk}{2a^2}\right),\\
+w_{211}(t)&\longrightarrow \log(1+2b/a).
+\end{align*}
+As $t\to\infty$, $w_{22}(t)/e^{-2at}\to 2k$ and $w_{211}(t)/e^{-2at}\to k$.
+\end{theorem}
+\begin{proof}
+In each class $g_{22}\ge2g_{211}\ge0$ since $m_+\ge m_-\ge0$. Also $U_{22}-2U_{211}=\beta^3((4-k)\beta-4\alpha)/k\le0$ for $k\ge3$, so $b_{22}\le2b_{211}$. These comparisons are strict in the positive-length class. Averaging gives $\bar g_{22}/\bar b_{22}>\bar g_{211}/\bar b_{211}>0$.
+
+As $t\downarrow0$, $\alpha\to1$, $\beta/t\to a/k$, $(1-z)/t\to b$, $m_+\to1/k$, and $m_-/t\to 2a/k^2$. The expressions give $b_{22}/t^2\to 2a^2/k^3$, $b_{211}/t^2\to a^2/k^3$, $g_{22}/t\to b/k^2$, and $g_{211}/t^2\to2ab/k^3$. Substitution into the logarithm gives the first limits. As $t\to\infty$, $b_d\to k^{-4}$, $g_{22}/r^2\to 2k^{-3}$, and $g_{211}/r^2\to k^{-3}$. Use $\log(1+x)/x\to1$ at zero to get the other limits.
+\end{proof}
+
+For fixed positive class weights on the two types, their ratio cannot match the likelihood rankings for all rates and all alignments. Indeed the likelihood ratio of coefficients $w_{22}/w_{211}$ tends to infinity at small rates and to two at large rates. At a rate where the fixed ratio differs, choose a rational count ratio strictly between them and arrange all $2+2$ supporting one split and all $2+1+1$ another. Rankings differ. The theorem concerns the weight contributed by an observed pattern. At small rates the event of observing a three-state pattern is itself rare. At large rates a highly variable pattern may have almost no leverage on the likelihood comparison.
+
+\section{Exact evaluation from counts}
+For uniform mixtures and a block of $N$ columns with one mixture law, count the five multiplicity types and the number of each contributing type supporting each split. Each column is processed once by comparing four states. At supplied parameters $\theta$, the log likelihood of split $S$ is
+\begin{equation}\label{eq:count}
+C(\theta)+w_{22}(\theta)n_{22,S}+w_{211}(\theta)n_{211,S},
+\end{equation}
+where $C$ sums the total type counts multiplied by the common or discordant log probabilities. Thus all three likelihoods can be evaluated in time proportional to the number of mixture classes after the $O(N)$ counting pass. The uniform star probability for $h$ observed states of counts $d_1,\ldots,d_h$ is $((k-h)\beta^4+\sum_{j=1}^h\alpha^{d_j}\beta^{4-d_j})/k$. A likelihood search can optimize the common-pendant and internal lengths and the mixture law separately for each candidate split using these counts if the parameter space is the same for the three splits. The baseline $C(\theta)$ enters this optimization. Nonuniform compositions use counts by state multiset and support, still independent of the number of columns after compression for fixed alphabet size. Known groups of sites with different mixture laws can be counted separately.
+
+For example at $k=4$ and $r=z=1/2$, the probabilities for $2+2$ are $(p_+,p_-)=(31,11)/4096$. For $2+1+1$ they are $(15,9)/4096$. With one AACC site and three ACAG sites, any positive weight on AACC in ordinary Fitch parsimony chooses $12\mid34$. Likelihood chooses $13\mid24$ because $(15/9)^3>31/11$, and recoded weighted parsimony agrees. Fully distinct patterns have a common probability across splits even when their negative log probability is large.
+
+\section{Relation to earlier analyses}
+The original paper's HKY85+$\Gamma$ analysis also allows unequal pendant branches and different transition/transversion rates, and fits the lengths separately to the candidate topologies. The exact representation here requires equal pendant retentions at each evaluated parameter within a class. Yang~\cite[pp.~297--298]{yang96} further analyzes how equal Fitch weights use information under variable rates. Kelchner~\cite[Phylogenetic analysis, Fig.~4]{kelchner} proposes using fitted likelihood parameters to scale parsimony transformation matrices by structural character class. The weights derived here use a marginal likelihood contrast by site pattern and preserve the extra three-state contribution through a binary recoding. Tuffley and Steel~\cite[Theorem~5]{tuffley} prove equivalence of unmodified parsimony and maximum likelihood when each edge and each site can have its own symmetric substitution parameter, a different maximization from the shared lengths and mixture averaging here. Quartet likelihood mapping~\cite{strimmer} compares three full quartet likelihoods. Equation~\eqref{eq:count} specifies when these likelihoods reduce to ordinary weighted scores on recoded quartets plus a baseline.
+
+Exact likelihood-preserving weighted recoding for larger or unequal-pendant trees remains open in this treatment. The derived weights are a partial answer to the general weighting question. Their ranking and rate limits identify what variability contributes to likelihood within the specified model.
+
+\paragraph{Contributions.} The-Anh Vu-Le directed the research. OpenAI Codex derived the weighted-recoding and rate-limit arguments, ran exact rational checks, wrote the manuscript, and prepared the Lean statements. The equal-input model and earlier comparisons are credited to the cited authors.
+
+\begin{thebibliography}{9}
+\bibitem{yang94} Z. Yang, N. Goldman, and A. Friday. Comparison of models for nucleotide substitution used in maximum-likelihood phylogenetic estimation. \emph{Mol. Biol. Evol.} 11 (1994), 316--324. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040112}{Article}.
+\bibitem{williams} P.~L. Williams and W.~M. Fitch. Phylogeny determination using dynamically weighted parsimony method. \emph{Methods Enzymol.} 183 (1990), 615--626. \href{https://doi.org/10.1016/0076-6879(90)83040-G}{DOI}.
+\bibitem{f81} J. Felsenstein. Evolutionary trees from DNA sequences: A maximum likelihood approach. \emph{J. Mol. Evol.} 17 (1981), 368--376. \href{https://doi.org/10.1007/BF01734359}{DOI}.
+\bibitem{yang96} Z. Yang. Phylogenetic analysis using parsimony and likelihood methods. \emph{J. Mol. Evol.} 42 (1996), 294--307. \href{https://doi.org/10.1007/BF02198856}{DOI}.
+\bibitem{kelchner} S.~A. Kelchner. Group II introns as phylogenetic tools: structure, function, and evolutionary constraints. \emph{Am. J. Bot.} 89 (2002), 1651--1669. \href{https://doi.org/10.3732/ajb.89.10.1651}{DOI}.
+\bibitem{tuffley} C. Tuffley and M. Steel. Links between maximum likelihood and maximum parsimony under a simple model of site substitution. \emph{Bull. Math. Biol.} 59 (1997), 581--607. \href{https://doi.org/10.1007/BF02459467}{DOI}.
+\bibitem{strimmer} K. Strimmer and A. von Haeseler. Likelihood-mapping: A simple method to visualize phylogenetic content of a sequence alignment. \emph{Proc. Natl. Acad. Sci. USA} 94 (1997), 6815--6819. \href{https://doi.org/10.1073/pnas.94.13.6815}{DOI}.
+\end{thebibliography}
+\end{document}
