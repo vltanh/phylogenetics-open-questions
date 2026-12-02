@@ -37,88 +37,47 @@
    "tag": "direction",
    "state": "solved",
    "at": "Methods (likelihood weight ratio, posterior probability and EDPL), p. 13",
-   "answer": "Verified literature answer to the positional-integration proposal: Evans and Matsen (2012), Section 1.2 and Equation 6, define the spread-placement posterior and expected pair-distance identity; a root-Dirac specialization gives continuous EDPL. Our exact edge-wise mean/Gini correction, sharp bounds and arbitrary-representative certificate remain a Claimed extension. Certified inference and quadrature are separate tasks, not additional original requirements.",
+   "answer": "Evans and Matsen define a posterior distribution over the reference tree and give the pair-distance identity needed for continuous EDPL. Two drafts provide exact edge-wise formulas and sharp bounds for replacing each edge distribution by a single point. One treats uniform segments and vertex atoms, and the other treats arbitrary probability laws on bounded edges.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "This supplies the posterior-position integral in the EDPL proposal. The specialization uses the published identities and describes a statistic defined on a spread posterior over placement locations.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "The Phylogenetic Kantorovich–Rubinstein Metric for Environmental Sequence Samples",
        "url": "https://doi.org/10.1111/j.1467-9868.2011.01018.x",
        "authors": "Evans, Matsen",
-       "year": "2012"
+       "year": "2012",
+       "shows": "Evans and Matsen integrate out the pendant branch length to obtain a posterior distribution on placement locations. Taking their second tree distribution in equation (6) to be a point mass at the root and using their tree-cut identity gives the within-posterior expected distance $2\\int m(u)(1-m(u))\\,du$, where $m(u)$ is the posterior mass distal to $u$. Divide by the total tree length to obtain the continuous version of pplacer's EDPL."
       }
      ],
-     "stages": {}
-    },
-    {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
-     "publication": "draft",
-     "check": "unchecked",
-     "works": [
-      {
-       "title": "Exact continuous placement uncertainty for piecewise-uniform posteriors",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/pplacer.1-continuous-edpl",
-       "shows": "Literal real double integrals in a finite cut-coordinate model give exact continuous EDPL for uniform segments and vertex atoms, midpoint correction, sharp error bounds and attainment. Graph parsing, likelihood inference, histogram approximation and the Python traversal are outside the formalization.",
-       "draft": true
-      }
-     ],
-     "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "The-Anh Vu-Le",
-       "role": "directed by",
-       "type": "human"
-      }
-     ],
-     "lean": [
-      {
-       "name": "ContinuousEDPL",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/pplacer.1-continuous-edpl/lean",
-       "credits": [
-        {
-         "name": "OpenAI ChatGPT",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "The-Anh Vu-Le",
-         "role": "directed by",
-         "type": "human"
-        }
-       ]
-      }
-     ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This supplies the posterior-position integral in the EDPL proposal. The specialization uses the published identities and describes a statistic defined on a spread posterior over placement locations.",
+        "evidence": ["https://doi.org/10.1186/1471-2105-11-538", "https://doi.org/10.1111/j.1467-9868.2011.01018.x"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "extension",
-     "scope": "Scope not yet recorded.",
+     "scope": "The mean and Gini correction and the representative-displacement bounds apply to arbitrary bounded edge laws in the affine-edge model. A mesh bound controls loss when compressing a supplied distribution to one mean position per edge.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Continuous placement uncertainty for arbitrary edge distributions",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/pplacer.1-continuous-edpl/arbitrary-edge-distributions",
-       "shows": "Actual product-measure integrals for arbitrary Borel probability laws on bounded edge intervals. Exact mean-point EDPL plus squared-mass Gini corrections, sharp certificates determined by edge masses and means, interval extremizers, the h/2 mesh-size certificate, and displacement bounds for arbitrary representatives. The tree model is an explicit affine-edge coefficient representation. The complete pinned build and all fifteen target audits pass; both Lean and NanoDa independently accept the solution. The whole-library audit checks 66 declarations.",
+       "shows": "For arbitrary Borel probability laws supported on bounded reference-tree edges, the draft writes unnormalized continuous EDPL as the distance statistic at the conditional mean positions plus $\\sum_e p_e^2 g_e$, where $p_e$ is edge mass and $g_e$ is the mean absolute difference between two independent positions on edge $e$. Given each edge's length and mean, point masses and endpoint mixtures attain the sharp lower and upper corrections. The draft also bounds the effect of using other representatives, including likelihood modes.",
        "draft": true
       }
      ],
@@ -162,7 +121,88 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The mean and Gini correction and the representative-displacement bounds apply to arbitrary bounded edge laws in the affine-edge model. A mesh bound controls loss when compressing a supplied distribution to one mean position per edge.",
+        "evidence": ["https://doi.org/10.1186/1471-2105-11-538", "https://github.com/vltanh/phylogenetics-open-questions/blob/3a03f27bbaf57d07bff3f1365488f2ff869bf1bc/answers/packages/pplacer.1-continuous-edpl/arbitrary-edge-distributions/docs/paper.tex", "https://doi.org/10.1111/j.1467-9868.2011.01018.x"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The draft adds an exact cut formula and sharp midpoint-compression loss for piecewise-uniform posteriors with vertex atoms. The forward error from approximating another posterior by a histogram remains a separate question.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Exact continuous placement uncertainty for piecewise-uniform posteriors",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/pplacer.1-continuous-edpl",
+       "shows": "For finite mixtures of uniform segment laws and vertex atoms on a reference tree, the draft evaluates continuous EDPL by integrating along each cut edge. Replacing each uniform segment by its midpoint reduces the unnormalized expected distance by exactly $\\frac13\\sum_e \\ell_e m_e^2$, where $\\ell_e$ is the segment length and $m_e$ its posterior mass. If all segment lengths are at most $h$, the reduction is at most $h/3$, and a single full-mass segment attains the bound.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "OpenAI ChatGPT",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "OpenAI Codex",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "ContinuousEDPL",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/pplacer.1-continuous-edpl/lean",
+       "credits": [
+        {
+         "name": "OpenAI ChatGPT",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "OpenAI Codex",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ]
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The draft adds an exact cut formula and sharp midpoint-compression loss for piecewise-uniform posteriors with vertex atoms. The forward error from approximating another posterior by a histogram remains a separate question.",
+        "evidence": ["https://doi.org/10.1186/1471-2105-11-538", "https://github.com/vltanh/phylogenetics-open-questions/blob/3a03f27bbaf57d07bff3f1365488f2ff869bf1bc/answers/packages/pplacer.1-continuous-edpl/docs/paper.tex", "https://doi.org/10.1111/j.1467-9868.2011.01018.x"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -997,30 +1037,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 6 (Conclusion), pp. 7–8",
-   "answer": "Later work supports the hypothesis of numerical failure: pplacer produces negative-infinite log-likelihoods and loses accuracy on large placement trees, and the failure goes away when FastTree supplies the numeric parameters. The mechanism behind the failure is still unexplained.",
+   "answer": "Wedell and colleagues reported negative-infinite likelihoods and worsening placement accuracy as certain placement trees grew. Chu and Warnow found that using FastTree to estimate backbone parameters let pplacer run on substantially larger trees in their experiments. Their study still observed a large-tree memory limit, and the mechanism behind the parameter-dependent numerical failure remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The comparison provides evidence that the numerical failure depends on the backbone-parameter pipeline. The cause of the numerical failure and the general limits on accuracy remain open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "SCAMPP+FastTree: Improving Scalability for Likelihood-Based Phylogenetic Placement",
+       "url": "https://doi.org/10.1093/bioadv/vbad008",
+       "authors": "Chu, Warnow",
+       "year": "2023",
+       "shows": "Chu and Warnow replace RAxML with FastTree for estimating the numeric backbone parameters. Accuracy was close on datasets both pipelines could complete, and pplacer with FastTree parameters ran on the 78,132-sequence nt78 dataset. The full-tree FastTree pipeline ran out of memory on RNASim-200k with 64 GB available."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The comparison provides evidence that the numerical failure depends on the backbone-parameter pipeline. The cause of the numerical failure and the general limits on accuracy remain open.",
+        "evidence": ["https://doi.org/10.1145/3459930.3469516", "https://doi.org/10.1093/bioadv/vbad008"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The data support the numerical-failure hypothesis and show why restricting placement to a subtree can help. The experiments leave the numerical mechanism and any universal size cutoff unresolved.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "SCAMPP: Scaling Alignment-Based Phylogenetic Placement to Large Trees",
        "url": "https://doi.org/10.1109/TCBB.2022.3170386",
        "authors": "Wedell, Cai, Warnow",
        "year": "2023",
-       "shows": "Shows that pplacer's error rises sharply once its placement tree exceeds about 2000 leaves and that pplacer returns negative-infinite log-likelihoods on large backbone trees, and infers that its loss of accuracy on large trees is numerical."
-      },
-      {
-       "title": "SCAMPP+FastTree: Improving Scalability for Likelihood-Based Phylogenetic Placement",
-       "url": "https://doi.org/10.1093/bioadv/vbad008",
-       "authors": "Chu, Warnow",
-       "year": "2023",
-       "shows": "Shows that estimating the backbone numeric parameters with FastTree instead of RAxML lets pplacer run without negative-infinite likelihoods on much larger trees (e.g. 78k leaves) with similar accuracy, locating the size limit in the RAxML-parameterized numerics."
+       "shows": "Wedell and colleagues report that placement error in their subtree-size experiments generally fell until about 2,000 leaves and could rise at larger sizes. They also observed negative-infinite log-likelihood values for pplacer on large backbones and proposed numerical instability as an explanation."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The data support the numerical-failure hypothesis and show why restricting placement to a subtree can help. The experiments leave the numerical mechanism and any universal size cutoff unresolved.",
+        "evidence": ["https://doi.org/10.1145/3459930.3469516", "https://doi.org/10.1109/TCBB.2022.3170386"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
