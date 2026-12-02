@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{An affine alignment objective with nested contact rewards}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We add weighted contact consistency to a sum of pair alignment scores.
+When the reference contacts form a crossing-free matching, a pair
+optimum with affine gaps is computable in cubic time in the target
+length and linear time in the reference length. The target contact
+map can be arbitrary. The pair optima can be realized simultaneously
+when the only scored pairs join a reference row to another row.
+\end{abstract}
+
+\section{Context and objective}
+Nguyen, Yamamori, Yoshihara and Yasunaga \cite[p.~1831]{phga}
+propose adding structural information to the PHGA objective.
+Their improved PHGA adds local alignment information to a weighted
+sum of residue-pair scores. The earlier PHGA paper \cite{phgaold}
+describes the weighted sum-of-pairs formulation, encoding and
+alignment search. A structural term can be evaluated on the same
+candidate alignments.
+
+Structural evidence can take the form of supported correspondences
+as in 3D-Coffee \cite{coffee}. Contact-based scoring is another option.
+Kleinjung et al.\ \cite{klein} combine sequence and contact scores,
+and Caprara et al.\ \cite{caprara} study exact and heuristic contact-map
+overlap. Eddy \cite{eddy} uses a nested structure to align a sequence
+to a covariance model. Stadler \cite[Sec.~5]{stadler} gives a recursive
+algorithm when both contact graphs are crossing-free matchings under a
+structural superposition criterion. We use the same nested
+decomposition idea for an asymmetric objective. Only the source
+contacts are constrained. The target may have any weighted contact
+graph, and opposing contacts can contribute a soft reward.
+
+A pair alignment of source residues \(1,\ldots,m\) and target residues
+\(1,\ldots,n\) is a word of match \(M\), source-only \(X\), and
+target-only \(Y\) moves, consuming the two rows in order. A match \((i,j)\) scores \(q(i,j)\), which can include local,
+residue-based or structural alignment evidence. Adjacent moves \(e,f\)
+have a transition score \(a(e,f)\). This includes affine gap costs
+with distinct opening and extension penalties, and can forbid a move
+transition by assigning \(-\infty\). Preceding the first move we use
+a fixed neutral state \(M\) for this scoring rule. The last move may
+have a given terminal score. The basic global word may have leading
+or trailing gap moves.
+
+Let \(\mathcal C\) be a matching of ordered source position pairs
+\((i,k)\) with \(i<k\) and no crossings \(i<i'<k<k'\).
+For \((i,k)\in\mathcal C\) set an arbitrary reward \(w_{ik}(j,\ell)\)
+for \(j<\ell\), earned if \(i,k\) are both matched to \(j,\ell\).
+No contact reward is earned if either source endpoint is in a gap.
+For example \(w_{ik}(j,\ell)=c(i,k)d(j,\ell)\) uses two weighted
+contact maps with zero for absent target edges. The weights can
+also compare the chemistry of the paired residues. Missing
+structural information can be represented by zero rewards.
+The augmented multi-row score sums the resulting scores on
+the selected row pairs, multiplied by fixed nonnegative weights.
+For each such pair, columns in which both rows have gaps are
+deleted before computing its move word. This defines a scoring
+objective on the ordinary PHGA alignment candidates.
+
+\section{Optimizing an asymmetric structural term}
+A source interval closed under its contact partners decomposes into
+single unpaired positions and paired intervals. A paired interval has
+its first and last source positions paired and a recursively
+decomposed interior. Disjoint components can be concatenated with
+any fixed binary bracketing. Since the contacts form a crossing-free
+matching, the resulting fixed syntax tree has \(O(m+1)\) nodes.
+
+Group each alignment word into one unit per source residue followed
+by a trailing run of \(Y\). In a unit the target-only moves are
+placed immediately before the single source-consuming move. This
+grouping is unique. Write \(U_i[x,y;e,f]\) for the score of consuming
+exactly source residue \(i\) and target positions \(x+1,\ldots,y\), with
+\(e,f\in\{M,X\}\) the move before the unit and its final
+source-consuming move. Given \(x,y,e,f\) the unit is uniquely
+specified by its target-only run length. No feasible unit with
+\(f=M\) has \(x=y\), and a matched unit pairs \(i\) with \(y\).
+The transition score of a run of \(r>0\) target-only moves is
+\(a(e,Y)+(r-1)a(Y,Y)\). It is zero for \(r=0\), with the
+following move then continuing from \(e\). A zero-length
+extension makes no contribution even if the extension is forbidden. This permits
+constant-time evaluation of all unit entries after precomputing
+the finite transition scores.
+
+Each syntax node has a table \(T[x,y;e,f]\) with the same boundary
+interpretation. The empty interval has an identity table on
+\((x,e)\). Concatenating nodes with tables \(B,D\) uses max-plus
+composition
+\[
+ (B\star D)[x,y;e,f]=
+ \max_{x\le p\le y,\; g\in\{M,X\}}
+         \bigl(B[x,p;e,g]+D[p,y;g,f]\bigr).
+\]
+For a paired node \((i,k)\) with interior table \(J\), first
+compute \(R=J\star U_k\). Then use the wrapper
+\[
+ T[x,y;e,f]=\max_{\substack{x\le p\le y\\g\in\{M,X\}}}
+ \left(U_i[x,p;e,g]+R[p,y;g,f]+
+  \begin{cases}w_{ik}(p,y), & g=f=M,\\ 0,&\text{otherwise.}\end{cases}\right).
+\]
+The reward in the match case depends on the end indices of the two
+units. It is independent of the internal split optimized when forming
+\(R\). The feasible match case always has \(p<y\).
+
+\begin{theorem}
+Assume each contact reward can be looked up in constant time.
+The augmented pair score has an exact global optimum and traceback
+in \(O((m+1)(n+1)^3)\) arithmetic operations and
+\(O((m+1)(n+1)^2)\) table entries. The bound holds for arbitrary target
+contact maps and even for rewards that depend on the identity of the
+source contact.
+\end{theorem}
+\begin{proof}
+For each syntax node, the table entry is the maximum of the
+alignment-unit scores and the rewards for exactly the contacts whose
+endpoints lie in that syntax node. In a concatenation, a feasible
+unit sequence splits uniquely at the indexed source boundary,
+fixing the split target index and last move. No contact crosses
+between the two child intervals. Thus summing the two scores and taking
+their best compatible split gives the stated composition.
+
+For a paired node, the first and last units and the interior account
+for every transition exactly once, since the preceding move passes
+through each boundary. If the endpoints both match, the first
+unit matches target \(p\) and the last target \(y\); the accumulated
+interior cost is independent of the contact reward given those
+indices and final moves. The wrapper adds precisely the reward for
+that pair. This proves the invariant by structural induction.
+At the root, maximize the table starting at \(x=0,e=M\) plus the score
+of the possible trailing target-only run and the terminal move
+score. For an empty source, only that trailing run remains.
+Store a maximizing split for each finite entry to traceback an
+optimal alignment. Each composition and each wrapper inspects
+\(O(n+1)\) choices per entry. There are \(O(m+1)\) tables and
+\(O((n+1)^2)\) entries per table.
+\end{proof}
+
+\begin{theorem}
+For any number of rows with only reference-to-other pairs scored,
+their augmented pair optima have a simultaneous realization by a
+multiple alignment. With a fixed reference contact matching as
+above, the weighted sum optimum is obtained in
+\(O((m+1)\sum_j(n_j+1)^3)\) arithmetic operations plus output,
+where \(n_j\) are the nonreference lengths.
+\end{theorem}
+\begin{proof}
+Choose an optimal alignment of each other row with the common
+reference. Write each as one symbol or gap for each reference
+residue and an insertion string in each slot before, between, or after
+the reference residues. Merge the reference-residue columns in order.
+In each insertion slot emit the individual insertion strings in
+separate runs, filling the other rows with gaps. The projection to the
+reference and row \(j\), after deleting double-gap columns, is exactly
+its chosen pair alignment. Hence the resulting score is the sum of
+the weighted pair optima. Each pair projection of every candidate
+alignment is feasible for the corresponding individual pair problem,
+so no candidate can exceed that sum.
+\end{proof}
+
+The original objective can score pairs away from any chosen
+reference, and general protein contact maps need not be matchings or
+crossing-free. The augmented objective still has a well-defined score
+there. Its exact optimization and its empirical performance in PHGA
+on biological alignments remain open in this draft.
+
+\section*{Credits}
+Hung Dinh Nguyen, Kunihito Yamamori, Ikuo Yoshihara and
+Moritoshi Yasunaga posed this direction. The-Anh Vu-Le directed the
+work. OpenAI Codex assisted with the formulation, proof, exact checks
+and draft Lean code.
+
+\begin{thebibliography}{9}
+\bibitem{phga} H. D. Nguyen, K. Yamamori, I. Yoshihara and M. Yasunaga.
+Improved GA-based method for multiple protein sequence alignment.
+\emph{CEC}, 3:1826--1832, 2003.
+\href{https://doi.org/10.1109/CEC.2003.1299894}{DOI}.
+\bibitem{phgaold} H. D. Nguyen, I. Yoshihara, K. Yamamori and M. Yasunaga.
+Aligning multiple protein sequences by parallel hybrid genetic algorithm.
+\emph{Genome Inform.} 13:123--132, 2002.
+\href{https://pubmed.ncbi.nlm.nih.gov/14571381/}{Primary record}.
+\bibitem{coffee} O. Poirot et al.
+3DCoffee@igs: A web server for combining sequences and structures into
+a multiple sequence alignment. \emph{Nucleic Acids Res.} 32:W37--W40, 2004.
+\href{https://doi.org/10.1093/nar/gkh382}{DOI}.
+\bibitem{klein} J. Kleinjung et al. Contact-based sequence alignment.
+\emph{Nucleic Acids Res.} 32:2464--2473, 2004.
+\href{https://doi.org/10.1093/nar/gkh566}{DOI}.
+\bibitem{caprara} A. Caprara et al. 1001 optimal PDB structure alignments.
+\emph{J. Comput. Biol.} 11:27--52, 2004.
+\href{https://doi.org/10.1089/106652704773416876}{DOI}.
+\bibitem{eddy} S. R. Eddy. A memory-efficient dynamic programming algorithm
+for optimal alignment of a sequence to an RNA secondary structure.
+\emph{BMC Bioinformatics} 3:18, 2002.
+\href{https://doi.org/10.1186/1471-2105-3-18}{DOI}.
+\bibitem{stadler} P. F. Stadler. Alignments of biomolecular contact maps.
+\emph{Interface Focus} 11:20200066, 2021.
+\href{https://doi.org/10.1098/rsfs.2020.0066}{DOI}.
+\end{thebibliography}
+\end{document}
