@@ -1,0 +1,44 @@
+{
+  "id": "literature--rappas.5-informative-prefix-index",
+  "title": "Information-ranked phylo-k-mer indexes for IPK and EPIK",
+  "statement": "IPK builds a sparse phylo-k-mer index ordered by branch-discriminating information, using either an in-memory hash index or an external partition-and-merge algorithm. EPIK loads a prefix of the ranked index using a target number of branch-score entries and looks up query k-mers in that resident index. The published pruning experiments show smaller placement error from information-ranked retention than from random retention at the tested fractions. The accuracy cost of reducing the database varies across references.",
+  "publication": "published",
+  "standing": "current",
+  "sources": [
+    {
+      "paper": "epik",
+      "location": "§§2.1–2.3, Fig. 1, Eqs. (1)–(3), and Supplementary §§S1–S3, Eq. (7), Fig. S1 and Algorithm 1",
+      "shows": "For each word $w$, IPK retains its sparse list of branch scores $S_y(w)$ above the inference threshold. To rank $w$, let $S_w$ be the sum over branches after imputing the threshold for unstored scores, and let $p_y=S_y(w)/S_w$. Under a uniform branch prior, the presence contribution to mutual information is proportional to $S_w(\\log |E(T)|-H(p))$. This favors words that are probable and have a concentrated branch profile. IPK indexes encoded words to branch-score lists and serializes them in descending information order. Its on-disk builder partitions word keys, gathers all branch contributions for a partition, ranks its words, and externally merges the sorted partitions. EPIK loads a ranked prefix into a lookup hash table. Query placement continues to use the branch log scores with a floor for absent entries as in Eq. (3)."
+    },
+    {
+      "paper": "epik",
+      "location": "§§2.4–2.5 and 4.2–4.4, Fig. 3 and Table 2, and Supplementary Fig. S4 and Tables S2–S3",
+      "shows": "At a nominal one-sixteenth database fraction on D218, mean top-placement node distance was 4.85 with the information filter, 8.12 with random retention, and 4.65 with the full index. On HCV, the paper reports a 3.2% increase in mean distance at half size and about 83% at one-sixteenth. In a separate building experiment with a full tara index, the 32-batch on-disk builder used 1.55 GB peak RAM versus 30.42 GB for in-memory IPK. The on-disk builder took longer. These are measured tradeoffs on the tested data."
+    },
+    {
+      "paper": "rappas",
+      "location": "§§2.2–2.3 and §4.3, p. 3311; Supplementary Material S1 §§S1–S2",
+      "shows": "RAPPAS already queries stored phylogenetic word scores during placement. Its conclusion proposes tailored indexing and retaining discriminating words to reduce the database footprint, citing CLARK as motivation. IPK and EPIK supply the index and retention rule using sparse probabilistic scores on branches."
+    }
+  ],
+  "credits": [
+    {
+      "contributor": "codex",
+      "role": "curator"
+    }
+  ],
+  "attribution_note": "Benjamin Linard, Krister Swenson and Fabio Pardi posed the question. Nikolai Romashchenko, Linard, Pardi and Eric Rivals published the IPK and EPIK index, filtering method and experiments. OpenAI Codex compared the source formulation, papers and pinned implementations.",
+  "dependencies": [],
+  "references": [
+    "https://pmc-oa-opendata.s3.amazonaws.com/PMC10701097.1/btad692_supplementary_data.pdf",
+    "https://doi.org/10.1186/s12864-015-1419-2",
+    "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/filter.cpp#L59-L116",
+    "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/db_builder.cpp#L355-L454",
+    "https://github.com/phylo42/EPIK/blob/a63077805f50cbccae51770142b6b6549b81a43a/epik/src/epik/main.cpp#L243-L264",
+    "https://github.com/phylo42/i2l/blob/43805ff20710cf8c253dc4703d1ec72de7757129/include/i2l/serialization.h#L545-L589",
+    "https://github.com/phylo42/i2l/blob/43805ff20710cf8c253dc4703d1ec72de7757129/include/i2l/hash_map.h",
+    "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/db_builder.cpp#L254-L263",
+    "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/extended_tree.cpp#L103-L115",
+    "https://github.com/phylo42/i2l/blob/553629790985196adca69970f19313a032ec50a8/src/i2l/phylo_tree.cpp#L176-L184"
+  ]
+}
