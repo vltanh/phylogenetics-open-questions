@@ -1,0 +1,201 @@
+{
+  "version": "v0.4",
+  "project": {
+    "name": "History-conditioned octree bounds for quasi-natural affine alignment",
+    "description": "Consistent projected suffix states and a bounded-space table for exact quasi-natural alignment.",
+    "authors": [
+      "The Phylogenetics Open Questions contributors"
+    ],
+    "license": "Apache-2.0",
+    "responsible_maintainers": [
+      "The-Anh Vu-Le"
+    ]
+  },
+  "classification": {
+    "arxiv": [
+      "cs.DS",
+      "q-bio.QM"
+    ],
+    "msc2020": [
+      "68W05",
+      "92D20"
+    ]
+  },
+  "sources": [
+    {
+      "title": "History-conditioned octree bounds for quasi-natural affine alignment",
+      "authors": [
+        "The Phylogenetics Open Questions contributors"
+      ],
+      "type": "original-proof",
+      "relationship": "other",
+      "location": "https://github.com/vltanh/phylogenetics-open-questions/blob/1dda1ae7955645611fa6780659a05fc9cf6299bf/answers/packages/mcnaughton2002.4-quasi-affine-octree/docs/paper.tex",
+      "note": "Proof of projected consistency, boundary counterexamples, exact octree lookup, and space bound."
+    },
+    {
+      "title": "Memory-Efficient A* Heuristics for Multiple Sequence Alignment",
+      "authors": [
+        "Matthew McNaughton",
+        "Paul Lu",
+        "Jonathan Schaeffer",
+        "Duane Szafron"
+      ],
+      "type": "article",
+      "relationship": "background",
+      "location": "https://cdn.aaai.org/AAAI/2002/AAAI02-111.pdf",
+      "note": "The linear-gap octree, previous storage suggestion and requested quasi-natural extension. See pp. 739–740, 742–743.",
+      "author_endorsement": "not-contacted"
+    },
+    {
+      "title": "Gap Costs for Multiple Sequence Alignment",
+      "authors": [
+        "Stephen F. Altschul"
+      ],
+      "type": "article",
+      "relationship": "background",
+      "id": "doi:10.1016/S0022-5193(89)80196-1",
+      "location": "Table 2 and pp. 304–305",
+      "note": "The gap opening after an immediately preceding double gap and the one-column history.",
+      "author_endorsement": "not-contacted"
+    },
+    {
+      "title": "An Iterative Method for Faster Sum-of-Pairs Multiple Sequence Alignment",
+      "authors": [
+        "Knut Reinert",
+        "Jens Stoye",
+        "Torsten Will"
+      ],
+      "type": "article",
+      "relationship": "background",
+      "id": "doi:10.1093/bioinformatics/16.9.808",
+      "location": "pp. 809–811 and Fig. 1",
+      "note": "The published A* antecedent and exact adjacent-edge quasi-natural costs.",
+      "author_endorsement": "not-contacted"
+    },
+    {
+      "title": "An Improved Search Algorithm for Optimal Multiple-Sequence Alignment",
+      "authors": [
+        "Stefan Schrödl"
+      ],
+      "type": "article",
+      "relationship": "background",
+      "id": "doi:10.1613/jair.1534",
+      "location": "p. 597 n. 1 and §§6.1, 7.3",
+      "note": "Affine search with symmetric opening charges and partially computed triplet heuristics.",
+      "author_endorsement": "not-contacted"
+    }
+  ],
+  "related_formalizations": [],
+  "status": {
+    "scope": "Twelve draft statements, covering the projected bound, reweighting, counterexamples, and the halo and retained-space arguments.",
+    "sorry_count": 12,
+    "sorry_in_definitions": 0,
+    "axioms": []
+  },
+  "automation": {
+    "methods": [
+      {
+        "method": "agent",
+        "models": [
+          "GPT-6"
+        ],
+        "framework": "OpenAI Codex",
+        "tool_setup": "Primary literature and OMA source, Tectonic, exhaustive Python oracle, and pinned Lean draft.",
+        "cost": {
+          "wall_time": "not tracked",
+          "spend_usd": "not tracked",
+          "hardware": "local machine"
+        },
+        "prompting_notes": "Keep the native quasi-natural convention under projection and show how to reuse the octree. Defer Lean compilation."
+      }
+    ],
+    "spend_usd": "not tracked"
+  },
+  "fidelity": {
+    "divergences": "The draft represents reweighting as order preservation of complete paths. The proof connecting this to the queue and traceback is in the manuscript. The block proof is stated as Bellman uniqueness given equal halo entries. The retention implementation and actual cell-allocation argument are in Python and the manuscript."
+  },
+  "review": {
+    "status": "self-assessed",
+    "reviewers": [
+      "OpenAI Codex"
+    ],
+    "notes": "Exact replay, PDF and static source checks passed. Lean and Comparator compilation were deferred."
+  },
+  "alignment": {
+    "namespace": "QuasiOctree",
+    "statements": [
+      {
+        "source": "Section 2, an optimum exists in the projected suffix lattice",
+        "lean": "QuasiOctree.suffix_attained",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Equation (3), the empty previous mask maximizes the first gap charge",
+        "lean": "QuasiOctree.empty_predecessor",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Theorem 1 proof, both moving and vanishing projected columns",
+        "lean": "QuasiOctree.projected_consistency",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Theorem 1, the full pair and triplet bound is consistent",
+        "lean": "QuasiOctree.partition_consistency",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Theorem 1, the full pair and triplet bound is admissible",
+        "lean": "QuasiOctree.bound_admissible",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Theorem 1, the triplet suffix bound dominates the conditioned pair sum",
+        "lean": "QuasiOctree.triplet_dominates_pairs",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Theorem 1 proof, complete paths preserve cost order under reweighting",
+        "lean": "QuasiOctree.terminal_order_preserved",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Proposition 1, the fresh suffix costs 12 where the continuation costs 7",
+        "lean": "QuasiOctree.fresh_suffix_counterexample",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Proposition 1, the free-first boundary violates consistency",
+        "lean": "QuasiOctree.free_first_counterexample",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Theorem 2 proof, one-step dependencies lie in the cell block or its halo",
+        "lean": "QuasiOctree.dependency_in_block_or_halo",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Theorem 2 proof, regenerating from an exact halo recovers the exact table",
+        "lean": "QuasiOctree.regeneration_unique",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      },
+      {
+        "source": "Theorem 2, quadratic bound on the sum of retained dyadic surface sizes",
+        "lean": "QuasiOctree.retained_surface_bound",
+        "module": "QuasiOctree.Solution",
+        "status": "stated"
+      }
+    ]
+  }
+}
