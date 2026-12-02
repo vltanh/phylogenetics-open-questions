@@ -21,8 +21,10 @@ theorem flip_injective : Function.Injective flip := by
   split_ifs <;> simp_all <;> omega
 
 theorem cmp_swap (a b : ℕ) : cmp b a = flip (cmp a b) := by
-  unfold cmp
-  split_ifs <;> simp_all [flip] <;> omega
+  rcases lt_trichotomy a b with h | rfl | h
+  · simp [cmp, flip, h, h.ne, h.ne.symm, not_lt_of_ge h.le]
+  · simp [cmp, flip]
+  · simp [cmp, flip, h, h.ne, h.ne.symm, not_lt_of_ge h.le]
 
 theorem stage_counts (p : Order3) :
     leftCount (stage p) = 1 ∧ rightCount (stage p) = 1 := by
@@ -43,25 +45,29 @@ theorem stage_counts (p : Order3) :
 theorem left_path {m n : ℕ} {p : List Move} (hp : p ∈ paths m n) :
     Move.left :: p ∈ paths (m + 1) n := by
   cases n with
-  | zero => exact List.mem_map.mpr ⟨p, hp, rfl⟩
+  | zero =>
+      rw [paths]
+      exact List.mem_map.mpr ⟨p, hp, rfl⟩
   | succ n =>
       rw [paths]
-      exact List.mem_append.mpr (Or.inl (List.mem_map.mpr ⟨p, hp, rfl⟩))
+      exact List.mem_append.mpr (Or.inl (List.mem_append.mpr
+        (Or.inl (List.mem_map.mpr ⟨p, hp, rfl⟩))))
 
 theorem right_path {m n : ℕ} {p : List Move} (hp : p ∈ paths m n) :
     Move.right :: p ∈ paths m (n + 1) := by
   cases m with
-  | zero => exact List.mem_map.mpr ⟨p, hp, rfl⟩
+  | zero =>
+      rw [paths]
+      exact List.mem_map.mpr ⟨p, hp, rfl⟩
   | succ m =>
       rw [paths]
-      exact List.mem_append.mpr (Or.inr
-        (List.mem_append.mpr (Or.inl (List.mem_map.mpr ⟨p, hp, rfl⟩))))
+      exact List.mem_append.mpr (Or.inl (List.mem_append.mpr
+        (Or.inr (List.mem_map.mpr ⟨p, hp, rfl⟩))))
 
 theorem both_path {m n : ℕ} {p : List Move} (hp : p ∈ paths m n) :
     Move.both :: p ∈ paths (m + 1) (n + 1) := by
   rw [paths]
-  exact List.mem_append.mpr (Or.inr
-    (List.mem_append.mpr (Or.inr (List.mem_map.mpr ⟨p, hp, rfl⟩))))
+  exact List.mem_append.mpr (Or.inr (List.mem_map.mpr ⟨p, hp, rfl⟩))
 
 theorem path_in_enumeration (p : List Move) :
     p ∈ paths (leftCount p) (rightCount p) := by
@@ -132,11 +138,10 @@ theorem merge_two_stages (n a b c d : ℕ) (ha : a < n) (hb : b < n) :
   have had : a < n + d := by omega
   have hbc : b < n + c := by omega
   have hbd : b < n + d := by omega
-  unfold mergeTimes
-  simp only [List.length_cons, List.length_nil, List.replicate_succ,
-    List.replicate_zero]
-  unfold cmp
-  split_ifs <;> simp_all [mergeTimes, stage] <;> omega
+  rcases lt_trichotomy a b with hab | rfl | hba <;>
+    rcases lt_trichotomy c d with hcd | rfl | hdc <;>
+    simp_all [mergeTimes, cmp, stage, Nat.not_lt_of_ge] <;>
+    split_ifs <;> first | rfl | omega
 
 theorem staged_projection {n : ℕ} (p r : Rank n) (i j : Fin n) :
     placementProjection (stagedPlacement p r) i j =
@@ -150,7 +155,7 @@ theorem staged_score {n : ℕ} (g e s : ℚ) (p r : Rank n) :
   unfold placementScore familyScore completionCost pairFull
   apply Finset.sum_congr rfl
   intro ij _
-  rw [staged_projection]
+  simp only [staged_projection]
 
 theorem staged_valid {n : ℕ} (p r : Matrix n) :
     ValidPairFamily (stagedFamily p r) := by

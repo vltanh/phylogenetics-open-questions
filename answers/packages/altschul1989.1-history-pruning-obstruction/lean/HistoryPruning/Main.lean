@@ -79,8 +79,8 @@ theorem prefix_formula {n : ℕ} (g e δ : ℚ) (p : History n) :
       2 * (g + e) * pairCount n - δ * tieCount p := by
   unfold prefixCost tieCount pairCount
   simp_rw [pair_prefix_formula]
-  rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
-  simp [nsmul_eq_mul, mul_comm]
+  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
+  ring
 
 theorem sync_completion {n : ℕ} (g e s : ℚ) (p : History n) :
     completionCost g e s p.val (tiedMatrix n) = prefixCost g e s p := by

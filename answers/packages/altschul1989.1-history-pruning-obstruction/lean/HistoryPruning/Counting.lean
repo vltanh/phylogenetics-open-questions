@@ -39,7 +39,7 @@ theorem history_count_bounds (n : ℕ) :
       Fintype.card (History n) ≤ n ^ n := by
   constructor
   · have h := Fintype.card_le_of_injective _ (permutation_history_injective n)
-    simpa using h
+    simpa [Fintype.card_perm] using h
   · calc
       Fintype.card (History n) = (historySet n).card := Fintype.card_coe _
       _ ≤ (Finset.univ : Finset (Rank n)).card := Finset.card_image_le
@@ -73,7 +73,7 @@ theorem twice_pairCount (n : ℕ) :
 
 theorem last_pair_count (n : ℕ) :
     (∑ ij ∈ rowPairs (n + 1), indicator (ij.2 = Fin.last n)) = (n : ℚ) := by
-  rw [sum_by_second]
+  rw [sum_by_second (n+1) (fun j => indicator (j = Fin.last n))]
   simp [indicator, mul_ite]
 
 theorem pairCount_positive {n : ℕ} (hn : 2 ≤ n) : 0 < pairCount n := by
