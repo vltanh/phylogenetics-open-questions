@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Induced contact-map patterns made of ladders}
+\author{The-Anh Vu-Le}
+\date{2 December 2026 \quad\textup{(draft)}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an ordered contact graph, an arc-preserving subsequence preserves
+contacts and noncontacts among the selected vertices. We study patterns
+built from two-strand ladders, an idealization of parallel and antiparallel
+bridge patterns. A single ladder of either orientation already gives
+NP-completeness and W[1]-hardness when its host is unrestricted, even
+though every host and pattern vertex is incident to a contact. In
+contrast, arbitrary ordered sequences of vertex-disjoint ladder blocks
+can be found in polynomial time when the host has at most one contact
+per vertex. An earliest-finish algorithm tests each block by increasing
+or decreasing subsequences of edge endpoints.
+\end{abstract}
+
+\section{The matching question}
+
+Gramm \cite[Sec.~8.4, p.~154]{thesis} asks whether arc-preserving subsequence
+(APS) in the contact-map model can be solved in polynomial time on a
+pattern class reflecting a protein family or domain. In the thesis
+definition of APS \cite[Ch.~8, p.~137]{thesis}, the pattern is obtained by
+deleting vertices and their incident arcs. In an ordered simple graph
+this is an order-preserving induced embedding. An edge must map to an
+edge and a nonedge must map to a nonedge. We take a unary alphabet to
+isolate the contact structure. This differs from the overlap maximization
+question that precedes it, where an unmatched contact is allowed and
+simply does not contribute to the score.
+
+Gramm's later contact-map pattern matching algorithm
+\cite[problem definition and main theorem]{crossing} permits taking a
+subset of host contacts. It solves a non-induced problem in polynomial
+time when every pair of pattern arcs precedes or crosses, including the
+parallel ladders below. Extra contacts on the selected endpoints affect
+induced APS. Earlier APS algorithms for nested patterns also use a
+restriction on the host \cite[Theorem~3]{ggn}. Recent work studies
+the exact order-preserving induced problem on graph classes
+\cite[Corollary~2 and Theorem~7]{i+}. The following results make a
+distinction for a particular ordered ladder pattern.
+
+For $r\ge1$, a \emph{parallel ladder} has vertices
+$1,\ldots,2r$ with edges $i\,(r+i)$ for $1\le i\le r$. Its
+contacts all cross in the linear order. An \emph{antiparallel ladder}
+has edges $i\,(2r+1-i)$ and its contacts all nest. A sequence of
+ladder blocks is their concatenation, with no interblock edges.
+These patterns abstract a consecutive set of one-to-one bridges
+between two strand segments. Kabsch and Sander
+\cite[Fig.~4 and Table~AII]{dssp} distinguish
+parallel and antiparallel bridges and group consecutive bridges
+into ladders. Our abstraction keeps the ordered pairings and discards
+other contacts and geometric information. Whole sheets may contain
+overlapping ladders. Treating an entire domain as one matching is
+an additional assumption.
+
+\section{Both orientations are hard on unrestricted hosts}
+
+\begin{theorem}\label{thm:hard}
+Fix either the parallel or antiparallel orientation. Testing whether
+the corresponding $r$-rung ladder is an induced ordered subsequence of
+an input contact map is NP-complete and W[1]-hard in $r$. The hardness
+holds with every host vertex incident to an edge.
+\end{theorem}
+
+\begin{proof}
+Reduce Independent Set for a simple graph $X$ with ordered vertices
+$1,\ldots,n$ and target size $r$. Make two host blocks $A,B$, all of $A$
+before $B$. Each has one copy of each vertex of $X$. Put $X$'s edges
+inside $A$, put no edges inside $B$, and add exactly one bridge from
+each $A_i$ to its corresponding $B_i$. Keep $A$ in order. In the
+parallel case order $B$ by increasing index and in the antiparallel
+case order it by decreasing index.
+
+If $X$ has an independent set of $r$ vertices, take its copies in both
+blocks. The only edges induced on the selected vertices are the bridges,
+which have the required order in each case. Conversely, every one of
+the first $r$ pattern vertices has a neighbor later in the order.
+Its image must belong to $A$, since a point in the independent suffix
+$B$ has no later neighbor. The images of those first $r$ vertices are
+independent in $A$, because no two of them are adjacent in the pattern.
+Their indices form an independent set in $X$.
+
+The reduction is polynomial, preserves the rung parameter, and makes
+every host vertex incident to its bridge. Independent Set is NP-complete
+and W[1]-complete in the desired size
+\cite{df}. An ordered
+embedding is a polynomial-time verifiable certificate.
+\end{proof}
+
+\begin{corollary}\label{cor:class}
+Let $\mathcal C$ be a computably enumerable class of ordered pattern
+graphs containing single ladders of arbitrarily large sizes, with either
+orientation allowed. Induced APS for patterns in $\mathcal C$ on arbitrary
+ordered hosts is W[1]-hard in the number of pattern vertices.
+\end{corollary}
+
+\begin{proof}
+Given an Independent Set parameter $r$, enumerate the class until a
+single ladder of at least $r$ rungs is found. If it has $r'$ rungs, add
+$r'-r$ isolated vertices to the input graph $X$ before applying
+Theorem~\ref{thm:hard} in the chosen orientation with parameter $r'$.
+A size-$r'$ independent set then exists exactly when a size-$r$
+independent set in $X$ does. Enumeration depends only on $r$ and the
+fixed class, and the new pattern parameter is $2r'$.
+\end{proof}
+
+\section{A polynomial algorithm for a matching host}
+
+Consider a host of $n$ vertices and $m$ contacts in which every vertex
+is incident to at most one contact. Isolated vertices are permitted.
+The pattern is supplied as $B$ consecutive ladder blocks with a rung
+count and orientation for each block. The same input promise can
+be recognized on a pattern edge list by first checking that the pattern
+is a matching and then testing candidate intervals for the two ladder
+formats. A prefix dynamic program tests whether valid intervals
+cover the full input order. Since each vertex is used by its ladder
+and the pattern is a matching, no interblock edge can remain.
+
+\begin{lemma}\label{lem:block}
+Fix an interval start in the host and a rung count $r$. One can find
+the least host position at which an embedding of the next ladder can
+finish in the interval suffix, or report that it has none, in
+$O(nm\log(m+1))$ operations for $m>0$.
+\end{lemma}
+
+\begin{proof}
+Every embedding has a cut separating the images of its first $r$
+vertices from the images of its last $r$. For each possible cut,
+consider exactly the host contacts from the suffix at positions below
+the cut to positions at or above it. In the parallel case sort by
+increasing first endpoint and select a strictly increasing subsequence
+of second endpoints of length $r$. In the antiparallel case sort by
+decreasing first endpoint and also select a strictly increasing
+subsequence of second endpoints. Reversing the selected contacts then
+changes this into the desired decreasing sequence in increasing first
+endpoint order. Distinct contacts have distinct endpoints because the
+host is a matching. In both cases the largest second endpoint is the
+last value of the increasing subsequence being computed, and is
+exactly the position where the ladder ends.
+
+Conversely, such a list of contacts gives all $2r$ pattern vertices
+in the required order. A selected vertex already spends its only
+incident contact on its selected partner, so no extra edge on
+selected vertices is possible.
+
+For each cut, scan the edges in the specified order, maintaining the
+least possible last value for each attainable subsequence length.
+Extending and replacing these tails by binary search takes
+$O(m\log(m+1))$ time for a cut. The tail at length $r$, if present,
+is the least ending position for that cut. Take the least among
+all cuts and recover a corresponding subsequence using predecessors.
+There are at most $n$ cuts.
+\end{proof}
+
+\begin{theorem}\label{thm:greedy}
+Induced APS for $B$ consecutive ladder blocks with arbitrary orientations
+in a matching host is decidable in $O(n+m+B+Bnm\log(m+1))$ time
+when the blocks are given. An embedding can be returned at the same bound.
+\end{theorem}
+
+\begin{proof}
+If there are no blocks, accept. If there are no host edges but at least
+one block, reject. Otherwise repeatedly select the feasible embedding of
+the next block that ends earliest and continue with the suffix strictly
+after that end. If a valid embedding of all remaining blocks existed,
+the block selected next ends no later than that block in the valid
+embedding. Every later block can keep its positions. Replacing the first
+block cannot create extra contacts to the later blocks because each
+selected vertex in either block has its unique contact inside the block.
+Therefore failure at any step proves no embedding exists. If all blocks
+are placed, their union is an ordered induced embedding. Apply
+Lemma~\ref{lem:block} once per block.
+\end{proof}
+
+Theorems~\ref{thm:hard} and~\ref{thm:greedy} give a scope boundary for this
+class of contact patterns. A positive result for matching hosts does not
+give a polynomial algorithm based on the pattern's shape alone. A
+domain-scale or geometric host restriction would need its own analysis
+and biological validation.
+
+\section*{Credits}
+Jens Gramm posed the question. The references supply the contact-map and
+bridge-ladder models. OpenAI Codex developed the reduction and the
+earliest-finish algorithm and drafted the manuscript, finite checks and
+Lean statements at the direction of The-Anh Vu-Le. Lean compilation
+and independent mathematical review are pending.
+
+\begin{thebibliography}{9}
+\bibitem{thesis} Jens Gramm. \emph{Fixed-Parameter Algorithms for the Consensus
+Analysis of Genomic Data}. Dissertation, Universit\"at T\"ubingen, 2003.
+\href{https://d-nb.info/973911271/34}{German National Library}.
+\bibitem{crossing} Jens Gramm. A polynomial-time algorithm for the matching of
+crossing contact-map patterns. \emph{IEEE/ACM Transactions on Computational
+Biology and Bioinformatics} 1(4), 171--180, 2004.
+\href{https://doi.org/10.1109/TCBB.2004.35}{DOI}.
+\bibitem{ggn} Jens Gramm, Jiong Guo and Rolf Niedermeier. Pattern matching for
+arc-annotated sequences. \emph{FSTTCS 2002}, 182--193, 2002.
+\bibitem{i+} Haruya Imamura, Yasuaki Kobayashi, Yota Otachi, Toshiki Saitoh,
+Keita Sato, Asahi Takaoka, Ryo Yoshinaka and Tom C. van der Zanden.
+Finding order-preserving subgraphs. \href{https://arxiv.org/abs/2507.11115}{arXiv:2507.11115},
+version 2, 2025.
+\bibitem{df} Rod G. Downey and Michael R. Fellows. Fixed-parameter
+tractability and completeness II: On completeness for W[1].
+\emph{Theoretical Computer Science} 141(1--2), 109--131, 1995.
+\href{https://doi.org/10.1016/0304-3975(94)00097-3}{DOI}.
+\bibitem{dssp} Wolfgang Kabsch and Christian Sander. Dictionary of protein
+secondary structure: Pattern recognition of hydrogen-bonded and geometrical
+features. \emph{Biopolymers} 22(12), 2577--2637, 1983.
+\href{https://doi.org/10.1002/bip.360221211}{DOI}.
+\end{thebibliography}
+\end{document}
