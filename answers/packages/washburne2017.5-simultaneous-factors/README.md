@@ -100,6 +100,7 @@ Lean/Mathlib `v4.37.0-rc1`. Run the pinned build and Comparator with these comma
 cd lean
 lake exe cache get
 lake build
+lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/SimultaneousFactors/comparator.json
 ```
 

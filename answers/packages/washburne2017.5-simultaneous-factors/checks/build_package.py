@@ -86,9 +86,17 @@ def main():
     (LEAN / "lake-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
     audit = (REF / "scripts" / "Audit.lean").read_text().replace("FixingExtremum", "SimultaneousFactors")
-    imports = "\n".join("import all SimultaneousFactors." + s for s in
+    imports = "\n".join("import SimultaneousFactors." + s for s in
                         ["Defs", "Algebra", "Graph", "Counts", "RankOne", "Main", "Solution"])
     audit = re.sub(r"(?:^import all .*\n)+", imports + "\n", audit, flags=re.M)
+    audit = re.sub(r"^module\n\n", "", audit, count=1)
+    audit = audit.replace("public meta import ", "import ").replace("\nmeta def ", "\ndef ")
+    audit = re.sub(r"(?ms)^-- One .*?(?=^import SimultaneousFactors)",
+                   "-- Import each library module and the Solution for the dependency audit.\n", audit)
+    audit = re.sub(r"(?s)The library's modules.*?(?=-/)",
+                   "Each library module and the Solution uses a plain import, which exposes its proofs\n"
+                   "under the project's Lean layout. The traversal precomputes the library's constants.\n",
+                   audit)
     paper = "[" + ",\n   ".join(f'(\"{t[3]}\", ``SimultaneousFactors.{t[1]})' for t in TARGETS) + "]"
     audit = re.sub(r"(meta def paperResults : List \(String × Name\) :=\n)\s*\[[\s\S]*?\]\n", r"\1  " + paper + "\n", audit, count=1)
     solution = "[" + ",\n   ".join("``" + n for n in names) + "]"
