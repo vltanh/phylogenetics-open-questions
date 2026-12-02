@@ -7687,17 +7687,18 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 7 (Discussion), p. 388",
+   "answer": "A draft finds an exact tree for every unit-vote list of at most $cn$ quartets in $O^*((3(2/3)^{1/(1+8c)})^n)$ time for fixed $c$. For unrestricted density it gives a bound in terms of an independent set in a graph of disagreements between crossing resolutions, and removes the multiplier $m$ from the $3^n$ arithmetic bound. The general smaller-base question remains open in this work.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The bound in terms of crossing-score differences applies to weighted inputs, with an improvement when the graph has a large independent set. It leaves the unrestricted smaller-base request open.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Exact quartet optimization on sparse vote lists",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chor2001.1-quartet-subset-algorithms",
-       "shows": "Exact sub-three exponential base for every unit vote list of size $O(n)$, with a conflict-graph bound for general integer lists. Lean checks the score identities, Bellman optimality hypotheses, independent-set bound and finite split obstruction. The algorithm cost analysis is in the paper. A smaller worst-case base for dense inputs remains open.",
+       "shows": "For at most $cn$ unit votes on $n$ taxa and fixed $c$, the exact maximization time is $O^*((3(2/3)^{1/(1+8c)})^n)$. With integer weights of total absolute mass $W$, an independent set of size $t$ in the graph of crossing-score differences gives an $O^*(3^{n-t}2^t\\operatorname{poly}(1+W))$ bit-operation bound. Unrestricted density admits an $O(m+3^n)$ arithmetic-operation bound.",
        "draft": true
       }
      ],
@@ -7731,7 +7732,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The bound in terms of crossing-score differences applies to weighted inputs, with an improvement when the graph has a large independent set. It leaves the unrestricted smaller-base request open.",
+        "evidence": ["https://doi.org/10.1089/cmb.1998.5.377", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/chor2001.1-quartet-subset-algorithms/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/chor2001.1-quartet-subset-algorithms/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -8238,41 +8252,47 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 9 (Conclusion), pp. 254–255",
-   "answer": "Verified full-source literature answer: Wu, You and Lin (2006), Theorem 2.4, gives polynomial exact reconstruction for any fixed linear error bound on complete unweighted MQI. Running that algorithm above a fixed parameter-dependent taxon cutoff and returning a fixed YES/NO instance gives a polynomial kernel; this corollary is an explicit inference from the published theorem. Our unpublished certified pendant-group quotient, arbitrary retained-member cap and universal sharpness extension is Claimed and verified in all ten original Lean targets.",
+   "answer": "Yes for complete unweighted MQI. Wu, You and Lin give a polynomial-time exact search when the optimum is at most $cn$ for any fixed $c>0$. Using $c=1$, if $n>k$ a verified tree score decides the input and can be encoded by a fixed YES or NO instance. Otherwise the original input has at most $k$ taxa and $O(k^4)$ quartet entries. A separate draft recognizes certified pendant groups and safely deletes members above a sharp threshold. Lin’s preprint uses a zero-error anchor in the polynomial preprocessing branch of a subexponential exact algorithm.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "For the error budget $k$, use $c=1$ whenever $n>k$. Check the score of any returned tree against $k$ and encode the resulting decision by a fixed YES or NO input. If $n\\le k$, retaining the complete profile leaves $O(k^4)$ quartet entries.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A polynomial time algorithm for the minimum quartet inconsistency problem with O(n) quartet errors",
        "url": "https://doi.org/10.1016/j.ipl.2006.05.013",
        "authors": "Wu, You, Lin",
        "year": "2006",
-       "shows": "Lemmas 2.2 and 2.3 give a polynomial-time exact solution whenever $n > 4k$, so the remaining instances have at most $4k$ taxa, a polynomial-size reduction that is not stated as a kernel."
-      },
-      {
-       "title": "A logarithm-free subexponential algorithm for minimum quartet inconsistency",
-       "url": "https://arxiv.org/abs/2611.01569",
-       "authors": "Lin",
-       "year": "2026",
-       "shows": "Handles the case $n > 4k$ in polynomial time by this anchoring argument and assumes $n \\le 4k$ afterwards (preprint)."
+       "shows": "For any fixed $c>0$, an $O(n^5+2^{4c}n^{12c+2})$ search returns an exact optimum for complete unweighted MQI whenever the optimum is at most $cn$."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For the error budget $k$, use $c=1$ whenever $n>k$. Check the score of any returned tree against $k$ and encode the resulting decision by a fixed YES or NO input. If $n\\le k$, retaining the complete profile leaves $O(k^4)$ quartet entries.",
+        "evidence": ["https://doi.org/10.1007/3-540-48194-x_23", "https://doi.org/10.1016/j.ipl.2006.05.013"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "extension",
-     "scope": "Scope not yet recorded.",
+     "scope": "The pendant rule simplifies the input without first solving it. Published low-error reconstruction already implies existence of a polynomial kernel.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "A sharp pendant-group reduction for minimum quartet inconsistency",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2001.5-pendant-kernel",
-       "shows": "Verified complete unpublished extension: concrete certified pendant-group recognition, exact product-weighted quotient, arbitrary-member k+1 truncation and sharpness for every positive k and every deletion. All 10 original targets, 741 whole-library declarations, original model/header fidelity, full build and both NanoDa/Lean kernels pass; independent root replay batch 3659. Historical kernel existence is Literature; kernel_correct retains its original explicit oracle hypothesis. Published runtime, recognition reconstruction and optimizer extraction are documented paper-level boundaries.",
+       "shows": "Certified pendant groups can be collapsed to a weighted quotient preserving the optimum. In the complete unit-cost decision problem at budget $k$, keeping any $\\min(m,k+1)$ members of each certified group of size $m$ preserves feasibility. The draft gives polynomial-time recognition and proves the cap is sharp.",
        "draft": true
       }
      ],
@@ -8306,7 +8326,49 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The pendant rule simplifies the input without first solving it. Published low-error reconstruction already implies existence of a polynomial kernel.",
+        "evidence": ["https://doi.org/10.1007/3-540-48194-x_23", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2001.5-pendant-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2001.5-pendant-kernel/checks/independent_verify.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The anchor rule is a fast polynomial preprocessing branch. Its small unresolved domain supports a subexponential algorithm after preprocessing.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A logarithm-free subexponential algorithm for minimum quartet inconsistency",
+       "url": "https://arxiv.org/abs/2611.01569",
+       "authors": "Lin",
+       "year": "2026",
+       "shows": "For complete unweighted MQI, if $n>4k$ and a feasible tree exists, some taxon belongs to no erroneous quartet. In that range the algorithm tries each taxon as an anchor, reconstructs consistent rooted triplets, and tests the tree against the full input. The full algorithm takes $2^{O(k^{1/4})}+n^{O(1)}$ time and space."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The anchor rule is a fast polynomial preprocessing branch. Its small unresolved domain supports a subexponential algorithm after preprocessing.",
+        "evidence": ["https://doi.org/10.1007/3-540-48194-x_23", "https://arxiv.org/abs/2611.01569"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -8315,41 +8377,78 @@
    "text": "Further reduce the size of the search tree of the MQI algorithm, both in its theoretical worst-case bound and in experiments.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "solved",
+   "state": "partial",
    "at": "Section 9 (Conclusion), p. 255",
-   "answer": "Chang-Lin-Rossmanith (2010), Section 3 and Theorem 6, improve the theoretical MQI search bound; Wu-You-Lin (2005), pp. 70-75, refine the original conflict search and report comparative experiments. Full primary sources and all 228 branching inequalities verified. The exact insertion-bound, tie-count and separation extension remains Claimed. https://doi.org/10.1007/s00224-009-9165-y https://doi.org/10.1007/11557067_6",
+   "answer": "Chang, Lin and Rossmanith improved the worst-case conflict search bound to $O(3.0446^k n+n^4)$ and give an algorithm with exponential dependence $(1+\\epsilon)^k$ for any fixed $\\epsilon>0$. Wu, You and Lin retained the original $O(4^k n+n^4)$ bound with lookahead and reported practical improvements on tested profiles. An unpublished insertion-search draft gives a monotone lower bound and an explicit family where it reduces the explored tree.",
    "by": [
     {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "relation": "partial_answer",
+     "scope": "The controlled experiments address practical search behavior. The illustrated speedups are specific to the tested settings.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Lookahead Branch-and-Bound Algorithm for the Maximum Quartet Consistency Problem",
+       "url": "https://doi.org/10.1007/11557067_6",
+       "authors": "Wu, You, Lin",
+       "year": "2005",
+       "shows": "The conflict-based branch-and-bound algorithm tests prospective child states and prunes by a conflict lower bound. Its worst-case bound remains $O(4^k n+n^4)$. The paper compares running time with the original conflict algorithm and other methods on synthetic and real profiles."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The controlled experiments address practical search behavior. The illustrated speedups are specific to the tested settings.",
+        "evidence": ["https://doi.org/10.1007/3-540-48194-x_23", "https://doi.org/10.1007/11557067_6"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This addresses the theoretical search-tree reduction in Gramm and Niedermeier’s question.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "New Fixed-Parameter Algorithms for the Minimum Quartet Inconsistency Problem",
        "url": "https://doi.org/10.1007/s00224-009-9165-y",
        "authors": "Chang, Lin, Rossmanith",
-       "year": "2010"
-      },
-      {
-       "title": "A Lookahead Branch-and-Bound Algorithm for the Maximum Quartet Consistency Problem",
-       "url": "https://doi.org/10.1007/11557067_6",
-       "authors": "Wu, You, Lin",
-       "year": "2005"
+       "year": "2010",
+       "shows": "Quintet branching gives an $O(3.0446^k n+n^4)$ algorithm for complete unweighted MQI. A larger local construction gives $(1+\\epsilon)^k$ worst-case exponential dependence for any fixed $\\epsilon>0$, with a polynomial factor depending on $\\epsilon$."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This addresses the theoretical search-tree reduction in Gramm and Niedermeier’s question.",
+        "evidence": ["https://doi.org/10.1007/3-540-48194-x_23", "https://doi.org/10.1007/s00224-009-9165-y"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "extension",
-     "scope": "Scope not yet recorded.",
+     "scope": "The bound and separation apply to an insertion search, adding a distinct pruning result alongside the published conflict-search improvements.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Exact pruning from independent quartet placements",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2001.6-backbone-search",
-       "shows": "Exact restricted quartet costs and tied completion counts for branch-and-bound over labeled tree extensions.",
+       "shows": "In leaf-insertion search, optimizing quartet costs involving at most one unplaced leaf gives a monotone lower bound. The paper counts tied completions exactly. It constructs complete profiles on which the new test rejects at all three four-leaf starting trees, while prefix-only pruning visits superpolynomially many nodes.",
        "draft": true
       }
      ],
@@ -8383,7 +8482,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The bound and separation apply to an insertion search, adding a distinct pruning result alongside the published conflict-search improvements.",
+        "evidence": ["https://doi.org/10.1007/3-540-48194-x_23", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2001.6-backbone-search/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2001.6-backbone-search/checks/independent_verify.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -8396,17 +8508,18 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 26, “Interesting problems”, item 1, p. 21",
+   "answer": "A draft finds an exact tree for every unit-vote list of at most $cn$ quartets in $O^*((3(2/3)^{1/(1+8c)})^n)$ time for fixed $c$. For unrestricted density it gives a bound in terms of an independent set in a graph of disagreements between crossing resolutions, and removes the multiplier $m$ from the $3^n$ arithmetic bound. The general smaller-base question remains open in this work.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The draft strictly decreases the base for linearly sparse unit-vote lists. Its general bound can still have base three.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Exact quartet optimization on sparse vote lists",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chor2001.1-quartet-subset-algorithms",
-       "shows": "Exact sub-three exponential base for every unit vote list of size $O(n)$, with a conflict-graph bound for general integer lists. Lean checks the score identities, Bellman optimality hypotheses, independent-set bound and finite split obstruction. The algorithm cost analysis is in the paper. A smaller worst-case base for dense inputs remains open.",
+       "shows": "For at most $cn$ unit votes on $n$ taxa and fixed $c$, the exact maximization time is $O^*((3(2/3)^{1/(1+8c)})^n)$. With integer weights of total absolute mass $W$, an independent set of size $t$ in the graph of crossing-score differences gives an $O^*(3^{n-t}2^t\\operatorname{poly}(1+W))$ bit-operation bound. Unrestricted density admits an $O(m+3^n)$ arithmetic-operation bound.",
        "draft": true
       }
      ],
@@ -8440,7 +8553,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The draft strictly decreases the base for linearly sparse unit-vote lists. Its general bound can still have base three.",
+        "evidence": ["https://ris.utwente.nl/ws/portalfiles/portal/22118491/Pages_from_01311.pdf#page=2", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/chor2001.1-quartet-subset-algorithms/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/chor2001.1-quartet-subset-algorithms/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -8881,32 +9007,67 @@
    "text": "Find a reduction to a problem kernel (a kernelization) for Minimum Quartet Inconsistency.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "solved",
    "at": "Section 8 (Conclusion), p. 739",
-   "answer": "Instances with fewer than $(n-3)/2$ errors are solved in polynomial time by the quartet cleaning of Berry et al., which the source cites, and instances with more than $4k$ taxa by the anchoring argument of Wu, You and Lin (2006). By the standard argument this gives a polynomial kernel: an instance with more than $2k+3$ taxa is solved outright, and the rest have at most $2k+3$ taxa and $O(k^4)$ quartets. No paper states this as a kernel or gives reduction rules that shrink the instances the search tree has to handle.",
+   "answer": "Yes for complete unweighted MQI. Wu, You and Lin give a polynomial-time exact search when the optimum is at most $cn$ for any fixed $c>0$. Using $c=1$, if $n>k$ a verified tree score decides the input and can be encoded by a fixed YES or NO instance. Otherwise the original input has at most $k$ taxa and $O(k^4)$ quartet entries. Lin’s preprint uses the zero-error anchor case $n>4k$ as preprocessing for its $2^{O(k^{1/4})}+n^{O(1)}$ exact algorithm.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "relation": "resolution",
+     "scope": "For the error budget $k$, use $c=1$ whenever $n>k$. Check the score of any returned tree against $k$ and encode the resulting decision by a fixed YES or NO input. If $n\\le k$, retaining the complete profile leaves $O(k^4)$ quartet entries.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A polynomial time algorithm for the minimum quartet inconsistency problem with O(n) quartet errors",
        "url": "https://doi.org/10.1016/j.ipl.2006.05.013",
        "authors": "Wu, You, Lin",
        "year": "2006",
-       "shows": "Lemmas 2.2 and 2.3 give a polynomial-time exact solution whenever $n > 4k$, so the remaining instances have at most $4k$ taxa, a polynomial-size reduction that is not stated as a kernel."
-      },
+       "shows": "For any fixed $c>0$, an $O(n^5+2^{4c}n^{12c+2})$ search returns an exact optimum for complete unweighted MQI whenever the optimum is at most $cn$."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For the error budget $k$, use $c=1$ whenever $n>k$. Check the score of any returned tree against $k$ and encode the resulting decision by a fixed YES or NO input. If $n\\le k$, retaining the complete profile leaves $O(k^4)$ quartet entries.",
+        "evidence": ["https://doi.org/10.1016/s0022-0000(03)00077-1", "https://doi.org/10.1016/j.ipl.2006.05.013"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The anchor rule is a fast polynomial preprocessing branch. Its small unresolved domain supports a subexponential algorithm after preprocessing.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "A logarithm-free subexponential algorithm for minimum quartet inconsistency",
        "url": "https://arxiv.org/abs/2611.01569",
        "authors": "Lin",
        "year": "2026",
-       "shows": "Handles the case $n > 4k$ in polynomial time by this anchoring argument and assumes $n \\le 4k$ afterwards (preprint)."
+       "shows": "For complete unweighted MQI, if $n>4k$ and a feasible tree exists, some taxon belongs to no erroneous quartet. In that range the algorithm tries each taxon as an anchor, reconstructs consistent rooted triplets, and tests the tree against the full input. The full algorithm takes $2^{O(k^{1/4})}+n^{O(1)}$ time and space."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The anchor rule is a fast polynomial preprocessing branch. Its small unresolved domain supports a subexponential algorithm after preprocessing.",
+        "evidence": ["https://doi.org/10.1016/s0022-0000(03)00077-1", "https://arxiv.org/abs/2611.01569"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -9042,25 +9203,38 @@
    "text": "Parameterizing above the guaranteed value: is it fixed-parameter tractable to find a tree that violates at most $(n - 3)/2 + k$ quartet topologies, $k \\ge 0$?",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "solved",
    "at": "Section 8 (Conclusion), p. 739",
-   "answer": "Wu, You and Lin solve complete MQI exactly in $O(n^5 + 2^{4c} n^{12c+2})$ time whenever at most $cn$ quartets disagree. With $c = 3/2$ this decides $(n-3)/2+k$ disagreements in polynomial time when $k \\le n$, and when $k > n$ the instance has fewer than $k$ taxa and brute force over all trees takes time bounded by a function of $k$, so the problem is fixed-parameter tractable in $k$. No paper found states this deduction.",
+   "answer": "Yes for complete input. For $k\\le n$ the target $(n-3)/2+k$ is below $2n$. Use Wu, You and Lin’s exact search with $c=2$ and check the returned result against the target. If $k>n$, exhaustive tree search has size bounded as a function of $k$. Thus the additive parameter is fixed-parameter tractable.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "relation": "resolution",
+     "scope": "The polynomial search for $k\\le n$ is complete for any witness meeting the target. Checking candidates rejects all other instances. The complementary case uses fewer than $k$ taxa, so its exhaustive cost depends on $k$.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A polynomial time algorithm for the minimum quartet inconsistency problem with O(n) quartet errors",
        "url": "https://doi.org/10.1016/j.ipl.2006.05.013",
        "authors": "Wu, You, Lin",
        "year": "2006",
-       "shows": "Polynomial-time exact algorithm for complete MQI with at most $cn$ quartet errors for any fixed $c$, extending the $(n-3)/2$ bound; with the trivial case $k > n$ this gives fixed-parameter tractability above $(n-3)/2$."
+       "shows": "For any fixed $c>0$, an $O(n^5+2^{4c}n^{12c+2})$ search returns an exact optimum for complete unweighted MQI whenever the optimum is at most $cn$."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The polynomial search for $k\\le n$ is complete for any witness meeting the target. Checking candidates rejects all other instances. The complementary case uses fewer than $k$ taxa, so its exhaustive cost depends on $k$.",
+        "evidence": ["https://doi.org/10.1016/s0022-0000(03)00077-1", "https://doi.org/10.1016/j.ipl.2006.05.013"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -9954,124 +10128,18 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Section 7.5, Question 3, p. 135",
-   "answer": "Cycle-aware search gives an FPT algorithm in the breakpoint radius for signed fixed-end and unsigned linear genomes. A separate verified variant uses exact minimum-distance completion and cut compression.",
+   "answer": "Yes. Drafts give exact $d^{O(d)}$ times polynomial algorithms for signed single-chromosome Breakpoint Center with fixed endpoints and radius $d$, with the input count unrestricted. The approaches include cycle-aware search and minimum-reference-distance completion. A separate signed proof uses order-preserving cut compression. Some of the algorithms also handle unsigned linear conventions.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The manuscript gives a constructive bounded search whose exponent depends only on the maximum breakpoint radius. Its signed fixed-end case is the one in the thesis.",
      "publication": "draft",
-     "check": "unchecked",
-     "works": [
-      {
-       "title": "Breakpoint Center is FPT in the radius",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt-pr-518",
-       "shows": "Finite-set branching correctness and rank-preserving compression underlying the claimed radius-FPT algorithm for Breakpoint Center. The concrete genome routing correspondence and unsigned gap compression are not yet formalized.",
-       "draft": true
-      }
-     ],
-     "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "The-Anh Vu-Le",
-       "role": "directed by",
-       "type": "human"
-      }
-     ],
-     "lean": [
-      {
-       "name": "BreakpointCenter",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt-pr-518/lean",
-       "credits": [
-        {
-         "name": "OpenAI ChatGPT",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "The-Anh Vu-Le",
-         "role": "directed by",
-         "type": "human"
-        }
-       ]
-      }
-     ],
-     "stages": {}
-    },
-    {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
-     "publication": "draft",
-     "check": "unchecked",
-     "works": [
-      {
-       "title": "Breakpoint Center is fixed-parameter tractable in the radius",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt",
-       "shows": "Finite-set branching and ordered cut compression for signed gene orderings.",
-       "draft": true
-      }
-     ],
-     "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "The-Anh Vu-Le",
-       "role": "directed by",
-       "type": "human"
-      }
-     ],
-     "lean": [
-      {
-       "name": "BreakpointCenter",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/alternatives/ordered-cut-compression/lean",
-       "credits": [
-        {
-         "name": "OpenAI ChatGPT",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "The-Anh Vu-Le",
-         "role": "directed by",
-         "type": "human"
-        }
-       ]
-      },
-      {
-       "name": "BreakpointCenter",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/lean",
-       "credits": [
-        {
-         "name": "OpenAI ChatGPT",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "The-Anh Vu-Le",
-         "role": "directed by",
-         "type": "human"
-        }
-       ]
-      }
-     ],
-     "stages": {}
-    },
-    {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
-     "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Breakpoint Center is fixed-parameter tractable",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt",
-       "shows": "Finite-set lemmas of an exact radius-parameterized breakpoint center algorithm.",
+       "shows": "An exact search on forced reference-relative adjacency changes solves signed fixed-end Breakpoint Center for arbitrary input count in $O(\\max(3,4d)^{2d}\\operatorname{poly}(n,k))$ time for $d\\ge1$. The graph construction also covers the unsigned and circular conventions specified in the paper.",
        "draft": true
       }
      ],
@@ -10105,7 +10173,194 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The manuscript gives a constructive bounded search whose exponent depends only on the maximum breakpoint radius. Its signed fixed-end case is the one in the thesis.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/docs/paper.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "alternative_proof",
+     "scope": "This standalone paper proves the signed radius result with terminal completion after branching. It shares the cut-relocation lemma with the minimum-distance-completion variant, which instead calls its oracle at every search node.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Signed Breakpoint Center by ordered cut compression",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/alternatives/ordered-cut-compression",
+       "shows": "Guess the signed center’s breakpoint distance from one input. Search for tagged reference-relative changes to meet the resulting monotone constraints, then complete the search state using an order-preserving compression of available cut positions. The exact signed fixed-end algorithm takes $2^{O(d\\log(d+2))}\\operatorname{poly}(n,k)$ time.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "OpenAI ChatGPT",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "BreakpointCenter",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/alternatives/ordered-cut-compression/lean",
+       "credits": [
+        {
+         "name": "OpenAI ChatGPT",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ]
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This standalone paper proves the signed radius result with terminal completion after branching. It shares the cut-relocation lemma with the minimum-distance-completion variant, which instead calls its oracle at every search node.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/alternatives/ordered-cut-compression/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/alternatives/ordered-cut-compression/checks/verify.js"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "alternative_proof",
+     "scope": "The algorithm queries an exact minimum-distance completion at every search node. This supplies another proof for the signed radius question without bounding the number of genomes.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Breakpoint Center is FPT in the radius",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt-pr-518",
+       "shows": "A minimum-reference-distance completion oracle and radius-bounded branching give a deterministic exact $(d+2)^{O(d)}\\operatorname{poly}(n,k)$ algorithm for signed fixed-end and unsigned linear Breakpoint Center, with unordered adjacency in the unsigned case.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "OpenAI ChatGPT",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "BreakpointCenter",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt-pr-518/lean",
+       "credits": [
+        {
+         "name": "OpenAI ChatGPT",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ]
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The algorithm queries an exact minimum-distance completion at every search node. This supplies another proof for the signed radius question without bounding the number of genomes.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt-pr-518/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt-pr-518/checks/verify.js", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt-pr-518/checks/unsigned.js"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "alternative_proof",
+     "scope": "The provisional-completion and cycle-cut argument gives another constructive radius-only proof for Gramm’s signed model, with explicit unsigned linear cases.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Breakpoint Center is fixed-parameter tractable in the radius",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt",
+       "shows": "The cycle-aware branch rule for Breakpoint Center cuts cycles in a provisional completion and retains safe branches fixing a further adjacency change. It gives an exact $d^{O(d)}\\operatorname{poly}(n,k)$ algorithm for signed fixed-end and unsigned linear inputs, for positive radius $d$.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "OpenAI ChatGPT",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "BreakpointCenter",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/lean",
+       "credits": [
+        {
+         "name": "OpenAI ChatGPT",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ]
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The provisional-completion and cycle-cut argument gives another constructive radius-only proof for Gramm’s signed model, with explicit unsigned linear cases.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/docs/paper.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/checks/check_signed.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/23aec686bea3072f771200e81296cb2bbd7e64e2/answers/packages/gramm2003-consensus.19-breakpoint-center-fpt/variants/gramm2003-consensus.19-breakpoint-center-fpt/checks/check_unsigned.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
