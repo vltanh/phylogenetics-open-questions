@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Whole-sequence rejection by Clustal X segment scores"
+  description: >-
+    The strongest two-pass marked component is exactly the maximum gap-delimited
+    drawdown. An absorbing finite-state score model then gives an exact tail and
+    calibrated row threshold. Conditional row risk budgets combine across a database.
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["vltanh"]
+
+classification:
+  arxiv: ["q-bio.QM", "stat.ME"]
+  msc2020: ["92D20", "60J20", "62P10"]
+
+sources:
+  - title: "Whole-sequence rejection by Clustal X segment scores"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf in the answer package"
+    relationship: other
+    note: "Theorems 1–2 and Section 4 give the manuscript proofs."
+  - title: "The CLUSTAL_X windows interface: flexible strategies for multiple sequence alignment aided by quality analysis tools"
+    authors: ["Julie D. Thompson", "Toby J. Gibson", "Frédéric Plewniak", "François Jeanmougin", "Desmond G. Higgins"]
+    id: "doi:10.1093/nar/25.24.4876"
+    type: article
+    location: "Nucleic Acids Research 25(24), pp. 4878–4882"
+    relationship: background
+    note: "Defines low-scoring segments and proposes rejecting entire rows below a cutoff."
+  - title: "An approach to the probability distribution of cusum run length"
+    authors: ["D. Brook", "D. A. Evans"]
+    id: "doi:10.1093/biomet/59.3.539"
+    type: article
+    location: "Biometrika 59(3), pp. 539–549"
+    relationship: background
+    note: "Gives the absorbing-chain calculation for cumulative-sum run-length laws."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Six draft statements give exact strongest components and their shortest witnesses,
+    the finite-model tail and minimal calibrated threshold, finite context averaging,
+    and the database event bound. Their proofs are unfinished and uncompiled.
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex audited the primary sources, derived and proved the component reduction, wrote the rational reference checks and drafted Lean specs."
+      prompting_notes: "vltanh directed the catalogue research and deferred Lean compilation."
+
+fidelity:
+  divergences: >-
+    Profile scores and transition masses are rational. Lean uses an extensional
+    finite-state recurrence and minimum-threshold specification. Array/sparse
+    accumulation costs and binary search are described in the paper and Python.
+    The conditional-to-marginal step is stated for finite contexts, then the
+    database bound is stated for arbitrary probability measures.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "A separate Codex agent reviewed the component proof, absorbing law and union bound. Formal statement headers were checked at source level."
+
+alignment:
+  namespace: "SequenceRejectionChallenge"
+  statements:
+    - source: "Theorem 1, identity of the largest original marked loss and streaming severity"
+      lean: "SequenceRejectionChallenge.strongest_component_eq_stream"
+      module: "SequenceRejection.Solution"
+      status: stated
+    - source: "Theorem 1, shortest maximizer is a marked component"
+      lean: "SequenceRejectionChallenge.shortest_max_loss_is_component"
+      module: "SequenceRejection.Solution"
+      status: stated
+    - source: "Theorem 2, exact finite-model tail"
+      lean: "SequenceRejectionChallenge.absorption_tail_exact"
+      module: "SequenceRejection.Solution"
+      status: stated
+    - source: "Theorem 2, minimal calibrated threshold"
+      lean: "SequenceRejectionChallenge.smallest_calibrated_cutoff"
+      module: "SequenceRejection.Solution"
+      status: stated
+    - source: "Section 4, marginal row bound for a finite context law"
+      lean: "SequenceRejectionChallenge.finite_context_mixture_bound"
+      module: "SequenceRejection.Solution"
+      status: stated
+    - source: "Section 4, probability of any acceptable row exclusion"
+      lean: "SequenceRejectionChallenge.database_false_exclusion"
+      module: "SequenceRejection.Solution"
+      status: stated
+
+acknowledgements: "Thompson et al. proposed the application. Brook and Evans supply the absorbing-chain precedent. vltanh directed the project and Codex wrote the paper, checks and formal draft."
