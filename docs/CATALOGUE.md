@@ -1,5 +1,7 @@
 # Catalogue
 
+The [theoretical research checkpoint](research/README.md) indexes all 4,527 theoretical question IDs and links the individual research submissions.
+
 ## Records
 
 The catalogue is a set of JSON records, one to a file, each named `<collection>/<id>.json`. The [schemas](../schemas/) give their fields.
