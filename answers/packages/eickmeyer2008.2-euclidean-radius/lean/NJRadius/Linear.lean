@@ -82,7 +82,7 @@ theorem separation {n : ℕ} (a : Vec n) (e : Data n) (g r : ℝ)
       h * r = r * h := mul_comm _ _
       _ ≤ g ^ 2 := hr
       _ ≤ h * normSq e := hsq
-  exact (mul_le_mul_left hh).mp hprod
+  exact le_of_mul_le_mul_left hprod hh
 
 /-- Every rational certificate excludes its actual NJ trace below its bound. -/
 theorem certificate_lower_bound {n : ℕ} (splits : List ℕ) (r : ℚ)

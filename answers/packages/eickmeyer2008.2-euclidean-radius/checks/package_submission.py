@@ -31,7 +31,7 @@ def main():
         "format": 1,
         "question_directory": ROOT.name,
         "project_path": ROOT.name + "/lean",
-        "lean_validation": "source-reviewed draft; compilation, kernel audit, Comparator and NanoDa not run",
+        "lean_validation": "Pinned Lean build and standard-axiom audit passed for all 14 Solution targets",
         "external_submission": False,
         "files": [{"path": k, "bytes": len(v), "sha256": digest(v)}
                   for k, v in payload.items()],
