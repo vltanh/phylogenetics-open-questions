@@ -57,29 +57,23 @@ theorem law_injective {S : Type*} [DecidableEq S] (π : S → ℝ)
   have ha : m.A = n.A := by
     apply mul_right_cancel₀ (mul_ne_zero hi.ne' hk.ne')
     have h' := eval i i k
-    simp only [law, if_pos rfl, if_neg hik,
-      if_neg (show ¬(i = i ∧ i = k) from fun h => hik h.2), mul_zero,
-      add_zero, he] at h'
-    linarith
+    simp [law, hik, he, hi.ne', hj.ne', hk.ne'] at h'
+    rw [h']
   have hb : m.B = n.B := by
     apply mul_right_cancel₀ (mul_ne_zero hi.ne' hj.ne')
     have h' := eval i j i
-    simp only [law, if_neg hij, if_pos rfl, if_neg (Ne.symm hij),
-      if_neg (show ¬(i = j ∧ j = i) from fun h => hij h.1), mul_zero,
-      zero_add, add_zero, he] at h'
-    linarith
+    simp [law, hij, Ne.symm hij, he, hi.ne', hj.ne', hk.ne'] at h'
+    rw [h']
   have hc : m.C = n.C := by
     apply mul_right_cancel₀ (mul_ne_zero hi.ne' hj.ne')
     have h' := eval i j j
-    simp only [law, if_neg hij, if_pos rfl,
-      if_neg (show ¬(i = j ∧ j = j) from fun h => hij h.1), mul_zero,
-      zero_add, add_zero, he] at h'
-    linarith
+    simp [law, hij, he, hi.ne', hj.ne', hk.ne'] at h'
+    rw [h']
   have hd : m.D = n.D := by
     apply mul_right_cancel₀ hi.ne'
     have h' := eval i i i
-    simp only [law, if_pos rfl, and_self, ha, hb, hc, he] at h'
-    linarith
+    simp [law, ha, hb, hc, he, hi.ne', hj.ne', hk.ne'] at h'
+    rw [h']
   exact Mass.ext ha hb hc hd he
 
 theorem law_injective_unequal {S : Type*} [DecidableEq S] (π : S → ℝ)
@@ -92,40 +86,32 @@ theorem law_injective_unequal {S : Type*} [DecidableEq S] (π : S → ℝ)
   have e1 : m.C + m.E*π j = n.C + n.E*π j := by
     apply mul_right_cancel₀ hprod
     have h' := eval i j j
-    simp only [law, if_neg hij, if_pos rfl,
-      if_neg (show ¬(i = j ∧ j = j) from fun h => hij h.1), mul_zero,
-      zero_add, add_zero] at h'
-    nlinarith [h']
+    simp [law, hij] at h'
+    nlinarith only [h']
   have e2 : m.C + m.E*π i = n.C + n.E*π i := by
     apply mul_right_cancel₀ hprod
     have h' := eval j i i
-    simp only [law, if_neg (Ne.symm hij), if_pos rfl,
-      if_neg (show ¬(j = i ∧ i = i) from fun h => hij h.1.symm), mul_zero,
-      zero_add, add_zero] at h'
-    nlinarith [h']
+    simp [law, Ne.symm hij] at h'
+    nlinarith only [h']
   have he : m.E = n.E := by
     apply mul_right_cancel₀ (sub_ne_zero.mpr hne)
     nlinarith [e1,e2]
   have ha : m.A = n.A := by
     apply mul_right_cancel₀ hprod
     have h' := eval i i j
-    simp only [law, if_pos rfl, if_neg hij,
-      if_neg (show ¬(i = i ∧ i = j) from fun h => hij h.2), mul_zero,
-      add_zero, he] at h'
-    linarith
+    simp [law, hij, he, hi.ne', hj.ne'] at h'
+    rw [h']
   have hb : m.B = n.B := by
     apply mul_right_cancel₀ hprod
     have h' := eval i j i
-    simp only [law, if_neg hij, if_pos rfl, if_neg (Ne.symm hij),
-      if_neg (show ¬(i = j ∧ j = i) from fun h => hij h.1), mul_zero,
-      zero_add, add_zero, he] at h'
-    linarith
+    simp [law, hij, Ne.symm hij, he, hi.ne', hj.ne'] at h'
+    rw [h']
   have hc : m.C = n.C := by rw [he] at e1; linarith
   have hd : m.D = n.D := by
     apply mul_right_cancel₀ hi.ne'
     have h' := eval i i i
-    simp only [law, if_pos rfl, and_self, ha, hb, hc, he] at h'
-    linarith
+    simp [law, ha, hb, hc, he, hi.ne', hj.ne'] at h'
+    rw [h']
   exact Mass.ext ha hb hc hd he
 
 theorem attach_mixture {S Ω : Type*} [Fintype S]

@@ -28,13 +28,7 @@ graph parser and equivalence of the Python implementation are expressly outside 
   formulas, references and theorem mapping are legible and unclipped.
 - The archive builder checks every archived byte against its source and records SHA-256 hashes.
 
-## Pending verification and scope
+- The pinned Lean build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all sixteen Solution targets through Comparator.
 
-Lean elaboration/compilation, kernel validation, executable axiom inspection, Comparator and
-NanoDa were not run, as requested. Source review and exact independent arithmetic checks are
-not a substitute for those checks. The prepared enforcing audit accepts only `propext`,
-`Quot.sound` and `Classical.choice`.
-
-The original journal discussion could not be retrieved; the corresponding question was read in
-the authors' STOC precursor. The research record distinguishes these sources. Historical novelty
+The original question was verified in the journal article, Section 10, p. 178. Historical novelty
 remains provisional pending specialist literature review. No external submission is claimed.

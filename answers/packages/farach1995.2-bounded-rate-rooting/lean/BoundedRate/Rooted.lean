@@ -68,7 +68,7 @@ theorem feasible_age_iff (R : ℝ) (hR : 1 ≤ R) (t : Tree)
       subst h
       simp
     · rintro ⟨hl, hu⟩
-      have h0 : 0 ≤ h := nonneg_of_mul_nonneg_left hl hRp
+      have h0 : 0 ≤ h := nonneg_of_mul_nonneg_right hl hRp
       linarith
   | stem l t ih =>
     obtain ⟨hl, ht⟩ := ht
@@ -179,5 +179,25 @@ theorem descendant_rate_obstruction (q R : ℝ) (hq : 1 ≤ q)
   have hbad := hc.2.1
   simpa only [maxDepth, minDepth, add_zero, max_eq_right hq,
     min_eq_left hq, mul_one] using hbad
+
+/-- Adding a matching pendant at the root keeps the obstruction on a positive tree
+whose degree-one vertices are exactly the labelled tips. -/
+theorem degree_two_root_obstruction (q : ℝ) (hq : 2 < q) :
+    let old := Tree.stem (q * q) (Tree.fork (Tree.stem 1 (.leaf 0)) (Tree.stem q (.leaf 1)))
+    let t := Tree.fork old (Tree.stem (q * q + 1) (.leaf 2))
+    Positive t ∧ maxDepth t ≤ 2 * minDepth t ∧ ∀ R, Clock R t → q ≤ R := by
+  dsimp only
+  have hq1 : 1 ≤ q := by linarith
+  have hq0 : 0 < q := by linarith
+  have hqSquare : 0 < q * q := mul_pos hq0 hq0
+  have hnear : 0 < q * q + 1 := by positivity
+  have horder : q * q + 1 ≤ q * q + q := by linarith
+  refine ⟨?_, ?_, ?_⟩
+  · simp [Positive, minDepth, min_eq_left hq1, hqSquare, hq0, hnear]
+  · simp only [maxDepth, minDepth, add_zero, max_eq_right hq1, min_eq_left hq1,
+      min_self, max_eq_left horder]
+    nlinarith
+  · intro R hR
+    exact descendant_rate_obstruction q R hq1 hR.2.1
 
 end BoundedRate

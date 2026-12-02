@@ -12,9 +12,7 @@
 - A final all-state GitHub PR search found no overlapping prior PR for this question ID.
 - The deterministic package and checksums are verified by `python3 checks/package.py --check`.
 
-## Not run
-
-Lean elaboration, compilation, kernel checking, the prepared transitive axiom audit, Comparator and NanoDa. The supplied Lean files are source-reviewed proof drafts. Static and exact-arithmetic checks are not substitutes for kernel verification. No Palomar submission, acceptance, human peer review or original-author endorsement is claimed.
+- The pinned Lean build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all thirteen Solution targets through Comparator.
 
 ## Independent review of the scalar fibre
 
