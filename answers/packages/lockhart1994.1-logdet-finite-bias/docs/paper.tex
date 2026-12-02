@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\title{Finite-sample bias limits and corrections for LogDet distances}
+\author{Formal Phylogenetics research project}
+\date{Research draft for \texttt{lockhart1994.1}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Lockhart et al. proposed extending LogDet to rates across sites and
+separate transition and transversion weights, and sought an unbiased
+estimator for short alignments. For every fixed maximum alignment
+length, exact unbiased estimation fails even for a stationary
+Jukes--Cantor model. On a compact interval of positive retentions, we
+give matching rates for the smallest possible uniform bias, with an
+explicit count estimator attaining the upper rate. For edge-specific
+Kimura rates and a known common gamma distribution of site rates, an
+additive spectral distance separates the two substitution classes.
+We express the Rzhetsky--Nei correction through subset products,
+give its exact bias for exponential site rates, and bound its
+truncation bias for all positive gamma shapes.
+\end{abstract}
+
+\section{Target and known corrections}
+For two aligned nucleotide sequences, Lockhart et al., equation~(1)
+\cite{lockhart}, define \(D(F)=-\log\det F\), where \(F\) is the
+\(4\times4\) matrix of site-pair probabilities. In the stationary uniform
+case, their correction removes the additive constant \(4\log4\) and
+allows scaling. We retain their raw scale and write
+\(D_0(F)=D(F)-4\log4\). Their discussion on p.~610 asks for variable
+rates across sites, different transition and transversion weighting,
+and an unbiased estimator that could help with short alignments.
+
+Tajima's algorithm \cite{tajima}, equations~(2)--(5), uses unbiased
+estimators of powers in a truncated series and is described in the
+abstract as \emph{almost unbiased}. Rzhetsky and Nei \cite{rzhetsky},
+equations~(8)--(11), apply the same principle to the gamma Kimura
+distance using multinomial factorial moments. Gu and Li
+\cite{guli}, equations~(18)--(19), estimate and correct the leading bias
+for paralinear and LogDet distances. Waddell and Steel \cite{waddell},
+equations~(2)--(3) and Appendix~2, apply an inverse rate transform to
+the eigenvalues of a stationary reversible pair transition matrix.
+We use their population idea in a commuting model. The connection
+between uniform bias and polynomial approximation for binomial data
+is standard in functional estimation \cite{jiao}. The results here
+give the approximation rate for LogDet, its explicit finite count
+estimator, and bias bounds for the separately weighted gamma
+correction.
+
+\section{Exact unbiasedness and the best bias rate}
+Under stationary Jukes--Cantor, write \(s\in(0,1)\) for the
+nontrivial eigenvalue of the pair transition matrix and \(p=3(1-s)/4\)
+for the mismatch probability. Then \(4F\) has eigenvalues
+\(1,s,s,s\), so \(D_0(F)=-3\log s\). The four matching patterns are
+equiprobable, as are the twelve mismatch patterns. Conditional on
+the mismatch count \(K\), the full data law is independent of \(s\).
+An estimator can use additional randomness whose law is independent
+of the unknown parameter. Taking its conditional mean given \(K\)
+gives a statistic with the same expectation, with
+\[
+ \mathbb{E}_p\widehat D
+ =\sum_{k=0}^n \binom nk p^k(1-p)^{n-k} A_k .
+\]
+This is a polynomial of degree at most \(n\) in either \(p\) or \(s\).
+The same argument applies to adaptive sampling that stops by \(n\),
+by drawing the full \(n\)-site sample and ignoring the unread sites.
+Conversely, for any polynomial \(b(p)=\sum_{j=0}^{n}b_jp^j\), the
+statistic
+\begin{equation}\label{eq:implement}
+ A_K=\sum_{j=0}^{n}b_j\frac{\binom Kj}{\binom nj}
+\end{equation}
+has mean \(b(p)\), because \(\binom Kj\) counts all-mismatch subsets
+of size \(j\). We take \(\binom Kj=0\) for \(j>K\).
+
+\begin{proposition}\label{prop:unbiased}
+No integrable estimator using at most \(n\) independent sites has
+expectation \(D_0(F)\) on any interval of stationary Jukes--Cantor
+retentions with nonempty interior. The conclusion also holds for the
+gamma-corrected target \(3a(s^{-1/a}-1)\) with known \(a>0\), where
+\(s\) denotes the observed retention. Over the whole interval
+\(0<s<1\), both targets have infinite worst-case absolute bias for
+every such estimator.
+\end{proposition}
+\begin{proof}
+The derivative of order \(n+1\) of each target is nonzero throughout
+\(s>0\). A degree-\(n\) polynomial has bounded values on \([0,1]\),
+while either target diverges at zero. All \(16^n\) data vectors have
+positive probability at an interior \(s\). Integrability there
+ensures that the conditional means used in the polynomial are finite.
+\end{proof}
+
+For \(0<\delta<1\), measure bias uniformly on \(s\in[\delta,1]\).
+The upper endpoint can also be approached from below. Put
+\[
+ \rho=\frac{1-\sqrt{\delta}}{1+\sqrt{\delta}},\qquad
+ z(s)=\frac{2s-(1+\delta)}{1-\delta},\qquad
+ A=\frac{(1+\sqrt{\delta})^2}{4}.
+\]
+Write \(T_j(z)=\cos(j\arccos z)\) for the Chebyshev polynomial.
+
+\begin{theorem}\label{thm:rate}
+For homogeneous Jukes--Cantor, the infimum \(B_n(\delta)\) of the
+worst absolute bias on \([\delta,1]\) over all estimators using at most
+\(n\) sites satisfies
+\[
+ \frac{3\pi}{2}\frac{\rho^{n+1}}{n+1}
+ \ \le\ B_n(\delta)\ \le\
+ \frac{6}{1-\rho}\frac{\rho^{n+1}}{n+1}.
+\]
+This infimum is the degree-\(n\) best uniform approximation error for
+\(-3\log s\). An explicit estimator meeting the upper bound uses
+\eqref{eq:implement} with the first \(n\) terms of the Chebyshev series.
+\end{theorem}
+\begin{proof}
+The polynomial-mean characterization gives the approximation
+identity. Since \(s=A(1+2\rho z+\rho^2)\), factoring at \(z=\cos\theta\)
+and expanding \(\log(1+\rho e^{i\theta})\) gives
+\[
+ -3\log s=-3\log A+
+ 6\sum_{j=1}^{\infty}\frac{(-\rho)^j}{j}T_j(z).
+\]
+The series converges uniformly because \(\rho<1\). Summing the
+absolute tail after \(n\) bounds the truncation error by
+\(6\rho^{n+1}/((n+1)(1-\rho))\). Its first \(n\) terms form an
+explicit polynomial in \(p\) by \(s=1-4p/3\). For any polynomial of
+degree at most \(n\), the coefficient at \(T_{n+1}\) in its error
+has magnitude \(6\rho^{n+1}/(n+1)\). A bounded function of uniform
+norm \(M\) has that coefficient bounded by \(4M/\pi\), since
+\[
+ \left|\frac{2}{\pi}\int_0^\pi f(\cos\theta)\cos((n+1)\theta)
+ d\theta\right|\le \frac{4M}{\pi}.
+\]
+The lower bound follows.
+\end{proof}
+
+A count table for \eqref{eq:implement} requires \(O(n^2)\) arithmetic
+operations after polynomial coefficients are available. The theorem
+controls the mean bias. Its estimator can have large variance,
+especially as the degree increases or the retention approaches the
+lower endpoint.
+
+\section{Separate spectral weights with known site rates}
+Allow on each edge \(e\) its own rate \(\alpha_e\) for a transition
+and \(\beta_e\) for either transversion. Absorb the durations into
+these rates. Each site draws a common scalar \(R\geq0\) for the whole
+tree, independently across sites. The root is stationary uniform.
+Conditionally on \(R\), the edges follow the Kimura two-parameter
+model with rates scaled by \(R\). All these edge matrices share an
+eigenbasis, so distinct transition/transversion ratios along a path
+are allowed.
+
+In the order \(A,G,C,T\), the eigenvectors include
+\((1,1,-1,-1)\) for eigenvalue \(\exp(-4R\beta_e)\) and
+\((1,-1,0,0),(0,0,1,-1)\) for \(\exp(-2R(\alpha_e+\beta_e))\).
+Reversibility allows either direction along the path. Denote
+\[
+ U=4\sum_e\beta_e,\qquad V=2\sum_e(\alpha_e+\beta_e)
+\]
+over edges on the path. Write \(P\) for the probability of a
+transition and \(Q\) for either transversion combined. Stationarity
+and conditional multiplication of the edge eigenvalues give
+\begin{equation}\label{eq:retentions}
+ \lambda_U=1-2Q=L_R(U),\qquad
+ \lambda_V=1-2P-Q=L_R(V),
+\end{equation}
+where \(L_R(x)=\mathbb{E}e^{-Rx}\). If the law of \(R\) is known and
+gives positive mass to \(R>0\), \(L_R\) is strictly decreasing. Invert
+it separately in \eqref{eq:retentions}. For fixed coefficients
+\(w_U,w_V\), the resulting \(w_U U+w_V V\) is additive on paths.
+This recovers both accumulated transition and transversion
+intensities by linear combinations. With \(R=1\), \(w_U=1,w_V=2\)
+recovers \(D_0\) exactly. For a mean-one gamma law of shape \(a>0\),
+\[
+ h_a(\lambda):=L_R^{-1}(\lambda)
+       =a(\lambda^{-1/a}-1).
+\]
+This is the population correction. Estimating the inverse by plug-in
+can hit a nonpositive empirical retention even for a positive true
+retention.
+
+\begin{theorem}\label{thm:estimator}
+For \(n\) independent sites define \(Z_U\) to be twice the indicator
+of a transversion, and \(Z_V\) to be twice the indicator of a
+transition plus the indicator of a transversion. For either column
+\(Z\) and \(1\le j\le n\), set
+\[
+ H_j(Z)=\binom nj^{-1}\sum_{I\subseteq\{1,\ldots,n\},\ |I|=j}
+                         \prod_{i\in I} Z_i .
+\]
+For \(1\le m\le n\), set
+\[
+ \widehat D_m=\sum_{j=1}^{m} c_j
+            \bigl(w_U H_j(Z_U)+w_V H_j(Z_V)\bigr),\qquad
+ c_j=a\,\frac{(1/a)(1/a+1)\cdots(1/a+j-1)}{j!}.
+\]
+Its expectation is the first \(m\) terms of the power series for
+\(w_U h_a(\lambda_U)+w_V h_a(\lambda_V)\) in the deficits
+\(x=1-\lambda_U\), \(y=1-\lambda_V\). When \(a=1\), the exact
+target minus expectation is
+\[
+       w_U\frac{x^{m+1}}{1-x}
+      +w_V\frac{y^{m+1}}{1-y}.
+\]
+For a general shape and \(0\le x,y\le z_0<1\), put
+\(r=z_0\max\{1,(m+1+1/a)/(m+2)\}\). If \(r<1\), the
+absolute bias is at most
+\[
+ (|w_U|+|w_V|)\frac{c_{m+1} z_0^{m+1}}{1-r}.
+\]
+\end{theorem}
+\begin{proof}
+Independence across sites gives \(\mathbb{E}H_j(Z)=(\mathbb E Z)^j\).
+The two means are \(x=2Q\) and \(y=2P+Q\). The generalized binomial
+series for \(h_a(1-z)\) has coefficients \(c_j\). Successive terms in
+the tail are in ratio \(z(j+1/a)/(j+1)\) for \(j\ge m+1\), giving
+the displayed uniform bound. If \(a=1\) each coefficient is one.
+\end{proof}
+
+The subset-product sums are coefficients of
+\(\prod_i(1+Z_i t)\), evaluated through degree \(m\) in \(O(nm)\)
+operations. With counts \(N_T,N_W\) of transitions and transversions,
+the products reduce to \((1+2t)^{N_W}\) and
+\((1+2t)^{N_T}(1+t)^{N_W}\), respectively. The estimator uses both
+scores from each site. It always gives a finite result and avoids
+taking logarithms or powers of empirical eigenvalues at saturation.
+
+Writing \((k)_j=k(k-1)\cdots(k-j+1)\), the formulas are
+\[
+ H_j(Z_U)=2^j\frac{(N_W)_j}{(n)_j},\qquad
+ H_j(Z_V)=\sum_{\ell=0}^j\binom{j}{\ell}2^\ell
+                \frac{(N_T)_\ell (N_W)_{j-\ell}}{(n)_j}.
+\]
+With \(w_U=1/4,\ w_V=1/2\) and \(m=n\), these are
+Rzhetsky and Nei's equations~(9)--(11) for expected substitutions
+per site \cite{rzhetsky}. Their expansion replaces each power by
+an unbiased moment estimate. The finite truncation retains the
+bias quantified in Theorem~\ref{thm:estimator}. The formulation
+here also permits explicit truncation below \(n\) and independent
+weights for the two spectral components.
+
+\section{Exact checks and scope}
+We enumerated all possible transition/transversion counts for
+\(n=6,10,20\), gamma shape one, and
+\(U,V\in\{1/4,1/2,1,2,3\}\) with \(V\ge U/2\), as required by
+nonnegative edge intensities. This gives 57 designs. The exact rational
+means match the moment and bias formulas in 1368 comparisons.
+On the same designs, we compared each degree's squared-error risk
+for \(U+2V\) with an empirical inverse transform that clips both
+retentions below \(1/4\). Some degree improved the risk at 30 of
+57 designs, and the full degree improved it at 12 designs. These are
+parameter-grid comparisons. The best degree depends on the true rates.
+For the homogeneous polynomial estimator, another 36 rational
+comparisons verify \eqref{eq:implement} at \(\delta=1/4\), where
+the nonconstant-in-the-series terms are rational.
+
+The spectral construction uses a known rate law. Arbitrary
+nonstationary processes may lack the shared eigenbasis required for
+the two additive components. The finite-sample results give an
+impossibility, an explicit bias rate, and a computable correction in
+the specified submodels. A uniformly preferable short-sequence rule
+under a stated loss beyond these submodels remains open here.
+
+\paragraph{Credits.}
+Peter Lockhart, Mike Steel, Michael Hendy and David Penny posed
+the question. The-Anh Vu-Le directed the research. OpenAI Codex
+developed the quantitative bias analysis, checked the arithmetic,
+and prepared the paper and Lean statements. The cited authors supply
+the population transformations, statistical methods, and the
+full-degree gamma correction.
+
+\begin{thebibliography}{9}
+\bibitem{lockhart} P. J. Lockhart, M. A. Steel, M. D. Hendy and D. Penny,
+Recovering evolutionary trees under a more realistic model of
+sequence evolution, \emph{Mol. Biol. Evol.} 11 (1994), 605--612.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040136}{DOI}.
+\bibitem{tajima} F. Tajima, Unbiased estimation of evolutionary distance
+between nucleotide sequences, \emph{Mol. Biol. Evol.} 10 (1993), 677--688.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040031}{DOI}.
+\bibitem{rzhetsky} A. Rzhetsky and M. Nei, Unbiased estimates of the
+number of nucleotide substitutions when substitution rate varies among
+different sites, \emph{J. Mol. Evol.} 38 (1994), 295--299.
+\href{https://doi.org/10.1007/BF00176091}{DOI}.
+\bibitem{guli} X. Gu and W.-H. Li, Bias-corrected paralinear and LogDet
+distances and tests of molecular clocks and phylogenies under
+nonstationary nucleotide frequencies, \emph{Mol. Biol. Evol.} 13
+(1996), 1375--1383.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025584}{DOI}.
+\bibitem{waddell} P. J. Waddell and M. A. Steel, General time-reversible
+distances with unequal rates across sites, \emph{Mol. Phylogenet.
+Evol.} 8 (1997), 398--414. \href{https://doi.org/10.1006/mpev.1997.0452}{DOI}.
+\bibitem{jiao} J. Jiao, K. Venkat, Y. Han and T. Weissman, Minimax
+estimation of functionals of discrete distributions, \emph{IEEE Trans.
+Inform. Theory} 61 (2015), 2835--2885.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC5786426/}{Full text}.
+\end{thebibliography}
+\end{document}
