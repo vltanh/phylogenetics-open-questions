@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Law}{\operatorname{Law}}
+\title{Fixed-length word counts do not separate stationary substitution trees}
+\author{The-Anh Vu-Le\\{\small Draft prepared with OpenAI Codex}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let an alignment have independent columns on finitely many labelled rows, with a strictly positive joint column law. For any fixed word length, the laws of the complete overlapping word-count vectors are mutually contiguous under two column laws with identical one-row marginals. Their total variation distance stays bounded away from one. If a marginal differs, the distances instead tend to one. This gives the fixed-length impossibility conjectured by Fan, Legried and Roch for the four-state Jukes--Cantor model and applies to every pair of finite positive-length Jukes--Cantor trees with the same labels. The proof inserts a common multinomial component via equal-length blocks that realize unit changes in free coordinates of the de Bruijn count vector.
+\end{abstract}
+
+\section{Model and result}
+Let \(A\) be a finite alphabet with \(|A|\ge 2\) and let \(I\) be a nonempty finite row set. In model \(i\in\{0,1\}\) the columns \(X_1,\ldots,X_m\) are independent draws from \(p_i\) on \(A^I\), with \(p_i(x)>0\) for every \(x\). For \(k\ge 1\) define
+\[
+ C_m(\ell,w)=\sum_{j=1}^{m-k+1}
+       {\bf1}\{(X_j(\ell),\ldots,X_{j+k-1}(\ell))=w\}
+       \qquad (\ell\in I,\ w\in A^k),
+\]
+with the sum empty for \(m<k\). Let \(P_{i,m}\) be its law. Row labels, the sequence length and the full vector of counts are available, and the locations of individual words are discarded. Frequencies and counts determine each other for \(m\ge k\). For probability laws \(P,Q\) on a countable set, define \(\TV(P,Q)=\sup_E|P(E)-Q(E)|=1-\sum_z\min(P(z),Q(z))\). Two sequences of laws are mutually contiguous if for every sequence of events, the probabilities tend to zero under one law exactly when they do under the other.
+
+\begin{theorem}[Separation by one-row marginals]\label{thm:main}
+Fix \(k\ge 1\). If \(p_0\) and \(p_1\) have equal one-row marginals at each labelled row, there exist \(\eta>0\) and \(m_0\) such that \(\TV(P_{0,m},P_{1,m})\le 1-\eta\) for all \(m\ge m_0\). Moreover \((P_{0,m})\) and \((P_{1,m})\) are mutually contiguous. If some one-row marginal differs, \(\TV(P_{0,m},P_{1,m})\to 1\).
+\end{theorem}
+
+This resolves the four-state instance in the concluding remarks of Fan, Legried and Roch~\cite[Theorem 1 and Sec.~4, p.~4910 for the conjecture]{fan}. Their theorem constructs pairs of metric trees for the two-state symmetric model. The argument here gives a pairwise statement for full-support column laws. Allman, Rhodes and Sullivant~\cite[Theorem 2.1 and Sec.~5]{allman} obtain distances from expectations of count statistics and use block averages for consistent estimation. Identifiability from the probability law and estimation from a single whole-alignment count vector are different statistical questions.
+
+\section{Coordinates and block replacements}
+Put \(h=k-1\). Fix a letter \(a\). The vertices of the directed de Bruijn graph are words of length \(h\), and the edge for \(w\in A^{h+1}\) joins its prefix of length \(h\) to its suffix of length \(h\). For \(h=0\) the sole vertex has one loop per letter. In every row retain the coordinates for the words whose last letter differs from \(a\). Write \(S_m\in\mathbb Z^d\) for the resulting vector, where \(d=|I||A|^{h}(|A|-1)\).
+
+For fixed initial and final \(h\)-letter contexts and fixed length, \(S_m\) determines all the counts. In a row, a difference of two count vectors with those contexts has zero divergence, since each row follows a walk with those endpoints. The difference also has zero total. If the retained coordinates agree, its only possible nonzero edges append \(a\). At each nonroot vertex these edges move toward \(a^h\), because appending \(a\) repeatedly reaches \(a^h\) in at most \(h\) steps. The nonloop edges form a rooted arborescence. At a vertex with no incoming tree edge, divergence zero forces its outgoing difference to vanish. Removing such vertices successively leaves only the loop at \(a^h\), whose difference is zero by the total. This also proves the claim when \(h=0\).
+
+\begin{lemma}[Blocks with unit count changes]\label{lem:blocks}
+There exist \(d+1\) blocks \(b_0,b_1,\ldots,b_d\) of a common column length \(B\), with common first and last \(h\) columns, such that replacing \(b_0\) by \(b_j\) changes the retained count vector by the \(j\)th standard basis vector. The count change holds in any surrounding alignment.
+\end{lemma}
+
+\begin{proof}
+In each row start with the prefix \(a^h\), then concatenate one slot for each word \(ub\) with \(u\in A^h\), \(b\neq a\), in the same fixed order. In the baseline, the slot appends \(u a^{h+1}\). To change the coordinate for \(ub\) in one chosen row, replace that slot only in that row by \(u b a^h\). Both slots start and end at context \(a^h\). Both append \(u\) in the first \(h\) steps. The next step appends \(a\) or \(b\) in context \(u\). The last \(h\) steps append \(a\) in either case, and contribute no retained edge. Counts of windows that cross a block boundary depend only on its first or last \(h\) columns. This gives the unit change for every coordinate, with \(B=h+(2h+1)|A|^h(|A|-1)\). When \(k=1\) the contexts are empty and a slot is a single letter.
+\end{proof}
+
+\section{A common multinomial component}
+Condition on any fixed pair \(e\) of initial and final \(h\)-column contexts for \(m\ge 2h+k\). If \(h=0\), this conditioning is vacuous. For both laws the event has positive probability independent of \(m\), and the remaining interior columns are still independent with law \(p_i\). Divide the interior into \(N=\lfloor(m-2h)/B\rfloor\) disjoint full blocks and an unused remainder. Let \(U\) be the uniform law on the blocks in Lemma~\ref{lem:blocks}. All blocks occur with positive probability under both laws. Choose a fixed \(0<\rho<1\) so small that \(p_i^{\otimes B}(b)\ge\rho U(b)\) for each block \(b\) and \(i=0,1\). Write
+\[
+ p_i^{\otimes B}=\rho U+(1-\rho)Q_i .
+\]
+Generate each block independently by a Bernoulli tag of parameter \(\rho\), then choose from \(U\) if tagged and \(Q_i\) otherwise. Let \(M\) be the tagged block count. Given all tags, all untagged blocks and the remainder, \(S_m\) has the law of \(Y_i+Z_M\), with \(Y_i\) the retained counts after putting \(b_0\) in every tagged block, and \(Z_M\) the sum of \(M\) uniform draws from \(0,e_1,\ldots,e_d\). The increments are additive even for adjacent tagged blocks because the boundary columns agree. Put \(u=(1/(d+1),\ldots,1/(d+1))\in\mathbb R^d\).
+
+We use elementary multinomial bounds. For fixed \(d\ge1\), \(c>0\) and \(H>0\), there are positive constants \(L_H,U_*\) such that for all sufficiently large \(m\), \(cm\le M\le m\) implies
+\[
+ \Pr(Z_M=z)\le U_*m^{-d/2}\quad(z\in\mathbb Z^d),\qquad
+ \Pr(Z_M=z)\ge L_Hm^{-d/2}\quad(\|z-Mu\|_\infty\le H\sqrt m).
+ \tag{1}\label{eq:mult}
+\]
+To see this, complete \(z\) by the count \(z_0=M-\sum_{j=1}^d z_j\). In the lower bound all \(d+1\) counts are \(M/(d+1)+O(\sqrt m)\) and hence at least \(M/(2(d+1))\) for \(m\) large. Stirling's two-sided factorial bounds put the probability between constant multiples of \(M^{-d/2}\exp[-M D(t\Vert v)]\), with \(t_j=z_j/M\) and \(v_j=1/(d+1)\). The inequality \(\log x\le x-1\) gives \(D(t\Vert v)\le\sum_j (t_j-v_j)^2/v_j\); thus \(M D(t\Vert v)\) is bounded in that region. For the upper bound the mass is maximized by counts differing by at most one, because transferring from a larger count to a smaller one increases mass when their difference exceeds one. Apply the same factorial bounds at a maximizer and \(D(t\Vert v)\ge0\). Replacing \(M\) by \(m\) in the prefactor changes only constants.
+
+Assume now the row marginals agree. Given \(e\), the mean \(\mu_{e,m}=\mathbb E_i[S_m\mid e]\) is common to both models. The expectation of each window indicator uses only the independent one-row letters in unfixed columns and the specified letters in fixed columns. A count coordinate sums indicators over windows, and only pairs of overlapping windows can have nonzero covariance. Thus, with \(V=d(2k-1)\),
+\[
+ \mathbb E_i\big[\|S_m-\mu_{e,m}\|_2^2\mid e\big]\le Vm .
+\]
+By conditional Jensen's inequality the same bound holds with \(S_m\) replaced by \(Y_i+Mu\), its conditional mean given the tags, untagged blocks and remainder. In particular there is an \(A_0>0\) such that \(\|Y_i+Mu-\mu_{e,m}\|_\infty\le A_0\sqrt m\) with probability at least \(3/4\) under both laws. For any \(0<c<\rho/B\), the event \(M\ge cm\) has probability tending to one since \(M\) is binomial with \(N\) trials. The two events occur together with probability at least \(1/2\) for large \(m\).
+
+For every fixed \(R>0\), \eqref{eq:mult} on this joint event with \(H=A_0+R\) gives constants \(l_R>0\) and \(u_*>0\) such that
+\[
+\begin{aligned}
+ \Pr_i(S_m=s\mid e)&\ge l_R m^{-d/2}
+                &&\text{if }\|s-\mu_{e,m}\|_\infty\le R\sqrt m,\\
+ \Pr_i(S_m\in E\mid e)&\le u_* m^{-d/2}\#E+\Pr(M<cm)
+                &&\text{for all finite }E\subseteq\mathbb Z^d .
+\end{aligned}
+\tag{2}\label{eq:central}
+\]
+The constants may be taken for both laws and all contexts since there are finitely many. The second bound applies the pointwise upper bound conditionally for \(M\ge cm\) and counts the exceptional tag probability once.
+
+\section{Conclusions}
+For any fixed context pair \(e\), its probabilities under the two models have a positive minimum \(\beta_e\). The central cube in \eqref{eq:central} with \(R=1\) has at least \(m^{d/2}\) integer points. Each has joint mass at least \(\beta_e l_1m^{-d/2}\) for the observations \((e,S_m)\) under both laws. Their common mass is at least \(\beta_e l_1\). Full counts are determined by the augmented observation, so total variation cannot increase on passing to the counts. This gives the first conclusion of Theorem~\ref{thm:main}.
+
+For contiguity, suppose the probabilities of events for \((e,S_m)\) tend to zero under model 0. They do so conditionally on each \(e\), whose mass is fixed and positive. For fixed \(R\), the lower bound in \eqref{eq:central} implies that the number of points of the event in the \(R\sqrt m\) cube is \(o(m^{d/2})\). The upper bound gives probability \(o(1)\) for those points under model 1 conditionally on \(e\). The probability outside the cube is at most \(V/R^2\) under model 1 by the second-moment bound. Let \(R\to\infty\), sum over the finite context set, and interchange the roles of the models to obtain mutual contiguity. Pulling events back along the map from \((e,S_m)\) to the counts transfers the conclusion.
+
+If a one-row marginal differs on letter \(b\) in row \(\ell\), consider
+\[
+ \frac{\sum_{w:w_1=b} C_m(\ell,w)}{m-k+1}.
+\]
+For \(m\ge k\) this is the empirical frequency of \(b\) in the first \(m-k+1\) columns of that row. By the law of large numbers it tends to distinct limits. Thresholding between those limits supplies events with probabilities tending to one and zero, proving the remaining claim.
+
+\begin{corollary}[Substitution trees]\label{cor:jc}
+Fix a finite labelled leaf set and \(k\ge 1\). For any pair of Jukes--Cantor trees with finite, strictly positive edge lengths and independent sites started at the uniform distribution, their whole-leaf \(k\)-mer count laws are mutually contiguous and have total variation uniformly bounded away from one for all sufficiently long sequences. For distinct topologies this implies a strictly positive lower bound on the sum of the two topology error probabilities for any estimator based only on those counts. The result also holds for any two finite trees whose strictly positive site transition matrices have a common strictly positive stationary distribution, used at the roots.
+\end{corollary}
+
+\begin{proof}
+For Jukes--Cantor on four symbols, normalize the time parameter so an edge of length \(t>0\) has transition \(e^{-t}I+(1-e^{-t}){\bf1}{\bf1}^{\mathsf T}/4\). These matrices are positive and preserve uniformity. The stated generalization has the same two properties with the specified stationary marginal. Every leaf assignment therefore has positive probability, by choosing internal states arbitrarily in the product over the tree, and each single leaf has the common stationary marginal. Apply Theorem~\ref{thm:main}. For the two simple hypotheses, the sum of the two decision error probabilities is at least \(1-\TV(P_{0,m},P_{1,m})\). This also holds for randomized decisions, by adding common independent randomization. For distinct topologies, an estimator induces a test by deciding for model 0 exactly when it returns topology 0. The test's error probabilities are bounded above by the estimator's corresponding errors.
+\end{proof}
+
+The alphabet, row set and \(k\) are fixed in these results. The constants depend on the finite block probabilities, and the proof makes no uniform assertion for growing \(k\). It assumes independent columns of equal-length sequences and leaves insertion and deletion models open.
+
+\paragraph{Credit.} Fan, Legried and Roch posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed and drafted the proof and prepared the computational checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{fan} W.-T. L. Fan, B. Legried and S. Roch. An impossibility result for phylogeny reconstruction from \(k\)-mer counts. \emph{Annals of Applied Probability} 32 (2022), 4893--4913. \href{https://doi.org/10.1214/22-AAP1805}{doi:10.1214/22-AAP1805}.
+\bibitem{allman} E. S. Allman, J. A. Rhodes and S. Sullivant. Statistically-consistent \(k\)-mer methods for phylogenetic tree reconstruction. \emph{Journal of Computational Biology} 24 (2017), 153--171. \href{https://doi.org/10.1089/cmb.2015.0216}{doi:10.1089/cmb.2015.0216}.
+\end{thebibliography}
+\end{document}
