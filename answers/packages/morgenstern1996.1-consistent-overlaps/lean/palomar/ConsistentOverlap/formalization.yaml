@@ -1,0 +1,97 @@
+version: v0.4
+project:
+  name: Consistent multidimensional overlap weights for DIALIGN diagonals
+  description: Exact feasible overlap bonuses via interval chaining and a greedy bundle-based
+    multiple alignment.
+  authors:
+  - The-Anh Vu-Le
+  - OpenAI Codex
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92B05
+  - 68W25
+  - 05C85
+sources:
+- title: Consistent multidimensional overlap weights for DIALIGN diagonals
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: Multiple DNA and protein sequence alignment based on segment-to-segment comparison
+  authors:
+  - Burkhard Morgenstern
+  - Andreas Dress
+  - Thomas Werner
+  type: article
+  id: doi:10.1073/pnas.93.22.12098
+  location: Section 5.1, Eqs. (12)–(14), p. 12101, and Conclusions, p. 12102
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Nine draft statements with explicit unfinished proofs.
+  sorry_count: 9
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary-source comparison, exact optimization proof, exhaustive rational
+      checker, and draft Lean.
+fidelity:
+  divergences: The anchor and third rows are embedded in integer column coordinates.
+    Finite segment constraints admit such embeddings exactly when their restriction
+    to the actual rows does. The block theorem specifies the optimization by its two
+    directions. Fenwick complexity, numerical max flow, and the global greedy loop
+    are described in the manuscript, with interval scoring and the greedy loop implemented
+    in Python.
+review:
+  status: self-assessed
+  notes: Lean and Comparator compilation were deferred.
+alignment:
+  namespace: ConsistentOverlapChallenge
+  statements:
+  - source: Theorem 1, per-row feasibility exactly characterizes simultaneous placement
+    lean: ConsistentOverlapChallenge.per_row_feasibility
+    module: ConsistentOverlap.Solution
+    status: draft
+  - source: Theorem 1, combine per-row optima
+    lean: ConsistentOverlapChallenge.separate_row_optima
+    module: ConsistentOverlap.Solution
+    status: draft
+  - source: Theorem 2, a block chain realizes its weight
+    lean: ConsistentOverlapChallenge.blocks_realize_weights
+    module: ConsistentOverlap.Solution
+    status: draft
+  - source: Theorem 2, compress every feasible support into a block chain
+    lean: ConsistentOverlapChallenge.witnesses_compress_to_blocks
+    module: ConsistentOverlap.Solution
+    status: draft
+  - source: Proposition 3, exact bipartite conflict-cover reduction
+    lean: ConsistentOverlapChallenge.bipartite_conflict_cover
+    module: ConsistentOverlap.Solution
+    status: draft
+  - source: Proposition 3, minimum cut cost equals the dropped vertex-cover weight
+    lean: ConsistentOverlapChallenge.minimum_cut_cost_is_cover_weight
+    module: ConsistentOverlap.Solution
+    status: draft
+  - source: Proposition 3, factor-two bound for the raw sum
+    lean: ConsistentOverlapChallenge.sharp_half_bound
+    module: ConsistentOverlap.Solution
+    status: draft
+  - source: Proposition 3, tight one-column instance
+    lean: ConsistentOverlapChallenge.one_column_sharp_witness
+    module: ConsistentOverlap.Solution
+    status: draft
+  - source: Section 5, quotiented sequence order gives an alignment exactly when acyclic
+    lean: ConsistentOverlapChallenge.acyclic_quotient_gives_alignment
+    module: ConsistentOverlap.Solution
+    status: draft
