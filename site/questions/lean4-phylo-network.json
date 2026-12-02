@@ -2539,7 +2539,75 @@
    "text": "Design network methods that produce collections of splits other than circular ones, for evolutionary histories that planar splits graphs are not general enough to represent.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 264"
+   "state": "solved",
+   "at": "Discussion, p. 264",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Gives a reconstruction method for flat split systems beyond circular taxon arrangements. On four taxa it can retain all three pairings when they have positive weight and a singleton split has zero weight.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "FlatNJ: A Novel Network-Based Approach to Visualize Evolutionary and Biogeographical Relationships",
+       "url": "https://doi.org/10.1093/sysbio/syu001",
+       "authors": "Monika Balvočiūtė, Andreas Spillner, and Vincent Moulton",
+       "year": "2014",
+       "shows": "An agglomerative method takes weighted 4-splits. The planar signal can place taxa in the interior and can support splits outside the circular class. Its input uses both $1|3$ and $2|2$ splits on four taxa."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the line-separable definition, exact consistency scope, and the four-taxon rule retaining all but one minimum-weight split.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1122", "https://doi.org/10.1093/molbev/msh018", "https://doi.org/10.1093/sysbio/syu001"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "resolution",
+     "scope": "The question asks for methods capable of reporting weighted splits outside Neighbor-Net's circular class. Quartet-Net gives both an exact reconstruction theorem under induced 2-weakly compatible input and a published split output whose restriction contains all three quartet resolutions, which no circular order can realize. The result concerns implicit split systems. Recovery of the events or parental histories in a recombination network is the separate question neighbor-net.4.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Quartet-Net: A Quartet-Based Method to Reconstruct Phylogenetic Networks",
+       "url": "https://doi.org/10.1093/molbev/mst040",
+       "authors": "Yang, Grünewald, Wan",
+       "year": "2013",
+       "shows": "The algorithm extends partial splits, prunes zero-weight candidates, and recovers the full weighted system for triplet and quartet weights induced by a 2-weakly compatible system. This class extends weak compatibility and includes noncircular systems."
+      },
+      {
+       "title": "Quartet-based methods to reconstruct phylogenetic networks",
+       "url": "https://doi.org/10.1186/1752-0509-8-21",
+       "authors": "Yang et al.",
+       "year": "2014",
+       "shows": "The reported Quartet-Net split output includes $ab|cdefg$, $acefg|bd$, and $adefg|bc$. Restricted to $\\{a,b,c,d\\}$, these give $ab|cd$, $ac|bd$, and $ad|bc$. Each was recovered in all 100 simulated runs."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked reconstruction for weights induced by a 2-weakly compatible system and the three observed splits whose restrictions exhaust the quartet pairings, which no circular order can realize.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1122", "https://doi.org/10.1093/molbev/msh018", "https://doi.org/10.1093/molbev/mst040", "https://doi.org/10.1186/1752-0509-8-21"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "neighbor-net.4",
@@ -17641,7 +17709,48 @@
    "text": "Develop algorithms that directly search the space of species networks, to automate the search for optimal networks instead of requiring a set of candidate networks for model selection.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Searching for networks, pp. 9–10"
+   "state": "solved",
+   "at": "Discussion, Searching for networks, pp. 9–10",
+   "answer": "Yu et al. (2014) and PhyloNet give a direct heuristic search over rooted species-network topologies under the original gene-tree topology likelihood. The procedure proposes new network topologies and fits their branch lengths and inheritance probabilities subject to a reticulation bound. It returns the best networks found in the search.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The 2014 method supplies an automated search over species-network topologies using the same gene-tree topology likelihood as the original article. PhyloNet generates candidates under a reticulation bound and returns the best networks found by a finite heuristic search. This answers the search request without implying a global optimum or uniquely identifiable topology.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Maximum Likelihood Inference of Reticulate Evolutionary Histories",
+       "url": "https://doi.org/10.1073/pnas.1407950111",
+       "authors": "Yu et al.",
+       "year": "2014",
+       "shows": "Topology-only likelihood evaluation uses the 2012 probability mass function. Local topology edits within and between reticulation-count layers and heuristic continuous fitting produce fitted networks from gene trees without a prescribed candidate list."
+      },
+      {
+       "title": "Inferring Phylogenetic Networks Using PhyloNet",
+       "url": "https://doi.org/10.1093/sysbio/syy015",
+       "authors": "Dingqiao Wen, Yun Yu, Jiafan Zhu, and Luay Nakhleh",
+       "year": "2018",
+       "shows": "InferNetwork_ML returns fitted network topologies and likelihood scores. A maximum reticulation count limits the search, and optional model-complexity procedures compare reticulation counts."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/yu2012.6-direct-network-search",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked reuse of the 2012 topology-only probability in Equation (2), four edit types, and continuous parameter fitting. The pinned PhyloNet source uses the topology-only command path, an internally seeded search and a reticulation cap.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1128", "https://doi.org/10.1371/journal.pgen.1002660", "https://github.com/vltanh/phylogenetics-open-questions/tree/8cb9ce744906f9341bb8e9f3cd7e487c33fb6ebc/answers/packages/yu2012.6-direct-network-search", "https://doi.org/10.1073/pnas.1407950111", "https://doi.org/10.1093/sysbio/syy015"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-network/jones2013": [

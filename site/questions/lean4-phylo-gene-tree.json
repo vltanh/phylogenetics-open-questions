@@ -2433,7 +2433,55 @@
    "text": "Test more intense topological rearrangements, or introduce some randomness into the search, in the simultaneous hill-climbing algorithm of PHYML.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. 703"
+   "state": "solved",
+   "at": "Conclusion, p. 703",
+   "answer": "Hordijk and Gascuel tested a PhyML hybrid that invokes broader SPR moves when the original NNI search stalls. PhyML 3.0 directly compared the original NNI search with SPR and additional SPR runs from random starts. IQ-TREE later tested stochastic perturbations within a search based on PhyML's simultaneous NNI hill climb.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The source asks to test a broader neighborhood or add randomness to the simultaneous PhyML hill climb. PHYML+SPR embeds the broader likelihood moves in the existing NNI search and benchmarks that hybrid. PhyML 3.0 further compares the original NNI baseline directly with SPR and random-start searches. RAND randomizes the starting tree for each additional SPR run. IQ-TREE documents within-run perturbations in a separate program. The results scope the observed likelihood and time trade-offs to the tested data.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Improving the Efficiency of SPR Moves in Phylogenetic Tree Search Methods Based on Maximum Likelihood",
+       "url": "https://doi.org/10.1093/bioinformatics/bti713",
+       "authors": "Hordijk, Gascuel",
+       "year": "2005",
+       "shows": "Section 6 describes and tests the hybrid that calls likelihood SPR when the original PhyML NNI search stalls, then resumes NNI when SPR finds an improvement."
+      },
+      {
+       "title": "New Algorithms and Methods to Estimate Maximum-Likelihood Phylogenies: Assessing the Performance of PhyML 3.0",
+       "url": "https://doi.org/10.1093/sysbio/syq010",
+       "authors": "Guindon et al.",
+       "year": "2010",
+       "shows": "PhyML 3.0 implements parsimony-screened SPR, BEST across NNI and SPR, and RAND including random starting trees. Tables 2–4 compare search likelihoods with the original simultaneous-NNI executable on simulated and empirical data."
+      },
+      {
+       "title": "IQ-TREE: A Fast and Effective Stochastic Algorithm for Estimating Maximum-Likelihood Phylogenies",
+       "url": "https://doi.org/10.1093/molbev/msu300",
+       "authors": "Nguyen et al.",
+       "year": "2015",
+       "shows": "IQ-TREE perturbs a randomly chosen locally optimized tree by random NNIs, then uses a simultaneous NNI hill climb based on the original PhyML algorithm."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/phyml.1-spr-random-starts",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the original PhyML NNI cycle, embedded SPR fallback and return to NNI after improvement, the tested PhyML 3.0 random starts, and IQ-TREE's within-run perturbations in a separate program.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1121", "https://doi.org/10.1080/10635150390235520", "https://github.com/vltanh/phylogenetics-open-questions/tree/7394d49b7e392a62f19453020b44fa4fbf736f94/answers/packages/phyml.1-spr-random-starts", "https://doi.org/10.1093/bioinformatics/bti713", "https://doi.org/10.1093/sysbio/syq010", "https://doi.org/10.1093/molbev/msu300"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "phyml.2",
@@ -3321,7 +3369,84 @@
    "text": "Develop new methods for rapid bootstrapping, since a full analysis needs 100 or 1000 bootstrap replicates, a much heavier burden than inferring a single ML tree.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4 (Conclusion and Future Work), p. 2689"
+   "state": "solved",
+   "at": "Section 4 (Conclusion and Future Work), p. 2689",
+   "answer": "Stamatakis, Hoover and Rougemont implemented rapid bootstrap in RAxML. The 2008 tests of 100 replicates found 8- to 20-fold speedups over standard RAxML bootstrap, with strong empirical agreement in branch support. Later work finds calibration differences on hard polytomies and implements data-dependent stopping for replicate counts.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Addresses bootstrap running time by reducing the number of replicates. The frequentist resampling and support estimates use the replicates before stopping.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "How Many Bootstrap Replicates Are Necessary?",
+       "url": "https://doi.org/10.1089/cmb.2009.0179",
+       "authors": "Nicholas D. Pattengale, Masoud Alipour, Olaf R. P. Bininda-Emonds, Bernard M. E. Moret, and Alexandros Stamatakis",
+       "year": "2010",
+       "shows": "Adaptive split-frequency and consensus-based stopping rules implemented in RAxML reduce the number of replicates according to data-dependent stability."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the frequency- and consensus-based stopping criteria and distinguished replicate-count savings from the fast per-replicate tree search.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1124", "https://doi.org/10.1093/bioinformatics/btl446", "https://github.com/vltanh/phylogenetics-open-questions/tree/41cd511de1315f1d37a79f64410c08179463a560/answers/packages/raxml.1-rapid-bootstrap", "https://doi.org/10.1089/cmb.2009.0179"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "resolution",
+     "scope": "The 2008 follow-up directly supplies the requested rapid bootstrap algorithm for RAxML and benchmarks inference over 100 resampled alignments against standard RAxML bootstrap. The measured speed and support agreement are empirical properties of the tested inputs. Replicate searches use heuristic approximations and support calibration can differ from the standard procedure, including in simulations with hard polytomies.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Rapid Bootstrap Algorithm for the RAxML Web Servers",
+       "url": "https://doi.org/10.1080/10635150802429642",
+       "authors": "Alexandros Stamatakis, Paul Hoover, and Jacques Rougemont",
+       "year": "2008",
+       "shows": "The RAxML implementation resamples alignment sites, uses warm starts and more restricted likelihood searches, and reports runtime and split-support comparisons with standard bootstrap on alignments spanning 125 to 7,764 taxa."
+      },
+      {
+       "title": "RAxML Version 8: A Tool for Phylogenetic Analysis and Post-Analysis of Large Phylogenies",
+       "url": "https://doi.org/10.1093/bioinformatics/btu033",
+       "authors": "Stamatakis",
+       "year": "2014",
+       "shows": "The version 8 release includes both standard nonparametric bootstrap and rapid bootstrap."
+      },
+      {
+       "title": "Divergent maximum-likelihood-branch-support values for polytomies",
+       "url": "https://doi.org/10.1016/j.ympev.2014.01.018",
+       "authors": "Mark P. Simmons and Andrew P. Norton",
+       "year": "2014",
+       "shows": "Four-taxon polytomy simulations expose unusually high support for spurious resolutions under the GTRCAT rapid-bootstrap procedure."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/raxml.1-rapid-bootstrap",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked fresh parsimony starts every tenth replicate, reuse of the previous tree inside a block, limited rearrangement search, original-data model parameters, and the reported speedups and split-support correlations. The polytomy study covers a specific GTRCAT simulation setting.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1124", "https://doi.org/10.1093/bioinformatics/btl446", "https://github.com/vltanh/phylogenetics-open-questions/tree/41cd511de1315f1d37a79f64410c08179463a560/answers/packages/raxml.1-rapid-bootstrap", "https://doi.org/10.1080/10635150802429642", "https://doi.org/10.1093/bioinformatics/btu033", "https://doi.org/10.1016/j.ympev.2014.01.018"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "raxml.2",
@@ -26088,7 +26213,97 @@
    "text": "Develop sequence analysis with models allowing for ancestral polymorphism (multi-tree models) under ML or MCMC, together with the diagnostics of model fit that such models require.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4 (Discussion), p. 91"
+   "state": "solved",
+   "at": "Section 4 (Discussion), p. 91",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Provides a published joint multiple-genealogy sequence model and predictive diagnostics for a multispecies coalescent with independent loci. The fit diagnostics concern the tested discrepancies.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Very fast algorithms for evaluating the stability of ML and Bayesian phylogenetic trees from sequence data",
+       "url": "https://doi.org/10.11234/gi1990.13.82",
+       "authors": "Waddell, Kishino, Ota",
+       "year": "2002",
+       "shows": "Proposes fitting multiple genealogies to sequence data and checking the resulting model."
+      },
+      {
+       "title": "Bayesian Inference of Species Trees from Multilocus Data",
+       "url": "https://doi.org/10.1093/molbev/msp274",
+       "authors": "Joseph Heled and Alexei J. Drummond",
+       "year": "2010",
+       "shows": "Fits full multilocus alignments under a multispecies coalescent in which locus genealogies can differ."
+      },
+      {
+       "title": "Poor Fit to the Multispecies Coalescent Is Widely Detectable in Empirical Data",
+       "url": "https://doi.org/10.1093/sysbio/syt057",
+       "authors": "Noah M. Reid, Sarah M. Hird, Jeremy M. Brown, Tara A. Pelletier, John D. McVay, Jordan D. Satler and Bryan C. Carstens",
+       "year": "2014",
+       "shows": "Gives paired posterior predictive checks of the genealogy layer and the sequence layer for the same fitted model."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/waddell2002.6-multitree-model-diagnostics",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the independent-locus factorization in the shared-species-tree posterior and the separate posterior predictive comparisons for fitted genealogies and conditional sequence data. The reported fit results concern the selected discrepancies.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1115", "https://doi.org/10.11234/gi1990.13.82", "https://github.com/vltanh/phylogenetics-open-questions/tree/10a41224d16cd3ce2cd835e668434b18e5b56019/answers/packages/waddell2002.6-multitree-model-diagnostics", "https://doi.org/10.1093/molbev/msp274", "https://doi.org/10.1093/sysbio/syt057"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Extends the multiple-genealogy analysis to linkage with a coalescent-HMM approximation and tests based on simulated ancestral recombination graphs.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Genomic Relationships and Speciation Times of Human, Chimpanzee, and Gorilla Inferred from a Coalescent Hidden Markov Model",
+       "url": "https://doi.org/10.1371/journal.pgen.0030007",
+       "authors": "Asger Hobolth, Ole F. Christensen, Thomas Mailund and Mikkel H. Schierup",
+       "year": "2007",
+       "shows": "Uses a hidden Markov chain over genealogy classes and a sequence likelihood to model variable genealogies along a linked alignment."
+      },
+      {
+       "title": "Ancestral Population Genomics: The Coalescent Hidden Markov Model Approach",
+       "url": "https://doi.org/10.1534/genetics.109.103010",
+       "authors": "Julien Y. Dutheil, Ganesh Ganapathy, Asger Hobolth, Thomas Mailund, Marcy K. Uyenoyama and Mikkel H. Schierup",
+       "year": "2009",
+       "shows": "Fits model parameters by likelihood and checks the Markov run-length approximation and genealogy inference by simulations."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the four-state partition, sequence emissions and simulation comparisons of genealogy run lengths and posterior decoding.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1115", "https://doi.org/10.11234/gi1990.13.82", "https://github.com/vltanh/phylogenetics-open-questions/tree/10a41224d16cd3ce2cd835e668434b18e5b56019/answers/packages/waddell2002.6-multitree-model-diagnostics", "https://doi.org/10.1371/journal.pgen.0030007", "https://doi.org/10.1534/genetics.109.103010"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "waddell2002.7",

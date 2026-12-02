@@ -10675,14 +10675,130 @@
    "text": "For trees with much more than 20 taxa, and for applications such as species tree inference that evaluate many trees, approximate the gene tree probability (eq. 12), for example by importance sampling on the set of coalescent histories or by parallel evaluation over a partition of the histories.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Computational Considerations, p. 36"
+   "state": "solved",
+   "at": "Discussion, Computational Considerations, p. 36",
+   "answer": "Pei and Wu’s STELLS2 approximates the probability of a specified gene-tree topology using compact ancestral configurations and applies it to repeated evaluations in one-sample-per-species searches at up to 40 simulated species. Truszkowski, Scornavacca and Pardi give an exact polynomial-time algorithm for concordant topologies.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "STELLS2 supplies the requested approximation for a specified topology under the same model as Eq. (12), including the original one-sample-per-species case. Its recurrence is deterministic and uses grouped ancestral configurations. The published 40-species result is an end-to-end search benchmark on simulated data. The number of compact configurations can still be exponential, and the probability comparison reports empirical correlations on smaller trees. A uniform error guarantee, an importance sampler over complete histories and a parallel implementation of the exact sum are outside the demonstrated scope. Exact polynomial computation in the cited companion result is restricted to concordant topologies.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Gene Tree Distributions Under the Coalescent Process",
+       "url": "https://doi.org/10.1111/j.0014-3820.2005.tb00891.x",
+       "authors": "Degnan, Salter",
+       "year": "2005",
+       "shows": "Equation (12) computes the probability of a specified topology by summing over its compatible coalescent histories. The model takes a fixed species tree with coalescent lengths and one sampled lineage per species. The Discussion proposes approximating the same quantity for larger trees and repeated evaluations, giving history importance sampling as an example and discussing parallel exact evaluation separately."
+      },
+      {
+       "title": "STELLS2: Fast and Accurate Coalescent-Based Maximum Likelihood Inference of Species Trees from Gene Tree Topologies",
+       "url": "https://doi.org/10.1093/bioinformatics/btx079",
+       "authors": "Pei, Wu",
+       "year": "2017",
+       "shows": "The gene-tree input is a rooted leaf-labeled topology. Compact ancestral configurations keep counts by maximal gene subtrees, and the recurrence uses an approximate topology coefficient when propagating each count vector. The inference search uses the product of the approximate gene-tree probabilities. Figure 2 benchmarks one sample per species at 10, 20, 30 and 40 species. Figure 4 reports Pearson correlations with the original exact STELLS for sampled topologies at 4 to 10 species."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the distinction between exact Kingman transitions and the heuristic topology factor in the compact-configuration recurrence, the unique root completion, and the comparisons against exact STELLS. The reported agreement is empirical.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1125", "https://doi.org/10.1111/j.0014-3820.2005.tb00891.x", "https://doi.org/10.1093/bioinformatics/btx079"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Computes an exact probability in the specified concordant case. The general question also asks for arbitrary gene-tree topologies.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Computing the probability of gene trees concordant with the species tree in the multispecies coalescent",
+       "url": "https://doi.org/10.1016/j.tpb.2020.12.002",
+       "authors": "Truszkowski, Scornavacca, Pardi",
+       "year": "2021",
+       "shows": "Algorithm 2 computes the exact probability of a specified monophyletically concordant gene topology in polynomial time. A monophyletically concordant topology for one sample per species is the unique topology agreeing with the species tree."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the monophyletic concordance condition, the single-sample specialization, and Algorithm 2 with Proposition 1.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1125", "https://doi.org/10.1111/j.0014-3820.2005.tb00891.x", "https://doi.org/10.1016/j.tpb.2020.12.002"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "degnan2005.5",
    "text": "Determine the probability of a gene tree when intraspecific sampling is considered, that is, when more than one gene is sampled per species.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Conclusions, p. 36"
+   "state": "solved",
+   "at": "Discussion, Conclusions, p. 36",
+   "answer": "Wu’s STELLS and CompactCH algorithms compute the exact probability of a specified rooted gene-tree topology with multiple labeled samples assigned to the same species. CompactCH runs in polynomial time in the number of samples for a fixed number of populations.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Retains the original rooted binary species tree, Kingman coalescence within populations, and exact unranked gene-tree probability at one locus. The extension gives each terminal population a prescribed set of labeled sampled copies and permits coalescences on terminal branches. For example, with two copies $a_1,a_2$ in A and one copy $b$ in B, the topology $(a_1a_2)b$ has probability $(1-e^{-t_A})+e^{-t_A}/3$ for terminal coalescent length $t_A$. This combines the event that the two A copies merge before the species divergence with the event that they meet first among three lineages in the root population. The published computation conditions on the known map from copies to populations and on the specified species-tree lengths.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Gene Tree Distributions Under the Coalescent Process",
+       "url": "https://doi.org/10.1111/j.0014-3820.2005.tb00891.x",
+       "authors": "Degnan, Salter",
+       "year": "2005",
+       "shows": "Treats the species tree and branch lengths as fixed. Equation (12) sums the probabilities of compatible coalescent histories for a specified labeled gene-tree topology, with no gene-tree times or ranking given. The formula is implemented for one sampled lineage per population and the Conclusions ask for the extension to intraspecific sampling."
+      },
+      {
+       "title": "Coalescent-Based Species Tree Inference from Gene Tree Topologies Under Incomplete Lineage Sorting by Maximum Likelihood",
+       "url": "https://doi.org/10.1111/j.1558-5646.2011.01476.x",
+       "authors": "Wu",
+       "year": "2012",
+       "shows": "Figure 1 uses two separately labeled lineages from population A. The leaf initialization places all sampled lineages of a population into the configuration of mass one. The same branch transition rule applies to its terminal branch, allowing those samples to coalesce there. Equation (7) computes the exact probability after the infinite root branch."
+      },
+      {
+       "title": "An algorithm for computing the gene tree probability under the multispecies coalescent and its application in the inference of population tree",
+       "url": "https://doi.org/10.1093/bioinformatics/btw261",
+       "authors": "Wu",
+       "year": "2016",
+       "shows": "Figure 1 starts with three labeled samples from A, two from B and one from C. A coalescence of two A copies occurs on the terminal branch of A in the displayed history. The proof of Lemma 3.1 makes the terminal lower count the number of samples mapped to the species. Equation (5) groups the terms of the history sum. Equations (6)–(9) compute the coefficient that retains the topology-specific counts, and Theorem 3.2 proves polynomial runtime for a fixed number of populations."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked multi-lineage terminal initialization, the labeled-topology conformity recurrence and root completion, and CompactCH's group coefficient and fixed-population runtime bound. The three-lineage example follows by conditioning on the terminal coalescence.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1120", "https://doi.org/10.1111/j.0014-3820.2005.tb00891.x", "https://doi.org/10.1111/j.1558-5646.2011.01476.x", "https://doi.org/10.1093/bioinformatics/btw261"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-statistics/degnan2006": [
@@ -16088,10 +16204,48 @@
          "role": "directed by",
          "type": "human"
         }
-       ]
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-02",
+          "note": "The library uses the published capacity-label representation and Catalan prefix-composition cardinality. The smallest count and characterization of all second-best shapes are outside this result.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/1a34735a9/answers/packages/disanto2019-enumeration.3-compact-history-extrema", "https://github.com/vltanh/phylogenetics-open-questions/tree/1a34735a9/answers/packages/disanto2019-enumeration.3-compact-history-extrema/lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-02",
+          "note": "The pinned Lean build and standard-axiom audit passed for 282 declarations including all 6 Solution targets. The independent finite and source checks passed. Lean, NanoDa and verified con-ron accepted the targets through Comparator.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/1a34735a9/answers/packages/disanto2019-enumeration.3-compact-history-extrema/lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the postorder prefix injection, the obstruction from a second cherry, and the matching insertion and deletion maps for the balanced four-leaf core. These give the global maximum and exact second-largest value for matching rooted binary gene and species trees.",
+        "evidence": ["https://doi.org/10.1007/s00285-018-1271-5", "https://github.com/vltanh/phylogenetics-open-questions/tree/1a34735a9/answers/packages/disanto2019-enumeration.3-compact-history-extrema"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
       "fit": [
        {
         "outcome": "passed",
@@ -16100,6 +16254,16 @@
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. This determines the maximizing topologies and the best count off the maximum. The minimizing topologies remain open.",
         "evidence": ["https://doi.org/10.1007/s00285-018-1271-5", "https://github.com/vltanh/phylogenetics-open-questions/blob/c0a109a045457aa8134a58791a50c036f98f881b/answers/packages/disanto2019-enumeration.3-compact-history-extrema/docs/paper.tex"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "This determines the maximizing topologies and the best count off the maximum. The minimizing topologies remain open.",
+        "evidence": ["https://doi.org/10.1007/s00285-018-1271-5", "https://github.com/vltanh/phylogenetics-open-questions/tree/1a34735a9/answers/packages/disanto2019-enumeration.3-compact-history-extrema"],
         "independent": false,
         "earlier": false
        }
