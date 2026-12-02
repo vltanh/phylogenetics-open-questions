@@ -3124,7 +3124,69 @@
    "text": "Develop a computationally feasible maximum likelihood method that aligns more than two sequences while simultaneously inferring the phylogeny.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Future Directions), p. 15"
+   "state": "solved",
+   "at": "Section 5 (Future Directions), p. 15",
+   "answer": "POY jointly searches topology and dynamic residue homologies and recovers an implied alignment for the chosen tree. A separate TKF2 method jointly searches trees and indel histories, with prior terms in its parameter updates. Both studies demonstrate feasible heuristic searches.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The implemented heuristic answers the practical joint-search request. The search recomputes residue homologies from unaligned sequences for candidate topologies.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Dynamic homology and the likelihood criterion",
+       "url": "https://doi.org/10.1111/j.1096-0031.2006.00096.x",
+       "authors": "Ward C. Wheeler",
+       "year": "2006",
+       "shows": "Wheeler implements likelihood search in POY with topology-dependent homologies computed from unaligned sequences. The chosen tree yields an implied alignment by traceback. The likelihood example uses 54 arthropod taxa."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the original question with the stated result in Direct optimization, implementation and Table 1, pp. 160–166. The implemented heuristic answers the practical joint-search request. The search recomputes residue homologies from unaligned sequences for candidate topologies.",
+        "evidence": ["https://doi.org/10.1007/BF00163848", "https://doi.org/10.1111/j.1096-0031.2006.00096.x", "https://www.amnh.org/content/download/55307/866404/file/dynamic-homology-and-phylogenetic-systematics-a-unified-approach-using-poy.-american-museum-of-natural-history-new-york.-365-pp.pdf#page=69"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The joint update compares complete-history likelihoods at fixed parameters with the tree prior used in that step. The separate parameter update includes priors, giving a related posterior-based heuristic.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Simultaneous Statistical Multiple Alignment and Phylogeny Reconstruction",
+       "url": "https://doi.org/10.1080/10635150590950371",
+       "authors": "Fleissner, Metzler, von Haeseler",
+       "year": "2005",
+       "shows": "Fleißner, Metzler and von Haeseler use simulated annealing to search phylogenies and alignment-determining histories under a TKF2 fragment-indel model. They report an eleven-primate example."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the original question with the stated result in Equations (1), (2), (6) and (7); the primate example, pp. 558–559. The joint update compares complete-history likelihoods at fixed parameters with the tree prior used in that step. The separate parameter update includes priors, giving a related posterior-based heuristic.",
+        "evidence": ["https://doi.org/10.1007/BF00163848", "https://doi.org/10.1080/10635150590950371"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/krogh1994": [
@@ -3244,7 +3306,131 @@
    "text": "Develop more general models than HMMs that capture interactions such as pairwise correlations between residues distant in sequence but close in structure, while remaining computationally tractable.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4 (Discussion), p. 1529"
+   "state": "solved",
+   "at": "Section 4 (Discussion), p. 1529",
+   "answer": "SMURF models explicitly coupled distant residues in beta-strand templates with exact optimization under gap limits. Related work gives a contact-pruned extension, polynomial threading for restricted contact patterns and a sequence-trained approximate method.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "This gives a model of the requested nonlocal correlations with practical tractability for the specified structure templates and gap limits.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Markov random fields reveal an N-terminal double beta-propeller motif as part of a bacterial hybrid two-component sensor system",
+       "url": "https://doi.org/10.1073/pnas.0909950107",
+       "authors": "Matt Menke, Bonnie Berger, Lenore Cowen",
+       "year": "2010",
+       "shows": "SMURF adds scores for hydrogen-bonded beta-strand residue pairs to a profile HMM and computes an exact best alignment by multidimensional dynamic programming under its gap limits."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/krogh1994.8-contact-models",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the original question with the stated result in Methods and Figures 4–5. This gives a model of the requested nonlocal correlations with practical tractability for the specified structure templates and gap limits.",
+        "evidence": ["https://doi.org/10.1006/jmbi.1994.1104", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2819974/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This proves polynomial tractability for logarithmically bounded cut size in the stated structural threading model.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A polynomial-time algorithm for a class of protein threading problems",
+       "url": "https://doi.org/10.1093/bioinformatics/12.6.511",
+       "authors": "Ying Xu, Edward C. Uberbacher",
+       "year": "1996",
+       "shows": "Xu and Uberbacher give an exact threading algorithm that keeps inter-core contact scores and runs in $O(21^C NM)$ for their sequence and template input sizes. Here $C$ bounds the number of interactions crossing any cut."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/krogh1994.8-contact-models",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the original question with the stated result in Formulation and algorithm, pp. 512–515. This proves polynomial tractability for logarithmically bounded cut size in the stated structural threading model.",
+        "evidence": ["https://doi.org/10.1006/jmbi.1994.1104", "https://academic.oup.com/bioinformatics/article/12/6/511/231492"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This models sequence-distant correlations without a fixed structural template. The iterative optimizer gives approximate solutions.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "MRFalign: Protein Homology Detection through Alignment of Markov Random Fields",
+       "url": "https://doi.org/10.1371/journal.pcbi.1003500",
+       "authors": "Jianzhu Ma, Sheng Wang, Zhiyong Wang, Jinbo Xu",
+       "year": "2014",
+       "shows": "MRFalign learns an undirected dependency graph between protein-family alignment columns. Its alignment algorithm alternates two dynamic-programming subproblems per iteration."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/krogh1994.8-contact-models",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the original question with the stated result in Methods, Problems P1–P4 and subproblems SP1–SP2. This models sequence-distant correlations without a fixed structural template. The iterative optimizer gives approximate solutions.",
+        "evidence": ["https://doi.org/10.1006/jmbi.1994.1104", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3967925/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The extension trades some contact terms for reduced alignment cost. Complexity depends exponentially on the retained interleave.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "SMURFLite: combining simplified Markov random fields with simulated evolution improves remote homology detection for beta-structural proteins into the twilight zone",
+       "url": "https://doi.org/10.1093/bioinformatics/bts110",
+       "authors": "Noah M. Daniels, Raghavendra Hosur, Bonnie Berger, Lenore J. Cowen",
+       "year": "2012",
+       "shows": "SMURFLite drops strand-pair terms at or above an interleave cutoff, then optimizes the retained scoring function exactly within its gap limits. The reported benchmark contains 1,852 query proteins and 207 templates."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/krogh1994.8-contact-models",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the original question with the stated result in Sections 2.1, 2.6, 2.10 and 3.1. The extension trades some contact terms for reduced alignment cost. Complexity depends exponentially on the retained interleave.",
+        "evidence": ["https://doi.org/10.1006/jmbi.1994.1104", "https://academic.oup.com/bioinformatics/article/28/9/1216/311484"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "krogh1994.9",
@@ -3338,7 +3524,71 @@
    "text": "Extend the alignment-sampling method beyond the simplest one-state model of evolution, which is not trivial for more than two strings.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, p. 429"
+   "state": "solved",
+   "at": "Conclusions, p. 429",
+   "answer": "Redelings and Suchard use a branch pair HMM with affine gap costs and a multiple-alignment posterior sampler that carries each active branch state across the alignment. Their follow-up adds branch-length-dependent gap opening.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The model handles the original affine-gap example for more than two sequences. The paper reports applications with five and twelve taxa, and gives the Metropolis–Hastings correction for variable internal sequence lengths.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Joint Bayesian Estimation of Alignment and Phylogeny",
+       "url": "https://doi.org/10.1080/10635150590947041",
+       "authors": "Redelings, Suchard",
+       "year": "2005",
+       "shows": "Redelings and Suchard use a branch pair HMM with geometric gap extension and retain each branch's last active HMM state between its emission columns. Their local alignment proposals combine forward–backward sampling with correction for changes in internal lengths."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/allison1994.1-multistate-sampling",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the original question with the stated result in Figure 3, Posterior Sampling via MCMC, and Appendix Equations (14)–(19). The model handles the original affine-gap example for more than two sequences. The paper reports applications with five and twelve taxa, and gives the Metropolis–Hastings correction for variable internal sequence lengths.",
+        "evidence": ["https://doi.org/10.1007/BF00160274", "https://doi.org/10.1080/10635150590947041"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "This extends the earlier multistate sampler. The model ties the gap-opening probability to the length of the branch.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Incorporating Indel Information into Phylogeny Estimation for Rapidly Emerging Pathogens",
+       "url": "https://doi.org/10.1186/1471-2148-7-40",
+       "authors": "Redelings, Suchard",
+       "year": "2007",
+       "shows": "Redelings and Suchard add branch-length-dependent gap opening to a reversible pair HMM with geometric gap lengths and use it in joint posterior inference of the alignment and tree."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/allison1994.1-multistate-sampling",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the original question with the stated result in Gap Model and Sampling, Figure 1 and Equations (2)–(6). This extends the earlier multistate sampler. The model ties the gap-opening probability to the length of the branch.",
+        "evidence": ["https://doi.org/10.1007/BF00160274", "https://doi.org/10.1186/1471-2148-7-40"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "allison1994.2",
