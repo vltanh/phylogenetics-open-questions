@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\pairs}{\mathcal P}
+\title{Joint confidence regions for rooted clock trees\\with molecule-specific rates}
+\author{The-Anh Vu-Le (project direction)\\
+\small Mathematical draft and Lean statements prepared with OpenAI Codex}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Neyman's lineage identification and split-time ratios are structural
+parameters shared across molecules. We allow each molecule its own unknown
+positive clock rate and its own known alphabet size in the symmetric
+substitution model. Projection of simultaneous pair-match binomial
+intervals gives a finite-sample joint confidence region. Eliminating each
+rate gives linear inequalities in the original time ratios. The region
+can therefore be computed by linear programming on each rooted topology,
+including strata with simultaneous splits and zero tip-to-ancestor times.
+\end{abstract}
+
+\section{Source question and model}
+
+Neyman \cite[Section 3, pp.~7--12]{neyman} combines a discrete
+identification with continuous time ratios sharing the first split's
+time unit. A rooted triplet has three possible identifications for the
+first separated lineage and a second split ratio in $(0,1)$. For
+four contemporaneous taxa let $\tau_i=T_i/T$, where $T$ is the age of
+the root and $T_i$ is the age of a nonroot split \cite[Figure 3 and
+pp.~8--9]{neyman}. On a caterpillar the ratios satisfy
+$0\leq\tau_2\leq\tau_1\leq1$. On a balanced topology the two cherry ages
+vary independently in $[0,1]$. Neyman counts 18 discrete identifications.
+The pair-age representation below uses 12 caterpillars and three
+balanced pairings. Exchanging the two pair names and their associated
+coordinates represents the same balanced tree.
+
+Let $X$ be a finite taxon set with at least two elements and
+$\pairs=\binom X2$. A candidate comprises a leaf-labelled rooted tree
+$T$ with each internal vertex having at least two children, and an
+age $h_v$ for each vertex, with tip ages zero, root age $1$, and
+$h_{\mathrm{child}}\leq h_{\mathrm{parent}}$. Let
+$a_p=h_{\mathrm{MRCA}(p)}$ for $p\in\pairs$. The root age $1$ denotes
+a positive unknown absolute root age, used as the unit of time.
+Ties are allowed and a strict stratum can impose strict inequalities
+where specified. Vertices connected by a zero internal edge can be
+contracted without changing the pair ages.
+
+For molecule $j$ the observed alignment has $n_j\geq 1$ independent,
+identically distributed sites under Neyman's symmetric model
+\cite[Section 4, pp.~14--17, Eq.~(15)]{neyman}. Present taxa and the
+age profile are common to the molecules. Set $b_j=1/s_j$ for the
+known alphabet size $s_j\geq2$. Conditional on a split state, both
+lineages evolve independently, with the same symmetric transition law
+within each molecule. For a pair $p$ the probability of agreement is
+\begin{equation}\label{eq:match}
+P_j(p)=b_j+(1-b_j)\exp(-r_j a_p).
+\end{equation}
+If $\lambda_j$ denotes the total instantaneous substitution rate per
+lineage in absolute time, then $r_j=2T\lambda_j s_j/(s_j-1)$ for
+absolute root age $T$. This is Neyman's Eq.~(15) with the pair MRCA age
+in place of the split time. The $r_j$ are arbitrary positive real
+nuisance parameters. The coverage result permits dependence between
+molecules and between pair counts within the same molecule.
+
+\section{Inverting the match intervals}
+
+For each pair and molecule use a closed binomial interval
+$I_{jp}=[A_{jp},B_{jp}]\subseteq[0,1]$ for $P_j(p)$. Let
+\[
+g_b(x)=-\log\big((x-b)/(1-b)\big) \quad (b<x\leq1).
+\]
+\begin{proposition}\label{prop:invert}
+For $0<b<1$ and $0\leq A\leq B\leq1$, the finite nonnegative
+$d$ with $b+(1-b)e^{-d}\in[A,B]$ form the empty set if $B\leq b$.
+Otherwise they form $[g_b(B),g_b(A)]$ if $A>b$, and
+$[g_b(B),\infty)$ if $A\leq b$.
+\end{proposition}
+\begin{proof}
+The match function maps $[0,\infty)$ bijectively and decreasingly
+onto $(b,1]$, with inverse $g_b$. The endpoint $b$ is reached only as
+a limit, while $1$ is attained exactly at zero.
+\end{proof}
+
+Use Proposition~\ref{prop:invert} on every binomial interval.
+If any inverse is empty then the region is empty. Otherwise write
+each inverse $J_{jp}$ as $[\ell_{jp},u_{jp}]$ with an optional infinite
+upper endpoint. Its lower endpoint is always finite.
+
+\begin{theorem}[Rate elimination]\label{thm:eliminate}
+Fix one molecule and let $\ell_p\geq0$, with every finite upper
+endpoint $u_p\geq\ell_p$. For any nonnegative age vector $(a_p)$,
+there is a real $r>0$ with
+$\ell_p\leq r a_p\leq u_p$ for every $p$, omitting infinite upper
+bounds, if and only if the following conditions hold:
+\begin{align}
+ a_p>0 &\quad\text{if }\ell_p>0, \label{eq:positive}\\
+ a_q=0 &\quad\text{if }u_q=0, \label{eq:zero}\\
+ \ell_p a_q &\leq u_q a_p
+      \quad\text{for every }p\text{ and every }q
+      \text{ with finite }u_q. \label{eq:cross}
+\end{align}
+\end{theorem}
+\begin{proof}
+A feasible positive rate gives \eqref{eq:positive} and \eqref{eq:zero}.
+Multiplying its lower bound by $a_q$ and its upper bound by $a_p$
+gives \eqref{eq:cross}.
+
+Conversely, a zero age has lower endpoint zero by
+\eqref{eq:positive}, so every positive rate meets that pair's
+constraints. A positive-age pair contributes a lower rate bound
+$\ell_p/a_p$ and, if finite, an upper rate bound $u_p/a_p$. Every such
+upper bound is positive by \eqref{eq:zero}. Condition \eqref{eq:cross}
+puts each lower bound below every upper bound. Take the maximum
+lower bound, with default zero. Use it when positive. When it is
+zero choose half the smallest finite upper bound, or use $1$ if
+there are no finite upper bounds. A rate chosen this way meets all
+constraints.
+\end{proof}
+
+For each topology intersect \eqref{eq:positive}--\eqref{eq:cross}
+across molecules and insert the tree age constraints. Since
+$a_p=h_{\mathrm{MRCA}(p)}$, this is a linear system in the time
+ratios with at most $O(k|\pairs|^2)$ inequalities for $k$ molecules.
+The set on each topology is convex, possibly with open faces from
+strict inequalities. To test strict feasibility, replace each strict
+slack by a weak lower bound $\delta$, impose $0\leq\delta\leq1$, and
+maximize $\delta$. Feasibility of the strict system is equivalent
+to a strictly positive optimum. A finite collection of strict
+inequalities satisfied at one point always has positive minimum
+slack. The weak system is bounded by the time constraints and the
+bound on $\delta$, so any feasible maximum is attained. Enumerate the
+topologies for the finite discrete space. For four taxa this needs
+at most 15 such systems or 18 if using both coordinate orders for a
+balanced pairing.
+
+Exact real interval endpoints specify the region mathematically.
+For a rational implementation one may use outward rational
+bounds on the binomial and transformed distance endpoints.
+An outward relaxation enlarges the accepted region, preserving
+coverage. The four-taxon example in the package uses exact rational
+binomial tail comparisons, logarithm bounds from the power series
+for $\operatorname{arctanh}$, and rational linear elimination.
+For $x\in[1/2,1]$ and $z=(1-x)/(1+x)$, summing the first $m$
+terms of $2\sum_{k\geq0}z^{2k+1}/(2k+1)$ bounds $-\log x$
+from below. Its omitted terms are at most
+$2z^{2m+1}/((2m+1)(1-z^2))$. Powers of two reduce other
+positive $x\leq1$ to this range.
+
+As a four-taxon example, the two molecules each have 512 sites
+and alphabet sizes two and four. In pair order $01,02,03,12,13,23$,
+their match counts are
+\[
+(477,371,364,374,367,431)\quad\text{and}\quad(410,242,234,238,220,318).
+\]
+The rational
+enclosure for the 95\% region retains only the balanced topology
+$01\mid23$ and contains the generating cherry ages $(1/4,1/2)$.
+The data are simulated from the model with effective rates
+$3/4$ and $7/5$.
+
+\section{Coverage and scope}
+
+\begin{theorem}[Joint coverage]\label{thm:coverage}
+Suppose $I_{jp}$ has marginal coverage at least $1-\alpha_{jp}$
+for each probability \eqref{eq:match}, with
+$\sum_{j,p}\alpha_{jp}\leq\alpha$. Retain each structural candidate
+$(T,h)$ that satisfies the preceding linear systems for all molecules.
+For any true $(T,h)$ and any collection of positive molecule-specific
+rates under the model, the probability that the region contains the
+true structural parameters is at least $1-\alpha$.
+\end{theorem}
+\begin{proof}
+By the union bound every $I_{jp}$ contains its true match
+probability simultaneously with probability at least $1-\alpha$.
+On this event each true product $r_j a_p$ belongs to $J_{jp}$ by
+Proposition~\ref{prop:invert}. The true rates certify feasibility
+and Theorem~\ref{thm:eliminate} puts the true structural candidate
+in the region.
+\end{proof}
+
+For instance, use equal-tailed Clopper--Pearson intervals
+\cite[pp.~404--407]{clopper} with
+$\alpha_{jp}=\alpha/(k|\pairs|)$. Concatenating all sites and applying
+a single inverse curve would mix the molecular rates. Keeping each
+molecule's interval constraints retains the common ratios with no
+prior or equality restriction on the nuisance rates. A star can
+belong to several charts which describe the same boundary
+distribution. The coverage conclusion still holds, including at
+simultaneous and zero-age splits. It is a lower bound on coverage
+and can be conservative because it uses only pairwise counts and
+bounds a union of dependent events.
+
+Steel \cite[Theorem 1(iii) and Example 3.1]{steel} proves
+consistency of a topology method under a clock with per-site
+processes constrained to a compact parameter set and describes
+how the three triplet topology strata join at an unresolved star.
+That theorem concerns the discrete parameter. Barba-Montoya,
+Sharma and Kumar \cite[Section 2.1]{rel} develop an empirical
+joint topology and date procedure based on bootstrap trees and
+relaxed-clock dating. The existing draft for \texttt{neyman1971.7}
+\cite{triplet} inverts the full five-cell law for one triplet and
+treats even its alphabet size as unknown. Here the contribution is
+exact finite-sample coverage and rate elimination for shared
+topology and time ratios over multiple molecules, including
+Neyman's four-taxon geometry, with known alphabet sizes. General
+substitution matrices, site-specific rates within one molecule,
+and unknown alphabet sizes require further analysis. Arbitrarily
+small or large rates can leave little structural information, so
+the coverage guarantee alone does not ensure shrinking regions
+across all possible sequences of nuisance rates.
+
+\begin{thebibliography}{9}
+\bibitem{neyman} J. Neyman. Molecular studies of evolution: A source
+of novel statistical problems. In \emph{Statistical Decision Theory
+and Related Topics}, pp.~1--27, 1971.
+\href{https://doi.org/10.1016/B978-0-12-307550-5.50005-8}{DOI}.
+\bibitem{clopper} C. J. Clopper and E. S. Pearson. The use of confidence or
+fiducial limits illustrated in the case of the binomial.
+\emph{Biometrika} 26:404--413, 1934.
+\href{https://doi.org/10.1093/biomet/26.4.404}{DOI}.
+\bibitem{steel} M. Steel. Can we avoid \textquotedblleft SIN\textquotedblright{} in the house of
+\textquotedblleft no common mechanism\textquotedblright{}? \emph{Systematic Biology} 60:96--109, 2011.
+\href{https://doi.org/10.1093/sysbio/syq069}{DOI}.
+\bibitem{rel} J. Barba-Montoya, S. Sharma, and S. Kumar. Molecular
+timetrees using relaxed clocks and uncertain phylogenies.
+\emph{Frontiers in Bioinformatics} 3:1225807, 2023.
+\href{https://doi.org/10.3389/fbinf.2023.1225807}{DOI}.
+\bibitem{triplet} Formal Phylogenetics. Confidence regions for Neyman's
+unknown-alphabet triplet. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/583}{PR 583}.
+\end{thebibliography}
+\end{document}
