@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A bounded search tree for contact-map overlap with sparse candidate windows"
+  description: >-
+    A small contact deficit bounds how far a matched endpoint can move.
+    The draft formalization gives the exact window reduction and the equivalence
+    with Vertex Cover for two remaining options per contact. It includes the
+    fractional optimum of the slot graph and a mixed crossing and nesting example.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68R10", "68Q25"]
+
+sources:
+  - title: "A bounded search tree for contact-map overlap with sparse candidate windows"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf, Lemmas 1–2, the window count and the example after Theorem 3"
+    relationship: other
+    note: "The paper supplies the arguments. The Lean files contain statement drafts."
+  - title: "Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data"
+    authors: ["Jens Gramm"]
+    id: "https://d-nb.info/973911271/34"
+    type: dissertation
+    location: "§8.4, Question 4, p. 154"
+    relationship: background
+    note: "Poses the question about a bounded search tree for the contact-map objective."
+    author_endorsement: not-contacted
+  - title: "Faster Parameterized Algorithms Using Linear Programming"
+    authors: ["Daniel Lokshtanov", "N. S. Narayanaswamy", "Venkatesh Raman", "M. S. Ramanujan", "Saket Saurabh"]
+    id: "doi:10.1145/2566616"
+    type: article
+    location: "Theorem 2 in the authors' full text, arXiv:1203.0833"
+    relationship: background
+    note: "Provides the published algorithmic subroutine used for the running-time bound outside Lean."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Window completeness and soundness, candidate bound, integral cover
+    equivalence, fractional optimum and a mixed-order structural example.
+    Running time and the published branching subroutine are outside Lean.
+  sorry_count: 5
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI Codex"]
+      framework: "OpenAI Codex"
+      tool_setup: "Prior-work comparison, new argument, manuscript, exhaustive finite checks and Lean statement draft."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "workspace machine"
+  notes: "OpenAI Codex developed the argument and drafted the package at The-Anh Vu-Le's direction."
+
+fidelity:
+  divergences: >-
+    Coordinates begin at zero. The window inequalities are written over
+    naturals without subtraction. The algorithm's correctness is reflected
+    by its reductions. The time bound is outside the statement draft.
+
+review:
+  status: unchecked
+  notes: "The finite replay passed. Lean elaboration and independent mathematical review remain pending."
+
+alignment:
+  namespace: "ContactWindowChallenge"
+  statements:
+    - {source: "Lemma 1", lean: "ContactWindowChallenge.overlap_iff_windows", status: draft-uncompiled}
+    - {source: "Window size bound", lean: "ContactWindowChallenge.window_card_bound", status: draft-uncompiled}
+    - {source: "Lemma 2 (integral part)", lean: "ContactWindowChallenge.retained_iff_cover", status: draft-uncompiled}
+    - {source: "Lemma 2 (fractional part)", lean: "ContactWindowChallenge.slot_lp_value", status: draft-uncompiled}
+    - {source: "Mixed crossing and nesting example", lean: "ContactWindowChallenge.grid_contacts_sparse_and_mixed", status: draft-uncompiled}
