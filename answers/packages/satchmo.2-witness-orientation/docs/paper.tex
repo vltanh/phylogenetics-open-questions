@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{Choosing the template at a fixed SATCHMO merge using trusted column pairs}
+\author{The-Anh Vu-Le}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+SATCHMO makes a directional template choice after it has selected a pair
+of profiles. We compare the two resulting matchings of input columns
+against all reference matchings consistent with given trusted pairs and
+exclusions. Both endpoints of the difference in weighted alignment loss
+have closed forms. The resulting minimax-regret score is computable by
+a linear scan of the selected routes and witnesses, and admitting one
+additional compatible witness takes logarithmic time. If the range of
+loss differences is one-sided, the choice is guaranteed for every
+reference matching in the stated class.
+\end{abstract}
+
+\section{The two directions of one merge}
+
+In the SATCHMO v2 algorithm of Edgar and Sjölander \cite{satchmo}, a
+cluster has a multiple alignment \(A\) and a profile HMM \(H\). A
+template supplies its HMM. The target supplies its multiple alignment,
+whose columns stay intact. If \(\pi^+\) is the best route for \(A\) in
+\(H\), the directional score in their Eq.~(4) is the log-odds of that
+route relative to the background, divided by the template's number
+of nodes and the target's total sequence weight. Step~2 first chooses a
+pair of clusters using the average of the two directional scores,
+Eq.~(5). On that pair it chooses the higher-scoring direction. That
+direction yields an alignment and a subsequent alignability mask
+according to \S2.7. In \S5 the authors ask for a better orientation
+score. We hold the selected cluster pair, both directional routes,
+and the column-masking procedure fixed.
+
+The authors' next paper, COACH \cite{coach}, \S3.5, p.~1312, reports a
+length rule for semi-global alignment, choosing the shorter profile
+as template on weak unreported evidence. For the other boundary
+conditions, tested alignment features including log-odds using
+different null models did not predict a better direction, and COACH
+chooses arbitrarily. Barrett et al.~\cite{barrett}, cited in the
+original question, improve profile-HMM scoring for discrimination.
+The SATCHMO-JS pipeline \cite{satchmojs} shortcuts the lower merges and
+uses SATCHMO for the upper profile procedure. We study loss relative
+to reference column pairs, which is a different objective from
+homolog discrimination and pair selection.
+
+Represent the original cluster columns by \([m]\) and \([n]\) in a
+single, fixed order of the two clusters. Either directional merge
+produces a set \(C_i\subseteq [m]\times[n]\) of paired columns
+(\(i=0,1\)). We count only pairs in which both input columns are assigned
+to the same retained match position. Thus target columns aligned to
+insertion states and template positions without a target column do
+not supply a cross-profile pair. Every \(C_i\) is an increasing
+matching: for any distinct \((x,y),(u,v)\in C_i\), either \(x<u\)
+and \(y<v\), or \(u<x\) and \(v<y\).
+
+Let \(W\) be a trusted increasing matching and \(F\) a set of excluded
+pairs with \(W\cap F=\varnothing\). A feasible reference matching \(T\)
+is any increasing matching in the same rectangle containing \(W\) and
+avoiding \(F\). These requirements encode partial evidence.
+In particular, \(W\) itself is feasible. Two column pairs are
+compatible when they are equal or together form an increasing
+matching. In this model a reference respects the frozen input
+columns, and its size is otherwise free.
+
+Fix a nonnegative weight \(w(e)\) on each pair and two nonnegative
+cost coefficients \(\alpha,\beta\). For a set \(E\), write
+\(w(E)=\sum_{e\in E}w(e)\). For example, \(w(e)=1\) counts columns, and
+the product of the two nongap column weights counts cross-profile
+residue-pair mass. Define the orientation loss
+\[
+ \ell(C,T)=\alpha w(C\setminus T)+\beta w(T\setminus C).
+\]
+Only cross-profile pairs distinguish the two directions in this
+comparison. By design the evaluation is conditional on \(W,F\) and
+the chosen loss.
+
+\section{A sharp orientation score}
+
+Let \(P=C_0\setminus C_1\), \(Q=C_1\setminus C_0\), and
+\(\delta=\alpha(w(P)-w(Q))\). For \(D=P,Q\), let \(D_f=D\cap W\)
+be its forced part, and let \(D_o\) be the pairs of \(D\setminus W\)
+that avoid \(F\) and are compatible with every pair of \(W\). Use
+\(p_f,p_o,q_f,q_o\) for their respective weights.
+
+\begin{theorem}\label{thm:bounds}
+Over all feasible \(T\), the minimum and maximum of
+\(\ell(C_0,T)-\ell(C_1,T)\) are, respectively,
+\[
+\begin{aligned}
+ B_- &= \delta-(\alpha+\beta)(p_f+p_o-q_f),\\
+ B_+ &= \delta-(\alpha+\beta)(p_f-q_f-q_o).
+\end{aligned}
+\]
+Both bounds are attained. In particular, orientation \(0\) weakly
+dominates orientation \(1\) for every feasible reference exactly
+when \(B_+\leq 0\). The corresponding condition for orientation \(1\)
+is \(B_-\geq 0\).
+\end{theorem}
+
+\begin{proof}
+By cancellation of common prediction pairs and of the reference
+marginal, the loss difference at \(T\) is
+\[
+ \delta-(\alpha+\beta)\{w(P\cap T)-w(Q\cap T)\}.
+\]
+Each of the two intersections contains its forced part and is contained
+in the union of its forced and optional parts. To attain the lower
+endpoint, take \(T=W\cup P_o\). The new pairs form a subset of the
+increasing matching \(C_0\), and each is compatible with \(W\) and
+avoids \(F\). No optional pair of \(Q\) is included. Taking
+\(T=W\cup Q_o\) proves attainment of the upper endpoint. The two
+dominance claims follow from attainment and the signs.
+\end{proof}
+
+For a reference \(T\), define the regret of choosing \(C_i\) as
+\(\ell(C_i,T)-\min\{\ell(C_0,T),\ell(C_1,T)\}\). Theorem~\ref{thm:bounds}
+gives the worst regrets
+\[
+ R_0=\max(0,B_+),\qquad R_1=\max(0,-B_-).
+\]
+Choosing the smaller of these is optimal among deterministic choices
+under worst-case regret. Either direction is optimal in a tie, where
+the original directional score can still order the candidates.
+
+For example, let \(C_0=\{(1,2)\}\) and \(C_1=\{(1,1)\}\) with unit
+weights and unit costs. With no witnesses and no exclusions, either
+singleton can be a reference. With \(W=\{(1,1)\}\), the single witness
+certifies \(C_1\), with regrets \(2,0\). The choice can then be correct
+even when Eq.~(4) favors orientation \(0\).
+
+\begin{theorem}\label{thm:obstruction}
+Suppose that both candidate matchings are feasible reference matchings.
+A direction is no worse than its competitor for every feasible
+reference if and only if its loss against that competitor as the
+reference is zero. Thus, when both cross-losses are positive, any
+choice that is fixed independently of the latent reference is
+strictly suboptimal on one of the two feasible references.
+\end{theorem}
+
+\begin{proof}
+Since both candidates contain \(W\) and avoid \(F\), no pair in
+\(P\) or \(Q\) is forced and all their pairs are optional.
+The upper endpoint in Theorem~\ref{thm:bounds} is therefore
+\(\alpha w(P)+\beta w(Q)=\ell(C_0,C_1)\), attained at \(C_1\).
+The lower endpoint is \(-\alpha w(Q)-\beta w(P)=-\ell(C_1,C_0)\),
+attained at \(C_0\). The cross-losses are nonnegative, so the
+one-sided criterion is equivalent to the chosen direction's
+cross-loss being zero.
+\end{proof}
+
+\section{Linear comparison and incremental evidence}
+
+Scan the two ordered candidate lists to compute \(P,Q\). With \(W\)
+ordered by the first coordinate, a nonwitness pair passes the
+compatibility test precisely when it lies strictly between the
+preceding and following anchors in both coordinates, where missing
+anchors impose no bound on that side. A scan therefore computes the
+four weights using \(O(|C_0|+|C_1|+|W|)\) arithmetic and membership
+operations, once \(F\) is indexed. Both candidate routes already provide the pairs
+in their column order. This scan uses the two completed routes. If the implementation caches only their
+Viterbi scores, it still needs both tracebacks, possibly recomputing
+one of the directional matrices.
+
+\begin{theorem}\label{thm:update}
+Once the two candidates and exclusions are fixed, a new compatible,
+nonexcluded witness can update \(R_0,R_1\) in
+\(O(\log(|C_0|+|C_1|+2))\) time after linear preprocessing of the
+ordered arrays. This update assumes that the new input is a valid
+extension of the witnesses. A balanced search tree can additionally
+check compatibility with the current witnesses in \(O(\log(|W|+2))\)
+time and maintain their order.
+\end{theorem}
+
+\begin{proof}
+For each of the two exclusive chains \(D\), store its increasing
+coordinate arrays \(x_t,y_t\), \(t=0,\ldots,|D|-1\). Keep the forced
+weight separately. Start a range-sum tree with the optional weights,
+using zero at other positions. For a new witness \((x,y)\), let
+\[
+   \begin{aligned}
+   l&=\min\{\#\{t:x_t<x\},\#\{t:y_t<y\}\},\\
+   r&=\max\{\#\{t:x_t\leq x\},\#\{t:y_t\leq y\}\}.
+   \end{aligned}
+\]
+The indices strictly before the witness in both coordinates form
+\([0,l)\). Those strictly after it form \([r,|D|)\). An exact hit,
+if there is one, is in \([l,r)\) and becomes forced. Every other pair
+in \([l,r)\) is incompatible. Transfer the exact hit's stored weight
+to the forced sum and clear the whole half-open interval in the
+optional weights. Previously excluded or incompatible pairs stay
+zero under additions. Binary search determines the interval and
+exact hit. A range-assignment sum tree implements the point read
+and interval clear in logarithmic time. After the updates, the root
+sums give \(p_o,q_o\), so the formulas evaluate in constant time.
+Both coordinate arrays and both trees use linear space. The nearest
+predecessor and successor in the witness order suffice to check a
+new witness, since the current set is increasing.
+\end{proof}
+
+This score gives an exact local rule for a stated alignment error model.
+When the evidence is sparse and the loss ranges overlap, it compares
+worst-case regret. The calculation does not estimate reliable anchors
+from raw sequences or establish empirical improvement over Eq.~(4) on
+unaligned protein families.
+
+\paragraph{Credit}
+Robert C. Edgar and Kimmen Sjölander posed the orientation problem.
+The-Anh Vu-Le directed this work. OpenAI Codex drafted the new
+criterion, proofs, finite checks, and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{satchmo}
+R. C. Edgar and K. Sjölander.
+SATCHMO: Sequence alignment and tree construction using hidden Markov models.
+\emph{Bioinformatics} 19(11), 1404--1411, 2003.
+\href{https://doi.org/10.1093/bioinformatics/btg158}{doi:10.1093/bioinformatics/btg158}.
+
+\bibitem{coach}
+R. C. Edgar and K. Sjölander.
+COACH: profile--profile alignment of protein families using hidden Markov models.
+\emph{Bioinformatics} 20(8), 1309--1318, 2004.
+\href{https://doi.org/10.1093/bioinformatics/bth091}{doi:10.1093/bioinformatics/bth091}.
+
+\bibitem{barrett}
+C. Barrett, R. Hughey, and K. Karplus.
+Scoring hidden Markov models.
+\emph{Computer Applications in the Biosciences} 13(2), 191--199, 1997.
+\href{https://doi.org/10.1093/bioinformatics/13.2.191}{doi:10.1093/bioinformatics/13.2.191}.
+
+\bibitem{satchmojs}
+R. Hagopian et al.
+SATCHMO-JS: a webserver for simultaneous protein multiple sequence alignment and phylogenetic tree construction.
+\emph{Nucleic Acids Research} 38, W29--W34, 2010.
+\href{https://doi.org/10.1093/nar/gkq298}{doi:10.1093/nar/gkq298}.
+\end{thebibliography}
+\end{document}
