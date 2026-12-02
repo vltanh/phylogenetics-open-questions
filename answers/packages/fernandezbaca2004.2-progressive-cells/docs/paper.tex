@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Exact parameter cells for progressive alignment}
+\author{The-Anh Vu-Le}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact parametric analysis of a progressive aligner with a
+fixed binary guide tree, affine local scores, and deterministic ties.
+The parameter set for each final alignment is a single convex cell described
+by strict and weak linear inequalities. For a fixed parameter dimension
+and a bounded rational parameter window, the cells can be enumerated in
+time polynomial in the input and the number of distinct final alignments.
+The procedure calls an ordinary fixed-parameter merge algorithm, including
+at selected boundary points, and does not enumerate all possible merges.
+\end{abstract}
+
+\section{The progressive model}
+Fern\'andez-Baca, Sepp\"al\"ainen and Slutzki \cite[Theorem~10 and
+\S5, p.~285]{original} give exact parametric tools for global optimization
+of multiple alignments. Their discussion asks for methods for heuristics
+outside that framework, with progressive alignment as a named example.
+A progressive run uses earlier alignments as inputs to later ones
+\cite[\S\S1,3]{wheeler}.
+
+Fix a binary guide tree with ordered children, a finite set of labelled
+input strings, and a bounded rational polytope $D\subseteq\mathbb R^d$ of
+parameters. At each internal node, a candidate merge aligns the two
+fixed child profiles by a sequence of moves consuming a column on the
+left, the right, or both. Every profile column has a nongap character
+in some row. The parent profile preserves the two profiles and inserts
+whole gap columns into either side as needed. For the score of each
+candidate $p$ write
+\[
+s_p(\theta)=c_p+\langle a_p,\theta\rangle .
+\]
+The candidate set and rational vector $(c_p,a_p)$ may depend on the
+two fixed profiles and the node but are fixed for that merge instance.
+A fixed total order of the candidates breaks ties, with the earliest
+maximizer selected. We identify a candidate by its move sequence, with
+a single score attached to each sequence. A merge oracle returns the
+selected move sequence and its affine coefficients at any rational
+parameter. For the polynomial-time claim, assume that all reachable
+local instances admit such an oracle in time polynomial in the original
+input and the bit length of the query, with affine coefficients of
+polynomial bit length. This includes ordinary profile-alignment dynamic
+programming on polynomial-size edit graphs with rational affine edge
+scores and fixed lexicographic ties. It does not presume a polynomial
+algorithm for every exact profile score. For example, the exact
+sum-of-pairs affine gap model for aligning alignments has its own
+complexity barrier \cite[\S3.1]{wheeler}.
+
+A trace lists the winning candidates in a fixed bottom-up order.
+At fixed children, $p$ wins precisely when $s_p\ge s_b$ for each
+candidate later than $p$ and $s_p>s_b$ for each candidate earlier
+than $p$. For a trace these inequalities refer to the local
+instances read from that trace. A \emph{cell} below is a nonempty
+intersection of weak and strict affine halfspaces, and may have any
+dimension.
+
+\begin{theorem}[The cell of a progressive output]\label{thm:cells}
+For a fixed guide tree, each nonempty final-alignment parameter set
+in $D$ is one cell. It is the intersection of $D$ and the trace's
+local winner inequalities. Distinct cells partition $D$.
+\end{theorem}
+
+\begin{proof}
+A parameter yielding a trace satisfies its inequalities at every
+step. Conversely, if all inequalities hold, an induction through
+the nodes recreates the trace's child profiles and then its winner.
+Their intersection with $D$ is therefore exactly the trace cell.
+
+The final labelled alignment determines the alignment at each node.
+Restrict to the node's rows and remove the columns that are all gaps
+in those rows. At each step, an inserted column is all gaps on the
+side receiving the insertion, and every column of that side's profile
+contains some nongap character on that side. Hence restricting the
+parent profile recovers the child profile, and repeated restrictions
+recover all earlier profiles. The pattern of which sides contribute
+nongap characters to each parent column also recovers every move
+sequence. Thus final alignments and complete traces identify each other
+on this guide. Determinism then proves the partition assertion.
+\end{proof}
+
+\section{Discovering a single merge's cells}
+A merge may have exponentially many candidate paths. The following
+oracle algorithm enumerates only paths that are actually selected
+on its parameter cell $C$. Write $P$ for the compact closure of $C$.
+It is obtained by relaxing all strict inequalities, since interpolation
+toward any point of $C$ takes every point of the relaxation arbitrarily
+close to $C$. A rational relative interior point of a nonempty
+polytope is obtained by averaging its distinct vertices.
+
+\begin{lemma}[Local parametric merge oracle]\label{lem:oracle}
+For fixed $d$, all winners of one merge on $C$ and their exact
+winner cells within $C$ can be computed in time polynomial in the
+cell encoding, the bit length of the oracle's affine coefficients,
+the number of winners on $C$, and the costs of fixed-parameter
+oracle calls at rational points of polynomial encoding length.
+\end{lemma}
+
+\begin{proof}
+Start with the path selected at a rational point of $C$ and let $Q$
+be the set already found. For $q\in Q$ form the closed polytope
+\[
+P_q=P\cap\{\theta:s_q(\theta)\ge s_b(\theta)
+                          \text{ for every }b\in Q\}.
+\]
+Ignore $P_q$ if it does not meet $C$. Otherwise choose a rational
+point $x\in P_q\cap C$, for example the average of the vertices of
+$P_q$. That average is in the intersection, because an affine function
+nonnegative on $P_q$ and strictly positive somewhere in it is strictly
+positive at the average.
+
+Query each vertex $v$ of $P_q$. If the oracle's path $p$ has
+$s_p(v)>s_q(v)$, use a rational point $\theta$ on the segment from
+$v$ toward $x$ with $s_p(\theta)>s_q(\theta)$ and $\theta\ne v$,
+unless $v=x\in C$, when $v$ suffices. For example, with
+$\eta=s_p(v)-s_q(v)>0$ and $\xi=s_p(x)-s_q(x)$, take
+$\theta=(1-t)v+tx$ for $t=\eta/(2(\eta+|\xi|))$.
+Then $\theta\in P_q\cap C$. Query there and insert its winner into
+$Q$. This winner must be new because its score strictly exceeds the
+maximum over $Q$. Restart.
+
+If no vertex violates the known score, then every full candidate
+has score at most $s_q$ everywhere on $P_q$, by affineness and
+the convex hull of the vertices. For each nonempty face $F$ of
+$P_q$, query its relative interior if it meets $C$, again using
+the average of its vertices. On that relative interior every
+candidate's status as tied or strictly worse than $q$ is constant.
+Its equality set is a face or all of $P_q$ because it is the
+zero set of an affine function of fixed sign. The deterministic
+winner is therefore constant on that relative interior. If a
+query finds a new winner, insert it and restart. This checks faces
+of all dimensions, including vertices, and certifies paths chosen
+only on ties. When there is no new winner, the relative interiors
+of the tested faces cover $C$. All winners have now been found.
+Comparisons within $Q$ suffice to write their exact cells, as the
+global winner at every point is already among those paths.
+
+With $b$ weak inequality constraints in a bounded polytope in fixed
+dimension, all vertices can be generated from subsets of at most
+$d$ active constraints with independent normals. The ambient
+constraints include the affine hull in the lower-dimensional case.
+Each face is the intersection with at most $d$ independent
+tight equations chosen from the original constraints, by taking a
+basis of the active normals at a relative interior point of the
+face. Thus all faces, vertex averages, and feasibility tests above
+can be generated in polynomial time for fixed $d$. Exact rational
+linear algebra bounds the bit lengths of the vertices and sample
+points polynomially in the encodings and the number of generated
+vertices. Each restart adds a winner on $C$. This proves the
+complexity assertion.
+\end{proof}
+
+Checking only vertices can miss a deterministic winner. On the
+square $[-1,1]^2$ take the scores $x,-x,0,y-1,-y-1$.
+Give $y-1$ and $-y-1$ the highest priorities, then $0$, then $x$
+and $-x$. The path with score $0$ is selected along
+$x=0,\ -1<y<1$. Its two endpoints choose other tied paths.
+After the paths with scores $x,-x,y-1,-y-1$ are discovered, the
+selected path with score $0$ would still be missed by checking only
+vertices of their closed cells.
+
+\begin{theorem}[Output-polynomial refinement]\label{thm:refine}
+Under the merge-oracle hypothesis, for fixed $d$ the complete
+partition and the winning alignment of each cell can be computed in
+time polynomial in the input and the number $R$ of distinct output
+alignments on $D$. The method includes alignments selected only on
+boundary faces and preserves their exact parameter sets.
+\end{theorem}
+
+\begin{proof}
+If $D$ is empty the output is empty. Otherwise start with $D$ and walk through the guide tree in the fixed bottom-up
+order. On each current nonempty cell the earlier merge choices are fixed,
+so the next merge's profiles and candidates are fixed. Apply
+Lemma~\ref{lem:oracle} and replace the current cell by that merge's exact
+winner subcells. Each intermediate cell is the region of one trace
+prefix. It contains a parameter, so it extends to a complete trace,
+and distinct prefixes at the same stage have disjoint extensions.
+By Theorem~\ref{thm:cells} there are at most $R$ cells at every stage.
+A local call finds at most $R$ winners, and its output adds at most $R$
+inequalities per retained path. The total size of each constraint list
+is bounded by the input inequality count plus $R$ times the number
+of internal nodes. Explicitly, let $m$ be the number of stages,
+$h$ the number of inequalities for $D$, and $b=h+(m+1)R$.
+There are at most $(b+1)^d$ candidate faces or vertices per closed
+polytope. On one current cell with $r$ eventual winners, at most
+$r$ rounds test at most $r$ closed polytopes each, plus the initial
+query and at most one inward query per round. Thus the number of
+oracle calls is bounded by $4mR(R+1)^2(b+1)^d$.
+The query encodings and all intermediate descriptions are also
+polynomially bounded for fixed $d$.
+\end{proof}
+
+\section{Parameter-dependent guide trees and prior work}
+The local cell proof applies to any finite deterministic sequence
+of affine-score choices whose alternatives depend only on earlier
+choices. For instance, affine pairwise distance tables may be clustered
+by UPGMA. Within a fixed clustering transcript, the cluster distances
+are affine combinations of the starting distances, and the next merge
+is an affine-score decision. A parameter-dependent table of optimal
+pairwise affine scores can first be refined by the same oracle scheme.
+The method then enumerates the complete transcript cells, including
+tree selection and profile merges. Several different guide transcripts
+can give the same final alignment, and the output bound for this
+version counts complete transcripts. The assumptions here do not cover
+nonaffine score normalization or arbitrary iterative changes to old
+profiles.
+
+Polytope propagation \cite[\S2]{pachter} and output-sensitive
+enumeration of supported optimizer points \cite[Theorems~1--2]{bokler}
+provide tools for a single fixed optimization problem. The
+local certificate here retains deterministic ties on all faces and
+is reapplied after each change of children. The progressive output
+bound follows from reconstructing the trace from the final alignment,
+rather than treating the aligner as a single global objective.
+Parameter advising in \cite[\S5]{advisor} chooses among supplied
+parameter settings to score alignments. It addresses a different
+task from enumerating all exact parameter cells.
+
+The-Anh Vu-Le directed this contribution. OpenAI Codex developed the
+argument, wrote the manuscript and the verification code, and drafted
+the Lean statements. Lean compilation is deferred.
+
+\begin{thebibliography}{9}
+\bibitem{original} D. Fern\'andez-Baca, T. Sepp\"al\"ainen and G. Slutzki.
+Parametric multiple sequence alignment and phylogeny construction.
+\emph{J. Discrete Algorithms} 2 (2004), 271--287.
+\href{https://doi.org/10.1016/S1570-8667(03)00078-9}{doi:10.1016/S1570-8667(03)00078-9}.
+\bibitem{wheeler} T. J. Wheeler and J. D. Kececioglu.
+Multiple alignment by aligning alignments.
+\emph{Bioinformatics} 23 (2007), i559--i568.
+\href{https://doi.org/10.1093/bioinformatics/btm226}{doi:10.1093/bioinformatics/btm226}.
+\bibitem{pachter} L. Pachter and B. Sturmfels.
+Parametric inference for biological sequence analysis.
+\emph{PNAS} 101 (2004), 16138--16143.
+\href{https://doi.org/10.1073/pnas.0406011101}{doi:10.1073/pnas.0406011101}.
+\bibitem{bokler} F. B\"okler and P. Mutzel.
+Output-sensitive algorithms for enumerating the extreme nondominated
+points of multiobjective combinatorial optimization problems.
+\emph{ESA} (2015), 288--299.
+\href{https://doi.org/10.1007/978-3-662-48350-3_25}{ESA 2015, Chapter 25}.
+\bibitem{advisor} J. Kececioglu and D. DeBlasio.
+Accuracy estimation and parameter advising for protein multiple sequence
+alignment. \emph{J. Comput. Biol.} 20 (2013), 259--279.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3619150/}{Primary text}.
+\end{thebibliography}
+\end{document}
