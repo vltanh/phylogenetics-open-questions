@@ -19,7 +19,7 @@ A draft's manuscript, code, checks and Lean project live together under `answers
 
 ## Text
 
-Statements, `known`, scopes and what a source `shows` are plain text with mathematics in TeX between dollar signs, as in `$O(n^{k/2-\epsilon})$`; the site sets it with KaTeX. A package of this repository is named by its path, `answers/packages/<package>`, and the site links it.
+Statements, `known`, scopes and what a source `shows` are plain text with mathematics in TeX between dollar signs, as in `$O(n^{k/2-\epsilon})$`; the site sets it with KaTeX. A package of this repository is named by its path, `answers/packages/<package>`, and the site links it; a question's `known` says "a draft on GitHub" instead, and leaves the path to the answer.
 
 ## Questions and papers
 
