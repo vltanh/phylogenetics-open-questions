@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\stable}{\operatorname{STAB}}
+\title{Odd-cycle facets and exact separation for sparse alignment traces}
+\author{The-Anh Vu-Le \\ OpenAI Codex}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Reinert and colleagues asked whether separating more facet classes
+could strengthen the upper bounds used to align multiple sequences.
+We construct sparse trace graphs with rows of length at most two
+whose faces with attachments fixed contain arbitrary stable-set
+polytopes. On the full trace polytope, each odd cycle of the
+underlying graph gives a facet, even when that cycle has chords.
+A parity shortest-path algorithm separates these facets in
+polynomial time. On each odd ring, the new cut closes a half-unit
+gap left by the original relaxation for an all-unit objective.
+The analogous lifted clique facets have NP-complete separation.
+\end{abstract}
+
+\section{Sparse maximum-weight traces}
+
+Reinert et al.\ model a multiple alignment using an extended
+alignment graph. Its positions are grouped by row and the
+successive positions in each row are joined by a directed order
+arc. An undirected match joins positions in distinct rows.
+A trace is a set of matches that can be placed in common columns
+simultaneously while preserving every row's order. The trace
+polytope is the convex hull of the incidence vectors.
+One can test feasibility by contracting the connected components
+of the chosen matches and checking the resulting order graph
+for directed cycles, counting loops as cycles. The implication
+in one direction follows from column order. In the other
+direction, a topological order assigns distinct columns to the
+components. This is the argument underlying the mixed-cycle
+characterization \cite[Theorem 1 and \S\S2--3]{reinert}.
+
+The original paper derives mixed-cycle, chorded-mixed-cycle,
+ladder and pairwise clique inequalities and asks for additional
+separators to improve the computational bounds
+\cite[\S\S3--5, pp.~245--248]{reinert}. The journal follow-up
+separates mixed cycles and pairwise cliques for the generalized
+block trace by shortest paths and pairgraphs. Its Section~4.2
+uses a heuristic odd-cycle separator for a different RNA
+structure-alignment polytope. Those odd cycles involve a base-pair
+variable and structure-specific conflicts. Its Section~5 tests
+maximum trace, block trace and RNA instances with the
+corresponding routines \cite[\S\S3.1, 4.1--4.2 and 5]{journal}.
+Here each variable is a single match of an ordinary sequence
+trace. There are no block variables or base-pair variables.
+
+\section{Embedding graphs of conflicts}
+
+Let \(G=(V,E)\) be any finite simple undirected graph. Construct
+an alignment graph \(A(G)\) as follows.
+\begin{itemize}
+\item For every \(v\), make two distinct singleton rows with
+positions \(L_v,R_v\). Add one match \(x_v=\{L_v,R_v\}\).
+\item For each orientation \(u\to v\) of every edge of \(G\),
+make a fresh two-position row with order \(p_{uv}<q_{uv}\).
+Add matches \(y^0_{uv}=\{L_u,p_{uv}\}\) and
+\(y^1_{uv}=\{q_{uv},R_v\}\). These are the attachments.
+\end{itemize}
+The notation also denotes each match's incidence coordinate.
+Write \(F_{uv}\) for the four attachments of \(\{u,v\}\).
+Different edges of \(G\) have disjoint attachment sets. There
+are \(2|V|+2|E|\) rows and \(|V|+4|E|\) match variables.
+The undirected match graph is a forest. Choosing a different
+column for each match component therefore realizes exactly
+the selected matches as well.
+
+\begin{lemma}[Directed cycles after contraction]\label{contract}
+For an integral choice of matches, put \(S=\{v:x_v=1\}\).
+On \(S\) retain the directed edge \(u\to v\) when both
+\(y^0_{uv}\) and \(y^1_{uv}\) are chosen. The choice is a
+trace if and only if this directed graph is acyclic. In
+particular, when all attachments are chosen, the feasible
+sets \(S\) are exactly the stable sets of \(G\).
+\end{lemma}
+\begin{proof}
+After contracting chosen matches, an unmatched \(p_{uv}\)
+is a source and an unmatched \(q_{uv}\) is a sink. With
+both attachments present, the order arc runs from the
+component of \(L_u\) to that of \(R_v\). When \(x_v\)
+is absent its two hubs are separate: the left hub is
+a source and the right one a sink. Neither can lie on
+a directed cycle. Removing such sources and sinks leaves
+exactly the claimed directed graph. With every attachment
+present, adjacent chosen vertices form a directed 2-cycle,
+whereas a stable set has no remaining arcs.
+\end{proof}
+
+Consequently the face where all attachments are one projects
+bijectively to \(\stable(G)\). The full trace polytope has
+dimension \(|V|+4|E|\) because the empty trace and every
+singleton match are feasible.
+
+\section{Valid inequalities and facets}
+
+Let \(Q\) be any subgraph of \(G\) with at least one vertex,
+allowing an arbitrary subset of the graph edges on its
+chosen vertices. Let \(\alpha(Q)\) denote its stability
+number and \(F(Q)=\bigcup_{uv\in E(Q)}F_{uv}\).
+
+\begin{theorem}[Lifting a rank inequality]\label{facets}
+The inequality
+\[
+  \sum_{v\in V(Q)} x_v + \sum_{f\in F(Q)} y_f
+     \ \le\ \alpha(Q)+4|E(Q)|
+  \tag{1}
+\]
+is valid for the trace polytope of \(A(G)\).
+It defines a facet if the maximum stable sets of \(Q\)
+affinely span the rank-equality hyperplane, and removing
+any edge of \(Q\) increases its stability number.
+Both conditions hold when \(Q\) is a clique of at least
+two vertices or an odd simple cycle.
+\end{theorem}
+\begin{proof}
+For a trace, say an edge \(uv\) of \(Q\) is damaged when
+some attachment in \(F_{uv}\) is missing. Both endpoints
+can be selected only on a damaged edge, by Lemma~\ref{contract}.
+If there are \(d\) missing attachments there are at most
+\(d\) damaged edges. By deleting at most one selected vertex
+per damaged edge, one obtains a stable set of \(Q\).
+Thus at most \(\alpha(Q)+d\) vertices of \(Q\) were selected,
+proving (1).
+
+To prove the dimension assertion, first set every attachment
+of \(Q\) to one, all outside coordinates to zero, and select
+the maximum stable sets of \(Q\). By hypothesis these tight
+traces span \(|V(Q)|-1\) directions in the vertex coordinates.
+For each \(f\in F_{uv}\), set only that attachment of \(Q\)
+to zero and select a stable set of size \(\alpha(Q)+1\) in
+\(Q-uv\). It includes both \(u,v\) and has no other selected
+adjacency. Only one of the two arcs between these vertices
+survives, so this is a trace by Lemma~\ref{contract}.
+It is tight and gives a new independent direction in the
+coordinate of \(f\). Next, take a tight trace of the first
+kind and add one outside match at a time. An outside
+attachment by itself cannot create an arc between two merged
+hubs. An outside \(x_w\) alone has no incident attached order
+arcs. Hence these are tight traces and supply one independent
+direction per outside coordinate. The resulting affine
+dimension is the number of variables minus one.
+
+For a clique of size at least two, the singleton choices
+span its rank-equality hyperplane, and deleting any edge
+allows its two endpoints. For a cycle \(n=2k+1\), its stability
+number is \(k\). The rotations of
+\(\{i,i+2,\ldots,i+2k-2\}\) give \(k\)-sets. Comparing the
+starts \(i\) and \(i+2\) gives a difference of adjacent
+coordinates \(e_{i-1}-e_i\) with cyclic indices. These
+differences span the rank-equality hyperplane's directions.
+Deleting any edge makes a path on \(2k+1\) vertices and
+allows \(k+1\) selected vertices.
+\end{proof}
+
+Because cycles are used as subgraphs, the facet proof
+also covers cycles with chords in \(G\). The chord's
+attachments remain outside the support and each outside
+variable can be varied as in the proof. The validity argument
+also applies whenever this marked construction occurs as
+a sub-instance of a larger alignment graph. The full
+facet claim is for \(A(G)\), where the outside coordinates
+are exactly the remaining construction variables.
+
+\section{Separation}
+
+For a rational point in the unit cube set
+\(\delta_{uv}=\sum_{f\in F_{uv}}(1-y_f)\).
+The original mixed-cycle inequality for the two orientations
+of \(uv\) is \(x_u+x_v\le1+\delta_{uv}\): the corresponding
+cycle uses both vertex matches and all four attachments.
+Check these inequalities first. If any fails, return it.
+Otherwise define
+\[
+             \ell_{uv}=1-x_u-x_v+2\delta_{uv}\ \ge 0.
+\]
+
+\begin{theorem}[Exact odd-cycle separation]\label{separator}
+If the pair mixed-cycle inequalities above hold, an odd
+cycle \(Q\) violates (1) exactly when its \(\ell\)-length is
+less than one. All odd-cycle inequalities can be separated
+using \(O(|V|(|E|+|V|)\log(|V|+2))\) arithmetic and comparison
+operations on the marked graph.
+\end{theorem}
+\begin{proof}
+Summing \(\ell\) along a simple cycle of length \(2k+1\)
+gives \(2k+1-2\sum_{v\in V(Q)} x_v+
+  2\sum_{uv\in E(Q)}\delta_{uv}\).
+Comparison with one is exactly comparison with (1).
+Build a two-layer graph with vertices \((v,0),(v,1)\).
+Each edge of \(G\) goes between opposite layers with
+its specified length in both directions. For every \(v\),
+find a shortest path from \((v,0)\) to \((v,1)\). Break
+ties in length by the fewest edges. This is the standard
+parity-cover construction for stable-set odd-cycle cuts
+\cite[Remark 1, p.~369, eqs.~(17)--(18)]{gerards}.
+
+Each odd simple cycle gives such a path, with its weight.
+Conversely, choose the globally shortest path with the
+fewest edges among ties. It projects to a closed odd walk
+in \(G\). If it has a repeated vertex besides its closure,
+split it there into two shorter closed walks, one odd.
+The odd walk has no greater weight because all lengths are
+nonnegative. It is therefore a better path by the tie rule
+when lifted from its own starting vertex, a contradiction.
+The globally minimizing walk is thus an odd simple cycle,
+and also maximizes violation. Dijkstra's algorithm on
+the two-layer graph for each root gives the stated bound.
+\end{proof}
+
+An odd-cycle cut is also a single Chv\'atal--Gomory
+rounding of the original pair constraints and box bounds.
+Take half the sum of the pair mixed-cycle inequalities on
+the cycle and half the sum of \(y_f\le1\) on its attachments.
+The resulting left-hand side is integral on a trace and
+the right-hand side is \(4n+n/2\). Rounding down gives (1).
+
+\begin{proposition}[Hardness of clique-facet separation]\label{clique}
+Deciding whether some clique inequality of (1) is violated
+is NP-complete, even on marked instances and on points
+that satisfy the pair mixed-cycle and all the odd-cycle
+cuts above.
+\end{proposition}
+\begin{proof}
+Given \(G\) and a target clique size \(k\ge4\), take
+\(y_f=1\) for every attachment and \(x_v=1/(k-1)\) for
+every vertex. For a clique its right-hand side in (1)
+is \(1+4|E(Q)|\), so the cut is violated exactly for a
+clique of size at least \(k\). The pair cuts hold because
+\(2/(k-1)\le1\). Every odd edge length is
+\(1-2/(k-1)\ge1/3\), so the odd-cycle cuts hold as well.
+The reduction is polynomial in graph size and bit length.
+CLIQUE remains NP-complete with \(k\ge4\), since smaller
+targets can be decided directly \cite[\S4]{karp}.
+A violating clique is a certificate checked by exact
+rational comparison.
+\end{proof}
+
+\section{A strict upper-bound improvement}
+
+Let \(G\) consist of a single odd ring with \(n=2k+1\)
+vertices, and give every match objective coefficient one.
+The point with \(x_v=1/2\) and \(y_f=1\) satisfies every
+mixed-cycle inequality. Any mixed cycle uses at least
+two distinct vertex matches, because its projected closed
+walk visits at least two vertices of the loopless graph
+\(G\). Hence its total deficit is at least one. No pair
+of physical rows has more than one match, so all pairwise
+clique inequalities are single-coordinate bounds.
+
+There is also no chord of a simple mixed cycle in this
+construction. If an attachment-row position is on a cycle,
+its only incident match must be used for entry or exit.
+If a hub is on a cycle, its \(x_v\) must be used to connect
+incoming order information on its right to outgoing order
+information on its left. Thus no unused match joins two
+vertices on the cycle. In particular the original chorded
+and ladder classes supply no additional cuts here. Each
+mixed cycle uses at least six match edges, so there is no
+three-match conflict required by the original multi-chord
+ladder hypothesis either.
+
+The all-unit objective at this point is \(4n+n/2\).
+Summing the pair mixed-cycle constraints gives
+\[
+ 2\sum_v x_v\le n+\sum_{uv}\delta_{uv}.
+\]
+Since \(\sum_f y_f=4n-\sum_{uv}\delta_{uv}\), this also
+certifies \(4n+n/2\) as the old upper bound. The odd-cycle
+facet lowers the bound to \(4n+k\), attained by a maximum
+stable set with every attachment present. Disjoint unions
+of \(q\) such rings have additive optima and an old gap of
+\(q/2\), closed by one cut per component.
+
+The executable separator expects a marked graph and a
+fractional vector. On generated instances, checks compare
+4,000 projected feasibility tests with direct order
+contraction, 200 separator outcomes with the relevant
+pair cut or direct odd-cycle enumeration, and 14 exact
+facet certificates with 1,027 tight traces. It exhausts
+32,768 match subsets on the three-cycle construction.
+The example gives a stronger relaxation and closes an
+explicit objective gap. Discovering these marked
+sub-instances in arbitrary alignment graphs and measuring
+running-time gains on the original datasets remain open.
+The-Anh Vu-Le directed the work. OpenAI Codex developed the
+construction and proofs, coded the checks and drafted Lean.
+
+\begin{thebibliography}{9}
+\bibitem{reinert} K. Reinert, H.-P. Lenhof, P. Mutzel,
+K. Mehlhorn, and J. D. Kececioglu.
+A branch-and-cut algorithm for multiple sequence alignment.
+\emph{RECOMB} (1997), 241--250.
+\href{https://doi.org/10.1145/267521.267845}{DOI}.
+\bibitem{journal} J. Kececioglu, H.-P. Lenhof, K. Mehlhorn,
+P. Mutzel, K. Reinert, and M. Vingron.
+A polyhedral approach to sequence alignment problems.
+\emph{Discrete Applied Mathematics} 104 (2000), 143--186.
+\href{https://doi.org/10.1016/S0166-218X(00)00194-3}{DOI}.
+\bibitem{gerards} A. M. H. Gerards and A. Schrijver.
+Matrices with the Edmonds--Johnson property.
+\emph{Combinatorica} 6 (1986), 365--379.
+\href{https://ir.cwi.nl/pub/1758/1758D.pdf}{Author copy}.
+\bibitem{karp} R. M. Karp.
+Reducibility among combinatorial problems.
+\emph{Complexity of Computer Computations} (1972), 85--103.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{DOI}.
+\end{thebibliography}
+\end{document}
