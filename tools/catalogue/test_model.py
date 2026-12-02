@@ -95,6 +95,25 @@ class Index(unittest.TestCase):
         self.assertEqual(index["papers"]["q2021"]["answers"], [{"question": "p2020.1", "answer": "pub", "type": "resolution"}])
 
 
+class Site(unittest.TestCase):
+    def test_answers_carry_credits_and_checks(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("site_data", Path(__file__).with_name("site.py"))
+        site = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(site)
+        d = catalogue()
+        rid = link(d, "d", "resolution")
+        check(d, rid, "r", "passed")
+        prov = site.Provenance(d)
+        entry = site.answer_entry(d["answers"]["d"], d["relationships"][rid], PAPERS, Derived(d), prov, [])
+        self.assertEqual(entry["credits"], [{"name": "Agent", "role": "by", "type": "ai"},
+                                            {"name": "Maintainer", "role": "directed by", "type": "human"}])
+        (fit,) = entry["stages"]["fit"]
+        self.assertEqual((fit["outcome"], fit["by"], fit["type"], fit["independent"]), ("passed", "Reviewer", "human", True))
+        self.assertNotIn("paper", entry["stages"])
+        self.assertEqual(entry["check"], "independently_checked")
+
+
 class Validate(unittest.TestCase):
     def test_references(self):
         d = catalogue()
