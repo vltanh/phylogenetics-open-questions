@@ -1,0 +1,131 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=28mm]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{An exact linear-arithmetic TKF91 likelihood for a homopolymer and an arbitrary sequence}
+\author{The Phylogenetics Open Questions contributors}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hein et al.\ ask how to reduce the number of likelihood evaluations in TKF91 parameter fitting and the cost of the likelihood recursion. When a source sequence is a homopolymer, we show that its full observed-data pair likelihood with an arbitrary target depends on the target letters only through their frequencies. A univariate coefficient recursion evaluates this likelihood in linear arithmetic time for a fixed alphabet. The same calculation gives the exact gradient and Hessian from the transition-probability derivatives in one arithmetic pass. Applied to the original grid recurrence, this differentiation also removes displaced finite-difference probes for arbitrary input pairs.
+\end{abstract}
+
+\section{The likelihood being computed}
+
+Hein, Wiuf, Knudsen, M{\o}ller, and Wibling \cite{hein} used a band, an initial guess, and BFGS for pairwise TKF91 likelihood. Their Figure 8 used 28 likelihood evaluations and notes that the derivatives, computed numerically there, could instead be obtained by dynamic programming. Their Equation (5) already reduces the earlier Thorne--Kishino--Felsenstein recursion \cite{tkf} to one scalar recurrence of quadratic size. We use this exact full-grid objective, with independent links, the immortal link, stationary letter probabilities, and hidden alignments summed out.
+
+Use insertion and deletion rates $0<\lambda<\mu$, an evolutionary separation $t>0$, positive stationary letter probabilities $\pi_y$, and the substitution transition matrix $P(t)$. For the joint stationary pair whose parent position may be exchanged with its descendant, take reversible substitutions as in Hein et al.\ Write $\rho=\lambda/\mu$, $q=\exp(-\mu t)$, and set
+\[
+\beta=\frac{1-\exp((\lambda-\mu)t)}{\mu-\lambda\exp((\lambda-\mu)t)},\qquad
+b=\lambda\beta,\qquad d=\mu\beta,\qquad
+w_{xy}=q(1-b)\frac{P_{xy}(t)}{\pi_y}+(1-q-d)(1-b).
+\]
+Here $d=p'_0$ is the probability of an empty mortal family, $b$ is the common geometric continuation parameter, and
+$w_{xy}=p_1P_{xy}(t)/\pi_y+p'_1$ gives the normalized first-letter weight of a nonempty mortal family. These are the descendant-family probabilities of Figure 1 in \cite{hein}. For the two prefixes $x_1\ldots x_i$ and $y_1\ldots y_j$, remove the immortal termination factor and the stationary target letter weights by defining
+\[
+F_{ij}=\frac{\Pr(y_1\ldots y_j\mid x_1\ldots x_i)}
+                  {(1-b)\prod_{v=1}^j\pi_{y_v}}.
+\]
+The boundary values are $F_{i0}=d^i$ and $F_{0j}=b^j$. Dividing Equation (5) of \cite{hein} by the same factor gives
+\begin{equation}
+F_{ij}=dF_{i-1,j}+bF_{i,j-1}+(w_{x_i y_j}-bd)F_{i-1,j-1}.
+\label{eq:grid}
+\end{equation}
+The stationary probability of the source is $(1-\rho)\rho^m\prod_{v=1}^m\pi_{x_v}$. Multiplying by that probability and the removed target factor gives the original joint likelihood.
+
+\section{A coefficient recursion}
+
+\begin{theorem}
+Let the target word have length $n$ and counts $N_y$. Suppose that every source row of the normalized weights used in \eqref{eq:grid} agrees on the target letters. This holds for a source word $a^m$, with $w_y=w_{ay}$. Write $s$ for the number of letters with positive counts and $K=\min(m,n)$. For $b,d>0$, set
+\[
+c_y=\frac{w_y}{b},\qquad H(u)=\prod_{y:N_y>0}(1+c_yu)^{N_y},\qquad h_k=[u^k]H(u).
+\]
+Then
+\begin{equation}
+F_{mn}=b^n\sum_{k=0}^{K}\binom{m}{k}d^{m-k} h_k.
+\label{eq:coeff}
+\end{equation}
+The counts can be read in $O(m+n)$ work, including testing whether the source is constant. After the weight table has been computed, the arithmetic cost is
+$O(s^2+(s+1)K+\log(m+1)+\log(n+1))$.
+The same formula applies when one word is empty. In the stationary reversible model either member of the pair can be used as the source.
+\end{theorem}
+
+\begin{proof}
+For each target prefix let $G_j(z)=\sum_{i\ge 0}F_{ij}z^i$. For a finite source whose rows agree, extend it beyond row $m$ using the same normalized weights. This cannot affect any term up to degree $m$. Including the boundary at $i=0$ gives
+\[
+G_0(z)=\frac{1}{1-dz},\qquad
+(1-dz)G_j(z)=(b+(w_{y_j}-bd)z)G_{j-1}(z).
+\]
+Equivalently,
+\[
+G_n(z)=\frac{b^n}{1-dz}
+    H\!\left(\frac{z}{1-dz}\right).
+\]
+The coefficient of $z^m$ of $z^k/(1-dz)^{k+1}$ is
+$\binom{m}{k}d^{m-k}$ when $k\le m$, proving \eqref{eq:coeff}.
+
+To compute the first $K$ coefficients of $H$, use $A(u)H'(u)=B(u)H(u)$ with
+\[
+A(u)=\prod_{y:N_y>0}(1+c_yu),\qquad
+B(u)=\sum_{y:N_y>0}N_yc_y\prod_{\substack{z:N_z>0\\z\ne y}}(1+c_zu).
+\]
+Build $A,B$ together, starting at $A=1,B=0$, with the update
+$A_{\rm new}=(1+c_yu)A$, $B_{\rm new}=(1+c_yu)B+N_yc_y A$.
+This takes $O(s^2)$ arithmetic operations. Since $A_0=h_0=1$, the coefficients satisfy, for $h=1,\ldots,K$,
+\begin{equation}
+h h_h=\sum_{r=0}^{\min(s-1,h-1)}B_r h_{h-1-r}
+       -\sum_{r=1}^{\min(s,h-1)} A_r(h-r)h_{h-r}.
+\label{eq:derivative-recurrence}
+\end{equation}
+The first sum is empty if $s=0$. The binomial terms in \eqref{eq:coeff} start at $d^m$ and use the consecutive ratio $(m-k)/((k+1)d)$. The two initial powers use repeated squaring. This gives the stated count. Empty input reduces to the corresponding boundary value.
+\end{proof}
+
+A target permutation leaves both the coefficient calculation and the removed target-letter factor invariant. The hypothesis also covers nonconstant sources whose used rows agree on the target support. A homopolymer satisfies the hypothesis throughout parameter fitting. Agreement at a single parameter value suffices for the likelihood value at that point. The derivative calculation below uses agreement as functions on a neighborhood.
+
+\section{Parameter fitting}
+
+\begin{theorem}
+In a neighborhood where the rates remain in the above domain and the primitive weights and stationary probabilities are twice continuously differentiable in $p$ real parameters, the likelihood, its gradient, and its Hessian can be evaluated together. For a pair with source rows agreeing throughout this neighborhood, the arithmetic count after the primitive evaluations is at most $O(1+p^2)$ times that of the coefficient algorithm. For arbitrary pairs the same bound on overhead applies to the original $O((m+1)(n+1))$ grid recurrence.
+\end{theorem}
+
+\begin{proof}
+Carry a scalar value $v$, gradient $g$ and Hessian $J$ at each arithmetic operation. For multiplication of factors $f,g$ with respective values $v_f,v_g$, gradients $g_f,g_g$ and Hessians $J_f,J_g$, the Hessian is
+\[
+v_fJ_g+v_gJ_f+g_fg_g^\top+g_gg_f^\top.
+\]
+For reciprocation of a nonzero factor of value $v$, the gradient is $-g/v^2$ and the Hessian is $2gg^\top/v^3-J/v^2$. Addition is componentwise. These rules and induction over the arithmetic operations prove the statement. Positive $b,d$ ensure that the divisions in the compressed algorithm are defined. Include the stationary prefactors in the same pass. Stationary factors can be computed from the two letter histograms by taking powers. With likelihood $L>0$, the log-likelihood derivative and Hessian are $g/L$ and $J/L-gg^\top/L^2$.
+\end{proof}
+
+This supplies exact derivative data to a local search such as BFGS without its displaced finite-difference likelihood evaluations. The number of line-search trials depends on the data and optimizer. The arithmetic count uses unit-cost field operations, and the coefficient recurrence can have cancellation in floating-point arithmetic. The implementation accompanying this paper uses rational arithmetic for the tested parameterizations. The results concern exact arithmetic. A general floating-point timing or accuracy guarantee would require additional analysis.
+
+\section{Relationship to prior work and checks}
+
+Holmes \cite{holmes} proposed evolutionary expectation maximization for TKF91 indel rates, with an extension to unaligned inputs using alignment expectations. It changes the optimizer and uses expected event statistics. Lunter, Mikl{\'o}s, Song, and Hein \cite{lunter} improved the state representation for arbitrary fixed trees in a multiple-sequence likelihood, for which the generic grid still depends on the product of the sequence lengths. These methods retain the sequence-grid calculation for arbitrary unaligned pairs.
+
+The exact replay compares the family sum of Hein et al.\ Equation (1) with Equation (5), then compares histogram and grid evaluations and their first and second derivatives. The tests include asymmetric stationary composition, empty sequences, negative diagonal coefficients of \eqref{eq:grid}, and nonconstant sources with coincident rows on the target support. Physical test settings use insertion rate half the deletion rate and F81 substitution probabilities. An example with 40 and 42 letters uses 40 nonconstant coefficients in place of the 1680 interior grid entries. The solution leaves the general per-grid-cell speed question open.
+
+\paragraph{Attribution.}
+Hein and colleagues posed this question and supplied the original recursion. Thorne, Kishino, and Felsenstein developed TKF91. OpenAI Codex derived and documented the coefficient calculation under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{9}
+\bibitem{hein} J.\ Hein, C.\ Wiuf, B.\ Knudsen, M.\ B.\ M{\o}ller, and G.\ Wibling,
+\emph{Statistical alignment: computational properties, homology testing and goodness-of-fit},
+J.\ Mol.\ Biol.\ 302 (2000), 265--279.
+\href{https://doi.org/10.1006/jmbi.2000.4061}{DOI: 10.1006/jmbi.2000.4061}.
+\bibitem{tkf} J.\ L.\ Thorne, H.\ Kishino, and J.\ Felsenstein,
+\emph{An evolutionary model for maximum likelihood alignment of DNA sequences},
+J.\ Mol.\ Evol.\ 33 (1991), 114--124.
+\href{https://doi.org/10.1007/BF02193625}{DOI: 10.1007/BF02193625}.
+\bibitem{holmes} I.\ Holmes,
+\emph{Using evolutionary Expectation Maximization to estimate indel rates},
+Bioinformatics 21 (2005), 2294--2300.
+\href{https://doi.org/10.1093/bioinformatics/bti177}{DOI: 10.1093/bioinformatics/bti177}.
+\bibitem{lunter} G.\ A.\ Lunter, I.\ Mikl{\'o}s, Y.\ S.\ Song, and J.\ Hein,
+\emph{An efficient algorithm for statistical multiple alignment on arbitrary phylogenetic trees},
+J.\ Comput.\ Biol.\ 10 (2003), 869--889.
+\href{https://doi.org/10.1089/106652703322756122}{DOI: 10.1089/106652703322756122}.
+\end{thebibliography}
+\end{document}
