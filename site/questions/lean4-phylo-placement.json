@@ -342,30 +342,65 @@
    "tag": "problem",
    "state": "solved",
    "at": "Discussion, p. 831",
-   "answer": "ADCL minimization is the $p$-median ($k$-medoids) problem on a tree with facilities restricted to leaves, so it can be solved exactly in polynomial time, $O(kn^2)$, by Tamir's algorithm. PARNAS proves this for leaf-weighted ADCL. The same reduction covers a mass distribution made of finitely many placements once edges are subdivided at the placement points.",
+   "answer": "Minimum average distance to a closest leaf is a polynomial-time tree-median problem. PARNAS proves this for leaf-weighted demand. Subdividing edges at the finite placement locations allows the generalized tree-median algorithm to handle interior demand as well.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The reduction preserves distances and the objective, giving an exact $O(kN^2)$ algorithm in the size $N$ of the subdivided tree. It applies to all finite nonnegative placement masses.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An O(pn^2) algorithm for the p-median and related problems on tree graphs",
+       "url": "https://doi.org/10.1016/0167-6377(96)00021-1",
+       "authors": "Tamir",
+       "year": "1996",
+       "shows": "Tamir gives an $O(pN^2)$ tree-median algorithm with vertex-specific demand costs and facility costs. In the finite-placement ADCL problem, subdivide at each placement, weight the resulting demand vertices, and restrict candidate facilities to the original leaves."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction preserves distances and the objective, giving an exact $O(kN^2)$ algorithm in the size $N$ of the subdivided tree. It applies to all finite nonnegative placement masses.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt044", "https://doi.org/10.1016/0167-6377(96)00021-1", "https://www.sciencedirect.com/science/article/pii/0167637796000211", "https://markin-alex.github.io/documents/papers/MarkinA_SystematicBiology_2023.pdf#page=3"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The published formulation places demand at leaves and can account for coverage radii, prior representatives and choice restrictions. Generalized tree medians also accommodate interior placement demand.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "PARNAS: Objectively Selecting the Most Representative Taxa on a Phylogeny",
        "url": "https://doi.org/10.1093/sysbio/syad028",
        "authors": "Markin, Wagle, Grover, Vincent Baker, Eulenstein, Anderson",
        "year": "2023",
-       "shows": "Identifies ADCL minimization (Matsen et al.'s Problem 1, with leaf weights) as the k-medoids problem on a tree and proves (Proposition 1) that it and a generalization with a coverage radius and prior representatives reduce to Tamir's generalized p-median on trees, so they are solvable exactly in polynomial time."
-      },
-      {
-       "title": "An O(pn^2) algorithm for the p-median and related problems on tree graphs",
-       "url": "https://doi.org/10.1016/0167-6377(96)00021-1",
-       "authors": "Tamir",
-       "year": "1996",
-       "shows": "Solves the generalized $p$-median problem on trees, with node-specific costs for facilities and nondecreasing client functions, in $O(pn^2)$ time; this is the algorithm PARNAS reduces ADCL to."
+       "shows": "Markin and coauthors reduce leaf-weighted ADCL and its coverage generalization to a generalized tree $p$-median. The exact dynamic program runs in $O(kn^2)$ time for $n$ tree leaves and $k$ representatives."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The published formulation places demand at leaves and can account for coverage radii, prior representatives and choice restrictions. Generalized tree medians also accommodate interior placement demand.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt044", "https://doi.org/10.1093/sysbio/syad028", "https://markin-alex.github.io/documents/papers/MarkinA_SystematicBiology_2023.pdf#page=3", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627562/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -376,17 +411,18 @@
    "tag": "direction",
    "state": "partial",
    "at": "Discussion, p. 831",
+   "answer": "PARNAS gives a practical exact algorithm for leaf-weighted tree medians and reports benchmarks against the original ADCL methods. A different draft gives an exact batched computation of every one-swap score for a fixed selection on a weighted tree.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "With $N$ subdivided vertices, $M$ demand locations, $F$ candidate leaves and $k$ selected leaves, a full pass takes $O(N\\log N+(M+F)\\log^2N+kF\\log N)$ arithmetic operations. The bound covers one exact pass. The paper leaves iteration counts and measured speed relative to PARNAS open.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Partial — complete ADCL swap scores on weighted trees",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/matsen2013-closest-leaf.2-tree-swap-scores",
-       "shows": "Partial answer to catalogue question matsen2013-closest-leaf.2. The source-reviewed, uncompiled Lean draft proves exact finite-set exchange-cost identities, including nearest-neighbor ties and singleton selections. It then derives truncated-distance aggregation from an explicit structural separator certificate on weighted Boolean edge cuts. The certificate specifies a unique surviving component and cut-between routing; it does not assume the desired score identity. Signed weights are permitted in the algebra. Threshold moments and an incidence budget support a batched evaluator. The accompanying paper and Python prototype instantiate the certificate on ordinary weighted trees using centroid decomposition, with a complete-pass arithmetic bound $O(N \\log N + (M+F) \\log^2 N + kF \\log N)$, streamed rows, and no distance matrix. The graph-to-certificate construction, nearest-pair implementation, operation-count analysis, and executable are outside the Lean proof scope. This is an exchange-pass algorithm, with no claim of global convergence or measured speed improvement. Classical fast-interchange identities, tree separators, and prior exact ADCL methods are explicitly credited. Literature priority and external review are not certified.",
+       "shows": "The draft evaluates every one-for-one exchange for a fixed ADCL selection using centroid-decomposition queries and the nearest two representatives. The weighted-tree algorithm shares work across removal choices and avoids a pairwise distance matrix.",
        "draft": true
       }
      ],
@@ -420,7 +456,49 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. With $N$ subdivided vertices, $M$ demand locations, $F$ candidate leaves and $k$ selected leaves, a full pass takes $O(N\\log N+(M+F)\\log^2N+kF\\log N)$ arithmetic operations. The bound covers one exact pass. The paper leaves iteration counts and measured speed relative to PARNAS open.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt044", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd683ddd51611963de553050ff934d752fa71c4e/answers/packages/matsen2013-closest-leaf.2-tree-swap-scores/docs/paper.tex", "https://markin-alex.github.io/documents/papers/MarkinA_SystematicBiology_2023.pdf#page=3", "https://www.sciencedirect.com/science/article/pii/0167637796000211"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "PARNAS optimizes its leaf-weighted model globally, using tree-specific pruning and dynamic programming. Its experiments compare speed with both ADCL-PAM and the original exact algorithm. It does not evaluate all PAM exchange scores.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "PARNAS: Objectively Selecting the Most Representative Taxa on a Phylogeny",
+       "url": "https://doi.org/10.1093/sysbio/syad028",
+       "authors": "Markin, Wagle, Grover, Vincent Baker, Eulenstein, Anderson",
+       "year": "2023",
+       "shows": "Markin and coauthors reduce leaf-weighted ADCL and its coverage generalization to a generalized tree $p$-median. The exact dynamic program runs in $O(kn^2)$ time for $n$ tree leaves and $k$ representatives."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. PARNAS optimizes its leaf-weighted model globally, using tree-specific pruning and dynamic programming. Its experiments compare speed with both ADCL-PAM and the original exact algorithm. It does not evaluate all PAM exchange scores.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt044", "https://doi.org/10.1093/sysbio/syad028", "https://markin-alex.github.io/documents/papers/MarkinA_SystematicBiology_2023.pdf#page=3"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -431,18 +509,18 @@
    "tag": "direction",
    "state": "partial",
    "at": "Discussion, p. 831",
-   "answer": "The accompanying draft proves that every one-swap local optimum is global for nonnegative finite placement demand on arbitrary finite ultrametric dendrograms, including interior attachment locations. Clipped ultrametrics give an exact nearest-leaf and laminar-coverage representation, with a quantitative $\\epsilon$-stopping certificate and uniform scoring-error bound. It is a direct application of established laminar discrete-concavity theory. Nonclock trees, continuous demand measures, and a complete trap characterization remain outside the verified scope.",
+   "answer": "One draft proves that a one-swap local optimum is globally optimal on ultrametric reference trees, including finite interior demand. A separate draft constructs nonclock stars where the only improving exchange replaces every selected leaf.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The improving selection is the unique global optimum. The construction shows a sharp exchange-size obstruction for weighted nonclock stars. It leaves the classification of traps on general trees open.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Maximal exchange barriers for ADCL on weighted stars",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/matsen2013-closest-leaf.3-ultrametric-pam/arbitrary-exchange-traps",
-       "shows": "For every integer k at least two, an explicit positive-integer weighted star on 2k leaves has a k-leaf selection whose only improving selection is the disjoint unique global optimum. Every nontrivial exchange of fewer than k leaves increases unnormalized ADCL cost by at least two. The source proves the star metric, actual selected-set cardinalities, attained nearest-leaf minima, both complete cost profiles, and the universal escape theorem. The pinned Lean build and audit of all fifteen Solution targets passed. Comparator and NanoDa remain pending. The general classification of arbitrary tree instances remains open.",
+       "shows": "For each $k\\ge2$, a weighted star on $2k$ leaves has a $k$-leaf selection whose only improvement is to replace all $k$ chosen leaves. Every nonempty proper exchange increases its unnormalized ADCL cost by at least two.",
        "draft": true
       }
      ],
@@ -486,18 +564,31 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The improving selection is the unique global optimum. The construction shows a sharp exchange-size obstruction for weighted nonclock stars. It leaves the classification of traps on general trees open.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt044", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd683ddd51611963de553050ff934d752fa71c4e/answers/packages/matsen2013-closest-leaf.3-ultrametric-pam/arbitrary-exchange-traps/docs/paper.tex"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The proof writes clipped placement distances using a laminar coverage objective and gives a uniform scoring-error certificate. This conclusion covers clock trees. General nonclock trees can have exchange traps.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Certified stopping bounds for PAM on ultrametric reference trees",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/matsen2013-closest-leaf.3-ultrametric-pam",
-       "shows": "For every integer k at least two, an explicit positive-integer weighted star on 2k leaves has a k-leaf selection whose only improving selection is the disjoint unique global optimum. Every nontrivial exchange of fewer than k leaves increases unnormalized ADCL cost by at least two. The source proves the star metric, actual selected-set cardinalities, attained nearest-leaf minima, both complete cost profiles, and the universal escape theorem. The pinned Lean build and audit of all fifteen Solution targets passed. Comparator and NanoDa remain pending. The general classification of arbitrary tree instances remains open.",
+       "shows": "For ultrametric reference trees and finite nonnegative demand, including interior placements, every one-swap local optimum is globally optimal. If no single swap improves the cost by more than $\\varepsilon$, the gap to a competitor $O$ of a selected set $S$ is at most $|S\\setminus O|\\varepsilon$.",
        "draft": true
       }
      ],
@@ -536,7 +627,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The proof writes clipped placement distances using a laminar coverage objective and gives a uniform scoring-error certificate. This conclusion covers clock trees. General nonclock trees can have exchange traps.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt044", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd683ddd51611963de553050ff934d752fa71c4e/answers/packages/matsen2013-closest-leaf.3-ultrametric-pam/docs/paper.tex", "https://markin-alex.github.io/documents/papers/MarkinA_SystematicBiology_2023.pdf#page=3"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -561,30 +665,65 @@
    "tag": "problem",
    "state": "solved",
    "at": "Introduction, p. 826",
-   "answer": "The complexity was settled before the paper was written: exact k-medoids (discrete k-median) is NP-hard (Kariv and Hakimi 1979) and W[2]-hard when parameterized by k, so brute force over k-subsets cannot be improved to an FPT algorithm unless FPT = W[2].",
+   "answer": "Kariv and Hakimi prove NP-hardness of exact discrete k-median on general graph metrics. Cohen-Addad and coauthors record the parameterized hardness implied by Guha and Khuller’s reduction.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "This resolves the complexity of general exact k-medoids. A proposed set of representatives supplies a polynomial-time cost certificate for the finite rational decision problem.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "An Algorithmic Approach to Network Location Problems. II: The p-Medians",
        "url": "https://doi.org/10.1137/0137041",
        "authors": "Kariv, Hakimi",
        "year": "1979",
-       "shows": "Proves the p-median problem (exact k-medoids with distances of a graph metric) NP-hard on general networks, and gives polynomial algorithms on trees."
-      },
+       "shows": "Kariv and Hakimi show that finding an exact p-median of a graph metric is NP-hard, including planar graphs of maximum degree three."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This resolves the complexity of general exact k-medoids. A proposed set of representatives supplies a polynomial-time cost certificate for the finite rational decision problem.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt044", "https://doi.org/10.1137/0137041", "https://epubs.siam.org/doi/10.1137/0137041"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The observation strengthens ordinary NP-hardness. An exact $f(k)N^{O(1)}$ algorithm would imply $\\mathrm{FPT}=\\mathrm{W}[2]$.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "Tight FPT Approximations for k-Median and k-Means",
        "url": "https://arxiv.org/abs/1904.12334",
        "authors": "Cohen-Addad, Gupta, Kumar, Lee, Li",
        "year": "2019",
-       "shows": "States that exact $k$-median is solved by brute force in $n^{k+O(1)}$ time and that the Guha-Khuller reduction makes finding the exact optimum W[2]-hard, so no $f(k)\\,\\mathrm{poly}(n)$ algorithm exists unless FPT = W[2]."
+       "shows": "Cohen-Addad and coauthors observe that Guha and Khuller’s construction proves $\\mathrm{W}[2]$-hardness of exact metric $k$-median in the parameter $k$. Their paper develops fixed-parameter approximation algorithms."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The observation strengthens ordinary NP-hardness. An exact $f(k)N^{O(1)}$ algorithm would imply $\\mathrm{FPT}=\\mathrm{W}[2]$.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt044", "https://arxiv.org/abs/1904.12334", "https://arxiv.org/html/1904.12334#S1"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -3046,20 +3185,141 @@
    "text": "Compute the expectation of $\\mathrm{BWPD}_\\theta$ (and of the other abundance-weighted alpha measures) under rarefaction, to formalize their observed robustness to sampling depth; only phylogenetic quadratic entropy is handled in closed form.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Results (Vaginal microbiome), p. 8",
-   "answer": "Rarefaction formulas now exist for the phylogenetic Hill numbers built on phylogenetic entropy and quadratic entropy, two of the other abundance-weighted measures. No published work computes the expectation of BWPD-theta under rarefaction. The accompanying draft derives exact finite hypergeometric sums for BWPD-theta and arbitrary edge-additive split-count scores from uniform labelled-read subsets. It also gives concave-score depth monotonicity, a sharp exponent-one unbiasedness threshold, and a counterexample to universal bias reduction with the exponent. The finite transform is classical; compact fractional-moment formulas and probabilistic placement generation remain outside its scope.",
+   "answer": "The expectation draft computes conditional BWPD and other edge-additive mean scores under finite rarefaction. A standalone follow-up gives exact covariance, and the extended rarefaction manuscript adds a balance-tail formula. Published work covers unrooted Faith diversity and distinct phylogenetic Hill-number curves.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "relation": "resolution",
+     "scope": "The main expectation uses fixed placements and a stated zero contribution when a split side is empty. At $\\theta=1$, bias vanishes exactly when each positive-length edge has at most $m/2$ reads on the smaller side at depth $m$. A four-read example disproves universal improvement of bias as the exponent increases.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Exact rarefaction of balance-weighted phylogenetic diversity",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mccoy2013.1-bwpd-rarefaction",
+       "shows": "The draft computes the exact conditional expectation of $\\mathrm{BWPD}_\\theta$ for uniform fixed-size subsets of labelled reads. The same hypergeometric transform handles every edge-additive count score. The draft also derives finite-population bias and depth comparisons for concave scores.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "OpenAI ChatGPT",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "OpenAI Codex",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "Rarefaction",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mccoy2013.1-bwpd-rarefaction/lean",
+       "credits": [
+        {
+         "name": "OpenAI Codex",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ]
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The main expectation uses fixed placements and a stated zero contribution when a split side is empty. At $\\theta=1$, bias vanishes exactly when each positive-length edge has at most $m/2$ reads on the smaller side at depth $m$. A four-read example disproves universal improvement of bias as the exponent increases.",
+        "evidence": ["https://doi.org/10.7717/peerj.157", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd683ddd51611963de553050ff934d752fa71c4e/answers/packages/mccoy2013.1-bwpd-rarefaction/docs/paper.tex", "https://matsen.fredhutch.org/papers/mccoy2013abundance.pdf#page=8", "https://doi.org/10.1111/2041-210X.12042", "https://academic.oup.com/sysbio/article-abstract/66/1/100/2418029"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The unrooted inclusion rule is the occupied-edge form of $\\mathrm{BWPD}_0$. The published formulas cover this endpoint and allow mark positions in edge interiors. Other balance exponents require different edge responses.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The mean and variance of phylogenetic diversity under rarefaction",
+       "url": "https://doi.org/10.1111/2041-210X.12042",
+       "authors": "David A. Nipperess, Frederick A. Matsen IV",
+       "year": "2013",
+       "shows": "Nipperess and Matsen give exact expectations and variances for rooted and unrooted Faith diversity on a tree with fixed marks. The unrooted statistic sums lengths of edges with a rarefied mark on each side."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The unrooted inclusion rule is the occupied-edge form of $\\mathrm{BWPD}_0$. The published formulas cover this endpoint and allow mark positions in edge interiors. Other balance exponents require different edge responses.",
+        "evidence": ["https://doi.org/10.7717/peerj.157", "https://doi.org/10.1111/2041-210X.12042", "https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210X.12042"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The construction covers diversity curves related to phylogenetic entropy and quadratic entropy. Applying a nonlinear transform to expected branch abundances is distinct from computing the expectation of the nonlinear diversity statistic. The paper does not cover BWPD.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Rarefaction and Extrapolation: Making Fair Comparison of Abundance-Sensitive Phylogenetic Diversity among Multiple Assemblages",
+       "url": "https://doi.org/10.1093/sysbio/syw073",
+       "authors": "T. C. Hsieh, Anne Chao",
+       "year": "2017",
+       "shows": "Hsieh and Chao develop rarefaction and extrapolation curves for phylogenetic Hill measures, including orders one and two. They apply the diversity transform to the expected distribution of branch abundance."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The construction covers diversity curves related to phylogenetic entropy and quadratic entropy. Applying a nonlinear transform to expected branch abundances is distinct from computing the expectation of the nonlinear diversity statistic. The paper does not cover BWPD.",
+        "evidence": ["https://doi.org/10.7717/peerj.157", "https://doi.org/10.1093/sysbio/syw073", "https://academic.oup.com/sysbio/article-abstract/66/1/100/2418029"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Choosing descendant-side cuts of a rooted reference tree gives the required laminar family. The direct calculation takes $O(E^2m^2)$ arithmetic operations for $E$ edges and depth $m$ once cut sizes are known. It concerns conditional sampling variation.",
+     "publication": "draft",
+     "check": "checked",
      "works": [
       {
        "title": "Exact covariance under phylogenetic rarefaction",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mccoy2013.1-bwpd-rarefaction/covariance",
-       "shows": "A standalone extension of question mccoy2013.1. From actual uniformly sampled subsets, derives nested/disjoint two-cut mixed moments and exact covariance for arbitrary edge-additive responses on finite laminar cut families, including BWPD at every real exponent with the explicit occupied-edge convention at zero. Supplies a conditional finite-population Chebyshev certificate. All ten Lean Solution targets passed the pinned build and standard axiom audit.",
+       "shows": "The follow-up gives exact conditional variance and cross-covariance for arbitrary edge-additive responses on a laminar family of cuts. It uses separate nested and disjoint two-cut hypergeometric formulas and derives a Chebyshev tail certificate.",
        "draft": true
       }
      ],
@@ -3103,18 +3363,31 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Choosing descendant-side cuts of a rooted reference tree gives the required laminar family. The direct calculation takes $O(E^2m^2)$ arithmetic operations for $E$ edges and depth $m$ once cut sizes are known. It concerns conditional sampling variation.",
+        "evidence": ["https://doi.org/10.7717/peerj.157", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd683ddd51611963de553050ff934d752fa71c4e/answers/packages/mccoy2013.1-bwpd-rarefaction/covariance/docs/paper.tex", "https://matsen.fredhutch.org/papers/mccoy2013abundance.pdf#page=8", "https://doi.org/10.1111/2041-210X.12042"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "relation": "extension",
+     "scope": "The extra results apply to arbitrary edge scores on laminar split families and to the occupied-edge convention at exponent zero. They extend fixed-population rarefaction calculations. Uncertain placements and nonlinear whole-tree transforms are outside this scope.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Exact rarefaction moments and unbiasedness of balance-weighted phylogenetic diversity",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mccoy2013.1-bwpd-rarefaction/variants/pr-67",
-       "shows": "Exact finite-sum expectations for arbitrary edge-additive split-count scores and BWPD_theta under uniform sampling of fixed-size subsets of labelled individuals. The hypergeometric law is derived by a subset bijection. Finite-population Jensen inequalities and nested subsampling prove downward bias and monotonicity in depth for concave scores of mean read values, including fixed fractional read values. For exponent one, rarefaction preserves the full score exactly when every positive-length edge has at most m/2 reads on its smaller population side. The finite hypergeometric transform is classical; no claim of a new general probability law or compact fractional-moment formula is made. The extension gives exact three-cell joint moments, a full variance formula for arbitrary edge scores on laminar split families, and a reusable balance-tail transform. The pinned Lean build and sandboxed Comparator with NanoDa verified all 22 targets.",
+       "shows": "The extended rarefaction manuscript retains the earlier expectation and unbiasedness results and adds a three-cell joint transform for exact variance. A balance-tail identity reuses one-edge tail probabilities across exponents.",
        "draft": true
       }
      ],
@@ -3148,73 +3421,20 @@
        ]
       }
      ],
-     "stages": {}
-    },
-    {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
-     "publication": "draft",
-     "check": "unchecked",
-     "works": [
-      {
-       "title": "Exact rarefaction of balance-weighted phylogenetic diversity",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mccoy2013.1-bwpd-rarefaction",
-       "shows": "Exact fixed-size-subset expectation for arbitrary split-count scores; unbiased averages, concave-score downward bias and depth monotonicity; sharp exponent-one unbiasedness criterion, including zero-length edges. The finite sum is classical and the numerical implementation is independently checked, not extracted from Lean.",
-       "draft": true
-      }
-     ],
-     "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "The-Anh Vu-Le",
-       "role": "directed by",
-       "type": "human"
-      }
-     ],
-     "lean": [
-      {
-       "name": "Rarefaction",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mccoy2013.1-bwpd-rarefaction/lean",
-       "credits": [
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "The-Anh Vu-Le",
-         "role": "directed by",
-         "type": "human"
-        }
-       ]
-      }
-     ],
-     "stages": {}
-    },
-    {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
-     "publication": "published",
-     "check": "unchecked",
-     "works": [
-      {
-       "title": "Rarefaction and Extrapolation: Making Fair Comparison of Abundance-Sensitive Phylogenetic Diversity among Multiple Assemblages",
-       "url": "https://doi.org/10.1093/sysbio/syw073",
-       "authors": "T. C. Hsieh, Anne Chao",
-       "year": "2017",
-       "shows": "Derives theoretical formulas and estimators for rarefaction and extrapolation of abundance-sensitive phylogenetic diversity of orders 1 and 2 (transformations of phylogenetic entropy and of quadratic entropy), with bootstrap confidence intervals; BWPD-theta is not treated."
-      }
-     ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The extra results apply to arbitrary edge scores on laminar split families and to the occupied-edge convention at exponent zero. They extend fixed-population rarefaction calculations. Uncertain placements and nonlinear whole-tree transforms are outside this scope.",
+        "evidence": ["https://doi.org/10.7717/peerj.157", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd683ddd51611963de553050ff934d752fa71c4e/answers/packages/mccoy2013.1-bwpd-rarefaction/variants/pr-67/docs/paper.tex", "https://matsen.fredhutch.org/papers/mccoy2013abundance.pdf#page=8", "https://doi.org/10.1111/2041-210X.12042"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
