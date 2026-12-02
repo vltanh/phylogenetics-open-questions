@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb E}
+\title{An alphabet-sensitive region bound and a sparse limit for random parametric alignment}
+\author{The-Anh Vu-Le\\AI-assisted research with OpenAI Codex}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fernández-Baca, Seppäläinen and Slutzki conjecture order $\sqrt n$ and sharp concentration for the number of parametric global alignment regions of random strings of length $n$. For two independent uniform words on $q$ letters, we bound the mean by $O(1+\min\{n/\sqrt q,n^{2/3}q^{-1/6}\})$ and bound its upper tail through the longest common subsequence. In the critical sparse regime $n^2/q\to\lambda\in(0,\infty)$, the region count converges to a nondegenerate functional of a Poisson point set, with convergence of means. The limiting mean is $2+\lambda-\lambda^2/3+O(\lambda^3)$ as $\lambda\downarrow0$. For $n^2/q\to0$ the mean is $2+[n(n-1)-2]/q+O(n^4/q^2)$. The fixed-alphabet conjecture remains open in this analysis.
+\end{abstract}
+
+\section{Scoring and regions}
+
+We use the source's match score $1$, mismatch penalty $\alpha\geq0$, space penalty $\beta\geq0$, and zero additional gap-opening penalty \cite[Eq.~(1), Sections 2 and 6]{fbs}. Separate spaces in the two words each count once. The sample consists of two length-$n$ words whose $2n$ letters are independent and uniform on $q$ symbols. The source's principal experiment took $q=10$ and repeated it with $q$ near $\sqrt n$ and $2\sqrt n$. Here $q$ can depend on $n$.
+
+For an alignment write $w$ for matches, $x$ for mismatches, and $2g$ for spaces, with $w+x+g=n$. The score has the same maximizers as
+\[
+ w-tg,\qquad t=\frac{2\beta-\alpha}{1+\alpha}.
+\]
+The open penalty quadrant maps onto $(-1,\infty)$. Since $t$ changes strictly with $\beta$ at fixed $\alpha$, an alignment summary $(w,g)$ gives a full-dimensional region if and only if it is a unique maximizing summary over an open interval in that range. Distinct alignments with the same summary use the same region. The term \emph{region} means a maximal such region as in the source's decomposition. Ties on a boundary add no region.
+
+Let $R$ be the total number of regions, $V$ the number exposed on $0<t<\infty$, and $L$ the longest common subsequence length. For $-1<t<0$, a summary with $w$ matches has $g\leq n-w$, and $w-tg\leq -tn+(1+t)w$. A common subsequence of length $L$, with all other letters placed in spaces, attains the bound. Thus exactly one summary, $(L,n-L)$, is exposed for negative $t$. It either gives an additional region or already occurs for positive $t$. In particular $V\leq R\leq V+1$.
+
+\section{An alphabet-sensitive upper bound}
+
+\begin{theorem}\label{thm:upper}
+For every pair of words,
+\[
+ R\leq 2+\min\{L,(32nL)^{1/3}\}.
+\]
+For independent uniform words on $q$ symbols it follows that
+\[
+ \E R=O\!\left(1+\min\{nq^{-1/2},n^{2/3}q^{-1/6}\}\right).
+\]
+For an integer $r\geq1$, put $\ell=\max\{r,\lceil r^3/(32n)\rceil\}$. If $\ell\leq n$, then
+\[
+ \Pr(R\geq r+2)\leq \min\!\left\{1,\binom n\ell^2 q^{-\ell}\right\}.
+\]
+The event is empty if $\ell>n$.
+\end{theorem}
+
+\begin{proof}
+Order the positive-$t$ regions by increasing $t$. Successive exposed summaries have strictly decreasing $g$ and $w$, with positive integer increments in absolute value. The ratios of their successive differences $\Delta w/\Delta g$ are the strictly increasing breakpoints on the positive real line. Let $k=V-1$. The sums of the differences in $w$ and $g$ are at most $L$ and $n$, respectively. Therefore $k\leq L$. If $k>0$, at least $k/2$ increments satisfy both $\Delta w\leq4L/k$ and $\Delta g\leq4n/k$, since each inequality fails for at most $k/4$ increments. The integer pairs in this rectangle are distinct, because their slopes are distinct, and there are at most $16Ln/k^2$ such pairs. This proves $k^3\leq32Ln$.
+
+For each of the $\binom n\ell^2$ increasing selections of $\ell$ sites from each word, all paired letters agree with probability $q^{-\ell}$, since the selected pairs use disjoint sites. The union bound gives $\Pr(L\geq\ell)\leq\binom n\ell^2q^{-\ell}$. The deterministic bound gives the advertised implication from $R$ to $L$. Using $\binom n\ell\leq(en/\ell)^\ell$ shows $\Pr(L\geq\ell)\leq (en/(\ell\sqrt q))^{2\ell}$. If $a=n/\sqrt q\geq1/(2e)$, sum the resulting geometric tail beyond $2ea$ to get $\E L=O(a)$. If $a<1/(2e)$, the expected total number of matches is $a^2\leq a$. Jensen's inequality gives $\E L^{1/3}\leq(\E L)^{1/3}$.
+\end{proof}
+
+In particular $q\asymp\sqrt n$ gives an $O(n^{7/12})$ mean bound and an exponentially small upper tail above a sufficiently large constant times $n^{7/12}$. If $q/n\to\infty$, the mean is $o(\sqrt n)$. This rules out an order-$\sqrt n$ statement uniform over all growing alphabets. Neither implication changes the finite-alphabet conjecture. The source used integer edge directions to prove a sharp worst-case bound \cite[Theorem 5]{fbs}. Vinzant's binary construction attains worst-case order $n^{2/3}$ \cite[Theorem 2]{vinzant}. Worst-case constructions do not give the mean under the uniform input law.
+
+\section{The sparse alphabet limit}
+
+For a finite point set $P\subset(0,1]^2$, let a chain $C$ be a list of points with both coordinates strictly increasing. Add $(0,0)$ and $(1,1)$ at its ends and write $d_i=x_i-y_i$ at every point in that list. Define
+\[
+ D(C)=\tfrac12\sum_i |d_{i+1}-d_i|.
+\]
+Let $V(P)$ count the distinct summaries exposed on $u>0$ by $\max_C (|C|-uD(C))$.
+The empty chain has summary $(0,0)$. The same notation $V$ denotes the positive-parameter region count on the input words.
+
+\begin{lemma}\label{lem:chains}
+For the match point set $P_n=\{(i/n,j/n):S_i=T_j\}$, the positive-$t$ count is $V(P_n)$. If some longest chain has $D(C)<1-L/n$, then $R=V(P_n)+1$.
+\end{lemma}
+
+\begin{proof}
+For a given chain of mandatory matches, the least possible number of spaces between successive anchors is the absolute difference of the two intervening lengths. This also applies before the first and after the last anchor. Therefore $nD(C)$ is the least possible $g$ for an alignment containing the chain. Such an alignment may include additional incidental matches. Any alignment's full match list is a chain with $nD(C)\leq g$. For $t>0$ these two comparisons give the same optimal score as the chain envelope with $u=nt$. Equality of the piecewise linear envelopes gives equality of the exposed-summary counts because their distinct affine functions have different $(w,g)$, after rescaling.
+
+If a longest chain allows $nD(C)<n-L$, an alignment realizing it still has at most $L$ matches and it already contains $L$. Thus the negative-$t$ summary $(L,n-L)$ loses strictly to this alignment at each $t>0$. It accounts for a separate region.
+\end{proof}
+
+\begin{theorem}\label{thm:poisson}
+Suppose $n\to\infty$ and $n^2/q\to\lambda\in(0,\infty)$. Let $P_\lambda$ be a homogeneous Poisson point set of intensity $\lambda$ on the unit square. Then
+\[
+ R\ \xrightarrow{\ \mathrm{law}\ }\ R_\lambda=1+V(P_\lambda),\qquad
+ \E R\longrightarrow\E R_\lambda.
+\]
+The limiting law has probability at least $e^{-\lambda}$ at $2$ and at least $\lambda e^{-\lambda}$ at $3$. Conditionally on exactly two points, it equals $4$ with probability $1/3$ and $3$ otherwise. Consequently
+$\E R_\lambda=2+\lambda-\lambda^2/3+O(\lambda^3)$ as $\lambda\downarrow0$.
+\end{theorem}
+
+\begin{proof}
+A match indicator at grid cell $(i,j)$ is independent of the collection of all indicators outside its row and column. The expectation is $q^{-1}$ and the product expectation of two distinct indicators sharing a row or column is $q^{-2}$. Apply the process version of the Chen--Stein bound \cite[Theorem 2]{agg} with these neighborhoods. The $b_3$ term vanishes, and the $b_1+b_2$ terms are $O(n^3/q^2)$. Thus the law of the entire indicator array is within $O(n^3/q^2)$ in total variation of independent Poisson cell counts of mean $q^{-1}$.
+
+The independent counts have a Poisson total of mean $n^2/q$. Conditional on that total, points can be sampled independently with uniform grid locations. Couple the totals with the limiting Poisson total by a common uniform quantile, so they are eventually equal almost surely. Similarly, common continuous uniform coordinates rounded up to the grid give locations converging to the continuous locations. Discarding multiplicities in a cell does not affect the limit because the limiting finite points occupy distinct cells for all sufficiently fine grids.
+
+For a fixed number of continuous points, almost surely the two coordinate orders and the strict order of all offsets, together with offset zero, are well defined. On each resulting open cell of point configurations, the available chains are fixed and their gap costs are linear functions of the coordinates. There are finitely many candidate lines in the envelope. For each pair of such lines, the sign of the slope difference and the fixed intercept difference determine whether their crossing is positive. The order of any two finite crossings is determined by cross-multiplying the slope differences, giving another linear comparison because the intercepts are fixed integers. A comparison is either identically zero on the cell or its zero set has Lebesgue measure zero. Excluding the latter sets, all crossing signs, order and persistent ties are locally constant. This proves the local stability of $V(P)$ at almost every limiting point configuration, including the case of structural ties among candidate summaries. Every continuous longest chain has $D(C)<1$, since $1-D(C)$ is the sum of the minima of the consecutive coordinate increments and these are all strictly positive. For the empty chain $D(C)=0$. Under grid convergence, the chain length stays finite and the strict inequality in Lemma~\ref{lem:chains} holds eventually. By the process total variation bound and the coupling, this proves convergence in law.
+
+Let $M$ be the number of match cells. Distinct match indicators are pairwise independent, whether or not they share a row or column. Hence $\E M^2=n^2/q+n^2(n^2-1)/q^2$ is bounded along the critical regime. Since $R\leq M+2$, the sequence is uniformly integrable, proving convergence of means.
+
+For zero points the positive envelope has one region, and for a single off-diagonal point it has two. A uniform point is almost surely off the diagonal. When there are two points and they are incomparable, the maximum chain length is one and the total count is $3$. They are comparable with probability $1/2$. In that case write $x_1<x_2$ and $y_1<y_2$. The singleton with least cost has $D_1=\min(|d_1|,|d_2|)$ and the joint chain has cost $D_2=(|d_1|+|d_2-d_1|+|d_2|)/2$. The singleton gives an intervening exposed region if $D_2>2D_1$, by comparing its crossings with the empty and joint chains.
+
+The six interleavings of $x_1<x_2$ and $y_1<y_2$ are equiprobable conditionally on comparability. Two give opposite signs for $d_1,d_2$. In these cases $D_2=|d_1|+|d_2|>2D_1$ almost surely. For two more interleavings, exemplified by $y_1<x_1<y_2<x_2$, the two absolute offsets are disjoint spacings and the condition is that the larger exceeds twice the smaller. The uniform order-statistic spacings have the law of independent unit exponentials divided by their sum. The probability is $2/3$, by integrating $\Pr(E_1>2E_2)=1/3$. For the remaining two interleavings, exemplified by $y_1<y_2<x_1<x_2$, the offsets have the forms $A+B$ and $B+C$ for three successive spacings. The condition is $A>B+2C$ or $C>B+2A$. Each has probability $1/6$ since $\Pr(E_1>E_2+2E_3)=(1+1)^{-1}(1+2)^{-1}$. These events are disjoint. Averaging gives probability $2/3$ conditional on comparability, or $1/3$ over all pairs of points.
+
+Finally, conditional excess over two is $0,1,4/3$ for total counts $0,1,2$. The bound $R_\lambda\leq M_\lambda+2$ makes the remaining contribution $O(\lambda^3)$ for Poisson $M_\lambda$. Multiplying the first two nonzero terms by $e^{-\lambda}$ gives the asserted expansion.
+\end{proof}
+
+\begin{corollary}\label{cor:veryrare}
+For $n\geq2$, if $n^2/q$ tends to zero, then
+$\E R=2+[n(n-1)-2]/q+O(n^4/q^2)$.
+\end{corollary}
+\begin{proof}
+With no matches there is one negative and one positive region. With exactly one match, its minimal gap cost is $|i-j|$. A diagonal match leaves only one positive region, and gives two total regions when $n\geq2$. An off-diagonal match gives two positive regions. At the two opposite corners its gap cost is $n-1$, so the same summary is optimal at negative $t$ and at small positive $t$. The total is then two. The other off-diagonal matches have gap cost less than $n-1$ and give three regions. There are $n(n-1)-2$ such cells. This yields
+\[
+ \E R=2+\frac{n(n-1)-2}{q}+O(n^4/q^2).
+\]
+To bound the remainder, for at least two match cells we have $|R-2|\leq M+1$ and the difference between the count of eligible single matches and its unrestricted counterpart is at most $M$. For $M\geq2$ both terms are bounded by constant multiples of $M(M-1)$, whose expectation is $n^2(n^2-1)/q^2$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{fbs} D. Fernández-Baca, T. Seppäläinen and G. Slutzki. Bounds for parametric sequence comparison. \emph{Discrete Applied Mathematics} 118(3), 181--198, 2002. \href{https://doi.org/10.1016/S0166-218X(01)00206-2}{DOI}.
+\bibitem{vinzant} C. Vinzant. Lower bounds for optimal alignments of binary sequences. \emph{Discrete Applied Mathematics} 157(15), 3341--3346, 2009. \href{https://arxiv.org/abs/0807.0051}{Author manuscript}.
+\bibitem{agg} R. Arratia, L. Goldstein and L. Gordon. Two moments suffice for Poisson approximations. \emph{Annals of Probability} 17(1), 9--25, 1989. \href{https://doi.org/10.1214/aop/1176991491}{DOI}.
+\end{thebibliography}
+\noindent\textbf{Attribution.} David Fernández-Baca, Timo Seppäläinen and Giora Slutzki posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed and checked the draft with AI assistance.
+\end{document}
