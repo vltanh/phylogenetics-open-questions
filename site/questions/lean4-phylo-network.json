@@ -4421,23 +4421,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "§1 Introduction, p. i125 (conjecture); §6 Discussion, p. i131 (open problem)",
-   "answer": "The conjecture is false: CASS does not always construct a minimum-level network once level 3 or more is needed (Kelk, Scornavacca and van Iersel 2012).",
+   "answer": "The conjecture fails. A separating cluster set built from four binary trees has minimum level three, but CASS finds no level-3 representation and returns a level-4 network when the bound is raised. It does minimize level for the restricted case of clusters from two input trees.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The four-tree cluster set has an explicit level-three network. The exhaustive analysis shows that the level-three CASS search misses it, which disproves minimum-level optimality for arbitrary cluster sets.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "On the Elusiveness of Clusters",
        "url": "https://doi.org/10.1109/TCBB.2011.128",
        "authors": "Kelk, Scornavacca, van Iersel",
        "year": "2012",
-       "shows": "Gives an explicit separating cluster set on which CASS does not return a minimum-level network when the minimum level is 3 or more, disproving the conjecture; it also shows CASS does minimise level (and reticulations) for clusters from two trees."
+       "shows": "Kelk, Scornavacca and van Iersel construct a separating softwired cluster set from four binary trees. Its minimum network level is three, but the exhaustive analysis of CASS executions with bound three finds no solution. With the bound raised, CASS produces a level-four representation."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The four-tree cluster set has an explicit level-three network. The exhaustive analysis shows that the level-three CASS search misses it, which disproves minimum-level optimality for arbitrary cluster sets.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btq202", "https://doi.org/10.1109/TCBB.2011.128"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -5218,23 +5231,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "Results and Discussion, More Species, More Hybrids, and More Alleles, p. 148",
-   "answer": "All paths contribute. The gene tree probability sums over every way the lineages can pass through the hybrid nodes, each weighted by its inheritance probabilities, which gives a general formula for any number of hybridizations and alleles.",
+   "answer": "All distinct compatible routing assignments contribute. The network coalescent sums over valid allele mappings to the unfolded multilabelled tree and over their coalescent histories, with the appropriate inheritance factors. Distinct routings can contribute to the same observed topology even when their coalescent placements agree on the original network.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "Equation (3) retains every valid allele mapping even when distinct parental routes yield the same measured topology. Terms are probabilities for distinct routing outcomes with their own weights. It is not an unweighted count of paths or of displayed species trees.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "The Probability of a Gene Tree Topology within a Phylogenetic Network with Applications to Hybridization Detection",
        "url": "https://doi.org/10.1371/journal.pgen.1002660",
        "authors": "Yu, Degnan, Nakhleh",
        "year": "2012",
-       "shows": "Derives the general probability of a gene tree topology on a phylogenetic network: the network becomes a MUL-tree and the probability is summed over all valid allele mappings (each lineage's choice of parent at every hybrid node), weighted by the inheritance probabilities and with coalescent histories counted within each mapping."
+       "shows": "Yu, Degnan and Nakhleh unfold the network into a multilabelled tree. They sum gene-tree topology likelihood contributions over all valid mappings of sampled alleles to copies of the appropriate taxon leaves, and over compatible coalescent histories for each mapping, using network inheritance probabilities."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Equation (3) retains every valid allele mapping even when distinct parental routes yield the same measured topology. Terms are probabilities for distinct routing outcomes with their own weights. It is not an unweighted count of paths or of displayed species trees.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syq084", "https://doi.org/10.1371/journal.pgen.1002660"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -14645,23 +14671,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 1 (Introduction), p. 2",
-   "answer": "Consensus methods summarize a collection of networks through a consensus tree of blobs, which accepts networks of any complexity but keeps only the tree-like structure between blobs, and through L1N consensus, which returns a full level-1 network with support values for its components. The optimal networks of a Hybridization instance are generally of higher level, for which a consensus that retains the reticulation structure remains open.",
+   "answer": "A published method computes a consensus network for rooted compressed 1-nested inputs. A preprint gives a majority-rule consensus tree of blobs for arbitrary input complexity and a level-1 consensus network with component support for rooted or semidirected level-1 inputs. The tree of blobs preserves structure between blobs. A summary that retains their internal reticulations for arbitrary higher-level optimal networks remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The method summarizes any collection of equally ranked optimal outputs in its supported rooted input class. It leaves arbitrary higher-level or semidirected input outside the theorem.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Computing consensus networks for collections of 1-nested phylogenetic networks",
+       "url": "https://doi.org/10.7155/jgaa.00633",
+       "authors": "Katharina Huber, Vincent Moulton and Andreas Spillner",
+       "year": "2023",
+       "shows": "Huber, Moulton and Spillner use thresholded set pairs to find a rooted compressed 1-nested consensus network in $O(tn^2+n^3)$ time for $t$ input networks on $n$ common taxa. The construction reduces to majority-rule consensus on trees."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The method summarizes any collection of equally ranked optimal outputs in its supported rooted input class. It leaves arbitrary higher-level or semidirected input outside the theorem.",
+        "evidence": ["https://doi.org/10.1016/j.ympev.2024.108137", "https://doi.org/10.7155/jgaa.00633"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The input can be a collection of equally optimal networks. The tree-of-blobs construction preserves structure between blobs and distinguishes blob nodes from other polytomies. The full reticulation summary in the preprint is restricted to level one.",
+     "publication": "draft",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Consensus Methods for Trees of Blobs and Level-1 Phylogenetic Networks",
        "url": "https://doi.org/10.64898/2026.10.31.763369",
        "authors": "Wicke et al.",
        "year": "2026",
-       "shows": "Gives a consensus tree of blobs for collections of networks of any complexity, including ties among equally supported networks, and a consensus (L1N) for rooted or semi-directed level-1 networks with support values."
+       "shows": "Wicke et al. propose a majority-rule consensus of the input tree-of-blobs structures at arbitrary input complexity. For rooted or semidirected level-1 inputs, their L1N procedure gives a level-1 network with support for components such as blob partitions, circular orders and hybrid clades."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The input can be a collection of equally optimal networks. The tree-of-blobs construction preserves structure between blobs and distinguishes blob nodes from other polytomies. The full reticulation summary in the preprint is restricted to level one.",
+        "evidence": ["https://doi.org/10.1016/j.ympev.2024.108137", "https://doi.org/10.64898/2026.10.31.763369"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -15102,37 +15170,94 @@
    "tag": "problem",
    "state": "partial",
    "at": "Introduction, p. 2",
-   "answer": "Systematic tools now exist (cross-validation, Bayesian priors on the number of reticulations, goodness-of-fit tests), but later authors still describe choosing network complexity as lacking a rigorous general solution.",
+   "answer": "Cross-validation compares fitted networks on held-out gene-tree topologies. Reversible-jump Bayesian inference assigns prior mass to the reticulation count and samples across dimensions. A quartet goodness-of-fit test checks candidate networks against multilocus data. These address model complexity in different ways and leave general guarantees for selecting the true number of reticulations open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The prior and the likelihood trade off fit and complexity. Posterior support depends on the prior and on the coalescent and observation model. This is not a proof that any procedure selects the true reticulation count in general.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Inference of Reticulate Phylogenies Under the Multispecies Network Coalescent",
+       "url": "https://doi.org/10.1371/journal.pgen.1006006",
+       "authors": "Wen, Yu, Nakhleh",
+       "year": "2016",
+       "shows": "Wen, Yu and Nakhleh give a reversible-jump Bayesian method for the network multispecies coalescent with a Poisson prior on the number of reticulations. Network estimates with differing reticulation counts can be compared by their posterior support."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The prior and the likelihood trade off fit and complexity. Posterior support depends on the prior and on the coalescent and observation model. This is not a proof that any procedure selects the true reticulation count in general.",
+        "evidence": ["https://doi.org/10.1371/journal.pgen.1002660", "https://doi.org/10.1371/journal.pgen.1006006"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This is an adequacy test that can help compare networks of different complexity after fitting. Lack of rejection does not certify the network or establish a universal rule for choosing the reticulation count.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Assessing the fit of the multi-species network coalescent to multi-locus data",
+       "url": "https://doi.org/10.1093/bioinformatics/btaa863",
+       "authors": "Cai, Ané",
+       "year": "2021",
+       "shows": "Cai and Ané compare observed quartet concordance factors with those expected under the network multispecies coalescent on a candidate network. Their overall test combines quartet-specific comparisons and addresses dependence among quartets."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This is an adequacy test that can help compare networks of different complexity after fitting. Lack of rejection does not certify the network or establish a universal rule for choosing the reticulation count.",
+        "evidence": ["https://doi.org/10.1371/journal.pgen.1002660", "https://doi.org/10.1093/bioinformatics/btaa863"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The proposed cross-validation comparison uses fully resolved gene-tree topologies. The threshold is empirical and the evaluations do not establish general consistency of reticulation-count selection.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Maximum Likelihood Inference of Reticulate Evolutionary Histories",
        "url": "https://doi.org/10.1073/pnas.1407950111",
        "authors": "Yu et al.",
        "year": "2014",
-       "shows": "Controls network complexity with cross-validation as well as information criteria, and finds cross-validation better at selecting the number of hybridizations."
-      },
-      {
-       "title": "Bayesian Inference of Reticulate Phylogenies Under the Multispecies Network Coalescent",
-       "url": "https://doi.org/10.1371/journal.pgen.1006006",
-       "authors": "Wen, Yu, Nakhleh",
-       "year": "2016",
-       "shows": "A reversible-jump Bayesian framework that infers the number of reticulations and penalizes model complexity through the prior (a Poisson prior on the number of reticulations)."
-      },
-      {
-       "title": "Assessing the fit of the multi-species network coalescent to multi-locus data",
-       "url": "https://doi.org/10.1093/bioinformatics/btaa863",
-       "authors": "Cai, Ané",
-       "year": "2021",
-       "shows": "A goodness-of-fit test for candidate networks, presented as one of the first rigorous tools to select network complexity for pseudo-likelihood methods, while noting that no rigorous general way to estimate the number of reticulations exists."
+       "shows": "Yu et al. fit candidate networks on training loci and compare predicted gene-tree topology frequencies to those on held-out loci. They stop increasing the reticulation count when the improvement falls below an empirical threshold. This performed better than the tested information criteria in their reported examples."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The proposed cross-validation comparison uses fully resolved gene-tree topologies. The threshold is empirical and the evaluations do not establish general consistency of reticulation-count selection.",
+        "evidence": ["https://doi.org/10.1371/journal.pgen.1002660", "https://doi.org/10.1073/pnas.1407950111", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4246314/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -15150,30 +15275,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Discussion, Using coalescence times versus topologies to infer species networks, p. 9",
-   "answer": "For three populations, admixture and ancestral subdivision have been separated using data that reflect coalescence times (blockwise site patterns, frequency spectra, linkage), but this has not been carried out for the Drosophila data or within species-network inference generally.",
+   "answer": "Several three-population models can produce the same asymmetry in gene-tree topology counts. Model comparisons using short blocks of sequence and approaches using conditioned frequency spectra and linkage disequilibrium have separated specified admixture and ancestral-structure histories in human–Neandertal data. These results do not settle the competing interpretations of the Drosophila data in the original question.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The comparison uses information beyond a single summary of three-population asymmetry. It distinguishes the specific scenarios studied, without evaluating the original Drosophila lineages or supplying identification for arbitrary networks.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Distinguishing Recent Admixture from Ancestral Population Structure",
+       "url": "https://doi.org/10.1093/gbe/evx018",
+       "authors": "Christoph Theunert, Montgomery Slatkin",
+       "year": "2017",
+       "shows": "Theunert and Slatkin compare a doubly conditioned frequency spectrum combined with the unconditioned spectrum, and an analysis based on linkage disequilibrium, for distinguishing recent admixture from ancestral structure. They test their methods in simulations and apply them to human–Neandertal data."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The comparison uses information beyond a single summary of three-population asymmetry. It distinguishes the specific scenarios studied, without evaluating the original Drosophila lineages or supplying identification for arbitrary networks.",
+        "evidence": ["https://doi.org/10.1371/journal.pgen.1002660", "https://doi.org/10.1093/gbe/evx018"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The blockwise mutation patterns retain information about the distribution of genealogical branch lengths. The comparison is conditional on the two demographic models and addresses the human–Neandertal case.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Neandertal Admixture in Eurasia Confirmed by Maximum-Likelihood Analysis of Three Genomes",
        "url": "https://doi.org/10.1534/genetics.114.162396",
        "authors": "Konrad Lohse, Laurent A. F. Frantz",
        "year": "2014",
-       "shows": "Derives likelihoods of mutational configurations in short sequence blocks (which carry the coalescence-time information) under admixture and under ancestral population structure for three genomes, and uses them to formally reject ancestral structure in favour of admixture."
-      },
-      {
-       "title": "Distinguishing Recent Admixture from Ancestral Population Structure",
-       "url": "https://doi.org/10.1093/gbe/evx018",
-       "authors": "Christoph Theunert, Montgomery Slatkin",
-       "year": "2017",
-       "shows": "Gives two methods (doubly conditioned frequency spectrum, and linkage disequilibrium) to tell recent admixture from ancestral subdivision as explanations of the same asymmetric similarity to an outgroup."
+       "shows": "Lohse and Frantz derive likelihoods for short-block mutational configurations under specific recent-admixture and ancestral-subdivision models. Using three genomes at a time, the fit favors Neandertal admixture into Eurasian populations over their specified ancestral-structure alternative."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The blockwise mutation patterns retain information about the distribution of genealogical branch lengths. The comparison is conditional on the two demographic models and addresses the human–Neandertal case.",
+        "evidence": ["https://doi.org/10.1371/journal.pgen.1002660", "https://doi.org/10.1534/genetics.114.162396"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -15221,18 +15381,18 @@
    "tag": "problem",
    "state": "partial",
    "at": "Discussion, p. 477",
-   "answer": "Normalized densities that vary the number of hybridizations exist for homoploid networks (birth-hybridization prior), and an approximate one including allopolyploidization is proposed in a preprint; none is yet established for the allopolyploid networks of AlloppNET.",
+   "answer": "A forward birth–hybridization model supplies a density across different numbers of homoploid events. A preprint includes allopolyploidization in a birth–death–reticulation model with a practical density. A draft on GitHub derives an exact normalized backward prior for ranked diploid–allotetraploid histories, with at least one sampled diploid. Exact normalization of the original AlloppNET prior remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "Gives explicitly normalized densities in the variable-dimensional ranked ancestral model under the stated sampling and graph conventions. This is a substitute prior with fixed ploidy classes and no forward extinction or sampling process.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "A normalized ancestral prior for diploid–allotetraploid histories",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jones2013.3-normalized-ancestral-prior",
-       "shows": "Partial progress on jones2013.3, also repeated as jones2017-bayesian.1. An explicit backward process with at least one sampled diploid and positive rates yields finite indexed histories, a normalized continuous density across all hybrid counts, the classical Ewens count law, an exact paired-parent orientation factor, and supported count-law recalibration. This is a substitute ancestral prior, not a normalization of the original AlloppNET density or a forward birth–death model.",
+       "shows": "A draft constructs a normalized backward prior for ranked histories of fixed sampled diploid and allotetraploid taxa with at least one sampled diploid. The number of hybrid origins varies inside the model and has the classical Ewens count law. The result includes an exact correction for donor orientation in the paired-leg chart and a reweighting to any supported origin-count law.",
        "draft": true
       }
      ],
@@ -15276,30 +15436,78 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Gives explicitly normalized densities in the variable-dimensional ranked ancestral model under the stated sampling and graph conventions. This is a substitute prior with fixed ploidy classes and no forward extinction or sampling process.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt012", "https://github.com/vltanh/phylogenetics-open-questions/blob/d674135ebd43023aac2a0d03b5867644cf6d377b/answers/packages/jones2013.3-normalized-ancestral-prior/docs/paper.tex", "https://doi.org/10.1093/molbev/msx307", "https://api.biorxiv.org/details/biorxiv/10.64898/2026.09.11.750987/na/json"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The preprint includes allopolyploidization and reports a practical network density and an application to ferns. It provides a forward-model precedent, without establishing an exact normalization of the original AlloppNET prior.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An explicit birth-death-reticulation model for studying the diversification of phylogenetic networks",
+       "url": "https://doi.org/10.64898/2026.09.11.750987",
+       "authors": "Michael R. May and Carl J. Rothfels",
+       "year": "2026",
+       "shows": "A birth–death–reticulation process includes allopolyploidization and yields a practical approximate network density, illustrated on an allopolyploid fern network."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The preprint includes allopolyploidization and reports a practical network density and an application to ferns. It provides a forward-model precedent, without establishing an exact normalization of the original AlloppNET prior.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt012", "https://doi.org/10.64898/2026.09.11.750987", "https://api.biorxiv.org/details/biorxiv/10.64898/2026.09.11.750987/na/json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The birth–hybridization density gives an explicit process-based prior across varying event counts and is used with reversible-jump MCMC in SpeciesNetwork. The process merges two extant lineages into one homoploid hybrid lineage and does not implement the AlloppNET state space.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Bayesian Inference of Species Networks from Multilocus Sequence Data",
        "url": "https://doi.org/10.1093/molbev/msx307",
        "authors": "Zhang et al.",
        "year": "2018",
-       "shows": "Introduces a birth-hybridization process giving an explicit probability density for (homoploid) species networks with any number m of hybridization events, used as the prior in reversible-jump MCMC."
-      },
-      {
-       "title": "An explicit birth-death-reticulation model for studying the diversification of phylogenetic networks",
-       "url": "https://doi.org/10.64898/2026.09.11.750987",
-       "authors": "Michael R. May, Carl J. Rothfels",
-       "year": "2026",
-       "shows": "Derives an explicit, approximate probability density for networks under a birth-death-reticulation process that includes allopolyploidization, proposed as a prior for Bayesian network inference such as AlloppNET."
+       "shows": "A branching process with homoploid hybridization gives a normalized network prior with a varying number of reticulations."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The birth–hybridization density gives an explicit process-based prior across varying event counts and is used with reversible-jump MCMC in SpeciesNetwork. The process merges two extant lineages into one homoploid hybrid lineage and does not implement the AlloppNET state space.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt012", "https://doi.org/10.1093/molbev/msx307"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -15310,30 +15518,133 @@
    "tag": "problem",
    "state": "partial",
    "at": "Methods, model descriptions of AlloppMUL and AlloppNET, p. 470",
-   "answer": "Process-based network priors have been proposed (birth-hybridization; birth-death-reticulation with allopolyploidy in a preprint), but what prior is appropriate for MUL-trees and allopolyploid networks remains unsettled.",
+   "answer": "The published birth–hybridization prior applies to homoploid species networks. One preprint supplies a process-based forward model including allopolyploidization, and a draft on GitHub constructs an exact alternative prior on ranked diploid–allotetraploid histories. These provide candidate priors for restricted network models. The appropriate prior for AlloppMUL and the choice of prior for the original AlloppNET model remain open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The ranked backward process gives one candidate network prior for diploid–allotetraploid data under the draft's sampling and chart conventions. It does not give a probability law for the AlloppMUL tree.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "A normalized ancestral prior for diploid–allotetraploid histories",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jones2013.3-normalized-ancestral-prior",
+       "shows": "A draft constructs a normalized backward prior for ranked histories of fixed sampled diploid and allotetraploid taxa with at least one sampled diploid. The number of hybrid origins varies inside the model and has the classical Ewens count law. The result includes an exact correction for donor orientation in the paired-leg chart and a reweighting to any supported origin-count law.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "OpenAI ChatGPT",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "OpenAI Codex",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "AlloppPrior",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jones2013.3-normalized-ancestral-prior/lean",
+       "credits": [
+        {
+         "name": "OpenAI ChatGPT",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "OpenAI Codex",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ]
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The ranked backward process gives one candidate network prior for diploid–allotetraploid data under the draft's sampling and chart conventions. It does not give a probability law for the AlloppMUL tree.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt012", "https://github.com/vltanh/phylogenetics-open-questions/blob/d674135ebd43023aac2a0d03b5867644cf6d377b/answers/packages/jones2013.3-normalized-ancestral-prior/docs/paper.tex"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The forward model provides a biologically interpretable candidate network density including allopolyploidization. The preprint leaves comparison of candidate priors on the original AlloppNET state space and the AlloppMUL tree prior open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An explicit birth-death-reticulation model for studying the diversification of phylogenetic networks",
+       "url": "https://doi.org/10.64898/2026.09.11.750987",
+       "authors": "Michael R. May and Carl J. Rothfels",
+       "year": "2026",
+       "shows": "A birth–death–reticulation process includes allopolyploidization and yields a practical approximate network density, illustrated on an allopolyploid fern network."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The forward model provides a biologically interpretable candidate network density including allopolyploidization. The preprint leaves comparison of candidate priors on the original AlloppNET state space and the AlloppMUL tree prior open.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt012", "https://doi.org/10.64898/2026.09.11.750987", "https://api.biorxiv.org/details/biorxiv/10.64898/2026.09.11.750987/na/json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The process gives a candidate prior for homoploid species networks as used in SpeciesNetwork. It does not address the specific MUL-tree prior or inheritance constraints of an allopolyploid network.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Bayesian Inference of Species Networks from Multilocus Sequence Data",
        "url": "https://doi.org/10.1093/molbev/msx307",
        "authors": "Zhang et al.",
        "year": "2018",
-       "shows": "Proposes a process-based (birth-hybridization) prior for species networks in place of ad hoc network priors."
-      },
-      {
-       "title": "An explicit birth-death-reticulation model for studying the diversification of phylogenetic networks",
-       "url": "https://doi.org/10.64898/2026.09.11.750987",
-       "authors": "Michael R. May, Carl J. Rothfels",
-       "year": "2026",
-       "shows": "Argues that the AlloppNET and SpeciesNetwork priors are arbitrary or unrealistic and proposes a birth-death-reticulation density, including allopolyploidization, as a biologically interpretable network prior."
+       "shows": "A branching process with homoploid hybridization gives a normalized network prior with a varying number of reticulations."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The process gives a candidate prior for homoploid species networks as used in SpeciesNetwork. It does not address the specific MUL-tree prior or inheritance constraints of an allopolyploid network.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syt012", "https://doi.org/10.1093/molbev/msx307"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -15622,8 +15933,76 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 2.2 (Network Prior), p. 4",
-   "answer": "A published density handles a varying number of homoploid hybridizations. A preprint includes allopolyploidization in a model with a practical approximate density. The exact normalized prior for AlloppNET's state space remains open in these sources.",
+   "answer": "A published density handles varying numbers of homoploid events and a preprint proposes a practical forward density including allopolyploidization. A draft on GitHub gives a normalized backward prior for ranked diploid–allotetraploid histories, with explicit masses across hybridization counts. Normalizing the original AlloppNET prior remains open.",
    "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The draft gives a proper variable-dimensional density with explicit hybrid-count probabilities and an exact factor for its donor-orientation quotient. It needs at least one sampled diploid and uses a backward ancestral model distinct from the original AlloppNET prior.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "A normalized ancestral prior for diploid–allotetraploid histories",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jones2013.3-normalized-ancestral-prior",
+       "shows": "A draft constructs a normalized backward prior for ranked histories of fixed sampled diploid and allotetraploid taxa with at least one sampled diploid. The number of hybrid origins varies inside the model and has the classical Ewens count law. The result includes an exact correction for donor orientation in the paired-leg chart and a reweighting to any supported origin-count law.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "OpenAI ChatGPT",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "OpenAI Codex",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "AlloppPrior",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jones2013.3-normalized-ancestral-prior/lean",
+       "credits": [
+        {
+         "name": "OpenAI ChatGPT",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "OpenAI Codex",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ]
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The draft gives a proper variable-dimensional density with explicit hybrid-count probabilities and an exact factor for its donor-orientation quotient. It needs at least one sampled diploid and uses a backward ancestral model distinct from the original AlloppNET prior.",
+        "evidence": ["https://doi.org/10.1101/129361", "https://github.com/vltanh/phylogenetics-open-questions/blob/d674135ebd43023aac2a0d03b5867644cf6d377b/answers/packages/jones2013.3-normalized-ancestral-prior/docs/paper.tex"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The density addresses more reticulation types than the homoploid model. It leaves exact normalization over the AlloppNET state space open.",
@@ -15783,30 +16162,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Abstract; Section 1 (Introduction), p. 243",
-   "answer": "Genome-scale studies now quantify gene flow within whole clades and find it common, but how far the Tree of Life as a whole departs from a tree remains a broad open question.",
+   "answer": "Genome comparisons find extensive reticulation within particular clades. A study of 155 genome assemblies from 149 Drosophila species detected both ancient and recent introgression, with at least 30 inferred pairs of lineages across the sampled radiations. Work comparing phylogenomic methods explains which signals can separate introgression from incomplete lineage sorting. The scale and evolutionary consequences of reticulation vary by clade.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The article explains what supports claims about gene flow across individual clades and describes limits from unsampled lineages and model confounding. It gives no universal estimate of how reticulate the Tree of Life is.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Phylogenomic approaches to detecting and characterizing introgression",
+       "url": "https://doi.org/10.1093/genetics/iyab173",
+       "authors": "Mark S. Hibbins, Matthew W. Hahn",
+       "year": "2022",
+       "shows": "Hibbins and Hahn compare model expectations and simulations for topology frequencies, branch lengths and site patterns. Asymmetry of discordant topologies can be informative for nonsister introgression, while frequencies alone cannot distinguish sister introgression from certain incomplete-lineage-sorting scenarios."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The article explains what supports claims about gene flow across individual clades and describes limits from unsampled lineages and model confounding. It gives no universal estimate of how reticulate the Tree of Life is.",
+        "evidence": ["https://doi.org/10.1007/978-3-030-00834-5_14", "https://doi.org/10.1093/genetics/iyab173"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This is evidence for substantial horizontal inheritance within a particular genus. It is conditional on the sampled species, tests and phylogeny. The main analysis does not test for all events between sister taxa.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Widespread introgression across a phylogeny of 155 Drosophila genomes",
        "url": "https://doi.org/10.1016/j.cub.2021.10.052",
        "authors": "Anton Suvorov, Bernard Y. Kim, Jeremy Wang, Ellie E. Armstrong, David Peede, Emmanuel R. R. D'Agostino, Donald K. Price, Peter J. Waddell, Michael Lang, Virginie Courtier-Orgogozo, Jean R. David, Dmitri Petrov, Daniel R. Matute, Daniel R. Schrider, Aaron A. Comeault",
        "year": "2022",
-       "shows": "Quantifies reticulation across an entire genus-scale phylogeny, finding introgression widespread among Drosophila lineages."
-      },
-      {
-       "title": "Phylogenomic approaches to detecting and characterizing introgression",
-       "url": "https://doi.org/10.1093/genetics/iyab173",
-       "authors": "Mark S. Hibbins, Matthew W. Hahn",
-       "year": "2022",
-       "shows": "Reviews the phylogenomic evidence that introgression occurs frequently across the tree of life and the methods and limits of measuring it."
+       "shows": "Suvorov et al. analyze 155 genome assemblies from 149 Drosophila species and test for introgression within nine radiations. They infer at least 30 pairs of lineages that exchanged ancestry in the genus, including signals near early divergences."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This is evidence for substantial horizontal inheritance within a particular genus. It is conditional on the sampled species, tests and phylogeny. The main analysis does not test for all events between sister taxa.",
+        "evidence": ["https://doi.org/10.1007/978-3-030-00834-5_14", "https://doi.org/10.1016/j.cub.2021.10.052", "https://research.bangor.ac.uk/en/publications/widespread-introgression-across-a-phylogeny-of-155-idrosophilai-g/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -16511,23 +16925,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Discussion, 'Identifiability of MSci Models', pp. 1216-1217; restated in Discussion, p. 1218",
-   "answer": "Yang and Flouri (2022) show by a symmetry argument that each bidirectional introgression event on any species tree creates indistinguishable parameter sets (sister species) or indistinguishable models (nonsister species), giving $2^k$ posterior towers for $k$ events. They do not prove that these are the only failures of identifiability, and they equate identifiability from sequences with identifiability from gene trees with coalescent times, which is this paper's unproved conjecture. A general identifiability theory of MSci models is still missing.",
+   "answer": "For $k$ bidirectional events, the studied symmetries generate up to $2^k$ equivalent parameter or model choices. Sister events give within-model ambiguity and nonsister events can yield different models with the same likelihood. A later analysis explicitly shows additional symmetries for a sister event when only one sequence per species per locus is observed. A full identifiability classification remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "This is a one-event sampling result. It explains extra modes beyond the event-wise relabelling under limited data and leaves arbitrary reticulation structure outside its scope.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Inferring the Direction of Introgression Using Genomic Sequence Data",
+       "url": "https://doi.org/10.1093/molbev/msad178",
+       "authors": "Yuttapong Thawornwattana, Jun Huang, Tomáš Flouri, James Mallet and Ziheng Yang",
+       "year": "2023",
+       "shows": "Thawornwattana et al. derive additional symmetries for the two-sister-lineage bidirectional model when only one sequence per species per locus is sampled. Four parameter modes can then coincide observationally, compared with the two label-switching modes with multiple sequences. The analysis also treats the direction of a single unidirectional event."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This is a one-event sampling result. It explains extra modes beyond the event-wise relabelling under limited data and leaves arbitrary reticulation structure outside its scope.",
+        "evidence": ["https://doi.org/10.1093/molbev/msz296", "https://doi.org/10.1093/molbev/msad178", "https://discovery.ucl.ac.uk/id/eprint/10175752/1/msad178.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The analysis gives explicit observational equivalences for the network model, including multiple events and events between nonsisters. Equality of gene-tree distributions with coalescent times implies equality of sequence distributions under the same conditional sequence model. Ruling out other sequence equivalences would require the converse, which is conjectural in the paper.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Estimation of Cross-Species Introgression Rates Using Genomic Data Despite Model Unidentifiability",
        "url": "https://doi.org/10.1093/molbev/msac083",
        "authors": "Ziheng Yang, Tomáš Flouri",
        "year": "2022",
-       "shows": "Characterizes the label-switching unidentifiability of MSci models with any number of bidirectional introgression (BDI) events on an arbitrary species tree ($2^k$ posterior towers for $k$ BDI events, within-model for sister species and cross-model for non-sister species) and discusses unidirectional models, taking as an assumption that identifiability from sequences equals identifiability from gene trees with coalescent times."
+       "shows": "Yang and Flouri construct parameter and topology transformations preserving the distribution of gene trees with coalescent times. For $m$ sister and $n$ nonsister bidirectional events the transformations give $2^n$ equivalent models with $2^m$ mapped parameter choices per model in the generic configurations."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The analysis gives explicit observational equivalences for the network model, including multiple events and events between nonsisters. Equality of gene-tree distributions with coalescent times implies equality of sequence distributions under the same conditional sequence model. Ruling out other sequence equivalences would require the converse, which is conjectural in the paper.",
+        "evidence": ["https://doi.org/10.1093/molbev/msz296", "https://doi.org/10.1093/molbev/msac083", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9087891/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
