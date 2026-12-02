@@ -109,7 +109,8 @@ The [Formal Phylogenetics site](https://formal-phylogenetics.vltanh.me/#question
 ```sh
 python tools/catalogue/site.py                                     # write site/questions/
 python tools/catalogue/site.py --check                             # fail when it is out of date
-python tools/catalogue/site.py --snapshot ../formal-phylogenetics.github.io   # also the site's copy
+python tools/catalogue/site.py --snapshot ../formal-phylogenetics.github.io          # refresh both copies
+python tools/catalogue/site.py --check --snapshot ../formal-phylogenetics.github.io  # check both copies
 ```
 
 The site keeps a copy in its `data/questions/`, which it shows when GitHub fails or is slow.
