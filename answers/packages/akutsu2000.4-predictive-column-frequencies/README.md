@@ -4,7 +4,7 @@ The original input is a set of sequences and a width $L$. A feasible alignment c
 
 ## The published frequency estimate
 
-Use a Dirichlet mixture prior for the multinomial in a seed column. Let $c(a)$ count letter $a$ among the $r$ seed windows. For each component $h$ let $\alpha_h(a)>0$ be its parameters, $A_h=\sum_a\alpha_h(a)$ and $\omega_h>0$ its prior weight. Equations (8)–(9) of Altschul et al. give the one-letter predictive law and the posterior update. After all seed letters, the posterior component weight $\widetilde\omega_h$ is proportional to
+Sjölander et al. derive predictive amino acid probabilities for alignment columns. [Sjölander et al. (1996)](https://doi.org/10.1093/bioinformatics/12.4.327). Use a Dirichlet mixture prior for the multinomial in a seed column. Let $c(a)$ count letter $a$ among the $r$ seed windows. For each component $h$ let $\alpha_h(a)>0$ be its parameters, $A_h=\sum_a\alpha_h(a)$ and $\omega_h>0$ its prior weight. Equations (8)–(9) of Altschul et al. give the one-letter predictive law and the posterior update. After all seed letters, the posterior component weight $\widetilde\omega_h$ is proportional to
 $$
  \omega_h\frac{B(\alpha_h+c)}{B(\alpha_h)},
 $$
