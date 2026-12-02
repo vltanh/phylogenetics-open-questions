@@ -213,13 +213,20 @@ theorem bestMerge_canonical {n : ℕ} {α β : Type*} (w : Penalties n)
         (mergeScore_canonical w shape extra q r h mq).symm
       _ = bestMerge w shape extra q as bs := eq.symm
 
+theorem castAddPairOrder {p q : ℕ} (r : Pair p) :
+    Fin.castAdd q r.val.1 < Fin.castAdd q r.val.2 :=
+  r.property
+
+theorem natAddPairOrder {p q : ℕ} (r : Pair q) :
+    Fin.natAdd p r.val.1 < Fin.natAdd p r.val.2 :=
+  Nat.add_lt_add_left r.property p
+
 /-- Internal row pairs are not affected by profile-only padding columns. -/
 def leftPair (p q : ℕ) (r : Pair p) : Pair (p + q) :=
-  ⟨(Fin.castAdd q r.val.1, Fin.castAdd q r.val.2), r.property⟩
+  ⟨(Fin.castAdd q r.val.1, Fin.castAdd q r.val.2), castAddPairOrder r⟩
 
 def rightPair (p q : ℕ) (r : Pair q) : Pair (p + q) :=
-  ⟨(Fin.natAdd p r.val.1, Fin.natAdd p r.val.2),
-    Nat.add_lt_add_left r.property p⟩
+  ⟨(Fin.natAdd p r.val.1, Fin.natAdd p r.val.2), natAddPairOrder r⟩
 
 theorem within_left_events {p q : ℕ} {as : List (Column p)}
     {bs : List (Column q)} {ms : List (Move (Column p) (Column q))}
