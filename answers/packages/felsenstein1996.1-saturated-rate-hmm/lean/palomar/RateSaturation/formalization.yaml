@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Identifying a saturating combination of fixed and regional phylogenetic rates"
+  description: >-
+    Draft Lean statements for the two proposed bounded rate links in a
+    phylogenetic rate HMM. The statements cover forward likelihood, rate
+    contrast, explicit recovery from same-phase triple laws on a calibrated
+    Jukes–Cantor pair, and finite-law separation from multiplication and
+    between the two saturated families at a two-to-one multiplier ratio.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62M09", "60J10"]
+
+sources:
+  - title: "Identifying a saturating combination of fixed and regional phylogenetic rates"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    relationship: other
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/felsenstein1996.1-saturated-rate-hmm/answers/packages/felsenstein1996.1-saturated-rate-hmm/docs"
+    note: "Working manuscript containing the proofs."
+  - title: "A Hidden Markov Model Approach to Variation Among Sites in Rate of Evolution"
+    authors: ["Joseph Felsenstein", "Gary A. Churchill"]
+    id: "doi:10.1093/oxfordjournals.molbev.a025575"
+    type: article
+    relationship: background
+    location: "Molecular Biology and Evolution 13 (1996), 93–104"
+    author_endorsement: not-contacted
+    note: "The refresh kernel is Eq. (17), and the two saturation links are Eqs. (31)–(32)."
+  - title: "Fundamental Limits for Learning Hidden Markov Model Parameters"
+    authors: ["Kweku Abraham", "Elisabeth Gassiat", "Zacharie Naulet"]
+    id: "doi:10.1109/TIT.2022.3213429"
+    type: article
+    relationship: background
+    location: "IEEE Transactions on Information Theory 69 (2023), 1777–1794"
+    author_endorsement: not-contacted
+    note: "Remark 3 and Proposition 1 give the two-state HMM moment inversion framework."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Fourteen theorem statements with definitions and a standalone
+    Challenge/Solution package. Proofs remain unfinished and no Lean
+    compilation has been performed.
+  sorry_count: 14
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "One Codex agent checked the sources, wrote the manuscript and reference implementation, tested population-law recovery, and drafted the Lean sources."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "A separate agent reviewed the forward, moment inversion, and law separation arguments."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+
+fidelity:
+  divergences: >-
+    The Lean forward theorem starts with supplied single-column likelihoods
+    and the recovery model uses the explicit Jukes–Cantor mismatch formula.
+    The operation count, tree-kernel derivation, and floating-point aspects
+    are reported in the manuscript and implementation.
+
+review:
+  status: "self-assessed"
+  reviewers: ["OpenAI Codex"]
+  notes: "A separate agent reviewed the mathematics. Lean elaboration and kernel checks are deferred."
+
+alignment:
+  namespace: "RateSaturationChallenge"
+  statements:
+    - source: "Theorem 1, path likelihood and forward recursion"
+      lean: "RateSaturationChallenge.forward_eq_paths"
+      status: "stated"
+    - source: "Rate link properties preceding Theorem 1"
+      lean: "RateSaturationChallenge.rate_link_bounds"
+      status: "stated"
+    - source: "Theorem 1, rate compression and limits"
+      lean: "RateSaturationChallenge.rate_compression"
+      status: "stated"
+    - source: "Jukes–Cantor inverse in the calibrated pair design"
+      lean: "RateSaturationChallenge.mismatch_inverse"
+      status: "stated"
+    - source: "Theorem 2, phase-moment inversion"
+      lean: "RateSaturationChallenge.phase_inversion"
+      status: "stated"
+    - source: "Theorem 2, rational cap recovery"
+      lean: "RateSaturationChallenge.rational_cap_recovery"
+      status: "stated"
+    - source: "Theorem 2, exponential cap recovery"
+      lean: "RateSaturationChallenge.exponential_cap_recovery"
+      status: "stated"
+    - source: "Theorem 2, recovery from two phase triple laws"
+      lean: "RateSaturationChallenge.two_phase_recovery"
+      status: "stated"
+    - source: "Theorem 2, ambiguity at one multiplier"
+      lean: "RateSaturationChallenge.constant_design_ambiguity"
+      status: "stated"
+    - source: "Theorem 2, finite periodic block identification"
+      lean: "RateSaturationChallenge.block_recovery"
+      status: "stated"
+    - source: "Calibration scaling following Theorem 2"
+      lean: "RateSaturationChallenge.calibration_scaling"
+      status: "stated"
+    - source: "Theorem 3, separation from the product family"
+      lean: "RateSaturationChallenge.positive_distance_from_product"
+      status: "stated"
+    - source: "Theorem 3, expected finite-block likelihood gap"
+      lean: "RateSaturationChallenge.expected_log_gap"
+      status: "stated"
+    - source: "Theorem 3, different families meet at the product boundary"
+      lean: "RateSaturationChallenge.distinct_bounded_links"
+      status: "stated"
