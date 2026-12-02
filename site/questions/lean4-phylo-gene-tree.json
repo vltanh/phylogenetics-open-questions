@@ -5695,23 +5695,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 5 (Discussion), p. 700",
-   "answer": "A large simulation by the same authors found the BME search consistently more accurate than PAUP*'s WLS search, but the two programs also differ in search strategy and variance model, so the comparison of the criteria themselves is not settled.",
+   "answer": "In a 5,000-tree simulation, FastME's balanced minimum evolution search returned more accurate topologies than the weighted least-squares search in PAUP*. The comparison used different search algorithms and branch-weight assumptions, so it leaves the effect of changing the optimization criterion alone unresolved.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The result compares the specified software searches, including their different topology moves, branch-length constraints and weighting. It does not isolate the two fit criteria under a common search procedure.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Theoretical Foundation of the Balanced Minimum Evolution Method of Phylogenetic Inference and Its Relationship to Weighted Least-Squares Tree Fitting",
        "url": "https://doi.org/10.1093/molbev/msh049",
        "authors": "Desper, Gascuel",
        "year": "2004",
-       "shows": "On 5,000 simulated 100-taxon trees, FastME's BME search (BNNI) gives more accurate trees than PAUP*'s weighted least-squares search (TBR) at every setting tested, contrary to the hypothesis of roughly equal quality."
+       "shows": "Desper and Gascuel compared FastME's balanced nearest-neighbor interchange search with PAUP*'s weighted least-squares tree-bisection–reconnection search on 5,000 simulated 100-taxon alignments. The mean Robinson–Foulds errors were 58.06 and 62.08, respectively. FastME also had fewer false positive and false negative splits in every parameter interval examined."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The result compares the specified software searches, including their different topology moves, branch-length constraints and weighting. It does not isolate the two fit criteria under a common search procedure.",
+        "evidence": ["https://doi.org/10.1089/106652702761034136", "https://doi.org/10.1093/molbev/msh049"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -12024,23 +12037,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section \"Information Criteria\", p. 1254",
-   "answer": "Susko and Roger show that for BIC to approximate a Bayes factor in partitioned models the penalty must use each partition's own number of sites, and that AICc is not clearly defined in partitioned models and can be strongly biased when there are many parameters; no general definition of an alignment's sample size has been settled.",
+   "answer": "The number of independent sites is the usual sample size for an unpartitioned likelihood. Susko and Roger show why choosing one alignment size does not justify the small-sample AIC correction in general. Their separate BIC derivation scales partition-specific parameters by partition length and shared parameters by total alignment length.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The BIC result gives sample sizes for a specific approximation. The AICc argument identifies why the proposed substitution of a single alignment sample size is insufficient and leaves a general correction open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "On the Use of Information Criteria for Model Selection in Phylogenetics",
        "url": "https://doi.org/10.1093/molbev/msz228",
        "authors": "Susko E., Roger A.J.",
        "year": "2020",
-       "shows": "Shows that AIC is a biased estimate of its target when edges are short or mixture weights are small, derives that the BIC penalty for partitioned models should use each partition's own number of sites, and finds AICc ill-defined and without theoretical justification for phylogenetic models."
+       "shows": "Susko and Roger show that even if the usual AICc were valid for a single partition, adding its predictive corrections across unlinked partitions would generally differ from applying one correction to the concatenated likelihood. For BIC, a Laplace approximation under regularity conditions instead gives separate penalties using each partition's site count and the total site count for shared parameters."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The BIC result gives sample sizes for a specific approximation. The AICc argument identifies why the proposed substitution of a single alignment sample size is insufficient and leaves a general correction open.",
+        "evidence": ["https://doi.org/10.1093/molbev/msn083", "https://doi.org/10.1093/molbev/msz228", "https://academic.oup.com/mbe/article/37/2/549/5613171"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -13202,25 +13228,38 @@
    "text": "Find an objective method to compare the fit of mixture models with that of partitioned models on a given alignment.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "solved",
    "at": "Discussion, p. 10",
-   "answer": "Partition and mixture models can be compared on one alignment by a marginal AIC for the partition model, a conditional AIC for the mixture model, or a model with mixtures within partitions that nests both. Which to use depends on the goal, the conditional AIC depends on the partitioning scheme and so is awkward for models with different partitions, and subtracting the parameter count is not justified by theory in general, so the comparison is not settled.",
+   "answer": "Yes, once a predictive target is specified. Susko, Lanfear and Roger put partition and mixture models on the same marginal or conditional site-prediction scale. They also fit mixtures within partitions and demonstrate cross-validation alternatives to the ordinary AIC penalty.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "relation": "resolution",
+     "scope": "This supplies like-for-like methods for comparing fit on the same alignment. The choice depends on the prediction task, and a simple parameter-count correction can be biased under misspecification.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Comparing Partition and Mixture Models with Akaike Information Criteria",
        "url": "https://doi.org/10.1093/sysbio/syag013",
        "authors": "Edward Susko, Robert Lanfear, Andrew J. Roger",
        "year": "2026",
-       "shows": "Shows that AIC values of partition and mixture models are not comparable because partition models use conditional and mixture models marginal site probabilities, and proposes three general corrections (a marginal AIC for partition models, a conditional AIC for mixture models, and a mixtures-within-partitions model nesting both)."
+       "shows": "Susko, Lanfear and Roger show why ordinary AIC combines different prediction targets for partition and mixture models. They compare a partition model's marginal site probabilities to a mixture model's marginal probabilities, or evaluate both conditional on the same partition labels. A mixture-within-partitions model nests both. Cross-validation estimates the corresponding predictive scores under independent-site sampling."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This supplies like-for-like methods for comparing fit on the same alignment. The choice depends on the prediction task, and a simple parameter-count correction can be biased under misspecification.",
+        "evidence": ["https://doi.org/10.1093/molbev/msae264", "https://doi.org/10.1093/sysbio/syag013", "https://pmc.ncbi.nlm.nih.gov/articles/PMC13637621/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -17515,23 +17554,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Bootstrapping Phylogenies, p. 785",
-   "answer": "Hierarchical (gene-then-site) resampling handles one kind of dependence among characters, namely shared features of sites within a gene; no general method for bootstrapping arbitrarily correlated characters was found.",
+   "answer": "A two-stage bootstrap addresses correlation arising from shared gene-specific evolutionary features by resampling genes and then columns within genes. It assumes independent genes and conditionally independent columns. Arbitrary character dependence needs a different resampling model.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "This accounts for one source of non-independent characters, namely shared parameters within genes. Dependence among genes and residual dependence among columns within a gene are outside the stated model.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Incorporating gene-specific variation when inferring and evaluating optimal evolutionary tree topologies from multilocus sequence data",
        "url": "https://doi.org/10.1073/pnas.0408313102",
        "authors": "Tae-Kun Seo, Hirohisa Kishino, Jeffrey L. Thorne",
        "year": "2005",
-       "shows": "Proposes a two-stage bootstrap that resamples genes and then alignment columns within genes, so that sites sharing gene-specific evolutionary features are not treated as independent."
+       "shows": "Seo, Kishino and Thorne estimate and compare tree topologies under a two-level model in which genes draw evolutionary parameters from a common distribution and sites are sampled conditionally within a gene. Their bootstrap samples genes with replacement before sampling alignment columns within each sampled gene."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This accounts for one source of non-independent characters, namely shared parameters within genes. Dependence among genes and residual dependence among columns within a gene are outside the stated model.",
+        "evidence": ["https://doi.org/10.1111/j.1558-5646.1985.tb00420.x", "https://doi.org/10.1073/pnas.0408313102", "https://pmc.ncbi.nlm.nih.gov/articles/PMC555482/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
