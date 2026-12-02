@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newtheorem{corollary}{Corollary}
+\title{Alphabet sizes maximizing the expected number of alignment regions}
+\author{The-Anh Vu-Le \and OpenAI Codex}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $F_n(q)$ be the expected number of full-dimensional optimality
+regions for aligning two independent uniform words of length $n$ on $q$
+symbols. Under the scoring model of Fern\'andez-Baca, Sepp\"al\"ainen and
+Slutzki, we give a finite exact algorithm for maximizing $F_n(q)$ over
+integer $q\ge2$ and an asymptotic upper bound $O(n^2/\log^2 n)$ on every
+maximizing alphabet size. The bound follows from a logarithmic lower bound
+on the number of regions, valid with probability tending to one as both
+$q$ and $n^2/q$ grow. The proposed $\sqrt n$ scale remains unresolved.
+\end{abstract}
+
+\section{Model and prior work}
+
+Figure~6 of Fern\'andez-Baca, Sepp\"al\"ainen and Slutzki
+\cite[Section~6, pp.~197--198]{fbs} uses $n=100$ and averages ten
+independent pairs per alphabet size from 2 to 100. The sampled mean peaks
+near $q=10$. The conjecture says that the maximizer of the expected
+count is in the neighborhood of $\sqrt n$. The source does not give a
+precise radius or specify whether every maximizer should lie there. We
+ask for facts about the full maximizing set over integers $q\ge2$.
+
+The source assigns scores $1$ per match, $-\alpha$ per mismatch and
+$-\beta$ per space, with $\alpha,\beta\ge0$ and no extra gap-opening
+penalty \cite[Eq.~(1)]{fbs}. Write $(w,g)$ for the numbers of matches
+and spaces in either one row, with $2g$ spaces in both rows and
+$n-w-g$ mismatches. Removing a constant and dividing by $1+\alpha$
+reduces the score to $w-tg$, where $t=(2\beta-\alpha)/(1+\alpha)$.
+The open penalty quadrant maps onto $-1<t<\infty$. Let $R$ count
+summaries exposed uniquely on a nonempty open interval in this range.
+Distinct alignments with the same $(w,g)$ contribute one summary.
+Let $V$ count those exposed for $0<t<\infty$ only, and let $L$ be
+the longest common subsequence length.
+
+The source and Vinzant \cite{vinzant} give worst-case constructions.
+Georgiou and Ortmann \cite[Section~2.2, Theorems~2.7--2.8]{go}
+give mean and almost-sure upper bounds near a soft edge, where the
+first word has length $\lfloor n/q-xn^a\rfloor$ and $q$ is fixed.
+Their fixed-$q$ unequal-length regime differs from the equal-length
+maximization here. Kiwi, Loebl and Matou\v{s}ek \cite{klm} give
+large-alphabet results for $L$. The companion draft for
+\texttt{fernandezbaca2002.2} \cite{companion} uses an
+alphabet-sensitive upper bound and describes the sparse regime
+$n^2/q\to\lambda$. Here we derive a lower bound on region complexity
+and use it to restrict all maximizing alphabet sizes.
+
+\section{A lower bound from near-diagonal matches}
+
+A matching chain is a list of match positions $(i_j,j_j)$ increasing
+strictly in both coordinates. Use $d_0=d_{k+1}=0$ and
+$d_\ell=i_\ell-j_\ell$ for its $k$ positions. Define
+\[
+ g(C)=\frac12\sum_{\ell=0}^{k}|d_{\ell+1}-d_\ell|.
+\]
+Between adjacent anchors, the least possible total number of spaces
+equals the absolute difference of the intervening lengths. The same
+rule applies before the first anchor and after the last. Consequently
+$g(C)$ is the least $g$ for an alignment containing $C$. Any
+alignment's full list of matches is such a chain. For $t>0$ it follows
+that the optimal score is $\max_C (|C|-tg(C))$. In one direction use
+the full list of matches. In the other direction realize the least
+possible number of spaces, allowing any additional matches that occur.
+
+\begin{theorem}\label{th:scales}
+Put $a=q/n$ and $h=\lfloor n/(32\sqrt q)\rfloor$. For an integer
+$s\ge\max(64,64/a)$, let
+\[
+ r=\#\{j\in\mathbb Z_{\ge0}: 2^{18j}s\le h\}.
+\]
+With probability at least $1-2^{2-s}$ there are at least $r$ distinct
+positive-parameter regions. In particular, writing
+$X=\min(q,n^2/q)$, along any sequence with $X\to\infty$ we have
+$V\ge c\log X$ with probability tending to one for a universal $c>0$.
+\end{theorem}
+
+\begin{proof}
+Fix a chain size $w\ge s$. For an integer $B\ge0$, a chain with
+$g(C)\le B$ has its first $w$ offset increments of total absolute value
+at most $2B$. There are at most $2^w\binom{2B+w}{w}$ such integer
+increment lists, allowing both signs even at zero. After choosing the
+$w$ distinct first coordinates in order, the increments determine the
+second coordinates. Some choices fail to define a chain and can be
+ignored. Every actual chain matches with probability $q^{-w}$ because
+it uses distinct positions in each word. Thus for $B=\lfloor aw^2/256\rfloor$
+the expected number of such matching chains is at most
+\[
+ \binom nw 2^w\binom{2B+w}{w}q^{-w}
+ \le \left[2e^2\left(\frac{1}{128}+\frac{1}{aw}\right)\right]^w
+ \le 2^{-w}.
+\]
+Here $aw\ge64$ and $2e^2<18$. Summing over $w$ shows that,
+except on an event of probability at most $2^{1-s}$, every matching
+chain of size $w\ge s$ costs more than $aw^2/256$.
+
+For any integer $k$ between $s$ and $h$, partition the first $2kb$
+positions in each word into $2k$ consecutive blocks of size
+$b=\lfloor n/(2k)\rfloor$. In each corresponding block pair use the
+cells with offset $0\le i-j\le W$, where $W=\lceil64ak\rceil$.
+Since $b\ge n/(4k)$ and $W\le65ak$, the bound on $k$ gives
+$W\le b/2$. There are at least $bW/2$ eligible cells in a
+block and the expected number $m$ of matches is at least $8$.
+Any two distinct cell indicators are pairwise independent. If they
+share a position, condition on the letter at that position to see
+this, and if they share none, their letters are disjoint.
+The match count has variance at most $m$, so the chance a block
+is empty is at most $1/8$. Block emptiness events for this fixed
+partition are independent across the $2k$ blocks since they use
+disjoint letters in both words. The probability that fewer than
+$k$ blocks are occupied is at most
+$\binom{2k}{k}8^{-k}\le2^{-k}$.
+
+Choose one match in each of $k$ occupied blocks. Their positions
+form a chain and the triangle inequality gives
+$g(C)\le\sum_\ell |d_\ell|\le kW\le65ak^2$.
+By summing the failure probabilities over $k\ge s$, there are such
+chains simultaneously for all $s\le k\le h$ except on an event of
+probability at most $2^{1-s}$.
+
+On the intersection of the two events, choose an irrational
+$t\in[1/(260ak),1/(130ak)]$ for each $k=2^{18j}s\le h$.
+The constructed chain gives a score at least $k/2$. Any winning
+summary therefore has $w\ge k/2$. If $w\ge s$, the first event
+gives $g> aw^2/256$, so the score is strictly less than
+$w-w^2/(66560 k)$. It follows that $w<66560k$.
+This upper bound also holds when $w<s$. The windows
+$[k/2,66560k)$ are disjoint for the chosen $k$. An irrational probe
+gives a unique summary because $w$ and $g$ are integers. After a
+sufficiently small change in $t$ it remains strictly optimal, because
+the available summaries are finite. Each window supplies a distinct
+positive-parameter region.
+
+For the asymptotic statement take
+$s=\lceil64\max(1,n/q)X^{1/4}\rceil$. The exact identity
+\[
+ (n/\sqrt q)/\max(1,n/q)=\sqrt X
+\]
+gives $h/s\ge c_0 X^{1/4}$
+for some $c_0>0$ once $X$ is large. Thus $r\ge c\log X$
+for $X$ large, and $2^{2-s}$ tends to zero.
+\end{proof}
+
+\section{Maximizing alphabet sizes}
+
+For positive $t$, different exposed summaries have distinct integer
+match counts between zero and $L$. For negative $t\in(-1,0)$,
+$w-tg\le-tn+(1+t)w$, with equality attainable by using all
+other letters as spaces along a longest matching chain.
+Thus there is exactly one exposed negative-$t$ summary, $(L,n-L)$,
+which may already occur at positive $t$. In particular $R\le L+2$.
+For $1\le \ell\le n$ the union bound
+\[
+ \Pr(L\ge\ell)\le\binom n\ell^2q^{-\ell}
+    \le \left(\frac{en}{\ell\sqrt q}\right)^{2\ell}
+\]
+gives $F_n(q)\le 2+\E L=O(1+n/\sqrt q)$ uniformly in $n,q$.
+Indeed, at $\ell\ge2en/\sqrt q$ the summands are at most $4^{-\ell}$.
+For a simpler finite upper bound one can use $L\le M$, the total
+number of matching cells, giving $F_n(q)\le2+n^2/q$.
+
+\begin{corollary}\label{cor:range}
+For all sufficiently large $n$, every maximizing $q\ge2$ satisfies
+$q=O(n^2/(\log n)^2)$, with an absolute implicit constant.
+\end{corollary}
+\begin{proof}
+At $q=n$ the preceding lower bound gives $F_n(n)\ge c'\log n$
+for an absolute $c'>0$. Every maximizer has at least this expectation.
+The uniform upper bound then gives $n/\sqrt q=\Omega(\log n)$.
+The next theorem ensures the maximizing set is nonempty for $n\ge3$.
+\end{proof}
+
+\begin{theorem}\label{th:exact}
+For $n\ge3$ the maximum over integers $q\ge2$ is attained. If $A_{n,b}$
+is the sum of the region counts over all set partitions of the $2n$
+letter positions into $b$ blocks, the region count for a partition
+being computed with each block a different symbol, then
+\[
+ F_n(q)=\frac{1}{q^{2n}}\sum_{b=1}^{2n} A_{n,b}(q)_b.
+\]
+Here $(q)_b=q(q-1)\cdots(q-b+1)$, with value zero for integer $q<b$.
+This gives an exact terminating algorithm for all maximizers. Find any
+$q_0$ with $F_n(q_0)>2$ by doubling from 2, then compare all integers
+$2\le q\le\lfloor n^2/(F_n(q_0)-2)\rfloor$.
+\end{theorem}
+
+\begin{proof}
+The region count depends on the equality pattern of the $2n$ letters.
+A partition into $b$ blocks lifts to exactly $(q)_b$ labeled input
+pairs, proving the formula. The mean tends to $2$ for fixed $n$ as
+$q\to\infty$, because with no match there are exactly two regions.
+For exactly one match at $(i,j)$, its minimum gap coordinate is
+$|i-j|$. If $i=j$ there are two regions when $n\ge2$. If $i\ne j$
+there are two positive-parameter regions, and the negative one
+coincides with the positive match summary exactly at the two opposite
+corners, where $|i-j|=n-1$. Thus $n(n-1)-2$ single-match cells
+increase the count by one. The probability of two or more matches is
+$O_n(q^{-2})$ by pairwise independence, so
+$F_n(q)=2+[n(n-1)-2]/q+O_n(q^{-2})$.
+This is above $2$ for all sufficiently large $q$ when $n\ge3$.
+Doubling finds such a $q_0$, and the bound $F_n(q)\le2+n^2/q$
+rules out each integer above the specified cutoff.
+\end{proof}
+
+One can also consider the formula as a nonconstant polynomial in
+$1/q$. There are at most $2n-2$ positive real roots of its derivative
+in $1/q$. Any maximizing integer $q>2$ lies within distance strictly
+less than one of a stationary point of the continuous function of
+$q$. Indeed, the comparisons with its two neighbors and the mean
+value theorem give derivatives of opposite weak signs at two points
+in $(q-1,q+1)$. Thus one can use real-root isolation followed by
+integer comparisons instead of scanning all the way to the cutoff.
+
+The accompanying program enumerates equality partitions and computes
+the exposed summaries by exact rational inequalities. It independently
+checks the weighted partition expression on small labeled alphabets.
+For example, the program gives
+\[
+\begin{array}{c|r|r}
+n & \text{unique maximizing }q & F_n(q) \\
+\hline
+3 & 6 & 8783/3888 \\
+4 & 7 & 41761/16807 \\
+5 & 7 & 108167389/40353607
+\end{array}
+\]
+The finite algorithm has large cost from the number of partitions,
+and is intended for exact small cases. Neither the logarithmic lower
+bound nor the finite computation localizes the maximizing set to
+order $\sqrt n$.
+
+\begin{thebibliography}{9}
+\bibitem{fbs} D. Fern\'andez-Baca, T. Sepp\"al\"ainen and G. Slutzki.
+Bounds for parametric sequence comparison.
+\emph{Discrete Applied Mathematics} 118(3), 181--198, 2002.
+\href{https://doi.org/10.1016/S0166-218X(01)00206-2}{DOI}.
+\bibitem{vinzant} C. Vinzant. Lower bounds for optimal alignments of binary sequences.
+\emph{Discrete Applied Mathematics} 157(15), 3341--3346, 2009.
+\href{https://arxiv.org/abs/0807.0051}{Author manuscript}.
+\bibitem{go} N. Georgiou and J. Ortmann.
+Optimality Regions and Fluctuations for Bernoulli Last Passage Models.
+\emph{Mathematical Physics, Analysis and Geometry} 21, 22, 2018.
+\href{https://doi.org/10.1007/s11040-018-9276-2}{DOI}.
+\bibitem{klm} M. Kiwi, M. Loebl and J. Matou\v{s}ek.
+Expected length of the longest common subsequence for large alphabets.
+\emph{Advances in Mathematics} 197(2), 480--498, 2005.
+\href{https://doi.org/10.1016/j.aim.2004.10.012}{DOI}.
+\bibitem{companion} The-Anh Vu-Le and OpenAI Codex.
+Alphabet-sensitive bounds and a sparse limit for random alignment regions.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1096}{Draft for \texttt{fernandezbaca2002.2}}.
+\end{thebibliography}
+
+\noindent David Fern\'andez-Baca, Timo Sepp\"al\"ainen and Giora Slutzki
+posed the question. The-Anh Vu-Le directed this research and OpenAI Codex
+assisted with the argument, checks and draft statements. A separate
+OpenAI Codex agent independently reviewed the mathematical proof.
+\end{document}
