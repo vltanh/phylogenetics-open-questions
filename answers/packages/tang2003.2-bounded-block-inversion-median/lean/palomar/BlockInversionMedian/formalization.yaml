@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Certified bounded-block inversion medians"
+  description: >-
+    Exact local medians along common prefix marker sets give an upper
+    bound for the unrestricted signed linear inversion median.
+    The whole-chromosome alternating-cycle bound certifies exactness
+    for a width-three family with linearly large pairwise distances.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68R10", "68Q25"]
+
+sources:
+  - title: "Certifying bounded-block inversion medians at high divergence"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf, Lemma 1 and Theorems 2 and 3"
+    relationship: other
+    note: "The paper gives the proofs. The Lean statements are uncompiled."
+  - title: "Scaling up accurate phylogenetic reconstruction from gene-order data"
+    authors: ["Jijun Tang", "Bernard M. E. Moret"]
+    id: "doi:10.1093/bioinformatics/btg1042"
+    type: article
+    location: "pp. i305, i307 and i310–i311"
+    relationship: background
+    note: "Asks for faster nuclear-scale inversion medians in DCM-GRAPPA."
+    author_endorsement: not-contacted
+  - title: "Heuristics for the inversion median problem"
+    authors: ["Vaibhav Rajan", "Andrew Wei Xu", "Yu Lin", "Krister M. Swenson", "Bernard M. E. Moret"]
+    id: "doi:10.1186/1471-2105-11-S1-S30"
+    type: article
+    location: "Figs. 11–12 and Table 2"
+    relationship: background
+    note: "The ASM4 experiments include simulated single-chromosome orders up to 25,000 markers."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Alternating-cycle deficit bound, local partition recurrence, global
+    certificate, and the explicit width-three family. Complexity analysis
+    is in the paper. No Lean build or Comparator ran.
+  sorry_count: 5
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI Codex"]
+      framework: "OpenAI Codex"
+      tool_setup: "Original proofs, source comparison, finite replay and draft Lean packaging."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "workspace machine"
+  notes: "OpenAI Codex prepared the manuscript, checks, and Lean statements at The-Anh Vu-Le's direction."
+
+fidelity:
+  divergences: >-
+    Signed arrangements are lists of integers. A relation records the
+    dynamic-programming table and its recovered partitions. The runtime
+    analysis and the optional sharper lower bound are in the manuscript.
+
+review:
+  status: unchecked
+  notes: "Finite replay passed. Lean elaboration and independent review are pending."
+
+alignment:
+  namespace: "BlockInversionMedianChallenge"
+  statements:
+    - {source: "Lemma 1 (cycle bound)", lean: "BlockInversionMedianChallenge.cycle_bound_le_distance", status: draft-uncompiled}
+    - {source: "Lemma 1 (median bound)", lean: "BlockInversionMedianChallenge.lower_bound_le_optimum", status: draft-uncompiled}
+    - {source: "Theorem 2 (recurrence)", lean: "BlockInversionMedianChallenge.recurrence_minimizes", status: draft-uncompiled}
+    - {source: "Theorem 2 (certificate)", lean: "BlockInversionMedianChallenge.assembled_certificate", status: draft-uncompiled}
+    - {source: "Theorem 3", lean: "BlockInversionMedianChallenge.width_three_family", status: draft-uncompiled}

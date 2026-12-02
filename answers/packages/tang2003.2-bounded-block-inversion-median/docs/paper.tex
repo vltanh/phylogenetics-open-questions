@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\title{Certifying bounded-block inversion medians at high divergence}
+\author{The-Anh Vu-Le}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Three signed linear genomes can have the same marker sets on short successive
+blocks even when their pairwise inversion distances are large. We use dynamic
+programming to choose a partition into such blocks and solve each local
+inversion-median problem exactly. A whole-genome alternating-cycle lower bound
+then certifies an additive gap against the unrestricted inversion optimum.
+The algorithm is linear in genome length for fixed block width. Width three
+already certifies exact medians for a family whose pairwise distances are
+half the genome length and whose relative marker orders differ.
+\end{abstract}
+
+\section{Model and prior results}
+
+Tang and Moret \cite{tang}, pp.\ i307 and i310--i311, use medians of three
+signed orders to improve internal genome assignments in GRAPPA. Disk covering
+decomposes the \emph{taxa}. The remaining median calls may still involve
+thousands of markers and may resist condensation into shared signed strips.
+The pairwise inversion distance was already computable in linear time
+\cite{bader}. The three-input median problem is NP-hard \cite{caprara}.
+Rajan et al.\ \cite{rajan}, Figs.\ 11--12 and Table 2, report strong results
+on simulated orders up to 25,000 markers using the DCJ-based ASM heuristic.
+Xu's capped adequate-subgraph method decomposes the DCJ objective on linear
+multichromosomal genomes \cite{xu}. The model of Ohlebusch et al.\
+\cite{ohlebusch}, Theorem 10, restricts inversions to segments symmetric
+about the origin or terminus of replication in circular bacterial genomes.
+
+A genome here is a signed permutation of $[n]=\{1,\ldots,n\}$ on a linear
+chromosome with distinguished left and right ends. A reversal on a nonempty
+interval reverses the order and signs of its entries. Write $d(X,Y)$ for the
+minimum number of reversals transforming $X$ into $Y$. All reversals on the
+full linear order are allowed, and each is its own inverse. For three input
+genomes $A,B,C$, set
+\[
+   s(X)=d(X,A)+d(X,B)+d(X,C),\qquad \mathrm{OPT}=\min_X s(X).
+\]
+
+\section{A whole-genome lower bound}
+
+Use label $0$ for the left telomere, $2n+1$ for the right telomere, and
+labels $2j-1,2j$ for the two extremities of marker $j$. From a genome $X$,
+write $0$, then the two extremities of each marker in sequence, and then
+$2n+1$. A negative marker writes its two extremities in reverse order.
+Pair successive entries starting with entry zero. This gives the adjacency
+matching $M(X)$ with $n+1$ edges. The union of $M(X)$ with $M(Y)$, retaining
+both colors when an edge coincides, consists of alternating cycles. Let
+$c(X,Y)$ count these cycles.
+
+\begin{lemma}\label{lem:cycle}
+The quantity \(\lambda(X,Y)=n+1-c(X,Y)\) is at most \(d(X,Y)\).
+Consequently
+\[
+   L=\left\lceil\frac{\lambda(A,B)+\lambda(A,C)+\lambda(B,C)}2\right\rceil
+\]
+is at most \(\mathrm{OPT}\).
+\end{lemma}
+
+\begin{proof}
+A reversal reconnects the two adjacency edges at its boundaries and preserves
+all other adjacency edges. In a union with the target matching, the two
+edges belong to either one alternating cycle or two. In the first case,
+cutting them opens two paths and reconnecting restores at most two cycles.
+In the second case it opens one path from each cycle and reconnecting
+restores at most two cycles. One reversal can therefore increase the cycle
+count by at most one. The target matching paired with itself has $n+1$
+two-edge cycles. This proves the distance bound. The three triangle
+inequalities through any candidate $X$ give the median bound after adding
+them and rounding up.
+\end{proof}
+
+\section{Exact local costs and global certification}
+
+A position $i\in\{0,\ldots,n\}$ is a \emph{common cut} if the first $i$
+entries of each input have the same set of absolute marker labels. In
+particular $0$ and $n$ are common cuts. At any two common cuts $i<j$,
+the intervening blocks use the same marker set. Take distances in the
+signed linear reversal graph on that set, with endpoints confined to
+the block. Write $W(i,j)$ for the minimum sum of the three block distances.
+For $b\geq 1$, a feasible partition is a strictly increasing sequence of
+common cuts from $0$ to $n$ with consecutive differences at most $b$.
+For $n=0$ its only cut is $0$.
+
+\begin{theorem}\label{thm:algorithm}
+The recurrence
+\[
+   D(0)=0,\qquad
+   D(j)=\min_{\substack{i<j,\ j-i\le b\\ i\text{ a common cut}}}
+        (D(i)+W(i,j))
+\]
+on common cuts computes the minimum sum of local median scores over all
+feasible partitions. The value is infinite when there is no partition.
+For finite $U=D(n)$, let $X$ concatenate local medians of a minimizing
+partition. Then
+\[
+   L\leq\mathrm{OPT}\leq s(X)\leq U .
+\]
+In particular $X$ has additive error at most $U-L$. Equal bounds give an
+unrestricted exact inversion median. For fixed $b$, the computation takes
+$O(n)$ time on a word RAM with $[n]$ marker labels.
+\end{theorem}
+
+\begin{proof}
+The last cut before $j$ in a feasible prefix partition is one of the
+predecessors in the recurrence. Appending a predecessor block extends
+its feasible partition. Induction on the cut position proves the
+minimizing property and allows path recovery by storing predecessors.
+Each local optimal reversal sequence can be replayed in the full genome
+using its block's position offset. Replaying these sequences for each
+of $A,B,C$ gives a path to $X$ of total length $U$. Lemma~\ref{lem:cycle}
+gives the other bounds.
+
+Rank the markers by their absolute-label order in $A$. The first $i$
+entries of each other input have distinct ranks, so their set is
+$\{1,\ldots,i\}$ exactly when their maximum rank is $i$. Two running maxima
+find all cuts in linear time. Each cut has at most $b$ predecessors. For a
+block of length $q\leq b$, relabel its markers to $[q]$. Breadth-first
+search from each of the three input states gives distances to every state
+in its $2^q q!$-vertex graph. Single-marker inversions can set arbitrary
+signs, and a length-two inversion followed by two sign corrections
+implements an adjacent swap, so all states are reachable. Inspect every
+state to obtain a local optimum. Building tuples and using a prefix tree
+with arrays of $2q$ pointers at internal nodes costs $O(q^3 2^q q!)$
+time. This includes at most $q(q+1)/2$ neighbors per state at $O(q)$ time
+per neighbor and at most $q$ prefix-tree allocations per newly inserted
+state. Thus the total is $O(n b^4 2^b b!)$ for $b\geq 1$. The whole-genome
+cycles and the assembled median each require linear time. The reference
+implementation uses hash tables.
+\end{proof}
+
+The triangle bound using exact pairwise reversal distances can replace
+$L$ and is at least as large. Bader et al.'s linear-time algorithm makes
+this another linear-time option \cite{bader}. A positive gap measures
+the uncertainty in the certificate.
+
+\section{Exactness at large pairwise distances}
+
+A fixed oriented marker that separates the same absolute marker sets
+in each input can split the alternating matching calculation. Its left
+extremity belongs to the region before the marker and its right
+extremity to the region after it. These are distinct and no adjacency
+edge joins them. With several such separators, the alternating cycles
+of each input pair are the disjoint union of those of the blocks, using
+the separator extremities as telomeres. The number of matching edges
+is additive too. Hence \(\lambda\) equals the sum of the local values.
+The common cuts of Theorem~\ref{thm:algorithm} can occur without
+separators, so the algorithm always computes the bound on the full
+inputs.
+
+\begin{theorem}\label{thm:family}
+For every positive integer $m$ there is a triple on $n=4m$ labels with all
+three pairwise inversion distances $2m$ and a width-three partition for
+which Theorem~\ref{thm:algorithm} returns $L=U=3m$.
+\end{theorem}
+
+\begin{proof}
+Take $m$ copies of the following triple, relabel each copy on its own
+markers, and append a distinct common positive separator after each:
+\[
+     A_0=(-2,-1,3), \qquad B_0=(1,-3,-2),\qquad
+     C_0=(-3,-2,-1).
+\]
+All three are one signed reversal from $(1,2,3)$. On the local extremity
+labels $0,\ldots,7$, the alternating-cycle vertex sets are
+\[
+ \begin{array}{c@{\qquad}l}
+ A_0 B_0 & \{0,1,4,5\},\ \{2,3,6,7\}\\
+ A_0 C_0 & \{0,1,4,5,6,7\},\ \{2,3\}\\
+ B_0 C_0 & \{0,1,2,3,6,7\},\ \{4,5\}.
+ \end{array}
+\]
+Every local pair has $\lambda=4-2=2$. With the separators the global
+pair bounds are $2m$. Each can be attained by routing via the
+$(1,2,3)$ state of every block, so the true pairwise distances are $2m$.
+Separating the length-three blocks and the one-marker separators gives
+a width-three partition with total local score $3m$. The lower bound
+is also $3m$. The recurrence and Lemma~\ref{lem:cycle} force equality
+for the minimizing partition.
+\end{proof}
+
+The result supplies an exact median routine for a certifiable class
+and an upper bound with a gap for other feasible bounded-block calls.
+General high-divergence triples and downstream tree accuracy on nuclear
+datasets remain open in this setting. Unequal marker content,
+duplicates, and rearrangements across chromosomes call for other models.
+
+\paragraph{Credit}
+The question and DCM-GRAPPA are due to Jijun Tang and Bernard M.\ E.\ Moret.
+The-Anh Vu-Le directed the research. OpenAI Codex proposed the
+construction and drafted the proof, finite checks, and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{tang} J. Tang and B. M. E. Moret.
+Scaling up accurate phylogenetic reconstruction from gene-order data.
+\emph{Bioinformatics} 19(Suppl.\ 1), i305--i312, 2003.
+\href{https://doi.org/10.1093/bioinformatics/btg1042}{doi:10.1093/bioinformatics/btg1042}.
+
+\bibitem{bader} D. A. Bader, B. M. E. Moret, and M. Yan.
+A linear-time algorithm for computing inversion distance between signed
+permutations with an experimental study. \emph{Journal of Computational Biology}
+8(5), 483--491, 2001.
+\href{https://doi.org/10.1089/106652701753216503}{doi:10.1089/106652701753216503}.
+
+\bibitem{caprara} A. Caprara.
+Formulations and hardness of multiple sorting by reversals.
+\emph{RECOMB}, 84--93, 1999.
+\href{https://doi.org/10.1145/299432.299461}{doi:10.1145/299432.299461}.
+
+\bibitem{rajan} V. Rajan, A. W. Xu, Y. Lin, K. M. Swenson, and B. M. E. Moret.
+Heuristics for the inversion median problem.
+\emph{BMC Bioinformatics} 11(Suppl.\ 1), S30, 2010.
+\href{https://doi.org/10.1186/1471-2105-11-S1-S30}{doi:10.1186/1471-2105-11-S1-S30}.
+
+\bibitem{xu} A. W. Xu. The median problems on linear multichromosomal
+genomes: graph representation and fast exact solutions.
+\emph{Journal of Computational Biology} 17(9), 1195--1211, 2010.
+\href{https://doi.org/10.1089/cmb.2010.0106}{doi:10.1089/cmb.2010.0106}.
+
+\bibitem{ohlebusch} E. Ohlebusch, M. I. Abouelhoda, K. Hockel, and J. Stallkamp.
+The median problem for the reversal distance in circular bacterial genomes.
+\emph{CPM}, 116--127, 2005.
+\href{https://www.uni-ulm.de/fileadmin/website_uni_ulm/iui.inst.190/Mitarbeiter/ohlebusch/PAPERS/CPM05.pdf}{Author copy}.
+\end{thebibliography}
+\end{document}
