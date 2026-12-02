@@ -1,0 +1,52 @@
+{
+  "id": "literature--snaq.2--released-topology-constraints",
+  "title": "Fixed allele groups and topology-constraint support in SNaQ",
+  "statement": "SNaQ.jl v1.2.1 maps individual quartet data to species labels and can retain quartets using two alleles from a species. The search expands a repeated species to a fixed two-tip group, with zero-length allele edges at expansion. Each successful topological proposal must preserve the common nonhybrid neighbor before the regular branch-length optimization. The output merges the two tips into one species. PhyloNetworks v1.5.0 supplies direct individual stars and some constraint-aware moves. SNaQ also fits the numerical parameters of fully specified candidate networks through a separate routine.",
+  "publication": "published",
+  "standing": "current",
+  "sources": [
+    {
+      "paper": "snaq",
+      "location": "Discussion, Network model and assumptions, p. 16",
+      "shows": "Proposes fixing multiple samples per species to an unresolved group and using additional known relationships to restrict topological search."
+    },
+    {
+      "citation": {
+        "title": "SNaQ.jl v1.2.1 multiple-alleles workflow",
+        "url": "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/docs/src/man/multiplealleles.md"
+      },
+      "location": "Within-species quartet CF workflow; src/multipleAlleles.jl lines 95–145, 206–249 and 303–361; src/snaq_optimization.jl lines 1154–1188, 1373–1387, 2037–2060 and 2091–2129; test/test_multipleAlleles.jl lines 95–114",
+      "shows": "Documents pooling and exclusion of quartets with at least three copies of one species, star representation by a two-allele cherry for retained patterns, validation of all six ordinary proposal types, restoration after invalid moves and species-level output. The public search signature has no arbitrary topology-constraint argument."
+    },
+    {
+      "citation": {
+        "title": "PhyloNetworks.jl v1.5.0 semidirected move implementation",
+        "url": "https://github.com/JuliaPhylo/PhyloNetworks.jl/blob/bf10d8510b685df093917c4628ff78338fc0f8cf/src/moves_semidirected.jl"
+      },
+      "location": "TopologyConstraint, constraintviolated, nni!, checkspeciesnetwork!, mapindividuals and addindividuals!; src/addHybrid.jl lines 73–109",
+      "shows": "Builds fixed stars with arbitrary group size and stores species or rooted major-tree groups. The NNI entry point rejects a move focused on a stored stem; general clade revalidation is commented out. Hybrid insertion accepts only species constraints and skips attempts using a pendant edge of an imposed star, through a parent-at-crown check. The displayed-tree clade type is unimplemented."
+    },
+    {
+      "paper": "snaq-jl",
+      "location": "§2.2 and §3, Figs. 1–2",
+      "shows": "Benchmarks parallel quartet scoring, quartet subsampling and directed proposal choices. These timings do not isolate the effect of the topology constraints in the question."
+    }
+  ],
+  "credits": [
+    {
+      "contributor": "codex",
+      "role": "curator"
+    }
+  ],
+  "attribution_note": "Solís-Lemus and Ané posed the question. The SNaQ.jl and PhyloNetworks.jl developers implemented the cited workflows and move primitives. OpenAI Codex audited the pinned source and scope.",
+  "dependencies": [],
+  "references": [
+    "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/snaq_optimization.jl#L1154-L1188",
+    "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/src/snaq_optimization.jl#L1373-L1425",
+    "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/docs/src/man/fixednetworkoptim.md#L1-L95",
+    "https://github.com/JuliaPhylo/SNaQ.jl/blob/b1da05b022567514db691c8cc8c362bea696ce94/test/test_multipleAlleles.jl#L95-L114",
+    "https://github.com/JuliaPhylo/PhyloNetworks.jl/blob/bf10d8510b685df093917c4628ff78338fc0f8cf/src/addHybrid.jl#L73-L109",
+    "https://github.com/JuliaPhylo/PhyloNetworks.jl/blob/bf10d8510b685df093917c4628ff78338fc0f8cf/src/moves_semidirected.jl#L337-L391",
+    "https://doi.org/10.1093/bioinformatics/btag289"
+  ]
+}
