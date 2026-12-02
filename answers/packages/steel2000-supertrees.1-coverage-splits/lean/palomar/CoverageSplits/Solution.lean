@@ -24,7 +24,7 @@ def Source.Valid (T : Source α) : Prop :=
 def LeafUnion (P : List (Source α)) : Finset α :=
   P.foldl (fun available T => available ∪ T.leaves) ∅
 
-def Cohort (P : List (Source α)) (c : α) : Finset α := by
+noncomputable def Cohort (P : List (Source α)) (c : α) : Finset α := by
   classical
   exact (LeafUnion P).filter fun x => ∀ T ∈ P, x ∈ T.leaves ↔ c ∈ T.leaves
 
