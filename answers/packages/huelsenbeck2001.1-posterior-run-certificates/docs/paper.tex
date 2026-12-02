@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Ee}{\mathbb E}
+\title{When does a tree-posterior run estimate the probabilities of interest?}
+\author{Formal Phylogenetics project\\
+\small Research directed by The-Anh Vu-Le, with OpenAI Codex assistance}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A finite-sample check of tree and split posterior probabilities can use
+an instrumented independence proposal with a certified envelope.
+The marked accepted states have the exact joint posterior law
+independently across marks. Confidence bounds from the marked trees
+certify or refute a requested precision for estimates from the same chain
+at data-dependent stopping times. Known bounds on likelihoods over parts
+of tree space optimize the envelope in a class of reweighted prior proposals.
+A three-topology construction exhibits independent runs that mix perfectly
+within their visited set while missing substantial posterior probability.
+\end{abstract}
+
+\section{Source and published diagnostics}
+
+Huelsenbeck, Ronquist, Nielsen and Bollback \cite[p.~2311]{hrnb} ask how
+long to run a chain to approximate tree posterior probabilities and how
+to identify failure. Their Figure~2 compares clade probabilities across
+independent runs. Ronquist et al. \cite[Convergence Diagnostics]{rb}
+compute the average standard deviation of split frequencies across runs,
+including splits whose estimated frequency clears a cutoff in at least
+one run. AWTY \cite{awty} plots progression and agreement of split
+probabilities. Whidden and Matsen \cite[results on topological peaks]{wm}
+show how a low split-frequency discrepancy can precede movement across
+a topological valley. Magee et al. \cite[Sections~3--5]{magee} assess
+topology effective sample size against Monte Carlo variation of split
+probabilities, tree probabilities and summary trees in studied settings.
+
+Mossel and Vigoda \cite[Theorem~1]{mv} prove a slow-mixing regime.
+In their five-leaf CFN construction, the $N$ iid sites come from an
+equal mixture of two specified trees with internal and pendant flip
+probabilities $a$ and $a^2$ for sufficiently small $a>0$.
+For regular priors and the stated local topology moves, the worst-start
+mixing time to total variation $1/4$ is exponential in $N$ with
+exponentially high probability over the sites. This concerns finite-time
+approximation to a one-tree posterior. Kelly, Ryder and Clart\'e
+\cite[Eq.~(1)]{krc} construct lagged couplings for a full
+joint phylogenetic state and estimate an upper bound on the total
+variation error of the iterate law using replicate meeting times.
+The sample mean estimates the \emph{expectation} in their bound.
+Here we bound the error of a realized event probability estimate
+using exact posterior reference draws.
+
+\section{A posterior reference from an independence move}
+
+Let $x=(T,b,\xi)$ be the full state, with topology $T$, branch
+lengths $b$, and other parameters $\xi$. Let $f\ge0$ be an unnormalized
+posterior density on this possibly mixed space and
+$Z=\int f(x)\,dx\in(0,\infty)$. A density $q$ can be sampled and
+evaluated and covers the support of $f$. Put $w=f/q$ and suppose
+$w\le W$ for a known finite $W>0$, at allowed current states and
+almost surely for proposal draws. Initialize at positive weight.
+Independently select an independence move at each iteration with
+probability $\rho\in(0,1]$. Other moves must preserve the allowed positive-weight states and
+the joint posterior $\pi(dx)=f(x)\,dx/Z$. Draw $Y\sim q$ and
+$U\sim\mathrm{Unif}[0,1)$ independently and use the ordinary
+independence Metropolis threshold $\min\{1,w(Y)/w(x)\}$.
+Mark the update if $U<w(Y)/W$.
+
+\begin{theorem}\label{thm:marks}
+Every marked update is accepted. The sequence of marked full states
+is iid with the exact posterior law. The mark indicators are
+independent with probability $\alpha=\rho Z/W$ per iteration. If
+$\tau_m$ is the iteration of the $m$th mark, then
+$\Ee\tau_m=m/\alpha$ and
+\[
+\Pp(\tau_m>n)=\Pp\{\operatorname{Binomial}(n,\alpha)<m\}.
+\]
+Recording a mark reuses the usual proposal and acceptance uniform.
+\end{theorem}
+\begin{proof}
+For $0<w(x)\le W$ and $0\le w(y)\le W$,
+$w(y)/W\le\min\{1,w(y)/w(x)\}$.
+Given the whole past, the probability that the next proposal is
+marked and lies in a measurable set $C$ is
+\[
+\rho\int_C q(y)\frac{w(y)}{W}\,dy
+  =\frac{\rho Z}{W}\pi(C).
+\]
+Factoring over successive iterations gives iid bits and the product
+posterior law at marked indices, conditional on the indices. The
+waiting time is a sum of independent geometric waiting times. The
+construction uses the standard splitting of an independence Metropolis
+transition by a posterior rejection step \cite[Theorem~3 and Section~4.3]{mty}.
+\end{proof}
+
+A proper joint prior is one possible $q$. For discrete observed
+alignments the likelihood is a probability and satisfies $L\le1$.
+Then $W=1$ works with the unscaled likelihood and $w=L$. The
+unknown $Z$ need not be computed to mark a move. The cost can
+be large when $Z/W$ is small.
+
+\subsection{Envelope from a partition of the prior}
+
+Let $C_i$ be a finite measurable partition with known prior masses
+$p_i>0$. Suppose one can sample the conditional prior in each group
+and has certified $L\le B_i$ there. Omit groups with $B_i=0$.
+Set $C_*=\sum_i p_iB_i>0$.
+
+\begin{theorem}\label{thm:bins}
+Among proposals that choose group $i$ with probability $r_i>0$
+and then use the conditional prior there, the minimum guaranteed
+envelope from the supplied bounds is $C_*$. It is attained at
+$r_i=p_iB_i/C_*$. With the same independence-move frequency the
+expected wait between marks is $C_*/(\rho Z)$, compared with
+$B_{\max}/(\rho Z)$ for the unweighted prior and its envelope $B_{\max}$.
+\end{theorem}
+\begin{proof}
+On $C_i$ the importance weight is $p_iL(x)/r_i$, so the envelope
+authorized by these bounds is $\max_i p_iB_i/r_i$. This is at least
+its $r_i$-weighted average $C_*$. The displayed choice makes every
+term equal to $C_*$. Apply Theorem~\ref{thm:marks}.
+\end{proof}
+
+For $p=(1/100,99/100)$ and $B=(1,1/100)$, the envelope
+decreases from $1$ to $199/10000$. The mark rate increases by
+$10000/199$. This counts iterations. The work of sampling
+conditional priors and deriving the bounds depends on the model.
+
+\section{Finite precision checks that permit stopping}
+
+Choose a deterministic finite family $\mathcal A$ of $K\ge1$ events.
+It may include all singleton topologies and all nontrivial splits
+on the taxon set. Lift each event to the joint state space by ignoring
+other coordinates. Let $\bar p_j(A)$ denote its frequency in the first
+$m_j=2^j$ marked draws, $j=0,1,\ldots$. For simultaneous error
+probability $\delta\in(0,1)$, let $b_j$ be the smallest nonnegative
+integer with
+\[
+2^{b_j}\ge 2K(j+1)(j+2)/\delta,\qquad r_j=\sqrt{b_j/(2m_j)} .
+\]
+
+\begin{theorem}\label{thm:anytime}
+With probability at least $1-\delta$, for every $j\ge0$,
+$A\in\mathcal A$, and any real estimate $h$ of $\pi(A)$,
+\[
+\max\{0,|h-\bar p_j(A)|-r_j\}
+\le |h-\pi(A)|\le |h-\bar p_j(A)|+r_j .
+\]
+The upper bound certifies accuracy if it is at most the desired
+tolerance. A lower bound strictly above that tolerance certifies
+insufficient precision. The checkpoint, estimate and event may be
+chosen after looking at both traces, within the specified family.
+\end{theorem}
+\begin{proof}
+For a fixed event the marked indicators are iid Bernoulli.
+Hoeffding's inequality \cite[Theorem~2]{hoeffding} gives probability
+at most $2e^{-b_j}$ that $|\bar p_j(A)-\pi(A)|>r_j$.
+Since $e^{b_j}\ge2^{b_j}$, the sum of errors over all events and
+checkpoints is at most
+$\sum_{j\ge0}\delta/((j+1)(j+2))=\delta$. On the complementary event
+the triangle and reverse triangle inequalities give the claim for
+every $h$ at once.
+\end{proof}
+
+At a stopping time use the largest completed checkpoint. Before any
+mark the test is inconclusive. If both counts are zero for a singleton,
+its bound uses only $r_j$. All singleton topologies can therefore be
+checked without enumerating their labels, provided $K$ includes them.
+Rational estimates can be checked by squared comparisons after checking
+the signs. The target is the statistical posterior under the given model.
+
+\section{A hidden mode with perfectly mixed observed states}
+
+Let $A,B,C$ be the three resolved unrooted quartet topologies.
+Take $q\in(0,1)$ and $0<\eta<\min(1,q/(1-q))$.
+Set $\pi_q=((1-q)/2,(1-q)/2,q)$. From either $A$ or $B$,
+go to $C$ with probability $\eta$ and otherwise choose $A$ or $B$
+uniformly. From $C$, return to each of $A,B$ with probability
+$(1-q)\eta/(2q)$ and otherwise stay. This positive kernel is
+reversible for $\pi_q$ by detailed balance. It is a Metropolis
+sampler with this proposal and acceptance one. A constant likelihood
+and prior $\pi_q$ give this target and identical likelihood traces.
+
+\begin{theorem}\label{thm:hidden}
+For $0<q_0<q_1<1$ and one $\eta$ allowed by both, start $k$
+independent runs anywhere in $\{A,B\}$. The two complete topology
+records through $N$ transitions per run can be coupled to coincide,
+with no visit to $C$, with probability $(1-\eta)^{kN}$.
+Given no visit, post-initial states are iid uniform on $\{A,B\}$
+under both targets. Any empirical estimate of $\pi_{q_1}(C)$ through
+this horizon errs by $q_1$ on this event. An output-only rule's
+probability of certifying this estimate through this horizon
+without a visit to $C$ is the same for both targets.
+\end{theorem}
+\begin{proof}
+Share escape coins and fair choices inside $\{A,B\}$ between the
+two experiments, with independent draws across replicate pairs.
+All $kN$ escape coins must stay inside. These coins are independent
+of the fair choices. On this event the rule's data, including
+identical likelihood observations, have identical distributions.
+Empirical frequencies of $C$ are zero.
+\end{proof}
+
+For any fixed horizon this common-event probability can be arbitrarily
+close to one. With extra information and no fixed deadline,
+Lov\'asz and Winkler \cite[Theorem~1]{lw} give exact sampling for
+a known finite state set with unknown transitions and expected time
+controlled by hitting times. The open practical issue here is
+affordable certified global control for large unmodified tree samplers.
+
+\paragraph{Credit.}
+John P. Huelsenbeck, Fredrik Ronquist, Rasmus Nielsen and Jonathan P.\
+Bollback posed the question. The-Anh Vu-Le directed the research.
+OpenAI Codex drafted the reference-stream application, hidden-mode
+comparison, manuscript, and Lean statements.
+
+\begin{thebibliography}{12}
+\bibitem{hrnb} J. P. Huelsenbeck, F. Ronquist, R. Nielsen, and J. P. Bollback.
+Bayesian inference of phylogeny and its impact on evolutionary biology.
+\emph{Science} 294, 2310--2314, 2001.
+\href{https://doi.org/10.1126/science.1065889}{doi:10.1126/science.1065889}.
+\bibitem{rb} F. Ronquist et al. MrBayes 3.2.
+\emph{Systematic Biology} 61, 539--542, 2012.
+\href{https://doi.org/10.1093/sysbio/sys029}{doi:10.1093/sysbio/sys029}.
+\bibitem{awty} J. A. A. Nylander, J. C. Wilgenbusch, D. L. Warren, and D. L. Swofford.
+AWTY (Are We There Yet?).
+\emph{Bioinformatics} 24, 581--583, 2008.
+\href{https://doi.org/10.1093/bioinformatics/btm388}{doi:10.1093/bioinformatics/btm388}.
+\bibitem{wm} C. Whidden and F. A. Matsen IV.
+Quantifying MCMC exploration of phylogenetic tree space.
+\emph{Systematic Biology} 64, 472--491, 2015.
+\href{https://doi.org/10.1093/sysbio/syv006}{doi:10.1093/sysbio/syv006}.
+\bibitem{magee} A. Magee, M. Karcher, F. A. Matsen IV, and V. M. Minin.
+How trustworthy is your tree?
+\emph{Bayesian Analysis} 19, 565--593, 2024.
+\href{https://doi.org/10.1214/22-BA1339}{doi:10.1214/22-BA1339}.
+\bibitem{mv} E. Mossel and E. Vigoda.
+Limitations of Markov chain Monte Carlo algorithms for Bayesian inference of phylogeny.
+\emph{Annals of Applied Probability} 16, 2215--2234, 2006.
+\href{https://doi.org/10.1214/105051606000000538}{doi:10.1214/105051606000000538}.
+\bibitem{krc} L. J. Kelly, R. J. Ryder, and G. Clart\'e.
+Lagged couplings diagnose Markov chain Monte Carlo phylogenetic inference.
+\emph{Annals of Applied Statistics} 17, 1419--1443, 2023.
+\href{https://doi.org/10.1214/22-AOAS1676}{doi:10.1214/22-AOAS1676}.
+\bibitem{mty} P. Mykland, L. Tierney, and B. Yu.
+Regeneration in Markov chain samplers.
+\emph{JASA} 90, 233--241, 1995.
+\href{https://doi.org/10.1080/01621459.1995.10476507}{doi:10.1080/01621459.1995.10476507}.
+\bibitem{hoeffding} W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{JASA} 58, 13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\bibitem{lw} L. Lov\'asz and P. Winkler.
+Exact mixing in an unknown Markov chain.
+\emph{Electronic Journal of Combinatorics} 2, R15, 1995.
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/view/v2i1r15}{Journal article}.
+\end{thebibliography}
+\end{document}
