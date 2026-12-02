@@ -1,5 +1,7 @@
 # Theoretical research checkpoint, December 1, 2026
 
+[Individual review PRs and their GitHub labels](individual-review-prs.md)
+
 The branch adds 71 answer records and 91 scoped relationships for 76 theoretical questions. Forty IDs receive a proposed resolution. Each relationship records the extent of the answer. The other relationships document partial answers or extensions. The catalogue validator and indexer passed. The packages carry their own proof, source, and verification notes. These contributions await independent assessment.
 
 Of the 4,527 theoretical question IDs, 1,553 have at least one registered answer relationship on this branch and 2,974 have none. This measures catalogue registration. Additional research appears in unmerged PRs and in the earlier source-review ledger. Individual review of the full catalogue is incomplete. [Earlier checkpoint through PR 729](https://github.com/vltanh/phylogenetics-open-questions/tree/da35b55bdcee0ace8cce8ee3fcc5661317ae5eb2/research/checkpoints/theoretical)
