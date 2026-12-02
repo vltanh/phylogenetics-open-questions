@@ -14933,7 +14933,62 @@
    "text": "Extend the software to use two substitution models at once, a seven-state RNA model for paired sites and a four-state DNA model for unpaired sites, so that reliably aligned unpaired rRNA sites can be included in the analysis.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1599; restated in the Conclusion, p. 1600"
+   "state": "solved",
+   "at": "Discussion, p. 1599; restated in the Conclusion, p. 1600",
+   "answer": "PHASE jointly infers one tree using a four-state process for unpaired sites and a seven-state process for annotated RNA pairs, with separate rate categories and proportional branch lengths.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Implements and demonstrates the requested single Bayesian inference under GTR4 on unpaired columns and GTR7/7A on annotated pairs. The pairing and alignment are supplied as input. The evidence is a joint model and software capability, with fit and support specific to the alignment and model.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Phylogenetics Using an RNA Substitution Model Applied to Early Mammalian Evolution",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a004221",
+       "authors": "Jow et al.",
+       "year": "2002",
+       "shows": "Defines the seven-state paired alphabet, describes the exclusion of unpaired sites in the original analysis, and explicitly asks for simultaneous four-state and seven-state inference."
+      },
+      {
+       "title": "RNA-based phylogenetic methods: Application to mammalian mitochondrial RNA sequences",
+       "url": "https://doi.org/10.1016/S1055-7903(03)00061-7",
+       "authors": "Cendrine Hudelot, Vivek Gowri-Shankar, Howsun Jow, Magnus Rattray and Paul G. Higgs",
+       "year": "2003",
+       "shows": "Runs the requested GTR4 and GTR7/7A model simultaneously for loops and stems. Fits two discrete-gamma distributions and estimates the relative rate on a shared tree, including 1,637 single sites in the primary data set."
+      },
+      {
+       "title": "PHASE: a Software Package for Phylogenetics and Sequence Evolution",
+       "url": "https://www.bioinf.manchester.ac.uk/resources/phase/manual/node35.html",
+       "authors": "Howsun Jow and Vivek Gowri-Shankar",
+       "year": "2003",
+       "shows": "Documents the mixed model, partition-specific parameter blocks, assignment of unpaired and paired sites to nucleotide and paired models, and proportional branch lengths."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jow2002.1-phase-mixed-model",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the mixed-model documentation and the 69-mammal application with separate four-category rate mixtures and a proportional branch scale. Alignment and pairing are supplied.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a004221", "https://doi.org/10.1016/S1055-7903(03)00061-7", "https://www.bioinf.manchester.ac.uk/resources/phase/manual/node35.html", "https://github.com/vltanh/phylogenetics-open-questions/blob/647ad0ae65762cd477638e08b1bb8ba1b1e32ab8/answers/packages/jow2002.1-phase-mixed-model/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "jow2002.2",
@@ -15061,7 +15116,84 @@
    "text": "Extend the methodology for rate variation over time to other substitution processes that vary over evolutionary history, such as the frequency of G and C, to estimate how fast substitution parameters change.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results and Discussion, pp. 706–707"
+   "state": "solved",
+   "at": "Results and Discussion, pp. 706–707",
+   "answer": "Published models estimate rates for site-specific frequency-regime switching and for shared GC-composition breakpoints. The rates refer to different stochastic histories.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Whelan's sitewise temporal HMM estimates frequency-regime switching per expected substitution. Table 6 reports fitted means over 16 alignments. The marginal nucleotide composition is stationary.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Spatial and Temporal Heterogeneity in Nucleotide Sequence Evolution",
+       "url": "https://doi.org/10.1093/molbev/msn119",
+       "authors": "S. Whelan",
+       "year": "2008",
+       "shows": "Whelan compares temporal hidden Markov models allowing substitution properties to vary across sites and lineages. The most general tested model is favored on all 16 alignments under the paper's model-fit comparisons. Separately accounting for rates across sites exposes other forms of heterogeneity."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Whelan's sitewise temporal HMM estimates frequency-regime switching per expected substitution. Table 6 reports fitted means over 16 alignments. The marginal nucleotide composition is stationary.",
+        "evidence": ["https://doi.org/10.1093/molbev/msn119"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "resolution",
+     "scope": "Extends temporal substitution variation to shared GC-composition histories and estimates the breakpoint intensity under the stated Poisson model. The marginal composition may vary along the tree.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Testing a Covariotide Model of DNA Substitution",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a004128",
+       "authors": "Huelsenbeck",
+       "year": "2002",
+       "shows": "Defines a sitewise covariotide generator with one nucleotide-frequency vector and hidden on/off switching, then proposes using this framework to estimate the tempo of changes in other substitution parameters, including G and C frequencies."
+      },
+      {
+       "title": "A Bayesian Compound Stochastic Process for Modeling Nonstationary and Nonhomogeneous Sequence Evolution",
+       "url": "https://doi.org/10.1093/molbev/msl091",
+       "authors": "Samuel Blanquart and Nicolas Lartillot",
+       "year": "2006",
+       "shows": "Uses an alignment-wide history of Poisson breakpoints with changing equilibrium profiles and an inferred intensity. Its GC-only configuration estimates shifts of the GC parameter specifically."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/huelsenbeck2002-testing.3-composition-jumps",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the shared branch breakpoint process, its GC-only parameterization, and inference of the Poisson intensity in branch-length units. The model permits nonstationary marginal composition.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a004128", "https://doi.org/10.1093/molbev/msl091", "https://github.com/vltanh/phylogenetics-open-questions/blob/0c5f7a823101bd5523795aaa1c16441341c782b7/answers/packages/huelsenbeck2002-testing.3-composition-jumps/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/nakhleh2002-clock": [
@@ -18706,7 +18838,186 @@
    "text": "Convergence and mixing remain important problems for MCMC analysis of phylogeny; develop techniques that improve them and so extend the size and complexity of problems MCMC can handle.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Pitfalls, 'Convergence and Mixing', p. 682"
+   "state": "solved",
+   "at": "Pitfalls, 'Convergence and Mixing', p. 682",
+   "answer": "Adaptive and parsimony-guided proposals improved split-frequency estimation in published Metropolis-coupled runs. The comparisons depend on the stated data, models and diagnostics.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Answers the request for implemented techniques that improve practical convergence and mixing. The clearest direct comparison replaces a standard proposal mixture inside the same Metropolis-coupled scheme and reduces the time needed for accurate split frequencies in published difficult examples. The comparisons apply to their stated models, implementations, reference estimates, and diagnostics. A universal mixing-time improvement, complete posterior coverage, and exact benchmark reproduction from the public CoevRJ revision remain outside the documented result.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Potential applications and pitfalls of Bayesian inference of phylogeny",
+       "url": "https://doi.org/10.1080/10635150290102366",
+       "authors": "Huelsenbeck et al.",
+       "year": "2002",
+       "shows": "Identifies topology as a difficult component, describes how heated chains can carry cold-chain proposals between modes, and asks for techniques that improve practical convergence and mixing beyond available Metropolis coupling."
+      },
+      {
+       "title": "Adaptive Tree Proposals for Bayesian Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/sysbio/syab004",
+       "authors": "Xavier Meyer",
+       "year": "2021",
+       "shows": "Defines adaptive stNNI, two-edge SPR, and path-based jumps, with a positive stochastic component and a rule to stop adaptation. The empirical GTR+Γ4 study uses ten independent runs of ten million iterations per condition and tests both the standard and adaptive mixtures with three Metropolis-coupled chains per run. Reference split probabilities came from separate longer runs. Mean cycle-visit efficiency is a measure of revisiting splits, and Fig. 9 distinguishes it from coverage and from time to the split-error threshold. Meyer also reports 3 h 20 min to 45 min on DS2 under the same coupled settings."
+      },
+      {
+       "title": "CoevRJ public source, revision fa1355af4c28123bcf06fdb0bc43c90595beca45",
+       "url": "https://bitbucket.org/XavMeyer/coevrj/src/fa1355af4c28123bcf06fdb0bc43c90595beca45",
+       "authors": "Xavier Meyer and collaborators",
+       "year": "2020",
+       "shows": "The TIGamma likelihood dispatch maps sampleTreeTopology=5 to the empirically tuned mixture, with adaptive and guided proposals and low-weight standard moves. The checked public baseline branch assigns stNNI, eSPR, and eTBR relative weights 1, 1/2, and 1/5 for more than four tips. The article describes equal baseline weights. The specific comparison timings are reported experimental results, and exact reproduction of that baseline from this revision remains unverified."
+      },
+      {
+       "title": "Guided Tree Topology Proposals for Bayesian Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/sysbio/syr074",
+       "authors": "Höhna, Drummond",
+       "year": "2012",
+       "shows": "Compares BEAST topology operators and mixtures on 11 data sets under time-tree inference. The proposed mixture of local moves and likelihood-guided fixed-node-height prune-and-regraft reduced the normalized median CPU-time score to 1.27 from 1.93 for the then-default mixture. Some individual data sets favored other proposals, and CCP guidance depended on the quality of its posterior approximation."
+      },
+      {
+       "title": "Using Parsimony-Guided Tree Proposals to Accelerate Convergence in Bayesian Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/sysbio/syaa002",
+       "authors": "Chi Zhang, John P. Huelsenbeck, and Fredrik Ronquist",
+       "year": "2020",
+       "shows": "Uses cheaply evaluated parsimony guides for SPR and TBR, with the actual posterior in the acceptance step. The reported single-chain comparisons generally reached diagnostic targets about an order of magnitude sooner with guided proposals on the selected 357–934-taxon alignments. This comparison addresses practical scale in a distinct benchmark from the coupled comparison."
+      },
+      {
+       "title": "Adaptive Metropolis-coupled MCMC for BEAST 2",
+       "url": "https://doi.org/10.7717/peerj.9473",
+       "authors": "Nicola F. Müller and Remco Bouckaert",
+       "year": "2020",
+       "shows": "Implements adaptation of heating gaps to target swap acceptance. On multimodal DS1, targeting 0.234 or 0.117 gave more consistent clade probabilities across replicate four-chain runs than targeting 0.468. Its DS1 comparison varies adaptive settings and includes a single-chain baseline."
+      },
+      {
+       "title": "Quantifying MCMC Exploration of Phylogenetic Tree Space",
+       "url": "https://doi.org/10.1093/sysbio/syv006",
+       "authors": "Whidden, Matsen",
+       "year": "2015",
+       "shows": "Measures separate high-posterior topology regions and round-trip cover times. Heating improved visits between peaks on difficult data sets, with data-dependent computational benefit."
+      },
+      {
+       "title": "Limitations of Markov chain Monte Carlo algorithms for Bayesian inference of phylogeny",
+       "url": "https://doi.org/10.1214/105051606000000538",
+       "authors": "Elchanan Mossel and Eric Vigoda",
+       "year": "2006",
+       "shows": "Constructs open branch-length regimes on two five-taxon topologies under specified reversible models. For close-to-balanced site mixtures and regular priors, a chain with only NNI, SPR, or TBR topology transitions has exponentially slow mixing with high probability over the data. This limits claims about single-chain rearrangements under those hypotheses."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked normalized forward and reverse proposal weights and the comparison under the same coupling setup. The reported DS4 time falls from 5 hours 30 minutes to 40 minutes for the specified split-frequency target.",
+        "evidence": ["https://doi.org/10.1080/10635150290102366", "https://doi.org/10.1093/sysbio/syab004", "https://bitbucket.org/XavMeyer/coevrj/src/fa1355af4c28123bcf06fdb0bc43c90595beca45", "https://doi.org/10.1093/sysbio/syr074", "https://doi.org/10.1093/sysbio/syaa002", "https://doi.org/10.7717/peerj.9473", "https://doi.org/10.1093/sysbio/syv006", "https://doi.org/10.1214/105051606000000538"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Published guided SPR and TBR proposals compare mixing on selected alignments.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Using Parsimony-Guided Tree Proposals to Accelerate Convergence in Bayesian Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/sysbio/syaa002",
+       "authors": "Chi Zhang, John P. Huelsenbeck and Fredrik Ronquist",
+       "year": "2020",
+       "shows": "Zhang et al. score candidate regraft positions and calculate the forward and reverse normalizers for guided moves. They evaluate SPR and TBR proposal mixtures on selected empirical alignments."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/yang1997-bayesian.1-guided-tree-proposals",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Published guided SPR and TBR proposals compare mixing on selected alignments.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syaa002"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Conditional clade probabilities guide proposals on rooted time trees with node heights fixed.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Guided Tree Topology Proposals for Bayesian Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/sysbio/syr074",
+       "authors": "Höhna, Drummond",
+       "year": "2012",
+       "shows": "Höhna and Drummond estimate conditional clade probabilities and use them to weight rooted subtree proposals that keep node heights fixed."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/yang1997-bayesian.1-guided-tree-proposals",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Conditional clade probabilities guide proposals on rooted time trees with node heights fixed.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syr074"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Meyer's exact forward and reverse weights are the proposal mechanism in the coupled mixing comparison.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Adaptive Tree Proposals for Bayesian Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/sysbio/syab004",
+       "authors": "X Meyer",
+       "year": "2021",
+       "shows": "Meyer’s G-stNNI weights unrooted NNI alternatives by a transformation of Fitch scores. A-stNNI uses split frequencies. Both compute the forward and reverse proposal probabilities."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/yang1997-bayesian.1-guided-tree-proposals",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Meyer's exact forward and reverse weights are the proposal mechanism in the coupled mixing comparison.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syab004"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "huelsenbeck2002-potential.2",
