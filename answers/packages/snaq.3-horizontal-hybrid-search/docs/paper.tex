@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Fixing hybrid lengths at zero during level-one quartet search}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Sol\'is-Lemus and An\'e asked whether SNaQ could fix the branch length of
+every incoming hybrid arc at zero. We give a constrained quartet search
+for simple binary level-one networks. If the constraint is also to
+represent contemporary hybrid parents with strictly positive time on
+ordinary arcs, a linear-time screen returns every admissible root edge.
+The branch lengths used by the quartet model are reconstructed on each
+candidate, so topology changes cannot release any of the fixed zeros.
+For a finite topology list and bounded coalescent lengths we give a
+finite-grid error certificate. A pinned SNaQ example distinguishes
+literal parameter fixation from supplying zero starting values.
+\end{abstract}
+
+\section{The constraint}
+In the Branch lengths discussion, Sol\'is-Lemus and An\'e allow length zero
+on a hybrid arc but propose a faster implementation fixing it at zero
+where the relevant parental populations are represented \cite{snaq}.
+Throughout this note, zero means the actual length in coalescent units
+on each of the two arcs entering a hybrid, before restricting to any
+quartet. We keep the network multispecies coalescent (NMSC) with
+independent inheritance choices for each lineage. In particular, deleting
+unused leaves and suppressing degree-two vertices can combine a
+positive ordinary path and a zero hybrid arc into a positive effective
+length. Quartet reduction must preserve that length.
+
+There are two model choices. One may set the two coalescent lengths
+to zero while allowing any ordinarily rootable topology. When each
+event is also supposed to be horizontal in chronological time, the
+hybrid and both parents must have the same age. We impose strictly
+positive elapsed time on every ordinary arc and age zero on each tip.
+These ages are existence parameters. Each positive ordinary coalescent
+length may correspond to its own positive population scale, so a single
+common population size, or a supplied set of calibrated ages, would be
+a further constraint. Sampling without extinction of parental species
+is a motivation for considering the restriction. Degnan's Fig.~3 and
+discussion give a mechanism yielding positive hybrid-edge length even
+without extinct or unsampled populations \cite{degnan}.
+
+We allow a connected simple graph whose vertices have degree one or
+three and whose cycles are vertex-disjoint. Each cycle contains one
+hybrid $h$, with the two incident cycle arcs directed into it, from
+$u$ and $v$. All other edges are undirected in the input. A root
+location subdivides an edge. On an incoming hybrid arc, subdivision
+would leave a hybrid arc from the crown to the hybrid and an ordinary
+edge from the crown to the original parent. Edges keep their type under
+ordinary rooting, except for this subdivision convention. A
+\emph{horizontal rooting} orients all ordinary arcs into a valid
+binary rooted network and admits the ages just described. The simple
+graph assumption excludes loops and parallel edges, including 2-cycles.
+
+\section{Screening all root edges}
+For each cycle $C$, call the three vertices $h,u,v$ its excluded
+vertices. Every cycle vertex has one bridge leaving the cycle.
+Deleting that bridge separates a component on the side away from $C$.
+Exclude every edge of this component and the bridge itself, for each
+of the three excluded vertices. Also exclude as candidates all
+incoming hybrid arcs of the input.
+
+\begin{theorem}[All horizontal root locations]\label{thm:root}
+An edge admits a horizontal rooting exactly when it survives all
+the exclusions. All surviving edges can be computed in $O(|V|+|E|)$
+time and space. For any surviving edge, an orientation and
+chronological ages can also be produced in that time.
+\end{theorem}
+
+\begin{proof}
+The contracted graph of cycles and remaining vertices is a tree.
+If the root is outside a cycle, the unique bridge route from the root
+enters the cycle at a vertex $w$. In a rooted network every vertex must
+be reachable from the crown. Consequently each bridge is directed away
+from the root side. The route cannot enter through $h$, because that
+would give $h$ an incoming ordinary arc in addition to its two hybrid
+arcs. The other vertices on the cycle form the ordinary path joining
+$u$ to $v$. With $w$ on that path, its two portions must be directed
+from $w$ to its endpoints. If $w=u$ or $w=v$, the path forces strictly
+different ages for $u$ and $v$. For every other $w$, both ordinary
+portions have at least one edge. If the root subdivides an ordinary
+cycle edge, the subdivision plays the same role as $w$ and again
+there are two nonempty ordinary portions. If it subdivides an
+incoming arc, the crown is a parent of $h$ and has a nonempty
+ordinary path to the other parent of $h$. The two parents cannot have
+equal age in that case.
+
+For a surviving edge, orient each bridge away from the crown's
+position in the contracted tree and each cycle as above. After
+identifying $h,u,v$ in each cycle, the ordinary paths of that cycle
+run from their common split to their common end, with every interior
+edge forward and at least one edge on each path. This quotient has
+no directed cycle within a block. A directed cycle meeting two blocks
+would have to cross a bridge in both directions since the contracted
+graph is a tree. Thus the whole quotient is acyclic, including when
+two excluded vertices of different cycles are themselves joined by a
+bridge. Its sinks are labelled tips, since the hybrid in each merged
+class has a bridge directed out of that cycle. Assign each class the
+maximum number of arcs on a directed path from it to a sink. This
+sets all tip ages to zero and decreases strictly along each
+ordinary arc. Assign these ages before undoing the identifications.
+A supplied positive coalescent length on an ordinary edge can be
+realized by a constant scale equal to its elapsed time divided by
+that length. If the root subdivides an ordinary edge with given
+length, give its two portions any positive lengths summing to that
+length and choose the two scales accordingly.
+
+For the screen, find the bridges by a low-link depth-first traversal.
+Contract every remaining cycle, retaining each ordinary vertex outside
+the cycles, and subdivide the bridges by midpoint markers in the
+contracted tree. Map a candidate ordinary cycle edge to its cycle's
+contracted vertex and a candidate bridge to its midpoint marker.
+For each cycle and each of its three exclusions, the marks to
+exclude are precisely in the component toward the associated midpoint
+after removing the contracted cycle vertex. Root the contracted tree
+arbitrarily. In a preorder listing, such a component is either the
+subtree of the midpoint child or the complement of the subtree of the
+cycle vertex. Both are a union of at most two intervals. Add $1$ to
+each interval using a difference array and take prefix sums once.
+The mark of a candidate edge has count zero exactly when it survives.
+Each bridge and ordinary edge is scanned a constant number of times
+and each cycle contributes three updates of constant size. The
+orientation and age construction traverses the blocks and the quotient
+once.
+\end{proof}
+
+For a triangle, the only locally permitted location is on the
+ordinary edge between the two parents. This projected triangle then
+comes from a rooted four-cycle, with the crown at its split. For a
+four-cycle, the ordinary cycle edges and the component at the fourth
+vertex (including its bridge) are the local possibilities. Larger
+cycles add one such component per nonexcluded vertex. Two triangles
+in distinct blocks have disjoint sets of permitted root edges. This
+gives examples where ordinary rooting and a code option fixing
+coalescent lengths alone are weaker than chronological compatibility.
+
+Baroni, Semple and Steel's Theorem~3 gives the temporal quotient
+criterion for a rooted network \cite{baroni}. Huber et al.'s Lemma~1
+gives its rooted cactus specialization \cite{hubercactus}. Holtgrefe
+et al.'s Theorem~4 characterizes ordinary root placements on
+semidirected networks \cite{holt}. The extra algorithm here screens
+all edge-root choices at once for strict temporal compatibility in the
+simple binary cactus class.
+
+\section{Fitting and certifying the restricted quartet score}
+Assign a vector of positive coalescent lengths only to ordinary edges,
+and one inheritance probability to each hybrid (the other is its
+complement). Rebuild the full physical lengths with an explicit zero
+at every incoming arc, including those that current topology moves
+have created or reoriented. Apply the root screen to the proposed
+topology and retain any compatible edge, or retain only a specified
+root edge if an outgroup fixes it. If there is no compatible edge,
+skip the candidate. If only the coalescent constraint was requested,
+one can instead use ordinary rooting. Expected quartet CFs may be
+computed after installing the physical edge parameters. We evaluate
+the NMSC score, rather than transferring per-quartet coordinates among
+topologies. The topology generator and optimizer may be replaced
+independently of this initialization. The score is the SNaQ
+pseudo-deviance
+\[
+  D(\theta)=100\sum_{Q=1}^K\sum_{i=1}^3 c_{Qi}
+       \log\frac{c_{Qi}}{p_{Qi}(\theta)},\qquad 0\log(0/p)=0,
+\]
+where the observed CF vector $c_Q$ sums to one and $p_Q$ is the NMSC
+quartet topology distribution. We take any surviving root when scoring
+a given semidirected topology, using the NMSC's quartet root invariance
+\cite[Section 3, Lemma~1]{allman}. Fix the root representative during numerical
+fitting of that topology. If a root edge is split, split its length in
+a fixed proportion.
+
+\begin{theorem}[Constrained search and bounded-grid error]\label{thm:grid}
+Consider a nonempty finite list of admissible topologies. At each
+topology consider all $m_T$ ordinary lengths in $[a,L]$, with
+$0<a\le L<\infty$, and all $r_T$ inheritances in $[0,1]$.
+Let $M=\max_T |E_T|$, where $E_T$ here denotes all edges of topology
+$T$, and let $m=\max_T m_T$ and $r=\max_T r_T$. Use grids whose maximum
+distance to a grid point is $\delta_\ell$ and $\delta_\gamma$,
+respectively. Selecting the smallest score among all restricted grid
+candidates yields a model with every actual incoming hybrid arc fixed
+to zero. If $D_*$ is the minimum over the same topologies and
+continuous parameter intervals and $D_g$ is the grid minimum, then
+\[
+ 0\le D_g-D_*\le
+ 300K e^{6ML}(6m\delta_\ell+4r\delta_\gamma).
+\]
+With $s$ length values and $b$ inheritance values, there are
+$s^{m_T}b^{r_T}$ evaluations on $T$, against
+$s^{m_T+2r_T}b^{r_T}$ for a full physical grid allowing each
+hybrid arc to take $s$ lengths. The same zero invariant holds for
+heuristic searches that use the parameter construction and score only
+candidates constructed in this way.
+\end{theorem}
+
+\begin{proof}
+At every score call and on the output the only possible physical
+value on each incoming arc is the inserted zero. The independent
+coordinates give the counts. Native identifiability reductions may
+reduce the full grid count and are not used in this comparison.
+
+For two restricted parameter choices on the same rooted topology,
+simulate the four sampled lineages backwards, using a common
+topological order of vertex and arc updates. Conditional on matching
+lineages entering an arc in the two models, run the same coalescent
+on the shared interval. A difference in the additional interval of
+length $|\Delta\ell_e|$ has probability at most $6|\Delta\ell_e|$,
+since there are at most six lineage pairs. At a hybrid use the same
+uniform variates for lineage choices. Conditional on arriving with
+the same lineages, this disagrees with probability at most
+$4|\Delta\gamma_h|$. Sum the bounds for first disagreement over arcs
+and vertices, and couple the coalescent above the root identically.
+Splitting a root edge in a fixed proportion preserves the sum of
+absolute length differences. It follows that
+\[
+ |p_{Qi}(\theta)-p_{Qi}(\theta')|
+ \le 6 \sum_{e\,\mathrm{ordinary}}|\Delta\ell_e|
+       +4\sum_{h\,\mathrm{hybrid}}|\Delta\gamma_h|.
+\]
+For all choices of inheritance, the event that the four lineages make
+it to the root before any coalescence has probability at least
+$e^{-6ML}$. To see this, condition on the preselected inheritance
+choices for four distinct lineages and multiply the no-coalescence
+probabilities on the resulting arc exposures. Splitting the root edge preserves the total finite length, so it remains
+at most $ML$. Above the root, each
+of the three topologies has conditional probability $1/3$ on that
+event. Thus all log arguments $p_{Qi}$ are at least
+$e^{-6ML}/3$. The mean-value bound for $\log$ and the fact that each
+$c_Q$ sums to one bound the score change by $300Ke^{6ML}$ times the
+right-hand side of the last display. This also gives continuity on
+each compact domain, hence a minimum on the finite topology list.
+Round its coordinates to nearest grid points, and use that a grid
+minimum is bounded above by the rounded model's score and below by
+$D_*$. The error bound is absolute and may be very loose.
+\end{proof}
+
+The reference check compares the screen with per-edge orientation and
+acyclicity after enforcing equal ages. It tests 37,440 edge locations
+on 755 cactuses, including the triangle and four-cycle cases, and
+checks the zero invariant over 160 grid candidates. A separate
+Julia check uses release SNaQ.jl 1.2.1 and PhyloNetworks.jl 1.5.0. On
+one six-taxon five-cycle with two sampled taxa below the hybrid,
+generate expected CFs at hybrid lengths $0.4$ and $0.6$. The
+zero-length starting topology scores about $4.3311$. The release
+optimizer returns hybrid lengths about $5.3995$ and $0.9434$ and score
+$0.0744$ on the same topology. This is a numerical local fit, and the
+check only asks that the stock fit leave zero and improve the score.
+A second run scores a grid of 27 models which rebuild both physical
+zeros before every fixed-parameter evaluation. These are synthetic
+checks and do not measure the wall time or empirical accuracy of a
+native SNaQ topology search.
+
+\section{Scope relative to earlier likelihood and distance models}
+SNaQ.jl 1.2.1 sets bounds $[0,10]$ on its identifiable length coordinates,
+including identifiable hybrid lengths. It uses the same bounded
+optimizer for fixed topology and topology proposals \cite{snaqcode}.
+Its special identifiable parameterizations around some small cycles
+can impose a particular zero or fit a composite parameter, as in
+the original paper's Practical consequences. Their behavior does
+not impose the two actual zero constraints throughout a search.
+
+Xu and An\'e's Definition~9 and Proposition~3 replace hybrid lengths
+by zero and add their inheritance-weighted average to the child
+edge while preserving average pairwise distances \cite{xu}. Under
+the quartet NMSC, Allman et al.'s Proposition~24 identifies both
+hybrid lengths on a binary level-one cycle of size at least five
+with at least two descendant taxa under the hybrid and quartet
+coverage \cite{allman}. With only one descendant taxon on such a
+cycle the hybrid lengths are unidentifiable. The operation for
+average distances cannot be assumed to preserve quartet CFs in the
+identifiable cases. PhyNEST instead fixes the hybrid age to its
+younger parent's age throughout search, making one of the two hybrid
+arcs zero under a common-inheritance sequence model \cite{phynest}.
+Both arcs are zero by that convention only if the parent ages
+coincide. Yu et al.'s earlier general NMSC likelihood includes
+branch-specific lengths in the probability of coalescent histories,
+including for reticulation branches \cite[Methods, Eq.~(6)]{yu}.
+The single-candidate hybrid model of Meng and Kubatko mixes gene-tree
+probabilities for two displayed trees in their three-taxon
+derivation \cite{meng}. Neither observation establishes a global
+constraint in current SNaQ. The results here supply a constrained
+option for the given class and a grid certificate, with a native
+integration and empirical speed comparison left open.
+
+\paragraph{Credit.}
+Claudia Sol\'is-Lemus and C\'ecile An\'e posed the question.
+The-Anh Vu-Le directed the project. OpenAI Codex developed the
+algorithm, proofs, reference checks and uncompiled Lean statements. A separate Codex
+agent independently reviewed the manuscript proofs.
+
+\begin{thebibliography}{11}
+\bibitem{snaq} C. Sol\'is-Lemus and C. An\'e. Inferring phylogenetic
+networks with maximum pseudolikelihood under incomplete lineage
+sorting. \emph{PLoS Genetics} 12(3), e1005896, 2016.
+\href{https://doi.org/10.1371/journal.pgen.1005896}{DOI}.
+\bibitem{degnan} J. H. Degnan. Modeling hybridization under the
+network multispecies coalescent. \emph{Systematic Biology} 67(5),
+786--799, 2018. \href{https://doi.org/10.1093/sysbio/syy040}{DOI}.
+\bibitem{baroni} M. Baroni, C. Semple and M. Steel. Hybrids in real
+time. \emph{Systematic Biology} 55(1), 46--56, 2006.
+\href{https://doi.org/10.1080/10635150500431197}{DOI}.
+\bibitem{hubercactus} K. T. Huber, V. Moulton, M. Owen, A. Spillner
+and K. St. John. The space of equidistant phylogenetic cactuses.
+\emph{Annals of Combinatorics} 28, 1--32, 2024.
+\href{https://doi.org/10.1007/s00026-023-00656-0}{DOI}.
+\bibitem{holt} N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones
+and V. Moulton. Characterizing semi-directed phylogenetic networks
+and their multi-rootable variants. \emph{Theory in Biosciences} 145,
+4, 2026. \href{https://doi.org/10.1007/s12064-025-00453-8}{DOI}.
+\bibitem{snaqcode} SNaQ.jl contributors. SNaQ.jl 1.2.1,
+\href{https://github.com/JuliaPhylo/SNaQ.jl/tree/b1da05b022567514db691c8cc8c362bea696ce94}{pinned source},
+\texttt{snaq\_optimization.jl}, \texttt{pseudolik.jl}.
+\bibitem{xu} J. Xu and C. An\'e. Identifiability of local and global
+features of phylogenetic networks from average distances.
+\emph{J. Math. Biol.} 86, 12, 2023.
+\href{https://doi.org/10.1007/s00285-022-01847-8}{DOI}.
+\bibitem{allman} E. S. Allman, H. Ba\~nos, M. Garrote-L\'opez
+and J. A. Rhodes. Identifiability of level-1 species networks from
+gene tree quartets. \emph{Bull. Math. Biol.} 86, 110, 2024.
+\href{https://doi.org/10.1007/s11538-024-01339-4}{DOI}.
+\bibitem{phynest} S. Kong, D. L. Swofford and L. S. Kubatko.
+Inference of phylogenetic networks from sequence data using
+composite likelihood. \emph{Systematic Biology} 74, 53--69, 2025.
+\href{https://doi.org/10.1093/sysbio/syae054}{DOI}.
+\bibitem{yu} Y. Yu, J. H. Degnan and L. Nakhleh. The probability
+of a gene tree topology within a phylogenetic network with
+applications to hybridization detection. \emph{PLoS Genetics} 8(4),
+e1002660, 2012. \href{https://doi.org/10.1371/journal.pgen.1002660}{DOI}.
+\bibitem{meng} C. Meng and L. S. Kubatko. Detecting hybrid speciation
+in the presence of incomplete lineage sorting using gene tree
+incongruence. \emph{Theor. Popul. Biol.} 75, 35--45, 2009.
+\href{https://doi.org/10.1016/j.tpb.2008.10.004}{DOI}.
+\end{thebibliography}
+\end{document}
