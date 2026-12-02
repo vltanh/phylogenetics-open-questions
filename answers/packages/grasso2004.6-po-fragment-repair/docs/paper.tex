@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=.92in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Iterative repair of DIALIGN fragments in a marked PO-MSA}
+\author{The-Anh Vu-Le (research direction) \and OpenAI Codex (AI-assisted draft)}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A marked partial-order multiple sequence alignment can support iterative fragment replacement while preserving every input sequence path. We give an exact minimum-loss search for admitting a specified set of DIALIGN fragments under a cap on the number of accepted fragments that can be released. The search branches only on removable fragment identifiers in a certified order conflict. With one proposed residue pair and unit removable fragments, a single minimum cut gives the least possible release weight without a release-count cap. Positive-gain iterations reach a radius-dependent local optimum and can improve a greedy initialization even on three candidate fragments.
+\end{abstract}
+
+\section{Fragment states and the PO-MSA marks}
+
+Grasso and Lee \cite[p.~1548 and Discussion, p.~1555]{grasso} suggest combining DIALIGN with the PO-MSA representation so that unaligned portions remain in the evolving alignment. This is distinct from their earlier proposal about preprocessing pairwise consistency information for progressive graph-to-graph alignment. A PO-MSA node stores a letter and its original sequence-position occurrences; nodes for identical aligned letters are fused, while aligned nodes with different letters are linked by alignment marks \cite[p.~457, Construction of the partial order graph]{lee}. Directed edges record consecutive sequence positions. We retain those marks, the occurrence identifiers and the thread identifiers even if several edges have the same endpoints.
+
+Use a fixed finite library $\mathcal F$ of fragments with fixed nonnegative weights $w(f)$. A fragment is a pair of nonempty equal-length contiguous segments from different sequences, imposing equality of alignment columns at each offset. Accepted fragments form a set $A\subseteq\mathcal F$. A fragment whose every match is already implied may still have its own support identifier. A subset $H\subseteq A$ of protected fragments may never be released. Denote all input occurrences by $V$ and the directed consecutive edges along the input threads by $T$. All of $V,T$ are immutable.
+
+Make an occurrence graph from $T$ and, for each required match $x\sim y$ in a fragment $f\in A$, two directed arcs $x\to y$ and $y\to x$ carrying identifier $f$. Call arcs in $T$ strict. Keep equality arcs with separate provenance even when their endpoints coincide. Equality-connected components are the proposed alignment columns. The column order graph has one vertex per component and one strict arc per occurrence of a thread step. A strict arc internal to a component is a loop for this test.
+
+When the column graph is a DAG, output a literal PO-MSA node for each pair (column, letter) present, identify alternative letters of a column with a common mark, and place each input occurrence on its corresponding node. Use the marked arc of each consecutive step to recover each input thread. The occurrence graph is the annotated graph's unfused form, with the individual equalities retained as provenance. Occurrences receiving no active support remain as singleton unaligned positions, while transitive matches and directly supported pairs can be queried separately. No placeholder gap columns need be inserted. This construction enforces DIALIGN consistency on the marked columns. Acyclicity of the letter-node graph alone does not enforce it. For example, fuse no identical letters on two two-letter threads with four distinct symbols. The two crosswise equality marks can make the column graph cyclic while the uncontracted letter-node arcs still form two directed paths.
+
+\begin{theorem}[Order-conflict certificate]\label{certificate}
+The required matches extend to a column-alignment respecting every input order exactly when the occurrence graph has no directed closed walk containing a strict edge. In a valid state the marked PO-MSA above recovers every input thread and the fragment-induced equivalence classes. A state and a witness of inconsistency can be computed in time linear in the occurrence and arc counts.
+\end{theorem}
+\begin{proof}
+A consistent column ordering assigns equal ranks to equality endpoints and strictly increases each thread step. Such ranks exclude a strict closed walk. Conversely, strongly connected components of the occurrence graph cannot contain a strict edge if no such walk exists. All equality arcs lie inside components. Topological component ranks strictly increase at each thread step and preserve equality. Equivalently one may contract only the equality relations and topologically order the column graph, since a cycle in that graph lifts to a strict closed walk using equality paths. Strictness prevents two different positions of a thread in the same marked column. Node and arc records recover its original ordered letters and their incidences. To find a conflict, compute strongly connected components, find a strict arc $u\to v$ whose ends are in one component and recover a path there from $v$ to $u$. It suffices to store one labeled arc for each step of the recovered path. Equality components, thread marks and provenance can be constructed by linear graph passes and per-component grouping by symbol for a fixed alphabet.
+\end{proof}
+
+\section{Minimum loss for a proposed packet}
+
+A packet $P\subseteq\mathcal F\setminus A$ is a specified set of proposed fragments. The repair problem chooses $D\subseteq A\setminus H$, $|D|\le k$, minimizing $\sum_{f\in D}w(f)$ such that $(A\setminus D)\cup P$ is consistent. The newly proposed matches are fixed throughout this repair. When no feasible $D$ exists the packet is rejected.
+
+\begin{theorem}[Bounded minimum-loss repair]\label{branch}
+For every packet and release cap $k$, the following search returns a minimum-loss repair or proves infeasibility. At each inconsistent state take a strict closed-walk witness, and recurse once for each currently removable accepted fragment identifier on its chosen arcs. Delete the corresponding whole fragment in that branch. Stop branching at a consistent state, at the release cap, or at a witness with no removable identifier. If each witness encountered has at most $b$ distinct removable identifiers and there are at most $L$ alignment arcs and thread arcs in a trial, the work is $O((1+b+\cdots+b^k)(|V|+L))$ for one fixed packet and $b\ge1$.
+\end{theorem}
+\begin{proof}
+If all chosen labeled arcs of a witness survive, so does the strict closed walk. Any feasible repair must therefore remove one of the removable identifiers on these arcs. A parallel arc may keep an equal relation after a release, in which case later witnesses impose the needed further releases. Every feasible repair has a branch whose released identifiers are contained in that repair until a consistent state is reached. Because the costs are nonnegative, this consistent ancestor has no greater loss than the repair. Minimizing over the consistent leaves is exact. The depth is at most $k$ and detection and reconstruction use Theorem~\ref{certificate} at each state.
+\end{proof}
+
+There is no release-count cap in the next result. A unit fragment supplies just one match.
+\begin{theorem}[One proposed match via a minimum cut]\label{cut}
+Suppose every removable accepted fragment is unit, the current state is consistent, and the proposed packet consists of a single unit fragment $x\sim y$. If adding the match is inconsistent, let $s,t$ be its endpoints in the direction of their existing strict order. In the current occurrence graph, assign capacity $w(f)$ to each of the two directed arcs of removable fragment $f$. Give strict arcs and protected equality arcs capacity $M>\sum_{f\in A\setminus H}w(f)$. A directed minimum $s$--$t$ cut of capacity below $M$ gives a least-weight release set. If every such cut has capacity at least $M$, the proposed match is infeasible. If adding the match directly is consistent, release nothing.
+\end{theorem}
+\begin{proof}
+The prior graph is consistent. Adding two equality arcs between $x,y$ can create a strict closed walk exactly when the prior graph already has a path in one direction between them containing a strict arc. To see this, split any new closed walk at the new arcs and note that a strict prior subwalk from an endpoint to itself is excluded. Both directions cannot have strictly ordered paths, and when a strict path exists there cannot be an equality-only path in either direction. Thus every old path from $s$ to $t$ contains a strict arc, and deleting old arcs cannot create a reverse path or an equality-only path. A feasible release is equivalent to disconnecting $s$ from $t$.
+
+A cut of capacity below $M$ has no outgoing protected arc. Exactly one orientation of each crossing unit fragment leaves the source side, so its capacity counts each release cost once. Removing those fragments disconnects $s$ from $t$. Conversely, after any feasible release, take the side reachable from $s$ in the surviving occurrence graph. Every outgoing original arc on its cut is a removed equality arc, and the cut cost is at most the release cost. The two implications prove the optimum and the infeasibility criterion. Costs of parallel equality arcs add.
+\end{proof}
+
+\section{Iterating replacements}
+
+Start from any consistent set, for example the greedy DIALIGN result. Fix maximum packet size $a\ge1$ and release cap $k\ge0$. On each pass, try packets of at most $a$ inactive library fragments. A minimum-loss repair $D$ is accepted exactly when the packet's total weight exceeds $\sum_{f\in D}w(f)$. Rebuild the marked PO-MSA at each accepted step. Released fragments return to the candidate pool and can be proposed again in later passes. A pairwise residual scan can prioritize promising packets by looking at the maintained direct support marks. A full unsuccessful pass through the library is the stopping test for the guarantee below.
+
+\begin{theorem}[Termination and local optimum]\label{iteration}
+With fixed weights and protected fragments kept throughout, every accepted move preserves all marked input threads and strictly increases $\sum_{f\in A}w(f)$. Any sequence of accepted moves is finite. After a complete unsuccessful pass, no consistent move admitting at most $a$ inactive fragments and releasing at most $k$ unprotected fragments has positive gain.
+\end{theorem}
+\begin{proof}
+Consistency follows from the repair, and the markings use the same immutable occurrence and thread sets. The change in score is exactly the packet weight minus release cost. A strictly increasing score cannot visit the same subset twice. If an admissible improving move existed at termination, its packet would have been examined and Theorem~\ref{branch} would have supplied a repair with at least that gain.
+\end{proof}
+
+For example, use distinct occurrences $x_1,x_2,x_3$ and $y_1,y_2,y_3,y_4$ on two threads. Give $x_1\sim y_4$ weight 3, and $x_2\sim y_2$ and $x_3\sim y_3$ weight 2 each. Weight-ordered greedy accepts the first fragment and rejects the other two. Their packet can replace the first fragment for gain 1 with $a=2,k=1$. The unused occurrences remain on their respective input threads. For a fixed library with greedy descending order by objective weight, a single admission cannot strictly improve immediately on the greedy result. Each rejected fragment conflicts with the subset accepted before it, so every feasible release must include at least one earlier fragment with weight at least as large as the rejected fragment. This restriction illustrates the role of packets.
+
+\section{Prior work and scope}
+
+DIALIGN 2 \cite[pp.~212--213, Figs.~2--3]{dialign2} already scans positions without direct pair support and admits consistent fragments in further passes. DIALIGN-TX \cite[Sections 2.2--2.3, Fig.~1]{tx} reconsiders candidate fragments removed before acceptance during a guide-tree merge; its subsequent residual passes add fragments to the current alignment. The present repair withdraws whole previously committed fragments. The Generalized Maximum Trace formulation \cite[Theorem~1 and integer program]{trace} gives a global exact algorithm for the fixed-library objective. Our guarantees concern a specified local exchange on a marked alignment state. The min-cut procedure of Corel, Pitschi and Morgenstern \cite[Sections 3.3--3.5]{corel} repairs clusters of sites before extending them with DIALIGN. Pitschi et al.\ \cite[Consistent Partial Columns, Lemma~1]{pitschi} give the acyclicity criterion and a heuristic for discarding order-conflicting site memberships. Our cut preserves the order arcs, releases whole weighted fragment identifiers and forces a specified new match.
+
+This provides a finite-library implementation of the proposed representation and repair loop. The base fragment scores can be computed externally, for example using DIALIGN's fixed weights. Guaranteeing the same local optimum from a dynamic pairwise library requires testing the corresponding neighborhoods. Biological accuracy under the replacement rules and speed on the original benchmarks remain to be measured.
+
+\section*{Credit}
+Catherine Grasso and Christopher Lee posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed the algorithms, proof draft, checks, Lean statements and Palomar files.
+
+\begin{thebibliography}{9}
+\bibitem{grasso} C. Grasso and C. Lee. Combining partial order alignment and progressive multiple sequence alignment increases alignment speed and scalability to very large alignment problems. \emph{Bioinformatics} 20(10), 1546--1556, 2004. \href{https://doi.org/10.1093/bioinformatics/bth126}{DOI}.
+\bibitem{lee} C. Lee, C. Grasso, and M.~F. Sharlow. Multiple sequence alignment using partial order graphs. \emph{Bioinformatics} 18(3), 452--464, 2002. \href{https://doi.org/10.1093/bioinformatics/18.3.452}{DOI}.
+\bibitem{dialign2} B. Morgenstern. DIALIGN 2: improvement of the segment-to-segment approach to multiple sequence alignment. \emph{Bioinformatics} 15(3), 211--218, 1999. \href{https://doi.org/10.1093/bioinformatics/15.3.211}{DOI}.
+\bibitem{tx} A.~R. Subramanian, M. Kaufmann, and B. Morgenstern. DIALIGN-TX: greedy and progressive approaches for segment-based multiple sequence alignment. \emph{Algorithms for Molecular Biology} 3, 6, 2008. \href{https://doi.org/10.1186/1748-7188-3-6}{DOI}.
+\bibitem{trace} H.-P. Lenhof, B. Morgenstern, and K. Reinert. An exact solution for the segment-to-segment multiple sequence alignment problem. \emph{Bioinformatics} 15(3), 203--210, 1999. \href{https://doi.org/10.1093/bioinformatics/15.3.203}{DOI}.
+\bibitem{corel} E. Corel, F. Pitschi, and B. Morgenstern. A min-cut algorithm for the consistency problem in multiple sequence alignment. \emph{Bioinformatics} 26(8), 1015--1021, 2010. \href{https://doi.org/10.1093/bioinformatics/btq082}{DOI}.
+\bibitem{pitschi} F. Pitschi, C. Devauchelle, and E. Corel. Automatic detection of anchor points for multiple sequence alignment. \emph{BMC Bioinformatics} 11, 445, 2010. \href{https://doi.org/10.1186/1471-2105-11-445}{DOI}.
+\end{thebibliography}
+\end{document}
