@@ -12,7 +12,7 @@ Submit one independently attributable contribution per pull request: a question,
 - **A formalization** gives its package, the pinned toolchain and dependencies, and the target declarations. A formalization of an answer bridges its Lean statements to the manuscript's.
 - **An assessment** gives its note, evidence, outcome and revision, and is the verifier's own work.
 
-Use an existing question ID when the source and scope match. Do not claim that something compiles unless it was built, and do not infer fidelity from compilation.
+Write mathematics in TeX between dollar signs, and name a package of this repository by its path. Use an existing question ID when the source and scope match. Do not claim that something compiles unless it was built, and do not infer fidelity from compilation.
 
 ## Credit
 

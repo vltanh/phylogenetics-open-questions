@@ -33,6 +33,10 @@ def problems(data, papers, root=ROOT):
     people = data["contributors"]
     hubs = {p["hub"] for p in papers.values()}
 
+    def texts(rid, *values):
+        for value in values:
+            need(value.count("$") % 2 == 0, f"{rid}: mathematics goes between pairs of dollar signs")
+
     def credited(rid, record):
         for c in record["credits"]:
             need(c["contributor"] in people, f"{rid}: unknown contributor {c['contributor']}")
@@ -48,6 +52,7 @@ def problems(data, papers, root=ROOT):
 
     for qid, q in data["questions"].items():
         credited(qid, q)
+        texts(qid, q["statement"], q.get("known", ""))
         source = q["source"]
         listed(qid, source)
         if "original" in source:
@@ -61,6 +66,7 @@ def problems(data, papers, root=ROOT):
 
     for aid, a in data["answers"].items():
         credited(aid, a)
+        texts(aid, a["statement"], *(s.get("shows", "") for s in a["sources"]))
         for source in a["sources"]:
             listed(aid, source)
         if "package" in a:
@@ -80,6 +86,7 @@ def problems(data, papers, root=ROOT):
 
     for rid, rel in data["relationships"].items():
         credited(rid, rel)
+        texts(rid, rel["scope"])
         need(rel["question_id"] in data["questions"], f"{rid}: unknown question {rel['question_id']}")
         need(rel["answer_id"] in data["answers"], f"{rid}: unknown answer {rel['answer_id']}")
         need(rid == f"{rel['question_id']}--{rel['answer_id']}", f"{rid}: a relationship's ID is <question>--<answer>")

@@ -17,6 +17,10 @@ The catalogue is a set of JSON records, one to a file, each named `<collection>/
 
 A draft's manuscript, code, checks and Lean project live together under `answers/packages/<package>/`. A formalization that stands alone lives under `formalizations/<package>/`, with its Lean source in `lean/` and its Palomar files in `palomar/`.
 
+## Text
+
+Statements, `known`, scopes and what a source `shows` are plain text with mathematics in TeX between dollar signs, as in `$O(n^{k/2-\epsilon})$`; the site sets it with KaTeX. A package of this repository is named by its path, `answers/packages/<package>`, and the site links it.
+
 ## Questions and papers
 
 A question names the paper that poses it by the paper's ID in the paper list of Formal Phylogenetics: the papers of each hub's `catalog/papers.toml`, for the hubs that `collection/repos.toml` of [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) lists. The list gives the paper's title, authors, year, link, hub and family. The question gives where the paper poses it (`location`), whether it is an open problem or further work (`part`), the paper's words (`quote`) and the question itself (`statement`).
