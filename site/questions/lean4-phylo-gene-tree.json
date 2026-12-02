@@ -1935,7 +1935,61 @@
    "text": "Change the branch-length mutation mechanism of GAML dynamically as the population nears an optimum (lowering branch-length mutation to zero, switching to Rogers–Swofford optimization, or locally optimizing swapped branches as Salter and Pearl did), to avoid local optima created by unoptimized branch lengths.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results and Discussion (Contributions of Branch Lengths to Performance), pp. 1722–1723"
+   "state": "solved",
+   "at": "Results and Discussion (Contributions of Branch Lengths to Performance), pp. 1722–1723",
+   "answer": "GARLI refits branches affected by a topology move and tightens the local fitting tolerance when appreciable improvements stall.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "GARLI realizes Brauer et al.'s local-reoptimization alternative in a GAML-derived search. It compares a freshly changed topology after refitting affected lengths and increases the fitting effort later in the run. This directly addresses selection against a new topology solely because its lengths were inherited. The implementation retains stochastic length mutations through the schedule. A late switch to zero mutation probability and the Rogers–Swofford approximation were separate proposals in the 2002 paper. Its local branch fits and improvement-triggered schedule are heuristics, and the benchmark leaves the schedule's separate contribution unmeasured.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Genetic Algorithms and Parallel Processing in Maximum-Likelihood Phylogeny Inference",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a003994",
+       "authors": "Brauer et al.",
+       "year": "2002",
+       "shows": "GAML evolves lengths stochastically and leaves most lengths unchanged during a topology mutation. The authors describe an SPR neighbor that can score poorly with the inherited lengths despite a higher fitted likelihood. They propose a late change in the treatment of lengths or local optimization of the branches involved in a swap."
+      },
+      {
+       "title": "Stochastic Search Strategy for Estimation of Maximum Likelihood Phylogenetic Trees",
+       "url": "https://doi.org/10.1080/10635150117772",
+       "authors": "Salter, Pearl",
+       "year": "2001",
+       "shows": "The local NNI proposal draws a node time whose beta mean uses a single Newton step. A later optimization of the best trees is separate. Brauer et al. cite the work as motivation."
+      },
+      {
+       "title": "A fast method for approximating maximum likelihoods of phylogenetic trees from nucleotide sequences",
+       "url": "https://doi.org/10.1080/106351598261049",
+       "authors": "Rogers, Swofford",
+       "year": "1998",
+       "shows": "The separate approximation proposed by Brauer et al. obtains candidate branch lengths using reconstructed ancestral nucleotide states. GARLI implements the local numerical refinement alternative."
+      },
+      {
+       "title": "Genetic algorithm approaches for the phylogenetic analysis of large biological sequence datasets under the maximum likelihood criterion",
+       "url": "https://www.phylo.org/tools/obsolete/zwicklDissertation.pdf",
+       "authors": "Zwickl",
+       "year": "2006",
+       "shows": "Describes gamma-distributed multipliers, separately adapted operator frequencies, local optimization after a topology edit, and a geometric schedule that tightens branch-length optimization after an interval without beneficial topological mutations. Whole-program comparisons use empirical and simulated alignments and compare likelihoods, runtimes and, on simulated data, topology recovery. They do not isolate the tolerance schedule from the other search changes."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked local numerical branch refitting, its schedule in the documented and pinned releases, and the distinct mutation-probability adaptation. The benchmarks concern the full search.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a003994", "https://doi.org/10.1080/10635150117772", "https://doi.org/10.1080/106351598261049", "https://www.phylo.org/tools/obsolete/zwicklDissertation.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "brauer2002.2",

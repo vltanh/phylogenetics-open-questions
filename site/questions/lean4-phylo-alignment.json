@@ -6268,7 +6268,40 @@
    "text": "Combine the peeling-based likelihood under the TKF91 model with a method for sampling multiple sequence alignments under a fixed tree, to obtain full Bayesian co-estimation of phylogeny and alignment.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 1 (Introduction), p. 230; Section 5 (Discussion), p. 240"
+   "state": "solved",
+   "at": "Section 1 (Introduction), p. 230; Section 5 (Discussion), p. 240",
+   "answer": "The published TKF91 joint sampler combines indel peeling with windowed alignment moves, tree moves and parameter moves.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The conditional alignment update in Equations (2) and (3) uses the indel-peeling likelihood inside the joint TKF91 tree and alignment sampler.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Coestimation of Phylogeny and Sequence Alignment",
+       "url": "https://doi.org/10.1186/1471-2105-6-83",
+       "authors": "Lunter et al.",
+       "year": "2005",
+       "shows": "Indel peeling sums over the internal substitution and indel events for a leaf homology structure under TKF91. The MCMC implementation uses the marginalized likelihood to sample alignments and trees."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the fixed-current-tree alignment update, the proposal-ratio and display-order multiplicity corrections, and the joint Bayesian target in Equations (2) and (3).",
+        "evidence": ["https://doi.org/10.1186/1471-2105-6-83", "https://github.com/vltanh/phylogenetics-open-questions/blob/e5dfa63c1a65ca188c0fdaf3293d2dcc001767e1/answers/packages/lunter2003-bayesian.1-tkf91-cosampling/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "lunter2003-bayesian.2",
@@ -6298,7 +6331,148 @@
    "text": "Find radically different methods for statistical multiple alignment of more than six or seven sequences, beyond the reach of the exact recursions.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 14965"
+   "state": "solved",
+   "at": "Discussion, p. 14965",
+   "answer": "Joint statistical alignment has been demonstrated with ten sequences under TKF91 and with larger inputs under BAli-Phy. Fixed-tree and progressive regimes have different outputs.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Published TKF91 posterior co-estimation handles ten sequences by exact likelihood evaluation on each sampled leaf homology and windowed Metropolis–Hastings. BAli-Phy demonstrates larger joint and topology-conditioned analyses under its own model. The computational resolution concerns practical statistical inference by sampling as anticipated in the source, with finite-run mixing and exact large-instance raw likelihood outside the guarantee.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Recursions for statistical multiple alignment",
+       "url": "https://doi.org/10.1073/pnas.2036252100",
+       "authors": "Hein, Jensen, Pedersen",
+       "year": "2003",
+       "shows": "Identifies the all-prefix exact likelihood bottleneck, distinguishes raw likelihood from selecting an alignment and proposes local conditional simulation beyond six or seven sequences."
+      },
+      {
+       "title": "An Efficient Algorithm for Statistical Multiple Alignment on Arbitrary Phylogenetic Trees",
+       "url": "https://doi.org/10.1089/106652703322756122",
+       "authors": "Lunter et al.",
+       "year": "2003",
+       "shows": "Reduces the per-cell work of the exact TKF91 likelihood recursion with one state and tree peeling while retaining the full prefix lattice for unaligned observations."
+      },
+      {
+       "title": "Bayesian Coestimation of Phylogeny and Sequence Alignment",
+       "url": "https://doi.org/10.1186/1471-2105-6-83",
+       "authors": "Lunter et al.",
+       "year": "2005",
+       "shows": "Evaluates the exact TKF91 likelihood for observed words and a proposed homology structure, corrects the windowed alignment proposal and jointly samples alignment, tree and parameters in a ten-globin analysis."
+      },
+      {
+       "title": "Joint Bayesian Estimation of Alignment and Phylogeny",
+       "url": "https://doi.org/10.1080/10635150590947041",
+       "authors": "Redelings, Suchard",
+       "year": "2005",
+       "shows": "Uses local conditional dynamic programs and topology proposals to sample the joint BAli-Phy posterior, with a 12-sequence analysis and a comparison of mixing with and without three-way moves."
+      },
+      {
+       "title": "Evaluating Statistical Multiple Sequence Alignment in Comparison to Other Alignment Methods on Protein Data Sets",
+       "url": "https://doi.org/10.1093/sysbio/syy068",
+       "authors": "Michael Nute, Ehsan Saleh and Tandy Warnow",
+       "year": "2019",
+       "shows": "Benchmarks joint BAli-Phy alignment and tree sampling on 1,192 biological datasets of up to 25 sequences and 120 simulated 27-sequence datasets."
+      },
+      {
+       "title": "Accurate Large-Scale Phylogeny-Aware Alignment Using BAli-Phy",
+       "url": "https://doi.org/10.1093/bioinformatics/btab555",
+       "authors": "Gupta, Zaharias, Warnow",
+       "year": "2021",
+       "shows": "Produces posterior-decoded alignments for 1,000 simulated sequences within a four-hour budget when BAli-Phy is run with a supplied topology and topology moves disabled."
+      },
+      {
+       "title": "Accurate Reconstruction of Insertion-Deletion Histories by Statistical Phylogenetics",
+       "url": "https://doi.org/10.1371/journal.pone.0034572",
+       "authors": "Westesson et al.",
+       "year": "2012",
+       "shows": "Approximates the tree sequence likelihood and indel histories by progressively restricting the supported transducer paths."
+      },
+      {
+       "title": "Scaling Statistical Multiple Sequence Alignment to Large Datasets",
+       "url": "https://doi.org/10.1186/s12864-016-3101-8",
+       "authors": "Nute, Warnow",
+       "year": "2016",
+       "shows": "Applies BAli-Phy to subsets in larger workflows and uses merged point alignments, with a different output from whole-data co-estimation."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/hein2003.2-statistical-multiple-alignment-scaling",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the ten-globin joint TKF91 and twelve-sequence joint BAli-Phy studies. Fixed-tree and progressive results use different inference constraints. ProtPal uses a transducer alignment envelope.",
+        "evidence": ["https://doi.org/10.1073/pnas.2036252100", "https://doi.org/10.1089/106652703322756122", "https://doi.org/10.1186/1471-2105-6-83", "https://doi.org/10.1080/10635150590947041", "https://doi.org/10.1093/sysbio/syy068", "https://doi.org/10.1093/bioinformatics/btab555", "https://doi.org/10.1371/journal.pone.0034572", "https://doi.org/10.1186/s12864-016-3101-8", "https://github.com/vltanh/phylogenetics-open-questions/blob/94f0534f2c7098a387edf712ed5270d9dd321d33/answers/packages/hein2003.2-statistical-multiple-alignment-scaling/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Joint Bayesian alignment and tree sampling gives a distinct larger-input example under BAli-Phy.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Joint Bayesian Estimation of Alignment and Phylogeny",
+       "url": "https://doi.org/10.1080/10635150590947041",
+       "authors": "Redelings, Suchard",
+       "year": "2005",
+       "shows": "The model samples an alignment and tree jointly, giving support both for phylogenetic clades and for alignment features while averaging over uncertainty in the other component."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Joint Bayesian alignment and tree sampling gives a distinct larger-input example under BAli-Phy.",
+        "evidence": ["https://doi.org/10.1080/10635150590947041"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The protein benchmark evaluates alignment accuracy for datasets of up to 25 sequences.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Evaluating Statistical Multiple Sequence Alignment in Comparison to Other Alignment Methods on Protein Data Sets",
+       "url": "https://doi.org/10.1093/sysbio/syy068",
+       "authors": "Nute, Saleh, Warnow",
+       "year": "2019",
+       "shows": "BAli-Phy performs particularly well on simulated alignments, while its structural-reference recall is comparatively low and its precision can be high."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The protein benchmark evaluates alignment accuracy for datasets of up to 25 sequences.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syy068"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "hein2003.3",
