@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\DeclareMathOperator{\Prb}{Pr}
+\title{Factored sampling and maximum likelihood on a TKF91 star}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Mikl\'os asks for a fast sampling method to reach the maximum likelihood multiple alignment. For a given TKF91 star, we factor the survivor-to-newborn transition into independent leaf coordinates. This reduces a dense subset update to $k$ Boolean-coordinate contractions on $2^k$ entries and gives exact sampling at any positive inverse temperature as well as uniform sampling of maximum-weight visible ancestral-block alignments. Hiding newborn-block boundaries instead gives an exact integer-temperature algorithm with a linear factor in inverse temperature. At bounded inverse temperature, even independent exact draws may have exponentially small probability of finding the unique maximum. The result retains the full prefix lattice and does not establish rapid convergence for general local alignment chains.
+\end{abstract}
+
+\section{Objective and prior work}
+Mikl\'os \cite{Miklos}, p.~778, asks for fast sampling to the maximum likelihood alignment after describing the TKF91 star recursion and its multiple HMM. The star, its pendant times and mutation parameters are fixed in that recursion. Eq.~(12) sums alignments to obtain the likelihood of the raw words. For the optimization question we condition on the words and maximize a specified alignment's joint weight at those fixed parameters. Fig.~1 and Eq.~(11) distinguish a surviving link, its newborn descendants and the boundaries between consecutive ancestral-link blocks. Ancestral letters are integrated out. Following Eq.~(14), collapse all entirely invisible ancestral blocks before forming weights or powers. This defines the primary, block-marked objective. We also analyze a projection that retains survivor/newborn types and emitted rows while removing newborn-block boundaries. An ordinary gap display or leaf homology alone can merge even more histories.
+
+Holmes and Bruno \cite{HB}, pp.~813--815, powered local conditional weights in Handel and reported little distinction between ordinary, annealed and over-relaxed sampling in their trials. Jensen and Hein \cite{JH}, \S\S3--6, later resampled a three-star inside a binary tree and selected the highest-likelihood sampled alignment when seeking one answer. Their EM calculations concern evolutionary parameters. Lunter et al.~\cite{LR}, Theorem~1 and Appendix~C, distinguish a signed one-state raw-word likelihood recursion from the full positive-state Viterbi and sampling construction. The speedup here concerns the positive weights of the star recursion, including their powered sums and maximum. The worst-case statement below concerns exact draws at bounded inverse temperature. The equilibration and cooling schedule of the local Handel kernel remain separate questions.
+
+\section{Visible block weights}
+Let $k\ge 2$ and let the leaves carry words $x_i$ of lengths $n_i$ in a finite alphabet $\Sigma$. The root has TKF91 equilibrium length with parameter $\rho=\lambda/\mu$, where $0<\lambda<\mu$. Pendant times $t_i>0$ give substitution transition matrices $M_i$ with common equilibrium $\pi$. Write $a_i=p'_0(t_i)$, $b_i=p'_1(t_i)$, $c_i=p_1(t_i)$ and $r_i=\lambda\beta(t_i)$ using Eqs.~(3)--(7) of \cite{Miklos}. Thus the probability of an ancestral link dying with $m\ge 1$ extant newborns on branch $i$ is $b_i r_i^{m-1}$. Its survival with $m\ge 0$ extant newborns has probability $c_i r_i^m$. The immortal link has $m$ extant newborns with probability $(1-r_i)r_i^m$. In each branch and family the newborn letters are independent draws from $\pi$. The branch outcomes are independent given root letters and the root-link sequence. Define
+\[
+ d=\rho\prod_i a_i,\qquad D=(1-d)^{-1},\qquad C=(1-\rho)\prod_i(1-r_i).
+\]
+Here $a_i>0$ and $d<1$. The formulas below require positive joint likelihood of the observed words.
+
+At prefix $p=(p_1,\ldots,p_k)$, a nonempty subset $H$ can emit provided $p_i<n_i$ for every $i\in H$. This consumes one letter $y_i=x_i[p_i+1]$ at each such leaf. Write
+\[
+ \begin{aligned}
+ P_H&=\prod_{i\in H}\pi(y_i),&
+ F_H&=\sum_{z\in\Sigma} \pi(z)\prod_{i\in H} M_i(z,y_i),\\
+ B_H&=D\rho F_H\prod_{i\in H}c_i\prod_{i\notin H}a_i,&
+ R_H&=D\rho\prod_{i\in H}b_i\prod_{i\notin H}a_i .
+ \end{aligned}
+\]
+States $S_G$ and $N_G$ record the type and nonempty row set of the last emitted column. The initial state is $N_{[k]}$ at the zero prefix, serving as the immortal-family sentinel. Multiply by $C$ at initiation and by $D$ upon reaching the full prefix and stopping. The possible row-set updates are
+\[
+\begin{array}{lll}
+ \text{new visible block with survivors} & \text{any state}\to S_H & B_H\,,\\
+ \text{new visible block with no survivors} & \text{any state}\to N_H & P_H R_H\,,\\
+ \text{continue after a survivor column} & S_G\to N_H & P_H U(G,H)\,,\\
+ \text{continue after a newborn column} & N_G\to N_H & P_H V(G,H)\,,
+\end{array}
+\tag{1}\label{eq:edges}
+\]
+where
+\[
+ U(G,H)=\prod_{i\in H\cap G}r_i\prod_{i\in H\setminus G}(b_i/a_i),
+ \qquad V(G,H)=\ind[H\subseteq G]\prod_{i\in H}r_i .
+\]
+Every edge increases the prefix by $\ind_H$. Keep the two edges entering the same newborn state distinct when both are allowed.
+
+\begin{theorem}[Block probabilities]\label{thm:block}
+A complete marked path in \eqref{eq:edges} has exactly the joint weight of its visible-block alignment under the model. The sum over complete paths is the raw-word likelihood.
+\end{theorem}
+\begin{proof}
+An immortal family, then an ordered list of visible mortal families, specify the path. A mortal family with survivors first emits exactly its survivor set. A family with no survivors starts with its nonempty first newborn set. For any family, emit its newborn queues left-justified side by side. Once a queue disappears it cannot return in that family, hence $H\subseteq G$ after a newborn column. Two families with no survivors can have the same row sets as one longer family, but the new-block edge preserves their distinct boundary. Conversely, the path's marked starts recover every visible family and the queues. This gives a bijection.
+
+Before any new mortal family and at the end, the number of all-invisible families is arbitrary, contributing $\sum_{j\ge 0}d^j=D$ per such position. The survivor term initially pays for zero newborns on each branch. A first newborn on a survivor branch supplies $r_i$, while a first newborn on a nonsurvivor branch replaces $a_i$ by $b_i$. Later newborns contribute $r_i$ until the queue ends. The independent newborn letters supply $P_H$ each step, and summing the root letter of a survivor column gives $F_H$. The factor $C$ pays for the geometric root-length constant and immortal queues' normalizers. These are exactly the branch-family probabilities and the stationary root law, so the path weights marginalize every remaining variable of this display. Summing over the partition of compatible histories proves the raw-word law.
+\end{proof}
+
+\section{Factored exact sampling and traceback}
+Let $M=\prod_i(n_i+1)$, $N=\sum_i n_i$, and let $w(A)$ denote the complete marked path weight. Exact sampling at inverse temperature $\tau>0$ means probabilities proportional to $w(A)^\tau$. This includes conditional alignment draws at $\tau=1$.
+
+\begin{theorem}[Marked sampling and maximum]\label{thm:algorithm}
+Given branch probabilities and the required power and exact categorical-draw operations, preprocessing for a given positive inverse temperature or for uniform maximizing-path sampling costs $O((k+|\Sigma|)2^k M)$ arithmetic operations. With $O(k2^k M)$ stored entries, each additional draw takes $O(kN+k)$ operations and gives the exact powered law or the uniform law on maximizers, respectively. With $O(2^k M+k2^k)$ storage, the draw can instead recompute the needed contractions in $O(k2^k(N+1))$ operations.
+\end{theorem}
+\begin{proof}
+At a fixed source prefix, take the vector of current forward values indexed by source mask $G$ separately for each type. Give the empty source mask value zero. The fresh-block contributions use the aggregate over all predecessor types and masks. To compute the continuations for every destination mask at once, use products of one-coordinate kernels $U_i,V_i$ with source bit $g$ and destination bit $h$. For $h=0$ both kernels equal $1$. For $h=1$, $U_i(1,1)=r_i$, $U_i(0,1)=b_i/a_i$, $V_i(1,1)=r_i$ and $V_i(0,1)=0$. Thus $U(G,H)=\prod_i U_i(g_i,h_i)$ and similarly for $V$. Entrywise powering maintains the product. Successively contract each source bit with the corresponding two-by-two powered kernel using
+\[
+ T_i(h_1,\ldots,h_i,g_{i+1},\ldots,g_k)
+ =\sum_{g_i\in\{0,1\}}T_{i-1}(h_1,\ldots,h_{i-1},g_i,\ldots,g_k)K_i(g_i,h_i)^\tau .
+\tag{2}\label{eq:contraction}
+\]
+The result is the sum over all predecessor masks for each continuation, exclusive of the newborn emission factor $P_H^\tau$. The $k$ stages cost $O(k2^k)$. A dense evaluation of Eq.~(17) of \cite{Miklos} runs through every nonempty predecessor $G$ for each nonempty destination $H$ in its survivor-to-newborn sum, requiring $(2^k-1)^2$ terms at a source prefix with letters available in every row. The products defining $P_H$, $B_H$ and $R_H$ can be filled by subset-product passes; for $F_H$ use one such pass per ancestral letter. An exhausted row can use an arbitrary dummy letter in these passes because every destination consuming that letter is masked out. Iterate source prefixes in lexicographic order and scatter to the valid destinations. Every transition moves forward in this order. Factoring at the source prefix is essential because incoming transitions with different $H$ have different source prefixes. Multiplying by the start and end constants completes the sum.
+
+For traceback sample the terminal state by its weights. From state $(p+\ind_H,\cdot)$, the predecessor prefix $p$ is known. Choose the edge category from its forward contributions in \eqref{eq:edges}. For a continuation category, undo \eqref{eq:contraction} from stage $k$ to stage $1$ in the stored slices, each time choosing $g_i$ in proportion to its term. This produces the correct predecessor law by telescoping. For a fresh category use the same product transform at destination mask $\varnothing$, since the kernels there are all ones, with the two source types weighted by their totals. Terminal-state selection can use its stored aggregate at $\varnothing$. Repeat until the initial sentinel. Each of at most $N$ steps costs $O(k)$ with stored slices. The lower-storage version retains just the forward tables and reuses scratch for one prefix's slices at a time.
+
+For the maximum, replace a scalar by a pair consisting of a maximum and its maximizing-path count. An impossible option has pair $(0,0)$. Multiplication multiplies maxima and counts, with the impossible pair absorbing. Addition chooses the larger maximum and adds counts on ties. Use only positive edges for paths, which is enough since the data probability is positive. The same distributive decomposition holds, with count one for each feasible local factor. Trace back only through maximizing terms, using their counts to weight ties. This yields each maximum path with the reciprocal of the total count. Exact real operations are assumed for real powers and weighted draws. For rational supplied factors and integer powers, weighted draws can use exact rational arithmetic, and maximum counts use exact integers. The bound counts operations, without a bit-complexity or wall-time claim.
+\end{proof}
+
+\section{Marginalizing visible-block boundaries}
+Call a path \emph{typed} if it retains the sequence of $S_H$ and $N_H$ states, with prefix coordinates fixed by the $H$'s, but forgets which edge entered a newborn state. Its weight $\wh w$ is the sum of the marked weights in its fiber. We keep the survivor/newborn label.
+
+\begin{theorem}[Integer temperatures after projection]\label{thm:typed}
+For integer $m\ge 1$, there is direct exact sampling proportional to $\wh w^m$, with preprocessing $O((k+|\Sigma|+km)2^k M)$ operations and $O((m+1)k2^k M)$ storage. Subsequent draws cost $O((k+m)(N+1))$ operations.
+\end{theorem}
+\begin{proof}
+Once a typed path is fixed, the weights of parallel edges entering each position can be added independently. An edge into $N_H$ from a predecessor of the chosen type has summed weight $P_H(R_H+K(G,H))$, where $K=U$ or $V$. For its $m$-th power, factor out $P_H^m$ and apply the binomial expansion. For each $j$ between $0$ and $m$ the term $K(G,H)^j$ has the same leaf factorization and can be computed by \eqref{eq:contraction}, with $0^0=1$ for the constant term. Weight these contributions by $\binom mj R_H^{m-j}$. The survivor update is unchanged. These are positive mixture terms. In traceback, sample the term $j$ and predecessor type, then undo that factorized transform in $O(k)$ operations. Discard the mixture index. Because the binomial expansion follows the local fiber sum, the resulting power applies to the total weight over erased boundaries.
+\end{proof}
+
+\begin{theorem}[Cold concentration]\label{thm:cold}
+Take either finite path space with its own weights $W$, its maximum $W_*>0$ and a count upper bound $D_0$ on that space. For an exact powered draw at $\tau>0$ and $0<\varepsilon<1$,
+\[
+ \Prb[\,W<(1-\varepsilon)W_*\,]\le D_0(1-\varepsilon)^\tau.
+\]
+If nonmaximizers have weights at most $q W_*$ for given $q<1$, then the probability of a nonmaximizer is at most $D_0 q^\tau$. For either path space one can use $D_0=(4\cdot 2^k+1)^N$.
+\end{theorem}
+\begin{proof}
+The partition function has a term $W_*^\tau$. Bound each bad term by the corresponding factor times $W_*^\tau$. For the count bound, record each path in an $N$-tuple padded after its last edge by a reserved symbol. Each edge is determined by its type in \eqref{eq:edges} and a nonempty $H$, from which prefixes and states follow. Typed paths require even fewer such symbols. An integer temperature satisfying the bound is available in Theorem~\ref{thm:typed}. The exact maximizing draw in Theorem~\ref{thm:algorithm} requires no gap estimate.
+\end{proof}
+
+\section{A warm-sampling obstruction}
+\begin{theorem}[Exponential mode rarity]\label{thm:rare}
+For any fixed $k\ge 2$ and fixed $0<\lambda<\mu$, fix a stationary letter $u$ with $\pi(u)>0$ and sufficiently small, equal, positive pendant times. For words $x_i=u^n$ at every leaf, the marked objective has a unique maximizing path. There is a constant $q\in(0,1)$ independent of $n$ such that its probability under an exact powered draw is at most $(1+q^\tau)^{-n}$. In particular, if every one of $s$ draws has an exact powered marginal at inverse temperature at most $T<\infty$, the probability of having seen the optimizer is at most $s(1+q^T)^{-n}$, regardless of dependence. For a fixed-temperature stationary sampler the same bound holds for its first $s$ observations.
+\end{theorem}
+\begin{proof}
+As $t\downarrow0$, all $a_i$, $b_i$, $r_i$ and $b_i/a_i$ tend to zero. For the ratio, $a_i=\mu t+O(t^2)$ and $b_i=O(t^2)$ by Eqs.~(4), (5) and (7). A birth followed by death of its parent has positive probability and can leave exactly one newborn, so $b_i>0$. Also $c_i\to1$, $D\to1$, and $F_{[k]}\to\pi(u)$. At each prefix all emissions carry $u$. The edge to a fresh $S_{[k]}$ has weight $B\to\rho\pi(u)\in(0,1)$. All other edge weights tend to zero, uniformly over the finitely many states and masks. Fix one small $t>0$ such that $0<B<1$ and all other edge weights are strictly smaller than $B$. Any path has at least $n$ steps. The path of $n$ fresh $S_{[k]}$ steps is feasible and is the unique maximizer, including its marks.
+
+A fresh $N_{[k]}$ step has fixed weight $b=P_{[k]}R_{[k]}>0$ regardless of predecessor. At any subset of the $n$ steps, replace the fresh survivor edge by this fresh newborn edge. All steps still consume every row, remain fresh and have their other weights unchanged. These are $2^n$ distinct marked paths of relative weights $(b/B)^j$ for the corresponding number $j$ of replacements. Their powered weights alone give the claimed bound with $q=b/B$. For a list of draws at bounded temperature apply the union bound. The same example implies a stretched exponential bound for temperatures $\tau\le c\log n$ when $c|\log q|<1$, using $\log(1+x)\ge x/2$ for $0\le x\le1$.
+\end{proof}
+
+\section{Scope}
+The improvement over the dense star recursion is in the number of leaf masks per prefix. The prefix lattice still grows exponentially with the number of leaves for comparably long sequences. Topology and branch lengths are fixed. The warm-sampling obstruction addresses recovery by seeing a mode in draws at the stated temperatures. It allows adaptive cooling to colder temperatures, optimization between draws, and other search methods. For the coarsened typed objective the integer-temperature algorithm gives a finite accuracy guarantee. Exact maximization over arbitrary projections and conventional unmarked leaf alignments remains open here. A rapid general large-tree optimizer as envisaged in \cite{Miklos} remains open here.
+
+\paragraph{Credits.} Istv\'an Mikl\'os posed the question and derived the dense star recursion. The-Anh Vu-Le directed this work with OpenAI Codex assistance in research, proof development and drafting. A separate Codex agent reviewed the mathematical arguments.
+
+\begin{thebibliography}{9}
+\bibitem{Miklos} I. Mikl\'os. An improved algorithm for statistical alignment of sequences related by a star tree. \emph{Bull. Math. Biol.} 64 (2002), 771--779. \href{https://doi.org/10.1006/bulm.2002.0300}{doi:10.1006/bulm.2002.0300}.
+\bibitem{HB} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. \emph{Bioinformatics} 17 (2001), 803--820. \href{https://doi.org/10.1093/bioinformatics/17.9.803}{doi:10.1093/bioinformatics/17.9.803}.
+\bibitem{JH} J. L. Jensen and J. Hein. Gibbs sampler for statistical multiple alignment. \emph{Statist. Sinica} 15 (2005), 889--907. \href{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A15n43.pdf}{Journal PDF}.
+\bibitem{LR} G. Lunter, I. Mikl\'os, A. J. Drummond, J. L. Jensen and J. Hein. An algorithm for statistical multiple alignment on arbitrary phylogenetic trees. \emph{J. Comput. Biol.} 10 (2003), 869--889. \href{https://doi.org/10.1089/106652703322756122}{doi:10.1089/106652703322756122}.
+\end{thebibliography}
+\end{document}
