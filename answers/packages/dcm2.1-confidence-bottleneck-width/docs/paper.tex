@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=28mm]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{A sharp spanning-tree bound and a confidence threshold for DCM2}
+\author{The Phylogenetics Open Questions contributors}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+DCM2 uses a threshold at least as large as the widest short quartet of the unknown tree. Its experiments use the smallest threshold giving a connected distance graph. For a true tree metric, the minimum connected threshold lies between one third of the width and the width itself, with both factors sharp. Simultaneous confidence bounds for pair distances give a conservative width threshold under Jukes--Cantor even when some pair distances have no finite upper limit. The associated confidence graph permits the DCM2 merger when its subtrees are correct. With unrestricted edge lengths, an upper confidence bound must be allowed to report infinity.
+\end{abstract}
+
+\section{Width and the connected threshold}
+
+Let $T$ be an unrooted binary tree on $n\ge 4$ labelled leaves, with strictly positive finite edge lengths and additive leaf distances $D$. Around an internal edge $uv$ of length $h$, take the closest leaf to $u$ in each of the two other arms at $u$, and similarly at $v$. Each choice at a tie is allowed. This is the short quartet of Huson, Nettles, and Warnow \cite[Definition 10]{hnw}. The diameter of a short quartet is independent of the tie choices because all choices within an arm have the same distance to its attachment endpoint. Let $W(T)$ be the maximum of these diameters over the internal edges. Let $G_{\rm sq}(T)$ put all six edges on each short quartet.
+
+For any symmetric nonnegative distance array $A$, possibly with infinite entries, let $G(A,r)$ connect distinct leaves $i,j$ when $A_{ij}\le r$. The smallest connected threshold is
+\[
+r(A)=\min_{\text{leaf spanning trees }F}\max_{ij\in F} A_{ij}.
+\]
+It is the largest edge weight of a minimum spanning tree. An infinite value indicates that the finite edges fail to connect the leaf set. Huson, Vawter, and Warnow \cite[p.\ 123]{dcm2} use the empirical minimum connected threshold in their DCM2 experiments. Their sufficient condition for the Strict Consensus Subtree Merger uses $W(T)$ and assumes correct input subtrees.
+
+\begin{theorem}
+Every short quartet is connected in the restriction of $G(D,r(D))$ to its four leaves. In particular,
+\[
+r(D)\le W(T)\le 3r(D).
+\]
+The constant $3$ cannot be reduced, and the lower bound is attained.
+\end{theorem}
+
+\begin{proof}
+Fix one short quartet $a,b,c,d$ around $uv$ and write $A,B,C,D_0$ for the four arm leaf sets. Name the shorter representative at $u$ by $b$ and that at $v$ by $d$, allowing ties. The connected threshold graph has an edge crossing the central cut $A\cup B\mid C\cup D_0$. Among all such pairs the nearest are $b,d$, so $bd$ belongs to the threshold graph.
+
+Similarly, a threshold edge crosses the cut of $A$ against its complement. Replacing its endpoint in $A$ by $a$ cannot increase its length. If the other endpoint lies in $B$, replacing that endpoint by $b$ cannot increase its length. If it lies across $uv$, replacing it by $d$ cannot increase its length. Thus $a$ is adjacent to $b$ or $d$. The argument at $C$ connects $c$ to $b$ or $d$. The resulting connected graph on four vertices has paths of at most three edges, which proves the upper bound by the triangle inequality.
+
+For the lower bound, make ties consistent by using a fixed ordering of the leaves. Short quartets of adjacent internal edges share the representative from the arm at their common endpoint that uses neither edge. The graph of internal edges connected by adjacency is connected. Every leaf occurs in a short quartet because its pendant edge has an endpoint incident to an internal edge when $n\ge4$. Consequently $G_{\rm sq}(T)$ is connected, and its edges have $D$-length at most $W(T)$.
+
+For sharpness take a four-leaf tree with arms $1-\eta,\eta,\eta,1-\eta$ and central edge $1-2\eta$, with $0<\eta<1/4$. Three edges of length $1$ form a path through the quartet, and the other three are longer. Here $r=1$ and $W=3-4\eta$. A quartet with four equal arm lengths has $W=r$ because every edge crossing its central cut has length $W$.
+\end{proof}
+
+\section{A confidence threshold without a known topology}
+
+\begin{theorem}
+Given lower and upper arrays $L\le D\le U$ pointwise, set $q=3r(U)$ and $H=G(L,q)$. Then $r(L)\le W(T)\le q$, and $G_{\rm sq}(T)\subseteq H$. A finite $q$ only requires the pairs with finite upper limits to form a connected graph.
+\end{theorem}
+
+\begin{proof}
+The bottleneck value is monotone under increasing array entries, so $r(L)\le r(D)\le r(U)$. Theorem 1 bounds the width. Each pair in a short quartet satisfies $L_{ij}\le D_{ij}\le W(T)\le q$. The finite spanning-tree criterion follows directly from the definition.
+\end{proof}
+
+For $m\ge 1$ independent aligned sites under homogeneous JC69, the count of mismatches of a fixed pair is binomial with probability $p_{ij}=\frac34(1-e^{-4D_{ij}/3})$. Form two-sided Clopper--Pearson intervals \cite{cp} for each of the $K=\binom n2$ mismatch probabilities, with tail probability $\alpha/(2K)$. A union bound gives simultaneous coverage at least $1-\alpha$, regardless of dependence between pairs. Inverting the monotone JC69 map gives $L,U$, with upper distance infinity when the mismatch upper limit is at least $3/4$. The interval, width bound, and graph inclusion of Theorem 2 hold together with probability at least $1-\alpha$.
+
+The reference algorithm computes the binomial tails at dyadic probabilities as exact integer ratios, then rounds the interval endpoints outward by bisection. It uses the fidelity $f(D)=e^{-4D/3}$, with $f(\infty)=0$. An upper distance is a lower fidelity. If $s$ is the maximum bottleneck in the lower-fidelity array, then $f(q)=s^3$. The graph rule $L_{ij}\le q$ becomes the comparison of the pair's upper fidelity to $s^3$. These steps use rational arithmetic. After calculating the pair intervals, the two dense spanning-tree computations use $O(n^2)$ arithmetic operations. When $q=\infty$ the graph is complete, so the algorithm reports that the data did not certify a finite threshold.
+
+\section{What the graph guarantees for the merger}
+
+\begin{theorem}
+Let a graph $H$ on the leaf set contain $G_{\rm sq}(T)$. If $X$ is a clique separator of $H$ and $A_i$ are the components of $H-X$, then the strict consensus subtree merger of the true restrictions $T|(A_i\cup X)$ recovers the topology of $T$. This holds after any chordal completion that keeps the original edges, for its own clique separators.
+\end{theorem}
+
+\begin{proof}
+Use the collision description in the DCM2 paper \cite[p.\ 123]{dcm2} and the short-quartet proof of Huson, Nettles, and Warnow \cite[Theorem 4]{hnw}. First, every rooted branch attached by an internal edge has a connected induced short-quartet graph on its leaves. Induct on branch size. Its root's two child branches are connected by induction, and the short quartet of the attaching edge supplies an edge between them. A pendant branch is a singleton. If just one leaf $x$ is removed, the two other arms at its neighbor are joined by a short-quartet edge avoiding $x$, by choosing the attaching edge of whichever arm has at least two leaves. It follows that a proper separator has at least two leaves.
+
+The common backbone of the true restrictions is $T|X$. Each edge of that backbone represents a path in the minimal subtree of $T$ spanning $X$. Every interior vertex of the path has one off-path branch. Each such branch has all its leaves outside $X$, and the preceding induction gives connectivity inside each branch. For consecutive interior vertices, the short quartet of the edge between them connects the two branches. Thus all leaves attached along the path belong to a single component of $H-X$. If the path has no off-path branches there is nothing to attach.
+
+In the merger, inputs agree on the backbone. For each backbone edge, only one component can supply any of its off-path attachments, and that component contains all of them. There is no collision on any edge, and the original order of attachments from each restriction is preserved. This proves the conclusion for any sequential order. The argument uses containment of $G_{\rm sq}(T)$ and the components of the chosen graph, so it also holds after adding completion edges.
+\end{proof}
+
+If the confidence graph or its completion has no useful separator, the full taxon set is a single subproblem. The confidence statement controls the appearance of the requisite short-quartet edges. Accuracy of the subtrees inferred from the available alignment is a separate condition.
+
+\section{Limits and comparison with prior work}
+
+\begin{theorem}
+For a fixed finite number of sites, on binary JC69 trees with unrestricted positive branch lengths, the infimum of coverage of any almost surely finite upper bound for $W(T)$ is zero.
+\end{theorem}
+
+\begin{proof}
+Fix four leaves, their pendant lengths and their quartet topology, and let the central length tend to infinity. The short quartet contains all leaves, so $W(T)$ tends to infinity. There are only finitely many observed alignments. If an estimator is deterministic and finite on every alignment its outputs have a finite common upper bound. For a randomized estimator, the conditional probability of exceeding $M$ tends to zero for each possible alignment by almost sure finiteness. The maximum of those probabilities over the finite observation space also tends to zero. This bounds the unconditional coverage along the family. The same four-leaf example suffices for the class of all binary trees.
+\end{proof}
+
+The finite-data obstruction allows the infinite report in Theorem 2. With exact JC69 pair probabilities and finite lengths, each distance is identifiable by inversion. The factor-three bound is about estimating width from the scalar connectivity threshold. The full exact pair-distance matrix determines the tree and its width.
+
+The DCM--Buneman analysis \cite[Theorem 6]{hnw} gives convergence under a distance error condition involving the true width and a minimum edge length. Zhang, Rao, and Warnow \cite[Section 4.1, Theorem 6]{zrw} use an MST scale and a larger threshold for short-quartet queries in incremental tree construction. Their theorem covers insertion correctness under its stated distance error and internal-edge conditions. Here the object bounded is the DCM2 short-quartet width itself, and the uncertainty is attached to the graph edges supplied to the merger.
+
+The exact replay checks 729 weighted quartets, 240 larger positive weighted trees, 1562 separator cases, and 128 exact binomial coverage cases. A 600-site JC69 simulation on a 12-leaf tree gives a finite bound despite six infinite pair upper limits. Its confidence graph has 62 of the 66 possible edges.
+
+\paragraph{Attribution.}
+Huson, Vawter, and Warnow posed the threshold question. Huson, Nettles, and Warnow give the width definition and the original short-quartet merger analysis. OpenAI Codex derived and documented the width bound and confidence construction under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{9}
+\bibitem{dcm2} D.\ H.\ Huson, L.\ Vawter, and T.\ J.\ Warnow,
+\emph{Solving Large Scale Phylogenetic Problems using DCM2}, ISMB (1999), 118--129.
+\href{https://cdn.aaai.org/ISMB/1999/ISMB99-015.pdf}{AAAI proceedings}.
+\bibitem{hnw} D.\ H.\ Huson, S.\ M.\ Nettles, and T.\ J.\ Warnow,
+\emph{Disk-Covering, a Fast-Converging Method for Phylogenetic Tree Reconstruction},
+J.\ Comput.\ Biol.\ 6 (1999), 369--386.
+\href{https://doi.org/10.1089/106652799318337}{DOI: 10.1089/106652799318337}.
+\bibitem{cp} C.\ J.\ Clopper and E.\ S.\ Pearson,
+\emph{The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial},
+Biometrika 26 (1934), 404--413.
+\href{https://doi.org/10.1093/biomet/26.4.404}{DOI: 10.1093/biomet/26.4.404}.
+\bibitem{zrw} Q.\ Zhang, S.\ Rao, and T.\ Warnow,
+\emph{New Absolute Fast Converging Phylogeny Estimation Methods with Improved Scalability and Accuracy},
+WABI (2018), 8:1--8:12.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2018.8}{DOI: 10.4230/LIPIcs.WABI.2018.8}.
+\end{thebibliography}
+\end{document}
