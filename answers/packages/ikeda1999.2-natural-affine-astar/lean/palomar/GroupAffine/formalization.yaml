@@ -1,0 +1,109 @@
+version: v0.4
+project:
+  name: Exact natural affine gap costs in k-group A* alignment
+  description: Exact projected affine gap scoring for k-group A*, with conditioned
+    profile suffix bounds and tighter dominance.
+  authors:
+  - The-Anh Vu-Le
+  - OpenAI Codex
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W32
+  - 92D20
+sources:
+- title: Exact natural affine gap costs in k-group A* alignment
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: 'Enhanced A* algorithms for multiple alignments: Optimal alignments for several
+    sequences and k-opt approximate alignments for large cases'
+  authors:
+  - Takahiro Ikeda
+  - Hiroshi Imai
+  type: article
+  id: doi:10.1016/S0304-3975(98)00093-0
+  location: Section 5.1, pp. 364–365, and Section 5.3, p. 367
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Eleven proved targets covering natural affine score, reachable histories,
+    prefix and suffix composition, conditioned bounds and dominance.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary-source audit, exact graph and pruning proofs, standard-library
+      A* implementation, exhaustive path checks and Lean proofs.
+fidelity:
+  divergences: Lean targets the reachable history set, natural costs, graph composition,
+    conditioned bounds and dominance. The manuscript and Python reference give the
+    priority queue and traceback, parameterized state counts and bucketed maximum-path
+    implementation.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, nanoda and con-ron accepted the eleven original targets in Comparator.
+    Independent path enumeration checks the Python solver, suffix estimates and dominance.
+alignment:
+  namespace: GroupAffineChallenge
+  statements:
+  - source: Theorem 1, erased double gaps preserve natural affine score
+    lean: GroupAffineChallenge.projected_cost_ignores_double_gaps
+    module: GroupAffine.Solution
+    status: proved
+  - source: Theorem 1, reachable histories at each profile coordinate
+    lean: GroupAffineChallenge.exact_history_space
+    module: GroupAffine.Solution
+    status: proved
+  - source: Theorem 1, complete and split profile paths have the same score
+    lean: GroupAffineChallenge.exact_prefix_suffix_composition
+    module: GroupAffine.Solution
+    status: proved
+  - source: Theorem 2, restricting the incoming history and path to a profile pair
+      preserves its cost
+    lean: GroupAffineChallenge.profile_projection_preserves_cost
+    module: GroupAffine.Solution
+    status: proved
+  - source: Theorem 2, the sum of conditioned profile-pair minima is admissible
+    lean: GroupAffineChallenge.profile_minima_bound_completion
+    module: GroupAffine.Solution
+    status: proved
+  - source: Theorem 2, the conditioned profile bound dominates the row-pair bound
+    lean: GroupAffineChallenge.profile_bound_dominates_row_bound
+    module: GroupAffine.Solution
+    status: proved
+  - source: Theorem 2, consistency across one profile-grid edge
+    lean: GroupAffineChallenge.conditioned_profile_consistency
+    module: GroupAffine.Solution
+    status: proved
+  - source: Equation (1), difference in opening costs is determined at the first visible
+      column
+    lean: GroupAffineChallenge.difference_at_first_visible_column
+    module: GroupAffine.Solution
+    status: proved
+  - source: Section 4, the profile-pair cost difference is an ordinary coordinate-grid
+      path sum
+    lean: GroupAffineChallenge.coordinate_grid_difference
+    module: GroupAffine.Solution
+    status: proved
+  - source: Theorem 3, the sum of profile-pair margins preserves an optimum
+    lean: GroupAffineChallenge.profile_margins_certify_dominance
+    module: GroupAffine.Solution
+    status: proved
+  - source: Theorem 3, the margin is exact for two groups
+    lean: GroupAffineChallenge.two_profile_margin_is_exact
+    module: GroupAffine.Solution
+    status: proved
