@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Direct Metropolis--Hastings updates for leaf homology structures}
+\author{Formal Phylogenetics project\\Research directed by The-Anh Vu-Le with OpenAI Codex assistance}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact co-estimation kernel for trees and homology structures of observed residues under a marginal TKF91 likelihood. A direct Metropolis--Hastings proposal splits a homology block or merges two incomparable blocks. It requires neither ancestral histories nor a column order. A tree-guided split gives a closed-form Hastings factor and preserves the support of uniform splits. We also adapt the published window sampler to an exact chain on homology structures by drawing a fresh display from prefix counts at each window update. For fixed evolutionary parameters the resulting projection cannot worsen the right spectral gap or the stationary asymptotic variance of homology observables, under the stated finite-state conditions.
+\end{abstract}
+
+\section{What is marginalized}
+Lunter et al. \cite[\S3 and Eq.~(3), p.~232, and \S5, p.~241]{lunter03} define a homology structure by equivalence of observed leaf residues, with the requirement that some display of its blocks respects the order of each observed sequence. They calculate its likelihood under TKF91 by summing over compatible evolutionary histories. They ask whether co-estimation can avoid augmentation and perturb leaf homology directly.
+
+Their continuation \cite[Methods, Eqs.~(2)--(3), and Discussion]{lunter05} analytically sums out ancestral letters and insertion--deletion histories. It changes an alignment display by a stochastic progressive proposal within a window, retaining one display \(X\) with conditional mass \(1/|H|\) among the displays of \(H\). It also proposes trees and rates. The paper reports a ten-globin TKF91 analysis, with two five-million-state runs taking under twelve CPU hours each on its stated hardware. This demonstrates practical co-estimation without evolutionary histories in the state. A retained leaf display remains a representative of homology and can affect the next window proposal. The alignment-to-peeling interface is recorded in the repository's adjacent answer \cite{prior}. Redelings and Suchard \cite[Fig.~1, Eqs.~(4), (10), and Appendix]{redelings} also integrate ancestral substitution letters by pruning. Their alignment itself records ancestral residue presence and lengths, and their local proposals can resample that information. The 2007 time-dependent extension and the documented BAli-Phy 4.3 branchwise alignment model likewise include ancestral alignment structure \cite{red07,bali43}.
+
+We take observed words to be fixed and index their residues by \((i,j)\), where \(i\) is a leaf and \(j\) is a position. A homology structure \(H\) is a partition of these indexed residues. Each block has at most one residue from each leaf. Form a directed graph \(D_H\) on blocks by putting an edge between the blocks of every pair of consecutive residues of a leaf. Requiring \(D_H\) to be acyclic is equivalent to the existence of the display in the definition of Lunter et al.: the displays are exactly its topological orders. The leaves' actual letter values are fixed data, and topological orders encode which gaps occur in the displays. Let \(N\) be the total number of indexed residues.
+
+Write \(L(H,T,\theta)\) for the exact marginal likelihood of the observed words and \(H\), given the tree \(T\) and evolutionary parameters \(\theta\). The joint target is proportional to \(L(H,T,\theta)p(T,\theta)\). The results below use the exact likelihood. An implementation using a cutoff needs the same exact likelihood ratios to target this posterior.
+
+\section{A proposal on homology blocks}
+The elements of incomparable blocks have distinct leaf labels: two blocks containing residues from the same leaf are connected in one direction by that leaf's sequence order. Thus incomparable blocks can be merged while respecting the leaf labels. Contracting two incomparable vertices preserves acyclicity. A new cycle would have used the merged vertex and lifted to a cycle or to a path between the two original vertices. Conversely, splitting any block into two nonempty blocks preserves acyclicity and creates two incomparable vertices. A directed cycle or a path from one new vertex to the other would give a nonempty directed closed walk in the old graph after contraction. There can be no direct edge between these vertices, since their leaf sets are disjoint.
+
+Fix \(0<\epsilon\le1\). Assume \(N\ge2\); otherwise there is just one homology structure. At each proposal draw an unordered pair of distinct indexed residues uniformly from the \(\binom{N}{2}\) possibilities. Fix an ordering of residue identifiers to distinguish the two anchors.
+\begin{enumerate}
+\item If their blocks differ, propose the merged block when they are incomparable, and hold otherwise.
+\item If both anchors are in one block, with probability \(\epsilon\) independently assign each of its other residues to one of the two anchors with probability \(1/2\). With probability \(1-\epsilon\), draw an edge of the current tree uniformly and split the block by the bipartition of leaves induced by that edge. Hold if the edge leaves both anchors on the same side.
+\end{enumerate}
+The proposed structure always consists of unordered blocks. The tree guide is computed at the fixed current \(T\) for this homology step. It affects the proposal probabilities only. This is a split--merge proposal in the general sense of Jain and Neal \cite{jain}. The repository's Allison and Wallace draft \cite{allison} uses split and merge moves on \emph{ordered} alignments with adjacent columns. The present proposal moves between equivalence relations directly, with an incomparability test and a tree-dependent Hastings correction.
+
+\begin{theorem}[Direct proposal and exact conditional chain]
+Suppose \(H'\) is obtained by merging incomparable blocks \(A,B\) of sizes \(a,b\) in \(H\). Let \(e_T(A,B)\) be the number of edges of \(T\) whose induced bipartition, restricted to the leaves of \(A\cup B\), gives \(A\mid B\). Assume \(T\) has at least one edge when the tree guide is used. The forward proposal mass is \(ab/\binom N2\), and the reverse mass divided by the forward mass is
+\[
+ R_T(A,B)=\epsilon\,2^{-(a+b-2)}
+       +(1-\epsilon)\frac{e_T(A,B)}{|E(T)|}.
+\]
+The guide term is zero when \(\epsilon=1\), including on an edgeless tree. The inverse factor applies to a split. Accepting a merge with probability
+\[
+ \min\left(1,\frac{L(H',T,\theta)}{L(H,T,\theta)} R_T(A,B)\right)
+\]
+and using the corresponding reciprocal rule for a split gives a reversible conditional kernel. Lazy updates make it ergodic on all feasible homology structures whenever the exact marginal likelihood is positive on them. Randomly mixing this kernel with a tree-and-parameter MH kernel that holds \(H\) fixed preserves the stated joint target.
+\end{theorem}
+\begin{proof}
+There are \(ab\) pairs with one anchor in each block. Only these pairs propose the merge or its reverse split. For a given cross pair there is exactly one assignment of the other residues that gives the required split, where the sides are identified by their anchors. Each tree edge inducing this split separates every cross pair. Counting the two proposal routes gives the displayed factor. The standard MH detailed-balance identity applies. For connectivity, every feasible partition can be split into singleton blocks. Each split is proposed with positive probability from the uniform route, and its two children are incomparable in the proposed structure, so the reverse merge also has positive probability. Positivity of the likelihood and optional holding complete the claim. Multiplying conditional detailed balance by the marginal of \((T,\theta)\) shows that each fixed-tree homology update preserves the joint target. A tree-and-parameter MH update at fixed \(H\) uses the same marginal likelihood.
+\end{proof}
+
+For the stationary TKF91 model \cite{tkf}, one sufficient condition for this positivity is \(0<\lambda<\mu\), finite edge lengths, positive pendant times, and a finite irreducible substitution chain at equilibrium. Choose any compatible block order and one ancestral residue per block at the root. The stationary root distribution has positive probability for a specified finite length and word. Keep their order and all residues on internal edges; on each pendant edge realize the required deletions and forbid births. This finite indel event has positive probability, including no deaths on edges that need none. The surviving sites can take their prescribed letters because pendant times are positive and the substitution transition matrices are strictly positive. This event produces exactly the given homology structure and words. This establishes positivity for the marginalized homology kernel.
+
+The graph has at most \(N\) vertices and at most \(N\) distinct edges. A pair of reachability checks and rebuilding candidate labels and adjacency take \(O(N)\) operations. The tree part can use precomputed leaf cuts and count restrictions to \(A\cup B\); a direct scan of cut bitsets suffices. Each nontrivial proposal needs at most one new marginal likelihood evaluation when the current value is cached. For a tree-induced split, the factor has a term at least \((1-\epsilon)/|E(T)|\), even when the uniform split term decreases exponentially with block size. This is a proposal-mass bound, independent of the likelihood ratio. It gives no universal mixing-time bound for this sequence of local changes.
+
+\section{An exact homology-state window kernel}
+When larger proposals are useful, take the published MH window kernel \(P\) on displays, at fixed \(T,\theta\), or any reversible kernel for its target. Write \(\pi(H)\) for the conditional homology posterior and \(\widetilde\pi(X)=\pi(H(X))/|H(X)|\). One update from \(H\) chooses a fresh uniform display \(X\) of \(H\), performs one \(P\) transition to \(Y\), and retains only \(H(Y)\). It includes the published reverse-window acceptance step, with the same display multiplicities. This is the finite-state projection kernel of Jerrum et al. \cite[Eq.~(1)]{jerrum} for the display partition. It instantiates a display as temporary proposal randomness, while the direct split--merge update above uses no display.
+
+\begin{theorem}[Display-free stored state]
+The update defines a reversible kernel \(K\) on the conditional homology posterior,
+\[
+ \pi(H)K(H,H')=
+ \sum_{X:H(X)=H}\sum_{Y:H(Y)=H'}\widetilde\pi(X)P(X,Y).
+\]
+It needs no sum over windows or displays to simulate. A uniform display can be drawn backwards using the existing forward display counts on compatible prefixes. This adds no marginal likelihood evaluation.
+\end{theorem}
+\begin{proof}
+The right-hand side is the joint flux of choosing a conditional display and performing the published MH step. It is symmetric by detailed balance for \(P\). For the conditional draw, the DAG of compatible prefixes is the graph of ideals of the block order. Its vertices are attainable prefix vectors and its edges add exactly one ready homology block. A collection of used blocks determines the vector of consumed leaf prefixes and is recovered from it. Count directed paths from the empty prefix to each vertex by adding predecessor counts. With \(c(I)\) the forward count at prefix \(I\), draw its predecessor \(J\) with probability \(c(J)/c(I)\). Along every path from full to empty prefix these probabilities telescope to \(1/c(I_{\mathrm{full}})\). The count required by the published MH ratio already uses the compatible-display graph. Retaining the forward table and using it for the draw adds just a traceback of one path, with integer draws proportional to its predecessor counts. It counts one-block display steps, even when the separate likelihood uses more transitions.
+\end{proof}
+
+The count takes one integer addition per prefix-graph edge once the graph is available. A traceback inspects at most as many predecessor choices per step as there are leaves, since maximal blocks at a prefix occupy disjoint leaves. The prefix graph can be large. For leaf lengths \(l_i\), it has at most \(\prod_i(l_i+1)\) vertices. These are arithmetic bounds conditional on the prefix representation, together with the exact sampling cost for integers of the corresponding bit sizes. The update changes the dynamics because it redraws the representative on every call. The raw projected sequence of a display sampler need not be Markov. For example, let \(X_1,X_2\) represent one structure and \(Y\) another and consider the symmetric transition matrix
+\[
+ P=\begin{pmatrix}
+ 3/4&1/4&0\\
+ 1/4&1/2&1/4\\
+ 0&1/4&3/4
+ \end{pmatrix}.
+\]
+At stationarity, conditional on being in the first structure, the probability of moving to the second is \(1/8\). When the preceding structure was the second, the current display must be \(X_2\) and the probability of return is \(1/4\). This example illustrates the need for the refresh in the construction.
+
+\begin{theorem}[Comparison at fixed tree and parameters]
+Suppose \(P\) is reversible, irreducible and lazy on a finite display space, with both the display space and its projection containing at least two positive-mass states. Then \(K\) is irreducible and lazy. Its right spectral gap is at least that of \(P\). For every real homology statistic \(f\), its stationary asymptotic variance per step under \(K\) is at most that of \(f\circ H\) under \(P\).
+\end{theorem}
+\begin{proof}
+The positive transitions of \(P\) project to positive transitions of \(K\), giving connectivity, and the holding probabilities average to at least \(1/2\). The map \(J:f\mapsto f\circ H\) is an isometry from the homology state's \(L^2(\pi)\) into \(L^2(\widetilde\pi)\). The kernel acts as \(K=J^*PJ\). Its Dirichlet form is that of \(P\) restricted to functions constant on display classes. Taking the infimum of the Rayleigh quotient on the smaller mean-zero space gives the gap bound.
+
+Let \(f\) be centered. Given an irreducible lazy reversible kernel \(M\) on a finite space, summing its stationary covariance series on the mean-zero space gives
+\[
+ \sigma^2(f,M)=2\langle f,(I-M)^{-1}f\rangle-\langle f,f\rangle.
+\]
+The first quadratic form equals
+\(\max_g(2\langle f,g\rangle-\langle g,(I-M)g\rangle)\), with the maximum over centered functions, by completing the square. For \(K\) this equals the same optimization for \(P\) on the subspace \(g=Jh\). Enlarging to all centered display functions can only increase it. The stationary marginal variance of \(f\) is preserved by \(J\), yielding the stated comparison.
+\end{proof}
+
+Laziness can be supplied by a half holding probability. If a display kernel's connectivity is unknown, mixing the projected window update with the direct lazy split--merge update gives conditional irreducibility under the likelihood support condition. The spectral and variance comparisons refer to the single projected window kernel at fixed parameters. Relative wall-clock efficiency of the new updates on biological data, and mixing of the full joint sampler with unknown trees and rates, remain empirical questions.
+
+\begin{thebibliography}{9}
+\bibitem{lunter03} G.~Lunter, I.~Miklós, A.~Drummond, and J.~Hein. Bayesian phylogenetic inference under a statistical insertion-deletion model. \emph{Algorithms in Bioinformatics} (2003), 228--244. \href{https://doi.org/10.1007/978-3-540-39763-2_18}{DOI}.
+\bibitem{lunter05} G.~Lunter, I.~Miklós, A.~Drummond, J.~L.~Jensen, and J.~Hein. Bayesian coestimation of phylogeny and sequence alignment. \emph{BMC Bioinformatics} 6 (2005), 83. \href{https://doi.org/10.1186/1471-2105-6-83}{DOI}.
+\bibitem{prior} Formal Phylogenetics project. Joint TKF91 sampling with indel peeling. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1070}{Repository answer for \texttt{lunter2003-bayesian.1}}.
+\bibitem{redelings} B.~D.~Redelings and M.~A.~Suchard. Joint Bayesian estimation of alignment and phylogeny. \emph{Syst. Biol.} 54 (2005), 401--418. \href{https://doi.org/10.1080/10635150590947041}{DOI}.
+\bibitem{red07} B.~D.~Redelings and M.~A.~Suchard. Incorporating indel information into phylogeny estimation for rapidly emerging pathogens. \emph{BMC Evol. Biol.} 7 (2007), 40. \href{https://doi.org/10.1186/1471-2148-7-40}{DOI}.
+\bibitem{bali43} B.~Redelings. BAli-Phy User's Guide, version 4.3. \href{https://www.bali-phy.org/UserGuide.html}{Insertion/deletion models and ancestral reconstruction}.
+\bibitem{jain} S.~Jain and R.~M.~Neal. A split-merge Markov chain Monte Carlo procedure for the Dirichlet process mixture model. \emph{J. Comput. Graph. Stat.} 13 (2004), 158--182. \href{https://doi.org/10.1198/1061860043001}{DOI}.
+\bibitem{allison} Formal Phylogenetics project. Exact cut-based sampling laws for pair and star scores. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/907}{Repository answer for \texttt{allison1994.6}}.
+\bibitem{tkf} J.~L.~Thorne, H.~Kishino, and J.~Felsenstein. An evolutionary model for maximum likelihood alignment of DNA sequences. \emph{J. Mol. Evol.} 33 (1991), 114--124. \href{https://doi.org/10.1007/BF02193625}{DOI}.
+\bibitem{jerrum} M.~Jerrum, J.-B.~Son, P.~Tetali, and E.~Vigoda. Elementary bounds on Poincaré and log-Sobolev constants for decomposable Markov chains. \emph{Ann. Appl. Probab.} 14 (2004), 1741--1765. \href{https://doi.org/10.1214/105051604000000639}{DOI}.
+\end{thebibliography}
+\end{document}
