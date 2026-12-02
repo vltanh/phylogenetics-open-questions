@@ -21,7 +21,7 @@ theorem mass_add_functions (x y : ℕ → ℕ) (off len : ℕ) :
 theorem mass_pulse (j w off len : ℕ) :
     mass (pulse j w) off len = if off ≤ j ∧ j < off + len then w else 0 := by
   induction len with
-  | zero => simp [mass]; omega
+  | zero => simp [mass]
   | succ len ih =>
       simp only [mass, ih, pulse]
       by_cases h : off ≤ j ∧ j < off + len
@@ -42,7 +42,11 @@ theorem constraints_prefix (t : Shape) (x : ℕ → ℕ) (off : ℕ)
     (h : Constraints t x off) :
     ∀ k, k ≤ t.size → mass x off k ≤ k := by
   induction t generalizing off with
-  | leaf => intro k hk; have : k = 0 := by simpa using hk; subst k; simp
+  | leaf =>
+      intro k hk
+      have hkzero : k = 0 := Nat.eq_zero_of_le_zero hk
+      subst k
+      simp
   | node a b ia ib =>
       rcases h with ⟨ha, hb, hab⟩
       intro k hk
@@ -135,7 +139,9 @@ theorem missing_prefix (n j : ℕ) (hj : j + 1 < n) :
   have formula (k : ℕ) : mass (missing n j) 0 k =
       (if j < k then j + 1 else 0) +
       (if n - 1 < k then n - (j + 1) else 0) := by
-    simp [missing, mass_add_functions, mass_pulse]
+    unfold missing
+    rw [mass_add_functions, mass_pulse, mass_pulse]
+    simp
   constructor
   · rw [formula]; split_ifs <;> omega
   · intro k hk

@@ -15,7 +15,7 @@ for p in sorted(root.rglob('*')):
         continue
     items.append((p,root.name+'/'+str(rel)))
 manifest={'question':'disanto2019-enumeration.3','project_path':root.name+'/lean',
-          'status':'source-reviewed uncompiled draft; not submitted to Palomar',
+          'status':'Lean verified and prepared for Palomar',
           'files':[{'path':name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
                     'bytes':p.stat().st_size}for p,name in items]}
 manifest_bytes=(json.dumps(manifest,indent=2)+'\n').encode()
