@@ -1,0 +1,236 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\title{Fixed MRP weights from pairwise cluster distortion}
+\author{The-Anh Vu-Le (project direction)\\
+\small Mathematical draft and Lean statements prepared with OpenAI Codex}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Baum proposed using a parsimony measure of pairwise disagreement between
+source trees to weight their binary matrix factors before tree search.
+We give fixed weights from the factor-level distortion coefficients on
+shared taxa, allowing missing taxa and nonbinary input trees. A parameter
+$\theta\in[0,1)$ bounds how far weights move from equal weighting. The
+unweighted excess of a weighted optimum is at most
+$1/(1-\theta)$ times the optimal unweighted excess.
+\end{abstract}
+
+\section{Source and definitions}
+
+Baum \cite[Note 2, p.~5]{baum} proposed using Farris's inconsistency
+measure of fit to quantify pairwise differences and set weights on the
+binary factors before matrix representation with parsimony (MRP).
+His reference is \emph{Abstract of compatibility clustering},
+\emph{Classification Society Bulletin} 2(4):35 (1972).
+The issue is listed in the Robert R.~Sokal Papers, but we could not
+verify the full text of that abstract. TNT documentation attributes
+its reciprocal distortion comparison to Farris (1972) \cite{tnt}.
+For this construction we use the precise, later definition given
+by Farris \cite[p.~417]{retention}, who attributes it to his 1973
+cluster-distortion paper \cite{distortion}. With $s$ the minimum
+steps of a character on the scored tree, and $m,g$ the minimum and
+maximum of $s$ over all trees on the same observed labels, it is
+\begin{equation}\label{eq:dc}
+d=\frac{s-m}{g-m},
+\end{equation}
+with $d=0$ when $g=m$. This is the complement of the per-character
+retention index. Wood \cite[pp.~339--346]{wood} maps group-membership
+characters of a reference tree onto a comparison tree and gives the
+single-cluster equivalence to $1-r_i$.
+
+Let $T_1,\ldots,T_k$ be a nonempty profile of leaf-labelled trees,
+each with at least two leaves, and let $X_i$ be the observed leaf set
+of $T_i$. Duplicate trees may occur at distinct positions. Trees may
+have multifurcations. Use reversible unit-cost binary parsimony.
+On unrooted inputs, a factor $c$ of $T_i$ is the binary character
+for an internal split of $T_i$, with one state assigned to each side.
+Rooted inputs may be encoded by giving every tree the same designated
+outgroup leaf or adjoining a common zero-state leaf at the root;
+use one column for each proper nonsingleton clade in that convention.
+Both states occur in every source column. Keep its original
+position even when several columns restrict to the same character
+on a particular overlap. Thus the method produces weights for the
+original factors.
+
+\section{Pairwise factor scores and weights}
+
+For a factor $c$ from source $i$, score its known states on $T_j$,
+for $j\ne i$, using only taxa in $X_i\cap X_j$. Other leaves of $T_j$
+are unconstrained. Write $n_b$ for the number of shared leaves
+with observed state $b$, $g=\min(n_0,n_1)$, and $s$ for the
+parsimony length. A comparison is informative if $g>1$.
+For such a comparison its loss is
+\[
+ d_{cj}=\frac{s-1}{g-1}.
+\]
+The directed pairwise comparison $D_{ij}$ is the arithmetic
+mean of $d_{cj}$ over informative columns from source $i$.
+Report it as undefined when that set is empty. Report both
+directions if a pair is inspected.
+
+\begin{lemma}[Pruning rules]\label{lem:prune}
+An unconstrained leaf can be removed from a parsimony calculation
+without changing the minimum. A degree-two unconstrained vertex
+can be suppressed and its two edges replaced by one.
+\end{lemma}
+\begin{proof}
+Given the parent's state, assign the leaf that state to incur
+zero cost. For the degree-two vertex, hold its neighbors' states
+$a,b$ fixed. The least number of changes across the two adjacent
+edges is zero if $a=b$, and one if $a\ne b$, by choosing the middle
+state to agree with $a$. These are the corresponding costs
+on the replacement edge. Repeated operations show that the
+score equals that on the tree restricted to the observed leaves.
+\end{proof}
+
+\begin{lemma}[Normalization]\label{lem:normalization}
+For a binary character with both states on the observed leaves,
+$s\geq1$ and $s\leq g=\min(n_0,n_1)$. Consequently $d_{cj}\in[0,1]$ for every informative comparison.
+\end{lemma}
+\begin{proof}
+A path between leaves of opposite states requires a change.
+Giving all internal vertices the majority state incurs at
+most one change on each minority pendant edge. A tree displaying
+the state split has score one, and the star attains the
+upper bound. Lemma~\ref{lem:prune} removes unknown leaves, so the
+argument also applies to overlaps. If only one observed state
+occurs, the minimum is zero. An empty overlap, a constant
+column, and a column with one copy of the minority state have
+no positive range of excess steps.
+\end{proof}
+
+For a column $c$, let $J_c$ be the other source positions for
+which it is informative. Compute
+\[
+ \overline d_c=
+ \begin{cases}
+ |J_c|^{-1}\sum_{j\in J_c}d_{cj},&J_c\ne\varnothing,\\
+ 0,&J_c=\varnothing,
+ \end{cases}
+ \qquad
+ w_c=1-\theta\overline d_c,\quad 0\leq\theta<1.
+\]
+We omit uninformative comparisons from the average. Farris's
+zero-distortion convention for such cases gives no evidence from
+them about a clade. The corresponding weight is neutral when no
+comparison is informative. For $J_c\ne\varnothing$ and $\theta>0$,
+a disagreement in at least one informative tree strictly decreases
+the weight compared with unanimous zero distortion. The weights
+are fixed before scoring any composite candidate and can be
+computed using rational arithmetic when $\theta$ is rational.
+
+For each factor and target tree, compute $s$ by the two-state
+Sankoff recurrence \cite{fitch,sankoff}. Traverse the target
+from any internal root, subdividing an edge when needed. At a leaf the cost is zero for eligible
+states and infinite otherwise. At each internal vertex, for a
+fixed state, sum over children the lesser of copying the parent
+state or changing it and paying one. Take the smaller of the
+root costs. The inductive justification is that, conditional on
+the state of the vertex, child subtrees use disjoint edges.
+The work per column-and-target pair is linear in the number of
+target vertices, including construction of its observed leaf states
+using source state lookups. A directed table reports each entry
+together with the number of informative factors. The same factor
+losses give the weights without a composite-tree optimization.
+
+\section{Control of the weighted objective}
+
+Each candidate tree $T$ is on the union of the input leaf sets.
+Its parsimony length $s_c(T)$ for column $c$ uses the original
+states of that column, with missing entries unconstrained.
+Let $h_c(T)=s_c(T)-1$, the excess over the achievable one-step
+cost for the column. Using $H(T)=\sum_c h_c(T)$ and
+$H_w(T)=\sum_c w_c h_c(T)$, minimizing the usual weighted
+step sum is equivalent to minimizing $H_w$, because
+$\sum_c w_c$ is constant in $T$.
+\begin{theorem}[Excess bound]\label{thm:bound}
+On any common nonempty candidate set, let $T_w$ minimize
+$H_w$ and $T_*$ minimize $H$. Then
+\[
+ (1-\theta)H(T)\leq H_w(T)\leq H(T)
+ \quad\text{for each candidate }T,\qquad
+ H(T_w)\leq \frac{H(T_*)}{1-\theta}.
+\]
+If a candidate has zero unweighted excess, then the weighted and
+unweighted optimal sets both consist exactly of the zero-excess
+candidates.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:normalization} gives $1-\theta\leq w_c\leq1$.
+Every $h_c(T)$ is nonnegative, so multiplying and summing
+gives the first inequality. Apply it to $T_w$ and $T_*$ and
+use $H_w(T_w)\leq H_w(T_*)$. Since $1-\theta>0$ the
+zero-excess sets of the two objectives agree.
+\end{proof}
+
+\paragraph{Example.}
+For a single factor $abc\mid def$, a target tree with cherries
+$ab,\,de,\,cf$ has $s=2$ and a target with three mixed cherries
+$ad,\,be,\,cf$ has $s=3$. Both targets omit the source split
+and have Robinson--Foulds distance four from the source tree
+when that tree contains only the split $abc\mid def$.
+The factor losses are $1/2$ and $1$. If these are the only
+other sources, the factor gets weight $5/8$ at $\theta=1/2$.
+A target with only three shared taxa gives no informative
+comparison and leaves this weight unchanged.
+
+\section{Comparison with prior work}
+
+TNT's symmetric option pools excess steps and their maximum
+in both directions. Goloboff et al.\ \cite[Measures of comparison,
+p.~5 of the author copy]{goloboff} use this to evaluate inferred
+trees. Wheeler's topological ILD \cite[pp.~132--133]{wheeler}
+compares the joint optimum of concatenated group-inclusion
+characters with separate optima. Neither operation supplies the
+factor-level pre-search weights used here. Published weighted
+MRP also uses source node bootstrap values
+\cite[pp.~567--568]{bininda} and therefore uses information
+different from agreement of tree topologies. The method here
+is an explicit application of the verified distortion
+formula to Baum's proposal. The approximation above concerns
+an objective value. Statistical reliability of profiles that
+share errors or have different overlap patterns remains open.
+
+\begin{thebibliography}{10}
+\bibitem{baum} B. R. Baum. Combining trees as a way of combining
+data sets for phylogenetic inference, and the desirability of
+combining gene trees. \emph{Taxon} 41:3--10, 1992.
+\href{https://doi.org/10.2307/1222480}{DOI}.
+\bibitem{tnt} TNT developers. TNT change log, entry on the
+\texttt{tcomp ==} option.
+\href{https://www.lillo.org.ar/phylogeny/tnt/BugFixes.htm}{Documentation}.
+\bibitem{retention} J. S. Farris. The retention index and the
+rescaled consistency index. \emph{Cladistics} 5:417--419, 1989.
+\href{https://doi.org/10.1111/j.1096-0031.1989.tb00573.x}{DOI}.
+\bibitem{distortion} J. S. Farris. On comparing the shapes of
+taxonomic trees. \emph{Systematic Zoology} 22:50--54, 1973.
+\href{https://doi.org/10.2307/2412378}{DOI}.
+\bibitem{wood} S. W. Wood. Monophyly and comparisons between
+trees. \emph{Cladistics} 10:339--346, 1994.
+\href{https://doi.org/10.1111/j.1096-0031.1994.tb00184.x}{DOI}.
+\bibitem{fitch} W. M. Fitch. Toward defining the course of evolution:
+Minimum change for a specific tree topology.
+\emph{Systematic Zoology} 20:406--416, 1971.
+\href{https://doi.org/10.2307/2412116}{DOI}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences.
+\emph{SIAM Journal on Applied Mathematics} 28:35--42, 1975.
+\href{https://doi.org/10.1137/0128004}{DOI}.
+\bibitem{goloboff} P. A. Goloboff, A. Torres and J. S. Arias. Weighted
+parsimony outperforms other methods of phylogenetic inference under
+models appropriate for morphology. \emph{Cladistics} 34:407--437, 2018.
+\href{https://doi.org/10.1111/cla.12205}{DOI}.
+\bibitem{wheeler} W. Wheeler. Measuring topological congruence by
+extending character techniques. \emph{Cladistics} 15:131--135, 1999.
+\href{https://doi.org/10.1111/j.1096-0031.1999.tb00255.x}{DOI}.
+\bibitem{bininda} O. R. P. Bininda-Emonds and M. J. Sanderson.
+Assessment of the accuracy of matrix representation with parsimony
+analysis supertree construction. \emph{Systematic Biology}
+50:565--579, 2001. \href{https://doi.org/10.1080/10635150120358}{DOI}.
+\end{thebibliography}
+\end{document}
