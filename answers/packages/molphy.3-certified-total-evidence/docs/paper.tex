@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Certified comparisons of trees using indel and signed gene-order likelihoods}
+\author{Formal Phylogenetics project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compare a finite list of rooted tree candidates by the product of a sequence likelihood with insertions and deletions and a whole signed-order likelihood. The two data components are conditionally independent given the candidate and its parameters. Conditioning the Poisson inversion model on bounded event counts gives an exactly computable rational approximation for rational edge means. Its error is bounded using a rational lower bound on the retained probability mass. The resulting intervals certify a unique winner whenever one candidate's lower bound exceeds the other upper bounds. Refinement terminates if the true finite comparison has a strict winner and the sequence likelihood enclosures converge.
+\end{abstract}
+
+\section{The proposed total-evidence comparison}
+
+MOLPHY \S5.4, p.~130 proposes summing independently fitted log likelihoods of observations given a common tree topology. Adachi and Hasegawa explicitly mention adding sequence insertions and deletions as well as genome rearrangements \cite{molphy}. Their preliminary citation is precise. Kishino, Miyata and Hasegawa \cite{kishino}, pp.~154--155, equations (28)--(35), score aligned stretches as presence or absence under a symmetric two-state process and include the probability of uniform patterns at substitution-scored sites. They estimate branch lengths from substitutions, then fit the indel rate at those lengths. They compare all 15 five-taxon unrooted topologies in Table~1. This is a published substitution-and-indel combination.
+
+For explicit sequence generation, the Poisson indel process (PIP) of Bouchard-C\^{o}t\'e and Jordan \cite{pip}, pp.~1162--1163, equations (1)--(4), computes the probability of an observed homology alignment through insertions, deletions and substitutions, summing histories. Their joint tree and alignment inference is Bayesian. Flei\ss ner, Metzler and von Haeseler \cite{fleissner}, equation (7), give a likelihood search over trees and alignment histories at fixed parameters under a fragment-indel model. The sequence factor below can be supplied by PIP for an observed alignment, or by summing PIP probabilities over all allowed alignments of observed unaligned sequences. We require a likelihood or a certified enclosure from that component. No separate score of gap characters extracted from the same sequence data is included.
+
+Larget, Simon and Kadane \cite{larget} model mitochondrial arrangements as signed permutations under inversions. Larget et al. \cite{badger}, pp.~487--488, draw a Poisson number of uniform inversions on each edge and sum compatible histories by MCMC for Bayesian inference. Their discussion presents simultaneous inference from sequence and arrangement data as a future direction. MLGO \cite{mlgo} implements maximum likelihood inference on a binary encoding of gene content and adjacencies. The whole-order law below respects dependence among all adjacencies created by the same inversion.
+
+\section{A conditional-independence model}
+
+Fix a rooted binary candidate tree with a finite set $E$ of directed edges. A reference marker fixes the start and orientation of a circular genome with $n\ge 1$ other distinct markers. Its order $g$ is a signed permutation of $1,\ldots,n$. An allowed inversion reverses one nonempty interval excluding the reference and negates all its signs. Let $A$ be the row-stochastic transition matrix of a single uniformly chosen interval inversion. If the inversion count on edge $e$ is independently Poisson with mean $\mu_e\ge 0$, its endpoint transition is
+\[
+ P_e = e^{-\mu_e}\sum_{k\ge0} \frac{\mu_e^k}{k!} A^k .
+\]
+Draw a root order from a specified distribution $\pi$. Independently draw the sequence component given the candidate and its parameters. In the order component, genes have fixed identities and appear exactly once. Orientation-normalized sequence observations can change within those genes through residue indels. The model conditions on the identity of the genes and separates the residue changes from rearrangement; it allows neither gains and losses of the markers nor dependence of mutation on moving a marker.
+
+Write $r$ for the probability of the observed orders and $s$ for the probability of the sequence data under this candidate. The likelihood is $sr$. When both factors are positive the log likelihood is $\log(s)+\log(r)$. Each candidate specifies the topology and the parameters of both likelihoods. A list may include fitted parameter points or a finite parameter grid. A winner among such points need not be a maximizer over all continuous parameters. With independently variable parameters on each partition, profiling the combined likelihood on a fixed topology separates. With shared branch lengths or other shared parameters, it requires a common optimization.
+
+\section{Computable bounds}
+
+For $\mu\ge 0$ and integral cutoff $K\ge 0$ with $\mu<K+2$, put
+\[
+ w_k=\mu^k/k!,\qquad W_K=\sum_{k=0}^K w_k,
+ \qquad
+ a(\mu,K)=\frac{W_K}{W_K+w_{K+1}/(1-\mu/(K+2))}.
+\]
+\begin{lemma}[Retained probability mass]\label{lem:mass}
+For $N\sim\mathrm{Poisson}(\mu)$, the bound $a(\mu,K)\le \Pr(N\le K)$ holds. For fixed $\mu$, $a(\mu,K)$ tends to one as $K$ tends to infinity.
+\end{lemma}
+\begin{proof}
+The first omitted term is $w_{K+1}$. Every ratio after that term is at most $\mu/(K+2)$, so the total omitted weight is at most the indicated geometric sum. Dividing $W_K$ by the resulting upper bound on the full weight proves the inequality. For fixed $\mu$, the ratio is eventually at most $1/2$, and $w_{K+1}$ then tends to zero. Since $W_K\ge 1$, the lower bound tends to one.
+\end{proof}
+
+Condition each edge on its count being at most its cutoff $K_e$ and write
+\[
+ B_e=\frac{\sum_{k=0}^{K_e} w_k A^k}{W_{K_e}} .
+\]
+Leaf likelihood vectors indicate the observed order. For an internal node the conditional vector is the entrywise product of $B_e f_v$ over its children $v$, where $f_v$ is the child vector. At the root take the inner product with $\pi$. Denote the resulting conditional order likelihood by $b$, and let $a_* =\prod_{e\in E} a(\mu_e,K_e)$.
+
+\begin{theorem}[Enclosure and strict comparison]\label{thm:enclosure}
+The exact order likelihood satisfies
+\[
+ a_* b \le r \le 1-a_*(1-b).
+\]
+If $[s_-,s_+]\subseteq[0,1]$ encloses $s$, then
+\[
+ [s_- a_* b,\;s_+(1-a_*(1-b))]
+\]
+encloses the total likelihood $sr$. A candidate whose lower bound strictly exceeds each competing upper bound is the unique maximum of the true likelihood on the list.
+\end{theorem}
+\begin{proof}
+The event that all edge counts meet their cutoffs has probability $a'$ at least $a_*$ by independence and Lemma~\ref{lem:mass}. Conditioning on this event leaves independent edge counts with the truncated probabilities defining each $B_e$. The pruning recurrence computes $b$ by summing the descendant states and taking independent child products given the parent state. Total probability gives $r=a'b+c$ with $0\le c\le 1-a'$. Thus $r\ge a_*b$ and $1-r\ge a_*(1-b)$. Nonnegativity gives the product enclosure. Strict separation implies strict likelihood dominance over every competitor.
+\end{proof}
+
+For rational means and root prior, compute $B_e f$ using only rational operations by repeatedly applying $A$ to the child vector and accumulating weighted vectors. If $S=2^n n!$, each application uses $O(Sn^2)$ arithmetic operations with inversion neighbors precomputed. The pruning and weighted sums cost $O(S\sum_e (1+K_e n^2))$ arithmetic operations. Explicitly storing neighbors uses $O(Sn^2)$ entries, and forming their signed tuples takes $O(Sn^3)$ elementary operations. The method targets short orders. Factorial state growth remains a limitation.
+
+\begin{theorem}[Termination under a strict likelihood gap]\label{thm:terminate}
+On a finite list, suppose every edge cutoff tends to infinity, the widths of the input sequence intervals tend to zero, and the exact total likelihood has a unique best candidate. Then the strict comparison from Theorem~\ref{thm:enclosure} succeeds after finitely many refinements.
+\end{theorem}
+\begin{proof}
+The order interval has width $1-a_*\to0$ by Lemma~\ref{lem:mass}. The total interval width is at most the sum of its two component widths because both factors lie in $[0,1]$. For a list of size at least two, let $\delta>0$ be the minimum likelihood gap between the winner and an alternative. By finiteness, eventually every interval has width less than $\delta/3$. Since every interval encloses the exact score, the winner's lower endpoint then exceeds every alternative's upper endpoint. A singleton list satisfies the comparison immediately.
+\end{proof}
+
+The accompanying rational check compares pruning with direct ancestral-state summation and certifies a winning quartet from opposed sequence and order partitions. Ties may leave intervals overlapping indefinitely. Statistical adequacy for a particular genome comparison still depends on the chosen partition models.
+
+\section*{Credit}
+The-Anh Vu-Le directed this work. OpenAI Codex audited the sources, wrote the draft proof and implemented the arithmetic checks and Lean statements. Lean compilation is deferred.
+
+\begin{thebibliography}{9}
+\bibitem{molphy} J. Adachi and M. Hasegawa. \emph{MOLPHY version 2.3}. 1996. \href{https://stat.sys.i.kyoto-u.ac.jp/titech/class/doc/csm96.pdf}{\S5.4, pp.~130--131}.
+\bibitem{kishino} H. Kishino, T. Miyata and M. Hasegawa. Maximum likelihood inference of protein phylogeny and the origin of chloroplasts. \emph{J. Mol. Evol.} 31, 151--160 (1990). \url{https://doi.org/10.1007/BF02109483}.
+\bibitem{pip} A. Bouchard-C\^{o}t\'e and M. I. Jordan. Evolutionary inference via the Poisson indel process. \emph{PNAS} 110, 1160--1166 (2013). \url{https://doi.org/10.1073/pnas.1220450110}.
+\bibitem{fleissner} R. Flei\ss ner, D. Metzler and A. von Haeseler. Simultaneous statistical multiple alignment and phylogeny reconstruction. \emph{Syst. Biol.} 54, 548--561 (2005). \url{https://doi.org/10.1080/10635150590950371}.
+\bibitem{larget} B. Larget, D. L. Simon and J. B. Kadane. Bayesian phylogenetic inference from animal mitochondrial genome arrangements. \emph{J. R. Stat. Soc. B} 64, 681--693 (2002). \url{https://doi.org/10.1111/1467-9868.00356}.
+\bibitem{badger} B. Larget, D. L. Simon, J. B. Kadane and D. Sweet. A Bayesian analysis of metazoan mitochondrial genome arrangements. \emph{Mol. Biol. Evol.} 22, 486--495 (2005). \url{https://doi.org/10.1093/molbev/msi032}.
+\bibitem{mlgo} F. Hu, Y. Lin and J. Tang. MLGO: phylogeny reconstruction and ancestral inference from gene-order data. \emph{BMC Bioinformatics} 15, 354 (2014). \url{https://doi.org/10.1186/s12859-014-0354-6}.
+\end{thebibliography}
+\end{document}
