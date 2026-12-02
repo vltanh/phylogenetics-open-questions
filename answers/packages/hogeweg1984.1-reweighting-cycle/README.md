@@ -1,0 +1,11 @@
+# A strict two-cycle in reweighted progressive alignment
+
+For `hogeweg1984.1`, eight sequences make Hogeweg and Hesper's weighted group-average iteration alternate between two guides with different unrooted topologies. Every merge on the cycle is strict. On these same data the weighted iteration has no stable guide, even if any tied minimum is allowed on other trees. Five distinct amino acid symbols suffice. [Manuscript PDF](docs/paper.pdf) · [TeX](docs/paper.tex)
+
+The example uses their optional weights `N_i/(M_i+1)` (§4.1, steps 6–7), binary identity similarity and group averaging (§4.3). The separators force a unique gapless alignment along every guide. The unweighted group-average option stabilizes on this witness. Its general convergence question remains open in this review. [Original paper, §§4 and 6](https://doi.org/10.1007/BF02257378)
+
+`python3 checks/verify.py` reproduces the merge margins and enumerates all 10,395 unrooted binary trees. Every candidate fails to reproduce its own splits by merge five. The algorithm considers all minimizing continuations, and the rooted representation uses the edge incident to taxon H. [Exact results](checks/results.json)
+
+[Standalone Palomar source](palomar-source.zip) contains the Lake project, pinned dependencies, Challenge, Solution, comparator configuration, manuscript and numerical check. Use the `lean/` directory as the Lake project root. The three library theorem bodies and their three Challenge counterparts contain explicit `sorry` placeholders. The guard theorem models the allowed pairings as increasing partial matchings with positive aggregate gap cost. The topology theorems use unordered clades and splits to suppress child-order artifacts. Lean and Palomar compilation and verification are deferred. The exact arithmetic verification is independent of Lean.
+
+Paulien Hogeweg and Ben Hesper posed the question and gave the iteration. The-Anh Vu-Le directed the catalogue research. OpenAI Codex found the example, drafted the mathematical account and Lean interface, and produced the finite check. An independent Codex review checked the source correspondence and reproduced the tables using unrooted edge insertion and a Sankoff state-cost recurrence.
