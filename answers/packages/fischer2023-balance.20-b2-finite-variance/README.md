@@ -38,7 +38,7 @@ All values through `n` require `O(n)` rational arithmetic operations and a const
 
 ## What is new, and what is already known
 
-[Bienvenu, Cardona, and Scornavacca (2021)](https://doi.org/10.1007/s00285-021-01662-7) proved the means and limiting variances. Their Equation (8) already contains an explicit finite weighted-sum expression for the Yule variance. We credit that expression: the Yule contribution here is the reduced central-binomial formula and its direct leaf-growth proof. The PDA contribution is the nonrecursive Catalan sum and the first-order scalar recurrence.
+[Bienvenu, Cardona, and Scornavacca (2021)](https://doi.org/10.1007/s00285-021-01662-7) proved the means and limiting variances. The recurrence preceding Equation (8) gives a finite Yule weighted sum. In the author manuscript the leading double-factorial ratio in that equation has index $n$ instead of $n-1$. The reduced central-binomial formula here follows from direct leaf growth. The PDA contribution is the nonrecursive Catalan sum and the first-order scalar recurrence.
 
 The leaf-growth proof tracks `Q(T)=Σ_leaf p_leaf²`. Its mean is the normalized central binomial coefficient; the variance increments then telescope. The PDA proof derives first and second raw moment generating series from exhaustive plane-tree root decomposition, and reduces the second moment to a single additional linear denominator. The paper includes both full proofs.
 
@@ -50,7 +50,7 @@ The Lean definitions contain actual finite binary trees and their B₂ statistic
 
 For PDA, the development independently defines the published root-split kernel using a binomial coefficient and the odd double factorial, including `(-1)!! = 1`. It proves that kernel equals the Catalan kernel, and proves equality of the source-kernel finite law and the uniform plane law after random orientation. B₂ invariance under an unordered tree isomorphism is proved. The enumeration is proved complete and duplicate-free. **Uniform plane trees are not confused with uniform unlabelled unordered shapes.**
 
-Lean uses `m = n − 1` internal vertices as its size parameter. The main declarations are `B2Variance.yule_variance` and `B2Variance.pda_variance`; the algorithmic recurrence is `B2Variance.pda_variance_step`. All numbered manuscript results have corresponding proof drafts. The work does not claim the complete finite B₂ distribution, higher moments, or results for additional random network models.
+Lean uses `m = n − 1` internal vertices as its size parameter. The main declarations are `B2Variance.yule_variance` and `B2Variance.pda_variance`. The algorithmic recurrence is `B2Variance.pda_variance_step`. The pinned build and axiom audit passed for all 14 Solution targets.
 
 ## Contents
 
