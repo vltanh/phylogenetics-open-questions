@@ -29,11 +29,11 @@ theorem root_sample_upper {X Y r : ℝ} (h : Valid X Y r) (m : ℕ) :
     WorstError (sampleLaw (leftLaw X Y r) m) (sampleLaw (rightLaw X Y r) m)
       (likelihoodTest (sampleLaw (leftLaw X Y r) m) (sampleLaw (rightLaw X Y r) m)) ≤
       (1 - Signal X Y r / 108) ^ m / 2 := by
-  have htest := sample_likelihood_bounds (left_distribution h) (right_distribution h)
-    rootSwap rootSwap_twice (fun i => rfl) m
   have hpow := pow_le_pow_left₀ (affinity_nonneg (p := leftLaw X Y r)
     (q := rightLaw X Y r)) (affinity_bounds h).2 m
-  exact htest.2.trans (div_le_div_of_nonneg_right hpow (by norm_num))
+  apply le_trans _ (div_le_div_of_nonneg_right hpow (by norm_num))
+  exact (sample_likelihood_bounds (left_distribution h) (right_distribution h)
+    rootSwap rootSwap_twice (fun i => rfl) m).2
 
 /-- The displayed test is minimax: every randomized competitor has at least its worst error. -/
 theorem root_likelihood_minimax {X Y r : ℝ} (h : Valid X Y r) (m : ℕ)
@@ -43,7 +43,7 @@ theorem root_likelihood_minimax {X Y r : ℝ} (h : Valid X Y r) (m : ℕ)
       WorstError (sampleLaw (leftLaw X Y r) m) (sampleLaw (rightLaw X Y r) m) t := by
   rw [symmetric_likelihood_minimax (sampleSwap rootSwap m)
     (sample_swap_twice rootSwap rootSwap_twice m)
-    (sample_exchange rootSwap (fun i => rfl) m)]
+    (sample_exchange (p := leftLaw X Y r) (q := rightLaw X Y r) rootSwap (fun i => rfl) m)]
   exact all_tests_lower (sample_distribution (left_distribution h) m)
     (sample_distribution (right_distribution h) m) ht
 
