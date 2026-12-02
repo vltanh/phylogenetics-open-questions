@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Backbone constraints for a rooted mtDNA origin criterion"
+  description: >-
+    Draft Lean statements for compiling a fixed-outgroup MRCA depth
+    constraint to a union of partial split backbones.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["q-bio.PE", "math.CO"]
+  msc2020: ["92D15", "05C05"]
+
+sources:
+  - title: "Backbone constraints for a rooted mtDNA origin criterion"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    relationship: other
+    location: "answers/packages/huelsenbeck1996.2-african-root-backbones/docs/paper.tex"
+    note: "Research draft containing the original characterization."
+  - title: "A Likelihood-Ratio Test of Monophyly"
+    authors: ["John P. Huelsenbeck", "David M. Hillis", "Rasmus Nielsen"]
+    id: "doi:10.1093/sysbio/45.4.546"
+    type: article
+    relationship: background
+    location: "Systematic Biology 45 (1996), 547–549 and 555–556"
+    author_endorsement: not-contacted
+    note: "Poses the extension of constrained search and testing."
+  - title: "Improved Analyses of Human mtDNA Sequences Support a Recent African Origin for Homo sapiens"
+    authors: ["David Penny", "Mike Steel", "Peter J. Waddell", "Michael D. Hendy"]
+    id: "doi:10.1093/oxfordjournals.molbev.a040263"
+    type: article
+    relationship: background
+    location: "Molecular Biology and Evolution 12 (1995), p. 874"
+    author_endorsement: not-contacted
+    note: "Specifies the outgroup-rooted two-side-branch criterion."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Eight draft theorem statements covering the depth characterization,
+    constraints, count, clade obstruction, score identity, and root-area
+    scope. All proofs are unfinished and compilation is deferred.
+  sorry_count: 8
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex performed source review, manuscript and Lean drafting, and exhaustive finite checks."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "A separate agent reviewed the union argument, split correspondence and likelihood mapping."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+
+fidelity:
+  divergences: >-
+    The Lean model uses ordered presentations of binary trees and writes
+    splits using the rooted cluster opposite the fixed outgroup. The score
+    identity takes a finite family and arbitrary real scores. Continuous
+    likelihood profiling and bootstrap sampling are outside the Lean draft.
+    Generator operation counts are presented in the manuscript.
+
+review:
+  status: "self-assessed"
+  reviewers: ["OpenAI Codex"]
+  notes: "A separate agent reviewed the paper's main proofs. Lean elaboration and kernel checking are deferred."
+
+alignment:
+  namespace: "AfricanRootBackbonesChallenge"
+  statements:
+    - source: "Penny rule, Section 1"
+      lean: "AfricanRootBackbonesChallenge.penny_pattern_iff_depth"
+      status: "stated"
+    - source: "Ordered witness lists, Theorem 1"
+      lean: "AfricanRootBackbonesChallenge.witness_lists_eq"
+      status: "stated"
+    - source: "Theorem 1, union of backbones"
+      lean: "AfricanRootBackbonesChallenge.depth_iff_backbone"
+      status: "stated"
+    - source: "Outgroup split characterization, Section 2"
+      lean: "AfricanRootBackbonesChallenge.backbone_iff_splits"
+      status: "stated"
+    - source: "Backbone output cardinality, Section 2"
+      lean: "AfricanRootBackbonesChallenge.witness_count"
+      status: "stated"
+    - source: "Proposition 2, no single clade or complement"
+      lean: "AfricanRootBackbonesChallenge.no_single_clade"
+      status: "stated"
+    - source: "Likelihood profile identity, Section 3"
+      lean: "AfricanRootBackbonesChallenge.constrained_profile"
+      status: "stated"
+    - source: "Unrestricted area assignments, Section 4"
+      lean: "AfricanRootBackbonesChallenge.unconstrained_geography"
+      status: "stated"
