@@ -1756,37 +1756,94 @@
    "tag": "problem",
    "state": "solved",
    "at": "Discussion, 'Implications for Estimating Species Phylogeny', p. 409",
-   "answer": "Concatenation does not in general give an accurate species tree when gene trees are discordant. Unpartitioned concatenated maximum likelihood is provably statistically inconsistent under the multispecies coalescent for some species trees, and fully partitioned concatenated maximum likelihood is inconsistent, even positively misleading, when every locus has a bounded number of sites.",
+   "answer": "Concatenated maximum likelihood can give a wrong species tree even with arbitrarily many loci under incomplete lineage sorting. This is proved for unpartitioned likelihood and for fully partitioned likelihood on fixed-length loci. Simulations of an asymmetric four-taxon species tree also show likelihood failures outside the anomaly zone.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "Sharing the topology while optimizing branch lengths separately at each locus still permits counterexamples. Theorem 1 gives such examples at every fixed positive locus length under MSC+CFN.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Long-Branch Attraction in Species Tree Estimation: Inconsistency of Partitioned Likelihood and Topology-Based Summary Methods",
+       "url": "https://doi.org/10.1093/sysbio/syy061",
+       "authors": "Roch, Nute, Warnow",
+       "year": "2019",
+       "shows": "Under the multispecies coalescent and the two-state CFN substitution model, every fixed locus length admits a positively misleading example for concatenated maximum likelihood with one shared topology and separately optimized branch lengths per locus."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Sharing the topology while optimizing branch lengths separately at each locus still permits counterexamples. Theorem 1 gives such examples at every fixed positive locus length under MSC+CFN.",
+        "evidence": ["https://doi.org/10.1080/10635150701405560", "https://doi.org/10.1093/sysbio/syy061"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "resolution",
+     "scope": "Unpartitioned likelihood on concatenated alignments can converge away from the species topology under the multispecies coalescent with symmetric substitution. This answers the general reliability question for unpartitioned likelihood in the negative.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Likelihood-Based Tree Reconstruction on a Concatenation of Aligned Sequence Data Sets Can Be Statistically Inconsistent",
        "url": "https://doi.org/10.1016/j.tpb.2014.12.005",
        "authors": "Roch, Steel",
        "year": "2015",
-       "shows": "Proves that maximum likelihood on concatenated multilocus data, assuming one tree for all sites, is a statistically inconsistent estimator of the species tree topology under the multispecies coalescent."
-      },
-      {
-       "title": "Long-Branch Attraction in Species Tree Estimation: Inconsistency of Partitioned Likelihood and Topology-Based Summary Methods",
-       "url": "https://doi.org/10.1093/sysbio/syy061",
-       "authors": "Roch, Nute, Warnow",
-       "year": "2019",
-       "shows": "Proves that fully partitioned concatenated maximum likelihood is also statistically inconsistent under the multispecies coalescent when every locus has a bounded number of sites."
-      },
+       "shows": "Unpartitioned maximum likelihood on concatenated alignments is statistically inconsistent under the multispecies coalescent with symmetric substitution. Roch and Steel's counterexamples apply to every sequence-length function, including any fixed per-locus length."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Unpartitioned likelihood on concatenated alignments can converge away from the species topology under the multispecies coalescent with symmetric substitution. This answers the general reliability question for unpartitioned likelihood in the negative.",
+        "evidence": ["https://doi.org/10.1080/10635150701405560", "https://doi.org/10.1016/j.tpb.2014.12.005"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The simulations show that failure can occur inside and outside the anomaly zone for the asymmetric rooted quartet. Their result addresses the specific settings studied.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "Why Concatenation Fails Near the Anomaly Zone",
        "url": "https://doi.org/10.1093/sysbio/syx063",
-       "authors": "Fábio K. Mendes, Matthew W. Hahn",
+       "authors": "Fabio K. Mendes, Matthew W. Hahn",
        "year": "2018",
-       "shows": "Shows that maximum likelihood on concatenated data fails to recover rooted four-taxon species trees in a region inside and around the anomaly zone, and that this failure is not predicted by the most common gene tree."
+       "shows": "Mendes and Hahn vary internal and other branch lengths for a rooted asymmetric species tree on four ingroup taxa. In their simulations, maximum likelihood on concatenated alignments can favor the wrong topology in a region only partly overlapping the anomaly zone."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The simulations show that failure can occur inside and outside the anomaly zone for the asymmetric rooted quartet. Their result addresses the specific settings studied.",
+        "evidence": ["https://doi.org/10.1080/10635150701405560", "https://doi.org/10.1093/sysbio/syx063", "https://hahnlab.github.io/Publications/MendesHahn2018.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1797,30 +1854,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Discussion, 'Implications for Estimating Species Phylogeny', p. 409",
-   "answer": "For rooted four-taxon species trees with short internal branches, simulations show that concatenated maximum likelihood fails inside and around the anomaly zone. The likely cause proposed is that substitutions on discordant gene-tree branches absent from the species tree are relatively cheap to explain on a wrong tree. Empirical work shows that one or a few loci can drive concatenated results. No systematic study was found of how the spread of informative sites across loci biases concatenation in recent radiations, which is what the authors asked for.",
+   "answer": "One simulation study ties failures of concatenated likelihood around the anomaly zone to the relative likelihood cost of substitutions on discordant gene trees. An empirical study finds that a handful of loci can control support for some contentious branches. The mechanism in the original recent-divergence simulations remains unresolved.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The removal analysis demonstrates that signal concentrated in a small number of genes can drive concatenation in some data sets. It leaves the mechanism of failure in the specific recent-divergence simulations open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
-      {
-       "title": "Why Concatenation Fails Near the Anomaly Zone",
-       "url": "https://doi.org/10.1093/sysbio/syx063",
-       "authors": "Fábio K. Mendes, Matthew W. Hahn",
-       "year": "2018",
-       "shows": "Explains why concatenated maximum likelihood is positively misleading for short internal branches, inside and outside the anomaly zone: substitutions on branches of discordant gene trees that are absent from the species tree are relatively cheap to explain on the wrong tree, while most informative sites still favour the species tree, so parsimony succeeds."
-      },
       {
        "title": "Contentious relationships in phylogenomic studies can be driven by a handful of genes",
        "url": "https://doi.org/10.1038/s41559-017-0126",
        "authors": "Xing-Xing Shen, Chris Todd Hittinger, Antonis Rokas",
        "year": "2017",
-       "shows": "Shows on empirical phylogenomic data sets that the resolution a concatenation analysis gives to contentious relationships can be driven by a handful of genes, so an uneven spread of signal across loci can bias concatenated trees."
+       "shows": "Shen, Hittinger and Rokas measure differences in likelihood support by gene and by site on 17 contentious and six control branches. For some contentious branches, dropping the strongest gene changes which of two candidate relationships is favored by concatenated likelihood."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The removal analysis demonstrates that signal concentrated in a small number of genes can drive concatenation in some data sets. It leaves the mechanism of failure in the specific recent-divergence simulations open.",
+        "evidence": ["https://doi.org/10.1080/10635150701405560", "https://doi.org/10.1038/s41559-017-0126", "https://shenxlab.com/pdfs/2017_Shen_etal_NEE.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The authors propose that substitutions on discordant gene-tree branches can be less costly to explain on a wrong species tree. Their analysis concerns a rooted asymmetric quartet and varies branch lengths. This gives a candidate mechanism for the earlier observation.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Why Concatenation Fails Near the Anomaly Zone",
+       "url": "https://doi.org/10.1093/sysbio/syx063",
+       "authors": "Fabio K. Mendes, Matthew W. Hahn",
+       "year": "2018",
+       "shows": "Mendes and Hahn vary internal and other branch lengths for a rooted asymmetric species tree on four ingroup taxa. In their simulations, maximum likelihood on concatenated alignments can favor the wrong topology in a region only partly overlapping the anomaly zone."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The authors propose that substitutions on discordant gene-tree branches can be less costly to explain on a wrong species tree. Their analysis concerns a rooted asymmetric quartet and varies branch lengths. This gives a candidate mechanism for the earlier observation.",
+        "evidence": ["https://doi.org/10.1080/10635150701405560", "https://doi.org/10.1093/sysbio/syx063", "https://hahnlab.github.io/Publications/MendesHahn2018.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -4526,32 +4618,67 @@
    "text": "Give a theoretical justification for the USTAR variant (in ASTRID) that handles gene trees with missing taxa, including when taxa are missing in patterned rather than random ways.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "claimed",
+   "state": "partial",
    "at": "Section 6 (USTAR with Multiple Samples per Taxon), p. 342",
-   "answer": "The answer is negative: ASTRID's handling of missing taxa (averaging internode distances over genes containing both taxa) is not statistically consistent even when taxa are deleted i.i.d. at random. The full proof is in a preprint, sketched in a published correction that withdraws an earlier consistency claim.",
+   "answer": "Pairwise available-case internode averages used by ASTRID can give an incorrect tree even under independent, equal-probability taxon deletion. The six-taxon counterexample rules out a general consistency justification covering that model. It leaves consistency under particular patterned deletion laws open.",
    "by": [
     {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "relation": "partial_answer",
+     "scope": "The correction documents failure for independent taxon deletion and withdraws the previous consistency theorem. It gives a partial answer for the broader question about patterned missingness.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Correction to: The performance of coalescent-based species tree estimation methods under models of missing data",
+       "url": "https://doi.org/10.1186/s12864-020-6540-1",
+       "authors": "Michael Nute, Jed Chou, Erin K. Molloy, Tandy Warnow",
+       "year": "2020",
+       "shows": "Nute and coauthors withdraw the assertion that NJst and ASTRID are consistent under the independent equal-probability taxon deletion model."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The correction documents failure for independent taxon deletion and withdraws the previous consistency theorem. It gives a partial answer for the broader question about patterned missingness.",
+        "evidence": ["https://doi.org/10.1109/TCBB.2016.2604812", "https://doi.org/10.1186/s12864-020-6540-1", "https://link.springer.com/article/10.1186/s12864-020-6540-1"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The preprint computes expected internode distances under independent retention and proves that NJst and ASTRID infer a quartet absent from the species tree. This counterexample concerns the pairwise averaging extension of unrooted STAR.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "NJst and ASTRID are not statistically consistent under a random model of missing data",
        "url": "https://arxiv.org/abs/2001.07844",
        "authors": "John A. Rhodes, Michael G. Nute, Tandy Warnow",
        "year": "2020",
-       "shows": "Constructs a 6-taxon species tree on which, under the MSC with i.i.d. taxon deletion, the expected internode distance matrix fits a different tree, so NJst and ASTRID converge to a wrong species tree."
-      },
-      {
-       "title": "Correction to: The performance of coalescent-based species tree estimation methods under models of missing data",
-       "url": "https://doi.org/10.1186/s12864-020-6540-1",
-       "authors": "Michael Nute, Jed Chou, Erin K. Molloy, Tandy Warnow",
-       "year": "2020",
-       "shows": "Withdraws the claimed consistency proof (Theorem 11 of Nute et al. 2018) for NJst and ASTRID under i.i.d. taxon deletion and sketches the Rhodes et al. counterexample showing they are positively misleading."
+       "shows": "Rhodes, Nute and Warnow give a coalescent example in which averaging the pairwise internode distances across incomplete genes favors a quartet absent from the true species tree."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The preprint computes expected internode distances under independent retention and proves that NJst and ASTRID infer a quartet absent from the species tree. This counterexample concerns the pairwise averaging extension of unrooted STAR.",
+        "evidence": ["https://doi.org/10.1109/TCBB.2016.2604812", "https://arxiv.org/abs/2001.07844", "https://arxiv.org/pdf/2001.07844"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
