@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact singleton refinement for residue-annotated sum-of-pairs alignment"
+  description: >-
+    Draft Lean statements for fixed residue-coordinate weighted pair
+    scores, exact singleton alignment and monotone local refinement.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS"]
+  msc2020: ["92D15", "68W40"]
+
+sources:
+  - title: "Exact singleton refinement for residue-annotated sum-of-pairs alignment"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    relationship: other
+    location: "answers/packages/gotoh1996.4-residue-annotated-refinement/docs/paper.tex"
+    note: "Draft manuscript with the range update algorithm and proofs."
+  - title: "Significant improvement in accuracy of multiple protein sequence alignments by iterative refinement as assessed by reference to structural alignments"
+    authors: ["Osamu Gotoh"]
+    type: article
+    relationship: background
+    id: "doi:10.1006/jmbi.1996.0679"
+    location: "Journal of Molecular Biology 264 (1996), pp. 825 and 833–834"
+    author_endorsement: not-contacted
+    note: "Iterative WSP and the proposed scoring modulations."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Nine statements of the opening formulas, exact scalar recurrence,
+    fixed-score finiteness and singleton local optimality.
+    The proofs remain unfinished and Lean compilation is deferred.
+  sorry_count: 9
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex reviewed sources, derived the algorithm, checked its reference implementation against exhaustive paths, and drafted the paper and Lean source."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "A separate Codex agent reviewed the gap-opening ranges, invariants and worked example."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+
+fidelity:
+  divergences: >-
+    The Lean recurrence writes range charges entry by entry and presents
+    a maximizing path as a witness. The segment tree operations,
+    traceback implementation and complexity bounds are in the paper
+    and Python reference. Rational scores instantiate the operations
+    of the manuscript without floating-point arithmetic.
+
+review:
+  status: "self-assessed"
+  reviewers: ["OpenAI Codex"]
+  notes: "The mathematical argument was separately reviewed. Lean checks are deferred."
+
+alignment:
+  namespace: "AnnotatedWSPChallenge"
+  statements:
+    - source: "Lemma 1, profile-only opening range"
+      lean: "AnnotatedWSPChallenge.profile_opens_iff"
+      status: "stated"
+    - source: "Lemma 1, query-only opening range"
+      lean: "AnnotatedWSPChallenge.query_opens_iff"
+      status: "stated"
+    - source: "Theorem 2, accumulated profile run cost"
+      lean: "AnnotatedWSPChallenge.profile_run_cost"
+      status: "stated"
+    - source: "Theorem 2, query step cost"
+      lean: "AnnotatedWSPChallenge.final_query_step_cost"
+      status: "stated"
+    - source: "Theorem 2, exact optimum and traceback witness"
+      lean: "AnnotatedWSPChallenge.singleton_update_optimal"
+      status: "stated"
+    - source: "Theorem 3, within-profile invariance"
+      lean: "AnnotatedWSPChallenge.wsp_difference_eq_cross"
+      status: "stated"
+    - source: "Theorem 3, finiteness for fixed input"
+      lean: "AnnotatedWSPChallenge.fixed_alignments_finite"
+      status: "stated"
+    - source: "Theorem 3, termination of strict improvement"
+      lean: "AnnotatedWSPChallenge.no_infinite_strict_refinement"
+      status: "stated"
+    - source: "Theorem 3, stable sweep gives a local optimum"
+      lean: "AnnotatedWSPChallenge.stable_sweep_local_optimum"
+      status: "stated"
