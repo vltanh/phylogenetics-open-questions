@@ -66,6 +66,31 @@ def expect(distribution, function, arity):
              len(distribution) ** arity)
 
 
+def verify_quadratic():
+    """Compare two different symmetric finite laws with the same variance."""
+    recorded = {}
+    for q in range(2, 9):
+        first = [
+            tuple(Q(q * (i == chosen) - 1, q - 1) for i in range(q))
+            for chosen in range(q)
+        ]
+        second = [tuple(-value for value in atom) for atom in first]
+        x = sum(v ** 2 for v in first[0]) / q
+        total = 0
+        for a, b in product(first, second):
+            p = [multiply([1, a[i]], [1, b[i]]) for i in range(q)]
+            d = [Q(sum(coeffs), q) for coeffs in zip(*p)]
+            reduced = [[value - center for value, center in zip(poly, d)]
+                       for poly in p]
+            normsq = [Q(sum(coeffs), q)
+                      for coeffs in zip(*(multiply(poly, poly) for poly in reduced))]
+            total += without_denominator(normsq, d, exponent=1)[4]
+        coefficient = total / q ** 2 / x ** 2
+        assert coefficient == Q(q - 4, q - 1)
+        recorded[str(q)] = str(coefficient)
+    return recorded
+
+
 def verify():
     # The affine permutations of the four labels preserve each of these laws.
     # Taylor coefficients are taken under the product reference measure.
@@ -96,6 +121,7 @@ def verify():
         assert (sign_poly < 0) == (B <= 24)
         signs[str(B)] = "positive" if sign_poly < 0 else "negative"
     return {
+        "common_variance_pair_coefficients": verify_quadratic(),
         "four_state_reference_posterior_laws": 3,
         "four_state_pair_degree_4": 0,
         "four_state_pair_degree_5_v_times_t": -24,
