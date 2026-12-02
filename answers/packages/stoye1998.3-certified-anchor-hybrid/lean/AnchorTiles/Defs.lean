@@ -13,12 +13,12 @@ abbrev Path (size : ℕ) := List (Move size)
 
 def bit (value : Bool) : ℕ := if value then 1 else 0
 
-def next {size : ℕ} (prefix : Coord size) (move : Move size) : Coord size :=
-  fun i => prefix i + bit (move i)
+def next {size : ℕ} (positionBefore : Coord size) (move : Move size) : Coord size :=
+  fun i => positionBefore i + bit (move i)
 
 def annotated {size : ℕ} : Path size → Coord size → List (Coord size × Move size)
   | [], _ => []
-  | move :: rest, prefix => (prefix, move) :: annotated rest (next prefix move)
+  | move :: rest, positionBefore => (positionBefore, move) :: annotated rest (next positionBefore move)
 
 def vertices {size : ℕ} (path : Path size) : List (Coord size) :=
   (fun _ => 0) :: (annotated path (fun _ => 0)).map (fun step => next step.1 step.2)

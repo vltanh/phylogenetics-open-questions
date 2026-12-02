@@ -8,9 +8,9 @@ noncomputable section
 
 theorem pair_replay_append {α : Type*} {size : ℕ} (model : Model α size) (i j : Fin size)
     (left right : Path 2) (start : Coord 2) (mode : Mode) :
-    let prefix := pairReplay model i j left start mode
-    let suffix := pairReplay model i j right (left.foldl next start) prefix.1
-    pairReplay model i j (left ++ right) start mode = (suffix.1, prefix.2 + suffix.2) := by
+    let positionBefore := pairReplay model i j left start mode
+    let suffix := pairReplay model i j right (left.foldl next start) positionBefore.1
+    pairReplay model i j (left ++ right) start mode = (suffix.1, positionBefore.2 + suffix.2) := by
   sorry
 
 theorem full_column_resets {α : Type*} {size : ℕ} (model : Model α size) (i j : Fin size)
