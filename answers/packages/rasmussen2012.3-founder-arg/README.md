@@ -8,6 +8,6 @@ For `rasmussen2012.3`, the draft keeps the DLCoal birth–death law and replaces
 - [Lean target map](LEAN.md)
 - [Standalone Palomar source](palomar-source.zip) and [SHA-256](palomar-source.zip.sha256)
 
-The model is for a finite dated locus history with positive daughter stems, piecewise constant rates, and matching site coordinates. State enumeration is combinatorial in the size of the sample and locus. Scalable posterior inference on unknown locus histories remains open here. The draft Lean declarations are pinned and uncompiled, with five explicit proof holes.
+The model is for a finite dated locus history with positive daughter stems, piecewise constant rates, and matching site coordinates. State enumeration is combinatorial in the size of the sample and locus. Scalable posterior inference on unknown locus histories remains open here. The draft Lean declarations are pinned and uncompiled, with eight explicit proof holes.
 
 Matthew D. Rasmussen and Manolis Kellis formulated the original question. The-Anh Vu-Le directed this work. OpenAI Codex developed the construction and drafted the paper and checks.

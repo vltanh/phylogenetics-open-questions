@@ -21,14 +21,14 @@ def leftPart (A : Mask l) (b : ℕ) : Mask l := A.filter (fun i => i.val < b)
 def rightPart (A : Mask l) (b : ℕ) : Mask l := A.filter (fun i => b ≤ i.val)
 
 /-- Exchangeable carrier lists, up to the order used to expose the chosen event. -/
-inductive AncestryStep : List (Carrier p l) → List (Carrier p l) → Prop
-  | merge (e : Fin p) (A B : Mask l) (rest xs ys : List (Carrier p l))
+inductive AncestryStep : Bool → List (Carrier p l) → List (Carrier p l) → Prop
+  | merge (crossovers : Bool) (e : Fin p) (A B : Mask l) (rest xs ys : List (Carrier p l))
       (hx : xs.Perm (⟨e, A⟩ :: ⟨e, B⟩ :: rest))
-      (hy : ys.Perm (⟨e, A ∪ B⟩ :: rest)) : AncestryStep xs ys
+      (hy : ys.Perm (⟨e, A ∪ B⟩ :: rest)) : AncestryStep crossovers xs ys
   | split (e : Fin p) (A : Mask l) (b : ℕ) (rest xs ys : List (Carrier p l))
       (hl : (leftPart A b).Nonempty) (hr : (rightPart A b).Nonempty)
       (hx : xs.Perm (⟨e, A⟩ :: rest))
-      (hy : ys.Perm (⟨e, leftPart A b⟩ :: ⟨e, rightPart A b⟩ :: rest)) : AncestryStep xs ys
+      (hy : ys.Perm (⟨e, leftPart A b⟩ :: ⟨e, rightPart A b⟩ :: rest)) : AncestryStep true xs ys
 
 def mergeable {l : ℕ} (e : Fin p) (xs : List (Carrier p l)) : ℕ :=
   (xs.filter fun a => decide (a.pool = e)).length
@@ -73,6 +73,16 @@ def continuation : List (Matrix S S ℝ) → (S → ℝ) → S → ℝ
 def conditionalNext (K : Matrix S S ℝ) (rest : List (Matrix S S ℝ))
     (h : S → ℝ) (x y : S) : ℝ :=
   K x y * continuation rest h y / continuation (K :: rest) h x
+
+def traceWeight : List (Matrix S S ℝ) → S → List S → ℝ
+  | [], _, [] => 1
+  | K :: ks, x, y :: ys => K x y * traceWeight ks y ys
+  | _, _, _ => 0
+
+def conditionalTraceWeight (h : S → ℝ) : List (Matrix S S ℝ) → S → List S → ℝ
+  | [], _, [] => 1
+  | K :: ks, x, y :: ys => conditionalNext K ks h x y * conditionalTraceWeight h ks y ys
+  | _, _, _ => 0
 
 inductive TwoSites
   | ff | f | abf | ab | bf | af | aabb | abb | aab
