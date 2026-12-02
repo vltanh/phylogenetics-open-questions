@@ -6708,30 +6708,65 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Section 3.1.2 (Conjecture 3.5), p. 13",
-   "answer": "A proof that chain reduction preserves the unrooted SPR distance exists only as an arXiv preprint; earlier published work shortened chains to lengths depending on the distance.",
+   "answer": "A preprint proves the three-leaf rule and obtains a linear kernel. Earlier journal work bounds the possible loss from one three-leaf reduction by one.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The preprint proves Rule 2 for unrooted binary phylogenetic trees by modifying a shortest move sequence. The published exact-solver paper invokes that preprint for the reduction.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Chain reduction preserves the unrooted subtree prune-and-regraft distance",
        "url": "https://arxiv.org/abs/1611.02351",
        "authors": "Whidden, Matsen",
        "year": "2016",
-       "shows": "Claims a proof that replacing a common chain by a chain of three leaves preserves the unrooted SPR distance, which is Allen and Steel's Conjecture 3.5; the published companion paper (Whidden and Matsen, TCBB 2019) relies on it."
-      },
+       "shows": "Whidden and Matsen give a socket agreement forest proof that replacing an identically oriented common chain of pendant subtrees by three correctly oriented leaves preserves unrooted SPR distance. With common-subtree reduction it leaves at most $28d_{\\mathrm{SPR}}$ taxa on distinct trees."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The preprint proves Rule 2 for unrooted binary phylogenetic trees by modifying a shortest move sequence. The published exact-solver paper invokes that preprint for the reduction.",
+        "evidence": ["https://doi.org/10.1007/s00026-001-8006-8", "https://arxiv.org/abs/1611.02351", "https://arxiv.org/abs/1511.07529"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Theorem 2 bounds the possible loss from one three-leaf reduction by one. The distance-dependent shortening used for fixed-parameter tractability does not establish that shortening to three preserves distance.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "On the complexity of uSPR distance",
        "url": "https://doi.org/10.1109/TCBB.2008.132",
        "authors": "Bonet, St. John",
        "year": "2010",
-       "shows": "Makes partial progress on the chain-reduction conjecture, improving the bounds of Hickey et al. on how far chains can be shortened."
+       "shows": "Bonet and St. John decide whether the unrooted SPR distance is at most $k$ by reducing common pendant subtrees and shortening long common chains to $9k$ leaves. The resulting kernel has at most $76k^2$ leaves on yes-instances with $k\\ge1$. They also show a single three-leaf chain reduction can lower the distance by at most one."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Theorem 2 bounds the possible loss from one three-leaf reduction by one. The distance-dependent shortening used for fixed-parameter tractability does not establish that shortening to three preserves distance.",
+        "evidence": ["https://doi.org/10.1007/s00026-001-8006-8", "https://doi.org/10.1109/TCBB.2008.132", "https://stjohn.github.io/research/tcbb09.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -6742,23 +6777,65 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 1 (Introduction), p. 2; Section 3.1.3, after Theorem 3.8, p. 15",
-   "answer": "The parameterized unrooted SPR distance problem is fixed-parameter tractable.",
+   "answer": "Bonet and St. John prove fixed-parameter tractability using a quadratic kernel. Whidden and Matsen give a later exact search algorithm using replug bounds and the linear reduction.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "For two unrooted binary trees, the algorithm uses a distance-dependent cutoff and exhaustively solves the reduced instance. Its running time is $O(f(k)n)$, independently of the three-leaf conjecture.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "On the complexity of uSPR distance",
        "url": "https://doi.org/10.1109/TCBB.2008.132",
        "authors": "Bonet, St. John",
        "year": "2010",
-       "shows": "Proves that the unrooted SPR distance is fixed-parameter tractable with respect to the distance."
+       "shows": "Bonet and St. John decide whether the unrooted SPR distance is at most $k$ by reducing common pendant subtrees and shortening long common chains to $9k$ leaves. The resulting kernel has at most $76k^2$ leaves on yes-instances with $k\\ge1$. They also show a single three-leaf chain reduction can lower the distance by at most one."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For two unrooted binary trees, the algorithm uses a distance-dependent cutoff and exhaustively solves the reduced instance. Its running time is $O(f(k)n)$, independently of the three-leaf conjecture.",
+        "evidence": ["https://doi.org/10.1007/s00026-001-8006-8", "https://doi.org/10.1109/TCBB.2008.132", "https://stjohn.github.io/research/tcbb09.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The exact search uses replug and TBR lower bounds to prune the search, with an input of at most 28 times the SPR distance after reduction. This gives an implementable fixed-parameter algorithm and adds experiments.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Calculating the Unrooted Subtree Prune-and-Regraft Distance",
+       "url": "https://doi.org/10.1109/TCBB.2018.2802911",
+       "authors": "Chris Whidden, Frederick A. Matsen IV",
+       "year": "2019",
+       "shows": "Whidden and Matsen introduce replug distance as a lower bound and an exact A* algorithm for unrooted SPR distance. They bound search time in terms of the number of explored trees and the true SPR distance after reduction."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The exact search uses replug and TBR lower bounds to prune the search, with an input of at most 28 times the SPR distance after reduction. This gives an implementable fixed-parameter algorithm and adds experiments.",
+        "evidence": ["https://doi.org/10.1007/s00026-001-8006-8", "https://doi.org/10.1109/TCBB.2018.2802911", "https://arxiv.org/abs/1611.02351", "https://arxiv.org/abs/1511.07529"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -6769,23 +6846,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 3 (Complexity of Computing Distances Between Evolutionary Trees), pp. 9–10",
-   "answer": "Computing the SPR distance between two unrooted binary trees is NP-hard.",
+   "answer": "Hickey and coauthors prove NP-hardness on ordinary unrooted binary trees. The threshold decision problem is NP-complete.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The reduction proves hardness for two unrooted binary trees on the same leaf set. The threshold decision problem is NP-complete because a shortest sequence of SPR moves has polynomial length and each move can be checked.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "SPR distance computation for unrooted trees",
        "url": "https://doi.org/10.4137/ebo.s419",
        "authors": "Hickey, Dehne, Rau-Chaplin, Blouin",
        "year": "2008",
-       "shows": "Proves that computing the unrooted SPR distance is NP-hard."
+       "shows": "Hickey and coauthors prove that computing unrooted SPR distance between binary trees is NP-hard. On the specific tree pairs in their Exact Cover by 3-Sets reduction, the minimum agreement-forest size minus one equals the SPR distance."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction proves hardness for two unrooted binary trees on the same leaf set. The threshold decision problem is NP-complete because a shortest sequence of SPR moves has polynomial length and each move can be checked.",
+        "evidence": ["https://doi.org/10.1007/s00026-001-8006-8", "https://doi.org/10.4137/ebo.s419", "https://journals.sagepub.com/doi/10.4137/EBO.S419"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -6916,23 +7006,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 1 (Introduction), p. 412",
-   "answer": "Computing the uSPR distance between two binary phylogenetic trees is NP-hard.",
+   "answer": "Hickey and coauthors prove NP-hardness on ordinary unrooted binary trees. The threshold decision problem is NP-complete.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The reduction proves hardness for two unrooted binary trees on the same leaf set. The threshold decision problem is NP-complete because a shortest sequence of SPR moves has polynomial length and each move can be checked.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "SPR distance computation for unrooted trees",
        "url": "https://doi.org/10.4137/ebo.s419",
        "authors": "Hickey, Dehne, Rau-Chaplin, Blouin",
        "year": "2008",
-       "shows": "Proves that computing the unrooted SPR distance is NP-hard."
+       "shows": "Hickey and coauthors prove that computing unrooted SPR distance between binary trees is NP-hard. On the specific tree pairs in their Exact Cover by 3-Sets reduction, the minimum agreement-forest size minus one equals the SPR distance."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction proves hardness for two unrooted binary trees on the same leaf set. The threshold decision problem is NP-complete because a shortest sequence of SPR moves has polynomial length and each move can be checked.",
+        "evidence": ["https://doi.org/10.1007/s00026-004-0229-z", "https://journals.sagepub.com/doi/10.4137/EBO.S419", "https://doi.org/10.1007/s00026-001-8006-8"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -6943,23 +7046,65 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 3 (Fixed Parameter Tractability), p. 415",
-   "answer": "Computing the uSPR distance is fixed-parameter tractable in the distance.",
+   "answer": "Bonet and St. John prove fixed-parameter tractability using a quadratic kernel. Whidden and Matsen give a later exact search algorithm using replug bounds and the linear reduction.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "For two unrooted binary trees, the algorithm uses a distance-dependent cutoff and exhaustively solves the reduced instance. Its running time is $O(f(k)n)$, independently of the three-leaf conjecture.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "On the complexity of uSPR distance",
        "url": "https://doi.org/10.1109/TCBB.2008.132",
        "authors": "Bonet, St. John",
        "year": "2010",
-       "shows": "Proves that the uSPR distance is fixed-parameter tractable when parameterised by the distance."
+       "shows": "Bonet and St. John decide whether the unrooted SPR distance is at most $k$ by reducing common pendant subtrees and shortening long common chains to $9k$ leaves. The resulting kernel has at most $76k^2$ leaves on yes-instances with $k\\ge1$. They also show a single three-leaf chain reduction can lower the distance by at most one."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For two unrooted binary trees, the algorithm uses a distance-dependent cutoff and exhaustively solves the reduced instance. Its running time is $O(f(k)n)$, independently of the three-leaf conjecture.",
+        "evidence": ["https://doi.org/10.1007/s00026-004-0229-z", "https://doi.org/10.1109/TCBB.2008.132", "https://stjohn.github.io/research/tcbb09.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The exact search uses replug and TBR lower bounds to prune the search, with an input of at most 28 times the SPR distance after reduction. This gives an implementable fixed-parameter algorithm and adds experiments.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Calculating the Unrooted Subtree Prune-and-Regraft Distance",
+       "url": "https://doi.org/10.1109/TCBB.2018.2802911",
+       "authors": "Chris Whidden, Frederick A. Matsen IV",
+       "year": "2019",
+       "shows": "Whidden and Matsen introduce replug distance as a lower bound and an exact A* algorithm for unrooted SPR distance. They bound search time in terms of the number of explored trees and the true SPR distance after reduction."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The exact search uses replug and TBR lower bounds to prune the search, with an input of at most 28 times the SPR distance after reduction. This gives an implementable fixed-parameter algorithm and adds experiments.",
+        "evidence": ["https://doi.org/10.1007/s00026-004-0229-z", "https://doi.org/10.1109/TCBB.2018.2802911", "https://arxiv.org/abs/1511.07529", "https://arxiv.org/abs/1611.02351"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -6970,30 +7115,65 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Section 3 (Fixed Parameter Tractability), p. 415",
-   "answer": "The chain-reduction conjecture for uSPR is proved only in an arXiv preprint, which the published TCBB 2019 paper of the same authors cites for its linear kernel.",
+   "answer": "A preprint proves the three-leaf rule and obtains a linear kernel. Earlier journal work bounds the possible loss from one three-leaf reduction by one.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The preprint proves Rule 2 for unrooted binary phylogenetic trees by modifying a shortest move sequence. The published exact-solver paper invokes that preprint for the reduction.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Chain reduction preserves the unrooted subtree prune-and-regraft distance",
        "url": "https://arxiv.org/abs/1611.02351",
        "authors": "Whidden, Matsen",
        "year": "2016",
-       "shows": "Claims a proof that Allen and Steel's chain reduction (replacing a common chain by three leaves) preserves the uSPR distance, giving a linear kernel."
-      },
+       "shows": "Whidden and Matsen give a socket agreement forest proof that replacing an identically oriented common chain of pendant subtrees by three correctly oriented leaves preserves unrooted SPR distance. With common-subtree reduction it leaves at most $28d_{\\mathrm{SPR}}$ taxa on distinct trees."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The preprint proves Rule 2 for unrooted binary phylogenetic trees by modifying a shortest move sequence. The published exact-solver paper invokes that preprint for the reduction.",
+        "evidence": ["https://doi.org/10.1007/s00026-004-0229-z", "https://arxiv.org/abs/1611.02351", "https://arxiv.org/abs/1511.07529"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Theorem 2 bounds the possible loss from one three-leaf reduction by one. The distance-dependent shortening used for fixed-parameter tractability does not establish that shortening to three preserves distance.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "On the complexity of uSPR distance",
        "url": "https://doi.org/10.1109/TCBB.2008.132",
        "authors": "Bonet, St. John",
        "year": "2010",
-       "shows": "Makes partial progress on the chain-reduction conjecture, improving earlier lower bounds of Hickey et al."
+       "shows": "Bonet and St. John decide whether the unrooted SPR distance is at most $k$ by reducing common pendant subtrees and shortening long common chains to $9k$ leaves. The resulting kernel has at most $76k^2$ leaves on yes-instances with $k\\ge1$. They also show a single three-leaf chain reduction can lower the distance by at most one."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Theorem 2 bounds the possible loss from one three-leaf reduction by one. The distance-dependent shortening used for fixed-parameter tractability does not establish that shortening to three preserves distance.",
+        "evidence": ["https://doi.org/10.1007/s00026-004-0229-z", "https://doi.org/10.1109/TCBB.2008.132", "https://stjohn.github.io/research/tcbb09.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -8169,23 +8349,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 5 (Discussion), p. 108",
-   "answer": "Computing the MP distance is NP-hard already for two binary trees.",
+   "answer": "Kelk and Fischer prove NP-hardness on binary trees, including the two-state problem and each fixed cap of at least four states. They also prove APX-hardness for two states.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "Theorem 4.6 answers the original unrestricted binary-tree question. A distinct reduction is needed for the two-state variant.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "On the Complexity of Computing MP Distance Between Binary Phylogenetic Trees",
        "url": "https://doi.org/10.1007/s00026-017-0361-1",
        "authors": "Steven Kelk, Mareike Fischer",
        "year": "2017",
-       "shows": "Proves that computing the maximum parsimony distance between two binary phylogenetic trees is NP-hard, also when the number of states is bounded."
+       "shows": "Kelk and Fischer prove NP-hardness for the unrestricted maximum-parsimony distance on two binary trees and for each fixed state cap $t\\ge4$. A separate reduction proves NP-hardness and APX-hardness for the two-state distance."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Theorem 4.6 answers the original unrestricted binary-tree question. A distinct reduction is needed for the two-state variant.",
+        "evidence": ["https://doi.org/10.1007/s00026-015-0298-1", "https://doi.org/10.1007/s00026-017-0361-1", "https://d-nb.info/1138407542/34"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -8196,23 +8389,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 5 (Discussion), p. 109",
-   "answer": "MP distance is at most the TBR distance and at least a constant fraction of it; the conjectured sharp bound $d_{\\mathrm{MP}} \\ge d_{\\mathrm{TBR}}/2$ and the practical relationship remain open.",
+   "answer": "Maximum-parsimony, TBR and unrooted SPR distances are within constant factors on binary trees. The sharp theoretical comparison remains open. Experiments on sampling convex characters show that they can give strong TBR lower bounds on the tested trees.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The tested heuristic samples a convex character on one randomly chosen tree, evaluates its score difference, and keeps the best sample. Its value lower-bounds $d_{\\mathrm{MP}}$, $d_{\\mathrm{TBR}}$ and therefore unrooted SPR. The empirical quality comparison is to TBR.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Reflections on kernelizing and computing unrooted agreement forests",
+       "url": "https://doi.org/10.1007/s10479-021-04352-1",
+       "authors": "Rim van Wersch, Steven Kelk, Simone Linz, Georgios Stamoulis",
+       "year": "2022",
+       "shows": "Van Wersch and coauthors obtain strong empirical lower bounds on TBR distance by taking the largest parsimony-score difference over random convex characters. Sampling uses partitions with at least two taxa per state."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The tested heuristic samples a convex character on one randomly chosen tree, evaluates its score difference, and keeps the best sample. Its value lower-bounds $d_{\\mathrm{MP}}$, $d_{\\mathrm{TBR}}$ and therefore unrooted SPR. The empirical quality comparison is to TBR.",
+        "evidence": ["https://doi.org/10.1007/s00026-015-0298-1", "https://doi.org/10.1007/s10479-021-04352-1", "https://doi.org/10.1016/j.jcss.2020.10.003", "https://doi.org/10.1007/s00026-001-8006-8"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Jones, Kelk and Stougie prove $d_{\\mathrm{MP}}\\le d_{\\mathrm{TBR}}\\le1120d_{\\mathrm{MP}}$. Every SPR move is a TBR move, and at most two SPR moves realize a TBR move, yielding $d_{\\mathrm{MP}}\\le d_{\\mathrm{SPR}}\\le2240d_{\\mathrm{MP}}$. These inequalities give constant-factor comparisons, with the sharp factor and wider practical comparison open.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Maximum parsimony distance on phylogenetic trees: A linear kernel and constant factor approximation algorithm",
        "url": "https://doi.org/10.1016/j.jcss.2020.10.003",
        "authors": "Jones, Kelk, Stougie",
        "year": "2021",
-       "shows": "Proves $d_{\\mathrm{TBR}} \\le 2 \\cdot 560 \\cdot d_{\\mathrm{MP}}$, so the MP distance and the TBR distance are within a constant factor of each other."
+       "shows": "Common-cherry and length-four chain reductions give a linear kernel with at most $560(d_{\\mathrm{MP}}+1)$ taxa and an exact fixed-parameter algorithm. Jones, Kelk and Stougie also give a constant-factor approximation, show $d_{\\mathrm{TBR}}\\le1120d_{\\mathrm{MP}}$, and bound the display-graph treewidth by $1120d_{\\mathrm{MP}}+2$."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Jones, Kelk and Stougie prove $d_{\\mathrm{MP}}\\le d_{\\mathrm{TBR}}\\le1120d_{\\mathrm{MP}}$. Every SPR move is a TBR move, and at most two SPR moves realize a TBR move, yielding $d_{\\mathrm{MP}}\\le d_{\\mathrm{SPR}}\\le2240d_{\\mathrm{MP}}$. These inequalities give constant-factor comparisons, with the sharp factor and wider practical comparison open.",
+        "evidence": ["https://doi.org/10.1007/s00026-015-0298-1", "https://doi.org/10.1016/j.jcss.2020.10.003", "https://repository.tudelft.nl/file/File_c4c7ddfd-af4f-442b-b301-da464120753b", "https://doi.org/10.1007/s00026-001-8006-8"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -8221,7 +8456,40 @@
    "text": "Is randomized sampling of characters a good polynomial-time heuristic for maximizing the MP distance, and does it give good lower bounds on the SPR distance?",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 109"
+   "state": "partial",
+   "at": "Section 5 (Discussion), p. 109",
+   "answer": "A published convex-character sampler gives strong TBR lower bounds in the reported experiments. Each sampled score difference also lower-bounds unrooted SPR. Its approximation quality for SPR was not benchmarked there.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The tested heuristic samples a convex character on one randomly chosen tree, evaluates its score difference, and keeps the best sample. Its value lower-bounds $d_{\\mathrm{MP}}$, $d_{\\mathrm{TBR}}$ and therefore unrooted SPR. The empirical quality comparison is to TBR.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Reflections on kernelizing and computing unrooted agreement forests",
+       "url": "https://doi.org/10.1007/s10479-021-04352-1",
+       "authors": "Rim van Wersch, Steven Kelk, Simone Linz, Georgios Stamoulis",
+       "year": "2022",
+       "shows": "Van Wersch and coauthors obtain strong empirical lower bounds on TBR distance by taking the largest parsimony-score difference over random convex characters. Sampling uses partitions with at least two taxa per state."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The tested heuristic samples a convex character on one randomly chosen tree, evaluates its score difference, and keeps the best sample. Its value lower-bounds $d_{\\mathrm{MP}}$, $d_{\\mathrm{TBR}}$ and therefore unrooted SPR. The empirical quality comparison is to TBR.",
+        "evidence": ["https://doi.org/10.1007/s00026-015-0298-1", "https://doi.org/10.1007/s10479-021-04352-1", "https://doi.org/10.1016/j.jcss.2020.10.003", "https://doi.org/10.1007/s00026-001-8006-8"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "fischer2016.4",
@@ -10429,23 +10697,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 5 (Conclusion), manuscript p. 24 (PDF p. 25)",
-   "answer": "The reduction rules do carry over to the bounded-state distance $d^t_{\\mathrm{MP}}$ (including $t = 2$), giving an $O(k \\log k)$ kernel; whether a linear kernel, the full analogue of the linear bound, holds for $d^t_{\\mathrm{MP}}$ is left open by that paper.",
+   "answer": "Both rules preserve the two-state distance. Deen and coauthors prove the same for each state cap of at least two, with a near-linear kernel in the restricted distance. A linear bound in that distance remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "Removing one leaf from a shared cherry and keeping the first and last two leaves of a shared chain of length at least five preserve the two-state distance. The resulting kernel is near-linear in the restricted distance. The exact linear analogue of Lemma 5 is open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A near-linear kernel for bounded-state parsimony distance",
        "url": "https://doi.org/10.1016/j.jcss.2023.103477",
        "authors": "Elise Deen, Leo van Iersel, Remie Janssen, Mark Jones, Yukihiro Murakami, Norbert Zeh",
-       "year": "2023",
-       "shows": "Proves that the cherry and chain reduction rules are safe for the $t$-state parsimony distance for every $t$, including two states, and that the reduced instance has $O(k \\lg k)$ leaves, a log-weakened analogue of the linear bound."
+       "year": "2024",
+       "shows": "For two unrooted binary trees and any state cap $t\\ge2$, Deen and coauthors prove that common-cherry reduction and shortening common chains to four leaves preserve $d^t_{\\mathrm{MP}}$. The rules give an $O(k\\log k)$-taxon kernel for threshold $k$ and a bound of $54d^t_{\\mathrm{MP}}(1+\\lg |X|)$ on the TBR distance."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Removing one leaf from a shared cherry and keeping the first and last two leaves of a shared chain of length at least five preserve the two-state distance. The resulting kernel is near-linear in the restricted distance. The exact linear analogue of Lemma 5 is open.",
+        "evidence": ["https://doi.org/10.1016/j.jcss.2020.10.003", "https://doi.org/10.1016/j.jcss.2023.103477", "https://research.tudelft.nl/files/162995391/1_s2.0_S002200002300082X_main.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -10456,30 +10737,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 5 (Conclusion), manuscript p. 24 (PDF p. 25)",
-   "answer": "An optimal character convex on one of the trees with at most $2k$ states always exists ($k = d_{\\mathrm{MP}}$), and some tree pairs need $k + 1$ states among such convex characters; since $d_{\\mathrm{MP}} \\le d_{\\mathrm{TBR}} = O(d^2_{\\mathrm{MP}} \\lg n)$, $d^2_{\\mathrm{MP}}$ is smaller than $d_{\\mathrm{MP}}$ by at most a logarithmic factor. How much smaller $d^2_{\\mathrm{MP}}$ can be is not settled.",
+   "answer": "The two-state distance is smaller than the unrestricted distance by at most a logarithmic factor in the number of taxa. An optimal convex character always exists with at most twice the unrestricted distance in states, and some pairs require more than that distance in states among convex witnesses.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "With $t=2$, Theorem 13 and $d_{\\mathrm{MP}}\\le d_{\\mathrm{TBR}}$ bound the ratio $d_{\\mathrm{MP}}/d^2_{\\mathrm{MP}}$ by $54(1+\\lg |X|)$ for distinct trees. The sharp dependence on the number of taxa remains open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A near-linear kernel for bounded-state parsimony distance",
+       "url": "https://doi.org/10.1016/j.jcss.2023.103477",
+       "authors": "Elise Deen, Leo van Iersel, Remie Janssen, Mark Jones, Yukihiro Murakami, Norbert Zeh",
+       "year": "2024",
+       "shows": "For two unrooted binary trees and any state cap $t\\ge2$, Deen and coauthors prove that common-cherry reduction and shortening common chains to four leaves preserve $d^t_{\\mathrm{MP}}$. The rules give an $O(k\\log k)$-taxon kernel for threshold $k$ and a bound of $54d^t_{\\mathrm{MP}}(1+\\lg |X|)$ on the TBR distance."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. With $t=2$, Theorem 13 and $d_{\\mathrm{MP}}\\le d_{\\mathrm{TBR}}$ bound the ratio $d_{\\mathrm{MP}}/d^2_{\\mathrm{MP}}$ by $54(1+\\lg |X|)$ for distinct trees. The sharp dependence on the number of taxa remains open.",
+        "evidence": ["https://doi.org/10.1016/j.jcss.2020.10.003", "https://doi.org/10.1016/j.jcss.2023.103477", "https://research.tudelft.nl/files/162995391/1_s2.0_S002200002300082X_main.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Theorem 3 gives a sufficient cap of $2k$, where $k=d_{\\mathrm{MP}}>0$. Proposition 1 gives pairs for which every optimal character that is convex on one tree needs at least $k+1$ states. That example imposes the convexity condition on the witness.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A strengthened bound on the number of states required to characterize maximum parsimony distance",
        "url": "https://doi.org/10.1016/j.tcs.2026.116057",
        "authors": "Mareike Fischer, Steven Kelk, Sofia Vazquez Alferez",
        "year": "2026",
-       "shows": "Proves that $d_{\\mathrm{MP}} = k$ is always attained by a character convex on one tree with at most $2k$ states, improving $7k - 5$, and that $k + 1$ states can be necessary for such convex characters."
-      },
-      {
-       "title": "A near-linear kernel for bounded-state parsimony distance",
-       "url": "https://doi.org/10.1016/j.jcss.2023.103477",
-       "authors": "Elise Deen, Leo van Iersel, Remie Janssen, Mark Jones, Yukihiro Murakami, Norbert Zeh",
-       "year": "2023",
-       "shows": "Proves $d_{\\mathrm{TBR}} = O(d^t_{\\mathrm{MP}} \\lg n)$ for every $t \\ge 2$, so with $d_{\\mathrm{MP}} \\le d_{\\mathrm{TBR}}$ the two-state distance is smaller than $d_{\\mathrm{MP}}$ by at most a logarithmic factor."
+       "shows": "For $d_{\\mathrm{MP}}=k\\ge1$ some optimal character is convex on one tree and uses at most $2k$ states. For every positive $k$ there is a tree pair for which all such optimal convex characters use at least $k+1$ states."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Theorem 3 gives a sufficient cap of $2k$, where $k=d_{\\mathrm{MP}}>0$. Proposition 1 gives pairs for which every optimal character that is convex on one tree needs at least $k+1$ states. That example imposes the convexity condition on the witness.",
+        "evidence": ["https://doi.org/10.1016/j.jcss.2020.10.003", "https://doi.org/10.1016/j.tcs.2026.116057", "https://www.sciencedirect.com/science/article/pii/S0304397526003075"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }

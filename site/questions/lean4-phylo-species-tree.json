@@ -9682,25 +9682,38 @@
    "text": "What is the computational complexity of computing the SPR distance between unrooted multifurcating trees (the problem EEEP solves, comparing a reference tree treated as unrooted and multifurcating with an unrooted, possibly multifurcating test tree)? The authors state it is open but very likely NP-hard.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "solved",
+   "state": "partial",
    "at": "Background, p. 3",
-   "answer": "The SPR distance between unrooted trees is NP-hard to compute already for binary trees, hence also for multifurcating ones.",
+   "answer": "The unrestricted problem is NP-hard when binary targets are allowed. Hickey and coauthors prove binary SPR hardness, and a fully resolved target forces exact equality under the split-compatibility criterion. EEEP's constrained search is a separate question.",
    "by": [
     {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "relation": "partial_answer",
+     "scope": "Ordinary unrooted binary SPR already gives hardness for the unrestricted compatibility problem when binary input trees are allowed. A binary target has no other binary refinement. The proof concerns ordinary SPR and leaves EEEP's additional search restrictions, including time constraints, outside its scope.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
-       "title": "SPR Distance Computation for Unrooted Trees",
-       "url": "https://doi.org/10.4137/EBO.S419",
+       "title": "SPR distance computation for unrooted trees",
+       "url": "https://doi.org/10.4137/ebo.s419",
        "authors": "Hickey, Dehne, Rau-Chaplin, Blouin",
        "year": "2008",
-       "shows": "Proves that computing the SPR distance between unrooted binary trees is NP-hard (reduction from X3C); binary trees are a special case of multifurcating ones, so the multifurcating problem is NP-hard as well."
+       "shows": "Hickey and coauthors prove that computing unrooted SPR distance between binary trees is NP-hard. On the specific tree pairs in their Exact Cover by 3-Sets reduction, the minimum agreement-forest size minus one equals the SPR distance."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Ordinary unrooted binary SPR already gives hardness for the unrestricted compatibility problem when binary input trees are allowed. A binary target has no other binary refinement. The proof concerns ordinary SPR and leaves EEEP's additional search restrictions, including time constraints, outside its scope.",
+        "evidence": ["https://doi.org/10.1186/1471-2148-6-15", "https://journals.sagepub.com/doi/10.4137/EBO.S419"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -9711,23 +9724,65 @@
    "tag": "problem",
    "state": "solved",
    "at": "Background, p. 3",
-   "answer": "Computing the unrooted SPR distance between binary trees is NP-hard; it is also fixed-parameter tractable (proof corrected by Bonet and St. John 2010).",
+   "answer": "Hickey and coauthors prove NP-hardness on ordinary unrooted binary trees. The threshold decision problem is NP-complete. A separate paper proves exact fixed-parameter tractability in the distance.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The reduction proves hardness for two unrooted binary trees on the same leaf set. The threshold decision problem is NP-complete because a shortest sequence of SPR moves has polynomial length and each move can be checked.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
-       "title": "SPR Distance Computation for Unrooted Trees",
-       "url": "https://doi.org/10.4137/EBO.S419",
+       "title": "SPR distance computation for unrooted trees",
+       "url": "https://doi.org/10.4137/ebo.s419",
        "authors": "Hickey, Dehne, Rau-Chaplin, Blouin",
        "year": "2008",
-       "shows": "Proves that computing the SPR distance between unrooted binary phylogenetic trees is NP-hard, using agreement forests only on the special trees of a reduction from X3C, which avoids the gap Allen and Steel found in the earlier argument."
+       "shows": "Hickey and coauthors prove that computing unrooted SPR distance between binary trees is NP-hard. On the specific tree pairs in their Exact Cover by 3-Sets reduction, the minimum agreement-forest size minus one equals the SPR distance."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction proves hardness for two unrooted binary trees on the same leaf set. The threshold decision problem is NP-complete because a shortest sequence of SPR moves has polynomial length and each move can be checked.",
+        "evidence": ["https://doi.org/10.1186/1471-2148-6-15", "https://journals.sagepub.com/doi/10.4137/EBO.S419", "https://doi.org/10.1007/s00026-001-8006-8"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "For two unrooted binary trees, the algorithm uses a distance-dependent cutoff and exhaustively solves the reduced instance. Its running time is $O(f(k)n)$, independently of the three-leaf conjecture.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "On the complexity of uSPR distance",
+       "url": "https://doi.org/10.1109/TCBB.2008.132",
+       "authors": "Bonet, St. John",
+       "year": "2010",
+       "shows": "Bonet and St. John decide whether the unrooted SPR distance is at most $k$ by reducing common pendant subtrees and shortening long common chains to $9k$ leaves. The resulting kernel has at most $76k^2$ leaves on yes-instances with $k\\ge1$. They also show a single three-leaf chain reduction can lower the distance by at most one."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For two unrooted binary trees, the algorithm uses a distance-dependent cutoff and exhaustively solves the reduced instance. Its running time is $O(f(k)n)$, independently of the three-leaf conjecture.",
+        "evidence": ["https://doi.org/10.1186/1471-2148-6-15", "https://doi.org/10.1109/TCBB.2008.132", "https://stjohn.github.io/research/tcbb09.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
