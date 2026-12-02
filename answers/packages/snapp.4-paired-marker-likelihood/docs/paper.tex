@@ -1,0 +1,272 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prt}{\mathbb P}
+\title{A paired-marker likelihood on a population tree}
+\author{The-Anh Vu-Le\\{\small Draft prepared with OpenAI Codex}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+At two linked biallelic sites, we compute the phased sampling
+likelihood under the multispecies coalescent with recombination on a
+rooted population tree. Eight count coordinates describe ancestral
+chromosomes carrying one or both sites and their allele constraints.
+Symmetric mutation allows likelihood pruning to be written as a killed
+backward chain. Its edge transition probabilities combine by count
+convolution at population joins. The root likelihood is an absorption
+probability times the stationary root allele factor. This gives a
+direct likelihood for independent two-marker blocks, with no sampled
+genealogies and a finite state space of polynomial size in the sample
+count.
+\end{abstract}
+
+\section{Question and model}
+Bryant et al.~\cite[assumptions A1--A2 and Discussion, p.~1930]{snapp}
+ask for a version of the SNAPP likelihood that uses the information
+in linkage. Their likelihood uses independent biallelic markers.
+Griffiths, Jenkins and Song~\cite[Secs.~2.2 and 4.2]{griffiths} study
+two-locus sampling recursions and importance proposals for one
+population or subdivided populations with migration.
+Kamm et al.~\cite[Thm.~1]{kamm} give an exact two-locus likelihood
+with piecewise-constant population size in a single population.
+Slatkin and Pollack~\cite[Model and Analysis]{slatkin} compute
+two-locus genealogy concordance for three species and one
+chromosome per species. Their states describe topology concordance
+rather than a paired allele likelihood. McKenzie and Eaton~\cite[Discussion]{msmc}
+derive waiting distances under a multispecies sequentially Markov
+coalescent and propose an eventual integration of linked markers
+without first reconstructing genealogies. We give a likelihood for
+exactly two sites per block, the full recombination process inside
+each block, and independent blocks.
+
+The population history is a rooted tree with contemporaneous samples
+at its leaves. Branches define disjoint populations that merge at
+their older endpoints. There is no migration. Each finite branch
+has a duration $t_e\geq0$, a positive rate $c_e$ per unordered pair
+of ancestral chromosomes, and a nonnegative recombination rate
+$r_e$ per chromosome carrying both sites. Rates are constant within
+each branch. There is a single infinitely extended ancestral
+population above the root with rates of the same form and $c>0$.
+One can also subdivide edges to allow piecewise-constant rates.
+Each site $s\in\{A,B\}$ has a symmetric continuous-time binary
+mutation generator with flip rate $u_{s,e}\geq0$ in population $e$.
+Mutations at the two sites are independent conditional on the
+ancestral recombination graph. The ancestral allele at each
+marginal root is uniform, independently across the sites
+conditional on that graph.
+
+We observe phased alleles, with a fixed observation mask if some
+alleles are unobserved. There are at most $n$ sampled chromosomes
+and each has zero, one or two observed sites. Trace only ancestral
+material for observed alleles. Each recombination separates the
+material of a chromosome carrying both sites into two chromosomes.
+Two chromosomes can coalesce at rate $c_e$ even if their ancestral
+material is disjoint. A merger takes their union. In particular,
+an $A$-only and a $B$-only chromosome can become an $AB$ chromosome
+when traced backward. All chromosomes within the same population
+are exchangeable.
+
+\section{A finite backward process}
+Write $A_0,A_1,B_0,B_1,C_{00},C_{01},C_{10},C_{11}$ for eight
+types. A type labels the loci carried by an ancestral chromosome
+and the current required allele at each such locus. The state $z$
+is the vector of type multiplicities. The two locus totals $N_A(z)$
+and $N_B(z)$ each lie in $[0,n]$ throughout the process. Include
+a separate failure state. The following events define a killed
+continuous-time Markov chain within a population $e$.
+
+\begin{itemize}
+\item Each carried locus flips at rate $u_{s,e}$ on each chromosome.
+\item Each $C_{ij}$ chromosome splits into $A_i$ and $B_j$ at rate
+$r_e$.
+\item Each unordered chromosome pair has a coalescence event at
+rate $c_e$. If their required alleles agree at every shared
+site, replace the pair by the type for the union of their
+constraints. Otherwise move to failure.
+\end{itemize}
+
+Recombination, mutation and mergers are independent event clocks
+conditional on the current state. For two distinct types of
+multiplicities $z_i$ and $z_j$ the unordered pair multiplicity is
+$z_i z_j$. For two chromosomes of the same type it is
+$\binom{z_i}{2}$. Per-chromosome moves have multiplicity $z_i$.
+Let $Q_e$ denote the generator on the nonfailure states. Its
+diagonal accounts for the rates of exits to failure. Put
+$K_e=\exp(t_e Q_e)$ and use row-vector propagation.
+
+\begin{lemma}\label{lem:backward}
+Conditional on a realization of the unmarked ancestral graph, the likelihood
+of a specified allele assignment is $2^{-d}$ times the probability
+of avoiding conflicting merges under the constraint propagation,
+where $d$ is the number of sites observed somewhere in the sample.
+Propagation can stop once there is one ancestor at each observed
+site. It may be continued beyond this point without changing that
+probability.
+\end{lemma}
+
+\begin{proof}
+Fix the unmarked graph and its event times. Conditional on the endpoints of
+an ancestral segment at site $s$, the mutation term is its forward
+transition probability. The binary substitution matrix on each
+segment is symmetric, since it is the exponential of the symmetric
+two-state generator. Products across any population boundaries
+remain symmetric because the two-state generators differ only by
+their rate. The same term is thus a valid transition probability for
+propagating the required allele backward on that segment.
+At a coalescence involving overlapping material, the two required
+alleles at each shared site must agree, since both descend from the
+same allele at the instant of coalescence. A conflict contributes
+zero. The consistent requirements identify the allele of the
+ancestor. A disjoint merger introduces no equality requirement but
+can alter which future segments carry the two sites together.
+A recombination separates the requirements without changing them.
+Summing over all assignments of ancestral alleles is therefore
+the sum of the backward route weights over compatible routes,
+with a uniform root factor at each marginal root. Those factors
+multiply to $2^{-d}$, even when the surviving ancestors of the
+two sites share a chromosome. A site with a single ancestor
+cannot encounter a further shared-site conflict. Any extra
+propagation at that site integrates to one by the stochastic
+backward mutation transitions. This proves the identity for the
+stated stopping rule or for any continuation beyond it.
+\end{proof}
+
+\begin{theorem}\label{thm:lik}
+The phased two-site likelihood under the stated population tree is
+computed as follows. Begin each leaf message at the observed count
+vector and propagate it along its edge by $K_e$. At each population
+join, convolve the child messages by coordinatewise addition.
+At the root take the inner product of the resulting message with
+$h$, where $h$ is the solution of
+\[
+ h(z)=2^{-d}\quad (N_s(z)=1\text{ at each observed site}),\qquad
+ h(\dagger)=0,\qquad (Q_{\rm root}h)(z)=0
+\]
+at the other states having positive totals at the observed sites
+and zero totals at the unobserved sites. There are at most
+$(n+1)^8$ nonfailure states, and a uniformly bounded number of
+distinct target states per source state. All operations integrate
+over genealogy histories.
+\end{theorem}
+
+\begin{proof}
+In the graph conditional construction of Lemma~\ref{lem:backward},
+mutation draws can be interleaved with the independent graph
+event clocks. Thus the labelled process induces the eight-count
+chain. Its transition rate to any count vector is determined
+only by the multiplicities of the source types and by the
+population rates. Summing rates for equal count targets gives
+the generator specified above. The two child populations have
+independent events conditional on the model and on their starting
+assignments. At their join, the types from both populations are
+available together. If the child messages are $v,w$, the joined
+message at $z$ is $\sum_{x+y=z}v(x)w(y)$, omitting failed paths.
+The process on the next edge starts at that count vector.
+Induction gives the root arrival message.
+
+At the ancestral root, kill the chain on failure and stop at
+one ancestor per observed site. If the current state is
+nonterminal, some site has at least two ancestral copies.
+Coalescence of any one eligible pair at that site has rate
+$c>0$ and either kills the state or strictly decreases
+$N_A+N_B$. The total instantaneous rate of decreases or killing
+is thus bounded below by $c$ until one occurs. It has finite mean
+waiting time at most $1/c$, since integrating that hazard bounds
+its survival probability by $e^{-ct}$. There are at most $2n$
+such steps, so the root stopping time is almost surely finite.
+First-step conditioning gives the displayed boundary problem.
+On the nonterminal states the stopped semigroup goes to zero
+and its integral is the inverse of the negative transient
+generator, by differentiation of the matrix exponential.
+This proves uniqueness. The root inner product and
+Lemma~\ref{lem:backward} give the likelihood. All eight coordinates
+are bounded by $n$, and the number of event types only depends on
+the eight types and the two sites, giving the stated bounds.
+\end{proof}
+
+For an unordered sample of phased haplotypes with complete
+observations, multiply the probability of one specified assignment
+by the appropriate multinomial coefficient in each population.
+Exchangeability gives the same probability to every such assignment.
+The count convolution for the specified assignments has no separate
+combinatorial correction. For data retained only when both sites
+are polymorphic in the full sample, divide the joint likelihood
+by the probability of that ascertainment event. With $M_s$ the
+event that site $s$ is monomorphic, it is
+$1-\Prt(M_A)-\Prt(M_B)+\Prt(M_A\cap M_B)$.
+The monomorphic probabilities follow from two single-site
+constraints per site, and the intersection from the four joint
+constant assignments. Dropping an unobserved site is valid:
+projecting the graph to the other site keeps the same pairwise
+merger rate among chromosomes carrying it. Recombination and
+mergers involving only one lineage carrying the projected site
+leave its ancestry unchanged.
+
+\begin{corollary}\label{cor:link}
+With two chromosomes in a single population, no recombination,
+and positive constant mutation rates $u_A,u_B$, the probability of
+agreement at both observed sites minus the product of their
+agreement probabilities is
+\[
+ \frac14\left(\frac{c}{c+4u_A+4u_B}
+       -\frac{c^2}{(c+4u_A)(c+4u_B)}\right)>0.
+\]
+\end{corollary}
+
+\begin{proof}
+Both sites share a coalescence time $T\sim{\rm Exp}(c)$.
+Given $T$, agreement at site $s$ has probability
+$(1+e^{-4u_s T})/2$ and the two agreement events are independent.
+Integrating the exponential terms against the law of $T$
+gives the formula. Strict positivity follows by bringing the
+two fractions over a common denominator, since
+$(c+4u_A)(c+4u_B)-c(c+4u_A+4u_B)=16u_Au_B>0$.
+\end{proof}
+
+\paragraph{Implementation and scope.}
+Finite edges can use sparse matrix-exponential actions with
+count-vector messages. A direct convolution uses at most
+$O((n+1)^{16})$ arithmetic operations per binary join. The root
+linear solve is finite, and the state bound alone does not
+guarantee a practical sample size or a bit-complexity bound for
+any choice of numerical tolerance. Independent two-site blocks
+give a product of these likelihoods for a Bayesian tree sampler.
+Overlapping marker pairs do not give this product likelihood.
+The construction requires phased allele observations, symmetric
+binary mutation and a population tree without migration. It
+does not provide arbitrary linked-region likelihoods or a
+modification of the distributed SNAPP program.
+
+\paragraph{Credit.}
+Bryant, Bouckaert, Felsenstein, Rosenberg and RoyChoudhury posed
+the linkage question. The-Anh Vu-Le directed the work. OpenAI
+Codex developed the argument and prepared this draft and checks.
+
+\begin{thebibliography}{9}
+\bibitem{snapp} D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg
+and A. RoyChoudhury. Inferring species trees directly from biallelic
+genetic markers. \emph{Mol. Biol. Evol.} 29 (2012), 1917--1932.
+\href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
+\bibitem{griffiths} R. C. Griffiths, P. A. Jenkins and Y. S. Song.
+Importance sampling and the two-locus model with subdivided
+population structure. \emph{Adv. Appl. Probab.} 40 (2008), 473--500.
+\href{https://doi.org/10.1239/aap/1214950213}{doi:10.1239/aap/1214950213}.
+\bibitem{kamm} J. A. Kamm, J. P. Spence, J. Chan and Y. S. Song.
+Two-locus likelihoods under variable population size and fine-scale
+recombination rate estimation. \emph{Genetics} 203 (2016), 1381--1399.
+\href{https://doi.org/10.1534/genetics.115.184820}{doi:10.1534/genetics.115.184820}.
+\bibitem{slatkin} M. Slatkin and J. L. Pollack. The concordance of gene
+trees and species trees at two linked loci. \emph{Genetics} 172
+(2006), 1979--1984.
+\href{https://doi.org/10.1534/genetics.105.049593}{doi:10.1534/genetics.105.049593}.
+\bibitem{msmc} P. F. McKenzie and D. A. R. Eaton. Estimating waiting
+distances between genealogy changes under a multi-species extension
+of the sequentially Markov coalescent. \emph{Syst. Biol.} 75 (2026),
+366--388. \href{https://doi.org/10.1093/sysbio/syaf059}{doi:10.1093/sysbio/syaf059}.
+\end{thebibliography}
+\end{document}
