@@ -1,11 +1,11 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 -- BEGIN SHARED DEFINITIONS
 namespace CollessLocal
 open Finset
-local attribute [instance] Classical.propDecidable
+attribute [local instance] Classical.propDecidable
 
 inductive Tree where
   | leaf
@@ -194,7 +194,7 @@ theorem path_formula (r h : ℕ) (hr : 2 ≤ r) (f : ℕ → ℝ) (t u : Tree)
     (hα : 0 ≤ f r + ((r:ℝ)-1)*f 0) :
     let δ := size f u - size f t
     let α := f r + ((r:ℝ)-1)*f 0
-    let ctx := path r (by omega) h
+    let ctx := path r (Nat.zero_lt_of_lt (show 1 < r from hr)) h
     defect mdm f ctx t u = h*δ/r ∧
       defect sampleSD f ctx t u = h*δ/Real.sqrt r ∧
       defect sampleVar f ctx t u =
