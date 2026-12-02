@@ -16,7 +16,7 @@ Eickmeyer et al. (2008), Equation (4) and Theorem 4.2, print a five-taxon radius
 
 ## Scope and status
 
-The pinned Lean build and standard-axiom audit passed for 597 declarations, including all 14 Solution targets. The radius for seven or more taxa remains open.
+The pinned Lean build and standard-axiom audit passed for 597 declarations, including all 14 Solution targets. Lean, NanoDa and verified con-ron accepted all 14 targets through Comparator. The radius for seven or more taxa remains open.
 
 The formal model uses the literal NJ Q-criterion, standard reduction, every pair-choice trace, and bit-mask output splits. It quantifies over all real edge and error coordinates in the canonical split models. Binary tree shape classification and relabelling identify those canonical forms with every five-/six-taxon binary tree, as explained in the paper; no general graph datatype is imported. Lean checks the rational certificates on their relevant trace prefixes and proves that each witness extends to its full trace. The real separation proof is an explicit sum-of-squares calculation.
 
