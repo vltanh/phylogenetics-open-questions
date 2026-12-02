@@ -1326,19 +1326,20 @@
    "text": "Whether a metaGA search with infinitely many populations produces the posterior probability distribution of trees, so that frequencies of trees and clades sampled by the metaGA are unbiased estimates of their posterior probabilities.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Results and Discussion, MetaGA Branch Support Values, p. 10521",
+   "answer": "Population frequencies need not converge to the tree posterior. A draft quartet example with fixed search lengths gives concentration on a single topology under the specified consensus-pruning rules, while the integrated posterior assigns positive mass to all three topologies.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "relation": "resolution",
+     "scope": "The counterexample refutes a general identity between metaGA tree frequencies and posterior probabilities. It treats two individuals per population, nearest-neighbor interchange without length changes, and specified initialization. The probability-consensus version takes the long-run generation limit at fixed population count before sending that count to infinity. The total variation error tends to $22/53$. Calibration for other settings and behavior of the released software remain separate empirical questions.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Consensus pruning need not sample a phylogenetic posterior",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lemmon2002.2-consensus-posterior",
-       "shows": "Exact finite-population absorption for specified mathematical metaGA settings, with actual five-dimensional Jukes–Cantor prior integration and quantitative posterior error. Source-reviewed, uncompiled Lean proof drafts.",
+       "shows": "For a quartet under Jukes–Cantor, the draft computes the terminal tree distribution for specified metaGA searches using strict improvement, nearest-neighbor interchange, fixed search branch lengths and consensus pruning. With independent initial best labels of probabilities $q_0,q_1,q_2$, the terminal law across $P$ populations is $(1-q_1^P-q_2^P,q_1^P,q_2^P)$. The limit concentrates on one topology, whereas integration over five branch lengths gives a posterior of $(31,11,11)/53$ under the specified priors.",
        "draft": true
       }
      ],
@@ -1372,7 +1373,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The counterexample refutes a general identity between metaGA tree frequencies and posterior probabilities. It treats two individuals per population, nearest-neighbor interchange without length changes, and specified initialization. The probability-consensus version takes the long-run generation limit at fixed population count before sending that count to infinity. The total variation error tends to $22/53$. Calibration for other settings and behavior of the released software remain separate empirical questions.",
+        "evidence": ["https://doi.org/10.1073/pnas.162224399", "https://github.com/vltanh/phylogenetics-open-questions/blob/c6b5a49d8e1bc5f3bf6d9febc05e8fcb9d78c365/answers/packages/lemmon2002.2-consensus-posterior/docs/paper.tex", "https://previouslife.lanevol.org/LANE/publications_files/Lemmon_Milinkovith_PNAS_2002_SuppMat.pdf", "https://doi.org/10.1186/1471-2105-11-379"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -13540,33 +13554,76 @@
    "tag": "direction",
    "state": "solved",
    "at": "Section 'The Future of Bayesian Phylogenetic Inference', p. 2314",
-   "answer": "Verified literature answer: Karcher, Zhang and Matsen (2024) implement Bayesian supertree inference from overlapping local topology posteriors. Their positive-weight forward-KL objective is explicit. Our complete exact common-core optimizer and attaining sampler are a separate Claimed extension; arbitrary-cover exact optimization and pooled-data posterior recovery are additional tasks.",
+   "answer": "Karcher, Zhang and Matsen fit a supertree topology distribution to overlapping local posteriors using forward KL divergence. An earlier Bayesian supertree method combines weighted bipartition summaries. A draft gives the exact unrestricted forward-KL solution and a sampler when the taxon sets share a common core and their remaining taxa are disjoint. Recovering the posterior from a single pooled-data analysis is a separate question.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The method constructs a distribution on rooted binary supertrees from smaller overlapping topology analyses. The optimization works within a subsplit Bayesian network with compatible support and is illustrated with simulated and empirical data.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Variational Supertrees for Bayesian Phylogenetics",
        "url": "https://doi.org/10.1007/s11538-024-01338-5",
        "authors": "Karcher, Zhang, Matsen",
-       "year": "2024"
+       "year": "2024",
+       "shows": "Karcher, Zhang and Matsen use a subsplit Bayesian network to fit a distribution on the union of the taxon sets. They minimize the sum of forward KL divergences from each input topology distribution to the corresponding restriction of the supertree distribution. The objective admits positive input weights, and the paper demonstrates the unweighted method."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The method constructs a distribution on rooted binary supertrees from smaller overlapping topology analyses. The optimization works within a subsplit Bayesian network with compatible support and is illustrated with simulated and empirical data.",
+        "evidence": ["https://doi.org/10.1126/science.1065889", "https://doi.org/10.1007/s11538-024-01338-5", "https://link.springer.com/article/10.1007/s11538-024-01338-5"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This implements the proposed combination at the level of bipartition summaries. The data entering the combination are weighted splits, so full restricted topology distributions and their dependencies are outside its scope.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Supertrees",
+       "url": "https://doi.org/10.1007/978-1-4020-2330-9_10",
+       "authors": "Fredrik Ronquist, John P. Huelsenbeck, Tom Britton",
+       "year": "2004",
+       "shows": "Ronquist, Huelsenbeck and Britton give two approximations that use taxon-bipartition frequencies to assign multiplicative weights to entire trees. They describe how to sample a supertree space built from weighted additive binary factors using MCMC."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This implements the proposed combination at the level of bipartition summaries. The data entering the combination are weighted splits, so full restricted topology distributions and their dependencies are outside its scope.",
+        "evidence": ["https://doi.org/10.1126/science.1065889", "https://doi.org/10.1007/978-1-4020-2330-9_10", "https://link.springer.com/chapter/10.1007/978-1-4020-2330-9_10"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "extension",
-     "scope": "Scope not yet recorded.",
+     "scope": "The draft optimizes the published objective over all rooted binary supertree distributions for this cover class. An optimum uses the weighted average core law, preserves input conditionals wherever they have positive core mass, and permits arbitrary conditional completions elsewhere. The attachment-list construction realizes the optimum on actual trees. General overlapping covers and pooled-data posterior recovery remain open here.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Exact common-core posterior amalgamation",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/huelsenbeck2001.4-exact-posterior-amalgamation",
-       "shows": "Checked finite proofs for the unrestricted forward-KL supertree objective on sunflower taxon covers. Concrete attachment-list gluing yields actual rooted binary trees, and finite conditional-product sampling attains the weighted Jensen-Shannon core divergence. An exact residual identity characterizes all optimal local marginals, including structural-zero core probabilities. This is a scoped phylogenetic characterization note using established KL pooling and Markov-melding principles.",
+       "shows": "For rooted binary topology posteriors on sets with a common taxon core and disjoint private taxa, the draft gives the exact minimum weighted forward KL divergence, equal to the weighted Jensen–Shannon divergence of the core distributions. It characterizes all optimal local marginals, including missing core support, and constructs an attaining supertree sampler by gluing local trees along their common core.",
        "draft": true
       }
      ],
@@ -13600,7 +13657,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The draft optimizes the published objective over all rooted binary supertree distributions for this cover class. An optimum uses the weighted average core law, preserves input conditionals wherever they have positive core mass, and permits arbitrary conditional completions elsewhere. The attachment-list construction realizes the optimum on actual trees. General overlapping covers and pooled-data posterior recovery remain open here.",
+        "evidence": ["https://doi.org/10.1126/science.1065889", "https://github.com/vltanh/phylogenetics-open-questions/blob/c6b5a49d8e1bc5f3bf6d9febc05e8fcb9d78c365/answers/packages/huelsenbeck2001.4-exact-posterior-amalgamation/docs/paper.tex", "https://doi.org/10.1007/s11538-024-01338-5", "https://link.springer.com/article/10.1007/s11538-024-01338-5", "https://doi.org/10.1007/978-1-4020-2330-9_10"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -13794,30 +13864,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Main text, discussion of mixed models after the partitioned Metropolis–Hastings ratio, p. 1573",
-   "answer": "Empirical studies found that partitioned MrBayes analyses can mix far worse than expected, getting stuck at long trees for very long runs, though better moves and priors often fix it. No systematic comparison of the cost of mixed versus homogeneous models on the same data was found.",
+   "answer": "Some partitioned analyses remain in a long-tree region for very long runs and can pass standard stationarity diagnostics there. A separate study shows when this reflects poor mixing and when it reflects the modeled posterior itself. These studies leave the general computational cost comparison with homogeneous analyses open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The study isolates mechanisms that can inflate the time needed for accurate sampling and demonstrates changes to the sampler for the mixing case. It leaves the general relative cost of partitioned and homogeneous models unresolved.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "When Trees Grow Too Long: Investigating the Causes of Highly Inaccurate Bayesian Branch-Length Estimates",
+       "url": "https://doi.org/10.1093/sysbio/syp081",
+       "authors": "Jeremy M. Brown, Shannon M. Hedtke, Alan R. Lemmon, Emily Moriarty Lemmon",
+       "year": "2010",
+       "shows": "Brown and colleagues distinguish long-tree estimates due to inefficient MCMC mixing from estimates due to genuine posterior concentration on long trees under the chosen model and prior. In the first case, globally rescaling branch lengths or dispersing starting lengths improved posterior exploration in their examples."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The study isolates mechanisms that can inflate the time needed for accurate sampling and demonstrates changes to the sampler for the mixing case. It leaves the general relative cost of partitioned and homogeneous models unresolved.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btg180", "https://doi.org/10.1093/sysbio/syp081", "https://www.bio.fsu.edu/chorusfrog/Brown%20et%20al%202010.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The results supply examples of costly mixing in partitioned analyses, including runs with the same settings that reach sharply different tree lengths. They do not establish the usual total cost relative to a homogeneous analysis on the same data.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Cryptic Failure of Partitioned Bayesian Phylogenetic Analyses: Lost in the Land of Long Trees",
        "url": "https://doi.org/10.1093/sysbio/syp080",
        "authors": "David C. Marshall",
        "year": "2010",
-       "shows": "Shows that partitioned (mixed-model) MrBayes analyses of routine data sets can become trapped in regions of unrealistically long trees and distorted rate multipliers, failing to reach stationarity in hundreds of millions of generations while passing standard convergence diagnostics."
-      },
-      {
-       "title": "When Trees Grow Too Long: Investigating the Causes of Highly Inaccurate Bayesian Branch-Length Estimates",
-       "url": "https://doi.org/10.1093/sysbio/syp081",
-       "authors": "Jeremy M. Brown, Shannon M. Hedtke, Alan R. Lemmon, Emily Moriarty Lemmon",
-       "year": "2010",
-       "shows": "Traces such long-tree estimates to poor MCMC mixing or posterior mass at long tree lengths, and shows that a tree-scaling move and overdispersed starts restore correct sampling."
+       "shows": "Marshall finds that partitioned MrBayes analyses can remain for hundreds of millions of generations in a region with unusually long trees and distorted relative partition rates. Replicates can agree in that region and pass conventional stationarity diagnostics."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The results supply examples of costly mixing in partitioned analyses, including runs with the same settings that reach sharply different tree lengths. They do not establish the usual total cost relative to a homogeneous analysis on the same data.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btg180", "https://doi.org/10.1093/sysbio/syp080", "https://academic.oup.com/sysbio/article-pdf/59/1/108/24206918/syp080.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -14981,18 +15086,18 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Discussion, p. 538",
-   "answer": "A Lean-checked draft gives a posterior on six binary six-taxon trees with a uniquely unresolved Bayes estimator for $7/26<q<1/3$, and a complete phase diagram over all 236 six-taxon topologies. The minimum number of taxa and molecular-posterior realizability are not claimed.",
+   "answer": "A six-taxon posterior supported on six fully resolved trees has a unique unresolved Bayes estimator for $7/26<q<1/3$ under squared path difference. The draft gives all ties and optima across the complete weight range.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The posterior assigns mass only to fully resolved trees. The unique minimizing topology has a degree-four internal vertex, so restricting the decision to fully resolved trees excludes every Bayes estimator for the stated interval. This answers the question about arbitrary topology distributions. Realizability under a sequence model and the smallest possible counterexample remain open here.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "A binary-tree posterior with a uniquely unresolved squared path-distance Bayes estimator",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/huggins2011.1-nonbinary-bayes-estimator",
-       "shows": "A six-tree posterior on binary six-taxon phylogenies has a unique unresolved global Bayes action under squared path difference for every parameter $7/26 < q < 1/3$. The formalization gives the complete Bayes-action phase diagram for $0 \\le q \\le 1$ and a strict risk gap of $1/7$ at $q = 2/7$. This negatively answers the distributional question in Huggins et al. (2011).",
+       "shows": "A distribution supported on six binary unrooted trees on six taxa has a uniquely unresolved Bayes estimator under squared path difference for all $7/26<q<1/3$. Exhaustion over all 236 topologies gives the minimizers and boundary ties for the full weight range. At $q=2/7$, the gap to every other topology is at least $1/7$ when each unordered taxon pair contributes once.",
        "draft": true
       }
      ],
@@ -15036,7 +15141,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The posterior assigns mass only to fully resolved trees. The unique minimizing topology has a degree-four internal vertex, so restricting the decision to fully resolved trees excludes every Bayes estimator for the stated interval. This answers the question about arbitrary topology distributions. Realizability under a sequence model and the smallest possible counterexample remain open here.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syr021", "https://github.com/vltanh/phylogenetics-open-questions/blob/c6b5a49d8e1bc5f3bf6d9febc05e8fcb9d78c365/answers/packages/huggins2011.1-nonbinary-bayes-estimator/docs/paper.tex", "https://doi.org/10.1093/sysbio/42.2.126"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -15059,20 +15177,20 @@
    "text": "Define split-based distances that are more local, such as the truncated Robinson–Foulds distance min(dRF(T, T0), K), whose Bayes estimator would be a smoothed ML tree compromising between ML and consensus trees.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, p. 538",
-   "answer": "A draft on GitHub characterizes all Bayes optimizers of capped Robinson–Foulds loss for a finite weighted topology posterior, including unresolved decisions and ties. It gives exact mode and ordinary-RF regimes and a localized smoothing formula between them. Binary-only optimization and statistical performance remain open.",
+   "answer": "The proposed capped RF loss gives an exact local posterior summary. Its Bayes optima range from posterior modes at small caps to ordinary RF medians at large caps, with weighted consensus of a selected subset and explicit ties at intermediate caps. The draft covers unrestricted topology decisions, including unresolved trees.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "relation": "resolution",
+     "scope": "For the source's half-symmetric-difference distance, the criterion maximizes the posterior average of the triangular weight $\\max(0,K-d_{\\rm RF}(T,T_i))$. For $0<Kleq 1/2$ the optimal actions are posterior modes, while a cap at least the diameter recovers ordinary RF medians. The exact intermediate characterization permits unresolved decisions. Empirical performance and optimization with only binary decisions remain separate questions.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Exact local RF Bayes estimators",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/huggins2011.4-local-rf-bayes",
-       "shows": "Exact retained-clique and weighted-majority characterization of all capped-RF Bayes estimators for finite weighted posterior samples, allowing unresolved trees and arbitrary taxon counts. Every optimizer uses observed splits and lies in a strict cap ball of a positive-weight sample tree. The cap path has monotone retained mass. Includes the exact uniform-quartet transition.",
+       "shows": "The draft characterizes all Bayes estimators of capped Robinson–Foulds loss for a finite weighted topology posterior. An optimal tree is a weighted-majority consensus, with compatible half-weight ties, of a subset selected by the capped-risk objective. Every optimum uses observed splits and lies strictly within the cap of a positive-weight input tree. Two exact algorithms and a cap-path formula implement the characterization.",
        "draft": true
       }
      ],
@@ -15116,7 +15234,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For the source's half-symmetric-difference distance, the criterion maximizes the posterior average of the triangular weight $\\max(0,K-d_{\\rm RF}(T,T_i))$. For $0<Kleq 1/2$ the optimal actions are posterior modes, while a cap at least the diameter recovers ordinary RF medians. The exact intermediate characterization permits unresolved decisions. Empirical performance and optimization with only binary decisions remain separate questions.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syr021", "https://github.com/vltanh/phylogenetics-open-questions/blob/c6b5a49d8e1bc5f3bf6d9febc05e8fcb9d78c365/answers/packages/huggins2011.4-local-rf-bayes/docs/paper.tex", "https://doi.org/10.1080/10635150802422308"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -16470,18 +16601,18 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Discussion, subsection \"Efficiency of cross-model and cross-tree algorithms\", p. 10",
-   "answer": "Posterior proposals attain the minimum variance for reversible MH at fixed stationary averaged model proposal rates with a connected capacity graph.",
+   "answer": "At fixed stationary average model-proposal rates and with a connected capacity graph, an independent draw from the proposed model's parameter posterior minimizes stationary asymptotic variance per transition for every model-indicator statistic among reversible Metropolis–Hastings kernels.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The comparison holds even for reversible competitors with parameter-dependent model proposals and arbitrary within-model parameter spaces. It fixes the stationary average proposal rate between each pair of models and measures efficiency by stationary variance per transition. The result is an oracle bound because the conditional posteriors need to be available for sampling.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Posterior proposals are optimal for model probabilities",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jiao2026.2-posterior-proposal-optimality",
-       "shows": "Claimed answer to jiao2026.2 for reversible MH kernels at fixed stationary average model-proposal probabilities. The deterministic proof compares variational scores on an arbitrary real vector space and its model subspace, derives finite MH flow capacities directly, and gives an exact two-term variance-loss identity and equality characterization. The deterministic Lean proofs are kernel-checked.",
+       "shows": "Across finitely many models whose averaged proposal rates give a connected capacity graph, independently drawing proposed parameters from the destination model's conditional posterior attains the minimum asymptotic variance for every model-index statistic among reversible Metropolis–Hastings kernels at those rates. When square-integrable Poisson solutions exist, an exact loss identity splits the variance gap into unused accepted flow and parameter memory.",
        "draft": true
       }
      ],
@@ -16515,7 +16646,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The comparison holds even for reversible competitors with parameter-dependent model proposals and arbitrary within-model parameter spaces. It fixes the stationary average proposal rate between each pair of models and measures efficiency by stationary variance per transition. The result is an oracle bound because the conditional posteriors need to be available for sampling.",
+        "evidence": ["https://arxiv.org/abs/2607.07188", "https://github.com/vltanh/phylogenetics-open-questions/blob/c6b5a49d8e1bc5f3bf6d9febc05e8fcb9d78c365/answers/packages/jiao2026.2-posterior-proposal-optimality/docs/paper.tex", "https://proceedings.mlr.press/v206/davies23a.html"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
