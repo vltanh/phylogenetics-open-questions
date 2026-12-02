@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Coordinate-specific substitution matrices in Zhu's block-prior aligner"
+  description: >-
+    A finite Bayesian extension of the Zhu block prior with coordinate-specific
+    local substitution regimes. Markov labels use augmented states and independent
+    labels collapse exactly to local odds.
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["vltanh"]
+
+classification:
+  arxiv: ["q-bio.QM", "stat.CO"]
+  msc2020: ["92D20", "62F15", "68W40"]
+
+sources:
+  - title: "Coordinate-specific substitution matrices in Zhu's block-prior aligner"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf in the answer package"
+    relationship: other
+    note: "Sections 2–4 define the normalized model, inference, and collapse."
+  - title: "Bayesian adaptive sequence alignment algorithms"
+    authors: ["Jun Zhu", "Jun S. Liu", "Charles E. Lawrence"]
+    id: "doi:10.1093/bioinformatics/14.1.25"
+    type: article
+    location: "Bioinformatics 14(1), §§2, 3.1–3.2, 4.2.2 and 5"
+    relationship: background
+    note: "Original block prior, shared matrix label, recurrence and per-pair matrix proposal."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Nine proof targets for the emission likelihood, canonical alignment prior,
+    Markov path sums, match marginals, independent collapse, and equal-input
+    identity probability. Their proofs are unfinished and uncompiled.
+  sorry_count: 9
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex read the primary sources, derived the model and recurrences, wrote the rational checks and drafted the Lean source."
+      prompting_notes: "vltanh directed catalogue research and deferred Lean compilation."
+
+fidelity:
+  divergences: >-
+    Likelihood tables and paths use exact rational weights. The recurrence is
+    written extensionally and does not implement memoization. The manuscript
+    and Python count operations for tabulation. Global-index mixing occurs outside
+    the conditional grid sums and is described by linear combinations in the manuscript.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "A separate Codex agent reviewed the canonical path, forward/backward proof and collapse. Lean declarations were compared at source level."
+
+alignment:
+  namespace: "LocalPairMatricesChallenge"
+  statements:
+    - source: "Section 2, conditional emission law sums to one"
+      lean: "LocalPairMatricesChallenge.likelihood_normalized"
+      module: "LocalPairMatrices.Solution"
+      status: stated
+    - source: "Section 2, original background-times-odds representation"
+      lean: "LocalPairMatricesChallenge.likelihood_eq_background_mul_odds"
+      module: "LocalPairMatrices.Solution"
+      status: stated
+    - source: "Section 3, canonical path bijection and its block count"
+      lean: "LocalPairMatricesChallenge.canonical_path_bijection"
+      module: "LocalPairMatrices.Solution"
+      status: stated
+    - source: "Section 3, original uniform matching prior conditional on block count"
+      lean: "LocalPairMatricesChallenge.block_prior_is_normalized"
+      module: "LocalPairMatrices.Solution"
+      status: stated
+    - source: "Theorem 1, exact numerators for terminal sums"
+      lean: "LocalPairMatricesChallenge.forward_backward_total"
+      module: "LocalPairMatrices.Solution"
+      status: stated
+    - source: "Theorem 1, exact match and label numerator"
+      lean: "LocalPairMatricesChallenge.through_match_exact"
+      module: "LocalPairMatrices.Solution"
+      status: stated
+    - source: "Theorem 2, integrated total for independent local labels"
+      lean: "LocalPairMatricesChallenge.independent_total_collapse"
+      module: "LocalPairMatrices.Solution"
+      status: stated
+    - source: "Theorem 2, independent label reconstruction as an equality of products"
+      lean: "LocalPairMatricesChallenge.local_label_collapse"
+      module: "LocalPairMatrices.Solution"
+      status: stated
+    - source: "Section 2, identity probability in the equal-input example"
+      lean: "LocalPairMatricesChallenge.equal_input_identity"
+      module: "LocalPairMatrices.Solution"
+      status: stated
+
+acknowledgements: "Zhu, Liu and Lawrence posed the problem and gave the block recurrence. vltanh directed the project. Codex gave the draft results and sources."
