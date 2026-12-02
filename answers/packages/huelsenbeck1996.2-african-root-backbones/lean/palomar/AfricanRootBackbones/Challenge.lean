@@ -4,7 +4,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace AfricanRootBackbonesChallenge
+namespace AfricanRootBackbones
 
 /-- An ordered presentation of a binary topology. The predicates below permit either orientation. -/
 inductive Tree (α : Type) where
@@ -102,6 +102,12 @@ def isLeafPath {α : Type} : Tree α → α → List Bool → Prop
   | .fork left _, a, false :: path => isLeafPath left a path
   | .fork _ right, a, true :: path => isLeafPath right a path
   | _, _, _ => False
+
+end AfricanRootBackbones
+
+namespace AfricanRootBackbonesChallenge
+
+open AfricanRootBackbones
 
 theorem penny_pattern_iff_depth {α : Type} [DecidableEq α]
     (X B : Finset α) (t : Tree α) (hValid : t.validOn X)
