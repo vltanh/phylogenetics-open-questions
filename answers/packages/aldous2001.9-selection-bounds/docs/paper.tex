@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\title{A sharp conditional bound on sister-clade speciation-rate contrasts}
+\author{Research draft for \texttt{aldous2001.9}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Two independent surviving sister clades grow from single founders of the same age. Within each clade the speciation rate is constant, and the clades have a common constant extinction rate. Conditional on their total richness, the unordered root imbalance identifies the ratio of two geometric continuation probabilities. That ratio is the sharp lower endpoint for the biological speciation-rate ratio. A one-dimensional finite-sample calculation supplies a lower confidence bound for the maximum rate ratio across prespecified independent pairs, with ages, baseline rates and extinction rates as nuisance parameters. Separate locally critical rates can reproduce the entire conditional unranked tree-shape law, and time-varying shared extinction can destroy the rate-ratio bound. These results give a quantitative answer within an explicit selection model and delimit what imbalance alone can identify.
+\end{abstract}
+
+\section{Question and observation model}
+Aldous asks in \S6, pp.~31--32 of \cite{aldous}, for models that quantify the selection needed to produce observed phylogenetic imbalance. Section 5.2 distinguishes a chance-dominated model in which speciation and extinction may vary between types but balance within each type from models involving differential success. Here a prespecified crown event starts two singleton sister clades of the same fixed age $T>0$. Every lineage within a daughter clade retains its founder's type, and the lineage processes are independent. The lineage speciation rates are $\lambda_1,\lambda_2>0$ and the extinction rate $\mu\ge0$ is common. If rate variation is caused by the inherited type, its magnitude in this model is
+\[
+\rho=\max(\lambda_1,\lambda_2)/\min(\lambda_1,\lambda_2).
+\]
+Since extinction is shared, the direction of the speciation contrast agrees with the direction of the net diversification contrast. The age can differ between comparisons. We observe all extant tips and condition on both daughters surviving and their combined size $n\ge2$. The observed imbalance is $D=|N_1-N_2|$, equivalent to the smaller daughter size at that $n$. Independent comparisons must be chosen without inspecting their imbalances. Nested or adaptively chosen nodes need a sampling analysis of their own.
+
+The uniform conditional split under equal rates is the basis of the Slowinski--Guyer sister-clade test \cite{sg}. McConway and Sims \cite{mcs} develop relative likelihood tests for rate heterogeneity, and Paradis \cite{paradis} compares likelihood and richness contrasts across multiple sister pairs. Verboom et al.\ \cite{verboom} examine tree shape under explicit species selection with a quantitative evolving trait and time-stratified diversification landscapes. Here we use a narrower model to derive an exact bound at arbitrary specified rate ratios, from unordered conditional richness alone. The restriction to shared extinction is material.
+
+\section{The conditional split distribution}
+For one founder define
+\[
+A_T(\lambda,\mu)=\int_0^T e^{(\lambda-\mu)s}\,ds,\qquad
+q_T(\lambda,\mu)=\frac{\lambda A_T(\lambda,\mu)}{1+\lambda A_T(\lambda,\mu)}.
+\]
+Conditional on survival the descendant count has mass $(1-q_T)q_T^{j-1}$ at $j\ge1$. This is the standard linear birth--death transition law \cite[eqs.~(1)--(8)]{nee}. In particular $A_T(\mu,\mu)=T$, so all critical cases follow without a singular formula. Put $q_i=q_T(\lambda_i,\mu)$ and $x=\max(q_1,q_2)/\min(q_1,q_2)$. For $x\ge1$ define the reference random imbalance $D_{n,x}=|2I-n|$, where
+\[
+\Prb(I=i)=\frac{x^{i-1}}{Z_n(x)},\qquad
+Z_n(x)=\sum_{j=1}^{n-1}x^{j-1} \quad (1\le i\le n-1).
+\]
+
+\begin{theorem}[Folded split law and order]\label{thm:folded}
+For the stated crown observation, $D$ has the law of $D_{n,x}$. The family $D_{n,x}$ is stochastically nondecreasing in $x\ge1$. When $n\ge4$ its probability of maximal imbalance is strictly increasing and identifies $x$ from the conditional law. When $n=2$ or $3$, $D$ is deterministic.
+\end{theorem}
+\begin{proof}
+Independence conditional on respective survival gives unnormalized weight $q_1^{i-1}q_2^{n-i-1}$ for $I=i$ at total $n$. Relabeling the sides changes $I$ to $n-I$ and preserves $D$, so order them by $q_1\ge q_2$ for this calculation. Canceling $q_2^{n-2}$ gives the reference rule.
+
+Let $\theta=\log x\ge0$ and let $d$ range over the possible imbalances. The weight on $d$ is proportional to $m_d\cosh(\theta d/2)$ where $m_0=1$ and $m_d=2$ for $d>0$. Indeed the two ordered exponents are centered on $(n-2)/2$, and the single center is counted only once. For $0\le\theta_1<\theta_2$, the derivative of the log weight ratio with respect to $d$ is
+\[
+\frac12\left[\theta_2\tanh(\theta_2d/2)-\theta_1\tanh(\theta_1d/2)\right]>0
+\quad(d>0).
+\]
+This ratio remains increasing after normalization. For any nondecreasing function $g$ on the support, the expectation increment equals the covariance of $g$ with that normalized ratio under the first law. The covariance is nonnegative by the identity $2\operatorname{Cov}(g(X),h(X))=\mathbb E[(g(X)-g(X'))(h(X)-h(X'))]$ for independent copies. Strictness for the maximal tail when the support has more than one value follows from the strict ratio order and positive masses. For $n=2,3$ the support is a singleton.
+\end{proof}
+
+\section{Identified rate bounds}
+\begin{theorem}[Sharp rate-ratio endpoint]\label{thm:rate}
+For every fixed $T>0$ and $\mu\ge0$, $q_T(\lambda,\mu)$ is strictly increasing from $0$ to $1$ as $\lambda$ runs from $0$ to infinity. If $\lambda_1>\lambda_2$, then
+\[
+1<x=\frac{q_T(\lambda_1,\mu)}{q_T(\lambda_2,\mu)}
+<\frac{\lambda_1}{\lambda_2}.
+\]
+For a given $x>1$, the compatible speciation-rate ratios fill $(x,\infty)$. Their infimum is sharp even at fixed $T$ and $\mu$. The infimum of the compatible absolute rate differences is zero. When $x=1$, the two rates agree.
+\end{theorem}
+\begin{proof}
+Write $A=A_T(\lambda,\mu)>0$ and $A'=\partial_\lambda A$. The square $A^2$ is the integral of $e^{(\lambda-\mu)(s+u)}$ on $[0,T]^2$. Its restriction to $s+u\le T$ equals $\int_0^T v e^{(\lambda-\mu)v}\,dv=A'$. The integrand is strictly positive on the remaining triangle, so $A'<A^2$. Differentiation now gives
+\[
+\frac{\partial}{\partial\lambda}\left(\frac{q_T(\lambda,\mu)}{\lambda}\right)
+=\frac{\partial}{\partial\lambda}\left(\frac{A}{1+\lambda A}\right)
+=\frac{A'-A^2}{(1+\lambda A)^2}<0.
+\]
+Also $\lambda A$ is strictly increasing, tends to zero as $\lambda\downarrow0$, and tends to infinity as $\lambda\to\infty$. This proves monotonicity, the range and the strict ratio inequality.
+
+For each $u\in(0,1/x)$, choose $\lambda_2=q_T^{-1}(u)$ and $\lambda_1=q_T^{-1}(xu)$. As $u\downarrow0$, both rates tend to zero and $q_T(\lambda,\mu)/\lambda$ tends to $A_T(0,\mu)>0$, so $\lambda_1/\lambda_2\to x$ and $\lambda_1-\lambda_2\to0$. As $u\uparrow1/x$, $\lambda_1\to\infty$ while $\lambda_2\to q_T^{-1}(1/x)\in(0,\infty)$. Continuity and the intermediate value theorem give all intermediate ratios. The equal-$x$ claim follows from injectivity.
+\end{proof}
+
+The ratio result also holds for a deterministic shared rate clock. If each speciation rate is $\lambda_i w(t)$ and the extinction rate is $\mu w(t)$ for the same nonnegative integrable $w$, with positive clock length, changing time replaces $T$ by $\int w(t)\,dt$. The paper uses constant rates below for clarity.
+
+\section{Exact finite-sample inversion}
+Let the $k\ge1$ comparisons be independent, with conditional totals $n_j\ge2$ and observed unordered imbalances $d_j$. Set $S=\sum_j D_j$ and $s=\sum_jd_j$. For $r\ge1$ define
+\[
+p_r(s)=\Prb\!\left(\sum_{j=1}^k D_{n_j,r}\ge s\right)
+\]
+using independent reference draws. All probabilities in this section are conditional on the observed totals and on survival of the two founders in each pair.
+
+\begin{theorem}[Exact supremum and lower confidence bound]\label{thm:inversion}
+Under the null that every $\rho_j\le r$, the supremum of $\Prb(S\ge s)$ is $p_r(s)$, allowing arbitrary positive baseline speciation rates and common within-pair extinction rates. This holds even with each $T_j>0$ and $\mu_j\ge0$ fixed. For $0<\alpha<1$, the statistic
+\[
+L(s)=\sup\big(\{1\}\cup\{r\ge1:p_r(s)\le\alpha\}\big)
+\]
+obeys $\Prb(L(S)>\max_j\rho_j)\le\alpha$. For every observed $s$ the supremum defining $L(s)$ is finite.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:rate} yields $x_j\le\rho_j\le r$. By Theorem~\ref{thm:folded} a uniform quantile coupling of each folded distribution with its reference makes its draw no larger than the reference draw. Independent uniforms give the sum comparison and the upper bound. For each pair take $\lambda_{j,2}=a$ and $\lambda_{j,1}=ra$ and let $a\downarrow0$. The reference law is the limit since $x_j\to r$. At $r=1$ it is attained. This proves the supremum with separate extinction and age nuisance parameters, and profiles only the specified statistic $S$.
+
+The function $r\mapsto p_r(s)$ is continuous and nondecreasing. When $r\to\infty$ the reference law of each component concentrates on its maximum, so $p_r(s)\to1$ for every $s$ on the observed support, proving finiteness. Write $r_*=\max_j\rho_j$. If $L(S)>r_*$, then $p_{r_*}(S)\le\alpha$. Since the support is finite, that rejection event has the form $S\ge s_0$ for the smallest support value satisfying $p_{r_*}(s_0)\le\alpha$, or is empty. Its probability under the actual model is at most $p_{r_*}(s_0)\le\alpha$ by the supremum result.
+\end{proof}
+
+At rational $r$ the reference generating function is a rational polynomial,
+\[
+G_{n,r}(z)=\frac{\sum_{i=1}^{n-1} r^{i-1}z^{|2i-n|}}{Z_n(r)}.
+\]
+Multiply these polynomials and sum coefficients at exponents at least $s$. The degrees sum to at most $\sum_j(n_j-2)$, so direct convolution uses at most quadratically many rational operations in the total number of tips. Inverting the monotone tail by rational queries certifies lower endpoints to any specified tolerance. At $r=1$ this uses the uniform ordered allocation. For two illustrative independent pairs each with 60 tips, observed daughter sizes $1,59$ and $2,58$ give $s=114$ and $p_1(114)=12/3481$. Exact rational evaluation gives $p_{1.15}(114)<0.05<p_{1.16}(114)$, so the $95\%$ lower endpoint lies between $1.15$ and $1.16$. The given data are illustrative and do not estimate a real clade's rates.
+
+\section{What the same imbalance can mean}
+\begin{theorem}[A locally critical model with the same shape law]\label{thm:neutral}
+At each $T>0$, the conditional ordered daughter counts of the shared-extinction model can also be realized with locally critical daughter processes of different rates. These locally critical processes also reproduce the distribution of the full unranked cladogram conditional on both daughters surviving and their total size. Thus within a class that permits Aldous's type-wise critical processes, conditional tree shapes do not identify a positive net diversification contrast.
+\end{theorem}
+\begin{proof}
+For each continuation probability $q_i\in(0,1)$ in the first model, set $\gamma_i=q_i/[T(1-q_i)]$. At birth and extinction rates both equal to $\gamma_i$, $q_T=\gamma_i T/(1+\gamma_i T)=q_i$. This gives equality of the independent positive-geometric counts conditional on both surviving and preserves equality after conditioning on any total.
+
+Within either daughter, the reconstructed process of lineages ancestral to extant tips is a time-inhomogeneous pure-birth process with the same speciation intensity at each contemporaneous lineage \cite[eqs.~(9)--(11)]{nee}. At each reconstructed split, the choice of the lineage is uniform conditional on event time and current number. The total intensity depends only on time and the current number, so conditioning on the daughter size gives the usual Yule shape distribution independently of the rates. The two conditional daughter shape kernels are independent. Grafting them at the designated crown therefore preserves equality of the entire conditional unranked topology law. This argument does not compare survival probabilities or distributions of divergence times.
+\end{proof}
+
+The next class keeps extinction shared between the two daughters but lets it vary over time. This separates the constant-rate effect from the assumption about how rates may change through time.
+
+\begin{theorem}[Shared time-varying extinction can amplify the contrast]\label{thm:pulse}
+For every $\rho>1$, two same-age daughters which first grow by pure birth at rates $a$ and $\rho a$ and then undergo an identical extinction-only period can achieve arbitrarily large $x$ while their first-period speciation-rate ratio stays $\rho$. For any prescribed $x>1$, a model with this $x$ and first-period ratio strictly between $1$ and $x$ exists with that ratio arbitrarily close to $1$.
+\end{theorem}
+\begin{proof}
+Normalize the first period to time one. The number after pure birth is positive geometric with mean $e^a$ for the lower-rate daughter. In the second period each lineage independently survives with probability $p\in(0,1]$. Substituting $1-p+pz$ into the positive-geometric pgf shows that, conditional on survival, the new continuation probability is
+\[
+q(a,p)=\frac{p(e^a-1)}{1+p(e^a-1)}.
+\]
+The two daughters are independent throughout. Set $p=e^{-\rho a}$ so $q(\rho a,p)\to1/2$ and $q(a,p)\to0$ as $a\to\infty$, and $q(\rho a,p)/q(a,p)\to\rho$ as $a\downarrow0$. The ratio is continuous for positive $a$. Taking any $1<\rho<x$ and applying the intermediate value theorem gives a finite $a$ with the target contrast. An extinction-only period of length one and common rate $-\log p$ realizes the thinning.
+\end{proof}
+
+The bound in Theorems~\ref{thm:rate} and \ref{thm:inversion} describes a relative speciation contrast under a prespecified model. A causal species-selection interpretation additionally needs evidence that the inherited trait determines those rates. Theorems~\ref{thm:neutral} and \ref{thm:pulse} delimit the claim for shape-only data. They allow rate contrasts originating from variation in balanced turnover or amplification by shared time-varying extinction, respectively.
+
+\begin{thebibliography}{9}
+\bibitem{aldous} D. J. Aldous. Stochastic models and descriptive statistics for phylogenetic trees, from Yule to today. \emph{Statistical Science} 16(1), 23--34 (2001). \href{https://www.stat.berkeley.edu/~aldous/Papers/me93.pdf}{Author copy}.
+\bibitem{nee} S. Nee, R. M. May and P. H. Harvey. The reconstructed evolutionary process. \emph{Philosophical Transactions of the Royal Society B} 344, 305--311 (1994). \href{https://www.zoology.ubc.ca/let/pdfs/Nee_et_al_1994.pdf}{Full text}.
+\bibitem{sg} J. B. Slowinski and C. Guyer. Testing null models in questions of evolutionary success. \emph{Systematic Biology} 38(2), 189--190 (1989). \href{https://doi.org/10.1093/sysbio/38.2.189}{DOI}.
+\bibitem{mcs} K. J. McConway and H. J. Sims. A likelihood-based method for testing for nonstochastic variation of diversification rates in phylogenies. \emph{Evolution} 58(1), 12--23 (2004). \href{https://doi.org/10.1111/j.0014-3820.2004.tb01569.x}{DOI}.
+\bibitem{paradis} E. Paradis. Shift in diversification in sister-clade comparisons: a more powerful test. \emph{Evolution} 66(1), 288--295 (2012). \href{https://pubmed.ncbi.nlm.nih.gov/22220883/}{Publication record}.
+\bibitem{verboom} G. A. Verboom, F. C. Boucher, D. D. Ackerly, L. M. Wootton and W. A. Freyman. Species selection regime and phylogenetic tree shape. \emph{Systematic Biology} 69(4), 774--794 (2020). \href{https://doi.org/10.1093/sysbio/syz076}{DOI}.
+\end{thebibliography}
+\noindent\textbf{Attribution.} David J. Aldous posed the question. The sources above supply the birth--death law and related comparative methods. OpenAI Codex developed this draft and the checks under The-Anh Vu-Le's direction. The companion Lean declarations have unfinished proofs.
+\end{document}
