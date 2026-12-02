@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\dist}[1]{\lVert #1\rVert_2}
+\title{Adaptive mutation sizes and the late-stage likelihood slowdown}
+\author{The-Anh Vu-Le \and OpenAI Codex}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Brauer et al.\ proposed varying the size of branch-length mutations using
+likelihood gains. We quantify the slowdown of a fixed mutation law: when
+\(b\) coordinates are independently perturbed with bounded densities the
+expected number of trials to reach a log-likelihood gap \(\epsilon\) is
+at least of order \(\epsilon^{-b/2}\) near a nondegenerate optimum.
+A parallel batch of paired coordinate mutations gives a score-only radius
+rule, with a stopping certificate and logarithmic local complexity.
+The hypotheses occur in finite alignments with a correctly specified
+fixed-tree two-state model, including examples with all branch lengths
+free.
+\end{abstract}
+
+\section{Question and prior work}
+
+Brauer, Holder, Dries, Zwickl, Lewis and Hillis
+\cite[p.~1724, Dynamic Mutation Effects]{brauer} explain the observed
+late-stage slowdown by the small proportion of beneficial moves under
+a constant mutation spectrum. They propose scaling the branch-length
+effect using changes in observed likelihood. Their other proposal,
+local branch refitting after a topology change, is treated separately
+in catalogue question \texttt{brauer2002.1}. Zwickl
+\cite[Sections~2.4--2.5 and Fig.~2-5]{zwickl} describes GARLI's
+fixed-shape gamma length multipliers, adaptive operator frequencies,
+and tightening of the tolerance used in local branch optimization.
+In the GARLI~2.1 code, the gamma shape for pure branch-length mutation
+continues to come from configuration. Changes to the operator mixture
+and local optimization precision can occur with this shape held fixed
+\cite[tree.cpp and adaptation.h]{code}.
+
+Success-based Gaussian mutation-scale adaptation has a separate
+convergence theory. Akimoto et al.\ \cite[Algorithm~2.1 and
+Theorem~4.11]{akimoto} cover broad classes of objective functions
+with a randomized evolution strategy. Kone\v{c}n\'y and Richt\'arik
+\cite[Algorithm~1 and Theorem~13]{sds} prove complexity results for
+sufficient-decrease direct search with a fixed halving rule. We use
+the latter idea to obtain explicit branch-mutation radius and stopping
+bounds for a gain-dependent reduction, and compare it with fixed-shape
+multiplicative mutation on the same likelihood landscape.
+
+\section{Fixed-spectrum slowdown}
+
+Consider a fixed topology, model parameters other than branch lengths
+held fixed, and coordinates \(x_e=\log \ell_e\) for its positive branch
+lengths. Write \(f(x)\) for the log-likelihood and \(x^*\) for the
+interior optimum in a convex basin. For the analysis assume that on this
+basin \(f\) is \(C^2\) with
+\begin{equation}\label{eq:hessian}
+  \mu I\preceq -\nabla^2 f\preceq L I,\qquad 0<\mu\le L.
+\end{equation}
+Write \(\Delta(x)=f(x^*)-f(x)\). The target is restricted to the basin. Discard every proposal outside it.
+
+\begin{theorem}[Fixed mutation law]\label{th:fixed}
+Suppose each new scored candidate uses a fixed-spectrum mutation of at
+least \(b\ge1\) distinct coordinates, with independent additive
+increments in those coordinates of densities bounded by \(B\).
+The parent and coordinate set may depend on the past, and the unmutated
+coordinates may keep any previously chosen values. If the starting
+population misses \(\Delta\le\epsilon\), then for the number \(\tau\)
+of trials until the first hit,
+\[
+p_\epsilon=\min\{1,(2B\sqrt{2\epsilon/\mu})^b\},\qquad
+\Pr(\tau>n)\ge(1-p_\epsilon)^n,\qquad
+\E\tau\ge 1/p_\epsilon .
+\]
+This includes independent multiplicative gamma mutations of branch
+lengths with any fixed positive shape and mean one.
+\end{theorem}
+\begin{proof}
+The lower Hessian bound puts every successful candidate within
+Euclidean distance \(R=\sqrt{2\epsilon/\mu}\) of \(x^*\). On each
+selected coordinate its increment must hit an interval of length
+\(2R\), whatever the parent. The conditional probability to do so
+on \(b\) of those coordinates is at most \((2RB)^b\). Conditioning
+on the past and the selected coordinates gives the same bound in
+each trial, and repeated conditioning gives the survival bound.
+Summing survival probabilities gives the expectation bound. For a
+mean-one gamma multiplier with shape \(a>0\), the density of its
+logarithm is \(a^a\exp(az-ae^z)/\Gamma(a)\).
+Its maximum is \(a^a e^{-a}/\Gamma(a)\) at zero.
+\end{proof}
+
+If all \(d\) coordinates are always perturbed and the parents stay in
+a fixed compact subset of the basin, a continuous increment density
+that is strictly positive everywhere gives the matching upper order
+\(O(\epsilon^{-d/2})\). In fact the Taylor bound from \(x^*\) puts a
+cube of side \(2\sqrt{2\epsilon/(dL)}\) inside the target for all
+sufficiently small \(\epsilon\). Each increment density has a positive
+lower bound over the translates of this cube by the allowed parents.
+The success probability per trial is at least a constant times the
+cube's volume, which gives the upper order by geometric domination.
+This includes mean-one gamma multipliers in log coordinates.
+This regime gives slow approach to the optimum with arbitrarily
+small target gaps.
+
+The lower bound allows adaptive parent choice and arbitrarily many
+trials per generation. It concerns every scored trial generated by
+the specified mutation. An optimizer, a recombination operator or a
+rescaling shared by all branches has a different proposal law and
+is outside this bound. The tagged GARLI code has both gamma branch
+mutations and occasional common tree scaling.
+
+\section{Score-driven paired mutations}
+
+Write \(d\) for the number of free branch lengths. With current radius
+\(s>0\), evaluate \(f(x+s e_j)\) and \(f(x-s e_j)\) for
+\(j=1,\ldots,d\), concurrently if desired. Keep the largest gain
+\(G\) over all trials and the incumbent, including zero. Accept a trial
+with gain \(G\) if \(G\ge Ls^2/2\) and keep the radius. If the batch
+fails this test, hold \(x\) and update
+\begin{equation}\label{eq:update}
+ s'=\max\{s/4,\sqrt{G/(2L)}\}.
+\end{equation}
+Thus a failed batch shrinks the radius by a factor between \(1/4\)
+and \(1/2\), with larger near-threshold gains giving smaller
+reductions. All scores in the batch refer to the same topology and
+parent tree. Take \(x_0\) sufficiently near \(x^*\) and the initial
+radius \(s_0\) small enough that the incumbent and trials stay in
+the basin. For example, if the basin contains a ball of radius \(r\)
+about \(x^*\), take \(\Delta(x_0)<\mu r^2/8\) and \(s_0<r/2\).
+Inductively a valid accepted incumbent then has distance less than
+\(r/2\) by \eqref{eq:hessian}, and all trials stay inside radius \(r\).
+
+\begin{theorem}[Adaptive radius and stopping]\label{th:adaptive}
+At a failed batch,
+\[
+   \Delta(x)\le \frac{dL^2s^2}{2\mu}.
+\]
+At each successful batch after the first failure, the radius satisfies
+\[
+   \frac{\sqrt{2\mu\Delta(x)/d}}{4L}
+   \le s\le
+   \frac{2\sqrt{2L\Delta(x)}}{L}.
+\]
+Its likelihood gap contracts by a factor at most \(1-\mu/(16dL)\).
+For fixed starting values, the number of batches to certify a target
+gap \(\epsilon\) is \(O(1+\log(1/\epsilon))\) as \(\epsilon\)
+decreases. Each batch requires \(2d\) new likelihood evaluations.
+\end{theorem}
+
+\begin{proof}
+Put \(M=\|\nabla f(x)\|_\infty\). Test the signed coordinate with
+largest derivative magnitude. The bound \eqref{eq:hessian} gives
+\begin{equation}\label{eq:poll}
+ sM-Ls^2/2\le G\le sM.
+\end{equation}
+Strong concavity and \(\nabla f(x^*)=0\) imply
+\(\Delta(x)\le\|\nabla f(x)\|_2^2/(2\mu)\le dM^2/(2\mu)\).
+The gradient is \(L\)-Lipschitz on the ball of radius \(r\).
+Thus \(\|\nabla f(x)/L\|_2\le\dist{x-x^*}<r/2\), so the test
+point \(x+\nabla f(x)/L\) is in the ball. The lower Taylor
+bound gives a gain of at least \(\|\nabla f(x)\|_2^2/(2L)\)
+there. This gain is at most \(\Delta(x)\), proving the bound
+\(M\le\sqrt{2L\Delta(x)}\).
+
+At a failure \eqref{eq:poll} gives \(M<Ls\), proving the
+certificate. At a success it gives \(s\le 2M/L\).
+Let \(r_0\) be the radius at the most recent failed batch and let
+\(\Delta_0\) be the gap there. Then \(s\ge r_0/4\) and
+\(\Delta(x)\le\Delta_0\le dL^2 r_0^2/(2\mu)\). These inequalities
+give the lower bound on \(s\) and ensure the gain is at least
+\(Ls^2/2\ge \mu\Delta(x)/(16dL)\).
+
+Before the first failure at most \(2\Delta(x_0)/(Ls_0^2)\)
+successes are possible. After it, at most
+\(O(1+\log(\Delta(x_0)/\epsilon))\) successes are needed
+to reduce the gap below \(\epsilon\).
+The failure count before the radius is at most
+\(\sqrt{2\mu\epsilon/(dL^2)}\) grows logarithmically, since
+every failure at least halves the radius. To see that
+these bounds also count batches until a certificate,
+if a failed batch crosses below
+\(\sqrt{2\mu\epsilon/(dL^2)}\), its new radius is at least
+one quarter that scale. Even if several additional successes
+occur before a certificate, once the gap is below \(\epsilon\)
+each success at an uncertified radius gains at least
+\(\mu\epsilon/(16dL)\). There can be only a bounded number of
+these, independent of \(\epsilon\). A failing batch at the
+small enough radius stops the method using its certificate.
+\end{proof}
+
+A plateau in the best recorded score alone cannot give this
+certificate. With a fixed tested radius \(s\) in one dimension,
+the functions \(-x^2\) and \(-x^2+2ax\), where \(0<a<s/2\),
+have identical incumbent scores forever starting at zero with only
+the trials \(\pm s\). The optima have distances zero and \(a\)
+from that incumbent. The rejected trial scores and a scale reduction
+give additional information.
+
+\section{A finite phylogenetic instance}
+
+On a fixed unrooted binary tree with at least three leaves, let
+the branches have finite positive lengths \(\ell^*_e\) and let
+\(p_{x^*}\) be the leaf pattern distribution for the symmetric
+two-state model with edge fidelity \(e^{-2\ell_e^*}\).
+Use an alignment having these exact pattern proportions when
+all fidelities are rational. Such an alignment is finite by
+standard pruning \cite[Equations~(4)--(5)]{felsenstein}.
+In particular fidelities \(1/2\) on a quartet permit integer
+counts of size \(2\cdot 4^5\). Every pattern has positive
+probability. The normalized log-likelihood has a maximum at
+\(x^*\) by the Kullback--Leibler inequality. Its negative Hessian
+there is
+\[
+ -\nabla^2 f(x^*) =
+   \sum_y \frac{\nabla p_{x^*}(y)\nabla p_{x^*}(y)^\top}{p_{x^*}(y)}.
+\]
+The pair correlations are \(\exp(-2\sum_{e\in[a,b]}\ell_e)\).
+Their Jacobian with respect to \(x=\log\ell\) is the pair-path
+incidence matrix scaled by invertible diagonal matrices on the
+two sides. The incidence matrix has full column rank because
+each edge length is a linear combination of pair distances
+using the three-tip formula for a pendant edge and the
+four-tip formula for an internal edge. The path correlations
+are linear functions of the pattern probabilities. Consequently
+the pattern Jacobian is injective and the information is
+positive definite. Continuity gives \eqref{eq:hessian} on a
+neighborhood. The accompanying script checks the exact quartet
+information in fidelity coordinates and exercises both mutation
+rules on that likelihood. It uses \(L=1\) and checks that the paired
+trials stay in \(|x_e-x_e^*|<1/4\). To see the lower Taylor
+bound with \(L=1\), write \(u=2e^{x_e}<1\) in this box. A complete
+edge log probability is \(\log((1\pm e^{-u})/2)\).
+With the plus sign its second derivative in \(x_e\) is
+\(-u/(e^u+1)+u^2e^u/(e^u+1)^2\ge -1\).
+With the minus sign rewrite it as
+\(\log u+\log\int_0^1 e^{-uv}\,dv-\log2\).
+The log integral has second derivative \(-u\E v+u^2\Var(v)\ge-1\),
+with the expectation under density proportional to \(e^{-uv}\).
+The observed log probability is the log of a sum of exponentials
+of complete log probabilities. Its Hessian is the weighted mean
+of complete Hessians plus the covariance of their gradients, so
+it is bounded below by \(-I\). The benchmark records gap relative to
+the known optimum. Implementing a numerical certificate for an
+unknown optimum also requires a valid positive \(\mu\).
+
+The result concerns branch-length refinement around an interior
+fixed-topology mode. Global topology transitions, flat or boundary
+modes, and speed on empirical GAML populations remain open.
+
+\begin{thebibliography}{7}
+\bibitem{brauer} M.~J. Brauer, M.~T. Holder, L.~A. Dries,
+D.~J. Zwickl, P.~O. Lewis and D.~M. Hillis.
+Genetic algorithms and parallel processing in maximum-likelihood phylogeny inference.
+\emph{Mol. Biol. Evol.} 19(10), 1717--1726, 2002.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a003994}{DOI}.
+\bibitem{zwickl} D.~J. Zwickl. \emph{Genetic algorithm approaches
+for the phylogenetic analysis of large biological sequence datasets
+under the maximum likelihood criterion}. PhD thesis, University
+of Texas at Austin, 2006.
+\href{https://www.phylo.org/tools/zwicklDissertation.pdf}{Thesis}.
+\bibitem{code} GARLI 2.1, commit
+\texttt{14a9df6ff215d3248}\allowbreak\texttt{076737cd00f538bdd8502c4}.
+\href{https://github.com/zwickl/garli/blob/14a9df6ff215d3248076737cd00f538bdd8502c4/garli/tags/2.1-release/src/tree.cpp\#L655-L675}{Branch mutation}
+and
+\href{https://github.com/zwickl/garli/blob/14a9df6ff215d3248076737cd00f538bdd8502c4/garli/tags/2.1-release/src/adaptation.h\#L116-L128}{tolerance schedule}.
+\bibitem{akimoto} Y. Akimoto, A. Auger, T. Glasmachers and D. Morinaga.
+Global linear convergence of evolution strategies on more than smooth
+strongly convex functions. \emph{SIAM J. Optim.} 32(2), 1402--1429,
+2022. \href{https://doi.org/10.1137/20M1373815}{DOI}.
+\bibitem{sds} J. Kone\v{c}n\'y and P. Richt\'arik.
+Simple complexity analysis of simplified direct search.
+\href{https://arxiv.org/abs/1410.0390}{arXiv:1410.0390}, 2014.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA
+sequences: a maximum likelihood approach. \emph{J. Mol. Evol.}
+17, 368--376, 1981. \href{https://doi.org/10.1007/BF01734359}{DOI}.
+\end{thebibliography}
+\noindent Brauer and colleagues posed the question. The-Anh Vu-Le
+directed this research and OpenAI Codex assisted with the arguments,
+checks and draft statements.
+\end{document}
