@@ -1,0 +1,79 @@
+version: v0.4
+project:
+  name: A paired-marker likelihood on a population tree
+  description: Draft finite-state likelihood calculation for paired linked phased
+    biallelic markers under the multispecies coalescent with recombination.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, math.PR]
+  msc2020: [92D15, 60J27]
+sources:
+  - title: A paired-marker likelihood on a population tree
+    authors: [The-Anh Vu-Le]
+    type: original-proof
+    relationship: other
+    location: docs/paper.tex
+    note: The paper gives the likelihood proof and the accompanying draft is uncompiled.
+    author_endorsement: n/a
+  - title: Inferring species trees directly from biallelic genetic markers
+    authors: [David Bryant, Remco Bouckaert, Joseph Felsenstein, Noah A. Rosenberg, Arindam RoyChoudhury]
+    id: doi:10.1093/molbev/mss086
+    type: article
+    relationship: background
+    location: Discussion, p. 1930
+    author_endorsement: not-contacted
+  - title: Importance sampling and the two-locus model with subdivided population structure
+    authors: [Robert C. Griffiths, Paul A. Jenkins, Yun S. Song]
+    id: doi:10.1239/aap/1214950213
+    type: article
+    relationship: background
+    location: Sections 2.2 and 4.2
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Draft finite count generator and root and tree algebra, including conditional
+    symmetric mutation weights and the positive covariance expression. Embedded
+    continuous-time ancestral-process law, probabilistic interpretation of absorption,
+    and ascertainment proof are manuscript-level. Lean and Comparator execution deferred.
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6.2]
+      framework: OpenAI Codex
+      tool_setup: Primary literature, direct TeX proof, executable finite checks
+        and pinned standalone draft with matching mathematical declarations.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+        hardware: local CPU
+  notes: The coordinating agent reviewed the paper proof. The code remains uncompiled.
+fidelity:
+  divergences: The unmarked ARG is used through finite marginal edge families for the
+    mutation weight identity. The Lean count generator includes an explicit rate to
+    failure with no retained failure column. The continuous ancestral process and
+    numerical semigroup implementation are outside the formal scope.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: Internal mathematical review of the paper and separate static source checks.
+alignment:
+  namespace: PairedMarkers
+  statements:
+    - source: Lemma 1, symmetric mutation weight identity
+      lean: PairedMarkers.reversed_assignment_weights
+      module: PairedMarkers.Solution
+      status: draft
+    - source: Theorem 2, finite rate aggregation and likelihood recurrence
+      lean: PairedMarkers.count_generator_agrees
+      module: PairedMarkers.Solution
+      status: draft
+      additional: [state_count_bound, unique_root_solution, joined_message]
+    - source: Corollary 3, positive covariance expression
+      lean: PairedMarkers.two_chromosome_covariance_positive
+      module: PairedMarkers.Solution
+      status: draft
