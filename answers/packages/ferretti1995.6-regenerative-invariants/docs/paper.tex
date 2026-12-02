@@ -1,0 +1,191 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,hyperref,microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{2em}
+\title{Polynomial phylogenetic invariants from Markov return cycles}
+\author{Codex \and The-Anh Vu-Le, research direction}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+When dependent site patterns have a stationary marginal on a phylogenetic
+model, the population invariants still vanish. Evaluating a nonlinear
+invariant at empirical frequencies need not give a centered null score.
+For an observed irreducible finite-state Markov chain, products of occupation
+counts from independent return cycles give exact centering, consistent
+estimation, and a studentized test when the cycle-group variance is positive.
+\end{abstract}
+
+\section{Scope of the original question}
+Ferretti and Sankoff \cite[Sections 5.2 and 8]{ferretti} distinguish preservation
+of expected pattern frequencies from convergence to those expectations.
+They also introduce a coupled evolutionary model on pairs of positions.
+Each pair has $k^2$ possible states at each taxon, and distinct pairs are
+assumed to be independent and identically distributed. The present method
+allows dependence between the observed units, whether columns or paired
+patterns. It assumes their stationary distribution belongs to the
+phylogenetic model whose invariant is being used. If a context-dependent
+substitution model changes that distribution, invariance has to be checked
+on the changed model. For example, any strictly positive phylogenetic pattern
+law $\pi$ yields a dependent chain with the same marginal through the
+kernel $P(s,t)=\rho {\bf 1}_{s=t}+(1-\rho)\pi(t)$, where $0<\rho<1$.
+Summing $\pi(s)P(s,t)$ gives $\pi(t)$, and the positive refresh
+probability makes the chain irreducible.
+
+The linked-site block jackknife used for the $D$ statistic illustrates
+dependence-aware inference with a linear invariant numerator \cite[pp.~2242--2243]{durand}.
+Block bootstrap and block jackknife methods apply to regular statistics of
+stationary observations under further conditions on dependence \cite{kunsch}.
+We use a different sampling scheme suited to an observed Markov chain.
+Returns to one state provide regenerative cycles, a standard construction
+in Markov-chain estimation \cite[Section 2]{mykland}. Applying independent
+cycles to separate factors of a polynomial is the independent-product
+principle also used in the construction of U-statistics \cite[Section 2]{hoeffding}.
+We use disjoint groups to obtain independent scores and simple inference.
+
+\section{Return cycles}
+Let $S$ be a nonempty finite observed pattern space and $(X_n)_{n\ge0}$ an
+irreducible, time-homogeneous Markov chain with transition matrix $P$ and
+stationary law $\pi$. The initial state may have any distribution. Choose an
+anchor state $a\in S$ in advance. Discard the prefix before its first hit
+$\tau_0$ and put $\tau_{j+1}=\inf\{n>\tau_j:X_n=a\}$. Include the left
+endpoint and omit the right endpoint of each cycle. Let $L_j=\tau_{j+1}-\tau_j$
+and let $N_j(s)$ count visits to $s$ within cycle $j$.
+
+\begin{lemma}
+The complete post-hit cycles are independent with a common law. Their lengths
+have finite moments of all orders, and
+\[
+ E[N_j(s)]=\frac{\pi(s)}{\pi(a)}, \qquad E[L_j]=\frac{1}{\pi(a)}.
+\]
+\end{lemma}
+\begin{proof}
+Irreducibility on a finite state space gives a positive probability, uniform
+in the initial state, of hitting $a$ within a fixed number of steps. For a
+positive return starting at $a$, choose a positive-probability cycle from
+$a$ to itself. Taking the longest of finitely many paths and the smallest of
+their positive probabilities gives a geometric tail bound by the Markov
+property at successive time windows. At each $\tau_j$ the chain restarts at
+$a$, so the strong Markov property gives independence and the common law.
+
+Write $\mu(s)=E[N_j(s)]$. Summing the expected transitions from $s$ to $t$
+before the return shows that the expected number of arrivals at $t$ equals
+$\sum_s\mu(s)P(s,t)$. Indeed the indicator that a step is before the return
+is measurable at the origin of that step. The departure and arrival counts
+of every state agree on each cycle because its endpoints coincide. Thus
+$\mu P=\mu$. Uniqueness of the stationary law gives
+$\mu=(E[L_j])\pi$. The half-open cycle contains exactly one $a$, so
+$\mu(a)=1$, which proves both identities.
+\end{proof}
+
+\section{Polynomial scores}
+Let $Q$ be a polynomial in the entries of a probability vector on $S$ of
+degree at most $d$, where $d\ge1$. Multiply each term of degree $r<d$ by
+$(\sum_{s\in S}p_s)^{d-r}$ and expand. The resulting homogeneous form
+\[
+   \widetilde Q(p)=\sum_{w\in S^d} c_w \prod_{i=1}^{d}p_{w_i}
+\]
+equals $Q(p)$ on the probability simplex. The coefficients need only encode
+one ordering of each monomial. Partition successive complete cycles into
+disjoint groups of $d$. Use the scores and length products
+\[
+ U_j=\sum_{w\in S^d}c_w\prod_{i=1}^d N_{jd+i-1}(w_i),
+ \qquad V_j=\prod_{i=1}^d L_{jd+i-1},\qquad j=0,1,\ldots .
+\]
+
+\begin{theorem}
+The pairs $(U_j,V_j)$ are i.i.d.\ and have finite second moments. Their means
+are $\pi(a)^{-d}Q(\pi)$ and $\pi(a)^{-d}$, respectively. The finite-group
+mean $\overline U_B$ is exactly centered under $Q(\pi)=0$ for every
+predeclared number $B$ of complete groups. For $B\to\infty$,
+$\overline U_B/\overline V_B\to Q(\pi)$ almost surely.
+\end{theorem}
+\begin{proof}
+Disjoint groups use independent return cycles. Each factor in the product
+for a given word uses a different cycle, so the expectation of the product
+is the product of the respective means. Substitute the previous lemma and
+sum over words. The corresponding argument for the length product uses
+$E[L_j]=1/\pi(a)$. Also
+$|U_j|\le(\sum_w |c_w|)V_j$. The product of finitely many independent cycle
+lengths has finite second moment. The ratio follows by the strong law and
+$E[V_j]>0$.
+\end{proof}
+
+\begin{theorem}
+Let $\sigma^2=\operatorname{Var}(U_0)$ and suppose $\sigma^2>0$. Put
+$s_B^2=B^{-1}\sum_{j<B}(U_j-\overline U_B)^2$. Under $Q(\pi)=0$,
+$\sqrt{B}\,\overline U_B/s_B$ converges in distribution to a standard normal.
+For any fixed two-sided normal critical value, the corresponding test is
+consistent against each alternative with $Q(\pi)\ne0$ and $\sigma^2>0$.
+At a fixed data horizon with predeclared $B$, returning no rejection when
+fewer than $B$ groups have finished gives an unconditional rejection
+probability no larger than the test run through completion.
+\end{theorem}
+\begin{proof}
+Use the i.i.d.\ central limit theorem, the strong law for the first two
+moments and Slutsky's theorem. If the mean is nonzero, the absolute
+studentized statistic tends to infinity almost surely. Assigning any fixed
+value when $s_B=0$ does not affect these limits since $s_B\to\sigma>0$.
+For the horizon claim, run both procedures on the same infinite path.
+Whenever the horizon procedure rejects, it used exactly the same $B$ groups
+as the completion procedure, so its rejection event is a subset.
+\end{proof}
+
+The test needs positive group-score variance, even when the gradient of
+$Q$ vanishes. It tests the invariant null and can be used for each topology
+that supplies such an invariant. Short alignments and rare anchors can yield
+too few cycles. This is an asymptotic calibration, and exact centering alone
+gives no finite-sample normal approximation bound.
+
+\section{Example and algorithm}
+Let $S=\{0,1\}$, $P(0,1)=1/4$, $P(1,0)=1/2$, and anchor at 0. Then
+$\pi=(2/3,1/3)$. A return cycle contains exactly one 0 and $K$ copies of 1.
+For $k\ge1$, $P(K=k)=2^{-k-2}$ and $P(K=0)=3/4$.
+Thus $E[K]=1/2$, $E[K^2]=3/2$. For the illustrative quadratic
+$Q(p)=(p_0-2p_1)^2$, the group score is $(1-2K_1)(1-2K_2)$.
+Its mean is zero and its variance is $(E[(1-2K)^2])^2=25$.
+The gradient of $Q$ at $\pi$ is zero. Evaluating $Q$ at the empirical
+frequencies of two stationary observations instead gives expectation
+$5/4$. This scalar example demonstrates the statistical construction.
+For phylogenetics, the coefficients are supplied by the chosen
+polynomial invariant.
+
+Read complete cycles by scanning the alignment once. Evaluate every
+nonzero degree-$d$ monomial using one occupation count from each of $d$
+cycles. For $N$ columns, $B$ groups and $M$ nonzero homogeneous monomials,
+the arithmetic and unit-time count-update cost is $O(N+BMd)$ with sparse
+counts and constant-time lookup. One can keep just the current $d$ count
+tables and the running sums for estimation and testing. The homogenized
+coefficient table is an algorithm input. Its expansion can be avoided by
+using a cycle length for each unused factor of a shorter monomial, since
+a length is the sum of its counts.
+
+For general stationary dependence, a marginal law does not guarantee
+convergence of empirical frequencies. The stationary process that repeats
+one random value at every position has the prescribed one-column marginal
+but a random point mass as its empirical limit. Here the observable
+irreducible Markov assumption provides repeated independent cycles.
+Hidden-state dependence or a change in the invariant's one-column or
+one-block model requires additional arguments.
+
+\begin{thebibliography}{9}
+\bibitem{ferretti} V. Ferretti and D. Sankoff. Phylogenetic invariants for
+more general evolutionary models. \emph{J. Theor. Biol.} 173 (1995),
+147--162. \href{https://doi.org/10.1006/jtbi.1995.0052}{DOI}.
+\bibitem{durand} E. Y. Durand, N. Patterson, D. Reich and M. Slatkin.
+Testing for ancient admixture between closely related populations.
+\emph{Mol. Biol. Evol.} 28 (2011), 2239--2252.
+\href{https://doi.org/10.1093/molbev/msr048}{DOI}.
+\bibitem{kunsch} H. R. K\"unsch. The jackknife and the bootstrap for
+general stationary observations. \emph{Ann. Statist.} 17 (1989), 1217--1241.
+\href{https://doi.org/10.1214/aos/1176347265}{DOI}.
+\bibitem{mykland} P. Mykland, L. Tierney and B. Yu. Regeneration in
+Markov chain samplers. \emph{JASA} 90 (1995), 233--241.
+\href{https://doi.org/10.1080/01621459.1995.10476507}{DOI}.
+\bibitem{hoeffding} W. Hoeffding. A class of statistics with asymptotically
+normal distribution. \emph{Ann. Math. Statist.} 19 (1948), 293--325.
+\href{https://doi.org/10.1214/aoms/1177730196}{DOI}.
+\end{thebibliography}
+\end{document}
