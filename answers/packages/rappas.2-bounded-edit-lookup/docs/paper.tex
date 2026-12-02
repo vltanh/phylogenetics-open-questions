@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sA}{\mathcal A}
+\newcommand{\sW}{\mathcal W}
+\title{Exact bounded-edit lookup for sparse phylo-$k$-mer scores}
+\author{The-Anh Vu-Le (research direction)}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+RAPPAS obtains gap-crossing phylo-$k$-mers during database construction and uses exact-word lookup for unambiguous queries. For an explicit Viterbi edit-channel extension we give an exact lookup rule using the original sparse-score format at a few word lengths. A common score floor implies a finite edit radius and excludes every omitted posting from affecting the result. With one edit the search probes at most $1+|\Sigma|(2k+1)$ keys per query word. A bound on how read-level scores react to substitutions and indels gives a top-branch stability certificate. The method addresses approximate scoring for a specified model. Placement accuracy on empirical gappy references remains to be evaluated.
+\end{abstract}
+
+\section{Reference scores and an edit channel}
+
+Linard, Swenson and Pardi~\cite[\S4.2, p.~3310]{rappas} report poorer placement on some gappy references as $k$ increases. Their database can already create words across gaps seen at known reference coordinates. They also propose future query-side inexact matching with branch probability scores. IPK~\cite[\S2.1]{epik} allows removal of reference columns above a gap-frequency cutoff. EPIK's query routine accepts IUPAC ambiguity by looking up compatible words~\cite[Supplementary \S S3]{epik}. An ordinary observed nucleotide still queries its own symbol. App-SpaM~\cite{appspam} finds spaced-word matches between a query and observed reference sequences and uses inferred distances for placement. It supplies a separate approach to inexact matching without a branch-specific phylo-word score table.
+
+Let $\Sigma$ be a finite alphabet with $s=|\Sigma|\ge2$, and let $Y$ be a finite nonempty set of candidate branches. Fix a query word length $k\ge1$. At each branch $y$ and reference word length $j\ge 1$ we allow a finite collection $\sA_{y,j}$ of profiles, each a list $(p_1,\dots,p_j)$ of symbol distributions. A profile can extract consecutive alignment columns or a chosen ordered list of columns that skips a reference gap. Define
+\[
+ S_y(w)=\max_{(p_1,\dots,p_j)\in\sA_{y,j}}\prod_{a=1}^{j}p_a(w_a),\qquad w\in\Sigma^j.
+\]
+An empty collection gives score zero, and we set $S_y(\varnothing)=0$. In particular $0\le S_y\le1$. This takes a maximum over ghosts and candidate column lists, as in the usual phylo-$k$-mer construction. We choose one common threshold $0<\eps<1$ at every indexed length. The index for $w$ lists exactly the pairs $(y,S_y(w))$ for which $S_y(w)>\eps$. Its existing branch-list lookup interface suffices. The theorems allow arbitrary $S_y\in[0,1]$ with these exact threshold lists.
+
+We score an observed word $q$ by aligning a latent reference word $w$ to $q$. An alignment is an ordinary monotone edit trace. Its moves consume one symbol on each side for a match or substitution, one symbol of $w$ for a deletion, or one symbol of $q$ for an insertion. No move consumes zero on both sides. Let $N_S,N_D,N_I$ count the three edits. For factors $\alpha,\delta,\iota\in[0,1)$ let its normalized weight be
+\[
+ C(t)=\alpha^{N_S(t)}\delta^{N_D(t)}\iota^{N_I(t)},\qquad W(w,q)=\max_{t:w\to q} C(t),
+\]
+with $0^0=1$. There are finitely many traces for each pair. These weights have a channel interpretation. While reference symbols remain, insert a uniform symbol with probability $p_I$, delete the next reference symbol with probability $p_D$, or emit from it with probability $m=1-p_I-p_D>0$. An emitted symbol stays correct with probability $1-p_S$ and is uniform among the $s-1$ alternatives otherwise. After the last reference symbol, continue inserting with probability $p_I$ and stop otherwise. With $a=m(1-p_S)>0$, each trace producing a length-$k$ word has probability $(1-p_I)a^k C(t)$ for
+\[
+ \alpha=\frac{p_S}{(s-1)(1-p_S)},\qquad \delta=p_D,\qquad \iota=\frac{p_I}{sa}.
+\]
+Thus dividing by a branch-independent constant gives the displayed weight, provided the three factors are below one. The score takes the maximum over plausible latent words and edit traces, following the Viterbi convention for stochastic edits~\cite{ristad}. It is a profiled score; summing over traces or treating overlapping query words as independent would give different likelihoods.
+
+At branch $y$ set
+\begin{equation}\label{eq:score}
+ A_y(q)=\max\left\{\eps,\sup_{w\in\Sigma^*} S_y(w)W(w,q)\right\}.
+\end{equation}
+For a read $x$ let $x[i:i+k]$ denote its length-$k$ window starting at zero-based position $i$. The read score is $L_y(x)=k^{-1}\sum_{0\le i,\,i+k\le |x|}\log A_y(x[i:i+k])$, with empty sum zero. This keeps the fixed window width and normalization of EPIK~\cite[Eq.~(3)]{epik}. At zero error $A_y(q)=\max(\eps,S_y(q))$, so the exact-word score is unchanged for the same index.
+
+\section{Exact sparse lookup}
+
+Put $\rho=\max(\alpha,\delta,\iota)$ and $r=\max\{t\in\mathbb N:\rho^t>\eps\}$. This set contains zero and is finite. For each query word, generate inverse traces from left to right. Read the next query character unchanged for a match; replace it by another reference character for a substitution; append any reference character without advancing the query for a forward deletion; or advance the query without appending a reference character for a forward insertion. When the query is consumed, output the resulting reference word, with further forward deletions allowed until the edit limit. Forbid further edits after $r$ edits and continue matches. Prune a search prefix when its cumulative weight is $\le\eps$. For duplicate resulting words keep the greatest weight. Probe the resulting keys and multiply each posting score by that word's weight, keeping the largest product at its branch and flooring at $\eps$.
+
+\begin{theorem}\label{thm:lookup}
+For every length-$k$ word $q$ and every branch, this procedure returns \eqref{eq:score} exactly. The index only needs word lengths $j\ge1$ with $|j-k|\le r$. If $r=1$, at most $1+s(2k+1)$ keys are probed. For general $r$, the number of probes is bounded by
+\[
+ N=\sum_{e=0}^r \binom{k+e}{e}(2s)^e .
+\]
+The search and key materialization take $O((k+r+1)N)$ symbol operations, plus processing the returned postings and hash operations on the generated keys. The bound uses $k,s,r$ and the returned list sizes and is independent of the length of the reference alignment.
+\end{theorem}
+
+\begin{proof}
+Each trace of $e$ edits has weight at most $\rho^e$. Whenever $e>r$ or its running weight has fallen to $\eps$, it contributes at most $\eps$ even when $S_y(w)=1$. Similarly any omitted posting has score at most $\eps$ and can contribute at most $\eps$ even if its trace weight is one. A trace that survives has at most $r$ edits, so $|\,|w|-k\,|\le r$. The inverse scan enumerates every surviving trace by its sequence of moves. At the end it has read precisely $q$ and generated precisely $w$. Keeping the maximum weight for a key is valid because its multipliers are the same branch scores for every trace giving that key. This gives the exact floored maximum, even if no posting contributes above the floor.
+
+For one edit there are at most $k(s-1)$ substitutions, $k$ ways to remove a query character when constructing its reference word, and $(k+1)s$ ways to insert one into that word. Add the unedited word. For $e$ edits the ordered edit list has at most $(2s)^e$ choices, since the possibilities are at most $s-1$ substitutions, $s$ forward deletions, and one forward insertion per edit. This list fixes the number of match moves, at most $k$. Its interleavings with matches are bounded by $\binom{k+e}{e}$. Invalid interleavings only reduce the count. Each search prefix can be completed in the unpruned enumeration by consuming the remaining query as matches without further edits. Thus overall trie traversal and materialization are bounded by the full count times the depth $k+r+1$. The last stage takes one pass over the accessed sparse lists, with untouched branch scores at the common floor.
+\end{proof}
+
+The edit neighborhood itself uses standard approximate dictionary search~\cite{mihov}. The additional property here is exactness with respect to the \emph{unthresholded} branch score model after flooring, despite using only retained postings at a few lengths. Optional information filtering can remove entries above the floor. For a filtered index the same guarantee then concerns the corresponding \emph{retained} score model.
+
+\section{Stability under read edits}
+
+\begin{theorem}\label{thm:stability}
+Assume all three edit factors are positive. Let $D=-\log\eps$ and
+\[
+ b_S=\min(D,-\log\alpha),\qquad
+ b_G=\frac{(k-1)\min(D,-\log(\delta\iota))+D}{k}.
+\]
+For two reads linked by $u$ substitutions and $v$ insertions or deletions, all branches satisfy
+$|L_y(x)-L_y(x')|\le u b_S+v b_G$.
+If the top branch at $x$ leads every competitor by more than twice this bound, it is again the unique top branch at $x'$.
+\end{theorem}
+
+\begin{proof}
+For a fixed latent word, a substitution in the observed word changes a paired emission between weights $1$ and $\alpha$, or replaces an already inserted character with the same insertion weight. It therefore multiplies the best weight by at least $\alpha$, in either direction. An insertion can be added as one traced insertion, giving a factor at least $\iota$. A deletion changes a paired emission to a deletion or drops an existing insertion, giving a factor at least $\delta$. These arguments preserve the order and allow moves at the endpoints. Multiplying by $S_y(w)$ and maximizing preserves the inequalities, and flooring does too since all factors are $\le1$. In addition all log scores are in $[-D,0]$. Consequently replacing one symbol in a window changes its log score by at most $b_S$. Replacing a symbol by a deletion and an insertion, possibly at different positions, changes that log score by at most $\min(D,-\log(\delta\iota))$.
+
+A read substitution affects at most $k$ windows. For a single insertion, let the cut lie between positions $p$ and $p+1$ in one-based coordinates of the old read, allowing cuts at the ends. Windows entirely on one side of the cut correspond to windows avoiding the inserted character. At most $k-1$ old windows cross the cut. Pair each with the new window at the same starting position. The latter inserts the new character and ejects the last old character, so the preceding bound applies. These pairs use distinct new windows, with at most one new window left over because the total number of windows can increase by at most one. Its log score has magnitude at most $D$. Divide by $k$. The same bound holds for one deletion by reversing the comparison. Adding the single-edit bounds proves the result. For a margin between two branches subtract their paired changes and use the triangle inequality.
+\end{proof}
+
+\begin{example}\label{ex:gap}
+Use $s=4$, $k=10$, $\eps=(3/8)^{10}$, $p_I=p_D=1/200$, and $p_S=1/100$. Then $\rho=1/200$, $\rho^2<\eps<\rho$, so $r=1$ and the upper bound is 85 keys. At one branch take the deterministic contiguous profile $\mathrm{A}^5\mathrm{C}\mathrm{A}^5$. At another branch use length 11 with the same interior coordinates except that position 6 has probabilities $1/1000$ for A and $999/1000$ for C, and each end independently has equal probabilities for A and G. Take all length 9, 10 and 11 windows of each profile. For query $\mathrm{A}^{10}$ the exact-word branch scores are $\eps$ and $1/2000$, respectively. The first branch's new score is $1/200$ by deleting C. The second branch scores strictly below $1/200$: any single deletion retains an end with A probability at most $1/2$, the best no-edit score is $1/2000$, and substitution and insertion factors are strictly less than $1/200$. Longer traces cannot improve the floor. Thus approximate placement selects the first branch after this deletion. The positions, probabilities and branch labels here are synthetic.\end{example}
+
+\section{Scope}
+
+The method gives a finite search certificate and a synthetic example where a query indel defeats exact lookup. The supplied profiles can include known reference gap paths, while shorter or longer words let the query channel absorb edits absent from those paths. Reference-column choices, channel calibration, indel events spanning many windows, and empirical placement performance all affect results in practice. Building several word-length bins can add considerable preprocessing and storage. No guarantee of greater biological accuracy is asserted, and the prototype does not change RAPPAS or EPIK releases.
+
+\section*{Credits}
+Benjamin Linard, Krister Swenson and Fabio Pardi posed the question. OpenAI Codex prepared the argument, manuscript, exact-rational checks and uncompiled Lean draft under the maintainer's direction. A separate Codex agent independently checked the mathematical argument.
+
+\begin{thebibliography}{99}
+\bibitem{rappas} B. Linard, K. Swenson, F. Pardi. Rapid alignment-free phylogenetic identification of metagenomic sequences. \emph{Bioinformatics} 35 (2019), 3303--3312. \href{https://doi.org/10.1093/bioinformatics/btz068}{doi:10.1093/bioinformatics/btz068}.
+\bibitem{epik} N. Romashchenko, B. Linard, F. Pardi, E. Rivals. EPIK: precise and scalable evolutionary placement with informative k-mers. \emph{Bioinformatics} 39 (2023), btad692. \href{https://doi.org/10.1093/bioinformatics/btad692}{doi:10.1093/bioinformatics/btad692}.
+\bibitem{appspam} M. Blanke, B. Morgenstern. App-SpaM: phylogenetic placement of short reads without sequence alignment. \emph{Bioinformatics Advances} 1 (2021), vbab027. \href{https://doi.org/10.1093/bioadv/vbab027}{doi:10.1093/bioadv/vbab027}.
+\bibitem{ristad} E. S. Ristad, P. N. Yianilos. Learning string-edit distance. \emph{IEEE TPAMI} 20 (1998), 522--532. \href{https://doi.org/10.1109/34.682181}{doi:10.1109/34.682181}.
+\bibitem{mihov} S. Mihov, K. U. Schulz. Fast approximate search in large dictionaries. \emph{Computational Linguistics} 30 (2004), 451--477. \href{https://doi.org/10.1162/0891201042544938}{doi:10.1162/0891201042544938}.
+\end{thebibliography}
+\end{document}
