@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Clustal X low-scoring segments for constrained terminal trimming"
+  description: >-
+    A monotone prefix sweep gives the exact terminal cut of a fixed protein alignment
+    with Clustal X marks, optional anchors and separate per-row minima. A conservative
+    finite upper rank controls the probability of any trim under an exchangeable
+    complete reliable-end null.
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["vltanh"]
+
+classification:
+  arxiv: ["q-bio.QM", "cs.DS"]
+  msc2020: ["92D20", "68W40", "62G09"]
+
+sources:
+  - title: "Clustal X low-scoring segments for constrained terminal trimming"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf in the answer package"
+    relationship: other
+    note: "Theorem 1 and Theorem 2 give the mathematical statements and proofs."
+  - title: "The CLUSTAL_X windows interface: flexible strategies for multiple sequence alignment aided by quality analysis tools"
+    authors: ["Julie D. Thompson", "Toby J. Gibson", "Frédéric Plewniak", "François Jeanmougin", "Desmond G. Higgins"]
+    id: "doi:10.1093/nar/25.24.4876"
+    type: article
+    location: "Nucleic Acids Research 25(24), pp. 4878–4880 and 4882"
+    relationship: background
+    note: "Defines low-scoring segments and proposes end trimming."
+  - title: "A tutorial on conformal prediction"
+    authors: ["Glenn Shafer", "Vladimir Vovk"]
+    type: article
+    location: "Journal of Machine Learning Research 9, §3.4 and Appendix A"
+    relationship: background
+    note: "Supplies the exchangeable ranks argument used for optional calibration."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Draft specifications for the row occupancy limit, exact interval optimum with tie
+    rules, per-end gain, deterministic rank counting, and global-null probability.
+    Each target theorem is unfinished and the repository's Lean sources are uncompiled.
+  sorry_count: 5
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "The agent read the original source, devised the scan, wrote the proof and the rational checks, and drafted the Lean package."
+      prompting_notes: "vltanh directed the catalogue research and requested deferred Lean compilation."
+
+fidelity:
+  divergences: >-
+    Lean uses exact rational profile and cut scores, matching the reference implementation.
+    Prefix sums are defined extensionally to specify the pointer sweep. Time and memory
+    bounds in the manuscript apply to prefix arrays in the reference implementation.
+    Calibration uses the integer upper-rank threshold on the joint exchangeable score law.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "A separate Codex agent reviewed the sweep, per-end gain and rank arguments. The theorem statements and definitions were inspected at source level. Lean compilation was deferred."
+
+alignment:
+  namespace: "TerminalTrimChallenge"
+  statements:
+    - source: "Theorem 1, per-row prefix limit"
+      lean: "TerminalTrimChallenge.row_limit_characterization"
+      module: "TerminalTrim.Solution"
+      status: stated
+    - source: "Theorem 1, optimal feasible interval and tie rules"
+      lean: "TerminalTrimChallenge.cut_is_optimal"
+      module: "TerminalTrim.Solution"
+      status: stated
+    - source: "Theorem 1, positive charged gain of every clipped end"
+      lean: "TerminalTrimChallenge.optimal_cut_earns_each_charge"
+      module: "TerminalTrim.Solution"
+      status: stated
+    - source: "Theorem 2, finite upper-rank count"
+      lean: "TerminalTrimChallenge.upper_rank_count"
+      module: "TerminalTrim.Solution"
+      status: stated
+    - source: "Theorem 2, complete-null probability bound at integer rank threshold"
+      lean: "TerminalTrimChallenge.calibrated_global_null"
+      module: "TerminalTrim.Solution"
+      status: stated
+
+acknowledgements: "Thompson et al. proposed the application. vltanh directed the research. Codex wrote the argument, checks, and package. Lean and Mathlib provide the formal language and libraries."
