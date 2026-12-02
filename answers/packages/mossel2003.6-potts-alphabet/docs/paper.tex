@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\E}{\mathbb E}
+\title{Comparing Potts reconstruction across non-divisible alphabets}
+\author{Research draft for \texttt{mossel2003.6}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give two sufficient conditions for comparing reconstruction across alphabets. A balanced lumping and independent resets give a root-independent boundary transformation at every finite depth, with an explicit eigenvalue adjustment for non-divisible alphabets. The adjustment is sharp for this construction. At the same positive eigenvalue, a binary indicator recursion gives finite certificates that hold for every alphabet above a verified cutoff. In particular at branching 64 and eigenvalue $1/9$ the certificate proves reconstruction for every alphabet of size at least 141, below Kesten--Stigum. Independent sitewise randomized relabeling cannot give a non-divisible comparison at equal, nontrivial eigenvalues. The unrestricted same-eigenvalue conjecture remains open here.
+\end{abstract}
+
+\section{Question and known cases}
+The symmetric channel on $q$ symbols has matrix
+\[
+ P_{q,\lambda}(i,j)=\lambda\,\mathbf1_{\{i=j\}}+(1-\lambda)/q,
+ \qquad -1/(q-1)\le\lambda\le1.
+\]
+Mossel and Peres \cite[\S8.3, Conjecture 2, p.~843]{mp} ask whether, at a fixed \emph{signed} second eigenvalue $\lambda$, reconstructibility on the regular $b$-ary tree for $q$ symbols implies reconstructibility for $Q>q$ symbols. Thus $\lambda$ must be admissible for both channels. Their original cases include $q\mid Q$ and $q=2$. The nearby comparison at a common off-diagonal entry $(1-\lambda)/q$ holds a different quantity fixed.
+
+Write $P^i_{q,\lambda,n}$ for the law of the full ordered boundary at level $n$ given root type $i$. The distance $\TV(P^i_{q,\lambda,n},P^j_{q,\lambda,n})$ is nonincreasing in $n$ by the level-to-level Markov kernel. Symmetry makes it the same for any distinct root pair. Reconstruction means that this limit is positive. The sufficient Kesten--Stigum condition $b\lambda^2>1$ is independent of the alphabet \cite[Proposition 5.1]{mp}. All-arity threshold preprints \cite[Theorem 1.1 in each]{three,four} consequently give the same-eigenvalue implication for three-state sources of either sign and for four-state ferromagnetic sources. Published large-arity results give further regimes and show that one cannot simply use Kesten--Stigum necessity for every alphabet \cite[Theorems 1.12--1.13]{mss}. For positive $\lambda$ with $b\lambda>1$, Mossel's percolation construction gives reconstruction for all sufficiently large $Q$ \cite[Theorem 2]{beating}. Our finite certificate below implements a quantitative comparison in that setting.
+
+\section{A finite-depth comparison with eigenvalue adjustment}
+For any partition of the $Q$ symbols into $q$ nonempty blocks, let $p_j$ be the fraction of symbols in block $j$. The process of block labels is itself a broadcast with channel
+\[
+ K_{\eta,p}(i,j)=\eta\,\mathbf1_{\{i=j\}}+(1-\eta)p_j
+\]
+when the larger alphabet parameter is $\eta$. This identity holds for both signs, since it counts transitions into each block. For a balanced partition, block sizes differ by at most one and $p_{\max}=\lceil Q/q\rceil/Q$, the smallest possible maximum. Let
+\[
+ c=q\lceil Q/q\rceil/Q .
+\]
+
+\begin{theorem}[Transfer by balanced lumping and resets]\label{thm:transfer}
+Let $\lambda$ be admissible on $q$ symbols and $\eta\ne0$ admissible on $Q>q$ symbols. If
+\[
+ t=\lambda/\eta\in[0,1],\qquad
+ t(1-\eta)\frac{\lceil Q/q\rceil}{Q}\le\frac{1-\lambda}{q},
+ \tag{1}\label{eq:condition}
+\]
+then there is a root-independent Markov kernel from the $Q$-symbol boundary to the $q$-symbol boundary at every finite depth. It maps the boundary law for each larger root to the smaller law given its block label. Hence the larger experiment has at least the smaller total variation for any two roots in different blocks. This criterion is sharp among constructions using an onto deterministic lumping and an independent common reset mixture.
+\end{theorem}
+\begin{proof}
+When $t<1$, set
+\[
+ r_j=\frac{(1-\lambda)/q-t(1-\eta)p_j}{1-t}.
+\]
+All components are nonnegative by \eqref{eq:condition}, and they sum to one since $\lambda=t\eta$. The smaller channel is $tK_{\eta,p}+(1-t)\mathbf1 r^{\mathsf T}$. At $t=1$ the criterion forces equality of the two channels, since all components of $t(1-\eta)p$ are bounded above by the corresponding desired components and their sums agree. This also handles $\lambda=\eta=1$.
+
+For the boundary kernel, sample independent Bernoulli-$t$ flags on all edges of the finite tree. At every boundary vertex connected to the root by flagged edges, keep its larger boundary symbol and lump it to its block. At the first unflagged edge on each remaining branch, generate an independent label with law $r$ and generate a fresh smaller-channel subtree below it. Retain the resulting labels at the required boundary depth. For any fixed flags, the connected part has the lumped-channel law on its retained edges, because the flags are independent of the larger broadcast and the retained vertices form a connected rooted subtree before projection. Independent fresh subtrees supply precisely the reset rule. Averaging over flags yields the desired smaller broadcast. The kernel uses only the boundary colors and fresh randomness. Total variation contracts under this kernel.
+
+Conversely, a scalar mixture with an input-independent reset must have $t\eta=\lambda$ by subtracting two distinct rows. Nonnegativity of the residual vector then requires $t(1-\eta)p_{\max}\le(1-\lambda)/q$. Minimizing the maximum block size over partitions gives \eqref{eq:condition}.
+\end{proof}
+
+For nonzero $\lambda,\eta$ of the same sign, \eqref{eq:condition} is equivalent to
+\[
+ |\eta|\ge \frac{c|\lambda|}{1+(c-1)\lambda}.
+ \tag{2}\label{eq:increase}
+\]
+The denominator is positive since $c\le1+(q-1)/Q$ and $\lambda\ge-1/(q-1)$. The right side is at least $|\lambda|$, so the restriction $t\le1$ follows. Hence the result gives signed finite-depth transfer wherever the new parameter is admissible. For $0<\lambda<1$ and $q\nmid Q$, \eqref{eq:increase} is strictly better than first rounding up to $q\lceil Q/q\rceil$ colors and then using the fixed-off-diagonal ferromagnetic comparison of \cite[\S8.3]{mp}, which requires $\eta\ge 1-(1-\lambda)/c$. For example at $q=5$, $Q=7$, and $\lambda=1/4$, the sufficient $\eta$ decreases from $19/40$ to $10/31$. The proof uses the independent-reset argument underlying Mossel's Proposition 12 \cite{beating}, with a possibly nonuniform reset and a sharp partition choice.
+
+\section{What direct relabeling can establish at fixed eigenvalue}
+There is a direct comparison for one level at fixed $\lambda$, without any divisibility condition.
+
+\begin{theorem}[One-level comparison]\label{thm:one}
+If $\lambda$ is admissible for $Q>q\ge2$, then the conditional law of the $q$-symbol child vector for either of two fixed roots is a common Markov postprocessing of the $Q$-symbol child vector for the corresponding roots.
+\end{theorem}
+\begin{proof}
+Call the two roots $1,2$. At a child keep symbols $1,2$ when they occur. For any other symbol output $1$ or $2$ each with probability $(Q-q)/(q(Q-2))$, and distribute the remaining probability uniformly among the $q-2$ other outputs. For $q=2$ this remaining probability is zero. In both input rows the total mass on symbols other than $1,2$ is $(Q-2)(1-\lambda)/Q$. The map adds $(1-\lambda)/q-(1-\lambda)/Q$ to the probability of each of $1,2$, while preserving their diagonal difference $\lambda$. The other outputs have the required common mass by symmetry. Apply the map independently to the children, which are independent given either root.
+\end{proof}
+
+In this proof the child map preserves rows for the two specified parent types. A descendant can have some other parent type. More generally, allowing stochastic assignments at every vertex does not remove the divisibility restriction for a common sitewise recoding.
+
+\begin{theorem}[Sitewise recoding obstruction]\label{thm:obstruction}
+Start the $Q$-symbol broadcast with a uniform root on a tree with at least two children at the root. Apply the same stochastic map $B$ from $Q$ to $q$ independently at every vertex, conditional on the original labels. Suppose the observed process is a uniform-root symmetric $q$-symbol broadcast with nonzero signed eigenvalue $\lambda$ and the original eigenvalue $\eta$ is nonzero. Then each row of $B$ is deterministic, every output has the same number of preimages, and $\lambda=\eta$. In particular this requires $q\mid Q$.
+\end{theorem}
+\begin{proof}
+Write $X$ for the original root type and $Y$ for its recoded value. The recoded children are independent conditional on $X$, with common probability vector
+\[
+ g_X=\eta B_{X,\cdot}+(1-\eta)\bar B
+\]
+where $\bar B$ is the average row. Given $Y=i$, the recoded children are independent under the target broadcast. For any output $j$, the conditional covariance of the two indicators of child value $j$ therefore vanishes. In the original construction this covariance equals $\operatorname{Var}(g_X(j)\mid Y=i)$. Since $\eta\ne0$, all rows of $B$ with positive weight on output $i$ must be equal. If such a row had two distinct positive output coordinates $i,i'$, the corresponding conditional child probability vectors under $Y=i$ and $Y=i'$ would then be equal. The target rows differ because $\lambda\ne0$. Thus every row is deterministic. Uniformity of $Y$ gives equal preimage sizes, and the deterministic block transition formula gives $\lambda=\eta$.
+\end{proof}
+
+The theorem concerns independent recoding of a process at every vertex. Boundary kernels could use the observed arrangement of labels across leaves, so the obstruction does not disprove the conjecture.
+
+\section{Finite equal-eigenvalue certificates}
+For the remainder assume $0<\lambda<1$. The indicator that a vertex has a fixed color is the binary broadcast in which the child copies the parent with probability $\lambda$ and otherwise draws an independent $\mathrm{Bernoulli}(p)$ bit, with $p=1/Q$. This is an exact lump of the $Q$-symbol process. Fix a block height $L\ge1$ and a threshold $s\in[1,b^L]$. Propagate a flag upward by declaring it positive when at least $s$ leaves of the block send positive flags. At the observed boundary, the flag is the actual color indicator. Denote by $F_i(p;a,c)$ the probability of a positive block output at root indicator $i$ when its bottom leaf flags, conditional on their types, are independent with probabilities $a$ for true type $1$ and $c$ for type $0$.
+
+\begin{theorem}[Exact certificate for a range of alphabets]\label{thm:certificate}
+If $0\le c<a\le1$ and
+\[
+ F_1(0;a,0)\ge a,\qquad F_0(1/Q;1,c)\le c,
+ \tag{3}\label{eq:certificate}
+\]
+then for every integer $Q'\ge Q$ the $Q'$-symbol channel at eigenvalue $\lambda$ has asymptotic root-pair total variation at least $a-c$. Both tests in \eqref{eq:certificate} are computable by finite polynomial recursions.
+\end{theorem}
+\begin{proof}
+Hold all copy flags fixed and use shared uniforms in the Bernoulli draws. Every bit is nondecreasing in the reset parameter. For flag probabilities ordered with the true rate at least the false rate, the same holds for the flags. At a fixed type pattern, each flag is nondecreasing in its assigned probability. The threshold operation is increasing in the flags. If a given stage has true positive rate at least $a$ and false positive rate at most $c$, then its next true rate is at least $F_1(0;a,0)$ and its next false rate for $Q'\ge Q$ is at most $F_0(1/Q;1,c)$. Conditional independence of the child flags holds because they are computed from disjoint subtrees, each with law depending only on the binary root type of that subtree. The base rates are $1,0$. The induction gives a separating event at every depth $rL$. Monotonicity of full-boundary total variation extends the bound to all depths.
+
+For the recursion put $H_{0,1}(z)=1-a+az$ and $H_{0,0}(z)=1-c+cz$. If $K$ is the binary copy-and-reset channel, set
+\[
+ H_{\ell+1,i}(z)=\big(K(i,0)H_{\ell,0}(z)+K(i,1)H_{\ell,1}(z)\big)^b .
+\]
+The sum of its coefficients at exponents at least $s$ gives $F_i$. The computation is rational whenever the parameters are rational. Combining all terms of degree at least $s$ into one coefficient preserves the tail and gives a direct implementation using $O(Lbs^2)$ rational operations.
+\end{proof}
+
+For $b=64$, $\lambda=1/9$, take $L=1$, $s=4$, $Q=141$, $a=11/20$ and $c=49/20000$. The two probabilities in \eqref{eq:certificate} are binomial tails with 64 trials and success probabilities $a\lambda$ and $c+(1-c)(1-\lambda)/141$, respectively. Exact rational comparison gives $F_1>0.5547>a$ and $F_0<0.002442<c$. Thus every $Q'\ge141$ reconstructs at the same $\lambda$, with the certified distance at least $10951/20000$, although $64\lambda^2=64/81<1$.
+
+\begin{theorem}[An explicit finite cutoff above percolation]\label{thm:cutoff}
+Suppose $m=b\lambda>1$ and put
+\[
+ B=1+\frac{b\lambda(1-\lambda)}{m(m-1)},\qquad a=\frac1{8B}.
+\]
+Choose $L$ so that $m^L\ge16/a$, write $N=b^L$, $E=\sum_{\ell=1}^{L} b^\ell$, and let $c=\min(a/2,1/(2\binom{N}{2}))$. Then the certificate with threshold $s=2$ holds for every integer
+\[
+ Q\ge\max\{2,\lceil 2(1-\lambda)E/c\rceil\}.
+\]
+\end{theorem}
+\begin{proof}
+At $p=0$, for root indicator one, the number $Z$ of bottom vertices of type one is the generation-$L$ size of a Galton--Watson process with offspring $\mathrm{Binomial}(b,\lambda)$. The normalized second moment $\E Z^2/(\E Z)^2$ is at most $B$. This follows by applying the conditional mean and variance recursion for a sum of independent offspring. The mean is $m^L$. Paley--Zygmund gives $\PP(Z\ge m^L/2)\ge1/(4B)$. On that event, independently marking each of these leaves with probability $a$ gives a binomial count with mean at least eight. Chebyshev's inequality bounds the probability of falling below half that mean by at most one half, and half the mean is at least four. Thus the true positive probability with $a,0$ is at least $1/(8B)=a$.
+
+At root indicator zero, all bottom types remain zero unless some edge resets to one. The latter has probability at most $E(1-\lambda)/Q\le c/2$ by a union bound. If no such reset occurs, a pair of bottom flags is positive with probability $c^2$, independently of types outside the block. A union bound over pairs gives at most $\binom{N}{2}c^2\le c/2$. This proves the false-positive condition.
+\end{proof}
+
+For $0<\lambda<1$, if any source alphabet reconstructs then $b\lambda>1$. Indeed the root-connected copy cluster gives a coupling under the two root states which agrees at the boundary whenever the cluster dies before that level. For $b\lambda\le1$ the binomial branching process dies out, including at the critical mean. The cutoff therefore gives a computable sufficient target alphabet for any reconstructed positive-$\lambda$ source, refining the qualitative large-alphabet conclusion of \cite[Theorem 2]{beating}. For many parameter values the finite recursion in Theorem~\ref{thm:certificate} gives a smaller cutoff. Arbitrary non-divisible pairs at equal eigenvalue, including antiferromagnetic pairs outside the known spectral and exact-threshold regimes, are left open by these arguments.
+
+\begin{thebibliography}{9}
+\bibitem{mp} E. Mossel and Y. Peres. Information flow on trees. \emph{Annals of Applied Probability} 13(3), 817--844 (2003). \href{https://doi.org/10.1214/aoap/1060202828}{DOI}.
+\bibitem{beating} E. Mossel. Reconstruction on trees: Beating the second eigenvalue. \emph{Annals of Applied Probability} 11(1), 285--300 (2001). \href{https://www.stat.berkeley.edu/~mossel/publications/second.pdf}{Author copy}.
+\bibitem{mss} E. Mossel, A. Sly and Y. Sohn. Exact phase transitions for stochastic block models and reconstruction on trees. \emph{Annals of Probability} 53(3), 967--1018 (2025). \href{https://doi.org/10.1214/24-AOP1723}{DOI}.
+\bibitem{three} OpenAI. The exact reconstruction threshold for the three-state symmetric channel. Preprint (2026). \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf}{Pinned PDF}.
+\bibitem{four} OpenAI. The reconstruction threshold for the ferromagnetic four-state Potts model. Preprint (2026). \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026/four-state-potts.pdf}{Pinned PDF}.
+\end{thebibliography}
+\noindent\textbf{Attribution.} Elchanan Mossel and Yuval Peres posed the conjecture. Mossel supplied the independent reset comparison and the large-alphabet percolation decoder. OpenAI Codex developed this draft and exact checks under The-Anh Vu-Le's direction. The companion Lean draft has unfinished proofs.
+\end{document}
