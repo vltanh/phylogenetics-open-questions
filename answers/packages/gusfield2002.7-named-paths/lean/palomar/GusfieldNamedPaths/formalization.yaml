@@ -1,0 +1,87 @@
+version: v0.4
+project:
+  name: Graph realization for mutation paths between named samples
+  description: Named-endpoint phylogeny recognition via sparse graph realization.
+  authors:
+  - The-Anh Vu-Le
+  - OpenAI Codex
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 68W05
+  - 92D15
+sources:
+- title: Graph realization for mutation paths between named samples
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: 'Haplotyping as perfect phylogeny: Conceptual framework and efficient solutions'
+  authors:
+  - Dan Gusfield
+  type: article
+  id: doi:10.1145/565196.565218
+  location: §3 and §4, p. 174
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Seven draft theorem statements with seven unfinished proofs.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary-source comparison, proof of endpoint exchange and sparse reduction,
+      independent path checks, executable backend replay, and draft Lean.
+fidelity:
+  divergences: Lean states finite edge-labelled trees, exact edge sets between named
+    samples, the exchange lemma, the marker construction and contraction with sample
+    recovery, the sparse size, and the root-path state identity. The paper derives
+    the running time using the published graph-realization algorithm. The reference
+    constructs and validates matrices and replays witness extraction with Ohto’s implementation.
+review:
+  status: self-assessed
+  notes: Lean compilation was deferred. The exchange lemma was checked by exhaustive
+    small-tree replay and the reduction was compared to independent enumeration with
+    the Ohto backend.
+alignment:
+  namespace: GusfieldNamedPathsChallenge
+  statements:
+  - source: Lemma 1, two-edge exchange forces the shared vertex to be an endpoint
+    lean: GusfieldNamedPathsChallenge.exchange_forces_shared_endpoint
+    module: GusfieldNamedPaths.Solution
+    status: draft
+  - source: Theorem 1, extracting the path in the expanded tree for one observation
+    lean: GusfieldNamedPathsChallenge.returns_named_uncontracted_path
+    module: GusfieldNamedPaths.Solution
+    status: draft
+  - source: Theorem 1, extending a named witness by pendant marker edges
+    lean: GusfieldNamedPathsChallenge.attach_markers
+    module: GusfieldNamedPaths.Solution
+    status: draft
+  - source: Theorem 1, quotient by marker edges and recovery of the sample positions
+    lean: GusfieldNamedPathsChallenge.contract_markers
+    module: GusfieldNamedPaths.Solution
+    status: draft
+  - source: Theorem 1, equivalence of recognition and witness existence
+    lean: GusfieldNamedPathsChallenge.encoding_iff
+    module: GusfieldNamedPaths.Solution
+    status: draft
+  - source: Theorem 1, number of path sets and nonzero entries
+    lean: GusfieldNamedPathsChallenge.sparse_size
+    module: GusfieldNamedPaths.Solution
+    status: draft
+  - source: Section 1, pairwise path is the symmetric difference of the two root paths
+    lean: GusfieldNamedPathsChallenge.path_is_root_symmetric_difference
+    module: GusfieldNamedPaths.Solution
+    status: draft
