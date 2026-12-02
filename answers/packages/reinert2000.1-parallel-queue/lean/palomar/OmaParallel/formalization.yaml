@@ -1,0 +1,104 @@
+version: v0.4
+project:
+  name: A sharded A* queue for OMA's final exact alignment
+  description: Exact shared-memory final pass and deterministic expansion for weighted
+    quasi-natural alignment.
+  authors:
+  - The-Anh Vu-Le
+  - OpenAI Codex
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W10
+  - 92D20
+sources:
+- title: A sharded A* queue for OMA's final exact alignment
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: An iterative method for faster sum-of-pairs multiple sequence alignment
+  authors:
+  - Knut Reinert
+  - Jens Stoye
+  - Torsten Will
+  type: article
+  id: doi:10.1093/bioinformatics/16.9.808
+  location: The A* algorithm in multiple alignment, pp. 809–810, and Implementation,
+    Parallelization, p. 812
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Ten draft statements and ten explicit unfinished proofs.
+  sorry_count: 10
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary-paper and historical C++ source comparison, algorithm design
+      and proof, OpenMP implementation, exact independent enumeration, and Lean draft.
+fidelity:
+  divergences: Lean models the canonical prefix graph, scoring, pair suffix minimization
+    and the shared round semantics with list reductions. The paper treats the physical
+    queues, mailbox races and finite machine score arithmetic. The implementation
+    uses binary heaps, OpenMP barriers and dynamic programming tables.
+review:
+  status: self-assessed
+  notes: Lean and Comparator compilation were deferred. Exact enumerations verify
+    optimality and reproducibility for 123 synthetic inputs and four OMA 0.98 cases.
+alignment:
+  namespace: OmaParallelChallenge
+  statements:
+  - source: Lemma 1, projecting a full column to an empty pair step resets the suffix
+      lane
+    lean: OmaParallelChallenge.empty_pair_step_resets_lane
+    module: OmaParallel.Solution
+    status: draft
+  - source: Lemma 1, one-step consistency for the actual weighted quasi-natural score
+    lean: OmaParallelChallenge.pair_suffix_is_consistent
+    module: OmaParallel.Solution
+    status: draft
+  - source: Lemma 1, goal value of the conditional pair sum
+    lean: OmaParallelChallenge.lower_bound_vanishes_at_goal
+    module: OmaParallel.Solution
+    status: draft
+  - source: Equation (3), strict lexicographic priority increase even on a reduced-cost
+      tie
+    lean: OmaParallelChallenge.transition_increases_priority
+    module: OmaParallel.Solution
+    status: draft
+  - source: Theorem 2, optimal goal with a feasible incumbent or no bound
+    lean: OmaParallelChallenge.bounded_search_finds_optimal_goal
+    module: OmaParallel.Solution
+    status: draft
+  - source: Theorem 2, settled labels have optimal costs and no duplicate states
+    lean: OmaParallelChallenge.settled_records_are_distinct_and_optimal
+    module: OmaParallel.Solution
+    status: draft
+  - source: Theorem 2, arbitrary owners and serial search agree on goal and settled
+      labels
+    lean: OmaParallelChallenge.batch_and_serial_agree_on_goal_and_records
+    module: OmaParallel.Solution
+    status: draft
+  - source: Theorem 2, reconstructed path has the reported score
+    lean: OmaParallelChallenge.returned_trace_follows_optimal_arcs
+    module: OmaParallel.Solution
+    status: draft
+  - source: Sections 2 and 3, canonical weighted OMA grid instantiates the scheduling
+      theorem
+    lean: OmaParallelChallenge.alignment_grid_is_well_formed
+    module: OmaParallel.Solution
+    status: draft
+  - source: Equation (4), closed count of expanded states for the all-zero family
+    lean: OmaParallelChallenge.equal_length_zero_cost_expanded_count
+    module: OmaParallel.Solution
+    status: draft
