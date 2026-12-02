@@ -4678,7 +4678,69 @@
    "text": "Develop Markov chain Monte Carlo methods for statistical alignment of larger numbers of sequences related by a tree under the TKF model.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 190"
+   "state": "solved",
+   "at": "Discussion, p. 190",
+   "answer": "Handel runs TKF91 local Gibbs updates and refinement above the seven-leaf corner-cutting range. A later indel-peeling method samples TKF91 homology structures jointly with phylogenies and rates.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Handel implements TKF91 Gibbs moves on a supplied binary tree and the experiments exercise the method beyond seven leaves, including 48-leaf simulation configurations. Runs include greedy refinement. They do not measure stationary-chain accuracy.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Evolutionary HMMs: A Bayesian Approach to Multiple Alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/17.9.803",
+       "authors": "Holmes, Bruno",
+       "year": "2001",
+       "shows": "The TKF91 link probabilities factor across branches given the augmented alignment. Exact branch and node conditionals are used in a fixed-tree Gibbs sampler implemented in Handel. Simulations include 48 leaf sequences of mean length 100 nucleotides, and the paper reports BAliBASE comparisons."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Handel implements TKF91 Gibbs moves on a supplied binary tree and the experiments exercise the method beyond seven leaves, including 48-leaf simulation configurations. Runs include greedy refinement. They do not measure stationary-chain accuracy.",
+        "evidence": ["https://doi.org/10.1142/9789814447362_0019", "https://doi.org/10.1093/bioinformatics/17.9.803", "https://github.com/vltanh/phylogenetics-open-questions/blob/285d65c6799a0ca667159547f40c79705e61a046/answers/packages/hein2001.3-tkf91-larger-alignments/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Indel peeling marginalizes unobserved histories, and the corrected window proposal permits joint sampling of leaf homology, trees and rates. The reported ten-globin analysis used two five-million-state runs.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Coestimation of Phylogeny and Sequence Alignment",
+       "url": "https://doi.org/10.1186/1471-2105-6-83",
+       "authors": "Lunter et al.",
+       "year": "2005",
+       "shows": "Indel peeling sums over the internal substitution and indel events for a leaf homology structure under TKF91. The MCMC implementation uses the marginalized likelihood to sample alignments and trees."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Indel peeling marginalizes unobserved histories, and the corrected window proposal permits joint sampling of leaf homology, trees and rates. The reported ten-globin analysis used two five-million-state runs.",
+        "evidence": ["https://doi.org/10.1142/9789814447362_0019", "https://doi.org/10.1186/1471-2105-6-83", "https://github.com/vltanh/phylogenetics-open-questions/blob/285d65c6799a0ca667159547f40c79705e61a046/answers/packages/hein2001.3-tkf91-larger-alignments/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/hein2000": [
@@ -4694,7 +4756,40 @@
    "text": "Replace the geometric equilibrium distribution of sequence lengths of the TKF91 process, which the authors find not believable, so that the statistical-alignment homology test rests on a more realistic model.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Homology test, Statistical alignment based test, p. 275"
+   "state": "solved",
+   "at": "Homology test, Statistical alignment based test, p. 275",
+   "answer": "The Poisson Indel Process gives Poisson stationary length and an ordered-alignment likelihood. Summing alignments supplies the related-pair likelihood for the proposed homology test. Its performance on the original globins remains unmeasured.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Proposition 2 supplies the requested nongeometric stationary length law. Summing ordered alignment weights yields the related-pair term, and the product of stationary word probabilities gives the null. This is an application of the published process. Comparative performance on the original globin tests remains open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Evolutionary Inference via the Poisson Indel Process",
+       "url": "https://doi.org/10.1073/pnas.1220450110",
+       "authors": "Bouchard-Côté, Jordan",
+       "year": "2013",
+       "shows": "The Poisson Indel Process is stationary with a Poisson sequence length of mean $\\lambda/\\mu$. Given an alignment, its likelihood is linear in the number of taxa times alignment length."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Proposition 2 supplies the requested nongeometric stationary length law. Summing ordered alignment weights yields the related-pair term, and the product of stationary word probabilities gives the null. This is an application of the published process. Comparative performance on the original globin tests remains open.",
+        "evidence": ["https://doi.org/10.1006/jmbi.2000.4061", "https://doi.org/10.1073/pnas.1220450110", "https://github.com/vltanh/phylogenetics-open-questions/blob/5879451469c14e27e7288d54cafa04e3212ec777/answers/packages/hein2000.2-poisson-homology-likelihood/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "hein2000.3",
@@ -4799,7 +4894,71 @@
    "text": "Incorporate indels longer than one residue into the TKF91 model, with longer deletions modelled so that the whole process stays time reversible.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 276"
+   "state": "solved",
+   "at": "Discussion, p. 276",
+   "answer": "Miklós, Lunter and Holmes give a reversible law with insertion and deletion of arbitrary contiguous intervals. Their geometric family includes TKF91, and their overlapping-indel likelihood uses finite trajectory truncation.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The ordinary finite-word process allows arbitrary contiguous residue deletions. In the geometric positive-extension case all finite lengths have positive rates. The equilibrium relation is exact, while the finite-trajectory likelihood is an approximation.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A “Long Indel” Model for Evolutionary Sequence Alignment",
+       "url": "https://doi.org/10.1093/molbev/msh043",
+       "authors": "Miklós, Lunter, Holmes",
+       "year": "2004",
+       "shows": "Gives the unrestricted reversible interval process, the detailed-balance rate relation, the geometric family containing TKF91, and a finite-history alignment calculation."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/hein2000.4-published-reversible-long-indels",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The ordinary finite-word process allows arbitrary contiguous residue deletions. In the geometric positive-extension case all finite lengths have positive rates. The equilibrium relation is exact, while the finite-trajectory likelihood is an approximation.",
+        "evidence": ["https://doi.org/10.1006/jmbi.2000.4061", "https://doi.org/10.1093/molbev/msh043", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e7ae414727d86bdebfeece6d4697cf05b9caa7e/answers/packages/hein2000.4-published-reversible-long-indels/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The reversible rate family supports simulations and comparison of approximate finite-time alignment calculations with overlapping indels.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Model of Indel Evolution by Finite-State, Continuous-Time Machines",
+       "url": "https://doi.org/10.1534/genetics.120.303630",
+       "authors": "Holmes",
+       "year": "2020",
+       "shows": "Uses a reversible subfamily of geometric instantaneous indel rates as an option and derives approximate finite-time transducers for overlapping indels."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/hein2000.4-published-reversible-long-indels",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The reversible rate family supports simulations and comparison of approximate finite-time alignment calculations with overlapping indels.",
+        "evidence": ["https://doi.org/10.1006/jmbi.2000.4061", "https://doi.org/10.1534/genetics.120.303630", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e7ae414727d86bdebfeece6d4697cf05b9caa7e/answers/packages/hein2000.4-published-reversible-long-indels/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "hein2000.5",
@@ -4846,7 +5005,69 @@
    "text": "Obtain a practical statistical multiple alignment method from the TKF91 likelihood for many sequences on a tree, using methods other than dynamic programming such as Markov chain Monte Carlo.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 276"
+   "state": "solved",
+   "at": "Discussion, p. 276",
+   "answer": "Handel uses exact local TKF91 Gibbs moves on a supplied tree. Its sampling and refinement experiments include 48 leaves. Indel peeling also supports joint sampling of homology structures, trees and rates.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Local dynamic programs supply Gibbs updates without enumerating the full leaf-coordinate table. The published practical results include finite sampling followed by greedy refinement. They establish neither a mixing time nor posterior accuracy at that size.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Evolutionary HMMs: A Bayesian Approach to Multiple Alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/17.9.803",
+       "authors": "Holmes, Bruno",
+       "year": "2001",
+       "shows": "The TKF91 link probabilities factor across branches given the augmented alignment. Exact branch and node conditionals are used in a fixed-tree Gibbs sampler implemented in Handel. Simulations include 48 leaf sequences of mean length 100 nucleotides, and the paper reports BAliBASE comparisons."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Local dynamic programs supply Gibbs updates without enumerating the full leaf-coordinate table. The published practical results include finite sampling followed by greedy refinement. They establish neither a mixing time nor posterior accuracy at that size.",
+        "evidence": ["https://doi.org/10.1006/jmbi.2000.4061", "https://doi.org/10.1093/bioinformatics/17.9.803", "https://github.com/vltanh/phylogenetics-open-questions/blob/dd2dc2250877365e740805d121caf754b57e05b2/answers/packages/hein2000.6-tkf91-multiple-alignment/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Indel peeling marginalizes unobserved histories, and the corrected window proposal permits joint sampling of leaf homology, trees and rates. The reported ten-globin analysis used two five-million-state runs.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Coestimation of Phylogeny and Sequence Alignment",
+       "url": "https://doi.org/10.1186/1471-2105-6-83",
+       "authors": "Lunter et al.",
+       "year": "2005",
+       "shows": "Indel peeling sums over the internal substitution and indel events for a leaf homology structure under TKF91. The MCMC implementation uses the marginalized likelihood to sample alignments and trees."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Indel peeling marginalizes unobserved histories, and the corrected window proposal permits joint sampling of leaf homology, trees and rates. The reported ten-globin analysis used two five-million-state runs.",
+        "evidence": ["https://doi.org/10.1006/jmbi.2000.4061", "https://doi.org/10.1186/1471-2105-6-83", "https://github.com/vltanh/phylogenetics-open-questions/blob/dd2dc2250877365e740805d121caf754b57e05b2/answers/packages/hein2000.6-tkf91-multiple-alignment/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "hein2000.7",
@@ -16913,7 +17134,76 @@
    "text": "Develop another method for inferring the column letter frequencies, which would yield a new heuristic algorithm for local multiple alignment in the manner of 1STAR+LMW(r).",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Conclusions), p. 6"
+   "state": "solved",
+   "at": "Section 5 (Conclusions), p. 6",
+   "answer": "A Dirichlet-mixture predictive distribution gives a positive normalized column estimator and specifies a new fixed-width seed scan. Published fixed-window comparisons concern BILD Gibbs sampling. The new 1STAR scan's performance remains untested.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "This specifies the requested estimator and its application to the fixed-width scan. The source gives the estimator. The seed-scan adaptation and its performance were not part of the published BILD experiments.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "On approximation algorithms for local multiple alignment",
+       "url": "https://doi.org/10.1145/332306.332311",
+       "authors": "Akutsu, Arimura, Shimozono",
+       "year": "2000",
+       "shows": "The source chooses one contiguous window of fixed width per sequence. Seed frequencies determine independent row-wise log-odds choices, and the resulting candidates are ranked by the original information-content score. The question asks for a different estimator at the seed-frequency step."
+      },
+      {
+       "title": "The Construction and Use of Log-Odds Substitution Scores for Multiple Sequence Alignment",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000852",
+       "authors": "Stephen F. Altschul, John C. Wootton, Elena Zaslavsky, and Yi-Kuo Yu",
+       "year": "2010",
+       "shows": "The Dirichlet-mixture posterior predicts the next letter using a normalized positive distribution. The published sampler uses these probabilities divided by background frequencies to search for one contiguous window in each input sequence. The fixed-width helix-turn-helix comparison reports fewer alignment errors than the comparison sampler in 48 cases and more errors in five."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "This specifies the requested estimator and its application to the fixed-width scan. The source gives the estimator. The seed-scan adaptation and its performance were not part of the published BILD experiments.",
+        "evidence": ["https://doi.org/10.1145/332306.332311", "https://doi.org/10.1371/journal.pcbi.1000852", "https://github.com/vltanh/phylogenetics-open-questions/blob/94c3edf5e7a0ad2ec051b60bf8d3a124102524ca/answers/packages/akutsu2000.4-predictive-column-frequencies/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Text S5 and Table S2 compare the Gibbs procedure on the reported helix-turn-helix problem. These data evaluate a different heuristic from the fixed-profile 1STAR scan.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Construction and Use of Log-Odds Substitution Scores for Multiple Sequence Alignment",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000852",
+       "authors": "Stephen F. Altschul, John C. Wootton, Elena Zaslavsky, and Yi-Kuo Yu",
+       "year": "2010",
+       "shows": "The Dirichlet-mixture posterior predicts the next letter using a normalized positive distribution. The published sampler uses these probabilities divided by background frequencies to search for one contiguous window in each input sequence. The fixed-width helix-turn-helix comparison reports fewer alignment errors than the comparison sampler in 48 cases and more errors in five."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Text S5 and Table S2 compare the Gibbs procedure on the reported helix-turn-helix problem. These data evaluate a different heuristic from the fixed-profile 1STAR scan.",
+        "evidence": ["https://doi.org/10.1145/332306.332311", "https://doi.org/10.1371/journal.pcbi.1000852", "https://github.com/vltanh/phylogenetics-open-questions/blob/94c3edf5e7a0ad2ec051b60bf8d3a124102524ca/answers/packages/akutsu2000.4-predictive-column-frequencies/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/lermen2000": [

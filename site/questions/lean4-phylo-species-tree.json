@@ -11906,14 +11906,208 @@
    "text": "Make reconciled-tree species tree inference take gene tree node support into account, for example by down-weighting duplications and losses inferred from weakly supported nodes (via bootstrap values) during the search for the optimal species tree, instead of relying on fully resolved gene trees with all nodes weighted equally.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Limitations and Future Directions, pp. 103–104; also Introduction, Kinds of Duplications, p. 94"
+   "state": "solved",
+   "at": "Discussion, Limitations and Future Directions, pp. 103–104; also Introduction, Kinds of Duplications, p. 94",
+   "answer": "TIQMAX uses incoming gene-edge bootstrap support in a reconciliation score for candidate species trees. It weights one-sided duplications as loss evidence and skipped species vertices in its rooted model.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "TIQMAX uses incoming-edge support for one-sided duplication loss evidence and skipped species vertices on candidate species trees under its rooted binary, common-leaf-set model. The organismal search is local and uses the paper's event measure.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Tree Reconciliation: Reconstruction of Species Phylogeny by Phylogenetic Gene Trees",
+       "url": "https://doi.org/10.1023/A:1020667228952",
+       "authors": "V. V. V’yugin, M. S. Gelfand, V. A. Lyubetsky",
+       "year": "2002",
+       "shows": "Defines the LCA gene-to-species mapping and weights the loss diagnostics for one-sided duplications and skipped species nodes by bootstrap support on incoming gene-tree edges. The summed score ranks candidate species trees in a local topology search, with published weighted and unit-weight runs."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.1-bootstrap-weighted-reconciliation",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "TIQMAX uses incoming-edge support for one-sided duplication loss evidence and skipped species vertices on candidate species trees under its rooted binary, common-leaf-set model. The organismal search is local and uses the paper's event measure.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1023/A:1020667228952", "https://github.com/vltanh/phylogenetics-open-questions/blob/e5880a7a80b32fd3092c0b25cb3393620cd3c188/answers/packages/page2000.1-bootstrap-weighted-reconciliation/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "This applies confidence to the set of gene-tree moves. It leaves the supplied species tree fixed and compares reconciliation costs with fixed penalties.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Hybrid Micro-Macroevolutionary Approach to Gene Tree Reconstruction",
+       "url": "https://doi.org/10.1089/cmb.2006.13.320",
+       "authors": "Dannie Durand, Bjarni V. Halldórsson, Benjamin Vernot",
+       "year": "2006",
+       "shows": "Uses a support cutoff to define which gene-tree edges may be rearranged against a supplied species tree, with fixed event penalties for each reconciliation. This is a threshold-based way to account for support with a different search variable."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.1-bootstrap-weighted-reconciliation",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "This applies confidence to the set of gene-tree moves. It leaves the supplied species tree fixed and compares reconciliation costs with fixed penalties.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1089/cmb.2006.13.320", "https://github.com/vltanh/phylogenetics-open-questions/blob/e5880a7a80b32fd3092c0b25cb3393620cd3c188/answers/packages/page2000.1-bootstrap-weighted-reconciliation/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "page2000.2",
    "text": "Compute the cost of a species tree over a set of gene trees for each gene, such as a confidence interval around the optimal gene tree (taking e.g. the minimum cost), and use the fit to the species tree to choose among gene trees that sequence data cannot discriminate.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Limitations and Future Directions, p. 104"
+   "state": "solved",
+   "at": "Discussion, Limitations and Future Directions, p. 104",
+   "answer": "Given a species tree and explicit admissible gene-tree lists, exact LCA reconciliation gives each family's minimum and identifies attaining gene trees. TreeFix uses a heuristic search with a likelihood test. Exact clade-assembly optimization has a different search space.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The minimum scan is an application of published reconciliation and LCA algorithms. It takes linear time in the supplied rooted species tree and explicit gene lists for standard additive costs. The confidence sets are inputs.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "New Perspectives on Gene Family Evolution: Losses in Reconciliation and a Link with Supertrees",
+       "url": "https://doi.org/10.1007/978-3-642-02008-7_4",
+       "authors": "Cedric Chauve, Nadia El-Mabrouk",
+       "year": "2009",
+       "shows": "The LCA reconciliation of a given gene tree and species tree minimizes duplication and loss counts. Evaluating each candidate with this mapping and selecting the least cost gives exact reconciliation scoring over each explicit set."
+      },
+      {
+       "title": "The LCA Problem Revisited",
+       "url": "https://doi.org/10.1007/10719839_9",
+       "authors": "Michael A. Bender, Martín Farach-Colton",
+       "year": "2000",
+       "shows": "Gives constant-time least-common-ancestor queries after linear preprocessing of the species tree, so scanning the supplied rooted gene candidates is linear in their total size."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.2-confidence-set-scoring",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The minimum scan is an application of published reconciliation and LCA algorithms. It takes linear time in the supplied rooted species tree and explicit gene lists for standard additive costs. The confidence sets are inputs.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1007/978-3-642-02008-7_4", "https://doi.org/10.1007/10719839_9", "https://github.com/vltanh/phylogenetics-open-questions/blob/14508cd15f682ebd377650b69085acddcf269ea2/answers/packages/page2000.2-confidence-set-scoring/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "TreeFix uses the sequence-likelihood test to screen alternative topologies before comparison by reconciliation. Its rearrangement search is heuristic.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "TreeFix: statistically informed gene tree error correction using species trees",
+       "url": "https://doi.org/10.1093/sysbio/sys076",
+       "authors": "Wu et al.",
+       "year": "2013",
+       "shows": "A local search proposes gene-tree topologies using nearest-neighbor interchange and subtree prune and regraft, minimizes the duplication–loss cost among accepted candidates, and evaluates acceptance at a specified significance level using sequence likelihood."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "TreeFix uses the sequence-likelihood test to screen alternative topologies before comparison by reconciliation. Its rearrangement search is heuristic.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1093/sysbio/sys076", "https://github.com/vltanh/phylogenetics-open-questions/blob/14508cd15f682ebd377650b69085acddcf269ea2/answers/packages/page2000.2-confidence-set-scoring/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The hardness concerns optimizing the species topology. It leaves the linear-time score for a supplied species tree intact.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "From Gene Trees to Species Trees",
+       "url": "https://doi.org/10.1137/S0097539798343362",
+       "authors": "Bin Ma, Ming Li, Louxin Zhang",
+       "year": "2000",
+       "shows": "Proves NP-hardness for choosing a species tree from a collection of given gene trees. Singleton admissible lists give this special case of the confidence-set scoring objective."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.2-confidence-set-scoring",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The hardness concerns optimizing the species topology. It leaves the linear-time score for a supplied species tree intact.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1137/S0097539798343362", "https://github.com/vltanh/phylogenetics-open-questions/blob/14508cd15f682ebd377650b69085acddcf269ea2/answers/packages/page2000.2-confidence-set-scoring/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "With zero sequence penalty it gives a pure reconciliation minimum for its own assembly. The assembly can include topologies absent from an explicit confidence list.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Joint amalgamation of most parsimonious reconciled gene trees",
+       "url": "https://doi.org/10.1093/bioinformatics/btu728",
+       "authors": "Céline Scornavacca, Edwin Jacox, Gergely J. Szöllősi",
+       "year": "2015",
+       "shows": "Gives exact dynamic programming for a reconciliation minimum over gene trees assembled from observed tripartitions against a time-ordered species tree. With zero sequence penalty, this gives the input-list minimum when the list coincides with the assembly set under the same rooting and event rules."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.2-confidence-set-scoring",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "With zero sequence penalty it gives a pure reconciliation minimum for its own assembly. The assembly can include topologies absent from an explicit confidence list.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1093/bioinformatics/btu728", "https://github.com/vltanh/phylogenetics-open-questions/blob/14508cd15f682ebd377650b69085acddcf269ea2/answers/packages/page2000.2-confidence-set-scoring/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "page2000.3",
@@ -11927,7 +12121,205 @@
    "text": "Develop techniques that minimize episodes of multiple (block or whole-genome) duplication rather than individual, independently counted gene duplications, despite that problem being NP-complete.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Limitations and Future Directions, p. 104"
+   "state": "solved",
+   "at": "Discussion, Limitations and Future Directions, p. 104",
+   "answer": "Gene episode parsimony scores candidate species trees by shared duplication episodes. Exact algorithms solve the fixed-tree minimum-episode problem and a separate unrestricted model that also chooses the species topology.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The study evaluates all 10,395 rooted seven-species trees for 7,091 genes. For each species tree its chosen gene-tree rootings minimize individual duplications. This is a shared-episode score with a specified rooting policy.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Inferring Species Trees From Gene Duplication Episodes",
+       "url": "https://doi.org/10.1145/1854776.1854806",
+       "authors": "J. Gordon Burleigh, Mukul S. Bansal, Oliver Eulenstein, Todd J. Vision",
+       "year": "2010",
+       "shows": "Introduces gene episode parsimony to choose the rooted species tree with the fewest duplication episodes. Allows incomparable duplications in a shared location to count once, uses ExactMGD to optimize reconciliations, and exhausts the 10,395 rooted seven-species topologies on 7,091 gene trees. The gene-tree rootings used in the experiment minimize individual duplications for each species tree."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.4-episode-parsimony",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The study evaluates all 10,395 rooted seven-species trees for 7,091 genes. For each species tree its chosen gene-tree rootings minimize individual duplications. This is a shared-episode score with a specified rooting policy.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1145/1854776.1854806", "https://github.com/vltanh/phylogenetics-open-questions/blob/65bee1f224cda8d86de70bb5ecb1330c729afa42/answers/packages/page2000.4-episode-parsimony/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "This objective counts occupied locations, including when several nested events use one location. It is not the number of successive episodes.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Linear-time algorithms for the multiple gene duplication problems",
+       "url": "https://doi.org/10.1109/TCBB.2009.52",
+       "authors": "Cheng-Wei Luo, Ming-Chiang Chen, Yi-Ching Chen, Roger W. L. Yang, Hsiao-Fei Liu, Kun-Mao Chao",
+       "year": "2011",
+       "shows": "Gives linear-time algorithms for fixed-species-tree episode clustering and minimum episodes, counting occupied locations for the first objective and optimizing successive episodes for the second."
+      },
+      {
+       "title": "Locating Large-Scale Gene Duplication Events through Reconciled Trees: Implications for Identifying Ancient Polyploidy Events in Plants",
+       "url": "https://doi.org/10.1089/cmb.2009.0139",
+       "authors": "J. Gordon Burleigh, Mukul S. Bansal, André Wehe, Oliver Eulenstein",
+       "year": "2009",
+       "shows": "Reduces the minimum occupied-location objective on a fixed rooted species tree to a tree-interval cover and solves it exactly in polynomial time."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.4-episode-parsimony",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "This objective counts occupied locations, including when several nested events use one location. It is not the number of successive episodes.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1109/TCBB.2009.52", "https://doi.org/10.1089/cmb.2009.0139", "https://github.com/vltanh/phylogenetics-open-questions/blob/65bee1f224cda8d86de70bb5ecb1330c729afa42/answers/packages/page2000.4-episode-parsimony/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The fixed-tree minimum-episodes objective counts successive events at the same location under GMS relocation rules. It does not search species topologies.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The multiple gene duplication problem revisited",
+       "url": "https://doi.org/10.1093/bioinformatics/btn150",
+       "authors": "Mukul S. Bansal, Oliver Eulenstein",
+       "year": "2008",
+       "shows": "Gives an exact algorithm for optimizing the total number of episodes over allowed LCA-duplication placements in a fixed rooted species tree. A single species location can contain several successive episodes."
+      },
+      {
+       "title": "Linear-time algorithms for the multiple gene duplication problems",
+       "url": "https://doi.org/10.1109/TCBB.2009.52",
+       "authors": "Cheng-Wei Luo, Ming-Chiang Chen, Yi-Ching Chen, Roger W. L. Yang, Hsiao-Fei Liu, Kun-Mao Chao",
+       "year": "2011",
+       "shows": "Gives linear-time algorithms for fixed-species-tree episode clustering and minimum episodes, counting occupied locations for the first objective and optimizing successive episodes for the second."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.4-episode-parsimony",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The fixed-tree minimum-episodes objective counts successive events at the same location under GMS relocation rules. It does not search species topologies.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1093/bioinformatics/btn150", "https://doi.org/10.1109/TCBB.2009.52", "https://github.com/vltanh/phylogenetics-open-questions/blob/65bee1f224cda8d86de70bb5ecb1330c729afa42/answers/packages/page2000.4-episode-parsimony/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "An exact search over location sets gives a minimum while assigning unknown gene-leaf species labels. The search may take exponential time and assumes the species tree is supplied.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Unifying duplication episode clustering and gene-species mapping inference",
+       "url": "https://doi.org/10.1186/s13015-024-00252-8",
+       "authors": "Paweł Górecki, Natalia Rutecka, Agnieszka Mykowiecka, Jarosław Paszek",
+       "year": "2024",
+       "shows": "Gives a dynamic program for feasibility on a supplied episode set, and an exact worst-case exponential algorithm to minimize its size while assigning previously unknown gene-leaf species labels. Assumes the species tree and gene-tree topologies are given."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.4-episode-parsimony",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "An exact search over location sets gives a minimum while assigning unknown gene-leaf species labels. The search may take exponential time and assumes the species tree is supplied.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1186/s13015-024-00252-8", "https://github.com/vltanh/phylogenetics-open-questions/blob/65bee1f224cda8d86de70bb5ecb1330c729afa42/answers/packages/page2000.4-episode-parsimony/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The rooted binary gene-tree model permits repeated species labels and extra duplications, with strict ancestry along gene edges. The bound is polynomial for this unrestricted model.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Polynomial-Time Algorithms for Phylogenetic Inference Problems Involving Duplication and Reticulation",
+       "url": "https://doi.org/10.1109/TCBB.2019.2934957",
+       "authors": "Leo van Iersel, Remie Janssen, Mark Jones, Yukihiro Murakami, Norbert Zeh",
+       "year": "2020",
+       "shows": "For rooted binary gene trees with repeated species labels allowed, gives a polynomial algorithm optimizing both the species tree and total episodes in the unrestricted duplication-mapping model. Allows additional duplications and enforces strict ancestry along gene edges. Also solves the alternative objective of maximum root-to-leaf episode count."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.4-episode-parsimony",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The rooted binary gene-tree model permits repeated species labels and extra duplications, with strict ancestry along gene edges. The bound is polynomial for this unrestricted model.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1109/TCBB.2019.2934957", "https://github.com/vltanh/phylogenetics-open-questions/blob/65bee1f224cda8d86de70bb5ecb1330c729afa42/answers/packages/page2000.4-episode-parsimony/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The search considers episode placements in the prescribed class of rootings and reconciliations. It leaves other rootings and species topologies outside the calculation.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Inferring duplication episodes from unrooted gene trees",
+       "url": "https://doi.org/10.1186/s12864-018-4623-z",
+       "authors": "Jarosław Paszek, Paweł Górecki",
+       "year": "2018",
+       "shows": "Optimizes episodes and reconciliations over rootings attaining the minimum individual-duplication count on a fixed species tree."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/page2000.4-episode-parsimony",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The search considers episode placements in the prescribed class of rootings and reconciliations. It leaves other rootings and species topologies outside the calculation.",
+        "evidence": ["https://doi.org/10.1006/mpev.1999.0676", "https://doi.org/10.1186/s12864-018-4623-z", "https://github.com/vltanh/phylogenetics-open-questions/blob/65bee1f224cda8d86de70bb5ecb1330c729afa42/answers/packages/page2000.4-episode-parsimony/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "page2000.5",
