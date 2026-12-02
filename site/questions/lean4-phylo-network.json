@@ -1892,23 +1892,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 1.2.1 (Main Result), pp. 3–4; Section 9 (Future Work and Open Questions), p. 12",
-   "answer": "Yes: when $M$ can be derived on a galled-tree, every reduced galled-tree for $M$ (one gall per non-trivial component of the conflict graph, the fewest recombinations of any galled-tree) uses exactly $m_M$ recombinations, the minimum over all phylogenetic networks for $M$, even with multiple-crossover recombination. The journal version of the paper proves this with a modified Myers-Griffiths lower bound, for input without duplicate columns.",
+   "answer": "For the specified ancestral sequence, a reduced galled-tree uses exactly one recombination per nontrivial conflict component. The expanded journal article proves that this is globally minimal among networks deriving the same input with the same ancestor, even when a competitor can use multiple crossover points at a recombination node.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "This settles the 2003 fixed-ancestor conjecture for the reduced galled-tree. The corresponding claim for a root that may vary is separate. The journal article handles duplicate columns in a separate reconstruction section because their positions can affect feasibility.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Optimal, efficient reconstruction of phylogenetic networks with constrained recombination",
        "url": "https://doi.org/10.1142/s0219720004000521",
        "authors": "Gusfield, Eddhu, Langley",
        "year": "2004",
-       "shows": "Section 8 proves that every reduced galled-tree for $M$ uses exactly $m_M$ recombinations, so a galled-tree minimizes the number of recombinations over all phylogenetic networks for $M$, even with multiple-crossover recombination."
+       "shows": "Gusfield, Eddhu and Langley prove that when a binary sequence matrix $M$ with no duplicate columns is derivable on a reduced galled-tree with $k$ galls at the specified ancestor, every competing network at that ancestor needs at least $k$ recombination nodes, even with multiple-crossover nodes."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This settles the 2003 fixed-ancestor conjecture for the reduced galled-tree. The corresponding claim for a root that may vary is separate. The journal article handles duplicate columns in a separate reconstruction section because their positions can affect feasibility.",
+        "evidence": ["https://doi.org/10.1109/csb.2003.1227337", "https://doi.org/10.1142/s0219720004000521", "https://doi.org/10.1142/S0219720004000521"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -2006,18 +2019,18 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 3.1 (Selecting the recombination point r on Q), p. 189",
-   "answer": "Verified entry-oracle lower bounds distinguish recognition and cover access from published $O(v+e)$ list-input bounds. The source counts vertices and leaves representation unspecified, so its intended node-linear conjecture remains unresolved. Classical prior algorithms and the narrower new oracle obstruction are recorded separately.",
+   "answer": "On adjacency lists, biconvex recognition and minimum vertex cover can both be done in $O(v+e)$ time. When only adjacency-entry queries are available, a draft on GitHub gives quadratic lower bounds on sparse connected graphs for both tasks. Given a suitable convex order with interval endpoints, the matching step can use that representation. The source's conjecture did not specify its input model.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The lower bound rules out vertex-linear query algorithms when the only input access is to individual adjacency entries, with the labelled bipartition supplied. It does not rule out algorithms for adjacency lists or compact interval input.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Biconvex graph subroutines: input size and entry access",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gusfield2004-optimal.1-biconvex-input-models",
-       "shows": "Verified explicit connected sparse graph families and adaptive deterministic/finite-randomized entry-query lower bounds, including chain/biconvex cover optimum2 versus3 and a caterpillar/induced-six-cycle recognition pair. Catalogue contribution Partial: published $O(v+e)$ algorithms are prior input-size bounds and the source does not specify its intended representation for a node-linear conjecture. The original PR remains open.",
+       "shows": "The draft proves quadratic adjacency-entry query lower bounds for biconvex recognition and minimum vertex cover even on connected sparse graphs. In the cover family, all inputs are chain graphs and the optimum is two or three. For a finite randomized algorithm with error at most $\\epsilon$ on each input, the baseline requires at least $(1-2\\epsilon)pq$ expected queries in the family with $p+q+2$ vertices.",
        "draft": true
       }
      ],
@@ -2051,37 +2064,136 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The lower bound rules out vertex-linear query algorithms when the only input access is to individual adjacency entries, with the labelled bipartition supplied. It does not rule out algorithms for adjacency lists or compact interval input.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://github.com/vltanh/phylogenetics-open-questions/blob/7f8601f723961df9e8352fad74f5419f16665a0b/answers/packages/gusfield2004-optimal.1-biconvex-input-models/docs/paper.tex", "https://doi.org/10.1016/S0166-218X(99)00217-6"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "For adjacency lists the two requested tasks are linear in input size. This does not imply a bound linear in the number of vertices alone on dense graphs.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Biconvex graphs: ordering and algorithms",
+       "url": "https://doi.org/10.1016/S0166-218X(99)00217-6",
+       "authors": "Nesrine Abbas and Lorna K. Stewart",
+       "year": "2000",
+       "shows": "Abbas and Stewart describe $O(v+e)$ sequential biconvex recognition and matching bounds. An alternating-reachability pass of the same order converts a maximum matching into a minimum vertex cover."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For adjacency lists the two requested tasks are linear in input size. This does not imply a bound linear in the number of vertices alone on dense graphs.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://doi.org/10.1016/S0166-218X(99)00217-6"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This addresses the cover subproblem via matching. Input representation determines the cost of locating the order and scanning the edges. The original matching analysis and later linear implementations should be distinguished.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Efficient algorithms for finding maximum matchings in convex bipartite graphs and related problems",
+       "url": "https://doi.org/10.1007/BF00264533",
+       "authors": "Witold Lipski, Franco P. Preparata",
+       "year": "1981",
+       "shows": "Lipski and Preparata give algorithms for finding consecutive orderings and for maximum matching on convex bipartite graphs. For a given maximum matching, alternating reachability produces a minimum vertex cover of the bipartite graph."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This addresses the cover subproblem via matching. Input representation determines the cost of locating the order and scanning the edges. The original matching analysis and later linear implementations should be distinguished.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://doi.org/10.1007/BF00264533"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This accelerates the matching step when the interval representation is supplied. It does not discover a convex order from an adjacency-entry oracle.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A linear-time algorithm for a special case of disjoint set union",
+       "url": "https://doi.org/10.1016/0022-0000(85)90014-5",
+       "authors": "Harold N. Gabow, Robert E. Tarjan",
+       "year": "1985",
+       "shows": "Gabow and Tarjan use their linear-time disjoint-set union algorithm to implement the convex bipartite matching method in time linear in the compact representation consisting of the convex order and neighbor intervals."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This accelerates the matching step when the interval representation is supplied. It does not discover a convex order from an adjacency-entry oracle.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://doi.org/10.1016/0022-0000(85)90014-5"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The two tests give recognition in time linear in an explicit adjacency-list input. Its dependence on the number of edges matters when the requested bound counts only vertices.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Testing for the consecutive ones property, interval graphs, and graph planarity using PQ-tree algorithms",
        "url": "https://doi.org/10.1016/S0022-0000(76)80045-1",
        "authors": "Kellogg S. Booth, George S. Lueker",
        "year": "1976",
-       "shows": "Tests the consecutive-ones property in time linear in the size of the matrix; applied to each side of the bipartition, this tests bi-convexity (both sides convex, with independent orderings) in time linear in the size of the graph."
-      },
-      {
-       "title": "Efficient algorithms for finding maximum matchings in convex bipartite graphs and related problems",
-       "url": "https://doi.org/10.1007/BF00264533",
-       "authors": "Witold Lipski, Franco P. Preparata",
-       "year": "1981",
-       "shows": "Finds a maximum matching of a convex bipartite graph in near-linear time; by Konig's theorem a minimum node cover follows from a maximum matching in linear time."
-      },
-      {
-       "title": "A linear-time algorithm for a special case of disjoint set union",
-       "url": "https://doi.org/10.1016/0022-0000(85)90014-5",
-       "authors": "Harold N. Gabow, Robert E. Tarjan",
-       "year": "1985",
-       "shows": "Its linear-time union-find makes the convex bipartite matching algorithm run in linear time."
+       "shows": "Booth and Lueker's consecutive-ones algorithm runs in $O(a+b+e)$ for an $a$ by $b$ Boolean matrix given by its $e$ nonzero entries. Applying it to a bipartite adjacency matrix and its transpose finds the two independent orderings witnessing biconvexity, if they exist."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The two tests give recognition in time linear in an explicit adjacency-list input. Its dependence on the number of edges matters when the requested bound counts only vertices.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://doi.org/10.1016/S0022-0000(76)80045-1"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -2106,18 +2218,47 @@
    "tag": "direction",
    "state": "solved",
    "at": "Section 11 (Program, Future Work and Open Questions), p. 211",
-   "answer": "Gusfield (2005) resolved root-unknown galled-tree reconstruction, including global recombination optimality and an $O(nm+n^3)$ algorithm. DOI 10.1016/j.jcss.2004.12.009.",
+   "answer": "Given $n$ binary sequences of length $m$, Gusfield finds a root-unknown galled-tree if one exists in $O(nm+n^3)$ time. The returned solution minimizes the number of recombination nodes even among networks with other roots or multiple-crossover events. A draft on GitHub formalizes the finite scan over candidate roots using the published network theorems as hypotheses.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The algorithm can reject inputs admitting no galled-tree. Global optimality applies when a galled-tree exists under the corresponding model. The proof also shows that an optimal single-crossover galled-tree can be rooted at an observed sequence.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Optimal, efficient reconstruction of root-unknown phylogenetic networks with constrained and structured recombination",
+       "url": "https://doi.org/10.1016/j.jcss.2004.12.009",
+       "authors": "Gusfield",
+       "year": "2005",
+       "shows": "Gusfield gives an $O(nm+n^3)$ algorithm for optimal root-unknown galled-tree reconstruction from $n$ binary sequences of length $m$. When a single-crossover galled-tree exists, the minimum number of recombination nodes over all ancestral sequences and competing networks, including multiple-crossover competitors, equals the number of nontrivial four-gamete incompatibility components. Theorem 4.1 gives the version with multiple-crossover galled-trees."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The algorithm can reject inputs admitting no galled-tree. Global optimality applies when a galled-tree exists under the corresponding model. The proof also shows that an optimal single-crossover galled-tree can be rooted at an observed sequence.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://doi.org/10.1016/j.jcss.2004.12.009", "https://csiflabs.cs.ucdavis.edu/~gusfield/unrootedform.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The draft abstracts the observed-root scan already described by Gusfield and formalizes finite minimization and its transfer under explicit hypotheses. It uses the fixed-root solver specification and the published structural and optimality theorems as premises.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Root-unknown galled-tree reconstruction — literature closure",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gusfield2004-optimal.4-root-unknown-closure",
-       "shows": "Three Solution targets passed the pinned Lean build, axiom audit and Comparator Lean-kernel replay. The finite minimization and optimality transfer use three explicit literature and fixed-root solver premises.",
+       "shows": "The draft proves an abstract finite-root minimization theorem. Given correct fixed-root solvers, a domination property for listed roots, and existence of a globally optimal feasible object, scanning the roots and keeping the least-cost feasible output transfers global optimality over all competitors. The galled-tree application uses at most $n$ solver calls.",
        "draft": true
       }
      ],
@@ -2141,22 +2282,20 @@
        ]
       }
      ],
-     "stages": {}
-    },
-    {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
-     "publication": "published",
-     "check": "unchecked",
-     "works": [
-      {
-       "title": "Optimal, efficient reconstruction of root-unknown phylogenetic networks with constrained and structured recombination",
-       "url": "https://doi.org/10.1016/j.jcss.2004.12.009",
-       "authors": "Gusfield",
-       "year": "2005"
-      }
-     ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The draft abstracts the observed-root scan already described by Gusfield and formalizes finite minimization and its transfer under explicit hypotheses. It uses the fixed-root solver specification and the published structural and optimality theorems as premises.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://github.com/vltanh/phylogenetics-open-questions/blob/7f8601f723961df9e8352fad74f5419f16665a0b/answers/packages/gusfield2004-optimal.4-root-unknown-closure/docs/paper.tex", "https://doi.org/10.1142/S0219720004000521", "https://doi.org/10.1016/j.jcss.2004.12.009"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -2174,37 +2313,94 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 11 (Program, Future Work and Open Questions), p. 211",
-   "answer": "Haplotyping via galled-tree networks is NP-complete, even when every gall has at most $k$ mutations for any fixed $k \\ge 3$, so it has no polynomial-time algorithm unless $\\mathrm{P} = \\mathrm{NP}$. Polynomial algorithms exist for a single gall and, under a natural condition on the genotype matrix, for galls with two mutations each.",
+   "answer": "Deciding whether a diploid genotype matrix has an explanation on a galled-tree is NP-complete, even when each gall is allowed at most $k$ mutations for any fixed $k\\ge3$. One paper gives an exact polynomial algorithm for two-mutation galls under a condition on the genotype matrix. The cited single-recombination search is exponential in the worst case under its uniqueness assumption.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The hardness concerns finding the phased haplotypes together with a galled-tree explanation. It leaves efficient algorithms for the separate problem where the haplotype sequences are already given.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Haplotype inferring via galled-tree networks is NP-complete",
        "url": "https://doi.org/10.1089/cmb.2009.0117",
-       "authors": "Arvind Gupta, Mehdi M. Karimi, Jan Manuch, Ladislav Stacho, Xiaohong Zhao",
+       "authors": "Arvind Gupta, Mohammad M. Karimi, Ján Maňuch, Ladislav Stacho and Xiaohong Zhao",
        "year": "2010",
-       "shows": "Proves that haplotyping via galled-tree networks (finding haplotypes for a genotype matrix that can be derived on a galled-tree) is NP-complete, even when every gall has at most $k$ mutations for any $k \\ge 3$."
-      },
+       "shows": "Gupta et al. prove that deciding whether a diploid genotype matrix has a haplotype resolution generated on a galled-tree is NP-complete. The result still holds for galls with at most $k$ mutations for each fixed $k\\ge3$."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The hardness concerns finding the phased haplotypes together with a galled-tree explanation. It leaves efficient algorithms for the separate problem where the haplotype sequences are already given.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://doi.org/10.1089/cmb.2009.0117", "https://pubmed.ncbi.nlm.nih.gov/20937016/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This gives a practical search for the single-gall subproblem. The paper states an exponential worst-case bound for single recombination. Its polynomial-time result under the uniqueness assumption is for a single homoplasy.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "Algorithms for Imperfect Phylogeny Haplotyping (IPPH) with a Single Homoplasy or Recombination Event",
        "url": "https://doi.org/10.1007/11557067_13",
        "authors": "Yun S. Song, Yufeng Wu, Dan Gusfield",
        "year": "2005",
-       "shows": "Gives a polynomial-time algorithm when the galled-tree has a single gall."
-      },
+       "shows": "Song, Wu and Gusfield split the genotype matrix at a candidate breakpoint and compare the perfect phylogenies inferred for the left and right blocks using a single subtree prune-and-regraft criterion. The method assumes uniqueness of the blockwise perfect-phylogeny haplotyping solutions and enumerates cut-subtrees in the worst case."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This gives a practical search for the single-gall subproblem. The paper states an exponential worst-case bound for single recombination. Its polynomial-time result under the uniqueness assumption is for a single homoplasy.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://doi.org/10.1007/11557067_13", "https://csiflabs.cs.ucdavis.edu/~gusfield/wabifinal.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The algorithm applies to any number of two-mutation galls under its matrix condition. It does not settle the same gall restriction for arbitrary genotype matrices.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "Algorithm for haplotype inference via galled-tree networks with simple galls",
        "url": "https://doi.org/10.1089/cmb.2010.0145",
-       "authors": "Arvind Gupta, Jan Manuch, Ladislav Stacho, Xiaohong Zhao",
+       "authors": "Arvind Gupta, Ján Maňuch, Ladislav Stacho and Xiaohong Zhao",
        "year": "2012",
-       "shows": "Gives a polynomial-time algorithm when every gall has two mutations, under a natural condition on the genotype matrix."
+       "shows": "Gupta, Maňuch, Stacho and Zhao give a polynomial algorithm for galls having exactly two mutations when the genotype matrix has their weak property. One sufficient condition is that every column containing a heterozygous entry also contains a homozygous-one entry."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The algorithm applies to any number of two-mutation galls under its matrix condition. It does not settle the same gall restriction for arbitrary genotype matrices.",
+        "evidence": ["https://doi.org/10.1142/s0219720004000521", "https://doi.org/10.1089/cmb.2010.0145", "https://pubmed.ncbi.nlm.nih.gov/22468709/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -11102,23 +11298,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 9, Limitation and Extension of Condition (X1) and (X2), p. 22",
-   "answer": "Many natural classes, among them trees, regular level-1 networks and several classes of normal networks, are encoded by their LCA relations, and the obstruction to encoding is exactly the information lost under 2-regularization; a necessary and sufficient condition for a class to be encoded is left open, and the results are in a preprint.",
+   "answer": "A preprint shows that the full LCA relation determines the 2-regularization, obtained by retaining unique LCAs of one or two leaves and deleting shortcuts. If the original network can be recovered from that graph within its class, the relation encodes the class. The preprint proves this for trees, regular level-1 networks, and several normal-network classes. An intrinsic structural characterization of all encoded classes remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The reduction shows that recoverability from the 2-regularization within a class suffices for the full relation to encode it. The relation can still distinguish graphs with isomorphic 2-regularizations, so this is a sufficient condition. A structural characterization across classes remains open.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Encoding Phylogenetic Networks with Least Common Ancestor Constraints",
        "url": "https://arxiv.org/abs/2606.16963",
        "authors": "Hellmuth, Lindeberg, Moulton",
        "year": "2026",
-       "shows": "Proves that the canonical DAG of the LCA relation is isomorphic to the 2-regularization of the DAG, so a class is encoded whenever 2-regularization loses nothing within it, and shows that trees, regular level-1 networks, shortcut-free 2-lca-relevant DAGs, regular networks with binary clustering systems or closed weak hierarchies, and several classes of normal networks are encoded."
+       "shows": "Hellmuth, Lindeberg and Moulton show that the canonical DAG of the full leaf-pair LCA relation is isomorphic to the 2-regularization. They obtain encoding for shortcut-free 2-LCA-relevant DAGs and additional families, including phylogenetic trees, regular level-1 networks and binary normal networks."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction shows that recoverability from the 2-regularization within a class suffices for the full relation to encode it. The relation can still distinguish graphs with isomorphic 2-regularizations, so this is a sufficient condition. A structural characterization across classes remains open.",
+        "evidence": ["https://doi.org/10.1016/j.tcs.2026.116114", "https://arxiv.org/abs/2606.16963"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -11925,25 +12134,67 @@
    "text": "Is the cophylogeny reconstruction problem NP-complete when both the host and the parasite phylogenies are trees (widely conjectured, but open)?",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "solved",
+   "state": "partial",
    "at": "Section 6 (Conclusion), p. 116",
-   "answer": "Cophylogeny reconstruction for a host tree and a parasite tree, with cospeciation, duplication, host switch and loss events and time zones, is NP-complete.",
+   "answer": "For two rooted binary trees, the cophylogeny decision problem with time zones and separate upper bounds for the four event counts is NP-complete. An independent result gives NP-hardness for a related undated gene-tree model with a weighted duplication-and-transfer objective, free losses and global time consistency. These are distinct formulations of the two-tree question.",
    "by": [
     {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "relation": "partial_answer",
+     "scope": "The decision problem uses one bound per event count, whereas the original 2009 optimization problem uses a total weighted cost. The proof classifies the separate-budget formulation for two rooted binary trees with the stipulated time zones.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "The Cophylogeny Reconstruction Problem Is NP-Complete",
        "url": "https://doi.org/10.1089/cmb.2009.0240",
        "authors": "Ovadia et al.",
        "year": "2011",
-       "shows": "Proves, by a reduction from 3SAT, that the cophylogeny reconstruction decision problem is NP-complete when both the host and parasite phylogenies are trees."
+       "shows": "Ovadia and coauthors prove NP-completeness of deciding whether host and parasite trees admit a time-consistent reconciliation within given event-count bounds. The input specifies time zones and the allowed events include cospeciation, duplication, host switching and loss."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The decision problem uses one bound per event count, whereas the original 2009 optimization problem uses a total weighted cost. The proof classifies the separate-budget formulation for two rooted binary trees with the stipulated time zones.",
+        "evidence": ["https://doi.org/10.1089/cmb.2008.0084", "https://doi.org/10.1089/cmb.2009.0240"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This gives hardness for a scalar duplication-and-transfer objective on two undated trees, with losses uncharged and global time consistency. The timing constraints and event accounting differ from the formulation in the original question.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Simultaneous Identification of Duplications and Lateral Gene Transfers",
+       "url": "https://doi.org/10.1109/TCBB.2010.14",
+       "authors": "Tofigh, Hallett, Lagergren",
+       "year": "2011",
+       "shows": "Tofigh, Hallett and Lagergren prove NP-hardness for optimizing a time-consistent duplication and transfer scenario on an undated species tree. The optimized score in the hardness result charges duplications and transfers."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This gives hardness for a scalar duplication-and-transfer objective on two undated trees, with losses uncharged and global time consistency. The timing constraints and event accounting differ from the formulation in the original question.",
+        "evidence": ["https://doi.org/10.1089/cmb.2008.0084", "https://doi.org/10.1109/TCBB.2010.14", "https://pubmed.ncbi.nlm.nih.gov/21233529/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
