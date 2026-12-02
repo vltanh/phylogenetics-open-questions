@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Whole-sequence rejection by Clustal X segment scores}
+\author{Codex \and vltanh (research direction)}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Thompson et al.\ proposed rejecting entire sequences from automatically constructed protein alignments if they contain a sufficiently low-scoring segment. We show that the worst component of the bidirectional low-scoring mask is exactly the most negative gap-delimited score sum. A one-pass scan therefore gives the same whole-row statistic. Its exact finite-length null tail is computable by a finite-state absorbing calculation under a supplied integer-score Markov model. Conditional row budgets then bound the chance of any false exclusion across the database, including dependent rows. The statistical guarantee depends on the supplied acceptable-row model.
+\end{abstract}
+
+\section{The historical test and published database filtering}
+Clustal X scores each residue against a weighted signed profile of the other rows of its alignment. It highlights segments by taking the intersection of forward and backward runs of negative accumulated score, after clearing positive-score edges \cite[pp.~4878--4880]{thompson}. The first application proposed under Further uses on pp.~4881--4882 is to screen automatically built multiple alignments by removing a whole sequence when it contains a segment whose score is below a cutoff. The authors mention sequencing or alignment errors and natural divergence as distinct explanations for low scores \cite[p.~4881]{thompson}. Their proposal supplies neither an aggregate cutoff calibration nor a rule for separating these causes.
+
+Thompson et al.'s norMD is an objective function for multiple-alignment quality \cite{normd}. RASCAL uses mean-distance column scores from norMD to locate conserved global and subfamily blocks, then diagnoses and realigns regions with errors, including termini \cite[pp.~1156--1157]{rascal}. LEON uses conserved subfamily blocks, profile matches, chaining and minimum region score and length. A row is removed if it contains no region homologous to the query that meets the thresholds. The fitted LEON example uses a per-core minimum score $x=5$, a maximum inter-block distance $d=40$, a region score threshold $T=280$, and a total core block length bound $L=21$ \cite[pp.~1300--1302, Fig.~2]{leon}. LEON-BIS adds a segment-level Bayesian check against a background sequence and also removes rows when no conserved region passes its score cutoff \cite[Methods, Definition of regions and removal of unrelated sequences]{leonbis}. A row with both an acceptable core and a deeply negative segment can therefore have different outcomes under the two criteria.
+
+PipeAlign combines sequence retrieval, alignment, correction and whole-row validation \cite{pipealign}. One high-throughput application used MAFFT, RASCAL verification and LEON removal of unrelated rows for collections of alignments from a vertebrate proteome database \cite[Methods, Putative orthologs based on sequence similarity]{pros}. DbW used LEON and RASCAL in a family-specific automatic alignment update workflow, with reference-profile and annotation-based filters \cite[pp.~1438--1439, Methods and Fig.~1]{dbw}. Seqrutinator likewise filters complete rows from automated multiple alignments. Its lower-tail HMMER outlier modules by default use $Q_1-1.5\,\mathrm{IQR}$, while two other modules target long runs of different gap patterns \cite[Methods, Seqrutinator pipeline and Fig.~2]{seqrutinator}. These published cases support the feasibility of whole-row filtering. Our exact statistic uses the historical Clustal X signed segments and answers a different criterion from a lack of homologous regions, a weak total profile hit, or a long gap.
+
+\section{The worst original segment}
+Consider one fixed row of an alignment of width $N$, with signed profile scores $s_j$ at its residues, in original alignment coordinates. A gap is represented by $\bot$ and delimits runs. The paper uses branch-proportional sequence weights and a signed substitution matrix, defaulting to Gonnet PAM 250, with the tested row excluded \cite[pp.~4878--4880]{thompson}. For example, with fixed positive weights $w_k$ and gap contributions zero, a rational leave-one-out score for row $i$ is
+\[
+s_j=\frac{\sum_{k\ne i} w_k C(A_{ij},A_{kj})}{\sum_{k\ne i} w_k},
+\quad A_{ij}\ne-,\qquad C(a,-)=0 .
+\]
+The theorem uses the supplied signed scores irrespective of how the weights were obtained or whether column scaling was applied. Archived Clustal X 1.83 scales by column occupancy, resets at a gap, and strips nonnegative-score fringe positions \cite[lines 863--913]{archive}. The paper describes clearing positive-score fringe positions. We permit either edge convention. The display-length filter is optional in the software and is excluded here. A cutoff in score tests the underlying segments.
+
+Define $F_0=0$ and $F_j=\min(0,F_{j-1}+s_j)$ at residues, with $F_j=0$ at gaps. To clean the forward mask, clear the maximal trailing positive-score stretch of each consecutive negative run, including zeros when using the nonnegative convention. Apply the same rule to the reversed row for the backward mask, then reverse its result. Their intersection defines marked segments as maximal contiguous runs of marked columns. Each such run $I$ has severity $-\sum_{j\in I}s_j$. Define row severity $T$ as the maximum of zero and these component severities.
+
+\begin{theorem}[Exact reduction to a single scan]\label{thm:row}
+Let a valid interval be a nonempty interval of residue columns containing no gaps. Then
+\[
+ T=\max\left(\{0\}\cup
+     \left\{-\sum_{j\in I}s_j: I \mbox{ a valid interval}\right\}\right)
+  =\max_{0\le j\le N}D_j ,
+\]
+where $D_0=0$ and $D_j=\max(0,D_{j-1}-s_j)$ at residues, with $D_j=0$ at a gap. If $T>0$, every shortest valid interval attaining $T$ is a marked component in both edge conventions. Computing $T$ takes $O(N)$ operations and constant extra storage after scoring.
+\end{theorem}
+\begin{proof}
+By induction, $F_j$ is the minimum of zero and the scores of valid intervals ending at $j$. At gaps the only candidate is zero. The reversed recurrence has the analogous property for intervals starting at $j$. Thus $-F_j=D_j$ gives the maximum deficit ending at $j$.
+
+If the minimum nonempty interval score is negative, take a shortest attaining interval $[a,b]$. Every nonempty prefix and suffix has strictly negative score. For a proper prefix with nonnegative score, removing it improves the total or preserves it at a shorter length. The suffix argument is identical. Therefore at every column inside $[a,b]$ both raw directional calls are negative. The first and last scores are strictly negative, so neither fringe cleanup clears a position inside. If the immediately preceding column is a residue and its raw forward call is negative, a negative interval ending there can be prepended to improve the minimum. Thus this preceding column is unmarked. The backward argument for the following column is identical. An absent column or gap is also unmarked. The interval is therefore a full component of the two-pass mask.
+
+Every marked component is itself a valid interval, giving the opposite bound. If there is no negative interval, no raw call is negative. This proves the identity in all cases. Only the current loss and its running maximum are needed.
+\end{proof}
+
+The gap rule matters. With scores $(-3,1,-3,\bot,-2,-2)$ the two largest deficit components have losses $5$ and $4$. The row is excluded at inclusive loss cutoff $H=5$. An optional display-length threshold can hide a severe short component. For example $(-5,3,3,-1,-1)$ has marked segments of lengths one and two. The one-residue loss $5$ disappears if a minimum displayed length of two is imposed.
+
+\section{Exact conditional cutoff}
+Condition on the scoring profile, row weights, alignment design, covariates and any other information used to specify the null. A fixed gap layout is one possible component of this context. The law under which the tested row is acceptable is supplied by the user. The signed score outputs, after multiplication by a common positive scale if needed, take integer values and may also emit a gap. At column $j$, a finite hidden state $z$ evolves jointly with the score according to a probability kernel $K_j(z,z',s)$ with finite support. The initial distribution is $\pi$. Independent but position-dependent residues correspond to one hidden state, with the score probabilities induced by evaluating the frozen profile on the permitted residues. A Markov background can use the last observed residue as hidden state, and transitions may continue across a gap while the loss resets.
+
+Fix an integer $H\ge1$. Reject the whole row when $T\ge H$. Let $\Phi(d,s)=\max(0,d-s)$ on scores and $\Phi(d,\bot)=0$. Store the nonabsorbed masses $Q_j(z,d)$ on $0\le d<H$, initially $Q_0(z,0)=\pi(z)$. For each transition, move the mass
+\[
+ Q_{j-1}(z,d)\,K_j(z,z',s)
+\]
+to $(z',\Phi(d,s))$ if $\Phi(d,s)<H$ and drop it from $Q$ otherwise.
+
+\begin{theorem}[Finite null probability]\label{thm:null}
+The exact conditional probability of exclusion is
+\[1-\sum_{z,d}Q_N(z,d).\]
+For $h$ hidden states and $K$ nonzero kernel entries over all columns, one evaluation takes $O(H(h+K))$ arithmetic operations and $O(hH)$ working memory. The smallest integer cutoff with conditional risk at most a supplied $\alpha\in[0,1]$ can be found by binary search.
+\end{theorem}
+\begin{proof}
+Inductively $Q_j(z,d)$ is the probability that the hidden state is $z$, the loss is $d$, and every loss through column $j$ is below $H$. The recursion propagates exactly the conditional Markov weight of such prefixes and disallows new crossings. Complementation proves the formula. Iterating the allowed loss levels for each transition gives the stated bounds after initialization.
+
+The tail event shrinks with $H$. A finite upper bound for the loss is the sum over columns of the maximum of zero and the largest possible loss from one score, with a gap contributing zero. One more than this bound has tail zero. Binary search over the positive cutoffs is therefore valid even for degenerate cases and ties.
+\end{proof}
+
+For example, if three columns independently emit signed scores $+1,-1$ with probability $1/2$ each, a cutoff of $2$ rejects with probability $3/8$. A fixed gap between the second and third column prevents crossings from using scores on both sides, reducing the probability to $1/4$.
+
+The reflected path is a one-sided cumulative sum. Brook and Evans used absorbing Markov chains to compute cumulative-sum run-length distributions \cite[pp.~539--541]{brook}. Karlin and Altschul derived significance formulas for high-scoring segments under a sequence background \cite[pp.~2264--2265]{karlin}. We use the exact finite sequence calculation with position-specific kernels and gap resets. The component identity connects it to the two cleaned Clustal X passes.
+
+\section{Database guarantee and scope}
+Suppose a finite database has a fixed set $G$ of acceptable rows. For each such row $i$, suppose that the supplied conditional acceptable-row law is correct for its screening context and that its threshold has conditional exclusion risk at most $\alpha_i$. Integrating over each row's context gives unconditional risk at most $\alpha_i$. The union bound therefore gives
+\[
+ \Pr(\text{any acceptable row excluded})\le \sum_{i\in G}\alpha_i .
+\]
+The row calculations may be dependent through a common alignment or phylogeny. The bound holds for a single screening run with thresholds chosen from the conditioned context. Choosing alignment settings, reweighting factors, or the null from the tested row can change that conditional law. External or otherwise justified calibration is needed in those cases. Repeated screenings require a joint budget and valid conditional models at the repeated steps.
+
+As a practical cutoff the rule fixes the user-specified meaning of an acceptable row through its model. The mathematical risk does not show that rejected rows are erroneous, nor that they are functionally unrelated. Divergent legitimate subfamilies, errors shared across a clade, and ambiguous alignment regions can look different under the assumed profile law. Establishing the original claim of biological improvement requires labelled database alignments and a measured sensitivity and specificity trade-off.
+
+\section*{Attribution}
+Julie D. Thompson, Toby J. Gibson, Fr\'ed\'eric Plewniak, Fran\c{c}ois Jeanmougin and Desmond G. Higgins proposed whole-sequence filtering and wrote the underlying low-scoring-segment method. Codex proved the component identity, adapted the absorbing cumulative-sum calculation and drafted the manuscript, tests, and Lean artifacts under vltanh's direction. Six Lean proofs remain unfinished. Compilation is deferred.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{thompson} J.~D. Thompson, T.~J. Gibson, F. Plewniak, F. Jeanmougin and D.~G. Higgins. The CLUSTAL\_X windows interface. \emph{Nucleic Acids Research} 25(24):4876--4882, 1997. \href{https://doi.org/10.1093/nar/25.24.4876}{doi:10.1093/nar/25.24.4876}.
+\bibitem{archive} Clustal X 1.83. \href{https://sources.debian.org/src/clustalx/1.83-4/xscore.c/#L855}{\texttt{xscore.c}}, version 1.83-4, archived by Debian Sources.
+\bibitem{normd} J.~D. Thompson, F. Plewniak, R. Ripp, J.~C. Thierry and O. Poch. Towards a reliable objective function for multiple sequence alignments. \emph{Journal of Molecular Biology} 314(4):937--951, 2001. \href{https://doi.org/10.1006/jmbi.2001.5187}{doi:10.1006/jmbi.2001.5187}.
+\bibitem{rascal} J.~D. Thompson, J.~C. Thierry and O. Poch. RASCAL. \emph{Bioinformatics} 19(9):1155--1161, 2003. \href{https://doi.org/10.1093/bioinformatics/btg133}{doi:10.1093/bioinformatics/btg133}.
+\bibitem{leon} J.~D. Thompson, V. Prigent and O. Poch. LEON. \emph{Nucleic Acids Research} 32(4):1298--1307, 2004. \href{https://doi.org/10.1093/nar/gkh294}{doi:10.1093/nar/gkh294}.
+\bibitem{leonbis} R. Vanhoutreve et al. LEON-BIS. \emph{BMC Bioinformatics} 17:271, 2016. \href{https://doi.org/10.1186/s12859-016-1146-y}{doi:10.1186/s12859-016-1146-y}.
+\bibitem{pipealign} F. Plewniak et al. PipeAlign. \emph{Nucleic Acids Research} 31(13):3829--3832, 2003. \href{https://doi.org/10.1093/nar/gkg518}{doi:10.1093/nar/gkg518}.
+\bibitem{pros} F. Prosdocimi, B. Linard, P. Pontarotti, O. Poch and J.~D. Thompson. Controversies in modern evolutionary biology. \emph{BMC Genomics} 13:5, 2012. \href{https://doi.org/10.1186/1471-2164-13-5}{doi:10.1186/1471-2164-13-5}.
+\bibitem{dbw} V. Prigent, J.~C. Thierry, O. Poch and F. Plewniak. DbW. \emph{Bioinformatics} 21(8):1437--1442, 2005. \href{https://doi.org/10.1093/bioinformatics/bti218}{doi:10.1093/bioinformatics/bti218}.
+\bibitem{seqrutinator} A. Amalfitano et al. Seqrutinator. \emph{Genome Biology} 25:230, 2024. \href{https://doi.org/10.1186/s13059-024-03371-y}{doi:10.1186/s13059-024-03371-y}.
+\bibitem{brook} D. Brook and D.~A. Evans. An approach to the probability distribution of cusum run length. \emph{Biometrika} 59(3):539--549, 1972. \href{https://doi.org/10.1093/biomet/59.3.539}{doi:10.1093/biomet/59.3.539}.
+\bibitem{karlin} S. Karlin and S.~F. Altschul. Methods for assessing the statistical significance of molecular sequence features by using general scoring schemes. \emph{PNAS} 87(6):2264--2268, 1990. \href{https://doi.org/10.1073/pnas.87.6.2264}{doi:10.1073/pnas.87.6.2264}.
+\end{thebibliography}
+\end{document}
