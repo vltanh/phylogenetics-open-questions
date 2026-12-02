@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Consistency of ASTRAL-Pro's rooting and tagging rule at small loss rates}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+ASTRAL-Pro is consistent under pure gene duplication and loss when given the true rooting and tags of each gene tree. The authors ask whether consistency survives their parsimony preprocessing. We prove that every minimum-cost rooting of a loss-free gene tree preserves all tags at the vertices of the unrooted tree. Coupling gene trees with loss to a pure duplication process then gives an explicit positive loss-rate interval on which the original per-locus quartet objective, with inferred roots and tags, is statistically consistent.
+\end{abstract}
+
+\section{Gene trees and preprocessing}
+
+We use the finite rooted binary species tree of Arvestad, Lagergren and Sennblad~\cite{gdl}, with one initial gene and a fixed finite origin, which can be the root or the beginning of a stem edge. On each species edge one gene duplicates into two at rate \(\lambda\) and is lost at rate \(\mu\), independently for each copy. At speciation each gene enters both daughter species. The branch lengths are finite and nonnegative. Write \(n\ge4\) for the number of species, \(L\) for the sum of all species-edge lengths including any stem, and \(H\) for the maximum origin-to-tip path length. We observe the exact binary topology on surviving gene copies with their species labels, after pruning extinct descendants and suppressing unary vertices. We generate $k$ independent and identically distributed families before any filtering. Families without surviving genes receive score zero, which is equivalent to discarding them from the input; families with fewer than four observed copies cannot contribute a quartet. This is a pure gene duplication and loss model, with neither incomplete lineage sorting nor gene transfer.
+
+Zhang, Scornavacca, Molloy and Mirarab~\cite{apro}, Algorithm~1, try all edge rootings of the unrooted input gene tree. For its rooted representation, let \(X_v\) be the set of species below vertex \(v\). The inferred tag at an internal vertex is speciation if its two child sets \(A,B\) are disjoint, and duplication otherwise. The cost of the vertex is
+\[
+ c(A,B)=\begin{cases}
+ 0 & A\cap B=\varnothing,\\
+ 1+\mathbf 1_{A\not\subseteq B}+\mathbf 1_{B\not\subseteq A} & A\cap B\ne\varnothing.
+ \end{cases}
+\]
+The algorithm chooses any root minimizing the sum of these costs over the internal vertices, including the root.
+
+For four observed leaves with distinct species labels, the two anchor vertices are the degree-three vertices of their induced subtree before suppressing its degree-two vertices. Definition~2 of~\cite{apro} admits a quartet as speciation-driven if the least common ancestor (LCA) of every triple of its leaves is tagged as a speciation. An anchor may be tagged as a duplication. Their Definitions~3--5 collapse such quartets with the same species set and the same anchor LCA to one class. Proposition~1 there, with its corrected tagging hypothesis~\cite{corrigendum}, guarantees one topology per class for the disjoint-speciation tags inferred by Algorithm~1. The inserted root can be a triple LCA or an anchor LCA. An anchor is a degree-three vertex. We only need all surviving classes to show the true topology on a loss-free locus, regardless of how their weights are redistributed by rerooting.
+
+\section{Loss-free rootings}
+
+Call a rooted species-labelled binary gene tree \emph{loss-free for the rooting argument} if at every internal vertex the two child species sets are equal or disjoint. Equip it with the corresponding true tags, duplication for equal sets and speciation for disjoint sets. Both sets are nonempty. Any realized GDL gene tree without loss has this property. A duplication's two daughter copies each leave descendants in every species below the species branch on which it occurs, and speciation has disjoint daughter species sets.
+
+\begin{theorem}[Parsimony rootings preserve the unrooted tags]\label{th:rooting}
+For a tree with the stated equal-or-disjoint property, its given root minimizes Algorithm~1's cost among all edge rootings. Every minimizing rooting gives the same inferred tags as the given root on all vertices that survive suppression of the root. For any three leaves, their LCA retains its tag even if its position changes. Thus the set of admitted quartets is invariant across minimizing rootings.
+\end{theorem}
+
+\begin{proof}
+Let \(U\) be the full species set. A candidate edge different from the original root edge lies below one child of the given root. Moving the root to that edge suppresses the original root, inserts a new root, and changes the parent direction only at the internal vertices crossed between them. For a crossed vertex with child sets \(A,B\), take \(A\) to be the side into which the root moves. Its former parent-side component has species set \(C\), and its cost changes from \(c(A,B)\) to \(c(B,C)\).
+
+If no original duplication is crossed, all vertices on the path, including the original root, are speciations. Their sibling clades have disjoint sets along the path. Thus \(C\) is disjoint from \(A\cup B\) at every crossed vertex and the new root also separates disjoint sets. The cost stays unchanged and every persistent tag on the path remains speciation.
+
+If some duplication is crossed, consider the first one, counting the original root if it is a duplication. Before reaching it, the crossed vertices are speciations with no ancestral duplication on the path, so their changed costs are zero and their tags remain speciation. If the first duplication is a persistent vertex, its two child sets coincide, and the former parent side is disjoint from that set. Its cost drops from one to zero. If the first duplication is the original root, suppression removes its cost of one.
+
+At every edge strictly below that first duplication on the path, the component facing the original root contains all of \(U\). Indeed the original sibling copy at the first duplication contains its entire set, and the earlier speciation siblings cover the complement. At all crossed vertices below the first duplication the cost change is therefore \(c(B,U)-c(A,B)\ge0\). Equality is possible only for a duplication with both child sets \(U\), in which case the tag stays duplication. The new root costs at least one, as its downward set is nonempty and its other set is \(U\). This compensates for the one unit removed at the first duplication. If the first duplication is persistent, the original root was a speciation, so its descendant set and the new downward set are proper subsets of \(U\). The new root then costs two and the total cost strictly increases. At equality the first duplication was suppressed at the old root, and every changed tag of a persistent vertex stays duplication. All vertices off the path keep their child sets and tags.
+
+Place the old and new roots as degree-two points in the common undirected tree. In the unchanged-cost case without a duplication, all vertices on the path and both roots are tagged as speciations in their respective rootings. In the unchanged-cost duplication case, every persistent vertex on the path and both roots are tagged as duplications. For any three leaves their LCA is the closest point to the root in their minimal connecting subtree. If the two roots have different closest points in that subtree, both points are on the path between the roots: the path enters the subtree at one closest point and leaves at the other. Both points then have the same tag. If the two closest points coincide, the vertex and its tag are preserved, or the roots coincide. This proves the triple-LCA claim and hence invariance of speciation-driven quartet admission.
+\end{proof}
+
+\section{A positive loss-rate interval}
+
+Let \(S\) be the unrooted species tree. For a fixed four-species set \(Q\) and a split \(b\) on \(Q\) different from \(S|_Q\), define the margin \(D_{Q,b}\) to be the number of inferred classes voting for \(S|_Q\) minus the number voting for \(b\). If the family is missing a member of \(Q\), give both counts zero. A family with \(m\) observed leaves gives at most \(m\) classes for fixed \(Q\), one per possible anchor LCA. Consequently \(|D_{Q,b}|\le m\). Put
+\[
+ M=2n^2e^{2\lambda H},
+ \qquad p=e^{-(\lambda+\mu)L},
+ \qquad \delta=p-\mu HM.
+\]
+
+\begin{theorem}[Small-loss consistency]\label{th:consistency}
+For every species tree and every finite \(\lambda,\mu\ge0\) as above, \(\mathbb E[D_{Q,b}]\ge\delta\) and \(\mathbb E[D_{Q,b}^2]\le M\) for every \(Q,b\). If \(\delta>0\), an exact maximizer of the ASTRAL-Pro per-locus quartet objective after Algorithm~1 estimates \(S\) with probability tending to one as the number \(k\) of loci tends to infinity. These claims hold for arbitrary minimum-cost tie choices at the loci. For a restricted search which includes all splits of a complete single-copy input tree, the probability that the species tree is absent or fails to be the unique optimum is at most
+\[
+ (1-p)^k+\frac{M}{k\delta^2}.
+\]
+The unrestricted search omits the first term. For a fixed tree and fixed finite \(\lambda\), the strict condition holds on an interval containing positive values of \(\mu\).
+\end{theorem}
+
+\begin{proof}
+First generate the same locus by running only the duplication process on the species tree. Let \(N\) be the resulting number of leaves and \(W\) the sum of the durations of all gene branches, including all copies along the stem. Attach independent rate-\(\mu\) Poisson marks along this history. Removing the descendants of marked points gives the duplication--loss model because marks kill each surviving gene at rate \(\mu\) independently of its duplication clock. Write \(E\) for the event of at least one mark anywhere on the pure duplication history. Conditional on that history, \(\mathbb P(E)\) is \(1-e^{-\mu W}\le\mu W\). Every branch of the pure process has at least one descendant leaf, so summing root-to-leaf path lengths gives \(W\le HN\). The pruned family has at most \(N\) leaves.
+
+On \(E^c\), Theorem~\ref{th:rooting} preserves the admitted speciation-driven quartets between the true and inferred rootings. Proposition~3 of~\cite{apro} then says that all admitted quartets agree with \(S\), for any minimizing rooting. In the event of no duplication and no mark, the single-copy gene tree is \(S\) with one class for \(Q\), giving \(D_{Q,b}=1\). This event has probability \(p\): until the first duplication or loss there is exactly one copy on every occupied species edge, and the total edge length is \(L\). On \(E\) use \(D_{Q,b}\ge-N\), irrespective of rooting and tags. It follows that
+\[
+ \mathbb E[D_{Q,b}]\ge p-\mathbb E[N\mathbf1_E]
+ \ge p-\mu H\,\mathbb E[N^2].
+\]
+
+For each species \(x\), the pure-duplication count \(N_x\) along its origin-to-tip path of length \(H_x\) is a Yule count starting at one. At speciation the copy count on the particular path is unchanged, and each existing copy has birth rate \(\lambda\). The first two moments satisfy \(m_1'=\lambda m_1\), \(m_2'=2\lambda m_2+\lambda m_1\), with both initially one. These follow by applying the pure-birth generator to \(j\) and \(j^2\); the geometric Yule law gives finite moments at finite times. Hence \(\mathbb E[N_x^2]=2e^{2\lambda H_x}-e^{\lambda H_x}\). Cauchy--Schwarz gives \(\mathbb E[N^2]\le n\sum_x\mathbb E[N_x^2]\le M\), with no independence requirement across species. This also bounds the second moment of the score margin.
+
+For tie choices that can depend on the whole sample, use at each locus the lower bound random variable \(Y=\mathbf1_{\{\mathrm{no\ duplication,\ no\ mark}\}}-N\mathbf1_E\). This variable works simultaneously for every \(Q,b\) and every tie choice. The \(Y\)'s are iid with mean at least \(\delta\) and second moment at most \(M\) because \(N\ge1\). Chebyshev's inequality bounds the probability that the sum of these lower bounds is nonpositive by \(M/(k\delta^2)\). This bounds simultaneous failure of the margins because the same lower bound works for all of them. When every margin is positive, any distinct unrooted binary tree disagrees on some quartet and loses strictly in the sum of per-quartet counts. The additional missing-splits event in the restricted search has probability at most \((1-p)^k\), since any complete event-free locus supplies \(S\). Finally \(\delta=e^{-\lambda L}>0\) at \(\mu=0\), and the defining expression is continuous in \(\mu\).
+\end{proof}
+
+\section{Scope and credits}
+
+The positive-loss regime permits genuine incorrect tags. For example on \((D,(C,(A,B)))\), one duplication on the branch ancestral to \(A,B,C\) can produce one copy surviving in \(A,C\) and the other in \(B\), with a single surviving copy in \(D\). The resulting single-copy quartet is \(AC|BD\). Algorithm~1 tags every vertex as speciation. With positive branch lengths and positive rates this event has positive probability, including for arbitrarily small positive loss rates. The theorem controls the cumulative effect of such families; it makes no claim at arbitrary loss rates. The sufficient condition uses a worst-case bound for loss events. The largest consistent region remains open. The restricted guarantee applies to the published Algorithm~2 in the corrected Supplementary Algorithms of~\cite{corrigendum}, p.~35. On a single-copy input, \texttt{SampleFull} immediately returns the unrooted topology restricted to its observed species. \texttt{BuildX} adds the bipartitions of each resulting tree after ASTRAL-III completion. A complete binary single-copy input already contains every species, so its topology is unchanged by that completion. User filters that remove such splits can break this condition.
+
+The original question is by Chao Zhang, Celine Scornavacca, Erin K. Molloy and Siavash Mirarab. Theorem~2 of~\cite{apro} and Theorem~1 of~\cite{disco} use the correctly rooted and tagged gene trees, and the ASTRAL-multi results of~\cite{legried} concern a different score. The-Anh Vu-Le directed this work. OpenAI Codex derived the argument and produced the executable checks and draft Lean sources. A separate Codex agent checked the source definitions, identified the triple-LCA issue in the initial argument, and independently reviewed the revised proof and enumerated the tied rootings.
+
+\begin{thebibliography}{9}
+\bibitem{apro} C.~Zhang, C.~Scornavacca, E.~K.~Molloy and S.~Mirarab.
+ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy.
+\emph{Mol. Biol. Evol.} 37:3292--3307, 2020.
+\href{https://doi.org/10.1093/molbev/msaa139}{doi:10.1093/molbev/msaa139}.
+\bibitem{corrigendum} C.~Zhang, C.~Scornavacca, E.~K.~Molloy and S.~Mirarab.
+Corrigendum to ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy.
+\emph{Mol. Biol. Evol.}, 2021.
+\href{https://doi.org/10.1093/molbev/msab232}{doi:10.1093/molbev/msab232}.
+\bibitem{gdl} L.~Arvestad, J.~Lagergren and B.~Sennblad.
+The gene evolution model and computing its associated probabilities.
+\emph{J. ACM} 56(2):7:1--7:44, 2009.
+\href{https://doi.org/10.1145/1502793.1502796}{doi:10.1145/1502793.1502796}.
+\bibitem{disco} J.~Willson, M.~S.~Roddur, B.~Liu, P.~Zaharias and T.~Warnow.
+DISCO: Species Tree Inference using Multicopy Gene Family Tree Decomposition.
+\emph{Syst. Biol.} 71:610--629, 2022.
+\href{https://doi.org/10.1093/sysbio/syab070}{doi:10.1093/sysbio/syab070}.
+\bibitem{legried} B.~Legried, E.~K.~Molloy, T.~Warnow and S.~Roch.
+Polynomial-time statistical estimation of species trees under gene duplication and loss.
+\emph{J. Comput. Biol.} 28:452--468, 2021.
+\href{https://doi.org/10.1089/cmb.2020.0424}{doi:10.1089/cmb.2020.0424}.
+\end{thebibliography}
+\end{document}
