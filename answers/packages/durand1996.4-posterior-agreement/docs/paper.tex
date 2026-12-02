@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Ee}{\mathbb E}
+\title{Simultaneous posterior guarantees for multiple-alignment decisions\thanks{Research draft for catalogue question \texttt{durand1996.4}.}}
+\author{The Phylogenetics Open Questions contributors}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $k$ collinear rows, any infeasible collection of required and forbidden residue matches contains an infeasible subset of at most $k$ decisions. Consequently a single posterior over ordinary multiple alignments always permits one alignment satisfying every match or nonmatch with posterior probability greater than $1-1/k$. This threshold is sharp. A weighted posterior loss on those decisions has an explicit margin controlling all near-optimal alignments. Under a calibrated posterior, stricter summable thresholds control the realized error of all near optima on the reported decisions, without requiring the posterior to identify the entire alignment.
+\end{abstract}
+
+\section{Biological target and probabilistic model}
+Durand and Farach \cite{report}, Sections~3--5, and Durand and Farach-Colton \cite{chapter}, Sections~3--6, distinguish structural or functional correspondence from descent at one ancestral site. They also identify changes of genealogy between blocks, recurrent substitutions, different rates by position, and dependencies induced by interactions between residues. Their conclusion asks for optimization criteria tied to the biological target and for meaningful convergence of approximate alignment.
+
+Our target is the positional homology of residues in an order-preserving alignment. For example, one can take the posterior under the Poisson Indel Process of Bouchard-C\^ot\'e and Jordan \cite{pip}. It uses explicit insertion, deletion and substitution events on a tree, summing over unobserved histories. Its Section~3 evaluates the probability of a specified alignment in $O(kC)$ operations for $k$ leaf sequences and $C$ columns under a fixed tree and model parameters. That computation marginalizes ancestral histories, while obtaining the posterior entails conditioning on the input sequences and summing over compatible alignments. If the tree and parameters are known, exact normalization can be done by enumeration for small instances. Section~4 and its supplement present joint tree and alignment MCMC. The likelihood allows multiple and reversing substitutions under its continuous-time process. This supplies an explicit evolutionary model for the posterior used below.
+
+PIP models a shared tree within a block and point indels. Its authors discuss limitations for long indels and rate variation. An ordered set of known blocks can instead use separate PIP models, with distinct trees or process parameters, and concatenate their alignments in the given order. This defines a model with blockwise genealogies for known homologous blocks. Finding unknown breakpoints, modeling reordered blocks and modeling interactions between positions are additional tasks. BigFoot \cite{bigfoot} and Wang and Schmidler's multiple structural model \cite{structure} illustrate different biological inputs. They model rate-class dependence or use measured structures, respectively. The present guarantee applies to an alignment posterior for the chosen target when its draws are ordinary ordered alignments.
+
+\section{Small infeasibility witnesses}
+Take $k\ge2$ labelled rows of distinct labelled residues, with each row totally ordered. A display partitions all residues into ordered, nonempty columns; a row uses its columns in strictly increasing order. For residues $u,v$ from different rows, a positive decision requires that they share a column and a negative decision forbids sharing. Decisions do not restrict pairs in the same row. A display realizes a collection if it satisfies every decision there.
+
+\begin{theorem}[Infeasibility witnesses]\label{thm:witness}
+Every infeasible collection on $k$ rows contains an infeasible subset of at most $k$ decisions.
+\end{theorem}
+\begin{proof}
+First consider the positive decisions. Form a directed graph on the residues by putting arcs from every earlier residue on a row to every later residue on that row. Call these strict arcs. Add both directions of each positive decision. A directed cycle with a strict arc prevents any feasible display: column indices must increase strictly along the strict arc and agree along the positive arcs.
+
+In the absence of such a cycle, take the connected components of the undirected positive graph. No two residues of a row can occur in the same component, since their strict arc and a positive return path would give a forbidden cycle. The directed quotient graph using consecutive row arcs is acyclic. If it had a cycle, lifting it by paths within the components would give a closed walk with a strict arc. Such a walk contains a cycle with a strict arc, by decomposing into simple cycles. A topological order of the components therefore gives a display. It obeys any negative decisions whose endpoints belong to distinct components.
+
+If there is a cycle with a strict arc, choose a shortest such simple cycle, in its number of graph arcs. Two nonconsecutive vertices on it cannot belong to the same row: the available strict arc between them in row order would replace the directed segment from its tail to its head and make a shorter cycle that still has a strict arc. Thus a row occurs either once or twice consecutively. Three occurrences would force a nonconsecutive pair unless the cycle were a triangle on that row, which strict row order rules out. Each consecutive same-row pair is joined by a strict arc. Contract those successive pairs on the cycle. Each remaining vertex represents a different row, so the number of positive arcs is at most $k$. The positive decisions used on that cycle alone are infeasible.
+
+If the positive graph is feasible but some negative decision has endpoints in the same component, take a simple positive path between its endpoints. A component of a feasible positive graph has at most one residue from each of the $k$ rows. The path uses at most $k-1$ positive links, and those links with the negative decision are infeasible. The preceding display construction treats all other cases.
+\end{proof}
+
+For computation it suffices to form the positive components, check for a repeated row and any internal forbidden pair, and topologically sort the component graph. Consecutive row arcs suffice because their directed paths enforce every earlier/later comparison. With $N$ residues and $D$ decisions, these operations take $O(k+N+D)$ time and space on indexed input using graph traversals. Order ties between disconnected components can be broken arbitrarily.
+
+\section{A sharp posterior threshold}
+Let $A^*$ have a posterior distribution on all displays of the observed rows, and for a cross-row residue pair $e$ let $p_e$ be the probability that $A^*$ matches it. Fix $0<\alpha\le1/k$. Write $C_+$ for the positive decisions $p_e>1-\alpha$ and $C_-$ for the negative decisions $p_e<\alpha$.
+
+\begin{theorem}[Sharp compatibility threshold]\label{thm:threshold}
+There is a display realizing all decisions in $C=C_+\cup C_-$. The bound is sharp for every $k\ge2$: it can fail when the inequalities at $\alpha=1/k$ are non-strict, or when $\alpha>1/k$.
+\end{theorem}
+\begin{proof}
+Each decision in $C$ fails under the posterior with probability strictly less than $1/k$. If $C$ were infeasible, Theorem~\ref{thm:witness} would yield at most $k$ decisions whose union of failure events had probability one. The union bound gives probability strictly smaller than one.
+
+For sharpness, put two residues $a_i<b_i$ in row $i$ and require $b_i$ to match $a_{i+1}$, with row indices modulo $k$. The requirements and row orders give a strict cycle, so the $k$ matches are infeasible. After omitting any one of the links, they are feasible. Indeed the required two-residue columns and the two singleton columns at the omitted link are ordered along the now open chain. Take the uniform distribution on $k$ displays, one obtained by omitting each link, with precisely the remaining $k-1$ matches. Every required pair then has posterior probability $1-1/k$ and there is no display with all of them.
+\end{proof}
+
+The theorem uses marginals from one joint distribution of valid alignments. Marginals fitted separately for different row pairs can assign probability one to each link of the sharpness cycle and fail this hypothesis. With rigorous intervals for $p_e$, decisions whose intervals lie wholly beyond the thresholds form a subset of $C$ and remain compatible.
+
+\section{Loss, approximate optima and convergence}
+Give every decision $e\in C$ a positive weight $w_e$, with $w_e=1$ by default. For a displayed alignment $A$ let $A_e$ be its match indicator. Use the posterior expected loss
+\[
+ R(A)=\sum_{e\in C}w_e\Pp(A_e\ne A_e^*\mid\text{observations}).
+\]
+The key difference from scoring every pair is that the coordinatewise best decisions of this loss are jointly feasible. A feasible completion can be displayed in full together with its set $C$. Only the reported decisions enter the guarantee.
+
+\begin{theorem}[An error margin for the whole near-optimal set]\label{thm:margin}
+For each $e\in C$ put $c_e=1$ for a positive decision and $c_e=0$ for a negative decision. Every display satisfies
+\[
+ R(A)-\min_B R(B)
+   =\sum_{e\in C} w_e |2p_e-1|\,\mathbf1\{A_e\ne c_e\}.
+\]
+When $\alpha<1/2$, every $A$ with $R(A)\le\min_B R(B)+t$ therefore has total weight of violated decisions at most $t/(1-2\alpha)$. With unit weights, $\alpha\le1/k$ and the score $F_k(A)=\exp[-kR(A)]$, every display scoring at least $(1-\varepsilon)\max_B F_k(B)$ eventually realizes all decisions, for each fixed $0<\varepsilon<1$.
+\end{theorem}
+\begin{proof}
+For one pair the expected costs of choosing nonmatch and match are $w_ep_e$ and $w_e(1-p_e)$, respectively. The preferred decision costs $w_e\min(p_e,1-p_e)$. Theorem~\ref{thm:threshold} shows that all these minima can be attained in the same display. Taking the cost difference for the other decision proves the equality, and $|2p_e-1|\ge1-2\alpha$ gives the bound. The multiplicative criterion for $F_k$ is equivalent to the additive tolerance $-\log(1-\varepsilon)/k$. For $k>2$ this eventually lies below the least margin from a violated decision of unit weight.
+\end{proof}
+
+For each sign separately, let $E_\pm$ be the fraction of the reported decisions of that sign that disagree with the realized $A^*$. Define the fraction to be zero for an empty class. The conditional expected fraction is at most $\alpha$. More precisely, the posterior probability that $\max(E_+,E_-)>u$ is at most $2\alpha/u$ for any $u>0$ by Markov's inequality and a union bound. This treats reported matches and nonmatches separately.
+
+Now consider increasing $k$ and assume that at each $k$ the posterior used for the decisions is the true conditional law on the alignment given the observations. For $\alpha_k\le1/k$ the preceding conditional bound also holds after averaging over the data. Thus the two error fractions tend to zero in probability. For a summable sequence of thresholds, such as $\alpha_k=1/k^2$, the error fractions tend to zero almost surely by the first Borel--Cantelli lemma, along any joint realization of the samples and truths with the stated conditionals. All fixed-factor near optima eventually make exactly the same decisions on $C$, so these convergence statements hold for the reported fractions of the entire near-optimal set. No lower bound on the number of reported matches is required for this error statement. The theory does not ensure coverage of a fixed fraction of the true homologies or convergence of a full display. In particular, repeated-position ambiguity can persist as more taxa are observed.
+
+\section{Relation to previous criteria}
+Kececioglu \cite{trace} defines positively constrained traces and uses the corresponding precedence order in maximum-weight alignment. Do et al. \cite{probcons} and Bradley et al. \cite{fsa} optimize posterior expected match accuracy or expected alignment distance, based on pairwise probability calculations. Bouchard-C\^ot\'e and Jordan \cite{pip} also use posterior alignment edge estimates. Here the signed $k$-decision infeasibility bound supplies a sharp joint threshold and a tractable reported set. The expected loss explicitly links near-optimal scores to error on those decisions. The interpretation relies on the supplied joint biological model and the identifiability of the corresponding relationships. The repository's previous outcomes for \texttt{durand1996.2} and \texttt{durand1996.3} treat score smoothness and a fixed independent deletion model. Neither is required for the combinatorial argument here.
+
+\begin{thebibliography}{9}
+\bibitem{report} D. Durand and M. Farach. On the design of optimization criteria for multiple sequence alignment. DIMACS Technical Report 96-53 (1996), Sections~3--5, pp.~5--10. \url{https://archive.dimacs.rutgers.edu/TechnicalReports/abstracts/1996/96-53.html}.
+\bibitem{chapter} D. Durand and M. Farach-Colton. On the design of optimization criteria for multiple sequence alignment. In \emph{Biological Evolution and Statistical Physics}, pp.~22--36 (2002). \url{https://doi.org/10.1007/3-540-45692-9_2}.
+\bibitem{pip} A. Bouchard-C\^ot\'e and M. I. Jordan. Evolutionary inference via the Poisson indel process. \emph{PNAS} 110, 1160--1166 (2013). \url{https://doi.org/10.1073/pnas.1220450110}.
+\bibitem{bigfoot} R. Satija, A. Nov\'ak, I. Mikl\'os, R. Lyngs\o, and J. Hein. BigFoot: Bayesian alignment and phylogenetic footprinting with MCMC. \emph{BMC Evol. Biol.} 9, 217 (2009). \url{https://doi.org/10.1186/1471-2148-9-217}.
+\bibitem{structure} R. Wang and S. C. Schmidler. Bayesian multiple protein structure alignment. \emph{RECOMB 2014}, LNBI 8394, pp.~326--339. \url{https://doi.org/10.1007/978-3-319-05269-4-27}.
+\bibitem{trace} J. Kececioglu. The maximum weight trace problem in multiple sequence alignment. \emph{CPM 1993}, LNCS 684, pp.~106--119. \url{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}.
+\bibitem{probcons} C. B. Do, M. S. P. Mahabhashyam, M. Brudno, and S. Batzoglou. ProbCons: probabilistic consistency-based multiple sequence alignment. \emph{Genome Research} 15, 330--340 (2005). \url{https://doi.org/10.1101/gr.2821705}.
+\bibitem{fsa} R. K. Bradley et al. Fast statistical alignment. \emph{PLoS Comput. Biol.} 5, e1000392 (2009). \url{https://doi.org/10.1371/journal.pcbi.1000392}.
+\end{thebibliography}
+\end{document}
