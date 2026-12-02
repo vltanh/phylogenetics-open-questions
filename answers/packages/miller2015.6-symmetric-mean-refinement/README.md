@@ -48,9 +48,9 @@ pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/pap
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`, matching the requested Fischer reference layout. There are **13 independent targets** in `lean/palomar/SymmetricMean/Challenge.lean`. Challenge imports only Mathlib and copies canonical definitions. `Solution.lean` replays all proof modules in the independent Challenge namespace. `lean/scripts/package_sources.py` regenerates both deterministically; `check_sources.py` checks byte-exact definition/signature correspondence and source replay.
 
-**Status: source-reviewed, uncompiled proof draft.** No Lean elaboration, kernel check, executable axiom audit, Comparator, or NanoDa run is claimed. Implementation and Solution have no `sorry`, `admit`, `axiom`, `unsafe`, or `native_decide`; only Challenge has intentional placeholders.
+**Status: Lean verified.** The pinned build and standard-axiom audit passed for the implementation and all 13 Solution targets. Lean, NanoDa and verified con-ron accepted all 13 targets through Comparator. Challenge contains the intentional target placeholders.
 
-When machine verification is desired:
+To reproduce the verification, run the following commands.
 
 ```sh
 cd lean

@@ -20,7 +20,7 @@ theorem law_risk_invariant {α : Type*} [Fintype α] [DecidableEq α]
       (hpres.integral_comp hemb _).symm
     _ = ∫ Y, d T Y ^ 2 ∂μ := by
       apply integral_congr_ae
-      exact Filter.Eventually.of_forall (fun Y => by rw [hiso T Y])
+      exact Filter.Eventually.of_forall (fun Y => congrArg (fun z : ℝ => z ^ 2) (hiso T Y))
 
 /-- Population version with explicit geometric/probabilistic background hypotheses. -/
 theorem population_mean_refinement (bs : List ℕ)

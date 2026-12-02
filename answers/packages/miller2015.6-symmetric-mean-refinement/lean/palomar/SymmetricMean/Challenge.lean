@@ -10,12 +10,16 @@ def Leaves : List ℕ → Type
   | b :: bs => Fin b × Leaves bs
 
 instance leavesFintype : (bs : List ℕ) → Fintype (Leaves bs)
-  | [] => inferInstance
+  | [] => inferInstanceAs (Fintype Unit)
   | b :: bs => by
     letI := leavesFintype bs
     exact inferInstanceAs (Fintype (Fin b × Leaves bs))
 
-instance leavesDecidableEq (bs : List ℕ) : DecidableEq (Leaves bs) := Classical.decEq _
+instance leavesDecidableEq : (bs : List ℕ) → DecidableEq (Leaves bs)
+  | [] => inferInstanceAs (DecidableEq Unit)
+  | b :: bs => by
+    letI := leavesDecidableEq bs
+    exact inferInstanceAs (DecidableEq (Fin b × Leaves bs))
 
 /-- Rooted-clade compatibility, with empty sets harmless. -/
 def Compatible {α : Type*} [DecidableEq α] (A B : Finset α) : Prop :=
@@ -53,6 +57,10 @@ def rowPerm {ι β : Type*} [DecidableEq ι] (i : ι) (e : Equiv.Perm β) :
   invFun x := (x.1, if x.1 = i then e.symm x.2 else x.2)
   left_inv := by rintro ⟨j, x⟩; by_cases h : j = i <;> simp [h]
   right_inv := by rintro ⟨j, x⟩; by_cases h : j = i <;> simp [h]
+
+@[simp] lemma rowPerm_apply {ι β : Type*} [DecidableEq ι] (i : ι)
+    (e : Equiv.Perm β) (x : ι × β) :
+    rowPerm i e x = (x.1, if x.1 = i then e x.2 else x.2) := rfl
 
 /-- The occupied leaves in root child i. -/
 def sectionAt {ι β : Type*} [DecidableEq ι] [DecidableEq β]
@@ -109,12 +117,14 @@ def relabel {α : Type*} [Fintype α] [DecidableEq α]
   empty_zero := by simp [T.empty_zero]
   compatible A B hA hB := by
     have h := compatible_image (T.compatible _ _ hA hB) g g.injective
-    simpa only [Finset.image_image, Equiv.apply_symm_apply, Finset.image_id] using h
+    have identity : (⇑g ∘ ⇑g.symm) = id := funext g.apply_symm_apply
+    simpa only [Finset.image_image, identity, Finset.image_id] using h
 
 @[simp] lemma relabel_image_length {α : Type*} [Fintype α] [DecidableEq α]
     (g : Equiv.Perm α) (T : CladeTree α) (S : Finset α) :
     (relabel g T).length (S.image g) = T.length S := by
-  simp [relabel,Finset.image_image]
+  have identity : (⇑g.symm ∘ ⇑g) = id := funext g.symm_apply_apply
+  simp [relabel,Finset.image_image,identity]
 
 
 end SymmetricMeanChallenge
