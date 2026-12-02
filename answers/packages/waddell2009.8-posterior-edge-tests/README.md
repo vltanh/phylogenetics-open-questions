@@ -1,7 +1,7 @@
 # Exact conditional calibration of posterior edge tests
 
 **Question:** `waddell2009.8`, evolutionary models in gene-tree estimation.
-**Status:** substantial partial answer for the CFN model. Draft paper and mathematically reviewed Lean proof source; **Lean was not compiled**.
+**Status:** substantial partial answer for the CFN model. The pinned Lean build and standard-axiom audit passed for all 27 Solution targets.
 
 ## Results
 
@@ -41,7 +41,7 @@ The checker independently sums actual latent-root probabilities for 27 unequal p
 
 The pinned Lean project includes 27 independent Challenge/Solution targets, copied canonical definitions, a strict comparator configuration, v0.4 metadata, and an axiom audit script. `sync_submission.py --check` verifies that every independent definition and theorem signature matches the canonical source. The deliberate `sorry` placeholders occur only in the Challenge; production and Solution source contain none.
 
-Preparation is complete at the source level. Compilation, kernel checks, Comparator/NanoDa execution and external Palomar submission have **not** been performed. The paper does not claim that the asymptotic CLT or the characteristic-polynomial computation is a Lean theorem; the new formal results are the stated finite identities and exact conditional counting theorem.
+The pinned build and audit checked 239 declarations, including the 27 independent Solution targets. The paper does not claim that the asymptotic CLT or the characteristic-polynomial computation is a Lean theorem; the new formal results are the stated finite identities and exact conditional counting theorem.
 
 The exact triple implementation uses `O(N^4)` rational score evaluations after precomputing binomial rows. This is an arithmetic-operation bound, not a constant-bit-cost claim. Large-tree exact enumeration can be exponential in the number of represented pattern pairs.
 

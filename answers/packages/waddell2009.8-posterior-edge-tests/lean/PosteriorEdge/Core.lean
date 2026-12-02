@@ -27,9 +27,14 @@ theorem denominator_pos (r : Rates) (hr : ∀ i, 0 < r i ∧ r i < 1)
   rw [denominator_products]
   have h0p : 0 < 1+r 0 := by linarith [(hr 0).1]
   have h0m : 0 < 1-r 0 := by linarith [(hr 0).2]
-  have hp (i : Fin 3) : 0 < 1+r i := by linarith [(hr i).1]
-  have hm (i : Fin 3) : 0 < 1-r i := by linarith [(hr i).2]
-  fin_cases j <;> norm_num [sign, rep, spin] <;> positivity
+  have hp (i : Fin 3) : 0 < 1 + r i * sign j i := by
+    unfold sign
+    cases rep j i <;> norm_num [spin] <;> linarith [(hr i).1, (hr i).2]
+  have hm (i : Fin 3) : 0 < 1 - r i * sign j i := by
+    unfold sign
+    cases rep j i <;> norm_num [spin] <;> linarith [(hr i).1, (hr i).2]
+  exact div_pos (add_pos (mul_pos (mul_pos h0p (hp 1)) (hp 2))
+    (mul_pos (mul_pos h0m (hm 1)) (hm 2))) (by norm_num)
 
 theorem posterior_root_formula (r : Rates) (j : Fin 4) (o : Bool)
     (hD : denominator r j ≠ 0) :
@@ -60,6 +65,7 @@ theorem even_edge_moment (r : Rates) (i : Fin 3)
     simp [rootMean, denominator, numerator, sign, rep, spin, Fin.sum_univ_succ] at * <;>
     field_simp <;> ring
 
+set_option maxHeartbeats 3000000 in
 theorem posterior_cell_expansion (r : Rates) (d : Vec4)
     (hD : ∀ j, denominator r j ≠ 0) (i : Fin 3) (a b : Bool) :
     observedCell r d i a b =
@@ -82,8 +88,12 @@ theorem pearson_reduction (r : Rates) (d : Vec4)
   intro i _
   simp only [posterior_cell_expansion r d hD]
   simp [expectedCell, spin]
-  field_simp [hp i, hm i]
-  <;> ring
+  have hs : 1 - (r i)^2 ≠ 0 := by
+    have hfactor : 1 - (r i)^2 = (1 + r i) * (1 - r i) := by ring
+    rw [hfactor]
+    exact mul_ne_zero (hp i) (hm i)
+  field_simp [hp i, hm i, hs] <;> ring_nf
+  field_simp [hm i] <;> ring
 
 theorem cubic_coefficient_formula (r : Rates)
     (hD : ∀ j, denominator r j ≠ 0) :
@@ -104,8 +114,9 @@ theorem cubic_coefficient_negative (r : Rates)
     exact mul_pos (mul_pos (mul_pos (denominator_pos r hr 0)
       (denominator_pos r hr 1)) (denominator_pos r hr 2)) (denominator_pos r hr 3)
   apply div_neg_of_neg_of_pos _ hd
-  have hprod : 0 < 2*r 0*r 1*r 2*(1-(r 0)^2)*(1-(r 1)^2)*(1-(r 2)^2) := by
-    positivity
+  have hprod : 0 < 2*r 0*r 1*r 2*(1-(r 0)^2)*(1-(r 1)^2)*(1-(r 2)^2) :=
+    mul_pos (mul_pos (mul_pos (mul_pos (mul_pos (mul_pos (by norm_num)
+      (hr 0).1) (hr 1).1) (hr 2).1) (hs 0)) (hs 1)) (hs 2)
   nlinarith
 
 theorem odd_map_kernel (r : Rates) (d : Vec4) (hb : cubicCoefficient r ≠ 0) :

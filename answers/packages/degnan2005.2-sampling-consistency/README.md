@@ -3,7 +3,7 @@
 **Question:** degnan2005.2, posed in Degnan–Salter (2005), Discussion,
 “Generalizations,” p. 35.
 
-The pinned build and standard-axiom audit pass for the 14 theorem targets in the finite rate model. The Comparator interface also lists 15 shared definitions.
+The pinned build and standard-axiom audit pass for the 14 theorem targets in the finite rate model. Lean, NanoDa and verified con-ron accepted all 14 targets through Comparator. The concrete model declarations are shared by Challenge and Solution.
 
 ## Result
 

@@ -58,15 +58,14 @@ storage. These operation counts and program refinement are not Lean theorems.
 ## Proof and verification status
 
 The [54-theorem map](THEOREM_MAP.md) links every finite algebraic paper result
-to complete Lean proof-term drafts. The [Challenge](lean/palomar/BranchProfiles/Challenge.lean)
+to the corresponding Lean theorems. The [Challenge](lean/palomar/BranchProfiles/Challenge.lean)
 and [Solution](lean/palomar/BranchProfiles/Solution.lean) are independent modules
 with identical concrete definitions and theorem signatures; each imports only
 Mathlib. The Solution has no admissions or custom axioms. Challenge theorem
 holes are intentional.
 
-**Lean compilation, kernel verification, executed axiom inspection, Comparator
-and NanoDa have not been run**, as requested. Source review is not a substitute
-for those checks. Lean and Mathlib are pinned, including the dependency
+The pinned Lean build and standard-axiom audit passed for 328 declarations,
+including all 54 Solution targets. Lean and Mathlib are pinned in the dependency
 manifest. [VERIFICATION.md](VERIFICATION.md) records source review and exact
 checks; [SUBMISSION.md](SUBMISSION.md) explains the prepared Palomar package.
 

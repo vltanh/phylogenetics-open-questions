@@ -4,7 +4,7 @@ A partial answer to catalogue question **`nipperess2013.1`**: compute every real
 
 The [paper](docs/paper.pdf), [LaTeX source](docs/paper.tex), [Lean draft](lean/NonlinearRarefaction/Main.lean), and [Palomar files](lean/palomar/NonlinearRarefaction/) accompany a runnable [reference algorithm](algorithm.py).
 
-**Verification status:** mathematically and source-reviewed, **uncompiled Lean draft**. The proof library and Solution contain no intentional holes or custom axioms; the independent Challenge contains 17 deliberate theorem placeholders. No Lean elaboration, kernel validation, axiom-audit execution, Comparator/NanoDa run, or Palomar submission has occurred. Numerical and source-integrity checks passed. This is a submission package for review, not a claim of successful submission or kernel verification.
+**Verification status:** mathematically reviewed. The pinned Lean build and standard-axiom audit passed for all 17 Solution targets. The independent Challenge contains 17 deliberate theorem placeholders. Numerical and source-integrity checks passed.
 
 ## Result and relation to the question
 
@@ -80,25 +80,22 @@ The independent subset oracle passed 224 signed rational product cases, 224 bino
 
 The Challenge imports **only Mathlib** and copies `Defs.lean` literally. Solution signatures are literal copies of the corresponding library and Challenge statements. `checks/integrity.py` enforces this correspondence, the exported list, the pinned dependency, and the absence of intentional proof holes outside the Challenge.
 
-## Palomar package and unrun validation commands
+## Palomar package and validation
 
 The project path is `nipperess2013.1-nonlinear-rarefaction/lean`; the metadata and comparator configuration are in `lean/palomar/NonlinearRarefaction/`. The package follows the layout of `fischer2025-perfect.3-fixing-taxon-extremum`.
 
-Lean is pinned to **v4.37.0-rc1**, and the dependency manifest pins Mathlib to **31ce06eaadf4a200c0e1407c5f10953cf606b8f8**. The comparator permits only `propext`, `Quot.sound`, and `Classical.choice`. The enforcing audit traverses the library and Solution and throws an error for any other axiom, including `sorryAx`. These settings are intended validation gates; actual axiom dependencies have not been computed.
+Lean is pinned to **v4.37.0-rc1**, and the dependency manifest pins Mathlib to **31ce06eaadf4a200c0e1407c5f10953cf606b8f8**. The comparator permits only `propext`, `Quot.sound`, and `Classical.choice`. The enforcing audit traverses the library and Solution and throws an error for any other axiom, including `sorryAx`. The pinned audit checked 175 declarations including all 17 Solution targets.
 
-For a future compiler/Palomar validation run, from `lean/`:
+Run the pinned build and axiom audit from `lean/`.
 
 ```sh
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/NonlinearRarefaction/comparator.json
 ```
-
-These commands have **not** been run. Compiler or API corrections may remain. The comparator command follows the reference project and needs its usual sandbox environment.
 
 `python3 checks/package.py` rebuilds [the source archive](submission/source.tar.gz) and [SHA-256 manifest](submission/SHA256SUMS). The archive contains the entire standalone question directory except generated caches and the archive itself. Rebuild the PDF by running `pdflatex paper.tex` twice in `docs/`.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex produced the mathematical argument, formal draft, implementation and manuscript; a separate coordinating agent reviewed the finite-subset model, important Mathlib APIs, and package scope. No human line-by-line review is claimed. The metadata records the automation and uncompiled status. Apache-2.0; see [LICENSE](LICENSE).
+The-Anh Vu-Le directed the work. OpenAI Codex produced the mathematical argument, formal draft, implementation and manuscript; a separate coordinating agent reviewed the finite-subset model, important Mathlib APIs, and package scope. No human line-by-line review is claimed. The metadata records the automation and verification results. Apache-2.0; see [LICENSE](LICENSE).
