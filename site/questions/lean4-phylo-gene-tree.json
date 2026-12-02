@@ -643,18 +643,18 @@
    "tag": "problem",
    "state": "partial",
    "at": "Algorithm, Improving performance, p. 42",
-   "answer": "Lean verifies two strict peaks of an actual finite K2P likelihood, a suboptimal Newton fixed point in branch-length coordinates, an exact gap, replication, and empirical base balance. Analysis of full fastDNAml remains open.",
+   "answer": "A three-taxon K2P draft exhibits a strictly suboptimal Newton fixed point when a single branch varies and the other two are fixed. Published work gives examples of multivariate likelihoods with multiple maximizing branch-length assignments and a local convergence guarantee for exact coordinate maximization in a short-edge CFN regime. The full fastDNAml iteration remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The witness applies to the scalar Newton update of the log-likelihood score under K2P with two lengths fixed. It leaves the model, safeguards and repeated branch updates of the full fastDNAml implementation open.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "A thirteen-site, three-taxon trap for branchwise Newton likelihood optimization",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/fastdnaml.1-three-taxon-newton",
-       "shows": "An actual three-taxon K2P alignment with thirteen sites gives two strict interior local branch-likelihood maxima, including a strictly suboptimal nondegenerate Newton fixed point in both Fourier and ordinary branch-length coordinates. Exact rational inequalities give a likelihood ratio exceeding 1001/1000. Replication yields arbitrarily long alignments, and a fifty-two-site symmetrization has uniform empirical base frequencies in every taxon. Complete Lean proof source drafts accompany a mathematically reviewed paper. They have not been compiled or kernel-checked.",
+       "shows": "A thirteen-site alignment on a three-taxon K2P tree gives two strict interior likelihood peaks for one branch with the other lengths fixed. The smaller peak is a Newton fixed point both in the Fourier coordinate and in ordinary branch length. A competing parameter gives a likelihood ratio above $1001/1000$. Replication keeps the obstruction, and a fifty-two-site version has uniform empirical base frequencies in every taxon.",
        "draft": true
       }
      ],
@@ -698,30 +698,78 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The witness applies to the scalar Newton update of the log-likelihood score under K2P with two lengths fixed. It leaves the model, safeguards and repeated branch updates of the full fastDNAml implementation open.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/10.1.41", "https://github.com/vltanh/phylogenetics-open-questions/blob/60dbf8cd6be51c0930fabdbbfc4e5a50c33cedff/answers/packages/fastdnaml.1-three-taxon-newton/docs/paper.tex", "https://doi.org/10.1214/16-AAP1240", "https://arxiv.org/abs/1507.03647"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The short-edge CFN theorem concerns an iteration that exactly maximizes a single coordinate at each step from a close starting estimate. It establishes a guarantee for that algorithm on model-generated data and leaves the Newton–Raphson iteration in fastDNAml open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Sample Complexity of Branch-length Estimation by Maximum Likelihood",
+       "url": "https://proceedings.mlr.press/v267/clancy25a.html",
+       "authors": "David Clancy Jr., Hanbaek Lyu, Sebastien Roch",
+       "year": "2025",
+       "shows": "Clancy, Lyu and Roch prove that the empirical CFN log likelihood on a fixed binary tree is strongly concave and smooth in a box near the true short-edge parameters with high probability given enough sites. From a sufficiently close start, exact coordinate maximization converges geometrically to the maximizer in that box. For a fixed tree its estimation error scales as $m^{-1/2}$ in the number of sites $m$ at fixed confidence."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The short-edge CFN theorem concerns an iteration that exactly maximizes a single coordinate at each step from a close starting estimate. It establishes a guarantee for that algorithm on model-generated data and leaves the Newton–Raphson iteration in fastDNAml open.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/10.1.41", "https://proceedings.mlr.press/v267/clancy25a.html", "https://arxiv.org/abs/2507.22038"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The fixed-tree binary examples establish that a likelihood can have several optimizing assignments of the branch lengths, including positive finite assignments. This shows that the multivariate objective need not have a unique peak. The paper studies the likelihood surface and leaves the Newton iteration of fastDNAml unanalysed.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Multiple Maxima of Likelihood in Phylogenetic Trees: An Analytic Approach",
        "url": "https://doi.org/10.1093/oxfordjournals.molbev.a026252",
        "authors": "Chor et al.",
        "year": "2000",
-       "shows": "Shows analytically that the likelihood of a fixed tree as a function of its branch lengths can have several local maxima, so no local branch-length optimizer can be guaranteed in general to reach the global optimum."
-      },
-      {
-       "title": "Sample Complexity of Branch-length Estimation by Maximum Likelihood",
-       "url": "https://proceedings.mlr.press/v267/clancy25a.html",
-       "authors": "David Clancy Jr., Hanbaek Lyu, Sebastien Roch",
-       "year": "2025",
-       "shows": "Under the two-state symmetric model deep inside the Kesten-Stigum regime and with polynomially many sites, the log-likelihood is strongly concave near the true branch lengths with high probability, and coordinate maximization from a close enough start converges exponentially fast to the maximum-likelihood estimate."
+       "shows": "For a common two-state symmetric substitution process, the authors give a four-taxon alignment with two disjoint likelihood-maximizing curves on the same fixed tree. Both curves include strictly positive finite branch lengths. The paper also reports numerical examples with isolated maxima."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The fixed-tree binary examples establish that a likelihood can have several optimizing assignments of the branch lengths, including positive finite assignments. This shows that the multivariate objective need not have a unique peak. The paper studies the likelihood surface and leaves the Newton iteration of fastDNAml unanalysed.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/10.1.41", "https://doi.org/10.1093/oxfordjournals.molbev.a026252"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1240,23 +1288,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Introduction, p. 10516",
-   "answer": "A preprint shows that maximum (average) likelihood on a single tree can be approximated within any fixed factor $1+\\epsilon$ in polynomial time under the CFN model, and that a fully polynomial scheme is unlikely; whether the exact optimum can be computed in polynomial time is still not settled.",
+   "answer": "A preprint gives a polynomial-time approximation scheme for the negative log of the average likelihood on a single binary tree under a fixed-alphabet symmetric model. Exact polynomial-time optimization remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "Maximum average likelihood here sums over unknown internal states. On a supplied rooted binary tree with an explicit alignment, the preprint approximates the negative log of this quantity within any fixed factor $1+\\varepsilon$ under fixed-alphabet symmetric models. Its binary fully polynomial approximation obstruction concerns algorithms returning feasible rational parameters. The question asks for the exact optimum.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Small Maximum Likelihood on Fixed Cavender-Farris-Neyman Trees: An Approximation Scheme and Limits to Fully Polynomial Approximation",
        "url": "https://arxiv.org/abs/2611.15784",
        "authors": "Mohammad-Hadi Foroughmand-Araabi, Sama Goliaei",
        "year": "2026",
-       "shows": "For the two-state CFN model on a fixed binary tree, gives a deterministic polynomial-time approximation scheme for the maximum likelihood over edge parameters, and shows that an FPTAS returning feasible rational edge probabilities would imply RP = NP; deterministic NP-hardness of the exact problem is left open."
+       "shows": "For a fixed finite alphabet with the symmetric substitution model, the preprint gives a deterministic approximation scheme on a supplied rooted binary tree and a deterministic $(2\\ln 4+\\varepsilon)$-approximation when the topology also varies. For binary alignments on a supplied tree, a fully polynomial approximation scheme returning feasible rational edge probabilities would imply $\\mathrm{RP}=\\mathrm{NP}$. The approximation guarantees are for negative log likelihood, including the version with the uniform-root term subtracted."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Maximum average likelihood here sums over unknown internal states. On a supplied rooted binary tree with an explicit alignment, the preprint approximates the negative log of this quantity within any fixed factor $1+\\varepsilon$ under fixed-alphabet symmetric models. Its binary fully polynomial approximation obstruction concerns algorithms returning feasible rational parameters. The question asks for the exact optimum.",
+        "evidence": ["https://doi.org/10.1073/pnas.162224399", "https://arxiv.org/abs/2611.15784"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1546,37 +1607,94 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Section 5 (Discussion and Conclusion), p. i104; also Section 1, p. i97",
-   "answer": "Constant-factor approximations are published for ancestral maximum likelihood, and a 2026 preprint claims constant-factor approximations (4, and $2 \\ln 4 + \\epsilon$) for the usual log-likelihood under symmetric models by transferring them; no peer-reviewed result yet gives one for maximum likelihood itself.",
+   "answer": "For the symmetric Jukes–Cantor model of the question, a preprint gives a deterministic $(2\\ln 4+\\varepsilon)$-approximation of negative log likelihood over topologies and branch parameters for any fixed $\\varepsilon>0$. Published algorithms give constant factors for the related criterion that chooses an ancestral assignment.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "Corollary 10 gives a deterministic polynomial-time $(2\\ln 4+\\varepsilon)$-approximation for any fixed positive accuracy parameter and fixed symmetric alphabet size, including the four-state model used by Chor and Tuller on general explicit complete alignments. It optimizes over topologies and shared edge parameters and guarantees the ratio for the ordinary and root-normalized negative log likelihood.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Small Maximum Likelihood on Fixed Cavender-Farris-Neyman Trees: An Approximation Scheme and Limits to Fully Polynomial Approximation",
        "url": "https://arxiv.org/abs/2611.15784",
        "authors": "Mohammad-Hadi Foroughmand-Araabi, Sama Goliaei",
        "year": "2026",
-       "shows": "Derives polynomial-time constant-factor approximations of the negative log-likelihood over all topologies and edge parameters for symmetric models (factor 4 from the spanning-tree method for ancestral reconstruction, and $2 \\ln 4 + \\epsilon$ via Steiner-tree approximation), by bounding marginal likelihood against ancestral likelihood within a factor two."
-      },
-      {
-       "title": "Reconstruction of Ancestral Genomic Sequences Using Likelihood",
-       "url": "https://doi.org/10.1089/cmb.2006.0101",
-       "authors": "Isaac Elias, Tamir Tuller",
-       "year": "2007",
-       "shows": "Gives a factor-2 log-likelihood approximation and a PTAS for ancestral maximum likelihood (ancestral sequences and edge lengths jointly), with the tree known or unknown; this is the related ancestral form, not the marginal likelihood."
-      },
+       "shows": "For a fixed finite alphabet with the symmetric substitution model, the preprint gives a deterministic approximation scheme on a supplied rooted binary tree and a deterministic $(2\\ln 4+\\varepsilon)$-approximation when the topology also varies. For binary alignments on a supplied tree, a fully polynomial approximation scheme returning feasible rational edge probabilities would imply $\\mathrm{RP}=\\mathrm{NP}$. The approximation guarantees are for negative log likelihood, including the version with the uniform-root term subtracted."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Corollary 10 gives a deterministic polynomial-time $(2\\ln 4+\\varepsilon)$-approximation for any fixed positive accuracy parameter and fixed symmetric alphabet size, including the four-state model used by Chor and Tuller on general explicit complete alignments. It optimizes over topologies and shared edge parameters and guarantees the ratio for the ordinary and root-normalized negative log likelihood.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bti1027", "https://arxiv.org/abs/2611.15784"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The guarantee covers the binary ancestral objective, with a complete assignment at internal vertices and topology chosen by the algorithm. It supplies a related approximation rather than a guarantee for the Jukes–Cantor likelihood summed over those assignments.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "Approximate Maximum Parsimony and Ancestral Maximum Likelihood",
        "url": "https://doi.org/10.1109/TCBB.2008.13",
        "authors": "Noga Alon, Benny Chor, Fabio Pardi, Anat Rapoport",
        "year": "2010",
-       "shows": "Casts ancestral maximum likelihood as a Steiner tree problem and obtains a 16/9 approximation ratio for it."
+       "shows": "Alon, Chor, Pardi and Rapoport formulate binary ancestral maximum likelihood as a Steiner tree problem with entropy edge costs and obtain a $16/9$ approximation in $O(m^5 n)$ time for $m$ sequences of length $n$."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The guarantee covers the binary ancestral objective, with a complete assignment at internal vertices and topology chosen by the algorithm. It supplies a related approximation rather than a guarantee for the Jukes–Cantor likelihood summed over those assignments.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bti1027", "https://doi.org/10.1109/TCBB.2008.13", "https://www.math.tau.ac.il/~nogaa/PDFS/acpr18.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The factor-two bound for an unknown tree fits one full assignment of the ancestral sequences together with the branch probabilities. The original question instead concerns the likelihood summed over ancestral states.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Reconstruction of Ancestral Genomic Sequences Using Likelihood",
+       "url": "https://doi.org/10.1089/cmb.2006.0101",
+       "authors": "Isaac Elias, Tamir Tuller",
+       "year": "2007",
+       "shows": "Elias and Tuller obtain a factor-two approximation for ancestral negative log likelihood, with or without a supplied topology, and a polynomial-time approximation scheme for a supplied topology. They explain how the algorithms extend from binary sequences to the symmetric Jukes–Cantor model."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The factor-two bound for an unknown tree fits one full assignment of the ancestral sequences together with the branch probabilities. The original question instead concerns the likelihood summed over ancestral states.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bti1027", "https://doi.org/10.1089/cmb.2006.0101", "https://www.cs.tau.ac.il/research/tamir.tuller/Publications/AML.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1594,23 +1712,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 5 (Discussion and Conclusion), p. i104",
-   "answer": "On data generated under a symmetric model with bounded, discretized branch lengths and long enough sequences, polynomial-time methods return the maximum-likelihood tree with high probability, without certifying it; this is an average-case regime, not a class of inputs on which ML is solved exactly in the worst case.",
+   "answer": "For model-generated data from the bounded, discretized symmetric family, polynomial-time reconstruction agrees with the restricted maximum-likelihood topology with high probability when the alignment is long enough.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "On model-generated data from the bounded, discretized symmetric family, polynomial-time reconstruction and restricted maximum likelihood recover the same generating topology with high probability above the applicable sample-size bound. This is a guarantee for random inputs from the stated family. Certification of an alignment's optimum in the worst case remains open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Phase Transition in the Sample Complexity of Likelihood-Based Phylogeny Inference",
        "url": "https://doi.org/10.1007/s00440-017-0793-x",
        "authors": "Roch, Sly",
        "year": "2017",
-       "shows": "For data generated under the r-state symmetric model on a tree with bounded, discretized branch lengths and sequences of the required (polynomial, or logarithmic below the Kesten-Stigum threshold) length, the maximum-likelihood tree coincides with high probability with the output of polynomial-time methods, so ML is computable efficiently on such random data."
+       "shows": "For bounded discretized branch lengths in the symmetric substitution model, maximum likelihood reconstructs the tree from polynomially many sites. Below the Kesten–Stigum threshold the bound is logarithmic."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. On model-generated data from the bounded, discretized symmetric family, polynomial-time reconstruction and restricted maximum likelihood recover the same generating topology with high probability above the applicable sample-size bound. This is a guarantee for random inputs from the stated family. Certification of an alignment's optimum in the worst case remains open.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bti1027", "https://doi.org/10.1007/s00440-017-0793-x", "https://arxiv.org/abs/1508.01964"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1621,18 +1752,18 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 5 (Discussion and Conclusion), p. i104",
-   "answer": "A 2026 preprint shows that small ML under the two-state model has a polynomial-time approximation scheme but, unless RP = NP, no fully polynomial one; the exact complexity of finding optimal edge lengths is still not pinned down.",
+   "answer": "A preprint gives a polynomial-time approximation scheme for fixed-tree symmetric likelihood on explicit alignments, with a conditional obstruction to a fully polynomial scheme in the unrestricted binary case. A separate draft gives a fully polynomial scheme for a fixed number of distinct complete patterns and a fixed symmetric alphabet. The complexity of exact optimization remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "For a supplied rooted binary topology, each fixed alphabet size and fixed number of distinct fully observed patterns gives a deterministic FPTAS for ordinary negative log likelihood. The algorithm returns shared rational branch parameters and runs in time polynomial in the bit size of the input and $1/\\varepsilon$, including with binary-encoded pattern counts. This gives a restricted approximation regime for the exact optimization question.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Approximating fixed-tree likelihood with few site patterns",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chor2005.5-pattern-fptas",
-       "shows": "Source-reviewed uncompiled Lean draft of a deterministic FPTAS for total negative log likelihood on a supplied binary topology, for each fixed state count r and number k of fully observed site patterns. Actual shared branch parameters and pruning, geometric-grid domination, recursive table feasibility and coverage, and integer weighted root scoring are defined and proved. Binary multiplicities are handled without expansion. This is partial progress on chor2005.5; unrestricted exact complexity remains open.",
+       "shows": "A deterministic fully polynomial approximation scheme minimizes ordinary negative log likelihood on a supplied binary tree for each fixed symmetric alphabet size and fixed number of distinct complete site patterns. It tracks feasible shared rational parameters with geometric pruning tables and scores binary-encoded counts using integers.",
        "draft": true
       }
      ],
@@ -1666,23 +1797,49 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For a supplied rooted binary topology, each fixed alphabet size and fixed number of distinct fully observed patterns gives a deterministic FPTAS for ordinary negative log likelihood. The algorithm returns shared rational branch parameters and runs in time polynomial in the bit size of the input and $1/\\varepsilon$, including with binary-encoded pattern counts. This gives a restricted approximation regime for the exact optimization question.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bti1027", "https://github.com/vltanh/phylogenetics-open-questions/blob/60dbf8cd6be51c0930fabdbbfc4e5a50c33cedff/answers/packages/chor2005.5-pattern-fptas/docs/paper.tex", "https://arxiv.org/abs/2611.15784"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "Theorem 1 gives a deterministic PTAS for an explicit alignment and free edge probabilities on a supplied rooted binary CFN topology, and Corollary 9 extends the PTAS to every fixed symmetric alphabet size. Theorem 2 gives a randomized reduction under which an FPTAS returning feasible rational edge probabilities for the binary model implies $\\mathrm{RP}=\\mathrm{NP}$. The complexity of exact optimization remains open.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Small Maximum Likelihood on Fixed Cavender-Farris-Neyman Trees: An Approximation Scheme and Limits to Fully Polynomial Approximation",
        "url": "https://arxiv.org/abs/2611.15784",
        "authors": "Mohammad-Hadi Foroughmand-Araabi, Sama Goliaei",
        "year": "2026",
-       "shows": "For the CFN model on a given binary tree, gives a deterministic PTAS for optimal edge parameters and shows that an FPTAS returning feasible rational edge probabilities would imply RP = NP; it notes that the reduction is randomized and does not establish deterministic NP-hardness."
+       "shows": "For a fixed finite alphabet with the symmetric substitution model, the preprint gives a deterministic approximation scheme on a supplied rooted binary tree and a deterministic $(2\\ln 4+\\varepsilon)$-approximation when the topology also varies. For binary alignments on a supplied tree, a fully polynomial approximation scheme returning feasible rational edge probabilities would imply $\\mathrm{RP}=\\mathrm{NP}$. The approximation guarantees are for negative log likelihood, including the version with the uniform-root term subtracted."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Theorem 1 gives a deterministic PTAS for an explicit alignment and free edge probabilities on a supplied rooted binary CFN topology, and Corollary 9 extends the PTAS to every fixed symmetric alphabet size. Theorem 2 gives a randomized reduction under which an FPTAS returning feasible rational edge probabilities for the binary model implies $\\mathrm{RP}=\\mathrm{NP}$. The complexity of exact optimization remains open.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bti1027", "https://arxiv.org/abs/2611.15784"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1693,30 +1850,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 5 (Discussion and Conclusion), p. i104",
-   "answer": "Coordinate maximization of branch lengths has a proved guarantee on model-generated two-state data with short branches and polynomially many sites, when started near the true parameters; multiple likelihood maxima rule out a guarantee for arbitrary data and starting points.",
+   "answer": "On a fixed binary tree with sufficiently short CFN branches, exact coordinate maximization from near the true parameters converges geometrically to the likelihood maximizer in a prescribed box with high probability given enough sites. The empirical bound uses polynomially many sites when the tree diameter is logarithmic. A separate preprint proves the strong concavity of the population log likelihood in that regime. EM and global convergence from arbitrary starts remain open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "Under the short-edge CFN assumptions, the expected log likelihood is strongly concave and smooth near the truth on every binary tree, on a parameter region whose width does not shrink as the tree grows. This establishes local population geometry. The finite-sample convergence theorem appears in the separate conference paper.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Likelihood landscape of binary latent model on a tree",
+       "url": "https://arxiv.org/abs/2501.17622",
+       "authors": "David Clancy Jr., Hanbaek Lyu, Sebastien Roch",
+       "year": "2025",
+       "shows": "Clancy, Lyu and Roch bound the expected Hessian of the CFN log likelihood by proving that off-diagonal terms decay with edge distance. This gives strong concavity and smoothness in a box near the true short-edge parameters, with bounds independent of tree size."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Under the short-edge CFN assumptions, the expected log likelihood is strongly concave and smooth near the truth on every binary tree, on a parameter region whose width does not shrink as the tree grows. This establishes local population geometry. The finite-sample convergence theorem appears in the separate conference paper.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bti1027", "https://arxiv.org/abs/2501.17622", "https://arxiv.org/abs/2501.17622v2"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "With the binary topology supplied, independent CFN sites, and all true branches sufficiently short, Theorems 3.2–3.4 give strong concavity near the truth with high probability. Exact coordinate maximization started sufficiently close converges geometrically to the maximizer over the prescribed box. The sufficient site count is polynomial when the diameter is logarithmic in the number of edges. A result for EM or for arbitrary starting points remains open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Sample Complexity of Branch-length Estimation by Maximum Likelihood",
        "url": "https://proceedings.mlr.press/v267/clancy25a.html",
        "authors": "David Clancy Jr., Hanbaek Lyu, Sebastien Roch",
        "year": "2025",
-       "shows": "For two-state symmetric data on a binary tree deep inside the Kesten-Stigum regime with polynomially many sites, the log-likelihood is strongly concave and smooth near the true branch parameters with high probability, and coordinate maximization from a close enough start converges exponentially fast to the MLE."
-      },
-      {
-       "title": "Likelihood landscape of binary latent model on a tree",
-       "url": "https://arxiv.org/abs/2501.17622",
-       "authors": "David Clancy Jr., Hanbaek Lyu, Sebastien Roch",
-       "year": "2025",
-       "shows": "Proves that, sufficiently deep inside the reconstruction regime, the population log-likelihood of the CFN model is strongly concave and smooth in a box around the true parameter whose size does not depend on the tree, so coordinate maximization converges exponentially fast to an $O(1/\\sqrt{m})$-consistent MLE."
+       "shows": "Clancy, Lyu and Roch prove that the empirical CFN log likelihood on a fixed binary tree is strongly concave and smooth in a box near the true short-edge parameters with high probability given enough sites. From a sufficiently close start, exact coordinate maximization converges geometrically to the maximizer in that box. For a fixed tree its estimation error scales as $m^{-1/2}$ in the number of sites $m$ at fixed confidence."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. With the binary topology supplied, independent CFN sites, and all true branches sufficiently short, Theorems 3.2–3.4 give strong concavity near the truth with high probability. Exact coordinate maximization started sufficiently close converges geometrically to the maximizer over the prescribed box. The sufficient site count is polynomial when the diameter is logarithmic in the number of edges. A result for EM or for arbitrary starting points remains open.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bti1027", "https://proceedings.mlr.press/v267/clancy25a.html", "https://arxiv.org/abs/2507.22038"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1727,23 +1919,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 5 (Discussion and Conclusion), p. i104",
-   "answer": "The exponential bound is not tight: for symmetric models with bounded, discretized branch lengths, polynomially long sequences suffice for ML to recover the tree, and logarithmically long ones when branches are below the Kesten-Stigum threshold.",
+   "answer": "Maximum likelihood restricted to the bounded, discretized symmetric family recovers the generating topology with high probability from polynomially many sites, or $O(\\log n)$ sites below the Kesten–Stigum threshold.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "For binary phylogenies under a fixed symmetric substitution model, maximizing likelihood over the same family as the generating tree recovers its topology with high probability. Branch lengths lie in a prescribed positive bounded interval on a grid. Polynomially many independent sites suffice, and $O(\\log n)$ sites suffice when all allowed branches are shorter than the Kesten–Stigum threshold.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Phase Transition in the Sample Complexity of Likelihood-Based Phylogeny Inference",
        "url": "https://doi.org/10.1007/s00440-017-0793-x",
        "authors": "Roch, Sly",
        "year": "2017",
-       "shows": "Proves that under the r-state symmetric model with bounded, discretized branch lengths the sequence length ML needs to recover the tree grows at most polynomially in the number of tips, and only logarithmically below the Kesten-Stigum threshold, matching the information-theoretic lower bound up to constants; the Steel-Szekely exponential bound is not tight."
+       "shows": "For bounded discretized branch lengths in the symmetric substitution model, maximum likelihood reconstructs the tree from polynomially many sites. Below the Kesten–Stigum threshold the bound is logarithmic."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For binary phylogenies under a fixed symmetric substitution model, maximizing likelihood over the same family as the generating tree recovers its topology with high probability. Branch lengths lie in a prescribed positive bounded interval on a grid. Polynomially many independent sites suffice, and $O(\\log n)$ sites suffice when all allowed branches are shorter than the Kesten–Stigum threshold.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bti1027", "https://doi.org/10.1007/s00440-017-0793-x", "https://arxiv.org/abs/1508.01964"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -1779,30 +1984,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 6 (Concluding Remarks and Further Research), p. 743",
-   "answer": "On data generated under the CFN or r-state symmetric model with bounded, discretized branch lengths and sequences above the sequence-length requirement, polynomial-time methods return the ML topology with high probability (Roch and Sly), without certifying ML on a given input. For the CFN model on balanced trees deep in the Kesten-Stigum regime, coordinate maximization started near the true branch lengths converges fast to the likelihood's maximizer in a box around them (Clancy, Lyu and Roch). A description of the inputs on which ML is tractable is lacking.",
+   "answer": "For model-generated data from the bounded, discretized symmetric family, polynomial-time reconstruction agrees with the restricted maximum-likelihood topology with high probability when the alignment is long enough. On a supplied binary topology, exact coordinate maximization also gives an efficient local fit in the short-edge CFN regime under the stated initialization and sample-size conditions.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "On model-generated data from the bounded, discretized symmetric family, polynomial-time reconstruction and restricted maximum likelihood recover the same generating topology with high probability above the applicable sample-size bound. This is a guarantee for random inputs from the stated family. Certification of an alignment's optimum in the worst case remains open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Phase Transition in the Sample Complexity of Likelihood-Based Phylogeny Inference",
        "url": "https://doi.org/10.1007/s00440-017-0793-x",
        "authors": "Roch, Sly",
        "year": "2017",
-       "shows": "On data generated under the CFN/r-state symmetric model with sequences above its (logarithmic or polynomial) sequence-length bound, existing polynomial-time reconstruction methods return the ML tree with high probability, so ML is computable efficiently on such random inputs."
-      },
-      {
-       "title": "Sample Complexity of Branch-length Estimation by Maximum Likelihood",
-       "url": "https://arxiv.org/abs/2507.22038",
-       "authors": "David Clancy, Hanbaek Lyu, Sebastien Roch",
-       "year": "2025",
-       "shows": "For the two-state symmetric model on a balanced binary tree deep in the Kesten-Stigum regime with polynomially many samples, the branch-length log-likelihood is strongly concave and smooth near the truth with high probability, and coordinate maximization started close enough converges exponentially fast to the MLE."
+       "shows": "For bounded discretized branch lengths in the symmetric substitution model, maximum likelihood reconstructs the tree from polynomially many sites. Below the Kesten–Stigum threshold the bound is logarithmic."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. On model-generated data from the bounded, discretized symmetric family, polynomial-time reconstruction and restricted maximum likelihood recover the same generating topology with high probability above the applicable sample-size bound. This is a guarantee for random inputs from the stated family. Certification of an alignment's optimum in the worst case remains open.",
+        "evidence": ["https://doi.org/10.1145/1183907.1183909", "https://doi.org/10.1007/s00440-017-0793-x", "https://arxiv.org/abs/1508.01964"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This establishes an efficient local branch-length fit on a supplied topology for model-generated short-edge CFN data with enough sites and initialization near the true parameters. The maximizer in the prescribed box is the target.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Sample Complexity of Branch-length Estimation by Maximum Likelihood",
+       "url": "https://proceedings.mlr.press/v267/clancy25a.html",
+       "authors": "David Clancy Jr., Hanbaek Lyu, Sebastien Roch",
+       "year": "2025",
+       "shows": "Clancy, Lyu and Roch prove that the empirical CFN log likelihood on a fixed binary tree is strongly concave and smooth in a box near the true short-edge parameters with high probability given enough sites. From a sufficiently close start, exact coordinate maximization converges geometrically to the maximizer in that box. For a fixed tree its estimation error scales as $m^{-1/2}$ in the number of sites $m$ at fixed confidence."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This establishes an efficient local branch-length fit on a supplied topology for model-generated short-edge CFN data with enough sites and initialization near the true parameters. The maximizer in the prescribed box is the target.",
+        "evidence": ["https://doi.org/10.1145/1183907.1183909", "https://proceedings.mlr.press/v267/clancy25a.html", "https://arxiv.org/abs/2507.22038"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1813,17 +2053,18 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 6 (Concluding Remarks and Further Research), p. 743",
+   "answer": "A preprint gives a polynomial-time approximation scheme for fixed-tree symmetric likelihood on explicit alignments, with a conditional obstruction to a fully polynomial scheme in the unrestricted binary case. A separate draft gives a fully polynomial scheme for a fixed number of distinct complete patterns and a fixed symmetric alphabet. The complexity of exact optimization remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "The draft answers/packages/chor2005.5-pattern-fptas gives a deterministic FPTAS with fixed state count and fixed number of fully observed site patterns on a binary tree. It approximates negative log likelihood. See answers/packages/chor2006.3-edge-fitting-scope/README.md.",
+     "scope": "For a supplied rooted binary topology, each fixed alphabet size and fixed number of distinct fully observed patterns gives a deterministic FPTAS for ordinary negative log likelihood. The algorithm returns shared rational branch parameters and runs in time polynomial in the bit size of the input and $1/\\varepsilon$, including with binary-encoded pattern counts. This gives a restricted approximation regime for the exact optimization question.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Approximating fixed-tree likelihood with few site patterns",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chor2005.5-pattern-fptas",
-       "shows": "Source-reviewed uncompiled Lean draft of a deterministic FPTAS for total negative log likelihood on a supplied binary topology, for each fixed state count r and number k of fully observed site patterns. Actual shared branch parameters and pruning, geometric-grid domination, recursive table feasibility and coverage, and integer weighted root scoring are defined and proved. Binary multiplicities are handled without expansion. This is partial progress on chor2005.5; unrestricted exact complexity remains open.",
+       "shows": "A deterministic fully polynomial approximation scheme minimizes ordinary negative log likelihood on a supplied binary tree for each fixed symmetric alphabet size and fixed number of distinct complete site patterns. It tracks feasible shared rational parameters with geometric pruning tables and scores binary-encoded counts using integers.",
        "draft": true
       }
      ],
@@ -1857,23 +2098,49 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. For a supplied rooted binary topology, each fixed alphabet size and fixed number of distinct fully observed patterns gives a deterministic FPTAS for ordinary negative log likelihood. The algorithm returns shared rational branch parameters and runs in time polynomial in the bit size of the input and $1/\\varepsilon$, including with binary-encoded pattern counts. This gives a restricted approximation regime for the exact optimization question.",
+        "evidence": ["https://doi.org/10.1145/1183907.1183909", "https://github.com/vltanh/phylogenetics-open-questions/blob/60dbf8cd6be51c0930fabdbbfc4e5a50c33cedff/answers/packages/chor2005.5-pattern-fptas/docs/paper.tex", "https://arxiv.org/abs/2611.15784"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "partial_answer",
-     "scope": "Theorems 1–2 of the preprint give a PTAS and a randomized exclusion of an unrestricted FPTAS returning feasible rationals unless RP=NP under the same CFN probabilities. Exact search complexity depends on the output model and remains open. See answers/packages/chor2006.3-edge-fitting-scope/README.md.",
+     "scope": "Theorem 1 gives a deterministic PTAS for an explicit alignment and free edge probabilities on a supplied rooted binary CFN topology, and Corollary 9 extends the PTAS to every fixed symmetric alphabet size. Theorem 2 gives a randomized reduction under which an FPTAS returning feasible rational edge probabilities for the binary model implies $\\mathrm{RP}=\\mathrm{NP}$. The complexity of exact optimization remains open.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Small Maximum Likelihood on Fixed Cavender-Farris-Neyman Trees: An Approximation Scheme and Limits to Fully Polynomial Approximation",
        "url": "https://arxiv.org/abs/2611.15784",
        "authors": "Mohammad-Hadi Foroughmand-Araabi, Sama Goliaei",
        "year": "2026",
-       "shows": "For the CFN model on a given binary tree, gives a deterministic PTAS for optimal edge parameters and shows that an FPTAS returning feasible rational edge probabilities would imply RP = NP; it notes that the reduction is randomized and does not establish deterministic NP-hardness."
+       "shows": "For a fixed finite alphabet with the symmetric substitution model, the preprint gives a deterministic approximation scheme on a supplied rooted binary tree and a deterministic $(2\\ln 4+\\varepsilon)$-approximation when the topology also varies. For binary alignments on a supplied tree, a fully polynomial approximation scheme returning feasible rational edge probabilities would imply $\\mathrm{RP}=\\mathrm{NP}$. The approximation guarantees are for negative log likelihood, including the version with the uniform-root term subtracted."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Theorem 1 gives a deterministic PTAS for an explicit alignment and free edge probabilities on a supplied rooted binary CFN topology, and Corollary 9 extends the PTAS to every fixed symmetric alphabet size. Theorem 2 gives a randomized reduction under which an FPTAS returning feasible rational edge probabilities for the binary model implies $\\mathrm{RP}=\\mathrm{NP}$. The complexity of exact optimization remains open.",
+        "evidence": ["https://doi.org/10.1145/1183907.1183909", "https://arxiv.org/abs/2611.15784"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1884,30 +2151,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 6 (Concluding Remarks and Further Research), p. 743",
-   "answer": "Under the two-state model on trees deep in the Kesten-Stigum regime, with enough sites (polynomially many for balanced trees), coordinate maximization started within $O(\\delta)$ of the true branch lengths is proved to converge exponentially fast, with high probability, to the likelihood's maximizer in a box around them (Clancy, Lyu and Roch). One-dimensional branch-length likelihoods have at most one stationary point under binary, JC and F81 models but can have several local maxima under K2P (Dinh and Matsen). No guarantee is known for EM or for worst-case inputs.",
+   "answer": "Under the short-edge CFN assumptions, exact coordinate maximization from near the truth converges geometrically to the maximizer in a prescribed box with high probability given enough sites. Separately, a single branch has at most one interior stationary point for nonconstant binary, Jukes–Cantor and F81 likelihood profiles, while K2P can have several. EM and convergence from arbitrary starts remain open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "With the binary topology supplied, independent CFN sites, and all true branches sufficiently short, Theorems 3.2–3.4 give strong concavity near the truth with high probability. Exact coordinate maximization started sufficiently close converges geometrically to the maximizer over the prescribed box. The sufficient site count is polynomial when the diameter is logarithmic in the number of edges. A result for EM or for arbitrary starting points remains open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Sample Complexity of Branch-length Estimation by Maximum Likelihood",
-       "url": "https://arxiv.org/abs/2507.22038",
-       "authors": "David Clancy, Hanbaek Lyu, Sebastien Roch",
+       "url": "https://proceedings.mlr.press/v267/clancy25a.html",
+       "authors": "David Clancy Jr., Hanbaek Lyu, Sebastien Roch",
        "year": "2025",
-       "shows": "For the two-state symmetric model on a balanced binary tree deep in the Kesten-Stigum regime with polynomially many samples, the branch-length log-likelihood is strongly concave and smooth near the truth with high probability, and coordinate maximization started close enough converges exponentially fast to the MLE."
-      },
+       "shows": "Clancy, Lyu and Roch prove that the empirical CFN log likelihood on a fixed binary tree is strongly concave and smooth in a box near the true short-edge parameters with high probability given enough sites. From a sufficiently close start, exact coordinate maximization converges geometrically to the maximizer in that box. For a fixed tree its estimation error scales as $m^{-1/2}$ in the number of sites $m$ at fixed confidence."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. With the binary topology supplied, independent CFN sites, and all true branches sufficiently short, Theorems 3.2–3.4 give strong concavity near the truth with high probability. Exact coordinate maximization started sufficiently close converges geometrically to the maximizer over the prescribed box. The sufficient site count is polynomial when the diameter is logarithmic in the number of edges. A result for EM or for arbitrary starting points remains open.",
+        "evidence": ["https://doi.org/10.1145/1183907.1183909", "https://proceedings.mlr.press/v267/clancy25a.html", "https://arxiv.org/abs/2507.22038"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Corollary 3.1 concerns changing one edge while fixing all others. A nonconstant likelihood profile has at most one interior stationary point under binary, Jukes–Cantor or F81 models, and an interior stationary point gives a global maximum of that profile. The K2P construction allows several local maxima in one coordinate. These results give conditions and counterexamples for individual coordinate steps.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "The shape of the one-dimensional phylogenetic likelihood function",
        "url": "https://doi.org/10.1214/16-AAP1240",
        "authors": "Vu Dinh, Frederick A. Matsen IV",
        "year": "2017",
-       "shows": "With all but one branch length fixed, the likelihood has at most one stationary point (the ML branch length) under all binary models, Jukes-Cantor and F81, so each coordinate step of hill climbing is well posed; under K2P the one-dimensional likelihood can have several local maxima."
+       "shows": "Dinh and Matsen show that a nonconstant one-edge likelihood profile has at most one interior stationary point under binary, Jukes–Cantor and F81 models. When it exists, it maximizes the profile. They also construct K2P profiles with multiple local maxima and establish a universality result for this model."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Corollary 3.1 concerns changing one edge while fixing all others. A nonconstant likelihood profile has at most one interior stationary point under binary, Jukes–Cantor or F81 models, and an interior stationary point gives a global maximum of that profile. The K2P construction allows several local maxima in one coordinate. These results give conditions and counterexamples for individual coordinate steps.",
+        "evidence": ["https://doi.org/10.1145/1183907.1183909", "https://doi.org/10.1214/16-AAP1240", "https://arxiv.org/abs/1507.03647"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
