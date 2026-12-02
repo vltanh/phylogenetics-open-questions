@@ -84,16 +84,16 @@ def pairDirection {α : Type} (pair : PairColumn α) : Orientation :=
   | (none, some _) => .right
   | _ => .neutral
 
-def symbolCost {α : Type} (c : Costs α) (t : ℚ) (from : Orientation) (pair : PairColumn α) : ℚ :=
+def symbolCost {α : Type} (c : Costs α) (t : ℚ) (previous : Orientation) (pair : PairColumn α) : ℚ :=
   match pair with
   | (some a, some b) => c.substitute t a b
   | (none, none) => 0
-  | _ => c.extendCost t + if from = pairDirection pair then 0 else c.openCost t
+  | _ => c.extendCost t + if previous = pairDirection pair then 0 else c.openCost t
 
 def projectedCost {α : Type} (c : Costs α) (t : ℚ) :
     Orientation → List (PairColumn α) → ℚ
   | _, [] => 0
-  | from, pair :: rest => symbolCost c t from pair + projectedCost c t (pairDirection pair) rest
+  | previous, pair :: rest => symbolCost c t previous pair + projectedCost c t (pairDirection pair) rest
 
 def score {d : ℕ} {α : Type} (s : Fin d → List α) (weight : Fin d → Fin d → ℚ)
     (c : Costs α) (t : ℚ) (masks : List (Col d)) : ℚ :=
@@ -151,10 +151,10 @@ def suffixMin {V : Type} (edges : Set (Arc V)) (finish : V) (D : V → ℚ) : Pr
       follows v finish path ∧ (∀ edge ∈ path, edge ∈ edges) ∧ cost = pathCost path} (D v)
 
 theorem threshold_prefix {V : Type} (edges : Set (Arc V)) (finish start : V) (D : V → ℚ)
-    (hD : suffixMin edges finish D) (prefix ceiling : ℚ) :
+    (hD : suffixMin edges finish D) (spent ceiling : ℚ) :
     (∃ path : List (Arc V), follows start finish path ∧
-      (∀ edge ∈ path, edge ∈ edges) ∧ prefix + pathCost path ≤ ceiling) ↔
-      prefix + D start ≤ ceiling := by
+      (∀ edge ∈ path, edge ∈ edges) ∧ spent + pathCost path ≤ ceiling) ↔
+      spent + D start ≤ ceiling := by
   sorry
 
 theorem optimal_iff_tight {V : Type} (edges : Set (Arc V)) (finish start : V) (D : V → ℚ)
