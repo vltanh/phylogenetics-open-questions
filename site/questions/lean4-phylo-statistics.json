@@ -324,25 +324,38 @@
    "text": "Conjecture: on a randomly bicolored regular $b$-tree, every recursive reconstruction algorithm $A$ that stores only a bounded number of bits at each node fails asymptotically above a noise threshold $\\varepsilon_c(A)$ strictly lower than $\\varepsilon_c = (1 - b^{-1/2})/2$.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "solved",
+   "state": "partial",
    "at": "Section 9 (Concluding remarks and unsolved problems), 'Thresholds for recursive reconstruction algorithms', p. 430",
-   "answer": "Bounded-memory recursive reconstruction on the regular tree has a threshold strictly below the Kesten-Stigum bound. The proof assumes the same reconstruction function at all nodes of a level, which the authors describe as a convenience.",
+   "answer": "Bounded-message reconstruction on a regular binary-symmetric broadcast tree has a strictly lower noise threshold than Kesten–Stigum when all nodes at one level share an update rule. The theorem allows the rule to vary between levels. Arbitrary within-level variation remains outside the published proof.",
    "by": [
     {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "relation": "partial_answer",
+     "scope": "This proves the strict separation for algorithms with level-dependent but shared within-level rules. The source's unrestricted wording also allows independently chosen rules at each node.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Accuracy-Memory Tradeoffs and Phase Transitions in Belief Propagation",
-       "url": "https://arxiv.org/abs/1905.10031",
-       "authors": "Jain, Koehler, Liu, Mossel",
+       "url": "https://proceedings.mlr.press/v99/jain19b.html",
+       "authors": "Vishesh Jain, Frederic Koehler, Jingbo Liu and Elchanan Mossel",
        "year": "2019",
-       "shows": "Proves the Evans-Kenyon-Peres-Schulman conjecture on the $d$-ary tree: every recursive reconstruction algorithm with alphabet size $L$ (reconstruction functions fixed per level) fails above a noise level $\\epsilon(L)$ with $L^{-C_d} \\le \\epsilon_c - \\epsilon(L) \\le L^{-c_d}$, strictly below the Kesten-Stigum threshold."
+       "shows": "For every fixed message alphabet size, reconstruction with the same update rule at each node of a level fails above a noise threshold strictly below the Kesten–Stigum value."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This proves the strict separation for algorithms with level-dependent but shared within-level rules. The source's unrestricted wording also allows independently chosen rules at each node.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://proceedings.mlr.press/v99/jain19b.html", "https://proceedings.mlr.press/v99/jain19b/jain19b.pdf#page=5"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -353,23 +366,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 9, 'Thresholds for recursive reconstruction algorithms', p. 430",
-   "answer": "Rounding the recursive Bayesian computation to log L bits per node strictly lowers the threshold, by an amount polynomial in 1/L; the exact exponent is not known.",
+   "answer": "A quantized belief-propagation rule approaches the real-arithmetic threshold as the message alphabet grows. The optimal threshold loss within the stated finite-message class is bounded above and below by inverse powers of the alphabet size. The exact effect of a particular floating-point implementation remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
-     "publication": "draft",
-     "check": "unchecked",
+     "scope": "A specific quantization achieves the stated upper bound on the loss. The result does not determine a threshold for arbitrary rounding implementations.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Accuracy-Memory Tradeoffs and Phase Transitions in Belief Propagation",
-       "url": "https://arxiv.org/abs/1905.10031",
-       "authors": "Jain, Koehler, Liu, Mossel",
+       "url": "https://proceedings.mlr.press/v99/jain19b.html",
+       "authors": "Vishesh Jain, Frederic Koehler, Jingbo Liu and Elchanan Mossel",
        "year": "2019",
-       "shows": "A quantized version of belief propagation with $L$ levels achieves reconstruction up to $\\epsilon_c - L^{-c_d}$, and no algorithm with $L$ states per node does better than $\\epsilon_c - L^{-C_d}$."
+       "shows": "The best noise threshold for the stated message-passing class with a fixed finite alphabet falls short of the real-arithmetic threshold by an amount between two inverse powers of the alphabet size."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. A specific quantization achieves the stated upper bound on the loss. The result does not determine a threshold for arbitrary rounding implementations.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://proceedings.mlr.press/v99/jain19b.html", "https://proceedings.mlr.press/v99/jain19b/jain19b.pdf#page=5"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -380,37 +406,123 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 9, 'Multicolored trees and the Potts model', p. 430",
-   "answer": "Upper bounds on root-boundary information exist for several channel families and the second-eigenvalue criterion is known to be sharp for robust reconstruction, but no sharp criterion for nontrivial tail of a general finite-state tree-indexed chain is known.",
+   "answer": "The second eigenvalue governs census reconstruction on regular trees and the strict regimes of robust reconstruction on general trees. Ordinary reconstruction can persist below the census threshold. A preprint gives an exact ordinary threshold in the ferromagnetic four-state family. A sharp ordinary criterion for every finite-state channel remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "This gives an exact ordinary criterion in a specific finite-state family. It leaves arbitrary channels and trees outside its scope.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Reconstruction Threshold for the Ferromagnetic Four-State Potts Model",
+       "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026/four-state-potts.pdf",
+       "authors": "OpenAI",
+       "year": "2026",
+       "shows": "The preprint establishes the Kesten–Stigum threshold, including nonreconstruction at equality, for ferromagnetic four-state channels on all regular and Poisson trees in its model."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This gives an exact ordinary criterion in a specific finite-state family. It leaves arbitrary channels and trees outside its scope.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026/four-state-potts.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The threshold concerns robust reconstruction with added noise. Ordinary tail behavior and classification at equality need separate analysis.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Robust reconstruction on trees is determined by the second eigenvalue",
+       "url": "https://doi.org/10.1214/009117904000000153",
+       "authors": "Janson, Mossel",
+       "year": "2004",
+       "shows": "Above the strict second-eigenvalue bound, root information survives the stated boundary noise. Below it, sufficiently strong boundary noise destroys root information."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The threshold concerns robust reconstruction with added noise. Ordinary tail behavior and classification at equality need separate analysis.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://doi.org/10.1214/009117904000000153"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "These examples refute a universal sharp criterion based only on that eigenvalue. They leave a general classification open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Reconstruction on Trees: Beating the Second Eigenvalue",
+       "url": "https://doi.org/10.1214/aoap/998926994",
+       "authors": "Mossel",
+       "year": "2001",
+       "shows": "Some asymmetric binary channels and large symmetric alphabets admit ordinary reconstruction below the second-eigenvalue criterion for census reconstruction."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. These examples refute a universal sharp criterion based only on that eigenvalue. They leave a general classification open.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://doi.org/10.1214/aoap/998926994"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The result concerns boundary counts. The locations of those states can still carry information.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Information flow on trees",
        "url": "https://doi.org/10.1214/aoap/1060202828",
        "authors": "Mossel, Peres",
        "year": "2003",
-       "shows": "Improves the upper bounds on information flow from root to boundary for symmetric q-ary channels and asymmetric binary channels, and proves that below the second-eigenvalue bound the census carries no information on the root."
-      },
-      {
-       "title": "Reconstruction on Trees: Beating the Second Eigenvalue",
-       "url": "https://doi.org/10.1214/aoap/998926994",
-       "authors": "Mossel",
-       "year": "2001",
-       "shows": "Constructs channels for which reconstruction is possible below the second-eigenvalue bound, confirming that this bound is not sharp in general."
-      },
-      {
-       "title": "Robust reconstruction on trees is determined by the second eigenvalue",
-       "url": "https://doi.org/10.1214/009117904000000153",
-       "authors": "Janson, Mossel",
-       "year": "2004",
-       "shows": "Shows that the second-eigenvalue criterion is sharp for the robust version of reconstruction for every finite-state channel."
+       "shows": "On a regular tree below the Kesten–Stigum criterion, the census of boundary states loses its information about the root under the stated channel hypotheses."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The result concerns boundary counts. The locations of those states can still carry information.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://doi.org/10.1214/aoap/1060202828"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -421,37 +533,123 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 9, 'Multicolored trees and the Potts model', p. 430",
-   "answer": "The Potts threshold equals the Kesten-Stigum bound for $q = 3$ and $q = 4$ at large degree (and, by a preprint, for the ferromagnetic $q = 4$ model at every degree), while for $q \\ge 5$ it lies strictly below that bound and its exact value is unknown.",
+   "answer": "Published results give examples of sharpness and of strict separation at large degree, plus a small-degree four-state antiferromagnetic criterion. Preprints give the exact threshold at every regular arity for the three-state channel of either sign and for the ferromagnetic four-state channel. General non-Kesten–Stigum thresholds remain unresolved in these works.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The result covers nonnegative channel eigenvalues with four states. Other Potts regimes call for separate analysis.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Reconstruction Threshold for the Ferromagnetic Four-State Potts Model",
+       "url": "https://github.com/openai/math/tree/main/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026",
+       "authors": "OpenAI",
+       "year": "2026",
+       "shows": "For the ferromagnetic four-state channel on any regular $d$-ary tree, reconstruction occurs exactly when $d\\lambda^2>1$, including nonreconstruction at equality."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The result covers nonnegative channel eigenvalues with four states. Other Potts regimes call for separate analysis.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://github.com/openai/math/tree/main/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026", "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026/four-state-potts.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The conditions distinguish particular families. They leave exact non-Kesten–Stigum thresholds in the remaining cases open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Exact Phase Transitions for Stochastic Block Models and Reconstruction on Trees",
+       "url": "https://doi.org/10.1145/3564246.3585155",
+       "authors": "Mossel, Sly, Sohn",
+       "year": "2023",
+       "shows": "The paper proves Kesten–Stigum sharpness for the stated large-degree three- and four-state regimes. It also proves a strict gap for the four-state antiferromagnetic channel under a small-degree criterion."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The conditions distinguish particular families. They leave exact non-Kesten–Stigum thresholds in the remaining cases open.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://doi.org/10.1145/3564246.3585155"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The result covers the three-state family. It leaves the general Potts threshold open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The exact reconstruction threshold for the three-state symmetric channel",
+       "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf",
+       "authors": "OpenAI",
+       "year": "2026",
+       "shows": "For the three-state symmetric channel, reconstruction on a regular $d$-ary tree occurs exactly when $d\\lambda^2>1$ for every admissible eigenvalue $\\lambda$ of either sign. Equality gives nonreconstruction."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The result covers the three-state family. It leaves the general Potts threshold open.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The result supplies exact behavior for the stated three-state regime and asymptotic information on a regime where the thresholds differ.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Reconstruction for the Potts model",
        "url": "https://doi.org/10.1214/10-AOP584",
        "authors": "Sly",
        "year": "2011",
-       "shows": "Proves that the Kesten-Stigum bound is the reconstruction threshold for the 3-state Potts model on regular trees of large degree, that it is not tight for $q \\ge 5$, and gives asymptotics of the thresholds."
-      },
-      {
-       "title": "Exact Phase Transitions for Stochastic Block Models and Reconstruction on Trees",
-       "url": "https://doi.org/10.1145/3564246.3585155",
-       "authors": "Mossel, Sly, Sohn",
-       "year": "2023",
-       "shows": "Proves non-reconstruction below the Kesten-Stigum bound for $q = 3$ and $q = 4$ on Galton-Watson trees of large average degree, and that the bound is not sharp for $q \\ge 5$."
-      },
-      {
-       "title": "The Reconstruction Threshold for the Ferromagnetic Four-State Potts Model",
-       "url": "https://github.com/openai/math/tree/main/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026",
-       "authors": "OpenAI",
-       "year": "2026",
-       "shows": "Claims, with computer-assisted exact-arithmetic verification, that $d \\lambda^2 = 1$ is the exact reconstruction threshold for the ferromagnetic 4-state Potts model on every $d$-ary tree and Poisson Galton-Watson tree."
+       "shows": "For sufficiently large regular arity, the three-state threshold equals Kesten–Stigum, and the ferromagnetic threshold for at least five states differs. The paper gives its large-degree asymptotic."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The result supplies exact behavior for the stated three-state regime and asymptotic information on a regime where the thresholds differ.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://doi.org/10.1214/10-AOP584"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -462,37 +660,94 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 9, 'Multicolored trees and the Potts model', p. 430",
-   "answer": "The tail-triviality (reconstruction) threshold of the hardcore model on regular trees is known asymptotically for large degree but not exactly.",
+   "answer": "Published bounds place the hard-core reconstruction threshold in activity between orders log-squared degree divided by log-log degree and log-squared degree. The corresponding bounds on the critical density are closer. The exact transition at a fixed degree remains open in these works.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "This identifies a separate transition and bounds its location. The proof leaves the exact critical activity open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A second threshold for the hard-core model on a Bethe lattice",
+       "url": "https://doi.org/10.1002/rsa.20006",
+       "authors": "Brightwell, Winkler",
+       "year": "2004",
+       "shows": "The extremality threshold is above the uniqueness threshold and lies strictly below the census reconstruction threshold at sufficiently large branching. The paper supplies an upper bound of log-squared branching order in activity."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This identifies a separate transition and bounds its location. The proof leaves the exact critical activity open.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://doi.org/10.1002/rsa.20006", "https://eprints.lse.ac.uk/218/01/brightwell1.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The large-degree density bounds narrow the transition region. They leave an interval and do not fix the exact finite-degree activity.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Decay of correlations for the hardcore model on the d-regular random graph",
+       "url": "https://doi.org/10.1214/16-EJP3552",
+       "authors": "Bhatnagar, Sly, Tetali",
+       "year": "2016",
+       "shows": "The activity bounds imply occupancy density bounds with the same first two terms and an additive gap of order $(\\log\\log\\log d)/d$ on the $d$-regular tree."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The large-degree density bounds narrow the transition region. They leave an interval and do not fix the exact finite-degree activity.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://doi.org/10.1214/16-EJP3552", "https://arxiv.org/abs/1405.6160"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The theorem identifies a growing interval of activities with trivial tail. A gap to the reconstruction upper bound remains.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Reconstruction Threshold for the Hardcore Model",
        "url": "https://doi.org/10.1007/978-3-642-15369-3_33",
        "authors": "Bhatnagar, Sly, Tetali",
        "year": "2010",
-       "shows": "Proves non-reconstruction for the hardcore model on the $k$-regular tree up to an activity of order $\\ln^2 k / \\ln \\ln k$, close to the known reconstruction bound."
-      },
-      {
-       "title": "Decay of correlations for the hardcore model on the d-regular random graph",
-       "url": "https://doi.org/10.1214/16-EJP3552",
-       "authors": "Bhatnagar, Sly, Tetali",
-       "year": "2016",
-       "shows": "Determines precise large-degree asymptotics of the reconstruction threshold of the hardcore model on the d-regular tree."
-      },
-      {
-       "title": "A second threshold for the hard-core model on a Bethe lattice",
-       "url": "https://doi.org/10.1002/rsa.20006",
-       "authors": "Brightwell, Winkler",
-       "year": "2004",
-       "shows": "Studies the activity at which the simple invariant hardcore Gibbs measure on the Bethe lattice stops being extremal, a threshold distinct from the uniqueness threshold."
+       "shows": "Nonreconstruction holds up to activities of order $(\\log k)^2/\\log\\log k$ on large regular trees, improving the earlier degree-independent lower bound."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The theorem identifies a growing interval of activities with trivial tail. A gap to the reconstruction upper bound remains.",
+        "evidence": ["https://doi.org/10.1214/aoap/1019487349", "https://doi.org/10.1007/978-3-642-15369-3_33", "https://arxiv.org/abs/1004.3531"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1417,44 +1672,123 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 1 (Introduction), p. 1319",
-   "answer": "The first question has a yes answer: for three states the reconstruction threshold equals the Kesten-Stigum threshold on regular trees of large degree (Sly), and preprints claim the same at every degree for three states and for the ferromagnetic four-state channel. There is still no general way to tell the two thresholds apart or to compute the reconstruction threshold where they differ, beyond large-degree asymptotics and the four-state degree criterion.",
+   "answer": "Published results give examples of sharpness and of strict separation at large degree, plus a small-degree four-state antiferromagnetic criterion. Preprints give the exact threshold at every regular arity for the three-state channel of either sign and for the ferromagnetic four-state channel. General non-Kesten–Stigum thresholds remain unresolved in these works.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The result covers nonnegative channel eigenvalues with four states. Other Potts regimes call for separate analysis.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Reconstruction Threshold for the Ferromagnetic Four-State Potts Model",
+       "url": "https://github.com/openai/math/tree/main/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026",
+       "authors": "OpenAI",
+       "year": "2026",
+       "shows": "For the ferromagnetic four-state channel on any regular $d$-ary tree, reconstruction occurs exactly when $d\\lambda^2>1$, including nonreconstruction at equality."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The result covers nonnegative channel eigenvalues with four states. Other Potts regimes call for separate analysis.",
+        "evidence": ["https://doi.org/10.1007/s10955-006-9162-3", "https://github.com/openai/math/tree/main/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026", "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026/four-state-potts.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The conditions distinguish particular families. They leave exact non-Kesten–Stigum thresholds in the remaining cases open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Exact Phase Transitions for Stochastic Block Models and Reconstruction on Trees",
+       "url": "https://doi.org/10.1145/3564246.3585155",
+       "authors": "Mossel, Sly, Sohn",
+       "year": "2023",
+       "shows": "The paper proves Kesten–Stigum sharpness for the stated large-degree three- and four-state regimes. It also proves a strict gap for the four-state antiferromagnetic channel under a small-degree criterion."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The conditions distinguish particular families. They leave exact non-Kesten–Stigum thresholds in the remaining cases open.",
+        "evidence": ["https://doi.org/10.1007/s10955-006-9162-3", "https://doi.org/10.1145/3564246.3585155"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The result covers the three-state family. It leaves the general Potts threshold open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The exact reconstruction threshold for the three-state symmetric channel",
+       "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf",
+       "authors": "OpenAI",
+       "year": "2026",
+       "shows": "For the three-state symmetric channel, reconstruction on a regular $d$-ary tree occurs exactly when $d\\lambda^2>1$ for every admissible eigenvalue $\\lambda$ of either sign. Equality gives nonreconstruction."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The result covers the three-state family. It leaves the general Potts threshold open.",
+        "evidence": ["https://doi.org/10.1007/s10955-006-9162-3", "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The result supplies exact behavior for the stated three-state regime and asymptotic information on a regime where the thresholds differ.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Reconstruction for the Potts model",
        "url": "https://doi.org/10.1214/10-AOP584",
        "authors": "Sly",
        "year": "2011",
-       "shows": "Proves that the reconstruction and Kesten-Stigum thresholds coincide for the 3-state Potts channel on regular trees of large degree (so such pairs $(k, 3)$ exist), that they differ for $q \\ge 5$ at large degree, and gives large-degree asymptotics of the reconstruction threshold."
-      },
-      {
-       "title": "Exact Phase Transitions for Stochastic Block Models and Reconstruction on Trees",
-       "url": "https://doi.org/10.1145/3564246.3585155",
-       "authors": "Mossel, Sly, Sohn",
-       "year": "2023",
-       "shows": "Proves Kesten-Stigum sharpness for $q = 3$ and $q = 4$ on Galton-Watson trees of large mean degree, and an explicit degree criterion ($d^*$ about 24.4 for regular trees) below which the antiferromagnetic 4-state threshold lies strictly below Kesten-Stigum."
-      },
-      {
-       "title": "The exact reconstruction threshold for the three-state symmetric channel",
-       "url": "https://github.com/openai/math/blob/main/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf",
-       "authors": "OpenAI",
-       "year": "2026",
-       "shows": "Claims that the two thresholds coincide for the 3-state symmetric channel of either sign on every regular $b$-ary tree, $b \\ge 2$."
-      },
-      {
-       "title": "The Reconstruction Threshold for the Ferromagnetic Four-State Potts Model",
-       "url": "https://github.com/openai/math/tree/main/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026",
-       "authors": "OpenAI",
-       "year": "2026",
-       "shows": "Claims that the two thresholds coincide for the ferromagnetic 4-state Potts channel on every regular $d$-ary tree, $d \\ge 2$."
+       "shows": "For sufficiently large regular arity, the three-state threshold equals Kesten–Stigum, and the ferromagnetic threshold for at least five states differs. The paper gives its large-degree asymptotic."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The result supplies exact behavior for the stated three-state regime and asymptotic information on a regime where the thresholds differ.",
+        "evidence": ["https://doi.org/10.1007/s10955-006-9162-3", "https://doi.org/10.1214/10-AOP584"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -1637,30 +1971,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 8 (Conclusion and Open Problems), p. 1346",
-   "answer": "For $q = 3$ the conjectured value is proved up to $k = 3$ and claimed in full by a preprint; the values for $q = 4, 5, 6$ remain unproved beyond the paper's own upper bounds.",
+   "answer": "For three proper colors, a preprint gives extremality through branching four and reconstruction from branching five onward. Thus five is the first reconstructible arity, while four is the largest extremal arity in the stated definition. The four-, five- and six-color values remain open in these sources.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "This determines the three-color part. The value five counts the first reconstructible arity, while the conjecture's stated largest-extremal definition gives four. The other three alphabet sizes remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The exact reconstruction threshold for the three-state symmetric channel",
+       "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf",
+       "authors": "OpenAI",
+       "year": "2026",
+       "shows": "Substituting $\\lambda=-1/2$ in the three-state threshold gives nonreconstruction for branching at most four and reconstruction for branching at least five."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This determines the three-color part. The value five counts the first reconstructible arity, while the conjecture's stated largest-extremal definition gives four. The other three alphabet sizes remain open.",
+        "evidence": ["https://doi.org/10.1007/s10955-006-9162-3", "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This proves extremality at branching three. It leaves the next branching values outside that computation.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Computational Method for Bounding the Probability of Reconstruction on Trees",
        "url": "https://doi.org/10.1137/090751244",
        "authors": "Bhatnagar, Maneva",
        "year": "2011",
-       "shows": "Proves by a certified computation that the free-boundary 3-coloring measure on the 3-ary tree is extremal (nonreconstruction)."
-      },
-      {
-       "title": "The exact reconstruction threshold for the three-state symmetric channel",
-       "url": "https://github.com/openai/math/blob/main/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf",
-       "authors": "OpenAI",
-       "year": "2026",
-       "shows": "Claims nonreconstruction for the 3-coloring channel on the 4-ary tree (the Kesten-Stigum critical point); with Kesten-Stigum reconstruction at $k = 5$ this gives the conjectured value for $q = 3$, read as 'extremal exactly for $k < 5$' as in the paper's Section 5."
+       "shows": "A certified finite computation proves nonreconstruction for the free-boundary proper three-coloring measure on the regular tree with three children per vertex."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This proves extremality at branching three. It leaves the next branching values outside that computation.",
+        "evidence": ["https://doi.org/10.1007/s10955-006-9162-3", "https://doi.org/10.1137/090751244"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -2859,30 +3228,65 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 1.3 (Further Discussion), 'Open Problem', p. 18950; stated formally as Question 13 in Section 1.3, p. 11 of the full version (arxiv.pdf), to which the paper's 'Appendix B' points",
-   "answer": "Yes. Below the Kesten-Stigum bound, low-degree polynomials of the leaves, up to degree $N^c$, have vanishing correlation with the root for every ergodic chain. Above the bound, degree-1 count statistics succeed, so the threshold is sharp.",
+   "answer": "Below the Kesten–Stigum bound, every leaf polynomial of degree at most $N^c$ has vanishing correlation with the root for some positive channel-dependent $c$, where $N$ counts the leaves of a regular tree. In particular, every logarithmic degree is covered. Degree-one census estimators attain positive correlation above the bound.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The polynomial degree range contains all logarithmic degrees asked about. The statement is for the strict subcritical regime.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Polynomial low degree hardness for Broadcasting on Trees (Extended Abstract)",
+       "url": "https://proceedings.mlr.press/v291/huang25a.html",
+       "authors": "Han Huang and Elchanan Mossel",
+       "year": "2025",
+       "shows": "On a regular tree with stationary ergodic broadcasting below Kesten–Stigum, the correlation of a root statistic with any leaf function of Efron–Stein degree up to $N^c$ tends to zero for some fixed $c>0$."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The polynomial degree range contains all logarithmic degrees asked about. The statement is for the strict subcritical regime.",
+        "evidence": ["https://doi.org/10.52202/068431-1376", "https://proceedings.mlr.press/v291/huang25a.html", "https://arxiv.org/abs/2502.04861"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The theorem gives a logarithmic lower bound with a particular coefficient. The later polynomial-degree bound covers every fixed coefficient of the logarithm.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Low Degree Hardness for Broadcasting on Trees",
-       "url": "https://arxiv.org/abs/2402.13359",
-       "authors": "Han Huang, Elchanan Mossel",
+       "url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/38c1b63d2369f64dbc01968aa1bd24fc-Abstract-Conference.html",
+       "authors": "Han Huang and Elchanan Mossel",
        "year": "2024",
-       "shows": "Proves that for any ergodic broadcast chain below the Kesten-Stigum bound, functions of Efron-Stein degree up to c log N have vanishing correlation with the root."
-      },
-      {
-       "title": "Optimal Low Degree Hardness for Broadcasting on Trees (extended abstract: Polynomial Low Degree Hardness for Broadcasting on Trees)",
-       "url": "https://arxiv.org/abs/2502.04861",
-       "authors": "Han Huang, Elchanan Mossel",
-       "year": "2025",
-       "shows": "Extends the lower bound to degree $N^c$ for every broadcast chain in the whole regime below the Kesten-Stigum bound, which covers every $O(\\log N)$ degree."
+       "shows": "Below Kesten–Stigum, functions of Efron–Stein degree at most $c\\log N$ lose correlation with the root on regular trees with stationary ergodic broadcasting. The constant is fixed by the model."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The theorem gives a logarithmic lower bound with a particular coefficient. The later polynomial-degree bound covers every fixed coefficient of the logarithm.",
+        "evidence": ["https://doi.org/10.52202/068431-1376", "https://proceedings.neurips.cc/paper_files/paper/2024/hash/38c1b63d2369f64dbc01968aa1bd24fc-Abstract-Conference.html", "https://arxiv.org/abs/2402.13359"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
