@@ -1,4 +1,4 @@
-# A faster exact TKF91 likelihood for homopolymer pairs
+# Pairwise TKF91 likelihood with one homopolymer
 
 For a pair in which one sequence is a homopolymer, the full TKF91 likelihood depends on the other sequence only through its letter counts. A coefficient recurrence evaluates it in linear arithmetic time for a fixed alphabet, compared with Hein et al.’s quadratic grid. The result also applies when all used substitution rows agree on the opposite sequence’s observed letters. It retains all alignments and the stationary probability factor. [Hein et al. (2000), Eqs. (1)–(5) and Fig. 8](https://doi.org/10.1006/jmbi.2000.4061)
 
