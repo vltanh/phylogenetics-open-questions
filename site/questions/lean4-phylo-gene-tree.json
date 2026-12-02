@@ -1861,7 +1861,90 @@
    "text": "Develop algorithms and concepts, such as CONSENSE, for extracting and using the information in the set of good trees so obtained.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Conclusion and Future Work), p. 15"
+   "state": "solved",
+   "at": "Section 6 (Conclusion and Future Work), p. 15",
+   "answer": "Published work applies CONSENSE to candidate topologies and implements likelihood-ranked prefix consensus in RAxML, where consensus trees are scored and can seed further rearrangements.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The published procedure extracts shared splits from high-scoring permutation outputs and reuses the best original or consensus candidate for refinement. The documented SAC version also allows parsimony-generated, likelihood-scored seeds. Split frequencies depend on the counting and retention rule. The local replay checks candidate generation and the strict and majority consensus counts.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Accelerating Parallel Maximum Likelihood-Based Phylogenetic Tree Calculations Using Subtree Equality Vectors",
+       "url": "https://doi.org/10.1109/sc.2002.10016",
+       "authors": "Stamatakis et al.",
+       "year": "2002",
+       "shows": "Defines the candidate ensemble as separate input-order runs on one alignment with rearrangements disabled and asks how to extract and use its tree information."
+      },
+      {
+       "title": "Majority-Rule Consensus of Phylogenetic Trees Obtained by Maximum-Likelihood Analysis",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a025739",
+       "authors": "Lars S. Jermiin, Gary J. Olsen, Kerrie L. Mengersen, and Simon Easteal",
+       "year": "1997",
+       "shows": "Provides likelihood-candidate consensus in PHYLIP CONSENSE, with equal weights or four likelihood-derived weighting schemes."
+      },
+      {
+       "title": "Phylogenetic Tree Inference on PC Architectures with AxML/PAxML",
+       "url": "https://doi.org/10.1109/ipdps.2003.1213296",
+       "authors": "Alexandros P. Stamatakis and Thomas Ludwig",
+       "year": "2003",
+       "shows": "Explicitly proposes CONSENSE on high-scoring outputs from shuffled AxML runs with both rearrangement settings off, and separately benchmarks refinement of the best individual tree."
+      },
+      {
+       "title": "A fast program for maximum likelihood-based inference of large phylogenetic trees",
+       "url": "https://doi.org/10.1145/967900.967940",
+       "authors": "Stamatakis, Ludwig, Meier",
+       "year": "2004",
+       "shows": "Implements CONSENSE on likelihood-ranked prefixes, adds re-evaluated consensus trees to the search list, and describes the initial implementation with rearrangement-free likelihood starts."
+      },
+      {
+       "title": "The AxML program family for maximum likelihood-based phylogenetic tree inference",
+       "url": "https://doi.org/10.1002/cpe.817",
+       "authors": "Alexandros P. Stamatakis, Thomas Ludwig, and Harald Meier",
+       "year": "2004",
+       "shows": "Specifies prefix consensus and score evaluation, and identifies the rearrangement-free initial stage in earlier experiments."
+      },
+      {
+       "title": "RAxML Version 8: A Tool for Phylogenetic Analysis and Post-Analysis of Large Phylogenies",
+       "url": "https://doi.org/10.1093/bioinformatics/btu033",
+       "authors": "Stamatakis",
+       "year": "2014",
+       "shows": "Provides strict, majority and extended majority consensus of supplied trees for downstream use."
+      },
+      {
+       "title": "An Approximately Unbiased Test of Phylogenetic Tree Selection",
+       "url": "https://doi.org/10.1080/10635150290069913",
+       "authors": "Shimodaira",
+       "year": "2002",
+       "shows": "Shows how a multiscale-bootstrap candidate-tree confidence procedure uses site-wise log likelihoods and accounts for selection."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/stamatakis2002-accelerating.4-good-tree-consensus",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the published ranking, prefix consensus, reranking and refinement steps. A separate replay of 24 pinned synthetic permutation runs reproduced the expected candidate topologies and split counts. Likelihood reranking and search gains are documented by the authors.",
+        "evidence": ["https://doi.org/10.1109/sc.2002.10016", "https://doi.org/10.1093/oxfordjournals.molbev.a025739", "https://doi.org/10.1109/ipdps.2003.1213296", "https://doi.org/10.1145/967900.967940", "https://doi.org/10.1002/cpe.817", "https://doi.org/10.1093/bioinformatics/btu033", "https://doi.org/10.1080/10635150290069913"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "stamatakis2002-accelerating.5",
@@ -2085,14 +2168,124 @@
    "text": "Parallelize by partitioning the data by characters across processors, so that memory use scales with processor number, at the cost of more communication and synchronization.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions (The Model of Parallelization), p. 1724"
+   "state": "solved",
+   "at": "Conclusions (The Model of Parallelization), p. 1724",
+   "answer": "Fine-grained MPI implementations distribute the conditional vectors of one tree by site pattern and combine worker contributions for likelihood and branch-length updates.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "For aligned conditionally independent characters, the calculation for one tree is split by compressed site patterns, lowering each worker's tip and conditional vector share. Reduction and broadcast handle whole-alignment likelihood and branch-length updates. It answers the kernel design question in a published RAxML implementation; the reported search uses that program's heuristic.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Genetic Algorithms and Parallel Processing in Maximum-Likelihood Phylogeny Inference",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a003994",
+       "authors": "Brauer et al.",
+       "year": "2002",
+       "shows": "Proposes splitting the alignment by character and notes that branch-length fitting requires global communication."
+      },
+      {
+       "title": "Large-scale Maximum Likelihood-based Phylogenetic Analysis on the IBM BlueGene/L",
+       "url": "https://doi.org/10.1145/1362622.1362628",
+       "authors": "Michael Ott, Jaroslaw Zola, Srinivas Aluru and Alexandros Stamatakis",
+       "year": "2007",
+       "shows": "Gives disjoint slices of tip and inner likelihood vectors, broadcasts and reductions for a common tree, and large-cluster tests."
+      },
+      {
+       "title": "RAxML-Light: a tool for computing terabyte phylogenies",
+       "url": "https://doi.org/10.1093/bioinformatics/bts309",
+       "authors": "Alexandros Stamatakis, Andre J. Aberer, Christian Goll, Stephen A. Smith, Simon A. Berger and Fernando Izquierdo-Carrasco",
+       "year": "2012",
+       "shows": "Describes fine-grained distributed production search and reports a simulated 20-million-site stress test."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brauer2002.5-distributed-site-likelihood",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the disjoint slices of compressed site patterns and conditional likelihood vectors, the broadcast and the likelihood and branch-derivative reductions. RAxML-Light reports the simulated 1 TB case under the CAT rate model.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a003994", "https://doi.org/10.1145/1362622.1362628", "https://doi.org/10.1093/bioinformatics/bts309"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "brauer2002.6",
    "text": "Parallelize by splitting the population into several demes, each run by one processor, with periodic migration among them.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions (The Model of Parallelization), p. 1724"
+   "state": "solved",
+   "at": "Conclusions (The Model of Parallelization), p. 1724",
+   "answer": "P-GARLI evolves separate MPI populations and sends candidate trees through a coordinator at elapsed-time intervals.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Implements a population per processor, independently evolved for several generations, with elapsed-time migration of candidate trees via a single coordinator. The published tests demonstrate the implementation on 4–16 processes and leave the best migration policy across datasets open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Genetic Algorithms and Parallel Processing in Maximum-Likelihood Phylogeny Inference",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a003994",
+       "authors": "Brauer et al.",
+       "year": "2002",
+       "shows": "Proposes separate GA populations on separate processors, with periodic migration."
+      },
+      {
+       "title": "Genetic algorithm approaches for the phylogenetic analysis of large biological sequence datasets under the maximum likelihood criterion",
+       "url": "https://www.phylo.org/tools/zwicklDissertation.pdf",
+       "authors": "Derrick Joel Zwickl",
+       "year": "2006",
+       "shows": "Implements periodic reporting, migration of candidate trees, protected migrants and threshold coordination. Reports 4-, 8- and 16-processor experiments."
+      },
+      {
+       "title": "The metapopulation genetic algorithm: An efficient solution for the problem of large phylogeny estimation",
+       "url": "https://doi.org/10.1073/pnas.162224399",
+       "authors": "Alan R. Lemmon and Michel C. Milinkovitch",
+       "year": "2002",
+       "shows": "Communicates across genetic populations by using consensus information to restrict mutations."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brauer2002.6-periodic-deme-migration",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked elapsed-time sending after local generations, migrant shielding, and thresholded returns from the coordinator against the dissertation and pinned P-GARLI source. Table 5-1 reports four, eight and sixteen processors.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a003994", "https://www.phylo.org/tools/zwicklDissertation.pdf", "https://doi.org/10.1073/pnas.162224399"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "brauer2002.7",
@@ -7469,7 +7662,69 @@
    "text": "Build and test other combinations of distance-based and maximum likelihood approaches to phylogeny inference.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, p. 1962"
+   "state": "solved",
+   "at": "Conclusions, p. 1962",
+   "answer": "PhyML uses BioNJ for its starting tree. PhyML-SPR uses a distance criterion to screen candidate regrafts during the likelihood search.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Two tested integrations use distance at different stages. PhyML uses a distance tree as a likelihood search seed. PhyML-SPR uses a minimum-evolution screen inside the likelihood search. The reported benchmarks are for heuristic tree search under the tested models and inputs.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Improvement of Distance-Based Phylogenetic Methods by a Local Maximum Likelihood Approach Using Triplets",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a004019",
+       "authors": "Ranwez, Gascuel",
+       "year": "2002",
+       "shows": "Asks for other combinations of distance and maximum likelihood beyond TripleML and NJML."
+      },
+      {
+       "title": "A Simple, Fast, and Accurate Algorithm to Estimate Large Phylogenies by Maximum Likelihood",
+       "url": "https://doi.org/10.1080/10635150390235520",
+       "authors": "Stéphane Guindon and Olivier Gascuel",
+       "year": "2003",
+       "shows": "Starts from a distance BioNJ tree, refines it by whole-alignment likelihood and compares accuracy and computation time."
+      },
+      {
+       "title": "Improving the Efficiency of SPR Moves in Phylogenetic Tree Search Methods Based on Maximum Likelihood",
+       "url": "https://doi.org/10.1093/bioinformatics/bti713",
+       "authors": "Hordijk, Gascuel",
+       "year": "2005",
+       "shows": "Ranks SPR candidates by minimum evolution, then scores likelihood for the retained moves, with evaluation-count and timing comparisons."
+      },
+      {
+       "title": "New Algorithms and Methods to Estimate Maximum-Likelihood Phylogenies: Assessing the Performance of PhyML 3.0",
+       "url": "https://doi.org/10.1093/sysbio/syq010",
+       "authors": "Stéphane Guindon, Jean-François Dufayard, Vincent Lefort, Maria Anisimova, Wim Hordijk and Olivier Gascuel",
+       "year": "2010",
+       "shows": "Identifies and compares the distance-based PhyML-SPR filter and its parsimony successor."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/ranwez2002.3-distance-likelihood-hybrids",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the BioNJ start in the original PhyML whole-alignment likelihood search and the balanced minimum-evolution filter for regrafts in PhyML-SPR. The published tables test the effects of that filter and of local likelihood evaluation.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a004019", "https://doi.org/10.1080/10635150390235520", "https://doi.org/10.1093/bioinformatics/bti713", "https://doi.org/10.1093/sysbio/syq010"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/denis2003": [
@@ -15790,7 +16045,62 @@
    "text": "Give a consistent probabilistic treatment of the latent ancestral states of overlapping N-tuples by defining all interactions in a general graphical model, a discrete Markov random field with loops, fitted with efficient approximate inference algorithms.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 481"
+   "state": "solved",
+   "at": "Discussion, p. 481",
+   "answer": "Jojic et al. give a normalized model with one ancestral variable shared by overlapping windows, and fit it using a tree-structured variational E step. Chachick and Tanay give a two-sided model with discrete time slices.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Settles the requested normalized shared-latent construction and practical approximate fitting in a loopy graphical model on a fixed tree. The principal implementation tests one preceding site and its equations allow a finite list of preceding sites. The later two-sided construction uses discrete time and approximate fitting. The bounds apply to a variational objective; exact likelihood optimization and continuous-time fidelity are separate issues.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Phylogenetic Estimation of Context-Dependent Substitution Rates by Maximum Likelihood",
+       "url": "https://doi.org/10.1093/molbev/msh039",
+       "authors": "Siepel, Haussler",
+       "year": "2004",
+       "shows": "Defines observed-column conditioning on the previous window and asks for a joint graphical model for the latent states shared by those windows."
+      },
+      {
+       "title": "Efficient approximations for learning phylogenetic HMM models from data",
+       "url": "https://doi.org/10.1093/bioinformatics/bth917",
+       "authors": "Vladimir Jojic, Nebojsa Jojic, Chris Meek, Dan Geiger, Adam Siepel, David Haussler, and David Heckerman",
+       "year": "2004",
+       "shows": "Provides the shared-variable joint model, distinguishes its likelihood from the observed Markov approximation, and develops and validates variational parameter fitting on fixed trees."
+      },
+      {
+       "title": "Inferring Divergence of Context-Dependent Substitution Rates in Drosophila Genomes with Applications to Comparative Genomics",
+       "url": "https://doi.org/10.1093/molbev/mss056",
+       "authors": "Ran Chachick and Amos Tanay",
+       "year": "2012",
+       "shows": "Gives a two-sided discrete-time joint model and fits it with structured mean-field approximations and individually refined overlapping triplets."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/siepel2003.4-shared-latent-context",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the joint DAG normalization in Equation (1), the induced undirected factor cycles, the product-of-site-trees objective and its likelihood bound. The two-sided discrete-time model has a shared joint distribution, with separate local posterior refinements.",
+        "evidence": ["https://doi.org/10.1093/molbev/msh039", "https://doi.org/10.1093/bioinformatics/bth917", "https://doi.org/10.1093/molbev/mss056"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "siepel2003.5",
@@ -32120,7 +32430,105 @@
    "text": "Handle unequal gene contents (such as gene duplication) in direct-optimization phylogenetic reconstruction from gene-order data, the principal remaining challenge.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, p. i311"
+   "state": "solved",
+   "at": "Conclusions, p. i311",
+   "answer": "Tang, Moret, Cui and dePamphilis implemented a GRAPPA extension for unequal signed gene orders. It infers ancestral gene copy counts, searches for orders with those counts, and scores each candidate tree by updating its ancestral orders. The method handles duplicated genes by copy renaming.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The 2003 outlook asks for a direct reconstruction method that handles unequal gene contents. The 2004 GRAPPA extension retains the differing contents, assigns ancestral contents and orders, and uses their event scores to compare tree topologies. It fixes the inferred ancestral contents before optimizing orders, uses local median updates and renames duplicate copies. These choices leave joint global optimality over ancestral contents, orders and topology unproved, and the experiments target organellar genomes.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Scaling up accurate phylogenetic reconstruction from gene-order data",
+       "url": "https://doi.org/10.1093/bioinformatics/btg1042",
+       "authors": "Tang, Moret",
+       "year": "2003",
+       "shows": "The goal is to infer an evolutionary scenario minimizing the total permitted events on a tree. The paper contrasts ancestral-order optimization with reconstruction from pairwise distances and identifies unequal gene contents as the remaining challenge. It cites work already underway for duplications."
+      },
+      {
+       "title": "Phylogenetic Reconstruction from Arbitrary Gene-Order Data",
+       "url": "https://doi.org/10.1109/BIBE.2004.1317396",
+       "authors": "Jijun Tang, Bernard M. E. Moret, Liying Cui and Claude W. dePamphilis",
+       "year": "2004",
+       "shows": "Defines the median by a sum of edit distances and supplies bounds for the order search conditional on assigned contents. Section 4 extends the content assignment to gene copy counts. Section 5 combines this assignment with topology screening, local median updates and duplicate-copy renaming. Section 6 reports simulations with gene loss and a chloroplast case with unequal content and genes duplicated in inverted repeats. Figure 4 shows the reconstructed tree and its inferred branch lengths."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked topology screening, ancestral copy counts, restricted copy renaming, and iterative median updates in §§3–6. Figure 4 reports the chloroplast result. The scorer fixes content before order updates and searches heuristically.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btg1042", "https://doi.org/10.1109/BIBE.2004.1317396"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Extends topology scoring to estimated distances from unequal gene orders. It gives edge lengths and a comparison score with the chosen distances.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Phylogenetic Reconstruction from Complete Gene Orders of Whole Genomes",
+       "url": "https://doi.org/10.1142/9781848161092_0026",
+       "authors": "Krister M. Swenson, William Arndt, Jijun Tang and Bernard M. E. Moret",
+       "year": "2008",
+       "shows": "Extends topology scoring to larger full gene orders using a covering linear program fed by estimates of insertion, duplication, loss and inversion distances. It estimates branch lengths and scores without inferring ancestral orders. The estimated distances need not yield certified bounds for the event-count objective."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Extends topology scoring to estimated distances from unequal gene orders. It gives edge lengths and a comparison score with the chosen distances.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btg1042", "https://doi.org/10.1142/9781848161092_0026"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Gives an exact formulation on a fixed tree for a rearrangement objective with copy-number changes prioritized. Joint topology selection is outside the formulation.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Towards a Unified Exact Solution of Rearrangement Small Parsimony for Natural Genomes",
+       "url": "https://doi.org/10.4230/LIPIcs.WABI.2026.15",
+       "authors": "Leonard Bohnenkämper and Daria Frolova",
+       "year": "2026",
+       "shows": "Their natural genomes admit repeated markers and several chromosomes. Theorem 3 establishes the transformation metric with a marker-length surcharge for any nonnegative surcharge. The implemented small-parsimony formulation instead uses the regime in which the surcharge dominates: it computes optimal copy-number costs by Wagner parsimony and constrains the integer program to attain that minimum while optimizing the rearrangement cost. The optimization is on a supplied binary tree, and time-limited runs can return a gap. Section 5 leaves open a trade-off between changes in marker content and rearrangements."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Gives an exact formulation on a fixed tree for a rearrangement objective with copy-number changes prioritized. Joint topology selection is outside the formulation.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btg1042", "https://doi.org/10.4230/LIPIcs.WABI.2026.15"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "tang2003.2",
