@@ -66,6 +66,7 @@ def verify():
         gaps = [sum(baseline[x] * margin[x] for x in SITES) for margin in by_rival]
         d = v*rho**2 * (1 - rho + rho**4)
         assert gaps == [d, v*(u-v)**2/4]
+        assert gaps[0] - gaps[1] == -u*v*rho**3
         assert 0 < d < gaps[1]
 
         threshold = d / (1 + d)
