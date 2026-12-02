@@ -1,0 +1,62 @@
+{
+  "id": "literature--axml.3--parallel-order-screen",
+  "title": "Parallel screening of input orders followed by refinement of selected trees",
+  "statement": "Stamatakis and Ludwig tested a two-stage workflow on a 16-node cluster. Modified AxML 3.0 evaluated randomized sequence orders by likelihood-based stepwise addition with both rearrangement options off. A global rearrangement search then started from the best completed tree. On the 150-, 200- and 250-taxon alignments in Table 5, the aggregate CPU-hour ratio for one default-order PAxML run relative to the two-stage workflow was 6.17 to 15.68, and the reported final likelihoods were similar. Later MPI-RAxML implemented a master-worker workflow that screens trees, evaluates consensus candidates and rearranges the selected topology.",
+  "publication": "published",
+  "standing": "current",
+  "sources": [
+    {
+      "paper": "axml",
+      "location": "Section 8, Future Work, p. 8 of the PDF",
+      "shows": "The proposed first pass assigns input permutations to workers, builds trees without local or global rearrangements and screens on the resulting scores. The specified second pass reuses the winning permutations with standard PAxML and rearrangements enabled."
+    },
+    {
+      "citation": {
+        "title": "Phylogenetic tree inference on PC architectures with AxML/PAxML",
+        "authors": "Stamatakis, Ludwig",
+        "year": 2003,
+        "venue": "Proceedings of the International Parallel and Distributed Processing Symposium",
+        "url": "https://doi.org/10.1109/IPDPS.2003.1213296"
+      },
+      "location": "Section 6 (Current & Future Work), Table 5 and pattern reduction discussion, pp. 7–8 of the PDF",
+      "shows": "The 16-node trial uses 50, 29 and 16 input orders for the 150-, 200- and 250-taxon cases, respectively. Both rearrangement radii are zero during screening. They globally rearrange the single best finished tree and compare total CPU hours to a single full PAxML run with the default order. Table 5 uses differing rearrangement settings across some comparisons, and Section 6 also reports filtering gappy patterns in the screening runs. The paper separately describes de novo reuse of promising orders as part of future work."
+    },
+    {
+      "citation": {
+        "title": "The AxML program family for maximum likelihood-based phylogenetic tree inference",
+        "authors": "Stamatakis, Ludwig, Meier",
+        "year": 2004,
+        "venue": "Concurrency and Computation: Practice and Experience",
+        "url": "https://doi.org/10.1002/cpe.817"
+      },
+      "location": "Sections 2.3, 3.2.1 and 4.2, Fig. 2 and Table I",
+      "shows": "The MPI master-worker implementation distributes randomized start-tree generation, consensus evaluation and topology rearrangement. The earlier RAxML version used likelihood stepwise addition with rearrangements off for initial trees on the 150–500 taxon benchmarks. The algorithm described in Section 2.3 uses dnapars followed by likelihood ranking. The extensive final search rearranges a completed starting tree."
+    },
+    {
+      "paper": "raxml",
+      "location": "Abstract and Section 1, p. 2688",
+      "shows": "The later RAxML-VI-HPC parallelizes independent likelihood inferences on distinct starting trees. This distributes full searches, without the specified zero-rearrangement screen of the input orders."
+    },
+    {
+      "paper": "fastdnaml",
+      "location": "Implementation, Program functions, p. 43",
+      "shows": "The two parameters of the extended rearrangement option independently control searches on the partial and final trees. Setting both to zero enables the screening mode and changing both for a fresh run enables de novo replay of a chosen input order."
+    }
+  ],
+  "credits": [
+    {
+      "contributor": "vltanh",
+      "role": "curator"
+    },
+    {
+      "contributor": "chatgpt",
+      "role": "curator"
+    }
+  ],
+  "attribution_note": "The cited authors devised and evaluated the published workflows. The listed contributors curated their correspondence to the original question.",
+  "dependencies": [],
+  "references": [
+    "https://cme.h-its.org/exelixis/pubs/HICOMB2003.pdf",
+    "https://cme.h-its.org/exelixis/pubs/CCPE2004.pdf"
+  ]
+}
