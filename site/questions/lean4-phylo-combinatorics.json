@@ -171,30 +171,65 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 6 (Discussion), p. 113",
-   "answer": "Compatibility of characters with a bounded number of states is solvable in polynomial time for each fixed bound, and in fact fixed-parameter tractable in the number of states; it is NP-complete only when the number of states is unbounded.",
+   "answer": "Agarwala and Fernández-Baca prove fixed-parameter tractability in the maximum number of states. Kannan and Warnow improve the running time to $O(2^{2r}nk^2)$. Compatibility is NP-complete with an unrestricted state count.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The proper subproblems are specified by a single character and a subset of its states. This is fixed-parameter tractability in the maximum states per character.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Polynomial-Time Algorithm for the Perfect Phylogeny Problem When the Number of Character States Is Fixed",
        "url": "https://doi.org/10.1137/S0097539793244587",
        "authors": "Agarwala, Fernández-Baca",
        "year": "1994",
-       "shows": "Gives an $O(2^{3r}(nk^3 + k^4))$ algorithm deciding whether $k$ characters with at most $r$ states on $n$ species are compatible, so the problem is polynomial for every fixed bound $r$ on the number of states."
-      },
+       "shows": "Agarwala and Fernández-Baca decide compatibility of $k$ characters on $n$ species, each using at most $r$ states, in $O(2^{3r}(nk^3+k^4))$ time. Their bottom-up dynamic program assembles phylogenies on subsets specified by one character and a subset of its states."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The proper subproblems are specified by a single character and a subset of its states. This is fixed-parameter tractability in the maximum states per character.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.1137/S0097539793244587"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "This uses proper-cluster decompositions and improves the time for arbitrary fixed state bounds. It also yields a polynomial-delay enumeration algorithm at fixed state bound.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
        "url": "https://doi.org/10.1137/S0097539794279067",
        "authors": "Kannan, Warnow",
        "year": "1997",
-       "shows": "Improves the bounded-state compatibility algorithm to $O(2^{2r} k^2 n)$ time."
+       "shows": "Kannan and Warnow improve the bounded-state decision algorithm to $O(2^{2r}nk^2)$ time. A depth-first version enumerates minimal perfect phylogenies with that delay, for a fixed state bound."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This uses proper-cluster decompositions and improves the time for arbitrary fixed state bounds. It also yields a polynomial-delay enumeration algorithm at fixed state bound.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -203,32 +238,67 @@
    "text": "If, as Kannan and Warnow conjecture, their approach extends to an $O(r^{r-2} \\times |L|^2 \\times |C|)$ compatibility algorithm for characters with at most $r$ states, is this order of complexity in $r$ best possible?",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "solved",
+   "state": "partial",
    "at": "Section 6 (Discussion), p. 113",
-   "answer": "The order $r^{r-2}$ is not best possible: algorithms with single-exponential dependence $2^{3r}$ and then $2^{2r}$ on the number of states exist. Whether some exponential dependence on $r$ is necessary was not found settled.",
+   "answer": "Single-exponential factors $2^{3r}$ and $2^{2r}$ are known for general algorithms with different polynomial factors. Whether one can obtain the requested $n^2k$ dependence for all inputs with a better state factor remains open.",
    "by": [
     {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "relation": "partial_answer",
+     "scope": "The newer algorithm uses $2^{2r}$ times $nk^2$. This is single-exponential in the state cap, and has an $n^2k$-bounded polynomial factor if $k\\le n$. The optimal dependence on $r$ at the requested general input-size bound remains open.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
+       "url": "https://doi.org/10.1137/S0097539794279067",
+       "authors": "Kannan, Warnow",
+       "year": "1997",
+       "shows": "Kannan and Warnow improve the bounded-state decision algorithm to $O(2^{2r}nk^2)$ time. A depth-first version enumerates minimal perfect phylogenies with that delay, for a fixed state bound."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The newer algorithm uses $2^{2r}$ times $nk^2$. This is single-exponential in the state cap, and has an $n^2k$-bounded polynomial factor if $k\\le n$. The optimal dependence on $r$ at the requested general input-size bound remains open.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The $2^{3r}$ dependence improves the dependence on $r$ alone, with polynomial factors $nk^3+k^4$. This does not give a single-exponential replacement keeping the conjectured factor $n^2k$ on every instance.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Polynomial-Time Algorithm for the Perfect Phylogeny Problem When the Number of Character States Is Fixed",
        "url": "https://doi.org/10.1137/S0097539793244587",
        "authors": "Agarwala, Fernández-Baca",
        "year": "1994",
-       "shows": "Recalls Kannan and Warnow's conjectured $O(r^{r-2} n^2 m)$ algorithm and gives instead an algorithm whose dependence on $r$ is $2^{3r}$, which grows more slowly than $r^{r-2}$."
-      },
-      {
-       "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
-       "url": "https://doi.org/10.1137/S0097539794279067",
-       "authors": "Kannan, Warnow",
-       "year": "1997",
-       "shows": "Lowers the dependence on $r$ to $2^{2r}$, with an $O(2^{2r} k^2 n)$ algorithm for $k$ $r$-state characters on $n$ species."
+       "shows": "Agarwala and Fernández-Baca decide compatibility of $k$ characters on $n$ species, each using at most $r$ states, in $O(2^{3r}(nk^3+k^4))$ time. Their bottom-up dynamic program assembles phylogenies on subsets specified by one character and a subset of its states."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The $2^{3r}$ dependence improves the dependence on $r$ alone, with polynomial factors $nk^3+k^4$. This does not give a single-exponential replacement keeping the conjectured factor $n^2k$ on every instance.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.1137/S0097539793244587", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -239,23 +309,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 6 (Discussion), pp. 113–114",
-   "answer": "No efficient algorithm exists unless $\\mathrm{P} = \\mathrm{NP}$: tree compatibility is already NP-complete when a set of two labels meets every input tree, although it becomes polynomial if the two labels must lie close together in the parent tree.",
+   "answer": "Bi-rooted quartet consistency is NP-complete. The special cases requiring the two anchors to be at distance two or three in the parent tree are polynomial.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The reduction uses quartets with a two-label hitting set and no single taxon common to every quartet. The hardness applies without a prescribed distance between the anchors. The efficient cases impose a short anchor distance in the output tree.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "The difficulty of constructing a leaf-labelled tree including or avoiding given subtrees",
        "url": "https://doi.org/10.1016/s0166-218x(99)00160-2",
        "authors": "Ng, Steel, Wormald",
        "year": "2000",
-       "shows": "Answers the question posed in Steel 1992 by proving that deciding whether a set of quartets is compatible is NP-complete even when there are two labels x and y such that every quartet contains x or y, and gives a polynomial algorithm when x and y are required to be at distance less than 4."
+       "shows": "Ng and coauthors reduce Betweenness to consistency of resolved quartets, each containing one of two specified taxa. The decision problem is NP-complete. Requiring the two taxa to be at distance two or three in a compatible tree gives polynomial-time cases."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction uses quartets with a two-label hitting set and no single taxon common to every quartet. The hardness applies without a prescribed distance between the anchors. The efficient cases impose a short anchor distance in the output tree.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.1016/s0166-218x(99)00160-2", "https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/two-root.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -266,30 +349,65 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 6 (Discussion), p. 114",
-   "answer": "There is no efficient way unless $\\mathrm{P} = \\mathrm{NP}$: deciding whether a binary tree is the only tree consistent with a given set of resolved quartets (and hence of partial binary characters) is coNP-complete.",
+   "answer": "With a compatible tree supplied, deciding whether it is unique is coNP-complete already for resolved quartets. Two independent papers give reductions from different uniqueness problems.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The input includes a binary tree displaying all resolved quartets. A second displaying tree certifies nonuniqueness, and the reduction supplies a first tree. Quartets give the same hardness for partial binary characters.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "The Complexity of Finding Multiple Solutions to Betweenness and Quartet Compatibility",
        "url": "https://doi.org/10.1109/tcbb.2011.108",
        "authors": "Bonet, Linz, St. John",
        "year": "2012",
-       "shows": "Proves Quartet Compatibility ASP-complete, which implies that Steel's Quartet Challenge (given a set of quartets and a binary tree displaying them, is it the only such tree?) is coNP-complete."
-      },
+       "shows": "Bonet, Linz and St. John prove that quartet compatibility is complete for the problem of finding another solution. Given a tree displaying the quartets, deciding whether it is unique is coNP-complete. The reduction uses an intermediate constrained betweenness problem."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The input includes a binary tree displaying all resolved quartets. A second displaying tree certifies nonuniqueness, and the reduction supplies a first tree. Quartets give the same hardness for partial binary characters.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.1109/tcbb.2011.108", "https://arxiv.org/abs/1101.2170"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "alternative_proof",
+     "scope": "This proof establishes the same coNP-completeness with a supplied compatible binary tree, by a reduction through proper minimal chordal completions.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "Unique perfect phylogeny is intractable",
        "url": "https://doi.org/10.1016/j.tcs.2012.12.048",
        "authors": "Habib, Stacho",
        "year": "2013",
-       "shows": "Independently proves that deciding whether a given perfect phylogeny is the unique one for a set of quartet trees is coNP-complete, via unique minimal chordal sandwiches."
+       "shows": "Habib and Stacho give a coNP-completeness proof for uniqueness of a supplied tree displaying resolved quartets. They reduce the uniqueness problem for one-in-three 3-SAT using minimal chordal sandwiches."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This proof establishes the same coNP-completeness with a supplied compatible binary tree, by a reduction through proper minimal chordal completions.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.1016/j.tcs.2012.12.048", "https://www.cs.toronto.edu/~stacho/public/phyl_jour2.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -298,39 +416,125 @@
    "text": "Characterize when a sample of unrooted trees uniquely defines a parent tree; Colonius and Schulze conjectured that no simple characterization exists, which the paper leaves possible for unrooted trees while characterizing the rooted case (Theorem 3).",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "solved",
    "at": "Section 5 (Defining Trees by Subtrees), p. 110",
-   "answer": "Graph-theoretic characterizations of when unrooted trees or characters define a unique tree exist, but deciding it is coNP-complete already for quartets. This supports Colonius and Schulze's view that no simple characterization exists, without being a formal resolution of an informal conjecture.",
+   "answer": "Quartet-graph unification gives a necessary and sufficient criterion for the unrooted case. A separate preprint characterizes uniqueness for partial characters through clique trees. The two hardness proofs rule out a polynomial test in general unless P equals NP.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "relation": "resolution",
+     "scope": "A compatible binary parent must have all its internal edges distinguished. The additional condition compares mergers in minimal complete quartet-graph unification sequences. The source question reduces unrooted sample trees to their resolved quartets.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Quartet Compatibility and the Quartet Graph",
+       "url": "https://doi.org/10.37236/827",
+       "authors": "Grünewald, Humphries, Semple",
+       "year": "2008",
+       "shows": "Grünewald, Humphries and Semple characterize definitive quartet families using distinguished edges and minimal complete unification sequences of the quartet graph. They also give a related characterization of the refinement-identification problem."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. A compatible binary parent must have all its internal edges distinguished. The additional condition compares mergers in minimal complete quartet-graph unification sequences. The source question reduces unrooted sample trees to their resolved quartets.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.37236/827"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The reduction proves coNP-hardness even when a compatible tree is supplied, which also implies coNP-hardness without it. For the unpromised test one must establish both existence and at most one compatible tree.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Unique perfect phylogeny is intractable",
+       "url": "https://doi.org/10.1016/j.tcs.2012.12.048",
+       "authors": "Habib, Stacho",
+       "year": "2013",
+       "shows": "Habib and Stacho give a coNP-completeness proof for uniqueness of a supplied tree displaying resolved quartets. They reduce the uniqueness problem for one-in-three 3-SAT using minimal chordal sandwiches."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction proves coNP-hardness even when a compatible tree is supplied, which also implies coNP-hardness without it. For the unpromised test one must establish both existence and at most one compatible tree.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.1016/j.tcs.2012.12.048", "https://www.cs.toronto.edu/~stacho/public/phyl_jour2.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The reduction proves coNP-hardness even when a compatible tree is supplied, which also implies coNP-hardness without it. For the unpromised test one must establish both existence and at most one compatible tree.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "The Complexity of Finding Multiple Solutions to Betweenness and Quartet Compatibility",
        "url": "https://doi.org/10.1109/tcbb.2011.108",
        "authors": "Bonet, Linz, St. John",
        "year": "2012",
-       "shows": "Proves that deciding whether a set of quartets (unrooted trees on four leaves) is displayed by a unique tree is coNP-complete, so no polynomial-time checkable characterization of defining samples exists unless $\\mathrm{P} = \\mathrm{NP}$."
-      },
-      {
-       "title": "Unique perfect phylogeny is intractable",
-       "url": "https://doi.org/10.1016/j.tcs.2012.12.048",
-       "authors": "Habib, Stacho",
-       "year": "2013",
-       "shows": "Independently proves the same uniqueness problem for quartet trees coNP-complete."
-      },
+       "shows": "Bonet, Linz and St. John prove that quartet compatibility is complete for the problem of finding another solution. Given a tree displaying the quartets, deciding whether it is unique is coNP-complete. The reduction uses an intermediate constrained betweenness problem."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction proves coNP-hardness even when a compatible tree is supplied, which also implies coNP-hardness without it. For the unpromised test one must establish both existence and at most one compatible tree.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://doi.org/10.1109/tcbb.2011.108", "https://arxiv.org/abs/1101.2170", "https://doi.org/10.1016/j.tcs.2012.12.048"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "This supplies a separate characterization for arbitrary partial qualitative characters. It requires all three conditions on the proper triangulation and its clique tree.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "Unique Perfect Phylogeny Characterizations via Uniquely Representable Chordal Graphs",
        "url": "https://arxiv.org/abs/1305.1375",
        "authors": "Rob Gysel",
        "year": "2013",
-       "shows": "Builds on Semple and Steel's characterization, through the partition intersection graph, of when a character set has a unique perfect phylogeny, and characterizes it for partial characters through uniquely representable minimal triangulations."
+       "shows": "A set of partial qualitative characters uniquely defines a perfect phylogeny precisely when the partition intersection graph has a unique proper minimal triangulation, it has a ternary unique clique tree of the right leafage, and every clique-tree edge is incontractable under the characters."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This supplies a separate characterization for arbitrary partial qualitative characters. It requires all three conditions on the proper triangulation and its clique tree.",
+        "evidence": ["https://doi.org/10.1007/BF02618470", "https://arxiv.org/abs/1305.1375"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -343,30 +547,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 3 (Using tree-compatibility to solve the perfect phylogeny problem), p. 405",
-   "answer": "Bounded-state compatibility was solved efficiently without searching the whole tree compatibility graph, but by a different method. Whether Kannan and Warnow's quaternary case analysis itself extends was not found addressed.",
+   "answer": "Proper-cluster dynamic programs avoid the full compatibility graph for every bounded state count. The fastest of these cited bounds is $O(2^{2r}nk^2)$. Extending the original four-state legal-partition method to all state counts remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "This improves the proper-cluster dynamic program. It does not demonstrate that the earlier four-state legal-partition case analysis carries over.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
+       "url": "https://doi.org/10.1137/S0097539794279067",
+       "authors": "Kannan, Warnow",
+       "year": "1997",
+       "shows": "Kannan and Warnow improve the bounded-state decision algorithm to $O(2^{2r}nk^2)$ time. A depth-first version enumerates minimal perfect phylogenies with that delay, for a fixed state bound."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This improves the proper-cluster dynamic program. It does not demonstrate that the earlier four-state legal-partition case analysis carries over.",
+        "evidence": ["https://doi.org/10.1006/jagm.1994.1018", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The algorithm avoids searching the full compatibility graph by assembling proper subproblems. It gives a bounded-state algorithm by a different method.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Polynomial-Time Algorithm for the Perfect Phylogeny Problem When the Number of Character States Is Fixed",
        "url": "https://doi.org/10.1137/S0097539793244587",
        "authors": "Agarwala, Fernández-Baca",
        "year": "1994",
-       "shows": "Decides compatibility of r-state characters in polynomial time for each fixed r by dynamic programming over character-compatible clusters, without building the tree compatibility graph, and leaves open whether it can match Kannan and Warnow's faster bounds for r at most 4."
-      },
-      {
-       "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
-       "url": "https://doi.org/10.1137/S0097539794279067",
-       "authors": "Kannan, Warnow",
-       "year": "1997",
-       "shows": "Gives an $O(2^{2r} k^2 n)$ algorithm for $r$-state characters as a modification of the Agarwala-Fernandez-Baca algorithm rather than an extension of the quaternary case analysis."
+       "shows": "Agarwala and Fernández-Baca decide compatibility of $k$ characters on $n$ species, each using at most $r$ states, in $O(2^{3r}(nk^3+k^4))$ time. Their bottom-up dynamic program assembles phylogenies on subsets specified by one character and a subset of its states."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The algorithm avoids searching the full compatibility graph by assembling proper subproblems. It gives a bounded-state algorithm by a different method.",
+        "evidence": ["https://doi.org/10.1006/jagm.1994.1018", "https://doi.org/10.1137/S0097539793244587", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -377,30 +616,94 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 4 (Comments), p. 406",
-   "answer": "For $r$-state characters the perfect phylogeny problem is polynomial for each fixed $r$ (fixed-parameter tractable in $r$, with running time $2^{O(r)}$ times a polynomial) and NP-complete when $r$ is unbounded.",
+   "answer": "Agarwala and Fernández-Baca prove fixed-parameter tractability in the maximum number of states. Kannan and Warnow improve the running time to $O(2^{2r}nk^2)$. Compatibility is NP-complete with an unrestricted state count.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The proper subproblems are specified by a single character and a subset of its states. This is fixed-parameter tractability in the maximum states per character.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Polynomial-Time Algorithm for the Perfect Phylogeny Problem When the Number of Character States Is Fixed",
        "url": "https://doi.org/10.1137/S0097539793244587",
        "authors": "Agarwala, Fernández-Baca",
        "year": "1994",
-       "shows": "Gives an $O(2^{3r}(nk^3 + k^4))$ algorithm for the perfect phylogeny problem with $r$-state characters, polynomial for every fixed $r$, in contrast with NP-completeness for unbounded $r$."
-      },
+       "shows": "Agarwala and Fernández-Baca decide compatibility of $k$ characters on $n$ species, each using at most $r$ states, in $O(2^{3r}(nk^3+k^4))$ time. Their bottom-up dynamic program assembles phylogenies on subsets specified by one character and a subset of its states."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The proper subproblems are specified by a single character and a subset of its states. This is fixed-parameter tractability in the maximum states per character.",
+        "evidence": ["https://doi.org/10.1006/jagm.1994.1018", "https://doi.org/10.1137/S0097539793244587", "https://doi.org/10.1137/S0097539794279067", "https://doi.org/10.1007/BF02618470"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This gives the hardness side for unrestricted state counts. It complements the fixed-parameter decision algorithms for bounded state counts.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Complexity of Reconstructing Trees from Qualitative Characters and Subtrees",
+       "url": "https://doi.org/10.1007/BF02618470",
+       "authors": "Steel",
+       "year": "1992",
+       "shows": "Steel proves that character compatibility is NP-complete when character state counts are unbounded, using the hardness of quartet compatibility and the equivalence between compatible character partitions and suitable quartet sets."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This gives the hardness side for unrestricted state counts. It complements the fixed-parameter decision algorithms for bounded state counts.",
+        "evidence": ["https://doi.org/10.1006/jagm.1994.1018", "https://doi.org/10.1007/BF02618470"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "This uses proper-cluster decompositions and improves the time for arbitrary fixed state bounds. It also yields a polynomial-delay enumeration algorithm at fixed state bound.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
        "url": "https://doi.org/10.1137/S0097539794279067",
        "authors": "Kannan, Warnow",
        "year": "1997",
-       "shows": "Improves the running time to $O(2^{2r} k^2 n)$ and shows how to represent, count and sample all perfect phylogenies."
+       "shows": "Kannan and Warnow improve the bounded-state decision algorithm to $O(2^{2r}nk^2)$ time. A depth-first version enumerates minimal perfect phylogenies with that delay, for a fixed state bound."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This uses proper-cluster decompositions and improves the time for arbitrary fixed state bounds. It also yields a polynomial-delay enumeration algorithm at fixed state bound.",
+        "evidence": ["https://doi.org/10.1006/jagm.1994.1018", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -411,30 +714,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 4 (Comments), p. 406",
-   "answer": "Algorithms whose cost is a constant depending on $r$ times a polynomial exist, with best bound $O(2^{2r} k^2 n)$, but an $O(C_r n^2 k)$ algorithm for all $r$ was not found; the conjectured bound is known only for $r$ at most 4.",
+   "answer": "The $O(2^{2r}nk^2)$ algorithm attains an $O(C_r n^2 k)$ bound whenever $k\\le n$. For at most four states there is a separate $O(n^2k)$ method. An extension of that method to arbitrary state caps, including the regime $k>n$, remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The decision bound is $O(2^{2r}nk^2)$, so it has the requested $O(C_r n^2 k)$ form for $k\\le n$. For $k>n$ the bound is quadratic in the number of characters.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
        "url": "https://doi.org/10.1137/S0097539794279067",
        "authors": "Kannan, Warnow",
        "year": "1997",
-       "shows": "Gives an $O(2^{2r} k^2 n)$ algorithm for $k$ $r$-state characters on $n$ species: a constant depending only on $r$ times a low-degree polynomial, but quadratic in $k$ and linear in $n$ rather than the conjectured $n^2 k$."
-      },
+       "shows": "Kannan and Warnow improve the bounded-state decision algorithm to $O(2^{2r}nk^2)$ time. A depth-first version enumerates minimal perfect phylogenies with that delay, for a fixed state bound."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The decision bound is $O(2^{2r}nk^2)$, so it has the requested $O(C_r n^2 k)$ form for $k\\le n$. For $k>n$ the bound is quadratic in the number of characters.",
+        "evidence": ["https://doi.org/10.1006/jagm.1994.1018", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The first bounded-state algorithm is polynomial at fixed state cap. Its general running time has higher powers of the number of characters than the stated target.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "A Polynomial-Time Algorithm for the Perfect Phylogeny Problem When the Number of Character States Is Fixed",
        "url": "https://doi.org/10.1137/S0097539793244587",
        "authors": "Agarwala, Fernández-Baca",
        "year": "1994",
-       "shows": "Gives the first algorithm of the form $C_r$ times a polynomial, $O(2^{3r}(nk^3 + k^4))$."
+       "shows": "Agarwala and Fernández-Baca decide compatibility of $k$ characters on $n$ species, each using at most $r$ states, in $O(2^{3r}(nk^3+k^4))$ time. Their bottom-up dynamic program assembles phylogenies on subsets specified by one character and a subset of its states."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The first bounded-state algorithm is polynomial at fixed state cap. Its general running time has higher powers of the number of characters than the stated target.",
+        "evidence": ["https://doi.org/10.1006/jagm.1994.1018", "https://doi.org/10.1137/S0097539793244587", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -5949,30 +6287,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 4 (Conclusions), p. 258",
-   "answer": "Under ETH the exponent of $n$ must grow linearly in $k$ (no $f(k)n^{o(k)}$ algorithm), so $O(n^{k+1})$ is optimal up to a constant factor in the exponent; whether $k+1$ itself is optimal is still open (de Vlas expects an $n^{k-\\epsilon}$ lower bound under SETH).",
+   "answer": "De Vlas rules out $f(k)N^{o(k)}$ time under ETH, so linear dependence on $k$ in the exponent is necessary in that sense. The exact exponent remains open. Earlier work gives hardness for every level of the W hierarchy.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "Under ETH the exponent must grow at least linearly in the color count in the stated asymptotic sense. The reduction does not determine the optimal exponent coefficient or establish that $k+1$ is best.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "On the Parameterized Complexity of the Perfect Phylogeny Problem",
+       "url": "https://doi.org/10.1007/978-3-031-52113-3_12",
+       "authors": "de Vlas",
+       "year": "2024",
+       "shows": "De Vlas proves XALP-completeness for Triangulating Colored Graphs parameterized by the color count and Perfect Phylogeny parameterized by the number of characters. Assuming ETH, neither has an $f(k)N^{o(k)}$ algorithm in input size $N$ and parameter $k$."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Under ETH the exponent must grow at least linearly in the color count in the stated asymptotic sense. The reduction does not determine the optimal exponent coefficient or establish that $k+1$ is best.",
+        "evidence": ["https://doi.org/10.1137/0405019", "https://doi.org/10.1007/978-3-031-52113-3_12", "https://arxiv.org/abs/2305.02800"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The hierarchy hardness rules out fixed-parameter tractability under the usual $\\mathrm{FPT}\\ne\\mathrm{W}[1]$ assumption. This result alone does not give a lower bound matching the exponent.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "The Hardness of Perfect Phylogeny, Feasible Register Assignment and Other Problems on Thin Colored Graphs",
        "url": "https://doi.org/10.1016/S0304-3975(98)00342-9",
        "authors": "Bodlaender et al.",
        "year": "2000",
-       "shows": "Proves triangulating colored graphs $\\mathrm{W}[t]$-hard for every $t$ when parameterized by the number $k$ of colors, so no $f(k)n^c$ algorithm exists unless $\\mathrm{FPT} = \\mathrm{W}[1]$."
-      },
-      {
-       "title": "On the Parameterized Complexity of the Perfect Phylogeny Problem",
-       "url": "https://doi.org/10.1007/978-3-031-52113-3_12",
-       "authors": "de Vlas",
-       "year": "2024",
-       "shows": "Proves triangulating colored graphs XALP-complete and, assuming ETH, rules out any $f(k)n^{o(k)}$ algorithm, so the exponent of $n$ must grow linearly in $k$."
+       "shows": "Bodlaender and coauthors show that Triangulating Colored Graphs is $\\mathrm{W}[t]$-hard for every $t$ with the number of colors as parameter. Its unparameterized decision problem is NP-complete."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The hierarchy hardness rules out fixed-parameter tractability under the usual $\\mathrm{FPT}\\ne\\mathrm{W}[1]$ assumption. This result alone does not give a lower bound matching the exponent.",
+        "evidence": ["https://doi.org/10.1137/0405019", "https://doi.org/10.1016/S0304-3975(98)00342-9"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -5983,30 +6356,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 4 (Conclusions), p. 258",
-   "answer": "Perfect phylogeny with at most $r$ states per character is solvable in polynomial time for every fixed $r$, best in $O(2^{2r}nk^2)$ (Kannan and Warnow 1997); the conjectured $O(r^{r-2}n^2k)$ bound by extension of the four-state technique has not been obtained.",
+   "answer": "The $O(2^{2r}nk^2)$ algorithm attains an $O(C_r n^2 k)$ bound whenever $k\\le n$. For at most four states there is a separate $O(n^2k)$ method. An extension of that method to arbitrary state caps, including the regime $k>n$, remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The decision bound is $O(2^{2r}nk^2)$, so it has the requested $O(C_r n^2 k)$ form for $k\\le n$. For $k>n$ the bound is quadratic in the number of characters.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
+       "url": "https://doi.org/10.1137/S0097539794279067",
+       "authors": "Kannan, Warnow",
+       "year": "1997",
+       "shows": "Kannan and Warnow improve the bounded-state decision algorithm to $O(2^{2r}nk^2)$ time. A depth-first version enumerates minimal perfect phylogenies with that delay, for a fixed state bound."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The decision bound is $O(2^{2r}nk^2)$, so it has the requested $O(C_r n^2 k)$ form for $k\\le n$. For $k>n$ the bound is quadratic in the number of characters.",
+        "evidence": ["https://doi.org/10.1137/0405019", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The first bounded-state algorithm is polynomial at fixed state cap. Its general running time has higher powers of the number of characters than the stated target.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Polynomial-Time Algorithm for the Perfect Phylogeny Problem When the Number of Character States Is Fixed",
        "url": "https://doi.org/10.1137/S0097539793244587",
        "authors": "Agarwala, Fernández-Baca",
        "year": "1994",
-       "shows": "Gives an $O(2^{3r}(nk^3 + k^4))$ algorithm, so perfect phylogeny is polynomial for every fixed number $r$ of states, by a technique other than Kannan and Warnow's."
-      },
-      {
-       "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
-       "url": "https://doi.org/10.1137/S0097539794279067",
-       "authors": "Kannan, Warnow",
-       "year": "1997",
-       "shows": "Gives an $O(2^{2r}nk^2)$ algorithm for $k$ $r$-state characters on $n$ species, polynomial for every fixed $r$ but with a bound different from the conjectured $O(r^{r-2}n^2k)$."
+       "shows": "Agarwala and Fernández-Baca decide compatibility of $k$ characters on $n$ species, each using at most $r$ states, in $O(2^{3r}(nk^3+k^4))$ time. Their bottom-up dynamic program assembles phylogenies on subsets specified by one character and a subset of its states."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The first bounded-state algorithm is polynomial at fixed state cap. Its general running time has higher powers of the number of characters than the stated target.",
+        "evidence": ["https://doi.org/10.1137/0405019", "https://doi.org/10.1137/S0097539793244587", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -6019,23 +6427,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 6 (Concluding remarks), pp. 1222–1223",
-   "answer": "The general fixed-$r$ algorithm runs in $O(2^{2r}nk^2)$ (Kannan and Warnow 1997), which matches the Dress-Steel bound for three states; matching the $O(n^2k)$ bound for four states (when $k > n$) remains open.",
+   "answer": "Kannan and Warnow's general algorithm matches the Dress–Steel ternary bound. Matching the linear dependence on characters in the faster ternary and quaternary algorithms when characters outnumber species remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The $O(2^{2r}nk^2)$ bound recovers the published Dress–Steel $O(nk^2)$ bound at $r=3$. The faster $O(nk\\min\\{n,2k\\})$ ternary bound and the $O(n^2k)$ quaternary bound coincide with or improve it depending on the input dimensions. At $k>n$ it does not match their dependence on $k$.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
        "url": "https://doi.org/10.1137/S0097539794279067",
        "authors": "Kannan, Warnow",
        "year": "1997",
-       "shows": "Improves the algorithm of Agarwala and Fernández-Baca to $O(2^{2r}nk^2)$, which for fixed $r$ matches the $O(nk^2)$ bound of Dress and Steel for $r \\le 3$ but is incomparable with the $O(n^2k)$ bound of Kannan and Warnow for $r \\le 4$."
+       "shows": "Kannan and Warnow improve the bounded-state decision algorithm to $O(2^{2r}nk^2)$ time. A depth-first version enumerates minimal perfect phylogenies with that delay, for a fixed state bound."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The $O(2^{2r}nk^2)$ bound recovers the published Dress–Steel $O(nk^2)$ bound at $r=3$. The faster $O(nk\\min\\{n,2k\\})$ ternary bound and the $O(n^2k)$ quaternary bound coincide with or improve it depending on the input dimensions. At $k>n$ it does not match their dependence on $k$.",
+        "evidence": ["https://doi.org/10.1137/S0097539793244587", "https://doi.org/10.1137/S0097539794279067", "https://doi.org/10.1137/S0097539791222171"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -6048,30 +6469,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 5.6 (Analysis of running time), p. 736",
-   "answer": "Polynomial-time algorithms for every fixed number $r$ of states exist, best in $O(2^{2r}nk^2)$; the conjectured $O(r^{r-2}n^2k)$ bound from extending the four-state technique has not been obtained.",
+   "answer": "The $O(2^{2r}nk^2)$ algorithm attains an $O(C_r n^2 k)$ bound whenever $k\\le n$. For at most four states there is a separate $O(n^2k)$ method. An extension of that method to arbitrary state caps, including the regime $k>n$, remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The decision bound is $O(2^{2r}nk^2)$, so it has the requested $O(C_r n^2 k)$ form for $k\\le n$. For $k>n$ the bound is quadratic in the number of characters.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
+       "url": "https://doi.org/10.1137/S0097539794279067",
+       "authors": "Kannan, Warnow",
+       "year": "1997",
+       "shows": "Kannan and Warnow improve the bounded-state decision algorithm to $O(2^{2r}nk^2)$ time. A depth-first version enumerates minimal perfect phylogenies with that delay, for a fixed state bound."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The decision bound is $O(2^{2r}nk^2)$, so it has the requested $O(C_r n^2 k)$ form for $k\\le n$. For $k>n$ the bound is quadratic in the number of characters.",
+        "evidence": ["https://doi.org/10.1137/S0097539791222171", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The first bounded-state algorithm is polynomial at fixed state cap. Its general running time has higher powers of the number of characters than the stated target.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Polynomial-Time Algorithm for the Perfect Phylogeny Problem When the Number of Character States Is Fixed",
        "url": "https://doi.org/10.1137/S0097539793244587",
        "authors": "Agarwala, Fernández-Baca",
        "year": "1994",
-       "shows": "Gives an $O(2^{3r}(nk^3 + k^4))$ algorithm, so perfect phylogeny is polynomial for every fixed number $r$ of states, by a technique other than Kannan and Warnow's."
-      },
-      {
-       "title": "A Fast Algorithm for the Computation and Enumeration of Perfect Phylogenies",
-       "url": "https://doi.org/10.1137/S0097539794279067",
-       "authors": "Kannan, Warnow",
-       "year": "1997",
-       "shows": "Gives an $O(2^{2r}nk^2)$ algorithm for $k$ $r$-state characters on $n$ species, polynomial for every fixed $r$ but with a bound different from the conjectured $O(r^{r-2}n^2k)$."
+       "shows": "Agarwala and Fernández-Baca decide compatibility of $k$ characters on $n$ species, each using at most $r$ states, in $O(2^{3r}(nk^3+k^4))$ time. Their bottom-up dynamic program assembles phylogenies on subsets specified by one character and a subset of its states."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The first bounded-state algorithm is polynomial at fixed state cap. Its general running time has higher powers of the number of characters than the stated target.",
+        "evidence": ["https://doi.org/10.1137/S0097539791222171", "https://doi.org/10.1137/S0097539793244587", "https://doi.org/10.1137/S0097539794279067"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -6157,30 +6613,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 5 (Conclusions), p. 186",
-   "answer": "For triangulating colored graphs (perfect phylogeny) the exact class is known, XALP-complete, which makes membership in any W[t] unlikely; membership remains unsettled, and for colored cutwidth, feasible register assignment and module allocation nothing beyond W[t]-hardness was found.",
+   "answer": "For colored graph triangulation and perfect phylogeny, the parameterized class XALP is known. Membership in a level of the W hierarchy is still unresolved, and the cited classification does not settle colored cutwidth, feasible register assignment, or module allocation.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "XALP-completeness of triangulating colored graphs and perfect phylogeny gives membership in XALP. Membership in a fixed $\\mathrm{W}[t]$ would place all of XALP there. This does not classify the other problems or prove non-membership in the W hierarchy.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "On the Parameterized Complexity of the Perfect Phylogeny Problem",
        "url": "https://doi.org/10.1007/978-3-031-52113-3_12",
        "authors": "de Vlas",
        "year": "2024",
-       "shows": "Proves perfect phylogeny and triangulating colored graphs XALP-complete, so they lie in XALP (inside XP), and membership in any level W[t] would put all of XALP inside W[t]."
-      },
-      {
-       "title": "Parameterized Problems Complete for Nondeterministic FPT time and Logarithmic Space",
-       "url": "https://arxiv.org/abs/2105.14882",
-       "authors": "Hans L. Bodlaender, Carla Groenland, Jesper Nederlof, Céline Swennenhuis",
-       "year": "2021",
-       "shows": "Develops the XNLP framework, notes de Vlas's XALP-completeness of perfect phylogeny, and lists Colored Cutwidth and Feasible Register Allocation only as candidate XNLP-complete problems."
+       "shows": "De Vlas proves XALP-completeness for Triangulating Colored Graphs parameterized by the color count and Perfect Phylogeny parameterized by the number of characters. Assuming ETH, neither has an $f(k)N^{o(k)}$ algorithm in input size $N$ and parameter $k$."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. XALP-completeness of triangulating colored graphs and perfect phylogeny gives membership in XALP. Membership in a fixed $\\mathrm{W}[t]$ would place all of XALP there. This does not classify the other problems or prove non-membership in the W hierarchy.",
+        "evidence": ["https://doi.org/10.1016/S0304-3975(98)00342-9", "https://doi.org/10.1007/978-3-031-52113-3_12", "https://arxiv.org/abs/2305.02800", "https://doi.org/10.1016/j.ic.2024.105195"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -11644,32 +12106,67 @@
    "text": "What is the computational complexity of deciding whether a collection P of quartets (phylogenetic trees) is definitive?",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "solved",
+   "state": "partial",
    "at": "Section 1 (Introduction), p. 2",
-   "answer": "Deciding whether a set of quartets is definitive is intractable: when a tree displaying the set is given, deciding whether it is the only one is coNP-complete, so the general definitiveness test is coNP-hard.",
+   "answer": "Deciding definitiveness is coNP-hard. With a compatible tree supplied it is coNP-complete. Without that promise, existence is an additional NP condition, so the exact-one problem belongs to DP. These results leave the exact unpromised completeness classification open.",
    "by": [
     {
-     "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "relation": "partial_answer",
+     "scope": "The reduction proves coNP-hardness even when a compatible tree is supplied, which also implies coNP-hardness without it. For the unpromised test one must establish both existence and at most one compatible tree.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
-       "title": "Unique Perfect Phylogeny Is NP-Hard",
-       "url": "https://doi.org/10.1007/978-3-642-21458-5_13",
-       "authors": "Michel Habib, Juraj Stacho",
-       "year": "2011",
-       "shows": "Answers the question 'what is the complexity of deciding whether a collection of quartet trees uniquely describes a phylogenetic tree' by proving it NP-hard to decide, given a binary tree T and quartets Q, whether T is the only tree displaying Q."
-      },
+       "title": "Unique perfect phylogeny is intractable",
+       "url": "https://doi.org/10.1016/j.tcs.2012.12.048",
+       "authors": "Habib, Stacho",
+       "year": "2013",
+       "shows": "Habib and Stacho give a coNP-completeness proof for uniqueness of a supplied tree displaying resolved quartets. They reduce the uniqueness problem for one-in-three 3-SAT using minimal chordal sandwiches."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction proves coNP-hardness even when a compatible tree is supplied, which also implies coNP-hardness without it. For the unpromised test one must establish both existence and at most one compatible tree.",
+        "evidence": ["https://doi.org/10.37236/827", "https://doi.org/10.1016/j.tcs.2012.12.048", "https://www.cs.toronto.edu/~stacho/public/phyl_jour2.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The reduction proves coNP-hardness even when a compatible tree is supplied, which also implies coNP-hardness without it. For the unpromised test one must establish both existence and at most one compatible tree.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "The Complexity of Finding Multiple Solutions to Betweenness and Quartet Compatibility",
        "url": "https://doi.org/10.1109/tcbb.2011.108",
        "authors": "Bonet, Linz, St. John",
        "year": "2012",
-       "shows": "Proves Quartet Compatibility ASP-complete, so Steel's Quartet Challenge (is the tree displaying a quartet set unique, i.e. is the set definitive for it) is coNP-complete."
+       "shows": "Bonet, Linz and St. John prove that quartet compatibility is complete for the problem of finding another solution. Given a tree displaying the quartets, deciding whether it is unique is coNP-complete. The reduction uses an intermediate constrained betweenness problem."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The reduction proves coNP-hardness even when a compatible tree is supplied, which also implies coNP-hardness without it. For the unpromised test one must establish both existence and at most one compatible tree.",
+        "evidence": ["https://doi.org/10.37236/827", "https://doi.org/10.1109/tcbb.2011.108", "https://arxiv.org/abs/1101.2170", "https://doi.org/10.1016/j.tcs.2012.12.048"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
