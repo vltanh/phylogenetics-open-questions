@@ -1,0 +1,54 @@
+{
+  "id": "literature--axml.4--insertion-likelihood-reuse",
+  "title": "Reusing likelihoods of unchanged subtrees during stepwise addition",
+  "statement": "With the model and the branch lengths inside the two sides of a candidate insertion edge fixed, the conditional likelihood of either side depends only on that side and its endpoint state. Pplacer and EPA reuse such vectors, so each test of an insertion edge evaluates an effective three-branch tree. The cached evaluation gives the pruning likelihood at the tested lengths, even when the three incident lengths are refitted. MAPLE keeps cached relative likelihoods at nodes and, after accepting an insertion during stepwise construction, propagates updates outward from the new attachment, stopping a direction when the relevant vectors agree within its tolerance.",
+  "publication": "published",
+  "standing": "current",
+  "sources": [
+    {
+      "paper": "axml",
+      "location": "Subtree equality vectors, and Section 8, Future Work, p. 8 of the PDF",
+      "shows": "The original SEV optimization shares likelihood calculations across columns within one subtree. The future-work paragraph separately suggests exploiting the frequent reuse of the same subtrees across nearby topologies during insertion-only tree construction."
+    },
+    {
+      "paper": "fastdnaml",
+      "location": "Improving performance, quick add (Q), pp. 42–43",
+      "shows": "The predecessor already tests placements by reoptimizing the split edge and the new pendant edge while leaving all other lengths fixed. It can then refit all branches of the selected insertion. This is the baseline local fitting assumption under which two-sided likelihood reuse is valid."
+    },
+    {
+      "paper": "pplacer",
+      "location": "Implementation, Figs. 2–3, and Methods, Pplacer algorithmic internals",
+      "shows": "Precomputes the likelihood vectors at both ends of all reference edges. The three-branch calculation for a candidate insertion reuses these summaries. The reference size gives linear time and space scaling for placement at fixed alignment and per-edge evaluation cost. A separate heuristic limits how many edges get the detailed numerical fit."
+    },
+    {
+      "paper": "epa",
+      "location": "Evolutionary Placement Algorithm, pp. 292–294, especially Fig. 1",
+      "shows": "Reorients or reuses likelihood vectors on the two sides of a reference edge, then uses either fixed initial lengths or numerical optimization of just the three edges at the proposed attachment. Reuse leaves the likelihood at a specified length assignment unchanged."
+    },
+    {
+      "paper": "maple",
+      "location": "Methods, Phylogenetic inference and Fig. 3, and Supplementary Methods S1.3–S1.7",
+      "shows": "During stepwise tree construction, it accepts a placement and passes updated cached relative conditional likelihoods to neighbouring nodes from the attachment. In directions where the updated vectors agree with the old ones up to a tolerance, it stops propagating. This is repeated before the later SPR stage. The tolerance and the transition-probability approximation are part of this implementation."
+    },
+    {
+      "paper": "kobert2016",
+      "location": "Computational Results, Partial Traversal Performance, Fig. 7, and Conclusion",
+      "shows": "Local topology changes leave many conditional likelihood vectors untouched. The dynamic site-repeat method reduces work within the vectors that require recomputation by merging columns with the same observations in the affected subtree. The authors emulate partial traversals and report up to fivefold gains for those likelihood updates."
+    }
+  ],
+  "credits": [
+    {
+      "contributor": "vltanh",
+      "role": "curator"
+    },
+    {
+      "contributor": "chatgpt",
+      "role": "curator"
+    }
+  ],
+  "attribution_note": "The cited authors developed and evaluated the published algorithms. The listed contributors curated their correspondence with the AxML question.",
+  "dependencies": [],
+  "references": [
+    "https://www.nature.com/articles/s41588-023-01368-0#Sec14"
+  ]
+}
