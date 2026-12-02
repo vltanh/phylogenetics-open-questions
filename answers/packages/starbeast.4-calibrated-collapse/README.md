@@ -1,0 +1,15 @@
+# Pairwise species evidence in a collapse-tree coalescent analysis
+
+This draft answers `starbeast.4` for a conditional independent-gap collapse tree. Heled and Drummond ask for joint estimates of species membership, species count and species trees with evidence from morphology and geography. The draft supplies the induced prior mass of each partition and an explicit correction that inserts a prescribed distribution on partitions into the joint multilocus analysis. [Heled and Drummond (2010), p. 579](https://doi.org/10.1093/molbev/msp274).
+
+For $n$ singleton tips, a partition $P$ into $k$ blocks has baseline mass $k! \prod_{B\in P}|B|!/n! \, q^{n-k}(1-q)^{k-1}$, where $q$ is the probability that an independent adjacent height is at or below the cutoff. The ratio of a supplied partition probability to that mass replaces the induced law and preserves the conditional MSC state. The positive-threshold formula includes birth–death heights that fall below the cutoff.
+
+DISSECT, STACEY and SPEEDEMON already infer species partitions and trees from sequence data. Singleton minimal clusters give full assignment flexibility. STACEY integrates per-branch population sizes in its published variant. DISSECT provides the generative tree-height prior used here. Jones gives a morphological and geographic expert-prior construction whose induced pairwise probabilities can differ from the inputs. The repository's forest-prior draft gives exact calibration on an elicitation forest and explicitly leaves integration into the collapse-tree prior open. The new result computes and replaces that induced prior. [DISSECT, Sec. 2.1 and Fig. 2](https://doi.org/10.1093/bioinformatics/btu770) · [STACEY, Secs. 1.2 and 9](https://doi.org/10.1007/s00285-016-1034-0) · [SPEEDEMON, Methods](https://doi.org/10.1038/s42003-022-03723-z) · [Jones (2016), technical note](https://indriid.com/2016/2016-04-18-priors-pairs.pdf) · [PR #344](https://github.com/vltanh/phylogenetics-open-questions/pull/344) · [PR #770](https://github.com/vltanh/phylogenetics-open-questions/pull/770).
+
+The input prior can come from calibrated pairwise probabilities or the normalized expert weights. Determining pairwise probabilities from raw measurements, validating population models and assessing MCMC mixing depend on the application. The reference implementation shows the correction and conditional gap sampler for the paper's model.
+
+- [Manuscript](docs/paper.pdf) and [TeX source](docs/paper.tex).
+- Run `python checks/verify.py` for exhaustive enumeration of permutation and cut outcomes through six individuals and rational checks of the replacement law.
+- [Lean draft](lean/CollapsePrior/Main.lean) and [source archive](submission/source.zip). Eight proofs in the draft have `sorry` placeholders. Lean compilation and Comparator are deferred. The coordinating agent reviewed the mathematical proof.
+
+Heled and Drummond posed the question. Jones, Aydin and Oxelman supplied the collapse-tree model. The-Anh Vu-Le directed the work. OpenAI Codex developed the argument and prepared the manuscript, checks and Lean draft.
