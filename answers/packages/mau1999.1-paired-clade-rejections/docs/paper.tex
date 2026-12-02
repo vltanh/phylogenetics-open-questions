@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\title{Within-clade swaps after rejected clock-tree proposals}
+\author{The-Anh Vu-Le\thanks{Research direction and repository maintenance. OpenAI Codex developed the phylogenetic application and example and drafted the manuscript and Lean source.}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We modify Mau, Newton and Larget's clock-tree Metropolis sampler by reusing some rejected proposals for within-clade swaps. In a canonical leaf order, a proposed swap permutes two coalescence-time coordinates. The swap uses the posterior ratio and requires that the original acceptance uniform also reject the correspondingly permuted probe. The resulting kernel preserves the same tree posterior and dominates the original sampler off the diagonal. A three-tip homogeneous HKY85 example gives a switch probability of at least $1/4$ from states where the original sampler cannot switch topology in one step. The modification can cost additional likelihood evaluations per iteration.
+\end{abstract}
+
+\section{The original sampler and published follow-up}
+Mau, Newton and Larget sample binary clock trees with contemporaneous tips. Section~2 represents such a tree by a canonical left-to-right leaf order $o$ and its vector $x$ of coalescence times of consecutive leaves. Section~5 redraws one of the $2^{n-1}$ planar orientations uniformly, then updates all entries by independent reflected uniform proposals of the same width. Their MH target has a prior on labelled histories and times and uses the usual pruning likelihood. On the cichlid alignment, their main analysis uses separate HKY85 parameters at different codon positions. Their p.~10 reports strong autocorrelation and failure to mix within the E pseudoclade when a single HKY85 substitution model is fitted to all sites. E is a grouping of five species that lacks guaranteed monophyly even in their main analysis. Appendix~II and Table~8 diagnose switching of within-clade topologies as well as autocorrelation of the log posterior~\cite{mau}.
+
+Larget and Simon give a direct modification. Their clock GLOBAL is the original proposal, and clock LOCAL chooses an internal edge and resamples the ages of its two endpoints and possibly the local resolution. The surrounding subtree attachment nodes are fixed. On an edge whose upper endpoint is below the root, their Hastings factor takes the values $1/3$, $1$ or $3$ depending on whether one or three local resolutions are feasible at the old and proposed ages. The root move includes an extra multiplicative height term. Section~``Examples'' uses clock LOCAL for nine primates under a partitioned F84 model and unclocked LOCAL for the 31-taxon cetacean data under codon-partitioned HKY85. In their examples LOCAL took about one third the computing time per cycle and appeared to mix through topologies about as well as GLOBAL. Their result does not report the comparison on the sticky cichlid run~\cite{larget}. Lakner et al. compare other topology moves under different models and find advantages for explicit stochastic rearrangements on their benchmarks~\cite{lakner}.
+
+\section{A paired-rejection update}
+Fix a leaf order $o$ for a single update, and let $w(x)$ denote the unnormalized posterior density in this coordinate chart on positive, distinct heights, with value zero outside allowed support. Within each rank sector, the changes between sorted ages and cophenetic coordinates are permutations with unit Jacobian. Uniform orientation of each physical tree therefore produces a joint measure on orders and coordinates whose density in each order is proportional to the physical posterior density, using the same proportionality for every representation of that tree. One may use each chart's unnormalized density in the following ratios.
+
+Write $q(x,z)$ for the reflected proposal density from Section~5. Each factor receives probability contributions from $z_i$ and $-z_i$ in an interval centered at $x_i$. Explicitly each factor is
+\[
+\frac{\ind\{|x_i-z_i|<\delta\}+\ind\{x_i+z_i<\delta\}}{2\delta},\qquad x_i,z_i>0.
+\]
+The product $q$ is symmetric and satisfies $q(sx,sz)=q(x,z)$ for any fixed coordinate transposition $s$. Let $a(x,z)=\min(1,w(z)/w(x))$ if $w(x)>0$, and set it to zero for $w(x)=0$.
+
+Choose a leaf subset in advance. If the subset is a clade, its leaves are an interval in the chosen order. In the cophenetic representation the clade condition is that every internal coordinate of that interval is below each of its adjacent boundary coordinates, omitting nonexistent boundaries. Consequently a fixed transposition of two internal coordinates preserves eligibility, the maximum age inside the clade and the rest of the tree. For a three-tip clade choose its only pair of internal coordinates. If the subset is not a contiguous interval of the order, set the second stage to be inactive. The transposition of the probe $z$ uses the same coordinate positions even when $z$ leaves the eligible region. The update extends to a fixed random mixture of leaf subsets and their internal transpositions.
+
+\begin{enumerate}
+\item Draw $z\sim q(x,\cdot)$ and $U\sim\mathrm{Uniform}(0,1)$. If $U<a(x,z)$, return $z$ as in the original update.
+\item After a rejection, retain $x$ if the subset is ineligible or $w(sx)=0$. Otherwise draw an independent $V\sim\mathrm{Uniform}(0,1)$ and return $sx$ if
+\[
+ V<a(x,sx)\quad\text{and}\quad U\ge a(sx,sz).
+\]
+Retain $x$ in the remaining cases.
+\end{enumerate}
+The same $U$ must be used when checking both probes. This uses delayed rejection~\cite{green} and shares the use of a common uniform variate with the sliced construction in Andrieu, Lee and Livingstone's \S7.3~\cite{andrieu}. The next theorem gives its balance proof directly.
+
+\begin{theorem}\label{thm:order}
+Suppose $s$ is a measure-preserving involution in a chart, the proposal is symmetric and $q(sx,sz)=q(x,z)$, and the eligibility indicator $e(x)$ satisfies $e(sx)=e(x)$. The modified chart kernel is reversible for $w$. It retains every first-stage accepted transition and replaces part of the original holding probability with a move to $sx$. After uniform reorientation and projection to physical trees, the modified kernel is reversible for the original tree posterior and dominates the original kernel in Peskun's off-diagonal order.
+\end{theorem}
+\begin{proof}
+Conditional on $z$, the probability that the shared uniform rejects both probes is $\min(1-a(x,z),1-a(sx,sz))$. The additional probability of moving to $sx$ is therefore
+\[
+m(x)=e(x)a(x,sx)R(x),\qquad
+R(x)=\int q(x,z)\min(1-a(x,z),1-a(sx,sz))\,dz .
+\]
+Changing variables $z\mapsto sz$ gives $R(sx)=R(x)$. The weighted additional flow is $w(x)m(x)=e(x)\min(w(x),w(sx))R(x)$. This expression is invariant under $x\mapsto sx$. Since $s$ preserves the reference measure, the added transition measure is symmetric when the two end states are exchanged. The diagonal subtraction is symmetric as well. The resulting row is a probability row by the sampling construction. The usual MH accepted flow and holding mass are reversible, so the modified chart is reversible and keeps the original off-diagonal transitions.
+
+Under the joint law of the posterior tree and its uniform planar representation, the oriented transition is reversible because it fixes the order and is reversible in that chart. Project the two endpoints to the physical tree. This sends the symmetric joint flow to a symmetric joint flow, and since a fresh orientation is drawn from its conditional law each step, the projected kernel is the specified update. For any set excluding the current tree, an extra accepted swap can add to its probability, while the removed holding probability was on the current tree. This proves the projected order.
+\end{proof}
+
+Tierney's Theorem~4 gives a no-larger stationary asymptotic variance per iteration for square-integrable posterior statistics~\cite{tierney}. This is an iteration comparison. The second stage can need evaluations at $sx$ and $sz$ in addition to the first evaluation at $z$. When the transposition is inside a clade, pruning can reuse messages from outside that clade. The actual gain per unit time depends on these evaluation costs, the frequency of first-stage rejection and the statistic measured.
+
+\section{A three-tip example with homogeneous HKY85}
+\begin{proposition}\label{prop:example}
+Consider a three-tip clock tree, uniform over the three rooted labelled histories, with flat density on $0<h_1<h_2<1$. Use a single HKY85 likelihood with uniform base frequencies, transition multiplier $2$ and positive overall rate, and use an alignment with rows \texttt{CAA}, \texttt{ACA}, \texttt{AAC}. Take the proposal half-width $\delta=1/16$. At every tree with $h_1\in[1/4,1/3]$ and $h_2\in[31/32,1)$, the original update has zero probability of changing topology in one step. The modified update with the whole three-tip clade switches topology with probability at least $1/4$. This set of states has positive stationary probability.
+\end{proposition}
+\begin{proof}
+The alignment has one column pattern for each choice of a leaf with C and A at the other two leaves. Relabelling the leaves permutes the columns and preserves their joint likelihood. Any distinct clock times in the prior support have a positive likelihood, as the HKY85 rate matrix is irreducible and all branch lengths are positive. Thus $w(x)=w(sx)>0$ for the transposition of the two coordinates, because both trees have the same ages and differ by relabelling. In particular $a(x,sx)=1$.
+
+Across all four planar orientations the coordinate with smaller age determines the current cherry. The two reflected proposal intervals stay positive and are disjoint, so ordinary proposals preserve that cherry. If the proposal for the large coordinate is above $1$, both probes have posterior density zero. The probability of this event is $(h_2+\delta-1)/(2\delta)\ge1/4$. On that event the extra swap is accepted, and because the smaller coordinate has changed position it produces another cherry in every orientation. The specified time rectangle has positive prior volume and positive likelihood, giving positive stationary mass.
+\end{proof}
+
+In particular the off-diagonal domination is strict on positive stationary mass, and the summed stationary probability of changing topology between consecutive samples increases. This example exhibits a local transition obstruction under a fixed HKY85 target. It yields no mixing-time or effective-sample-size-per-second estimate on the cichlid data. A swap contained in an actual clade cannot by itself repair transitions that require changing the membership of that clade. A larger eligible subtree can make such a change possible, but the rates of those transitions in the historical E example remain unevaluated.
+
+\begin{thebibliography}{9}
+\bibitem{mau} B. Mau, M. A. Newton and B. Larget. Bayesian Phylogenetic Inference via Markov Chain Monte Carlo Methods. Biometrics 55 (1999), 1--12. \href{https://doi.org/10.1111/j.0006-341X.1999.00001.x}{DOI}.
+\bibitem{larget} B. Larget and D. L. Simon. Markov Chain Monte Carlo Algorithms for the Bayesian Analysis of Phylogenetic Trees. Molecular Biology and Evolution 16 (1999), 750--759. \href{https://doi.org/10.1093/oxfordjournals.molbev.a026160}{DOI}.
+\bibitem{lakner} C. Lakner, P. van der Mark, J. P. Huelsenbeck, B. Larget and F. Ronquist. Efficiency of Markov Chain Monte Carlo Tree Proposals in Bayesian Phylogenetics. Systematic Biology 57 (2008), 86--103. \href{https://doi.org/10.1080/10635150801886156}{DOI}.
+\bibitem{green} P. J. Green and A. Mira. Delayed rejection in reversible jump Metropolis--Hastings. Biometrika 88 (2001), 1035--1053. \href{https://doi.org/10.1093/biomet/88.4.1035}{DOI}.
+\bibitem{andrieu} C. Andrieu, A. Lee and S. Livingstone. A general perspective on the Metropolis--Hastings kernel. arXiv:2012.14881 (2020), \S7.3. \href{https://arxiv.org/abs/2012.14881}{Author preprint}.
+\bibitem{tierney} L. Tierney. A Note on Metropolis--Hastings Kernels for General State Spaces. Annals of Applied Probability 8 (1998), 1--9. \href{https://doi.org/10.1214/aoap/1027961031}{DOI}.
+\end{thebibliography}
+\end{document}
