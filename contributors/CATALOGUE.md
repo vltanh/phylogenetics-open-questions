@@ -1,3 +1,3 @@
 # Contributors
 
-Contributor records identify humans, AI tools, and machine services by stable ID. See the [contributor schema](../schemas/contributor.schema.json).
+One file per contributor, `<id>.json`: a person, an AI tool or a machine service, credited on records or making checks. See the [catalogue specification](../docs/CATALOGUE.md).

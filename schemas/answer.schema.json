@@ -4,93 +4,161 @@
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      "$ref": "#/$defs/id"
     },
     "title": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/text"
     },
     "statement": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/text"
     },
-    "proof": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
-    },
-    "origin": {
+    "publication": {
       "enum": [
-        "original",
-        "literature",
-        "literature_derived",
-        "unclassified"
+        "draft",
+        "published"
       ]
     },
-    "authors": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
-      },
-      "uniqueItems": true
-    },
-    "contributors": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
-      },
-      "uniqueItems": true
-    },
-    "attribution_note": {
-      "type": "string",
-      "minLength": 1
-    },
-    "status": {
+    "standing": {
       "enum": [
-        "claimed",
-        "established",
+        "current",
         "disputed",
         "withdrawn",
         "superseded"
       ]
     },
-    "dependencies": {
+    "superseded_by": {
+      "$ref": "#/$defs/id"
+    },
+    "package": {
+      "$ref": "#/$defs/text"
+    },
+    "sources": {
       "type": "array",
       "items": {
-        "type": "string",
-        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
-      },
-      "uniqueItems": true
+        "type": "object",
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "paper"
+            ]
+          },
+          {
+            "required": [
+              "citation"
+            ]
+          }
+        ],
+        "properties": {
+          "paper": {
+            "$ref": "#/$defs/id"
+          },
+          "citation": {
+            "$ref": "#/$defs/citation"
+          },
+          "location": {
+            "$ref": "#/$defs/text"
+          },
+          "shows": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "credits": {
+      "$ref": "#/$defs/credits"
+    },
+    "attribution_note": {
+      "$ref": "#/$defs/text"
+    },
+    "dependencies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
     },
     "references": {
       "type": "array",
+      "uniqueItems": true,
       "items": {
-        "type": "string",
-        "minLength": 1
+        "$ref": "#/$defs/text"
       }
-    },
-    "legacy": {
-      "type": "object",
-      "additionalProperties": true
     }
   },
   "required": [
     "id",
     "title",
     "statement",
-    "proof",
-    "origin",
-    "authors",
-    "contributors",
+    "publication",
+    "standing",
+    "sources",
+    "credits",
     "attribution_note",
-    "status",
     "dependencies",
     "references"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "credits": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contributor",
+          "role"
+        ],
+        "properties": {
+          "contributor": {
+            "$ref": "#/$defs/id"
+          },
+          "role": {
+            "enum": [
+              "author",
+              "director",
+              "formalizer",
+              "claimant",
+              "curator"
+            ]
+          }
+        }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "authors": {
+          "$ref": "#/$defs/text"
+        },
+        "year": {
+          "type": "integer"
+        },
+        "venue": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  }
 }

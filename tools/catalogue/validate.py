@@ -1,72 +1,129 @@
 #!/usr/bin/env python3
-"""Validate catalogue structure and assessment permissions, not mathematics."""
+"""Check the records against their schemas, the links between them and the paper list.
+
+It checks structure and references, not mathematics. The paper list is read from GitHub.
+"""
 import json
-from pathlib import PurePosixPath
+import sys
+
 from jsonschema import Draft202012Validator, FormatChecker
-from model import ROOT, COLLECTIONS, load, current, target_bundle, derived_status
 
-def validate():
-    data = load()
+from model import COLLECTIONS, MACHINE_CHECKS, QUESTION_CHECKS, ROOT, current, load
+from papers import load_papers
+
+SEMANTIC_OUTCOMES = ("passed", "minor_discrepancy", "substantive_discrepancy")
+MACHINE_OUTCOMES = ("passed", "failed")
+
+
+def problems(data, papers, root=ROOT):
+    """Every problem found, as text. Shapes are checked first; links only once every shape holds."""
+    found = []
     for directory, kind in COLLECTIONS.items():
-        schema = json.loads((ROOT/"schemas"/f"{kind}.schema.json").read_text())
-        validator = Draft202012Validator(schema,format_checker=FormatChecker())
-        for record in data[directory].values():
-            validator.validate(record)
-    def require(cond, msg):
-        if not cond: raise ValueError(msg)
-    def check_package(row):
-        path = row.get("legacy", {}).get("package_path")
-        if path is None:
-            return
-        parts = PurePosixPath(path).parts
-        require(parts[:2] == ("answers", "packages") and ".." not in parts and
-                (ROOT / path).is_dir() and (ROOT / path).resolve().is_relative_to(ROOT / "answers/packages"),
-                f"Invalid local package: {row['id']} / {path}")
+        schema = json.loads((root / "schemas" / f"{kind}.schema.json").read_text(encoding="utf-8"))
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        for rid, record in data[directory].items():
+            found += [f"{directory}/{rid}: {e.message}" for e in validator.iter_errors(record)]
+    if found:
+        return found
 
-    ids=set(data["contributors"])
-    for group in ("questions","answers","formalizations"):
-        for row in data[group].values():
-            require(set(row.get("contributors",[])+row.get("authors",[]) if group=="answers" else row.get("contributors",[])) <= ids, f"unknown contributor: {row['id']}")
-    for q in data["questions"].values():
-        if q["source"].get("type") == "original":
-            require(all(data["contributors"].get(cid, {}).get("type") == "human" for cid in q["source"]["author_ids"]),
-                    f"Original question requires registered human authors: {q['id']}")
-        require(set(q["related_questions"]) <= data["questions"].keys(),f"unknown related question: {q['id']}")
-        if q["status_basis"]["type"]=="derived": require(q["status"]==derived_status(data,q["id"]),f"derived status mismatch: {q['id']}")
-    for a in data["answers"].values():
-        check_package(a)
-        require(set(a["dependencies"]) <= data["answers"].keys(),f"unknown answer dependency: {a['id']}")
-        require(a["id"] not in a["dependencies"],f"self dependency: {a['id']}")
-    for rel in data["relationships"].values():
-        require(rel["question_id"] in data["questions"] and rel["answer_id"] in data["answers"],f"dangling relationship: {rel['id']}")
-    for f in data["formalizations"].values():
-        check_package(f)
-        require(f["target_id"] in data[f["target_type"]+"s"],f"dangling formalization: {f['id']}")
-    for p in data["permissions"].values():
-        require(p["id"]==p["contributor_id"] and p["contributor_id"] in ids and p["authorized_by"] in ids,f"invalid permission: {p['id']}")
-        require(data["contributors"][p["authorized_by"]]["type"]=="human",f"nonhuman grant: {p['id']}")
-    seen=set(); stale=0
-    for group in ("reviews","verifications"):
-        for record in data[group].values():
-            rid=record["id"]; check=record["type"]; vid=record["verifier_id"]
-            require(rid not in seen,f"duplicate assessment: {rid}");seen.add(rid)
-            require((check=="mathematical_review")==(group=="reviews"),f"wrong assessment collection: {rid}")
-            require(vid in ids and vid in data["permissions"],f"unknown verifier: {rid}")
-            permission=data["permissions"][vid]; typ=data["contributors"][vid]["type"]
-            require(check in permission["permissions"],f"unauthorized check: {rid}")
-            require(record["note"].strip() and all(e.strip() for e in record["evidence"]),f"missing explanation: {rid}")
-            machine=check in ("statement_elaboration","kernel_verification")
-            require((typ=="machine")==machine,f"wrong verifier type: {rid}")
-            require(record["outcome"] in (("passed","failed") if machine else ("passed","minor_discrepancy","substantive_discrepancy")),f"invalid outcome: {rid}")
-            bundle=target_bundle(data,check,record["target_id"])
-            if check not in ("mathematical_review","answer_fidelity"):
-                f=bundle[0]; expect="question" if check in ("question_statement_fidelity","statement_elaboration") else "answer"
-                require(f["target_type"]==expect,f"wrong formalization type: {rid}")
-            if record["independent"]:
-                participants={p for row in bundle for p in row.get("contributors",[])}
-                participants.update(p for row in bundle if isinstance(row.get("authors"),list) for p in row["authors"])
-                require(vid not in participants,f"self-verification: {rid}")
-            if not current(data,record) or not permission["active"]: stale+=1
-    print("Catalogue validation passed:",{k:len(v) for k,v in data.items()},"historical/stale assessments:",stale)
+    def need(condition, message):
+        if not condition:
+            found.append(message)
 
-if __name__=="__main__": validate()
+    people = data["contributors"]
+    hubs = {p["hub"] for p in papers.values()}
+
+    def texts(rid, *values):
+        for value in values:
+            need(value.count("$") % 2 == 0, f"{rid}: mathematics goes between pairs of dollar signs")
+
+    def credited(rid, record):
+        for c in record["credits"]:
+            need(c["contributor"] in people, f"{rid}: unknown contributor {c['contributor']}")
+
+    def package(rid, path):
+        p = (root / path).resolve()
+        inside = any(p.is_relative_to((root / base).resolve()) for base in ("answers/packages", "formalizations"))
+        need(inside and p.is_dir(), f"{rid}: {path} is not a package directory under answers/packages/ or formalizations/")
+
+    def listed(rid, source):
+        if "paper" in source:
+            need(source["paper"] in papers, f"{rid}: paper {source['paper']} is not in the paper list")
+
+    for qid, q in data["questions"].items():
+        credited(qid, q)
+        texts(qid, q["statement"], q.get("known", ""))
+        source = q["source"]
+        listed(qid, source)
+        if "original" in source:
+            for author in source["original"]["authors"]:
+                need(people.get(author, {}).get("type") == "human", f"{qid}: an original question's authors are registered humans")
+        need(("paper" in source) != ("hub" in q), f"{qid}: a question names its hub exactly when it has no listed paper")
+        need("family" not in q or "hub" in q, f"{qid}: a family goes with a hub")
+        need("hub" not in q or q["hub"] in hubs, f"{qid}: unknown hub {q.get('hub')}")
+        for related in q["related_questions"]:
+            need(related["id"] in data["questions"] and related["id"] != qid, f"{qid}: unknown related question {related['id']}")
+
+    for aid, a in data["answers"].items():
+        credited(aid, a)
+        texts(aid, a["statement"], *(s.get("shows", "") for s in a["sources"]))
+        for source in a["sources"]:
+            listed(aid, source)
+        if "package" in a:
+            package(aid, a["package"])
+        if a["publication"] == "published":
+            need(a["sources"], f"{aid}: a published answer cites its sources")
+        else:
+            need(a["sources"] or "package" in a, f"{aid}: a draft has a package or cites its sources")
+        need((a["standing"] == "superseded") == ("superseded_by" in a), f"{aid}: superseded_by goes with the standing superseded")
+        if "superseded_by" in a:
+            need(a["superseded_by"] in data["answers"] and a["superseded_by"] != aid, f"{aid}: unknown superseding answer")
+        for reference in a["references"]:
+            if not reference.startswith(("https://", "http://")):
+                package(aid, reference)
+        for dependency in a["dependencies"]:
+            need(dependency in data["answers"] and dependency != aid, f"{aid}: unknown dependency {dependency}")
+
+    for rid, rel in data["relationships"].items():
+        credited(rid, rel)
+        texts(rid, rel["scope"])
+        need(rel["question_id"] in data["questions"], f"{rid}: unknown question {rel['question_id']}")
+        need(rel["answer_id"] in data["answers"], f"{rid}: unknown answer {rel['answer_id']}")
+        need(rid == f"{rel['question_id']}--{rel['answer_id']}", f"{rid}: a relationship's ID is <question>--<answer>")
+
+    for fid, f in data["formalizations"].items():
+        credited(fid, f)
+        package(fid, f["package"])
+        need(f["target_id"] in data[f["target_type"] + "s"], f"{fid}: unknown {f['target_type']} {f['target_id']}")
+
+    for cid, c in data["assessments"].items():
+        check, who = c["type"], people.get(c["verifier_id"])
+        machine = check in MACHINE_CHECKS
+        need(who is not None, f"{cid}: unknown verifier {c['verifier_id']}")
+        need(who is None or (who["type"] == "machine") == machine,
+             f"{cid}: machine checks come from machine contributors, the others from humans or AI")
+        need(c["outcome"] in (MACHINE_OUTCOMES if machine else SEMANTIC_OUTCOMES), f"{cid}: outcome {c['outcome']} does not fit {check}")
+        if check == "mathematical_review":
+            need(c["target_id"] in data["answers"], f"{cid}: a mathematical review targets an answer")
+        elif check == "answer_fidelity":
+            need(c["target_id"] in data["relationships"], f"{cid}: an answer-fidelity check targets a relationship")
+        else:
+            f = data["formalizations"].get(c["target_id"])
+            expected = "question" if check in QUESTION_CHECKS else "answer"
+            need(f is not None and f["target_type"] == expected, f"{cid}: {check} targets a formalization of a {expected}")
+    return found
+
+
+def main():
+    data = load()
+    found = problems(data, load_papers())
+    for message in found:
+        print(message)
+    if found:
+        sys.exit(f"{len(found)} problems")
+    earlier = sum(1 for a in data["assessments"].values() if not current(data, a))
+    print("Catalogue validation passed:", {k: len(v) for k, v in data.items()}, "assessments of an earlier revision:", earlier)
+
+
+if __name__ == "__main__":
+    main()

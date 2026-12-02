@@ -1,19 +1,20 @@
 # Theoretical open questions in phylogenetics
 
-This repository records theoretical phylogenetics questions, literature answers, new research results and their Lean formalizations. Browse the [Formal Phylogenetics project catalogue](https://formal-phylogenetics.vltanh.me/#questions) or explore the records here.
+This repository records the open questions that papers in phylogenetics pose, what has become of them since (published results and the drafts of this repository) and the Lean formalizations of both. Browse them on the [Formal Phylogenetics site](https://formal-phylogenetics.vltanh.me/#questions), which reads them from here.
 
-- [Questions](questions/CATALOGUE.md) and [answers and packages](answers/CATALOGUE.md)
-- [Lean formalizations](formalizations/CATALOGUE.md) and [question–answer relationships](relationships/CATALOGUE.md)
-- [Catalogue specification](docs/CATALOGUE.md) and [contribution guide](CONTRIBUTING.md)
+- [Questions](questions/CATALOGUE.md), [answers](answers/CATALOGUE.md), [relationships](relationships/CATALOGUE.md), [formalizations](formalizations/CATALOGUE.md), [assessments](assessments/CATALOGUE.md) and [contributors](contributors/CATALOGUE.md)
+- The [catalogue specification](docs/CATALOGUE.md) and the [contribution guide](CONTRIBUTING.md)
 
-## Catalogue index
-
-Run the first command for current counts and the second to export the records with links between questions, answers and formalizations.
+## Tools
 
 ```sh
+python -m pip install -r tools/catalogue/requirements.txt
+python tools/catalogue/validate.py
 python tools/catalogue/index.py
 python tools/catalogue/index.py --output catalogue-index.json
 ```
+
+The validator checks the records, the links between them and the paper list, which it reads from GitHub. The index prints statistics, or writes every record with what it implies: the status of each question, its links and their check levels, the questions each paper poses and answers, and the records of each package.
 
 ## Citation and license
 

@@ -1,17 +1,34 @@
 # Contributing to Formal Phylogenetics
 
-The [Formal Phylogenetics project](https://github.com/formal-phylogenetics) welcomes questions, literature answers, original results, Lean formalizations and assessments. See [the catalogue specification](docs/CATALOGUE.md). Cite the original mathematical authors and the project when it contributes to your research.
+The [Formal Phylogenetics project](https://github.com/formal-phylogenetics) welcomes questions, literature answers, original results, Lean formalizations and assessments. The [catalogue specification](docs/CATALOGUE.md) describes the records. Cite the original mathematical authors, and cite the project when it contributes to your research.
 
-Submit one independently attributable contribution per PR. Supply a precise statement, source/location, authors, proof or references, scope and dependencies. A literature answer need not have Lean. An open question may have a Lean statement without proof. A formalization is an independent contribution; pin dependencies, list target declarations, provide reproduction commands and optional Palomar package. Do not claim compilation unless executed; do not imply semantic fidelity from compilation. Use contributor IDs consistently; disclose AI assistance and distinguish mathematical authorship, catalogue work and formalization credit.
+## A pull request
 
-Reviewers use the same contributor ID pool. Only maintainers grant assessment permissions. Every assessment has a note, evidence, target revision, outcome and identity; never self-certify independence. AI and human assessments remain separately visible. Corrections preserve historical records. No assessment or merge automatically establishes a result.
+Submit one independently attributable contribution per pull request: a question, an answer with its relationships, a formalization, or an assessment.
 
-Run `python -m pip install -r tools/catalogue/requirements.txt`, then `python tools/catalogue/validate.py` and `python tools/catalogue/index.py`.
+- **A question** names the listed paper that poses it, where the paper poses it, whether it is an open problem or further work, and the paper's words. It takes the next free number among its paper's questions. An original question names its registered human authors, its date and its context.
+- **An answer** states its result. A draft keeps its manuscript, code, executable checks and Lean project together under `answers/packages/<package>/`. A published answer cites the works it rests on, by their paper ID when the paper is listed. Record a published resolution apart from a new extension of it.
+- **A relationship** links the answer to each question it bears on, with its type and its scope: how far the answer goes, and what of a compound question stays open.
+- **A formalization** gives its package, the pinned toolchain and dependencies, and the target declarations. A formalization of an answer bridges its Lean statements to the manuscript's.
+- **An assessment** gives its note, evidence, outcome and revision, and is the verifier's own work.
 
-## Attribution and research artifacts
+Write mathematics in TeX between dollar signs, and name a package of this repository by its path, except in a question's summary of what is known, which says "a draft on GitHub". Use an existing question ID when the source and scope match. Do not claim that something compiles unless it was built, and do not infer fidelity from compilation.
 
-Use a registered human contributor ID for an original question's authors. Credit external authors in the bibliographic reference or package and obtain consent before adding a participant to the contributor register. Document software and AI assistance with its role and review evidence in the package. Cite the project for question discovery, development and reuse, and cite each specific result and version.
+## Credit
 
-Keep manuscripts, code, executable checks and formalization instructions together under `answers/packages/` or give their immutable external paths. Use the [package map](docs/package-map.tsv) to locate packages and pin the original revision in Palomar citations. Consult the source before changing an inherited label or scope. A GitHub PR can contain several independently classified results.
+Every record lists its contributors with their roles: `author`, `director`, `formalizer`, `claimant` or `curator`. Register a contributor before crediting them, and obtain consent before adding a person. Name AI tools as contributors in the roles they performed. The authors of a published work appear in its citation. Distinguish mathematical authorship, formalization and curation.
 
-Apache-2.0 applies to repository material subject to existing upstream terms. Registering a reference leaves the external work under its original terms. See [LICENSE](LICENSE).
+## Checks
+
+```sh
+python -m pip install -r tools/catalogue/requirements.txt
+python tools/catalogue/format.py
+python tools/catalogue/validate.py
+python -m unittest discover -s tools/catalogue
+```
+
+`format.py` writes each record to `<collection>/<id>.json` in schema order. A pull request leaves `site/questions/` alone: the maintainer regenerates it after merging with `python tools/catalogue/site.py`.
+
+## License
+
+Apache-2.0 applies to the material of this repository, subject to existing upstream terms. Registering a reference leaves the external work under its original terms. See [LICENSE](LICENSE).
