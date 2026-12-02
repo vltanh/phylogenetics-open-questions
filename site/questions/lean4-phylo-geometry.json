@@ -6416,17 +6416,18 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 7 (Final remarks), first open problem, p. 89",
+   "answer": "A draft computes exact hardwired multiset RF directly from two graphs in linear time at each fixed bound on the total number of reticulations. It also handles reticulations with more than two incoming edges. The unrestricted worst-case speedup remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Direct linear-time for each fixed bound on the total number of reticulations, with arbitrary indegree. The time bound does not improve the general packed worst-case bound on all networks.",
+     "scope": "The method computes the original multiplicity-sensitive RF distance directly for bounded total reticulation. The bound depends on the total number of reticulation vertices across blobs.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Direct hardwired RF comparison with bounded total reticulation",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/asano2012.2-deterministic-runs",
-       "shows": "With at most $h$ reticulation vertices per rooted network, compute the exact cluster-multiset RF distance from a pair of spanning trees and reachability masks for reticulation heads in deterministic $O_h(M+E)$ word operations, without constructing the cluster collections.",
+       "shows": "Each reachable leaf set is the union of at most $h+1$ maximal spanning-tree subtrees when a network has at most $h$ reticulation vertices. Power sums of these subtrees give exact comparison keys without materializing the cluster collections. The algorithm uses deterministic $O_h(M+E)$ time and space in the word model and allows reticulations of arbitrary indegree.",
        "draft": true
       }
      ],
@@ -6442,7 +6443,20 @@
        "type": "human"
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The method computes the original multiplicity-sensitive RF distance directly for bounded total reticulation. The bound depends on the total number of reticulation vertices across blobs.",
+        "evidence": ["https://doi.org/10.1016/j.ins.2012.01.038", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.2-deterministic-runs/direct.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.2-deterministic-runs/direct.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.2-deterministic-runs/check.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -6453,18 +6467,18 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Section 7 (Final remarks), second open problem, p. 89",
-   "answer": "Exact comparison of interval-encoded cluster multisets is certified by rectangle counts, with finite collision and retry bounds and at most $M s^2$ rectangle queries per trial. A Python sorting/Fenwick implementation is provided. The graph-to-interval and optimized word-RAM runtime refinements remain outside the formal proof.",
+   "answer": "A deterministic draft obtains linear word-RAM time at each fixed network level, using Asano and colleagues’ native interval construction. A separate randomized draft gives exact equality certificates with bounded retries and rectangle-query counts for independently ordered interval rows. Its faster end-to-end runtime is a proposed refinement.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Both inputs may have level above one and unrelated compact leaf orders. The bound holds for each fixed level k, using Theorem 4 of the source for native interval preprocessing. The multiplicity and half-distance conventions agree.",
+     "scope": "This supplies a bound faster than the general quadratic-scale method for each fixed level above one in the source's interval-preprocessing model. The graph-level bound uses the source's indegree assumption.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Exact deterministic comparison of level-k hardwired cluster multisets",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/asano2012.2-deterministic-runs",
-       "shows": "On the word RAM, two rooted networks of any fixed level k with reticulation indegree two can be compared in deterministic linear time using separately computed compact leaf orders and integer power signatures. Equal signatures certify equality against any subset when the reference set has at most k+1 runs.",
+       "shows": "For a cluster given by $s$ intervals, its power sums through degree $2s$ determine it among all subsets. Prefix tables in the two native orders and radix grouping compare the cluster multisets without converting either leaf order. Combining the bound with the published interval construction gives deterministic linear word-RAM time at every fixed level.",
        "draft": true
       }
      ],
@@ -6480,18 +6494,31 @@
        "type": "human"
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. This supplies a bound faster than the general quadratic-scale method for each fixed level above one in the source's interval-preprocessing model. The graph-level bound uses the source's indegree assumption.",
+        "evidence": ["https://doi.org/10.1016/j.ins.2012.01.038", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.2-deterministic-runs/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.2-deterministic-runs/distance.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.2-deterministic-runs/check.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     },
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "The proof certifies correctness and query complexity on supplied interval rows. The optimized end-to-end runtime including graph-to-interval preprocessing is a separate proposed refinement.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Certified comparison of network cluster multisets across different leaf orders",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/asano2012.2-certified-interval-rf",
-       "shows": "Full formal correctness of the executable interval certificate, exact multiset RF value, finite collision and retry bounds, and rectangle-query count. All 11 Palomar statements pass Lean, NanoDa, and con-ron. Graph preprocessing, sorting/Fenwick refinement, expected-value calculation, and RAM runtime remain outside the formal scope.",
+       "shows": "Additive fingerprints propose matches and rectangle counts certify them across two leaf orders. For $M$ cluster occurrences with at most $s$ disjoint intervals each, a trial uses at most $Ms^2$ rectangle queries and succeeds with probability at least one half when the fingerprint group has size at least $2M^2$. Any accepted result is twice the exact distance.",
        "draft": true
       }
      ],
@@ -6525,7 +6552,20 @@
        ]
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The proof certifies correctness and query complexity on supplied interval rows. The optimized end-to-end runtime including graph-to-interval preprocessing is a separate proposed refinement.",
+        "evidence": ["https://doi.org/10.1016/j.ins.2012.01.038", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.2-certified-interval-rf/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.2-certified-interval-rf/checks/verify.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -6605,17 +6645,18 @@
    "tag": "direction",
    "state": "claimed",
    "at": "Section 7 (Final remarks), fourth open problem, p. 89",
+   "answer": "A draft adapts the all-pairs randomized tree scheme using one coordinate per cluster occurrence. After shared preprocessing, each query takes time independent of network size. The relative guarantees are simultaneous over the batch, and writing every pair still requires quadratic output in the number of networks.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "All pairs of arbitrary rooted input networks; every vertex occurrence counts. Query time after shared preprocessing is independent of the network size; outputting the whole matrix takes at least quadratic time in the number of networks.",
+     "scope": "The construction adapts the tree projection scheme to arbitrary rooted networks, including repeated clusters. Preprocessing computes all descendant clusters, and each subsequent query is independent of network size.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Simultaneous relative approximation of network RF after preprocessing",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/asano2012.4-occurrence-sketch",
-       "shows": "Occurrence-layer indicators embed twice the hardwired multiset RF distance as a squared Euclidean distance. Random sign projections then estimate all distances within relative error $\\varepsilon$ with joint failure probability at most $\\delta$ using $O(\\varepsilon^{-2} \\log(t/\\delta))$ operations per pair among $t$ networks.",
+       "shows": "Give each occurrence of a cluster its own binary coordinate up to the largest multiplicity in the batch. Squared Euclidean distance then equals twice the original hardwired multiset RF distance. Shared random sign sketches give simultaneous relative error $\\varepsilon$ with failure probability at most $\\delta$ and $O(\\varepsilon^{-2}\\log(t/\\delta))$ work per pair after preprocessing $t$ networks.",
        "draft": true
       }
      ],
@@ -6631,7 +6672,20 @@
        "type": "human"
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The construction adapts the tree projection scheme to arbitrary rooted networks, including repeated clusters. Preprocessing computes all descendant clusters, and each subsequent query is independent of network size.",
+        "evidence": ["https://doi.org/10.1016/j.ins.2012.01.038", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.4-occurrence-sketch/README.md", "https://doi.org/10.1089/cmb.2007.R012", "https://doi.org/10.1016/S0022-0000(03)00025-4"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -6642,22 +6696,37 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 7 (Final remarks), fifth open problem, p. 89",
+   "answer": "Hardwired multiset RF is a metric modulo label-preserving isomorphism within the semi-regular class and within the phylogenetic quasi-binary level-one class. It can fail even for binary level-two tree-child networks. The biological suitability of the restrictions depends on the evolutionary setting.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Theorems 5 and 15 and Figure 17 give exact sufficient restrictions and counterexamples. The original also asks about biologically meaningful restrictions in a broader sense.",
+     "scope": "Within either stated class, distance zero forces leaf-label-preserving network isomorphism. The counterexamples delineate the mathematical restrictions. The question also asks which restrictions model real evolutionary histories.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Clustering systems of phylogenetic networks",
        "url": "https://doi.org/10.1007/s12064-023-00398-w",
        "authors": "Hellmuth, Schaller, Stadler",
-       "year": "2023"
+       "year": "2023",
+       "shows": "The hardwired cluster multiset uniquely identifies each semi-regular network among semi-regular networks, and each phylogenetic quasi-binary level-one network within its class. Distinct binary level-two tree-child networks can have the same multiset. Figure 17 also gives nonisomorphic level-one examples when quasi-binarity is dropped."
       }
      ],
      "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/asano2012.5-cluster-identification",
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Within either stated class, distance zero forces leaf-label-preserving network isomorphism. The counterexamples delineate the mathematical restrictions. The question also asks which restrictions model real evolutionary histories.",
+        "evidence": ["https://doi.org/10.1016/j.ins.2012.01.038", "https://github.com/vltanh/phylogenetics-open-questions/blob/a01b6a598ee44c8e5476df7a2b44ad921edc033e/answers/packages/asano2012.5-cluster-identification/README.md", "https://doi.org/10.1007/s12064-023-00398-w"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
