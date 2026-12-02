@@ -1,0 +1,95 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=.92in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Posterior confidence for blocks in a SATCHMO merge}
+\author{The-Anh Vu-Le (research direction) \and OpenAI Codex (AI-assisted draft)}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+SATCHMO masks a new profile using smoothed match scores on its winning route. We give a conditional alternative which certifies displayed matches in blocks. For a fixed merge of a template and a target of lengths $M,N$, all interval probabilities along a displayed match list can be queried in constant time after $O((M+1)(N+1))$ preprocessing. A dynamic program finds a maximum-weight mask among masks with at most $B$ separated credible blocks and a minimum block length. All its retained matches are jointly supported with posterior probability at least a user-chosen level under the route model.
+\end{abstract}
+
+\section{The original mask and the probability being computed}
+
+Edgar and Sjölander \cite[Sections 2.4 and 2.7--2.8, pp.~1406--1407]{satchmo} freeze the columns of both child alignments when merging them. The target columns follow a route through the template profile HMM. Equation (6) scores a template node by the per-weight emission log odds of the target column assigned to it by the winning route, omitting entries with gaps. A deletion on that route contributes zero. Equation (7) averages these scores in an odd-width centered window clipped at either endpoint, and equation (8) retains template nodes whose averages are at least $Z$. The retained positions are used to construct the parent profile's match states. The algorithm can stop when no position is retained. Section 5, p.~1411, asks for alternatives to equations (7) and (8). The choice of target versus template is a separate step.
+
+Fix one merge: the child alignments, orientation, profile weights and display route are given. Model possible routes by a directed acyclic grid graph $G$ with at most a constant number of states and arcs out of each grid cell $(i,j)$ for $0\leq i\leq M$, $0\leq j\leq N$. Allowed arcs advance one or both coordinates; source and sink arcs can be added at the boundary. A path from source to sink is a route and has the product of its nonnegative arc weights. Here the two coordinates count template nodes and target columns consumed. In a standard profile, the three consuming edge types are deletion, insertion and match. A transition weight can include the observed-column emission weight. Existing child restrictions can be enforced with absent arcs. A frozen child column is consumed as one item.
+
+Let $\mathcal Z>0$ be the sum of all route weights. Normalization gives a finite route law. If the weights are likelihood contributions in a generative model, this law is the posterior on routes conditional on the merge data and profiles. One may use the ordinary match state, or include a distinguished core-match state in a finite refinement of the profile. For example, the state may retain a binary core label with a Markov transition on template advances, allowing only core-labelled match states to serve as anchors. The results below use only the finite weighted graph and the chosen anchor state at each admissible cell.
+
+Extract $r$ candidate matches $v_1,\ldots,v_r$ from the displayed route, with strictly increasing coordinates in both dimensions. Each $v_a$ names an exact match state at a specific pair of child columns and may specify the core label. For this decision rule, a retained column must be supported by a cross-child match. Unpaired columns remain in the display and do not participate in the mask. For $1\leq a\leq b\leq r$, define
+\[
+ p(a,b)=\Pr\{\text{the route visits every one of }v_a,v_{a+1},\ldots,v_b\}.
+\]
+This is a probability about a displayed block of consecutive candidate matches. Insertions and deletions between those matches may vary among the routes. Model-based correspondence confidence can be used with an explicit structural core model, and its concordance with actual structural superposability requires separate empirical validation.
+
+\section{All interval probabilities from neighboring anchors}
+
+Let $W(u,v)$ denote the sum of weights of directed paths from $u$ to $v$, including an empty path of weight one when $u=v$. Paths before or after a given vertex use disjoint arcs, and weights factor across that vertex. Define
+\[
+ F_a=W(\mathrm{source},v_a),\quad
+ H_a=W(v_a,\mathrm{sink}),\quad
+ D_a=W(v_a,v_{a+1}) \quad (1\leq a<r).
+\]
+
+\begin{theorem}[Interval probabilities]\label{blocks}
+For every interval of displayed anchors,
+\[
+ p(a,b)=\frac{F_aH_b}{\mathcal Z}\prod_{u=a}^{b-1}D_u .
+\]
+The values $\mathcal Z$, $F_a$, $H_a$ and $D_a$ and a constant-time interval query structure can be computed in $O((M+1)(N+1))$ arithmetic operations and space. The query structure itself contains $O(r)$ numbers.
+\end{theorem}
+\begin{proof}
+An admissible route containing the designated vertices visits them in the displayed order. Splitting at them gives a unique route prefix, a path between each consecutive pair and a route suffix. Conversely, concatenating any such prefix, intermediate paths and suffix gives an admissible route through all designated vertices. Strictly advancing grid coordinates exclude repeated arcs and unintended revisits. Multiplying and summing the factors gives the formula.
+
+Forward and backward sums on the full grid give $\mathcal Z$ and the two exterior factors. A path between $v_a$ and $v_{a+1}$ is confined to their coordinate rectangle. Compute $D_a$ by forward summation restricted to that rectangle, starting with mass one at $v_a$ and zero at its other states. If its coordinate increments are $(\Delta i_a,\Delta j_a)$, its work is bounded by a constant times $(1+\Delta i_a)(1+\Delta j_a)$. Since the increments telescope, $\sum_a\Delta i_a\leq M$ and $\sum_a\Delta j_a\leq N$. Consequently the sum of the rectangle costs is at most $r+M+N+MN$. Store prefix products of positive $D_a$ factors and prefix counts of zero factors. Any required product is zero if the corresponding zero count is positive, and otherwise it is the quotient of two stored positive prefix products. Single matches use an empty product.
+\end{proof}
+
+\section{A mask with a simultaneous guarantee}
+
+Let $\ell\geq1$ be the minimum block length in anchors, $B\geq1$ the block budget, and $0\leq\varepsilon<1$ the desired posterior error bound. Set $\tau=1-\varepsilon/B$. An allowed mask is a union of at most $B$ disjoint intervals, at least one candidate anchor apart. Each interval $[a,b]$ has $b-a+1\geq\ell$ and $p(a,b)\geq\tau$. Retaining anchor $a$ has nonnegative reward $g_a$, with cumulative reward $G_b=\sum_{a\leq b}g_a$ and $G_0=0$.
+
+\begin{theorem}[Optimal mask under block constraints]\label{mask}
+After the interval preprocessing, a maximum-reward allowed mask can be found in $O(Br)$ arithmetic operations, with traceback. Conditional on the chosen merge model and data, the probability that some retained match is absent from the route is at most $\varepsilon$.
+\end{theorem}
+\begin{proof}
+Dropping an anchor from an event's requirements can only increase its probability. For each right endpoint $b$, the admissible starts under the probability threshold therefore form a suffix $[\lambda_b,b]$, with $\lambda_b=b+1$ if the suffix is empty. The first start $\lambda_b$ is nondecreasing in $b$: feasibility at a larger endpoint implies feasibility at every smaller endpoint that is still at or beyond the start. A single scan with a nondecreasing start pointer and constant-time interval queries computes all $\lambda_b$ in $O(r)$ operations.
+
+Let $J_t(b)$ be the greatest reward in the first $b$ anchors with at most $t$ blocks, and put $J_0(b)=J_t(0)=0$. For $t,b\geq1$,
+\[
+ J_t(b)=\max\left(J_t(b-1),\quad
+ G_b + \max_{\lambda_b\leq a\leq b-\ell+1}
+      \bigl(J_{t-1}(\max(0,a-2))-G_{a-1}\bigr)\right).
+\]
+When the inner range is empty only the first candidate is used. In the second candidate the last block ends at $b$, starts at $a$, and leaves anchor $a-1$ unretained if $a>1$. This is exactly the required separation. The recurrence evaluates the two possibilities for the optimal mask and retains a back pointer for each choice.
+
+For fixed $t$, the candidate scores in parentheses are available from the previous row and the prefix rewards. The admissible range moves to the right with both endpoints nondecreasing. A deque stores the candidate indices in increasing order and their scores in decreasing order. Expire indices as the lower endpoint advances, and remove dominated trailing scores when adding a new index at the upper endpoint. An index removed for domination can never improve a later maximum because its larger successor remains admissible at least as long. Each index enters and leaves at most once per row. Hence the recurrence and the back pointers require $O(Br)$ work and storage.
+
+For any allowed mask, the complement of simultaneous correctness is a union of failure events, one per retained block. Each has conditional probability at most $\varepsilon/B$. The union bound applies after observing the data, so it also applies to the mask selected from them. The empty mask satisfies the guarantee.
+\end{proof}
+
+The interval formula also evaluates the exact simultaneous success probability of a chosen mask if the selected anchors alone are used to build its bridge table. This uses the same rectangle bound. The optimizer above uses the simpler fixed per-block constraint.
+
+\section{Why local affinity and posterior support differ}
+
+Take a template with one match node and a target containing $r$ identical columns. Allow exactly one match and let every other target column be consumed as an insertion. All $r$ placements can have equal route weights under an equal-weight route model, with the same positive match log odds against the background. Any window clips to the one template node, so the smoothed affinity is the same fixed positive number for every $r$. A threshold below that number retains the winning match. Its posterior probability of the specific displayed placement is $1/r$. This example concerns the confidence of the correspondence and does not assess the detectability of the repeated pattern itself.
+
+\section{Scope and related methods}
+
+SATCHMO-JS \cite[pp.~W30--W32]{js} retains subtree masking and uses MAFFT within close subtrees to reduce expensive profile alignments. Its comparison against structural references evaluates the whole pipeline. ProbCons \cite[Methods]{probcons} uses pairwise match posteriors to score progressive alignments. ZORRO \cite[Methods]{zorro} aggregates pairwise match posteriors to weight columns in a supplied multiple alignment. Herman et al.\ \cite[eqs.~(5)--(6)]{herman} use alignment graphs and pair marginals to represent sampled distributions on multiple alignments. The interval formula above computes exact joint support for successive anchors of one fixed merge, including when route paths between them differ. The block constraints then specify a decision rule for building the next profile. End-to-end structural calibration and accuracy comparisons under tree and profile uncertainty remain to be evaluated.
+
+\section*{Credit}
+Robert C. Edgar and Kimmen Sjölander posed the mask question and designed SATCHMO's alignability rule. The-Anh Vu-Le directed the research. OpenAI Codex developed the block algorithm, draft proof, checks, Lean statements and Palomar files.
+
+\begin{thebibliography}{9}
+\bibitem{satchmo} R.~C.\ Edgar and K.~Sjölander. SATCHMO: sequence alignment and tree construction using hidden Markov models. \emph{Bioinformatics} 19(11), 1404--1411, 2003. \href{https://doi.org/10.1093/bioinformatics/btg158}{DOI}.
+\bibitem{js} R.~Hagopian et al. SATCHMO-JS: a webserver for simultaneous protein multiple sequence alignment and phylogenetic tree construction. \emph{Nucleic Acids Research} 38, W29--W34, 2010. \href{https://doi.org/10.1093/nar/gkq298}{DOI}.
+\bibitem{probcons} C.~B.\ Do, M.~S.~P.\ Mahabhashyam, M.\ Brudno, and S.\ Batzoglou. ProbCons: probabilistic consistency-based multiple sequence alignment. \emph{Genome Research} 15, 330--340, 2005. \href{https://doi.org/10.1101/gr.2821705}{DOI}.
+\bibitem{zorro} M.~Wu, S.\ Chatterji, and J.~A.\ Eisen. Accounting for alignment uncertainty in phylogenomics. \emph{PLOS ONE} 7, e30288, 2012. \href{https://doi.org/10.1371/journal.pone.0030288}{DOI}.
+\bibitem{herman} J.~L.\ Herman et al. Efficient representation of uncertainty in multiple sequence alignments using directed acyclic graphs. \emph{BMC Bioinformatics} 16, 108, 2015. \href{https://doi.org/10.1186/s12859-015-0516-1}{DOI}.
+\end{thebibliography}
+\end{document}
