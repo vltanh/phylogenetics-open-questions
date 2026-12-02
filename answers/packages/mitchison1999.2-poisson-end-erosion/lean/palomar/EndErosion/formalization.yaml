@@ -1,0 +1,118 @@
+version: v0.4
+project:
+  name: An end-erosion block process for Mitchison's tree-HMM
+  description: Draft statements for a normalized, labelled block erosion process and
+    exact likelihoods for aligned blocks and unaligned leaf words.
+  authors:
+  - Formal Phylogenetics project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+sources:
+- title: An end-erosion block process for Mitchison's tree-HMM
+  type: original-proof
+  location: docs/paper.pdf, Theorems 1–4
+  relationship: other
+- title: A probabilistic treatment of phylogeny and sequence alignment
+  authors:
+  - Graeme J. Mitchison
+  id: doi:10.1007/PL00006524
+  type: article
+  location: Conclusions, pp. 21–22 and Fig. 9
+  relationship: background
+  author_endorsement: not-contacted
+- title: Evolutionary inference via the Poisson Indel Process
+  authors:
+  - Alexandre Bouchard-Côté
+  - Michael I. Jordan
+  id: doi:10.1073/pnas.1220450110
+  type: article
+  location: §§2.2 and 3
+  relationship: adapts
+  note: Uses independent Poisson births and visibility thinning on single-site histories.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.PE
+  - q-bio.QM
+related_formalizations: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI Codex
+    framework: OpenAI Codex
+    tool_setup: Primary-source reading, mathematical derivation, rational enumeration
+      checks, TeX build and draft Lean statements.
+status:
+  scope: Thirteen uncompiled statements for labels, subdivision kernels, intensity
+    and likelihood. All thirteen proofs are unfinished.
+  sorry_count: 13
+  sorry_in_definitions: 0
+  axioms: []
+fidelity:
+  divergences: The declarations in Theorem 1 state the almost-sure anchor property
+    and local transition and age-integration identities. The paper gives the whole-tree
+    Poisson coupling and analyzes runtime. The finite raw-word mass uses the thinned
+    interleaving sum and the exact bounded-mark support.
+review:
+  status: self-assessed
+  notes: An independent agent checked the paper's interval/site factorization, thinning
+    and prefix arguments. Lean and Comparator compilation were deferred.
+alignment:
+  namespace: EndErosionChallenge
+  statements:
+  - source: Theorem 1, independent anchors are almost surely distinct
+    lean: EndErosionChallenge.anchors_injective_ae
+    module: EndErosion.Solution
+    status: draft
+  - source: Theorem 1, finite generators induce stochastic semigroups
+    lean: EndErosionChallenge.transition_semigroup
+    module: EndErosion.Solution
+    status: draft
+  - source: Theorem 1, erosion preserves subset inclusion
+    lean: EndErosionChallenge.erosion_no_return
+    module: EndErosion.Solution
+    status: draft
+  - source: Theorem 1, the joint kernel of retained symbols and intervals composes
+    lean: EndErosionChallenge.block_kernel_subdivision
+    module: EndErosion.Solution
+    status: draft
+  - source: Equation (2), the birth prior of surviving symbols is stationary
+    lean: EndErosionChallenge.birth_symbols_stationary
+    module: EndErosion.Solution
+    status: draft
+  - source: Theorem 1, integrated age rows compose under edge subdivision
+    lean: EndErosionChallenge.occupation_subdivision
+    module: EndErosion.Solution
+    status: draft
+  - source: Theorem 2, independent interval and site pruning
+    lean: EndErosionChallenge.interval_and_site_pruning
+    module: EndErosion.Solution
+    status: draft
+  - source: Theorem 2, a birth emits only in its descendant subtree
+    lean: EndErosionChallenge.mark_impossible_outside_subtree
+    module: EndErosion.Solution
+    status: draft
+  - source: Theorem 2, at most L^r possible leaf intervals
+    lean: EndErosionChallenge.interval_assignment_bound
+    module: EndErosion.Solution
+    status: draft
+  - source: Equation (2), integration over the age of an edge birth
+    lean: EndErosionChallenge.integrated_origin_mass
+    module: EndErosion.Solution
+    status: draft
+  - source: Equation (3), visible intensity sums the nonempty marks
+    lean: EndErosionChallenge.visible_intensity_eq_sum
+    module: EndErosion.Solution
+    status: draft
+  - source: Theorem 3, the ordered likelihood after thinning hidden marks
+    lean: EndErosionChallenge.ordered_visible_likelihood
+    module: EndErosion.Solution
+    status: draft
+  - source: Theorem 4, the count-weighted prefix likelihood
+    lean: EndErosionChallenge.prefix_likelihood
+    module: EndErosion.Solution
+    status: draft
