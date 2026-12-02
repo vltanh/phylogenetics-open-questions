@@ -6784,23 +6784,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 8 (Conclusions and open problem), p. 339",
-   "answer": "Yes: $G_M$ can be built in $O(nm^{\\omega-1})$ time with fast Boolean matrix multiplication, and building it is equivalent to Boolean matrix multiplication, so a much faster construction would need a faster matrix multiplication.",
+   "answer": "Boolean matrix multiplication speeds up the genotype graph bottleneck. The precise cost depends on the matrix dimensions. Explicitly constructing the graph on arbitrary inputs is also at least as hard as Boolean matrix multiplication under the stated reduction.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "The general construction uses a constant number of $m$-by-$n$ times $n$-by-$m$ Boolean products. The $O(nm^{\\omega-1})$ expression also covers the relevant distinct-column instances with $n<m\\le4n-2$. Explicit graph output retains its quadratic worst-case size in the number of columns.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Note on Efficient Computation of Haplotypes via Perfect Phylogeny",
        "url": "https://doi.org/10.1089/cmb.2004.11.858",
        "authors": "Bafna et al.",
        "year": "2004",
-       "shows": "Corollary 4 builds the genotype graph $G_M$ in $O(nm^{\\omega-1})$ time ($\\omega < 2.52$ the Boolean matrix multiplication exponent), which is $o(nm^2)$, and Lemma 5 shows that building $G_M$ is as hard as Boolean matrix multiplication."
+       "shows": "Bafna and coauthors express genotype-column co-occurrences as rectangular Boolean products. For $n$ rows and $m$ columns with $m\\le n$, this gives $O(nm^{\\omega-1})$ construction time when square Boolean multiplication takes $O(m^\\omega)$ time. The reverse reduction recovers a Boolean product from the cross-block adjacencies of a genotype graph."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The general construction uses a constant number of $m$-by-$n$ times $n$-by-$m$ Boolean products. The $O(nm^{\\omega-1})$ expression also covers the relevant distinct-column instances with $n<m\\le4n-2$. Explicit graph output retains its quadratic worst-case size in the number of columns.",
+        "evidence": ["https://doi.org/10.1089/10665270360688048", "https://doi.org/10.1089/cmb.2004.11.858", "https://pubmed.ncbi.nlm.nih.gov/15700406/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -6811,37 +6824,94 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 8 (Conclusions and open problem), p. 339",
-   "answer": "The PPH problem itself is solvable in $O(nm)$ time by other algorithms (Ding, Filkov and Gusfield; Vijaya Satya and Mukherjee). For the Bafna et al. algorithm itself, $O(nm)$ is not known and would require Boolean matrix multiplication faster than is known.",
+   "answer": "Shadow trees and FlexTrees give published linear-time algorithms for the haplotyping problem. A linear-time implementation of the original explicit-genotype-graph approach remains open and would imply quadratic-time Boolean matrix multiplication on square inputs.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "On square unrestricted inputs an explicit linear-input-time genotype graph construction would give a quadratic-time Boolean matrix multiplication algorithm. The reduction concerns this explicit graph step. It leaves open a linear-time implementation of the original approach that avoids materializing that graph.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Note on Efficient Computation of Haplotypes via Perfect Phylogeny",
+       "url": "https://doi.org/10.1089/cmb.2004.11.858",
+       "authors": "Bafna et al.",
+       "year": "2004",
+       "shows": "Bafna and coauthors express genotype-column co-occurrences as rectangular Boolean products. For $n$ rows and $m$ columns with $m\\le n$, this gives $O(nm^{\\omega-1})$ construction time when square Boolean multiplication takes $O(m^\\omega)$ time. The reverse reduction recovers a Boolean product from the cross-block adjacencies of a genotype graph."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. On square unrestricted inputs an explicit linear-input-time genotype graph construction would give a quadratic-time Boolean matrix multiplication algorithm. The reduction concerns this explicit graph step. It leaves open a linear-time implementation of the original approach that avoids materializing that graph.",
+        "evidence": ["https://doi.org/10.1089/10665270360688048", "https://doi.org/10.1089/cmb.2004.11.858", "https://pubmed.ncbi.nlm.nih.gov/15700406/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The algorithm preprocesses the columns and rows and uses the $O(m)$-space FlexTree representation. Its running time is $O(nm)$ for the haplotyping problem. It bypasses construction of $G_M$.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An Optimal Algorithm for Perfect Phylogeny Haplotyping",
+       "url": "https://doi.org/10.1089/cmb.2006.13.897",
+       "authors": "VijayaSatya, Mukherjee",
+       "year": "2006",
+       "shows": "Vijaya Satya and Mukherjee order the rows and columns to build a FlexTree that encodes feasible phase relationships. Their algorithm solves perfect phylogeny haplotyping in $O(nm)$ time and represents the solutions compactly."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The algorithm preprocesses the columns and rows and uses the $O(m)$-space FlexTree representation. Its running time is $O(nm)$ for the haplotyping problem. It bypasses construction of $G_M$.",
+        "evidence": ["https://doi.org/10.1089/10665270360688048", "https://doi.org/10.1089/cmb.2006.13.897", "https://pubmed.ncbi.nlm.nih.gov/16761918/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The deterministic shadow-tree algorithm takes $O(nm)$ time to process the full genotype matrix. It solves perfect phylogeny haplotyping with a different representation from the explicit genotype graph.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "A Linear-Time Algorithm for the Perfect Phylogeny Haplotyping (PPH) Problem",
        "url": "https://doi.org/10.1089/cmb.2006.13.522",
        "authors": "Ding, Filkov, Gusfield",
        "year": "2006",
-       "shows": "Gives a deterministic $O(nm)$ algorithm for the PPH problem, based on a shadow tree rather than on the graph $G_M$."
-      },
-      {
-       "title": "An Optimal Algorithm for Perfect Phylogeny Haplotyping",
-       "url": "https://doi.org/10.1089/cmb.2006.13.897",
-       "authors": "VijayaSatya, Mukherjee",
-       "year": "2006",
-       "shows": "Gives an $O(nm)$ PPH algorithm (OPPH, FlexTree) that uses a column-sum ordering which the Bafna et al. algorithm ignores, and describes it as answering the conjecture that PPH is $O(nm)$."
-      },
-      {
-       "title": "A Note on Efficient Computation of Haplotypes via Perfect Phylogeny",
-       "url": "https://doi.org/10.1089/cmb.2004.11.858",
-       "authors": "Bafna et al.",
-       "year": "2004",
-       "shows": "Shows that the first step of the Bafna et al. 2003 algorithm (building $G_M$) is equivalent to Boolean matrix multiplication, so speeding that algorithm up to $O(nm + m^2)$, and hence $O(nm)$, would need near-quadratic matrix multiplication."
+       "shows": "Ding, Filkov and Gusfield give a deterministic $O(nm)$ algorithm for perfect phylogeny haplotyping. A shadow tree compactly represents the allowable trees while genotypes are processed one row at a time."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The deterministic shadow-tree algorithm takes $O(nm)$ time to process the full genotype matrix. It solves perfect phylogeny haplotyping with a different representation from the explicit genotype graph.",
+        "evidence": ["https://doi.org/10.1089/10665270360688048", "https://doi.org/10.1089/cmb.2006.13.522"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
