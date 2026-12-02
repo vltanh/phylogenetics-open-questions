@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\JC}{J}
+\title{Stepwise JC Tree Search\\with Guarded Structural EM}
+\author{Formal Phylogenetics project\\Research directed by The-Anh Vu-Le\\with OpenAI Codex assistance}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We alternate leaf insertion with Structural EM proposals for a four-state
+Jukes--Cantor model. At each insertion, cached conditional likelihoods give
+an exact conditional likelihood ratio on any specified finite grid of
+backbone-preserving attachment parameters. An arithmetic--geometric mean
+bound can discard complete attachment grids without changing the selected
+insertion. Structural refinements on either side of the insertion use an
+observed-likelihood acceptance check. We compare the likelihood across
+prefixes against a specified independent-leaf baseline on the augmented
+data. The reference implementation uses exact rational arithmetic for the
+insertion and acceptance decisions.
+\end{abstract}
+
+\section{Question and scope}
+Friedman et al.~\cite[\S8, p.~351]{friedman} proposed building a DNA tree by
+stepwise addition with Structural EM rearrangements around each addition.
+Their published SEMPHY search and the released 1.0a5 and 2.0b3 paths start
+from a supplied tree or build a starting tree on the full alignment by
+neighbor joining~\cite{archive}. For 2.0b3 see
+\texttt{mainSemphy.cpp}, \texttt{computeSemphyTree} and \texttt{computeTree}.
+FastDNAml already uses sequential insertion and local rearrangement for
+likelihood search~\cite[pp.~42--43]{olsen}. HSEMPHY changes the objective
+by homotopy while optimizing a tree on the supplied leaf
+set~\cite[HSEMPHY algorithm]{hsem}. MST-backbone calls SEM-GM on
+overlapping groups selected using a full Hamming-distance spanning tree
+and accumulates parts of their inferred trees~\cite[Algorithm 1]{mst}.
+We give a step-by-step construction with an acceptance certificate.
+Comparative speed and reconstruction accuracy on DNA data require a
+separate evaluation.
+
+\section{Conditional likelihood of a placement}
+Consider a finite unrooted binary tree with $n\ge3$ leaves and $m\ge1$
+independent aligned sites. The four letters are observed at every leaf.
+Write the symmetric JC transition matrix in transmission coordinates as
+\[
+ \JC_r(a,b)=(1-r)/4+r\,\mathbf 1_{a=b},\qquad 0\le r<1.
+\]
+The root distribution is uniform and the root may be chosen at any
+vertex. The parameter $r=0$ is the stationary transition kernel, included
+as a boundary point for the likelihood comparisons. In standard JC
+branch-length coordinates it is the infinite-length limit. The kernel
+$\JC_1$ is the identity and is used only for the algebra below.
+
+For each edge with transmission $r$, select a nonempty finite list of
+split choices $(u,v)$ with $0\le u,v<1$ and $uv=r$. One option for rational
+$r$ is $u=(1+r)/2$ and $v=r/u$. Give the pendant edge of the new leaf a
+transmission $q$ in a finite prescribed grid $G\subset[0,R]$ with
+$0\in G$ and $R<1$. The old edge split preserves the full likelihood of
+the old alignment after marginalizing out the new leaf. For a given split,
+let $z_s(a)$ be the joint probability of old site data at site $s$ and
+attachment state $a$. Write $L_s=\sum_a z_s(a)>0$ and let $y_s$ be the new
+letter. The independent-leaf likelihood on the augmented data is
+$B=4^{-m}\prod_s L_s$.
+
+\begin{theorem}[Conditional gain and safe screening]\label{thm:screen}
+Let $d_s=4z_s(y_s)/L_s-1$ and $\bar d=m^{-1}\sum_s d_s$. The augmented
+likelihood of a candidate with pendant transmission $q$ is
+\[
+ L_{\mathrm{aug}}(q)=B F(q),\qquad
+ F(q)=\prod_{s=1}^m(1+q d_s).
+\]
+In particular $F(0)=1$. For all $q\in[0,R]$,
+\[
+ F(q)\le \bigl(1+\max\{0,R\bar d\}\bigr)^m.
+\]
+If ties retain the incumbent, a split whose bound is at most the
+incumbent gain can be skipped for all its pendant grid values.
+For a grid consisting of finite pendant lengths with smallest
+transmission $g>0$, the best gain on that grid is at least $(1-g)^m$.
+\end{theorem}
+\begin{proof}
+Write $U$ for the matrix all of whose entries are $1/4$. Then
+$\JC_r=U+r(I-U)$, and $U^2=U$, $U(I-U)=(I-U)U=0$ and
+$(I-U)^2=I-U$. Hence $\JC_u\JC_v=\JC_{uv}$, proving that the split
+preserves the old likelihood. Summing the augmented site probability
+over the attachment state gives
+$\sum_a z_s(a)\JC_q(a,y_s)=L_s(1+q d_s)/4$. Site independence proves the
+product formula. Each $d_s\in[-1,3]$ and $q<1$, so the factors are
+positive. Their arithmetic mean is $1+q\bar d$. The
+arithmetic--geometric mean inequality bounds their product by
+$(1+q\bar d)^m$, which in turn is at most the stated bound. A candidate
+discarded by that bound can neither improve the incumbent nor take
+precedence in a tie. Finally $1+g d_s\ge1-g$ for every $s$.
+\end{proof}
+
+The usual two-sided conditional-likelihood vectors of the old tree
+supply $z_s(a)$ at a split. For each endpoint, contract its four-component
+message with the transition matrix for its segment. Multiply the
+two results and the root weight $1/4$. This reuses the same messages for
+every split on an edge, as in cached likelihood placement
+\cite[Algorithmic developments]{pplacer}. The arithmetic bound above
+gives a certificate at a prescribed split. It uses the same $L_s$ for
+every edge because every split preserves the old likelihood. A complete
+screened scan starts with the first split at $q=0$ and a gain of one,
+examines the edge/split/grid order and records only strict
+improvements. This orders the stationary baseline first and gives the
+same result as a full scan in that order.
+
+For the four-state model, a two-pass traversal computes the directed
+messages in $O(nm)$ arithmetic operations. A binary tree has bounded
+degree, which bounds the number of neighboring messages combined at
+each vertex. With at most $h$ splits per edge and $g_0$ grid values,
+the scan uses $O(nmhg_0)$ further arithmetic operations in the worst
+case, and $O(m)$ arithmetic operations per screened split after caching
+the directed messages. These are arithmetic counts. Bit costs depend on
+the sizes of the rational numbers.
+
+\section{Structural rearrangements around insertion}
+Within a fixed prefix use the same labels for all old leaves and hidden
+vertices. On a current tree, compute the joint endpoint posterior
+for a pair at each site, and let $A_{uv}$ be the sum of the posterior
+probabilities that its states match. On a candidate tree, the
+expected complete log likelihood has an edge contribution, after
+adding a constant independent of topology and transmissions,
+\[
+ Q_{uv}(r)=A_{uv}\log(1+3r)+(m-A_{uv})\log(1-r).
+\]
+Indeed, the complete state probability is $4^{-1}$ times the product
+of transition probabilities, and each $4\JC_r(a,b)$ has one of these
+two logarithms. This is a specialization of
+Friedman et al.~\cite[Proposition 4.1 and Theorem 4.2]{friedman}.
+
+\begin{proposition}[Optimal surrogate edge transmission]\label{prop:edge}
+For $0\le A\le m$ and a chosen cap $0\le c<1$, the edge objective
+$Q(r)=A\log(1+3r)+(m-A)\log(1-r)$ has a maximum on $[0,c]$ at
+\[
+ r^*=\min\!\left(c,\max\!\left(0,\frac{4A-m}{3m}\right)\right).
+\]
+\end{proposition}
+\begin{proof}
+The derivative has the sign of $4A-m-3mr$, because
+$(1+3r)(1-r)>0$. On $[0,c]$ it changes sign at most once, from
+positive to negative. Clipping the zero to the interval gives the
+maximum, including the cases where the derivative keeps one sign.
+\end{proof}
+
+In our reference search the candidate topologies are the current
+topology and its nearest-neighbor interchanges. Fit candidate lengths
+using Proposition~\ref{prop:edge} and select a proposal using the sum of
+edge surrogates. Other candidate pools can be used, including a
+SEMPHY-style spanning-tree proposal. Numerical surrogate comparison,
+approximate counts or topology canonicalization can affect the proposal.
+The observed acceptance test below is the same for all of them. It
+checks exact likelihoods in the finite-precision rational example and
+would require certified comparisons to carry the guarantee to an
+implementation using floating-point pruning. The prototype enumerates
+hidden assignments when forming the expected counts, for independent
+checking on small trees. Exact posterior computation by tree messages,
+as in \cite[\S4.3]{friedman}, can be substituted.
+
+\begin{theorem}[Guarded stepwise search]\label{thm:step}
+Let $T$ score $L(T;D)$ on a prefix data set $D$ with strictly positive
+likelihood. Take a Structural EM proposal on $D$ and retain it only if
+it strictly improves that likelihood, yielding $T_-$.
+Insert the next leaf by the screened scan of Theorem~\ref{thm:screen}.
+On the expanded data $D^+$, apply the same acceptance rule to another
+Structural EM proposal, yielding $T_+$. If $T_0^+$ is the insertion
+before that second refinement, then
+\begin{gather*}
+ L(T_-;D)\ge L(T;D),\\
+ L(T_+;D^+)\ge L(T_0^+;D^+)\ge 4^{-m} L(T_-;D)
+            \ge 4^{-m}L(T;D).
+\end{gather*}
+\end{theorem}
+\begin{proof}
+Each guard chooses the incumbent or a strict improver on the same
+data. The grid contains a stationary pendant insertion, whose
+augmented-data likelihood equals $4^{-m}L(T_-;D)$. The scan attains
+at least that value by Theorem~\ref{thm:screen}. Chain the comparisons.
+\end{proof}
+
+Apply the theorem repeatedly in a given taxon order from a three-leaf
+seed. Any finite number of proposals may be used at either guard,
+applying the acceptance rule for each. The baseline factor accounts for
+adding an observed sequence to the objective. Each guard compares likelihoods on a fixed data set. The retained
+topology can depend on taxon order and the edge split grids. Global ML
+optimality remains outside the scope of these guarantees. The paper supplies a constructive version of the proposed
+alternation. The historical comparison against all-taxon SEMPHY and
+FastDNAml remains open here.
+
+\begin{thebibliography}{9}
+\bibitem{friedman} N.~Friedman, M.~Ninio, I.~Pe'er and T.~Pupko.
+A Structural EM algorithm for phylogenetic inference.
+\emph{J. Comput. Biol.} 9:331--353, 2002.
+\href{https://doi.org/10.1089/10665270252935494}{DOI}.
+\bibitem{archive} N.~Friedman, M.~Ninio, T.~Pupko, E.~Privman and I.~Pe'er.
+SEMPHY software distribution, version 2.0b3, April 2008.
+\href{https://web.archive.org/web/20211027172429id_/http://compbio.cs.huji.ac.il/semphy/download.html}{Archived release page}.
+\bibitem{olsen} G.~J. Olsen, H.~Matsuda, R.~Hagstrom and R.~Overbeek.
+fastDNAml: a tool for construction of phylogenetic trees of DNA
+sequences using maximum likelihood.
+\emph{Comput. Appl. Biosci.} 10:41--48, 1994.
+\href{https://doi.org/10.1093/bioinformatics/10.1.41}{DOI}.
+\bibitem{hsem} J.~Li and M.~Guo.
+Evolutionary tree reconstruction using structural expectation
+maximization and homotopy. \emph{Genet. Mol. Res.} 6:522--533, 2007.
+\href{https://pubmed.ncbi.nlm.nih.gov/17985305/}{PubMed}.
+\bibitem{mst} P.~Kalaghatgi. Phylogeny inference under the general
+Markov model using MST-backbone. \emph{bioRxiv}, 2020.
+\href{https://doi.org/10.1101/2020.06.30.180315}{DOI}.
+\bibitem{pplacer} F.~A. Matsen, R.~B. Kodner and E.~V. Armbrust.
+pplacer: linear time maximum-likelihood and Bayesian phylogenetic
+placement of sequences onto a fixed reference tree.
+\emph{BMC Bioinformatics} 11:538, 2010.
+\href{https://doi.org/10.1186/1471-2105-11-538}{DOI}.
+\end{thebibliography}
+\end{document}
