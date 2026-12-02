@@ -1,0 +1,109 @@
+version: v0.4
+project:
+  name: Exact tolerance selection in least-squares-parsimony tree growth
+  description: Computable tolerance selection in weighted least-squares tree growth
+    and a sparse exact-placement characterization.
+  authors:
+  - The Phylogenetics Open Questions contributors
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 90C20
+sources:
+- title: Exact tolerance selection in least-squares-parsimony tree growth
+  authors:
+  - The Phylogenetics Open Questions contributors
+  type: original-proof
+  location: ../../../docs/paper.tex
+  relationship: other
+  note: Draft manuscript.
+- title: An algorithm for the fitting of a tree metric according to a weighted least-squares
+    criterion
+  authors:
+  - Vladimir Makarenkov
+  - Bruno Leclerc
+  id: doi:10.1007/s003579900040
+  type: article
+  location: Journal of Classification 16 (1999), Sections 2, 3 and 6.
+  relationship: background
+  note: Source WLS placement and proposed first-stage length selection.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Nine proved targets for weighted edge fitting, tolerance selection, continuous
+    profiling and sparse exact placements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary-page review, TeX, exact Python checks, pinned Lean, axiom audit and Comparator.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Implement and certify the source first-stage rule.
+  spend_usd: not tracked
+fidelity:
+  divergences: The sparse placement statements take the finite geometric tree projection,
+    separation and radial laws as inputs. The proofs of those laws, traversal operation
+    counts and budget interval solving are given in the paper. Lean proves the edge
+    optimum and tolerance rule and verifies the exact conditional minimizations.
+    For edge attainment Lean minimizes the continuous height profile on the compact
+    position interval. The manuscript uses coercivity in height on the same interval.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  notes: Independently reviewed the source, model and proof. The pinned build, standard-axiom
+    audit and all nine targets passed Comparator with Lean, NanoDa and verified con-ron.
+alignment:
+  namespace: PendantToleranceChallenge
+  statements:
+  - source: Section 2, the two-pass moment shift
+    lean: PendantToleranceChallenge.shift_moments
+    module: PendantTolerance.Solution
+    status: proved
+  - source: Equation (1), quadratic expansion of weighted residuals
+    lean: PendantToleranceChallenge.loss_polynomial
+    module: PendantTolerance.Solution
+    status: proved
+  - source: Theorem 1, lexicographic edge-optimality certificate
+    lean: PendantToleranceChallenge.edge_certificate
+    module: PendantTolerance.Solution
+    status: proved
+  - source: Theorem 2, the shortest eligible pendant with stable ties
+    lean: PendantToleranceChallenge.tolerance_path_correct
+    module: PendantTolerance.Solution
+    status: proved
+  - source: Theorem 2, breakpoints only at candidate residual gaps
+    lean: PendantToleranceChallenge.tolerance_changes_only_at_gaps
+    module: PendantTolerance.Solution
+    status: proved
+  - source: Section 3, the clipped least-squares location at fixed height
+    lean: PendantToleranceChallenge.budget_profile_at_height
+    module: PendantTolerance.Solution
+    status: proved
+  - source: Section 3, convexity of the profiled residual
+    lean: PendantToleranceChallenge.budget_profile_convex
+    module: PendantTolerance.Solution
+    status: proved
+  - source: Theorem 3, complete zero-residual fiber under the geometric projection
+      laws
+    lean: PendantToleranceChallenge.zero_residual_fiber
+    module: PendantTolerance.Solution
+    status: proved
+  - source: Theorem 3, shortest zero-residual pendant from the radius
+    lean: PendantToleranceChallenge.shortest_pendant
+    module: PendantTolerance.Solution
+    status: proved
