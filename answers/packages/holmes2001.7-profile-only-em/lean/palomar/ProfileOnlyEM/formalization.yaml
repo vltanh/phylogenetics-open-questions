@@ -1,0 +1,98 @@
+version: v0.4
+project:
+  name: Learning only equilibrium profiles in unaligned TKF91 models
+  description: Frequency-only raw-word EM with counted visible equilibrium draws and
+    a finite hidden-class recovery guarantee.
+  authors:
+  - Formal Phylogenetics project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+sources:
+- title: Learning only equilibrium profiles in unaligned TKF91 models
+  type: original-proof
+  location: docs/paper.pdf, Theorems 1–3 and Eq. (4)
+  relationship: other
+- title: 'Evolutionary HMMs: a Bayesian approach to multiple alignment'
+  authors:
+  - Ian Holmes
+  - William J. Bruno
+  id: doi:10.1093/bioinformatics/17.9.803
+  type: article
+  location: Discussion, p. 818
+  relationship: background
+  author_endorsement: not-contacted
+- title: Modeling Residue Usage in Aligned Protein Sequences via Maximum Likelihood
+  authors:
+  - William J. Bruno
+  id: doi:10.1093/oxfordjournals.molbev.a025583
+  type: article
+  location: pp. 1369–1371
+  relationship: background
+  author_endorsement: not-contacted
+- title: Recursions for statistical multiple alignment
+  authors:
+  - Jotun Hein
+  - Jens Ledet Jensen
+  - Christian N. S. Pedersen
+  id: doi:10.1073/pnas.2036252100
+  type: article
+  location: Eqs. (15)–(22)
+  relationship: background
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.PE
+  - q-bio.QM
+related_formalizations: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI Codex
+    framework: OpenAI Codex
+    tool_setup: Primary-source audit, independent proof review, exact arithmetic checks,
+      TeX and draft Lean.
+status:
+  scope: Six matching uncompiled targets. All six proofs are unfinished.
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+fidelity:
+  divergences: The likelihood is represented by a countable letter-independent indel
+    and class skeleton with its concrete F81 residue trees. The named biological HMM
+    constructions and running time are justified in the paper. The finite-sample theorem
+    covers any specified closest-simplex projection.
+review:
+  status: self-assessed
+  notes: An independent agent reviewed the invisible-draw treatment, recursion and
+    identifiability. Lean and Comparator compilation were deferred.
+alignment:
+  namespace: ProfileOnlyEMChallenge
+  statements:
+  - source: Equation (4), reduced U/V polynomial pruning
+    lean: ProfileOnlyEMChallenge.sitePruning
+    module: ProfileOnlyEM.Solution
+    status: draft
+  - source: Theorem 1, positive finite polynomial for the raw words
+    lean: ProfileOnlyEMChallenge.visiblePolynomial
+    module: ProfileOnlyEM.Solution
+    status: draft
+  - source: Theorem 1, derivative of the extension gives posterior counts
+    lean: ProfileOnlyEMChallenge.visibleCountDerivative
+    module: ProfileOnlyEM.Solution
+    status: draft
+  - source: Theorem 2, positive unique surrogate maximizer and strict monotonicity
+    lean: ProfileOnlyEMChallenge.penalizedUpdate
+    module: ProfileOnlyEM.Solution
+    status: draft
+  - source: Theorem 3, exact joint summary and identification from raw words
+    lean: ProfileOnlyEMChallenge.oneSiteIdentification
+    module: ProfileOnlyEM.Solution
+    status: draft
+  - source: Theorem 3, unbiased linear estimate and simultaneous finite-sample bound
+    lean: ProfileOnlyEMChallenge.finiteSampleProfiles
+    module: ProfileOnlyEM.Solution
+    status: draft
