@@ -1,0 +1,84 @@
+version: "v0.4"
+
+project:
+  name: "Exact RNA folding and alignment with relaxed loop correspondence"
+  description: >-
+    Exact dynamic programming with Sankoff's marked base-pair correspondence,
+    thermodynamic loop energy and column alignment cost, and without a
+    correspondence restriction inside intervening loop regions.
+  authors: ["Formal Phylogenetics Project"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.PE"]
+  msc2020: ["68W40", "92D20"]
+
+sources:
+  - title: "Exact RNA folding and alignment with relaxed loop correspondence"
+    authors: ["Formal Phylogenetics Project"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/5be8a89311b4948955c1741eb78dc981590a3f5b/answers/packages/sankoff1985.2-relaxed-loop-alignments"
+    relationship: other
+    note: "Draft manuscript in the accompanying standalone source package."
+  - title: "Simultaneous solution of the RNA folding, alignment and protosequence problems"
+    authors: ["David Sankoff"]
+    id: "doi:10.1137/0145048"
+    type: article
+    location: "SIAM Journal on Applied Mathematics 45 (1985), 810–825"
+    relationship: background
+    note: "Equations (12) and (16)–(17) and Sections 4–6 define the model and ask for relaxation of the loop constraints."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Draft definitions, all dynamic programming recurrences, optimum and witness statements, arithmetic bounds and a structural example. The four theorem proofs remain unfinished."
+  sorry_count: 4
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Source search, mathematical argument, Python recurrence comparison, manuscript and Lean and Palomar source preparation."
+      prompting_notes: "Find and document outcomes of open catalogue questions. Defer Lean compilation."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+  spend_usd: "not tracked"
+
+fidelity:
+  divergences: >-
+    The arithmetic budget is stated for counts of recurrence alternatives and
+    table entries. The manuscript proves the connection to the table evaluation
+    and backtracking procedure. The signed energies use WithTop Real. Spaces
+    between equal endpoints are represented by empty inclusive intervals.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "The definitions and statements were compared to the manuscript. Lean compilation and Comparator execution were deferred."
+
+alignment:
+  namespace: "SankoffLoopsChallenge"
+  statements:
+    - source: "Theorem 1, optimum over eligible folds and alignments"
+      lean: "SankoffLoopsChallenge.tables_exact"
+      module: "SankoffLoops.Solution"
+      status: stated
+    - source: "Theorem 1, arithmetic and space counts"
+      lean: "SankoffLoopsChallenge.recurrence_exponents"
+      module: "SankoffLoops.Solution"
+      status: stated
+    - source: "Theorem 1, assignments on the supplied phylogeny"
+      lean: "SankoffLoopsChallenge.reconstruct_ancestral_columns"
+      module: "SankoffLoops.Solution"
+      status: stated
+    - source: "Section 4, two 16-position folds"
+      lean: "SankoffLoopsChallenge.identity_crosses_loops"
+      module: "SankoffLoops.Solution"
+      status: stated
