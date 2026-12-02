@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{Consistency of the whole near-optimal alignment set under independent deletions\thanks{Research draft for catalogue question \texttt{durand1996.3}.}}
+\author{The Phylogenetics Open Questions contributors}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fixed ancestral word and independent deletion-only descendants, we characterize when additional rows can make the entire set of fixed-factor near-optimal alignments approach the realized homology. If two supported deletion masks produce the same row, every estimator makes a positive asymptotic number of homology errors per row pair, even with the ancestor and deletion law supplied. If every observed row has a unique supported ancestral embedding, a score based on decoded pair homologies gives eventual exact recovery by every fixed-factor approximation when a full row has positive probability. We also show that an additive scaling of the same objective can have near-optimal alignments with persistent error.
+\end{abstract}
+
+\section{The question and a fixed deletion model}
+Durand and Farach \cite{report}, Section~4, pp.~8--9, and Durand and Farach-Colton \cite{chapter}, Section~3, ask whether the set of alignments scoring within a factor $1-\varepsilon$ of the maximum approaches the biological truth as the number $k$ of sequences increases. They distinguish this question from local smoothness of the score, and call a score strongly consistent when this holds for every fixed $0<\varepsilon<1$. The number of rows increases in our model with the word length fixed. We specify the target as realized positional homology and supply a result for this model.
+
+Let $w=w_1\cdots w_L$ be a fixed word of length $L\ge1$. Independently in each row $i$, a subset $S_i\subseteq[L]$ of retained indices is drawn from a fixed law $\mu$. The observation is $X_i=w|_{S_i}$ in increasing index order. The model has no substitutions or insertions. Its alignment is the restriction of the ancestral order to sites surviving in at least one row. An ordinary displayed alignment uses nonempty columns and writes every row in the order of its observations. The true homology $H_k^*$ relates two labelled residues from different rows precisely when their ancestral indices match. For any proposed alignment $A$, write $H(A)$ for the set of such unordered residue pairs supported by its columns. Define
+\[
+ D_k(A)=|H(A)\mathbin{\triangle}H_k^*|,\qquad
+ d_k(A)=D_k(A)/\binom{k}{2}\quad(k\ge2).
+\]
+This counts both missed and falsely asserted homologous pairs per row pair and is bounded by $2L$. It has the same convergence-to-zero criterion as normalization by $L\binom{k}{2}$ because $L$ is fixed. A positive score $F_k$ determined by the observations has near-optimal class
+\[
+ \mathcal N_k(\varepsilon)
+ =\{A:F_k(A)\ge(1-\varepsilon)\max_B F_k(B)\}.
+\]
+Our consistency criterion is $\sup_{A\in\mathcal N_k(\varepsilon)}d_k(A)\to0$ almost surely. We will also give a condition for eventual equality of the entire displayed alignment. Input-dependent approximations may use randomness independent of the deletion masks.
+
+\section{An obstruction for every estimator}
+\begin{theorem}[Ambiguous embeddings]\label{thm:obstruction}
+Suppose two distinct subsets in the support of $\mu$ give the same word $x$ and let $a=\Prb(X_i=x)>0$. Choose a position $j$ in $x$ whose ancestral index varies among these embeddings. Write $q_t$ for the conditional law of that index and set
+\[
+ \rho=\sum_t q_t^2,\qquad e=\min(\rho,1-\rho)>0.
+\]
+For every sequence-based estimator of $H_k^*$ or of $A$, even when $w$ and $\mu$ are supplied,
+\[
+ \liminf_{k\to\infty}d_k(\widehat A_k)\ \ge\ a^2 e
+ \qquad\text{almost surely}.
+\]
+Here $d_k$ for an estimator of pairs is defined by the same symmetric difference. Consequently every positive score based on the observed rows fails the stated convergence criterion for every fixed $\varepsilon$, even if its optimization is exact.
+\end{theorem}
+\begin{proof}
+Let $I$ be the set of the $m$ rows whose observed word is $x$. Conditional on all observations and the estimator's independent seed, the $m$ relevant ancestral indices at position $j$ are independent with law $q$. For any two of these rows the homology indicator has probability $\rho$ of being one. Its predicted value is then fixed, and its conditional probability of error is at least $e$. If $Z_k$ counts the errors on just these $\binom m2$ pairs, its conditional expectation is at least $e\binom m2$ and $D_k\ge Z_k$. Changing one of the $m$ independent indices changes at most $m-1$ summands. For $m\ge2$, McDiarmid's inequality \cite{mcdiarmid} gives
+\[
+ \Prb\left(Z_k<(e-\eta)\binom m2\ \middle|\ X_1,\ldots,X_k,\text{ seed}\right)
+ \le \exp(-\eta^2m/2)\qquad(\eta>0).
+\]
+The strong law gives $m/k\to a$ almost surely. On $m\ge ak/2$ the displayed upper bound is summable in $k$, so by Borel--Cantelli the event on the left occurs only finitely often along these indices. Applying this for positive rational $\eta$ and using $\binom m2/\binom k2\to a^2$ proves the lower bound. This holds for each estimator without requiring a common event over all estimators. Given a score, fix a rule to choose one exact maximizer by the observations. This maximizer belongs to every near-optimal set, so the same lower bound applies to its worst member.
+\end{proof}
+
+Under sitewise independent deletion with probability $0<\delta<1$, every subset has positive probability. The map $S\mapsto w|_S$ on this support is injective exactly when the ancestral letters are all distinct. In particular, a letter of multiplicity $r\ge2$ gives an ambiguous observed singleton with probability $a=r(1-\delta)\delta^{L-1}$, uniform among its $r$ possible ancestral sites, so $e=1/r$. The theorem then gives a positive bound $r(1-\delta)^2\delta^{2L-2}$. If rows are required to be nonempty, the theorem applies to the same deletion law conditioned on nonempty retention, with $a$ divided by $1-\delta^L$.
+
+\section{A consistent criterion for identifiable embeddings}
+\begin{theorem}[Decoded pair score]\label{thm:positive}
+Suppose the map $S\mapsto w|_S$ is injective on the support of $\mu$, and the ancestor and this support are available. The homology indicator $h(u,v)$ for any two observed residues from different rows is then determined by the observations. For an alignment $A$, define
+\[
+ T_k(A)=\sum_{\{u,v\}\in H(A)}\bigl(2h(u,v)-1\bigr).
+\]
+For every $A$, $\max_B T_k(B)-T_k(A)=D_k(A)$. Consequently, for $F_k(A)=2^{T_k(A)}$ and every fixed $0<\varepsilon<1$, every $A\in\mathcal N_k(\varepsilon)$ obeys
+\[
+ D_k(A)\le\log_2(1/(1-\varepsilon)).
+\]
+With $F_k(A)=2^{kT_k(A)}$, the same bound is divided by $k$, forcing eventual exact homology for the whole class. If $\mu([L])>0$, the displayed alignment itself is eventually unique in this class almost surely.
+\end{theorem}
+\begin{proof}
+Decode the originating subset of each row and group its residues by ancestral position. This gives a feasible alignment with $T_k=|H_k^*|$. For any candidate, subtracting its recovered true pairs and adding its false pairs to $|H_k^*|$ gives exactly $D_k(A)$. The relative score bounds follow by taking logarithms. Since $D_k$ is a nonnegative integer, the amplified score forces it to be zero for all sufficiently large $k$. A fully retained row appears almost surely when its probability is positive. Such a row specifies the occupied ancestral columns and orders them. Exact homology requires every other residue to lie in its prescribed column of that row, proving uniqueness.
+\end{proof}
+For unknown $w$, known $L$, and known allowable subsets, the first observed length-$L$ row identifies $w$ without error if $\mu([L])>0$. One may use any positive score until it appears. When the ancestral letters are distinct, $h(u,v)$ is merely equality of observed letters, so scoring requires neither the ancestor nor the support. If the ancestor is supplied, the optimal display in this case is constructed in $O(kL)$ time by indexing the distinct letters and placing every observed residue at its index. With a fixed finite $w$ and general known support, a finite lookup table decodes each observation.
+
+Thus, among these deletion models with a full row of positive probability and known $L$ and support, injectivity of the supported embeddings is equivalent to existence of a strongly consistent positive score. The negative direction uses even an oracle for the ancestor and law. The positive direction gives eventual exact display for fixed-factor near-optimal sets for every fixed $\varepsilon$. In the full-support deletion model, this is a characterization by absence of repeated ancestral letters.
+
+\begin{corollary}[The additive scale]\label{cor:additive}
+Under the injectivity hypothesis and $\mu([L])>0$, the positive additive score
+\[
+ G_k(A)=1+L\binom k2+T_k(A)
+\]
+has an exact optimizer with the true homology, yet for each fixed $\varepsilon\in(0,1)$ its near-optimal set contains alignments whose $d_k$ tends to a positive constant almost surely.
+\end{corollary}
+\begin{proof}
+A row pair contributes at most $L$ assertions. Thus $G_k>0$ and it has the same score differences as $T_k$. For $0<c<1$, split off the first $\lfloor ck\rfloor$ rows. Concatenate the restrictions of the true display to the two groups, deleting empty columns in each group. This feasible candidate removes precisely the cross-group homologous pairs and adds none. Let $p_t=\Prb(t\in S_i)$ and $\tau=\sum_t p_t^2>0$. The strong law for each site's retention count implies $|H_k^*|/\binom k2\to\tau$. If the site counts in the two groups are $U_t$ and $V_t$, the lost pairs are $\sum_tU_tV_t$. Dividing by $\binom k2$ gives limit $2c(1-c)\tau$, again by the strong law, applied to both the group prefix and the full sample. The relative additive score gap tends to $2c(1-c)\tau/(L+\tau)$. Choose $c>0$ such that this is strictly below $\varepsilon$. The candidate is then eventually near-optimal, with a strictly positive limiting error.
+\end{proof}
+
+\section{Prior work and scope}
+The source contrasts its alignment question with Farach and Kannan's phylogeny recovery under a shared model \cite{farach}. Trace reconstruction uses the same idealized independent deletion channel. Batu et al. \cite{batu}, Sections~1 and~2, estimate the transmitted ancestral word from the traces, rather than the realized embeddings of each trace. Even an oracle for that word cannot remove the repeated-position error above. Lunter et al. \cite{lunter}, Results and Methods, analyze ambiguity and gap wander in pairwise homology, and Landan and Graur \cite{landan} characterize alignment errors in simulations even with known parameters. Bradley et al. \cite{bradley}, Methods, optimize expected alignment accuracy from homology posteriors. These results concern different asymptotic targets or fixed-data inference. The present theorem covers the full set of fixed-factor near maximizers and a fixed stochastic model with $k\to\infty$, giving an estimator-independent lower bound on one side and a computable score on the other. The earlier catalogue answer to \texttt{durand1996.2} constructs adversarial score landscapes, while this result addresses inference under one fixed law.
+
+The deletion model omits substitutions, insertions and dependence between rows on a non-star tree. The characterization concerns positional homology, one application-specific notion of biological alignment. Other notions of truth and broader evolutionary processes remain open for the original question.
+
+\begin{thebibliography}{9}
+\bibitem{report} D. Durand and M. Farach. On the design of optimization criteria for multiple sequence alignment. DIMACS Technical Report 96-53 (1996), Section 4, pp.~8--9. \url{https://archive.dimacs.rutgers.edu/TechnicalReports/abstracts/1996/96-53.html}.
+\bibitem{chapter} D. Durand and M. Farach-Colton. On the design of optimization criteria for multiple sequence alignment. In \emph{Biological Evolution and Statistical Physics}, pp.~22--36 (2002), Section~3. \url{https://doi.org/10.1007/3-540-45692-9_2}.
+\bibitem{farach} M. Farach and S. Kannan. Efficient algorithms for inverting evolution. \emph{J. ACM} 46, 437--449 (1999). \url{https://doi.org/10.1145/320211.320212}.
+\bibitem{batu} T. Batu, S. Kannan, S. Khanna, and A. McGregor. Reconstructing strings from random traces. \emph{SODA} (2004), pp.~910--918. \url{https://people.cs.umass.edu/~mcgregor/papers/04-soda.pdf}.
+\bibitem{lunter} G. Lunter et al. Uncertainty in homology inferences: assessing and improving genomic sequence alignment. \emph{Genome Research} 18, 298--309 (2008). \url{https://doi.org/10.1101/gr.6725608}.
+\bibitem{landan} G. Landan and D. Graur. Characterization of pairwise and multiple sequence alignment errors. \emph{Gene} 441, 141--147 (2009). \url{https://doi.org/10.1016/j.gene.2008.05.016}.
+\bibitem{bradley} R. K. Bradley et al. Fast statistical alignment. \emph{PLoS Comput. Biol.} 5, e1000392 (2009). \url{https://doi.org/10.1371/journal.pcbi.1000392}.
+\bibitem{mcdiarmid} C. McDiarmid. On the method of bounded differences. In \emph{Surveys in Combinatorics}, pp.~148--188 (1989). \url{https://doi.org/10.1017/CBO9781107359949.008}.
+\end{thebibliography}
+\end{document}
