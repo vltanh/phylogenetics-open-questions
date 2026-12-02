@@ -1,6 +1,6 @@
 # Rate variation and imbalance in a critical two-type branching model
 
-A single type \(A\) founder produces type \(B\) daughters, and type \(B\) produces type \(B\). Each species' birth and death rates agree. With a surviving founder, the ratio \(\rho=\lambda/\mu\) of type \(A\) and \(B\) rates determines the reconstructed shape law for every observation age. For \(1<\rho<2\) the root split is more balanced than Yule in stochastic order and the mean Colless index is lower. For \(0<\rho<1\) or \(\rho>2\) both comparisons reverse. The unmarked shape is Yule at \(\rho=1,2\). The strict conclusions extend to conditioning on the extant count alone at sufficiently young ages.
+A single type $A$ founder produces type $B$ daughters, and type $B$ produces type $B$. Each species' birth and death rates agree. With a surviving founder, the ratio $\rho=\lambda/\mu$ of type $A$ and $B$ rates determines the reconstructed shape law for every observation age. For $1<\rho<2$ the root split is more balanced than Yule in stochastic order and the mean Colless index is lower. For $0<\rho<1$ or $\rho>2$ both comparisons reverse. The unmarked shape is Yule at $\rho=1,2$. The strict conclusions extend to conditioning on the extant count alone at sufficiently young ages.
 
 - [Draft PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
 - [Original formulation and prior work](docs/sources.md)
