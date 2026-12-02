@@ -1912,7 +1912,75 @@
    "text": "Exploit the greater similarity among successively generated topologies when rearrangements are switched off for additional algorithmic optimizations.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 8 (Future Work), p. 8 of the PDF"
+   "state": "solved",
+   "at": "Section 8 (Future Work), p. 8 of the PDF",
+   "answer": "Cached endpoint likelihoods give exact local insertion scores with untouched branch lengths fixed. Stepwise placement can also reuse cached likelihoods after an accepted insertion.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The question asks for an optimization that exploits similarity of insertion-only trees. The two endpoint vectors for each candidate edge come from the same reference tree. They give exact scores at chosen lengths with unaffected branches and model parameters fixed. Accepted insertions can reuse caches in the next step, as implemented with a tolerance in MAPLE. Refitting lengths throughout the reference or changing the model can invalidate the cached vectors. This leaves unrestricted AxML branch fitting outside the exact scoring equivalence.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "AxML: A Fast Program for Sequential and Parallel Phylogenetic Tree Calculations Based on the Maximum Likelihood Method",
+       "url": "https://doi.org/10.1109/csb.2002.1039325",
+       "authors": "Stamatakis et al.",
+       "year": "2002",
+       "shows": "The original SEV optimization shares likelihood calculations across columns within one subtree. The future-work paragraph separately suggests exploiting the frequent reuse of the same subtrees across nearby topologies during insertion-only tree construction."
+      },
+      {
+       "title": "fastDNAml: A Tool for Construction of Phylogenetic Trees of DNA Sequences Using Maximum Likelihood",
+       "url": "https://doi.org/10.1093/bioinformatics/10.1.41",
+       "authors": "Olsen et al.",
+       "year": "1994",
+       "shows": "The predecessor already tests placements by reoptimizing the split edge and the new pendant edge while leaving all other lengths fixed. It can then refit all branches of the selected insertion. This is the baseline local fitting assumption under which two-sided likelihood reuse is valid."
+      },
+      {
+       "title": "pplacer: Linear Time Maximum-Likelihood and Bayesian Phylogenetic Placement of Sequences onto a Fixed Reference Tree",
+       "url": "https://doi.org/10.1186/1471-2105-11-538",
+       "authors": "Matsen, Kodner, Armbrust",
+       "year": "2010",
+       "shows": "Precomputes the likelihood vectors at both ends of all reference edges. The three-branch calculation for a candidate insertion reuses these summaries. The reference size gives linear time and space scaling for placement at fixed alignment and per-edge evaluation cost. A separate heuristic limits how many edges get the detailed numerical fit."
+      },
+      {
+       "title": "Performance, Accuracy, and Web Server for Evolutionary Placement of Short Sequence Reads under Maximum Likelihood",
+       "url": "https://doi.org/10.1093/sysbio/syr010",
+       "authors": "Berger, Krompass, Stamatakis",
+       "year": "2011",
+       "shows": "Reorients or reuses likelihood vectors on the two sides of a reference edge, then uses either fixed initial lengths or numerical optimization of just the three edges at the proposed attachment. Reuse leaves the likelihood at a specified length assignment unchanged."
+      },
+      {
+       "title": "Maximum Likelihood Pandemic-Scale Phylogenetics",
+       "url": "https://doi.org/10.1038/s41588-023-01368-0",
+       "authors": "De Maio et al.",
+       "year": "2023",
+       "shows": "During stepwise tree construction, it accepts a placement and passes updated cached relative conditional likelihoods to neighbouring nodes from the attachment. In directions where the updated vectors agree with the old ones up to a tolerance, it stops propagating. This is repeated before the later SPR stage. The tolerance and the transition-probability approximation are part of this implementation."
+      },
+      {
+       "title": "Efficient Detection of Repeating Sites to Accelerate Phylogenetic Likelihood Calculations",
+       "url": "https://doi.org/10.1093/sysbio/syw075",
+       "authors": "Kobert, Stamatakis, Flouri",
+       "year": "2017",
+       "shows": "Local topology changes leave many conditional likelihood vectors untouched. The dynamic site-repeat method reduces work within the vectors that require recomputation by merging columns with the same observations in the affected subtree. The authors emulate partial traversals and report up to fivefold gains for those likelihood updates."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked exact conditional likelihood reuse in pplacer and EPA, and the approximate stopping criterion for propagating updated vectors in MAPLE.",
+        "evidence": ["https://doi.org/10.1109/csb.2002.1039325", "https://doi.org/10.1093/bioinformatics/10.1.41", "https://doi.org/10.1186/1471-2105-11-538", "https://doi.org/10.1093/sysbio/syr010", "https://doi.org/10.1038/s41588-023-01368-0", "https://doi.org/10.1093/sysbio/syw075"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "axml.5",
@@ -15049,7 +15117,55 @@
    "text": "Remove the bias in the estimated mismatch-state frequency of the variable-rate seven-state model, possibly by estimating the frequency parameters independently in each rate category.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1599"
+   "state": "partial",
+   "at": "Discussion, p. 1599",
+   "answer": "PHASE implements separate mismatch frequencies for different RNA rate categories. The bias of the original RNA7A estimates after refitting remains unmeasured.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Implements rate-specific mismatch frequencies in PHASE and demonstrates the paired model with RNA7D. The original RNA7A bias comparison still needs a refit.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Phylogenetics Using an RNA Substitution Model Applied to Early Mammalian Evolution",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a004221",
+       "authors": "Jow et al.",
+       "year": "2002",
+       "shows": "Uses RNA7A, reports mismatch fractions of 0.040 from the data, 0.115 with four rate categories sharing one composition and 0.046 under a constant rate, and proposes estimating a different composition per rate category."
+      },
+      {
+       "title": "On the Correlation Between Composition and Site-Specific Evolutionary Rate: Implications for Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/molbev/msj040",
+       "authors": "Vivek Gowri-Shankar and Magnus Rattray",
+       "year": "2006",
+       "shows": "Tests separately estimated compositions, adds a Gaussian-process prior, and fits distinct mismatch frequencies to the eight rate categories of a seven-state stem model on the primate data."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jow2002.2-rate-specific-composition",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked rate-specific paired-state compositions and the RNA7D example. The published paired-RNA analysis does not refit the original RNA7A bias example.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a004221", "https://doi.org/10.1093/molbev/msj040", "https://github.com/vltanh/phylogenetics-open-questions/blob/f7f8c5c2b0e2b733b9d969eeb150cb5bada1313e/answers/packages/jow2002.2-rate-specific-composition/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "jow2002.3",
