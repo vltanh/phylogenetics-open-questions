@@ -1,0 +1,100 @@
+version: v0.4
+project:
+  name: Local statistically dominant paths with arbitrary gap penalties
+  description: Exact normalized path sums and traceback for local alignment.
+  authors:
+  - The-Anh Vu-Le
+  - OpenAI Codex
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W32
+  - 92D20
+sources:
+- title: Local statistically dominant paths with arbitrary gap penalties
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: A sequence alignment algorithm with an arbitrary gap penalty function
+  authors:
+  - T. Gregory Dewey
+  type: article
+  id: doi:10.1089/106652701300312931
+  location: §§3–5, pp. 181–185, and §7, pp. 188–189
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Ten draft theorem statements with ten unfinished proofs.
+  sorry_count: 10
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary-source comparison, recurrence and arithmetic proofs, exact
+      exhaustive replay, and draft Lean.
+fidelity:
+  divergences: Lean states the local finite path families, exact recursions, conditional-average
+    traceback and optional threshold, the direct operation budget, the convolution
+    decomposition, and the row-split contribution and cost bound. The PDF combines
+    the cost of the row schedule with a choice of polynomial multiplier. The reference
+    implementation uses exact arithmetic and instantiates the scheduled products with
+    schoolbook multiplication.
+review:
+  status: self-assessed
+  notes: Lean compilation was deferred. Independently enumerated path families match
+    both scheduled and direct recurrences.
+alignment:
+  namespace: DeweyLocalSDPChallenge
+  statements:
+  - source: Section 1, definition of the local path families
+    lean: DeweyLocalSDPChallenge.pool_membership
+    module: DeweyLocalSDP.Solution
+    status: draft
+  - source: Theorem 1, recurrence for the path count
+    lean: DeweyLocalSDPChallenge.partition_count
+    module: DeweyLocalSDP.Solution
+    status: draft
+  - source: Theorem 1, recurrence for the partition sum
+    lean: DeweyLocalSDPChallenge.partition_sum
+    module: DeweyLocalSDP.Solution
+    status: draft
+  - source: Theorem 1, conditional branch mean dominates the family mean
+    lean: DeweyLocalSDPChallenge.best_branch_ge_mean
+    module: DeweyLocalSDP.Solution
+    status: draft
+  - source: Theorem 1, traceback construction and weight guarantee
+    lean: DeweyLocalSDPChallenge.trace_reaches_mean
+    module: DeweyLocalSDP.Solution
+    status: draft
+  - source: Theorem 1, best eligible endpoint and optional threshold
+    lean: DeweyLocalSDPChallenge.local_threshold
+    module: DeweyLocalSDP.Solution
+    status: draft
+  - source: Theorem 1, explicit arithmetic bound for cell, endpoint and traceback
+      visits
+    lean: DeweyLocalSDPChallenge.direct_arithmetic_bound
+    module: DeweyLocalSDP.Solution
+    status: draft
+  - source: Equation (3), separation into the diagonal and two convolutions
+    lean: DeweyLocalSDPChallenge.predecessor_convolution
+    module: DeweyLocalSDP.Solution
+    status: draft
+  - source: Corollary 1, exact pending sums at each row
+    lean: DeweyLocalSDPChallenge.row_split_convolution
+    module: DeweyLocalSDP.Solution
+    status: draft
+  - source: Corollary 1, per-column sum of polynomial multiplication work over row
+      splits
+    lean: DeweyLocalSDPChallenge.split_work_bound
+    module: DeweyLocalSDP.Solution
+    status: draft
