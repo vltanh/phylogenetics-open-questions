@@ -6016,7 +6016,47 @@
    "text": "Find other stochastic processes whose joint distributions converge, exactly or approximately, on hidden Markov models or on stochastic context-free or higher grammars.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 818"
+   "state": "solved",
+   "at": "Section 5 (Discussion), p. 818",
+   "answer": "Holmes (2004) gives an exact stochastic context-free grammar for the equilibrium RNA Structure Tree and a pair grammar for the finite-time ancestor–descendant law. Bradley and Holmes (2009) compose the branch grammars on a specified phylogeny and sum the weights of silent paths and empty bifurcations.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The source asks for examples of other evolutionary stochastic processes with exact or approximate grammar laws. The Structure Tree provides an exact finite-time example for RNA structures with nested base pairs, including structural birth and death. A sufficient equilibrium regime is $0<\\lambda_i<\\mu_i$ for loops and stems and $p_1(S)\\lambda_1/(\\mu_1-\\lambda_1)<1$, since each loop has that mean number of child stems and each stem ends in a loop. Holmes's fitted example has mean $0.09$. The pair joint law uses an equilibrium ancestor. The phylogenetic extension takes the topology and branch lengths as given. Crossing base pairs and a classification of processes requiring higher grammars remain outside the cited results.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A probabilistic model for the evolution of RNA structure",
+       "url": "https://doi.org/10.1186/1471-2105-5-166",
+       "authors": "Ian Holmes",
+       "year": "2004",
+       "shows": "Loop links carry singlet nucleotides or embedded stem subtrees. Stem links carry paired nucleotides, with a loop at the end of each stem. The local TKF91 processes have separate rates, and deleting an S-labelled loop link removes its embedded stem subtree. Deleting a link within a stem removes one base pair. A newly inserted stem subtree is drawn from equilibrium. Fig. 5 gives the stationary single-sequence grammar, including the recursive loop-to-stem and stem-to-loop rules. The two columns of Fig. 6 give the ancestral and evolution factors for the branch of duration $t$. Multiplying them gives joint rule weights, including survival, gain and loss of subtrees. The DART implementation based on Figs. 7–8 discards some silent derivations."
+      },
+      {
+       "title": "Evolutionary Triplet Models of Structured RNA",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000483",
+       "authors": "Robert K. Bradley and Ian Holmes",
+       "year": "2009",
+       "shows": "Uses a stochastic root grammar and conditionally normalized pair grammar along each branch of a given tree with specified lengths. The composition algorithm synchronizes emitted nucleotides, base pairs and bifurcations with the descendant transducers. Text S2 sums the silent bifurcations and paths exactly for likelihood. The triplet application in Indiegram aligns three leaf sequences on a supplied star tree and infers ancestral structure. Known leaf structures can constrain the inference, and single-sequence fold envelopes are used otherwise."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the equilibrium and finite-time Structure Tree grammars in Figures 5–6, the separate deletion rules for loop and stem links, and the exact null-derivation sum in the composed multiple-sequence grammar.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/17.9.803", "https://doi.org/10.1186/1471-2105-5-166", "https://doi.org/10.1371/journal.pcbi.1000483"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/miklos2002": [
@@ -6515,7 +6555,121 @@
    "text": "Relax the TKF assumption that every insertion and deletion is one residue long, formulating a model with longer indels and a way to compute its probabilities.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 14965"
+   "state": "solved",
+   "at": "Discussion, p. 14965",
+   "answer": "Metzler and colleagues give an exact fixed-tree likelihood for geometric whole-fragment indels, retaining silent histories in the likelihood equations.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Whole geometric fragments can be inserted or deleted, and the published variable-fragmentation FID forward equations compute the flanked observed-word probabilities on a fixed finite binary tree. The computation permits changing fragmentation between edges. Fragment indivisibility applies within each edge. The separate subcritical TKF2 calculation scores a supplied history.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Recursions for statistical multiple alignment",
+       "url": "https://doi.org/10.1073/pnas.2036252100",
+       "authors": "Hein, Jensen, Pedersen",
+       "year": "2003",
+       "shows": "Asks for longer indels together with computation of the relevant model probabilities."
+      },
+      {
+       "title": "Statistical alignment based on fragment insertion and deletion models",
+       "url": "https://doi.org/10.1093/bioinformatics/btg026",
+       "authors": "Metzler",
+       "year": "2003",
+       "shows": "Defines the fragment model and the length-conditioned pairwise hidden Markov transitions."
+      },
+      {
+       "title": "Stochastic Insertion-Deletion Processes and Statistical Sequence Alignment",
+       "url": "https://doi.org/10.1007/3-540-27110-4_11",
+       "authors": "Dirk Metzler, Roland Fleißner, Anton Wakolbinger and Arndt von Haeseler",
+       "year": "2005",
+       "shows": "Defines geometric whole-fragment indels and explicit tree-indexed likelihood equations including silent histories."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/hein2003.3-published-fragment-likelihood",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked variable fragmentation on a finite fixed binary tree, the terminal homologous flank and leaf-substitution emissions, and the same-prefix linear system for silent transitions in Equation (18).",
+        "evidence": ["https://doi.org/10.1073/pnas.2036252100", "https://doi.org/10.1093/bioinformatics/btg026", "https://doi.org/10.1007/3-540-27110-4_11"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Allows overlapping long indels under a separate reversible model. The published pairwise likelihood calculation uses a finite-trajectory approximation.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A “Long Indel” Model for Evolutionary Sequence Alignment",
+       "url": "https://doi.org/10.1093/molbev/msh043",
+       "authors": "Miklós, Lunter, Holmes",
+       "year": "2004",
+       "shows": "Gives the unrestricted reversible interval process, the detailed-balance rate relation, the geometric family containing TKF91, and a finite-history alignment calculation."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/hein2000.4-published-reversible-long-indels",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Allows overlapping long indels under a separate reversible model. The published pairwise likelihood calculation uses a finite-trajectory approximation.",
+        "evidence": ["https://doi.org/10.1073/pnas.2036252100", "https://doi.org/10.1093/molbev/msh043"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Gives exact joint scoring for leaf words and a specified TKF2 indel history. The simulated annealing search uses this score.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Simultaneous Statistical Multiple Alignment and Phylogeny Reconstruction",
+       "url": "https://doi.org/10.1080/10635150590950371",
+       "authors": "Fleissner, Metzler, von Haeseler",
+       "year": "2005",
+       "shows": "Fleißner, Metzler and von Haeseler use simulated annealing to search phylogenies and alignment-determining histories under a TKF2 fragment-indel model. They report an eleven-primate example."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Gives exact joint scoring for leaf words and a specified TKF2 indel history. The simulated annealing search uses this score.",
+        "evidence": ["https://doi.org/10.1073/pnas.2036252100", "https://doi.org/10.1080/10635150590950371"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "hein2003.4",
