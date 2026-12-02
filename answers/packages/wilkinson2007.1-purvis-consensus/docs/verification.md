@@ -12,9 +12,7 @@
 - Manuscript and Lean source were reviewed for mathematical agreement by the research agent and the coordinating agent; the final coordinate-boundary extension uses the same reviewed conic argument plus an explicit fifth rival.
 - The five-page PDF was rendered and every page visually inspected. Metadata validates against the cached official v0.4 schema. Generated Challenge/Solution interfaces and package checksums are reproducible.
 
-## Not performed
-
-Lean compilation, kernel checking, axiom audit execution, Nanoda and the Palomar comparator have **not** run. This is an uncompiled source-reviewed proof draft. The finite reductions may be expensive to elaborate/check. Source checks cannot rule out Lean elaboration mistakes; no compilation success is asserted.
+- The pinned Lean build and standard-axiom audit passed for all ten Solution targets. The kernel verified the bounded join and scoring certificates as well as the proofs that assemble them.
 
 ## Exact mathematical boundary
 
@@ -39,4 +37,4 @@ The finite minimum uses the all-zero feasible coloring as its seed. `parsimony_i
 | Theorem 3 positive-weight specialization | `exact_unique_weight_cone` | Same theorem with positive coordinates |
 | Corollary 4 | `central_weight_interval` | Substitute `a=c=1` and linear arithmetic |
 
-`sync_palomar.py` copies definitions and target signatures directly from canonical library sources. The Challenge imports only Mathlib and contains ten intentional target holes. The Solution imports only Mathlib and contains the complete independent proof, including all finite data, under the same challenge namespace. It does not import the Challenge or its placeholders.
+`sync_palomar.py` copies definitions and target signatures directly from canonical library sources. The Challenge imports only Mathlib and contains ten intentional target holes. The Solution imports the verified library, which contains the finite proofs and certificate data. The Challenge and Solution expose the same target signatures.
