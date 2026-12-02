@@ -83,8 +83,8 @@ class Provenance:
 
 
 def answer_entry(answer, rel, papers, derived, prov, formalized):
-    """An answer as the site lists it under a question: the works it rests on, who made it, its Lean
-    formalizations and the checks of each stage."""
+    """An answer as the site lists it under a question, with its scope, works, makers,
+    Lean formalizations and checks."""
     works = []
     for source in answer["sources"]:
         if "paper" in source:
@@ -99,7 +99,8 @@ def answer_entry(answer, rel, papers, derived, prov, formalized):
         works.append({"title": answer["title"], "url": f"{REPOSITORY}/tree/main/{answer['package']}",
                       "shows": answer["statement"], "draft": True})
     entry = {
-        "relation": rel["type"], "publication": answer["publication"], "check": derived.check[rel["id"]],
+        "relation": rel["type"], "scope": rel["scope"],
+        "publication": answer["publication"], "check": derived.check[rel["id"]],
         "works": works, "credits": prov.credits(answer),
         "package": f"{REPOSITORY}/tree/main/{answer['package']}" if "package" in answer and not own else None,
         "lean": [prov.lean("answer_formalizations", f) for f in formalized],
