@@ -1,0 +1,81 @@
+version: v0.4
+project:
+  name: Pairwise species evidence in a collapse-tree coalescent analysis
+  description: Closed partition masses for independent gap heights and a normalized
+    partition prior correction that preserves conditional state laws.
+  authors:
+    - The-Anh Vu-Le
+  responsible_maintainers:
+    - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, math.ST]
+  msc2020: [92D15, 62F15]
+sources:
+  - title: Pairwise species evidence in a collapse-tree coalescent analysis
+    authors: [The-Anh Vu-Le]
+    type: original-proof
+    location: docs/paper.tex
+    relationship: other
+    author_endorsement: n/a
+    note: The manuscript gives the mathematical argument. The matching Lean draft contains unfinished proofs.
+  - title: Bayesian inference of species trees from multilocus data
+    authors: [Joseph Heled, Alexei J. Drummond]
+    id: doi:10.1093/molbev/msp274
+    type: article
+    location: Conclusions, p. 579
+    relationship: background
+    author_endorsement: not-contacted
+  - title: DISSECT
+    authors: [Graham Jones, Zeynep Aydin, Bengt Oxelman]
+    id: doi:10.1093/bioinformatics/btu770
+    type: article
+    location: Section 2.1, Eqs. (1)–(2)
+    relationship: background
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Draft statements for Lemma 1 and Theorem 2. The data likelihood remains
+    an abstract measurable likelihood on the full state. Continuous genealogy
+    construction for the MSC and numerical MCMC are paper-level. No Lean or
+    Comparator execution.
+  sorry_count: 8
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6.2]
+      framework: OpenAI Codex
+      tool_setup: Primary-source audit, exact rational checks, TeX manuscript and
+        standalone Lean source draft.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+        hardware: local CPU
+  notes: The manuscript received an internal mathematical review. Proof checks in Lean are deferred.
+fidelity:
+  divergences: >-
+    A finite Boolean cut encodes adjacent threshold events, and the independent
+    continuous heights are represented by product measure on their gap-indexed
+    coordinates. The state measures are the abstract kernels of the paper. The
+    tree and coalescent model supplying those kernels is described in the TeX
+    manuscript. Construction of a numerical MCMC implementation does not occur
+    in the Lean files.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: The mathematical argument was reviewed by the coordinating agent. The source draft is uncompiled.
+alignment:
+  namespace: CollapsePrior
+  statements:
+    - source: Lemma 1, conditional mass and sampler
+      lean: CollapsePrior.induced_partition_mass
+      module: CollapsePrior.Solution
+      status: draft
+      additional: [unique_cut_pattern, compatible_order_mass, uniform_conditional_order, conditional_height_rectangles]
+    - source: Theorem 2, corrected prior and posterior
+      lean: CollapsePrior.calibrated_fibre
+      module: CollapsePrior.Solution
+      status: draft
+      additional: [calibrated_hyperprior, normalized_posterior]
