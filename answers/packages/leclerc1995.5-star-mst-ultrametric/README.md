@@ -18,7 +18,7 @@ A tree metric with these fixed spokes has this star as an MST exactly when its o
 
 `u(i,j) = B * (clamp(t(i,j), 4, 5) - 4)`.
 
-The optimum squared loss scales by `1/B²`, and every multiplicative approximation factor transfers unchanged. Thus even a uniquely specified star MST retains the entire ultrametric optimization problem. Classical continuous ultrametric hardness is cited background; the Lean target proves the full numerical reduction and recovery, **not an independently formalized NP-hardness theorem from SAT**. No new approximation-hardness threshold is asserted.
+The optimum squared loss scales by `1/B²`, and every multiplicative approximation factor transfers unchanged. Thus even a uniquely specified star MST retains the entire ultrametric optimization problem. The Lean targets prove the numerical reduction and recovery. A hardness consequence requires a matching hardness theorem for the continuous squared-loss source problem.
 
 The MST is a tree on observed taxa. The phylogenetic tree realizing the fitted metric may have unobserved branching vertices and need not be a star. Fixing the MST is therefore different from fixing the realizing phylogenetic topology.
 
@@ -64,7 +64,7 @@ lake env lake comparator --config=palomar/StarMST/comparator.json
 
 ## Remaining scope
 
-The exact reduction answers the general optimization question in the hardness direction, subject to the cited classical complexity premise. Bounded-degree/path-MST subclasses and the characterization of all minimizers for arbitrary prescribed MSTs remain open here. The source review records limitations on access and historical novelty. [Source review](SOURCES.md).
+The reduction shows that an exact optimizer for prescribed equal-spoke stars would solve continuous least-squares ultrametric fitting. Bounded-degree/path-MST subclasses and the characterization of all minimizers for arbitrary prescribed MSTs remain open here. The source review records limitations on access and historical novelty. [Source review](SOURCES.md).
 
 ## Credits and license
 
