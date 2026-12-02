@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Consistency of ASTRAL-Pro under DLCoal at small duplication rates}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Whether the original ASTRAL-Pro score consistently estimates the unrooted
+species tree under the duplication--loss--coalescence model is open.
+For every fixed species tree with strictly positive internal quartet lengths
+and every finite loss rate, we give a positive duplication-rate threshold
+below which it is consistent on exact gene-tree topologies.
+The result uses Algorithm~1 for rooting and tagging and counts the
+quartet equivalence classes of the original objective.
+\end{abstract}
+
+\section{Model and score}
+
+Fix a finite rooted binary species tree with $n\ge4$ contemporaneous
+species and one initial copy at the start of a fixed finite stem, which
+may have length zero. Give each edge a duration for duplication and
+loss, with a finite coalescent length for each branch below the root.
+The ancestral population of the original locus permits ordinary
+unbounded coalescence above the species root. Write $L$ for the sum of
+the finite edge durations, including the stem, $H_x$ for the duration
+from the origin to species $x$, and $H=\max_x H_x$. Assume $L+H>0$.
+Let $S$ denote the unrooted species topology.
+
+Generate independent families under the DLCoal model of Rasmussen and
+Kellis~\cite{dlcoal}. Each locus copy duplicates at rate $\lambda$ and
+is lost at rate $\mu$ per unit duration. Each surviving copy passes into
+both daughter populations at speciation. From the resulting locus tree,
+the multilocus coalescent generates a gene tree subject to complete
+coalescence below the origin of each daughter locus. The original
+locus has no daughter bound. We observe the exact species-labelled
+unrooted binary gene topology on all extant copies. An empty family
+contributes zero. We also consider the sampling scheme that keeps
+only nonempty families.
+
+For each four-species set $Q$, write $L_Q$ for the total duration of the
+union of the paths from the origin to its leaves. Write $d_Q$ for the
+internal edge length in coalescent units of the unrooted restriction
+to $Q$ after suppressing degree-two vertices. Assume $d_Q>0$ for every
+$Q$. Under the ordinary multispecies coalescent (MSC) with one copy per
+species, the matching quartet has probability $1-\tfrac23 e^{-d_Q}$
+and each discordant quartet has probability $\tfrac13 e^{-d_Q}$
+\cite[Section~4.1, Proposition~3 and its proof]{allman}. The MSC is sampling consistent: deleting samples
+gives the MSC on those retained by restricting the population paths.
+In the Kingman construction each pair of lineages carrying retained
+ancestry still merges at the same rate. Mergers involving only one
+or zero such lineages leave the reduced process unchanged.
+
+We use Definitions~2--6 of ASTRAL-Pro~\cite{apro,corr}. Algorithm~1
+chooses a minimum-cost edge rooting and tags a vertex as a duplication
+if its two child species sets overlap. For a fixed rooting, the local
+cost is $0$ for disjoint child sets and $1,2,3$ for overlap with equal
+sets, strict containment, or neither containment, respectively.
+An admitted quartet uses four different species and has a speciation
+tag at the least common ancestor (LCA) of every three of its leaves.
+One vote is counted for each equivalence class identified by its
+species set and the LCA of the two degree-three anchors of its
+undirected induced subtree. Each admitted class has a unique quartet
+topology by Proposition~1 of~\cite{apro,corr}.
+
+For a locus, a four-species set $Q$, and a discordant split $b$ on $Q$,
+let $D_{Q,b}$ be the number of classes voting for $S|_Q$ minus the
+number voting for $b$. A tree with $m$ leaves has at most $m$
+possible anchor LCAs, so $|D_{Q,b}|\le m$. If the family is
+single-copy then every edge rooting has cost zero, all inferred
+tags are speciations, and each $Q$ present in the family has
+exactly one vote with its induced quartet topology.
+A candidate species tree has score equal to the number of class
+votes that agree with it, summed across the input families.
+
+\section{Positive duplication rates}
+
+Let
+\[
+  g=\min_Q e^{-\mu L_Q}(1-e^{-d_Q}),\qquad
+  \Delta=(n+g)e^{-\lambda L}-\sum_x e^{\lambda H_x},\qquad
+  M=2n^2 e^{2\lambda H}.
+\]
+Let $\rho$ be the probability that the ordinary MSC on the fixed
+species tree with one sample per tip gives unrooted topology $S$.
+It is positive. In particular, the event of no coalescences in
+finite populations below the species root has positive probability
+since there are finitely many lineages and finite branch lengths.
+Conditional on this event, above the root each specified next pair
+has positive probability. One sequence of such pairs realizes $S$.
+Set $a=e^{-(\lambda+\mu)L}\rho$.
+
+\begin{theorem}\label{th:main}
+For every finite $\mu,\lambda\ge0$, the expected margin on a generated
+locus is at least $\Delta$, for all $Q,b$ and any minimum-cost rooting.
+If $\Delta>0$, the probability that $S$ fails to be the unique
+maximizer over all unrooted binary species trees on the fixed leaf set,
+after $k\ge1$ independent generated families, is at most
+\[
+  2\binom n4 \frac{M}{k\Delta^2}.
+\]
+With supplementary Algorithm~2's candidate splits, the probability
+that $S$ is absent or fails to be the unique maximizer is bounded by
+the same expression plus $(1-a)^k$. The two failure bounds also hold
+for $k$ independent families sampled conditional on nonemptiness and
+hold uniformly over all choices among minimizing edge roots. In
+particular, at fixed finite $\mu$, a sufficient condition is
+\[
+  0\le\lambda < \frac{\log(1+g/n)}{L+H}.
+\]
+\end{theorem}
+
+\begin{proof}
+Generate the pure-duplication history on the whole species tree.
+Independently mark rate-$\mu$ loss points on its branches, then prune
+descendants of marks. Each surviving copy has its independent birth
+and death clocks, so this gives the DL stage. Only after pruning,
+sample the multilocus coalescent conditional on the resulting locus
+history. Let $B$ denote at least one birth anywhere in the pure
+history and $N_x$ its copy count at species $x$, with $N=\sum_x N_x$.
+The observed leaf count is at most $N$. Along the path to species
+$x$, speciation does not change the count in the daughter population
+on that path. Thus $N_x$ is a Yule count at time $H_x$ from one copy,
+with mean $e^{\lambda H_x}$ and second moment
+$2e^{2\lambda H_x}-e^{\lambda H_x}$. Cauchy--Schwarz gives
+$\mathbb E[N^2]\le n\sum_x \mathbb E[N_x^2]\le M$.
+
+On $B^c$ the pure history has precisely one copy per species branch
+and no daughter locus. For each $Q$, all its species survive
+just when no loss mark occurs along their path union. This has
+conditional probability $e^{-\mu L_Q}$ given $B^c$. Conditional on
+any resulting pruned locus tree that contains $Q$, the quartet has
+the ordinary MSC law on $Q$. There are no daughter conditioning
+events. The pruned locus tree restricts the original population
+paths, so sampling consistency gives the same law regardless of
+which other species survive. Equivalently, on $B^c$ one may
+generate a single ordinary MSC gene tree on the full species tree
+independently of the loss marks and restrict it to the survivors.
+This coupling uses the original unbounded locus above the species
+root. The expected margin conditional on $B^c$ is therefore
+$e^{-\mu L_Q}(1-e^{-d_Q})$.
+
+The probability of $B^c$ is $e^{-\lambda L}$, since before the first
+birth there is one copy on each species edge and their total
+exposure is $L$. As $N=n$ on $B^c$,
+\[
+  \mathbb E[N\mathbf1_B]=\sum_x e^{\lambda H_x}-n e^{-\lambda L}.
+\]
+For each $Q,b$ define a random variable $Y_{Q,b}$ that equals the
+single-copy margin on $B^c$, equals $-N$ on $B$ for a nonempty family,
+and equals zero for an empty family. This variable depends only on
+the simulated history, with no dependence on the choice among
+minimum-cost roots. Every such choice yields $D_{Q,b}\ge Y_{Q,b}$.
+The preceding expectations give
+\[
+  \mathbb E[Y_{Q,b}]\ge e^{-\lambda L}e^{-\mu L_Q}(1-e^{-d_Q})
+                         -\mathbb E[N\mathbf1_B]\ge\Delta,\qquad
+  \mathbb E[Y_{Q,b}^2]\le M .
+\]
+If samples are kept only when nonempty, let $s>0$ be their
+unconditional probability of nonemptiness. Because $Y_{Q,b}$ is
+zero on empty outcomes, the conditional mean is at least
+$\Delta/s$ and the conditional second moment is at most $M/s$.
+These conditional moments also give a lower bound on the margin
+and suffice for the same failure bound.
+
+When $\Delta>0$, Chebyshev's inequality bounds the chance that the
+sum of the $k$ independent lower bounds $Y_{Q,b}$ is nonpositive
+by $M/(k\Delta^2)$, or by $sM/(k\Delta^2)$ when sampling conditional
+on nonemptiness. Apply the union bound to the two discordant splits
+on each of the $\binom n4$ species sets. When all margins are strictly
+positive, every different unrooted binary species tree loses at
+least one quartet comparison and wins none. The pointwise bounds
+also apply if the root tie choices depend on the full input sample.
+
+If $B^c$ holds and there are no loss marks, the complete single-copy
+tree equals $S$ with probability $\rho$, so this event has
+probability $a$, or $a/s$ after conditioning. In the published
+supplementary Algorithm~2, \textsc{SampleFull} immediately retains
+such a complete single-copy tree. The final union adds every split
+of its completion, which leaves a complete binary tree unchanged.
+Thus $S$ is available when at least one such event occurs, and the
+additional failure probability is at most $(1-a)^k$.
+Finally $\sum_x e^{\lambda H_x}\le n e^{\lambda H}$, so the stated
+interval makes $(n+g)e^{-\lambda L}-n e^{\lambda H}$ positive.
+Since $g>0$, this interval contains strictly positive duplication
+rates.
+\end{proof}
+
+\section{Prior work and scope}
+
+The question is on p.~3300 of Zhang et al.~\cite{apro}. Their
+Theorem~2 covers duplication and loss without ILS with supplied
+correct rooting and tags. Markin and Eulenstein~\cite{me} prove
+DLCoal consistency for ASTRAL-one and ASTRAL-multi (Theorems~4.2
+and~5.1). Those scores sample one copy per species or count
+all distinct-species quartet occurrences, respectively.
+The January 2026 version of Parsons et al.~\cite{parsons} claims
+consistency for a score that excludes duplication quartets and
+counts the remaining occurrences separately, given accurate roots
+and tags relative to the hidden locus history. The April revision
+no longer asserts consistency in its abstract. These versions
+study tagging under deep coalescence.
+Here the inference step is original ASTRAL-Pro with class
+agglomeration and parsimony preprocessing. The new guarantee
+is restricted by the duplication-rate condition. At higher rates,
+control of the quartets from multicopy loci remains open.
+
+The original question is by Chao Zhang, Celine Scornavacca, Erin
+K. Molloy and Siavash Mirarab. The-Anh Vu-Le directed this work.
+OpenAI Codex derived the argument and drafted the manuscript,
+checks and Lean source.
+
+\begin{thebibliography}{9}
+\bibitem{apro} C.~Zhang, C.~Scornavacca, E.~K.~Molloy and S.~Mirarab.
+ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy.
+\emph{Mol. Biol. Evol.} 37:3292--3307 (2020).
+\href{https://doi.org/10.1093/molbev/msaa139}{doi:10.1093/molbev/msaa139}.
+\bibitem{corr} C.~Zhang, C.~Scornavacca, E.~K.~Molloy and S.~Mirarab.
+Corrigendum to ASTRAL-Pro. \emph{Mol. Biol. Evol.} 38:4655 (2021).
+\href{https://doi.org/10.1093/molbev/msab232}{doi:10.1093/molbev/msab232}.
+\bibitem{dlcoal} M.~D.~Rasmussen and M.~Kellis.
+Unified modeling of gene duplication, loss, and coalescence using a locus tree.
+\emph{Genome Res.} 22:755--765 (2012).
+\href{https://doi.org/10.1101/gr.123901.111}{doi:10.1101/gr.123901.111}.
+\bibitem{allman} E.~S.~Allman, J.~H.~Degnan and J.~A.~Rhodes.
+Identifying the rooted species tree from the distribution of unrooted
+gene trees under the coalescent. \emph{J. Math. Biol.} 62:833--862 (2011).
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{me} A.~Markin and O.~Eulenstein.
+Quartet-based inference is statistically consistent under the unified
+duplication-loss-coalescence model. \emph{Bioinformatics} 37:4064--4074 (2021).
+\href{https://doi.org/10.1093/bioinformatics/btab416}{doi:10.1093/bioinformatics/btab416}.
+\bibitem{parsons} R.~A.~Parsons, Y.~Liu, P.~Dua, A.~Markin and E.~K.~Molloy.
+On the correctness of gene tree tagging under a unified model of gene
+duplication, loss, and coalescence. \emph{bioRxiv}, versions 1--2 (2026).
+\href{https://doi.org/10.64898/2026.01.20.700722}{doi:10.64898/2026.01.20.700722}.
+\end{thebibliography}
+\end{document}
