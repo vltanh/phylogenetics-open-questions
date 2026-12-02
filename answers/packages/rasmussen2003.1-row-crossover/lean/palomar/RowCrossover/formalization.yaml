@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Row crossovers for the Rasmussen–Krink profile-HMM swarm"
+  description: >-
+    A characterization of normalization-preserving masks, and a
+    support-graph test for absorption under every row mask.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W01", "60J10"]
+
+sources:
+  - title: "Row crossovers for the Rasmussen–Krink profile-HMM swarm"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf, Theorems 1 and 2"
+    relationship: other
+    note: "The manuscript gives both proofs. The Lean source is an uncompiled statement draft."
+  - title: "Improved hidden Markov model training for multiple sequence alignment by a particle swarm optimization–evolutionary algorithm hybrid"
+    authors: ["Thomas Kiel Rasmussen", "Thiemo Krink"]
+    id: "doi:10.1016/S0303-2647(03)00131-X"
+    type: article
+    location: "§4.2 p. 10, §5 and Fig. 3"
+    relationship: background
+    note: "Proposes other position crossovers and distinguishes the raw position from the normalized evaluation copy."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Mask characterization, complementary masks and bounds, graph criterion
+    for every mask, and the two assertions underlying the deletion test.
+    Lean compilation and Comparator execution are deferred.
+  sorry_count: 5
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI Codex"]
+      framework: "OpenAI Codex"
+      tool_setup: "Source comparison, mathematical analysis, executable checks and draft Lean packaging."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "workspace machine"
+  notes: "The-Anh Vu-Le directed the work. OpenAI Codex prepared the proofs, checks and Lean statements."
+
+fidelity:
+  divergences: >-
+    The absorption criterion uses the support-graph condition. The
+    manuscript connects it to almost-sure absorption and proves the
+    linear running time. The Python replay implements either mask law
+    and the queued trap algorithm.
+
+review:
+  status: unchecked
+  notes: "Finite replay passed. Neither Lean nor Comparator ran."
+
+alignment:
+  namespace: "RowCrossoverChallenge"
+  statements:
+    - {source: "Theorem 1 (characterization)", lean: "RowCrossoverChallenge.row_mask_characterization", status: draft-uncompiled}
+    - {source: "Theorem 1 (complementary masks and bounds)", lean: "RowCrossoverChallenge.complementary_masks_and_bounds", status: draft-uncompiled}
+    - {source: "Theorem 2 (support graphs)", lean: "RowCrossoverChallenge.all_masks_end_iff_no_reachable_trap", status: draft-uncompiled}
+    - {source: "Theorem 2 proof (deletion invariant)", lean: "RowCrossoverChallenge.deletion_preserves_traps", status: draft-uncompiled}
+    - {source: "Theorem 2 proof (fixed point)", lean: "RowCrossoverChallenge.stable_deletion_is_greatest", status: draft-uncompiled}
