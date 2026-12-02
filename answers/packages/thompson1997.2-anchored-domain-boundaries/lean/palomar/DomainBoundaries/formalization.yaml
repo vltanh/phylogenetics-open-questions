@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Two-sided signed profile refinement of seeded protein-domain boundaries"
+  description: >-
+    An exact signed affine recurrence computes shared query endpoints and
+    individual target endpoints from matched seeds. It factorizes every optimal
+    boundary tuple and certifies query endpoints under bounded additive score changes.
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["vltanh"]
+
+classification:
+  arxiv: ["q-bio.QM", "cs.DS"]
+  msc2020: ["92D20", "68W40"]
+
+sources:
+  - title: "Two-sided signed profile refinement of seeded protein-domain boundaries"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf in the answer package"
+    relationship: other
+    note: "Sections 3 and 4 state and prove the recurrence, exact optimum, ties and uncertainty bands."
+  - title: "The CLUSTAL_X windows interface: flexible strategies for multiple sequence alignment aided by quality analysis tools"
+    authors: ["Julie D. Thompson", "Toby J. Gibson", "Frédéric Plewniak", "François Jeanmougin", "Desmond G. Higgins"]
+    id: "doi:10.1093/nar/25.24.4876"
+    type: article
+    location: "Nucleic Acids Research 25(24), pp. 4878–4880 and 4882"
+    relationship: background
+    note: "Defines the original signed profiles and proposes combining them with Smith–Waterman for domain boundaries."
+  - title: "Multiple alignment of protein sequences with repeats and rearrangements"
+    authors: ["Tu Minh Phuong", "Chuong B. Do", "Robert C. Edgar", "Serafim Batzoglou"]
+    id: "doi:10.1093/nar/gkl511"
+    type: article
+    location: "Nucleic Acids Research 34(20), Methods, steps 1–7 and figures 3 and 7"
+    relationship: background
+    note: "Published multi-domain alignment, with pairwise local hits and a distinct final occupancy-based boundary step."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Models the seeded signed affine optimization. Six theorems specify exact
+    endpoint scores, optimum and ties, oriented and aggregate score error bounds,
+    and query boundary bands. Their proofs are unfinished and uncompiled.
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex read the primary sources, devised and proved the factorization, compared exact reference code against path enumeration and drafted the formalization package."
+      prompting_notes: "vltanh directed catalogue research, required primary source checking, and deferred Lean compilation."
+
+fidelity:
+  divergences: >-
+    Lean uses rational scores with explicit unreachable states. The mathematical
+    phase starts after the matched seeds and scores are fixed. Its recursive
+    recurrence is extensional. The complexity counts refer to the table
+    implementation in the manuscript and Python. The theorem about perturbation
+    bands implies uniqueness when only one endpoint lies inside the band.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "The manuscript and formal statement signatures were compared at source level."
+
+alignment:
+  namespace: "DomainBoundariesChallenge"
+  statements:
+    - source: "Theorem 1, exact signed score in one oriented quadrant"
+      lean: "DomainBoundariesChallenge.oriented_recurrence_exact"
+      module: "DomainBoundaries.Solution"
+      status: stated
+    - source: "Theorem 1, group optimum"
+      lean: "DomainBoundariesChallenge.common_boundary_optimum"
+      module: "DomainBoundaries.Solution"
+      status: stated
+    - source: "Theorem 1, all boundary ties"
+      lean: "DomainBoundariesChallenge.boundary_ties_factor"
+      module: "DomainBoundaries.Solution"
+      status: stated
+    - source: "Theorem 2, oriented path-length error bound"
+      lean: "DomainBoundariesChallenge.oriented_error_bound"
+      module: "DomainBoundaries.Solution"
+      status: stated
+    - source: "Theorem 2, weighted score error bound of each side"
+      lean: "DomainBoundariesChallenge.aggregate_error_bound"
+      module: "DomainBoundaries.Solution"
+      status: stated
+    - source: "Theorem 2, perturbed boundary lies inside the band"
+      lean: "DomainBoundariesChallenge.boundary_perturbation_band"
+      module: "DomainBoundaries.Solution"
+      status: stated
+
+acknowledgements: "Thompson et al. posed the problem. vltanh directed the project. Codex wrote the proof and formal draft. Lean and Mathlib supply the language and libraries."
