@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A four-species reticulation test against heterogeneous binary trees}
+\author{Formal Phylogenetics research note}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cavender asked whether binary character data on four species could give evidence for hybridization when nonhybrid alternatives include heterogeneous trees. A fourth sign moment and six pair correlations give a finite-sample test against an unknown common quartet topology with arbitrary site-specific symmetric binary branch probabilities. We exhibit positive four-cycle parameters that the test detects with probability approaching one. We also exhibit an open region of positive four-cycle parameters whose complete site distributions can be reproduced by mixtures on the same positive resolved tree. No procedure on the characters can distinguish these histories uniformly.
+\end{abstract}
+
+\section{Models and observables}
+
+Cavender \cite[pp.~219--223]{cavender} asks whether binary characters can support hybridization among four species. He exhibits a hybrid history with the same distribution as a homogeneous tree and points out that rejection of a simple tree does not exhaust the nonhybrid alternatives. His second model allows branch change probabilities to vary among characters on one common tree topology. Branch change probabilities may range from zero to one half.
+
+Let $X_i\in\{-1,1\}$ be the state at leaf $i\in\{1,2,3,4\}$. A symmetric binary edge of fidelity $f$ independently multiplies its parent's sign by a sign of mean $f$. It changes the state with probability $(1-f)/2$, where $0\le f\le1$. The root is uniform. The null consists of independent sites on a common topology, with arbitrary fidelity assignments on that topology at each site. The same null also includes independent sites with an unobserved branch regime, drawn from a possibly site-specific distribution on the same topology. An unresolved star can be written as a resolved tree with internal fidelity one. The observables at one site are the six pair sign moments $r_{ij}=\mathbb E[X_iX_j]$ and the fourth sign moment $q=\mathbb E[X_1X_2X_3X_4]$. For independent sites with different distributions, $r_{ij}$ and $q$ below are the averages of the corresponding site expectations. These observables are unchanged by reversing all signs at a site, so Cavender's eight pattern counts with species 1 coded as zero suffice.
+
+In the reticulation alternative, place leaves $1,2,3,4$ in order around a cycle and give its successive edges fidelities $a,b,c,d$. The cycle vertex at leaf 1 inherits from vertex 2 with probability $g$ and from vertex 4 otherwise. Each site independently chooses a parent edge, and uses the tree formed by deleting the unused edge. Edges common to the two displayed trees retain their parameters, as in \cite[Eq.~(1), Ex.~2.4]{cummings}. The pendant fidelities are $p_1,p_2,p_3,p_4$ and $P=\prod_i p_i$. Throughout the alternative, all eight fidelities and $g$ lie in $(0,1)$. Inserting the root on edge $23$ gives a binary rooted realization with two positive fidelities whose product is $b$. This preserves even moments and the uniform-root law.
+
+\begin{lemma}\label{lem:moments}
+On every resolved tree of split $ij\mid kl$, the moments satisfy $q\le r_{ij}$ and $q\le r_{kl}$ for every assignment of branch fidelities in $[0,1]$. For the positive four-cycle, its six moments, after division by the respective factors $p_i p_j$, and its fourth moment divided by $P$ are
+\[
+\begin{array}{c|ccccccc}
+ &r_{12}&r_{13}&r_{14}&r_{23}&r_{24}&r_{34}&q\\\hline
+\text{ratio}
+ &g a+(1-g)dcb &gab+(1-g)dc &gabc+(1-g)d
+ &b&bc&c&gac+(1-g)bd.
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+A sign product cancels every independent edge sign that appears an even number of times. In particular, the pair moments equal path products, as in \cite[Lemma~18]{matsen}. On a tree of split $ij\mid kl$, the fourth moment is $p_ip_jp_kp_l$, while the two same-side pair moments are $p_ip_j$ and $p_kp_l$. For the cycle, applying the path formula separately on the $1$--$2$--$3$--$4$ and $1$--$4$--$3$--$2$ paths and averaging gives the table. The fourth moment on the first path uses edges $a,c$, and on the second uses $d,b$. Inserting a uniform root on a subdivided edge replaces the sign on that edge by the product of the two new independent signs with the same mean. Stationarity and symmetry make the marginal law on the unsplit tree unchanged.
+\end{proof}
+
+\section{A finite-sample certificate}
+
+For moments $r$ and $q$ define
+\[
+ B(r,q)=q-\max\left\{\min(r_{12},r_{34}),\min(r_{13},r_{24}),\min(r_{14},r_{23})\right\}.
+\]
+Let $\widehat r_{ij}$ and $\widehat q$ be the corresponding empirical sign-product averages. Each sign average equals one minus twice the empirical fraction of odd parities on the relevant leaf set.
+
+\begin{theorem}\label{thm:test}
+Under the null, $B(r,q)\le0$. If each of the seven empirical odd-parity fractions is within $\eta$ of its averaged expected value, where $\eta\ge0$, then $|B(\widehat r,\widehat q)-B(r,q)|\le4\eta$. Hence the rule $B(\widehat r,\widehat q)>4\eta$ has no false positive on this event, and reports a violation on this event for every alternative with $B(r,q)>8\eta$. For $n\ge1$ independent sites, choosing
+\[
+ \eta=\sqrt{\frac{\log(14/\alpha)}{2n}},\qquad 0<\alpha<1,
+\]
+gives a test of size at most $\alpha$. An alternative of fixed margin $B(r,q)>0$ is detected with probability at least $1-\alpha$ when $n>32\log(14/\alpha)/B(r,q)^2$.
+\end{theorem}
+\begin{proof}
+For the common split, the two bounds of Lemma~\ref{lem:moments} survive averaging independently of any correlation among branch parameters within a site. They survive conditioning and averaging over a latent assignment as well. Minimum and maximum do not increase coordinatewise maximum error. Each sign moment has error at most $2\eta$, giving the deterministic bound and decision implications. For each parity observable, Hoeffding's inequality for independent variables in $[0,1]$ applies without requiring identical site laws \cite[Theorem~2]{hoeffding}. A union bound over seven observables bounds the probability of any large error by $14e^{-2n\eta^2}$. Substitution gives the assertions.
+\end{proof}
+
+\begin{theorem}\label{thm:witness}
+There is a nonempty open region of positive four-cycle parameters with $B(r,q)>0$. In particular, take $a=d=p_i=99/100$, $b=2/5$, $c=7/10$ and $g=1/6$. The score is $7181104491/200000000000>1/30$.
+\end{theorem}
+\begin{proof}
+Evaluate the seven rational moments in Lemma~\ref{lem:moments}. The maximum of the three smaller pair moments is $r_{23}=9801/25000$ and the fourth moment is $85589104491/200000000000$. The score is positive and continuous in the parameters.
+\end{proof}
+
+The test gives conditional evidence for a reticulation if the candidates are the stated heterogeneous trees and positive four-cycles. It also rejects a broader model of nonhybrid history than fixed-length CFN. It does not assign biological cause in the presence of unmodeled alternatives such as asymmetric state changes or a species tree carrying several gene-tree topologies.
+
+\section{Exact overlap with a positive heterogeneous tree}
+
+\begin{theorem}\label{thm:overlap}
+There is also a nonempty open region of positive four-cycle parameters whose full site laws lie in a mixture of eight fixed CFN branch assignments on the same resolved topology $12\mid34$. All branch fidelities in the eight assignments lie strictly between zero and one. An iid law in the overlap has the same law of an alignment of every finite length under the two mechanisms.
+\end{theorem}
+\begin{proof}
+Use the positive cycle with $a=b=c=d=g=1/2$ and $p_i=1/4$. Its seven moments are $(5/256,1/64,5/256,1/32,1/64,1/32,1/1024)$ in the order of Lemma~\ref{lem:moments}. For each subset in the following table choose pendant fidelity $9/10$ on the listed leaves and $1/10$ elsewhere, with internal fidelity $19/20$ on split $12\mid34$.
+\[
+\begin{array}{c|rrrrrrrr}
+ \text{subset} & \varnothing & 12&13&14&23&24&34&1234\\
+ \text{weight numerator} & 24683491 &204835&28885&249885&657885&28885&592435&13859
+\end{array}
+\]
+The common denominator is $26460160$. Substituting the eight assignments in the pair path formula and the fourth-moment formula of Lemma~\ref{lem:moments} verifies all seven equalities. The weights sum to one.
+
+For the open claim, append a leading coordinate $1$ to each moment vector and put the eight vectors in columns in the given order. The matrix determinant is $18149023744/152587890625$. Equivalently, first multiply each of the four cross-pair rows by $20/19$ and compute the determinant of the resulting matrix with pendant factors alone. Since the matrix is invertible, the weights solving the eight equalities are continuous functions of the target vector. They are all strictly positive at the displayed cycle. A neighborhood of cycle parameters therefore still represents mixtures of those same eight tree assignments.
+
+On a uniform-root symmetric binary model, complementing the four signs preserves the law and all odd moments vanish. The empty, pair and fourfold sign products determine the entire law by Fourier inversion \cite[Sec.~2.2]{matsen}. The equality of these moments thus gives equality of the full single-site laws, hence of their iid products.
+\end{proof}
+
+In the overlap any test with size at most $\alpha$ against the heterogeneous tree also has power at most $\alpha$ at the matched reticulation. This concerns full site laws, rather than equality of pairwise summaries alone.
+
+\section{Prior work and scope}
+
+Gross and Long \cite[Prop.~4.7]{gross} give the algebraic dimensions of four-leaf CFN cycle models. Their result separates the four-cycle generically from single homogeneous trees and smaller cycles. Matsen, Mossel and Steel \cite[Cor.~17, Obs.~20--21, Prop.~22]{matsen} describe the fixed-tree mixture polytopes and already imply that many displayed-tree laws lie inside the star mixture polytope. Our overlap witness uses a single fixed resolved topology and strictly interior branch parameters in all regimes. The relevant prior catalogue draft for \texttt{frohn2026.1} \cite{prior} tests a four-cycle against one homogeneous tree or a specified triangle family, and records a separate ambiguity between triangle networks. The null in Theorem~\ref{thm:test} allows arbitrary site-specific branch assignments on a fixed CFN tree. Theorem~\ref{thm:overlap} shows why even that stronger test cannot yield uniform detection.
+
+\paragraph{Credits.} James A. Cavender posed the question. The-Anh Vu-Le directed the catalogue research. OpenAI Codex found the test and the two witnesses, drafted the argument and Lean statements, and ran the finite checks. The draft Lean code is uncompiled.
+
+\begin{thebibliography}{9}
+\bibitem{cavender} J.~A.~Cavender. Tests of phylogenetic hypotheses under generalized models. \emph{Math. Biosci.} 54 (1981), 217--229. \href{https://doi.org/10.1016/0025-5564(81)90087-0}{DOI}.
+\bibitem{cummings} J.~Cummings, B.~Hollering and C.~Manon. Invariants for level-1 phylogenetic networks under the Cavendar--Farris--Neyman model. \emph{Adv. Appl. Math.} 153 (2024), 102633. \href{https://arxiv.org/abs/2102.03431}{Author manuscript}.
+\bibitem{gross} E.~Gross and C.~Long. Distinguishing phylogenetic networks. \emph{SIAM J. Appl. Algebra Geometry} 2 (2018), 72--93. \href{https://doi.org/10.1137/17M1134238}{DOI}.
+\bibitem{matsen} F.~A.~Matsen, E.~Mossel and M.~Steel. Mixed-up trees: the structure of phylogenetic mixtures. \emph{Bull. Math. Biol.} 70 (2008), 1115--1139. \href{https://doi.org/10.1007/s11538-007-9293-y}{DOI}.
+\bibitem{hoeffding} W.~Hoeffding. Probability inequalities for sums of bounded random variables. \emph{J. Amer. Statist. Assoc.} 58 (1963), 13--30. \href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\bibitem{prior} Formal Phylogenetics. Population failure and margin calibration for the dyadic-closure quartet classifier. Draft at \href{https://github.com/vltanh/phylogenetics-open-questions/tree/f1297b3bfc2cedddc8c07ef49c1a7b83b43e6ff7/answers/packages/frohn2026.1-four-cycle-calibration}{f1297b3bf}.
+\end{thebibliography}
+\end{document}
