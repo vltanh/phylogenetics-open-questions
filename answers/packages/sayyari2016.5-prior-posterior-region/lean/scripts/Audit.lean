@@ -1,16 +1,15 @@
-module
-public meta import Lean.Elab.Command
-import all PriorRegion.Defs
-import all PriorRegion.Moments
-import all PriorRegion.Posterior
-import all PriorRegion.Unbounded
-import all PriorRegion.Coordinates
-import all PriorRegion.Solution
+import Lean.Elab.Command
+import PriorRegion.Defs
+import PriorRegion.Moments
+import PriorRegion.Posterior
+import PriorRegion.Unbounded
+import PriorRegion.Coordinates
+import PriorRegion.Solution
 
 open Lean Elab Command
 namespace PriorAudit
-meta def allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-meta def selected : List Name := [
+def allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+def selected : List Name := [
   ``PriorRegion.mix_endpoints,
   ``PriorRegionChallenge.mix_endpoints,
   ``PriorRegion.mix_interval,

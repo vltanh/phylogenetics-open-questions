@@ -34,7 +34,7 @@ def oddsCoordinate (b t : ℝ) : ℝ := (3 * Real.exp t - 2) ^ b
 def branchCoordinate (b z : ℝ) : ℝ := Real.log ((z ^ (1 / b) + 2) / 3)
 
 /-- The common density tilted by the lowest-count likelihood. -/
-def tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω) (h : Ω → ℝ≥0) : Measure Ω :=
+def tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω) (h : Ω → NNReal) : Measure Ω :=
   ENNReal.ofReal (1 / (∫ ω, (h ω : ℝ) ∂π)) •
     π.withDensity (fun ω => (h ω : ℝ≥0∞))
 
@@ -112,29 +112,29 @@ theorem posterior_valid {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
   sorry
 
 theorem integral_tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
+    (h : Ω → NNReal) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
     (g : Ω → ℝ) :
     (∫ ω, g ω ∂tilt π h) =
       (∫ ω, (h ω : ℝ) * g ω ∂π) / (∫ ω, (h ω : ℝ) ∂π) := by
   sorry
 
 theorem tilt_probability {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π) :
+    (h : Ω → NNReal) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π) :
     IsProbabilityMeasure (tilt π h) := by
   sorry
 
 theorem tilt_support {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) {p : Ω → Prop} (hp : ∀ᵐ ω ∂π, p ω) :
+    (h : Ω → NNReal) {p : Ω → Prop} (hp : ∀ᵐ ω ∂π, p ω) :
     ∀ᵐ ω ∂tilt π h, p ω := by
   sorry
 
 theorem integrable_tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) {g : Ω → ℝ}
+    (h : Ω → NNReal) (hh : Measurable h) {g : Ω → ℝ}
     (hg : Integrable (fun ω => (h ω : ℝ) * g ω) π) : Integrable g (tilt π h) := by
   sorry
 
 theorem bayes_moments {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
+    (h : Ω → NNReal) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
     (z : Ω → ℝ) (φ : ℝ → ℝ) :
     normalize (∫ ω, (h ω : ℝ) * φ (z ω) ∂π)
       (∫ ω, (h ω : ℝ) * z ω ∂π) (∫ ω, (h ω : ℝ) ∂π) =
@@ -142,7 +142,7 @@ theorem bayes_moments {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
   sorry
 
 theorem prior_region_necessity {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
+    (h : Ω → NNReal) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
     (z : Ω → ℝ) {α l u : ℝ} (hα : 1 ≤ α) (hl : 0 ≤ l) (hlu : l < u)
     (hz : Integrable z (tilt π h))
     (hp : Integrable (fun ω => (z ω) ^ α) (tilt π h))

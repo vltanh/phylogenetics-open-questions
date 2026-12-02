@@ -34,7 +34,7 @@ def oddsCoordinate (b t : ℝ) : ℝ := (3 * Real.exp t - 2) ^ b
 def branchCoordinate (b z : ℝ) : ℝ := Real.log ((z ^ (1 / b) + 2) / 3)
 
 /-- The common density tilted by the lowest-count likelihood. -/
-def tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω) (h : Ω → ℝ≥0) : Measure Ω :=
+def tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω) (h : Ω → NNReal) : Measure Ω :=
   ENNReal.ofReal (1 / (∫ ω, (h ω : ℝ) ∂π)) •
     π.withDensity (fun ω => (h ω : ℝ≥0∞))
 
@@ -68,11 +68,13 @@ theorem convex_below_chord {φ : ℝ → ℝ} {l u x : ℝ} (hlu : l < u)
   have hab : (u - x) / (u - l) + (x - l) / (u - l) = 1 := by
     field_simp [hd.ne']; ring
   have hs := hc.2 ⟨le_rfl, hlu.le⟩ ⟨hlu.le, le_rfl⟩ ha hb hab
-  have hm : (u - x) / (u - l) • l + (x - l) / (u - l) • u = x := by
-    simp only [smul_eq_mul]
-    field_simp [hd.ne']; ring
+  simp only [smul_eq_mul] at hs
+  have hm : ((u - x) / (u - l)) * l + ((x - l) / (u - l)) * u = x := by
+    field_simp [hd.ne'] <;> ring
   rw [hm] at hs
-  convert hs using 1 <;> simp only [smul_eq_mul, chord] <;> ring
+  convert hs using 1
+  unfold chord
+  ring
 
 theorem chord_affine {φ : ℝ → ℝ} {l u x : ℝ} (hlu : l < u) :
     chord φ l u x = φ l + ((φ u - φ l) / (u - l)) * (x - l) := by
@@ -99,7 +101,8 @@ theorem integral_moment_bounds {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
     filter_upwards [hs] with ω hω
     simpa [chord_affine hlu, d] using convex_below_chord hlu hc hω
   convert hle using 1
-  rw [integral_add (integrable_const _) ((hf.sub (integrable_const _)).const_mul d)]
+  have hm : Integrable (fun ω => d * (f ω - l)) μ := (hf.sub (integrable_const _)).const_mul d
+  rw [integral_add (f := fun _ : Ω => φ l) (g := fun ω => d * (f ω - l)) (integrable_const _) hm]
   simp only [integral_const, probReal_univ, one_smul,
     integral_const_mul, integral_sub hf (integrable_const _)]
   simp [chord_affine hlu, d]
@@ -177,7 +180,7 @@ theorem normalize_to_odds {a b c : ℝ} (hc : c ≠ 0) :
   rw [ha, hb, mul_one] at h
   rw [h]
   ext i
-  fin_cases i <;> simp [normalize, posterior, add_comm, add_left_comm]
+  fin_cases i <;> simp [normalize, posterior, add_comm, add_left_comm, add_assoc]
 
 theorem posterior_odds {x y : ℝ} (hD : 1 + x + y ≠ 0) :
     posterior x y 1 / posterior x y 2 = x ∧
@@ -207,29 +210,29 @@ theorem posterior_valid {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
 
 /-- The change of branch prior is genuine Bayes reweighting, not a free posterior assumption. -/
 theorem integral_tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
+    (h : Ω → NNReal) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
     (g : Ω → ℝ) :
     (∫ ω, g ω ∂tilt π h) =
       (∫ ω, (h ω : ℝ) * g ω ∂π) / (∫ ω, (h ω : ℝ) ∂π) := by
   rw [tilt, integral_smul_measure, ENNReal.toReal_ofReal (by positivity),
-    integral_withDensity_eq_integral_smul hh]
+    integral_withDensity_eq_integral_smul hh g]
   simp only [NNReal.smul_def, smul_eq_mul]
   ring
 
 theorem tilt_probability {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π) :
+    (h : Ω → NNReal) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π) :
     IsProbabilityMeasure (tilt π h) := by
   apply isProbabilityMeasure_iff_real.mpr
   have h1 := integral_tilt π h hh hZ (fun _ => (1 : ℝ))
   simpa [hZ.ne'] using h1
 
 theorem tilt_support {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) {p : Ω → Prop} (hp : ∀ᵐ ω ∂π, p ω) :
+    (h : Ω → NNReal) {p : Ω → Prop} (hp : ∀ᵐ ω ∂π, p ω) :
     ∀ᵐ ω ∂tilt π h, p ω := by
-  exact ae_mono' (smul_absolutelyContinuous.trans (withDensity_absolutelyContinuous π _)) hp
+  exact (Measure.smul_absolutelyContinuous.trans (withDensity_absolutelyContinuous π _)).ae_le hp
 
 theorem integrable_tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) {g : Ω → ℝ}
+    (h : Ω → NNReal) (hh : Measurable h) {g : Ω → ℝ}
     (hg : Integrable (fun ω => (h ω : ℝ) * g ω) π) : Integrable g (tilt π h) := by
   unfold tilt
   apply Integrable.smul_measure _ ENNReal.ofReal_ne_top
@@ -238,28 +241,33 @@ theorem integrable_tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
 
 /-- Evidence ratios are moments under the explicitly constructed tilted probability measure. -/
 theorem bayes_moments {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
+    (h : Ω → NNReal) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
     (z : Ω → ℝ) (φ : ℝ → ℝ) :
     normalize (∫ ω, (h ω : ℝ) * φ (z ω) ∂π)
       (∫ ω, (h ω : ℝ) * z ω ∂π) (∫ ω, (h ω : ℝ) ∂π) =
     posterior (∫ ω, z ω ∂tilt π h) (∫ ω, φ (z ω) ∂tilt π h) := by
   rw [normalize_to_odds hZ.ne', integral_tilt π h hh hZ, integral_tilt π h hh hZ]
 
+set_option maxHeartbeats 1200000 in
 /-- The exact support envelope for arbitrary continuous or discrete common priors. -/
 theorem prior_region_necessity {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω)
-    (h : Ω → ℝ≥0) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
+    (h : Ω → NNReal) (hh : Measurable h) (hZ : 0 < ∫ ω, (h ω : ℝ) ∂π)
     (z : Ω → ℝ) {α l u : ℝ} (hα : 1 ≤ α) (hl : 0 ≤ l) (hlu : l < u)
     (hz : Integrable z (tilt π h))
     (hp : Integrable (fun ω => (z ω) ^ α) (tilt π h))
     (hs : ∀ᵐ ω ∂π, z ω ∈ Icc l u) :
     TwoAtomMoments (fun t : ℝ => t ^ α) l u
       (∫ ω, z ω ∂tilt π h) (∫ ω, (z ω) ^ α ∂tilt π h) := by
-  letI := tilt_probability π h hh hZ
-  apply (power_moment_iff hα hl hlu).2
-  exact integral_moment_bounds (tilt π h) hlu
-    ((convexOn_rpow hα).subset (fun _ hx => hl.trans hx.1) (convex_Icc _ _))
-    (Real.continuous_rpow_const (zero_le_one.trans hα)).continuousOn hz hp
-    (tilt_support π h hs)
+  let μ := tilt π h
+  letI : IsProbabilityMeasure μ := tilt_probability π h hh hZ
+  let φ : ℝ → ℝ := fun t => t ^ α
+  have hs' : ∀ᵐ ω ∂μ, z ω ∈ Icc l u := tilt_support π h hs
+  have hc : ConvexOn ℝ (Icc l u) φ :=
+    (convexOn_rpow hα).subset (fun _ hx => hl.trans hx.1) (convex_Icc _ _)
+  have cont : ContinuousOn φ (Icc l u) :=
+    (Real.continuous_rpow_const (zero_le_one.trans hα)).continuousOn
+  have hm := integral_moment_bounds (f := z) (φ := φ) μ hlu hc cont hz hp hs'
+  exact (power_moment_iff (x := ∫ ω, z ω ∂μ) (y := ∫ ω, φ (z ω) ∂μ) hα hl hlu).mpr hm
 
 /-- Inverse Bayes: division by the positive lowest-count likelihood gives a prior witness. -/
 theorem inverse_bayes_two_atoms {l t w H₀ H₁ : ℝ} (hH₀ : 0 < H₀) (hH₁ : 0 < H₁)

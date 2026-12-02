@@ -35,11 +35,13 @@ theorem convex_below_chord {φ : ℝ → ℝ} {l u x : ℝ} (hlu : l < u)
   have hab : (u - x) / (u - l) + (x - l) / (u - l) = 1 := by
     field_simp [hd.ne']; ring
   have hs := hc.2 ⟨le_rfl, hlu.le⟩ ⟨hlu.le, le_rfl⟩ ha hb hab
-  have hm : (u - x) / (u - l) • l + (x - l) / (u - l) • u = x := by
-    simp only [smul_eq_mul]
-    field_simp [hd.ne']; ring
+  simp only [smul_eq_mul] at hs
+  have hm : ((u - x) / (u - l)) * l + ((x - l) / (u - l)) * u = x := by
+    field_simp [hd.ne'] <;> ring
   rw [hm] at hs
-  convert hs using 1 <;> simp only [smul_eq_mul, chord] <;> ring
+  convert hs using 1
+  unfold chord
+  ring
 
 theorem chord_affine {φ : ℝ → ℝ} {l u x : ℝ} (hlu : l < u) :
     chord φ l u x = φ l + ((φ u - φ l) / (u - l)) * (x - l) := by
@@ -66,7 +68,8 @@ theorem integral_moment_bounds {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
     filter_upwards [hs] with ω hω
     simpa [chord_affine hlu, d] using convex_below_chord hlu hc hω
   convert hle using 1
-  rw [integral_add (integrable_const _) ((hf.sub (integrable_const _)).const_mul d)]
+  have hm : Integrable (fun ω => d * (f ω - l)) μ := (hf.sub (integrable_const _)).const_mul d
+  rw [integral_add (f := fun _ : Ω => φ l) (g := fun ω => d * (f ω - l)) (integrable_const _) hm]
   simp only [integral_const, probReal_univ, one_smul,
     integral_const_mul, integral_sub hf (integrable_const _)]
   simp [chord_affine hlu, d]

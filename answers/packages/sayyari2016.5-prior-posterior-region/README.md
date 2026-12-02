@@ -1,6 +1,6 @@
 # The complete prior-sensitivity region of local quartet posteriors
 
-Research draft for **`sayyari2016.5` (2016)**: how branch-length priors affect local branch support. The [paper](docs/paper.pdf) and [TeX](docs/paper.tex) give the full proof. This is a **source-reviewed, uncompiled Lean draft** and a prepared Palomar package. The original broader question remains partial.
+Research draft for **`sayyari2016.5` (2016)**: how branch-length priors affect local branch support. The [paper](docs/paper.pdf) and [TeX](docs/paper.tex) give the full proof. The repository supplies a Lean-verified formalization and a prepared Palomar package. The original broader question remains partial.
 
 ## Result
 
@@ -53,7 +53,7 @@ The example target `(0.7,0.2,0.1)` is attainable for counts `(12,7,2)`; the calc
 | Proposition 5, ties and topology priors | `corrected_topology_odds`, `positive_tied_top_attainment`, `positive_tied_bottom_attainment`, `strict_mean_gt_one`, `posterior_tied_top`, `posterior_tied_bottom`, `posterior_uniform` |
 | Single-point prior criterion | `point_prior_iff`, `branchCoordinate_inverse` |
 
-Every statement has a complete proof script; only the independent Challenge has intentional proof placeholders. No solution admits or custom axioms were found by the source scan. **Lean elaboration, kernel verification, runtime axiom inspection, Comparator and NanoDa have not run.** These are not machine-verified claims. No Palomar submission or acceptance is claimed.
+The pinned Lean build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all 50 Solution targets through Comparator. The Challenge contains the intentional target placeholders.
 
 ## Scope still open
 
