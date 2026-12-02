@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Certified finite-state truncation of the Long Indel alignment recurrence}
+\author{The-Anh Vu-Le (research direction) \and OpenAI Codex (AI-assisted draft)}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The Long Indel alignment recurrence uses four joint tables of the lengths of two unmatched runs. Given their entries on a square of side $c+1$, we construct a single-character weighted pair machine for the contributions that stay in the square. A second machine using a product bound on the missing entries gives a rigorous upper likelihood. Both machines use $O(c+1)$ states and $O((c+1)^2)$ arcs, and forward inference on two strings of lengths $m,n$ uses $O((c+1)^2(m+1)(n+1))$ arithmetic operations. The lower posterior is the exact alignment posterior conditioned on the cap. The two likelihoods certify its error in total variation for the observed strings.
+\end{abstract}
+
+\section{The question and input}
+
+Miklós, Lunter and Holmes ask in their Discussion, p.~537, for a single-character pair-HMM approximation to the Long Indel recurrence with a quadratic alignment computation \cite{mlh}. Their model distinguishes the elementary event rates $\lambda_\ell,\mu_\ell$ for lengths $\ell\geq1$ (p.~531, equations (7)--(8)) from the finite-time probabilities of observing two unmatched runs between homologous pairs. Reversibility imposes $\lambda_\ell=\gamma^\ell\mu_\ell$, while the elementary deletion rates are left as a sequence. Their experiments include both geometric and mixture-of-two-geometric instances (Table~2, p.~535). Neither assumption directly factorizes the finite-time two-count tables.
+
+We take as input the four nonnegative tables $K_{\mathrm{IM}},K_{\mathrm{MM}},K_{\mathrm{ME}},K_{\mathrm{IE}}:\mathbb N^2\to\mathbb R_{\geq0}$. These are $L,N,R,B$, respectively, in \cite[Table~1 and Fig.~3]{mlh}. The indices $(a,b)$ count unmatched symbols of the first and second strings. The two transitions entering Middle append a homologous symbol pair. The other two end the path. In particular, Initial to End has no homologous pair. The entries may be the exact fixed-time probabilities or the numbers from the finite-trajectory approximation of \cite[pp.~533--534]{mlh}. The guarantees below are to the chosen input tables.
+
+Fix observed strings $x_1,\dots,x_m$ and $y_1,\dots,y_n$. A skeleton $\omega$ is a possibly empty list of pairs $(i,j)$ with both coordinates strictly increasing. The unmatched counts are determined by the gaps between successive pairs and at the two ends. A skeleton with $k>0$ matches has one IM zone, $k-1$ MM zones and one ME zone. The empty skeleton has the single IE zone with counts $(m,n)$. This agrees with \cite[Algorithm]{mlh}, where interchange of two unmatched columns of different kinds within a zone leaves the alignment unchanged. Use nonnegative single-letter factors for unmatched letters and a nonnegative factor for each homologous pair. For the source's conditional likelihood given $x$, the first-string unmatched factors are $1$, the second-string unmatched factors are the equilibrium letter probabilities, and a homologous pair uses its substitution probability. Let $Q(\omega)$ be the product of all these factors. The skeleton weight and likelihood are
+\[
+ w(\omega)=Q(\omega)\prod_{(t,a,b)\in z(\omega)}K_t(a,b),
+ \qquad Z=\sum_\omega w(\omega),
+\]
+where $z(\omega)$ is the ordered list of zone types and lengths. The source's joint likelihood multiplies $Z$ by the same fixed ancestral factor for all skeletons.
+
+\section{Two finite-state recurrences}
+
+Fix an integer $c\geq0$ and put $S_c=\{0,\dots,c\}^2$. Let $K^-_t$ equal $K_t$ on $S_c$ and vanish elsewhere. For a likelihood upper bound, suppose $M_t\geq0$, $0<r_t,s_t\leq1$ satisfy
+\begin{equation}\label{env}
+ K_t(a,b)\leq M_t r_t^a s_t^b\qquad ((a,b)\notin S_c).
+\end{equation}
+Define $K^+_t$ to equal $K_t$ on $S_c$ and $M_tr_t^a s_t^b$ outside it. A sufficient condition for \eqref{env} is an upper bound $M_t$ on $\sum_{a,b}K_t(a,b)r_t^{-a}s_t^{-b}$, since this sum has nonnegative terms. For a finite input table a maximum of its scaled entries is sufficient. For probability entries the choice $M_t=r_t=s_t=1$ always works and may be loose.
+
+Each machine uses silent arcs and emissions of types $(1,0),(0,1),(1,1)$. Gap emissions multiply by the appropriate single-letter factor and match emissions multiply by the homologous-pair factor. All paths that realize a particular zone emit the unmatched first-string symbols before the unmatched second-string symbols.
+
+\begin{theorem}[Compilation]\label{thm:compiler}
+For each of $K^-$ and $K^+$ there is a weighted pair machine with $O(c+1)$ states and $O((c+1)^2)$ arcs. Its complete paths on fixed observed strings are in weight-preserving correspondence with the positive-weight skeletons of the respective table recurrence, up to optional paths of weight zero. Its forward likelihood uses $O((c+1)^2(m+1)(n+1))$ arithmetic operations after the in-square entries and envelope coefficients are available.
+\end{theorem}
+\begin{proof}
+For each zone type give a separate copy of the following module. A first-string spine $D_0,\dots,D_c$ emits one first-string symbol per step, so exactly $a$ symbols lead to $D_a$. From $D_a$ put a silent arc to $I_b$ of weight $K_t(a,b)$ for each $b\in\{0,\dots,c\}$. The shared countdown $I_b,\dots,I_0$ emits one second-string symbol per step. Spine and countdown steps have unit scalar weights before letter factors. The path with zone length $(a,b)$ uses exactly one table arc, uniquely specified by those two lengths. It exits, emitting a match for a zone entering Middle. An ending zone exits silently.
+
+For the upper machine add two disjoint routes with supports $a>c,\ b\geq0$ and $a\leq c,\ b>c$. In the first route, emit $c+1$ first-string symbols along a forced prefix with scalar weight $M_t r_t^{c+1}$. A first-string loop then emits $a-(c+1)$ first-string symbols at scalar weight $r_t$ per step. A silent exit leads to a second-string loop of scalar weight $s_t$ per step, which emits $b$ second-string symbols. In the second route a bounded first-string spine has scalar edge weight $r_t$ and can exit at any length $a\leq c$. It then enters a forced prefix of $c+1$ second-string steps with scalar weight $M_t s_t^{c+1}$, followed by the second-string loop of weight $s_t$. The upper machine uses the same final exits as the lower one. Each route uses $O(c+1)$ additional states and arcs. For each length in its support there is exactly one route of weight $M_t r_t^a s_t^b$ before the symbol factors. The two supports are disjoint from each other and the square.
+
+Join the modules at Initial, Middle and End. Every return to Middle consumes a match, so the silent subgraph has no directed cycle. A skeleton determines all module visits and counts and hence its path. Conversely the match arcs of a complete path specify a skeleton. Products of scalar and symbol weights agree. Process grid cells by increasing coordinates, and process the states in a topological ordering of silent arcs inside each cell. At most a constant number of arithmetic operations per transition and grid cell is sufficient. The count starts from supplied tables and uses unit-cost arithmetic.
+\end{proof}
+
+Let $Z^-,Z^+$ denote the likelihoods computed by Theorem~\ref{thm:compiler}. For fixed strings their sums are finite, including when an envelope ratio is $1$. The upper machine is a weighted envelope and need not be a probability model across input strings.
+
+\begin{theorem}[Observed-pair certificate]\label{thm:certificate}
+We have $Z^-\leq Z\leq Z^+$. When $Z^->0$, let $P^-$ and $P$ be the normalized lower and original weights on skeletons. Then $P^-=P(\,\cdot\mid E_c)$, where $E_c$ is the event that all zones have lengths in $S_c$, and
+\[
+ \|P-P^-\|_{\mathrm{TV}}=1-Z^-/Z\leq 1-Z^-/Z^+.
+\]
+The same upper bound applies to the absolute posterior-probability error of any event. If $c\geq\max(m,n)$, then $Z^-=Z=Z^+$.
+\end{theorem}
+\begin{proof}
+Pointwise $0\leq K^-_t\leq K_t\leq K^+_t$. This order is preserved by nonnegative products within a skeleton and summation over skeletons. The lower weight equals the original on $E_c$ and vanishes off it, so $P(E_c)=Z^-/Z$ and the lower posterior is the stated conditioning. On $E_c$, $P^--P$ is nonnegative and sums to $1-P(E_c)$. Outside $E_c$, $P-P^-$ also sums to $1-P(E_c)$. Halving the sum of absolute differences proves the equality. The upper bound follows from $Z\leq Z^+$ and the event bound follows from the finite total-variation formula. Each feasible zone consumes at most $m$ first-string and $n$ second-string symbols, which proves the last assertion.
+\end{proof}
+
+A deterministic refinement can start at any cap, increase it (for example by doubling $c+1$), and stop when $Z^->0$ and the desired certificate is met, or when $c\geq\max(m,n)$. If the exact likelihood there is zero, a normalized posterior is undefined. At fixed cap the computation is quadratic in the maximum length. The certificate makes the dependence on accuracy specific to the observed pair. It gives no fixed cap that guarantees a prescribed relative error for all inputs. Even with $0<r_t,s_t<1$, a particular observed pair can force a long unmatched run. Finite-trajectory truncation in the input tables introduces its own error when the target is the exact continuous-time model.
+
+\section{Comparison with earlier results}
+
+Knudsen and Miyamoto \cite{km} use a pair HMM for a model with geometric elementary indel lengths. De Maio \cite[pp.~239, 243--244 and Discussion]{dm} derives geometric-run probabilities in a three-state pair HMM for the general geometric indel model. Its boundary treatment samples a region of an infinite alignment. Holmes \cite[Materials and Methods and Discussion]{holmes} coarse-grains compositions of finite-state transducers and obtains ordinary differential equations for a three-state approximation to the general geometric indel process. That machine allows more combinations of consecutive unmatched runs and its accuracy is evaluated numerically. Both papers give concrete realizations of the proposed speedup for geometric elementary events. Their results give no two-sided likelihood inequality for the four supplied Long Indel boundary and interior tables. Wang, Keightley and Johnson \cite[Methods]{wang} give a one-dimensional gap-state ladder in an alignment model that excludes adjacent opposite gaps and discuss geometric-mixture states. Lunter et al.\ \cite[Fig.~5A and Models and probabilistic alignment]{lunter} implement a mixture of two geometric alignment gap laws by duplicating gap states and add padding states at both ends. This specifies the observable gap-run laws of an alignment HMM. It does not derive those laws from the finite-time four-zone recurrence. In Theorem~\ref{thm:compiler} the shared countdown and table arc preserve an arbitrary joint dependence within the square. Theorem~\ref{thm:certificate} addresses inference once the entries and envelope are supplied. It leaves open efficient construction of tight envelopes for unrestricted elementary rates and a uniform speed--accuracy guarantee.
+
+\section*{Credit}
+The question and four-zone factorization are due to István Miklós, Gerton A.\ Lunter and Ian Holmes. The-Anh Vu-Le directed this work. OpenAI Codex developed the draft argument, implementation checks, draft Lean statements and Palomar files. The Lean proofs remain unfinished.
+
+\begin{thebibliography}{9}
+\bibitem{mlh} I.~Miklós, G.~A.\ Lunter, and I.~Holmes. A {Long Indel} Model For Evolutionary Sequence Alignment. \emph{Molecular Biology and Evolution} 21(3), 529--540, 2004. \href{https://doi.org/10.1093/molbev/msh043}{doi:10.1093/molbev/msh043}.
+\bibitem{km} B.~Knudsen and M.~M.\ Miyamoto. Sequence Alignments and Pair Hidden Markov Models Using Evolutionary History. \emph{Journal of Molecular Biology} 333(2), 453--460, 2003. \href{https://doi.org/10.1016/j.jmb.2003.08.015}{doi:10.1016/j.jmb.2003.08.015}.
+\bibitem{dm} N.~De Maio. The Cumulative Indel Model: Fast and Accurate Statistical Evolutionary Alignment. \emph{Systematic Biology} 70(2), 236--257, 2021. \href{https://doi.org/10.1093/sysbio/syaa050}{doi:10.1093/sysbio/syaa050}.
+\bibitem{holmes} I.~Holmes. A Model of Indel Evolution by Finite-State, Continuous-Time Machines. \emph{Genetics} 216(4), 1187--1204, 2020. \href{https://doi.org/10.1534/genetics.120.303630}{doi:10.1534/genetics.120.303630}.
+\bibitem{wang} J.~Wang, P.~D.\ Keightley, and T.~Johnson. MCALIGN2: Faster, accurate global pairwise alignment of non-coding DNA sequences based on explicit models of indel evolution. \emph{BMC Bioinformatics} 7, 292, 2006. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC1534069/}{PMC1534069}.
+\bibitem{lunter} G.~Lunter, A.~Rocco, N.~Mimouni, A.~Heger, A.~Caldeira, and J.~Hein. Uncertainty in homology inferences: Assessing and improving genomic sequence alignment. \emph{Genome Research} 18(2), 298--309, 2008. \href{https://doi.org/10.1101/gr.6725608}{doi:10.1101/gr.6725608}.
+\end{thebibliography}
+\end{document}
