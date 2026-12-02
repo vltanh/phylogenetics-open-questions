@@ -70,10 +70,10 @@ def candidates (M : Model) (τ : ℚ) : Finset Endpoint :=
 def Feasible (M : Model) (τ : ℚ) (E : Finset Endpoint)
     (C : Endpoint → Finset ℕ) : Prop :=
   (∀ e ∈ E, Valid M e (C e) ∧ τ ≤ score M (C e)) ∧
-  E.Pairwise (Separated M)
+  (↑E : Set Endpoint).Pairwise (Separated M)
 
 def Packed (M : Model) (τ : ℚ) (E : Finset Endpoint) : Prop :=
-  E ⊆ candidates M τ ∧ E.Pairwise (Separated M)
+  E ⊆ candidates M τ ∧ (↑E : Set Endpoint).Pairwise (Separated M)
 
 def planScore (M : Model) (E : Finset Endpoint)
     (C : Endpoint → Finset ℕ) : ℚ := ∑ e ∈ E, score M (C e)
@@ -85,7 +85,7 @@ def retained (E : Finset Endpoint) (C : Endpoint → Finset ℕ) : Finset ℕ :=
   E.biUnion C
 
 def packingFamily (M : Model) (τ : ℚ) : Finset (Finset Endpoint) :=
-  (candidates M τ).powerset.filter (fun E => E.Pairwise (Separated M))
+  (candidates M τ).powerset.filter (fun E => (↑E : Set Endpoint).Pairwise (Separated M))
 
 def optimalPacking (M : Model) (τ : ℚ) : Finset Endpoint :=
   if h : (packingFamily M τ).Nonempty then
@@ -116,10 +116,10 @@ def rankUpper (e : Endpoint) : ℕ := e.2
 
 /-- Each genome gives a relaxation of the joint interval packing. -/
 def ReferencePacked (E : Finset Endpoint) : Prop :=
-  E.Pairwise (fun e f => e.2 < f.1 ∨ f.2 < e.1)
+  (↑E : Set Endpoint).Pairwise (fun e f => e.2 < f.1 ∨ f.2 < e.1)
 
 def GenomePacked (M : Model) (j : Fin M.g) (E : Finset Endpoint) : Prop :=
-  E.Pairwise (fun e f => upper M j e < lower M j f ∨ upper M j f < lower M j e)
+  (↑E : Set Endpoint).Pairwise (fun e f => upper M j e < lower M j f ∨ upper M j f < lower M j e)
 
 def triangularEndpoints (n : ℕ) : Finset Endpoint :=
   (Finset.range n).biUnion (fun b => (Finset.range (b + 1)).image (fun a => (a, b)))
