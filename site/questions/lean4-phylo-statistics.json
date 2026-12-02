@@ -11161,23 +11161,36 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 'Species Tree Estimation Without the Strict Molecular Clock', subsection 'Lack of Consistency in the Unrooted Case', p. 674",
-   "answer": "Yes: for any fixed sequence length, branch substitution probabilities can be chosen (a Felsenstein-zone quartet with small mutation rate) so that maximum likelihood outputs an incorrect quartet topology more often than the true one, under the CFN model.",
+   "answer": "Quartet faithfulness fails for every positive sequence length. For any fixed length, a symmetric two-state model on a suitably weighted quartet makes maximum likelihood select one wrong split more often than the true split when ties are broken uniformly.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "Claim 2 and the supporting inequality in Lemma 7 exhibit a fixed CFN gene quartet for each length, with a strict probability advantage for the wrong split under uniform ML tie-breaking. This addresses gene-tree estimation itself.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Long-Branch Attraction in Species Tree Estimation: Inconsistency of Partitioned Likelihood and Topology-Based Summary Methods",
        "url": "https://doi.org/10.1093/sysbio/syy061",
        "authors": "Roch, Nute, Warnow",
        "year": "2019",
-       "shows": "Proves (Claim 2 with Lemma 1) that for every sequence length $L > 1$ there is a Felsenstein-zone CFN quartet tree on which maximum likelihood returns a wrong quartet topology with higher probability than the true one, so quartet-faithfulness of ML fails at every sequence length."
+       "shows": "Roch, Nute and Warnow give multispecies-coalescent examples with a symmetric two-state substitution model and fixed locus length where fully partitioned maximum likelihood and standard topology-based summary procedures are statistically inconsistent as the number of loci grows."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Claim 2 and the supporting inequality in Lemma 7 exhibit a fixed CFN gene quartet for each length, with a strict probability advantage for the wrong split under uniform ML tie-breaking. This addresses gene-tree estimation itself.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syv016", "https://doi.org/10.1093/sysbio/syy061"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -12324,30 +12337,65 @@
    "tag": "problem",
    "state": "solved",
    "at": "Methods, 'Results for Type 1 methods under Mfsc', after Corollary 5, pp. 7–8",
-   "answer": "The quartet step of SVDquartets is consistent under the MSC, and SVDquartets with an exact quartet amalgamation method is consistent for any number of taxa, for generic parameters. With the paper's Theorem 4 this carries over to taxon deletion under Mfsc.",
+   "answer": "The SVDQuartets estimator is consistent on four taxa for independent sites and bounded-length multilocus data under the coalescent models in its proof. With exact quartet amalgamation, consistency for more taxa follows for generic parameters of the ultrametric exchangeable model and eligible analytic submodels. The taxon-deletion result in Nute et al. applies under its sampling conditions when complete-data tuple statistics have the required stability.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "Scope not yet recorded.",
+     "scope": "With a positive limiting gap between the correct and incorrect quartet scores, all quartets are recovered simultaneously on a fixed taxon set. The exact amalgamation theorem applies to these quartets. Extension to missing taxa depends on the tuple-statistic and sampling assumptions in Nute and colleagues' Theorem 4.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Phylogenomic Models from Tree Symmetries",
+       "url": "https://doi.org/10.1137/23m1558872",
+       "authors": "Elizabeth S. Allman, Colby Long, John A. Rhodes",
+       "year": "2024",
+       "shows": "Allman, Long and Rhodes establish consistency for unrooted trees of arbitrary size when SVDQuartets feeds an exact quartet amalgamation method. The proof covers generic parameters of the ultrametric exchangeable model and analytic submodels general enough to have the Jukes–Cantor model as a limit."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. With a positive limiting gap between the correct and incorrect quartet scores, all quartets are recovered simultaneously on a fixed taxon set. The exact amalgamation theorem applies to these quartets. Extension to missing taxa depends on the tuple-statistic and sampling assumptions in Nute and colleagues' Theorem 4.",
+        "evidence": ["https://doi.org/10.1186/s12864-018-4619-8", "https://doi.org/10.1137/23m1558872", "https://par.nsf.gov/servlets/purl/10516816"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Theorem 0.5 establishes the quartet estimation premise for four taxa under the stated models. Extending the guarantee to a larger species tree also needs a suitable quartet amalgamation step.",
+     "publication": "published",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Consistency of SVDQuartets and Maximum Likelihood for Coalescent-Based Species Tree Estimation",
        "url": "https://doi.org/10.1093/sysbio/syaa039",
        "authors": "Wascher, Kubatko",
        "year": "2021",
-       "shows": "Proves that the SVDQuartets quartet estimator is statistically consistent under the multispecies coalescent for four taxa, for both coalescent independent sites and multilocus data, with error probability $O(\\exp(-CN))$ in the number of loci $N$."
-      },
-      {
-       "title": "Phylogenomic Models from Tree Symmetries",
-       "url": "https://doi.org/10.1137/23m1558872",
-       "authors": "Elizabeth S. Allman, Colby Long, John A. Rhodes",
-       "year": "2024",
-       "shows": "Theorem 3.5: SVDquartets combined with an exact quartet amalgamation method is a statistically consistent estimator of the unrooted species tree topology for generic parameters, under the UE model and its analytic submodels, the Chifman-Kubatko MSC model among them."
+       "shows": "Wascher and Kubatko prove consistency of SVDQuartets on four taxa for independent coalescent sites and multilocus data with bounded locus length under their model conditions. They give a convergence bound for the quartet decision and also prove full-likelihood consistency for four taxa with independent sites."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Theorem 0.5 establishes the quartet estimation premise for four taxa under the stated models. Extending the guarantee to a larger species tree also needs a suitable quartet amalgamation step.",
+        "evidence": ["https://doi.org/10.1186/s12864-018-4619-8", "https://doi.org/10.1093/sysbio/syaa039"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -12413,23 +12461,36 @@
    "tag": "problem",
    "state": "partial",
    "at": "Conclusions, p. 20; see also Methods, 'Theoretical framework', p. 4",
-   "answer": "With gene tree estimation error from bounded-length loci, the common topology-based summary methods are provably inconsistent even without missing data. Whether some other summary method can be consistent under both error and missing data is open.",
+   "answer": "A large class of topology-only summary methods can fail with maximum-likelihood gene trees from fixed-length loci, even when every locus covers every taxon. This leaves the general existence of a consistent summary method with both gene-tree estimation error and missing taxa open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "Theorem 2 supplies counterexamples even with complete taxon coverage. It applies to methods with the dominant-quartet property on four taxa and maximum-likelihood input trees under MSC+CFN. This is a partial result for the joint missing-data and estimation-error question.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Long-Branch Attraction in Species Tree Estimation: Inconsistency of Partitioned Likelihood and Topology-Based Summary Methods",
        "url": "https://doi.org/10.1093/sysbio/syy061",
        "authors": "Roch, Nute, Warnow",
        "year": "2019",
-       "shows": "Theorem 2: under MSC+CFN with loci of bounded length, any 'reasonable' topology-based summary method fed maximum likelihood gene trees is statistically inconsistent, even with no missing data. A reasonable method is one that returns the dominant quartet on four taxa, as ASTRAL and BUCKy do."
+       "shows": "Roch, Nute and Warnow give multispecies-coalescent examples with a symmetric two-state substitution model and fixed locus length where fully partitioned maximum likelihood and standard topology-based summary procedures are statistically inconsistent as the number of loci grows."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Theorem 2 supplies counterexamples even with complete taxon coverage. It applies to methods with the dominant-quartet property on four taxa and maximum-likelihood input trees under MSC+CFN. This is a partial result for the joint missing-data and estimation-error question.",
+        "evidence": ["https://doi.org/10.1186/s12864-018-4619-8", "https://doi.org/10.1093/sysbio/syy061"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   }
@@ -12612,30 +12673,65 @@
    "tag": "problem",
    "state": "partial",
    "at": "Conclusion, pp. 17–18",
-   "answer": "SVDQuartets is proved consistent on four-taxon trees for multilocus data with bounded locus length, and maximum likelihood on four-taxon trees for single-site loci under JC69. There is no general account of which multilocus methods are consistent when locus length is bounded, and no proof for maximum likelihood on longer loci.",
+   "answer": "Known positive examples include bounded-locus SVDQuartets on four taxa and coalescent likelihood under JC69 for independent single-site loci. A stochastic Farris transform also gives a rooted reconstruction guarantee without a molecular clock when locus length meets an explicit precision condition. A general classification for bounded loci remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "Scope not yet recorded.",
+     "scope": "Wascher and Kubatko give fixed-length consistency on four taxa for SVDQuartets and for coalescent likelihood with independent sites under JC69. The latter result fits the coalescent in the likelihood and applies to single-site loci.",
      "publication": "published",
-     "check": "unchecked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Consistency of SVDQuartets and Maximum Likelihood for Coalescent-Based Species Tree Estimation",
        "url": "https://doi.org/10.1093/sysbio/syaa039",
        "authors": "Wascher, Kubatko",
        "year": "2021",
-       "shows": "For four taxa, SVDQuartets is statistically consistent for multilocus data of any locus length, and maximum likelihood is consistent for coalescent independent sites (loci of length one) under JC69; the general multilocus case for ML is left open."
-      },
+       "shows": "Wascher and Kubatko prove consistency of SVDQuartets on four taxa for independent coalescent sites and multilocus data with bounded locus length under their model conditions. They give a convergence bound for the quartet decision and also prove full-likelihood consistency for four taxa with independent sites."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Wascher and Kubatko give fixed-length consistency on four taxa for SVDQuartets and for coalescent likelihood with independent sites under JC69. The latter result fits the coalescent in the likelihood and applies to single-site loci.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syy061", "https://doi.org/10.1093/sysbio/syaa039"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The theorem provides a finite-sample guarantee for a particular distance method. Its minimum locus length depends on the required error tolerance and precision, so the theorem alone leaves arbitrary fixed-length consistency open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
       {
        "title": "A stochastic Farris transform for genetic data under the multispecies coalescent with applications to data requirements",
        "url": "https://doi.org/10.1007/s00285-022-01731-5",
        "authors": "Dasarathy et al.",
        "year": "2022",
-       "shows": "A distance-based method recovers the species tree from loci of any fixed length k, with a data requirement trade-off between number of loci and k, without the molecular clock and constant population size assumptions."
+       "shows": "Dasarathy and colleagues give a rooted triplet reconstruction guarantee under the multispecies coalescent with Jukes–Cantor substitution and branch-specific rates and population sizes. Theorem 2 gives a trade-off between loci and sites after a stochastic Farris transform, subject to the length and precision conditions of Theorem 1."
       }
      ],
-     "stages": {}
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The theorem provides a finite-sample guarantee for a particular distance method. Its minimum locus length depends on the required error tolerance and precision, so the theorem alone leaves arbitrary fixed-length consistency open.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syy061", "https://doi.org/10.1007/s00285-022-01731-5", "https://dspace.mit.edu/entities/publication/a59ac091-1980-4a3d-850a-2028e7a6bc68"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
