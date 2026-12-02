@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\title{An exact bootstrap chain with continuous phylogenetic branch lengths}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+An exact bootstrap chain can keep its likelihood cache while moving between independent resampled alignments. For an equal-input substitution process with independent beta branch fidelities, we give a finite convolution that integrates all continuous branch parameters and permits exact posterior draws at each resampling epoch. Positive constant coefficients allow a site pattern to be removed by triangular division. If an alignment has \(d\) distinct patterns, independent bootstrap samples of length \(m\) differ by at most \(\sqrt{m(d-1)/2}\) site substitutions in expectation after order is ignored. The chain therefore reuses a deterministic cache with no statistical memory at epoch boundaries. Cost is exponential in the number of edges, so the method is an exact small-tree result.
+\end{abstract}
+
+\section{Question and model}
+Waddell, Kishino and Ota \cite[\S3.3, pp.~87--89]{wko} suggest one long chain that resamples characters while it runs. As they note, keeping the tree state after changing the data generally puts that state outside the posterior for the new resample. BayesBag averages separately normalized posteriors; warm-starting shorter replicate-specific chains reduces repeated setup, but these runs can still have startup error \cite[Eq.~(2)]{hm}\cite[Appendix A.2]{param}. The finite-candidate cached-score construction for the neighboring \texttt{waddell2002.2} question \cite{cache} assumes fixed tree parameters. Here each topology carries continuous free edge parameters. Sainudiin and York \cite[Methods and the CFN examples]{sy} obtain independent draws for a fixed small phylogenetic dataset using interval-based rejection. Lartillot \cite{lartillot} uses prior conjugacy conditional on sampled substitution histories. Our construction sums the finite copy/reset contributions, draws exactly at each bootstrap change, and updates the summed likelihood cache across replicates.
+
+Let \(\mathcal T\) be a nonempty finite set of rooted representations of candidate trees on the same labeled leaves, each with prior weight \(w_T>0\). A stationary equal-input process has a fixed, strictly positive probability vector \(\pi\) on a finite alphabet. For edge \(e\), the transition from state \(i\) to \(j\) is
+\[
+ f_e\mathbf 1_{i=j}+(1-f_e)\pi_j,\qquad 0<f_e<1 .
+\]
+The root has distribution \(\pi\), and sites are conditionally independent. Given \(T\), take independent \(f_e\sim\operatorname{Beta}(\alpha_e,\beta_e)\) with positive shapes. This includes JC69 with uniform four-symbol \(\pi\) and CFN with uniform two-symbol \(\pi\). For \(f_e=e^{-\kappa t_e}\), \(\operatorname{Beta}(\alpha_e,1)\) corresponds to an exponential prior of rate \(\kappa\alpha_e\) on branch length \(t_e\). The root choice is computational because the transition is reversible for \(\pi\).
+
+\section{A finite mixture over branch copy counts}
+On a single site choose independent copy indicators \(z_e\in\{0,1\}\) with probabilities \(f_e\). A copied edge preserves its parent state. Every other edge assigns its child an independent draw from \(\pi\). For a leaf pattern \(x\) let \(L_T(x,z)\) be the likelihood conditional on these indicators. The connected components of the copied edges have independent states with law \(\pi\). If a component contains two different observed states then \(L_T(x,z)=0\). Otherwise \(L_T(x,z)\) is the product of \(\pi\) at each state specified by a component's observed leaves. Components with no observed leaf contribute one. In particular the all-reset coefficient is positive.
+
+Introduce formal variables \(u_e\). Define the single-site polynomial and the product for an alignment with pattern multiset \(N\), of total size \(m\), by
+\[
+ A_{T,x}(u)=\sum_{z\in\{0,1\}^{E(T)}}L_T(x,z)u^z,\qquad
+ C_{T,N}(u)=\prod_x A_{T,x}(u)^{N_x}=\sum_c C_{T,N,c}u^c.
+\]
+Here \(u^c=\prod_e u_e^{c_e}\) and \(c_e\in\{0,\ldots,m\}\). The coefficients count copy patterns with their conditional likelihood weights, without a binomial normalization of the basis.
+
+\begin{theorem}[Exact continuous-parameter draw]\label{thm:posterior}
+Under this model, the posterior mixture weight of pair \((T,c)\) is proportional to
+\[
+ w_T C_{T,N,c}\prod_{e\in E(T)}
+ \frac{\mathrm B(\alpha_e+c_e,\beta_e+m-c_e)}
+      {\mathrm B(\alpha_e,\beta_e)} .
+\]
+Conditionally on this pair the fidelities are independent with beta shapes \((\alpha_e+c_e,\beta_e+m-c_e)\). Summing the weights for a topology gives its unnormalized posterior probability. If \(\pi,w_T,\alpha_e,\beta_e\) are rational, all discrete mixture weights are rational.
+\end{theorem}
+\begin{proof}
+For each observed site the conditional likelihood sums \(L_T(x,z)\prod_e f_e^{z_e}(1-f_e)^{1-z_e}\) over the copy mask. Multiplying across sites groups the terms by their coordinatewise total copy count, whose sum of weights is exactly \(C_{T,N,c}\). The remaining factor is \(\prod_e f_e^{c_e}(1-f_e)^{m-c_e}\). Multiplication by the beta prior density and integration on each edge gives the stated ratio and leaves the conditional product beta law. The all-reset terms give positive total mass for every observed alignment. For rationality use \(\mathrm B(a+j,b+k)/\mathrm B(a,b)=(a)_j(b)_k/(a+b)_{j+k}\), with integer increments and rising factorials.
+\end{proof}
+
+\section{Replacing sites in the shared cache}
+Suppose one site with pattern \(x\) is removed. Let \(D\) be the product over the remaining \(m-1\) sites, so \(C_{T,N}=A_{T,x}D\). Write \(D_c=0\) outside its nonnegative degree box. Since \(a_0=L_T(x,0)>0\),
+\begin{equation}
+ D_c=\frac{C_{T,N,c}-\sum_{z\ne0}L_T(x,z)D_{c-z}}{a_0}.
+ \label{eq:divide}
+\end{equation}
+Whenever the predecessor is in the box its index has smaller total degree. Thus the equation inverts multiplication by a site factor by one sweep in increasing total degree, or any order in which componentwise predecessors occur first. The result is the exact remaining product by induction over the indices. Add the new site with a forward convolution. The reference uses exact arithmetic for the subtraction.
+
+For a fixed topology with at most \(E\) edges, a dense sweep and multiplication use \(O((E+1)\,2^E(m+1)^E)\) arithmetic and indexing operations on the coefficient box, excluding bit costs. Building the product from scratch with the same loops uses at most \(m\) such sweeps. One-site factors can be tabulated once per topology and distinct observed pattern by finding copied components. Size dependence on the tree and bootstrap length can be substantial.
+
+\begin{theorem}[Independent epoch analyses with cache reuse]\label{thm:independent}
+Let \(N'\) be a fresh length-\(m\) empirical multinomial bootstrap with probabilities \(p_x\) on the \(d\) distinct positive-frequency patterns. Carry \(C_{T,N}\) from the previous epoch. To reach \(C_{T,N'}\), replace surplus patterns by deficit patterns using \eqref{eq:divide}, requiring \(J=\tfrac12\sum_x|N_x-N'_x|\) replacements. For successive independent bootstrap multisets,
+\[
+ \E J\le\min\{m,\sqrt{m(d-1)/2}\}.
+\]
+At each epoch, draw independently from the mixture in Theorem~\ref{thm:posterior} for its new multiset. The output records of the bootstrap multisets and their tree and parameter states are independent across epochs. Optional posterior-stationary Markov transitions within an epoch preserve their conditional laws, and the resulting analysis blocks are independent when their transition randomness is fresh.
+\end{theorem}
+\begin{proof}
+Bootstrap order is immaterial to the product. The net surplus equals the net deficit, so pair replacements bijectively and use the exact identity \eqref{eq:divide} until the new counts are reached. Each \(N_x-N'_x\) has mean zero and variance \(2mp_x(1-p_x)\). Cauchy--Schwarz first bounds its expected absolute value by the square root of this variance, then gives \(\sum_x\sqrt{p_x(1-p_x)}\le\sqrt{d-1}\). The trivial bound \(J\le m\) also holds. Since the final cache is the deterministic product for \(N'\), despite the path used to compute it, the new state law depends on past states only through arithmetic reuse. Its transition probabilities for \((N',T',f')\) are the fresh empirical multinomial law times its exact posterior. Fresh randomness therefore gives the stated independence. If more transitions are used within an epoch, the same argument applies to the conditional Markov path started at the exact posterior. A fixed original alignment can be included with every resample by keeping its factors in the product throughout.
+\end{proof}
+
+This is an exact small-tree way to make resampling epochs of one Markov process correspond to independent analyses while retaining computational state. It can also return exact conditional support without drawing branch fidelities. The bound compares coefficient updates rather than total work at a fixed accuracy. The method does not yield a practical large-tree algorithm or handle general substitution matrices and dependence among columns.
+
+\begin{thebibliography}{9}
+\bibitem{wko} P.~J. Waddell, H. Kishino and R. Ota. Very fast algorithms for evaluating the stability of ML and Bayesian phylogenetic trees from sequence data. \emph{Genome Informatics} 13 (2002), 82--92. \href{https://doi.org/10.11234/gi1990.13.82}{DOI}.
+\bibitem{hm} J.~H. Huggins and J.~W. Miller. Reproducible model selection using bagged posteriors. \emph{Bayesian Analysis} 18 (2023), 79--104. \href{https://doi.org/10.1214/21-BA1301}{DOI}.
+\bibitem{param} J.~H. Huggins and J.~W. Miller. Reproducible parameter inference using bagged posteriors. \emph{Electronic Journal of Statistics} 18 (2024), 1549--1585. \href{https://doi.org/10.1214/24-EJS2237}{DOI}.
+\bibitem{cache} Formal Phylogenetics project. Bootstrap support from a single chain on cached tree likelihoods. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1085}{Catalogue draft for \texttt{waddell2002.2}}.
+\bibitem{sy} R. Sainudiin and T. York. Auto-validating von Neumann rejection sampling from small phylogenetic tree spaces. \emph{Algorithms for Molecular Biology} 4 (2009), 1. \href{https://doi.org/10.1186/1748-7188-4-1}{DOI}.
+\bibitem{lartillot} N. Lartillot. Conjugate Gibbs sampling for Bayesian phylogenetic models. \emph{Journal of Computational Biology} 13 (2006), 1701--1722. \href{https://doi.org/10.1089/cmb.2006.13.1701}{DOI}.
+\end{thebibliography}
+\noindent\textbf{Attribution.} Peter J. Waddell, Hirohisa Kishino and Rissa Ota formulated the question. The-Anh Vu-Le directed the research. OpenAI Codex developed this draft, the verification and the Lean statements. The companion Lean draft lists the unfinished proofs.
+\end{document}
