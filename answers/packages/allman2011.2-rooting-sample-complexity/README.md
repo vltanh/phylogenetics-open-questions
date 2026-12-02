@@ -4,7 +4,7 @@
 
 The [paper](docs/paper.pdf) proves that even perfectly observed, complete unrooted gene topologies can require exponentially many independent loci to distinguish two species-tree roots. The lower bound covers every randomized estimator; it is not a bound on one selected statistic. A single signed count attains the same parameter order without estimating branch lengths. Replacing one pendant species by any resolved clade preserves this order when an explicitly quantified isolation stem is present; the required stem length does not grow with clade size.
 
-The [Lean development](lean/RootingSamples/ExtensionMain.lean) contains 62 Solution targets checked against the manuscript. The pinned build and standard-axiom audit passed for 277 declarations. Only the independent Challenge contains intentional proof holes. The [Palomar package](submission.zip) contains the paper, pinned project, independent Challenge and Solution, metadata, checks and manifest; it has not been submitted to the registry.
+The [Lean development](lean/RootingSamples/ExtensionMain.lean) contains 62 Solution targets checked against the manuscript. The pinned build and standard-axiom audit passed for 277 declarations. Lean, NanoDa and verified con-ron accepted all 62 Solution targets through Comparator. Only the independent Challenge contains intentional proof holes. The [Palomar package](submission.zip) contains the paper, pinned project, independent Challenge and Solution, metadata, checks and manifest; it has not been submitted to the registry.
 
 ## Result
 
