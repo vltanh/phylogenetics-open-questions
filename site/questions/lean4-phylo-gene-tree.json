@@ -1636,7 +1636,97 @@
    "text": "Adapt the annealing algorithm to substitution models with site-to-site rate variation and to models that incorporate a process of insertion and deletion.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, pp. 16–17"
+   "state": "solved",
+   "at": "Discussion, pp. 16–17",
+   "answer": "MetaPIGA runs annealing with discrete-Gamma site rates. Fleißner, Metzler and von Haeseler anneal a tree jointly with an explicit TKF2 indel history in a separate program.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Provides published annealing implementations for each proposed class of model. The rate-variation case uses a nucleotide likelihood mixture over rate categories. The insertion–deletion case uses joint likelihood with an explicit indel history and a separate prior-weighted parameter step. The two implementations are separate downstream programs.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Stochastic Search Strategy for Estimation of Maximum Likelihood Phylogenetic Trees",
+       "url": "https://doi.org/10.1080/10635150117772",
+       "authors": "Salter, Pearl",
+       "year": "2001",
+       "shows": "Defines the likelihood-based annealing step and proposes extending it to site-to-site rate variation or an insertion–deletion process."
+      },
+      {
+       "title": "SSA: Inference of Maximum Likelihood Phylogenetic Trees Using a Stochastic Search Algorithm, Version 1.0",
+       "url": "https://www.asc.ohio-state.edu/kubatko.2/software/ssa/ssa_doc.pdf",
+       "authors": "Laura Salter",
+       "year": "2002",
+       "shows": "Lists the shipped substitution models and settings. The gap option controls retention of gapped input sites. The Gamma parameter controls branch-length proposal multipliers in the unrooted executable."
+      },
+      {
+       "title": "MetaPIGA v2.0: maximum likelihood large phylogeny estimation using the metapopulation genetic algorithm and other stochastic heuristics",
+       "url": "https://doi.org/10.1186/1471-2105-11-379",
+       "authors": "Helaers, Milinkovitch",
+       "year": "2010",
+       "shows": "On aligned nucleotide data, evaluates discrete-Gamma mixtures and optional invariant sites. Simulated annealing is a selectable likelihood search heuristic, and the software paper cites Salter and Pearl when describing it."
+      },
+      {
+       "title": "MetaPIGA-2.0 User Manual",
+       "url": "https://www.metapiga.org/files/metaPIGA2_manual_v2_0.pdf",
+       "authors": "Raphaël Helaers and Michel C. Milinkovitch",
+       "year": "2010",
+       "shows": "Documents HEURISTIC SA and EVALUATION DISTRIBUTION=GAMMA(subsets) as settings in the same run. Topology, branch lengths and model parameters can be perturbed while evaluating the configured nucleotide model."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked that MetaPIGA configures the discrete-Gamma likelihood and annealing in the same run and checked the joint tree/history proposal and separate prior-weighted parameter step. SSA's gamma_par controls proposal variance.",
+        "evidence": ["https://doi.org/10.1080/10635150117772", "https://www.asc.ohio-state.edu/kubatko.2/software/ssa/ssa_doc.pdf", "https://doi.org/10.1186/1471-2105-11-379", "https://www.metapiga.org/files/metaPIGA2_manual_v2_0.pdf", "https://doi.org/10.1080/10635150590950371"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The explicit TKF2 history supplies the insertion–deletion part. The annealing step at fixed model parameters scores a proposed tree and history jointly. The model-parameter step also includes a prior.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Simultaneous Statistical Multiple Alignment and Phylogeny Reconstruction",
+       "url": "https://doi.org/10.1080/10635150590950371",
+       "authors": "Fleissner, Metzler, von Haeseler",
+       "year": "2005",
+       "shows": "Fleißner, Metzler and von Haeseler use simulated annealing to search phylogenies and alignment-determining histories under a TKF2 fragment-indel model. They report an eleven-primate example."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The explicit TKF2 history supplies the insertion–deletion part. The annealing step at fixed model parameters scores a proposed tree and history jointly. The model-parameter step also includes a prior.",
+        "evidence": ["https://doi.org/10.1080/10635150590950371"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/friedman2002": [
@@ -1659,7 +1749,68 @@
    "text": "Extend Structural EM to rate heterogeneity across sites, treating the rate of each position as an additional unobserved variable (a missing-data problem).",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 8 (Discussion), p. 351"
+   "state": "solved",
+   "at": "Section 8 (Discussion), p. 351",
+   "answer": "SEMPHY includes latent site-rate categories in its ancestral-state and topology searches. The new-link scores use the approximate endpoint factors in the released algorithm.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Implements the requested discrete-Gamma latent-rate extension, with one site category scaling every branch. Existing edges use the joint endpoint and category posterior. The approximate new-link calculation multiplies endpoint factors, with compatibility indicators at observed tips. The paper and released code do not certify a globally optimal topology search.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Structural EM Algorithm for Phylogenetic Inference",
+       "url": "https://doi.org/10.1089/10665270252935494",
+       "authors": "Friedman et al.",
+       "year": "2002",
+       "shows": "Defines the reversible edge score and the conditional-marginal approximation for unjoined pairs, followed by a spanning-tree topology search. Section 8 proposes adding the rate at each position to the missing data."
+      },
+      {
+       "title": "SEMPHY 2.0b3 source distribution and user manual",
+       "url": "https://web.archive.org/web/20211027172429id_/http://compbio.cs.huji.ac.il/semphy/download.html",
+       "authors": "Nir Friedman, Matan Ninio, Tal Pupko, Eyal Privman, and Itsik Pe’er",
+       "year": "2008",
+       "shows": "The structural mode receives the gamma stochastic process, computes rate responsibilities by Bayes normalization and obtains single-node marginals conditional on rate. Candidate links score the posterior-weighted product for disconnected endpoints or the joint count for current edges. The numerical objective uses the reversible Eq. (11) score, with a small transition-probability floor, and supplies the actual topology update. The non-neighbor joint-count implementation is disabled in this release."
+      },
+      {
+       "title": "Maximum likelihood phylogenetic estimation from DNA sequences with variable rates over sites: approximate methods",
+       "url": "https://doi.org/10.1007/BF00160154",
+       "authors": "Ziheng Yang",
+       "year": "1994",
+       "shows": "Defines the finite equal-probability approximation to the continuous gamma distribution. It supplies the rate model, while the SEMPHY source supplies the structural EM integration."
+      },
+      {
+       "title": "Phylogeny reconstruction: increasing the accuracy of pairwise distance estimation using Bayesian inference of evolutionary rates",
+       "url": "https://doi.org/10.1093/bioinformatics/btl304",
+       "authors": "Matan Ninio, Eyal Privman, Tal Pupko, and Nir Friedman",
+       "year": "2007",
+       "shows": "Describes the distinct iterative distance-estimation and neighbor-joining method distributed in SEMPHY. The implementation of the Structural EM topology update is documented separately in the source archive."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the source archive digest, site-category responsibilities, current-edge joint counts, candidate-link endpoint factors and shared scaled edge-length objective. Ambiguous and gapped tips use compatibility indicators in the new-link approximation.",
+        "evidence": ["https://doi.org/10.1089/10665270252935494", "https://web.archive.org/web/20211027172429id_/http://compbio.cs.huji.ac.il/semphy/download.html", "https://doi.org/10.1007/BF00160154", "https://doi.org/10.1093/bioinformatics/btl304"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "friedman2002.4",
@@ -14599,7 +14750,75 @@
    "text": "Generalize the site-specific rate variation models (SSRV and USSRV) to codon-based models of evolution.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, last paragraph, p. 871"
+   "state": "solved",
+   "at": "Discussion, last paragraph, p. 871",
+   "answer": "A published finite-state Markov-modulated generator specializes to codon SSRV. Mixing it per site with its nonswitching version gives codon USSRV.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The published finite-state generator specializes to a sense-codon SSRV model. The published whole-site mixture and pinned implementation give the original USSRV construction on the same codon alphabet, with unchanged conditional root weights, a single common branch-length scale, and explicit nonswitching components. Distinct selection matrices are a further codon model under the same block-generator architecture.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Maximum-Likelihood Phylogenetic Analysis Under a Covarion-like Model",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a003868",
+       "authors": "Galtier",
+       "year": "2001",
+       "shows": "Specifies the root weights, off-diagonal switch rate, and single site-level mixture of switching and zero-switching components."
+      },
+      {
+       "title": "Markov-Modulated Markov Chains and the Covarion Process of Molecular Evolution",
+       "url": "https://doi.org/10.1089/cmb.2004.11.727",
+       "authors": "Nicolas Galtier and Alain Jean-Marie",
+       "year": "2004",
+       "shows": "Gives the arbitrary finite-alphabet generator, the pruning formulas, and product stationarity. The table times the calculation on 61 states. Eq. (9) takes the switching generator explicitly, so the 2001 redraw parameter corresponds to an off-diagonal entry of its value divided by the number of classes."
+      },
+      {
+       "title": "A Codon-Based Model of Nucleotide Substitution for Protein-Coding DNA Sequences",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a040153",
+       "authors": "Nick Goldman and Ziheng Yang",
+       "year": "1994",
+       "shows": "Supplies a sense-codon generator with a reversible stationary distribution as input to the published modulation."
+      },
+      {
+       "title": "Testing for Covarion-like Evolution in Protein Sequences",
+       "url": "https://doi.org/10.1093/molbev/msl155",
+       "authors": "Huai-Chun Wang, Matthew Spencer, Edward Susko and Andrew J. Roger",
+       "year": "2007",
+       "shows": "Describes the exact Galtier site-level mixture on an amino acid alphabet with the same discrete-Gamma multipliers for switching and nonswitching sites."
+      },
+      {
+       "title": "BAli-Phy version 3: model-based co-estimation of alignment and phylogeny",
+       "url": "https://doi.org/10.1093/bioinformatics/btab129",
+       "authors": "Benjamin D. Redelings",
+       "year": "2021",
+       "shows": "Documents stacking codon or rate-mixture models with the Galtier class-switching modifier. The release source referenced below is generic in the character alphabet and encodes the exact zero-switching mixture and root laws."
+      },
+      {
+       "title": "Modeling the site-specific variation of selection patterns along lineages",
+       "url": "https://doi.org/10.1073/pnas.0402177101",
+       "authors": "Stéphane Guindon, Allen G. Rodrigo, Kelly A. Dyer and John P. Huelsenbeck",
+       "year": "2004",
+       "shows": "Implements codon blocks with distinct nonsynonymous/synonymous rate ratios and codon-identity-preserving switches. A class with zero nonsynonymous rate still permits synonymous substitutions."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the generic product generator, conditional stationary codon weights, whole-site switching mixture and substitution scale in the source and pinned implementation. Selection matrices with different nonsynonymous rates are a distinct construction.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a003868", "https://doi.org/10.1089/cmb.2004.11.727", "https://doi.org/10.1093/oxfordjournals.molbev.a040153", "https://doi.org/10.1093/molbev/msl155", "https://doi.org/10.1093/bioinformatics/btab129", "https://doi.org/10.1073/pnas.0402177101"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "galtier2001.2",
@@ -18207,7 +18426,75 @@
    "text": "Use Bayesian analysis to detect and accommodate horizontal gene transfer in phylogenetic analysis.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 'The Future of Bayesian Phylogenetic Inference', pp. 2313–2314"
+   "state": "solved",
+   "at": "Section 'The Future of Bayesian Phylogenetic Inference', pp. 2313–2314",
+   "answer": "Bayesian sequence models infer species and gene trees with transfer. A dated reconciliation model also samples donor, recipient and time assignments conditional on a supplied species tree.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Suchard gives transfer-aware estimation of an unknown species topology and model-based transfer support from multiple ortholog alignments. DLTRS gives sequence-based gene-tree inference and posterior event assignments with donor and recipient lineages conditional on a supplied dated species tree. Transfer support depends on the corresponding models, including their assumptions about orthology, duplication and other sources of gene-tree discordance.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Bayesian Inference of Phylogeny and Its Impact on Evolutionary Biology",
+       "url": "https://doi.org/10.1126/science.1065889",
+       "authors": "Huelsenbeck et al.",
+       "year": "2001",
+       "shows": "Proposes Bayesian detection and accommodation of horizontal gene transfer in phylogenetic analysis, with bacterial evolution as an example."
+      },
+      {
+       "title": "Stochastic Models for Horizontal Gene Transfer: Taking a Random Walk Through Tree Space",
+       "url": "https://doi.org/10.1534/genetics.103.025692",
+       "authors": "Marc A. Suchard",
+       "year": "2005",
+       "shows": "Uses a sequence likelihood for each ortholog alignment on a latent gene tree. A Poisson-length SPR walk starting from the unknown unrooted species tree supplies its topology prior. The zero-step term gives a gene's model-based no-transfer probability after conditioning and posterior averaging, even though a positive-length walk can return to the same topology. The implemented MCMC fits 144 alignments for six prokaryotes. Reported Bayes factors compare walks and gene-class transfer intensities. The topological process has no transfer times and cannot identify topology-invisible transfers between nearest neighbors."
+      },
+      {
+       "title": "A Bayesian Method for Analyzing Lateral Gene Transfer",
+       "url": "https://doi.org/10.1093/sysbio/syu007",
+       "authors": "Joel Sjöstrand, Ali Tofigh, Vincent Daubin, Lars Arvestad, Bengt Sennblad and Jens Lagergren",
+       "year": "2014",
+       "shows": "Uses Bayesian MCMC with both sequence likelihood and a probabilistic duplication–loss–transfer and relaxed-clock model to infer gene phylogenies conditional on a dated species tree. Gene tree topology remains an inferred variable."
+      },
+      {
+       "title": "Probabilistic inference of lateral gene transfer events",
+       "url": "https://doi.org/10.1186/s12859-016-1268-2",
+       "authors": "Mehmood Alam Khan, Owais Mahmudi, Ikram Ullah, Lars Arvestad and Jens Lagergren",
+       "year": "2016",
+       "shows": "Starts from a multiple sequence alignment and a supplied dated species tree. It marginalizes time-sliced realizations during gene-tree MCMC and can sample them afterward, classifying mapped internal vertices as speciations, duplications or transfers. Transfer realizations give donor and recipient edges and time intervals. The reported event-localization assessment conditions on correctly recovered MAP gene trees."
+      },
+      {
+       "title": "JPrIME-DLTRS implementation",
+       "url": "https://github.com/arvestad/jprime/tree/bed713bfa9ad8f5dbe48350e85a782a6cd5596bd/src/main/java/se/cbb/jprime/apps/dltrs",
+       "authors": "Lars Arvestad and JPrIME contributors",
+       "year": "2021",
+       "shows": "Implements separate alignment-likelihood and transfer-aware reconciliation model terms, MCMC proposals for guest gene trees and model rates, and sampling of transfer-labeled realizations."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the Poisson topology walk and distinction between a zero-step walk and a return path. The dated DLTRS implementation infers gene trees and samples transfer realizations on a fixed species tree. Its event-localization experiment conditions on recovered gene trees.",
+        "evidence": ["https://doi.org/10.1126/science.1065889", "https://doi.org/10.1534/genetics.103.025692", "https://doi.org/10.1093/sysbio/syu007", "https://doi.org/10.1186/s12859-016-1268-2", "https://github.com/arvestad/jprime/tree/bed713bfa9ad8f5dbe48350e85a782a6cd5596bd/src/main/java/se/cbb/jprime/apps/dltrs"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "huelsenbeck2001.3",
@@ -18640,7 +18927,118 @@
    "text": "How can the topological results of one analysis, or previous taxonomic work, be formulated as a complex prior on trees for a subsequent analysis, or used as the basis for constructing supertrees?",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Unsolved Problems, opening paragraph and 'Complex Priors on Trees', pp. 683–684"
+   "state": "solved",
+   "at": "Unsolved Problems, opening paragraph and 'Complex Priors on Trees', pp. 683–684",
+   "answer": "Published methods reuse a previous topology distribution, build a constrained prior from taxonomy, and fit a distribution on the union of overlapping taxon sets.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Documents an implemented same-taxon empirical topology prior and the conditional factorization for exact posterior reuse. Normalized CCD and SBN distributions give compact approximations. PASTIS gives a constrained prior from taxonomy and a backbone. The cited supertree construction works on overlapping rooted taxon sets with compatible estimated support. Exact sequential updating requires preserving shared parameters or using their conditional predictive likelihood and counting each data set once.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Potential applications and pitfalls of Bayesian inference of phylogeny",
+       "url": "https://doi.org/10.1080/10635150290102366",
+       "authors": "Huelsenbeck et al.",
+       "year": "2002",
+       "shows": "Asks how to specify the result of an earlier phylogenetic or taxonomic study as a usable prior on trees and raises supertree construction. The motivating example discusses prior monophyly mass informed by taxonomy."
+      },
+      {
+       "title": "Topology-Bayes versus Clade-Bayes in Phylogenetic Analysis",
+       "url": "https://doi.org/10.1093/molbev/msm274",
+       "authors": "Ward C. Wheeler and Kurt M. Pickett",
+       "year": "2008",
+       "shows": "Normalizes earlier morphological likelihoods across topologies to form a prior, equivalent to a morphology posterior under a uniform baseline, and multiplies by the molecular likelihood on the same taxa. The arthropod example reports a best-scoring topology from a heuristic search using the combined objective."
+      },
+      {
+       "title": "Sequential Bayesian Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/sysbio/syae020",
+       "authors": "Sebastian Höhna and Allison Y. Hsiang",
+       "year": "2024",
+       "shows": "Derives reuse of a phylogeny posterior with a second conditionally independent data set. Its shared tree state includes branch lengths. Marginalizing the shared state before stage two requires the posterior predictive likelihood for the discarded variables."
+      },
+      {
+       "title": "The Estimation of Tree Posterior Probabilities Using Conditional Clade Probability Distributions",
+       "url": "https://doi.org/10.1093/sysbio/syt014",
+       "authors": "Bret Larget",
+       "year": "2013",
+       "shows": "Gives a normalized product of sister-split probabilities conditional on their parent clades. It can assign positive mass to unsampled topologies assembled from supported splits, while the factorization approximates the original posterior across subtrees."
+      },
+      {
+       "title": "Fast Bayesian inference of phylogenies from multiple continuous characters",
+       "url": "https://doi.org/10.1093/sysbio/syad067",
+       "authors": "Zhang, Drummond, Mendes",
+       "year": "2024",
+       "shows": "Proves normalization for consistently parameterized subsplit Bayesian networks on rooted topologies. The unrooted law sums the probabilities of all rootings of each unrooted tree. The model supplies a probability representation, with its accuracy and positive support determined by the fitted conditionals."
+      },
+      {
+       "title": "PASTIS: an R package to facilitate phylogenetic assembly with soft taxonomic inferences",
+       "url": "https://doi.org/10.1111/2041-210X.12117",
+       "authors": "Gavin H. Thomas, Klaas Hartmann, Walter Jetz, Jeffrey B. Joy, Aki Mimoto and Arne O. Mooers",
+       "year": "2013",
+       "shows": "Encodes external backbone and taxonomy through hard, negative and partial constraints in MrBayes. A partially constrained taxon can occupy multiple compatible positions. Forbidden placements have zero mass, and compatible trees and times are fitted under a common birth–death edge-length model."
+      },
+      {
+       "title": "Variational Supertrees for Bayesian Phylogenetics",
+       "url": "https://doi.org/10.1007/s11538-024-01338-5",
+       "authors": "Karcher, Zhang, Matsen",
+       "year": "2024",
+       "shows": "Fits a rooted binary topology distribution on the union of overlapping taxa by minimizing forward KL from each source law to its corresponding restriction. It constructs a compatible support and runs a gradient optimizer. The fitted restrictions approximate the input laws."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the shared-state factorization for exact sequential updating and the scope of the CCD and SBN approximations. PASTIS defines constrained support from a taxonomy and backbone, while the overlapping-taxon result fits the induced distributions.",
+        "evidence": ["https://doi.org/10.1080/10635150290102366", "https://doi.org/10.1093/molbev/msm274", "https://doi.org/10.1093/sysbio/syae020", "https://doi.org/10.1093/sysbio/syt014", "https://doi.org/10.1093/sysbio/syad067", "https://doi.org/10.1111/2041-210X.12117", "https://doi.org/10.1007/s11538-024-01338-5"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Reuses the published construction for the overlapping-taxon supertree portion. It fits an SBN distribution on union topologies to the pushforward distributions on each input leaf set, under the compatible support assumptions. The fit supplies a topology distribution for downstream use, with any later use as a prior depending on the status of the source data and the new likelihood.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Variational Supertrees for Bayesian Phylogenetics",
+       "url": "https://doi.org/10.1007/s11538-024-01338-5",
+       "authors": "Karcher, Zhang, Matsen",
+       "year": "2024",
+       "shows": "Karcher, Zhang and Matsen use a subsplit Bayesian network to fit a distribution on the union of the taxon sets. They minimize the sum of forward KL divergences from each input topology distribution to the corresponding restriction of the supertree distribution. The objective admits positive input weights, and the paper demonstrates the unweighted method."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Overlapping-taxon topology distributions are fit by forward KL divergence under taxon restriction. The fitted distribution may serve as a prior when the new likelihood and source data are kept distinct.",
+        "evidence": ["https://doi.org/10.1007/s11538-024-01338-5"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "huelsenbeck2002-potential.5",

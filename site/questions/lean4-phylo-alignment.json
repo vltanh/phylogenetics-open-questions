@@ -5552,7 +5552,40 @@
    "text": "Whether the triplewise TKF recursion can lead to a more useful algorithm for statistical alignment of many sequences related by a binary tree.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 2.4 (Summary), p. 684"
+   "state": "solved",
+   "at": "Section 2.4 (Summary), p. 684",
+   "answer": "A three-neighbor Gibbs update redraws the central word and its three incident alignments on the supplied binary TKF91 tree. The unrestricted local conditional is exact.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The unbanded three-star calculation is an exact local Gibbs conditional in a supplied binary TKF91 tree. The published seven-sequence simulation and ten-sequence 5S example use bands. The result is local updating, with global sampling accuracy depending on mixing.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Gibbs Sampler for Statistical Multiple Alignment",
+       "url": "https://www3.stat.sinica.edu.tw/statistica/J15N4/J15N43/J15N43.html",
+       "authors": "Jens Ledet Jensen, Jotun Hein",
+       "year": "2005",
+       "shows": "Jensen and Hein jointly sample a definite ancestral string and its three incident alignments conditional on the neighboring strings in a specified binary TKF91 tree."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the three-star path recursion and Gibbs sweep across degree-three internal vertices. The simulations use bands, and finite-chain accuracy depends on mixing.",
+        "evidence": ["https://www3.stat.sinica.edu.tw/statistica/J15N4/J15N43/J15N43.html"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/holmes2001": [
@@ -18508,7 +18541,83 @@
    "text": "Combine the octree-supported heuristics with memory-saving search algorithms such as Divide-and-Conquer Frontier Search or Partial-Expansion A* to further enhance performance.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Introduction, p. 737"
+   "state": "solved",
+   "at": "Introduction, p. 737",
+   "answer": "Exact alignment implementations use octree suffix costs with partial-expansion A* and divide-and-conquer frontier A*. Partial expansion reduced storage on the reported comparisons.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Hohwald, Thayer and Korf use McNaughton's on-demand octree triplet costs in exact divide-and-conquer frontier A*. Sections 5 and 6.1 describe the implementation and report the faster of the pair- and triplet-heuristic runs in the timing comparison.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Comparing Best-First Search and Dynamic Programming for Optimal Multiple Sequence Alignment",
+       "url": "https://ijcai.org/proceedings/2003/0176.pdf",
+       "authors": "Heath Hohwald, Ignacio Thayer, Richard E. Korf",
+       "year": "2003",
+       "shows": "The authors generalize bounded dynamic programming and frontier A* to multiple sequences. Their heuristic sums optimum suffix-alignment costs over pair or triple projections, counting each row pair once. They compare the approaches on four- and five-sequence data at varying divergence."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Hohwald, Thayer and Korf use McNaughton's on-demand octree triplet costs in exact divide-and-conquer frontier A*. Sections 5 and 6.1 describe the implementation and report the faster of the pair- and triplet-heuristic runs in the timing comparison.",
+        "evidence": ["https://ijcai.org/proceedings/2003/0176.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "resolution",
+     "scope": "Demonstrates one of the requested memory-saving searches with the original triplet octree heuristic. The storage improvement and runtime cost concern the two published comparisons.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Memory-efficient A* heuristics for multiple sequence alignment",
+       "url": "https://www.semanticscholar.org/paper/ba448830cc5f5813e840c08a99a0aa0a99866cb2",
+       "authors": "McNaughton et al.",
+       "year": "2002",
+       "shows": "Gives the exact octree representation and pair-cost nonoverlap rule. Beyond the introduction’s proposal, p. 742 reports completed PEA* comparisons on two five-sequence instances."
+      },
+      {
+       "title": "A* with Partial Expansion for Large Branching Factor Problems",
+       "url": "https://aaai.org/papers/00923-aaai00-142-a-with-partial-expansion-for-large-branching-factor-problems/",
+       "authors": "Takayuki Yoshizumi, Teruhisa Miura and Toru Ishida",
+       "year": "2000",
+       "shows": "Defines the child cutoff, the deferred child priority retained on the parent, and optimal search on the alignment lattice."
+      },
+      {
+       "title": "Space-Efficient Memory-Based Heuristics",
+       "url": "https://cdn.aaai.org/AAAI/2004/AAAI04-107.pdf",
+       "authors": "Rong Zhou and Eric A. Hansen",
+       "year": "2004",
+       "shows": "Directly confirms the octree and partial-expansion combination using McNaughton’s code. Compares it with focused heuristics on dissimilar BAliBASE five-sequence sets and on sets of nine similar sequences."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked the original partial-expansion comparisons at both cutoffs. Their 62% and 87% search-space reductions concern two five-sequence examples and carry a runtime increase.",
+        "evidence": ["https://www.semanticscholar.org/paper/ba448830cc5f5813e840c08a99a0aa0a99866cb2", "https://aaai.org/papers/00923-aaai00-142-a-with-partial-expansion-for-large-branching-factor-problems/", "https://cdn.aaai.org/AAAI/2004/AAAI04-107.pdf"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "mcnaughton2002.2",
@@ -18545,7 +18654,55 @@
    "text": "Speed up the solution of the LP relaxation of the gapped-trace ILP.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. S11"
+   "state": "solved",
+   "at": "Conclusion, p. S11",
+   "answer": "COSA uses barrier without crossover, zero-dual cut deletion and renewed separation. A clique-cut subfamily admits an equivalent compact representation.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Barrier without crossover and zero-dual cut deletion followed by renewed separation reduce runtime on the reported difficult LP instances. The compact potential formulation projects onto the designated maximal-clique subfamily. Other cut families still use separation.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Multiple sequence alignment with arbitrary gap costs: Computing an optimal solution using polyhedral combinatorics",
+       "url": "https://doi.org/10.1093/bioinformatics/18.suppl_2.s4",
+       "authors": "Althaus et al.",
+       "year": "2002",
+       "shows": "The formulation uses alignment and gap-arc variables with coverage, conflict, cycle and transitivity constraints. The Conclusion asks separately for faster LP solutions and improved variable reduction."
+      },
+      {
+       "title": "A branch-and-cut algorithm for multiple sequence alignment",
+       "url": "https://doi.org/10.1007/s10107-005-0659-3",
+       "authors": "Ernst Althaus, Alberto Caprara, Hans-Peter Lenhof and Knut Reinert",
+       "year": "2006",
+       "shows": "For the same gapped-trace objective and cut formulation, the barrier solver without crossover speeds up the reported difficult instances. Zero-dual cut removal improves time, and the compact longest-path potentials represent the same full-length clique constraints in the original variables."
+      },
+      {
+       "title": "A Lagrangian relaxation approach for the multiple sequence alignment problem",
+       "url": "https://doi.org/10.1007/s10878-008-9139-z",
+       "authors": "Ernst Althaus and Stefan Canzar",
+       "year": "2008",
+       "shows": "The affine-gap LASA implementation uses upper bounds from integral extended pairwise alignment subproblems, with mixed-cycle multipliers and relaxed transitivity."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/althaus2002.2-faster-lp",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Checked Table 1's barrier and dual simplex comparisons, zero-dual deletion followed by renewed separation, and the row-pair potential formulation for the designated clique cuts. The timing advantage is measured on the reported instances.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/18.suppl_2.s4", "https://doi.org/10.1007/s10107-005-0659-3", "https://doi.org/10.1007/s10878-008-9139-z", "https://github.com/vltanh/phylogenetics-open-questions/blob/475a9c0e2d0c9aac77d84d9c1bdcdfbd5d2b93fa/answers/packages/althaus2002.2-faster-lp/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "althaus2002.3",
