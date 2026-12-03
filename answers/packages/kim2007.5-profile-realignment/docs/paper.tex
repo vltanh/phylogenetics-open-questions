@@ -1,0 +1,344 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\title{Nonlocal profile realignment for the Indelign annotation objective}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Indelign SEARCH slides one existing block-hole in one leaf row.
+We give a nonlocal move that optimizes how fixed profiles are
+interleaved, together with their ancestral annotation. It retains
+each profile's within-row and between-row homologies and any
+prescribed anchors. A product-state dynamic program evaluates
+the branch widgets of Indelign Fig.~1C under stated event
+conventions, using constant-sized edge states for geometric
+indel lengths. On an anchored family with a gap-free interior,
+the original move has no neighbor while a coordinated block
+shift has strictly higher fixed-parameter likelihood and changes
+arbitrarily many homologous pairs.
+\end{abstract}
+
+\section{Original neighborhood and objective}
+Kim and Sinha~\cite[Section~3.3, p.~294]{kim}
+score a proposed multiple alignment by its maximum-likelihood
+indel evolutionary history (IEH). At each update they pick a
+leaf and one block-hole, slide that block-hole left or right
+without crossing an adjacent hole or the inter-anchor boundary,
+and choose a best improving neighbor. The model parameters
+are refreshed separately. The Discussion on p.~296 asks for
+highly nonlocal changes. We hold model parameters fixed during
+a move and keep the source objective of maximizing annotation
+likelihood.
+
+Kim and Sinha's 2010 follow-up~\cite[p.~11]{kim10}
+partitions long dependent-block components heuristically
+to speed up annotation. Ortheus~\cite{ortheus} relaxes
+a guide alignment in a probabilistic transducer model.
+MAVID~\cite{mavid} aligns estimated ancestral representatives
+subject to external constraints. PAGAN~\cite{pagan} merges
+phylogenetically interpreted sequence graphs, and
+Westesson et al.~\cite{westesson} use alignment envelopes in
+a transducer-based reconstruction. Bradley and
+Holmes~\cite{bradley} relate Indelign itself to transducers.
+Exact profile merging under sum-of-pairs scoring is already
+an established problem~\cite{kstar}. The specific construction
+here combines frozen profiles, the Indelign branch widget,
+and its leaf-defined event boundaries and ancestral
+occupancy constraints.
+
+A profile is a fixed alignment on a subset of the leaves.
+Distinct profiles partition the leaf set, and their columns
+each contain at least one letter. A merge takes the next
+column from each member of a nonempty subset of profiles,
+placing the selected columns side by side in one output
+column. It writes gaps for the other profiles. Removing
+all-gap columns after projecting to any one profile recovers
+its original alignment. A pin names two or more profile
+columns that must advance at the same step. Every original
+residue pair in such a pin remains aligned. A pin within one
+profile column is automatic. More generally group together
+pins connected by required equality of output column.
+
+The input tree is fixed. At a merged column, an ancestral
+occupancy assigns a subset of all tree vertices, agreeing
+with the leaf nongaps. It must be connected, so it has one
+origin and a deletion cannot be reversed by treating a new
+token as the old column. Two successive columns with the
+same leaf occupancy have no hole boundary and must have the
+same ancestral occupancy. This is the source's block rule.
+Endpoints of events lie at cuts where the leaf occupancy
+changes, or at the ends of the alignment.
+
+\section{An edge score from Fig.~1C}
+Read a column on a directed branch as $00$, $01$, $10$
+or $11$, referring to parent and child presence. The widget
+at each visited parent position first offers an insertion
+with probability $p_I$ or omission with $1-p_I$. After
+that decision, it offers a deletion with probability
+$p_D$ or alignment with $1-p_D$. A deletion skips its
+consumed parent positions. An insertion is the only offer
+at the terminal widget. An event of size $\ell$ has a
+further factor $f_I(\ell)$ or $f_D(\ell)$.
+The letter-changing factors are included separately.
+
+Section~2.2 describes operation on trimmed words, while
+Eq.~(2) writes event length using alignment interval
+endpoints. We give two explicit scopes. The common
+scope requires every event span to have the same length
+as the count of event residues, that is, there is
+no $00$ inside the event. It agrees with both length
+readings. The trimmed scope counts $01$ or $10$
+residues and allows $00$ inside an open event.
+In either case a gap can start or end only on a
+hole boundary, and its first and last columns
+contain event residues. We optimize with either one
+deletion per maximal projected deletion run or a
+Viterbi choice of adjacent deletion events at permitted
+boundaries. These conventions are explicit because
+an ancestral gap mask by itself need not specify an
+adjacent deletion subdivision. One insertion offer
+per visited widget follows Fig.~1C. The theorem
+below is exact for the specified convention.
+The common scope with the maximal-event rule
+is the one used for the likelihood barrier.
+
+Here are sufficient edge states. A ready state $X$
+precedes the insertion offer. State $Y$ follows a
+finished insertion and awaits the deletion or alignment
+decision. A completed deletion goes to $X$ under
+the split rule. With maximal deletion runs it goes to
+a version of $X$ that waits for a non-$10$
+projected column before another deletion. An open
+insertion or deletion stores its length and whether its
+last global column contained an event residue. On a
+matching event symbol, increase the length. On $00$
+in the trimmed scope, retain the length and clear the
+last-residue flag. A closure requires a boundary and
+that flag. Pay the length weight and read the new
+column from the completed-event state. Ready and
+completed-event states skip $00$. On $11$, pay the
+remaining insertion-omission factor if needed and
+the deletion-omission factor, and reset to $X$.
+On the final cut close any open event and process the
+terminal insertion offer.
+
+\begin{lemma}\label{lem:edge}
+For either specified event convention, accepting edge
+state paths correspond to the valid widget traversal
+and event subdivisions of the annotated alignment.
+Their weight is the product of the appropriate factors
+in Eq.~(2) and Fig.~1C.
+\end{lemma}
+\begin{proof}
+A $01$ run consumes the single insertion offer of the
+current visited parent position or of the terminal widget.
+A $10$ run consumes parent positions by a deletion
+transition. Its next projected widget is at the first
+unconsumed parent position. A $11$ advances one parent
+position through the alignment transition. The state $Y$
+ensures that a paid insertion does not pay an additional
+omission at the same widget. The completed-deletion
+state excludes a second deletion on the same projected
+run in maximal mode. Tests on opening and closure
+enforce the event boundaries and length convention.
+An opening cannot occur inside a hole-free block:
+the occupancy and branch symbol there have not changed,
+and any event already open cannot close there. Conversely
+any allowed widget traversal specifies the event openings,
+extensions and closures in order, with exactly the same
+paid decisions. Multiplication recovers the score.
+\end{proof}
+
+If $f(ell)=(1-q)q^{\ell-1}$, use $1-q$ at the
+opening, $q$ on each continuation with a residue and
+one at closing. Thus an open event keeps only its type
+and last-residue flag. This yields seven states per
+edge including $X$, $Y$ and the completed-deletion
+state. General finite length tables require
+$O(K)$ states per edge for maximum length $K$.
+For unbounded distributions on a finite merge instance
+the combined profile length is a valid length bound.
+
+\section{Exact multi-profile merge}
+For letters, use the source's stationary F81 process
+or a common stationary letter law with suitable branch
+transitions. At a column compute the substitution
+likelihood by pruning with gaps treated as missing.
+It is independent of which valid ancestral occupancy
+is chosen. The letter at the most recent common
+ancestor of the nongap leaves is stationary, regardless
+of where their shared origin is above it. All paths to
+carrier leaves are present in every valid occupancy.
+Subtrees without observed letters integrate to one.
+Let $g(n)$ be a root length weight. The per-column
+pruning already accounts for stationary root and
+insertion letters. If $g(n)$ is proportional to $s^n$,
+multiply by $s$ each time the root is present. For a
+general $g$, retain the root length counter and apply
+the weight at termination.
+
+\begin{theorem}\label{thm:merge}
+The finite product recurrence below maximizes the joint
+score over all admissible interleavings preserving the
+given profiles and pins and all ancestral annotations
+under the stated branch convention. A maximizing
+positive-score annotation and merge are obtained by
+traceback. With geometric length weights and geometric
+root factors, two-profile merging takes
+$O((L_1+1)(L_2+1))$ arithmetic operations for a fixed
+tree, with a constant exponential in the tree size.
+\end{theorem}
+\begin{proof}
+Use the consumed column counts $(x_1,\ldots,x_h)$,
+the preceding ancestral occupancy and the edge state
+vector as a state. Retain a root length counter if
+required. Each step chooses a nonempty subset of
+profiles that still have columns, and checks any
+pins for those columns. These choices produce the
+next leaf column. Enumerate connected occupancies
+whose leaf sets agree with it. If the extant mask
+equals the previous one, require the previous
+ancestral occupancy. Update edge states with that
+cut indicator and multiply their weights, the
+stationary substitution score, and any geometric
+root factor. The terminal score includes the edge
+terminal decisions and the root length weight.
+Every accepting state path produces a legal merge
+and a complete scoring annotation by
+Lemma~\ref{lem:edge}. Each admissible annotation has
+the state path corresponding to its choices.
+Future transitions depend only on the stored
+state, so keep the maximum weight for each destination.
+The coordinate lattice is acyclic. The largest
+terminal weight is therefore the claimed optimum.
+Every fixed profile column appears exactly once in
+order, which also proves its preservation.
+With geometric factors the number of states per
+coordinate is independent of profile lengths because
+occupancies and edge phases range over fixed finite
+sets. The number of coordinates for two profiles is
+$(L_1+1)(L_2+1)$.
+\end{proof}
+
+For $h$ profiles the coordinate count is
+$\prod_i(L_i+1)$. Enumerating up to $2^h-1$ advances,
+$2^{|V|}$ potential occupancies and at most two successor
+phases per edge remains exponential in the tree size.
+Pins can be indexed by profile column. In a prescribed
+anchor interval the exterior columns can be fixed
+as transitions, retaining their boundary states. A
+fully occupied leaf column on a full binary tree
+forces all vertices present and resets every branch
+state after it is scored. For more general boundaries,
+retain the state instead of assuming independence.
+
+The input merge belongs to the move class if its
+profiles and pins were taken from it. The optimal
+score is then at least the input score. As an external
+proposal to the legacy program, evaluate the input
+and proposed alignments with its own ANNOTATE routine
+at the same fixed parameters, and accept only a
+strict increase. This preserves ascent with the actual
+program's event conventions as well. The exact
+conditional result concerns the stated widget score.
+There is no assertion about the source's subsequent
+parameter re-estimation step.
+
+\section{Pinned gap-free barrier}
+\begin{proposition}\label{prop:barrier}
+For every $m\ge9$ there is a two-leaf alignment with
+fixed matching flanks for which SEARCH has no move
+between the flanks, but a profile interleaving gains
+$m$ homologous pairs, removes all $2m$ old interior
+pairs and has a strictly better annotation. The gain
+holds for any root length law positive at the incumbent
+root length.
+\end{proposition}
+\begin{proof}
+Inside the two flanks, read $A^m C^m$ and $C^m A^m$.
+In the initial ungapped alignment every interior
+pair is a mismatch. Both rows have no hole there.
+Use uniform stationary letters, F81 retention $1/2$
+on each branch, $p_I=p_D=1/4$, and the length laws
+$f_I(\ell)=f_D(\ell)=2^{-\ell}$.
+The joint marginal per equal pair is $7/64$ and
+per unequal pair is $3/64$. Singletons contribute
+$1/4$. The shifted alignment deletes the first
+$A^m$ from the right row's ancestor, shares all
+$m$ $C$ residues and inserts the last $A^m$
+in the right row immediately before the right flank.
+Use the left row as the occupied root positions.
+Both alignments preserve the flanks and have the
+same root length. The left edge is unchanged.
+
+On the right edge the shifted history replaces
+$m$ singleton widgets by one length-$m$ deletion
+widget, and changes one no-insertion decision to a
+length-$m$ insertion. The ratio of its indel factors
+is
+\[
+ p_Ip_D\,\frac{2^{-2m}}{(1-p_I)^m(1-p_D)^m}
+  =\frac1{16}\left(\frac49\right)^m.
+\]
+The substitution ratio is
+$[(7/64)(1/4)^2/(3/64)^2]^m=(28/9)^m$.
+Hence the displayed history attains
+$(112/81)^m/16$ times the incumbent score.
+At $m=9$ the ratio exceeds one and increases with
+$m$. The incumbent has the unique occupancy with
+both leaves and root in every column. The best
+shifted annotation can only improve on this witness.
+Conditioning on the common root length makes its
+ratio exact for the best shifted annotation, because
+one of the two singleton blocks must be present at the
+root and symmetry gives the same score for each.
+\end{proof}
+
+The independent checker enumerates all profile steps,
+all ancestral occupancies and the branch widgets for
+completed alignments. It confirms 96 conditional optima
+and 704 fixed-path scores, including pins, nongeometric
+length tables and root length constraints. It checks all 13 paths in a fixed-exterior test and verifies
+the barrier at five lengths and tests deletion splitting
+and the double-gap convention. All examples are synthetic.
+
+\begin{thebibliography}{9}
+\bibitem{kim} J. Kim and S. Sinha.
+Indelign: a probabilistic framework for annotation of insertions
+and deletions in a multiple alignment.
+\emph{Bioinformatics} 23, 289--297 (2007).
+\href{https://doi.org/10.1093/bioinformatics/btl578}{DOI}.
+\bibitem{kim10} J. Kim and S. Sinha.
+Towards realistic benchmarks for multiple alignments of non-coding sequences.
+\emph{BMC Bioinformatics} 11, 54 (2010).
+\href{https://doi.org/10.1186/1471-2105-11-54}{DOI}.
+\bibitem{ortheus} B. Paten et al.
+Genome-wide nucleotide-level mammalian ancestor reconstruction.
+\emph{Genome Res.} 18, 1829--1843 (2008).
+\href{https://doi.org/10.1101/gr.076521.108}{DOI}.
+\bibitem{mavid} N. Bray and L. Pachter. MAVID: constrained ancestral
+alignment of multiple sequences. \emph{Genome Res.} 14, 693--699 (2004).
+\href{https://doi.org/10.1101/gr.1960404}{DOI}.
+\bibitem{pagan} A. L\"oytynoja, A. J. Vilella and N. Goldman.
+Accurate extension of multiple sequence alignments using a
+phylogeny-aware graph algorithm. \emph{Bioinformatics} 28, 1684--1691 (2012).
+\href{https://doi.org/10.1093/bioinformatics/bts198}{DOI}.
+\bibitem{westesson} O. Westesson et al. Accurate reconstruction
+of insertion-deletion histories by statistical phylogenetics.
+\emph{PLoS ONE} 7, e34572 (2012).
+\href{https://doi.org/10.1371/journal.pone.0034572}{DOI}.
+\bibitem{bradley} R. K. Bradley and I. Holmes. Transducers:
+an emerging probabilistic framework for modeling indels on trees.
+\emph{Bioinformatics} 23, 3258--3262 (2007).
+\href{https://doi.org/10.1093/bioinformatics/btm402}{DOI}.
+\bibitem{kstar} J. Kececioglu and D. Starrett. Aligning alignments
+exactly. \emph{RECOMB}, 85--96 (2004).
+\href{https://doi.org/10.1145/974614.974626}{DOI}.
+\end{thebibliography}
+\end{document}
