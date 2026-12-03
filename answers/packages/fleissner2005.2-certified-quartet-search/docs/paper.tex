@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,bottom=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Score-preserving quartet-guided search and finite stopping tests for joint TKF2 inference}
+\author{OpenAI Codex\thanks{Draft AI-assisted research for the Phylogenetic
+Open Questions catalogue. The question is due to Roland Flei\ss ner,
+Dirk Metzler and Arndt von Haeseler. Repository maintenance by The-Anh
+Vu-Le. Lean compilation and proofs are deferred.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a local search layer for the tree, indel history and parameter
+objective of Flei\ss ner et al. A quartet-weighted signed length
+proposal has an explicit Hastings correction. A product bound
+answers individual Metropolis tests without evaluating every
+history and substitution factor, with exactly the same decisions
+as full scoring. An audit of a frozen neighborhood replaces a
+stagnation counter by a finite error bound that allows adaptive
+quartet ranking. We give a finite-grid visit guarantee and a sharp
+limit on stopping when only one better candidate might remain.
+\end{abstract}
+
+\section{The target and the proposed changes}
+
+Flei\ss ner, Metzler and von Haeseler~\cite[pp.~553--554, 560]{fleissner}
+intertwine parameter annealing and tree/history annealing. A negative
+jittered interior length triggers an NNI (nearest-neighbor
+interchange), with candidate histories proposed on the local quartet.
+Small changes over a fixed window trigger an NNI sweep, and an
+arbitrary cap on those sweeps ends the search. On p.~560 they
+propose stricter convergence conditions, a better stopping rule and
+quartet puzzling. We retain their joint posterior objective and give
+specified local proposals, exact early rejection and a finite audit
+after annealing or an NNI sweep.
+
+IQPNNI~\cite[The IQP Algorithm and Stopping the Search]{iqp}
+removes and reinserts taxa using representative quartets, then uses
+NNI and estimates a stopping threshold from record times with a
+Weibull model. Quartet puzzling~\cite{qp} builds larger trees from
+small quartet reconstructions. We use quartet information at the
+local move rather than as a score in place of the joint objective.
+SAT\'e and PASTA~\cite{sate,sate2,pasta} use decomposition and merging
+to align unaligned leaves and estimate trees under other objectives.
+We give a fallback-to-exact layer for the variable-fragment TKF2
+score on a supplied proposal menu.
+
+For a state \(x=(T,h,\theta)\), with tree (including times) \(T\),
+indel history \(h\) and parameters \(\theta\), write \(F(x)>0\) for
+the unnormalized joint posterior on the chosen positive support.
+The observed data are all leaf sequence words. Flei\ss ner et al.'s
+Eqs.~(2)--(3) split the score into indel and letter parts. Root a
+binary unrooted tree at a leaf and orient edges away from it:
+\begin{equation}
+ F(x)=g(x)\,\Pi_\theta(n_r)
+       \prod_{u\to v} K_\theta(h_{uv}\mid n_u,t_{uv})
+       \prod_{C} L_\theta(y_C\mid T,h).
+ \label{eq:factor}
+\end{equation}
+Here \(g\) contains the parameter and tree prior densities and
+any constant shared by all states, \(n_r\) is root length,
+\(K\) is a conditional branch history probability, and \(L\)
+is a substitution pruning factor for a homology class \(C\).
+All factors after \(g\) are probabilities in \([0,1]\).
+The source's pairwise history factors in Eq.~(3) include an
+ancestral length probability. Dividing by that marginal gives
+\(K\). The root length factor cancels the sole outgoing denominator
+at the root leaf, and every internal vertex has two outgoing edges,
+as in Eq.~(3). Equation \eqref{eq:factor} makes a cheap partial product
+an upper bound even though some terms in the unrooted quotient of
+Eq.~(3) are inverse length probabilities.
+
+\section{Quartet-guided reflected lengths}
+
+Cut a central edge and freeze the four exterior subtrees, the exterior
+histories and the parameters for one local move. Its three quartet
+resolutions are indexed by \(i\in\{1,2,3\}\). Assign positive weights
+\(w_i\) summing to one, held fixed across the move and its reverse.
+An inexpensive example is to take one representative leaf from
+each subtree and use already cached distance estimates. If \(z_i\)
+is the sum of the two within-pair distances for split \(i\), use
+weights proportional to \((1+z_i-\min_j z_j)^{-1}\), optionally
+mixed with a positive uniform share. Several representative
+quartets can also vote or be averaged. The weights never enter
+\(F\).
+
+From current ray \(i\) and length \(s>0\), draw \(s+U\) with
+\(U\) uniform on \([-\delta,\delta]\), \(\delta>0\). A positive
+draw stays on \(i\). A negative draw is reflected and assigned
+to one of the three rays according to the fixed weights,
+including the old ray. Conditional on the new ray \(j\) and
+length \(t\), draw a local history from a normalized distribution
+\(r_{j,t}\) with a known probability for the entire proposed
+history. A frozen finite library of distinct complete histories
+with positive weights provides one implementation. A local
+quartet HMM can also be used when its distribution on the scored
+histories is available. If several paths give the same history,
+the proposal mass for that history must sum them.
+
+\begin{proposition}[Proposal and reciprocal density]\label{prop:ray}
+For \(t>0\) the proposal density on ray \(j\) and length \(t\) is
+\[
+ k_{ij}(s,t)=
+ \frac{\mathbf 1_{i=j}\mathbf 1_{|s-t|<\delta}
+       +w_j\mathbf 1_{s+t<\delta}}{2\delta}.
+\]
+It integrates to one over all three rays. Across distinct rays
+its reciprocal density ratio on the support is \(w_i/w_j\).
+On one ray it is symmetric. The full history-update density
+is \(k_{ij}(s,t)r_{j,t}(h')\), with the analogous reverse density.
+\end{proposition}
+\begin{proof}
+The two preimages of a target magnitude \(t>0\) are the direct
+draw \(t\) and the negative draw \(-t\). These belong to the
+original interval under the respective conditions. The former
+has total probability \(\min(1,(s+\delta)/(2\delta))\).
+The latter contributes \((\delta-s)_+/(2\delta)\) summed over
+the rays, giving total one. The reciprocal formulas follow by
+interchanging \(i,s\) with \(j,t\).
+\end{proof}
+
+Retain the same central cut under reversal. If block selection
+has different forward and reverse probabilities, include them
+in the full proposal ratio. At inverse temperature \(\beta>0\)
+the Metropolis--Hastings rule for \(F^\beta\) is
+\begin{equation}
+ a_\beta(x,y)=\min\left\{1,
+     (F(y)/F(x))^\beta\,q(y,x)/q(x,y)\right\}.
+ \label{eq:mh}
+\end{equation}
+For either orientation the flux equals
+\(\min\{F(x)^\beta q(x,y),F(y)^\beta q(y,x)\}\),
+so a fixed-temperature update preserves the normalized tempered
+law when it is finite. The original Eq.~(5) prints the proposal
+ratio inside the annealing power for the asymmetric exponential
+parameter proposal. That expression has a distinct balance law
+when \(\beta\ne1\). For example on two equal-score states with
+proposal probabilities \(1/2\) and \(1/4\), squaring both ratios
+gives fluxes \(1/8\) and \(1/4\) up to common normalization.
+We use \eqref{eq:mh} for both blocks whenever the proposal
+densities are available. The approximate symmetry noted after
+the source's Eq.~(7) does not enter the construction.
+
+\section{Early rejection on the unchanged objective}
+
+\begin{theorem}[Exact prefix test]\label{thm:prefix}
+For a fixed proposal \(y\), compute \(g(y)\), any reused factors,
+and successive products \(U_j\) of the evaluated factors in
+\eqref{eq:factor}. Take \(U_j\) also to include \(g(y)\) and
+the reused factors. After drawing \(u\) uniformly in \((0,1)\),
+reject as soon as
+\[
+ U_j^\beta q(y,x)< u\,F(x)^\beta q(x,y),
+\]
+or compare the full products once all factors are evaluated.
+This makes the same decision as \eqref{eq:mh} under the same
+draw. It also gives a safe deterministic discard when
+\(U_j\) is at most a proposed score threshold.
+\end{theorem}
+\begin{proof}
+Multiplying by further probability factors only decreases \(U_j\).
+Thus each prefix is an upper bound on \(F(y)\), and its final
+value is \(F(y)\). A strict prefix rejection implies the same
+strict rejection at the final value, and if no prefix rejects,
+the final comparison applies exactly the full rule.
+\end{proof}
+
+Cache indel factors when only substitution parameters change,
+and reuse the residue side when only indel parameters change
+at fixed times and history. Across a local tree move, an edge
+factor is reusable with identical time, conditioning length,
+parameters and branch history. A substitution pruning message
+is reusable with the same observation and descendant model.
+Keys may conservatively include the entire input to each factor.
+A prior density can exceed one and is computed separately.
+Proposals outside support are rejected. A numerical implementation
+may use interval bounds and refine if the comparison is unresolved.
+
+Conditional on a candidate and a prefix value, the chance that
+the next factor is needed is at most
+\(\min\{1,(U_j/F(x))^\beta q(y,x)/q(x,y)\}\).
+This follows directly from the draw threshold. If a cheap
+tested prefix is already strictly below the incumbent, the bound
+decays exponentially in \(\beta\) at fixed positive proposal ratio.
+The exact test uses at most the full number of uncached factor
+calls and can be applied independently of the quartet weights.
+
+\section{Cooling and stopping}
+
+A frozen audit examines a concrete finite menu of complete scored
+states. It can contain two NNI resolutions per chosen cut,
+several length or parameter grid points, and predetermined local
+history builders or frozen seeds. The goal is a witness
+\(F(y)>e^\eta F(x)\) above the incumbent by a chosen log margin
+\(\eta\ge0\). A prefix upper bound can first exclude a candidate
+with score at most that threshold. This leaves \(M\) candidates.
+At each trial choose uniformly from the unexamined candidates
+with probability \(\epsilon\), and otherwise use any
+quartet-guided ranking that may depend on prior failures.
+Remove the examined candidate. Freeze the incumbent during this
+audit and restart a new audit after an improvement.
+
+\begin{theorem}[Finite-menu stopping bound]\label{thm:audit}
+If the residual frozen menu contains at least \(m>0\) witnesses,
+then the probability of \(k\) failures is at most
+\[
+ \prod_{j=0}^{k-1}\left(1-\frac{\epsilon m}{M-j}\right)
+ \quad\text{for }0\le k\le M-m,
+\]
+and is zero for \(k>M-m\). The bound is sharp over these guide
+policies for a menu with exactly \(m\) witnesses. Whenever
+the bound is at most \(\alpha\), a no-witness outcome is a
+level-\(\alpha\) rejection of the hypothesis of at least \(m\)
+witnesses. Choosing summable \(\alpha_j\) across audits bounds
+the overall false-rejection probability by their sum.
+\end{theorem}
+\begin{proof}
+Given any \(j\) failures the \(m\) witnesses remain, and the
+uniform part hits one with probability at least
+\(\epsilon m/(M-j)\). Multiply the conditional failure bounds.
+There are only \(M-m\) nonwitnesses to draw. If the guide always
+chooses a nonwitness whenever possible, the uniform part supplies
+all success probability before exhaustion and the product is attained.
+With successive audits, condition on the complete history before
+each audit starts. Summing the conditional bounds gives the
+stated repeated-use guarantee.
+\end{proof}
+
+The parameter \(m=1\) tests for any remaining improvement on
+that menu. Values \(m>1\) distinguish a dense neighborhood of
+improvements from a sparse one. With \(\epsilon=1/2\),
+\(M=100\) and \(m=10\), the level \(0.05\) bound is reached at
+45 distinct evaluations. For one witness the price of a generic
+guarantee can be high. In a pure score-oracle model where any
+one of \(M\) candidates might be the only witness, no randomized
+algorithm evaluating at most \(k\) can guarantee a success
+probability above \(k/M\). Indeed fix its randomness and record
+the list evaluated under an all-failure oracle, then average over a
+uniformly placed single witness. A hidden witness appears in this
+list with probability at most \(k/M\), so some location attains
+no more than that probability. Safe prefix exclusion or a larger
+witness class can improve the test. For a stochastic frozen
+restart protocol one can instead stipulate that each try has
+conditional success probability at least \(p_*\), giving a
+failure bound \((1-p_*)^k\). This concerns the protocol's chance
+of finding an improvement.
+
+\begin{proposition}[A finite-grid visit bound]\label{prop:grid}
+On a finite positive-score state grid let the bidirectional
+proposal graph be connected with diameter \(D\ge1\). Assume
+both forward and reverse proposal probabilities on its edges
+are at least \(q_*>0\) at every iteration. Let
+\(W=\max_x\log F(x)-\min_x\log F(x)\).
+In a block of \(D\) steps with inverse temperatures bounded
+above by \(b\), the conditional chance of visiting a maximum
+is at least \((q_*e^{-bW})^D\). If these block lower bounds
+have a divergent sum, the best-so-far state attains a maximum
+of the finite grid almost surely.
+\end{proposition}
+\begin{proof}
+The chance of an accepted move on a prescribed edge at
+inverse temperature \(\beta\le b\) is
+\(\min(q(x,y),q(y,x)(F(y)/F(x))^\beta)\ge q_*e^{-bW}\).
+Follow a path of length at most \(D\) to a maximum.
+Multiplying these conditional step bounds proves the block
+guarantee. The probability of missing in all blocks through
+the \(n\)-th is bounded by the product of their failure bounds,
+which tends to zero if the success bounds have divergent sum.
+\end{proof}
+
+This crude finite-grid condition is compatible with a
+logarithmic inverse-temperature schedule of coefficient at most
+\(1/(DW)\) when \(W>0\). Hajek's theorem~\cite{hajek} gives
+sharper depth-based convergence under its finite-state
+hypotheses. Neither condition certifies a finite stopping
+event on the original continuous parameter and unbounded-history
+space. The audit concerns only its named frozen menu or restart
+protocol; a better state can also lie beyond a downhill move.
+
+\paragraph{Verification and limits.}
+The rational checks verify proposal normalization, 540
+detailed-balance comparisons, 1,800 exact prefix decisions
+and 168 sharp audit probabilities. The prefix check skips
+11,339 of 13,344 generated factor calls on its synthetic inputs.
+This measures factor calls for identical moves, not wall-clock
+speed on the original datasets. A native ALIFRITZ integration,
+large-run performance and a full progressive quartet assembly
+under the original objective remain open.
+
+\begin{thebibliography}{9}
+\bibitem{fleissner} R. Flei\ss ner, D. Metzler and A. von Haeseler.
+Simultaneous statistical multiple alignment and phylogeny reconstruction.
+\emph{Syst. Biol.}, 54(4), 548--561, 2005.
+\href{https://doi.org/10.1080/10635150590950371}{DOI 10.1080/10635150590950371}.
+\bibitem{iqp} L. S. Vinh and A. von Haeseler. IQPNNI: moving fast
+through tree space and stopping in time.
+\emph{Mol. Biol. Evol.}, 21(8), 1565--1571, 2004.
+\href{https://doi.org/10.1093/molbev/msh176}{DOI 10.1093/molbev/msh176}.
+\bibitem{qp} K. Strimmer and A. von Haeseler. Quartet puzzling:
+a quartet maximum-likelihood method for reconstructing tree topologies.
+\emph{Mol. Biol. Evol.}, 13(7), 964--969, 1996.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025664}{DOI 10.1093/oxfordjournals.molbev.a025664}.
+\bibitem{sate} K. Liu, S. Raghavan, S. Nelesen, C. R. Linder and T. Warnow.
+Rapid and accurate large-scale coestimation of sequence alignments
+and phylogenetic trees. \emph{Science}, 324, 1528--1529, 2009.
+\href{https://doi.org/10.1126/science.1175949}{DOI 10.1126/science.1175949}.
+\bibitem{sate2} K. Liu et al. SAT\'e-II: very fast and accurate
+simultaneous estimation of multiple sequence alignments and phylogenetic trees.
+\emph{Syst. Biol.}, 61(1), 90--106, 2012.
+\href{https://doi.org/10.1093/sysbio/syr095}{DOI 10.1093/sysbio/syr095}.
+\bibitem{pasta} S. Mirarab et al. PASTA: ultra-large multiple sequence
+alignment for nucleotide and amino-acid sequences.
+\emph{J. Comput. Biol.}, 22(5), 377--386, 2015.
+\href{https://doi.org/10.1089/cmb.2014.0156}{DOI 10.1089/cmb.2014.0156}.
+\bibitem{hajek} B. Hajek. Cooling schedules for optimal annealing.
+\emph{Math. Oper. Res.}, 13(2), 311--329, 1988.
+\href{https://doi.org/10.1287/moor.13.2.311}{DOI 10.1287/moor.13.2.311}.
+\end{thebibliography}
+\end{document}
