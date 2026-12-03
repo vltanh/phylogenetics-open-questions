@@ -1,0 +1,98 @@
+module
+
+public import Mathlib
+
+@[expose] public section
+
+namespace IncompleteDistance
+
+open scoped BigOperators
+
+abbrev Clade (n : ℕ) := Finset (Fin n)
+abbrev Mask (n : ℕ) := Finset (Fin n × Fin n)
+abbrev Distance (n : ℕ) := Fin n → Fin n → ℝ
+
+structure Tree (n : ℕ) (anchor : Fin n) where
+  clades : Finset (Clade n)
+  height : Clade n → ℝ
+
+def rest {n : ℕ} (a : Fin n) : Clade n := Finset.univ.erase a
+
+def Tree.Valid {n : ℕ} {a : Fin n} (T : Tree n a) (λ : ℝ) : Prop :=
+  rest a ∈ T.clades ∧ 0 < T.height (rest a) ∧
+  (∀ x ≠ a, {x} ∈ T.clades) ∧
+  (∀ C ∈ T.clades, C.Nonempty ∧ C ⊆ rest a) ∧
+  (∀ C ∈ T.clades, ∀ D ∈ T.clades, C ⊆ D ∨ D ⊆ C ∨ Disjoint C D) ∧
+  (∀ C ∈ T.clades, 1 < C.card → ∃ L ∈ T.clades, ∃ R ∈ T.clades,
+    L ∪ R = C ∧ Disjoint L R) ∧
+  (∀ C ∈ T.clades, ∀ D ∈ T.clades, C ⊂ D →
+    T.height D < T.height C ∧ (1 < C.card → λ ≤ T.height C - T.height D))
+
+def Tree.lca {n : ℕ} {a : Fin n} (T : Tree n a) (x y : Fin n) : Clade n :=
+  (T.clades.filter (fun C => x ∈ C ∧ y ∈ C)).inf id
+
+def Tree.distance {n : ℕ} {a : Fin n} (T : Tree n a) : Distance n :=
+  fun x y =>
+    if x = y then 0
+    else if x = a then T.height {y}
+    else if y = a then T.height {x}
+    else T.height {x} + T.height {y} - 2 * T.height (T.lca x y)
+
+def observed {n : ℕ} (E : Mask n) (x y : Fin n) : Prop :=
+  (x,y) ∈ E ∨ (y,x) ∈ E
+
+def matchingMissing {n : ℕ} (E : Mask n) : Prop :=
+  ∀ x y z : Fin n, [x, y, z].Nodup →
+    ¬(¬ observed E x y ∧ ¬ observed E x z)
+
+def complete {n : ℕ} (E : Mask n) : Prop :=
+  ∀ x y : Fin n, x ≠ y → observed E x y
+
+def noise {n : ℕ} (E : Mask n) (D d : Distance n) (ε : ℝ) : Prop :=
+  ∀ x y : Fin n, x ≠ y → observed E x y → |D x y - d x y| ≤ ε
+
+def symmetric {n : ℕ} (D : Distance n) : Prop :=
+  ∀ x y, D x y = D y x
+
+def anchorCover {n : ℕ} {a : Fin n} (E : Mask n) (T : Tree n a) : Prop :=
+  (∀ x ≠ a, observed E a x) ∧ ∀ C ∈ T.clades, 1 < C.card →
+    ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ observed E x y ∧ T.lca x y = C
+
+def similarity {n : ℕ} (D : Distance n) (a x y : Fin n) : ℝ :=
+  (D a x + D a y - D x y)/2
+
+noncomputable def mergeComponent {n : ℕ} (a : Fin n) (E : Mask n) (D : Distance n)
+    (θ : ℝ) (x : Fin n) : Clade n := by
+  classical
+  exact (rest a).filter (fun y => Relation.ReflTransGen
+    (fun u v => u ≠ a ∧ v ≠ a ∧ u ≠ v ∧ observed E u v ∧ θ ≤ similarity D a u v) x y)
+
+inductive Resolution
+  | ab_cd
+  | ac_bd
+  | ad_bc
+  deriving DecidableEq
+
+noncomputable def smallest (s t u : ℝ) : Resolution := by
+  classical
+  exact if s ≤ t ∧ s ≤ u then .ab_cd else if t ≤ u then .ac_bd else .ad_bc
+
+noncomputable def pairSums {n : ℕ} (E : Mask n) (D : Distance n) (p q r s : Fin n) :
+    Option ℝ := by
+  classical
+  exact if observed E p q ∧ observed E r s then some (D p q + D r s) else none
+
+noncomputable def decideQuartet {n : ℕ} (E : Mask n) (D : Distance n) (λ : ℝ)
+    (a b c d : Fin n) : Option Resolution := by
+  classical
+  exact match pairSums E D a b c d, pairSums E D a c b d, pairSums E D a d b c with
+  | some s, some t, some u => some (smallest s t u)
+  | none, some t, some u =>
+      some (if |t-u| ≤ λ then .ab_cd else if t < u then .ac_bd else .ad_bc)
+  | some s, none, some u =>
+      some (if |s-u| ≤ λ then .ac_bd else if s < u then .ab_cd else .ad_bc)
+  | some s, some t, none =>
+      some (if |s-t| ≤ λ then .ad_bc else if s < t then .ab_cd else .ac_bd)
+  | _, _, _ => none
+
+end IncompleteDistance
