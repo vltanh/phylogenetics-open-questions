@@ -1,10 +1,11 @@
 version: "v0.4"
 
 project:
-  name: "Consistent tree-child network estimation without a known reticulation count"
+  name: "Consistent network estimation from ordered blocks and logDet triples"
   description: >-
     Draft statements for identification from an ordered block law under the
-    Francis–Moulton model and pointwise consistency of a finite-grid estimator.
+    Francis–Moulton model, consistency of a finite-grid estimator, and finite
+    and strong consistency guarantees for the Allman–Baños–Rhodes logDet quotient.
   authors: ["OpenAI Codex"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -14,10 +15,10 @@ classification:
   msc2020: ["92D15", "60J10", "62F12"]
 
 sources:
-  - title: "Consistent tree-child network estimation without a known reticulation count"
+  - title: "Consistent network estimation from ordered blocks and logDet triples"
     authors: ["OpenAI Codex"]
     type: original-proof
-    location: "docs/paper.pdf, Theorems 1–2"
+    location: "docs/paper.pdf, Theorems 1–3"
     relationship: other
   - title: "Identifiability of tree-child phylogenetic networks under a probabilistic recombination-mutation model of evolution"
     authors: ["Andrew Francis", "Vincent Moulton"]
@@ -35,9 +36,18 @@ sources:
     relationship: background
     author_endorsement: not-contacted
 
+  - title: "Identifiability of species network topologies from genomic sequences using the logDet distance"
+    authors: ["Elizabeth S. Allman", "Hector Baños", "John A. Rhodes"]
+    type: article
+    id: "doi:10.1007/s00285-022-01734-2"
+    location: "Journal of Mathematical Biology 84 (2022), 35, Propositions 1 and 3–5 and Theorem 1"
+    relationship: background
+    note: "Source of the generic determinant triple key and its reconstruction target."
+    author_endorsement: not-contacted
+
 status:
-  scope: "Draft. Four library proofs remain open. Lean and Comparator were deferred."
-  sorry_count: 4
+  scope: "Draft. Seven library proofs remain open. Lean and Comparator were deferred."
+  sorry_count: 7
   sorry_in_definitions: 0
   axioms: []
 
@@ -56,7 +66,10 @@ automation:
 fidelity:
   divergences: >-
     Graphs use explicit finite vertex labels and are compared by leaf-fixing isomorphisms.
-    The algorithm has an evaluation-count target. Its rational bit-cost analysis is in the paper.
+    The RM algorithm has an evaluation-count target. Its rational bit-cost analysis is in the paper.
+    The logDet draft takes the population triple key and correctness of its decoder as
+    explicit hypotheses. Its coalescent model, genericity argument and graph decoder
+    construction are given in the manuscript.
 
 review:
   status: self-assessed
@@ -70,15 +83,27 @@ alignment:
       lean: RMNetworkChallenge.blockIdentifies
       module: RMNetwork.Solution
       status: stated
-    - source: "Section 3, finite exhaustive candidate space"
-      lean: RMNetworkChallenge.finiteCandidates
-      module: RMNetwork.Solution
-      status: stated
     - source: "Theorem 2, consistency"
       lean: RMNetworkChallenge.gridConsistent
       module: RMNetwork.Solution
       status: stated
+    - source: "Section 3, finite exhaustive candidate space"
+      lean: RMNetworkChallenge.finiteCandidates
+      module: RMNetwork.Solution
+      status: stated
     - source: "Theorem 2, stage-grid-topology count"
       lean: RMNetworkChallenge.evaluationBound
+      module: RMNetwork.Solution
+      status: stated
+    - source: "Theorem 3, determinant perturbation"
+      lean: RMNetworkChallenge.detError
+      module: RMNetwork.Solution
+      status: stated
+    - source: "Theorem 3, finite recovery"
+      lean: RMNetworkChallenge.finiteRecovery
+      module: RMNetwork.Solution
+      status: stated
+    - source: "Theorem 3, strong recovery"
+      lean: RMNetworkChallenge.strongRecovery
       module: RMNetwork.Solution
       status: stated
