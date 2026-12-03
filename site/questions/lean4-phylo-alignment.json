@@ -17680,7 +17680,80 @@
    "text": "Build the alignment graph from the set of all significant pairwise local similarities, giving a rigorous way to form multiple alignments from local similarities through maximum weight trace.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Conclusion), 'Further research', p. 118"
+   "state": "solved",
+   "at": "Section 6 (Conclusion), 'Further research', p. 118",
+   "answer": "For a fixed affine-gap scoring model and a supplied score cutoff, the best local alignment through each residue pair identifies precisely the union of matches from qualifying alignments. The mixed-cycle trace formulation then selects a compatible weighted subset.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Section 6 and footnote 7 ask for all significant gapped local substring alignments as graph input, and Section 2 gives one vertex per residue, one edge per distinct cross-sequence residue pair, and directed immediate-successor arcs. For each pair of sequences with fixed scoring and a monotone score-based significance rule, retain a residue edge if and only if the maximum score of a local alignment through it attains the cutoff, including ties. Any passing alignment certifies the forward implication, and concatenating maximizing prefix and suffix paths with the match supplies a passing witness for the reverse implication. Unit edge weights maximize the number of supported pairs realized, and any prescribed positive weights give the same construction with weighted compatibility. With supplied cutoffs the graph builder has product-of-lengths running time per affine-gap sequence pair. Calibrating cutoffs and optimizing the multiple-sequence trace have separate costs. Significance is for the supporting local score under the chosen sequence-pair null, and the trace may select individual residue matches from different local alignments.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Identification of Common Molecular Subsequences",
+       "url": "https://doi.org/10.1016/0022-2836(81)90087-5",
+       "authors": "Smith, Waterman",
+       "year": "1981",
+       "shows": "Defines the best score for local substring alignments ending at given prefix boundaries, with a zero option for starting an alignment there. A backward pass through the same scoring graph supplies the suffix score with the specified allowed gap transitions."
+      },
+      {
+       "title": "Quantifying the local reliability of a sequence alignment",
+       "url": "https://doi.org/10.1093/protein/9.2.127",
+       "authors": "H. Th. Mevissen and Martin Vingron",
+       "year": "1996",
+       "shows": "Computes the maximum score through each specified residue pair as $c(i,j)=m^+(i-1,j-1)+s(i,j)+m^-(i+1,j+1)$, with empty local prefixes and suffixes allowed. Covers local boundaries and affine gap costs in time and space proportional to the product of sequence lengths."
+      },
+      {
+       "title": "Significance of Gapped Sequence Alignments",
+       "url": "https://doi.org/10.1089/cmb.2008.0125",
+       "authors": "Lee A. Newberg",
+       "year": "2008",
+       "shows": "Defines the significance tail at a candidate score using the maximum gapped local alignment score under the same-length null model. The probability is nonincreasing in the score, giving a threshold when a level is fixed. The article estimates this tail by importance sampling. Its gap-transition convention is part of the scoring model to reproduce when applying this calibration."
+      },
+      {
+       "title": "A Polyhedral Approach to Sequence Alignment Problems",
+       "url": "https://doi.org/10.1016/S0166-218X(00)00194-3",
+       "authors": "John D. Kececioglu, Hans-Peter Lenhof, Kurt Mehlhorn, Petra Mutzel, Knut Reinert, and Martin Vingron",
+       "year": "2000",
+       "shows": "Explicitly treats constructing multiple alignments from local pairwise alignments. With one edge per block, the feasible sets and objective are precisely the original residue-level trace. The mixed-cycle characterization gives an integer program and the branch-and-cut algorithm solves it exactly."
+      },
+      {
+       "title": "T-Coffee: A Novel Method for Fast and Accurate Multiple Sequence Alignment",
+       "url": "https://doi.org/10.1006/jmbi.2000.4042",
+       "authors": "Cédric Notredame, Desmond G. Higgins, and Jaap Heringa",
+       "year": "2000",
+       "shows": "Implements an alignment library with weighted residue pairs from local and global matches. The example library selects ten non-intersecting local alignments per pair, then extends the library and aligns progressively."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the original substring definition in footnote 7 and the residue-level alignment graph in Section 2. Splitting a local alignment at a forced match puts all gap costs in one of the two subpaths. The forward and backward optima can therefore be joined at that match, which proves both directions of the cutoff test. Newberg’s null tail is monotone and can supply the cutoff for the same scoring convention. Theorem 2 and Figure 2 of the polyhedral paper give compatibility with singleton blocks, and T-Coffee’s finite library illustrates a different input selection rule.",
+        "evidence": ["https://doi.org/10.1007/BFb0029800", "https://doi.org/10.1093/protein/9.2.127", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2737730/", "https://www.sciencedirect.com/science/article/pii/S0166218X00001943", "https://compbio.berkeley.edu/class/c246/Reading/notredame-2000-jmb.pdf#page=2"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Section 6 and footnote 7 ask for all significant gapped local substring alignments as graph input, and Section 2 gives one vertex per residue, one edge per distinct cross-sequence residue pair, and directed immediate-successor arcs. For each pair of sequences with fixed scoring and a monotone score-based significance rule, retain a residue edge if and only if the maximum score of a local alignment through it attains the cutoff, including ties. Any passing alignment certifies the forward implication, and concatenating maximizing prefix and suffix paths with the match supplies a passing witness for the reverse implication. Unit edge weights maximize the number of supported pairs realized, and any prescribed positive weights give the same construction with weighted compatibility. With supplied cutoffs the graph builder has product-of-lengths running time per affine-gap sequence pair. Calibrating cutoffs and optimizing the multiple-sequence trace have separate costs. Significance is for the supporting local score under the chosen sequence-pair null, and the trace may select individual residue matches from different local alignments.",
+        "evidence": ["https://doi.org/10.1007/BFb0029800", "https://doi.org/10.1093/protein/9.2.127", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2737730/", "https://www.sciencedirect.com/science/article/pii/S0166218X00001943", "https://compbio.berkeley.edu/class/c246/Reading/notredame-2000-jmb.pdf#page=2"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/wang1994": [
