@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Ber}{\operatorname{Ber}}
+\title{Exact integration of shared reticulation probabilities}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Jin, Nakhleh, Snir and Tuller asked what distributions of reticulation probabilities could add to their displayed-tree likelihood and what they would cost. Fresh independent random probabilities in the all-tree likelihood reduce exactly to their means. Shared probabilities can affect the data law starting at two sites. We identify the rectangular moment space that determines the integrated likelihood and give an emission-rank condition under which all these moments are observable. For independent probability distributions with full support, a product Gaussian rule is then optimal even among joint atomic replacements. Variable elimination evaluates the same integrated likelihood with a cost controlled by the sharing scopes, which can be small even when the number of joint quadrature nodes is exponential.
+\end{abstract}
+
+\section{Displayed-tree likelihood and random probabilities}
+Jin et al. \cite[§5, pp.~2609--2610]{jin} propose exploring distributions of reticulation edge probabilities. We extend their all-tree criterion \cite[Eq.~(4), p.~2606]{jin} with average ancestral-state likelihood \cite[Eq.~(2)]{jin}. Fix the network and ordinary substitution parameters. For each site, a switching chooses a parent at every relevant binary reticulation. Conditional on the vector of reticulation probabilities, switches at distinct reticulations are independent Bernoulli draws. The conditional likelihood sums over the switchings. We use normalized tree emissions and a root distribution, so the expressions below define data laws. For example, a uniform root supplies the common normalization for Eq.~(2) with symmetric transitions.
+
+Let $I$ be a finite set of sites and $R$ a finite set of random probability variables. Each variable can refer to a specific reticulation and group of sites. A site $i$ uses a scope $S_i\subseteq R$ and uses each of its variables once. Its finite observation alphabet is $\mathcal X_i$. Its conditional emission distribution $e_i(x\mid s)$, indexed by switchings $s\in\{0,1\}^{S_i}$, may be obtained by pruning the displayed tree after fixing $s$. Other fixed or marginalized choices can be included in the emission. A smaller scope is valid only when the distribution can actually be computed from those choices. Two sites in the same group with a shared $g_r$ still make fresh Bernoulli switches conditional on $g_r$.
+
+Write $\mu$ for the law of $g=(g_r:r\in R)\in[0,1]^R$. Conditional on $g$, observations at distinct sites are independent. The likelihood of observation vector $x$ is
+\begin{align}
+ p_\mu(x)&=\int \prod_{i\in I} f_{i,x_i}(g_{S_i})\,d\mu(g),\label{eq:joint}\\
+ f_{i,x}(g_{S_i})&=\sum_{s\in\{0,1\}^{S_i}} e_i(x\mid s)
+       \prod_{r\in S_i}\Ber(g_r)(s_r).\label{eq:mix}
+\end{align}
+Here $\Ber(g)(1)=g$ and $\Ber(g)(0)=1-g$. Multiple switchings inducing the same tree keep their distinct weights. The setting differs from replacing the sum by the maximum in Eq.~(5) of Jin et al.
+
+\section{Which distributions can affect the likelihood?}
+Let $d_r=|\{i:r\in S_i\}|$. A rectangular moment of order $a=(a_r)$ is $M_\mu(a)=\int\prod_r g_r^{a_r}\,d\mu(g)$, for $0\le a_r\le d_r$. The observation-polynomial space is the span of the products in \eqref{eq:joint} as $x$ varies. The following condition can be checked by sitewise linear algebra.
+
+\begin{theorem}[Moment characterization]\label{thm:moments}
+Equal rectangular moments imply equal likelihoods for every observation. Suppose that at each site the columns $e_i(\cdot\mid s)$ indexed by switchings are linearly independent over $\mathbb R$. Then the converse holds, including for dependent probability distributions $\mu$. Without this condition, two distributions are equivalent exactly when their expectations agree on the observation-polynomial space.
+\end{theorem}
+\begin{proof}
+Each $f_{i,x}$ is affine in every coordinate of its scope. Their product has degree at most $d_r$ in $g_r$, giving sufficiency. Equality on the stated span is just linearity applied to all observation likelihoods.
+
+For necessity under column independence, the emission matrix has a left inverse. For each $A\subseteq S_i$ choose a real function $h_{i,A}$ on the observation alphabet with
+\[
+ \sum_x h_{i,A}(x)e_i(x\mid s)=\prod_{r\in A}s_r
+ \qquad(s\in\{0,1\}^{S_i}).
+\]
+The conditional expectation of $h_{i,A}(X_i)$ given $g$ is $\prod_{r\in A}g_r$ by independence of the switches. To obtain any exponent $a_r\le d_r$, choose $a_r$ distinct sites containing $r$. Put $r$ in $A_i$ exactly at those chosen sites. The conditional expectation of $\prod_i h_{i,A_i}(X_i)$ is then $\prod_r g_r^{a_r}$, by conditional independence of sites. Its marginal expectation is computable from the full joint data law. These choices work simultaneously for all variables, even when the scopes overlap.
+\end{proof}
+
+\begin{corollary}[Fresh independent draws]
+If all variables are independent and each is used at most once, replacing their distributions by point masses at their means gives exactly the same data law. More generally, every independent variable used once can be replaced by its mean while all other variables retain their laws.
+\end{corollary}
+\begin{proof}
+The expectation of the corresponding affine factor depends only on its value at the mean. This integration can be done first by independence, while conditioning on every other coordinate.
+\end{proof}
+
+For two sites sharing a single variable $G$ and using distinct or equal binary-switch emission distributions $P_{i0},P_{i1}$, write $\Delta_i=P_{i1}-P_{i0}$ and $m=\E[G]$. Let $Q_i=P_{i0}+m\Delta_i$. Then
+\begin{equation}\label{eq:tv}
+ P_{12}-Q_1\otimes Q_2=\operatorname{Var}(G)\,\Delta_1\otimes\Delta_2,\qquad
+ \TV(P_{12},Q_1\otimes Q_2)
+ =2\operatorname{Var}(G)\,\TV(P_{10},P_{11})\,\TV(P_{20},P_{21}).
+\end{equation}
+Indeed $P_{12}$ is the expectation of $(P_{10}+G\Delta_1)\otimes(P_{20}+G\Delta_2)$ and the $\ell_1$ norm of an outer product factors. Thus a mean-preserving change of distribution affects a two-site prediction precisely when the variance changes and both sites distinguish the two switchings. Each site by itself is unchanged. With identical emissions $(3/4,1/4)$ and $(1/4,3/4)$ in a two-symbol alphabet, $G\sim\mathrm{Beta}(4,4)$ and $G\equiv1/2$ have the same one-site law, but their two-site total variation distance is $1/72$.
+
+\section{Exact finite integration}
+\begin{theorem}[Optimal joint atomic size]\label{thm:atoms}
+Suppose $\mu=\bigotimes_r\mu_r$, with each marginal having support $[0,1]$. Put $q_r=\lfloor d_r/2\rfloor+1$. There is a product distribution with $\prod_r q_r$ joint atoms that reproduces every likelihood. If the emission matrices have independent columns as in Theorem~\ref{thm:moments}, every joint atomic probability measure reproducing the data law has at least $\prod_r q_r$ atoms, even if it does not factor.
+\end{theorem}
+\begin{proof}
+The $q_r$-point Gaussian rule for $\mu_r$ matches all univariate moments through degree $2q_r-1\ge d_r$. Full support on a compact interval makes the moment inner product positive definite on polynomials, as required for the classical Gaussian rule \cite[§3.5(v)]{dlmf}. Taking the product rules matches every rectangular moment by independence, and Theorem~\ref{thm:moments} gives equality of observations.
+
+For the lower bound take $A=\{a:0\le a_r\le q_r-1\}$ and let $v(g)=(g^a:a\in A)$. The matrix $H=\int v(g)v(g)^{\mathsf T}\,d\mu(g)$ is positive definite. For nonzero coefficients $c$, the nonzero polynomial $c^{\mathsf T}v(g)$ is nonzero on an open subset of the cube, which has positive measure by full support. The matrix depends only on rectangular moments, since $2(q_r-1)\le d_r$. Any observationally equivalent law has the same $H$ by Theorem~\ref{thm:moments}. A law on $k$ points expresses $H$ as a sum of $k$ rank-one matrices, so $k\ge\operatorname{rank}H=\prod_r q_r$. This is the moment-matrix cubature bound \cite[Theorem~1.1 and §2]{fp} on a rectangular polynomial space.
+\end{proof}
+
+Point mass laws can be included using a one-node rule for their marginals. Given positive Beta parameters $\alpha_r,\beta_r$, Gaussian rules are shifted Gauss--Jacobi rules, with powers $\alpha_r-1,\beta_r-1$ at $0,1$ on the probability scale \cite[§3.5(v)]{dlmf}. Equivalently, expanding the product in \eqref{eq:joint} over all site switchings gives terms containing $g_r^{u_r}(1-g_r)^{v_r}$. For independent Beta laws this factor integrates to $B(\alpha_r+u_r,\beta_r+v_r)/B(\alpha_r,\beta_r)$. Tidwell and Nakhleh \cite[Eqs.~(6)--(9)]{tn} use the special case $(\alpha_r,\beta_r)=(2,2)$ with a different likelihood, summing coalescent histories for a gene tree. Direct switching expansion can be exponential in the number of site incidences. Their beta integral is also a reference for validating the finite-rule calculation.
+
+\section{Evaluate locally instead of constructing the joint grid}
+Choose a node set and weights for each variable. Tabulate the likelihood factor for site $i$ only on the Cartesian product of nodes in $S_i$. Attach each rule's weights to its variable. Choose an elimination order for the variables. On eliminating $r$, gather all current factors that involve $r$, take their product, multiply by the node weight, and sum over its nodes to produce one factor on the remaining variables in the union of their scopes. Keep factors outside that bucket. Summing a product over a variable absent from all other factors preserves the weighted contraction, so iteration computes \eqref{eq:joint} exactly.
+
+If $q=\max_r q_r$ and the elimination order has induced width $w$, every bucket union has at most $w+1$ variables. In the arithmetic model, with initial factor tables supplied, the contraction has time $O((|I|+|R|)q^{w+1})$ and storage $O((|I|+|R|)q^{w+1})$ using explicit tables. The time bound follows by charging each calculated product to its input factors, each consumed once. The final factors for a bucket can be stored on at most $w$ variables. This is bucket elimination \cite[§§2--3]{dechter} applied after finite moment replacement. The arithmetic counts omit index bookkeeping, quadrature construction, and the evaluation of tree emissions. Exactness is a mathematical statement about the chosen rules. Ordinary floating point implementations incur numerical error.
+
+As an example, take $r$ independent $\mathrm{Beta}(4,4)$ probabilities with adjacent-pair scopes along a chain, and also a singleton scope at every variable. Then $d_r\le 3$ for every variable. The two equally weighted nodes $1/3,2/3$ reproduce the first three moments of $\mathrm{Beta}(4,4)$. From an end of the chain the width is one, so the contraction uses linear arithmetic after tabulating factors, although writing every combination of those nodes would take exponential space. To attain the lower bound of Theorem~\ref{thm:atoms}, the local columns can be taken to be independent, for example using independent noisy binary observations of the switches with distinct conditional distributions. The reference implementation also checks arbitrary positive likelihood tables in these scopes against direct beta-moment expansion.
+
+These results concern conditional all-tree likelihood at fixed network and ordinary substitution parameters. If nearly every site depends on nearly every reticulation, the single-site scope can already induce large width. Unknown sharing structure, max-over-trees scores, and empirical comparisons of reconstruction accuracy across different networks remain outside the analysis.
+
+\paragraph{Credits.} Guohua Jin, Luay Nakhleh, Sagi Snir and Tamir Tuller posed the underlying question. The-Anh Vu-Le directed the work. OpenAI Codex developed the proof, implementation, synthetic checks and draft Lean statements. Lean compilation and Comparator execution were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{jin} G. Jin, L. Nakhleh, S. Snir and T. Tuller.
+Maximum likelihood of phylogenetic networks.
+\emph{Bioinformatics} 22, 2604--2611 (2006).
+doi:10.1093/bioinformatics/btl452.
+\bibitem{tn} H. Tidwell and L. Nakhleh.
+Integrated likelihood for phylogenomics under a no-common-mechanism model.
+\emph{BMC Genomics} 21, 219 (2020).
+doi:10.1186/s12864-020-6608-y.
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions.
+Quadrature. \href{https://dlmf.nist.gov/3.5.v}{§3.5(v)}.
+\bibitem{fp} L. Fialkow and S. Petrovi\'c.
+A moment matrix approach to multivariable cubature.
+\emph{Integral Equations and Operator Theory} 52, 85--124 (2005).
+\bibitem{dechter} R. Dechter.
+Bucket elimination: A unifying framework for reasoning.
+\emph{Artificial Intelligence} 113, 41--85 (1999).
+doi:10.1016/S0004-3702(99)00059-4.
+\end{thebibliography}
+\end{document}
