@@ -1,0 +1,84 @@
+version: "v0.4"
+
+project:
+  name: "Consistent tree-child network estimation without a known reticulation count"
+  description: >-
+    Draft statements for identification from an ordered block law under the
+    Francis–Moulton model and pointwise consistency of a finite-grid estimator.
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "60J10", "62F12"]
+
+sources:
+  - title: "Consistent tree-child network estimation without a known reticulation count"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf, Theorems 1–2"
+    relationship: other
+  - title: "Identifiability of tree-child phylogenetic networks under a probabilistic recombination-mutation model of evolution"
+    authors: ["Andrew Francis", "Vincent Moulton"]
+    type: article
+    id: "doi:10.1016/j.jtbi.2018.03.011"
+    location: "Journal of Theoretical Biology 446 (2018), pp. 160–167"
+    relationship: background
+    note: "Source of the RM model and the characterization by unsuppressed embedded spanning trees."
+    author_endorsement: not-contacted
+  - title: "Nonparametric identification and maximum likelihood estimation for hidden Markov models"
+    authors: ["Grigory Alexandrovich", "Hajo Holzmann", "Anna Leister"]
+    type: article
+    id: "doi:10.1093/biomet/asw001"
+    location: "Biometrika 103 (2016), pp. 423–434 and full version arXiv:1404.4210, Corollary 3"
+    relationship: background
+    author_endorsement: not-contacted
+
+status:
+  scope: "Draft. Four library proofs remain open. Lean and Comparator were deferred."
+  sorry_count: 4
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "The drafting agent derived the result and prepared the proof draft using formalize-math-paper v4.8.1."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+  notes: "The-Anh Vu-Le directed the research. See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Graphs use explicit finite vertex labels and are compared by leaf-fixing isomorphisms.
+    The algorithm has an evaluation-count target. Its rational bit-cost analysis is in the paper.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "The drafting agent checked the declarations against the TeX. Lean was not run."
+
+alignment:
+  namespace: RMNetworkChallenge
+  statements:
+    - source: "Theorem 1, bounded-block identification"
+      lean: RMNetworkChallenge.blockIdentifies
+      module: RMNetwork.Solution
+      status: stated
+    - source: "Section 3, finite exhaustive candidate space"
+      lean: RMNetworkChallenge.finiteCandidates
+      module: RMNetwork.Solution
+      status: stated
+    - source: "Theorem 2, consistency"
+      lean: RMNetworkChallenge.gridConsistent
+      module: RMNetwork.Solution
+      status: stated
+    - source: "Theorem 2, stage-grid-topology count"
+      lean: RMNetworkChallenge.evaluationBound
+      module: RMNetwork.Solution
+      status: stated

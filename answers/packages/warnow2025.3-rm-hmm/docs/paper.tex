@@ -1,0 +1,232 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Consistent tree-child network estimation without a known reticulation count}
+\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Under Francis and Moulton's recombination--mutation model, a fixed-size
+block distribution identifies a rooted binary tree-child network without
+a known reticulation count or known mutation and switching parameters.
+We use finite-state hidden Markov identification and recover absolute
+edge counts in each embedded spanning tree. A finite-grid block-frequency
+estimator is pointwise consistent. This addresses the Francis--Moulton
+branch of Warnow, Tabatabaee and Evans's question.
+\end{abstract}
+
+\section{Setting}
+Warnow, Tabatabaee and Evans~\cite[Section 6, p.~25]{warnow} ask whether
+consistent methods can be developed from four identifiability results.
+We consider the recombination--mutation model $RM(\mu,p)$ of Francis and
+Moulton~\cite[Sections 2--5]{fm}. Its input is an aligned sequence of
+site patterns on a fixed labelled set $X$ of $n\ge2$ leaves. The rooted
+binary network $N$ is tree-child, meaning that every non-leaf has a child
+of indegree one. The root has no reticulation child.
+
+A switching chooses one parent at each of the $r$ reticulations. The
+resulting spanning tree retains every vertex, including degree-two
+vertices after directions are forgotten. Francis and Moulton's
+Lemma 3.1 gives these spanning trees exactly the leaf set $X$.
+Their Theorem 3.3 gives a different unrooted spanning tree for each of
+the $2^r$ switchings, up to isomorphism fixing $X$. We write $S(N)$ for
+their set.
+
+The initial switching is uniform. The transition flips each of the
+$r$ binary choices independently with probability $p$, so the switching
+chain is stationary. Conditional on the sequence of switchings, the
+site patterns are independent. At a site, evolve on the corresponding
+spanning tree with a uniform root state and a common probability $\mu$
+of changing to each specified different letter along an edge. Let the
+alphabet size be $q\ge2$. Thus a total change has probability
+$(q-1)\mu$. The unknown numerical parameters range over
+\[
+ 0<\mu<1/q,\qquad 0<p<1,\qquad p\ne 1/2.
+\]
+At $p=1/2$ successive hidden trees are independent and the transition
+matrix is rank deficient when $r>0$. We leave that case outside the
+result.
+
+\section{Identification from a bounded block length}
+Put $K_n=2^{n-1}$ and $L_n=(2K_n+1)(K_n^2-2K_n+2)+1$.
+
+\begin{theorem}\label{thm:id}
+Within the stated class, the distribution of $L_n$ consecutive site
+patterns determines the rooted network up to isomorphism fixing $X$,
+the integer $r$, and $\mu$. It determines $p$ when $r>0$.
+The guarantee allows unknown $r$ and any of the admissible common
+switch probabilities.
+\end{theorem}
+\begin{proof}
+Writing $t$ for the number of nonroot tree vertices, balancing all
+indegrees and outdegrees gives $t=n+r-2$. Since every non-leaf has a
+child of indegree one, choose one such child for each non-leaf. The
+children are distinct since a vertex of indegree one has only one
+parent. Hence $1+t+r\le t+n$ and $r\le n-1$.
+The spanning trees all have $m_e=2n+2r-2$ edges.
+
+The switching transition matrix is the $r$-fold tensor product of
+$\left(\begin{smallmatrix}1-p&p\\p&1-p\end{smallmatrix}\right)$,
+with the one-state case interpreted separately. It is positive and has
+full rank, with factor eigenvalues $1$ and $1-2p$. For any two different
+leaves $x,y$ in a spanning tree $T$, the emission distribution gives
+\[
+ \frac{q\Pr_T(X_x=X_y)-1}{q-1}
+        =(1-q\mu)^{d_T(x,y)},                                      \tag{1}
+\]
+where $d_T$ counts all edges of the spanning tree. This follows by
+raising the symmetric mutation matrix to the path length, using
+eigenvalue $1$ on constants and $1-q\mu$ on their complement. The
+negative logarithms of the left side form the leaf distance matrix of
+the tree with common edge length $c=-\log(1-q\mu)>0$.
+The positive additive tree metric determines the reduced tree and its
+edge lengths, suppressing only degree-two vertices
+\cite[Theorem 7.2.6]{ss}. At fixed $\mu$ each reduced edge length
+divided by $c$ recovers its original number of edges. Distinct
+embedded spanning trees therefore have distinct emission distributions.
+
+The finite-block hidden Markov result of Alexandrovich, Holzmann and
+Leister~\cite[Corollary 3 in the full version]{ahl} identifies the
+hidden state count and all emission distributions and transition
+probabilities up to permutation. Its hypotheses allow distinct
+emissions with no linear independence assumption. When comparing
+two networks, the larger hidden count is at most $K_n$. Equality
+of the $L_n$-block laws implies equality at the length required for
+that larger count by marginalization. The bound on the required
+length is monotone in the count for integers at least one.
+
+Thus $r$ is determined by the hidden count. From any recovered
+emission distribution the sum of the reduced tree edge lengths is
+determined by its additive metric. This sum is $m_e c$ because
+suppressing degree-two vertices adds the corresponding lengths.
+Since $m_e$ is known and positive, we recover $c$ and
+$\mu=(1-e^{-c})/q$, even though the two compared models could start
+with different $\mu$. We then reconstruct every unsuppressed
+spanning tree from its recovered lengths, and apply
+Francis and Moulton's Theorem 3.5 to $S(N)$. For $r>0$, the diagonal
+transition entry $(1-p)^r$ recovers $p$.
+\end{proof}
+
+\section{A finite estimator}
+Fix $X$ and $q$. Enumerate all rooted binary tree-child topologies
+with no reticulation child at the root. This is finite by $r\le n-1$
+and the vertex count in the proof. For $s$ observed windows of length
+$L_n$, let $\widehat F_s$ be the vector of their relative frequencies,
+using all overlapping windows. Set $\eta_s=s^{-1/4}$.
+For integer $j\ge1$ put
+\[
+ K(j)=\{(\mu,p): 1/j\le\mu\le1/q-1/j,
+ 1/j\le p\le1-1/j,\ |p-1/2|\ge1/j\}.
+\]
+These compact parameter sets increase to the admissible region, and
+each admissible point belongs to the interior of some $K(j)$.
+At stage $j$, for each topology evaluate its exact block law on the
+grid with both parameter denominators $s$ and with grid points
+in $K(j)$. Select any topology whose block law differs from
+$\widehat F_s$ by at most $\eta_s$ coordinatewise, at the first
+successful stage $j\le s$. Use an arbitrary fixed topology if
+there is no such stage. This algorithm uses rational probabilities
+and comparisons: a nonnegative distance $d$ satisfies the cutoff
+precisely when $d^4\le 1/s$.
+
+\begin{theorem}\label{thm:est}
+For each model point in the class above, the probability that the
+estimator returns the generating rooted network tends to one as
+$s\to\infty$. For fixed leaf and alphabet sets the finite-grid
+estimator runs in polynomial time in the input length.
+\end{theorem}
+\begin{proof}
+Put $L=L_n$, let $F$ be the true block law, and write
+$\rho=|1-2p|<1$. For any fixed block word, let $Y_i$ indicate that
+the window starting at site $i$ equals it. For $h<L$ bound its lag-$h$
+covariance in absolute value by one. For $h\ge L$, conditional on
+the hidden state at the end of the first window, the switching
+distribution at the start of the second window is within total
+variation $r\rho^{h-L+1}/2$ of the uniform distribution. Each bit
+has bias at most $\rho^{h-L+1}/2$ and the product bound follows by
+coupling bits independently. The conditional chance of the second
+window event differs from its stationary probability by at most
+the same distance. The covariance is thus bounded by that distance.
+Summing covariances gives
+\[
+ \operatorname{Var}\!\left(s^{-1}\sum_{i=1}^sY_i\right)
+ \le \frac{1+2(L-1)+r\rho/(1-\rho)}s .
+\]
+Chebyshev's inequality and a union bound over the finite word
+alphabet imply
+$\Pr(\|\widehat F_s-F\|_\infty>\eta_s/2)=O(s^{-1/2})$ for the fixed
+true point.
+
+Choose $j_0$ such that the true parameters are interior to $K(j_0)$.
+The true topology's block law is polynomial in the two parameters:
+it sums over a finite number of hidden histories and vertex states.
+Rounding to the nearest admissible grid in $K(j_0)$ changes its
+law by $O(1/s)$. At stage $j_0$ it is accepted for all sufficiently
+large $s$ on the event above. For every other topology, its exact
+block-law image of $K(j_0)$ is compact and excludes $F$ by
+Theorem~\ref{thm:id}. The finite union has a positive distance from
+$F$ if nonempty. For sufficiently large $s$, no such topology can
+be accepted at any stage up to $j_0$. Hence the first acceptance
+has the correct topology.
+
+For fixed $X,q$ all topology and block dimensions are constants.
+There are at most $s$ stages and $O(s^2)$ grid pairs per stage.
+Every block-law evaluation uses a fixed number of arithmetic operations
+on rationals of $O(\log s)$ bits, as does the threshold test.
+Counting the overlapping windows also takes polynomial time in $s$.
+\end{proof}
+
+\section{Scope relative to the four sources}
+Francis and Moulton~\cite[Theorem 6.1 and Corollaries 6.2--6.3]{fm}
+compare networks of the same reticulation count and use a suitable
+small common switching probability. Their combinatorial reconstruction
+is essential here. The HMM argument allows different counts and
+unknown admissible probability parameters. The proof requires ordered
+columns, as the marginal law of a single site alone discards switching
+dependence. The fixed-$X$ algorithm can be expensive in $n$.
+
+The other three routes in Warnow, Tabatabaee and Evans use different
+observations and models. Allman, Ba\~nos and Rhodes
+\cite[Theorem 1]{allman} recover an ultrametric level-1 LSA network up to
+contracted small cycles and undirected 4-cycles from logDet distances.
+Gross et al.~\cite[Theorem 2]{gross} give generic identification for
+triangle-free semi-directed level-1 networks at a fixed reticulation
+count under JC, K2P or K3P site models. Xu and An\'{e}
+\cite[Theorem 12 and Corollary 13]{xu} work from expected distances
+over displayed trees, with a mixed representation around 4-cycles.
+The RM estimator here makes no inference guarantee for those three
+observation models.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow, Y. Tabatabaee and S. N. Evans,
+Advances in estimating level-1 phylogenetic networks from unrooted SNPs,
+\emph{J. Comput. Biol.} 32 (2025), 3--27.
+\href{https://doi.org/10.1089/cmb.2024.0710}{DOI}.
+\bibitem{fm} A. Francis and V. Moulton, Identifiability of tree-child
+phylogenetic networks under a probabilistic recombination-mutation model
+of evolution, \emph{J. Theor. Biol.} 446 (2018), 160--167.
+\href{https://doi.org/10.1016/j.jtbi.2018.03.011}{DOI}.
+\bibitem{ss} C. Semple and M. Steel, \emph{Phylogenetics},
+Oxford University Press, 2003.
+\bibitem{ahl} G. Alexandrovich, H. Holzmann and A. Leister,
+Nonparametric identification and maximum likelihood estimation for hidden
+Markov models, \emph{Biometrika} 103 (2016), 423--434.
+\href{https://doi.org/10.1093/biomet/asw001}{DOI}.
+\href{https://arxiv.org/pdf/1404.4210#page=4}{Full-version Corollary 3}.
+\bibitem{allman} E. S. Allman, H. Ba\~nos and J. A. Rhodes,
+Identifiability of species network topologies from genomic sequences using
+the logDet distance, \emph{J. Math. Biol.} 84 (2022), 35.
+\href{https://doi.org/10.1007/s00285-022-01734-2}{DOI}.
+\bibitem{gross} E. Gross, L. van Iersel, R. Janssen, M. Jones,
+ C. Long and Y. Murakami, Distinguishing level-1 phylogenetic networks on
+the basis of data generated by Markov processes, \emph{J. Math. Biol.}
+83 (2021), 32. \href{https://doi.org/10.1007/s00285-021-01653-8}{DOI}.
+\bibitem{xu} J. Xu and C. An\'{e}, Identifiability of local and global
+features of phylogenetic networks from average distances,
+\emph{J. Math. Biol.} 86 (2023), 12.
+\href{https://doi.org/10.1007/s00285-022-01847-8}{DOI}.
+\end{thebibliography}
+\end{document}
