@@ -1,0 +1,225 @@
+"""Exact graph, clade and six-port minimality checks for the WERN collision."""
+from collections import defaultdict, deque
+from fractions import Fraction
+from itertools import combinations, permutations, product
+from math import factorial
+
+
+def theta(lengths):
+    """Leaves are 0..n-1, followed by two hubs and n interior port vertices."""
+    n = sum(lengths) - 3
+    first, second = n, n + 1
+    offset = n + 2
+    paths = []
+    for length in lengths:
+        interiors = tuple(range(offset, offset + length - 1))
+        paths.append((first, *interiors, second))
+        offset += length - 1
+    core = tuple(edge for path in paths for edge in zip(path, path[1:]))
+    pendant = tuple((i, n + 2 + i) for i in range(n))
+    return n, core, pendant, tuple(paths)
+
+
+def rooted_backbone(n, edges, root_edge):
+    root = 2 * n + 2
+    children = defaultdict(list)
+    for a, b in edges:
+        if (a, b) != root_edge:
+            children[a].append(b)
+            children[b].append(a)
+    for a in root_edge:
+        children[a].append(root)
+        children[root].append(a)
+    queue = [root]
+    seen = {root}
+    arcs = []
+    for parent in queue:
+        for child in children[parent]:
+            if child not in seen:
+                seen.add(child)
+                queue.append(child)
+                arcs.append((parent, child))
+    if len(arcs) != len(edges) + 1:
+        return None
+    return root, tuple(arcs)
+
+
+def is_temporal(arcs, contacts):
+    """Test acyclicity after making the times at each contact pair equal."""
+    quotient = {b: a for a, b in contacts}
+    locate = lambda vertex: quotient.get(vertex, vertex)
+    outgoing = defaultdict(set)
+    indegree = {locate(x): 0 for arc in arcs for x in arc}
+    for a, b in arcs:
+        a, b = locate(a), locate(b)
+        if b not in outgoing[a]:
+            outgoing[a].add(b)
+            indegree[b] += 1
+    queue = [vertex for vertex, count in indegree.items() if count == 0]
+    for a in queue:
+        for b in outgoing[a]:
+            indegree[b] -= 1
+            if indegree[b] == 0:
+                queue.append(b)
+    return len(queue) == len(indegree)
+
+
+def history_clades(n, root, arcs, contacts, labels):
+    parent = {b: a for a, b in arcs}
+    for history in product(range(3), repeat=2):
+        switched = set(arcs)
+        for (a, b), choice in zip(contacts, history):
+            if choice == 0:
+                continue
+            if choice == 2:
+                a, b = b, a
+            switched.remove((parent[b], b))
+            switched.add((a, b))
+        children = defaultdict(list)
+        for a, b in switched:
+            children[a].append(b)
+        all_clades, genetic_clades = set(), defaultdict(int)
+
+        def visit(vertex):
+            if vertex < n:
+                return 1 << labels[vertex]
+            mask = 0
+            for child in children[vertex]:
+                block = visit(child)
+                if block:
+                    all_clades.add(block)
+                    if (vertex, child) in arcs:
+                        genetic_clades[block] += 1
+                mask |= block
+            return mask
+
+        assert visit(root) == (1 << n) - 1
+        assert all_clades == genetic_clades.keys()
+        yield history, genetic_clades
+
+
+def split_sides(n, clades):
+    full = (1 << n) - 1
+    return {side for clade in clades for side in (clade, full ^ clade) if 0 < side < full}
+
+
+def quartet_resolutions(n):
+    for a, b, c, d in combinations(range(n), 4):
+        for first, second, third in ((b, c, d), (c, b, d), (d, b, c)):
+            pair = (1 << a) | (1 << first)
+            yield pair, (1 << second) | (1 << third)
+
+
+def quartet_signature(n, sides):
+    acc = 0
+    for i, (pair, other) in enumerate(quartet_resolutions(n)):
+        if any(side & (pair | other) == pair for side in sides):
+            acc |= 1 << i
+    return acc
+
+
+def canonical_theta(n, paths, permutation):
+    labels = [tuple(permutation[vertex - n - 2] for vertex in path[1:-1]) for path in paths]
+    return min(tuple(sorted(labels)), tuple(sorted(path[::-1] for path in labels)))
+
+
+def labelled_distance(n, edges, labels, first, second):
+    first, second = labels.index(first), labels.index(second)
+    adj = defaultdict(list)
+    for a, b in edges:
+        adj[a].append(b)
+        adj[b].append(a)
+    queue, distance = deque([first]), {first: 0}
+    while queue:
+        x = queue.popleft()
+        for y in adj[x]:
+            if y not in distance:
+                distance[y] = distance[x] + 1
+                queue.append(y)
+    return distance[second]
+
+
+def check_witness():
+    n, core, pendant, paths = theta((2, 4, 4))
+    root_edge = (7, 9)
+    contacts = ((10, 11), (14, 15))
+    graph = core + pendant
+    root, arcs = rooted_backbone(n, tuple(e for e in graph if e not in contacts), root_edge)
+    times = dict(enumerate((5, 5, 5, 5, 5, 5, 5, 1, 2, 1, 4, 4, 3, 2, 3, 3, 0)))
+    assert len(times) == 17 and all(times[a] < times[b] for a, b in arcs)
+    assert all(times[a] == times[b] for a, b in contacts)
+    A, B = tuple(range(n)), (0, 5, 6, 3, 4, 1, 2)
+    assert canonical_theta(n, paths, A) != canonical_theta(n, paths, B)
+    assert labelled_distance(n, graph, A, 1, 3) == 4
+    assert labelled_distance(n, graph, B, 1, 3) == 5
+    first = dict(history_clades(n, root, arcs, contacts, A))
+    second = dict(history_clades(n, root, arcs, contacts, B))
+    first_clades = set().union(*(set(row) for row in first.values()))
+    second_clades = set().union(*(set(row) for row in second.values()))
+    assert len(first_clades) == 34 and first_clades == second_clades
+
+    # The three-state partition ab | cd | efg.
+    blocks = {3, 12, 112}
+    assert 12 in first[0, 1] and 112 in first[0, 1]
+    assert all(len(blocks & split_sides(n, row)) <= 1 for row in second.values())
+
+    # Equal one-origin marginal law with switch-conditioned gain allocation.
+    probability = Fraction(1, 400)
+    for rows in (first, second):
+        occurrence = {mask: sum(row.get(mask, 0) for row in rows.values()) for mask in first_clades}
+        pattern = defaultdict(Fraction)
+        for row in rows.values():
+            event_mass = sum(probability * row[mask] / occurrence[mask] for mask in row)
+            assert event_mass < Fraction(1, 9)
+            pattern[0] += Fraction(1, 9) - event_mass
+            for mask in row:
+                pattern[mask] += probability * row[mask] / occurrence[mask]
+        assert pattern == {0: 1 - len(first_clades) * probability,
+                           **{mask: probability for mask in first_clades}}
+    print("Seven-port witness: 34 common clades, distances 4 and 5, three-state separation.")
+
+
+def check_six():
+    n, core, pendant, paths = theta((3, 3, 3))
+    full = (1 << n) - 1
+    original_quartets = tuple(quartet_resolutions(n))
+    indices = {tuple(sorted(parts)): index for index, parts in enumerate(original_quartets)}
+    relabellings = []
+    for labels in permutations(range(n)):
+        def relabel(mask):
+            return sum(1 << labels[taxon] for taxon in range(n) if mask >> taxon & 1)
+        lut = tuple(1 << indices[tuple(sorted((relabel(a), relabel(b))))]
+                    for a, b in original_quartets)
+        relabellings.append((canonical_theta(n, paths, labels), lut))
+    by_signature = {}
+    placements = 0
+    for contacts in combinations(core, 2):
+        (a, b), (c, d) = contacts
+        if len({a, b, c, d}) < 4:
+            continue
+        backbone = tuple(edge for edge in core + pendant if edge not in contacts)
+        for root_edge in backbone:
+            rooted = rooted_backbone(n, backbone, root_edge)
+            if rooted is None:
+                continue
+            root, arcs = rooted
+            if not is_temporal(arcs, contacts):
+                continue
+            placements += 1
+            sides = set()
+            for _, row in history_clades(n, root, arcs, contacts, tuple(range(n))):
+                for mask in row:
+                    sides.update((mask, full ^ mask))
+            signature = quartet_signature(n, sides)
+            present = [i for i in range(len(original_quartets)) if signature >> i & 1]
+            for graph, lut in relabellings:
+                key = sum(lut[i] for i in present)
+                assert by_signature.setdefault(key, graph) == graph
+    assert placements == 135 and len(by_signature) == 780
+    print(f"Six ports: {placements} temporal placements, {placements * factorial(n)} "
+          f"labelled checks, {len(by_signature)} quartet signatures without graph collisions.")
+
+
+if __name__ == "__main__":
+    check_witness()
+    check_six()
