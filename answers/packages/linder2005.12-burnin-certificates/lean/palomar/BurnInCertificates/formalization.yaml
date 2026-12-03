@@ -1,0 +1,99 @@
+version: "v0.4"
+
+project:
+  name: "Adaptive, certified burn-in for phylogenetic MCMC"
+  description: >-
+    Certified posterior starts with adaptive envelopes, a running
+    failure budget, JC69 fidelity bounds, and a five-taxon
+    local-trace obstruction.
+  authors: ["Formal Phylogenetics contributors"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.PR", "stat.CO", "q-bio.PE"]
+  msc2020: ["60J10", "92D15", "65C05"]
+
+sources:
+  - title: "Adaptive, certified burn-in for phylogenetic MCMC"
+    authors: ["Formal Phylogenetics contributors"]
+    type: original-proof
+    relationship: other
+    location: "answers/packages/linder2005.12-burnin-certificates/docs/paper.pdf"
+  - title: "An Overview of Phylogeny Reconstruction"
+    authors: ["C. Randal Linder", "Tandy Warnow"]
+    type: article
+    relationship: background
+    id: "doi:10.1201/9781420036275.pt5"
+    location: "Section 1.4.2, page 1-25 (tutorial pagination)"
+    author_endorsement: not-contacted
+  - title: "Regeneration in Markov Chain Samplers"
+    authors: ["Per Mykland", "Luke Tierney", "Bin Yu"]
+    type: article
+    relationship: background
+    id: "doi:10.1080/01621459.1995.10476507"
+    location: "Sections 4.1 and 4.3"
+    author_endorsement: not-contacted
+  - title: "Auto-validating von Neumann rejection sampling from small phylogenetic tree spaces"
+    authors: ["Raazesh Sainudiin", "Thomas York"]
+    type: article
+    relationship: background
+    id: "doi:10.1186/1748-7188-4-1"
+    location: "Algorithm 1, Theorem 6 and Discussion"
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Draft finite-kernel statements for the envelope mark,
+    adaptive budget, contraction, region bias, JC69 fidelity,
+    and hidden local mode. Lean compilation, kernel verification,
+    and Comparator replay are deferred.
+  sorry_count: 8
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Proof derivation, exact finite and phylogenetic interval checks, manuscript and Lean drafts."
+      prompting_notes: "Investigate rigorous phylogenetic burn-in under direction from The-Anh Vu-Le."
+  spend_usd: "not tracked"
+
+fidelity:
+  divergences: >-
+    The draft formalizes finite-kernel versions of the adaptive
+    claims. The paper treats general measurable states and
+    explains the graph-indexed coupling behind the alignment
+    likelihood bound. The checker separately verifies the actual
+    five-taxon NNI proposal graph.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "The exact finite checks and draft manuscript were checked. Lean verification is deferred."
+
+alignment:
+  namespace: "BurnInCertificatesChallenge"
+  statements:
+    - source: "Theorem 1, posterior at the mark"
+      lean: "BurnInCertificatesChallenge.first_mark_posterior"
+      module: "BurnInCertificates.Solution"
+      status: sorry
+    - source: "Theorem 1, adaptive budget"
+      lean: "BurnInCertificatesChallenge.adaptive_budget"
+      module: "BurnInCertificates.Solution"
+      status: sorry
+    - source: "Proposition 2, fidelity bound"
+      lean: "BurnInCertificatesChallenge.likelihood_coupling"
+      module: "BurnInCertificates.Solution"
+      status: sorry
+    - source: "Proposition 3, region error"
+      lean: "BurnInCertificatesChallenge.region_error"
+      module: "BurnInCertificates.Solution"
+      status: sorry
+    - source: "Proposition 4, hidden-mode lower bound"
+      lean: "BurnInCertificatesChallenge.hidden_nni"
+      module: "BurnInCertificates.Solution"
+      status: sorry
