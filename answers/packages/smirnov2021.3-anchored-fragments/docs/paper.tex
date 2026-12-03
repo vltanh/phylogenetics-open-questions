@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Refining fragment placements with an anchored partial distance matrix}
+\author{Research draft prepared by OpenAI Codex under vltanh's direction}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Independent placements can leave many fragments assigned to the same
+backbone edge without resolving their relative topology. With a known
+backbone and correct edge assignments, we give a polynomial-time
+algorithm that recovers a unique positive-length binary refinement
+whenever it is identifiable from the available distances. Otherwise
+it constructs two feasible binary topologies. The algorithm exploits
+both overlaps between fragments and the attachment coordinates and
+depths supplied by backbone distances. With a common Jukes--Cantor
+model, the resulting ambiguity is also an obstruction to identification
+from the joint site distributions under arbitrary fixed observation masks.
+\end{abstract}
+
+\section{Source and scope}
+Smirnov and Warnow \cite[Conclusion, Challenges in analyzing very
+large datasets]{smirnov} propose obtaining a backbone tree on
+full-length sequences and inserting fragments with a placement
+method. They ask for additional techniques to refine the highly
+unresolved result when all-sequence maximum likelihood is too costly.
+Our input is an exact, positive-edge-length backbone and a placement
+that gives the correct backbone edge for each fragment. The alignment
+and observation masks are assumed correct. We infer the topology
+of its local positive-length binary refinements. Branch lengths in the
+backbone are measured after removing the fragments and suppressing
+degree-two vertices.
+
+APPLES uses two parameters for the least-squares placement of an
+individual query on an edge \cite[Methods, eq.~(1)]{apples}.
+Our first calculation is the exact form of that geometry.
+Huber and Popescu \cite[Theorems~6.1 and 7.1]{lasso} characterize
+sets of leaf pairs sufficient to determine an equidistant rooted tree
+by its child-edge graphs. Kettleborough et al. \cite{lassor}
+give a reconstruction procedure using incomplete equidistant
+distances. Here distances to the backbone provide individual
+leaf depths, even when the leaf set has no molecular clock.
+These additional data can determine a local topology that
+the equidistant-distance problem leaves ambiguous.
+A related general result for missing sequence data is the
+consistency criterion of Truszkowski and Goldman
+\cite[Assumptions~1--2 and Theorem~2]{trusz}, which uses phylogenetic decisiveness.
+The known backbone distances and shared branch lengths in our
+setting allow a characterization using the actual numeric
+observations as well as the leaf-set masks.
+
+\section{Anchoring the problem}
+On a correctly assigned backbone edge, pick two backbone leaf anchors
+\(L,R\) on opposite sides. Let \(x_i\) be the distance along
+the \(L\)--\(R\) path from \(L\) to the attachment vertex of
+fragment \(i\), and let \(b_i\) be its distance away from that path.
+Tree additivity gives
+\[
+ x_i=\frac{d(i,L)-d(i,R)+d(L,R)}2,\qquad
+ b_i=\frac{d(i,L)+d(i,R)-d(L,R)}2 .
+\]
+The attachment order of fragments at different coordinates is
+therefore determined even if those fragments never overlap.
+At one common coordinate, all attached fragments form a rooted
+subtree with the backbone point as its parent. In the binary
+full tree there is exactly one edge from the path vertex into
+this component. For each observed pair in this group, the
+known depth of its least common ancestor measured from the
+path vertex is
+\[
+       h_{ij}=\frac{b_i+b_j-d(i,j)}2.
+\]
+Distances between different attachment groups are already determined
+by the backbone and their respective depths \(b_i,b_j\).
+Thus the remaining problem is to infer a local rooted binary
+tree from fixed leaf depths and a set of fixed pair ancestor
+depths. We call the graph of the known pair entries the
+observation graph.
+
+\section{Root splits from a partial matrix}
+The recursive subproblem has leaf set \(C\), fixed leaf depths
+\(b_i\), known pair depths \(h_{ij}\) in \(C\), and parent
+depth \(\ell\) below all those depths. A root inside the subproblem
+must have depth greater than \(\ell\). Assume the subproblem
+has some binary realization with positive edge lengths.
+For a set of at least two leaves, write \(B=\min_{i\in C}b_i\).
+Let \(w\) be the smallest observed pair depth in this subproblem,
+with \(w=+\infty\) if no pairs are observed.
+
+\begin{lemma}[All feasible root splits]\label{lem:splits}
+The unordered nonempty two-child partitions are exactly the
+following.
+\begin{enumerate}
+\item A partition of the connected components of the observation
+graph into two nonempty parts. It can be realized with root depth
+\(r\) in \((\ell,\min(B,w))\).
+\item If \(w<B\) and \(w<+\infty\), a proper two-color assignment
+of the following quotient graph, with both colors used. Contract
+the components of the edges with depth strictly greater than \(w\),
+then put an edge between the components joined by each observation
+of depth \(w\). The two color classes determine the child leaf sets.
+These splits can be realized with root depth \(w\).
+\end{enumerate}
+The quotient graph in item 2 has no loops and is bipartite.
+\end{lemma}
+\begin{proof}
+The root depth is at most every observed pair depth and is strictly
+less than every leaf depth. If it is less than \(w\), all observed
+pairs lie within a child, which forces their connected components
+to stay together. If the root depth equals \(w\), the observations
+above \(w\) stay within children and the observations at \(w\)
+cross between them. Thus the two-coloring is necessary.
+For bipartiteness, restrict any realizing tree to one connected
+component of the observation graph. If that component has an edge
+of depth \(w\), its root depth has to be \(w\). Otherwise no
+observed edge would cross its root split and the component would
+be disconnected. The child partition in this tree restriction
+colors the quotient for that connected component. A component
+without a depth-\(w\) edge contributes an isolated vertex.
+
+For sufficiency, choose \(r\) as in the selected item. Within
+a proposed child, every observed pair depth and leaf depth is
+strictly larger than \(r\). Restrict any realizing tree to those
+leaves. To move its root above \(r\) if needed, use a strictly
+increasing change of the finitely many vertex depths below the
+minimum of its fixed observed pair and leaf depths. If this minimum
+is \(a\), map those depths to values in \((r,a)\) with their
+ordering preserved, and keep the larger depths fixed. This leaves
+every given depth unchanged and produces positive edges. Join
+the two child trees at depth \(r\). Every observed pair spanning
+the children has depth \(r\) in item 2, and there are no observed
+cross pairs in item 1. The constructed tree therefore realizes
+the data.
+\end{proof}
+
+\begin{theorem}[Unique topology or two witnesses]\label{thm:unique}
+For realizable observations within one attachment group, the
+following cases determine whether the root split is unique.
+\begin{enumerate}
+\item If the observation graph is connected, the root split is unique.
+\item If it has at least three connected components, there are at
+least two distinct feasible splits.
+\item If it has exactly two components, the root split is unique
+if and only if no pair is observed or \(w\ge B\).
+\end{enumerate}
+Recursing on the children of a forced split decides whether the
+group has a unique binary topology. At any ambiguous split one
+can construct two feasible nonisomorphic leaf-labeled trees.
+For a group of \(q\) leaves the method takes \(O(q^3)\) time
+with adjacency matrices. Different groups can be treated independently.
+\end{theorem}
+\begin{proof}
+If the observation graph is connected, the first case of
+Lemma~\ref{lem:splits} is impossible. Hence the second case must
+hold. Its quotient is connected and has at least one edge, so
+its proper two-coloring is unique up to a global flip.
+For three or more components, two distinct bipartitions into
+nonempty parts already exist in the first case. With exactly two
+components the first case has one possible split. The second case
+exists precisely when \(w\) is finite and strictly less than \(B\),
+and any such split cuts at least one observed pair, so differs
+from the first-case split. This proves all the stated conditions.
+
+For recursion on a forced split, choose an admissible root
+height from the corresponding case. The height-adjustment
+argument in Lemma~\ref{lem:splits} shows that the child's
+allowable topologies are unaffected by this choice: all of its
+fixed depths are strictly above the chosen height. For an
+ambiguous split take one realization for each of two distinct
+child partitions. If the ambiguity first occurs below a forced
+root, extend these two realizations by identical choices in every
+other branch. Computing the connected components and coloring
+costs \(O(s^2)\) in a subproblem of size \(s\). Constructing one
+witness or descending until one ambiguity is encountered uses
+at most a constant number of full binary recursion trees with
+\(O(q)\) nodes, each costing at most \(O(q^2)\). This gives
+the bound. Total work is the sum over attachment groups, in
+addition to obtaining the required distances.
+\end{proof}
+
+For example, if \(h_{ab}=2\) is the only observed pair and
+\((b_a,b_b,b_c)=(3,3,1)\), the group must split as \(ab|c\)
+in rooted notation. A root at depth 2 would leave no positive
+branch to \(c\). If all three leaf depths are 3, the same pair
+data allow different topologies. The knowledge of a short
+depth to a backbone point can therefore replace some missing
+pair observations. With equal leaf depths greater than all
+known pair depths, the test simplifies to recursive connectedness
+(with a leaf pair trivially resolved). In the stronger version
+where all internal depths including those of cherries have
+to be determined, connectedness at every binary split recovers
+the usual equidistant child-edge witness criterion. Our positive
+length restriction also distinguishes binary topology recovery
+from length recovery for a pair with unobserved mutual distance.
+
+\section{Consequences for gapped observations}
+In a common stationary JC69 model, assume sites are independent,
+the missing-state mask is fixed or independent of the states,
+and the common branch lengths are used for every site. For an
+observed pair, its mismatch probability uniquely determines its
+path length under this model. All backbone leaves are available
+at every site used here, and every fragment has some sites.
+The full distribution on each observed subset of leaves determines
+the path lengths for its leaf pairs. Conversely, those distances
+determine the additive tree metric of the induced subtree on
+that subset. Pruning unobserved tips and collapsing consecutive
+edges preserves the marginal distribution, because composition of
+two JC transition matrices adds their edge lengths. The induced
+unrooted metric tree, together with stationarity and reversibility,
+therefore determines the subset distribution. In particular, the
+two feasible topologies constructed above have the same joint
+observed distributions on every mask: they keep the fragment
+depths and attachment coordinates, preserve the full backbone,
+and agree on every co-observed within-group pair. This proves
+nonidentifiability even for an ideal likelihood analysis in the
+stated model. Conversely, when every group is unique, the
+population distributions identify the true full topology among
+the allowed refinements.
+
+A finite-sample sufficient condition follows from the comparisons
+used by the algorithm. Suppose all distinct values among the
+attachment coordinates on each edge, and among the pair and
+leaf depths in each group together with zero, differ by at
+least a known \(\Delta>0\). At most \(M\) distances to anchors
+or between overlapping fragments are estimated. For each,
+suppose at least \(m\) sites are available and a known
+\(D\) bounds the true distance above. Clip the mismatch estimate
+to \([0,\frac34(1-e^{-4D/3})]\) before applying
+\(d=-\frac34\log(1-4p/3)\). Its Lipschitz constant on that
+interval is \(e^{4D/3}\). For \(0<\varepsilon<\Delta/8\),
+Hoeffding's inequality and a union bound show that the
+maximum distance error exceeds \(\varepsilon\) with probability
+at most
+\[
+            2M\exp\bigl(-2m\varepsilon^2 e^{-8D/3}\bigr).
+\]
+On the complementary event, estimated coordinates and leaf
+depths have error at most \(\varepsilon\), using exact backbone
+distances. Pair ancestor depths have error at most
+\(3\varepsilon/2\). Comparisons made by declaring distances
+between estimated values within \(\Delta/2\) to be ties
+give the correct ordering and grouping. Run the split test
+using these levels. It returns the true topology when unique
+and flags nonuniqueness otherwise with the same probability
+bound. This guarantee assumes correct placement edges and
+alignment. It does not require pair estimates to be independent
+of one another.
+
+\section*{Attribution}
+Vladimir Smirnov and Tandy Warnow posed the question. OpenAI Codex
+developed the draft, checker and Lean statements under vltanh's
+direction. The checker enumerates alternative rooted binary trees
+and tests each topology by the exact order constraints on its
+fixed vertex depths. Lean and Comparator compilation were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{smirnov} V. Smirnov and T. Warnow. Phylogeny estimation
+given sequence length heterogeneity. \emph{Systematic Biology}
+70(2):268--282, 2021.
+\href{https://doi.org/10.1093/sysbio/syaa058}{doi:10.1093/sysbio/syaa058}.
+\bibitem{apples} M. Balaban, S. Sarmashghi, and S. Mirarab.
+APPLES: scalable distance-based phylogenetic placement with or
+without alignments. \emph{Systematic Biology} 69(3):566--578, 2020.
+\href{https://doi.org/10.1093/sysbio/syz063}{doi:10.1093/sysbio/syz063}.
+\bibitem{lasso} K. T. Huber and A.-A. Popescu.
+Lassoing and corralling rooted phylogenetic trees.
+\emph{Bulletin of Mathematical Biology} 75:444--465, 2013.
+\href{https://arxiv.org/abs/1208.5594}{arXiv:1208.5594}.
+\bibitem{lassor} G. Kettleborough, J. Dicks, I. N. Roberts, and K. T. Huber.
+Reconstructing (super)trees from data sets with missing distances:
+not all is lost. \emph{Molecular Biology and Evolution}
+32(6):1628--1642, 2015.
+\href{https://doi.org/10.1093/molbev/msv027}{doi:10.1093/molbev/msv027}.
+\bibitem{trusz} J. Truszkowski and N. Goldman. Maximum likelihood
+phylogenetic inference is consistent on multiple sequence
+alignments, with or without gaps. \emph{Systematic Biology}
+65(2):328--333, 2016.
+\href{https://doi.org/10.1093/sysbio/syv089}{doi:10.1093/sysbio/syv089}.
+\end{thebibliography}
+\end{document}
