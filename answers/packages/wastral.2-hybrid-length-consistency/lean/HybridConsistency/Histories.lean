@@ -60,6 +60,8 @@ theorem normalized_mass_formula (k z g : ℝ) (hZ : totalMass k z ≠ 0) :
   fin_cases i <;>
     simp [masses, mscMasses]
     <;> unfold totalMass at hZ ⊢
+    <;> rw [show signalMass k z + 3 * discordantMass k z =
+      signalMass k z + discordantMass k z * 3 by ring] at hZ
     <;> field_simp [hZ] <;> ring
 
 end HybridConsistency
