@@ -1,0 +1,1 @@
+The archive contains the pinned Lean project, draft Challenge and Solution modules, Palomar metadata, manuscript, sampler and checks. Verify with `sha256sum -c SHA256SUMS`. Nine Lean proofs are unfinished. Lean compilation and Comparator were deferred.

@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Reversible profile realignment for multiple-alignment annealing"
+  description: "Exact projected gap-state sampling, reversible proposals and a no-barrier class for mixed multiple-alignment moves."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.PR", "cs.DS", "q-bio.QM"]
+  msc2020: ["60J10", "68W20", "92D20"]
+sources:
+  - title: "Reversible profile realignment for multiple-alignment annealing"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "The manuscript, implementation and exact checks are bundled."
+  - title: "Simulated annealing algorithm for the multiple sequence alignment problem"
+    authors: ["M. Hernández-Guía", "R. Mulet", "S. Rodríguez-Pérez"]
+    type: article
+    id: "doi:10.1103/PhysRevE.72.031915"
+    location: "Physical Review E 72, 031915 (2005)"
+    relationship: background
+    note: "Introduction and Fig. 3 pose the mixed-move request and define the original short moves."
+    author_endorsement: not-contacted
+status:
+  scope: "Nine uncompiled theorem statements with unfinished proofs."
+  sorry_count: 9
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Drafted the stochastic recursions, verification code, mathematical proofs and Lean statements. The-Anh Vu-Le directed the research."
+fidelity:
+  divergences: "The Lean draft gives finite cost and gap reconstruction identities, the weighted recurrence and marked balance, the duplicate barrier theorem and the cold-jump bound. Time bounds and the application of Hajek's theorem are given in the manuscript."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Exact finite recurrence checks and state enumerations are executable. Independent mathematical review, Lean compilation and Comparator were deferred."
+alignment:
+  namespace: "ProfileAnnealingChallenge"
+  statements:
+    - source: "Section 2, exact cost of projected singleton runs"
+      lean: "ProfileAnnealingChallenge.singleton_run_count"
+      module: "ProfileAnnealing.Solution"
+      status: draft
+    - source: "Theorem 1, shared states for identical row patterns"
+      lean: "ProfileAnnealingChallenge.pattern_multiplicity"
+      module: "ProfileAnnealing.Solution"
+      status: draft
+    - source: "Theorem 1, state recovery for singleton realignment"
+      lean: "ProfileAnnealingChallenge.singleton_history"
+      module: "ProfileAnnealing.Solution"
+      status: draft
+    - source: "Equation (1), conditional weighted recursion"
+      lean: "ProfileAnnealingChallenge.partition_recurrence"
+      module: "ProfileAnnealing.Solution"
+      status: draft
+    - source: "Equation (2), partition-specific detailed balance"
+      lean: "ProfileAnnealingChallenge.marked_balance"
+      module: "ProfileAnnealing.Solution"
+      status: draft
+    - source: "Theorem 2, concavity of duplicate transfers"
+      lean: "ProfileAnnealingChallenge.duplicate_transfer_direction"
+      module: "ProfileAnnealing.Solution"
+      status: draft
+    - source: "Theorem 2, zero-depth paths for at most two word types"
+      lean: "ProfileAnnealingChallenge.duplicates_no_barrier"
+      module: "ProfileAnnealing.Solution"
+      status: draft
+    - source: "Theorem 3, number of paths at fixed missing-match count"
+      lean: "ProfileAnnealingChallenge.near_optimal_count"
+      module: "ProfileAnnealing.Solution"
+      status: draft
+    - source: "Theorem 3, profile resampling probability"
+      lean: "ProfileAnnealingChallenge.cold_jump"
+      module: "ProfileAnnealing.Solution"
+      status: draft
+acknowledgements: "Hernández-Guía, Mulet and Rodríguez-Pérez, the Formal Phylogenetics catalogue, Lean, and Mathlib."
