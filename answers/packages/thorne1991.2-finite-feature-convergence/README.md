@@ -1,6 +1,6 @@
 # Finite-feature convergence for TKF91 indirect alignment
 
-Question [`thorne1991.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), from [Thorne, Kishino and Felsenstein (1991), pp. 120–121](https://doi.org/10.1007/BF02193625), asks whether alternating parameter fitting and alignment optimization converges.
+Question [`thorne1991.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions/thorne1991.2.json), from [Thorne, Kishino and Felsenstein (1991), pp. 120–121](https://doi.org/10.1007/BF02193625), asks whether alternating parameter fitting and alignment optimization converges.
 
 This package gives a precise finite stopping guarantee for the **original ordered ancestral-link likelihood**, with exact global fitting or a certified fitting-error bound. It also identifies a literal one-column alignment whose fixed-alignment likelihood has no maximum at finite substitution time. The historical numerical Nelder–Mead implementation remains outside the guarantee.
 
@@ -26,7 +26,7 @@ The compactification holds the base frequencies and insertion/deletion ratio fix
 
 ## Formal source status
 
-**Agent-reviewed complete Lean draft; not compiled or kernel-verified.** The user requested no compilation. The library contains 66 theorem declarations and no `sorry`, `admit`, or custom axiom. The independent Palomar Challenge has 25 deliberate theorem holes; Solution replays the full proof source with none. The source synchronization audit compares 25 target signatures and 26 named definitions. These are source checks, not a proof that Lean accepts the files.
+**The pinned Lean build and transitive axiom audit passed.** Comparator accepted all 25 original targets with Lean, NanoDa and verified con-ron. The source synchronization checks the 26 named definitions in both copies.
 
 | Module | Mathematical responsibility |
 | --- | --- |
@@ -57,9 +57,9 @@ The first two commands need Python 3 only. Metadata validation additionally uses
 
 ## Palomar package
 
-The project path is `thorne1991.2-finite-feature-convergence/lean`; the [Palomar directory](lean/palomar/TKFConvergence) contains Challenge, Solution, Comparator configuration, and metadata. Lean and Mathlib are pinned to `v4.37.0-rc1`; the manifest records immutable dependency commits.
+The project path is `answers/packages/thorne1991.2-finite-feature-convergence/lean`; the [Palomar directory](lean/palomar/TKFConvergence) contains Challenge, Solution, Comparator configuration, and metadata. Lean and Mathlib are pinned to `v4.37.0-rc1`; the manifest records immutable dependency commits.
 
-The deterministic [submission archive](submission/tkf91-convergence-palomar.zip), its hashes, and the [submission instructions](SUBMISSION.md) are included. Compilation, comparator execution, and the prepared [axiom audit](lean/Audit.lean) are explicitly pending. This package has not been submitted to a registry.
+The deterministic [submission archive](submission/tkf91-convergence-palomar.zip), its hashes, and the [submission instructions](SUBMISSION.md) are included. The [axiom audit](lean/Audit.lean) prints the transitive axioms of the library targets.
 
 ## Credits and license
 

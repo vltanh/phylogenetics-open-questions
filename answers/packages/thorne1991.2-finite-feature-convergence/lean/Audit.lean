@@ -1,6 +1,6 @@
 import TKFConvergence.Main
 
--- Prepared audit; not executed. Expected standard axioms are not a checked report.
+-- Print the transitive axioms of the library targets.
 #print axioms TKFConvergence.raw_feature
 #print axioms TKFConvergence.counts_recovered
 #print axioms TKFConvergence.history_feature_budget
