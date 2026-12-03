@@ -11447,7 +11447,66 @@
    "text": "Build and test a model that predicts how a continuous range of variability is distributed among the variable codons, in place of the simplification to two Poisson classes of variable codons.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Determination of Codon Variability, pp. 583–584"
+   "state": "solved",
+   "at": "Codon Variability in Cytochrome c, pp. 583–584 (Model 3 defined on p. 580)",
+   "answer": "Gamma mixing of positive fixation rates gives a negative-binomial count model and has been tested on cytochrome c counts. Later codon likelihood models explicitly combine a zero nonsynonymous rate class with a continuous gamma distribution for the variable class.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Supplies and tests a continuous alternative to the two positive rates of Model 3. The count implementation retains a conditional Poisson distribution and uses a gamma distribution on the positive mean; a separate rate-zero component, if present, contributes only to count zero. The direct codon likelihood implements the corresponding zero-plus-continuous construction for nonsynonymous rates. The empirical studies use different data or inferences, and the requested construction and test leave the universal shape of the rate distribution and the changing membership of covarion sets open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fitting Discrete Probability Distributions to Evolutionary Events",
+       "url": "https://doi.org/10.1126/science.172.3988.1089",
+       "authors": "Thomas Uzzell and Kendall W. Corbin",
+       "year": "1971",
+       "shows": "Reports a better negative-binomial fit than a single Poisson for inferred cytochrome c fixations. The original fitting adjusted the number of zero-count sites, as documented in Golding’s reanalysis."
+      },
+      {
+       "title": "Estimates of DNA and Protein Sequence Divergence: An Examination of Some Assumptions",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a040303",
+       "authors": "G. Brian Golding",
+       "year": "1983",
+       "shows": "Examines the 32-taxon cytochrome c counts including all positions with no reconstructed replacements, notes the decline in negative-binomial fit when those positions are restored, and explicitly relates the model to gamma-distributed Poisson means and to Fitch and Markowitz's two positive classes."
+      },
+      {
+       "title": "Site-to-Site Variation of Synonymous Substitution Rates",
+       "url": "https://doi.org/10.1093/molbev/msi232",
+       "authors": "Sergei Kosakovsky Pond and Spencer V. Muse",
+       "year": "2005",
+       "shows": "Models nonsynonymous codon rates by a point mass at zero plus a continuous gamma density for variable codons. The likelihood uses a discretization of that density. The empirical comparisons report similar or better AIC for flexible fitted discrete distributions on the tested data."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Fitch and Markowitz’s Model 3 uses two positive Poisson means and an invariant group. Mixing the conditional Poisson means with a gamma density gives negative-binomial counts. Golding’s reanalysis keeps all zero-count positions and reports a weaker negative-binomial fit, while the single Poisson still fails to fit. Pond and Muse implement an optional zero nonsynonymous class and discretize the positive gamma component when evaluating the codon likelihood.",
+        "evidence": ["https://doi.org/10.1007/BF00486096", "https://pubmed.ncbi.nlm.nih.gov/5574514/", "https://academic.oup.com/mbe/article-pdf/1/1/125/11190799/GOLD.pdf#page=10", "https://academic.oup.com/mbe/article/22/12/2375/1009535"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Supplies and tests a continuous alternative to the two positive rates of Model 3. The count implementation retains a conditional Poisson distribution and uses a gamma distribution on the positive mean; a separate rate-zero component, if present, contributes only to count zero. The direct codon likelihood implements the corresponding zero-plus-continuous construction for nonsynonymous rates. The empirical studies use different data or inferences, and the requested construction and test leave the universal shape of the rate distribution and the changing membership of covarion sets open.",
+        "evidence": ["https://doi.org/10.1007/BF00486096", "https://pubmed.ncbi.nlm.nih.gov/5574514/", "https://academic.oup.com/mbe/article-pdf/1/1/125/11190799/GOLD.pdf#page=10", "https://academic.oup.com/mbe/article/22/12/2375/1009535"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "fitch1970.2",
@@ -31394,7 +31453,67 @@
    "text": "Develop practically useful models in which the pattern of substitution differs among branches of the tree (different rate or transition-probability matrices per branch) without too many parameters.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, 'Robustness of the reconstruction by the likelihood method to inaccuracies in the assumed model', p. 1649"
+   "state": "solved",
+   "at": "Discussion, 'Robustness of the reconstruction by the likelihood method to inaccuracies in the assumed model', p. 1649",
+   "answer": "COaLA gives branch-specific protein substitution matrices with shared exchangeabilities and a few fitted composition coordinates per branch, and supports likelihood-based ancestral reconstruction. CORE groups branches of a rooted nucleotide tree by fitted equality of whole rate matrices.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Groussin et al. provide an implemented, parameter-reduced protein model for the ancestral reconstruction setting of Yang, Kumar and Nei, p. 1649. Branch-specific amino acid compositions give distinct rate matrices with common exchangeabilities. Jayaswal et al. give an implemented likelihood method to select groups sharing entire nucleotide rate matrices, and Yang's codon analysis gives a restricted alternative for selection in primate lysozyme. The savings and performance depend on model restrictions and alignment information.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Branch-Heterogeneous Model of Protein Evolution for Efficient Inference of Ancestral Sequences",
+       "url": "https://doi.org/10.1093/sysbio/syt016",
+       "authors": "Mathieu Groussin, Bastien Boussau, Manolo Gouy",
+       "year": "2013",
+       "shows": "Defines the branch-heterogeneous COaLA likelihood, reduces 19 composition parameters per branch to a chosen number of correspondence-analysis axes, and implements maximum-likelihood fitting and marginal ancestral reconstruction."
+      },
+      {
+       "title": "Reducing Model Complexity of the General Markov Model of Evolution",
+       "url": "https://doi.org/10.1093/molbev/msr128",
+       "authors": "Vivek Jayaswal, Faisal Ababneh, Lars S. Jermiin, John Robinson",
+       "year": "2011",
+       "shows": "Fits two or more normalized rate matrices to groups of branches of a rooted nucleotide tree. The CORE heuristic merges groups and refits candidate models, selected among the visited partitions using AIC or BIC."
+      },
+      {
+       "title": "Likelihood Ratio Tests for Detecting Positive Selection and Application to Primate Lysozyme Evolution",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a025957",
+       "authors": "Ziheng Yang",
+       "year": "1998",
+       "shows": "Models branch-group differences in codon substitution patterns by fitting separate nonsynonymous/synonymous rate ratios for specified groups on the primate lysozyme tree."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/yang1995.3-branch-matrices",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "COaLA uses shared amino acid exchangeabilities and a separate composition for each edge and the root. Fitting a few correspondence coordinates reduces composition dimension and supplies matrices for marginal ancestral reconstruction. Its results distinguish the 535 simulated alignments used for reconstruction accuracy from the 535 empirical single-gene fits, where one axis per edge improves BIC in 19 cases. CORE instead groups whole nucleotide generators, and Yang’s codon study shares the nonsynonymous-to-synonymous ratio across specified branch groups.",
+        "evidence": ["https://doi.org/10.1093/genetics/141.4.1641", "https://academic.oup.com/sysbio/article-pdf/62/4/523/24578495/syt016.pdf", "https://academic.oup.com/mbe/article/28/11/3045/1044543", "https://academic.oup.com/mbe/article/15/5/568/987857"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Groussin et al. provide an implemented, parameter-reduced protein model for the ancestral reconstruction setting of Yang, Kumar and Nei, p. 1649. Branch-specific amino acid compositions give distinct rate matrices with common exchangeabilities. Jayaswal et al. give an implemented likelihood method to select groups sharing entire nucleotide rate matrices, and Yang's codon analysis gives a restricted alternative for selection in primate lysozyme. The savings and performance depend on model restrictions and alignment information.",
+        "evidence": ["https://doi.org/10.1093/genetics/141.4.1641", "https://academic.oup.com/sysbio/article-pdf/62/4/523/24578495/syt016.pdf", "https://academic.oup.com/mbe/article/28/11/3045/1044543", "https://academic.oup.com/mbe/article/15/5/568/987857"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/maddison1995": [
