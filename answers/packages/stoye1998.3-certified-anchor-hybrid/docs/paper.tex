@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Certifying fragment anchors and divide-and-conquer alignment cuts}
+\author{The-Anh Vu-Le \\ OpenAI Codex}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Stoye proposed fixing strong local alignment fragments and computing
+divide-and-conquer cut positions only in the long regions between them.
+For weighted sum-of-pairs alignment with affine gaps in the projected
+pairs, we implement this hybrid and give an exact certificate of when
+its constraints preserve an unrestricted optimum. From a single affine
+forward and backward pass per pair, we tabulate the cheapest projected
+alignment that omits each candidate match or prefix. For an omitted
+all-row anchor column, simultaneous pair penalties yield a weighted
+minimum-cut lower bound. The exact search between anchors carries
+gap directions across recursive cuts. A three-row example has score
+22, above the ordinary pairwise lower bound of 20, and every alignment
+that violates the chosen plan costs at least 28.
+\end{abstract}
+
+\section{Objective and plan}
+
+Stoye's Section~4 proposes taking high-scoring anchors from a local
+fragment method, applying divide-and-conquer alignment (DCA) cuts
+only to long gaps between anchors, and solving the remaining short
+subproblems exactly \cite[p.~GC55]{stoye}. Section~2.3 constructs
+pairwise additional-cost matrices for passing through a cut and
+minimizes their weighted sum heuristically. It explicitly accounts
+for an affine gap run crossing the cut \cite[pp.~GC47--GC48]{stoye}.
+Our hybrid uses the same cut objective locally and computes
+complementary costs globally to certify the plan.
+
+There are \(k\ge2\) labelled sequences. A multiple alignment is a
+monotone path in their prefix grid. Each step consumes at most one
+letter per row, and consumes a letter in at least one row. A pair
+projection deletes columns where neither row advances. The cost
+of a projected pair alignment is the sum of its substitution costs
+and affine gap costs \(a+bL\) for runs of length \(L\ge1\), with
+fixed nonnegative opening \(a\) and extension \(b\).
+We minimize the weighted sum of these projected costs with
+nonnegative pair weights \(w_{ij}\).
+
+A cut requires the path to visit a specified prefix vector
+\(c\). An anchor column requires that the letters at a specified
+positive vector \(p\) all occur in the same column. It forces an
+all-row step from \(p-\mathbf 1\) to \(p\). A fragment is a
+consecutive run of such steps. We use a chain of nonoverlapping
+all-row fragments and insert cuts only between fragments. This
+permits any supplied all-row fragments from local alignments.
+The implementation proposes gapless exact words of a specified
+length that occur once in each input row. It selects a chain of
+maximum total anchored length, using the componentwise ordering
+of fragment start and end vectors. It also accepts external
+fragments, including ones with nonidentical aligned letters.
+Partial fragments covering only some rows are outside this
+particular implementation.
+
+\section{Exact paired avoidance costs}
+
+The pair prefix grid has three modes recording whether the previous
+projected column was a first-row-only gap column, a second-row-only
+gap column, or neither. The last mode also represents the empty
+prefix. A gap transition pays \(b\) and pays \(a\) if its mode
+differs from the preceding one. A match or mismatch resets to the
+neutral mode. Let \(F(s)\) and \(B(s)\) be the prefix and suffix
+minimum costs at state \(s\), with the suffix starting in the
+given mode. Write \(T(i,j)=\min_z[F(i,j,z)+B(i,j,z)]\).
+For an edge \(e:s\to t\) with transition cost \(c_e\), the cheapest
+complete path using \(e\) costs \(F(s)+c_e+B(t)\).
+
+\begin{lemma}[Complement tables]\label{complement}
+For a pair of lengths \(m,n\), all values \(T(i,j)\), all
+minimum costs of avoiding a prefix vertex \((i,j)\), and all
+minimum costs of avoiding a residue pair \((i,j)\) can be
+tabulated in \(O((m+1)(n+1))\) arithmetic operations and
+storage. Avoiding a prefix vertex forbids all three modes.
+Avoiding a residue pair only forbids the diagonal edges
+aligning those positions.
+\end{lemma}
+\begin{proof}
+A path visits at most one coordinate on each antidiagonal
+\(r=i+j\) because each step strictly increases \(r\). If it
+visits none, it jumps from rank \(r-1\) to \(r+1\) by a diagonal
+step. For each rank store the two lowest \(T\) values at
+distinct coordinates and the cheapest path using any edge
+that skips that rank. The minimum of the cheapest
+allowed coordinate and the skip value is the desired
+avoidance cost. The two ranks at the endpoints cannot be skipped.
+
+For a residue-pair query, every path consumes the \(i\)-th
+letter of the first row exactly once. Label that edge by
+the index \(j\) of the other letter when it is paired, or
+by zero when it is gapped. First minimize the edge costs
+over all states and edges carrying the same \((i,j)\) label.
+For each \(i\), store the two lowest resulting values at
+distinct labels. The minimum excluding label \(j\) gives
+the exact cost of avoiding the pair. Two equal costs can
+be stored when they have distinct coordinates or labels.
+
+Both summaries are linear scans of the pair state grid
+and its edges after computing \(F,B\). Every state and edge
+belongs to at most one group of each kind.
+\end{proof}
+
+The match complement uses the row-crossing robustness
+calculation of Chao, Hardison and Miller
+\cite[pp.~389--392]{chao}. The antidiagonal calculation has
+a different exclusion because a diagonal may skip the
+entire antidiagonal. Stoye's through-cost matrix remains
+the entry used to propose new cuts. Carrillo and Lipman's
+pairwise score bound supplies the global comparison below
+\cite[\S\S4--5]{carrillo}.
+
+\section{Bounds for violating cuts and anchors}
+
+Write \(b_{ij}\) for the unconstrained pair optimum and
+\(B_0=\sum_{i<j}w_{ij}b_{ij}\). Define a cut's penalty by
+\[
+ D(c)=\min_{i<j}
+     w_{ij}\bigl(b^-_{ij}(c_i,c_j)-b_{ij}\bigr),
+\tag{1}
+\]
+where \(b^-\) is the exact minimum among pair paths
+omitting that prefix vertex. Omit pairs for which
+the omission is impossible, and take the minimum of
+an empty set to be \(+\infty\).
+
+\begin{lemma}[Cut omission]\label{cut}
+Any multiple alignment omitting a proposed cut \(c\)
+costs at least \(B_0+D(c)\).
+\end{lemma}
+\begin{proof}
+In each row, the letters up through \(c_i\) are prefix
+letters and the rest suffix letters. A cut is visited
+exactly when every prefix letter lies in a column strictly
+before every suffix letter, with absent prefixes or suffixes
+ignored. If the cut is absent, select a suffix letter whose
+column is no greater than the column of a prefix letter.
+These two letters must belong to different rows. Their pair
+projection still orders the suffix letter at or before the
+prefix letter, so it omits the projected cut vertex. On
+that pair pay its exact complement cost as a lower bound,
+and on every other pair pay its independent optimum.
+This gives (1).
+\end{proof}
+
+For an anchor column at \(p=(p_1,\ldots,p_k)\), let
+\[
+ d_{ij}(p)=w_{ij}\bigl(a^-_{ij}(p_i,p_j)-b_{ij}\bigr)
+\]
+use the pair \emph{match} complement from Lemma~\ref{complement}.
+Treat these nonnegative numbers as capacities on the complete
+undirected graph of rows. For finite substitution and
+affine gap costs, a pair match can always be avoided.
+Define
+\[
+ M(p)=\min_{\varnothing\ne S\subsetneq [k]}
+           \sum_{i\in S,\ j\notin S}d_{ij}(p),
+\tag{2}
+\]
+using the symmetric convention \(d_{ji}=d_{ij}\).
+
+\begin{lemma}[Anchor omission]\label{anchor}
+Any alignment omitting this all-row anchor column
+costs at least \(B_0+M(p)\). The bound requires one
+global minimum cut computation of nonnegative capacities.
+\end{lemma}
+\begin{proof}
+If the designated residues do not all share a column,
+group the rows by their residue's column. A nonempty
+proper group \(S\) has the property that every cross
+pair omits its required match. Its pair penalties can be
+added simultaneously because each is a distinct term of
+the same sum-of-pairs score. All noncrossing pairs cost
+at least their independent optima. Taking the minimum
+over possible \(S\) proves (2). The implementation uses
+the dense \(O(k^3)\) version of the Stoer--Wagner
+algorithm \cite[\S2]{stoer}.
+\end{proof}
+
+For three copies of \(\texttt{A}\) with opening 3 and
+extension 1, the pair optimum is zero and omitting
+one pairing costs 8. Omitting the all-row column
+costs at least 16 by (2), attained when two residues
+share a column and the third is placed separately.
+
+\section{The hybrid and its certificate}
+
+Generate an ordered fragment chain as above. Within each
+unanchored region longer than a threshold \(L\), fix a
+longest row's midpoint and gather candidate positions in
+the other rows near their reference-pair through-cost
+minima. Choose the vector minimizing
+\(\sum_{i<j}w_{ij}\bigl(T_{\rm local}(c_i,c_j)-b_{ij}^{\rm local}\bigr)\)
+over the proposed vectors, and recurse. This implements
+Stoye's through-cost criterion on a restricted candidate
+set. The longest row has at least two letters at every
+split, so the total remaining length strictly decreases
+in both child problems. No pair tables for proposing cuts
+are needed in an anchored fragment or in a region whose
+maximum row length is already at most \(L\).
+
+\begin{theorem}[Exact constrained alignment]\label{tiles}
+Restrict alignments to the resulting plan. For each tile
+retain minimum scores indexed by its terminal vector of
+last projected pair modes. Initialize the next tile with
+these scores under the same modes. At an anchor column
+allow only the all-row step, which resets every pair
+mode. This computes the exact plan-constrained minimum
+and an alignment attaining it.
+\end{theorem}
+\begin{proof}
+For each pair, a step with two gaps contributes nothing
+and leaves the mode unchanged. Otherwise, the pair
+transition cost depends only on the current coordinates,
+the advance mask and the incoming mode. Thus a vector
+of pair modes is a sufficient boundary state, and a
+shortest-path recurrence over the acyclic tile grid
+propagates the correct least cost for every terminal
+state. Any alignment satisfying the plan decomposes
+into one path in each successive tile and every
+required step. Conversely, each such concatenation
+satisfies the plan. Propagating the boundary vector
+therefore minimizes on exactly the allowed alignments.
+\end{proof}
+
+For \(P=\binom{k}{2}\), a tile of side lengths
+\(\ell_1,\ldots,\ell_k\) has at most
+\(3^P\prod_i(\ell_i+1)\) state cells, each with at most
+\(2^k-1\) moves and \(O(P+k)\) work per move. The
+products are summed over the unanchored tiles; a
+required all-row step is deterministic. The reference
+implementation stores predecessors for one traceback.
+Independently restarting the affine score at every
+cut can charge the same run more than once. For
+\(\texttt{ABBA}\) against \(\texttt{AA}\), the alignment
+\(\texttt{ABBA}/\texttt{A--A}\) with opening 5 and
+extension 1 has cost 7 when the middle gap crosses
+the cut into two tiles. Charging an opening on both
+sides would give 12 for the same alignment.
+
+Let \(U\) be the optimum within the plan, and let
+\[
+ L_{\rm out}= B_0+\min\bigl(\{D(c):c\text{ required cut}\}
+                    \cup \{M(p):p\text{ anchor column}\}\bigr).
+\tag{3}
+\]
+Cut vectors directly adjacent to mandatory anchor
+steps are implied by the steps and can be omitted
+from (3).
+
+\begin{theorem}[Certificate and gap bound]\label{cert}
+The unrestricted optimum \(O\) satisfies
+\(\min(U,L_{\rm out})\le O\le U\).
+If \(U\le L_{\rm out}\), the returned alignment is
+globally optimal. Strict inequality implies every
+global optimum satisfies the plan. For any plan,
+\(U-O\le \max(0,U-L_{\rm out})\) with the usual
+infinite-bound conventions.
+\end{theorem}
+\begin{proof}
+Every out-of-plan alignment violates at least one
+stated cut or anchor. Lemmas~\ref{cut} and \ref{anchor}
+give (3) as a lower bound on its cost. Every in-plan
+alignment costs at least \(U\), which is attained.
+Comparing the two classes gives the displayed
+inequalities and the strict tie assertion.
+\end{proof}
+
+\section{Prior hybrids and exact checks}
+
+CHAOS/DIALIGN already takes fast local fragment anchors
+and aligns the intervening regions by a different
+fragment aligner \cite[Methods and Results]{chaos}.
+It does not compute Stoye's additional recursive
+sum-of-pairs cuts in the remaining long regions.
+The construction above combines the original two
+steps and certifies the scoring effect of the resulting
+plan. It gives a relative comparison to that same
+weighted sum-of-pairs objective. Comparative biological
+accuracy and wall-clock gains on external alignments
+remain empirical questions.
+
+With sequences \(\texttt{PQABCRSXYZ}\),
+\(\texttt{PPQABCRSTXYZ}\), and \(\texttt{PQABCRSTXYZ}\),
+the anchored and anchor-free DCA plans both reach
+score 16, which the certificate and a full-grid run
+confirm. They visit 114 and 727 state records,
+respectively, compared with 18,280 on the full grid.
+These counts concern the multiway DP and exclude
+pair precomputation. In a second three-row example
+\(\texttt{XYZAABA}\), \(\texttt{XYZBABAA}\), and
+\(\texttt{XYZAABB}\), the plan with initial
+\(\texttt{XYZ}\) attains 22, above \(B_0=20\), and the
+certificate gives \(L_{\rm out}=28\).
+
+The accompanying exact integer checker compares
+1,156 prefix complements, 400 match complements,
+252 minimum cuts, and 240 short multiple-alignment
+plans against independent enumeration. The 240
+checks enumerate 29,840 multiple alignments.
+The-Anh Vu-Le directed the research. OpenAI Codex
+developed the hybrid, certificate arguments, checker,
+and draft Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{stoye} J. Stoye. Multiple sequence alignment with the
+divide-and-conquer method. \emph{Gene} 211 (1998), GC45--GC56.
+\href{https://doi.org/10.1016/S0378-1119(98)00097-3}{DOI}.
+\bibitem{carrillo} H. Carrillo and D. Lipman.
+The multiple sequence alignment problem in biology.
+\emph{SIAM J. Appl. Math.} 48 (1988), 1073--1082.
+\href{https://doi.org/10.1137/0148063}{DOI}.
+\bibitem{chao} K.-M. Chao, R. C. Hardison, and W. Miller.
+Locating well-conserved regions within a pairwise alignment.
+\emph{CABIOS} 9 (1993), 387--396.
+\href{https://doi.org/10.1093/bioinformatics/9.4.387}{DOI}.
+\bibitem{stoer} M. Stoer and F. Wagner. A simple min-cut algorithm.
+\emph{J. ACM} 44 (1997), 585--591.
+\href{https://doi.org/10.1145/263867.263872}{DOI}.
+\bibitem{chaos} M. Brudno, M. Chapman, B. G\"ottgens,
+S. Batzoglou, and B. Morgenstern.
+Fast and sensitive multiple alignment of large genomic sequences.
+\emph{BMC Bioinformatics} 4 (2003), 66.
+\href{https://doi.org/10.1186/1471-2105-4-66}{DOI}.
+\end{thebibliography}
+\end{document}
