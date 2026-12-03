@@ -1,0 +1,98 @@
+version: "v0.4"
+
+project:
+  name: "Exact score reuse and safe gap-block batches for EGMA"
+  description: "Exact interactions, gain caching and disjoint window selection for EGMA."
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.GN"]
+  msc2020: ["68R10", "92D20"]
+
+sources:
+  - title: "Exact score reuse and safe gap-block batches for EGMA"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Draft manuscript with exact batch and cache identities and hardness."
+  - title: "Multiple sequence alignment using an exhaustive and greedy algorithm"
+    authors: ["Yi Wang", "Kuo-Bin Li"]
+    id: "doi:10.1142/S021972000500103X"
+    type: article
+    location: "Equation (1), Sections 2.4–2.6, and page 252"
+    relationship: background
+    note: "Specifies the objective and gap moves and poses multi-move reuse."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Nine draft statements for gap moves, score interactions, cache reuse, normalization and the cut reduction."
+  sorry_count: 9
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean, independent projection scoring and pinned Palomar source."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The draft states the move, score, batching and reuse identities, and
+    the numerical score identity for the Max Cut construction. The
+    historical move generator, interval recurrence implementation,
+    complexity bounds and external Simple Max Cut hardness result
+    remain in the manuscript or reference code.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Draft statements compared with the manuscript. Lean compilation and Comparator are deferred."
+
+alignment:
+  namespace: "GapBatchesChallenge"
+  statements:
+    - source: "Section 1 (row word under gap relocation)"
+      lean: "GapBatchesChallenge.relocation_preserves_row_word"
+      module: "GapBatches.Solution"
+      status: stated
+    - source: "Section 3 (clean recipe eligibility)"
+      lean: "GapBatchesChallenge.clean_recipe_stays_valid"
+      module: "GapBatches.Solution"
+      status: stated
+    - source: "Theorem 1 (exact batch numerator)"
+      lean: "GapBatchesChallenge.batch_numerator"
+      module: "GapBatches.Solution"
+      status: stated
+    - source: "Theorem 2 (refresh a cached gain)"
+      lean: "GapBatchesChallenge.refresh_gain"
+      module: "GapBatches.Solution"
+      status: stated
+    - source: "Theorem 3 (disjoint-window additivity)"
+      lean: "GapBatchesChallenge.disjoint_columns_add"
+      module: "GapBatches.Solution"
+      status: stated
+    - source: "Equation (2) (normalization)"
+      lean: "GapBatchesChallenge.normalized_improvement"
+      module: "GapBatches.Solution"
+      status: stated
+    - source: "Theorem 4 (cut edge library reward)"
+      lean: "GapBatchesChallenge.cut_pair_support"
+      module: "GapBatches.Solution"
+      status: stated
+    - source: "Theorem 4 (batch cut score)"
+      lean: "GapBatchesChallenge.cut_batch_score"
+      module: "GapBatches.Solution"
+      status: stated
+    - source: "Proposition 1 (regression after two improvements)"
+      lean: "GapBatchesChallenge.positive_singletons_negative_batch"
+      module: "GapBatches.Solution"
+      status: stated
