@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{1em}
+\title{Three states suffice for hardness of the phylogenetic number problem}
+\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Goldberg, Goldberg, Phillips, Sweedyk and Warnow ask whether
+the unrestricted $\ell$-phylogeny problem becomes polynomial-time
+solvable for a fixed number of states per character.
+We prove NP-completeness with a fixed alphabet of size three
+and $\ell$ supplied with the input. A binary projection uses
+the full component allowance on each of its coordinates. This
+forces its observed code fibers to be connected and separates
+distant fibers in a ternary constraint. The reduction simulates
+the pairwise disjointness of state subtrees in perfect phylogeny
+with an unrestricted alphabet.
+\end{abstract}
+
+\section{Problem and scope}
+A taxon is a vector of character states, and a phylogeny for a set
+$S$ of vectors is a vertex-labelled tree with every member of $S$
+represented. An ancestral vertex may be assigned any vector in the
+product of the character alphabets. For a given character and state,
+count the connected components induced by vertices with that state.
+The tree is an $\ell$-phylogeny if each count is at most $\ell$.
+Equivalently one may ask that all input taxa occur at leaves:
+attach a duplicate leaf to each labelled internal vertex if needed.
+Its label equals its parent's in every character, preserving
+each component count.
+
+Goldberg et al.~\cite[\S7, item (ii), p.~135]{goldberg} ask about
+polynomial-time solvability when the maximum alphabet size $r$
+is fixed. Here $\ell$ is supplied with the input. Their
+\S2 hardness proof for fixed $\ell$ uses unbounded alphabets
+on the original characters. Their \S6.2 Corollary 15 gives
+hardness for fixed $r$ and fixed $\ell\ge3$ under the distinct
+restriction that all vertex labels are input vectors. Their
+\S6.1 Theorem 13 provides an algorithm for a supplied tree
+topology. For $\ell=1$, unrestricted perfect phylogeny is
+polynomial-time solvable at fixed $r$ by Agarwala and
+Fern\'andez-Baca~\cite{agar}. We require no restrictions on
+the inferred topology or its ancestral vectors.
+
+\section{Binary projections with no slack}
+Write $d_H$ for Hamming distance. If a tree is rooted and vertices
+have values in a fixed alphabet, the number of components of a
+state equals one if the root has that state, plus the number
+of state changes into that state on parent-to-child edges.
+This follows because each monochromatic component has a unique
+highest vertex. For a binary coordinate in an $\ell$-phylogeny,
+at most $2\ell-1$ edges change that coordinate. When one takes
+a projection to $k$ binary coordinates, the total Hamming
+length of the labelled tree is thus at most $k(2\ell-1)$.
+This bound is the binary case of Goldberg et al.'s
+Remark 2. We will make it tight on the projected code set.
+
+\begin{lemma}\label{lem:saturated}
+Let $P$ be a set of $k(2\ell-1)+1$ distinct binary codes of length
+$k$ that occur on vertices of an $\ell$-phylogeny. In these binary
+coordinates every code fiber is connected and the set of codes
+occurring is exactly $P$. Contracting the fibers yields a tree
+on $P$ with edges of Hamming length one.
+\end{lemma}
+\begin{proof}
+Contract edges of projected Hamming length zero. A tree results
+and every remaining edge contributes at least one to the length.
+The quotient has at least $|P|$ vertices, one for each prescribed
+code. The length upper bound is $|P|-1$, so there are exactly
+$|P|$ vertices and every edge has length one. No code can occur
+in two quotient vertices and there is no novel code.
+\end{proof}
+
+\begin{lemma}\label{lem:construction}
+For every $\ell\ge2$ one can construct a set $P$ as in
+Lemma~\ref{lem:saturated} with a known $\ell$-phylogeny on exactly
+$P$, and with $\ell$ marked codes at pairwise Hamming distance at
+least $2\ell$. The construction is polynomial in $\ell$.
+\end{lemma}
+\begin{proof}
+Use two blocks of binary coordinates, both of length
+$p=2\ell(\ell-1)+5$, so $k=2p$. Write $U_i$ and $V_j$ for the
+prefix words $1^i0^{p-i}$ and $1^j0^{p-j}$ on their respective
+blocks. Build a path along three sides of the prefix rectangle
+and most of the fourth. The lower side runs from $(U_0,V_0)$
+to $(U_p,V_0)$. The left side runs from $(U_0,V_0)$ to
+$(U_0,V_p)$, and the right side from $(U_p,V_0)$ to
+$(U_p,V_p)$. The upper side runs from $(U_p,V_p)$ to
+$(U_1,V_p)$ and stops. Consecutive prefix lengths differ by
+one. The path is rooted for counting at $(U_0,V_0)$.
+
+In the first block, each coordinate flips from zero to one
+once along the lower side. Every coordinate except the first
+also flips from one to zero along the upper side. Thus the
+numbers of components of zero and one respectively are $(1,1)$
+at the first coordinate and $(2,1)$ at the others. In the
+second block each coordinate flips from zero to one twice,
+once along each vertical side. Its component counts are
+$(1,2)$. Add pendant vertices by flipping a single coordinate
+at suitable interior positions on the sides as follows.
+For a first-block coordinate, put leaves with bit one on
+the left side and bit zero on the right side until both
+counts reach $\ell$. Use distinct second-block prefix
+lengths in $\{2,\ldots,\ell\}$ for each direction. For a
+second-block coordinate, put leaves with bit one on the
+lower side and bit zero on the upper side, using first-block
+prefix lengths in that same range. Each required count is
+between zero and $\ell-1$. Each pendant edge adds one component
+of its leaf state to the altered coordinate and none to
+the other counts.
+
+All code labels are distinct. Each new first-block flip has
+its first block at Hamming distance one from an endpoint and
+its second block at distance at least two from both endpoints.
+For second-block flips the roles reverse. This separates the
+two types, and neither type lies on the path because both
+blocks are mixed. Within a type the altered coordinate and
+which endpoint was used determine the near-endpoint block
+uniquely, since $p\ge3$. The opposite prefix length then
+determines the attachment site. The resulting tree has
+exactly $2\ell-1$ edges changing each coordinate, since the
+component counts for each bit are $(\ell,\ell)$.
+Every edge flips one bit, so its vertex count is $k(2\ell-1)+1$.
+Finally mark $(U_{2\ell i},V_0)$ for $0\le i<\ell$.
+Their Hamming distances are $2\ell|i-j|$.
+\end{proof}
+
+\section{Separating ternary states in the marked fibers}
+\begin{lemma}\label{lem:separate}
+Suppose an $\ell$-phylogeny has the binary projection of
+Lemma~\ref{lem:construction}. In one additional ternary
+character suppose each unmarked code has an input vertex
+of state 2. Then no path of constant state 0 or constant
+state 1 joins two distinct marked fibers.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:saturated} the projected vertex sets are
+connected fibers. A path between marked fibers visits the
+fiber-tree path, with at least $2\ell$ edges by Hamming
+distance. It visits at least $2\ell+1$ distinct fibers and
+at most $\ell$ are marked. In each of the at least $\ell+1$
+unmarked fibers along it, a state-2 input vertex has its
+nearest attachment to the original path within that same
+fiber. Indeed, the path from that input vertex to any
+point of the original path in its fiber lies inside the
+fiber. Distinct fibers give distinct attachment vertices.
+If the original path has constant state 0 or 1, any path
+joining those two state-2 vertices uses an attachment
+vertex with the wrong state. They are therefore in distinct
+state-2 components. The $\ell+1$ such components contradict
+the bound.
+\end{proof}
+
+\begin{theorem}\label{thm:hard}
+The unrestricted $\ell$-phylogeny decision problem with $\ell$
+supplied with the input is NP-complete for $r=3$. Hardness
+holds even with $\ell=\Theta(N^{1/3})$, where $N$ is the number
+of target input vectors.
+\end{theorem}
+\begin{proof}
+We reduce from unrestricted perfect phylogeny with an
+unbounded character alphabet, which is NP-complete by
+Bodlaender, Fellows and Warnow~\cite[\S3]{bfw}. We may take
+each source alphabet to consist of the states actually
+occurring in that column. Indeed, if a perfect tree uses an
+unobserved state, recoloring that state's connected component
+to an adjacent state neither alters the input nor splits
+another component. Iterate to remove such states. Discard
+constant source columns. Trivial cases with no varying
+column can go directly to a fixed yes-instance. Set
+$\ell=n+2$ for $n$ distinct source vectors, and use the
+binary construction of Lemma~\ref{lem:construction}.
+
+For each source character and each pair of its distinct
+states introduce a ternary character. Fix an ordering of
+each pair. In the first marked fiber, called the main fiber,
+include one vector per source taxon. In the ternary character
+for the ordered pair $(s,t)$, assign these taxon vectors
+state 0 for $s$, state 1 for $t$, and state 2 otherwise.
+The binary coordinates are all the marked code of the main
+fiber. In each other marked fiber add two taxon vectors,
+one all-0 and one all-1 in the ternary coordinates. In each
+unmarked fiber add one taxon vector, all-2 on the ternary
+coordinates. All prescribed binary codes occur. Distinct
+source taxa remain distinct, since a source column and a
+pair of states that distinguish two source vectors give a
+ternary coordinate in which their target labels differ.
+The construction produces only binary and ternary
+characters, and each ternary alphabet is actually used.
+
+For the forward implication, take a perfect phylogeny for
+the source. In the witness tree on $P$, replace the main
+vertex by this tree and a new hub with the main binary code
+and all-2 ternary values. Join the hub to a chosen vertex of
+the source tree and attach the original binary-tree edges
+to the hub. All vertices of the source tree take the main
+binary code, and each ternary coordinate on them is the
+indicated map of the associated source character. At every
+padding marker use a hub of its own code with all-2 values,
+and attach the all-0 and the all-1 leaves to it. The rest
+of the binary witness tree takes all-2 values. The binary
+component counts are unchanged. In each ternary coordinate
+each padding marker contributes one 0-component and one
+1-component. The main fiber contributes one of each since
+its two marked source states are connected. State 2 has a
+connected part through the scaffold and hubs and at most
+$n-2$ additional components in the main tree, one per
+other source state before any unions. This is within
+$\ell$. The constructed tree is an unrestricted
+$\ell$-phylogeny.
+
+For the reverse implication, consider any $\ell$-phylogeny
+of the target. Lemmas~\ref{lem:saturated} and~\ref{lem:separate}
+apply to every tested ternary coordinate. Since each of
+the $\ell$ marked fibers has a 0 taxon and a 1 taxon, for
+each marked fiber all its 0 taxa must connect through
+state 0 and all its 1 taxa through state 1. A path between
+vertices in one fiber stays in that fiber, so for each
+source character, any two different source states have
+disjoint subtrees spanned by their terminals in the main
+fiber. To recover a source character, color each such
+subtree by its state. The rest of that fiber can be
+assigned to states while preserving connectedness. For
+example, contract the disjoint state subtrees and flood
+the resulting tree from their vertices, assigning each
+new vertex to the first flood that reaches it. The
+preimage of each region is connected and every source
+terminal has its required state. Do this for every source
+character on the same main-fiber tree. This is a perfect
+phylogeny for the original input.
+
+There are $O(k_{\rm orig}n^2)$ tested columns for
+$k_{\rm orig}$ source characters and $k=O(\ell^2)$ binary
+coordinates. There are $|P|-\ell$ unmarked vectors,
+$2(\ell-1)$ padding vectors and $n$ main vectors.
+Thus $N=\Theta(\ell^3)$ and all files are constructed in
+polynomial time. An $\ell$-phylogeny has a polynomial-size
+certificate by Goldberg et al.~\cite[Fact 1, pp.~115--116]{goldberg},
+and each color's component count can be checked by tree
+traversal. This gives NP membership and the result.
+\end{proof}
+
+\section{Boundary of the result}
+This reduction answers the unrestricted fixed-state
+tractability question negatively. Only the projection is
+forced to use observed codes; the hubs in the forward
+direction can use novel full vectors. The source restriction
+to input vectors therefore cannot supply this result.
+The reduction grows $\ell$ with the instance. Binary
+characters alone, and the joint restriction of both $r$
+and $\ell$ to specified constants greater than one, are
+outside the theorem.
+
+\begin{thebibliography}{9}
+\bibitem{goldberg} L. A. Goldberg, P. W. Goldberg, C. A. Phillips,
+E. Sweedyk and T. Warnow, Minimizing phylogenetic number to find
+good evolutionary trees. \emph{Discrete Appl. Math.} 71 (1996),
+111--136. \href{https://doi.org/10.1016/S0166-218X(96)00060-1}{DOI}.
+\bibitem{bfw} H. L. Bodlaender, M. R. Fellows and T. Warnow,
+Two strikes against perfect phylogeny. In \emph{ICALP 1992},
+LNCS 623, 273--283. \href{https://doi.org/10.1007/3-540-55719-9_80}{DOI}.
+\bibitem{agar} R. Agarwala and D. Fern\'andez-Baca,
+A polynomial-time algorithm for the perfect phylogeny problem when
+the number of character states is fixed. \emph{SIAM J. Comput.}
+23 (1994), 1216--1224. \href{https://doi.org/10.1137/S0097539793244587}{DOI}.
+\end{thebibliography}
+\end{document}
