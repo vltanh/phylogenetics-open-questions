@@ -1,0 +1,341 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,bottom=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Identifying ancestral placement in an oriented block model for unaligned sequence pairs}
+\author{OpenAI Codex\thanks{Draft AI-assisted research for the Phylogenetic Open Questions catalogue.
+The question and SMUVE model are due to Reed A. Cartwright. Repository maintenance by
+The-Anh Vu-Le. Formal proof and compilation of the attached Lean draft are deferred.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an oriented generalized pair hidden Markov model with separate insertion
+and deletion probabilities and length laws. A shared ancestral block size creates
+a dependence between the observed sequence lengths. A cross-ratio removes both
+private insertion processes and recovers both survival probabilities and the
+deletion law for unequal branches when the deletion law is outside a geometric
+family. The marginals then recover the insertion processes. The class includes
+zeta length laws without moment assumptions. Under a common deletion clock the
+survival parameters place the common ancestor, and the first-letter law at
+the shortest jointly retained block length calibrates time. For geometric ancestral
+block counts a phased forward algorithm computes the exact likelihood of unaligned
+pairs and expected directed event counts.
+\end{abstract}
+
+\section{Question and earlier results}
+
+Cartwright~\cite[\S\S Materials and Methods, Limitations]{cartwright} uses
+a generalized pair hidden Markov model (SMUVE) that emits single homologous
+residue pairs and unilateral blocks with geometric or zeta lengths. Its two
+gap directions have equal probabilities and the same length law. A unilateral
+gap could represent a deletion on the other branch or an insertion on the
+emitting branch. In Limitations (p.~479), Cartwright calls for a derivative
+with separate insertion and deletion processes that can place the common
+ancestor of two observed sequences.
+
+The stationary reversible TKF91 model~\cite[p.~118]{tkf} can assign different
+birth and death rates while leaving the position of the two-leaf ancestor
+unidentifiable. The Poisson indel process has the same root obstruction
+under stationarity~\cite[\S2.3]{pip}. Rivas and Eddy~\cite[Equations
+(6)--(9), (14)]{rivas} use an oriented generative model with different rates
+and an explicit ancestral length prior. In work coauthored by Cartwright, Loewenthal et al.~\cite[Materials
+and Methods]{loewenthal} use distinct rates and Zipf laws on a specified
+phylogeny with simulation-based inference. Xue et al.~\cite[Theorem
+1]{xue} identify scaled edge and mutation parameters for TKF91 from a
+fixed, unknown ancestral string, building on marginal and joint leaf
+laws. We use the distinct setting of random shared blocks and arbitrary
+positive length laws.
+
+\begin{proposition}[Stationary reversible obstruction]\label{prop:pulley}
+Let $(T_t)$ be a Markov semigroup on the countable space of finite strings
+with a reversible probability law $\pi_*$. Conditional on an ancestor
+drawn from $\pi_*$, let the two leaves evolve independently for times
+$t_1,t_2$. Their joint law depends on the split only through $t_1+t_2$.
+\end{proposition}
+\begin{proof}
+The pair probability of $x,y$ is
+$\sum_a \pi_*(a)T_{t_1}(a,x)T_{t_2}(a,y)$. Detailed balance turns
+this into $\pi_*(x)\sum_a T_{t_1}(x,a)T_{t_2}(a,y)
+=\pi_*(x)T_{t_1+t_2}(x,y)$. Distinct birth and death parameters
+can occur in a model satisfying these hypotheses.
+\end{proof}
+
+\section{Oriented sequence blocks}
+
+The ancestor has $N$ independent blocks, with a known count probability
+generating function (PGF) $G$ satisfying $\Pr(N\ge1)>0$. Block lengths are
+positive, with law $(d_k)$ and PGF $D(z)=\sum_{k\ge1}d_kz^k$. The ancestral
+letters are iid from a known positive probability vector $\pi$ on a finite
+alphabet. Each branch $i\in\{1,2\}$ independently retains the whole block
+with probability $p_i\in(0,1)$ or deletes it with probability $1-p_i$.
+After the block opportunity each branch independently emits a private
+insertion with probability $u_i\in(0,1)$ and length law with PGF $I(z)$.
+If the ancestor block was deleted on a branch, that branch still has its
+insertion opportunity. The same two length laws apply on both branches.
+All these choices are independent conditional on the shared ancestral
+letters and length. The inserted letters are iid from $\pi$. A retained
+letter evolves through the branch substitution kernel, with independent
+descendant states conditional on the ancestral letter and no interaction
+with other positions. We take the two branches to use a common semigroup
+$(P_t)$ stationary and reversible for $\pi$, and write its transition
+times as $t_1,t_2$. The block emissions are concatenated in ancestral order.
+
+This is a block-emitting pair model with separate event labels. The ancestral
+opportunities delimit possible deletions, which act only on
+ancestral blocks. The count prior models ancestral blocks and is distinct from
+SMUVE's observed alignment skeleton length nuisance parameter. The model
+allows arbitrary positive block laws, including Cartwright's zeta family.
+
+Writing $H(z,w)=\mathbb E[z^{|X|}w^{|Y|}]$ for the observed length PGF gives
+\begin{align}
+ L(z,w)&=(1-p_1)(1-p_2)+p_1(1-p_2)D(z)+(1-p_1)p_2D(w)+p_1p_2D(zw),\\
+ K(z,w)&=L(z,w)(1-u_1+u_1 I(z))(1-u_2+u_2 I(w)),\\
+ H(z,w)&=G(K(z,w)).\label{eq:H}
+\end{align}
+Here $L$ averages the four survival patterns, $K$ includes the insertion
+opportunities and $G$ averages the number of independent blocks. None of
+these identities needs finite mean lengths. On $[0,1]$, $G$ is continuous
+and strictly increasing, so $K$ is identified by the observed law and known
+$G$. For a geometric count $\Pr(N=k)=(1-q)q^k$ with $0<q<1$ this inversion
+is $K=(1-(1-q)/H)/q$.
+
+\section{Identifiability from lengths}
+
+\begin{theorem}[Unequal branches]\label{thm:inverse}
+Suppose $p_1\ne p_2$ and put $m=\min\{k:d_k>0\}$. Suppose $D$ is outside
+the family $(1-\rho)z^m/(1-\rho z^m)$, $0\le\rho<1$.
+The full law of the two unaligned sequence lengths identifies both
+$p_1,p_2$, both $u_1,u_2$, and the two length distributions. In particular
+this holds for every zeta deletion length law. When $D$ is nondegenerate,
+the equality $p_1=p_2$ is also detectable from the law.
+\end{theorem}
+\begin{proof}
+Use the observable cross-ratio
+\[
+ R(z,w)=\frac{K(z,w)K(0,0)}{K(z,0)K(0,w)}.
+\]
+The private insertion factors cancel. If $a=p_1/(1-p_1)$ and
+$b=p_2/(1-p_2)$, the resulting identity is
+\begin{equation}
+ R(z,w)-1=\frac{ab(D(zw)-D(z)D(w))}{(1+aD(z))(1+bD(w))}.\label{eq:R}
+\end{equation}
+All denominators are positive on $[0,1]$. For any $0<z<1$, the smallest
+nonzero power of $w$ on the right is $m$. Indeed $D$ is nondegenerate,
+so $z^m-D(z)>0$. Its coefficient, and the corresponding coefficient
+with the arguments transposed, are
+\[
+ U(z)=\frac{ab d_m(z^m-D(z))}{1+aD(z)},\qquad
+ V(z)=\frac{ab d_m(z^m-D(z))}{1+bD(z)}.
+\]
+Thus their ratio equals $(1+bD(z))/(1+aD(z))$. It is identically one
+exactly when $a=b$. Otherwise, its limit as $z$ tends to one is
+$r=(1+b)/(1+a)\ne1$. In particular
+\[
+ Z(z)=\frac{U(z)/V(z)-1}{r-1}=\frac{(1+a)D(z)}{1+aD(z)},\qquad
+ D(z)=\frac{Z(z)}{1+a(1-Z(z))}.
+\]
+Substituting this expression into $U$ gives
+\[
+ U(z)=h(A(z)+a B(z)),\qquad
+ h=\frac{ab d_m}{1+a}>0,\quad
+ A(z)=z^m-Z(z),\quad B(z)=z^m(1-Z(z)).
+\]
+The functions $A,B$ are linearly independent. Otherwise $B>0$ on $(0,1)$
+gives $A=kB$ for some real $k$, and hence
+$Z=(1-k)z^m/(1-kz^m)$ near zero. Inserting this into the inverse formula
+gives $D=(1-\rho)z^m/(1-\rho z^m)$ near zero, with
+$\rho=(k+a)/(1+a)$. The first two coefficients on multiples of $m$
+force $0\le\rho<1$, and the PGF coefficients then give the excluded
+distribution. Choose two evaluation points with a nonzero determinant
+of the columns $A,B$. Solving the linear system for $h,ha$ gives $a$.
+Then $b=r(1+a)-1$ and the inverse formula gives $D$. Zeta laws have full
+positive support and nonconstant ratios $d_{j+1}/d_j$, so the
+excluded family does not contain them.
+
+To finish, the marginal one-block PGF for branch $i$ is
+$K_i(z)=(1-p_i+p_i D(z))(1-u_i+u_i I(z))$. Evaluating at zero
+gives $u_i=1-K_i(0)/(1-p_i)$, and division gives $I$ on $(0,1)$.
+Identified PGFs determine their coefficients.
+\end{proof}
+
+\begin{proposition}[A support-separated regime]\label{prop:separated}
+If a known $J\ge1$ bounds insertion lengths above and deletion lengths lie
+strictly above $J$, the length law identifies both probabilities and both
+length laws even when $p_1=p_2$.
+\end{proposition}
+\begin{proof}
+For the branch marginal $K_i(z)$, summing coefficients of degree at most
+$J$ gives $1-p_i$. Those terms come exclusively from deletion and cover all
+possibilities for a subsequent insertion. Its constant coefficient then gives
+$u_i$, and its positive coefficients through $J$ give the insertion law by
+division by $(1-p_i)u_i$. Dividing the full marginal by its insertion
+factor recovers $1-p_i+p_iD(z)$.
+\end{proof}
+
+\begin{corollary}[Ancestral placement and time calibration]\label{cor:time}
+Use either identified regime, common deletion and insertion clocks
+$p_i=e^{-\delta t_i}$, $u_i=1-e^{-\lambda t_i}$ with $\delta,\lambda,t_i>0$,
+and a known nontrivial finite reversible substitution generator $Q$ with
+positive stationary probabilities. Lengths identify the fractional location
+$t_1/(t_1+t_2)$ and the ratio $\lambda/\delta$. The joint law of unaligned
+strings then identifies $t_1,t_2,\lambda,\delta$ in the substitution units
+of $Q$.
+\end{corollary}
+\begin{proof}
+The fractional location is $\log(p_1)/(\log(p_1)+\log(p_2))$, and
+$\lambda/\delta=\log(1-u_i)/\log(p_i)$. For calibration, condition on both
+leaf lengths being $m$. If any ancestral block survived on both branches,
+there can only be one such block, it has length $m$, and every other
+emission is empty. Otherwise the two first letters arise from distinct
+ancestral coordinates or independent inserted letters. Since all length
+choices are independent of residues, their joint law in that case is
+$\pi_x\pi_y$. Under a shared block their law is
+$\sum_a\pi_aP_{t_1}(a,x)P_{t_2}(a,y)=\pi_xP_{t_1+t_2}(x,y)$
+by reversibility and the semigroup property. Let
+$h_0=(1-p_1)(1-p_2)(1-u_1)(1-u_2)$ be the probability of an empty
+cycle, and let $g=p_1p_2 d_m(1-u_1)(1-u_2)$. The conditional mixture
+weight of the shared block is
+\[
+ \theta=\frac{g G'(h_0)}{\Pr(|X|=|Y|=m)}>0.
+\]
+For a fixed count $N$, choose one of its $N$ positions for that block
+and require all others to be empty, giving the numerator after
+averaging. The observable first-letter table is
+$\theta\pi_xP_{t_1+t_2}(x,y)+(1-\theta)\pi_x\pi_y$. The known
+parameters give $\theta$, so this determines $P_{t_1+t_2}$.
+A nonzero eigenvalue $-\gamma<0$ of the known reversible generator
+is mapped to $e^{-\gamma(t_1+t_2)}$ on its eigenvector, identifying the
+sum time. The length-based fraction then splits that sum and the
+clock equations give both rates.
+\end{proof}
+
+A shared clock plays an essential role. If deletion and insertion rates
+can both vary freely between branches, choose any positive
+$\widetilde t_1,\widetilde t_2$ with $\widetilde t_1+\widetilde t_2=t_1+t_2$.
+The rates $-\log(p_i)/\widetilde t_i$ and
+$-\log(1-u_i)/\widetilde t_i$ preserve all four block probabilities.
+They also preserve the joint substitution emission because it depends
+on the sum time. Hence the entire observed string-pair law agrees
+for every such placement.
+
+\section{Sequence likelihood and event counts}
+
+For geometric ancestral count with continuation $q$, let $A_{ij}$ be
+the sum of weights of histories consuming prefixes of lengths $(i,j)$
+and ending at a cycle boundary, without the final stop factor. Let
+$B_{ij}$ be the sum after the ancestral-block survival stage and
+$C_{ij}$ the sum after the first insertion stage. The first stage
+takes the factor $q$, and its positive moves consume $(k,0),(0,k)$
+or $(k,k)$. A unilateral block contributes the product of stationary
+letter probabilities, whereas a shared block contributes the product
+of $\pi_xP_{t_1+t_2}(x,y)$ along its diagonal. Each insertion stage
+consumes a positive block in its branch with its insertion-length
+weight and the product stationary probability, or emits no letters.
+
+Define $B^+_{ij},C^+_{ij},E^+_{ij}$ as the corresponding positive-move
+sums into the cell from $A,B,C$ respectively, with the factor $q$
+included in $B^+$. The silent weights in the three stages are
+$b=q(1-p_1)(1-p_2)$, $c=1-u_1$, and $e=1-u_2$.
+
+\begin{theorem}[Phased exact likelihood]\label{thm:dp}
+For each cell, evaluate
+\begin{align*}
+ A_{ij}&=\frac{\mathbf 1_{i=j=0}+e(c B^+_{ij}+C^+_{ij})+E^+_{ij}}
+ {1-bce},\\
+ B_{ij}&=b A_{ij}+B^+_{ij},\\
+ C_{ij}&=c B_{ij}+C^+_{ij}.
+\end{align*}
+The full sequence likelihood for lengths $n_1,n_2$ is
+$(1-q)A_{n_1,n_2}$. In the arithmetic model assuming constant-time
+mass lookup this takes $O((n_1+1)(n_2+1)(1+n_1+n_2))$ time and
+$O((n_1+1)(n_2+1))$ storage.
+\end{theorem}
+\begin{proof}
+The transition into $A_{ij}$ either initializes the empty path, or
+completes the second insertion phase with weight $eC_{ij}+E^+_{ij}$.
+Substitute the equations for $C,B$ into this identity to sum all
+possible silent cycles. The geometric series converges since
+$bce=qh_0<1$. The positive moves always come from cells of strictly
+smaller total prefix length, so evaluating in increasing prefix
+order gives the asserted total. An independent stop is available
+at every complete cycle boundary. The stage sums require at most
+one scan in each of the two axes and the diagonal, with constant-time
+incremental updates of the residue products. This yields the bounds.
+\end{proof}
+
+\begin{corollary}[Directed event counts]\label{cor:counts}
+For observed strings of positive model probability, their conditional
+mean numbers of insertions and deletions on each branch can be
+computed with the same asymptotic arithmetic time and space.
+\end{corollary}
+\begin{proof}
+Introduce four variables, one for each event type and branch, and
+multiply each transition weight by its event monomial. In the first
+stage mark each deleted branch, including both when the block is
+silent. In an insertion stage mark its positive emission. The marked
+recurrence sums the appropriate generating function over histories
+by the same algebra. Near variables all one the series converges,
+since the geometric block count and at most four events per block
+bound all absolute weights there. The partial derivative at one
+divided by the sequence likelihood gives the conditional mean.
+Propagating the four first derivatives and the value through each
+arithmetic operation uses constant extra work and space per scalar.
+\end{proof}
+
+\paragraph{Estimation.}
+The recurrence evaluates the exact likelihood at candidate parameter
+values without a supplied alignment. For example, with independent
+replicated pairs under one parameter setting, take a compact
+identified parametric subset with continuous block-length masses.
+Enumerate all string pairs and minimize the discrepancy between
+model and empirical probabilities with weights $2^{-j}$ on the
+$j$th pair. For each fixed pair the recurrence gives a continuous
+probability. Coordinatewise almost-sure convergence of empirical
+frequencies and the summable weights give uniform convergence of
+the empirical discrepancy to its population counterpart. Compactness
+and the unique zero from identifiability give consistency for minimizers
+or vanishing-error minimizers. Truncating the pair enumeration has a
+uniform geometric error bound. This construction does not assume that
+an individual realized gap has a uniquely recoverable history.
+
+\paragraph{Scope.}
+The full pair distribution, including empty strings, and a known
+ancestral block-count prior enter the inverse. The nongeometric proof
+recovers both event laws on unequal branches, and the matched
+probabilities detect equal branches in the nondegenerate case.
+The additional support-separated regime covers equal branches with
+shorter insertions. Identifying both lengths with general overlapping
+equal-branch laws, learning the block-count prior, and allowing
+cross-block or overlapping deletions remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{cartwright} R. A. Cartwright. Problems and solutions for estimating
+indel rates and length distributions. \emph{Molecular Biology and Evolution},
+26(2), 473--480, 2009.
+\href{https://doi.org/10.1093/molbev/msn275}{DOI 10.1093/molbev/msn275}.
+\bibitem{tkf} J. L. Thorne, H. Kishino, and J. Felsenstein. An evolutionary
+model for maximum likelihood alignment of DNA sequences. \emph{Journal of
+Molecular Evolution}, 33, 114--124, 1991.
+\href{https://doi.org/10.1007/BF02193625}{DOI 10.1007/BF02193625}.
+\bibitem{pip} A. Bouchard-C\^ot\'e and M. I. Jordan. Evolutionary inference
+via the Poisson indel process. \emph{PNAS}, 110(4), 1160--1166, 2013.
+\href{https://doi.org/10.1073/pnas.1220450110}{DOI 10.1073/pnas.1220450110}.
+\bibitem{rivas} E. Rivas and S. R. Eddy. Probabilistic phylogenetic inference
+with insertions and deletions. \emph{PLOS Computational Biology}, 4(9),
+e1000172, 2008. \href{https://doi.org/10.1371/journal.pcbi.1000172}{DOI
+10.1371/journal.pcbi.1000172}.
+\bibitem{loewenthal} G. Loewenthal, D. Rapoport, O. Avram, A. Moshe, E. Wygoda, A. Itzkovitch, O. Israeli, D. Azouri, R. A. Cartwright, I. Mayrose, and T. Pupko. A probabilistic model for indel evolution: differentiating
+insertions from deletions. \emph{Molecular Biology and Evolution}, 38(12),
+5769--5781, 2021. \href{https://doi.org/10.1093/molbev/msab266}{DOI
+10.1093/molbev/msab266}.
+\bibitem{xue} A. Xue, B. Legried, and W.-T. L. Fan.
+Joint identifiability of ancestral sequence, phylogeny and mutation rates
+under the TKF91 model. \href{https://arxiv.org/abs/2410.09620}{arXiv:2410.09620v2}, 2024.
+\end{thebibliography}
+\end{document}
