@@ -16818,24 +16818,54 @@
    "tag": "direction",
    "state": "solved",
    "at": "Section 'Two Dimensions and Beyond', p. 6093",
-   "answer": "Gusfield, Balasubramanian and Naor obtain $O(nm)$ amortized time per polygon for the two-parameter models they analyze. Later polytope propagation gives another way to compute the diagram, with its cost governed by the propagated polytopes.",
+   "answer": "Gusfield and Stelling’s XPARAL gives the requested $O(nmK)$ bound for the local two-parameter model with uniform mismatch and per-symbol indel penalties, where $K$ counts the full-dimensional optimality polygons.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "This proves the requested region-sensitive running time for the paper's two-parameter scoring models.",
+     "scope": "XPARAL’s published algorithm gives the requested $O(nmK)$ total time for the original local Smith–Waterman scoring model with two nonnegative penalties, where $K$ counts the full-dimensional optimality polygons. Clipping each parameter above $\\min(n,m)$ preserves the regions of the full quadrant.",
      "publication": "published",
-     "check": "independently_checked",
+     "check": "checked",
      "works": [
+      {
+       "title": "Parametric and inverse-parametric sequence alignment with XPARAL",
+       "url": "https://doi.org/10.1016/s0076-6879(96)66030-3",
+       "authors": "Gusfield, Stelling",
+       "year": "1996",
+       "shows": "Includes local Smith–Waterman alignment and proves $O(Knm+K^2)$ time for the geometric decomposition. The count bound $K=O(nm)$ applies to the original two uniform penalties."
+      },
       {
        "title": "Parametric Optimization of Sequence Alignment",
        "url": "https://doi.org/10.1007/BF01185430",
-       "authors": "Dan Gusfield, K. Balasubramanian and D. Naor",
+       "authors": "Dan Gusfield, K. Balasubramanian, Dalit Naor",
        "year": "1994",
-       "shows": "The polygon enumeration algorithm spends $O(R+nm)$ amortized time per region. The bound $R\\le nm$ in the covered two-parameter cases yields $O(nmR)$ total time."
+       "shows": "Bounds the number of two-parameter local alignment regions by $O(nm)$ and sketches cached ray searches with $O(nm+K)$ amortized time per polygon."
       }
      ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/waterman1992.2-xparal-complexity",
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the cached ray-search account on pp. 492–494. The number of fixed-parameter calls is linear in the number of regions, and the bookkeeping is quadratic in the region count. With uniform mismatch and per-symbol indel penalties, there are at most (min(n,m)+1)(n+m+1) winning score planes. This yields the O(nmK) total bound in the original model. Penalties greater than min(n,m) exclude the corresponding edit, so a finite square suffices.",
+        "evidence": ["https://doi.org/10.1073/pnas.89.13.6090", "https://csiflabs.cs.ucdavis.edu/~gusfield/xparalinverse.pdf#page=13", "https://doi.org/10.1007/BF01185430"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "XPARAL’s published algorithm gives the requested $O(nmK)$ total time for the original local Smith–Waterman scoring model with two nonnegative penalties, where $K$ counts the full-dimensional optimality polygons. Clipping each parameter above $\\min(n,m)$ preserves the regions of the full quadrant.",
+        "evidence": ["https://doi.org/10.1073/pnas.89.13.6090", "https://csiflabs.cs.ucdavis.edu/~gusfield/xparalinverse.pdf#page=13", "https://doi.org/10.1007/BF01185430"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -16843,8 +16873,8 @@
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. This proves the requested region-sensitive running time for the paper's two-parameter scoring models.",
         "evidence": ["https://doi.org/10.1073/pnas.89.13.6090", "https://doi.org/10.1007/BF01185430", "https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Gusfield/Gusfield3.pdf#page=15"],
-        "independent": true,
-        "earlier": false
+        "independent": false,
+        "earlier": true
        }
       ]
      }

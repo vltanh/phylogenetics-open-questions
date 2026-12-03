@@ -1092,10 +1092,62 @@
  "lean4-phylo-gene-tree/molphy": [
   {
    "id": "molphy.1",
-   "text": "Develop, within the maximum-likelihood framework, methods that cope with nucleotide frequencies differing between species (non-stationarity), which so far exist only for distance methods.",
+   "text": "Develop phylogenetic maximum-likelihood methods that accommodate nucleotide frequencies differing between species through nonstationary evolution.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 2.1.4 (Discussion), p. 15"
+   "state": "solved",
+   "at": "Section 2.1.4 (Discussion), p. 15",
+   "answer": "Yang and Roberts had already reported rooted HKY likelihood models with lineage-specific equilibrium frequencies in 1995. Galtier and Gouy implemented a model with lineage-specific equilibrium G+C content and rooted tree search in 1998.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Addresses the method requested in MOLPHY §2.1.4 by fitting the joint likelihood of aligned sites on a rooted tree. A nucleotide distribution inherited from a parent is propagated by the transition matrix on its branch, and can differ from that branch's equilibrium vector. Different terminal branches can therefore give different expected composition at the tips. The 1995 model permits distinct four-base vectors, while the 1998 implementation restricts the differences to G+C content and uses numerical fitting and heuristic topology search.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "On the Use of Nucleic Acid Sequences to Infer Early Branchings in the Tree of Life",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a040220",
+       "authors": "Ziheng Yang and David Roberts",
+       "year": "1995",
+       "shows": "Uses HKY transitions with branch-specific equilibrium frequency vectors and an independently fitted root vector, with constant rates or discrete-gamma rate variation across sites. On four taxa with differing compositions, it fits the star and all 15 rooted binary topologies."
+      },
+      {
+       "title": "Inferring Pattern and Process: Maximum-Likelihood Implementation of a Nonhomogeneous Model of DNA Sequence Evolution for Phylogenetic Analysis",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a025991",
+       "authors": "Nicolas Galtier and Manolo Gouy",
+       "year": "1998",
+       "shows": "Extends the 1995 pairwise analysis to likelihood on rooted trees under Tamura rates. The model fits one shared transition/transversion parameter, branch-specific equilibrium G+C, and separate root G+C at equal rates across sites. The implementation uses pruning to evaluate likelihood and supplies rooted star-decomposition and pruning–regrafting search."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked Yang and Roberts’ N1 and N2 branch parameterizations and independently fitted root distribution against equation (1), Table 3 and Figure 1. Galtier and Gouy fit the branch-specific Tamura equilibrium G+C parameters and independent root G+C by pruning and describe both rooted star-decomposition and pruning–regrafting search.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a040220", "https://doi.org/10.1093/oxfordjournals.molbev.a025991"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Addresses the method requested in MOLPHY §2.1.4 by fitting the joint likelihood of aligned sites on a rooted tree. A nucleotide distribution inherited from a parent is propagated by the transition matrix on its branch, and can differ from that branch's equilibrium vector. Different terminal branches can therefore give different expected composition at the tips. The 1995 model permits distinct four-base vectors, while the 1998 implementation restricts the differences to G+C content and uses numerical fitting and heuristic topology search.",
+        "evidence": ["https://doi.org/10.1093/oxfordjournals.molbev.a040220", "https://doi.org/10.1093/oxfordjournals.molbev.a025991"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "molphy.2",
@@ -13596,7 +13648,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Section V (Estimating divergence time from a calibrated tree), p. 82",
-   "answer": "Published global and local clock likelihoods date multiple nodes on a known tree with calibrations. A separate draft gives a pair-distance estimator with joint covariance on a known topology for any number of species under a common stationary substitution process.",
+   "answer": "Yang and Yoder give calibrated clock-likelihood estimates of divergence times on a specified tree. Their application to 35 mammals includes multiple calibrations and global-clock estimates in Table 4, providing the extension beyond the original three species. A separate draft gives a pair-distance estimator with joint covariance under a common stationary substitution process.",
    "by": [
     {
      "relation": "resolution",
@@ -13609,11 +13661,33 @@
        "url": "https://doi.org/10.1080/10635150390235557",
        "authors": "Ziheng Yang, Anne D. Yoder",
        "year": "2003",
-       "shows": "Yang and Yoder fit global-clock and local-clock divergence models to a specified tree with 35 mammals using multiple genes and fossil calibrations. Their likelihood results include global-clock dates under Jukes–Cantor and F84 with among-site rate variation."
+       "shows": "Fits divergence dates and rates to a fixed tree containing 35 ingroup mammals, sharing divergence times across partitions. Table 4 gives global-clock estimates and Table 5 gives local-clock estimates using multiple calibrations."
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Figure 1 supplies the fixed ingroup tree and calibration points. Table 4 gives maximum-likelihood dates under a global clock on 35 ingroup taxa, with Jukes–Cantor and F84 with rate variation. Table 5 gives the local-clock counterpart. The shared dates across partitions are fitted to that tree.",
+        "evidence": ["https://doi.org/10.1080/10635150390235557"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "The clock likelihood implements the proposed dating extension on a specified tree with more than four species. The side-by-side dating models also quantify sensitivity to the locus and clock assumptions.",
+        "evidence": ["https://doi.org/10.1080/10635150390235557"],
+        "independent": true,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -13622,7 +13696,7 @@
         "note": "Compared the cited result with the source question. The clock likelihood implements the proposed dating extension on a specified tree with more than four species. The side-by-side dating models also quantify sensitivity to the locus and clock assumptions.",
         "evidence": ["https://openlibrary.org/books/OL2285184M", "https://doi.org/10.1080/10635150390235557", "https://yoderlab.org/cms/wp-content/uploads/2014/05/2003YangYoderSystBiolv52p70.pdf"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
@@ -25277,7 +25351,66 @@
    "text": "A jackknife that drops half the characters at random, rather than one at a time, might be made to vary as much as the bootstrap; this possibility is worth exploring, though its advantage over the bootstrap is unclear.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Confidence Limits on Phylogenies, p. 787"
+   "state": "solved",
+   "at": "Confidence Limits on Phylogenies, p. 787",
+   "answer": "Penny and Hendy tested random half samples alongside a full bootstrap and reported similar variability on their mammal dataset. Felsenstein's follow-up explains the absence of an extrapolation factor in the scalar comparison. Published examples show that half-sample clade frequencies can conflate one uncontradicted character with no net parsimony support.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Implements and investigates the exact random-half proposal in the 1985 paper, with all taxa held fixed and original character indices sampled without replacement. The comparison of partition distances on one dataset supports similar variability in that study. It leaves universal equality of resampling distributions and preference between schemes unspecified. The published character-support example shows why matching variability does not imply interchangeable clade-support numbers.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Estimating the Reliability of Evolutionary Trees",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a040407",
+       "authors": "David Penny and Michael Hendy",
+       "year": "1986",
+       "shows": "Fits all minimal trees separately to random disjoint half samples, other samples without replacement including half-size samples, and full-size samples with replacement, retaining the same 11 taxa. The authors report similar variability for the bootstrap and disjoint halves on these data."
+      },
+      {
+       "title": "Phylogenies from Molecular Sequences: Inference and Reliability",
+       "url": "https://doi.org/10.1146/annurev.ge.22.120188.002513",
+       "authors": "Joseph Felsenstein",
+       "year": "1988",
+       "shows": "Connects the original proposal to the published experiment, explains why a random half can be used without an extrapolation factor in the scalar comparison, and distinguishes this argument from a general result for estimated trees."
+      },
+      {
+       "title": "PARSIMONY JACKKNIFING OUTPERFORMS NEIGHBOR‐JOINING",
+       "url": "https://doi.org/10.1111/j.1096-0031.1996.tb00196.x",
+       "authors": "Farris et al.",
+       "year": "1996",
+       "shows": "A unique uncontradicted supporting character has inclusion probability one half, while a clade with no net parsimony support can also have a frequency near one half. The authors use a deletion probability $1/e$ in their own procedure."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the 83-character disjoint subsets in Table 4 and the full-size resamples with replacement in Table 5. The comparison is of partition distances between fitted trees for that 166-character dataset. Felsenstein’s equal-variance comparison is for scalar estimators such as a mean. Farris et al. give the separate single-supporting-character limitation for clade frequencies.",
+        "evidence": ["https://doi.org/10.1111/j.1558-5646.1985.tb00420.x", "https://doi.org/10.1093/oxfordjournals.molbev.a040407", "https://doi.org/10.1146/annurev.ge.22.120188.002513"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Implements and investigates the exact random-half proposal in the 1985 paper, with all taxa held fixed and original character indices sampled without replacement. The comparison of partition distances on one dataset supports similar variability in that study. It leaves universal equality of resampling distributions and preference between schemes unspecified. The published character-support example shows why matching variability does not imply interchangeable clade-support numbers.",
+        "evidence": ["https://doi.org/10.1111/j.1558-5646.1985.tb00420.x", "https://doi.org/10.1093/oxfordjournals.molbev.a040407", "https://doi.org/10.1146/annurev.ge.22.120188.002513"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/kishino1989": [
