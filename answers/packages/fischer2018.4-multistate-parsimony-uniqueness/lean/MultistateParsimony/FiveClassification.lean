@@ -1,6 +1,8 @@
 import MultistateParsimony.MulticutRecovery
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
 
 /- These finite checks range over 32 sides, 100 pairs of two-element sides,
@@ -18,13 +20,64 @@ set_option maxHeartbeats 0 in
 theorem five_compatible_twos_disjoint :
     ∀ A ∈ (univ : Finset (Fin 5)).powersetCard 2,
       ∀ B ∈ (univ : Finset (Fin 5)).powersetCard 2,
-        A ≠ B → Compatible A B → Disjoint A B := by decide
+        A ≠ B → Compatible A B → Disjoint A B := by
+  intro A hA B hB hne hcomp
+  have ha := (mem_powersetCard.mp hA).2
+  have hb := (mem_powersetCard.mp hB).2
+  rcases hcomp with h | h | h | h
+  · exact (hne (eq_of_subset_of_card_le h (by omega))).elim
+  · exact (hne (eq_of_subset_of_card_le h (by omega)).symm).elim
+  · exact h
+  · have hh := card_union_le A B
+    rw [h, card_univ, Fintype.card_fin, ha, hb] at hh
+    omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem five_system_rank_from_twos :
     ∀ P ∈ ((univ : Finset (Fin 5)).powersetCard 2).powerset,
-      (fiveSystem P).card = 10 + 2 * P.card := by decide
+      (fiveSystem P).card = 10 + 2 * P.card := by
+  intro P hP
+  let T := (univ : Finset (Fin 5)).image (fun x => ({x} : Finset (Fin 5)))
+  let U := T.image complement
+  let Q := P.image complement
+  have comp_size (A : Finset (Fin 5)) : (complement A).card = 5 - A.card := by
+    simp [complement, card_sdiff]
+  have tSize : ∀ A ∈ T, A.card = 1 := by
+    intro A hA
+    obtain ⟨a, _, rfl⟩ := mem_image.mp hA
+    exact card_singleton a
+  have uSize : ∀ A ∈ U, A.card = 4 := by
+    intro A hA
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hA
+    rw [comp_size, tSize a ha]
+  have pSize : ∀ A ∈ P, A.card = 2 := by
+    intro A hA
+    exact (mem_powersetCard.mp (mem_powerset.mp hP hA)).2
+  have qSize : ∀ A ∈ Q, A.card = 3 := by
+    intro A hA
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hA
+    rw [comp_size, pSize a ha]
+  have disjoint_of_sizes {S R : SplitSystem (Fin 5)} {i j : ℕ} (hij : i ≠ j)
+      (hS : ∀ A ∈ S, A.card = i) (hR : ∀ A ∈ R, A.card = j) : Disjoint S R :=
+    disjoint_left.mpr fun _ h₁ h₂ => hij ((hS _ h₁).symm.trans (hR _ h₂))
+  have hTU := disjoint_of_sizes (by decide : 1 ≠ 4) tSize uSize
+  have hP' : Disjoint (T ∪ U) P := disjoint_union_left.mpr
+    ⟨disjoint_of_sizes (by decide : 1 ≠ 2) tSize pSize,
+     disjoint_of_sizes (by decide : 4 ≠ 2) uSize pSize⟩
+  have hQ' : Disjoint (T ∪ U ∪ P) Q := disjoint_union_left.mpr
+    ⟨disjoint_union_left.mpr
+      ⟨disjoint_of_sizes (by decide : 1 ≠ 3) tSize qSize,
+       disjoint_of_sizes (by decide : 4 ≠ 3) uSize qSize⟩,
+     disjoint_of_sizes (by decide : 2 ≠ 3) pSize qSize⟩
+  have hT : T.card = 5 := by
+    dsimp [T]
+    rw [card_image_of_injective _ singleton_injective, card_univ, Fintype.card_fin]
+  have comp_inj : Function.Injective (@complement (Fin 5) _ _) :=
+    Function.Involutive.injective (fun A => complement_involutive A)
+  have hU : U.card = 5 := (card_image_of_injective T comp_inj).trans hT
+  have hQ : Q.card = P.card := card_image_of_injective P comp_inj
+  change (T ∪ U ∪ P ∪ Q).card = _
+  rw [card_union_of_disjoint hQ', card_union_of_disjoint hP', card_union_of_disjoint hTU, hT, hU, hQ]
+  omega
 
 /-- Every full, complement-closed proper compatible system of binary rank
 on five taxa is one of the fifteen literal two-cherry systems. -/
@@ -72,7 +125,7 @@ theorem five_system_classification (S : SplitSystem (Fin 5))
   exact five_compatible_twos_disjoint A (hP hA) B (hP hB) hAB
     (hcompat A (mem_filter.mp hA).1 B (mem_filter.mp hB).1)
 
-variable {α β : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} {β : Type v} [Fintype α] [DecidableEq α]
   [Fintype β] [DecidableEq β]
 
 theorem relabel_complement (e : α ≃ β) (A : Finset α) :
@@ -95,10 +148,10 @@ theorem relabel_structural (e : α ≃ β) (S : SplitSystem α)
   · intro y
     obtain ⟨x,rfl⟩ := e.surjective y
     constructor
-    · simpa only [Equiv.finsetCongr_apply,Finset.map_singleton] using (hm {x}).mpr (ht x).1
+    · simpa only [Equiv.finsetCongr_apply, Finset.map_singleton, Equiv.toEmbedding_apply] using (hm {x}).mpr (ht x).1
     · have hx := (hm (complement {x})).mpr (ht x).2
       rw [relabel_complement] at hx
-      simpa only [Equiv.finsetCongr_apply,Finset.map_singleton] using hx
+      simpa only [Equiv.finsetCongr_apply, Finset.map_singleton, Equiv.toEmbedding_apply] using hx
   · intro B hB
     obtain ⟨A,rfl⟩ := (Equiv.finsetCongr e).surjective B
     rw [← relabel_complement]

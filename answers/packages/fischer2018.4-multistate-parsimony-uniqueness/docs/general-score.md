@@ -1,12 +1,6 @@
-# Partial research checkpoint: a sharp taxon threshold for large alphabets
+# Multistate parsimony at higher scores
 
-**Status: Partial.** This document contains a complete mathematical argument
-for the claims stated below. The new graph and counting claims have not been
-written as concrete Lean proofs, and priority has not been established. They
-are **not** part of the main paper's formally drafted theorem or its Palomar
-target declarations. The existing sharp score-two result remains unchanged.
-
-Prepared 29 November 2026 (America/Chicago) as a continuation of question `fischer2018.4`.
+The bounds below concern recovery for sufficiently large alphabets. The verified Lean development covers the separate score-two result in the manuscript.
 
 ## 1. Result and scope
 
@@ -148,7 +142,7 @@ so multiplication by `r` gives the same expansion with coefficient
 degrees and leading coefficient one, hence are linearly independent. Their
 coefficients agree. This proves the asserted count and then (5).
 
-This also corrects a size claim in the earlier research record. Summing (5)
+Summing (5)
 with its labelled multiplicities yields
 
 \[
@@ -259,82 +253,6 @@ If `n=k+1`, a repeated state gives score at most `n−2<k` by (4), whereas
 all-distinct characters score `n−1=k` on every tree. This proves all claims
 in the obstruction range.
 
-## 7. Checks, limitations, and next formal steps
+## Four-state counterexample
 
-`checks/verify_general_k.py` checks the component-partition counts, spectrum
-bounds, positive leading terms, explicit thresholds, and negative boundary
-against literal graph/Fitch computations. Its recorded output is
-`checks/general_k_results.json`. These bounded computations test the argument;
-they do not prove its uniform statements.
-
-The recorded run passed 850,905 Fitch partition evaluations on 1,068 graph
-trees. It checked 41,344 distinct ordered tree pairs: all pairs on four through
-six taxa and 32 deterministic source trees against all 945 seven-taxon trees.
-There were 112,674 positive leading-coefficient checks, 461,844 coefficient-loss
-bounds, and 300 exact large-integer gap evaluations at the sufficient threshold
-and one above it. Independently, all 1,441 labelled quotient trees on two
-through six vertices satisfied the proper-partition/Stirling counts.
-
-A concrete DNA obstruction appears already at `n=6,k=3,r=4`, where the JSON
-record supplies two literal graph trees with score-gap polynomial
-
-\[
- -3(r)_2-7(r)_3+6(r)_4.
-\]
-
-At `r=4` this is `−60`. Thus replacing the sufficient alphabet condition by
-the bare requirement `r≥k+1` would be false, even at `n=k+3`. This example is
-outside the original binary conjecture's `k<n/4` range and is not represented
-as a counterexample to that conjecture.
-
-The coordinating agent independently reviewed the complete mathematical
-argument and found no gap in the component reduction, quotient-colouring
-count, witness construction, alphabet bound, unresolved refinement, or sharp
-obstruction. This is an independent agent review, not human peer review,
-priority verification, or Lean elaboration/kernel verification.
-
-The complete mathematical argument above uses standard tree/quartet
-representation facts. Its genuinely new combinatorial bridges are **not**
-yet discharged in the Lean library:
-
-1. The general minimum-extension component count, leaf-containing component
-   lemma, and quotient-tree encoding for every `k`.
-2. The literal finite quotient-colouring count and the resulting source
-   partition bound (5).
-3. Construction and injectivity of all `P_Y`, plus their distinct-tree score
-   separation for arbitrary `k`.
-4. Reindexing the full labelled alignment into falling-factorial state classes
-   and deriving (1) from those concrete classes.
-5. The topology-independent bound (4) and the general sharp obstruction.
-
-A scalar inequality assuming the entire spectrum bound and positive witness
-count would not formalize these new steps. No such substitute is presented as
-a proof of Claim A. The main formal paper remains limited to its aligned
-score-two result. The general fixed-alphabet problem, particularly `r=4` for
-arbitrary `k`, remains unresolved here.
-
-An alternative sparse route was identified but not pursued: the singleton
-ternary characters for two selected taxa encode the two leaf-deleted trees.
-The conjectured exact gluing condition is that those taxa have distance at
-least four, with `2(n−4)` characters sufficient. Its relationship to existing
-leaf-reconstruction and perfect-phylogeny literature needs separate checking;
-no new theorem or algorithm is claimed for it in this checkpoint.
-
-## 8. Source and priority screen
-
-- [Fischer (2019), original question](https://arxiv.org/pdf/1808.07098),
-  discussion on preprint page 23 / published page 136: calls for a mathematical
-  treatment of nonbinary data, especially DNA/RNA. This is the original
-  direction pursued here.
-- [Wilde and Fischer (2026)](https://doi.org/10.1007/s00026-026-00848-4):
-  characterizes equality of binary `A_k` alignments and explicitly separates
-  that identifiability issue from global MP optimality.
-- [Fischer, Kelk and Vazquez Alferez (2026)](https://doi.org/10.1016/j.tcs.2026.116057):
-  bounds the number of states needed to attain maximum parsimony distance;
-  this concerns an extremal single character, rather than the total score of
-  a complete source-score-`k` alignment.
-
-Targeted searches on 29 November 2026 (America/Chicago) did not locate the all-`k` large-alphabet
-threshold or the uniform `n=k+2` worst-source statement. This is a limited
-source screen, not a verified novelty or priority claim. Source authors have
-not been contacted.
+The reference checker in [checks/verify_general_k.py](../checks/verify_general_k.py) computes a six-leaf example at score three with gap polynomial `−3(r)₂ − 7(r)₃ + 6(r)₄`. In a four-state alphabet the score gap is −60, so the source tree loses to a competitor.

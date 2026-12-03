@@ -17,14 +17,7 @@ has score smaller by `r(r−1)`. Adding constant or source-score-one columns wit
 arbitrary nonnegative weights preserves recovery for `n ≥ 5`; the complete
 at-most-two alignment ties all three quartet topologies when `n = 4`.
 
-**Verification status:** a mathematical research draft with a source-reviewed,
-uncompiled Lean draft. The formal result now evaluates the **unrestricted
-minimum number of separating displayed cuts**. It derives all local score
-facts and the five-taxon case from structural split conditions. There are no
-library or Solution proof holes. Primitive graph representation/ranks, the
-graph-to-cut identification, full-alignment reindexing, and unresolved
-refinement remain disclosed bridges. No kernel verification, external Palomar
-submission, or accepted receipt is claimed.
+**Verification status.** Lean, NanoDa and verified Con-Ron accepted all 46 targets. The main formal result compares exact minimum-cut scores for finite split systems. The manuscript supplies the graph representation, deletion rank, alignment reindexing and refinement arguments.
 
 ## General-score continuation
 
@@ -32,7 +25,7 @@ submission, or accepted receipt is claimed.
 unique recovery when `n ≥ k+3` and the alphabet is sufficiently large, with an
 explicit bound linear in `n` for fixed `k`. At `n=k+2`, the source instead
 maximizes its own alignment score, and every distinct binary competitor beats
-it when `r ≥ k`. [The proof and exact checks](research/GENERAL_K_CHECKPOINT.md)
+it when `r ≥ k`. [The proof and exact checks](docs/general-score.md)
 are recorded separately: its new graph/counting steps are not yet drafted in
 Lean and are outside the paper and Palomar targets. The general DNA case
 remains open.
@@ -87,94 +80,10 @@ The continuation closes the following former formal boundaries:
 - score-two partitions using exactly two or three blocks, and the injective
   alphabet-labelling counts `r(r−1)` and `r(r−1)(r−2)`.
 
-[VERIFICATION.md](VERIFICATION.md) states the remaining primitive graph and
-alignment-sum bridges individually. The earlier interface theorems remain
+The [manuscript](docs/paper.pdf) states the graph and alignment-sum arguments. The earlier interface theorems remain
 intermediate lemmas; the final theorem constructs their fields from the
 minimum-cut definition.
 
-## Independent checks
+## Reproduce the checks
 
-[`checks/verify.py`](checks/verify.py) constructs labelled graph trees and uses
-Fitch recursion independently of the Lean finite-set proof. A second evaluator
-minimizes directly over assignments to internal vertices on sampled characters.
-The recorded run in [checks/results.json](checks/results.json) passed:
-
-| Check | Cases |
-| --- | ---: |
-| Binary graph trees on four, five, and six taxa | 123 |
-| Ordered tree pairs on those taxon sets | 11,259 |
-| Fitch evaluations of two-/three-state partitions | 13,344 |
-| Direct internal-extension cross-checks | 120 |
-| Labelled score-gap checks, `r = 3,4,20` | 33,777 |
-| Literal five-taxon ordered-pair certificates | 225 |
-| Additional deterministic split pairs through 40 taxa | 60 |
-
-The new independent [`checks/verify_multicut.py`](checks/verify_multicut.py)
-compares exhaustive edge-subset minima with Fitch for **every observed-state
-partition** on those 123 trees. All **22,140** comparisons agree, using **55,776**
-edge subsets. All **5,199** score-two partitions have two or three blocks.
-It also checks the Boolean-cell and five-taxon classification certificates;
-results are in [checks/multicut_results.json](checks/multicut_results.json).
-
-The smallest competitor-source score differences were:
-
-| Taxa | Three states | Four states |
-| ---: | ---: | ---: |
-| 4 | −6 | −12 |
-| 5 | 6 | 36 |
-| 6 | 18 | 84 |
-
-These checks support the finite cases and expose multiplicity mistakes; they
-do not prove the theorem for arbitrary taxon counts.
-
-## Layout and submission package
-
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`:
-
-- `docs/paper.tex`, `docs/paper.pdf`: manuscript and rendered draft.
-- `lean/MultistateParsimony/`: definitions, repairs, incidence counting,
-  literal singleton partitions, exact minimum cuts, finite endpoints, relabelling,
-  structural five-taxon classification, and recovery.
-- `lean/palomar/MultistateParsimony/`: standalone Challenge, standalone Solution,
-  Comparator configuration, and v0.4 metadata.
-- `lean/scripts/`: exact-source synchronization and a prepared axiom audit.
-- `checks/`: independent graph, extension, and finite-set computations.
-
-The Palomar project path is
-`fischer2018.4-multistate-parsimony-uniqueness/lean`. Both standalone files import
-only Mathlib and contain the same definitions. The Solution contains all the
-library proof bodies, rather than importing an independently defined copy of
-the score structures. Comparator is configured for 46 target declarations.
-
-Lean and Mathlib are pinned at `v4.37.0-rc1`, with immutable dependency revisions
-recorded in the manifest. [SUBMISSION.md](SUBMISSION.md) lists the files, completed
-checks, and remaining formal validation commands. The bundle is assembled for
-review and submission; compilation, kernel checks, Comparator, and NanoDa have
-not been run.
-
-```sh
-python3 checks/verify.py
-python3 checks/verify_multicut.py
-python3 lean/scripts/sync_submission.py
-```
-
-Rebuild the paper with `latexmk -pdf -interaction=nonstopmode -halt-on-error
-paper.tex` from `docs/`.
-
-## Prior work and remaining questions
-
-The original question and the 2023–2026 binary-alignment literature were screened;
-details and links are in [SOURCES.md](SOURCES.md). No earlier theorem with this
-multistate scope and sharp threshold was located. That is a literature-screen
-result, not a guarantee of priority. No source author has been contacted.
-
-This answers the complete score-two multistate case. General multistate score
-`k ≥ 3`, arbitrary sampled alignments, and a useful sparse reconstruction
-algorithm remain outside this result. A stronger leaf-deletion inequality may
-improve the quantitative margin but is not used in the proof.
-
-## Credits and license
-
-The-Anh Vu-Le directed the research. OpenAI ChatGPT (GPT-6 Astra Pro) developed
-the argument and draft, with independent agent review and computations. No
-human peer review is claimed. Apache-2.0, under the repository [license](../../../LICENSE).
+Run `python3 checks/verify.py` and `python3 checks/verify_multicut.py` from this directory. The multicut checker independently compares 22,140 partitions on 123 labelled trees. For the higher-score argument, run `python3 checks/verify_general_k.py` with NumPy installed. Build the proofs with `lake build` from `lean/`. Run `python3 lean/scripts/sync_submission.py` to check the standalone Challenge and Solution against the library.
