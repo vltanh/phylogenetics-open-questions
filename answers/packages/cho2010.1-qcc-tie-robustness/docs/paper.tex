@@ -1,0 +1,114 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Ties and sparse errors in quartet consistency counting}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a tie-sensitive recovery theorem for quartet consistency counting. Weak quartet consistency alone does not ensure recovery, even with the published neighbor-joining tie break. A local strict-witness condition permits ties and is preserved by reduction. On a size-growing family, a perturbation gives strict quartet consistency for which counting succeeds and neighbor-joining fails. The opposite perturbation makes counting fail while only a vanishing fraction of quartet calls change. Exact incremental quartet counts also give an $O(n^4)$ implementation of the published algorithm.
+\end{abstract}
+
+\section{Source and algorithms}
+
+Cho, Joe and Kim~\cite[Introduction and Section 3]{cho} ask why neighbor-joining and their quartet consistency count (QCC) algorithm often succeed, and how the frequency of consistent quartets bears on success. Their equation (2) uses weak inequalities. Their Theorem 6 states a recovery guarantee for this definition. Section 3 prescribes the neighbor-joining $Q$ rule to resolve ties in the count. Mihaescu, Levy and Pachter~\cite[Definition 8, Example 11, and Theorems 7 and 17]{mlp} use strict quartet consistency, express neighbor-joining as a sum of quartet weights, and give an eight-leaf failure of neighbor-joining with strict consistency. Their positive result adds quartet additivity. We keep the distinction between strict and weak inequalities and apply the actual tie break in the weak case.
+
+For a dissimilarity $d$ on leaves and a quartet split $ab\mid cd$, its score is $d_{ab}+d_{cd}$. A cheapest split may tie. The QCC score of a pair $a,b$ is the number of unordered pairs $c,d$ from the remaining leaves with $ab\mid cd$ cheapest. Among the count maximizers QCC minimizes
+\[
+ Q_d(a,b)=(m-2)d_{ab}-\sum_z d_{az}-\sum_z d_{bz},
+\]
+where $m$ is the current number of leaves. Neighbor-joining minimizes this expression over all pairs. After selecting $a,b$, both methods replace them by $u$ with
+$d_{uz}=(d_{az}+d_{bz}-d_{ab})/2$, stopping at three leaves.
+For a reference binary tree $T$, call $d$ weakly consistent if each split displayed by $T$ is cheapest on its four labels. It is strictly consistent if each is uniquely cheapest.
+
+\section{Local inequalities and strict witnesses}
+
+An internal edge $e$ of $T$ has two incident branches on each side, with leaf sets $A,B$ on one side and $C,D$ on the other. Call a quartet at $e$ local when it selects one leaf from each of these four sets. Then the internal path of the restricted quartet is the single edge $e$. These are different from all quartets whose internal path merely contains $e$.
+
+\begin{lemma}[Localization]\label{lem:local}
+Weak consistency is equivalent to weak consistency on all local quartets. The same equivalence holds for strict consistency.
+\end{lemma}
+\begin{proof}
+Consider a displayed $ab\mid cd$ whose internal path has vertices $v_0,\ldots,v_r$, with $a,b$ branching at $v_0$ and $c,d$ branching at $v_r$. Put $z_0=b,z_r=d$, and choose $z_i$ from the side branch not on the path at each intermediate $v_i$. At every path edge the quartet $az_i\mid cz_{i+1}$ is local. Subtracting its displayed total from the competing $az_{i+1}\mid cz_i$ total gives
+\[
+ d_{a z_{i+1}}+d_{c z_i}-d_{a z_i}-d_{c z_{i+1}}.
+\]
+The sum over $i$ telescopes to the gap of $ad\mid cb$ against $ab\mid cd$. Interchanging $c,d$ in the same construction gives the other gap. Nonnegativity or strict positivity transfers from the summands. The reverse implication holds because each local quartet is displayed.
+\end{proof}
+
+For each internal edge require the following strict witness condition. For every pair $a,c$ from incident leaf sets on opposite sides of that edge, there exist $b,d$ from the other incident leaf set on their respective sides such that
+\[
+             d_{ac}+d_{bd} > d_{ab}+d_{cd}.
+\tag{W}\label{eq:witness}
+\]
+This condition requires one strict competitor for the proposed pair $a,c$. It does not require every local quartet to resolve strictly.
+
+\begin{theorem}[Recovery with weak quartets]\label{thm:witness}
+If $d$ is weakly consistent on the local quartets of a binary tree $T$ and satisfies \eqref{eq:witness} at each internal edge, every QCC run recovers $T$. This holds for any count tie break. The sufficient conditions are preserved after every contraction of a true cherry.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:local}, every true cherry has maximal possible count $\binom{m-2}2$. For every noncherry pair $a,c$, the path between their two parent vertices contains an internal edge. At that edge their leaf sets are on opposite sides. A witness $b,d$ in \eqref{eq:witness} makes $ac\mid bd$ cost strictly more than the displayed split. Thus the noncherry count is smaller by at least one.
+
+After contracting a true cherry, every remaining local quartet and every witness test can be analyzed on the clusters representing the current leaves. For distinct clusters $U,V$ the reduced distance has the form
+\[
+ \bar d(U,V)+c_U+c_V,\qquad
+ \bar d(U,V)=\sum_{a\in U,\,b\in V}\alpha_U(a)\alpha_V(b)d_{ab},
+\]
+with positive weights of total one on each cluster. This is true initially with singleton clusters and zero shifts. At a join, the new weights are half those of each of the two child clusters. The join formula yields the asserted form with a new shift $-\bar d(U,V)/2$ for the merged cluster, preserving the shifts of the other clusters. Shifts cancel in quartet comparisons.
+
+For any remaining internal edge, each extant cluster lies within one of its original four incident leaf sets. A gap on its four selected clusters is a weighted average of old local gaps with one representative from each cluster, so it is nonnegative. For a proposed crossing pair of clusters choose any representative of each. Obtain $b,d$ in the two remaining incident leaf sets by the old witness condition and take the extant clusters containing them. The corresponding average has this positive term with positive weight, and every other term is nonnegative. Thus there is a strict witness for the reduced pair. Induction proves the guarantee.
+\end{proof}
+
+The hypothesis can hold with a tied quartet. Take a binary reference tree with an internal edge $e$ having at least two leaves in each incident set. Start with internal lengths at least one and pendant lengths at least ten, with $e$ of length one. Pick a local quartet $ab\mid cd$ at $e$ and decrease $d_{ac}$ and $d_{bd}$ by one each. The competing $ac\mid bd$ becomes tied with the displayed split, and every other gap remains positive. Indeed other quartet sets can use at most one edited pair and every original gap was at least two. The two edits preserve the metric by the pendant-length slack of every triangle. All crossing pairs at $e$ retain a strict witness because each opposite incident branch offers another leaf, and all other internal edges have strictly resolved local quartets.
+
+\section{A family with almost all quartet calls correct}
+
+\begin{theorem}[Weak consistency fails under the published tie break]\label{thm:family}
+For every $r\ge3$ there is a positive metric on $n=2r+2$ leaves weakly consistent with a binary tree $T_r$ for which every QCC run using the published tie break selects a false first cherry. There is also an open set of strictly consistent metrics on which QCC reconstructs $T_r$ and neighbor-joining fails. In another open set, only $r^2$ of the $\binom{2r+2}{4}$ quartet calls disagree with $T_r$, and every QCC run using the published tie break fails.
+\end{theorem}
+\begin{proof}
+Use two rooted binary ultrametric cohorts $L,R$ of size $r$ with within-cohort distances at most one and positive internal edges. On a connecting edge put leaves $x$ near $L$ and $y$ near $R$ at distinct attachment vertices, each of degree three. This defines the target topology $T_r$. The dissimilarity has the given ultrametric within cohorts, distance eight between cohorts, and
+\[
+ d(x,L)=d(y,R)=8,\quad d(x,R)=d(y,L)=14,\qquad d_{xy}=8+\eta,
+ \quad |\eta|\le 1/2.
+\]
+These specifications give a metric. Intra-cohort distances obey the triangle inequality, and points in the same cohort have identical distances to any outside point. The triples using three distinct groups have distance triples $(8,8,14)$ or $(8+\eta,8,14)$.
+
+For four leaves all in one cohort, or three in one cohort and one outside, the displayed split is the unique cheapest one, by the strict rooted hierarchy. With two leaves in each cohort the cheapest pairing stays within both, since the two within-cohort distances sum to at most two. With two in one cohort and a third from another group and a fourth from a fourth group, the within-cohort pair is displayed and uniquely cheapest. To see this, for two in $L$ and the other two in $R,\{x\}$, its total is at most $1+14$ and the alternatives cost $8+8$. For the other choices $R,\{y\}$ and $\{x\},\{y\}$ its total is at most $1+8$ and $1+8+\eta$, respectively, and the alternatives cost $8+14$. The $R$ cases are symmetric. The remaining quartet sets contain $x,y$ and one leaf from each cohort. Their displayed split pairs $x$ with $L$ and $y$ with $R$ and has total sixteen. The competing $xy\mid LR$ split has total $16+\eta$, and the other total is twenty-eight. There are exactly $r^2$ such quartet sets.
+
+The only true cherries lie in the two cohorts. Their count is full for all three signs of $\eta$ since they occur in none of the affected quartets. The false pair $x,y$ has full count at $\eta\le0$. Its neighbor-joining score at all the stated values of $\eta$ is
+\[
+ Q(x,y)=-28r-16+(2r-2)\eta\ \le -27r-17.
+\]
+A true cherry has each row sum at most $22+8r+(r-1)$ and a positive within-cohort distance, so its score is at least $-18r-42$. For $r\ge3$ the false-pair score is strictly better. Thus QCC cannot choose a true cherry at $\eta=0$ or at $\eta<0$. At $\eta>0$ everything is strictly quartet consistent, so QCC recovers the tree by Theorem~\ref{thm:witness}. Neighbor-joining still prefers a false pair to every true cherry. The strict minimizing quartet gaps and the strict comparison of $Q(x,y)$ to every true cherry persist in an open neighborhood for either nonzero choice of $\eta$. These neighborhoods can be chosen to retain the triangle inequalities, since the metrics displayed have strict triangle inequalities on distinct leaves.
+\end{proof}
+
+At $\eta<0$ the consistency rate is $1-r^2/\binom{2r+2}{4}=1-O(n^{-2})$. At $\eta=0$ the weak consistency rate is one. The pattern and the effect of ties therefore matter even when the fraction of discrepant quartets is small. The eight-leaf strict separation in~\cite{mlp} motivated this family.
+
+\section{Incremental quartet counting}
+
+\begin{theorem}[Exact incremental implementation]\label{thm:runtime}
+With a fixed convention for any remaining score ties, QCC can be implemented exactly in $O(n^4)$ arithmetic operations and $O(n^2)$ space. Its pair choices agree with directly recomputing all counts.
+\end{theorem}
+\begin{proof}
+For each current set of four labels, compute its three scores and add one to each pair of every cheapest split. Initialize the pair counts by this scan. At a contraction, first subtract the contributions to surviving pairs from four-sets containing at least one of the two deleted labels. Enumerate those containing the first label, then those containing the second but not the first. Delete the two old rows and columns. Compute the distances to the new label and add the votes of all four-sets containing that label. Every four-set contained in the surviving old labels has exactly the same three scores and contributions. Thus the invariant holds after the update. Every step at size $m$ uses $O(m^3)$ arithmetic operations for old and new four-sets. Recomputing the row sums for the secondary $Q$ rule costs $O(m^2)$. The initial cost plus the sum over contractions is $O(n^4)$. The distance and count tables both take $O(n^2)$ space, and no four-set scores need be stored.
+\end{proof}
+
+The guarantees here concern deterministic distance maps. Explaining the average empirical agreement of the two methods under the source's simulated sequence model remains a separate statistical problem.
+
+\begin{thebibliography}{9}
+\bibitem{cho}
+J.-H. Cho, D. Joe and Y. R. Kim.
+Quartet consistency count method for reconstructing phylogenetic trees.
+\emph{Communications of the Korean Mathematical Society} 25(1), 149--160, 2010.
+\url{https://doi.org/10.4134/CKMS.2010.25.1.149}.
+\bibitem{mlp}
+R. Mihaescu, D. Levy and L. Pachter.
+Why neighbor-joining works.
+\emph{Algorithmica} 54, 1--24, 2009.
+\url{https://arxiv.org/abs/cs/0602041}.
+\end{thebibliography}
+\end{document}
