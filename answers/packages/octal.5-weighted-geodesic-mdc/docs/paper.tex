@@ -1,0 +1,376 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Weighted and deep-coalescence objectives for optimal tree completion}
+\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a binary reference tree and a binary incomplete tree, we
+derive exact formulas for completion under reference split weights,
+total-length normalized branch score, and BHV distance with
+free edge lengths. An RF-optimal topology is also optimal for
+normalized branch score, and the positive optimum lengths have
+a closed form. Free-length BHV completion has an explicit closest
+point in the closure, together with an attainment criterion for
+positive, binary completions. We also solve the minimum
+deep-coalescence completion problem proposed in the WABI version
+of OCTAL. A grafting rule simultaneously minimizes lineage counts
+on all reference branches in $O(n\log n)$ time for fixed rootings.
+\end{abstract}
+
+\section{The completion problems}
+Christensen, Molloy, Vachaspati and Warnow
+\cite[Conclusions, p.~16]{octal} ask about completion under
+weighted Robinson--Foulds (RF), quartet, geodesic and matching
+distances. Their WABI paper \cite[Section~5, p.~27:13]{wabi}
+also asks about minimizing deep coalescence (MDC). All trees
+here are binary and singly labelled, and a completion must
+restrict exactly to the given incomplete topology. For the
+metric questions branch lengths are obtained as part of the
+output. We first give unrooted distance results, then treat the
+directional MDC reconciliation score with a rooted species
+reference and with optional gene rooting.
+
+\section{Reference splits and branch scores}
+Write $T$ for the unrooted reference on $S$ and $t$ for the
+incomplete tree on $R\subseteq S$, with $|R|\ge3$. The trivial
+splits can be included whenever the distances include pendants.
+Write $K$ for the reference splits whose restriction to $R$ is
+empty on one side, trivial, or a split of $t$. The remaining
+reference splits form $F$.
+
+\begin{proposition}\label{prop:retention}
+No completion carries a split of $F$. There exists a binary
+completion carrying every split of $K$. Consequently every
+unweighted RF optimum retains exactly $K$ among the
+reference splits. For any nonnegative weights $w_s$ on
+reference splits, a minimum of
+$\sum_{s\in\Sigma(T)\setminus\Sigma(G)}w_s$ over completions
+$G$ is $\sum_{s\in F}w_s$. The same optima can be used
+when each extra completion split has a fixed common
+nonnegative penalty.
+\end{proposition}
+\begin{proof}
+A split of a completion that restricts to a nontrivial split
+on $R$ also occurs in the induced tree on $R$.
+Contract every split of $F$ in $T$, forming $U$.
+The restriction $U|_R$ is a contraction of $t$, since every
+nontrivial split of $U|_R$ is present in $t$. Suppressing the
+degree-two vertices of the $R$-spanning subtree of $U$
+keeps each of its branching vertices. Refine the incident
+$R$-branches at each such vertex according to its
+refinement in $t$. Any additional components incident to
+that vertex can be attached on edges of the local
+refinement. Resolve every remaining polytomy arbitrarily.
+The resulting binary tree refines $U$ and restricts
+to $t$. This retains $K$.
+Binary trees on the same leaf set have the same number
+of splits, so unweighted RF is twice the number of
+omitted reference splits. The same cardinality equality
+gives one extra completion split for each omission.
+The weight claims now follow from nonnegativity.
+\end{proof}
+
+The ordinary RF optimum and its computation are established
+by OCTAL \cite[Theorem~9]{octal} and Bansal's linear-time
+algorithm \cite[Theorems~1 and 2]{bansal}. The split
+criterion explains which weighted extensions use those same
+optimal topologies. We do not impose a separate split-specific
+price on new completion edges.
+
+Kuhner and Felsenstein \cite[p.~461]{kf}, cited in OCTAL's
+weighted-distance proposal, give the squared length-coordinate
+distance (branch score) and its normalized version. Use $N=2n-3$
+coordinates per binary topology if pendants participate or
+$N=n-3$ if the objective uses internal edges only and $n\ge4$.
+All represented reference lengths $\lambda_s$ are positive,
+and absent splits have length zero. A normalized branch score
+can be minimized on the scale where both trees have common
+total length $L$ (in particular $L=1$).
+
+\begin{theorem}\label{thm:normalized}
+Let $G$ be any binary completion topology. Write
+$J=\Sigma(T)\setminus\Sigma(G)$ for the reference splits
+missing in $G$ and $D=\sum_{s\in J}\lambda_s$.
+Among nonnegative lengths on $G$ summing to $L$,
+the minimum squared branch score is
+\[
+ \sum_{s\in J}\lambda_s^2+\frac{D^2}{N}.
+\]
+It is achieved by giving each split of $G$ its reference
+length (zero if absent from $T$), plus $D/N$.
+The corresponding minimum sum of absolute length-coordinate
+differences is $2D$ and is achieved by the same assignment.
+Thus an RF-optimal topology minimizes both normalized
+length-coordinate distances among binary completions.
+These lengths are strictly positive on that topology.
+\end{theorem}
+\begin{proof}
+Write the length on each split of $G$ as its reference
+baseline plus an increment $u_s$. Because the baselines
+sum to $L-D$, the increments sum to $D$.
+In addition to the fixed squared penalty for $J$,
+the squared distance is $\sum_{s\in\Sigma(G)}u_s^2$.
+Cauchy--Schwarz gives $D^2/N$, achieved by equal
+increments. In the absolute distance the variable
+term is at least $|\sum_su_s|=D$, again attained by
+the equal nonnegative increments. As $J$ contains $F$,
+both formulas attain their overall minima when $J=F$.
+If $D>0$ all lengths are positive. If $D=0$, $J$ is
+empty by positivity of the reference lengths, and
+the binary topologies coincide.
+\end{proof}
+
+With nonempty $F$, the same proof permits a positive
+uniform lower bound $\varepsilon$ on all represented
+completion lengths whenever $\varepsilon\le
+\left(\sum_{F}\lambda_s\right)/N$. In the matching-topology
+case the reference itself works when all its represented
+lengths meet the bound. This statement uses a free
+common length scale, rather than equal path distances
+between the retained taxa and a length-annotated $t$.
+
+\section{Free-length geodesic completion}
+Use BHV tree space \cite{bhv} on the common leaf set $S$
+with coordinates for all internal splits; optional
+pendant coordinates are orthogonal and can be copied
+at their reference lengths. In this section $K$ counts
+only internal splits. A binary completion
+orthant is the usual closed nonnegative orthant for
+a topology that restricts to $t$. The union of these closed
+orthants is the closure of the positive binary completions.
+The point $P$ is obtained from $T$ by setting its split
+coordinates in $F$ to zero, leaving the others unchanged.
+
+\begin{theorem}\label{thm:bhv}
+The unique closest point to $T$ in the closed union
+of completion orthants is $P$, at BHV distance
+\[
+ \left(\sum_{s\in F}\lambda_s^2\right)^{1/2}.
+\]
+This is also the infimum over strictly positive binary
+completions. In the latter space the infimum is attained
+if and only if the reference topology itself completes $t$.
+For any binary completion retaining $K$, giving each of its
+new internal splits length $\varepsilon>0$ and keeping
+the inherited lengths yields a feasible tree within
+$\varepsilon\sqrt{n-3-|K|}$ of that infimum in objective value.
+\end{theorem}
+\begin{proof}
+View each orthant in the common Euclidean ambient
+coordinates indexed by splits. Its piecewise Euclidean
+BHV path length is at least the Euclidean distance between
+its endpoints, by the ordinary triangle inequality.
+Every feasible point has zero coordinates on $F$.
+Its ambient distance to $T$ is therefore at least the norm
+of the reference vector on $F$, and equality forces its
+coordinates off $F$ to agree with $T$. The segment from $T$
+to $P$ lies in the reference orthant and has exactly this
+length. Proposition~\ref{prop:retention} puts $P$ in a
+completion orthant. Giving every extra split in that orthant
+positive length $\varepsilon$ moves along another Euclidean
+segment, whose length is the stated error.
+With positive reference lengths and $F\ne\varnothing$,
+$P$ has fewer than $n-3$ positive internal coordinates.
+If $F$ is empty then the binary $T|_R$ has all its splits
+in $t$, so $T|_R=t$.
+\end{proof}
+
+For branch score without a length normalization, the same
+ambient-coordinate argument gives the same closest point
+and infimum (squared if using the squared score); for the
+unnormalized absolute length difference the infimum is
+$\sum_{s\in F}\lambda_s$. In BHV the statement concerns
+free candidate lengths and an incomplete topology. The
+metric extension space of Valdez-Cabrera and
+Willis~\cite[Definitions~2.4 and 2.8]{extension}
+instead requires all interleaf distances on $R$ to match
+the input weighted tree. Their linear constraints inside
+each orthant can exclude $P$.
+
+\section{Simultaneous minimum deep coalescence}
+Let $S_0$ be a rooted binary species tree on $S$, $g$ a
+rooted binary gene tree on nonempty $R\subseteq S$, and
+$G$ any rooted binary completion on $S$. For a subset $A$
+of the leaves of a rooted gene tree $h$, let
+$c_h(A)$ be the number of its maximal clades contained
+in $A$, including singleton clades. This value is zero
+for $A=\varnothing$. For a reference clade $C$ belonging
+to a nonroot node, the MDC score summand for $G$ is
+$c_G(C)-1$ \cite[valid coalescent histories and extra
+lineages]{yu}. Give each reference branch weight $w_C\ge0$.
+
+\begin{theorem}\label{thm:mdc}
+For every rooted reference clade $C$ and any completion $G$,
+\[
+ c_G(C)\ \ge\ \max\{1,c_g(C\cap R)\}.
+\]
+There is a single completion attaining equality for every
+reference clade, including the root, so the optimal
+weighted score is
+\[
+ \sum_{C\ne S}w_C\bigl(\max\{1,c_g(C\cap R)\}-1\bigr),
+\]
+where the sum ranges over reference clades. The completion
+and score can be computed in $O(n\log n)$ time and space.
+\end{theorem}
+\begin{proof}
+The maximal $G$-clades contained in $C$ partition $C$.
+Their nonempty intersections with $R$ are clades of $g$
+and partition $C\cap R$. Each such clade fits in one
+maximal $g$-clade there, so at least $c_g(C\cap R)$ are
+needed. The nonempty $C$ also requires at least one lineage.
+
+Partition the missing leaves into the maximal reference
+subtrees $M$ whose leaves lie in $S\setminus R$. Each
+has a parent with clade $B$ meeting $R$. Choose any maximal
+clade $A$ of $g$ contained in $B\cap R$, and attach a copy
+of $M$ along the edge immediately above the node for $A$
+(or above the root). Order multiple attachments at the
+same node by $B$ from smallest to largest, starting
+closest to that node. Such $B$ are nested because they
+all contain the nonempty $A$. This adds only missing
+subtrees and leaves $g$ unchanged on restriction.
+
+If $C\cap R=\varnothing$, the clade $C$ lies within
+one copied missing-only subtree and appears in the
+completion. Otherwise consider one maximal $g$-clade
+$D\subseteq C\cap R$. The completed subtree at its
+original node can include attachments only at strict
+descendants of that node. Such an attachment made
+above $A\subsetneq D$ has $B\subseteq C$: indeed $B$
+and $C$ share leaves of $A$ and are nested, and if
+$C\subseteq B$ then $D\subseteq B\cap R$ contradicts
+the maximality of $A$ there. Consequently every
+missing leaf that entered at a strict descendant belongs
+to $C$. On the attachment chain above $D$, the successive
+subtrees whose $B$ is contained in $C$ form an initial
+segment. Include that segment in the completed clade
+built from $D$. We obtain one clade contained in $C$
+for each maximal $D$, and these clades are disjoint.
+
+Every missing leaf of $C$ belongs to a copied component
+$M$ whose parent $B$ lies in $C$: a clade meeting $R$
+that contains a missing leaf of $M$ must contain its
+first ancestor meeting $R$. Its attachment clade
+$A\subseteq B\cap R$ is contained in one maximal $D$
+for $C\cap R$, and the corresponding constructed clade
+contains $M$. The constructed clades thus cover all of
+$C$, proving equality with the lower bound.
+
+For the runtime, compute $\ell(v)=\operatorname{LCA}_{S_0}
+(\text{observed descendant labels of }v)$ for all nodes of
+$g$, using a postorder traversal and binary lifting for
+reference LCA queries. Compute a representative observed
+leaf for each reference clade meeting $R$. For each missing
+component's parent $B$, binary lifting in $g$ from the
+representative finds the highest ancestor $v$ whose
+$\ell(v)$ is within $B$. This node gives the desired maximal
+$A$. Reference ancestor tests take constant time by DFS
+intervals. Listing missing components in reference postorder
+already orders attachments on every edge. To compute the
+score, $c_g(C\cap R)$ equals the number of its observed
+leaves minus the number of internal $g$-nodes whose
+descendant labels lie in $C$. Each such internal node is
+counted at the ancestors of its $\ell(v)$, so subtree
+sums in $S_0$ compute all the needed counts. The construction
+and count computation have the stated bound.
+\end{proof}
+
+The cost formula uses reference branch multiplicities.
+For instance, if several reference branches project to one
+clade after deletion, all their individual excess-lineage
+costs remain in the sum. The fixed-reference problem differs
+from optimizing a species tree against given gene trees.
+Bayzid and Warnow~\cite[Theorem~1]{bw} optimize duplication
+and loss for gene tree completion under a fixed reference,
+allowing a missing subtree to be copied into multiple
+lineages. Here the score counts coalescent lineages
+and inserts each missing label exactly once.
+Bansal's RF algorithm \cite[Algorithm~OneTreeCompletion]{bansal}
+also grafts maximal missing-only subtrees. It attaches
+them above the gene LCA of the whole retained parent clade.
+This can differ from a maximal gene clade contained there.
+For example take $S_0=(((a,b),x),c)$ and $g=((a,c),b)$.
+The RF graft puts $x$ above the gene root; it gives three
+lineages in $C=\{a,b,x\}$. Grafting $x$ above $a$ gives
+two, the lower bound. With strictly positive branch weights,
+an MDC optimum attains every branch minimum, and hence
+displays every individually realizable reference clade:
+such a clade either misses $R$ or projects to a clade of $g$.
+
+When the incomplete gene topology is unrooted and has at
+least two labels, the usual unrooted-gene MDC score
+\cite[unrooted binary gene trees]{yu} minimizes over
+rootings of the completed tree with a rooted species reference.
+Any rooting projects, after deleting missing leaves and
+suppressing unary vertices, to an edge rooting of the
+incomplete gene. The root of the restriction is on the
+observed spanning subtree at a degree-two vertex in that
+subtree (possibly obtained by subdividing an edge).
+If the full-tree root is outside that subtree, the
+first vertex reached inside it has two incident observed
+directions, because the full tree is binary. Thus one may
+solve the rooted problem for every edge rooting of the
+observed tree and take the minimum, in $O(n^2\log n)$
+time. If also minimizing over rootings of an unrooted
+reference, enumeration of both sets of roots gives
+$O(n^3\log n)$ for that explicitly defined objective.
+For one observed label there is only the one-leaf
+restriction and the rooted construction applies directly.
+
+\section{Remaining distances}
+Mai and Mirarab \cite[Problem~1 and Methods]{mai} give
+a subquadratic quartet-distance completion for one missing
+taxon. They also discuss a multiple-reference problem
+with several missing taxa. Its hardness does not settle
+the single-reference, several-missing-taxa question of OCTAL.
+The latter general quartet-distance problem and matching-distance
+completion remain open here, as does exact geodesic completion
+with fixed observed path lengths.
+
+\begin{thebibliography}{10}
+\bibitem{octal} S. Christensen, E. K. Molloy, P. Vachaspati
+and T. Warnow. OCTAL: Optimal Completion of gene trees in
+polynomial time. \emph{Algorithms Mol. Biol.} 13 (2018), 6.
+\href{https://doi.org/10.1186/s13015-018-0124-5}{DOI}.
+\bibitem{wabi} S. Christensen, E. K. Molloy, P. Vachaspati
+and T. Warnow. Optimal Completion of Incomplete Gene Trees
+in Polynomial Time Using OCTAL. \emph{WABI} (2017), 27:1--27:14.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2017.27}{DOI}.
+\bibitem{bansal} M. S. Bansal. Linear-time algorithms for
+phylogenetic tree completion under Robinson--Foulds distance.
+\emph{Algorithms Mol. Biol.} 15 (2020), 6.
+\href{https://doi.org/10.1186/s13015-020-00166-1}{DOI}.
+\bibitem{kf} M. K. Kuhner and J. Felsenstein. A simulation
+comparison of phylogeny algorithms under equal and unequal
+evolutionary rates. \emph{Mol. Biol. Evol.} 11 (1994), 459--468.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040126}{DOI}.
+\bibitem{bhv} L. J. Billera, S. P. Holmes and K. Vogtmann.
+Geometry of the space of phylogenetic trees.
+\emph{Adv. Appl. Math.} 27 (2001), 733--767.
+\href{https://doi.org/10.1006/aama.2001.0759}{DOI}.
+\bibitem{extension} M. A. Valdez-Cabrera and A. D. Willis.
+Distances Between Extension Spaces of Phylogenetic Trees.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 22 (2025).
+\href{https://doi.org/10.1109/TCBBIO.2025.3526422}{DOI}.
+\bibitem{yu} Y. Yu, T. Warnow and L. Nakhleh.
+Algorithms for MDC-Based Multi-Locus Phylogeny Inference:
+Beyond Rooted Binary Gene Trees on Single Alleles.
+\emph{J. Comput. Biol.} 18 (2011), 1543--1559.
+\href{https://doi.org/10.1089/cmb.2011.0174}{DOI}.
+\bibitem{bw} M. S. Bayzid and T. Warnow. Gene tree parsimony
+for incomplete gene trees: addressing true biological loss.
+\emph{Algorithms Mol. Biol.} 13 (2018), 1.
+\href{https://doi.org/10.1186/s13015-017-0120-1}{DOI}.
+\bibitem{mai} U. Mai and S. Mirarab.
+Completing gene trees without species trees in sub-quadratic time.
+\emph{Bioinformatics} 38 (2022), 1532--1541.
+\href{https://doi.org/10.1093/bioinformatics/btab875}{DOI}.
+\end{thebibliography}
+\end{document}
