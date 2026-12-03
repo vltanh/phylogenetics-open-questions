@@ -14,3 +14,5 @@ Run the checker with Python 3.10 or later from this directory using:
     python checks/verify.py
 
 The question and chop-zone factorization are by István Miklós, Gerton A. Lunter and Ian Holmes. The-Anh Vu-Le directed the work. OpenAI Codex developed the draft argument, checker, Lean statements and Palomar files. Lean compilation was deferred and nine proof bodies remain unfinished.
+
+The [first-order obstruction](first-order-obstruction/README.md) complements the capped algorithm. It gives a fixed-state short-time error bound for a nongeometric elementary rate law.
