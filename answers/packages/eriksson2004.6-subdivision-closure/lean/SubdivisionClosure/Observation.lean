@@ -55,18 +55,25 @@ theorem sum_extension_pair {X : Type*} [Fintype X] (P : X → ℝ)
 /-- Literal parent-child marginals recover each stochastic conditional row. -/
 theorem pairMass_formula {n : ℕ} (T : Tree n) (M : Fin n → Kernel) (ρ : Bool → ℝ) :
     ∀ e i j, pairMass T M ρ e i j = parentMass T M ρ e i * (M e).entry i j := by
-  induction T generalizing M with
+  induction T with
   | root => intro e; exact Fin.elim0 e
   | @add n T p ih =>
+      let P := joint T (fun f => M f.castSucc) ρ
+      let A := M (Fin.last n)
+      let g := fun h : History (n + 1) => state h p
       intro e
       refine Fin.lastCases ?_ (fun f => ?_) e
       · intro i j
+        have hp := sum_extension_pair P A g i j
+        have hm := sum_extension_event P A g (fun x => g x = i)
         simp only [pairMass, parentMass, eventMass, edgeObservation, joint, Fin.lastCases_last]
-        rw [sum_extension_pair, sum_extension_event]
+        exact hp.trans (congrArg (fun m : ℝ => m * A.entry i j) hm.symm)
       · intro i j
+        have hp := sum_extension_event P A g (fun x => edgeObservation T f x = (i, j))
+        have hm := sum_extension_event P A g (fun x => (edgeObservation T f x).1 = i)
         simp only [pairMass, parentMass, eventMass, edgeObservation, joint, Fin.lastCases_castSucc]
-        rw [sum_extension_event, sum_extension_event]
-        exact ih (fun f => M f.castSucc) f i j
+        exact hp.trans ((ih (fun f => M f.castSucc) f i j).trans
+          (congrArg (fun m : ℝ => m * (M f.castSucc).entry i j) hm.symm))
 
 theorem event_error {X : Type*} [Fintype X] (P Q : X → ℝ)
     (S : X → Prop) [DecidablePred S] :
@@ -113,7 +120,7 @@ theorem conditional_entry_error {n : ℕ} (T : Tree n) (M N : Fin n → Kernel)
       _ ≤ (2 * D) * |(N e).entry i j| := mul_le_mul_of_nonneg_right hparent (abs_nonneg _)
       _ ≤ (2 * D) * 1 := mul_le_mul_of_nonneg_left hn (by positivity)
       _ = _ := mul_one _
-  have htri := abs_add (u * (M e).entry i j - v * (N e).entry i j)
+  have htri := abs_add_le (u * (M e).entry i j - v * (N e).entry i j)
     ((v - u) * (N e).entry i j)
   rw [show u * (M e).entry i j - v * (N e).entry i j + (v - u) * (N e).entry i j =
     u * ((M e).entry i j - (N e).entry i j) by ring, abs_mul,
@@ -136,7 +143,7 @@ theorem distribution_approximable {n : ℕ} (T : Tree n) (M : Fin n → Kernel)
     intro i j
     have hb := conditional_entry_error T M (fun e => A.power (m e)) ρ
       (fun e => power_stochastic hA _) e i j hγ (hmass e i)
-    apply (mul_lt_mul_left hγ).1
+    apply (mul_lt_mul_iff_right₀ hγ).1
     nlinarith
   constructor
   · simpa only [Kernel.entry, abs_sub_comm] using hentry false true
@@ -168,19 +175,46 @@ theorem star_stochastic (e : Fin 2) : (starKernels e).Stochastic := by
   unfold starKernels
   split_ifs <;> exact obstruction_stochastic _
 
+private theorem star_parent (e : Fin 2) (h : History 3) :
+    (edgeObservation star e h).1 = h.1.1.2 := by
+  change (edgeObservation (.add (.add .root (Fin.last 0)) (Fin.last 0).castSucc) e h).1 = _
+  refine Fin.lastCases ?_ (fun f => ?_) e
+  · simp only [edgeObservation, state, Fin.lastCases_last, Fin.lastCases_castSucc]
+  · have hf : f = Fin.last 0 := Subsingleton.elim _ _
+    subst f
+    simp only [edgeObservation, state, Fin.lastCases_castSucc, Fin.lastCases_last]
+
+private theorem star_joint_factor (h : History 3) :
+    joint star starKernels uniformRoot h =
+      (uniformRoot h.1.1.2 * (starKernels ((Fin.last 0).castSucc)).entry h.1.1.2 h.1.2) *
+        (starKernels (Fin.last 1)).entry h.1.1.2 h.2 := by
+  change joint (.add (.add .root (Fin.last 0)) (Fin.last 0).castSucc) starKernels uniformRoot h = _
+  simp only [joint, state, Fin.lastCases_castSucc, Fin.lastCases_last]
+
 theorem star_nondegenerate : Nondegenerate star starKernels uniformRoot := by
   refine ⟨1 / 2, by norm_num, ?_⟩
   intro e i
-  fin_cases e <;> cases i <;>
-    norm_num [parentMass, eventMass, star, starKernels, obstruction, spectral,
-      uniformRoot, joint, edgeObservation, state, History, Kernel.entry,
-      Fintype.sum_prod_type, Fintype.sum_bool]
+  unfold parentMass eventMass
+  simp only [star_parent, star_joint_factor]
+  let P : History 1 → ℝ := fun h => uniformRoot h.2
+  let A := starKernels (Fin.last 0).castSucc
+  let B := starKernels (Fin.last 1)
+  let P₁ : History 2 → ℝ := fun h => P h.1 * A.entry h.1.2 h.2
+  have h0 := sum_extension_event P A (fun h => h.2) (fun h => h.2 = i)
+  have h1 := sum_extension_event P₁ B (fun h => h.1.2) (fun h => h.1.2 = i)
+  have hsum : (∑ h : History 1, if h.2 = i then P h else 0) = 1 / 2 := by
+    change (∑ h : PUnit × Bool, if h.2 = i then uniformRoot h.2 else 0) = 1 / 2
+    rw [Fintype.sum_prod_type]
+    simp [uniformRoot]
+  exact le_of_eq (hsum.symm.trans (h0.symm.trans h1.symm))
 
 theorem star_joint_positive : ∀ h, 0 < joint star starKernels uniformRoot h := by
-  rintro ⟨⟨⟨u, r⟩, a⟩, b⟩
-  cases r <;> cases a <;> cases b <;>
-    norm_num [star, starKernels, obstruction, spectral, uniformRoot,
-      joint, state, Kernel.entry]
+  intro h
+  rw [star_joint_factor]
+  have pos (e : Fin 2) (i j : Bool) : 0 < (starKernels e).entry i j := by
+    fin_cases e <;> cases i <;> cases j <;>
+      norm_num [starKernels, obstruction, spectral, Kernel.entry]
+  exact mul_pos (mul_pos (by norm_num [uniformRoot]) (pos _ _ _)) (pos _ _ _)
 
 theorem star_not_distribution_approximable :
     ¬DistributionApproximable star starKernels uniformRoot := by
