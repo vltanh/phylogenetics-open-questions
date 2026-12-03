@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Exact random generation under phylogenetic-number constraints}
+\author{Codex (OpenAI), directed by vltanh}
+\date{3 December 2026 \quad Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Goldberg et al.\ ask for random generation of phylogenies subject to
+phylogenetic-number constraints. We give exact uniform samplers for
+two complementary ensembles: labelled trees with specified vertex
+profiles, and profile assignments on a specified topology with
+partially constrained labels. Both accept individual component caps
+and exact component counts. We also give an exact joint sampler for
+free tree topology and a fixed number of possible ancestral profiles.
+For one character on a uniform labelled tree, the state component counts
+minus one are independent binomial random variables.
+\end{abstract}
+
+\section{Constraints on the generated histories}
+
+For a character $j$ and state $s$, write $C_{js}(T)$ for the number of
+connected components induced by vertices in state $s$ on a decorated
+tree $T$. The phylogenetic number is $\max_{j,s}C_{js}(T)$.
+Goldberg et al.\ pose the random-generation question in §7
+\cite[pp.\ 135--136]{goldberg}. It concerns the number of the generated
+history. The minimum phylogenetic number of its leaf data over all
+possible histories is a separate quantity. The question does not
+specify a sampling distribution. We define explicit finite spaces so
+that uniformity has a precise meaning.
+
+Fix nonnegative caps $b_{js}$. We may count histories satisfying all caps,
+or require equality in some coordinates, or ask for an exact uniform
+phylogenetic number $e$ by counting the difference between the cap-$e$
+and cap-$(e-1)$ ensembles. The same operations can be performed after
+any partial choices in the samplers. Empty ensembles are detected by
+an exact zero count.
+
+\section{Counting topologies with known vertex profiles}
+
+Let the $n$ vertices be labelled and all profiles $g_j(v)$ be given. We
+allow an undirected graph of permissible edges, or more generally a
+directed graph of permissible parent links. Fix a root vertex $o$ and
+orient each tree away from $o$. With an undirected permissible graph,
+rooting at this fixed vertex is a bijection to the corresponding
+rooted directed trees. The restricted model of Goldberg et al.\ is
+obtained by using the observed profiles as the specified vertices
+and allowing all links.
+
+\begin{theorem}[A truncated Laplacian counts all completions]\label{th:det}
+Let $d_{js}=b_{js}-\mathbf 1[g_j(o)=s]$. If any $d_{js}<0$, no
+history satisfies the caps. Otherwise use the commutative ring
+\[
+ \mathcal R=\mathbb Z[z_{js}:j,s]\big/(z_{js}^{d_{js}+1}:j,s).
+\]
+Give an allowed arc $u\to v$ the monomial
+\[
+ w_{uv}=\prod_{j:\,g_j(u)\ne g_j(v)} z_{j,g_j(v)},
+\]
+and give an excluded arc weight zero. Take the Laplacian with columns
+indexed by child vertices, diagonal entries equal to sums of incoming
+weights, and off-diagonal entry $(u,v)$ equal to $-w_{uv}$. Delete
+the row and column of $o$. The sum of the coefficients of its determinant
+in $\mathcal R$ is the number of feasible trees. Individual coefficients
+give the exact joint component histogram, with the root offsets restored.
+
+Counting and exact uniform sampling can be performed in time polynomial in
+$n$, the input length, and $\prod_{j,s}(1+d_{js})$.
+\end{theorem}
+
+\begin{proof}
+In any tree exactly one vertex of each nonempty monochromatic
+component is closest to the root. It is the root itself, or is entered
+on a state-changing edge whose child has the component's state.
+Thus
+\[
+ C_{js}(T)=\mathbf 1[g_j(o)=s]+
+   \#\{u\to v\in T:g_j(u)\ne s,\ g_j(v)=s\}.
+\]
+The directed weighted matrix-tree theorem \cite[Theorem 3]{matrix}
+gives the sum of the products of the $w_{uv}$ over all out-arborescences.
+Its identity holds first as a polynomial in the arc weights, since it holds
+for all strictly positive real values of those weights. Substituting the
+monomials and taking their images in the quotient discards exactly the
+terms that exceed a cap. A division-free determinant circuit applies over the quotient ring
+\cite{berkowitz}. Arrays with $D=\prod_{j,s}(1+d_{js})$ integer coefficients
+represent ring elements, and multiplication by direct truncated convolution
+requires at most $D^2$ terms. The usual determinant recursion computes
+entries from matrix powers, inner products, and products of the resulting
+triangular coefficient matrices. The powers here have exponents at most $n$,
+and there are polynomially many factors in those products. Input entry
+coefficient sums are $O(n)$, so intermediate integers have polynomial bit
+length by bounding each sum of absolute coefficients before truncation.
+Caps above $n$ can be replaced by $n$ without changing the ensemble.
+
+For sampling, process each nonroot vertex in a fixed order. For each
+candidate parent, delete all of its other incoming arcs and count the
+remaining completions, leaving earlier choices in force. These sets partition
+the current feasible ensemble, since every nonroot vertex has one parent.
+Draw the parent with probability its count divided by the total. The
+conditional probabilities telescope so that each feasible completion has
+probability the reciprocal of the initial count. There are only
+polynomially many counts regardless of the overall number of trees.
+Exact discrete draws use uniform integers in finite intervals.
+\end{proof}
+
+If the ancestral profiles are free but there are $a$ labelled ancestral
+slots, one may fix those profiles temporarily, sample the assignment with
+probability proportional to its completion count, and use Theorem~\ref{th:det}.
+This gives uniformity over full assignments with their trees. If the
+allowed full-profile alphabet has a fixed size $P$, the allowable graph is
+complete, and the slots share the same allowed alphabet, it is sufficient to
+enumerate their $\binom{a+P-1}{P-1}$ profile histograms. All permutations of
+the slots of a histogram have the same tree count by relabeling. Weight each
+histogram by that count times its multinomial multiplicity, then draw a
+uniform permutation of its profiles. This supplies polynomial-time joint
+sampling for fixed character alphabets and a fixed number of characters.
+If a separate requirement says observed taxa must be leaves, their unique
+neighbors can be prescribed or sampled as part of a different
+degree-constrained ensemble. The theorem's elementary labelled-vertex
+ensemble permits observed taxa at any vertex, as does the source's
+definition.
+
+\section{Counting assignments with a specified topology}
+
+\begin{theorem}[Exact generation on a given tree]\label{th:label}
+On a specified rooted topology, let each vertex have an allowed set of
+states for every character. There is an exact counter and uniform sampler
+for all assignments respecting those sets and the state component caps.
+The work is polynomial in input length, $n$, and
+$\sum_j\prod_s(1+b_{js})$ for coordinatewise constraints, including
+an exact upper bound on the maximum instead of just a cap.
+\end{theorem}
+
+\begin{proof}
+Characters have independent allowed state sets and budgets. For one
+character, define $F_{v,s}$ to be the count polynomial of assignments
+of the subtree of $v$ with root state $s$. Its exponents count incoming
+changes wholly within the subtree. For an allowed $s$,
+\[
+ F_{v,s}
+  =\prod_{u:\,u\text{ child of }v}
+     \left(\sum_{t:\,t\text{ allowed at }u}
+          z_t^{\mathbf 1[t\ne s]} F_{u,t}\right).
+\]
+Set the factor to zero for a disallowed state of $v$, and use value one at
+a leaf for an allowed state. At the root take $\sum_s z_sF_{o,s}$. The
+leading root contribution and every incoming change are counted once.
+Compute each product in the appropriate truncated ring. The coefficients
+have at most $O(n\log r)$ bits for alphabet size $r$. Taking products
+of the independent counts gives the full count. To sample, fix a next
+entry of a profile by summing its completion counts and drawing proportional
+to those counts, as in the proof of Theorem~\ref{th:det}. For a target
+exactly $e$, subtract the full cap-$(e-1)$ count from the full cap-$e$
+count after each partial choice. Individual exact component counts use
+coefficient extraction.
+\end{proof}
+
+For simulation without fixed labels, one can first sample a uniform binary
+leaf topology by uniformly inserting successive named leaves on its edges,
+then sample uniformly from the feasible assignments of that topology. Each
+insertion has the same number of eligible edges for a fixed leaf count,
+and deletion of the last leaf inverts insertion. For positive upper
+caps at least one constant assignment is always feasible. For an exact
+global count constraint one may retain the chosen topology if its count
+is positive, or choose a fixed topology as in Theorem~\ref{th:label}.
+The two-stage model specifies a uniform conditional distribution of
+assignments, which is not in general uniform on pairs of topology and
+assignment.
+
+\section{An exact one-character law}
+
+\begin{proposition}[Independent component counts]\label{prop:binomial}
+Fix the labels of one character on $n\ge2$ vertices, with $N_s>0$ vertices
+of state $s$. For a uniform labelled Cayley tree all $C_s-1$ are
+independent, with
+\[
+         C_s-1\sim\operatorname{Binom}
+                \bigl(N_s-1,\,1-N_s/n\bigr).
+\]
+\end{proposition}
+\begin{proof}
+Weight edges internal to color $s$ by $x_s$, and the other edges by one.
+Let $k$ be the number of nonempty colors. The Laplacian acts by the scalar
+$n-N_s+N_sx_s$ on vectors supported on color $s$ and summing to zero
+within it. On the space of vectors constant within each color and
+orthogonal to the all-ones vector it acts by $n$. The remaining eigenvalue
+is zero. Kirchhoff's theorem in eigenvalue form gives the weighted tree
+polynomial
+\[
+    n^{k-2}\prod_s(n-N_s+N_sx_s)^{N_s-1}.
+\]
+The exponent of $x_s$ in a tree is $N_s-C_s$, since the induced subgraph
+is a forest. Normalize at every $x_s=1$. The probability generating
+function factorizes as that of independent
+$\mathrm{Binom}(N_s-1,N_s/n)$ variables for the internal edge counts.
+Taking the complement within each $N_s-1$ proves the formula.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{goldberg} L. A. Goldberg, P. W. Goldberg, C. A. Phillips, E. Sweedyk
+and T. Warnow. Minimizing phylogenetic number to find good evolutionary trees.
+\emph{Discrete Applied Mathematics} 71, 111--136, 1996.
+\href{https://doi.org/10.1016/S0166-218X(96)00060-1}{DOI}.
+\bibitem{matrix} P. De Leenheer. An elementary proof of a matrix tree theorem
+for directed graphs. \emph{SIAM Review} 62, 716--726, 2020.
+\href{https://doi.org/10.1137/19M1265193}{DOI}.
+\bibitem{berkowitz} S. J. Berkowitz. On computing the determinant in small
+parallel time using a small number of processors. \emph{Information Processing
+Letters} 18(3), 147--150, 1984.
+\href{https://doi.org/10.1016/0020-0190(84)90018-8}{DOI}.
+\end{thebibliography}
+\end{document}
