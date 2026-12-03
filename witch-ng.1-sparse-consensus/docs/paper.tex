@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\pred}{\mathop{\rm pred}}
+\title{Sparse WITCH-NG consensus with exact dense traceback ties}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; no human review claimed}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\textbf{Partial: exact consensus acceleration, pending pipeline validation.}\\
+\small Catalogue question \texttt{witch-ng.1}. Lean proof draft inspected as source,
+not compiled. No kernel, Comparator, NanoDa, or Palomar acceptance is claimed.
+\end{center}
+\begin{abstract}
+WITCH-NG computes a maximum-weight monotone matching between a query and a
+backbone alignment. Its published implementation compresses the active row and
+column coordinates, then fills their Cartesian product. We give a sparse
+replacement using one Bellman label per supported cell. Classical sparse
+dynamic programming supplies the optimum score; an additional boundary-sensitive
+selector reproduces the implementation's diagonal, up, left traceback priority.
+A prefix-maximum tree and one exact-column table implement that selector without
+storing a dense traceback matrix. For $r$ supplied cells, $b$ distinct supplied
+columns, and query length $n$, the dictionary-input implementation uses
+$O(r\log(r+1)+r\log(b+1)+n)$ arithmetic operations and $O(r+b+n)$ space.
+The core matching and tie statements have matching Lean drafts. Exact-rational
+Python code, independent dense and brute-force checks, and an uncompiled Rust
+module for the pinned upstream interface accompany the paper. Sparse weighted
+chaining is established prior work; the contribution here is its concrete use
+for WITCH-NG, including the audited scoring rule and exact traceback convention.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+
+Liu and Warnow propose replacing WITCH-NG's simple dynamic program by faster
+alignment implementations in their concluding discussion~\cite{witchng}.
+This is catalogue question \texttt{witch-ng.1}. Their preceding result already
+replaces WITCH's graph-clustering consensus heuristic by an exact polynomial
+dynamic program; consequently that part of the older question
+\texttt{witch.4} is already answered in the literature~\cite{witch,witchng}.
+
+Visiting supported cells instead of a dense alignment grid is classical.
+Hunt and Szymanski give a sparse longest-common-subsequence algorithm~\cite{hunt};
+Eppstein, Galil, Giancarlo, and Italiano develop sparse dynamic programming for
+sequence problems~\cite{sparse}. We make no novelty claim for weighted increasing
+chains, Bellman optimality, or prefix-maximum data structures. Fenwick's binary
+indexed tree supplies a familiar implementation of the prefix operation~\cite{fenwick}.
+The specific addition is an exact description of WITCH-NG's boundary-dependent
+traceback ties, together with a sparse module respecting those ties and the
+actual source-level score construction.
+
+The audited upstream revision is \texttt{301643d86d5e}
+(full hash in Ref.~\cite{code}).
+Its \texttt{src/matching.rs} already compresses \emph{both} axes. If $a$ and $b$
+are the numbers of active rows and columns, its grid uses $\Theta(ab)$ cells,
+not necessarily the original $nm$ cells. Our comparison is with that compressed
+grid. A single monotone input alignment of length $L$ still has $a=b=L$.
+
+The result concerns the consensus kernel with its aggregated input weights held
+fixed. HMM fitting, scoring all query--HMM pairs, HMM selection, and multiple-query
+insertion layout remain separate stages. End-to-end runtime and biological
+accuracy measurements, Rust compilation, and independent formal checking remain
+open validation tasks. This is why the original question is marked Partial.
+
+\section{Audited model and sparse scores}
+
+Let $E\subseteq\N_{>0}^2$ be the finite set of supported cells. Coordinates in
+the mathematics are one based; the executable interface uses zero-based
+coordinates. A valid matched-pair list is a chain in the strict product order:
+$q\prec p$ means $q_1<p_1$ and $q_2<p_2$. Gap costs are zero. No unsupported
+cell may be matched. The source code admits a diagonal only for strictly positive
+weight, so zero and negative supplied keys are omitted from $E$.
+
+For selected HMM $h$, write $p_h$ for its adjusted probability and $c_h(j)$
+for the number of nongap characters in its local column corresponding to
+backbone column $j$. If $A_h$ is its monotone set of supported matches, the
+source constructs
+\[
+ w(i,j)=\sum_{h:(i,j)\in A_h}p_h c_h(j).
+\]
+Thus using $p_h$ alone changes the objective. The adjusted probabilities are
+computed from HMM size $n_h$ and bit score $s_h$ as
+$p_h=n_h2^{s_h}/\sum_g n_g2^{s_g}$ before selecting the top HMMs; the selected
+probabilities are not renormalized in the audited code~\cite{code}.
+The mathematical results below allow arbitrary rational cell weights, with
+positive weights on $E$ for the upstream application.
+
+Each input HMM alignment uses each query position and backbone column at most
+once. Therefore, for $k$ input alignments,
+\[
+ |E|\leq\sum_{h=1}^k |A_h|\leq k\min(n,m).
+\]
+This is a support bound; $k$ is not a bound on the number of prefix maxima.
+We do not claim an $O(r\log k)$ algorithm.
+
+For a cell $p$, define its endpoint value recursively by
+\begin{equation}\label{eq:bellman}
+ f(p)=w(p)+\max\bigl(\{0\}\cup\{f(q):q\in E,\ q\prec p\}\bigr).
+\end{equation}
+The recursion is well founded because predecessor rows are smaller. Let
+\begin{equation}\label{eq:rectangle}
+ F(I,J)=\max\bigl(\{0\}\cup
+ \{f(p):p\in E,\ p_1\leq I,\ p_2\leq J\}\bigr).
+\end{equation}
+An empty chain has weight zero. Lean stores chains in reverse order, with the
+final endpoint first; this changes neither their feasible pairs nor their sum.
+
+\begin{lemma}[Endpoint optimality]\label{thm:endpoint}
+For every $p\in E$, every chain ending at $p$ has weight at most $f(p)$, and
+some chain ending at $p$ has weight exactly $f(p)$.
+\end{lemma}
+\begin{proof}
+The upper bound follows by removing the last cell. A singleton has weight
+$w(p)\leq f(p)$; otherwise the preceding endpoint $q\prec p$ has chain weight
+at most $f(q)$, and adding $w(p)$ is bounded by~\eqref{eq:bellman}.
+For attainment, induct on the row of $p$. If the predecessor maximum is zero,
+use the singleton. Otherwise choose a predecessor attaining the finite maximum,
+apply induction to it, and append $p$. The same argument works if a zero maximum
+is also attained by a predecessor: choosing the singleton already suffices.
+\end{proof}
+
+\begin{theorem}[Optimum in a rectangle]\label{thm:optimum}
+$F(I,J)$ is the greatest weight of a chain all of whose cells lie in
+$[1,I]\times[1,J]$.
+\end{theorem}
+\begin{proof}
+An empty chain is bounded by zero. The last endpoint of a nonempty chain lies
+in the rectangle, and Lemma~\ref{thm:endpoint} bounds its weight by the associated
+label and then by $F(I,J)$. Conversely, if the maximum in~\eqref{eq:rectangle}
+is zero, the empty chain attains it. Otherwise choose a maximizing endpoint and
+the chain from Lemma~\ref{thm:endpoint}; all its earlier cells lie below that
+endpoint and hence inside the rectangle.
+\end{proof}
+
+Let $D$ be the ordinary dense recurrence, with zero boundary values and
+\begin{align*}
+ D(I+1,J+1)=\max\{&D(I,J+1),D(I+1,J),\\
+ &D(I,J)+w(I+1,J+1)\text{ if }(I+1,J+1)\in E\}.
+\end{align*}
+An absent diagonal contributes zero, which is harmless because the other
+entries are nonnegative.
+
+\begin{theorem}[Dense value equivalence]\label{thm:dense}
+For all $I,J\geq0$, $D(I,J)=F(I,J)$.
+\end{theorem}
+\begin{proof}
+Every endpoint in the larger rectangle lies in the preceding row rectangle,
+the preceding column rectangle, or at its corner. The corner label, if allowed,
+equals $w(I+1,J+1)+F(I,J)$ by~\eqref{eq:bellman}. Thus $F$ satisfies the same
+recurrence. Positive coordinates give the same zero boundaries. Induction on
+the two rectangle dimensions proves equality.
+\end{proof}
+
+\section{Recovering the exact dense ties}
+
+The audited code tries a positive diagonal first, then the up predecessor,
+then the left predecessor; only a strictly larger score changes its choice.
+Choosing an arbitrary maximum-weight chain can therefore change its output.
+For example, with zero-based cell weights
+\[
+ w(5,5)=10,\qquad w(2,5)=10,\qquad w(1,6)=1,
+\]
+the dense compressed traceback chooses $(2,5)$, while preferring the greatest
+last row among greatest-column optimum endpoints chooses $(5,5)$.
+
+Fix a rectangle with optimum $V>0$, and let $S$ be the set of endpoints with
+label $V$. Only endpoints eligible for the current rectangle are considered.
+Define the \emph{boundary selector} as follows. If an eligible endpoint of $S$
+is in column $J$, choose the greatest row among those endpoints. Otherwise
+choose the least eligible row, then the greatest column on that row.
+
+\begin{theorem}[Boundary selector]\label{thm:selector}
+For any set $S$ of positive-coordinate points, the following recursive
+first-endpoint walk returns exactly the endpoint specified by the boundary
+selector, whenever an eligible endpoint exists. At $(I,J)$, take the diagonal
+if $(I,J)\in S$; otherwise move up if an eligible endpoint remains in the
+previous-row rectangle, and move left otherwise. The selected endpoint is
+unique. For $S=\{p\in E:f(p)=F(I,J)\}$ this walk is precisely the first-match
+part of the dense diagonal/up/left traceback.
+\end{theorem}
+\begin{proof}
+For the recursive characterization, induct on the walk. A diagonal at the
+corner has the greatest possible row in the boundary column. On an up move,
+the missing corner ensures that the set of maximizing boundary-column points
+is unchanged. If that set is empty, the selected point in the smaller rectangle
+has smaller row than any newly included point; its row and column preferences
+therefore remain valid.
+
+On a left move, no eligible point has smaller row than $I$, and the corner is
+absent. Hence all eligible points are on row $I$ and in columns at most $J-1$.
+The selector on the smaller rectangle chooses the greatest of those columns,
+as required. A walk exists because each move reduces a coordinate and a
+nonempty eligible set remains. The selector is unique by mutual row and column
+inequalities in each of its two cases. These observations prove both directions
+of the characterization.
+
+To connect the walk to numeric dense guards, Theorem~\ref{thm:dense} gives
+\[
+ (I,J)\in S\quad\Longleftrightarrow\quad
+ (I,J)\in E\ \text{and}\ D(I-1,J-1)+w(I,J)=D(I,J).
+\]
+For $D(I,J)>0$, an endpoint of $S$ exists in the previous-row rectangle exactly
+when $D(I-1,J)=D(I,J)$. The forward direction uses the endpoint bound; the
+reverse direction uses attainment of the positive finite maximum. These are
+the source code's diagonal and up tests. The remaining case is its left move.
+\end{proof}
+
+\begin{corollary}[Whole traceback]\label{thm:trace}
+Applying the boundary selector repeatedly, then recursing to the rectangle
+strictly before each selected cell, gives the same matched-pair list as the
+dense traceback. That list exists, is unique, is feasible, and has weight
+$F(I,J)$.
+\end{corollary}
+\begin{proof}
+The first selected endpoints agree by Theorem~\ref{thm:selector}. After either
+method takes that diagonal, its predecessor rectangle is the same. Induction
+on the row bound gives agreement of the remaining list and termination.
+Selector uniqueness gives list uniqueness. Each appended endpoint is strictly
+above and to the right of every point in its predecessor rectangle, so the list
+is feasible. Equation~\eqref{eq:bellman} and the zero-score empty case give its
+weight by induction.
+\end{proof}
+
+\section{Sparse implementation and resource analysis}
+
+Compress the sorted supplied column coordinates to $1,\ldots,b$. Keep even
+supplied zero-weight coordinates during this compression: removing them could
+change which column is a traceback boundary. Process supported cells in
+increasing row order. All predecessor queries for one row are completed before
+any label from that row is inserted. This prevents matching a query position
+more than once.
+
+Two summaries suffice. A prefix tree stores the best endpoint under the order
+\[
+ (\text{score},-\text{row},\text{column}),
+\]
+and a table for each exact column stores its best endpoint under
+$(\text{score},\text{row})$. To query a predecessor rectangle ending in column
+$t$, obtain the prefix winner $g$. If the exact-column winner at $t$ has the
+same score, return it; otherwise return $g$. This implements
+Theorem~\ref{thm:selector}. For an input cell $p$ in compressed column $t$, query
+$t-1$, set $f(p)=w(p)+f(\pred(p))$, and store the returned endpoint as its
+predecessor. The final query uses the last supplied column. Following the stored
+pointers yields the query-to-backbone map, with unmatched residues marked $-1$.
+
+The binary indexed tree invariant is that entry $t$ stores the best inserted
+endpoint in columns $t-\operatorname{lowbit}(t)+1,\ldots,t$ under the general
+order. Point insertion visits every containing entry, replacing its value by
+the better endpoint. Prefix query visits disjoint intervals whose union is the
+requested prefix; taking their maximum gives its winner. Since insertion only
+adds candidates, no inverse operation is needed. The separate column table has
+the immediate analogous invariant. Row batching means that all inserted cells
+have strictly smaller query coordinate than the cell being evaluated. These
+invariants implement the sparse Bellman and selector specifications.
+
+Sorting the dictionary input and its columns costs $O(r\log(r+1))$ comparisons.
+There are at most $r$ predecessor queries, $r$ insertions, and one final query;
+each visits $O(\log(b+1))$ tree entries. Pointer recovery and the output map cost
+$O(r+n)$. Storage consists of the sparse input, one label and pointer per
+positive cell, two column arrays, and the output map: $O(r+b+n)$. These are
+arithmetic-operation bounds. Exact rational numerator and denominator growth
+adds bit complexity; binary64 behavior and overflow require separate analysis.
+The Lean draft formalizes the score and traceback specifications, not these
+array-level invariants, operation counts, or Python/Rust refinement.
+
+\section{Verification and remaining work}
+
+The exact-rational implementation agrees with an independent literal dense
+translation on 20,496 exhaustive matrices, including empty shapes, 1,500 random
+rational matrices, and 300 generated HMM-ensemble instances with nongap-count
+weights. Exhaustive cases also use an independent brute-force chain optimum.
+An independent selector-only check covers 20,493 matrices and all 324,486 of
+their prefix rectangles. Another 1,000 finite binary64 cases, including highly
+unequal magnitudes, agree with the dense replay; this is experimental evidence,
+not a floating-point theorem. A 5,000-cell single chain requires 63,173 tree-entry
+visits, whereas its compressed dense grid has 25,000,000 cells. No full-pipeline
+speed ratio is inferred from this operation count.
+
+The proposed \texttt{implementation/matching.rs} preserves the pinned upstream
+public signature. It is source-reviewed and uncompiled. The Python CLI accepts
+an aggregated sparse weight map and can emit endpoint labels and predecessor
+pointers for independent checking. A helper renders a single query against
+backbone placeholders; the Rust module instead returns the map to the existing
+upstream multi-query formatter.
+
+Every numbered result above has matching Lean theorem statements and proof
+drafts, listed in \texttt{THEOREM\_MAP.md}. The independent Challenge repeats
+the definitions and imports only Mathlib; the Solution imports the proof library.
+Proof-library and Solution files contain no admissions or custom axioms.
+Intentional holes occur only in the Challenge. No Lean compilation was requested
+or performed, so elaboration, kernel checking, Comparator, and NanoDa remain
+submission gates. No Palomar submission has been made.
+
+Next steps are to compile the Rust integration, compare mappings on real
+query/HMM weight maps, measure the kernel's share of complete WITCH-NG runtime,
+and perform independent proof and priority review. The sparse kernel does not
+remove the potentially dominant all-against-all HMM scoring stage.
+
+\begin{thebibliography}{9}
+\bibitem{witchng} B. Liu and T. Warnow. WITCH-NG: efficient and accurate alignment
+of datasets with sequence length heterogeneity. \emph{Bioinformatics Advances}
+3(1), vbad024, 2023. \href{https://doi.org/10.1093/bioadv/vbad024}{doi:10.1093/bioadv/vbad024}.
+\bibitem{witch} C. Shen, M. Park, and T. Warnow. WITCH: Improved Multiple Sequence
+Alignment Through Weighted Consensus Hidden Markov Model Alignment.
+\emph{Journal of Computational Biology} 29(8), 782--801, 2022.
+\href{https://doi.org/10.1089/cmb.2021.0585}{doi:10.1089/cmb.2021.0585}.
+\bibitem{hunt} J. W. Hunt and T. G. Szymanski. A fast algorithm for computing
+longest common subsequences. \emph{Communications of the ACM} 20(5), 350--353,
+1977. \href{https://doi.org/10.1145/359581.359603}{doi:10.1145/359581.359603}.
+\bibitem{sparse} D. Eppstein, Z. Galil, R. Giancarlo, and G. F. Italiano.
+Sparse dynamic programming I: linear cost functions. \emph{Journal of the ACM}
+39(3), 519--545, 1992.
+\href{https://doi.org/10.1145/146637.146650}{doi:10.1145/146637.146650}.
+\bibitem{fenwick} P. M. Fenwick. A new data structure for cumulative frequency
+tables. \emph{Software: Practice and Experience} 24(3), 327--336, 1994.
+\href{https://doi.org/10.1002/spe.4380240306}{doi:10.1002/spe.4380240306}.
+\bibitem{code} B. Liu. WITCH-NG source code, revision
+\texttt{301643d86d5eca66d294ac8a2dc2dd119fa3ef42}.
+Files \texttt{src/matching.rs}, \texttt{src/adder.rs}, and
+\texttt{src/score\_calc.rs}. Accessed 29 November 2026.
+\url{https://github.com/RuneBlaze/WITCH-NG}.
+\end{thebibliography}
+\end{document}
