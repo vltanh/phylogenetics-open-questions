@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Hardness and score barriers in sequence annealing}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The expected-accuracy score of sequence annealing is a sum of signed gains for aligned residue pairs. Exact global optimization is NP-complete for every fixed positive rational gap factor, even on one-residue sequences and with all marginals induced by one explicit joint alignment posterior. For two sequences, sparse weighted matching gives an exact optimizer and sometimes certifies an optimum for many sequences. Nevertheless, both original greedy priorities have arbitrarily small gain relative to the optimum, even on two sequences. A family of examples has an exact barrier linear in the number of its favored matches, and concatenation gives exponentially many strict local optima.
+\end{abstract}
+
+\section{Original objective}
+
+Schwartz~\cite[Section~4.4, p.~72]{thesis} asks about the landscape of sequence annealing, in particular whether melting earlier choices might avoid local maxima. The thesis extends Schwartz and Pachter's algorithm~\cite{sp}. Section~4.2 gives the expected utility, its merge increment, and the two main priorities in equations (4.2)--(4.5). FSA uses the same family of expected-accuracy objectives and improves the implementation, including a one-residue iterative refinement~\cite[Text S1, Theorem~7.2 and iterative refinement]{fsa}. The question is \texttt{pachter2007.5}.
+
+Use the thesis convention of a global alignment whose columns contain at most one residue from each sequence and whose induced within-sequence ordering is acyclic. For residues $x,y$ in two distinct sequences, write $p_{xy}$ for their pair-match marginal, and $q_{x\mid y}$ and $q_{y\mid x}$ for the respective probabilities of being unpaired with respect to the other sequence. The gap marginal for $x$ depends on the other sequence, not on the choice of residue $y$ within it. The original models estimate these marginals from pair HMMs. We allow any valid marginals and give witnesses obtained from actual distributions on global alignments, rather than independently prescribed scores.
+
+Count each sequence pair once, which only rescales the score if the thesis sum is read over ordered pairs. At a fixed gap factor $\gamma\ge0$, the gain in expected score over the null (all singleton) alignment is
+\begin{equation}\label{eq:weight}
+ \Delta_\gamma(A)=
+ \sum_{\substack{x,y\text{ aligned in }A\\\text{different sequences}}}
+    w_{xy},\qquad
+ w_{xy}=2p_{xy}-\gamma(q_{x\mid y}+q_{y\mid x}).
+\end{equation}
+Each new pair contributes twice its match marginal and removes the two gap contributions against that sequence pair. This derives the expression directly from the thesis score. In the thesis maximum-step priority the merge gain is divided by the product of column sizes; for singleton columns this divisor is one. The target-gap-factor priority orders eligible singleton merges by $2p_{xy}/(q_{x\mid y}+q_{y\mid x})$, with eligibility assessed at the given $\gamma$.
+
+\section{Global complexity and an exact certificate}
+
+\begin{theorem}[Global optimization is NP-complete]\label{thm:hard}
+For each fixed positive rational $\gamma$, deciding whether a rational expected-accuracy instance has gain at least a given threshold is NP-complete. Hardness holds for one-residue sequences even when the instance supplies a joint posterior supported on a polynomial number of global alignments.
+\end{theorem}
+\begin{proof}
+With one residue per sequence, every partition is a valid alignment and $q_{x\mid y}=q_{y\mid x}=1-p_{xy}$. Thus $w_{xy}=2(1+\gamma)(p_{xy}-p_0)$ for $p_0=\gamma/(1+\gamma)$. To reduce complete unweighted correlation clustering~\cite[Section~3]{bbc}, take an input with a positive or negative sign on each unordered pair, and let $E_+$ be its positive pairs. Choose a positive rational $\epsilon$ with $\epsilon<p_0$ and $2\epsilon |E_+|<(1-p_0)/2$. Put probability $p_0-\epsilon$ on the partition with one universal column, $2\epsilon$ on each partition whose only nonsingleton is a distinct positive pair, and the remaining probability on the null alignment. These are valid nonnegative masses of polynomial bit length, with at most $|E_+|+2$ distinct candidates. Each positive pair has $p_{xy}=p_0+\epsilon$ and each negative pair $p_{xy}=p_0-\epsilon$. Hence the gain is $2(1+\gamma)\epsilon$ times the signed sum of within-column pairs. Maximizing this sum is equivalent to minimizing disagreements, because the number of positive pairs outside plus negative pairs inside is $|E_+|$ minus that signed sum. For the decision problem, column assignments and a topological ordering have polynomial size and their score and validity are checkable in polynomial time.
+\end{proof}
+
+For one-residue sequences the loss can also be expressed as an expected pairwise clustering loss, as in Binder's posterior decision approach~\cite{binder}. The construction above realizes the hardness of the signed optimization under exact posterior consistency. It does not rely on a posterior obtained from a fixed particular evolutionary pair HMM.
+
+\begin{theorem}[Pair optimization and a multiple-alignment certificate]\label{thm:pair}
+For two sequences, the maximum gain is the maximum weight of a strictly increasing chain of positive-weight matches in their two position orders. Given the list of $P$ positive edges in first-coordinate order, an optimal chain can be recovered in $O(n+P\log(n+1))$ time and $O(P+n)$ words, where $n$ is the second length.
+
+For any number of sequences, the sum of the pair-optimal gains is an upper bound. A chosen set of pair optima attains that bound if its residue pairs form equivalence classes with at most one residue per sequence, every chosen pair list equals the projection of those classes, and the precedence arcs of the classes are acyclic. Under these conditions the resulting multiple alignment is optimal.
+\end{theorem}
+\begin{proof}
+For two sequences, two chosen matches cannot share an endpoint or occur in opposite order, as these conditions would violate the quotient alignment or its partial order. Any chain satisfying the strict inequalities defines a valid alignment by adding the unmatched singleton residues. Deleting any negative-weight pair does not invalidate a chain. The score of a best chain ending at $(i,j)$ is $w_{ij}$ plus the maximum of zero and the already computed scores with both coordinates smaller. Use a prefix-maximum data structure indexed by the second coordinate, batching all edges of a fixed first coordinate before updating the data structure. Store predecessor pointers to reconstruct the optimizer.
+
+Every multiple alignment projects to a valid pairwise alignment and \eqref{eq:weight} is additive over projections. For the certificate, take the equivalence closure of the selected edges on all residues. The same-sequence condition prohibits repetitions within columns. The exact projection condition prevents extra matches from the transitive closure. Acyclicity permits the classes to be topologically ordered. This constructs one feasible solution attaining the upper bound. The certificate can be checked using union-find, checking the supplied pair lists against class pair projections, and a topological sort on the arcs arising from consecutive residues.
+\end{proof}
+
+The sparse chain computation is a weighted variant of the classical sparse longest common subsequence method~\cite{hs}. The certificate is useful when independently optimized pair projections already agree. It only needs one coherent choice among possibly tied pair optima.
+
+\section{Two competing groups of matches}
+
+\begin{theorem}[Arbitrarily bad greedy gains and exact barriers]\label{thm:barrier}
+For every fixed $\gamma>0$ there are positive numbers $g,h$ and a fixed integer $D$ depending only on $\gamma$. For every $k,n\ge1$ there is a two-sequence instance with two distinguished groups of increasing matches, $k$ matches of gain $g$ and $n$ matches of gain $h$. Every match in the first group conflicts with every match in the second. All other gains are strictly negative.
+Both the maximum-step and the target-gap-factor priorities merge all $k$ first-group matches and stop at gain $kg$, whereas the optimum is $\max(kg,nh)$. If $nh>kg$, the smallest score drop on a path from the greedy solution to a strictly better alignment, using single-pair additions and deletions through valid alignments, is exactly $kg$. The greedy alignment cannot be improved in one move that replaces at most $k$ individual pairs, where the move cost is the size of the symmetric difference.
+
+All marginals arise from one posterior on at most $D+3$ alignments. The inequalities persist after adding a sufficiently small full-support posterior component. At $\gamma=0$ there is a two-posterior-atom example with the same unbounded ratio and barrier, with zero rather than negative gains off the two groups.
+\end{theorem}
+\begin{proof}
+In sequence $X$, place $k$ auxiliary residues, the $n$ second-group endpoint residues, then the $k$ first-group endpoint residues, and finally $D$ blocks of $n$ padding residues. In $Y$, place $D$ blocks of $n$ padding residues, the $k$ first-group endpoint residues, the $n$ second-group endpoint residues, then $k$ auxiliary residues. In each of the two chosen groups pair the designated endpoints in the same order. The first group then crosses the second group because its endpoints are later in $X$ and earlier in $Y$.
+
+Select $0<t\le\min(1/8,\gamma/[4(\gamma+2)])$. Put $e=\eta=t/[8(1+\gamma)]$ and $a=1-t-e-\eta>0$. Choose $D$ such that $a/D<\gamma/(2+\gamma)$. Use the following actual alignments as the posterior.
+\begin{itemize}
+\item For each $d=1,\ldots,D$, put mass $a/D$ on the alignment with all first-group matches, the $X$ second-group endpoints matched into the $d$th leading $Y$ block, and the $Y$ second-group endpoints matched into the $d$th trailing $X$ block.
+\item With mass $t$, use all second-group matches, match the leading $X$ auxiliaries to the first-group $Y$ endpoints, and match the first-group $X$ endpoints to the trailing $Y$ auxiliaries.
+\item With mass $e$, use all first-group matches alone. With mass $\eta$, use the null alignment.
+\end{itemize}
+Each list is increasing, and $a+t+e+\eta=1$. The first-group match probability is $1-t-\eta$, and both endpoints have gap marginal $\eta$. Its gain is $g=2(1-t-\eta)-2\gamma\eta=2(1-9t/8)$. For the second group, the match probability is $t$ and both gap marginals are $e+\eta$, giving $h=2t-2\gamma(e+\eta)>0$. The chosen bounds give $g>h$. Likewise
+\[
+ \frac{1-t-\eta}{\eta}>\frac{t}{e+\eta},
+\]
+so the first group has higher target-gap-factor priority. For a padding match, one gap marginal is $1-a/D$ and the match probability is $a/D$. Its gain is at most $(2+\gamma)a/D-\gamma<0$. An auxiliary match has probability $t$ and an endpoint with gap marginal $1-t$, so its gain is at most $(2+\gamma)t-\gamma<0$. All unlisted pairs have zero match probability and gap marginals at least $\eta$, giving strictly negative gain. These strict signs and priority comparisons are stable under sufficiently small changes in the posterior. Mixing with a full-support distribution gives the stated version.
+
+In a two-sequence alignment, once a merge pairs two singleton residues, that column cannot merge again. Thus both priorities simply rank feasible singleton pairs by the indicated gain or ratio. All first-group edges can be chosen in any tie order, and then no positive edge can be added. The maximum over all chains is the better of the two complete groups since they cannot mix and negative edges can be deleted.
+
+A strictly better alignment must contain a second-group edge. In the last alignment before the first addition of such an edge, no first-group edges can remain. It has nonpositive gain, so the walk loses at least $kg$ along the way. Deleting the $k$ edges and then adding the second group achieves exactly that drop, because the intermediate gain reaches zero and thereafter increases. A move from all first-group edges to a state with any second-group edge changes at least $k+1$ pairs. Without adding a second-group edge it cannot improve. This also excludes improvements by a single-residue relocation when $k\ge2$, since such a relocation in a pair alignment can remove at most one old match and add at most one new match.
+
+At $\gamma=0$, use only the two ordered groups, with posterior masses $3/4$ and $1/4$, respectively, on the alignments containing each group alone. The endpoint sets of the groups are disjoint. Both the gains and the ratios rank the first group strictly higher, and all other gains are zero. The preceding barrier argument still holds even if zero gains are allowed. This special case needs no padding or auxiliaries.
+\end{proof}
+
+For example, at $\gamma=1$ take $t=1/12$ and $D=3$. With $n$ sufficiently large compared to $k$, the gain ratio is $kg/(nh)$ and may tend to zero. For a prescribed bound on this ratio, choose $n$ a fixed sufficiently large multiple of $k$. The number of residues is then linear in $k$ and the required loss is linear in the number of residues for that family.
+
+\begin{proposition}[Multiple strict local optima]
+For $\gamma>0$, one can concatenate $r$ copies of a fixed block from Theorem~\ref{thm:barrier} to obtain at least $2^r$ strict local optima for single-pair additions and deletions. The distribution inducing the marginals may still be given by $D+3$ alignments.
+\end{proposition}
+\begin{proof}
+For every posterior atom concatenate the same atom from each block, aligned in block order. Marginals inside a block are unchanged, and every cross-block pair has match probability zero and positive gap marginals. It therefore has strictly negative gain. In each block, using either complete distinguished group makes deletion of one match strictly worse. All remaining positive matches are blocked within the same block. Addition of a negative cross-block or within-block edge cannot improve. Thus all $2^r$ choices of complete groups give distinct strict local optima.
+\end{proof}
+
+The results describe exact optimization, certifiable agreement of pair solutions, and worst-case greedy and melting behavior for the expected-accuracy score. Quantitative behavior under the fixed ProbCons-based parameters used by the original AMAP implementation, and the typical score geometry for biological alignments, remain open.
+
+\paragraph{Attribution.} Ariel Stuart Schwartz posed the landscape question. Ariel S.~Schwartz and Lior Pachter developed the original sequence-annealing score and algorithm. OpenAI Codex derived the results and prepared the drafts under research direction from The-Anh Vu-Le.
+
+\begin{thebibliography}{9}
+\bibitem{thesis} A.~S.~Schwartz. Posterior decoding methods for optimization and accuracy control of multiple alignments.
+Ph.D. thesis, University of California, Berkeley, EECS-2007-39, 2007.
+\url{https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html}.
+\bibitem{sp} A.~S.~Schwartz and L.~Pachter. Multiple alignment by sequence annealing.
+\emph{Bioinformatics} 23(2), e24--e29, 2007.
+\url{https://doi.org/10.1093/bioinformatics/btl311}.
+\bibitem{fsa} R.~K.~Bradley et al. Fast statistical alignment.
+\emph{PLoS Computational Biology} 5(5), e1000392, 2009.
+\url{https://doi.org/10.1371/journal.pcbi.1000392}.
+\bibitem{bbc} N.~Bansal, A.~Blum, and S.~Chawla. Correlation clustering.
+\emph{Machine Learning} 56, 89--113, 2004.
+\url{https://doi.org/10.1023/B:MACH.0000033116.57574.95}.
+\bibitem{binder} D.~A.~Binder. Bayesian cluster analysis.
+\emph{Biometrika} 65(1), 31--38, 1978.
+\url{https://doi.org/10.1093/biomet/65.1.31}.
+\bibitem{hs} J.~W.~Hunt and T.~G.~Szymanski. A fast algorithm for computing longest common subsequences.
+\emph{Communications of the ACM} 20(5), 350--353, 1977.
+\url{https://doi.org/10.1145/359581.359603}.
+\end{thebibliography}
+\end{document}
