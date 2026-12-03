@@ -19,13 +19,12 @@ def Obs {A : Type*} : Tree A → Type
   | .leaf n _ => Fin n
   | .node _ l r => Obs l ⊕ Obs r
 
-instance obsFintype {A : Type*} (t : Tree A) : Fintype (Obs t) := by
-  induction t with
-  | leaf n a => exact inferInstanceAs (Fintype (Fin n))
-  | node a l r il ir =>
-      letI := il
-      letI := ir
-      exact inferInstanceAs (Fintype (Obs l ⊕ Obs r))
+instance obsFintype {A : Type*} : (t : Tree A) → Fintype (Obs t)
+  | .leaf n _ => inferInstanceAs (Fintype (Fin n))
+  | .node _ l r =>
+      letI := obsFintype l
+      letI := obsFintype r
+      inferInstanceAs (Fintype (Obs l ⊕ Obs r))
 
 noncomputable instance obsDecidableEq {A : Type*} (t : Tree A) : DecidableEq (Obs t) :=
   Classical.decEq _

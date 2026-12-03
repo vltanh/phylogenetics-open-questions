@@ -21,14 +21,15 @@ theorem mass_le_total_length (t : Tree ℕ) :
       have hb := (ib s.toRight).trans
         (Nat.mul_le_mul_left (totalLength b) (Finset.card_toRight_le (u := s)))
       simp only [mass, totalLength]
-      nlinarith
+      rw [Nat.add_mul, Nat.add_mul]
+      exact Nat.add_le_add (Nat.add_le_add (le_refl _) ha) hb
 
 /-- Multiplying marked edge weights records mass and the ordinary potential product. -/
 theorem weight_mass_monomial (f : ℕ → ℕ → ℝ) (t : Tree ℕ)
     (s : Finset (Obs t)) :
     weight (fun l k => Polynomial.monomial (l * k) (f l k)) t s =
       Polynomial.monomial (mass t s) (weight f t s) := by
-  induction t generalizing s with
+  induction t with
   | leaf n l => rfl
   | node l a b ia ib =>
       simp only [weight, mass]
@@ -86,7 +87,8 @@ theorem hill_one_general_moment_exact (t : Tree ℕ) (m : ℕ) (r : ℝ) :
   apply Finset.sum_congr rfl
   intro s hs
   split_ifs
-  · rw [weight_exp_energy]
+  · dsimp only
+    rw [weight_exp_energy]
     simp only [hillOneGeneral, Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp]
     rw [mul_comm]
   · rfl
