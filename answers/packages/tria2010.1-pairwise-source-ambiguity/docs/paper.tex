@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Pairwise distances can hide an alternative local genealogy}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every positive unclocked stationary equal-input tree and either
+nearest-neighbor interchange at an internal edge, a mixture with
+that alternative tree and the original topology can match all
+pairwise marginals of the single tree. The mixture can use any
+sufficiently small positive weight on the alternative. Both
+possible interchange mixtures also have common open sets of
+quartet observations with nonadditive corrected distances. In
+the binary model a four-leaf moment separates the constructed
+unmixed and mixed distributions. Nevertheless, a single
+empirical Hamming matrix on fixed taxa cannot consistently
+distinguish them as the number of independent sites increases.
+\end{abstract}
+
+\section{Which observations distinguish the sources?}
+Tria, Caglioti, Loreto and Pagnani \cite[Introduction, pp.~2587--2588]{tria}
+ask how to identify sources and effects of nonadditivity from data.
+They distinguish repeated mutations at a site and horizontal
+transfer in their discussion on p.~2589. Their binary simulations
+use Hamming mismatch frequencies and a logarithmic correction
+\cite[equation~(5)]{tria}. They also study a four-state Kimura model.
+We address stationary equal-input trees, including the binary
+Cavender--Farris--Neyman (CFN) and four-state Jukes--Cantor cases.
+A mixture on two displayed genealogies is a model of topological
+heterogeneity. Its site choices here are independent. The
+segment-copying simulator of Tria et al. has a particular
+history and dependence structure outside our analysis.
+
+On $q\ge2$ states use the uniform stationary distribution and edge
+matrix $s_e I+(1-s_e)J/q$, where $J$ is the all-ones matrix and
+the edge fidelity satisfies $0<s_e<1$. Products along paths
+give a pair fidelity $r_{ij}$. The expected Hamming mismatch is
+$h_{ij}=c_q(1-r_{ij})$, where $c_q=1-1/q$. By uniform state
+symmetry the entire pair distribution is determined by $r_{ij}$.
+Mixture averages act linearly on $r$ and $h$. The corrected
+distance $-\log r_{ij}$ is additive for a single tree.
+Tria et al.'s binary correction differs by the constant factor
+$1/2$.
+
+Under a molecular clock, Matsen, Mossel and Steel
+\cite[Observation~26]{mms} recover the union of the component
+splits from expected Hamming distances. In that setting each
+component's mismatch matrix is itself an ultrametric and the
+sum admits canonical split decomposition \cite{bd}. They also
+give instances where the split union fails to specify the
+partition into two trees \cite[Lemma~27]{mms}. The results here
+allow arbitrary positive unclocked lengths. Matsen and Steel
+\cite{ms} have exact \emph{full site-pattern} mimics using two
+length classes on the same topology, and Matsen, Mossel and Steel
+\cite[Theorem~31]{mms} restrict the different target topology
+in that setting to an NNI. We consider two distinct component
+topologies and only their pair observations. A recent repository
+draft studies full-pattern mimics with more classes \cite{draft}.
+
+\section{Sharp wrong-quartet effect of saturation}
+For the quartet $A=12\mid34$, let $a_i$ be the four pendant
+fidelities and let $b$ be the internal fidelity. For $B=13\mid24$
+the difference between the Hamming sum of the true split and
+the competing split is
+\begin{equation}\label{eq:gap}
+  (h_{12}+h_{34})-(h_{13}+h_{24})
+  =c_q\bigl[b(a_1a_3+a_2a_4)-(a_1a_2+a_3a_4)\bigr].
+\end{equation}
+For fixed $b$, the supremum over positive finite pendant lengths
+is $c_q b$. Indeed the product expression in brackets is
+multiaffine. On the closed unit cube a maximum is attained at
+a vertex. If both products $a_1a_3$ and $a_2a_4$ are one, all
+four coordinates are one and the bracket is $2b-2$. Otherwise
+at most one positive term contributes, giving at most $b$.
+The vertex $(1,0,1,0)$ attains $b$, and is approached from
+inside the cube. The same bound holds for $14\mid23$ by relabeling.
+The corrected sums recover $A$ strictly throughout the open
+cube because $-\log b>0$.
+
+For a binary example take
+$(a_1,a_2,a_3,a_4)=(9/10,1/10,9/10,1/10)$ and $b=4/5$.
+The three raw sums, in order $12\mid34,13\mid24,14\mid23$,
+are $0.91,0.672,0.928$. These values give strict nonadditivity
+and a different unique weak-four-point choice. The next
+construction gives both an unmixed and a mixed explanation of
+the same raw or corrected observations, including this example.
+
+\section{Matching the pair data on every positive quartet}
+For a vector $r$ in the six pair coordinates of $A$, put
+\[
+\begin{split}
+ m(r)=\min\{&\min_{i<j} r_{ij},
+   r_{23}-r_{12}r_{13},\ r_{13}-r_{12}r_{23},
+   r_{14}-r_{34}r_{13},\ r_{13}-r_{34}r_{14},\\
+ &r_{12}r_{34}-r_{13}r_{24}\}.
+\end{split}
+\]
+
+\begin{lemma}[Positive pair image of a quartet]\label{lem:image}
+A vector $r$ is the pair fidelity vector on $A$ with all five
+fidelities in $(0,1)$ if and only if $m(r)>0$ and
+$r_{13}r_{24}=r_{14}r_{23}$. In that case the recovered
+fidelities are unique, and their squares are
+\[
+ \frac{r_{12}r_{13}}{r_{23}},\quad
+ \frac{r_{12}r_{23}}{r_{13}},\quad
+ \frac{r_{34}r_{13}}{r_{14}},\quad
+ \frac{r_{34}r_{14}}{r_{13}},\quad
+ \frac{r_{13}r_{24}}{r_{12}r_{34}} .
+\]
+\end{lemma}
+\begin{proof}
+The path-product equations imply the identity and the five
+ratios. Conversely all displayed squared parameters belong
+to $(0,1)$ under the strict inequalities. Their positive
+square roots give the two within-cherry products directly.
+For the four cross products, use the stated identity to
+simplify the squared path products to $r_{ij}^2$. Positivity
+gives equality without a sign choice.
+\end{proof}
+
+\begin{theorem}[Positive two-topology mimicry of pair data]\label{thm:match}
+Fix any positive quartet $A$ with pair vector $r$ and fix
+either alternative split. For the alternative $B=13\mid24$,
+for every $0<\lambda<m(r)/8$ there exist positive parameters
+on $A$ and $B$ with pair vectors $R,U$ such that
+$r=(1-\lambda)R+\lambda U$. Under exchange of labels 3 and 4
+the analogous statement applies to the other alternative.
+\end{theorem}
+\begin{proof}
+Write $r$ in terms of its pendant fidelities $a_i$ and its
+internal fidelity $b$. Put $k=1/16$. On $B$ choose pendant
+fidelities $(a_1/2,a_2/4,a_3/4,a_4/2)$ and internal fidelity $c$.
+Denote their pair vector by $U(c)$. The normalized cross
+coordinates $U_{ij}/(a_i a_j)$ in order $(13,24,14,23)$ are
+$(2k,2k,4kc,kc)$. With $t=\lambda k/b$, imposing the cross
+identity on $R=(r-\lambda U(c))/(1-\lambda)$ is therefore
+\[
+ (b-2\lambda k)^2-(b-4\lambda k c)(b-\lambda k c)=0,
+\]
+or $5c-4+4t(1-c^2)=0$. Since $m(r)<b$, our weight bound
+gives $0<t<1/128$. The last polynomial is negative at $1/2$,
+positive at $4/5$, and strictly increasing on that interval.
+There is one root $c\in(1/2,4/5)$, obtainable by bisection.
+
+It remains to check the strict inequalities defining the
+positive $A$ image. Let $\epsilon=\|R-r\|_\infty$.
+All pair fidelities of $r$ and $U$ are in $(0,1)$, giving
+$\epsilon\le\lambda/(1-\lambda)<m(r)/7$. In particular
+$R$ is positive and its entries are at most 2. Each product
+in $m$ changes by at most $3\epsilon$, since the factors
+of $r$ are at most one and those of $R$ at most two.
+Every slack in $m$ therefore changes by at most
+$6\epsilon<m(r)$. Lemma~\ref{lem:image} proves the claim.
+\end{proof}
+
+The argument also gives open ambiguity for nonadditive
+observations. For fixed $\lambda$, keep the competing pendant
+fidelities anchored at their values in the proof, and let $v$
+be an observed vector near $r$. The cross identity for
+$(v-\lambda U(c))/(1-\lambda)$ has strictly opposite signs at
+$c=1/2,4/5$ at $v=r$. Those signs persist in a neighborhood.
+All positivity slacks are bounded away from zero for every
+$c$ in that compact interval at $v=r$, by the uniform
+perturbation estimate, so persist there in a neighborhood.
+The same construction for $14\mid23$ works on another
+neighborhood, with its corresponding weight or with both
+weights chosen below both bounds. The intersection of these
+neighborhoods is open in the six pair coordinates, and each
+of its vectors has both two-tree explanations. By continuity
+the corrected distances near $r$ satisfy the strict metric
+triangle inequalities. Off the three corrected four-point
+tie hypersurfaces they are genuinely nonadditive. These
+complements are open and dense locally, as the tie
+equalities are nonzero polynomial cross-product identities.
+
+\section{Grafting and the first distinguishing moment}
+At an edge of an unrooted binary tree the four outgoing arms
+attach to four fixed rooted subtrees. Replace the five
+fidelities in these arms and the intervening edge using
+Theorem~\ref{thm:match}, in each of the two topologies.
+Keep all other subtrees and their parameters identical.
+Within each block the pair paths stay in the common subtree.
+For two leaves in different blocks the pair fidelity is an
+attachment pair fidelity times the two unaltered path
+fidelities from those leaves to their attachment vertices.
+This shows the construction extends across every NNI, on
+any fixed number of leaves, with the same weight bound
+applied to the attachment quartet.
+
+For CFN, encode states as signs. All odd sign moments vanish
+by stationarity and sign symmetry. The pair sign moments are
+exactly $r$. Hence the matched models have the same joint
+marginals on every set of at most three leaves. Let
+$P=a_1a_2a_3a_4$ for the attachment quartet. The unmixed
+fourth sign moment is $P$. Under the mixture of the proof,
+the $A$ term uses fourth moment $R_{12}R_{34}$ and the $B$
+term uses $U_{13}U_{24}$, by the even-edge path rule for CFN.
+Their weighted sum divided by $P$ is
+\[
+             \frac{(1-2\lambda k c)^2}{1-\lambda}
+                       +4\lambda k^2 .
+\]
+The first summand exceeds one, because
+$1-4\lambda k c+4\lambda^2 k^2 c^2>1-\lambda$.
+Thus one fourth sign moment distinguishes the constructed
+sources. On the full tree, a representative leaf from each
+of the four blocks multiplies both moments by the same
+positive product of four within-block path fidelities.
+
+\section{One empirical distance matrix}
+Equal limiting distance matrices leave open the use of fluctuations of the empirical matrix. The next result
+controls the best possible test from that aggregate data.
+Let $Z$ be the $d=\binom{n}{2}$ mismatch indicators at a single
+site. Counts at $m$ sites are $S_m=\sum_{i=1}^m Z_i$.
+They are equivalent to the empirical Hamming matrix.
+
+\begin{theorem}[Asymptotic testing error from one aggregate]\label{thm:tv}
+Fix $n$ and two strictly positive laws on site patterns over
+the same alphabet with at least two states. Suppose they
+have the same pair mismatch probabilities. Write $P_m,Q_m$
+for their laws of $S_m$ with independent identically
+distributed sites. Then
+\[
+ \lim_{m\to\infty}\|P_m-Q_m\|_{\mathrm{TV}}
+      =\|N(0,\Sigma_P)-N(0,\Sigma_Q)\|_{\mathrm{TV}}<1 ,
+\]
+where $\Sigma_P,\Sigma_Q$ are the single-site covariance
+matrices of $Z$ under the respective laws. No sequence of
+tests based on one empirical Hamming matrix, or on a
+deterministic transformation of it, consistently distinguishes
+the two fixed laws.
+\end{theorem}
+\begin{proof}
+Both laws give positive mass on the same finite support of
+$Z$. It contains zero and every binary cut vector $\delta_A$.
+The latter span $\mathbb R^d$, since
+$2e_{ij}=\delta_{\{i\}}+\delta_{\{j\}}-\delta_{\{i,j\}}$
+for the coordinate vector $e_{ij}$. Thus the covariance
+matrices are positive definite. Take a lattice basis for
+the full-rank lattice generated by the support, expressing
+the observations in that basis. Both transformed laws have
+support generating $\mathbb Z^d$. Their characteristic
+functions have modulus strictly less than one on the
+fundamental torus away from zero. Indeed modulus one means
+that the exponentials coincide on all supported vectors,
+and the zero vector and lattice-generation property force
+the frequency to be zero on the torus.
+
+Let $\mu$ be their common mean in lattice coordinates. For
+each law Fourier inversion gives the lattice local limit
+estimate, uniformly in $s\in\mathbb Z^d$,
+\[
+ m^{d/2}\Pr(S_m=s)=
+     g_\Sigma\bigl((s-m\mu)/\sqrt m\bigr)+o(1),
+\]
+where $g_\Sigma$ is the centered normal density in those
+coordinates. Here is the usual short proof in this finite
+support case. Outside a fixed neighborhood of zero the
+characteristic function is bounded in modulus by some
+$\rho<1$. In that neighborhood its centered version expands
+as $1-\frac12 t^{\mathsf T}\Sigma t+O(\|t\|^3)$ and is
+bounded by $\exp(-c\|t\|^2)$ for a constant $c>0$.
+Rescale the inversion integral by $t=u/\sqrt m$.
+The rescaled integrands converge in $L^1$ by the Gaussian
+bound and the exponentially small outside part. The Fourier
+phase depending on $s$ has modulus one, so the error is
+uniform in $s$.
+
+On a ball of radius $K\sqrt m$ about $m\mu$, the local limit
+errors sum to $o(1)$ for fixed $K$, because the count of
+lattice points is $O(m^{d/2})$. The leading terms in the
+half-sum of absolute probability differences are Riemann
+sums for the difference of the two normal densities.
+Outside the ball the probability sums are bounded by
+Chebyshev's inequality with a bound tending to zero as
+$K\to\infty$, and the Gaussian tails vanish as well.
+This proves the asserted convergence. Returning from
+lattice coordinates preserves the total variation between
+the two normal laws. The densities are both strictly
+positive, so their total variation is strictly smaller
+than one. The minimum sum of type I and type II error
+probabilities is one minus total variation, and data
+processing applies to every transformation of the counts.
+\end{proof}
+
+The equal-input source ambiguity therefore survives the use
+of the overall distance matrix from a long independent-site
+alignment. The fourth moment shows what extra joint
+information resolves these particular binary examples.
+This leaves open attribution among detailed transfer,
+nonstationary and correlated-site models from richer
+observations.
+
+\paragraph{Credits.}
+Francesca Tria, Emanuele Caglioti, Vittorio Loreto and Andrea
+Pagnani posed the original question. The-Anh Vu-Le directed
+research for the Formal Phylogenetics project. OpenAI Codex
+developed the draft argument, exact checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{tria} F. Tria, E. Caglioti, V. Loreto, and A. Pagnani.
+\emph{A stochastic local search algorithm for distance-based
+phylogeny reconstruction}. Mol. Biol. Evol. 27, 2587--2595, 2010.
+\href{https://doi.org/10.1093/molbev/msq154}{DOI}.
+\bibitem{mms} F. A. Matsen, E. Mossel, and M. Steel.
+\emph{Mixed-up trees: the structure of phylogenetic mixtures}.
+Bull. Math. Biol. 70, 1115--1139, 2008.
+\href{https://doi.org/10.1007/s11538-007-9293-y}{DOI}.
+\bibitem{ms} F. A. Matsen and M. Steel.
+\emph{Phylogenetic mixtures on a single tree can mimic a tree of
+another topology}. Syst. Biol. 56, 767--775, 2007.
+\href{https://doi.org/10.1080/10635150701627304}{DOI}.
+\bibitem{bd} H.-J. Bandelt and A. W. M. Dress.
+\emph{A canonical decomposition theory for metrics on a finite set}.
+Adv. Math. 92, 47--105, 1992.
+\href{https://doi.org/10.1016/0001-8708(92)90061-O}{DOI}.
+\bibitem{draft} Formal Phylogenetics project.
+\emph{Phylogenetic mimicry beyond one nearest-neighbor interchange}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1352}{Draft and PR \#1352}.
+\end{thebibliography}
+\end{document}
