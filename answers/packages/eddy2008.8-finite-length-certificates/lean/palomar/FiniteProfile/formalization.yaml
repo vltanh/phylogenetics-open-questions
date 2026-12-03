@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Certified finite-length score tails for short profile HMMs"
+  description: "Exact Viterbi ceilings, certified Forward and Viterbi tails, and a fixed-core limit."
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.PR", "q-bio.QM"]
+  msc2020: ["60J10", "60F15", "68Q45", "92D20"]
+sources:
+  - title: "Certified finite-length score tails for short profile HMMs"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "The manuscript and rational verification routines are bundled."
+  - title: "A probabilistic model of local sequence alignment that simplifies statistical significance estimation"
+    authors: ["Sean R. Eddy"]
+    type: article
+    id: "doi:10.1371/journal.pcbi.1000069"
+    location: "PLoS Computational Biology 4(5), e1000069 (2008)"
+    relationship: background
+    note: "Figure 1, length factor on pp. 8–9, and finite length question on p. 12."
+    author_endorsement: not-contacted
+status:
+  scope: "Eight uncompiled theorem statements with unfinished proofs."
+  sorry_count: 8
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Derived the results, drafted the manuscript and Lean declarations, and wrote the exact checks. Directed by The-Anh Vu-Le."
+fidelity:
+  divergences: "The finite Lean statements take the silently folded matrices as data. The manuscript's bit complexity and reconstruction of a maximizing word are documented at manuscript and executable-check level. The fixed-profile declarations represent the core by a countable path family with finitely many shortened paths, as in the proof."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Exact rational enumeration checked the finite certificates. Lean compilation and Comparator are deferred."
+alignment:
+  namespace: "FiniteProfileChallenge"
+  statements:
+    - source: "Theorem 1, exact Viterbi endpoint"
+      lean: "FiniteProfileChallenge.viterbi_ceiling"
+      module: "FiniteProfile.Solution"
+      status: draft
+    - source: "Theorem 1, upper and lower suffix envelopes"
+      lean: "FiniteProfileChallenge.prefix_bounds"
+      module: "FiniteProfile.Solution"
+      status: draft
+    - source: "Theorem 2, pathwise score, tail and endpoint certificates"
+      lean: "FiniteProfileChallenge.rounded_certificates"
+      module: "FiniteProfile.Solution"
+      status: draft
+    - source: "Theorem 2, propagation of rounded probability masses"
+      lean: "FiniteProfileChallenge.rounded_state_update"
+      module: "FiniteProfile.Solution"
+      status: draft
+    - source: "Proposition 3, score concentration in short unihit profiles"
+      lean: "FiniteProfileChallenge.low_information_bound"
+      module: "FiniteProfile.Solution"
+      status: draft
+    - source: "Proposition 4, two-match endpoint values and atom masses"
+      lean: "FiniteProfileChallenge.two_match_example"
+      module: "FiniteProfile.Solution"
+      status: draft
+    - source: "Theorem 5, almost sure raw and conditional limits"
+      lean: "FiniteProfileChallenge.fixed_core_limits"
+      module: "FiniteProfile.Solution"
+      status: draft
+    - source: "Theorem 5, endpoint attained by disjoint windows"
+      lean: "FiniteProfileChallenge.fixed_core_saturation"
+      module: "FiniteProfile.Solution"
+      status: draft
