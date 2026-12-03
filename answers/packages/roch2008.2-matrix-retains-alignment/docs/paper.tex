@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\title{When joint pairwise counts retain the entire phylogenetic alignment}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a finite logarithmic lower bound for exact tree recovery
+from jointly observed pairwise counts, even on a single balanced
+shape with common branch lengths. We also bound the potential
+information loss of the pairwise statistic in Roch's definition.
+For any finite-alphabet Markov tree model with uniformly
+nondeterministic terminal emission of one state, exact pairwise
+tables recover the full alignment up to column permutation with
+exponentially high probability when the number of sites is
+sublinear in the number of leaves. The decoder takes time
+polynomial in the number of leaves when the number of sites is
+logarithmic. For binary symmetric evolution the same inference
+guarantee holds from raw Hamming distances without site
+marginals, using independent site complementation symmetry.
+\end{abstract}
+
+\section{Observable data and earlier bounds}
+
+Roch~\cite[Definition 7, p.~732]{roch08} defines distance-based
+methods as procedures with input the full collection of
+empirical bivariate character tables between leaves.
+Each table is computed from the same aligned sites.
+The source asks for lower bounds on p.~731, and points
+out that joint fluctuations of the tables carry information
+beyond the population pair laws. A later paper gives an
+$O(\log n)$ upper bound in the Kesten--Stigum regime
+with discretized short branch lengths~\cite[Theorem 3]{roch13}.
+The all-method logarithmic lower bound by counting
+data configurations is also standard~\cite[Introduction]{dmr}.
+Our contribution is a finite version on the homogeneous
+balanced family, and an explicit information-equivalence
+bound for the exact jointly observed statistic, including
+finite alphabets and arbitrary fixed internal parameters.
+
+Fix $n$ leaves, $k$ observed sites and alphabet $[r]$.
+Write $X_{it}$ for the state at leaf $i$ and site $t$ and
+\[
+ C_{ij}(a,b)=\sum_{t=1}^k \boldsymbol 1_{X_{it}=a,X_{jt}=b}.
+\]
+These integer tables are equivalent to the source's
+$k^{-1}C_{ij}$. We assume $n\ge2,k\ge1$. Marginal counts
+can be obtained by summing any pair table containing the
+given leaf. The tables can also be counted for diagonal
+pairs deterministically from the marginals. The data
+are generated from independent identically distributed
+sites in a Markov tree, and a fixed symbol $0$ has
+conditional probability in $[\delta,1-\delta]$ for each
+leaf given its parent state, with $0<\delta\le1/2$.
+For example the terminal transition probabilities may
+all be bounded below by a positive constant. The proof
+does not need internal edge bounds or a clock.
+
+\section{Hypercube columns from joint tables}
+
+Define $Z_{it}=2\boldsymbol 1_{X_{it}=0}-1$.
+The Gram matrix $G=ZZ^{\mathsf T}$ and row sums
+$s=Z\boldsymbol 1$ follow from the pair tables. For instance
+$G_{ij}=4C_{ij}(0,0)-2c_i(0)-2c_j(0)+k$, where
+$c_i(0)$ is the marginal count. The diagonal is $k$.
+
+\begin{lemma}\label{lem:matrix}
+Suppose all entries of an $n$ by $k$ sign matrix $Z$ are
+independent and each sign has probability at least $\delta$,
+with possibly different probabilities. Let $h=\lfloor n/2\rfloor$
+and assume $h\delta\ge2k$. Then except with probability at most
+\[
+    \mathcal E(n,k,\delta)
+       = e^{-h\delta/8}+2^k e^{-(n-h)\delta^2},
+\]
+the first $h$ rows have column rank $k$ and
+\[
+  \operatorname{col}(Z)\cap\{-1,1\}^n
+     =\{\pm Z_{\cdot 1},\ldots,\pm Z_{\cdot k}\}.
+\]
+\end{lemma}
+\begin{proof}
+Conditional on any collection of previous rows spanning a
+proper subspace, take a nonzero vector perpendicular to that
+space. Given all but one coordinate with nonzero coefficient,
+at most one value of the remaining sign makes the dot product
+zero. The next row therefore increases rank with probability
+at least $\delta$. If the rank reaches $k$, continue to count
+every subsequent step as a success. Conditional success
+probabilities are at least $\delta$ throughout, so their sum
+stochastically dominates a binomial of size $h$ and rate
+$\delta$. This domination follows by drawing each successive
+binary success with a uniform random variable and comparing
+its threshold to $\delta$. The binomial bound at half its
+mean is at most $e^{-h\delta/8}$.
+
+Now fix the first $h$ rows with full rank and choose $k$
+independent rows $B$ among them. For every sign vector $b$
+of length $k$ there is at most one coefficient vector $v$
+for which $(Zv)_B=b$. There are thus at most $2^k$
+candidates for an additional cube vector. If $v$ is a
+signed coordinate unit vector, it only gives the listed
+columns. If $v$ is zero or has exactly one nonzero entry
+of absolute value other than one, it fails on every
+additional row. If $v$ has at least two nonzero entries,
+fix all other signs of a subsequent random row. The four
+possible dot products cannot all be signs. Indeed if both
+values obtained by changing either individual sign were
+always signs, their nonzero difference would have absolute
+value two for each coordinate. Both chosen coefficients
+would then have absolute value one. Choosing both signs
+to add and to subtract would give two values four apart,
+which cannot both be signs. Each of the four choices has
+conditional probability at least $\delta^2$. Hence a
+candidate other than the listed columns survives all
+remaining rows with probability at most
+$(1-\delta^2)^{n-h}$. A union bound proves the result.
+\end{proof}
+
+\begin{theorem}\label{thm:invert}
+In the Markov tree model above, there is a deterministic
+decoder of the pairwise tables that recovers the unordered
+multiset of site patterns except with probability at most
+$\mathcal E(n,k,\delta)$, when $h\delta\ge2k$.
+Its arithmetic complexity is
+$\operatorname{poly}(n,k,r)+O(nk2^k)$ and its arithmetic
+can be performed exactly on rationals with polynomial bit
+length. This is polynomial time for $k=O(\log n)$.
+\end{theorem}
+\begin{proof}
+Conditional on all internal states at all sites, the sign
+entries $Z_{it}$ are mutually independent and satisfy the
+probability bound of Lemma~\ref{lem:matrix}. Its error bound
+is independent of the conditioning, so holds unconditionally.
+On the good event the full-rank Gram submatrix of a row
+basis $B$ identifies $\operatorname{col}(Z)$. In fact for
+every vector in this space its entries on $B$ determine it
+uniquely, and for a given vector $b$ on $B$ it is
+\[
+         G_{\cdot B}(G_{BB})^{-1}b.
+\]
+Choose $B$ by exact rank elimination on $G$. Enumerate
+the $2^k$ sign vectors $b$, retaining each output
+with only sign entries. This enumerates every cube vector
+in the column space, a specialization of the coordinate
+enumeration of Slawski, Hein and Lutsik~\cite[Algorithm 1]{shl}.
+The recovery argument for the random space differs from
+the uniform cube model studied by
+Odlyzko~\cite[Theorem 1]{odlyzko}; the conditional biases
+here can vary with both leaf and site.
+
+On the good event the retained vectors come in exactly
+$k$ opposite pairs. Choose any order and one representative
+from each pair, giving a sign matrix $U$ of rank $k$.
+Since $s=Z\boldsymbol 1$ and each original column occurs
+as one of these representatives or its negative, solve
+$U a=s$. The solution is unique and its entries are signs.
+Thus $Z'=U\operatorname{diag}(a)$ gives $Z$ up to site
+permutation. Rank and Gram checks can reject an invalid
+representative on other inputs.
+
+For each leaf $i$ and letter $b$ write
+$q_{ib,t}=\boldsymbol 1_{X_{it}=b}$ for its indicator row
+in that same recovered site order. For each basis leaf
+$j\in B$, the cross product with the recovered sign row
+equals $2C_{ji}(0,b)-c_i(b)$. The $k$ by $k$ matrix
+$Z'_{B\cdot}$ is invertible, so these cross products determine
+$q_{ib}$ by a linear solve. Together the indicator rows
+determine every site pattern. Check indicator entries,
+one state per leaf and site, and the resulting pair tables.
+These operations are exact. Determinants of the integer
+submatrices have $O(k\log(k+1))$ bits by Hadamard's bound
+for a sign submatrix and its squared Gram determinant.
+Gaussian elimination over rationals or fraction-free
+elimination gives polynomial bit overhead. Enumeration
+requires $O(nk2^k)$ arithmetic operations after the basis
+map is precomputed.
+\end{proof}
+
+For binary data, raw Hamming counts alone give $G$ with
+$G_{ij}=k-2d_{ij}$, where $d_{ij}$ counts disagreements.
+They omit $s$. On the good event they recover the alignment
+up to site complements as well as site permutation.
+The CFN law is invariant under simultaneously negating
+all leaf states in each site because the root is uniform
+and the transition rule is sign-symmetric. Thus site
+complementation leaves likelihood and all other
+symmetrized estimators unaffected.
+
+\section{Consequences for sequence-length lower bounds}
+
+\begin{theorem}\label{thm:rates}
+For any collection of models satisfying the preceding terminal
+condition uniformly, and any inference problem with loss in
+$[0,1]$, the optimal worst-case risk with the pairwise
+tables exceeds the optimal full-alignment risk by at most
+$\mathcal E(n,k,\delta)$ when $h\delta\ge 2k$.
+For binary CFN this also holds with only exact Hamming
+counts. In particular the experiments are equivalent up
+to exponentially small error for fixed $\delta$ and $k=o(n)$.
+\end{theorem}
+\begin{proof}
+The tables are a deterministic function of the full alignment,
+so they cannot give smaller optimal risk. To pass in the
+other direction, decode the unordered patterns and uniformly
+permute their order. For every model the observed order is
+uniform conditional on its multiset by independent identical
+site laws. Successful uniqueness of the decoded multiset
+is a property of the tables, and its probability is at
+least $1-\mathcal E$. If failure occurs the decoder may
+use an arbitrary output. Couple the resulting ordered
+alignment to the observed ordered alignment on the
+successful event. The resulting risk differs by at most
+the failure probability for every model. In the binary
+Hamming case, independently complement each reconstructed
+site with probability one half and then permute.
+Uniformity on the signed permutation orbit follows from
+the sign and order symmetries. The same coupling applies.
+\end{proof}
+
+We also record the absolute sequence-length requirement.
+For $n=2^j\ge4$, let the $n$ labels range over a complete
+balanced tree with every edge given the same admissible
+positive length. There are at least $n!/2^{n-1}$ distinct
+unrooted labeled hypotheses. The rooted complete tree
+has $(n-1)$ internal vertices with a possible child swap
+at each; on suppressing the root, the edge joining the
+equal halves still specifies the center and distinguishes
+the same automorphisms. Consequently relabeling has
+orbits of the stated size. This family is admissible
+even under the source's homogeneous molecular clock
+and uses one common rate matrix.
+With a uniform prior on $M$ labeled hypotheses and
+$N_{\rm obs}$ possible observations the mean success
+probability of any decoder is at most $N_{\rm obs}/M$.
+For each observation, the sum over hypotheses of its
+probability times the decision chance for that hypothesis
+is at most one. This proves the bound by summation.
+The full alignment has at most $r^{nk}$ possibilities,
+so also for the pairwise statistic, success at least
+$1-\eta$ uniformly requires
+\[
+   k\ge
+   \frac{\log(n!)-(n-1)\log2+\log(1-\eta)}{n\log r}.
+\]
+This is $(\log n)/\log r-O(1)$ for fixed $\eta$ and $r$.
+Using the number of unordered pattern multisets instead
+of $r^{nk}$ also gives a finite counting bound, though the
+leading logarithmic term is the same. With the later
+short-edge upper bound of Roch~\cite{roch13}, the order
+for distance methods is logarithmic in that regime.
+Theorem~\ref{thm:rates} rules out a larger information-theoretic
+requirement from loss in the exact pairwise statistic
+throughout the sublinear-site regime where the full
+alignment succeeds. Lower bounds may still apply to
+restricted estimators, rounded or truncated distances,
+or computationally constrained procedures. The decoder
+has exponential dependence on $k$ outside the
+logarithmic-site regime.
+
+\paragraph{Credit.}
+S\'ebastien Roch formulated the question and identified
+the significance of joint pairwise information. The-Anh
+Vu-Le directed the investigation. OpenAI Codex derived
+the decoding and risk comparison and prepared the
+manuscript, implementation and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{roch08} S. Roch. Sequence-length requirement of
+distance-based phylogeny reconstruction: Breaking the
+polynomial barrier. \emph{FOCS}, 729--738 (2008).
+\href{https://doi.org/10.1109/FOCS.2008.77}{DOI}.
+\bibitem{roch13} S. Roch. Phase transition in distance-based
+phylogeny reconstruction. \emph{Ann. Appl. Probab.} 23,
+693--721 (2013).
+\href{https://arxiv.org/abs/1108.5781}{Author version}.
+\bibitem{dmr} C. Daskalakis, E. Mossel and S. Roch.
+Evolutionary trees and the Ising model on the Bethe lattice.
+\emph{Probab. Theory Related Fields} 149, 149--189 (2011).
+\href{https://doi.org/10.1007/s00440-009-0246-2}{DOI}.
+\bibitem{shl} M. Slawski, M. Hein and P. Lutsik.
+Matrix factorization with binary components.
+\emph{NeurIPS} 26, 3210--3218 (2013).
+\href{https://arxiv.org/abs/1401.6024}{Author version}.
+\bibitem{odlyzko} A. M. Odlyzko. On subspaces spanned by
+random selections of $\pm1$ vectors.
+\emph{J. Combin. Theory Ser. A} 47, 124--133 (1988).
+\href{https://www-users.cse.umn.edu/~odlyzko/doc/arch/random.vectors.pdf}{Author copy}.
+\end{thebibliography}
+\end{document}
