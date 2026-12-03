@@ -26,7 +26,7 @@ theorem cutList_subset (t : Shape) (offset : ℕ) :
   | fork l r ihl ihr =>
     intro A hA
     simp only [cutList, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hA
-    rcases hA with (rfl | rfl) | hA | hA
+    rcases hA with ((rfl | rfl) | hA) | hA
     · intro x hx
       simp only [mem_Ico, leaves] at hx ⊢
       omega
@@ -70,14 +70,18 @@ theorem rootedMean_is_sampleMean (t : Shape) (m : ℕ) (hm : m ≤ leaves t) :
     intro A hA
     have hsub : A ⊆ range (leaves t) := by
       simpa only [zero_add, Nat.Ico_zero_eq_range] using cutList_subset t 0 A hA
-    simpa only [rootedPD, sum_singleton, one_mul, card_range] using
-      expected_rooted (range (leaves t)) ({()} : Finset Unit) (fun _ => A)
-        (fun _ => (1 : ℝ)) (fun _ _ => hsub) m (by simpa using hm)
+    have hpd : rootedPD ({()} : Finset Unit) (fun _ => A) (fun _ => (1 : ℝ)) = hit A := by
+      funext S
+      simp [rootedPD]
+    have h := expected_rooted (range (leaves t)) ({()} : Finset Unit) (fun _ => A)
+      (fun _ => (1 : ℝ)) (fun _ _ => hsub) m (by simpa using hm)
+    rw [hpd] at h
+    simpa only [sum_singleton, one_mul, card_range] using h
   rw [he]
   have hc := congrArg
     (fun z : Multiset ℕ => (z.map (fun a => rootedKernel (leaves t) a m)).sum)
     (cutList_sizes t 0)
-  simpa only [Multiset.map_coe, Multiset.sum_coe, List.map_map, Function.comp_apply,
+  simpa only [Multiset.map_coe, Multiset.sum_coe, List.map_map, Function.comp_def,
     rootedMean] using hc
 
 theorem unrootedMean_is_sampleMean (t : Shape) (m : ℕ) (hm0 : 0 < m)
@@ -95,14 +99,19 @@ theorem unrootedMean_is_sampleMean (t : Shape) (m : ℕ) (hm0 : 0 < m)
     intro A hA
     have hsub : A ⊆ range (leaves t) := by
       simpa only [zero_add, Nat.Ico_zero_eq_range] using cutList_subset t 0 A hA
-    simpa only [unrootedPD, sum_singleton, one_mul, card_range] using
-      expected_unrooted (range (leaves t)) ({()} : Finset Unit) (fun _ => A)
-        (fun _ => (1 : ℝ)) (fun _ _ => hsub) m hm0 (by simpa using hm)
+    have hpd : unrootedPD (range (leaves t)) ({()} : Finset Unit) (fun _ => A)
+        (fun _ => (1 : ℝ)) = fun S => hit A S * hit (range (leaves t) \ A) S := by
+      funext S
+      simp [unrootedPD]
+    have h := expected_unrooted (range (leaves t)) ({()} : Finset Unit) (fun _ => A)
+      (fun _ => (1 : ℝ)) (fun _ _ => hsub) m hm0 (by simpa using hm)
+    rw [hpd] at h
+    simpa only [sum_singleton, one_mul, card_range] using h
   rw [he]
   have hc := congrArg
     (fun z : Multiset ℕ => (z.map (fun a => unrootedKernel (leaves t) a m)).sum)
     (cutList_sizes t 0)
-  simpa only [Multiset.map_coe, Multiset.sum_coe, List.map_map, Function.comp_apply,
+  simpa only [Multiset.map_coe, Multiset.sum_coe, List.map_map, Function.comp_def,
     unrootedMean] using hc
 
 end Shape

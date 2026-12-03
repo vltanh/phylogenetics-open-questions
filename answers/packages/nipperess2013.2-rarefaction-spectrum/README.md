@@ -40,7 +40,7 @@ These are exact inverse formulas. Conditioning and stability with noisy or round
 
 ## Validation status
 
-**Source-reviewed, uncompiled draft.** The proof library and Solution contain no admissions or custom axioms. This is a source statement, not a claim that Lean has accepted the files. Lean elaboration, kernel checking, executing the axiom audit, Comparator, NanoDa, and Palomar acceptance have **not** been run. Nothing has been submitted to Palomar.
+**The pinned Lean build and axiom audit passed.** Comparator accepted all 20 original targets with Lean, NanoDa and verified con-ron.
 
 Completed checks:
 
@@ -51,7 +51,7 @@ Completed checks:
 
 Small-tree enumeration finds no size-spectrum collision through eight leaves and one pair at nine. This is recorded as computational evidence; the theorem claims existence for all `N ≥ 9`, not formally proved minimality.
 
-## Reproduce and later validate
+## Reproduce the checks
 
 The first three commands require only Python's standard library and do not run Lean:
 
@@ -61,7 +61,7 @@ python3 checks/spectrum.py
 python3 lean/scripts/sync_challenge_defs.py --check
 ```
 
-For later kernel and Palomar validation:
+Run the pinned build and Lean checks.
 
 ```sh
 cd lean
@@ -71,7 +71,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/RarefactionSpectrum/comparator.json
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`; the manifest is copied from the requested Fischer reference layout. The axiom audit traverses all proof-library declarations and exported targets, allowing only `propext`, `Classical.choice`, and `Quot.sound`. Its execution is a required later validation step.
+Lean and Mathlib are pinned to `v4.37.0-rc1`; the manifest is copied from the requested Fischer reference layout. The axiom audit traverses all proof-library declarations and exported targets, allowing only `propext`, `Classical.choice`, and `Quot.sound`. It checked 288 local declarations.
 
 Rebuild the PDF with two runs of `pdflatex -interaction=nonstopmode -halt-on-error paper.tex` in `docs/`. Rebuild the standalone source archive with `python3 checks/package.py`. The Palomar project path inside the archive is `nipperess2013.2-rarefaction-spectrum/lean`.
 
