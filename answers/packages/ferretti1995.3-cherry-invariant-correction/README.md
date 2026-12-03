@@ -1,8 +1,10 @@
 # Five necessary cherry equations
 
-Correction to catalogue question **ferretti1995.3**, Ferretti and Sankoff (1995), Section 5.3, pp. 155–156.
+**Partial progress on catalogue question `ferretti1995.3`**, Ferretti and Sankoff (1995), Section 5.3, pp. 155–156.
 
-The source predicts two further dependencies that would reduce four quadratic invariants to two. The draft shows that **none of the four can be removed by a regular local elimination**, and that an earlier reduction already lost a necessary fifth quadratic. Arbitrary rational identities with poles on the model are a different matter and are not denied.
+The source asks for two further dependencies among the four displayed quadratics, with coefficients that are quotients of polynomials in the frequencies (p. 156). It imposes no regularity requirement. **This package does not produce those two dependencies and does not settle that literal request.** It establishes a correction to regular local equation elimination, which is an additional, explicitly stated scope restriction.
+
+The development shows that **none of the four can be removed by a regular local elimination**, and that an earlier reduction already lost a necessary fifth quadratic. Arbitrary rational identities with poles on the model are a different matter and are not denied.
 
 ## Results
 
