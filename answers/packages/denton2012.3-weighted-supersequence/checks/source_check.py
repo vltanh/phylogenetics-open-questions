@@ -83,7 +83,7 @@ def main():
     assert manifest['name'] == 'TrivialAlignment'
     assert next(p for p in manifest['packages'] if p['name'] == 'mathlib')['rev'] == \
         '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
-    print(f'Passed source/placeholder, official schema and dependency checks: {len(proof_files)} files, 40 targets. This static check does not invoke Lean; VERIFICATION.md records the completed runtime checks.')
+    print(f'Passed source/placeholder, official schema and dependency checks: {len(proof_files)} files, 40 targets.')
 
 
 if __name__ == '__main__':
