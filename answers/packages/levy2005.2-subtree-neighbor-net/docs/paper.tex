@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\title{Subtree-weight Neighbor-Net and the exact identifiability threshold}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a subtree-weight analogue of Neighbor-Net for the split diversity of a weighted circular split system. The sum projection used for subtree-weight neighbor joining sends circular split diversity to a circular pair metric. Neighbor-Net therefore supplies a correct order, after which a closed inversion recovers every identifiable weight. All split weights are identifiable exactly when $n\ge2m-1$, for complete weights on the $m$-taxon subsets. Below that threshold we characterize all ambiguity and reconstruct a canonical weighted split system with the same split diversity. The resulting algorithm recognizes the exact model and fits nonnegative weights to the original $m$-table when noise is present. On a supplied compatible order, we give a sharp bound for each identifiable nontrivial split weight.
+\end{abstract}
+
+\section{Problem}
+Levy, Yoshida and Pachter \cite{lyp}, Discussion p.~496, ask for a subtree-weight analogue of Neighbor-Net \cite{nn}. Their Eq.~(1) summarizes a table of $m$-subtree weights by a sum over all subsets containing each pair. We extend this approach from trees to circular split systems and keep Neighbor-Net's two stages of ordering and weight estimation.
+
+Let $X$ have $n\ge4$ taxa and let $2\le m<n$. A split $A|B$ partitions $X$ into two nonempty parts. A split is circular for a cyclic order of $X$ if its parts are intervals in that order. The system has nonnegative weights $w_S$ and is circular when its positive splits share a compatible cyclic order. We identify systems with their split-weight functions. For $R\in\bin Xm$, define
+\[
+ D(R)=\sum_{S=A|B}w_S\,\one\{R\cap A\ne\varnothing,\ R\cap B\ne\varnothing\}.
+\]
+This is the size-$m$ restriction of split diversity \cite{sd}. For the splits of a weighted tree, it equals the total length of the subtree spanning $R$. On a circular split network, it counts each crossed split once. Pachter and Speyer \cite[Theorem]{ps} established the threshold $n\ge2m-1$ for weighted trees. We recover the same threshold for the larger class of circular systems and derive the complete ambiguity below it.
+
+\section{Projection and exact order}
+Define the pair projection $s_{ij}=\sum_{R\supseteq\{i,j\}}D(R)$ for distinct $i,j$, with $s_{ii}=0$. Let $M=\bin{n-2}{m-2}$ and let $c(H)=\bin{|H|-2}{m-2}$ for $|H|\ge2$, with $c(H)=0$ otherwise. A binomial coefficient vanishes if its upper index is smaller than its nonnegative lower index.
+
+\begin{lemma}[One split under the projection]\label{lem:proj}
+For $S=A|B$, let $u_i(S)=(M-c(H))/2$ when $i\in H$ and let $b_S=(c(A)+c(B))/2$. Its coefficient in $s_{ij}$ is
+\[
+ u_i(S)+u_j(S)+b_S\,\one\{S\text{ separates }i,j\}.
+\]
+All three terms are nonnegative. The coefficient $b_S$ is positive if and only if at least one side of $S$ has $m$ or more taxa.
+\end{lemma}
+\begin{proof}
+Among the $M$ subsets containing $i,j$, every one crosses $S$ if $i$ and $j$ are on opposite sides. If they are both in $H$, exactly $c(H)$ of those subsets are contained in $H$. The displayed decomposition agrees in both cases. Nonnegativity follows from $0\le c(H)\le M$, and positivity from the binomial formula.
+\end{proof}
+
+Call a nontrivial split \emph{visible} when $b_S>0$. The projection is a nonnegative sum of cut metrics, with weight $b_S w_S$ on each visible nontrivial split, plus a nonnegative contribution to pendant weights. Thus the projected distances are circular whenever $D$ comes from a circular split system. Neighbor-Net on $s$ supplies a compatible order by Bryant, Moulton and Spillner \cite[Theorems 4.1--4.2]{cons}.
+
+For completeness, compatibility does not require the particular order of the original split system. In a circular quartet, at most two of the three two-by-two splits can appear as restrictions, since the split alternating around the four-taxon order is excluded. For any of the three quartet pairings $P$, the sum of the two distances has a common contribution from one-by-three splits, plus twice the total weight of the two-by-two restrictions \emph{other than} $P$. Suppose a positive projected split alternated on some quartet in a candidate Kalmanson order. One pairing $P$ is absent by the original circular order. The alternating pairing is realized by the positive split and differs from $P$. Its sum is strictly smaller than the sum for $P$. This contradicts the Kalmanson inequality that the alternating pairing has greatest sum. Hence every order compatible with $s$ is compatible with all visible splits of the input.
+
+The published pair-weight inverse \cite[Section 4.1.2, Eqs.~(9)--(13)]{bh} uses mixed boundary differences. In the recovered cyclic order, consider the split $S$ specified by gaps $(a,a')$ and $(b,b')$, where primed labels follow their unprimed labels around the circle. The transformed weight is
+\[
+ t_S=\tfrac12\left(s_{ab}+s_{a'b'}-s_{ab'}-s_{a'b}\right).
+\]
+Indeed a split contributes to this expression only if the side indicator changes at both gaps. For a circular split those two changes specify the split uniquely, and the two signs are opposite. The same formula applies when two endpoints coincide, with diagonal distance zero. It therefore gives the projected pendant weights $t_i$ as well.
+
+\section{Identification and recognition}
+Write $P=\bin{n-3}{m-2}$ and $K=M-P$. Here $P>0$. On a pendant split at $i$, its direct coefficient in $s_{ab}$ is $M$ if $i\in\{a,b\}$ and $K$ otherwise. Thus if the source pendant weights are $w_i$ and $W=\sum_i w_i$, their contribution to the projected pendant at $i$ is $Pw_i+KW/2$.
+
+\begin{theorem}[Exact reconstruction and all ambiguous weights]\label{thm:inverse}
+Given a complete $m$-table from a nonnegative weighted circular split system, one Neighbor-Net ordering call on $s$ and a closed inversion recover a circular representative for $D$. It has the original visible nontrivial weights $w_S=t_S/b_S$, no invisible splits, and pendant weights
+\[
+ p_i=\frac{r_i-KW^*/2}{P},\qquad
+ r_i=t_i-\sum_{S\mathrm{\ visible\ nontrivial}}u_i(S)w_S,\qquad
+ W^*=\frac{\sum_i r_i}{P+nK/2}.
+\]
+Writing $U$ for the total weight of the original invisible splits, $p_i=w_i+U/m$. All split weights are universally identifiable exactly when $n\ge2m-1$.
+
+For $n<2m-1$, every representation keeps the visible nontrivial weights and arises by choosing any compatible circular order, assigning nonnegative weights to invisible splits circular in that order with total $U\le m\min_i p_i$, and using pendant weights $p_i-U/m$.
+\end{theorem}
+\begin{proof}
+The recovered order admits every visible split, and the mixed difference gives its projected weight. Every invisible split has both sides smaller than $m$, so every $m$-subset crosses it. Its contribution to the $m$-table is a constant. Equal pendant weights $U/m$ contribute exactly $U$ on every $m$-subset, and thus can absorb all invisible mass. This replacement remains circular in the recovered order. Subtract the visible nontrivial contributions from $t_i$. For the resulting system of pendants alone, $r_i=Pp_i+K\sum_j p_j/2$. Summing over $i$ gives $W^*$ and substitution gives $p_i$.
+
+All circular explanations have the same $s$. By the order and mixed-difference argument, they have the same visible weights and the same canonical pendants. Redistributing invisible mass as described gives precisely all nonnegative circular explanations.
+
+If $n\ge2m-1$, both sides cannot be smaller than $m$, so there is no ambiguity. If $n<2m-1$, choose a contiguous split with both sides smaller than $m$ and give it unit weight. Its $m$-table is identically one, which also comes from setting each pendant to $1/m$. These are two different circular systems.
+\end{proof}
+
+The inverse also recognizes the model on any nonnegative complete $m$-table. Compute $s$, call Neighbor-Net for its order, calculate the canonical weights on that order and check their nonnegativity and exact fit to every original entry. If these tests pass, the weights witness membership. If $D$ is in the model, Theorem~\ref{thm:inverse} gives the canonical weights and the tests pass. No prior certified compatibility test for the order is required.
+
+The check against the original table matters. Take three disjoint pairs of taxa, choose a fixed disjoint set of $m-3$ taxa, and place signs $(-1)^k$ on the eight subsets obtained by adding one taxon from each pair, where $k$ counts the second choices. Every pair-projection entry cancels, since fixing a pair of taxa leaves at least one choice free. Adding a small multiple of this nonzero signed table to a positive constant gives a nonnegative table with the same projection as the constant. It cannot be in the model, since all circular explanations of the projected metric have the same canonical $m$-table. This construction applies for $m\ge3$ and $n\ge m+3$.
+
+The projection costs $O(m^2\bin{n}{m})$ arithmetic operations. The standard ordering implementation performs $O(n)$ selections and reductions with at most $O(n^2)$ work each. Inversion after ordering costs $O(n^2)$ because each visible split contributes two constants on complementary circular intervals. Interval additions and a prefix sum accumulate the internal contribution to all pendants. To verify the complete table, precompute for each circular interval $G$ the sum of weights whose one side is an interval contained in $G$. An inclusion--exclusion recurrence on intervals computes these sums in $O(n^2)$. A split does not cross $R$ exactly when one side is contained in a gap between consecutive selected taxa. Since $R$ is nonempty, that side is unique. Therefore $D(R)$ equals total split weight minus the gap sums, which costs $O(m)$ per subset supplied in circular order.
+
+\section{Noisy fit and a sharp weight bound}
+For noisy data we use the projected Neighbor-Net order and fit the original $m$-table by nonnegative least squares on that order. The design entry for a subset and a split is their crossing indicator. One needs only visible nontrivial splits and pendants in the design, since invisible mass can be absorbed as above. For a fixed order these columns are linearly independent even for signed coefficients, by the closed inversion. Thus the fit over the canonical nonnegative columns exists and is unique. The least-squares guarantee concerns the selected order.
+
+\begin{theorem}[Sharp known-order perturbation]\label{thm:noise}
+Suppose a compatible order is supplied and every input $m$-entry is perturbed by at most $\epsilon\ge0$ in absolute value. For a visible nontrivial split $S$, its unclipped recovered weight has error at most
+\[
+              \frac{2\bin{n-4}{m-2}}{b_S}\,\epsilon .
+\]
+The bound is attained for each such split.
+\end{theorem}
+\begin{proof}
+The mixed boundary difference before dividing by two has coefficient
+\[
+ (\one_{a\in R}-\one_{a'\in R})
+ (\one_{b\in R}-\one_{b'\in R})
+\]
+on the original $m$-entry for $R$. For a nontrivial split the endpoints are distinct. The coefficient is nonzero only if $R$ contains exactly one taxon in each boundary pair. There are $4\bin{n-4}{m-2}$ such subsets, each with coefficient $+1$ or $-1$. The triangle inequality after division by $2b_S$ gives the bound. Choosing perturbation signs to match the coefficients attains it. A sufficiently large unperturbed constant pendant contribution can make all perturbed entries nonnegative if required.
+\end{proof}
+
+The perturbation theorem assumes a supplied order and concerns the linear inverse before the noisy fit. The reconstruction target is the weighted circular split system.
+
+\paragraph{Credits.}
+Dan Levy, Ruriko Yoshida and Lior Pachter posed the problem. David Bryant, Vincent Moulton and Andreas Spillner developed and proved the ordering algorithm used here. The-Anh Vu-Le directed this work for Formal Phylogenetics. OpenAI Codex developed the mathematical argument, code, checks and draft Lean statements. Lean compilation and Comparator execution were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{lyp} D. Levy, R. Yoshida and L. Pachter. Beyond pairwise distances: Neighbor-Joining with phylogenetic diversity estimates. \emph{Molecular Biology and Evolution} 23 (2006), 491--498. \href{https://doi.org/10.1093/molbev/msj059}{doi:10.1093/molbev/msj059}.
+\bibitem{nn} D. Bryant and V. Moulton. Neighbor-Net: An agglomerative method for the construction of phylogenetic networks. \emph{Molecular Biology and Evolution} 21 (2004), 255--265. \href{https://doi.org/10.1093/molbev/msh018}{doi:10.1093/molbev/msh018}.
+\bibitem{sd} A. Spillner, B. T. Nguyen and V. Moulton. Computing phylogenetic diversity for split systems. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 5 (2008), 235--244. \href{https://doi.org/10.1109/TCBB.2007.70260}{doi:10.1109/TCBB.2007.70260}.
+\bibitem{cons} D. Bryant, V. Moulton and A. Spillner. Consistency of the Neighbor-Net algorithm. \emph{Algorithms for Molecular Biology} 2 (2007), 8. \href{https://doi.org/10.1186/1748-7188-2-8}{doi:10.1186/1748-7188-2-8}.
+\bibitem{ps} L. Pachter and D. E. Speyer. Reconstructing trees from subtree weights. \emph{Applied Mathematics Letters} 17 (2004), 615--621. \href{https://arxiv.org/abs/math/0311156}{arXiv:math/0311156}.
+\bibitem{bh} D. Bryant and D. H. Huson. NeighborNet: Improved algorithms and implementation. \emph{Frontiers in Bioinformatics} 3 (2023), 1178600. \href{https://doi.org/10.3389/fbinf.2023.1178600}{doi:10.3389/fbinf.2023.1178600}.
+\end{thebibliography}
+\end{document}
