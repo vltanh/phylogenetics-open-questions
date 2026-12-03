@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Containing and reflecting a full triplet profile can require different levels}
+\author{The-Anh Vu-Le\\Formal Phylogenetics project}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For full rooted triplet profiles, the minimum level of a binary network containing the profile can be less than the minimum level of a network displaying exactly the profile. We give a five-taxon profile with optima two and three respectively, and show that such a gap cannot start at level zero or one. We also factor the minimum containing level over the canonical hierarchy of maximal SN-sets and obtain an exact $2^{O(b\log(b+1))}\operatorname{poly}(n)$-time algorithm, where $b$ is the largest number of children of an SN-set.
+\end{abstract}
+
+\section{Problem and comparison with earlier algorithms}
+
+A rooted binary phylogenetic network is an acyclic digraph with one root of outdegree two, split vertices of indegree one and outdegree two, reticulations of indegree two and outdegree one, and distinct labeled leaves of indegree one and outdegree zero. It has no parallel arcs. A single labeled vertex is our one-leaf convention. The level is the largest number of reticulations in any nontrivial undirected biconnected block, or zero for a tree.
+
+Write $ab\mid c$ for the rooted triplet with cherry $a,b$. Let $R(N)$ be the triplets displayed as directed subdivisions in $N$. These are precisely the union of the triplet profiles of its switching trees, formed by keeping one incoming arc at each reticulation, retaining paths to the labels, and suppressing unary vertices. Each triplet subdivision uses at most one incoming arc at each reticulation, so its choices extend to a switching. Conversely a switching's paths lie in the network. A set $T$ on $X$ is dense if every three-set has at least one orientation in $T$. Write
+\[
+  \ell_{\subseteq}(T)=\min_{N:T\subseteq R(N)}\operatorname{level}(N),\qquad
+  \ell_{=}(T)=\min_{N:T=R(N)}\operatorname{level}(N).
+\]
+The second is used on reflective sets, i.e. full profiles $R(N)$.
+
+To and Habib ask about $\ell_{\subseteq}$ on reflective or extremely dense inputs \cite[Section 1, p.~276]{to}. Van Iersel and Kelk's \textsc{Min-Reflect}-$k$ computes $\ell_{=}$ with a fixed cap \cite[Section 5, Theorem 4]{vk}. The improved Habib--To algorithm finds consistent networks for dense input at each fixed cap \cite[Theorem 2]{hto}. The two-tree reduction of van Iersel and Kelk proves NP-hardness and APX-hardness for general dense triplet input \cite[Theorems 2--3 and Corollary 4]{war}. That reduction supplies the union of triplets of two trees. A network displaying the trees may have additional triplets, and the argument does not supply exact realizability for every reduction output.
+
+The original binary definition permits blocks with one or two outgoing bridges \cite[Section 2]{to}. The reflective algorithm assumes at least three exits for any nontrivial block \cite[Section 2]{vk}. We can replace a block with one exit by a pass-through, and a block with two exits by a binary split. In a binary network the bridges connect its nontrivial blocks and the remaining tree vertices in a tree directed away from the root. Every displayed tree places the leaves below an incoming bridge in a clade. Within a block with at most two exits, a triplet lies below one exit or splits as two leaves below one exit and one below the other, with a forced close pair. A triplet crossing the incoming bridge sees the descendants as a clade. The replacement therefore preserves the exact profile and cannot increase the level. Call a network with no low-exit nontrivial blocks normalized.
+
+\section{Factoring the containment optimum}
+
+An SN-set $A\subseteq X$ demands that every input triplet on two taxa in $A$ and one outside $A$ groups the two taxa in $A$. The nonempty SN-sets of a dense input are laminar. For crossing sets, choose one taxon in the intersection and one from each difference. The two sets demand different close pairs on that triple, contradicting density. The inclusion tree has root $X$, singleton leaves, and children of $A$ the maximal proper SN-sets of $T|A$. A triplet crossing $A$ already respects $A$ and cannot invalidate any SN subset of $A$.
+
+Let $T_A$ be the quotient triplets on the children of $A$, projecting triplets that span three distinct children. A quotient is uniform if every choice of one representative in each of three children induces the same projected triple mask. For reflective input, the highest bridges of a normalized reflecting network give exactly the maximal proper SN-sets \cite[Section 5.2, Observation 3 and Lemma 4]{vk}. Triplets on representatives depend only on their three exits. Both the quotient and the restrictions to each child are reflective. Thus reflective input has uniform quotients throughout.
+
+\begin{lemma}\label{lem:restriction}
+For any nonempty $Y\subseteq X$ and binary network $N$ on $X$ there is a binary network $N|Y$ with $R(N|Y)=R(N)|Y$ and $\operatorname{level}(N|Y)\le\operatorname{level}(N)$.
+\end{lemma}
+\begin{proof}
+Retain the ancestors of $Y$, then suppress indegree-one outdegree-one vertices, remove unary roots, and merge parallel arcs repeatedly. A singleton can use its labeled vertex. All subdivisions on $Y$ lie in the retained network. Suppression and removal of an extra parallel copy preserve whether each triplet subdivision exists. A subdivision in the simplified network lifts by expanding its shortcuts along disjoint internal chains. No operation increases the indegree of a surviving vertex, so each surviving reticulation was a reticulation before clipping. Each nontrivial undirected block lifts by subdivision to a biconnected subgraph of the original undirected graph. Thus the reticulations of any resulting block all come from one original block.
+\end{proof}
+
+\begin{theorem}\label{thm:factor}
+If the SN hierarchy of a dense $T$ has uniform quotients, including whenever $T$ is reflective, then
+\[
+  \ell_{\subseteq}(T)=\max_{A\text{ internal SN-set}}\ell_{\subseteq}(T_A).
+\]
+An empty maximum is zero. An optimal network is obtained by grafting the quotient minimizers.
+\end{theorem}
+\begin{proof}
+Choose one representative from each child of $A$. By uniformity, $T_A$ is the restriction of $T$ to these representatives, up to relabeling. Restrict any containing witness by Lemma~\ref{lem:restriction}. Its level is an upper bound on the minimum for each quotient. Conversely, substitute each child witness at the corresponding leaf of the quotient witness. Every triplet wholly in a child is supplied recursively. With two taxa in one child and one elsewhere the close pair is forced by the SN condition and is displayed. With three distinct children the quotient supplies every demanded topology. Grafting uses bridges, so the maximum of the levels is retained.
+\end{proof}
+
+\begin{theorem}\label{thm:algorithm}
+For a reflective triplet profile on $n$ taxa and maximum SN hierarchy arity $b$, a minimum-level containing network can be computed in $2^{O(b\log(b+1))}\operatorname{poly}(n)$ time.
+\end{theorem}
+\begin{proof}
+Compute each pair closure by repeatedly adding the third taxon of any input triplet that separates two currently included taxa. This gives the least SN-set containing the pair. Each nonsingleton SN-set is the closure of a pair from different maximal proper children. Hence polynomial-time pair closures and quotient computations suffice. There are at most $2n-1$ nonempty SN-sets.
+
+A quotient with $q\ge3$ children has no proper nonsingleton SN-set, because such a proper set of children would lift to an SN-set strictly containing one of the maximal children. Every proper bridge descendant set of a containing network is an SN-set. After normalization, all bridges in a quotient witness therefore terminate at leaves. The witness is simple, with only one nontrivial block, and its reticulation count equals its level. A two-child quotient needs just a split.
+
+There is a universal containing network on $q$ taxa with $q-1$ reticulations. Give the root a left subtree with a copy of every taxon and a right subtree with a copy of every taxon but one anchor. Connect each pair of copies by making their incoming arcs the two parents of a reticulation, with the taxon's labeled leaf as its child. For any desired triplet route its close pair through one side and its singleton through the other. If the anchor occurs, assign its group to the left. Every triplet is displayed.
+
+Search networks of increasing reticulation count from zero up to $q-1$. A candidate with $r$ reticulations has $2q+2r-1$ vertices by the degree sums. Place internal vertices in topological order and put the named leaves last. Choose each vertex's at most two incoming parents from earlier candidates and enforce the allowed outdegrees. There are $2^{O(q\log(q+1))}$ choices and $2^r$ switchings per candidate. The first containing candidate attains the minimum quotient level because a level-optimal witness can be normalized to a simple network with that many reticulations. Graft the witnesses by Theorem~\ref{thm:factor}.
+\end{proof}
+
+\section{Equality through level one}
+
+\begin{theorem}\label{thm:one}
+If $T$ is reflective and $\ell_{\subseteq}(T)\le1$, then $\ell_=(T)=\ell_{\subseteq}(T)$.
+\end{theorem}
+\begin{proof}
+It suffices to reflect each canonical quotient at level at most one. A tree containing a dense profile reflects it. Otherwise a normalized containing quotient witness is simple, with one reticulation and all exits leading to individual leaves. Its nontrivial block consists of two directed paths from its root to the reticulation. Its unique reticulation child is a leaf $x$. Drop $x$ to obtain a binary tree $B$. The two switchings are placements of $x$ on two edges $e,f$ of $B$, including the incoming root stem as an edge.
+
+The quotient is reflective. Every switching tree of a reflecting witness must restrict to $B$ when $x$ is dropped, since the quotient on all leaves other than $x$ equals the full profile of $B$. Its switching trees therefore give a nonempty set $F$ of attachment edges of $B$ or its stem. At an internal vertex $v$ of the stem-extended tree, choose $y,z$ with lowest common ancestor $v$. The triplet on $x,y,z$ records which of the three arms incident with $v$ contains the attachment edge. These arms give three distinct orientations. If an edge of $F$ lay off the path between $e$ and $f$, some branching vertex would have an arm containing that edge and neither $e$ nor $f$. This contradicts containment. Thus $F$ lies on the path. Taking the two extreme edges of $F$ preserves its whole profile: on the subpath between them, each arm met at a vertex is also met by an extreme. The two extreme placements give a single-reticulation reflector, or a tree if identical. Grafting reflecting child witnesses into reflecting quotients reflects the original profile, using the same three distributions of a triple as in Theorem~\ref{thm:factor}.
+\end{proof}
+
+\section{A five-taxon gap}
+
+\begin{theorem}\label{thm:gap}
+There is a full triplet profile on five taxa $T$ with $\ell_{\subseteq}(T)=2$ and $\ell_=(T)=3$.
+\end{theorem}
+
+On taxa $0,1,2,3,4$, take these ten masks in lexicographic order of the three-sets:
+\[
+ (5,1,7,3,6,3,3,6,3,6).
+\]
+For $a<b<c$ the mask bits of weights $1,2,4$ stand for $ab\mid c$, $ac\mid b$, $bc\mid a$. Two directed networks are given by these arc lists, with leaves $0$ through $4$:
+\[
+\begin{array}{c|l}
+\text{root} &\text{arcs as ordered pairs}\\ \hline
+11 & (7,1),(6,7),(8,2),(5,3),(5,9),(9,6),(10,0),(9,10),(11,5),\\
+   & (11,12),(6,12),(12,8),(7,13),(13,10),(8,14),(14,4),(13,14)\\[2pt]
+5  & (5,6),(6,7),(7,8),(5,9),(8,9),(7,10),(9,11),(10,12),\\
+   & (11,12),(10,0),(8,1),(11,2),(6,3),(12,4).
+\end{array}
+\]
+
+The first has profile $T$ and three reticulations. The second has two reticulations and displays $T$ plus $12\mid4$. The profiles follow by enumerating their eight and four switchings. The package checks them independently by directed triplet subdivisions. The triple on $\{0,1,4\}$ has all three orientations in $T$. A normalized three-leaf level-one network can have at most one nontrivial block since every such block has at least three exits. It has at most one reticulation and displays at most two orientations. Restriction proves $\ell_{\subseteq}(T)\ge2$.
+
+Every proper nonsingleton set fails the SN condition by inspection of the masks. A reflecting witness of level at most two would thus normalize to a simple network with at most two reticulations in total. The following are precisely those among the 105 labeled rooted binary trees whose full profiles are subsets of $T$. The enumeration recursively takes the root's left child to contain the least remaining label and tests the resulting triplets.
+\[
+\begin{array}{c|l@{\qquad}c|l}
+0 & (((0,1),3),(2,4)) &  1 & ((0,(1,(2,4))),3)\\
+2 & ((0,((1,4),2)),3) &  3 & (((0,1),(2,4)),3)\\
+4 & (((0,(1,4)),2),3) &  5 & ((((0,1),4),2),3)\\
+6 & ((((0,4),1),2),3) &  7 & ((((0,1),3),4),2)\\
+8 & (((0,(1,4)),3),2) &  9 & ((((0,1),4),3),2)\\
+10& ((((0,4),1),3),2) & &
+\end{array}
+\]
+
+Two switching trees $U,V$ differing in one reticulation choice have a proper moving clade: a nonempty proper set $C$ that is a clade in both, with the same restriction to $C$ and the same restriction to its complement in the two trees. Once the other choices are fixed, the change of incoming parent carries the subtree of labeled descendants of that reticulation with it. Removing the carried subtree erases the effect of the switch. If the descendants include every leaf or none, the switch does not change the tree and any proper clade meets the condition. When flipping the parent of a reticulation with no reticulation below it, the same nonempty clade and the same internal subtree occur in both pairs of switching trees. If those descendants include all leaves, both its switches do nothing and there are at most two displayed trees, insufficient for the complete triple.
+
+Consider a square of switches amongst the eleven trees, repetitions allowed. Require a moving clade for every adjacent pair and the union of all four profiles to be $T$. Comparing the $11^4$ ordered tuples yields exactly two cyclic orders up to rotation and reversal:
+\[
+  (0,1,0,10),\qquad (0,1,8,10).
+\]
+The package reproduces the comparison. The admissible moving clades for the relevant edges are
+\[
+\begin{array}{c|l}
+\text{switch edge} & \text{admissible moving clades}\\\hline
+0,1&\{2,4\}\\
+0,10&\{4\}\\
+1,8&\{2\}\\
+8,10&\{0\},\{1\},\{4\}.
+\end{array}
+\]
+The sets of choices on opposite edges of both squares are disjoint in both directions. Therefore neither is a two-reticulation switching square, proving Theorem~\ref{thm:gap}. Independently, the package enumerates all $942{,}060$ topologically ordered binary witnesses on these five leaves with at most two reticulations and rules out exact equality.
+
+Replacing any original taxon by a rooted binary tree on new leaves preserves the two optima. Grafting supplies upper witnesses, and restriction to one representative of each new leaf group gives the original lower bounds. The gap therefore persists at arbitrarily large taxon counts. The unrestricted complexity of minimum containing level for reflective profiles is still open here.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the investigation. OpenAI Codex developed the arguments, found and checked the example, and wrote the manuscript, code, and draft Lean statements. Thu-Hien To and Michel Habib posed the original question.
+
+\begin{thebibliography}{9}
+\bibitem{to} T.-H. To and M. Habib. Level-$k$ phylogenetic networks are constructable from a dense triplet set in polynomial time. \emph{CPM 2009}, 275--288. \href{https://arxiv.org/abs/0901.1657}{Author version}.
+\bibitem{vk} L. van Iersel and S. Kelk. Constructing the simplest possible phylogenetic network from triplets. \emph{Algorithmica} 60, 207--235 (2011). \href{https://doi.org/10.1007/s00453-009-9333-0}{DOI}.
+\bibitem{hto} M. Habib and T.-H. To. Constructing a minimum phylogenetic network from a dense triplet set. \emph{Journal of Bioinformatics and Computational Biology} 10(5), 1250013 (2012). \href{https://doi.org/10.1142/S0219720012500138}{DOI}.
+\bibitem{war} L. van Iersel and S. Kelk. When two trees go to war. \emph{Journal of Theoretical Biology} 269, 245--255 (2011). \href{https://arxiv.org/abs/1004.5332}{Author version}.
+\end{thebibliography}
+\end{document}
