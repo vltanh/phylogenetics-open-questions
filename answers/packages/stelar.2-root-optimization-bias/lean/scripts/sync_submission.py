@@ -9,12 +9,13 @@ LEAN = Path(__file__).resolve().parents[1]
 OUT = LEAN / "palomar" / "RootOptimization"
 
 
-def definition_text():
+def module_sources(modules):
     parts = []
-    for name in ("Defs", "FiveDefs"):
+    for name in modules:
         text = (LEAN / "RootOptimization" / f"{name}.lean").read_text()
-        parts.append("\n".join(line for line in text.splitlines()
-                               if not line.startswith("import ")).strip())
+        local_source = "\n".join(line for line in text.splitlines()
+                                 if not line.startswith("import "))
+        parts.append(local_source.strip())
     return "\n\n".join(parts)
 
 
@@ -52,10 +53,14 @@ def arguments(header, name):
 def outputs():
     targets = json.loads((OUT / "targets.json").read_text())
     common = "set_option autoImplicit false\n\nnamespace RootOptimizationChallenge\n\nopen RootOptimization\n\n"
-    challenge = ("import Mathlib\n\n/- Independent statements. Intentional proof holes occur only in this file. -/\n\n"
-                 "-- BEGIN SHARED DEFINITIONS\n" + definition_text() +
-                 "\n-- END SHARED DEFINITIONS\n\n" + common)
-    solution = "import RootOptimization.Main\n\n" + common
+    shared = ("-- BEGIN SHARED DEFINITIONS\n" + module_sources(("Defs", "FiveDefs")) +
+              "\n-- END SHARED DEFINITIONS\n\n")
+    challenge = ("import Mathlib\n\n"
+                 "/- Independent statements. Intentional proof holes occur only in this file. -/\n\n"
+                 + shared + common)
+    proofs = module_sources(("Quartet", "Population", "Sampling", "MSC", "Amplification",
+                            "FiveTaxon", "FiveBounds"))
+    solution = "import Mathlib\n\n" + shared + proofs + "\n\n" + common
     for t in targets:
         h = theorem_header(t["module"], t["name"])
         challenge += "/-- " + t["source"] + " -/\n" + h + " := by\n  sorry\n\n"

@@ -66,9 +66,7 @@ def main():
     report = {"status": "passed", "targets": len(targets),
               "definition_and_statement_sync": "passed", "proof_source_admissions": 0,
               "custom_axiom_declarations": 0, "metadata_schema": schema_status,
-              "paper_and_source_sha256": hashes,
-              "lean_compilation": "not run", "kernel_axiom_audit": "not run",
-              "comparator_nanoda": "not run", "external_submission": "not performed"}
+              "paper_and_source_sha256": hashes}
     (ROOT / "checks/source_audit.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 

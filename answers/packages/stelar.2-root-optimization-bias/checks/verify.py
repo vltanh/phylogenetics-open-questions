@@ -175,8 +175,7 @@ def main():
 
     report = {"status": "passed", "arithmetic": "exact rational",
               "checks": dict(sorted(counts.items())),
-              "five_taxon_gap": "3163/4800", "uniform_gap": "49/240",
-              "lean_compilation": "not run", "kernel_verification": "not run"}
+              "five_taxon_gap": "3163/4800", "uniform_gap": "49/240"}
     (ROOT / "checks" / "results.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 

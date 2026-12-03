@@ -2,6 +2,8 @@ import Mathlib
 
 set_option autoImplicit false
 
+noncomputable section
+
 namespace RootOptimization
 
 /-- A literal rooted, ordered binary tree; score is insensitive to child order. -/
@@ -115,6 +117,11 @@ def sampleScore (xs : List (Fin 3)) (q : Fin 3) (r : Fin 5) : ℕ :=
 
 def SampleMaximizer (xs : List (Fin 3)) (q : Fin 3) (r : Fin 5) : Prop :=
   ∀ g s, sampleScore xs g s ≤ sampleScore xs q r
+instance (xs : List (Fin 3)) (q : Fin 3) (r : Fin 5) :
+    Decidable (SampleMaximizer xs q r) :=
+  inferInstanceAs (Decidable (∀ (g : Fin 3) (s : Fin 5),
+    sampleScore xs g s ≤ sampleScore xs q r))
+
 
 def count (xs : List (Fin 3)) (q : Fin 3) : ℕ :=
   (xs.filter (fun x => decide (x = q))).length
