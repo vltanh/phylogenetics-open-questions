@@ -246,7 +246,68 @@
    "text": "Align query sequences to the reference alignment as part of placement: ideally place and align each query simultaneously to its insertion edge, via a tree-dependent alignment procedure for short reads closely integrated with the placement process.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. 301"
+   "state": "solved",
+   "at": "Conclusion, p. 301",
+   "answer": "PaPaRa scores alignments separately for each insertion edge and traces the winning alignment. PAGAN2 implements placement driven by candidate-specific graph alignments and can return both the grafted tree and the extended alignment.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the operational request on p. 301 for a tree-dependent procedure that integrates unaligned short-read placement and alignment to the insertion edge. PaPaRa gives the edge-conditioned score and traceback. PAGAN2 also outputs the grafted tree and the extended alignment, and the graft above a selected nonroot node names its insertion edge. These methods use their own alignment-derived criteria with a given reference scaffold. An exact joint optimizer of EPA likelihood over alignments and continuous attachment parameters is a separate objective.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Performance, Accuracy, and Web Server for Evolutionary Placement of Short Sequence Reads under Maximum Likelihood",
+       "url": "https://doi.org/10.1093/sysbio/syr010",
+       "authors": "Berger, Krompass, Stamatakis",
+       "year": "2011",
+       "shows": "Poses joint or closely integrated tree-dependent alignment and edge placement for an unaligned short read given a reference alignment and tree. The EPA experiments themselves supply an alignment before evaluating insertion edges."
+      },
+      {
+       "title": "Aligning Short Reads to Reference Alignments and Trees",
+       "url": "https://doi.org/10.1093/bioinformatics/btr320",
+       "authors": "Berger, Stamatakis",
+       "year": "2011",
+       "shows": "Computes one alignment-optimum score per reference edge and traces the alignment for the winning edge. Minimizing the score first within each edge and then across edges optimizes its own score over edge and alignment together. The performance experiment forwards the selected alignment to a separate EPA calculation."
+      },
+      {
+       "title": "Accurate Extension of Multiple Sequence Alignments Using a Phylogeny-Aware Graph Algorithm",
+       "url": "https://doi.org/10.1093/bioinformatics/bts198",
+       "authors": "Löytynoja, Vilella, Goldman",
+       "year": "2012",
+       "shows": "Builds ancestral sequence graphs from the input reference alignment and tree, selects targets for new queries, and reinserts the extended subtrees into the alignment tree while preserving reference homology. The published free experiment uses an Exonerate target heuristic. The pinned PAGAN2 source gives an additional native graph-scoring mode and the parent-edge graft."
+      },
+      {
+       "title": "HmmUFOtu: An HMM and Phylogenetic Placement Based Ultra-Fast Taxonomic Assignment and OTU Picking Tool for Microbiome Amplicon Sequencing Studies",
+       "url": "https://doi.org/10.1186/s13059-018-1450-0",
+       "authors": "Zheng et al.",
+       "year": "2018",
+       "shows": "Fits a query alignment to the reference MSA profile before the SEP stage uses that alignment to seed and optimize placements. Branch optimization concerns the attachment and branch parameters of the already aligned read."
+      },
+      {
+       "title": "EPA-ng: Massively Parallel Evolutionary Placement of Genetic Sequences",
+       "url": "https://doi.org/10.1093/sysbio/syy054",
+       "authors": "Barbera et al.",
+       "year": "2019",
+       "shows": "Its input includes aligned query sequences. The neotrop benchmark aligns the queries to the reference MSA in a separate PaPaRa step, then EPA-ng ranks branches using those alignments."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked PaPaRa’s edgewise alignment recurrence and the winning-edge traceback. In the pinned PAGAN2 native code, each candidate gets a temporary query alignment and normalized match score, and an accepted nonroot graft retains the reference topology. EPA-ng and HMMUFOTU use a previously fitted alignment for their placement step.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1159", "https://doi.org/10.1093/sysbio/syr010", "https://doi.org/10.1093/bioinformatics/btr320", "https://doi.org/10.1093/bioinformatics/bts198", "https://doi.org/10.1186/s13059-018-1450-0", "https://doi.org/10.1093/sysbio/syy054", "https://github.com/ariloytynoja/pagan2-msa/blob/6fb25bab860b1e526a0a3867483df5931b1ce7cb/src/main/reads_aligner.cpp#L3522-L3603", "https://github.com/ariloytynoja/pagan2-msa/blob/6fb25bab860b1e526a0a3867483df5931b1ce7cb/src/main/reads_aligner.cpp#L711-L875", "https://github.com/sim82/papara_nt/blob/242b717d5e64ff5614dd3f365bcbd809f3d991af/papara.cpp#L1219-L1253", "https://github.com/vltanh/phylogenetics-open-questions/blob/5b1e39b3417ccfe987db63c69da826dd14b16f0f/answers/literature--epa.1-edge-conditioned-alignment.json"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "epa.2",

@@ -2536,7 +2536,62 @@
    "text": "Improve tree search for very large data sets (where MetaPIGA beat PHYML on the 218-taxon set and PHYML beat MetaPIGA on the 500-taxon set), possibly by combining the hill-climbing and genetic-algorithm approaches.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results, Computing Times and Likelihood Optimization, p. 703"
+   "state": "solved",
+   "at": "Results, Computing Times and Likelihood Optimization, p. 703",
+   "answer": "IQ-TREE combines a population of candidate trees, random NNI mutations and PhyML-style hill climbing. At matched CPU time it found higher likelihoods than PhyML 3.1 on 87.1% of 70 DNA alignments and 66.7% of 45 protein alignments in the reported benchmark. GARLI separately couples genetic tree search with local branch-length refinement and has benchmarks with thousands of taxa.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the constructive proposal for a better large-data likelihood search by combining a candidate population, stochastic mutation and a PhyML-style hill climb. Empirical improvement is observed on selected alignments under controlled CPU budgets. The benchmark evidence leaves universal dominance, a global likelihood optimum, and a literal PhyML–MetaPIGA crossover hybrid outside the result.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "IQ-TREE: A Fast and Effective Stochastic Algorithm for Estimating Maximum-Likelihood Phylogenies",
+       "url": "https://doi.org/10.1093/molbev/msu300",
+       "authors": "Nguyen et al.",
+       "year": "2015",
+       "shows": "IQ-TREE mutates trees from a retained candidate population, locally optimizes each mutant by simultaneous likelihood NNIs, and updates the population by likelihood. It compares final likelihood at matched CPU-time limits with PhyML 3.1 and RAxML 7.3.5."
+      },
+      {
+       "title": "Genetic algorithm approaches for the phylogenetic analysis of large biological sequence datasets under the maximum likelihood criterion",
+       "url": "https://www.phylo.org/tools/zwicklDissertation.pdf",
+       "authors": "Derrick Joel Zwickl",
+       "year": "2006",
+       "shows": "GARLI selects likelihood-scored candidate trees and combines stochastic topology mutation with local deterministic branch-length optimization. Its 500-taxon Treezilla analysis had higher final likelihoods than PhyML 2.4.4 in the reported runs, with greater computation time. Two larger benchmarks have 1,000 and 3,845 taxa."
+      },
+      {
+       "title": "New Algorithms and Methods to Estimate Maximum-Likelihood Phylogenies: Assessing the Performance of PhyML 3.0",
+       "url": "https://doi.org/10.1093/sysbio/syq010",
+       "authors": "Guindon et al.",
+       "year": "2010",
+       "shows": "PhyML 3.0 implements screened SPR likelihood search, and improves the likelihoods found by the original PhyML on a larger DNA panel. The more expensive RAND configuration is timed on the medium-size panels."
+      },
+      {
+       "title": "RAxML-VI-HPC: Maximum Likelihood-Based Phylogenetic Analyses with Thousands of Taxa and Mixed Models",
+       "url": "https://doi.org/10.1093/bioinformatics/btl446",
+       "authors": "Stamatakis",
+       "year": "2006",
+       "shows": "The comparison extends to real alignments with thousands of taxa. RAxML's greedy SPR search attains better results than GARLI on some alignments and runs faster on the tested alignments with at least 4,000 taxa."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/phyml.2-hybrid-likelihood-tree-search",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked IQ-TREE’s candidate-pool updates and simultaneous NNI hill climb. The equal-time comparison uses ten IQ-TREE runs against one deterministic PhyML run on each alignment. GARLI implements a related population search with local branch-length optimization, and the RAxML comparisons limit broader performance conclusions.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1166", "https://doi.org/10.1080/10635150390235520", "https://doi.org/10.1093/molbev/msu300", "https://www.phylo.org/tools/zwicklDissertation.pdf", "https://doi.org/10.1093/sysbio/syq010", "https://doi.org/10.1093/bioinformatics/btl446", "https://github.com/vltanh/phylogenetics-open-questions/blob/076a88182a65e19719171d615e8342ee7449f230/answers/packages/phyml.2-hybrid-likelihood-tree-search/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/stamatakis2004": [
@@ -3790,7 +3845,62 @@
    "text": "To scale the initial neighbor-joining phase further, it might be possible to use a divide-and-conquer method, as in PartTree, to find clusters of closely related sequences in $O(N \\log(N) L)$ time and obtain at least a partially resolved initial tree.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 6"
+   "state": "partial",
+   "at": "Discussion, p. 6",
+   "answer": "PartTree gives approximate starting trees at the proposed average cost, although the original FastTree comparison reported lower final accuracy. Separator-tree algorithms give the target cost conditional on correct quartet queries, and Sparse Neighbor Joining demonstrates a practical sparse initializer for IQ-TREE 2.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Provides the proposed average-time divisive starting tree, a conditional worst-case bound with correct quartet evidence, and a newer benchmark of sparse initial trees followed by likelihood refinement. The published sparse-neighbor-joining implementation adds centroid overhead and its benchmark uses IQ-TREE 2. These results leave open an initializer that attains the proposed worst-case bound with comparable final accuracy in the tested FastTree pipeline.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "FastTree 2 – Approximately Maximum-Likelihood Trees for Large Alignments",
+       "url": "https://doi.org/10.1371/journal.pone.0009490",
+       "authors": "Price, Dehal, Arkin",
+       "year": "2010",
+       "shows": "Proposes divide-and-conquer initial clustering and reports lower final accuracy from the tested PartTree starting trees than from FastTree's neighbor-joining start, with no data shown."
+      },
+      {
+       "title": "PartTree: An Algorithm to Build an Approximate Tree from a Large Number of Unaligned Sequences",
+       "url": "https://doi.org/10.1093/bioinformatics/btl592",
+       "authors": "Katoh, Toh",
+       "year": "2007",
+       "shows": "Recursively partitions sequences by seed similarities and assembles a guide tree using UPGMA among seeds. The average comparison analysis gives $O(N\\log N)$ under the group-size approximation, with $O(L)$ work per six-mer comparison."
+      },
+      {
+       "title": "The Complexity of Constructing Evolutionary Trees Using Experiments",
+       "url": "https://doi.org/10.1007/3-540-48224-5_12",
+       "authors": "Gerth Stølting Brodal, Rolf Fagerberg, Christian Nørgaard Storm Pedersen, Anna Östlin",
+       "year": "2001",
+       "shows": "Maintains balanced separator trees and builds a binary tree in $O(N\\log N)$ overhead and $O(N\\log N)$ correct rooted-triplet queries."
+      },
+      {
+       "title": "Sparse Neighbor Joining: rapid phylogenetic inference using a sparse distance matrix",
+       "url": "https://doi.org/10.1093/bioinformatics/btae701",
+       "authors": "Kurt, Bouchard-Côté, Lagergren",
+       "year": "2024",
+       "shows": "Uses centroid-guided quartet insertion, separates distance counts from centroid costs, proves recovery under a uniform distance-error bound, and evaluates sparse initialization of IQ-TREE 2."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/fasttree2.2-sparse-starting-trees",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the FastTree Discussion and PartTree’s average group-size approximation. The binary separator-tree algorithm uses correct rooted triplets, supplied by unrooted quartet calls against a fixed outgroup. Its time bound assumes each such call takes linear alignment-length time. The sparse initializer experiments use IQ-TREE 2 and do not establish the proposed FastTree accuracy.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1158", "https://doi.org/10.1371/journal.pone.0009490", "https://doi.org/10.1093/bioinformatics/btl592", "https://doi.org/10.1007/3-540-48224-5_12", "https://doi.org/10.1093/bioinformatics/btae701", "https://github.com/vltanh/phylogenetics-open-questions/blob/53142543ff5acba797e9161d884675fedd57646c/answers/packages/fasttree2.2-sparse-starting-trees/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "fasttree2.3",
@@ -3804,7 +3914,69 @@
    "text": "Combining Fast Statistical Alignment's $O(NL)$ representation with fast guide tree construction should make it possible to build progressive multiple sequence alignments with millions of sequences.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 6"
+   "state": "solved",
+   "at": "Discussion, p. 6",
+   "answer": "PASTA combines FastTree-2 guide trees with compact transitivity merges and can save an unmasked alignment as residues and gap intervals. Nguyen et al. report a completed PASTA run on one million simulated sequences. FAMSA2 demonstrates progressive alignment of multiple millions of inputs with compact gapped rows and medoid guide trees.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the constructive feasibility proposal for residue-scale alignment storage with fast guide-tree construction. PASTA uses that storage principle, FastTree-2 and an optional lossless compact output for iterations. FAMSA2 independently demonstrates progressive alignment past one million inputs. PASTA uses a column-index representation and feeds gapped FASTA to FastTree-2. FAMSA2 uses gap counts internally and can write gzipped gapped FASTA. The reviewed sources leave implementation with FSA's own partial-order graph and a worst-case end-to-end time or memory guarantee outside this result.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fast Statistical Alignment",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000392",
+       "authors": "Bradley et al.",
+       "year": "2009",
+       "shows": "FSA uses a partial order of homology columns, represented by a directed acyclic graph, and a greedy column-merging procedure. Its supplement documents multi-FASTA and Stockholm exports."
+      },
+      {
+       "title": "PASTA: Ultra-Large Multiple Sequence Alignment for Nucleotide and Amino-Acid Sequences",
+       "url": "https://doi.org/10.1089/cmb.2014.0156",
+       "authors": "Mirarab et al.",
+       "year": "2015",
+       "shows": "PASTA builds a starting FastTree-2 guide tree from a provisional alignment, aligns subproblems selected by the tree, and joins overlapping compatible subalignments by transitivity. Theorem 1 gives a bound for the merge stage."
+      },
+      {
+       "title": "Ultra-Large Alignments Using Phylogeny-Aware Profiles",
+       "url": "https://doi.org/10.1186/s13059-015-0688-z",
+       "authors": "Nguyen et al.",
+       "year": "2015",
+       "shows": "The authors report that PASTA completed on the full one-million-sequence RNASim dataset in 15 days on a 12-core machine with 256 GB of memory. UPP (Fast), a distinct backbone-and-placement method, took 12 days."
+      },
+      {
+       "title": "FAMSA: Fast and Accurate Multiple Sequence Alignment of Huge Protein Families",
+       "url": "https://doi.org/10.1038/srep33964",
+       "authors": "Deorowicz, Debudaj-Grabysz, Gudyś",
+       "year": "2016",
+       "shows": "The progressive aligner uses ungapped residues, gap counts between residues, and auxiliary position statistics with storage proportional to each input row's ungapped length."
+      },
+      {
+       "title": "Fast and Accurate Multiple-Protein-Sequence Alignment at Scale with FAMSA2",
+       "url": "https://doi.org/10.1038/s41587-026-03095-3",
+       "authors": "Gudyś et al.",
+       "year": "2026",
+       "shows": "FAMSA2 combines progressive profile alignment with scalable guide-tree methods and reports aligning roughly three million inputs in a single protein family. Its mixed 121-family benchmark reaches 12,100,731 input records. The program can gzip the gapped output."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/fasttree2.4-million-sequence-alignment",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked PASTA’s compatible transitivity merge and FastTree-2 interface, the COMPACT3 residue and gap-interval export, and the reported completed million-sequence run. FastTree-2 consumes gapped FASTA. FAMSA2’s independent multi-million-sequence results use compact progressive alignment with a separate guide-tree method.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1160", "https://doi.org/10.1371/journal.pone.0009490", "https://doi.org/10.1371/journal.pcbi.1000392", "https://doi.org/10.1089/cmb.2014.0156", "https://doi.org/10.1186/s13059-015-0688-z", "https://doi.org/10.1038/srep33964", "https://doi.org/10.1038/s41587-026-03095-3", "https://github.com/smirarab/pasta/blob/24c7adce978617f4050e2feb60a5eb99f4ae3e46/pasta/pastaalignerjob.py#L573-L589", "https://github.com/smirarab/pasta/blob/24c7adce978617f4050e2feb60a5eb99f4ae3e46/pasta/alignment.py#L186-L205", "https://github.com/smirarab/pasta/blob/24c7adce978617f4050e2feb60a5eb99f4ae3e46/pasta/tools.py#L894-L908", "https://github.com/smirarab/pasta/blob/24c7adce978617f4050e2feb60a5eb99f4ae3e46/pasta/tools.py#L1004-L1019", "https://github.com/refresh-bio/FAMSA/blob/45c9b2b4d15e4526212a0e968f130395eef05bb7/src/core/sequence.cpp#L214-L248", "https://github.com/refresh-bio/FAMSA/blob/45c9b2b4d15e4526212a0e968f130395eef05bb7/src/core/io_service.cpp#L145-L196", "https://github.com/vltanh/phylogenetics-open-questions/blob/98632d2971553d767e84c3bd53d2bd93fa4cdd46/answers/packages/fasttree2.4-million-sequence-alignment/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "fasttree2.5",
@@ -3818,7 +3990,62 @@
    "text": "The subtree-skipping heuristic used for maximum-likelihood NNIs might be useful for SPR moves as well.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Materials and Methods, The Maximum-Likelihood Phase, Subtree skipping, p. 9"
+   "state": "solved",
+   "at": "Materials and Methods, The Maximum-Likelihood Phase, Subtree skipping, p. 9",
+   "answer": "MAPLE implements the proposed kind of skipping for maximum-likelihood SPR. After a broad sweep it tries to re-place only subtrees flagged by local likelihood updates. It uses changed likelihood messages to decide what to revisit, whereas FastTree's NNI rule uses two rounds of local improvement history. The published benchmarks measure the whole MAPLE approach.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the constructive proposal that selective reevaluation of locally unchanged subtrees can be used in likelihood SPR search. MAPLE implements this with affected likelihood messages, and the published evaluation is for the whole method on mostly low-divergence data. The exact FastTree two-round 0.1-unit trigger, a controlled estimate of skipping's independent benefit, and an exhaustive SPR optimality guarantee remain outside this result.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Maximum Likelihood Pandemic-Scale Phylogenetics",
+       "url": "https://doi.org/10.1038/s41588-023-01368-0",
+       "authors": "De Maio et al.",
+       "year": "2023",
+       "shows": "MAPLE's subsequent SPR sweeps only attempt to re-place nodes flagged by likelihood-message updates. It uses separately defined candidate and traversal cutoffs within each eligible subtree's search. The figures compare complete methods on low-divergence data and examine the effects of increasing divergence."
+      },
+      {
+       "title": "matOptimize: A Parallel Tree Optimization Method Enables Online Phylogenetics for SARS-CoV-2",
+       "url": "https://doi.org/10.1093/bioinformatics/btac401",
+       "authors": "Ye et al.",
+       "year": "2022",
+       "shows": "After an initial broad SPR sweep, matOptimize restricts candidate prune sources to neighborhoods of recent edits and revisits profitable sources. It uses a parsimony objective and progressively larger search radii."
+      },
+      {
+       "title": "A Rapid Bootstrap Algorithm for the RAxML Web Servers",
+       "url": "https://doi.org/10.1080/10635150802429642",
+       "authors": "Alexandros Stamatakis, Paul Hoover, Jacques Rougemont",
+       "year": "2008",
+       "shows": "RAxML stops descending part of the destination search for a particular prune subtree when an approximate regraft score is sufficiently poor. The cutoff is adapted from earlier rounds, which is distinct from skipping previously searched prune roots."
+      },
+      {
+       "title": "New Algorithms and Methods to Estimate Maximum-Likelihood Phylogenies: Assessing the Performance of PhyML 3.0",
+       "url": "https://doi.org/10.1093/sysbio/syq010",
+       "authors": "Guindon et al.",
+       "year": "2010",
+       "shows": "PhyML 3.0 filters candidate SPR moves by parsimony before a series of likelihood-scoring stages."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/fasttree2.6-spr-subtree-skipping",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the MAPLE supplement’s likelihood-message update rule, clean-node pruning in the pinned code and the low-divergence benchmarks. Clean prune roots can be skipped in later sweeps. The runtime comparisons evaluate the whole method; RAxML’s destination cutoff and matOptimize’s parsimony prune-source filter use different criteria.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1164", "https://doi.org/10.1371/journal.pone.0009490", "https://doi.org/10.1038/s41588-023-01368-0", "https://doi.org/10.1093/bioinformatics/btac401", "https://doi.org/10.1080/10635150802429642", "https://doi.org/10.1093/sysbio/syq010", "https://rcastoragev2.blob.core.windows.net/4b178628d9e99413d434cb1bfdb91ae1/41588_2023_1368_MOESM1_ESM.pdf", "https://github.com/NicolaDM/MAPLE/blob/c9549361c727a776e0e418c85e7347a2a09f7fc8/MAPLEv0.2.1.py#L2453-L2494", "https://github.com/NicolaDM/MAPLE/blob/c9549361c727a776e0e418c85e7347a2a09f7fc8/MAPLEv0.2.1.py#L4408-L4427", "https://github.com/NicolaDM/MAPLE/blob/c9549361c727a776e0e418c85e7347a2a09f7fc8/MAPLEv0.2.1.py#L5290-L5314", "https://github.com/vltanh/phylogenetics-open-questions/blob/70629bca1f1cdb880ce8b6659082420ada7cc374/answers/packages/fasttree2.6-spr-subtree-skipping/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/metapiga2": [
@@ -4298,7 +4525,55 @@
    "text": "Develop IQ-TREE for distributed computing platforms, parallelizing the largely independent components of the stochastic search with near-optimal speedup.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 272"
+   "state": "solved",
+   "at": "Discussion, p. 272",
+   "answer": "IQ-TREE-MPI distributes the stochastic topology search. Nguyen (2016, Chapter 5) reports 26.4× and 28× speedups on 32 cores for two alignments using a fixed budget of 1,000 search iterations.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the software-development proposal. The implemented MPI search distributes the topology search over a cluster and the primary benchmark demonstrates 82.5% and 87.5% parallel efficiency on 32 cores for the specified DNA and protein alignments at a fixed iteration budget. The evidence is empirical for these data and machine. Uniform scaling, time to a prescribed likelihood, and larger processor counts are outside the demonstrated result.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "IQ-TREE: A Fast and Effective Stochastic Algorithm for Estimating Maximum-Likelihood Phylogenies",
+       "url": "https://doi.org/10.1093/molbev/msu300",
+       "authors": "Nguyen et al.",
+       "year": "2015",
+       "shows": "Proposes distributed stochastic tree search with near-optimal speedup."
+      },
+      {
+       "title": "Computational methods for fast and accurate phylogenetic inference",
+       "url": "https://doi.org/10.25365/thesis.41036",
+       "authors": "Lam-Tung Nguyen",
+       "year": "2016",
+       "shows": "Presents a distributed implementation for both search stages, explains how the master counts locally generated and received trees toward the stopping condition, and reports near-linear speedup on two alignments over 2–32 cores."
+      },
+      {
+       "title": "IQ-TREE version 1.5.1",
+       "url": "https://www.iqtree.org/release/v1.5.1/",
+       "authors": "IQ-TREE developers",
+       "year": "2016",
+       "shows": "Ships MPI support for IQ-TREE, including distributed tree search."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/iqtree.3-mpi-stochastic-search",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the distributed parsimony and NNI initialization, candidate exchange and master stopping rule in dissertation Chapter 5. The two fixed-budget timing comparisons produce 26.4× and 28× on 32 cores. The later pinned source confirms candidate exchange and the release history confirms the distributed implementation.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1162", "https://doi.org/10.1093/molbev/msu300", "https://doi.org/10.25365/thesis.41036", "https://www.iqtree.org/release/v1.5.1/", "https://utheses.univie.ac.at/thesis/36328", "https://www.iqtree.org/doc/Compilation-Guide", "https://github.com/vltanh/phylogenetics-open-questions/blob/58feb762516eb89c102785f6f12fd0eddfe5a827/answers/packages/iqtree.3-mpi-stochastic-search/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/flouri2015": [
