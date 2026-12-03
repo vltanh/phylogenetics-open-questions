@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\title{Exact Hamming counts match full-alignment risk for short symmetric-model alignments}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Roch suggested that likelihood might improve the constants
+in the sequence-length requirement for distance methods.
+For the complete matrix of exact Hamming counts under
+Jukes--Cantor and other symmetric finite-state models, we
+give a distance-input procedure that reproduces any
+full-alignment estimator up to an explicit exponentially
+small risk error at sublinear sequence length.
+It recovers each site's partition of the taxa through
+the column span of a centered Gram matrix, then assigns
+state names and site order at random. Thus optimal
+vanishing-error sample constants cannot be separated
+by these two observation types at logarithmic length.
+The result concerns information in the exact statistic.
+It does not compare particular agglomerative algorithms.
+\end{abstract}
+
+\section{Question and setting}
+Roch~\cite[eq.~(3) and p.~1379]{roch} discusses constants
+$C_0,C_1,C_2$ in sequence-length bounds for the
+Jukes--Cantor model. The forms are $C_0f^{-2}\log n$
+below the short-edge threshold and
+$C_1f^{-2}e^{C_2D}\log n$ above it, with minimum
+branch length $f$, depth $D$ and number of taxa $n$.
+He asks whether likelihood can improve the constants.
+The published short-edge theorem uses restrictions
+including discretized lengths in its nonclock setting
+~\cite[Theorem 3]{rochn}. Roch and Sly~\cite{rs}
+prove logarithmic likelihood sample complexity under
+symmetric short-edge assumptions. Our risk comparison
+is between unrestricted estimators with the same
+model knowledge and finite alignment length. It applies
+to any exact maximum-likelihood estimator in particular.
+
+A related draft~\cite{pairtables} treats full pair-state
+tables for arbitrary finite alphabets and Hamming
+counts for binary symmetric evolution. Here the
+observable is only one scalar count per pair even
+for four states. A centered simplex representation
+recovers every site's equality partition without using
+single-leaf counts or the full pair-state tables.
+
+Consider $n$ leaves, $k\ge1$ independent identically
+distributed sites and alphabet $[r]$, $r\ge2$. In the
+symmetric model the root is uniform and conditional
+edge transition probabilities have the form
+$f_e I+(1-f_e)J/r$. At each terminal edge suppose
+the probability of each output given its parent
+state is at least $\delta>0$, uniformly in the
+model family. All edge lengths in a fixed compact
+positive range imply that condition. Interior edges
+need no lower bound in the proof. Denote the raw
+Hamming counts by $H_{ij}$ and let $d=k(r-1)$,
+$h=\lfloor n/2\rfloor$. The following error bound
+is useful whenever $h\delta\ge2d$:
+\[
+       \varepsilon_n
+       = e^{-h\delta/8}+2^d e^{-(n-h)\delta^2}.
+\]
+
+\section{Decoding the site partitions}
+
+For site $t$ and state $a$ put
+$Z_{i,(t,a)}=\boldsymbol1_{X_{it}=a}-1/r$.
+Let $E$ be the $d$-dimensional space of arrays
+$v=(v_t(a))$ with $\sum_a v_t(a)=0$ in each block.
+The matrix $Z$ acts on $E$ by $(Zv)_i=\sum_t v_t(X_{it})$.
+Its Gram matrix, which is determined by $H$, has entries
+\[
+      (ZZ^{\mathsf T})_{ij}=k(1-1/r)-H_{ij}.
+\]
+Use $J_r=\{-1/r,\,1-1/r\}$ for the range of a centered
+single-letter indicator.
+
+\begin{lemma}\label{lem:rigid}
+Condition on every internal state at every site. Except
+with conditional probability at most $\varepsilon_n$,
+the map $Z$ on $E$ has rank $d$ and the only vectors
+in its image lying in $J_r^n$ are its $kr$ centered
+single-state columns.
+\end{lemma}
+\begin{proof}
+The leaf/site states are now independent, even when
+their categorical laws vary. Given a proper span of
+previous rows in $E$, choose a nonzero $v\in E$
+perpendicular to it. In some block $t$, $v_t$ has at
+least two different values. If other sites are fixed,
+there is at least one state at $t$ making the dot product
+nonzero, so the next row increases rank with probability
+at least $\delta$. After full rank count all further
+steps as successes. Their sum dominates a binomial
+with parameters $h,\delta$ by the conditional success
+bound. The probability of rank below $d$ in the first
+$h$ rows is therefore at most $e^{-h\delta/8}$.
+
+Fix a basis of $d$ rows among those first $h$.
+There are at most $2^d$ candidates $v$ for $Zv$ in
+$J_r^n$, as the values on the basis rows determine $v$.
+If $v=0$, it never gives such a vector. If only
+one block $v_t$ is nonzero and its values all lie
+in $J_r$, the zero sum in that block implies that
+exactly one value is $1-1/r$. This yields the column
+for a specified $t,a$. Otherwise some state gives a
+value outside $J_r$, with probability at least $\delta$
+on each remaining row. If two blocks are nonzero,
+fix all sites outside these two and choose two distinct
+values in each of them. The four sums cannot all be
+in a two-point set at separation one. If they were,
+each of the two nonzero increments would have absolute
+value one and their extreme sums would be two apart.
+Each of the four state pairs has conditional probability
+at least $\delta^2$. Thus every noncolumn candidate
+has probability at most $(1-\delta^2)^{n-h}$ to survive
+the remaining rows. The union bound proves the lemma.
+\end{proof}
+
+\begin{theorem}\label{thm:decoder}
+There is a deterministic decoder from exact Hamming
+counts to the family of site partitions, ignoring the
+order of sites, with failure probability at most
+$\varepsilon_n$. It takes
+$O(nd\,2^d)+\operatorname{poly}(n,k,r)$ arithmetic
+operations with polynomial bit overhead. In particular
+it is polynomial time at $k=O(\log n)$ for fixed $r$.
+\end{theorem}
+\begin{proof}
+The rank and column span of $Z$ agree with those of
+$G=ZZ^{\mathsf T}$. Use Gaussian elimination to choose
+$d$ independent rows $B$. A vector in the column
+span with specified entries $b$ on those rows is
+$G_{\cdot B}(G_{BB})^{-1}b$. Enumerate the $2^d$
+vectors $b$ with entries in $J_r$ and keep precisely
+the reconstructed vectors with entries in $J_r$.
+This uses the same basis-coordinate enumeration as
+the binary factorization algorithm of Slawski, Hein
+and Lutsik~\cite[Algorithm 1]{shl}. Lemma~\ref{lem:rigid}
+proves that the candidates are exactly the $kr$ columns
+on the good event. The determinant bounds for $rG_{BB}$
+give polynomial bit lengths for these solves.
+
+To group the columns, form the matrix of candidates
+and its nullspace. Before the map $Z$ on $E$, the
+centered state indicators for one site are the
+$r$ simplex vectors $e_a-\boldsymbol1/r$. Their
+only linear relation is summation of them all.
+Different sites lie in independent coordinate
+blocks. Because $Z$ is injective on $E$, the only
+relations of candidate columns are combinations of
+these block sums. Thus two columns belong to the
+same site exactly when all nullspace vectors have
+equal coordinates at the two columns. A nullspace
+basis lets one recover those groups by comparing
+coordinate rows. Within a group, the entries equal
+to $1-1/r$ in each column identify the taxa with
+the corresponding state. Every group is one
+complete partition of the taxa into $r$ classes.
+The algorithm can reject ranks, group sizes, or
+recomputed Hamming counts inconsistent with the
+reconstruction. Lemma~\ref{lem:rigid} holds unconditionally
+with the same failure bound, since the conditional
+bound is uniform in the internal states.
+\end{proof}
+
+\section{The sample-length constants}
+
+\begin{theorem}\label{thm:risk}
+For a family of the symmetric tree models above,
+fix any full-alignment procedure $A$ and loss in $[0,1]$.
+There is a procedure with only Hamming counts as input
+whose risk at each model exceeds that of $A$ by at most
+$\varepsilon_n$. Consequently the infimum worst-case
+risks differ by at most $\varepsilon_n$, with the
+Hamming observation having the larger risk.
+\end{theorem}
+\begin{proof}
+The symmetry of root and transition laws makes full
+alignments invariant under permutations of state names
+within each site, independently, and permutations of
+the site order. Thus given the orbit of these operations,
+the observed alignment is uniform on that orbit.
+The good event of Lemma~\ref{lem:rigid} is invariant
+under these operations and ensures a unique orbit.
+The decoder in Theorem~\ref{thm:decoder} can use
+the recovered site partitions and apply uniformly
+random site order and independent uniformly random
+state permutations. A uniformly random group action
+is uniform on the orbit even when there are repeated
+site patterns. This generates an observation with the
+same conditional distribution as the original on
+the good event, so using $A$ incurs the same risk
+there. Outside the event the loss difference is
+at most one. Conversely the alignment can always
+produce its Hamming counts.
+\end{proof}
+
+For fixed $\delta$, fixed $r$ and $k=o(n)$ the bound
+is exponentially small. For the lower phase with
+fixed positive $f,g$ and logarithmic site count, any
+coefficient of $\log n$ that allows uniformly vanishing
+error for a full-alignment estimator also does so for an
+estimator using exact Hamming counts. The reverse transfer
+is immediate. The set of achievable leading constants
+in that precise sense is therefore the same, and one
+cannot force a strict information-based improvement
+in the optimal $C_0$ by using the alignment. At fixed
+finite confidence the risk bound transfers the guarantee
+with an additive error of at most $\varepsilon_n$. It
+does not assert exact equality of two finite quantiles
+at the same threshold.
+
+The same finite comparison applies to upper-phase
+sequences of length $C_1f^{-2} e^{C_2D}\log n$ whenever
+they satisfy the stated error-bound regime. It leaves
+open comparisons at larger site counts, as well as the
+values of the constants for specific competing
+algorithms. The input is the exact complete Hamming
+matrix, or any invertible transform thereof. A corrected
+JC distance can fail to be finite at saturated estimates,
+so a matrix that clips or discards them need not contain
+this observation. The decoder has exponential dependence
+on site count outside the logarithmic regime, and
+reproducing a full-alignment estimator does not improve
+its own running time. Cases with nonuniform state symmetries
+need not have constant probability on the recovered orbits.
+
+\paragraph{Credits.}
+S\'ebastien Roch posed the comparison. The-Anh Vu-Le directed
+the investigation. OpenAI Codex developed the simplex
+decoding bound, risk transfer and draft.
+
+\begin{thebibliography}{9}
+\bibitem{roch} S. Roch. Toward extracting all phylogenetic
+information from matrices of evolutionary distances.
+\emph{Science} 327, 1376--1379 (2010).
+\href{https://doi.org/10.1126/science.1182300}{DOI}.
+\bibitem{rochn} S. Roch. Phase transition in distance-based
+phylogeny reconstruction. \emph{Ann. Appl. Probab.} 23,
+693--721 (2013). \href{https://arxiv.org/abs/1108.5781}{Author version}.
+\bibitem{rs} S. Roch and A. Sly. Phase transition in the sample
+complexity of likelihood-based phylogeny inference.
+\emph{Probab. Theory Related Fields} 169, 3--62 (2017).
+\href{https://doi.org/10.1007/s00440-017-0793-x}{DOI}.
+\bibitem{pairtables} Formal Phylogenetics. When joint pairwise
+counts retain the entire phylogenetic alignment. Draft (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1329}{PR 1329}.
+\bibitem{shl} M. Slawski, M. Hein and P. Lutsik.
+Matrix factorization with binary components.
+\emph{NeurIPS} 26 (2013).
+\href{https://arxiv.org/abs/1401.6024}{Author version}.
+\end{thebibliography}
+\end{document}
