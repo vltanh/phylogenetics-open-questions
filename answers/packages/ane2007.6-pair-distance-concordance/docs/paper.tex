@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prb}{\mathbb P}
+\title{Calibrating pairwise tree distances in Bayesian concordance analysis}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A concordance prior can favor similar gene trees while assigning positive probability to their being distinct. We characterize attainable pair-distance laws under finite and infinite exchangeability, with an optional specified single-locus topology marginal. A graph bound gives the largest mass allowed on any set of positive distances. For nearest-neighbor interchange of unrooted binary trees, the bound is sharp even with a uniform topology marginal. A mixture of resolutions of one contracted edge realizes every admissible law supported on equality and nearest-neighbor distance. We give exact likelihood updates and a sparse implementation.
+\end{abstract}
+
+\section{A distance law for two randomly selected loci}
+An\'e et al. \cite[Discussion, p.~423]{ane} note that their Dirichlet process treats distinct topology identities alike. Depending on the data, support spread over similar trees can therefore be mistaken for evidence of identical genealogies. They propose a prior on the distance between the trees of two randomly selected genes. Chung, Perna and An\'e later put a distance-dependent prior on ordered adjacent segments \cite[Eq.~(10)]{chung}. Our setting is exchangeable across loci. We keep an explicit probability for zero distance, which means the two topologies are identical.
+
+Fix a nonempty finite topology space $\mathcal T$ and a metric $d$ with finite range $\mathcal D$. With $G\ge2$ loci and exchangeable topology assignments $z=(z_1,\ldots,z_G)$, let $h_r=\Prb(d(z_1,z_2)=r)$. Equivalently, choose two distinct loci uniformly. Let $\pi$ be the common single-locus marginal, if specified. For a probability vector $p$ on $\mathcal T$ put
+\[
+ H(p)_r=\sum_{t,u\in\mathcal T:\,d(t,u)=r}p_t p_u.
+\]
+For integer occupancies $n=(n_t:t\in\mathcal T)$ with $\sum_t n_t=G$ put
+\[
+ H_G(n)_r=\frac{\sum_{t,u:\,d(t,u)=r} n_t(n_u-\mathbf 1\{t=u\})}
+                 {G(G-1)}.
+\]
+
+\begin{theorem}[Attainable topology marginals and distance laws]\label{thm:hull}
+The pairs $(\pi,h)$ attainable by a $G$-locus exchangeable prior are exactly the convex hull of $(n/G,H_G(n))$. The pairs attainable by an infinitely exchangeable prior are exactly the convex hull of $(p,H(p))$ over the topology simplex. Moreover, every attainable finite pair $(\pi,h)$ has the infinitely exchangeable approximation
+\begin{equation}\label{eq:replacement}
+ \left(\pi,\frac{G-1}{G}h+\frac1G\delta_0\right).
+\end{equation}
+In particular the distance error in total variation is exactly $(1-h_0)/G$ for this construction.
+\end{theorem}
+\begin{proof}
+Conditional on the occupancy counts, exchangeability makes the set of assignments with those counts uniform. This gives first-locus frequencies $n/G$ and the without-replacement pair law $H_G(n)$. Conversely any mixture of these assignments is exchangeable, as in finite sampling representations \cite{df}.
+
+Now suppose a pair law is attainable on $G$ loci. Sampling two indices independently with replacement agrees at zero distance whenever the indices coincide, which occurs with probability $1/G$. When the indices differ, the distance law is $h$. Sampling with replacement conditional on the counts is sampling iid from $n/G$. Accordingly \eqref{eq:replacement} is attainable by a mixture of iid laws with the same first marginal. Taking the $\ell_1$ distance in \eqref{eq:replacement} gives the stated total variation.
+
+If the pair is attainable for arbitrarily large $G$, apply \eqref{eq:replacement} and take the limit. The convex hull of the continuous image $\{(p,H(p))\}$ of the simplex is compact in finite dimensions. Conversely a finite convex combination from that hull directly specifies an infinitely exchangeable process by choosing its mixture component once and drawing loci iid given that component.
+\end{proof}
+
+The finite characterization supplies a linear feasibility test when enumerating occupancies is possible. Its variables are nonnegative weights on occupancies, and the constraints match the desired $(\pi,h)$. Without a specified $\pi$, omit those coordinates. This is an exact criterion even when enumerating the entire topology space is costly.
+
+\section{A sharp bound on mass in positive distance classes}
+For $A\subseteq\mathcal D\setminus\{0\}$ form the graph on $\mathcal T$ with one edge when $d(t,u)\in A$. Let $k$ be its clique number. Write $G=kq+r$ with $0\le r<k$. Without prescribing $\pi$, the maximum attainable mass of $A$ at $G$ loci and under infinite exchangeability is, respectively,
+\begin{equation}\label{eq:bounds}
+ 1-\frac{(k-r)q(q-1)+r(q+1)q}{G(G-1)},\qquad 1-\frac1k.
+\end{equation}
+To see both bounds, maximize the corresponding adjacent-pair sum over integer counts or over probability vectors. If two occupied vertices are nonadjacent, their relative allocation contributes only linearly after fixing their combined mass. Move all their mass to an endpoint with at least as large a coefficient. Repeating removes occupied vertices until a clique remains. On a clique the objective is the probability of different colors, which is maximized by counts differing by at most one or by equal probabilities. A clique of maximum size attains \eqref{eq:bounds}, allowing zero counts when $G<k$. Mixtures cannot improve the maximum. This is the Tur\'an and Motzkin--Straus argument for the distance-shell graph \cite{turan,ms}.
+
+\section{Sharp calibration for nearest-neighbor topologies}
+Let $\mathcal T$ now be all unrooted binary topologies on a fixed set of $n\ge4$ labelled leaves, and let $S_t$ be the $n-3$ internal splits of $t$. Use the half-Robinson--Foulds distance $d(t,u)=|S_t\setminus S_u|$ \cite{rf}. Distance one is nearest-neighbor interchange (NNI), meaning that the two trees have the same contraction at one internal edge \cite{treegraphs}.
+
+\begin{theorem}[All nearest-only pair laws at a uniform topology marginal]\label{thm:nni}
+The graph of distance one has clique number three. When the single-locus marginal is uniform, every pair law with support contained in $\{0,1\}$ is attainable if and only if its distance-one mass is between zero and the corresponding bound in \eqref{eq:bounds} with $k=3$. This holds both at fixed $G$ and for infinitely exchangeable priors.
+\end{theorem}
+\begin{proof}
+Two adjacent topologies have split sets $B\cup\{a\}$ and $B\cup\{b\}$ with $|B|=n-4$. The splits $a,b$ are incompatible because each is compatible with $B$, and a compatible family of internal splits has size at most $n-3$. A third tree adjacent to both either contains $B$ or contains both $a,b$. The latter is impossible. Indeed, adjacency gives $n-4$ splits in common with each of the two trees. Missing one member of $B$ therefore forces inclusion of both alternatives. The three binary refinements of the degree-four vertex of the contracted tree are precisely the trees containing $B$. They form a triangle, and the argument rules out a larger clique.
+
+Every binary topology lies in exactly $n-3$ such refinement triangles, one for each internal edge. Under the infinite model, draw a triangle uniformly and then draw each locus uniformly and independently from its three resolutions. Its single-locus topology marginal is uniform by this constant incidence, and its distance-one pair mass is $2/3$. For a finite cohort choose integer counts on the same three resolutions differing by at most one, with the larger counts assigned uniformly among them. Order loci uniformly conditional on those counts. The marginal on each resolution of a chosen triangle is again $1/3$. This attains the finite upper bound.
+
+At the lower endpoint choose a uniform topology and use it for every locus. Both endpoints have the specified uniform marginal. Their mixture sweeps the interval because all nonzero distances are one.
+\end{proof}
+
+To sample a uniform triangle, draw a uniform binary tree and a uniform internal edge, then contract the edge. Every triangle has three preimages. A uniform binary tree is obtained by adding leaves in a fixed order at a uniform edge of the existing tree, starting with three leaves. Thus prior sampling can avoid listing tree space. The fixed-cohort upper limit may exceed $2/3$, for example it is one for three loci. A calibration at such a limit cannot extend indefinitely.
+
+\section{Exact component likelihoods}
+For an infinitely exchangeable target $h_1=\rho\in[0,2/3]$ use the triangle mode with probability $3\rho/2$ and the all-identical mode otherwise. Each mode is a mixture over latent probability vectors $p$ on tree labels. Let $w_p$ be the weight of a component and let $L_i(t)$ be a nonnegative likelihood or a first-stage posterior divided by its topology prior, with positive total evidence \cite[Eq.~(1)]{ane}. Independent locus likelihoods conditional on the topology assignments give component evidence and conditional topology probabilities
+\[
+ m_p=w_p\prod_i\left(\sum_t p_tL_i(t)\right),\qquad
+ \Prb(z_i=t\mid p,X)=\frac{p_tL_i(t)}{\sum_u p_uL_i(u)}.
+\]
+Components of zero evidence can be dropped. The resulting topology probabilities factor across loci given the component. Normalize the $m_p$ and average their pair-distance laws. In a triangle component, the conditional concordance probability for loci $i,j$ is the sum over its three labels of the product of their corresponding probabilities. Distance one gets the remaining probability. The all-identical components give only distance zero.
+
+For exact sparse likelihood support, any positive-evidence triangle is incident to a topology in the union of the locus supports. Enumerate the internal splits of just those topologies and use the surviving split sets to deduplicate components. For a contracted edge, its four incident subtrees determine the other two resolutions. With $U$ the support union, there are at most $(n-3)|U|$ such triangles. After topology operations, the scoring work is $O(Gn|U|)$ lookups and arithmetic. In the prototype, omitted likelihood entries are treated as exact zeros. Substituting a finite first-stage sample with unrecognized missing positive entries would change the posterior.
+
+The two-mode model covers exactly the pair laws supported on equality and NNI, while the occupancy criterion allows other distances. A component with iid draws from the uniform topology base can be added when the prior must give full support to all topology assignments. That addition changes the pair law by its specified mixture weight. Neither likelihood computation nor prior calibration assumes that real histories are all near neighbors.
+
+\paragraph{Credits.} C\'ecile An\'e, Bret Larget, David A. Baum, Stacey D. Smith and Antonis Rokas posed the question. The-Anh Vu-Le directed the work. OpenAI Codex developed the mathematical argument, implementation, synthetic checks and draft Lean statements. Lean compilation and Comparator execution were deferred.
+\begin{thebibliography}{9}
+\bibitem{ane} C. An\'e, B. Larget, D. A. Baum, S. D. Smith and A. Rokas. Bayesian estimation of concordance among gene trees. \emph{Mol. Biol. Evol.} 24, 412--426 (2007). doi:10.1093/molbev/msl170.
+\bibitem{chung} Y. Chung, N. T. Perna and C. An\'e. Computing the joint distribution of tree shape and tree distance for gene tree inference and recombination detection. \emph{IEEE/ACM TCBB} 10, 1263--1274 (2013). doi:10.1109/TCBB.2013.109.
+\bibitem{df} P. Diaconis and D. Freedman. Finite exchangeable sequences. \emph{Ann. Probab.} 8, 745--764 (1980). doi:10.1214/aop/1176994663.
+\bibitem{turan} P. Tur\'an. On an extremal problem in graph theory. \emph{Mat. Fiz. Lapok} 48, 436--452 (1941).
+\bibitem{ms} T. S. Motzkin and E. G. Straus. Maxima for graphs and a new proof of a theorem of Tur\'an. \emph{Canad. J. Math.} 17, 533--540 (1965). doi:10.4153/CJM-1965-053-6.
+\bibitem{rf} D. F. Robinson and L. R. Foulds. Comparison of phylogenetic trees. \emph{Math. Biosci.} 53, 131--147 (1981). doi:10.1016/0025-5564(81)90043-2.
+\bibitem{treegraphs} L. Collienne and F. A. Matsen IV. Tree rearrangement graphs admit paths of decreasing Robinson--Foulds distance. \emph{Bull. Math. Biol.} 88, 200 (2026). doi:10.1007/s11538-026-01748-7.
+\end{thebibliography}
+\end{document}
