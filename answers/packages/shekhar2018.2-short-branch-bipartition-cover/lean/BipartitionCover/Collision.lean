@@ -27,7 +27,8 @@ theorem same_side_laminar {α : Type*} [DecidableEq α]
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr h)
   · have hUV : U ⊆ V := h ▸ Finset.union_subset hA hB
-    exact False.elim ((Finset.not_subset_of_ssubset hV) hUV)
+    obtain ⟨hVU, hne⟩ := Finset.ssubset_iff_subset_ne.mp hV
+    exact False.elim (hne (Finset.Subset.antisymm hVU hUV))
 
 /-- The exchangeability step in its exact finite, conditional-marginal form.
 A label-exchangeable law satisfies `hequal` by permuting the labels in `B`.
@@ -67,7 +68,7 @@ theorem exchangeable_collision_bound {Ω α : Type*} [Fintype Ω] [DecidableEq �
   rw [← Finset.mul_sum]
   apply mul_le_mul_of_nonneg_left _ (μ.nonneg x)
   by_cases hE : E x
-  · simpa [hE, Finset.sum_boole] using hcount x hE
+  · simpa [hE, Finset.sum_boole, Finset.filter_mem_eq_inter] using hcount x hE
   · simp [hE]
 
 end BipartitionCover
