@@ -1,0 +1,164 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\tv}{\mathrm{TV}}
+\title{What replicate split frequencies measure in MetaPIGA}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+MetaPIGA uses split frequencies among stochastic search replicates as branch support and can stop when their mean relative error remains small. We give an exact quartet example of stopping bias and show that the mean relative error can be arbitrarily small when one split frequency changes from zero to one. A time-uniform audit compares the replicate law with supplied posterior split probabilities. On five taxa, two disjoint topology laws give identical split probabilities, and a flow characterization describes every feasible split vector. These results distinguish precision of replicate frequencies, agreement with posterior split probabilities, and agreement of full topology laws.
+\end{abstract}
+
+\section{Source and statistical target}
+
+Helaers and Milinkovitch~\cite[Replicates and Discussion, pp.~6--7, 10]{hm} ask whether support in a majority-rule consensus of independently repeated metaGA searches estimates posterior probabilities, and how support depends on the settings. The paper reports preliminary similarity of selected candidate trees and consensus cladograms from metaGA and MrBayes. It also gives a replicate stopping rule based on the mean relative error (MRE) between successive consensus estimates. The question is \texttt{metapiga2.2}.
+
+Condition on a fixed alignment and fix all within-replicate settings, including any stopping rule. Write $Q$ for the law of one final topology when a fresh run uses independent randomness. For a split $a$ let $q_a=Q(a\text{ occurs})$. The prefix estimate $\widehat q_{a,t}$ is the fraction of the first $t$ final trees containing $a$. The fixed-$t$ estimate is unbiased for $q_a$ and converges almost surely to $q_a$ as $t$ increases. The posterior $\Pi$ and its split probability $\pi_a$ also depend on the evolutionary model and the priors. Consistency for $q_a$ alone provides no comparison with $\pi_a$.
+
+Lemmon and Milinkovitch~\cite[Figure 3]{lm} compared support with MrBayes frequencies on an empirical data set. A draft for the earlier \texttt{lemmon2002.2} question~\cite{earlier} already gives a specified strict consensus-pruning quartet regime with $Q\ne\Pi$ and an integrated likelihood calculation. Our stopping result applies even when the replicate law is $\Pi$. Our audit uses separately supplied posterior targets and treats the between-replicate rule of the 2010 paper. Fabreti and H\"ohna~\cite[Section~2.3]{fh} compute fixed-sample discrepancies between split proportions to diagnose Bayesian MCMC runs. They emphasize that averages can hide discrepancies. Our MRE calculation treats the exact setting of the source rule, and the guarantee below concerns independent final trees and repeated looking.
+
+\section{Stable consensus can hide bias or large changes}
+
+For two summaries $f,g$ the source MRE averages
+\[
+    \frac{|f_a-g_a|}{\max(f_a,g_a)}
+\]
+over the union of reported splits, using zero for a split absent from one summary. We can use either all observed splits and their proportions, or the splits displayed by strict majority consensus with their corresponding proportions. The counterexamples also apply when a compatible subset of tied splits is displayed.
+
+\begin{proposition}[Exact bias at the inter-replicate stopping rule]\label{prop:bias}
+Suppose the only two possible final trees are two different resolved quartets, with probabilities $p$ and $1-p$. Compare the prefix of size one with that of size two at a positive threshold below $1/2$. Stop at two if this comparison is stable, and otherwise at the cap of three. This is the published comparison rule with one required stable comparison and eligible stopping sizes two through three. If $T$ denotes the resulting stopping time, then the first tree's split has
+\[
+  \E[\widehat q_{a,T}]=p+\frac{p(1-p)(2p-1)}{3}.
+\]
+\end{proposition}
+\begin{proof}
+If the first two labels agree, the consensus proportions agree. If they disagree, the original split disappears under strict majority or drops from one to one half, and the MRE is at least one half. Thus $T=2$ exactly when the first two labels agree. The first split is reported with frequency one on two draws of the first topology and zero on two draws of the second. Conditional on a mixed pair, its mean final frequency is $(1+p)/3$. The expectation is $p^2+2p(1-p)(1+p)/3$, giving the formula. In particular for $p=3/4$ the bias is $1/32$.
+\end{proof}
+
+\begin{proposition}[Dilution by shared splits]\label{prop:dilution}
+Consider any two binary unrooted trees on $n$ leaves sharing $n-3-k$ of their $n-3$ splits. For any two mixtures of these trees, the source MRE between their split summaries is at most
+\[
+   \frac{2k}{n-3+k}.
+\]
+Equality holds for the two pure summaries. The same bound applies to empirical mixtures and strict majority displays. For NNI neighbors $k=1$, so on $n\ge43$ taxa the MRE is strictly below $5\%$ even for a complete shift of all the mass from one topology to the other.
+\end{proposition}
+\begin{proof}
+All $n-3-k$ common splits appear with frequency one and contribute zero. If the union has $\ell$ further splits, each contributes at most one and $\ell\le2k$. The ratio $\ell/(n-3-k+\ell)$ is bounded by the display. Pure summaries include all $2k$ further splits, each with discrepancy one. An NNI changes exactly one internal split. If both summaries have empty union, use MRE zero.
+\end{proof}
+
+When all replicate outputs are supported on those two NNI neighbors, every successive comparison is below $5\%$, including comparisons with a held reference prefix. Thus the rule can stop at its earliest eligible size independently of the probabilities of these two outcomes. A small MRE gives no distribution-free bound on the error of a particular branch's frequency.
+
+\section{A time-uniform audit against posterior split targets}
+
+Take a prespecified finite collection of splits $\mathcal A$ and give each split $a$ an error budget $\alpha_a>0$, with $\sum_a\alpha_a\le\alpha<1$. For $0<p<1$ and $S_{a,t}=t\widehat q_{a,t}$ define
+\[
+ L_{a,t}(p)=\frac{1}{(t+1){t\choose S_{a,t}}\,
+             p^{S_{a,t}}(1-p)^{t-S_{a,t}}}.
+\]
+Use the one-dimensional confidence set
+\[
+  C_{a,t}=\{p\in[0,1]:L_{a,t}(p)<1/\alpha_a\},
+\]
+interpreting $p=0$ or $1$ by the interior limit. Endpoints can be computed by one-dimensional root finding because the binomial likelihood is unimodal. This is the uniform beta mixture of likelihood ratios. It is a direct Bernoulli case of mixture confidence sequences~\cite[Section~3.2]{hs}.
+
+\begin{theorem}[Run-law audit]\label{thm:audit}
+Under independent runs with the common settings described above,
+\[
+ \Prb\{q_a\in C_{a,t}\text{ for all }a\in\mathcal A,\ t\ge1\}\ \ge\ 1-\alpha.
+\]
+This holds at the MRE stopping time and after restricting attention to any splits selected from $\mathcal A$ using the data. For supplied exact posterior targets $\pi_a$, exclude $\pi_a$ to flag lack of calibration. The probability of ever falsely flagging any truly calibrated split is at most $\alpha$. Any fixed $q_a\ne\pi_a$ is flagged almost surely if runs continue indefinitely.
+\end{theorem}
+\begin{proof}
+For fixed $p$ in the open unit interval and alternative $u$, the likelihood ratio of the Bernoulli observations is a nonnegative martingale under $p$. Integrating the alternatives over $u$ uniform on $[0,1]$ preserves this property and the initial value one. The beta integral is $1/[(t+1){t\choose S_{a,t}}]$. Ville's maximal inequality gives a crossing probability at most $\alpha_a$. The endpoint nulls generate deterministic sequences whose matching endpoints have $L_{a,t}=1/(t+1)$; an incompatible observation rules such a null out. Sum over splits to obtain simultaneous control, irrespective of within-tree dependence. At an interior posterior target, the strong law and the binomial coefficient entropy limit give
+\[
+    t^{-1}\log L_{a,t}(\pi_a)\ \longrightarrow\
+    q_a\log(q_a/\pi_a)+(1-q_a)\log((1-q_a)/(1-\pi_a)).
+\]
+If a frequency is zero or one use the continuous convention in this expression. The limit is positive when $q_a\ne\pi_a$. At a differing endpoint target an incompatible observation occurs almost surely.
+\end{proof}
+
+When a reference computation supplies an interval for $\pi_a$, disjointness with $C_{a,t}$ flags a discrepancy on joint coverage of the two procedures. An uncertain MCMC estimate needs its own justified error bound. Agreement of the intervals always concerns the specific split, model and data.
+
+To compare settings in a model with an exact target, use the earlier quartet from~\cite[initialization and terminal-law results]{earlier}. The Bayesian target of the favored split is $31/53$. With two individuals per population and the given equal-fidelity initialization and strict consensus-pruning search, the split occurs in a final topology with probability $1-2(2/9)^P$ for $P$ populations. Table~\ref{tab:power} gives exact finite-horizon crossing probabilities, rounded for display, with total error allocation $1/20$ across three splits. For the specified split use $\alpha_a=1/60$. The check propagates the probabilities of not-yet-crossing states indexed by the count of occurrences. It excludes a state at time $t$ once the displayed $L_{a,t}(\pi_a)$ reaches $60$. This computes the probability of a flag within 80 runs under each settings law. It is a controlled benchmark of these specified search settings, rather than a benchmark of the released defaults or of empirical sequence alignments.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Run law & $q_a$ & Probability of flag by run 80\\
+\midrule
+Calibrated at $31/53$ & $0.58491$ & $0.00806$\\
+$P=1$ & $0.55556$ & $0.01341$\\
+$P=2$ & $0.90123$ & $0.99985$\\
+$P=4$ & $0.99512$ & $>0.99999$\\
+$P=8$ & $0.99999$ & $>0.99999$\\
+\bottomrule
+\end{tabular}
+\caption{Exact synthetic audit benchmark of the favored quartet split.}
+\label{tab:power}
+\end{table}
+
+\section{Agreement of split frequencies and tree laws}
+
+A resolved unrooted quartet has one nontrivial split. On five leaves a resolved tree has two nontrivial splits, corresponding to disjoint cherry pairs. The graph of possible pairs of cherries is the Petersen graph $G$: its ten vertices are two-element subsets of $[5]$, and adjacency means disjointness. Each edge corresponds to a unique topology. Denote the neighbors of a vertex set $A$ by $N(A)$. For a nonnegative split vector $m$, use $m(A)=\sum_{a\in A}m_a$.
+
+\begin{theorem}[Complete five-taxon characterization]\label{thm:split}
+A vector $m\ge0$ is realized as the split probabilities of a law on binary unrooted five-taxon trees if and only if $\sum_a m_a=2$ and $m(I)\le m(N(I))$ for every independent set $I$ of $G$. A flow network constructs a realizing law whenever one exists. The affine space of laws with a given feasible split vector has dimension five before imposing nonnegativity. Every feasible vector with a strictly positive realizing law has a five-dimensional set of realizing laws.
+
+Some distinct realizing laws with identical split probabilities have total variation distance one. For every $n\ge5$ a pair with total variation one exists, and full-support pairs on $n$ leaves can have distance arbitrarily close to one.
+\end{theorem}
+\begin{proof}
+View a law as nonnegative edge weights $w_{ab}=w_{ba}$ summing to one over unordered edges. Its split vector is the weighted degree. The total is two, and the entire degree mass of an independent set is sent to its neighbors, giving necessity.
+
+For sufficiency use a bipartite flow graph with two copies of the vertex set, edge arcs from left to right for the allowed neighbor pairs, and required row and column totals $m_a$. By max-flow min-cut it has a flow with these totals if $m(A)\le m(N(A))$ for every $A$. Given $A$, let $I=A\setminus N(A)$. This is independent and all its neighbors belong to $N(A)\setminus A$. Hence $m(A)-m(N(A))=m(I)-m(N(A)\setminus A)\le0$. For a feasible bipartite flow $x$, set $w_{ab}=(x_{ab}+x_{ba})/2$. The degree vector remains $m$ and the total edge mass is one.
+
+The ten by fifteen unoriented incidence matrix has row rank ten: a vector in its left kernel satisfies $u_a=-u_b$ across each edge. The graph is connected and has a five-cycle, so this forces all coordinates zero. For example, disjoint pairs are adjacent, and two overlapping pairs share a neighbor in the complement of their union. One five-cycle is $12,34,15,23,45,12$. The affine dimension of the unconstrained solutions is therefore five. Strict positivity puts a relatively open neighborhood of the affine space inside the feasible set.
+
+For total variation one, use the six-cycle
+\[
+       12,\quad34,\quad15,\quad23,\quad14,\quad35,\quad12 .
+\]
+Put mass $1/3$ on each of its three alternating edges, and make the other law uniform on the complementary edges of that cycle. At each of the six vertices both degrees are $1/3$, and every other split has zero mass. The topology supports are disjoint. To add taxa, replace the same chosen leaf in every topology by a fixed rooted binary subtree. This injects the former topologies into the larger space and adds the same fixed splits, while extension of each original split is determined by the same substitution. To give both laws full support, mix the same uniform law into each at weight $\eta>0$. Their split probabilities still agree and their total variation distance becomes $1-\eta$.
+\end{proof}
+
+The four-to-five-taxon threshold concerns recovery of an arbitrary topology law from its complete split vector. It also applies when laws are posteriors and the prior is allowed to vary. For a fixed positive marginal likelihood $\ell(T)$ at every topology, any full-support tree law $w$ is a posterior for the valid topology prior proportional to $w(T)/\ell(T)$. It does not assert indistinguishability under a common fixed prior. Larget~\cite[Conditional Clade Probability Distributions]{larget} uses conditional co-occurrence information to improve reconstruction of posterior topology laws from samples. In the five-taxon representation, joint probabilities of compatible cherry pairs already recover every edge weight.
+
+\section{Remaining scope and attribution}
+
+The results establish exact limitations of MRE and split summaries, and a finite-sample way to measure discrepancy between run frequencies and supplied posterior targets. The empirical calibration of the shipped metaGA presets, and the dependence of calibration on substitution models, alignments, and operator choices, remain open in this package. The online installer endpoint was unavailable during the study. The executable benchmark uses only the specified earlier quartet search law.
+
+Rapha\"el Helaers and Michel C.~Milinkovitch posed the 2010 question. Alan R.~Lemmon and Michel C.~Milinkovitch introduced metaGA and the comparison with Bayesian probabilities. OpenAI Codex derived and drafted this analysis under research direction from The-Anh Vu-Le.
+
+\begin{thebibliography}{9}
+\bibitem{hm} R.~Helaers and M.~C.~Milinkovitch.
+MetaPIGA v2.0: maximum likelihood large phylogeny estimation using the metapopulation genetic algorithm and other stochastic heuristics.
+\emph{BMC Bioinformatics} 11, 379, 2010.
+\url{https://doi.org/10.1186/1471-2105-11-379}.
+\bibitem{lm} A.~R.~Lemmon and M.~C.~Milinkovitch.
+The metapopulation genetic algorithm: An efficient solution for the problem of large phylogeny estimation.
+\emph{PNAS} 99(16), 10516--10521, 2002.
+\url{https://doi.org/10.1073/pnas.152258399}.
+\bibitem{earlier} OpenAI Codex, directed by The-Anh Vu-Le.
+Consensus pruning need not sample a phylogenetic posterior.
+Catalogue draft \texttt{lemmon2002.2}.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/157}.
+\bibitem{fh} L.~G.~Fabreti and S.~H\"ohna.
+Convergence assessment for Bayesian phylogenetic analysis using MCMC simulation.
+\emph{Methods in Ecology and Evolution} 13(1), 77--90, 2022.
+\url{https://doi.org/10.1111/2041-210X.13727}.
+\bibitem{hs} S.~R.~Howard, A.~Ramdas, J.~McAuliffe, and J.~Sekhon.
+Time-uniform, nonparametric, nonasymptotic confidence sequences.
+\emph{Annals of Statistics} 49(2), 1055--1080, 2021.
+\url{https://doi.org/10.1214/20-AOS1991}.
+\bibitem{larget} B.~Larget.
+The estimation of tree posterior probabilities using conditional clade probability distributions.
+\emph{Systematic Biology} 62(4), 501--511, 2013.
+\url{https://doi.org/10.1093/sysbio/syt014}.
+\end{thebibliography}
+\end{document}
