@@ -49,7 +49,7 @@ def main():
               "declarations": "byte-identical headers",
               "proofs": "no admission or new-axiom commands found",
               "challenge": "independent definitions and intentional placeholders only",
-              "lean_compilation": "not run", "result": "PASS"}
+              "result": "PASS"}
     (ROOT.parent / "checks/static-audit.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 

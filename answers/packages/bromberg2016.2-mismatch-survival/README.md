@@ -20,8 +20,7 @@ Within-block indels, nonuniform composition, SlopeTree's nit scores and its filt
 are outside this result.
 
 **Status:** reviewed research draft; the original practical question remains partial.
-Lean was reviewed as source, without compilation.  No kernel verification or Palomar
-submission is claimed.  The negative-binomial law and finite moment inversion are classical;
+The pinned Lean build passed. Lean, NanoDa and verified con-ron accepted all 60 targets.  The negative-binomial law and finite moment inversion are classical;
 the candidate contribution is their exact combination for mismatch-survival
 counts with unknown background amplitude and heterogeneous local homology.
 
@@ -128,14 +127,14 @@ The Lean and Mathlib versions are pinned to `v4.37.0-rc1`.  `Challenge.lean` cop
 definitions and contains the 60 intentional theorem placeholders; it imports neither
 the proof library nor the solution.  `Solution.lean` supplies the corresponding library
 proofs.  The v0.4 `formalization.yaml` passes the official schema, and `comparator.json`
-lists all targets.  `lean/scripts/Audit.lean` is supplied for a later kernel axiom audit.
+lists all targets.  `lean/scripts/Audit.lean` prints the target axioms.
 
 The [prepared Palomar archive](submission/palomar-submission.tar.gz) contains the
 complete source project and paper. Rebuild it with
 `python3 checks/package_submission.py`; its checksum is in `submission/SHA256SUMS`.
 After extraction the project path is `bromberg2016.2-mismatch-survival/lean`.
 
-The later mechanical verification commands are:
+Build and check the pinned proof package with these commands.
 
 ```bash
 cd lean
@@ -145,9 +144,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/MismatchSurvival/comparator.json
 ```
 
-**Lean compilation, kernel auditing, Comparator and NanoDa were not run.**  The files
-are source-reviewed proof drafts, and elaboration errors may remain.  No submission or
-acceptance is claimed. The paper's numbered finite-program, raw-candidate, and algebraic
+The paper's numbered finite-program, raw-candidate, and algebraic
 results are mapped to Lean declarations. Whole-genome joint-model construction, Python
 implementation refinement, and empirical statistical accuracy are outside the formal
 claims.

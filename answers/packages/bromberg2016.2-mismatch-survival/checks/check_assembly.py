@@ -78,8 +78,7 @@ def main():
                           "prefix and full indicators use the same raw sampled sequence",
                           "original site-product masses are nonnegative and sum to one",
                           "all mismatch masks obey the exact product law",
-                          "all checked exits equal the binomial prefix law"],
-                  lean_compilation="not run")
+                          "all checked exits equal the binomial prefix law"])
     Path(__file__).with_name("assembly-verification.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 

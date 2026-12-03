@@ -170,7 +170,6 @@ def main():
         "rational_prony_recoveries": recoveries,
         "deterministic_error_bound_cases": check_error_bound(),
         "arithmetic": "exact Fraction and SymPy Rational",
-        "lean_compilation": "not run",
         "result": "PASS"
     }
     path = Path(__file__).with_name("verification.json")

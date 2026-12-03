@@ -93,7 +93,7 @@ theorem projection_multiplicity {α : Type*} [DecidableEq α] {k : ℕ}
     simp
   · rw [if_neg hj]
     apply Finset.card_eq_zero.mpr
-    apply Finset.eq_empty_iff_forall_not_mem.mpr
+    apply Finset.eq_empty_iff_forall_notMem.mpr
     intro E hE
     have hd := Finset.card_le_card (Finset.mem_filter.mp hE).2
     have he := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hE).1).2
@@ -134,7 +134,7 @@ theorem triangular_profile_recovery {α ι : Type*} [DecidableEq α] {k : ℕ}
     (U : Finset ι) (x y : ι → Fin k → α) (d : ℕ) :
     recoverProfile k (projectionStatistic U x y) d = distanceHistogram U x y d := by
   induction d using Nat.strong_induction_on with
-  | h d ih =>
+  | ind d ih =>
     rw [recoverProfile]
     have hsum : (∑ h : Fin d, (k - h.val).choose (d - h.val) *
         recoverProfile k (projectionStatistic U x y) h.val) =
@@ -145,7 +145,8 @@ theorem triangular_profile_recovery {α ι : Type*} [DecidableEq α] {k : ℕ}
           apply Finset.sum_congr rfl
           intro h hh
           rw [ih h.val h.isLt]
-        _ = _ := Fin.sum_univ_eq_sum_range _
+        _ = _ := Fin.sum_univ_eq_sum_range
+          (fun h : ℕ => (k - h).choose (d - h) * distanceHistogram U x y h) d
     rw [hsum, projection_last]
     omega
 
@@ -167,7 +168,7 @@ theorem counted_survival_correct {α ι : Type*} [DecidableEq α] {k : ℕ}
   simp_rw [triangular_profile_recovery]
   exact (survival_histogram_sum U x y r).symm
 
-theorem bucket_dot_correct {ι κ β : Type*}
+theorem bucket_dot_correct {ι κ β : Type*} [DecidableEq β]
     (U : Finset ι) (V : Finset κ) (f : ι → β) (g : κ → β) :
     bucketDot U V f g = ∑ i ∈ U, ∑ j ∈ V, if f i = g j then 1 else 0 := by
   classical
@@ -182,7 +183,9 @@ theorem bucket_dot_correct {ι κ β : Type*}
   have hmem : f i ∈ U.image f ∪ V.image g :=
     Finset.mem_union_left _ (Finset.mem_image_of_mem _ hi)
   simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq]
-  simp [hmem, eq_comm]
+  simp [eq_comm]
+  intro hU _
+  exact (hU i hi rfl).elim
 
 theorem projection_buckets {α ι κ : Type*} [DecidableEq α] {k : ℕ}
     (U : Finset ι) (V : Finset κ) (x : ι → Fin k → α) (y : κ → Fin k → α)
@@ -197,9 +200,9 @@ theorem projection_buckets {α ι κ : Type*} [DecidableEq α] {k : ℕ}
   rw [bucket_dot_correct, Finset.sum_product]
 
 theorem word_mismatch_coordinates {α : Type*} [DecidableEq α] {k : ℕ}
-    (x y : Fin k → α) (matches : ℕ → Bool)
-    (hmatch : ∀ i : Fin k, matches i.val = decide (x i = y i)) :
-    (wordMismatch x y).map ⟨Fin.val, Fin.val_injective⟩ = mismatchSet matches k := by
+    (x y : Fin k → α) (baseMatches : ℕ → Bool)
+    (hmatch : ∀ i : Fin k, baseMatches i.val = decide (x i = y i)) :
+    (wordMismatch x y).map ⟨Fin.val, Fin.val_injective⟩ = mismatchSet baseMatches k := by
   ext i
   simp only [Finset.mem_map, wordMismatch, Finset.mem_filter, Finset.mem_univ,
     true_and, mismatchSet, Finset.mem_range]
@@ -211,15 +214,15 @@ theorem word_mismatch_coordinates {α : Type*} [DecidableEq α] {k : ℕ}
     simpa [hmatch ⟨i, hi⟩] using hm
 
 theorem counted_survival_matches {α ι : Type*} [DecidableEq α] {k : ℕ}
-    (U : Finset ι) (x y : ι → Fin k → α) (matches : ι → ℕ → Bool) (r : ℕ)
-    (hmatch : ∀ u ∈ U, ∀ i : Fin k, matches u i.val = decide (x u i = y u i)) :
-    (recoveredSurvival U x y r : ℝ) = ∑ u ∈ U, wordSurvives r k (matches u) := by
+    (U : Finset ι) (x y : ι → Fin k → α) (baseMatches : ι → ℕ → Bool) (r : ℕ)
+    (hmatch : ∀ u ∈ U, ∀ i : Fin k, baseMatches u i.val = decide (x u i = y u i)) :
+    (recoveredSurvival U x y r : ℝ) = ∑ u ∈ U, wordSurvives r k (baseMatches u) := by
   rw [counted_survival_correct]
   unfold finiteWordSurvival
   rw [Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro u hu
-  have hc := congrArg Finset.card (word_mismatch_coordinates (x u) (y u) (matches u)
+  have hc := congrArg Finset.card (word_mismatch_coordinates (x u) (y u) (baseMatches u)
     (hmatch u hu))
   simp only [Finset.card_map] at hc
   simp only [wordSurvives, hc]
@@ -227,30 +230,31 @@ theorem counted_survival_matches {α ι : Type*} [DecidableEq α] {k : ℕ}
 
 theorem counted_expected_survival {α Ω ι : Type*} [DecidableEq α] {k : ℕ}
     (outcomes : Finset Ω) (U : Finset ι) (prob : Ω → ℝ)
-    (x y : Ω → ι → Fin k → α) (matches : Ω → ι → ℕ → Bool) (r : ℕ)
+    (x y : Ω → ι → Fin k → α) (baseMatches : Ω → ι → ℕ → Bool) (r : ℕ)
     (hmatch : ∀ ω ∈ outcomes, ∀ u ∈ U, ∀ i : Fin k,
-      matches ω u i.val = decide (x ω u i = y ω u i)) :
+      baseMatches ω u i.val = decide (x ω u i = y ω u i)) :
     (∑ ω ∈ outcomes, prob ω * (recoveredSurvival U (x ω) (y ω) r : ℝ)) =
-      ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (matches ω u) := by
+      ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (baseMatches ω u) := by
   apply Finset.sum_congr rfl
   intro ω hω
-  rw [counted_survival_matches U (x ω) (y ω) (matches ω) r (hmatch ω hω)]
+  rw [counted_survival_matches U (x ω) (y ω) (baseMatches ω) r (hmatch ω hω)]
 
 theorem counted_transform_matches {α Ω ι : Type*} [DecidableEq α]
     (outcomes : Finset Ω) (U : Finset ι) (prob : Ω → ℝ)
     (x y : (k : ℕ) → Ω → ι → Fin k → α)
-    (matches : Ω → ι → ℕ → Bool) (r n K : ℕ) (q : ℝ) (hK : n + r + 2 ≤ K)
+    (baseMatches : Ω → ι → ℕ → Bool) (r n K : ℕ) (q : ℝ) (hK : n + r + 2 ≤ K)
     (hmatch : ∀ k, k ≤ K → ∀ ω ∈ outcomes, ∀ u ∈ U, ∀ i : Fin k,
-      matches ω u i.val = decide (x k ω u i = y k ω u i)) :
+      baseMatches ω u i.val = decide (x k ω u i = y k ω u i)) :
     transformedBins r q
       (fun k => ∑ ω ∈ outcomes, prob ω * (recoveredSurvival U (x k ω) (y k ω) r : ℝ)) n =
     transformedBins r q
-      (fun k => ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (matches ω u)) n := by
+      (fun k => ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (baseMatches ω u)) n := by
   have hb (k : ℕ) (hk : k ≤ K) : (∑ ω ∈ outcomes,
       prob ω * (recoveredSurvival U (x k ω) (y k ω) r : ℝ)) =
-      (∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (matches ω u)) :=
-    counted_expected_survival outcomes U prob (x k) (y k) matches r (hmatch k hk)
+      (∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (baseMatches ω u)) :=
+    counted_expected_survival outcomes U prob (x k) (y k) baseMatches r (hmatch k hk)
   unfold transformedBins normalizedBins
+  dsimp only
   rw [hb (n + 1 + r) (by omega), hb (n + 1 + r + 1) (by omega),
     hb (n + r) (by omega), hb (n + r + 1) (by omega)]
 
