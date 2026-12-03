@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Parallel weighted internode distances without worker-local matrices
+  description: >-
+    Weighted path sums, missing-taxon denominators, disjoint locus groups,
+    and the scheduling inequalities for an exact weighted ASTRID matrix.
+  authors: [OpenAI Codex]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, cs.DS]
+  msc2020: [92D15, 68W10]
+sources:
+  - title: Parallel weighted internode distances without worker-local matrices
+    authors: [OpenAI Codex]
+    type: original-proof
+    location: docs/paper.pdf
+    relationship: formalizes
+  - title: 'Weighted ASTRID: fast and accurate species trees from weighted internode distances'
+    authors: [Baqiao Liu, Tandy Warnow]
+    id: doi:10.1186/s13015-023-00230-6
+    type: article
+    relationship: background
+    note: Theorem 2 gives the serial bound and page 18 poses the parallel matrix problem.
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Draft statements for weighted tree traversal, normalization by the
+    diameter, the complete matrix equality and the finite cost inequalities
+    behind the parallel-work bound. Six proofs are open in each of Main,
+    Challenge and Solution. Lean compilation and Comparator are deferred.
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6.2]
+      framework: OpenAI Codex
+      tool_setup: Research, proofs, C++ reference checks, manuscript and Lean source under maintainer direction.
+  notes: Baqiao Liu and Tandy Warnow posed the original problem.
+fidelity:
+  divergences: >-
+    The scheduling statements count exact integer costs and group rows.
+    The machine interpretation of those counts, the parallel incidence index,
+    and the C++ floating-point implementation are described in the manuscript.
+review:
+  status: self-assessed
+  reviewers: [OpenAI Codex]
+  notes: Compared the draft declarations with the manuscript and checked executable examples independently of Lean.
+alignment:
+  namespace: RowParallel
+  statements:
+    - source: Lemma 1
+      lean: RowParallel.walk_correct
+      module: RowParallel.Solution
+      status: sorry
+    - source: Theorem 1, diameter preprocessing
+      lean: RowParallel.farthest_leaf_diameter
+      module: RowParallel.Solution
+      status: sorry
+    - source: Sections 2–3, weighted matrix equality after merging disjoint groups
+      lean: RowParallel.mean_from_shards
+      module: RowParallel.Solution
+      status: sorry
+    - source: Section 3, starting-prefix load bound
+      lean: RowParallel.bucket_load_bound
+      module: RowParallel.Solution
+      status: sorry
+    - source: Theorem 1, total number of group rows
+      lean: RowParallel.shard_count_bound
+      module: RowParallel.Solution
+      status: sorry
+    - source: Theorem 1, simplification for trees of linear size
+      lean: RowParallel.small_tree_time_bound
+      module: RowParallel.Solution
+      status: sorry

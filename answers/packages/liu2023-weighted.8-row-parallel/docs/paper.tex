@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\NA}{\mathsf{NA}}
+\title{Parallel weighted internode distances without worker-local matrices}
+\author{Formal Phylogenetics project}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Liu and Warnow ask for parallel computation of the weighted ASTRID distance
+matrix on very large datasets. We assign disjoint output rows to processors
+and traverse genes only for taxa present in those genes. The algorithm
+computes the exact pairwise-deletion mean for arbitrary leaf subsets,
+including support-weighted and diameter-normalized paths. Splitting
+expensive rows into bounded groups of loci gives
+\(O((n^2+\sum_g m_g^2)/P)\) arithmetic time on \(P\le n\) processors
+for gene trees with \(m_g\) leaves and no extraneous degree-two vertices.
+The total space is \(O(n^2+\sum_g m_g)\). A prototype of the simpler
+row assignment retains the locus accumulation order under changes in
+processor count.
+\end{abstract}
+
+\section{The distance matrix and prior implementation}
+
+Liu and Warnow~\cite[pp.~4--5, Theorem~2 and p.~18]{liu} assign a
+precomputed nonnegative weight to every gene-tree edge and average path
+lengths over loci covering each pair. Their conclusion names
+parallelization of the matrix calculation as a direction for scaling.
+Their published theorem uses \(O(kn^2)\) time for the matrix on
+\(k\) loci and \(n\) taxa. Their reimplementation borrows the
+postorder pair-distance traversal from TreeSwift~\cite{treeswift}.
+Any individual traversal starting at one leaf already occurs in the
+serial approaches they discuss.
+
+The source revision the authors link in the paper, dated March 2023,
+already offers gene-chunk parallelism~\cite{internode}. Its
+\texttt{from\_tree\_collection\_par} builds a full sum matrix and a
+full count matrix for each active thread, then combines those states
+serially through \texttt{add\_from}. This takes \(\Theta(A n^2)\) time
+for the merge and \(\Theta(A n^2)\) temporary words for \(A\) active
+workers. The minimum chunk length is 200 loci for \(n>1000\), so even
+a 100-locus matrix of arbitrarily many taxa has one chunk. Moreover,
+the parallel routine calls \texttt{add\_to\_matrix} in \texttt{NLength}
+mode, whereas the one-thread routine calls
+\texttt{add\_to\_matrix\_with\_temp}; only the latter divides a locus
+by its maximum distance, up to a common factor. For example, two
+four-leaf stars with every edge of lengths 1 and 2, respectively, give
+off-diagonal mean 3 for the former rule and 2 for the latter rule in
+exact arithmetic. We use the stated mathematical normalization below.
+The source comparison concerns the matrix stage, before missing-value
+imputation or FastME.
+
+\section{Model and algorithm}
+
+Let \(X=\{0,\ldots,n-1\}\). Locus \(g\in\{1,\ldots,k\}\) is a
+finite undirected tree \(T_g=(V_g,E_g)\) with a distinct leaf for each
+taxon in a nonempty subset \(X_g\subseteq X\). Let
+\(m_g=|X_g|\) and \(s_g=|V_g|+2|E_g|+1\).
+The input consists of adjacency lists and a scale \(a_g\ge0\).
+Every edge \(e\) has weight \(w_g(e)\ge0\), and
+\[
+  d_g(x,y)=\sum_{e\in P_g(x,y)}w_g(e),\qquad
+  D_{xy}=
+  \begin{cases}
+  \displaystyle \frac{\sum_{g:x,y\in X_g} a_g d_g(x,y)}
+                           {|\{g:x,y\in X_g\}|},&
+         \{g:x,y\in X_g\}\ne\varnothing,\\[4pt]
+  \NA,&\text{otherwise}.
+  \end{cases}
+\]
+We discuss distinct taxa. The diagonal can be rendered as zero. The
+scale is one for unweighted distances and support weighting. For
+diameter normalization take
+\(a_g=1/\max_{x,y\in X_g}d_g(x,y)\) when this maximum is positive
+and \(a_g=1\) for an all-zero metric. The latter convention counts
+co-occurrence and adds zero.
+
+Order the loci once. For each \(x\), make a list \(I_x\) of its
+occurrences, in this order, each pointing to its leaf in the locus.
+Row \(x\) owns its entries \(y>x\). For every occurrence in
+\(I_x\), traverse the tree from \(x\), carrying accumulated distance.
+At each leaf \(y>x\) add the scaled distance to the sum and one
+to the count. Divide by the count after the row's loci have been
+processed. The missing mark and measured zero are separate.
+
+\begin{lemma}
+Each traversal finds every leaf once and computes its path length
+from \(x\), using \(O(s_g)\) work.
+\end{lemma}
+\begin{proof}
+Put \((x,0)\) on a stack. When visiting a vertex, extend the path to
+any adjacent vertex other than the parent. A second visit would give
+two distinct simple paths from \(x\), which would make a cycle.
+Connectivity supplies a visit to every vertex. Induction on the
+traversal path gives the accumulated distance. Every vertex and
+adjacency record is processed once.
+\end{proof}
+
+Consequently each eligible locus contributes exactly once to the
+specified pair and no ineligible locus contributes. Summing the
+two fields in disjoint groups of loci and dividing only after merging
+them leaves \(D\) unchanged. Averaging group means with equal weights
+would generally change it. If rows stay intact in floating point,
+every entry has the same operations in the same order for every
+worker count, under a fixed floating-point environment. Rounding
+can differ from the upstream postorder routine, whose path additions
+are associated differently.
+
+\section{Parallel cost}
+
+Set \(U=\sum_g s_g\) and \(W=n^2+\sum_g m_gs_g\).
+Use a shared-memory arithmetic model with constant time indexed reads,
+writes and arithmetic. A packed matrix uses \(\Theta(n^2)\) words.
+The index and the input use \(O(U+n)\) words. A worker needs a traversal
+stack and a temporary count row, of sizes \(O(s_{\max})\) and
+\(O(n)\). For the basic algorithm a row has proxy cost
+\(n+\sum_{g\in I_x}s_g\). Assign whole rows by weighted prefixes.
+If a job of weight \(c\) is assigned according to the bucket
+containing its starting prefix, bucket width \(L\) implies that busy
+buckets have load at most \(L+\max c\). Indeed the first and last
+starting prefixes in the bucket differ by less than \(L\), and
+only the last job can contribute beyond its start. With a serial
+index, whole rows give time \(O(U+W/P+\max_x(n+\sum_{g\in I_x}s_g))\)
+for \(1\le P\le n\). In particular, with complete gene trees and
+\(s_g=O(n)\), this is \(O(W/P)\).
+
+\begin{theorem}
+For any missing-taxon pattern, the exact distance matrix can be computed
+in \(O(W/P+n+s_{\max}+\log(1+U))\) time and
+\(O(U+n^2+P s_{\max})\) shared words on \(1\le P\le n\) processors.
+If \(s_g=O(m_g)\) for every locus, these simplify to
+\(O((n^2+\sum_g m_g^2)/P)\) time and
+\(O(n^2+\sum_g m_g)\) words. Total work is \(O(W)\).
+\end{theorem}
+\begin{proof}
+Build the ordered incidence lists in parallel. Prefix offsets into the
+flattened vertex lists can be computed by a work-linear parallel scan.
+Each processor scans a consecutive block of vertices, counting
+occurrences by taxon and accumulating their cost \(s_g\).
+Prefix sums of these per-block counts and costs, in block order
+separately for each taxon, give every processor its output interval and
+cost offset within each row. A second ordered scan fills the index and
+the cost of the prefix preceding each incidence. A processor needs a
+binary search to find its starting locus, then advances linearly along
+the offsets. The per-taxon prefix operations cost \(O(nP)\) work
+and \(O(n+P)\) time using \(P\) workers, assigning taxa in blocks
+of size \(\lceil n/P\rceil\). Initialization and offset construction
+take \(O(U/P+n+\log(1+U))\) time in all.
+
+Take \(L=\lceil W/P\rceil\). For row \(x\) let
+\(C_x=\sum_{g\in I_x}s_g\). Create \(1+\lfloor C_x/L\rfloor\)
+independent tasks for its successive locus groups, including empty
+groups as needed. The group for bucket \(b\) includes incidences whose
+starting row-cost prefix is in \([bL,(b+1)L)\). It finds its two
+boundaries by binary search in the prepared row prefixes and builds
+one private row of partial sums and counts. Across rows there are at
+most \(n+\sum_x C_x/L\le n+P\) tasks. Each task has cost
+\(O(n+L+s_{\max}+\log(1+k))\). Its scratch and output rows
+consume \(O(n)\) words. The traversal work over all tasks is
+\(O(\sum_x C_x)\), and all task searches cost
+\(O((n+P)\log(1+k))=O(W)\), since \(k\le U\) and
+\(n\log(1+k)=O(n^2+k)\). Work for the entirely private row arrays is
+\(O(n(n+P))=O(n^2)\). A work-conserving list schedule for independent
+jobs of bounded cost gives time at most average load plus the largest
+job cost~\cite{graham}. Equivalently use weighted starting prefixes
+once the task interval costs are prepared in parallel. Those prefixes
+can be computed in work linear in the number of tasks.
+
+For each \(x<y\), combine the corresponding cells across row \(x\)'s
+tasks, and write the result exactly once. This produces \(O(n^2)\)
+work since the number of task rows is at most \(n+P\), and the
+longest pair reduction has \(O(P+1)\) work. To schedule this phase
+without a separate job table for each pair, use the count of tasks in
+a row as the constant cost per pair in that row. Row prefix offsets
+locate the start of each processor's interval by binary search;
+within a row, division by the row's task count locates its first pair.
+The last incomplete job in each interval adds at most \(O(P+1)\)
+time. This takes \(O(n^2/P+n+\log(1+n))\) time. Normalizing
+each locus by its nonnegative weighted diameter, if necessary, adds
+\(O(U)\) work with two farthest-leaf traversals per locus and time
+\(O(U/P+s_{\max})\) by the same scheduling bound. A farthest leaf
+from an arbitrary leaf is an endpoint of a diameter in a
+nonnegatively weighted tree; contracting zero-weight edges reduces
+ties to the ordinary positive-weight tree case.
+
+All scratch and input bounds are simultaneous. In ordinary phylogenetic
+gene trees \(s_{\max}=O(n)\) even if they are nonbinary. Then
+\(P\le n\), \(W/P\ge n\), \(U\le W\), and
+\(\log(1+U)=O(W/P)\). Substituting \(s_g=O(m_g)\)
+gives the asserted simpler bounds.
+\end{proof}
+
+\section{Executable checks and scope}
+
+The accompanying C++20 code implements intact row scheduling on
+metricized adjacency lists. Its independent Floyd--Warshall oracle
+checks coverage, weighted and diameter-normalized paths on balanced
+and caterpillar-shaped inputs, and equality across processor counts. It passed 183,282 pair checks.
+A separate index and sharding check covered 8,203 schedules, including
+skewed incidence patterns and task weights greater than the bucket width.
+For a synthetic complete fixture of 1,600 taxa and 100 balanced gene
+trees, median matrix-stage times over three runs at 1, 2, 4, 8 and
+16 threads were 3.515, 1.778, 1.083, 0.631 and 0.323 seconds on one
+AMD Ryzen 9 9955HX3D host. The 16-thread median is about 10.9 times
+faster than the same kernel at one thread. These timings compare
+thread counts within the prototype.
+The theoretical sharding construction handles arbitrary load skew;
+its floating-point reductions can use a fixed shard partition if
+reproducibility across processor counts is needed. That variant's
+parallel index and shard orchestration are specified in the theorem.
+The code computes the distance matrix stage. Newick parsing,
+upstream integration, imputation, FastME, and external dataset
+benchmarks are beyond the implementation.
+
+The research question, serial bound, distance definitions and cited
+implementation come from Baqiao Liu and Tandy Warnow. OpenAI Codex
+developed this draft, its checks and the draft Lean statements under
+research direction from vltanh.
+
+\begin{thebibliography}{9}
+\bibitem{liu}
+B.~Liu and T.~Warnow.
+Weighted ASTRID: fast and accurate species trees from weighted
+internode distances.
+\emph{Algorithms for Molecular Biology} 18, article 6, 2023.
+\href{https://doi.org/10.1186/s13015-023-00230-6}{DOI}.
+\bibitem{internode}
+B.~Liu.
+\emph{internode}, revision
+\texttt{3791b7e344869f3beb9f11e3d588e5e4eff788ba}.
+See \href{https://github.com/RuneBlaze/internode/blob/3791b7e344869f3beb9f11e3d588e5e4eff788ba/src/internode.rs#L42-L103}{sum and count states}
+and \href{https://github.com/RuneBlaze/internode/blob/3791b7e344869f3beb9f11e3d588e5e4eff788ba/src/internode.rs#L255-L323}{diameter normalization}.
+\bibitem{treeswift} N.~Moshiri.
+TreeSwift: a massively scalable Python tree package.
+\emph{SoftwareX} 11, 100436, 2020.
+\href{https://doi.org/10.1016/j.softx.2020.100436}{DOI}.
+\bibitem{graham} R.~L. Graham.
+Bounds for certain multiprocessing anomalies.
+\emph{Bell System Technical Journal} 45(9), 1563--1581, 1966.
+\href{https://doi.org/10.1002/j.1538-7305.1966.tb01709.x}{DOI}.
+\end{thebibliography}
+\end{document}
