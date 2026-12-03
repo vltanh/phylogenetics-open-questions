@@ -1,0 +1,85 @@
+version: "v0.4"
+
+project:
+  name: "Exact integrated tree likelihoods by pruning sequence states"
+  description: "Draft declarations for integrated likelihood, histogram transforms, rational exactness and certified absolute error."
+  authors: ["OpenAI Codex"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62F15"]
+
+sources:
+  - title: "Exact integrated tree likelihoods by pruning sequence states"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf, Theorems 1, 2 and 4 and Corollary 3"
+    relationship: other
+  - title: "Evolutionary trees from DNA sequences: a maximum likelihood approach"
+    authors: ["Joseph Felsenstein"]
+    type: article
+    id: "doi:10.1007/BF01734359"
+    relationship: background
+    author_endorsement: not-contacted
+  - title: "19 dubious ways to compute the marginal likelihood of a phylogenetic tree topology"
+    authors: ["Mathieu Fourment", "Andrew F. Magee", "Chris Whidden", "Arman Bilge", "Frederick A. Matsen IV", "Vladimir N. Minin"]
+    type: article
+    id: "doi:10.1093/sysbio/syz046"
+    location: "Materials and Methods, fixed-topology JC69 likelihood with independent exponential branch lengths"
+    relationship: background
+    author_endorsement: not-contacted
+
+status:
+  scope: "Draft. Five library proofs remain open. Lean and Comparator were deferred."
+  sorry_count: 5
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "The agent developed the proof and drafted definitions and statements following formalize-math-paper v4.8.1."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+
+fidelity:
+  divergences: >-
+    Finite trees have increasing vertex indices. The CTMC spectral relation is a named hypothesis.
+    The histogram theorem gives the exact coefficient identity and omits the computational complexity claim.
+    Exponential moments enter as the rational rate ratio. Complexity, specific model eigendata
+    and posterior interval arithmetic are documented in the paper.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Draft statements checked against the manuscript. Lean elaboration was deferred."
+
+alignment:
+  namespace: MarginalPruningChallenge
+  statements:
+    - source: "Theorem 1, integration and pruning"
+      lean: MarginalPruningChallenge.integratedPruning
+      module: MarginalPruning.Solution
+      status: stated
+    - source: "Theorem 1, spectral diagonal"
+      lean: MarginalPruningChallenge.integratedSpectrum
+      module: MarginalPruning.Solution
+      status: stated
+    - source: "Theorem 2, histogram coefficient"
+      lean: MarginalPruningChallenge.histogramCoefficient
+      module: MarginalPruning.Solution
+      status: stated
+    - source: "Corollary 3, exponential rational evaluation"
+      lean: MarginalPruningChallenge.exactExponentialPruning
+      module: MarginalPruning.Solution
+      status: stated
+    - source: "Theorem 4, spectral error"
+      lean: MarginalPruningChallenge.spectralError
+      module: MarginalPruning.Solution
+      status: stated
