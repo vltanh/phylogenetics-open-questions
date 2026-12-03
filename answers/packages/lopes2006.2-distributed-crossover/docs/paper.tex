@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ind}{\mathbf{1}}
+\title{Exact parallel crossover for lattice-path alignments\thanks{Question \texttt{lopes2006.2} in Formal Phylogenetics.}}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We refine the crossover in the graph-based genetic algorithm of Lopes and Moritz by optimizing over all descendants assembled from parental segments between shared lattice vertices. Under projected affine sum-of-pairs scoring, the objective factors into isolated-block scores and interactions between consecutive blocks visible to each row pair. Visibility is independent of the parental choices. Independent block summaries can therefore be computed on separate workers. An exact dynamic program is exponential only in the number of previous block choices still needed at a cut. If each block advances all but at most one row, a balanced product of two-by-two max-plus matrices optimizes the crossover in logarithmic parallel depth after the scores have been prepared. A synthetic example shows why interactions across blocks with two absent rows can change the optimal child.
+\end{abstract}
+
+\section{Alignment paths and the crossover objective}
+Lopes and Moritz \cite[Sections 2.1--2.4 and Conclusion, pp.~422--426, 429]{lm} encode a candidate as a path in the alignment lattice. Their crossover copies a prefix and a suffix from two parents and generates intervening steps to connect them. They ask how to refine the algorithm and move toward distributed processing. The distributed implementation they cite \cite{pvm} and its 2010 extension \cite{clustal2010} concern ClustalW. Nguyen et al. \cite[Sections 3.1--3.6]{phga} already use the same lattice path encoding and a closely related crossover within a parallel subpopulation algorithm on one multiprocessor. SAGA's semi-hill-climbing uniform crossover \cite[Methods and Figure 3]{saga} chooses between blocks delimited by common aligned columns. We use all shared coordinate vertices, allowing a splice even where no adjacent column is shared, and identify the dependencies needed to optimize all the choices jointly.
+
+For a fixed list of $n\ge2$ finite words, a path advances a nonempty subset of rows one symbol per step. It starts at the origin and ends at the vector of word lengths. An advancing row contributes its next symbol to the alignment column, and each remaining row contributes a gap. Each arc increases the sum of the coordinates, so shared vertices of two complete paths have the same order along both paths. Enumerate them as $v_0,\ldots,v_k$. Between $v_{t-1}$ and $v_t$ we choose either parent's block, indexed by $x_t\in\{0,1\}$. Each choice vector gives a valid child. Conversely, any source-to-terminal path using only the parent edges is of this form, because switching between parents requires a shared vertex. Thus both parents are included in this family.
+
+Following the projected affine sum-of-pairs convention \cite[Discussion]{reticular}, each pair of rows is scored after deleting its double-gap columns. A visible column is either a substitution, a gap in the first row, or a gap in the second row. A substitution adds its prescribed score. A run of $\ell$ gaps on the same side subtracts $g+(\ell-1)e$ where $g\ge e\ge0$. Terminal gaps use the same rule. The overall score is the sum over pairs. This specifies the affine convention used here for the source's sum-of-pairs and gap schedule. A generation's penalties are fixed during the crossover.
+
+\section{Block summaries and interblock scores}
+For a row pair $p$ and a block $t$, either both rows have zero advance or at least one advances. This depends only on $v_t-v_{t-1}$. Hence the sequence of visible blocks for $p$ is the same for every child. For each visible block and parental choice, store the types $F_{p,t}(x_t)$ and $L_{p,t}(x_t)$ of the first and last visible columns. Store also the substitution total and counts of gap openings and extensions when the block is scored in isolation. These counts yield its isolated score $I_{p,t}(x_t)$ under any prices $g,e$.
+
+\begin{lemma}[Exact score from local summaries]\label{lem:factor}
+Let $U_t(x)$ sum $I_{p,t}(x)$ over all pairs visible in block $t$. For each $i<j$, define $V_{ij}(x,y)$ by summing the following contribution over row pairs for which $i$ and $j$ are consecutive visible blocks:
+\[
+ (g-e)\,\ind\{L_{p,i}(x)=F_{p,j}(y)\text{ and this is a gap type}\}.
+\]
+The score of a child with block choices $x$ is
+\[
+                   \sum_{t=1}^k U_t(x_t)+\sum_{i<j}V_{ij}(x_i,x_j).
+\]
+\end{lemma}
+\begin{proof}
+Within the pair projection, empty blocks contribute no columns. If the last column of one visible block and the first of the next are gaps on the same side, joining the blocks merges their boundary runs. Their isolated gap penalties count one extra opening and one fewer extension. The score therefore increases by $g-e$. Every other boundary leaves the two isolated scores unchanged. Adding the boundary corrections accounts for each removed opening once even if a run spans several visible blocks. Summing over pairs yields the formula.
+\end{proof}
+
+A two-choice interaction table can be reduced to its mixed difference
+\[
+        c_{ij}=V_{ij}(0,0)+V_{ij}(1,1)-V_{ij}(0,1)-V_{ij}(1,0).
+\]
+Adding $V_{ij}(x,0)$ to the unary cost of block $i$, and $V_{ij}(0,y)-V_{ij}(0,0)$ to that of block $j$, leaves just $c_{ij}xy$ on their edge. In particular, when $g=e$ every choice can be optimized independently.
+
+\section{Exact bounded-width optimization}
+Let $E$ be the set of edges with nonzero mixed difference. With blocks numbered in order, let $A_t=\{i\le t:\exists j>t,\ (i,j)\in E\}$ be the earlier blocks whose decisions still affect an unprocessed block, and let $w=\max_t|A_t|$. For each bit assignment on $A_t$, maintain the best score of the first $t$ blocks, counting the unary terms and the edges ending by $t$. Start with the empty assignment of score zero. At block $t+1$, try both bits, add the unary score and each term ending at $t+1$, and discard earlier bits with no remaining edge. Keep the best score per new assignment and a predecessor for traceback.
+
+\begin{theorem}[Optimal offspring and a width bound]\label{thm:frontier}
+The recurrence returns a best child among all $2^k$ block combinations. Its score is at least that of each parent under the same affine prices. The time after the interaction tables are formed is $O(2^w(k(w+1)+|E|))$ with tuple states, and traceback stores $O(k2^w)$ states with at most $w$ bits and one predecessor each. Let $h_t$ count rows with zero advance in block $t$. For $k>0$,
+\[
+                w\le \min\left\{\binom n2,\ 1+\max_{1\le t\le k}\binom{h_t}{2}\right\}.
+\]
+\end{theorem}
+\begin{proof}
+At a fixed cut, two prefixes that agree on $A_t$ obtain identical additional scores from any common suffix, since precisely those earlier choices can occur in a remaining interaction. Thus the maximum prefix per state suffices, and induction proves the recurrence. The all-zero and all-one choices are the original parents. There are at most $2^w$ states per layer, and each transition scans the edges ending there and copies at most $w$ bits. This gives the time bound.
+
+Each edge crossing a cut must arise from at least one row pair. For that pair its left endpoint is its latest visible block up to the cut. Each pair therefore supports at most one distinct earlier block at a cut, giving the first bound. At the cut after block $t$, the latest visible block for each pair with a row advancing at $t$ is $t$. All remaining pairs lie among its $h_t$ zero-advance rows, and each can support at most one earlier block. This gives the second bound. Removing additive interactions can only reduce the set of earlier blocks kept.
+\end{proof}
+
+The width depends on the chosen parents. A bound on $h_t$ independent of the word lengths gives a fixed-parameter procedure even with a large number of row pairs. If the parents meet only at the endpoints, crossover returns a best whole parent. It can be used alongside the source's exploratory crossover or mutations to propose paths outside this family.
+
+\section{Parallel tasks and adjacent-block formula}
+Let $L$ be the sum of the two parents' numbers of steps. Reading their shared vertices costs $O(nL)$ expected coordinate work with a hash table of vertices. Block-pair scores cost $O(n^2 L)$ in total. Each worker can receive a block's two parental paths and the underlying word fragments and return the five numbers or types per pair and parental choice. Different blocks and different mating pairs are independent for this computation. Constructing the interaction tables by scanning each pair's lists costs $O(n^2 k)$ work. Reusing unchanged parental block summaries when the price schedule changes requires only arithmetic on the cached counts.
+
+\begin{theorem}[Balanced composition when interactions are adjacent]\label{thm:chain}
+If $k>0$ and every interaction is between adjacent blocks, the best score and a maximizing choice vector can be computed with $O(k)$ additional work and $O(\log(k+1))$ parallel depth after score tables are prepared. This condition holds whenever $h_t\le1$ for every $t$.
+\end{theorem}
+\begin{proof}
+If $h_t\le1$, every row pair is visible in every block, so its consecutive visible blocks are adjacent. In general, given only adjacent interactions, let the two-by-two matrix $M_t$ have entry $U_t(y)+V_{t-1,t}(x,y)$ for predecessor bit $x$ and current bit $y$, with absent interactions treated as zero. For $t=1$ take a dummy predecessor and use $U_1(y)$ in both rows. Max-plus multiplication sums consecutive local scores and maximizes over the shared bit. The maximum of the terminal entries in the dummy row of the product is the optimum. A balanced product tree performs $O(k)$ constant-size operations in $O(\log(k+1))$ levels. At each node store its optimizing shared bit for each endpoint pair. Descending the tree assigns choices in parallel by the same depth bound.
+\end{proof}
+
+The Python prototype runs block summaries and balanced matrix products on a process pool with a serial coordinator for interaction assembly and traceback. Workers use only the supplied fragments and fixed score table. The same task boundary permits independent scheduling across machines. The complexity bounds concern arithmetic and state operations. The checks compare outputs on synthetic instances across worker counts.
+
+\section{A skipped-block interaction}
+Take two words of length two and a third of length one over a one-symbol alphabet. Let the mask $1$ advance the first row, $2$ the second, and $4$ the third. The parents are $(2,1,4,2,1)$ and $(1,2,4,1,2)$. There are three blocks, with the middle block advancing only the third row. For the first two rows, one parent has projected types $(2,1)$ in both outer blocks, and the other has $(1,2)$ in both. The isolated scores agree. Taking the outer blocks from different parents merges one projected gap run across the middle block. The other two pair projections stay unchanged. When $g>e$ the optimal child strictly improves both parents by $g-e$, whereas taking the first parent at every isolated-score tie misses that improvement.
+
+The guarantees concern the parental edge union, under projected affine sum-of-pairs. Evaluating a full population search or measuring multi-host wall time needs a separate experiment.
+
+\paragraph{Credits.}
+Heitor S. Lopes and Guilherme L. Moritz posed the question. The-Anh Vu-Le directed this work. OpenAI Codex developed the mathematical argument, implementation, synthetic checks and draft Lean statements. Lean compilation and Comparator execution were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{lm} H. S. Lopes and G. L. Moritz. A graph-based genetic algorithm for the multiple sequence alignment problem. \emph{ICAISC}, LNAI 4029, 420--429, 2006. \href{https://doi.org/10.1007/11785231_45}{doi:10.1007/11785231\_45}.
+\bibitem{pvm} H. Lopes and G. Moritz. A distributed approach for a multiple sequence alignment algorithm using a parallel virtual machine. \emph{IEEE EMBS}, 2843--2846, 2005. \href{https://doi.org/10.1109/IEMBS.2005.1617066}{doi:10.1109/IEMBS.2005.1617066}.
+\bibitem{clustal2010} H. S. Lopes, C. R. Erig Lima and G. L. Moritz. A parallel algorithm for large-scale multiple sequence alignment. \emph{Computing and Informatics} 29, 1233--1250, 2010. \href{https://www.cai.sk/ojs/index.php/cai/article/view/141}{Journal record}.
+\bibitem{phga} H. D. Nguyen, I. Yoshihara, K. Yamamori and M. Yasunaga. Aligning multiple protein sequences by parallel hybrid genetic algorithm. \emph{Genome Informatics} 13, 123--132, 2002. \href{https://doi.org/10.11234/gi1990.13.123}{doi:10.11234/gi1990.13.123}.
+\bibitem{saga} C. Notredame and D. G. Higgins. SAGA: Sequence alignment by genetic algorithm. \emph{Nucleic Acids Research} 24, 1515--1524, 1996. \href{https://doi.org/10.1093/nar/24.8.1515}{doi:10.1093/nar/24.8.1515}.
+\bibitem{reticular} A. Szab\'o, A. Nov\'ak, I. Mikl\'os and J. Hein. Reticular alignment: A progressive corner-cutting method for multiple sequence alignment. \emph{BMC Bioinformatics} 11, 570, 2010. \href{https://doi.org/10.1186/1471-2105-11-570}{doi:10.1186/1471-2105-11-570}.
+\end{thebibliography}
+\end{document}
