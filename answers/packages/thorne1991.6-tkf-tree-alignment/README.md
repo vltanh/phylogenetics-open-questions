@@ -10,4 +10,4 @@ The catalogue package for [PR 158](https://github.com/vltanh/phylogenetics-open-
 
 ## Attribution
 
-Gerton Lunter, István Miklós, Yun S. Song and Jotun Hein developed the algorithm. OpenAI Codex compared its objective and output with the question in the Formal Phylogenetics catalogue. The package has no independent mathematical or fidelity assessment.
+Gerton Lunter, István Miklós, Yun S. Song and Jotun Hein developed the algorithm. OpenAI Codex compared its objective and output with the question in the Formal Phylogenetics catalogue.
