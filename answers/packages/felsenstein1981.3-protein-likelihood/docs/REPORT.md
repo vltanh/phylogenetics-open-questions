@@ -1,0 +1,21 @@
+# Sources, formal statements and checks
+
+Felsenstein’s discussion on printed p. 369 describes the earlier obstacle to practical protein tree estimation. Page 374 asks whether the method can be applied to protein data. Kishino, Miyata and Hasegawa’s twenty-state model gives the probability of an observed quartet column and the alignment log likelihood in equations (9) and (10), pp. 152–153. They estimate branch lengths numerically and compare candidate topologies. They also give a protein-data application. Adachi and Hasegawa describe local-rearrangement search in §3.4.3, specify ProtML in §4.2 and report a 183-taxon tree in §5.1.2. These later works address both the type of observations and the practical calculation that motivated the original question. The clock-constrained question immediately preceding the protein proposal is catalogued separately as `felsenstein1981.2`. [Original formulation](https://doi.org/10.1007/BF01734359) · [Protein likelihood](https://doi.org/10.1007/BF02109483) · [ProtML](https://stat.sys.i.kyoto-u.ac.jp/titech/class/doc/csm96.pdf)
+
+The four-taxon formula in the manuscript places the root at an internal vertex. It sums over the two unobserved internal amino acids. A binary representation of a three-child root inserts an identity transition. On a larger tree the same calculation operates subtree by subtree. Within-site dependencies arise through the ancestral states. The alignment product requires independent sites. For reusing a subtree vector across different sites the model parameters on that subtree must also agree. [Kobert, Stamatakis and Flouri, Observation 2](https://doi.org/10.1093/sysbio/syw075)
+
+The literature search compared the original, the 1990 result, the authors’ ProtML monograph, and the published site-repeat algorithm. The repository search used the pinned question table, v2 records and an all-state PR search on the question ID. The related catalogue entries for the 1990 paper and MOLPHY concern later empirical questions. The paper, source comparison and formal transcription belong to this contribution. The authors of the cited articles retain credit for their mathematical methods.
+
+## Source bridge
+
+`AA` is a set of twenty indexed states. `Tree` carries tip identifiers and one transition matrix per edge. A tip observation is a vector of real weights, which includes an indicator for an ambiguous observation. `weights` lists full descendant-assignment weights conditional on one root state. `message` instead eliminates child states recursively. `direct` and `site` mix the conditional values with the root distribution. `agreeBelow` checks equal observations below a node. `best` expresses membership in a candidate domain and comparison with every other candidate. This allows tied maxima and domains on which a maximum is never attained.
+
+The four compared targets are `prune_sum`, `protein_site`, `same_conditional_vector` and `same_maximizers`. The pinned build and transitive axiom check passed across 79 declarations. Lean, NanoDa and verified con-ron accepted all four targets. The empirical fitting and topology-search runs cited above are the original authors’ results.
+
+## Executed checks
+
+`python -B checks/verify.py` compared pruning with direct enumeration of both internal states and all allowed leaf assignments on 129 quartet cases. It checked three fully unobserved-site normalizations, equality of maximizer sets for 903 two-site alignments on three candidate topologies, and 400 changes to observations outside a fixed subtree. The inputs used exact rational probabilities on twenty states. Integer transition weights have a common row sum on each edge, giving the same explicit normalizer in both evaluators.
+
+The manuscript was typeset twice with pdfLaTeX. The static package checks read the metadata, parsed the comparator configuration, compared all four theorem signatures and inspected the five Lean source files. The archive was reopened and compared with the source files. The source checks cover the packaged theorem signatures and archive.
+
+OpenAI Codex performed the source research, formal transcription, arithmetic checks and packaging at the repository user’s direction. The Formal Phylogenetics project supplied the catalogue and conventions. No independent reviewer or source-author endorsement is recorded.
