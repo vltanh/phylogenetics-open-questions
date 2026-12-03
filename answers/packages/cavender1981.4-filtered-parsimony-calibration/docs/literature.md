@@ -1,21 +1,12 @@
-# Literature and source access
+# Literature
 
-## Original question
+Cavender’s fourth-model question allows character-specific edge lengths and
+stationary frequencies when constant patterns 0 and 15 are unobserved. His
+rejection region fixes a null topology and compares it against both rivals.
+The result here gives sharp calibration for a selected incorrect quartet
+measured against its runner-up. [Cavender 1981, pp. 218–219 and 224–228](https://doi.org/10.1016/0025-5564(81)90087-0)
 
-The repository catalogue `questions.tsv`, row `cavender1981.4`, records a question
-from James A. Cavender, *Tests of phylogenetic hypotheses under generalized models*,
-Mathematical Biosciences 54 (1981), 217–229,
-[DOI](https://doi.org/10.1016/0025-5564(81)90087-0), section “A fourth model?”,
-pp. 227–228. It combines character-specific edge lengths and asymmetric transition
-probabilities, excludes constant patterns 0 and 15, and allows π to vary by character.
-
-The full original paper was **not accessed**. DOI/ScienceDirect and the linked
-Elsevier text-mining endpoint did not expose usable full text. OpenAlex and Crossref
-confirmed metadata; OpenAlex listed no open full-text location. Targeted author/title
-searches did not locate an accessible author scan. This is a source-access limitation,
-not evidence that no scan exists. The catalogue retains a partial scope.
-
-## Primary sources actually inspected
+## Background
 
 1. Joseph Felsenstein, *Confidence limits on phylogenies with a molecular clock*,
    Systematic Zoology 34 (1985), 152–161.
@@ -39,30 +30,4 @@ not evidence that no scan exists. The catalogue retains a partial scope.
    Section 2 gives the stationary equal-input kernel, and published Proposition 2
    gives its random-cluster equivalence. Proposition numbering differs in an
    earlier preprint. The present finite identity is also proved directly from
-   the quartet Markov sum, so this background is not an unproved formal bridge.
-
-## Novelty and exclusions
-
-The root agent checked the existing question directories and the most recent 100
-pull requests, including bodies: no Cavender question was already assigned or
-packaged. This avoids duplicating known repository work; it is not an exhaustive
-literature-priority certificate.
-
-The claimed contribution is **not** the classical binomial test, elementary
-stochastic domination, or the equal-input/random-cluster representation. It is the
-precise uniform theorem combining arbitrary per-site frequencies and edges,
-nonconstant ascertainment, both wrong splits, and explicit conditional histories,
-with exact selected-winner error size. Targeted searches did not locate that exact
-joint statement. Specialist priority review and the original 1981 text remain
-outstanding.
-
-## Deferred work
-
-- Verify the original fourth-model test definition and ascertainment protocol
-  directly against pp. 227–228 before claiming full historical closure.
-- A formal supremum statement for strictly positive, finite branch lengths.
-- Nonstationary root laws, informative-only ascertainment, optional stopping,
-  arbitrary dependent characters with only marginal model constraints, and
-  multispecies-coalescent or network interpretations are outside this theorem.
-- Mathematical/source review is complete at the draft level; Lean elaboration and
-  independent kernel checks remain pending by instruction.
+   the quartet Markov sum.
