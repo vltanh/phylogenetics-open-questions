@@ -11,7 +11,7 @@ theorem log_tangent_strict {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (hne : u ≠ v)
     exact hne this
   have h := Real.log_lt_sub_one_of_pos (div_pos hu hv) hratio
   rw [Real.log_div (ne_of_gt hu) (ne_of_gt hv)] at h
-  have heq : u/v-1 = (u-v)/v := by field_simp; ring
+  have heq : u/v-1 = (u-v)/v := by field_simp
   rw [heq] at h
   linarith
 
