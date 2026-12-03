@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\title{Heterotachy can change alignment odds while preserving triplet marginals}
+\author{Formal Phylogenetics project}
+\date{December 3, 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On a fixed quartet, a site-specific mixture of pendant branch rates can
+leave the distribution on every proper subset of leaves exactly
+unchanged while altering the likelihood of a homologous column with
+all four leaves. On one-residue inputs this changes the posterior odds
+of a common column, while all alternative alignment likelihoods stay
+fixed. A two-hypothesis instance gives an exact reversal under
+residue-weighted posterior decoding and a positive lower bound on its
+expected loss under the misspecified homogeneous model.
+\end{abstract}
+
+\section{The question and related results}
+
+Nute, Saleh and Warnow~\cite[Conclusions, p.~409]{nute} propose evaluating
+alignment accuracy under model misspecification, particularly under
+selection and heterotachy. Their closest controlled comparison replaces
+WAG by JTT on WAG-simulated data. The reported reduction of 0.01
+in sum-of-pairs recall or Modeler precision is for this substitution
+matrix change (Supplementary Section 2.4 and Table S8). Redelings
+\cite[pp.~1985--1986, 1988, Figs.~6--7]{redelings} compares estimated
+and true alignments in fixed-tree codon simulations. For instance the
+median estimated length differs from truth by one codon for the sampled
+BAli-Phy alignments in the FY$-$ condition. That experiment estimates
+under a branch-site codon model with an indel model, and the FY$-$
+condition has no lineage-specific positive selection. It supplies a
+related benchmark under a different model and accuracy criterion.
+The BAli-Phy v3 paper~\cite[Section 2]{bali3} reports the implementation
+of several heterotachy models. Availability of these models leaves the
+controlled comparison of homogeneous and heterotachy-aware protein
+alignment accuracy to be made.
+
+We give an analytic example for the heterotachy branch of
+\texttt{nute2019.2}. It keeps substitution marginals below order four
+fixed and uses the same prior over candidate alignments in the compared
+analyses. The equal-input transition model is the model of Casanellas
+and Steel~\cite[Section 2]{equalinput}, where the nonretention
+probability is the edge parameter. Their results concern spaces of
+phylogenetic mixtures and invariants on fixed alignments. In the
+two-state case, Matsen and Steel~\cite[Appendix 1, equation (2)]{matsen}
+already express the quartet's Fourier coordinates as products of edge
+fidelities. That expression gives a direct route to the two-state
+instance of our construction. We use a finite alphabet and apply the
+higher-order perturbation to alternative alignment likelihoods.
+
+\section{Two mixtures with the same proper marginals}
+
+Let \(\Sigma\) be a finite alphabet of at least two states with
+a stationary mass function \(\pi\) that is positive on every state.
+For a fidelity \(u\in(0,1)\), put
+\[
+ K_u(a,b)=\pi(b)+u(\ind_{a=b}-\pi(b)).
+\]
+This is the equal-input transition at time \(-\log u\) when the
+total refresh rate is one. Fix the quartet \(12\mid 34\). Draw the
+state \(A\) at its first internal node from \(\pi\), then draw
+the state \(B\) at its other internal node from \(K_\eta(A,\cdot)\)
+with \(\eta\in(0,1)\). Write \(P_1=P_2=A\) and \(P_3=P_4=B\)
+for the states at the parents of the leaves.
+
+Choose baseline pendant fidelities \(u_i\in(0,1)\) and perturbations
+\(\delta_i>0\) with \(0<u_i-\delta_i<u_i+\delta_i<1\).
+For \(\sigma\in\{-1,1\}\), take \(Z_1,Z_2,Z_3\) independent
+uniform signs and \(Z_4=\sigma Z_1Z_2Z_3\), independently of \(A,B\).
+Conditional on \(A,B,Z\), generate the leaves independently with
+fidelities \(u_i+\delta_i Z_i\). Resampling the signs for each site
+gives heterotachy since a site's rate changes differ among the
+branches. Each mixture has eight equally weighted branch-length
+vectors, all with positive finite lengths. Let \(p_\sigma(S,x)\)
+be its probability of a pattern \(x=(x_i)\) observed only on
+\(S\subseteq[4]\). Let \(p_0(S,x)\) be the corresponding probability
+using the fixed fidelities \(u_i\).
+
+\begin{theorem}\label{thm:prob}
+For every proper subset \(S\subsetneq[4]\) and every pattern \(x\),
+\[
+ p_{-1}(S,x)=p_0(S,x)=p_{+1}(S,x).
+\]
+For observations on all four leaves,
+\[
+ p_\sigma([4],x)=p_0([4],x)+
+     \sigma\left(\prod_{i=1}^4\delta_i\right)
+     \E\!\left[\prod_{i=1}^4(\ind_{P_i=x_i}-\pi(x_i))\right].
+\]
+For any constant pattern \(x_i=b\), the coefficient of \(\sigma\)
+is strictly positive.
+\end{theorem}
+\begin{proof}
+Condition on \(A,B\). Write \(g_i=\ind_{P_i=x_i}-\pi(x_i)\).
+The conditional pattern probability is a product of
+\(\pi(x_i)+u_i g_i+\delta_i g_i Z_i\) over the observed leaves.
+When this product is expanded, the expectation of
+\(\prod_{i\in J}Z_i\) is zero for each nonempty proper index subset \(J\).
+If \(4\notin J\), at least one independent sign occurs exactly once.
+If \(4\in J\) but \(J\ne[4]\), substituting \(Z_4=\sigma Z_1 Z_2 Z_3\)
+still leaves a sign occurring exactly once. The full product equals
+\(\sigma\), so averaging over \(A,B\) gives the two identities.
+For \(x_i=b\), the product of the \(g_i\) is
+\((\ind_{A=b}-\pi(b))^2(\ind_{B=b}-\pi(b))^2\). It is strictly
+positive for every \(A,B\), since \(0<\pi(b)<1\).
+\end{proof}
+
+\section{Consequences for a finite alignment problem}
+
+Each of the four observed sequences now consists of one residue.
+An alignment represents a partition of the four residues into
+columns. Column order is immaterial to the model. Under a given
+candidate partition, let each block \(S\) have emission probability
+\(p_m(S,x)\) for \(m\in\{-1,0,+1\}\), independently across blocks.
+The mechanism that chooses the partition is given by a prior that
+is held fixed across the three analyses. Thus the comparison
+perturbs the substitution law but holds the distribution of
+homology histories fixed. This model restricts the alignment
+and the tree and contains no estimated gap or substitution
+parameters.
+
+\begin{theorem}\label{thm:odds}
+For any fixed prior giving \(H=\{[4]\}\) positive mass and giving
+its complement positive mass, the posterior odds of \(H\) under
+mixture \(\sigma\), divided by its posterior odds under model 0, is
+\[
+ \frac{p_\sigma([4],x)}{p_0([4],x)} .
+\]
+The posterior probability of \(H\) satisfies
+\(\Pr_{-1}(H\mid x)<\Pr_0(H\mid x)<\Pr_{+1}(H\mid x)\) for every
+constant pattern \(x\).
+\end{theorem}
+\begin{proof}
+Every block of every alternative partition is proper. Its
+likelihood, and hence the sum of prior times likelihood over
+alternative partitions, is identical under all three models by
+Theorem~\ref{thm:prob}. It is positive since all transition
+probabilities are positive. The numerator is the prior mass of
+\(H\) times its single-column likelihood. This yields the ratio and,
+for a constant pattern, the strict posterior ordering.
+\end{proof}
+
+For the next statement restrict the prior to \(H\) and
+\(U=\{\{1\},\{2\},\{3\},\{4\}\}\). The prior probability of \(H\)
+is \(\alpha\in(0,1)\). Residue-weighted posterior decoding scores an
+alignment by summing the exact posterior probability of each of its
+columns, weighted by the number of residues in that column. This
+is the infinite-sample objective of the weighted-sum option that
+BAli-Phy 2.3.8 uses by default in \texttt{alignment-max}; see the
+pinned implementation~\cite{decoding}. The objective is applied
+here to the posterior over these two candidate alignments.
+
+\begin{theorem}\label{thm:loss}
+Fix a constant pattern \(x=(b,b,b,b)\), put \(p=p_0([4],x)\),
+\(d=p_{+1}([4],x)-p>0\), and let \(v=\pi(b)^4\).
+For every
+\[
+ \frac{v}{v+p+d}<\alpha<\frac{v}{v+p},
+\]
+residue-weighted posterior decoding under model 0 chooses \(U\) at
+\(x\), while the same rule under model \(+1\) chooses \(H\).
+If the data are generated from the prior and model \(+1\), the
+misclassification risk for the unknown partition when decoding
+under model 0 exceeds the risk when decoding under model \(+1\)
+by at least \(\alpha(p+d)-(1-\alpha)v\). In particular the gap
+is at least \(\alpha d/2\) at \(\alpha=v/(v+p+d/2)\).
+\end{theorem}
+\begin{proof}
+The likelihood of \(U\) is \(v\), since the four independent
+one-residue columns each have the common marginal \(\pi\).
+For posterior mass \(h\) of \(H\), the weighted scores are \(4h\)
+and \(4(1-h)\). Thus the rule for these two candidates is also
+maximum a posteriori. The prior interval gives
+\(\alpha p<(1-\alpha)v<\alpha(p+d)\), proving the choices.
+Under the true model \(+1\), the wrong choice at \(x\) adds
+the joint probability of \((H,x)\) minus that of \((U,x)\) to
+the risk. At every other pattern the true posterior mode minimizes
+conditional misclassification probability, so the full risk
+gap is bounded below by the single contribution. The stated
+choice of \(\alpha\) makes that contribution \(\alpha d/2\).
+\end{proof}
+
+The perturbation therefore changes the expected alignment decision
+even if all pairwise and triplet substitution patterns agree
+exactly. The size of the bound depends on the branch perturbations
+and prior. The example does not estimate the effect on multiresidue
+alignments, MCMC runs, or structural-reference scores, and it
+does not vary selection. These remain separate parts of the
+comparison proposed by Nute, Saleh and Warnow.
+
+\section*{Credits}
+Michael Nute, Ehsan Saleh and Tandy Warnow posed the source question.
+The-Anh Vu-Le directed this work. OpenAI Codex developed the example,
+proofs, finite checks, manuscript and draft Lean statements.
+Lean compilation is deferred.
+
+\begin{thebibliography}{9}
+\bibitem{nute}
+M. Nute, E. Saleh and T. Warnow.
+Evaluating statistical multiple sequence alignment in comparison to other alignment methods on protein data sets.
+\emph{Systematic Biology} 68 (2019), 396--411.
+\href{https://doi.org/10.1093/sysbio/syy068}{doi:10.1093/sysbio/syy068}.
+Supplement: \href{https://doi.org/10.5061/dryad.8k821ds}{doi:10.5061/dryad.8k821ds}.
+
+\bibitem{redelings}
+B. D. Redelings. Erasing errors due to alignment ambiguity when estimating
+positive selection. \emph{Molecular Biology and Evolution} 31 (2014), 1979--1993.
+\href{https://doi.org/10.1093/molbev/msu174}{doi:10.1093/molbev/msu174}.
+
+\bibitem{bali3}
+B. D. Redelings. BAli-Phy version 3: model-based co-estimation of alignment
+and phylogeny. \emph{Bioinformatics} 37 (2021), 3032--3034.
+\href{https://doi.org/10.1093/bioinformatics/btab129}{doi:10.1093/bioinformatics/btab129}.
+
+\bibitem{equalinput}
+M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants
+for equal input models. \emph{Journal of Mathematical Biology} 74
+(2017), 1107--1138.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+
+\bibitem{matsen}
+F. A. Matsen and M. Steel. Phylogenetic mixtures on a single tree can
+mimic a tree of another topology. \emph{Systematic Biology} 56 (2007),
+767--775.
+\href{https://doi.org/10.1080/10635150701627304}{doi:10.1080/10635150701627304}.
+
+\bibitem{decoding}
+BAli-Phy 2.3.8, commit \texttt{e0c7c5847994d699e61ebd21814b46c0630d5603}.
+\href{https://github.com/bredelings/BAli-Phy/blob/e0c7c5847994d699e61ebd21814b46c0630d5603/src/tools/alignment-max.C\#L474-L489}{Weighted column scores},
+\href{https://github.com/bredelings/BAli-Phy/blob/e0c7c5847994d699e61ebd21814b46c0630d5603/src/tools/alignment-max.C\#L76-L83}{default option},
+and \href{https://github.com/bredelings/BAli-Phy/blob/e0c7c5847994d699e61ebd21814b46c0630d5603/scripts/bp-analyze.pl\#L1349-L1355}{analysis script}.
+\end{thebibliography}
+\end{document}
