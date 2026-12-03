@@ -2,8 +2,9 @@ import Mathlib
 
 open scoped BigOperators
 open MeasureTheory Set Filter
-
 namespace DiscoCount
+
+noncomputable section
 
 /-- The finite rooted-tree data used by the count moment argument. -/
 structure Ancestry (V L : Type*) where
@@ -138,5 +139,7 @@ def bmeScore {n : ℕ} (attach : Fin n → ℕ) (D : Fin n → Fin n → ℚ) : 
   ∑ i, ∑ j, if i < j then
     D i j / (2 : ℚ) ^ (caterpillarDistance attach Finset.univ i j - 1)
   else 0
+
+end
 
 end DiscoCount
