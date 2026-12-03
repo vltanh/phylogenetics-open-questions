@@ -4,7 +4,7 @@ public noncomputable section
 
 namespace NeighbourWalkChallenge
 open NeighbourWalk Set Filter
-open scoped BigOperators Topology Classical
+open scoped BigOperators Topology
 
 theorem cell_sum (H D J : ℝ) : ∑ i,fromMoments H D J i=1 := by
   exact NeighbourWalk.cell_sum H D J
@@ -30,17 +30,17 @@ theorem gap_vanishes_iff {s : ℕ} (pi : Root s) (U K : M s)
 
 theorem strict_outgroup {s : ℕ} (pi : Root s) (R : M s) (hp : rootLaw pi)
     (hR : stochastic R) (noLoop : ∀ i,R i i=0) (lambda T t : ℝ)
-    (hλ : 0<lambda) (ht : 0<t) (hT : t<T) :
+    (hRate : 0<lambda) (ht : 0<t) (hT : t<T) :
     walkCells R pi lambda T t 2<walkCells R pi lambda T t 1 ∧
     walkCells R pi lambda T t 2=walkCells R pi lambda T t 3 := by
-  exact NeighbourWalk.strict_outgroup pi R hp hR noLoop lambda T t hλ ht hT
+  exact NeighbourWalk.strict_outgroup pi R hp hR noLoop lambda T t hRate ht hT
 
 theorem truncation_bound {s : ℕ} (R : M s) (pi : Root s) (hr : stochastic R) (hp : rootLaw pi)
-    (lambda T t : ℝ) (hλ : 0<lambda) (ht : 0≤t) (hT : t≤T) (a b d : ℕ) :
+    (lambda T t : ℝ) (hRate : 0<lambda) (ht : 0≤t) (hT : t≤T) (a b d : ℕ) :
     cellTV (walkCells R pi lambda T t)
       (cells pi (cutoff R (lambda*(T-t)) a) (cutoff R (lambda*t) b) (cutoff R (lambda*T) d)) ≤
       1-poissonCDF (lambda*(T-t)) a*poissonCDF (lambda*t) b^2*poissonCDF (lambda*T) d := by
-  exact NeighbourWalk.truncation_bound R pi hr hp lambda T t hλ ht hT a b d
+  exact NeighbourWalk.truncation_bound R pi hr hp lambda T t hRate ht hT a b d
 
 theorem spectral_equivalence {s q : ℕ} (hs : 0<s) (hq : 0<q) (R : M s) (B : M q)
     (hr : stochastic R) (hb : stochastic B) (sr : R.transpose=R) (sb : B.transpose=B)
@@ -89,8 +89,8 @@ theorem curve_identifies (C D : List Coord) (hc : ∀ c∈C,c.good) (hd : ∀ d�
   exact NeighbourWalk.curve_identifies C D hc hd same
 
 theorem hankel_rank (C : List Coord) (hc : ∀ c∈C,c.good) (d : ℝ) (hd : 0<d) :
-    let r := (subsetRates C).card
-    (∀ m,0<m → m≤r → (hankel (curve C) d m).det≠0) ∧
+    let r := (subsetRates C).card;
+    (∀ m : ℕ, 0 < m → m ≤ r → (hankel (curve C) d m).det ≠ 0) ∧
     (hankel (curve C) d (r+1)).det=0 := by
   exact NeighbourWalk.hankel_rank C hc d hd
 

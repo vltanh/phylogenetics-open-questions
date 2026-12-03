@@ -12,4 +12,8 @@ Neyman asked for triplet pattern probabilities when each state can jump only to 
 
 Run `python3 checks/verify.py`. The code calculates directed-walk probabilities with a uniformization truncation bound. Exact checks cover the conditional variance, the 16-vertex graph witness, and a five-atom Hankel reconstruction from 11 exact observations. Floating-point examples compare the coordinate-product and direct transition models. [Implementation](checks/neighbour.py) · [Tests](checks/verify.py)
 
-The standalone package is `packages/neyman1971.10`, with project root `lean`. Its **19 uncompiled Lean targets have nine direct implementation proof holes**. [Audit](docs/REPORT.md) · [Metadata](lean/palomar/NeighbourWalk/formalization.yaml)
+## Lean proofs
+
+Lean verifies the [five-cell calculation, strict outgroup criterion, and truncation bound](lean/NeighbourWalk/Markov.lean), the [spectral-table equivalence](lean/NeighbourWalk/Spectral.lean), the [rook and Shrikhande example](lean/NeighbourWalk/Graphs.lean), the [coordinate product law](lean/NeighbourWalk/Coordinates.lean), and [recovery from exact pair-match observations](lean/NeighbourWalk/Recovery.lean). The spectral theorem supplies the finite heat-kernel expansion assumed in the Lean equivalence. The manuscript gives the operation count and derives the coordinate kernels from Poisson jumps.
+
+Run `lake build` from `lean/` with the pinned toolchain. Lean, NanoDa, and verified Con-Ron accepted all 19 targets. The [source archive](submission.zip) includes the manuscript, proofs, and executable examples. [Formalization metadata](lean/palomar/NeighbourWalk/formalization.yaml)

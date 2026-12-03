@@ -2,7 +2,7 @@ module
 public import Mathlib
 @[expose] public noncomputable section
 namespace NeighbourWalk
-open scoped BigOperators Classical
+open scoped BigOperators
 abbrev M (s : ℕ) := Matrix (Fin s) (Fin s) ℝ
 abbrev Root (s : ℕ) := Fin s → ℝ
 def rootLaw {s : ℕ} (r : Root s) := (∀ i,0≤r i) ∧ ∑ i,r i=1
@@ -46,16 +46,18 @@ def Spectrum.coeff {s : ℕ} (S : Spectrum s) (x y : ℝ) :=
   else 0
 
 abbrev V := ZMod 4 × ZMod 4
-def rook (i j : V) := i≠j ∧ (i.1=j.1 ∨ i.2=j.2)
-def shrikhande (i j : V) := j-i ∈ ({(1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,-1)}:Finset V)
-def graphMatrix (A : V → V → Prop) : Matrix V V ℝ := fun i j => if A i j then 1/6 else 0
+abbrev rook (i j : V) := i≠j ∧ (i.1=j.1 ∨ i.2=j.2)
+abbrev shrikhande (i j : V) := j-i ∈ ({(1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,-1)}:Finset V)
+def graphMatrix (A : V → V → Prop) : Matrix V V ℝ :=
+  fun i j => @ite ℝ (A i j) (Classical.propDecidable _) (1/6) 0
 noncomputable def vertexIndex : Fin 16 ≃ V := Fintype.equivOfCardEq (by decide)
 def relabel (A : V → V → Prop) : M 16 := fun i j => graphMatrix A (vertexIndex i) (vertexIndex j)
 
 structure Coord where
   size : ℕ
   rate : ℝ
-deriving DecidableEq
+
+noncomputable instance : DecidableEq Coord := Classical.decEq _
 def Coord.good (c : Coord) := 2≤c.size ∧ 0<c.rate
 def Coord.factor (c : Coord) (t : ℝ) :=
   (1+((c.size:ℝ)-1)*Real.exp (-c.rate*t))/c.size
@@ -76,7 +78,7 @@ def complete (c : Coord) (t : ℝ) : M c.size := fun i j =>
 def coordTrip (c : Coord) (T t : ℝ) (r i j k : Fin c.size) :=
   complete c T r i*∑ h,complete c (T-t) r h*complete c t h j*complete c t h k
 def directProductCells (C : List Coord) (T t : ℝ) (pi : Tuple C → ℝ) (v : Fin 5) :=
-  ∑ r,pi r*∑ i,∑ j,∑ k, if outcome i j k=v then
+  ∑ r,pi r*∑ i : Tuple C,∑ j : Tuple C,∑ k : Tuple C, if outcome i j k=v then
     ∏ e,coordTrip (C.get e) T t (r e) (i e) (j e) (k e) else 0
 def subsetRates (C : List Coord) :=
   ((Finset.univ : Finset (Fin C.length)).powerset.image (fun S => ∑ i∈S,(C.get i).rate))
