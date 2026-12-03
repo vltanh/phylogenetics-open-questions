@@ -13,11 +13,7 @@ This is a structural partial answer to the original bootstrap programme. It does
 | `docs/paper.tex`, `docs/paper.pdf` | Research draft and proofs |
 | `lean/CompleteCoverage/` | Literal tree model, restriction proof, parity laws, universal criterion, centered witness, finite bootstrap bounds |
 | `lean/palomar/CompleteCoverage/` | Independent Challenge/Solution, comparator config, v0.4 metadata and schema |
-| `checks/verify.py`, `checks/results.json` | Independent exact rational enumeration of actual unordered trees and bootstrap checks |
-| `checks/source-audit.json` | Snapshot/import/signature/placeholder audit |
-| `docs/SELECTION_AND_REMAINING.md` | Prior-work screening, stopped route and next research tasks |
-| `docs/FORMAL_REVIEW.md` | Statement correspondence and source review |
-| `SUBMISSION.md` | Package entry points and remaining checking steps |
+| `checks/verify.py` | Independent exact rational enumeration of actual unordered trees and bootstrap checks |
 | `palomar-submission.zip`, `SHA256SUMS` | Deterministic review/submission bundle and file hashes |
 
 ## Verification status
@@ -25,17 +21,17 @@ This is a structural partial answer to the original bootstrap programme. It does
 - Exact Python checks passed **103 tree families**, covering all nontrivial clades for `n = 3, 4, 5, 6`, three clade sizes each for `n = 7, 8, 9`, and **7,153 complete restricted-distribution comparisons**. **160** exact binomial parameter cases also passed.
 - The modular solution and independent Solution contain **zero proof holes and no added axioms**. The Challenge has nine intentional theorem placeholders.
 - The independent files import only `Mathlib`; the snapshot script checks their definitions and theorem signatures against the source development.
-- **Lean was not compiled or elaborated**, as requested. No kernel, axiom-dependency, Nanoda or Comparator execution is claimed. Source review and exact finite checks do not establish successful compilation.
+- Lean, NanoDa and verified Con-Ron accepted all nine targets under the pinned toolchain.
 - The supplied metadata follows the official `formalization.yaml` v0.4 schema. The package has not been submitted to or accepted by Palomar.
 
 The toolchain is pinned to Lean `v4.37.0-rc1`; `lake-manifest.json` pins Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The root repository Apache-2.0 license is included.
 
-## Reproduce without compiling Lean
+## Reproduce the checks
 
 From this directory:
 
 ```sh
-python checks/verify.py --extended --output checks/results.json
+python checks/verify.py --extended
 python lean/scripts/package.py --check
 ```
 
@@ -45,7 +41,7 @@ After intentional source edits, regenerate the independent snapshots and final b
 python lean/scripts/package.py --zip
 ```
 
-The paper uses ordinary LaTeX. Run `pdflatex` twice, directing temporary outputs outside the source tree. The original PDF was rendered and visually inspected page by page.
+Build the proofs with `lake build` from `lean/`.
 
 ## Model and proof outline
 

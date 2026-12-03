@@ -1,12 +1,14 @@
 import CompleteCoverage.Parity
 
 namespace CompleteCoverage
+
+universe u v
 open scoped BigOperators
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type u} [DecidableEq α] [Fintype α]
 
 /-- Every finite distribution on actual full-taxon valid rooted trees. Repeated
 atoms and zero weights are permitted; thus this includes every ordinary law. -/
-structure Law (α : Type*) [DecidableEq α] [Fintype α] where
+structure Law (α : Type u) [DecidableEq α] [Fintype α] where
   size : ℕ
   tree : Fin size → Tree α
   weight : Fin size → ℝ
@@ -27,7 +29,7 @@ def Identifiable (C : Finset α) (w : (α → Bool) → ℝ) : Prop :=
     P.expect (fun t => indicator (Clade C t)) =
       Q.expect (fun t => indicator (Clade C t))
 
-noncomputable def Law.ofFunction {ι : Type*} [Fintype ι]
+noncomputable def Law.ofFunction {ι : Type v} [Fintype ι]
     (t : ι → Tree α) (p : ι → ℝ)
     (hn : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
     (hv : ∀ i, Valid (t i)) (hf : ∀ i, leaves (t i) = Finset.univ) : Law α where
@@ -39,7 +41,7 @@ noncomputable def Law.ofFunction {ι : Type*} [Fintype ι]
   valid := fun j => hv _
   full := fun j => hf _
 
-theorem Law.ofFunction_expect {ι : Type*} [Fintype ι]
+theorem Law.ofFunction_expect {ι : Type v} [Fintype ι]
     (t : ι → Tree α) (p : ι → ℝ)
     (hn : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
     (hv : ∀ i, Valid (t i)) (hf : ∀ i, leaves (t i) = Finset.univ)
@@ -72,7 +74,7 @@ theorem Law.observe_full (P : Law α) (w : (α → Bool) → ℝ) (g : Tree α �
       simp only [if_pos rfl]
       apply P.expect_congr
       intro t hv _
-      rw [restrict_all t hv]
+      simp [restrict_all t hv]
     · simp [hk, Law.expect_zero]
   simp_rw [he, mul_ite, mul_zero]
   simp
