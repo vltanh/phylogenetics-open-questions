@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{An exact near-perfect phylogeny algorithm for bounded-support recurrent states}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact parameterized algorithm for unordered multistate parsimony when
+extra changes may occur only in specified states of bounded taxon support.
+The input may contain arbitrarily many ternary characters and arbitrarily
+many taxa. The algorithm also handles a parameterized number of characters
+with more than three states. It uses a bounded search over state
+refinements, with branch sets obtained from ternary incompatibilities.
+\end{abstract}
+
+\section{Problem and model}
+Let $X$ be a nonempty finite taxon set and let $P=(p_1,\dots,p_m)$ be
+complete unordered characters. Each $p_i$ maps $X$ to a finite set of
+observed states $A_i$, with $r_i=|A_i|$. A realization assigns each
+taxon to a vertex of a finite tree and labels each vertex in coordinate
+$i$ by an element of $A_i$ consistently with $p_i$. The length is the
+sum, over edges, of the Hamming distance between endpoint labels.
+Write $B(P)=\sum_i(r_i-1)$ and call length minus $B(P)$ the excess.
+The $i,s$ fiber is the induced subgraph on vertices labelled $s$ in
+coordinate $i$. A character is convex if every fiber is connected.
+The characters are compatible if they have a common realization in
+which they are all convex.
+
+An input set $E$ lists pairs $(i,s)$ allowed to have disconnected fibers.
+For each $(i,s)\in E$ assume $|p_i^{-1}(s)|\le b$. Outside $E$ the
+fibers must be connected. Let $r=\max(3,r_1,\dots,r_m)$, let $k$ count the
+columns with more than three states, and let $q\ge 0$ be the budget.
+We decide feasibility at excess at most $q$ and reconstruct a
+minimum-length realization within this bound when one exists.
+
+Fern\'andez-Baca and Lagergren define the same unordered Hamming excess
+without the restriction $E$~\cite[Theorem 1 and \S1]{FL}. Their
+Theorem 10 uses a polynomial exponent depending on $q$, and their
+\S6 asks for fixed-parameter tractability in $q$ with $r$ fixed or
+hardness for $\mathrm W[1]$. Blelloch et al. recover fixed-parameter
+tractability for binary columns~\cite[pp.\ 668--670]{Blelloch}.
+NP-completeness of perfect phylogeny without a state bound applies
+at $q=0$ in that broader model~\cite{BFW}.
+
+\section{State refinement}
+
+\begin{lemma}[Refinement equivalence]\label{lem:refinement}
+A realization obeying $E$ with excess at most $q$ exists if and only
+if the input partitions can be made compatible by at most $q$
+operations, each splitting one current block lying in an original
+eligible state into two nonempty blocks.
+\end{lemma}
+\begin{proof}
+Fix a realization. For a coordinate, contract every monochromatic
+connected component. The quotient is a tree, with one edge for each
+change. Its number of vertices minus $r_i$ is the coordinate's
+contribution to the excess. A component without a taxon of that
+coordinate can be recolored to the state of an adjacent component.
+This strictly decreases changes in the coordinate and does not
+disconnect any other fiber. Repetition gives a realization in which
+all components contain an observed taxon. Use the taxon sets of its
+components as refined blocks. The number of new blocks summed over
+columns is the excess after recoloring. Each refined block is convex
+under its component label, and refinements occur only in $E$.
+
+Conversely, take a convex realization of the refined data and map
+its state labels back to the original labels. A refined column with
+$h$ blocks contributes $h-1$ changes before coarsening. Coarsening
+can only decrease that cost. An ineligible state was never split and
+its fiber stays connected. Summing over columns gives the desired
+budget.
+\end{proof}
+
+Distinct full vertex labels can be imposed as in~\cite[\S2]{FL}.
+If vertices $u,v$ have identical labels, remove the first edge of the
+$u$--$v$ path and identify $u,v$. The resulting graph is a tree and
+length cannot increase. An ineligible-state fiber loses an internal
+edge only if it contains the first edge, hence $u$ and $v$. In that
+case the entire former $u$--$v$ path was in the fiber, so the other
+path edges and the identification preserve connectivity. Repeat
+until every tuple labels at most one vertex. Conversely, a tree with
+distinct labels is among the original realizations. If leaves are
+required for observations, copies of labels can first be attached by
+zero-length edges and high-degree vertices can be resolved by
+zero-length edges. Those choices have no effect on the optimization.
+
+\section{A bounded set of columns to refine}
+
+A tree displays a taxon split if deleting one edge produces its
+two sides. The split criterion for ternary compatibility is due to
+Dress and Steel~\cite[pp.\ 4--6]{DS}. We use the following form of
+the criterion for any one column.
+
+\begin{lemma}[State-tree replacement]\label{lem:quotient}
+Fix a column with $h\ge2$ nonempty blocks and a taxon tree. The
+column admits a convex assignment on that tree if and only if
+there is a tree on the $h$ blocks such that every split of the
+block tree, pulled back to taxa, is displayed by the taxon tree.
+\end{lemma}
+\begin{proof}
+Contract the connected state fibers of a convex assignment.
+This gives a block tree; each edge pulls back to a displayed
+split. Conversely, choose one displaying edge for every edge
+split of the block tree. The $h-1$ chosen edges are distinct since
+the $h$ taxon blocks are nonempty. After deleting these edges,
+no two different blocks occur in the same component and no
+block meets two components. There are $h$ components and $h$
+nonempty blocks, so assigning each component its block label
+is a convex assignment.
+\end{proof}
+
+At depth at most $q$ of the search, a current matrix has no more
+than $d=k+q$ columns of more than three blocks, with at most
+$R=\max(4,r+q)$ blocks each. Enumerate a labelled block tree for
+each such column and replace that column by its pulled-back
+binary splits. A choice of block trees yields one complete
+binary--ternary matrix, called a variant. Keep every synthetic
+column's original column index. Cayley's formula bounds the
+number of variants by $L=R^{d(R-2)}$. If there are no such
+columns the unchanged matrix is the only variant.
+
+Each variant is testable in polynomial time. In a binary column
+the only split is mandatory. In a ternary column select at least
+two of its three state-versus-rest splits, as required by
+Lemma~\ref{lem:quotient}. For a ternary column this is the
+conjunction of three pairwise disjunctions of its three split
+variables. For each pair of incompatible candidate splits forbid
+selecting both. The splits equivalence theorem gives a tree for
+a compatible selection, and the clauses form the Gusfield--Wu
+2-SAT reduction~\cite[\S2, pp.\ 296--298]{GW}. We use Theorem 3 of Lam, Gusfield
+and Sridhar~\cite{LGS} for the additional conclusion that every
+incompatible complete binary--ternary variant has an incompatible
+set of at most three columns. A deletion test on the variant
+finds such a set with at most one compatibility call per column.
+An earlier failed deletion cannot become possible later in the
+test, since compatibility is hereditary under deleting columns.
+
+\begin{lemma}[Branching witness]\label{lem:witness}
+If the current matrix is incompatible, there is a set of at most
+$3L$ original column indices such that any compatible further
+refinement must change at least one of those columns.
+\end{lemma}
+\begin{proof}
+All variants fail by Lemma~\ref{lem:quotient}. For every variant,
+choose an incompatible set of at most three columns and take the
+union of their original indices. Suppose a compatible further
+refinement leaves those columns unchanged. Its realizing tree
+gives block trees for the unchanged columns with more than three
+blocks. Complete this to a choice of block trees by choosing
+arbitrarily for the other columns. The selected incompatible set
+for this variant now consists of constraints displayed by the
+realizing tree, which is a contradiction.
+\end{proof}
+
+\section{Algorithm and analysis}
+
+\begin{theorem}\label{thm:fpt}
+For the input above, feasibility and minimum-length reconstruction
+within budget are fixed-parameter tractable in $(q,b,k,r)$.
+In particular, for complete ternary data the algorithm is
+fixed-parameter tractable in $(q,b)$.
+\end{theorem}
+\begin{proof}
+At each node construct and test all variants until a compatible
+one is found. Upon success use its displayed splits to construct a
+realizing tree, label it by the refined states, and coarsen. If
+all variants fail and there is budget left, form the witness set
+of Lemma~\ref{lem:witness}. Branch on every choice of a witness
+column, a current block with eligible original state, and an
+unordered nontrivial bipartition of that block. Spend one unit
+on the split. A node at depth $q$ with all variants incompatible
+returns failure.
+
+Lemma~\ref{lem:refinement} proves soundness. For completeness,
+follow a fixed compatible refinement whose number of new blocks
+is at most $q$. Whenever the current refinement is coarser than
+that refinement but incompatible, the witness set contains a
+column where the refinement can still be made finer. Split a
+current block of that column along any nonempty proper union of
+its target blocks. This operation belongs to the branching
+choices, keeps the refinement coarser than the target, and uses
+one of the remaining splits. Eventually the search succeeds.
+
+The width is at most $D=3LR2^b$. The number of search nodes is at
+most $(1+D)^q$. A variant has at most $M=m+d(R-2)$ columns.
+Its 2-SAT instance is built by testing pairs of candidate
+splits on the taxa, in $O(n(M+1)^2)$ time. Incompatibility
+witness extraction increases this bound by at most one factor
+$M+1$. Enumerating all labelled block trees by Pr\"ufer words,
+constructing split families, testing and reconstructing incur
+only further parameter factors and a fixed polynomial in
+$n+m$. Repeating the decision routine with budgets $0,\ldots,q$
+finds an optimum within budget. If the first successful budget
+is $j$ and the result had excess below $j$, soundness and
+completeness would imply success at that lower budget.
+\end{proof}
+
+\section{Example and scope}
+The rows $102,121,210,010,011,000$ form a ternary incompatibility
+whose every pair of columns is compatible. At budget one the
+only state needed in $E$ is state 1 of the first column, with
+support two. Arbitrarily many distinct taxa can be added with
+first three states $000$ by appending one private binary column
+per new taxon. A duplicate of the original $000$ vertex carries
+each new taxon by a pendant change in its private column. Each
+such column raises the baseline by one and the old three-column
+obstruction persists, so the minimum excess stays one.
+
+The support bound is on eligible states only. The number of
+ineligible states and their frequencies are unrestricted within
+the column-state assumptions. If recurrent states can have
+unbounded support, the bipartition enumeration takes
+exponential time in their support. If arbitrarily many
+columns start with four or more states, the variant construction
+also ceases to give the requested bound. Van Iersel et
+al.~\cite{vi} show that a bounded local-obstruction argument on
+input columns alone cannot hold for all fixed alphabets:
+at eight states there are unbounded minimally incompatible
+complete instances. Their construction does not give hardness
+parameterized by excess. The original question for arbitrary
+bounded alphabets remains open in this investigation.
+
+\paragraph{Credits.}
+Fern\'andez-Baca and Lagergren posed the original question.
+Blelloch, Dhamdhere, Halperin, Ravi, Schwartz and Sridhar
+identified and solved the binary case. The-Anh Vu-Le directed
+this catalogue investigation. OpenAI Codex derived the
+bounded-support algorithm and drafted this manuscript, the
+checks and the uncompiled Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{FL} D. Fern\'andez-Baca and J. Lagergren,
+A polynomial-time algorithm for near-perfect phylogeny,
+\emph{SIAM J. Comput.} 32(5), 1115--1127, 2003.
+\href{https://doi.org/10.1137/S0097539799350839}{DOI}.
+\bibitem{Blelloch} G. Blelloch, K. Dhamdhere, E. Halperin,
+R. Ravi, R. Schwartz and S. Sridhar,
+Fixed parameter tractability of binary near-perfect phylogenetic tree reconstruction,
+\emph{ICALP}, 667--678, 2006.
+\href{https://doi.org/10.1007/11786986_58}{DOI}.
+\bibitem{BFW} H. Bodlaender, M. Fellows and T. Warnow,
+Two strikes against perfect phylogeny,
+\emph{ICALP}, 273--283, 1992.
+\href{https://doi.org/10.1007/3-540-55719-9_80}{DOI}.
+\bibitem{DS} A. Dress and M. Steel,
+Convex tree realizations of partitions,
+\emph{Appl. Math. Lett.} 5(3), 3--6, 1992.
+\href{https://doi.org/10.1016/0893-9659(92)90026-6}{DOI}.
+\bibitem{GW} D. Gusfield and Y. Wu,
+The three-state perfect phylogeny problem reduces to 2-SAT,
+\emph{Commun. Inf. Syst.} 9(4), 295--302, 2009.
+\href{https://doi.org/10.4310/CIS.2009.v9.n4.a1}{DOI}.
+\bibitem{LGS} F. Lam, D. Gusfield and S. Sridhar,
+Generalizing the Splits Equivalence Theorem and Four Gamete Condition:
+Perfect phylogeny on three-state characters,
+\emph{SIAM J. Discrete Math.} 25(3), 1144--1175, 2011.
+\href{https://doi.org/10.1137/090776305}{DOI}.
+\bibitem{vi} L. van Iersel, M. Jones and S. Kelk,
+A third strike against perfect phylogeny,
+\emph{Syst. Biol.} 68(5), 814--827, 2019.
+\href{https://doi.org/10.1093/sysbio/syz009}{DOI}.
+\end{thebibliography}
+\end{document}

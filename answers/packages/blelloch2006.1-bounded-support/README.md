@@ -1,0 +1,29 @@
+# Near-perfect phylogeny with bounded-support recurrent states
+
+Partial answer to `blelloch2006.1`. The draft gives an exact fixed-parameter algorithm for complete ternary characters when each state eligible for homoplasy occurs in at most (b) taxa, parameterized by the excess budget (q) and (b). Ineligible states may occur at any frequency and in any number of columns. A parameterized number (k) of nonternary columns is allowed as well, with maximum state count (r) as an additional parameter. The branch sets come from small ternary obstructions after replacing high-state columns by their possible state-tree splits.
+
+The proof is in [the manuscript](docs/paper.pdf) with [TeX source](docs/paper.tex). It covers allowed-state constraints, feasibility and minimum-length reconstruction. The original problem with unbounded support of potentially recurrent states remains open here.
+
+## Sources and prior work
+
+- Fernández-Baca and Lagergren, *A Polynomial-Time Algorithm for Near-Perfect Phylogeny*, SIAM J. Comput. 32(5), 1115–1127 (2003). Conditions (C1)–(C3) and Theorem 1 define complete unordered Hamming parsimony and the lower bound (B=\sum_i(r_i-1)). Theorem 10 allows a running-time exponent depending on (q). Section 6, p. 1126 asks for fixed-parameter tractability in (q) when (r) is fixed, or W[1]-hardness. [Author copy](https://csaws.cs.technion.ac.il/~moran/COURSES/papers/near-perfect-phyl.pdf) · [DOI](https://doi.org/10.1137/S0097539799350839)
+- Blelloch et al., *Fixed Parameter Tractability of Binary Near-Perfect Phylogenetic Tree Reconstruction*, ICALP 2006, 667–678. The “Our Work” paragraph on p. 669 recalls the general problem. Definitions 1–5 and Lemma 8 specialize to binary matrices. The 2007 extension improves the binary bound in §4.4, Lemma 4.10. The recent quantum work also uses binary near-perfect phylogenies. [2006 paper](https://www.cs.cmu.edu/~guyb/papers/BDHRSS06.pdf) · [2007 paper](https://www.contrib.andrew.cmu.edu/~ravi/tcbb07.pdf) · [Quantum preprint, §§2.2 and 3](https://arxiv.org/html/2510.09911v1)
+- Dress and Steel, *Convex tree realizations of partitions*, Appl. Math. Lett. 5(3), 3–6 (1992), supplies convex realizations via compatible state-tree splits. Gusfield and Wu, *The Three-state Perfect Phylogeny Problem Reduces to 2-SAT*, Commun. Inf. Syst. 9(4), 295–302 (2009), §2, pp. 296–298, give the binary/ternary compatibility oracle. Lam, Gusfield and Sridhar, *Generalizing the Splits Equivalence Theorem and Four Gamete Condition*, SIAM J. Discrete Math. 25(3), 1144–1175 (2011), Theorem 3, supplies the at-most-three-column obstruction for complete input with at most three states per column. [Dress and Steel](https://doi.org/10.1016/0893-9659(92)90026-6) · [Gusfield and Wu](https://doi.org/10.4310/CIS.2009.v9.n4.a1) · [Lam et al., author copy](https://csiflabs.cs.ucdavis.edu/~gusfield/fullthreestate.pdf)
+- Bodlaender, Fellows and Warnow prove NP-completeness for perfect phylogeny with no fixed state bound (ICALP 1992, pp. 273–283). That applies at (q=0) with unbounded (r). Van Iersel et al., *A Third Strike Against Perfect Phylogeny*, Syst. Biol. 68(5), 814–827 (2019), Theorem 1, give arbitrarily large minimal obstructions at eight states; that does not exclude other algorithms at fixed (r). [Two Strikes](https://doi.org/10.1007/3-540-55719-9_80) · [Third Strike](https://doi.org/10.1093/sysbio/syz009)
+
+The repository and all PR states were searched on 3 December 2026 by stable ID, title terms and related authors. PR 287 concerns the binary branching rate. PRs 748 and 801 concern alphabet restrictions for an additive-error approximation, while PRs 753 and 762 concern other binary complexity or approximation questions. Searches for bounded-support near-perfect and multistate parameterized parsimony found no prior result with the same hypothesis. [PR 287](https://github.com/vltanh/phylogenetics-open-questions/pull/287) · [PR 748](https://github.com/vltanh/phylogenetics-open-questions/pull/748) · [PR 801](https://github.com/vltanh/phylogenetics-open-questions/pull/801) · [PR 753](https://github.com/vltanh/phylogenetics-open-questions/pull/753) · [PR 762](https://github.com/vltanh/phylogenetics-open-questions/pull/762)
+
+## Reproduce
+
+```sh
+python3 checks/verify.py
+python3 checks/solve.py checks/example.json
+```
+
+The reference solver uses only the Python standard library. Its JSON input takes `rows`, a budget `q`, a support bound `b`, and optional `eligible` pairs of zero-based column and state. Omitting `eligible` permits all states of support at most (b) to recur. A returned tree gives the taxon-to-vertex map, full vertex labels, edge list and baseline. The CLI finds the shortest result within budget. The finite checks compare the search with independent enumeration of topologies and internal labels. They cover 2,744 four-taxon matrices, 120 sampled five-taxon matrices, a genuine ternary incompatibility and its padded extension.
+
+## Lean and Palomar
+
+[Lean source](lean/NearPerfect/Main.lean) uses finite explicitly labelled trees. Its six proof bodies remain `sorry`, covering state refinement, duplicate-label normalization, state-tree replacement, the bounded witness, local move count and search correctness. The separate Challenge carries the same statements and the Solution delegates to the library. The Lean statements capture the correctness and combinatorial branching bound. The manuscript uses the published 2-SAT and local-obstruction results for the polynomial work per search node. There is no Lean elaboration or kernel-check result. The [standalone source archive](submission/palomar-submission.tar.gz) contains the pinned project and paper.
+
+Fernández-Baca and Lagergren formulated the problem, and Blelloch et al. gave the binary progress. The-Anh Vu-Le directed the catalogue work. OpenAI Codex derived and drafted the bounded-support algorithm, finite checks and Lean statements.
