@@ -1,0 +1,132 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{The length of a concordant tract around an ancestral sweep}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a three-species tree, a hard sweep in the population on the internal branch can force the two sister lineages to coalesce before the older split. In a two-lineage star-sweep approximation, we derive exact expressions for the concordance profile, two-locus covariance, and the length of the contiguous concordant tract. The tract has a sweep-captured core and neutral extensions, so its length differs from the width of a probability trough or the expected total increase in concordant sites. For a stationary two-state Markov approximation to the neutral topology process, we give the complete conditional tract-length transform and the mean gain even relative to an already concordant neutral focal site.
+\end{abstract}
+
+\section{The original question and existing quantitative work}
+
+Slatkin and Pollack~\cite[Figure~1 and Discussion, p.~1984]{sp}
+study two linked loci with one sample from each of three species.
+They ask for a formal analysis of how a selective sweep in population
+$S_4$, the internal population ancestral to the two sister species,
+changes the length of the region over which the gene tree agrees with
+the species tree. Catalogue question \texttt{slatkin2006.1} concerns
+that branch and that topology event.
+
+Dutheil et al.~\cite[Figure~4 and Simulation of ancient selective sweeps, pp.~14--15]{dutheil} already give a quantitative simulation for this configuration. They generate hard and soft sweeps conditional on fixation in the ancestral sister population, simulate two linked ancestral chromosomes, and score a segment as discordant with probability $2/3$ if the pair has failed to coalesce by the older divergence. Their simulation computes the width of a low-discordance region. Munch et al.~\cite[Detecting selective sweeps in ancestral species]{munch} use the same three-species concordance event in a comparative genomic analysis. These papers give evidence and model-based widths, and the present calculation treats the contiguous concordant run as a random variable in an explicit simplified model.
+
+The independent lineage escape approximation for a hard sweep is developed in earlier population-genetic work~\cite[star model and the approximation in Methods]{nielsen}. Schweinsberg and Durrett~\cite[Theorem~1.1]{sd} control a corresponding one-linked-locus random partition and give sharper approximations. McVean~\cite[Coalescent model of a selective sweep and Figure~1]{mcvean} studies correlations between neutral genomic loci, including loci on opposite sides of a selected site, under star-like sweep assumptions. Here the endpoint event is species-tree concordance and the random interval law is used to distinguish three definitions of length.
+
+\section{An explicit approximation}
+
+Write the species tree as $((A,B),C)$. Let $H>0$ be the internal population length in units where the neutral coalescence rate for the two sister lineages is one. The neutral probability of concordance at one marker is
+\begin{equation}\label{eq:pbase}
+ p=1-\frac23 e^{-H}.
+\end{equation}
+This follows because if the two lineages remain distinct through the internode, each of the three pairs is equally likely to coalesce first in the older ancestral population. Use an arbitrary stationary neutral concordance process $Y(x)\in\{0,1\}$, with $x$ genetic map distance along the chromosome, $x=0$ the selected locus, and $\E Y(x)=p$. The process can retain the neutral dependence between loci. For interval results assume piecewise constant paths with well-defined lengths to the next discordance.
+
+During the sweep, each of the two lineages is assigned independent Poisson escape points along each side of the selected site, of intensity $\Lambda>0$ per unit of map distance. The nearest point on a side is its boundary of uninterrupted capture. At positions where both lineages remain captured the sweep forces the concordant topology. Outside their common capture interval use the original neutral concordance process, independent of the escape points. This last coupling specifies the spatial model. It is stronger than assuming an escape probability separately at each marker, and it is not a statement about the exact full ancestral recombination graph during a sweep.
+
+Let $S_-,S_+$ be the common capture reaches to the left and right. Each is the minimum of two independent exponential distances of rate $\Lambda$. They are independent exponentials of rate $a=2\Lambda$. Set $I(x)=\mathbf 1\{-S_-\le x\le S_+\}$ and
+\begin{equation}\label{eq:overlay}
+ Y_{\rm sw}(x)=I(x)+(1-I(x))Y(x).
+\end{equation}
+We use map distance; in a known nonuniform recombination map a physical coordinate is converted using the cumulative map on its side.
+
+There is also a single-marker derivation of the same marginal in the instantaneous coalescence approximation. If the sweep is located after neutral internal time $u$ and before a remaining neutral time $H-u$, failure to coalesce in either ordinary segment has probability $e^{-H}$. At distance $|x|$ from the sweep, both lineages remain captured with probability $e^{-a|x|}$. Conditional on reaching the older ancestor uncoalesced, the older first-pair probabilities are unchanged. This gives $1-(2/3)e^{-H}(1-e^{-a|x|})$. The time $u$ cancels in this idealization. A sweep on a single sampled terminal lineage has no forced coalescence of the sister pair in this construction.
+
+\section{Concordance probabilities and correlated sites}
+
+\begin{proposition}[Marginal and linked-locus predictions]\label{prop:cov}
+At any $x$,
+\[
+ \Prb(Y_{\rm sw}(x)=1)=p+(1-p)e^{-a|x|}.
+\]
+For two positions $x,y$, put $K(x,y)=\operatorname{Cov}(Y(x),Y(y))$. Then
+\[
+ \operatorname{Cov}(Y_{\rm sw}(x),Y_{\rm sw}(y))
+ =\Prb(I(x)=I(y)=0)\,K(x,y)
+    +(1-p)^2\operatorname{Cov}(I(x),I(y)).
+\]
+For $0\le x\le y$, the first factor is $1-e^{-ax}$ and the last covariance is $e^{-ay}(1-e^{-ax})$. For opposite sides of the selected site the first factor is $(1-e^{-a|x|})(1-e^{-a|y|})$ and the last covariance vanishes.
+\end{proposition}
+\begin{proof}
+Conditional on the two indicators $I(x),I(y)$, the conditional means of the corresponding concordance variables are $p+(1-p)I(x)$ and $p+(1-p)I(y)$. Their conditional covariance is $K(x,y)$ only if both positions remain neutral, and is zero otherwise. The law of total covariance gives the result. On the same side the more distant capture event implies the closer one, whereas opposite sides use independent reaches.
+\end{proof}
+
+For a specified concordance probability $q\in(p,1)$, its marginal-probability region has half-width
+\[
+     a^{-1}\log\big((1-p)/(q-p)\big)
+\]
+in map units. The expected total measure of additional concordant sites across both sides is $2(1-p)/a$, by integrating the increase in the marginal. Neither expression is the expected length of the contiguous concordant tract containing the selected site.
+
+If sweep trajectories give a random common exposure $\Lambda$, independent of the neutral process, the one-sided capture survival becomes the Laplace transform $\E e^{-2\Lambda x}$. Conditional on the exposure, the two reaches remain independent; unconditional covariance on opposite sides can then include covariance induced by their shared exposure. The expected total captured width is $\E[1/\Lambda]$ if finite. Replacing exposure by its mean weakly underestimates that expectation by Jensen.
+
+One-marker capture probabilities alone do not determine a two-sided capture width, even if capture is assumed to be contiguous. Let both reaches have the same rate-$a$ exponential marginal. Independent reaches give width variance $2/a^2$. Perfectly coupled reaches $S_-=S_+$ give width variance $4/a^2$. Both models have exactly the same concordance profile. The variance contrast illustrates where the independent Poisson escape coupling adds information.
+
+\section{The law of the contiguous tract}
+
+Let $R_0^+(x)$ denote the distance from $x$ to the next neutral discordant point on the right, with length zero if the neutral site at $x$ is discordant. Define $R_0^-(x)$ on the left. Let $R^\pm_{\rm sw}$ be the corresponding reaches of the contiguous concordant run of $Y_{\rm sw}$ containing zero.
+
+\begin{theorem}[Capture core and neutral extensions]\label{thm:tract}
+The two reaches satisfy
+\[
+ R_{\rm sw}^+=S_+ + R_0^+(S_+),\qquad
+ R_{\rm sw}^-=S_- + R_0^-(-S_-)
+\]
+almost surely. Each one-sided law is the convolution of an exponential of rate $a$ with the corresponding stationary neutral residual law. If the neutral residual means are finite, the mean swept tract width exceeds the unconditional neutral tract width at the chosen site by exactly $2/a$. The sweep-captured core alone has the sum of two independent rate-$a$ exponential lengths.
+\end{theorem}
+\begin{proof}
+Before a capture boundary all points in the interval are concordant. Beyond it, the next discordance is the first neutral discordance starting from the boundary. This proves the two identities, using lengths of intervals so that conventions at a single boundary point do not change them. Conditional on the capture boundary, stationarity and independence imply that the residual there has the stationary distribution. This gives the individual convolutions and expectations. The two neutral residuals need not be independent of each other: they are evaluated in the same neutral process at positions of random separation. Their expected sum still equals the expected sum of neutral residuals at zero.
+\end{proof}
+
+The swept and neutral realizations on the same neutral background are pointwise ordered. Thus the swept tract is at least as long as the neutral tract even when one conditions on neutral concordance at the focal marker. The equality for the mean gain in Theorem~\ref{thm:tract} concerns an unconditional neutral focal marker. A marker already known to be concordant has a different residual-length distribution.
+
+\begin{theorem}[Conditional tract law for a Markov neutral process]\label{thm:markov}
+Suppose $Y$ is a stationary two-state continuous-time Markov chain along map distance, with transition rate $\beta>0$ from concordance to discordance and $\delta>0$ in the other direction. Write $\gamma=\beta+\delta$ and $p=\delta/\gamma$. For $i\in\{0,1\}$ and Laplace argument $z\ge0$, put
+\[
+ f_i(z)=\frac{a}{a+z}\left(1-\frac{z p}{\beta+z}\right)
+          -\frac{z}{\beta+z}\frac{a(i-p)}{a+z+\gamma}.
+\]
+Conditional on $Y(0)=i$, the one-sided swept reaches have Laplace transform $f_i(z)$ and are independent, so the swept width has transform $f_i(z)^2$. In particular the increase in mean swept width over the neutral width conditional on $Y(0)=1$ is
+\[
+     \frac{2\gamma}{a(a+\gamma)}.
+\]
+\end{theorem}
+\begin{proof}
+For a right boundary at $s$, the neutral chain is concordant there with probability $p+(i-p)e^{-\gamma s}$. If concordant, its next discordance has exponential waiting length of rate $\beta$; otherwise the extension is zero. Multiply the conditional extension transform by $e^{-zs}$ and integrate against the rate-$a$ density of $s$. This gives $f_i$. The stationary two-state chain is reversible since $p\beta=(1-p)\delta$. Its two sides are therefore independent and identically distributed conditional on $Y(0)$, and the same holds with independent capture reaches added.
+
+For $i=1$, the mean one-sided extension after capture is $\big(p+(1-p)a/(a+\gamma)\big)/\beta$. Add the expected capture $1/a$ and subtract the neutral conditional mean $1/\beta$. Since $(1-p)\gamma=\beta$, this simplifies to $1/a-1/(a+\gamma)$. Double the difference.
+\end{proof}
+
+The spatial Markov model is a separate approximation; Slatkin and Pollack's two-locus neutral calculation does not imply that the full concordance process is Markov. Theorem~\ref{thm:tract} does not require that assumption. A full spatial sweep genealogy with correlated escapes, recombination back into the selected background, multiple progenitors, and linkage between the sweep history and the residual neutral process remains open in this package.
+
+\paragraph{Attribution.} Montgomery Slatkin and Joshua L.~Pollack posed the question. OpenAI Codex derived and drafted the tract formulas under research direction from The-Anh Vu-Le.
+
+\begin{thebibliography}{9}
+\bibitem{sp} M.~Slatkin and J.~L.~Pollack. The concordance of gene trees and species trees at two linked loci.
+\emph{Genetics} 172(3), 1979--1984, 2006. \url{https://doi.org/10.1534/genetics.105.049593}.
+\bibitem{dutheil} J.~Y.~Dutheil, K.~Munch, K.~Nam, T.~Mailund, and M.~H.~Schierup.
+Strong selective sweeps on the X chromosome in the human--chimpanzee ancestor explain its low divergence.
+\emph{PLoS Genetics} 11(8), e1005451, 2015. \url{https://doi.org/10.1371/journal.pgen.1005451}.
+\bibitem{munch} K.~Munch, K.~Nam, M.~H.~Schierup, and T.~Mailund. Selective sweeps across twenty millions years of primate evolution.
+\emph{Molecular Biology and Evolution} 33(12), 3065--3074, 2016. \url{https://doi.org/10.1093/molbev/msw199}.
+\bibitem{nielsen} R.~Nielsen et al. Genomic scans for selective sweeps using SNP data.
+\emph{Genome Research} 15(11), 1566--1575, 2005. \url{https://doi.org/10.1101/gr.4252305}.
+\bibitem{sd} J.~Schweinsberg and R.~Durrett. Random partitions approximating the coalescence of lineages during a selective sweep.
+\emph{Annals of Applied Probability} 15(3), 1591--1651, 2005. \url{https://doi.org/10.1214/105051605000000430}.
+\bibitem{mcvean} G.~McVean. The structure of linkage disequilibrium around a selective sweep.
+\emph{Genetics} 175(3), 1395--1406, 2007. \url{https://doi.org/10.1534/genetics.106.062828}.
+\end{thebibliography}
+\end{document}
