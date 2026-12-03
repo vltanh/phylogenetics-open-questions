@@ -1,0 +1,5 @@
+# Attribution and checks
+
+The-Anh Vu-Le directed the catalogue research. OpenAI Codex (GPT-6) checked the source problem and literature, developed the injection and extremal proofs, drafted the paper and Lean code and implemented the finite checks. The original authors and their cherry counting formula are credited in the paper. This package reuses the canonical unordered-shape enumeration from the goh2022.1 Lean draft. No human mathematical review has been recorded.
+
+Exact integer arithmetic checked the product inequality and every equality case through a+b−1=200, and all cherry splits through n=200. Explicit graft images have the predicted cardinality for all pairs of sizes up to nine. Direct expansion checked 5,049 ordered weight assignments on canonically represented binary skeletons with sample size at most 11 and at most six skeleton leaves. Tectonic rendered the two-page PDF. Palomar metadata and source inspection and five signature comparisons ran. Lean compilation, axiom audit and Comparator were deferred.
