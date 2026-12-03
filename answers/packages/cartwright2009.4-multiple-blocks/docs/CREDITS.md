@@ -1,0 +1,4 @@
+- Reed A. Cartwright developed SMUVE and proposed its multiple-sequence adaptation.
+- OpenAI Codex drafted the oriented pair model in the companion answer, this tree extension, the mathematical proofs, code and Lean statements.
+- The-Anh Vu-Le directed the research and maintains the catalogue.
+- The source audit credits the prior phylogenetic transducer, indel process and fragment-inference work.
