@@ -1,5 +1,7 @@
 # Theoretical open questions in phylogenetics
 
+[Current theoretical coverage and assignments](research/catalogue-coverage/README.md)
+
 Ongoing research on theoretical questions from the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) for which this project claims an answer. Draft packages collect manuscripts, Lean formalizations and independent checks. [Question catalogue](questions.tsv) · [Drafts](drafts.tsv) · [Open claimed PRs](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+is%3Aopen+label%3AClaimed)
 
 ## Repository statistics
