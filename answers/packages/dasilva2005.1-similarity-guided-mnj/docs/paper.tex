@@ -1,0 +1,310 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\RF}{\operatorname{RF}}
+\title{Similarity-guided multiple neighbor joining\texorpdfstring{\\}{ }with exact topology deduplication}
+\author{The-Anh Vu-Le\\Research direction and catalogue curation\\
+\small OpenAI Codex assisted with the mathematical draft and implementation}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Multiple neighbor joining (MNJ) keeps several locally short trees. Different join
+histories can repeatedly generate the same partial or final topology. We show
+that the committed split set identifies the entire future MNJ problem, including
+the local length threshold, until a completion is reached. We deduplicate
+histories exactly and compute a sharp Robinson--Foulds distance from a partial
+topology to a binary reference, omitting every branch whose completions must
+violate a radius constraint. A length lower bound gives another safe pruning
+test. A bounded search retains the least-length candidate and guarantees half
+the maximum possible minimum split distance among candidates in each eligible
+frontier. The procedure uses one input matrix and reports exact rational scores.
+\end{abstract}
+
+\section{Problem and prior work}
+
+Da Silva et al.~\cite{mnj} keep a join if its
+resulting tree length is within a local tolerance of the best choice for that
+partial tree. They observe that different pairing orders may produce the same
+topology (pp.~529--530), use a \(0.02\%\) relative tolerance (p.~531), and ask
+to use similarity in the MNJ decision process (p.~533, catalogue
+\texttt{dasilva2005.1}). Their goal is to find high-quality alternatives and
+let users inspect the agreement among them. We interpret similarity as
+agreement among splits, optionally with a reference topology. The method
+keeps the source's local length constraint and offers a separate length cap or
+frontier band.
+
+Pearson, Robins and Zhang~\cite{gnj}, pp.~807--808 and 810, already
+compare partial NJ topologies by partition distance. Their generalized NJ
+groups candidates by distance from one best topology and uses quotas per
+group and a separate quality quota. The repository's earlier selection
+draft~\cite{pr562} speeds up that list-based procedure and explicitly leaves
+duplicate topologies represented by different records. Haws et al.~\cite{bias}
+distinguish unrooted topologies and agglomeration orders when studying NJ
+decision cones. Matsen~\cite{constnj}, Theorem~2 and Algorithm~22, uses
+sharp completion bounds for rooted subtree-prune-and-regraft distance
+between forests from distinct input matrices. The approach here applies to
+one MNJ matrix, using exact duplicate elimination at every depth and a hard
+split-distance corridor or a length-filtered diversity rule.
+
+\section{The exact state of a partial topology}
+
+Let \(X=\{0,\ldots,n-1\}\), \(n\geq 3\), and let \(D\) be a symmetric,
+zero-diagonal rational matrix. An active forest \(F\) is a collection of
+unordered rooted binary clusters whose leaves partition \(X\). A join
+replaces two active roots by their common parent. Stop with three active
+roots and attach all three to a central vertex. Write \(\Delta\) for the
+reduced NJ matrix, and \(L\) for the sum of already settled lengths. At a
+join of \(A,B\), the two new limbs sum to \(\Delta(A,B)\); add it to \(L\)
+and update \(\Delta(AB,C)=(\Delta(A,C)+\Delta(B,C)-\Delta(A,B))/2\).
+Distances between surviving clusters remain the same.
+
+For a cluster \(U\), put \(w_U(x)=2^{-\operatorname{depth}_U(x)}\) for
+its leaves, and zero otherwise. Its weights sum to one. Define
+\(C(U,V)=\sum_{x,y\in X} w_U(x)D(x,y)w_V(y)\), and define \(s_U=0\) for
+a singleton and \(s_{AB}=C(A,B)/2\) for a join.
+A committed split is the nontrivial bipartition given by the edge above
+any formed cluster, with sides unordered. Write \(P(F)\) for their set.
+
+\begin{theorem}[History independence and deduplication]
+\label{thm:unique}
+After any sequence of joins to \(F\),
+\[
+  \Delta(A,B)=C(A,B)-s_A-s_B, \qquad
+  L=\sum_{U=AB\text{ formed in }F}(C(A,B)-s_A-s_B).
+\]
+At each depth with at least four active roots, \(P(F)\) determines \(F\) and
+therefore every subsequent admissible join, including its length.
+At three active roots, \(P(F)\) determines the complete unrooted topology and
+its total length. Keeping one record per committed split set at every depth
+therefore preserves every reachable final topology and its total length
+for unbounded MNJ.
+\end{theorem}
+
+\begin{proof}
+The distance identity holds for singleton clusters. The update substitutes
+the three distance identities and cancels both offsets of the joined
+clusters. The remaining expression is
+\(\big(C(A,C)+C(B,C)\big)/2-C(A,B)/2-s_C\), as required by
+\(w_{AB}=(w_A+w_B)/2\). The settled-length identity follows by summing
+over joins. The tree obtained by attaching the active roots to one central
+vertex has exactly the committed nontrivial splits. Buneman's split
+equivalence theorem~\cite{buneman} recovers this unrooted tree. When
+there are at least four active roots, its sole vertex of degree greater than
+three identifies the roots and their outward orientations.
+
+For \(m\) active roots, the estimated star length is the sum of reduced
+pair distances divided by \(m-1\), since each star limb contributes to
+\(m-1\) distances. Including the settled part, the total score is
+\begin{equation}
+S(F)=L+\frac{1}{m-1}\sum_{A<B}\Delta(A,B)
+    =\sum_{U\text{ formed}}s_U +\frac{1}{m-1}\sum_{A<B}C(A,B).
+\label{eq:length}
+\end{equation}
+Each nonroot formed cluster occurs once among the children in the expression
+for \(L\); each root offset cancels in the reduced star sum. This proves
+the second equality. In the resulting partial tree, the coefficient of a
+leaf pair is the product of \(1/(\deg(v)-1)\) over internal vertices \(v\)
+on its path. For a pair in the same active cluster, the coefficient comes
+from the summand whose children separate the pair. For a pair in different
+clusters, the coefficient comes from the star term. At \(m=3\), this is
+Pauplin's binary balanced minimum evolution (BME)
+length~\cite{pauplin,gascuel}, independent of the choice of final root
+placement. At earlier depths equal committed split sets have identical
+scores and identical admissible successors. Induction on depth proves
+preservation.
+\end{proof}
+
+The identity also compares every next join in quadratic time overall.
+Write \(R_A=\sum_{C\ne A}\Delta(A,C)\),
+\(S_\Delta=\sum_{A<B}\Delta(A,B)\), and
+\(Q(A,B)=(m-2)\Delta(A,B)-R_A-R_B\).
+The sum in the updated star is
+\(S_\Delta-(R_A+R_B)/2-(m-2)\Delta(A,B)/2\).
+Adding \(\Delta(A,B)\) to the settled sum gives
+\begin{equation}
+ J_F(A,B)=L+\frac{S_\Delta+Q(A,B)/2}{m-2}.
+ \label{eq:score}
+\end{equation}
+Let \(j(F)=\min_{A<B}J_F(A,B)\). For absolute and relative tolerances
+\(\epsilon,\rho\geq0\), keep joins with
+\(J_F(A,B)\leq j(F)+\epsilon+\rho|j(F)|\).
+When \(D\) is nonnegative, the product formula in the proof gives
+\(j(F)\geq 0\), so \(\epsilon=0,\rho=0.0002\) uses the paper's
+relative tolerance. Individual NJ limb estimates can depend on join order.
+The invariants concern topology, total length and subsequent decisions.
+
+\begin{lemma}[A factorial multiplicity]
+For \(h\geq4\), attach \(h\) disjoint cherries to a common vertex with
+all pendant and connector edge lengths one. With zero tolerance, the
+first \(k\leq h\) joins admit \(h!/(h-k)!\) histories and
+\(\binom{h}{k}\) distinct states.
+\end{lemma}
+\begin{proof}
+While any cherry remains, \(m>h\geq4\) active roots remain. Its reduced
+matrix is a sum of an active-leaf shift \(\lambda_A+\lambda_B\) and a
+matrix with entries \(-2\) for intact cherry pairs and zero elsewhere,
+using star limb length two for a leaf of an intact cherry and one for a
+collapsed cherry. Such shifts move every \(Q\) by the same amount.
+Without the shifts, \(Q=8-2m<0\) at an intact pair, and \(Q\geq0\)
+elsewhere. Thus precisely the intact cherry pairs tie for the best
+join. Histories record their order, and committed splits record their subset.
+\end{proof}
+
+\section{Similarity as a constraint or a selection rule}
+
+For two split sets \(P,R\), use the unweighted split distance
+\(\RF(P,R)=|P\mathbin{\triangle}R|\) of Robinson and Foulds~\cite{rf}.
+For incomplete trees this is the same symmetric-difference metric applied
+to the committed split sets. Splits \(A\mid A^c\) and \(B\mid B^c\) are
+compatible if at least one of the four intersections of their sides is empty.
+
+\begin{theorem}[Sharp reference bound]
+\label{thm:reference}
+Let \(P=P(F)\) and let \(R\) be the split set of a binary reference tree.
+Set \(b(P,R)=|\{r\in R:\exists p\in P\text{ incompatible with }r\}|\).
+Among all binary refinements \(T\) extending \(P\), the minimum
+\(\RF(P(T),R)\) is \(2b(P,R)\). Consequently retaining just states with
+\(2b(P,R)\leq r\) preserves exactly the reachable final trees within
+radius \(r\) of \(R\), if no beam limit is imposed.
+\end{theorem}
+\begin{proof}
+Every final tree omits the incompatible reference splits, and all binary
+trees on the same taxa have \(n-3\) nontrivial splits. Every omission
+contributes twice to the symmetric difference. Conversely, the union of
+\(P\) and all reference splits compatible with it is pairwise compatible.
+By split equivalence this union is displayed by a tree, which can be
+refined to a binary tree retaining all these splits. Such a refinement
+can be built by joins at the central vertex, since every other part
+of the partial tree is already binary. Some of those joins may fail
+the length tolerance. The equality is among unrestricted refinements
+and the lower bound holds for all MNJ completions. At a terminal tree
+no additional split can be inserted compatibly, so the bound is exact there.
+\end{proof}
+
+\begin{lemma}[Length lower bound]
+For a partial state \((F,\Delta,L)\), the final BME score of every
+completion is at least
+\[
+ L+\tfrac12\sum_A\min_{B\ne A}\Delta(A,B).
+\]
+\end{lemma}
+\begin{proof}
+On the final tree on the \(m\) active roots, apply the first part of
+Theorem~\ref{thm:unique} and formula~\eqref{eq:length} with starting
+matrix \(\Delta\) and add \(L\). For each fixed leaf \(A\), the binary
+Pauplin coefficients of all paths from \(A\) to other leaves sum to
+one: root at the edge incident to \(A\) and split a unit of mass
+in half at every branching until all the mass reaches leaves.
+The weighted sum in row \(A\) is then at least its minimum. Divide
+the sum over rows by two to correct for double counting.
+\end{proof}
+
+The exact search uses one dictionary for each depth, keyed by committed
+splits. At each state precompute the scores in~\eqref{eq:score} and apply
+the local threshold. If requested, reject states excluded by the
+reference bound and by the length lower bound and apply the final
+absolute length cap. For a bounded search, one may also require
+\(J\leq j_{\mathrm{frontier}}+\tau\), where \(j_{\mathrm{frontier}}\)
+is the minimum length of the surviving candidate records at that depth.
+The candidate collections are built before allocating the new reduced
+matrices. The bounded search builds only matrices for retained records.
+
+\begin{theorem}[Efficient, quality-filtered frontier selection]
+\label{thm:beam}
+From a finite eligible candidate set with at least \(K\geq2\) members,
+start with the lowest-length candidate. Repeatedly choose the candidate
+farthest from the retained set in the minimum-distance sense, breaking
+ties deterministically. The least pairwise \(\RF\) distance of the final
+\(K\) is at least half the best least pairwise distance of any \(K\)
+eligible candidates. The result also holds with nonnegative fixed weights
+on split differences.
+\end{theorem}
+\begin{proof}
+Let \(d\) be the distance of the \(K\)-th candidate from the first
+\(K-1\). Distances at insertion are nonincreasing, so \(d\) is the
+minimum pairwise distance of the chosen set. At that point the
+\(K-1\) balls of radius \(d\) centered on the previously retained
+points cover all candidates. Two of any \(K\) candidates lie in one
+ball and have distance at most \(2d\) by the triangle inequality. For
+fixed nonnegative weights, the triangle inequality still follows
+coordinate by coordinate. This is the standard farthest-first
+covering argument~\cite{gonzalez,ravi}.
+\end{proof}
+
+Caching nearest retained distances takes \(O(KM)\) distance evaluations
+for a frontier with \(M\) eligible candidates. With a beam width \(W\),
+there are at most \(W\binom{m}{2}\) join proposals at width \(m\).
+Reduction takes \(O(m^2)\) rational operations per retained record;
+split representation, sorting and optional reference comparisons are
+additional. At a given depth the beam guarantee refers to candidates
+generated from the retained parents. In the unbounded mode the number
+of distinct topologies can still be exponential.
+
+\section{Reproducible checks and scope}
+
+The included Python search uses exact rational arithmetic. A second
+implementation expands all admissible schedules and computes BME by
+walking paths in the reconstructed graphs. It agrees with the canonical
+search across 135 random small searches, 192,153 terminal schedules
+and 405 combinations of reference and score thresholds. On six leaves it
+checks 88,200 partial/reference cases against all compatible binary
+completions. It checks frontier selection on 90 sets against exact
+maximum dispersion. With 16 leaves arranged as eight true cherries,
+40,320 histories collapse to one state after joining the eight cherries.
+The full search returns 10,395 unrooted binary refinements for that
+fixture. These synthetic checks exercise tolerance, ties and signed
+rational inputs.
+
+Similarity here concerns the nontrivial splits of candidate tree
+topologies. The search neither requires an external similarity matrix nor
+estimates a biological error rate. The paper's 22-OTU case study reports
+five alternatives; numerical replication, calibration of tolerances
+and evaluation against biological reference trees are further work.
+The draft Lean project pins its dependencies and records its unfinished
+proofs. The Python implementation is single-matrix and its example output has
+unweighted Newick topologies with separate exact BME lengths.
+
+\bibliographystyle{plain}
+\begin{thebibliography}{10}
+\bibitem{mnj} A. E. A. da Silva, W. J. P. Villanueva, H. Knidel, V. Bonato, S. F. dos Reis and F. J. Von Zuben.
+A multi-neighbor-joining approach for phylogenetic tree reconstruction and
+visualization. \emph{Genetics and Molecular Research} 4 (2005), 525--534.
+\href{https://geneticsmr.com/wp-content/uploads/2024/04/4-3-wob03.pdf}{Publisher PDF}.
+\bibitem{gnj} W. R. Pearson, G. Robins and T. Zhang. Generalized neighbor-joining:
+More reliable phylogenetic tree reconstruction. \emph{Molecular Biology and
+Evolution} 16 (1999), 806--816. \href{https://doi.org/10.1093/oxfordjournals.molbev.a026165}{DOI}.
+\bibitem{pr562} The-Anh Vu-Le and OpenAI Codex. Linear quality and diversity
+selection in generalized neighbor joining. Catalogue draft (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/562}{PR 562}.
+\bibitem{bias} D. C. Haws et al. Combinatorial and computational investigations
+of neighbor-joining bias. \emph{Frontiers in Genetics} 11 (2020).
+\href{https://arxiv.org/abs/2007.09345}{Author manuscript}.
+\bibitem{constnj} F. A. Matsen. constNJ: An algorithm to reconstruct sets of
+phylogenetic trees satisfying pairwise topological constraints.
+\emph{Journal of Computational Biology} 17 (2010), 799--818.
+\href{https://doi.org/10.1089/cmb.2009.0201}{DOI}.
+\bibitem{buneman} P. Buneman. The recovery of trees from measures of
+dissimilarity. In \emph{Mathematics in the Archaeological and Historical
+Sciences}, Edinburgh University Press, 1971, 387--395.
+\href{https://www.research.ed.ac.uk/en/publications/the-recovery-of-trees-from-measures-of-dissimilarity/}{Publication record}.
+\bibitem{pauplin} Y. Pauplin. Direct calculation of a tree length using a
+distance matrix. \emph{Journal of Molecular Evolution} 51 (2000), 41--47.
+\href{https://doi.org/10.1007/s002390010065}{DOI}.
+\bibitem{gascuel} O. Gascuel and M. Steel. Neighbor-joining revealed.
+\emph{Molecular Biology and Evolution} 23 (2006), 1997--2000.
+\href{https://doi.org/10.1093/molbev/msl072}{DOI}.
+\bibitem{rf} D. F. Robinson and L. R. Foulds. Comparison of phylogenetic
+trees. \emph{Mathematical Biosciences} 53 (1981), 131--147.
+\href{https://doi.org/10.1016/0025-5564(81)90043-2}{DOI}.
+\bibitem{gonzalez} T. F. Gonzalez. Clustering to minimize the maximum
+intercluster distance. \emph{Theoretical Computer Science} 38 (1985),
+293--306. \href{https://doi.org/10.1016/0304-3975(85)90224-5}{DOI}.
+\bibitem{ravi} S. S. Ravi, D. J. Rosenkrantz and G. K. Tayi. Heuristic and
+special-case algorithms for dispersion problems. \emph{Operations Research}
+42 (1994), 299--310. \href{https://doi.org/10.1287/opre.42.2.299}{DOI}.
+\end{thebibliography}
+\end{document}
