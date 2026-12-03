@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\title{Joint inference for species trees and finite linked genealogies}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite menu of dated species trees and a finite collection of linked
+loci, we compute the joint posterior of the species tree and the rooted
+gene-to-tree map from binary symmetric observations. We keep labelled
+descendant sets and record clades in a finite coalescent-with-recombination
+state space. A mutation-weighted version of its generator gives all
+topology-marked Fourier coefficients. An absorbing linear system and
+finite-epoch matrix exponentials evaluate these coefficients without
+coalescence-time bins or a product approximation across linked loci.
+We give truncation bounds and a three-species, two-locus example.
+\end{abstract}
+
+\section{Model}
+An\'e et al.\ \cite[p.~423]{ane} proposed simultaneous estimation of an
+underlying divergent population tree and the gene-to-tree map (GTM), and asked
+for biologically realistic incorporation of coalescence and linkage.
+The GTM here consists of one rooted labelled topology for each locus.
+It does not specify the fully timed ancestral recombination graph.
+
+Let $[n]$ label contemporaneous samples, one per species, and let $[m]$ label
+ordered loci. Each locus has one genealogy. Between consecutive loci there
+may be recombination. A candidate species tree $s$ is a rooted binary tree
+with deterministic divergence times that increase strictly along internal
+branches. Its populations merge backwards at these times; migration is
+absent. In each of finitely many epochs the recombination rate for each cut
+and the pair coalescence rate for each population are finite constants. Both
+rates are allowed to vary across epochs and populations. The final ancestral
+population has a strictly positive pair coalescence rate. Rates, durations,
+and $s$ are supplied as a finite menu of joint hypotheses, with prior mass
+$\pi_s$, so distinct menu entries can represent the same topology. Sum their
+posterior masses for the species topology.
+
+On each locus $j$ there are $k_j$ binary sign columns, independent conditional
+on all the marginal genealogies. Each has a uniform root sign. For column
+$a$ of locus $j$, the sign flips at known rate $\nu_{ja}$ along its
+genealogy. We assume root signs independent across columns and loci. Denote
+the total number of observed signs by $N=n\sum_j k_j$ and the observed array
+by $y$. All likelihoods below refer to these signs, including invariant
+columns.
+
+\section{The topology-marked ancestral process}
+A state lists chromosomes. A chromosome consists of its population and a
+vector $(D_1,\dots,D_m)$ of subsets of $[n]$, with at least one nonempty
+entry. For each $j$, the nonempty entries partition $[n]$. Initially
+the $i$th chromosome has $D_j=\{i\}$ at all loci. At a recombination cut,
+a chromosome becomes two chromosomes carrying its material on opposite sides
+of the cut. Ignore cuts with an empty side. Two chromosomes in the same
+population merge at the pair rate, including pairs with disjoint material.
+The new vector is the coordinatewise union. If both entries at locus $j$
+were nonempty, record their union if its size lies between 2 and $n-1$.
+The records never erase previous clades. At a population boundary update
+population labels without merging the chromosomes. Stop on reaching one
+chromosome carrying all loci. At that time the recorded clades, augmented
+with the singleton clades and $[n]$, determine the rooted topology in each
+locus uniquely. Populations and records take finitely many values. There
+are at most $nm$ chromosomes because each carries at least one of the $nm$
+sample--locus labels and the nonempty entries at a locus partition the labels.
+
+For an array $A=(A_{ja}\subseteq[n])$, define
+\[
+ \chi_A(y)=\prod_{j,a}\prod_{i\in A_{ja}}y_{jai},\qquad
+ v_A(u)=2\sum_{j,a}\nu_{ja}\sum_{\text{chromosomes }b\text{ in }u}
+                 \mathbf 1\{|D_{bj}\cap A_{ja}|\text{ is odd}\}.
+\]
+Only arrays with all $|A_{ja}|$ even are used. Then $v_A$ vanishes on
+terminal states. In an epoch with row generator $Q$ on the marked states,
+write $B_A=Q-\operatorname{diag}(v_A)$. At the start of the final epoch put
+terminal boundary values equal to $1$ on states with the desired GTM $h$
+and $0$ on other terminal states. On the states with more than one chromosome
+solve the linear system obtained by setting $B_A f=0$. Propagate these values
+back to the initial state, using each earlier epoch's $e^{tB_A}$ and
+pullbacks under the deterministic population relabellings. Write the result
+as $F_s(A,h)$.
+
+\begin{theorem}[Joint likelihood]
+\label{thm:likelihood}
+The root system has a unique solution. The resulting coefficients and
+the joint likelihood under candidate $s$ satisfy
+\[
+ F_s(A,h)=\E_s[\mathbf 1\{H=h\}\chi_A(Y)],\qquad
+ \Prob_s(Y=y,H=h)=2^{-N}\sum_{A:\ |A_{ja}|\text{ all even}}
+                              \chi_A(y) F_s(A,h).
+\]
+Thus if $Z=\sum_{s,h}\pi_s\Prob_s(Y=y,H=h)>0$, the normalized weights
+$\pi_s\Prob_s(Y=y,H=h)/Z$ are the joint posterior on species-tree
+hypotheses and GTMs.
+\end{theorem}
+\begin{proof}
+On each marginal genealogy, each sign is the root sign times independent
+sign changes along its ancestral path. An edge contributes its sign
+multiplier to $\chi_A$ exactly when an odd number of selected descendants
+use it. The multiplier has mean $e^{-2\nu_{ja}t}$ on length $t$.
+An odd-sized $A_{ja}$ gives zero conditional expectation by averaging the
+root sign. For even subsets, the conditional expectation over all signs
+is $\exp(-\int v_A(U_t)\,dt)$, because between events the recorded
+descendants remain constant. Above its marginal root a locus has every
+descendant in one lineage and contributes no killing. The product formula
+uses independence of mutations conditional on the genealogies; the
+genealogies themselves follow one shared ancestral process.
+
+The rate-weighted conditional expectation over a finite epoch obeys the
+backward equation with generator $B_A$. This follows by conditioning on
+the first infinitesimal step, including an additional killing event at
+rate $v_A$. The deterministic relabelling contributes the pullback.
+At the root, from each transient state there is a positive probability
+of making only coalescences until termination in at most $nm-1$ jumps.
+The minimum over the finitely many states of these positive path
+probabilities is positive. The transient chain therefore exits almost
+surely; the version with killing also exits almost surely. First-step
+conditioning gives the stated root system. In the homogeneous root epoch
+its embedded transient transition matrix has a power with maximum row
+sum strictly less than one, so the first-step equations have a unique
+solution. They are equivalent to the generator equations after dividing
+by the positive total rates. These identities yield the coefficient.
+Fourier inversion on the $N$ sign coordinates and Bayes' formula give
+the remainder.
+\end{proof}
+
+\begin{proposition}[Truncation]
+\label{prop:truncation}
+In each finite epoch choose $\Lambda\ge\max_u(-B_A(u,u))$ with
+$\Lambda>0$, and approximate $e^{tB_A}$ by
+\[
+ T_b=e^{-\Lambda t}\sum_{r=0}^b\frac{(\Lambda t)^r}{r!}
+                                  (I+B_A/\Lambda)^r .
+\]
+The coefficient error from these replacements is at most the sum of their
+Poisson tails, plus any certified uniform error in the root boundary values.
+If these bounds are at most $\varepsilon$ for every even array, each joint
+probability in Theorem~\ref{thm:likelihood} has absolute error at most
+$2^{-\sum_j k_j}\varepsilon$.
+\end{proposition}
+\begin{proof}
+$P=I+B_A/\Lambda$ is nonnegative with row sums at most one, and thus
+$\|P^r\|_\infty\le1$. Expanding the exponential proves the tail bound.
+All the exact epoch, truncated epoch, and relabelling operators are
+contractions in the supremum norm. Telescope the propagators on boundary
+values in $[0,1]$. The absolute signed sum after inversion has
+$2^{N-\sum_j k_j}$ terms. This proves the claimed bound.
+\end{proof}
+
+For rational rates the root system can be solved in rational arithmetic.
+With computable durations the Poisson tails and exponential factors can
+be enclosed to arbitrarily small precision. Given nonnegative lower and
+upper enclosures $\ell_{s,h}, u_{s,h}$ for the unnormalized posterior
+weights, the ratio lies between $\ell_{s,h}/\sum u_{s',h'}$ and
+$u_{s,h}/\sum\ell_{s',h'}$ whenever $\sum\ell_{s',h'}>0$.
+
+\begin{proposition}[An identifiable clock subclass]
+\label{prop:clock}
+Suppose the pair coalescence rate is the same $c>0$ in all populations,
+and one column has flip rate $\nu>0$. Let $d_{i\ell}$ denote the
+species divergence time of samples $i\ne\ell$. Then
+\[
+ \E[Y_iY_\ell]=e^{-4\nu d_{i\ell}}\frac{c}{c+4\nu}.
+\]
+The pair moments identify the rooted species topology when internal branch
+lengths are positive, even if $c$ and $\nu$ are unknown. They identify the
+dated tree if $c$ and $\nu$ are known.
+\end{proposition}
+\begin{proof}
+At the column's locus the focal ancestors cannot coalesce before
+$d_{i\ell}$. After that time they remain in the same population. As long as
+they are distinct the two chromosomes carrying the focal ancestral copies
+are one eligible pair, merging at rate $c$. Other events may change
+their carriers but do not change this rate. The waiting time after
+$d_{i\ell}$ is exponential with rate $c$, independent of the recombination
+rates. The path across the two samples has length twice the focal
+coalescence time. Averaging its sign expectation proves the formula.
+The strictly decreasing map of divergence times preserves every rooted
+triple comparison. For a rooted binary tree, these comparisons specify
+the tree: the equivalence classes from all thresholds of the divergence
+time matrix are exactly the clades. The same classes can be read in
+reverse threshold order from the pair moments, including simultaneous
+splits at disjoint branches.
+\end{proof}
+
+\section{Relation to earlier work and limits}
+Slatkin and Pollack \cite[pp.~1980--1982]{slatkin} derive two-locus
+gene-topology concordance probabilities for a known three-species
+tree. Lohse, Harrison, and Barton \cite[Eq.~(5), Eqs.~(17)--(19)]{lohse}
+use ancestral-material states to compute the branch-length Laplace
+transform, including coupled linear equations for recombination.
+Our construction uses that generator idea, retains enough history to
+select every GTM, treats deterministic population boundaries exactly, and
+specializes the transform to even sign moments for finite-site likelihoods.
+It explicitly normalizes across candidate species topologies and GTMs.
+
+The \texttt{*BEAST} posterior of Heled and Drummond \cite[p.~572,
+Eq.~(1)]{beast} jointly estimates the species topology and gene trees,
+with free interlocus recombination. TRAILS \cite[Fig.~1D and
+Methods]{trails} uses linked observations and decodes local gene topology
+and binned coalescence times relative to a specified three-species
+backbone and outgroup. The MS-SMC of McKenzie and Eaton
+\cite[Discussion]{mckenzie} fits species tree parameters from ARG
+waiting distances, and identifies joint inference from sequence
+data as a remaining challenge.
+
+The state space, topology marks and Fourier sum all grow rapidly. The
+construction does not establish a scalable genome-wide method, a general
+identifiability result, continuous parameter inference or a method for
+placing breakpoints within a locus. The clock calculation concerns
+population moments rather than convergence of an in-sample estimate under
+genome-scale dependence.
+\paragraph{Synthetic check.}
+The accompanying Python calculation uses three species, two linked loci,
+one sign column at each locus, split times $0.25$ and $0.9$, coalescence
+rate $1$ and flip rate $0.4$. The candidates assign the two split times
+to each rooted trio in turn. At recombination rate $0.7$, with observation
+$(+,+,-)$ at both loci and uniform prior on candidates, the posterior
+mass on the species cherry $\{1,2\}$ is about $0.50726$; the other
+two candidates have mass about $0.24637$ each. Under the first candidate,
+the unconditional probability of equal locus topologies is about $0.67088$.
+At zero recombination both GTM entries are necessarily equal. The product
+of separate one-locus distributions would assign about $0.51437$ to
+disagreement for the same divergence times. The program uses floating-point
+arithmetic and checks the pair-moment formula and the known single-locus
+three-species topology law.
+
+\paragraph{Credits.} Original question by C\'ecile An\'e, Bret Larget,
+David A. Baum, Stacey D. Smith, and Antonis Rokas. The-Anh Vu-Le directed
+the catalogue investigation. OpenAI Codex developed this draft argument,
+synthetic implementation, and Lean statement draft.
+
+\begin{thebibliography}{9}
+\bibitem{ane} C. An\'e, B. Larget, D. A. Baum, S. D. Smith, A. Rokas.
+Bayesian estimation of concordance among gene trees.
+\emph{Mol. Biol. Evol.} 24 (2007), 412--426.
+\href{https://doi.org/10.1093/molbev/msl170}{doi:10.1093/molbev/msl170}.
+\bibitem{slatkin} M. Slatkin and J. L. Pollack.
+The concordance of gene trees and species trees at two linked loci.
+\emph{Genetics} 172 (2006), 1979--1984.
+\href{https://doi.org/10.1534/genetics.105.049593}{doi:10.1534/genetics.105.049593}.
+\bibitem{lohse} K. Lohse, R. J. Harrison, N. H. Barton.
+A general method for calculating likelihoods under the coalescent process.
+\emph{Genetics} 189 (2011), 977--987.
+\href{https://doi.org/10.1534/genetics.111.129569}{doi:10.1534/genetics.111.129569}.
+\bibitem{beast} J. Heled and A. J. Drummond. Bayesian inference of species
+trees from multilocus data. \emph{Mol. Biol. Evol.} 27 (2010), 570--580.
+\href{https://doi.org/10.1093/molbev/msp274}{doi:10.1093/molbev/msp274}.
+\bibitem{trails} I. Rivas-Gonz\'alez et al. TRAILS: tree reconstruction of
+ancestry using incomplete lineage sorting. \emph{PLoS Genet.} 20 (2024),
+e1010836. \href{https://doi.org/10.1371/journal.pgen.1010836}{doi:10.1371/journal.pgen.1010836}.
+\bibitem{mckenzie} P. F. McKenzie and D. A. R. Eaton. Estimating waiting
+distances between genealogy changes under a multi-species extension of the
+sequentially Markov coalescent. \emph{Syst. Biol.} 75 (2026), 366--388.
+\href{https://doi.org/10.1093/sysbio/syaf059}{doi:10.1093/sysbio/syaf059}.
+\end{thebibliography}
+\end{document}
