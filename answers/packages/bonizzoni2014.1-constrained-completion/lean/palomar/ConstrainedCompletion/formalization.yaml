@@ -1,0 +1,102 @@
+version: "v0.4"
+
+project:
+  name: "Constrained persistent perfect phylogeny with few loss choices"
+  description: >-
+    A constrained persistent phylogeny allows one gain and one descendant loss per character
+    while requiring designated observed zeros to have no gain on their paths. The draft gives
+    an irreversible reinsertion rule for unconflicted columns and exact Horn and 2-SAT reductions
+    for instances with few loss choices.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "68R10", "92D15"]
+
+sources:
+  - title: "Constrained persistent perfect phylogeny with few loss choices"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "The draft manuscript accompanying this source."
+  - title: "Explaining evolution via constrained persistent perfect phylogeny"
+    authors: ["Paola Bonizzoni", "Anna Paola Carrieri", "Gianluca Della Vedova", "Gabriella Trucco"]
+    id: "doi:10.1186/1471-2164-15-S6-S10"
+    type: article
+    location: "BMC Genomics 15 (Suppl 6), S10 (2014)"
+    relationship: background
+    note: "Definition 1, the constrained input on p. 4, the GCC mapping on pp. 4–5 and the question in the Conclusions."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Uncompiled statement draft for the laminar completion equivalence, safe deletion and
+    reinsertion, Horn feasibility and its parent-map count, and the 2-SAT feasibility reductions
+    and exceptional choice count. Runtime analysis is given in the manuscript.
+  sorry_count: 8
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex used the formalize-math-paper procedure for the statement draft and standalone Palomar package."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+  spend_usd: "not tracked"
+  notes: "The-Anh Vu-Le directed the investigation. Codex developed the proofs and the draft formal statements. See the standalone README."
+
+fidelity:
+  divergences: >-
+    The manuscript's mathematical reduction equivalences and the parent-map and exceptional
+    choice cardinalities are stated in Lean. Running-time proofs stay in the manuscript.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Compared the intended statement scopes to the manuscript. Elaboration and kernel proof verification were deferred."
+
+alignment:
+  namespace: "ConstrainedCompletionChallenge"
+  statements:
+    - source: "Theorem 1"
+      lean: "ConstrainedCompletionChallenge.laminar_iff"
+      module: "ConstrainedCompletion.Solution"
+      status: stated
+    - source: "Theorem 2 (reinsertion)"
+      lean: "ConstrainedCompletionChallenge.reinsert_unconflicted"
+      module: "ConstrainedCompletion.Solution"
+      status: stated
+    - source: "Theorem 2 (deletion)"
+      lean: "ConstrainedCompletionChallenge.delete_unconflicted"
+      module: "ConstrainedCompletion.Solution"
+      status: stated
+    - source: "Theorem 3 (equivalence)"
+      lean: "ConstrainedCompletionChallenge.event_forest_iff"
+      module: "ConstrainedCompletion.Solution"
+      status: stated
+    - source: "Theorem 3 (candidate bound)"
+      lean: "ConstrainedCompletionChallenge.parent_map_count"
+      module: "ConstrainedCompletion.Solution"
+      status: stated
+    - source: "Theorem 4 (one zero)"
+      lean: "ConstrainedCompletionChallenge.one_zero_iff"
+      module: "ConstrainedCompletion.Solution"
+      status: stated
+    - source: "Theorem 4 (sparse exceptions)"
+      lean: "ConstrainedCompletionChallenge.sparse_exceptions_iff"
+      module: "ConstrainedCompletion.Solution"
+      status: stated
+    - source: "Theorem 4 (exceptional choice count)"
+      lean: "ConstrainedCompletionChallenge.optional_assignment_count"
+      module: "ConstrainedCompletion.Solution"
+      status: stated
