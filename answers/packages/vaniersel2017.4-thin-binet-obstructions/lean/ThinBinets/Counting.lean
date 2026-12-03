@@ -1,4 +1,7 @@
-import ThinBinets.Defs
+module
+public import ThinBinets.Defs
+
+@[expose] public section
 
 namespace ThinBinets
 
@@ -21,8 +24,12 @@ theorem moment_identity {ι : Type} [Fintype ι] (a : ℝ) (y : Word ι) :
   classical
   simp_rw [← potential_eq_pow]
   unfold potential
-  rw [← Fintype.prod_sum]
-  simp only [coordinate_sum, Finset.prod_const, Finset.card_univ]
+  calc
+    (∑ x : Word ι, ∏ i, if x i = y i then a else 1) =
+        ∏ i, ∑ b : Fin 3, if b = y i then a else 1 :=
+      (Fintype.prod_sum (fun (i : ι) (b : Fin 3) => if b = y i then a else 1)).symm
+    _ = (a + 2) ^ Fintype.card ι := by
+      simp only [coordinate_sum, Finset.prod_const, Finset.card_univ]
 
 /-- Exact finite counting form of the exponential union bound. Dividing by
 3^|ι| a^k gives a failure-probability bound for a uniform random input. -/
@@ -37,7 +44,8 @@ theorem bad_count_bound {ι C : Type} [Fintype ι] [Fintype C]
     intro x hx
     obtain ⟨c,hc⟩ := (Finset.mem_filter.mp hx).2
     exact (pow_le_pow_right₀ ha hc).trans
-      (Finset.single_le_sum (fun d _ => pow_nonneg ha0 _) (Finset.mem_univ c))
+      (Finset.single_le_sum (f := fun d : C => a ^ agreement x (f d))
+        (fun d _ => pow_nonneg ha0 _) (Finset.mem_univ c))
   calc
     (bad.card : ℝ) * a ^ k = ∑ _x ∈ bad, a ^ k := by simp [nsmul_eq_mul]
     _ ≤ ∑ x ∈ bad, ∑ c : C, a ^ agreement x (f c) := Finset.sum_le_sum lower
@@ -64,7 +72,8 @@ theorem finite_obstruction {ι C : Type} [Fintype ι] [Fintype C]
     calc
       a ^ k ≤ a ^ agreement x (f c) := pow_le_pow_right₀ ha hc
       _ ≤ ∑ d : C, a ^ agreement x (f d) :=
-        Finset.single_le_sum (fun d _ => pow_nonneg ha0 _) (Finset.mem_univ c)
+        Finset.single_le_sum (f := fun d : C => a ^ agreement x (f d))
+          (fun d _ => pow_nonneg ha0 _) (Finset.mem_univ c)
   have hsum := Finset.sum_le_sum (fun x (_ : x ∈ (Finset.univ : Finset (Word ι))) => lower x)
   have upper : (∑ x : Word ι, ∑ c : C, a ^ agreement x (f c)) =
       (Fintype.card C : ℝ) * (a + 2) ^ Fintype.card ι := by
@@ -104,11 +113,12 @@ theorem expression_is_encoded {n : ℕ} (t : Expr n) (ht : t.leafCount = n) :
     rw [ht] at h
     omega
   refine ⟨⟨t.encode, len⟩, ?_⟩
-  have h := read_encode t []
-  simpa [decodeProfile, readStack] using congrArg
-    (fun xs : List (Expr n) => match xs with
-      | u :: _ => u.profile
-      | [] => fun _ => (0 : Fin 3)) h
+  have h : readStack t.encode = [t] := by
+    simpa [readStack] using read_encode t []
+  change (match readStack t.encode with
+    | u :: _ => u.profile
+    | [] => fun _ => 0) = t.profile
+  rw [h]
 
 theorem code_card (n : ℕ) :
     Fintype.card (Code n) = (n + 2) ^ (2 * n - 1) := by

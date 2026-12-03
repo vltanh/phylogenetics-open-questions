@@ -27,4 +27,4 @@ for p in list((root / "ThinBinets").glob("*.lean")) + [root / "palomar/ThinBinet
     text = re.sub(r"--[^\n]*", "", text)
     assert not re.search(r"\b(sorry|admit|axiom)\b", text), p
 assert len(re.findall(r"\bsorry\b", challenge)) == len(config["theorem_names"])
-print(f"Aligned shared definitions and {len(config['theorem_names'])} exact statements; no proof holes; Lean not compiled.")
+print(f"Aligned shared definitions and {len(config['theorem_names'])} exact statements; the library and Solution contain no proof admissions.")
