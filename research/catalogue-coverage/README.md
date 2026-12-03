@@ -1,6 +1,6 @@
 # Theoretical question coverage
 
-The legacy snapshot `39cac106a9b086afcbea62176418540c046971be` supplies the 3,311 questions recorded as both theoretical and open in the grouped catalogue files. The current status column is derived by the catalogue index at [main revision `15aaa701c8`](https://github.com/vltanh/phylogenetics-open-questions/tree/15aaa701c81276fa92f802c7e821665e2f187212).
+The legacy snapshot `39cac106a9b086afcbea62176418540c046971be` supplies the 3,311 questions recorded as both theoretical and open in the grouped catalogue files. The current status column is derived by the catalogue index at [main revision `0c1b9c3492`](https://github.com/vltanh/phylogenetics-open-questions/tree/0c1b9c3492091bfa6307eca45de7f1c28fb6c275).
 
 | Current status of legacy questions | Count |
 | --- | ---: |
@@ -9,10 +9,10 @@ The legacy snapshot `39cac106a9b086afcbea62176418540c046971be` supplies the 3,31
 | Partial | 268 |
 | Open | 2,768 |
 
-Of the open legacy questions, 2,341 have no stable-ID match in the available PR titles or branch names. The remaining 427 matches are search leads. The catalogue index supplies the status from the records and checks on main.
+Of the open legacy questions, 2,326 have no stable-ID match in the available PR titles or branch names. The remaining 442 matches are search leads. The catalogue index supplies the status from the records and checks on main.
 
 - [Legacy inventory](coverage.tsv) includes original source locations, current relationship IDs, and candidate PR matches.
 - [Additional current open IDs](new-current-open.tsv) lists 172 theoretical questions outside the legacy cohort.
 - [Research assignments and question PRs](assignments.tsv) records work in progress and submitted outcomes by stable question ID.
 
-The all-state PR search reached PR 1417 as fetched at 2026-12-03T20:30:16Z. The assignment file also records any newer packages already confirmed by direct PR inspection.
+The all-state PR search reached PR 1438 as fetched at 2026-12-03T20:59:05Z. The assignment file also records any newer packages already confirmed by direct PR inspection.
