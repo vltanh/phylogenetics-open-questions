@@ -3,7 +3,7 @@ import Mathlib
 /-!
 Definitions for the correction to Ferretti--Sankoff (1995), Section 5.3.
 All spectrum indices are zero based; the paper's f_1 is F 0 0.
-The pinned project builds; see checks/VERIFICATION.md for independent kernel and axiom checks.
+This is a source-reviewed draft. No Lean compilation is claimed.
 -/
 
 namespace CherryCorrection
@@ -99,11 +99,11 @@ def pivotJacobian (c : K) (F : Spectrum K) : Fin 5 → Fin 5 → K :=
   ![![-c*A,0,0,0,0], ![0,-c*A,0,0,0], ![0,0,-c*D,0,-B],
     ![0,0,0,-c*D,B-(c-1)*A], ![0,0,0,0,-c*A]]
 
-noncomputable def «variables» : Spectrum (MvPolynomial Pattern K) := fun i j => MvPolynomial.X (i,j)
+noncomputable def indeterminates : Spectrum (MvPolynomial Pattern K) := fun i j => MvPolynomial.X (i,j)
 noncomputable def qPolynomial (c : K) : Fin 5 → MvPolynomial Pattern K :=
-  residuals (MvPolynomial.C c) «variables»
-noncomputable def normalizationPolynomial : MvPolynomial Pattern K := total «variables» - 1
-noncomputable def evalAt (F : Spectrum K) : MvPolynomial Pattern K →+* K :=
+  residuals (MvPolynomial.C c) indeterminates
+noncomputable def normalizationPolynomial : MvPolynomial Pattern K := total indeterminates - 1
+def evalAt (F : Spectrum K) : MvPolynomial Pattern K →+* K :=
   MvPolynomial.eval (fun v => F v.1 v.2)
 
 end Ring

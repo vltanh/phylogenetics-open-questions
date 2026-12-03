@@ -1,6 +1,6 @@
 import CherryCorrection.Main
 
-/-! Solutions checked against the independent Challenge targets. -/
+/-! Solution proofs for the 28 targets. -/
 
 namespace CherryCorrectionChallenge
 

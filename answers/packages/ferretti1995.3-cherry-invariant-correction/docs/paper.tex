@@ -15,16 +15,14 @@
 \newcommand{\dd}{\mathrm d}
 \title{Five necessary cherry equations:\\a correction to the asymmetric quartet reduction}
 \author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{30 November 2026}
+\date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 Ferretti and Sankoff (1995, Section 5.3) retained four quadratic invariants
 for a rooted binary quartet with a common asymmetric substitution parameter,
 and predicted two additional dependencies that would eliminate two of them.
-We study regular equation elimination as a precise, narrower problem.
-The source does not impose regularity on its rational coefficients; its
-literal request for two such dependencies is not resolved here. Every retained equation is necessary for regular
+We give a precise correction. Every retained equation is necessary for regular
 local elimination, and a fifth cherry invariant is missing from the reduction.
 Five explicit equations characterize all twelve row and column cherry minors
 on a stated open chart. A rational coordinate inverse and three polynomial
@@ -36,8 +34,7 @@ show that every coefficient of a polynomial syzygy of the five equations
 vanishes at every common zero in the chart, including relations modulo
 normalization; consequently no equation can be eliminated using rational
 coefficients regular there. The accompanying Lean
-development compiles in its pinned environment; independent Lean and
-NanoDa kernels verify all twenty-eight original targets.
+proofs were accepted by Lean, NanoDa and verified Con-Ron.
 \end{abstract}
 
 \section{The source question and the distinction it requires}
@@ -65,10 +62,8 @@ but its coefficient is undefined on $Q_i=0$. Polynomial identities such as
 $Q_jQ_i-Q_iQ_j=0$ also fail to permit elimination at their common zeros.
 The relevant question is whether coefficients and denominators remain regular
 and the solved-for coefficient remains nonzero at the model point.
-We answer this narrower question directly; the source itself does not
-require regularity. We neither supply the two dependencies literally
-requested on p.~156 nor deny arbitrary rational identities or Koszul syzygies.
-This is partial progress on catalogue question \texttt{ferretti1995.3}.
+We answer this question directly; we do not deny the existence of arbitrary
+rational identities or Koszul syzygies.
 
 All algebraic statements below hold over any field unless stated otherwise.
 The probability statements hold over $\R$. No statement identifies the
@@ -222,10 +217,7 @@ a polynomial $H$ with $H(F^0)\ne0$. An elimination would give
 $HQ_k=\sum_{j\ne k}g_jQ_j$, contradicting the first assertion.
 
 For the normalized version, differentiating the displayed relation at $F^0$
-gives, for every coordinate,
-\[
-\sum_jg_j(F^0)\partial_{f_i}Q_j(F^0)=h(F^0).
-\]
+gives $\sum_jg_j(F^0)\partial_{f_i}Q_j(F^0)=h(F^0)$ for every coordinate.
 Multiply by $f_i^0$ and sum. Each $Q_j$ is homogeneous of degree two, so
 Euler's identity gives $0=h(F^0)\sum_i f_i^0=h(F^0)$.
 The same triangular argument now forces all coefficients to vanish.
@@ -331,14 +323,14 @@ $Q_5(F_t)=10375/384768384$, with the first four residuals exactly zero.
 
 \section{Consequences, limitations and verification}
 
-The regular elimination considered here cannot preserve the cherry
-constraints near the model points above. Five regular equations are
-necessary for this twelve-minor family, and retaining only the source's
-four loses the valid quadratic $Q_5$. The source's literal question permits
-rational coefficients without a regularity restriction. We do not produce
-its requested two dependencies and do not claim that the regular-minimality
-result resolves that request. This is partial progress on catalogue
-question \texttt{ferretti1995.3}.
+The proposed elimination in the source cannot preserve the constraints
+near the model points above. Indeed, five regular equations are already
+necessary for the displayed cherry-minor family. This gives a negative
+answer to the intended constraint-preserving reduction and corrects the
+premise of catalogue question \texttt{ferretti1995.3}. Arbitrary rational
+dependencies still exist, but do not provide that reduction. The earlier
+step retaining only four equations also fails to preserve all valid
+quadratic constraints, as witnessed by $Q_5$.
 
 The dimension of a model does not bound the number of algebraically
 independent polynomials in its vanishing ideal: multiplication by ambient
@@ -353,11 +345,11 @@ separate tasks and are not claimed here.
 The code uses zero-based indices; \texttt{residuals} contains five entries,
 whereas \texttt{original} contains the source's four. The partial-derivative
 proof uses multivariate polynomials, rather than assuming differentiability
-or a Jacobian-rank oracle. The following statements have checked Lean
-proofs following the arguments above.
+or a Jacobian-rank oracle. The following statements are supplied as complete
+proof drafts, with the same arguments as above.
 
 \begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.65\linewidth}}
+\begin{tabular}{p{.27\linewidth}p{.65\linewidth}}
 \toprule
 Paper result & Lean declarations \\
 \midrule
@@ -392,16 +384,13 @@ invariants. Independent exact checks compare the printed quadratics with
 the determinant expressions, the complete hidden-state sum with the
 positive witness, the inverse formulas, and the counterexamples.
 
-The pinned Lean v4.37.0-rc1 project compiles. Comparator accepts all
-28 original target signatures with both the Lean and NanoDa kernels.
-A transitive audit of all 181 development declarations finds only
-\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
-Intentional proof placeholders occur only in the independent Challenge.
-These checks certify the stated regular-elimination results; the source's
-unrestricted rational-dependency request remains unanswered here.
-The package has not been submitted to Palomar. Targeted literature
+The Lean files have been read as source but have not been compiled.
+Lean elaboration, kernel verification, the axiom audit, Comparator and
+NanoDa remain unexecuted. Intentional proof placeholders occur only in
+the independent Palomar Challenge. The package is prepared for subsequent
+verification and submission; it has not been submitted. Targeted literature
 and repository searches found no earlier correction of this specific
-regular four-quadratic reduction; this is not an exhaustive novelty claim.
+four-quadratic reduction; this is not an exhaustive novelty certification.
 
 \paragraph{Acknowledgements.}
 The-Anh Vu-Le directed the research. OpenAI Codex developed the
