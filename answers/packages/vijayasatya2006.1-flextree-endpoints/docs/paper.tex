@@ -1,0 +1,237 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Optimizing occupied mutation vertices in a FlexTree}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI-assisted research draft)}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Vijayasatya and Mukherjee's FlexTree represents all perfect
+phylogeny explanations of a genotype matrix. We give an exact
+minimum-haplotype optimizer for its column and partition tables.
+The key condition expresses a row's shared mutations as a rooted
+path and its heterozygous mutations as a simple path attached to the
+end of the shared one. The number of distinct haplotypes is the
+number of mutation vertices used as endpoints of those paths.
+The resulting capacities and occupancy costs are local to each
+possible parent vertex. Exact search therefore decomposes whenever
+the remaining parent-choice components have disjoint candidate
+target sets. On an independent 45-switch example the solver visits
+135 nodes and returns the exact optimum of 90 haplotypes.
+\end{abstract}
+
+\section{Problem and source representation}
+Vijayasatya and Mukherjee \cite{flex}, Section 7.1, pp.~923--924,
+propose using FlexTree to minimize the number of distinct haplotypes
+among perfect phylogeny solutions. Their lower bound counts the
+ending sites already known to be used in every solution. We convert
+the representation into a constrained parent assignment problem
+that uses this bound and recovers the additional required endpoints.
+
+We take their rooted, complemented, column-ordered and reduced
+matrix $A_c$ as input. The rows use entries $0,1,2$, respectively
+for a shared zero, a shared one, and heterozygosity. Mutation sites
+are numbered $1,\ldots,m$ in the given order. Vertex $0$ is the
+root, corresponding to the dummy column in the original
+construction. Every site $i$ labels one edge whose child is vertex
+$i$. Let $p(i)<i$ be its parent. The haplotype attached to a vertex
+$v$ is the indicator of the labels on the path from $0$ to $v$.
+Distinct vertices give distinct binary strings because every edge
+adds a new mutation. The root may be used as a haplotype.
+
+The original algorithm builds a valid FlexTree and can choose a
+completion in linear time. Its partition table groups moves whose
+orientations must be coupled (Section 3.3, Figure 7 and Table 3).
+As explained in Section 4.7, the deferred alternate parent of one
+site can depend on choices at lower indices. We allow all parents
+that could result from those local rules, and recover the necessary
+correlations from exact genotype constraints.
+
+\section{A local characterization}
+For a row $g$, let $A_g=\{i:g_i=1\}$, $H_g=\{i:g_i=2\}$ and
+$b_g=\max(A_g\cup\{0\})$. View each site also as its incoming
+edge. The following constraints involve only the chosen parents.
+\begin{enumerate}
+ \item For $i\in A_g$, require $p(i)\in A_g\cup\{0\}$.
+ For each $v$ at most one site of $A_g$ may choose $v$ as its parent.
+ \item For $i\in H_g$, require $p(i)\in H_g\cup\{b_g\}$.
+ The number of sites of $H_g$ with parent $v$ is at most
+ $2-\mathbf 1_{v\in H_g}$ for $v\in H_g\cup\{b_g\}$.
+\end{enumerate}
+The second group is empty when $H_g$ is empty.
+
+\begin{theorem}[Row feasibility and endpoints]\label{thm:row}
+A parent tree explains row $g$ if and only if both groups of
+constraints hold. For a homozygous row its haplotype vertex is $b_g$.
+For a heterozygous row the two haplotype vertices are exactly those
+whose degree in its heterozygous subgraph is one.
+\end{theorem}
+\begin{proof}
+If haplotypes at $u,v$ explain the row, the paths from $0$ to
+them share exactly $A_g$. Their symmetric difference is the
+$u$--$v$ path and contains precisely $H_g$. The final common
+vertex is $b_g$ because indices strictly increase on root-to-tip
+paths. Every edge of $H_g$ is descended from $b_g$, its parent is
+either $b_g$ or at the head of another heterozygous edge, and a
+path has degrees at most two.
+
+Conversely, the parent restrictions on $A_g$ connect its edges
+to the root, since a parent chain strictly decreases. Its
+one-child bound makes it a single path ending at $b_g$.
+Similarly, the parent restrictions on $H_g$ connect all its
+edges to $b_g$. The given bounds make the total degree in this
+connected subgraph at most two. It is a tree as a subgraph of a
+tree, hence is a path if nonempty. Its two end paths from the
+root share exactly $A_g$, and differ exactly on $H_g$. When
+$H_g$ is empty both are the vertex $b_g$.
+\end{proof}
+
+The occupied vertex set is the union of the $b_g$ of homozygous
+rows and the degree-one vertices of heterozygous rows. Thus its
+cardinality is the minimum number of distinct haplotypes required
+by this tree. The maximum site of every nonzero row is always
+occupied: if heterozygous, it has no higher heterozygous child;
+if homozygous, it is $b_g$. This recovers the published $h_r^m$
+portion of the bound. Any additional ending sites $k_r^m$ already
+certified by the source algorithm can be treated as mandatory.
+
+\section{Using the two FlexTree tables}
+For each fixed column retain its fixed parent. For a partition
+member or a site with two explicit flex-parent entries, retain
+both candidate parents. In the deferred case of Figure 15,
+the possible pair is $f_0(i)$ and the already calculated
+alternate value $L[f_0(i)]$. Process sites in order, maintaining
+sets for the possible values of $L$. At a fixed site, copy the
+parent's alternate set. With two explicit alternatives, the
+set is that pair. For a member of a partition retain the
+same two endpoints as an outer bound. For a deferred site,
+take the union of $\{f_0(i)\}$ and the preceding site's set.
+These rules give a superset of every feasible final parent for
+each site.
+
+Dropping correlations in this expansion may admit combinations
+that violate the original partition or deferred switches.
+The row constraints from Theorem~\ref{thm:row} address this issue.
+Every solution of the original problem is represented by the
+FlexTree, hence is in the parent-domain product. Conversely,
+any parent assignment in the product that satisfies the row
+constraints is a valid perfect phylogeny for $A_c$. The
+optimization therefore has exactly the desired optimum. A
+user-supplied additional constraint on FlexTree orientations
+would require additional restrictions.
+
+An integer implementation can use one binary $x_{iv}$ for each
+allowed parent, with $\sum_v x_{iv}=1$. Apply the child-capacity
+constraints directly. For each heterozygous row, let
+\[
+ d_{gv}=\mathbf 1_{v\in H_g}+\sum_{i\in H_g}x_{iv}
+ \quad (v\in H_g\cup\{b_g\}).
+\]
+In a feasible solution $d_{gv}\in\{0,1,2\}$.
+Binary variables $e_{gv},t_{gv}$ with $d_{gv}=e_{gv}+2t_{gv}$
+make $e_{gv}$ the degree-one indicator. Impose
+$e_{gv}\le y_v$ and $y_{b_g}=1$ for homozygous rows.
+Minimizing $\sum_v y_v$ returns the exact endpoint objective.
+The same formulation can start with all preceding sites as
+candidate parents if the input has already been ordered and
+no FlexTree export is available.
+
+\section{Independent components and branch bounds}
+After unary filtering and fixed assignments, make a bipartite
+graph between unresolved children and vertices in their
+parent domains. Fixed assignments yield constant contributions
+to the child counts at each parent. Each capacity and the
+endpoint contribution to $y_v$ depend exclusively on
+the choices that can target that particular $v$.
+
+\begin{theorem}[Independent exact optimization]\label{thm:components}
+Distinct components of this bipartite graph can be optimized
+independently. Their minimum occupancy sums, plus the constant
+contribution at vertices absent from the graph, give the exact
+joint optimum. Their chosen parents can be combined directly.
+\end{theorem}
+\begin{proof}
+Each unresolved child belongs to one component and has all
+its possible targets there. Thus every parent capacity and
+vertex-dependent objective term may refer to variables from
+at most one component. The resulting choice sets form a
+Cartesian product and the objectives add. The selected
+parents still precede their children, and Theorem~\ref{thm:row}
+therefore applies to their combination.
+\end{proof}
+
+Within a component, the reference search updates the local
+child counts when it assigns a parent, removes branches with
+an exhausted capacity, and chooses a site with fewest feasible
+options. A vertex counted by the mandatory ending-site bound,
+or an existing degree-one condition that no remaining assignment
+can change, is forced used. This gives a branch lower bound
+counting such vertices once. At a complete assignment it equals
+the exact occupancy in the component. The worst-case number
+of parent assignments explored is bounded by the sum of the
+products of the domain sizes within the components, including
+polynomial work per node. In one connected component this
+bound can still be exponential. Bafna et al. \cite{bafna} proved
+NP-hardness, and van Iersel et al. \cite{vi} proved APX-hardness
+even under sparse heterozygosity and gave polynomial cases.
+The present result is an exact structural solver with a
+different tractable restriction.
+
+\section{Synthetic checks and prior work}
+The reference program agrees with literal rooted phasing,
+including infeasibility, on 650 small synthetic cases. A second
+test compares the restricted-domain optimizer to direct enumeration
+of mutation trees on all 650 inputs. A synthetic partition case
+uses the two groups and parent endpoints of Table 3 and verifies
+that genotype constraints restore their opposite orientations.
+A separate input checks deferred alternate propagation.
+
+A family with 45 independent switches uses groups each with
+two heterozygous sites below a distinct shared ancestor.
+Each group also has a homozygous row requiring the first of its
+two sites as an occupied endpoint. Attaching the two sites as
+siblings uses two haplotypes per group, while making them a
+chain uses three. Thus the optimum is 90, found by 135 visits
+irrespective of the $2^{45}$ complete assignments. The example
+illustrates the decomposition. Practical performance on historical
+OPPH output and broader data remains to be measured.
+
+The OPPH construction \cite{flex} and the independent linear-time
+feasibility algorithm of Ding et al.~\cite{ding} decide feasibility
+and obtain a perfect phylogeny. The catalogue's approximation in
+PR 451 \cite{approx} gives a cardinality bound via reduced column
+counts; related PR 1297 \cite{sparsity} gives a sparse phasing algorithm
+with a different parameter. Here compatibility at the original
+parent-choice stage is retained and the endpoint set is optimized
+exactly. The Lean draft covers the row characterization, capacity
+encoding, projection to domains and additive decomposition.
+
+\begin{thebibliography}{9}
+\bibitem{flex} R. Vijayasatya and A. Mukherjee. An optimal algorithm
+for perfect phylogeny haplotyping. \emph{Journal of Computational
+Biology} 13 (2006), 897--928.
+\href{https://doi.org/10.1089/cmb.2006.13.897}{DOI}.
+\bibitem{bafna} V. Bafna, D. Gusfield, S. Hannenhalli and S. Yooseph.
+A note on efficient computation of haplotypes via perfect phylogeny.
+\emph{Journal of Computational Biology} 11 (2004), 858--866.
+\href{https://pubmed.ncbi.nlm.nih.gov/15700406/}{Primary abstract}.
+\bibitem{vi} L. van Iersel, J. Keijsper, S. Kelk and L. Stougie.
+Shorelines of islands of tractability: algorithms for parsimony and
+minimum perfect phylogeny haplotyping problems. \emph{IEEE/ACM TCBB}
+5 (2008), 301--312.
+\href{https://doi.org/10.1109/TCBB.2007.70232}{DOI}.
+\bibitem{ding} Z. Ding, V. Filkov and D. Gusfield. A linear-time
+algorithm for the perfect phylogeny haplotyping problem.
+\emph{Journal of Computational Biology} 13 (2006), 522--553.
+\href{https://doi.org/10.1089/cmb.2006.13.522}{DOI}.
+\bibitem{approx} Catalogue draft, universal MPPH approximation and
+kernel (2026). \href{https://github.com/vltanh/phylogenetics-open-questions/pull/451}{PR 451}.
+\bibitem{sparsity} Catalogue draft, sparse exact MPPH phasing (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1297}{PR 1297}.
+\end{thebibliography}
+\end{document}
