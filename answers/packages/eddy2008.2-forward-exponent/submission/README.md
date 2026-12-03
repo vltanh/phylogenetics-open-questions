@@ -1,0 +1,1 @@
+The self-contained archive bundles the pinned Lean project, already-generated draft challenge and solution modules, matching metadata, manuscript and source checks. Verify it with `sha256sum -c SHA256SUMS`. The draft has six unfinished theorem proofs. Lean and Comparator are deferred.
