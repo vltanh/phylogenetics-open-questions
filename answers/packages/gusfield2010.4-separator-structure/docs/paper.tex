@@ -1,0 +1,408 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\MS}{\mathcal{S}}
+\title{When partition-intersection graphs have few minimal separators}
+\author{OpenAI Codex \\ Formal Phylogenetics research project}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A supplied chordal completion bounds the number of minimal separators
+of the original graph in terms of the endpoints of its fill edges.
+For a legal completion this also bounds the number of illegal separators
+without a factor for the graph size. For Gusfield's grouped binary
+perfect-phylogeny construction, each fill edge touches
+a nonroot state whose support is not a clade. Nested mutations within a character
+block create those states, and co-observation counts control additional
+fill under independent masking. A binary partial-data family shows that
+exponential dependence on fill size is necessary even for compatible
+instances.
+\end{abstract}
+
+\section{The question and graph formulation}
+
+In Gusfield's missing-data problem (MD), a vertex of the
+partition-intersection graph (PI graph) is an observed
+character-state pair, colored by the character. Two vertices
+are adjacent if their states occur together in a row.
+A legal set contains at most one vertex of each color.
+A proper chordal completion adds edges only across colors.
+Theorem MSP characterizes MD feasibility by a pairwise parallel
+set of legal minimal separators crossing every illegal minimal
+separator~\cite[Theorem 2]{gusfield}. Section 4.2 uses an ILP with
+one variable per legal minimal separator crossing some illegal
+one, one constraint per illegal separator, and conflict
+constraints for crossing candidate separators.
+Section 5.2 reports few separators, few variables and frequent
+use of the corollaries MSP1--MSP3 on the simulated inputs.
+
+A minimal separator is inclusion-minimal for separating some
+pair of vertices. Equivalently, it has at least two full
+components in its complement, meaning components with
+neighborhood equal to the separator~\cite{parra}.
+For minimal separators the crossing relation is symmetric.
+Clique minimal separators cannot be crossed since their
+vertices remain mutually adjacent whenever they survive.
+They therefore cross no minimal separator.
+
+\section{A bound from a supplied completion}
+
+Let \(H\) be a chordal completion of \(G\), let \(F\) be its
+set of fill edges, let \(f=|F|\), and let \(X\) be the set of
+vertices incident to \(F\), with \(x=|X|\). Use a subtree
+model \((T_v:v\in V(G))\) of \(H\) on a host tree \(T\).
+A chordal graph admits such a representation~\cite{gavril};
+a clique tree uses at most \(|V(G)|\) nodes. For disconnected
+\(H\), clique trees can be joined using edges with empty bag
+intersection. For a host edge \(e\), let \(B_e\) consist of
+the vertices whose subtrees contain both endpoints of \(e\).
+Let \(b\) be the number of host edges for which \(B_e\) is
+not a clique in \(G\). Put
+\[
+  \rho=\min\{4^x,\;2^x(2^f-1)\}.
+\]
+
+\begin{theorem}\label{bound}
+The total number of minimal separators is at most
+\(2^x|E(T)|+\rho\). The number of nonclique minimal separators
+in \(G\) is at most \(2^xb+\rho\). If \(H\) is a proper
+completion, then there are at most \(\rho\) illegal minimal
+separators. Given the completion and its subtree model, these
+bounds also bound the candidate sets tested by the corresponding
+enumeration, up to polynomial work per test.
+\end{theorem}
+
+\begin{proof}
+For a minimal separator \(S\), choose two full components
+\(A,B\) of \(G-S\). The unions
+\(U_A=\bigcup_{v\in A}T_v\) and \(U_B=\bigcup_{v\in B}T_v\)
+are connected subtrees because edges of \(G\) are edges of \(H\).
+Every \(T_s\) for \(s\in S\) meets both unions by fullness.
+
+If the unions are disjoint, use the first edge \(e\) of the
+joining path leaving \(U_A\) toward \(U_B\). Every \(T_s\)
+contains \(e\), so \(S\subseteq B_e\).
+A vertex in \(B_e\setminus X\) meets the subtree of some
+vertex of \(A\) at the first endpoint of \(e\). It cannot be
+in \(A\), since otherwise its subtree would not leave
+\(U_A\), and its edge to \(A\) survives in \(G\).
+Thus \(S\setminus X=B_e\setminus X\).
+The host edge and \(S\cap X\) specify at most
+\(|E(T)|2^x\) candidates. If \(S\) is nonclique in \(G\),
+the candidate edge belongs to the \(b\) counted edges.
+In a proper \(H\), every \(B_e\) is a legal clique, so
+this disjoint case contributes no illegal separators.
+
+Otherwise let \(I=U_A\cap U_B\). Three pairwise-intersecting
+subtrees of a tree have a common node, so \(T_s\) meets \(I\)
+for every \(s\in S\). If \(v\notin X\) and \(T_v\) meets \(I\),
+both of its edges to \(A,B\) survive, except that if it is
+itself in one component, its edge to the other already gives
+a contradiction. Therefore
+\[
+  S\setminus X=\{v\notin X:T_v\cap I\ne\varnothing\}.
+\]
+The region \(I\) is the union of \(T_u\cap T_v\) over precisely
+the fill edges with one endpoint in \(A\) and one in \(B\):
+a common point in the two unions must be witnessed by
+an edge of \(H\) across the components, and no such edge
+is in \(G\). Enumerate nonempty subsets of fill edges to
+specify the union, and independently specify \(S\cap X\).
+Alternatively assign each vertex of \(X\) one of four labels
+\(A,B,S,\text{other}\) to specify both quantities.
+Take the smaller enumeration. In either case, test the
+candidate by counting its full components in \(G-S\).
+\end{proof}
+
+\begin{corollary}\label{ilp}
+For a properly completable PI graph the raw MSP ILP has
+at most \(L=2^xb+\rho\) variables and at most
+\(\binom{L}{2}+\rho\) inequalities. In particular, when
+\(f=0\), MSP2 applies and there is no ILP.
+\end{corollary}
+
+\begin{proof}
+A variable separator crosses another separator and hence is
+nonclique. Each illegal separator supplies at most one
+coverage inequality, and each pair of distinct variables
+supplies at most one conflict inequality.
+\end{proof}
+
+Prior graph bounds use other input parameters or other output
+families. Heggernes et al.~\cite[Lemma 5]{heggernes} bound separators
+whose restriction away from a vertex cover of admissible fill edges
+is a clique. Their admissible graph need not be chordal. Theorem~\ref{bound}
+uses a supplied actual completion and counts all minimal separators,
+including illegal ones. Korhonen~\cite[Section 3]{korhonen}
+bounds their number by the exponential of the edge-clique-cover size.
+For PI graphs that cover can consist of the rows.
+Gysel and Gusfield~\cite{gysel} give earlier preprocessing
+for separator enumeration, and Gysel et al.~\cite{three}
+list the legal separators of three-state data without resorting to
+general enumeration. These results complement the proposed bound.
+
+\section{Grouped sites and independently missing cells}
+
+In the no-recombination experiments, Gusfield groups consecutive
+compatible binary sites into disjoint blocks and encodes the bit
+patterns within a block as character states~\cite[Theorem 8]{gusfield}.
+Root a realizing tree at a designated outgroup leaf. Orient each
+binary column so that its derived leaf set is a clade excluding
+that outgroup. Complementing a bit only relabels the block states.
+The rooted clades are laminar, meaning that two are disjoint
+or one contains the other, and repeats are allowed.
+
+For each observed complete state use the minimal subtree spanning
+its taxa. These hulls of distinct states from one block are disjoint:
+state regions are the components cut off by the block's binary
+splits, since bit-pattern equality is exactly the condition that
+the path between two taxa crosses none of the block cuts.
+Taking the intersection graph of these hulls gives a proper
+chordal completion \(H\) of the complete PI graph \(G_0\).
+
+\begin{proposition}\label{group}
+Let \(t\) count the complete states that exclude the outgroup and
+whose taxon set is not a full rooted clade. Every fill edge of
+the hull completion touches one of these \(t\) states. All other
+fill endpoints are outgroup states. If \(\beta\) is the number of
+fill edges joining an outgroup state and a nonclade nonroot state,
+then \(x\leq t+\beta\) and \(f\leq\binom t2+\beta\). Moreover, \(t\) is at most the total number of strictly nested
+pairs of derived clades whose columns occur in the same block.
+In particular, with no such pair the complete PI graph is
+chordal.
+\end{proposition}
+
+\begin{proof}
+The state containing the outgroup in each block has a
+common witness with every other outgroup state.
+If a state support is the full leaf set of a clade,
+its hull lies on the clade side of the stem edge
+(or the state contains all taxa). The hull of any disjoint
+support lies entirely on the other side. This state therefore
+cannot be incident to an unwitnessed hull intersection.
+The only remaining possibilities are two nonclade nonroot states
+or one such state and one outgroup state. For a block, distinct derived clades form an inclusion forest.
+Each state excluding the outgroup consists of a cut clade
+minus the cut clades strictly below it. Empty states are
+discarded. A resulting nonclade state can arise only from a
+clade that has a strict descendant in its block. A chosen strict
+nested pair for one such clade cannot also be chosen by a
+different outer clade. Duplicate columns cause no extra state.
+\end{proof}
+
+Now mask cells of the complete matrix independently with
+probability \(p\). Let \(\ell\) count lost co-occurrence
+edges relative to \(G_0\), including edges incident to a
+state that disappears. For an edge \(e\in E(G_0)\), let
+\(w_e\) be its complete row count. Put \(q=1-(1-p)^2\).
+If some state disappears restrict the fixed chordal completion
+to the observed vertices.
+
+\begin{theorem}\label{mask}
+Condition on the complete grouped matrix and a realizing split tree.
+For every \(u\geq0\),
+\[
+ \mathbb{E}\ell=\sum_{e\in E(G_0)} q^{w_e},\qquad
+ \Pr(\ell>u)\leq\frac{\sum_{e\in E(G_0)}q^{w_e}}{u+1}
+ \quad (u\text{ integral}).
+\]
+After masking, the completion on the observed state vertices
+has \(x\leq t+\beta+2\ell\) and \(f\leq\binom t2+\beta+\ell\).
+Consequently Theorem~\ref{bound} and
+Corollary~\ref{ilp} apply with these two upper bounds.
+If \(t=0\), with probability at least
+\(1-\sum_{e\in E(G_0)}q^{w_e}\), MSP2 applies.
+\end{theorem}
+
+\begin{proof}
+The colors of the two endpoints of any edge are different.
+A supporting row retains both cells with probability \((1-p)^2\)
+and these tests are independent across its supporting rows.
+Thus edge loss has the stated probability, even though losses
+of different edges need not be independent. Linearity and
+Markov's inequality give the two claims. Each lost edge adds
+at most two incident vertices to the old fill-endpoint set,
+and deleting absent states can only reduce that set.
+If \(t=0\) and \(\ell=0\) the observed graph equals
+the complete graph restricted to observed vertices, which is
+chordal by Proposition~\ref{group}. Every minimal separator
+is legal in that graph.
+\end{proof}
+
+There is a separate estimate for nesting within blocks. Given
+\(M>1\) binary columns, suppose the order is uniform
+conditional on their splits and the block size is \(a\mid M\).
+For \(P\) strictly nested unordered column pairs, their expected
+within-block count is
+\[
+   P\frac{a-1}{M-1}.
+\]
+For each fixed pair, after locating one column, exactly \(a-1\)
+of the \(M-1\) remaining slots are in its block. This estimate
+requires exchangeability of order, as in homogeneous placement
+of mutation positions conditional on the branch labels. It is
+separate from the independent-mask assumption. Since the count
+bounds \(t\), Markov's inequality controls the chance that
+the parameter for the completed matrix is large. In particular
+when nesting is sparse and the witness counts are high, the
+bounds predict few separators. Hudson~\cite{hudson} describes the
+underlying infinitely-many-sites simulation.
+
+To bound the outgroup-state contribution, condition on the
+contents of a block producing a nonclade nonroot state \(U\).
+Choose two leaves \(s,t\in U\) whose lowest common ancestor
+is that of \(U\). An outgroup state of another block that
+gives a fill edge to \(U\) has support disjoint from \(U\).
+It excludes all leaves of \(U\) by its maximal derived clades.
+If a single such clade contained both \(s,t\), it would contain
+all of \(U\), preventing the unwitnessed intersection by the
+stem-edge argument. Hence those leaves must lie in distinct
+maximal derived clades of that other block. Among the binary
+columns left after fixing the first block, let \(L_{s,t}\) be
+the count of derived clades containing \(s\) and excluding
+\(t\), and \(L_{t,s}\) count the reverse. The expected number
+of outgroup-state fill edges incident to \(U\), conditional on
+its block, is then at most
+\[
+ L_{s,t}L_{t,s}\frac{a-1}{M-a-1}
+\]
+when there are at least two remaining columns. This counts
+pairs placed together in any of the remaining blocks, each
+possible outgroup-state fill edge requiring at least one
+such pair. With no other block the contribution is zero.
+Taking expectations and summing these bounds over blocks
+and their nonclade states bounds \(\mathbb{E}\beta\).
+These conditional estimates leave the quantitative frequencies
+for the full recombination and recoding protocol in Table 2 open.
+
+\begin{proposition}\label{no}
+If two characters retain all four combinations on two specified
+states of each, MSP1 rejects. If the four combinations had
+complete row counts \(w_1,\ldots,w_4\), the probability of
+preserving that certificate under independent masking is at
+least \(1-\sum_{j=1}^4 q^{w_j}\).
+\end{proposition}
+
+\begin{proof}
+The two states of one color are connected by two length-two
+paths through the two states of the other color. Every
+separator of that monochromatic pair must contain both
+intermediate vertices, so no legal separator works. This is
+MSP1 in Gusfield's terminology. Apply the four edge-loss
+probabilities and a union bound.
+\end{proof}
+
+\section{Exponential dependence is necessary on compatible data}
+
+\begin{theorem}\label{theta}
+For every \(r\geq2\) there is a connected PI graph of a binary
+partial matrix with a proper completion of minimum fill size
+\(r+1\). It has \(2^r-2\) illegal minimal separators and
+\(2r+1\) legal separators crossing an illegal one. The
+raw MSP inequalities for the illegal separators are distinct,
+but a single legal separator crosses all of them.
+\end{theorem}
+
+\begin{proof}
+Take \(r\) internally disjoint paths \(u-a_i-b_i-v\)
+of length three. Color \(a_i\) and \(b_{i+1}\) alike
+(indices cyclic), with separate colors for \(u,v\).
+To realize this graph as a partial binary PI graph use one
+column per color and one row per edge, specifying only the
+values of its endpoints. No edge has endpoints of the
+same color. Adding \(uv\) and all \(u b_i\) leaves
+a universal \(u\) and, upon deleting \(u\), a tree.
+This is a proper chordal completion.
+
+A minimal separator containing neither terminal must separate
+them: otherwise every surviving branch vertex is attached
+to their common component. Such a separator chooses one
+of \(a_i,b_i\) per branch. All these transversals have two
+full components. Exactly the all-\(a\) and all-\(b\) choices
+are legal since any mixed cyclic word has an \(a_i\) choice
+followed by a \(b_{i+1}\) choice. A separator containing both
+terminals is exactly \(\{u,v\}\): this set leaves \(r\) full
+components, and removing any extra branch vertex makes at
+most one component adjacent to that removed vertex.
+If only \(u\) is in the separator, an \(a_i\) cannot be
+included because after removing \(u\) it is a leaf.
+The remaining separator vertices must be a single \(b_i\):
+with more than one, no isolated \(a_i\) is full and there is
+only one component containing \(v\).
+Thus the other separators are \(\{u,b_i\}\) and symmetrically
+\(\{v,a_i\}\). They are all legal.
+
+Every illegal transversal is crossed by \(\{u,v\}\).
+It is crossed by \(\{u,b_i\}\) exactly when its choice is
+\(a_i\), and by \(\{v,a_i\}\) exactly when its choice is
+\(b_i\). To check these claims, delete the transversal
+and compare the two surviving terminal components, using
+symmetry of crossing. The all-\(a\) and all-\(b\) separators
+are never crossed by a mixed transversal, as all their
+surviving vertices belong to one terminal component.
+This proves both the variable count and the distinctness
+of the indicated coverage constraints.
+
+Finally, every pair of branches induces a six-cycle, and a
+chordal graph on the cycle vertices needs at least three chords.
+The general cycle bound of length minus three follows by induction:
+a chord splits a cycle into two smaller cycles, whose internal
+chords are disjoint. A fill edge other than \(uv\) can occur in
+at most \(r-1\) of the branch-pair cycles. If \(uv\) is used,
+the remaining two required chords per cycle force at least
+\(r\) additional fill edges. If \(uv\) is absent, the count
+forces at least \(3r/2\geq r+1\) edges. The displayed
+completion attains the lower bound.
+\end{proof}
+
+An earlier repository draft on \texttt{gusfield2010.2} uses
+the same underlying path construction to make exponentially
+many \emph{legal} separators~\cite{pr29,pr37}.
+The cyclic coloring above instead distinguishes the ILP's
+illegal coverage constraints from its legal variables.
+
+\begin{thebibliography}{9}
+\bibitem{gusfield}
+D. Gusfield. The multi-state perfect phylogeny problem with missing and
+removable data. \emph{J. Comput. Biol.}, 17(3):383--399, 2010.
+\href{https://doi.org/10.1089/cmb.2009.0200}{DOI 10.1089/cmb.2009.0200}.
+\bibitem{parra}
+A. Parra and P. Scheffler. Characterizations and algorithmic applications
+of chordal graph embeddings. \emph{Discrete Appl. Math.}, 79:171--188, 1997.
+\bibitem{gavril}
+F. Gavril. The intersection graphs of subtrees in trees are exactly
+the chordal graphs. \emph{J. Combin. Theory B}, 16:47--56, 1974.
+\bibitem{heggernes}
+P. Heggernes, F. Mancini, J. Nederlof, and Y. Villanger.
+A parameterized algorithm for chordal sandwich. \emph{CIAC}, 120--130, 2010.
+\href{https://doi.org/10.1007/978-3-642-13073-1_12}{DOI 10.1007/978-3-642-13073-1\_12}.
+\bibitem{korhonen}
+T. Korhonen. Finding optimal triangulations parameterized by edge clique
+cover. \emph{Algorithmica}, 2022.
+\href{https://doi.org/10.1007/s00453-022-00932-0}{DOI 10.1007/s00453-022-00932-0}.
+\bibitem{gysel}
+R. Gysel and D. Gusfield. Extensions and improvements to the chordal graph
+approach to the multistate perfect phylogeny problem. \emph{IEEE/ACM TCBB},
+2011. \href{https://doi.org/10.1109/TCBB.2011.27}{DOI 10.1109/TCBB.2011.27}.
+\bibitem{three}
+R. Gysel, F. Lam, and D. Gusfield. Constructing perfect phylogenies
+and proper triangulations for three-state characters.
+\emph{Algorithms Mol. Biol.}, 7:26, 2012.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3558378/}{Publisher text}.
+\bibitem{hudson}
+R. R. Hudson. Generating samples under a Wright--Fisher neutral model
+of genetic variation. \emph{Bioinformatics}, 18(2):337--338, 2002.
+\href{https://doi.org/10.1093/bioinformatics/18.2.337}{DOI 10.1093/bioinformatics/18.2.337}.
+\bibitem{pr29}
+Formal Phylogenetics project.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/29}{PR 29}, draft.
+\bibitem{pr37}
+Formal Phylogenetics project.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/37}{PR 37}, draft.
+\end{thebibliography}
+\end{document}
