@@ -1,0 +1,253 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Local likelihood refinement of distance-matrix genotypes}
+\author{The-Anh Vu-Le\\Research direction and catalogue curation\\
+\small OpenAI Codex assisted with the mathematical draft and implementation}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Poladian's genetic search stores a dissimilarity matrix, decodes it by
+neighbor joining and scores the decoded tree under Jukes--Cantor.
+We give a local branch optimizer that changes the genotype itself while
+preserving its full join history and its residual from the decoded tree metric.
+Each edge induces an exact interval of permitted changes, including
+deterministic endpoint ties, with a likelihood supremum found by a scalar
+concave search. Additive re-encoding supports fitting the same unrooted
+topology beyond an individual join history. On a synthetic quartet example,
+local fitting reverses a misleading fitness ordering between candidate
+topologies, without modifying either topology.
+\end{abstract}
+
+\section{Source and prior algorithms}
+
+Poladian~\cite{poladian}, \S3.1--3.3, assigns each individual a
+symmetric matrix of strictly positive off-diagonal entries and a binary
+unrooted tree obtained by neighbor joining (NJ). Rare negative lengths
+are replaced by their absolute values and the distance matrix is then
+recomputed. Fitness uses Jukes--Cantor. Section~5.2 on p.~419 reports
+finding the generating topology in every tested run, with variation in
+the returned lengths. Section~6 on p.~421 singles out persistent
+alternate topologies with competing scores while lengths are
+underfit. It proposes specialized local optimization once or while the
+topology is being discovered (\texttt{poladian2005.2}). We fit each
+decoded candidate before scoring it for selection.
+
+Branch optimization inside a phylogenetic search is established.
+Brauer et al.~\cite{gaml}, pp.~1722--1723 and Table~1, document a
+topology ranking problem caused by GAML's inherited lengths.
+Zwickl~\cite{garli}, Ch.~2, \S2.5 and Fig.~2-5, implements a
+deterministic local fitter after topology edits in GARLI, visiting
+branches around the edited subtree, propagating outward, then revisiting
+the edited lengths. That work evolved tree individuals directly.
+Poladian and Jermiin~\cite{poladianjermiin}, \S6, used explicit
+topology and branch genes in a separate multiobjective example.
+The catalogue's PR~1072 records the GAML to GARLI connection and the
+adjacent PR~1376 analyzes Poladian's matrix crossover. Eickmeyer et
+al.~\cite{cones}, \S Results, show that NJ decision histories define
+polyhedral cones. We use those inequalities to retain both the source's
+matrix representation and the whole chosen history during refinement.
+
+\section{Fitting inside a fixed history}
+
+Write \(H\) for a deterministic NJ agglomeration schedule, using a
+fixed order of active pair identifiers for ties. For dissimilarities on
+the active roots, write
+\(R_i=\sum_j D_{ij}\) and
+\(Q_{ij}=(m-2)D_{ij}-R_i-R_j\).
+A chosen pair \(i,j\) gives limb lengths
+\[
+  \ell_i=\tfrac12(D_{ij}+(R_i-R_j)/(m-2)),\qquad \ell_j=D_{ij}-\ell_i,
+\]
+followed by reduced distances
+\(D_{(ij),k}=(D_{ik}+D_{jk}-D_{ij})/2\).
+Three final active roots are joined to a star using the ordinary
+three-point formulas. During a forced replay of \(H\), every operation
+on distances and every fitted limb is linear in the initial matrix.
+It defines a linear map \(L_H\) from the initial matrix to a vector
+indexed by the edges of the unrooted topology \(T\) of \(H\).
+
+For an edge \(e\) of \(T\), let \(C_e\) have entry one when the
+two taxa are on opposite sides of that edge and zero otherwise. The
+patristic encoding of any vector \(w\) is
+\(B_T(w)=\sum_{e\in E(T)}w_e C_e\). Positive edge lengths give a
+strictly positive genotype. Write \(D\) for the initial genotype,
+\(w=L_H(D)\), and fix strictly positive length bounds
+\(a<b\). We assume \(w\in[a,b]^{E(T)}\). This holds after using
+a positive floor when necessary.
+
+\begin{lemma}[A linear section]
+For any real edge vector \(v\), forced replay satisfies
+\(L_H(B_T(v))=v\).
+\end{lemma}
+\begin{proof}
+With positive edge lengths, each prescribed pair is a cherry of the
+corresponding additive reduced tree because \(H\) constructs \(T\).
+The limb formulas give its two exact lengths: all other leaves
+contribute identical distances from their common parent, so the row-sum
+difference is \((m-2)(\ell_i-\ell_j)\). The NJ update removes those
+two pendant lengths exactly. The final three-point formula is exact as
+well. The linear equality on the positive orthant extends to the
+difference of two positive edge vectors, hence to all vectors.
+\end{proof}
+
+\begin{theorem}[Exact allowed length changes]
+To replace \(w\) by \(v\), set
+\[
+ D_v=D+B_T(v-w).
+\]
+Among genotypes with the same NJ history, desired edge lengths and the
+same residual \(D-B_T(w)\), the only possible genotype is \(D_v\).
+It has those properties exactly when it has positive off-diagonal
+entries and satisfies all the replayed score comparisons for \(H\).
+For a single changed edge \(e\), these conditions and the length box
+give an interval of permitted offsets. If the winner precedes a
+competitor in tie order the score constraint is weak. If the competitor
+precedes the winner the comparison is strict.
+\end{theorem}
+\begin{proof}
+The residual identity forces \(D_v\), and the linear section gives
+\(L_H(D_v)=v\). The inequalities are necessary and sufficient for
+deterministically reproducing each pair selection by induction over the
+history. Each score comparison is linear in \(D_v\). In a one-edge
+move the positive-entry and length-box constraints are also linear
+in the offset. Their intersection is an interval, with a boundary point
+excluded whenever a strict inequality is tight there.
+\end{proof}
+
+\begin{lemma}[Fast cut responses]
+While both sides of the fitted split contain at least two active
+clusters, the cut matrix under forced replay is the cut of the active
+clusters. With \(r\) clusters on the first side and \(s\) on the
+second, the \(Q\)-slopes in the one-edge offset are \(-2s\),
+\(-2r\) and \(-2\) for pairs on the first side, on the second side
+and across the split, respectively. Once a side has a single active
+cluster, the perturbation shifts all \(Q\) scores by the same amount
+at every remaining step.
+\end{lemma}
+\begin{proof}
+The current partial topology is compatible with the final split. Thus
+before the split becomes pendant no join in \(H\) crosses it. Reducing a
+same-side pair leaves the cut matrix intact because its internal entry
+is zero and its two entries to a third cluster agree. The active cut
+has within-side entries zero and across-side entries one. Its rows
+sum to \(s\) and \(r\) respectively, giving the three slopes.
+With a singleton side the perturbation is a pendant shift, a matrix
+with entries \(c_i+c_j\) off the diagonal. Substituting in \(Q\)
+shows that the score shift is \(-2\sum_i c_i\) for every pair.
+The reduction retains the shifts for surviving clusters and sets the
+shift of the newly joined cluster to zero, so all later comparisons
+are unchanged.
+\end{proof}
+
+This avoids replaying a new matrix to find an interval. One scan of
+stored competitors and the update of the active sides suffice. Initial NJ
+uses \(O(n^3)\) arithmetic operations and the stored history uses
+\(O(n^3)\) score entries. A single edge update is \(O(n^3)\) geometric
+work with these straightforward dense scans, in addition to likelihood
+evaluation. The reference code decodes the accepted new matrix again.
+It also includes the simpler encoding \(B_T(v)\) for positive lengths.
+On additive input NJ recovers the leaf-labelled unrooted tree and the
+given lengths, possibly using a different valid history and therefore
+different internal identifiers.
+
+\section{Likelihood on the interval}
+
+Let \(u=\exp(-4\ell_e/3)\). For one alignment pattern, use pruning on
+the two sides of \(e\) and write \(A_i,B_i\) for the likelihood
+vectors at its endpoints conditional on state \(i\)~\cite{felsenstein}.
+JC69's branch matrix has entries
+\(P_{ij}=(1-u)/4+u\mathbf1_{i=j}\), so after the stationary root
+average the site likelihood is
+\[
+ p(u)=a+bu,\qquad
+ a=\frac{(\sum_i A_i)(\sum_i B_i)}{16},\qquad
+ b=\frac{\sum_i A_i B_i}{4}-a.
+\]
+Thus the edge objective \(f(u)=\sum_h c_h\log(a_h+b_h u)\)
+for multiplicities \(c_h>0\) is concave on the permitted interval.
+Indeed,
+\(
+ f''(u)=-\sum_h c_h b_h^2/(a_h+b_hu)^2\le0
+\).
+The derivative identifies an endpoint optimum or can be bisected
+for an interior optimum. If an endpoint is excluded, one can use
+points inside the interval converging to the supremum. On a closed
+positive-length box with valid observations the site probabilities
+remain positive. Writing \(m_h\) for the smaller of the two endpoint
+probabilities gives the Lipschitz bound
+\(\sum_h c_h|b_h|/m_h\) in fidelity \(u\) and hence a deterministic
+bisection or endpoint-approximation error bound.
+This is a global optimization along the selected coordinate.
+Several coupled branch lengths can still have multiple likelihood
+maxima~\cite{chor}.
+
+The reference implementation runs finite coordinate sweeps, accepting
+observed likelihood increases. The genotype comparisons and accepted
+branch lengths are rational. Likelihood is evaluated in floating point,
+with scaled pruning vectors and a positive acceptance tolerance.
+The source's absolute-value repair is combined with a positive floor
+and a finite upper length cap before fitting when necessary.
+In a population algorithm one can use the updated genotype after a
+tournament or score each offspring with the refined fitness immediately.
+
+\section{Checks and remaining scope}
+
+The supplied finite checks compare 6,309 proposed genotype offsets
+against complete deterministic NJ decodes. Of these, 4,167 offsets
+satisfy the interval and give the prescribed edge change and the same
+residual. The test includes 970 changes of join history and 161
+strict endpoints. A separate exhaustive summation over internal label
+assignments checks both versions of the fitter on small trees.
+
+\begin{center}
+\begin{tabular}{lrr}
+Quartet candidate & Initial log likelihood & After eight sweeps \\ \hline
+\(01\mid23\) & \(-1241.179\) & \(-508.541\) \\
+\(02\mid13\) & \(-664.411\) & \(-633.131\)
+\end{tabular}
+\end{center}
+
+The example uses 45 copies of each constant pattern, 20 copies
+each of two patterns supporting \(01\mid23\), and two each of two
+patterns supporting \(02\mid13\). Initially the first candidate has
+all pendant lengths 3 and internal length \(1/4\). The second has
+pendants \(1/10\) and internal length \(1/30\). The initial fitness
+would select the second candidate. A direct genotype refinement
+reverses the ranking and leaves both topologies unchanged.
+Population-level timing, recurrence of competitors in the original
+7-, 10- and 20-taxon settings, and global optimization of all edge
+lengths jointly remain open.
+
+\begin{thebibliography}{9}
+\bibitem{poladian} L. Poladian. A GA for maximum likelihood phylogenetic
+inference using neighbour-joining as a genotype to phenotype mapping.
+\emph{GECCO}, 415--422 (2005).
+\href{https://doi.org/10.1145/1068009.1068076}{DOI}.
+\bibitem{gaml} M. J. Brauer et al. Genetic algorithms and parallel processing in
+maximum-likelihood phylogeny inference. \emph{Mol. Biol. Evol.} 19, 1717--1726
+(2002). \href{https://doi.org/10.1093/oxfordjournals.molbev.a003994}{DOI}.
+\bibitem{garli} D. J. Zwickl. Genetic algorithm approaches for the phylogenetic
+analysis of large biological sequence datasets under the maximum likelihood
+criterion. Ph.D. dissertation, University of Texas at Austin (2006).
+\href{https://www.phylo.org/tools/zwicklDissertation.pdf}{Dissertation}.
+\bibitem{poladianjermiin} L. Poladian and L. S. Jermiin. Phylogenetic inference
+using evolutionary multi-objective optimisation. GECCO workshop (2004).
+\href{https://gpbib.cs.ucl.ac.uk/gecco2004/LBP017.pdf}{Proceedings PDF}.
+\bibitem{cones} K. Eickmeyer, P. Huggins, L. Pachter and R. Yoshida.
+On the optimality of the neighbor-joining algorithm.
+\emph{Algorithms Mol. Biol.} 3, 5 (2008).
+\href{https://doi.org/10.1186/1748-7188-3-5}{DOI}.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA sequences.
+\emph{J. Mol. Evol.} 17, 368--376 (1981).
+\href{https://doi.org/10.1007/BF01734359}{DOI}.
+\bibitem{chor} B. Chor, M. D. Hendy, B. R. Holland and D. Penny.
+Multiple maxima of likelihood in phylogenetic trees: An analytic approach.
+\emph{Mol. Biol. Evol.} 17, 1529--1541 (2000).
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026252}{DOI}.
+\end{thebibliography}
+\end{document}
