@@ -1,7 +1,7 @@
 # Paper-to-source coverage
 
 Every numbered manuscript result has concrete source-level counterparts.
-All 33 original targets compile and pass both kernels. The 22 explicit definitions and three `CladeTree` projections are fixed copied definitions, not definition holes; literal synchronization and recursive dependency comparison check them. The structure declaration is copied literally and checked by the source audit. Names below are in namespace `SparseClades`;
+Lean, NanoDa and verified Con-Ron accepted all 33 original targets. The 22 explicit definitions and three `CladeTree` projections are fixed copied definitions, not definition holes; literal synchronization and recursive dependency comparison check them. The structure declaration is copied literally. Names below are in namespace `SparseClades`;
 the independent exported copies use namespace `SparseCladesChallenge`.
 Challenge and Solution both import only Mathlib. The Solution contains the
 complete canonical proof bodies with their local declarations; the source audit
@@ -40,5 +40,3 @@ checks this literal replay after removing imports and renaming the namespace.
 6. The resource theorem counts bucket-coordinate additions. The Python
    implementation, arbitrary-precision rational arithmetic, dictionary costs,
    and bitset runtime are not execution-time/refinement theorems in Lean.
-
-All 33 original targets now compile and pass NanoDa and Lean. The enforcing whole-library audit checks 208 declarations with standard axioms only. Only deliberate Challenge placeholders remain; concrete biological interpretation boundaries above still apply.
