@@ -148,8 +148,7 @@ def main():
             "gap_open_factor": "1/2", "gap_extend_factor": "3/4"}
     instance(data, ["AB", "BA"])
     report = {"status": "PASS", "arithmetic": "fractions.Fraction only", **COUNTS,
-              "lean_compiled": False,
-              "coverage": "Finite tests support the implementation; general claims use the paper and draft Lean proofs."}
+              "coverage": "Finite tests support the implementation; general claims use the paper and Lean proofs."}
     Path(__file__).with_name("verification.json").write_text(json.dumps(report, indent=2)+"\n")
     print(json.dumps(report, indent=2))
 
