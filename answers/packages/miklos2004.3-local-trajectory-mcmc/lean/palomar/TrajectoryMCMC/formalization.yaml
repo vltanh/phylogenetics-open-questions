@@ -1,0 +1,74 @@
+version: v0.4
+project:
+  name: Local MCMC for multiple alignment under the long-indel model
+  description: Endpoint bridge proposals and exact local posterior updates on a fixed tree.
+  authors: ["Formal Phylogenetics"]
+  license: Apache-2.0
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "stat.CO"]
+  msc2020: ["92D20", "60J22"]
+sources:
+  - title: Local MCMC for multiple alignment under the long-indel model
+    authors: ["Formal Phylogenetics"]
+    type: original-proof
+    relationship: other
+    location: docs/paper.tex
+  - title: A Long Indel Model for Evolutionary Sequence Alignment
+    authors: ["István Miklós", "Gerton A. Lunter", "Ian Holmes"]
+    id: "doi:10.1093/molbev/msh043"
+    type: article
+    relationship: background
+    location: "Eqs. (7)–(13), Discussion p. 537, and Appendix A Eqs. (19)–(21)"
+status:
+  scope: >-
+    Draft statements cover detailed balance of the indel rates, the normalized
+    bridge mass, the collapsed letter law, local reversibility and reachability,
+    and the trajectory series and its tail. The real-valued integral is the
+    Appendix A convolution. Seven proofs are unfinished. Lean and Comparator
+    execution were deferred.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: OpenAI Codex
+      tool_setup: Draft arguments, exact rational sampler checks, TeX and Lean statements.
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: The Lean statements were compared statically with the manuscript.
+alignment:
+  namespace: TrajectoryMCMC
+  statements:
+    - source: "Finite and end-adjusted rate law"
+      lean: TrajectoryMCMC.longRate_detailedBalance
+      module: TrajectoryMCMC.Solution
+      status: draft
+    - source: "Lemma 1"
+      lean: TrajectoryMCMC.bridge_normalized_and_positive
+      module: TrajectoryMCMC.Solution
+      status: draft
+    - source: "Theorem 1, factorization"
+      lean: TrajectoryMCMC.collapsed_letter_factors
+      module: TrajectoryMCMC.Solution
+      status: draft
+    - source: "Theorem 1, detailed balance and row sums"
+      lean: TrajectoryMCMC.star_reversible
+      module: TrajectoryMCMC.Solution
+      status: draft
+    - source: "Theorem 1, reachability and holding"
+      lean: TrajectoryMCMC.star_reaches_every_valid_state
+      module: TrajectoryMCMC.Solution
+      status: draft
+    - source: "Proposition 1, time integral"
+      lean: TrajectoryMCMC.timeIntegral_positive_series
+      module: TrajectoryMCMC.Solution
+      status: draft
+    - source: "Proposition 1, tail"
+      lean: TrajectoryMCMC.trajectory_series_tail
+      module: TrajectoryMCMC.Solution
+      status: draft
+acknowledgements: The-Anh Vu-Le directed research. OpenAI Codex drafted the manuscript and formalization.
