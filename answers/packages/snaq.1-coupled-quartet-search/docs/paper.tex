@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Shared quartet evaluation and distinguishable candidate search beyond level one}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+SNaQ's quartet pseudolikelihood uses a separate marginal frequency
+for each sampled quartet. We tabulate all of these probabilities on
+one rooted network of arbitrary level in $O(v^4)$ arithmetic
+operations, for $v$ vertices and at most two parents per vertex.
+A finite panel of compact semialgebraic parameter domains can then
+be compared exactly under the same pseudolikelihood. Two candidates
+give the same optimized score for every integer count table exactly
+when their coupled quartet probability images coincide. We use
+this criterion to quotient full-image duplicates while retaining
+ambiguities from overlapping images.
+\end{abstract}
+
+\section{Target and assumptions}
+Sol\'is-Lemus and An\'e ask for quartet pseudolikelihood on networks
+with intersecting cycles and for a way to restrict the search
+to distinguishable candidates \cite[Discussion, p.~16]{snaq}.
+We use the unrooted gene quartet resolutions of their Eq.~(1).
+The candidate species networks themselves are rooted finite DAGs.
+Each has a unique root with no parents. Every other vertex has one
+or two parents, and gene lineages use Kingman's coalescent on each
+edge, with unit rate for each pair in coalescent units. At a
+two-parent node the inheritance probabilities sum to one.
+Inheritance is either independent for each surviving lineage or
+common within a locus. In the common case the parental choices at
+different reticulations are independent. We allow repeated sampled
+species vertices under the coalescent: the four labels then
+denote distinct sampled lineages. For displayed-tree probabilities
+without ILS we use binary networks and one lineage per species.
+
+An\'e et al.'s Algorithm~1 already computes quartet CFs on a
+network of any level by reducing a network for each given quartet
+and accounting for the first merger \cite[Sec.~4]{ane}.
+Their implementation makes additional exact reductions. In
+\texttt{QuartetNetworkGoodnessFit}, numerical optimization still
+calls SNaQ's fixed-topology level-one routine, while the fixed-metric
+evaluator works beyond level one \cite{qgof,snaqjl}. Cummings et al.'s
+Algorithm~1 generalizes symbolic gene tree evaluation beyond
+quartets \cite{cummings}. Our algorithm shares the computation for
+all quartet queries on one unchanged DAG.
+
+\section{All quartet probabilities on one network}
+Write $z_e=\exp(-t_e)$ for an edge's survival parameter. Fix a
+topological order of species vertices, with each parent before
+its children. Before any coalescent merger, a state is the ordered
+tuple of the four lineage locations. Label positions $1,2,3,4$
+refer to sampling order, independently of taxon names.
+An edge assigned $k$ labels has probability
+$z_e^{\binom{k}{2}}$ of no merger. For $k\ge2$, each of those
+$\binom{k}{2}$ unordered pairs is equally likely to merge first
+conditional on a merger. A pair $i,j$ and its complement determine
+the same unrooted resolution.
+
+At a state advance all labels at its latest occupied vertex.
+At an ordinary vertex use its unique parent edge. At a hybrid
+enumerate the assignments to the two parent edges and their
+inheritance probabilities. Given an assignment, process its
+edges in fixed order. Add the probability of the first
+merger on each edge to the appropriate resolution entries.
+If no merger occurs, replace the moved positions by their parent
+vertices and continue from the resulting tuple. If all labels
+reach the root before any merger, return the uniform triple.
+
+\begin{theorem}[Shared exact evaluator]\label{thm:eval}
+For either stated inheritance model, this recursion gives the
+NMSC distribution of the three unrooted quartet resolutions.
+Its entries are rational-coefficient polynomials in the transformed
+edge lengths $z_e$ and the inheritance probabilities. A memo table
+indexed by the ordered tuple computes the complete CF table for
+$s$ sample slots in $O(v^4+\binom{s}{4})$ arithmetic operations and
+$O(v^4)$ working space in addition to the output. At rational
+parameters the bit length of each stored value is polynomial
+in the input bit length.
+\end{theorem}
+
+\begin{proof}
+The reverse topological schedule waits until all descendant
+vertices that can deliver a label to an occupied vertex have
+been processed. Thus its current labels are the entrants to
+its parent edges, conditional on no previous merger. Future
+routing and edge coalescents have their specified laws, with
+no additional dependence on the locations visited so far.
+One can generate the full coalescent genealogy using independent
+random choices at vertices and on edges, processed from
+descendant to ancestor. Choices on unrelated edges act on
+distinct lineages and can be processed in either order.
+The first merger in such a serialized genealogy joins two
+original leaves, which are then a rooted cherry and
+determine the unrooted quartet. If two incomparable edges
+make different first pairs possible, those pairs are disjoint
+and specify the same split. This proves that stopping at the
+first serialized merger gives the full genealogy's unrooted
+topology. Conditional on reaching the root with four distinct
+lineages, exchangeability gives the uniform triple.
+
+Every surviving transition strictly reduces the sum of the
+four vertex indices. There are at most $v^4$ different
+tuples, at most $2^4$ allocations at each, and a constant
+amount of work for each given allocation. Thus the same
+table serves any number of quartet queries on this network.
+All root, routing, and no-merger operations preserve polynomial
+form. In each summand for a first-hit history every vertex
+is processed at most once. Every $z_e$ appears with exponent
+at most $6$ and every inheritance parameter with exponent
+at most $4$. There is at most one factor from the uniform
+choice of a coalescing pair, and the root uses divisor $3$.
+If $d(x)$ denotes the denominator of a rational parameter $x$,
+the denominators of all resolved outcome terms therefore
+divide
+\[
+        6\prod_e d(z_e)^6\prod_h d(\gamma_h)^4.
+\]
+The same bound holds for stored CF entries by addition, and
+the entries are in $[0,1]$. This gives polynomial-size rational
+storage per entry. Rational arithmetic has polynomial bit cost per step.
+\end{proof}
+
+For a binary rooted network on $n$ species with $h$
+reticulations, $v=2n+2h-1$. For $h=O(n)$ and one lineage
+per species the complete table has the same order of
+growth as the arithmetic bound. Reduced-network recursion
+can still outperform this bound on particular topologies.
+The theorem concerns complete table work. It gives no
+runtime guarantee for topology search.
+
+\paragraph{Displayed trees without ILS.}
+For one lineage from each of four distinct tips of a binary
+network, select one parent at each hybrid once per locus.
+The topology of the displayed tree is the no-ILS outcome.
+The same evaluator with common inheritance and every
+$z_e=0$ computes its unrooted quartet distribution.
+Before the first merger, a binary species split can receive
+at most two lineages from its children, one from each,
+and a hybrid can receive at most one. The first meeting
+of two lineages forces a merger on the next edge, and
+four lineages cannot reach the binary root without any
+earlier meeting. This is exactly the first cherry of
+the displayed tree restricted to the quartet. This assertion
+concerns unrooted topologies, with metric gene trees as in
+Pardi and Scornavacca's result supplying a different
+observation \cite[Theorem~1 and Corollary~1]{pardi}.
+
+\section{Exact search and equivalence in a supplied panel}
+Fix the list of quartet rows, the same for every candidate.
+A candidate $T$ specifies a topology and a nonempty compact
+parameter domain $\Theta_T$ defined by rational polynomial
+constraints. One choice is a closed box in the transformed
+edge probabilities and inheritance parameters. More
+restrictions, such as shared lengths or selected
+zero-length constraints, may be expressed by polynomial
+relations. Denote by $I_T$ the image of the coupled CF
+map on $\Theta_T$. All rows of a point in $I_T$ come
+from the same metric network. For an integer count table $c$,
+with $c_{qi}\ge0$ and $0^0=1$, set
+\[
+     L_c(p)=\prod_{q,i}p_{qi}^{c_{qi}},\qquad
+     \Lambda_T(c)=\max_{p\in I_T} L_c(p).
+\]
+This is the same objective as SNaQ's quartet pseudolikelihood
+up to data-only multinomial coefficients \cite[Eq.~(1)]{snaq}.
+We do not assume that quartet rows observed at the same
+locus are independent.
+
+\begin{theorem}[Exact comparison and a sharp equivalence criterion]\label{thm:panel}
+For a finite panel, exact real quantifier elimination decides
+equality, overlap, inclusion and disjointness of the $I_T$.
+For any count table it computes the profile supremum, which
+is attained, and finds every maximizing candidate.
+Furthermore,
+\[
+ I_T=I_U\quad\Longleftrightarrow\quad
+ \Lambda_T(c)=\Lambda_U(c)\quad
+ \text{for every nonnegative integer table }c.
+\]
+For the reverse implication it suffices to use count tables
+with the same positive row total on every quartet.
+\end{theorem}
+
+\begin{proof}
+The image membership condition is
+\[
+       p\in I_T\quad\Longleftrightarrow\quad
+       \exists\theta\in\Theta_T\;p=\operatorname{CF}_T(\theta).
+\]
+All coordinates on the right are polynomial by
+Theorem~\ref{thm:eval}. Image equality and inclusion
+are first-order statements about this relation, as are
+overlap or disjointness. A profile value $a$ is characterized
+by an image point with score $a$ and the universal condition
+that all image points have score at most $a$. Compactness
+and continuity give its existence. The score is polynomial
+for integer counts. Quantifier elimination on these ordered
+field formulas decides all comparisons and represents the
+exact profile, including ties \cite[Theorem~2 and Appendix]{geiger}.
+No bound on the topology-panel search or elimination cost is implied
+by the arithmetic bound on the CF evaluator.
+
+Equal images give equal profiles. Conversely, take
+$p\in I_T\setminus I_U$ if the images are unequal, swapping
+their roles if necessary. Since $I_U$ is compact,
+$\eta=\min_{b\in I_U}\max_q\|p_q-b_q\|_1>0$.
+Choose empirical rows $e_q^{(N)}=c_q^{(N)}/N$ with support
+contained in the support of $p_q$, all with common denominator
+$N$, converging to $p_q$. The log score divided by $N$ is a
+constant depending on $e^{(N)}$ minus the sum of
+$\operatorname{KL}(e^{(N)}_q\mathbin\Vert b_q)$.
+The KL sum tends to zero for $b=p$. Uniformly for
+$b\in I_U$, at least one row has
+$\|e_q^{(N)}-b_q\|_1\ge\eta/2$ for all sufficiently
+large $N$, so Pinsker's inequality bounds the sum below
+by $\eta^2/8$. This also applies if a competitor has zero
+score. Thus some integer count table strictly favors $T$.
+\end{proof}
+
+Exact image equality permits a single representative for
+optimization while keeping all equivalent topology labels.
+If different images overlap, retain both candidates and
+report their membership at any common fitted point. Ties
+between distinct fitted probability vectors can also occur
+for particular data. Equality of selected marginal images
+one row at a time does not imply equality of the coupled
+images. Code in this package implements the exact finite
+rational grid score and returns all maximizing labels.
+The continuous quantifier-elimination procedure is a
+mathematical specification and is not implemented here.
+
+If the true CF vector belongs to the panel and to a unique
+image class, it has positive distance from the union of the
+other compact images. On independent loci per quartet, the
+empirical marginals converge to that vector almost surely.
+With equal numbers of loci per quartet, the same KL argument
+shows eventual maximum-score selection of the true class.
+At zero-probability coordinates the corresponding empirical
+counts are almost surely zero. This argument does not
+identify a topology at a point shared by competing images.
+
+\section{Published identifiable classes and scope}
+Allman et al.'s Definition~7 and Theorem~5.7 identify the
+semidirected topology and internal tree-edge lengths inside
+blobs for binary galled tree-child $C_4$ under either the
+independent- or common-inheritance NMSC with two sampled
+lineages per taxon. With one sampled lineage the theorem
+uses $C_5$. Their displayed-tree version uses $C_5$ and
+both CFs and metric gene trees. Proposition~5.8 uses CFs
+alone for topology in a narrower $C_5$ class with separate
+hybrid-edge attachments \cite{allman}. Those classes
+supply concrete candidates for restricted inference. Use of
+a class theorem requires its sampling, model and generic
+conditions, and does not make all compact candidate images
+pairwise disjoint. Theorem~\ref{thm:panel} can inspect
+overlap for the chosen numerical domains.
+
+Holtgrefe et al.'s Theorem~5.5 exactly quotients the
+\emph{set of displayed quartets} in the outer-labeled planar,
+galled level-two class \cite{holt}. This is useful
+structural information. Equality of displayed quartet sets
+does not by itself show equality of CF images under the
+NMSC or a weighted displayed-tree model. Rhodes et al.'s
+Proposition~7.5 and Eq.~(7) give exact CF collisions on
+different blob structures under the two coalescents and
+the displayed-tree model for distinct-taxon quartets
+\cite{rhodes}. A metric-level collision certifies ambiguity
+at that vector, even when equality of the full images has
+not been established. Yu and Nakhleh already optimize
+a higher-level pseudolikelihood from rooted triples
+\cite{yu}. Their objective uses a different summary.
+
+Our computational check uses intersecting cycles on six
+taxa, validates both inheritance cases against a change of
+vertex and edge processing order, and checks the no-ILS
+case by enumerating displayed trees. A separate numeric
+comparison uses the pinned public CF evaluator. The
+work supplies a shared CF evaluation bound and exact
+finite-panel comparison. Large-scale topology generation
+and optimization, a general graph-level characterization
+of CF image equality, and performance with inferred gene
+trees remain open here.
+
+\paragraph{Credit.}
+Claudia Sol\'is-Lemus and C\'ecile An\'e posed the question.
+The-Anh Vu-Le directed the research. OpenAI Codex developed
+the shared algorithm, finite-panel criterion, proof drafts,
+reference checks and uncompiled Lean statements. A separate Codex agent reviewed the manuscript proofs.
+
+\begin{thebibliography}{10}
+\bibitem{snaq} C. Sol\'is-Lemus and C. An\'e. Inferring phylogenetic
+networks with maximum pseudolikelihood under incomplete lineage
+sorting. \emph{PLoS Genetics} 12, e1005896, 2016.
+\href{https://doi.org/10.1371/journal.pgen.1005896}{DOI}.
+\bibitem{ane} C. An\'e, J. Fogg, E. S. Allman, H. Ba\~nos and J. A.
+Rhodes. Anomalous networks under the multispecies coalescent.
+\emph{Journal of Mathematical Biology} 88, 29, 2024.
+\href{https://doi.org/10.1007/s00285-024-02050-7}{Article}.
+\bibitem{qgof} C. An\'e et al. QuartetNetworkGoodnessFit.jl, release
+source at \href{https://github.com/JuliaPhylo/QuartetNetworkGoodnessFit.jl/tree/d47c7309563a7f5c43702eb8cfcce709272f6d5f}{d47c730}.
+\bibitem{snaqjl} SNaQ.jl: Improved scalability for level-1 phylogenetic
+network inference. \emph{Bioinformatics} 42, btag289, 2026.
+\href{https://doi.org/10.1093/bioinformatics/btag289}{DOI}.
+\bibitem{cummings} J. Cummings, M. Curiel, B. Currie, B. Kagy,
+U. Ranasinghe and J. A. Rhodes. Identifiability of phylogenetic
+networks and quintet concordance factors, 2026.
+\href{https://arxiv.org/abs/2608.03544v1}{arXiv:2608.03544v1}.
+\bibitem{pardi} F. Pardi and C. Scornavacca. Reconstructible
+phylogenetic networks: Do not distinguish the indistinguishable.
+\emph{PLoS Computational Biology} 11, e1004135, 2015.
+\href{https://doi.org/10.1371/journal.pcbi.1004135}{DOI}.
+\bibitem{geiger} D. Geiger and C. Meek. Quantifier elimination for
+statistical problems. \emph{Proceedings of UAI}, 226--235, 1999.
+\href{https://dang.cs.technion.ac.il/conf_papers/GeigerM99.pdf}{Article}.
+\bibitem{allman} E. S. Allman, C. An\'e, H. Ba\~nos and J. A. Rhodes.
+Beyond level-1: Identifiability of a class of galled tree-child
+networks. \emph{Bulletin of Mathematical Biology} 87, 166, 2025.
+\href{https://doi.org/10.1007/s11538-025-01545-8}{DOI}.
+\bibitem{holt} N. Holtgrefe et al. Distinguishing phylogenetic level-2
+networks with quartets and inter-taxon quartet distances.
+\emph{Bulletin of Mathematical Biology} 87, 168, 2025.
+\href{https://doi.org/10.1007/s11538-025-01549-4}{DOI}.
+\bibitem{rhodes} J. A. Rhodes, H. Ba\~nos, J. Xu and C. An\'e.
+Identifying circular orders for blobs in phylogenetic networks.
+\emph{Advances in Applied Mathematics} 164, 102804, 2025.
+\href{https://doi.org/10.1016/j.aam.2024.102804}{DOI}.
+\bibitem{yu} Y. Yu and L. Nakhleh. A maximum pseudo-likelihood
+approach for phylogenetic networks. \emph{BMC Genomics} 16,
+S10, 2015. \href{https://doi.org/10.1186/1471-2164-16-S10-S10}{Article}.
+\end{thebibliography}
+\end{document}
