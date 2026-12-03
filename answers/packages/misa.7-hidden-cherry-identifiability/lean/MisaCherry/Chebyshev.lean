@@ -1,7 +1,6 @@
 import MisaCherry.Defs
 
 /-!
-Source-reviewed draft helper for MISA. Not compiled.
 An elementary Rolle induction for nonnegative slopes. Repeated slopes and zero weights
 are allowed: the conclusion concerns the function, not coefficient identifiability.
 -/

@@ -85,8 +85,7 @@ theorem profile_degree (k : ℕ) (u a b : ℝ) :
   unfold profile
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro j hj
-  exact (Polynomial.natDegree_monomial_le _).trans (by simpa using Nat.le_of_lt_succ
-    (Finset.mem_range.mp hj))
+  exact (Polynomial.natDegree_monomial_le _).trans (Nat.le_of_lt_succ (Finset.mem_range.mp hj))
 
 theorem profile_coefficient (k : ℕ) (u a b : ℝ) {j : ℕ} (hj : j ≤ k) :
     (profile k u a b).coeff j = coefficient k u a b j := by
@@ -118,7 +117,10 @@ theorem first_moment_le {u a b : ℝ} (h : Admissible u a b) :
 private theorem unordered_of_sum_product {a b c d : ℝ}
     (hs : a + b = c + d) (hp : a * b = c * d) :
     (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
-  have hf : (a - c) * (a - d) = 0 := by nlinarith
+  have hf : (a - c) * (a - d) = 0 := by
+    calc
+      _ = a * (a + b - c - d) + (c * d - a * b) := by ring
+      _ = 0 := by rw [hs, hp]; ring
   rcases mul_eq_zero.mp hf with h | h
   · left
     constructor <;> linarith
@@ -164,8 +166,11 @@ theorem stem_inverse {u a b : ℝ} (h : Admissible u a b) :
       2 * ((moment u a b 1) ^ 2 - moment u a b 2) / (a * b) =
       (2 * u - moment u a b 1) ^ 2 := by
     rw [moment_identity]
-    field_simp [hp]
-    <;> ring
+    have hnum : 2 * ((moment u a b 1) ^ 2 -
+        ((moment u a b 1) ^ 2 + 2 * (a * b) * (moment u a b 1 * u - u ^ 2))) =
+        (4 * (u ^ 2 - moment u a b 1 * u)) * (a * b) := by ring
+    rw [hnum, mul_div_cancel_right₀ _ hp]
+    ring
   rw [hrad, Real.sqrt_sq (by linarith)]
   ring
 
@@ -181,8 +186,8 @@ private theorem product_of_constant {k : ℕ} (hk : 0 < k)
   have hpow : (1 + 3 * (a * b)) ^ k = (1 + 3 * (c * d)) ^ k := by
     unfold denominator at heq
     nlinarith
-  have hh := (pow_left_inj₀ (by positivity : 0 ≤ 1 + 3 * (a * b))
-    (by positivity : 0 ≤ 1 + 3 * (c * d)) (Nat.ne_of_gt hk)).mp hpow
+  have hh := (pow_left_inj₀ (by linarith [hab.1] : 0 ≤ 1 + 3 * (a * b))
+    (by linarith [hcd.1] : 0 ≤ 1 + 3 * (c * d)) (Nat.ne_of_gt hk)).mp hpow
   linarith
 
 private theorem moment_of_coefficient {k j : ℕ} (hj : j ≤ k)
@@ -237,7 +242,9 @@ theorem product_inverse {k : ℕ} (hk : 0 < k) {u a b : ℝ} (h : Admissible u a
   rw [show 3 * (4 : ℝ) ^ k - denominator k (a * b) = (1 + 3 * (a * b)) ^ k by
     unfold denominator
     ring]
-  rw [one_div, Real.pow_rpow_inv_natCast (by positivity) (Nat.ne_of_gt hk)]
+  have hinv : Real.rpow ((1 + 3 * (a * b)) ^ k) (k : ℝ)⁻¹ = 1 + 3 * (a * b) :=
+    Real.pow_rpow_inv_natCast (by linarith [hab.1]) (Nat.ne_of_gt hk)
+  rw [one_div, hinv]
   ring
 
 /-- Paper Theorem 4: k+1 distinct radii suffice; the number of references is unbounded. -/
@@ -271,7 +278,7 @@ theorem response_one (u a b z : ℝ) :
 theorem one_invariants_equal {u a b v c d : ℝ}
     (hp : a * b = c * d) (hm : u * (a + b - a * b) = v * (c + d - c * d))
     (z : ℝ) : response 1 u a b z = response 1 v c d z := by
-  rw [response_one, response_one, hp, hm]
+  rw [response_one, response_one, hm, hp]
 
 /-- Two positive-branch cherries with identical responses at every reference radius. -/
 theorem positive_one_collision :

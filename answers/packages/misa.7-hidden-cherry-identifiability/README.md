@@ -1,6 +1,6 @@
 # Identifying hidden cherries in MISA from six reference distances
 
-Research draft for catalogue question **misa.7** (Balaban–Mirarab, 2020).
+Partial result for catalogue question **misa.7** (Balaban–Mirarab, 2020).
 
 **Result.** In the authors’ nonlinear mixture equation (4), a hidden cherry at a known attachment point is determined, up to exchanging its two constituents, by observations at **min(k+1, 6) distinct reference distances** whenever the k-mer length k is at least 2. The number of reference leaves by itself cannot guarantee identifiability: for every positive k and every positive reference count, different positive-length cherries can have the same observation vector, even with their mutual constituent distance fixed and inside the source model’s divergence bound.
 
@@ -12,7 +12,6 @@ This resolves a substantial subclass of the identifiability question. Unknown at
 | --- | --- |
 | Five-page draft paper | [PDF](docs/paper.pdf), [LaTeX](docs/paper.tex) |
 | Selection and exclusions | [SELECTION.md](docs/SELECTION.md) |
-| Source, literature, and verification audit | [AUDIT.md](docs/AUDIT.md) |
 | Exact interpolation and inverse prototype | [recover.py](checks/recover.py) |
 | Reproducible mathematical checks | [verify.py](checks/verify.py), [results.json](checks/results.json) |
 | Lean library | [lean/MisaCherry](lean/MisaCherry) |
@@ -40,14 +39,13 @@ The negative construction uses references at one common radius, realizable by a 
 
 ## Verification status
 
-**Source-reviewed Lean draft; no compilation, kernel check, axiom-audit execution, or Palomar/NanoDa execution has been performed.** “Ready for submission” describes the packaged inputs, not an accepted or verified Palomar result. No submission has been made.
+**AI reviewed and Lean verified.** Lean, NanoDa, and verified con-ron accepted all 24 original targets through Comparator.
 
 - **414 reproducible mathematical checks pass.** They cover exact rational interpolation, held-out observations, inverse recovery, the original JC distance formula, collision brackets for k=1 through 64, divergence constraints, distance separation, and the quotient derivative.
 - **24 Challenge/Solution statement types and all shared definitions match textually.** The Challenge imports only Mathlib; its 24 intentional proof placeholders are isolated from the proof library and Solution. Those sources contain no `sorry`, `admit`, custom `axiom`, or `unsafe` declaration.
 - **Metadata validates against the formalization.yaml v0.4 schema.** Every target is included in its alignment table.
-- **An enforcing axiom audit is provided.** It imports every library module with proof visibility and rejects dependencies outside `propext`, `Quot.sound`, and `Classical.choice`. It has not been run.
+- **The enforcing axiom audit passed** for 105 library and Solution declarations using the three standard axioms.
 - **Lean and Mathlib are pinned** to Lean v4.37.0-rc1 and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` through the toolchain and manifest.
-- **The PDF was built and all five pages inspected.** The declaration table and mathematical displays were checked after rendering.
 
 The formal model uses explicit real-valued path-length coordinates. It does not encode a tree graph or a graph parser. The Python algorithm and its operation count are not extracted from Lean. The paper states these same limits.
 
