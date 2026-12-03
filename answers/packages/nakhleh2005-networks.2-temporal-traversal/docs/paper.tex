@@ -1,0 +1,343 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Traversing fixed reticulation tiers of ranked tree-child networks}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Moulton and Spillner's ranked nearest-neighbour interchange moves
+connect all binary ranked tree-child networks on a common leaf set.
+We prove that these moves connect each fixed-reticulation tier
+as well. A graph of feasible first events gives a target-directed
+local step computable in polynomial time. It yields a duplicate-free
+reverse search using polynomial space and polynomial delay. We also
+show that keeping the entire event-type sequence fixed can disconnect
+a tier, already on four taxa.
+\end{abstract}
+
+\section{Question and model}
+
+Nakhleh and Wang \cite[Section 7, p.~98]{nw} ask for efficient network-space
+traversal. Their source model has rooted leaf-labelled acyclic networks,
+focuses on binary vertices, and discusses a synchronization condition
+\cite[Section 3.2, pp.~85--87]{nw}. A timing assigns equal times along
+arcs into a reticulation and strictly increasing times along other arcs.
+We work within the modern binary \emph{tree-child} convention that every
+nonleaf has a child of indegree one, which may be a leaf. The examples
+and arguments here use a strict temporal realization, and the source's
+question also allows other conventions and broader classes.
+
+Several published results explain what the restriction changes.
+General rooted binary fixed-reticulation tiers are connected by rNNI
+and rSPR \cite[Theorem 3]{gr}. There are constructive linear rSPR path
+bounds \cite[Theorem 4.8]{jj}, but intermediate networks need not be
+temporal. Even fixed-tier tree-child path results for SNPR
+\cite[Theorem 4.1, $k\leq |X|-2$]{bls} do not require temporal realizability along
+the path. Moulton and Spillner \cite[Theorem 4.2]{ms} define an rNNI$^*$
+move on ranked binary tree-child networks and prove connectivity
+across the full space. The proof allows the reticulation count to
+decrease. We address these same moves with fixed count.
+
+In a binary temporal tree-child network the arcs into reticulations
+form vertex-disjoint pairs with one reticulation and its two tree
+parents. A reticulation cannot parent another reticulation, and a tree
+vertex cannot parent two reticulations, by the tree-child condition.
+Contract each such pair to an event and identify every remaining
+internal vertex as a single event. Every inter-event arc is a tree
+arc imposing strict precedence. Temporal feasibility is equivalent
+to this event digraph being acyclic, as a topological order gives a
+time labelling, with all leaves placed after the events. In terms of
+the source's synchronization condition, a directed cycle in the event
+quotient lifts to a closed walk containing at least one forward tree
+arc and allowing either direction along reticulation arcs. One of the
+two-parent events must be entered and exited at different vertices,
+giving a forbidden temporal path between its parents by routing around
+the rest of the cycle. Conversely a forbidden path projects to a
+directed closed walk with a strict arc. To see the former claim
+directly, the tree-incoming boundary of an event consists of its two
+parents, and the tree-outgoing boundary consists of its two parents
+and reticulation. If a cycle enters at one parent and leaves at the
+other parent or the reticulation, follow the rest of the cycle from
+the other parent (via the reticulation if necessary) back to the first.
+If every visited event is entered and exited at the same vertex,
+the cycle would already be a directed cycle in the original network.
+A ranking orders the distinct events consistently with precedence.
+Thus every binary temporal tree-child topology admits a ranking.
+The results below concern the ranked states, which can have the same
+underlying topology.
+
+We use the exact cluster-system encoding of Moulton and Spillner
+\cite[Sections 2--3, Theorem 3.2]{ms}, also described in terms of
+lineage events by Bienvenu, Lambert and Steel \cite[Section 2]{bie}.
+The initial family is the singleton subsets of a finite nonempty
+label set $X$. A step replaces the indicated distinct clusters,
+leaving all other clusters unchanged.
+\[
+\begin{array}{ccl}
+ \mathsf T(A,B)&:& A,B\longmapsto A\cup B,\\
+ \mathsf R(A,B,C)&:& A,B,C\longmapsto A\cup B,\ B\cup C.
+\end{array}
+\]
+For $\mathsf R$ we call $B$ the pivot, with $A,C$ unordered.
+Both steps decrease the family size, called its width, by one.
+The last family is $\{X\}$. These full chains encode the ranked
+networks bijectively, and the number of $\mathsf R$ steps equals the
+number of reticulations. An rNNI$^*$ move replaces one intermediate
+family by a different one in a valid chain \cite[Section 4]{ms}.
+We restrict this move to chains having the same reticulation count.
+
+\section{First-step graph}
+
+A cluster family is \emph{private} when each cluster contains a label
+that belongs to no other cluster of that family. Private labels
+persist under either step: the two replacements of an $\mathsf R$
+step can keep the old private labels from $A$ and $C$, respectively.
+A $\mathsf T$ step keeps a private label from either cluster.
+Every unused cluster retains its private label in both cases.
+All chains from the singleton family are therefore private.
+For a fixed private family, union expressions on its clusters can
+be compared by treating the clusters as distinct atoms. Indeed,
+whether a cluster is used in an expression is detected by its private
+label. The terminal state of a chain starting with a private family
+$\mathcal A$ is $\{\bigcup\mathcal A\}$.
+
+From width $m\geq2$, a completion to width one has $m-1$ steps.
+Its last step is $\mathsf T$. Each count $0\leq k\leq m-2$ is attainable
+because any step type is possible until the width reaches two.
+From width one the empty completion has count zero. Given an initial
+private family $\mathcal A$ and feasible count $k$, let $G(\mathcal A,k)$
+have as vertices the feasible first steps, identified with their
+resulting families. Join two vertices if their alternative two-step
+prefixes reach the same family with the same total number of
+$\mathsf R$ steps, and that family admits a suffix bringing the total
+to $k$. Every edge lifts to an rNNI$^*$ move for every such common
+completion. The correspondence between step and immediate successor is
+one-to-one. For example the private labels reveal which old clusters
+were replaced, and in an $\mathsf R$ step the pivot label occurs in
+both replacements.
+
+\begin{lemma}[First-step connectivity]\label{lem:first}
+For every private $\mathcal A$ of width $m\geq2$ and feasible $k$,
+$G(\mathcal A,k)$ is connected.
+\end{lemma}
+
+\begin{proof}
+The case $m=2$ is immediate. We write concatenated atoms for their
+union in this proof. For $k=0$ all steps are $\mathsf T$. Two possible
+first merges on disjoint pairs can commute. If their pairs overlap,
+merge the union of the three atoms in two steps in either order.
+These two-step paths can always be completed to width one.
+
+For $k=1$, two first reticulation steps on the same triple, with
+different pivots, can be followed by a tree merge to its full union.
+For two triples overlapping in two atoms, choose one common atom $b$
+as pivot and the other as $a$. Let $c,d$ be the two noncommon atoms.
+Then the first steps $\mathsf R(a,b,c)$ and $\mathsf R(a,b,d)$ can both
+be followed by tree merges to give $\{ab,bcd\}$ on these four atoms,
+with all other clusters untouched. Replacing one atom at a time
+connects all triples. Pivot changes within a triple complete the
+connection of all first reticulation steps. The remaining suffix
+requires zero reticulations.
+
+Suppose $k\geq2$. On four atoms $a,b,c,d$, start with
+$\mathsf R(a,b,c)$ to get $\{ab,bc,d\}$. The three possible
+second reticulation steps give the endpoint pairs
+\[
+   \{abd,bcd\},\qquad \{abc,abd\},\qquad \{abc,bcd\}.
+\]
+Equivalently the two clusters are each the union of three of the
+four atoms, and the two omitted atoms are distinct and different
+from the first pivot $b$. Thus two first reticulation steps whose
+supports lie within the same four atoms have a common two-step
+endpoint. Choose two omitted atoms avoiding both pivots.
+One-atom exchanges connect any two supports of size three.
+A suffix from width $m-2$ can use the remaining $k-2$ reticulations.
+For $m=4$ the suffix starts at width two and $k-2=0$.
+
+Finally, suppose $k\geq1$ and a first tree merge $\mathsf T(a,d)$
+is feasible. Then $k\leq m-3$ and $m\geq4$.
+Pick two other atoms $b,c$. The sequences
+\[
+   \mathsf T(a,d),\ \mathsf R(ad,b,c)
+   \qquad\text{and}\qquad
+   \mathsf R(a,b,c),\ \mathsf T(ab,d)
+\]
+both produce $\{abd,bc\}$ from these four atoms and use one reticulation.
+Their suffix can therefore use the remaining $k-1$ reticulations.
+Every feasible first tree move is connected to the reticulation
+component. This proves the claim.
+\end{proof}
+
+\begin{theorem}[Fixed-tier connectivity]\label{thm:connect}
+The binary ranked tree-child networks on a fixed leaf set of at least two labels with a fixed
+number of reticulations form a connected rNNI$^*$ graph. More generally
+the completions of any fixed private family to its terminal singleton,
+with a fixed feasible reticulation count, are connected by single-rank
+moves.
+\end{theorem}
+
+\begin{proof}
+Induct on the width $m$. At widths one and two the completion is unique
+for the only feasible count. Within a fiber of the first-step
+projection, remove the first step. The fiber is a completion graph
+from a fixed private family of width $m-1$ and a fixed residual count.
+It is connected by induction. Lemma~\ref{lem:first} connects the
+first-step graph, and each of its edges lifts to an edge between the
+two fibers. Hence the entire completion graph is connected.
+Apply the cluster-system bijection for the singleton initial family.
+\end{proof}
+
+\section{A deterministic local traversal}
+
+\begin{theorem}[Local routing and enumeration]\label{thm:algo}
+For any fixed target completion, there is a deterministic polynomial-time
+function that returns a next rNNI$^*$ move from every other completion in
+its tier. Repeated application converges to the target. For a network
+on $n$ labelled taxa, the corresponding reverse search enumerates every
+ranked network in the tier once with polynomial delay and polynomial
+working space. Between two successive outputs the traversal visits only
+networks in the same tier and uses at most four moves.
+\end{theorem}
+
+\begin{proof}
+Impose a deterministic order on clusters, steps and short prefixes,
+for example using label incidence vectors. The first-step graph can be
+computed from two-step prefixes grouped by their endpoint family and
+reticulation count. Discard groups which cannot be completed to the
+required count. There are $O(m^3)$ immediate choices and at most
+$O(m^6)$ two-step prefixes. Checking suffix feasibility uses only width
+and count. Breadth-first search on the resulting polynomial-size graph
+gives a shortest first-step path and a common endpoint witness for
+each edge used. A common completion for such an endpoint is constructed
+by taking reticulation steps while a positive count remains, then tree
+steps. It uses the chosen fixed order to break ties.
+
+For current and target completions with the same first step, route
+recursively in the suffix. If their first steps differ, choose the
+first edge on the fixed shortest first-step path to the target's
+first step. The associated two prefixes and deterministic suffix
+give a fixed exit completion in the current fiber and its adjacent
+completion in the next fiber. If the current completion is the exit,
+cross this edge. Otherwise compute only the next move from the
+current suffix to the exit suffix by recursion. The recursion to
+evaluate one move goes down at most $m-1$ levels, with polynomial work
+per level. By induction on $m$, for as long as the first step stays
+fixed, the exit is reached in finitely many iterations, since it is
+the same deterministic target in that fiber. At each crossing the
+first-step distance to the target first step decreases. In its fiber,
+induction reaches the target completion itself. This proves
+convergence. No bound polynomial in $n$ on the total route length is
+asserted by this argument.
+
+Fix one target for the entire tier. Sending each chain to its next
+move under this rule defines a rooted spanning tree, with the target
+as root. Every neighbor can be enumerated by choosing an intermediate
+rank, trying each valid outgoing step from the preceding family, and
+testing that a legal next step reaches the succeeding family with
+the original two-step count. Both the number of candidates and the
+test take polynomial time. A neighbor is a child in the spanning
+tree exactly when its computed next move returns to the current
+chain.
+
+Use reverse search \cite{af} to walk this tree in depth-first order.
+Store the current node, its parent or most recently visited child,
+and depth parity. Upon ascent, regenerate the parent's ordered
+children and continue after the child just completed. This uses
+polynomial space, regardless of the depth of the spanning tree.
+Emit an even-depth node on entry and an odd-depth node on exit.
+A descending stretch or ascending stretch with no intervening output
+has length at most two edges, by parity. A down-to-up reversal is a
+leaf visit and that leaf emits an output. Thus between outputs there
+can be at most one up-to-down reversal, with at most four edge moves
+in all. Before the first output we compute the root. After the final
+output there are at most two remaining ascent moves before finishing,
+again by parity. The computation per node or edge, including a scan
+for a child or its absence, is polynomial. Each vertex is output once;
+every edge walked is a tier-preserving rNNI$^*$ move.
+\end{proof}
+
+This enumeration ranks events as part of each state. Forgetting the
+rankings can cause repeated outputs of the same unranked topology.
+The graph connectivity still supplies paths of underlying temporal
+topologies, where consecutive ranked steps can project to the same
+unranked topology. The result concerns traversal and does not give
+a shortest-path algorithm or a mixing-time bound.
+
+\section{The limit of preserving every event type}
+
+\begin{theorem}[Invariance at a tree--reticulation boundary]\label{thm:profile}
+In the subgraph of chains preserving the entire sequence of event types,
+the intermediate family between a $\mathsf T$ step and the immediately
+following $\mathsf R$ step is invariant along every path.
+In particular, any feasible profile starting with $\mathsf T,\mathsf R$
+on $n$ labels has at least $\binom n2$ components. For four labels and
+the profile $\mathsf T,\mathsf R,\mathsf T$ there are exactly six
+components, each of size three.
+\end{theorem}
+
+\begin{proof}
+One legal move can change the intermediate family in question only
+by finding a different intermediate family with both endpoints fixed
+and the two step types still $\mathsf T,\mathsf R$. Treat clusters of
+the initial family of this two-step interval as atoms. Each atom has
+a membership vector indicating which endpoint clusters use it. These
+vectors can be read from the private labels of the initial family.
+The reticulation step assigns distinct vectors to all intermediate
+clusters. Its arms occur in just one new cluster each, its pivot
+occurs in both, and unused intermediate clusters occur only in their
+own unchanged clusters. Thus two distinct initial atoms have the
+same endpoint membership vector if and only if they were merged by
+the tree step. The endpoint uniquely identifies that pair and hence
+the tree-step result. This proves the invariant.
+
+With initial singletons, every first pair can realize any feasible
+profile starting with these two types, since each step's available
+types depend only on width. Distinct first pairs lie in different
+components. At width four, for the specified profile, fixing the first
+pair leaves three choices of pivot at width three and then one final
+tree merge. The three chains differ only in the second intermediate
+family and are adjacent to each other. This gives the exact count.
+\end{proof}
+
+\paragraph{Credits.}
+Luay Nakhleh and Li-San Wang posed the question. The-Anh Vu-Le
+directed the work. OpenAI Codex developed the combinatorial proofs,
+the reference algorithms and checks, and the draft Lean statements.
+The ranking encoding and the move definition are from the cited work
+of Vincent Moulton and Andreas Spillner.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{nw} L. Nakhleh and L.-S. Wang. Phylogenetic networks:
+properties and relationship to trees and clusters.
+\emph{Lecture Notes in Computer Science} 3678, 82--99, 2005.
+\href{https://doi.org/10.1007/11567752_6}{doi:10.1007/11567752\_6}.
+\bibitem{gr} P. Gambette, L. van Iersel, M. Jones, M. Lafond,
+F. Pardi and C. Scornavacca. Rearrangement moves on rooted phylogenetic networks.
+\emph{PLoS Computational Biology} 13, e1005611, 2017.
+\href{https://doi.org/10.1371/journal.pcbi.1005611}{doi:10.1371/journal.pcbi.1005611}.
+\bibitem{jj} R. Janssen, M. Jones, P. L. Erd\H{o}s, L. van Iersel
+and C. Scornavacca. Exploring the tiers of rooted phylogenetic network space
+using tail moves. \emph{Bulletin of Mathematical Biology} 80, 2177--2208, 2018.
+\href{https://doi.org/10.1007/s11538-018-0452-0}{doi:10.1007/s11538-018-0452-0}.
+\bibitem{bls} M. Bordewich, S. Linz and C. Semple. Lost in space?
+Generalising subtree prune and regraft to spaces of phylogenetic networks.
+\emph{Journal of Theoretical Biology} 423, 1--12, 2017.
+\href{https://doi.org/10.1016/j.jtbi.2017.03.032}{doi:10.1016/j.jtbi.2017.03.032}.
+\bibitem{ms} V. Moulton and A. Spillner. Spaces of ranked tree-child networks.
+\emph{Journal of Mathematical Biology} 91, article 32, 2025.
+\href{https://doi.org/10.1007/s00285-025-02265-2}{doi:10.1007/s00285-025-02265-2}.
+\bibitem{bie} F. Bienvenu, A. Lambert and M. Steel. Combinatorial and stochastic
+properties of ranked tree-child networks. \emph{Random Structures \& Algorithms}
+60, 653--689, 2022.
+\href{https://doi.org/10.1002/rsa.21048}{doi:10.1002/rsa.21048}.
+\bibitem{af} D. Avis and K. Fukuda. Reverse search for enumeration.
+\emph{Discrete Applied Mathematics} 65, 21--46, 1996.
+\href{https://doi.org/10.1016/0166-218X(95)00026-N}{doi:10.1016/0166-218X(95)00026-N}.
+\end{thebibliography}
+\end{document}
