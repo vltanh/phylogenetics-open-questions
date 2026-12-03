@@ -1,0 +1,5 @@
+# Uniform symmetry-node variance
+
+**Literature resolution of fischer2023-balance.36.** On uniform rooted binary phylogenies with distinct leaf labels, the variance of the symmetry nodes index is (a n+b+o(1)). The analytic estimate in the proof of Bóna and Flajolet's Theorem 2(ii) supplies this asymptotic. This note derives a certified slope interval, (0.1049440415313<a<0.1049440415319), and determines the signed residual for both published fitted lines. [Original question, p. 222](https://doi.org/10.1007/978-3-031-39800-1_18) · [Published resolution](https://doi.org/10.1239/jap/1261670685)
+
+Read the [paper](docs/paper.pdf), [TeX source](docs/paper.tex), [audit and proof inventory](docs/REPORT.md), and [Lean targets](lean/palomar/SymVariance/Challenge.lean). Run `python3 checks/variance.py` for the exact interval arithmetic and the independent labelled-tree check through 12 leaves. The [Palomar metadata](lean/palomar/SymVariance/formalization.yaml) and [comparator configuration](lean/palomar/SymVariance/comparator.json) describe the uncompiled standalone sources. All nine implementation proofs remain open in Lean.
