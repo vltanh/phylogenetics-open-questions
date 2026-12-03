@@ -1,0 +1,260 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.79in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Integral flows and exact block interfaces for the indel likelihood problem}
+\author{OpenAI Codex \and research direction by The-Anh Vu-Le}
+\date{Draft, 3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chindelevitch et al.\ ask whether integer programming, fractional
+relaxation and divide-and-conquer techniques for indel parsimony can
+solve the corresponding likelihood problem. For Diallo, Makarenkov
+and Blanchette's fixed-tree, fixed-alignment model, we give an integral
+flow formulation on a compressed trellis. Its fractional relaxation
+has a zero gap. A product transition across a cut can be encoded by
+two sets of partial edge-label signatures; each positive original
+transition has exactly one lift of the same weight. If the restricted
+transition kernel has rank one, the two pieces optimize independently.
+A product-specific check certifies such cuts without filling the
+transition matrix. The construction also preserves the sum of all
+path weights and hence the normalized posterior on histories. A
+synthetic two-column example replaces 688,899 candidate state pairs
+by 1,670 positive trellis arcs.
+\end{abstract}
+
+\section{The two problems}
+Chindelevitch, Li, Blais and Blanchette \cite{ipp}, Sect.~10, p.~735,
+ask whether their techniques can solve the Indel Maximum Likelihood
+Problem (IMLP). Their 0--1 program in Sect.~6 minimizes an affine
+indel count. Section~7 uses a fractional lower bound followed by
+heuristic fixing. Theorem~8.1 divides the parsimony program into
+independent components of its variable graph.
+
+Diallo, Makarenkov and Blanchette introduced a likelihood model for
+exactly this fixed-alignment task in \cite{conf,journal}. We use the
+journal definition and its six-label tree HMM, Sects.~2--4 and Table~1.
+A rooted binary tree and an alignment of observed leaves are fixed.
+Each alignment column is represented by the leaves with a
+residue, a gap or a missing observation. The labels on each branch
+are $C,D,I$ for conservation, deletion and insertion and
+$C^*,D^*,I^*$ for the three memories carried over a double gap.
+Valid labels obey the single-insertion and star rules (Definition~5).
+Compatible layers are the states whose leaf outputs match observed
+values (Definition~6). A column with all leaves observed present has
+just the all-$C$ state. Indeed the present vertices must be connected
+and contain the paths between all leaves. Those paths cover every
+branch.
+
+Let $S_i$ be the emitted states at column $i$, with artificial
+singleton initial and final layers fixed to all-$C$, as in the
+published Viterbi recurrence. For $s\in S_i,t\in S_{i+1}$ the
+transition weight is
+\[
+ K_i(s,t)=\prod_{e=1}^{m}\rho_e(s_e,t_e).
+\]
+Rows of the branch table need not sum to one. The exact target here
+is the product of the model's permitted transition weights given the
+observed columns. Theorem~1 of \cite{journal} equates maximizing this
+weight with recovering a most likely ancestral reconstruction under
+their likelihood. All vertex labels and compatibility conditions are
+retained, including starred memory. Missing leaves are matched only
+at observed coordinates. Our result uses the published objective
+with fixed parameters and boundaries.
+
+\section{A compact transition graph}
+Fix one interface with allowed states $S$ and $T$ and write $K$ for its
+matrix. Let $A_e=\{s_e:s\in S\}$ and $B_e=\{t_e:t\in T\}$.
+A branch table restricted to $A_e\times B_e$ is \emph{separable}
+if it can be written $a_e(u)b_e(v)$ for nonnegative factors; the zero
+table also counts. For a positive pivot $(u_0,v_0)$, the exact
+condition is
+\[
+  \rho_e(u,v)\rho_e(u_0,v_0)=\rho_e(u,v_0)\rho_e(u_0,v)
+  \quad\forall u\in A_e,\ v\in B_e .
+\]
+If every entry is zero use a zero factor. Singleton restrictions
+immediately satisfy the condition. On each remaining branch equate
+two source labels if their restricted rows are identical and equate
+two destination labels if their restricted columns are identical.
+Let $[u]$ and $[v]$ denote representatives. Any row or column
+replacement by a representative leaves the table entry unchanged.
+For example, in the source Table~1 the destination columns $C,C^*$
+are identical, as are $D,D^*$ and $I,I^*$. Their states may still
+have different emissions, successors or assigned histories.
+
+Split the remaining branches into $L$ and $R$. Use the signatures
+$u(s)=([s_e])_{e\in L}$ and $v(t)=([t_e])_{e\in R}$, with image sets
+$\mathcal U$ and $\mathcal V$ respectively. Let $F$ denote separable
+branches. Use one bridge vertex per $(u,v)\in\mathcal U\times\mathcal V$.
+A state $s$ has an arc only to bridges with first coordinate $u(s)$,
+with weight
+\[
+ A(s,v) =
+ \prod_{e\in F}a_e(s_e)\prod_{e\in R}\rho_e(s_e,v_e).
+\]
+A bridge has an arc to $t$ only if its second coordinate is $v(t)$,
+with weight
+\[
+ B(u,t) =
+ \prod_{e\in F}b_e(t_e)\prod_{e\in L}\rho_e(u_e,t_e).
+\]
+Omit zero arcs. Empty signatures have a single, empty value.
+
+\begin{theorem}\label{thm:interface}
+Every positive transition $s\to t$ has a unique two-arc lift of
+weight $K(s,t)$. A zero transition has no positive lift. A factored
+interface needs at most $|S|\,|\mathcal V|+|T|\,|\mathcal U|$ arcs.
+Both the maximum complete path weight and the total complete path
+weight are preserved, and the positive histories retain their
+weight and multiplicity.
+\end{theorem}
+\begin{proof}
+The only possible bridge between $s$ and $t$ is $(u(s),v(t))$.
+The product of its arc weights equals the product of the restricted
+branch entries by separability and the representative rule. Both arcs
+are positive exactly when that product is positive. Each $s$ has
+at most $|\mathcal V|$ incident first arcs, and each $t$ has at most
+$|\mathcal U|$ incident second arcs. Apply the lift at every cut.
+The resulting path bijection preserves the product of all weights.
+\end{proof}
+
+Restricted branch tables use at most $36$ entries each. After
+collecting the signatures, the arc construction uses
+$O(m(|S||\mathcal V|+|T||\mathcal U|))$ arithmetic operations.
+Two immediate choices put all nonseparable branches on the same
+side, then use the smaller predicted arc count. The theorem permits
+any mixed partition. The maximum and sum on the resulting DAG
+use one pass over arcs, and traceback projects to the original
+state sequence. The larger emitted state sets can still be exponential
+in the number of leaves, as in the published algorithm. Site-dependent
+transition tables are also allowed if they are supplied at each cut.
+
+\section{Zero-gap fractional relaxation and exact cuts}
+Use the compact or direct trellis, with zero arcs removed. For each
+arc $a=(p,q)$ of positive weight $w_a$ let $c_a=-\log w_a$. Put
+one decision variable $x_a$ on it; send one unit of flow from the
+source to the sink, impose conservation at other vertices, and
+minimize $\sum_a c_a x_a$. The intended integer values are $0,1$.
+The use of an acyclic DAG permits signed arc costs (a bridge factor
+obtained by dividing by a pivot can exceed one).
+
+\begin{theorem}\label{thm:flow}
+Dropping integrality and keeping $x_a\ge0$ gives exactly the convex
+hull of source-to-sink path vectors. In particular, the minimum
+has an integral optimum whenever a complete positive history exists.
+The cost of an optimal path gives the negative log of the original
+optimal history weight.
+\end{theorem}
+\begin{proof}
+The indicator vector of any source-to-sink path is a feasible
+integer flow. Start at the source of a feasible fractional flow and
+follow positive arcs. Acyclicity and conservation force arrival at
+the sink. Subtract the minimum positive mass on the chosen path
+and repeat. Each iteration makes some positive arc zero; after the
+unit of mass has been extracted there is no residual circulation
+in the DAG. Thus the fractional flow is a convex mixture of path
+vectors and one constituent path is at least as good as its mean.
+The cost identity follows from Theorem~\ref{thm:interface} and
+monotonicity of the negative logarithm.
+\end{proof}
+
+The shortest-path LP and its integrality are standard in trellis
+decoding \cite{roth}. The compact graph proves that this exact
+relaxation applies here even with a smaller edge representation.
+An exact optimizer can use products instead of logarithms: the
+prototype uses rational weights. Fractional fixing of original
+parsimony variables is a different formulation.
+
+\begin{proposition}\label{prop:cut}
+Suppose a cut kernel $K$ has a positive entry and there is a
+factorization $K(s,t)=f(s)g(t)$ with $f,g\ge0$. Then the
+maximum complete history weight is the product of two separate
+maxima, with boundary factors $f$ and $g$ included. The total
+complete weight factors the same way, and when positive, the
+normalized posterior on left and right histories factors.
+A sufficient certificate is that every restricted branch table
+is separable. The full positive kernel has such a factorization
+exactly when its entries satisfy the pivot identity with $K$
+in place of $\rho_e$.
+\end{proposition}
+\begin{proof}
+Each left prefix of weight $p$ ending at $s$ and suffix of weight
+$q$ beginning at $t$ has combined weight $p f(s)g(t)q$.
+Maximizing or summing independently proves both factorizations,
+and division by the total gives the posterior statement. The
+product of branch factors gives the sufficient certificate.
+A factored kernel satisfies the pivot identity by multiplication.
+Conversely, dividing the positive pivot row by its pivot expresses
+every entry as its column factor times that row factor.
+\end{proof}
+This applies directly on the emitted layers. Prefix- and suffix-reachable
+sets can also be used after sound pruning. On those sets a positive
+full-history law factors across the cut only if $K$ has rank one:
+for each retained $s,t$ choose one positive prefix and suffix
+ending or starting there, then cancel their positive weights in
+the four-entry independence identity. Rank-one detection may
+be strengthened by checking the full kernel when cheap. A zero
+full kernel precludes a positive complete history. With several
+one-vertex bridges, optimize their intervening trellis segments
+independently. Every separating bridge must be crossed once.
+A probability model with data-dependent normalization across
+different histories would need a new factorization check.
+
+\section{Checks and relation to prior work}
+The guarded synthetic tree has one observed present leaf on each
+root side and one four-leaf clade beside each guard. In two adjacent
+columns one clade is fully missing by observed gaps, alternating the
+side. A full gap clade attached below a present parent has 829
+compatible states: deleting its stem gives $3^6$ starred-memory
+assignments, and retaining its root gives $10^2$ choices from the two
+cherries. The two adjacent emitted state sets vary on disjoint
+edges, so the cut is separable without any all-present observed
+column. With the all-$C$ boundaries there are 688,899 candidate
+state pairs. The implementation counts positive compact arcs and
+checks exact products of separate block optima and total weights.
+The prototype checks 81 observations against 1,357 states generated by
+literal source rules. On 64 small synthetic alignments it checks
+2,116,311 bridge pairs and compares both whole-trellis recurrences
+with direct graphs.
+
+Diallo et al.\ \cite{journal}, Sect.~4.1 and Algorithms 1--2,
+generate valid states with positive emissions and prune unreachable
+states and transitions before a Viterbi pass. Section~6 also studies
+an approximate parsimony cutoff. Our interfaces leave legal
+full-resolution paths intact and use factorization across adjacent
+columns rather than heuristic pruning. Factorial HMM work already
+exploits product transitions by contracting along separate axes
+\cite{factorial}. The claim here is an explicit sparse interface
+using the \emph{observed legal state sets} and the branch-label
+support. It gives an integral LP that also splits into exact
+independent blocks when the interface has one vertex. The state
+space can still grow exponentially in tree size. Joint optimization
+over the tree and alignment, and reusing the parsimony program's
+original components, remain separate problems.
+
+\begin{thebibliography}{9}
+\bibitem{ipp} L. Chindelevitch, Z. Li, E. Blais and M. Blanchette.
+On the inference of parsimonious indel evolutionary scenarios.
+\emph{J. Bioinf. Comput. Biol.} 4, 721--744, 2006.
+\href{https://doi.org/10.1142/S0219720006002168}{DOI}.
+\bibitem{conf} A.B. Diallo, V. Makarenkov and M. Blanchette.
+Finding maximum likelihood indel scenarios. \emph{LNBI} 4205,
+171--185, 2006. \href{https://doi.org/10.1007/11864127_14}{DOI}.
+\bibitem{journal} A.B. Diallo, V. Makarenkov and M. Blanchette.
+Exact and heuristic algorithms for the Indel Maximum Likelihood Problem.
+\emph{J. Comput. Biol.} 14(4), 446--461, 2007.
+\href{https://doi.org/10.1089/cmb.2007.a006}{DOI}.
+\bibitem{roth} D. Roth and W.-T. Yih. Integer linear programming
+inference for conditional random fields. \emph{ICML}, 736--743, 2005.
+\href{https://doi.org/10.1145/1102351.1102444}{DOI}.
+\bibitem{factorial} Z. Ghahramani and M.I. Jordan. Factorial hidden Markov
+models. \emph{Machine Learning} 29, 245--273, 1997.
+\href{https://doi.org/10.1023/A:1007425814087}{DOI}.
+\end{thebibliography}
+\end{document}
