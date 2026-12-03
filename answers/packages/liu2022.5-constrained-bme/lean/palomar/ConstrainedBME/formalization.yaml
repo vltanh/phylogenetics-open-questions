@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: An efficient constrained BNNI search for ASTRID and hardness of exact optimization
+  description: >-
+    Uncompiled Lean draft for liu2022.5. Legal balanced nearest-neighbor interchanges
+    preserve a full-taxon backbone. Relative local search has a polynomial sweep budget.
+    Exact constrained BME is NP-complete on backbones of degree at most four, even for
+    an explicit list of complete unweighted gene trees used to obtain the distance matrix.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, cs.DS]
+  msc2020: [92D15, 68Q17, 05C85]
+sources:
+  - title: An efficient constrained BNNI search for ASTRID and hardness of exact optimization
+    authors: [The-Anh Vu-Le, OpenAI Codex]
+    type: original-proof
+    location: docs/paper.pdf
+    relationship: formalizes
+    note: Theorems 1, 2 and 4, Corollary 3, Lemma 5, and the two main score identities.
+  - title: Scalable species tree inference with external constraints
+    authors: [Baqiao Liu, Tandy Warnow]
+    type: article
+    id: doi:10.1089/cmb.2021.0543
+    location: Journal of Computational Biology 29 (2022), pp. 664–678
+    relationship: background
+    author_endorsement: not-contacted
+    note: Section 7 p. 676 poses the question. The author preprint gives the backbone definition and NJst-J consistency theorem.
+  - title: Efficient and scalable algorithms for phylogenomics and overlapping communities
+    authors: [Baqiao Liu]
+    type: thesis
+    location: https://www.ideals.illinois.edu/items/132609
+    relationship: background
+    author_endorsement: not-contacted
+    note: Chapter 4 p. 61 repeats the exact constrained ASTRID direction.
+  - title: Some simplified NP-complete graph problems
+    authors: [M. R. Garey, D. S. Johnson, L. Stockmeyer]
+    type: article
+    id: doi:10.1016/0304-3975(76)90059-1
+    relationship: background
+    author_endorsement: not-contacted
+    note: Gives the NP-completeness of Simple MaxCut used in the reduction.
+related_formalizations: []
+status:
+  scope: >-
+    Draft of split-side characterization, Cartesian graph decomposition, Pauplin NNI
+    delta, multiplicative local-search budget, the consistency event inequality, cut
+    scores, the internode-mean lifting lemma, and the exact threshold reduction.
+    There are seven explicit proof holes in Main and Solution. The Challenge has eight.
+    The gauge of computational complexity is expressed as polynomial output size in Lean;
+    polynomial-time explicit construction and NP membership are given in the manuscript.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6.2]
+      framework: OpenAI Codex
+      tool_setup: Research, proof drafting, exact finite Python checks, and source packaging.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+        hardware: local machine
+  notes: The maintainer directed the research. OpenAI Codex developed the draft.
+fidelity:
+  divergences: >-
+    The graph statement uses split systems to represent trees without labels on internal
+    vertices. The delta statement applies after branch averages and contributions are
+    identified from the graph. Generic iteration and probability bounds take proved or
+    cited problem-specific premises as explicit hypotheses. The MaxCut theorem states
+    threshold preservation and explicit polynomial list size. The computational cost
+    analysis is given on paper. No Lean build or kernel verification was performed.
+review:
+  status: self-assessed
+  reviewers: [OpenAI Codex]
+  notes: Lean compilation and Comparator execution were deferred.
+alignment:
+  namespace: ConstrainedBME
+  statements:
+    - source: Theorem 1, legal edges
+      lean: ConstrainedBME.legal_nni_iff
+      module: ConstrainedBME.Solution
+      status: sorry
+    - source: Theorem 1, Cartesian graph product
+      lean: ConstrainedBME.refinement_product
+      module: ConstrainedBME.Solution
+      status: sorry
+    - source: Equation (1), NNI delta
+      lean: ConstrainedBME.nni_delta
+      module: ConstrainedBME.Solution
+      note: Proof written in source, compilation deferred.
+    - source: Theorem 2, iteration bound
+      lean: ConstrainedBME.relative_step_bound
+      module: ConstrainedBME.Solution
+      status: sorry
+    - source: Corollary 3, probability of disagreement
+      lean: ConstrainedBME.seeded_consistency_event
+      module: ConstrainedBME.Solution
+      status: sorry
+    - source: Equation (2), MaxCut encoding
+      lean: ConstrainedBME.maxcut_cost
+      module: ConstrainedBME.Solution
+      status: sorry
+    - source: Lemma 5, integer matrix realizability
+      lean: ConstrainedBME.internode_mean_lift
+      module: ConstrainedBME.Solution
+      status: sorry
+    - source: Theorem 4, exact MaxCut reduction with explicit gene lists
+      lean: ConstrainedBME.exact_maxcut_reduction
+      module: ConstrainedBME.Solution
+      status: sorry
