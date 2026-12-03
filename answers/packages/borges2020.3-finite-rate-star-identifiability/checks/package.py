@@ -13,6 +13,7 @@ source_files.extend(
     if p.is_file() and ".lake" not in p.relative_to(ROOT).parts
 )
 source_files.extend(sorted((ROOT / "checks").glob("*.py")))
+source_files.append(ROOT / "checks/requirements.txt")
 
 buffer = BytesIO()
 with ZipFile(buffer, "w") as archive:
