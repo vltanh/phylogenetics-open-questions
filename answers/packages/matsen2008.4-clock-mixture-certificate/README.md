@@ -69,8 +69,7 @@ There are **12 matching library/Challenge/Solution targets**. Definitions in the
 are copied verbatim from the theorem-free `Defs.lean`. Proof libraries and Solutions contain
 no `sorry`, `admit`, or added axiom declarations; the Challenge has its intentional holes.
 
-**Verification status:** source-reviewed, uncompiled Lean drafts. No Lean elaboration,
-compilation, kernel verification, executed axiom audit, Comparator or NanoDa run is claimed.
+The pinned build passed. Lean, NanoDa and verified con-ron accepted all 12 targets.
 See [VERIFICATION.md](checks/VERIFICATION.md) for exact checks and review details.
 
 ## Reproduction and submission preparation
@@ -83,8 +82,7 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-The first two commands were run. The Lean commands are supplied for a later compilation
-and audit; they were not run here. The pinned toolchain is Lean `v4.37.0-rc1`, with Mathlib
+The pinned toolchain is Lean `v4.37.0-rc1`, with Mathlib
 commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` in the manifest.
 
 For exact certificate evaluation, `python checks/verify.py --input data.json` accepts

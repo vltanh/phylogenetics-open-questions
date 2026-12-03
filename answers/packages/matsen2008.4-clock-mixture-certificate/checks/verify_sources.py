@@ -31,5 +31,5 @@ def run():
     assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     print(json.dumps({'matching_targets':len(TARGETS),'copied_definitions':'exact',
       'proof_placeholders':0,'new_axiom_declarations':0,'v0_4_schema':'valid',
-      'mathlib_pin':mathlib['rev'],'lean_compilation':'not run'},indent=2))
+      'mathlib_pin':mathlib['rev']},indent=2))
 if __name__=='__main__':run()

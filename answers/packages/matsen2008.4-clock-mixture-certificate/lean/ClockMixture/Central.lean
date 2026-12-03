@@ -5,17 +5,17 @@ namespace ClockMixture
 theorem central_positive (s : Shape) {a b u v h : ℝ} (hd : CentralDomain a b u v h) :
     Positive (centralEdges s a b u v h) := by
   rcases hd with ⟨hh,hhu,hua,ha1,hhv,hvb,hb1⟩
-  have hu : 0<u := lt_trans hh hhu
-  have hv : 0<v := lt_trans hh hhv
-  have ha : 0<a := lt_trans hu hua
-  have hb : 0<b := lt_trans hv hvb
-  have hu1 : u<1 := lt_trans hua ha1
-  have hv1 : v<1 := lt_trans hvb hb1
-  have huv : 0<u*v := mul_pos hu hv
-  have hsq : h^2<u*v := by
+  have hu : 0 < u := lt_trans hh hhu
+  have hv : 0 < v := lt_trans hh hhv
+  have ha : 0 < a := lt_trans hu hua
+  have hb : 0 < b := lt_trans hv hvb
+  have hu1 : u < 1 := lt_trans hua ha1
+  have hv1 : v < 1 := lt_trans hvb hb1
+  have huv : 0 < u*v := mul_pos hu hv
+  have hsq : h^2 < u*v := by
     calc h^2=h*h := by ring
-         _<u*h := mul_lt_mul_of_pos_right hhu hh
-         _<u*v := mul_lt_mul_of_pos_left hhv hu
+         _ < u*h := mul_lt_mul_of_pos_right hhu hh
+         _ < u*v := mul_lt_mul_of_pos_left hhv hu
   refine ⟨?_,div_pos hu ha,(div_lt_one ha).mpr hua,
     div_pos (pow_pos hh 2) huv,(div_lt_one huv).mpr hsq,
     div_pos hv hb,(div_lt_one hb).mpr hvb⟩
@@ -70,7 +70,7 @@ theorem central_moments (s : Shape) {a b u v h : ℝ} (hd : CentralDomain a b u 
 
 /-- Every positive central-root mixture on the original pair passes the certificate. -/
 theorem central_certificate (w a b u v h a' b' u' v' h' : ℝ)
-    (hw : 0<w) (hw' : w<1) (hd : CentralDomain a b u v h)
+    (hw : 0 < w) (hw' : w < 1) (hd : CentralDomain a b u v h)
     (hd' : CentralDomain a' b' u' v' h') :
     Certificate
       (dataL w original0 original1 (centralEdges original0 a b u v h)
@@ -86,14 +86,14 @@ theorem central_certificate (w a b u v h a' b' u' v' h' : ℝ)
   simp [original0] at hm
   simp [original1] at hm'
   rw [dataM_factor]
-  dsimp [dataL,dataR,dataZ]
+  dsimp [dataL,dataR,dataZ,original0,original1]
   rw [hm.1,hm.2.1,hm.2.2,hm'.1,hm'.2.1,hm'.2.2]
   rcases hd with ⟨hh,hhu,hua,ha1,hhv,hvb,hb1⟩
   rcases hd' with ⟨hh',hhu',hua',ha1',hhv',hvb',hb1'⟩
-  have hu : 0<u := lt_trans hh hhu
-  have hv : 0<v := lt_trans hh hhv
-  have hu' : 0<u' := lt_trans hh' hhu'
-  have hv' : 0<v' := lt_trans hh' hhv'
+  have hu : 0 < u := lt_trans hh hhu
+  have hv : 0 < v := lt_trans hh hhv
+  have hu' : 0 < u' := lt_trans hh' hhu'
+  have hv' : 0 < v' := lt_trans hh' hhv'
   apply source_certificate _ _ _ _ _ _ _ _ _ _ _ hw hw'
   · exact square_gap hu hua
   · exact square_gap hu' hua'

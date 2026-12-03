@@ -3,28 +3,28 @@ import ClockMixture.Defs
 namespace ClockMixture
 
 lemma mix_mono {w a b c d : ℝ} (hw : 0≤w) (hw' : 0≤1-w)
-    (ha : a≤c) (hb : b≤d) : mix w a b≤mix w c d := by
+    (ha : a≤c) (hb : b≤d) : mix w a b ≤ mix w c d := by
   exact add_le_add (mul_le_mul_of_nonneg_left ha hw) (mul_le_mul_of_nonneg_left hb hw')
 
-lemma mix_strict {w a b c d : ℝ} (hw : 0<w) (hw' : w<1)
-    (ha : a<c) (hb : b<d) : mix w a b<mix w c d := by
+lemma mix_strict {w a b c d : ℝ} (hw : 0 < w) (hw' : w < 1)
+    (ha : a < c) (hb : b < d) : mix w a b < mix w c d := by
   exact add_lt_add (mul_lt_mul_of_pos_left ha hw)
     (mul_lt_mul_of_pos_left hb (by linarith))
 
-lemma strict_left {w a b c d : ℝ} (hw : 0<w) (he : b=d)
-    (h : mix w c d<mix w a b) : c<a := by
-  have hh : w*c<w*a := by dsimp [mix] at h; rw [he] at h; linarith
-  exact (mul_lt_mul_left hw).mp hh
+lemma strict_left {w a b c d : ℝ} (hw : 0 < w) (he : b=d)
+    (h : mix w c d < mix w a b) : c < a := by
+  have hh : w*c < w*a := by dsimp [mix] at h; rw [he] at h; linarith
+  exact lt_of_mul_lt_mul_left hh hw.le
 
-lemma strict_right {w a b c d : ℝ} (hw : w<1) (he : a=c)
-    (h : mix w c d<mix w a b) : d<b := by
+lemma strict_right {w a b c d : ℝ} (hw : w < 1) (he : a=c)
+    (h : mix w c d < mix w a b) : d < b := by
   have hh : (1-w)*d<(1-w)*b := by dsimp [mix] at h; rw [he] at h; linarith
-  exact (mul_lt_mul_left (by linarith : 0<1-w)).mp hh
+  exact lt_of_mul_lt_mul_left hh (by linarith)
 
 /-- The two strict mean contrasts force exactly the two resolved peak types. -/
-theorem peak_support {w : ℝ} {x y : Vec} (hw : 0<w) (hw' : w<1)
+theorem peak_support {w : ℝ} {x y : Vec} (hw : 0 < w) (hw' : w < 1)
     (hx : UVec x) (hy : UVec y)
-    (h0 : mean w x y 2<mean w x y 0) (h1 : mean w x y 2<mean w x y 1) :
+    (h0 : mean w x y 2 < mean w x y 0) (h1 : mean w x y 2 < mean w x y 1) :
     (Peak0 x ∧ Peak1 y) ∨ (Peak1 x ∧ Peak0 y) := by
   have hwm : 0≤1-w := by linarith
   rcases hx with ⟨he,hℓ⟩ | ⟨he,hℓ⟩ | ⟨he,hℓ⟩ <;>
@@ -48,34 +48,34 @@ theorem score_factor (w : ℝ) (x y u v : Vec) :
       w*((x 0-x 1)*(u 0-u 1))+(1-w)*((y 0-y 1)*(v 0-v 1)) := by
   dsimp [score,outerMix,mix]; ring
 
-lemma wrong_score {w : ℝ} {x y u v : Vec} (hw : 0<w) (hw' : w<1)
+lemma wrong_score {w : ℝ} {x y u v : Vec} (hw : 0 < w) (hw' : w < 1)
     (hx : Peak0 x) (hy : Peak1 y) (hu : Peak1 u) (hv : Peak0 v) :
     score (outerMix w x y u v)<0 := by
   rw [score_factor]
-  have hx' : 0<x 0-x 1 := by rcases hx with ⟨h,h'⟩; linarith
-  have hy' : y 0-y 1<0 := by rcases hy with ⟨h,h'⟩; linarith
-  have hu' : u 0-u 1<0 := by rcases hu with ⟨h,h'⟩; linarith
-  have hv' : 0<v 0-v 1 := by rcases hv with ⟨h,h'⟩; linarith
+  have hx' : 0 < x 0-x 1 := by rcases hx with ⟨h,h'⟩; linarith
+  have hy' : y 0-y 1 < 0 := by rcases hy with ⟨h,h'⟩; linarith
+  have hu' : u 0-u 1 < 0 := by rcases hu with ⟨h,h'⟩; linarith
+  have hv' : 0 < v 0-v 1 := by rcases hv with ⟨h,h'⟩; linarith
   exact add_neg (mul_neg_of_pos_of_neg hw (mul_neg_of_pos_of_neg hx' hu'))
     (mul_neg_of_pos_of_neg (by linarith) (mul_neg_of_neg_of_pos hy' hv'))
 
-lemma wrong_score_reverse {w : ℝ} {x y u v : Vec} (hw : 0<w) (hw' : w<1)
+lemma wrong_score_reverse {w : ℝ} {x y u v : Vec} (hw : 0 < w) (hw' : w < 1)
     (hx : Peak1 x) (hy : Peak0 y) (hu : Peak0 u) (hv : Peak1 v) :
     score (outerMix w x y u v)<0 := by
   rw [score_factor]
-  have hx' : x 0-x 1<0 := by rcases hx with ⟨h,h'⟩; linarith
-  have hy' : 0<y 0-y 1 := by rcases hy with ⟨h,h'⟩; linarith
-  have hu' : 0<u 0-u 1 := by rcases hu with ⟨h,h'⟩; linarith
-  have hv' : v 0-v 1<0 := by rcases hv with ⟨h,h'⟩; linarith
+  have hx' : x 0-x 1 < 0 := by rcases hx with ⟨h,h'⟩; linarith
+  have hy' : 0 < y 0-y 1 := by rcases hy with ⟨h,h'⟩; linarith
+  have hu' : 0 < u 0-u 1 := by rcases hu with ⟨h,h'⟩; linarith
+  have hv' : v 0-v 1 < 0 := by rcases hv with ⟨h,h'⟩; linarith
   exact add_neg (mul_neg_of_pos_of_neg hw (mul_neg_of_neg_of_pos hx' hu'))
     (mul_neg_of_pos_of_neg (by linarith) (mul_neg_of_pos_of_neg hy' hv'))
 
 /-- Positive four-moment score identifies the matching of rooted triples. -/
-theorem matching_of_score {w : ℝ} {x y u v : Vec} (hw : 0<w) (hw' : w<1)
+theorem matching_of_score {w : ℝ} {x y u v : Vec} (hw : 0 < w) (hw' : w < 1)
     (hx : UVec x) (hy : UVec y) (hu : UVec u) (hv : UVec v)
-    (hL0 : mean w x y 2<mean w x y 0) (hL1 : mean w x y 2<mean w x y 1)
-    (hR0 : mean w u v 2<mean w u v 0) (hR1 : mean w u v 2<mean w u v 1)
-    (hs : 0<score (outerMix w x y u v)) :
+    (hL0 : mean w x y 2 < mean w x y 0) (hL1 : mean w x y 2 < mean w x y 1)
+    (hR0 : mean w u v 2 < mean w u v 0) (hR1 : mean w u v 2 < mean w u v 1)
+    (hs : 0 < score (outerMix w x y u v)) :
     (Peak0 x ∧ Peak1 y ∧ Peak0 u ∧ Peak1 v) ∨
       (Peak1 x ∧ Peak0 y ∧ Peak1 u ∧ Peak0 v) := by
   rcases peak_support hw hw' hx hy hL0 hL1 with ⟨hx0,hy1⟩ | ⟨hx1,hy0⟩ <;>
@@ -92,12 +92,12 @@ lemma ultra_reverse {a b c : ℝ} (h : Ultra a b c) : Ultra c b a := by
   · exact Or.inl ⟨h.symm, by linarith⟩
 
 /-- A wrong unrooted quartet combined with a strict rooted triple fixes its cross moment. -/
-theorem wrong_quartet {s t a z : ℝ} (hs : 0<s) (ha : 0<a) (hst : s<t)
+theorem wrong_quartet {s t a z : ℝ} (hs : 0 < s) (ha : 0 < a) (hst : s < t)
     (hu : Ultra s z a) (he : t*a=z*s) : z=t := by
-  have hza : a<z := by
+  have hza : a < z := by
     have hpos := mul_pos (sub_pos.mpr hst) ha
-    have h : s*a<s*z := by nlinarith
-    exact (mul_lt_mul_left hs).mp h
+    have h : s*a < s*z := by nlinarith
+    exact lt_of_mul_lt_mul_left h hs.le
   have has : a=s := by
     rcases hu with ⟨h,h'⟩ | ⟨h,h'⟩ | ⟨h,h'⟩
     · linarith
@@ -107,14 +107,14 @@ theorem wrong_quartet {s t a z : ℝ} (hs : 0<s) (ha : 0<a) (hst : s<t)
   exact (mul_right_cancel₀ (ne_of_gt hs) he).symm
 
 /-- Arbitrary positive peak amplitudes give the certificate, provided the cross gaps hold. -/
-theorem source_certificate (w bx ax by ay bu au bv av zx zy : ℝ)
-    (hw : 0<w) (hw' : w<1) (hax : 0<ax) (hay : 0<ay) (hau : 0<au) (hav : 0<av)
-    (hzxL : zx<bx) (hzyL : zy<by) (hzxR : zx<bu) (hzyR : zy<bv) :
-    Certificate (mean w (pulse0 bx ax) (pulse1 by ay))
+theorem source_certificate (w bx ax byLeft ay bu au bv av zx zy : ℝ)
+    (hw : 0 < w) (hw' : w < 1) (hax : 0 < ax) (hay : 0 < ay) (hau : 0 < au) (hav : 0 < av)
+    (hzxL : zx < bx) (hzyL : zy < byLeft) (hzxR : zx < bu) (hzyR : zy < bv) :
+    Certificate (mean w (pulse0 bx ax) (pulse1 byLeft ay))
       (mean w (pulse0 bu au) (pulse1 bv av))
-      (outerMix w (pulse0 bx ax) (pulse1 by ay) (pulse0 bu au) (pulse1 bv av))
+      (outerMix w (pulse0 bx ax) (pulse1 byLeft ay) (pulse0 bu au) (pulse1 bv av))
       (mix w zx zy) := by
-  have hwc : 0<1-w := by linarith
+  have hwc : 0 < 1-w := by linarith
   have hx := mul_pos hw hax
   have hy := mul_pos hwc hay
   have hu := mul_pos hw hau
@@ -146,7 +146,7 @@ theorem perturbation_stability {e z z' : ℝ} {L R L' R' : Vec} {M M' : Mat}
   dsimp [score] at h4 ⊢
   refine ⟨?_,?_,?_,?_,?_,?_,?_⟩ <;> linarith
 
-lemma square_gap {x y : ℝ} (hx : 0<x) (hxy : x<y) : 0<y^2-x^2 := by
+lemma square_gap {x y : ℝ} (hx : 0 < x) (hxy : x < y) : 0 < y^2-x^2 := by
   have hp : 0<(y-x)*(y+x) := mul_pos (sub_pos.mpr hxy) (by linarith)
   nlinarith
 

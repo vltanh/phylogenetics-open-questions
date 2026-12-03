@@ -9,9 +9,9 @@ theorem four_factor (s : Shape) (p : Edges) (i j : Fin 3) :
   exact ClockMixture.four_factor s p i j
 
 /-- Lemma 4, peak support. Source-reviewed uncompiled proof draft. -/
-theorem peak_support {w : ℝ} {x y : Vec} (hw : 0<w) (hw' : w<1)
+theorem peak_support {w : ℝ} {x y : Vec} (hw : 0 < w) (hw' : w < 1)
     (hx : UVec x) (hy : UVec y)
-    (h0 : mean w x y 2<mean w x y 0) (h1 : mean w x y 2<mean w x y 1) :
+    (h0 : mean w x y 2 < mean w x y 0) (h1 : mean w x y 2 < mean w x y 1) :
     (Peak0 x ∧ Peak1 y) ∨ (Peak1 x ∧ Peak0 y) := by
   exact ClockMixture.peak_support hw hw' hx hy h0 h1
 
@@ -22,17 +22,17 @@ theorem score_factor (w : ℝ) (x y u v : Vec) :
   exact ClockMixture.score_factor w x y u v
 
 /-- Lemma 5, matching. Source-reviewed uncompiled proof draft. -/
-theorem matching_of_score {w : ℝ} {x y u v : Vec} (hw : 0<w) (hw' : w<1)
+theorem matching_of_score {w : ℝ} {x y u v : Vec} (hw : 0 < w) (hw' : w < 1)
     (hx : UVec x) (hy : UVec y) (hu : UVec u) (hv : UVec v)
-    (hL0 : mean w x y 2<mean w x y 0) (hL1 : mean w x y 2<mean w x y 1)
-    (hR0 : mean w u v 2<mean w u v 0) (hR1 : mean w u v 2<mean w u v 1)
-    (hs : 0<score (outerMix w x y u v)) :
+    (hL0 : mean w x y 2 < mean w x y 0) (hL1 : mean w x y 2 < mean w x y 1)
+    (hR0 : mean w u v 2 < mean w u v 0) (hR1 : mean w u v 2 < mean w u v 1)
+    (hs : 0 < score (outerMix w x y u v)) :
     (Peak0 x ∧ Peak1 y ∧ Peak0 u ∧ Peak1 v) ∨
       (Peak1 x ∧ Peak0 y ∧ Peak1 u ∧ Peak0 v) := by
   exact ClockMixture.matching_of_score hw hw' hx hy hu hv hL0 hL1 hR0 hR1 hs
 
 /-- Lemma 6. Source-reviewed uncompiled proof draft. -/
-theorem wrong_quartet {s t a z : ℝ} (hs : 0<s) (ha : 0<a) (hst : s<t)
+theorem wrong_quartet {s t a z : ℝ} (hs : 0 < s) (ha : 0 < a) (hst : s < t)
     (hu : Ultra s z a) (he : t*a=z*s) : z=t := by
   exact ClockMixture.wrong_quartet hs ha hst hu he
 
@@ -46,21 +46,21 @@ theorem crossed_quartets (p : Edges) :
 
 /-- Theorem 1. Source-reviewed uncompiled proof draft. -/
 theorem crossed_certificate_impossible {w : ℝ} {p q : Edges}
-    (hw : 0<w) (hw' : w<1) (hp : Positive p) (hq : Positive q)
+    (hw : 0 < w) (hw' : w < 1) (hp : Positive p) (hq : Positive q)
     (hcp : Clock crossed0 p) (hcq : Clock crossed1 q) :
     ¬Certificate (dataL w crossed0 crossed1 p q) (dataR w crossed0 crossed1 p q)
       (dataM w crossed0 crossed1 p q) (dataZ w crossed0 crossed1 p q) := by
   exact ClockMixture.crossed_certificate_impossible hw hw' hp hq hcp hcq
 
 /-- Proposition 7. Source-reviewed uncompiled proof draft. -/
-theorem source_certificate (w bx ax by ay bu au bv av zx zy : ℝ)
-    (hw : 0<w) (hw' : w<1) (hax : 0<ax) (hay : 0<ay) (hau : 0<au) (hav : 0<av)
-    (hzxL : zx<bx) (hzyL : zy<by) (hzxR : zx<bu) (hzyR : zy<bv) :
-    Certificate (mean w (pulse0 bx ax) (pulse1 by ay))
+theorem source_certificate (w bx ax byLeft ay bu au bv av zx zy : ℝ)
+    (hw : 0 < w) (hw' : w < 1) (hax : 0 < ax) (hay : 0 < ay) (hau : 0 < au) (hav : 0 < av)
+    (hzxL : zx < bx) (hzyL : zy < byLeft) (hzxR : zx < bu) (hzyR : zy < bv) :
+    Certificate (mean w (pulse0 bx ax) (pulse1 byLeft ay))
       (mean w (pulse0 bu au) (pulse1 bv av))
-      (outerMix w (pulse0 bx ax) (pulse1 by ay) (pulse0 bu au) (pulse1 bv av))
+      (outerMix w (pulse0 bx ax) (pulse1 byLeft ay) (pulse0 bu au) (pulse1 bv av))
       (mix w zx zy) := by
-  exact ClockMixture.source_certificate w bx ax by ay bu au bv av zx zy hw hw' hax hay hau hav hzxL hzyL hzxR hzyR
+  exact ClockMixture.source_certificate w bx ax byLeft ay bu au bv av zx zy hw hw' hax hay hau hav hzxL hzyL hzxR hzyR
 
 /-- Theorem 3. Source-reviewed uncompiled proof draft. -/
 theorem perturbation_stability {e z z' : ℝ} {L R L' R' : Vec} {M M' : Mat}
@@ -87,7 +87,7 @@ theorem central_moments (s : Shape) {a b u v h : ℝ} (hd : CentralDomain a b u 
 
 /-- Theorem 2. Source-reviewed uncompiled proof draft. -/
 theorem central_certificate (w a b u v h a' b' u' v' h' : ℝ)
-    (hw : 0<w) (hw' : w<1) (hd : CentralDomain a b u v h)
+    (hw : 0 < w) (hw' : w < 1) (hd : CentralDomain a b u v h)
     (hd' : CentralDomain a' b' u' v' h') :
     Certificate
       (dataL w original0 original1 (centralEdges original0 a b u v h)

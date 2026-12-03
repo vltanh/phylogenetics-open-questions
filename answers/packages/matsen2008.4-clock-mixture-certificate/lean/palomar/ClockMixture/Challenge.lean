@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace ClockMixture
 
 abbrev Vec := Fin 3 → ℝ
@@ -17,14 +19,14 @@ def Ultra (a b c : ℝ) : Prop :=
   (a=b ∧ a≤c) ∨ (a=c ∧ a≤b) ∨ (b=c ∧ b≤a)
 
 def UVec (x : Vec) : Prop := Ultra (x 0) (x 1) (x 2)
-def Peak0 (x : Vec) : Prop := x 1=x 2 ∧ x 2<x 0
-def Peak1 (x : Vec) : Prop := x 0=x 2 ∧ x 2<x 1
+def Peak0 (x : Vec) : Prop := x 1=x 2 ∧ x 2 < x 0
+def Peak1 (x : Vec) : Prop := x 0=x 2 ∧ x 2 < x 1
 
 def score (M : Mat) : ℝ := M 0 0+M 1 1-M 0 1-M 1 0
 
 def Certificate (L R : Vec) (M : Mat) (z : ℝ) : Prop :=
-  L 2<L 0 ∧ L 2<L 1 ∧ R 2<R 0 ∧ R 2<R 1 ∧
-  0<score M ∧ z<L 2 ∧ z<R 2
+  L 2 < L 0 ∧ L 2 < L 1 ∧ R 2 < R 0 ∧ R 2 < R 1 ∧
+  0 < score M ∧ z < L 2 ∧ z < R 2
 
 /-- Left cherry 12 when `left=false`, 13 when `left=true`.
 Right cherry 56 when `right=false`, 46 when `right=true`. -/
@@ -45,8 +47,8 @@ structure Edges where
   right : ℝ
 
 def Positive (p : Edges) : Prop :=
-  (∀ i, 0<p.pendant i ∧ p.pendant i<1) ∧
-  0<p.left ∧ p.left<1 ∧ 0<p.central ∧ p.central<1 ∧ 0<p.right ∧ p.right<1
+  (∀ i, 0 < p.pendant i ∧ p.pendant i < 1) ∧
+  0 < p.left ∧ p.left < 1 ∧ 0 < p.central ∧ p.central < 1 ∧ 0 < p.right ∧ p.right < 1
 
 def leftCut (s : Shape) : Finset (Fin 6) := if s.left then {0,2} else {0,1}
 def rightCut (s : Shape) : Finset (Fin 6) := if s.right then {3,5} else {4,5}
@@ -73,7 +75,7 @@ def cross (s : Shape) (p : Edges) : ℝ := pair s p 0 5
 /-- Every molecular-clock CFN tree has this ultrametric similarity property.
 Only distinct, increasingly ordered triples are tested. -/
 def Clock (s : Shape) (p : Edges) : Prop :=
-  ∀ i j k : Fin 6, i<j → j<k → Ultra (pair s p i j) (pair s p i k) (pair s p j k)
+  ∀ i j k : Fin 6, i < j → j < k → Ultra (pair s p i j) (pair s p i k) (pair s p j k)
 
 /-- Pairwise means, four-point moments and the 1--6 moment of a mixture. -/
 def dataL (w : ℝ) (s t : Shape) (p q : Edges) := mean w (leftVec s p) (leftVec t q)
@@ -84,8 +86,8 @@ def dataZ (w : ℝ) (s t : Shape) (p q : Edges) := mix w (cross s p) (cross t q)
 
 /-- Strict error margins for the eleven-coordinate certificate. -/
 def Margin (e : ℝ) (L R : Vec) (M : Mat) (z : ℝ) : Prop :=
-  2*e<L 0-L 2 ∧ 2*e<L 1-L 2 ∧ 2*e<R 0-R 2 ∧ 2*e<R 1-R 2 ∧
-  4*e<score M ∧ 2*e<L 2-z ∧ 2*e<R 2-z
+  2*e < L 0-L 2 ∧ 2*e < L 1-L 2 ∧ 2*e < R 0-R 2 ∧ 2*e < R 1-R 2 ∧
+  4*e < score M ∧ 2*e < L 2-z ∧ 2*e < R 2-z
 
 def pulse0 (b a : ℝ) : Vec := ![b+a,b,b]
 def pulse1 (b a : ℝ) : Vec := ![b,b+a,b]
@@ -99,7 +101,7 @@ def centralEdges (s : Shape) (a b u v h : ℝ) : Edges where
   right := v/b
 
 def CentralDomain (a b u v h : ℝ) : Prop :=
-  0<h ∧ h<u ∧ u<a ∧ a<1 ∧ h<v ∧ v<b ∧ b<1
+  0 < h ∧ h < u ∧ u < a ∧ a < 1 ∧ h < v ∧ v < b ∧ b < 1
 
 end ClockMixture
 
@@ -112,9 +114,9 @@ theorem four_factor (s : Shape) (p : Edges) (i j : Fin 3) :
   sorry
 
 /-- Lemma 4, peak support. Intentional challenge hole. -/
-theorem peak_support {w : ℝ} {x y : Vec} (hw : 0<w) (hw' : w<1)
+theorem peak_support {w : ℝ} {x y : Vec} (hw : 0 < w) (hw' : w < 1)
     (hx : UVec x) (hy : UVec y)
-    (h0 : mean w x y 2<mean w x y 0) (h1 : mean w x y 2<mean w x y 1) :
+    (h0 : mean w x y 2 < mean w x y 0) (h1 : mean w x y 2 < mean w x y 1) :
     (Peak0 x ∧ Peak1 y) ∨ (Peak1 x ∧ Peak0 y) := by
   sorry
 
@@ -125,17 +127,17 @@ theorem score_factor (w : ℝ) (x y u v : Vec) :
   sorry
 
 /-- Lemma 5, matching. Intentional challenge hole. -/
-theorem matching_of_score {w : ℝ} {x y u v : Vec} (hw : 0<w) (hw' : w<1)
+theorem matching_of_score {w : ℝ} {x y u v : Vec} (hw : 0 < w) (hw' : w < 1)
     (hx : UVec x) (hy : UVec y) (hu : UVec u) (hv : UVec v)
-    (hL0 : mean w x y 2<mean w x y 0) (hL1 : mean w x y 2<mean w x y 1)
-    (hR0 : mean w u v 2<mean w u v 0) (hR1 : mean w u v 2<mean w u v 1)
-    (hs : 0<score (outerMix w x y u v)) :
+    (hL0 : mean w x y 2 < mean w x y 0) (hL1 : mean w x y 2 < mean w x y 1)
+    (hR0 : mean w u v 2 < mean w u v 0) (hR1 : mean w u v 2 < mean w u v 1)
+    (hs : 0 < score (outerMix w x y u v)) :
     (Peak0 x ∧ Peak1 y ∧ Peak0 u ∧ Peak1 v) ∨
       (Peak1 x ∧ Peak0 y ∧ Peak1 u ∧ Peak0 v) := by
   sorry
 
 /-- Lemma 6. Intentional challenge hole. -/
-theorem wrong_quartet {s t a z : ℝ} (hs : 0<s) (ha : 0<a) (hst : s<t)
+theorem wrong_quartet {s t a z : ℝ} (hs : 0 < s) (ha : 0 < a) (hst : s < t)
     (hu : Ultra s z a) (he : t*a=z*s) : z=t := by
   sorry
 
@@ -149,19 +151,19 @@ theorem crossed_quartets (p : Edges) :
 
 /-- Theorem 1. Intentional challenge hole. -/
 theorem crossed_certificate_impossible {w : ℝ} {p q : Edges}
-    (hw : 0<w) (hw' : w<1) (hp : Positive p) (hq : Positive q)
+    (hw : 0 < w) (hw' : w < 1) (hp : Positive p) (hq : Positive q)
     (hcp : Clock crossed0 p) (hcq : Clock crossed1 q) :
     ¬Certificate (dataL w crossed0 crossed1 p q) (dataR w crossed0 crossed1 p q)
       (dataM w crossed0 crossed1 p q) (dataZ w crossed0 crossed1 p q) := by
   sorry
 
 /-- Proposition 7. Intentional challenge hole. -/
-theorem source_certificate (w bx ax by ay bu au bv av zx zy : ℝ)
-    (hw : 0<w) (hw' : w<1) (hax : 0<ax) (hay : 0<ay) (hau : 0<au) (hav : 0<av)
-    (hzxL : zx<bx) (hzyL : zy<by) (hzxR : zx<bu) (hzyR : zy<bv) :
-    Certificate (mean w (pulse0 bx ax) (pulse1 by ay))
+theorem source_certificate (w bx ax byLeft ay bu au bv av zx zy : ℝ)
+    (hw : 0 < w) (hw' : w < 1) (hax : 0 < ax) (hay : 0 < ay) (hau : 0 < au) (hav : 0 < av)
+    (hzxL : zx < bx) (hzyL : zy < byLeft) (hzxR : zx < bu) (hzyR : zy < bv) :
+    Certificate (mean w (pulse0 bx ax) (pulse1 byLeft ay))
       (mean w (pulse0 bu au) (pulse1 bv av))
-      (outerMix w (pulse0 bx ax) (pulse1 by ay) (pulse0 bu au) (pulse1 bv av))
+      (outerMix w (pulse0 bx ax) (pulse1 byLeft ay) (pulse0 bu au) (pulse1 bv av))
       (mix w zx zy) := by
   sorry
 
@@ -190,7 +192,7 @@ theorem central_moments (s : Shape) {a b u v h : ℝ} (hd : CentralDomain a b u 
 
 /-- Theorem 2. Intentional challenge hole. -/
 theorem central_certificate (w a b u v h a' b' u' v' h' : ℝ)
-    (hw : 0<w) (hw' : w<1) (hd : CentralDomain a b u v h)
+    (hw : 0 < w) (hw' : w < 1) (hd : CentralDomain a b u v h)
     (hd' : CentralDomain a' b' u' v' h') :
     Certificate
       (dataL w original0 original1 (centralEdges original0 a b u v h)

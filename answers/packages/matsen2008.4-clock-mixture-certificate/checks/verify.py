@@ -142,7 +142,7 @@ def run():
     result={'central_source_fixtures':nsource,'clock_parameter_checks':nclock,
       'crossed_clock_mixtures_rejected':nreject,'factorization_identities':nfour,
       'independent_flip_law_even_moments':nprob,'eleven_coordinate_noise_corners':nnoise,
-      'within_class_rate_mixture_boundary':True,'lean_compilation':'not run'}
+      'within_class_rate_mixture_boundary':True}
     print(json.dumps(result,indent=2))
     return result
 

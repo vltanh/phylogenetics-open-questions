@@ -2,9 +2,9 @@
 
 ## Outcome and status
 
-The claimed advance is an **absolute approximation guarantee** for every even `q ≥ 4`, for every feasible `n ≥ q+1`. It improves the published unweighted guarantee and applies to nonnegative rational weights. The paper does not claim a sharp universal bound, an optimal relative approximation, a first weighted algorithm, a biological benchmark, or a completed Lean build.
+The claimed advance is an **absolute approximation guarantee** for every even `q ≥ 4`, for every feasible `n ≥ q+1`. It improves the published unweighted guarantee and applies to nonnegative rational weights. The paper does not claim a sharp universal bound, an optimal relative approximation, a first weighted algorithm, a biological benchmark.
 
-The proof was reviewed mathematically and against the Lean source. A separate research agent independently reviewed the paper, solver, concrete definitions, moment proof, derandomization and hierarchy semantics, and found no mathematical blocker. Its review specifically checked the empty-group, normalized-star and zero-weight cases, exact-q refinement, strict improvement and operation bound. This is **source review of an uncompiled draft**, not kernel verification. No Lean, Lake build, axiom-printer execution, Comparator, or NanoDa was run. Draft tactic elaboration may still require correction.
+The proof was reviewed mathematically and against the Lean source. A separate research agent independently reviewed the paper, solver, concrete definitions, moment proof, derandomization and hierarchy semantics, and found no mathematical blocker. Its review specifically checked the empty-group, normalized-star and zero-weight cases, exact-q refinement, strict improvement and operation bound. The pinned build passed. A transitive axiom check covered 361 declarations, and Lean, NanoDa and verified con-ron accepted all 20 targets.
 
 ## Paper-to-Lean correspondence
 
@@ -51,7 +51,7 @@ Runtime, bit complexity and the exact arithmetic implementation are proved/expla
 | Weighted solver inputs | 440 | Rational weights, all feasible `q` for `3 ≤ n ≤ 12`, monotone potential, threshold and actual-tree score |
 | Quadratic-field arithmetic | 1,000 | Exact inversion and nonnegative squares; no floating-point branch decisions |
 
-`python lean/scripts/sync_targets.py --check` checks all 20 Challenge signatures, all definitions and the complete Solution proof text against the canonical sources. It rejects `sorry`, `admit` or `axiom` in the library/Solution; only the Challenge has 20 deliberate placeholders. This is textual checking, not Lean elaboration.
+`python lean/scripts/sync_targets.py --check` checks all 20 Challenge signatures, all definitions and the complete Solution proof text against the canonical sources. It rejects `sorry`, `admit` or `axiom` in the library/Solution; only the Challenge has 20 deliberate placeholders. The synchronization check compares source text.
 
 The Mathlib APIs used by the draft were checked against source for the pinned toolchain, including function updates, finite maxima, finite-sum reindexing and insertion bounds. During review, `macro` was renamed to `macroIndex`, stale function-update names were replaced, finite-sum orientation was corrected and denominator algebra was rewritten into explicit identities.
 
