@@ -1,0 +1,7 @@
+# Credit and verification
+
+Joseph Felsenstein and Gary A. Churchill posed the question in “Possible Future Extensions,” p. 100. The-Anh Vu-Le directed the research and commissioned the package. OpenAI Codex produced the model, manuscript, exact-rational implementation, and draft Lean statements. A separate Codex pass reviewed the variable elimination, noncrossing contact proof, and likelihood-ratio reduction, and identified the need to bound the oracle output bit length explicitly. The manuscript includes that bound.
+
+The Lean definitions use the pruning likelihoods as supplied single-column probabilities. A Lean state may be instantiated by the finite set of allowed class–rate pairs. The program uses ordinary rational tables and the draft Lean specification states the same algorithm with real-valued functions depending on explicit scopes. Theorem 4 is represented by the two-tip emission identity, a polynomial numerator and denominator bit bound and the unique decoding integer from the explicit positive likelihood instance. The CTMC matrix-exponential interpretation of the input kernel and Valiant's complexity-class theorem remain in the manuscript.
+
+The eight theorem bodies in `lean/ContactField/Results.lean` are unfinished and marked with `sorry`. The companion Challenge has eight corresponding statement gaps by design. The Solution forwards to the draft library. No Lean compilation, kernel check, or Palomar submission was performed. No proof of the manuscript is marked formally verified.

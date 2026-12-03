@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact likelihood for phylogenetic rates on a protein contact graph"
+  description: >-
+    A draft Lean specification of phylogenetic likelihood under a sequence HMM
+    with additional contact factors on the hidden structural and rate labels.
+    The statements cover normalized likelihood, variable elimination and its
+    width bound, noncrossing contacts, and the explicit likelihood oracle
+    instance for counting independent sets.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS", "math.CO"]
+  msc2020: ["92D15", "05C85", "68Q25"]
+
+sources:
+  - title: "Exact likelihood for phylogenetic rates on a protein contact graph"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/felsenstein1996.2-contact-field/answers/packages/felsenstein1996.2-contact-field/docs"
+    relationship: other
+    note: "Working manuscript in TeX and PDF with the full proofs."
+  - title: "A Hidden Markov Model Approach to Variation Among Sites in Rate of Evolution"
+    authors: ["Joseph Felsenstein", "Gary A. Churchill"]
+    id: "doi:10.1093/oxfordjournals.molbev.a025575"
+    type: article
+    location: "Molecular Biology and Evolution 13 (1996), 93–104"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "The structural-HMM extension is posed on page 100."
+  - title: "The Complexity of Enumeration and Reliability Problems"
+    authors: ["Leslie G. Valiant"]
+    id: "doi:10.1137/0208032"
+    type: article
+    location: "SIAM Journal on Computing 8 (1979), 410–421"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Problem 7 supplies the #P-hardness source via the complement bijection."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The eight theorem statements are represented with definitions and a
+    Challenge/Solution pair. Lean compilation is deferred. All eight proof
+    bodies in the library are unfinished. The manuscript gives the proofs and
+    the bit-complexity consequence of the integer decoding result.
+  sorry_count: 8
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex researched the problem, wrote the paper, prepared exact-rational tests and drafted the Lean specifications."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "workspace machine"
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "A separate Codex pass reviewed the variable elimination, noncrossing width and positive likelihood-ratio proofs."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+
+fidelity:
+  divergences: >-
+    The Lean model takes precomputed single-column tree likelihoods.
+    The hardness declarations state the two-tip kernel emission, polynomial
+    bit-length bound and unique integer recovery. The CTMC embedding,
+    positive-time rate interpretation and Valiant implication remain in the
+    manuscript. Arithmetic operations are represented by the replacement-cost
+    and factor-count bounds of Theorem 2.
+
+review:
+  status: "self-assessed"
+  reviewers: ["OpenAI Codex"]
+  notes: "Manuscript proofs reviewed by a separate agent. Lean elaboration and kernel verification are pending."
+
+alignment:
+  namespace: "ContactFieldChallenge"
+  statements:
+    - source: "Theorem 1"
+      lean: "ContactFieldChallenge.normalized_likelihood"
+      status: "stated"
+    - source: "Theorem 2"
+      lean: "ContactFieldChallenge.exact_elimination"
+      status: "stated"
+    - source: "Theorem 2"
+      lean: "ContactFieldChallenge.elimination_cost"
+      status: "stated"
+    - source: "Theorem 2"
+      lean: "ContactFieldChallenge.factor_width"
+      status: "stated"
+    - source: "Theorems 1 and 2"
+      lean: "ContactFieldChallenge.likelihood_elimination"
+      status: "stated"
+    - source: "Theorem 3"
+      lean: "ContactFieldChallenge.noncrossing_width"
+      status: "stated"
+    - source: "Theorem 4, two-tip likelihood formula"
+      lean: "ContactFieldChallenge.distinct_tips_emission"
+      status: "stated"
+    - source: "Theorem 4, explicit one-call integer recovery"
+      lean: "ContactFieldChallenge.positive_likelihood_reduction"
+      status: "stated"
