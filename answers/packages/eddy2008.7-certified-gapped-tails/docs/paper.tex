@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\title{Computing null tails for normalized gapped alignment}
+\author{Draft for Formal Phylogenetics \and OpenAI Codex, AI research assistance}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For global and glocal profile models with rational probabilities, we give finite null-tail guarantees for Viterbi and a worst-case obstruction for Forward. A score-augmented automaton gives a fully polynomial randomized relative approximation for lattice Viterbi tails. For arbitrary rational inputs it gives certified bounds at a prescribed score resolution. A simpler path sampler gives relative guarantees when an explicit bound on the number of high-scoring paths is small. Forward tails are \(\#\mathrm P\)-hard to compute, and testing emptiness is NP-complete even for an ordered match/delete profile with positive emissions under a uniform binary null. The hardness survives a positive score margin, glocal flanks and positive transition perturbations.
+\end{abstract}
+
+\section{Question and score definitions}
+
+Eddy~\cite[Discussion, p.~12]{eddy} asks whether fully probabilistic scoring can make significance estimation for global and glocal gapped alignments mathematically tractable. His p.~11 question concerns the shape of the null law. Here we consider computation of a prescribed finite upper-tail probability. Webber and Barton~\cite{wb} studied empirical global alignment significance. Kann et al.~\cite[Materials and Methods]{kann} calibrate semi-global scores using independent alignments and independent diagonals approximations. Newberg~\cite[Section 1.2]{newberg} samples sequence pairs via an exponentially weighted alignment ensemble. We use an exact conditional event for the best path and certify approximation error at a specified score or score resolution.
+
+Let \(H\) be a terminating rational profile HMM. Each transition is silent or emits one symbol from a finite alphabet \(\mathcal A\). A transition with an emission distribution can be written as one labeled arc per symbol, with the corresponding joint transition and emission probability. Parallel arcs retain their identity. Assume the silent subgraph is acyclic. Emitting loops can model insertions and glocal flanks. Fix target length \(L\) and put \(C_L=\PP_H(|W|=L)>0\). The null \(R_L\) draws \(L\) independent letters from a strictly positive rational row \(r\). The target length is given in unary.
+
+For a word \(w\) and compatible path \(\pi\), write
+\[
+ z_\pi(w)=\frac{\PP_H(\pi,w)}{C_L R_L(w)},\qquad
+ Z(w)=\sum_\pi z_\pi(w),\qquad Z_{\max}(w)=\max_\pi z_\pi(w).
+\]
+The Forward and Viterbi scores in bits are \(\log_2 Z(w)\) and \(\log_2 Z_{\max}(w)\), with log zero interpreted as \(-\infty\). The threshold is supplied as positive rational odds \(\theta\), which includes odds of an observed word. Taking raw odds against a geometric length null shifts both scores at fixed \(L\) by a common known amount.
+
+Unroll the machine over emitted lengths \(0,\ldots,L\). The resulting directed acyclic graph retains silent arcs within each layer. Source and accept arcs encode begin and end weights. The \(H\) probability on a path is the product of its arc probabilities. The score multiplier for a silent arc is its probability, and for an emitting arc it is its probability divided by \(r(a)\) for the emitted \(a\). Only positive arcs are retained. Thus \(z_\pi(w)\) is the product of the arc multipliers divided by \(C_L\). Let \(D\) be an upper bound on the number of arcs in a path, for instance the number of vertices in the unrolled graph. Summing \(H\) probabilities of length-\(L\) paths computes \(C_L\). All these sums have polynomial bit size, since the product of the denominators of all expanded arc weights is a common denominator and each expanded arc is used at most once per path.
+
+\section{Relative Viterbi significance}
+
+Write \(s=\log_2\theta\) and \(p_V(s)=R_L\{Z_{\max}\ge\theta\}\). Suppose first that the positive multipliers are powers \(b^{k_e}\) of a supplied common rational base \(b>1\) with integer exponents \(k_e\). The cumulative exponent lies in an interval of \(2D\max_e |k_e|+1\) integers. The magnitudes of exponents are bounded by the input bit sizes, since a reduced numerator or denominator of \(b^{k_e}\) grows at least as \(2^{|k_e|}\).
+
+\begin{theorem}[Viterbi approximation]\label{thm:v}
+Under the common-base lattice assumption, \(p_V(s)\) admits a fully polynomial randomized approximation scheme. Its complexity is polynomial in the machine description, \(L\), the rational bit sizes, \(\epsilon^{-1}\) for relative error \(\epsilon\) and \(\log(1/\alpha)\) for failure probability \(\alpha\). It has no dependence on the reciprocal of the tail probability or on the number of paths accepting any word.
+
+For arbitrary rational multipliers and any supplied \(\Delta>0\), one can construct tails \(p^-(s)\) and \(p^+(s)\) with
+\[
+ p_V(s+\Delta)\le p^-(s)\le p_V(s)\le p^+(s)\le p_V(s-\Delta).
+\]
+Both admit relative approximation with the same guarantee in time polynomial also in \(\max(1,\Delta^{-1})\). If no true score lies in \([s-\Delta,s+\Delta]\), both constructed tails equal \(p_V(s)\).
+\end{theorem}
+\begin{proof}
+Augment each unrolled vertex with an integer accumulator. A transition changes it by \(k_e\) and reads its original symbol or is silent. Start at zero and accept a terminal exponent \(k\) exactly when \(b^k\ge C_L\theta\), an exact rational comparison. This nondeterministic finite automaton accepts precisely the words of the Viterbi event. Its size is polynomial even if it has exponentially many accepting paths.
+
+To encode the null probability, choose a positive common denominator \(B\) for the null row and assign each symbol \(a\) an interval of \(B r(a)\) integers in \([0,B)\). Use binary blocks of \(\ell=\max(1,\lceil\log_2 B\rceil)\) bits. Replace each emitting transition by an automaton recognizing one block in its symbol interval. An interval comparator uses \(O(\ell)\) states, by maintaining the prefix comparison to both endpoints. Silent arcs can be removed by reachability closure while preserving the language. Each accepted word \(w\) has exactly \(B^L R_L(w)\) accepted binary codes of length \(\ell L\). Codes with blocks outside \([0,B)\) are rejected. The bit size of \(B\) is bounded by the sum of the input denominator bit sizes. Counting distinct accepted codes and dividing by \(B^L\) gives the desired probability. The algorithm of Arenas et al.~\cite[Theorem 6.1]{arenas}, and its faster successor of Meel and de Colnet~\cite[Theorem 1.1]{meel}, give fully polynomial randomized relative approximation for this binary count.
+
+For a general positive rational multiplier \(a_e\), let \(q\ge\max(1,D/\Delta)\) be an integer. Round \(q\log_2 a_e\) down and up to integers \(k_e^-, k_e^+\) and use the two accumulators separately. These integers and the threshold \(\lceil q\log_2(C_L\theta)\rceil\) are computed by comparing the corresponding rational raised to \(q\) with integer powers of 2. The comparisons and binary searches use polynomial time and bit space in \(q\) and the input bit sizes. The accumulator range has width \(O(D(qB_0+1))\), where \(B_0\) bounds the multiplier bit sizes. On every path the error on each side is at most \(D/q\le\Delta\). Maximization preserves the inequalities, which gives the claimed tail bracket. Approximate both endpoints at confidence \(1-\alpha/2\) and use \([\widehat p^-/(1+\epsilon),\widehat p^+/(1-\epsilon)]\) intersected with \([0,1]\) as a joint interval.
+\end{proof}
+
+The automaton argument also applies to other bounded additive maximum-path scores. Normalization gives an additional bound useful for a simpler sampler.
+
+\begin{theorem}[Sampling paths that exceed the threshold]\label{thm:cover}
+Use the exact lattice event of Theorem~\ref{thm:v}. Let \(N(w)\) count its accepting paths and \(U=\E_{R_L}N(W)\). The score-augmented graph computes \(U\), samples word-path pairs of law \(R_L(w)/U\) on accepting pairs, and computes \(N(w)\) given the word. If \(U=0\), the tail is zero. Otherwise \(U/N(W)\) under this sampling law is nonnegative and unbiased for \(p_V(s)\).
+
+Let \(\overline Z\) bound \(Z(w)\) uniformly, obtained by replacing each emitting transition's letter likelihood ratio by its maximum and summing resulting path products. We have \(U\le\theta^{-1}\). When \(U>0\),
+\[
+ 1\le U/p_V(s)\le K=\left\lfloor\overline Z/\theta\right\rfloor .
+\]
+The average of \(\lceil3K\epsilon^{-2}\log(2/\alpha)\rceil\) independent samples has relative error at most \(\epsilon\in(0,1)\) with probability at least \(1-\alpha\).
+\end{theorem}
+\begin{proof}
+Give each emitting edge in the score graph its null probability \(r(a)\), and each silent edge weight 1. The backward weight at the source sums \(R_L(w)\) over all accepting pairs and is \(U\). Choosing each edge with probability proportional to its weight times its destination's remaining weight samples exactly this joint law, by telescoping. Counting paths in the graph with symbols restricted to the sampled word gives \(N(w)\). The original path identities are retained in both recursions.
+
+The marginal word probability is \(R_L(w)N(w)/U\), which proves unbiasedness and \(\E[(U/N(W))^2]\le U p_V(s)\). This is the weighted union incidence estimator of Karp, Luby and Madras~\cite[Section 3]{klm}, implemented without enumerating the component sets. Since each accepting path contributes at least \(\theta\) to \(Z(w)\), we have \(N(w)\theta\le Z(w)\) and \(U\theta\le \E_{R_L}Z(W)=1\). For the envelope, fix a hidden transition path before choosing letters, maximize over the letter at each emission, and sum the resulting weights over paths, dividing by \(C_L\). This bounds every \(Z(w)\) and is computed by another length-layered recursion. Thus \(N(w)\le K\). Finally \(1/N(W)\in[0,1]\) and has mean \(p_V(s)/U\ge1/K\). The multiplicative Chernoff bound gives failure probability at most \(2\exp[-\epsilon^2 M/(3K)]\) for \(M\) samples.
+\end{proof}
+
+Graph recursions and each multiplicity query use polynomial time in the accumulator graph size. Rational traceback choices can be sampled by integer rejection of unused binary encodings in expected polynomial time. Either rounded graph also admits this sampler. In the upper rounded graph each accepting path has true odds at least \(\theta 2^{-\Delta}\), so the analogous bound uses \(K=\lfloor 2^\Delta\overline Z/\theta\rfloor\). The cap can be useful near the endpoint. Theorem~\ref{thm:v} remains applicable when the cap is large.
+
+\begin{theorem}[Exact-tail sampling with rounded scores]\label{thm:thinning}
+For arbitrary positive rational multipliers, build the upward-rounded graph and let \(N_+(w)\) be its accepting path count, \(U_+=\E_{R_L}N_+(W)\), and \(p=p_V(s)\). It is possible to certify \(p=0\) in polynomial time. If \(p>0\), there is a sampler for the exact conditional null law given \(Z_{\max}\ge\theta\), including ties. The expected number of path samples per returned word is \(U_+/p\). For \(\epsilon,\alpha\in(0,1)\), stop after \(k=\lceil8\epsilon^{-2}\log(2/\alpha)\rceil\) returned words. With \(T\) total attempts, \(U_+ k/T\) estimates \(p\) to relative error \(\epsilon\) with probability at least \(1-\alpha\). Also \(U_+\le 2^\Delta/\theta\).
+\end{theorem}
+\begin{proof}
+To certify emptiness, maximize the Viterbi odds jointly over paths and all words using a length-layered maximum-product recursion. Each emitted letter can be chosen at its arc, so the recursion gives the exact largest possible odds. All null word probabilities are positive. Thus the event is empty precisely when the largest odds are below \(\theta\).
+
+For each trial sample from the upward-rounded graph as in Theorem~\ref{thm:cover}, with proposal mass \(R_L(w)N_+(w)/U_+\). Recompute the exact Viterbi odds of that word by a rational recursion. If they reach \(\theta\), return the word with probability \(1/N_+(w)\). Every actual hit has \(N_+(w)\ge1\). Consequently the mass of a returned word on any trial is \(R_L(w)\mathbf 1_{\{Z_{\max}(w)\ge\theta\}}/U_+\). This proves both the conditional law and the trial success probability \(\mu=p/U_+\). The bound on \(U_+\) follows by taking null expectations of \(\theta 2^{-\Delta}N_+(w)\le Z(w)\).
+
+The waiting time \(T\) for \(k\) independent Bernoulli successes has mean \(k/\mu\). For the overestimate event \(k/T\ge(1+\epsilon)\mu\), consider the count among \(\lfloor k/[(1+\epsilon)\mu]\rfloor\) trials. Its upper Chernoff bound is \(\exp[-k(\log(1+\epsilon)-\epsilon/(1+\epsilon))]\le\exp[-k\epsilon^2/8]\). The inequality follows by integrating \(x/(1+x)^2\ge x/4\) on \([0,\epsilon]\). For the underestimate event, the count among \(\lceil k/[(1-\epsilon)\mu]\rceil-1\) trials is at most \(k-1\). Its mean is between \(k/(1-\epsilon)-1\) and \(k/(1-\epsilon)\). The lower Chernoff bound is at most \(\exp[-k\epsilon^2/2]\). Taking both bounds together gives the stated confidence.
+\end{proof}
+
+The overhead \(U_+/p\) may be large, for example when rounding includes a much larger nearby score atom. The confidence bracket and relative counting guarantee in Theorem~\ref{thm:v} apply separately to the rounded events.
+
+\section{Forward hardness in an ordered profile}
+
+Hardness of finding a most probable word for general HMMs predates Eddy~\cite{lyngso}. Here we give a counting reduction for the specific ordered match/delete architecture with true length conditioning and positive emission rows.
+
+Take a Boolean 3-CNF on \(n\) variables and \(m\ge1\) clauses, each with three distinct variables. Let \(L=n+1\), and take a uniform binary null. A compulsory neutral match emits the first background bit in the core. For each clause and each of its seven satisfying local assignments make a block of \(n\) ordered profile positions. Let \(b=7m\). Each block independently chooses either to emit every match or delete every position. This is an ordinary single order of match/delete positions. At either possible predecessor state, choose the next block's first match with probability \(1/b\) and its first delete otherwise. Inside a block, continue along the chosen match or delete chain. There are \(bn+1\) match positions. In an emitting block, the three prescribed bits are emitted correctly with probability \(1-\eta\) and flipped with probability \(\eta=1/(8m)\). All other positions use the null row.
+
+The global length event forces exactly one block to emit. Conditional on this length, the selected block is uniform. Write \(x\in\{0,1\}^n\) for the observed word after the neutral bit and \(u_c\) for the unique assignment to the three clause variables that falsifies clause \(c\). Set \(f_\eta(x_i,v)=1-\eta\) for agreement and \(\eta\) otherwise. The sum of \(\prod_{i\in c} f_\eta(x_i,v_i)\) over all eight local assignments \(v\) is 1. The Forward odds are therefore
+\begin{equation}\label{eq:sat}
+ Z(x)=\frac{8}{7}\left(
+   1-\frac1m\sum_{c=1}^m\prod_{i\in c}f_\eta(x_i,(u_c)_i)\right).
+\end{equation}
+If \(x\) satisfies a clause, its term in the sum is at most \(\eta\). If it falsifies that clause, the term is \((1-\eta)^3\ge1-3/(8m)\ge5/8\).
+
+\begin{theorem}[Hardness of Forward significance]\label{thm:hard}
+With a uniform binary null, rational parameters and a unary target length, deciding whether a Forward tail has positive probability is NP-complete. Computing the number of words in the tail is \(\#\mathrm P\)-complete under polynomial-time counting reductions. These claims already hold for global ordered match/delete profiles and for their glocal unihit extensions with geometric background flanks. They hold with strictly positive emissions and polynomial separation in odds between the threshold and every word. The construction can make every admissible transition positive. A fully polynomial randomized relative approximation scheme for all these tails would imply \(\mathrm{NP}=\mathrm{RP}\), even under a promise of positive probability.
+\end{theorem}
+\begin{proof}
+If all clauses are satisfied, \(Z(x)\ge(8/7)(1-1/(8m))\). If any clause fails, \(Z(x)\le(8/7)(1-5/(8m))\). Use threshold \(\theta=(8/7)(1-1/(2m))\), at distance at least \(1/(7m)\) from either range. Under the binary null the tail probability is \(2^{-n}\) times the number of satisfying assignments. Counting all length-\(L\) words gives twice that count because the sentinel bit is free. The standard hardness of counting satisfying assignments~\cite{valiant} applies with clauses of exactly three distinct variables. Indeed the usual gate encoding has unique extensions to clauses of width at most three. If a clause is shorter, pad it by including all sign choices of fresh distinct variables in the missing positions. Satisfying assignments leave those padding variables free, which multiplies the count by a known power of two. Tautological clauses can be removed and repeated literals consolidated. Membership in NP and in \(\#\mathrm P\) follows by guessing a length-\(L\) word and computing its Forward score and the length probability by exact rational dynamic programming.
+
+For glocal mode, graft two independent geometric flanks emitting uniform background. Let \(p\in(0,1)\) be the continuation probability, such as \(L/(L+2)\). Only cores with zero or one emitting block fit the observed length. Their raw core weights are \(P_0=(1-1/b)^b\), \(P_1=(1-1/b)^{b-1}\). Including flank placements, the length weights are
+\[
+ C_0=(1-p)^2 Lp^{L-1}P_0,\qquad C_1=(1-p)^2P_1 .
+\]
+A zero-block core and its flanks emit the null word law. A one-block core fills the target, so its flanks are empty. The glocal conditional odds are \((C_0+C_1 Z(x))/(C_0+C_1)\). With the same affine transformation of \(\theta\), the tail counts are unchanged. Since \(C_0/C_1\le L\), the odds margin is at least \(1/[7m(L+1)]\).
+
+To make the transition probabilities positive, mix each original core transition row with a strictly positive row on its permitted successors with mixing probability \(\zeta\). Newly enabled insertion states can use the background emission law and positive exits. Couple the two generators until the first mixing choice. The unperturbed run has at most a polynomial number \(M\) of core decisions. Thus the probability of any word, and the total length probability, each change by at most \(M\zeta\). With original length probability \(C>0\) and \(M\zeta\le C/2\), the resulting change of a conditional odds value is at most \(4M\zeta 2^L/C\). Choose a positive rational \(\zeta\) with this bound less than half the original margin. The bit lengths are polynomial, as all quantities in this choice are explicit rationals. The perturbed graph still has acyclic silent transitions. Insertion loops have positive exits and the complete generator terminates almost surely. The tail event stays the same.
+
+A relative approximation yields a bounded-error decision whether the count is positive. Applying it to residual formulas with sufficiently small per-query error constructs a satisfying assignment by self-reduction, and deterministic verification gives an RP algorithm. For the positive-probability promise, use a selector between the original constraints and a single forced assignment. A Boolean formula expressing this disjoint choice has \(1+\#\mathrm{SAT}\) solutions before the known padding multiplicity. A constant relative approximation distinguishes 1 from at least 2 after dividing by the known factors. The same self-reduction and verification apply.
+\end{proof}
+
+Even lattice Viterbi tails can be \(\#\mathrm P\)-hard to compute exactly. Make one block per clause that emits its falsifying triple deterministically and other positions uniformly, and give each block retention probability \(1/2\). Conditional on exactly one retained block, a path has odds \(8/m\) when its clause fails and zero otherwise. The positive local multipliers are powers of 2. The Viterbi tail at \(8/m\) then counts assignments falsifying at least one clause, yielding the satisfying count by subtraction from the known total. Theorem~\ref{thm:v} still gives a relative approximation for this family.
+
+\section{Scope and attribution}
+
+The results give finite Viterbi significance guarantees for global and glocal gapped profiles and a worst-case boundary for general relative Forward calibration. Practical runtime on full-sized profiles, a uniformly polynomial exact-score Viterbi approximation without a margin, and structure-based methods for typical Forward models remain open here. The derivations use the finite probability laws and complement methods based on enumerating words or discretizing the whole dynamic programming vector.
+
+Sean R. Eddy posed the question and specified the score and length conventions. The-Anh Vu-Le directed the research. OpenAI Codex derived the profile constructions and drafted the mathematics, finite checks and Lean statements with AI assistance. Independent mathematical review and Lean proofs are pending.
+
+\begin{thebibliography}{9}
+\bibitem{eddy}
+S.~R. Eddy.
+A probabilistic model of local sequence alignment that simplifies statistical significance estimation.
+\emph{PLoS Computational Biology} 4(5):e1000069, 2008.
+\href{https://doi.org/10.1371/journal.pcbi.1000069}{doi:10.1371/journal.pcbi.1000069}.
+
+\bibitem{wb}
+C.~Webber and G.~J. Barton.
+Estimation of P-values for global alignments of protein sequences.
+\emph{Bioinformatics} 17(12):1158--1167, 2001.
+\href{https://doi.org/10.1093/bioinformatics/17.12.1158}{doi:10.1093/bioinformatics/17.12.1158}.
+
+\bibitem{kann}
+M.~G. Kann, S.~L. Sheetlin, Y.~Park, S.~H. Bryant and J.~L. Spouge.
+The identification of complete domains within protein sequences using accurate E-values for semi-global alignment.
+\emph{Nucleic Acids Research} 35(14):4678--4685, 2007.
+\href{https://doi.org/10.1093/nar/gkm414}{doi:10.1093/nar/gkm414}.
+
+\bibitem{newberg}
+L.~A. Newberg.
+Significance of gapped sequence alignments.
+\emph{Journal of Computational Biology} 15(9):1187--1194, 2008.
+\href{https://doi.org/10.1089/cmb.2008.0125}{doi:10.1089/cmb.2008.0125}.
+
+\bibitem{arenas}
+M.~Arenas, L.~A. Croquevielle, R.~Jayaram and C.~Riveros.
+\#NFA admits an FPRAS: Efficient enumeration, counting, and uniform generation for logspace classes.
+\emph{Journal of the ACM} 68(6):48, 2021.
+\href{https://doi.org/10.1145/3477045}{doi:10.1145/3477045}.
+
+\bibitem{meel}
+K.~S. Meel and A.~de Colnet.
+Towards practical FPRAS for \#NFA: Exploiting the power of dependence.
+\emph{Proceedings of the ACM on Management of Data} 3(2):116, 2025.
+\href{https://doi.org/10.1145/3725253}{doi:10.1145/3725253}.
+
+\bibitem{klm}
+R.~M. Karp, M.~Luby and N.~Madras.
+Monte-Carlo approximation algorithms for enumeration problems.
+\emph{Journal of Algorithms} 10(3):429--448, 1989.
+\href{https://doi.org/10.1016/0196-6774(89)90038-2}{doi:10.1016/0196-6774(89)90038-2}.
+
+\bibitem{lyngso}
+R.~B. Lyngs{\o} and C.~N.~S. Pedersen.
+The consensus string problem and the complexity of comparing hidden Markov models.
+\emph{Journal of Computer and System Sciences} 65(3):545--569, 2002.
+\href{https://doi.org/10.1016/S0022-0000(02)00009-0}{doi:10.1016/S0022-0000(02)00009-0}.
+
+\bibitem{valiant}
+L.~G. Valiant.
+The complexity of enumeration and reliability problems.
+\emph{SIAM Journal on Computing} 8(3):410--421, 1979.
+\href{https://doi.org/10.1137/0208032}{doi:10.1137/0208032}.
+\end{thebibliography}
+\end{document}
