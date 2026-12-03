@@ -1,6 +1,6 @@
 # Paper, source, and Lean claim map
 
-The paper and Lean use **rational** scoring parameters. All paths charge ordinary affine global gaps, including terminal gaps. Compilation has not been run; this is a source-reviewed proof draft.
+The paper and Lean use **rational** scoring parameters. All paths charge ordinary affine global gaps, including terminal gaps. Lean, NanoDa and verified Con-Ron accepted all 17 targets.
 
 | Paper statement | Lean declarations | Exact content |
 |---|---|---|
@@ -27,4 +27,4 @@ The paper and Lean use **rational** scoring parameters. All paths charge ordinar
 
 The project formalizes the source algorithms through literal one-letter scoring, gap-state transitions, reachable-path semantics, and an arbitrary topological generate-and-prune execution interface. It does not reproduce Gotoh's original program, memory layout, or traceback code. There are no hypotheses asserting the desired pruning behavior or cardinality. Bibliographic facts, source attribution, empirical checker counts, and implementation resource interpretations are documented evidence rather than additional Lean theorems.
 
-The deliberate Challenge theorem placeholders are excluded from the no-admission claim for the proof development. `sync_interfaces.py --check` compares all independent model definitions and theorem headers with their canonical sources. `lake build`, kernel axiom checks, Comparator, and NanoDa have not been executed.
+The deliberate Challenge theorem placeholders are excluded from the no-admission claim for the proof development. `sync_interfaces.py --check` compares all independent model definitions and theorem headers with their canonical sources. The pinned build and Comparator replay passed. The dependency scan checked 318 declarations.

@@ -8,7 +8,7 @@ theorem block_data (c : Fin 3) :
     consumesA (block c) = 3 ∧ consumesB (block c) = 3 ∧
     timesA (block c) = List.ofFn (localA c) ∧
     timesB (block c) = List.ofFn (localB c) := by
-  fin_cases c <;> decide
+  fin_cases c <;> simp [allowed, block] <;> decide
 
 private theorem local_positive : ∀ c j : Fin 3,
     0 < localA c j ∧ 0 < localB c j := by decide
@@ -34,11 +34,20 @@ theorem blockSignature_injective (k : ℕ) :
   classical
   intro x y h
   funext b
+  let q : (Fin k × Fin 3) × (Fin k × Fin 3) := ((b, 0), (b, 0))
+  have inLo (z : Fin k → Fin 3) :
+      q ∈ (blockSignature z).lo ↔ localB (z b) 0 ≤ localA (z b) 0 := by
+    unfold blockSignature timeSignature
+    rw [Finset.mem_filter]
+    simp [q, stampA, stampB]
+  have inHi (z : Fin k → Fin 3) :
+      q ∈ (blockSignature z).hi ↔ localA (z b) 0 ≤ localB (z b) 0 := by
+    unfold blockSignature timeSignature
+    rw [Finset.mem_filter]
+    simp [q, stampA, stampB]
   apply local_decode
-  · have hh := congrArg (fun s => (((b, (0 : Fin 3)), (b, (0 : Fin 3))) ∈ s.lo)) h
-    simpa [blockSignature, timeSignature, stampA, stampB] using iff_of_eq hh
-  · have hh := congrArg (fun s => (((b, (0 : Fin 3)), (b, (0 : Fin 3))) ∈ s.hi)) h
-    simpa [blockSignature, timeSignature, stampA, stampB] using iff_of_eq hh
+  · exact (inLo x).symm.trans ((iff_of_eq (congrArg (fun s => q ∈ s.lo) h)).trans (inLo y))
+  · exact (inHi x).symm.trans ((iff_of_eq (congrArg (fun s => q ∈ s.hi) h)).trans (inHi y))
 
 /-- The ternary construction gives 3^k distinct signatures at a (3k,3k) cell. -/
 theorem blockFamily_card (k : ℕ) : (blockFamily k).card = 3 ^ k := by
@@ -108,7 +117,7 @@ private theorem allowed_prepend_block (c : Fin 3) {p : List Move} (hp : allowed 
   apply List.IsChain.append (block_data c).1 hp
   intro a ha b _
   rw [(block_data c).2.1] at ha
-  have : a = Move.D := by simpa using ha
+  have : a = Move.D := by simpa using ha.symm
   subst a
   simp
 
@@ -145,7 +154,7 @@ theorem block_score (k : ℕ) (x : Fin k → Fin 3) :
   have hb := (stamp_positive x).2
   rw [cross_cost_identity, nodeBase_complete 1 2 1 _ _
     (fun p => Nat.ne_of_gt (ha p)) (fun p => Nat.ne_of_gt (hb p))]
-  simp [blockSignature, Fintype.card_prod, Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc]
+  norm_num [blockSignature, Fintype.card_prod, Nat.mul_comm, Nat.mul_left_comm]
 
 /-- Moving the starting clock shifts every parsed letter time equally. -/
 theorem timesFrom_add (skip : Move) (p : List Move) (a b : ℕ) :
@@ -153,8 +162,9 @@ theorem timesFrom_add (skip : Move) (p : List Move) (a b : ℕ) :
   induction p generalizing a with
   | nil => simp [timesFrom]
   | cons m p ih =>
-      by_cases hm : m = skip <;>
-        simp [timesFrom, hm, ih, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+      simp only [timesFrom]
+      rw [show a + b + 1 = (a + 1) + b by omega, ih]
+      split_ifs <;> simp [Nat.add_comm]
 
 /-- Literal parser composition; gap-only moves still advance the clock. -/
 theorem timesFrom_append (skip : Move) (p q : List Move) (t : ℕ) :
@@ -192,7 +202,7 @@ theorem times_trace (skip : Move) (loc : Fin 3 → Fin 3 → ℕ)
       have hshift := timesFrom_add skip (trace (fun i => x i.succ)) 0 (width (x 0))
       simp only [Nat.zero_add] at hshift
       rw [show (block (x 0)).length = width (x 0) from rfl, hshift, ih]
-      simp [List.ofFn_succ, List.map_flatten, List.map_map, List.map_ofFn, Nat.add_assoc]
+      simp [List.ofFn_succ, List.map_flatten, List.map_ofFn, Function.comp_def, Nat.add_assoc]
 
 /-- The A timestamps read from the source path agree with the construction. -/
 theorem trace_timesA {k : ℕ} (x : Fin k → Fin 3) :

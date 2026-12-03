@@ -105,10 +105,12 @@ theorem terminal_exponential_general (k : ℕ) (hk : 0 < k) (K δ v : ℚ)
     3 ^ k ≤ (pruneCovered (terminalCandidates k) K δ v).card := by
   exact OneHotPruning.terminal_exponential_general k hk K δ v hδ hv
 
-theorem terminal_exponential_general (k : ℕ) (hk : 0 < k) (K δ v : ℚ)
-    (hδ : 0 < δ) (hv : δ < v) :
-    pruneCovered (terminalCandidates k) K δ v = terminalCandidates k ∧
-    3 ^ k ≤ (pruneCovered (terminalCandidates k) K δ v).card := by
+theorem terminal_exponential (k : ℕ) (hk : 0 < k) :
+    pruneCovered (terminalCandidates k) (7 * ((3 * k) * (3 * k) : ℕ)) 1 2 =
+      terminalCandidates k ∧
+    3 ^ k ≤
+      (pruneCovered (terminalCandidates k) (7 * ((3 * k) * (3 * k) : ℕ)) 1 2).card ∧
+    ∀ s ∈ terminalCandidates k, ∃ p, Realizes s.val p := by
   exact OneHotPruning.terminal_exponential k hk
 
 end OneHotPruningChallenge

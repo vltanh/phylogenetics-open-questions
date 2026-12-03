@@ -5,28 +5,6 @@ namespace OneHotPruning
 variable {M N : Type*} [Fintype M] [Fintype N]
     [DecidableEq M] [DecidableEq N]
 
-/-- At an interior cell, inspect the latest consumed row on each side.
-Both weak comparisons mean D; only the first means H; only the second means V.
-For arbitrary signatures with neither bit this total function returns V, but
-the one-column decoding theorem below never uses such an invalid pair. -/
-noncomputable def decodedMove (s : Signature (M × N)) (m : M) (n : N) : Move := by
-  classical
-  exact if (m, n) ∈ s.lo then
-    (if (m, n) ∈ s.hi then .D else .H)
-  else .V
-
-/-- The new row of the first profile, if the move consumes one. -/
-def newRowA (d : Move) (m : M) : Option M :=
-  match d with
-  | .H | .D => some m
-  | .V => none
-
-/-- The new row of the second profile, if the move consumes one. -/
-def newRowB (d : Move) (n : N) : Option N :=
-  match d with
-  | .H => none
-  | .V | .D => some n
-
 /-- The overwritten latest-row pair recovers the actual generating move.
 This proves H/V/D correspondence from the literal signature update. -/
 theorem decoded_advance (s : Signature (M × N)) (m : M) (n : N) (d : Move) :
