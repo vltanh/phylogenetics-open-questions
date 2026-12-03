@@ -1,0 +1,107 @@
+version: v0.4
+project:
+  name: Certified branch-length starts from unequal-rate reversible distances
+  description: Spectral perturbation and nonnegative WLS bounds with a population
+    parsimony counterexample.
+  authors:
+  - Formal Phylogenetics Project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D20
+  - 62F12
+sources:
+- title: Certified branch-length starts from unequal-rate reversible distances
+  authors:
+  - Formal Phylogenetics Project
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/blob/babeb74185af69eb7f40900a67cda8bbe5801b32/answers/packages/waddell1997-timereversible.3-certified-length-start/docs/paper.tex
+  relationship: other
+  note: Draft manuscript.
+- title: 'General time-reversible distances with unequal rates across sites: mixing
+    gamma and inverse Gaussian distributions with invariant sites'
+  authors:
+  - Peter J. Waddell
+  - Mike Steel
+  id: doi:10.1006/mpev.1997.0452
+  type: article
+  location: Molecular Phylogenetics and Evolution 8 (1997), Eq. (2) and p. 411
+  relationship: background
+  note: The population inverse transform and proposal for likelihood initialization.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Nine draft targets for matrix clipping, rate inversion, least-squares edge
+    bounds, and the strict star parsimony bias.
+  sorry_count: 9
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Literature audit, proof, numerical checks, Python, Lean, PDF and archive.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine
+    prompting_notes: Resolve the initializer question and defer Lean compilation.
+  spend_usd: not tracked
+fidelity:
+  divergences: Lean takes the compressed spectra, a deterministic frequency perturbation,
+    and a weighted design with a left inverse as input. It states the deterministic
+    error bounds and finite-mixture star mismatch lemma. The derivation of the sampling
+    radius, the explicit tree path rank argument, numerical inverse Gaussian and the
+    integration with an ML program are in the paper and Python.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI Codex
+  notes: Numerical checks passed. Lean and Comparator were deferred.
+alignment:
+  namespace: RateStartChallenge
+  statements:
+  - source: Theorem 1, Frobenius continuity of the scalar matrix function
+    lean: RateStartChallenge.frobenius_spectral_lipschitz
+    module: RateStart.Solution
+    status: stated
+  - source: Theorem 1, spectral clipping contracts distance to a feasible population
+      matrix
+    lean: RateStartChallenge.clipping_contracts_to_feasible
+    module: RateStart.Solution
+    status: stated
+  - source: Theorem 1, observable lower spectral margin
+    lean: RateStartChallenge.spectral_margin
+    module: RateStart.Solution
+    status: stated
+  - source: Theorem 1, weighted corrected-distance bound
+    lean: RateStartChallenge.corrected_distance_bound
+    module: RateStart.Solution
+    status: stated
+  - source: Theorem 2, nonnegative WLS projection bound
+    lean: RateStartChallenge.image_projection_bound
+    module: RateStart.Solution
+    status: stated
+  - source: Theorem 2, left-inverse edge coordinate bound
+    lean: RateStartChallenge.branch_coordinate_bound
+    module: RateStart.Solution
+    status: stated
+  - source: Theorem 2, tighter linear bound in the nonnegative unconstrained case
+    lean: RateStartChallenge.linear_inverse_row_bound
+    module: RateStart.Solution
+    status: stated
+  - source: Section 2, gamma with invariants in all-site units
+    lean: RateStartChallenge.gamma_all_sites_inverse
+    module: RateStart.Solution
+    status: stated
+  - source: Section 4, strict population parsimony bias in the symmetric star
+    lean: RateStartChallenge.symmetric_star_parsimony_bias
+    module: RateStart.Solution
+    status: stated
