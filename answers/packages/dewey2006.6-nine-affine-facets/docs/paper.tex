@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ind}{\mathbf{1}}
+\title{Nine facets for affine alignment with one exceptional letter}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the affine $(x,s,g)$ alignment model, align a uniform sequence to a sequence with one exceptional letter. Its summary hull has at most eleven vertices and nine facets, regardless of the lengths and the position of the exceptional letter. Both bounds are attained by the family $ACA^{m-2}$ versus $A^{m+3}$ for every $m\ge4$. We give exact formulas for its nine inequalities, constant-size hull construction for every position of the exceptional letter, and a way to recover alignment witnesses. The bound applies to the full hull before any score-region restriction.
+\end{abstract}
+
+\section{The source model and a length-independent family}
+Dewey, Huggins, Woods, Sturmfels and Pachter~\cite{dewey} observe in their Discussion, p.~0614, that the alignment polytopes in their sample have few facets. They propose studying their combinatorics to improve parametric alignment. Their 3D summary is $(x,s,g)$, counting mismatches, spaces and oriented gap runs. A gap run is a maximal block of spaces in one aligned row. A horizontal step $H$ consumes one residue of the first row, a vertical step $V$ consumes one of the second, and a diagonal step $D$ consumes one from each. Opposite gap steps may be adjacent. This is the unrestricted alignment convention, consistent with the Delannoy count for lengths 60 and 61 in the source introduction. Scores for all these alignments enter the hull, including score directions outside the biological cone.
+
+Dewey et al.'s algorithm probes candidate supporting planes with a fixed-score dynamic program. Pachter and Sturmfels~\cite{pachter} propagate projected path summaries, and Fern\'{a}ndez-Baca, Sepp\"al\"ainen and Slutzki~\cite{fernandez} bound parametric diagram sizes. Vinzant~\cite{vinzant} gives the sharp worst-case vertex-order bound $\Theta(n^{2/3})$ in the two-dimensional mismatch--space model. Those results do not give the intrinsic facets of a particular three-dimensional affine family. We do so for a small class that already attains dimension three.
+
+Write $m$ for the first row's length, $n$ for the uniform row's length, and $t$ for the exceptional position in the first row. Assume $m,n\ge1$ and $1\le t\le m$. Let $L=t-1$ and $R=m-t$. Use $d$ for the number of diagonal moves, so $s=m+n-2d$. This affine change preserves the face lattice. The first row is otherwise identical to the repeated letter of the second. Thus $x\in\{0,1\}$ and $x=1$ exactly when position $t$ is consumed by a diagonal step. The allowed $d$ ranges are
+\[
+  I_0=[0,\min(m-1,n)]\cap\mathbb Z,\qquad
+  I_1=[1,\min(m,n)]\cap\mathbb Z.
+\]
+
+\section{Exact extremal gap counts at each diagonal count}
+Let $h=m-d$ and $v=n-d$, the numbers of horizontal and vertical steps. Let $a_x,c_x$ be the constants
+\[
+ a_0=1+\lfloor L/2\rfloor+\lfloor R/2\rfloor,\quad c_0=1,
+ \qquad
+ a_1=\lceil L/2\rceil+\lceil R/2\rceil,\quad
+ c_1=\ind_{L>0}+\ind_{R>0}-1.
+\]
+Set $A_x=\min(m+n,a_x+2n)$ and $B_x=\min(2m+1,2n+c_x)$.
+
+\begin{theorem}[Gap-run envelopes]\label{thm:bounds}
+For each $d\in I_x$ the minimum and maximum attainable gap-run counts are
+\[
+ \begin{aligned}
+  g_x^-(d)&=\ind_{h>0}+\ind_{v>0}
+                  +\ind_{x=1\ \text{and}\ h>\max(L,R)},\\
+  g_x^+(d)&=\min(A_x-2d,\ B_x-d).
+ \end{aligned}
+\]
+\end{theorem}
+
+\begin{proof}
+Delete all $V$ steps temporarily. The remaining word $U$ has $m$ letters $H$ or $D$, with $U_t=H$ for $x=0$ and $U_t=D$ for $x=1$. Any choice of $U$ and placement of the $v$ copies of $V$ recovers a legitimate alignment. This description gives the displayed ranges of $d$.
+
+For the minimum, all $V$ steps can form one run at the beginning. When $U_t=H$, all $H$ steps can form one run that contains position $t$. When $U_t=D$, all $H$ steps can fit in one side if $h\le\max(L,R)$. Otherwise each side must contain an $H$, so the distinguished $D$ separates at least two runs. Use one run per occupied side. These choices attain the lower bound.
+
+For the maximum, fix a word $U$ with $r$ horizontal runs. There are $m+1$ slots for copies of $V$, and $h-r$ of the slots separate adjacent $H$ steps. Occupying any slot creates one vertical run. Occupying one of the latter slots also splits a horizontal run. Choose $q=\min(v,m+1)$ slots, preferring those that split runs, and put any extra copies in an occupied slot. The resulting maximum for this $U$ is
+\[
+       r+q+\min(q,h-r)=q+\min(h,r+q).
+       \tag{1}
+\]
+It remains to maximize $r$ before inserting the $V$ steps.
+
+For $x=0$, the distinguished $H$ contributes its run. A side of length $\ell$ with $u$ letters $H$ can add at most $\min(u,\ell-u)$ other runs, since each needs a separating $D$ from the distinguished run or another run. Alternating $D,H$ outward from the marked position attains the bound. For $x=1$, the two sides are separated by $D$. In a side of length $\ell$ with $u$ letters $H$ the maximum is $\min(u,\ell-u+1)$, attained by alternating the runs and separating them with $D$.
+
+To apportion the $H$ letters between the two sides, take the largest available discrete increments of the two side functions. These increments decrease with $u$, so the largest $k$ can be taken as initial increments on each side. For $x=0$, allocate $k=h-1$. There are $a_0-1$ positive increments, the same number of negative increments, and the remaining ones are zero. The maximal total plus the distinguished run is $\min(h,a_0,d+1)$. For $x=1$, allocate $k=h$. There are $a_1$ positive increments, and the sum of all increments equals $\nu=\ind_{L>0}+\ind_{R>0}$, since a nonempty side consisting of $H$ has one run. The largest $h$ increments sum to $\min(h,a_1,\nu+d-1)$. In both cases the maximal horizontal-run count is
+\[
+                  r_x=\min(h,a_x,d+c_x).
+\]
+
+Substitute $r_x$ and $q$ into (1). The expression is the minimum of $h+q$, $a_x+2q$ and $d+c_x+2q$. Whenever $q=m+1$, the first entry is least since $h\le m$, $a_x\ge0$, and $d+c_x\ge0$. In expanding the minimum for $q=\min(v,m+1)$, the terms $a_x+2(m+1)$ and $d+c_x+2(m+1)$ can therefore be dropped. The four remaining lines have slopes $-2,-2,-1,-1$ as functions of $d$. Taking the better intercept for each slope gives the upper envelope stated in the theorem.
+\end{proof}
+
+\section{Facet enumeration and optimality of the bound}
+For $x=0,1$ let $Q_x$ be the hull of the feasible $(d,g)$ points in that layer. The minimum and maximum gap-run counts suffice because all other summaries with a fixed $d$ lie on the vertical segment between them.
+
+The upper envelope of either $Q_x$ is generated by its two extreme $d$ values and the intersection of its two upper lines when this is internal. This intersection has the integer diagonal count $d=A_x-B_x$. The lower envelope of $Q_0$ is the chord between its endpoints. Its lowest gap count is constant until a possible last-column decrease. In $Q_1$ the lower gap count can first decrease at $d=\min(L,R)+1$ and then decrease at the final $d$ when $h$ or $v$ becomes zero. Each intermediate stretch is constant. Its lower hull is generated by the two endpoints and the first point after the internal decrease if present. These descriptions also cover a layer supported on a single vertical line.
+
+Consequently $Q_0$ has at most five vertices, and $Q_1$ at most six. Both layers are exposed in the full hull by optimizing $\pm x$. Thus the full polytope
+\[
+           P=\conv\big(\{0\}\times Q_0\;\cup\;\{1\}\times Q_1\big)
+\]
+has at most eleven vertices.
+
+\begin{lemma}[Side facets of two planar layers]\label{lem:side}
+Suppose $P$ has dimension three, and put $H_i(w)=\max_{y\in Q_i}w\cdot y$. Its side facets are in bijection with planar rays $\mathbb R_{>0}w$ on which at least one layer has an exposed segment. The corresponding inequality is
+\[
+          w\cdot(d,g)+(H_0(w)-H_1(w))x\le H_0(w).
+          \tag{2}
+\]
+Each layer of dimension two supplies one additional cap facet.
+\end{lemma}
+\begin{proof}
+A supporting plane meeting both layers must tie their support scores. Eliminating its $x$ coefficient gives (2). If $w\ne0$, each layer exposes a point or a segment perpendicular to $w$. Crossing between layers adds one affine dimension. Thus such a face is a facet precisely when one of the two layer faces is a segment. A supporting face lying in just one layer is a facet exactly when it is the entire two-dimensional layer. This also accounts for layer segments by using their two perpendicular rays.
+\end{proof}
+
+\begin{theorem}[Sharp uniform facet bound]\label{thm:nine}
+The one-exception affine alignment polytope has at most nine facets, counted in its affine hull. The two bounds of eleven vertices and nine facets are attained for $ACA^{m-2}$ versus $A^{m+3}$ for every $m\ge4$.
+\end{theorem}
+\begin{proof}
+In full dimension, side facets admit at most two directions from upper slopes $-1,-2$, three from the one lower side of $Q_0$ and at most two lower sides of $Q_1$, and two from vertical ends. The two cap facets give the bound. If $P$ is two-dimensional, neither layer can be planar. The two layers then contain at most two vertices each, so $P$ has at most four sides. A segment has two relative facets.
+
+For the claimed family the upper lines in both layers are $2m+3-2d$ and $2m+1-d$, with a breakpoint at $d=2$ in the interior of both intervals. Layer 0 has a single horizontal lower boundary and two nonzero vertical edges. Layer 1 has the lower vertices $(1,3),(2,2),(m,1)$ with slopes $-1$ and $-1/(m-2)$. It also has two nonzero vertical edges. For $m\ge4$ all seven listed side rays are distinct. Both layers are two-dimensional. Counting their vertices gives $5+6=11$.
+\end{proof}
+
+The nine facets for this infinite family, in $(x,d,g)$ coordinates, are
+\[
+\begin{gathered}
+ 0\le x\le1,\qquad x\le d\le m-1+x,\qquad
+ d+g\le 2m+1,\qquad 2d+g\le 2m+3,\\
+ g+x\ge2,\qquad d+g\ge2+2x,\qquad
+ d+(m-2)g\ge 2m-4+2x.
+\end{gathered}
+\]
+The double inequalities each count as two. Substitution of $d=(m+n-s)/2$ gives the original coordinates. Higher-dimensional Dewey summaries are affinely equivalent on this input class because the sole mismatch type has count $x$ and the other mismatch counts vanish.
+
+\section{Algorithm, verification, and scope}
+After identifying the marked position in one input scan, the construction needs a constant number of arithmetic operations on lengths and the position to form the candidate layer vertices. Planar hulls and (2) give all the facets. The bit lengths of these values are logarithmic in the input lengths. For a witness at any vertex, build an extremal word from the proof of Theorem~\ref{thm:bounds}. Explicitly writing this witness takes linear time in the alignment length. The reference also covers relative facets in the degenerate dimensions. An independent affine-grid recurrence checks extrema, vertices and every relative facet. It checks all positive lengths through eight, 150 other short instances, and 97 members of the sharp family.
+
+The bound depends on the input class. Vinzant's binary examples with $\Omega(n^{2/3})$ projected vertices also imply $\Omega(n^{2/3})$ facets in Dewey's unrestricted affine model. Their mismatch--space projection has dimension two, so both a matching pair and a mismatching pair are available. At $d=0$ with both lengths at least two, the all-gap order can realize different gap counts. At $d=1$ a match and a mismatch can both be realized. Those summaries span three affine dimensions. Projection cannot increase the number of vertices, and a three-dimensional polytope has at least $V/2+2$ facets by minimum degree three and Euler's formula. This lower bound does not determine typical facet counts. The present draft supplies the exact native hull for one explicit class. The expected or worst-case affine facet counts for broad input collections remain open here.
+
+Colin N. Dewey, Peter M. Huggins, Kevin Woods, Bernd Sturmfels and Lior Pachter posed the question. The-Anh Vu-Le directed the project. OpenAI Codex developed the formulas, proof, reference solver, checks and Lean source draft. Lean and Comparator compilation were deferred.
+
+\begin{thebibliography}{9}\small
+\bibitem{dewey} C.~N.~Dewey, P.~M.~Huggins, K.~Woods, B.~Sturmfels and L.~Pachter. Parametric Alignment of Drosophila Genomes. PLoS Comput. Biol. 2(6), e73, 2006. \href{https://doi.org/10.1371/journal.pcbi.0020073}{doi:10.1371/journal.pcbi.0020073}.
+\bibitem{pachter} L.~Pachter and B.~Sturmfels. Parametric inference for biological sequence analysis. Proc. Natl. Acad. Sci. USA 101(46), 16138--16143, 2004. \href{https://doi.org/10.1073/pnas.0406010101}{doi:10.1073/pnas.0406010101}.
+\bibitem{fernandez} D.~Fern\'{a}ndez-Baca, T.~Sepp\"al\"ainen and G.~Slutzki. Parametric multiple sequence alignment and phylogeny construction. J. Discrete Algorithms 2(2), 271--287, 2004. \href{https://doi.org/10.1016/S1570-8667(03)00078-9}{doi:10.1016/S1570-8667(03)00078-9}.
+\bibitem{vinzant} C.~Vinzant. Lower bounds for optimal alignments of binary sequences. Discrete Appl. Math. 157, 3341--3346, 2009. \href{https://doi.org/10.1016/j.dam.2009.06.028}{doi:10.1016/j.dam.2009.06.028}.
+\end{thebibliography}
+\end{document}
