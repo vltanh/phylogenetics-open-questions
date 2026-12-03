@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Direct reconstruction of a rooted species tree from unrooted gene trees
+  description: >-
+    A draft formalization of the direct statistical estimator proposed for qr-star.7.
+    It states stability of the five-taxon margin decoder, shrinkage of its adaptive
+    insertion search, agreement along the deterministic exact-answer path, and the
+    resulting finite-locus risk and consistency on an IID product measure.
+  authors:
+    - The-Anh Vu-Le
+  responsible_maintainers:
+    - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, math.ST]
+  msc2020: [92D15, 62F12, 68W05]
+sources:
+  - title: Direct reconstruction of a rooted species tree from unrooted gene trees
+    authors: [The-Anh Vu-Le, OpenAI Codex]
+    type: original-proof
+    location: docs/paper.pdf
+    relationship: formalizes
+    note: Theorem 1, Lemma 2, and the combinatorial and probability arguments in Sections 4 and 5.
+  - title: 'QR-STAR: A Polynomial-Time Statistically Consistent Method for Rooting Species Trees Under the Coalescent'
+    authors: [Yasamin Tabatabaee, Sebastien Roch, Tandy Warnow]
+    id: doi:10.1089/cmb.2023.0185
+    type: article
+    location: Journal of Computational Biology 30 (2023), pp. 1146–1181
+    relationship: background
+    note: Section 6 p. 1168 poses the question, and Remark 2 gives the five-taxon starting point.
+    author_endorsement: not-contacted
+  - title: A maximum of positive-margin residuals for consistent species-tree rooting
+    authors: [The-Anh Vu-Le, OpenAI Codex]
+    type: original-proof
+    location: https://github.com/vltanh/phylogenetics-open-questions/pull/249
+    relationship: background
+    note: The finite signature table and margin comparison are established in the prior package for qr-star.6.
+  - title: Determining the evolutionary tree using experiments
+    authors: [Sampath K. Kannan, Eugene L. Lawler, Tandy Warnow]
+    id: doi:10.1006/jagm.1996.0035
+    type: article
+    relationship: background
+    note: Section 4.2 and following give adaptive rooted ordinal reconstruction by incremental insertion.
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Uncompiled Lean draft. The main source and the standalone Solution each have five
+    explicit proof holes, and the Challenge intentionally has all six proof holes.
+    The score, row conflicts, gap model, adaptive trace, centroid side-size condition,
+    total query budget, IID product measure, empirical frequencies, final risk, and consistency are stated.
+    Tree geometry, correct exact-oracle reconstruction and the marginal
+    MSC instantiation of the 105 rows are established or cited in the manuscript.
+  sorry_count: 5
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6.2]
+      framework: OpenAI Codex
+      tool_setup: Research, proof drafting, finite Python checks and source packaging under maintainer direction.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+        hardware: local machine
+  notes: OpenAI Codex prepared the draft and an independent agent checked the centroid case analysis exhaustively through eight taxa.
+fidelity:
+  divergences: >-
+    The direct-risk and consistency statements use the MSC gap condition and correctness
+    of the exact-answer program as explicit hypotheses. Centroid geometry and the bound
+    on the number of queries are modeled by a finite side
+    size condition and an explicit budget theorem. Finite table arithmetic is
+    checked by the companion Python code.
+review:
+  status: self-assessed
+  reviewers: [OpenAI Codex]
+  notes: Lean compilation and Comparator execution were deferred at the maintainer's request.
+alignment:
+  namespace: DirectRooted
+  statements:
+    - source: Lemma 2
+      lean: DirectRooted.local_stability
+      module: DirectRooted.Solution
+      status: sorry
+    - source: Section 4, the inequality for the excess candidate edges after a query
+      lean: DirectRooted.candidate_shrink
+      module: DirectRooted.Solution
+      status: sorry
+    - source: Theorem 1, query budget from the halving argument in Section 4
+      lean: DirectRooted.total_query_bound
+      module: DirectRooted.Solution
+      status: sorry
+    - source: Section 5, agreement along the exact-answer path
+      lean: DirectRooted.truth_path_agreement
+      module: DirectRooted.Solution
+      note: Proof written in source. Compilation was deferred.
+    - source: Theorem 1, finite-locus error bound
+      lean: DirectRooted.direct_risk
+      module: DirectRooted.Solution
+      status: sorry
+    - source: Theorem 1, pointwise consistency for the specified default margin
+      lean: DirectRooted.direct_consistency
+      module: DirectRooted.Solution
+      status: sorry
