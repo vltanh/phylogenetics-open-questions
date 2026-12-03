@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Fusing local and global libraries for normalized COFFEE SegmentDP}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+HGA-COFFEE proposes combining local and global pairwise libraries and changing its SegmentDP mutation accordingly. We normalize the evidence within each channel and use a blend to score a fixed two-profile window in the whole-alignment COFFEE ratio. Aligning two profile columns adds weighted library support and saves weighted pair-projection length. This yields an exact polynomial algorithm for any fixed blend. For uncertain blends, both worst-case score and pointwise improvement can be certified at interval endpoints. Deterministic maximin window realignment is NP-complete even for two rows with normalized libraries. A bounded Pareto computation gives an exact result when it completes and certified bounds otherwise.
+\end{abstract}
+
+\section{Source question and prior work}
+Liu, Huo and Wang build the HGA-COFFEE pairwise library from global Needleman--Wunsch alignments. In the conclusion they propose combining local and global information in the library and changing SegmentDP accordingly \cite[\S3.5 and p.~472]{hga}. Equation~(1) gives the global fitness as weighted library support divided by weighted pairwise projection length. Equation~(2) and Fig.~4 score a SegmentDP diagonal by counting supported intergroup pairs. The question concerns evidence on the input sequence pairs. It does not prescribe an external sequence database.
+
+T-Coffee already combines global and local pairwise alignments, initially ClustalW and Lalign, and then extends the resulting library by consistency through third sequences \cite[Fig.~1 and pp.~206--209]{tcoffee}. M-Coffee combines evidence from different aligners and examines redundancy and correlation among methods \cite[Methods and Discussion]{mcoffee}. PSI/TM-Coffee builds pairwise profile evidence from homologs drawn from sequence databases. The reports compare reduced and more redundant databases in that separate homology-extension setting \cite{psi,tm}. ProbCons uses pair-HMM match posterior probabilities and a consistency transformation \cite{probcons}. We use marginal support scores obtained from two declared families of pairwise candidates and keep their effects separately throughout the window optimization. The goal is to maximize the normalized HGA-COFFEE fitness over the SegmentDP neighborhood instead of replacing the original objective by an additive profile score. The parallel HGA draft uses the dense recurrence of the original unweighted local mutation as its reference \cite{parallel}. Here the local objective deliberately changes.
+
+\section{Two evidence channels}
+Fix a nonnegative pair weight $w_{ij}$ for each pair of input rows, used in both numerator and denominator. In the original COFFEE discussion the fixed pair weights are the percentage identities in the library \cite[p.~410]{coffee}. Our method accepts those or other fixed nonnegative rational weights. Within each source channel for $i,j$, let $M_k$ be an increasing set of matched residue pairs and $p_k\ge0$ its mass, with $\sum_k p_k>0$. For residue pair $(r,s)$ define the global and local support values
+\[
+ g_{ij}(r,s),\ l_{ij}(r,s)
+ =\frac{\sum_k p_k\,\mathbf 1\{(r,s)\in M_k\}}{\sum_k p_k}
+ \quad\text{in their respective channels}.
+\]
+Each value is the inclusion probability under a finite distribution over the supplied pair matchings. A global alignment can contribute all its paired residues. A local candidate contributes only its reported pairs. Both nonnegative coefficients are at most one, and the marginal supports of competing matches of a single residue sum to at most one in each channel. Rescaling all masses within a channel or splitting a candidate's mass among identical copies leaves the channel unchanged. These are mathematical statements about the declared library, with no assumption of calibrated biological probabilities.
+
+For $\theta\in[0,1]$, use blended support $(1-\theta)g_{ij}+\theta l_{ij}$. This generalizes the support indicator in COFFEE's numerator \cite[Eqs.~(1)--(2)]{coffee}. The denominator is unchanged: in each projected row pair retain any column containing a residue in at least one of the two rows, then weight its length by $w_{ij}$. The two channels share the same denominator. If the library mixture represents the true conditional distribution of pair matches, the resulting ratio is the expected weighted library agreement per projected column of the chosen alignment. Given an external library neither local nor global alignments are recomputed during the mutation. The reference can also construct one Needleman--Wunsch and one Smith--Waterman pairing per input pair under a simple declared substitution and gap score \cite{nw,sw}.
+
+\section{The full COFFEE ratio in a profile window}
+Take a window of the parent alignment and split its rows into two nonempty groups. Restrict the window to each group, remove its empty profile columns, and fix the resulting column orders. This is the neighborhood used by SegmentDP \cite[\S3.3]{hga}. Each new merge is described by a strictly increasing chain $C$ of matches between the two profile orders. Unmatched columns can be interleaved freely. Preserve all parent columns outside the window.
+
+Let $A_G,A_L,B$ be respectively the two support totals and the weighted length of the outside columns together with both profiles laid out separately. For each prospective match $e$ between two profile columns let $(u_G(e),u_L(e),d(e))$ be the additional weighted cross-group support in the two channels and the sum of weights of the cross-group pairs whose cells are both occupied. In particular, $0\le u_G(e),u_L(e)\le d(e)$.
+
+\begin{theorem}[Window ratio]
+The full COFFEE score of a merged offspring at blend $\theta$ is
+\begin{equation}
+ R_\theta(C)=
+ \frac{(1-\theta)(A_G+\sum_{e\in C}u_G(e))+
+               \theta(A_L+\sum_{e\in C}u_L(e))}
+      {B-\sum_{e\in C}d(e)} .
+\label{eq:ratio}
+\end{equation}
+If at least one positively weighted pair contains a nonempty row, the denominator is positive for every valid merge. The formula measures the whole resulting alignment, including both flanks.
+\end{theorem}
+
+\begin{proof}
+Within-group pair projections are unchanged by interleaving or joining columns because any added foreign-profile column is empty in the two rows. Consider a row pair with one row in each profile. If both residues are present in joined columns, the separated version contributes two projected columns, no shared residue-pair support, and length contribution $2w_{ij}$. The matched version contributes one column and the corresponding weighted supports. Its length contribution is $w_{ij}$. If at most one residue is present, the projections contribute the same score components before and after joining. Sum these changes. A nonempty input row in a positive-weight pair contributes at least one projected column in any alignment.
+\end{proof}
+
+\section{Exact optimization for a fixed blend}
+For a trial ratio $t$, subtract $t$ times the denominator from the numerator. By \eqref{eq:ratio}, the result is a constant plus a sum of edge gains
+\[
+ (1-\theta)u_G(e)+\theta u_L(e)+t\,d(e).
+\]
+An additive weighted alignment DP on the grid of two profile orders maximizes this quantity, including a predecessor traceback. In particular a cell with zero library support can have positive gain when it reduces the pair projection length.
+
+\begin{theorem}[Exact fractional SegmentDP]
+For a fixed rational blend, the optimal normalized score and a maximizing merge can be computed with $O(ab\log(B'+1))$ arithmetic operations after scoring all cells, where $a,b$ are the profile widths and $B'$ is $B$ after scaling all coefficients to integers. An empty profile admits only the empty chain. Otherwise, a single additive DP at the incumbent ratio certifies an optimum or produces a strict improvement.
+\end{theorem}
+
+\begin{proof}
+The sign of the maximum of numerator minus $t$ times denominator tells whether the best ratio is greater than, equal to, or less than $t$, since all denominators are positive \cite{dinkelbach}. Strictly positive slack gives a feasible better ratio at the maximizing traceback. The zero case yields an optimum.
+
+To bound the number of oracle calls, multiply all coefficients by a common integer so that all candidate numerators and denominators are integers. Denominators are between one and $B'$. The difference between two distinct feasible ratios is therefore at least $1/(B')^2$. All scores lie in $[0,1]$ because the normalized pair support per retained pair column is at most its weight. Bisect the interval from a feasible lower ratio to upper bound one. If the optimum exceeds the midpoint, one can replace the lower bound by the returned feasible ratio. If the optimum is less, replace the upper bound by the midpoint. After $O(\log(B'+1))$ calls the interval is narrower than the separation unless the exact optimum was already found. The maintained feasible lower witness then attains the optimum. Each oracle is a two-profile weighted chain DP on $ab$ cells, with no extra width coordinate needed for the ratio. The bit length of the common scale is bounded by the sum of the bit lengths of the input coefficient denominators.
+\end{proof}
+
+The result optimizes over all interleavings of the given window profiles. A solver that enforces an additional global column cap can include a saturated match count in the additive DP. Meeting a cap requires at least a prescribed number of matches, since the merged width is the two profile widths minus the number of matches. The reference reports the profile merge without imposing that extra cap.
+
+\section{Tolerance to channel weighting}
+For a fixed candidate $C$, $R_\theta(C)$ is affine in $\theta$. Consequently, on interval $[\theta_-,\theta_+]$ its worst score is the minimum of its two endpoint values. Moreover, $C$ improves or ties an incumbent across the whole interval if and only if it does so at both endpoints. This can be checked even when the alignments use different denominators. In particular it gives a rigorous test before using a proposed mutation when the mixture is uncertain.
+
+The optimization of the worst endpoint score can be harder than checking a single mutation. The following result concerns one deterministic output alignment.
+
+\begin{theorem}[Hardness of robust window optimization]
+For interval $[0,1]$, deciding whether a merge can reach a given worst-case score is NP-complete, even with two rows, one row per profile, unit pair weight, and each library channel normalized from a polynomial-size list of increasing matchings.
+\end{theorem}
+
+\begin{proof}
+Given a \textsc{Partition} instance with positive integers $a_1,\ldots,a_n$ and total $A$, use rows of lengths $n$ and $2n$. The two supported matches of left residue $i$ are
+$p_i=(i,2i-1)$ and $q_i=(i,2i)$. Under global support, $p_i$ has mass $a_i/C_{\max}$ and all $q_i$ have zero. Under local support, the corresponding values are swapped, where $C_{\max}=\max_i a_i$. To realize each channel as a probability distribution, choose a threshold uniformly from $[0,C_{\max}]$ and include all its supported matches whose $a_i$ reach that threshold. Distinct input values give only $O(n)$ atoms of rational mass. Each atom is a valid chain. This is a polynomial encoding on \textsc{Partition}'s ordinary binary inputs \cite{karp}.
+
+A merge containing one supported choice for every $i$ has projected length $2n$. If the selected $p_i$ correspond to a sum $S$ of weights, its worst ratio is $\min(S,A-S)/(2nC_{\max})$. For any other merge, retain its currently matched supported pairs and complete all unassigned slots by choosing one supported pair per slot. Discard the unsupported pairs first. This preserves all previously earned support and the new denominator is at most the old one, since at most $n$ pairs can be matched. Therefore a worst-case value of at least $A/(4nC_{\max})$ is achievable exactly when a partition exists. A chain is a polynomial-size certificate and the two endpoint scores are checkable directly.
+\end{proof}
+
+The reference uses an exact prefix DP on records $(G,L,H)$ of additional global numerator, additional local numerator and projected-length savings. At each grid cell it takes the two skip transitions and the matching transition. Componentwise larger records dominate smaller ones at the same cell. Any common completion adds the same remaining terms, so numerator growth and denominator reduction preserve this dominance at both endpoints. The final non-dominated records contain an optimum. With a common integer scale for both channels and lengths, each coordinate lies between zero and the scaled separated length. This yields a pseudo-polynomial bound on the number of distinct records per cell. A user cap on that frontier can trigger a faster bounded computation. Any feasible candidate gives a lower bound. Optimizing at either endpoint, or any fixed blend in the interval, gives an upper bound on the worst-case optimum. The program takes the least such upper bound among both endpoints and the midpoint. Its fallback lower bound evaluates the corresponding candidates and the incumbent. It reports whether the chosen merge additionally dominates the incumbent at both endpoints.
+
+\section{Examples and scope}
+In the first fixture, two conflicting supported pairs have scores $1/2$ and $9/20$. The former is best by numerator and forces a projected length of four. The latter can be accompanied by an unsupported match, attaining length three and full ratio $3/20>1/8$. Both library channels in this fixture are the same normalized distribution. The second fixture uses an artificial reference of three identical numbered correspondences, with the two channels containing different spurious matches. The fixed equal blend recovers all three reference pairs where either separate channel has a different unique optimum. The same reference is worst-case optimal over $[1/3,2/3]$. These are finite examples concerning the declared objective.
+
+The checker compares 150 synthetic windows and 6,831 merge chains against literal weighted pair projections, tests both pairwise source generators, and verifies the normalized hardness construction on 120 input families. The program implements a standalone window mutation with the fused library; replacement in the historical HGA executable and empirical accuracy on biological data remain open.
+
+\paragraph{Credit.}
+Li-fang Liu, Hong-wei Huo and Bao-shu Wang posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed the window ratio, optimization, robustness statements, implementation, independent checks and draft Lean. Lean and Comparator are deferred.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\bibitem{hga} L.-F. Liu, H.-W. Huo and B.-S. Wang. HGA-COFFEE: Aligning multiple sequences by hybrid genetic algorithm. \emph{ADMA 2005}, pp. 464--473. \href{https://doi.org/10.1007/11527503_56}{doi:10.1007/11527503\_56}.
+\bibitem{coffee} C. Notredame, L. Holm and D. G. Higgins. COFFEE: An objective function for multiple sequence alignments. \emph{Bioinformatics} 14(5), 407--422, 1998. \href{https://doi.org/10.1093/bioinformatics/14.5.407}{doi:10.1093/bioinformatics/14.5.407}.
+\bibitem{tcoffee} C. Notredame, D. G. Higgins and J. Heringa. T-Coffee: A novel method for fast and accurate multiple sequence alignment. \emph{Journal of Molecular Biology} 302(1), 205--217, 2000. \href{https://doi.org/10.1006/jmbi.2000.4042}{doi:10.1006/jmbi.2000.4042}.
+\bibitem{mcoffee} I. M. Wallace, O. O'Sullivan, D. G. Higgins and C. Notredame. M-Coffee: Combining multiple sequence alignment methods with T-Coffee. \emph{Nucleic Acids Research} 34(6), 1692--1699, 2006. \href{https://doi.org/10.1093/nar/gkl091}{doi:10.1093/nar/gkl091}.
+\bibitem{psi} J.-M. Chang, P. Di Tommaso, J.-F. Taly and C. Notredame. Accurate multiple sequence alignment of transmembrane proteins with PSI-Coffee. \emph{BMC Bioinformatics} 13(Suppl 4), S1, 2012. \href{https://doi.org/10.1186/1471-2105-13-S4-S1}{doi:10.1186/1471-2105-13-S4-S1}.
+\bibitem{tm} E. W. Floden et al. PSI/TM-Coffee: A web server for fast and accurate multiple sequence alignments of regular and transmembrane proteins using homology extension on reduced databases. \emph{Nucleic Acids Research} 44(W1), W339--W343, 2016. \href{https://doi.org/10.1093/nar/gkw300}{doi:10.1093/nar/gkw300}.
+\bibitem{probcons} C. B. Do, M. S. P. Mahabhashyam, M. Brudno and S. Batzoglou. ProbCons: Probabilistic consistency-based multiple sequence alignment. \emph{Genome Research} 15, 330--340, 2005. \href{https://doi.org/10.1101/gr.2821705}{doi:10.1101/gr.2821705}.
+\bibitem{parallel} Formal Phylogenetics research draft. Sparse SegmentDP and parallel replay for HGA-COFFEE. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1446}{Catalogue PR 1446}.
+\bibitem{nw} S. B. Needleman and C. D. Wunsch. A general method applicable to the search for similarities in the amino acid sequence of two proteins. \emph{Journal of Molecular Biology} 48(3), 443--453, 1970. \href{https://doi.org/10.1016/0022-2836(70)90057-4}{doi:10.1016/0022-2836(70)90057-4}.
+\bibitem{sw} T. F. Smith and M. S. Waterman. Identification of common molecular subsequences. \emph{Journal of Molecular Biology} 147(1), 195--197, 1981. \href{https://doi.org/10.1016/0022-2836(81)90087-5}{doi:10.1016/0022-2836(81)90087-5}.
+\bibitem{dinkelbach} W. Dinkelbach. On nonlinear fractional programming. \emph{Management Science} 13(7), 492--498, 1967. \href{https://doi.org/10.1287/mnsc.13.7.492}{doi:10.1287/mnsc.13.7.492}.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems. \emph{Complexity of Computer Computations}, pp. 85--103, 1972. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
+\end{thebibliography}
+\endgroup
+\end{document}
