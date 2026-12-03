@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Definitive quartet sets and reconstruction without the parent tree
+  description: >-
+    Draft Lean statements for erdos1997.1. The main results give a conditional
+    barrier for promised-unique reconstruction, a single-quartet oracle equivalence,
+    and an adaptive reconstruction and classification algorithm.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, cs.DS, cs.CC]
+  msc2020: [92D15, 68Q17, 05C85]
+sources:
+  - title: Definitive quartet sets and the complexity of reconstruction without the parent tree
+    authors: [The-Anh Vu-Le, OpenAI Codex]
+    type: original-proof
+    location: docs/paper.pdf
+    relationship: formalizes
+    note: Theorems 1 and 2 and Corollary 3, through finite probability and adaptive-oracle interfaces.
+  - title: Local quartet splits of a binary tree infer all quartet splits via one dyadic inference rule
+    authors: [Péter L. Erdős, Michael A. Steel, László A. Székely, Tandy J. Warnow]
+    type: article
+    location: Computers and Artificial Intelligence 16 (1997), pp. 217–227
+    relationship: background
+    note: Section 2 p. 219 poses the problem.
+    author_endorsement: not-contacted
+  - title: Complexity of finding multiple solutions to Betweenness and Quartet Compatibility
+    authors: [Maria Luisa Bonet, Simone Linz, Katherine St. John]
+    type: article
+    id: doi:10.1109/TCBB.2011.108
+    relationship: background
+    note: The published parsimonious instance reduction supplies the solution bijection.
+    author_endorsement: not-contacted
+  - title: NP is as easy as detecting unique solutions
+    authors: [Leslie G. Valiant, Vijay V. Vazirani]
+    type: article
+    id: doi:10.1016/0304-3975(86)90135-0
+    relationship: background
+    note: Theorem 1.1 and Corollary 3.4 supply the isolation argument used in the paper.
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Uncompiled draft. The semantic equivalence on promised families, the adaptive
+    classification, the partial-edge query bound, and the finite verification inequality
+    are stated. The chordal characterization, published reductions, tree geometry,
+    display graph width application, and complexity-class consequences are on paper.
+    Main and Solution contain six intentional unfinished proofs. The Challenge has six holes.
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6.2]
+      framework: OpenAI Codex
+      tool_setup: Source audit, proof drafting, exact finite Python checks, and source packaging.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+        hardware: local machine
+fidelity:
+  divergences: >-
+    The Lean program works with a fixed family of possible parent trees and a query
+    view map. The manuscript instantiates these interfaces with anchored quartet
+    splits, proves the geometry, and supplies runtime and reduction details. The
+    correctness of an exact-answer program and the isolation probability are explicit
+    hypotheses, and the published structural characterization is cited in the manuscript.
+review:
+  status: self-assessed
+  reviewers: [OpenAI Codex]
+  notes: Lean compilation and Comparator execution were deferred.
+alignment:
+  namespace: DefinitiveQuartets
+  statements:
+    - source: Theorem 2, singleton output agrees with the exact unique parent
+      lean: DefinitiveQuartets.singleton_trace
+      module: DefinitiveQuartets.Solution
+      status: sorry
+    - source: Theorem 2, a query with multiple feasible replies witnesses ambiguity
+      lean: DefinitiveQuartets.ambiguous_reply
+      module: DefinitiveQuartets.Solution
+      status: sorry
+    - source: Corollary 3, the two oracle reductions on promise families
+      lean: DefinitiveQuartets.unique_family_iff_single_extension
+      module: DefinitiveQuartets.Solution
+      status: sorry
+    - source: Theorem 2, attachment search budget
+      lean: DefinitiveQuartets.centroid_recursion_bound
+      module: DefinitiveQuartets.Solution
+      status: sorry
+    - source: Theorem 1, solution multiplicity for the zero-or-one cases
+      lean: DefinitiveQuartets.parsimonious_zero_one
+      module: DefinitiveQuartets.Solution
+      status: sorry
+    - source: Theorem 1, finite probability of verified decoding after isolation
+      lean: DefinitiveQuartets.verified_isolation
+      module: DefinitiveQuartets.Solution
+      status: sorry

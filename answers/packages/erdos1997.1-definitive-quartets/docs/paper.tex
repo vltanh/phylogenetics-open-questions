@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\RP}{\mathsf{RP}}
+\title{Definitive quartet sets and the complexity of reconstruction without the parent tree}
+\author{The-Anh Vu-Le \and OpenAI Codex}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We relate the structural characterization of definitive quartet sets to the reconstruction question of Erd\H{o}s, Steel, Sz\'ekely, and Warnow. A randomized polynomial-time decoder for all inputs promised to have a unique binary parent exists exactly if $\NP=\RP$. This follows by composing isolation with the published solution-preserving reduction to quartets. On restricted families we give an exact recognition and reconstruction procedure using $O(n\log n)$ compatibility tests, each on the original input with one quartet appended. In particular reconstruction and definitiveness are fixed-parameter tractable by display graph treewidth.
+\end{abstract}
+
+\section{The original question and its structural answer}
+Let $X$ be the specified set of $n\ge4$ labels. A binary $X$-tree has degree-three unlabeled internal vertices. Write $Q(T)$ for all its induced quartet splits. Two trees are identified when there is an isomorphism preserving leaf labels. For a collection $A$ of resolved quartets on subsets of $X$, let
+\[
+ \mathcal F_X(A)=\{T\text{ binary on }X:A\subseteq Q(T)\}.
+\]
+The paper of Erd\H{o}s, Steel, Sz\'ekely, and Warnow~\cite[Section 2, p.~219]{erdos} asks which subsets of $Q(T)$ determine $T$ and which permit polynomial-time reconstruction. This is catalogue question \texttt{erdos1997.1}. Here determining $T$ means $\mathcal F_X(A)=\{T\}$. The reconstruction algorithm receives $X,A$, with no supplied parent. A compatibility test asks whether $\mathcal F_X(A)$ is nonempty.
+
+Semple and Steel~\cite[Corollary 1.4]{semple} give an exact characterization by restricted chordal completions. Its quartet form is stated in Grünewald, Humphries, and Semple~\cite[Theorem 3.2, p.~10]{ghs}. For $A\subseteq Q(T)$, it says precisely that $A$ determines $T$ if and only if both conditions hold:
+\begin{enumerate}
+\item Every internal edge of $T$ is distinguished by a quartet of $A$, meaning the edge is the only split of $T$ separating the two pairs of that quartet.
+\item The partition intersection graph of $A$ has exactly one inclusion-minimal restricted chordal completion. The vertices are the two sides of each quartet, each marked with its quartet of origin, and edges join intersecting sides. A completion may add edges only between sides of different quartets.
+\end{enumerate}
+The more general statement in that source allows multifurcating display trees. A multifurcating tree displaying resolved quartets has at least two binary refinements displaying them. Thus uniqueness among binary $X$-trees equals uniqueness in the theorem. Definition of the partition intersection graph and applying the theorem require the scope to be $X$. If a label does not occur in $A$ and $n\ge4$, a compatible tree on all the other labels can be completed by attaching the omitted label to at least two different edges, so no such input is definitive. Corollary 2.3 of~\cite{ghs} gives a second characterization using the quartet graph.
+
+The supplied-parent problem of deciding if $\mathcal F_X(A)=\{T\}$ is coNP-complete~\cite[Corollary 3.4 in the author preprint]{bonet}\cite[Theorem 1]{habib}. The hardness of this test does not directly imply hardness of an algorithm guaranteed correct only when the input is definitive. Other familiar positive results are the original local-quartet condition~\cite{erdos}, the dyadic closure algorithm of Böcker, Bryant, Dress, and Steel~\cite[Lemma 4]{amalgam} when $A$ contains a definitive $n-3$-quartet subset, and the linked systems of Moan and Rusinko~\cite[Theorem 3.1]{linked}, which provide such subsets. These are criteria for a given quartet assignment. Universal coverage of all trees by a fixed set of four-taxon supports has a different quantifier, as in Steel and Sanderson~\cite{ss}.
+
+\section{The barrier for reconstruction under the uniqueness promise}
+\begin{theorem}[Promised-unique reconstruction]\label{thm:hard}
+The following are equivalent:
+\begin{enumerate}
+\item $\NP=\RP$.
+\item There is a randomized algorithm, polynomial in the length of $(X,A)$, which outputs the unique tree of $\mathcal F_X(A)$ with probability at least $2/3$ whenever $|\mathcal F_X(A)|=1$.
+\end{enumerate}
+There is no required output on incompatible or multiply compatible input. In particular, a deterministic polynomial-time decoder with this promise would imply $\NP=\RP$.
+\end{theorem}
+\begin{proof}
+For hardness we use the instance reduction in Bonet, Linz, and St. John~\cite[Section 2 and Theorems 2.1, 2.2, 3.1, 3.3 in the preprint]{bonet}. Their term ASP-reduction explicitly means a polynomial-time instance map with a bijection of solutions. Their chain runs from 3SAT through constrained not-all-equal 3SAT and constrained Betweenness to Quartet Compatibility. The final proof describes the map from any constrained betweenness instance to a quartet set $A$, with no input ordering, and establishes a bijection with unrooted binary displaying trees on the union of the quartet labels. The particular input formulas and constraints used in the chain meet the hypotheses of all its maps. Thus the composed map does not take a satisfying assignment as input and preserves zero and one solutions. Although their complexity application invokes a supplied parent in Corollary 3.4, the instance maps used here have no such requirement. Equivalently one may use the formula-only construction in Habib and Stacho~\cite[Theorems 4, 6, 8--10]{habib} after a parsimonious reduction from 3SAT to signed one-in-three SAT.
+
+Valiant and Vazirani~\cite[Theorem 1.1 and Corollary 3.4]{vv} give a randomized polynomial-time isolation reduction. On unsatisfiable input it never creates a satisfiable formula, and on satisfiable input it creates a uniquely satisfiable formula with at least inverse-polynomial probability. We can take a polynomial-size 3CNF without changing solution multiplicities: retain the input variables, introduce one variable per Boolean gate of a circuit for the resulting formula, enforce each gate equivalence by clauses of size at most three, and require the output gate true. Each input assignment extends uniquely to the gate values. If clauses of size exactly three with distinct literals are required, first introduce three fresh variables $u,v,w$ and include the seven sign choices of $u\vee v\vee w$ that leave only $u=v=w=0$. Then pad each short clause with one or two of these distinct false variables. Tautologies and repeated literals can be simplified first while retaining the declared input variables, for example by a tautological gate circuit if an unused variable needs explicit representation. The composition now produces an incompatible $A$ on a negative SAT instance and a definitive $A$ with inverse-polynomial probability on a positive one. A candidate tree is checked in polynomial time for binary shape, exact leaf set, and every required quartet. Run the assumed decoder with a polynomial timeout and accept only a verified candidate. The verifier never accepts on a negative SAT instance, and polynomial repetition raises the success probability above $1/2$ on positive inputs. This places SAT in $\RP$.
+
+Conversely, if $\NP=\RP$, existence of a polynomial-length candidate tree encoding extending a specified bit prefix and displaying $A$ has a one-sided randomized polynomial-time decision procedure. Use a fixed polynomial-length encoding, padding if necessary, and extend the prefix one bit at a time. When at least one extension exists, repetition bounds the probability of missing an existing branch by inverse-polynomial in the number of bits, enough for a constant overall success probability by the union bound. Check the completed encoding. This constructs a parent on every compatible input with probability at least $2/3$, hence on the uniqueness promise.
+\end{proof}
+
+The recognition problem with no supplied parent has a related classification. It belongs to $D^{\mathsf P}$ because compatibility is in $\NP$, and the existence of two different parents is in $\NP$. The parsimonious reduction above carries the $D^{\mathsf P}$-completeness of UNIQUE SAT under randomized polynomial-time reductions~\cite[Corollary 3.5]{vv} to deciding $|\mathcal F_X(A)|=1$. This complexity statement concerns recognizing definitiveness on unrestricted inputs.
+
+\section{Reconstruction using single-quartet extensions}
+For a four-set $C\subseteq X$, a test with an extra quartet returns whether $\mathcal F_X(A\cup\{q\})\ne\varnothing$ for a split $q$ on $C$. The three tests on $C$ recover the set of possible quartet replies among \emph{all} trees in $\mathcal F_X(A)$, using the original $A$ each time.
+
+\begin{theorem}[Exact compatibility-oracle transfer]\label{thm:transfer}
+Fix any anchor $r\in X$. A deterministic algorithm distinguishes incompatible, definitive, and multiply compatible inputs, returning the tree in the definitive case. It uses at most
+\[
+ 3\sum_{k=2}^{n-2}\lceil\log_2(2k-1)\rceil
+ \le 3(n-3)\lceil\log_2(2n-5)\rceil
+\]
+compatibility calls. Every call adds at most one quartet containing $r$ to the original $A$. For ambiguity it returns two feasible quartet replies on the same support. Distinct feasible replies imply the existence of distinct binary parents. If the oracle also gives a displaying tree on each positive call, the algorithm returns two explicit parents in this case.
+\end{theorem}
+\begin{proof}
+Use the usual rooted ordinal reconstruction with $r$ as a permanent leaf above the root. The deterministic $O(n\log n)$ insertion strategy is classical~\cite[Section 4]{klw}; here are the concrete steps and the bound. Start with the single tree on $r$ and the first two other taxa, then insert the remaining taxa one at a time. At every stage with $k$ non-anchor leaves inserted, a new leaf $x$ must subdivide one edge of the current augmented unrooted tree, which has $2k-1$ edges. The candidate attachment edges form a connected subtree. With $s\ge2$ candidates, choose a unit-vertex centroid $v$ of this subtree. Such a vertex is internal in the current full tree and each direction contains at most $\lfloor(s+1)/2\rfloor$ candidate edges, counting the incident edge in that direction. Indeed centroids leave components of at most half the vertices, and the branch edge count equals its component vertex count. Choose two leaves $a,b$ in the child directions away from $r$, in the full current tree. All choices are fixed deterministically.
+
+The outgroup of the rooted triple on $x,a,b$ determines the direction of the attachment from $v$. If $x$ is the outgroup, $x$ attaches toward $r$. If $a$ is the outgroup, it attaches in $b$'s direction; if $b$ is the outgroup, in $a$'s direction. This follows by comparing rooted common ancestors, and includes subdivision of an incident edge. Each reply corresponds to a resolved quartet containing $r$. Test all three against the original $A$. No positive reply means incompatibility. Two positive replies distinguish two possible parents, irrespective of replies returned earlier. If exactly one reply is possible, retain the indicated candidate component and its incident edge. The number of excess candidate edges above one at least halves: $s'-1\le\lfloor(s-1)/2\rfloor$. All compatible parents take the same branch, retain the same possible attachment edge when the search finishes, and therefore have the same next partial tree. Inducting over the insertions, if the algorithm reaches a complete tree every compatible parent equals it. At least one parent exists because the first query had a positive response. An insertion uses at most $\lceil\log_2(2k-1)\rceil$ query steps, and the number of steps before any earlier return is bounded by the same sum. This yields the claimed bound.
+\end{proof}
+
+\begin{corollary}[Polynomial reconstruction on a promise family]\label{cor:equiv}
+Let $\mathcal P$ be any family of definitive quartet inputs $(X,A)$ and choose an anchor $r=r(X,A)$ in polynomial time. There is a polynomial-time reconstruction algorithm on $\mathcal P$ exactly when there is a polynomial-time feasibility algorithm for the tagged inputs $(X,A,q)$, where $(X,A)\in\mathcal P$ and $q$ is any resolved quartet containing $r$. The latter algorithm decides compatibility of $A\cup\{q\}$ and has a promise on the original input $A$.
+\end{corollary}
+\begin{proof}
+A reconstruction algorithm computes the unique parent $T$ of $A$. A single display test decides whether $q$ is displayed by $T$, hence whether $A\cup\{q\}$ is compatible. Conversely use the tagged feasibility algorithm in Theorem~\ref{thm:transfer}. Every call satisfies the promise on $A$, and the number of such calls and the other work are polynomial.
+\end{proof}
+
+For example, if only $k$ quartets omit the anchor, branching on those quartets and applying rooted-triple compatibility is already a catalogue result~\cite{nearanchor}. Our calls keep $k$ fixed because the added quartet contains the anchor. The theorem provides a direct uniqueness test and recovery procedure using $O(n\log n)$ calls to that feasibility oracle, with no enumeration of displaying trees. It also applies when bounded display graph width yields compatibility, as follows.
+
+\begin{corollary}[Display graph width]\label{cor:tw}
+Definitiveness and unique reconstruction are fixed-parameter tractable in the treewidth of the quartet display graph.
+\end{corollary}
+\begin{proof}
+The display graph is formed by giving every quartet two private internal vertices and identifying equal leaf labels. Include as isolated vertices any labels of $X$ not appearing in $A$. Adding one quartet increases treewidth by at most two: put both new internal vertices in every bag of a decomposition. Every new edge is then covered and the connectedness condition for old vertices is unchanged.
+
+For completeness, quartet compatibility is definable by a fixed monadic second-order formula on this graph with edge-set quantification. Mark leaf vertices and central edges of quartet gadgets. Use a single edge-set variable to select exactly one of the five edges in each gadget as its root. The theorem that unrooted input trees are compatible exactly when they can be rooted compatibly is the basis of Bryant and Lagergren~\cite[Observation 2]{bl}. On a quartet gadget, the rooted triple relation can be expressed by a fixed finite case distinction over the chosen root edge and three distinct leaf vertices belonging to the gadget. A rooted triple is then required if some rooted gadget displays it. The rooted-triple compatibility condition of Aho et al.~\cite{aho}, used in the same way in~\cite[Lemma 2]{bl}, says that every subset $Y$ of at least two leaves has a proper nonempty subset $Z$ with no required pair $uv$ crossing $Z|Y\setminus Z$ in a triple $uv|w$ for $w\in Y$. This condition is a fixed second-order formula in $Y,Z$ with vertex and edge variables. The quartet gadgets allow this formula to avoid a distinct predicate for each input tree. Bounded-treewidth MSO model checking~\cite{courcelle} therefore gives a feasibility algorithm of time $f(w)(n+|A|)^{O(1)}$ for a computable $f$, including obtaining a bounded-width decomposition. Apply Theorem~\ref{thm:transfer} at width at most $w+2$ throughout. Isolated leaves can be freely attached if a compatible tree exists, so taking the full label set introduces no further constraint.
+\end{proof}
+
+\paragraph{Credit.} P\'eter L. Erd\H{o}s, Michael A. Steel, L\'aszl\'o A. Sz\'ekely, and Tandy J. Warnow posed the question. The-Anh Vu-Le directed the investigation. OpenAI Codex drafted the arguments, exact checks, manuscript, and Lean source. The draft awaits independent human review, and Lean compilation was deferred.
+
+\begin{thebibliography}{15}
+\bibitem{erdos} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely, and T. J. Warnow. Local quartet splits of a binary tree infer all quartet splits via one dyadic inference rule. \emph{Comput. Artif. Intell.}, 16:217--227, 1997. \href{https://real.mtak.hu/10100/1/ESSW-CAI96.pdf}{Published PDF}.
+\bibitem{semple} C. Semple and M. Steel. A characterization for a set of partial partitions to define an X-tree. \emph{Discrete Math.}, 247:169--186, 2002. \href{https://doi.org/10.1016/S0012-365X(01)00174-1}{doi:10.1016/S0012-365X(01)00174-1}.
+\bibitem{ghs} S. Grünewald, P. J. Humphries, and C. Semple. Quartet compatibility and the quartet graph. \emph{Electron. J. Combin.}, 15:R103, 2008. \href{https://doi.org/10.37236/827}{doi:10.37236/827}.
+\bibitem{bonet} M. L. Bonet, S. Linz, and K. St. John. Complexity of finding multiple solutions to Betweenness and Quartet Compatibility. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.}, 9:273--285, 2012. \href{https://arxiv.org/abs/1101.2170}{Author preprint}; \href{https://doi.org/10.1109/TCBB.2011.108}{doi:10.1109/TCBB.2011.108}.
+\bibitem{habib} M. Habib and J. Stacho. Unique perfect phylogeny is intractable. \emph{Theoret. Comput. Sci.}, 476:47--66, 2013. \href{https://doi.org/10.1016/j.tcs.2012.12.048}{doi:10.1016/j.tcs.2012.12.048}.
+\bibitem{amalgam} S. Böcker, D. Bryant, A. Dress, and M. Steel. Algorithmic aspects of tree amalgamation. \emph{J. Algorithms}, 37:522--537, 2000. \href{https://doi.org/10.1006/jagm.2000.1116}{doi:10.1006/jagm.2000.1116}.
+\bibitem{linked} E. Moan and J. Rusinko. Combinatorics of linked systems of quartet trees. \emph{Involve}, 9:171--180, 2016. \href{https://doi.org/10.2140/involve.2016.9.171}{doi:10.2140/involve.2016.9.171}.
+\bibitem{ss} M. Steel and M. J. Sanderson. Characterizing phylogenetically decisive taxon coverage. \emph{Appl. Math. Lett.}, 23:82--86, 2010. \href{https://doi.org/10.1016/j.aml.2009.08.009}{doi:10.1016/j.aml.2009.08.009}.
+\bibitem{vv} L. G. Valiant and V. V. Vazirani. NP is as easy as detecting unique solutions. \emph{Theoret. Comput. Sci.}, 47:85--93, 1986. \href{https://doi.org/10.1016/0304-3975(86)90135-0}{doi:10.1016/0304-3975(86)90135-0}.
+\bibitem{klw} S. K. Kannan, E. L. Lawler, and T. Warnow. Determining the evolutionary tree using experiments. \emph{J. Algorithms}, 21:26--50, 1996. \href{https://doi.org/10.1006/jagm.1996.0035}{doi:10.1006/jagm.1996.0035}.
+\bibitem{nearanchor} The-Anh Vu-Le and OpenAI Codex. Exact enumeration near a common quartet taxon. Formal Phylogenetics catalogue, \texttt{bonet2012.1}. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/199}{PR 199}.
+\bibitem{bl} D. Bryant and J. Lagergren. Compatibility of unrooted phylogenetic trees is FPT. \emph{Theoret. Comput. Sci.}, 351:296--302, 2006. \href{https://doi.org/10.1016/j.tcs.2005.10.033}{doi:10.1016/j.tcs.2005.10.033}.
+\bibitem{aho} A. V. Aho, Y. Sagiv, T. G. Szymanski, and J. D. Ullman. Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions. \emph{SIAM J. Comput.}, 10:405--421, 1981. \href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\bibitem{courcelle} B. Courcelle. The monadic second-order logic of graphs I: Recognizable sets of finite graphs. \emph{Inform. and Comput.}, 85:12--75, 1990. \href{https://doi.org/10.1016/0890-5401(90)90043-H}{doi:10.1016/0890-5401(90)90043-H}.
+\end{thebibliography}
+\end{document}
