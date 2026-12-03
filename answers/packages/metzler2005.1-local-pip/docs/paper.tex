@@ -1,0 +1,343 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Certified joint profile realignment and NNI under the Poisson indel process}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Metzler and colleagues ask for improved joint tree and alignment
+optimization under stochastic indel models. We give a local
+update for the Poisson indel process that simultaneously reattaches
+four unchanged subtrees and realigns their profiles. The algorithm
+reuses each subtree's conditional column likelihoods and intensities
+of observable insertions. After profiling out the insertion rate,
+one product recurrence with no alignment-width coordinate guarantees
+at least half the best likelihood in the prescribed four-profile
+neighborhood. It gives lower and upper bounds that can certify
+an exact local winner. A width-aware recurrence resolves the
+remaining cases. An exact four-taxon example has a strictly improving
+joint move even though the alignment is optimal at the starting tree
+and neither topology change alone improves it.
+\end{abstract}
+
+\section{Problem and related work}
+
+Metzler et al.~\cite{metzler}, Sec.~4, pp.~265--266, discuss
+progressive statistical alignment followed by joint changes to
+branch lengths, topology and the local indel history. Their
+annealer proposes new internal histories when a branch collapses
+and also suggests nearest-neighbor interchange (NNI).
+Flei\ss ner, Metzler and von Haeseler~\cite{fleissner} implement a
+joint annealer for TKF histories. Redelings and Suchard~\cite{redelings},
+pp.~406--407, use joint topology and alignment changes and compare
+the three resolutions around an internal edge in a Bayesian
+sampler. Such joint updates are established practice.
+
+We consider the marginal likelihood of a rooted tree and an
+ordered leaf alignment under the Poisson indel process (PIP)
+of Bouchard-C\^ot\'e and Jordan~\cite{pip}, Eq.~(1) and
+SI Appendix, Sec.~2. The latent birth, death and substitution
+histories are integrated out. For this model their likelihood
+formula explains how to use a pruning calculation for each
+column. Maiolo et al.~\cite{progressive} use a width-aware
+dynamic program to merge two profiles on a guide tree. ProPIP
+implements this method and discusses joint phylogeny estimation
+as a future goal~\cite{propip}. The present update compares a
+fixed panel of local tree candidates, reuses arm messages for
+each candidate, and gives a cardinality-free approximation
+guarantee after optimizing one global insertion parameter.
+
+The repository draft for \texttt{metzler2005.2}~\cite{quartets}
+scores individual sequence quartets and certifies downstream
+puzzling insertions for a flank-marked FID scan. The third
+catalogue question in the chapter concerns omissions of silent
+FID events. The update here retains the existing within-arm
+multiple alignments, changes an internal edge of a larger tree,
+and uses a different indel model. Searches of the catalogue,
+open and closed pull requests, and primary papers found no
+earlier analysis of the particular profiled neighborhood bound.
+
+\section{Poisson pruning and boundary messages}
+
+Let the deletion rate be $\mu>0$ and the insertion rate
+$\lambda>0$. Start with the stationary Poisson insertion atom
+$\lambda/\mu$ at the root and a rate-$\lambda$ Poisson birth
+process along the directed edges. Given a birth, draw a
+residue from $\pi$. It evolves along descendants under the
+substitution kernels, independent of killing at rate $\mu$.
+The substitution semigroups on all edges share the stationary
+law $\pi$. We use the specified rooted model. With reversible
+substitution semigroups a stationary PIP tree can also be
+rerooted at either endpoint of the edge being updated.
+
+Let $J_T(c)$ be the birth intensity per unit $\lambda$ of a
+specified nonempty column $c$, and let $A_T$ be the intensity
+per unit $\lambda$ of observing any nonempty column.
+For an ordered alignment $M=(c_1,\ldots,c_m)$ of length $m$,
+PIP thinning gives
+\begin{equation}
+ \mathcal L(T,M,\lambda)
+ =\frac{e^{-\lambda A_T}\lambda^m}{m!}
+      \prod_{j=1}^m J_T(c_j),\qquad
+ q_T(c)=J_T(c)/A_T.
+ \label{eq:pip}
+\end{equation}
+Here $q_T$ sums to one over nonempty columns. Each internal
+edge considered separates four unchanged rooted subtrees, called
+arms. Keep each arm's induced alignment, formed by restricting
+the existing leaf alignment to the arm and deleting its
+all-gap columns. A candidate joins the roots of these profiles
+by one of the three local resolutions of the internal edge.
+No birth in one arm can leave residues in other arms.
+
+For any column restriction $c$ at a subtree root $v$, let
+$f_v^c(a)$ be the probability of the restriction given that the
+one column reaches $v$ in state $a$. Include a deletion state
+$\dagger$ with $f_v^c(\dagger)=1$ exactly for the all-gap restriction
+$\varnothing$. These are ordinary pruning messages on the
+alphabet augmented by $\dagger$. At each arm cache $f_v^c$ and
+the intensity $J_v(c)$ from births strictly below the attachment
+node, for every profile column $c$. For the all-gap slot cache
+$f_v^\varnothing$ and $A_v$, where $A_v$ counts all visible
+births strictly below that node. Neither includes a root atom.
+Only the fixed subtree edges enter these cached values.
+
+For an edge of length $t$ to a child $v$, write
+$s=e^{-\mu t}$ and $b=(1-s)/\mu$. Given an incoming residue,
+propagate $f_v^c$ by the alive substitution kernel with weight
+$s$ and by deletion with weight $1-s$. A birth on that edge
+contributes $b\,\pi f_v^c$ to a nonempty column supported in the
+child's leaves, since a birth survives to the bottom with
+probability $e^{-\mu u}$ at distance $u$ and the surviving
+residue is stationary. Here $\pi f_v^c$ sums only over alive
+states. When the child is all gaps, $b(1-\pi f_v^\varnothing)$
+is the observable intensity of births on the edge. Death before
+reaching $v$ contributes nothing to visible intensity.
+
+\begin{proposition}\label{prop:cache}
+For any reconnection of the four arms, the cached messages suffice
+to compute $J_T(c)$ of a candidate merged column and to compute
+$A_T$. A score evaluation uses only the fixed-size core and a
+constant number of cached values, independently of the number of
+leaves in the four arms.
+\end{proposition}
+\begin{proof}
+Propagate messages along the core edges and multiply child
+contributions at each core node, including the deleted state.
+For a nonempty column, sum birth contributions from the core:
+each edge can give the specified column only if every leaf
+outside its descendant subtree is gapped, and its birth term
+then is $b\,\pi f_v^c$. Add the cached $J_v(c)$ if all
+nonempty rows lie in that arm. The root atom contributes
+$\pi f_r^c/\mu$. These cases partition the possible birth
+locations and give $J_T(c)$. For $A_T$, propagate the four
+gap-restriction messages. Sum the cached $A_v$, the visible
+edge terms $b(1-\pi f_v^\varnothing)$ in the core, and the
+visible root term $(1-\pi f_r^\varnothing)/\mu$.
+The cached entries depend only on within-arm profiles and
+branches. The resulting core computation has fixed size.
+\end{proof}
+
+For completeness, reroot across an edge of survival $s$ with
+substitution kernel $P$. Write $(f,g)$ for the two side messages
+of a nonempty column and $\delta_f,\delta_g$ for the indicators
+of the respective sides being all gaps. With the root on the
+first side the combined contribution of its root atom and
+edge births, scaled by $\mu$, is
+\[
+  s\sum_{i,j}\pi_i P_{ij} f(i)g(j)
+   +(1-s)\bigl(\delta_g\pi f+\delta_f\pi g\bigr).
+\]
+With the root on the other side the two sides interchange.
+Detailed balance makes the first term invariant. The second
+term is symmetric and the other birth contributions are
+unchanged. Thus $J_T(c)$ and, by summation, $A_T$ are invariant
+under moving the root across that edge. This justifies taking
+the local root on the core for a reversible whole-tree search.
+
+\section{Profiling the insertion rate and optimizing a neighborhood}
+
+The finite candidate panel consists of the three splits about the
+internal edge with a prescribed grid of core branch parameters.
+It includes the incumbent tree and its parameter choice. For
+each candidate keep four profile column orders. At each merged
+column advance a nonempty subset of the four arms by one profile
+column, and put gaps in the others. This retains every observed
+row sequence and within-arm alignment. Optionally lock columns of
+the incumbent that have nonempty restrictions in all four arms.
+Each such anchor joins precisely the same profile columns on all
+candidates. The intervening blocks can be considered in isolation,
+provided the final likelihood uses the total number of columns.
+Let $a$ be the number of anchors and $n_{bi}$ the length of arm
+$i$ in block $b$. The attainable widths satisfy
+\begin{equation}
+ \ell=a+\sum_b\max_i n_{bi},\qquad
+ U=a+\sum_b\sum_i n_{bi}.
+ \label{eq:widths}
+\end{equation}
+Both endpoints are attained by choosing, respectively, as many
+simultaneous advances as possible and all one-arm advances.
+With nonempty data $1\leq \ell\leq U\leq 4\ell$.
+
+Fix $T$ and $M$. For $A_T>0$ and $m\geq1$, maximizing
+\eqref{eq:pip} over $\lambda$ gives
+$\hat\lambda=m/A_T$. The maximized likelihood is
+\begin{equation}
+ \mathcal L^*(T,M)=\phi(m)\prod_{j=1}^m q_T(c_j),
+ \qquad \phi(m)=e^{-m}m^m/m!.
+ \label{eq:profiled}
+\end{equation}
+With no observed residues only $m=0$ is feasible and the maximum
+over $\lambda\geq0$ is at the boundary. The constant-factor
+result below concerns nonempty data.
+
+A dynamic program without a width coordinate computes the
+maximum product
+\[ B_T=\max_M\prod_j q_T(c_j). \]
+Within each block index the states by four prefix counts. Each predecessor decrements a
+nonempty subset. Its edge factor is the merged column's $q_T$.
+Take a maximum over these predecessors.
+The anchored columns simply contribute their fixed product.
+Let $M_T$ be a maximizing alignment with width $m_T$.
+
+\begin{theorem}\label{thm:approx}
+The exact local optimum for candidate $T$ is between
+$\phi(m_T) B_T$ and $\phi(\ell) B_T$. The first value is at least
+$\sqrt{\ell/U}$ times the exact optimum. The best such constructed
+alignment across the candidate panel has at least the same fraction
+of the best joint profiled likelihood over the panel. In particular
+the fraction is at least $1/2$.
+\end{theorem}
+\begin{proof}
+For $m\geq1$,
+\[
+ \frac{\phi(m+1)}{\phi(m)}=e^{-1}(1+1/m)^m<1.
+\]
+Also $\phi(m)\sqrt m$ is increasing, since its successive ratio
+is $e^{-1}(1+1/m)^{m+1/2}>1$. Indeed
+$\log(1+1/m)=\int_m^{m+1}t^{-1}dt>1/(m+1/2)$ by strict
+convexity. Every alignment has width at least $\ell$ and
+product at most $B_T$, so its likelihood is at most
+$\phi(\ell)B_T$. The constructed score is at least
+$\phi(U)B_T$, and $\phi(U)/\phi(\ell)\geq\sqrt{\ell/U}$.
+Apply this bound to an optimal tree candidate and take the
+largest constructed score.
+\end{proof}
+
+For any candidate whose bound meets the incumbent score or is
+below it, the fast recurrence certifies that it cannot strictly
+improve. Conversely, an actual reconstructed alignment with
+higher profiled likelihood can be accepted immediately. If an
+exact neighborhood maximizer is required, retain one value
+per attainable width at each prefix state and convolve the
+block tables by max-product over widths. Include the anchors'
+product and width once, and compare the total score
+\eqref{eq:profiled} for each final candidate. This exact fallback
+gives the best value on the specified finite panel and
+anchors. If the algorithm includes the incumbent and accepts
+only strict increases, repeated moves on a common fixed finite parameter grid strictly
+increase the joint objective until no candidate improves it.
+This guarantee is for the neighborhoods actually checked.
+It gives neither a global optimum nor a bound when the
+insertion rate is held fixed in advance.
+
+For each candidate and block, with $P_b=\prod_i(n_{bi}+1)$ and
+$N_b=\sum_i n_{bi}$, the short recurrence uses
+$O(15P_b)$ operations after the arm caches, plus the core
+likelihood work at each edge. The exact counted recurrence
+uses at most $O(15P_b(N_b+1))$ operations and a max-product
+convolution for the final widths of the blocks. The advantage
+of the bound is to omit a length factor for candidates that
+can be decided without exact fallback. The four-prefix
+state space can still be large on long unconstrained blocks.
+
+\section{An exact joint-only improvement}
+
+Take arm leaves $A,B,C,D$ and survival and Jukes--Cantor decay
+factors equal to each other on every edge. Use pendant factors
+$(2/3,2/3,4/5,4/5)$ and central factor $7/10$ for every candidate.
+The initial split is $AB\mid CD$ and the incumbent alignment
+is shown on the left. The exhaustive local optimum at
+$AC\mid BD$ is shown on the right.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c}
+   & AB\mid CD & AC\mid BD\\
+ A & \texttt{CAA-} & \texttt{CAA}\\
+ B & \texttt{-AA-} & \texttt{AA-}\\
+ C & \texttt{-CGC} & \texttt{CGC}\\
+ D & \texttt{-AAC} & \texttt{AAC}
+\end{array}
+\]
+The reference checker independently enumerates all profile
+merges and internal state assignments. At the fixed first
+split the left alignment maximizes the profiled score. Both
+NNI alternatives with that alignment held fixed are worse.
+The right alignment on the second split multiplies the
+profiled score by
+\[
+ \frac{30451579620506690688}{58531770912275991475}\,e,
+\]
+which lies between $1.41$ and $1.42$.
+The source words of all four leaves are the same before and
+after the joint move. The strict inequalities use rational
+PIP factors and alternating Taylor bounds on $e^{-1}$.
+Equal widths are compared rationally. For distinct widths and
+nonzero rational coefficients, the bounds eventually separate
+the scores because $e$ is transcendental.
+
+The implementation accepts a current aligned neighborhood,
+four unchanged rooted profiles and a core factor grid, and
+returns the reconstructed alignment and selected split. Its
+substitution model is four-state Jukes--Cantor with rational
+survival and decay factors. The general pruning and profiling
+arguments apply to the stationary-substitution PIP specified
+above. Optimizing branch lengths continuously, extending the
+bound to the original complete-history TKF/FID objective, and
+benchmarking a whole-tree search remain open.
+
+\section*{Credit}
+Dirk Metzler, Roland Flei\ss ner, Anton Wakolbinger and Arndt
+von Haeseler posed the question. Alexandre Bouchard-C\^ot\'e and
+Michael Jordan introduced PIP. The-Anh Vu-Le directed the
+catalogue work. OpenAI Codex developed the local optimizer,
+proofs, exact checks and Lean statements. Lean compilation and
+Comparator are deferred.
+
+\begin{thebibliography}{99}
+\bibitem{metzler} D. Metzler, R. Flei\ss ner, A. Wakolbinger, and
+A. von Haeseler. Stochastic insertion-deletion processes and
+statistical sequence alignment. In \emph{Interacting Stochastic Systems}, Springer, 2005,
+pp.~247--267 (Sec.~4, pp.~264--266).
+\href{https://doi.org/10.1007/3-540-27110-4_11}{DOI}.
+\bibitem{fleissner} R. Flei\ss ner, D. Metzler, and A. von Haeseler.
+Simultaneous statistical multiple alignment and phylogeny
+reconstruction. \emph{Syst. Biol.} 54 (2005), 548--561.
+\href{https://doi.org/10.1080/10635150590950371}{DOI}.
+\bibitem{redelings} B. D. Redelings and M. A. Suchard. Joint
+Bayesian estimation of alignment and phylogeny.
+\emph{Syst. Biol.} 54 (2005), 401--418.
+\href{https://doi.org/10.1080/10635150590947041}{DOI}.
+\bibitem{pip} A. Bouchard-C\^ot\'e and M. I. Jordan.
+Evolutionary inference via the Poisson indel process.
+\emph{Proc. Natl. Acad. Sci. USA} 110 (2013), 1160--1166.
+\href{https://doi.org/10.1073/pnas.1220450110}{DOI}.
+\bibitem{progressive} M. Maiolo, J. Zhang, A. Gil, and M. Anisimova.
+Progressive multiple sequence alignment with indel evolution.
+\emph{BMC Bioinformatics} 19 (2018), 331.
+\href{https://doi.org/10.1186/s12859-018-2357-1}{DOI}.
+\bibitem{propip} M. Maiolo, L. Gatti, D. Frei, T. Leidi, M. Gil, and M. Anisimova.
+ProPIP: a tool for progressive multiple sequence alignment
+with Poisson Indel Process. \emph{BMC Bioinformatics} 22 (2021), 518.
+\href{https://doi.org/10.1186/s12859-021-04442-8}{DOI}.
+\bibitem{quartets} Formal Phylogenetics. Certify FID quartet fits
+and puzzling insertions. Draft PR 1408.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1408}{GitHub}.
+\end{thebibliography}
+\end{document}
