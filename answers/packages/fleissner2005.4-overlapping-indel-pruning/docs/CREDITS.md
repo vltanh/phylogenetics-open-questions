@@ -1,0 +1,4 @@
+- Roland Fleißner, Dirk Metzler and Arndt von Haeseler posed the computational question.
+- István Miklós, Gerton A. Lunter and Ian Holmes gave the two-flank Long Indel process and its pair chop zones.
+- Kiyoshi Ezawa gave the more general gapless-column factorization for fixed multiple alignments and developed local event-order calculations.
+- OpenAI Codex drafted the explicit normalization, marked pruning algorithm, tail bounds, checks and Lean statements. The-Anh Vu-Le directed the catalogue research and maintains the repository.
