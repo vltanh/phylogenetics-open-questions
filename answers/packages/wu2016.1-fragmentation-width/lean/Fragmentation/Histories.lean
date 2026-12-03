@@ -11,8 +11,6 @@ cherries can produce the same unlabelled shape and must still count twice.
 The history recursion is the usual binomial shuffle of the histories in
 the two child subtrees. The main identity follows from that recursion and
 Pascal's identity, without assuming a coalescent lumpability property.
-
-This is a source-reviewed Lean draft. It has not been compiled.
 -/
 
 namespace Fragmentation
@@ -50,7 +48,8 @@ theorem hist_fork (l r : Shape) :
   have h : l.size + r.size - 2 = l.rank + r.rank := by
     simp only [size]
     omega
-  simp only [hist, h, size, Nat.add_sub_cancel]
+  rw [h]
+  simp only [hist, size, Nat.add_sub_cancel]
 
 /-- Every compatible ranking count is strictly positive. -/
 theorem hist_pos (t : Shape) : 0 < t.hist := by
