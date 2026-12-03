@@ -9,7 +9,9 @@ The release pipelines meet the proposed algorithmic task. ProbCons §3 presents 
 
 ## Verification
 
-Both source archives built with GCC 16.2.1 using legacy C++ compatibility flags and no source patches. The 2.01 archive's help banner identifies itself as 2.00. The download page, manual and digest identify the audited archive. On a synthetic triplet, the independently recomputed masked matrix-product update matched all 115 printed entries within 0.000001. On the synthetic rows WSAA, TIT and TCSW, changing --pc_iters from 0 to 1 moved the gap in the second output row from -TIT to TIT-. The 1.04 executable also returned multiple alignments with and without consistency. 2.01 reproduction uses a protein build. Run the two posterior commands on a FASTA file with the rows ACGSDHIK, ACGTDHIK and ACGDHIK, named a, b and c. The resulting three files at each prefix contain the match-score tables.
+Both source archives built with GCC 16.2.1 using legacy C++ compatibility flags and no source patches. The 2.01 archive's help banner identifies itself as 2.00. The download page, manual and digest identify the audited archive. On a synthetic triplet, the independently recomputed masked matrix-product update matched all 115 printed entries within 0.000001. On the synthetic rows WSAA, TIT and TCSW, changing --pc_iters from 0 to 1 moved the gap in the second output row from -TIT to TIT-. The 1.04 executable also returned multiple alignments with and without consistency.
+
+The 2.01 reproduction uses a protein build. Run the two posterior commands on a FASTA file with the rows ACGSDHIK, ACGTDHIK and ACGDHIK, named a, b and c. The resulting three files at each prefix contain the match-score tables.
 
     make MODEL_TYPE=-DRNA=0 CXX_FLAGS='-std=gnu++11 -O1 -fpermissive -include cstdint -include cstring -include cstdlib -include climits'
     ./contralign predict synthetic.mfa --pc_iters 0 --sc_iters 0 --pairwise --posteriors 0.000001 raw
