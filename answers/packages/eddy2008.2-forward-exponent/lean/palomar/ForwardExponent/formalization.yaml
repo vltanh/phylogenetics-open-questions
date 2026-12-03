@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A nonunit Forward tail exponent for probabilistic local alignment"
+  description: "An exact tail exponent for a normalized local alignment model, and a unit-exponent result for ungapped profiles."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.PR", "q-bio.QM"]
+  msc2020: ["60F10", "92D20"]
+sources:
+  - title: "A nonunit Forward tail exponent for probabilistic local alignment"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "The manuscript and exact Forward checker are bundled."
+  - title: "A probabilistic model of local sequence alignment that simplifies statistical significance estimation"
+    authors: ["Sean R. Eddy"]
+    type: article
+    id: "doi:10.1371/journal.pcbi.1000069"
+    location: "PLoS Computational Biology 4(5), e1000069 (2008)"
+    relationship: background
+    note: "Forward score on p. 2, conjecture on p. 3, implicit probabilistic model in Figure 1C, and target length model on pp. 8–9."
+    author_endorsement: not-contacted
+status:
+  scope: "Six uncompiled draft statements with unfinished proofs."
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Derived the tail bounds, drafted the probability proofs and checked the finite-word formula with exact arithmetic. The-Anh Vu-Le directed the investigation."
+fidelity:
+  divergences: "The draft uses natural-log thresholds and encodes score exceedance by odds at least exp(s). The manuscript translates to base z and describes a 20-symbol recoding. Domain layouts are finite sets with disjoint intervals, whose order is fixed by target position."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "All small binary word masses were checked with an independent exact Forward recursion. Lean and Comparator were deferred."
+alignment:
+  namespace: "ForwardExponentChallenge"
+  statements:
+    - source: "Theorem 1 proof, tilted second moment"
+      lean: "ForwardExponentChallenge.tilted_second_moment"
+      module: "ForwardExponent.Solution"
+      status: draft
+    - source: "Theorem 1 proof, two-state domain length law as a special case of the fragment and insertion model"
+      lean: "ForwardExponentChallenge.padded_two_specialization"
+      module: "ForwardExponent.Solution"
+      status: draft
+    - source: "Equation (2) and Theorem 2 proof, bounded moments below exponent two"
+      lean: "ForwardExponentChallenge.uniform_subcritical_moments"
+      module: "ForwardExponent.Solution"
+      status: draft
+    - source: "Theorem 1, two-match tail exponent"
+      lean: "ForwardExponentChallenge.two_match_tail_slope"
+      module: "ForwardExponent.Solution"
+      status: draft
+    - source: "Theorem 2, growing-query tail exponent"
+      lean: "ForwardExponentChallenge.padded_tail_slope"
+      module: "ForwardExponent.Solution"
+      status: draft
+    - source: "Theorem 3, ungapped profiles with sufficient match information"
+      lean: "ForwardExponentChallenge.ungapped_tail_slope"
+      module: "ForwardExponent.Solution"
+      status: draft
+acknowledgements: "Sean R. Eddy, the Formal Phylogenetics catalogue, Lean and Mathlib."
