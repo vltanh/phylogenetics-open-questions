@@ -1043,7 +1043,144 @@
    "text": "Are there generic techniques for speeding up SQS, as opposed to speed-ups such as the sparse-high search that are tailored to the base phylogenetic method?",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Conclusions), p. 193"
+   "state": "claimed",
+   "at": "Section 5 (Conclusions), p. 193",
+   "answer": "A draft gives a generic threshold sweep that returns the exhaustive SQS winner and takes $O(n^2\\log n)$ after computing the distances for bounded-degree stopping prefixes and a fixed number of candidates. The sweep can still examine quartically many quartets on dense prefixes.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Gives a generic exact selector that accelerates SQS on sparse threshold prefixes regardless of how candidates were generated. Its early exits preserve all tied-diameter and tied-candidate decisions under the shared observed-distance threshold and quartet-inference conventions. The guarantee applies after computing the empirical distances, leaves candidate-generation costs outside its scope, and has quadratically many pair distances and quartic worst-case quartet work.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Absolute Convergence: True Trees from Short Sequences",
+       "url": "https://dl.acm.org/doi/10.5555/365411.365443",
+       "authors": "Warnow, Moret, St. John",
+       "year": "2001",
+       "shows": "Defines maximum agreement through short empirical diameters with deterministic candidate-index ties, gives an additional $O(n^4p)$ bound and asks for a generic runtime improvement. The new sweep preserves the returned index, so the original statistical result continues to apply on exactly its original hypotheses."
+      },
+      {
+       "title": "A Few Logs Suffice to Build (Almost) All Trees: Part II",
+       "url": "https://doi.org/10.1016/S0304-3975(99)00028-6",
+       "authors": "Erdős, Steel, Székely, Warnow",
+       "year": "1999",
+       "shows": "Uses a sparse search over thresholds in the specific WAM construction, providing the base-dependent comparison named by the question."
+      },
+      {
+       "title": "Constrained Incremental Tree Building: New Absolute Fast Converging Phylogeny Estimation Methods with Improved Scalability and Accuracy",
+       "url": "https://doi.org/10.1186/s13015-019-0136-9",
+       "authors": "Zhang, Rao, Warnow",
+       "year": "2019",
+       "shows": "Retains the original SQS criterion while changing candidate generation. Its polynomial-time statement for SQS is compatible with the draft's more detailed output-dependent bound."
+      },
+      {
+       "title": "Arboricity and Subgraph Listing Algorithms",
+       "url": "https://doi.org/10.1137/0214017",
+       "authors": "Norishige Chiba and Takao Nishizeki",
+       "year": "1985",
+       "shows": "Provides sparsity-sensitive enumeration on a fixed graph. The draft uses an edge order tied to dissimilarities so clique verification can end once the original SQS winner is determined."
+      },
+      {
+       "title": "The LCA Problem Revisited",
+       "url": "https://doi.org/10.1007/10719839_9",
+       "authors": "Michael A. Bender and Martín Farach-Colton",
+       "year": "2000",
+       "shows": "Supplies the query bound for checking a candidate's quartet on a tree with unit edge lengths."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/warnow2001.3-exact-sqs-stream",
+     "lean": [
+      {
+       "name": "SQSStream",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/warnow2001.3-exact-sqs-stream/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        },
+        {
+         "name": "OpenAI Codex",
+         "role": "by",
+         "type": "ai"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-03",
+          "note": "The seven original signatures cover the last-edge characterization, unique emission, equality to diameter, the active sets on both sides of a level, the batch failure tie and the final winner. The formal sweep takes complete ranked batches and a fixed Boolean agreement table. The manuscript links these to tree quartet comparisons and supplies the complexity analysis.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/LEAN.md", "https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-03",
+          "note": "The pinned project and the unpacked source archive built. The transitive scan checked 77 declarations and found only permitted standard axioms. Lean, NanoDa and verified con-ron accepted all seven original targets.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/lean", "https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/palomar-source.zip"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-03",
+          "note": "The solution proves the last-edge lemma by the six edges of a four-set. Its sweep invariant places every remaining conflict of an active candidate inside the ordered suffix. Removing the head batch partitions active candidates into those failing at this level and those whose first conflict is later. This proves the exhaustive maximizer and index tie at each exit.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the last-edge uniqueness argument, the threshold invariant before and after a complete batch, and each early exit. The work bound charges each scanned neighbor, common-neighbor pair and active-candidate query. The sparse family emits one quartet per block and the dense additive family forces all compact-subtree quartets before a separator. The reference implementation matched exhaustive enumeration on 400 inputs. The absolute-fast-convergence statement follows pointwise under the original hypotheses.",
+        "evidence": ["https://stjohn.github.io/research/soda01-theory.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/checks/verify.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Gives a generic exact selector that accelerates SQS on sparse threshold prefixes regardless of how candidates were generated. Its early exits preserve all tied-diameter and tied-candidate decisions under the shared observed-distance threshold and quartet-inference conventions. The guarantee applies after computing the empirical distances, leaves candidate-generation costs outside its scope, and has quadratically many pair distances and quartic worst-case quartet work. The discrete thresholds evaluate Definition 7 via the predecessor of the first conflict. The selector preserves the source’s smallest-index tie rule.",
+        "evidence": ["https://stjohn.github.io/research/soda01-theory.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/9187a43571b29e975efc8fb3f50829e5532a28c4/answers/packages/warnow2001.3-exact-sqs-stream/docs/paper.pdf"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-statistics/nakhleh2001": [
