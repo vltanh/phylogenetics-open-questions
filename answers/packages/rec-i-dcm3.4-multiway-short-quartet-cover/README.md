@@ -8,6 +8,8 @@ Draft answer to `rec-i-dcm3.4`. Given an edge-weighted binary guide tree and a d
 
 Build and run the small exhaustive checks from this package directory. Use a persistent scratch directory for the binary.
 
+    disk_scratch="$HOME/.local/state/agent-scratch/rec-i-dcm3-disk-cover"
+    mkdir -p "$disk_scratch"
     c++ -std=c++17 -O3 checks/disks.cpp -o "$disk_scratch/disks"
     python3 checks/verify.py --binary "$disk_scratch/disks"
 
