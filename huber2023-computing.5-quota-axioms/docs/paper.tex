@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\C}{\mathcal C}
+\title{Exact quota conditions and canonical repairs for 1-nested network consensus}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; human review pending}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The set-pair encoding of Huber, Moulton and Spillner permits network consensus
+by separate support thresholds for ordinary and reticulate pairs. We determine
+exactly when rational thresholds preserve compatibility for every finite
+rationally weighted input profile: the ordinary threshold $p$ and reticulate
+threshold $q$ must satisfy $p\geq1/2$, $q\geq2/3$, and $p\leq q$.
+The last condition is missing from the published general threshold lemma.
+Four distinct compatible encodings on four taxa give an unweighted
+counterexample to that lemma at $(p,q)=(3/4,2/3)$.
+For all $p\geq1/2$ and $q\geq2/3$, including reversed thresholds, we also
+give the unique least compatible extension and greatest compatible subsystem
+of the selected encoding. These require only adding the missing required
+ordinary pairs or deleting the reticulate pairs that require them.
+The original default $(1/2,2/3)$ is valid. The broad axiomatic research
+question remains \textbf{Partial}; the stated quota class is completely characterized.
+Lean files contain matching, source-reviewed proof drafts and have not been compiled.
+\end{abstract}
+
+\section{Question and scope}
+Question \texttt{huber2023-computing.5} asks for an axiomatic theory of
+consensus for 1-nested phylogenetic networks. We study preservation of the
+complete local compatibility axioms under two support quotas. The source
+paper gives an encoding theorem, a default consensus algorithm, and the
+sharp separate lower bounds $1/2$ and $2/3$ \cite{hms}. Those are prior work.
+Our contribution is the missing cross-quota condition, its exact universal
+characterization for rational weighted profiles, and the canonical repair
+theorem. This does not classify all consensus rules or settle the broader
+axiomatic question.
+
+All formal statements below concern the actual finite set-pair axioms.
+The identification of compatible systems with compressed 1-nested networks
+is the published Theorem 12 of \cite{hms}; we cite it and do not claim to
+formalize that graph reconstruction theorem here. Consequently the paper
+and its Lean draft have the same new mathematical scope.
+
+\section{Definitions}
+Let $X$ be a finite nonempty taxon set. A set pair is $(S,H)$ with
+$\emptyset\ne S\subseteq X$, $H\subseteq X$, and $S\cap H=\emptyset$.
+Write $a=(S_a,H_a)$ and $b=(S_b,H_b)$. For distinct pairs, $a<b$ means
+\[
+ S_a\cup H_a\subseteq S_b,\qquad
+ S_a\cup H_a\subseteq H_b,\qquad\text{or}\qquad
+ S_a\subsetneq S_b,\quad H_a=H_b\ne\emptyset.
+\]
+The finite system $\F$ is compatible when it satisfies the following
+conditions, in addition to validity of its pairs:
+\begin{enumerate}[label=(NC\arabic*),leftmargin=18mm]
+\item $(X,\emptyset)\in\F$.
+\item $(\{x\},\emptyset)\in\F$ for each $x\in X$.
+\item If $(S,H)\in\F$ and $H\ne\emptyset$, then $(H,\emptyset)\in\F$.
+\item For distinct $a,b\in\F$, precisely one of $a<b$, $b<a$,
+$(S_a\cup H_a)\cap(S_b\cup H_b)=\emptyset$, or
+$S_a\cap S_b=\emptyset$ and $H_a=H_b\ne\emptyset$ holds.
+\item There are no $a,b,c\in\F$ with $H_a=H_b=H_c\ne\emptyset$,
+$S_a\cap S_b=\emptyset$, and either
+$S_a\cup S_b\subseteq S_c$ or $(S_a\cup S_b)\cap S_c=\emptyset$.
+\end{enumerate}
+These are Definition 10 of \cite{hms}, with validity made explicit.
+The Lean definition \texttt{PairOK} retains the ``precisely one'' condition.
+For a reticulate pair $a=(S,H)$ write $d(a)=(H,\emptyset)$ for its required
+ordinary pair.
+
+A profile consists of compatible systems $\F_i$ and weights
+$w_i\in\Q_{\geq0}$ summing to one. Zero-weight ballots are permitted.
+The support is $s(a)=\sum_{i:a\in\F_i}w_i$.
+For rational $0\leq p,q<1$, the quota rule selects
+\[
+ C_{p,q}=\{(S,\emptyset):s(S,\emptyset)>p\}
+ \;\cup\;\{(S,H):H\ne\emptyset,\ s(S,H)>q\}.
+\]
+Only observed pairs can pass these nonnegative thresholds. Repeated ballots
+are allowed, as in a sampled profile. The explicit published-lemma
+counterexample below uses distinct ballots, so does not depend on repetition.
+
+\section{Exact admissibility}
+\begin{theorem}[Universal quota characterization]\label{thm:quota}
+For rational $p,q\in[0,1)$, the following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+\item $C_{p,q}$ is compatible for every finite taxon set and every finite
+rationally weighted compatible profile.
+\item $p\geq1/2$, $q\geq2/3$, and $p\leq q$.
+\end{enumerate}
+Every necessity has a witness on four taxa. Thus the same characterization
+holds if the universal condition is tested only on four-taxon profiles.
+\end{theorem}
+\begin{proof}
+Suppose (ii). Root and singleton pairs have support one. Every selected
+pair has positive support and is valid in an input ballot.
+An input ballot containing $a=(S,H)$ with $H\ne\emptyset$ also contains
+$d(a)$, so $s(d(a))\geq s(a)>q\geq p$. This proves (NC3).
+
+Two selected pairs each have support greater than $1/2$. Their supporting
+ballot sets must overlap: if disjoint, the sum of their supports would be
+at most one. The pair satisfies (NC4) in the common ballot and hence in
+the output. Similarly, any three selected reticulate pairs have total
+support greater than two, so some ballot contains all three. Otherwise
+each ballot would contribute to at most two of their supports. That
+common ballot excludes the forbidden configuration in (NC5).
+
+For necessity let $X=\{a,b,c,d\}$ and let
+$\B=\{(X,\emptyset)\}\cup\{(\{x\},\emptyset):x\in X\}$.
+If $p<1/2$, give weight $1/2$ each to
+$\B\cup\{(\{a,b\},\emptyset)\}$ and
+$\B\cup\{(\{b,c\},\emptyset)\}$.
+Both incompatible ordinary pairs are selected, violating (NC4).
+
+If $q<2/3$, put $r_a=(\{a\},\{d\})$, $r_b=(\{b\},\{d\})$,
+and $r_c=(\{c\},\{d\})$. Use the three systems
+$\B\cup\{r_b,r_c\}$, $\B\cup\{r_a,r_c\}$, and
+$\B\cup\{r_a,r_b\}$, each with weight $1/3$.
+Each is compatible. All three reticulate pairs have support $2/3$ and
+are selected; their strict components are pairwise disjoint, violating (NC5).
+
+Finally, suppose $q<p$. Set $r=(p+q)/2$,
+$u=(\{a\},\{b,c\})$, and $v=(\{b,c\},\emptyset)$.
+The systems $\B\cup\{u,v\}$ and $\B$ are compatible.
+Give them weights $r$ and $1-r$. Both $u$ and $v$ have support $r$.
+Since $q<r<p$, the first is selected and the second is not, violating (NC3).
+All weights are rational, nonnegative, and normalized. These witnesses
+also prove the final assertion.
+\end{proof}
+
+The two support-overlap arguments and the input compatibility clauses are
+the entire sufficiency argument. In particular no compatibility conclusion
+is included among the premises of the formal consensus theorem.
+The individual lower bounds and the triple obstruction are credited to
+the original source; their presence here makes the characterization exact.
+
+\begin{corollary}[Four distinct inputs refute the independent-quota lemma]\label{cor:published}
+Lemma 20 of \cite{hms}, as printed with independent conditions
+$1/2\leq p<1$ and $2/3\leq q<1$, fails at $p=3/4,q=2/3$.
+This failure occurs for four distinct compatible systems on four taxa.
+\end{corollary}
+\begin{proof}
+Use the preceding $\B,u,v$, and put
+$z=(\{a,b,c\},\emptyset)$ and $u'=(\{d\},\{b,c\})$.
+The four systems, each with weight $1/4$, are
+\[
+ \B\cup\{u,v\},\quad \B\cup\{u,v,z\},\quad
+ \B\cup\{u,v,u'\},\quad \B.
+\]
+They are distinct and satisfy (NC1)--(NC5). Both $u$ and $v$ have
+support $3/4$. The strict threshold selects $u$ and rejects $v$,
+violating (NC3). This is a defect in the generalized lemma, not in
+the default $(1/2,2/3)$ algorithm.
+\end{proof}
+
+For clarity, the first of these systems is realized by arcs
+$r\to u_0,h,d$, $u_0\to a,h$, and $h\to b,c$.
+For the second, replace the first two arcs out of $r$ by
+$r\to v_0$, $v_0\to u_0,h$.
+For the third use $r\to u_0,v_0$, $u_0\to a,h$,
+$v_0\to d,h$, and $h\to b,c$.
+The fourth is a star. These descriptions also directly exhibit the
+compressed one-cycle networks behind the finite encoding witness.
+The independent checker computes their encodings from directed path and
+vertex-deletion semantics.
+
+\section{Two canonical repairs}
+For any selected system $F$, define
+\[
+ F^+=F\cup\{d(a):a\in F,\ H_a\ne\emptyset\},\qquad
+ F^-=\{a\in F:H_a=\emptyset\ \text{or}\ d(a)\in F\}.
+\]
+These operations are single passes: added pairs have empty second
+component and require no additional pairs.
+
+\begin{theorem}[Least extension and greatest subsystem]\label{thm:repairs}
+Let $F=C_{p,q}$ for a compatible weighted profile and rational thresholds
+$1/2\leq p<1$, $2/3\leq q<1$, without requiring $p\leq q$.
+Then $F^+$ and $F^-$ are compatible. Among all compatible systems $G$,
+\[
+ F\subseteq G\Longrightarrow F^+\subseteq G,
+ \qquad
+ G\subseteq F\Longrightarrow G\subseteq F^-.
+\]
+Thus $F^+$ is the unique least compatible extension of $F$, and $F^-$
+is its unique greatest compatible subsystem.
+\end{theorem}
+\begin{proof}
+Root and singleton pairs belong to $F$, and both repairs retain them.
+Every added ordinary pair $d(a)$ has support at least that of its
+reticulate source $a$, hence greater than $q\geq2/3$.
+All pairs in $F^+$ consequently have support greater than $1/2$;
+its reticulate pairs are unchanged and have support greater than $2/3$.
+It is closed under (NC3) by construction. The common-ballot arguments
+from Theorem~\ref{thm:quota} establish validity, (NC4), and (NC5).
+
+Every retained reticulate pair in $F^-$ has its required ordinary pair
+in $F$, and ordinary pairs are never deleted. Thus $F^-$ is closed
+under (NC3). Its members inherit the same support inequalities, giving
+the other compatibility clauses by the same argument.
+
+If a compatible $G$ contains $F$, its (NC3) clause forces every added
+$d(a)$, so $F^+\subseteq G$. If compatible $G\subseteq F$, then every
+reticulate $a\in G$ has $d(a)\in G\subseteq F$, so no member of $G$
+is removed by the pruning rule. This proves $G\subseteq F^-$.
+\end{proof}
+
+This is an inclusion-optimal repair statement; it permits no arbitrary
+change to the requested thresholds. The extension adds precisely the
+logical consequences that the independent thresholds omitted. The
+subsystem discards precisely the unsupported dependencies. Their
+uniqueness is stronger than merely finding a locally minimal repair.
+Mixed addition/deletion optimization with other objectives is not claimed.
+
+\section{Implementation and verification}
+The exact-rational command-line implementation takes taxon labels, input
+set-pair encodings, weights, and quotas. It reports the raw selection,
+both repairs, and whether the universal conditions apply. The included
+example is Corollary~\ref{cor:published}. Support accumulation requires one
+dictionary update per input pair occurrence. Once pairs are interned,
+selection and either repair take linear additional time in the number
+of observed pairs. This describes the aggregation and repair work;
+set representation, rational arithmetic, input validation, and graph
+reconstruction have their own costs. The reference validator explicitly
+checks all local clauses and is deliberately not advertised as a fast
+network-recognition algorithm.
+
+Independent checks establish the four graph encodings, 126 invalid-quota
+witnesses on a rational grid, 2,880 weighted-profile/quota combinations,
+and 125,041 comparisons against enumerated candidate repairs. They
+include zero weights and exact threshold equalities. These finite checks
+are supporting evidence, not a substitute for the general proofs.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Paper result & Lean declaration in \texttt{QuotaConsensus}\\
+\midrule
+Theorem~\ref{thm:quota} & \texttt{universal\_iff}\\
+Four-taxon witnesses & \texttt{below\_half\_fails}, \texttt{below\_two\_thirds\_fails},\\
+& \texttt{reversed\_quotas\_fail}\\
+Corollary~\ref{cor:published} & \texttt{published\_lemma\_counterexample}\\
+Distinct compatible inputs & \texttt{distinctProfile\_ok}, \texttt{distinctProfile\_injective}\\
+Theorem~\ref{thm:repairs} & \texttt{canonical\_repairs}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All numbered new results are represented by fully written Lean proof
+drafts with the same definitions and proof arguments. The only intentional
+proof holes are in the independent Palomar Challenge. The Solution and
+proof library contain no admissions or custom axioms. Compilation,
+kernel replay, runtime axiom inspection, Comparator, and NanoDa have
+\emph{not} been run. The package is prepared for those subsequent checks;
+no Palomar submission or acceptance is claimed. The graph interpretation
+is the cited encoding theorem, and the Python operational implementation
+is not itself formalized.
+
+\section{Remaining question}
+The quota-preservation class is settled by Theorem~\ref{thm:quota} and
+the reversed-quota defect is repaired completely by
+Theorem~\ref{thm:repairs}. Axioms comparing different taxon sets,
+characterizations of arbitrary consensus rules, and trinet-based methods
+remain outside this result. This is therefore a \textbf{Partial} answer
+to the original broad question. Searches of the original paper and
+subsequent literature found no correction of Lemma 20; this is a bounded
+literature check, not an exhaustive novelty certification.
+
+\begin{thebibliography}{9}
+\bibitem{hms} K.~T. Huber, V. Moulton, and A. Spillner.
+Computing consensus networks for collections of 1-nested phylogenetic networks.
+\emph{Journal of Graph Algorithms and Applications} 27(7), 541--563, 2023.
+\href{https://doi.org/10.7155/jgaa.00633}{doi:10.7155/jgaa.00633}.
+Definitions 8 and 10, Theorem 12, Lemma 20, and Section 6.
+\end{thebibliography}
+\end{document}
