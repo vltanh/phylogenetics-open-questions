@@ -1,0 +1,267 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.90in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Exact screening of TKF91 alignment proposals by projected homology}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI-assisted research draft)}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Under TKF91, the probability of a proposed leaf homology structure
+is bounded by the probability of any of its restrictions. On a leaf
+pair, Thatte's root-invariance result makes this restricted
+probability a single-branch calculation at the path distance.
+We derive a coefficient formula for the complete pair pattern and
+use it to screen Metropolis--Hastings alignment proposals on a fixed
+tree. The same uniform variate is retained throughout, so the
+screen has exactly the ordinary Metropolis transition law. A
+stationary substitution model supplies a tighter bound using
+single-leaf and two-leaf symbol marginals. Exact tests include a
+small rational TKF91 star with over 99.9 percent rejection before
+full likelihood evaluation for a particular move.
+\end{abstract}
+
+\section{Question and fixed-tree model}
+Thatte \cite{thatte}, Section 5, p.~69, proposes using pattern
+probabilities to discard candidate multiple alignments before
+evaluating their likelihoods. This follows from the relationship
+between the tree and the distribution of homology structures
+established in his Section 3 and Appendix. We condition on the
+tree, branch times, insertion rate $0<\lambda<\mu$ and substitution
+parameters. The indel process starts from its stationary length law.
+Birth symbols follow the stationary distribution of a common
+substitution chain. Its transitions follow the fixed tree times,
+and all character substitutions are independent across homology
+classes conditional on their histories. This includes the usual
+stationary reversible TKF91 substitution setting.
+
+A homology structure $H$ partitions observed residues according to
+ancestral identity. Its restriction $H|_J$ to a leaf set $J$ retains
+the classes meeting $J$ and drops their members outside $J$. Two
+displays with the same classes are the same state. Let $P_T(H)$ be
+the unconditional joint probability of the pattern, including the
+observed sequence lengths. If $x$ is the fixed set of observed
+strings, the posterior weight of an admissible $H$ is
+\[
+ W_x(H)= P_T(H) P_T(x\mid H).
+\]
+The normalizing constant is the marginal probability of $x$.
+Because all candidate patterns have the same full length vector,
+conditioning the full target on those lengths gives the same ratios.
+The marginal pattern probabilities used for bounds below are
+unconditional, including the lengths of the retained sequences.
+
+Holmes and Bruno \cite{handal} give practical local TKF91 sampling on
+a fixed tree. Lunter et al. \cite{lunter} use a partial Metropolized
+independence sampler and exact likelihood after indel peeling. Their
+equations (2)--(3) give the homology likelihood with hidden ancestral
+histories integrated out. Catalogue PR 1095 \cite{pr1095} gives
+direct split and merge moves on equivalence classes. Its proposal can
+be used with our screening rule. The distinct result here is to
+skip the fully marginalized likelihood on those proposals that
+ordinary Metropolis would reject. Using rigorous bounds to avoid an
+exact Metropolis calculation is a general technique, discussed for
+example by Murray \cite{murray}, Chapter 2. Delayed acceptance as in
+Banterle et al.~\cite{banterle} uses several independent tests and
+has a different transition kernel.
+
+\section{The exact mass of a projected pair}
+For each subset of leaves, the event of observing a full specified
+pattern is contained in the event of observing its specified
+restriction. Thus
+\begin{equation}
+ P_T(H)\le P_T(H|_J).
+ \label{eq:project}
+\end{equation}
+For a pair $J=\{a,b\}$, Thatte's Lemma 13 and Theorem 14 identify
+the right-hand side with the single-branch pattern law for time
+$t=d_T(a,b)$. It includes the stationary distribution of the
+length at one end. Pruning the unused branches integrates out their
+descendants and the two-edge result collapses all interior points
+on the path to this single time.
+
+Use $\rho=\lambda/\mu$,
+$\alpha=\exp(-\mu t)$,
+$d=\mu\beta(t)$, $c=\lambda\beta(t)$ and
+$\beta(t)=(1-e^{(\lambda-\mu)t})/(\mu-\lambda e^{(\lambda-\mu)t})$
+as in Thatte's equation (8). Put $f=1-\alpha-d$. His Lemma 2 gives the
+following probability generating functions. The immortal link
+emits a geometrically distributed number of descendants with
+$C(z)=(1-c)/(1-cz)$. A surviving mortal original has probability
+$\alpha$, followed by a newborn tail with the same conditional
+generating function $C(z)$. A dead original has unconditional
+descendant-count generating function $D(z)=d+f z C(z)$.
+
+Suppose the pair homology gives $k$ matched ancestral residues.
+Partition into the initial and subsequent gaps between these
+residues, including the terminal gap. Gap $i$ has $a_i$ unmatched
+ancestral residues and $b_i$ unmatched descendant residues,
+for $i=0,\ldots,k$.
+
+\begin{theorem}[Complete pair-pattern probability]\label{thm:pair}
+For a specified pair pattern with ancestral length $n$, its
+unconditional probability equals
+\[
+ (1-\rho)\rho^n\alpha^k\prod_{i=0}^k M(a_i,b_i),
+ \qquad
+ M(a,b)=\sum_{j=0}^{\min(a,b)}
+ \binom a j\binom b j d^{a-j}f^j(1-c)^{j+1}c^{b-j}.
+\]
+With power tables and incremental binomial coefficients, this
+calculation takes $O(n+m+1)$ arithmetic operations for strings of
+lengths $n,m$, after their projected match list is available.
+\end{theorem}
+\begin{proof}
+The first gap starts with the immortal family; each other gap
+starts with the tail of its left surviving ancestor. In each gap,
+the $a$ unmatched originals have died. The newborn descendants in
+it give a coefficient $[z^b]C(z)D(z)^a$. Select the $j$ dead
+families with positive offspring and use the negative-binomial
+series for $C(z)^{j+1}$. The coefficient of $z^{b-j}$ in
+$(1-cz)^{-(j+1)}$ is $\binom b j c^{b-j}$. The gaps consume
+separate families, so their factors multiply with the stationary
+length and survival masses. Per-gap work is $O(a+b+1)$, and the
+total of the gap lengths and the number of matches is at most
+$n+m+1$. This derivation sums across allocations of unpaired
+descendants, so it counts class patterns without choosing a
+display ordering for commuting columns.
+\end{proof}
+
+The computation is an explicit version of the two-sequence
+no-survivor-block decomposition in Thatte's Lemmas 12--13 and
+Corollary 15. Its use here is in the marginal upper bound
+\eqref{eq:project}, rather than in estimating distances from
+frequencies or approximating the posterior.
+
+\section{A likelihood-free rejection test}
+For a homology class $C$ with observed symbols $x_C$, let $E_C$ be
+its substitution probability on the minimal connecting subtree.
+Under the stated stationarity assumptions, the state at the most
+recent common vertex of its surviving copies has the stationary
+law, independently of where the ancestral symbol was born.
+Consequently $P_T(x\mid H)=\prod_C E_C$. This is the substitution
+factor in the compatible full-history sum: it has the same value
+for every full indel history realizing $H$. For $|C|=1$ take
+$\bar E_C=\pi(x_C)$; otherwise put
+\[
+ \bar E_C=\min_{a,b\in C,\,a\ne b}\Pr_T(X_a=x_a,X_b=x_b).
+\]
+Each bound is an exact marginal of the corresponding class tree.
+For a stationary reversible chain this marginal is
+$\pi(x_a)(e^{Qd_T(a,b)})_{x_a,x_b}$. Taking just some pairs keeps
+an upper bound. The product $U_x(H)=\prod_C\bar E_C$ then bounds
+$P_T(x\mid H)$ and may be cached or computed only for changed
+classes. The simpler choice $U_x(H)=1$ leaves the filter purely
+pattern based.
+
+Suppose the current state is $H$ with exact weight $W_x(H)>0$ and
+the proposal is $G$ with forward and reverse probabilities
+$q(H,G)>0$ and $q(G,H)$. Set
+$R=(q(G,H)/q(H,G))/W_x(H)$. The ordinary test compares one
+$u\sim\mathrm{Unif}[0,1)$ to $\min(1,RW_x(G))$.
+
+\begin{theorem}[Same decisions as exact Metropolis]\label{thm:mh}
+For any selected leaf projections of $G$, define
+\[
+ B_J=\min(1,R\,P_T(G|_J)\,U_x(G)).
+\]
+If $u\ge B_J$ at any stage, reject without the full candidate
+likelihood. Otherwise compute the exact weight as needed and use
+the same $u$ in the ordinary test. This procedure yields precisely
+the original Metropolis--Hastings transition kernel.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:project} and the symbol bounds give
+$RW_x(G)\le R P_T(G|_J)U_x(G)$ for every checked projection.
+A failing upper-bound test therefore implies an ordinary
+rejection for this very $u$. In the remaining cases the exact
+criterion is tested. The decisions agree pointwise and so the
+transition kernels agree. When all chosen bounds are evaluated or
+earlier rejection occurs, the probability of avoiding a full
+evaluation for this proposal is $1-\min_J B_J$.
+\end{proof}
+
+For exact rational weights the implementation compares a growing
+binary interval for $u$ to the successive thresholds. For exact real
+weights the same comparisons can refine certified enclosures of
+the thresholds as well. Equality has probability zero for a fixed
+proposal. Both refinements yield the same comparison whenever the
+threshold and the uniform value differ.
+
+Any reversible proposal with computable forward and reverse
+probabilities can be screened. For a standalone sampler, a move
+extracts a singleton from one class or merges a singleton into
+another feasible class. Feasibility means at most one residue per
+leaf in each class and acyclicity of the precedence graph formed by
+each leaf's ordering. Choose uniformly among distinct feasible
+neighbors in a non-lazy step, and use the reciprocal degrees as
+the proposal probabilities. These operations are inverses. Splitting
+never obstructs a compatible display, so repeated splitting
+reaches the all-singletons state. Reversing the splits connects
+any two structures. Strictly positive pendant times and strictly
+positive substitution transition entries suffice for all feasible
+structures to have positive mass: a compatible display can be
+generated at the root and only the specified positions retained
+on each pendant edge. The added lazy step gives aperiodicity.
+This is a simple use of the split--merge proposal idea in
+\cite{pr1095}; faster or more local proposals can use the same
+screening theorem.
+
+\section{Synthetic verification}
+The Python checks compare 3,692 pair patterns with literal
+offspring allocations and verify direction reversal in each case.
+For small TKF91 stars with one residue per leaf we independently
+compute the unconditional pattern mass. For central length $\ell$,
+each inherited singleton or shared block uses a distinct ancestral
+position. A leaf with a specified survivor contributes
+$\alpha(1-c)^2 d^{\ell-1}$; an entirely new singleton contributes
+$(1-c)c d^\ell + \ell f(1-c)^2 d^{\ell-1}$. Summing over which
+singletons are inherited gives a polynomial in $\ell$ times the
+stationary geometric factor and $(\prod_a d_a)^\ell$. The sum
+uses $\sum_{\ell\ge0}(\ell)_j z^\ell=j!z^j/(1-z)^{j+1}$ for
+each falling-factorial term. Truncating a direct ancestor-state
+enumeration checks the full prior against its exact geometric
+remainder bound.
+
+The screen agrees with 56,320 ordinary decisions across the small
+stars and skips 784 full candidate weights in these tests. A
+specific three-leaf star with each
+$\exp((\lambda-\mu)t_a)=99/100$ and $\lambda/\mu=1/2$ has a
+particularly informative pair projection. From the fully homologous
+state, proposing to split one leaf produces a cap below $0.001$;
+the full likelihood is skipped with probability above $0.999$ for
+that move. These results concern exact decisions and counts, with
+end-to-end application and mixing per second separate from the
+transition-law statement. The prototype provides the screen and
+one proposal and accepts an exact full likelihood evaluator;
+the explicit full evaluator in the checks is for the synthetic
+star family above.
+
+\begin{thebibliography}{9}
+\bibitem{thatte} B. D. Thatte. Invertibility of the TKF model of sequence
+evolution. \emph{Mathematical Biosciences} 200 (2006), 58--75.
+\href{https://doi.org/10.1016/j.mbs.2005.12.025}{DOI}.
+\bibitem{handal} I. Holmes and W. J. Bruno. Evolutionary HMMs: a
+Bayesian approach to multiple alignment. \emph{Bioinformatics} 17
+(2001), 803--820.
+\href{https://doi.org/10.1093/bioinformatics/17.9.803}{DOI}.
+\bibitem{lunter} G. Lunter, I. Mikl\'os, A. Drummond,
+J. L. Jensen and J. Hein. Bayesian coestimation of phylogeny and
+sequence alignment. \emph{BMC Bioinformatics} 6 (2005), 83.
+\href{https://doi.org/10.1186/1471-2105-6-83}{DOI}.
+\bibitem{pr1095} The-Anh Vu-Le and OpenAI Codex. Direct
+Metropolis--Hastings on leaf homology. Catalogue draft (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1095}{PR 1095}.
+\bibitem{murray} I. Murray. \emph{Advances in Markov Chain Monte Carlo
+Methods}. PhD thesis, University College London (2007).
+\href{https://homepages.inf.ed.ac.uk/imurray2/pub/07thesis/murray_thesis_2007.pdf}{Author copy}.
+\bibitem{banterle} M. Banterle, C. Grazian, A. Lee and C. P. Robert.
+Accelerating Metropolis--Hastings algorithms by delayed acceptance.
+\emph{Foundations of Data Science} 1 (2019), 103--128.
+\href{https://doi.org/10.3934/fods.2019005}{DOI}.
+\end{thebibliography}
+\end{document}
