@@ -60,14 +60,15 @@ theorem bin_depth_sufficient (hr : 0 < r) (hH : 2 ≤ H) (E : ℕ) :
       _ = (1+eta H)^(H*L) := (pow_mul _ _ _).symm
   have hpower : ((r : ℝ)*H)^(E+1) ≤ (1+eta H)^(binDepth r H E) := by
     have hh := pow_le_pow_left₀ (mul_nonneg hr0.le hH0.le) hblock (E+1)
-    convert hh using 1 <;> simp [binDepth,L,pow_mul,Nat.mul_comm,Nat.mul_left_comm,Nat.mul_assoc]
+    rw [← pow_mul] at hh
+    convert hh using 2 <;> simp [binDepth,L,Nat.mul_comm,Nat.mul_left_comm,Nat.mul_assoc]
   calc
     (base H)^(binDepth r H E) = 1/((1+eta H)^(binDepth r H E)) := by
       simp [base,one_div_pow]
     _ ≤ 1/(((r : ℝ)*H)^(E+1)) :=
       one_div_le_one_div_of_le (by positivity) hpower
     _ = (eta H/r)^(E+1) := by
-      rw [one_div_pow]
+      rw [← one_div_pow]
       congr 1
       unfold eta
       field_simp
@@ -116,7 +117,18 @@ lemma raw_mem_iff {l r : Tree k q} (H : ℕ) (L : Finset (Cfg l)) (R : Finset (C
     (u,p,v,s) ∈ raw H L R ↔
       u ∈ edgeGrid H ∧ p ∈ L ∧ v ∈ edgeGrid H ∧ s ∈ R := by
   classical
-  simp [raw]
+  let flatten : (ℝ × Cfg l) × (ℝ × Cfg r) → ℝ × Cfg l × ℝ × Cfg r :=
+    fun z => (z.1.1, z.1.2, z.2.1, z.2.2)
+  let pairs := (edgeGrid H ×ˢ L) ×ˢ (edgeGrid H ×ˢ R)
+  change (u, p, v, s) ∈ @Finset.image _ _ (Classical.decEq _) flatten pairs ↔ _
+  rw [@Finset.mem_image _ _ (Classical.decEq _) flatten pairs _]
+  constructor
+  · rintro ⟨⟨⟨u', p'⟩, v', s'⟩, hx, hx'⟩
+    change (u', p', v', s') = (u, p, v, s) at hx'
+    cases hx'
+    simpa [pairs, Finset.mem_product, and_assoc] using hx
+  · intro hx
+    exact ⟨((u, p), v, s), by simpa [pairs, Finset.mem_product, and_assoc], rfl⟩
 
 lemma forks_le_edges (t : Tree k r) : forks t ≤ edges t := by
   induction t with

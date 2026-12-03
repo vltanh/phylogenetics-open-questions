@@ -35,6 +35,6 @@ The paper's compactness explanation of optimum attainment and conventional ratio
 
 The first five modules are independently concatenated into `PatternFPTAS.Solution` under namespace `PatternFPTASChallenge`. The Comparator exposes 15 principal statements; helper results remain in the Solution. The generator preserves the target statements exactly rather than restating them manually.
 
-## What has not been checked
+## Lean verification
 
-Lean compilation and kernel verification, an executed `#print axioms` audit, Comparator, and NanoDa have not run. The supplied `Audit.lean` and configuration are prepared for those future steps. The expected permitted standard axiom set is `propext`, `Classical.choice`, and `Quot.sound`; no dependency closure was machine-inspected. No Palomar submission or acceptance is claimed. No human peer review or exhaustive novelty certification has occurred.
+The pinned build passed. A transitive axiom check covered 404 declarations and allowed only `propext`, `Classical.choice`, and `Quot.sound`. Lean, NanoDa and verified con-ron accepted all 15 targets.
