@@ -1,0 +1,354 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\Bset}{\mathcal B}
+\title{Active-state reduction for fixed-character phylogenetic number}
+\author{Formal Phylogenetics contributors}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Goldberg et al.\ ask for the complexity of free-topology
+\(\ell\)-phylogeny for fixed \(k>2\) characters and fixed
+\(\ell>1\), with unbounded state alphabets. We give a
+componentwise exact reduction with at most \(2^p\) terminal
+signatures per component, where \(p\) counts the states
+appearing more than \(\ell\) times in that component.
+This yields fixed-parameter tractability and a polynomial
+algorithm when at most two characters per component have
+such states. A separate matroid construction always produces
+an \(\ell\)-phylogeny if the largest state frequency \(b\)
+satisfies \(k(b-\ell)<b\). At the equality boundary we give
+a sufficient shared-pair criterion, and an example at
+\(k=3,\ell=2,b=3\) where ancestral labels are essential.
+\end{abstract}
+
+\section{Problem}
+
+A terminal species has a vector of \(k\) character states.
+An \(\ell\)-phylogeny is a tree containing all terminal
+vectors as labels, with any vector over the given
+alphabets permitted at additional vertices. For each
+character and state, the subgraph induced by the vertices
+in that state must have at most \(\ell\) connected
+components. A terminal label may be internal. If terminal
+leaves are desired, attach a copy of the label as a
+pendant leaf; this leaves every state component count
+unchanged. This is the free-topology, unrestricted
+problem of Goldberg et al.\ \cite[pp.~112--115]{goldberg}.
+Their \S7(i), p.~135 asks about fixed \(k>2\);
+p.~115 specifies that \(\ell>1\) is fixed too. Our
+results permit input \(\ell\ge1\) in the stated subclasses.
+Unused alphabet symbols may be dropped by repainting any
+region of unused symbols with an adjacent used label.
+The fixed-\(k,\ell\) classification without extra
+assumptions remains open in this draft.
+
+The source gives hardness for each fixed \(\ell>1\) when
+the number of characters is unrestricted \cite[\S2]{goldberg},
+and a polynomial algorithm for \(k=2\) \cite[Theorem~12]{goldberg}.
+Its fixed-topology and restricted-ancestor problems
+have different input constraints. In particular, the
+restricted model requires every label to be an observed
+vector.
+
+For a character state \(a\) in column \(j\), define its
+block \(B_{j,a}\) as the terminals with that state. Call
+the block active when \(|B_{j,a}|>\ell\).
+Join two terminals in the auxiliary graph if they share
+an active block. We use the connected components of this
+graph, including isolated terminals. All terminals of an
+active block lie in a single component.
+
+\section{Exact reduction using active states}
+
+For a component \(C\), keep a terminal's state on every
+active block in \(C\) and replace each other state by a
+wildcard \(*\), separately in each character. In an
+abstract tree, retain the \(\ell\) bound on active
+states, with no component bound on \(*\).
+Omit any column with no active state in \(C\). Merge
+equal projected terminal vectors.
+
+\begin{lemma}[Filling wildcard components]\label{lem:fill}
+Suppose an abstract tree with these counts contains
+every projected terminal, and full terminal vectors
+have been attached to their abstract labels. Its
+wildcard states can be filled without increasing
+any active component count and with at most
+one component per occurrence of each inactive state,
+summed over that state's terminal occurrences.
+\end{lemma}
+\begin{proof}
+Work in one column at a time. If a wildcard component has
+no terminal assigned an inactive state, repaint it with
+an adjacent active state. Such a neighbor exists unless
+the component is the whole tree, in which case it contains
+a terminal. This does not increase the component count
+of the new label. If the wildcard component has inactive
+terminal seeds, assign each of its vertices to its
+nearest seed, breaking distance ties by a fixed
+total order on seeds. The cells are connected. Along
+the path to a chosen seed, any closer or tied earlier
+competitor would also contradict the choice at the
+starting vertex by the tree metric. Fill each cell
+with its seed's inactive label. Every component of an
+inactive label now contains one of its terminal seeds,
+so the required bound follows. All columns are
+independent assignments on the same tree.
+\end{proof}
+
+\begin{theorem}[Componentwise exact compression]\label{thm:compress}
+The original instance has an \(\ell\)-phylogeny exactly when
+each projected component has an abstract solution. A
+component with \(p\) active states has at most \(2^p\)
+distinct signatures. The abstract component can also be
+represented by an ordinary \(\ell\)-phylogeny instance with
+that many terminals by using a fresh state for each
+wildcard terminal occurrence, separately in each column.
+\end{theorem}
+\begin{proof}
+Given a full solution, take the minimal subtree containing
+the terminals of a component. A connected state component
+intersects this subtree in a connected set or the empty
+set, so restriction increases no active count. Replacing
+other labels by \(*\) leaves the active states untouched.
+Each projected vector is still present.
+
+Conversely, take disjoint abstract solutions and attach
+every full terminal as a copy of its projected vector at
+a corresponding vertex. Put all constant-wildcard
+columns back. Join the abstract trees by arbitrary new
+edges into one tree. An active state occurs in only one
+component's tree, hence each still meets the bound. Fill
+the remaining coordinates by Lemma~\ref{lem:fill}. Inactive
+states occur on at most \(\ell\) terminals in the entire
+input, so they meet the same bound.
+
+If the active state counts per column are \(p_j\),
+there are at most \(\prod_j (p_j+1)\le 2^{\sum_j p_j}=2^p\)
+signatures. To obtain the ordinary reduced instance, give
+each wildcard terminal occurrence a fresh private label.
+Collapse those private labels back to \(*\) in one
+direction. In the other direction apply Lemma~\ref{lem:fill}
+with the private labels as seeds, so each such label has
+one component. All intended active states still have
+their original component limit even if their new
+terminal frequencies are smaller.
+\end{proof}
+
+If \(p\) is the maximum active-state count of a component,
+an exhaustive algorithm runs in \(2^{O(p2^p)}\) times a
+polynomial in the original input size. For this bound one can
+search the abstract reduced alphabet of at most \(2^p\)
+label vectors, forgetting the private labels until after
+the search. On \(t\le2^p\) distinct terminal signatures,
+unobserved leaves can be removed, degree-two internal
+vertices suppressed, and vertices of degree greater than
+three expanded with copies of the same label. None of
+these operations increases state components. Designate
+one leaf per signature by attaching a same-labeled copy
+where necessary and prune excess leaves. The remaining
+binary tree has \(O(t)\) vertices. The one- and two-terminal
+cases are direct. There are \(2^{O(t\log t)}\) topologies
+and at most \((2^p)^{O(t)}\) labelings to test. This is
+fixed-parameter tractability in \(p\), even if many
+components are present or \(k\) is also an input.
+
+\begin{proposition}[Two active columns per component]\label{prop:two}
+There is a polynomial-time algorithm if every active-block
+component has active states in at most two characters.
+\end{proposition}
+\begin{proof}
+In each component keep the full original labels in its
+at most two active columns, ignoring all other columns.
+Remove duplicates after projection. A full tree restricts
+to a solution for the projected instance. Conversely,
+Goldberg et al.'s two-character algorithm
+\cite[Theorem~12]{goldberg} either rejects it or gives a
+tree. Attach copies for projected duplicates, discard
+the inactive state assignments where necessary by
+mapping them to wildcards, and apply the lifting proof
+of Theorem~\ref{thm:compress}. One or zero active columns
+can instead be dealt with by connecting each state block
+as a subtree and joining the resulting pieces.
+\end{proof}
+
+\section{A polynomial construction at bounded state frequency}
+
+Let \(b=\max_{j,a}|B_{j,a}|\) and let \(q_B=|B|-\ell\) for
+each active block \(B\). Create one labeled copy of every
+edge on the terminal clique of each active block. If
+copies have the same endpoints, treat them as parallel
+in a multigraph. Seek a forest with exactly \(q_B\)
+selected edges of label \(B\) for every \(B\).
+Its edges connect at least \(q_B\) pairs in each state
+by that state's own edges. Adding other forest edges
+and linking the components into a tree can only decrease
+the component count. The resulting phylogeny uses just
+observed vectors.
+
+\begin{lemma}[Forest quotas]\label{lem:quota}
+A forest meeting the quotas exists if and only if every
+subfamily \(\mathcal U\) of active blocks satisfies
+\[
+ \sum_{B\in\mathcal U} q_B
+     \ \le\ \operatorname{rank}\!\left(\bigcup_{B\in\mathcal U}E_B\right),
+ \tag{1}\label{eq:hall}
+\]
+where \(E_B\) is the set of labeled edge copies for \(B\)
+and rank is graphic rank. A witnessing forest can be
+found in polynomial time.
+\end{lemma}
+\begin{proof}
+Apply Rado's independent-transversal theorem \cite{rado}
+to \(q_B\) identical requests for an edge in \(E_B\), in
+the graphic matroid. For a subfamily of these requests
+the strongest Hall inequality comes from keeping all
+requests for every represented \(B\), so the tests reduce
+to \eqref{eq:hall}. For the algorithm, intersect the
+graphic matroid with the partition matroid of upper
+quotas \(q_B\), then check that the cardinality reaches
+\(\sum_B q_B\) \cite{edmonds}.
+\end{proof}
+
+\begin{theorem}[Frequency threshold]\label{thm:sparse}
+If \(b\le\ell\), or if \(k(b-\ell)<b\), every instance
+admits an \(\ell\)-phylogeny using only observed vectors,
+constructible in polynomial time.
+\end{theorem}
+\begin{proof}
+When \(b\le\ell\), any tree on the terminals suffices.
+Otherwise, in a component with vertex set \(V\) of
+the cliques selected by \(\mathcal U\), disjointness of
+blocks within a column gives \(\sum_B |B|\le k|V|\).
+Also \(q_B\le (1-\ell/b)|B|\). The total quota of that
+component is strictly less than \(|V|\), and hence at
+most the graphic rank \(|V|-1\). Apply
+Lemma~\ref{lem:quota} componentwise.
+\end{proof}
+
+\section{The equality boundary}
+
+Suppose \(b>\ell\) and \(k(b-\ell)=b\). Call a component
+of the full active-block graph saturated if all its
+active blocks have size \(b\) and every one of its
+terminals is in an active block in every column.
+
+\begin{proposition}[Shared pairs on the boundary]\label{prop:boundary}
+Every nonsaturated component has a quota forest.
+A saturated component also has a restricted
+\(\ell\)-phylogeny if two of its terminals belong
+together to more than \(k/2\) active blocks. These
+cases are constructible in polynomial time.
+A saturated component whose active blocks are linear
+(any two intersect in at most one terminal) has no
+restricted \(\ell\)-phylogeny.
+\end{proposition}
+\begin{proof}
+Equality in the estimates of Theorem~\ref{thm:sparse}
+requires every chosen block in the considered
+component to have size \(b\) and every taxon to
+appear in \(k\) chosen blocks. In that case no active
+block meeting its vertex set can have been omitted.
+Thus equality occurs only for a whole saturated
+component with all its blocks selected. This proves
+the nonsaturated case.
+
+In a saturated component choose a pair \(x,y\) shared
+by \(r>k/2\) blocks. Preselect the edge \(xy\), contract
+its endpoints, and reduce the quota by one in every
+block containing the pair. Those quotas are positive
+before reduction. Remove loops after contraction.
+For any \(\mathcal U\) of the remaining requests, contraction
+reduces its graphic rank only if both endpoints already
+lie in one of its clique components. Let \(V\) be the
+vertex set of that component. If it was the whole
+saturated component with all blocks chosen, the
+unreduced quota was \(|V|\), and is now at most
+\(|V|-2\) since \(r\ge2\). Otherwise its quota was at
+most \(|V|-1\). Selecting any block containing both
+endpoints then lowers it to at most \(|V|-2\).
+If no such block is selected, both endpoints are missing
+at least \(r\) incidences. Since \(q_B=|B|/k\) here, the
+unreduced quota is at most \(|V|-2r/k<|V|-1\).
+Thus in each case \eqref{eq:hall} holds after contraction.
+If the endpoints are in different selected components, the
+original quota already met graphic rank since the choice
+was proper, and contraction leaves the rank unchanged. By
+Lemma~\ref{lem:quota}, lift a quota forest of the
+contracted graph together with \(xy\).
+
+For the last assertion, a restricted witness can use
+each observed label only once by Fact~1 of
+\cite{goldberg}. Every block \(B\) requires at least
+\(q_B\) internal edges with both endpoints in \(B\).
+Linearity lets each edge count for at most one quota.
+A saturated component \(C\) needs \(|C|\) such
+edges in total. A tree has at most \(|C|-1\) edges
+within those vertices, so no restricted witness exists.
+\end{proof}
+
+For \(k=3\), this gives a polynomial-time classification
+of the restricted problem at the equality boundary
+\(2b=3\ell\). A nonlinear saturated component has a pair
+shared by at least two blocks, and a linear saturated
+component obstructs feasibility. Thus a restricted witness
+exists exactly when no saturated component is linear.
+
+\begin{proposition}[Unrestricted feasibility can differ at \(\ell=2\)]\label{prop:latin}
+Take the nine vectors \((i,j,i+j\bmod3)\), for
+\(0\le i,j\le2\), with \(k=3\) and \(\ell=2\).
+They admit an unrestricted \(2\)-phylogeny and no
+restricted \(2\)-phylogeny.
+\end{proposition}
+\begin{proof}
+Each state block has frequency three and the active
+graph is connected. Two distinct vectors cannot agree
+in two coordinates, because any two coordinates
+determine the remaining one. Proposition~\ref{prop:boundary}
+rules out a restricted witness. For the unrestricted
+witness, add the ancestral vector \(001\), joined to
+\(000,011,101\). Add these six edges:
+\[
+  101{-}112,\quad 202{-}210,\quad 011{-}210,\quad
+  022{-}221,\quad 000{-}120,\quad 022{-}112 .
+\]
+The edges form a tree. For each of the three states of
+the added vector, two of the first three edges have both
+endpoints in the state, yielding at most two components.
+The remaining six blocks have three terminals each
+and each contains one of the six listed edges, again
+giving at most two components. The source's
+\(\ell=1\) example comparing unrestricted and
+restricted phylogenies appears after Theorem~12.
+\end{proof}
+
+\noindent\textbf{Credits.}
+Leslie Ann Goldberg, Paul W.~Goldberg, Cynthia A.~Phillips,
+Elizabeth Sweedyk, and Tandy Warnow posed the problem.
+The-Anh Vu-Le directed this work. OpenAI Codex developed
+the reductions, sparse-state construction, and draft package.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{goldberg} L.~A.~Goldberg, P.~W.~Goldberg, C.~A.~Phillips, E.~Sweedyk,
+and T.~Warnow. Minimizing phylogenetic number to find good evolutionary trees.
+\emph{Discrete Applied Mathematics} 71, 111--136, 1996.
+\href{https://doi.org/10.1016/S0166-218X(96)00060-1}{doi:10.1016/S0166-218X(96)00060-1}.
+\bibitem{rado} R.~Rado. A theorem on independence relations.
+\emph{Quarterly Journal of Mathematics} os-13, 83--89, 1942.
+\href{https://doi.org/10.1093/qmath/os-13.1.83}{doi:10.1093/qmath/os-13.1.83}.
+\bibitem{edmonds} J.~Edmonds. Matroid intersection.
+\emph{Annals of Discrete Mathematics} 4, 39--49, 1979.
+\href{https://doi.org/10.1016/S0167-5060(08)70817-3}{doi:10.1016/S0167-5060(08)70817-3}.
+\end{thebibliography}
+}
+\end{document}
