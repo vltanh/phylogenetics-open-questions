@@ -97,9 +97,11 @@ theorem merger_diameter (hE : GoodEdges U a E) (hF : GoodEdges V b F)
     obtain ⟨e,he,e',he',f,hf,f',hf',rfl⟩ := hd
     rw [attachment_distance hE hF he he' hf hf']
     have hA : edgeLoss E e e' ≤ edgeDiameter E :=
-      (le_sup he').trans (le_sup he)
+      (le_sup (f := edgeLoss E e) he').trans
+        (le_sup (f := fun g => E.sup (edgeLoss E g)) he)
     have hB : edgeLoss F f f' ≤ edgeDiameter F :=
-      (le_sup hf').trans (le_sup hf)
+      (le_sup (f := edgeLoss F f) hf').trans
+        (le_sup (f := fun g => F.sup (edgeLoss F g)) hf)
     exact Nat.add_le_add hA hB
 
 theorem merge_card (hE : GoodEdges U a E) (hF : GoodEdges V b F)
@@ -119,10 +121,11 @@ theorem candidates_card (hE : GoodEdges U a E) (hF : GoodEdges V b F) :
     (candidates U V E F).card = E.card * F.card := by
   unfold candidates
   have hinj : Set.InjOn (fun p : Finset α × Finset β => merge U V E F p.1 p.2)
-      (E ×ˢ F) := by
+      (↑(E ×ˢ F : Finset (Finset α × Finset β))) := by
     intro p hp q hq h
-    have hh := merge_injective hE hF (mem_product.mp hp).1 (mem_product.mp hq).1
-      (mem_product.mp hp).2 (mem_product.mp hq).2 h
+    have hp' := mem_product.mp (Finset.mem_coe.mp hp)
+    have hq' := mem_product.mp (Finset.mem_coe.mp hq)
+    have hh := merge_injective hE hF hp'.1 hq'.1 hp'.2 hq'.2 h
     exact Prod.ext hh.1 hh.2
   rw [card_image_of_injOn hinj, card_product]
 
@@ -158,14 +161,15 @@ theorem literal_restriction (hE : GoodEdges U a E) (he : e ∈ E) :
       simpa [canonicalSide, absent_anchor hE hdE] using hdE
     · obtain ⟨q, hq, rfl⟩ := mem_image.mp hn
       have hqE := negative_subset he hq
-      simpa [canonicalSide, present_anchor_complement hE hqE,
-        sdiff_sdiff_eq_self (hE.2 q hqE).2.1] using hqE
+      rw [canonicalSide, if_pos (present_anchor_complement hE hqE),
+        Finset.sdiff_sdiff_eq_self (hE.2 q hqE).2.1]
+      exact hqE
   · intro hc
     by_cases ha : c ∈ ancestors E e
     · have hn : c ∈ negative E e := mem_insert_of_mem ha
       refine mem_image.mpr ⟨U \ c, mem_union.mpr (Or.inr (mem_image.mpr ⟨c, hn, rfl⟩)), ?_⟩
-      simp [canonicalSide, present_anchor_complement hE hc,
-        sdiff_sdiff_eq_self (hE.2 c hc).2.1]
+      rw [canonicalSide, if_pos (present_anchor_complement hE hc),
+        Finset.sdiff_sdiff_eq_self (hE.2 c hc).2.1]
     · refine mem_image.mpr ⟨c, mem_union.mpr (Or.inl (mem_sdiff.mpr ⟨hc,ha⟩)), ?_⟩
       simp [canonicalSide, absent_anchor hE hc]
 

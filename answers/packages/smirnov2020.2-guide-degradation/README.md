@@ -13,7 +13,7 @@ The ordinary root-distance/clade-distance identity is credited to [Tabatabaee, S
 ## Deliverables
 
 - [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- [Lean project](lean/), with complete source-reviewed proof drafts and 17 independent Palomar target statements.
+- [Lean project](lean/), with verified proofs and 17 independent Palomar target statements.
 - [Exact Newick diagnostic and witness generator](checks/merger.py).
 - [Independent raw-graph replay](checks/verify.py) and [recorded counts](checks/verification.json).
 - [Research and source record](RESEARCH.md), [verification boundary](VERIFICATION.md), and [submission instructions](SUBMISSION.md).
@@ -25,7 +25,7 @@ The Lean objects are finite **edge-split hierarchies**, not an assumed distance 
 
 Standard graph/split-hierarchy correspondence, the binary-tree degree-sum edge count and published GTM optimality are cited mathematical background. No new split or FN identity is assumed. The pipeline formalization uses the exact optimization specification of GTM on the uniquely selected two-block branch; it does not verify the external GTM source code or a statistical estimator.
 
-**Lean compilation was not requested and has not been run.** These are mathematically reviewed and source-reviewed proof drafts, not kernel-verified results. Proof-library and Solution files contain no admissions or custom axioms. Challenge placeholders are intentional. Elaboration, kernel replay, the executable axiom audit, Comparator and NanoDa remain pending. The Palomar files are prepared; nothing has been submitted or accepted externally.
+**The pinned Lean build and axiom audit passed.** Comparator accepted all 17 original targets with Lean, NanoDa and verified con-ron. Challenge supplies the independent target statements.
 
 | Paper result | Lean declarations |
 | --- | --- |
@@ -56,7 +56,7 @@ Both trees must contain the specified two-block bridge and have identical restri
 
 The checked graph replay includes **85,626 ordered merger comparisons**, **3,294 literal mergers**, **124 labeled binary local trees** through six leaves, **600 larger sampled comparisons**, **324 sharp block-size pairs**, and **36 explicit centroid iterations**. It also tests multifurcations for the general side-family identity. Those checks do not establish Lean elaboration.
 
-To perform the remaining Lean checks later:
+Run the pinned Lean checks from this package directory.
 
 ```sh
 cd lean
