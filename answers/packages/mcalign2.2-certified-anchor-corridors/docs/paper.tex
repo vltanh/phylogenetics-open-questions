@@ -1,0 +1,218 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Certified anchor corridors for fixed-time MCALIGN2 decoding}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI-assisted research draft)}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+AVID's exact-match anchors can define a narrow initial search corridor
+for the MCALIGN2 pair HMM. A first-exit test gives a certificate that the
+corridor contains an unrestricted optimal alignment. We bound a suffix
+likelihood by its base compositions and the largest one-step transition
+and emission factors. Only three values of the number of matched
+columns need evaluation per exit. The procedure expands a corridor
+whose certificate fails, with full-grid dynamic programming available
+at a bounded work cutoff. If the best corridor alignment also beats
+every possible bypass of a proposed paired column, that column can
+safely act as a fixed anchor.
+\end{abstract}
+
+\section{Source question and alignment model}
+Wang, Keightley and Johnson \cite{mcalign}, Discussion p.~13, propose
+transferring AVID's fast anchoring heuristics to their pair HMM.
+The original Figure 1 allows a paired column and gap columns in the
+two directions. The gap state tracks duration, and switching gap
+direction requires an intervening paired column. The Begin state's
+entry distribution equals that of the paired state, and there is a
+small End probability as described on p.~4. The authors' method
+maximizes the path score at a fixed $t$ and combines those maxima by
+a separate one-dimensional search, using the approximation in their
+equations (4)--(6). Here we replace the fixed-$t$ optimization
+component. Any caps or certificates are recomputed for the selected
+$t$. A user may retain or ignore the small termination factor according
+to the scoring model used.
+
+Let $x$ and $y$ be sequences of lengths $n$ and $m$. The alignment
+graph has one vertex $(i,j,s)$ for each consumed prefix pair and HMM
+state $s$. An emitting transition advances by $(1,1)$, $(1,0)$, or
+$(0,1)$, and its weight is the product of the transition probability and
+the corresponding emission probability. Finish at $(n,m,s)$ with the
+chosen End weight. Paths begin at $(0,0,\mathrm{Begin})$. The proof
+applies to any finite-state automaton of these emitting moves with
+nonnegative weights, including the original finite head and geometric
+tail for gap duration. This use of a maximum is for state paths. The
+original duration construction specifies the gap state uniquely for a
+given gap history at fixed $t$.
+
+AVID \cite{avid}, pp.~98--99, selects a noncrossing set of maximal
+matches, fixes those anchors, and recursively aligns the regions between
+them. We extract matches seeded by unique exact words, extend to
+maximal matches, and choose a noncrossing chain by maximum total
+length. Seed choices simply propose a corridor here. Chao, Hardison and
+Miller \cite{chao} already solve pair alignment within arbitrary
+boundary lines. Paten et al. \cite{pecan}, Methods,
+combine constraints from Exonerate with pair-HMM posterior dynamic
+programming to accelerate probabilistic consistency. Groot Koerkamp and
+Ivanov \cite{astar}, Sections 1.2 and 3, use seed heuristics for exact
+global edit distance. Our test concerns exact unrestricted Viterbi
+likelihood under a supplied duration-dependent pair HMM, and uses a
+different suffix bound.
+
+\section{An inexpensive suffix bound}
+Let $A$ be an upper bound for the weight of any paired step, $D$ an
+upper bound for a mismatching paired step, with $0\le D\le A$.
+Let $X$ and $Y$ bound the weights of the respective one-sided moves,
+and let $\Gamma$ bound the End factors. These can be computed by taking
+a maximum over all applicable transitions and emissions. The maxima
+can include impossible combinations, which weakens the bound safely.
+
+At a suffix with $a=n-i$ and $b=m-j$ remaining, let $q$ be the sum
+over letters of the smaller remaining count in the two suffixes.
+No completion can contain more than $q$ exact pairs. Put $r=\min(a,b)$.
+A completion with $k$ paired steps has $a-k$ and $b-k$ one-sided
+steps. Its score is bounded by
+\begin{equation}
+ F(k)=\Gamma A^{\min(k,q)} D^{\max(0,k-q)}X^{a-k}Y^{b-k}.
+ \label{eq:F}
+\end{equation}
+
+\begin{theorem}[Three counts suffice]\label{thm:suffix}
+With $0^0=1$, every completion at this suffix is bounded by
+$U(i,j)=\max\{F(0),F(q),F(r)\}$. The bound takes $O(|\Sigma|)$
+arithmetic operations per query after one suffix histogram scan
+and power tables for the four caps.
+\end{theorem}
+\begin{proof}
+Each actual exact pair consumes one copy of a common letter and
+contributes at most $A$. For fixed $k$, replacing a mismatching cap
+$D$ by $A$ only increases its product, which proves~\eqref{eq:F}.
+For positive parameters, $F$ is geometric on each of the integer
+intervals $[0,q]$ and $[q,r]$. Its maximum is at an endpoint of either
+interval. Taking a limit from positive caps proves the formula also
+for zero caps. The state-specific End factor can be used at
+$(n,m,s)$, where no emitting moves remain.
+\end{proof}
+
+\begin{corollary}[A score gives a gap budget]\label{cor:budget}
+Suppose $A>0$ and $\rho=XY/A<1$. Let $d=n-m$,
+$d_+=\max(d,0)$ and $d_-=\max(-d,0)$. Any full path with
+$r' = \min(n,m)-k$ additional one-sided columns in each direction,
+beyond the excess in the longer sequence, has score at most
+\[
+ \Gamma A^{\min(n,m)} X^{d_+}Y^{d_-}\rho^{r'}.
+\]
+If a positive feasible score $L$ exceeds this expression at $r'=R+1$,
+every path scoring at least $L$ has $r'\le R$. In particular its
+prefix differences $i-j$ lie between $\min(0,d)-R$ and $\max(0,d)+R$.
+\end{corollary}
+\begin{proof}
+Bound all paired weights by $A$ and substitute the counts of the two
+types of one-sided steps into their product. Along any path, the
+prefix difference cannot exceed the largest total count of positive
+steps or fall below minus the total count of negative steps.
+\end{proof}
+
+\section{First-exit certification and mandatory anchors}
+Let $C$ be any set of prefix cells containing both endpoints. Run the
+Viterbi program within $C$. Let $L_C$ be its best finished score and
+$V_C(u)$ the best score to each state vertex $u$ within $C$.
+For every admissible edge $e=(u,v)$ leaving $C$, compute
+$V_C(u)w(e)U(v)$, with $U(v)$ from Theorem~\ref{thm:suffix} or any
+valid suffix upper bound. Denote the maximum of those products by $B_C$,
+with empty maxima taken to be zero.
+
+\begin{theorem}[Exact band test]\label{thm:band}
+The unrestricted optimal score lies in
+$[L_C,\max(L_C,B_C)]$. If $L_C\ge B_C$, an optimal path within
+the band attains the unrestricted optimal score. If $L_C>B_C$,
+every unrestricted optimum stays in the band.
+\end{theorem}
+\begin{proof}
+Every path either stays in the band or has a first edge from a band
+state $u$ to an outside state $v$. Its prefix is bounded by $V_C(u)$
+because all prefix cells preceding that edge are in $C$. Its remainder
+is bounded by the product of its crossing weight and the suffix upper
+bound. Taking the maximum over the first exits gives the result.
+\end{proof}
+
+For a proposed paired column let $L_{C,-e}$ be the best band score
+when the paired coordinate step is disabled for every state transition.
+Whenever $L_C>\max(B_C,L_{C,-e})$, every unrestricted optimum uses
+that column. The source's $M$ is a single state, so mandatory paired
+steps also provide definite entry and exit states for recursive
+subproblems. A strict inequality is needed to assert that all optimal
+alignments pass through the step. A non-strict inequality suffices when
+returning one optimum and its score. A zero maximum in an infeasible
+window reports zero and no positive path.
+
+For the implementation, sweep unique seed matches by the start in $x$.
+Store each completed anchor by its end in $y$ in a Fenwick tree on
+compressed coordinates. This computes an optimal noncrossing chain in
+$O(H\log H)$ time for $H$ candidates, after seed discovery and
+extension. The chain defines a monotone path and a coordinate interval
+per row. Starting at zero padding, try widths $0,1,2,4,\ldots$, using
+the first-exit test. Before a further restricted pass would take the
+sum of visited cells to at least the full-grid area, fall back to the
+full grid. Visits from all passes combined are fewer than twice the
+full-grid area. For a band visiting $C_0$ cells and crossing $E_0$
+candidate emitting edges, one pass uses
+$O(b C_0+|\Sigma|E_0)$ arithmetic with at most $b$ total outgoing
+edges in the HMM across its states. Power tables and suffix histograms
+have linear size for a fixed alphabet. This counts rational operations;
+bit costs and seed scanning costs are separate.
+
+\section{Exact synthetic checks}
+The implementation uses rational weights and the original three moves
+with obligatory match separation between opposite gaps. Two model
+variants exercise unequal End factors and asymmetric extension caps.
+A separate parameterization implements Figure~1 with a finite head,
+geometric tail and a Jukes--Cantor point with
+$\exp(-4t/3)=15/16$. The paired joint emission is $61/256$ for each
+matching pair and $1/256$ for each mismatching pair. Both gap directions
+start with probability $\theta t/2$ before the common End hazard.
+
+Literal path enumeration agreed with 200 certified optima, 600
+first-exit comparisons, 12,201 suffix bounds, and 29 mandatory column
+certificates. The checks also compare 100 anchor chains to exhaustive
+subsets and verify 196 optimal-path gap budgets. A positive-score
+counterexample uses the wholly synthetic strings
+\texttt{CTGATGC} and \texttt{AGTGCTC}. Their proposed exact block
+\texttt{TGC} is feasible as a hard anchor but lowers the optimum.
+The certificate rejects that corridor. In three 200-character fixtures,
+the method visits 201, 201 and 6,970 cells for an unchanged copy, a
+single replacement and a seven-character insertion. The corresponding
+full grids have 40,401, 40,401 and 41,808 cells. The Figure 1 likelihood
+variant is also checked against dense Viterbi.
+
+The package addresses the fixed-$t$ computation behind the source
+proposal. Practical performance in the original program, benchmarks
+with its fitted parameters, and the validity of its separate time
+search remain open. Lean proof targets are provided for the likelihood
+bounds, first-exit test and mandatory-step rule.
+
+\begin{thebibliography}{9}
+\bibitem{mcalign} J. Wang, P. D. Keightley and T. Johnson. MCALIGN2:
+Faster, accurate global pairwise alignment of non-coding DNA sequences
+based on explicit models of indel evolution. \emph{BMC Bioinformatics}
+7 (2006), 292. \href{https://doi.org/10.1186/1471-2105-7-292}{DOI}.
+\bibitem{avid} N. Bray, I. Dubchak and L. Pachter. AVID: A global
+alignment program. \emph{Genome Research} 13 (2003), 97--102.
+\href{https://doi.org/10.1101/gr.789803}{DOI}.
+\bibitem{chao} K.-M. Chao, R. C. Hardison and W. Miller. Constrained
+sequence alignment. \emph{Bulletin of Mathematical Biology} 55 (1993),
+503--524. \href{https://doi.org/10.1007/BF02460648}{DOI}.
+\bibitem{pecan} B. Paten et al. Enredo and Pecan: Genome-wide
+mammalian consistency-based multiple alignment with paralogs.
+\emph{Genome Research} 18 (2008), 1814--1828.
+\href{https://doi.org/10.1101/gr.076554.108}{DOI}.
+\bibitem{astar} R. Groot Koerkamp and P. Ivanov. Exact global
+alignment using A* with chaining seed heuristic and match pruning.
+\emph{Bioinformatics} 40 (2024), btae032.
+\href{https://doi.org/10.1093/bioinformatics/btae032}{DOI}.
+\end{thebibliography}
+\end{document}
