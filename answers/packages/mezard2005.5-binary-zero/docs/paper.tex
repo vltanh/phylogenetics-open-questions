@@ -1,0 +1,395 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\title{The zero set of reconstruction complexity for binary symmetric channels}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For binary symmetric broadcasting on a $k$-ary tree with $k\ge2$,
+the actual asymptotic M\'ezard--Montanari complexity is zero exactly
+in the nonreconstructible regime and strictly negative in the
+reconstructible regime. We prove a variational characterization on
+color-invariant posterior laws using a strict descent direction
+and uniqueness of the symmetric belief-propagation fixed point.
+The complexity decreases with channel strength above the
+reconstruction threshold. In terms of $\epsilon=k\lambda^2-1$
+its onset is $-k(k+1)\epsilon^3/[12(k-1)^2]+o(\epsilon^3)$.
+The zero-set characterization extends to independent finite
+products of binary symmetric channels.
+\end{abstract}
+
+\section{The actual posterior law and the source functional}
+
+Section 8 of M\'ezard and Montanari~\cite[p.~1346]{mm} asks what
+role the zeros of the actual asymptotic complexity have in
+broadcast reconstruction. This is question \texttt{mezard2005.5}.
+Their Section 3.1 defines a functional of a trial law, whereas
+the question uses its value on the posterior from the infinite
+broadcast boundary. These agree at a specific variational
+minimizer in the binary symmetric setting described below.
+
+Fix $k\ge2$ and let $d=k+1$. The channel on spins
+$\{-1,1\}$ is $P(y\mid x)=(1+\lambda xy)/2$, with uniform
+prior and $-1\le\lambda\le1$. Represent a belief by its
+magnetization $m\in[-1,1]$. Write $\mathcal P_s$ for
+probability laws invariant under $m\mapsto-m$. Such laws
+have the required uniform barycenter. The law $\mu_n$ of
+the root magnetization conditional on its broadcast
+generation $n$ belongs to $\mathcal P_s$, with
+$\mu_0=(\delta_{-1}+\delta_1)/2$. The limiting law is
+$\mu_\infty$. The weak limit follows from the reverse
+martingale on the exterior fields since conditioning
+on generation $n$ gives the same root posterior as
+conditioning on all generations at distance at least
+$n$~\cite[Proposition 1]{mm}.
+
+Write $H(r)=r\log r$ with $H(0)=0$, and define
+\[
+ W_j(\mathbf m)
+   =\tfrac12\prod_{i=1}^j(1+\lambda m_i)
+     +\tfrac12\prod_{i=1}^j(1-\lambda m_i).
+\]
+The edge and vertex likelihood ratios in
+equations (20)--(22) of~\cite{mm} give
+\begin{equation}\label{eq:sigma}
+ \Sigma_\lambda(\mu)
+  =\tfrac d2\int H(1+\lambda mn)\,d\mu(m)d\mu(n)
+     -\int H(W_d(\mathbf m))\,d\mu^d(\mathbf m).
+\end{equation}
+The $k$-branch posterior update $T_\lambda\mu$ is the law
+obtained by tilting the independent product $\mu^k$ by
+$W_k$, then reporting
+\[
+ x(\mathbf m)
+   =\frac{\prod_i(1+\lambda m_i)-\prod_i(1-\lambda m_i)}
+          {\prod_i(1+\lambda m_i)+\prod_i(1-\lambda m_i)}.
+\]
+The value assigned when $W_k=0$ is immaterial. To verify
+the formula, given a spin $s$ use the experiment with
+signal density $1+sm$ relative to $\mu$. The conditional
+density for a signal in a child branch of parent spin $s$
+is $1+\lambda sm$. Averaging over the parent gives $W_k$.
+Consequently $\mu_{n+1}=T_\lambda\mu_n$ and
+$T_\lambda\mu_\infty=\mu_\infty$. The update is
+weakly continuous on $\mathcal P_s$, since the expression
+$W_k f(x)$ extends continuously by zero at $W_k=0$ for
+bounded continuous $f$. Equation~\eqref{eq:sigma} is
+jointly continuous in $\lambda$ and $\mu$.
+
+On these symmetric laws both the update and the functional
+are unchanged by replacing $\lambda$ by $-\lambda$.
+For the edge integral this follows by negating one
+magnetization. In $W_j$ the two products exchange, and
+in the update $x$ changes sign while its law is symmetric.
+The broadcast itself is transformed by negating the spins
+at odd depth. We use $\theta=|\lambda|$ below.
+
+\section{Exact zero and the minimizing law}
+
+\begin{lemma}\label{lem:descent}
+For $0<\theta\le1$ and $\mu\in\mathcal P_s$,
+\begin{multline}\label{eq:descent}
+ \left.\frac{d}{dt}\Sigma_\theta
+       ((1-t)\mu+tT_\theta\mu)\right|_{t=0^+}\\
+ =-d\sum_{j\ge1}\frac{\theta^{2j}}{(2j)(2j-1)}
+  \left(\int m^{2j}\,d\mu-\int m^{2j}\,d(T_\theta\mu)\right)^{\!2}.
+\end{multline}
+The derivative is strictly negative unless $T_\theta\mu=\mu$.
+\end{lemma}
+
+\begin{proof}
+Let $\nu\in\mathcal P_s$ and $\Delta=\nu-\mu$. Differentiate
+the product-law integrals in~\eqref{eq:sigma} along
+$\mu+t\Delta$. The edge part contributes $d$ times the
+integral of $H(1+\theta mn)$ against $\mu\otimes\Delta$.
+For the vertex part use $W_d=W_k(1+\theta x m_d)$, where
+$x$ is the $k$-branch update. Splitting the logarithm,
+the term involving $\log W_k$ integrates to zero against
+$\Delta$ since $\Delta$ has mass and first moment zero.
+The remaining vertex derivative is $d$ times the integral
+of $H(1+\theta mn)$ against $(T_\theta\mu)\otimes\Delta$,
+with its negative sign in~\eqref{eq:sigma}. This is the
+binary specialization of the first variation in
+Appendix A, Lemma 2 of~\cite{mm}. The identity remains
+valid when some weights are zero, by the $0\log0$
+convention.
+
+Now set $\nu=T_\theta\mu$. For $|z|\le1$ the series
+$H(1+z)=z+\sum_{r\ge2}(-1)^r z^r/[r(r-1)]$
+converges absolutely and uniformly. Symmetry eliminates
+all odd moments and proves~\eqref{eq:descent}.
+If all even moments agree then the two symmetric laws
+agree, since polynomials are dense in the continuous
+functions on $[-1,1]$. Each coefficient is positive for
+$\theta>0$.
+\end{proof}
+
+\begin{theorem}\label{thm:zero}
+For every $k\ge2$ and $-1\le\lambda\le1$,
+\[
+ \Sigma_\lambda(\mu_\infty)
+  =\min_{\mu\in\mathcal P_s}\Sigma_\lambda(\mu),
+ \qquad
+ \begin{cases}
+ =0,& k\lambda^2\le1,\\
+ <0,& k\lambda^2>1 .
+ \end{cases}
+\]
+For $\lambda\ne0$, the minimizer is unique. Thus the zero set
+on the actual posterior is exactly the nonreconstructible region,
+including its critical boundary.
+\end{theorem}
+
+\begin{proof}
+Compactness of $\mathcal P_s$ and continuity imply
+existence of a minimizer. By Lemma~\ref{lem:descent} it
+is a fixed point if $\theta>0$.
+We use the uniqueness without survey in
+Yu and Polyanskiy~\cite[Theorem 4]{yp}, with deterministic
+branching $k\ge2$ and crossover $(1-\theta)/2$. To see
+that their symmetric likelihood-ratio law is the same
+space of experiments, reweight a symmetric magnetization
+law by $1+m$ to condition on root $+1$, and map $m$ to
+$\log[(1+m)/(1-m)]$. Its likelihood law satisfies
+$d\mu_+(r)=e^r d\mu_+(-r)$, including the permitted
+$+\infty$ atom. Conversely the symmetric unconditional
+magnetization law is recovered by averaging the
+conditional magnetization law and its reflection. The
+$k$ branch log-likelihoods add conditional on the parent
+spin, and each branch magnetization is first multiplied
+by $\theta$. This matches their update with no survey.
+There is therefore at most one nontrivial symmetric
+fixed point. Their theorem also gives convergence from
+the perfectly revealing initial law whenever such a
+fixed point exists.
+
+For the subcritical and critical cases, let
+$x=\int m^2\,d\mu$. When two conditionally independent
+symmetric observations have magnetizations $a,b$ under
+their separate marginal laws, their joint signal density
+relative to the product is $1+ab$, and the combined
+magnetization is $(a+b)/(1+ab)$. If $|ab|<1$, averaging
+over the signs and then the magnitudes gives the combined
+second moment
+\begin{equation}\label{eq:pair}
+ x_a+x_b-\E\left[a^2 b^2\,
+                    \frac{2-a^2-b^2}{1-a^2 b^2}\right].
+\end{equation}
+Indeed the evenization of $(a+b)^2/(1+ab)$ gives
+$(a^2+b^2-2a^2b^2)/(1-a^2b^2)$.
+The fraction in~\eqref{eq:pair} lies between $1$ and $2$ for
+$|a|,|b|\le1$ and $|ab|<1$. Each of the $k$ new branches
+has magnetization bounded by $\theta$ with second moment
+$y=\theta^2 x$. If $k\theta^2\le1$ then $\theta<1$, and
+successive combination gives final second moment at most
+$ky-y^2$, with the loss $y^2$ from the first two branches.
+Thus for $\theta>0$ a fixed point must have $x=0$. For
+$\theta=0$ the update is immediately trivial and
+$\Sigma_0$ is identically zero. This proves the subcritical
+and critical claims.
+
+For the supercritical case, test the symmetric
+two-point law $\mu_a=(\delta_a+\delta_{-a})/2$
+with small $a>0$. The edge likelihood is $1\pm\theta a^2$
+with equal probability and contributes $d\theta^2 a^4/4$
+to order $a^4$. In the vertex part,
+$W_d=1+\theta^2 a^2\sum_{i<j}\sigma_i\sigma_j+O(a^4)$,
+for independent uniform signs $\sigma_i$. Its expectation
+is one, and the sign sum has second moment $\binom d2$.
+Taylor expansion gives
+\begin{equation}\label{eq:trial}
+ \Sigma_\theta(\mu_a)
+   =\frac d4\theta^2(1-k\theta^2)a^4+O(a^6).
+\end{equation}
+It is strictly negative for small $a$. Hence the minimizing
+fixed point is nontrivial. The cited uniqueness and
+convergence identify it with the actual $\mu_\infty$.
+These arguments also include the completely reliable
+binary channel. At $\theta=1$ the actual posterior is
+fully revealing and the complexity is
+$(1-d/2)\log2<0$.
+\end{proof}
+
+The known binary reconstruction threshold was proved in
+greater generality for trees by Evans, Kenyon, Peres, and
+Schulman~\cite[Theorem 1.1, for the strict regimes]{ekps}. The variational
+argument here additionally gives the sign at the actual
+law and its minimization property. Symmetry matters in
+Lemma~\ref{lem:descent}. An arbitrary uniform-barycenter
+trial may have nonzero odd moments, as happens in the
+related question \texttt{mezard2005.2}.
+
+\section{Monotonicity and the cubic onset}
+
+Let $F_k(\theta)=\Sigma_\theta(\mu_\infty(\theta))$ and
+$m_r(\theta)=\int m^r\,d\mu_\infty(\theta)(m)$.
+
+\begin{theorem}\label{thm:cubic}
+The function $F_k$ is continuous on $[0,1]$, differentiable
+on $(0,1)$ and strictly decreasing for
+$k^{-1/2}<\theta<1$. If $\epsilon=k\theta^2-1\downarrow0$
+from above, then
+\[
+  m_2(\theta)=\frac{k}{k-1}\epsilon+o(\epsilon),
+ \qquad
+  F_k(\theta)=-\frac{k(k+1)}{12(k-1)^2}\epsilon^3+o(\epsilon^3).
+\]
+\end{theorem}
+
+\begin{proof}
+Continuity follows from the minimum formula on a compact
+domain. At any $\theta\in(0,1)$ the minimizer is unique,
+so nearby minimizers converge to it by compactness and
+continuity. The partial derivative in $\theta$ of
+$\Sigma_\theta(\mu)$ is jointly continuous there, since
+all integration weights inside the logarithms are bounded
+away from zero on a compact interval of channel strengths.
+Comparing $F_k(\theta+h)-F_k(\theta)$ with the increments
+of $\Sigma$ at its minimizing laws at the two endpoints and
+passing to the limit gives $F_k'(\theta)=
+\partial_\theta\Sigma_\theta(\mu_\infty(\theta))$.
+
+For fixed $\mu$, the derivative of the edge term is
+$\tfrac d2\E[mn\log(1+\theta mn)]$ with $m,n$ independent
+of law $\mu$, since the linear term averages to zero.
+The derivative of the vertex term sums $d$ equal
+contributions from the $d$ branch factors. Each
+contribution is the expectation of
+$x m\log(1+\theta xm)$ under
+$(T_\theta\mu)\otimes\mu$. As above, in
+$\log W_d=\log W_k+\log(1+\theta x m)$ the first
+summand and the linear derivative term vanish on averaging
+over $m$. At the fixed point this gives
+\begin{equation}\label{eq:derivative}
+ F_k'(\theta)=-\frac d2\E[ mn\log(1+\theta mn)]
+             =-\frac d2\sum_{j\ge0}
+                  \frac{\theta^{2j+1}}{2j+1}m_{2j+2}(\theta)^2 .
+\end{equation}
+The last equality follows by symmetry and the logarithm
+series at $\theta<1$. This is strictly negative whenever
+the actual posterior is informative.
+
+To obtain the leading coefficient, put $x=m_2(\theta)$
+and $y=\theta^2 x$. We have $x\to0$ at criticality
+by continuity of the minimizer and the critical
+uniqueness of the trivial law. We first show
+$m_4(\theta)=O(x^2)$. Fix a compact interval of
+$\theta$ around $k^{-1/2}$ inside $(0,1)$ with
+$k\theta^4$ bounded strictly below one. For one
+step combining an existing group with a new
+branch, use the variables $a,b$ from
+\eqref{eq:pair}; then $|a|\le1$ and
+$|b|\le\theta$ is bounded away from one. The
+evenization in both variables of $(a+b)^4/(1+ab)^3$
+differs from $a^4+b^4$ by at most $C a^2b^2$.
+Indeed it is a smooth even function on the compact
+rectangle, and the difference vanishes on both axes.
+Applying Taylor's formula twice in each variable,
+or integrating its bounded mixed fourth derivative,
+gives the stated product bound. The existing
+group of $j$ branches has second moment at most
+$jy$ by~\eqref{eq:pair}. Thus sequential combination of
+the $k$ branches bounds the fourth moment after the
+update by $k\theta^4 m_4(\theta)+C' x^2$.
+The fixed point and $k\theta^4<1$ give the claim,
+and the same bound holds for each partial group's
+fourth moment.
+
+In~\eqref{eq:pair} the loss is
+$2\E[a^2]\E[b^2]+O(\E[a^4]\E[b^2]+\E[a^2]\E[b^4])$.
+This follows by subtracting $2$ from the displayed
+fraction and using the uniform bound on $|ab|$.
+The error is $O(x^3)$ by the fourth moment estimate.
+Combining $k$ branches therefore yields
+\[
+ x=k\theta^2x-k(k-1)\theta^4x^2+O(x^3).
+\]
+Since $x>0$ above the threshold and
+$k(k-1)\theta^4\to(k-1)/k$, division by $x$ gives
+$x\sim k\epsilon/(k-1)$. This leading second moment
+is consistent with the more detailed near-critical
+likelihood-ratio analysis of Yu and Polyanskiy~\cite[Theorem 1 and Corollary 1]{near}.
+
+In~\eqref{eq:derivative}, all moments of order at
+least four are at most $m_4(\theta)$ because $|m|\le1$.
+The sum after its leading term is therefore $O(x^4)$
+near the threshold. Since $d\theta/d\epsilon=(2k\theta)^{-1}$,
+we obtain
+\[
+ \frac{dF_k}{d\epsilon}
+       =-\frac{d}{4k} x^2+O(x^4)
+       \sim-\frac{k(k+1)}{4(k-1)^2}\epsilon^2 .
+\]
+Integrating from $\epsilon=0$, where $F_k=0$, proves the
+cubic formula.
+\end{proof}
+
+\section{Independent products}
+
+\begin{corollary}\label{cor:product}
+Consider a nonempty finite product of independent binary symmetric
+channels on the same $k$-ary tree, with uniform binary
+coordinate priors and eigenvalues $\lambda_1,\ldots,\lambda_r$.
+For the actual posterior law of the product broadcast,
+\[
+ \Sigma^{\rm product}_\infty
+    =\sum_{j=1}^{r} F_k(|\lambda_j|).
+\]
+Consequently the actual complexity vanishes exactly when
+$k\max_j\lambda_j^2\le1$, which is also precisely the
+nonreconstructible regime of the vector-valued root.
+\end{corollary}
+
+\begin{proof}
+The independent coordinate broadcasts have product
+conditional posterior given their full boundary. In
+the edge and star experiments the likelihood ratios
+factor across coordinates with independent reference
+observations. Their normalized product has a weighted
+log integral equal to the sum of the coordinate
+weighted log integrals. This proves additivity at
+each finite depth and then at the limit by continuity.
+The root is reconstructible exactly when at least one
+coordinate is, since the finite product of posterior
+laws converges to the product uniform prior precisely
+when every coordinate posterior does. Apply
+Theorem~\ref{thm:zero}.
+\end{proof}
+
+The results identify the boundary of the zero region and
+its local behavior for this class. The correspondence
+between zeros and reconstruction for general reversible
+channels, in particular channels with discontinuous
+reconstruction transitions, remains open under these
+arguments.
+
+\begin{thebibliography}{9}
+\bibitem{mm} M. M\'ezard and A. Montanari. Reconstruction on trees
+and spin glass transition. \emph{Journal of Statistical Physics}
+124, 1317--1350, 2006.
+\url{https://doi.org/10.1007/s10955-006-9162-3}.
+
+\bibitem{yp} Q. Yu and Y. Polyanskiy. Ising model on locally
+tree-like graphs: Uniqueness of solutions to cavity equations.
+\emph{IEEE Transactions on Information Theory} 70(3),
+1913--1938, 2024. The theorem numbering here follows
+arXiv:2211.15242v2.
+\url{https://doi.org/10.1109/TIT.2023.3316795}.
+
+\bibitem{ekps} W. Evans, C. Kenyon, Y. Peres, and L. J. Schulman.
+Broadcasting on trees and the Ising model.
+\emph{The Annals of Applied Probability} 10(2), 410--433, 2000.
+\url{https://doi.org/10.1214/aoap/1019487349}.
+
+\bibitem{near} Q. Yu and Y. Polyanskiy. Broadcasting on trees near
+criticality: Perturbation theory. \emph{IEEE International Symposium
+on Information Theory}, 2021.
+\url{https://doi.org/10.1109/ISIT45174.2021.9517800}.
+\end{thebibliography}
+\end{document}
