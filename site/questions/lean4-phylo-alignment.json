@@ -23777,14 +23777,103 @@
    "text": "Reduce the memory requirement of the alignment-graph approach on more divergent genomes, possibly at the expense of longer runtimes.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4 (Discussion), p. 341"
+   "state": "solved",
+   "at": "Section 4 (Discussion), p. 341",
+   "answer": "Para-Mugsy limits each progressive merge's segment graph to two profiles and stores the maps to original sequences on disk. On the original 57-genome benchmark its reported peak memory was about 1.4 GB versus about 12 GB for Mugsy, with lower non-core sensitivity. The comparison does not isolate the effect of evolutionary divergence.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the constructive request to reduce the graph's memory burden by using smaller resident segment graphs with recomputation and stored coordinate maps. The direct comparison is on the same 57 intraspecies genomes motivating the question, with different alignments and CPU counts. The evidence leaves divergence-controlled memory scaling, exact reproduction of monolithic Mugsy, and a general resource bound outside this result.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Methods for High-Throughput Comparative Genomics and Distributed Sequence Analysis",
+       "url": "https://api.drum.lib.umd.edu/server/api/core/bitstreams/c2718376-59d3-45e0-b108-273bf0dd91ed/content",
+       "authors": "Samuel Vincent Angiuoli",
+       "year": "2011",
+       "shows": "Para-Mugsy tackles the divergence-related proliferation of graph segments by representing each side of a progressive merge as a profile. It reduces reported peak memory on the source's 57-genome input and quantifies loss of non-core aligned bases."
+      },
+      {
+       "title": "seq-seq-pan: building a computational pan-genome data structure on whole genome alignment",
+       "url": "https://doi.org/10.1186/s12864-017-4401-3",
+       "authors": "Christine Jandrasits, Piotr W. Dabrowski, Stephan Fuchs, Bernhard Y. Renard",
+       "year": "2018",
+       "shows": "Sequential profile alignment used 0.77 GB versus Mugsy's 1.01 GB of maximum resident memory on the same 13 simulated genomes. The real-data comparison covers different input counts after Mugsy failed on the full set."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/angiuoli2010.2-profile-alignment-memory",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked Para-Mugsy’s smaller profile graphs and coordinate projection. The same 57 genomes yielded roughly 12 GB and 1.4 GB peaks for the original and profile methods, with different aligned output and processor counts. Seq-seq-pan provides a separate matched simulation comparison.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1174", "https://doi.org/10.1093/bioinformatics/btq665", "https://api.drum.lib.umd.edu/server/api/core/bitstreams/c2718376-59d3-45e0-b108-273bf0dd91ed/content", "https://doi.org/10.1186/s12864-017-4401-3", "https://github.com/vltanh/phylogenetics-open-questions/blob/539e74dd043a8f75f64527285881e66d348dfe3c/answers/packages/angiuoli2010.2-profile-alignment-memory/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "angiuoli2010.3",
    "text": "Develop algorithms able to align hundreds or more bacterial genomes, which remains a formidable challenge beyond what Mugsy achieves.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4 (Discussion), p. 341"
+   "state": "solved",
+   "at": "Section 4 (Discussion), p. 341",
+   "answer": "Hennig and Nieselt's Genome Profile Alignment (GPA) produced a rearrangement-aware whole-genome multiple alignment of 326 complete bacterial chromosomes in 504 minutes. Its local blocks can include homologous regions present in subsets of genomes. The demonstration used one chromosome per strain of one species.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the constructive question at the stated hundreds-of-genomes scale. GPA produced one rearrangement-aware multiple block alignment of 326 complete bacterial chromosomes without restricting each block to the shared core. The benchmark concerns intraspecies, single-chromosome input and excluded plasmids. Its thousand-genome figures are extrapolations. Alignment quality against a known truth at that scale, resolving duplicated matches, and arbitrary divergence remain outside this result.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Efficient merging of genome profile alignments",
+       "url": "https://doi.org/10.1093/bioinformatics/btz377",
+       "authors": "André Hennig, Kay Nieselt",
+       "year": "2019",
+       "shows": "GPA composes coordinates from progressiveMauve profile alignments and exports the combined multiple alignment in XMFA. Table 4 reports 504 minutes and 3,708 blocks for the 326-strain dataset of complete single chromosomes. The study reports a 70–110 GB memory range across tested merge sizes."
+      },
+      {
+       "title": "Methods for High-Throughput Comparative Genomics and Distributed Sequence Analysis",
+       "url": "https://api.drum.lib.umd.edu/server/api/core/bitstreams/c2718376-59d3-45e0-b108-273bf0dd91ed/content",
+       "authors": "Samuel Vincent Angiuoli",
+       "year": "2011",
+       "shows": "An earlier distributed Mugsy extension reported 145 genomes, 2,282 minutes on eight CPUs, and 6 GB maximum RAM, with multiple local alignments in MAF."
+      },
+      {
+       "title": "The Harvest suite for rapid core-genome alignment and visualization of thousands of intraspecific microbial genomes",
+       "url": "https://doi.org/10.1186/s13059-014-0524-x",
+       "authors": "Todd J. Treangen, Brian D. Ondov, Sergey Koren, Adam M. Phillippy",
+       "year": "2014",
+       "shows": "Parsnp targets core-genome multiple alignment. This is useful for constructing a guide tree but addresses a more restricted alignment target than GPA."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/angiuoli2010.3-hundreds-whole-genome-alignments",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked GPA’s signed coordinate composition, consensus guide alignments and XMFA blocks. Table 4 reports 326 complete chromosomes, 3,708 blocks and 504 minutes. Para-Mugsy’s earlier 145-genome result and Parsnp’s core-alignment target provide distinct comparisons.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1171", "https://doi.org/10.1093/bioinformatics/btq665", "https://doi.org/10.1093/bioinformatics/btz377", "https://api.drum.lib.umd.edu/server/api/core/bitstreams/c2718376-59d3-45e0-b108-273bf0dd91ed/content", "https://doi.org/10.1186/s13059-014-0524-x", "https://github.com/vltanh/phylogenetics-open-questions/blob/7ee37b4b1edd3272ae22985ebfc1f36d61b81cc2/answers/packages/angiuoli2010.3-hundreds-whole-genome-alignments/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "angiuoli2010.4",

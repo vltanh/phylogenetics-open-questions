@@ -237,7 +237,61 @@
    "text": "Build on pplacer to extend the utility of phylogenetic placement, in particular by automating the selection of appropriate reference sequences and the assignment of taxonomic names from placements (of which only a preliminary version exists).",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, pp. 11–12"
+   "state": "solved",
+   "at": "Conclusions, p. 12",
+   "answer": "PhyloSift automates marker-reference pruning and translates pplacer placements into taxonomic mass using an existing taxonomy. The pplacer suite also supports exact fixed-size ADCL selection on a given tree and placement-based classification on a rooted, labeled reference. TIPP reports per-query taxonomic names at supported ranks.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The conclusion of the source proposes automating reference choice and naming from placements. PhyloSift supplies both stages in one pplacer workflow for marker genes, reporting taxonomic mass over samples. TIPP shows a pplacer-based per-query assignment with support thresholds. Pplacer’s own guppy classify maps each placement to the least common taxonomic ancestor of the leaves in its smallest containing clade on a rooted, labeled reference. Together these methods cover reference choice using a stated criterion and assignment using supplied names. ADCL optimality is for the chosen budget, tree and demand measure. The methods require a candidate collection and an existing taxonomy. Limited support can yield coarser assignments or leave a query unclassified.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "PhyloSift: Phylogenetic Analysis of Genomes and Metagenomes",
+       "url": "https://doi.org/10.7717/peerj.243",
+       "authors": "Darling et al.",
+       "year": "2014",
+       "shows": "PhyloSift automatically recruits and aligns homologs from newly sequenced genomes, infers marker-gene reference trees, and prunes nearly redundant leaves to favor phylogenetic diversity subject to a minimum pair distance, by default 0.01 substitutions/site for the placement reference. This is a separate step from selecting representatives for the initial similarity search. For each gene-tree edge, it identifies the closest NCBI taxonomy splits in Hamming distance over shared leaves. It apportions each read’s pplacer placement weight equally across equally close taxonomic locations, treats highly ambiguous edge mappings as unclassifiable, and sums the resulting taxonomic mass across reads and markers."
+      },
+      {
+       "title": "Minimizing the Average Distance to a Closest Leaf in a Phylogenetic Tree",
+       "url": "https://doi.org/10.1093/sysbio/syt044",
+       "authors": "Matsen, Gallagher, McCoy",
+       "year": "2013",
+       "shows": "Given a branch-length tree $T$ with $n$ candidate leaves and a chosen budget $0<k<n$, the exact algorithm chooses $k$ leaves $X$ minimizing $\\int_T \\min_{\\ell\\in X} d_T(x,\\ell)\\,d\\mu(x)$. The demand mass $\\mu$ can be uniform on candidate leaves or derived from placement locations and their weights. The authors implemented these choices in the pplacer suite’s rppr min_adcl_tree and rppr min_adcl commands. The published implementation uses floating-point comparisons."
+      },
+      {
+       "title": "TIPP: Taxonomic Identification and Phylogenetic Profiling",
+       "url": "https://doi.org/10.1093/bioinformatics/btu721",
+       "authors": "Nguyen et al.",
+       "year": "2014",
+       "shows": "For each query assigned to a marker, TIPP combines pplacer likelihood weight ratios across alternative supported alignments to a supplied taxonomy-constrained reference. Each taxon receives the summed weight on and below its incoming edge. TIPP reports names supported at its threshold, by default 0.95, and can abstain at finer ranks."
+      },
+      {
+       "title": "TIPP2: Metagenomic Taxonomic Profiling Using Phylogenetic Markers",
+       "url": "https://doi.org/10.1093/bioinformatics/btab023",
+       "authors": "Shah et al.",
+       "year": "2021",
+       "shows": "TIPP2 retains the placement-based classification stage and constructs a larger marker reference package using marker retrievability, length filtering and selection of one or two genomes per genus, then fits taxonomy-constrained marker trees."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the pplacer conclusion, PhyloSift’s marker pruning and Hamming split map, and TIPP’s alignment-weighted placement support. The closest-leaf algorithm has a separate demand-weighted objective on a fixed input tree. Taxonomic output uses existing labels and the method’s support rules.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1170", "https://doi.org/10.1186/1471-2105-11-538", "https://doi.org/10.7717/peerj.243", "https://doi.org/10.1093/sysbio/syt044", "https://doi.org/10.1093/bioinformatics/btu721", "https://doi.org/10.1093/bioinformatics/btab023", "https://matsen.github.io/pplacer/generated_rst/rppr_min_adcl.html", "https://matsen.github.io/pplacer/generated_rst/rppr_min_adcl_tree.html", "https://matsen.github.io/pplacer/generated_rst/guppy_classify.html", "https://github.com/vltanh/phylogenetics-open-questions/blob/ba8cc11d962c10ab0d192cacf5f7e4f307802da6/answers/literature--pplacer.2-reference-selection-classification.json"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-placement/epa": [
@@ -1827,7 +1881,54 @@
    "text": "Parallelize the steps of RAPPAS, whose implementation is single-threaded, to obtain even faster placements.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4.1 (Advantages of alignment-free placements), p. 3310"
+   "state": "solved",
+   "at": "Section 4.1 (Advantages of alignment-free placements), p. 3310",
+   "answer": "The official successor EPIK places independent queries in parallel over a shared phylo-k-mer database, with benchmarked scaling through 16 threads. IPK builds the database separately. The original Java release’s thread option applies to ancestral reconstruction during preprocessing.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The published successor supplies the proposed parallel alignment-free placement on a fixed reference. It requires an IPK-format database and an OpenMP build, and can use the unfiltered database. Rounding and optional database filtering can affect the results relative to the Java predecessor. The deployment is multithreaded query scoring. Legacy Java placement and the IPK v0.5.1 branch-enumeration loop are serial, while their RAxML-NG ancestral reconstruction can use multiple threads. Parallel scaling numbers concern placement after loading and the separate single-thread timing comparison concerns placement after database construction.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "EPIK: Precise and Scalable Evolutionary Placement with Informative k-Mers",
+       "url": "https://doi.org/10.1093/bioinformatics/btad692",
+       "authors": "Romashchenko et al.",
+       "year": "2023",
+       "shows": "With a fixed index, each query scores branches by summing its phylo-k-mer log scores with a threshold floor. Supplementary §S4 assigns disjoint sets of queries in a batch to workers with private scoring arrays and a shared read-only database. Source v0.2.0 schedules distinct sequences dynamically with OpenMP and writes the completed batch to jplace sequentially. On three datasets, Fig. S2 reports good-to-moderate strong scaling through 16 threads on 100,000 queries and good weak scaling through 16 at 10,000 queries per thread. These comparisons with EPA-ng exclude EPIK database loading. Section 4.1 reports small rounding differences between unfiltered EPIK and RAPPAS."
+      },
+      {
+       "title": "EPIK: Precise and Scalable Evolutionary Placement with Informative k-Mers",
+       "url": "https://doi.org/10.1093/bioinformatics/btad692",
+       "authors": "Romashchenko et al.",
+       "year": "2023",
+       "shows": "In separate single-thread runs, EPIK placed ten million queries against D652 in 29 minutes versus 6 hours 49 minutes for RAPPAS, excluding database construction. IPK accelerates database construction by using a divide-and-conquer enumeration algorithm and supports in-memory and on-disk indexing. The single-thread comparisons measure changes in implementation and algorithms, with the database needed by each placer already built."
+      },
+      {
+       "title": "Rapid Alignment-Free Phylogenetic Identification of Metagenomic Sequences",
+       "url": "https://doi.org/10.1093/bioinformatics/btz068",
+       "authors": "Linard, Swenson, Pardi",
+       "year": "2019",
+       "shows": "RAPPAS separates reference preprocessing from query placement and uses the query’s weighted phylo-k-mer votes against its fixed database to rank edges. Section 4.1 proposes parallelization for faster placement. The last tagged Java release v1.22 still iterates serially over queries. Its build-phase threads option configures RAxML-NG ancestral reconstruction, and the maintainers direct users to EPIK for the successor workflow."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked EPIK’s pinned OpenMP query loop, private arrays, shared read-only index, and sequential batch output. Figure S2 gives strong and weak scaling through 16 threads; its original single-thread comparison and IPK database construction measure separate work.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1183", "https://doi.org/10.1093/bioinformatics/btz068", "https://doi.org/10.1093/bioinformatics/btad692", "https://pmc-oa-opendata.s3.amazonaws.com/PMC10701097.1/btad692_supplementary_data.pdf", "https://github.com/phylo42/EPIK/blob/a63077805f50cbccae51770142b6b6549b81a43a/epik/src/epik/place.cpp#L201-L267", "https://github.com/phylo42/EPIK/blob/a63077805f50cbccae51770142b6b6549b81a43a/epik/src/epik/place.cpp#L320-L339", "https://github.com/phylo42/EPIK/blob/a63077805f50cbccae51770142b6b6549b81a43a/epik/src/epik/main.cpp#L263-L294", "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/db_builder.cpp#L600-L620", "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/ar.cpp#L660-L674", "https://github.com/phylo42/RAPPAS/blob/a4386853c63a798b5cbf66800a8a47b86d4bfbba/README.md", "https://github.com/phylo42/RAPPAS/blob/a4386853c63a798b5cbf66800a8a47b86d4bfbba/src/core/algos/PlacementProcess.java#L559-L590", "https://github.com/vltanh/phylogenetics-open-questions/blob/c69a77518b9cae0b2754231ae6728a74b85aa438/answers/literature--rappas.1-parallel-phylo-kmers.json"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "rappas.2",
