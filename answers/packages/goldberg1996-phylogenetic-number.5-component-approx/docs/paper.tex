@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Opt}{\mathrm{OPT}}
+\title{Polynomial-time component bounds for perfectly compatible characters}
+\author{OpenAI Codex (draft), directed by The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Goldberg and coauthors ask how many components per character state can be guaranteed in polynomial time when a perfect phylogeny is promised and the topology must be found. For every fixed \(\eps>0\), we give a deterministic polynomial-time algorithm that returns a phylogeny with at most \(\lfloor(2+\eps)(r-1)\rfloor\) components per state for \(r\ge2\), where \(r\) is the maximum observed state count. We derive a fractional terminal spanning tree from a tour of a compatible tree and use pipage rounding to control all state cuts simultaneously. We combine this with the known exact algorithm for small \(r\) to remove dependence on the number of characters. The rounding argument also gives state-adaptive guarantees without the promise.
+\end{abstract}
+
+\section{Question and model}
+
+A matrix has \(n\) terminals (species) and \(k\) character columns. A phylogeny is a tree whose vertices carry full character vectors and which includes every input vector among its labeled vertices. It may introduce new ancestral vectors. For a state of a character, its component count is the number of connected components in the induced subgraph on all vertices with that state. A tree is an \(h\)-phylogeny when all state component counts are at most \(h\). The optimum \(\Opt\) is the least feasible \(h\). A perfect phylogeny is a \(1\)-phylogeny. We write \(r_j\) for the number of observed states in character \(j\), \(r=\max_j r_j\), and \(m=\sum_{j:r_j\ge2} r_j\) for the number of nontrivial state classes. We assume a nonempty input. With only constant characters the answer is immediate.
+
+Goldberg, Goldberg, Phillips, Sweedyk and Warnow~\cite[\S7, pp.~135--136]{ggpsw} ask which bound on components is achievable in polynomial time when a perfect phylogeny exists. Their problem allows the algorithm to choose the topology. The fixed-topology approximation of Cryan, Goldberg and Phillips~\cite{cgp} assumes a supplied tree and optimizes ancestral labels. Kannan and Warnow~\cite{kw} construct perfect phylogenies with singly exponential dependence on \(r\) and polynomial dependence on the explicit matrix size. That result supplies one branch of our algorithm. The NP-completeness of unrestricted perfect phylogeny~\cite{bgs,ggpsw} rules out an unconditional polynomial-time guarantee of one component on the entire promise domain unless \(\mathrm P=\mathrm{NP}\). Indeed, the output can be verified in polynomial time and a known polynomial bound can be used to truncate the promise procedure on other inputs.
+
+\begin{theorem}\label{thm:main}
+For every fixed rational \(\eps>0\), a deterministic polynomial-time algorithm takes a matrix admitting a perfect phylogeny and returns a labeled tree with at most \(\lfloor(2+\eps)(r-1)\rfloor\) components of each character state when \(r\ge2\). For \(r=1\) it returns a perfect phylogeny.
+\end{theorem}
+
+The guarantee uses the maximum observed state count only. Its best constant, and the least achievable bound for unrestricted alphabets, remain open.
+
+\section{A spanning-tree witness from a phylogeny}
+
+Let \(X\) be the terminal set. For every nonconstant character \(j\) and state \(a\), write \(S_{j,a}=\{x\in X:c_j(x)=a\}\). For \(S\subseteq X\) let \(\delta(S)\) denote the set of edges of the complete terminal graph with exactly one endpoint in \(S\).
+
+We may ignore unobserved states when analyzing a witness tree. For a given column, take a connected component of an unobserved state and recolor it to the state of an adjacent vertex. The recipient state gains no components, because the recolored region is connected and touches an existing recipient component. The original state loses a component. Repeating removes unobserved labels while preserving the upper bound on each component count, one column at a time. Vertices labeled by input vectors are never recolored in this argument.
+
+\begin{lemma}\label{lem:cuts}
+If an \(h\)-phylogeny exists, the terminal graph has a spanning path \(P\) such that
+\[
+    |E(P)\cap\delta(S_{j,a})|\le 2(h r_j-1)
+\]
+for every nontrivial class. For any terminal spanning tree \(T\) and nonempty proper terminal class \(S\), its component count is at most \(|E(T)\cap\delta(S)|\).
+\end{lemma}
+
+\begin{proof}
+In a normalized witness tree, contract every monochromatic component for character \(j\). The quotient is a tree with \(C_j\le h r_j\) vertices and thus \(C_j-1\) edges crossing between states. This is also the number of state-changing edges of the original witness for this character. Double all witness-tree edges and take a closed traversal using each direction once. List the terminals in order of their first appearance, producing a path on the terminals. For any fixed state, a path edge with distinct membership at its endpoints requires a crossing along its associated traversal interval. Those intervals are disjoint as sets of traversal steps. Each witness edge that leaves that state contributes at most two crossings, and there are at most \(C_j-1\) such witness edges. The single terminal order therefore gives all the inequalities together. First appearances are taken at chosen representatives if a terminal label occurs more than once.
+
+For the second assertion contract components of the subgraphs induced by \(S\) and \(X\setminus S\) in the terminal tree. The quotient is a tree whose edges are exactly the cut edges. Consequently
+\[
+  \#\operatorname{comp}(T[S])+\#\operatorname{comp}(T[X\setminus S])
+   = 1+ |E(T)\cap \delta(S)|.
+\]
+The complement contributes at least one component.
+\end{proof}
+
+For any integer guess \(h\ge1\), set \(B_{j,a}=2(h r_j-1)\). In the terminal spanning-tree polytope solve
+\begin{equation}\label{eq:lp}
+                  x\bigl(\delta(S_{j,a})\bigr)\le B_{j,a}\quad\text{for every nontrivial }(j,a).
+\end{equation}
+If \(h\ge\Opt\), Lemma~\ref{lem:cuts} proves that this system is feasible. One need not know the witness. In the promised case use \(h=1\). Without the promise try integers in order up to \(n\), and use the first feasible one. The resulting \(h\le\Opt\), because any terminal tree has at most \(n\) components per state.
+
+The polytope can be used through Edmonds' spanning-tree inequalities \cite{edmonds}. For an explicit polynomial-size formulation \cite{martin}, for each root \(v\in X\) use two nonnegative directed-edge variables on each edge, with sum equal to its shared variable \(x_e\). Enforce indegree one at every other vertex and zero at \(v\). Incidence vectors of trees satisfy these equations by orienting away from each root. Conversely, taking a root in any nonempty \(U\subseteq X\) and summing indegrees within \(U\) gives \(x(E[U])\le |U|-1\), since nonnegative arcs from outside can only increase the sum. On \(U=X\), the sum is exactly \(n-1\). These are the nonnegative spanning-tree polytope constraints. This linear system has \(O(n^3)\) variables and constraints before adding the state budgets.
+
+\section{Deterministic rounding}
+
+Index the nontrivial classes by \(s\). Given rational \(a_s>1\) and integers \(t_s\ge1\), define
+\begin{equation}\label{eq:potential}
+ \Phi(x)=\sum_s a_s^{-t_s}
+       \prod_{e\in\delta(S_s)}(1+(a_s-1)x_e).
+\end{equation}
+At an incidence vector of a tree, the summand is \(a_s^{|E(T)\cap\delta(S_s)|-t_s}\). If \(\Phi(x)<1\) there, every cut satisfies \(|E(T)\cap\delta(S_s)|\le t_s-1\).
+
+\begin{lemma}\label{lem:round}
+If a rational spanning-tree point satisfies~\eqref{eq:lp} and
+\begin{equation}\label{eq:sum}
+       \sum_s a_s^{-t_s}\exp((a_s-1)B_s)<1,
+\end{equation}
+one can construct a terminal spanning tree with at most \(\min(|S_s|,t_s-1)\) components in each nontrivial state \(s\). The time is polynomial in the data size and in the bit lengths of the rational evaluation of \(\Phi\).
+\end{lemma}
+
+\begin{proof}
+The inequality \(1+y\le\exp(y)\) applied to each factor yields the upper bound in~\eqref{eq:sum} for \(\Phi(x)\). Along a feasible swap \(x+z(e_p-e_q)\), each summand is constant, affine, or a concave quadratic. In the quadratic case both coordinates are in the cut, so the coefficient of \(z^2\) is \(-(a_s-1)^2\) times a positive constant. Therefore \(\Phi\) is concave along every such segment. Apply deterministic pipage rounding on the graphic matroid base polytope, with \(\Phi\) as the value oracle. This is Theorem~3.2 of Harvey and Olver's preprint~\cite{ho}; the product is their scalar upper-tail form in \S 3.2. The integral result has no larger potential. Its component bound follows from Lemma~\ref{lem:cuts} and the class size.
+\end{proof}
+
+For an exact bit-complexity implementation, one can find each swap by trying every pair of edge coordinates and solving two endpoint LPs in the compact formulation with \(x+z(e_p-e_q)\) as the edge point. If the current point is not integral, its minimal face has positive dimension. An edge of that face gives a swap direction because every edge of a matroid base polytope is parallel to a difference of coordinate unit vectors, as used in pipage rounding~\cite{ho}. Relative interior of the face ensures that this direction permits movement in both signs. At least one endpoint has no larger potential, by concavity. Each endpoint is in a proper subface, so there are at most \(\binom n2\) rounding steps. In the spanning-tree inequalities each coefficient of \(z\) is \(-1,0\), or \(1\). Thus both finite endpoints are integer multiples of the reciprocal of any common denominator for the coordinates of the current point. An initial rational LP solution has a common denominator of polynomial bit length, and it suffices for all rounding steps. With polynomially bounded \(t_s\) and rational bases of polynomial bit length, \(\Phi\) is compared by rational arithmetic in polynomial time. The budgets constrain the initial LP. The rounding moves take place in the spanning-tree polytope, with the potential enforcing the relaxed bounds.
+
+\section{An arity-only guarantee}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume there is a nonconstant character so that \(m\ge2\). Fix a rational base \(a>1\) satisfying
+\[
+     2(a-1)\le (2+\eps/2)\log a.
+\]
+Such a base can be chosen as \(1+\min(1/2,\eps/8)\) using \(\log(1+u)\ge u-u^2/2\). Choose a fixed integer \(C\ge 2\log 2/(\eps\log a)\), and put \(L=\lceil\log_2(2m)\rceil\). If \(r-1<C L\), apply Kannan and Warnow's exact construction~\cite{kw}. Its \(2^{O(r)}\operatorname{poly}(n,k)\) time is polynomial on this branch because \(m\le nk\) and \(C\) is fixed.
+
+Otherwise solve~\eqref{eq:lp} with \(h=1\), let \(a_s=a\), and set every \(t_s=\lfloor(2+\eps)(r-1)\rfloor+1\). Each budget is at most \(2(r-1)\), and \(\log m\le L\log 2\le(\eps/2)(r-1)\log a\). Therefore the logarithm of the left side of~\eqref{eq:sum} is at most
+\[
+  \log m+2(a-1)(r-1)-t_s\log a
+  \le \big((2+\eps)(r-1)-t_s\big)\log a<0.
+\]
+All thresholds are \(O(r)\), so Lemma~\ref{lem:round} gives the claimed polynomial-time construction. Constant characters remain connected. When the application uses terminal labels only at leaves, attach a copy of each terminal vector as a new leaf and retain the original as an ancestral vertex. Equal labels on these new incident edges preserve every state component count.
+\end{proof}
+
+\begin{corollary}\label{cor:adaptive}
+Without a perfect-phylogeny promise there is a deterministic polynomial-time construction whose state count for each nontrivial class is
+\[
+ O\!\left(\Opt r_j+
+     \frac{\log(2m)}{\log(2+\log(2m)/(\Opt r_j))}\right).
+\]
+The displayed bound may also be capped by the number of terminals in that class.
+\end{corollary}
+\begin{proof}
+Use the first feasible budget guess \(h\), with \(1\le h\le\Opt\) as above. Let \(a_s=\max(2,\lceil L/B_s\rceil)\) with \(L=\lceil\log_2(2m)\rceil\). Choose the least integer \(t_s\) such that \(a_s^{t_s}\ge 2m\,4^{(a_s-1)B_s}\). Since \(\exp(1)<4\), each term in~\eqref{eq:sum} is at most \(1/(2m)\). All size parameters used in computing thresholds are polynomial in the matrix size. When \(L/B_s\le2\), \(t_s=O(B_s)\) by setting \(a_s=2\). When \(L/B_s>2\), both the logarithm of the right hand side and \(L\) are comparable, while \(\log a_s\) is comparable to \(\log(2+L/B_s)\). This bounds \(t_s\) by the claimed expression with \(B_s=2(h r_j-1)\). Replacing \(h\) by \(\Opt\) can only increase that asymptotic upper bound.
+\end{proof}
+
+\paragraph{Credits.} Leslie Ann Goldberg, Paul W. Goldberg, Cynthia A. Phillips, Elizabeth Sweedyk and Tandy Warnow formulated the problem. This draft applies the exact construction of Sampath Kannan and Tandy Warnow and the deterministic rounding theorem of Nicholas Harvey and Neil Olver. The-Anh Vu-Le directed the work. OpenAI Codex wrote the derivation, manuscript, checks and uncompiled Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{ggpsw} L. A. Goldberg, P. W. Goldberg, C. A. Phillips, E. Sweedyk and T. Warnow. Minimizing phylogenetic number to find good evolutionary trees. \emph{Discrete Appl. Math.} 71 (1996), 111--136. \href{https://doi.org/10.1016/S0166-218X(96)00060-1}{DOI}.
+\bibitem{cgp} M. Cryan, L. A. Goldberg and C. A. Phillips. Approximation algorithms for the fixed-topology phylogenetic number problem. \emph{Algorithmica} 25 (1999), 311--329. \href{https://doi.org/10.1007/PL00008280}{DOI}.
+\bibitem{kw} S. Kannan and T. Warnow. A fast algorithm for the computation and enumeration of perfect phylogenies. \emph{SIAM J. Comput.} 26 (1997), 1749--1763. \href{https://doi.org/10.1137/S0097539794279067}{DOI}.
+\bibitem{bgs} H. L. Bodlaender, M. R. Fellows and T. Warnow. Two strikes against perfect phylogeny. \emph{ICALP} (1992), 273--283. \href{https://doi.org/10.1007/3-540-55719-9_80}{DOI}.
+\bibitem{edmonds} J. Edmonds. Submodular functions, matroids, and certain polyhedra. In \emph{Combinatorial Structures and Their Applications} (1970), 69--87.
+\bibitem{martin} R. K. Martin. Using separation algorithms to generate mixed integer model reformulations. \emph{Oper. Res. Lett.} 10 (1991), 119--128. \href{https://doi.org/10.1016/0167-6377(91)90028-N}{DOI}.
+\bibitem{ho} N. J. A. Harvey and N. Olver. Pipage rounding, pessimistic estimators and matrix concentration. \emph{SODA} (2014), 926--945. \href{https://arxiv.org/abs/1307.2274}{Preprint with Theorem 3.2 and \S3.2}. \href{https://doi.org/10.1137/1.9781611973402.69}{DOI}.
+\end{thebibliography}
+\end{document}
