@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Pp}{\mathbb P}
+\title{Selecting alignment parameters with finite-sample normal-cone certificates}
+\author{Formal Phylogenetics research draft\\Directed by The-Anh Vu-Le, with OpenAI Codex assistance}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Dewey, Huggins, Woods, Sturmfels and Pachter proposed using alignment polytopes to select parameters from unaligned sequence data. We combine a predictive likelihood confidence set with normal-cone membership tests. The procedure can certify that a selected parameter reproduces the true model's Viterbi path, or abstain. It also gives simultaneous intervals for the true model's probabilities of residue matches. A continuous box algorithm uses forward, backward and Viterbi evaluations without enumerating alignments or polytope vertices. Exact synthetic examples exhibit both a certificate and complete observational ambiguity.
+\end{abstract}
+
+\section{Problem and model}
+In the Discussion on p.~0614, Dewey et al.~\cite{dewey} ask for statistically sound parameter selection using alignment polytopes and without pre-existing alignments. The earlier Results choose among normal cones using reference-based comparisons or robustness heuristics. We select a parameter for a normalized generative pair hidden Markov model (PHMM) whose decoder agrees with the decoder at the data-generating parameter on the observed target. This is a decision about the parameter-induced decoder. Prediction of the individual latent path uses its conditional probability.
+
+Let $\Theta\subset(0,1]^d$ be the feasible parameter set of a PHMM with fixed support and almost-sure termination. Each unaligned observation $x$ is a complete pair of finite strings. Its finite set $\mathcal H(x)$ of compatible paths has positive weights
+\[
+W_\theta(h;x)=c_x(h)\prod_{j=1}^{d}\theta_j^{s_x(h)_j},
+\qquad c_x(h)>0,\quad s_x(h)\in\mathbb N^d.
+\]
+A state graph with one or two emitting residues per step, start and terminal factors, and structural zeros represented by absent paths has this form. The exponents count fitted parameters and $c_x(h)$ collects fixed weights. The observables are normalized,
+\[
+p_\theta(x)=\sum_{h\in\mathcal H(x)} W_\theta(h;x),
+\qquad \sum_x p_\theta(x)=1.
+\]
+Truncation or conditioning may require a different likelihood. A forward score proportional to the likelihood by a parameter-dependent factor cannot be inserted in the calibration step.
+
+For fixed target $x$, fix one total priority order on paths and write $v_\theta(x)$ for the first path of maximum weight. In a model with multiple hidden paths per reported alignment, we certify the Viterbi \emph{path} and its emitted alignment. The Bayesian MAP alignment after summing paths with the same reported alignment can differ. Residue-event probabilities below sum all compatible paths.
+
+\section{Selection and calibration}
+Let $Y=(Y_1,\ldots,Y_n)$ be held-out raw pairs from the data-generating $\theta_0$. Conditional on any pilot data and target strings $x$, assume $Y$ has likelihood $L_\theta(y)=\prod_i p_\theta(y_i)$ at $\theta_0$. In particular, an independent target and independent evaluation pairs satisfy this. Let $Q$ be any probability mass function for $Y$ chosen before observing it, conditional on the pilot data and target. A fitted model is one example. Another is a finite mixture
+\[
+Q(y)=\sum_{j=1}^{k}\pi_j L_{\eta_j}(y),
+\qquad \eta_j\in\Theta,\quad \pi_j>0,\quad \sum_j\pi_j=1.
+\]
+For $\delta\in(0,1)$ define $C(y)=\{\theta\in\Theta:L_\theta(y)\ge\delta Q(y)\}$. For a fitted-model predictor its fitted parameter belongs to $C(y)$. For a finite mixture, any component $\hat\theta$ maximizing the observed $L_{\eta_j}(y)$ belongs to $C(y)$, since its likelihood is at least $Q(y)$. This gives a feasible witness. The method releases $\hat\theta$ for decoding only when every member of $C(y)$ gives the same path on $x$. Otherwise it may report the set or match intervals. The next section gives executable sufficient conditions.
+
+Let $q_\theta(e\mid x)$ be the model probability, conditional on the observed target, that its latent path matches the two indices in $e$. The following statements apply conditional on fixed pilot and target data under the stated sampling law.
+
+\begin{theorem}[Calibration]\label{thm:cal}
+The probability that $\theta_0$ belongs to $C(Y)$ is at least $1-\delta$. Thus the probability of releasing a witness with $v_{\hat\theta}(x)\ne v_{\theta_0}(x)$ is at most $\delta$. Any intervals containing $q_\theta(e\mid x)$ for all $\theta\in C(Y)$ simultaneously cover the true model probabilities with probability at least $1-\delta$, including for matches selected after observing $Y$. If the target latent path and $Y$ are conditionally independent given the target and pilot, and the target conditional path law given the pilot is unchanged, then reporting matches whose lower bounds are at least $1-\alpha$, for $0\le\alpha\le1$, has expected false fraction at most $\alpha+(1-\alpha)\delta$. The fraction is zero for an empty report.
+\end{theorem}
+\begin{proof}
+On the support of $L_{\theta_0}$, the nonnegative ratio $Q(Y)/L_{\theta_0}(Y)$ has expectation $\sum_{y:L_{\theta_0}(y)>0}Q(y)\le1$. Markov's inequality gives $\Pp_{\theta_0}(L_{\theta_0}(Y)<\delta Q(Y))\le\delta$. This is the split likelihood statistic of \cite[Thm.~1]{universal}. On coverage, the release rule and interval construction give the simultaneous assertions. Given $Y$ and the conditioning data, on coverage each reported match has expected false indicator at most $\alpha$. Linearity gives the same bound for their conditional average; off coverage, it is at most one. Averaging gives the result.
+\end{proof}
+
+The coverage bound for release averages over the evaluation sample. Conditioning further on release may change the error rate. A wide interval can accompany an unambiguous decoder because a Viterbi path can have low conditional mass.
+
+\begin{proposition}[Excluding alternative cones on a finite grid]\label{prop:finite}
+Suppose $\Theta$ is finite and $Q$ is the fixed mixture above including $\theta_0$ with mass $\pi_0>0$. If $\eta$ induces a different observable distribution, its chance of remaining in $C(Y)$ is at most
+\[
+(\delta\pi_0)^{-1/2}
+\left(\sum_{z}\sqrt{p_{\theta_0}(z)p_\eta(z)}\right)^{n}.
+\]
+If every $\eta$ with a different decoder on $x$ has a different observable law, the probability of abstaining with the exact set decreases at least exponentially in $n$.
+\end{proposition}
+\begin{proof}
+Membership requires $L_\eta(Y)\ge\delta\pi_0 L_{\theta_0}(Y)$. The expectation of $\sqrt{L_\eta(Y)/L_{\theta_0}(Y)}$ is the $n$th power in the bound. Markov gives the result. The affinity is less than one for distinct laws, by equality in Cauchy--Schwarz. The mixture guarantees a nonempty $C(Y)$. Abstention requires at least one member with a different decoder from the true one, so summing over those members gives the conclusion.
+\end{proof}
+
+\section{Computing with continuous parameter boxes}
+The logarithmic weight at $w=\log\theta$ is $\log c_x(h)+w\cdot s_x(h)$. The augmented convex hull of $(s_x(h),\log c_x(h))$ is the alignment polytope in these coordinates, evaluated in direction $(w,1)$. Fixed factors can also be kept as extra counted coordinates. A summary may carry tied paths. An ordered edge list at each node selects the lexicographically first highest-weight path by a backward Viterbi pass.
+
+Cover $\Theta$ by positive boxes $B=[\ell,u]$. The endpoints need only be positive weights when computing forward or Viterbi checks. Probability normalization is required on feasible parameters and on predictors. For each box use the following checks.
+\begin{enumerate}
+\item Discard $B$ if its feasible intersection is empty or if $L_u(Y)<\delta Q(Y)$. A box may first be contracted by any rule preserving its feasible intersection. All path polynomials have nonnegative coefficients, making $L_u$ an upper bound on the held-out likelihood.
+\item Evaluate the decoder at the at most $2^d$ corners. If the first maximizing path $h$ is the same at every corner, it is the same everywhere in the box. Every log parameter in the logged box is a convex combination of the logged corners. The log score difference with each competitor is affine and nonnegative at all corners. It is strictly positive at all corners for competitors preferred to $h$ by the tie order, so stays strictly positive in the whole box.
+\item Write $Z_e$ for the total weight of paths containing event $e$ and $Z_{\bar e}$ for the weight of its complement. For a supported target, collect the enclosing interval
+\[
+\left[
+\frac{Z_e(\ell)}{Z_e(\ell)+Z_{\bar e}(u)},\
+\frac{Z_e(u)}{Z_e(u)+Z_{\bar e}(\ell)}
+\right].
+\]
+Both event sums increase coordinatewise, and $a/(a+b)$ increases with $a$ and decreases with $b$. Each denominator is positive since the lower endpoint has positive total weight. A label $e=(i,j)$ marks every match edge emitting indices $i,j$. It occurs at most once per path. Sum the products of prefix weight, edge weight and suffix weight over its edges to get $Z_e$. Subtract from the total for the complement.
+\end{enumerate}
+If every retained box certifies a common path, release the feasible witness. For each match take the smallest lower endpoint and largest upper endpoint over retained boxes. The report satisfies Theorem~\ref{thm:cal}. Corner certification is sufficient because the off-model portion of a box can introduce extra optimizers. Subdivision can sharpen the test and requires no hull construction.
+
+For a fixed PHMM, each forward, backward or Viterbi evaluation on lengths $a,b$ takes $O((a+1)(b+1))$ arithmetic operations, assuming bounded state count and transition arity. A tested box takes an endpoint forward pass per distinct evaluation pair and at most $2^d$ Viterbi and four forward or backward endpoint passes for the target. The number of boxes can be large. The prototype uses given rational endpoints and exact products, including at off-model corners. Rational arithmetic grows with observation sizes and endpoint precision.
+
+\begin{proposition}[Completeness at strict separation]\label{prop:compact}
+Let $\Theta$ be compact with a nonempty $C(Y)$ inside the positive parameter range. Suppose one path is the unique maximizer throughout $C(Y)$. On any sequence of finite covers by boxes intersecting $\Theta$ whose mesh tends to zero, the discard and corner tests eventually certify that path on every retained box.
+\end{proposition}
+\begin{proof}
+The finitely many strict inequalities and continuity give an open neighborhood of $C(Y)$ on which the same path uniquely wins. If some retained boxes are not wholly in that neighborhood along a subsequence, choose a point outside the neighborhood and a feasible point in each. The feasible points have a limit point in $\Theta$. Both chosen points and upper endpoints approach that limit along a further subsequence by the mesh bound. The retained-box likelihood inequality and continuity put the limit in $C(Y)$, contradicting the choice outside its open neighborhood.
+\end{proof}
+
+\section{Evidence and an identification limit}
+Consider three emitting states $M,D,I$. From start, $M$ or $I$, terminate with probability $1/2$, move to $M$ with probability $p/2$, or move to $D$ with probability $(1-p)/2$. State $D$ is always followed by $I$. The number $K$ of completed blocks has probability $2^{-K-1}$. Each block emits one paired column $M$ or two single-residue columns $DI$. In the correlated example the binary emission probabilities of $00,01,10,11$ at $M$ are $3/8,1/8,1/8,3/8$. States $D,I$ emit independent uniform bits. Consider $p\in[1/8,7/8]$. For target $(0,0)$ the breakpoint between $M$ and $DI$ is $p=2/5$.
+
+The exact-arithmetic example uses 180 synthetic raw pairs drawn at $p=7/8$, a fixed equal-weight predictor on $p\in\{1/8,3/8,5/8,7/8\}$ and $\delta=1/20$. After nine levels of bisection along longest coordinates with contraction to the constraint $(p,1-p)$, all 255 retained boxes certify $M$. The released witness is $p=7/8$. The covered interval for the single target match is $[3081/5123,21/23]$. Other tests compare 2,040 evaluations with explicit path enumeration and exhaust a two-observation sample space for the likelihood-ratio check.
+
+\begin{proposition}[Same observables, opposite alignment]\label{prop:alias}
+If $M$ instead emits a pair of independent uniform bits, every $p\in(0,1)$ defines the same raw law. Parameters $p=1/8$ and $p=7/8$ give different unique Viterbi paths on every pair of positive equal length. Conditional probabilities of matching each paired position are $1/8$ and $7/8$, respectively. At any fixed nonempty supported target, a raw-data method having probability at most $\delta$ of falsely declaring one Viterbi path under each of these two models must abstain with probability at least $1-2\delta$.
+\end{proposition}
+\begin{proof}
+At length $K$ any specified pair has marginal probability $2^{-K-1}4^{-K}$ by summing over independently emitted blocks. Conditional on the strings, block types stay independent Bernoulli$(p)$ draws. The modal type flips across $p=1/2$. Any method has the same output distribution under the two parameters, including internal randomization. Declaring the first path is an error for the second model. Declaring any other path is an error for the first model. Sum the two bounds.
+\end{proof}
+The prototype retains both cones and reports $[1/8,7/8]$ in this case. At fixed $p=7/8$ the decoder selects the same path throughout a sufficiently small box about the parameter, while the conditional probability of that whole path is $(7/8)^K$.
+
+\section{Prior work and scope}
+Pachter and Sturmfels \cite[arXiv Propositions 5 and 7]{pachter} give the normal-fan geometry and count membership in one cone. The resulting cone mass is the probability of a parameter-selected MAP decision under the supplied parameter law and tie rule. For the latent explanation itself the integrand is its conditional path probability, whose denominator is a sum over all paths. Their Proposition 9 computes one normal cone geometrically. Here the split likelihood statistic \cite{universal}, followed by corner tests, certifies membership without constructing the cone explicitly.
+
+Unsupervised fitting and posterior decoding are well established in FSA \cite[Pair HMM and parameter estimation]{fsa}. Arribas-Gil et al.~\cite[Sections 2--4]{arribas} analyze parameter likelihood criteria for PHMMs in a different growing-sequence design. Joint Bayesian alignment \cite{redelings} integrates parameter and latent alignment uncertainty. Our result provides frequentist normal-cone selection and match probability intervals from raw pairs under a common normalized PHMM, with a continuous parameter search and an explicit identification limit. Dependent evaluation blocks, model misspecification, large-dimensional scaling and empirical accuracy remain open. The Lean draft covers the core algebraic and statistical interfaces and marks unfinished proofs.
+
+\begin{thebibliography}{9}\small
+\bibitem{dewey} C. Dewey, P. Huggins, K. Woods, B. Sturmfels and L. Pachter.
+Parametric alignment of Drosophila genomes. PLoS Comput. Biol. 2, e73 (2006).
+\href{https://doi.org/10.1371/journal.pcbi.0020073}{doi}.
+\bibitem{pachter} L. Pachter and B. Sturmfels. Parametric inference for biological sequence analysis.
+Proc. Natl. Acad. Sci. USA 101, 16138--16143 (2004).
+\href{https://doi.org/10.1073/pnas.0406011101}{doi}, \href{https://arxiv.org/abs/q-bio/0401033}{expanded preprint}.
+\bibitem{universal} L. Wasserman, A. Ramdas and S. Balakrishnan. Universal inference.
+Proc. Natl. Acad. Sci. USA 117, 16880--16890 (2020).
+\href{https://doi.org/10.1073/pnas.1922664117}{doi}.
+\bibitem{fsa} R. Bradley et al. Fast statistical alignment. PLoS Comput. Biol. 5, e1000392 (2009).
+\href{https://doi.org/10.1371/journal.pcbi.1000392}{doi}.
+\bibitem{arribas} A. Arribas-Gil, E. Gassiat and C. Matias.
+Parameter estimation in pair-hidden Markov models. Scand. J. Stat. 33, 651--671 (2006).
+\href{https://doi.org/10.1111/j.1467-9469.2006.00513.x}{doi}.
+\bibitem{redelings} B. Redelings and M. Suchard. Joint Bayesian estimation of alignment and phylogeny.
+Syst. Biol. 54, 401--418 (2005). \href{https://doi.org/10.1080/10635150590947041}{doi}.
+\end{thebibliography}
+\end{document}
