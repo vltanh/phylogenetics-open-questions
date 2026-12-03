@@ -9,10 +9,10 @@ The legacy snapshot `39cac106a9b086afcbea62176418540c046971be` supplies the 3,31
 | Partial | 268 |
 | Open | 2,768 |
 
-Of the open legacy questions, 2,301 have no stable-ID match in the available PR titles or branch names. The remaining 467 matches are search leads. The catalogue index supplies the status from the records and checks on main.
+Of the open legacy questions, 2,296 have no stable-ID match in the available PR titles or branch names. The remaining 472 matches are search leads. The catalogue index supplies the status from the records and checks on main.
 
 - [Legacy inventory](coverage.tsv) includes original source locations, current relationship IDs, and candidate PR matches.
 - [Additional current open IDs](new-current-open.tsv) lists 172 theoretical questions outside the legacy cohort.
 - [Research assignments and question PRs](assignments.tsv) records work in progress and submitted outcomes by stable question ID.
 
-The all-state PR search reached PR 1465 as fetched at 2026-12-03T21:47:45Z. The assignment file also records any newer packages already confirmed by direct PR inspection.
+The all-state PR search reached PR 1474 as fetched at 2026-12-03T22:00:58Z. The assignment file also records any newer packages already confirmed by direct PR inspection.
