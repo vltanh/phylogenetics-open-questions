@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\ind}{\mathbf{1}}
+\title{Exact incremental alignment with quasi-affine gap penalties}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Konagurthu and Stuckey asked how to implement their incremental
+Carrillo--Lipman pruning with quasi-affine gaps. We retain a
+zero-coordinate reset for projected all-gap columns and condition
+each shadow on the last advancement mask. The resulting sequence of
+shadows retains every optimal alignment, including all ties. An
+exact transform evaluates a dense forward or backward coordinate
+in $O(k3^k)$ arithmetic operations on $k$ rows, replacing direct
+comparison of up to $4^k$ pairs of masks. We give a literal-path
+check and a case where joining independently optimized prefixes and
+suffixes understates a through-coordinate cost.
+\end{abstract}
+
+\section{Objective and projected paths}
+The question refers to Equation (4) and the three implementation
+obstacles discussed by Konagurthu and Stuckey
+\cite[Sections 8--9, pp.~683--684]{ks}. Their increment is over row
+subsets of increasing size, and its final result is a global
+optimum of the selected sum-of-pairs objective. We use cost
+minimization.
+
+Let $I$ be a finite row set with input words $s_i$ of lengths $N_i$.
+An alignment is a sequence of nonempty advancement masks $q\subseteq
+I$ starting at coordinate $x=0$ and ending at $N$, with every step
+consuming the next symbol of each row in $q$. The other rows receive
+a gap. For each unordered pair $\{i,j\}$, simultaneous advancement
+incurs an arbitrary finite substitution cost on the two symbols.
+If $i$ alone advances, charge an extension $e_{ij}$ and an additional
+opening $g_{ij}\ge0$, except when $i$ alone also advanced in the
+immediately preceding column of this pair. The two directions may
+differ. When neither row advances the pair contributes zero.
+We start with previous mask $\varnothing$. These are the
+quasi-natural openings of Altschul
+\cite[Table 2, pp.~304--305]{altschul}, which
+Konagurthu and Stuckey call quasi-affine. Leading and trailing
+gaps here use the same rule. Weights can be incorporated in the
+pair costs.
+
+Write $c_S(P)$ for the sum of these costs over pairs from $S$ in
+a column path $P$ on $S$. Restriction $P|_S$ intersects each
+mask with $S$, keeping empty intersections. In this way projecting
+twice equals projecting directly. The cost of the columns on
+row subset $S$ is defined even when some masks are empty. If a
+nonempty mask is followed by an empty mask, the previous mask
+becomes empty without changing the coordinate or paying any
+pair cost. We call this step a reset. Consecutive resets have the
+same cost and effect as one reset. A reset when the previous
+mask is already empty may be omitted without changing the
+labelled vertices visited.
+
+\begin{lemma}\label{lem:reset}
+Deleting the empty masks weakly decreases the cost of any
+projected path. In a graph restricted by any predicate on
+labelled vertices $(x,p)$, the deletion preserves feasibility
+when there are no additional arc restrictions.
+\end{lemma}
+\begin{proof}
+Only the first productive column after an empty run can gain
+a continuation upon deletion. For every pair there, the old
+previous mask after a reset offered no continuation. Restoring
+the last productive mask can only save a nonnegative opening.
+The coordinate and incoming mask immediately after every
+productive step are unchanged. Deletion removes only vertices
+visited by a reset, so every surviving labelled vertex satisfies
+the same predicate.
+\end{proof}
+
+For example, a global path with advancement masks
+$\{1\},\{3\},\{1\},\{2\}$ projects to
+$\{1\},\varnothing,\{1\},\{2\}$ on rows 1 and 2.
+With extension one and opening five, the latter has cost 18.
+Erasing the empty column gives cost 13. This affects the
+upper bound obtained by scoring an incumbent projection as well
+as the interpretation of projected candidate scores.
+
+\section{A labelled shadow}
+A state is $(x,p)$ with the previous mask $p$. An advancing step
+$q\ne\varnothing$ ends at $(x+\ind_q,q)$, and a reset from $p\ne
+\varnothing$ ends at $(x,\varnothing)$. The graph is acyclic
+because each productive arc increases the sum of coordinates
+and the only same-coordinate arcs end at the empty mask.
+Every terminal mask at $x=N$ is a valid end. On a restricted
+graph, let $F(x,p)$ be the shortest cost from the start and
+$B(x,p)$ the shortest cost to a valid end. Use $+\infty$ for
+unreachable costs. Finite signed substitution or extension costs
+cause no problem on this acyclic graph.
+
+\begin{proposition}\label{prop:shadow}
+The cheapest admissible alignment visiting state $(x,p)$ has
+cost $F(x,p)+B(x,p)$. The corresponding through-coordinate cost is
+\[
+ \min_p\bigl(F(x,p)+B(x,p)\bigr).
+\]
+Joining instead the separate minima over $p$ need not give this
+cost. The labelled shadow at budget $b$ is the set of states
+with $F(x,p)+B(x,p)\le b$.
+\end{proposition}
+
+\begin{proof}
+A path through the given state splits there into a prefix and
+suffix. The coordinate determines the remaining symbols and
+$p$ determines every first-column opening of the suffix. A
+shortest prefix and suffix at the same state can therefore be
+concatenated with their costs added. Taking the minimum over the
+label yields the coordinate formula.
+\end{proof}
+
+For an explicit difference, use words \texttt{ABA} and \texttt{BBA},
+match cost zero, mismatch cost 20, extension one and opening
+five, with resets permitted. At $x=(1,3)$ list the masks in
+order $\varnothing,\{1\},\{2\},\{1,2\}$. The forward costs are
+$(7,14,14,7)$ and the backward costs are $(7,2,7,7)$ by the
+labelled recurrence. The suffix consists only of the two
+remaining row 1 symbols. The forward value seven for $\{1,2\}$
+comes from the first two row 2 symbols in one gap run, followed
+by aligning the two \texttt{A}s. The value for $\varnothing$
+comes by a reset. To end with $\{1\}$ costs 14 because the three
+row 2 symbols precede the row 1 symbol. To end with $\{2\}$,
+using a match is impossible because the only matching pair
+would take the final row 2 symbol. Thus the best prefix ends
+with one singleton run on each row, or does worse. The separate
+minima give nine, while the best joint value is 14.
+At budget 14, the coordinate survives, but only two of its
+four labels survive.
+
+\section{Preservation through every dimension}
+Let $d_S$ be the unrestricted optimum in a standalone alignment
+of $S$, meaning all columns have a nonempty mask on $S$.
+By Lemma~\ref{lem:reset}, $d_S\le c_S(P|_S)$ for every
+completed larger alignment $P$. Fix one feasible full
+incumbent $H$ on $I$. At dimension $k\ge2$ define the slack
+\[
+ \Delta_k=\sum_{\substack{R\subseteq I\\|R|=k}}
+              \bigl(c_R(H|_R)-d_R\bigr).
+\]
+The term $c_R(H|_R)$ includes resets. In the source's
+Equation (4), after changing from scores to costs, this
+is the single common slack above each local optimum.
+
+\begin{lemma}\label{lem:slack}
+For any $T\subseteq I$ with $|T|\ge k$, every optimal standalone
+alignment $P$ of $T$, and every $S\subseteq T$ of size $k$,
+\[
+ c_S(P|_S)\le d_S+\Delta_k .
+\]
+\end{lemma}
+\begin{proof}
+Every pair from $T$ occurs in $\lambda=\binom{|T|-2}{k-2}$
+of its $k$-subsets. Keeping empty projected columns gives
+$\sum_{R\subseteq T,\,|R|=k}c_R(P|_R)=\lambda c_T(P)$,
+with the same identity for $H|_T$. Since
+$c_T(P)=d_T\le c_T(H|_T)$, the sum of nonnegative deficits
+$c_R(P|_R)-d_R$ is at most the corresponding incumbent sum
+over $T$, which is at most $\Delta_k$. Bound a single such
+deficit by the sum.
+\end{proof}
+
+\begin{theorem}\label{thm:incremental}
+Start with unconstrained two-row reset graphs. Compute their
+optimum values $d_S$ and their labelled shadows with cap
+$d_S+\Delta_2$. For each higher dimension $k$, restrict the
+state graph on $S$ to those states whose restrictions to
+every $(k-1)$-subset of $S$ lie in the corresponding shadows.
+Compute $d_S$ in that graph, then form its shadow with cap
+$d_S+\Delta_k$ if there is a higher dimension.
+At each level these are the unrestricted standalone optimum
+values. The shadow on $S$ contains the projection of every
+optimal standalone alignment on any $T\supseteq S$.
+On the full row set the surviving graph with resets disabled
+returns an unrestricted optimal alignment.
+\end{theorem}
+
+\begin{proof}
+At dimension two the reset graph gives the standalone
+value by Lemma~\ref{lem:reset}. Lemma~\ref{lem:slack} bounds
+the cost of every projected optimal larger alignment, so all
+its states lie in the shadow by
+Proposition~\ref{prop:shadow}. Any repeated empty masks can
+be collapsed without losing a visited state.
+For the induction step, let $P$ be an optimal standalone
+alignment on $T\supseteq S$. Every state of $P|_S$ is admitted
+by the previous level since its further restrictions are states
+of $P$ projected to $(k-1)$-subsets. Taking $T=S$
+shows that an unrestricted optimum is still feasible in the
+new graph. The reset graph cannot do better than the standalone
+optimum by Lemma~\ref{lem:reset}, so the computed value is
+$d_S$. The cap from Lemma~\ref{lem:slack} now proves the
+shadow assertion for dimension $k$. At the full level the
+same argument preserves every unrestricted standalone
+optimum, all of whose masks are nonempty.
+\end{proof}
+
+\section{A faster Bellman layer}
+Altschul's per-node analysis uses the square of the number of
+incoming masks \cite[p.~305]{altschul}. The following transform
+shares the minimizations across outgoing masks. Let $b(x,q)$ be
+the cost of a productive step $q$ with all
+possible openings charged. Write $\bar p=I\setminus p$. For
+disjoint $A,B\subseteq I$, define the continuation credit
+\[
+ W(A,B)=\sum_{i\in A,\ j\in B}g_{ij}.
+\]
+An actual transition from $p$ to $q$ costs
+$b(x,q)-W(p\cap q,\bar p\cap\bar q)$. The correction includes
+precisely the directions already present in $p$ and continuing
+in $q$. The same correction is symmetric in the two mask
+arguments even when the directed prices differ.
+
+\begin{theorem}\label{thm:transform}
+For arbitrary values $V(p)$, including $+\infty$, all
+\[
+ D(q)=\min_p\bigl(V(p)-W(p\cap q,\bar p\cap\bar q)\bigr)
+\]
+can be computed in $O(k3^k)$ arithmetic operations and
+$O(3^k)$ working storage, where $k=|I|$.
+\end{theorem}
+
+\begin{proof}
+For each partial assignment given by disjoint $A,B$ compute
+\[
+ M(A,B)=\min_{p\supseteq A,\ p\cap B=\varnothing}V(p).
+\]
+At full assignments read $V$. At each partial assignment choose
+one free row and take the minimum of the two completions that
+assign just that row. Now set $J(A,B)=M(A,B)-W(A,B)$ and compute
+\[
+ E(A,B)=\min_{C\subseteq A,\ F\subseteq B}J(C,F).
+\]
+Process smaller assignments first. At each pair compare
+$J(A,B)$ with the values obtained by deleting any one assignment
+from $A$ or $B$. The recurrence covers every proper
+subassignment and has at most $k$ predecessors.
+
+For $q$, the value $E(q,\bar q)$ minimizes over partial
+assignments that agree with $q$, and then over full $p$ extending
+that same partial assignment. Reverse the order of these finite
+minimizations. For a fixed $p,q$, the eligible partial
+assignments have $C\subseteq p\cap q$ and
+$F\subseteq\bar p\cap\bar q$. Nonnegative weights imply that
+their maximum credit uses both complete intersections.
+Thus $E(q,\bar q)=D(q)$.
+
+There are $3^k$ assignments. Precompute the sum of prices
+from one row into any subset in $O(k2^k)$ operations by removing
+one subset member at a time. Computing each $W$ as a sum of
+these entries takes at most $k$ operations. The downward
+pass also takes at most $k$ operations per assignment.
+\end{proof}
+
+For a forward layer at $x$, set $V(p)=F(x,p)$ and rewrite
+$F(x,\varnothing)$ as the minimum over admitted incoming
+masks if the reset vertex is admitted. A departure on $q$
+then has cost $D(q)+b(x,q)$. For a backward layer, set
+$V(q)=b(x,q)+B(x+\ind_q,q)$ for admissible productive
+departures and $+\infty$ otherwise. The same transform gives
+all incoming costs because the credit is symmetric in mask
+arguments. Reset arcs can be included with one minimum per
+incoming mask, using the empty-label suffix value. At any
+coordinate the base costs and child-shadow checks can be
+evaluated in $O(k^2 2^k)$ operations with direct arrays and
+subset membership. This is within $O(k3^k)$. Thus one subset
+with $V_0=\prod_{i\in S}(N_i+1)$ coordinates costs
+$O(V_0 k3^k)$ operations and $O(V_0 2^k+3^k)$ storage
+for its score tables and transform, excluding previously
+stored shadows. Storing every table of a level is optional:
+one may first obtain the level values, form the common slack,
+and then regenerate tables individually to output shadows.
+This costs at most another pass over the level.
+The dense layer bound does not bound the number of surviving
+states by a polynomial in the number of rows.
+
+\clearpage
+\section{Prior algorithms and checks}
+Reinert, Stoye and Will \cite[pp.~809--811, Fig.~1]{oma}
+give the adjacent-edge state model and an exact quasi-natural A*
+search with suffix bounds. Their approach establishes exact
+quasi-natural search before the 2006 question. The construction
+above applies to increasing-dimensional labelled shadows and
+improves the dense mask update. Schr\"odl \cite[p.~597 n.~1 and
+Sections 6.1, 7.3]{schroedl} studies iterative-deepening search
+with a symmetric accounting for opening costs. The catalogue's
+separate work on conditioned triplet octrees also keeps the
+last advancement mask and treats erased columns as resets for
+a suffix bound \cite{octree}. Its focus is on consistency and
+triplet-table space. The present algorithm uses both complete
+prefix and suffix costs to construct the incremental shadow.
+
+Synthetic checks compared 4,080 transform outputs against
+explicit mask-pair minima, and 4,888 through-state distances
+against literal enumerations allowing the indicated resets
+and state restrictions. Across 96 input tuples, the algorithm
+matched every enumerated full optimum and checked 5,236
+projected optimal state occurrences, including tied optima.
+The Python verification is independent of the Lean draft.
+The result addresses the quasi-affine implementation of
+Equation (4). Natural affine gaps use a different history,
+and a divide-and-conquer implementation and large-input
+runtime remain outside this result.
+
+\begin{thebibliography}{9}
+\bibitem{ks} A.~S. Konagurthu and P.~J. Stuckey,
+Optimal sum-of-pairs multiple sequence alignment using incremental
+Carrillo and Lipman bounds, \emph{J. Comput. Biol.} 13,
+668--685 (2006).
+\href{https://doi.org/10.1089/cmb.2006.13.668}{DOI}.
+\bibitem{altschul} S.~F. Altschul,
+Gap costs for multiple sequence alignment,
+\emph{J. Theor. Biol.} 138, 297--309 (1989).
+\href{https://doi.org/10.1016/S0022-5193(89)80196-1}{DOI}.
+\bibitem{oma} K.~Reinert, J.~Stoye and T.~Will,
+An iterative method for faster sum-of-pairs multiple sequence
+alignment, \emph{Bioinformatics} 16, 808--814 (2000).
+\href{https://doi.org/10.1093/bioinformatics/16.9.808}{DOI}.
+\bibitem{schroedl} S.~Schr\"odl,
+An improved search algorithm for optimal multiple-sequence
+alignment, \emph{J. Artif. Intell. Res.} 23, 587--623 (2005).
+\href{https://doi.org/10.1613/jair.1534}{DOI}.
+\bibitem{octree} History-conditioned octree bounds for
+quasi-natural affine alignment, draft for
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1048}{PR \#1048}.
+\end{thebibliography}
+\end{document}
