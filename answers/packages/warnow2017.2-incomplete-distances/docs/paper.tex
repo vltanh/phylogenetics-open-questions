@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Sharp reconstruction guarantees from incomplete tree distances}
+\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For positive weighted binary trees, a distance observation mask
+identifies every topology exactly if and only if the missing
+pairs are disjoint. With a nonempty such mask of omissions,
+the sharp uniform error bound is one quarter of the shortest
+internal edge. We also give a sparse, tree-dependent guarantee.
+Observe every distance to one reference taxon and one pair across
+the child clades of each internal vertex when rooted at that
+taxon. Sorting the resulting anchored similarities recovers the
+weighted tree from exact data, or its topology under error less
+than one third of the shortest internal edge. Both the pair count
+of $2n-3$ for exact weighted recovery and the one-third threshold
+are sharp. The proofs give implementations and finite-sample
+bounds for pairwise estimates.
+\end{abstract}
+
+\section{Problem and scope}
+Warnow~\cite[\S5.12, p.~103 and Appendix D.4.2, project 3, p.~338]{warnow}
+asks for accurate distance-based tree estimation from incomplete
+dissimilarities. The project asks for an algorithm and evaluation
+under different mechanisms that produce missing pairwise distances,
+including species distances summarized from partially overlapping
+gene trees. Consider an unrooted binary tree $T$ with $n\ge4$ labelled
+leaves $X$, positive edge lengths and minimum internal edge length
+at least $\lambda>0$. Let $d$ be its path metric. The observed graph
+$E\subseteq\binom X2$ specifies the supplied dissimilarities $D$.
+We use the absolute error condition $\max_{ij\in E}|D_{ij}-d_{ij}|
+\le\epsilon$. The target is the unrooted labelled topology, with
+edge lengths also recovered in the exact-data sparse case.
+No molecular clock is required.
+
+\section{A sharp topology guarantee uniform in the true tree}
+\begin{theorem}\label{thm:matching}
+With target class the positive weighted binary trees on $X$,
+an observation mask $E$ determines the topology of every tree
+exactly if and only if $\binom X2\setminus E$ is a matching.
+For any matching mask with at least one missing pair, there is a
+polynomial-time estimator recovering all such topologies when
+$\epsilon<\lambda/4$. At $\epsilon=\lambda/4$ there is a pair of
+admissible trees with incompatible topologies and one possible
+observed input for both, for every such mask. For a complete
+mask the corresponding sharp threshold is $\lambda/2$.
+\end{theorem}
+\begin{proof}
+A quartet has three pair sums, one per resolution. In the true
+metric the unique smallest sum is its resolved split and the
+other two sums equal it plus twice its internal-path length.
+This path includes at least one internal edge of $T$. If the
+missing pairs form a matching, in each four-set either all sums
+are complete or exactly one is incomplete: any two missing
+pairs there are opposite and occur in the same sum. When exactly
+two sums are complete, their exact difference is zero if the
+unobserved sum is the smallest and is otherwise signed with
+magnitude at least $2\lambda$. The observed difference is
+within $4\epsilon$ of the true difference. When $\epsilon<\lambda/4$,
+distinguish equality by declaring the difference zero if its
+observed magnitude is at most $\lambda$. Otherwise use the
+smaller of the two complete sums. If desired use $4\epsilon$ as
+the tolerance whenever a certified error bound is available.
+With all three sums present their correct minimum is preserved
+when $\epsilon<\lambda/2$.
+
+It suffices to apply these decisions to four-sets containing
+one common leaf $a$. Upon removing that leaf and rooting at
+its neighbor, $az\mid xy$ becomes the rooted triplet
+$xy\mid z$. Therefore the resulting $\binom{n-1}{3}$ triplets
+recover the tree by the BUILD recursion of Aho et
+al.~\cite{aho}. It recursively groups leaves joined by the
+cherry pairs of the pertinent triples, returning the rooted
+hierarchy; attach $a$ to its root to recover the unrooted tree.
+On input outside the guarantee the algorithm can abstain if
+the triplets are incompatible or the result is unresolved.
+
+For necessity, suppose $ab,ac$ are both missing and choose a
+fourth leaf $z$. In the quartet rooted at the neighbor of
+$z$, give all of $a,b,c$ equal distances from $z$ and arrange
+the two internal vertices at depths $L$ and $L+\lambda$ from
+$z$. In one tree group $a,b$ below the deeper vertex and in
+the other group $a,c$. The distances from $z$, and the distance
+$bc$, agree. Only the unobserved $ab,ac$ differ. Choose $L$
+and the common tip depth sufficiently large for positivity.
+If there are additional taxa, graft the same rooted binary
+subtree in place of tip $z$ in each tree, with $z$ among its
+labelled leaves. All newly compared distances agree as well.
+
+For the sharp bound with a nonempty missing matching, choose a
+missing pair $ab$ and other leaves $c,d$. The first tree has
+split $ab\mid cd$, internal length $\lambda$ and all pendant
+lengths $L\ge2\lambda$. The second has split $ac\mid bd$, the
+same internal length, pendant increments $3\lambda/4$ at $a,b$
+and increments $-\lambda/4$ at $c,d$. The distances $ac,bd$
+decrease by $\lambda/2$ and $ad,bc,cd$ increase by $\lambda/2$.
+The potentially large change is solely in $ab$. Again graft
+any additional taxa in place of $d$ with the same subtree.
+Taking the entrywise midpoint on the observed pairs gives
+error at most $\lambda/4$ for both trees. For a complete mask,
+use the same two quartet topologies with identical pendant
+lengths and internal length $\lambda$. The full matrices differ
+by at most $\lambda$, also after the graft. Their midpoint
+attains the bound $\lambda/2$.
+\end{proof}
+\paragraph{Role of binary resolution.}
+When the two available sums tie, a positive internal edge in
+a binary tree implies that the missing sum is strictly smaller.
+Allowing the alternative tree to be unresolved removes this
+conclusion. The theorem compares binary topologies and does
+not assert recovery of lengths for the matching masks.
+
+\section{A sharp reconstruction guarantee with sparse anchor coverage}
+Assume all pairs $ax$ are observed for a reference leaf $a$.
+Orient the tree away from $a$ and write $Y=X\setminus\{a\}$.
+The neighbor of $a$ is the root of the binary tree on $Y$.
+For an internal vertex $v$ of this rooted tree, let its two
+child clades be $L_v,R_v$. Call the mask covered if it has an
+observed pair $xy$ with $x\in L_v,y\in R_v$ at each $v$.
+This is exactly the condition that the observed pairs in $Y$
+contain a triplet cover in which the third taxon of every
+covering triangle is $a$.
+
+\begin{theorem}\label{thm:anchor}
+Under anchor coverage, process the observed pairs in $Y$ in
+descending order of
+\[
+ \widehat h(x,y)=\tfrac12(D_{ax}+D_{ay}-D_{xy}).
+\]
+Start with singleton components, and record a binary merge
+whenever a pair connects distinct components. The recorded
+hierarchy recovers the true topology if $\epsilon<\lambda/3$.
+The successful merge value at a vertex is within $3\epsilon/2$
+of its true depth from $a$. The corresponding fitted internal
+edge lengths have errors at most $3\epsilon$, and pendant
+lengths at most $5\epsilon/2$, including if negative estimates
+are clipped to zero. In exact data the algorithm recovers the tree and all lengths.
+The data also identify them among all positive weighted trees by
+the triplet-cover theorem of Gr\"unewald et al.~\cite[Theorem 2.1]{hms}. Sorting and
+union--find take $O((|E|+n)\log n)$ time.
+
+The one-third threshold is sharp in this class, including when
+the same sparse mask covers both competing trees. Exact
+identifiability of all edge lengths with an anchor requires
+coverage, even if the true topology is supplied. A mask
+of $2n-3$ pairs suffices for every given binary tree.
+\end{theorem}
+\begin{proof}
+The true value $h(x,y)$ is the depth from $a$ of the lowest common
+ancestor of $x,y$. The three observed coordinates contribute
+at most $3\epsilon/2$ error to it. For any internal clade $C$
+with root $v$, coverage at $v$ and at each descendant gives a
+connected subgraph on $C$, by induction on the clade. Every
+edge of this subgraph has true similarity at least $h_v$.
+Every observed edge from $C$ to outside it has similarity
+at most $h_v-\lambda$ when $C\ne Y$. With $\epsilon<\lambda/3$
+the selected internal edges precede all such external edges.
+Consequently each true clade becomes a component. The root
+clade is connected as well. There are exactly $|Y|-1$ merges,
+the number of binary internal clades including the root, so
+no other clades are recorded. The merge edge for $v$ joins
+its two child clades, proving the height bound. Subtract
+neighboring heights for internal edges. The pendant length at
+$x\ne a$ is $d_{ax}$ minus the height of its parent; the anchor
+length is the height of the root. Projection of a negative
+estimate to zero cannot increase its error.
+
+The coordinates $d_{ax}$ for $x\in Y$ and all internal heights
+give independent length coordinates on a fixed topology, with
+strict inequalities for positivity. If no observed pair has
+ancestor $v$, vary just its height slightly while preserving
+all these inequalities. All the observed data remain unchanged.
+When coverage holds, the anchor and one witnessing pair
+per vertex give $(n-1)+(n-2)=2n-3$ observations. Fewer than
+$2n-3$ observations are insufficient for lengths by rank,
+since there are that many edge parameters in an open positive
+orthant.
+
+For sharpness take $Y=\{x_1,x_2,b,c\}$ and a common cherry
+$A=\{x_1,x_2\}$. The original tree rooted on $Y$ has hierarchy
+$((A,b),c)$ and the alternative $((A,c),b)$. Give the root,
+the intermediate vertex and the parent of $A$ depths
+$2\lambda,3\lambda,4\lambda$ from $a$ in both trees. Start
+with all leaf depths $7\lambda$. In the alternative subtract
+$2\lambda/3$ from the depths of $x_1,b$, and add
+$2\lambda/3$ to those of $x_2,c$. The only observed nonanchor
+pairs are $x_1x_2,x_1 b,x_2 c$. They witness the three internal
+vertices in both trees. For $x_1x_2$ the distance is unchanged.
+For $x_1 b,x_2 c$ the distance changes by $+2\lambda/3$ and
+$-2\lambda/3$ respectively, using $d_{xy}=d_{ax}+d_{ay}-2h(x,y)$.
+The anchor distances change by at most $2\lambda/3$ as well.
+Both trees have internal edge lengths $\lambda$ and positive
+pendant lengths. Their midpoint is ambiguous at $\lambda/3$.
+\end{proof}
+
+\paragraph{Minimax scope.}
+The matching result holds for every tree on the given mask.
+The sparse anchor result makes a promise on the true tree and
+mask together, even though the procedure need not know the
+true clades or $\lambda$. Sparse anchor masks generally omit
+incident pairs, so Theorem~\ref{thm:matching} rules out uniform
+recovery over all trees without this or another promise.
+
+\section{Coverage and statistical sampling}
+If every anchor pair is present and each other pair is retained
+independently with probability $p$, the probability of coverage
+for a fixed $T$ is exactly
+\[
+ \prod_v\bigl(1-(1-p)^{|L_v||R_v|}\bigr).
+\]
+The pair sets in different factors have different lowest
+common ancestors, so they are disjoint. In particular each
+cherry in the tree on $Y$ contributes a factor $p$.
+Intentional triplet sampling can ensure coverage by using a
+locus containing $a,x,y$ for each witness $xy$. Alternatively
+one can use locus blocks with disjoint missing pairs, for
+example blocks each containing one endpoint from every
+matched pair, with all choices represented and all unmatched
+taxa present.
+
+In a symmetric two-state substitution model with rate one,
+a pair at path length $d$ has mismatch probability
+$q(d)=(1-e^{-2d})/2$. Suppose $d\le B$ for the observed
+pairs and that each pair has at least $L$ independent
+aligned sites under this single-site model. Clipping the
+empirical mismatch fraction into $[0,q(B)]$ and applying
+$-\log(1-2q)/2$ yields error greater than $\epsilon$ on some
+observed pair with probability at most
+\[
+ 2|E|\exp(-2L e^{-4B}\epsilon^2).
+\]
+The inverse transform has derivative at most $e^{2B}$ on the
+clipped interval and projection is nonexpansive. Hoeffding's
+inequality on each pair followed by a union bound proves the
+claim. Sites used for different pairs may overlap. Combining
+it with the two theorems gives finite-sample recovery under
+the respective coverage hypotheses. It does not model pooled
+internode distances from varying gene trees as an additive
+distance on the species tree.
+
+\section{Related work}
+The quartet comparison uses Buneman's four-point characterization
+and standard rooted triplet reconstruction~\cite{buneman,aho}.
+Atteson~\cite{atteson} proves the complete-distance
+one-half safety radius for neighbor joining. We give the
+different quarter threshold for the punctured universal masks.
+Dress, Huber and Steel~\cite{dhs} characterize several fixed-tree
+lasso phenomena. Huber and Steel~\cite[Theorem 5.1]{hs}
+give an exact algorithm for shellable lassos. Gr\"unewald, Huber, Moulton and Steel~\cite[Theorem 2.1 and
+Proposition 2.2]{hms} give exact identification and a polynomial
+algorithm for general triplet covers. Their uniqueness theorem
+compares the true tree to any candidate; their reconstruction proof
+only needs the observed mask to cover the true tree.
+Our anchored coverage is a subclass, and the contribution
+there is the sorting estimator, error tolerance and sharp
+obstruction. The anchored transform is the common-ancestor
+depth form of the Farris transform~\cite{farris}. Rooted equidistant
+recovery from incomplete matrices was studied by
+Kettleborough et al.~\cite{lasso}; here the input is an
+unrooted tree with unrestricted pendant lengths.
+Criscuolo and Gascuel~\cite{phyd} provide efficient NJ-like
+methods with empirical incomplete-data studies. The guarantees here
+use specified support conditions and do not subsume empirical
+behavior on arbitrary violations. The accompanying implementation
+and two simulated coverage mechanisms assess the proposed rules
+in controlled settings.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow, \emph{Computational Phylogenetics}.
+Cambridge University Press, 2017 (online).
+\href{https://doi.org/10.1017/9781316882313}{DOI}.
+\bibitem{buneman} P. Buneman, A note on the metric properties of trees.
+\emph{J. Combin. Theory Ser. B} 17 (1974), 48--50.
+\href{https://doi.org/10.1016/0095-8956(74)90047-1}{DOI}.
+\bibitem{aho} A. V. Aho, Y. Sagiv, T. G. Szymanski and J. D. Ullman,
+Inferring a tree from lowest common ancestors with an application
+to the optimization of relational expressions. \emph{SIAM J. Comput.}
+10 (1981), 405--421. \href{https://doi.org/10.1137/0210030}{DOI}.
+\bibitem{atteson} K. Atteson, The performance of neighbor-joining
+methods of phylogenetic reconstruction. \emph{Algorithmica}
+25 (1999), 251--278. \href{https://doi.org/10.1007/PL00008277}{DOI}.
+\bibitem{dhs} A. Dress, K. T. Huber and M. Steel, Lassoing a
+phylogenetic tree I: basic properties, shellings, and covers.
+\emph{J. Math. Biol.} 65 (2012), 77--105.
+\href{https://arxiv.org/abs/1102.0309}{arXiv}.
+\bibitem{hs} K. T. Huber and M. Steel, Reconstructing fully-resolved
+trees from triplet cover distances. \emph{Electron. J. Combin.}
+21 (2014), P2.15. \href{https://doi.org/10.37236/3388}{DOI}.
+\bibitem{hms} S. Gr\"unewald, K. T. Huber, V. Moulton and M. Steel,
+Combinatorial
+properties of triplet covers for binary trees.
+\emph{Adv. Appl. Math.} 99 (2018), 59--82.
+\href{https://doi.org/10.1016/j.aam.2018.04.002}{DOI}.
+\bibitem{farris} J. S. Farris, Estimating phylogenetic trees from
+distance matrices. \emph{Syst. Zool.} 21 (1972), 311--328.
+\href{https://doi.org/10.1086/282802}{DOI}.
+\bibitem{lasso} G. Kettleborough, D. Dicks, I. N. Roberts and K. T. Huber,
+Reconstructing (super)trees from data sets with missing distances:
+not all is lost. \emph{Mol. Biol. Evol.} 32 (2015), 1628--1642.
+\href{https://doi.org/10.1093/molbev/msv027}{DOI}.
+\bibitem{phyd} A. Criscuolo and O. Gascuel, Fast NJ-like algorithms
+to deal with incomplete distance matrices. \emph{BMC Bioinformatics}
+9 (2008), 166. \href{https://doi.org/10.1186/1471-2105-9-166}{DOI}.
+\end{thebibliography}
+\end{document}
