@@ -1,0 +1,114 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\title{Local-threshold multiple pairing under maximum parsimony}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Da Silva et al.\ proposed transferring multi-neighbor-joining's local tolerance for alternative pairs to parsimony. We score the unresolved star at every agglomerative state by weighted unordered parsimony. A modal-state formula gives the exact score drop of each proposed join from the two Fitch root masks. A minimax recursion gives each topology's smallest admissible tolerance across all merge histories. For compatible unambiguous binary characters, zero tolerance returns exactly every perfect binary refinement. For incompatible characters, a five-taxon example shows that positive local tolerance can be necessary to reach the global optimum.
+\end{abstract}
+
+\section{A parsimony extension of the MNJ rule}
+The multiple-pairing method of da Silva et al.\ allows every local pair whose score is within a threshold of the best pair in the same current tree, and repeats the rule on each resulting partial tree \cite[pp.~529--530]{mnj}. Their example uses a relative increase of $0.02\%$ \cite[p.~531]{mnj}. The conclusion asks for the same methodology in algorithmic tree reconstruction under parsimony \cite[p.~533]{mnj}. The local comparison is essential. A global beam, a diversity tournament, or a final score cutoff can admit a different set of histories.
+
+Waddell describes greedy star parsimony with one selected pair at each step \cite[p.~14]{waddell}. Carmel et al.\ give a bottom-up enumeration of forests for exact maximum parsimony, then retain a unique parent for each forest for their unfiltered enumeration \cite[\S3]{carmel}. Pearson et al.\ instead retain partial candidates using a rank and topological diversity rule \cite[pp.~807, 815]{gnj}. A recent character-based GNJ draft ranks final topologies by parsimony or a finite likelihood model within split-distance bins \cite{draftgnj}. These are related methods for greedy choice, unrestricted enumeration, and diversity-oriented search. Our score is the exact weighted parsimony of the whole current star. Its local tolerance is applied separately at every reachable state, and histories entering an identical forest are compared by their minimum required tolerance.
+
+\section{Exact pair scores on the current star}
+Let $F$ be a forest of $k$ active rooted arms on disjoint taxa. The initial arms are singleton leaves. Attach each root to a new centre, obtaining an unrooted tree with a central multifurcation. Every pairwise move replaces two arms by their rooted join. At $k=3$ the same star construction gives a binary unrooted tree. The artificial centre just specifies where to score the multifurcation. It does not model a biological root.
+
+Characters have unordered unit change costs and nonnegative rational weights. A tip observation may be a nonempty set of possible states. For a single character let $b_i$ be the optimal internal cost of arm $i$ and $S_i$ its nonempty set of optimal root states. By the standard Fitch recursion \cite{fitch}, merging $i,j$ adds $1$ to $b_i+b_j$ when $S_i\cap S_j$ is empty and adds zero otherwise. The new state set is the union in the former case and the intersection in the latter. Let
+\[
+m_c=|\{i:c\in S_i\}|,\qquad M=\max_c m_c,\qquad R=\{c:m_c=M\}.
+\]
+Connecting arm $i$ to a centre in state $c$ costs exactly $b_i+\mathbf 1\{c\notin S_i\}$. For $c\notin S_i$, an internally optimal root joined by a change attains $b_i+1$, and an assignment attaining $b_i$ throughout would require $c\in S_i$. Thus the current per-character score is $\sum_i b_i+k-M$.
+
+\begin{theorem}[One-step score]
+For one character, joining $i,j$ decreases its exact star parsimony by one precisely when
+\[
+  S_i\cap S_j\ne\varnothing
+  \quad\text{and}\quad
+  R\setminus(S_i\cup S_j)\ne\varnothing .
+\]
+In every other case the score stays the same. The overall gain is the sum of the weights of the characters meeting these two conditions.
+\end{theorem}
+
+\begin{proof}
+When the sets are disjoint the merged mask is their union and $m_c$ stays the same for all $c$. The internal cost rises by one and the number of arms drops by one, so the overall score stays the same.
+
+When the sets intersect the internal cost stays the same. Updating membership in the merged intersection decreases $m_c$ by one precisely for $c\in S_i\cup S_j$. The maximum remains $M$ if some maximizing state is outside the union. It decreases to $M-1$ otherwise, because all old maximizers lose one and every other state already has count at most $M-1$. Substitute these two possibilities into the star score.
+\end{proof}
+
+Thus one modal mask per character suffices to score every candidate join without rescoring the unchanged arms. If there are $s$ distinct character patterns and at most $q$ states per character, modal counts cost $O(skq)$ in the worst case. Scanning candidate pairs costs $O(sk^2)$ mask and arithmetic operations for word-size masks. Larger alphabets can use multiword masks. Equal character patterns can be combined by adding their weights. The number of forests retained depends on the tolerance and can be exponential.
+
+\section{Exact tolerance across different histories}
+Write $S(F)$ for the weighted star score, and $b(F)=\min_G S(G)$ over all immediate joins of $F$. On edge $F\to G$ the absolute regret is $r=S(G)-b(F)$. The relative choice is $r=(S(G)-b(F))/b(F)$ when $b(F)>0$. For $b(F)=0$, a tie has regret zero and a positive increase is ineligible at any finite relative tolerance. At user tolerance $\epsilon$ keep edges with $r\le\epsilon$. All comparisons are made against $b(F)$ of the parent, including when the parent itself was reached through a non-best move.
+
+\begin{theorem}[Minimum required tolerance]
+The minimum tolerance at which a forest $G$ is reachable is
+\[
+\beta(G)=\min_{F\to G}\max\{\beta(F),r(F,G)\},
+\]
+with value zero on the singleton forest and $+\infty$ for an unreachable forest. A terminal topology's minimum tolerance is the minimum of $\beta$ over its three-arm representations. Evaluating the recurrence in decreasing order of arm count gives exact tolerance breakpoints and admits a witness history for each reported topology. For a prescribed upper tolerance, states and edges requiring more can be dropped.
+\end{theorem}
+
+\begin{proof}
+Along a history the least feasible tolerance equals the largest regret on that history. For a fixed predecessor and outgoing edge, the minimum over predecessor histories is attained by one with minimum predecessor bottleneck. Taking the minimum over all predecessors gives the displayed recurrence. Any extension can only increase a history's bottleneck, which justifies pruning above the prescribed upper tolerance. All continuations from an identical forest share the same future scores. The three-arm construction can root the same final unrooted tree at different interior vertices. Its set of nontrivial splits identifies the unrooted topology, so the terminal minimum over these representations gives its first entry.
+\end{proof}
+
+With unrestricted absolute cutoff, every binary tree can be built by repeatedly contracting its cherries until three arms remain, then reversing the contractions. The search consequently includes a global optimum in that case. Its purpose at a finite small cutoff is exact local-threshold selection, and the examples below distinguish this from global optimization.
+
+\section{Zero tolerance on compatible binary characters}
+Assume that every positive-weight character has unambiguous states with at most two values, and that the splits of its nonconstant characters are mutually compatible. A perfect binary refinement is a binary unrooted tree displaying every character split. Equivalently, it realizes one change per nonconstant character. The characterization below concerns the full set of outputs, including ties.
+
+\begin{theorem}[Perfect refinements]
+At tolerance zero, the algorithm returns exactly the perfect binary refinements of the observed splits, for any positive weights on those characters.
+\end{theorem}
+
+\begin{proof}
+Call a nonconstant character pending before the first join combining its two states. For a pending character, every active arm is pure and its root mask is a singleton. The two state classes partition the active arms. The classes for all pending characters give compatible splits on the active set: choose one representative original taxon per arm and restrict the original compatible splits to these representatives.
+
+By Theorem~1, a pending character rewards a pair precisely if both arms lie on a side with at most half the active arms. If the sides are equal, both can reward pairs inside them. For a fixed pair, put together all the rewarding sides containing it. These sides form a nested family. Indeed, two such sides intersect in the pair, and their union cannot be the whole active set since each has size at most half. Compatibility then forces one to contain the other.
+
+Suppose a proposed pair crosses a pending split $X\mid Y$ with both sides of size at least two. If the proposal has no rewarding sides, joining two arms on the smaller side of that split gives strictly greater total reward. Otherwise let $B$ be the smallest rewarding side. The two proposed arms belong to $B$ and fall in opposite parts of $X\mid Y$. Compatibility forces $B^c$ to lie entirely on one side of $X\mid Y$. The other side of $X\mid Y$ is contained in $B$ and has size at most half, so joining two of its arms preserves every previous reward and adds the crossed character's positive reward. Such a crossing is therefore never optimal.
+
+It follows that the first time a character joins across its split, one side consists of one arm. The edge of that arm displays the split, and the merge incurs one change. The new mask contains both states, while every other arm has the other side's singleton state. The next join involving the ambiguous arm reduces its mask by intersection without further cost. This resolved character cannot reward any further join: its majority state is modal and every pair's union includes it. Constant characters give zero gains throughout. By induction the domination proof above accounts for every positive gain at every reachable state. Any still-pending split at three arms has a singleton side and is displayed at the final star. Hence every output is perfect.
+
+For the converse, fix a perfect binary refinement $T$. Maintain its contracted tree on the active arms, choosing only cherries of this tree. Each pending site is pure on every arm, and its split on active arms is displayed by the contracted tree. For an arbitrary best move with positive reward, its smallest rewarding side $B$ is a displayed side of this tree. Such a side with at least two tips contains a cherry when rooted at its boundary. That cherry earns every reward of the arbitrary best move by the nesting property, so it is also an eligible best move. If the best reward is zero, any cherry of $T$ works. Continue until three arms remain, obtaining $T$.
+\end{proof}
+
+\begin{corollary}[Counting without enumerating histories]
+Let $U$ be the multifurcating tree whose nontrivial splits are exactly the observed nontrivial splits of the above characters. The number of zero-tolerance outcomes is
+\[
+ \prod_{v\in V_{\rm int}(U)} (2\deg_U(v)-5)!!.
+\]
+The number and common optimum can be computed directly from the character splits.
+\end{corollary}
+
+\begin{proof}
+Orient each split away from one fixed taxon. Compatibility makes the resulting clusters a laminar family, since any two complementary sides contain the fixed taxon. Include singleton clusters and the full set of the other leaves. The inclusion hierarchy gives $U$ after attaching the fixed taxon. This is the constructive form of split compatibility \cite{buneman}. Refining each vertex independently amounts to choosing a binary unrooted tree on its $\deg_U(v)$ distinguishable incident arms. The count $(2d-5)!!$ for $d$ labeled arms follows by inserting the next leaf on one of the $2d-3$ existing edges. Each unrooted binary refinement contracts uniquely to $U$, so the local choices are independent. The common optimal score is the total weight of the observed nonconstant characters.
+\end{proof}
+
+\section{A sharp five-taxon example}
+On taxa $A,B,C,D,E$ use characters with minority pairs $AB,BC,CD$ and weights $2,3,2$. Each character costs one if its pair is a cherry and two otherwise: two independent changes at its minority leaves always suffice, and one change would require the character split to be present. The initial star score is $14$. Its uniquely best first move joins $BC$ and gives score $11$. Any such output has score $11$ since the $BC$ cherry rules out both $AB$ and $CD$. The global optimum joins $AB$ and $CD$ and has score $10$. Every history for this optimum starts with $AB$ or $CD$, each with child score $12$. Either join can be followed by a best continuation to the optimum. Hence the exact entry tolerance is $1$ in the absolute convention and $1/11$ in the relative convention.
+
+The implementation tests 7,103 modal pair gains against separate Sankoff evaluations \cite{sankoff}, 144 tolerance panels against independent exhaustive histories, and 96 compatible-character panels against independently generated unrooted binary trees. Its count-only option operates on the laminar hierarchy without listing merge histories. The work supplies an exact character-based instance of the authors' local multiple-pairing rule and explains the distinction between controlling local score regret and recovering the global optimum.
+
+\paragraph{Credit.}
+A. E. A. da Silva, W. J. P. Villanueva, H. Knidel, V. Bonato, S. F. dos Reis and F. J. Von Zuben proposed the question. The-Anh Vu-Le directed this research. OpenAI Codex developed the modal score rule, threshold recursion, perfect-refinement proof, counterexample, implementation, checks and Lean draft. Lean and Comparator are deferred.
+
+\begin{thebibliography}{9}
+\bibitem{mnj} A. E. A. da Silva et al. A multi-neighbor-joining approach for phylogenetic tree reconstruction and visualization. \emph{Genetics and Molecular Research} 4(3), 525--534, 2005. \href{https://www.geneticsmr.org/articles/a-multineighborjoining-approach-for-phylogenetic-tree-reconstruction-and-visualization.pdf}{Journal PDF}.
+\bibitem{waddell} P. J. Waddell. \emph{Statistical methods of phylogenetic analysis: Including Hadamard conjugations, LogDet transforms, and maximum likelihood}. Ph.D. thesis, Massey University, 1995. \href{https://mro.massey.ac.nz/server/api/core/bitstreams/8568a15f-2575-4d60-ade5-1da21e20de9c/content\#page=29}{Chapter 1, p. 14}.
+\bibitem{carmel} A. Carmel, N. Musa-Lempel, D. Tsur and M. Ziv-Ukelson. The worst case complexity of maximum parsimony. \emph{Journal of Computational Biology} 21(11), 799--808, 2014. \href{https://doi.org/10.1089/cmb.2014.0128}{doi:10.1089/cmb.2014.0128}.
+\bibitem{gnj} W. R. Pearson, G. Robins and T. Zhang. Generalized neighbor-joining: More reliable phylogenetic reconstruction. \emph{Molecular Biology and Evolution} 16(6), 806--816, 1999. \href{https://www.cs.virginia.edu/~robins/papers/GNJ.pdf}{Author's PDF}.
+\bibitem{draftgnj} Formal Phylogenetics research draft. Exact ranked character-based joins. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/976}{Catalogue PR 976}.
+\bibitem{fitch} W. M. Fitch. Toward defining the course of evolution: Minimum change for a specific tree topology. \emph{Systematic Zoology} 20(4), 406--416, 1971. \href{https://doi.org/10.1093/sysbio/20.4.406}{doi:10.1093/sysbio/20.4.406}.
+\bibitem{buneman} P. Buneman. The recovery of trees from measures of dissimilarity. \emph{Mathematics in the Archaeological and Historical Sciences}, Edinburgh University Press, pp.~387--395, 1971. \href{https://homepages.inf.ed.ac.uk/opb/homepagefiles/phylogeny-scans/manuscripts.pdf}{Author's scan}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences. \emph{SIAM Journal on Applied Mathematics} 28(1), 35--42, 1975. \href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
+\end{thebibliography}
+\end{document}
