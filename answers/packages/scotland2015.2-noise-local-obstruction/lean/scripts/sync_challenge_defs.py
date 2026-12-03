@@ -14,7 +14,13 @@ def block(text):
     return text[text.index(BEGIN):text.index(END) + len(END)]
 
 
+def canonical_tree_name(text):
+    # Challenge statements qualify Tree outside the ScotlandNoise namespace.
+    return text.replace('ScotlandNoise.Tree', 'Tree')
+
+
 def signatures(text):
+    text = canonical_tree_name(text)
     return {m.group(1): ' '.join(m.group(0).split())
             for m in re.finditer(r'^theorem (\w+)\b[\s\S]*?(?= := by)', text, re.M)}
 
@@ -29,7 +35,7 @@ def main():
     if not args.check:
         challenge = challenge.replace(block(challenge), block(defs))
         path.write_text(challenge)
-    assert block(challenge) == block(defs), 'Shared definitions differ'
+    assert canonical_tree_name(block(challenge)) == canonical_tree_name(block(defs)), 'Shared definitions differ'
     solution = (ROOT/'palomar/ScotlandNoise/Solution.lean').read_text()
     production = '\n'.join(p.read_text() for p in (ROOT/'ScotlandNoise').glob('*.lean'))
     c, s, p = map(signatures, (challenge, solution, production))
