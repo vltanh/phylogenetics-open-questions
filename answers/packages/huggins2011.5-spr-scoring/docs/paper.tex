@@ -1,0 +1,64 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{result}{Proposition}
+\newtheorem{lemma}[result]{Lemma}
+\title{Exact scoring of an SPR neighborhood under squared path difference}
+\author{Formal Phylogenetics research project}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A complete subtree prune-and-regraft neighborhood of an unrooted binary tree on $n$ taxa can be scored in $O(n^3)$ arithmetic operations after summarizing a common-taxon posterior sample. Direct recomputation takes $O(n^4)$ operations. On five taxa a three-sample posterior yields a strict nearest-neighbor-interchange local optimum with an improving regraft. The original comparison of convergence rates on representative inference problems remains open.
+\end{abstract}
+\paragraph{Question and attribution.}
+Huggins et al.\ \cite{h}, Example 3, their search algorithm and Discussion (p.~538), use nearest-neighbor interchange (NNI) to minimize empirical squared path difference. They ask whether subtree prune-and-regraft (SPR) and other moves improve convergence in practice. The posterior summary below is theirs. Hordijk and Gascuel \cite{hg}, Sections 4--5, treat minimum evolution and likelihood screening. Lefort et al.\ \cite{fast}, p.~2799, give fast SPR updates for balanced minimum evolution. Those criteria use different scores. Here branch lengths equal one even after grafting. The search, example and scoring analysis below concern this setting.
+
+For weights $w_i\ge0$ with $W=\sum_iw_i>0$, let $A_{xy}=\sum_iw_i d_i(x,y)$ for the unit-edge leaf distances of the posterior trees. Their shapes may be unresolved. Up to a constant independent of the returned tree $T$, total (unnormalized) squared loss is
+\[
+ F(T)=\sum_{x<y} f_{xy}(d_T(x,y)),\qquad f_{xy}(z)=Wz^2-2A_{xy}z.
+\]
+The omitted constant is $\sum_iw_i\sum_{x<y}d_i(x,y)^2$. Forming $A$ takes $O(mn^2)$ arithmetic operations for $m$ input trees on $n$ taxa with no degree-two vertices, by traversing each tree from each leaf.
+
+\paragraph{Scoring one cut.}
+Orient a cut from $s$ in the pruned component $P$ toward an internal vertex $t$ in the residual component. Suppress $t$ after cutting to obtain the tree $B$. For an edge $e=uv$ of $B$, subdivide it by a new vertex $q$ and attach $s$ to $q$. Every permitted oriented regraft is obtained in this way. Singleton $P$ and the one-edge $B$ are included. Write $a_x=d_P(x,s)+1$ for $x\in P$, $h_b=1+\min(d_B(u,b),d_B(v,b))$ for $b\in B$. In sums over $P,B$, indices range over their taxon leaves, including the single pruned taxon when appropriate.
+\begin{lemma}
+Distances within $P$ stay fixed. Within $B$, the distance gains $1$ precisely for pairs whose path uses $e$. Across the cut the new distance from $x$ to $b$ is $a_x+h_b$.
+\end{lemma}
+\begin{proof}
+A path with both ends in $P$ stays there. A path with both ends in $B$ acquires an extra edge exactly when it passes the new subdivision. The unique path from $x$ to $b$ traverses $sq$ and then uses the nearer endpoint of the subdivided edge to reach $b$.
+\end{proof}
+The added charge for a separated residual pair with original distance $d$ is
+\begin{equation}
+ f_{bc}(d+1)-f_{bc}(d)=W(2d+1)-2A_{bc}.\tag{2}
+\end{equation}
+For each residual leaf $b$, the cross-component contribution is
+\begin{equation}
+ \sum_{x\in P} f_{xb}(a_x)+|P|W h_b^2+
+ 2h_b\sum_{x\in P}(Wa_x-A_{xb}),\tag{3}
+\end{equation}
+where $|P|$ counts the taxa of $P$. This follows by expanding each square.
+\begin{result}
+All target-edge scores for a fixed cut take $O(n^2)$ arithmetic operations. All SPR neighbor scores take $O(n^3)$ operations and $O(n^2)$ space.
+\end{result}
+\begin{proof}
+Sum the fixed within-$P$ score and the first term of (3) once. Precompute the coefficient of $2h_b$ for every $b$. For each residual leaf $b$, root $B$ at $b$ and find all depths. For each $c>b$ add the baseline $f_{bc}(d_B(b,c))$ to the fixed score and deposit (2) at $c$. Aggregate deposits from children to parents in postorder, recording every subtree subtotal on its parent edge. This records each pair's charge on precisely its path. Using the same depths, add the two variable terms of (3) for $b$ at every edge. Each traversal has $O(n)$ cost, and there are $O(n)$ leaves. The fixed within-$P$ terms use at most $O(n^2)$ additional work. Adding totals from these passes yields the exact score of every attachment. There are $O(n)$ cuts; storage includes the pair summary and a linear number of per-cut accumulators. Deduplication is unnecessary for finding the best move. Scoring the $\Theta(n^2)$ regrafts independently by all-pairs traversals costs $O(n^4)$ in the worst case. The bounds count arithmetic operations on the given weights.
+\end{proof}
+\begin{result}
+A realizable posterior on five taxa has a strict NNI local minimum which admits a strictly improving SPR.
+\end{result}
+\begin{proof}
+Denote a five-leaf tree by its two cherries; the remaining taxon is incident to the middle internal vertex. Use one copy of $S=(04,12)$ and two of $U=(02,14)$. Evaluate total loss $L(T)=d_p(T,S)^2+2d_p(T,U)^2$, where $d_p$ denotes the Euclidean norm of the path-vector difference. The lexicographically ordered pair vectors of $S,U$ are respectively
+\[
+ (4,4,3,2,2,3,4,3,4,3),\qquad (4,2,3,4,4,3,2,3,4,3).
+\]
+Thus $L(S)=32$. The four NNI neighbors have cherries $(04,13),(04,23),(12,03),(12,34)$; substitution gives $34$ in each case. Prune leaf 0 and regraft on the pendant edge of leaf 2. The resulting tree $(02,34)$ has loss $26$. The supplied exhaustive scorer verifies that this is also the best one-step loss and reaches loss $16$ on the next step.
+\end{proof}
+\paragraph{Scope and checks.}
+The Python module implements complete strict best-improvement descent with specified tie breaking. The verifier explicitly rebuilds 7,977 oriented regrafts at four through seven taxa under posterior weights $1,2,3$ and compares scores to direct traversal. A second check verifies Proposition 3. Unresolved decision trees, relative wall time across move strategies on empirical posteriors, and performance of TBR, tabu search or simulated annealing remain outside the proved bounds. The Lean draft states the graft geometry, the two update identities and the finite strict-NNI example. Three library proofs are unfinished. Lean and Comparator execution were deferred.
+\begin{thebibliography}{9}
+\bibitem{h} P. Huggins et al., Bayes estimators for phylogenetic reconstruction, \emph{Systematic Biology} 60 (2011), 528--540. \href{https://doi.org/10.1093/sysbio/syr021}{doi:10.1093/sysbio/syr021}.
+\bibitem{hg} W. Hordijk and O. Gascuel, Improving the efficiency of SPR moves in phylogenetic tree search methods based on maximum likelihood, \emph{Bioinformatics} 21 (2005), 4338--4347. \href{https://doi.org/10.1093/bioinformatics/bti713}{doi:10.1093/bioinformatics/bti713}.
+\bibitem{fast} V. Lefort, R. Desper and O. Gascuel, FastME 2.0, \emph{Molecular Biology and Evolution} 32 (2015), 2798--2800. \href{https://doi.org/10.1093/molbev/msv150}{doi:10.1093/molbev/msv150}.
+\end{thebibliography}
+\end{document}
