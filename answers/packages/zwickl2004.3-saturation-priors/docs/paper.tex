@@ -1,0 +1,375 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,geometry}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{Prior tails calibrated to phylogenetic likelihood saturation}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give conditional prior tail rates for the four classes of
+phylogenetic parameters flagged by Zwickl and Holder. The criterion
+specifies how much prior mass to give site-pattern distributions
+within a one-site Hellinger radius of their saturation limit.
+The resulting density can decay exponentially in a branch length,
+as a power set by a fixed continuous gamma site-rate shape, as
+the inverse square of the gamma shape, or as a relative exchangeability
+to the power $-3/2$. A posterior moment test describes when
+these tails still give an infinite posterior mean, and how to
+choose a steeper tail with finite moments. A separate calculation
+relates the conditional result to the original six-rate Dirichlet prior.
+\end{abstract}
+
+\section{Original question and model}
+Zwickl and Holder~\cite[p.~886]{zh} asked how fast prior densities
+should decrease for the Kimura transition/transversion ratio,
+the five relative rates of GTR, branch lengths and gamma rate
+shape, when the data likelihood flattens at large values. Their
+Kimura parameterizations appear on pp.~879--880. Their GTR
+5RR ratios use the C--T and other exchangeabilities relative to
+G--T, and the 6RC coordinates sum to one, as described on
+pp.~880--881. Equation~(3) specifies the GTR off-diagonal
+entries $r_{ij}\pi_j$. We normalize the generator to mean
+substitution rate one so that the fixed tree lengths are expected
+substitutions per site. The substitutions are stationary and
+reversible, with strictly positive equilibrium probabilities.
+Unless specified otherwise, condition on a fixed finite tree with
+at least two observed leaves, strictly positive finite edge lengths,
+and fixed values of every other substitution parameter.
+
+Felsenstein~\cite{felsenstein} gives the tree likelihood summed
+over ancestral states. Yang~\cite[pp.~1396--1398]{yang93} derives
+the likelihood for continuous gamma rates shared across the tree
+at each site. Rannala, Zhu and Yang~\cite[pp.~326--327,
+331--332]{rzy} study saturated branch likelihoods and the
+interaction of branch length and gamma shape, and propose
+compound priors on tree lengths and proportions. Their examples
+explain why the choice of joint prior matters. Simpson et
+al.~\cite[Section~2]{pc} construct priors on a distance from
+a reference model using a square root of Kullback--Leibler
+divergence and an exponential density. We use ordinary Hellinger
+distance to the saturation limit, including limits with structural
+zero probabilities, and specify the prior mass in a shrinking
+indistinguishable region. The repository and all-state PR search
+found no previous answer for this question ID.
+
+\section{Calibrating tail mass by distinguishability}
+For a finite set of site patterns $\Omega$, write $p_\theta$
+for a one-site law with limit $q$ as $\theta\to\infty$.
+Use the Hellinger convention
+\[
+ d(\theta)=\left(\sum_{i\in\Omega}
+ (\sqrt{p_\theta(i)}-\sqrt{q(i)})^2\right)^{1/2}.
+\]
+For independent sites, the affinity $A_n$ between the two
+$n$-site distributions equals $(1-d^2/2)^n$ by multiplying
+and summing over coordinates. For total variation,
+$1-A_n\leq \mathrm{TV}\leq\sqrt{1-A_n^2}$: the first
+bound follows from $\min(a,b)\leq\sqrt{ab}$ and the
+second from Cauchy--Schwarz after factoring $|a-b|$.
+Thus when $\sqrt n\,d$ tends to zero, the two experiments
+are asymptotically indistinguishable, and when $\sqrt n\,d$
+tends to infinity they are asymptotically separable. The scale
+$d\leq c/\sqrt n$ defines a comparable saturation region
+across parameters.
+
+Assume $d$ is strictly decreasing and continuously differentiable for
+$\theta\geq\theta_0$, with limit zero. Set $d_0=d(\theta_0)>0$,
+choose a tail mass $0<w<1$, and fix a power $b>0$.
+Give $d$ on this tail a conditional density $b d^{b-1}/d_0^b$.
+Then the complete density on the tail and its survival are
+\begin{equation}\label{eq:tail}
+ \pi(\theta)=\frac{wb}{d_0^b}d(\theta)^{b-1}(-d'(\theta)),
+ \qquad
+ \Prb(\Theta\geq\theta)=w(d(\theta)/d_0)^b .
+\end{equation}
+Choose any proper density of mass $1-w$ below $\theta_0$.
+This prescription gives exactly
+$w(c/(d_0\sqrt n))^b$ prior mass to the part of
+the specified tail with distance at most $c/\sqrt n$, for
+$c/\sqrt n\leq d_0$. The survival is invariant to
+increasing smooth changes of parameter because it depends only
+on the induced observable law. The choice $b=1$ is uniform in
+Hellinger distance on this segment. A higher $b$ reduces prior
+mass near the saturation limit. The model and the chosen
+$w,b,\theta_0$ together determine the prior. Saturation alone
+specifies neither a universal $b$ nor a universal prior.
+
+\begin{theorem}[Finite-pattern expansion]\label{thm:hell}
+Let $u=u(\theta)>0$ be a differentiable strictly decreasing gauge
+with $u\to0$ and $u'<0$, and write $p(u)$ for $p_\theta$.
+For each pattern $i$ with $p_i(u)\not\equiv q_i$ near zero,
+suppose
+\[
+ p_i(u)-q_i\sim a_i u^{r_i},\qquad
+ p'_i(u)\sim r_i a_i u^{r_i-1},\qquad a_i\ne0,\quad r_i>0,
+\]
+where the derivative is with respect to $u$. Give that pattern
+an exponent $k_i$ and coefficient $c_i$ by
+\[
+ (k_i,c_i)=
+ \begin{cases}
+ (2r_i,a_i^2/(4q_i)) & \text{if }q_i>0,\\
+ (r_i,a_i) & \text{if }q_i=0.
+ \end{cases}
+\]
+If at least one pattern varies, put $k=\min_i k_i$ and
+$C=\sum_{i:k_i=k} c_i$. Then $C>0$ and
+\[
+ d(\theta)\sim\sqrt C\,u(\theta)^{k/2},\qquad
+ -d'(\theta)\sim\sqrt C\,(k/2)
+ u(\theta)^{k/2-1}(-u'(\theta)).
+\]
+The density in \eqref{eq:tail} is eventually well defined and
+asymptotic to
+$wb(k/2)C^{b/2}d_0^{-b}u^{bk/2-1}(-u')$.
+\end{theorem}
+
+\begin{proof}
+For $q_i>0$, write the squared root difference as
+$(p_i-q_i)^2/(\sqrt{p_i}+\sqrt{q_i})^2$.
+Its derivative has leading term
+$2r_i c_i u^{2r_i-1}$ by the derivative hypothesis
+and the positive denominator limit. For $q_i=0$ that
+difference is $p_i$, and $a_i>0$ by nonnegativity.
+Summing the finitely many positive leading coefficients
+gives $d^2\sim Cu^k$ and derivative $kCu^{k-1}$ in $u$.
+The chain rule gives the claims.
+\end{proof}
+
+The same proof applies if one verifies only the smallest relevant
+exponents and shows all other terms and their derivatives have
+higher order. In particular, full support and a nonzero first
+order change give $k=2$ in its natural gauge. First order mass on
+a previously impossible pattern gives $k=1$ when all pattern
+probabilities have bounded first derivatives in that gauge.
+
+\begin{proposition}[Posterior moments]\label{prop:mom}
+Suppose $u=1/\theta$, $s=k/2$ and an observed alignment has
+compatible positive likelihood at all finite sufficiently large
+$\theta$. Let $m_i$ be its site multiplicities. Suppose
+each observed pattern with $q_i=0$ has leading exponent $r_i$,
+and put $M=\sum_{i:q_i=0}m_i r_i$. Under
+\eqref{eq:tail}, a posterior positive moment of order $j$
+is finite exactly when $j<bs+M$.
+If $u=e^{-\lambda\theta}$ for $\lambda>0$, every
+posterior polynomial moment is finite.
+\end{proposition}
+\begin{proof}
+The finite alignment likelihood is a product of pattern
+probabilities. With $u=1/\theta$ it is asymptotic to a
+positive constant times $\theta^{-M}$, and the prior density
+to a positive constant times $\theta^{-1-bs}$. Their product
+is integrable and gives the stated moment threshold by integration,
+including logarithmic divergence at equality. For the
+exponential gauge the bounded likelihood and exponentially
+decaying prior dominate every polynomial. The remaining
+range of $\theta$ is bounded, and the prior there is proper.
+\end{proof}
+
+Selecting $bs>1$ ensures a finite posterior mean even when
+every observed pattern survives at saturation. For fixed sample
+size, no finite-valued estimator based on this finite alphabet
+can have expectation equal to every unbounded true parameter
+value: its expectation is bounded by the maximum of its finitely
+many values. The calibration controls tail mass and, with the
+specified choice of $b$, moments. A claim about the direction
+or size of bias for a particular estimator requires further criteria.
+
+\section{Conditional phylogenetic tail rates}
+\begin{theorem}\label{thm:phylo}
+Use the stationary reversible models and positive-length tree
+described above. Each varied edge must separate two sets
+containing observed leaves. In the branch rows let $\lambda$
+be the smallest positive eigenvalue of $-Q$ for the fixed
+irreducible generator. The indicated densities are proportional
+asymptotically to the entries, with strictly positive constants.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter going to infinity & Hellinger order & Tail density\\
+\midrule
+One branch $t$, constant rate & $e^{-\lambda t}$ & $e^{-b\lambda t}$\\
+One branch $t$, fixed continuous gamma shape $a$ & $t^{-a}$ & $t^{-1-ba}$\\
+Continuous gamma shape $a$, fixed tree and $Q$ & $a^{-1}$ & $a^{-1-b}$\\
+Mean-rate-normalized K80 ratio $\kappa$ & $\kappa^{-1/2}$ & $\kappa^{-1-b/2}$\\
+One mean-rate-normalized GTR ratio $r$ & $r^{-1/2}$ & $r^{-1-b/2}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The K80 and GTR rows assume constant rates or a fixed finite
+mixture of positive site rates. The continuous-gamma rows use a
+single site multiplier of law $\mathrm{Gamma}(a,a)$,
+with the second argument the rate.
+\end{theorem}
+
+\begin{proof}
+For constant rate, reversibility gives a finite spectral expansion of
+the transition matrix as a stationary matrix plus terms in
+$e^{-\lambda_j t}$, with $\lambda_j\geq\lambda$.
+Fixing all other edges makes each site probability a linear
+function of that transition matrix. The limiting distribution
+has full support. Take an observed leaf from each side of the
+varied edge and a normalized real eigenfunction $f$ for $\lambda$,
+so $\E_\pi f=0$ and $\E_\pi f^2=1$. Their $f$ cross moment equals
+$e^{-\lambda(t+\ell)}$ by the Markov property, where $\ell$
+is the rest of the leaf-to-leaf path. Its coefficient is nonzero,
+so at least one pattern probability has a nonzero term
+in $u=e^{-\lambda t}$.
+
+With a common continuous gamma site rate $R$, expand every edge
+spectrally before averaging. For each pattern this gives a finite
+linear combination of Laplace transforms
+\[
+ \E e^{-R x}=(1+x/a)^{-a},\qquad
+ x=\sum_e \lambda_{j_e}\,t_e\geq0 .
+\]
+When $t$ alone increases, the terms that change have $x=\lambda_j
+t+x_0$ with $\lambda_j>0$. These terms each have a leading power
+$t^{-a}$ and a convergent power series in $1/t$ multiplying that
+power near infinity. The remaining terms are the limit obtained
+by replacing the varied edge by its stationary matrix conditional
+on each $R>0$. It has full support. The same leaf cross moment
+is $(1+\lambda(t+\ell)/a)^{-a}$, so its $t^{-a}$ coefficient
+ensures that at least one pattern changes at leading order.
+
+When $a$ increases instead, for fixed $x$ the formula has a
+convergent expansion in $1/a$ near zero with leading terms
+$e^{-x}(1+x^2/(2a)+O(a^{-2}))$. The limiting constant-rate
+law has full support. On any positive leaf path take the same
+eigenfunction so $x>0$. Its cross moment has nonzero $a^{-1}$
+coefficient, hence the pattern law does too. In all three
+cases the expansions can be differentiated in the chosen gauge,
+so Theorem~\ref{thm:hell} applies.
+
+For normalized K80, under uniform base frequencies the
+off-diagonal rates are $\kappa/(\kappa+2)$ for transitions
+and $1/(\kappa+2)$ for transversions. As $u=1/\kappa\to0$,
+the generator $Q(u)$ has two closed classes, the purines
+and pyrimidines, at $u=0$. For one varied GTR exchangeability
+$r_{ij}=r$ and all other ratios fixed and positive, the mean
+normalizer is $2\pi_i\pi_j r+\sum_{\{k,l\}\ne\{i,j\}}
+ 2\pi_k\pi_l r_{kl}$. In gauge $u=1/r$ the limiting
+classes are $\{i,j\}$ and two singletons. In either case $Q(u)$
+is analytic near zero and the off-diagonal entries between
+classes have strictly positive derivatives at zero. The
+limiting law assigns zero mass to patterns with two leaves in
+different classes. For a path of length $T>0$, the derivative
+of its transition matrix at $u=0$ is
+\[
+ \int_0^T e^{sQ(0)}Q'(0)e^{(T-s)Q(0)}\,ds.
+\]
+For states in different classes, each term in the integral
+sum is nonnegative since its two exponentials stay within
+their respective classes. The term retaining both endpoint
+states before and after the cross-class transition is strictly
+positive. The stationary pair law therefore has a positive
+linear coefficient for cross-class mass. All site pattern
+probabilities are analytic in $u$ by the tree likelihood.
+Consequently at least one zero-limit pattern gains mass
+linearly, and no pattern gains mass at an order below one.
+For a fixed positive finite site-rate mixture apply this
+argument to every component, using $RT$ in place of $T$.
+Theorem~\ref{thm:hell} now gives the square-root orders.
+\end{proof}
+
+For JC69 the first row has $\lambda=4/3$. For a fixed finite
+site-rate mixture with all rates positive, the same spectral
+argument gives $\lambda$ times the smallest rate in the
+first row's exponents. In particular, replacing a continuous
+gamma by fixed discrete categories~\cite{yang94} changes the
+asymptotic branch tail even though the two likelihoods can be
+close over finite lengths. In the continuous shape row, $b=1$
+gives density $a^{-2}$ and an infinite posterior mean for
+every finite alignment. In the continuous-rate branch row the
+mean is finite exactly when $ba>1$. For exchangeabilities,
+$b>2$ ensures finite means even if every observed pattern
+has positive limiting probability. Observed cross-class
+patterns can also make that posterior mean finite, as in
+Proposition~\ref{prop:mom}. The original K80 transformation
+$\phi=\kappa/(2+\kappa)$~\cite[Eq.~(1) and Fig.~2b]{zh}
+gives density $2/(2+\kappa)^2$ under uniform $\phi$. This
+matches the conditional Hellinger tail exponent at $b=2$.
+For an alignment containing only patterns supported in the
+saturation limit, its posterior mean of $\kappa$ still diverges
+at this threshold.
+
+\section{Comparison with the original Dirichlet prior}
+Let six exchangeability proportions $(x_1,\dots,x_6)$ have a
+Dirichlet law with positive parameters $(\beta_1,\dots,\beta_6)$,
+and let $r_i=x_i/x_6$ be the five ratios, with G--T as index six.
+Write $B=\sum_i\beta_i$. The marginal density of $r_i$ is
+beta prime,
+\[
+ p(r_i) = \frac{r_i^{\beta_i-1}(1+r_i)^{-\beta_i-\beta_6}}
+                 {\mathrm B(\beta_i,\beta_6)}
+ \sim \frac{r_i^{-1-\beta_6}}{\mathrm B(\beta_i,\beta_6)}.
+\]
+Indeed, normalized independent unit-rate gamma variables
+give the Dirichlet law, and common normalization cancels
+from their ratio. The joint density in 5RR coordinates is
+proportional to
+$\prod_{i=1}^5 r_i^{\beta_i-1}(1+\sum_{i=1}^5r_i)^{-B}$,
+because $x_i=r_i/(1+\sum r_j)$ and the Jacobian determinant
+is $(1+\sum r_j)^{-6}$. Thus holding all other ratios fixed
+gives conditional tail exponent $1+B-\beta_i$.
+The uniform 6RC case has marginal exponent $2$ and
+conditional exponent $6$. The conditional comparison
+to the last row of Theorem~\ref{thm:phylo} matches $b=10$
+in that case. A large ratio produced by a small shared
+denominator can follow a different likelihood path than
+a single varied ratio with the others fixed.
+
+Joint paths in which nuisance rates, branch lengths and
+gamma shape vary together can have different saturation
+orders. This draft supplies conditional rates for the source
+parameters and a choice for controlling posterior moments.
+It leaves joint default prior selection, discrete-gamma shape
+asymptotics, and empirical bias comparison for the original
+data sets open.
+
+\section*{Credit}
+Derrick J. Zwickl and Mark T. Holder posed the question.
+The-Anh Vu-Le directed the catalogue research. OpenAI Codex
+derived the calibration, prepared the manuscript, reference
+checks, and draft Lean statements. Lean compilation and
+Comparator were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{zh} D. J. Zwickl and M. T. Holder.
+Model parameterization, prior distributions, and the general
+time-reversible model in Bayesian phylogenetics.
+\emph{Systematic Biology} 53 (2004), 877--888.
+\href{https://doi.org/10.1080/10635150490522584}{DOI}.
+\bibitem{felsenstein} J. Felsenstein.
+Evolutionary trees from DNA sequences: a maximum likelihood approach.
+\emph{J. Mol. Evol.} 17 (1981), 368--376.
+\href{https://doi.org/10.1007/BF01734359}{DOI}.
+\bibitem{yang93} Z. Yang. Maximum-likelihood estimation of
+phylogeny from DNA sequences when substitution rates differ over sites.
+\emph{Mol. Biol. Evol.} 10 (1993), 1396--1401.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040082}{DOI}.
+\bibitem{yang94} Z. Yang. Maximum likelihood phylogenetic estimation
+from DNA sequences with variable rates over sites: approximate methods.
+\emph{J. Mol. Evol.} 39 (1994), 306--314.
+\href{https://doi.org/10.1007/BF00160154}{DOI}.
+\bibitem{rzy} B. Rannala, T. Zhu and Z. Yang.
+Tail paradox, partial identifiability, and influential priors in
+Bayesian branch length inference.
+\emph{Mol. Biol. Evol.} 29 (2012), 325--335.
+\href{https://doi.org/10.1093/molbev/msr210}{DOI}.
+\bibitem{pc} D. Simpson, H. Rue, A. Riebler, T. G. Martins and
+S. H. S\o rbye.
+Penalising model component complexity: a principled, practical
+approach to constructing priors.
+\emph{Statistical Science} 32 (2017), 1--28.
+\href{https://doi.org/10.1214/16-STS576}{DOI}.
+\end{thebibliography}
+\end{document}
