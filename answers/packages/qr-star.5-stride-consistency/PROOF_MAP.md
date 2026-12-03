@@ -1,6 +1,6 @@
 # Paper-to-Lean correspondence
 
-The sixteen targets below use the same canonical definitions and exact theorem headers in the library, independent Challenge, and Solution. `lean/scripts/sync_interfaces.py --check` checks this correspondence byte for byte. All proof terms are **source-reviewed drafts; Lean has not been run**.
+The sixteen targets below use the same canonical definitions and exact theorem headers in the library, independent Challenge, and Solution. `lean/scripts/sync_interfaces.py --check` checks this correspondence byte for byte. Lean, NanoDa and verified Con-Ron accepted all sixteen targets.
 
 The paper's numbered statements are the finite combinatorial and analytic results below. Its unnumbered continuous-time GDL specialization supplies the explicitly stated process-law inputs. This separation records the precise formal boundary; it does not assume consistency or a perfect duplication detector.
 
@@ -23,7 +23,7 @@ The paper's numbered statements are the finite combinatorial and analytic result
 | Theorem 10 | `all_roots_error_bound` | Square-integrable, pairwise-independent family gaps with bounded means and variances satisfy the finite-candidate Chebyshev/union bound. |
 | Theorem 11 | `iid_scores_eventually_unique` | Integrable, pairwise-independent, identically distributed actual score gaps with positive means yield almost-sure eventual strict score comparisons. |
 
-The Challenge/Solution declarations have namespace `StrideConsistencyChallenge`, with the same final declaration names. The target registry is `lean/scripts/targets.json`; it is also used to generate the Comparator target list and axiom-audit file.
+The Challenge/Solution declarations have namespace `StrideConsistencyChallenge`, with the same final declaration names. The target registry is `lean/scripts/targets.json`; it is also used to generate the Comparator target list.
 
 ## The genealogy is explicit
 
