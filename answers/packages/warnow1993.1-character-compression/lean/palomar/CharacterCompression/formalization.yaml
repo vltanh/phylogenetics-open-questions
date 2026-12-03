@@ -1,0 +1,87 @@
+version: "v0.4"
+
+project:
+  name: "Quadratic-size character subfamilies for perfect phylogeny"
+  description: >-
+    For every complete character matrix on n taxa, a subset of at most
+    1 + choose(n-2,2) original columns preserves exactly the unrooted binary
+    perfect phylogenies. When the matrix is compatible, choose(n-2,2) suffice.
+    Sparse binary quartet equations give a deterministic reduction which,
+    composed with the Kannan–Warnow algorithm, attains their conjectured
+    time bound when the number of characters is at least n^4.
+  authors: ["Formal Phylogenetics contributors"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["92D15", "05C85", "68W40"]
+
+sources:
+  - title: "Quadratic-size character subfamilies for perfect phylogeny"
+    authors: ["Formal Phylogenetics contributors"]
+    type: original-proof
+    relationship: other
+    location: "answers/packages/warnow1993.1-character-compression/docs/paper.pdf"
+    note: "The accompanying draft manuscript in the answer package."
+  - title: "Constructing phylogenetic trees efficiently using compatibility criteria"
+    authors: ["Tandy Warnow"]
+    type: article
+    relationship: background
+    id: "doi:10.1080/0028825X.1993.10419501"
+    location: "New Zealand Journal of Botany 31 (1993), 239–247"
+    note: "Page 244 states the running-time conjecture."
+    author_endorsement: not-contacted
+  - title: "A fast algorithm for the computation and enumeration of perfect phylogenies"
+    authors: ["Sampath Kannan", "Tandy Warnow"]
+    type: article
+    relationship: background
+    id: "doi:10.1137/S0097539794279067"
+    location: "SIAM Journal on Computing 26 (1997), 1749–1763"
+    note: "Section 4.4 provides the published decision solver used after compression."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Draft definitions and theorem statements for the quartet criterion,
+    cut-vector characterization, rank, exact family reduction, and arithmetic
+    stage bounds. All Main.lean proofs use sorry. Lean compilation and
+    Comparator verification are deferred. The word-RAM implementation and
+    published Kannan–Warnow solver are treated in the manuscript.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Proof derivation, finite checks, manuscript and Lean statement draft."
+      prompting_notes: "Research open questions in the Warnow catalogue under direction from The-Anh Vu-Le."
+  spend_usd: "not tracked"
+
+fidelity:
+  divergences: >-
+    The draft represents taxa, vertex labels, states and column indices
+    with finite types. The work theorems state the arithmetic bounds for
+    accounted stages. The implementation and solver costs are in the manuscript.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "The PDF and finite checks were run. Lean compilation and kernel verification are deferred."
+
+alignment:
+  namespace: "CharacterCompressionChallenge"
+  statements:
+    - source: "Theorem 3"
+      lean: "CharacterCompressionChallenge.retain_characters"
+      module: "CharacterCompression.Solution"
+      status: sorry
+      note: "Subfamily of original columns preserves the perfect status of every binary tree."
+    - source: "Theorem 4"
+      lean: "CharacterCompressionChallenge.long_alignment_bound"
+      module: "CharacterCompression.Solution"
+      status: sorry
+      note: "Arithmetic consequence of k >= n^4 for the stage bound."
