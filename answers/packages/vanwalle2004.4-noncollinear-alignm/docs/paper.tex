@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Waypoint-guided local alignment for reordered domains in Align-m}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Align-m's authors proposed guided local alignment to handle swapped protein domains. We give a front end using the original waypoint score in an affine local recurrence. For disjoint supplied domains it computes an exact maximum-weight partial assignment of local blocks. For unsegmented sequences it can enumerate all candidate spans within prescribed bounds and score thresholds, then return a feasible packing and an upper bound on its objective. It writes the coordinate records specified for Align-m's noncollinear P2M stage. A separate graph test certifies when the proposed pairwise records can be represented together and whether they admit a common column order. In an exact three-sequence example the output recovers every residue despite an order reversal.
+\end{abstract}
+
+\section{Question and prior work}
+Van Walle, Lasters, and Wyns proposed using guided Smith--Waterman in Align-m to align proteins with different domain orders \cite[p.~1434]{vanwalle}. On pp.~1430--1431, Align-m uses high-scoring columns as waypoints in pairwise alignment, builds relaxed-transitive consistency matrices, and reads preferred residue pairs from a monotone traceback on each matrix. A monotone path through a matrix cannot carry both of two crossing pairs. Local traceback alone still leaves this restriction if the same final collinear step is used.
+
+The authors' Align-m 2.3 manual documents three separate stages. S2P takes sequences and returns multiple pairwise solutions. It describes the original guide-based procedure or optional unguided Needleman--Wunsch with free overhangs. P2P takes alternate solutions to produce consistency matrices or consistent pairwise alignments. P2M combines pairwise coordinates, with support for reordered native ALIGNM records when \texttt{-p2m\_allow\_topdiff} is set. The latter interface permits an independent front end to use Align-m's native assembly and to send crossing correspondences without another collinear traceback \cite[{\S\S}1.1--1.3, 3.3, 3.7, 4.2]{manual}.
+
+ProDA directly addresses local alignments with missing, repeated or shuffled blocks. It obtains multiple pairwise hits using local alignment on pair-HMM posterior scores or Viterbi scores with masking, clusters overlapping fragments and performs a progressive alignment within each block \cite[Fig.~1 and Methods, pp.~5933--5935]{proda}. Its objective and assembly differ from the Align-m waypoint override and native P2M input used here. Our result concerns the exact local score, an order-free selection objective, a certificate of multiple-record compatibility, and a compatible front end. The proof of objective optimality makes no assumption that high-scoring blocks identify biological homology.
+
+\section{Affine block scores with waypoints}
+Let the input have $N$ sequences. For each pair $x,y$ let $s(x_i,y_j)$ be its matrix score and $s_{\max}$ the maximum entry of the supplied matrix. For a guide column with positive score $S_C$ containing $(i,j)$, use $\min(s_{\max},N S_C)$ in place of the matrix entry, as on p.~1430 of \cite{vanwalle}. We retain the largest override if several guide columns specify the same pair. Other entries keep their matrix score. Denote the resulting coordinate-dependent score by $w_{ij}$. Supplied columns use the original sequence labels and one-based coordinates. The implementation accepts any rational substitution and guide scores.
+
+An affine block is a path whose first and last operations match a pair. Each match consumes one residue in each sequence. A run of $k$ gaps on either side costs $g_o+(k-1)g_e$, with $g_o,g_e\ge0$, and runs on opposite sides cannot follow each other directly. A block's score is the sum of its $w_{ij}$ minus its gap costs. Its two spans are the full residue intervals it consumes, including residues opposite gaps. Let $M_{ij},X_{ij},Y_{ij}$ score paths ending at coordinates $(i,j)$ in a match, a gap in $y$, or a gap in $x$. Impossible scores are $-\infty$. Put $r_{ij}=0$ at each allowed first match and $r_{ij}=-\infty$ elsewhere. The recurrence is
+\begin{align*}
+M_{ij}&=w_{ij}+\max\{r_{ij},M_{i-1,j-1},X_{i-1,j-1},Y_{i-1,j-1}\},\\
+X_{ij}&=\max\{M_{i-1,j}-g_o,X_{i-1,j}-g_e\},\\
+Y_{ij}&=\max\{M_{i,j-1}-g_o,Y_{i,j-1}-g_e\}.
+\end{align*}
+The recurrence is the Smith--Waterman local start rule with affine gap states \cite{smithwaterman,gotoh}. This version uses local substitution overrides only at matches.
+
+\begin{theorem}[Local and fixed-span optimum]
+With free starts in a rectangle, the maximum positive $M_{ij}$ is the score of a best positive affine local block in that rectangle. With a fixed first match $(a,b)$, $M_{ij}$ is the best block of exact spans $[a,i]$ and $[b,j]$ whenever those spans are attainable.
+\end{theorem}
+
+\begin{proof}
+Every feasible path arises from a first match or ends with one of the listed predecessor states and a final operation of the indicated cost. Each finite predecessor, in turn, extends by that operation to a feasible path. Induction ordered by $i+j$ gives the optimum of every attainable state. The start and endpoint restrictions give both statements. Traceback uses predecessor choices attaining the relevant maxima.
+\end{proof}
+
+\section{Order-free selection}
+Use only positive-score blocks. In a family of blocks, spans must be disjoint within each sequence, even when a block contains gaps. Spans in different sequences need not occur in the same order. We give separate solvers for known and unknown domain boundaries.
+
+\begin{theorem}[Disjoint supplied domains]
+Let $D_1,\ldots,D_p$ be disjoint intervals in $x$ and $E_1,\ldots,E_q$ disjoint intervals in $y$. Among block families that use each supplied interval at most once, where a block inside $D_i\times E_j$ uses $D_i$ and $E_j$, the best total score is the weight of a maximum partial bipartite matching. Its edge weights are the optimum positive local scores $B_{ij}$, with $B_{ij}=0$ if there is no positive block. The optimum is computable with $O(\sum_{i,j}|D_i||E_j|+\max(p,q)^3)$ arithmetic operations.
+\end{theorem}
+
+\begin{proof}
+The used interval pairs of each feasible family give a partial assignment and each block's value is bounded by its edge score. Conversely, put the locally optimal traceback in every positive edge chosen by the assignment. Distinct assigned intervals imply disjoint actual spans and therefore a feasible family attaining the matching weight. The affine grid takes one constant-size computation per cell. A padded Hungarian assignment gives the stated assignment bound \cite{kuhn}. Choosing zero or dummy edges extends any partial matching to a permutation of the padded matrix. These edges can be discarded from the output.
+\end{proof}
+
+For $p=q$, if every row has its own distinct positive strict maximum, these entries give the unique optimum assignment. Any other assignment omits or replaces some row maximum, and no row can compensate for that loss. This also describes a regime of exact recovery of all known domain partners under the chosen score. Full residue coverage additionally requires the winning local paths to cover all desired residues.
+
+\begin{theorem}[Span list and packing certificate]
+For sequences of lengths $n,m$, fix a maximum span $W$ on each axis, a minimum span per axis, and a score threshold. The best score over all positive blocks respecting these restrictions and over all subsets with disjoint spans is attained by a packing of the maximum-score tracebacks for individual span pairs. All $K$ candidates in this list can be obtained in $O(nmW^2+KW)$ arithmetic and traceback operations. If $C$ is the current chosen packing and $A$ is the remaining candidate set after conflicts with $C$ are removed, the best score of a completion is at most
+\[
+w(C)+\min\bigl\{\mathrm{WIS}_{x}(A),\mathrm{WIS}_{y}(A)\bigr\},
+\]
+where $\mathrm{WIS}$ is maximum-weight disjoint interval scheduling on the indicated axis. An exhaustive include/exclude search with these bounds certifies the optimum. At any earlier termination, the incumbent and the largest live bound, raised to the incumbent if needed, bracket the optimum.
+\end{theorem}
+
+\begin{proof}
+Replacing a block by the maximum score traceback of its exact span pair changes neither span nor feasibility. If the original block passed the score threshold, the replacement does as well. For each possible first pair, run the bounded fixed-start grid and read its allowed last pairs. This costs $O(W^2)$ cell computations and at most $2W$ traceback steps per output. For a completion, every feasible subset is independent in each separate axis, so its weight cannot exceed either projected optimum. Each projected optimum can be computed by sorting the intervals by right endpoint and comparing exclusion to inclusion plus the best compatible prefix. An include/exclude split removes exactly the alternatives inconsistent with each choice, so every completion survives in some live node, was already visited, or was pruned by a bound no larger than an incumbent. The claimed bracket follows.
+\end{proof}
+
+The span packing is a weighted independent-set instance in the union of two interval graphs, one per sequence \cite{intervals}. The front end does not promise polynomial packing time. The search budget counts expanded nodes after candidate generation and pairwise conflict construction, and each pair is optimized separately before the compatibility test.
+
+\section{When selected pairwise blocks combine}
+Consider the graph with an observed residue as each vertex and a selected pair match as each edge. Its connected components are obligatory groups of residues. Call them residue-unique when none contains two residues from one sequence. Give components a directed order arc along every consecutive-residue step of every sequence.
+
+\begin{theorem}[Residue and order tests]
+The pair matches can be included in a family of unordered columns, using each residue once and at most one residue per sequence in each column, if and only if their components are residue-unique. They can be included in a common ordered alignment of the original sequences if and only if the components are residue-unique and their order graph is acyclic.
+\end{theorem}
+
+\begin{proof}
+All vertices joined by a match must be in the same column. Connected vertices must therefore be in the same column, so a repeated sequence is impossible. If the components are residue-unique, using the components as columns works for the unordered representation. For an ordered alignment every arc must strictly increase the column index. This also applies when several distinct components are assigned the same column, and prohibits any directed cycle. Conversely, use a topological ordering of the residue-unique components as the column order. Consecutive residues then increase along each row, hence all residue positions occur in their original order.
+\end{proof}
+
+For the joint objective of maximizing the sum of pairwise block scores subject to unordered column representability, sum the pairwise upper bounds to obtain a joint upper bound. If the chosen pairwise blocks pass the residue test, their score gives a joint lower bound. Thus compatible exact pairwise optima also furnish an exact joint optimum. Incompatible pair choices can occur because the pairwise solvers do not impose this joint constraint.
+
+Union-find gives the components and an indegree pass tests acyclicity. Coordinate records include only positively supported pair matches. We assign score $1$ to each retained pair, the manual's default unit input score \cite[{\S\S}3.6, 4.2]{manual}. The selected affine alignment value remains in a separate diagnostic. The P2M interface applies its own grouping and score filters. The certificate tests simultaneous representability of selected matches before those filters, and does not certify that native P2M will retain them.
+
+\section{Swapped example and implementation scope}
+Use three sequences $p=\texttt{AAAAWWWW}$, $q=\texttt{WWWWAAAA}$, and $r=\texttt{AAAAWWWW}$. Each homogeneous run is a domain, and all three sequences have guide columns linking the second \texttt{A} and the third \texttt{W} across sequences. Identity has score $3$, mismatch $-5$, gap opening $6$ and extension $2$. The waypoint cap is $3$, so the guides preserve the identity scores in this example. Both correct blocks have score $12$ and the cross-identity choices have no positive score. The exact assignment in each pair matches all eight residues with total $24$.
+
+For the $p,q$ pair every \texttt{A} match is situated before every \texttt{W} match on $p$ and after it on $q$. A monotone path can match at most one of these identity runs and at most four identities in total. A complete run attains the score bound $12$. Across the three sequences the selected matches give eight residue-unique components. Between the two run boundaries the order graph has opposite precedence along $p$ and $q$, connected through the within-run arcs. It is cyclic. ALIGNM permits the two different coordinate orders, and the reference exporter writes these records. A separate test uses guides to change the optimum score at a mismatched pair.
+
+The supplied Python front end uses user-provided scored columns, accepts disjoint supplied domains or enumerates bounded spans, and emits the author-documented input for P2M. It runs without Align-m. We verified its scoring, combinatorial optimizers and serialized coordinates independently on finite fixtures. We did not run the historical Align-m binary. Guide discovery, native S2P integration and assessment of biological detection quality remain possible follow-up work.
+
+\paragraph{Credit.}
+Ivo Van Walle, Ignace Lasters, and Lode Wyns posed the question and developed Align-m. The-Anh Vu-Le directed this research. OpenAI Codex developed the mathematical arguments and prepared the implementation, checks and draft Lean source. Lean and Comparator are deferred.
+
+\begin{thebibliography}{9}
+\bibitem{vanwalle} I. Van Walle, I. Lasters, and L. Wyns. Align-m---A new algorithm for multiple alignment of highly divergent sequences. \emph{Bioinformatics} 20(9), 1428--1435, 2004. \href{https://doi.org/10.1093/bioinformatics/bth116}{doi:10.1093/bioinformatics/bth116}.
+\bibitem{manual} I. Van Walle. \emph{Align-m 2.3 manual}. \href{https://web.archive.org/web/20190916083833id_/http://bioinformatics.vub.ac.be/download/align_m_manual.pdf}{Author's archived reference manual}.
+\bibitem{proda} T. M. Phuong, C. B. Do, R. C. Edgar, and S. Batzoglou. Multiple alignment of protein sequences with repeats and rearrangements. \emph{Nucleic Acids Research} 34(20), 5932--5942, 2006. \href{https://doi.org/10.1093/nar/gkl511}{doi:10.1093/nar/gkl511}.
+\bibitem{smithwaterman} T. F. Smith and M. S. Waterman. Identification of common molecular subsequences. \emph{Journal of Molecular Biology} 147(1), 195--197, 1981. \href{https://doi.org/10.1016/0022-2836(81)90087-5}{doi:10.1016/0022-2836(81)90087-5}.
+\bibitem{gotoh} O. Gotoh. An improved algorithm for matching biological sequences. \emph{Journal of Molecular Biology} 162(3), 705--708, 1982. \href{https://doi.org/10.1016/0022-2836(82)90398-9}{doi:10.1016/0022-2836(82)90398-9}.
+\bibitem{kuhn} H. W. Kuhn. The Hungarian method for the assignment problem. \emph{Naval Research Logistics Quarterly} 2(1--2), 83--97, 1955. \href{https://doi.org/10.1002/nav.3800020109}{doi:10.1002/nav.3800020109}.
+\bibitem{intervals} R. van Bevern, M. Mnich, R. Niedermeier, and M. Weller. Interval scheduling and colorful independent sets. \emph{Journal of Scheduling} 18, 449--469, 2015. \href{https://arxiv.org/abs/1402.0851}{arXiv:1402.0851}.
+\end{thebibliography}
+\end{document}
