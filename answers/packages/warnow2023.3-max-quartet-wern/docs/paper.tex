@@ -1,0 +1,353 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Maximizing quartet agreement in WERN level-1 networks}
+\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We address the missing-output case in the quartet-based topology
+estimator of Warnow, Evans and Nakhleh. Maximum quartet agreement
+for their bidirectional level-1 networks is NP-complete in decision
+form even for a set of quartets sharing one taxon. On arbitrary
+nonnegative weighted inputs, a polynomial-time algorithm always
+returns an admissible network and displays at least $125/243$ of
+the input weight. With a given rooted genetic tree, a weighted
+path-packing dynamic program computes the exact best extension.
+The proofs use the fact that any quartet depends on the switching of
+at most one cycle.
+\end{abstract}
+
+\section{Model and objective}
+Warnow, Evans and Nakhleh~\cite[\S6, p.~11]{wern} ask how to make
+QBTE return a network when the hypotheses for exact recovery fail,
+suggesting maximization of agreement with the input quartets. We
+use their \S2.1 network class: a binary rooted genetic tree with
+bidirectional borrowing edges added between subdivision vertices,
+and vertex-disjoint cycles of length at least six after suppressing
+the root. The root is placed at an edge of the unrooted genetic
+tree. We impose temporal feasibility: borrowing endpoints are
+contemporaneous and genetic arcs are strictly increasing in time.
+In particular the two endpoints are incomparable in the genetic
+tree and both local directions are legal. Trees, with no borrowing,
+are included. The hardness and approximation results also apply
+if the target is enlarged to undirected level-1 networks with the
+same girth bound whose score uses switched trees, as long as the
+class includes our constructed WERN networks.
+
+In each cycle the endpoints of the borrowing edge are its bottom
+vertices. A legal switching deletes the borrowing edge, or orients it
+in either direction and deletes the tree-parent edge at the receiving
+bottom vertex. Suppress the root and degree-two vertices in the
+resulting tree. The WERN quartet set $Q(N_r)$ is the union of
+quartets of the switched trees, as in \S2.1 of~\cite{wern}. The
+unrestricted quartet set $Q(N)$ of the undirected graph can be
+larger. We maximize $S(N)=\sum_{q\in Q(N_r)}w(q)$ for a given
+nonnegative rational weight function on resolved quartets of a
+labelled taxon set $X$, with unlisted weights zero. An ordinary set
+or multiset is included.
+
+\section{Locality and an efficient score certificate}
+For a cycle $C$ in an unrooted network, delete the edges of $C$.
+Each connected component that meets $C$ meets it in a unique cycle
+vertex. Call such a component a sector of $C$. A given quartet
+support (its four leaves) occupies those sectors containing its
+leaves. Root suppression preserves the sector labels and the
+images of the three legal cut choices. In a temporal network both
+bottoms are nonancestral to each other. In particular the rooted
+tree path between them has a fork and its two edges entering the
+bottoms do not get merged with each other when the root is
+suppressed.
+
+\begin{lemma}\label{lem:local}
+For any four leaves, the quartet in a switched tree can depend on
+the choice of cut only at a cycle with four occupied sectors.
+There is at most one such cycle. It gives two distinct quartets
+if at least one of the four occupied sectors corresponds to a
+bottom vertex, and one otherwise. Consequently three full
+switchings, one for each respective local choice simultaneously
+at all cycles, display all of $Q(N_r)$.
+\end{lemma}
+\begin{proof}
+With all other choices fixed, a cut makes $C$ a path between its
+vertices. The portions of the switched tree inside each sector
+are fixed. The restriction to the occupied attachment vertices of
+a path, with the attachment vertices viewed as labelled external
+ports, after reduction gives a unique connection for one, two or
+three occupied sectors. A sector with multiple quartet leaves keeps
+its fixed local attachment tree. Thus a change of the cut on $C$
+cannot alter the quartet if fewer than four sectors are occupied.
+
+Any distinct cycle $D$ lies in just one sector of $C$. If four
+sectors of $C$ are occupied, at least three of the leaves lie
+outside that sector. They all attach to $D$ in the same sector of
+$D$ (the one containing $C$), so $D$ cannot have four occupied
+sectors. If there is an effective cycle with four occupied
+sectors, its four attachment vertices define four gaps in cyclic
+order. The two possible quartets alternate as the cut gap changes.
+The three legal edges are consecutive around the cycle: the borrowing
+edge and its two neighboring edges entering its endpoints. If
+neither endpoint is occupied, all three cuts fall in one gap.
+If exactly one is occupied, the cuts use two neighboring gaps.
+If both are occupied, they use three successive gaps. This proves
+the assertion on two quartets, also the conclusion of
+\cite[{\S}3.2.2, Lemma 1]{wern}. Any desired displayed quartet is
+either fixed under all choices or occurs in one of the three
+choices for its sole effective cycle, so three global switches
+suffice.
+\end{proof}
+
+Each network has $O(n)$ vertices for $n=|X|$. After suppressing
+the root its internal vertices all have degree three. With $k$
+cycles their number is $n+2k-2$ by degree balance. The cycle vertices
+are disjoint and $6k\le n+2k-2$. Accordingly Lemma~\ref{lem:local}
+makes scoring polynomial even with many cycles, and exhaustive
+enumeration of $n^{O(n)}$ candidate rooted base trees and borrowing
+edge sets gives an exact algorithm. We next characterize its
+worst-case computational difficulty and give a faster approximation.
+
+\section{Hardness from anchored quartets}
+\begin{theorem}\label{thm:hard}
+Given unweighted input quartets with a common taxon and an
+integer $K$, deciding whether a WERN network displays at least
+$K$ quartets is NP-complete. Already a network with one cycle
+attains the optimum on every anchored input on at least six taxa.
+On weighted inputs, a polynomial-time approximation factor above
+$95/96$ would imply $\mathrm{P}=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+Every level-1 cactus has an outerplane drawing: its blocks are cycles
+and bridges, which can be attached one at a time at their shared
+vertices without enclosing the other blocks. From a boundary traversal
+we obtain a cyclic order of the labelled leaves. Each quartet of
+$Q(N_r)$ has disjoint within-pair paths in a switched tree, hence
+has nonalternating pairs in this circular order. This is also a
+consequence of the circular-order construction in Gambette et
+al.~\cite[Lemmas 1--2]{gbp}. The drawing or that construction takes
+polynomial time.
+
+Conversely fix a cyclic order with anchor $o$. Form a single
+cycle on the $n\ge6$ taxon positions and attach the taxa
+individually by pendant edges. Mark $o$'s attachment vertex and
+the next vertex as the borrowing endpoints. Delete their common
+edge to get the unrooted base tree, and root on an internal edge
+of the resulting cycle path, strictly between the endpoints. Both
+endpoints can be assigned equal time as they lie on opposite sides
+of the root. This produces a legal WERN network with precisely the
+two nonalternating quartets on every four-set containing $o$ by
+Lemma~\ref{lem:local}. Consequently the optimum for anchored inputs
+equals the optimum over circular orders, even when competing
+networks have arbitrarily many disjoint cycles.
+
+Read the circular order from immediately after $o$ as a linear
+order of the other taxa. The quartet $ox\mid yz$ is nonalternating
+exactly when $x$ is not between $y$ and $z$. For an Opatrny
+Betweenness constraint with middle taxon $x$ and ends $y,z$
+(\cite[pp.~111--114]{opat}), introduce $oy\mid xz$ and $oz\mid xy$.
+The pair contributes two in the circular objective if $x$ is
+between and one otherwise because precisely one of the three
+taxa is middle. For $m$ source constraints the maximum WERN
+score is precisely $m+\mathrm{OPT}_{\rm B}$. Add unconstrained
+taxa if necessary to have at least six. For the unit-weight
+decision reduction, remove duplicated source constraints and
+handle any three-set with two different required middles by
+outputting a fixed no-instance. For example use the three
+distinct quartets of one four-set and threshold three. Such
+source instances are already infeasible. Otherwise both
+quartets for each constraint are distinct and no two constraints
+use the same four-set. The threshold $2m$ decides satisfiability.
+Membership in NP uses Lemma~\ref{lem:local} and the linear
+vertex bound.
+
+For the approximation claim keep multiplicities as weights.
+On satisfiable Betweenness inputs $\mathrm{OPT}_{\rm B}=m$.
+A WERN $\alpha$-approximation yields a network scoring at least
+$2\alpha m$. Extract its circular order as above. Since its
+circular score is at least its WERN score, the extracted
+linear order satisfies at least $(2\alpha-1)m$ source constraints.
+Chor and Sudan~\cite[Corollary 2.5]{chor} show that a factor
+above $47/48$ on satisfiable Betweenness inputs is NP-hard.
+Substitution yields the claimed $95/96$ threshold.
+\end{proof}
+
+\section{A polynomial-time guarantee for arbitrary input}
+\begin{theorem}\label{thm:approx}
+For $n\ge6$ one can return, deterministically in polynomial time,
+a single-cycle WERN network satisfying
+\[
+ S(N)\ \ge\
+ \frac{1}{3}\left(1+\frac{2a\binom{s}{3}+a^2\binom{s}{2}}{\binom n4}\right)
+ \sum_q w(q)
+ \ \ge\ \frac{125}{243}\sum_q w(q),\qquad
+ a=\lfloor n/6\rfloor,\quad s=n-2a.
+\]
+For fewer taxa one can optimize exactly by enumerating the
+bounded set of trees. Thus $125/243$ is also a factor relative
+to the best WERN network over all inputs.
+\end{theorem}
+\begin{proof}
+Build a cycle on $s+2$ vertices, with two adjacent bottom
+sectors each containing $a$ leaves and $s$ singleton sectors.
+Attach each bottom clade by a pendant edge to its bottom
+vertex and take an arbitrary binary topology within it.
+Root the genetic tree strictly inside the cycle path as in
+Theorem~\ref{thm:hard}. This is a valid template because $s\ge4$.
+A four-set supports two quartets precisely when it uses four
+distinct sectors including a bottom. There are
+$M=2a\binom{s}{3}+a^2\binom{s}{2}$ such sets. Every other set
+displays one. Relabel the $n$ positions by a uniformly random
+permutation of $X$. Each input quartet has probability
+$(1+M/\binom n4)/3$ of being displayed. Indeed its support is a
+uniform four-set and, conditional on that support, its partition
+is uniform over the three resolutions. This gives the stated
+expected score for any weights, including repeated supports.
+Fix the permutation greedily by conditional expectations.
+For any partial assignment, enumerate injective placements
+of the at most four as yet unassigned labels of each input
+quartet in the remaining positions. Each such placement has
+the same conditional probability. Membership can be
+precomputed from the template's three switched trees. At
+each step a next assignment attains at least the current
+conditional expectation, which yields an exact rational,
+polynomial-time deterministic procedure.
+
+For the constant, put $n=6a+r$ with $0\le r\le5$ and $x=a-1$.
+In rows $r=0,\ldots,5$ the following are respectively the
+coefficients of $1,x,x^2,x^3$ in
+$81M-44\binom n4$; the fourth-degree coefficient vanishes:
+\[
+\begin{array}{r|rrrr}
+r &1&x& x^2& x^3\\\hline
+0&474&1800&2244&918\\
+1&890&2756&2820&954\\
+2&1375&3718&3333&990\\
+3&1827&4584&3783&1026\\
+4&2100&5252&4170&1062\\
+5&2004&5620&4494&1098
+\end{array}
+\]
+They are nonnegative. Thus $M/\binom n4\ge44/81$ and
+$(1+44/81)/3=125/243$. The total input weight upper bounds
+every score.
+\end{proof}
+
+An always-returning modification can run QBTE first and keep
+its output when it supplies an admissible WERN witness of
+full input weight. Otherwise use Theorem~\ref{thm:approx}
+or take the highest scoring of its result and other admissible
+candidates. To check an unrooted QBTE output with marked bottom
+edges, delete those edges and try roots on the edges of its
+genetic tree, requiring incomparable bottom vertices in every
+pair. Strict genetic times with equality on each pair exist:
+contract the borrowing edges in the genetic orientation.
+A directed cycle would be confined to a single original
+cycle block, but its genetic path forks when the endpoints are
+incomparable. The contracted digraph is therefore acyclic and
+admits increasing times. In the exact-input regime of
+\cite[Theorem 2]{wern}, QBTE recovers the intended topology
+using its marked bottom pairs and has full score. The fallback
+preserves this guarantee. Ordinary network score outside that
+regime gives an agreement guarantee without a claim of true
+topology identification.
+
+\section{Exact extension of a fixed genetic tree}
+\begin{theorem}\label{thm:fixed}
+For any specified rooted binary genetic tree $T$, an exact
+maximum-weight WERN extension of $T$ is computable in
+polynomial time.
+\end{theorem}
+\begin{proof}
+A prospective borrowing edge joins two points on incomparable
+tree edges. Its cycle is the genetic path between those points
+together with the new edge. Represent placements on each
+original tree edge by two ordered ports, one next to each
+endpoint. A prospective cycle uses the port adjacent to
+the original endpoint in its path direction. A cycle passing
+through a whole edge uses both ports and its endpoints.
+This is without loss of generality for vertex-disjoint cycles:
+two paths with endpoints in the same edge can be disjoint
+only when they proceed towards opposite endpoints, in which
+case we may move their points to the two corresponding ports.
+A pair cannot use the same port without sharing the adjacent
+original vertex. A single cycle cannot have two endpoints in
+the same edge because its bottom vertices must be incomparable.
+Discard candidates of unrooted length below six, counting only
+their two endpoint subdivisions and suppressing the root.
+Unused ports nowhere count as cycle vertices. There are
+$O(n^2)$ candidates on this doubled subdivision of $T$.
+
+Compute the gain $g(P)=S(N_P)-S(T)$ of adding the single
+candidate for path $P$. The relevant packing condition is vertex-disjointness of these paths. If a set of paths is
+vertex-disjoint, the added cycles remain disjoint, and the
+other additions do not change which leaves lie in its sectors
+or the legal local cuts. Lemma~\ref{lem:local} shows that no
+four-set can be changed by two such additions. The genetic
+switch displays all of $Q(T)$ and each added quartet is counted
+in exactly one gain. Hence the total score is $S(T)$ plus the
+sum of the selected path gains. The same acyclicity argument
+as above realizes equal endpoint times simultaneously.
+
+Root the port-subdivided tree at the specified root. For each
+vertex $v$, a dynamic programming state records either no
+path crossing its parent edge or the identity of the unique
+selected candidate crossing it. A selected path crossing
+the parent edge already occupies $v$. Pass its identity to
+the child states for those child edges in the path, and pass
+the empty state to all other children. With an empty incoming
+state, choose either no path through $v$ or one candidate
+whose highest vertex is $v$, passing its identity along the
+child edges it uses. Charge its gain at this highest vertex.
+Sum the child values and maximize over the available choices
+in the empty state. This partitions the feasible selections
+by the sole path, if any, using $v$, so induction proves
+optimality. There are polynomially many candidate identities
+and states, and all single-cycle gains are computable by
+Lemma~\ref{lem:local}.
+\end{proof}
+
+\section{Previous results and scope}
+Gambette, Berry and Paul~\cite[Theorem 4 and Lemmas 1--2]{gbp}
+prove sparse consistency hard for $Q(N)$ using circular
+embeddings and the QCIRC reduction. Their simple unrestricted
+cycle displays both nonalternating resolutions on every
+four-set; a simple WERN cycle can display only one when the
+four sectors avoid the borrowing endpoints. The anchored
+optimization reduction above supplies the needed converse
+in the WERN setting. Keijsper and Pendavingh~\cite[Abstract and
+\S7]{kp} address feasibility for dense unrestricted $Q(N)$,
+and reconstruction from a complete anchor profile. Our
+hard anchored inputs are arbitrary partial sets with an
+optimization threshold. CAMUS~\cite[Methods]{camus} returns an
+optimal network on a supplied tree with directed, two-choice
+reticulations. Theorem~\ref{thm:fixed} uses the corresponding
+three-choice WERN objective, while Theorems~\ref{thm:hard}
+and~\ref{thm:approx} impose no given genetic tree.
+The objective rewards supported quartets and does not penalize
+additional unsupported ones. The best approximation factor and statistical recovery from imperfect
+inputs are separate questions.
+
+\begin{thebibliography}{9}
+\bibitem{wern} T. Warnow, S. N. Evans and L. Nakhleh, Progress on constructing
+phylogenetic networks for languages. \emph{arXiv:2306.06298} (2023).
+\href{https://arxiv.org/abs/2306.06298}{arXiv}.
+\bibitem{gbp} P. Gambette, V. Berry and C. Paul, Quartets and unrooted
+phylogenetic networks. \emph{J. Bioinform. Comput. Biol.} 10 (2012), 1250004.
+\href{https://doi.org/10.1142/S0219720012500047}{DOI}.
+\bibitem{opat} J. Opatrny, Total ordering problem. \emph{SIAM J. Comput.}
+8 (1979), 111--114. \href{https://doi.org/10.1137/0208008}{DOI}.
+\bibitem{chor} B. Chor and M. Sudan, A geometric approach to betweenness.
+\emph{SIAM J. Discrete Math.} 11 (1998), 511--523.
+\href{https://doi.org/10.1137/S0895480195296221}{DOI}.
+\bibitem{kp} J. C. M. Keijsper and R. A. Pendavingh, Reconstructing a
+phylogenetic level-1 network from quartets. \emph{Bull. Math. Biol.}
+76 (2014), 2517--2541. \href{https://doi.org/10.1007/s11538-014-0022-z}{DOI}.
+\bibitem{camus} J. Willson and T. Warnow, CAMUS: scalable phylogenetic
+network estimation. \emph{Bioinformatics} 42 (2026), btag245.
+\href{https://doi.org/10.1093/bioinformatics/btag245}{DOI}.
+\end{thebibliography}
+\end{document}
