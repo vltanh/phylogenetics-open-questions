@@ -2718,7 +2718,82 @@
    "text": "Estimate species tree branch lengths directly in units of substitutions per site, rather than coalescent units, by properly modelling mutation rate variation within and among genes.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, pp. 15–16"
+   "state": "solved",
+   "at": "Conclusions, pp. 15–16",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The StarBEAST2 sequence model estimates species-tree durations and substitution rates while modeling rates within and across loci. Its species-branch time and fitted rate supply lengths in expected substitutions per site on the adopted scale.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "StarBEAST2 Brings Faster Species Tree Inference and Accurate Estimates of Substitution Rates",
+       "url": "https://doi.org/10.1093/molbev/msx126",
+       "authors": "Ogilvie, Bouckaert, Drummond",
+       "year": "2017",
+       "shows": "Ogilvie, Bouckaert and Drummond model each rate along a gene-tree edge as its locus rate times a multiplier for the species-tree branch it traverses. Gene lineages at that locus share the resulting rate while they are in that population."
+      },
+      {
+       "title": "StarBEAST2 Brings Faster Species Tree Inference and Accurate Estimates of Substitution Rates",
+       "url": "https://doi.org/10.1093/molbev/msx126",
+       "authors": "Ogilvie, Bouckaert, Drummond",
+       "year": "2017",
+       "shows": "A gene branch's expected substitutions are the sum over the species branches traversed of duration times the species-branch multiplier times the locus mean clock rate. The multilocus simulations and analyses use distinct locus rates and a four-category gamma model for within-locus rate variation."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the expected substitution count along each gene edge in equations (7)–(8) and the fitted model with among-locus rate variation and within-locus discrete gamma rates. Time times rate gives a species-branch length on the adopted clock scale.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1145", "https://doi.org/10.1186/1471-2148-10-302", "https://doi.org/10.1093/molbev/msx126", "https://github.com/vltanh/phylogenetics-open-questions/tree/250897d6d2150d2cce9dbcfdc34186436b572aed/answers/packages/mp-est.2-substitution-lengths"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "This supplies a separate summary estimator from metric gene trees on a fixed species topology. Its across-locus moment calculation assumes independent mean-one rate multipliers. Within-locus substitution variation is handled in obtaining the input gene trees.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Phylogenomic Branch Length Estimation Using Quartets",
+       "url": "https://doi.org/10.1093/bioinformatics/btad221",
+       "authors": "Tabatabaee et al.",
+       "year": "2023",
+       "shows": "Given a rooted species-tree topology and gene trees bearing substitution-unit lengths, quartet branch-length moments give direct estimates of species-tree lengths. In §4 the authors show that independent mean-one locus rate multipliers preserve their conditional length moments. The summary approximation requires additional assumptions and is not an exact inversion in general."
+      },
+      {
+       "title": "Species Tree Branch Length Estimation Despite Incomplete Lineage Sorting, Duplication, and Loss",
+       "url": "https://doi.org/10.1093/gbe/evaf200",
+       "authors": "Tabatabaee et al.",
+       "year": "2025",
+       "shows": "The follow-up replaces the original Taylor approximation to Lambert W by directly evaluating Lambert W for its internal-branch formula. It compares the bias of both choices when the input is true or estimated gene trees."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the quartets-to-lengths construction, the independent mean-one multiplier condition in CASTLES §4, and the Lambert W update in CASTLES-Pro. The estimator takes metric gene trees and a species topology as input.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1145", "https://doi.org/10.1186/1471-2148-10-302", "https://doi.org/10.1093/bioinformatics/btad221", "https://doi.org/10.1093/gbe/evaf200", "https://github.com/vltanh/phylogenetics-open-questions/tree/250897d6d2150d2cce9dbcfdc34186436b572aed/answers/packages/mp-est.2-substitution-lengths"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-species-tree/glass": [
@@ -10045,7 +10120,53 @@
    "text": "Would other priors that incorporate a correlation among gene trees also benefit Bayesian phylogenetic analysis?",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 5939"
+   "state": "solved",
+   "at": "Discussion, p. 5939",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The question asks whether alternative priors coupling gene trees can benefit Bayesian phylogenetic analysis. The Dirichlet-process concordance prior gives a constructive alternative, with a locus-level example of borrowing information and evidence of lower phylogenetic error in the published uneven-transfer simulation. This is an existence and scoped performance result. BUCKy's primary target is concordance, and the simulation compares complete methods rather than replacing only a prior within BEST.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Estimation of Concordance Among Gene Trees",
+       "url": "https://doi.org/10.1093/molbev/msl170",
+       "authors": "Ané et al.",
+       "year": "2007",
+       "shows": "The prior raises the predictive probability of a topology assigned to other genes. Figure 2 shows that exchangeable prior dependence changes the posterior for an uncertain locus, using the same single-locus likelihoods as in the independent comparison."
+      },
+      {
+       "title": "BUCKy: Gene Tree/Species Tree Reconciliation with Bayesian Concordance Analysis",
+       "url": "https://doi.org/10.1093/bioinformatics/btq539",
+       "authors": "Larget et al.",
+       "year": "2010",
+       "shows": "BUCKy implements two-stage Bayesian concordance analysis and reports posterior clade concordance factors and the primary concordance tree. Its distinct quartet-based output estimates a population tree with coalescent-unit lengths under the coalescent model."
+      },
+      {
+       "title": "Comparing Two Bayesian Methods for Gene Tree/Species Tree Reconstruction: Simulations with Incomplete Lineage Sorting and Horizontal Gene Transfer",
+       "url": "https://doi.org/10.1093/sysbio/syr003",
+       "authors": "Yujin Chung and Cécile Ané",
+       "year": "2011",
+       "shows": "With unevenly placed horizontal transfer in the simulation, BUCKy's concordance trees had lower Robinson–Foulds error than BEST's estimates in the 10- and 50-gene settings. The advantage did not extend to every simulation condition, and BUCKy's concordance-factor credible intervals could undercover."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked the exchangeable predictive prior and the numerical example that holds single-gene likelihoods fixed. Figure 2.2 of Chung's thesis reports lower Robinson–Foulds error for BUCKy in the 10- and 50-gene uneven-transfer cases. That comparison evaluates the complete methods and their different targets.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1147", "https://doi.org/10.1073/pnas.0607004104", "https://doi.org/10.1093/molbev/msl170", "https://doi.org/10.1093/bioinformatics/btq539", "https://doi.org/10.1093/sysbio/syr003", "https://asset.library.wisc.edu/1711.dl/FWQALOHR2K5OS9B/R/file-4f150.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/dcc2fa46c631b4d5d4521069ea7817953be2afb6/answers/packages/edwards2007.2-correlated-gene-tree-priors"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "edwards2007.3",
@@ -11494,6 +11615,13 @@
        "authors": "Ogilvie, Bouckaert, Drummond",
        "year": "2017",
        "shows": "Ogilvie, Bouckaert and Drummond model each rate along a gene-tree edge as its locus rate times a multiplier for the species-tree branch it traverses. Gene lineages at that locus share the resulting rate while they are in that population."
+      },
+      {
+       "title": "StarBEAST2 Brings Faster Species Tree Inference and Accurate Estimates of Substitution Rates",
+       "url": "https://doi.org/10.1093/molbev/msx126",
+       "authors": "Ogilvie, Bouckaert, Drummond",
+       "year": "2017",
+       "shows": "A gene branch's expected substitutions are the sum over the species branches traversed of duration times the species-branch multiplier times the locus mean clock rate. The multilocus simulations and analyses use distinct locus rates and a four-category gamma model for within-locus rate variation."
       }
      ],
      "stages": {
@@ -11502,11 +11630,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-03",
+        "note": "Each locus has its own mean clock rate. A species-tree branch multiplier applies to all gene lineages from that locus while they traverse the population. The multipliers are shared across loci.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1145", "https://doi.org/10.1093/sysbio/syw119", "https://doi.org/10.1093/molbev/msx126", "https://github.com/vltanh/phylogenetics-open-questions/tree/250897d6d2150d2cce9dbcfdc34186436b572aed/answers/packages/mp-est.2-substitution-lengths"],
+        "independent": true,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. This implements the proposed sharing of substitution rates within each species at a locus. Relative rates among species-tree branches are shared across loci, giving a more constrained assignment than BPP's separately varying branch effects.",
         "evidence": ["https://doi.org/10.1093/sysbio/syw119", "https://doi.org/10.1093/molbev/msx126", "https://doi.org/10.1093/molbev/msac246"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ]
      }

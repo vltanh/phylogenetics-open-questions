@@ -10415,7 +10415,53 @@
    "text": "Extend the method to more complex models in which the effective population size varies among branches or as a function of time, which would modify the $p_{uv}(T)$ terms without changing the general algorithm.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Generalizations, p. 35"
+   "state": "solved",
+   "at": "Discussion, Generalizations, p. 35",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Equations (2.1)–(2.2) of Griffiths and Tavaré provide the exact replacement for each finite-branch $p_{uv}$ in Degnan and Salter's equation (12), using that branch's integrated inverse effective size in consistent units. A common rate multiplier for all pairs preserves uniform choice of the next pair, so the coalescent-history enumeration and all compatible-order weights still apply. Completion above the root is almost sure when the ancestral clock diverges. This covers deterministic sizes that vary between branches, within branches, or both under the same unranked, neutral Kingman species-tree model.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Age of a Mutation in a General Coalescent Tree",
+       "url": "https://doi.org/10.1080/15326349808807471",
+       "authors": "Robert C. Griffiths and Simon Tavaré",
+       "year": "1998",
+       "shows": "The time change is the integral of reciprocal relative population size. The explicit transition law for $u$ entering lineages and $v$ exiting lineages equals the homogeneous transition law at that integrated time. Each currently available pair has equal probability of being next."
+      },
+      {
+       "title": "Gene Tree Distributions Under the Coalescent Process",
+       "url": "https://doi.org/10.1111/j.0014-3820.2005.tb00891.x",
+       "authors": "Degnan, Salter",
+       "year": "2005",
+       "shows": "The unranked gene tree probability is a sum over feasible coalescent histories. Each history uses branchwise lineage-count factors and conditional combinatorial weights for the allowed orders of mergers. The question asks how to replace the lineage-count factors when population size varies."
+      },
+      {
+       "title": "Bayesian Inference of Species Trees from Multilocus Data",
+       "url": "https://doi.org/10.1093/molbev/msp274",
+       "authors": "Heled, Drummond",
+       "year": "2010",
+       "shows": "The species-tree likelihood of an embedded, timed gene tree factors over branches with population size functions specific to those branches. The branch factors use the integrated reciprocal size in the waiting and censoring terms. The implementation includes separate constant sizes and a piecewise-linear model."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked Griffiths–Tavaré's rates and lineage transition factors against Degnan–Salter's history sum. Under the deterministic cumulative hazard, pair choice is still uniform and the conditional order weights are the same. Infinite ancestral completion requires a divergent final clock.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1140", "https://doi.org/10.1111/j.0014-3820.2005.tb00891.x", "https://doi.org/10.1080/15326349808807471", "https://doi.org/10.1093/molbev/msp274", "https://github.com/vltanh/phylogenetics-open-questions/tree/ea4e3187a58fa371ab875d5ed2340fc8edde9661/answers/packages/degnan2005.1-variable-population-clock"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "degnan2005.2",
@@ -11020,7 +11066,76 @@
    "text": "Identify the procedures for combining data on multiple loci that are best able to overcome anomalous gene trees in species tree inference (candidate strategies: sampling multiple individuals per species, or inferring all three-taxon species trees and assembling them).",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, final paragraph, pp. 0767–0768"
+   "state": "partial",
+   "at": "Discussion, final paragraph, pp. 0767–0768",
+   "answer": "Rooted-triple consensus consistently recovers rooted species trees from true gene topologies with one lineage per species even in the anomaly zone. With exact coalescence times GLASS is also consistent, and at fixed loci increasing individuals alone can leave a positive error probability. Multi-allele quartet methods and sampling comparisons give additional guarantees under their stated conditions.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Settles the consistency of the original rooted-triplet proposal under the standard coalescent with known gene trees. It also identifies validated methods using exact coalescence times or multiple alleles, a limit to increasing the number of samples at fixed loci, and some directly compared error rates. Optimal procedures across practical sequencing budgets, genealogical estimation errors, and species trees remain outside these comparisons.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Discordance of Species Trees with Their Most Likely Gene Trees",
+       "url": "https://doi.org/10.1371/journal.pgen.0020068",
+       "authors": "Degnan, Rosenberg",
+       "year": "2006",
+       "shows": "Proposes multiple individuals or combining three-species trees and notes a limitation of extra sampling for short ancestral branches."
+      },
+      {
+       "title": "Rooted Triple Consensus and Anomalous Gene Trees",
+       "url": "https://doi.org/10.1186/1471-2148-8-118",
+       "authors": "Ewing et al.",
+       "year": "2008",
+       "shows": "Implements plurality over rooted three-species trees and heuristic assembly, and benchmarks them against extended majority-rule consensus with known and estimated gene trees in specified simulations."
+      },
+      {
+       "title": "Properties of Consensus Methods for Inferring Species Trees from Gene Trees",
+       "url": "https://doi.org/10.1093/sysbio/syp008",
+       "authors": "Degnan et al.",
+       "year": "2009",
+       "shows": "Proves population identification and statistical consistency of the rooted-triple consensus for a fixed binary species tree, with known rooted gene trees and independent loci under the multispecies coalescent."
+      },
+      {
+       "title": "Incomplete Lineage Sorting: Consistent Phylogeny Estimation from Multiple Loci",
+       "url": "https://doi.org/10.1109/TCBB.2008.66",
+       "authors": "Mossel, Roch",
+       "year": "2010",
+       "shows": "Proves consistency with exact interallelic coalescence times including in the anomaly zone. Gives a finite-gene error upper bound controlled by the shortest branch and a saturation result for sampling more alleles at fixed loci."
+      },
+      {
+       "title": "AN ANALYTICAL COMPARISON OF MULTILOCUS METHODS UNDER THE MULTISPECIES COALESCENT: THE THREE-TAXON CASE",
+       "url": "https://doi.org/10.1142/9789814447973_0029",
+       "authors": "Roch",
+       "year": "2012",
+       "shows": "Compares exact timed-gene-tree inputs on three species with a common population size. The failure exponent for likelihood or GLASS is linear in the short branch, while the topology plurality exponent is quadratic near zero."
+      },
+      {
+       "title": "Multi-Allele Species Reconstruction Using ASTRAL",
+       "url": "https://doi.org/10.1016/j.ympev.2018.10.033",
+       "authors": "Rabiee, Sayyari, Mirarab",
+       "year": "2019",
+       "shows": "Proves a multi-allele quartet-score consistency argument for unrooted recovery under the stated input conditions. In the specified fixed-effort simulations, more loci with fewer individuals give lower average topological error."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/degnan2006.3-anomaly-resistant-methods",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked R* population identification and consistency for known independent gene trees, GLASS with exact coalescence times, and the three-taxon short-branch error exponents. ASTRAL's fixed-effort comparisons concern the tested sampling regimes. The proposed general comparison of practical procedures remains open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1153", "https://doi.org/10.1371/journal.pgen.0020068", "https://doi.org/10.1186/1471-2148-8-118", "https://doi.org/10.1093/sysbio/syp008", "https://doi.org/10.1109/TCBB.2008.66", "https://doi.org/10.1142/9789814447973_0029", "https://doi.org/10.1016/j.ympev.2018.10.033", "https://github.com/vltanh/phylogenetics-open-questions/tree/353b330500e08f6000c6f2d134216ba8d0a66284/answers/packages/degnan2006.3-anomaly-resistant-methods"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-statistics/slatkin2006": [
@@ -11128,7 +11243,53 @@
    "text": "Develop probabilistic (ML and Bayesian) species-tree methods that explicitly incorporate the coalescent, as alternatives to concatenation in settings with substantial incomplete lineage sorting.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 24"
+   "state": "solved",
+   "at": "Discussion, p. 24",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The proposal asks for ML and Bayesian species-tree methods that use the coalescent rather than fitting a single genealogy to concatenated loci. STEM gives an ML method for input metric gene trees, the three-species example implements a sequence-marginal ML calculation, and *BEAST implements a full Bayesian sequence model. The simulations cited document targeted performance where coalescent discordance matters. Input requirements, demographic assumptions and numerical scale differ across the methods.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "STEM: Species Tree Estimation Using Maximum Likelihood for Gene Trees Under Coalescence",
+       "url": "https://doi.org/10.1093/bioinformatics/btp079",
+       "authors": "Kubatko, Carstens, Knowles",
+       "year": "2009",
+       "shows": "STEM uses the product of coalescent densities for sampled metric gene trees. It computes the Maximum Tree under its supplied population-size and rate scaling, and reports simulations over a four-taxon varying-short-branch setting against concatenation."
+      },
+      {
+       "title": "Complexity of the simplest species tree problem",
+       "url": "https://doi.org/10.1093/molbev/msab009",
+       "authors": "Tianqi Zhu and Ziheng Yang",
+       "year": "2021",
+       "shows": "For three species and one sampled sequence per species per locus under a molecular clock, the sequence likelihood sums gene tree topologies and integrates coalescent times and is numerically maximized for each candidate species tree."
+      },
+      {
+       "title": "Bayesian Inference of Species Trees from Multilocus Data",
+       "url": "https://doi.org/10.1093/molbev/msp274",
+       "authors": "Heled, Drummond",
+       "year": "2010",
+       "shows": "The Bayesian posterior integrates uncertainty in one locus genealogy per alignment through the species tree and its population parameters. The rapid-radiation simulations demonstrate a coalescent alternative under appreciable lineage sorting and discuss sampling differences from the supermatrix analysis."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Checked STEM's metric gene-tree likelihood and Maximum Tree under the supplied scaling, equation (5) for three-species sequence-marginal ML, and the joint gene-tree and species-tree posterior in *BEAST. The simulations evaluate specified short-branch and rapid-radiation scenarios.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1148", "https://doi.org/10.1080/10635150601146041", "https://doi.org/10.1093/bioinformatics/btp079", "https://doi.org/10.1093/molbev/msab009", "https://doi.org/10.1093/molbev/msp274", "https://github.com/vltanh/phylogenetics-open-questions/tree/ea2bf008fe675028ffd2f8403e6a729e45c1e46d/answers/packages/kubatko2007.4-coalescent-alternatives"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-statistics/rosenberg2008": [
