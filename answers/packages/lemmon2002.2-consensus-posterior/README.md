@@ -1,6 +1,6 @@
 # Consensus pruning need not sample a phylogenetic posterior
 
-This directory addresses catalogue question **`lemmon2002.2`**, the conjecture that infinitely many interacting metaGA populations recover a phylogenetic posterior. It gives an exact counterexample for specified settings of the mathematical algorithm of [Lemmon and Milinkovitch (2002)](https://doi.org/10.1073/pnas.162224399), together with a draft paper, matching Lean proof drafts, independent exact checks, and a Palomar submission package.
+This directory addresses catalogue question **`lemmon2002.2`**, the conjecture that infinitely many interacting metaGA populations recover a phylogenetic posterior. It gives an exact counterexample for specified settings of the mathematical algorithm of [Lemmon and Milinkovitch (2002)](https://doi.org/10.1073/pnas.162224399), together with a draft paper, matching Lean proofs, independent exact checks, and a Palomar submission package.
 
 For a four-taxon, one-site Jukes–Cantor alignment `AACC`, the terminal topology law with `P` populations is
 
@@ -14,7 +14,7 @@ where `q` is the independent initial best-tree law. It converges to a point mass
 \frac{22}{53}-2\left(\frac29\right)^P.
 \]
 
-Thus adding populations strictly increases the error in this example. Proper, full-dimensional box priors give a sharp supremum of **2/3** for the limiting error in the symmetric one-site family.
+Thus adding populations strictly increases the error in this example. If the two uniform topologies must be distinct, the initial law is instead `(4,1,1)/6` and the same terminal-law formula gives the limit `22/53`. Proper, full-dimensional box priors give a sharp supremum of **2/3** for the limiting error in the symmetric one-site family.
 
 ## Scope
 
@@ -31,7 +31,7 @@ This is a counterexample to a universal posterior interpretation for those mathe
 - [Research and source log](docs/RESEARCH.md), [verification record](docs/VERIFICATION.md), and [submission instructions](SUBMISSION.md).
 - [Standalone submission archive](submission/palomar-submission.zip), containing the paper, source, checks, metadata, pinned project, and license.
 
-**The Lean drafts have been source-reviewed and have not been compiled.** No kernel-validation result, runtime axiom-audit result, Comparator result, NanoDa result, human line-by-line review, MetaPIGA execution, or Palomar acceptance is claimed. The 27 Challenge targets have intentional holes; the substantive library and Solution contain no `sorry`, `admit`, custom `axiom`, or `native_decide`. Definition copies and theorem signatures are checked byte for byte by the synchronization script.
+**The pinned Lean build and axiom audit passed.** Comparator accepted all 27 original targets with Lean, NanoDa and verified con-ron. The 27 Challenge targets have intentional holes; the substantive library and Solution contain no `sorry`, `admit`, custom `axiom`, or `native_decide`. Definition copies and theorem signatures are checked byte for byte by the synchronization script.
 
 ## Paper–Lean correspondence
 
@@ -49,7 +49,7 @@ The formal development includes actual finite kernels, stochasticity, iterated l
 
 ## Reproduction
 
-The following checks require Python, not Lean compilation:
+Run these Python checks from the package directory.
 
 ```sh
 python3 checks/verify.py
@@ -57,7 +57,7 @@ python3 lean/scripts/sync_palomar.py --check
 python3 checks/package.py --check
 ```
 
-The package script also checks metadata against a bundled copy of the public v0.4 schema when `jsonschema` and PyYAML are installed. Future kernel/Comparator commands are documented in [SUBMISSION.md](SUBMISSION.md); they have not been run for this draft. Rebuild the paper with `pdflatex -interaction=nonstopmode -halt-on-error paper.tex` twice from `docs/`.
+The package script also checks metadata against a bundled copy of the public v0.4 schema when `jsonschema` and PyYAML are installed. The Lean and Comparator commands are documented in [SUBMISSION.md](SUBMISSION.md). Rebuild the paper with `pdflatex -interaction=nonstopmode -halt-on-error paper.tex` twice from `docs/`.
 
 ## Layout and credits
 

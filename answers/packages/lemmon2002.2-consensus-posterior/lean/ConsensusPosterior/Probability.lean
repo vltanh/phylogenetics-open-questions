@@ -1,7 +1,7 @@
 import ConsensusPosterior.Defs
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter
 
 namespace ConsensusPosterior
@@ -57,7 +57,10 @@ private theorem product_marginal {α β : Type*} [Fintype α] [DecidableEq α]
         intro j hj
         by_cases hji : j=i <;> simp [hji]
   simp_rw [hp]
-  rw [← Fintype.prod_sum]
+  let f (j : α) (b : β) := if j = i then w j b * g b else w j b
+  change (∑ y : α → β, ∏ j, f j (y j)) = _
+  rw [← Fintype.prod_sum f]
+  dsimp only [f]
   have hs (j : α) :
       (∑ b, if j=i then w j b*g b else w j b) =
         if j=i then (∑ b, w i b*g b) else 1 := by
@@ -114,7 +117,10 @@ theorem kernel_drift {n : ℕ} (rate : State n → Fin n → ℝ)
     expect (kernel rate x) unsettled ≤ (1-δ)*unsettled x := by
   classical
   by_cases hm : mono x
-  · simp [expect, kernel, hm, unsettled]
+  · have hpoint (y : State n) : kernel rate x y = if y = x then 1 else 0 := by
+      simp [kernel, hm]
+    simp only [expect, hpoint, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+      Finset.mem_univ, if_true, unsettled, hm, mul_zero, le_refl]
   · calc
       expect (kernel rate x) unsettled ≤ expect (kernel rate x) badCount := by
         exact Finset.sum_le_sum (fun y _ => mul_le_mul_of_nonneg_left
@@ -216,8 +222,8 @@ theorem state_partition {n : ℕ} (hn : 0 < n) (x : State n) :
   classical
   by_cases hm : mono x
   · obtain ⟨a,rfl⟩ := hm
-    have hm' : mono (fun _ : Fin n => a) := ⟨a,rfl⟩
-    fin_cases a <;> norm_num [hit, mixed, hm', constant_inj hn]
+    have hmono (b : Quartet) : mono (fun _ : Fin n => b) := ⟨b,rfl⟩
+    fin_cases a <;> norm_num [hit, mixed, hmono, constant_inj hn]
   · have h0 : x ≠ (fun _ => 0) := fun h => hm ⟨0,h⟩
     have h1 : x ≠ (fun _ => 1) := fun h => hm ⟨1,h⟩
     have h2 : x ≠ (fun _ => 2) := fun h => hm ⟨2,h⟩
