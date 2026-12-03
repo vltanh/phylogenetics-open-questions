@@ -115,7 +115,7 @@ theorem two_output_classification (L : List Tree) :
     ((L.take 2).length = 2 ↔ 2 ≤ L.length) := by
   simp only [List.length_take]
   constructor
-  · rfl
+  · trivial
   constructor
   · rw [← List.length_eq_zero_iff]; omega
   constructor <;> omega
@@ -133,7 +133,7 @@ theorem another_solution_prefix (L : List Tree) (hn : L.Nodup) (B : Finset Tree)
       by_contra nt
       exact no ⟨t,List.mem_toFinset.mp ht,nt⟩
     have hlen : (L.take (B.card+1)).length ≤ B.card := by
-      rw [← List.toFinset_card_of_nodup (hn.take (B.card+1))]
+      rw [← List.toFinset_card_of_nodup (hn.take (i := B.card + 1))]
       exact Finset.card_le_card sub
     rw [List.length_take] at hlen
     have small : L.length ≤ B.card+1 := by omega
