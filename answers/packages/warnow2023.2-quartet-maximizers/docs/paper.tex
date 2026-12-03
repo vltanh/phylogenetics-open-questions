@@ -1,0 +1,405 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\title{The maximum quartet support trees of a WERN network}
+\author{Formal Phylogenetics project}
+\date{December 3, 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For WERN level-1 networks with vertex-disjoint cycles of length at
+least six, we classify all binary trees attaining maximum support
+against the limiting set of quartets from QTC. Each cycle of length
+\(\ell\) contributes independently \(\binom{\ell-1}{2}-1\)
+local choices. On a single six-cycle one of the nine optimal trees
+has three cherries and cannot be completed to the true network by
+only adding a contact edge, even if the contact edge is unmarked.
+An admissible execution of the published QFM algorithm produces
+that tree. A tie-breaking rule using the bottom ports and their separation
+selects the genetic tree uniquely and yields a statistically consistent
+tree-first procedure under the original support guarantee.
+\end{abstract}
+
+\section{Question and model}
+
+Warnow, Evans and Nakhleh~\cite[Sections 5--6, pp.~10--11 of
+arXiv v2]{wern} propose first amalgamating the quartet set returned by
+QTC into an unrooted genetic tree and then adding contact edges.
+They name ASTRAL, Quartets MaxCut, and Quartet FM as candidate tree
+estimators. The open consistency question is \texttt{warnow2023.2}.
+The paper's proposal does not prescribe a contact-edge heuristic or
+a tie rule. We analyze the set objective \(\lvert Q\cap Q(T)\rvert\)
+described there and specify a selector for that objective.
+
+The starting network comes from a rooted binary genetic tree by
+adding bidirectional contact edges, with vertex-disjoint cycles. It
+has at least six vertices in each cycle after suppressing the root.
+Each cycle contains one contact edge, and its two endpoints are the
+bottom vertices. A character may ignore a contact or borrow in
+either direction along it, in the latter case replacing the
+receiving endpoint's genetic parental edge. The set \(Q(N_r)\)
+contains the quartets of the resulting rooted trees after unrooting
+and suppressing degree-two vertices. We use \(Q=Q(N_r)\) throughout
+the exact combinatorial argument. By Theorem~1 of
+Warnow, Evans and Nakhleh, the QTC input set equals \(Q\) with
+probability tending to one in the WERN 2023 model. The probability
+claim below uses that guarantee and its hypotheses. A quartet's
+presence counts once, regardless of how often QTC observes it.
+
+Let \(S\) be the unrooted tree formed by contracting each cycle to a
+vertex, retaining all cut edges. A port at a contracted vertex is an
+incident edge, or equivalently the component of leaves reached by
+that edge. A local quartet uses one representative leaf from each
+of four distinct ports. Suppressing paths outside the cycle gives
+a quartet on the four port labels, independently of the choice of
+representatives. At non-cycle internal vertices \(S\) has degree
+three. Its other internal vertices are the contracted cycles.
+
+The SN-tree method of Gambette, Berry and Paul~\cite[Section 6]{gbp}
+determines cut splits for dense quartet sets. Their cycle-reconstruction
+algorithm takes the full unrooted-network quartet system \(Q(N)\).
+The WERN system \(Q(N_r)\) is generally smaller. Warnow, Evans and
+Nakhleh~\cite[Section 3.2.2, Lemma 1 and Theorem 2]{wern} show how to
+recover cycles and their bottom vertices from this smaller support.
+Warnow, Tabatabaee and Evans~\cite[Theorem 3]{snp} prove that the
+unmodified Gambette algorithm fails on rooted-display support in
+the presence of a long cycle. Those statements concern the
+network reconstruction stage. In particular, the published QBTE
+already identifies the genetic tree by reconstructing the network
+and removing the recovered contact edges. Here we classify binary
+tree outputs, exhibit a failure of amalgamation and derive a local
+selector within the maximum-support objective.
+
+\section{Exact local maximizers}
+
+Choose one cycle of length \(\ell=m+2\) and write its cyclic
+port order as \(a,c_1,\ldots,c_m,b,a\), with contact edge \(ba\),
+where \(m\ge4\). Write \(C(x_1,\ldots,x_k)\) for the unrooted
+caterpillar in that order. Leaves \(x_1,x_2\) form one end
+cherry and \(x_{k-1},x_k\) form the other. A cherry is a pair
+of leaves sharing an adjacent internal vertex. For four labels
+in the displayed order, the quartet groups the first two and
+last two. The genetic tree on the ports is
+\(C(a,c_1,\ldots,c_m,b)\). Borrowing in the two directions
+gives \(C(a,b,c_1,\ldots,c_m)\) and \(C(c_1,\ldots,c_m,a,b)\).
+Indeed the receiver moves from its genetic end to the opposite
+bottom port, where the two bottom leaves form a cherry. Since
+all other cycles are attached through cut edges, their resolutions
+do not affect these local quartets.
+
+\begin{lemma}\label{lem:localq}
+For \(i<j<k\), the local support on the ordinary leaves
+\(c_i,c_j,c_k\) and a single bottom leaf \(x\) consists of
+\(xc_i\mid c_jc_k\) and \(c_ic_j\mid c_kx\).
+For \(i<j\), the support on \(a,b,c_i,c_j\) consists of
+\(ac_i\mid c_jb\) and \(ab\mid c_ic_j\).
+On four ordinary leaves the support is the singleton given by
+\(C(c_1,\ldots,c_m)\).
+\end{lemma}
+\begin{proof}
+Restrict the three orders above to the four specified leaves and
+group the first pair and the last pair. In the first case the genetic
+tree places \(x\) at one end and one borrow places it at the other.
+In the second case the genetic order places \(a\) first and \(b\)
+last, whereas either borrow places them together.
+\end{proof}
+
+The \emph{gap} with index \(i\in\{1,\ldots,m-1\}\) in
+\(C(c_1,\ldots,c_m)\) is the edge at which a new leaf would
+be inserted to occur between \(c_i\) and \(c_{i+1}\).
+The first gap is the pendant edge at \(c_1\), the last gap
+the pendant edge at \(c_m\), and the other gaps form the internal spine.
+Attaching a leaf to an edge means subdividing the edge and attaching
+the new leaf at its subdivision vertex.
+
+\begin{theorem}\label{thm:local}
+The binary trees with all their quartets in the local support
+are in bijection with the following choices.
+\begin{enumerate}
+\item Attach \(a\) in gap \(p\) and \(b\) in gap \(q\), where \(p<q\).
+\item In a single gap attach \(a\) and then \(b\) at distinct
+subdivision vertices, in that order along the path.
+\item In a single gap attach a cherry with leaves \(a,b\).
+\end{enumerate}
+Their number is \(\binom{\ell-1}{2}-1\).
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:localq}, the restriction to the ordinary leaves
+has the same full quartet set as \(C(c_1,\ldots,c_m)\), so equals it.
+Keep just one bottom leaf \(x\). If its attachment edge is the
+pendant edge at \(c_j\) for \(1<j<m\), then for \(i<j<k\) the
+restriction is \(xc_j\mid c_ic_k\), which is forbidden.
+Every other edge is a gap and yields only permitted quartets with
+a single bottom leaf. Therefore each bottom leaf projects to a gap
+when the other bottom leaf is deleted.
+
+When the two gaps are distinct the attachments are independent.
+If \(a\)'s gap lies after \(b\)'s, choose ordinary leaves
+before both gaps and after both gaps. The resulting quartet pairs
+\(b\) with the earlier ordinary leaf and \(a\) with the later one,
+so it is forbidden. If \(a\)'s gap lies before \(b\)'s, a quartet
+with both bottom leaves either places those two together as a pair
+or pairs \(a\) with the earlier ordinary leaf, as required.
+
+For a common gap the minimal connecting subgraph from its two endpoints
+to \(a,b\) has exactly three binary possibilities. There can be two
+subdivision vertices in either order or a single subdivision vertex
+with an attached cherry. The order \(b\) before \(a\) is forbidden
+on the quartet with the two ordinary leaves adjacent to the gap.
+The other two possibilities satisfy all quartets with both bottom
+leaves by Lemma~\ref{lem:localq}.
+
+All listed constructions are distinguished by the two one-bottom
+restrictions or, when the gaps agree, by the quartet using the two
+ordinary leaves adjacent to the gap. Hence the number of choices is
+\[
+ \binom{m-1}{2}+2(m-1)=\binom{\ell-1}{2}-1.
+\]
+\end{proof}
+
+\section{Global support and tie-breaking}
+
+\begin{theorem}\label{thm:global}
+Every maximum-support binary tree refines \(S\). Its local
+resolutions are exactly the choices of Theorem~\ref{thm:local},
+made independently for every cycle \(\gamma\). The maximum support
+is \(\binom{n}{4}\) on \(n\) leaves and its number of maximizers is
+\[
+ \prod_{\gamma} \left(\binom{\ell_\gamma-1}{2}-1\right).
+\]
+\end{theorem}
+\begin{proof}
+Each binary tree displays one quartet per four-set. The genetic
+tree attains the upper bound because it is among the contained
+trees. Thus a maximizer displays only quartets in the input.
+
+For any cut-edge split \(A\mid B\), every quartet with two leaves
+on each side is unique and displays that split, since the cut edge
+survives every choice of contacts. Any maximizer must display
+each of these quartets, and hence realizes the split. In a tree,
+if the connecting hulls of \(A\) and \(B\) intersect at a vertex,
+some path between a pair in \(A\) meets a path between a pair in
+\(B\), contradicting the quartet condition. When either side is a
+singleton the split is pendant. Otherwise the disjoint hulls are
+separated by an edge. Thus the maximizer contains every split of
+\(S\), and these splits characterize its being a refinement of
+\(S\) by the tree split representation. Only the cycle vertices of
+\(S\) can be refined.
+
+A four-set whose restriction to \(S\) is resolved has that quartet
+in every refinement and hence in \(Q\). If its restriction to
+\(S\) is unresolved there is exactly one vertex where the four paths
+lead through four distinct ports. This is a cycle vertex. The
+four-set is governed by its local support, and by no other local
+resolution. Gluing the permitted trees into \(S\) independently
+therefore gives all global maximizers. The splits introduced
+inside different cycle vertices are distinct, so the local
+counts multiply.
+\end{proof}
+
+\begin{theorem}\label{thm:obstruction}
+On the single six-cycle, there is a maximum-support tree which
+cannot be completed to the true network by subdividing its edges
+and adding a single edge, even if the added edge is unmarked
+in the requested output. An exact maximum-support rule with
+uniform tie-breaking returns the genetic tree with limiting
+probability \(1/9\) on this network under WERN 2023.
+\end{theorem}
+\begin{proof}
+Take the common-gap cherry in gap \(2\) of \(C(c_1,c_2,c_3,c_4)\).
+This tree has three cherries \(ab,c_1c_2,c_3c_4\) and is a maximizer
+by Theorem~\ref{thm:local}. If it could be extended as stated,
+deleting the added edge from the unmarked six-cycle network and
+suppressing degree-two vertices would produce the three-cherry
+tree. Every cycle-edge deletion instead leaves a path with the
+six pendant leaves, giving a caterpillar with two cherries.
+The added edge must be a cycle edge since the pre-addition graph
+is a tree. This proves the contradiction. The local count is nine
+and QTC returns the limiting set with probability tending to one,
+so the probability of selecting the genetic tree under uniform
+tie-breaking tends to \(1/9\).
+\end{proof}
+
+\begin{theorem}\label{thm:select}
+Under the same hypotheses, the genetic tree is the unique
+maximum-support tree selecting the smallest gap for \(a\) and the
+largest gap for \(b\) at every cycle in the orientation used above.
+The cut-edge scaffold, the bottom ports, their oriented ordinary
+orders and the selected genetic tree can all be found in polynomial
+time from \(Q\). The true unrooted marked network then results by
+subdividing the two bottom ports at each cycle and adding their
+contact edge.
+\end{theorem}
+\begin{proof}
+An SN-split of the dense quartet support has the property that
+every four-set with two labels on each side allows only the quartet
+separating the sides. Every split of \(S\) has this property by the
+argument of Theorem~\ref{thm:global}. Conversely such a split is
+present in the genetic tree by the hull argument, so it is either
+in \(S\) or divides the ports at one cycle vertex into two sides
+of size at least two. In the latter case choose two ports on each
+side including a bottom port. By Lemma~\ref{lem:localq} their
+four-set permits two distinct quartets, a contradiction. Hence
+the SN-tree is \(S\), which is computable in polynomial time
+by Proposition~4 of Gambette, Berry and Paul~\cite[Section 6.1]{gbp} on dense input.
+
+At a cycle vertex, a port occurs in some local four-set with
+singleton support exactly when it is ordinary. There are \(m\ge4\)
+ordinary ports. Choose either bottom port \(x\). For a triple of
+ordinary ports, its middle port is the one whose pairing with
+\(x\) is absent from the two supported quartets. This gives the
+betweenness relation of a strict total order. Its endpoints are
+the ports that are never middle. Choose one endpoint as first;
+for any two other ports, the one that is middle in their triple
+with the first comes earlier. This reconstructs the ordinary
+order up to a simultaneous reversal. For any pair \(c_i<c_j\)
+in that order, the allowed quartet that does not pair the
+bottom ports pairs \(c_i\) with the left bottom port. Call that
+port \(a\), and call the other \(b\). Theorem~\ref{thm:local}
+then selects the unique local tree with gaps \(1,m-1\).
+It is exactly \(C(a,c_1,\ldots,c_m,b)\).
+
+Insert these resolutions in \(S\). Each bottom port is restored
+as a subdivision on the pendant part of its local resolution,
+with its separate incidence in \(S\); restoring all pairs recovers
+the original contact-marked cycles. For a bridge shared by two
+cycle resolutions, each subdivision lies at its respective end.
+All steps take polynomial time. Under WERN 2023, invoke Theorem~1
+of Warnow, Evans and Nakhleh. On the event that QTC has returned
+the complete support, this procedure returns the unrooted genetic
+tree and unrooted marked network. This event has limiting probability
+one. The procedure may use a fallback on other inputs.
+\end{proof}
+
+\section{A permitted execution of QFM}\label{sec:qfm}
+
+\begin{theorem}\label{thm:qfm}
+The 2014 QFM procedure of Reaz, Bayzid and Rahman with the \(s-v\)
+score admits a deterministic ordering and tie policy under which
+QTC followed by QFM returns the three-cherry tree on the single
+six-cycle whenever the limiting quartet set is supplied.
+\end{theorem}
+
+\begin{proof}
+Write \(0=a,1=b,2=c_1,3=c_2,4=c_3,5=c_4\), and use dummy
+taxa \(6,7\). The initial set is the union of the three caterpillar
+quartet sets in Section~2, with one copy of each quartet. The QFM
+rules are those of Reaz, Bayzid and Rahman~\cite[pp.~9--12]{qfm}.
+Initialize in decreasing quartet multiplicity, retaining the
+orientation of the two pairs when placing unassigned taxa. During
+a pass, among eligible free taxa, maximize first the improvement
+in \(s-v\), then the number \(s\) of quartets satisfied after the
+move. Lock the selected taxon for the rest of the pass. If the
+best cumulative improvement is positive, retain its earliest
+attaining prefix, an allowed tie choice on p.~12. If it is zero,
+keep the starting cut. Within either child carry a quartet when
+at least three of its taxa are in the child, and replace any
+external taxon by the child's dummy. The resulting copies retain
+their multiplicities.
+
+At the root, choose the oriented quartets \(21\mid54\) and
+\(43\mid50\) first among the unit-frequency ties. The first
+puts \(2,1\) on the left and \(5,4\) on the right. The next
+places \(3\) on the right with \(4\) and \(0\) on the right
+with \(5\). Thus the left side starts at \(\{1,2\}\).
+The four-leaf side \(\{0,1,2,3\}\) of the final cut receives
+dummy \(6\). At that child choose the two initial quartets
+\(60\mid32\), \(63\mid21\), each of highest multiplicity two.
+The left side starts at \(\{0,6\}\). The following table gives
+a legal sequence of eligible maximizing moves in each pass.
+The ordered entries are the raw scores \((s-v,s)\) after the
+successive moves, so the eligibility and rank checks reduce to
+the quartet counts for the current cut.
+
+\begin{center}
+\begin{tabular}{lll}
+Pass & Moves & Scores after the moves\\
+\hline
+Root 1 & \(0,3,1,4,2,5\) &
+\((0,9),(1,6),(1,9),(0,6),(-9,4),(-6,3)\)\\
+Root 2 & \(1,0,4,5,2,3\) &
+\((1,9),(1,6),(0,9),(0,6),(0,9),(1,6)\)\\
+Child 1 & \(1,0,3,6,2\) &
+\((0,5),(0,6),(0,5),(-8,1),(-8,2)\)\\
+Child 2 & \(0,3,1,2,6\) &
+\((0,6),(0,5),(0,6),(0,5),(0,5)\)
+\end{tabular}
+\end{center}
+
+The root starts at score \(-6\), first attains score \(1\)
+with left side \(\{0,1,2,3\}\), and has no further positive
+gain. The child starts at score \(-8\), first attains score
+\(0\) with left side \(\{0,1,6\}\), and has no further
+positive gain. The child \(\{0,1,6,7\}\) now has copies of
+\(07\mid16\) and \(01\mid67\), four of each. Initialize with
+\(01\mid67\). The two sides each have size two, so no eligible
+move remains. All other leaves are resolved at the three-taxon
+base cases. Gluing the cuts gives the three cherries
+\(01,23,45\). The finite checker enumerates every feasible move at
+each row and checks the ranks and multiplicities independently.
+\end{proof}
+
+Extend these tie choices deterministically on other inputs.
+By WERN Theorem~1 the exact support is supplied with probability
+tending to one, so this QFM execution tends to the non-genetic
+tree, which also defeats pure contact addition by
+Theorem~\ref{thm:obstruction}. Thus the unrestricted published
+tie rules cannot guarantee consistency. This example concerns
+conflicting quartet sets and leaves the complete single-tree
+QFM recovery question and the choices of other fixed
+implementations outside its conclusion.
+
+The particular tie rule is needed. For example, optimizing the
+same objective and then preferring three cherries can be
+inconsistent on the six-cycle. These statements apply to the
+unweighted \emph{set} objective. The conditional SNP pipeline in
+Willson and Warnow~\cite[Section 3.2]{camus} uses a \emph{multiset}
+of quartet observations and assumes a compatible strict modal
+tree as a usable base. Its premises differ from those here.
+Frequency-weighted methods can use information the set discards.
+The counting argument alone does not determine the choice of
+a particular program on this tied support.
+
+\section*{Credits}
+Tandy Warnow, Steven N. Evans and Luay Nakhleh posed the question.
+The-Anh Vu-Le directed this work. OpenAI Codex derived the proofs,
+wrote the manuscript and prepared the finite checker and Lean
+draft. A second Codex agent found the explicit QFM execution. Lean compilation is deferred.
+
+\begin{thebibliography}{9}
+\bibitem{wern}
+T. Warnow, S. N. Evans and L. Nakhleh. Progress on constructing
+phylogenetic networks for languages. In \emph{The Method Works},
+45--62, 2024.
+\href{https://arxiv.org/abs/2306.06298v2}{arXiv:2306.06298v2};
+\href{https://doi.org/10.1007/978-3-031-48959-4_3}{doi:10.1007/978-3-031-48959-4\_3}.
+
+\bibitem{gbp}
+P. Gambette, V. Berry and C. Paul. Quartets and unrooted phylogenetic
+networks. \emph{Journal of Bioinformatics and Computational Biology}
+10 (2012), 1250004.
+\href{https://doi.org/10.1142/S0219720012500047}{doi:10.1142/S0219720012500047}.
+
+\bibitem{snp}
+T. Warnow, Y. Tabatabaee and S. N. Evans. Advances in estimating level-1
+phylogenetic networks from unrooted SNPs. \emph{Journal of
+Computational Biology} (2025).
+\href{https://doi.org/10.1089/cmb.2024.0710}{doi:10.1089/cmb.2024.0710}.
+
+\bibitem{camus}
+J. Willson and T. Warnow. CAMUS: scalable phylogenetic network
+estimation. \emph{Bioinformatics} 42 (2026), btag245.
+\href{https://doi.org/10.1093/bioinformatics/btag245}{doi:10.1093/bioinformatics/btag245}.
+\bibitem{qfm}
+R. Reaz, M. S. Bayzid and M. S. Rahman. Accurate phylogenetic tree
+reconstruction from quartets: a heuristic approach. \emph{PLOS ONE}
+9 (2014), e104008.
+\href{https://doi.org/10.1371/journal.pone.0104008}{doi:10.1371/journal.pone.0104008}.
+\end{thebibliography}
+
+\end{document}

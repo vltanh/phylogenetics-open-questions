@@ -1,0 +1,209 @@
+module
+
+public import Mathlib
+
+@[expose] public section
+
+open scoped BigOperators
+
+namespace WernQuartets
+
+abbrev Quartet (n : ℕ) := Fin 4 ↪ Fin n
+
+abbrev Profile (n : ℕ) := Set (Quartet n)
+
+def canonical {n : ℕ} (q : Quartet n) : Prop :=
+  q 0 < q 1 ∧ q 2 < q 3 ∧ q 0 < q 2
+
+def degree {s : ℕ} (G : SimpleGraph (Fin s)) (v : Fin s) : ℕ :=
+  Set.ncard {w | G.Adj v w}
+
+structure TaxonTree (n s : ℕ) where
+  graph : SimpleGraph (Fin s)
+  isTree : graph.IsTree
+  leaf : Fin n ↪ Fin s
+  leaf_iff (v : Fin s) : v ∈ Set.range leaf ↔ degree graph v = 1
+  reduced (v : Fin s) : v ∉ Set.range leaf → 3 ≤ degree graph v
+
+def onPath {n s : ℕ} (T : TaxonTree n s) (a b v : Fin s) : Prop :=
+  ∃ path : T.graph.Walk a b, path.IsPath ∧ v ∈ path.support
+
+def displays {n s : ℕ} (T : TaxonTree n s) (q : Quartet n) : Prop :=
+  ∀ v, ¬ (onPath T (T.leaf (q 0)) (T.leaf (q 1)) v ∧
+    onPath T (T.leaf (q 2)) (T.leaf (q 3)) v)
+
+def displayed {n s : ℕ} (T : TaxonTree n s) : Profile n := {q | displays T q}
+
+def binaryProfiles (n : ℕ) : Set (Profile n) :=
+  {Q | ∃ T : TaxonTree n (2*n-2),
+    (∀ v, v ∉ Set.range T.leaf → degree T.graph v = 3) ∧ Q = displayed T}
+
+def quartetSupport {n : ℕ} (Q T : Profile n) : ℕ :=
+  Set.ncard {q | canonical q ∧ q ∈ Q ∧ q ∈ T}
+
+def fits (n : ℕ) (Q : Profile n) : Set (Profile n) :=
+  {T | T ∈ binaryProfiles n ∧ T ⊆ Q}
+
+def maximizers (n : ℕ) (Q : Profile n) : Set (Profile n) :=
+  {T | T ∈ binaryProfiles n ∧ ∀ U ∈ binaryProfiles n, quartetSupport Q U ≤ quartetSupport Q T}
+
+def caterpillar {n : ℕ} (rank : Fin n → ℕ) : Profile n :=
+  {q | max (rank (q 0)) (rank (q 1)) < min (rank (q 2)) (rank (q 3)) ∨
+    max (rank (q 2)) (rank (q 3)) < min (rank (q 0)) (rank (q 1))}
+
+-- Local port labels are a=0, b=1 and c_i=i+1 for i=1,...,ell-2.
+def geneticRank {n : ℕ} (x : Fin n) : ℕ :=
+  if x.val = 0 then 0 else if x.val = 1 then n-1 else x.val-1
+
+def leftRank {n : ℕ} (x : Fin n) : ℕ := x.val
+
+def rightRank {n : ℕ} (x : Fin n) : ℕ :=
+  if x.val < 2 then n-2+x.val else x.val-2
+
+def cycleSupport (n : ℕ) : Profile n :=
+  caterpillar geneticRank ∪ caterpillar leftRank ∪ caterpillar rightRank
+
+def SameLeaves {n : ℕ} (q : Quartet n) (a b c d : Fin n) : Prop :=
+  Set.range q = ({a,b,c,d} : Set (Fin n))
+
+def SamePair {n : ℕ} (x y a b : Fin n) : Prop :=
+  (x = a ∧ y = b) ∨ (x = b ∧ y = a)
+
+def Split {n : ℕ} (q : Quartet n) (a b c d : Fin n) : Prop :=
+  (SamePair (q 0) (q 1) a b ∧ SamePair (q 2) (q 3) c d) ∨
+    (SamePair (q 2) (q 3) a b ∧ SamePair (q 0) (q 1) c d)
+
+structure Placement (ell : ℕ) where
+  leftGap : ℕ
+  rightGap : ℕ
+  cherry : Bool
+  left_pos : 1 ≤ leftGap
+  left_le_right : leftGap ≤ rightGap
+  right_lt : rightGap < ell-2
+  cherry_same : cherry = true → leftGap = rightGap
+
+def placementRank {ell : ℕ} (p : Placement ell) (x : Fin ell) : ℕ :=
+  if x.val = 0 then 3*p.leftGap+1 else if x.val = 1 then 3*p.rightGap+2
+  else 3*(x.val-1)
+
+def bothBottom {n : ℕ} (q : Quartet n) : Prop :=
+  (∃ i, (q i).val = 0) ∧ (∃ i, (q i).val = 1)
+
+def bottomPair {n : ℕ} (q : Quartet n) : Prop :=
+  ((q 0).val < 2 ∧ (q 1).val < 2) ∨ ((q 2).val < 2 ∧ (q 3).val < 2)
+
+noncomputable def placementProfile {ell : ℕ} (p : Placement ell) : Profile ell := by
+  classical
+  exact {q | if p.cherry = true ∧ bothBottom q then bottomPair q
+    else q ∈ caterpillar (placementRank p)}
+
+def mostSeparated {ell : ℕ} (p : Placement ell) : Prop :=
+  p.leftGap = 1 ∧ p.rightGap = ell-3
+
+def edgeDeletedCycleProfile {n : ℕ} (cut : Fin n) : Profile n :=
+  caterpillar (fun x => (geneticRank x + n - cut.val) % n)
+
+/-- A cut-edge tree with an ordered cycle template at each nonbinary vertex. -/
+structure Scaffold (n s : ℕ) where
+  tree : TaxonTree n s
+  count : ℕ
+  center : Fin count ↪ Fin s
+  size : Fin count → ℕ
+  large (c : Fin count) : 6 ≤ size c
+  port (c : Fin count) : Fin (size c) ↪ Fin s
+  port_iff (c : Fin count) (v : Fin s) :
+    v ∈ Set.range (port c) ↔ tree.graph.Adj (center c) v
+  center_degree (c : Fin count) : degree tree.graph (center c) = size c
+  other_degree (v : Fin s) :
+    v ∉ Set.range tree.leaf → v ∉ Set.range center → degree tree.graph v = 3
+
+def lifts {n s : ℕ} (S : Scaffold n s) (c : Fin S.count)
+    (p : Quartet (S.size c)) (q : Quartet n) : Prop :=
+  ∀ i, onPath S.tree (S.center c) (S.tree.leaf (q i)) (S.port c (p i))
+
+def spliced {n s : ℕ} (S : Scaffold n s) (profiles : (c : Fin S.count) → Profile (S.size c)) :
+    Profile n :=
+  {q | displays S.tree q ∨ ∃ c p, lifts S c p q ∧ p ∈ profiles c}
+
+def networkSupport {n s : ℕ} (S : Scaffold n s) : Profile n :=
+  spliced S (fun c => cycleSupport (S.size c))
+
+def geneticProfile {n s : ℕ} (S : Scaffold n s) : Profile n :=
+  spliced S (fun _ => caterpillar geneticRank)
+
+def planProfile {n s : ℕ} (S : Scaffold n s) (plan : (c : Fin S.count) → Placement (S.size c)) :
+    Profile n :=
+  spliced S (fun c => placementProfile (plan c))
+
+/-- The exact rational success probability of uniform choice at a completed input support. -/
+noncomputable def uniformSuccess {n : ℕ} (Q target : Profile n) : ℚ := by
+  classical
+  exact if target ∈ maximizers n Q then 1 / (Set.ncard (maximizers n Q) : ℚ) else 0
+
+end WernQuartets
+
+namespace WernQuartets
+
+abbrev FmTaxon := Fin 8
+abbrev FmQuartet := Fin 4 → FmTaxon
+
+def flip (A : Finset FmTaxon) (x : FmTaxon) : Finset FmTaxon :=
+  if x ∈ A then A.erase x else insert x A
+
+def twoTwo (A : Finset FmTaxon) (q : FmQuartet) : Prop :=
+  (Finset.univ.filter (fun i : Fin 4 => q i ∈ A)).card = 2
+
+def satisfied (A : Finset FmTaxon) (q : FmQuartet) : Prop :=
+  twoTwo A q ∧ (q 0 ∈ A ↔ q 1 ∈ A)
+
+def violated (A : Finset FmTaxon) (q : FmQuartet) : Prop :=
+  twoTwo A q ∧ ¬ (q 0 ∈ A ↔ q 1 ∈ A)
+
+noncomputable def scores (Q : List FmQuartet) (A : Finset FmTaxon) : ℤ × ℕ := by
+  classical
+  let s := (Q.filter (fun q => decide (satisfied A q))).length
+  let v := (Q.filter (fun q => decide (violated A q))).length
+  exact ((s : ℤ) - (v : ℤ), s)
+
+def scoreLe (x y : ℤ × ℕ) : Prop :=
+  x.1 < y.1 ∨ (x.1 = y.1 ∧ x.2 ≤ y.2)
+
+def eligible (X A locked : Finset FmTaxon) (x : FmTaxon) : Prop :=
+  x ∈ X ∧ x ∉ locked ∧ 2 ≤ (flip A x).card ∧ 2 ≤ (X \ flip A x).card
+
+def validPass (X : Finset FmTaxon) (Q : List FmQuartet) :
+    Finset FmTaxon → Finset FmTaxon → List FmTaxon → Prop
+  | A, locked, [] => ∀ x, ¬ eligible X A locked x
+  | A, locked, x :: xs =>
+    eligible X A locked x ∧
+    (∀ y, eligible X A locked y → scoreLe (scores Q (flip A y)) (scores Q (flip A x))) ∧
+    validPass X Q (flip A x) (insert x locked) xs
+
+def prefixSide (A : Finset FmTaxon) (moves : List FmTaxon) (k : ℕ) : Finset FmTaxon :=
+  (moves.take k).foldl flip A
+
+def improvingPrefix (Q : List FmQuartet) (A : Finset FmTaxon)
+    (moves : List FmTaxon) (k : ℕ) : Prop :=
+  1 ≤ k ∧ k ≤ moves.length ∧
+  (scores Q A).1 < (scores Q (prefixSide A moves k)).1 ∧
+  (∀ j ≤ moves.length, (scores Q (prefixSide A moves j)).1 ≤
+    (scores Q (prefixSide A moves k)).1) ∧
+  (∀ j < k, (scores Q (prefixSide A moves j)).1 <
+    (scores Q (prefixSide A moves k)).1)
+
+def stationaryPass (Q : List FmQuartet) (A : Finset FmTaxon) (moves : List FmTaxon) : Prop :=
+  ∀ j ≤ moves.length, (scores Q (prefixSide A moves j)).1 ≤ (scores Q A).1
+
+noncomputable def qfmInputSix : List FmQuartet := by
+  classical
+  exact ((Finset.univ.filter
+    (fun q : Quartet 6 => canonical q ∧ q ∈ cycleSupport 6)).toList).map
+    (fun q i => ⟨(q i).val, by omega⟩)
+
+noncomputable def qfmChild (Q : List FmQuartet) (A : Finset FmTaxon)
+    (dummy : FmTaxon) : List FmQuartet := by
+  classical
+  exact (Q.filter (fun q => 3 ≤ (Finset.univ.filter (fun i : Fin 4 => q i ∈ A)).card)).map
+    (fun q i => if q i ∈ A then q i else dummy)
+
+end WernQuartets
