@@ -72,22 +72,22 @@ theorem same_word_zero (d : Option α → Option α → Nat) (hm : IsMetricCost 
   exact SecondaryCut.same_word_zero d hm w i
 
 theorem coalesce [DecidableEq α] (d : Option α → Option α → Nat) (hm : IsMetricCost d)
-    (a : List α) (h : Nat) (λ₀ : ℝ) (h₀ : 0 ≤ λ₀) (rows : V n → List α)
+    (a : List α) (h : Nat) (anchorWeight : ℝ) (h₀ : 0 ≤ anchorWeight) (rows : V n → List α)
     (w : V n → ℝ) (hw : ∀ i, 0 ≤ w i) (c : V n → Nat) (hc : feasible rows c) :
     ∃ g : List α → Nat, (∀ t ∈ types rows, g t ≤ t.length) ∧
-      factCost d a h λ₀ rows w (fun i => g (rows i)) ≤ factCost d a h λ₀ rows w c := by
-  exact SecondaryCut.coalesce d hm a h λ₀ h₀ rows w hw c hc
+      factCost d a h anchorWeight rows w (fun i => g (rows i)) ≤ factCost d a h anchorWeight rows w c := by
+  exact SecondaryCut.coalesce d hm a h anchorWeight h₀ rows w hw c hc
 
 theorem aggregated_value [DecidableEq α] (d : Option α → Option α → Nat) (hm : IsMetricCost d)
-    (a : List α) (h : Nat) (λ₀ : ℝ) (rows : V n → List α) (w : V n → ℝ) (g : List α → Nat) :
-    groupCost d a h λ₀ rows w g = factCost d a h λ₀ rows w (fun i => g (rows i)) := by
-  exact SecondaryCut.aggregated_value d hm a h λ₀ rows w g
+    (a : List α) (h : Nat) (anchorWeight : ℝ) (rows : V n → List α) (w : V n → ℝ) (g : List α → Nat) :
+    groupCost d a h anchorWeight rows w g = factCost d a h anchorWeight rows w (fun i => g (rows i)) := by
+  exact SecondaryCut.aggregated_value d hm a h anchorWeight rows w g
 
 theorem exact_type_search [DecidableEq α] (d : Option α → Option α → Nat) (hm : IsMetricCost d)
-    (a : List α) (h : Nat) (λ₀ : ℝ) (h₀ : 0 ≤ λ₀) (rows : V n → List α)
+    (a : List α) (h : Nat) (anchorWeight : ℝ) (h₀ : 0 ≤ anchorWeight) (rows : V n → List α)
     (w : V n → ℝ) (hw : ∀ i, 0 ≤ w i) (U : ℝ) :
-    (∃ c, feasible rows c ∧ factCost d a h λ₀ rows w c ≤ U) ↔
-    (∃ g : List α → Nat, (∀ t ∈ types rows, g t ≤ t.length) ∧ groupCost d a h λ₀ rows w g ≤ U) := by
-  exact SecondaryCut.exact_type_search d hm a h λ₀ h₀ rows w hw U
+    (∃ c, feasible rows c ∧ factCost d a h anchorWeight rows w c ≤ U) ↔
+    (∃ g : List α → Nat, (∀ t ∈ types rows, g t ≤ t.length) ∧ groupCost d a h anchorWeight rows w g ≤ U) := by
+  exact SecondaryCut.exact_type_search d hm a h anchorWeight h₀ rows w hw U
 
 end SecondaryCutChallenge
