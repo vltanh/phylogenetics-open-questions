@@ -1,0 +1,102 @@
+version: "v0.4"
+
+project:
+  name: "Exact singleton completion and skeleton search for MSAS"
+  description: "Exact singleton completion, length-class branching and skeleton obstructions."
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W40", "05C85"]
+
+sources:
+  - title: "Exact singleton completion and skeleton search for MSAS"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Draft proofs for independent regions, cycle branching, and hardness and approximation boundaries."
+  - title: "Faster Algorithms for Optimal Multiple Sequence Alignment Based on Pairwise Comparisons"
+    authors: ["Yonatan Bilu", "Pankaj K. Agarwal", "Rachel Kolodny"]
+    id: "doi:10.1109/TCBB.2006.53"
+    type: article
+    location: "Definitions 1–2, Theorem 1, Sections 4.2 and 5"
+    relationship: background
+    note: "Introduces the compressed MSAS objective and proposes finishing singleton regions after a long-segment skeleton."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Ten draft statements for pair eligibility, exact decomposition, cycle branching, the supersequence threshold and skeleton loss."
+  sorry_count: 10
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean, independent synthetic alignment enumeration, pinned Palomar source."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The draft uses integral compressed column rewards and indexed segment
+    occurrences. The branch algorithm is represented by bounds, exact
+    compatible merges and the child-coverage identity. The explicit SCC
+    algorithm, time bounds, joint row constructor for the complexity
+    reduction, and branch bookkeeping are in the manuscript and check.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Draft statements compared with the manuscript. Lean and Comparator compilation are deferred."
+
+alignment:
+  namespace: "SegmentSkeletonsChallenge"
+  statements:
+    - source: "Section 2 (single-pair eligibility)"
+      lean: "SegmentSkeletonsChallenge.singleton_pair_eligibility"
+      module: "SegmentSkeletons.Solution"
+      status: stated
+    - source: "Theorem 1 (finest independent regions)"
+      lean: "SegmentSkeletonsChallenge.region_is_finest"
+      module: "SegmentSkeletons.Solution"
+      status: stated
+    - source: "Theorem 1 (sum of region optima)"
+      lean: "SegmentSkeletonsChallenge.region_sum"
+      module: "SegmentSkeletons.Solution"
+      status: stated
+    - source: "Section 3 (class relaxation bound)"
+      lean: "SegmentSkeletonsChallenge.sum_of_class_optima_bound"
+      module: "SegmentSkeletons.Solution"
+      status: stated
+    - source: "Section 3 (exact compatible merge)"
+      lean: "SegmentSkeletonsChallenge.compatible_class_optima_exact"
+      module: "SegmentSkeletons.Solution"
+      status: stated
+    - source: "Theorem 2 (cycle witnesses)"
+      lean: "SegmentSkeletonsChallenge.mixed_cycle_excludes_witnesses"
+      module: "SegmentSkeletons.Solution"
+      status: stated
+    - source: "Theorem 2 (branch coverage)"
+      lean: "SegmentSkeletonsChallenge.exhaustive_branch"
+      module: "SegmentSkeletons.Solution"
+      status: stated
+    - source: "Theorem 3 (vertex-cover supersequence threshold)"
+      lean: "SegmentSkeletonsChallenge.vertex_cover_supersequence"
+      module: "SegmentSkeletons.Solution"
+      status: stated
+    - source: "Theorem 3 (singleton score and column count)"
+      lean: "SegmentSkeletonsChallenge.singleton_column_count"
+      module: "SegmentSkeletons.Solution"
+      status: stated
+    - source: "Proposition 1 (long-only skeleton loss)"
+      lean: "SegmentSkeletonsChallenge.greedy_skeleton_gap"
+      module: "SegmentSkeletons.Solution"
+      status: stated
