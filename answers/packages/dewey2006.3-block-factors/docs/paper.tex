@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\MSA}{\mathcal A}
+\title{Block factorization of parametric multiple alignment polytopes}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For weighted sum-of-pairs multiple alignment, we identify when the alignment polytope is the Minkowski sum of independent edge-group polytopes. The factorization holds for every scoring instance exactly when no simple cycle of the scored-pair graph is split across groups. Consequently the biconnected blocks give the finest universal independent factorization. The proof glues ordered alignment projections on articulation rows and gives a converse for ordinary affine gap scoring. For larger separators we use their ordered alignment traces as conditioning data. Exact support queries then use grids local to the blocks or bags. A planar hull algorithm and finite checks accompany the construction.
+\end{abstract}
+
+\section{Source question and model}
+Dewey, Huggins, Woods, Sturmfels and Pachter~\cite{dewey} ask in their Discussion, p.~0614, how to use their polytope viewpoint in multiple alignment. Earlier work they cite already gives region bounds and reconstructs weighted sum-of-pairs parameter diagrams from a fixed-score solver~\cite[\S\S3.2, 4.1, Theorems 10--15]{fbs}. That paper highlights the cost of the solver. We replace the full simultaneous grid for a class of sparse scored-pair graphs and show where this replacement by independent pieces can fail. All rows are given and no ancestor sequences are inferred.
+
+Fix a set $V$ of labeled strings and an undirected simple graph $G=(V,E)$ of scored pairs. For a subset $U$ of rows, $\MSA_U$ is the set of alignments obtained by inserting gaps, preserving each row's order and omitting all-gap columns. A residue is identified by its row and its original position. Thus repeated letters in a row have distinct positions. Denote by $\pi_U$ the projection onto $U$, deleting all-gap columns. It satisfies $\pi_S\pi_U=\pi_S$ for $S\subseteq U$.
+
+Each scored pair $e$ has a vector $f_e$ of features of its induced two-row alignment. Positive rational edge weights may be included in $f_e$. For scoring parameters $w$ the objective is $w^\top m_E(A)$, where
+\[
+       m_E(A)=\sum_{e\in E} f_e(\pi_e A).
+\]
+For $D\subseteq E$ write $V(D)$ for the endpoints of its edges and let $P_D$ be the convex hull of the $D$-summaries of $\MSA_{V(D)}$. The full polytope is $P=P_E$. An isolated row adds zero to $m_E$ and can always be appended in singleton columns. Empty edge sets have polytope $\{0\}$.
+
+This setup includes alphabet-independent summaries of match count, mismatch count, gap spaces and gap runs. A run is computed in the two-row projection. A column containing gaps in both scored rows is absent from that projection, so it does not terminate a run. The factorization does not require additive features inside a pair. The runtime bounds below use the additive affine-gap model.
+
+\section{Gluing ordered projections}
+\begin{lemma}[Two scopes]\label{lem:glue}
+Alignments $A$ and $B$ on row sets $U$ and $W$ have a common extension on $U\cup W$ if and only if their projections on $U\cap W$ agree as ordered columns.
+\end{lemma}
+\begin{proof}
+Necessity is transitivity of projection. For sufficiency, mark the columns in each alignment that contain a residue of the intersection. These columns correspond in order. Fuse each corresponding pair by taking the union of the residues. Between successive fused columns, and at both ends, concatenate the unmarked columns first from $A$ and then from $B$. The same construction works when the intersection has no residues. Unmarked columns from opposite alignments are supported on disjoint rows. Restriction to either row set recovers its original ordered columns.
+\end{proof}
+
+A running-intersection tree of bags has the property that the bags containing any one row form a connected subtree. Attach the bags in parent-first order. Each newly attached bag shares with the accumulated rows exactly the rows that it shares with its parent. The lemma therefore proves that a family of bag alignments extends precisely when the adjacent bag projections agree. A separator of one row has just one projection, even when the row is very long.
+
+For a direct constructive check, take the disjoint union of bag columns and identify occurrences of the same residue. Impose each bag's column order as directed edges on the equivalence classes, using consecutive columns. A common extension exists exactly when each class has at most one residue from each row and the ordering graph is acyclic. Necessity holds because every class must occupy a single global column and every bag order must be strict. For sufficiency take a topological order of the classes. Each resulting column that contains a bag residue corresponds to that residue's class in the bag, so it always projects to the correct single bag column. This also describes the executable trace reconstruction. The input alignments must use each residue of each of their rows exactly once.
+
+\section{The independent factors and their converse}
+In the block decomposition of a graph we include each bridge as a two-row block. The nontrivial blocks join along articulation vertices in the block-cut forest~\cite{tarjan}. This permits a running-intersection tree of scope bags with intersections of at most one row, treating disconnected components independently. Therefore any collection of block alignments extends. Tree-edge alignment gluing is classical~\cite{gusfield,wu}. The following result additionally characterizes every edge partition that allows independent feature hulls for all instances.
+
+\begin{theorem}[Criterion for independent factors]\label{thm:block}
+For a fixed graph and edge partition $E=D_1\sqcup\cdots\sqcup D_p$, the following are equivalent.
+\begin{enumerate}
+\item Every simple cycle is contained in one edge group, or equivalently every biconnected block is contained in one group.
+\item For every set of input strings and pair-summary maps,
+\[
+              P= P_{D_1}+\cdots+P_{D_p}.
+\]
+\end{enumerate}
+The implication from the second condition to the first still holds with the common alphabet-independent affine summary, a two-symbol alphabet, lengths at most two and positive edge weights.
+\end{theorem}
+\begin{proof}
+The classical block equivalence groups edges that lie on a common simple cycle, with each bridge in its own class. Thus when no cycle is split, every edge group is a union of blocks. Any choice of the group's feature summary is realized by a local alignment, which projects onto its constituent blocks. All these block alignments extend at once by Lemma~\ref{lem:glue}. The scores depend only on their assigned pair projections. Conversely, restricting a global alignment to each group always gives group summaries whose sum equals its global summary. The finite sets of attainable summaries thus add exactly under the first condition. For finite sets, convex hull commutes with Minkowski sum. One inclusion distributes products of convex-combination coefficients and the other follows by convexity.
+
+Suppose instead that some simple cycle of length $r$ is split. In cyclic order give its vertices the strings
+\[
+             \underbrace{A,\ldots,A}_{r-2}, B, AB.
+\]
+Use a match score $2$, mismatch score $-1$, space cost $-2$ and gap-open cost $-1$. On a pair of $A$ rows the unique optimum matches. On the neighboring $A$ and $B$ singleton rows the unique optimum pairs the two letters as a mismatch. On the $A$--$AB$ pair the unique optimum pairs the $A$ to the first letter, and on the $B$--$AB$ pair it pairs the $B$ to the second. These statements follow directly by comparing the scores for a diagonal column, the alternatives with a mismatched diagonal, and the remaining all-gap-in-one-row columns. The equality of residue columns along the cycle would then identify the two different residues of $AB$. A global alignment cannot realize all the pair optima.
+
+Every group's subset of the chosen cycle is a forest, since it omits at least one cycle edge. Thus it can realize all the optima of its cycle edges by the single-row gluing rule, and extend on all its own other rows as well. The sum of group supports is strictly greater than the global support when only the cycle is weighted. Specifically, put weight one on the cycle and use that an integer pair score falls by at least one at a nonoptimal pair alignment. To require positive weights everywhere, choose singleton strings on other rows and weight every non-cycle edge by $\varepsilon$. With both row lengths at most two the absolute score on a unit-weight pair is at most $12$. For $m>0$ such extra edges the gap between the group support and global support is at least $1-24m\varepsilon$, strictly positive for $0<\varepsilon<1/(24m)$. Different supports imply different polytopes.
+\end{proof}
+
+In particular, the finest partition with a universal guarantee is the block partition. A coarser group of blocks may impose incidental relations in one local traceback. The proof preserves all its scored block projections and therefore preserves the group's summary. For the single-block factors it preserves the full local alignment on each block.
+
+Write $F_Q(w)=\{x\in Q:w^\top x=\max_{y\in Q} w^\top y\}$ for the exposed face. For every direction,
+\[
+         F_P(w)=\sum_B F_{P_B}(w)
+\]
+under the block factorization. This follows because each summand can only contribute its own maximal support, and equality of the sum requires equality for each term. The same argument shows that a global alignment is optimal exactly when every block projection is optimal. Every tuple of optimal block alignments extends, including ties on lower-dimensional faces. The normal regions therefore arise by intersecting block normal regions. These observations use the Minkowski-sum support identity, which is also used by Dewey et al. for independent anchored pieces of a pairwise alignment. Here the independence is over sets of scored rows.
+
+\section{Exact algorithms}
+For a block of $b$ rows, use the grid of consumed prefix lengths. A step advances a nonempty subset by one letter each. Keep for every scored pair the side of an open gap, or $0$ if its latest retained column has two letters or if it has no retained column. A step leaving both rows stationary preserves that state. Any other step uses the pair substitution or gap-space feature and adds a gap-open feature if the new gap side differs. Optimizing in a direction is an ordinary longest path computation on this finite acyclic state graph. One can rank paths by several additive linear objectives lexicographically to obtain a true extreme point and one witnessing alignment. Classical affine shape representations~\cite{starrett} give other ways to implement the local objective. Our bound with the literal gap states is
+\[
+ O\left( \sum_B (2^{b_B}-1)\, 3^{|E(B)|}\, b_B^2 d\!
+                 \prod_{i\in V(B)}(n_i+1) \right)
+\]
+arithmetic operations per support query, for dimension $d$ and a fixed number of lexicographic objectives. Add the cost of reading the graph and gluing the selected traces. The exponent on length is controlled by the largest block rather than the total number of input rows. Exact integer or rational arithmetic is sufficient for rational queries and features. The bound counts arithmetic operations and does not assume a numerical error tolerance.
+
+The block algorithm gives a genuine support oracle, so higher-dimensional hull reconstruction can use the existing oracle-based algorithms of Dewey et al. and Fern\'{a}ndez-Baca et al. We implement the following exact two-coordinate projection. Start with the solutions for the positive and negative coordinate directions. If they span a segment, probe both perpendicular directions. If they still span a segment, those extremes delimit it. A singleton is certified by the four coordinate supports. For a nondegenerate current hull, query the outward normals of its edges. Add an outside point when found. When all edges are supported, the current hull equals the target since it is both inside the target and contains it by its edge halfplanes. Lexicographic coordinate ties ensure that every added vertex is a target vertex. A successful edge certificate is for a final edge, since its endpoints are already distinct target vertices on that supporting line. With cached directions there are $O(v+1)$ oracle calls for $v$ final vertices, apart from the planar geometry work. The program reports one stitched alignment per vertex.
+
+\paragraph{Larger separators.}
+For a running-intersection tree of bags assign each scored edge to one bag containing its two rows. Condition each subtree on the precise ordered trace $\tau$ of its separator to its parent. For a bag alignment $A$, the bag summary plus the child conditional polytopes form a Minkowski sum. Taking the convex hull of the union over $A$ whose required separator projection equals $\tau$ gives the exact conditional polytope. The gluing lemma proves both inclusions by induction. For support queries it suffices to enumerate one trace per distinct separator subset in the current bag, optimize the bag with these projections fixed, and add the corresponding child optima. Children sharing the same separator subset must choose the same trace.
+
+The local grid implements a prescribed separator trace without a new alignment dimension. The numbers of consumed separator residues identify its next column uniquely because at least one residue advances at each projected step. A move either projects to nothing or must equal that next column. An empty separator or one row contributes one trace regardless of length. If other separators have at most $L$ residues in total and bags have at most $b$ rows, the number of candidate traces at each such separator is bounded by $\sum_{u=0}^L(2^b-1)^u$. There are at most $2^b$ distinct separator subsets per bag. The resulting fixed-score oracle is polynomial for fixed $b,L$, also on graphs where a biconnected block itself is large. The method conditions on ordered separator traces. Storing only an induced pair matching can discard ordering constraints.
+
+\paragraph{Checks and scope.}
+The checker independently scores exact affine gaps after projecting each candidate alignment. It compares 192 support queries and 32 projected hulls with exhaustive enumeration, compares 100 decompositions against simple-cycle connectivity, and tests both kinds of cycle obstruction. Seven fixed-direction queries on two triangles with a shared two-row separator agree with enumeration. A chain of 30 triangles on 61 rows uses local three-row grids. The scoring graph is given. Choosing it to preserve the complete-graph score, and practical whole-genome MSA with all pairs scored, remain open. In the complete graph there is a single block when there are at least three rows.
+
+\paragraph{Credit.}
+Colin N. Dewey, Peter M. Huggins, Kevin Woods, Bernd Sturmfels and Lior Pachter posed the question. The-Anh Vu-Le directed the work. OpenAI Codex developed the factorization and converse, implementation, checks, manuscript and Lean draft. Lean and Comparator compilation remain deferred.
+
+\begin{thebibliography}{9}\small
+\bibitem{dewey} C.~N.~Dewey, P.~M.~Huggins, K.~Woods, B.~Sturmfels and L.~Pachter. Parametric alignment of Drosophila genomes. PLoS Comput. Biol. 2(6), e73, 2006. \href{https://doi.org/10.1371/journal.pcbi.0020073}{doi:10.1371/journal.pcbi.0020073}.
+\bibitem{fbs} D. Fern\'{a}ndez-Baca, T. Sepp\"al\"ainen and G. Slutzki. Parametric multiple sequence alignment and phylogeny construction. J. Discrete Algorithms 2(2), 271--287, 2004. \href{https://doi.org/10.1016/S1570-8667(03)00078-9}{doi:10.1016/S1570-8667(03)00078-9}.
+\bibitem{tarjan} R.~Tarjan. Depth-first search and linear graph algorithms. SIAM J. Comput. 1(2), 146--160, 1972. \href{https://doi.org/10.1137/0201010}{doi:10.1137/0201010}.
+\bibitem{gusfield} D.~Gusfield. Efficient methods for multiple sequence alignment with guaranteed error bounds. Bull. Math. Biol. 55(1), 141--154, 1993. \href{https://doi.org/10.1007/BF02460299}{doi:10.1007/BF02460299}.
+\bibitem{wu} B.~Y.~Wu, G.~Lancia, V.~Bafna, K.-M. Chao, R.~Ravi and C.~Y.~Tang. A polynomial-time approximation scheme for minimum routing cost spanning trees. SIAM J. Comput. 29(3), 761--778, 2000. \href{https://www.csie.ntu.edu.tw/~kmchao/papers/2000_SICOMP.pdf}{Author-hosted paper}.
+\bibitem{starrett} J.~Kececioglu and D.~Starrett. Aligning alignments exactly. RECOMB, 85--96, 2004. \href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
+\end{thebibliography}
+\end{document}
