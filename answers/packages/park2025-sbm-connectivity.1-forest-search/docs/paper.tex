@@ -1,0 +1,340 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\TV}{\mathrm{TV}}
+\title{A forest search for stochastic block models with connected blocks}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a search procedure for stochastic block model partitions in which
+every block induces a connected subgraph. The procedure applies to any
+finite positive scoring rule on the admissible partitions and lets the
+number of blocks range over a specified interval. A spanning forest and
+auxiliary elements form a basis of a truncated graphic matroid with an
+added free summand. Correcting for the multiplicity of these bases
+gives the desired stationary law on partitions. We prove a discrete
+relative-entropy contraction bound in terms of the range of corrected
+weights. A best-visited rule returns a global constrained optimum
+eventually almost surely.
+\end{abstract}
+
+\section{The search constraint}
+
+Park et al.~\cite[Conclusion, p.~17]{park} propose changing the
+stochastic block model (SBM) search so that every admissible partition
+has internally connected blocks. Their original conference
+chapter~\cite{chapter} studies post-processing with connected
+components, the Connectivity Modifier and Well-Connected Clusters.
+Here the search itself stays in the connected set. The score can be
+the description length used by their SBM software. The finite
+undirected graph is fixed during the search.
+
+Let \(G=(V,E)\) be a finite simple undirected graph with \(n\ge1\)
+vertices and \(c\) connected components. Fix an interval of admissible
+numbers of nonempty blocks,
+\[
+           c\le L\le U\le n .
+\]
+A feasible partition \(b\) has \(k\in[L,U]\) nonempty blocks, and
+each \(G[B]\) for \(B\in b\) is connected. All feasible partitions
+are unordered partitions of the labeled vertices. For a finite real
+description length \(\Sigma(b)\) and a finite inverse temperature
+\(\beta\ge0\), let \(g(b)=e^{-\beta\Sigma(b)}\). The desired
+stationary probability of \(b\) is proportional to \(g(b)\)
+among feasible partitions. Our construction works with any strictly
+positive weight \(g\). At inverse temperature one, if \(\Sigma\)
+is the negative log posterior up to an additive constant, this
+is the corresponding posterior conditioned on the connected
+partitions. At any positive inverse temperature, its modes are the
+constrained minimum-description-length solutions.
+
+Allowing \(L=c\) and \(U=n\) lets the score select the number
+of blocks. A known block count is the case \(L=U\). In the intended
+undirected setting the same construction can use the underlying
+simple graph for the connectivity test and still score the
+original weighted or multigraph data.
+
+\section{A basis representation and exact weight correction}
+
+Put \(r=n-L\) and \(d=U-L\). Let \(D\) consist of \(d\)
+distinct auxiliary elements, disjoint from the graph edges. A state
+is a set \(X=F\sqcup J\), where \(F\subseteq E\) is acyclic,
+\(J\subseteq D\), and \(|F|+|J|=r\). The associated partition
+\(b(X)\) is the set of connected components of \((V,F)\), including
+its isolated vertices. These states are the rank-\(r\) bases of the
+truncation of the direct sum of the graphic matroid on \(E\) and the
+free matroid on \(D\). Indeed, a set has independent parts exactly
+when its real edges are acyclic. Before truncation the rank is
+\(n-c+d\ge r\).
+
+\begin{theorem}\label{thm:lift}
+The states project onto exactly the feasible partitions. If \(b\)
+has \(k\) blocks, the number of states above \(b\) is
+\[
+      M(b)=\binom d{k-L}\prod_{B\in b}\tau(G[B]),
+      \tag{1}\label{eq:fiber}
+\]
+where \(\tau\) denotes the number of spanning trees and
+\(\tau(G[\{v\}])=1\). Assigning state weight
+\[
+                    w(X)=\frac{g(b(X))}{M(b(X))}
+                    \tag{2}\label{eq:weight}
+\]
+gives exactly the desired partition law after normalization and
+projection.
+\end{theorem}
+\begin{proof}
+The component count of a forest on \(V\) is \(n-|F|\).
+A state therefore has \(k=L+|J|\), and every component is connected
+in \(G\). Conversely, choose a spanning tree of each block of any
+feasible partition. Together these trees use \(n-k\) edges.
+Choosing any \(k-L\) of the \(d\) auxiliary elements gives a
+state. These are all the states above that partition and the choices
+are independent. Formula~\eqref{eq:weight} makes their total weight
+\(g(b)\).
+\end{proof}
+
+The tree counts in~\eqref{eq:fiber} are computed by cofactors of
+the induced block Laplacians, using Kirchhoff's matrix-tree theorem.
+A spanning forest of \(G\) with \(L-c\) edges removed supplies an
+initial state with no auxiliary elements. If \(r=0\), the sole
+partition consists of singletons and the search returns it directly.
+
+\section{Reversible search and a mixing bound}
+
+For \(r\ge1\), define a proposal kernel \(Q\) as follows. From \(X\),
+remove one of its \(r\) elements uniformly. Let \(S\) be the remaining
+set. Choose a completion uniformly among all elements of \((E\sqcup D)
+\setminus S\) that make \(S\) a basis again. An unused auxiliary
+element is always eligible. A real edge is eligible exactly when it
+joins different forest components. In particular, the removed
+element is eligible. Accept the proposed \(Y\) with probability
+\[
+                    \min\{1,w(Y)/w(X)\}.
+                    \tag{3}\label{eq:accept}
+\]
+On rejection keep \(X\). Call the resulting kernel \(P\).
+
+\begin{theorem}\label{thm:kernel}
+Assume all feasible weights are positive. The kernel \(P\) is
+irreducible, aperiodic, and reversible for the normalized weights
+\(\pi(X)\propto w(X)\). Its partition marginals converge to the
+desired constrained law. Let \(N_{\mathrm{b}}\) be the number of
+bases and \(R=\max_X w(X)/\min_X w(X)\). Then for any initial state
+\(X\) and any \(t\ge0\),
+\[
+   \|P^t(X,\cdot)-\pi\|_{\TV}
+   \le \sqrt{\frac{\log(N_{\mathrm{b}}R)}{2}}\,
+       \exp\!\left(-\frac{t}{2rR}\right).
+       \tag{4}\label{eq:mix}
+\]
+The same bound applies to the projected partition law. The best
+partition visited by score \(\Sigma\) is eventually a global
+feasible minimizer almost surely.
+\end{theorem}
+\begin{proof}
+If two distinct bases differ by one exchange, then both proposal
+probabilities equal \(1/(r a(S))\), where \(a(S)\) counts
+completions of their common \((r-1)\)-set. Other distinct pairs
+have zero probability. Thus \(Q\) is symmetric and the Metropolis
+rule gives detailed balance for \(\pi\). The matroid basis
+exchange graph is connected and all its exchanges have positive
+acceptance. Re-adding the removed element gives a self-loop.
+Every feasible partition has a basis. In a finite irreducible chain
+every state is visited eventually almost surely.
+
+For the rate, let \(u\) be uniform on the bases and let
+\(\bar w=\sum_x u(x)w(x)\). The symmetric flow on a distinct pair
+obeys
+\[
+   \pi(x)P(x,y) = u(x)Q(x,y)\frac{\min(w(x),w(y))}{\bar w}.
+\]
+Also \(P(x,x)\ge Q(x,x)\). Hence the lower bound
+\[
+ \pi(x)P(x,y)\ge \frac{w_{\min}}{\bar w}u(x)Q(x,y)
+ \quad\hbox{holds for all pairs},
+ \qquad
+ \pi(x)\le \frac{w_{\max}}{\bar w}u(x).
+ \tag{5}\label{eq:flow}
+\]
+
+For a nonnegative function \(f\), set
+\(\Ent_\eta(f)=\mathbb E_\eta[f\log f]-
+(\mathbb E_\eta f)\log(\mathbb E_\eta f)\),
+using \(0\log0=0\). For \(z\ge0\) and \(a>0\), let
+\(\phi(z,a)=z\log(z/a)-z+a\ge0\).
+One has
+\(\Ent_\eta(f)=\inf_{a>0}\sum_y\eta(y)\phi(f(y),a)\).
+For a Markov kernel \(K\) preserving \(\eta\), the entropy drop
+is likewise a rowwise infimum:
+\[
+   \Ent_\eta(f)-\Ent_\eta(Kf)
+   =\sum_x\eta(x)\inf_{a>0}\sum_y K(x,y)\phi(f(y),a).
+   \tag{6}\label{eq:jensen}
+\]
+This follows by taking the minimizing value to be \((Kf)(x)\)
+when it is positive and letting \(a\downarrow0\) otherwise.
+Stationarity identifies the summed first terms with the first
+entropy. Nonnegativity of \(\phi\) and~\eqref{eq:flow}
+therefore give
+\[
+ \begin{aligned}
+ \Ent_\pi(f)-\Ent_\pi(Pf)
+   &\ge \frac{w_{\min}}{\bar w}
+         \big(\Ent_u(f)-\Ent_u(Qf)\big),\\
+ \Ent_\pi(f)&\le \frac{w_{\max}}{\bar w}\Ent_u(f).
+ \end{aligned}
+\]
+The uniform basis law is strongly log-concave by the matroid
+basis-polynomial theorem of Anari et al.~\cite[Theorem~5.2 in the author version]{anari}.
+Corollary~13 of Cryan, Guo and Mousa~\cite{cryan} gives the
+one-step down-up entropy contraction
+\(\Ent_u(Qf)\le(1-1/r)\Ent_u(f)\). For \(r=1\) the claim
+follows directly because \(Q\) resamples the uniform law.
+Homogeneity lets the inequality apply to any nonnegative \(f\).
+Combining the estimates gives
+\[
+                 \Ent_\pi(Pf)\le(1-1/(rR))\Ent_\pi(f).
+\]
+By reversibility this contracts relative entropy of the evolving
+law. A point mass starts with relative entropy at most
+\(\log(N_{\mathrm{b}}R)\), since \(\pi(x)\ge1/(N_{\mathrm{b}}R)\).
+Iteration and Pinsker's inequality give~\eqref{eq:mix}.
+Projection can only decrease total variation.
+\end{proof}
+
+For a finite-time optimization guarantee, take a block of steps
+long enough that~\eqref{eq:mix} is at most
+\(1/(2N_{\mathrm{b}}R)\). The stationary probability of any one
+basis representing a global optimum is at least
+\(1/(N_{\mathrm{b}}R)\). The chain reaches an optimum at the end
+of each such time block with conditional probability at least
+\(1/(2N_{\mathrm{b}}R)\), whatever its state at the start.
+Thus the probability of missing all optima after \(j\) time
+blocks is at most \((1-1/(2N_{\mathrm{b}}R))^j\).
+
+A proposal can be computed by finding the connected components of
+the forest after the deletion and scanning the edges and auxiliary
+elements for completions. The acceptance ratio uses only tree-count
+factors of blocks changed by the move, a binomial coefficient ratio,
+and the SBM score ratio. The determinants have polynomial bit size
+for finite simple graphs. This bound concerns the number of chain
+steps and assumes weights are evaluated as specified. It does not
+give a uniform polynomial mixing time over arbitrary score
+functions or a benchmark result for graph-tool. The factor \(R\)
+can be large even when the score is flat, because a block with
+many spanning trees has more representatives.
+
+\section{Why rejecting disconnected vertex moves can fail}
+
+\begin{proposition}\label{prop:obstruction}
+For a connected four-vertex host and \(L=U=2\), the search that
+only moves one vertex between existing blocks and rejects any
+disconnected or empty block can have three isolated states. On a
+disconnected host, merging two adjacent blocks and re-splitting
+their union, while keeping the block count fixed, can also miss
+feasible partitions.
+\end{proposition}
+\begin{proof}
+Take a three-leaf star. Each feasible two-block partition has a
+singleton leaf and a connected three-vertex block. Moving a leaf
+from the larger block to the singleton creates a two-leaf block
+with no edge. Moving the center to the singleton disconnects the
+remaining two leaves. Moving the singleton empties its block.
+The three feasible partitions are isolated. The forest chain
+can exchange one spoke for another.
+
+For the second claim take a host consisting of two disjoint edges,
+and require three blocks. Exactly one edge has both endpoints
+in a block, and either edge may be that one. Two adjacent blocks
+belong to the same host component, so a recombination within their
+union preserves the number of blocks in each host component.
+The basis exchange can replace the real edge by the other real
+edge in one move.
+\end{proof}
+
+\paragraph{Prior methods.}
+Peixoto~\cite[\S\S III--IV]{peixoto} gives reversible merge-split
+SBM sampling with the original score. His candidate splits do not
+impose induced connectedness. The ReCom literature gives connected
+graph-partition moves and exact Metropolized spanning-forest
+representations, including the correction for tree counts
+\cite[\S\S2--4]{autry}. Akitaya et al.~\cite[Theorem~1]{akitaya}
+give reachability under fixed-block recombination on connected
+hosts with unrestricted block sizes. DeFord et al.~\cite[\S11]{cycle}
+discuss uniform basis walks for a fixed number of forest components.
+The extra elements here permit a range of block counts under the
+same down-up step. The binomial term in~\eqref{eq:fiber} is required
+in addition to tree multiplicities, and the entropy comparison
+applies to the resulting conditioned SBM objective.
+
+\paragraph{Credits.}
+Minhyuk Park, Daniel Wang Feng, Siya Digra, The-Anh Vu-Le, Lahari
+Anne, George Chacko and Tandy Warnow stated the search direction.
+OpenAI Codex with GPT-6.2 developed this draft under the direction
+of The-Anh Vu-Le for Formal Phylogenetics.
+
+\begin{thebibliography}{9}
+\bibitem{park}
+Minhyuk Park, Daniel Wang Feng, Siya Digra, The-Anh Vu-Le, Lahari
+Anne, George Chacko, and Tandy Warnow.
+Improved community detection using stochastic block models.
+Extended preprint, 2025.
+\href{https://arxiv.org/abs/2502.00686v3}{arXiv:2502.00686v3}.
+
+\bibitem{chapter}
+Minhyuk Park, Daniel Wang Feng, Siya Digra, The-Anh Vu-Le,
+George Chacko, and Tandy Warnow.
+Improved community detection using stochastic block models.
+\textit{Complex Networks \& Their Applications XIII},
+pp.~103--114, 2025.
+\href{https://doi.org/10.1007/978-3-031-82435-7_9}{doi:10.1007/978-3-031-82435-7\_9}.
+
+\bibitem{peixoto}
+Tiago P. Peixoto.
+Merge-split Markov chain Monte Carlo for community detection.
+\textit{Physical Review E} 102, 012305, 2020.
+\href{https://doi.org/10.1103/PhysRevE.102.012305}{doi:10.1103/PhysRevE.102.012305}.
+
+\bibitem{autry}
+Eric Autry, Daniel Carter, Gregory Herschlag, Zach Hunter,
+and Jonathan C. Mattingly.
+Metropolized forest recombination for Monte Carlo sampling of graph partitions.
+\textit{SIAM Journal on Applied Mathematics}, 2023.
+\href{https://doi.org/10.1137/21M1418010}{doi:10.1137/21M1418010}.
+
+\bibitem{akitaya}
+Hugo A. Akitaya, Matias Korman, Oliver Korten, Diane L. Souvaine,
+and Csaba D. T\'{o}th.
+Reconfiguration of connected graph partitions via recombination.
+\textit{Theoretical Computer Science} 923, 13--26, 2022.
+\href{https://doi.org/10.1016/j.tcs.2022.04.049}{doi:10.1016/j.tcs.2022.04.049}.
+
+\bibitem{cycle}
+Daryl R. DeFord, Gregory Herschlag, and Jonathan C. Mattingly.
+A cycle walk for sampling measures on spanning forests for redistricting.
+\href{https://arxiv.org/abs/2509.08629}{arXiv:2509.08629}, 2025.
+
+\bibitem{anari}
+Nima Anari, Kuikui Liu, Shayan Oveis Gharan, and Cynthia Vinzant.
+Log-concave polynomials II: High-dimensional walks and an FPRAS
+for counting bases of a matroid.
+\textit{Annals of Mathematics} 199(1), 259--299, 2024.
+\href{https://doi.org/10.4007/annals.2024.199.1.4}{doi:10.4007/annals.2024.199.1.4}.
+\href{https://arxiv.org/abs/1811.01816v3}{Author version}.
+
+\bibitem{cryan}
+Mary Cryan, Heng Guo, and Giorgos Mousa.
+Modified log-Sobolev inequalities for strongly log-concave distributions.
+\textit{Annals of Probability} 49(1), 506--525, 2021.
+\href{https://doi.org/10.1214/20-AOP1453}{doi:10.1214/20-AOP1453}.
+\end{thebibliography}
+\end{document}
