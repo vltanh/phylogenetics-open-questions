@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Maximum-likelihood topology search beyond Jukes–Cantor
+  description: >-
+    Draft for the balanced padding reduction of linder2005.7. It gives the edge
+    determinant and hidden permutation bounds and transfers an ordinary binary
+    parsimony gap to likelihood topology optimization with a common mechanism.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, cs.CC]
+  msc2020: [92D15, 68Q17, 60J27]
+sources:
+  - title: Maximum-likelihood topology search beyond Jukes–Cantor
+    authors: [The-Anh Vu-Le, OpenAI Codex]
+    type: original-proof
+    location: docs/paper.pdf
+    relationship: formalizes
+    note: Lemmas 2–3, score comparison (4), and the rational decision separation of Theorem 1.
+  - title: An overview of phylogeny reconstruction
+    authors: [C. Randal Linder, Tandy Warnow]
+    type: article
+    location: https://www.cs.rice.edu/~nakhleh/COMP571/Fall05/Phylogenetics/LinderWarnowTutorial.pdf
+    relationship: background
+    author_endorsement: not-contacted
+    note: Section 1.4.2 p. 1-23 poses the complexity question beyond Jukes–Cantor.
+  - title: Finding a maximum likelihood tree is hard
+    authors: [Benny Chor, Tamir Tuller]
+    type: article
+    id: doi:10.1145/1183907.1183909
+    relationship: background
+    author_endorsement: not-contacted
+    note: Section 5.4 derives the symmetric result and states the extension to richer models.
+  - title: A short proof that phylogenetic tree reconstruction by maximum likelihood is hard
+    authors: [Sebastien Roch]
+    type: article
+    id: doi:10.1109/TCBB.2006.4
+    relationship: background
+    author_endorsement: not-contacted
+    note: Gives the binary constant-site padding proof and cites the parsimony hardness gap.
+related_formalizations: []
+status:
+  scope: >-
+    Uncompiled Lean draft with the model evaluation, balanced padding score, determinant
+    inequality, permutation identification, finite gauge argument, pattern-probability
+    estimate, optimized score comparison and rational decision threshold. Main and Solution
+    each contain seven proof holes. The text supplies the tree structure, root-to-leaf
+    probabilities, matrix-exponential estimate, parsimony-gap input and bit-complexity bounds.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6.2]
+      framework: OpenAI Codex
+      tool_setup: Draft proof, sources, exact rational checks, and standalone packaging under maintainer direction.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+        hardware: local machine
+fidelity:
+  divergences: >-
+    The draft specifies conditional finite inequalities and a state labeling model on
+    a given rooted incidence structure. Path determinant factorization, the gauge
+    invariance of site probability, construction of short clock witnesses, and the
+    complexity consequences are given in prose and finite checks. There is no Lean
+    verification of the external parsimony hardness input.
+review:
+  status: self-assessed
+  reviewers: [OpenAI Codex]
+  notes: Lean compilation, Comparator and kernel auditing were deferred.
+alignment:
+  namespace: LikelihoodPadding
+  statements:
+    - source: Lemma 2, mass and product estimates
+      lean: LikelihoodPadding.padding_product_and_mass
+      module: LikelihoodPadding.Solution
+      status: sorry
+    - source: Lemma 2, pairwise determinant lower bound
+      lean: LikelihoodPadding.pair_determinant_lower
+      module: LikelihoodPadding.Solution
+      status: sorry
+    - source: Lemma 3, near-permutations
+      lean: LikelihoodPadding.near_permutation
+      module: LikelihoodPadding.Solution
+      status: sorry
+    - source: Lemma 3, agreement and relabeling of hidden states
+      lean: LikelihoodPadding.leaf_gauge_agreement
+      module: LikelihoodPadding.Solution
+      status: sorry
+    - source: Section 3, geometric bound on pattern probabilities
+      lean: LikelihoodPadding.extension_probability_bound
+      module: LikelihoodPadding.Solution
+      status: sorry
+    - source: Equation (4), optimized excess loss comparison
+      lean: LikelihoodPadding.two_sided_score_transfer
+      module: LikelihoodPadding.Solution
+      status: sorry
+    - source: Equation (1) and Theorem 1, rational likelihood threshold separation
+      lean: LikelihoodPadding.rational_gap_separation
+      module: LikelihoodPadding.Solution
+      status: sorry
