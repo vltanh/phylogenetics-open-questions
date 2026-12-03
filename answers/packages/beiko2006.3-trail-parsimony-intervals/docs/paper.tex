@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\SPR}{\operatorname{SPR}}
+\newcommand{\dist}{\operatorname{dist}}
+\title{Parsimony intervals for SPR search from incompatible split trails}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Beiko and Hamilton asked whether trails of incompatible splits can help
+find shortest subtree-prune-and-regraft paths. For a binary character, the
+parsimony scores of all binary refinements of an unresolved target form
+an integer interval. Its two endpoints are the sizes of a minimum vertex
+cut and a minimum edge cut between the two sets of leaves. Both can be
+computed in time linear in the number of leaves. Scoring the characters
+from the initial incompatible splits against these intervals gives a
+consistent A* bound for binary unrooted search with a split-compatibility
+goal. A family of caterpillar pairs with a single trail and two endpoints
+gives a score bound linear in the number of leaves.
+\end{abstract}
+
+\section{Setting}
+Beiko and Hamilton~\cite{beiko}, Conclusion and Methods (pp.~12--14),
+define incompatible edges relative to a test tree and discuss connected
+trails of such edges in the original reference. One SPR can disrupt
+splits on a single path between the prune and regraft locations. A trail
+with two endpoints can also result from multiple moves. Their conclusion
+asks whether trail information can be used to refine search for the
+fewest moves.
+
+An unrooted phylogenetic tree on a common finite leaf set $X$ has no
+degree-two vertices. We assume $|X|=n\ge4$. Binary trees have all internal
+degrees three. Search starts at a binary tree $S$, uses unrooted SPR moves
+between binary trees and stops at any tree $R$ compatible with the target
+$T$. Here compatibility means that every split of $R$ is compatible with
+every split of $T$. For a binary $R$ this is equivalent to $R$ displaying
+all splits of $T$, by maximality of the split set of a binary tree.
+Equivalently, $R$ is a refinement of $T$, meaning that contracting some of
+its internal edges yields $T$. An SPR prunes a subtree by deleting one
+edge, suppresses the degree-two vertex on the kept side, and reconnects
+the subtree by subdividing an edge of that side.
+
+A character $c:X\to\{0,1\}$ is the indicator of one side of a split.
+Its hard parsimony score $\ell_U(c)$ is the minimum number of edges
+whose endpoints differ over all extensions of $c$ to $U$. Write
+$\nu_U(c)$ for the minimum size of a vertex set whose deletion separates
+all remaining zero-labelled leaves from all remaining one-labelled
+leaves. The separator may contain leaves. The two quantities are the
+maximum numbers of edge-disjoint and vertex-disjoint opposite-colour
+leaf paths, respectively, by Menger's theorem. Snyman, Fox and
+Bryant~\cite[Proposition~4 and Corollary~5]{snyman} give these dualities
+and $\nu_U(c)=\ell_U(c)$ for binary $U$. The next result handles the set
+of binary refinements of an arbitrary target.
+
+earpage
+\clearpage
+\section{The attainable score interval}
+
+\begin{theorem}\label{thm:interval}
+For a phylogenetic tree $T$ and binary character $c$, the scores
+$\ell_R(c)$ for binary refinements $R$ of $T$ are precisely the integers
+in $[\nu_T(c),\ell_T(c)]$. The endpoints can be computed in $O(n)$ time
+for a given character.
+\end{theorem}
+
+\begin{proof}
+A refinement replaces each internal vertex by a local tree whose ports
+are its original incident edges. Distinct original vertices use
+disjoint local trees. Every family of vertex-disjoint opposite-colour
+paths in $T$ therefore lifts to vertex-disjoint paths in $R$. Every
+extension of $c$ on $R$ has at least one change per lifted path, giving
+$\nu_T(c)\le\ell_R(c)$. Conversely, an optimal hard assignment on $T$
+extends constantly through every local tree, giving
+$\ell_R(c)\le\ell_T(c)$.
+
+For attainment of $\nu_T(c)$, let $Z$ be a minimum separator. If $Z$
+contains a leaf, replacing that leaf by its neighbour preserves
+separation and cannot increase cardinality. No two leaves are adjacent
+for $n\ge4$, so we may use a minimum separator consisting of internal
+vertices. Give each component of $T-Z$ the common colour of its leaves,
+or a free colour if it has none. For each deleted vertex, colour a
+port leading to an intact component by that component's colour. On
+edges with both ends in $Z$, give the two ports the same arbitrary
+colour. At each deleted vertex resolve the two port colour groups on
+opposite sides of one edge, allocating at most one change there.
+An empty group needs no change. A singleton group can place its change
+on the port branch. More formally, take local trees with each port
+represented by a leaf, join corresponding ports by their external
+edges, and suppress port vertices of degree two. Before suppression
+the external edges have zero changes and each deleted local tree has
+at most one change. Suppression cannot increase the number of changes.
+Resolve the intact vertices with their assigned constant colours.
+The resulting binary refinement has score at most $|Z|$.
+
+For attainment of $\ell_T(c)$, choose $\ell_T(c)$ edge-disjoint
+opposite-colour paths in $T$. Every internal vertex has a set of
+disjoint paired ports where those paths pass through it. Resolve the
+vertex with each paired pair of ports forming a cherry. Such a
+resolution exists by treating each pair as a single block, choosing a
+binary topology on the blocks and unpaired ports, and expanding the
+pairs. For three original ports the unchanged three-leaf local tree
+suffices. For two blocks the two rooted cherry or singleton subtrees
+join directly by an edge. The chosen paths lift as edge-disjoint paths,
+so the resulting score is at least $\ell_T(c)$.
+
+Binary resolutions of a local port tree are connected under nearest
+neighbour interchanges. To see this, take a cherry of the destination
+local tree. If its two leaves attach at distinct internal vertices,
+on the first internal edge on the path between them interchange the
+branch to the first leaf with the off-path branch from the next
+vertex. This decreases their distance by one. Form the cherry and
+contract it to a single leaf. Apply the same argument inductively.
+Each local interchange lifts to an interchange in the full tree.
+An interchange is an SPR, and one SPR changes the score by at most
+one \cite[Corollary~3.12 in arXiv v1]{fischer}. Hence a sequence of
+local interchanges from the minimum to the maximum must encounter
+every intervening integer.
+
+For a linear-time computation, root the target arbitrarily. A
+two-state postorder dynamic program computes $\ell_T(c)$ by charging a
+unit for disagreement on each parent--child edge. To compute
+$\nu_T(c)$ use states $0,1,\star$, where $\star$ deletes the vertex.
+A leaf may use its observed state or $\star$. Charge one at each
+$\star$ and forbid any adjacent retained vertices of different colour.
+The retained components are monochromatic exactly when the deletions
+separate opposite-colour leaves. A constant-size minimum per
+parent--child pair yields the stated time.
+\end{proof}
+
+For a quartet star and a two-versus-two character, the interval is
+$[1,2]$. A refinement displaying the character has score one.
+The difference from the hard score of the star would be positive
+even at this valid goal.
+
+\section{An exact search bound}
+At initialization choose a finite pool $\mathcal C$. We use all
+nontrivial target splits and the initial reference splits incompatible
+with at least one target split. For each split use the binary indicator
+of either side. In particular, every edge of the initial incompatible
+trail subgraph contributes its induced split. Freeze the pool once.
+Define
+\[
+ H(U)=\max_{c\in\mathcal C}\dist\bigl(
+ \ell_U(c),[\nu_T(c),\ell_T(c)]\bigr),
+\]
+taking the empty maximum to be zero. Here $\dist$ denotes distance
+between an integer and an interval in the usual absolute-value metric.
+
+\begin{proposition}\label{prop:search}
+For any fixed pool $\mathcal C$, $H$ is a consistent and admissible
+heuristic on the binary unrooted SPR graph with goal set consisting
+of all binary refinements of $T$. If the pool contains all nontrivial
+target splits, $H(U)=0$ if and only if $U$ refines $T$.
+\end{proposition}
+
+\begin{proof}
+For a single SPR, start with an optimal colouring before the prune.
+Suppressing a degree-two vertex in the kept component does not
+increase the score. Reinsert the subdivision vertex on the receiving
+edge with one incident colour; subdividing costs no extra changes,
+and the attachment edge costs at most one. Reversing the move gives
+the bound in the other direction. Hence each $\ell_U(c)$ changes by
+at most one, as does its interval distance. A maximum over a fixed
+pool retains that property. Each goal has $H=0$ by
+Theorem~\ref{thm:interval}. Telescoping along a path gives
+admissibility and the one-edge inequality gives consistency.
+
+For the reverse implication about zero, a target split character
+has the interval $[1,1]$: it is nonconstant and is displayed by every
+refinement. Score one for a nonconstant binary character on a tree
+means that its single change edge displays the character. Consequently
+$H=0$ implies every target split is displayed.
+\end{proof}
+
+Per search node, one can evaluate $H$ in $O(n|\mathcal C|)$ operations
+after the intervals have been precomputed in the same time. The target
+intervals are exact per character. It remains possible that the closest
+scores for different characters occur in different refinements.
+We use A* with $g+H$, where $g$ is the number of moves so far, and take
+the first goal popped from the queue. Consistency means these values
+cannot decrease along a path, and admissibility means every prefix of
+an optimal path has priority at most the optimal length. Equivalently,
+with an incumbent of length $B$, any state reached at cost $g$ with
+$g+H>B$ cannot complete a path of length at most $B$ from that prefix.
+Strict inequality preserves equal-length candidates. The supplied
+prototype returns one shortest path. The same lower bound applies
+if the allowed trajectories are a subset of these binary paths.
+For history-dependent constraints, a constrained implementation
+must retain enough history in its search state to distinguish paths.
+
+For a binary target this specializes to a restricted pool in the
+maximum-parsimony distance lower bound of Fischer and Kelk
+\cite[Theorem~3.8 and Corollary~3.12 in arXiv v1]{fischer}. Bryant's
+split-to-tree-set distance result \cite[Theorem~5.2]{bryant} provides the binary
+source interpretation $\ell_U(c)-1$ for distance to displaying one
+nonconstant split. Whidden and Matsen \cite[Section 7 in arXiv v3]{whidden} use
+progressive A* with TBR and replug lower bounds for two fixed binary
+trees. The comparison here with trail endpoint counts leaves open
+any ordering against those other heuristics.
+
+earpage
+\clearpage
+\begin{proposition}\label{prop:gap}
+For each $m\ge2$ there are binary $S,T$ with $2m+3$ leaves for which
+all incompatible reference edges form one trail with two endpoints,
+while $H(S)\ge m-1$.
+\end{proposition}
+
+\begin{proof}
+Use caterpillar orders
+\[
+ \begin{aligned}
+ S&=(a,z,a_1,\dots,a_m,b_1,\dots,b_m,b),\\
+ T&=(a,a_1,b_1,\dots,a_m,b_m,z,b).
+ \end{aligned}
+\]
+The first and last pairs in each order are the end cherries. In $S$,
+every internal split has $a$ and $z$ on the same side; in $T$ every
+internal split separates them. No internal split is shared. Since the
+target is binary, every internal split of $S$ is incompatible with
+some target split. The source's internal edges form its backbone and
+have two endpoints, giving an endpoint count divided by two of one.
+
+The source split with side $\{a,z,a_1,\dots,a_m\}$ lies in the chosen
+pool and has source score one. For each $i$, the path between $a_i$
+and $b_i$ in $T$ runs through consecutive backbone attachment
+positions. Those $m$ paths are vertex-disjoint, so the target
+score is at least $m$. Since the target is binary, its interval
+is a singleton. The result follows.
+\end{proof}
+
+\section{Verification and scope}
+The supplied Python check enumerates 105 six-tip binary trees and
+all 236 targets obtained by contracting their internal edges. It
+compares 7,552 target--character intervals against the exact sets
+obtained by enumerating binary refinements and checks the one-move
+score bound on all 3,150 directed SPR edges. Across 100 seeded
+source--target pairs, the prototype gives the same distances as
+breadth-first search. Its A* queue expanded 202 states in total,
+compared with 3,787 for breadth-first search. These finite counts
+describe the supplied synthetic check. The example of
+Proposition~\ref{prop:gap} is checked for $2\le m\le30$.
+
+The method gives a trail-derived search refinement for unrooted
+binary trajectories and supports a multifurcating target. EEEP treats
+its rooted reference as unrooted and possibly multifurcating for
+split comparisons, and describes temporal, recipient and ratchet
+constraints \cite[pp.~3 and 13--15]{beiko}.
+Nonbinary intermediate states, implementing those constraints, and
+comparative performance on EEEP inputs remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{beiko}
+R.~G. Beiko and N.~Hamilton, Phylogenetic identification of lateral
+genetic transfer events, \emph{BMC Evolutionary Biology} 6, 15 (2006).
+\href{https://doi.org/10.1186/1471-2148-6-15}{DOI}.
+\bibitem{bryant}
+D.~Bryant, The splits in the neighborhood of a tree,
+\emph{Annals of Combinatorics} 8, 1--11 (2004).
+\href{https://doi.org/10.1007/s00026-004-0200-z}{DOI}.
+\bibitem{fischer}
+M.~Fischer and S.~Kelk, On the maximum parsimony distance between
+phylogenetic trees, \emph{Annals of Combinatorics} 20, 87--113 (2016).
+\href{https://doi.org/10.1007/s00026-015-0298-1}{DOI}.
+\href{https://arxiv.org/abs/1402.1553}{Author manuscript}.
+\bibitem{snyman}
+J.~Snyman, C.~Fox and D.~Bryant, Parsimony and the rank of a
+flattening matrix, \emph{Journal of Mathematical Biology} 86, 44 (2023).
+\href{https://doi.org/10.1007/s00285-023-01875-y}{DOI}.
+\bibitem{whidden}
+C.~Whidden and F.~A.~Matsen IV, Calculating the unrooted subtree
+prune-and-regraft distance, \emph{IEEE/ACM Transactions on Computational
+Biology and Bioinformatics} 16, 898--911 (2019).
+\href{https://doi.org/10.1109/TCBB.2018.2802911}{DOI}.
+\href{https://arxiv.org/abs/1511.07529v3}{Author manuscript}.
+\end{thebibliography}
+\end{document}
