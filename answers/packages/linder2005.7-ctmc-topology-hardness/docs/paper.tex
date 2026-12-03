@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathcal E}
+\title{Maximum-likelihood topology search beyond Jukes--Cantor}
+\author{The-Anh Vu-Le \and OpenAI Codex}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a model-uniform parsimony-to-likelihood reduction using balanced constant sites. At a competitive likelihood, the determinant of each two-leaf joint table forces every edge matrix close to a permutation. These permutations can be removed by changing hidden-state labels while keeping the observed labels fixed. The proof applies to the common-mechanism general Markov model, to standard substitution models with free parameters, and to stationary models with any fixed generator with positive off-diagonal rates, including under a strict clock. The same construction gives a rational probability threshold in the usual decision formulation when the reference distribution is rational.
+\end{abstract}
+
+\section{Question and model}
+Linder and Warnow~\cite[Section 1.4.2, p.~1-23]{linder} ask whether maximum-likelihood tree search is NP-hard under familiar substitution models other than Jukes--Cantor. Their formulation uses a probability threshold and discusses the possible failure of likelihood to attain its supremum. This is catalogue question \texttt{linder2005.7}.
+
+Chor and Tuller~\cite[Section 5.4, pp.~742--743]{chor} extend their binary reduction to the $r$-state symmetric Jukes--Cantor family using the bounds of Tuffley and Steel~\cite{ts}, and on p.~743 assert the extension to models containing JC. Containment provides a feasible likelihood lower bound in the larger family. In joint optimization a corresponding upper bound on competing topologies must hold throughout that family. We provide both bounds with one reduction and treat fixed positive rates separately. The use of constant sites goes back to Tuffley and Steel and to Roch's binary reduction~\cite{roch}. The likelihood sums over all ancestral assignments independently at each site.
+
+Fix a state count $r\ge2$. A parameter choice on a rooted binary tree consists of a root distribution $\mu$ and an $r\times r$ row-stochastic matrix $P_e$ on each oriented edge. Given the parent, an edge transmits according to its corresponding row; different child subtrees are conditionally independent. One parameter choice is shared by all sites, which are independent. This is the general Markov model. It also describes all the common-mechanism models below before restrictions are put on the matrices. The topology can be unrooted with a root chosen for applying a parameterization. The edge count $s$ is at most $S=2n$ for $n$ leaves, allowing a new root to subdivide one edge. Each edge separates some leaf pair, and two leaf branches meet at the root. One may take any predetermined rooting in a reversible model. Parsimony does not depend on that rooting.
+
+\begin{theorem}[Topology hardness and decision hardness]\label{thm:main}
+For each fixed $r\ge2$, maximum-likelihood binary topology search is NP-hard in each of the following settings.
+\begin{enumerate}
+\item The general Markov model or any common-mechanism submodel that permits the stationary equal-rates JC witness on every binary topology with sufficiently small positive branch lengths.
+\item A stationary common-mechanism model in which the strictly positive stationary distribution $\pi$ is fixed, all allowed matrices preserve $\pi$, and the model permits $P_e=\exp(t_e Q)$ for all sufficiently small positive times with a fixed generator $Q$ having strictly positive off-diagonal entries and stationary distribution $\pi$.
+\end{enumerate}
+The times in the witness may additionally be constrained by a strict molecular clock. Case 1 includes ordinary jointly fitted GTR, HKY, F81, and K2P, with or without a strict clock, in their single-rate versions. Case 2 includes every fixed positive GTR generator with its stationary root distribution. For uniform reference distribution in Case 1 and rational $\pi$ in Case 2, the problem of deciding whether there exists a tree and a parameter choice with likelihood at least a rational input threshold is also NP-hard. For topology search the fitted score of a topology can be defined using a supremum.
+\end{theorem}
+
+The witness assumption permits the branch times in the proof below. Under a clock it means all sufficiently small positive clock-compatible assignments of branch times, and places no equal-edge-length requirement. No result on mixtures of site mechanisms, hidden extra states, or uniform positive lower bounds on branch lengths is used. We call a generator positive when its off-diagonal rates are strictly positive.
+
+\section{Balanced constant columns control all edge matrices}
+Start with an input $X$ for binary maximum parsimony on $n\ge3$ labels, with its constant columns discarded. Write $k\ge1$ for its remaining site count and $\ell(T)$ for the minimum total number of changes on a particular topology $T$. Thus $k\le\ell(T)\le nk$. Embed the two observed states in the $r$-state alphabet. Extra states do not change the value: map all the extra states in an extension to one observed state, which cannot increase its number of changes. Form the alignment $X_N$ by appending $N$ all-$i$ columns for each state $i$.
+
+Use $\pi$ uniform in Case 1 and the fixed stationary vector in Case 2. Set $D=\prod_{i=1}^r\pi_i$ and define the excess negative log likelihood at a parameter point by
+\[
+ \E_N(T,\theta)=-\log L(X_N\mid T,\theta)+N\log D.
+\]
+Write $\overline\E_N(T)=\inf_\theta \E_N(T,\theta)$. The normalization is independent of $T$ and $\theta$. Let $a_i$ be the probability of the all-$i$ leaf pattern. In Case 1, $\sum_i a_i\le1$ gives $\prod_i a_i\le D=r^{-r}$ by AM--GM. In Case 2, $a_i\le\pi_i$ because each leaf marginal is $\pi$. Thus the padding contribution to excess loss is nonnegative, and the contributions from original sites are nonnegative as well.
+
+\begin{lemma}[Determinant bound]\label{lem:det}
+If $\E_N(T,\theta)\le B$ and $b=B/N$, put $\eta=(1+D^{-1})b$. Then $\sum_i a_i\ge1-b$ and $\prod_i a_i\ge D e^{-b}$. For every edge, $|\det P_e|\ge1-\eta$. The root mass of each state is at least $D(1-\eta)$.
+\end{lemma}
+\begin{proof}
+The padding contribution is $N\log(D/\prod_i a_i)$, giving the product bound. In Case 1 AM--GM gives $\sum_i a_i\ge e^{-b/r}\ge1-b$. In Case 2 the product of the ratios $a_i/\pi_i$ is at least $e^{-b}$ and each ratio is at most one. Each ratio is therefore at least $e^{-b}$ and the same sum bound follows.
+
+For two distinct leaves $u,v$, write their joint table $J$ with row index the state of $u$ and column index the state of $v$. The table is $\operatorname{diag}(a)+R$ with $R\ge0$ and entry sum at most $b$. Replace rows of $\operatorname{diag}(a)$ with rows of $J$ one at a time. By multilinearity and Hadamard's inequality, each determinant increment has absolute value at most the $\ell_1$ norm of the replaced row of $R$, because all other row norms are at most one. Summing gives
+\[
+ \det J\ge\prod_i a_i-b\ge D(1-\eta).
+\]
+At the least common ancestor $z$ of $u$ and $v$, conditional independence gives
+\[
+ J=P_{z\to u}^{\mathsf T}\operatorname{diag}(\mu_z)P_{z\to v},
+\]
+where $P_{z\to u}$ is the product along the descending path, and $\mu_z$ is the marginal at $z$. This is the pair determinant factorization used for log-det distances~\cite{logdet}. In Case 1, $\prod_i\mu_z(i)\le r^{-r}=D$ by AM--GM, and in Case 2 it equals $D$. Every stochastic edge matrix has determinant of absolute value at most one by Hadamard. Choose a leaf pair whose connecting path contains a specified edge. The factorization gives $\det J\le D|\det P_e|$, proving the edge bound. Choose a leaf pair whose least common ancestor is the root. Its table gives $\prod_i\mu(i)\ge D(1-\eta)$, and each factor is at least that product.
+\end{proof}
+
+\begin{lemma}[Removing the permutations]\label{lem:gauge}
+Suppose $\eta<1/5$, $4s\eta\le1/2$, and $b<D/4$. Under the conditions of Lemma~\ref{lem:det}, the same observable distribution has a general Markov representation on $T$ in which each off-diagonal edge probability is at most $2\eta$.
+\end{lemma}
+\begin{proof}
+Let $P$ be one edge matrix. By Hadamard and the bound on its determinant, the $\ell_2$ norm of each row is at least $1-\eta$. Its largest entry is at least the sum of its entries squared, hence is at least $(1-\eta)^2\ge1-2\eta$. If two rows attain such entries in the same column, their $\ell_1$ difference is at most $4\eta$, by comparing both rows to the same unit vector. Subtracting one row from the other and using Hadamard again yields $|\det P|\le4\eta<1-\eta$, a contradiction. The chosen columns give a permutation $\sigma_e$ for each edge.
+
+Compose the permutations along each path from the root, writing $\sigma_v$ for the map from root states to the preferred states at $v$. If leaves $u,v$ give $\sigma_u(i)\ne\sigma_v(i)$ for some root state $i$, following the preferred edge moves along the two paths yields an off-diagonal pair of leaf states. Conditioned on root state $i$, the probability of following all those moves is at least $1-4s\eta\ge1/2$ by the union bound (or by multiplying the conditional probabilities in a topological order). The root mass is at least $D(1-\eta)>D/2$. Hence the pair has off-diagonal probability greater than $D/4$. This contradicts the all-constant mass bound, because each leaf-pair off-diagonal mass is at most $b<D/4$. All leaf permutations must therefore equal a single $\sigma$.
+
+Relabel the states at vertex $v$ by $g_v=\sigma\circ\sigma_v^{-1}$, using the usual invariance under relabeling hidden states~\cite{chang}. The maps at leaves are the identity, and $g_v\circ\sigma_e=g_u$ on each edge $u\to v$. The relabeling preserves every observed site probability because the sum over ancestral assignments is reindexed bijectively. The preferred probabilities are now on the diagonals, and all off-diagonal entries are at most $2\eta$. The relabeled parameters need not lie in a restricted submodel; they are used only to bound the observable likelihood from above.
+\end{proof}
+
+For a continuous-time Markov chain there is also a direct estimate without relabeling. For $P_e=\exp(t_e Q_e)$, $-\log\det P_e=-t_e\operatorname{tr}Q_e$ is the sum of total state exit rates over time. One off-diagonal entry is at most the probability of at least one jump from its starting state, hence is at most $-\log\det P_e\le2\eta$ when $\eta\le1/2$. The same argument bounds a series of edge-specific rate regimes using additivity of log determinants and the sum of their integrated exit rates.
+
+\section{Two-sided score transfer and the reduction}
+For all sufficiently large $N$ use the witness $P_e=\exp(t_e Q)$ with stationary root $\pi$. In Case 1 take the equal-rates generator. Without a clock choose $t_e=1/(NS^2)$ for every edge. For a clock, set the integer height $h(v)$ to the longest edge path from $v$ to a descendant leaf. Assign time $(h(u)-h(v))/(NS^2)$ on $u\to v$. These times are positive and between $1/(NS^2)$ and $1/(NS)$, with equal total time from the root to every leaf. Since $Q_{ij}>0$ for each off-diagonal entry, there are fixed positive rationals $\alpha,\beta$ such that for all sufficiently small times $P_{ij}(t)\ge\alpha t$ for $i\ne j$ and $P_{ii}(t)\ge1-\beta t$. The former follows from differentiability at zero and the latter from the probability of no jump. Choose $\alpha\le1$. Set
+\[
+ p=\frac{\alpha}{NS^2},\qquad d=1-\frac{\beta}{NS},\qquad \pi_{\min}=\min_i\pi_i .
+\]
+Each all-$i$ pattern has probability at least $\pi_i d^S$, by its all-$i$ extension. A variable pattern with minimum change count $j$ has probability at least $\pi_{\min} p^j d^S$ by one optimal extension. Thus the witness has likelihood at least
+\begin{equation}\label{eq:rational}
+ D^N\pi_{\min}^k p^{\ell(T)}d^{S(rN+k)}.
+\end{equation}
+For $N\ge k$ large enough that $d\ge1/2$, its excess loss is at most
+\begin{equation}\label{eq:upper}
+ \ell(T)\log(NS^2/\alpha)+k\log(1/\pi_{\min})+2\beta(r+1).
+\end{equation}
+Choose $B$ equal to this upper bound with $nk$ in place of $\ell(T)$. Every topology has a witness of excess loss at most $B$.
+
+For any parameter point with excess loss at most $B$, put $\eta=(1+D^{-1})B/N$ and $\rho=2S(r-1)\eta$. For the large $N$ used below, Lemma~\ref{lem:gauge} applies and $\rho\le1/2$. For a specific site with minimum change count $j$, the number of full vertex assignments with exactly $i$ changed edges is at most $r\binom{s}{i}(r-1)^i$: choose the root state, the changed edges, and a different child state on each changed edge. In the relabeled representation any such assignment has probability at most $(2\eta)^i$. Therefore that site's probability is at most
+\[
+ r\sum_{i=j}^s\binom{s}{i}(r-1)^i(2\eta)^i\le r\sum_{i=j}^{\infty}\rho^i\le 2r\rho^j.
+\]
+Since the padding term is nonnegative, this gives the lower bound
+\begin{equation}\label{eq:lower}
+ \E_N(T,\theta)\ge
+ \ell(T)\left[\log N-\log\bigl(2S(r-1)(1+D^{-1})B\bigr)\right]-k\log(2r).
+\end{equation}
+For $M=\max(2,nk)$ choose $N=M^C$ where $C$ is an integer fixed before the reduction. For each fixed $\epsilon\in(0,1)$ and model, choose $C$ sufficiently large, then require $M$ to exceed a fixed constant. In (\ref{eq:upper}), the overhead relative to $\ell(T)\log N$ is at most
+\[
+ \frac{2\log S+\log(1/\alpha)+\log(1/\pi_{\min})+2\beta(r+1)}{C\log M}.
+\]
+In (\ref{eq:lower}), $\log B=O(\log M+\log\log N)$ with coefficient one on $\log M$, and $\log S\le\log(2M)$. Thus the relative overhead tends at most to $2/C$ in each bound as $M$ grows. Here $\eta S=O(M^{2-C}\log M)$ tends to zero, ensuring the gauge assumptions. The lower bound $(1-\epsilon)\ell(T)\log N$ also holds when $\E_N(T,\theta)>B$, since $B\ge nk\log N$. Taking the infimum preserves both inequalities and gives for all topologies
+\begin{equation}\label{eq:transfer}
+ (1-\epsilon)\ell(T)\log N\le\overline\E_N(T)\le(1+\epsilon)\ell(T)\log N.
+\end{equation}
+When $M$ is below the fixed cutoff, the source parsimony problem is solved by exhaustive search on bounded size. Writing $rN$ new sites takes polynomial time in the original input because $r$ and $C$ are fixed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Roch~\cite[Proposition 2]{roch} gives a constant $\gamma>0$ for which a $(1+\gamma)$ approximation to the optimum binary parsimony score by a topology is NP-hard. If a topology minimizes the excess loss of the padded instance, (\ref{eq:transfer}) implies its parsimony score is at most $(1+\epsilon)/(1-\epsilon)$ times the minimum. Choose $\epsilon$ with this ratio below $1+\gamma$ and compute parsimony on the returned topology. This proves topology hardness. The same argument allows a sufficiently small fixed multiplicative slack in the excess loss, or an additive slack at most $\delta k\log N$ for a sufficiently small fixed $\delta>0$, because the minimum parsimony cost is at least $k$. The normalization includes the large tree-independent constant, so this yields no fixed-ratio lower bound for unnormalized negative log likelihood.
+
+For decision hardness, use an NP-hard promised gap $\ell^*\le a$ versus $\ell^*>(1+\gamma')a$ for some constant $\gamma'>0$ and integer $a$ of polynomial magnitude. A direct source is Hauptmann and Lamp~\cite[Theorem 2.2]{hl}, for a fixed sufficiently small gap parameter. In their binary Hamming Steiner formulation, internal labeled terminals can be made pendant by zero-change edges and multifurcations resolved at zero cost, so the optimum agrees with binary phylogeny parsimony. Another source is the bounded-degree vertex cover gap of Chlebík and Chlebíková~\cite[Theorem 17]{cc} and the exact identity $\ell^*=|E(G)|+\operatorname{vc}(G)$ for the incidence alignment with the all-zero taxon of Hauptmann and Lamp~\cite[Lemma 2.2]{hl}. Since $|E(G)|$ and the cover thresholds are linear in the number of vertices with fixed degree, the strict cover gap gives a fixed parsimony ratio gap after adding $|E(G)|$. This reduction and its constants are reviewed in catalogue PR 390~\cite{repo}. In the likelihood instance use (\ref{eq:rational}) with exponent $a$ in place of $\ell(T)$ as the input threshold. It is rational for the stated reference distributions and has polynomial bit length because all exponents and $N$ are polynomial and rational factors have polynomial bit length. On a YES instance an admissible witness meets the threshold. On a NO instance, the normalized cost of the threshold is at most $(1+\epsilon)a\log N$ by the estimate giving (\ref{eq:upper}) and $a\ge k$ on the hard family. Any candidate cost is more than $(1-\epsilon)(1+\gamma')a\log N$. Choose $\epsilon$ so that the latter exceeds the former. The resulting separation needs neither an attained optimum nor a finite certificate for arbitrary real-valued model parameters. It proves NP-hardness of the decision problem, with no assertion of membership in NP.
+\end{proof}
+
+\paragraph{Credit.} C. Randal Linder and Tandy Warnow posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed the argument, manuscript, finite checks, and Lean draft. The draft awaits independent human review. Lean compilation was deferred.
+
+\begin{thebibliography}{10}
+\bibitem{linder} C. R. Linder and T. Warnow. An overview of phylogeny reconstruction. In \emph{Handbook of Computational Molecular Biology}, CRC Press, 2005. \href{https://www.cs.rice.edu/~nakhleh/COMP571/Fall05/Phylogenetics/LinderWarnowTutorial.pdf}{Author draft with chapter pagination}.
+\bibitem{chor} B. Chor and T. Tuller. Finding a maximum likelihood tree is hard. \emph{J. ACM}, 53:722--744, 2006. \href{https://doi.org/10.1145/1183907.1183909}{doi:10.1145/1183907.1183909}.
+\bibitem{ts} C. Tuffley and M. Steel. Links between maximum likelihood and maximum parsimony under a simple model of site substitution. \emph{Bull. Math. Biol.}, 59:581--607, 1997. \href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+\bibitem{roch} S. Roch. A short proof that phylogenetic tree reconstruction by maximum likelihood is hard. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.}, 3:92--94, 2006. \href{https://arxiv.org/abs/math/0504378}{Author preprint}; \href{https://doi.org/10.1109/TCBB.2006.4}{doi:10.1109/TCBB.2006.4}.
+\bibitem{logdet} P. J. Lockhart, M. A. Steel, M. D. Hendy, and D. Penny. Recovering evolutionary trees under a more realistic model of sequence evolution. \emph{Mol. Biol. Evol.}, 11:605--612, 1994. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040136}{doi:10.1093/oxfordjournals.molbev.a040136}.
+\bibitem{chang} J. T. Chang. Full reconstruction of Markov models on evolutionary trees: identifiability and consistency. \emph{Math. Biosci.}, 137:51--73, 1996. \href{https://doi.org/10.1016/S0025-5564(96)00075-2}{doi:10.1016/S0025-5564(96)00075-2}.
+\bibitem{cc} M. Chlebík and J. Chlebíková. Complexity of approximating bounded variants of optimization problems. \emph{Theoret. Comput. Sci.}, 354:320--338, 2006. \href{https://doi.org/10.1016/j.tcs.2005.11.029}{doi:10.1016/j.tcs.2005.11.029}.
+\bibitem{hl} M. Hauptmann and M. Lamp. Approximability of selected phylogenetic tree problems. University of Bonn Computer Science Report 85299, 2008. \href{https://theory.cs.uni-bonn.de/ftp/reports/cs-reports/2008/85299-CS.pdf}{Technical report}.
+\bibitem{repo} Formal Phylogenetics catalogue. Stronger approximation hardness for binary likelihood under two conventions. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/390}{PR 390}.
+\end{thebibliography}
+\end{document}
