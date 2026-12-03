@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\title{Certified likelihood regions for a five-leaf CFN mixture}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We certify two full-dimensional regions for the two-topology
+Cavender--Farris--Neyman mixture of Mossel and Vigoda.
+In the first region, both generating topologies have larger
+optimized expected log likelihood than every competitor.
+In the second, one competing topology has larger likelihood
+than either generator. We give an exact decision procedure
+for rational generating probabilities.
+\end{abstract}
+
+\section{Question and likelihood convention}
+
+Mossel and Vigoda's Section~1.1 asks for the generating branch
+probabilities for which both five-leaf generating topologies dominate
+every other topology~\cite[p.~2220]{MV}. The two trees in their Figure~3
+have cherries $12,45$ and $15,24$ with singleton leaf 3.
+Write them as $A$ and $B$. We use the equal mixture and the binary
+CFN model from the same section. The seven generating probabilities
+can vary independently in each tree. Coordinates 1--5 are pendants,
+and the final two are the edges separating the cherries in the listed
+order. On each candidate topology optimize over the full closed
+probability cube $[0,1/2]^7$.
+
+For a binary pattern, record the four bits relative to the fifth
+leaf, combining each complementary pair into one class.
+Let $Q(T,q)_\sigma$ be the probability of class $\sigma$ under
+topology $T$ and probability vector $q$, and put
+\[
+ D(q_A,q_B)_\sigma=\tfrac12 Q(A,q_A)_\sigma+
+                   \tfrac12 Q(B,q_B)_\sigma .
+\]
+For $D$ with all classes positive define
+\[
+ \ell_D(T,q)=\sum_\sigma D_\sigma\log Q(T,q)_\sigma,
+ \qquad S_D(T)=\sup_q \ell_D(T,q).
+\]
+At a zero class probability the score is $-\infty$.
+These scores exceed the corresponding original pattern scores by
+the common additive constant $\log 2$. Each $S_D(T)$ is finite
+and attained on the closed cube. A candidate cube midpoint gives a
+finite score, and if a maximizing sequence tends to a point with a
+zero class probability then its score tends to $-\infty$. The open
+cube has the same supremum by continuity at a maximizing point of
+finite score. The comparison asked for is
+\begin{equation}\label{eq:criterion}
+ \max_{T\notin\{A,B\}} S_D(T) < \min(S_D(A),S_D(B)).
+\end{equation}
+The uniform small-$a$ regime with pendants $a^2$ and internals $a$
+was proved by the original authors. Their Science paper also reports
+numerical optimistic candidate likelihoods along a two-length
+family~\cite[Figs.~1--2]{Science}. We use exact probabilities and
+globally bound all competitors rather than infer their optimal scores
+from numerical fits.
+
+\section{Full-cube verification}
+
+For an edge let $s_e\in\{0,1\}^4$ be the image of its leaf-side
+indicator under subtraction of the fifth leaf bit modulo 2.
+The CFN class is the XOR of the $s_e$ for flipped edges, so the
+Fourier inversion formula is
+\begin{equation}\label{eq:fourier}
+ Q(T,q)_\sigma
+  = 2^{-4}\sum_{j\in\{0,1\}^4}(-1)^{j\cdot\sigma}
+      \prod_{e:j\cdot s_e=1}(1-2q_e).
+\end{equation}
+Thus each pattern probability is multiaffine in the seven coordinates.
+Matsen, Mossel and Steel give the corresponding full-cube
+convex-hull representation for the two-state random cluster model
+in Proposition~9~\cite{mixed}. The refinement below uses this
+multiaffine interpolation on local boxes, with rational log bounds.
+On a box $C$, every probability vector is the multilinear interpolation
+of its corner probability vectors. We use two score upper bounds.
+First, for each $\sigma$, bound $Q_\sigma$ by its largest corner value.
+Second, at the box midpoint set $M_\sigma=Q(T,\operatorname{mid} C)_\sigma$.
+All midpoint probabilities are positive. Concavity of the logarithm gives
+\begin{equation}\label{eq:tangent}
+ \ell_D(T,q) \le \ell_D(T,\operatorname{mid} C)
+       + \max_{v\in\operatorname{corners}(C)}
+            \sum_\sigma \frac{D_\sigma Q(T,v)_\sigma}{M_\sigma}
+       -1
+       \qquad(q\in C).
+\end{equation}
+The right side is a corner maximization because the linear score in
+the probabilities is multiaffine. The bound also holds for a score
+equal to $-\infty$.
+
+Our certificates are full binary dyadic subdivisions, checked from
+the root cube down. Each internal node splits one named coordinate
+into its lower and upper halves. Every leaf is discharged by one of
+the two upper bounds. A separate rational witness on each requested
+peak gives a lower score. The checker computes class probabilities
+as exact integers over a common denominator using~\eqref{eq:fourier}.
+For logarithms it rescales an argument to $y\in[1,2]$ and uses
+\[
+ \log y=2\sum_{j\ge 0} \frac{z^{2j+1}}{2j+1},
+ \qquad z=(y-1)/(y+1).
+\]
+It evaluates 20 terms with outward fixed-point rounding at scale
+$2^{64}$ and adds a rigorous tail bound
+$2(1/3)^{41}/(41(1-1/9))<2^{-64}$.
+The same calculation bounds $\log 2$ for rescaling.
+The checker walks every subdivision and compares exact rational
+inequalities. Numerical optimization and floating-point branching
+were used to find the witnesses and subdivisions.
+
+\begin{lemma}[Certified center scores]\label{lem:centers}
+The following bounds hold in complement-class units.
+\begin{enumerate}
+\item When both generators have pendants $0.01$ and internals
+$0.1$, each generator has a candidate score greater than
+$-1.264$. Every other topology has score at most $-1.309$,
+over its entire candidate cube.
+\item For the two generator vectors
+\[
+\begin{split}
+ q_A &= (0.025,0.475,0.49,0.025,0.475,0.005,0.005),\\
+ q_B &= (0.475,0.025,0.49,0.475,0.025,0.005,0.005),
+\end{split}
+\]
+each generator has score at most $-2.619$ over its entire
+candidate cube. The competing topology with cherries $14,25$
+has a candidate score greater than $-2.567$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the first case, the two rational peak witnesses both have vector
+$(0.0563,0.0563,0.0195,0.0563,0.0563,0.0497,0.0497)$.
+The permutations of the four nonsingleton leaves preserving the
+set $\{A,B\}$ preserve the center law. Their eight elements split
+the other 13 trees into orbits of sizes $8,4,1$, with representatives
+$12,34$; $13,25$; $14,25$, respectively. The exact replay checks
+these orbits and gives $12939$, $1383$, and $1022$ certified boxes.
+For the second case use the witness
+$(0.167,0.167,0.478,0.167,0.167,0.329,0.329)$
+on the competing tree. The two generators each need $392$ boxes.
+The stored subdivisions and arithmetic checker carry the finite
+proof of these bounds.
+\end{proof}
+
+\begin{theorem}[Two open regions]\label{thm:regions}
+At each first-case center probability in Lemma~\ref{lem:centers},
+allow an independent relative variation of less than $1/425$.
+Every resulting pair of generator vectors satisfies
+\eqref{eq:criterion}. At each second-case center probability, allow
+an independent relative variation of less than $1/800$.
+Every resulting pair fails \eqref{eq:criterion}, and the same third
+topology beats both generators.
+\end{theorem}
+\begin{proof}
+If each $q_e$ changes relatively by at most $\varepsilon$,
+the complementary branch probabilities $1-q_e$ also change
+relatively by at most $\varepsilon$ since the centers are at
+most $1/2$. Each edge-history probability is a product of seven
+such factors. The perturbed law lies componentwise between
+$(1-\varepsilon)^7D$ and $(1+\varepsilon)^7D$.
+For the first case these factors lie between $1-0.017$ and $1+0.017$.
+For the second they lie between $1-0.009$ and $1+0.009$.
+A score is a nonpositive weighted sum of log probabilities.
+Thus if $D'$ lies between $(1-\eta)D$ and $(1+\eta)D$,
+a witness score is at least $(1+\eta)$ times its center value,
+and a candidate upper bound is at most $(1-\eta)$ times its
+center value. In both cases the lower bound so scaled remains
+strictly greater than the scaled upper bound.
+\end{proof}
+
+The first region also gives the same kind of bottleneck as in
+Mossel--Vigoda's Lemmas~21--22. Each generator witness has a positive
+volume neighborhood with a strict lower score under a regular prior.
+Relative concentration of the finitely many positive class frequencies
+preserves the likelihood separation with probability $1-e^{-cN}$,
+where $N$ is the number of independent sites. Integrating the upper
+and lower bounds makes the total posterior mass of the competing
+topologies exponentially small relative to either generator.
+There is no direct local move between $A$ and $B$ for the original
+NNI, SPR and five-taxon TBR proposals. Lemma~22 therefore gives
+exponential mixing time for their local posterior chains on this
+region.
+
+\section{Exact decision for rational inputs}
+
+\begin{theorem}\label{thm:qe}
+If all generating probabilities are rational and all mixture class
+probabilities are positive, membership in \eqref{eq:criterion}
+is decidable, including ties.
+\end{theorem}
+\begin{proof}
+Use a common denominator $M$ and write $D_\sigma=k_\sigma/M$
+with positive integers $k_\sigma$. Define the candidate polynomial
+$F_T(q)=\prod_\sigma Q(T,q)_\sigma^{k_\sigma}$.
+For positive class likelihoods, $M\ell_D(T,q)=\log F_T(q)$.
+Zeros have product zero. Each polynomial achieves a positive
+maximum on the closed cube. Therefore the criterion is equivalent
+to a first-order formula over the reals: there exist a common
+separator $z$ and a candidate vector for each generator with
+polynomial value greater than $z$, while for each other topology
+every vector in the cube has polynomial value less than $z$.
+All coefficients are rational by~\eqref{eq:fourier}. Quantifier
+elimination for real closed fields decides the formula~\cite{cad}.
+\end{proof}
+
+This decision procedure can have very large polynomial degrees as the
+input denominators grow. The paper supplies two explicit regions and
+exact pointwise rational decidability. It leaves an explicit geometric
+classification of the full real parameter space open.
+
+\paragraph{Credits.}
+Elchanan Mossel and Eric Vigoda posed the question, proved the
+small-probability result and supplied the original likelihood-barrier
+analysis. The-Anh Vu-Le directed this catalogue investigation.
+OpenAI Codex developed the rational certificates and drafted the
+manuscript, checks and uncompiled Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{MV} E. Mossel and E. Vigoda, Limitations of Markov chain
+Monte Carlo algorithms for Bayesian inference of phylogeny,
+\emph{Ann. Appl. Probab.} 16(4), 2215--2234, 2006.
+\href{https://doi.org/10.1214/105051600000000538}{DOI}.
+\bibitem{Science} E. Mossel and E. Vigoda, Phylogenetic MCMC
+algorithms are misleading on mixtures of trees,
+\emph{Science} 309(5744), 2207--2209, 2005.
+\href{https://doi.org/10.1126/science.1115493}{DOI}.
+\bibitem{mixed} F. A. Matsen, E. Mossel and M. Steel,
+Mixed-up trees: The structure of phylogenetic mixtures,
+\emph{Bull. Math. Biol.} 70(4), 1115--1139, 2008.
+\href{https://doi.org/10.1007/s11538-007-9293-y}{DOI}.
+\bibitem{cad} G. E. Collins, Quantifier elimination for real closed fields
+by cylindrical algebraic decomposition, in
+\emph{Automata Theory and Formal Languages}, LNCS 33, 134--183, 1975.
+\href{https://doi.org/10.1007/3-540-07407-4_17}{DOI}.
+\end{thebibliography}
+\end{document}
