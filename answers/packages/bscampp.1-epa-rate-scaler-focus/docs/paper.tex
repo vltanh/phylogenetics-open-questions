@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\title{A site-by-rate scaling error in EPA-ng fragment placement}
+\author{OpenAI Codex (draft), directed by The-Anh Vu-Le}
+\date{December 2026}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Wedell, Shen and Warnow reported that EPA-ng v0.3.8 could lose placement accuracy above about 2,000 reference tips, particularly in batches of short queries. In that version, automatic scaling changes at precisely 2,000 tips. Above the threshold, the focused query evaluation reads per-rate scale counters with a site-only starting offset. The likelihood computation then undoes scaling with counters from different sites or rate categories. A single change to the offset stride restores agreement between batched and singleton placement in a controlled 2,001-tip example where the published binary otherwise selects a different edge. The change also affects six of twelve placements on the separate example distributed with BSCAMPP. Attribution of the historical benchmark's full delta-error increase requires a paired rerun.
+\end{abstract}
+
+\section{Original observation and comparison}
+
+Wedell, Shen and Warnow~\cite[\S\S II, VI, p.~1603]{bscampp} report increased EPA-ng placement delta error as RNASim backbones increase from 2,000 to 5,000 tips. The increase is larger for fragments of about 10\% of full length. They ask whether numerical issues explain it. Their earlier manuscript~\cite[\S2, Fig.~1]{earlier} compares 200 independently placed queries with a joint batch of those queries. The jump appeared in the short-query batch, while their one-by-one placements improved with taxon count. Their published major experiments used EPA-ng v0.3.8 and tailored model and branch-length estimates (\S IV-A--B). They also found a gap between full-tree EPA-ng and placement-subtree pipelines on a 180,000-tip reference (\S V-E and Fig.~7). Benchmark comparisons can change estimated backbone parameters, permitted edges, query masks and batch composition. We use controlled comparisons to isolate the arithmetic defect.
+
+Numerical underflow under joint rate scaling is a known issue in likelihood-based inference. Izquierdo-Carrasco, Smith and Stamatakis~\cite[\S Numerical scaling]{scale} explain that rates can differ enough that a common counter cannot represent all category likelihoods. The defect here is in reading counters themselves once the per-rate representation is in use. The SCAMPP/SCAMPP+FastTree studies concern scalability, including numerical difficulties in pplacer and a dependence on the parameters supplied to pplacer~\cite{scampp,fasttree}.
+
+\section{The v0.3.8 execution path}
+
+We inspected EPA-ng v0.3.8 at \texttt{cff6a47}~\cite{epacode}. The command-line default \verb|--rate-scalers auto| selects per-rate counters when \path{Tree_Numbers::large_tree()} reports strictly more than 2,000 reference tips. This is implemented by \path{src/tree/Tree_Numbers.hpp} and \verb|make_partition| in \path{src/io/file_io.cpp}. The latter also assigns a new attribute bit field when switching scalers, which changes the kernel configuration. A comparison of \verb|on| and \verb|off| alone therefore changes more than the scaler stride.
+
+By default \verb|main.cpp| merges all-gap masks across reference and query alignments with \path{MSA_Info::or_mask}. In this union, a column is dropped if it is all-gap in the reference or all-gap across the query file. A single-query file drops that query's leading gaps, so its first nongap symbol has offset zero after masking. In a batch, earlier columns can remain because other queries have bases there. Then \path{Tiny_Tree::place} derives a range from the first and last nongap characters and calls \path{call_focused} for branch optimization. The routine \path{shift_partition_focus} advances pointers by the start of that range and restores them on return. In fast prescoring the lookup uses the range as an index into previously computed likelihoods instead. The thorough placement path is enough to demonstrate the error, including when \verb|--no-heur| evaluates every candidate.
+
+\begin{proposition}[Scaler layout]\label{prop:index}
+Let \(R\ge1\) be the number of rate categories, \(b\ge0\) the focused interval start, and \(i\ge0\) a local site index. For \(0\le r<R\), the proper global counter address for \((i,r)\) with per-rate scalers is \((b+i)R+r\). In v0.3.8 the focused evaluator accesses \(b+iR+r\). The addresses agree for every local coordinate exactly when \(b=0\) or \(R=1\).
+\end{proposition}
+\begin{proof}
+A site contributes \(R\) consecutive counters with rates indexed from zero. The proper pointer offset is therefore \(bR\), while the code adds \(b\). After shifting, libpll's \path{core_likelihood.c} uses local indexing \verb|n*rate_cats+i|. The difference between the proper and actual global addresses is \((R-1)b\). For site-only scalers the stride is one, and the original shift is correct.
+\end{proof}
+
+For example, when \(R=4\) and \(b=20\), the first focused site's four correct counter indices are 80--83. The code instead reads 20--23, the four counters for site 5. The CLV pointer moves by the intended site stride, so the counter and partial likelihood refer to different columns. Counter values can coincide by accident and avoid a score change. The repair uses a signed pointer increment equal to the product of the offset and the conditional scaler stride, with that same increment negated on return. We retain the original mode dispatch, vectorization choice, masks, candidate selection and optimizer.
+
+\section{Effect on the score}
+
+Consider a site with positive rate contributions \(q_r\) including the rate weights, and no separate invariant component. If a pruning CLV was magnified by a scale factor \(S>1\) a total of \(c_r\) times, its rate contribution before reversing scales is \(\widetilde q_r=S^{c_r}q_r\). Counters from two sides of a placement add when their CLVs multiply. Evaluating with the wrong total counter \(c_r+\delta_r\) changes the exact compensated term to \(q_r S^{-\delta_r}\). The pinned libpll uses \(S=2^{256}\), pulls out a common minimum counter, and caps the relative counter differences at four~\cite{pllcode}. A common offset error \(\delta\) across all categories changes the log score by exactly \(-\delta\log S\) in this arithmetic model, and the factorization by the minimum leaves this identity intact even with the relative cap. One counter step gives \(256\log 2\approx177.45\) log units. A wrong counter thus changes the score by orders of magnitude more than last-place rounding. Nonuniform errors across categories can also change how an optimizer weights the rates.
+
+\begin{proposition}[Score and ranking bounds]\label{prop:bound}
+In the uncapped exact-compensation model, if \(m\le\delta_r\le M\), the likelihood ratio at one site is in \([S^{-M},S^{-m}]\). If every allowed parameter vector for every edge has absolute score error at most \(E\), a unique exact best edge with strict optimized log-score margin greater than \(2E\) remains the unique best edge under that perturbation.
+\end{proposition}
+\begin{proof}
+The site ratio is the weighted mean of \(S^{-\delta_r}\) with normalized positive weights \(q_r/\sum_rq_r\). An additive uniform score bound yields the same bound on the suprema by taking suprema of the two pointwise inequalities. For the exact best edge versus any other edge, the difference of the two optimized scores can drop by at most \(2E\).
+\end{proof}
+
+Independence of queries also gives a useful control in exact arithmetic. With the reference edge length fixed, a column at which a query is entirely unknown contributes the likelihood of the unchanged reference column, independent of the edge and pendant lengths. This follows from summing the query transition across states and composing the two matrices on the split reference edge. Omitting such columns can shift raw scores by a common term without changing edge rankings. Optimization settings that change the reference edge length need not have this invariance. Thus loaded columns, prescoring, and optimized edges are distinct quantities to log in a replay. Observing a batch-versus-singleton raw score shift alone is insufficient with arbitrary masks. The controlled fixture below uses disjoint gap-free query ranges on an ungapped reference so the two query-specific likelihood objectives use the same original columns.
+
+\section{Controlled placement evidence}
+
+We built the pinned EPA-ng source once unchanged and once with just the corrected scaler increment. Both builds used the same libpll pin, CMake and GNU compilers, CPU and single worker. A deterministic fixture uses 40 reference columns, 20 for each of two disjoint query fragments. The later query copies the corresponding 20 columns from tip \(\lfloor n/2\rfloor\). The trees are reference-balanced with lengths 0.12 and the model is \verb|GTR+G4{0.5}|. Both searches use \verb|--no-heur|. The table reports the chosen edge and log likelihood for the later query; the edge number belonging to the copied tip is reported from each emitted jplace tree.
+
+\begin{center}
+\begin{tabular}{rlrrr}
+\toprule
+Tips & setting & batch edge & singleton edge & batch minus singleton log score \\
+\midrule
+2,000 & original, auto & 1997 & 1997 & 0 \\
+2,000 & original, on   & 3996 & 1997 & 42680.97 \\
+2,001 & original, auto & 3998 & 1998 & 42659.01 \\
+2,001 & original, off  & 1998 & 1998 & 0 \\
+2,001 & stride fixed, auto & 1998 & 1998 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At 2,001 tips the affected run reports a finite score and rounds its best-edge likelihood weight to one, even though its own corrected run places the query on the copied-tip edge. A negative-infinite log-likelihood check would miss this example. The v0.3.8 executable distributed by BSCAMPP reproduces the controlled original-auto result on this platform. The repair matches the singleton log likelihood to all printed digits in the controlled run. The scored synthetic target edge provides a labeled terminal control.
+
+We also tested the existing 10,000-tip RNAsim-VS example distributed with BSCAMPP, with its FastTree branch-length tree and supplied model parameters. Using the first 12 records of the released query file and the default prescoring heuristic, the stride-only correction changes six best edges. For \verb|L126660| the stock batch selects edge 4038, while the corrected batch and both singleton runs choose edge 4039. Raw optimized log likelihoods for this query need not agree between the real-data batch and singleton runs because of the different applied masks. This demonstration measures ranking changes on a separate public example.
+
+\section{Historical attribution}
+
+Together the source and controlled runs identify a concrete mechanism with the threshold, batch asymmetry and fragment dependence reported in the BSCAMPP study. A focused query starts later only when earlier columns are retained in the shared alignment. Queries with all starts aligned to the same first usable column avoid the addressing mismatch. Raising the number of tips can also change counters, topology, branch length estimates and the difficulty of discriminating among edges. In particular the large-tree comparison of full-tree and subdivided runs changes the placement search space.
+
+A historical replay needs the exact original model, fitted branch lengths, original query files and masks, and true attachment labels. Compare a paired stock and stride-only run above and below the threshold and compare single-query controls. Compute delta error on the same reference and query set and use an exhaustive candidate control on representative mismatches. Reporting how many earlier errors persist after the isolated fix would distinguish the defect's contribution from remaining model and search effects. The results here establish a causal accuracy failure on the controlled fixture and a ranking change in an example. The fraction of historical error due to the stride remains open.
+
+\paragraph{Credits.} Eleanor Wedell, Chengze Shen and Tandy Warnow posed the attribution question. Pierre Barbera and colleagues wrote EPA-ng. The-Anh Vu-Le directed this work. OpenAI Codex wrote the analysis, draft Lean statements and verification package. Lean proofs remain unfinished and builds were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{bscampp} E. Wedell, C. Shen and T. Warnow. BSCAMPP: Batch-Scaled Phylogenetic Placement on Large Trees. \emph{IEEE Trans. Comput. Biol. Bioinform.} 22 (2025), 1593--1605. \href{https://doi.org/10.1109/TCBBIO.2025.3562281}{DOI}.
+\bibitem{earlier} E. Wedell, C. Shen and T. Warnow. BATCH-SCAMPP: Scaling phylogenetic placement methods to place many sequences. \href{https://doi.org/10.1101/2022.10.26.513936}{Preprint DOI}. \href{https://www.eleanorwedell.com/assets/PDFs/WABI.pdf}{Author copy}.
+\bibitem{scale} F. Izquierdo-Carrasco, S. A. Smith and A. Stamatakis. Algorithms, data structures, and numerics for likelihood-based phylogenetic inference of huge trees. \emph{BMC Bioinformatics} 12 (2011), 470. \href{https://doi.org/10.1186/1471-2105-12-470}{DOI}.
+\bibitem{scampp} E. Wedell et al. SCAMPP: Scaling alignment-based phylogenetic placement to large trees. \href{https://doi.org/10.1109/TCBB.2022.3170386}{DOI}.
+\bibitem{fasttree} C. Chu and T. Warnow. SCAMPP+FastTree: Improving scalability for likelihood-based phylogenetic placement. \href{https://doi.org/10.1093/bioadv/vbad008}{DOI}.
+\bibitem{epacode} P. Barbera et al. EPA-ng v0.3.8. \href{https://github.com/pierrebarbera/epa-ng/tree/cff6a476ae2a7183d1b46a9000fb64c2878d322d}{Pinned source}.
+\bibitem{pllcode} T. Flouri, A. Kozlov et al. libpll-2, commit \texttt{69411e4b217a3de9940c96ffccc77916702bae92}. \href{https://github.com/xflouris/libpll-2/blob/69411e4b217a3de9940c96ffccc77916702bae92/src/core_likelihood.c}{Likelihood kernel}.
+\end{thebibliography}
+\end{document}
