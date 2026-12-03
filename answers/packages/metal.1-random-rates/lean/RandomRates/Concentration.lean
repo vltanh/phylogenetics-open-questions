@@ -11,7 +11,7 @@ independent-sum closure, and Chernoff bound, rather than assuming a tail bound.
 namespace RandomRates
 
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators
+open scoped BigOperators NNReal
 
 noncomputable section
 
@@ -23,7 +23,7 @@ theorem weighted_centered_subgaussian (X : ι → Ω → ℝ) (a : ι → ℝ)
     (hb : ∀ i, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc (0 : ℝ) 1) :
     HasSubgaussianMGF
       (fun ω => ∑ i, a i * (X i ω - ∫ x, X i x ∂μ))
-      (∑ i, (⟨a i ^ 2, sq_nonneg (a i)⟩ : ℝ≥0) * (1 / 4)) μ := by
+      (∑ i, NNReal.mk (a i ^ 2) (sq_nonneg (a i)) * (1 / 4)) μ := by
   classical
   have hunit (i : ι) : HasSubgaussianMGF
       (fun ω => X i ω - ∫ x, X i x ∂μ) (1 / 4 : ℝ≥0) μ := by
@@ -48,7 +48,7 @@ theorem weighted_hoeffding (X : ι → Ω → ℝ) (a : ι → ℝ)
       2 * Real.exp (-2 * eps ^ 2 / (∑ i, a i ^ 2)) := by
   classical
   let Y : Ω → ℝ := fun ω => ∑ i, a i * (X i ω - ∫ x, X i x ∂μ)
-  let c : ℝ≥0 := ∑ i, (⟨a i ^ 2, sq_nonneg (a i)⟩ : ℝ≥0) * (1 / 4)
+  let c : ℝ≥0 := ∑ i, NNReal.mk (a i ^ 2) (sq_nonneg (a i)) * (1 / 4)
   have hY : HasSubgaussianMGF Y c μ :=
     weighted_centered_subgaussian X a hi hm hb
   have hc : (c : ℝ) = (∑ i, a i ^ 2) / 4 := by
