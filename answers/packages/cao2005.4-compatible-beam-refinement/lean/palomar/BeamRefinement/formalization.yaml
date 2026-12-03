@@ -1,0 +1,97 @@
+version: "v0.4"
+
+project:
+  name: "Exact refinement from a pool of beam-through candidates"
+  description: "Exact beam area rate, compatible cuts and partial-height hardness."
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.GN"]
+  msc2020: ["68R10", "92D20"]
+
+sources:
+  - title: "Exact refinement from a pool of beam-through candidates"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Draft manuscript with graph, length and ratio arguments."
+  - title: "A beam-through algorithm to compute multiple sequence alignment"
+    authors: ["Zhanmao Cao", "Hong Shen", "Leiguang Gong"]
+    id: "doi:10.1109/ICMLC.2005.1527954"
+    type: article
+    location: "Definitions 6–7, Algorithm 3, and Section 6"
+    relationship: background
+    note: "Defines beams and asks for further BTA refinement."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Nine draft statements for full-height chains, ratio separation, graph decomposition and the hardness reduction."
+  sorry_count: 9
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean, independent path enumeration and pinned Palomar source."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The draft states the chain and minimum length formulas, the rational
+    decision identities, graph factorization and reduction. The executable
+    optimizers, asymptotic bounds, greedy failure construction, and the
+    external NP-hardness result remain in the manuscript.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Draft statements compared with the manuscript. Lean compilation and Comparator are deferred."
+
+alignment:
+  namespace: "BeamRefinementChallenge"
+  statements:
+    - source: "Theorem 1 (full-height chains)"
+      lean: "BeamRefinementChallenge.full_height_chain_characterization"
+      module: "BeamRefinement.Solution"
+      status: stated
+    - source: "Theorem 1 and Eq. (1) (shortest full-height completion)"
+      lean: "BeamRefinementChallenge.full_height_minimum_length"
+      module: "BeamRefinement.Solution"
+      status: stated
+    - source: "Theorem 1 (parameterized ratio test)"
+      lean: "BeamRefinementChallenge.threshold_equivalence"
+      module: "BeamRefinement.Solution"
+      status: stated
+    - source: "Theorem 1 (rational separation)"
+      lean: "BeamRefinementChallenge.ratio_separation"
+      module: "BeamRefinement.Solution"
+      status: stated
+    - source: "Theorem 2 (acyclic beam order)"
+      lean: "BeamRefinementChallenge.compatible_iff_acyclic"
+      module: "BeamRefinement.Solution"
+      status: stated
+    - source: "Theorem 3 (sparse beam order)"
+      lean: "BeamRefinementChallenge.sparse_reachability"
+      module: "BeamRefinement.Solution"
+      status: stated
+    - source: "Theorem 3 (component factorization)"
+      lean: "BeamRefinementChallenge.acyclicity_factors_by_component"
+      module: "BeamRefinement.Solution"
+      status: stated
+    - source: "Theorem 4 (subcubic graph reduction)"
+      lean: "BeamRefinementChallenge.graph_reduction"
+      module: "BeamRefinement.Solution"
+      status: stated
+    - source: "Theorem 4 (forced minimum length)"
+      lean: "BeamRefinementChallenge.rail_forces_minimum_length"
+      module: "BeamRefinement.Solution"
+      status: stated
