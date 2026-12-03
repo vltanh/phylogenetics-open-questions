@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Whole-motif rewards in a segment-based profile merge}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+DIALIGN-T asks how to incorporate local multiple alignments in its final assembly. We study a merge of two fixed ordered profiles that rewards a supplied local alignment only when all its projected residue correspondences hold. When each motif projects to a consecutive diagonal, overlapping complete motifs can be scored jointly in $O(B\log(B+1))$ arithmetic and comparison operations on $B$ projected motifs, with no grid proportional to profile lengths. With arbitrary gaps the decision problem is NP-complete even for unit rewards and two matched column pairs per motif. Splitting gapped motifs into diagonal runs gives an efficiently computable upper bound and a candidate alignment whose complete-motif score is a lower bound.
+\end{abstract}
+
+\section{DIALIGN's assembly question}
+Subramanian, Weyer-Menkhoff, Kaufmann and Morgenstern propose improving DIALIGN-T's multiple-alignment stage by feeding it local alignments involving multiple sequences instead of individual pairwise fragments. Their stated goal is better sensitivity to locally conserved motifs \cite[p.~11]{dialignt}. In this setting \emph{multiple local alignment} means one alignment involving several rows. It can be one of several overlapping or conflicting hypotheses at a locus.
+
+DIALIGN-TX constructs and merges subalignments progressively and compares its progressive result to a direct greedy result. It still selects individual pairwise fragments, using a conflict graph to try to avoid unreliable fragments in a merge \cite[Fig.~1 and \S\S2.1--2.2]{tx}. A later DIALIGN method constructs partial columns using minimum cuts, converts persistent correspondences into maximal pairwise anchors and extends the anchors with DIALIGN \cite[\S\S3.2--3.5]{mincut}. Pitschi et al.\ detect multiway local similarities by MS4, repair the resulting partial columns, and split them into segment pairs for the anchor input of DIALIGN 2. They report no improvement for DIALIGN on the global BAliBASE 3 benchmark \cite[Methods and Results]{msfour}. Anchored DIALIGN accepts pairwise segment constraints \cite{anchored}. Lenhof et al.\ give an exact generalized-maximum-trace approach to selecting consistent weighted segment pairs \cite[Theorem~1 and pp.~205--207]{lenhof}. All provide ways to exploit local evidence. Our setting takes each supplied local alignment as the scoring unit and assigns a reward only to its complete realization.
+
+We fix a total column order in each of two disjoint profiles. This is a restricted setting for one progressive merge. DIALIGN-TX reasons about consistency with accepted fragments, which may permit more than one ordering within a child alignment. We keep the supplied orders. The algorithm can take multiple such steps if the user supplies the relevant evidence at each step. Our statements concern one merge with the declared rewards, and do not address an optimum across all guide-tree choices or measure biological sensitivity.
+
+\section{Profile projection and scoring}
+Let the lengths of the profiles be $n,m$. A merge preserves every child column and its order, inserting gaps as needed. It identifies a set $M$ of cross-profile column pairs $(i,j)$. Its pairs must form a strictly increasing chain: two distinct pairs $(i,j),(i',j')$ satisfy either $i<i'$ and $j<j'$, or both reverse inequalities. Conversely, every such chain can be completed to a merge by interleaving the intervening unmatched columns as single-profile columns. In particular, the union of several feasible chains is feasible exactly when it has no incompatible pair of distinct prescribed matches. This conclusion uses fixed total child orders.
+
+A local multirow alignment provides a list of columns of residue coordinates, interpreted as required residue correspondences. Each local column must project to at most one column in each child profile and respect the child orders. Within-child matches are then already present. Each local column containing residues from both children requires one cross-profile column pair. We assume the resulting nonempty set $P_b$ of required pairs forms an increasing chain for each input bundle $b$. The emitted merge can include additional matches. A motif does not prescribe that its local gaps be preserved as gaps, and columns involving only one child impose no new cross-profile pairs. This is the usual positive constraint interpretation of alignment evidence.
+
+For nonnegative supplied weights $w_b$, the reward of a merge with matching $M$ is
+\[
+S(M)=\sum_b w_b\,\mathbf 1\{P_b\subseteq M\}.
+\]
+Bundle identifiers distinguish separate contributions. Compatible overlapping bundles may each receive full credit. Applications can discard duplicate evidence or calibrate weights before using this objective. We make no claim that these contributions are independent statistical observations.
+
+\section{Exact sweep for consecutive motifs}
+A diagonal interval with offset $d$ and inclusive endpoints $a,b$ is
+$R_d(a,b)=\{(i,i+d):a\le i\le b\}$. Here all bundles have $P_\ell=R_{d_\ell}(a_\ell,b_\ell)$, and their specified intervals lie within the two profiles. A local multirow motif may be gapped within its rows and still have a consecutive projected diagonal. Conversely, a local pairwise fragment can project to a nonconsecutive collection if pre-existing child alignments insert columns between its paired residues.
+
+A matching decomposes into maximal consecutive diagonal runs. Every completely realized bundle lies within exactly one such run. Define the weight contributed by a run by
+\[
+W_d(s,t)=\sum_{\ell:\,d_\ell=d,\ s\le a_\ell,\ b_\ell\le t} w_\ell.
+\]
+Within each run containing a positive-weight bundle, trim the run to the least first coordinate and greatest last coordinate of its realized positive-weight bundles. Delete runs without positive weight. This preserves a valid chain and its full reward. Thus, it suffices to consider runs starting at input start positions and ending at input end positions of the same offset. The number of possible runs can be quadratic.
+
+Let $E_d(t)$ be the optimum run-chain score of a run chain ending at $(t,t+d)$, for a permitted endpoint. For a candidate start $(s,s+d)$ define
+\[
+D_d(s)=\max\left(\{0\}\ \cup\
+ \{E_e(u): u<s,\ u+e<s+d\}\right).
+\]
+The predecessor conditions express disjoint, collinear runs, and allow runs on the same offset to be immediately consecutive. Set
+\begin{equation}
+E_d(t)=\max_{\substack{s\le t\\s\text{ a start on }d}}
+       \bigl[D_d(s)+W_d(s,t)\bigr].
+\label{eq:dp}
+\end{equation}
+
+\begin{theorem}
+Given $B$ consecutive-diagonal bundles with nonnegative weights, the maximum of $0$ and all values in \eqref{eq:dp} equals $\max_M S(M)$. A maximizing run chain can be obtained in $O(B\log(B+1))$ arithmetic and comparison operations and $O(B)$ auxiliary storage after projection. The compact traceback has at most $B$ runs.
+\end{theorem}
+
+\begin{proof}
+Combining a valid predecessor and a run in \eqref{eq:dp} preserves strict increase in both coordinates. Each recorded bundle contribution comes from a fully realized bundle. Because the selected runs are disjoint, a bundle cannot be counted twice. When consecutive runs on the same offset join, their union may earn extra credit for spanning bundles, so the chain's recorded score is at most the true score of its merge. In the other direction, the trimmed maximal runs of a best matching are valid and, when scored separately, count every positive contribution to that matching. They can be represented by this recurrence by induction on the ending row. Therefore the optimum recurrence value equals the best merge score. Traceback returns a merge attaining it.
+
+For the sparse implementation, process first coordinates of start or end events in sorted order. At row $s$, activate all starts before considering any run ending at $s$. A maximum-prefix variant of a Fenwick tree \cite{fenwick}, indexed by compressed second coordinates of ends, supplies $D_d(s)$ from previously processed rows and ends with second coordinate strictly below $s+d$. Each offset $d$ has an additional binary tree over the sorted start coordinates on that offset. At its activation, a start holds value $D_d(s)$. Each motif ending at row $t$ adds $w_\ell$ to all starts $s\le a_\ell$ on its offset. Those starts are already active. A prefix addition takes logarithmic time using a tree that stores subtree maxima and deferred uniform increments. The root's maximum after processing all endings at $(t,t+d)$ is exactly \eqref{eq:dp}. Store an index attaining the maximum and append its end record to the Fenwick tree. This update has no effect on starts in the same row because their queries already ran. There are $O(B)$ events and records. The sum of the trees' sizes is $O(B)$, and each event takes logarithmic time.
+\end{proof}
+
+Morgenstern's sparse fragment-chain recurrence also uses a prefix optimum at a fragment start \cite[pp.~948--949]{sparse}. Its chaining order requires fragments in a chain to be strictly disjoint in both sequences. Here a selected run can simultaneously score all overlapping input motifs it contains. The prefix addition accounts for those objectives while avoiding explicit enumeration of the quadratic family of possible runs. With explicitly listed motif columns, projection first takes time proportional to the input evidence and profiles. The arithmetic bound has the usual dependence on coordinate and weight encoding for bit operations. Emitting full aligned rows costs their output size.
+
+\section{Gapped motifs}
+\begin{theorem}
+Given two fixed ordered profiles, an explicitly listed library of motifs with two required column pairs each, and a score threshold, deciding whether a merge attains the threshold is NP-complete. This holds when all weights are one and the two pairs of each motif are separated by a skipped column in at least one child profile.
+\end{theorem}
+
+\begin{proof}
+A certificate can list realized motifs and their prescribed pairs. One can check the union for strict increase and count its reward in polynomial time. Every such union extends to a full merge, so these certificates suffice.
+
+Reduce from Simple Max-Cut \cite[\S1, pp.~239--243]{maxcut}. For a simple graph on vertices $i=1,\ldots,N$, give the left profile $N$ columns and the right profile $3N$. Define the two possible matches $p_i^a=(i,3i-2+a)$ for $a\in\{0,1\}$. They conflict at left column $i$. All choices at different vertices are compatible in increasing vertex order. For every edge $\{i,j\}$ with $i<j$, introduce two unit-reward motifs
+\[
+ \{p_i^0,p_j^1\},\qquad \{p_i^1,p_j^0\}.
+\]
+Each motif is internally increasing. Its right coordinates differ by at least two, even for adjacent vertices. Assigning sides of a cut matches each vertex to its chosen right column and earns exactly one reward per cut edge. Conversely, from any merge take the chosen side for each vertex whose match is $p_i^a$, and assign missing choices arbitrarily. Every earned motif corresponds to an edge crossing this cut, and at most one of the two motifs per edge can earn reward. Thus the optimal values agree. The graph construction is polynomial and leaves the threshold unchanged. If multirow motif columns are desired, take two rows per profile with all residues present and assign the corresponding pair's full set of four residues to each motif column. This induces the same pairs and does not change the optimum.
+\end{proof}
+
+\begin{theorem}[Run relaxation]
+Split each bundle into its maximal consecutive diagonal pieces $P_{b,r}$. Give the pieces nonnegative weights $v_{b,r}$ summing to $w_b$. The optimum $U$ of this consecutive-bundle problem upper bounds the original optimum. For any alignment $M$, its full-bundle score $S(M)$ is a lower bound. In particular, evaluating the traceback of the relaxation gives a pair of certified bounds. Dividing weights further among individual matched pairs produces an upper bound at least as large as $U$ when the total mass of each piece is preserved.
+\end{theorem}
+
+\begin{proof}
+For every merge, a realized whole bundle earns exactly its original score from the pieces. An unrealized one contributes zero to the original score and possibly a nonnegative partial score to the relaxation. This proves dominance pointwise before maximization. The same argument for each piece proves the further splitting bound. Feasibility of the relaxed traceback is independent of how its score was calculated.
+\end{proof}
+
+The implementation divides weight across a bundle's pieces proportionally to the number of required pairs. It also evaluates a best alignment using only the contiguous bundles and a strongest single motif when the bounds differ. It returns the best complete-bundle score of these candidates and the same upper bound. The bound can be strict: the construction on a triangle has maximum cut two. Each vertex then has weight one on either of its two choices after splitting into single-pair pieces, so the relaxed optimum is three.
+
+\section{Executable check}
+The supplied four-row fixture fixes two aligned rows in each child. Two multirow motifs of weight four share one projected pair on offset zero. A shifted two-column candidate of weight seven conflicts with both. Accepting whole motifs greedily by reward would accept the seven first. The exact algorithm preserves both motifs and certifies score eight. This demonstrates the difference for this class of local evidence and fixed profiles. Whether the new objective improves biological sensitivity is a separate empirical question.
+
+The reference program also accepts implicit profile dimensions and compact diagonal intervals. It was checked against every monotone matching for 600 consecutive and 350 arbitrary gapped library instances and against the cut construction for all 75 simple graphs on up to four labeled vertices. A compressed test with implicit trillion-column profiles checks that it does not allocate an array indexed by sequence length. Candidate motif discovery and incorporation of this merge into the historical DIALIGN code remain open.
+
+\paragraph{Credit.}
+Amarendran R.~Subramanian, Jan Weyer-Menkhoff, Michael Kaufmann and Burkhard Morgenstern posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed the algorithms, proofs, executable checks and draft Lean statements. Lean and Comparator are deferred.
+
+\begin{thebibliography}{9}
+\bibitem{dialignt} A.~R. Subramanian, J. Weyer-Menkhoff, M. Kaufmann and B. Morgenstern. DIALIGN-T: An improved algorithm for segment-based multiple sequence alignment. \emph{BMC Bioinformatics} 6:66, 2005. \href{https://doi.org/10.1186/1471-2105-6-66}{doi:10.1186/1471-2105-6-66}.
+\bibitem{tx} A.~R. Subramanian, M. Kaufmann and B. Morgenstern. DIALIGN-TX: Greedy and progressive approaches for segment-based multiple sequence alignment. \emph{Algorithms for Molecular Biology} 3:6, 2008. \href{https://doi.org/10.1186/1748-7188-3-6}{doi:10.1186/1748-7188-3-6}.
+\bibitem{mincut} E. Corel, F. Pitschi and B. Morgenstern. A min-cut algorithm for the consistency problem in multiple sequence alignment. \emph{Bioinformatics} 26(8), 1015--1021, 2010. \href{https://doi.org/10.1093/bioinformatics/btq082}{doi:10.1093/bioinformatics/btq082}.
+\bibitem{msfour} F. Pitschi, C. Devauchelle and E. Corel. Automatic detection of anchor points for multiple sequence alignment. \emph{BMC Bioinformatics} 11:445, 2010. \href{https://doi.org/10.1186/1471-2105-11-445}{doi:10.1186/1471-2105-11-445}.
+\bibitem{anchored} B. Morgenstern, S. J. Prohaska, D. P\"ohler and P. F. Stadler. Multiple sequence alignment with user-defined anchor points. \emph{Algorithms for Molecular Biology} 1:6, 2006. \href{https://doi.org/10.1186/1748-7188-1-6}{doi:10.1186/1748-7188-1-6}.
+\bibitem{lenhof} H.-P. Lenhof, B. Morgenstern and K. Reinert. An exact solution for the segment-to-segment multiple sequence alignment problem. \emph{Bioinformatics} 15(3), 203--210, 1999. \href{https://doi.org/10.1093/bioinformatics/15.3.203}{doi:10.1093/bioinformatics/15.3.203}.
+\bibitem{sparse} B. Morgenstern. A space-efficient algorithm for aligning large genomic sequences. \emph{Bioinformatics} 16(10), 948--949, 2000. \href{https://gobics.de/burkhard/papers/space.pdf}{Author's paper}.
+\bibitem{fenwick} P.~M. Fenwick. A new data structure for cumulative frequency tables. \emph{Software: Practice and Experience} 24(3), 327--336, 1994. \href{https://doi.org/10.1002/spe.4380240306}{doi:10.1002/spe.4380240306}.
+\bibitem{maxcut} M.~R. Garey, D.~S. Johnson and L. Stockmeyer. Some simplified NP-complete graph problems. \emph{Theoretical Computer Science} 1(3), 237--267, 1976. \href{https://doi.org/10.1016/0304-3975(76)90059-1}{doi:10.1016/0304-3975(76)90059-1}.
+\end{thebibliography}
+\end{document}
