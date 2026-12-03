@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Nonunit Gumbel slopes for probabilistic local Viterbi scores"
+  description: "Normalized local profiles with prescribed nonunit optimal-score Gumbel slopes and an ungapped unit-slope class."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.PR", "q-bio.QM"]
+  msc2020: ["60G70", "60G50", "92D20"]
+sources:
+  - title: "Nonunit Gumbel slopes for probabilistic local Viterbi scores"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "The manuscript and exact Viterbi score check are bundled."
+  - title: "A probabilistic model of local sequence alignment that simplifies statistical significance estimation"
+    authors: ["Sean R. Eddy"]
+    type: article
+    id: "doi:10.1371/journal.pcbi.1000069"
+    location: "PLoS Computational Biology 4(5), e1000069 (2008)"
+    relationship: background
+    note: "Viterbi score on p. 2, first conjecture on p. 3, Figure 1C, and target length model on pp. 8–9."
+    author_endorsement: not-contacted
+  - title: "Cramér's estimate for the reflected process revisited"
+    authors: ["Ronald A. Doney", "Philip S. Griffin"]
+    type: article
+    id: "doi:10.1214/18-AAP1399"
+    location: "The Annals of Applied Probability 28(6), 3629–3651 (2018)"
+    relationship: background
+    note: "Equations (1.1)–(1.3) on p. 3630 give the nonlattice excursion-height estimate."
+    author_endorsement: not-contacted
+status:
+  scope: "Six draft statements with unfinished proofs."
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Derived the local profiles, wrote the proof and Lean statements, and implemented exact finite-score checks. The-Anh Vu-Le directed the investigation."
+fidelity:
+  divergences: "The maximal-segment lemma is stated for finite-alphabet increments, which suffices for both profiles. It includes an empty interval of score zero and directly gives the perturbed and length-restricted limit. The main theorems express natural-log score thresholds as odds to handle zero-weight paths. Rescaling to other bases and conditioning on target length are deterministic changes of the threshold."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "An independent exact state recursion checked the finite-score formula in both hit modes. Lean and Comparator were deferred."
+alignment:
+  namespace: "ViterbiGumbelChallenge"
+  statements:
+    - source: "Equation (1), one-domain reduction"
+      lean: "ViterbiGumbelChallenge.one_domain_reduction"
+      module: "ViterbiGumbel.Solution"
+      status: draft
+    - source: "Lemma 1, maximal segment CDF after length restriction and perturbation"
+      lean: "ViterbiGumbelChallenge.segment_max_limit"
+      module: "ViterbiGumbel.Solution"
+      status: draft
+    - source: "Theorem 2 proof, profile normalization, nonlattice condition and moment root"
+      lean: "ViterbiGumbelChallenge.multiplier_properties"
+      module: "ViterbiGumbel.Solution"
+      status: draft
+    - source: "Theorem 2, prescribed nonunit Gumbel slope"
+      lean: "ViterbiGumbelChallenge.nonunit_viterbi_gumbel"
+      module: "ViterbiGumbel.Solution"
+      status: draft
+    - source: "Theorem 3, nonunit Gumbel limit with background-only inserts"
+      lean: "ViterbiGumbelChallenge.background_insert_gumbel"
+      module: "ViterbiGumbel.Solution"
+      status: draft
+    - source: "Theorem 4, unit-slope Gumbel limit for homogeneous ungapped profiles"
+      lean: "ViterbiGumbelChallenge.ungapped_viterbi_gumbel"
+      module: "ViterbiGumbel.Solution"
+      status: draft
+acknowledgements: "Sean R. Eddy, the Formal Phylogenetics catalogue, Lean and Mathlib."
