@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Q}{\mathcal Q}
+\title{Exact quartet recovery by QFM on small trees}
+\author{OpenAI Codex \\ Research direction by The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Warnow asks whether Quartet Fiduccia--Mattheyses recovers a binary tree
+from its full quartet set. We prove that the published score-and-rollback
+algorithm does so on at most 17 taxa, for every valid order or tie choice.
+The proof combines a product formula for quartet multiplicities after
+contraction with exact enumeration of all pass states at the required
+sizes. A six-taxon caterpillar has a reachable strict local maximum for
+single transfers, which a complete pass escapes.
+\end{abstract}
+
+\section{The published algorithm}
+
+For an unrooted binary leaf-labelled tree $T$, let $Q(T)$ contain its unique
+quartet on each four-element subset of leaves. Warnow~\cite[\S10.5.3,
+p.~251]{warnow} asks whether QFM returns $T$ on this exact input. The
+question concerns the heuristic, even though other methods recover $T$
+from $Q(T)$. Davidson et al.~\cite[Theorem~2]{davidson} use this
+recovery property as a hypothesis for a statistical consistency result,
+and Mahbub et al.~\cite[\S2.1, Theorem~1]{wqfm} call the property
+\emph{properness}.
+
+We use the original QFM of Reaz, Bayzid and Rahman~\cite[pp.~8--12 and
+supplement Table~S4]{qfm}. At each recursion the current taxa are $X$.
+Write a cut as $A\mid X\setminus A$, where each side has at least two
+taxa. A cut satisfies a quartet if its two pairs are on opposite sides.
+It violates the quartet if it gives a different $2:2$ split, and gives
+zero contribution when the split is $3:1$ or $4:0$. The score is
+$F(A)=s(A)-v(A)$, with $s$ and $v$ counting multiplicity. In a pass, all
+taxa start unlocked. Flip an eligible unlocked taxon to the other side
+and lock it. A flip is eligible if both sides still contain at least two
+taxa. The chosen flip maximizes gain and then the satisfied count, with
+ties free. The pass continues until no eligible unlocked taxon remains.
+Among the visited cuts with highest score, keep one if it improves
+strictly on the starting cut, and start another pass. A pass with no
+strict gain returns its starting cut, as in the paper's second worked
+pass and supplement Table~S4.
+
+Initialization scans the quartets in decreasing order of multiplicity,
+placing the two pairs of the first quartet on opposite sides and
+assigning the remaining taxa according to the paper's insertion
+rules. Both sides therefore have at least two taxa. On four taxa of a
+complete input, all observed records are copies of the same quartet.
+The seed is already the true cut and no flips are eligible. At sizes
+at least five our check admits \emph{every} feasible initial cut, so it
+covers the paper's legal initializations and orders.
+
+\section{Exhaustive pass guarantee}
+
+Allow each leaf $x$ a positive integer mass $m_x$. The single quartet on
+support $q$ has multiplicity $m(q)=\prod_{x\in q}m_x$. All original leaves
+start with mass~1. We call a cut an edge cut if it is induced by
+deleting an edge of the current tree.
+
+\begin{lemma}\label{lem:screen}
+Every complete pass starting at a feasible nonedge cut visits a strictly
+higher-scoring cut whenever the current tree has at least five
+leaves and total mass at most 17.
+\end{lemma}
+
+\begin{proof}
+Fix an anchor leaf, with canonical label zero. The remaining tree,
+viewed from the anchor's neighbour, is a rooted unordered full
+binary tree. The rooted shapes of size~1 consist of a single leaf.
+For size~$k$, join one shape of size~$i$ and one of size~$k-i$
+for every $1\le i\le k-i$ and each unordered pair at equal sizes.
+Every anchored shape occurs by induction on size. Assign canonical
+labels to the other leaves in traversal order, and enumerate all ordered
+positive mass vectors of the appropriate total. This covers every
+possible placement of masses and every tree up to label permutation,
+under which the pass rules are invariant.
+
+For each assignment, use binary masks, with $D$ the set of locked
+leaves, to enumerate the pass from a starting side $A_0$. The current
+side is $A=A_0\triangle D$. Put
+\[
+    E(D)=\{x\notin D: A\triangle\{x\}\text{ is feasible}\}.
+\]
+If $E(D)$ is empty, the path ends. Otherwise the possible next locked
+sets are $D\cup\{x\}$ for all $x\in E(D)$ that maximize
+$(F(A\triangle\{x\}),s(A\triangle\{x\}))$ lexicographically.
+The first component subtracts the same constant $F(A)$ from all
+candidates when written as a gain. Every complete pass is a path in this
+directed acyclic graph and conversely every maximal path is a complete
+pass. To test for a pass with no gain, discard any child with score above
+$F(A_0)$, and test reachability of a terminal vertex with $E(D)$ empty,
+using memoization on $D$. A chain whose only next moves increase the
+score above $F(A_0)$ does not reach a terminal vertex on the retained
+subgraph. The starting cuts are all feasible nonedges, identified in
+pairs by reversing the two sides. Cuts with an immediate strict gain
+need no search.
+
+For reproducibility, the exact integer score calculation can be
+written as a short polynomial. If the displayed quartet is $ab\mid cd$,
+let $x_i$ be $-1$ on the named side and $+1$ on the other. Put
+$U=x_ax_b+x_cx_d$, $V=(x_a+x_b)(x_c+x_d)$ and
+$W=x_ax_bx_cx_d$. The two contributions, before multiplication by
+the mass $m(q)$, are
+\begin{equation}\label{eq:fourier}
+     8F_q=-1-W+3U-V,\qquad 8s_q=1+W+U-V.
+\end{equation}
+For a $3:1$ split these vanish since $W=-1$ and $U=V=0$.
+For a $4:0$ split $(U,V,W)=(2,4,1)$, so they also vanish. For
+a displayed $2:2$ cut they give $(F_q,s_q)=(1,1)$, and for either
+crossed $2:2$ cut they give $(-1,0)$. Summing the weighted equations
+and evaluating the monomials over every cut by a Walsh--Hadamard
+butterfly yields the two integers for each visited state.
+\texttt{checks/exact.cpp} implements this enumeration. The terminal
+reachability count is zero for all the cases in Table~\ref{tab:enumeration};
+\texttt{checks/reference.py} also checks totals through twelve by direct
+quartet classification.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrr}
+\toprule
+Leaves & Shapes & Mass assignments & Nonedges & No first gain\\
+\midrule
+5 & 2 & 12,376 & 99,008 & 0\\
+6 & 3 & 37,128 & 816,816 & 1,560\\
+7 & 6 & 116,688 & 6,067,776 & 21,273\\
+8 & 11 & 267,410 & 30,484,740 & 101,197\\
+9 & 23 & 559,130 & 134,191,200 & 389,781\\
+10 & 46 & 894,608 & 441,936,352 & 926,460\\
+11 & 98 & 1,212,848 & 1,217,699,392 & 1,734,205\\
+12 & 207 & 1,280,916 & 2,595,135,816 & 2,330,424\\
+13 & 451 & 1,073,380 & 4,370,803,360 & 2,550,847\\
+14 & 983 & 668,440 & 5,458,481,040 & 1,929,023\\
+15 & 2,179 & 296,344 & 4,847,002,464 & 1,058,103\\
+16 & 4,850 & 82,450 & 2,699,248,100 & 352,090\\
+17 & 10,905 & 10,905 & 714,321,120 & 55,921\\
+\bottomrule
+\end{tabular}
+\caption{Complete checks with total mass at most 17. The last column counts the starting cuts needing a pass
+search.}
+\label{tab:enumeration}
+\end{table}
+
+\section{Contraction and recovery}
+
+\begin{lemma}\label{lem:contraction}
+Let $A\mid B$ be an edge cut of a tree carrying complete product
+multiplicities. In the call on $A$ with a dummy $d$ representing $B$, the
+quartets are exactly those of the corresponding contracted tree, with mass
+$m_d=\sum_{b\in B}m_b$ and the original masses on $A$. Total mass is
+unchanged.
+\end{lemma}
+
+\begin{proof}
+QFM retains all quartets wholly in $A$. It also retains each $3:1$ quartet
+with three leaves in $A$, replacing its leaf in $B$ by $d$. For any fixed
+triple $x,y,z\in A$ every choice of $b\in B$ gives the same quartet after
+replacement, because the entire side $B$ meets $A$ at a single edge. Thus
+the multiplicity for $\{x,y,z,d\}$ is
+\[
+    \sum_{b\in B}m_xm_ym_zm_b=m_xm_ym_zm_d.
+\]
+Every child support is entirely in $A$ or is of this latter form. The
+other child obeys the same rule.
+\end{proof}
+
+\begin{theorem}\label{thm:recovery}
+On every complete quartet input with positive integer product masses of
+total at most 17, the published QFM algorithm terminates and recovers
+the underlying unrooted binary tree, for all permitted ties. In
+particular, it recovers every $T$ on three to seventeen taxa given $Q(T)$.
+\end{theorem}
+
+\begin{proof}
+The pass procedure terminates because the score strictly increases at
+each accepted update and the cuts are finite. On at least five current
+leaves every terminal cut is an edge cut by Lemma~\ref{lem:screen}. On
+four leaves the initial cut is already the unique true cut, as noted
+above. On at most three leaves the binary unrooted tree is the star.
+
+For the mass-bounded recursive claim, any chosen edge is internal
+because the cut is feasible. The recursive calls each have fewer current
+leaves, since each removes at least two leaves and adds one dummy.
+Lemma~\ref{lem:contraction} supplies complete product inputs of the
+same total mass. Induction on the number of current leaves gives both
+child trees. To glue them, remove each dummy and join the resulting
+attachment vertices by an edge. This reinstates the chosen internal
+edge. All other edges are restored from the child splits by replacing
+the child's dummy by its original opposite-side leaf set. Thus the
+merged topology is $T$.
+\end{proof}
+
+\section{A reachable single-transfer obstruction}
+
+\begin{example}\label{ex:obstruction}
+Let $T$ be the six-leaf caterpillar with consecutive attachments
+$\{0,1\}$, $\{2\}$, $\{3\}$, $\{4,5\}$ along the internal path.
+Process $01\mid 23$ first and $45\mid 23$ second. These quartets tie
+for frequency and have the displayed orientations, so the
+initialization places $A=\{0,1,4,5\}$ opposite $\{2,3\}$. Its rank is
+$(F,s)=(-2,2)$. Every eligible move transfers one of $0,1,4,5$ and
+leads to rank $(-3,3)$. Nevertheless every full pass keeps a true
+$3:3$ cut. Up to end-cherry symmetries and spine reversal, a legal
+order is $0,1,3,2,4,5$, with successive scores
+$-3,6,9,6,-3,-2$. At step two the other member of the moved leaf's
+cherry is the unique best move. Step three adds the adjacent internal
+leaf to the remaining cherry on the named side. Step four transfers
+the other internal leaf. The last two orderings differ only by
+exchanging a cherry pair. These scores and ranks follow by
+classifying the fifteen quartet supports as in Eq.~\eqref{eq:fourier}.
+\end{example}
+
+The unrestricted question remains open. This analysis covers the published
+$s-v$ procedure including its no-gain return rule. The PAUP* modification
+mentioned by Warnow, the published QFM-F/QFM-FI variants of Mim et
+al.~\cite{mim}, and the republished C++ implementation have their own
+rules. In particular the C++ implementation scans for the latest
+maximum in its rollback log even at zero gain, whereas the published
+worked example returns the starting cut with zero gain.
+
+\paragraph{Credits.}
+Tandy Warnow posed the question. Rezwana Reaz, Md. Shamsuzzoha Bayzid and
+M. Sohel Rahman designed QFM. The-Anh Vu-Le directed the research.
+OpenAI Codex developed the enumeration and argument, and wrote the
+manuscript and draft Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow, \emph{Computational Phylogenetics},
+Cambridge University Press, ISBN 9781107184718, 2017 online.
+\href{https://doi.org/10.1017/9781316882313.012}{Chapter 10}.
+\bibitem{qfm} R. Reaz, M. S. Bayzid and M. S. Rahman,
+Accurate phylogenetic tree reconstruction from quartets: a heuristic
+approach, \emph{PLOS ONE} 9 (2014), e104008.
+\href{https://doi.org/10.1371/journal.pone.0104008}{doi:10.1371/journal.pone.0104008}.
+\bibitem{davidson} R. Davidson, P. Vachaspati, S. Mirarab and T. Warnow,
+Phylogenomic species tree estimation in the presence of incomplete
+lineage sorting and horizontal gene transfer,
+\emph{BMC Genomics} 16 (2015), S1.
+\href{https://doi.org/10.1186/1471-2164-16-S10-S1}{doi:10.1186/1471-2164-16-S10-S1}.
+\bibitem{wqfm} M. Mahbub, Z. Wahab, R. Reaz, M. S. Rahman and M. S. Bayzid,
+wQFM: highly accurate genome-scale species tree estimation from weighted
+quartets, \emph{Bioinformatics} 37 (2021), 3734--3743.
+\href{https://doi.org/10.1093/bioinformatics/btab428}{doi:10.1093/bioinformatics/btab428}.
+\bibitem{mim} S. A. Mim, M. Zarif-Ul-Alam, R. Reaz, M. S. Bayzid
+and M. S. Rahman, Quartet Fiduccia--Mattheyses revisited for larger
+phylogenetic studies, \emph{Bioinformatics} 39 (2023), btad332.
+\href{https://doi.org/10.1093/bioinformatics/btad332}{doi:10.1093/bioinformatics/btad332}.
+\end{thebibliography}
+\end{document}
