@@ -1,0 +1,1 @@
+The standalone archive bundles the pinned Lean project, generated draft challenge and solution modules, matching metadata, manuscript, and source checks. Verify it with `sha256sum -c SHA256SUMS`. Seven theorem proof bodies are unfinished. Lean and Comparator are deferred.
