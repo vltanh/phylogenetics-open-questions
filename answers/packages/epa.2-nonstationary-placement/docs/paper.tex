@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{example}{Example}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\pair}{\mathcal Q}
+\title{Nonstationary short-read placement with quartet confidence sets}
+\author{A draft for the phylogenetics open-question catalogue\\The-Anh Vu-Le (research direction), with OpenAI Codex}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given a correct reference topology and homologous read columns, pairwise joint determinants give an exact quartet direction under a general Markov model with positive invertible transitions. Taxa may share an identical composition despite belonging to different sides of the quartet. We evaluate these directions on a predetermined edge-centroid hierarchy. A simultaneous bound only on the unknown true path gives a finite-sample confidence set of placement edges, without assuming independent quartet errors. The guarantee allows bounded column corruption and site-specific root composition with common edge transitions. Two placements with the same reference law can be arbitrarily hard to distinguish at any fixed read length. It can retain an unresolved reference region when the read lacks the signal needed for an edge call.
+\end{abstract}
+
+\section{Question and model}
+
+Berger, Krompass and Stamatakis~\cite[Conclusion, p.~301]{epa} ask how to assign short reads when sequences have acquired the same nucleotide or amino acid composition independently. They distinguish this from their preceding proposal to improve the alignment of a read using its candidate placement. We consider placing a read on an edge of a correct unrooted binary reference tree with $n\ge3$ old leaves. The true augmented tree is formed by subdividing one old edge, then adding the query as a new leaf. The input consists of $L\ge1$ common, homologous, fully observed columns of the query and reference. The column mask, which can select a fixed structural region or specified read coordinates, is assumed fixed independently of the sampled letters. We discuss assignment to an edge given these columns.
+
+Let $k\ge2$ denote the alphabet size. In each clean column the letters evolve independently down the branches conditional on their parent letters, with a strictly positive invertible row-stochastic $k\times k$ transition matrix on every oriented edge. These edge matrices are common across the clean columns and need not be the same across edges. Clean columns are independent. Their root distributions may vary by column, with a strictly positive average root distribution. The average clean column distribution on the entire tree is the general Markov law at the averaged root distribution, because the tree law is linear in that distribution. Thus the expected empirical pair tables target one general Markov law when all tables use the same fixed column mask. No two tip compositions are assumed different.
+
+Lake~\cite[pp.~1455--1457]{lake} derives additive paralinear distances by normalizing pair table determinants with endpoint marginal products. Lockhart et al.~\cite[Methods, Eqs.~(1)--(3)]{lockhart} derive the general-model LogDet construction and describe its consistency for compositionally heterogeneous data. The quartet direction at a ternary reference node and recursive separator search are already in Q-RAND~\cite[Lemma~1 and Theorem~2]{wu}, the node-query method of Truszkowski et al.~\cite[Definitions and Quartet weights]{trusz}, and Sparse Neighbor Joining~\cite[\S3.2.1]{snj}. The catalogue Willson draft~\cite[Trusted adaptive search]{willson} gives an edge-count version with a trusted quartet oracle. The Macaulay draft~\cite[The observable part of an additive-tree attachment]{macaulay} analyzes fixed landmark panels and calibrates supplied distances. We use the existing navigation principle with a determinant oracle and prove finite-read guarantees along a single deterministic search path.
+
+\section{Quartet direction under arbitrary tip compositions}
+
+Write $J_{xy}(i,j)=\prob(X_x=i,X_y=j)$ in the averaged clean law and $p_x(i)=\prob(X_x=i)$. For an unordered pair let
+\[
+ r_{xy}=k^k|\det J_{xy}|,\qquad \Delta_x=\prod_{i=1}^k p_x(i).
+\]
+For a split $xy|zt$ of four leaves, use the score $S_{xy|zt}=r_{xy}r_{zt}$. Maximizing this over the three possibilities uses no logarithm, matrix inverse or divisions by empirical tip frequencies. For nonzero pair determinants the winner agrees with the paralinear quartet method of Casanellas et al.~\cite[Eq.~(1) and Theorem~A.3]{casa}, because its score is $\log(S_{\rm split}/\max_{\rm other}S_{\rm other})$. Jaffe et al.~\cite[\S5]{jaffe} likewise use multiplicative quartet comparisons for whole-tree reconstruction. The population calculation below records the ratio needed for the placement error analysis.
+
+\begin{theorem}[Exact quartet direction]\label{thm:quartet}
+The true induced quartet is the unique largest-score split. The two wrong scores tie. Each equals the true score times
+\[
+ \prod_{uv\in I}\frac{|\det J_{uv}|^2}{\Delta_u\Delta_v}\in(0,1),
+\]
+where $I$ is the set of original edges on the internal path of the induced quartet. The conclusion allows equal tip marginals across a true split.
+\end{theorem}
+\begin{proof}
+For an intermediate vertex $v$ on the $x$--$y$ path, conditional independence gives $J_{xy}=J_{xv}\diag(p_v)^{-1}J_{vy}$. Set $d_{xy}=|\det J_{xy}|/\sqrt{\Delta_x\Delta_y}$, so $d_{xy}=d_{xv}d_{vy}$. Each edge factor is positive and strictly less than one. Indeed, $d_{uv}^2=|\det P_{u\to v}\det P_{v\to u}|$, and the reverse kernel from Bayes' rule is positive and invertible. In either direction a positive stochastic matrix has rows of Euclidean norm strictly below one, so its absolute determinant is below one by Hadamard's inequality.
+
+For the true quartet, the product $d_{xy}d_{zt}$ uses all pendant paths once. Both wrong splits additionally use the internal path twice. The same positive factor $k^{2k}\sqrt{\Delta_x\Delta_y\Delta_z\Delta_t}$ converts each product into the score $S$. This proves the ratio and its strictness. The true split has a nonempty internal path because the augmented tree is binary.
+\end{proof}
+
+\begin{example}
+On quartet $aq|bc$, root at the branch point of $a$ and $q$ with uniform four-state composition. Use on every edge a matrix of the form $(I+\mathbf1\pi^\top)/2$, with a possibly different vector $\pi$ on each edge. Use $\pi=(7,3,3,3)/16$ on the internal edge, so its far endpoint has composition $(11,7,7,7)/32$. For the terminal edges to $a,q,b,c$, use respectively the uniform vector, $(12,4,8,8)/32$, $(9,5,9,9)/32$ and $(11,7,7,7)/32$. Then $q$ and $b$ have the identical composition $(10,6,8,8)/32$ despite opposite sides of the true split. The composition of $a$ differs from $q$'s. Each edge transition has determinant $1/8$. The two wrong quartet scores are $64/3773$ times the score of $aq|bc$.
+\end{example}
+
+\section{A reference index and perturbation radii}
+
+At any internal reference vertex $v$, choose one old leaf from each of its three incident directions in the whole tree. The quartet of these leaves and the query is a direction test. The representative paired with the query in the true quartet lies on the side containing the true edge. This holds even if that edge is incident to $v$, because the new attachment vertex separates the paired tips from $v$.
+
+Precompute a deterministic search tree whose nodes are connected candidate subtrees. If there are $m>1$ candidate edges, choose an original internal vertex for which the three incident directions partition the candidates into groups of size at most $\lceil m/2\rceil$. Groups include the incident edge if it is a candidate. For existence, direct an arrow out of each vertex of the candidate subtree along any direction holding more than $\lceil m/2\rceil$ candidates. There is at most one such direction. The two directions across one edge have counts adding to $m+1$, so the arrows cannot form a 2-cycle. A finite tree with no directed cycles has a sink. A degree-one candidate vertex would have all $m$ candidates in its only direction, so a sink is an original internal vertex. A traversal computes all the counts for a connected candidate set in $O(m)$ operations. At each depth the edge sets are disjoint, the depth is at most $H=\lceil\log_2(2n-3)\rceil$, and each leaf is one edge. A node has at least two nonempty children, so the hierarchy uses $O(n)$ nodes and takes $O(n\log n)$ to build. Choosing representatives by a fixed leaf order takes two passes of the reference tree. It suffices to return a hierarchy node to represent a candidate set; listing its edges also costs their count.
+
+\begin{lemma}[Determinants on the probability simplex]\label{lem:perturb}
+Write $R(A)= k^k|\det A|$ for a nonnegative $k\times k$ table $A$ with total mass one. Then $0\le R(A)\le1$, and for two such tables
+\[
+ |R(A)-R(B)|\le C_k\|A-B\|_1,\qquad C_k=\frac{k^k}{(k-1)^{k-1}},
+ \qquad \|M\|_1=\sum_{i,j}|M_{ij}|.
+\]
+\end{lemma}
+\begin{proof}
+Hadamard bounds an absolute determinant by the product of column masses, since each column's Euclidean norm is at most its mass. The product is at most $k^{-k}$ by the arithmetic--geometric mean inequality. At any table on the segment from $A$ to $B$, a cofactor is bounded by the product of the other $k-1$ column masses by the same argument on its minor. Their sum is at most one, so the cofactor is at most $(k-1)^{-(k-1)}$ in absolute value. Integrate the derivative of $\det$ on this segment, then apply $||x|-|y||\le |x-y|$ and scale.
+\end{proof}
+
+Observe the $L$ clean columns after at most $b$ of them have been arbitrarily replaced. The indices and replacements may depend on the clean data. This model includes bounded letter errors within a fixed homologous column mask. Use $0\le b\le L$. For confidence level $1-\alpha$, with $0<\alpha<1$, take
+\begin{equation}\label{eq:rad}
+ \eta=\sqrt{\frac{2}{L}\log\!\left(\frac{6H\,2^{k^2}}{\alpha}\right)}
+                   +\frac{2b}{L},\qquad \rho=C_k\eta .
+\end{equation}
+For each quartet compute the six empirical tables $\widehat J_{xy}$ from the supplied columns. Give each $r_{xy}$ the interval $[\max(0,R(\widehat J_{xy})-\rho),\min(1,R(\widehat J_{xy})+\rho)]$. A split's endpoints are the products of the corresponding endpoint pairs. Descend if a nonempty child's split has lower endpoint strictly above the upper endpoints of all other nonempty children's splits. If no such child exists, return the current candidate subtree. A singleton is returned as an edge. The greedy alternative descends by largest empirical score amongst nonempty children with a fixed tie rule.
+
+\begin{theorem}[One-path coverage and exact calls]\label{thm:coverage}
+For a fixed true attachment edge, the confidence procedure returns a subtree containing it with probability at least $1-\alpha$. Along its deterministic true path, let $g>0$ be the minimum gap between the true score and a competing candidate score. On the same event, the procedure returns the true singleton if $g>8\rho$. The greedy procedure returns the true edge with probability at least $1-\alpha$ if $g>4\rho$. Both read traversals require at most $H$ quartet queries and $O((L+k^3)\log n)$ arithmetic operations with a tabulated reference alignment and ordinary determinant elimination.
+\end{theorem}
+\begin{proof}
+Fix the true edge and the old tree index. The sequence of index nodes leading to that edge is determined before observing the columns. For each of its pair tables, let $J^0$ be the clean empirical table and $J$ its mean. If $\|J^0-J\|_1>t$, some subset of the $k^2$ cells has positive mass discrepancy greater than $t/2$, since both tables sum to one. For each subset, the discrepancy is an average of centered independent indicators, with possibly different means. The one-sided Hoeffding bound gives probability at most $\exp(-Lt^2/2)$ for exceeding $t/2$. The union over the subsets yields $2^{k^2}\exp(-Lt^2/2)$. At most $6H$ tables occur on the fixed true path, and each contaminated column moves at most $2/L$ mass in the $\ell_1$ norm. With probability at least $1-\alpha$ all contaminated empirical tables on this path have $\ell_1$ error at most $\eta$.
+
+On that event the determinant and score intervals on the true path contain their population quantities by Lemma~\ref{lem:perturb}. The largest population score belongs to the true child. A certified move cannot pick a wrong child while still on the true path, and a stop there retains the true edge. No interval property is needed off that path. This is a coverage statement about the returned set, and gives no conditional coverage guarantee given that it is a singleton.
+
+Each determinant endpoint differs from its population value by at most $2\rho$. Since the factors are in $[0,1]$, the corresponding split score endpoints differ from the population score by at most $4\rho$. A gap greater than $8\rho$ therefore forces each certified move. Empirical determinants have error at most $\rho$, giving empirical score errors at most $2\rho$ and the claimed greedy gap. The time bound follows by scanning the six pair tables on the same $L$ positions and evaluating their six $k\times k$ determinants at each visited index node.
+\end{proof}
+
+\paragraph{Separately modeled site classes.}
+If the mask splits into prespecified classes that have different edge matrices, use the theorem on each nonempty class, on the same species topology, with its own length and replacement budget. Use $6RH$ in place of $6H$ in each radius for $R$ classes. Any fixed nonnegative weighting with at least one positive weight gives a unique population split winner from the weighted score sums. Sum the intervals with the same weights. The union bound proves coverage for that procedure, even if observations from different classes are dependent, provided the independent-column assumptions hold within each class. Pooling all letters under an unknown mixture of transition processes need not yield an additive paralinear metric.
+
+
+\section{How little information a short read may carry}
+
+\begin{theorem}[No uniform short-read edge call]\label{thm:impossible}
+For any $k\ge2$, fixed read length $L$, and $0<\epsilon<1/2$, there exist two positive invertible general Markov placements on different edges of the same three-leaf reference, with identical reference laws and identical query composition, whose $L$-column laws have total variation distance at most $2L\epsilon$. Every forced edge estimator has worst-case error at least $(1-2L\epsilon)/2$ on this pair. A set estimator with coverage $1-\alpha$ under both placements retains both edges with probability at least $1-2\alpha-2L\epsilon$ under either placement.
+\end{theorem}
+\begin{proof}
+Use a common strictly positive composition $\pi$ and define the refresh matrix $R_t=tI+(1-t)\mathbf1\pi^\top$ for $0<t<1$. It satisfies $R_s R_t=R_{st}$ and is positive invertible. Root at the reference center with composition $\pi$. Each of the three reference tips has pendant transition $R_{1/2}$. To attach the query on either edge, insert a vertex on that edge, with $R_{1-\epsilon}$ from the center to the inserted vertex and $R_{1/[2(1-\epsilon)]}$ on the remainder. Use $R_{1/2}$ on the query's pendant edge. The overall reference transition is unchanged, all tip compositions are $\pi$, and all edges meet the assumptions.
+
+Compare either placement to a common four-tip star with pendant transitions $R_{1/2}$ and root law $\pi$. In a coupling first generate the three reference letters using the augmented tree, then leave them unchanged in the star. Conditional on the center, they have the star's independent reference law because the two kernels on the divided edge compose to $R_{1/2}$. Generate the query in both trees with the same retention and refresh draws, starting from the inserted vertex in the augmented tree and from the center in the star. The star query conditional on the center is independent of the reference draws. Only a refresh along the newly introduced $R_{1-\epsilon}$ edge can give different query letters. This has probability $\epsilon$. A product coupling of the $L$ columns gives a total variation bound $L\epsilon$ from each placement to the star law, hence $2L\epsilon$ between placements.
+
+For two laws at total variation distance at most $\delta$, the sum of the two success probabilities of any estimator forced to choose a single edge is at most $1+\delta$. The event of choosing one edge is disjoint from choosing the other, and its probabilities differ by at most $\delta$. For a set estimator under either law, inclusion of its own true edge has probability at least $1-\alpha$, and inclusion of the other true edge has probability at least $1-\alpha-\delta$ by total variation. Their intersection has the stated bound. The same arguments cover randomized estimators by drawing the same auxiliary randomness.
+\end{proof}
+
+\paragraph{Scope and credits.}
+One can compute a conservative rational radius by replacing the logarithm in Eq.~\eqref{eq:rad} by $k^2+\lceil\log_2(6H/\alpha)\rceil$ and rounding the square root upward. The radius is conservative and may leave a large subtree for a short read. The method assumes the reference topology and column correspondences are given and targets an edge, with no inference of placement coordinates, unknown indels, joint alignment or model adequacy. Repeated placements can reuse the same index, and the confidence statement is per read. Simon A.~Berger, Denis Krompass and Alexandros Stamatakis posed the problem. The-Anh Vu-Le directed this research. OpenAI Codex developed the finite-read bounds, example, checks and draft Lean statements. A separate Codex agent independently reviewed the proofs.
+
+\begin{thebibliography}{99}
+\bibitem{epa} S. A. Berger, D. Krompass and A. Stamatakis. Performance, accuracy, and web server for evolutionary placement of short sequence reads under maximum likelihood. \emph{Systematic Biology} 60(3), 291--302, 2011. \href{https://doi.org/10.1093/sysbio/syr010}{DOI}.
+\bibitem{lake} J. A. Lake. Reconstructing evolutionary trees from DNA and protein sequences: paralinear distances. \emph{PNAS} 91(4), 1455--1459, 1994. \href{https://doi.org/10.1073/pnas.91.4.1455}{DOI}.
+\bibitem{lockhart} P. J. Lockhart, M. A. Steel, M. D. Hendy and D. Penny. Recovering evolutionary trees under a more realistic model of sequence evolution. \emph{Molecular Biology and Evolution} 11(4), 605--612, 1994. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040136}{DOI}.
+\bibitem{wu} G. Wu, M.-Y. Kao, G. Lin and J.-H. You. Reconstructing phylogenies from noisy quartets in polynomial time with a high success probability. \emph{Algorithms for Molecular Biology} 3, 1, 2008. \href{https://doi.org/10.1186/1748-7188-3-1}{DOI}.
+\bibitem{trusz} J. Truszkowski, Y. Hao and D. G. Brown. Towards a practical $O(n\log n)$ phylogeny algorithm. \emph{Algorithms for Molecular Biology} 7, 32, 2012. \href{https://doi.org/10.1186/1748-7188-7-32}{DOI}.
+\bibitem{snj} S. Kurt, A. Bouchard-C\^ot\'e and J. Lagergren. Sparse Neighbor Joining: rapid phylogenetic inference using a sparse distance matrix. \emph{Bioinformatics} 40(12), btae701, 2024. \href{https://doi.org/10.1093/bioinformatics/btae701}{DOI}.
+\bibitem{casa} M. Casanellas, J. Fern\'andez-S\'anchez, M. Garrote-L\'opez and M. Sabat\'e-Vidales. Designing weights for quartet-based methods when data are heterogeneous across lineages. \emph{Bulletin of Mathematical Biology} 85, 68, 2023. \href{https://doi.org/10.1007/s11538-023-01167-y}{DOI}.
+\bibitem{jaffe} A. Jaffe et al. Spectral neighbor joining for reconstruction of latent tree models. \emph{SIAM Journal on Mathematics of Data Science} 3(1), 113--141, 2021. \href{https://doi.org/10.1137/20M1365715}{DOI}.
+\bibitem{willson} Formal Phylogenetics project. Placing a new leaf from trusted quartet queries. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/a95711132fab6459aeb0da3679bc7d69d2645fe1/answers/packages/willson1999.1-trusted-quartet-placement}{Catalogue draft}.
+\bibitem{macaulay} Formal Phylogenetics project. What a fixed panel of taxa determines about a new placement. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/a95711132fab6459aeb0da3679bc7d69d2645fe1/answers/packages/macaulay2023.8-landmark-placement}{Catalogue draft}.
+\end{thebibliography}
+\end{document}
