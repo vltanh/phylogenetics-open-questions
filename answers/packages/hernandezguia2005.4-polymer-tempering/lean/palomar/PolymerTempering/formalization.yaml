@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Replica exchange for polymer sequence alignment"
+  description: "Exact two-row ladder calibration and a hot-chain obstruction for local polymer alignment dynamics."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.PR", "cs.DS", "q-bio.QM"]
+  msc2020: ["60J10", "68W20", "92D20"]
+sources:
+  - title: "Replica exchange for polymer sequence alignment"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "The manuscript, implementation and checks are bundled."
+  - title: "Simulated annealing algorithm for the multiple sequence alignment problem"
+    authors: ["M. Hernández-Guía", "R. Mulet", "S. Rodríguez-Pérez"]
+    type: article
+    id: "doi:10.1103/PhysRevE.72.031915"
+    location: "Physical Review E 72, 031915 (2005), equations (1)–(3), Figure 3 and Section V"
+    relationship: background
+    note: "Defines the score and move graph and proposes parallel tempering."
+    author_endorsement: not-contacted
+status:
+  scope: "Twelve uncompiled theorem statements with unfinished proofs."
+  sorry_count: 12
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Drafted the sampler, mathematical proofs, exact checks and Lean statements. The-Anh Vu-Le directed the research."
+fidelity:
+  divergences: "The energy-count table is stated by first-step decomposition. The gate computation defines the concrete two-row paths and the dynamics by finite kernels. The parallel worker scheduling and pseudorandom implementation are verified by Python. The full finite-kernel ergodicity argument and complexity analysis are in the manuscript."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Exact finite checks are executable. Independent mathematical review, Lean compilation and Comparator were deferred."
+alignment:
+  namespace: "PolymerTemperingChallenge"
+  statements:
+    - source: "Section 2, local move symmetry"
+      lean: "PolymerTemperingChallenge.local_reverse"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Theorem 1, connectedness of the local move graph"
+      lean: "PolymerTemperingChallenge.local_connected"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Theorem 1 and equation (1), exchange detailed balance"
+      lean: "PolymerTemperingChallenge.exchange_balance"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Section 3, exact projected gap-energy counting recurrence"
+      lean: "PolymerTemperingChallenge.histogram_step"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Theorem 2, energy rank formula with ties"
+      lean: "PolymerTemperingChallenge.swap_overlap"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Theorem 2, product total variation identity"
+      lean: "PolymerTemperingChallenge.swap_total_variation"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Theorem 2, fewest rungs of a feasible fixed grid"
+      lean: "PolymerTemperingChallenge.greedy_grid_optimal"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Theorem 2, continuous ladder size bound"
+      lean: "PolymerTemperingChallenge.continuous_ladder"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Section 4, need to pass through the gate"
+      lean: "PolymerTemperingChallenge.gate_necessary"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Lemma 3, exponential uniform-path gate estimate"
+      lean: "PolymerTemperingChallenge.gate_rare"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Theorem 4, first exit and cold marginal bounds"
+      lean: "PolymerTemperingChallenge.cold_obstruction"
+      module: "PolymerTempering.Solution"
+      status: draft
+    - source: "Theorem 4, swap lower bound for fine spacing"
+      lean: "PolymerTemperingChallenge.pointwise_swap"
+      module: "PolymerTempering.Solution"
+      status: draft
+acknowledgements: "Hernández-Guía, Mulet and Rodríguez-Pérez, the Formal Phylogenetics catalogue, Lean, and Mathlib."
