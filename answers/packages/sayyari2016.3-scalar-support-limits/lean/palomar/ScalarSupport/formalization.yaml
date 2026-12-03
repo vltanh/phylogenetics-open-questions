@@ -2,10 +2,8 @@
 version: v0.4
 project:
   name: Exact local posterior bounds from scalar quartet supports
-  description: A sharp range characterization and explicit Product Partition reduction for exact
-    local posterior support from calibrated scalar gene-topology supports. Covers every valid common
-    called support in [1/3,1]; hardness persists at any fixed cutoff below one. Uncompiled Lean proof
-    draft.
+  description: Sharp posterior intervals and an explicit Product Partition reduction for calibrated scalar
+    quartet supports.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -26,9 +24,9 @@ sources:
   - The-Anh Vu-Le
   type: original-proof
   location: docs/paper.pdf
-  relationship: other
-  note: Accompanying research draft. Algebraic and finite-certificate claims match the standalone
-    Lean Solution; complexity-class and bit-cost deductions are given in prose.
+  relationship: formalizes
+  note: Accompanying research draft. Algebraic and finite-certificate claims match the standalone Lean Solution;
+    complexity-class and bit-cost deductions are given in prose.
 - title: Fast Coalescent-Based Computation of Local Branch Support from Quartet Frequencies
   authors:
   - Erfan Sayyari
@@ -37,8 +35,8 @@ sources:
   type: article
   location: Molecular Biology and Evolution 33 (2016), 1654–1668
   relationship: background
-  note: Catalogue question sayyari2016.3 and MSC quartet probability law. The coalescent probability
-    law is the cited statistical model, not newly derived here.
+  note: Catalogue question sayyari2016.3 and MSC quartet probability law. The coalescent probability law
+    is the cited statistical model, not newly derived here.
   author_endorsement: not-contacted
 - title: Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees
   authors:
@@ -59,11 +57,11 @@ sources:
   type: article
   location: Bioinformatics 38 (2022), i413–i421
   relationship: background
-  note: Published uncertainty-marginalized quartet likelihood; its formula and observation-model
-    limitations are credited explicitly.
+  note: Published uncertainty-marginalized quartet likelihood; its formula and observation-model limitations
+    are credited explicitly.
   author_endorsement: not-contacted
-- title: 'Product partition and related problems of scheduling and systems reliability: Computational
-    complexity and approximation'
+- title: 'Product partition and related problems of scheduling and systems reliability: Computational complexity
+    and approximation'
   authors:
   - C. T. Ng
   - M. S. Barketau
@@ -73,220 +71,209 @@ sources:
   type: article
   location: European Journal of Operational Research 207 (2010), 601–604
   relationship: background
-  note: Source NP-completeness of positive-integer Product Partition. Explicit rational reduction
-    and finite certificates are proved here; complexity-class semantics are not formalized in Lean.
+  note: Source NP-completeness of positive-integer Product Partition. Explicit rational reduction and finite
+    certificates are proved here; complexity-class semantics are not formalized in Lean.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Complete source-level proofs of the declared finite observation model, all feasible scalar
-    completions, exact posterior reparametrization, sharp product and posterior bounds, weighted
-    coordinate rounding, finite optimal witnesses, high-support probability validity and explicit
-    Product Partition equivalence. No Lean elaboration, kernel, axiom audit, Comparator or NanoDa
-    run has occurred. The statistical calibration of arbitrary bootstrap values and unrestricted
-    MSC sequence likelihood are outside scope.
+  scope: Finite observation channels, all feasible scalar completions, sharp posterior intervals, vertex
+    threshold certificates and valid high-support Product Partition instances.
   sorry_count: 0
   sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - ChatGPT
     framework: OpenAI Codex
-    tool_setup: One problem-owning agent with primary-source novelty screening, exact rational computations,
-      pinned Mathlib source inspection and paper/source correspondence review. Coordinating-agent
-      mathematical review; independent agent source review is recorded separately.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared workspace
-    prompting_notes: Develop a new theoretical branch-support result, strengthen it, and provide
-      an exact matching uncompiled Lean draft and Palomar package.
-  notes: AI-generated research draft; the maintainer directed the task. No independent human review
-    or external submission is claimed.
+  notes: Lean, NanoDa, and verified Con-Ron accepted 29 targets, including the 28 original targets and the
+    complete posterior-interval theorem.
 fidelity:
-  divergences: The finite algebraic core and explicit reduction equivalence use the same proofs in
-    the paper and Lean. The paper derives NP membership, NP-hardness and rational bit complexity
-    conventionally using the cited Product Partition theorem; Lean does not model Turing machines
-    or binary encodings. The exact Python algorithm is independently checked, not extracted.
+  divergences: Lean uses the cited MSC quartet probabilities and the finite observation model. The manuscript
+    gives NP membership, the transfer from Product Partition, the rational bit-cost deductions and reference
+    program analysis.
 review:
-  status: agent-reviewed, uncompiled
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex problem-owning agent
-  - OpenAI Codex coordinating agent
-  - OpenAI Codex independent problem-owning agent
-  notes: Independent mathematical and source review found no substantive gap; the n≥1 maximum convention
-    and missing noncomputable section were corrected. No Lean elaboration, kernel checking, axiom
-    audit, Comparator or NanoDa execution has occurred. See docs/REVIEW.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa, and verified Con-Ron accepted 29 targets, including the 28 original targets and the
+    complete posterior-interval theorem.
 alignment:
   namespace: ScalarSupport
   statements:
   - source: Proposition 1.1 (observation likelihood)
     lean: ScalarSupport.observed_prob_formula
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Proposition 1.1 (MSC quartet probability vector)
     lean: ScalarSupport.msc_prob_vector
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Proposition 1.1 (realizable calibrated observations)
     lean: ScalarSupport.channel_realization
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Proposition 1.1 (positive finite branch)
     lean: ScalarSupport.positive_branch_realization
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Lemma 1.2 (support interval endpoints)
     lean: ScalarSupport.alternative_interval_properties
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Lemma 1.2 (all feasible completions)
     lean: ScalarSupport.feasible_alternatives_iff
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Equation (2) (exact posterior change of variables)
     lean: ScalarSupport.interval_posterior
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Equation (2) (ratios and evidence are valid)
     lean: ScalarSupport.interval_ratios_and_C
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 2.3 (finite certificate for actual scalar reports)
     lean: ScalarSupport.reported_threshold_iff
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Lemma 2.1 (product bounds)
     lean: ScalarSupport.product_bounds
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Lemma 2.1 (alternative product lower bound)
     lean: ScalarSupport.alternative_product_lower
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Lemma 2.1 (alternative sum upper bound)
     lean: ScalarSupport.alternative_sum_upper
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Lemma 2.1 (lower endpoint attainment)
     lean: ScalarSupport.aligned_evidence
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Lemma 2.2 (weighted coordinate rounding)
     lean: ScalarSupport.corner_min_weighted
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 2.3 (literal subset-product vertices)
     lean: ScalarSupport.corner_products
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 2.3 (sharp conservative posterior)
     lean: ScalarSupport.sharp_lower_bound
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 2.3 (posterior attained at a vertex)
     lean: ScalarSupport.posterior_corner
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 2.3 (continuous versus binary threshold)
     lean: ScalarSupport.threshold_corner_iff
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 2.3 (universal optimistic bound)
     lean: ScalarSupport.upper_bound
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 3.1 (equal-product partition characterization)
     lean: ScalarSupport.optimistic_threshold_iff
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 2.3 (finite optimum exists)
     lean: ScalarSupport.exists_best_corner
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
+  - source: Theorem 2.3 (all intermediate values)
+    lean: ScalarSupport.posterior_range
+    module: ScalarSupport.Solution
+    status: proved
   - source: Theorem 3.2 (valid high-support probabilities)
     lean: ScalarSupport.high_support_profile
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 3.2 (finite positive signal)
     lean: ScalarSupport.signal_interior
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 3.2 (literal observed likelihoods)
     lean: ScalarSupport.reduction_profiles
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 3.2 (normalization cancellation)
     lean: ScalarSupport.reduction_posterior
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Equation (2), high-support specialization
     lean: ScalarSupport.general_scalar_posterior
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Theorem 3.3 (explicit reduction equivalence)
     lean: ScalarSupport.high_support_reduction
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
   - source: Complexity consequence (fixed nonsquare NO instance)
     lean: ScalarSupport.fixed_high_support_no
     module: ScalarSupport.Solution
-    status: proof-draft-uncompiled
+    status: proved
     note: Literal statement header and shared definitions match independent Challenge, complete Solution,
       and library.
-acknowledgements: Lean 4 and Mathlib; the published MSC quartet model and QuCo likelihood; published
-  Product Partition complexity.
+acknowledgements: Lean 4 and Mathlib; the published MSC quartet model and QuCo likelihood; published Product
+  Partition complexity.

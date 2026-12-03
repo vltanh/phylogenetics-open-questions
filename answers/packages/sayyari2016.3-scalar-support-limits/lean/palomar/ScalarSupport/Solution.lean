@@ -88,7 +88,7 @@ def scalarProfile (M : ℝ) (a x : ι → ℝ) (i : ι) : Fin 3 → ℝ :=
     (a i - 1) / M * (1 - x i)]
 
 def mainEvidence (s : Finset ι) (M : ℝ) (a : ι → ℝ) : ℝ :=
-  ∏ i ∈ s, M + 2 - a i
+  ∏ i ∈ s, (M + 2 - a i)
 
 end
 
@@ -361,7 +361,9 @@ theorem equal_of_product_and_sum {L R B : ℝ} (hL : 0 ≤ L) (hR : 0 ≤ R)
   have hsq : (L + R)^2 ≤ (2 * B)^2 :=
     (sq_le_sq₀ (add_nonneg hL hR) (by linarith)).2 hs
   have hd : (L - R)^2 ≤ 0 := by nlinarith
-  exact sub_eq_zero.mp (sq_nonpos_iff.mp hd)
+  have he : (L - R) * (L - R) = 0 := by
+    simpa [pow_two] using le_antisymm hd (sq_nonneg (L - R))
+  exact sub_eq_zero.mp (mul_self_eq_zero.mp he)
 
 /-- Theorem 3.1: exact reduction from balanced products, with a rational threshold
 whenever the input products have a rational square root. -/
@@ -437,6 +439,52 @@ theorem exists_best_corner (C : ℝ) (s : Finset ι) (a : ι → ℝ)
   rw [hcorner, ← hTv] at hm
   exact le_trans hb hm
 
+/-- Every posterior between the attained minimum and maximum is feasible. -/
+theorem posterior_range (C : ℝ) (s : Finset ι) (a : ι → ℝ)
+    (hC : 0 < C) (ha : Ratios s a) :
+    ∃ b : ι → Bool, ∀ p : ℝ,
+      (∃ x : ι → ℝ, Cube s x ∧ support C s a x = p) ↔
+        C / (C + totalProduct s a + 1) ≤ p ∧ p ≤ support C s a (corner b) := by
+  obtain ⟨b, hb⟩ := exists_best_corner C s a hC ha
+  let path (t : ℝ) (i : ι) := t * corner b i
+  have hpath (t : ℝ) (ht : t ∈ Set.Icc 0 1) : Cube s (path t) := by
+    intro i _
+    cases h : b i <;> simp [path, corner, h, ht.1, ht.2]
+  have hstart : path 0 = fun _ => 0 := by
+    funext i
+    simp [path]
+  have hend : path 1 = corner b := by
+    funext i
+    simp [path]
+  have hleft : Continuous (fun t => leftProduct s a (path t)) := by
+    unfold leftProduct
+    apply continuous_finsetProd s
+    intro i _
+    simp only [factor, path]
+    fun_prop
+  have hright : Continuous (fun t => rightProduct s a (path t)) := by
+    unfold rightProduct
+    apply continuous_finsetProd s
+    intro i _
+    simp only [factor, path]
+    fun_prop
+  have hcontinuous : ContinuousOn (fun t => support C s a (path t)) (Set.Icc 0 1) := by
+    unfold support otherEvidence
+    exact continuousOn_const.div
+      (continuous_const.add (hleft.add hright)).continuousOn
+      (fun t ht => ne_of_gt (add_pos hC (evidence_pos s a (path t) ha (hpath t ht))))
+  refine ⟨b, fun p => ⟨?_, ?_⟩⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨(sharp_lower_bound C s a x hC ha hx).1, hb x hx⟩
+  · intro hp
+    have hzero : support C s a (path 0) = C / (C + totalProduct s a + 1) := by
+      rw [hstart]
+      exact (sharp_lower_bound C s a (corner b) hC ha (cube_corner s b)).2
+    have hinter : p ∈ Set.Icc (support C s a (path 0)) (support C s a (path 1)) := by
+      simpa only [Set.mem_Icc, hzero, hend] using hp
+    obtain ⟨t, ht, heq⟩ := intermediate_value_Icc zero_le_one hcontinuous hinter
+    exact ⟨path t, hpath t ht, heq⟩
+
 end ScalarSupport
 -- END SOURCE Bounds.lean
 
@@ -478,7 +526,7 @@ theorem channel_realization (q : Fin 3 → ℝ) (hq : ProbabilityVector q) :
     simpa [hq.2] using hh
   refine ⟨?_, ?_, ?_⟩
   · intro j y
-    cases y <;> simp only [binaryChannel, ↓reduceIte]
+    cases y <;> simp [binaryChannel]
     · linarith [hle j]
     · exact hq.1 j
   · intro j
@@ -538,8 +586,11 @@ theorem high_support_profile (K A ai x : ℝ) (hK : 2 ≤ K) (hA : 1 ≤ A)
     nlinarith [mul_nonneg hb0 hx0]
   refine ⟨⟨?_, scalar_profile_sum _ _ _ _⟩, ?_, ?_, ?_⟩
   · intro j
-    fin_cases j <;> simp only [scalarProfile, Matrix.cons_val_zero,
-      Matrix.cons_val_succ, reportedSupport] <;> linarith
+    fin_cases j
+    · change 0 ≤ 1 - (ai - 1) / (K * A)
+      linarith
+    · exact hq1
+    · exact hq2
   · unfold reportedSupport
     linarith
   · unfold reportedSupport
@@ -547,9 +598,9 @@ theorem high_support_profile (K A ai x : ℝ) (hK : 2 ≤ K) (hA : 1 ≤ A)
   · intro j hj
     fin_cases j
     · exact False.elim (hj rfl)
-    · simp only [scalarProfile, Matrix.cons_val_succ, Matrix.cons_val_zero, reportedSupport]
+    · change (ai - 1) / (K * A) * x < 1 - (ai - 1) / (K * A)
       linarith
-    · simp only [scalarProfile, Matrix.cons_val_succ, Matrix.cons_val_zero, reportedSupport]
+    · change (ai - 1) / (K * A) * (1 - x) < 1 - (ai - 1) / (K * A)
       linarith
 
 theorem reduction_locus_zero (M ai x : ℝ) (hM : 0 < M) :
@@ -566,7 +617,8 @@ theorem reduction_locus_one (M ai x : ℝ) (hM : 0 < M) :
       (scalarProfile M (fun _ : Unit => ai) (fun _ => x) ()) 1 =
       factor ai x / (M + 3) := by
   rw [observed_prob_formula _ _ _ (scalar_profile_sum _ _ _ _)]
-  simp only [scalarProfile, Matrix.cons_val_succ, Matrix.cons_val_zero, signal, factor]
+  change ((1 - signal M) + 3 * signal M * ((ai - 1) / M * x)) / 3 = _
+  unfold signal factor
   field_simp [ne_of_gt hM, ne_of_gt (show 0 < M + 3 by linarith)]
   ring
 
@@ -575,7 +627,8 @@ theorem reduction_locus_two (M ai x : ℝ) (hM : 0 < M) :
       (scalarProfile M (fun _ : Unit => ai) (fun _ => x) ()) 2 =
       factor ai (1 - x) / (M + 3) := by
   rw [observed_prob_formula _ _ _ (scalar_profile_sum _ _ _ _)]
-  simp only [scalarProfile, Matrix.cons_val_succ, Matrix.cons_val_zero, signal, factor]
+  change ((1 - signal M) + 3 * signal M * ((ai - 1) / M * (1 - x))) / 3 = _
+  unfold signal factor
   field_simp [ne_of_gt hM, ne_of_gt (show 0 < M + 3 by linarith)]
   ring
 
@@ -601,8 +654,8 @@ theorem reduction_posterior (s : Finset ι) (M : ℝ) (a x : ι → ℝ) (hM : 0
       support (mainEvidence s M a) s a x := by
   have h := reduction_profiles s M a x hM
   have hD : (M + 3)^s.card ≠ 0 := pow_ne_zero _ (by linarith)
-  unfold localPosterior
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, h.1, h.2.1, h.2.2]
+  rw [localPosterior, Fin.sum_univ_three, h.1, h.2.1, h.2.2]
+  rw [add_assoc]
   rw [← add_div, ← add_div]
   rw [div_div_div_cancel_right₀ hD]
   rfl
@@ -611,7 +664,7 @@ theorem reduction_posterior (s : Finset ι) (M : ℝ) (a x : ι → ℝ) (hM : 0
 theorem general_scalar_posterior (s : Finset ι) (u : ℝ) (r x : ι → ℝ)
     (hu0 : 0 < u) (hu1 : u < 1) :
     localPosterior s u (fullProfile r x) =
-      support (∏ i ∈ s, 1 + 3 * u * r i / (1 - u)) s
+      support (∏ i ∈ s, (1 + 3 * u * r i / (1 - u))) s
         (fun i => 1 + 3 * u * (1 - r i) / (1 - u)) x := by
   let M : ℝ := 3 * u / (1 - u)
   let a : ι → ℝ := fun i => 1 + M * (1 - r i)
@@ -632,7 +685,7 @@ theorem general_scalar_posterior (s : Finset ι) (u : ℝ) (r x : ι → ℝ)
     funext i j
     fin_cases j <;>
       simp [scalarProfile, fullProfile, reportedSupport, hbase] <;> ring
-  have hC : mainEvidence s M a = ∏ i ∈ s, 1 + 3 * u * r i / (1 - u) := by
+  have hC : mainEvidence s M a = ∏ i ∈ s, (1 + 3 * u * r i / (1 - u)) := by
     apply Finset.prod_congr rfl
     intro i hi
     dsimp [a, M]
@@ -655,6 +708,7 @@ theorem fixed_high_support_no :
 theorem mainEvidence_pos (s : Finset ι) (K A : ℝ) (a : ι → ℝ)
     (hK : 2 ≤ K) (hA : 1 ≤ A) (ha : ∀ i ∈ s, a i ≤ A) :
     0 < mainEvidence s (K * A) a := by
+  unfold mainEvidence
   apply Finset.prod_pos
   intro i hi
   have hKA : 2 * A ≤ K * A := mul_le_mul_of_nonneg_right hK (by linarith)
@@ -782,13 +836,12 @@ theorem interval_posterior (s : Finset ι) (u : ℝ) (r l h x : ι → ℝ)
     rw [observed_prob_formula _ _ _ (interval_profile_sum _ _ _ _ _ (hsum i hi))]
     simp only [intervalProfile, Matrix.cons_val_zero]
     dsimp [b, c]
-    field_simp [hbase i hi]
-    ring
+    field_simp [hbase i hi] <;> ring
   have h1 : ∀ i ∈ s, observedProb u (intervalProfile r l h x i) 1 =
       b i * factor (a i) (x i) := by
     intro i hi
     rw [observed_prob_formula _ _ _ (interval_profile_sum _ _ _ _ _ (hsum i hi))]
-    simp only [intervalProfile, Matrix.cons_val_succ, Matrix.cons_val_zero]
+    change ((1 - u) + 3 * u * (l i + (h i - l i) * x i)) / 3 = _
     dsimp [b, a, factor]
     field_simp [hbase i hi]
     unfold baseline
@@ -797,7 +850,7 @@ theorem interval_posterior (s : Finset ι) (u : ℝ) (r l h x : ι → ℝ)
       b i * factor (a i) (1 - x i) := by
     intro i hi
     rw [observed_prob_formula _ _ _ (interval_profile_sum _ _ _ _ _ (hsum i hi))]
-    simp only [intervalProfile, Matrix.cons_val_succ, Matrix.cons_val_zero]
+    change ((1 - u) + 3 * u * (l i + (h i - l i) * (1 - x i))) / 3 = _
     dsimp [b, a, factor]
     field_simp [hbase i hi]
     unfold baseline
@@ -816,8 +869,7 @@ theorem interval_posterior (s : Finset ι) (u : ℝ) (r l h x : ι → ℝ)
     exact Finset.prod_congr rfl h2
   have hD : (∏ i ∈ s, b i) ≠ 0 := ne_of_gt (Finset.prod_pos (fun i hi =>
     div_pos (baseline_pos hu0 hu1 (hl i hi)) (by norm_num : (0 : ℝ) < 3)))
-  unfold localPosterior
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, p0, p1, p2]
+  rw [localPosterior, Fin.sum_univ_three, p0, p1, p2, add_assoc]
   rw [← mul_add, ← mul_add, mul_div_mul_left _ _ hD]
   rfl
 
