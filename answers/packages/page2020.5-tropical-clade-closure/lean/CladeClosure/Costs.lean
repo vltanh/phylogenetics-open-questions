@@ -15,12 +15,14 @@ theorem canonical_scan_bound (C : Finset X) :
     have hs : internalPairs C ⊆ (Finset.univ : Finset X).product Finset.univ := by
       intro p _
       simp
-    simpa only [Finset.card_product, Finset.card_univ, pow_two] using Finset.card_le_card hs
+    simpa only [Finset.product_eq_sprod, Finset.card_product, Finset.card_univ, pow_two]
+      using Finset.card_le_card hs
   have hc : (crossPairs C).card ≤ (Fintype.card X)^2 := by
     have hs : crossPairs C ⊆ (Finset.univ : Finset X).product Finset.univ := by
       intro p _
       simp
-    simpa only [Finset.card_product, Finset.card_univ, pow_two] using Finset.card_le_card hs
+    simpa only [Finset.product_eq_sprod, Finset.card_product, Finset.card_univ, pow_two]
+      using Finset.card_le_card hs
   have hmul := Nat.mul_le_mul_left (Fintype.card I) hi
   nlinarith
 

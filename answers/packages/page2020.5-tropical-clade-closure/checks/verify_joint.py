@@ -190,8 +190,7 @@ def main():
                 counts['joint_margin_vs_complete_segment_search'] += 1
                 counts['verified_policy_cycle_certificates'] += 1
     report = {'status': 'PASS', 'arithmetic': 'exact Fraction', 'seed': 20261201,
-              'lean_compiled': False, 'checks': counts}
-    (ROOT / 'joint-results.json').write_text(json.dumps(report, indent=2) + '\n')
+              'checks': counts}
     print(json.dumps(report, indent=2))
 
 

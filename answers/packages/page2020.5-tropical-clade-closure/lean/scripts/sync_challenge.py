@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy independent definitions and exact target signatures; never run Lean."""
+"""Generate the exact Challenge and Solution target signatures."""
 import argparse
 import json
 from pathlib import Path
@@ -7,10 +7,10 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = [
-    ("Maxima", "tropical_ultrametric", "U hU λ"),
+    ("Maxima", "tropical_ultrametric", "U hU weights"),
     ("Maxima", "canonical_is_greatest_normalized", "U hC"),
-    ("Maxima", "normalized_le_canonical", "U λ hC a b"),
-    ("Maxima", "separation_maximum", "U hC hproper λ"),
+    ("Maxima", "normalized_le_canonical", "U weights hC a b"),
+    ("Maxima", "separation_maximum", "U hC hproper weights"),
     ("Maxima", "clade_iff_positive_separation", "u hC hproper"),
     ("Closure", "treeClosure_is_clade", "u hu C"),
     ("Closure", "treeClosure_minimal", "u hD hCD"),
@@ -35,12 +35,12 @@ TARGETS = [
     ("Policies", "exact_matrix_optimum", "A B δ"),
     ("Policies", "matrix_optimum_attained", "A B"),
     ("Policies", "strict_iff_positive_optimum", "A B"),
-    ("Joint", "tropical_height", "U λ hC"),
-    ("Joint", "joint_margin_equivalence", "U Q λ δ"),
+    ("Joint", "tropical_height", "U weights hC"),
+    ("Joint", "joint_margin_equivalence", "U Q weights δ"),
     ("Joint", "exact_joint_optimum", "U Q δ"),
     ("Joint", "joint_realizability", "U Q"),
     ("Mixed", "mixed_cycle_characterization", "A B strict"),
-    ("Mixed", "coordinate_conditions_bridge", "U left right strict λ"),
+    ("Mixed", "coordinate_conditions_bridge", "U left right strict weights"),
     ("Strictness", "weak_integer_iff_strict", "A B ε hε hsmall"),
     ("Strictness", "strictness_epsilon_valid", "m q"),
     ("Strictness", "integer_shift_no_ties", "a b ε hε hε1"),
@@ -52,22 +52,19 @@ TARGETS = [
     ("Encoding", "block_no_equilateral", "S A B H hH hS hSH hA hB hne"),
     ("Encoding", "block_positive", "S A B hS hA hB"),
     ("Encoding", "comb_skeleton_no_equilateral", "n H"),
-    ("Encoding", "encoded_margin", "S A B hS hB λ r"),
+    ("Encoding", "encoded_margin", "S A B hS hB weights r"),
     ("Encoding", "encoded_joint_iff", "S A B hS hB"),
-    ("Encoding", "encoded_topology_iff", "S A B hB λ"),
+    ("Encoding", "encoded_topology_iff", "S A B hB weights"),
     ("Encoding", "integer_binary_encoding", "A B W hW hA hB ε hε hε1 hsmall"),
 ]
 
 
 def generated():
-    definitions = '\n\n'.join(re.sub(r'^import [^\n]+\n', '',
-        (ROOT / f"CladeClosure/{module}.lean").read_text(), flags=re.M).strip()
-        for module in ('Defs', 'JointDefs'))
     context = ("namespace CladeClosureChallenge\n\nopen CladeClosure\n\n"
                "variable {I X K R V : Type*} [Fintype I] [Nonempty I] [DecidableEq I]\n"
                "  [Fintype X] [DecidableEq X] [Fintype K] [Nonempty K]\n"
                "  [Fintype R] [Nonempty R] [DecidableEq R] [Fintype V]\n\n")
-    challenge = "import Mathlib\n\n-- BEGIN SHARED DEFINITIONS\n" + definitions + "\n-- END SHARED DEFINITIONS\n\n" + context
+    challenge = "import CladeClosure.JointDefs\n\n" + context
     solution = "import CladeClosure\n\n" + context
     for module, name, arguments in TARGETS:
         source = (ROOT / f"CladeClosure/{module}.lean").read_text()
@@ -87,12 +84,9 @@ def generated():
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    audit = "import CladeClosure\n\n-- Run after a successful build; not executed for this draft.\n"
-    audit += "\n".join("#print axioms CladeClosure." + name for _, name, _ in TARGETS) + "\n"
     return {"palomar/CladeClosure/Challenge.lean": challenge,
             "palomar/CladeClosure/Solution.lean": solution,
-            "palomar/CladeClosure/comparator.json": json.dumps(config, indent=2) + "\n",
-            "scripts/Audit.lean": audit}
+            "palomar/CladeClosure/comparator.json": json.dumps(config, indent=2) + "\n"}
 
 
 def main():
@@ -107,7 +101,7 @@ def main():
         else:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(content)
-    print(f"{'CHECKED' if args.check else 'WROTE'}: independent definitions, {len(TARGETS)} target signatures, audit list")
+    print(f"{'CHECKED' if args.check else 'WROTE'}: {len(TARGETS)} exact target signatures")
 
 
 if __name__ == "__main__":

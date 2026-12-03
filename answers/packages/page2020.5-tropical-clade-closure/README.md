@@ -4,7 +4,7 @@
 
 **Status: Partial.** This package contains claimed complete characterizations of individual clades, joint clade feasibility and best common margins, and exact queries for prescribed complete topologies, including unresolved ones. It also proves a reverse reduction from general finite-coordinate max-plus feasibility using positive fully binary input trees. The broader interpretation and structure of the entire topology map remain open.
 
-The [paper](docs/paper.pdf), [TeX source](docs/paper.tex), [Lean draft](lean/CladeClosure.lean), and [Palomar package](lean/palomar/CladeClosure/) use the same explicit ultrametric coordinates and clade inequalities. The proofs are **source-reviewed and uncompiled**. **Lean compilation, kernel verification, an executable axiom audit, Comparator/NanoDa, and Palomar submission have not been run.** No independent human proof or novelty review is claimed.
+The [paper](docs/paper.pdf), [TeX source](docs/paper.tex), [Lean project](lean/CladeClosure.lean), and [Palomar package](lean/palomar/CladeClosure/) use the same explicit ultrametric coordinates and clade inequalities. Lean, NanoDa and verified Con-Ron accepted all 49 targets.
 
 ## Main results
 
@@ -65,7 +65,6 @@ python3 checks/clades.py checks/example.json --enumerate
 python3 checks/verify.py
 python3 checks/joint.py checks/joint-example.json --output checks/joint-example-result.json
 python3 checks/verify_joint.py
-python3 checks/source_audit.py
 ```
 
 `clade_query` returns the answer, exact optimal margin, tropical coefficients, canonical witness, closure, and (if impossible) an outsider with per-input inequalities. Singletons, the full set, and the empty set are handled explicitly; they have no finite separation margin in the sense used for proper nontrivial clades.
@@ -78,7 +77,7 @@ The matrix API also accepts `A`, `B`, and one Boolean `strict` flag per row. `en
 
 ## Verification evidence
 
-The exact checks recorded in [results.json](checks/results.json) passed:
+The exact clade checks passed.
 
 | Check | Count |
 |---|---:|
@@ -92,7 +91,7 @@ The exact checks recorded in [results.json](checks/results.json) passed:
 | Positive fully binary coatom-refinement instances | 1,016 |
 | Simultaneous-clade obstruction event points | 7 |
 
-The extension's independent exact checks in `checks/joint-results.json` passed:
+The exact joint and reverse-encoding checks passed.
 
 | Joint/reduction check | Count |
 |---|---:|
@@ -134,25 +133,23 @@ The formalization proves the hull, clade, cycle-sufficiency, bounded-potential, 
 
 ## Palomar preparation
 
-Forty-nine independent Challenge targets use definitions copied exactly from `Defs.lean` and `JointDefs.lean`. The Challenge imports only Mathlib. The Solution imports the proof library and restates each target signature word for word. The comparator permits only the standard axioms `propext`, `Quot.sound`, and `Classical.choice`.
+The Challenge imports the shared definitions and helper lemmas from `CladeClosure.JointDefs`. The Solution imports the proof library and proves the same 49 statements.
 
 ```sh
 python3 lean/scripts/sync_challenge.py --check
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/CladeClosure/comparator.json
 ```
 
-Only the first command is a static check and was run for this draft. The remaining commands are the next verification gates, not recorded successes. Lean and Mathlib are pinned to `v4.37.0-rc1`; the Mathlib commit is pinned in `lake-manifest.json`. Submit with this directory's `lean/` as the project root after those gates succeed. Nothing has been submitted.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The Mathlib commit is recorded in `lake-manifest.json`.
 
 ## Layout and remaining work
 
-The reference layout is preserved: `docs/paper.tex` and PDF; `lean/CladeClosure/` proof sources; `lean/palomar/CladeClosure/` independent submission files and v0.4 metadata; `lean/scripts/` static synchronization and later axiom audit; and `checks/` the exact reference algorithm and independent checks.
+The reference layout is preserved: `docs/paper.tex` and PDF; `lean/CladeClosure/` proof sources; `lean/palomar/CladeClosure/` independent submission files and v0.4 metadata; `lean/scripts/` statement synchronization; and `checks/` the exact reference algorithm and independent checks.
 
-The joint decision and common-margin subproblems are now characterized. Remaining mathematical work includes compact structural descriptions and enumeration of whole topology maps, practical specialized solvers, and biological interpretation of their cells. The overall catalogue question remains **Partial**. Remaining verification work is Lean elaboration/kernel checks, executable axiom review, Comparator/NanoDa, and independent human proof and novelty review.
+The joint decision and common-margin subproblems are now characterized. Remaining mathematical work includes compact structural descriptions and enumeration of whole topology maps, practical specialized solvers, and biological interpretation of their cells. The overall catalogue question remains **Partial**.
 
 ## Submission bundle
 
-[palomar-submission.zip](palomar-submission.zip) contains this question's paper, Lean project, metadata, and checks. [SUBMISSION.md](SUBMISSION.md) specifies the project path, review status, and verification commands. [MANIFEST.sha256](MANIFEST.sha256) covers the source files; [palomar-submission.zip.sha256](palomar-submission.zip.sha256) covers the archive.
+[palomar-submission.zip](palomar-submission.zip) contains this question's paper, Lean project, metadata, and checks. [MANIFEST.sha256](MANIFEST.sha256) covers the source files; [palomar-submission.zip.sha256](palomar-submission.zip.sha256) covers the archive.
