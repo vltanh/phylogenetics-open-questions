@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{\operatorname{KL}}
+\title{The wrong CFN maximum-likelihood quartet at arbitrary pendant heterogeneity}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the binary mixture of \v{S}tefankovi\v{c} and Vigoda, every admissible positive pendant heterogeneity gives a strictly wrong homogeneous maximum-likelihood topology when the generating internal branch is sufficiently short. The proof covers a class of exchangeable pendant mixtures. At zero generating internal length it gives the unique optimal fitted distribution and a quantitative gap to both competing topologies. A perturbation bound gives an explicit positive interval for the generating internal probability, including cases where it varies across mixture classes.
+\end{abstract}
+
+\section{Original formulation}
+
+In Figure~1 of \v{S}tefankovi\v{c} and Vigoda~\cite[Section~1.3 and Theorem~2, pp.~159--160]{sv}, the true quartet has split $12\mid34$. The two classes are equally weighted and have opposite pendant mutation probabilities $(C+x,C-x,C-x,C+x)$ and $(C-x,C+x,C+x,C-x)$. In their binary CFN theorem, the original internal mutation probability is $x^2$ and the wrong split $14\mid23$ is selected for sufficiently small $x>0$ at each fixed $C$. They ask whether the result holds at arbitrary admissible $x$ for a sufficiently small generating internal probability. This is \texttt{stefankovic2007.1}. Their JC, K2 and K3 statements use $C=1/8$ and also require small $x$.
+
+The related Systematic Biology paper~\cite[Figure~2 and Supplementary Theorems~1--2]{pitfalls} studies the short-internal-edge preference and an exact crossover in the binary case. Matsen and Steel~\cite[Appendix~1, Proposition~3]{ms} derive exact equalities between mixtures and a different homogeneous quartet. Matsen, Mossel and Steel~\cite[Proposition~22]{mms} describe which resolved quartets can be mimicked by some star mixture. Exact equality is stronger than a likelihood ranking. The collapsed mixture handled here usually has no exact pure representation. Earlier repository drafts treat the large-heterogeneity corner and the small-heterogeneity crossover under the related catalogue IDs \texttt{stefankovic2007-pitfalls.1} and \texttt{stefankovic2007-pitfalls.9}~\cite{corner,crossing}. The result below treats the full admissible binary pendant range in Figure~1 of the Journal of Computational Biology paper, with a short generating internal branch.
+
+\section{A collapsed class of pendant mixtures}
+
+Use signs $X_1,\ldots,X_4\in\{-1,1\}$ for the observed states and let $W=14\mid23$. In CFN the sign on a child is its parent's sign times an independent sign of mean $1-2p$ along the edge of mutation probability $p$. Use the stationary uniform root. Consider a star with equal pendant fidelities $S$ within $\{1,4\}$ and equal pendant fidelities $T$ within $\{2,3\}$. Let $(S,T)$ be any exchangeable law in $(0,1)^2$ and write
+\[
+ u=\E S^2=\E T^2,\qquad v=\E(ST),\qquad w=\E(S^2T^2).
+\]
+Assume $w\le u^2$ and $v<u$. The original Figure~1 mixture, with its internal branch temporarily collapsed, takes $(S,T)=(a,b)$ or $(b,a)$ with equal probability, where
+\[
+    a=1-2(C+x),\qquad b=1-2(C-x).
+\]
+The admissible range is $0<x<\min(C,1/2-C)$. There $u=(a^2+b^2)/2$, $v=ab$, and $w=v^2<u^2$. This includes every admissible $C$ and $x$ in the binary question.
+
+Let $U=X_1X_4$, $V=X_2X_3$, and $Z=X_1X_2$. This is a complete representation of the sign-flip classes of site patterns. The two full patterns above each class are equally likely under every model under consideration, so folding changes every log-likelihood score by the same constant. Denote the folded collapsed law by $P_0$. Conditional independence at the star and expansion of the three signs give
+\begin{equation}\label{eq:law}
+ P_0(U=s,V=t,Z=z)
+ =\frac{1+u(s+t)+wst+zv(1+s)(1+t)}{8},
+ \qquad s,t,z\in\{-1,1\}.
+\end{equation}
+Every entry is positive. In particular, $(U,V)$ has means $u,u$ and product moment $w$, and the conditional mean of $Z$ is zero unless $(U,V)=(1,1)$. At $(1,1)$ it equals $4v/(1+2u+w)$.
+
+\section{Exact likelihood projection}
+
+\begin{theorem}[Optimal fit at the collapsed source]\label{thm:projection}
+The unique best fitted homogeneous CFN law for $P_0$, over the three quartet topologies and the closed fidelity range $[0,1]$, is the law $Q_*$ on $W$. Its pendant fidelities are all $\sqrt u$ and its internal fidelity is
+\begin{equation}\label{eq:r}
+ r_*=\frac vu\,\frac{(1+u)^2}{1+2u+w}\in(0,1).
+\end{equation}
+Its likelihood deficit relative to the unrestricted site law is precisely the mutual information of $U,V$ under $P_0$. Moreover, for any homogeneous CFN fit $Q$,
+\begin{equation}\label{eq:sharp}
+ L_0(Q_*)-L_0(Q)\ge \kappa\KL(Q_*\|Q)
+                 \ge \frac{\kappa}{2}\|Q-Q_*\|_1^2 ,
+ \qquad
+ \kappa=\min_{s,t}\frac{P_0(U=s,V=t)}{Q_*(U=s,V=t)}>0,
+\end{equation}
+where $L_0(Q)=\sum_\omega P_0(\omega)\log Q(\omega)$ and the sum is over folded patterns.
+\end{theorem}
+\begin{proof}
+The proposed fit on $W$ makes $U,V$ independent with both means $u$. Its orientation variable $Z$ has conditional mean zero except at $(1,1)$, where its mean is $4u r_* /(1+u)^2$. Thus \eqref{eq:r} matches the entire conditional orientation law. To check that the fit is interior, note $w\ge v^2$ by Jensen and
+\[
+ u(1+2u+v^2)-v(1+u)^2=(u-v)(1+2u-uv)>0 .
+\]
+All fit parameters are positive and strictly below one. Since the marginals agree and the conditional orientation law agrees, the chain rule gives $\KL(P_0\|Q_*)=\KL(P_{0,UV}\|Q_{*,UV})$, which is the claimed mutual information.
+
+Under any pure CFN quartet law $Q$, $\E_Q U\,\E_Q V\le \E_Q UV$. Both pair paths together use each pendant exactly once and use the internal edge either zero times or twice. The four-sign product moment uses the four pendant fidelities, so the inequality holds including the boundary. For a positive $Q$ the inequality says that the odds ratio
+\[
+ \operatorname{OR}(Q_{UV})
+ =\frac{Q_{UV}(1,1)Q_{UV}(-1,-1)}
+        {Q_{UV}(1,-1)Q_{UV}(-1,1)}
+\]
+is at least one. Because $P_{0,UV}$ and $Q_{*,UV}$ have the same one-variable marginals, their table difference at $(s,t)$ is $(w-u^2)st/4$. This gives the identity
+\[
+\begin{split}
+ \KL(P_{0,UV}\|Q_{UV})-\KL(P_{0,UV}\|Q_{*,UV})
+ &=\KL(Q_{*,UV}\|Q_{UV})\\
+ &\quad+\tfrac14(u^2-w)\log\operatorname{OR}(Q_{UV}).
+\end{split}
+\]
+The last term is nonnegative. Subtract the two full divergences and use the conditional chain rule. The conditional term has weights $P_{0,UV}\ge\kappa Q_{*,UV}$, and the conditional orientation distribution of $P_0$ is the one of $Q_*$, so the result is at least $\kappa\KL(Q_*\|Q)$. Here $\kappa\le1$ since it is the minimum of ratios of two probability measures. Pinsker's inequality gives the second bound. If $Q$ has a zero entry its score is $-\infty$ and the inequality is immediate in extended-real form. Equality of the best score among positive laws forces $Q=Q_*$. The pair correlations of $Q_*$ have a strict within-split product advantage because $r_*<1$, so it is incompatible with both competing topologies.
+\end{proof}
+
+The argument uses only an odds-ratio constraint on the pair indicators, together with exact conditional fit in CFN. It avoids any restriction on the location of an optimal set of rival branch lengths. In particular it covers all five fitted fidelities independently.
+
+\section{An explicit interval for positive internal length}
+
+Let $\lambda=\min_\omega Q_*(\omega)>0$ and
+\[
+ \omega_*=\frac{u^2(1-r_*^2)}{4},\qquad
+ b_*=\frac{\kappa\lambda^2}{8},\qquad
+ \alpha_*=\min\left\{
+       \frac{\kappa\lambda\omega_*}{4},\,
+       \frac{b_*}{b_*+1/\lambda}
+                    \right\}>0 .
+\]
+These are rational whenever $u,v,w$ are rational.
+
+\begin{theorem}[Uniform short-branch guarantee]\label{thm:perturb}
+Refine the generating star along either split different from $W$. In each mixture class give the generating internal edge a CFN mutation probability in $[0,\alpha]$, where $0\le\alpha<\alpha_*$. Then $Q_*$ has strictly greater population log likelihood than the supremum over either alternative fitting topology. In particular, at any fixed admissible $C,x$ in Figure~1, $W$ is the uniquely preferred topology for every sufficiently small positive internal mutation probability. For fixed $C$ the displayed sufficient interval has scale $x^2$ as $x\downarrow0$.
+\end{theorem}
+\begin{proof}
+First, if $Q$ is on a topology other than $W$, its within-split pair-fidelity product is at least its $W$-pair product. Under $Q_*$ this comparison is reversed by $u^2(1-r_*^2)$. Each pair fidelity is the expectation of a sign on the folded pattern space, so its discrepancy is at most $d=\|Q-Q_*\|_1$. The difference between the two products changes by at most $4d$ since all fidelities are bounded by one. Thus $d\ge\omega_*$.
+
+On the source refinement, condition on whether the generating internal sign flips. For a class with mutation probability at most $\alpha$, its law equals $(1-\alpha)$ times its no-flip law plus $\alpha$ times a probability law. This uses a convex combination of the no-flip and flip patterns in the second term. After mixing, the data law is $(1-\alpha)P_0+\alpha P_1$ for a probability law $P_1$. Write $L_\alpha$ for scoring under this distribution. The estimates below are uniform over all choices of $P_1$.
+
+If $d<\lambda/2$, all entries of $Q$ are at least $\lambda/2$. By the mean-value theorem,
+\[
+ \left|\sum_\omega(P_1-P_0)(\omega)
+                 \log\frac{Q_*(\omega)}{Q(\omega)}\right|
+ \le \frac{2d}{\lambda}.
+\]
+Therefore $L_\alpha(Q_*)-L_\alpha(Q)\ge \kappa d^2/2-2\alpha d/\lambda$. Since $d\ge\omega_*$ and $\alpha<\kappa\lambda\omega_*/4$, the right-hand side is bounded below by a fixed positive quantity uniformly over this set of rivals.
+
+If $d\ge\lambda/2$, \eqref{eq:sharp} gives a collapsed gap at least $b_*$. The difference in scores under $P_1$ is bounded below by $\log\lambda$, since the score of $Q$ under $P_1$ is at most zero. Thus
+$L_\alpha(Q_*)-L_\alpha(Q)\ge (1-\alpha)b_*+\alpha\log\lambda\ge (1-\alpha)b_*-\alpha/\lambda>0$. This also handles fits with zero entries by extended-real scores. The minimum of these two positive bounds gives strict comparison with the rivals' suprema.
+
+Finally, for fixed $C$, $u-v=8x^2$, and \eqref{eq:r} with $w=v^2$ makes $1-r_*$ proportional to $u-v$ up to positive constants near $x=0$. The limiting $u,\lambda,\kappa$ are positive, and $b_*/(b_*+1/\lambda)$ tends to a positive constant. Hence $\alpha_*$ is asymptotic to a positive constant times $x^2$.
+\end{proof}
+
+For each fixed $C,x$ and some possibly smaller positive neighborhood, an optimum on the preferred topology is attained with strictly interior edge probabilities. Otherwise take parameters of boundary maximizers with $\alpha\to0$ and extract a convergent subsequence in $[0,1]^5$. The data laws converge to a positive distribution. A limit giving a zero pattern has score tending to $-\infty$, and a positive limit must attain the collapsed maximum by continuity and comparison with $Q_*$. The limiting distribution is therefore $Q_*$. Pair fidelities uniquely determine the positive parameter vector of a nonstar CFN quartet. This follows from taking negative logs of the pair path products and solving the five-edge linear equations. The parameter limit is the interior vector of \eqref{eq:r}, contradicting boundary maximizers.
+
+These results answer the arbitrary-$x$ short-internal-branch question for CFN. They allow exchangeable pendant distributions beyond the original two-atom source and class-dependent internal lengths. The binary fit uses a special conditional orientation identity. Extending the result to JC, K2, and K3 with arbitrary admissible heterogeneity, or showing that $\alpha=x^2$ works throughout the full admissible binary range, remains open here.
+
+\paragraph{Attribution.}
+Daniel \v{S}tefankovi\v{c} and Eric Vigoda formulated the question and the original quartet mixture. OpenAI Codex derived and drafted the argument with research direction from The-Anh Vu-Le.
+
+\begin{thebibliography}{9}
+\bibitem{sv} D.~\v{S}tefankovi\v{c} and E.~Vigoda. Phylogeny of mixture models: Robustness of maximum likelihood and non-identifiable distributions.
+\emph{Journal of Computational Biology} 14(2), 156--189, 2007.
+\url{https://doi.org/10.1089/cmb.2006.0126}. Author copy at \url{https://www.cs.rochester.edu/~stefanko/Publications-new/J12.pdf}.
+\bibitem{pitfalls} D.~\v{S}tefankovi\v{c} and E.~Vigoda. Pitfalls of heterogeneous processes for phylogenetic reconstruction.
+\emph{Systematic Biology} 56(1), 113--124, 2007.
+\url{https://doi.org/10.1080/10635150701245388}.
+\bibitem{ms} F.~A.~Matsen and M.~Steel. Phylogenetic mixtures on a single tree can mimic a tree of another topology.
+\emph{Systematic Biology} 56(5), 767--775, 2007.
+\url{https://doi.org/10.1080/10635150701627304}.
+\bibitem{mms} F.~A.~Matsen, E.~Mossel, and M.~Steel. Mixed-up trees: The structure of phylogenetic mixtures.
+\emph{Bulletin of Mathematical Biology} 70, 1115--1139, 2008.
+\url{https://doi.org/10.1007/s11538-007-9293-y}.
+\bibitem{corner} OpenAI Codex, directed by The-Anh Vu-Le. Large-heterogeneity CFN and JC inconsistency.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/1322}.
+\bibitem{crossing} OpenAI Codex, directed by The-Anh Vu-Le. CFN quartet likelihood crossing for small heterogeneity.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/1308}.
+\end{thebibliography}
+\end{document}
