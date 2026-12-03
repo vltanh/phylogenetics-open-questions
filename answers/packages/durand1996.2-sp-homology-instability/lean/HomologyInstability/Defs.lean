@@ -65,6 +65,11 @@ def Homologous {k n q : ℕ} (A : Alignment k n q)
     (i j : Fin k) (p r : Fin (wordLength k n q)) : Prop :=
   A.place i p = A.place j r
 
+instance {k n q : ℕ} (A : Alignment k n q)
+    (i j : Fin k) (p r : Fin (wordLength k n q)) :
+    Decidable (Homologous A i j p r) :=
+  inferInstanceAs (Decidable (A.place i p = A.place j r))
+
 /-- All rows put their `p`-th residue in the same column. -/
 def Diagonal {k n q : ℕ} (A : Alignment k n q) : Prop :=
   ∀ i j p, A.place i p = A.place j p
@@ -129,7 +134,7 @@ def shiftedAlignment {k n q : ℕ} (hk : 0 < k) (hn : k - 1 ≤ n) : Alignment k
     have ho : k - 1 - i.val ≤ c.val ∧
         c.val < wordLength k n q + (k - 1 - i.val) := by
       by_contra ho
-      simp [shiftedCell, ho] at hc
+      exact hc (by simp only [shiftedCell, if_neg ho])
     let p : Fin (wordLength k n q) := ⟨c.val - (k - 1 - i.val), by omega⟩
     refine ⟨p, Fin.ext ?_⟩
     change shiftedPosition k n q i p = c.val

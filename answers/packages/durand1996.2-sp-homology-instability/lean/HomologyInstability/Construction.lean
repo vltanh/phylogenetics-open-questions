@@ -69,8 +69,8 @@ lemma shifted_bad_iff {k n q : ℕ} (hn : k - 1 ≤ n) (hq : 0 < q)
 
 theorem shifted_pair_cost {k n q : ℕ} (hk : 0 < k) (hn : k - 1 ≤ n)
     (hq : 0 < q) (i j : Fin k) (hij : i ≤ j) :
-    pairCost ((shiftedAlignment hk hn).cell i)
-      ((shiftedAlignment hk hn).cell j) = (q + 1) * (j.val - i.val) := by
+    pairCost ((shiftedAlignment (q := q) hk hn).cell i)
+      ((shiftedAlignment (q := q) hk hn).cell j) = (q + 1) * (j.val - i.val) := by
   classical
   let W := wordLength k n q + (k - 1)
   let B₁ : Finset (Fin W) := univ.filter fun c =>
@@ -153,8 +153,12 @@ theorem shifted_retained_iff {k n q : ℕ} (hk : 0 < k) (hn : k - 1 ≤ n)
   have hj : j.val ≤ k - 1 := by omega
   change (⟨shiftedPosition k n q i p, _⟩ : Fin _) =
     ⟨shiftedPosition k n q j p, _⟩ ↔ False
-  simp only [Fin.mk.injEq, shiftedPosition]
-  omega
+  simp only [Fin.mk.injEq, shiftedPosition, iff_false]
+  intro h
+  have hoff := Nat.add_left_cancel h
+  have hi' := Nat.sub_add_cancel hi
+  have hj' := Nat.sub_add_cancel hj
+  exact hv (by omega)
 
 lemma shifted_retained_card {k n q : ℕ} (hk : 0 < k) (hn : k - 1 ≤ n)
     (p : RowPair k) :
@@ -172,8 +176,7 @@ theorem shifted_retained {k n q : ℕ} (hk : 0 < k) (hn : k - 1 ≤ n) :
     retainedPairs (shiftedAlignment (q := q) hk hn) = 0 := by
   classical
   unfold retainedPairs
-  simp only [shifted_retained_card hk hn]
-  simp
+  exact Finset.sum_eq_zero fun p _ => shifted_retained_card (q := q) hk hn p
 
 theorem shifted_lost {k n q : ℕ} (hk : 0 < k) (hn : k - 1 ≤ n) :
     lostPairs (shiftedAlignment (q := q) hk hn) = referencePairs k n q := by
@@ -181,7 +184,7 @@ theorem shifted_lost {k n q : ℕ} (hk : 0 < k) (hn : k - 1 ≤ n) :
 
 theorem spread_positive {k : ℕ} (hk : 2 ≤ k) : 0 < spread k := by
   classical
-  let p : RowPair k := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), by decide⟩
+  let p : RowPair k := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), by change (0 : ℕ) < 1; omega⟩
   have h := single_le_sum (fun r (_ : r ∈ (univ : Finset (RowPair k))) =>
     Nat.zero_le (r.val.2.val - r.val.1.val)) (mem_univ p)
   have hh : 1 ≤ spread k := by simpa [spread, p] using h
@@ -190,6 +193,6 @@ theorem spread_positive {k : ℕ} (hk : 2 ≤ k) : 0 < spread k := by
 theorem row_pair_card_positive {k : ℕ} (hk : 2 ≤ k) :
     0 < Fintype.card (RowPair k) := by
   apply Fintype.card_pos_iff.mpr
-  exact ⟨⟨(⟨0, by omega⟩, ⟨1, by omega⟩), by decide⟩⟩
+  exact ⟨⟨(⟨0, by omega⟩, ⟨1, by omega⟩), by change (0 : ℕ) < 1; omega⟩⟩
 
 end HomologyInstability
