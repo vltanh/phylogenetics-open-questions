@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Certifying divide-and-conquer cuts for incremental quasi-affine multiple alignment}
+\author{Formal Phylogenetics research draft\\Directed by The-Anh Vu-Le, with OpenAI Codex assistance}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Konagurthu and Stuckey proposed combining incremental Carrillo--Lipman search with divide-and-conquer for quasi-affine multiple sequence alignment. We certify proposed all-row anchor columns by a partition bound built from the exact costs of requiring and avoiding each projected pair match. A subset dynamic program computes the bound in $O(3^n)$ time for $n$ rows. The earlier avoid-only minimum cut is a cheaper lower bound. Certified columns split the native quasi-affine objective into independent exact incremental subproblems. Pairwise preprocessing is quadratic in row length. The exponential work occurs within blocks, with unrestricted incremental alignment as the fallback. A strict example shows that the partition bound certifies a column when the avoid-only bound fails.
+\end{abstract}
+
+\section{Scope and scoring}
+Konagurthu and Stuckey \cite[Sec.~9, p.~684]{konagurthu} propose combining quasi-affine sum-of-pairs alignment with divide-and-conquer to align long strings simultaneously. Their completed implementation used linear gaps. Sections 4 and 5 develop progressively higher-dimensional Carrillo--Lipman bounds. Section 8 explains why projected all-gap columns and gap initiation complicate extending the method. We use their quasi-affine scoring convention, an unrestricted feasible incumbent, and exact incremental solving inside certified blocks.
+
+An alignment column has a nonempty mask of rows emitting a residue. Row order is preserved. For a pair $i,j$, a column with two residues has substitution cost $s_{ij}$, possibly negative. A column emitting row $i$ alone has cost $e_{ij}$ and a gap-opening charge $o_{ij}\ge0$ unless the immediately previous physical column emitted row $i$ alone in the pair. A column emitting neither residue contributes zero and clears continuation of a gap. The converse direction uses $e_{ji}$ and $o_{ji}$. The start behaves like two absent residues. The same charges apply at the ends. This costs-minimized convention changes the sign of the original maximization. Linear gaps correspond to $o_{ij}=0$. Pair weights can be included in the pair costs when nonnegative. We write $C(A)=\sum_{i<j}C_{ij}(A)$ for the total cost of an alignment $A$ and $U=C(A_{\mathrm{inc}})$ for an arbitrary feasible incumbent.
+
+\begin{lemma}[Relaxed pair projection]\label{lem:projection}
+Projecting a multiple alignment to a pair and erasing its all-gap columns gives an ordinary pair path whose cost is at most the pair's contribution to the original quasi-affine cost. Erasing these columns preserves which designated residues are paired.
+\end{lemma}
+\begin{proof}
+An erased column contributes zero. When the next remaining column contains both residues, its cost is independent of the preceding mask. When it emits one residue, a preceding all-gap column incurs the opening charge. After deletion that charge either persists or is waived by a continuation. Nonnegative opening costs give the inequality. A terminal run of all-gap columns has no effect. Columns with a retained residue preserve all matched pairs on deletion.
+\end{proof}
+
+The lemma permits removing all-gap columns only for an optimistic bound on an individual pair. The higher-dimensional incremental solver retains the projected zero-coordinate resets that carry the native score \cite{quasishadows}.
+
+\section{Pair conditions and a partition bound}
+A proposed anchor $\alpha$ specifies one residue index $a_i$ in each of the $n\ge2$ rows. It is realized if all those residues occur in one column. Let $p_{ij}$ be the unconstrained pair optimum, $p^+_{ij}$ the optimum requiring the anchor's pair $(a_i,a_j)$ to be matched, and $p^-_{ij}$ the optimum forbidding that pair match. All pair optima here use ordinary pair paths. Define the pair baseline $P=\sum p_{ij}$ and the losses
+\[
+r_{ij}=p^+_{ij}-p_{ij},\qquad d_{ij}=p^-_{ij}-p_{ij}.
+\]
+Both are nonnegative and at least one is zero for each pair. The slack $U-P$ is nonnegative by Lemma~\ref{lem:projection}.
+
+A row partition $\pi$ has conditional loss
+\[
+W(\pi)=\sum_{\substack{i<j\\i\sim_\pi j}} r_{ij}
+       +\sum_{\substack{i<j\\i\not\sim_\pi j}} d_{ij}.
+\]
+Write $B_\alpha=\min_{\pi:\,|\pi|\ge2}W(\pi)$. The nontrivial partitions describe the possible ways an alignment can fail to realize the anchor.
+
+\begin{theorem}[Safe anchor cut]\label{thm:certificate}
+Every alignment failing to realize $\alpha$ has cost at least $P+B_\alpha$. If $B_\alpha>U-P$, every globally optimal alignment realizes $\alpha$.
+\end{theorem}
+\begin{proof}
+Partition the rows according to the column number containing their designated residue. If two rows are in the same block, their pair projection requires their match. If in different blocks, it forbids their match. By Lemma~\ref{lem:projection} each native pair term is at least the respective constrained optimum. Sum these inequalities. Omitting the anchor requires at least two blocks, and the optimal cost is at most $U$.
+\end{proof}
+
+The partition relaxation uses the tightest sum of these independent conditioned pair optima across all nontrivial partitions. Some pair optima may be incompatible even within one partition. A cheaper lower bound on $B_\alpha$ is the minimum undirected cut of capacities $d_{ij}$. Indeed, coalescing every block except one into its complement removes some nonnegative avoidance charges, and ignoring all requiring charges only lowers the sum. If every $r_{ij}=0$, a minimizing bipartition of this graph realizes equality in the partition objective. One can first test the cheap lower bound and compute the full partition bound only when necessary. When every avoidance loss is at least $\gamma$, the cut bound is at least $(n-1)\gamma$.
+
+\begin{proposition}[Subset computation]\label{prop:dp}
+The exact value $B_\alpha$ can be computed in $O(3^n)$ arithmetic operations with $O(2^n)$ auxiliary storage.
+\end{proposition}
+\begin{proof}
+For a row subset $S$ write $R(S)$ and $D(S)$ for the sums of $r_{ij}$ and $d_{ij}$ over pairs within $S$. They are computed for all subsets in $O(n2^n)$ time by adding the pairs incident to one fixed element of each set. For each nonempty $S$, enumerate the block $T\subseteq S$ containing its least row index. With $F(\varnothing)=0$, the update is
+\[
+R(T) + D(S)-D(T)-D(S\setminus T) + F(S\setminus T).
+\]
+The second term counts exactly the avoidance costs between $T$ and its complement, once. The recurrence takes the minimum over all candidates for $F(S)$ in increasing order of $|S|$. Only at the full row set exclude $T=S$, thereby enforcing a nontrivial partition. The sum of the enumeration sizes over all subsets is at most $3^n$. The arrays have one entry per subset.
+\end{proof}
+
+\begin{proposition}[Strict improvement over avoidance-only]\label{prop:example}
+There is a four-row native quasi-affine instance with slack $4$ for which the avoid-only minimum cut is $3$, whereas the conditioned partition bound is $7$ and certifies the unique optimal anchor.
+\end{proposition}
+\begin{proof}
+Each row has a single residue. The total cost of separating any pair into two singleton columns is $20$, using an opening cost $9$ and extension cost $1$ per direction. Matching costs for pairs $(1,2)$ and $(2,3)$ are $0$, for $(1,3)$ are $24$, and for pairs incident to row 4 are $19$. The pair baseline is $77$, while taking the one anchor column costs $81$. The two strength-$20$ avoidance edges require rows 1, 2 and 3 to stay together in any partition with avoidance loss below $20$. For a nontrivial such partition row 4 is separate, with avoidance loss $3$. The required match of rows 1 and 3 then adds $4$. The nontrivial partition has cost $84$ and can be realized directly, so both the computed bound and the strict comparison are attained.
+\end{proof}
+
+\section{Pair preprocessing and exact block solves}
+For each pair compute forward and reverse quasi-affine distances at ordinary pair states $(x,m)$, where $x$ is the two-coordinate prefix and $m$ records the previous pair mask. A transition has cost $w$ from a state $z$ to a state $z'$. The cheapest complete path using it has cost $F(z)+w+G(z')$. This joins the same gap context on both sides.
+
+Each complete pair path uses exactly one productive edge emitting the chosen residue of its first row. Label such transitions by the partner position of that residue, using a separate label for a gap. For each residue and partner label, take the minimum complete-path cost over the transitions with that label. Its required-match cost is the corresponding minimum. The forbidden-match cost is the minimum over the other labels. Store enough to answer forbidden queries by retaining the best and second-best costs with distinct labels; a tie between distinct labels retains both. For required queries keep only the designated pairs from the proposed anchor columns. This is one pair-grid scan. The two-label rule and the avoid-only cut for affine projected pairs were given in the earlier Stoye draft \cite{stoyedraft}. Here the transition context and justified relaxed projection are for the native quasi-affine scoring, and both conditions enter the partition bound.
+
+\begin{theorem}[Exact division]\label{thm:divide}
+Take any subset of certified all-row anchor columns from one feasible incumbent. The unrestricted optimal cost is the sum of their fixed substitution costs plus the exact quasi-affine costs of the inter-anchor blocks. Each block starts with the ordinary initial gap state and can be solved independently with the incremental Carrillo--Lipman method.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:certificate} ensures that every optimum includes all chosen anchors. They have a common order because they come from a single incumbent. For each pair, an anchor column has both residues present. Its contribution is independent of the entering mask. Immediately after the anchor, either the next column emits both or neither residue, in which case its cost is independent of the preceding mask, or it emits just one residue, in which case a new gap opens both from the anchor and from the ordinary initial state. Thus the native cost of any alignment containing the anchors splits exactly into fixed anchor costs and ordinary block costs. Each block receives the incumbent slice as a feasible upper bound. Conversely any concatenation of feasible block alignments and the anchors is a valid whole alignment with the additive cost. Independent minimization proves the result.
+\end{proof}
+
+For maximum row length $L$, the pair passes take $O(n^2(L+1)^2)$ arithmetic operations. With sequential pair preprocessing, after storing each pair's two-label summaries and requested costs, the peak pair storage is $O((L+1)^2+n^2(L+1))$. For $a$ proposed anchors and $b$ that reach the subset recurrence, certificate cost adds $O(an^3+b3^n)$ using dense Stoer--Wagner minimum cut \cite{stoer}. Block search adds the sum of the individual incremental solve costs. If all blocks have maximum length at most $B$, each $j$-way grid in the block search has at most $(B+1)^j$ coordinates, compared with up to $(L+1)^j$ before division. In particular, for fixed $n$ and bounded $B$, the pair preprocessing term is quadratic in $L$ and total block work is linear in the block count. Inputs with no usable certificates go to an exact whole-instance incremental solve, which can still be expensive.
+
+\section{Synthetic checks and prior work}
+We check both conditioned pair costs and the partition test against explicit enumerations, and compare solved blocks with complete small multiple-alignment paths. A fixed four-row example uses the central five-letter blocks \texttt{BCBCA}, \texttt{CCCCC}, \texttt{BCCBC}, \texttt{BCBCA} padded in every row by 30 copies of one symbol on the left and 30 of a different symbol on the right. Match cost is zero, mismatch cost four, gap opening three and extension one. Using the gap-free incumbent gives cost $56$ and pair slack $8$. The procedure certifies 61 of 65 candidate columns; no one pair's avoidance loss exceeds the slack at any of those columns. The remaining exact blocks have at most four residues per row. Their full-dimensional coordinate volumes sum to 686, compared with $66^4=18{,}974{,}736$ before division. These are search volume measures, separate from the pair preprocessing and incremental table costs.
+
+T\"onges et al.~\cite{tonges}, Stoye et al.~\cite{dca}, and Stoye \cite{stoye} gave the DCA framework, affine cut-cost calculations and an implementation using MSA for small slices. Reinert, Stoye and Will \cite[pp.~811--812]{oma} alternate heuristic DCA with quasi-natural exact A* searches. They progressively drop tentative cuts and can prove unrestricted optimality in the final full-instance search. Their incumbent and subproblem speedups are prior work. Lu and Huang \cite{lu} build progressive alignment around an exact constrained pairwise midpoint recursion. Here certified anchors permit an unrestricted optimum with exact incremental quasi-affine solves confined to blocks. The joint partition bound extends the avoid-only Stoye draft, and the executable reuses the pinned quasi-affine implementation \cite{quasishadows}. The procedure starts with candidates in a supplied feasible alignment. Finding more anchors, proving a runtime gain on every input, native free terminal gaps and empirical protein benchmarks remain open.
+
+\begin{thebibliography}{10}\small
+\bibitem{konagurthu} A. Konagurthu and P. Stuckey. Optimal Sum-of-Pairs Multiple Sequence Alignment Using Incremental Carrillo and Lipman Bounds. J. Comput. Biol. 13, 668--685 (2006). \href{https://doi.org/10.1089/cmb.2006.13.668}{doi}.
+\bibitem{tonges} U. T\"onges, S. Perrey, J. Stoye and A. Dress. A general method for fast multiple sequence alignment. Gene 172, GC33--GC41 (1996). \href{https://doi.org/10.1016/0378-1119(96)00123-0}{doi}.
+\bibitem{dca} J. Stoye, V. Moulton and A. Dress. DCA: an efficient implementation of the divide-and-conquer approach to simultaneous multiple sequence alignment. Comput. Appl. Biosci. 13, 625--626 (1997). \href{https://doi.org/10.1093/bioinformatics/13.6.625}{doi}.
+\bibitem{stoye} J. Stoye. Multiple sequence alignment with the divide-and-conquer method. Gene 211, GC45--GC56 (1998). \href{https://doi.org/10.1016/S0378-1119(98)00097-3}{doi}.
+\bibitem{oma} K. Reinert, J. Stoye and T. Will. An iterative method for faster sum-of-pairs multiple sequence alignment. Bioinformatics 16, 808--814 (2000). \href{https://doi.org/10.1093/bioinformatics/16.9.808}{doi}.
+\bibitem{lu} C. L. Lu and Y. P. Huang. A memory-efficient algorithm for multiple sequence alignment with constraints. Bioinformatics 21, 20--30 (2005). \href{https://doi.org/10.1093/bioinformatics/bth468}{doi}.
+\bibitem{stoer} M. Stoer and F. Wagner. A simple min-cut algorithm. J. ACM 44, 585--591 (1997). \href{https://doi.org/10.1145/263867.263872}{doi}.
+\bibitem{stoyedraft} Formal Phylogenetics. Certify fragment anchors and recursive alignment cuts. Draft PR \href{https://github.com/vltanh/phylogenetics-open-questions/pull/947}{947}.
+\bibitem{quasishadows} Formal Phylogenetics. Exact projected quasi-affine gap scoring. Draft PR \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1492}{1492}. Implementation pinned at \href{https://github.com/vltanh/phylogenetics-open-questions/commit/32e2acd1a22ce31fb4627c7d8c9fa13d627dc3b8}{32e2acd1}.
+\end{thebibliography}
+\end{document}
