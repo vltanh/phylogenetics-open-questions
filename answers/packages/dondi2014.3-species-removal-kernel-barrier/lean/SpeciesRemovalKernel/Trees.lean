@@ -10,8 +10,7 @@ theorem support_keep (t : Tree α) (K : Finset α) :
   | tip x => by_cases hx : x ∈ K <;> simp [keep, support, hx]
   | fork l r ihl ihr =>
       ext x
-      simp [keep, support, ihl, ihr]
-      tauto
+      simp [keep, support, ihl, ihr, or_and_right]
 
 theorem keep_keep (t : Tree α) (A B : Finset α) :
     keep (keep t A) B = keep t (A ∩ B) := by
