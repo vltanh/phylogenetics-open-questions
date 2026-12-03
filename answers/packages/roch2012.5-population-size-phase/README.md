@@ -1,6 +1,6 @@
 # Population sizes can reverse the large-deviation ranking of species-tree methods
 
-**Catalogue status: Partial. Scoped deterministic result: Claimed.**
+**Catalogue status: Partial.**
 
 Question [`roch2012.5`](https://doi.org/10.1142/9789814447973_0029) asks to extend Roch's analytical comparison to larger taxon sets and varying population sizes. This directory covers **all positive internal/root population-size ratios on the original three-taxon, one-allele, perfectly observed genealogy model**. Larger taxon sets remain open.
 
@@ -24,9 +24,9 @@ The [paper](docs/paper.pdf) contains the model, exact MGF derivation, complete f
 
 Every numbered **deterministic** theorem in the manuscript has a Lean proof using exactly the displayed MGF, its removable value, its infimum, and the known plurality coefficient. No optimizer, derivative sign, asymptotic expansion, or desired comparison is assumed in the phase proofs. Definitions import only Mathlib.
 
-The actual MSC conditioning calculation, elementary integration, and standard Cramér theorem translating the coefficients into probabilistic error exponents are explicit paper-level foundations. There is no Lean construction of the continuous-time probability space. The rational interval program is independently checked but is not formally refined to Lean.
+The manuscript derives the MSC conditioning and integral formulas and uses Cramér’s theorem to convert the coefficients to probabilistic error exponents. The Lean proofs begin with those coefficient formulas. The interval evaluator has independent numerical checks.
 
-The pinned Lean build passed. All 11 library theorems and their 11 Solution counterparts passed the local axiom audit using only the permitted axioms. The independent Challenge has 11 intentional target holes. Comparator and NanoDa validation are pending.
+Lean, NanoDa and verified Con-Ron accepted all 11 original targets.
 
 ## Reproduce
 
@@ -38,16 +38,9 @@ python checks/certified.py 3 4 --steps 48 --bits 256
 
 `verify.py` uses `mpmath` and `sympy`; `check_package.py` uses `PyYAML` and `jsonschema`; `certified.py` uses only Python's standard library. The certificate evaluator uses exact fractions, directed dyadic rounding, Taylor remainder bounds and derivative bracketing. It reports an explicit error if the requested precision cannot certify a sign; increase `--bits` in that case.
 
-The independent mathematical checks cover 84 MGF/derivative interval pairs, 24 direct integrals of the conditional genealogy law, 18 minimizer enclosures, 17 phase settings, four exact boundary-polynomial inequalities and 11 exact checks of the finite reversal witness. These finite checks support the implementation; the unbounded phase theorem follows from the mathematical proofs. See [VERIFICATION.md](VERIFICATION.md) for completed checks and the remaining formal verification boundary.
+The independent mathematical checks cover 84 MGF/derivative interval pairs, 24 direct integrals of the conditional genealogy law, 18 minimizer enclosures, 17 phase settings, four exact boundary-polynomial inequalities and 11 exact checks of the finite reversal witness. These finite checks support the implementation; the unbounded phase theorem follows from the mathematical proofs.
 
-To reproduce the local formal checks, run the following commands.
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-```
+From `lean/`, run `lake exe cache get` to obtain the pinned Mathlib cache and `lake build` to compile the project.
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`, with the exact dependency manifest. Compile the manuscript with a standard LaTeX distribution:
 
@@ -68,24 +61,17 @@ pdflatex paper.tex
 | Theorem 2.4, ratio exactly two | `lean/PopulationPhase/Boundary.lean` | `boundary_certificate`, `boundary_phase` |
 | Theorem 3.1, interior winning point and later reversal | `lean/PopulationPhase/Witness.lean` | `interior_winning_witness`, `fixed_population_ranking_reversal` |
 
-## Prior work and selection
-
-See [RESEARCH.md](RESEARCH.md) for the repository/PR audit, primary-literature search, nearby results already known, and excluded directions. Roch's preprint appeared in 2012; its proceedings publication is 2013. The catalogue ID is retained unchanged. No existing publication was found settling this variable-population phase, and no previous repository attempt on this question was found in the audited snapshot.
-
-The earlier GLASS multiple-allele sampling package in PR #47 is distinct and was excluded from this task. Varying population sizes are not the same as subdividing a population into demes, changing mutation rates, or estimating gene trees from noisy sequences.
-
 ## Package
 
 - `docs/`: draft paper and source.
 - `lean/PopulationPhase/`: canonical definitions and proofs.
 - `lean/palomar/PopulationPhase/`: 11 independent Challenge/Solution targets, Comparator configuration, official v0.4 metadata.
-- `lean/scripts/Audit.lean`: library axiom-audit commands.
 - `checks/`: mathematical checks, exact-rational evaluator, package validation and deterministic packaging.
 - `submission.zip`: self-contained project source archive; the project path inside it is `roch2012.5-population-size-phase/lean`.
 - `MANIFEST.sha256` and `submission.sha256`: source and archive hashes.
 
 ## Remaining work
 
-The general larger-taxon comparison, time-varying population sizes, gene-estimation error, many alleles, and unequal-population maximum-likelihood ranking are not solved here. The theorem compares asymptotic error exponents at fixed species trees; finite-locus dominance is not asserted.
+The larger-taxon comparison, time-varying population sizes, gene-estimation error, multiple alleles and unequal-population maximum-likelihood ranking remain open in this work. The exponents describe asymptotic decay as the number of independent loci increases at a fixed species tree.
 
 The-Anh Vu-Le directed the project. OpenAI Codex prepared the proof, source drafts, implementation and manuscript; a separate parent agent reviewed the mathematics and Lean sources. No independent human review or source-author endorsement is claimed. Apache-2.0, following the repository license.
