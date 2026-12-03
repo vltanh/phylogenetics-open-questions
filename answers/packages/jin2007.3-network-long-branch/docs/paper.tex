@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.82in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\title{Long-branch attraction with one transfer on a known tree}
+\author{OpenAI Codex \and research direction by The-Anh Vu-Le}
+\date{Draft, 3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Jin, Nakhleh, Snir and Tuller ask whether long-branch attraction
+extends to network parsimony. We give an affirmative example for
+their exact fixed-tree problem with the true binary backbone and
+the correct one-transfer budget. The generating time-consistent
+network displays two distinct quartet splits, and both are used
+with positive probability. Every optimal network instead displays
+a third split that groups the two long pendant branches. This holds
+on an open region of ordinary branch parameters under the
+two-state symmetric model and under Jukes--Cantor. The same
+failure occurs when one tree is selected for each fixed-length
+block, including a generating process that redraws the switching
+only between blocks.
+\end{abstract}
+
+\section{The source criterion and the fixed backbone}
+Jin, Nakhleh, Snir and Tuller \cite{jin}, Sect.~6, p.~e128,
+ask whether shortcomings of maximum parsimony on trees extend to
+networks. Their Definition~1, p.~e124, scores a network by
+$\sum_i \min_{T\in\mathcal T(N)} \operatorname{pars}_T(x_i)$.
+Here $\mathcal T(N)$ consists of the displayed trees obtained by
+selecting incoming reticulation edges, and $x_i$ is one alignment
+site. Their Sect.~4 studies the fixed-tree problem of minimizing
+the score after adding a prescribed number of edges to a known
+species tree. We take this number to be one.
+
+Use the rooted backbone $((A,B),(C,D))$. Let $q_0=AB|CD$,
+$q_1=AC|BD$, and $q_2=AD|BC$ be the three unrooted quartet
+splits. In network $N_C$, add a directed edge from a subdivision
+$d$ of the pendant edge of $C$ to a subdivision $h$ of the
+pendant edge of $A$. The incoming edge to $h$ from the
+backbone is retained as an alternative. In $N_D$ use the
+pendant edge of $D$ as the donor instead. Assign times $3$ to the
+root, $2$ to the two children of the root, $1$ to $d,h$, and
+$0$ to the tips. Ordinary edges have positive elapsed time;
+the transfer joins contemporaneous vertices. Thus both networks
+are time consistent, have one reticulation and contain the
+same fixed backbone. The displayed split classes are
+\[
+  \mathcal Q(N_C)=\{q_0,q_1\},\qquad
+  \mathcal Q(N_D)=\{q_0,q_2\}.
+\]
+To see the second split in each case, suppress the subdivision
+vertices after choosing the added incoming edge. Leaf $A$
+becomes adjacent to its donor-side leaf in the unrooted
+quartet. These distinct display sets ensure that the discrepancy
+is observable at the level of quartet split classes.
+
+\section{Exact quartet scores}
+For any finite alphabet, call a pattern informative of $q=ij|kl$
+if $x_i=x_j$, $x_k=x_l$, and the two states differ. Its
+character cost in the tree of split $q$ is one. In either
+other quartet tree it is two. All other patterns have tree
+cost equal to their number of distinct states minus one,
+independent of split. Indeed an extension must use at least
+that many changes. For patterns other than $2+2$, assigning
+the most frequent state to both internal vertices attains the
+lower bound. A cost-one extension for a $2+2$ pattern is
+possible exactly when one edge separates its two state classes.
+Suppressing unary nodes in a displayed rooted tree preserves
+the minimum Hamming-edge cost.
+
+\begin{lemma}\label{lem:frequency}
+Let $p_i$ be the probability of an informative pattern of $q_i$.
+For sitewise softwired parsimony,
+\[
+ \mathbb E[\operatorname{PS}(N_C)-\operatorname{PS}(N_D)]
+ = p_2-p_1 .
+\]
+If $p_2>p_1$, a population-optimal fixed-backbone one-transfer
+network has display set $\{q_0,q_2\}$. The same classification
+holds for any sample with $q_2$ count greater than $q_1$ count.
+\end{lemma}
+\begin{proof}
+Each informative character saves one unit when its split occurs
+in the display set. Every candidate retains $q_0$ and, with
+one incoming-choice node, has at most one additional split.
+Consequently any candidate missing $q_2$ saves at most the
+units saved by $N_C$. The exhibited $N_D$ saves strictly more
+when $p_2>p_1$ (or when the empirical counts satisfy the same
+inequality).
+\end{proof}
+If the backbone constraint is removed but one reticulation is
+still required, any optimum displays the two most frequent
+informative classes when they have strictly greater mass than
+the excluded class. Each pair of distinct split classes is
+realizable by relabeling the construction above. The fixed-tree
+criterion is stronger for this example because the true backbone
+and event count are supplied to the inference method.
+
+\section{Two long branches under a nondegenerate generator}
+On each character let the generating network be $N_C$ with its
+ordinary switching chosen with probability $1-\gamma$ and its
+transfer switching with probability $\gamma$, where $0<\gamma<1$.
+On the chosen tree use independent Markov transitions on edges,
+with uniform stationary root. This is the displayed-tree
+mixture convention of Jin et al.\ \cite{jinml}, Sect.~2,
+Eq.~(4). We take the horizontal edge to be instantaneous, as in
+their model. Positive ordinary edge lengths allow fidelity
+parameters in $(0,1)$.
+
+For the two-state symmetric model write $X_i\in\{-1,1\}$ for
+the state at leaf $i$ and $m_{ij}=\mathbb E[X_iX_j]$.
+On a component tree this moment is the product of edge
+fidelities on the path from $i$ to $j$, by independent edge
+flips. On the mixture it is the weighted average of those
+products.
+
+\begin{theorem}\label{thm:binary}
+For a two-state law,
+\[
+ p_2-p_1=\tfrac14(m_{AD}+m_{BC}-m_{AC}-m_{BD}),\qquad
+ p_2-p_0=\tfrac14(m_{AD}+m_{BC}-m_{AB}-m_{CD}).
+\]
+Suppose the pendant fidelities of $A,D$ are bounded above by
+$\alpha,\delta$, and every component has $B$--$C$ path fidelity
+at least $\beta$. Under nonnegative edge fidelities,
+if $\beta>\alpha+\delta$, then $p_2>\max(p_0,p_1)$ for every
+inheritance probability.
+\end{theorem}
+\begin{proof}
+The event for $ij|kl$ has indicator
+$(1+X_iX_j)(1+X_kX_l)(1-X_iX_k)/8$.
+Expanding and subtracting cancels constant and four-way terms,
+giving the stated identities. Each mixed moment involving
+leaf $A$ and a different leaf is at most $\alpha$, and the
+corresponding bound for $D$ is $\delta$. We also have
+$m_{BC}\ge\beta$ and $m_{AD}\ge0$. Both differences are
+at least $(\beta-\alpha-\delta)/4$.
+\end{proof}
+
+The same effect arises under the four-state substitution model
+used in \cite{jinml}. For $k\ge2$ states take the equal-input
+transition $\rho_e I+(1-\rho_e)J/k$, where $J$ is the all-ones
+matrix. The $k=4$ case is Jukes--Cantor; $k=2$ is the
+two-state model in a different convention.
+
+\begin{theorem}\label{thm:k}
+With $\alpha,\delta,\beta$ defined as above, an equal-input
+component or mixture satisfies
+\[
+ p_2\ge\beta(1-\alpha)(1-\delta)\frac{k-1}{k^2},
+ \qquad
+ \max(p_0,p_1)\le(1-\beta)\frac{k-1}{k}.
+\]
+In particular $\beta(1-\alpha)(1-\delta)>k(1-\beta)$
+suffices for the same strict error.
+\end{theorem}
+\begin{proof}
+On each edge realize the transition by a copy choice of
+probability $\rho_e$ and otherwise an independent uniform redraw.
+If the edges on the $B$--$C$ path all copy, then $X_B=X_C$.
+The independent redraws at the $A,D$ pendant edges make their
+leaves independent uniform states, independently of that common
+state. They agree with each other and differ from it with
+probability $(k-1)/k^2$. This event yields the lower bound.
+Both $q_0$ and $q_1$ require $X_B\ne X_C$. Composing the
+equal-input matrices on the $B$--$C$ path gives mismatch
+probability $(1-\rho_{\mathrm{path}})(k-1)/k$. The estimates
+hold componentwise and survive averaging.
+\end{proof}
+
+For a concrete point set all ordinary edge fidelities to $0.99$
+except the terminal edges into $A,D$, both $0.10$. The horizontal
+fidelity is one. The $B$--$C$ path has fidelity at least $0.99^5$.
+The conditions of both theorems hold, including with $k=4$.
+At $\gamma=1/2$ direct pruning gives the following probabilities.
+The displayed decimals are rounded.
+\[
+\begin{array}{c|rrr|r}
+ k & p_0 & p_1 & p_2 & p_2-p_1\\ \hline
+ 2 & .00622248 & .00598113 & .19765916 & .19167804\\
+ 4 & .00283667 & .00263783 & .14637834 & .14374052
+\end{array}
+\]
+The inequalities are strict, so a nonempty open set of ordinary
+lengths and inheritance probabilities gives the error. This holds
+with the transfer instantaneous, and the example remains strict
+under small transition perturbations if that edge is allowed to
+have positive length. Because $p_2-p_1>0$, the strong law for
+independent sites gives eventual wrong display choice almost surely.
+For $n$ independent sites, the probability that the $q_2$ count
+fails to exceed the $q_1$ count is at most
+$\exp[-n(p_2-p_1)^2/2]$ by Hoeffding \cite{hoeffding}.
+Equal penalties for one-transfer networks preserve this margin.
+
+\section{One common displayed tree per block}
+Consider a block of $L\ge1$ sites scored by the best \emph{one}
+displayed tree for the whole block. This version is discussed
+by Pardi and Scornavacca \cite{pardi}. If $Z_i$ is the
+number of informative sites of class $q_i$, the two network
+scores differ by $\max(Z_0,Z_2)-\max(Z_0,Z_1)$.
+
+\begin{proposition}\label{prop:block}
+For $L$ iid sites with $p_2>p_1$,
+\[
+ \mathbb E[\operatorname{PS}_{L}(N_C)-\operatorname{PS}_{L}(N_D)]
+ \ge L(p_2-p_1)(p_1+p_2)^{L-1}>0 .
+\]
+The conclusion extends to a mixture of iid block laws when
+each component has $p_2>p_1$. Thus a generating process that
+draws one switching independently per block still gives the
+wrong population display class.
+\end{proposition}
+\begin{proof}
+Conditional on $Z_0$ and $M=Z_1+Z_2$, $Z_2$ is binomial
+with $M$ trials and probability $p_2/(p_1+p_2)$, and $Z_1$
+has the corresponding smaller binomial parameter. Coupling
+Bernoulli trials by common uniforms shows that the expectation
+of $\max(Z_0,Z_2)-\max(Z_0,Z_1)$ is conditionally nonnegative.
+On the event $Z_0=0,M=L$, it equals the mean difference of
+the two counts, giving the stated lower bound after multiplication
+by the event probability $(p_1+p_2)^L$. Averaging over switching
+components preserves strictness.
+\end{proof}
+Independent blocks have a positive mean gap, so the same
+almost-sure selection statement follows for any fixed block
+length. The componentwise inequalities in
+Theorems~\ref{thm:binary} and \ref{thm:k} apply here even though
+the unconditioned sites within a block are dependent.
+
+\section{Scope and verification}
+Felsenstein \cite{felsenstein}, pp.~406--407, shows the
+corresponding two-state pathology for tree parsimony.
+Fischer et al.\ \cite{fischer} distinguish hardwired and softwired
+scores. Bryant et al.\ \cite{quirks} study optimal-network properties,
+including the unrestricted softwired search, and Pardi and
+Scornavacca \cite{pardi} identify ambiguity for equal display
+sets. The example here concerns a strict score error between
+different display sets at the correct reticulation budget.
+It uses pendant-rate variation, with the backbone supplied,
+and is a statement about the softwired objective. Hardwired
+scores and likelihood consistency are separate questions.
+
+The checks compare the split formula with a literal Sankoff
+recurrence across 6,528 tree-site scores on twelve directed transfers.
+Rational pruning and independent binary edge-flip enumeration
+agree on the intended networks. We also checked 160 randomized
+binary mixture margins and the exact linked-block expectations
+through length 12 on both alphabets. The assumptions concern
+synthetic characters and the fixed generative model.
+
+\begin{thebibliography}{9}
+\bibitem{jin} G. Jin, L. Nakhleh, S. Snir and T. Tuller.
+Efficient parsimony-based methods for phylogenetic network reconstruction.
+\emph{Bioinformatics} 23, e123--e128, 2007.
+\href{https://doi.org/10.1093/bioinformatics/btl313}{DOI}.
+\bibitem{jinml} G. Jin, L. Nakhleh, S. Snir and T. Tuller.
+Maximum likelihood of phylogenetic networks.
+\emph{Bioinformatics} 22, 2604--2611, 2006.
+\href{https://doi.org/10.1093/bioinformatics/btl452}{DOI}.
+\bibitem{pardi} F. Pardi and C. Scornavacca.
+Reconstructible phylogenetic networks: Do not distinguish the
+indistinguishable. \emph{PLoS Comput Biol} 11, e1004135, 2015.
+\href{https://doi.org/10.1371/journal.pcbi.1004135}{DOI}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums
+of bounded random variables. \emph{JASA} 58, 13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\bibitem{felsenstein} J. Felsenstein. Cases in which parsimony
+or compatibility methods will be positively misleading.
+\emph{Syst. Zool.} 27, 401--410, 1978.
+\href{https://doi.org/10.1093/sysbio/27.4.401}{DOI}.
+\bibitem{fischer} M. Fischer, L. van Iersel, S. Kelk and C. Scornavacca.
+On computing the maximum parsimony score of a phylogenetic network.
+\emph{SIAM J. Discrete Math.}, 2015.
+\href{https://doi.org/10.1137/140959948}{DOI}.
+\bibitem{quirks} C. Bryant, M. Fischer, S. Linz and C. Semple.
+On the quirks of maximum parsimony and likelihood on phylogenetic networks.
+\emph{J. Theor. Biol.}, 2017.
+\href{https://arxiv.org/abs/1505.06898}{Authors' version}.
+\end{thebibliography}
+\end{document}
