@@ -1,0 +1,17 @@
+# Original question, contribution and checks
+
+Lindeberg, Alfonsson, Moulton, Scholz and Hellmuth ask the maximum-subset question in Section 9 of their paper (authors' preprint, p. 28). Definition 4 switches a comparison from strict ancestry to equality if there is a return path in the selected relation. Theorem 38 concerns recognition and construction for one specified relation. All-state PR data, both catalogue versions, related manuscripts and primary papers on the variants below were searched before submission. [Original publication](https://doi.org/10.1016/j.tcs.2026.116114) · [Preprint](https://arxiv.org/abs/2511.07965)
+
+Alimonti–Kann Theorem 3.1 supplies the source hardness for degree-at-most-three vertex cover. Our construction encodes directed feedback vertex sets as omissions from a table of LCA comparisons. Gąsieniec et al. give a one-third approximation for the earlier tree consensus problem. The paper proves a weighted absolute guarantee for arbitrary pairs, singleton requests and cyclic inputs under Definition 4, and matches the decision and approximation complexity for arbitrary DAGs. The cited follow-ups on forbidden observations, triples and encodings have different quantifiers. [Vertex cover](https://doi.org/10.1016/S0304-3975(98)00158-3) · [Tree consensus](https://doi.org/10.1023/A:1009833626004) · [Forbidden constraints](https://arxiv.org/abs/2605.03827) · [Triples](https://arxiv.org/abs/2606.24415) · [Encodings](https://arxiv.org/abs/2606.16963)
+
+## Executed checks
+
+The standard-library verifier tested 66,066 guard/arc subsets through four graph vertices. It constructed explicit tree witnesses for feasible subsets and independently compared optimal order scores with brute-force feedback vertex numbers for all loopless digraphs through three vertices. It traced 347,155 actual leaf-pair comparisons on permutations through six taxa and checked 360 weighted random relations against the absolute bound. The optional external checker evaluated all 530 subsets through three graph vertices with the authors' closure code and the X1/X2 tests. NetworkX 3.7 and Python 3.14 were used. Place the pinned RealLCA files on the Python module search path and run the following command to repeat the external check. [RealLCA source revision](https://github.com/AnnaLindeberg/RealLCA/tree/583228a8185e7207f682020f91cf892a3b510c1f)
+
+~~~sh
+PYTHONPATH=/path/to/RealLCA python3 checks/official.py
+~~~
+
+pdfLaTeX built the four-page manuscript twice. The Palomar metadata loader and static module checker passed. The five library, Challenge and Solution signatures were compared. The reachability order on a finite DAG is represented by a labelled finite poset, with leaves exactly its minimal vertices. The definitions encode both clauses of Definition 4 for every used pair. The reduction, caterpillar witnesses, budget equivalence, cover extraction and absolute approximation appear as draft theorems. The manuscript and program supply the running-time and complexity-class arguments. All five implementation proofs use a placeholder. Lean compilation, Comparator, kernel audit and Palomar registration are deferred.
+
+The Formal Phylogenetics project provided the catalogue and repository. OpenAI Codex developed the reduction, approximation proof, computational checks and draft formalization. The manuscript is a research claim awaiting independent mathematical review.

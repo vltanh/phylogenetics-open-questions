@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\lc}{\operatorname{lca}}
+\newcommand{\opt}{\operatorname{OPT}}
+\title{Maximum realizable subsets of least-common-ancestor comparisons}
+\author{Formal Phylogenetics research project}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given a list of comparisons between least common ancestors, retaining a largest
+sublist realizable in a directed acyclic graph is APX-complete. The decision
+problem is NP-complete even for a height-two comparison digraph, using only
+two-element taxon pairs, when every feasible sublist has a rooted binary
+caterpillar witness. The reduction preserves the exact directed feedback vertex
+number as the number of comparisons lost. For arbitrary inputs, including
+cyclic ones, we construct a binary caterpillar attaining at least one third of
+the total weight of individually possible comparisons.
+\end{abstract}
+
+\section{Problem and prior results}
+Let $X$ be a nonempty finite taxon set and let $P$ be the subsets of $X$ of size
+one or two. Write $xx$ for $\{x\}$ and $xy$ for $\{x,y\}$. Leaves of a finite
+DAG are bijectively labelled by $X$. Write $u\le v$ when $u$ descends from $v$
+(including equality). A supported pair must have a unique least common ancestor.
+In a finite DAG a unique minimal common ancestor is below every common
+ancestor: descending in the finite common-ancestor poset reaches a minimal one.
+
+For an input relation $R\subseteq P^2$ we choose $S\subseteq R$. For each
+$(p,q)\in S$, the realization requires $\lc(p)<\lc(q)$ when there is no
+positive-length path from $q$ to $p$ in $S$, and $\lc(p)=\lc(q)$ when there is
+such a path. The support includes endpoints and all singletons. This is
+Definition 4 of Lindeberg et al.\ \cite{lca}. The path test refers to the
+\emph{chosen} relation. In particular dropping part of a directed cycle can
+change a retained equality into a strict constraint.
+
+The authors' Theorem 38 tests realizability of a specified $S$ in polynomial
+time. Section 9, under inconsistent LCA constraints (preprint p.~28), asks
+whether optimizing the choice of $S$ is NP-hard, including for an unrestricted
+DAG or network. Classical maximum rooted-triplet consistency seeks a tree.
+G\k{a}sieniec et al.\ \cite{tree} give a one-third guarantee in that setting.
+A hardness result for trees alone need not bound an optimum over all DAGs.
+Recent work on allowed and forbidden observations, triple systems, and encodings
+of a given network concerns different input or output requirements
+\cite{forbidden,triples,encoding}.
+
+\section{An exact deletion reduction}
+Let $D=(V,A)$ be a finite simple loopless digraph with $k$ vertices. Take a
+taxon $o$ and fresh, mutually distinct $a_i,b_i,c_i$ for $i\in V$. Form
+\[
+ p_i=oa_i,\qquad q_i=ob_i,\qquad s_i=b_ic_i .
+\]
+For each vertex introduce a guard $s_i\to p_i$, and for each arc $i\to j$ an
+observation $p_i\to q_j$. Write $R_D$ for the result. Its three layers
+$s,p,q$ show that every subrelation has only strict demands and the longest
+directed path has at most two arcs. For selected observations $S$, make a
+digraph $B(S)$ on the $2k$ formal tokens $Q_i,P_i$ by inserting
+$Q_i\to P_i$ for each retained guard and $P_i\to Q_j$ for each retained
+arc observation.
+
+\begin{lemma}\label{lem}
+$S$ is DAG-realizable if and only if $B(S)$ is acyclic. In this case it has
+a rooted binary caterpillar witness constructible in linear time in the
+encoding.
+\end{lemma}
+\begin{proof}
+On an alternating directed cycle in $B(S)$ every token $Q_i$ has an incoming
+arc observation, so its pair $q_i$ has a unique LCA. The guard implies that
+$b_i$ lies below $\lc(p_i)$. Since $o$ also lies below this vertex,
+$\lc(q_i)\le\lc(p_i)$. Every arc observation gives the strict step
+$\lc(p_i)<\lc(q_j)$. Traversing the cycle gives a vertex strictly below
+itself. Pairs outside the cycle may lack unique LCAs without affecting this
+argument.
+
+For the converse take any topological order, read from deep to shallow.
+Begin with leaf $o$. Reading $P_i$, attach a new root with children the current
+tree and $a_i$. Reading $Q_i$, perform this operation first with $c_i$, then
+with $b_i$. The root created at $b_i$ is both $\lc(q_i)$ and $\lc(s_i)$.
+Consequently all retained guards and arc observations hold strictly. Every step
+adds one leaf to the same spine, so the witness is binary and contains exactly
+the prescribed leaves.
+\end{proof}
+
+\begin{theorem}\label{th:delete}
+Let $\tau(D)$ be the minimum number of vertices meeting all directed cycles.
+The minimum number of deletions from $R_D$ to obtain a DAG-realizable relation
+is exactly $\tau(D)$. An arbitrary feasible deletion set of size $d$ yields
+a feedback vertex set of size at most $d$ in linear time.
+\end{theorem}
+\begin{proof}
+For a feedback vertex set $F$, omit the guards at $F$. Every cycle in the token
+graph would project to a directed cycle avoiding $F$, contradicting the
+hypothesis. Conversely put in $F$ every vertex with an omitted guard and the
+tail of every omitted arc observation. A cycle avoiding $F$ would have all
+its guards and all its arc observations and would lift to a cycle in $B(S)$.
+Lemma~\ref{lem} excludes it. Each omission contributes at most one vertex.
+\end{proof}
+
+\begin{corollary}\label{cor:hard}
+The cardinality threshold decision problem is NP-complete. The maximum retained
+cardinality is APX-hard, even with only proper taxon pairs in three layers,
+every pair occurring in at most four observations, and binary caterpillar
+witnesses for all realizable subsets. These assertions hold with rooted networks
+or arbitrary finite DAGs as allowed realizations.
+\end{corollary}
+\begin{proof}
+Use the bidirected version $D$ of a simple undirected graph $H$ of maximum
+degree three without isolates. Its feedback vertex sets are exactly vertex
+covers, by the directed two-cycle on each edge. Theorem 3.1 of Alimonti and
+Kann \cite{vc} gives APX-hardness of this vertex-cover problem (isolates can
+be discarded). A budget of $t$ vertices is equivalent to retaining at least
+$k+2|E(H)|-t$ observations. Checking a selected subset uses Theorem 38
+of \cite{lca}; on our instances Lemma~\ref{lem} suffices. One extra disjoint
+edge if needed ensures non-realizability of the full input, or simply restrict
+vertex cover to instances having an edge.
+
+For the optimization reduction put $e=|E(H)|$ and let $\tau$ be minimum cover
+size. As $k\le2e$ and $e\le3\tau$, the target optimum $k+2e-\tau$ is at most
+$12\tau$. From a solution losing $d$ we get a cover of size at most $d$, with
+error at most $d-\tau$, exactly the loss from the maximum retained cardinality.
+These are the two inequalities of an L-reduction. Each $p_i$ occurs in one
+guard and at most three arc observations, each $q_i$ in at most three and each
+$s_i$ only once.
+\end{proof}
+
+\section{A constructive absolute approximation}
+Weights are nonnegative integers in binary (rational weights may be scaled).
+Write $W$ for the total weight after removing comparisons with singleton
+right side and a different left side. Such a comparison is impossible even
+inside an equality cycle: an ancestor of a different leaf cannot lie at or
+below a leaf. Each discarded request is thus individually impossible. Each
+remaining request can be realized alone as the next proof also shows.
+
+\begin{theorem}\label{th:third}
+For every input, a deterministic polynomial algorithm returns a binary
+caterpillar and a subrelation realized by it with weight at least $W/3$.
+In particular the maximum realizable subset problem is APX-complete.
+\end{theorem}
+\begin{proof}
+Order the taxa uniformly from the shallow end of a binary caterpillar to the
+deep end (the last two form a cherry). Keep all loops, and every strict
+comparison true on the tree. Strict inequalities have no directed cycles.
+In the selected relation their return paths are necessarily absent, and a loop
+has its own return path. Thus Definition 4 holds, even when the original
+relation has strongly connected components.
+
+Loops and inclusions $xx\to xy$ with $x\ne y$ are certain. For any other
+surviving comparison $p\to q$, the tree satisfies it strictly if the
+shallowest taxon of $p\cup q$ lies in $q\setminus p$. For proper distinct
+pairs this condition is also necessary: the earlier of the two taxa locates
+the spine node of each pair. For a singleton $p$ outside $q$, it is necessary
+and sufficient for its leaf to lie below the spine node of $q$. Whenever
+this test is used the union contains at least three taxa, so the shallowest
+member precedes the final cherry. Its success probability is $1/3$ for
+overlapping proper pairs, $1/2$ for disjoint proper pairs and $2/3$ for the
+external singleton. Linearity gives the absolute bound.
+
+Fix the permutation one taxon at a time. For an event with support $U=p\cup q$
+and good set $G=q\setminus p$, before any member of $U$ has been placed its
+conditional success probability remains $|G|/|U|$. The first chosen member
+fixes the indicator. Choose a next taxon maximizing the conditional weighted
+score, whose average over choices is the present score. Scanning all unresolved
+events once per step and adding the change to the at most four affected choices
+takes $O(|X|(|X|+|R|))$ arithmetic operations using denominators dividing 12.
+The threshold verifier above gives membership of the unweighted optimization
+problem in NPO. The absolute guarantee applies in particular to its optimum;
+with Corollary~\ref{cor:hard} this gives the classification.
+\end{proof}
+
+The reduction supplies an exact graph model for the encoded instances. It does
+not require that an arbitrary input have a caterpillar optimum. Whether the
+one-third worst-case guarantee can be improved efficiently for the full
+comparison language is a separate quantitative problem.
+
+\begin{thebibliography}{9}
+\bibitem{lca} A. Lindeberg, A. Alfonsson, V. Moulton, G. Scholz and M. Hellmuth,
+Inferring DAGs and phylogenetic networks from least common ancestors,
+\emph{Theoretical Computer Science} (2026), \href{https://doi.org/10.1016/j.tcs.2026.116114}{116114}.
+Definitions and theorem numbering here refer to \href{https://arxiv.org/abs/2511.07965}{the authors' preprint}.
+\bibitem{vc} P. Alimonti and V. Kann, Some APX-completeness results for cubic
+graphs, \emph{Theoretical Computer Science} 237 (2000), 123--134,
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{Theorem 3.1}.
+\bibitem{tree} L. G\k{a}sieniec, J. Jansson, A. Lingas and A. \"Ostlin, On
+the complexity of constructing evolutionary trees, \emph{Journal of
+Combinatorial Optimization}, \href{https://doi.org/10.1023/A:1009833626004}{published article}.
+\bibitem{forbidden} \emph{Inferring phylogenetic networks from allowed and
+forbidden LCA-constraints}, \href{https://arxiv.org/abs/2605.03827}{arXiv:2605.03827}.
+\bibitem{triples} \emph{Novel triple-based problems for the construction of
+phylogenetic networks via least common ancestors}, \href{https://arxiv.org/abs/2606.24415}{arXiv:2606.24415}.
+\bibitem{encoding} \emph{Encoding phylogenetic networks with least common
+ancestor constraints}, \href{https://arxiv.org/abs/2606.16963}{arXiv:2606.16963}.
+\end{thebibliography}
+\end{document}
