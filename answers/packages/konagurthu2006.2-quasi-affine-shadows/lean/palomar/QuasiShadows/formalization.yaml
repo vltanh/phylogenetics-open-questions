@@ -1,0 +1,94 @@
+version: "v0.4"
+
+project:
+  name: "Exact incremental alignment with quasi-affine gap penalties"
+  description: "Reset-aware incremental alignment shadows and an exact mask transition transform."
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W40", "92-08"]
+
+sources:
+  - title: "Exact incremental alignment with quasi-affine gap penalties"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Draft proofs for the incremental labelled shadows and transition transform."
+  - title: "Optimal Sum-of-Pairs Multiple Sequence Alignment Using Incremental Carrillo and Lipman Bounds"
+    authors: ["Arun S. Konagurthu", "Peter J. Stuckey"]
+    id: "doi:10.1089/cmb.2006.13.668"
+    type: article
+    location: "Equation (4), Sections 8–9"
+    relationship: background
+    note: "Formulates the quasi-affine bound and lists its implementation obstacles."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Eight draft statements about reset erasure, projection pruning, state joins and transition evaluation."
+  sorry_count: 8
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean, exhaustive synthetic path checks and pinned Palomar source."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Formal costs use integers and natural-valued opening prices.
+    Subsets are represented by inactive zero-length rows. The draft
+    specifies the transform by its finite minima and two recurrences.
+    Complexity bounds and numerical counterexamples appear in the
+    paper and the Python verification.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Draft statements compared to the manuscript. Lean and Comparator compilation are deferred."
+
+alignment:
+  namespace: "QuasiShadowsChallenge"
+  statements:
+    - source: "Theorem 2 (split a free bit)"
+      lean: "QuasiShadowsChallenge.restrict_assign_free_bit"
+      module: "QuasiShadows.Solution"
+      status: stated
+    - source: "Theorem 2 (downward minimum recurrence)"
+      lean: "QuasiShadowsChallenge.extend_downward_min"
+      module: "QuasiShadows.Solution"
+      status: stated
+    - source: "Theorem 2 (exact partial-assignment transform)"
+      lean: "QuasiShadowsChallenge.exact_layer_transform"
+      module: "QuasiShadows.Solution"
+      status: stated
+    - source: "Proposition 1 (conditioned join)"
+      lean: "QuasiShadowsChallenge.conditioned_join"
+      module: "QuasiShadows.Solution"
+      status: stated
+    - source: "Lemma 1 (erasing resets)"
+      lean: "QuasiShadowsChallenge.reset_erasure"
+      module: "QuasiShadows.Solution"
+      status: stated
+    - source: "Lemma 2 (safe projection slack)"
+      lean: "QuasiShadowsChallenge.projection_slack"
+      module: "QuasiShadows.Solution"
+      status: stated
+    - source: "Theorem 1 (unrestricted optimum after pruning)"
+      lean: "QuasiShadowsChallenge.restricted_optimum"
+      module: "QuasiShadows.Solution"
+      status: stated
+    - source: "Theorem 1 (every optimal projection survives)"
+      lean: "QuasiShadowsChallenge.keeps_every_optimal_projection"
+      module: "QuasiShadows.Solution"
+      status: stated
