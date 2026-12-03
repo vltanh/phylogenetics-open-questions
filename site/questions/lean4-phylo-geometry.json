@@ -7807,10 +7807,59 @@
    "text": "How can the crossover distance between two given trees be determined, other than by constructing a chain of trees from one to the other and proving (tediously) that it is of minimum length?",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "solved",
    "at": "Section 2 (Crossovers), closing discussion, p. 118",
-   "answer": "The crossover threshold problem is NP-complete. An $O(\\log n)$ approximation is available in polynomial time. Exact search remains computationally hard in general.",
+   "answer": "Robinson's crossover distance equals nearest-neighbor interchange (NNI) distance. A published algorithm computes it exactly in $O(n\\,2^{21d/2})$ time given a bound $d$ on the distance. The threshold decision problem is NP-complete. Polynomial-time logarithmic approximation is also available.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Robinson's two crossover options coincide with the two NNIs on every internal edge. The algorithm returns the minimum length for any specified pair of trees by using a distance bound or increasing the search bound until a sequence is found. It establishes minimum length by its correctness guarantee. The time bound grows exponentially with the distance parameter.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "On the Linear-Cost Subtree-Transfer Distance between Phylogenetic Trees",
+       "url": "https://doi.org/10.1007/PL00008273",
+       "authors": "Bhaskar DasGupta, Xin He, Tao Jiang, Ming Li, John Tromp",
+       "year": "1999",
+       "shows": "Identifies linear-cost subtree-transfer and NNI distance for unweighted binary trees. The proof computes a shortest NNI sequence in $O(n\\,2^{21d/2})$ time under a bound of $d$ on the distance."
+      },
+      {
+       "title": "On Distances between Phylogenetic Trees",
+       "url": "https://ir.cwi.nl/pub/1949/1949D.pdf#page=5",
+       "authors": "Bhaskar DasGupta, Xin He, Tao Jiang, Ming Li, John Tromp, Louxin Zhang",
+       "year": "1997",
+       "shows": "States the earlier exact NNI algorithm with time bound $O(n^2\\log n+n\\,2^{11d})$ when the distance is at most $d$."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/robinson1971.2-exact-crossover",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Compared the two possible crossovers at an internal edge with the two NNIs. Lemma 1 identifies the unweighted move distances, and Theorem 4 guarantees a shortest transformation within the stated parameter bound. The earlier SODA theorem gives the separate bound stated in its paper.",
+        "evidence": ["https://doi.org/10.1016/0095-8956(71)90020-7", "https://doi.org/10.1007/PL00008273", "https://ir.cwi.nl/pub/1949/1949D.pdf#page=5"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "Robinson's two crossover options coincide with the two NNIs on every internal edge. The algorithm returns the minimum length for any specified pair of trees by using a distance bound or increasing the search bound until a sequence is found. It establishes minimum length by its correctness guarantee. The time bound grows exponentially with the distance parameter.",
+        "evidence": ["https://doi.org/10.1016/0095-8956(71)90020-7", "https://doi.org/10.1007/PL00008273", "https://ir.cwi.nl/pub/1949/1949D.pdf#page=5"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The resulting distance estimate need not be exact. It avoids proving minimality of the returned chain.",
@@ -7842,20 +7891,49 @@
     },
     {
      "relation": "partial_answer",
-     "scope": "A polynomial exact alternative to shortest-chain search would solve the threshold problem. The theorem does not give an efficient exact computation.",
+     "scope": "The hardness result characterizes the polynomial-time obstruction for exact computation in Robinson's tree space. The approximation algorithm provides a polynomial-time bound on the number of crossovers. The separate exact algorithm gives the minimum.",
      "publication": "published",
-     "check": "independently_checked",
+     "check": "checked",
      "works": [
       {
        "title": "On computing the nearest neighbor interchange distance",
        "url": "https://doi.org/10.1090/dimacs/055/09",
        "authors": "DasGupta, He, Jiang, Li, Tromp, Zhang",
        "year": "2000",
-       "shows": "Deciding whether the nearest-neighbor interchange distance is at most a given bound is NP-complete for the stated labelled and unlabelled cases."
+       "shows": "Proves NP-completeness of deciding whether the distance between two uniquely leaf-labelled binary trees is at most $k$. An exact polynomial-time algorithm for the distance would imply $\\mathrm{P}=\\mathrm{NP}$."
+      },
+      {
+       "title": "On the Nearest Neighbour Interchange Distance Between Evolutionary Trees",
+       "url": "https://doi.org/10.1006/jtbi.1996.0188",
+       "authors": "Li, Tromp, Zhang",
+       "year": "1996",
+       "shows": "Gives a polynomial-time algorithm that finds a transformation within a logarithmic factor of the least number of NNIs."
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "The threshold decision problem is NP-complete for unrooted binary trees on distinct shared leaf labels. The polynomial-time approximation has a logarithmic factor, and the finite-bound exact result concerns a separate algorithm.",
+        "evidence": ["https://doi.org/10.1090/dimacs/055/09", "https://doi.org/10.1006/jtbi.1996.0188", "https://doi.org/10.1007/PL00008273"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-03",
+        "note": "The hardness result characterizes the polynomial-time obstruction for exact computation in Robinson's tree space. The approximation algorithm provides a polynomial-time bound on the number of crossovers. The separate exact algorithm gives the minimum.",
+        "evidence": ["https://doi.org/10.1016/0095-8956(71)90020-7", "https://doi.org/10.1090/dimacs/055/09", "https://doi.org/10.1006/jtbi.1996.0188"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -7863,8 +7941,8 @@
         "date": "2026-12-01",
         "note": "Compared the cited result with the source question. A polynomial exact alternative to shortest-chain search would solve the threshold problem. The theorem does not give an efficient exact computation.",
         "evidence": ["https://doi.org/10.1016/0095-8956(71)90020-7", "https://doi.org/10.1090/dimacs/055/09"],
-        "independent": true,
-        "earlier": false
+        "independent": false,
+        "earlier": true
        }
       ]
      }
