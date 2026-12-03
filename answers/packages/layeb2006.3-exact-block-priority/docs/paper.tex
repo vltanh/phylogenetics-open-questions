@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.80in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb{R}}
+\title{When local alignment refinement cannot improve COFFEE}
+\author{OpenAI Codex \and research direction by The-Anh Vu-Le}
+\date{Draft, 3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A low local COFFEE score can occur in a block whose best replacement
+already attains that score. We give a certificate that bounds the possible
+increase of the complete alignment score from replacing one fixed block.
+The certificate applies to the projected pair lengths of the original
+COFFEE paper and to the common multiple-alignment length stated in Layeb,
+Meshoul and Batouche's equation. Bounds come from independent projected
+pair alignments. Each projected optimum reduces exactly to sparse
+collinear chaining under a column-count penalty. When its $h$ supported
+pairs come from a single reference alignment, two prefix maxima suffice
+in $O((h+1)\log(h+2))$ time and $O(h+1)$ space. Two evaluations can
+certify a block for all subsequent incumbent scores. In a synthetic
+200-block sweep the certificate makes one local search call and attains
+the same best single replacement score as a full sweep.
+\end{abstract}
+
+\section{Source question and score}
+Section 6 of Layeb, Meshoul and Batouche \cite{layeb}, PDF p.~7, proposes
+focusing refinement on poorly aligned blocks to reduce runtime. Their
+Section 4.5, Eq.~(5), uses COFFEE to score candidate alignments. Their SPS
+and CS describe evaluation against a benchmark. The 2006 paper's $\mathrm{Len}$
+is described as the length of the multiple alignment. Notredame, Holm and
+Higgins \cite{coffee}, Eq.~(1), p.~410 and Fig.~1, give a denominator in
+terms of the lengths of the projected alignments and define the numerator
+through supported residue pairs. We give certificates for both readings.
+
+An alignment is a list of nonempty column masks over $k$ ordered rows.
+A mask advances the next residue of each included row. A block consists
+of consecutive columns. The row subsequences in the block are fixed, and
+their lengths are $n_1,\ldots,n_k$. Replacing the block preserves the rest
+of the alignment, including the global indices of every residue outside
+the block. For $i<j$, projection keeps the columns carrying at least one
+of rows $i,j$. Write $q_{ij}(B)$ for their count and $p_{ij}(B)$ for the
+total reward of aligned residue pairs of those rows. A fixed sparse
+library attaches $v_{ij}(r,s)\in[0,1]$ to position pair $(r,s)$, with
+zero for unsupported pairs. The original single-library-entry version
+has rewards in $\{0,1\}$. Use fixed weights $w_{ij}\ge0$ and
+$W=\sum_{i<j}w_{ij}$. Define
+\[
+ P(B)=\sum_{i<j}w_{ij}p_{ij}(B),\qquad
+ Q_{\rm p}(B)=\sum_{i<j}w_{ij}q_{ij}(B),\qquad
+ Q_{\rm c}(B)=W\,|B|.
+\]
+Both denominators and the numerator split additively into the block and its
+outside. A block alone may have denominator zero. We require the full
+denominator to be positive, so the full score is $P/Q\in[0,1]$. Once
+library coordinates and row lengths are fixed, neither the numerator
+nor the denominator of the outside changes with the replacement.
+All score arithmetic can be exact for rational input.
+
+\section{A sparse solver for a projected pair}
+Let $a,b$ be the two row lengths, and put $\delta(i,j)=i-j$. Use
+$h$ supported cells $(i,j)$ with $i\in[1,a]$, $j\in[1,b]$ and reward
+$v(i,j)>0$. An anchor chain $C$ is any subset in strictly increasing
+order in both coordinates. Let $V(C)$ be the sum of absolute successive
+offset changes, starting at offset $0$ and ending at $a-b$. Empty chains
+are allowed.
+
+\begin{lemma}\label{lem:width}
+The minimum pair alignment length among alignments visiting every anchor
+in $C$ as a diagonal step is $(a+b+V(C))/2$.
+\end{lemma}
+\begin{proof}
+Between consecutive anchors, count the unused residues in the two rows.
+For counts $x,y$, the gap between the anchors takes at least
+$\max(x,y)=(x+y+|x-y|)/2$ columns and attains this by pairing
+$\min(x,y)$ residues. Apply the same rule to the origin and terminal
+gaps. Each anchored diagonal consumes one residue in each row and
+contributes one column. The sums of the two gap residue counts and twice
+the number of anchors give $a+b$. Each gap's count difference is the
+difference of the adjacent offsets, giving $V(C)$.
+\end{proof}
+
+\begin{theorem}\label{thm:sparse}
+Let $M(\lambda)$ be the maximum of $p-\lambda q$ over all pair
+alignments with lengths $a,b$, for $\lambda\ge0$. Then
+\[
+  2M(\lambda)
+  =-\lambda(a+b)
+   +\max_C\left(2\sum_{(i,j)\in C}v(i,j)-\lambda V(C)\right).
+\]
+If all supported cells are collinear, the right-hand side takes
+$O((h+1)\log(h+2))$ arithmetic operations and $O(h+1)$ space.
+For arbitrary cells a direct recurrence takes $O((h+1)^2)$ operations
+and $O(h+1)$ space.
+\end{theorem}
+\begin{proof}
+The supported diagonal steps of any alignment form one chain. Its reward
+is the chain reward, and its length is at least the minimum in
+Lemma~\ref{lem:width}. This gives the upper bound. For any maximizing
+chain, use a minimum-length alignment through it. Extra supported cells
+visited by this completion can only increase reward, giving the reverse
+bound.
+
+For a supported cell $t$, let $F(t)$ be the best doubled reward less
+offset-variation cost for chains ending at $t$. Insert a source with
+$F=0$ and offset $0$. Then
+\[
+ F(t)=2v(t)+\max_{s\prec t}\{F(s)-\lambda|\delta(t)-\delta(s)|\}.
+\]
+The source is always eligible. A terminal query at offset $a-b$
+with zero reward allows all completed chains. A direct scan over
+eligible predecessors proves the quadratic bound for arbitrary sparse
+libraries. For collinear support, process the cells in order. Every
+earlier cell is eligible, and each query at $d$ is
+\[
+ \max\left\{
+    \max_{\delta(s)\le d}\big(F(s)+\lambda\delta(s)\big)-\lambda d,\
+    \max_{\delta(s)\ge d}\big(F(s)-\lambda\delta(s)\big)+\lambda d
+ \right\}.
+\]
+Compress offsets and maintain prefix maxima in ascending and descending
+order, with each update and query taking logarithmic time. The
+computation includes the cost of sorting the sparse support. Finding a
+pair alignment from an optimal chain additionally takes time proportional
+to its explicit output length.
+\end{proof}
+The collinear condition holds when the support is restricted from a
+single global pair alignment. The $L_\infty$ gap cost and geometric
+chaining recurrence are prior work. Abouelhoda and Ohlebusch
+\cite{chaining}, Sects.~2 and 4.2.1, derive this cost and give a faster
+general-position alternative to the quadratic implementation here.
+Our use of the chaining maximum is the exact residual of the length
+normalized library objective and the one-dimensional specialization
+uses the collinearity of single-library support.
+
+\section{Safe priorities and permanent screening}
+For a proposed replacement $X$ of $B$, let $P_o,Q_o$ be the
+outside totals and let $S(X)=(P_o+P(X))/(Q_o+Q(X))$, with $Q$ chosen
+consistently. The minimum block denominators are
+\[
+ \underline Q_{\rm p}=\sum_{i<j}w_{ij}\max(n_i,n_j),\qquad
+ \underline Q_{\rm c}=W\max_i n_i.
+\]
+In fact both are attainable by advancing every unfinished row in
+each column. The pair maxima $M_{ij}(\lambda)$ of
+Theorem~\ref{thm:sparse} give the upper bounds
+\begin{align*}
+ U_{\rm p}(\lambda)&=\sum_{i<j}w_{ij}M_{ij}(\lambda),\\
+ U_{\rm c}(\lambda)&=\min\{U_{\rm p}(\lambda),\
+                 U_{\rm p}(0)-\lambda\underline Q_{\rm c}\}.
+\end{align*}
+
+\begin{theorem}\label{thm:skip}
+For either denominator and any $\lambda\ge0$,
+\[
+ (Q_o+Q(X))(S(X)-\lambda)
+ \le D(\lambda):=P_o-\lambda Q_o+U(\lambda).
+\]
+If $D(\lambda)\le0$, this block offers no strict improvement over
+$\lambda$. For $Q_o+\underline Q>0$ its maximum positive score gain
+over $\lambda$ is at most $\max(0,D(\lambda))/(Q_o+\underline Q)$.
+\end{theorem}
+\begin{proof}
+For projected lengths, every pair path of a replacement is feasible for
+its independent optimum. Nonnegative weights preserve the inequality
+when summed. For common length, $Q_{\rm c}\ge Q_{\rm p}$ for each
+alignment. Also $P(X)\le U_{\rm p}(0)$ and
+$Q_{\rm c}\ge\underline Q_{\rm c}$. Both upper bounds therefore apply.
+Adding the outside gives the inequality. Positive denominators give
+the skip test and the bound on positive gain.
+\end{proof}
+
+\begin{proposition}\label{prop:permanent}
+Suppose a current block $B$ and its library stay fixed, and
+$\lambda_0\in[0,1]$. If
+\[
+ U(\lambda)\le P(B)-\lambda Q(B)
+       \qquad\text{for }\lambda\in\{\lambda_0,1\},
+\]
+then no replacement $X$ of $B$ improves an incumbent containing $B$
+whose overall score lies in $[\lambda_0,1]$. The outside may vary.
+\end{proposition}
+\begin{proof}
+For each fixed replacement $X$, the residual difference
+$P(X)-P(B)-\lambda(Q(X)-Q(B))$ is affine in $\lambda$.
+The two bounds imply that it is nonpositive at the endpoints, so it
+is nonpositive throughout their interval. When $\lambda$ is the
+current total ratio containing $B$, the outside cancels in this
+difference. Now divide by the positive full denominator.
+\end{proof}
+
+A single cutoff cannot imply this permanent assertion. Take two rows
+of length four with sole supported pair $(1,3)$ of reward one.
+The shortest alignment through this pair has length six. At cutoff $1/4$
+it is optimal. An unsupported diagonal alignment of length four
+outperforms it at cutoff $3/4$.
+
+\begin{proposition}\label{prop:sweep}
+For a fixed backbone and any finite collection of proposed blocks,
+order them by the gain bound at the initial score. Maintain the best
+realized score of a single replacement, initially the backbone score.
+At each block, use Theorem~\ref{thm:skip} at the current realized score
+and call a local oracle only when $D>0$. If each called oracle gives a
+best replacement in its specified candidate set, the sweep returns
+the best score obtainable from the backbone by one of the specified
+moves. If it stops early, the maximum of the remaining certified gains
+bounds the improvement still possible.
+\end{proposition}
+\begin{proof}
+A skipped block cannot improve the score at its visit, and later
+incumbents in the sweep have at least that score. For each visited
+block the oracle accounts for its best scored candidate. The same
+logic at an early stopping cutoff gives the remaining bound.
+\end{proof}
+Each call compares proposals against the fixed backbone. Overlapping
+blocks can be proposed for a single sweep. After a replacement is
+incorporated, recompute changed proposals and outside scores before
+another sweep. Permanent certificates can be reused if row subsequences,
+their boundaries, their libraries and the current block are unchanged
+and the new score lies in the certified interval. The score guarantee
+allows different ties. To preserve all best ties, only skip when the
+upper residual is strictly negative. A genetic local oracle may use a
+candidate subset. The skip is still safe for that subset, and exact
+sweep optimality then holds relative to the candidates the oracle
+actually searches. Population-level effects of omitting a non-improving
+mutation are a separate question.
+
+\section{Examples and checks}
+A low block score is neither necessary nor sufficient for a useful
+refinement. Take a block with three length-two rows, all pair weights
+one, no support, and two triple columns. It has score zero. Both
+denominators are already minimal, so it is permanently frozen from
+cutoff zero. For a second block of the same row lengths, give each
+pair the support $(1,1),(2,2)$ with unit rewards. Start at the columns
+$\{1,2,3\},\{1\},\{2,3\}$. Its numerator is four. Two triple columns
+achieve six and reduce each denominator. Any number of copies of the
+first block can rank ahead of the second under a raw low-score ordering.
+
+The independent relaxation can also be strict. For three length-two
+rows, take the unit anchors $(1,1)$ for pairs $(1,2)$ and $(2,3)$ and
+$(1,2)$ for pair $(1,3)$. At $\lambda=0$ the sum of pair optima is
+three. A common alignment can realize at most two, since the first
+two anchors would place the first residue in all three rows in the
+same column.
+
+The included rational prototype compared 800 sparse projected
+optima against dense pair dynamic programs, including crossing support.
+It checked 3,240 multirow bounds against 39,900 literal alignment
+scores, 75 permanent certificates, and 72 complete sweep comparisons
+under the two denominators. A synthetic sweep with 199 copies of the
+zero-support block and one improvable block attained score $1/200$
+under either denominator. It reduced exact oracle calls from 200
+to one and visited local paths from 81,800 to 409. These counts
+measure refinement work; net runtime depends on the screening overhead
+and the expensive oracle in use.
+
+\section{Relation to prior refinement}
+Wang and Lefkowitz \cite{gen}, Methods and Fig.~1, already identify
+gap-neighborhood blocks, realign them with T-Coffee, and target them
+for COFFEE-based genetic refinement. Their simulated-data Results and
+Table~1 use an external known alignment to assess refinement. Their
+block identification is based on gaps and their genetic search uses
+a finite no-improvement stopping count. The present certificate
+concerns the possible improvement of the full ratio, including the
+unchanged outside, and can screen any supplied compatible window.
+The 2006 QGA's stochastic search dynamics, native implementation
+wall-clock time, and external alignment accuracy remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{layeb} A. Layeb, S. Meshoul and M. Batouche.
+Multiple sequence alignment by quantum genetic algorithm.
+\emph{IPDPS}, 2006. \href{https://doi.org/10.1109/ipdps.2006.1639617}{DOI}.
+\bibitem{coffee} C. Notredame, L. Holm and D. G. Higgins.
+COFFEE: an objective function for multiple sequence alignments.
+\emph{Bioinformatics} 14(5), 407--422, 1998.
+\href{https://doi.org/10.1093/bioinformatics/14.5.407}{DOI}.
+\bibitem{chaining} M. I. Abouelhoda and E. Ohlebusch.
+Chaining algorithms for multiple genome comparison.
+\emph{J. Discrete Algorithms} 3(2--4), 321--341, 2005.
+\href{https://doi.org/10.1016/j.jda.2004.08.011}{DOI}.
+\bibitem{gen} C. Wang and E. J. Lefkowitz.
+Genomic multiple sequence alignments: refinement using a genetic algorithm.
+\emph{BMC Bioinformatics} 6, 200, 2005.
+\href{https://doi.org/10.1186/1471-2105-6-200}{DOI}.
+\end{thebibliography}
+\end{document}
