@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Prescribed-root tree-child orientation of cuttable networks}
+\author{Formal Phylogenetics project}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every unrooted binary 4-cuttable phylogenetic network, a tree-child
+orientation can be constructed in linear time at any specified root edge,
+including an edge inside a blob. The prescribed-edge problem is NP-complete
+on general networks by the reduction of van Iersel, Jones, Linz and Zeh.
+Their support-tree construction also solves unrooted tree-basedness on
+2-cuttable networks. We give a many-one hardness reduction for the general
+support-tree problem and show that tree containment with a query on a
+subset of the network's leaves remains NP-complete at every fixed
+cuttable parameter.
+\end{abstract}
+
+\section{Setting}
+Van Iersel, Jones, Linz and Zeh~\cite[\S6]{class} ask which NP-hard problems
+become polynomial on $q$-cuttable networks. We use their finite, connected,
+simple unrooted binary networks, with vertices of degree one or three and
+distinctly labelled leaves. A bridge is an edge whose deletion disconnects
+the graph. Remove the bridges. Each resulting component containing an edge
+is a blob: a bridgeless subcubic component has no articulation, since
+each side of an articulation would require at least two incident edges.
+A \emph{port} is a vertex of a blob incident to a bridge. It has two
+edges in the blob. The subgraph induced by ports within the blobs consists
+of paths (including singletons) and cycles. A cycle component of ports
+forms an entire blob, since no vertex of that cycle has another blob edge.
+Any cycle using a port in a path component traverses that entire path:
+at each of its vertices the cycle must use both incident blob edges.
+The input is $q$-cuttable when every cycle contains a path on at least $q$
+ports in one blob~\cite[Observation~5]{class}.
+
+A prescribed-edge orientation subdivides a specified edge with a new root,
+of indegree zero and outdegree two. Every other vertex must be a leaf
+$(1,0)$, a tree vertex $(1,2)$ or a reticulation $(2,1)$, where the entries
+are indegree and outdegree. The oriented graph is acyclic and tree-child
+when every nonleaf, including the root, has a child that is a tree vertex
+or a leaf. Proposition~7 of~\cite{class} handles 2-cuttable networks rooted
+on any bridge. We allow the specified edge to be in a blob.
+
+\section{Prescribing the root edge}
+
+\begin{theorem}\label{thm:orientation}
+Let $U$ be an unrooted binary 4-cuttable network and $e$ any edge of $U$.
+There is a tree-child orientation with root on $e$. Given adjacency lists,
+one can construct it in $O(|V(U)|+|E(U)|)$ time and space.
+\end{theorem}
+\begin{proof}
+In each port path on $m\ge4$ vertices choose one edge with both endpoints
+interior, avoiding $e$. For $m\ge5$ at least two such edges exist.
+For the four-vertex path whose middle edge is $e$, choose an adjacent
+edge instead. In each port cycle of length at least four choose any
+one edge other than $e$. Denote the chosen edges by $D$. They form a
+matching. Within a blob, any endpoints of distinct chosen edges have
+distance at least three. Indeed, a cycle of ports is a whole blob and
+contributes only one edge. In a blob with port paths, at most one chosen
+endpoint can be a boundary port, since the exception requires $e$ to be
+the middle edge. Given endpoints $u,v$ in distinct paths, assume $u$ is
+interior. Its blob neighbors are ports of its own path, so $v$ is not
+adjacent to $u$. A length-two path from $u$ to $v$ would use a port
+neighbor of $u$ adjacent to the port $v$, placing them in the same port
+component.
+
+Every cycle of $U$ hits $D$. The cycle contains at least four consecutive
+ports by assumption. If these ports lie in a path component, the cycle
+traverses the whole component and its chosen edge. If they lie in a cycle
+component, the cycle is that blob. Thus $U-D$ is a spanning forest.
+Contract its components and add back the edges of any spanning tree of the
+connected contracted graph. The resulting spanning tree $S$ contains $e$
+and every bridge of $U$.
+
+Subdivide $e$ and orient the resulting tree away from the new root. Order
+the vertices so all its arcs increase in rank, with the root first.
+Orient every edge of $U$ outside $S$ toward its higher-ranked endpoint.
+Every arc increases in rank, so the orientation is acyclic.
+Each nonroot receives exactly one tree arc and at most one additional
+arc, since the latter edges belong to a matching. Consequently the
+reticulations are exactly the heads of these additional arcs, and the
+degrees are binary.
+
+Each bridge directed into a blob ends at a tree vertex: the tree $S$
+contains every bridge, and the first vertex where the rooted tree enters
+a blob is an ancestor of every vertex there. To see this, contract the
+blobs to single vertices. The bridges form a tree on the resulting
+components, so a path entering one cannot leave and then return.
+When $e$ was a bridge, the same argument applies on both sides of the
+subdivision. For a bridge leading to a component without blob edges,
+its head cannot be incident with any chosen edge.
+
+A reticulation's child cannot be another reticulation. An arc to a
+reticulation cannot be a bridge, and adjacent reticulations in one blob
+would be heads from distinct chosen edges within distance one. A tree
+vertex cannot have two reticulation children: the two arcs would lie
+inside a single blob, giving distinct heads within distance two. The
+root on a bridge has no reticulation children. The root inside a blob
+cannot have two, since its two children were the adjacent endpoints of
+$e$ in the input. The orientation is therefore tree-child.
+
+Compute bridges in a depth-first traversal with low links, then list
+the port components by graph traversal. Test or extend the forest by a
+component scan and a traversal of the contracted graph. Rooting and
+ordering $S$ and orienting the remaining edges each take a final graph
+scan. The sum is linear.
+\end{proof}
+
+\begin{proposition}\label{prop:hard}
+Prescribed-edge Tree-Child Orientation is NP-complete on general
+unrooted binary networks.
+\end{proposition}
+\begin{proof}
+In the 2-Balanced 3-SAT reduction of~\cite[Theorem~4]{class}, prescribe the
+pendant edge incident with $\ell_r$ in the root gadget. Step 1 of the
+positive construction uses this very edge. Conversely, an orientation
+at the prescribed edge is an orientation in the sense of Theorem~4,
+whose converse applies to every root placement. Checking a proposed
+orientation is polynomial.
+\end{proof}
+
+\section{Support trees and partial-leaf containment}
+A support tree of $U$ is a spanning tree with exactly its labelled leaves.
+Francis, Huber and Moulton~\cite[Theorem~2]{treebased} establish hardness
+of Unrooted Tree-Basedness by testing one constructed instance for each
+edge of a cubic graph. Van Iersel et al.~\cite[Proposition~7, first
+paragraph]{class} give the positive construction on 2-cuttable
+networks. Select one edge per port path or cycle with at least two
+vertices and extend the remaining forest to a spanning tree, as above.
+The removed edges constitute a matching between degree-three vertices.
+Thus neither endpoint of a removed edge becomes a leaf.
+This supplies a support tree in linear time. The following argument also
+gives the general hardness in the many-one sense.
+
+\begin{proposition}\label{prop:support}
+Unrooted Tree-Basedness is NP-complete under polynomial-time many-one
+reductions on simple binary networks with two leaves.
+\end{proposition}
+\begin{proof}
+Start with Planar Cubic 3-Connected Hamiltonian Cycle, the NP-complete
+problem used in~\cite[Theorem~2]{treebased}.
+Replace any one vertex by $K_{3,2}$ with terminals $a,b,c$ in the
+three-element part and internal vertices $x,y$ in the other part. Connect
+the three original neighbors to distinct terminals. The new graph is
+simple and cubic. For each pair of terminals there is a Hamilton path
+of the gadget through $ax$: use $a,x,c,y,b$ for $(a,b)$,
+$a,x,b,y,c$ for $(a,c)$, and $b,x,a,y,c$ for $(b,c)$.
+Thus any Hamilton cycle of the original graph extends to one through
+$ax$. Any Hamilton cycle of the new graph crosses the three edges leaving
+the gadget exactly twice: the number is even and the cycle visits both
+sides. Its restriction to the gadget is one terminal-to-terminal path,
+so contraction recovers a Hamilton cycle in the original graph.
+
+Replace $ax$ by a three-edge path $a,p,s,x$ and attach distinct labelled
+leaves to $p$ and $s$. The output is a connected simple binary network.
+A support tree is precisely a spanning path between the two leaves.
+After removing the leaves, such a path cannot use $ps$, because its
+endpoints are $p,s$ and other vertices must be visited. Therefore it
+uses $ap$ and $sx$. Replacing these terminal segments by $ax$ yields a
+Hamilton cycle through $ax$ in the gadget graph. Conversely, breaking
+such a cycle at $ax$ and adjoining the two labelled ends yields a
+support tree. This is the two-leaf construction of~\cite[Lemma~4]{treebased}.
+Membership in NP follows from the support-tree certificate.
+\end{proof}
+
+\begin{theorem}\label{thm:partial}
+For every fixed integer $q\ge1$, the following problem is NP-complete.
+Given a $q$-cuttable binary network $U$ with leaf set $Y$ and a binary
+tree $T$ on a subset $X\subseteq Y$, decide whether $U$ contains a
+leaf-label-preserving subdivision of $T$.
+\end{theorem}
+\begin{proof}
+Start from the NP-hard equal-leaf Unrooted Tree Containment problem
+of~\cite[Theorem~1]{utc}. Keep the query tree and replace every nonbridge
+edge of the network by a path with $q$ new vertices, attaching one
+fresh labelled leaf to every new vertex. The new network is binary
+and every cycle contains a chain of $q$ ports because cycles project
+to cycles in the original network. This is the padding used
+in~\cite[Observation~10]{class}, here applied with the query unchanged.
+The transformation has size $O(q|E|)$. A subdivision of $T$ cannot
+use any fresh leaf: a degree-one selected vertex must be a labelled
+leaf of $T$, and all labels of $T$ are old. Each used new port then
+has degree two in the subdivision and uses both path edges. Suppression
+of the new ports recovers a subdivision in the old network. Conversely,
+expanding its selected edges gives a subdivision in the padded network.
+A subdivision is a polynomial certificate.
+\end{proof}
+
+Theorem~11 of~\cite{class} assumes the query and network have the same
+leaf set. Theorem~\ref{thm:partial} concerns the variant which allows
+omitting network leaves. Theorem~\ref{thm:orientation} uses 4-cuttability
+as a sufficient condition; its minimum sufficient cuttable parameter
+is open in this note. On the related orchard problem,
+Dempsey et al.~\cite[Theorem~4.18]{orchard} establish general NP-hardness,
+and~\cite[Corollary~8]{class} implies that 2-cuttable networks are orchard.
+
+\paragraph{Checks and attribution.}
+The Python prototype tests structural constraints at every prescribed
+edge of five synthetic networks. The pinned Lean draft states local
+orientation and padding lemmas with unfinished proofs. The graph
+construction, its running time and the reductions are proved in this
+manuscript. The-Anh Vu-Le directed the research, and OpenAI Codex
+developed the proofs, implementation, checks and draft. The methods
+of van Iersel, Jones, Linz and Zeh and of Francis, Huber and Moulton
+are credited above. The source authors have not endorsed this draft.
+
+\begin{thebibliography}{9}
+\bibitem{class}
+Leo van Iersel, Mark Jones, Simone Linz, and Norbert Zeh.
+A class of unrooted phylogenetic networks inspired by the properties
+of rooted tree-child networks.
+\emph{Discrete Applied Mathematics} 398 (2027), 76--96.
+\href{https://doi.org/10.1016/j.dam.2026.10.022}{doi:10.1016/j.dam.2026.10.022}.
+Numbering follows \href{https://arxiv.org/abs/2603.07000}{arXiv:2603.07000}.
+\bibitem{treebased}
+Andrew Francis, Katharina T. Huber, and Vincent Moulton.
+Tree-based unrooted phylogenetic networks.
+\emph{Bulletin of Mathematical Biology} 80 (2018), 404--416.
+\href{https://doi.org/10.1007/s11538-017-0381-3}{doi:10.1007/s11538-017-0381-3}.
+\bibitem{utc}
+Leo van Iersel, Steven Kelk, Georgios Stamoulis, Leen Stougie, and Olivier Boes.
+On unrooted and root-uncertain variants of several well-known
+phylogenetic network problems.
+\emph{Algorithmica} 80 (2018), 2993--3022.
+\href{https://doi.org/10.1007/s00453-017-0366-5}{doi:10.1007/s00453-017-0366-5}.
+\bibitem{orchard}
+Jordan Dempsey, Leo van Iersel, Mark Jones, Yukihiro Murakami, and Norbert Zeh.
+A wild sheep chase through an orchard.
+\href{https://arxiv.org/abs/2408.10769v2}{arXiv:2408.10769v2}.
+\end{thebibliography}
+\end{document}
