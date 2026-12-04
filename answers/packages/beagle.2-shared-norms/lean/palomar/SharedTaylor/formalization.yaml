@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Shared sparse power bounds for certified Taylor parameter selection"
+  description: "Shared prefixes and exact norm bounds for the least-work Taylor matrix-exponential action plan."
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.NA", "stat.CO"]
+  msc2020: ["65F60", "65F30", "65C40"]
+sources:
+  - title: "Shared sparse power bounds for certified Taylor parameter selection"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    relationship: other
+    location: "docs/paper.pdf"
+    note: "Draft manuscript in the standalone source archive."
+  - title: "BEAGLE in Action: Phylogenetic Likelihoods for Very Large State Spaces"
+    authors: ["Benjamin D. Redelings", "April Wright", "Karthik Gangavarapu", "Yucai Shao", "Filippo Monti", "Wu-Min Deng", "Shuo Su", "Andrew Rambaut", "Guy Baele", "Philippe Lemey", "Marc A. Suchard", "Xiang Ji"]
+    type: preprint
+    id: "doi:10.48550/arXiv.2611.03873"
+    location: "https://doi.org/10.48550/arXiv.2611.03873"
+    relationship: background
+    note: "Algorithm 2 defines the selection rule. Discussion pp. 26–27 asks how to share and parallelize the power-norm work."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Seven statements on finite real matrices with at least one state, power
+    norms, bracket monotonicity, optimal Taylor plan certificates and existence
+    of an unprobed witness column.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex drafted the argument, executable checks and Lean statements under The-Anh Vu-Le's direction."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+  notes: "Lean and Comparator compilation were deferred."
+fidelity:
+  divergences: >-
+    The draft represents matrix powers through vector recurrences over real
+    entries and states the certificate for positive-degree plans. The separate
+    zero-action branch, sparse implementation, existence of finite minimizers,
+    operation counts and binary search appear in the manuscript and code.
+review:
+  status: self-assessed
+  notes: "Synthetic exact comparisons were run. The Lean sources have seven unfinished Solution proofs and have never been compiled."
+alignment:
+  namespace: "SharedTaylorDraft"
+  statements:
+    - source: "Lemma 1, absolute-transpose column majorant"
+      lean: "SharedTaylorDraft.column_majorant"
+      module: "SharedTaylor.Solution"
+      status: stated
+    - source: "Lemma 1, common-sign equality"
+      lean: "SharedTaylorDraft.common_sign_exact"
+      module: "SharedTaylor.Solution"
+      status: stated
+    - source: "Lemma 1, nested bounds for larger inspected sets"
+      lean: "SharedTaylorDraft.nested_bounds"
+      module: "SharedTaylor.Solution"
+      status: stated
+    - source: "Theorem 1, least lexicographic plan bracket"
+      lean: "SharedTaylorDraft.plans_bracket"
+      module: "SharedTaylor.Solution"
+      status: stated
+    - source: "Theorem 1, feasible optimistic plan certifies exact optimum"
+      lean: "SharedTaylorDraft.plan_certificate"
+      module: "SharedTaylor.Solution"
+      status: stated
+    - source: "Theorem 1, an unseen witness column when certification fails"
+      lean: "SharedTaylorDraft.blocking_probe"
+      module: "SharedTaylor.Solution"
+      status: stated
+    - source: "Lemma 1 and Theorem 1, exhaustion gives exact lower and upper bounds"
+      lean: "SharedTaylorDraft.all_columns_exact"
+      module: "SharedTaylor.Solution"
+      status: stated
+acknowledgements: "Redelings et al. posed the source question. Codex drafted the mathematical argument and its Lean statements under The-Anh Vu-Le's direction."

@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\norm}[1]{\lVert #1\rVert_1}
+\title{Shared sparse power bounds for certified Taylor parameter selection}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A Taylor matrix-exponential action selects a degree and a scaling count from
+one-norms of neighboring powers of a sparse matrix. We give a deterministic
+selector that shares the sparse products, reuses them across branch lengths,
+and may certify the least-work integer plan with some norms still unknown.
+One sparse absolute-transpose recurrence bounds every column of every
+requested power. Independent basis-column probes tighten these bounds using
+shared exact prefixes. For an entrywise nonnegative or nonpositive matrix, the
+initial recurrence already gives all the exact norms. For a signed matrix,
+each unsuccessful certification round probes at least one previously
+unexamined column. We give a sparse rational reference and compare it with
+dense exact powers and an exhaustive plan search.
+\end{abstract}
+
+\section{The selection problem}
+Redelings et al.~\cite[Algorithm 2 and pp.\ 26--27]{beagle} ask whether the
+calculation of $d_q(A)=\norm{A^q}^{1/q}$ can share work between neighboring
+$q$, exploit parallelism, and reuse results when the branch length changes.
+Their source uses the Al-Mohy--Higham Taylor selector~\cite[\S3.1,
+eqs.~(3.7), (3.10), Algorithm~3.2]{amh}, augmented with incremental cached
+norm estimates and a work cutoff. Let $A$ be the fixed $n\times n$ real matrix
+that is actually passed to the Taylor action, with $n\ge 1$. This may be
+$Q-\mu I$ following the source's trace shift. The multiplier $t\ge 0$ can
+include a rate category. Any scalar correction to the action remains as in
+the source. Set $N_q=\norm{A^q}$, the induced column-sum norm. The relation
+$\norm{(tA)^q}=t^q N_q$ permits one shared cache for all $t$.
+
+Let $D$ be any nonempty finite set of positive available Taylor degrees,
+and let $\theta_m>0$ be the supplied threshold for $m\in D$. The baseline pass
+has index $p=0$ and uses power set $R(0)=\{1\}$. A higher pass
+$2\le p\le p_{\max}$ uses $R(p)=\{p,p+1\}$ and permits
+only $m\ge p(p-1)-1$. The baseline permits all available degrees.
+For each admissible pair $(p,m)$ find the smallest positive integer $s$ for
+which
+\begin{equation}
+ t^q N_q \le (s\theta_m)^q\quad\text{for every }q\in R(p).
+ \label{eq:test}
+\end{equation}
+For the baseline this is the ceiling of $t\norm{A}/\theta_m$ bounded below
+by 1. For a higher pass it is the ceiling based on
+$t\max(d_p,d_{p+1})/\theta_m$, also bounded below by 1.
+We minimize the tuple $(ms,p,m,s)$ lexicographically. This uses
+the source's strict improvement rule with the baseline tried first,
+then higher passes and degrees in ascending order.
+For $t=0$ or $A=0$, the action is the identity on the shifted part and
+the reference returns $(m,s)=(0,1)$ separately, as in the CPU code.
+
+Our target is the exact minimum in this finite family of sufficient tests.
+We use every admissible pass, with the option of bounding the work spent
+on selection in \S\ref{sec:select}. The native selector may instead stop
+before higher passes or use lower norm estimates. The exact minimum just
+described consequently need not agree with its returned pair. The
+Al-Mohy--Higham backward-error premise applies to a feasible pair when
+the supplied thresholds satisfy their analysis. It does not cover
+floating-point roundoff in the subsequent action.
+
+\section{Shared power bounds}
+Use $B=|A|$ entrywise and let $e_j$ be the $j$th coordinate vector.
+Set
+\[
+ z_0=\mathbf 1,\qquad z_q=B^{\mathsf T}z_{q-1},\qquad
+ c_{qj}=\|A^qe_j\|_1 .
+\]
+For a set $S$ of inspected columns write
+\begin{align*}
+ L_q(S)&=\max\bigl(\{0\}\cup\{c_{qj}:j\in S\}\bigr),\\
+ U_q(S)&=\max\bigl(\{L_q(S)\}\cup\{z_q(j):j\notin S\}\bigr).
+\end{align*}
+For $q=1$ use the exact known value $L_1=U_1=\max_j z_1(j)$.
+
+\begin{lemma}[Column majorants and monotone bounds]\label{lem:bounds}
+For every $q\ge 0$ and $j$, $c_{qj}\le z_q(j)$. If $A$ is
+entrywise nonnegative or entrywise nonpositive, equality holds for all
+$q,j$. For $S\subseteq T$ and $q\ge1$,
+\[
+ L_q(S)\le L_q(T)\le N_q\le U_q(T)\le U_q(S).
+\]
+If $S$ contains every column then $L_q(S)=U_q(S)=N_q$.
+\end{lemma}
+\begin{proof}
+For every real vector $x$, triangle inequalities give
+$|Ax|\le B|x|$ componentwise. Induction, using positivity of the
+matrix $B$, gives $|A^qe_j|\le B^qe_j$. Summing yields
+$c_{qj}\le\mathbf{1}^{\mathsf T}B^qe_j=z_q(j)$. When $A=B$ or $A=-B$,
+$A^q$ is $B^q$ times a common sign and the bound is exact. The formula
+for $N_q$ is $\max_j c_{qj}$. Adding a column adds its exact value
+to the lower-bound maximum and replaces its upper contribution by
+a weakly smaller one. With every column present both maxima equal
+the true one. The first power is exact directly, because
+$c_{1j}=\sum_i |A_{ij}|$.
+\end{proof}
+
+For any probe of column $j$, compute $w_0=e_j$ and $w_q=Aw_{q-1}$.
+One forward chain gives $c_{qj}=\|w_q\|_1$ for every
+$q=1,\ldots,P$, where $P=p_{\max}+1$ when higher passes are used
+and $P=1$ otherwise. If the supplied degree set has no admissible pair
+for some trailing passes, omit those powers. Arbitrary distinct probes
+can run independently on immutable sparse storage. Reduce the new
+lower maxima and mark the inspected columns after the batch. The upper
+maxima use a heap of column bounds per power, removing an old entry
+when it reaches the top and its column has been inspected. Equal
+heap values use a fixed index order. Probe scheduling below only
+requires at most two workers per round, and the same prefix and proof
+allow wider batches of previously uninspected columns.
+
+\section{When the plan is determined}\label{sec:select}
+Write $\pi(V)$ for the least plan for a nonnegative vector of putative norms
+$V$ in~\eqref{eq:test}. When \eqref{eq:test} holds for $V$ it holds for
+any componentwise smaller vector. There is always at least one plan
+because a baseline degree and a large enough $s$ are available.
+One may first evaluate $\pi(L)$ and test its feasibility against $U$.
+Equivalently the reference evaluates both extremes, which supplies
+an upper cost bound during budgeted runs. Given rational inputs,
+integer powers, doubling, and binary search compute the least
+scaling without rounding roots or guessing a tie.
+
+\begin{theorem}[Plan certificate and termination]\label{thm:certificate}
+For any inspected set $S$,
+\[
+ \pi(L(S))\ \le_{\mathrm{lex}}\ \pi(N)\ \le_{\mathrm{lex}}\ \pi(U(S)).
+\]
+When $\pi(L(S))$ is feasible using $U(S)$, it equals $\pi(N)$; in
+particular the certificate holds if both endpoint plans agree.
+Otherwise, for any power of $\pi(L(S))$ that fails its scaling test
+with $U(S)$, an uninspected column attains the upper value.
+Probe one such column, or take one per failed power, and repeat.
+The algorithm terminates after inspecting at most $n$ columns in
+total, even for any sequence of times queried with the same cache.
+At a budget cutoff, $\pi(U(S))$ is feasible for the exact norms and
+the endpoint work counts bracket the least work.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:bounds} gives the inclusion of feasible plan sets
+$\mathcal{F}(U)\subseteq\mathcal{F}(N)\subseteq\mathcal{F}(L)$.
+This gives both inequalities for their lexicographic minima.
+A plan minimizing over the largest set $\mathcal{F}(L)$ also minimizes
+over any of its subsets containing it. If that plan fails a test
+using $U$, it passed the same test using $L$, so $U_q>L_q$ for
+the failed power. The power cannot be 1. The maximum defining $U_q$
+therefore has an uninspected witness column. Each refinement covers
+at least one new column. After all columns have been inspected, the
+bounds are equal. The feasible-set inclusion also proves the cutoff
+claim without requiring any work on subsequent queries.
+\end{proof}
+
+\paragraph{Cost.}
+If a sparse pass costs $O(n+a)$ arithmetic operations for $a$ nonzero
+entries, the envelope and heaps cost $O(P(n+a))$ to initialize. Each
+inspected column costs $O(P(n+a))$ arithmetic operations, including
+extraction of the norms. If $r$ columns have been inspected over all
+queries, there are at most $rP$ lazy heap removals with
+$O(rP\log(n+1))$ total heap work. Working memory is
+$O(a+Pn+bn)$ for a batch with $b$ probes. The reduction can use
+$O(bP)$ more temporary norms, with $b\le n$.
+These bounds separate out evaluation of the selectors. For a particular
+query, if $M=\sum_p |\{m:(p,m)\text{ is admissible}\}|$ and $S_{\max}$
+is the largest scaling found for an endpoint candidate, a selector
+uses $O(MP(1+\log S_{\max}))$ arithmetic operations with integer
+power computation by repeated multiplication. There is one comparison
+of the endpoints per round and one last comparison, also at a budget
+cutoff. For the paper's bounded $p_{\max}$ and set of degrees the number
+of candidates is a small fixed factor. Integer bit complexity is not
+included. To inspect the same $r$ columns at powers $1,\ldots,P$
+independently would use $rP(P+1)/2$ signed sparse products, while
+a prefix uses at most $rP$. The envelope has its own $P$ sparse
+transpose products. These counts concern coordinate probes;
+the native adaptive block estimator can examine other vectors at lower cost.
+
+\paragraph{A zero-probe class and a signed example.}
+For matrices of common entrywise sign, Lemma~\ref{lem:bounds} makes the
+envelope exact in $P$ transposed passes. For a generator $Q$ with
+nonnegative off-diagonals and diagonal entries $Q_{ii}\le0$, a shift
+$A=Q+\rho I$ with $\rho\ge\max_i(-Q_{ii})$ falls in this class.
+Its exponential has scalar correction $e^{-\rho t}$. The result
+certifies the plan for this shift; the shifted power norms and
+Taylor action costs can differ from those of the trace shift.
+For a signed example, the $2\times2$ matrix with both rows $(1,-1)$
+has $A^2=0$, while $z_q(j)=2^q$. With $D=\{1\}$ and $\theta_1=1$,
+$t=1/16$ certifies the baseline before any probe. At $t=8$, the
+baseline costs 16 and the higher pass $p=2$ costs 1.
+Probing both columns certifies the latter even though the unrefined
+upper envelope permits no improvement. More generally, for every even
+$n\ge2$ take $A=\mathbf{1}v^{\mathsf T}$ where half the entries of $v$
+are $1$ and the other half are $-1$. Then $A^2=0$ but $z_q(j)=n^q$ for
+every column. With the same degree and threshold and $t=8$, any
+unexamined column prevents certification. Thus the $n$-probe bound
+is sharp for this envelope scheme on signed matrices.
+
+\section{Source and implementation comparison}
+Higham and Tisseur~\cite[Algorithm 2.4]{ht} estimate a one-norm from
+adaptive probes and transpose applications. Such probes give lower
+bounds. The 2011 exponential-action paper uses that method on $A^q$.
+The inspected BEAGLE Action source~\cite{native}, revision
+\texttt{3e1ccc69} (full revision in the reference), already contains
+a prototype \texttt{normest1\_merged} that shares forward products across
+powers and pools trial basis columns. Its active CPU
+\texttt{getDValue} still invokes separate \texttt{normest1} calls under
+the cache write lock. The prototype also forms directions for
+column selection from one $A^{\mathsf T}$ application to each
+sign block, rather than applying $(A^{\mathsf T})^p$ as separate
+estimation of $A^p$ would do. Our certificate uses known exact
+coordinate column values and unseen-column upper bounds. It therefore
+does not require preserving that prototype's choices or the
+adaptive separate estimator's choices.
+
+The rational reference uses immutable matrix data, exact powered
+comparisons, and deterministic reduction of shared prefix results.
+The executable synthetic check compares 945 exact plans with
+an independent dense calculation and exhaustive integer scaling,
+checks the zero-budget bracket for each, and exercises additional
+budget and threaded-batch paths. In 199 signed-matrix queries,
+at least one retained norm was unresolved at certification. In the
+common-sign tests, every plan certified without inspecting any column.
+There are also explicit examples for nilpotence, unresolved norms
+at a short time, a sharp worst-case family, and equality at a threshold. For floating-point
+deployment one would need certified outward bounds, an exact fallback
+for unresolved threshold ties, and measurements of selector plus
+action cost. The rational counts establish exact selection and
+prefix savings in arithmetic operations. They make no claim about
+native wall-clock speed or total runtime optimization.
+
+\paragraph{Credits.}
+Redelings et al.\ pose the source question. OpenAI Codex developed
+the mathematical argument, draft prose, executable checks and
+uncompiled Lean statements under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{9}
+\bibitem{beagle}
+B. D. Redelings et al.
+\emph{BEAGLE in Action: Phylogenetic Likelihoods for Very Large State Spaces}.
+arXiv:2611.03873, 2026.
+\href{https://doi.org/10.48550/arXiv.2611.03873}{doi:10.48550/arXiv.2611.03873}.
+
+\bibitem{amh}
+A. H. Al-Mohy and N. J. Higham.
+Computing the Action of the Matrix Exponential, with an Application to
+Exponential Integrators.
+\emph{SIAM Journal on Scientific Computing} 33(2), 488--511, 2011.
+\href{https://doi.org/10.1137/100788860}{doi:10.1137/100788860}.
+
+\bibitem{ht}
+N. J. Higham and F. Tisseur.
+A Block Algorithm for Matrix 1-Norm Estimation, with an Application to
+1-Norm Pseudospectra.
+\emph{SIAM Journal on Matrix Analysis and Applications} 21(4), 1185--1201, 2000.
+\href{https://doi.org/10.1137/S0895479899356080}{doi:10.1137/S0895479899356080}.
+
+\bibitem{native}
+BEAGLE Action implementation, \texttt{action-dev}, CPU
+\texttt{BeagleCPUActionImpl.hpp}.
+\href{https://github.com/ji-group/beagle-lib/blob/3e1ccc6915a48513141e2ae521fd90747c54bb9c/libhmsbeagle/CPU/BeagleCPUActionImpl.hpp}
+{Pinned source revision}.
+\end{thebibliography}
+\end{document}

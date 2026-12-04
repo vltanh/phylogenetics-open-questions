@@ -1,0 +1,5 @@
+# Verification record
+
+- The [exact executable check](checks/verify.py) compares 945 sparse selector outputs with independent dense matrix powers and exhaustive integer scaling. It independently checks 945 zero-budget brackets, and 1,701 initial norm intervals against dense absolute powers. The unlimited selector certifies with at least one unresolved power in 199 signed queries. The targeted examples exercise equal thresholds, nilpotence, exact certification without full norms, and four cases that force all basis columns under the envelope.
+- The sparse reference uses Python's `Fraction` for exact powers and thresholds. The verifier also exercises a threaded batch map and checks the one-probe budget. These are correctness and work-count checks on synthetic inputs.
+- The TeX was rendered and the standalone package checksum and extraction replay were checked. The Lean draft and metadata were checked statically for matching theorem names, declarations, and dependency pins. All seven Solution proofs and seven matching Challenge stubs contain `sorry`. Lean and Comparator were deferred at the user's request.
