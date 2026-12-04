@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 -- BEGIN SHARED DEFINITIONS
 namespace PendantClustering
 open Finset
@@ -122,6 +122,13 @@ def combPair : ℕ → Tree × Tree
 def comb (m : ℕ) : Tree × Tree :=
   let (s,t) := combPair m
   (s, .fork t (.leaf 1))
+
+/-- Pendant edges indexed by the taxa they isolate. -/
+def singletonCuts (D : Taxa) : Hierarchy := D.image (fun x => {x})
+
+def combTwoTriples : Hierarchy := {{0,1,2}, {3,4,5}, {6,7,8}}
+
+def combTwoCuts : Hierarchy := {{1}, {3}, {6}}
 
 end PendantClustering
 -- END SHARED DEFINITIONS
