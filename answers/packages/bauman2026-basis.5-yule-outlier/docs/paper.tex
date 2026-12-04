@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\rank}{\operatorname{rank}}
+\title{Covariance ranks and calibrated Mahalanobis tests for Yule tree shapes}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI assistance)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bauman and Rosenberg proposed testing Yule--Harding tree shapes with
+the Mahalanobis distance of their clade- or daughter-number counts.
+We determine the exact covariance ranks of both full bases. All
+ordered-by-size daughter-pair coordinates of total size at most \(K\)
+have nonsingular covariance precisely when the tree has at least
+\(K+2\) leaves. For any fixed linear projection of these coordinates,
+the squared distance converges to chi-square with degrees of freedom
+equal to the projection rank. A single growing clade size already
+gives a non-Gaussian transition at the square-root scale.
+We give exact finite-sample null tails by counting leaf-splitting
+histories and an exchangeable Monte Carlo calibration for larger
+feature spaces.
+\end{abstract}
+
+\section{Tree coordinates and score}
+
+Let \(Y_n\) have the Yule--Harding distribution on rooted full binary
+tree shapes with \(n\) leaves. Start at one leaf and repeatedly pick
+a uniform leaf to split. Denote by \(D_{ij}(T)\), \(i\le j\), the number
+of internal vertices whose daughter clades have \(i,j\) leaves.
+Then \(C_m(T)=\sum_{i+j=m,\ i\le j}D_{ij}(T)\) is the number
+of size-\(m\) clades for \(m\ge2\). Bauman and Rosenberg~\cite{bauman},
+\S7.2.3, p.~25, Eq.~7.4, propose a tree-shape test based on the
+Mahalanobis distance to the distribution of
+a chosen basis image \(B(Y_n)\). We study its square
+\[
+ Q_n(T)=(B(T)-\mu_n)^{\mathsf T}\Sigma_n^\dagger
+        (B(T)-\mu_n), \qquad
+ \mu_n=\mathbb E B(Y_n),\quad \Sigma_n=\Cov(B(Y_n)).
+\]
+Here \(\dagger\) denotes the Moore--Penrose inverse. The score applies
+to a fixed feature choice before seeing \(T\) and conditions on \(n\).
+
+The Yule--Harding law has full support on binary shapes of size \(n\).
+The centered basis images therefore lie in the column space of
+\(\Sigma_n\). In particular, choose a maximal nonsingular principal
+covariance submatrix. The omitted centered coordinates are deterministic
+linear combinations of the selected centered coordinates. If \(z=Cu\)
+is the resulting injective embedding and the selected covariance is
+\(H\), then \(z^{\mathsf T}(CHC^{\mathsf T})^\dagger z=u^{\mathsf T}H^{-1}u\).
+This follows by applying the singular value decomposition to
+\(CH^{1/2}\). Hence the score is invariant under adding exact linear
+redundancies and can be computed by rational covariance elimination
+for rational-valued coordinates. A rank-zero score is identically zero.
+
+\section{Exact finite ranks}
+
+For weights \(w_{ij}=w_{ji}\) define the additive functional
+\(F_w(T)=\sum_{i\le j} w_{ij}D_{ij}(T)\).
+A split into shapes \(A,B\) on \(i,j\) leaves satisfies
+\(F_w((A,B))=F_w(A)+F_w(B)+w_{ij}\).
+
+\begin{lemma}\label{lem:potential}
+For \(n\ge2\), \(F_w(T)\) has the same value on every size-\(n\) tree
+if and only if there are \(g_1=0,g_2,\ldots,g_n\) such that
+\(w_{ij}=g_{i+j}-g_i-g_j\) for \(i+j\le n\).
+\end{lemma}
+\begin{proof}
+If \(1\le m<n\), insert an arbitrary shape of size \(m\) into
+one side of a root split with a fixed shape of size \(n-m\).
+The other side and root toll are fixed, so constancy at \(n\)
+implies constancy at \(m\). Define \(g_m\) to be this value at
+size \(m\). The split equation yields the identity. Conversely
+these weights telescope, canceling every internal contribution
+except the root and giving \(F_w(T)=g_n\).
+\end{proof}
+
+\begin{theorem}\label{thm:ranks}
+For \(n\ge2\), the covariance of the full daughter basis has rank
+\(\lfloor n/2\rfloor\lceil n/2\rceil-(n-1)\).
+For \(n\ge3\), the covariance of the full clade basis has rank
+\(n-3\); at \(n=2\) it is zero.
+For \(K\ge2\) let \(D^{(K)}=(D_{ij}:i+j\le K,\ i\le j)\).
+Its covariance is nonsingular exactly when \(n\ge K+2\).
+At \(n=K+1\) its nullity is \(\lfloor K/2\rfloor\).
+\end{theorem}
+\begin{proof}
+The covariance nullspace is the set of constant linear
+functionals, by full support. Lemma~\ref{lem:potential}
+parametrizes the full daughter nullspace by \(n-1\) parameters.
+The parametrization is injective because \(w_{1,j}\) determines
+\(g_{j+1}-g_j\). The number of coordinates is
+\(\lfloor n/2\rfloor\lceil n/2\rceil\).
+For clades, \(w_{ij}\) is a function only of \(i+j\).
+Comparing \((1,i+1)\) to \((2,i)\) for \(2\le i\le n-2\)
+gives \(g_{i+1}-g_i=g_2\). Therefore \(g_i=(i-1)g_2\) for
+\(i<n\), and \(g_n\) is free. The nullspace is spanned by the
+constant root coordinate and the sum of all other internal
+clades. This gives the claimed ranks including the trivial small
+cases and attains the upper bounds of~\cite[\S3.5]{bauman}.
+
+For a truncated daughter score extend the weights by zero for
+\(i+j>K\). If \(n\ge K+2\), equations at sizes \(K+1\) and
+\(K+2\) imply \(g_{K+1}=g_{K+2}=g_K\) by using a leaf
+daughter. Comparing splits \((i,K+1-i)\) and \((i,K+2-i)\)
+forces \(g_j=g_{j+1}\) for \(1\le j\le K\).
+Since \(g_1=0\), all retained weights vanish. For \(n<K\) a
+coordinate of size \(K\) is absent, and for \(n=K\) the size-\(K\)
+coordinates sum to one. For \(n=K+1\) the only additional
+constraints on \(g_2,\ldots,g_K\) are
+\(g_i+g_{K+1-i}=g_K\) for
+\(2\le i\le \lfloor(K+1)/2\rfloor\).
+They are independent since their pairs in
+\(\{2,\ldots,K-1\}\) are disjoint, with a coefficient of two
+for an equal pair. The remaining dimension is \(\lfloor K/2\rfloor\).
+\end{proof}
+
+\section{Chi-square limit and a moving-size boundary}
+
+\begin{theorem}\label{thm:limit}
+Fix \(K\ge2\) and a real matrix \(A\). For the feature image
+\(B(T)=AD^{(K)}(T)\), the squared distance \(Q_n(Y_n)\) converges
+in law to \(\chi^2_{\rank A}\), including a point mass
+at zero for rank zero. In particular, the degrees of freedom
+for all clades of sizes \(2,\ldots,K\) are \(K-1\), and for
+all daughter pairs of total size at most \(K\) they are
+\(\lfloor K/2\rfloor\lceil K/2\rceil\).
+\end{theorem}
+\begin{proof}
+Retain a left and a right child at each split in the Yule
+process. The leaf counts at the root have distribution
+\((I,n-I)\), with \(I\) uniform on \(1,\ldots,n-1\).
+Indeed each uniform leaf split picks a root side with
+probability proportional to its size. Starting at sizes \((1,1)\)
+this is the two-color P\'olya scheme, giving a uniform count
+of additions to the first side. Conditional on the side choices,
+the uniform split choices on the two sides are independent,
+and each side depends on its own total number of splits.
+Consequently, conditional on \(I\), the two daughter shapes
+are independent Yule trees of their respective sizes.
+
+A random binary search tree on \(n-1\) keys has uniform root
+rank and conditionally independent search subtrees, since its
+input permutation is uniform. Turn each empty subtree into one
+leaf; the resulting plane full binary tree has the preceding
+Yule law. A subtree on \(s\ge1\) search vertices corresponds
+to a clade on \(s+1\) leaves. A daughter pair \((i,j)\)
+counts both orientations of search-child sizes \(i-1,j-1\),
+counting an equal pair only once. Thus \(D^{(K)}\) is a fixed
+linear combination of counts of distinct plane fringe-search-tree
+shapes on at most \(K-1\) vertices.
+Theorem~1.16(i), including (1.24), of Holmgren and
+Janson~\cite{holmgren} supplies a joint centered
+Gaussian limit at scale \(\sqrt{n-1}\) and convergence of the
+covariance divided by \(n-1\). Its limiting covariance on the
+complete fixed list of distinct fringe shapes is positive
+definite. The map to \(D^{(K)}\) has disjoint nonempty rows
+over that list, since every shape belongs to exactly one
+unordered daughter pair. Hence the limit covariance for
+\(D^{(K)}\) is positive definite. The earlier result of
+Dennert and Gr\"ubel~\cite[Theorem 2.2]{dennert} gives the
+clade-size case.
+
+Choose \(\rank A\) independent rows of \(A\), use the
+resulting covariance inverse to compute \(Q_n\), and apply
+Slutsky's theorem. After dividing the centered projection by
+\(\sqrt{n-1}\) and the selected covariance by \(n-1\),
+their limit is a centered Gaussian and its nonsingular
+covariance. The quadratic form is the squared norm of a
+standard normal vector of that rank. Further rows are
+redundant by the identity of Section 1.
+\end{proof}
+
+For a single moving clade size \(k=k(n)\ge2\), the
+standardized count squared still converges to \(\chi^2_1\)
+when \(k=o(\sqrt n)\), by Holmgren and Janson,
+Theorem~1.5. When \(k/\sqrt n\to c\in(0,\infty)\),
+their Theorem~1.4 yields
+\[
+ C_k(Y_n)\ \Longrightarrow\ \operatorname{Poisson}(\lambda),
+ \qquad \lambda=2/c^2,
+\]
+using search-tree index \(k-1\) and tree size \(n-1\).
+The same convention in their Eq.~(1.17) gives
+\(\Var(C_k(Y_n))\to\lambda\), since its coefficient is
+asymptotic to \(2/(k-1)^2\); the mean converges to \(\lambda\)
+by Eq.~(1.1). The limit of \(Q_n\) for this one coordinate
+is \((P-\lambda)^2/\lambda\) with \(P\) Poisson, a discrete law.
+For \(\sqrt n=o(k)\) and \(k<n\), the mean \(\mu\)
+tends to zero. Since \(C_k\) is a nonnegative integer,
+its variance is at least \(\mu(1-\mu)\), and with
+probability tending to one \(C_k=0\), where
+\(Q_n\le\mu/(1-\mu)\). The rare-size score tends to zero
+in probability. Thus the fixed-cutoff conclusion does not
+justify an unrestricted growing feature list.
+
+\section{Finite-sample calibration}
+
+The root split law also gives an exact distribution for any fixed
+list of daughter or clade coordinates. For \(n=1\) the weight
+\(W_1(0)=1\) and all other weights are zero. For \(n\ge2\)
+let \(t(i,j)\) be the vector of root tolls for the selected features.
+Then the mass function and integer recurrence are
+\[
+ \Pr\{B(Y_n)=x\}=\frac{W_n(x)}{(n-1)!},\qquad
+ W_n(x)=\sum_{i=1}^{n-1}\binom{n-2}{i-1}
+     \sum_{u+v+t(i,n-i)=x} W_i(u)W_{n-i}(v).
+\]
+The binomial factor interleaves the two independent lists of
+post-root leaf splits. The probabilities are also obtained by
+substituting the uniform split law, multiplying the two
+conditional probabilities and clearing factorial denominators.
+The ordered sum is correct for unordered statistics because
+the conditional toll is symmetric. Wu and Choi~\cite[Theorem 1]{wu}
+already give an exact joint recursion for cherries and pitchforks.
+Here every retained daughter or clade coordinate can serve in
+the same exact Mahalanobis tail calculation.
+
+For \(d\) retained count coordinates, each coordinate is bounded
+by \(n-1\). At fixed \(d\), direct support convolution has
+\(O(n^{2d+2})\) arithmetic work and \(O(n^{d+1})\) storage.
+The integer mass weights are bounded by \((n-1)!\).
+For the covariance alone, each uniform root split has
+conditional mean \(t(i,j)+\mu_i+\mu_j\) and conditional
+covariance \(\Sigma_i+\Sigma_j\).
+Averaging these means and the conditional second moments
+and subtracting the outer product of the averaged mean
+costs \(O(n^2d^2)\) arithmetic and \(O(nd^2)\) storage.
+Thus simulation can use exact null moments even when the
+full state support is large.
+
+\begin{theorem}\label{thm:calibrate}
+With features fixed in advance, the upper-tail probability
+\(p(T)=\Pr\{Q_n(Y_n)\ge Q_n(T)\}\) computed from the exact
+mass function is a valid finite-sample \(p\)-value.
+Replacing its tie mass by one independent uniform fraction
+of that mass gives a uniform null \(p\)-value.
+With \(M\) independent null simulations \(T_1,\ldots,T_M\),
+\[
+ \widehat p(T)=
+ \frac{1+\sum_{j=1}^M\mathbf 1\{Q_n(T_j)\ge Q_n(T)\}}{M+1}
+\]
+is also finite-sample valid using the same deterministic
+score for the observed and simulated shapes.
+\end{theorem}
+\begin{proof}
+In the exact null, an atom of score probability \(b\) and
+strictly larger probability \(a\) receives the tail \(a+b\).
+The score-ordered intervals \([a,a+b]\) partition \([0,1]\)
+apart from endpoints. Scattering an atom uniformly within
+its interval proves exact uniformity; using the right
+endpoint increases the reported \(p\)-value. For simulation,
+the \(M+1\) scores are exchangeable under the null.
+Independent continuous tie-breakers give the observed score
+uniform rank in \(\{1,\ldots,M+1\}\) when ordered from largest.
+Counting all ties above or equal to the observation gives a
+rank at least as large.
+\end{proof}
+
+For example an \(n=4\) balanced shape has two cherries
+and probability \(1/3\), whereas the other shape has one.
+The one-coordinate squared distance of the balanced
+shape is 2 and its exact upper-tail \(p\)-value is \(1/3\).
+These are shape-level tests conditional on \(n\) with no
+estimation of unknown Yule parameters. Power depends on the
+alternative and feature choice, and can vanish when two shape
+distributions have the same selected feature law.
+
+\begin{thebibliography}{9}
+\bibitem{bauman} D. J. Bauman and N. A. Rosenberg.
+Basis statistics for phylogenetic tree shape: tree balance
+formulas beyond expectations.
+\href{https://arxiv.org/abs/2610.40894}{arXiv:2610.40894v1}
+(2026), \S\S3.5, 7.2.3.
+\bibitem{dennert} F. Dennert and R. Gr\"ubel.
+On the subtree size profile of binary search trees.
+\emph{Combinatorics, Probability and Computing} 19, 561--578 (2010).
+\href{https://doi.org/10.1017/S0963548309990630}{doi:10.1017/S0963548309990630}.
+\bibitem{holmgren} C. Holmgren and S. Janson.
+Limit laws for functions of fringe trees for binary search trees
+and recursive trees.
+\emph{Electronic Journal of Probability} 20, no.~4 (2015).
+\href{https://doi.org/10.1214/EJP.v20-3627}{doi:10.1214/EJP.v20-3627}.
+\bibitem{wu} T. Wu and K. P. Choi.
+On joint subtree distributions under two evolutionary models.
+\emph{Theoretical Population Biology} 108, 13--23 (2016).
+\href{https://doi.org/10.1016/j.tpb.2015.11.004}{doi:10.1016/j.tpb.2015.11.004}.
+\end{thebibliography}
+\end{document}
