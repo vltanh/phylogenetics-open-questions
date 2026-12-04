@@ -1,0 +1,375 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Asymmetric median consensus is NP-hard for three binary trees}
+\author{Formal Phylogenetics}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Phillips and Warnow asked how many fully resolved input
+trees suffice to make asymmetric median consensus
+NP-hard. The threshold is three. We give a reduction
+valid for every fixed \(k\ge3\), with \(k\) distinct
+binary trees on the same taxa and the original
+asymmetric median value. The construction has a
+split family that every optimum displays and an
+additional split for every selected vertex of a
+maximum independent set. The reduction also preserves
+approximation gaps.
+\end{abstract}
+
+\section{Question and conventions}
+
+Phillips and Warnow~\cite[Section~9, p.~334]{pw}
+ask for which fixed \(k\) it is NP-hard to find
+an asymmetric median tree (AMT) of \(k\) fully
+resolved evolutionary trees. Their Sections~4--5
+give a polynomial algorithm for two trees and
+hardness for three trees when unresolved inputs
+are permitted. Their Theorem~9, pp.~332--333,
+obtains binary-input hardness for an unbounded
+profile size, using the binary symmetric median
+problem of McMorris and Steel~\cite{ms}.
+
+We orient every split away from one common
+outgroup. A nontrivial split on the full taxon
+set corresponds to a proper nonsingleton
+clade in this rooted representation. Clades
+are compatible iff they are disjoint or nested.
+A compatible family defines an allowed output
+tree after adding trivial splits. The output
+may be unresolved and may include only supported
+splits. Each split's weight is its number of
+occurrences in the input profile. Unanimous
+splits are excluded from the AMT value, as in
+Phillips and Warnow's Definition~5. They are
+compatible with every candidate split and can
+be included without changing the value.
+
+A previous draft~\cite{holder} uses binary
+completions for a thresholded posterior-loss
+problem with growing profile size. Here each
+input has a fixed position and the value
+counts every nonunanimous supported split.
+Triplet asymmetric median supertrees concern
+overlapping taxon sets and a rooted-triplet
+score~\cite{triplets}; the present question
+concerns a single taxon set and a split score.
+
+\section{Construction}
+
+Take a simple graph \(G=(V,E)\) with a supplied
+proper \(k\)-coloring. We write \(N=|V|\),
+\(M=|E|\), assume \(N\ge1\), and call \(i\) the active input
+position for a vertex of color \(i\).
+For each \(v\) make a taxon \(x_v\), and
+for each \(e\) make \(y_e\). As in Phillips
+and Warnow's Definition~7, put
+\[
+        C_v=\{x_v\}\cup\{y_e:e\text{ is incident to }v\}.
+\]
+For two distinct vertices, their sets intersect
+iff the vertices are adjacent, and each contains
+its own exclusive \(x_v\).
+
+We use a group \(g\) for each vertex \(v\)
+and a separate group \(g_i\) for each of the
+\(k\) input positions. Its active input is
+the color of \(v\), or \(i\) for group \(g_i\).
+Give every group a distinct block of new taxa
+\(B_g=\{p_g,q_g,u_{g,1},\ldots,u_{g,L_g}\}\).
+The block sizes are
+\[
+              L_v=|C_v|,\qquad
+              L_{g_i}=2N+M+k.
+\]
+Define the two nested families
+\[
+ H_{g,j}=\{p_g,q_g,u_{g,1},\ldots,u_{g,j}\}
+ \quad(0\le j\le L_g),\qquad
+ F_{g,j}=\{q_g,u_{g,1},\ldots,u_{g,j}\}
+ \quad(1\le j\le L_g).
+\]
+The first family consists of the anchor
+clades and the second of the private clades
+of that group.
+
+In input \(i\) construct the following rooted
+binary pieces.
+\begin{itemize}
+\item For a vertex \(v\) of color \(i\), construct
+  a subtree on \(D_v=C_v\cup B_v\). Its first
+  child begins at \(p_v\) and successively adds
+  each taxon of \(C_v\) as a sibling to the
+  preceding subtree. Its other child begins
+  at \(q_v\) and successively adds
+  \(u_{v,1},\ldots,u_{v,L_v}\).
+\item For any other vertex \(v\), use the
+  anchor subtree on \(B_v\): begin with
+  \(p_v,q_v\) as siblings and successively add
+  the \(L_v\) other taxa.
+\item Include an anchor subtree on \(B_{g_j}\)
+  for each \(j\ne i\) and each unused taxon
+  of the original graph as a singleton.
+\end{itemize}
+The pieces are pairwise disjoint, since the
+sets \(C_v\) of one color are disjoint.
+Join these pieces in any order, starting at
+\(p_{g_i}\) and adding each piece as a sibling
+to the preceding subtree. Make this ladder one
+child of the root. Set the other child to be
+the ladder starting at \(q_{g_i}\) and adding
+its group taxa in order. Attach the common
+outgroup to the root to get an unrooted binary
+input tree.
+
+The clades produced in the ladders starting
+at \(p_g\), except singletons, are called
+\emph{joining clades} of group \(g\). Each
+contains \(p_g\) and some taxa outside \(B_g\),
+and excludes \(q_g\) and all \(u_{g,j}\).
+The group \(v\) contributes exactly \(|C_v|\)
+such clades, and the group \(g_i\) contributes
+at most \(N+(k-1)+(N+M)\). Thus each group
+has at most \(L_g\) joining clades.
+
+\begin{lemma}\label{lem:classification}
+The supported nontrivial splits are exactly
+the core clades \(D_v\), the anchor clades,
+the private clades and the joining clades
+of the construction. Each anchor has
+weight \(k-1\), and every other such split
+has weight one. The input trees are binary
+and pairwise distinct.
+\end{lemma}
+
+\begin{proof}
+The list exhausts all proper internal
+nodes of every displayed rooted tree.
+Each anchor occurs in all inactive inputs
+for its group. In the active input the
+anchor would conflict with the first
+joining clade containing \(p_g\), so it is
+absent. A joining clade is incompatible
+with every anchor of its group, since it
+has \(p_g\) and an external taxon but
+omits \(q_g\). It therefore appears only
+in the active input.
+
+For \(j\ge1\), private clade \(F_{g,j}\)
+conflicts with \(H_{g,0}\) and hence
+appears only in the active input as well.
+The padded core \(D_v\) occurs in the
+input assigned to \(v\). In every other
+input, the pieces containing \(B_v\)
+are \(B_v\) alone, so a proper clade
+strictly containing \(B_v\) is a joining
+clade at the root, with that input's
+global \(p\)-taxon. None equals \(D_v\).
+Each piece contributes every one of its
+taxa once, and the pieces and the active
+global block partition the taxa. Every
+rooted nonleaf has two children. Adding
+the new outgroup makes the unrooted input
+binary. The anchor
+\(H_{g_i,0}\) is absent precisely in
+input \(i\), so the inputs are distinct.
+\end{proof}
+
+\section{Normalizing the objective}
+
+\begin{lemma}\label{lem:normal}
+Any compatible set of supported splits can be
+changed to contain every anchor and no private
+or joining clades, keeping all of its core
+clades and weakly increasing its value.
+Every optimal output already has those
+properties.
+\end{lemma}
+
+\begin{proof}
+Anchors from different groups are disjoint.
+Every core contains its own whole anchor block
+and is disjoint from the others. Each joining
+clade in a vertex group contains original taxa
+and the one \(p\)-taxon from its own block. At
+the root, a joining clade for \(g_i\) contains
+complete pieces, so it contains or avoids
+every other group's block. Private clades
+are contained in their own blocks. Thus any
+anchor is compatible with all core clades
+and all clades from other groups.
+
+Fix a group \(g\). If some joining clade of
+\(g\) is chosen, no anchor of \(g\) is
+chosen. Remove all joining and private
+clades of the group, losing at most \(2L_g\)
+units of weight, and insert its \(L_g+1\)
+anchors. Their weight is
+\((k-1)(L_g+1)>2L_g\).
+
+If no joining clade is selected but some
+private clade is present, let \(j\) be
+its largest selected index. There are at
+most \(j\) private clades selected. The
+largest one conflicts with every \(H_{g,t}\)
+for \(t<j\). Inserting all anchors and
+deleting the private clades gains at least
+\((k-1)j-j>0\) units of weight. Finally,
+if neither type is chosen, add any missing
+anchors. No step changes a core or
+creates a conflict with other groups.
+\end{proof}
+
+\begin{theorem}\label{thm:hard}
+For every fixed \(k\ge3\), finding an AMT of
+\(k\) distinct fully resolved evolutionary trees
+on the same taxa is NP-hard. Its threshold
+decision problem is NP-complete. The
+optimal value in the construction is exactly
+\[
+ A+\alpha(G), \qquad
+ A=(k-1)\sum_g(L_g+1),
+ \tag{1}
+\]
+where \(\alpha(G)\) is the independence
+number of the original colored graph.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:normal}, every optimum pays
+the fixed anchor contribution \(A\).
+Two cores \(D_u,D_v\) are incompatible iff
+the original sets \(C_u,C_v\) intersect:
+their distinct private blocks and
+\(x\)-taxa prevent nesting, and they share
+exactly the common edge taxon when adjacent.
+Hence the chosen cores are an independent set.
+Conversely any independent set gives compatible
+cores, all compatible with the anchors. This
+proves (1). By Lemma~\ref{lem:classification}
+none of these nontrivial splits is unanimous.
+
+A supplied 3-coloring suffices for NP-hard
+Independent Set (Phillips and Warnow,
+Lemma~6). One can also obtain it directly:
+replace every edge in an arbitrary graph
+\(G_0\) by a path of length three, giving the
+old vertices color 1 and the two new vertices
+on each path colors 2 and 3. If \(S\) is the
+old part of an independent set in the new
+graph, the internal path vertices contribute
+at most \(1\) per edge and \(0\) on edges
+whose two endpoints belong to \(S\).
+Deleting one endpoint per edge in \(G_0[S]\)
+gives an independent set in \(G_0\) of size
+at least \(|I|-|E(G_0)|\), where \(I\) was
+the original chosen set in the subdivided
+graph. The opposite inequality is attained
+by adding one internal vertex on every path
+to an optimal independent set of \(G_0\).
+Thus the subdivision adds exactly
+\(|E(G_0)|\) to the optimum. This lets
+the reduction use the first three colors
+for any \(k\ge3\).
+
+The construction has polynomial size
+and transforms an independent-set threshold
+\(t\) to \(A+t\). One can check a compatible
+set of supported splits and its value in
+polynomial time, proving NP membership.
+\end{proof}
+
+For \(k=1\) the unique input can be returned,
+and \(k=2\) is solvable by the bipartite
+conflict graph algorithm of Phillips and
+Warnow~\cite[Section~4]{pw}. The exact
+fixed-\(k\) threshold is therefore three.
+As in their Theorem~9, the hardness also
+transfers to the ordinary symmetric
+Robinson--Foulds median constrained to binary
+output. Every binary tree on the common
+taxon set has the same number of splits.
+Minimizing total symmetric distance
+maximizes total shared split weight.
+One can refine a maximizing asymmetric
+median to binary preserving its weight,
+since any supported compatible addition
+would already have been included.
+
+\section{Approximation}
+
+\begin{theorem}\label{thm:approx}
+For every fixed \(k\ge3\), a polynomial-time
+approximation scheme for maximizing the
+original AMT value on \(k\) binary inputs
+would imply \(\mathrm P=\mathrm{NP}\).
+\end{theorem}
+\begin{proof}
+Start with max-degree-three Independent Set,
+APX-complete by Alimonti and Kann,
+Theorem~3.2~\cite{ak}. Let \(n_0,m_0\)
+be its graph sizes and form the length-three
+subdivision from Theorem~\ref{thm:hard}.
+Its vertex and edge counts are
+\(N=n_0+2m_0\le4n_0\) and
+\(M=3m_0\le(9/2)n_0\).
+The anchor baseline is
+\[
+ A=(k-1)\big(2N+2M+k(2N+M+k+1)\big).
+\]
+For fixed \(k\), \(A+\alpha(G)=O(n_0)\),
+and \(\alpha(G_0)\ge n_0/4\).
+
+Normalize an AMT solution of value \(v\)
+by Lemma~\ref{lem:normal}, and extract the
+selected core vertices \(I\). The value of
+the normalized solution is \(A+|I|\ge v\).
+Recover \(J\subseteq V(G_0)\) with
+\(|J|\ge |I|-m_0\) from the paths.
+Since \(\alpha(G)=\alpha(G_0)+m_0\), the
+independent-set gap satisfies
+\[
+  \alpha(G_0)-|J| \le \alpha(G)-|I|
+  \le (A+\alpha(G))-v.
+\]
+A fixed-\(k\) approximation scheme for AMT
+would therefore be an approximation scheme
+for the starting graph problem.
+\end{proof}
+
+\paragraph{Credits.}
+Cynthia Phillips and Tandy Warnow posed the
+question and provided the basic graph
+encoding. The-Anh Vu-Le directed the
+research. OpenAI Codex developed the
+binary construction and its verification.
+
+\begin{thebibliography}{9}
+\bibitem{pw} C.~A.~Phillips and T.~J.~Warnow.
+The asymmetric median tree: A new model for building consensus trees.
+\emph{Discrete Applied Mathematics} 71, 311--335, 1996.
+\href{https://doi.org/10.1016/S0166-218X(96)00071-6}{DOI}.
+\bibitem{ms} F.~R.~McMorris and M.~A.~Steel.
+The complexity of the median procedure for binary trees.
+Proc.\ IFCS, 1993.
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/complex-median.pdf}{Author manuscript}.
+\bibitem{holder} Formal Phylogenetics. Per-branch
+posterior-loss threshold dichotomy. Research draft, PR 26.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/26}{Draft}.
+\bibitem{triplets} V.~Ranwez, A.~Criscuolo and E.~J.~P.~Douzery.
+SuperTriplets: A triplet-based supertree approach to phylogenomics.
+\emph{Bioinformatics} 26, i115--i123, 2010.
+\href{https://doi.org/10.1093/bioinformatics/btq196}{DOI}.
+\bibitem{ak} P.~Alimonti and V.~Kann.
+Some APX-completeness results for cubic graphs.
+\emph{Theoretical Computer Science} 237, 123--134, 2000.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{DOI}.
+\end{thebibliography}
+\end{document}
