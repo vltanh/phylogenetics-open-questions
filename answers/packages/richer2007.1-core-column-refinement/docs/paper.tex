@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Exact local realignment for expected core-column recovery}
+\author{OpenAI Codex \\ Research direction and review coordination: The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Richer, Derrien and Hao proposed using secondary structure to rearrange local regions after each progressive MALINBA merge. We give a local optimizer for the expected fraction of complete reference core columns recovered. The number of reference cores may be uncertain. A count-indexed forward/backward computation gives exactly normalized column rewards in time linear in the graph size times the core count cap. Releasing a specified set of rows in a window permits exact optimization over their placements while preserving the remaining rows' projection. An interval certificate protects against uncertain reward estimates. The guarantees concern the given posterior or reward intervals. The effect of this procedure on native MALINBA BAliBASE scores remains to be measured.
+\end{abstract}
+
+\section{Source and evaluation score}
+MALINBA progressively aligns two input alignments using a sum-of-pairs objective with linear or affine gap costs \cite{richer}, Sections 2--3. Section 4.1 evaluates a separate column score (CS) on BAliBASE 2.0. Section 5, p.~60, proposes local rearrangements after each progressive step using secondary structure. We optimize an expected version of the complete-core-column evaluation, keeping all input residues and their order fixed. The original affine merge and the subsequent local evaluation are distinct computations.
+
+Armano et al.\ \cite{armano}, Sections II--III, implement a related design in A3. They incorporate each sequence at the secondary-structure level and apply local gap shifts in a refinement loop at the sequence level. Their BAliBASE core-column comparisons use T-Coffee as the baseline. Kececioglu et al.\ \cite{opal}, Section 5.2, evaluate secondary-structure scoring in Opal with residue-pair recovery. Herman et al.\ \cite{herman}, Equations (15)--(18) and Algorithm 2, use posterior column probabilities to optimize additive alignment losses along directed acyclic graphs (DAGs). The count-dependent normalization below concerns the fraction of reference cores recovered when the reference core count is also uncertain.
+
+Fix a window in the alignment after a merge. A column is the tuple of actual residue indices or gaps, one entry per current input row. Using indices distinguishes repeated letters. The column score relative to reference core set $R$ is the number of reproduced core columns divided by $|R|$. We use the complete-column convention of Section 4.1 of \cite{richer}: a column must match all entries of a core column. In a gapless core this is exactly the all-residue correspondence. The BAliBASE scorer has mode-specific details for other columns \cite{bali}. Here core eligibility is explicit. In this model a zero denominator contributes zero, or one can require at least one core in every reference.
+
+\section{Expected score with uncertain core count}
+Let the reference in the window be represented by a source-to-sink path in a finite DAG. Each edge emits one complete column $c(e)$ and has two nonnegative weights $w_e^0,w_e^1$ for its unmarked and core-marked versions. A path chooses one version per traversed edge. Its mass is the product of the chosen weights, normalized by their total mass $Z>0$. Multiple graph realizations of the same reference sum their masses. A nonempty column of residues indexed by position can occur at most once on a valid alignment path. This uniqueness is assumed for every path in the reference and candidate DAGs. Use $K_0$ for the fixed number of cores outside the window and $k(R)$ for the random number inside. Changes to an anchored window leave all candidate columns outside unchanged, so the corresponding expected score contribution is constant over the candidates.
+
+\begin{lemma}[Exact column rewards]\label{lem:reward}
+For any candidate in the window, its expected contribution to the global CS equals the sum of
+\[
+ q(c)=\mathbb E\!\left[\frac{{\boldsymbol 1}\{c\in R_{\mathrm{win}}\}}
+                                    {K_0+k(R)}\right]
+\]
+over its columns, with $0/0=0$ here. Therefore the exact optimal local edit is a maximum-weight candidate path with edge weights $q(c)$.
+\end{lemma}
+\begin{proof}
+For each reference the numerator of its window contribution is the sum of the core-membership indicators of the candidate columns. Its denominator is shared across those terms. Interchange the finite sum and expectation, and then apply longest-path optimization in a DAG.
+\end{proof}
+
+\begin{theorem}[Count-indexed forward and backward recurrence]\label{thm:dp}
+Let $L$ bound the number of marks on any positive-mass complete reference path. Let $F_v(k)$ be the unnormalized prefix mass reaching $v$ with $k$ marks. Initialize $F_s(0)=1$ and propagate along $e=(u,v)$ by
+\[
+ F_v(k)\mathrel{+}=F_u(k)w_e^0,\qquad
+ F_v(k+1)\mathrel{+}=F_u(k)w_e^1 .
+\]
+Omit updates beyond $L$. Define $B_t(k)=(K_0+k)^{-1}$ at the sink, with value zero for denominator zero, and compute
+\[
+ B_u(k)=\sum_{e=(u,v)}\bigl(w_e^0B_v(k)+w_e^1B_v(k+1)\bigr)
+\]
+backward, taking $B_v(L+1)=0$. Then
+\[
+ q(c)=\frac{1}{\sum_{k=0}^L F_t(k)}
+ \sum_{e=(u,v):c(e)=c}\sum_{k=0}^{L-1}
+    F_u(k)w_e^1 B_v(k+1).
+\]
+All rewards use $O((|V|+|E|)(L+1))$ arithmetic operations and $O(|V|(L+1))$ arithmetic storage, apart from graph, labels and output.
+\end{theorem}
+\begin{proof}
+The forward recurrence sums all chosen prefix versions by mark count. The terminal value makes $B_v(k)$ the mass of its suffixes after weighting each by the inverse of its final core count plus $K_0$. Induction on reverse topological order proves this from the unmarked and marked cases. A reference that contains a marked column is uniquely split immediately before and after that edge. Summing over its possible prefix mark counts multiplies the corresponding prefix masses, the marked edge weight and the normalized suffix masses. No reference path counts the same column twice. The truncation drops no positive-mass complete path by the assumption on $L$. Each forward, backward and reward pass performs a constant amount of work per mark count and edge.
+\end{proof}
+
+The factor $K_0+k(R)$ can change the order of preferred alignments. Consider two rows of length three. One reference pairs $(1,1),(2,2),(3,3)$, marks all three, and has probability $3/5$. A second pairs only $(2,1)$, marks that pair, and has probability $2/5$. One candidate pairs only $(1,1)$ and the other pairs only $(2,1)$, putting each remaining residue in a singleton column. The first has higher marginal core-membership reward ($3/5$ versus $2/5$). With $K_0=0$, expected CS instead favors the second ($2/5$ versus $1/5$). The rewards reduce to ordinary posterior core membership divided by a constant when every reference has the same total core count.
+
+\section{Post-merge local moves and evidence}
+Select a contiguous window after a MALINBA merge and mark $b$ rows free. Keep the other rows' projected alignment as one ordered track, deleting columns that are all gaps on those fixed rows. Each free row gives an additional track of its indexed residues within the window. A prefix state advances the fixed track, any subset of the free rows, or both, leaving gaps in untouched rows. Each move advances at least one track.
+
+\begin{theorem}[Exact masked refinement]\label{thm:masked}
+The prefix paths produce precisely the legal window alignments that preserve the fixed rows' projection and the window residue words. In particular the original window is feasible. If the fixed track has $m$ columns and the free rows have lengths $\ell_1,\ldots,\ell_b$, there are $(m+1)\prod_i(\ell_i+1)$ prefix states and at most $2^{b+1}-1$ outgoing moves per state. With the rewards of Theorem~\ref{thm:dp}, exact optimization can only improve expected CS at this merge stage.
+\end{theorem}
+\begin{proof}
+Restricting any legal candidate column to the fixed rows yields either their next nonempty projected column or all gaps. A free row contributes its next residue or a gap. Therefore each candidate gives a prefix path. Conversely a complete prefix path consumes each track in order and no entry from outside its window. The original window induces such a path. All edges increase at least one coordinate so the longest-path recurrence is exact. Lemma~\ref{lem:reward} gives the improvement statement relative to the feasible original.
+\end{proof}
+
+The computation can be applied after each merge to the currently present rows. Its guarantee uses the posterior of the reference projected to those rows. A later merge may add residues to a column or change its scoring eligibility. A comparison of two progressive pipelines therefore requires evaluating their final outputs. The same guarantee applies at the final stage when both hypotheses and candidates refer to all rows.
+
+\paragraph{Secondary-structure evidence.}
+Suppose for each indexed residue $i$ we have a vector $p_i(s)$ over secondary types, with common strictly positive prior $\pi_s$. In a declared model where the evidence at different residues is conditionally independent given their types, a shared type among the residues in a column $c$ has likelihood ratio
+\[
+ H(c)=\sum_s \pi_s\prod_{i\in c}\frac{p_i(s)}{\pi_s}
+\]
+against independent type draws. Indeed a residue's evidence likelihood at type $s$, divided by its marginal evidence likelihood under the prior, is $p_i(s)/\pi_s$. Under the common type the product is averaged with $\pi_s$. One may supply base weights for core and noncore decisions, multiply the marked edge weight by $H(c)$, and leave the unmarked weight unchanged. This defines a finite secondary-structure-informed reference model. The statistical assumptions and calibration of the predictions must be assessed for the data in use.
+
+For an example, fix two rows with columns corresponding to two positions of equal amino acid, and allow one residue of the third row to move from the first to the second column. Give the first position of each fixed row type $E$, the second type $H$, and the third row's residue predicted probabilities $(9/10,1/10)$ for $(H,E)$, under equal priors. In a two-hypothesis reference model with equal base weights and the sole marked window column containing all three residues, the common-type likelihood makes the right-hand match nine times as likely. With one shared outside core, the new alignment gains $0.4$ in expected CS under this model. Both candidates have the same sequence-only additive score when the residues are identical and the two terminal gap placements have equal penalties.
+
+\paragraph{Uncertain rewards.}
+Suppose verified intervals $[l_c,u_c]$ contain the conditional reward for each column. If $A_0$ is the baseline, a candidate $A$ has expected gain at least
+\[
+ \sum_{c\in A\setminus A_0}l_c-\sum_{c\in A_0\setminus A}u_c .
+\]
+Common columns cancel exactly. The maximum of this bound is a longest-path problem: give baseline columns weight $u_c$, other columns $l_c$, and subtract the fixed sum $\sum_{c\in A_0}u_c$. If the resulting maximum is positive, the edit strictly improves expected CS for every compatible set of true rewards. Otherwise retaining $A_0$ achieves zero guaranteed gain. The certificate is conditional on the supplied intervals.
+
+\section{Why pairwise recovery is insufficient}
+With $n$ rows of length $m$ and a gapless reference matching equal indices, align the first $n-1$ rows exactly, but shift the last row by one position. This recovers $(n-2)/n$ of reference pairs and zero full columns. A second candidate can recover just one exact reference column and emit all remaining residues separately. That candidate recovers $1/m$ of both pairs and full columns. For $n\ge3$ and $m>n/(n-2)$ the shifted alignment ranks higher by SPS even though it loses every core column. Thus a surrogate based on pairwise recovery alone gives no monotone guarantee for the benchmark's complete-column objective.
+
+The claims above give a local rule targeting the requested objective under a finite evidence model. The implementation verifies its posterior normalization and constrained optimization against exhaustive synthetic examples. Integration with the original MALINBA executable and evaluation on BAliBASE remain future work. Window selection, quality of structure-based posteriors, and performance in the full progressive pipeline remain empirical.
+
+\begin{thebibliography}{9}
+\bibitem{richer} J.-M. Richer, V. Derrien and J.-K. Hao. A new dynamic programming algorithm for multiple sequence alignment. COCOA 2007, pp. 52--61. \url{https://doi.org/10.1007/978-3-540-73556-4_8}.
+\bibitem{armano} G. Armano, L. Milanesi and A. Orro. Multiple alignment through protein secondary-structure information. IEEE Trans. Nanobiosci. 4 (2005), 207--211. \url{https://doi.org/10.1109/TNB.2005.853644}.
+\bibitem{opal} J. Kececioglu, E. Kim and T. Wheeler. Aligning protein sequences with predicted secondary structure. J. Comput. Biol. 17 (2010), 561--580. \url{https://doi.org/10.1089/cmb.2009.0222}.
+\bibitem{herman} J. L. Herman et al. Efficient representation of uncertainty in multiple sequence alignments using directed acyclic graphs. BMC Bioinformatics 16 (2015), 108. \url{https://doi.org/10.1186/s12859-015-0516-1}.
+\bibitem{bali} J. B{\l}a\.zewicz, P. Formanowicz and P. Wojciechowski. Some remarks on evaluating the quality of the multiple sequence alignment based on the BAliBASE benchmark. Int. J. Appl. Math. Comput. Sci. 19 (2009), 675--678. \url{https://doi.org/10.2478/v10006-009-0054-y}.
+\end{thebibliography}
+\end{document}
