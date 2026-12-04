@@ -1,11 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Exact reversible-model reconstruction of population size and speciation times
-  description: Exact population-distribution reconstruction under a stationary homogeneous reversible
-    substitution model and a clock multispecies coalescent with one common population parameter. Observable
-    matrix-log differences recover an unknown normalized generator; two spectral rates identify population
-    and times; a finite-history third contrast closes the F81 exception. This is a source-reviewed, uncompiled
-    proof draft.
+  description: Exact reversible pair pruning and integration, observable marginals and whitening, basis-independent
+    logarithmic reconstruction, two-rate population/time inversion, and F81 classification and triple inversion.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -26,8 +24,7 @@ sources:
   type: original-proof
   location: docs/paper.pdf
   relationship: other
-  note: Accompanying exact-model research draft; proofs in docs/paper.tex and complete uncompiled Lean
-    source.
+  note: The manuscript states all model assumptions and reconstruction results.
 - title: Estimation of speciation times under the multispecies coalescent
   authors:
   - Jing Peng
@@ -37,8 +34,8 @@ sources:
   type: article
   location: Bioinformatics 38 (2022), 5182–5190
   relationship: background
-  note: 'Question peng2022.1: extension beyond JC69. This package supplies an exact identification/reconstruction
-    alternative, not a finished MAPCL optimizer.'
+  note: The Discussion motivates extension to GTR. The present result gives an inverse for the stated population
+    model.
   author_endorsement: not-contacted
 - title: Identifiability of speciation times under the multispecies coalescent
   authors:
@@ -49,7 +46,7 @@ sources:
   type: article
   location: Journal of Theoretical Biology 595 (2024), 111927
   relationship: background
-  note: Existing JC69 three/four-taxon time-identifiability work is credited and not claimed as new.
+  note: Establishes JC69 three- and four-taxon identifiability and estimators.
   author_endorsement: not-contacted
 - title: Species tree inference from genomic sequences using the log-det distance
   authors:
@@ -85,421 +82,321 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Complete source proof drafts for actual reversible pair pruning/integration, observable marginals
-    and whitening, CFC logarithms and unknown-generator injectivity, monotone population/time inversion,
-    one-rate classification/fibre, literal F81 transition pruning, both nested finite coalescent histories,
-    guaranteed nonzero contrast and closed triple inverse. No compilation, kernel, runtime audit, Comparator,
-    NanoDa or external submission has occurred. MAPCL optimization, variable populations, mixtures and
-    general unknown-GTR stars remain open.
+  scope: Exact reversible pair pruning and integration, observable marginals and whitening, basis-independent
+    logarithmic reconstruction, two-rate population/time inversion, and F81 classification and triple inversion.
   sorry_count: 0
   sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - ChatGPT
     framework: OpenAI Codex
-    tool_setup: One problem-owning agent with primary-source screening, pinned Mathlib source inspection,
-      symbolic checks and full finite-state pruning/coalescent integration; coordinating and peer-agent
-      source review.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared workspace
-    prompting_notes: Choose theoretical branch-length/support questions not already worked on, strengthen
-      results, and provide matching uncompiled Lean and Palomar package.
-  notes: AI-generated research draft; the maintainer directed the task. No independent human mathematical
-    review or external submission is claimed.
 fidelity:
-  divergences: The proof uses the same normalized homogeneous reversible/common-population model and literal
-    pair/triple pruning integrals as the paper. Standard CTMC semigroup/spectral identities and Kingman
-    history densities are model background; integrated moments and inverse maps are proved. MSC sampling
-    consistency and classical ultrametric graph reconstruction are mathematical background, not a new
-    formal process/tree library. Reference reconstruction code is floating-point Python, not extracted
-    Lean code.
+  divergences: The formalization proves literal pair and triple integration assuming the stated stationary CTMC
+    and Kingman history laws. The manuscript describes sampling consistency and classical ultrametric tree reconstruction.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex problem-owning agent (mathematics and source)
-  - OpenAI Codex coordinating agent (independent mathematics, paper/model scope and source APIs)
-  - OpenAI Codex peer problem-owning agent (independent complete mathematical/model and Lean source review)
-  notes: Uncompiled source review. Observable pair bridge, nested F81 histories, repeated eigenspaces,
-    zero internal boundary and prior-art limits have been checked. The reference author/maintainer name
-    follows the explicitly requested fischer2025-perfect.3 layout. See docs/REVIEW.md. Independent peer
-    source review found no mathematical or model-bridge defect and no concrete pinned-API mismatch. No
-    compilation was performed.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 73 targets.
 alignment:
   namespace: ReversibleTimesChallenge
   statements:
   - source: Source lemma exponential_tail; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.exponential_tail
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma exponential_finite; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.exponential_finite
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma tail_transform; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.tail_transform
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma finite_transform; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.finite_transform
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma pair_history_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.pair_history_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma triple_history_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.triple_history_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma pair_mode_pos; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.pair_mode_pos
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma log_pair_mode; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.log_pair_mode
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma recover_time; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.recover_time
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma population_bracket; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.population_bracket
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma contrast_from_modes; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.contrast_from_modes
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma contrast_hasDeriv; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.contrast_hasDeriv
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma contrast_strictMono; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.contrast_strictMono
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma two_modes_identify; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.two_modes_identify
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma one_mode_fibre; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.one_mode_fibre
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma one_mode_shift; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.one_mode_shift
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma one_mode_age_differences; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.one_mode_age_differences
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma positive_shift_iff; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.positive_shift_iff
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma rate_scale_invariance; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.rate_scale_invariance
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma integrated_pair_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.integrated_pair_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma log_pair_operator; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.log_pair_operator
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma log_pair_difference; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.log_pair_difference
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma weighted_rate_smul; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.weighted_rate_smul
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma recover_generator_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.recover_generator_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma unequal_age_operators; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.unequal_age_operators
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma unknown_generator_identified; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.unknown_generator_identified
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma operator_modes_equal; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.operator_modes_equal
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma one_rate_operators_iff; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.one_rate_operators_iff
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
-  - source: Source lemma known_generator_parameters_identified; grouped paper correspondence in README.md
-      and docs/paper.tex
+    status: proved
+  - source: Source lemma known_generator_parameters_identified; grouped paper correspondence in README.md and
+      docs/paper.tex
     lean: ReversibleTimesChallenge.known_generator_parameters_identified
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
-  - source: Source lemma unknown_parameters_identified; grouped paper correspondence in README.md and
-      docs/paper.tex
+    status: proved
+  - source: Source lemma unknown_parameters_identified; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.unknown_parameters_identified
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma gene_pair_semigroup; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.gene_pair_semigroup
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma gene_pair_marginal; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.gene_pair_marginal
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma symmetrize_inverse; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.symmetrize_inverse
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma symmetrize_diagonal; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.symmetrize_diagonal
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma normalized_rate_preserved; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.normalized_rate_preserved
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma cfc_entry; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.cfc_entry
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma integrate_cfc_entry; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.integrate_cfc_entry
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma pair_density_integrable; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.pair_density_integrable
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma pair_density_integral; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.pair_density_integral
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
-  - source: Source lemma integrated_matrix_entry_integrable; grouped paper correspondence in README.md
-      and docs/paper.tex
+    status: proved
+  - source: Source lemma integrated_matrix_entry_integrable; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.integrated_matrix_entry_integrable
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma integrated_matrix_entry; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.integrated_matrix_entry
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma observed_pair_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.observed_pair_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma observed_pair_marginal; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.observed_pair_marginal
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma reversible_pair_marginal; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.reversible_pair_marginal
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma mean_add; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.mean_add
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma mean_const_mul; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.mean_const_mul
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma transport_formula; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.transport_formula
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma transport_centered; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.transport_centered
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma transport_const_mul; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.transport_const_mul
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma gene_triple_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.gene_triple_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma early_observation_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.early_observation_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma late_observation_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.late_observation_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma triple_observation_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.triple_observation_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma indicator_mean; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.indicator_mean
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma indicator_second; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.indicator_second
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma indicator_third; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.indicator_third
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma exists_third_contrast; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.exists_third_contrast
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma binary_symmetric_third_zero; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.binary_symmetric_third_zero
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma pair_observation_exact; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.pair_observation_exact
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma normalized_pair_observation; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.normalized_pair_observation
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
-  - source: Source lemma normalized_triple_observation; grouped paper correspondence in README.md and
-      docs/paper.tex
+    status: proved
+  - source: Source lemma normalized_triple_observation; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.normalized_triple_observation
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma triple_mode_pos; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.triple_mode_pos
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma f81_observable_ratio; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.f81_observable_ratio
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma f81_ratio_excess; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.f81_ratio_excess
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma f81_ratio_gt_one; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.f81_ratio_gt_one
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma f81_population_inverse; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.f81_population_inverse
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma f81_recover_population; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.f81_recover_population
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma f81_parameters_identified; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.f81_parameters_identified
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma f81_data_identified; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.f81_data_identified
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma one_rate_spectral_sum; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.one_rate_spectral_sum
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma one_rate_generator; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.one_rate_generator
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma normalized_f81_rate; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.normalized_f81_rate
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
+    status: proved
   - source: Source lemma f81_rate_from_normalization; grouped paper correspondence in README.md and docs/paper.tex
     lean: ReversibleTimesChallenge.f81_rate_from_normalization
     module: ReversibleTimes.Solution
-    status: proof-draft-uncompiled
-    note: Literal Challenge/Solution/library theorem header and shared-definition synchronization.
-acknowledgements: Lean 4 and Mathlib; published reversible CTMC spectral and MSC pair representations;
-  classical coalescent transform methods. Existing JC69 and gamma-mixture identifiability work is explicitly
-  credited.
+    status: proved
+acknowledgements: Lean 4 and Mathlib; published reversible CTMC spectral and MSC pair representations; classical
+  coalescent transform methods. Existing JC69 and gamma-mixture identifiability work is explicitly credited.

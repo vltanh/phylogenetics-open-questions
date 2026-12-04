@@ -29,6 +29,8 @@ def pair_probability(pi, Q, theta, age):
 
 
 def _checked_pairs(pairs, tol):
+    if not np.isfinite(tol) or tol < 0:
+        raise ValueError("The numerical tolerance must be finite and nonnegative.")
     pairs = np.asarray(pairs, float)
     if (pairs.ndim != 3 or pairs.shape[0] == 0 or pairs.shape[1] != pairs.shape[2]
             or pairs.shape[1] < 2):
@@ -92,12 +94,18 @@ def reconstruct_reversible(pairs, *, tol=1e-8):
     target = np.log(db) - (b / a) * np.log(da)
     upper = (1 / da - 1) / a
     g = lambda th: (b / a) * np.log1p(a * th) - np.log1p(b * th) - target
-    if target <= 0 or g(upper) < 0:
+    upper_error = g(upper)
+    if target <= 0 or upper_error < -tol:
         raise ValueError("Spectral contrast has no positive population solution with nonnegative age.")
-    theta = float(brentq(g, 0.0, upper, xtol=1e-13, rtol=1e-13))
+    if upper_error <= 0:
+        # At a zero age the solution is the endpoint. Verify the full model below.
+        theta = float(upper)
+    else:
+        theta = float(brentq(g, 0.0, upper, xtol=1e-13, rtol=1e-13))
     ages = -(np.log(diagonal[:, ia]) + np.log1p(theta * a)) / (2 * a)
     if ages.min() < -tol:
         raise ValueError("A reconstructed age is negative.")
+    ages = np.maximum(ages, 0.0)
     predictions = [pair_probability(pi, Q, theta, age) for age in ages]
     residual = float(np.max(abs(np.asarray(predictions) - np.asarray(pairs))))
     if residual > tol:
@@ -118,8 +126,9 @@ def reconstruct_f81(pair12, pair13, triple123, *, tol=1e-8):
     if T.shape != (k, k, k) or not np.isfinite(T).all() or T.min() < -tol:
         raise ValueError("Expected a finite nonnegative k-by-k-by-k probability tensor.")
     if (abs(T.sum() - 1) > tol or np.max(abs(T.sum(axis=2) - pair12)) > tol
-            or np.max(abs(T.sum(axis=1) - pair13)) > tol):
-        raise ValueError("Triple and supplied pair marginals disagree.")
+            or np.max(abs(T.sum(axis=1) - pair13)) > tol
+            or np.max(abs(T.sum(axis=0) - pair13)) > tol):
+        raise ValueError("Triple and supplied pair marginals disagree with the cherry ordering.")
     i = int(np.argmin(pi))
     f = np.eye(k)[i] - pi[i]
     m2, m3 = np.dot(pi, f**2), np.dot(pi, f**3)
@@ -139,6 +148,7 @@ def reconstruct_f81(pair12, pair13, triple123, *, tol=1e-8):
     ages = -(np.log([x, y]) + np.log1p(z)) / (2 * lam)
     if ages.min() < -tol or ages[0] > ages[1] + tol:
         raise ValueError("The supplied cherry ordering or nonnegative-age condition fails.")
+    ages = np.maximum(ages, 0.0)
     Q = lam * (np.tile(pi, (k, 1)) - np.eye(k))
     residual = float(max(np.max(abs(pair_probability(pi, Q, theta, age) - P))
                          for age, P in zip(ages, [pair12, pair13])))

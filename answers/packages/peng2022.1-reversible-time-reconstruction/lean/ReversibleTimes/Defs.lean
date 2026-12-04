@@ -5,7 +5,7 @@ open Set MeasureTheory
 open scoped BigOperators Matrix.Norms.L2Operator
 namespace ReversibleTimes
 
-def pairMode (λ θ t : ℝ) : ℝ := Real.exp (-2 * λ * t) / (1 + θ * λ)
+def pairMode (decay θ t : ℝ) : ℝ := Real.exp (-2 * decay * t) / (1 + θ * decay)
 
 def coalescentRate (θ : ℝ) : ℝ := 2 / θ
 
@@ -17,34 +17,34 @@ def finiteTransform (c k d : ℝ) : ℝ :=
   ∫ x : ℝ in 0..d, c * Real.exp (-c * x) * Real.exp (-k * x)
 
 /-- Exact pair history, with its exponential coalescent delay retained. -/
-def pairHistory (λ θ t : ℝ) : ℝ :=
-  Real.exp (-2 * λ * t) * tailTransform (coalescentRate θ) (2 * λ)
+def pairHistory (decay θ t : ℝ) : ℝ :=
+  Real.exp (-2 * decay * t) * tailTransform (coalescentRate θ) (2 * decay)
 
 /-- The sister pair coalesces before entering the root population. -/
-def earlyHistory (λ θ t₁ t₂ : ℝ) : ℝ :=
-  Real.exp (-λ * (t₁ + 2 * t₂)) *
-    finiteTransform (coalescentRate θ) λ (t₂ - t₁) *
-    tailTransform (coalescentRate θ) (2 * λ)
+def earlyHistory (decay θ t₁ t₂ : ℝ) : ℝ :=
+  Real.exp (-decay * (t₁ + 2 * t₂)) *
+    finiteTransform (coalescentRate θ) decay (t₂ - t₁) *
+    tailTransform (coalescentRate θ) (2 * decay)
 
 /-- No earlier coalescence; all three equally likely root histories have the same contrast. -/
-def lateHistory (λ θ t₁ t₂ : ℝ) : ℝ :=
-  Real.exp (-coalescentRate θ * (t₂ - t₁)) * Real.exp (-3 * λ * t₂) *
-    tailTransform (3 * coalescentRate θ) (3 * λ) *
-    tailTransform (coalescentRate θ) (2 * λ)
+def lateHistory (decay θ t₁ t₂ : ℝ) : ℝ :=
+  Real.exp (-coalescentRate θ * (t₂ - t₁)) * Real.exp (-3 * decay * t₂) *
+    tailTransform (3 * coalescentRate θ) (3 * decay) *
+    tailTransform (coalescentRate θ) (2 * decay)
 
-def tripleHistory (λ θ t₁ t₂ : ℝ) : ℝ :=
-  earlyHistory λ θ t₁ t₂ + lateHistory λ θ t₁ t₂
+def tripleHistory (decay θ t₁ t₂ : ℝ) : ℝ :=
+  earlyHistory decay θ t₁ t₂ + lateHistory decay θ t₁ t₂
 
-def tripleMode (λ θ t₁ t₂ : ℝ) : ℝ :=
-  Real.exp (-λ * (t₁ + 2 * t₂)) / ((1 + θ * λ / 2) * (1 + θ * λ))
+def tripleMode (decay θ t₁ t₂ : ℝ) : ℝ :=
+  Real.exp (-decay * (t₁ + 2 * t₂)) / ((1 + θ * decay / 2) * (1 + θ * decay))
 
 def spectralContrast (a b θ : ℝ) : ℝ :=
   (b / a) * Real.log (1 + a * θ) - Real.log (1 + b * θ)
 
-def recoverTime (λ θ d : ℝ) : ℝ :=
-  -(Real.log d + Real.log (1 + θ * λ)) / (2 * λ)
+def recoverTime (decay θ d : ℝ) : ℝ :=
+  -(Real.log d + Real.log (1 + θ * decay)) / (2 * decay)
 
-def populationOffset (λ θ : ℝ) : ℝ := Real.log (1 + θ * λ) / (2 * λ)
+def populationOffset (decay θ : ℝ) : ℝ := Real.log (1 + θ * decay) / (2 * decay)
 
 def f81Ratio (z : ℝ) : ℝ := (2 + z)^2 / (4 * (1 + z))
 
@@ -56,47 +56,47 @@ def tripleRatio (x y m : ℝ) : ℝ := x * y^2 / m^2
 def mean {κ : Type*} [Fintype κ] (π f : κ → ℝ) : ℝ := ∑ i, π i * f i
 
 def f81Transition {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π : κ → ℝ) (λ t : ℝ) (i j : κ) : ℝ :=
-  π j + Real.exp (-λ * t) * ((if i = j then 1 else 0) - π j)
+    (π : κ → ℝ) (decay t : ℝ) (i j : κ) : ℝ :=
+  π j + Real.exp (-decay * t) * ((if i = j then 1 else 0) - π j)
 
 def transport {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π : κ → ℝ) (λ t : ℝ) (f : κ → ℝ) (i : κ) : ℝ :=
-  ∑ j, f81Transition π λ t i j * f j
+    (π : κ → ℝ) (decay t : ℝ) (f : κ → ℝ) (i : κ) : ℝ :=
+  ∑ j, f81Transition π decay t i j * f j
 
 /-- The ordinary pruning expectation of one centered contrast at three gene-tree tips. -/
 def geneTriple {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ T₁ T₂ : ℝ) : ℝ :=
+    (π f : κ → ℝ) (decay T₁ T₂ : ℝ) : ℝ :=
   mean π (fun r =>
-    transport π λ (T₂ - T₁) (fun s => (transport π λ T₁ f s)^2) r *
-    transport π λ T₂ f r)
+    transport π decay (T₂ - T₁) (fun s => (transport π decay T₁ f s)^2) r *
+    transport π decay T₂ f r)
 
 def pairObservation {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ θ t : ℝ) : ℝ :=
+    (π f : κ → ℝ) (decay θ t : ℝ) : ℝ :=
   ∫ x : ℝ in Ioi 0,
     coalescentRate θ * Real.exp (-coalescentRate θ * x) *
-      mean π (fun r => (transport π λ (t + x) f r)^2)
+      mean π (fun r => (transport π decay (t + x) f r)^2)
 
 /-- The early and late finite-coalescent-history expectations of actual pruning values. -/
 def earlyObservation {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ θ t₁ t₂ : ℝ) : ℝ :=
+    (π f : κ → ℝ) (decay θ t₁ t₂ : ℝ) : ℝ :=
   ∫ x : ℝ in 0..(t₂ - t₁),
     coalescentRate θ * Real.exp (-coalescentRate θ * x) *
       (∫ y : ℝ in Ioi 0,
         coalescentRate θ * Real.exp (-coalescentRate θ * y) *
-          geneTriple π f λ (t₁ + x) (t₂ + y))
+          geneTriple π f decay (t₁ + x) (t₂ + y))
 
 def lateObservation {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ θ t₁ t₂ : ℝ) : ℝ :=
+    (π f : κ → ℝ) (decay θ t₁ t₂ : ℝ) : ℝ :=
   Real.exp (-coalescentRate θ * (t₂ - t₁)) *
     (∫ x : ℝ in Ioi 0,
       (3 * coalescentRate θ) * Real.exp (-(3 * coalescentRate θ) * x) *
         (∫ y : ℝ in Ioi 0,
           coalescentRate θ * Real.exp (-coalescentRate θ * y) *
-            geneTriple π f λ (t₂ + x) (t₂ + x + y)))
+            geneTriple π f decay (t₂ + x) (t₂ + x + y)))
 
 def tripleObservation {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ θ t₁ t₂ : ℝ) : ℝ :=
-  earlyObservation π f λ θ t₁ t₂ + lateObservation π f λ θ t₁ t₂
+    (π f : κ → ℝ) (decay θ t₁ t₂ : ℝ) : ℝ :=
+  earlyObservation π f decay θ t₁ t₂ + lateObservation π f decay θ t₁ t₂
 
 def indicatorContrast {κ : Type*} [DecidableEq κ] (π : κ → ℝ) (i j : κ) : ℝ :=
   (if j = i then 1 else 0) - π i
