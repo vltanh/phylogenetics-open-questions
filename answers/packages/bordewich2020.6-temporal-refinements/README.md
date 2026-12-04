@@ -1,12 +1,23 @@
-# Refinement search for temporal networks on multifurcating trees
+# Temporal networks on multifurcating trees
 
-**Partial** for `bordewich2020.6`. Given rooted trees on the same leaf set, the manuscript constructs a minimum-rank temporal tree-child network in fixed-parameter time in the rank budget, maximum outdegree, and maximum number of multifurcations on any root-to-leaf path. It permits any number of input trees and treats both strictly binary networks and networks with multi-parent reticulations. In the latter convention the rank charges excess indegree.
+The [manuscript](docs/paper.pdf) gives a constructive fixed-parameter
+algorithm for rooted input trees on a common leaf set. The parameters are
+the excess-indegree rank, maximum input outdegree, and maximum number of
+multifurcations on a root-to-leaf path. It handles both binary and
+multi-parent temporal tree-child output and bounds the size of a negative
+subprofile when refinement lists are bounded. The question with rank and
+degree alone remains open here.
 
-A related result gives small negative subprofiles when each input has a bounded list of binary refinements. The star of individually requested cherries has optimum m−1 in the multi-parent model and has no binary temporal witness for m≥3. Whether rank and degree alone suffice for every profile remains open.
+The [reference solver](algorithm/temporal.py) represents each input tree
+by its family of proper nonsingleton clusters. Call `search(taxa, profile,
+k, binary)` with frozen sets. It returns a root, vertex times, and arcs
+when it finds a network of rank at most `k`. It uses an exhaustive
+cherry-picking subroutine for the binary-input oracle.
 
-- [Paper](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Theorem and check audit](docs/REPORT.md) and [sources](docs/CREDITS.md)
-- [Lean definitions](lean/TemporalRefinement/Defs.lean), [results](lean/TemporalRefinement/Results.lean), and [Palomar source](lean/palomar/TemporalRefinement)
-- [Constructive small-instance solver](checks/temporal.py) and [checks](checks/verify.py)
+Run `lake build` in `lean/`. The thirteen verified [targets](lean/palomar/TemporalRefinement/comparator.json)
+cover the depth bound, the literal switching count, the negative-subprofile
+certificate under its list hypotheses, and the star-family donor counts.
+The manuscript proves the reductions and constructive runtime.
 
-Run `python checks/verify.py` from the package root. The finite solver uses exhaustive cherry picking for its binary-input oracle. All nine library proof obligations are explicit. Lean compilation was deferred.
+The [standalone archive](submission.zip) contains the manuscript, solver,
+and Lean package. Verify it with `sha256sum -c submission.sha256`.
