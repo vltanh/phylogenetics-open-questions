@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\OPT}{OPT}
+\title{Polynomial space for logarithm-free minimum quartet inconsistency}
+\author{The-Anh Vu-Le \\ \small Research direction and drafting with OpenAI Codex}
+\date{December 2026 \quad Draft for \texttt{lin2026-logarithmfree.3}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic polynomial-space algorithm for complete unweighted
+minimum quartet inconsistency with running time
+$2^{O(k^{1/4})}+n^{O(1)}$, where $n$ is the number of taxa and $k$ the
+disagreement budget. Lin's low-error anchors and weak colorings yield disjoint
+rooted restrictions. We replace the exponentially large table for merging
+them with a depth-first search over balanced clades. Contracting a clade to
+one temporary leaf preserves the quartet score outside it, and the same leaf
+can occur in several restriction trees. The merge step costs
+$2^{O(t\log^2(1+n/t))}n^{O(1)}$ for $t$ initial color classes. Its extra
+logarithm remains within the fourth-root budget after anchoring.
+\end{abstract}
+
+\section{Problem and prior algorithms}
+A complete unweighted quartet table $Q$ on an $n$-element set $S$ gives one
+resolved topology per four-element subset of $S$. Given an integer $k\geq0$,
+we must find an unrooted binary tree disagreeing with at most $k$ entries,
+or correctly report that none exists. Lin~\cite[Theorem~1.1]{lin}
+gives time and space $2^{O(k^{1/4})}+n^{O(1)}$ and asks for a polynomial-space
+variant in Section~6. We preserve the input type, worst-case time form,
+and witness requirement.
+
+Gramm and Niedermeier~\cite{gramm} give an
+$O(4^k n+n^4)$ fixed-parameter algorithm for complete MQI.
+Wu, You and Lin~\cite[Lemma~2.2]{wu} use low-error anchoring to obtain
+polynomial time when $k=O(n)$ with fixed implied constant.
+Guillemot and Mnich~\cite[Lemmas~8--9]{guillemot} give tree positions
+and weak coloring for dense rooted triplet inconsistency.
+Bryant and Steel~\cite[Section~2.3]{bryant} develop the partial quartet-score
+recurrence reused in Lin's Section~3. The construction here uses the same
+additive score and a second recursion over balanced clusters. Its bounds
+allow a temporary cluster representative to belong to several restriction
+trees after contraction.
+
+\section{Rooted scores on blocks of taxa}
+Fix an anchor $a\in S$. Deleting $a$ and rooting at its former neighbor
+identifies the unrooted binary trees on $S$ with rooted binary trees on
+$S\setminus\{a\}$. For disjoint child leaf sets $A,B\subseteq S$, let
+$w(xy|zw)$ be one if $Q(\{x,y,z,w\})$ differs from $xy|zw$ and zero
+otherwise. Lin's charge $c(A,B)$ is the sum of the terms
+\begin{align*}
+c(A,B)={}&\sum_{\{x,x'\}\subseteq A,\ \{y,y'\}\subseteq B}w(xx'|yy')\\
+  +\sum_{\{x,x'\}\subseteq A,\ y\in B,\ z\notin A\cup B}w(xx'|yz)\\
+ &+\sum_{x\in A,\ \{y,y'\}\subseteq B,\ z\notin A\cup B}w(xz|yy').
+\end{align*}
+The outside taxa come from the original $S$ in every recursive call.
+By Lin's Lemma~3.1, summing the charges at all internal nodes of the
+rooted tree gives the full score of the associated unrooted tree.
+In particular, a quartet with two leaves in each child of its lowest
+rooted ancestor is charged at that ancestor. When it divides three to
+one, the charge is at the lowest common ancestor of the three.
+The same latter rule handles a quartet containing the anchor.
+
+A subproblem has a set $M$ of leaf labels, called atoms. Each atom
+$x\in M$ represents a nonempty block $P_x\subseteq S$ of original taxa.
+The blocks are pairwise disjoint. At the initial merge they are
+singletons. When a child subtree has atom set $D$, use
+$P(D)=\bigcup_{x\in D}P_x$ in the score. A tree on the atoms has partial
+score given by the charges at its internal nodes, evaluating each split
+with the two expanded child sets. There is no internal score for an atom.
+Each of $t$ given restrictions $U_i$ is a rooted binary tree on a
+subset $C_i\subseteq M$, possibly empty after restriction. The sets
+$C_i$ cover $M$ and can overlap. A candidate tree $R$ on $M$ is feasible
+if $R|_{C_i}=U_i$ for every nonempty $C_i$. Restriction deletes other
+leaves and suppresses unary vertices.
+
+\section{Substitution at a balanced cluster}
+A cluster of a rooted tree is the descendant leaf set of a vertex.
+Let $D$ be nonempty and proper in $M$. A feasible tree can have $D$
+as a cluster only if $D\cap C_i$ is empty or a cluster of $U_i$ for every $i$.
+For such $D$, the inner problem uses atoms $D$, the same blocks, and
+restrictions $U_i|_{D\cap C_i}$. The outer problem has atoms
+$(M\setminus D)\cup\{z\}$ with $P_z=P(D)$, for a fresh label $z$.
+In outer restriction $i$, replace the cluster $D\cap C_i$ by $z$ when
+it is nonempty. An empty intersection leaves the restriction as it is.
+
+\begin{lemma}[Exact substitution]\label{lem:sub}
+Feasible trees with cluster $D$ correspond to pairs of feasible inner
+and outer trees by contraction and substitution. The partial score is
+the sum of the two subproblem scores. In particular, the optimum with
+cluster $D$ equals the sum of the two optima, with $+\infty$ indicating
+infeasibility.
+\end{lemma}
+\begin{proof}
+A restriction of a tree retaining leaves of a cluster keeps their
+induced subtree together. Consequently, covering a cluster by one
+placeholder in the restriction commutes with restricting the tree
+with that placeholder retained. If the restriction contains no leaf
+of the cluster, it also contains no placeholder. Contracting the
+cluster of a feasible tree therefore produces the specified inner and
+outer restrictions. Conversely, graft the inner tree at $z$ in the
+outer tree. Each nonempty restriction inside $D$ is inserted at
+precisely the location specified by its contracted restriction.
+Suppressing unary vertices on restriction recovers $U_i$ in either case.
+
+The resulting internal vertices are those of the inner and outer
+trees. For an outer vertex, expanding the leaf $z$ restores the same
+original taxa in each child. For an inner vertex, the child sets are
+unchanged. Every outside set is computed relative to $S$, so the
+corresponding charges agree with those before contraction.
+\end{proof}
+
+\begin{lemma}[Balanced cluster]\label{lem:balance}
+Every rooted binary tree on $m\geq4$ atoms contains a cluster $D$ with
+$m/3\leq |D|\leq 2m/3$. The corresponding subproblem sizes $|D|$ and
+$m-|D|+1$ are both smaller than $m$.
+\end{lemma}
+\begin{proof}
+Starting at the root, move to a child whenever it has more than
+$2m/3$ leaves. At the last visited vertex the descendant count is
+greater than $2m/3$ and both child counts are at most $2m/3$. At least
+one child has more than $m/3$ leaves. Finally, such a cluster has at
+least two leaves when $m\geq4$.
+\end{proof}
+
+The algorithm streams all balanced $D$ satisfying the required
+cluster intersections. It minimizes the sum of the two recursive
+values from Lemma~\ref{lem:sub}, saving the reconstructed tree for the
+best choice. For at most three atoms it examines the constant number
+of rooted binary trees. Lemmas~\ref{lem:sub} and~\ref{lem:balance} and
+induction on $m$ prove correctness, including reporting infeasibility.
+The candidates can be streamed by enumerating balanced subsets of $M$.
+Alternatively, for each restriction choose a cluster or the empty
+set, take their union, then verify the sizes and intersections. The latter
+enumeration is complete because the $C_i$ cover $M$.
+
+\section{Time and space}
+\begin{proposition}[Space-bounded merge]\label{prop:merge}
+Starting with $m_0$ atoms and $t\geq1$ disjoint restriction classes
+covering them, the exact merge, including its witness, uses polynomial
+space and time
+\[
+2^{O(t\log^2(1+m_0/t))}n^{O(1)}.
+\]
+Streaming subsets as an additional enumeration option also gives a
+$2^{O(m_0)}n^{O(1)}$ bound.
+\end{proposition}
+\begin{proof}
+A non-placeholder atom belongs to at most its one original
+restriction. An inner recursion introduces no new atom, and an
+outer recursion introduces only one, possibly in several classes.
+Thus at depth $j$ on a path there are at most $j$ placeholders and
+$\sum_i |C_i|\leq m+tj$, where $m$ is the current number of atoms.
+For a restriction with $m_i>0$ leaves there are $2m_i$ choices of
+cluster or empty set. An empty restriction has one choice.
+By the arithmetic--geometric mean inequality the number of tuples
+generated is at most
+\[
+\prod_{i=1}^t(1+2m_i)\leq (1+2m/t+2j)^t .
+\]
+Use the cheaper of this enumeration and the balanced subset
+enumeration, counting repetitions for the former.
+
+For $m\geq6$, each child has at most $5m/6$ atoms since the largest
+possible outer child has at most $2m/3+1$. The remaining sizes
+$4,5$ also decrease. A path reaches size at most $\max\{t,3\}$ in
+$O(\log(1+m_0/t))$ steps. Along this initial part
+$\log(1+2m/t+2j)=O(\log(1+m_0/t))$. The product of the tuple
+branching bounds for these steps, including a factor of two for the
+two subcalls per candidate, is
+$2^{O(t\log^2(1+m_0/t))}$. Below that size use the subset estimate
+$2^m$ at each step. The sum of the remaining sizes on a path is
+$O(t)$ by geometric decrease, so this portion costs a further
+$2^{O(t)}$. The same subset bound over the entire path would give
+$2^{O(m_0)}$. A bound by the product of the worst branching factors at
+successive depths also bounds the size of the whole recursion tree,
+up to a polynomial factor. Building cluster sets, testing intersections,
+computing charges, and copying witnesses cost polynomial time per
+enumerated branch. This overhead multiplies the number of search
+nodes and does not multiply itself at every depth.
+
+Depth-first traversal holds one candidate and at most a constant
+number of current or best witnesses in each frame. The frame also
+stores the restrictions, block masks, and polynomial lists of
+clusters for the product iterator. Even when restrictions overlap,
+their total descriptions are polynomial in $n$. The path has
+$O(\log n)$ frames, and no table of past merges is kept.
+\end{proof}
+
+\section{The complete algorithm}
+\begin{theorem}\label{thm:main}
+Complete unweighted MQI can be solved deterministically in
+$2^{O(k^{1/4})}+n^{O(1)}$ time and polynomial space, returning a
+witness on every yes-instance.
+\end{theorem}
+\begin{proof}
+Handle $n\leq3$ and $k\geq\binom n4$ directly. For the remaining instances,
+use Lin's low-error anchor $a$ and weak-color family. Put
+$p=\lfloor 4k/n\rfloor$. If $p=0$ reconstruct from each consistent
+anchored triplet table, then verify its full quartet score. If $p>0$,
+let $h$ be the least power of two with $h^3\geq p$. For each anchor,
+stream Lin's family from Lemma~2.2, enumerating field coefficients
+and a repair subset of at most $h$ vertices one at a time. The color
+classes with no anchored errors have their target restrictions
+reconstructed by BUILD; reject any coloring with an inconsistent
+class. At least one branch on a yes-instance has only correct
+restrictions. The family has size
+$2^{O(h\log(1+n/h))}n^{O(1)}$, and the streamed enumerator is
+polynomial-space. Each branch has $t\leq2h$ disjoint classes.
+Run Proposition~\ref{prop:merge} and directly verify the resulting
+full score on acceptance.
+
+For $x>0$, $1+u\geq u^{7/8}$ implies
+$\log(1+x)\leq\int_0^xu^{-7/8}\,du=8x^{1/8}$.
+Thus $t\log^2(1+n/t)\leq64(n t^3)^{1/4}$.
+We have $nh^3\leq32k$ and $t\leq2h$. Consequently both the
+color-family exponent and the merge exponent are $O(k^{1/4})$.
+Anchors and branches are processed sequentially. As in Lin's
+Theorem~1.1, absorb the polynomial multiplier via
+$f(k)n^c\leq(f(k)^2+n^{2c})/2$ for $f(k)=2^{O(k^{1/4})}$.
+\end{proof}
+
+The accompanying code skips the constant field coefficient because
+adding it to all field evaluations permutes the original colors and
+preserves the color partition, including after repairing specified
+vertices. All class-dependent algorithms depend on that partition.
+The reference checker compares 90 constrained merge optima with
+enumeration over all rooted trees, including overlapping restrictions
+and atoms representing multiple taxa. It independently scores quartet
+topologies from edge clusters on expanded trees. It checks all 243 complete five-taxon tables, 270 weak colorings, and 34 complete
+MQI decisions with up to seven taxa. A separate five-taxon fixture uses
+repair coloring because no unmodified anchor table is consistent. The
+finite checks complement the worst-case argument.
+
+\section*{Credit}
+Chuang-Chieh Lin posed the question. The-Anh Vu-Le directed the draft
+with OpenAI Codex assistance. The accompanying Lean statements are
+unfinished and their status is recorded in the source package.
+
+\begin{thebibliography}{9}
+\bibitem{lin}
+C.-C. Lin. A logarithm-free subexponential algorithm for minimum
+quartet inconsistency. arXiv (2026).
+\href{https://arxiv.org/abs/2611.01569}{arXiv:2611.01569}.
+\bibitem{gramm}
+J. Gramm and R. Niedermeier. A fixed-parameter algorithm for minimum
+quartet inconsistency. \emph{J. Comput. Syst. Sci.} 67 (2003), 723--741.
+\href{https://doi.org/10.1016/S0022-0000(03)00077-1}{doi:10.1016/S0022-0000(03)00077-1}.
+\bibitem{wu}
+G. Wu, J.-H. You, and G. Lin. A polynomial time algorithm for the
+minimum quartet inconsistency problem with $O(n)$ quartet errors.
+\emph{Inform. Process. Lett.} 100 (2006), 167--171.
+\href{https://doi.org/10.1016/j.ipl.2006.05.013}{doi:10.1016/j.ipl.2006.05.013}.
+\bibitem{guillemot}
+S. Guillemot and M. Mnich. Kernel and fast algorithm for dense
+triplet inconsistency. \emph{Theor. Comput. Sci.} 494 (2013), 134--143.
+\href{https://doi.org/10.1016/j.tcs.2012.12.032}{doi:10.1016/j.tcs.2012.12.032}.
+\bibitem{bryant}
+D. Bryant and M. Steel. Constructing optimal trees from quartets.
+\emph{J. Algorithms} 38 (2001), 237--259.
+\href{https://doi.org/10.1006/jagm.2000.1133}{doi:10.1006/jagm.2000.1133}.
+\end{thebibliography}
+\end{document}
