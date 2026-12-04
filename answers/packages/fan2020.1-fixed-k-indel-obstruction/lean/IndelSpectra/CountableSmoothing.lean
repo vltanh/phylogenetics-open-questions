@@ -3,8 +3,8 @@ import IndelSpectra.Main
 /-!
 The binomial smoothing step for unbounded revealed histories.
 `HasSum p 1` is explicit: divergent real `tsum`s cannot masquerade as laws.
-The elementary summability pattern was developed in parallel with the
-CriticalHeight discrete-probability package in this research session.
+The same summability argument applies to any countable mixture of
+nonnegative, normalized conditional laws.
 -/
 
 namespace IndelSpectra
@@ -74,7 +74,7 @@ theorem countable_shifted_nonneg {Ω ι : Type*} [Fintype ι]
   exact tsum_nonneg (fun x => mul_nonneg (hp x)
     (shiftedBinomialMass_nonneg (n x) (b x) y))
 
-/-- The genuine joint experiment is normalized even when revealed histories are unbounded. -/
+/-- Summing out the finite binomial outcomes preserves the total history weight. -/
 theorem countable_binomial_latent_normalized {Ω ι : Type*} [Fintype ι]
     (p : Ω → ℝ) (hs : HasSum p 1) (n : Ω → ι → ℕ) :
     (∑' x, ∑ z : BinomialOutcome (n x), p x * binomialOutcomeWeight (n x) z) = 1 := by
@@ -104,9 +104,10 @@ theorem countable_shifted_normalized {Ω ι : Type*} [Fintype ι]
     exact hs.summable.congr (fun x => (hrow x).tsum_eq.symm)
   have hmix : Summable (countableShiftedMass p n b) := hjoint.prod_symm.prod
   have htotal : (∑' y, countableShiftedMass p n b y) = 1 := by
-    unfold countableShiftedMass
-    rw [hjoint.tsum_comm]
     calc
+      (∑' y, countableShiftedMass p n b y) =
+          ∑' x, ∑' y, p x * shiftedBinomialMass (n x) (b x) y :=
+        Summable.tsum_comm (f := fun x y => p x * shiftedBinomialMass (n x) (b x) y) hjoint
       _ = ∑' x, p x := tsum_congr (fun x => (hrow x).tsum_eq)
       _ = 1 := hs.tsum_eq
   simpa only [htotal] using hmix.hasSum
@@ -130,19 +131,20 @@ theorem countable_smoothing {Ω ι : Type*} [Fintype ι]
   have hgood := countable_good_intersection p hp hs U V hU hV
   have hi := countable_indicator_summable p hp hs (fun x => U x ∧ V x)
   have hk := countable_shifted_summable p hp hs n b y
-  have hpoint : ∀ x, (if U x ∧ V x then p x else 0)*c ≤
-      p x*shiftedBinomialMass (n x) (b x) y := by
+  let goodWeight (x : Ω) : ℝ :=
+    @ite ℝ (U x ∧ V x) (Classical.propDecidable (U x ∧ V x)) (p x) 0
+  have hpoint : ∀ x, goodWeight x * c ≤
+      p x * shiftedBinomialMass (n x) (b x) y := by
     intro x
     by_cases hx : U x ∧ V x
-    · simpa only [if_pos hx] using mul_le_mul_of_nonneg_left
+    · simpa only [goodWeight, ite_eq_left hx] using mul_le_mul_of_nonneg_left
         (shiftedBinomialMass_lower (n x) (b x) y M A (hcenter x hx)) (hp x)
-    · simp only [if_neg hx, zero_mul]
+    · simp only [goodWeight, ite_eq_right hx, zero_mul]
       exact mul_nonneg (hp x) (shiftedBinomialMass_nonneg (n x) (b x) y)
   calc
     (1 : ℝ)/2*c ≤ countableMass p (fun x => U x ∧ V x)*c :=
       mul_le_mul_of_nonneg_right hgood hc
-    _ = ∑' x, (if U x ∧ V x then p x else 0)*c := by
-      exact (hi.tsum_mul_right c).symm
+    _ = ∑' x, goodWeight x * c := (hi.tsum_mul_right c).symm
     _ ≤ countableShiftedMass p n b y := (hi.mul_right c).tsum_le_tsum hpoint hk
 
 /-- Shared finite observation boxes give positive overlap for two actual unbounded mixtures. -/
