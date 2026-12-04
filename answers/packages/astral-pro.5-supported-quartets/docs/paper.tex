@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Restricting per-locus quartet scores to splits displayed by a multifurcating gene tree}
+\author{A draft for the phylogenetics open-question catalogue\\The-Anh Vu-Le (research direction) and OpenAI Codex}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+ASTRAL-Pro~2 accepts multifurcating gene trees by introducing auxiliary binary
+vertices and tagging them as duplications. We reproduce a four-species
+example in which a contracted gene tree still gives a resolved quartet vote.
+We give an explicit score that requires a witness for each counted quartet in
+the original gene tree. It agrees with the per-locus score on binary input,
+works with repeated species labels, and removes every vote for a quartet
+that is unresolved on its original four gene copies. Integer tree distances
+test that condition in constant time per quartet after preprocessing. An implicit tripartition score gives the same result without enumerating copy quartets.
+\end{abstract}
+
+\section{The proposed input and the existing implementation}
+Zhang et al.~\cite[p.~3299]{pro} ask to extend ASTRAL-Pro to multifurcating
+gene trees so that poorly supported branches can be contracted. The input
+unit is a gene family. Distinct gene copies are leaves and several copies can
+map to the same species. The original scoring rule assumes a rooted binary
+gene tree annotated with speciation and duplication tags. Four copies are
+eligible if they map to four distinct species and the lowest common ancestor
+(LCA) of every choice of three of the four copies is tagged as a speciation.
+Among these eligible copy quartets, the method counts one vote per pair of
+species set and quartet anchor LCA. See Definitions~2--5 and Proposition~1
+of~\cite{pro}; in particular, the anchor LCA is the LCA of the two branching
+vertices in the unrooted quartet restriction, viewed as vertices of the
+original rooted binary tree.
+
+Zhang and Mirarab~\cite[Methods, item (iv), p.~4949]{pro2} describe a binary
+refinement of polytomies and tag the corresponding vertices as duplications.
+ASTER's ASTRAL-Pro~3 tutorial also documents multifurcating multicopy input.
+We checked pinned source revisions of both versions. In each program,
+\verb|createSubtree| introduces candidate roots in addition to the marked
+orientation states. A new root starts with an unmarked polytomy flag. If a
+root is selected on a refinement edge, the duplication tags on the
+two sides alone need not make the quartet ineligible. For a balanced
+four-copy restriction every three-copy LCA can be that root.
+
+\begin{proposition}
+In the provided reproduction with input
+\verb|((A,A)100,B,C,D);| and pseudorandom seed 233, both pinned versions
+report per-locus score $1$ for a fixed species tree displaying $AD\mid BC$.
+The same program invocation for each alternative split reports score $0$.
+Every four-copy restriction with four distinct species in this input is unresolved.
+\end{proposition}
+\begin{proof}
+The unrooted input has four incident branches at the central vertex, one of
+which contains both copies labelled $A$. Selecting either $A$ and the other
+three species leaves one selected leaf per incident branch, so the induced
+quartet is a star. The executable check runs the three constrained score
+evaluations separately with one thread and the same seed. The tagged
+refinement is rooted between the $BC$ and $AD$ sides. Each side is marked
+as duplication, but their common root is treated as a speciation.
+Thus the quartet eligibility condition can pass on the artificial edge,
+and the observed score vector is $(0,0,1)$ in the order
+$(AB\mid CD,AC\mid BD,AD\mid BC)$. This example establishes the behavior
+for the pinned versions and stated run conditions.
+\end{proof}
+
+\section{A score supported by the original edges}
+Let $G$ be an unrooted, multifurcating tree with unique copy identifiers and
+map $\alpha$ to species. Let $B$ be a rooted, tagged binary refinement of
+$G$ on the same copy identifiers. Contracting the extra edges in the
+unrooted version of $B$ recovers $G$ after suppression of degree-two
+vertices. Tags and the choice of refinement are inputs to the score.
+For a quartet $Q$, restrict $G$ and $B$ to its four leaves and suppress
+degree-two vertices. We retain an eligible quartet of $B$ only when $G$
+displays a resolved restriction on those copies. This is equivalent to
+asking whether some original edge has two of the four copies on each side.
+When retained, the restriction in $B$ has that same topology.
+
+The tag hypotheses here are the original ones for Proposition~1, including
+that children of a speciation have disjoint sets of species. Counting
+matching keys is defined even when the tags violate that hypothesis,
+but such keys need not consistently label a unique quartet topology.
+
+\begin{theorem}[Supported per-locus score]
+For a species tree $S$, count the distinct keys $(\alpha(Q),\psi_B(Q))$
+among the eligible quartets of $B$ that pass the original-edge test and
+match the topology of $S$ restricted to $\alpha(Q)$. The score has the
+following properties.
+\begin{enumerate}
+\item For each key, the species-labelled topology is well defined.
+\item For binary $G$ equipped with the same rooting and tags as $B$,
+the score equals the original per-locus score for every $S$.
+\item No choice of refinement or tags gives a vote from a copy quartet
+whose restriction in $G$ is unresolved.
+\item For fixed $B$, tags and $S$, contracting additional edges of $G$,
+while keeping the same copy leaves, can only decrease the score.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+An edge of $G$ corresponds to at least one edge of $B$ displaying the same
+split. It follows that every resolved restriction of $G$ remains resolved
+with the same labelled topology in $B$. Proposition~1 of~\cite{pro} gives the
+consistency of topology within each original equivalence class in a
+validly tagged $B$; retaining a subset preserves it. A binary $G$ resolves
+every four-copy restriction, so the filter deletes nothing. A star on the
+four copies has no edge separating them two against two, and therefore
+cannot pass the filter. Finally, contraction only deletes edges or combines
+edges inducing the same split after degree-two suppression. Every post-
+contraction retained copy quartet was retained before. Counting distinct
+keys is monotone in the retained subset.
+\end{proof}
+
+\begin{theorem}[Constant-time witness test per quartet]
+Put unit length on every edge of $G$ and let $d$ be its path metric.
+For four distinct leaves $a,b,c,d'$ compute the three sums
+\[
+ d(a,b)+d(c,d'),\quad d(a,c)+d(b,d'),\quad d(a,d')+d(b,c).
+\]
+The minimum is unique exactly when the restricted quartet has an original
+edge witness. The pairing yielding that minimum is the displayed split.
+\end{theorem}
+\begin{proof}
+An edge separating zero copies from four adds zero to every sum; an edge
+separating one from three adds one to each sum. A two-versus-two edge adds
+zero to the sum with both pairs inside its two sides, and two to each
+other sum. Two edge splits of a tree are compatible, so all
+two-versus-two edges on those four copies agree on the pairing. If there
+are $h>0$ such edges, the sums differ by $2h$ between the unique minimum
+and either other sum. If there are none, all sums agree.
+\end{proof}
+
+A traversal from each leaf of a reduced tree builds the distance table
+in $O(m^2)$ operations and storage for $m$ copies. For the rooted scaffold,
+a standard Euler tour with a constant-time range-minimum structure
+gives constant-time LCA queries. Alternatively one can fill a quadratic
+pairwise LCA table by enumerating pairs in the two child subtrees at each
+internal vertex. That visits each pair exactly once. LCAs of triples use
+two calls. The two quartet anchors are the degree-three vertices of its
+minimal unrooted connecting subtree. Given its pairing $ab\mid cd$, the
+LCA of the two anchors is the deepest of the four cross-pair LCAs.
+Indeed the projection of the root onto the connecting path is either
+interior, in which case every cross-pair LCA is that projection, or on one
+side, in which case one cross-pair meets at the nearer anchor and none
+meets below it. This characterization is also valid when the root projects
+onto an anchor. Therefore a direct enumerator computes the weighted
+quartet objective in expected $O(m^4)$ unit-cost operations per gene tree with
+hashing, after quadratic preprocessing. Standard weighted-quartet search
+can consume those scores. This construction gives a reference score for the implicit evaluator below. These scores can depend on the scaffold root and tags.
+
+\section{Implicit tripartition weights for fixed scaffolds}
+
+The reference enumerator runs over copy quartets. The same score can be
+used in ASTRAL's cluster dynamic program as a tripartition weight.
+Assume the valid tagging condition of Definition~1 in \cite{pro},
+including disjoint species sets below the two children of a
+speciation. Root and tag choices remain inputs.
+
+Mark a rooted scaffold edge if its unrooted split belongs to the original
+gene tree. When the root subdivides an original edge, both halves
+can be marked. A quartet has an original witness exactly when
+the path between its two anchors contains a marked edge. Indeed the
+edges displaying its two-versus-two split are precisely the edges on
+that path.
+
+Let \(w\) be a speciation anchor with child species sets \(L,R\), and put
+\[
+ O_w=\{\alpha(x):x\text{ outside the subtree of }w,\quad
+                     \operatorname{LCA}(x,w)\text{ tagged speciation}\}.
+\]
+The sets \(L,R,O_w\) are disjoint. The condition holds for \(L,R\)
+by the tag of \(w\). Every leaf counted in \(O_w\) belongs to the
+sibling of an ancestor on the path to \(w\); the tag at that
+ancestor guarantees disjointness from the subtree containing \(w\).
+In a downward traversal, the exterior set inherited by a child
+equals \(O_w\), adding the sibling's species precisely when \(w\)
+is a speciation.
+
+For a child side \(X\) of \(w\), let \(\mathcal F_X\) be the subtrees
+reached below the first marked edge on every downward path from
+\(w\) through that child. A path without any marked edge contributes
+no subtree. The signature of a species in \(X\) lists the subtrees
+of \(\mathcal F_X\) in which it occurs. Let \(R_X\) be the set of
+distinct-species pairs whose signatures intersect.
+
+\begin{lemma}\label{lem:pair-support}
+A pair of species \(\{a,b\}\) on side \(X\) lies in \(R_X\) if
+and only if copies of \(a,b\) can be chosen there so that the path
+from \(w\) to their LCA contains a marked edge.
+\end{lemma}
+\begin{proof}
+If both copies are in a first-marked subtree, their LCA also
+lies below that marked edge. Conversely if their LCA path
+contains a mark, both are in the subtree of the first mark.
+A marked parent-to-child edge therefore makes every pair in
+that child's species set supported.
+\end{proof}
+
+\begin{theorem}\label{thm:weight}
+For a candidate species tripartition \(P=P_1|P_2|P_3\), write
+\(x_i=|X\cap P_i|\) for \(X=L,R\) and \(o_i=|O_w\cap P_i|\).
+Let \(X_{ij}\) count supported unordered pairs from \(R_X\)
+with both species in \(P_i\) if \(i=j\), or one in each of
+\(P_i,P_j\) otherwise. The contribution of anchor \(w\) is
+\[
+ \sum_{\substack{i\in\{1,2,3\}\\
+                   \{j,k\}=\{1,2,3\}\setminus\{i\},\ j<k}}
+ \left[
+ L_{ii}r_j r_k+
+       \left(\binom{\ell_i}{2}-L_{ii}\right)R_{jk}
+ + L_{ii}(r_j o_k+r_k o_j)
+ + R_{ii}(\ell_j o_k+\ell_k o_j)
+ \right].
+ \tag{1}\label{eq:weight}
+\]
+For every binary species tree, summing \eqref{eq:weight} over its
+tripartitions and all speciation anchors gives exactly the
+explicit witness score. Using this weight in the original
+cluster recurrence preserves exact optimization for any supplied
+candidate cluster set.
+\end{theorem}
+\begin{proof}
+A quartet with anchor LCA \(w\) is either balanced or unbalanced in
+the rooted scaffold. A balanced quartet has two copies in each
+child. Its anchors are the LCAs of the two pairs, so their path
+is marked precisely when one pair has a marked path to \(w\).
+Within each species class the choices in the two children are
+independent. It therefore suffices for one side to supply a
+witness, even if some other representative is unresolved.
+
+An unbalanced quartet has two copies in one child, one in the
+other and one outside \(w\). Its nearer anchor is \(w\) and
+its other anchor is the LCA of the doubled-child pair. Triple
+LCAs are \(w\) or \(\operatorname{LCA}(x,w)\) with the exterior
+copy \(x\). Eligibility of that exterior choice is exactly
+membership in \(O_w\). The class survives if and only if its
+doubled pair satisfies Lemma~\ref{lem:pair-support}. Disjointness
+of \(L,R,O_w\) makes these counts counts of species classes and
+keeps the balanced and unbalanced cases disjoint at each \(w\).
+
+For a balanced class designate the left pair as the doubled
+pair; for an unbalanced class designate the pair below its doubled
+child. A matching species quartet has a unique tripartition of
+the species tree putting the designated pair into one part and
+the opposite pair into two other parts. This tripartition belongs
+to the branching node adjacent to the opposite pair in the restricted
+species tree. Conversely such a tripartition ensures that the
+species quartet matches the proposed split. At that tripartition
+a balanced class has either a supported left pair and any right
+pair, or an unsupported left pair and a supported right pair.
+These disjoint cases give the first two terms of \eqref{eq:weight}.
+In an unbalanced class the two singletons come one from the
+other child and one from \(O_w\), in either order. This gives
+the last two terms. Summing counts each matching retained class
+once. The cluster recurrence in \cite[Eq.~(2), p.~3302]{pro}
+therefore optimizes the corresponding exact supported objective.
+\end{proof}
+
+\paragraph{Marking splits.}
+Number the original copy leaves in depth-first order. Every
+descendant side of the original tree is an interval in that
+order, so store its ranges. For each scaffold edge obtain
+the minimum leaf number, maximum leaf number and count on
+both sides. A postorder traversal computes descendant bounds;
+a preorder traversal computes complement bounds using sibling
+summaries. A side is an interval if its count equals the
+length of the range. Mark the edge if either side is an
+interval in the original set. This tests equality of the
+unrooted copy splits in linear time and space with an integer
+interval hash set. Suppressing degree-two vertices does not
+change the test.
+
+\paragraph{Computing pair counts.}
+A marked child side needs three ordinary species-set intersection
+sizes, giving its binomial and cross-color product counts.
+For an unmarked child, merge species with equal nonempty
+frontier signatures. Let \(g_X\) be the number of such groups
+and build the graph of distinct group signatures with a
+nonempty intersection. For a candidate tripartition, count
+how many species of each group lie in each part.
+Within a group all pairs are supported; between groups they
+are supported exactly when the signature graph has their edge.
+Binomial and product counts give \(X_{ij}\) without enumerating
+copy or species quartets.
+
+With \(n\) species and bitsets of word size \(b\), the work
+per tripartition is
+\[
+ O\!\left(\left(a+\sum_X g_X\right)\lceil n/b\rceil+
+                       \sum_X e_X\right),
+\]
+where \(a\) is the number of tagged anchors and the sums
+run over sides with an unmarked incident edge; \(e_X\) counts
+signature-intersection edges. Preprocessing for such a side
+visits its zero-edge region and enumerates species incidences
+at its first-marked subtrees. To build the graph, either test
+the signature pairs directly or enumerate pairs of signature
+groups from the posting list of each frontier piece.
+Deduplication ensures each graph edge is counted once.
+Marked sides incur neither signature cost.
+The species masks themselves only require one upward and one
+downward pass.
+
+In the worst case the pair-support graph on an unmarked side
+can be arbitrary. For each desired graph edge make a frontier
+subtree containing its two species, and use singleton pieces
+for isolated vertices. Join the pieces by unmarked refinement
+edges and give the opposite child fresh species. Tag overlapping
+internal child subtrees as duplications. Thus the usual three
+side sizes alone cannot encode this refinement filter.
+The accompanying evaluator checks its weights against the
+copy-quartet reference on contracted and uncontracted scaffolds,
+and scores an instance with 3,840 copies. The tripartition
+weight can be evaluated independently of native root and tag
+inference.
+
+\paragraph{Credits.} Chao Zhang, Celine Scornavacca, Erin K. Molloy
+and Siavash Mirarab posed the question. Zhang and Mirarab introduced
+the published multifurcation workflow. The-Anh Vu-Le directed the
+research. OpenAI Codex provided the source audit, proof, reference code
+and draft formalization.
+
+\begin{thebibliography}{9}
+\bibitem{pro} C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab.
+ASTRAL-Pro: Quartet-based species-tree inference despite paralogy.
+\emph{Mol. Biol. Evol.} 37(11), 3292--3307, 2020.
+\href{https://doi.org/10.1093/molbev/msaa139}{DOI}.
+\bibitem{pro2} C. Zhang and S. Mirarab.
+ASTRAL-Pro 2: Ultrafast species tree reconstruction from multi-copy gene family trees.
+\emph{Bioinformatics} 38(21), 4949--4950, 2022.
+\href{https://doi.org/10.1093/bioinformatics/btac620}{DOI}.
+\end{thebibliography}
+\end{document}
