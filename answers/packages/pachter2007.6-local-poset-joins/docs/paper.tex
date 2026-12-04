@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\title{Joining components in local sequence annealing}
+\author{Formal Phylogenetics research draft\\
+\small Directed by The-Anh Vu-Le, with OpenAI Codex assistance}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Schwartz proposes adding order relations between components of partial local multiple alignments without merging columns. We give the exact row-order test for a join and for an ordinary column merge in this local model. An oriented forest of candidate joins can be optimized in polynomial time. Inconsistent row order yields directed obstructions whose joint feasibility is equivalent to a weighted multicut on the component forest. A flow certifies the optimum. Greedy insertion can be arbitrarily poor. Allowing alternative connectors between the same component pair makes the strict join problem NP-complete even when the simple incidence graph is a star. A reference implementation combines positive-score merges with order-only joins and preserves the source's native expected-accuracy score at each join.
+\end{abstract}
+
+\section{Local alignments and the two moves}
+
+Schwartz~\cite[\S4.4, p.~73]{thesis} defines a partial local multiple alignment as a surjection from residues to columns equipped with a partial order. If columns $x<y$ both contain a residue of row $r$, their indices in row $r$ must occur in the same strict order. Unlike the global condition in \S4.1, the local condition permits incomparable columns to contain residues of one row. Schwartz proposes joining components without collapsing columns. This differs from a column merger in the original sequence-annealing procedure~\cite[\S3]{sp}.
+
+Represent the order by reachability in a directed acyclic graph (DAG) of columns. A component means a weakly connected component of this DAG. An order-only join inserts a directed arc between columns in two \emph{currently distinct} components. Its closure can order additional pairs of columns. We use the ordinary alignment convention of at most one residue of a row in each column for merges. The order-only join test also works if several positions of a row are allowed in a column and the source's order condition is imposed on every pair of positions.
+
+For column $u$, let $L_r(u)$ be the maximum index of a row-$r$ residue in any ancestor of $u$, including $u$. For $v$, let $R_r(v)$ be the minimum index of a row-$r$ residue in any descendant of $v$, including $v$. An index is absent if that cone has no residue from the row. A topological pass propagates the maxima and a reverse pass propagates the minima.
+
+\begin{lemma}[The single-join test]\label{lem:join}
+A join $u\to v$ between distinct components is legal exactly when $L_r(u)<R_r(v)$ for every row present in both cones.
+\end{lemma}
+\begin{proof}
+There was no undirected path between $u$ and $v$, so a directed cycle cannot be created. A new comparable pair consists of an ancestor of $u$ and a descendant of $v$. Every such pair is ordered by the new arc, and no other comparison is added. The extrema test is equivalent to the required strict inequality for every same-row pair.
+\end{proof}
+
+\begin{lemma}[The merge test]\label{lem:merge}
+Suppose $u$ and $v$ are incomparable columns and contain disjoint rows. Identifying the columns while preserving old strict orders is legal exactly when the extrema tests hold in both directions, $L_r(u)<R_r(v)$ and $L_r(v)<R_r(u)$, for the respective common rows.
+\end{lemma}
+\begin{proof}
+The quotient cannot contain a new cycle, since one would lift to a path from $u$ to $v$ or from $v$ to $u$ in the original graph. New comparisons arise by entering the identified column through one original column and exiting through the other. The tests check exactly these ancestor--descendant pairs. The pair $(u,v)$ itself has no shared row and maps to one column. The disjoint row hypothesis ensures that column has at most one position per row.
+\end{proof}
+
+Schwartz's Eq.~(4.2) gives signed gains over the all-unmatched baseline. Pairing residues $i,j$ contributes $2p_{ij}-\gamma(g_i+h_j)$, with $p_{ij}$ the match posterior and $g_i,h_j$ the gap posteriors for that pair of rows. The score depends on which residues share columns. It stays constant through a join. A merge changes the score by the sum of its newly paired residue gains. Thus one local annealing procedure starts with the singleton poset, performs positive legal merges, and inserts supported legal joins. Our implementation selects merges before joins. On a merge history, erasing the inserted order-only arcs can only weaken the partial order and preserves legality of its remaining merges. Consequently, joins alone cannot improve the best achievable match score. To prefer among joins with fixed columns, we use a separate nonnegative weight per proposed order arc. Unit weights select as many joins as possible.
+
+\section{Exact forest batches}
+
+Fix the current DAG and a collection of candidate joins between its components. The component incidence graph has an edge for every candidate, with its supplied direction. Assume the undirected graph is a forest and each component pair has at most one connector. Each edge $e$ specifies a tail column $u_e$ and a head column $v_e$ in its endpoint components.
+
+Consider a directed component path $e_1,\ldots,e_k$. It is traversable through the original column graphs if $v_{e_i}$ is an ancestor of $u_{e_{i+1}}$, allowing equality, for each consecutive pair. Call such a path \emph{forbidden} if $L_r(u_{e_1})\geq R_r(v_{e_k})$ for some row present at both ends' cones.
+
+\begin{theorem}[Forbidden paths characterize legality]\label{thm:paths}
+A subset of the candidates can be inserted by strict joins if and only if it does not contain all edges of a forbidden path. In that case the chosen joins can be inserted in any order.
+\end{theorem}
+\begin{proof}
+A selected subset of a forest has no undirected cycles. In any insertion order each selected edge joins distinct current components. A new comparison follows a directed path of selected edges between original components. The forest has a unique component path for its endpoints, and each transit between two consecutive connectors must occur inside the intermediate component. A forbidden path produces the indicated backwards row order. Conversely, every backwards comparison would have to be new and its selected component path would be traversable and forbidden. If the full subset is legal, each prefix is legal because adding fewer arcs gives a smaller reachability relation.
+\end{proof}
+
+There is at most one potential path for each ordered component pair. For each start component, traverse the outgoing edges, continuing through an intermediate component only when its entry reaches the next exit. At each reached component test the first tail's ancestor maxima against the last head's descendant minima. Internal reachability and the extrema can be precomputed in polynomial time. A forbidden path can retain the reversed row and indices as a witness.
+
+\begin{theorem}[Weighted optimum and certificate]\label{thm:flow}
+For nonnegative rational weights $w_e$, maximum-weight legal forest joins can be found in polynomial time. The cut and a feasible weighted packing of forbidden paths of equal cost certify optimality.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:paths}, an optimal discarded set minimizes its total weight subject to hitting every forbidden path. The covering linear program has variables $x_e\geq0$, objective $\sum_e w_e x_e$, and $\sum_{e\in P}x_e\geq1$ for every forbidden path $P$. A packing gives each $P$ mass $y_P\geq 0$ subject to $\sum_{P\ni e}y_P\leq w_e$. Its total mass is at most the weight of any valid discarded set.
+
+For a constructive equality, put zero-cost capacitated arcs of capacity $w_e$ on the component forest. For each forbidden path from $a$ to $b$, add a reverse arc $b\to a$ of cost $-1$ and capacity $1+\sum_e w_e$. The masses on the reverse arcs determine the forest flows uniquely by node balance, since the incidence matrix of a forest has no kernel on its edge columns. The resulting flow on a forest arc is the sum of masses of its forbidden paths. Hence the reverse capacities are never binding and a minimum-cost circulation gives a maximum path packing.
+
+At an optimal circulation, choose integer potentials $\pi$ by shortest paths from a zero-cost super-source in the residual network. All residual reduced costs are nonnegative. For every forbidden $a\to b$ the unsaturated reverse arc gives $\pi(b)-\pi(a)\geq1$. Thus $x_e=\max\{0,\pi(\operatorname{head} e)-\pi(\operatorname{tail} e)\}$ covers each forbidden path. A positive $x_e$ implies saturation of the original edge, since its forward residual arc would otherwise give the opposite inequality. Positive original edge flow implies a nonnegative potential difference by its backward residual arc. Positive flow on a reverse arc implies $\pi(b)-\pi(a)\leq1$ by the reverse residual arc of cost $1$. By balance,
+\[
+\sum_e w_e x_e
+ =\sum_e f_e\bigl(\pi(\operatorname{head} e)-\pi(\operatorname{tail} e)\bigr)
+ =\sum_{P:a\to b} y_P(\pi(b)-\pi(a))
+ =\sum_P y_P.
+\]
+The integer $x_e$ may be replaced by $\min(1,x_e)$ and still hit every path. This cannot reduce the cost below the packing lower bound. Thus the discarded edges with positive $x_e$ attain equality. Polynomial min-cost flow algorithms apply to this network~\cite{orlin}. The standalone code uses exact cycle canceling as a small-instance reference and returns both sides of the certificate.
+\end{proof}
+
+The weighted directed-forest multicut stage is established combinatorics~\cite[\S4]{paths}\cite[\S3]{bentz}. The alignment-specific part is the exact forbidden path construction with arbitrary internal column DAGs and potentially incomparable entry and exit columns. Testing only the endpoint components without enforcing transit can discard a legal combination.
+
+\section{Limits of greedy selection and of unique connectors}
+
+\begin{proposition}[Greedy loss]\label{prop:greedy}
+The greedy procedure that takes joins in decreasing weight and accepts each legal one has no constant approximation ratio for retained weight, even on an oriented star.
+\end{proposition}
+\begin{proof}
+Use singleton columns. One row has indices $0,\dots,m$. Its last residue proposes an edge of weight $2$ to a center in a second row. From the center, propose an edge of weight $1$ to each of the first $m$ residues. Every edge alone is legal. Taking the weight-$2$ edge prevents every other edge because each such pair would order the row backwards. Taking the $m$ outgoing edges instead is legal and has weight $m$.
+\end{proof}
+
+\begin{theorem}[Alternative connectors make strict selection hard]\label{thm:hard}
+Deciding whether at least $K$ strict joins can be made is NP-complete with unit weights, even when suppressing parallel candidates gives a star on the initial components and every candidate is individually legal.
+\end{theorem}
+\begin{proof}
+Verification follows by computing weak components during insertion and checking the resulting directed reachability and row positions. For hardness reduce from 3-CNF satisfiability~\cite{karp}. Build one center component, a leaf for each variable, and a leaf for each clause. A leaf has one column. The center has two output port columns for each variable, labeled by its two truth values, and a separate input port column for each literal occurrence. For each input port put an old order arc to the output port for the value that falsifies its literal. Put an old arc from every port to a common sink column, giving a single weak component without introducing extra input-to-output paths. Each center column has a private row.
+
+For every clause $c$ and variable $z$ occurring in it, use a two-residue row with its later residue in the clause leaf and its earlier residue in the variable leaf. Any leaf that would be empty gets a private row. There is an incoming join from a clause leaf to each of its input ports and an outgoing join from each variable output port to its variable leaf. A single join never orders a shared row backwards because the center has none of the clause--variable rows. Once a leaf joins the center, its other connectors cease to be strict joins. Hence at most one connector per leaf can be chosen.
+
+Set $K$ equal to the number of leaves. Attaching all variable leaves chooses a truth assignment. Attaching a clause leaf chooses a literal occurrence. A reversed-row comparison occurs exactly when that occurrence connects through the center to the chosen false-value port for its variable. No other new path orders two leaves. Thus all leaves can be attached if and only if the chosen assignment satisfies every clause, and a satisfying assignment allows these attachments in any order. The construction is polynomial and all weights equal one.
+\end{proof}
+
+Earlier methods use local fragments to merge homology columns, for instance DIALIGN~\cite{dialign}, or find weighted consistent anchors~\cite{mincut}. Berkemer, H\"oner zu Siederdissen and Stadler give composition and order extension results for alignments under within-row comparability axioms~\cite[Definition~9 and Theorem~16]{comp}. Retzlaff and Stadler~\cite{retzlaff} instead vary penalties at each row's ends. The local move studied here leaves homology columns fixed and only augments their order. The implementation gives a feasible local alignment under both moves. Exact batch optimization applies to the specified component forest; outside that class the implementation uses feasible greedy joins. A rejected join remains rejected because added arcs only increase connectivity and reachability. It does not optimize all choices of homology columns or establish accuracy on biological data. Every example uses synthetic residue labels.
+
+\begin{thebibliography}{10}
+\setlength{\itemsep}{0pt}
+\bibitem{thesis} A. S. Schwartz. Posterior Decoding Methods for Optimization and Accuracy Control of Multiple Alignments. UC Berkeley EECS-2007-39, 2007. \href{https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html}{Dissertation}.
+\bibitem{sp} A. S. Schwartz and L. Pachter. Multiple alignment by sequence annealing. Bioinformatics 23, e24--e29, 2007. \href{https://doi.org/10.1093/bioinformatics/btl311}{doi}.
+\bibitem{paths} O. Durand de Gevigney, F. Meunier, C. Popa, J. Reygner and A. Romero. Directed paths on a tree: coloring, multicut and kernel. \href{https://arxiv.org/abs/0902.1182}{arXiv:0902.1182}, 2009.
+\bibitem{bentz} C. Bentz, M.-C. Costa, N. Derhy and F. Roupin. Cardinality constrained and multicriteria (multi)cut problems. J. Discrete Algorithms 7, 102--111, 2009. \href{https://doi.org/10.1016/j.jda.2008.04.004}{doi}.
+\bibitem{orlin} J. B. Orlin. A faster strongly polynomial minimum cost flow algorithm. Operations Research 41, 338--350, 1993. \href{https://doi.org/10.1287/opre.41.2.338}{doi}.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems. In Complexity of Computer Computations, pp. 85--103, 1972. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi}.
+\bibitem{dialign} B. Morgenstern. DIALIGN 2: improvement of the segment-to-segment approach to multiple sequence alignment. Bioinformatics 15, 211--218, 1999. \href{https://doi.org/10.1093/bioinformatics/15.3.211}{doi}.
+\bibitem{mincut} E. Corel, F. Pitschi and B. Morgenstern. A min-cut algorithm for the consistency problem in multiple sequence alignment. Bioinformatics 26, 1015--1021, 2010. \href{https://doi.org/10.1093/bioinformatics/btq082}{doi}.
+\bibitem{comp} S. J. Berkemer, C. H\"oner zu Siederdissen and P. F. Stadler. Compositional properties of alignments. Mathematics in Computer Science 15, 609--630, 2021. \href{https://doi.org/10.1007/S11786-020-00496-8}{doi}.
+\bibitem{retzlaff} N. Retzlaff and P. F. Stadler. Partially local multi-way alignments. Mathematics in Computer Science 12, 207--234, 2018. \href{https://doi.org/10.1007/s11786-018-0338-4}{doi}.
+\end{thebibliography}
+\end{document}
