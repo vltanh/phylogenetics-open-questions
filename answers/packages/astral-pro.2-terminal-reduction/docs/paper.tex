@@ -1,0 +1,311 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ind}{\mathbf1}
+\title{A terminal reduction for ASTRAL-Pro consistency under duplication and loss}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI assistance)}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+ASTRAL-Pro's consistency theorem under pure gene duplication and
+loss assumes correct rooting and tagging. Its authors conjectured
+consistency when their parsimony preprocessing is used instead.
+We show that replacing any gene leaf by a pendant subtree with the
+same species label preserves all minimum root positions and all
+per-locus quartet classes, up to the natural contraction. Thus
+terminal duplication and loss changes the quartet objective only
+through the survival of copies entering terminal edges. We give
+a sufficient consistency condition independent of terminal branch
+lengths and survival probabilities, and a sharper certificate
+using these probabilities. Both can be computed from a constant
+number of birth-process moment calculations per quartet. The
+condition permits long terminal edges with arbitrarily low survival
+and applies to the corrected constrained search.
+\end{abstract}
+
+\section{Native preprocessing and quartet score}
+
+Let \(S\) be a rooted binary species tree with \(n\ge4\) extant
+species. Its finite stem is optional. A gene starts as one copy
+at the origin. Copies undergo independent birth and death on each
+species branch and pass to both daughters at speciation.
+We observe the exact unrooted gene tree on surviving copies
+tagged by their species. We use the pure duplication and loss model
+of Arvestad et al.~\cite{gdl}. The proof allows edge-specific finite
+constant rates, and in particular the homogeneous model.
+There is no incomplete lineage sorting or gene-tree estimation error.
+
+Algorithm 1 of Zhang et al.~\cite{apro} considers every edge
+rooting of the unrooted input. For the two child species sets
+\(A,B\) of a vertex, its cost is zero for disjoint sets and
+\[
+ c(A,B)=1+\ind_{\{A\not\subseteq B\}}+\ind_{\{B\not\subseteq A\}}
+\]
+otherwise. The vertex is tagged as a speciation exactly when
+the cost is zero. All minimum edge roots are eligible. A quartet
+on four distinct species is admitted when the least common
+ancestor of each of its triples is tagged as a speciation.
+The two branching vertices of its minimal connecting subtree
+are its anchors. Admitted quartets with the same species set
+and same LCA of their anchors form one per-locus class,
+with one topology per class by the corrected Proposition 1
+of~\cite{apro,corrigendum}. We leave both the tag test and
+the equivalence relation intact. For a species quartet \(Q\)
+and a rival split \(b\ne S|_Q\), let \(D_{Q,b}\) be the number
+of classes voting for \(S|_Q\) minus those voting for \(b\).
+Missing species yield zero. Given a preprocessed family of
+\(m\) leaves, \(|D_{Q,b}|\le m\), since the number of possible
+anchor LCAs is at most \(m-1\).
+
+\begin{lemma}\label{lem:collapse}
+Suppose a pendant subtree of an unrooted binary gene tree
+has \(m\ge1\) leaves all labeled by the same species \(x\), and
+at least one other species occurs outside it. Contract that
+subtree to one leaf of \(x\), retaining its entering edge.
+No minimizing root lies on an edge strictly within the
+contracted subtree. For every root on a retained edge,
+contracting the subtree reduces the rooting cost by \(m-1\)
+and preserves every per-locus quartet class and its resolution.
+\end{lemma}
+\begin{proof}
+For an exterior root each of the \(m-1\) subtree vertices
+has two child sets \(\{x\},\{x\}\) and costs one. At all
+other vertices the child species sets are unchanged by
+contraction. Consequently the rooted tags at retained
+vertices, including the root, are unchanged.
+
+To check a candidate root within the subtree, start from
+the entering edge and move the root along the path to that
+candidate. Let \(R\) be the outside species set.
+If \(x\in R\), the old and new root each cost two,
+and every crossed internal vertex changes cost from one to
+two, because its child sets change from \(\{x\},\{x\}\)
+to \(\{x\},R\) or \(\{x\},R\cup\{x\}\).
+The cost strictly increases. If \(x\notin R\),
+the first crossed vertex changes from cost one to zero.
+Every subsequent crossed vertex costs two, because a
+previous sibling contributes \(x\) to the outside.
+The root cost rises from zero to two, so the total again
+increases strictly. This uses that \(R\) has a species
+other than \(x\).
+
+A quartet on distinct species touches the subtree in at most
+one leaf. The quartet anchors lie outside, as do its
+triple LCAs for an exterior root. All choices of the leaf
+in the subtree have the same anchors and triple LCAs, and
+retain their quartet resolution and class after contraction.
+Every quartet of the contracted tree has a lift back to the
+original. Thus admitted classes correspond in both directions.
+\end{proof}
+
+This operation can be applied to disjoint pendant subtrees.
+The minimum-root sets correspond on the retained edges,
+and the score is preserved at any corresponding roots.
+With fewer than four observed species all relevant scores
+vanish, so that case needs no root comparison.
+
+\section{An ancestral consistency certificate}
+
+Call a species edge ancestral if it ends at an internal
+vertex, and include the stem among ancestral edges.
+Let \(p_e\) and \(r_e\) be the no-birth and no-death
+probabilities along ancestral edge \(e\) for a single copy
+over its entire duration, when it undergoes only the
+indicated event type. In the homogeneous model they equal
+\(e^{-\lambda t_e}\) and \(e^{-\mu t_e}\).
+Let \(s_x>0\) be the probability that one copy entering the
+terminal edge of species \(x\) leaves at least one survivor.
+Terminal GDL independently replaces each entering copy by
+a rooted monochromatic subtree or removes it. Lemma~\ref{lem:collapse}
+therefore integrates out all its topology and copy multiplicity:
+retain each ancestral copy with probability \(s_x\), deleting
+it otherwise, and score the resulting unrooted tree.
+
+Use a pure duplication history on the ancestral edges
+with leaf-boundary counts \(M_x\) and \(N=\sum_x M_x\).
+Let \(D\) be the event that this pure history has any
+ancestral duplication, and set \(p_0=\prod_e p_e=\Pp(D^c)\).
+For \(Q\) put
+\[
+ r_Q=\prod_{e \text{ on an origin-to-}Q\text{ ancestral path}}r_e,
+ \qquad \sigma_Q=\prod_{x\in Q}s_x,\qquad
+ A_Q(\mathbf M)=\prod_{x\in Q}\left[1-(1-s_x)^{M_x}\right].
+\]
+Each shared ancestral edge is included only once in \(r_Q\).
+Define
+\begin{align*}
+ \Delta_Q &= p_0 r_Q\sigma_Q - \E[N\ind_D A_Q(\mathbf M)],\\
+ B_Q &= p_0 r_Q - \E[N\ind_D\textstyle\prod_{x\in Q}M_x].
+\end{align*}
+The first is survival-sensitive. The second depends only on
+the ancestral tree, with \(\Delta_Q\ge \sigma_Q B_Q\)
+by the union bound \(1-(1-s)^m\le ms\).
+
+\begin{theorem}\label{thm:consistency}
+Every \(D_{Q,b}\) under native minimum-cost rooting and tagging
+has expected margin at least \(\Delta_Q\), uniformly over
+all tie choices. If \(\Delta_Q>0\) for all \(Q\), the exact
+maximizer of the original objective is consistent on
+independent families. The sufficient condition \(B_Q>0\)
+for all \(Q\) works for arbitrary positive terminal survival
+probabilities. With \(k\) families, failure probability is at most
+\[
+ \sum_Q \frac{\E[N^2]}{k\Delta_Q^2}
+\]
+for unrestricted optimization. For the corrected constrained
+search of~\cite[Supplementary Algorithms, p.~35]{corrigendum},
+add \((1-p_{\rm complete})^k\), where
+\(p_{\rm complete}=p_0(\prod_e r_e)(\prod_x s_x)>0\).
+\end{theorem}
+\begin{proof}
+Attach independent loss marks along the pure ancestral
+duplication process and remove their descendants. Couple
+terminal survival to each pure ancestral entry, using only
+the draws belonging to actual surviving entries
+after ancestral losses. Thus any real family containing all
+of \(Q\) also contains it in the pure history with terminal
+thinning. Conditional on that pure history, its presence
+there has probability \(A_Q(\mathbf M)\).
+The reduced real family has at most \(N\) retained leaves,
+so a discordant vote margin can cost at most \(N\).
+
+On \(D^c\), even if ancestral losses have removed some
+species, the reduced family is the species tree restricted
+to the remaining species, with one leaf each. Every rooting
+has only speciation tags and any present quartet gives one
+correct class. In particular, on \(D^c\) with no losses along
+the origin-to-\(Q\) paths and with survival in the four
+terminal branches, its margin is one. Call this event
+\(G_Q\), with probability \(p_0 r_Q\sigma_Q\).
+Losses on disjoint core paths may remove other species
+without affecting this event. With \(V_Q\) denoting presence
+of \(Q\) in the terminal-thinned pure history, the variable
+\(\ind_{G_Q}-N\ind_{D\cap V_Q}\) is a lower bound
+for every margin on \(Q\), including all root ties. Its
+expectation is \(\Delta_Q\), and \(G_Q\) and \(D\)
+are disjoint, so its second moment is at most \(\E[N^2]\).
+
+The lower-bound variables are independent across loci
+for fixed \(Q\), even when the tie choices are not.
+Chebyshev's inequality and a union bound imply the
+displayed probability bound for some quartet having a
+nonpositive margin. If all margins are positive, every
+other binary species tree differs on at least one quartet
+and strictly loses the total score.
+
+For the restricted search, with probability
+\(p_{\rm complete}\) there are no ancestral events and all
+species have at least one terminal survivor. The rooted
+skeleton can be placed on any retained minimizing edge
+and contains only speciation tags, and the pendant
+monochromatic families contain only duplication tags.
+\texttt{SampleFull} prunes among the copies within these
+pendant subtrees without deleting their species.
+Every single-copy tree it returns from this family is
+therefore the whole unrooted species topology. Its
+bipartitions enter the completed search space in
+\texttt{BuildX} unless removed by a further filter.
+There is a probability of at most \((1-p_{\rm complete})^k\)
+of having no such family. All moments used above are
+finite on a finite species tree with finite rates, since
+each pure count is a Yule count over the finite ancestral
+duration on its path.
+\end{proof}
+
+\section{Computable bounds and comparison with the small-loss result}
+
+A Yule edge with no-birth probability \(p\) transforms a
+one-copy downstream PGF \(g\) into
+\(\phi_p(g)=p g/[1-(1-p)g]\). At a species fork use a
+product of its two daughter PGFs. Write \(\Phi\) for the
+composition on the ancestral tree. For the expectation in
+\(B_Q\), at each terminal entry use a factor \((1+w)\)
+and multiply it by \(1+u_x\) when \(x\in Q\).
+The coefficient of \(w\prod_{x\in Q}u_x\) in the
+resulting PGF is \(\E[N\prod_{x\in Q}M_x]\).
+Subtract \(np_0\) for \(D^c\). Terms with a variable's
+exponent greater than one cannot contribute. The
+Taylor coefficients through degree five of
+\(\phi_p(1+h)\) are \(1\) and
+\((1-p)^{j-1}/p^j\) for \(1\le j\le5\).
+There are only \(2^5\) monomials in the retained
+multilinear algebra. This gives \(O(n)\) arithmetic
+per quartet and exact rational results for rational
+edge factors.
+
+For \(\Delta_Q\), expand \(A_Q\) by inclusion--exclusion.
+For each \(J\subseteq Q\), evaluate \(\Phi\) with
+\(z_x=1-s_x\) when \(x\in J\), \(z_x=1\) otherwise,
+and track the derivative in a common factor \(w\)
+multiplying each \(z_x\), at \(w=1\).
+The derivative equals
+\(\E[N\prod_{x\in J}(1-s_x)^{M_x}]\).
+The signed sum over the sixteen probes gives
+\(\E[N A_Q]\), from which subtract \(np_0\sigma_Q\).
+Each scalar PGF and derivative can be accumulated
+along the same tree in \(O(n)\) operations. Both
+certificates above are available in the reference.
+
+In the homogeneous case let \(L_I\) be total ancestral
+length, \(H_I\) the maximum ancestral path length,
+and \(L_I(Q)\) the ancestral length covered by \(Q\).
+Each \(M_x\) is stochastically dominated by a geometric
+Yule count \(Z\) with parameter \(p=e^{-\lambda H_I}\).
+H\"older's inequality on the five factors \(M_z\prod_{x\in Q}M_x\)
+gives the simpler uniform bound
+\[
+ B_Q\ \ge\
+ e^{-\lambda L_I-\mu L_I(Q)}
+ - n\left(\E[Z^5]-e^{-\lambda L_I}\right).
+\]
+It is positive for sufficiently short ancestral lengths at
+any fixed finite rates, independently of terminal lengths.
+For homogeneous terminal rates, solving the birth--death
+extinction equation gives
+\(s_x=(\lambda-\mu)/(\lambda-\mu e^{-(\lambda-\mu)t_x})\)
+when \(\lambda\ne\mu\), and \(s_x=1/(1+\lambda t_x)\)
+at equality. Thus every finite terminal length gives
+strictly positive survival, including the subcritical case.
+The limiting small margins when \(s_x\) is tiny can require
+many loci.
+
+For example, take four species in a balanced topology,
+\(\lambda=\mu=1\), a zero-length stem, the two ancestral
+edge no-birth probabilities \(999/1000\), and terminal
+lengths 100. The exact coefficient \(B_Q\) exceeds \(0.94\),
+even though \(s_x=1/101\). The strict certificate in the
+earlier small-loss draft~\cite{smallloss}
+fails here, because it depends on the entire species length
+and origin-to-tip depth. That draft has different strengths
+at small loss and large ancestral duplication.
+The present result depends on short or rarely duplicating
+ancestral branches; it does not settle arbitrary GDL rates and
+trees. It analyzes exact gene-family topologies and the original
+objective without additional sampling or filtering changes.
+
+\begin{thebibliography}{9}
+\bibitem{apro} C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab.
+ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy.
+\emph{Mol. Biol. Evol.} 37, 3292--3307 (2020).
+\href{https://doi.org/10.1093/molbev/msaa139}{doi:10.1093/molbev/msaa139}.
+\bibitem{corrigendum} C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab.
+Corrigendum to ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy.
+\href{https://doi.org/10.1093/molbev/msab232}{doi:10.1093/molbev/msab232}.
+\bibitem{gdl} L. Arvestad, J. Lagergren and B. Sennblad.
+The gene evolution model and computing its associated probabilities.
+\emph{J. ACM} 56, 7 (2009).
+\href{https://doi.org/10.1145/1502793.1502796}{doi:10.1145/1502793.1502796}.
+\bibitem{smallloss} T.-A. Vu-Le with OpenAI Codex.
+Consistency of ASTRAL-Pro's rooting and tagging rule at small loss rates.
+Draft \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1189}{PR 1189}
+and fixed \href{https://github.com/vltanh/phylogenetics-open-questions/tree/ebb4d6cd5e66b9a3b15ae9e78ff889cd0d2749df/answers/packages/astral-pro.2-small-loss-consistency}{reviewed source}.
+\end{thebibliography}
+\end{document}
