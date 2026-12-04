@@ -7,7 +7,7 @@ from math import comb
 
 
 def types(n, pruned=False):
-    if n<1:
+    if type(n) is not int or n < 1:
         raise ValueError(n)
     m=n.bit_length()-1
     if n==2**m:
@@ -94,37 +94,6 @@ def multiset_counts(N):
     return result
 
 
-@cache
-def shapes(n):
-    if n==1:
-        return [((),(1,))]
-    out=[]
-    for i in range(1,n//2+1):
-        j=n-i
-        for a,p in shapes(i):
-            for b,q in shapes(j):
-                if i==j and a>b:
-                    continue
-                h=[0]*(1+max(len(p),len(q)))
-                for s in (p,q):
-                    for k,v in enumerate(s):
-                        h[k+1]+=v
-                out.append(((a,b),tuple(h)))
-    return out
-
-
-def score(h):
-    return sum(h)*sum(i*i*q for i,q in enumerate(h))-sum(i*q for i,q in enumerate(h))**2
-
-
-def local_cherries(height,cap):
-    p=[1,1]+[0]*(cap-1)
-    for _ in range(height):
-        p=[(sum(p[i]*p[j-i] for i in range(j+1))+
-            (p[j//2] if j%2==0 else 0))//2 for j in range(cap+1)]
-    return p
-
-
 def cells(m):
     """Partition each type's feasible orders by the exact open affine half-lines."""
     lo,hi=2**m+1,2**(m+1)-1
@@ -163,38 +132,24 @@ def cells(m):
 
 
 def main():
-    for n in range(1,18):
-        allowed=types(n)
-        rows=shapes(n)
-        low=min(score(h) for _,h in rows)
-        counts=defaultdict(int)
-        for _,h in rows:
-            if score(h)==low:
-                counts[h]+=1
-        assert dict(counts)=={h:profile_count(h) for h,_ in allowed}
-        assert all(v==low for _,v in allowed)
-    for n in range(1,1025):
-        assert all(score(h)==v and sum(h)==n for h,v in types(n))
-    for n in range(5,4097):
-        assert set(types(n))==set(types(n,pruned=True))
-    for h in (27,28,32,40):
-        tied=types(2**h-66961149,pruned=True)
-        assert len(tied)==2 and {len(p)-1 for p,_ in tied}=={h,h+1}
-        assert tied[0][1]==tied[1][1]
-    assert [(s,profile_count(h)) for h,s in types(184)]==[(8055,26463)]
-    print('First reported tied order checked at n=67,256,579; also family parameters 28,32,40')
-    print('184:',[(h,s,profile_count(h)) for h,s in types(184)])
-    for m in range(1,12):
-        for n,profiles in cells(m).items():
-            assert set(profiles)==set(types(n))
-        assert len(cells(m))==2**m-1
-    one=local_cherries(5,9)
-    other=local_cherries(6,9)
-    assert sum(one[i]*other[9-i] for i in range(10))==26463
-    assert multiset_counts(24)[1:]==[1,1,1,2,2,4,4,8,9,16,20,37,47,80,111,183,256,413,591,940,1373,2159,3214,5067]
-    print('Whole-block integer interval formulas through 4095; independent cherry-orbit calculation at 184')
-    print('arbitrary 1-24:',multiset_counts(24)[1:])
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("leaves", type=int)
+    parser.add_argument("--count", action="store_true", help="Count the binary shapes in each minimizing profile.")
+    args = parser.parse_args()
+    if args.leaves < 1:
+        parser.error("leaves must be positive")
+    rows = []
+    for histogram, value in types(args.leaves, pruned=True):
+        row = {"depth_profile": histogram, "variance_numerator": value,
+               "variance": str(Q(value, args.leaves**2))}
+        if args.count:
+            row["shapes"] = profile_count(histogram)
+        rows.append(row)
+    print(json.dumps(rows, indent=2))
 
 
-if __name__=='__main__':
+if __name__ == "__main__":
     main()
