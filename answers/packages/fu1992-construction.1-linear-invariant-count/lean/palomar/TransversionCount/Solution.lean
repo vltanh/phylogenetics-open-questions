@@ -1,6 +1,6 @@
 import TransversionCount.Main
 
-/-! Complete source-reviewed solutions; uncompiled. -/
+/-! Solutions for the finite transition and invariant-count results. -/
 
 noncomputable section
 open scoped BigOperators
@@ -21,6 +21,9 @@ theorem positive_interpolation (j : Fin 7) (a b : Letter) :
 theorem elementary_from_positive (i : Fin 7) (x : Vec) :
     elementary i x = ∑ j : Fin 7, frameWeights i j • positiveFrame j x := by
   exact TransversionCount.elementary_from_positive (i := i) (x := x)
+
+theorem fu_li_constraints (M : Matrix4) : FuLiBalanced M ↔ Balanced M := by
+  exact TransversionCount.fu_li_constraints (M := M)
 
 theorem source_model_exact (t : Tree) (v : t.Word → ℝ) :
     v ∈ t.InvariantSpace ↔ t.OrdinaryInvariant v := by
@@ -65,6 +68,20 @@ theorem caterpillar_attainment (n : ℕ) :
       (2*(4:ℚ)^(n+1)-6*(n+1)-2)/9 := by
   exact TransversionCount.Tree.caterpillar_attainment (n := n)
 
+theorem sequential_recurrence (n : ℕ) :
+    (Module.finrank ℝ (comb (n+1)).PatternInvariantSpace : ℚ) =
+      4 * (Module.finrank ℝ (comb n).PatternInvariantSpace : ℚ) + 2*(n+1) := by
+  exact TransversionCount.Tree.sequential_recurrence (n := n)
+
+theorem sequential_five_and_six :
+    Module.finrank ℝ (comb 4).PatternInvariantSpace = 224 ∧
+      Module.finrank ℝ (comb 5).PatternInvariantSpace = 906 := by
+  exact TransversionCount.Tree.sequential_five_and_six
+
+theorem five_leaf_split_two_three :
+    Module.finrank ℝ (Tree.fork (comb 1) (comb 2)).PatternInvariantSpace = 308 := by
+  exact TransversionCount.Tree.five_leaf_split_two_three
+
 theorem source_iff_ordinary (t : Tree) (v : t.Word → ℝ) :
     t.SourceInvariant v ↔ t.OrdinaryInvariant v := by
   exact TransversionCount.Tree.source_iff_ordinary (t := t) (v := v)
@@ -105,7 +122,7 @@ theorem growthGap_positive (n : ℕ) (hn : 1 < n) : 0 < growthGap n := by
   exact TransversionCount.growthGap_positive (n := n) (hn := hn)
 
 theorem eleven_states : Fintype.card Packet = 11 := by
-  exact TransversionCount.Packet.eleven_states 
+  exact TransversionCount.Packet.eleven_states
 
 theorem kind_merge (a b : Packet) : (merge a b).kind = Kind.merge a.kind b.kind := by
   exact TransversionCount.Packet.kind_merge (a := a) (b := b)

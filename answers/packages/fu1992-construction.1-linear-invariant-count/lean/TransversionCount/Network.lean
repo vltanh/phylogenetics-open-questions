@@ -8,13 +8,13 @@ namespace TransversionCount
 theorem fixedStem_strict : Strict fixedStem := by
   intro i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [fixedStem, sourceMatrix, operator, toStates, fromStates, unit]
+    norm_num [fixedStem, sourceMatrix, operator, toStates, fromStates, unit, Pi.single_apply]
 
 theorem fixedStem_injective : Function.Injective (operator fixedStem) := by
   intro x y h
   ext i
   have he := congrFun h i
-  fin_cases i <;> simp [operator, fixedStem] at he <;> linarith
+  fin_cases i <;> simp [operator, fixedStem] at he ⊢ <;> linarith
 
 namespace Tree
 
@@ -23,13 +23,13 @@ variable {A B : Type*}
 theorem run_mapDecor (f : A → B) (op : B → Vec →ₗ[ℝ] Vec)
     (t : Tree) (d : t.Decor A) (w : t.Word) :
     t.run (fun a => op (f a)) d w = t.run op (t.mapDecor f d) w := by
-  induction t generalizing d w with
+  induction t with
   | leaf => rfl
   | fork l r il ir => simp only [run, mapDecor, il, ir]
 
 theorem frameDecor_strict (t : Tree) (d : t.Decor (Fin 7)) :
     t.allLabels Strict (t.mapDecor frameParams d) := by
-  induction t generalizing d with
+  induction t with
   | leaf => exact frame_strict d
   | fork l r il ir => exact ⟨frame_strict d.1, il d.2.1, ir d.2.2⟩
 
@@ -41,14 +41,27 @@ theorem network_expansion [Fintype B]
     (t : Tree) (d : t.Decor A) (w : t.Word) :
     t.run opA d w = ∑ e : t.Decor B,
       t.networkWeight weight d e • t.run opB e w := by
-  induction t generalizing d w with
+  induction t with
   | leaf => exact hexp d (unit w)
   | fork l r il ir =>
       simp only [run, il d.2.1 w.1, ir d.2.2 w.2]
       rw [hexp]
       simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply,
-        Finset.smul_sum, smul_smul, Fintype.sum_prod_type, networkWeight, run]
-      simp only [mul_assoc]
+        Finset.smul_sum, smul_smul]
+      change _ = ∑ e : B × (l.Decor B × r.Decor B),
+        (weight d.1 e.1 * l.networkWeight weight d.2.1 e.2.1 *
+          r.networkWeight weight d.2.2 e.2.2) •
+          opB e.1 (multiply (l.run opB e.2.1 w.1) (r.run opB e.2.2 w.2))
+      simp only [Fintype.sum_prod_type]
+      apply Finset.sum_congr rfl
+      intro e _
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro a _
+      apply Finset.sum_congr rfl
+      intro b _
+      congr 1
+      ring
 
 theorem relation_expansion [Fintype B]
     (opA : A → Vec →ₗ[ℝ] Vec) (opB : B → Vec →ₗ[ℝ] Vec)
@@ -79,7 +92,10 @@ theorem mem_invariantSpace_iff_source (t : Tree) (v : t.Word → ℝ) :
     have hf : ∀ e : t.Decor (Fin 7), t.relation positiveFrame v e = 0 := by
       intro e
       have h := hv (t.mapDecor frameParams e) (frameDecor_strict t e)
-      simpa only [relation, positiveFrame, run_mapDecor] using h
+      unfold relation at h ⊢
+      change (∑ w, v w • t.run (fun a => operator (frameParams a)) e w) = 0
+      simp_rw [run_mapDecor frameParams operator]
+      exact h
     rw [relation_expansion elementary positiveFrame frameWeights elementary_interpolation]
     simp only [hf, smul_zero, Finset.sum_const_zero]
 

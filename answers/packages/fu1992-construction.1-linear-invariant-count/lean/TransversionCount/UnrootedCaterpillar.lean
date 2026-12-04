@@ -1,7 +1,6 @@
 import TransversionCount.Unrooted
 
-/-! Partial for the catalogue question. Exact closed form for the weak
-intersection on sequential caterpillar reference trees; uncompiled. -/
+/-! Closed count for the weak intersection on sequential caterpillars. -/
 
 noncomputable section
 open scoped BigOperators
@@ -28,21 +27,27 @@ end Packet
 
 namespace Tree
 
+private theorem leaf_recursivePackets (q : Packet) :
+    Tree.leaf.recursivePackets q =
+      if q = .e ∨ q = .r ∨ q = .y ∨ q = .f then 1 else 0 := by
+  cases q <;> decide +kernel
+
+set_option maxHeartbeats 2000000 in
 theorem leaf_fork_packets (t : Tree) (q : Packet) :
     ((Tree.fork Tree.leaf t).recursivePackets q : ℚ) =
       Packet.leafStep (fun s => (t.recursivePackets s:ℚ)) q := by
+  rw [recursivePackets]
+  simp only [leaf_recursivePackets, Packet.sum_eq]
   cases q <;>
-    simp [recursivePackets, Packet.sum_eq, Packet.ofLetter, Packet.merge,
-      Fin.sum_univ_succ, Packet.leafStep, Nat.cast_add, Nat.cast_mul] <;> ring
+    simp [Packet.merge, Packet.leafStep, Nat.cast_add, Nat.cast_mul] <;> ring
 
 /-- All eleven packet counts have explicit formulas along a rooted comb. -/
 theorem comb_packet_counts (n : ℕ) (q : Packet) :
     ((comb n).recursivePackets q : ℚ) = Packet.caterpillarCounts (n+1) q := by
   induction n generalizing q with
   | zero =>
-      cases q <;>
-        norm_num [comb, recursivePackets, Packet.ofLetter, Fin.sum_univ_succ,
-          Packet.caterpillarCounts]
+      rw [comb, leaf_recursivePackets]
+      cases q <;> norm_num [Packet.caterpillarCounts]
   | succ n ih =>
       change ((Tree.fork Tree.leaf (comb n)).recursivePackets q:ℚ) =
         Packet.caterpillarCounts (n+1+1) q

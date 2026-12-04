@@ -46,7 +46,7 @@ theorem balanced_sourceMatrix (M : Matrix4) (hM : Balanced M) :
   have h1 := hrow 1
   have h2 := hrow 2
   have h3 := hrow 3
-  simp only [Fin.sum_univ_succ] at h0 h1 h2 h3
+  simp only [Fin.sum_univ_four] at h0 h1 h2 h3
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [sourceMatrix, paramsOf, operator, toStates, fromStates, unit] <;> linarith
@@ -58,12 +58,13 @@ theorem balanced_iff_parameters (M : Matrix4) :
   · rintro ⟨p,rfl⟩
     exact sourceMatrix_balanced p
 
+set_option maxHeartbeats 800000 in
 /-- All seven interpolation matrices are strictly inside the stochastic domain. -/
 theorem frame_entries (j : Fin 7) (a b : Letter) :
     (1/8 : ℝ) ≤ sourceMatrix (frameParams j) a b ∧
       sourceMatrix (frameParams j) a b ≤ (3/8 : ℝ) := by
   fin_cases j <;> fin_cases a <;> fin_cases b <;>
-    norm_num [frameParams, sourceMatrix, operator, toStates, fromStates, unit]
+    norm_num [frameParams, sourceMatrix, operator, toStates, fromStates, unit, Pi.single_apply]
 
 theorem frame_strict (j : Fin 7) : Strict (frameParams j) := by
   intro a b

@@ -1,9 +1,8 @@
-import TransversionCount.UnrootedDefs
+import TransversionCount.Defs
 import TransversionCount.Coordinates
 import TransversionCount.Counting
 
-/-! Partial for the catalogue question. Exact all-edge-rootings theorem for
-its explicitly defined weak intersection. Complete source draft; uncompiled. -/
+/-! Exact invariant count for the weak intersection over the physical root edges. -/
 
 noncomputable section
 open scoped BigOperators
@@ -62,7 +61,7 @@ end Packet
 namespace Tree
 
 theorem packet_kind (t : Tree) (w : t.Word) : (t.packet w).kind = t.state w := by
-  induction t generalizing w with
+  induction t with
   | leaf => exact Packet.kind_ofLetter w
   | fork l r il ir => simp only [packet, Packet.kind_merge, il, ir, state]
 
@@ -71,15 +70,19 @@ coordinates carried through the explicit rerooting equivalences. -/
 theorem edgeViews_zero_iff (t c : Tree) (w : t.Word) (x : c.Word) :
     (∀ v ∈ t.edgeViews c, v.shape.state (v.relabel (w,x)) = .zero) ↔
       (t.packet w).allows (c.state x) = true := by
-  induction t generalizing c w x with
+  induction t generalizing c with
   | leaf =>
-      simp [edgeViews, RootView.identity, state, packet, Packet.allows_ofLetter,
-        Kind.merge_comm]
+      simp only [edgeViews, List.forall_mem_singleton]
+      change Kind.merge (Tree.leaf.state w) (c.state x) = .zero ↔
+        (Packet.ofLetter (show Letter from w)).allows (c.state x) = true
+      rw [Packet.allows_ofLetter, decide_eq_true_eq, Kind.merge_comm]
   | fork l r il ir =>
-      simp only [edgeViews, List.forall_mem_append, List.forall_mem_singleton,
-        List.forall_mem_map, RootView.identity, RootView.trans, RootView.left,
-        RootView.right, Equiv.trans_apply, Equiv.refl_apply, Equiv.prodAssoc_apply]
-      rw [il (.fork r c) w.1 (w.2,x), ir (.fork l c) w.2 (w.1,x)]
+      simp only [edgeViews, List.forall_mem_append, List.forall_mem_singleton, List.forall_mem_map,
+        RootView.identity, RootView.trans, RootView.left, RootView.right]
+      change ((((l.fork r).fork c).state (w,x) = .zero ∧
+          (∀ v ∈ l.edgeViews (r.fork c), v.shape.state (v.relabel (w.1,(w.2,x))) = .zero)) ∧
+          (∀ v ∈ r.edgeViews (l.fork c), v.shape.state (v.relabel (w.2,(w.1,x))) = .zero)) ↔ _
+      rw [il (r.fork c) w.1 (w.2,x), ir (l.fork c) w.2 (w.1,x)]
       simp [packet, Packet.allows_merge, packet_kind, state, Kind.merge_comm, and_assoc]
 
 /-- The packet accepts E exactly for words vanishing for every edge root. -/
@@ -88,11 +91,13 @@ theorem rootViews_zero_iff (t : Tree) (w : t.Word) :
       (t.packet w).allows .e = true := by
   cases t with
   | leaf =>
-      fin_cases w <;> simp [rootViews, RootView.identity, state, packet,
-        Packet.ofLetter, Packet.allows]
+      simp only [rootViews, List.forall_mem_singleton]
+      change Tree.leaf.state w = .zero ↔ (Packet.ofLetter (show Letter from w)).allows .e = true
+      fin_cases w <;> decide +kernel
   | fork l r =>
-      simp only [rootViews, List.forall_mem_append, List.forall_mem_map,
-        RootView.trans, RootView.swap, Equiv.trans_apply, Equiv.prodComm_apply]
+      simp only [rootViews, List.forall_mem_append, List.forall_mem_map, RootView.trans, RootView.swap]
+      change ((∀ v ∈ l.edgeViews r, v.shape.state (v.relabel (w.1,w.2)) = .zero) ∧
+        (∀ v ∈ r.edgeViews l, v.shape.state (v.relabel (w.2,w.1)) = .zero)) ↔ _
       rw [edgeViews_zero_iff l r w.1 w.2, edgeViews_zero_iff r l w.2 w.1]
       simp only [packet, Packet.allows_initial, packet_kind]
 
@@ -192,11 +197,13 @@ def weakInvariantEquiv (t : Tree) : t.WeakInvariantSpace ≃ₗ[ℝ] (t.weakWord
       · simp [weakExtension, hw]
       · have hz := (weak_pattern_basis t f.1).mp f.2 w hw
         simp [weakExtension, hw, hz]
+    change t.observableMap (t.weakExtension (fun w => t.inverseObservableMap f.1 w.1)) = f.1
     rw [he, observableMap_inverseObservableMap]
   right_inv g := by
     funext w
     simp only [inverseObservableMap_observableMap]
     simp [weakExtension, w.2]
+    rfl
   map_add' f g := by
     funext w
     exact congrFun (t.inverseObservableMap.map_add f.1 g.1) w.1
@@ -223,14 +230,17 @@ theorem packetCount_fork (l r : Tree) (q : Packet) :
   calc
     _ = ∑ u : l.Word, ∑ v : r.Word,
         if Packet.merge (l.packet u) (r.packet v) = q then 1 else 0 := by
-      simp only [packetCount, packet, Fintype.sum_prod_type]
+      change (∑ w : l.Word × r.Word, if Packet.merge (l.packet w.1) (r.packet w.2) = q then 1 else 0) = _
+      rw [Fintype.sum_prod_type]
     _ = ∑ u : l.Word, ∑ b : Packet, r.packetCount b *
         (if Packet.merge (l.packet u) b = q then 1 else 0) := by
       apply Finset.sum_congr rfl
       intro u hu
-      exact sum_by_packet r _
+      exact sum_by_packet r (fun b : Packet => if Packet.merge (l.packet u) b = q then 1 else 0)
     _ = ∑ a : Packet, l.packetCount a * (∑ b : Packet, r.packetCount b *
-        (if Packet.merge a b = q then 1 else 0)) := sum_by_packet l _
+        (if Packet.merge a b = q then 1 else 0)) := by
+      exact sum_by_packet l (fun a : Packet => ∑ b : Packet, r.packetCount b *
+        (if Packet.merge a b = q then 1 else 0))
     _ = _ := by
       simp_rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
@@ -249,6 +259,7 @@ theorem card_weakWords (t : Tree) :
     Fintype.card t.weakWords = ∑ q : Packet,
       if q.allows .e = true then t.packetCount q else 0 := by
   classical
+  change Fintype.card {w : t.Word // (t.packet w).allows .e = true} = _
   rw [Fintype.card_subtype, Finset.card_filter]
   have h := sum_by_packet t (fun q => if q.allows .e = true then 1 else 0)
   simpa only [mul_ite, mul_one, mul_zero] using h

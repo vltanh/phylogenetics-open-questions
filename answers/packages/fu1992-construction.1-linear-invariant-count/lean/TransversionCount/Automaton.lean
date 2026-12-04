@@ -18,6 +18,7 @@ namespace Kind
 theorem supports_nonempty (k : Kind) : (∃ a, k.supports a) ↔ k ≠ .zero := by
   cases k <;> simp [supports, Fin.exists_fin_succ]
 
+set_option maxHeartbeats 4000000 in
 /-- Finite transition certificate obtained from the actual multiplication table
 and the seven elementary source operators. -/
 theorem support_merge (l r : Kind) (c : Letter) :
@@ -26,7 +27,7 @@ theorem support_merge (l r : Kind) (c : Letter) :
         multiplicationCoefficient a b (input j) ≠ 0 := by
   cases l <;> cases r <;> fin_cases c <;>
     norm_num [merge, supports, multiplicationCoefficient, productVec,
-      input, output, unit, Fin.exists_fin_succ]
+      input, output, unit, Pi.single_apply, Fin.exists_fin_succ]
 
 end Kind
 
@@ -34,17 +35,25 @@ namespace Tree
 
 theorem run_elementary (t : Tree) (d : t.Decor (Fin 7)) (w : t.Word) :
     t.run elementary d w = t.amplitude d w • unit (output (t.rootLabel d)) := by
-  induction t generalizing d w with
+  induction t with
   | leaf =>
-      simp [run, amplitude, elementary, rootLabel, unit_coordinate, eq_comm]
+      change unit (show Letter from w) (input d) • unit (output d) = _
+      rw [unit_coordinate]
+      change (if (show Letter from w) = input d then (1 : ℝ) else 0) • unit (output d) =
+        (if input d = (show Letter from w) then (1 : ℝ) else 0) • unit (output d)
+      by_cases hw : input d = (show Letter from w)
+      · rw [ite_eq_left hw, ite_eq_left hw.symm]
+      · rw [ite_eq_right hw, ite_eq_right (Ne.symm hw)]
   | fork l r il ir =>
       rw [run, il, ir, elementary_product]
       rfl
 
 theorem amplitude_zero_of_ne_selected (t : Tree) (d : t.Decor (Fin 7))
     (w : t.Word) (h : w ≠ t.selectedWord d) : t.amplitude d w = 0 := by
-  induction t generalizing d w with
-  | leaf => simp [amplitude, selectedWord, Ne.symm h]
+  induction t with
+  | leaf =>
+      change (if input d = (show Letter from w) then (1 : ℝ) else 0) = 0
+      exact if_neg (Ne.symm h)
   | fork l r il ir =>
       by_cases hl : w.1 = l.selectedWord d.2.1
       · have hr : w.2 ≠ r.selectedWord d.2.2 := by
@@ -67,7 +76,7 @@ theorem leaf_support (w c : Letter) :
 theorem support_iff_reachable (t : Tree) (w : t.Word) (c : Letter) :
     (t.state w).supports c ↔ ∃ d : t.Decor (Fin 7),
       output (t.rootLabel d) = c ∧ t.amplitude d w ≠ 0 := by
-  induction t generalizing w c with
+  induction t generalizing c with
   | leaf => exact leaf_support w c
   | fork l r il ir =>
       rw [state, Kind.support_merge]
@@ -153,6 +162,7 @@ def invariantEquiv (t : Tree) : t.InvariantSpace ≃ₗ[ℝ] (t.zeroWords → �
   right_inv f := by
     funext w
     simp [w.2]
+    rfl
   map_add' v w := rfl
   map_smul' c v := rfl
 
