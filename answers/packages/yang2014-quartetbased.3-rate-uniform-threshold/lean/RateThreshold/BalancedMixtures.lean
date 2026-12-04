@@ -33,11 +33,11 @@ theorem balanced_mixture_bounds {ι : Type*} (I : Finset ι) (w x z y : ι → �
   have hsum : (∑ i ∈ I, w i * balancedMean (x i) (z i) (y i)) =
       ((∑ i ∈ I, w i * balancedPendant (x i) (z i) (y i)) +
         (∑ i ∈ I, w i * balancedPendant (z i) (x i) (y i)))/2 := by
-    simp only [balancedMean, mul_div, mul_add, Finset.sum_div, Finset.sum_add_distrib]
+    simp only [balancedMean, mul_div, mul_add, ← Finset.sum_div, Finset.sum_add_distrib]
   have hcross : (∑ i ∈ I, w i * balancedCrossMean (x i) (z i) (y i)) =
       ((∑ i ∈ I, w i * balancedCross (x i) (z i) (y i)) +
         (∑ i ∈ I, w i * balancedCross (z i) (x i) (y i)))/2 := by
-    simp only [balancedCrossMean, mul_div, mul_add, Finset.sum_div, Finset.sum_add_distrib]
+    simp only [balancedCrossMean, mul_div, mul_add, ← Finset.sum_div, Finset.sum_add_distrib]
   have hleft' := min_le_left (∑ i ∈ I, w i * balancedCross (x i) (z i) (y i))
     (∑ i ∈ I, w i * balancedSame (x i) (z i) (y i))
   have hright' := min_le_left (∑ i ∈ I, w i * balancedCross (z i) (x i) (y i))
@@ -79,7 +79,7 @@ theorem balanced_finite_mixture_separation {ι : Type*}
       have h := (balanced_cross_separation (hu i hi).1 (hu i hi).2
         (hv i hi).1 (hv i hi).2 (hy i hi).1 (hy i hi).2).2
       exact ⟨i,hi,mul_lt_mul_of_pos_left h hiw⟩
-  simp only [mul_div, Finset.sum_div] at hfalse htrue
+  simp only [mul_div, ← Finset.sum_div] at hfalse htrue
   constructor <;> linarith [hm.1,hm.2]
 
 end RateThreshold
