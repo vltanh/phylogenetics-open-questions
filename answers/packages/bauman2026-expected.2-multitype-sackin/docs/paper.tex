@@ -1,0 +1,385 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\one}{\boldsymbol 1}
+\title{Sackin asymptotics for finite-type and direct-children speciation models}
+\author{Formal Phylogenetics Research Draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Bauman and Rosenberg ask for Sackin results when daughter
+speciation rates follow rules beyond their conserved split model.
+For a finite irreducible type space with positive speciation rates
+and arbitrary joint daughter laws, we give an exact polynomial
+count-state recurrence for the Sackin mean. The normalized Sackin
+index at the time of the \(n\)th leaf tends almost surely and in
+each finite \(L^p\) to a Perron coefficient. Its centered per-leaf
+version has an almost sure finite limit. The leading coefficient
+is at least the Yule coefficient, with equality precisely for
+equal type rates. For the separate direct-children-only reset
+model, we give two scalar recurrences and an explicit convergent
+series for the correction to the Yule mean.
+\end{abstract}
+
+\section{The source question and models}
+The Sackin index of a rooted tree is the sum of its leaf depths,
+with depth zero at the root. Bauman and Rosenberg's general biased
+speciation model selects a leaf in proportion to its rate \(p\)
+and gives the daughters rates \(p(1-X)\) and \(pX\). They ask
+in Section 5, p.~16, for results with other daughter assignment
+rules~\cite{br}. Their split conserves the sum of rates, a property
+not assumed here.
+
+Fix \(d\) types. Type \(i\) has a positive rate \(\lambda_i\)
+and splits into two daughters with an arbitrary joint law on
+their types. The law depends only on the selected parent's type,
+and random choices for distinct splits are independent. At each
+discrete step choose a leaf proportional to its rate, and keep
+the types and rates of the untouched leaves. Equivalently in
+continuous time every live leaf has its own exponential clock at
+its type rate. The first clock to ring selects the next split.
+We use the stopped tree when the total number of leaves first
+equals \(n\).
+
+Multitype pure-birth trees are established phylogenetic
+models. Popovic and Rivas~\cite{pr} also allow type changes
+between births and study type, cherry and pendant statistics.
+Dragomir, Allman and Rhodes~\cite{dar} study identifiability
+in a model with same-type daughters at birth and type switching
+along branches. Georgii and Baake~\cite[Theorems 2.1, 3.1 and
+4.1]{gb} give continuous-time population and ancestral-process
+results for multitype branching. We work with types fixed between
+births and give exact first moments and a depth law on the
+fixed-leaf-count scale. We also treat model M--2 in
+Kersting, Wicke and Fischer's Table 4~\cite{kwf}, where
+untouched leaves can have their rates reset at each step.
+
+\section{Exact finite recurrence}
+Write \(\mathbf c=(c_i)\) for the type counts and
+\(D_i\) for the sum of leaf depths of type \(i\). Let
+\(P_n(\mathbf c)\) be the probability of the count vector when
+there are \(n\) leaves, and put
+\(U_{n,j}(\mathbf c)=\E[D_j\mathbf1_{\{\mathbf C=\mathbf c\}}]\).
+Write \(\nu_i(\mathbf b)\) for the probability that a type-\(i\)
+split creates daughter count vector \(\mathbf b\). Its
+coordinates sum to two.
+
+\begin{theorem}[Count-state recursion]\label{thm:finite}
+Starting at one type-\(i_0\) leaf of depth zero, set
+\(P_1(\mathbf e_{i_0})=1\) and all the depth sums at size
+one to zero. For each \(c_i>0\) and daughter outcome
+\(\mathbf b\), set
+\[
+ \mathbf c'=\mathbf c-\mathbf e_i+\mathbf b,\qquad
+ q=\nu_i(\mathbf b)\frac{\lambda_i c_i}{\sum_j\lambda_j c_j}.
+\]
+Add \(q P_n(\mathbf c)\) to \(P_{n+1}(\mathbf c')\) and
+add the following to \(U_{n+1,j}(\mathbf c')\):
+\[
+ q\left[U_{n,j}(\mathbf c)
+ +(b_j-\mathbf1_{\{i=j\}})\frac{U_{n,i}(\mathbf c)}{c_i}
+ +b_jP_n(\mathbf c)\right].
+\]
+The exact mean is \(\sum_{\mathbf c,j}U_{n,j}(\mathbf c)\).
+For fixed \(d\), the computation uses \(O(n^d)\) arithmetic
+operations through size \(n\).
+\end{theorem}
+
+\begin{proof}
+Conditional on selecting type \(i\), all its \(c_i\)
+leaves are chosen uniformly. Given the current depths, a
+selected leaf of depth \(h\) contributes
+\((b_j-\mathbf1_{\{i=j\}})h+b_j\) to the change
+in \(D_j\). The expected selected depth given the current
+state of the tree and selected type is \(D_i/c_i\), and the
+transition probability to each daughter outcome depends on
+the counts alone. Multiplying by the count-state indicator
+and taking expectations gives the recursion. The number of
+count vectors at size \(m\) is
+\(\binom{m+d-1}{d-1}\), and each has a number of outcomes
+bounded in terms of \(d\). Summing over \(m\le n\) gives the
+stated arithmetic complexity.
+\end{proof}
+
+\section{A fixed-size Perron law}
+Let \(M_{ji}\) be the mean number of type-\(j\) daughters
+of a type-\(i\) split. Define
+\[
+ \Lambda=\operatorname{diag}(\lambda_i),\qquad
+ A=(M-I)\Lambda,\qquad B=M\Lambda .
+\]
+Assume the directed graph of mean type transitions is
+irreducible. Thus \(A\) has Perron exponent \(\alpha\), and
+positive right and left eigenvectors \(v,w\), normalized by
+\(\one^Tv=w^Tv=1\). Its column sums are \(\lambda_i\),
+so \(\alpha=\sum_i\lambda_i v_i>0\).
+Write \(\beta=w^TBv\), and \(S_n\) for the Sackin index at
+size \(n\).
+
+\begin{theorem}[Growth and centered limit]\label{thm:asymptotic}
+From any initial type,
+\[
+ \frac{S_n}{n\log n}\longrightarrow\frac{\beta}{\alpha}
+ \quad\text{almost surely and in }L^p\quad(1\le p<\infty).
+\]
+Moreover \(S_n/n-(\beta/\alpha)\log n\) converges almost
+surely to a finite random variable. The coefficient
+satisfies \(\beta/\alpha\ge2\), with equality if and only
+if all the rates \(\lambda_i\) are equal.
+\end{theorem}
+
+\begin{proof}
+Let \(Z(t),D(t),D_2(t)\) be the population vector, the
+vector of sums of depths, and the vector of sums of squared
+depths at time \(t\). The branching-rate generator gives
+the drifts
+\begin{equation}\label{eq:drifts}
+ A Z,qquad A D+B Z,qquad A D_2+2B D+B Z ,
+\end{equation}
+respectively. Indeed a type-\(i\) split of depth \(h\)
+removes one individual with that depth and creates two of
+depth \(h+1\) in the daughter types. The population is
+bounded above on finite intervals by an ordinary Yule
+population of rate \(\lambda_{\max}\) on a coupled space,
+so all polynomial moments needed to take expectations of
+these drifts are finite. Explicitly, the inter-event rate
+at population size \(n\) is between
+\(n\lambda_{\min}\) and \(n\lambda_{\max}\), which gives
+both the non-explosion and the stated bound. From
+\eqref{eq:drifts} and \(\|e^{At}\|=O(e^{\alpha t})\),
+\[
+ \E\|Z(t)\|=O(e^{\alpha t}),\quad
+ \E\|D(t)\|=O((1+t)e^{\alpha t}),\quad
+ \E\|D_2(t)\|=O((1+t)^2e^{\alpha t}) .
+\]
+Let \(M_Z,M_D\) be the drift-compensated
+martingales for \(Z,D\). A population increment is
+bounded, and a depth-vector increment at a leaf of depth
+\(h\) has squared norm \(O((h+1)^2)\). Hence the expectations
+of their quadratic variation rates are at most
+\(C e^{\alpha t}\) and \(C(1+t)^2e^{\alpha t}\),
+respectively. Here and below vector martingale norm estimates
+may be applied coordinate by coordinate.
+
+Set \(P=vw^T\), \(Q=I-P\), and \(T=A-\alpha I\). The
+semigroup \(e^{Tt}Q\) decays exponentially. We record the
+consequences of the bracket bounds used below. For either
+martingale \(M\), write
+\[
+ J_M(t)=\int_0^t e^{-\alpha s}\,dM(s),\qquad
+ K_M(t)=\int_0^t e^{T(t-s)}Q,dJ_M(s).
+\]
+The square-integrable martingale \(J_M\) has a finite
+limit. Its squared tail bound is
+\(O((1+t)^2 e^{-\alpha t})\) by martingale isometry.
+Doob's inequality applied to each integer-time tail and
+Borel--Cantelli give
+\(\sup_{s\ge k}\|J_M(s)-J_M(\infty)\|=O(e^{-\delta k})\)
+almost surely for some \(\delta>0\). Also
+\[
+ \E\|K_M(t)\|^2
+ \le C\int_0^t e^{-2\delta_0(t-s)}(1+s)^2e^{-\alpha s}\,ds
+\]
+for some \(\delta_0>0\). This is exponentially small
+after reducing the exponent. Borel--Cantelli gives
+exponential decay of \(K_M\) at integer times. Between
+integers the identity
+\(dK_M=T K_M\,dt+Q\,dJ_M\) bounds the supremum
+by its initial value and the supremum of the corresponding
+increment of \(J_M\), using Gronwall's inequality on a
+unit interval. This gives exponential decay along real times.
+
+Write \(\widetilde Z(t)=e^{-\alpha t}Z(t)\).
+Variation of constants, projection onto \(P,Q\), and
+the preceding estimates give
+\[
+ \widetilde Z(t)=Wv+O(e^{-\delta' t})\quad\text{almost surely},
+ \qquad W=w^T Z(0)+w^T J_{M_Z}(\infty),
+\]
+for some \(\delta'>0\). This is the population martingale
+limit. It is nonnegative, with \(\E W=w_{i_0}>0\) from
+any starting type, since it is an \(L^2\)-bounded
+martingale. In this pure-birth process it is strictly
+positive almost surely. In fact at the time \(\tau_n\)
+of size \(n\), the branching property writes \(W\) as
+\(e^{-\alpha\tau_n}\) times the sum of \(n\) independent
+future limits conditional on the current types. If
+\(q=\max_i\Prb_i(W=0)\), then \(q<1\) by the positive
+mean for each type, and \(\Prb(W=0)\le q^n\) for every
+\(n\).
+
+Now put \(\widetilde D(t)=e^{-\alpha t}D(t)\).
+Its Perron coordinate is
+\[
+ w^T\widetilde D(t)
+ =\beta Wt+w^TJ_{M_D}(t)+
+   \int_0^t w^TB(\widetilde Z(s)-Wv)\,ds .
+\]
+The initial depth is zero. The last two terms converge by
+the martingale and exponential bounds. In the stable
+subspace the corresponding variation-of-constants formula
+has martingale term \(K_{M_D}(t)\) and forcing
+\(Q B\widetilde Z(t)\). The latter tends to \(W Q Bv\),
+so stability gives
+\[
+\begin{aligned}
+ \widetilde D(t)-\beta Wt v &\longrightarrow vJ+W H,\\
+ J&=w^T J_{M_D}(\infty)+\int_0^\infty
+           w^TB(\widetilde Z(s)-Wv)\,ds,\\
+ H&=\int_0^\infty e^{Ts} Q Bv\,ds .
+\end{aligned}
+\]
+All these claims hold almost surely along real times.
+
+Because \(\one^Tv=1\), at the time of size \(n\) one has
+\(n=e^{\alpha\tau_n}(W+O(e^{-\delta'\tau_n}))\).
+Thus \(\tau_n=(\log n-\log W)/\alpha+o(1)\).
+Dividing by \(n\) in the depth formula and using
+\(\tau_n e^{-\delta'\tau_n}\to0\) shows that the centered
+per-leaf limit is
+\[
+ \frac{J}{W}+\one^TH-\frac{\beta}{\alpha}\log W .
+\]
+This proves the almost sure assertions.
+
+For moment convergence use the height \(H_n^{\max}\) at
+size \(n\). With independent mean-one exponentials for
+the inter-event times, \(\tau_n\) is bounded above by
+\(\sum_{j<n}E_j/(j\lambda_{\min})\). For
+\(\theta=\lambda_{\min}/2\) its exponential moment is at
+most \(C\sqrt n\), from the product
+\(\prod_{j<n}(1-1/(2j))^{-1}\). Each fixed binary
+address of depth \(h\) requires \(h\) ancestral clock
+durations, whose sum is at least
+\(\lambda_{\max}^{-1}\) times a sum of \(h\) independent
+mean-one exponentials on the natural clock coupling.
+The probability of reaching any of the \(2^h\) addresses
+by time \(t\) is therefore at most
+\(e^{3\lambda_{\max}t}2^{-h}\), using the negative
+exponential moment at parameter 3. Taking
+\(t=\eta h\) with \(\eta=\log 2/(6\lambda_{\max})\)
+gives
+\[
+ \Prb(H_n^{\max}\ge h)
+ \le C\sqrt n\,e^{-\theta\eta h}+2^{-h/2}.
+\]
+This bound gives a uniform exponential tail for
+\(H_n^{\max}/\log n\) beyond a sufficiently large constant,
+for \(n\ge2\). Since \(S_n/n\le H_n^{\max}\), it supplies
+uniform integrability of every fixed power of
+\(S_n/(n\log n)\). The leading almost sure limit thus
+holds in every finite \(L^p\).
+
+Finally put \(\bar\lambda=\sum_i w_i v_i\lambda_i\).
+Since \(B=A+\Lambda\) we have \(\beta=\alpha+\bar\lambda\).
+The flow \(F_{ji}=w_j B_{ji}v_i/\beta\) has matching
+row and column marginals
+\(w_i v_i(\alpha+\lambda_i)/\beta\). Therefore
+\[
+ 0=\sum_{i,j}F_{ji}\log(w_i/w_j)
+ \le \sum_{i,j}F_{ji}(w_i/w_j-1)
+ =\frac{2\bar\lambda-\beta}{\beta}.
+\]
+The last equality uses the column sums \(2\lambda_i\) of
+\(B\). This gives \(\bar\lambda\ge\alpha\).
+Equality forces \(w_i=w_j\) on each positive flow edge.
+Irreducibility forces \(w\) to be constant, which gives
+\(\lambda_i=\alpha\) for all \(i\) by the column sums of
+\(A\). Conversely equal rates give \(\alpha=\lambda_i\)
+and \(\beta=2\alpha\).
+\end{proof}
+
+For a two-type example, if every split produces one child of
+each type and the rates are \(a,b\), the matrix \(A\)
+has off-diagonal entries \(b,a\) and zero diagonal. Hence
+\(\alpha=\sqrt{ab}\), and both products \(w_i v_i\)
+equal \(1/2\). The coefficient is
+\[
+ 1+\frac{a+b}{2\sqrt{ab}},
+\]
+which equals \(9/4\) at \((a,b)=(1,4)\). The coefficient
+can become arbitrarily large as the rate ratio increases.
+
+\section{The direct-children-only reset model}
+At each split give the two new daughters positive relative
+rates \(l,r\) and reset all other surviving rates to one.
+Start with one leaf. This includes symmetric DCO of
+Kersting, Wicke and Fischer~\cite[Table 4, M--2]{kwf}
+when \(l=r=\zeta\). It differs from the preceding model
+in that rate changes can affect untouched leaves.
+
+\begin{theorem}[Reset-model expectation]
+Put \(a=l+r-2\) and let \(s_n=\E S_n\) and \(d_n\)
+be the expected common depth of the newest two leaves.
+For \(n\ge2\), initialize \((s_2,d_2)=(2,1)\) and use
+\[
+ e_n=\frac{s_n+a d_n}{n+a},\qquad
+ s_{n+1}=s_n+e_n+2,\qquad d_{n+1}=e_n+1 .
+\]
+Let \(z_n=s_n/n\), \(\epsilon_n=d_n-z_n\), and
+\(H_n=\sum_{j=1}^n j^{-1}\). Then
+\[
+ s_n=2n(H_n-1)+n C(a)+O(1),\qquad
+ C(a)=\sum_{j=2}^{\infty}
+           \frac{a\epsilon_j}{(j+a)(j+1)} .
+\]
+\end{theorem}
+
+\begin{proof}
+The two newest leaves have equal depth and total rate
+\(2+a\). Every other leaf has rate one. The rate-weighted
+mean depth of the parent is therefore
+\((S_n+a\cdot\text{recent depth})/(n+a)\). The Sackin
+increment is the parent depth plus two, and its daughters'
+depth is the parent depth plus one. Taking expectations
+gives the first formulas. Algebra gives
+\[
+ \epsilon_{n+1}=1-\frac2{n+1}
+   +\frac{a n}{(n+a)(n+1)}\epsilon_n,
+ \qquad
+ z_{n+1}-z_n=
+ \frac2{n+1}+\frac{a\epsilon_n}{(n+a)(n+1)} .
+\]
+The coefficient of \(\epsilon_n\) tends to zero, so the
+sequence is bounded and tends to one. The correction
+series is absolutely convergent with tail \(O(1/n)\),
+proving the expansion. More explicitly, if
+\(N\ge\max(2,4|a|)\), let
+\(L=\max(2,|\epsilon_N|)\). The first recursion bounds
+\(|\epsilon_j|\le L\) for \(j\ge N\), giving a
+tail at most \(2|a|L/N\) in absolute value.
+\end{proof}
+
+\section*{Credits}
+Daniel J. Bauman and Noah A. Rosenberg posed the question.
+Sophie J. Kersting, Kristina Wicke and Mareike Fischer catalogued
+the direct-children-only model. The-Anh Vu-Le curates the question.
+OpenAI Codex assisted with the analysis, exact checks and draft
+formalization.
+\begin{thebibliography}{9}
+\bibitem{br} D. J. Bauman and N. A. Rosenberg.
+Expected value of the Sackin index under biased speciation models.
+\emph{J. Math. Biol.} 93, 55, 2026.
+\href{https://doi.org/10.1007/s00285-026-02465-4}{DOI}.
+\bibitem{kwf} S. J. Kersting, K. Wicke and M. Fischer.
+Tree balance in phylogenetic models. \emph{Phil. Trans.
+R. Soc. B} 380, 20230303, 2025.
+\href{https://doi.org/10.1098/rstb.2023.0303}{DOI}.
+\bibitem{pr} L. Popovic and M. Rivas. Topology and inference
+for Yule trees with multiple states.
+\href{https://doi.org/10.1007/s00285-016-0992-6}{DOI}, 2016.
+\bibitem{dar} D. Dragomir, E. S. Allman and J. A. Rhodes.
+Parameter identifiability of a multitype pure-birth model of
+speciation. \href{https://doi.org/10.1089/cmb.2022.0330}{DOI}, 2023.
+\bibitem{gb} H.-O. Georgii and E. Baake.
+Supercritical multitype branching processes: the ancestral types of
+typical individuals. \href{https://arxiv.org/abs/math/0302049}{arXiv:math/0302049},
+2003.
+\end{thebibliography}
+\end{document}
