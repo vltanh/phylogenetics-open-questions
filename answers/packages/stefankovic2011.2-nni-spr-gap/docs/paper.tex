@@ -1,0 +1,515 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{An NNI--SPR mixing separation for short-edge Jukes--Cantor data}
+\author{The-Anh Vu-Le\\Formal Phylogenetics\\With assistance from OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a two-tree mixture in which topology chains using only
+nearest-neighbor interchange (NNI) mix exponentially slowly in
+alignment length and the subtree-prune-and-regraft (SPR) heat
+bath mixes in a number of steps polynomial in the number of taxa.
+Both chains target the same integrated single-tree Jukes--Cantor
+posterior. The five-taxon core has a strict weighted split
+minimum for NNI separated from the unique global minimum by
+one leaf regraft. Grafting a common pendant clade extends the
+construction to every larger taxon count. A short-edge likelihood
+expansion for a fixed-rate Jukes--Cantor mixture and a finite
+posterior comparison carry the split certificate over to
+independent observed sites. For a single generating topology,
+an exact census through nine taxa gives a separate bound on
+barriers visible to the leading weighted split score.
+\end{abstract}
+
+\section{Model and result}
+Let $n$ be the number of leaves and $N$ the number of independent
+site patterns. All trees are unrooted, binary and leaf-labelled.
+The inference model is the four-state Jukes--Cantor (JC) model
+with its rate scale fixed. Normalize its generator to diagonal
+$-1$ and off-diagonal $1/3$, with uniform stationary distribution.
+The fidelity on length $t$ is $e^{-4t/3}$. Use a uniform topology
+prior and, for each topology, a proper branch-length density
+positive on the open positive orthant. Independent exponential
+branch priors are an example. We integrate the lengths to obtain
+the topology posterior. We also give the result for topology
+weights defined by maximizing the likelihood over lengths.
+
+For NNI, a transition can exchange two of the four subtrees around
+one internal edge. For the SPR heat bath choose an edge uniformly
+and choose one of the two pruned sides uniformly on an internal edge.
+On a pendant edge prune the leaf side. Remove the chosen subtree,
+suppress the exposed degree-two vertex, and draw a regrafting edge
+on the remainder with probability proportional to the target
+weight of the regrafted tree. The old regrafting edge is among
+the choices. For a given oriented cut, the detached subtree and
+the remainder are the same when the move is reversed. Hence
+the heat bath satisfies detailed balance, term by term if a
+transition has multiple descriptions. This is the construction
+of \cite[Section 1.2]{StefVigoda} with the weights specified here.
+Write $\tau_{\rm mix}$ for the worst-start time to total variation
+distance $1/(2e)$.
+
+\begin{theorem}[NNI--SPR separation]\label{thm:main}
+For every $n\ge5$ there are two JC generating trees, with the
+same fixed generator and positive edge lengths in $[s,3s]$,
+whose equal mixture has the following property for all
+sufficiently small $s>0$. For all sufficiently large $N$,
+with probability at least $1-\exp(-c_0 N)$ over $N$
+independent mixture sites, the SPR heat bath mixes in
+$O(n^3)$ transitions, while every stationary chain on
+topologies supported on NNI moves and self-loops has
+$\tau_{\rm mix}\ge\exp(c_1 N)$. The chains target the
+same integrated JC topology posterior. The assertions
+also hold when both chains target the normalized
+profile likelihood. The constants $c_0,c_1>0$
+and the threshold for $N$ may depend on the generating
+pair, $n$ and $s$.
+\end{theorem}
+
+This is a separation in the number of transitions. It does
+not give an upper bound on the computation required for
+exact integrated weights. The high-probability and
+sufficiently-short-branch assumptions have their order
+fixed as in the short-edge literature.
+
+\section{The five-leaf split certificate}
+For a split $R$, write $\operatorname{cut}_R(T)$ for the
+smallest number of edges whose removal separates the two
+parts of $R$. Equivalently it is the parsimony score of the
+binary character constant on each side with opposite
+states. A five-leaf tree is specified by its two disjoint
+cherries. A pair of taxa defining a cherry split has cut
+score $1$ if that cherry occurs and $2$ otherwise, since
+cutting the two pendant edges always works.
+
+Use taxa $0,1,2,3,4$ and identify each cherry with its
+unordered pair. Define
+\[
+ T_0=\{04,12\},\qquad T_1=\{03,14\}.
+\]
+Give weight $1,2,3,1$ to the four corresponding splits
+$12,04,14,03$. For this integer core score $C$, each tree
+has value $14$ minus the total weight of its displayed
+cherries. The unique minimum is $T_1$ with score $10$,
+and $C(T_0)=11$. An NNI neighbor of $T_0$ keeps one of its
+cherries and changes the other. Its four neighbors,
+$\{03,12\}$, $\{04,13\}$, $\{04,23\}$ and $\{12,34\}$,
+have scores $12,12,12,13$. Pruning leaf $4$ and
+reattaching to the pendant edge of leaf $1$ instead
+moves directly from $T_0$ to $T_1$.
+
+\begin{lemma}[A decreasing SPR route from every core tree]\label{lem:core}
+Every five-leaf tree distinct from $T_1$ has a strictly
+score-decreasing leaf-SPR move. At most two score-decreasing
+leaf moves reach $T_1$.
+\end{lemma}
+\begin{proof}
+Two different trees obtained by attaching the same leaf
+to the same four-leaf tree differ by a leaf-SPR. For a
+specified tree and a deleted leaf, the remaining quartet
+split has on one side a cherry avoiding that leaf.
+Applying this criterion to the fifteen disjoint
+cherry pairs gives the following leaf witnesses for
+moving directly to $T_1$:
+\[
+\begin{array}{c|rrrrrr}
+T&02,14&04,12&14,23&03,12&04,23&03,24\\
+\text{leaf}&0&4&0&1&0&1\\[2pt]
+T&12,34&01,23&01,24&02,13&02,34&13,24\\
+\text{leaf}&4&0&1&3&3&1
+\end{array}
+\]
+The two other trees $\{04,13\}$ and $\{01,34\}$ have
+scores $12$ and $14$. From them delete and reattach leaf
+$4$ and leaf $1$, respectively, to reach $\{02,14\}$
+with score $11$. The witnesses can be checked by
+deleting the stated leaf in both trees.
+\end{proof}
+
+\section{Lifting to more taxa}
+Replace taxon $2$ in both $T_0$ and $T_1$ by a common
+rooted binary clade $G$ whose leaf set has size $n-4$.
+If $n=5$ it consists just of leaf $2$. Write the lifted
+trees as $U_0,U_1$. A core split means the split on the
+larger set obtained by putting every leaf of $G$ on the
+side formerly containing $2$. The extra splits are the
+nontrivial rooted clades of $G$, including the whole
+clade at its stem when it has size greater than one.
+They are all common to $U_0$ and $U_1$.
+Give the core splits weights as before and the extra
+splits weight $2$. The resulting score is
+\[
+       C_n(U)=\sum_R w_R\operatorname{cut}_R(U).
+\]
+We omit singleton splits throughout since their contribution
+is constant.
+
+\begin{proposition}[Lifted strict trap and SPR descent]\label{prop:lift}
+The lifted $U_0$ has strictly smaller $C_n$ than each of its
+NNI neighbors. The lifted $U_1$ uniquely minimizes $C_n$.
+Every $U\ne U_1$ has a strictly score-decreasing SPR move.
+The range of the integer score is $O(n^2)$.
+\end{proposition}
+\begin{proof}
+A binary character that is constant on a displayed clade
+has the same parsimony score when the clade is replaced
+by a single leaf of that state. For a prescribed state
+on the parent side of the entering edge, the minimal
+contribution is zero for a matching state and one for
+a different state. It is attained by putting the
+observed state throughout the clade.
+
+If any extra split is absent, take an inclusion-minimal
+missing clade $D$ of $G$. Its two child clades are displayed
+in $U$, counting singletons. Prune the second child and
+regraft it beside the first. This installs $D$. All target
+splits inside either child were already displayed by
+minimality, and their child subtrees are retained. For
+every remaining target split, including $D$ itself,
+both children have the same state. Deleting the second
+child cannot increase its parsimony score. Attaching
+that child beside the first, which is constant in the
+same state, does not add a change to an optimal
+reconstruction on the pruned tree. This uses the
+displayed-clade observation. Therefore no target cut
+score increases and the score of $D$ strictly falls.
+
+A tree displaying all extra splits displays the whole
+rooted clade $G$. Their score contribution is constant.
+Collapsing $G$ to leaf $2$ preserves the remaining cut
+scores. If the core is not $T_1$, use a core move from
+Lemma~\ref{lem:core}, moving the whole clade when a move
+uses leaf $2$. This proves strict descent from every
+tree but $U_1$ and hence uniqueness of the global
+minimum.
+
+For an NNI on a core edge of $U_0$, the corresponding
+core changes by one NNI and has higher score. For an
+NNI on an edge inside $G$ or on its stem, restrict
+to one representative leaf of $G$ and the four core
+leaves outside. At most three of the four incident
+subtrees survive, so the restriction to those five
+leaves is unchanged. Thus no core cut score can
+decrease, by restriction of any parsimony reconstruction.
+The move replaces a displayed extra split, increasing
+its cut score, while all extra cut scores were already
+at their minimum. Finally there are $O(n)$ scored splits,
+all weights are at most $3$, and each cut score is at
+most $n$ by cutting singleton edges.
+\end{proof}
+
+\section{Transfer from the split score to the posterior}
+\begin{lemma}[Short-edge mixture expansion]\label{lem:expansion}
+Fix finitely many generating JC trees, all using the fixed
+normalized generator, and finite positive coefficients
+$\alpha_{j,e}$ for their edge lengths $s\alpha_{j,e}$.
+Use fixed mixture masses $\omega_j>0$ summing to one.
+For each split $R$ write $\beta_R$ for the sum of
+$\omega_j\alpha_{j,e}$ over generating edges with that
+split. Let $P_s$ be the mixture on complete patterns.
+For an inference topology $T$, optimize the expected
+log likelihood over its JC branch lengths. Then, uniformly
+over the finitely many $n$-leaf topologies with $n$ fixed,
+\begin{equation}\label{eq:expansion}
+ \ell_T(P_s)=-\log4+A(T)s\log s+
+                   O\bigl(s\log\log(1/s)\bigr),\qquad
+ A(T)=\sum_R\beta_R\operatorname{cut}_R(T).
+\end{equation}
+\end{lemma}
+\begin{proof}
+By expanding the JC kernel at length zero in each
+component, every constant pattern has probability
+$1/4+O(s)$. For each supported split $R$ and each
+ordered pair of distinct states assigned to the two
+sides of a fixed orientation of that split, the
+probability is $s\beta_R/12+O(s^2)$. All other
+nonconstant patterns have probability $O(s^2)$.
+These are the constant, one-substitution and remaining
+cases of the expansion in \cite[Lemma 2.1]{StefVigoda},
+here averaged over components.
+
+As a lower bound fit every inference edge at length
+$s$. A pattern needing $k$ changes has probability
+$\Theta(s^k)$ by summing internal states and taking
+a minimum-change term for the lower bound. Its log
+probability is $k\log s+O(1)$. The constant patterns
+contribute $-\log4+O(s)$. Summing the supported and
+remaining patterns gives $-\log4+A(T)s\log s+O(s)$.
+
+For the upper bound, first exclude fitted trees with an
+edge length greater than $s\log^2(1/s)$ from improving
+that lower bound for small $s$. On the opposite sides
+of such an edge choose two leaves. Under fitted JC, the
+probability that both equal a particular state is
+$(1+3e^{-4t/3})/16$ at their path length $t$. This
+bounds the probability of the corresponding constant
+pattern from above. Since their path includes the
+long edge, the bound is at most
+$(1/4)(1-cs\log^2(1/s))$ for some $c>0$ and sufficiently
+small $s$. The constant patterns alone give a log
+score at most $-\log4-c's\log^2(1/s)+O(s)$
+for some $c'>0$. Dropping the other nonpositive log
+terms keeps an upper bound. This is below the displayed
+lower bound for all small $s$.
+
+With all fitted edges at most $s\log^2(1/s)$, a
+supported split character with minimum cut $k$
+has fitted probability at most
+$O((s\log^2(1/s))^k)$ by the minimum number of
+off-diagonal factors in its likelihood terms. Also
+each constant pattern has fitted probability at most
+$1/4$. Sum the log bounds with the generating
+probabilities and again drop the remaining
+nonpositive terms. This yields the upper half of
+\eqref{eq:expansion}. The finite tree space at fixed
+$n$ makes the constants uniform.
+\end{proof}
+
+\begin{lemma}[Exponential ordering of topology weights]\label{lem:weight}
+Fix $s>0$ and a generating mixture as above. For any
+strict expected likelihood comparisons among the
+finite set of topologies, with probability
+$1-\exp(-c_0N)$ for sufficiently large $N$, each
+higher expected-score topology has empirical weight
+at least $\exp(c_1 N)$ times that of the lower. Here
+the weights may be integrated under the stated priors
+or maximized over the lengths.
+\end{lemma}
+\begin{proof}
+Write $P=P_s$ and $\widehat P$ for the empirical
+frequencies. All pattern probabilities of $P$ are
+positive because the generating lengths are positive.
+For any fixed nonzero tolerance, Hoeffding's inequality
+and a union bound give exponential concentration of
+$\widehat P$ in the finite pattern simplex. On a
+sufficiently small event of this form, all empirical
+frequencies are at least half the minimum of $P$.
+
+Consider the JC likelihood closure given by edge
+fidelities in $[0,1]$. It is compact and includes
+the uniform law on all leaf patterns. For any fitted
+law with a pattern probability too small, that single
+pattern makes the log likelihood worse than this
+uniform reference, uniformly for $P$ and for the
+empirical frequencies on the event. Thus empirical
+and population maximizers can be restricted to a
+common positive probability floor. The finite
+log-likelihood sum then converges uniformly on that
+restricted set, with deviations as small as needed
+by choosing the frequency tolerance. The same
+supremums are approached by positive finite branch
+lengths, since their laws are dense in the
+closure and the population maximizers have
+positive pattern probabilities.
+
+Integrated likelihood is bounded above by the
+profile maximum times the topology prior mass.
+For a lower bound, choose positive finite lengths
+with expected score arbitrarily close to the
+topology's supremum. A small neighborhood
+has positive prior mass and can be chosen so all
+pattern probabilities stay positive and its expected
+score remains close to that supremum. The same
+empirical frequency event then bounds the likelihood
+uniformly below on that neighborhood. Its
+fixed prior mass contributes only $O(1)$ to log
+weight. Take the tolerances smaller than a fixed
+fraction of the smallest strict comparison gap
+and take $N$ sufficiently large.
+\end{proof}
+
+In the construction of Theorem~\ref{thm:main}, use
+$U_0,U_1$ with equal mixture masses. Use lengths
+$s,2s$ on their respective core edges $12,04$ in $U_0$,
+and $s,3s$ on $03,14$ in $U_1$.
+Use length $s$ on all extra internal edges and length
+$2s$ on each pendant edge. Thus $A(T)=C_n(T)/2$
+plus a constant. Choose $s$ sufficiently small
+that every strict $C_n$ comparison gives the reverse
+ordering of expected log likelihood, by
+Lemma~\ref{lem:expansion}. By Lemma~\ref{lem:weight},
+for all strict score comparisons $C_n(x)>C_n(y)$,
+the weight ratio $w(x)/w(y)$ is at most
+$\xi=\exp(-cN)$ on a single high-probability event.
+
+\section{Slow NNI and fast SPR}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $d=2(n-3)$ and $M=(2n-5)!!$, the number of states.
+At $U_0$, any NNI neighbor has posterior mass at most
+$\xi$ times that of $U_0$ by Proposition~\ref{prop:lift}.
+Stationarity alone gives
+$\pi(U_0)P(U_0,y)\le\pi(y)$ for each $y$, so the probability
+of leaving $U_0$ in one transition is at most $d\xi$.
+After $t$ steps started at $U_0$, the probability of
+still being there is at least $1-td\xi$. Its stationary
+mass is at most $\xi$ because $U_1$ has lower score.
+Taking $t=\lfloor(4d\xi)^{-1}\rfloor$ gives the
+exponential lower bound after adjusting the
+constant in the exponent.
+
+For SPR, let $D(x)=C_n(x)-C_n(U_1)$ and
+$L=\max_x D(x)=O(n^2)$. At any $x\ne U_1$,
+some oriented cut has a regrafting option of
+strictly smaller score. The cut is chosen with
+probability at least $1/(2(2n-3))$. There are at most
+$2n$ reattachment options. Conditional on choosing
+that cut, the chance of sampling any option with
+score at least $C_n(x)$ is at most $2n\xi$, by comparison
+with the strictly better option. For every cut,
+the current tree remains an option, so the
+conditional chance of an increase is also at
+most $2n\xi$. The score is integral. For large
+$N$ the conditional drift at each $x\ne U_1$ is therefore
+\[
+  \E[D(X_{t+1})-D(X_t)\mid X_t=x]
+       \le -\frac{1-2n\xi}{2(2n-3)}+2n\xi L
+       \le -\frac{1}{16n}.
+\]
+Stop at the first hit of $U_1$. Summing the stopped drift
+inequality gives mean hitting time at most $16nL$.
+Markov's inequality bounds the chance of missing $U_1$
+by time $m=256nL$ by $1/16$. After hitting, the probability
+of leaving in at most $m$ steps is at most $m(M-1)\xi$:
+each transition probability from $U_1$ is bounded
+by the corresponding stationary mass ratio. The stationary
+mass off $U_1$ is itself at most $(M-1)\xi$. Using the point
+mass at $U_1$ in the total variation triangle inequality,
+the distance after $m$ steps is at most
+$1/16+(m+1)(M-1)\xi$, below $1/(2e)$ for large $N$.
+This proves the polynomial bound for either weight target.
+\end{proof}
+
+\section{Single generating topology and previous work}
+Štefankovič and Vigoda's Theorem 1.1 concerns iid patterns
+from a \emph{single} short-edge generating tree in a
+reversible four-state model with a positive off-diagonal
+generator. The branch lengths lie between
+$\alpha_{\min}\epsilon$ and $\epsilon$, with $\alpha_{\min}$
+fixed before choosing sufficiently small $\epsilon$,
+and $N$ sufficiently large after fixing the tree and
+lengths. It gives a heat-bath SPR mixing upper bound
+of $50n$ with probability greater than
+$1-\exp(-\sqrt N)$. Their Section 3 extends it to
+regular priors for posterior sampling. Their weighted
+split analysis and the open NNI comparison are in
+Sections 2 and 4. Our generating law has two components.
+Both our chains fit the same one-tree model.
+
+We also tested whether the leading score
+$A_{T^*,\alpha}$ itself can give a pure-data barrier for
+small $n$. For a fixed target $T^*$, represent a tree by
+its rooted cluster structure next to anchor leaf $0$.
+For each topology compute the vector of cuts of the
+target's $n-3$ nontrivial splits. Generate NNI moves
+by the two rooted rotations about each internal edge.
+From the target, traverse the reversed directed graph
+of componentwise nonincreasing NNI transitions.
+Exhaustive enumeration reaches every topology for
+each rooted target shape through nine taxa. At
+eight taxa this is eleven target shapes and $10{,}395$
+trees per shape. At nine taxa there are twenty-three
+target shapes and $135{,}135$ trees per shape.
+Factoring out label permutations fixing the anchor
+suffices for the conclusion. Thus through nine
+taxa each pure weighted split score admits a
+nonincreasing NNI path from every topology to the
+target for all strictly positive edge weights.
+
+The census bounds the part of a pure-likelihood barrier
+that follows from the leading split coefficient. Consider lazy
+Metropolis NNI for pure fixed-rate JC and define
+$B_s=O(s\log\log(1/s))$ as a common bound on the
+remainder in \eqref{eq:expansion}. With high probability
+for large $N$, every state on a componentwise
+nonincreasing path from $x$ has posterior mass at
+least $\pi(x)\exp(-O(NB_s))$ by the same empirical
+and prior comparison. Here one may use absolute
+log-weight deviations bounded by a fixed multiple
+of $B_s$ in Lemma~\ref{lem:weight}'s proof.
+For fixed $n\le9$ the census paths can be taken
+simple, with length at most $M-1$. The Dirichlet
+form yields a spectral gap at least
+$\exp(-O(NB_s))/(2dM(M-1))$:
+bound $\Var_\pi f$ by the mean of $(f(x)-f(T^*))^2$,
+telescope along each path and apply Cauchy--Schwarz.
+For any edge of that path, the lesser endpoint
+mass is at least $\pi(x)\exp(-O(NB_s))$, and the
+lazy Metropolis edge flow is the lesser endpoint
+mass divided by $2d$. Summing over at most $M$
+paths gives the claim. The usual lazy reversible
+mixing bound \cite[Chapter 12]{LPW} then makes
+$\log\tau_{\rm mix}=O(NB_s)+O_{n,s}(\log N)$
+on this event, since the minimum stationary mass
+has log inverse $O_{n,s}(N)$. Smaller likelihood
+terms can still create an exponential time scale
+at fixed $s$. A pure-data NNI--SPR separation in
+the full likelihood remains separate.
+
+The examples of Mossel and Vigoda \cite{MosselVigoda}
+and Štefankovič and Vigoda \cite{Pitfalls}
+give exponentially slow mixing for neighborhoods that
+already include SPR. Whidden and Matsen's posterior
+SPR graphs document multimodality and empirical effects
+of coupling \cite{Whidden}. The sampling scheme of
+Misra et al. introduces a different optimization-based
+chain \cite{Misra}. Fischer's Theorem 3 \cite{Fischer} compares a tree
+with its own NNI neighbors for complete sets of binary
+characters with a fixed low parsimony score on that tree.
+Our proof uses a low-posterior
+NNI trap with a direct SPR exit, and an improving
+SPR move everywhere off the unique posterior mode.
+The exact checks cover all 15 core states, the
+heat-bath kernel for synthetic split weights, and
+pendant-clade lifts through eight taxa.
+
+\paragraph{Attribution.}
+Daniel Štefankovič and Eric Vigoda posed the mixing comparison
+and developed the short-edge split expansion for a single tree.
+\mbox{OpenAI Codex} assisted with source review, proofs, exact
+checks and draft Lean statements under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{StefVigoda}
+D. \v{S}tefankovi\v{c} and E. Vigoda. Fast convergence of Markov chain Monte
+Carlo algorithms for phylogenetic reconstruction with homogeneous data
+on closely related species. \emph{SIAM Journal on Discrete Mathematics}
+25 (2011), 1194--1211. \href{https://doi.org/10.1137/100790550}{DOI}.
+\bibitem{MosselVigoda}
+E. Mossel and E. Vigoda. Limitations of Markov chain Monte Carlo algorithms
+for Bayesian inference of phylogeny. \emph{Annals of Applied Probability}
+16 (2006), 2215--2234. \href{https://doi.org/10.1214/105051600000000538}{DOI}.
+\bibitem{Pitfalls}
+D. \v{S}tefankovi\v{c} and E. Vigoda. Pitfalls of heterogeneous processes
+for phylogenetic reconstruction. \emph{Systematic Biology} 56 (2007),
+113--124. \href{https://doi.org/10.1080/10635150701245388}{DOI}.
+\bibitem{Whidden}
+C. Whidden and F. A. Matsen IV. Quantifying MCMC exploration of phylogenetic
+tree space. \emph{Systematic Biology} 64 (2015), 472--491.
+\href{https://doi.org/10.1093/sysbio/syv006}{DOI}.
+\bibitem{Misra}
+N. Misra, G. E. Blelloch, R. Ravi and R. Schwartz. An optimization-based
+sampling scheme for phylogenetic trees. \emph{Research in
+Computational Molecular Biology}, LNBI 6577 (2011), 229--241.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3216103/}{Article}.
+\bibitem{Fischer}
+M. Fischer. On the correctness of maximum parsimony for data with few
+substitutions in the NNI neighborhood of phylogenetic trees.
+\emph{Annals of Combinatorics} 29 (2025), 615--635.
+\href{https://doi.org/10.1007/s00026-024-00725-y}{DOI}.
+\bibitem{LPW}
+D. A. Levin, Y. Peres and E. L. Wilmer. \emph{Markov Chains and
+Mixing Times}. American Mathematical Society (2009).
+\href{https://doi.org/10.1090/mbk/058}{DOI}.
+\end{thebibliography}
+\end{document}
