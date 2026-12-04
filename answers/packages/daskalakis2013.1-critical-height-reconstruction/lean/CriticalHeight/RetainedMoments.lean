@@ -92,7 +92,7 @@ theorem forget_ancestor_block_sums {α : Type*} (w : α → ℝ) (n : ℕ)
         blockSum (pairLeft w) n z ∧
     blockSum (fun x : α × α => w x.2) n (forgetAncestorBlock n z) =
         blockSum (pairRight w) n z := by
-  induction n generalizing z with
+  induction n with
   | zero => simp [blockSum]
   | succ n ih =>
       obtain ⟨hl, hr⟩ := ih z.2

@@ -33,8 +33,8 @@ def discreteMass {Ω : Type*} (p : DiscreteLaw Ω) (A : Ω → Prop) : ℝ := by
 def discreteMomentBound {Ω : Type*} (p : DiscreteLaw Ω) (X : Ω → ℝ) (m V : ℝ) : Prop :=
   ∃ v, HasSum (fun ω => p.weight ω * (X ω - m) ^ 2) v ∧ v ≤ V
 
-def discreteMixtureMass {Η : Type*} {Σ : Η → Type*} [∀ h, Fintype (Σ h)]
-    (p : DiscreteLaw Η) (q : ∀ h, Law (Σ h)) (A : ∀ h, Σ h → Prop) : ℝ :=
+def discreteMixtureMass {Η : Type*} {Ξ : Η → Type*} [∀ h, Fintype (Ξ h)]
+    (p : DiscreteLaw Η) (q : ∀ h, Law (Ξ h)) (A : ∀ h, Ξ h → Prop) : ℝ :=
   ∑' h, p.weight h * mass (q h) (A h)
 
 end CriticalHeight
