@@ -1,0 +1,309 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\emergencystretch=1em
+\newtheorem{theorem}{Theorem}
+\title{An indel process with spatial rates, copy origins and tandem slippage}
+\author{The-Anh Vu-Le\\\small Research directed by The-Anh Vu-Le with Codex assistance}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a continuous-time model for bounded words on a phylogeny with
+protected and hot regions, fresh insertions, explicit copy ancestry,
+and tandem expansion and contraction. A partition of positions records
+their common origins. A second partition records shared birth events.
+A finite calculation recovers posterior probabilities of either relation
+without identifying independent births on different branches. The
+unannotated likelihood has a smaller reversible Markov representation.
+In a three-state example, the relative rates of fresh insertion and
+copying vary the posterior of within-word homology arbitrarily while
+leaving the distribution of all tip words unchanged on every tree.
+\end{abstract}
+
+\section{Setting and scope}
+Redelings and Suchard \cite[p.~15]{rs} ask for a stochastic indel process
+that handles variable rates along a sequence, including regions where
+indels cannot occur, within-word homology from duplication, and tandem
+slippage. An ordinary alignment does not encode all copy-origin relations:
+one ancestral position can have more than one surviving descendant in
+a single word. It also does not establish whether repeated endpoint
+changes descend from the same historical event.
+
+This paper deals with abstract words over a finite alphabet and fixed
+bounded regions. A tree and its branch durations are inputs to its
+likelihood. The model can compare tree hypotheses using observed words,
+and return posterior probabilities of homology and shared events at fixed
+parameters. The bounded regions and a finite state space are essential
+to the proposed calculation. The result does not establish empirical
+accuracy or identifiability of arbitrary rate parameters.
+
+Mikl\'os, Lunter and Holmes \cite[Models]{mlh} give context-dependent
+rate grammars and describe how they can express duplications. Their
+worked long-indel model uses substitution, fresh insertion and deletion.
+Ezawa \cite[Subsection R8-3]{ez} derives word-evolution
+likelihoods with region-dependent insertion and deletion. Zhai and
+Bouchard-C\^ot\'e \cite[Proposition 2]{geo} construct an independent
+segmentation model and a tree likelihood on an alignment. Nishizawa
+and Nishizawa \cite[Abstract]{nn} compare ancestor--descendant slippage
+hypotheses in a stochastic analysis. Szalkowski and Anisimova \cite[Modeling
+TR unit indels, Fig.~3]{sa} model tandem gains and losses with separate
+graph penalties on a guide tree. We use a finite model to
+put all three requested effects in one model and distinguish what the
+observed words and the hidden marks can identify.
+
+\section{Visible words and marked edits}
+Fix an alphabet \(\mathcal A\), a list of indexed zones, and a cap
+\(L_z\) on the number of symbols in zone \(z\). The zones are propagated
+unchanged in order. Their indices are supplied, so an observed word is
+a tuple of local words. A protected zone admits neither insertions nor
+deletions and can have fixed length. It can still admit substitutions.
+Let \(\mathcal W\) be the finite set of allowed visible tuples, and choose
+a positive probability mass function \(\mu\) on \(\mathcal W\).
+
+A channel pairs a forward edit and its reverse as operations on visible
+tuples, retaining both identifiers even if another channel joins the
+same endpoints. All moves satisfy zone boundaries and caps. The paired
+operations may include any of the following.
+\begin{itemize}
+\item Replace one symbol and reverse by replacing it with the original
+value. This keeps every position identity.
+\item Insert a specified block of fresh symbols and reverse by deleting
+that block in its indicated position. Assign each fresh symbol a distinct
+new origin.
+\item Copy a contiguous block to a nonadjacent position, with its source
+block unchanged, and reverse by removing the specified inserted block.
+Sufficiently indexed operations recover the original word. An operation
+can read a protected source without modifying it.
+\item Expand a tandem unit by copying an adjacent block to make a direct
+repeat. Contract by deleting the indicated copy from a pair of identical
+adjacent blocks. A length-one unit is allowed; the model records it as a
+tandem expansion. Other contractions can be included in the ordinary
+deletion channel.
+\end{itemize}
+In either copy channel, each new symbol inherits the origin of its
+corresponding source symbol. Each birth of a block, fresh or copied,
+assigns one new birth-event identifier to all positions it produces.
+The origin class tracks positional ancestry through copying, while the
+birth-event class can group several different origins born in a single
+edit. Substitution preserves both identifiers and deletion removes them
+from the positions deleted. A speciation inherits both labels on both
+child words. The full history uses globally fresh identifiers for
+insertions and birth events. Only the equality of identifiers matters
+for either relation at the tips. Root marks are supplied with the root
+prior. If desired, annotate each surviving birth-event class with its
+channel type, from a finite label set.
+
+Assign each channel an undirected conductance \(c_\eta\ge0\) independent
+of both partitions. For example, with a specified channel factor
+\(\gamma_\eta\ge0\) and edited zone \(z\), use
+\(c_\eta=\beta_z\gamma_\eta\min(\mu(w),\mu(w'))\) for a length edit
+joining words \(w,w'\). The spatial factors \(\beta_z\) may vanish in
+protected zones or be larger in hotspots. We can allow separate channel
+factors for fresh insertion, nonadjacent copy and tandem copy at the
+same zone. A channel can also be omitted. The rates of the paired visible
+operations are \(c_\eta/\mu(w)\) and \(c_\eta/\mu(w')\). This is a
+restricted reversible construction and does not require that a deletion
+reverse a specific previously realized birth. Its annotations describe
+forward histories on a rooted tree.
+
+\begin{theorem}[Markov word projection]
+\label{th:projection}
+The finite marked branch process projects to a Markov chain on words
+with off-diagonal rate
+\[
+Q(w,w')=\frac1{\mu(w)}\sum_{\eta:\,w\leftrightarrow w'}c_\eta .
+\]
+The projection is strongly lumpable, and \(\mu\) satisfies detailed
+balance for \(Q\). At each branch the projected kernel is \(e^{tQ}\)
+for every initial annotation. Therefore the word likelihood on the tree
+can be calculated by ordinary pruning over \(\mathcal W\), starting
+from the projected root prior.
+\end{theorem}
+\begin{proof}
+From any annotation of \(w\), each channel to \(w'\) has the same rate
+and gives exactly one updated pair of partitions after relabeling.
+Thus the total rate into the fibre above \(w'\) depends only on \(w,w'\).
+This implies the finite generator identity for functions constant on
+fibres and, by taking matrix powers and exponentiating, the transition
+kernel identity. The conductance expression is symmetric in \(w,w'\)
+after multiplying by \(\mu(w)\). Conditional independence of the
+children's word histories given the parental word follows because
+their marked evolutions are independent given the full parental state,
+and each word kernel is independent of the marks.
+\end{proof}
+If the root word is distributed as \(\mu\), the word likelihood is
+unchanged by rerooting. Indeed the assignment probability on the full
+tree is unchanged when one moves the root across an edge, by detailed
+balance of its transition kernel. This concerns the word likelihood.
+The marked history still uses a direction and root choice.
+
+\section{Finite inference for cross-branch ancestry}
+Use a rooted tree with \(k\) tips. In a deterministic order process edges
+outward from the root. Keep a row for each current lineage and each
+completed leaf. At a split replace its parental row by the two children,
+copying the symbol sequence and marking corresponding positions with
+the same existing classes in each partition. A current row runs its own
+branch process while the other rows are frozen. A leaf is retained for
+later cross-leaf queries. This order is a computation order; no change is
+made to the branch durations. At any stage there are at most \(k\) rows.
+
+Use a single canonical partition of all retained positions for each of
+the two relations, not one partition per row. For example, number the
+first class encountered in the row and position order as 0 and
+consecutively number new classes. Whenever an edit makes a new class it
+is distinct from every class in the whole tableau. A class can be dropped
+once no retained member survives.
+
+\begin{theorem}[Finite history quotient]
+\label{th:quotient}
+The tableau computation produces exactly the law of the tip words and
+their two partitions under globally fresh identities. Let
+\(M=\sum_z L_z\), \(D=|\mathcal W|\), and \(B_n\) denote the \(n\)-th Bell
+number. For each fixed stage its state count is at most
+\(D^k B_{kM}^2\) without channel-type labels. With \(m\) types on the
+birth classes the bound is \(D^k B_{kM}^2m^{kM}\).
+\end{theorem}
+\begin{proof}
+Two tableaux with matching words and partitions differ only by a
+permutation of the surviving names within each relation. Edits respect
+that equivalence. For a substitution or deletion this follows by
+restricting or retaining memberships. Copying uses memberships of
+existing source positions, while a new class is disjoint from every
+surviving class, independent of the choice of its name. Split inherits
+memberships in both rows. An extinct name never affects a later
+transition because neither existing positions nor future births refer to
+it. Induction on edits proves pathwise equality of the canonical states.
+Processing edges in this order gives the same conditional word and mark
+transitions as evolving each branch independently with a shared global
+record of origins. The two partitions are on at most \(kM\) positions;
+each birth class has at most one of \(m\) labels, giving the bounds.
+\end{proof}
+
+A query such as whether a tandem contraction occurred on a specified
+ancestral edge can be tracked with one additional finite flag. Set the
+flag whenever the specified channel fires, and retain it through the
+remaining computation. Surviving position marks alone encode births
+and origins. They do not identify an extinct deletion event.
+
+If all edit rates use only the edited zone and origin classes never cross
+between zones, independent root zones remain independent. This follows
+by using independent clocks for the disjoint zone generators, which
+change disjoint positions and share no marked classes. Under independent
+root zones the word likelihood is a product of zone likelihoods. If
+\(D_z\) denotes the word-state cardinality of zone \(z\), dense pruning
+with the local kernels takes \(O(|E|\sum_z D_z^2)\) arithmetic operations
+after the kernels are available, where \(E\) is the edge set.
+Nonadjacent copies within a zone and tandem slippage within that zone
+remain allowed. Cross-zone dependence is covered by the full tableau.
+
+\section{Certified posterior evaluation}
+\begin{theorem}[Truncated uniformization]
+\label{th:cert}
+On each processed edge \(e\) choose any uniformization rate \(m_e>0\)
+at least the largest exit rate in its finite tableau generator. At
+duration \(t_e\), retain terms through \(K_e\) in the uniformization
+sum. The resulting matrix products, including exact deterministic
+splits, give a subprobability measure \(\widehat P\) on full tip states
+that is dominated by the true law \(P\). The omitted mass is exactly
+\[
+\delta=1-\prod_e(1-\delta_e),\qquad
+\delta_e=\Pr\{\operatorname{Pois}(m_et_e)>K_e\}.
+\]
+For data event \(D_0\) and homology or shared-birth event \(H\), put
+\(\hat b=\widehat P(D_0)\) and \(\hat a=\widehat P(D_0\cap H)\).
+If \(\hat b>0\), the posterior satisfies
+\[
+\frac{\hat a}{\hat b+\delta}\le P(H\mid D_0)
+\le\frac{\hat a+\delta}{\hat b+\delta}.
+\]
+\end{theorem}
+\begin{proof}
+Uniformization expresses each edge kernel as a Poisson mixture of
+powers of \(I+Q_e/m_e\), a stochastic matrix. The omissions are positive
+and each truncated matrix has constant row sum \(1-\delta_e\). Exact
+splits have row sum one and preserve positivity. The product of the row
+sums gives the retained total mass, and entrywise monotonicity gives
+domination. Let \(x,y\) be the amounts of omitted mass in \(D_0\cap H\)
+and \(D_0\setminus H\). They are nonnegative with \(x+y\le\delta\).
+The posterior \((\hat a+x)/(\hat b+x+y)\) increases with \(x\) at fixed
+\(y\) and decreases with \(y\) at fixed \(x\). Its minimum has \(x=0\),
+\(y=\delta\) and its maximum \(x=\delta\), \(y=0\). These bounds use
+only retained masses and the total omission.
+\end{proof}
+
+\section{A nonidentifiability result}
+\begin{theorem}[Identical word likelihoods and different homology]
+\label{th:impossible}
+There is a family of models above, indexed by \(0<\rho<1\),
+with the same entire tip-word law on every rooted tree and every set
+of branch durations. Given a fixed single-symbol root, a descendant
+observed with two symbols at any positive time has posterior probability
+\(\rho\) that the two positions have a common origin.
+\end{theorem}
+\begin{proof}
+Use the alphabet \(\{x\}\) and one zone with allowed words \(x,xx\).
+Only the rightmost extra symbol can be removed. Between these words
+use two parallel channels, a fresh insertion and a tandem copy of
+the existing symbol. Their conductances are \((1-\rho)c\) and
+\(\rho c\) for a fixed \(c>0\), with the same \(\mu\) for all \(\rho\).
+Both delete the extra symbol on the reverse move. The quotient on
+words is independent of \(\rho\), so Theorem~\ref{th:projection} gives
+the claim for all trees when the root word law is fixed.
+On a positive-length branch started with \(x\), ending at \(xx\)
+requires a last upward transition. Conditional on the entire visible
+path, the upward edit's label is a draw with probabilities
+\((1-\rho,\rho)\) because the two channel rates share the same ratio,
+and the next visible rates depend only on the current word. The leftmost
+symbol preserves its initial origin. The last upward transition therefore
+determines whether the surviving right symbol has that same origin,
+with probability \(\rho\). This conditional probability is the same
+for every visible path ending in \(xx\), proving the result.
+\end{proof}
+For two children both observed at \(xx\) and born from that specified
+root, the probability both extra symbols share the original origin
+is \(\rho^2\). Their birth-event identifiers are distinct even when both
+events copy that origin. This demonstrates why the partitions answer
+different questions. The construction can be embedded in a model with
+protected and hot zones, and nonadjacent copies in another zone, using
+independent components.
+
+\section*{Attribution and limitations}
+Benjamin D. Redelings and Marc A. Suchard posed the question.
+Codex assisted with research, arguments, the manuscript, exact synthetic
+checks and draft Lean statements under The-Anh Vu-Le's direction.
+The prototype uses an abstract finite alphabet, supplied regions and
+fixed rates. The state count can grow exponentially or faster with the
+total retained positions, and no claim of scalable sequence alignment
+or empirically improved tree inference follows. The Lean draft targets the
+finite identities, projection, annotated-state equality, truncation
+bound and indistinguishability gadget. Lean and Comparator compilation
+were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{rs} B. D. Redelings and M. A. Suchard.
+Incorporating indel information into phylogeny estimation for rapidly
+emerging pathogens. \emph{BMC Evolutionary Biology} 7:40, 2007.
+\href{https://doi.org/10.1186/1471-2148-7-40}{DOI}.
+\bibitem{mlh} I. Mikl\'os, G. A. Lunter and I. Holmes.
+A long indel model for evolutionary sequence alignment.
+\emph{Molecular Biology and Evolution} 21:529--540, 2004.
+\href{https://doi.org/10.1093/molbev/msh043}{DOI}.
+\bibitem{ez} K. Ezawa. General continuous-time Markov model of sequence
+evolution via insertions/deletions: are alignment probabilities factorable?
+\emph{BMC Bioinformatics} 17:304, 2016.
+\href{https://doi.org/10.1186/s12859-016-1105-7}{DOI}.
+\bibitem{geo} W. Zhai and A. Bouchard-C\^ot\'e.
+A Poissonian model of indel rate variation for phylogenetic tree inference.
+\emph{Systematic Biology} 66:698--714, 2017.
+\href{https://doi.org/10.1093/sysbio/syx033}{DOI}.
+\bibitem{nn} M. Nishizawa and K. Nishizawa. A DNA sequence evolution
+analysis generalized by simulation and the Markov chain Monte Carlo method
+implicates strand slippage in a majority of insertions and deletions.
+\emph{Journal of Molecular Evolution} 55:706--717, 2002.
+\href{https://doi.org/10.1007/s00239-002-2366-5}{DOI}.
+\bibitem{sa} A. M. Szalkowski and M. Anisimova.
+Graph-based modeling of tandem repeats improves global multiple sequence
+alignment. \emph{Nucleic Acids Research} 41:e162, 2013.
+\href{https://doi.org/10.1093/nar/gkt628}{DOI}.
+\end{thebibliography}
+\end{document}
