@@ -1,4 +1,5 @@
 import MultistateRecovery.Probability
+open scoped Classical
 
 namespace MultistateRecovery
 

@@ -1,4 +1,5 @@
 import Mathlib
+open scoped Classical
 
 /-!
 Concrete finite definitions for Scotland2015.1.  No conclusion is a field of a
@@ -72,8 +73,8 @@ def incidence {r : ℕ} (board : Finset (Fin r × Fin r)) :
     | .inl i, .inr j => (i, j) ∈ board
     | .inr j, .inl i => (i, j) ∈ board
     | _, _ => False
-  symm := by intro u v h; cases u <;> cases v <;> simpa using h
-  loopless := by intro u; cases u <;> simp
+  symm := by constructor; intro u v h; cases u <;> cases v <;> simpa using h
+  loopless := by constructor; intro u; cases u <;> simp
 
 instance incidenceAdjDecidable {r : ℕ} (board : Finset (Fin r × Fin r)) :
     DecidableRel (incidence board).Adj := by
