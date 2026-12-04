@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Level-parameter isomorphism and exact symmetry counts for binary semi-directed networks}
+\author{The-Anh Vu-Le (project direction)\\OpenAI Codex (AI-assisted research and drafting)}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact isomorphism algorithm for binary semi-directed
+networks, with linear running time for every fixed maximum blob
+level. Its exponential dependence is on the cycle ranks of
+the individual blobs. The same algorithm returns a factored exact
+count of vertex isomorphisms, including label-preserving
+automorphisms. It accommodates parallel arcs and the exceptional
+root loop as well as normalized networks.
+\end{abstract}
+
+\section{Setting and result}
+Van Iersel et al. \cite[Section~4.2, p.~23]{question} observe that
+isomorphism of binary semi-directed networks is polynomial-time
+solvable by trying possible root locations, and ask whether
+practical running times are possible or require subclasses.
+Holtgrefe's PhyloZoo \cite[Section~2.1]{phylozoo} supports
+mixed-graph isomorphism through NetworkX. Huber et al.
+\cite[Section~5]{huber} use the tree of blobs for encoding,
+and Holtgrefe et al. \cite[Section~2.3 and Corollary~2.6]{encoding}
+use bounded generator size. Our algorithm combines the labelled
+bridge tree with a stand-alone search on compressed path
+descriptions. It does not enumerate roots of the original graph.
+
+We compare binary single-rootable semi-directed networks with
+taxon-labelled leaves. A vertex isomorphism is a bijection fixing
+the leaf labels that preserves the endpoints, type, orientation,
+and multiplicity of every edge. Parallel occurrences are
+indistinguishable. This covers the multigraph convention of
+Linz and Wicke \cite[Section~2]{tier} and the normalized case.
+Let \(N\) be the total number of vertices and edge occurrences in
+the two inputs, and let \(r_B\) be the cycle rank of a blob
+\(B\), computed on its underlying multigraph. Write \(k=\max_B r_B\).
+In the binary single-rootable setting, each reticulation
+contributes one independent cycle in its blob, so this is the
+usual maximum reticulation level. To see this, orient by a rooted
+partner. Every entering reticulation arc is on a cycle, and
+every ordinary vertex except the unique entry to a blob receives
+its one incoming arc inside that blob. Hence the difference \( |E|-|V|+1 \) is the number of reticulations.
+Suppressing a root or suppressing a degree-two path preserves
+this count within the surviving blob.
+
+\begin{theorem}\label{thm:main}
+Given two such networks with ranked integer leaf labels, one
+can decide isomorphism and return a factored count of all
+label-preserving vertex isomorphisms in
+\[
+ O\left(N+\sum_{B:\,r_B\ge2} 2^{O(r_B)}\right)
+ \ \subseteq\ O(N+2^{O(k)}N)
+\]
+time. The sum may be taken over the blobs of either network
+when their ranks agree; a discrepancy identifies a negative
+instance directly. The count includes automorphisms when both
+inputs are the same. The algorithm uses linear time for each
+fixed \(k\).
+\end{theorem}
+
+\section{Correspondence of the bridge trees}
+Remove the bridges of each network. The remaining connected
+pieces are its blobs, including isolated vertices. Contract
+each piece to a vertex to form the bridge tree. Keep the
+degree-two vertices of this tree, since their blobs matter
+to exact isomorphism. Every bridge is undirected: in a rooted
+partner the two parent paths of its reticulation head give
+an underlying cycle containing each reticulation arc, so no such
+arc can be a bridge. This is also \cite[Lemma~3.1]{tier}.
+
+Every leaf of the bridge tree is a labelled taxon with at
+most one exception. In a rooted partner, contracting blobs
+gives a directed rooted tree: a bridge must have the component
+containing the root on its upstream side. A leaf blob away
+from the source contains a taxon, since vertices in the blob
+must lead to a taxon and there is no outgoing bridge. A
+source-side leaf blob may contain no taxon. Use a distinguished
+dummy label for it if present. Every genuine taxon leaf is
+a singleton blob. This convention also handles the exceptional
+root loop and a single labelled vertex.
+Root each bridge tree at the same genuine taxon, chosen by
+its label. At each vertex order the child branches by
+the smallest label below the corresponding branch. The minima
+are distinct since the child subtrees have disjoint labels.
+The resulting ordered labelled trees can be compared directly
+and, if equal, fix a unique correspondence of the bridge-tree
+vertices and edges.
+
+To achieve linear time with ranked labels, compute all
+minima in a postorder traversal and use radix sorting of
+integer pairs consisting of the parent index and the child
+minimum. The implementation uses ordinary sorting of the
+available string labels and branch keys. Once the tree is
+aligned, give each bridge endpoint within a blob a marker
+identifying its corresponding incident edge of the bridge
+tree. A mixed-graph isomorphism must respect all these markers.
+Conversely, arbitrary choices of compatible isomorphisms
+for the corresponding marked blobs glue uniquely across
+bridges. The total count is the product of the blob counts.
+
+\section{Compressed blob comparison}
+A nonsingleton cyclic blob has vertices of in-blob degree
+two or three, counting multiplicities. Degree-two vertices
+have exactly one bridge marker because the full degree is
+three. No branch vertex of in-blob degree three has one.
+The degree sum gives exactly \(2r_B-2\) branch vertices.
+We handle \(r_B=1\) directly and otherwise contract each
+maximal path through degree-two vertices to an edge between
+branch vertices. Parallel edges and loops in the resulting
+core are kept with multiplicity.
+
+For a directed traversal of a maximal path, record the
+ordered word of signs of its mixed edges interleaved with
+the unique markers at its internal vertices. A traversal
+records a sign \(+1\) on an arc traversed forward, \(-1\)
+on an arc traversed backward, and \(0\) on an undirected
+edge. Reversing the path reverses the word and negates
+its edge signs. Store both orders for distinct endpoints.
+For a loop store the lexicographically smaller of the two
+orientations. Each core edge is identified by its path
+word and endpoints, with equal occurrences counted as a multiset.
+
+The total length of all words in these representations is
+linear in the input size. They can be assigned shared integer
+codes in linear time: an empty interior word has just one
+edge sign, and any nonempty interior word has a unique first
+marker among the directed path words at its blob except
+for the opposite traversal of a one-marker path. Thus only
+a constant number of candidate words across both inputs
+share any first marker. Compare those directly. The
+implementation uses exact tuple keys for this interning.
+
+An isomorphism on branch vertices extends to an isomorphism
+of the marked blobs exactly when it preserves these multisets.
+If it extends, the maps of internal vertices are forced by
+their markers. A loop reversal preserving its word can
+only fix all its marked vertices, as their labels are
+distinct; possible swaps of two indistinguishable parallel
+occurrences do not give additional vertex maps.
+For rank one the blob is a cycle, possibly with a loop or
+two parallel edges. Choose the vertex of its least port marker
+as anchor. Compare cyclic records in both directions and
+count distinct vertex maps, deduplicating the identical
+maps that a one-vertex or two-vertex cycle can give.
+A cycle always has such a port unless it is the entire
+graph, which would have no labelled leaves.
+
+For a higher-rank blob, fix the image of one branch vertex,
+with at most \(2r_B-2\) choices. Traverse the core from
+that vertex. When processing a mapped vertex, try each
+permutation of its not-yet-mapped neighbors onto the
+unused neighbors of its image, checking the stored edge
+multisets against already made assignments. Initially
+there are at most \(3!\) permutations. At each later
+vertex, an already mapped neighbor has supplied its
+entry into the search, so at most \(2!\) permutations
+remain. Loops and parallel edges can only lower the
+number of distinct neighbors. Reject every mismatch and
+count the completed mappings. Every valid mapping arises
+in this enumeration once: the unknown neighbors are
+chosen in a fixed order and a completed mapping fixes
+all those choices. There are \(2^{O(r_B)}\) states even
+with polynomial overhead per state, and constant-time
+comparisons of the word codes after preprocessing. This
+establishes the per-blob bound and the theorem.
+
+The factored count has linear total bit length: a core
+contributes at most its single-exponential number of
+mappings, each cycle at most two, and the bridge
+correspondence adds no multiplicity. If a single integer
+is needed, a balanced product gives the usual additional
+integer multiplication cost. A practical polynomial-time
+worst-case comparison for arbitrary unbounded level, as
+opposed to this level-dependent bound, remains a separate
+question.
+
+\begin{thebibliography}{9}
+\bibitem{question}
+L.~van Iersel, R.~Janssen, M.~Jones, Y.~Murakami and C.~Reichling.
+Metropolis--Hastings sampling of phylogenetic networks: correcting for symmetries.
+\href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}, 2026.
+\bibitem{phylozoo}
+N.~Holtgrefe. PhyloZoo: a unified framework for phylogenetic network analysis in Python.
+\emph{Bioinformatics}, 42:btag748, 2026.
+\href{https://doi.org/10.1093/bioinformatics/btag748}{doi:10.1093/bioinformatics/btag748}.
+\bibitem{huber}
+K.~T.~Huber, L.~van Iersel, M.~Jones, V.~Moulton and L.~Veenema-Nipius.
+When are quarnets sufficient to reconstruct semi-directed phylogenetic networks?
+\emph{Bulletin of Mathematical Biology}, 87:136, 2025.
+\href{https://doi.org/10.1007/s11538-025-01510-5}{doi:10.1007/s11538-025-01510-5}.
+\bibitem{encoding}
+N.~Holtgrefe, K.~T.~Huber, L.~van Iersel and V.~Moulton.
+Encoding level-3 semi-directed networks by quarnets and quinnets.
+\href{https://arxiv.org/abs/2610.07855v1}{arXiv:2610.07855v1}, 2026.
+\bibitem{tier}
+S.~Linz and K.~Wicke. Exploring spaces of semi-directed level-1 networks.
+\emph{Journal of Mathematical Biology}, 87, 2023.
+\href{https://doi.org/10.1007/s00285-023-02004-5}{doi:10.1007/s00285-023-02004-5}.
+\end{thebibliography}
+\end{document}
