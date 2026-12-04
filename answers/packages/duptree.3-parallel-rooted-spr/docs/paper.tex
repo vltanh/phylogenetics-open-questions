@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\LCA}{\operatorname{LCA}}
+\newcommand{\one}{\mathbf{1}}
+\title{Parallel rooted SPR for weighted gene-duplication parsimony}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+DupTree's local species-tree search evaluates reattachments of each
+pruned subtree. We give a parallel implementation for fixed rooted gene
+trees with weights. Each duplication indicator is constant or changes
+on a single interval of backbone preorder, so a worker can evaluate
+all reattachments for one prune in time linear in the gene and species
+input sizes. A shared read-only ancestor table and an exact reduction
+make the selected move independent of the worker count. The same
+reduction supports a bounded search across equal-score plateaus.
+\end{abstract}
+
+\section{DupTree's objective and the search step}
+Wehe et al.~\cite{duptree}, Sections~2 and~3, use rooted subtree prune
+and regraft, or rSPR, to search for a species tree under gene-duplication
+parsimony, and request a parallel version. The implementation described
+there permits several search strategies, optional gene rerooting, gene
+weights and an externally supplied initial species tree. We implement the
+parallel neighborhood sweep and two search policies with fixed rooted
+gene trees and exact weights. The fast sequential \emph{restricted
+neighborhood search} of Bansal et al.~\cite{recomb}, Sections~3--5,
+recognizes independent prune problems and computes all their regrafts.
+We give a direct event calculation on the original gene nodes and
+use the resulting independent jobs for a work-preserving parallel sweep.
+
+Let $S$ be a rooted binary species tree with distinct taxon labels.
+Each leaf of a rooted binary gene tree $G$ names its species in $S$.
+Different gene leaves may name the same species, and $G$ may omit some
+species. A gene node $g$ maps to the least common ancestor $\mu(g)$ of
+the species of its descendant leaves. Its duplication indicator is one
+if at least one child of $g$ has the same map and zero otherwise.
+The objective is $\sum_G w_G\,d(G,S)$ with nonnegative exact weights,
+where $d$ counts these indicators.
+
+Fix a non-root prune vertex of $S$, giving a subtree $A$. Remove it
+and suppress its parent to obtain a backbone $B$. Each vertex $t$
+of $B$ is a reattachment target. Subdivide its incoming edge and
+make $A$ the other child of the new node. The root of $B$ denotes
+the stem, where the reattachment makes a new root. This indexes the
+rSPR neighborhood along with restoration moves. Several prune and
+target pairs can represent the same resulting topology.
+
+\section{One preorder interval per gene node}
+Relative to the prune, a node is \emph{inside}, \emph{outside}, or
+\emph{mixed} according to which sides contain its leaf species.
+An empty side has no least common ancestor. For each nonempty side
+compute its LCA in the corresponding tree. Both side LCAs can be
+calculated in the original $S$. The only suppressed outside vertex had
+just one outside child, so it was never the LCA of an outside leaf set.
+Inside LCAs lie in the original pruned clade. Root labels here refer to
+vertex identities and are independent of leaf copy multiplicity.
+
+\begin{theorem}[Duplication scores of all reattachments]\label{events}
+For a mixed gene node, let $a$ and $b$ refer to the outside LCAs of its
+children when those LCAs exist. The duplication indicator as a function
+of $t\in V(B)$ is as follows.
+\begin{center}
+\begin{tabular}{@{}p{.53\linewidth}l@{}}
+Both children have inside descendants & $1$\\
+Inside-only and outside-only, with LCA $b$ & $\one\{t\text{ strictly below }b\}$\\
+Mixed and outside-only, with $a,b$ comparable & $1$\\
+Mixed and outside-only, with $a,b$ incomparable
+ & $1-\one\{t\text{ in the }a\text{ side of }c\}$
+\end{tabular}
+\end{center}
+In the last row, $a$ is the mixed child's outside LCA,
+$b$ is the outside-only child's LCA, and $c=\LCA_B(a,b)$.
+A side of $c$ means a child subtree, including its root. At a pure node,
+the duplication indicator is constant and is given by its side LCAs.
+With an ancestor table for $S$, the weighted score for every reattachment
+for this prune takes $O(M+n)$ work, where $M$ is the total size of the
+gene trees and $n$ is the number of species.
+\end{theorem}
+
+\begin{proof}
+The map of a pure node is unchanged in its own component. Any mixed node
+maps to an ancestor of the reattached $A$. If both children contain inside
+leaves, their maps also lie on the root path from $A$ and are comparable.
+Their LCA equals one of them.
+
+If the children are inside-only and outside-only, the parental map is
+strictly above the inside map. It equals the outside map $b$ precisely
+when the new node is strictly below $b$, which is equivalent to $t$
+being strictly below $b$. In particular, attachment immediately above
+$b$ does not create a duplication for this case.
+
+For a mixed child and a pure outside child, the two child maps can
+separate at a speciation only if $a$ and $b$ are incomparable in $B$.
+If $a$ contains $b$ then the common ancestor of the mixed child's leaves
+contains the outside-only map. If $b$ strictly contains $a$ then $b$ is
+an ancestor of the mixed map when it remains under $b$, and is below
+that mixed map otherwise. In either case the child maps are comparable.
+If $a,b$ are incomparable, both child maps are separated precisely when
+the mixed child's map stays on the $a$ side of $c$. This is equivalent
+to inserting $A$ on that same side, including attachment above that side's
+root.
+
+Compute the two LCAs at every gene node in one postorder pass. Use a
+preorder of $B$ to represent a subtree by a half-open interval $[i,j)$.
+Strict descendants are the interval $[i+1,j)$. A weighted indicator adds
+its weight at $i$ and subtracts it at $j$ in a difference array. For a
+complement indicator, add a constant and negate the interval weight.
+The prefix sums give the score array. The backbone traversal and final
+prefix scan take $O(n)$ work, and the gene traversal takes $O(M)$.
+\end{proof}
+
+The interval cases are also visible in the gain/loss treatment of
+Bansal et al.~\cite{recomb}, Lemmas~4--8. The direct calculation avoids
+building a fused gene tree and can use one species-tree LCA table
+throughout a sweep. The implementation uses an Euler tour and sparse
+range-minimum table~\cite{lca}, with $O(n\log n)$ preprocessing and
+constant time per LCA. The same approach also needs the ancestor test,
+which is immediate from the Euler intervals.
+
+\section{Parallel sweeps and equal-score search}
+A sweep keeps the species tree, LCA table and gene trees read-only.
+Partition the non-root prune vertices across $p$ workers, with work
+lists differing by at most a constant in their lengths. Each worker
+computes a score row with a private difference array, scans it and
+retains its least candidate under the total key
+$(\text{score},\text{prune ID},\text{target ID})$. Keep the IDs stable
+within each search state. Commit a topology update only after the sweep's
+workers finish.
+
+\begin{theorem}[Work and deterministic serial equivalence]\label{parallel}
+The minimum of the worker minima is the exact minimum under the chosen
+key across the complete rSPR neighborhood with restoration moves.
+Strict best-improvement from a given initial tree therefore has the
+same sequence of moves for every worker count. The sweep has work
+$O(n\log n+n(M+n))$ and, ignoring thread startup and scheduling,
+elapsed work
+\[
+ O\bigl(n\log n+\lceil n/p\rceil(M+n)+p\bigr)
+\]
+when reducing the worker minima on one thread. Strict sweeps require
+$O(n\log n+p(n+\max_G|V(G)|))$ working space beyond the input.
+\end{theorem}
+\begin{proof}
+Worker rows have exact scores by Theorem~\ref{events}. Each pair belongs
+to exactly one row and one worker. Minimization under a fixed total key
+commutes with finite partitioning. Each accepted move thus reproduces
+the serial choice, and induction gives the complete trajectory. The
+work follows from the row bound and the shared LCA computation.
+Only one active row and the current gene traversal arrays are needed
+per worker. The score decreases strictly at accepted steps and only
+finitely many topologies exist.
+\end{proof}
+
+Strict descent alone can stall at a score tie. The optional FIFO
+policy starts a queue at the current best topology. For each dequeued
+topology, if its sweep finds a strictly better neighbor the algorithm
+moves to the least such neighbor and starts a new queue. If there is
+no improvement, append previously unseen tied neighbors in the same
+fixed order, until a cap on distinct states admitted at that score.
+Workers collect ties at their local best score, and the reducer keeps
+the union of tied pairs from workers with globally best scores.
+Two stable bucket passes on the prune and target IDs restore total
+tie order in $O(n+k)$ work for $k$ ties. A leaf-labelled topology key
+deduplicates different moves that give the same tree.
+The sweep still has the work bound of Theorem~\ref{parallel};
+collecting ties can add $O(k+n)$ serial work and up to $O(n^2)$
+working space. Generating, deduplicating and storing queue trees adds
+separate costs that depend on the cap and the number of tied pairs.
+
+\begin{theorem}[Plateau certificate and cap]\label{plateau}
+Bounded FIFO follows the same queue and improvement sequence under all
+worker counts. If its final queue exhausts without omitting a new
+topology for capacity, no topology in the connected equal-score plateau
+of its returned tree has an improving rSPR neighbor.
+\end{theorem}
+\begin{proof}
+Each sweep has the same minimum and ordered tie list across schedules.
+By induction the capacity decisions and admissions agree. At a final
+untruncated exhaustion, the seen set contains the initial final state
+and is closed under every equal-score edge. Thus it is the full
+equal-score component, and the sweep of each of its vertices checked
+all improving neighbors. A truncated queue does not supply this
+plateau-wide certificate. A cap makes each phase finite and there are
+finitely many strict improvements.
+\end{proof}
+
+\section{Evidence and scope}
+The official DupTree v1.0 executable self-reports 1.48 and exposes
+randomized, partial queue and full queue modes, with no parallel option
+in its help~\cite{release}. The public repository requests author contact
+for its C++ source. iGTP and DupLoss-2 are directly related
+implementations~\cite{igtp,duploss}; the inspected DupLoss-2 search is
+serial and uses the duplication--loss objective. SpeciesRax~\cite{speciesrax}
+has parallel reconciliation likelihood calculations under a different
+model.
+
+In an exact synthetic fixture the initial species tree is
+$((a,b),(c,d))$ and two rooted gene trees both display
+$((a,c),(b,d))$. Strict descent stops at duplication cost two.
+The parallel FIFO reaches the score-zero topology, as does the official
+binary using its full-queue heuristic on the same input.
+The comparison covers one plateau-sensitive endpoint. Further checks
+exhaust all rooted topologies on five labels for neighborhood coverage
+and compare weighted rows against direct LCA reconciliation with
+repeated and missing gene taxa.
+
+The independent C++ implementation uses a supplied initial rooted tree
+and fixed rooted gene inputs. Gene rerooting, constraint modes and
+reproducing DupTree's randomized trajectory are outside its scope.
+Genome-scale runtime is unmeasured.
+
+section*{Acknowledgements}
+The original question and DupTree are due to Andr\'e Wehe,
+Mukul S. Bansal, J. Gordon Burleigh and Oliver Eulenstein.
+The-Anh Vu-Le directed the catalogue work. OpenAI Codex assisted with
+the arguments, implementation, checks, manuscript and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{duptree} A. Wehe, M. S. Bansal, J. G. Burleigh and O. Eulenstein.
+DupTree: a program for large-scale phylogenetic analyses using gene tree
+parsimony. \emph{Bioinformatics} 24, 1540--1541 (2008).
+\href{https://doi.org/10.1093/bioinformatics/btn230}{doi:10.1093/bioinformatics/btn230}.
+\bibitem{recomb} M. S. Bansal, J. G. Burleigh, O. Eulenstein and A. Wehe.
+Heuristics for the gene-duplication problem: a $\Theta(n)$ speed-up for
+the local search. \emph{RECOMB}, 238--252 (2007).
+\href{https://doi.org/10.1007/978-3-540-71681-5_18}{doi:10.1007/978-3-540-71681-5\_18}.
+\bibitem{lca} M. A. Bender and M. Farach-Colton. The LCA problem
+revisited. \emph{LATIN}, 88--94 (2000).
+\href{https://doi.org/10.1007/10719839_9}{doi:10.1007/10719839\_9}.
+\bibitem{release} CompBioTeam. DupTree Linux release v1.0.
+\href{https://github.com/CompBioTeam/DupTree/releases/tag/v1.0}{Release and artifact}.
+\bibitem{igtp} R. Chaudhary et al. iGTP: a software package for
+large-scale gene tree parsimony analysis. \emph{BMC Bioinformatics}
+11, 574 (2010). \href{https://doi.org/10.1186/1471-2105-11-574}{doi:10.1186/1471-2105-11-574}.
+\bibitem{duploss} R. Parsons and M. S. Bansal. DupLoss-2: improved
+phylogenomic species tree inference under gene duplication and loss.
+\emph{Systematic Biology} 75, 605--614 (2026).
+\href{https://github.com/Bansal-CompBioLab/DupLoss-2/tree/0bebf81152c203e6659f40f81a6bc8c0498e26b8}{Audited source revision}.
+\bibitem{speciesrax} B. Morel et al. SpeciesRax: a tool for maximum
+likelihood species tree inference from gene family trees under
+duplication, transfer, and loss. \emph{Mol. Biol. Evol.} 39, msab365 (2022).
+\href{https://doi.org/10.1093/molbev/msab365}{doi:10.1093/molbev/msab365}.
+\end{thebibliography}
+\end{document}
