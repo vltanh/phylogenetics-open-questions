@@ -1,0 +1,382 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Matching certificates for lower bounds on phylogenetic parsimony}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a polynomial, sharp lower bound for the
+unordered parsimony score of binary characters with
+two taxa in their smaller state class. The exact
+contribution of these characters is a maximum-weight
+matching problem, including under an arbitrary
+compatible set of required splits and a prescribed
+restriction to already placed taxa. Its dual gives
+an independently checkable certificate of the gap
+from a heuristic incumbent. Binary recoding extends
+the bound to multistate characters, and an incumbent
+can help force further splits during search. An
+explicit family has a linear gap from the best
+fractional combination of exact bounds on bounded
+sets of sites.
+\end{abstract}
+
+\section{The requested certificate}
+
+Warnow~\cite[\S1.2.3, author PDF p.~5]{warnow}
+defines maximum parsimony as minimizing the total
+Hamming distance across a leaf-labeled tree and
+asks for lower bounds that reveal how close a
+heuristic score is to optimal. A lower bound \(L\)
+and a feasible tree of score \(U\) certify
+\(0\le U-\mathrm{OPT}\le U-L\).
+An exact search can also compare these bounds
+at a node where the topology on some taxa is fixed.
+
+The MinMax Squeeze
+\cite[Theorem 3]{squeeze} combines bounds on
+disjoint character groups and a feasible score.
+White and Holland use improved partition bounds
+in exact search \cite[\S2.6]{xmp}; Purdom et al.\ use
+individual site discrepancies \cite{purdom}.
+For binary characters, a further bound comes from a
+vertex cover of their conflict graph, because at
+least one character of every incompatible pair
+needs a second change \cite[\S2]{sridhar}.
+We specialize this observation to a class where the
+conflict structure is a line graph, then prove an exact
+extension theorem that permits both general required
+splits and a fixed partial topology. The resulting
+matching certificate can enter a mixed-data bound
+without running exact parsimony search.
+
+Let \(X\) be a finite leaf set with \(|X|\ge5\).
+A character \(j\) assigns a state to each leaf, has
+nonnegative rational weight \(w_j\), and contributes
+\(w_j\ell_j(T)\), where \(\ell_j(T)\) is its minimum
+number of state changes over vertex assignments on
+the unrooted tree \(T\). Sites are scored independently,
+with unordered unit cost for a change.
+A \emph{doubleton} here is a binary character for
+which the smaller state class is an unordered
+pair \(p\). All doubletons with the same pair
+are grouped into weight \(w_p\), even if their
+nucleotide names differ.
+
+\section{Exact optimization under topology constraints}
+
+For a two-taxon set \(p\), write \(s_p=p\mid X\setminus p\).
+A doubleton has score one precisely when \(T\)
+displays \(s_p\), equivalently when \(p\) is a
+cherry. Otherwise it has score two, as seen by
+assigning the majority state to all internal vertices.
+Thus the doubleton score of a binary tree is
+\[
+       2W-\sum_{p:\,p\text{ a cherry of }T}w_p,
+       \qquad W=\sum_p w_p .
+       \tag{1}
+\]
+The positively weighted displayed pairs are disjoint.
+Conversely, any pairwise disjoint collection can
+occur as cherries in a binary tree. In the
+unconstrained case this already gives a maximum
+weight matching. The conflict graph on distinct
+doubleton pairs is the line graph of the graph on
+taxa with edges \(p\).
+
+For the constrained case, let \(\Sigma\) be a
+compatible family of full-label nontrivial splits
+required in the candidate tree. Let \(Y\subseteq X\)
+be the set of already placed leaves, and let \(P\)
+be their prescribed binary tree. A split restricts
+by intersecting both sides with \(Y\) and discarding
+the result if a side is empty. Trivial restrictions
+automatically occur on \(P\). We use \(|Y|\ge3\)
+when \(P\) is supplied.
+
+\begin{lemma}\label{lem:lift}
+There is a binary tree displaying \(\Sigma\)
+whose restriction to \(Y\) is \(P\) if and only if
+every nontrivial restriction of a split in
+\(\Sigma\) is displayed by \(P\).
+\end{lemma}
+\begin{proof}
+Necessity follows by pruning. For sufficiency,
+the splits-equivalence theorem gives a possibly
+unresolved tree \(S\) whose nontrivial splits are
+precisely \(\Sigma\)
+\cite[\S3.1]{semple}.
+The nontrivial splits of \(S|Y\) are precisely
+the nontrivial restrictions, so \(P\) refines
+\(S|Y\).
+At any internal vertex of \(S\), call an incident
+arm active if it contains a leaf of \(Y\).
+A vertex with at least three active arms survives
+as a vertex in \(S|Y\). The refinement \(P\)
+induces a binary resolution of those active arms:
+contract the edges of \(P\) absent from \(S|Y\)
+and inspect the contracted component over the
+vertex. Extend the active-arm resolution to all
+arms by inserting inactive arms on its edges.
+Vertices with fewer than three active arms can
+be resolved arbitrarily, since they are absent or
+suppressed on restriction. Gluing these resolutions
+together gives a binary refinement of \(S\) whose
+restriction is \(P\).
+\end{proof}
+
+Build a graph \(G\) on \(X\) containing precisely
+the positively weighted pairs \(p\) such that
+\(s_p\) is compatible with every split in \(\Sigma\)
+and any nontrivial restriction \(s_p|Y\) is
+displayed by \(P\). If no partial topology is
+supplied the second constraint is absent.
+Let \(\nu_w(G)\) be the maximum weight of a
+matching in this graph.
+
+\begin{theorem}\label{thm:matching}
+If the constraints of Lemma~\ref{lem:lift} are
+feasible, the minimum doubleton contribution is
+exactly \(2W-\nu_w(G)\).
+The same formula applies without \(P\).
+A maximizing matching can be extended to a
+binary tree attaining this contribution.
+\end{theorem}
+\begin{proof}
+By (1), the score of a feasible tree is bounded
+below by \(2W-\nu_w(G)\), since its weighted
+cherries are an allowed matching.
+Conversely, the splits of a matching are
+pairwise compatible, and each is compatible
+with every split already required.
+Adjoin these splits to \(\Sigma\).
+Their nontrivial restrictions are all displayed
+by \(P\), so Lemma~\ref{lem:lift} produces a
+feasible binary extension. When \(P\) is absent
+use splits-equivalence followed by any binary
+refinement. The matching's full weight is
+saved in (1), which attains the bound.
+\end{proof}
+
+Testing individual split compatibility takes
+polynomial time. In a binary partial topology
+a pair with both members in \(Y\) and \(|Y|\ge4\)
+is allowed exactly when it is already a cherry
+of \(P\), subject to the full-label splits.
+Pairs with at most one member placed give
+a trivial or empty restriction.
+The matching problem is solvable in polynomial
+time by weighted matching \cite{edmonds}.
+
+\section{Mixed-data bounds and verification}
+
+Let \(b_j\) be any validated lower bound for
+site \(j\) outside the doubletons. For example use
+its number of observed states minus one, or use
+its score on the partial tree plus the number of
+states absent from the partial taxon set
+\cite{purdom,xmp}. Additive bounds on disjoint
+groups of the remaining sites can also be used.
+Among the feasible full trees,
+\[
+       \mathrm{OPT}\ge
+       2W-\nu_w(G)+\sum_{j\text{ outside doubletons}} w_j b_j .
+       \tag{2}
+\]
+This is an exact lower bound for the doubleton
+part and a composable lower bound for the full
+alignment.
+
+For independent verification, supply nonnegative
+numbers \(y_x\) on the taxa and \(z_B\) on listed
+odd subsets \(B\subseteq X\). Require for each
+allowed edge \(p=\{a,b\}\)
+\[
+     y_a+y_b+\sum_{B\supseteq p}z_B\ge w_p .
+\]
+A matching has at most one edge at each vertex
+and at most \((|B|-1)/2\) edges within an odd set.
+Summing over its edges proves
+\[
+       \nu_w(G)\le D=\sum_x y_x+
+                   \sum_B \frac{|B|-1}{2}z_B .
+       \tag{3}
+\]
+Thus \(2W-D\) can replace the matching contribution
+in (2) with a directly checkable certificate.
+An optimal solution to the dual matching
+polytope attains equality in (3)
+\cite[\S\S2--3]{edmonds}.
+Only the listed sets and allowed edges have to
+be checked. A basic optimum can be represented
+by at most \(|E(G)|\) nonzero dual variables.
+
+A candidate score \(U\) can also force extra splits.
+For any residual binary nontrivial site \(j\),
+compute the current lower bound using one
+change at that site. If the bound plus \(w_j\)
+exceeds \(U\), then every feasible tree with
+score at most \(U\) displays its split.
+A tree lacking the split would need a second
+change, making its score exceed \(U\).
+Add each such split to \(\Sigma\), check
+feasibility, and recompute the matching bound.
+These deductions remain valid after earlier
+forced splits have been imposed.
+They can be made at the root of a search or
+at any fixed partial topology.
+
+For example, take two blocks of \(m\ge3\) leaves
+with \(m\) unit doubletons forming a matching
+between the blocks. Include the block split as
+a residual character of weight \(m+1\).
+Every tree displaying the block split has score
+\(U=3m+1\). The unconstrained bound is \(2m+1\).
+A second change in the block character raises this
+bound above \(U\), so that split is forced.
+All doubletons cross it and their weighted graph
+becomes empty. Equation (2) then certifies \(U\)
+as optimal.
+
+\begin{proposition}\label{prop:recode}
+For any unordered character \(j\), let
+\(\mathbf 1_{j=a}\) be the binary recoding
+that indicates the presence of state \(a\).
+Then
+\[
+       \ell_j(T)\ge
+       \frac12\sum_a \ell_{\mathbf 1_{j=a}}(T).
+       \tag{4}
+\]
+Applying (2) to weighted recodings gives a
+valid lower bound for their original multistate
+characters.
+\end{proposition}
+\begin{proof}
+Start from an optimal vertex-state assignment
+of the original site. Each changed edge is
+counted exactly twice in the collection of
+one-state indicators; unchanged edges are
+counted zero times. The optimal independent
+binary assignments have a total cost no greater
+than that induced by the original assignment.
+This proves (4).
+\end{proof}
+
+For example, on six taxa take the 15 ternary
+characters whose three state classes are the
+three pairs of each perfect matching. Recoding
+gives three binary doubletons at weight
+\(1/2\) per character. Each taxon pair occurs
+in three of the perfect matchings, so each
+edge of the recoded graph weighs \(3/2\).
+The recoded matching bound is
+\(45-9/2=81/2\), compared with the
+state-count lower bound \(30\). For the
+integer original objective the first bound
+rounds up to \(41\). Every original site
+is multistate.
+
+More generally one may assign nonnegative
+weights to binary cuts of a character's
+state set. If the total weight of cuts
+separating each distinct pair of states is
+at most the site's weight, their independent
+binary parsimony scores lower-bound the
+original weighted score. The argument again
+applies to each edge of an optimal assignment.
+
+\section{A sharp limit of bounded site-group bounds}
+
+Consider \(m\) distinct unit-weight doubletons,
+on supports \(\{a,b_i\}\) for distinct \(b_i\).
+Add any necessary all-zero taxa so \(|X|\ge5\).
+The full optimum is \(2m-1\) by
+Theorem~\ref{thm:matching}, and every nonempty
+site group \(J\) has optimal excess over its
+state-count baseline of \(|J|-1\).
+For a fixed \(1\le k\le m\), suppose a
+certificate can combine exact optimal excess
+bounds from groups of at most \(k\) sites.
+Use nonnegative group weights \(\lambda_J\)
+with \(\sum_{J\ni j}\lambda_J\le1\) for
+each site, so that each site's excess is
+charged at most once. This allows overlap and
+contains the ordinary disjoint partition rule.
+
+\begin{theorem}\label{thm:panel}
+On this family the best such certificate is
+exactly \(2m-m/k\), with additive gap
+\(m/k-1\) from the optimal parsimony score.
+The matching bound is exact even for fixed \(k\)
+and arbitrarily large \(m\).
+\end{theorem}
+\begin{proof}
+The aggregated excess satisfies
+\[
+  \sum_J \lambda_J(|J|-1)
+    \le \left(1-\frac1k\right)
+               \sum_J \lambda_J |J|
+    \le m\left(1-\frac1k\right).
+\]
+Equality is attained using all \(k\)-subsets,
+each with weight \(1/\binom{m-1}{k-1}\).
+Adding the state-count baseline \(m\)
+gives the claim.
+\end{proof}
+This is a limit of certificates using only the
+specified bounded site-group bounds. The
+unrestricted binary conflict graph is a clique
+on this same example, so its full minimum
+vertex cover also certifies the exact score.
+For general mixed-character data, the tightness
+of (2) and its effect on large heuristic
+analyses remain instance dependent.
+
+\paragraph{Credits.}
+Tandy Warnow posed the question. The-Anh Vu-Le
+directed the work. OpenAI Codex (GPT-6.2) assisted
+with the manuscript, exact checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow.
+Large-scale phylogenetic analysis.
+In S. Aluru (ed.), \emph{Handbook of Computational
+Molecular Biology}, CRC Press, 2005.
+\href{https://tandy.cs.illinois.edu/dcm-chapter.pdf}{Author PDF},
+\S1.2.3, p.~1-5.
+\bibitem{squeeze} B. R. Holland, K. T. Huber, D. Penny
+and V. Moulton. The MinMax Squeeze: guaranteeing a minimal
+tree for population data. \emph{Molecular Biology and
+Evolution} 22, 235--242 (2005).
+\href{https://doi.org/10.1093/molbev/msi010}{DOI}.
+\bibitem{xmp} W. T. J. White and B. R. Holland.
+Faster exact maximum parsimony search with XMP.
+\emph{Bioinformatics} 27, 1359--1367 (2011).
+\href{https://doi.org/10.1093/bioinformatics/btr147}{DOI}.
+\bibitem{purdom} P. W. Purdom, Jr., P. G. Bradford,
+K. Tamura and S. Kumar. Single column discrepancy and
+dynamic max-mini optimizations for quickly finding the
+most parsimonious evolutionary trees.
+\emph{Bioinformatics} 16, 140--151 (2000).
+\href{https://doi.org/10.1093/bioinformatics/16.2.140}{DOI}.
+\bibitem{sridhar} S. Sridhar, K. Dhamdhere, G. E. Blelloch,
+E. Halperin, R. Ravi and R. Schwartz. Simple reconstruction
+of binary near-perfect phylogenetic trees. \emph{ICCS 2006},
+LNCS 3992, 799--806.
+\href{https://doi.org/10.1007/11758525_107}{DOI}.
+\bibitem{semple} C. Semple and M. Steel. \emph{Phylogenetics}.
+Oxford University Press, 2003. \S3.1, Splits-Equivalence
+Theorem. \href{https://doi.org/10.1093/oso/9780198509424.003.0004}{Trees and splits}.
+\bibitem{edmonds} J. Edmonds. Maximum matching and a
+polyhedron with 0,1-vertices. \emph{Journal of Research of
+the National Bureau of Standards} 69B, 125--130 (1965).
+\href{https://doi.org/10.6028/jres.069b.013}{DOI}.
+\end{thebibliography}
+\end{document}
