@@ -4,6 +4,8 @@ public import DCMSplit.Defs
 
 @[expose] public section
 
+open scoped BigOperators
+
 namespace DCMSplitResult
 
 open DCMSplit
@@ -128,6 +130,35 @@ theorem jc_log_margin (d pHat Q epsilon : ℝ) (hd : 0 ≤ d) (hQ : 0 ≤ Q)
       jcMismatchMargin Q epsilon) :
     0 < 1 - 4 * pHat / 3 ∧
       |(-3 / 4) * Real.log (1 - 4 * pHat / 3) - d| ≤ epsilon := by
+  sorry
+
+/-- Theorem 6, a fixed true tree admits a certified candidate but loses every split
+at the threshold selected by greatest resolution and then greatest cutoff. -/
+theorem phase_ii_obstruction (eps : ℝ) (heps : 0 < eps ∧ eps < 1 / 8) :
+    (∃ T : Reference (Fin 8) FiveTaxon,
+      distance T = fiveTrue ∧
+      cherries (referenceSplits T) =
+        ({({0, 2} : Finset FiveTaxon), {3, 4}} : Set (Finset FiveTaxon)) ∧
+      (∀ u v, T.adj u v = true → inward T u → inward T v →
+        2 * eps < T.length u v)) ∧
+    (∀ x y z, fiveObserved eps x z ≤ fiveObserved eps x y + fiveObserved eps y z) ∧
+    nearError fiveTrue (fiveObserved eps) 13 eps ∧
+    fiveObserved eps 0 1 - fiveTrue 0 1 = eps ∧
+    49 / 4 + eps ≤ 13 - 2 * eps ∧
+    (∃ out, thresholdCandidate (fiveObserved eps) (49 / 4 + eps) out ∧
+      cherries out = Set.singleton ({3, 4} : Finset FiveTaxon)) ∧
+    (∃ q out, fiveSelected (fiveObserved eps) q out) ∧
+    (∀ q out, fiveSelected (fiveObserved eps) q out →
+      q = 22 ∧ cherries out = Set.singleton ({0, 1} : Finset FiveTaxon)) := by
+  sorry
+
+/-- Corollary 7, a rational pattern law realizes the desired pair correlation moments. -/
+theorem rational_pair_moments (r : FiveTaxon × FiveTaxon → ℚ)
+    (hpos : ∀ ij ∈ taxonPairs, 0 < r ij)
+    (hsum : (∑ ij ∈ taxonPairs, r ij) < 1) :
+    (∀ x, 0 < pairMass r x) ∧
+    (∑ x : StatePattern, pairMass r x) = 1 ∧
+    ∀ ij ∈ taxonPairs, (∑ x : StatePattern, pairMass r x * pairSignal x ij) = 3 * r ij := by
   sorry
 
 end DCMSplitResult

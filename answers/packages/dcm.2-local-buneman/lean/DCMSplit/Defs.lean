@@ -221,4 +221,64 @@ def onGatePath {V X : Type*} [Fintype V] [Fintype X] [DecidableEq V] [DecidableE
   a ∉ Z ∧ ∃ w ∈ S.path u v, spanVertex S Z w ∧
     ∀ g, spanVertex S Z g → w ∈ S.path (S.tip a) g
 
+abbrev FiveTaxon := Fin 5
+
+/-- Distances in the fixed positive tree with cherries ac and de. -/
+def fiveTrue (x y : FiveTaxon) : ℝ :=
+  if x = y then 0 else
+    match min x.val y.val, max x.val y.val with
+    | 0, 2 => 19
+    | 0, _ => 49 / 4
+    | 1, 2 => 45 / 4
+    | 1, _ => 4
+    | 2, _ => 45 / 4
+    | _, _ => 2
+
+def fiveObserved (eps : ℝ) (x y : FiveTaxon) : ℝ :=
+  if x = y then 0 else
+    match min x.val y.val, max x.val y.val with
+    | 0, 2 => 22
+    | 0, _ => 49 / 4 + eps
+    | 1, 2 => 45 / 4 + eps / 2
+    | 1, _ => 4
+    | 2, _ => 45 / 4
+    | _, _ => 2
+
+def scannedCutoff {X : Type*} (D : X → X → ℝ) (q : ℝ) : Prop :=
+  ∃ x y, x ≠ y ∧ D x y = q
+
+/-- Whole-taxon candidates. A complete triangulated graph has just one maximal
+clique and can use its Buneman tree directly. -/
+def thresholdCandidate {X : Type*} [Fintype X] [DecidableEq X]
+    (D : X → X → ℝ) (q : ℝ) (out : Splits X) : Prop :=
+  scannedCutoff D q ∧ ∃ G : X → X → Prop,
+    minimumFill D q G ∧ (∀ x y, Relation.ReflTransGen G x y) ∧
+    ((∀ x y, x ≠ y → G x y) ∧ out = buneman D Finset.univ ∨
+      ¬ (∀ x y, x ≠ y → G x y) ∧
+      ∃ order : List X, ∃ cover : X → Finset X,
+        perfectOrder G order ∧ (∀ x, x ∈ order) ∧
+        (∀ x, clique G order x ⊆ cover x ∧ maximalClique G (cover x)) ∧
+        SCARun G order (bunemanCharts G order D cover) order out)
+
+/-- At five taxa each nontrivial split has a unique two-leaf side. -/
+def cherries (out : Splits FiveTaxon) : Set (Finset FiveTaxon) :=
+  {A | A ∈ out ∧ A.card = 2}
+
+def fiveSelected (D : FiveTaxon → FiveTaxon → ℝ) (q : ℝ) (out : Splits FiveTaxon) :
+    Prop :=
+  thresholdCandidate D q out ∧ ∀ r other, thresholdCandidate D r other →
+    (cherries other).ncard < (cherries out).ncard ∨
+    (cherries other).ncard = (cherries out).ncard ∧ r ≤ q
+
+abbrev StatePattern := FiveTaxon → Fin 4
+
+def taxonPairs : Finset (FiveTaxon × FiveTaxon) :=
+  Finset.univ.filter fun ij => ij.1 < ij.2
+
+def pairSignal (x : StatePattern) (ij : FiveTaxon × FiveTaxon) : ℚ :=
+  if x ij.1 = x ij.2 then 3 else -1
+
+def pairMass (r : FiveTaxon × FiveTaxon → ℚ) (x : StatePattern) : ℚ :=
+  (1 + ∑ ij ∈ taxonPairs, r ij * pairSignal x ij) / 4^5
+
 end DCMSplit

@@ -2,7 +2,8 @@
 
 from collections import defaultdict
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, permutations, product
+from math import exp, log
 from random import Random
 
 
@@ -272,6 +273,113 @@ def sharp_check():
     assert aa + bb < min(ab + apbp, abp + apb)
 
 
+def buneman_cherries(distances, leaves):
+    def distance(a, b):
+        return distances[tuple(sorted((a, b)))]
+
+    return {frozenset((a, b)) for a, b in combinations(sorted(leaves), 2)
+            if all(distance(a, b) + distance(c, d) <
+                   min(distance(a, c) + distance(b, d), distance(a, d) + distance(b, c))
+                   for c, d in combinations(sorted(leaves - {a, b}), 2))}
+
+
+def quartet_tree(cherries):
+    first, second = sorted(cherries, key=lambda leaves: min(leaves))
+    tree = defaultdict(dict)
+    for leaf in first:
+        join(tree, 10, leaf)
+    for leaf in second:
+        join(tree, 11, leaf)
+    join(tree, 10, 11)
+    return tree
+
+
+def five_taxon_selector(estimates):
+    labels = set(range(5))
+    pair_list = list(combinations(sorted(labels), 2))
+    candidates = {}
+    for q in sorted(set(estimates.values())):
+        graph = {x: set() for x in labels}
+        for a, b in pair_list:
+            if estimates[a, b] <= q:
+                graph[a].add(b)
+                graph[b].add(a)
+        # Check that every threshold graph is chordal, so there is no fill choice.
+        perfect = [o for o in permutations(sorted(labels))
+                   if all(all(w in graph[v] for v, w in combinations(graph[u] & set(o[i+1:]), 2))
+                          for i, u in enumerate(o))]
+        assert perfect
+        if not graph[0]:
+            continue
+        if all(len(graph[u]) == 4 for u in labels):
+            cherries = buneman_cherries(estimates, labels)
+        else:
+            outcomes = []
+            for order in perfect:
+                dropped = order[0]
+                base = labels - {dropped}
+                local = graph[dropped] | {dropped}
+                overlap = base & local
+                assert len(local) == len(base) == 4 and len(overlap) == 3
+                merged = merge_single(quartet_tree(buneman_cherries(estimates, base)),
+                                      quartet_tree(buneman_cherries(estimates, local)),
+                                      overlap, dropped, iter(range(20, 30)))
+                outcomes.append({cut if len(cut) == 2 else frozenset(labels - cut)
+                                 for cut in split_set(merged, labels)})
+            cherries, = {frozenset(outcome) for outcome in outcomes}
+        candidates[q] = set(cherries)
+    q = max(candidates, key=lambda cutoff: (len(candidates[cutoff]), cutoff))
+    return candidates, q
+
+
+def phase_ii_obstruction():
+    truth = defaultdict(dict)
+    for a, b, length in [(0, 5, 10), (2, 5, 9), (1, 6, 2), (3, 7, 1), (4, 7, 1),
+                         (5, 6, Fraction(1, 4)), (6, 7, 1)]:
+        join(truth, a, b, length)
+    pairs = list(combinations(range(5), 2))
+    d = {}
+    for a, b in pairs:
+        p = path(truth, a, b)
+        d[a, b] = sum(truth[x][y] for x, y in zip(p, p[1:]))
+    assert buneman_cherries(d, set(range(5))) == {frozenset({0, 2}), frozenset({3, 4})}
+
+    for n in range(9, 41):
+        eps = Fraction(1, n)
+        q0 = Fraction(49, 4) + eps
+        observed = {**d, (0, 1): q0, (0, 3): q0, (0, 4): q0, (0, 2): 22,
+                    (1, 2): d[1, 2] + eps/2}
+        assert all(observed[a, c] <= observed[a, b] + observed[b, c] and
+                   observed[a, b] <= observed[a, c] + observed[b, c] and
+                   observed[b, c] <= observed[a, b] + observed[a, c]
+                   for a, b, c in combinations(range(5), 3))
+        assert max(abs(observed[ij] - d[ij]) for ij in pairs if min(observed[ij], d[ij]) <= 13) == eps
+        assert q0 <= 13 - 2*eps
+        candidates, choice = five_taxon_selector(observed)
+        assert candidates == {q0: {frozenset({3, 4})}, 22: {frozenset({0, 1})}}
+        assert choice == 22
+
+    denominator = 10**20
+    correlations = {ij: Fraction(round(denominator * exp(-4 * float(observed[ij]) / 3)), denominator)
+                    for ij in pairs}
+    assert all(r > 0 for r in correlations.values())
+    moments = dict.fromkeys(pairs, Fraction(0))
+    total = Fraction(0)
+    for x in product(range(4), repeat=5):
+        signals = {(i, j): 4 * (x[i] == x[j]) - 1 for i, j in pairs}
+        mass = (1 + sum(correlations[ij] * signals[ij] for ij in pairs)) / 4**5
+        assert mass > 0
+        total += mass
+        for ij in pairs:
+            moments[ij] += mass * signals[ij]
+    assert total == 1 and all(moments[ij] == 3 * correlations[ij] for ij in pairs)
+    corrected = {ij: -3 * log(float(correlations[ij])) / 4 for ij in pairs}
+    candidates, choice = five_taxon_selector(corrected)
+    assert candidates[choice] == {frozenset({0, 1})}
+    print("Passed 32 exact five-taxon selector instances and one rational JC pattern law.")
+
+
 if __name__ == '__main__':
     sharp_check()
+    phase_ii_obstruction()
     screen()

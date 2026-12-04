@@ -9,7 +9,7 @@
 \newcommand{\Sk}{\operatorname{Spl}}
 \newcommand{\Th}{\operatorname{Thresh}}
 \newcommand{\diam}{\operatorname{diam}}
-\title{A false-negative bound for DCM--Buneman at controlled thresholds}
+\title{False-negative bounds and a selector obstruction for DCM--Buneman}
 \author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
 \date{December 2026}
 \begin{document}
@@ -28,8 +28,9 @@ $2\varepsilon$ satisfying the witness coverage condition. We give
 a deterministic threshold window and an explicit Jukes--Cantor
 length bound to control its distance errors. If the selected output
 is binary, the only distance pairs that need to be controlled are
-the witness pairs. The original selector's choice of a reliable
-threshold remains a separate condition.
+the witness pairs. The original selector can nevertheless miss
+every true split on a fixed five-taxon tree, even with arbitrarily
+accurate short distances and a scanned, certified candidate.
 \end{abstract}
 
 \section{Original algorithm and scope}
@@ -360,9 +361,119 @@ stated window \emph{and} the false-negative rate exceeds
 $m/(n-3)$ has probability at most this bound. The rate statement
 uses the source's threshold error and separates it from any
 failure of the resolution-based selector to enter the window.
-The case of unrestricted selection, and the statistical
-behavior of the selected threshold when local trees remain
-uncertain, remain open.
+The next result shows that short-distance accuracy alone cannot
+control that failure.
+
+\section{The original selector can miss every split}
+
+\begin{theorem}\label{thm:selector}
+There is a fixed positive-edge binary tree on five taxa for which
+the following holds for every $0<\varepsilon<1/8$.
+There is an estimated distance metric with
+$\epsilon(13)=\varepsilon$ and a scanned threshold whose candidate
+meets Theorem~\ref{thm:fn} with $m=1$. The candidate contains a true
+split, but the Section~3.2 selector returns a tree with
+false-negative rate $1$. All of the true tree's internal edges are
+longer than $2\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Use cherries $ac$ and $de$. Let the central interior vertex
+be incident to $b$, and let its edges to the cherry vertices have
+lengths $1/4$ and $1$, respectively. Give $a,b,c,d,e$ terminal
+lengths $10,2,9,1,1$ in that order. Put $q_0=49/4+\varepsilon$.
+All distances are determined by the entries below and symmetry.
+\[
+\begin{array}{c|rrrrrr}
+  \text{pair}& ab,ad,ae & ac & bc & bd,be & cd,ce & de\\ \hline
+  d & 49/4 & 19 & 45/4 & 4 & 45/4 & 2\\
+  \widehat d & q_0 & 22 & 45/4+\varepsilon/2 & 4 & 45/4 & 2
+\end{array}
+\]
+The estimates satisfy the triangle inequalities directly. The only
+pair with minimum true or estimated distance above $13$ is $ac$.
+Thus $\epsilon(13)=\varepsilon$.
+
+Contract the $ac$ edge in the true tree. Use within-side pairs
+$ab,bc$ of the $abc$ side and $de$ of the other side for the witnesses
+of $abc\mid de$. Their maximum true distance is $W=49/4$.
+The retained edge has length $1$, and the observed threshold
+$q_0=W+\varepsilon$ also satisfies $q_0\le13-2\varepsilon$.
+
+Below $q_0$, taxon $a$ is isolated. The four other taxa successively
+give the empty graph, an edge, a triangle with an isolated taxon,
+two triangles meeting at $de$, and the complete graph. Every
+threshold graph in this range is chordal. Thus a bottleneck
+triangulation leaves it as is, and there is no whole-taxon
+candidate below $q_0$.
+
+At $q_0$ the graph is $K_5$ minus $ac$, also chordal. Its
+maximal cliques yield $ab\mid de$ and $bc\mid de$ by the strict
+four-point comparison. Only $a$ and $c$ are eligible to be the
+first eliminated vertex. For either order the merger uses the
+shared star on $b,d,e$. Both nonshared leaves attach to the
+terminal edge leading to $b$, so the conservative collision rule
+attaches them together at one vertex. The only nontrivial split
+of the candidate is $abc\mid de$.
+
+The only higher scanned threshold is $22$. The graph is complete
+and the candidate is the full Buneman tree. Its only nontrivial
+split is $ab\mid cde$. Indeed $ab\mid cd$ and $ab\mid ce$ have
+positive margin $\varepsilon/2$, and $ab\mid de$ has positive
+margin $2$. The same strict comparison rules out $bc$ as a
+cherry. The quartet on $a,c,d,e$ rules out cherries $ac$ and $de$
+because $\widehat d_{ac}+\widehat d_{de}=24$ exceeds either cross
+sum. Any proposed cherry using one of $d,e$ and one other taxon
+fails a strict comparison on a quartet containing both $d,e$:
+one cross sum equals its within sum by symmetry. These cases
+exhaust the possible cherries. Both candidates thus have one
+nontrivial split. The Section~3.2 largest-threshold tie-break
+selects $ab\mid cde$, which is absent from the true tree.
+\end{proof}
+
+\begin{corollary}\label{cor:empirical}
+The all-splits miss can occur on empirical Jukes--Cantor distances
+from a finite alignment of positive probability under the same
+fixed model tree, with $\epsilon(13)$ arbitrarily small.
+\end{corollary}
+\begin{proof}
+Write $z_{ij}=\exp(-4\widehat d_{ij}/3)$ for the table's corrected
+correlations. Every positive distance in the table is at least $2$,
+so $\sum_{i<j}z_{ij}\le10e^{-8/3}<1$. Approximate these numbers
+closely by positive rationals $r_{ij}$, using a common rational for
+each group of equal distances. For state patterns $x\in\{1,2,3,4\}^5$
+the rational masses
+\[
+ p(x)=4^{-5}\left[1+\sum_{i<j}r_{ij}
+       \big(4\mathbf{1}_{x_i=x_j}-1\big)\right]
+\]
+are positive and sum to $1$. Under the uniform distribution, the
+centered pair indicators in parentheses have mean zero, variance
+$3$, and zero pairwise covariance, even for pairs sharing a taxon.
+Hence their expectations under $p$ equal $3r_{ij}$. An alignment
+with counts proportional to these rational masses has precisely
+the mismatch proportions $3(1-r_{ij})/4$, giving the corrected
+distances $-3\log(r_{ij})/4$.
+
+Sufficiently close approximation preserves every distance ordering,
+strict margin, and symmetry used in the selector proof. Write $q_0'$
+for the perturbed common value for $ab,ad,ae$. The largest error
+below the cutoff remains the common upward error
+$\varepsilon'=q_0'-49/4$, since the nominal $bc$ error was only half
+as large. The inequalities $q_0'+2\varepsilon'<13$ and
+$\varepsilon'<1/8$ persist. Each state pattern has positive
+probability under the fixed positive-edge Jukes--Cantor tree, so
+the alignment has positive probability. This argument is a
+possibility result for the selector. It does not estimate the
+probability of this outcome as a function of alignment length.
+\end{proof}
+
+The example rules out an upper bound below $1$ for the original
+selector based only on the stated short-distance profile and
+existence of a certified scanned candidate. It remains open
+to bound how often the selector leaves the window under site
+sampling. The Section~4.2 practical median selector and other
+collision resolutions are outside the example.
 
 \begin{thebibliography}{9}
 \raggedright
