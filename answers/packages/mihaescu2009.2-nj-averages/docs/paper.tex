@@ -1,0 +1,374 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Averaging guarantees for neighbor joining with inflated distances}
+\author{The-Anh Vu-Le\\Formal Phylogenetics\\With assistance from OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give deterministic conditions under which neighbor joining
+recovers a binary tree even when the input contains inconsistent
+quartets. If the errors are nonnegative and the original cherry
+distances are exact, a maximum row sum of errors below twice the
+shortest internal edge suffices. A single inflated noncherry
+distance can approach four times that edge length. Both
+constants are sharp on metric inputs. The proof uses the dyadic
+averaging of errors under correct reductions and exact summed
+quartet comparisons in the neighbor-joining criterion. A
+polynomial-size linear program certifies the row condition
+on a given reference topology. A family with quadratically
+many inconsistent quartets shows the scope beyond pointwise
+conditions.
+\end{abstract}
+
+\section{Setup and main result}
+Let $T$ be an unrooted binary tree on $n\ge4$ labelled
+taxa, with positive edge lengths and minimum internal
+length $\mu>0$. A cherry is a pair of leaves with a
+common neighbor. Let $d_T$ be its tree metric and
+$d=d_T+e$ an observed symmetric zero-diagonal
+dissimilarity. The error can have either sign where
+the stated hypotheses permit. Its maximum absolute
+row sum is $B=\max_i\sum_{j\ne i}|e_{ij}|$.
+For $m$ active taxa, neighbor joining (NJ) minimizes
+\[
+ Q_d(i,j)=(m-2)d_{ij}-R_i-R_j,\qquad
+ R_i=\sum_j d_{ij}.
+\]
+The method joins the minimizing pair and repeats,
+with any tie chosen among minimizers. At three
+active taxa it joins them in a star.
+
+Mihaescu, Levy and Pachter show that simultaneous
+pointwise quartet consistency and quartet additivity
+suffice for NJ reconstruction \cite[Theorem 16]{MLP}.
+Their concluding remarks ask whether averaging can
+explain success when some individual quartet
+inequalities fail \cite[\S6, p.~23]{MLP}. We consider
+bounds on aggregate errors in the initial distances.
+
+\begin{theorem}[Aggregate error guarantees]\label{thm:main}
+Each of these hypotheses ensures that every NJ run
+recovers the topology of $T$.
+\begin{enumerate}
+\item The errors are nonnegative, vanish on every
+original cherry pair, and $B<2\mu$.
+\item Exactly one pair can have a positive error,
+it is an original noncherry pair, and its error
+is less than $4\mu$.
+\item The errors have arbitrary signs and $B<\mu$.
+\end{enumerate}
+Each constant is sharp for the stated class of inputs.
+At equality there can be ties that yield a wrong
+topology. The input examples exhibiting sharpness
+can satisfy the triangle inequality.
+\end{theorem}
+
+\section{Averaging under correct reductions}
+For arbitrary constants $s_i$ add $s_i+s_j$ to every
+off-diagonal entry $d_{ij}$. Row $i$ changes by
+$(m-2)s_i+\sum_j s_j$, so $Q_d$ changes by the same
+amount $-2\sum_j s_j$ for every pair. Thus we can use
+the equal-average reduction $d_{ck}=(d_{ak}+d_{bk})/2$
+for the new node $c$ after joining $a,b$. The usual
+reduction subtracts the additional $d_{ab}/2$ from
+that row off the diagonal. Removing it is one of
+these row shifts. Equal averaging preserves this
+equivalence at future iterations, since it averages
+the two joining offsets.
+
+Each active group $A$ now has a probability vector
+$\omega_A$ on its original leaves. A singleton has
+unit weight and a new group uses half of each child
+group's vector. Distances between groups are the
+cross averages of the original distances against
+these probabilities, by induction. If all previous
+joins were true cherries, contract their pruned
+subtrees to active leaves at their old attachment
+vertices. For distinct active groups $A,B$ the
+corresponding average of $d_T$ is their true
+current distance plus one pendant offset per
+group. Indeed every original path between the
+groups runs through both attachment vertices. The
+internal lengths of the current tree are original
+internal lengths and are at least $\mu$.
+
+\begin{lemma}[Reduced error budgets]\label{lem:budgets}
+For a correct reduction history the active
+dissimilarities differ, up to row shifts, from the
+current true metric by
+\[
+ \bar e_{AB}=\sum_{a\in A,\ b\in B}\omega_A(a)\omega_B(b)e_{ab}.
+\]
+The maximum absolute row sum of $\bar e$ stays
+at most $B$. Under either of the first two hypotheses
+of Theorem~\ref{thm:main}, active errors remain
+nonnegative. Under the first hypothesis each active
+true cherry has error at most $B/2$. Under the second
+hypothesis, at most one pair has positive error, its
+error is at most the initial height $H$, and it is
+at most $H/2$ if it is now a true cherry.
+\end{lemma}
+\begin{proof}
+The formula follows from the preceding representation.
+For the row budget, use disjointness of the active
+groups and $\omega_B(b)\le1$ to obtain
+\[
+ \sum_{B\ne A}|\bar e_{AB}|
+ \le \sum_{a\in A}\omega_A(a)
+       \sum_{B\ne A}\sum_{b\in B}|e_{ab}|
+ \le B .
+\]
+If both leaves of an active cherry are original
+singletons, they were a cherry before the reductions.
+Their incidence with their parents has not changed.
+Their error is zero under the stated support rule.
+Otherwise one group has undergone a merge, so
+each of its original leaves has weight at most
+$1/2$. Using the row budget in the other group
+gives $\bar e_{AB}\le B/2$. With one positive
+entry, only the two groups containing its endpoints
+can have a positive mutual error. It is the old
+height multiplied by the two leaf weights and
+vanishes if both endpoints are in one group.
+When the affected pair is a new cherry, at least
+one of those weights is at most $1/2$.
+\end{proof}
+
+\section{Two comparisons in the NJ criterion}
+The following comparisons use the same additive geometry
+as the visibility and cherry-selection lemmas of Elias
+and Lagergren \cite[Lemmas 3 and 5]{EL}. We include
+the identities to account for the averaging.
+
+First compare a true cherry $a,b$ with a pair $a,c$
+sharing its endpoint. For any dissimilarity map,
+\begin{equation}\label{eq:shared}
+ Q(a,c)-Q(a,b)
+  =\sum_{x\notin\{a,b,c\}}(d_{ac}+d_{bx}-d_{ab}-d_{cx}).
+\end{equation}
+The additive contribution of each spectator $x$ is
+the gap between two four-point sums. The displayed
+quartet is $ab\mid cx$, and its internal path
+contains the stem edge of the cherry, so each
+true contribution is at least $2\mu$. This gives
+a true gap at least $2(m-3)\mu$.
+
+For disjoint pairs $i,j$ and $a,b$, the four cross
+distances cancel from the difference, giving
+\begin{align}
+ Q(i,j)-Q(a,b)
+   ={}&(m-4)(d_{ij}-d_{ab})\nonumber\\
+      &+\sum_{x\notin\{a,b,i,j\}}
+           (d_{ax}+d_{bx}-d_{ix}-d_{jx}).                    \tag{2}\label{eq:disjoint}
+\end{align}
+If a candidate $i,j$ has neither endpoint in a true
+cherry, there is a true cherry $a,b$ for which the
+additive part is at least $(3m-10)\mu$.
+To see this, let $p,q$ be the parents of $i,j$
+and detach the edges on the path between them.
+Choose the end component with at most $m/2$ leaves,
+say the component containing $i$. The second branch
+at $p$ away from the path contains a cherry $a,b$,
+since $i$ has no sibling. For an edge split, the
+coefficient of its length in $Q$ is $-2$ if it
+separates the chosen pair, and $-2$ times the number
+of leaves on the opposite side if it does not.
+On the first path edge leaving $p$, the coefficient
+difference in \eqref{eq:disjoint} is at least $m-2$.
+On the stem edge of the cherry $a,b$ it is
+$2(m-4)$. Both edges are internal. On any other
+edge separating $i,j$ the difference is nonnegative.
+An edge not separating $i,j$ gives equal coefficients
+if both pairs are on the same side. If it separates
+$a,b$ from $i,j$, its side containing $a,b$ is within
+the selected component of size at most $m/2$, which
+again gives a nonnegative difference. An edge
+separating $a$ from $b$ is pendant and gives equal
+coefficients. This proves the additive bound.
+The case with neither endpoint in a cherry needs
+$m\ge6$, since there are at least two disjoint
+cherries and none of their leaves is $i$ or $j$.
+
+\section{Proof of recovery}
+Assume the previous joins were correct and work with
+the errors of Lemma~\ref{lem:budgets}. We will
+exclude any noncherry as an NJ minimizer.
+
+For the first condition and $m\ge5$, the error in
+\eqref{eq:shared} can lower the true gap by at most
+$(m-3)B/2+B$. The first term comes from the true
+cherry's error and the second from the negative
+spectator terms of row $c$. This is strictly below
+$2(m-3)\mu$ since $m\ge5$ and $B<2\mu$.
+If there is no shared-endpoint cherry, use the
+witness in \eqref{eq:disjoint}. Its error cost is
+at most $(m-4)B/2+2B=mB/2$, strictly below
+$(3m-10)\mu$ since $m\ge6$. At $m=4$, let the
+true split be $ab\mid cd$. Its paired sum increases
+by at most $B$ while neither alternative sum
+decreases. The true four-point gap of at least
+$2\mu$ therefore survives.
+
+For the single positive error of initial height
+$H<4\mu$, the only adverse entry in
+\eqref{eq:shared} can be the true cherry, costing
+at most $(m-3)H/2$, or a spectator term of row $c$,
+costing at most $H$. Both costs are below the true
+gap at $m\ge5$. For disjoint pairs the corresponding
+adverse bound is $\max\{(m-4)H/2,H\}$, below the
+true gap at $m\ge6$. At four groups the true
+paired sum can increase only if the error is at a
+cherry, which costs at most $H/2<2\mu$.
+
+For arbitrary signed errors, let
+$s=|e_{ab}|+|e_{ac}|\le B$ in \eqref{eq:shared}.
+The adverse error is at most $(m-3)s+2B-s\le
+(m-2)B$. This is below the true gap for $B<\mu$
+and $m\ge4$. For \eqref{eq:disjoint}, take
+$s=|e_{ab}|+|e_{ij}|\le2B$. The supremum of the
+adverse error is bounded above by
+$(m-4)s+4B-2s\le (2m-8)B$ for $m\ge6$,
+again below the true gap. The corrections are
+inductive in every case, since only true cherries
+can be selected. This proves the recovery assertions
+of Theorem~\ref{thm:main}.
+
+\section{Sharp examples and a certificate}
+Scale lengths so that $\mu=1$.
+For a single error take the five-leaf caterpillar
+with path lengths $1,1$ and ordered leaf groups
+$\{a,x\},\{b\},\{c,d\}$. Add $H>0$ just to $d_{ab}$.
+Using row shifts to drop the pendants, the additive
+$Q$-scores of the two cherries are $-10$, and
+every other $Q$-score is at least $-6$. The
+cherry $a,x$ has its $Q$ decreased by $H$,
+the other cherry is unchanged, and no score falls
+by more than $H$. Thus the first join is $a,x$.
+The four groups left have true split $Ab\mid cd$
+with internal length $1$, and the $A,b$ distance
+is inflated by $H/2$. This falsifies the four-point
+decision for $H>4$, and permits a wrong tie at $H=4$.
+
+For the row bound use the ordered groups
+$\{a,x\},\{b\},\{d\},\{c,y\}$, separated by
+path lengths $L,1,L$. Add $H>0$ to each of
+$d_{ab}$ and $d_{cd}$, so no original cherry
+is perturbed and $B=H$. Choose $L=H+1$.
+For a direct check, set pendant shifts to zero.
+At six groups each true cherry has additive score
+$-12L-6$. All other candidates have scores
+at least $\min(6L,4L+4)$ above that value.
+Each cherry's $Q$ falls by $H$, while no
+noncherry decreases by more than $2H$.
+Hence a true endpoint cherry must be first.
+After that join, the other endpoint cherry's
+additive score is $-8L-4$, and every other
+score exceeds it by at least $2L-2$.
+It is decreased by $H$, whereas any other
+candidate decreases by at most $3H/2$.
+Thus both endpoint cherries are joined first.
+
+The remaining true split has two inflated cherry
+distances, each by $H/2$. At $H>2$ this falsifies
+its four-point decision. At $H=2$ a tie can yield
+a wrong split. In both examples the input is a
+metric with pendants of length $1+H$, since the
+true triangle slack opposite any increased side
+is at least $2(1+H)$.
+
+For signed errors take a quartet with unit
+internal length. Increasing both original cherry
+pairs by $B$ causes a wrong split for $B>1$
+and a tie for $B=1$. In fact a common midpoint of
+two quartet metrics with the same pendant lengths
+and different unit internal splits has maximum
+absolute row error $1$ from each. This also gives
+the signed-row lower bound for any method at a
+radius strictly greater than $1$.
+
+The first guarantee includes an infinite family
+with quadratically many inconsistent quartets.
+Attach four clades of equal size $t\ge2$ to
+the two endpoints of a central unit edge, two
+per endpoint. Give all internal edges length one
+and all pendants length five. Choose one matching
+between clades on the left and one between clades
+on the right, inflating every matched distance
+by $3/2$. The entries are noncherry pairs, and
+$B=3/2<2\mu$. Each quartet consisting of one
+matched pair on each side has its true four-point
+sum raised by $3$, greater than the true gap $2$.
+There are $t^2$ such quartets among $n=4t$ leaves.
+NJ still recovers all the true splits.
+
+If only the reference topology is given, one can
+test existence of the first certificate by linear
+programming. Use unknown edge lengths $\ell_e$,
+an internal lower bound $\mu$, and a common slack
+$\tau$. Every path length is a linear form in the
+$\ell_e$. Require $\ell_e\ge\tau$, internal
+$\ell_e\ge\mu$, the residuals $d_{ij}-d_\ell(i,j)$
+nonnegative and zero on reference cherries, and
+their row sums at most $2\mu-\tau$. Maximizing
+$\tau$ and testing positivity gives the desired
+certificate. Any strict witness allows a positive
+slack, and any positive slack gives a strict
+witness. There are quadratically many inequalities
+and the data may be rational. Checking supplied
+edge lengths requires a distance table and row sums.
+
+\section{Sources and scope}
+The original quartet theorem and edge-radius proof
+use sums such as \eqref{eq:shared} in different
+ways \cite{MLP}. Here the row property is checked
+before running the algorithm and propagated through
+every correct history. The bad-quartet example lies
+outside the original quartet-consistent criterion
+and the usual uniform-error radius \cite{Atteson}.
+The stochastic safety radius of Gascuel and Steel
+addresses random perturbations \cite{GS}. Our
+conditions are deterministic and allow dependent
+errors within their stated envelopes. General
+conditions on only the fraction of incorrect
+quartets remain separate. The tests verify all
+tie histories at the sharp small examples and
+NJ recovery with incorrect quartets through
+48 leaves.
+
+\paragraph{Attribution.}
+Radu Mihaescu, Dan Levy and Lior Pachter posed
+the averaging question. OpenAI Codex assisted
+with source review, inequalities, examples,
+exact checks and Lean statements under
+The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{MLP}
+R. Mihaescu, D. Levy and L. Pachter.
+Why neighbor-joining works.
+\emph{Algorithmica} 54 (2009), 1--24.
+\href{https://doi.org/10.1007/s00453-007-9116-4}{DOI}.
+\bibitem{EL}
+I. Elias and J. Lagergren. Fast neighbor joining.
+\emph{Theoret. Comput. Sci.} 410 (2009), 1993--2000.
+\href{https://doi.org/10.1016/j.tcs.2008.12.040}{DOI}.
+\bibitem{Atteson}
+K. Atteson. The performance of neighbor-joining methods
+of phylogenetic reconstruction.
+\emph{Algorithmica} 25 (1999), 251--278.
+\href{https://doi.org/10.1007/PL00008277}{DOI}.
+\bibitem{GS}
+O. Gascuel and M. Steel.
+A stochastic safety radius for distance-based tree reconstruction.
+\emph{Algorithmica} 74 (2016), 1386--1403.
+\href{https://doi.org/10.1007/s00453-015-0005-y}{doi:10.1007/s00453-015-0005-y}.
+\end{thebibliography}
+\end{document}
