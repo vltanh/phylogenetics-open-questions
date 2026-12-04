@@ -17,7 +17,7 @@ def count_reduced(taxa, k, required=(), forbidden=()):
     bit = {x:1 << i for i,x in enumerate(names)}
     rules = []
     for collection,present in ((required,True),(forbidden,False)):
-        for a,b,c in set(collection):
+        for a,b,c in set(map(tuple, collection)):
             if len({a,b,c}) != 3 or not {a,b,c} <= bit.keys():
                 raise ValueError("invalid triplet")
             bits = (bit[a],bit[b],bit[c])
