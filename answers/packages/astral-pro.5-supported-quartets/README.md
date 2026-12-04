@@ -2,7 +2,13 @@
 
 A gene-tree refinement can accidentally supply a resolved vote even when the original four-copy restriction is a star. The score in this draft retains the original ASTRAL-Pro eligibility and class rules and requires an edge in the input gene tree that separates the four copies two against two. Distances with unit edges test this condition exactly. The resulting scorer agrees with the binary-input score when the scaffold has the same rooting and tags. Contraction cannot increase the score while that scaffold, the tags and the candidate species tree are fixed. [Draft paper](docs/paper.pdf)
 
-The tagged binary scaffold is an input to the reference scorer. The code emits weighted species quartets for use with a weighted-quartet species-tree search. Its per-family enumeration examines at most $\binom{m}{4}$ copy sets. It leaves the fast ASTRAL-Pro search code and selection of the root and tags to a later implementation.
+The tagged binary scaffold is an input to the reference scorer. The code emits weighted species quartets for use with a weighted-quartet species-tree search. Its per-family enumeration examines at most $\binom{m}{4}$ copy sets. The implicit evaluator in `tripartitions.py` supplies the same score as tripartition weights for the original candidate-cluster recurrence. It uses species sets and pair counts at fixed anchors. Native ASTER integration and the choice of root and tags are outside this implementation.
+
+## Implicit tripartition scoring
+
+Build `SupportedTripartitions(edges, root, children, species, speciations)` once. Call `tripartition_weight(parts)` for each candidate partition into three species sets. Sum the weights at the internal unrooted nodes of a binary candidate tree to get its supported per-locus score. The constructor checks the original splits and disjoint child species in the provided speciation tags. It deduplicates species sharing the same marked-frontier signature. If a side edge is marked, its pairs are counted directly from intersection sizes.
+
+Run `python checks/verify_tripartitions.py` to compare 1,760 candidate-tree scores with the original explicit enumerator. The checks include a class with both resolved and unresolved copy representatives, verification of split marking, and a run on a contracted scaffold with 3,840 copies.
 
 ## Checks
 

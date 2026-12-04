@@ -1,4 +1,4 @@
-import SupportedQuartets.Defs
+import SupportedQuartets.Tripartitions
 
 namespace SupportedQuartetsChallenge
 
@@ -40,5 +40,36 @@ theorem witness_iff_unique_pairing_minimum
     HasWitness edges side q i ↔
       ∀ j : Fin 3, j ≠ i → pairingSum edges side q i < pairingSum edges side q j := by
   sorry
+
+
+section ImplicitWeights
+
+variable {S : Type} [DecidableEq S]
+
+/-- Pair support is equivalent to an intersection of first-marked-subtree signatures. -/
+theorem signatures_iff_pair_support (X : ChildSide S) (a b : S) :
+    SharesPiece X {a,b} ↔ (signature X a ∩ signature X b).Nonempty := by
+  sorry
+
+/-- The balanced term counts the union of the two independent witness choices. -/
+theorem balanced_supported_count (L R : ChildSide S) (P : Fin 3 → Finset S)
+    (i j k : Fin 3) (j_ne_k : j ≠ k)
+    (disjointParts : ∀ a b, a ≠ b → Disjoint (P a) (P b)) :
+    balancedAt L R P i j k =
+      let left := (supportedColorPairs L P i i).card
+      left*(colorSpecies R P j).card*(colorSpecies R P k).card +
+        (Nat.choose (colorSpecies L P i).card 2-left)*(supportedColorPairs R P j k).card := by
+  sorry
+
+/-- Counting explicit local classes gives the implicit tripartition weight. -/
+theorem implicit_anchor_counts_classes (L R : ChildSide S) (outside : Finset S)
+    (P : Fin 3 → Finset S)
+    (disjointParts : ∀ a b, a ≠ b → Disjoint (P a) (P b))
+    (disjointSides : Disjoint L.species R.species ∧
+      Disjoint L.species outside ∧ Disjoint R.species outside) :
+    implicitAnchorWeight L R outside P = explicitAnchorWeight L R outside P := by
+  sorry
+
+end ImplicitWeights
 
 end SupportedQuartetsChallenge
