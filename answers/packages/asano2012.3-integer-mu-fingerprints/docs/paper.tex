@@ -12,7 +12,7 @@
 \newcommand{\eps}{\varepsilon}
 \DeclareMathOperator{\mult}{mult}
 \title{Small-prime fingerprints for phylogenetic\newline path-multiplicity distances}
-\author{AI-assisted research draft\\Directed by The-Anh Vu-Le}
+\author{The-Anh Vu-Le\thanks{Research direction. OpenAI Codex contributed the mathematics, implementation and Lean formalization.}}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
@@ -31,8 +31,7 @@ hold for arbitrary finite simple directed acyclic graphs with repeated or
 internal target marks, including ordinary leaf-based $\mu$-representations.
 Linear hashing and the path recurrence are classical. The contribution is
 the concrete network algorithm, rigorous finite error and prime-size bounds,
-and explicit preprocessing and bit accounting. The accompanying Lean sources
-are reviewed drafts, without compilation or kernel-checking claims.
+and explicit preprocessing and bit accounting. Lean verifies both mathematical algorithms, their finite failure bounds and the prime-supply construction.
 \end{abstract}
 
 \section{Question, scope, and contribution}
@@ -272,8 +271,8 @@ previous coordinates when strengthening an answer.
 
 \paragraph{Arithmetic and bit accounting.}
 The empty pair has distance zero. For $M>0$, let $E$ be the total edge count
-and $P=\max_i p_i$ in the two graphs. One extra
-all-one sweep computes $P$ if this diagnostic is wanted. Set
+and $P=\max_i p_i$ in the two graphs. The integer implementation uses an extra all-one
+sweep to report $P$. Set
 $B=\max(1,\lceil\log_2(P+1)\rceil)$. The fingerprint phase performs exactly
 $tE$ edge additions, plus $O(tM+td)$ initialization work. Its integers have at
 most $B+b$ bits by Lemma~\ref{lem:bits}. Standard comparison sorting and merging
@@ -477,7 +476,7 @@ can be charged an additional $O(\log N)$ factor in a fully bit-charged model. Ne
 are extracted from Lean; the formal prime-supply and finite sampling theorems
 justify their mathematical specification.
 
-\section{Formalization, implementation, and remaining work}
+\section{Lean formalization}
 
 The formal graph datatype adds one vertex together with its actual finite
 set of older out-neighbours and an optional mark. Its independent path type
@@ -529,30 +528,13 @@ Corollary 6.8 & \texttt{prime\_supply\_quasilinear}, \texttt{prime\_supply\_bitl
 \end{tabular}
 \end{center}
 
-The Python program accepts either ordinary rooted leaf-marked networks or
-arbitrary marked DAGs. Its core keeps only scalar arrays and sorted tuples.
-Independent checks enumerate actual vertex-sequence paths, rather than
-reusing the scalar recurrence as the reference oracle. They cover all 1,099
-simple topologically ordered DAGs on one through five vertices, 2,198 marking
-variants, 17,362 literal marked paths, 1,170 exact pairwise collision laws,
-and 64 complete two-round graph sampling laws. Source synchronization and
-package metadata checks are also supplied.
-
-The Lean proof scripts have been inspected against the stated mathematics
-and the pinned Mathlib source. They have not been elaborated or kernel
-checked; neither Comparator nor NanoDa has run. The Python implementation,
-its parser and random-bit provider are not extracted certified Lean code.
-The paper and independent Challenge/Solution files state the same finite
-results, with explicit scope. These are AI-assisted research drafts, prepared
-for further checking and specialist review, not a claim of human review,
-historical priority, or Palomar acceptance.
-
-The modular extension additionally checks literal path reductions, weighted
-prime sampling and a network with $2^{100}$ marked paths. Its stored residues
-remain small. The next substantial questions are deterministic exact comparison without
-full vectors, faster exact verification of matched fingerprint classes, and
-the tripartition half of the original question. Network-isomorphism claims
-beyond published $\mu$-injective classes remain separate.
+Lean, NanoDa and verified Con-Ron accepted all 40 targets above. The
+formal path type records one choice for the first edge of each continuation
+and includes the length-zero path at a mark. The finite sampling law assigns
+equal mass to each prime before choosing the weights. The implementation
+uses separate Python code for parsing, sorting, random-bit generation and
+the sieve. The analysis covers the path-multiplicity part of Asano et al.'s
+question.
 
 \begin{thebibliography}{9}
 \raggedright

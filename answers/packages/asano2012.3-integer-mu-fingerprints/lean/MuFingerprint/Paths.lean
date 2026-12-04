@@ -21,10 +21,31 @@ theorem pathCount_new {n : ℕ} (N : Network α n)
     pathCount (.snoc N mark children) (Fin.last n) a =
       (if mark = some a then 1 else 0) + ∑ c ∈ children, pathCount N c a := by
   classical
-  unfold pathCount
-  simp only [Path, Fin.lastCases_last, Fintype.card_sum, Fintype.card_sigma]
-  rw [Finset.sum_coe_sort]
-  by_cases h : mark = some a <;> simp [h]
+  let Stop := if mark = some a then Unit else Empty
+  letI : Fintype Stop := by
+    dsimp [Stop]
+    split <;> infer_instance
+  have hType : Path (Network.snoc N mark children) (Fin.last n) a =
+      (Stop ⊕ (Σ c : {c // c ∈ children}, Path N c.1 a)) := by
+    rw [Path, Fin.lastCases_last]
+  have hStop : Fintype.card Stop = (if mark = some a then 1 else 0) := by
+    by_cases h : mark = some a
+    · rw [if_pos h]
+      have he : Stop = Unit := if_pos h
+      simpa using Fintype.card_congr (Equiv.cast he)
+    · rw [if_neg h]
+      have he : Stop = Empty := if_neg h
+      simpa using Fintype.card_congr (Equiv.cast he)
+  calc
+    pathCount (.snoc N mark children) (Fin.last n) a =
+        Fintype.card (Stop ⊕ (Σ c : {c // c ∈ children}, Path N c.1 a)) :=
+      Fintype.card_congr (Equiv.cast hType)
+    _ = _ := by
+      rw [Fintype.card_sum, Fintype.card_sigma, hStop]
+      congr 1
+      change (∑ c : {c // c ∈ children}, pathCount N c.val a) =
+        ∑ c ∈ children, pathCount N c a
+      exact Finset.sum_coe_sort children (fun c => pathCount N c a)
 
 @[simp] theorem eval_old {R : Type*} [AddCommMonoid R] {n : ℕ}
     (N : Network α n) (mark : Option α) (children : Finset (Fin n))
@@ -41,7 +62,7 @@ theorem pathCount_new {n : ℕ} (N : Network α n)
 /-- Lemma 2.1, scalar DP specialization for a single target. -/
 theorem count_eq_eval {n : ℕ} (N : Network α n) (i : Fin n) (a : α) :
     pathCount N i a = eval N (fun b => if b = a then 1 else 0) i := by
-  induction N generalizing i with
+  induction N with
   | empty => exact Fin.elim0 i
   | @snoc n N mark children ih =>
       refine Fin.lastCases ?_ (fun j => ?_) i
@@ -57,7 +78,7 @@ theorem eval_eq_linearHash [Fintype α] {n : ℕ}
     (N : Network α n) (w : α → ℤ) (i : Fin n) :
     eval N w i = linearHash (pathCount N i) w := by
   classical
-  induction N generalizing i with
+  induction N with
   | empty => exact Fin.elim0 i
   | @snoc n N mark children ih =>
       refine Fin.lastCases ?_ (fun j => ?_) i
@@ -70,8 +91,8 @@ theorem eval_eq_linearHash [Fintype α] {n : ℕ}
       · simpa [linearHash] using ih j
 
 theorem evalNat_cast {n : ℕ} (N : Network α n) (w : α → ℕ) (i : Fin n) :
-    (eval N w i : ℤ) = eval N (fun a => (w a : ℤ)) i := by
-  induction N generalizing i with
+    ((eval N w i : ℕ) : ℤ) = eval N (fun a => (w a : ℤ)) i := by
+  induction N with
   | empty => exact Fin.elim0 i
   | @snoc n N mark children ih =>
       refine Fin.lastCases ?_ (fun j => ?_) i
@@ -90,7 +111,7 @@ theorem mass_eq_total_paths [Fintype α] {n : ℕ}
 
 theorem eval_mono {n : ℕ} (N : Network α n) {w z : α → ℕ}
     (hw : ∀ a, w a ≤ z a) (i : Fin n) : eval N w i ≤ eval N z i := by
-  induction N generalizing i with
+  induction N with
   | empty => exact Fin.elim0 i
   | @snoc n N mark children ih =>
       refine Fin.lastCases ?_ (fun j => ?_) i
@@ -103,7 +124,7 @@ theorem eval_mono {n : ℕ} (N : Network α n) {w z : α → ℕ}
 theorem eval_const_mul {n : ℕ} (N : Network α n) (w : α → ℕ)
     (b : ℕ) (i : Fin n) :
     eval N (fun a => b * w a) i = b * eval N w i := by
-  induction N generalizing i with
+  induction N with
   | empty => exact Fin.elim0 i
   | @snoc n N mark children ih =>
       refine Fin.lastCases ?_ (fun j => ?_) i
@@ -126,7 +147,7 @@ theorem geometric_fin_sum (n : ℕ) :
 /-- Lemma 2.3: all marked paths from vertex i together number at most 2^i. -/
 theorem mass_bound {n : ℕ} (N : Network α n) (i : Fin n) :
     eval N (fun _ => (1 : ℕ)) i ≤ 2 ^ i.val := by
-  induction N generalizing i with
+  induction N with
   | empty => exact Fin.elim0 i
   | @snoc n N mark children ih =>
       refine Fin.lastCases ?_ (fun j => ?_) i

@@ -3,7 +3,7 @@ module
 public import MuFingerprint.Modular
 
 /-! Exact restatements of the independent Challenge, proved by the
-substantive path, collision and multiset development. Uncompiled draft. -/
+path, collision and multiset development. -/
 
 @[expose] public section
 
