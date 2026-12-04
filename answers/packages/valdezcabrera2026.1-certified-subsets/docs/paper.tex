@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\N}{\mathcal N}
+\newcommand{\BHV}{\mathcal T}
+\title{Certified Subset Filtering for Towering Geodesics}
+\author{Formal Phylogenetics research draft}
+\date{December 4, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a certified filter for prune-and-regraft subset sequences in
+Towering space. A schedule that ever prunes a leaf must bring its
+pendant length to zero. Its total pendant variation implies an additive
+budget on the union of the scheduled subsets. We strengthen this
+budget by simultaneously retaining the radial BHV projection to
+taxa protected by the current prefix. In a regime identified by the
+two cheapest distinct leaves, the exact global distance is the minimum
+of the ordinary BHV distance and at most one singleton
+prune-and-regraft score per leaf.
+\end{abstract}
+
+\section{Problem}
+
+Valdez-Cabrera and Willis \cite[\S4.4, p.~25]{vcw} ask for an
+effective restriction on the sequences of leaf subsets needed to
+compute Towering geodesics. Their search in the highest leaf-set
+level considers sequences of up to $2n-3$ nonempty subsets of an
+$n$-taxon universe $\N$. We give branch-and-bound tests that retain
+every schedule attaining an available feasible length bound. Under
+an explicit certificate for full-level endpoints, the result replaces
+the subset search by $n+1$ ordinary BHV computations.
+
+We use their BHV orthants with internal and pendant lengths,
+their rule that pruned leaves must have zero pendant length and
+every positive internal split must restrict to an internal split,
+and their rule of Euclidean merging of lengths
+\cite[Definitions 5--11]{vcw}. The quotient permits zero-length
+transitions and measures intervening paths using ordinary BHV
+lengths. Our lower bounds apply to any finite chain of such paths
+and leaf operations.
+
+\section{A budget for the union of pruned leaves}
+
+Let $a_i,b_i$ be the pendant lengths of leaf $i$ at endpoints
+$T_1,T_2$, with zero assigned when the leaf is absent. Every valid
+prune or sprout preserves the pendant vector in $\mathbb R^\N$:
+a removed or added leaf has length zero and no internal length
+is allowed to merge into a retained pendant edge. For a
+chain $\gamma$ let $K$ be the union of its leaf-operation subsets.
+A member of $K$ has pendant length zero at a transition
+that removes or adds it. Its pendant variation is at least
+$a_i+b_i$. Other pendant variations are at least $|a_i-b_i|$.
+
+\begin{theorem}[Pendant budget]\label{thm:budget}
+For any chain $\gamma$ with union $K$,
+\[
+ \operatorname{length}(\gamma)^2\ \ge\
+       P+\sum_{i\in K}w_i,\qquad
+       P=\sum_{i\in\N}(a_i-b_i)^2,\quad w_i=4a_i b_i.
+\]
+Given a feasible path of length $U$, no schedule of length at most
+$U$ has a union cost exceeding $B=U^2-P$.
+\end{theorem}
+\begin{proof}
+Decompose every BHV leg into its orthant pieces. For each piece,
+its Euclidean length is at least the norm of the coordinatewise
+absolute pendant changes along that piece. By the Euclidean
+triangle inequality the sum of the piece lengths is at least the
+norm of the sum of these nonnegative vectors. The $i$th coordinate
+of that sum is the pendant variation. For a leaf in $K$, split
+the sequence at its visit to zero and apply the scalar triangle
+inequality on each side. For all other leaves use the absolute
+endpoint difference. Finally
+$(a_i+b_i)^2-(a_i-b_i)^2=4a_i b_i$.
+\end{proof}
+
+At any prefix with union $S$, prune the entire prefix subtree
+when $\sum_{i\in S}w_i>B$. The cost is monotone as the union grows.
+Weights of any repeated leaves need to be charged only once.
+Equality is kept, to allow geodesic ties. If the prefix represents
+zero equivalences by explicit upper-level prune-and-regraft
+operations as in the source's Theorem~4, $S$ is simply the
+union of those explicit subsets.
+
+Sort the $n$ weights increasingly and let $s$ be the largest
+number whose cheapest $s$ weights have sum at most $B$. Every
+surviving sequence has a union of size at most $s$. With the
+source's transition bound $R=2n-3$, an upper bound on the number
+of surviving sequences is
+\[
+    (R+1)\sum_{j=0}^{s}\binom nj \max(1,2^j-1)^R .
+\]
+One can enumerate just the admissible unions by growing a
+subset in index order, testing the running budget, and then
+enumerating sequences over each accepted union. Requiring each
+generated sequence to have exactly its nominated union avoids
+duplicates. For fixed $s>0$ this bound is $2^{O(sn+s\log n)}$,
+and for $s=o(n)$ it is $2^{o(n^2)}$. Leaves absent at an
+endpoint are zero-cost under this test. The unrestricted case
+can have $s=n$.
+
+\section{A retained-level bound}
+
+For $R_0$ a subset of at least three labels, define $\pi_{R_0}$
+on any tree containing $R_0$. Restrict the internal splits,
+ignore the restrictions which are trivial or pendant, and
+merge all preimages of each internal split by Euclidean norm.
+Retain the original pendant lengths of $R_0$. This coordinate
+map is defined even when the actual pruning of the complement
+is illegal. On valid pruning it gives the source's pruned tree.
+
+\begin{lemma}[Joint lower bound]\label{lem:project}
+Suppose a chain $\gamma$ with union $K$ retains every label of
+$R_0\subseteq (L_1\cap L_2)\setminus K$ throughout, where $L_j$
+is the leaf set of $T_j$ and $|R_0|\ge3$. Then
+\[
+  \operatorname{length}(\gamma)^2\ \ge\
+   d_{\BHV^{R_0}}\bigl(\pi_{R_0}(T_1),\pi_{R_0}(T_2)\bigr)^2
+       +\sum_{i\notin R_0}(a_i-b_i)^2+\sum_{i\in K}w_i.
+\]
+\end{lemma}
+\begin{proof}
+Combine the map $\pi_{R_0}$ with the unchanged pendant coordinates
+outside $R_0$, completing absent ones by zero. Within each
+orthant the grouped split norms are nonexpansive by the reverse
+triangle inequality on disjoint coordinate blocks. The other
+coordinates used by the map are disjoint pendant coordinates.
+Together the squared increments are bounded by the squared
+length of the orthant segment. The maps agree on faces.
+Under a valid leaf operation outside $R_0$, the retained
+pendants are unchanged and internal norm groups compose:
+summing squares before or after grouping gives the same total
+for each final split. Intermediate internal splits that restrict
+to invalid or pendant splits at $R_0$ are ignored. Both parts
+of the combined map are therefore preserved by the operation.
+
+Apply the vector triangle inequality to the nonnegative
+vectors of segment projected BHV distances and absolute
+pendant increments outside $R_0$. The sum of projected
+distances is at least the indicated endpoint distance; the
+sum of each pendant coordinate is bounded as in
+Theorem~\ref{thm:budget}.
+\end{proof}
+
+For a completed union $K$, use the whole
+$R_0=(L_1\cap L_2)\setminus K$ when it has at least three labels.
+For a prefix $S$ with remaining budget
+$B-\sum_{i\in S}w_i$, any shared label outside $S$ with
+weight exceeding that remainder is protected in every
+budget-feasible continuation. Use those labels for $R_0$
+and charge the weights already used in $S$ in
+Lemma~\ref{lem:project}. This remains a lower bound for
+every continuation that could tie or improve the incumbent.
+The two tests are complementary. A retained quartet may
+already consume most of the budget even when the pendant
+changes alone permit a large union. The bound can use an
+exact BHV distance or any certified lower bound for it.
+
+\section{A polynomial-time certificate}
+
+Assume now $L_1=L_2=\N$, $n\ge4$. For $x\in\N$, let $\rho_j(x)$
+be the Euclidean norm of pendant $x$ and all internal edges of
+$T_j$ preventing the pruning of $x$, as specified by
+\cite[Definitions 6--7 and Theorem 2]{vcw}. Let $T'_j(x)$
+be obtained by making those coordinates zero and legally
+pruning $x$. It agrees with $\pi_{\N\setminus\{x\}}(T_j)$.
+Define
+\[
+ D_0=d_{\BHV^\N}(T_1,T_2),\qquad
+ D_x=\sqrt{\bigl(\rho_1(x)+\rho_2(x)\bigr)^2+
+ d_{\BHV^{\N\setminus\{x\}}}(T'_1(x),T'_2(x))^2}.
+\]
+The quantities $D_0,D_x$ are feasible lengths. The identity
+for one prune-and-regraft through the retained level is
+\cite[Theorem 3, Eq.~(4)]{vcw}.
+
+\begin{theorem}[One eligible leaf in any chain]\label{thm:single}
+Put $U=\min(D_0,\min_x D_x)$. If the sum of the two smallest
+weights $w_i=4a_i b_i$ is strictly greater than $U^2-P$,
+then $U$ is the exact global Towering distance.
+\end{theorem}
+\begin{proof}
+The pendant budget excludes every chain of length at most
+$U$ using two distinct labels. A chain with no operations
+has length at least $D_0$. Consider a chain whose only
+operated leaf is $x$. Let $X,Y$ be the retained trees at
+the first pruning and last regrafting of $x$, respectively.
+The two endpoints are both full-level trees, so the first
+operation is a prune and the final operation is a sprout.
+By \cite[Theorem 2, Eq.~(3)]{vcw}, the initial length is at
+least $\sqrt{\rho_1(x)^2+d(T'_1(x),X)^2}$, and the final
+length is at least $\sqrt{\rho_2(x)^2+d(Y,T'_2(x))^2}$.
+Here $d$ is ordinary BHV distance on the retained leaves.
+All intervening times retain that leaf set.
+Lemma~\ref{lem:project}, or its projection-only part,
+bounds the intervening length below by $d(X,Y)$.
+
+Let $h_1=d(T'_1(x),X)$, $h_2=d(Y,T'_2(x))$ and $h=d(X,Y)$.
+Apply the Euclidean triangle inequality to
+$(\rho_1(x),h_1)$, $(0,h)$ and $(\rho_2(x),h_2)$.
+Their norm sum is at least
+\[
+  \sqrt{(\rho_1(x)+\rho_2(x))^2+(h_1+h+h_2)^2}.
+\]
+Since $h_1+h+h_2\ge d(T'_1(x),T'_2(x))$, the entire
+chain has length at least $D_x$. Thus no competing chain
+is shorter than $U$, even if it repeatedly uses that leaf.
+\end{proof}
+
+The test uses at most $n+1$ ordinary BHV distance calculations
+and polynomial additional work on the split coordinates.
+Ordinary BHV distances can be computed by the polynomial
+algorithm of Owen and Provan, including pendant coordinates
+\cite[\S\S3--4]{op}. These counts use the arithmetic model
+of the BHV subroutine. Length bounds used to reject candidates
+must be exact or rounded conservatively. Singleton scores
+whose pendant budget already exceeds the current bound can
+be skipped.
+
+The certified regime includes instances where the BHV geodesic
+is strictly longer. Take two full five-tip trees in the same
+orthant with $x$ attached along an internal edge. Put the two
+split lengths on that edge at $(3/5,4/5)$ and $(4/5,3/5)$,
+respectively. Both project to length one.
+Set $p_x(T_1)=p_x(T_2)=1/20$ and the common pendant lengths of
+the retained tips to $10$. The direct BHV square is $2/25$.
+The singleton prune has squared cost $1/100$. The pendant
+budget excludes all other leaves and the theorem certifies its
+global optimality. The strict inequalities persist under small
+perturbations of both endpoints.
+
+\section{Verification and remaining scope}
+
+The prototype implements rational subset budget checks, exact
+enumeration of budget-admissible unions, the optional retained
+BHV lower bound interface, and the singleton certificate using
+supplied scores. Independent checks cover 98 exhaustive small
+budgets, a retained-quartet bound that excludes a tentative
+prefix, the strict singleton example, and instances where the
+certificate is inconclusive. The unrestricted worst-case
+schedule problem and optimization within an arbitrary retained
+sequence remain outside the results.
+
+Mar\'ia A. Valdez-Cabrera and Amy D. Willis posed the problem
+and derived the single-pruning length formulas. Megan Owen
+and J. Scott Provan supplied the BHV subroutine. The-Anh Vu-Le
+directed this work. OpenAI Codex drafted the bounds, proof,
+checks and Lean statements. Lean, Comparator and NanoDa
+are unrun.
+
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{vcw} M.~A.~Valdez-Cabrera and A.~D.~Willis.
+Geometry of the space of phylogenetic trees with non-identical leaves.
+\emph{Adv. Appl. Math.} 178, 103091, 2026.
+\href{https://doi.org/10.1016/j.aam.2026.103091}{doi:10.1016/j.aam.2026.103091}.
+\bibitem{op} M.~Owen and J.~S.~Provan.
+A fast algorithm for computing geodesic distances in tree space.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinf.} 8, 2--13, 2011.
+\href{https://doi.org/10.1109/TCBB.2010.3}{doi:10.1109/TCBB.2010.3}.
+\end{thebibliography}
+\end{document}
