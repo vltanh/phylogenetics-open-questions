@@ -2,17 +2,17 @@ import Mathlib
 
 namespace ClockDepth
 
-def quartetDiameter {L : Type*} (d : L → L → ℝ) (q : Fin 4 → L) : ℝ :=
+noncomputable def quartetDiameter {L : Type*} (d : L → L → ℝ) (q : Fin 4 → L) : ℝ :=
   sSup {x | ∃ i j : Fin 4, i < j ∧ x = d (q i) (q j)}
 
-def diameter {L : Type*} (d : L → L → ℝ) : ℝ :=
+noncomputable def diameter {L : Type*} (d : L → L → ℝ) : ℝ :=
   sSup {x | ∃ a b : L, x = d a b}
 
-def localDepth {L : Type*} (d : L → L → ℝ)
+noncomputable def localDepth {L : Type*} (d : L → L → ℝ)
     (legal : (Fin 4 → L) → Prop) : ℝ :=
   sInf {x | ∃ q, legal q ∧ x = quartetDiameter d q}
 
-def depth {L E : Type*} (d : L → L → ℝ)
+noncomputable def depth {L E : Type*} (d : L → L → ℝ)
     (legal : E → (Fin 4 → L) → Prop) : ℝ :=
   sSup {x | ∃ e, x = localDepth d (legal e)}
 
@@ -27,7 +27,7 @@ def clockFeasible {V : Type*} (ancestral : V → V → Prop)
     (∀ v w, ancestral v w → z w ≤ z v) ∧
     (∀ v x, x ∈ observed v → |z v - x| ≤ budget)
 
-def belowMaximum {V : Type*} (ancestral : V → V → Prop)
+noncomputable def belowMaximum {V : Type*} (ancestral : V → V → Prop)
     (observed : V → Set ℝ) (v : V) : ℝ :=
   sSup {x | ∃ w, ancestral v w ∧ x ∈ observed w}
 
