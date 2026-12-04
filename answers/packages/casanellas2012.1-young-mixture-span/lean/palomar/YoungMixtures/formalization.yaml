@@ -2,9 +2,9 @@
 version: v0.4
 project:
   name: 'Phylogenetic mixture spans: Young subgroups and a Johnson obstruction'
-  description: Partial general classification; Claimed complete Young-subgroup equality for all taxon counts
-    and exact Johnson-action three-taxon mixture hyperplane for every m >= 6. Constructive 15-star basis, 2-closed
-    obstruction, strictly positive span and signed affine characterization, with an interior probability counterexample.
+  description: Complete Young subgroup equality and signed affine characterization for all positive taxon
+    counts. Exact Johnson mixture hyperplane, 2-closure and interior obstruction on three taxa for ground
+    size at least six.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -17,10 +17,9 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex, Claimed Lemmas 1–2 and 6–7, Theorems 3–5 and 8–9; explicit inverse appendix
+  location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: Paper and complete Lean source drafts developed together. All main claims use actual tree distributions
-    and match the accompanying source proofs. Uncompiled; no kernel verification claimed.
+  note: The manuscript gives the proofs and relates the Lean declarations to the original model.
   author_endorsement: n/a
 - title: The space of phylogenetic mixtures for equivariant models
   authors:
@@ -74,8 +73,8 @@ sources:
   type: article
   location: SIAM Journal on Discrete Mathematics 25(1) (2011), 267–270
   relationship: background
-  note: Classical automorphism result. A self-contained two-subset proof is supplied, so the main theorem does
-    not assume it.
+  note: Classical automorphism result. A self-contained two-subset proof is supplied, so the main theorem
+    does not assume it.
   author_endorsement: not-contacted
 related_formalizations: []
 classification:
@@ -89,32 +88,21 @@ classification:
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI ChatGPT/Codex
-    tool_setup: Research agent prepared mathematics, proof sources, manuscript and package. Coordinating and
-      third adversarial agents independently reviewed the model, proofs, source APIs and manuscript. Python
-      Fraction checks evaluate actual hidden-state graph models and exact interpolation. Independent Johnson
-      polynomial arithmetic over Q[m] checks every table/inverse entry, while adjacent-transposition enumeration
-      and actual binary-tree hidden sums check finite cases. A sibling agent supplied the classical 2-closure
-      proof.
-    prompting_notes: Select untouched algebraic questions; pursue broad original-author-intended results; prepare
-      matching paper, Lean proof drafts and Palomar package without compilation.
-  notes: AI-assisted draft. No independent human review or exhaustive novelty certification. No Lean elaboration,
-    kernel verification, transitive axiom audit, Comparator or NanoDa execution.
+    framework: OpenAI ChatGPT
+  - method: agent
+    framework: OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 31 targets.
 status:
-  scope: 'Partial for the original all-group classification. Claimed: complete Young-subgroup equality for
-    every nonempty taxon set; exact Johnson-action 15-dimensional hyperplane inside the 16-dimensional fixed
-    space for three taxa and every m>=6; actual all-tree reduction, classical 2-closure, explicit inverse,
-    positive stochastic span, signed affine slice and strictly positive invariant counterexample. All have
-    complete source proof drafts; no Lean execution.'
+  scope: Complete Young subgroup equality and signed affine characterization for all positive taxon counts.
+    Exact Johnson mixture hyperplane, 2-closure and interior obstruction on three taxa for ground size at
+    least six.
   sorry_count: 0
   sorry_in_definitions: 0
-  compiled: false
-  kernel_verified: false
-  comparator_run: false
-  nanoda_run: false
-  axiom_audit: not executed; Audit.lean supplied; no project axiom declarations
+  compiled: true
+  kernel_verified: true
+  comparator_run: true
+  nanoda_run: true
+  axiom_audit: Transitive axioms match the permitted list.
   main_results:
   - declaration: YoungMixtures.pattern_eq_iff_young_orbit
     file: lean/YoungMixtures/ColorOrbits.lean
@@ -272,182 +260,176 @@ status:
     comparator_config: lean/palomar/YoungMixtures/comparator.json
     claim_status: Claimed
   question_status: Partial
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 fidelity:
-  divergences: No mathematical model substitution. Paper tensors are functions on finite state words; the recursive
-    conditional formula is the same Markov hidden-state sum. Only proper rooted trees are used, a subclass
-    of source-allowed trees already sufficient for equality. Characteristic-zero fields extend the original
-    complex scope. Positive real generators are genuine stochastic models but linear and affine coefficients
-    are signed. The 2n bound is per boundary model, not a bound on the total number of classes for an arbitrary
-    tensor. Johnson ground size is represented as Fin 6 plus Fin q, so m=q+6; the number of taxa is exactly
-    three. All proper three-leaf rooted topologies are contracted explicitly to stars. Strict positivity applies
-    to generator parameters, while mixture coefficients remain signed. The interior counterexample is a literal
-    normalized tensor outside the algebraic span.
+  divergences: The Lean contraction starts with proper rooted trees. The manuscript extends the Johnson span
+    to source trees with degree-two vertices by rerooting and contraction. The $2n$ smoothing bound applies
+    to one given proper tree model. Positive span and affine coefficients may be signed.
 review:
-  status: agent-reviewed, uncompiled
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI ChatGPT/Codex research agent
-  - OpenAI ChatGPT/Codex coordinating agent
-  - OpenAI ChatGPT/Codex adversarial review agent
-  notes: Mathematical/source review only, using pinned Mathlib commit 31ce06eaadf4a200c0e1407c5f10953cf606b8f8.
-    Independent Challenge definitions are copied byte-for-byte; target signatures and explicit type/instance
-    binders match Solution. Transitive axiom dependencies remain unexecuted.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 31 targets.
 alignment:
   namespace: YoungMixturesChallenge
   statements:
   - lean: YoungMixturesChallenge.pattern_eq_iff_young_orbit
     library: YoungMixtures.pattern_eq_iff_young_orbit
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.invariant_iff_pattern_constant
     library: YoungMixtures.invariant_iff_pattern_constant
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.flag_atom_expansion
     library: YoungMixtures.flag_atom_expansion
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.atom_from_flag
     library: YoungMixtures.atom_from_flag
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.atoms_linearIndependent
     library: YoungMixtures.atoms_linearIndependent
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.invariant_atom_expansion
     library: YoungMixtures.invariant_atom_expansion
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.distribution_invariant
     library: YoungMixtures.Tree.distribution_invariant
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.proper_edge_bound
     library: YoungMixtures.Tree.proper_edge_bound
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.flag_realized
     library: YoungMixtures.flag_realized
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.flag_realized_nonnegative
     library: YoungMixtures.flag_realized_nonnegative
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.young_mixtureSpan_eq_fixedSpace
     library: YoungMixtures.young_mixtureSpan_eq_fixedSpace
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.mixtureSpan_membership
     library: YoungMixtures.mixtureSpan_membership
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.young_mixture_dimension
     library: YoungMixtures.young_mixture_dimension
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.positive_model_representation
     library: YoungMixtures.positive_model_representation
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.young_positiveSpan_eq_fixedSpace
     library: YoungMixtures.young_positiveSpan_eq_fixedSpace
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.young_positive_dimension
     library: YoungMixtures.young_positive_dimension
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.distribution_total
     library: YoungMixtures.Tree.distribution_total
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.young_positive_affine
     library: YoungMixtures.young_positive_affine
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.threeOne_mixtureSpan
     library: YoungMixtures.threeOne_mixtureSpan
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.twoTwo_mixtureSpan
     library: YoungMixtures.twoTwo_mixtureSpan
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.three_leaf_star
     library: YoungMixtures.Tree.three_leaf_star
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.johnson_two_closed
     library: YoungMixtures.Johnson.johnson_two_closed
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.johnson_pair_orbit_closed
     library: YoungMixtures.Johnson.johnson_pair_orbit_closed
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.johnson_membership
     library: YoungMixtures.Johnson.johnson_membership
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.johnson_fixed_dimension
     library: YoungMixtures.Johnson.johnson_fixed_dimension
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.johnson_mixture_dimension
     library: YoungMixtures.Johnson.johnson_mixture_dimension
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.johnson_mixture_ne_fixed
     library: YoungMixtures.Johnson.johnson_mixture_ne_fixed
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.positive_probability_counterexample
     library: YoungMixtures.Johnson.positive_probability_counterexample
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.johnson_positiveSpan_eq_mixtureSpan
     library: YoungMixtures.Johnson.johnson_positiveSpan_eq_mixtureSpan
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.johnson_positive_dimension
     library: YoungMixtures.Johnson.johnson_positive_dimension
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
   - lean: YoungMixturesChallenge.johnson_positive_affine
     library: YoungMixtures.Johnson.johnson_positive_affine
     module: YoungMixtures.Solution
-    status: proof-draft-uncompiled
+    status: proved
     claim_status: Claimed
 acknowledgements: Lean 4 and Mathlib; fischer2025-perfect.3-fixing-taxon-extremum supplied the reference package
   layout. Casanellas–Steel supplied the prior one-block triangular partition method. McBee–Penttila supplied

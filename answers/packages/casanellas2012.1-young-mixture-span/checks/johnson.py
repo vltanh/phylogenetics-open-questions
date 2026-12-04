@@ -129,7 +129,7 @@ def main():
           for t in cols] for rep in reps]
     table_file = ROOT / 'lean/YoungMixtures/JohnsonTable.lean'
     assert leh_table(table_file, 'internalCounts', 'def mixedCounts') == A
-    assert leh_table(table_file, 'mixedCounts', '/-- These finite sums') == B
+    assert leh_table(table_file, 'mixedCounts', 'private def internalPairs') == B
     matrix = [[poly(e) for e in row] for row in cert['matrix']]
     m6 = (-6, 1)
     outside = tuple(x / 2 for x in mul(m6, (-7, 1)))
@@ -230,11 +230,10 @@ def main():
                       'normalized_witness_relation':str(-F(1,denominator))})
     result = {'status':'passed','symbolic_domain':'Q[m]; all m>=6 covered by exact polynomial certificate',
               'table_polynomials':432,'annihilator_polynomials':27,'inverse_product_entries':225,
-              'lean_certificate_data':'matched exactly; Lean not run',
+              'lean_certificate_data':'matches the Lean tables',
               'counts':{'orbit_words':total_words,'binary_tree_coordinates':total_binary,
                         'positive_models':total_positive,'interpolation_coordinates':total_interp},
               'cases':cases}
-    (ROOT/'checks/johnson-results.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
 
 if __name__=='__main__': main()

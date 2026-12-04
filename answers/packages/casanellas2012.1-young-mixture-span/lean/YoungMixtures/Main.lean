@@ -24,7 +24,7 @@ theorem flags_mem_positiveSpan (color : B → C) (p : Pattern (I := I) color) :
     (flagModel_nonnegative color w)
   rw [flagModel_spectrum] at h
   have hh := (positiveSpan (I := I) (youngGroup color)).smul_mem (flagScale color w)⁻¹ h
-  simpa only [smul_smul, inv_mul_cancel₀ (flagScale_ne_zero color w), one_smul] using hh
+  simpa only [smul_smul, inv_mul_cancel₀ (flagScale_ne_zero (K := ℝ) color w), one_smul] using hh
 
 /-- Even strictly positive stochastic parameters generate the entire invariant space. -/
 theorem young_positiveSpan_eq_fixedSpace (color : B → C) :
@@ -51,7 +51,7 @@ def patternCoordinates (color : B → C) :
     (Pattern (I := I) color → K) ≃ₗ[K] fixedSpace (I := I) (K := K) (youngGroup color) where
   toFun a := ⟨fun x => a (pattern color x),by
     intro g hg x
-    rw [pattern_young_action color g hg x]⟩
+    exact congrArg a (pattern_young_action color g hg x)⟩
   invFun f p := f.val (patternRepresentative color p)
   left_inv a := by funext p; simp
   right_inv f := by
@@ -68,14 +68,14 @@ theorem young_mixture_dimension (color : B → C) :
       Fintype.card (Pattern (I := I) color) := by
   rw [young_mixtureSpan_eq_fixedSpace]
   rw [← (patternCoordinates (K := K) color).finrank_eq]
-  exact Module.finrank_fintype_fun_eq_card
+  exact Module.finrank_fintype_fun_eq_card _
 
 theorem young_positive_dimension (color : B → C) :
     Module.finrank ℝ (positiveSpan (I := I) (youngGroup color)) =
       Fintype.card (Pattern (I := I) color) := by
   rw [young_positiveSpan_eq_fixedSpace]
   rw [← (patternCoordinates (K := ℝ) color).finrank_eq]
-  exact Module.finrank_fintype_fun_eq_card
+  exact Module.finrank_fintype_fun_eq_card _
 
 theorem threeOne_mixtureSpan :
     mixtureSpan (I := I) (K := K) (youngGroup threeOneColor) =

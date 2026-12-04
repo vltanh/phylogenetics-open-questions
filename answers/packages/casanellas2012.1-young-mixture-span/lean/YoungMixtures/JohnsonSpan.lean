@@ -1,5 +1,6 @@
 import YoungMixtures.ThreeLeaves
 import YoungMixtures.JohnsonInverse
+import YoungMixtures.JohnsonOrbits
 
 noncomputable section
 open scoped BigOperators Classical
@@ -25,7 +26,8 @@ theorem starColumn_generator (q : ℕ) (t : Fin 27) :
   · intro i
     exact ⟨orbital_invariant _,trivial⟩
   · funext x
-    simp [Tree.distribution,Tree.conditional,starTree,starLabels,starColumn,mul_ite]
+    simp [Tree.distribution,Tree.conditional,starTree,starLabels,starColumn,mul_ite,Function.comp_def]
+    rfl
 
 theorem starColumn_mem (q : ℕ) (t : Fin 27) :
     starColumn (K := K) q t ∈ mixtureSpan group :=
@@ -129,14 +131,15 @@ theorem relation_eq_zero (q : ℕ) (f : Tensor (JState q) (Fin 3) K)
 def synthesis (q : ℕ) : (Fin 15 → K) →ₗ[K] Tensor (JState q) (Fin 3) K where
   toFun a := ∑ j, a j • starColumn q (selectedColumns j)
   map_add' a b := by simp [add_smul,Finset.sum_add_distrib]
-  map_smul' c a := by simp [smul_sum,smul_smul]
+  map_smul' c a := by simp [Finset.smul_sum,smul_smul]
 
 theorem synthesis_mem (q : ℕ) (a : Fin 15 → K) :
-    synthesis q a ∈ mixtureSpan group :=
-  Submodule.sum_mem _ (fun j hj => Submodule.smul_mem _ _ (starColumn_mem q _))
+    synthesis q a ∈ mixtureSpan group := by
+  change (∑ j, a j • starColumn q (selectedColumns j)) ∈ mixtureSpan group
+  exact Submodule.sum_mem _ (fun j _ => Submodule.smul_mem _ _ (starColumn_mem q _))
 
 theorem synthesis_initial (q : ℕ) (a : Fin 15 → K) (i : Fin 15) :
-    synthesis q a (representative q i.castSucc) = (minor (q : K) *ᵥ a) i := by
+    synthesis q a (representative q i.castSucc) = (Matrix.mulVec (minor (q : K)) a) i := by
   simp only [synthesis,LinearMap.coe_mk,AddHom.coe_mk,Finset.sum_apply,
     Pi.smul_apply,smul_eq_mul,starColumn_representative,Matrix.mulVec,
     dotProduct,minor]
@@ -145,7 +148,7 @@ theorem synthesis_initial (q : ℕ) (a : Fin 15 → K) (i : Fin 15) :
   exact mul_comm _ _
 
 def coefficients (q : ℕ) (f : Tensor (JState q) (Fin 3) K) : Fin 15 → K :=
-  minorInverse q *ᵥ (fun i => f (representative q i.castSucc))
+  Matrix.mulVec (minorInverse q) (fun i => f (representative q i.castSucc))
 
 theorem synthesis_coefficients_initial (q : ℕ) (f : Tensor (JState q) (Fin 3) K)
     (i : Fin 15) :
@@ -167,7 +170,8 @@ theorem invariant_ext (q : ℕ) (f g : Tensor (JState q) (Fin 3) K)
       g (representative q (Fin.last 15)) := by
     change (∑ r, (weights r : K) * f (representative q r)) =
       (∑ r, (weights r : K) * g (representative q r)) at hrel
-    rw [Fin.sum_univ_castSucc,Fin.sum_univ_castSucc] at hrel
+    rw [Fin.sum_univ_castSucc (fun r : Fin 16 => (weights r : K) * f (representative q r)),
+      Fin.sum_univ_castSucc (fun r : Fin 16 => (weights r : K) * g (representative q r))] at hrel
     simp only [show weights (Fin.last 15) = 1 from rfl,Int.cast_one,one_mul] at hrel
     rw [hrest] at hrel
     exact add_left_cancel hrel
@@ -205,6 +209,7 @@ def orbitCoordinates (q : ℕ) :
     (Fin 16 → K) ≃ₗ[K] fixedSpace (I := Fin 3) (K := K) (group (α := Ground q)) where
   toFun a := ⟨fun x => a (orbitIndex q x),by
     rintro g ⟨σ,rfl⟩ x
+    change a (orbitIndex q (fun i => statePerm σ (x i))) = a (orbitIndex q x)
     rw [orbitIndex_statePerm]⟩
   invFun f r := f.val (representative q r)
   left_inv a := by funext r; simp
@@ -221,7 +226,7 @@ def mixtureCoordinates (q : ℕ) :
   toFun a := ⟨synthesis q a,synthesis_mem q a⟩
   invFun f := coefficients q f.val
   left_inv a := by
-    change minorInverse q *ᵥ
+    change Matrix.mulVec (minorInverse q)
       (fun i => synthesis q a (representative q i.castSucc)) = a
     simp_rw [synthesis_initial]
     rw [Matrix.mulVec_mulVec,minorInverse_mul,Matrix.one_mulVec]

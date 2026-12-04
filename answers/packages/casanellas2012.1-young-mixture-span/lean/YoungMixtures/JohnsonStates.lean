@@ -47,7 +47,7 @@ theorem bit_mask (x : Fin 3 → State α) (a : α) (i : Fin 3) :
     by_cases h₀ : a ∈ (x 0).val <;>
     by_cases h₁ : a ∈ (x 1).val <;>
     by_cases h₂ : a ∈ (x 2).val <;>
-    simp [bit,mask,h₀,h₁,h₂]
+    norm_num [bit, mask, Nat.testBit_eq_decide_div_mod_eq, h₀, h₁, h₂]
 
 def count (x : Fin 3 → State α) (s : Fin 8) : ℕ :=
   Fintype.card {a : α // mask x a = s}
@@ -66,7 +66,7 @@ theorem count_single (x : Fin 3 → State α) (i : Fin 3) :
   have hs : (∑ a : α, if bit (mask x a) i then (1 : ℕ) else 0) = (x i).val.card := by
     simp only [bit_mask]
     simp
-  simpa only [mul_ite,mul_one,mul_zero,hs,(x i).property] using h.symm
+  simpa only [Nat.cast_id, mul_ite,mul_one,mul_zero,hs,(x i).property] using h.symm
 
 theorem count_pair (x : Fin 3 → State α) (i j : Fin 3) :
     (∑ s, if bit s i && bit s j then count x s else 0) =
@@ -74,9 +74,12 @@ theorem count_pair (x : Fin 3 → State α) (i j : Fin 3) :
   have h := sum_by_mask (K := ℕ) x (fun s => if bit s i && bit s j then 1 else 0)
   have hs : (∑ a : α, if bit (mask x a) i && bit (mask x a) j then (1 : ℕ) else 0) =
       ((x i).val ∩ (x j).val).card := by
-    simp only [Bool.and_eq_true,bit_mask,← Finset.mem_inter]
+    simp only [Bool.and_eq_true, bit_mask]
     simp
-  simpa only [mul_ite,mul_one,mul_zero,hs] using h.symm
+    congr 1
+    ext a
+    simp
+  simpa only [Nat.cast_id, mul_ite,mul_one,mul_zero,hs] using h.symm
 
 /-- Equal Venn-cell cardinalities literally give a permutation of the ground set. -/
 theorem orbit_of_counts (x y : Fin 3 → State α) (h : ∀ s, count x s = count y s) :
@@ -142,9 +145,22 @@ theorem pair_orbit (a b a' b' : State α) (h : overlap a b = overlap a' b') :
   have hy3 := hzero y rfl 3 (by decide)
   have hy4 := hzero y rfl 4 (by decide)
   have hy5 := hzero y rfl 5 (by decide)
-  simp only [Fin.sum_univ_succ,Fin.val_zero,Fin.val_succ,bit] at hx0 hx1 hy0 hy1 hx01 hy01 hxt hyt
-  norm_num [x,y] at hx0 hx1 hy0 hy1 hx01 hy01 hxt hyt
-  have hc : ∀ s, count x s = count y s := by intro s; fin_cases s <;> omega
+  change (∑ s, if bit s 0 && bit s 1 then count x s else 0) =
+    (a.val ∩ b.val).card at hx01
+  change (∑ s, if bit s 0 && bit s 1 then count y s else 0) =
+    (a'.val ∩ b'.val).card at hy01
+  norm_num [Fin.sum_univ_succ, bit, Nat.testBit_eq_decide_div_mod_eq] at hx0 hx1 hy0 hy1 hx01 hy01 hxt hyt
+  have hc : ∀ s, count x s = count y s := by
+    intro s
+    fin_cases s
+    · change count x 0 = count y 0; omega
+    · change count x 1 = count y 1; omega
+    · change count x 2 = count y 2; omega
+    · change count x 3 = count y 3; omega
+    · change count x 4 = count y 4; omega
+    · change count x 5 = count y 5; omega
+    · change count x 6 = count y 6; omega
+    · change count x 7 = count y 7; omega
   obtain ⟨g,hg⟩ := orbit_of_counts x y hc
   exact ⟨g,hg 0,hg 1⟩
 
@@ -157,7 +173,30 @@ def referencePair (q : ℕ) (r : Fin 3) : JState q × JState q :=
 
 @[simp] theorem overlap_referencePair (q : ℕ) (r : Fin 3) :
     overlap (referencePair q r).1 (referencePair q r).2 = r := by
-  fin_cases r <;> decide
+  fin_cases r <;> apply Fin.ext <;> norm_num [referencePair, overlap, edge, Finset.card_pair,
+    Finset.insert_inter_of_mem, Finset.insert_inter_of_notMem]
+  · ext a
+    simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, iff_false]
+    rintro ⟨ha, hb⟩
+    rcases ha with rfl | rfl <;> rcases hb with hh | hh <;>
+      exact absurd (Sum.inl.inj hh) (by decide)
+  · apply Finset.card_eq_one.mpr
+    refine ⟨Sum.inl 0, ?_⟩
+    ext a
+    simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨h₁, h₂⟩
+      rcases h₁ with rfl | rfl
+      · rfl
+      · rcases h₂ with h₂ | h₂
+        · exact h₂
+        · exact False.elim (absurd (Sum.inl.inj h₂) (by decide))
+    · intro h
+      exact ⟨Or.inl h, Or.inl h⟩
+  · apply Finset.card_eq_two.mpr
+    refine ⟨Sum.inl 0, Sum.inl 1, (fun h => absurd (Sum.inl.inj h) (by decide)), ?_⟩
+    ext a
+    simp
 
 theorem matrix_as_overlap {K : Type} (q : ℕ) (M : Matrix (JState q) (JState q) K)
     (hM : MatrixInvariant group M) :

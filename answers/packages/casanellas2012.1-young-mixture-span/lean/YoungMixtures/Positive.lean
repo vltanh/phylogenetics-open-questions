@@ -61,7 +61,7 @@ theorem smoothParams_stochastic [Nonempty B] (T : Tree) (θ : T.Params B ℝ)
       intro j
       refine ⟨?_,ih j (θ j).2 (hθ j).2⟩
       intro b
-      change (∑ s, (1 - ε) * (θ j).1 b s + ε * uniform s) = 1
+      change (∑ s, ((1 - ε) * (θ j).1 b s + ε * uniform s)) = 1
       rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
         (hθ j).1 b, uniform_total]
       ring
@@ -92,7 +92,10 @@ theorem polynomialParams_eval (T : Tree) (θ : T.Params B ℝ)
     (T.conditional (T.polynomialParams θ) b x).eval ε =
       T.conditional (T.smoothParams θ ε) b x := by
   induction T generalizing b with
-  | leaf => by_cases h : b = x (); simp [conditional, h]
+  | leaf =>
+      change Unit → B at x
+      change (if b = x () then (1 : Polynomial ℝ) else 0).eval ε = (if b = x () then 1 else 0)
+      split <;> simp_all
   | node J fin children ih =>
       letI := fin
       simp only [conditional, polynomialParams, smoothParams, eval_prod, eval_finsetSum,
@@ -107,7 +110,10 @@ theorem polynomialParams_degree (T : Tree) (θ : T.Params B ℝ)
     (b : B) (x : T.Leaves → B) :
     (T.conditional (T.polynomialParams θ) b x).natDegree ≤ T.edgeCount := by
   induction T generalizing b with
-  | leaf => by_cases h : b = x (); simp [conditional, edgeCount, h]
+  | leaf =>
+      change Unit → B at x
+      change (if b = x () then (1 : Polynomial ℝ) else 0).natDegree ≤ 0
+      split <;> simp
   | node J fin children ih =>
       letI := fin
       change (∏ j, ∑ s, affinePolynomial ((θ j).1 b s) (uniform s) *
@@ -142,7 +148,7 @@ def smooth (M : Model B I ℝ G) (ε : ℝ) : Model B I ℝ G where
     simp only [M.root_invariant g hg b, uniform]
   params_invariant := M.tree.smoothParams_invariant G M.params M.params_invariant ε
   root_total := by
-    change (∑ b, (1 - ε) * M.root b + ε * uniform b) = 1
+    change (∑ b, ((1 - ε) * M.root b + ε * uniform b)) = 1
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
       M.root_total, uniform_total]
     ring
@@ -169,14 +175,18 @@ theorem spectrumPolynomial_eval (M : Model B I ℝ G) (x : I → B) (ε : ℝ) :
 
 theorem spectrumPolynomial_degree (M : Model B I ℝ G) (x : I → B) :
     (M.spectrumPolynomial x).natDegree ≤ M.tree.edgeCount + 1 := by
+  unfold spectrumPolynomial Tree.distribution
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro b hb
   have h := Polynomial.natDegree_mul_le
     (p := affinePolynomial (M.root b) (uniform b))
     (q := M.tree.conditional (M.tree.polynomialParams M.params) b (x ∘ M.labels))
   have ha := affinePolynomial_degree (M.root b) (uniform b)
-  have hb := M.tree.polynomialParams_degree M.params b (x ∘ M.labels)
-  omega
+  have hdegree := M.tree.polynomialParams_degree M.params b (x ∘ M.labels)
+  calc
+    _ ≤ (affinePolynomial (M.root b) (uniform b)).natDegree +
+        (M.tree.conditional (M.tree.polynomialParams M.params) b (x ∘ M.labels)).natDegree := h
+    _ ≤ _ := by omega
 
 theorem spectrum_mem_positiveSpan (M : Model B I ℝ G) (hM : M.Positive) :
     M.spectrum ∈ positiveSpan G := by
