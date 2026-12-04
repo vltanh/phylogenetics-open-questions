@@ -1,7 +1,6 @@
 module
 public import Mathlib
-public section
-noncomputable section
+@[expose] public noncomputable section
 namespace TrinetBlocks
 
 mutual
@@ -275,5 +274,30 @@ def toPrimal (scopes : Nat → Finset Nat) (bag : Finset (Nat ⊕ Nat)) :=
 -- must occur in its parent bag. This is the running-intersection axiom.
 def Running {α : Type} [DecidableEq α] {k : Nat} (parent : Fin k → Fin k)
     (bag : Fin k → Finset α) := ∀ i j, j.val < i.val → bag i ∩ bag j ⊆ bag (parent i)
+
+mutual
+
+/-- Fork children and the two gall sides may be swapped independently. -/
+def CodeIso : Tree → Tree → Prop
+  | .empty, .empty => True
+  | .tip x, .tip y => x = y
+  | .fork a b, .fork c d => (CodeIso a c ∧ CodeIso b d) ∨ (CodeIso a d ∧ CodeIso b c)
+  | .gall b l r, .gall b' l' r' => CodeIso b b' ∧
+      ((SideIso l l' ∧ SideIso r r') ∨ (SideIso l r' ∧ SideIso r l'))
+  | _, _ => False
+
+/-- The attachment order within a side is fixed. -/
+def SideIso : Forest → Forest → Prop
+  | .nil, .nil => True
+  | .cons a f, .cons b g => CodeIso a b ∧ SideIso f g
+  | _, _ => False
+
+end
+
+/-- A shared trace can be extended to both of its given states. -/
+abbrev SeparatorExtension : Prop :=
+  ∀ {X Y : Finset Nat} {p q : Tree}, State X p → State Y q →
+    trace (X ∩ Y) p = trace (X ∩ Y) q →
+    ∃ d, State (X ∪ Y) d ∧ trace X d = p ∧ trace Y d = q
 
 end TrinetBlocks
