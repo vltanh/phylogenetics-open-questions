@@ -1,0 +1,349 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Compatible hybrid-clade support on higher-level trees of blobs}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Wicke et al.\ propose estimating component support for higher-level
+networks without requiring one resolved consensus. We attach
+port-labeled template libraries to a consensus tree of blobs.
+A hybrid clade is a root-invariant union of taxon blocks at its
+blob. One template choice per vertex is feasible if the choices
+admit a common rooting. Its possible root centres form a subtree,
+so its highest root centre counts the choice just once.
+A two-pass tree computation gives the compatible partition
+function, and its derivatives give all template marginals at
+the same arithmetic complexity. For a weighted profile on the
+same scaffold, one strict-majority predicate per blob is
+simultaneously extendable. The half threshold is sharp even
+for two binary level-2 blobs with overlapping cycles.
+\end{abstract}
+
+\section{Source question and input}
+Wicke et al.~\cite[Section 4, pp.~30--31]{wicke} construct a
+majority tree of blobs for arbitrary networks. Their detailed L1N
+support has a level-1 cycle model. They ask for higher-level
+component support without a required full network. Existing
+reference-network branch and hybrid-clade support attaches
+frequencies to events in a specified network~\cite[Bootstrap
+Support for Phylogenetic Networks]{pl}. Huber et al.\ combine
+allowable blob entry ports for orientability of a specified
+network~\cite[Section 4.3, Algorithm 4]{orientation}. We use
+variable template choices and compute supported alternatives,
+including incompatible local modes.
+
+Use the simple binary case of the source's semi-directed
+networks~\cite[Supplement, Definitions 1.1--1.3]{wicke}.
+Only hybrid arcs are marked in a mixed graph, and the remaining
+tree edges are undirected. A bridge cannot enter a hybrid.
+If it did, every root-to-hybrid path would have to cross
+the bridge, since its tail is on the root side. The hybrid's
+other parent lies on the hybrid side, so reaching that parent
+would require passing through its child, a directed cycle. We allow an arbitrary level and
+require a rooted partner with the root inserted into an
+undirected edge. Fix an undirected tree of blobs $T$. A port at
+$v$ is indexed by a neighbour of $v$, and its taxon block is
+the set of leaves on that side of the corresponding edge of $T$.
+The leaf of a template's port edge is a temporary label for
+this block. A blob template is a connected bridge-free core
+with one ordinary pendant edge per port and the source degree
+conditions after those pendant leaves are attached. An ordinary
+divergence vertex or taxon has the corresponding trivial core.
+We glue a port of $v$ to its opposing port at $u$ by discarding
+the two temporary pendant leaves and replacing the two port
+edges by one undirected bridge. Taxon vertices are retained.
+
+Let $\mathcal T_v$ be a finite library of such individually
+rootable templates with nonnegative weights $w_v(C)$.
+Their cores can have different levels, cycle patterns, and
+hybrid directions. The input to the support calculation is
+the fixed scaffold and these libraries. For a network profile,
+extract each original blob with its ports, and associate it to
+a scaffold vertex using exact equality of taxon partitions.
+The blobs with distinct matching ports become library entries
+with their profile weights. At prescribed divergence vertices
+and leaves the trivial templates can be fixed with unit weight.
+Repeated entries may remain indexed
+by provenance: adding their masses before or after the
+calculation gives the same support. Unmatched inputs abstain
+from that local library. Use the full profile weight for
+unconditional empirical support and the matching weight for
+an empirical frequency conditional on the partition. A vertex
+with no supported template can make the model's feasible
+weight zero, which is reported separately. No alignment or
+inference from molecular data is assumed.
+
+\section{Root-invariant signature of a template}
+For $C\in\mathcal T_v$, let $A_v(C)$ be the ports at whose
+temporary pendant edge it admits a root, and let $I_v(C)$
+indicate that it admits a root inside its core. Individual
+rootability means $I_v(C)$ or $A_v(C)\ne\varnothing$.
+
+\begin{lemma}[Entry ports and hybrid signatures]\label{lem:ports}
+The allowed ports are exactly the ports whose attachment
+vertices belong to the template's free undirected component.
+Each hybrid vertex $h$ has a root-invariant set $D_C(h)$ of
+reachable port labels. For every valid assembly using $C$,
+the hardwired hybrid clade at $h$ is the union of the taxon
+blocks indexed by $D_C(h)$.
+\end{lemma}
+\begin{proof}
+Consider the undirected forest obtained by deleting the
+marked arcs, retaining isolated vertices. In a rooted partner,
+a tree vertex has one parent and a hybrid has two marked
+parents and no undirected parent. Within a forest component,
+there must be exactly one vertex without an undirected parent.
+Thus a component containing a hybrid is rooted at that hybrid,
+and every component edge points away from it. The component
+without a hybrid contains the root. This component is unique
+because the template has a single rooted partner. Any vertex
+in that tree, or any of its edges after subdivision, can
+receive the source of its tree orientation without changing
+the other component directions. The graph of components
+and marked arcs stays acyclic. Indeed, any cycle there would
+lift to a directed cycle by travelling from each incoming
+hybrid to the next arc's tail. These are the rooted-partner
+properties of Maxfield et al.~\cite[Propositions 5, 7--8]{mu}.
+
+Paths from a hybrid cannot enter the free component, since
+only arcs entering hybrids connect different components.
+Consequently every path from $h$ to a port is fixed across
+root choices. After gluing, the unique bridge to a taxon
+block is the only way a path from $h$ can enter that side.
+If the bridge is reachable from $h$, it points out of the
+blob. Every root-to-leaf path on that side uses this same
+bridge, so every leaf there is reachable from its head, and
+therefore from $h$. Conversely, a path to a leaf in the block
+must exit by that port. This gives the claimed union.
+\end{proof}
+
+The forest and entry mask take linear graph time. A
+reverse-topological dynamic program forms unions of port sets
+to obtain the hybrid signatures. The cost is linear in template
+size times bit-vector width if unions use bit vectors.
+Use a multiset of hybrid signatures to retain distinct
+reticulations with the same hardwired clade. A local query
+may ask for one hybrid clade, a multiplicity, or any
+conjunction of local properties. In a level-1 blob the sole
+hybrid's reachable block is exactly the usual hybrid port
+under the L1N cycle convention.
+
+\section{Counting every feasible choice once}
+An assignment $\mathbf c=(C_v:v\in V(T))$ picks one template
+per vertex, with weight $w(\mathbf c)=\prod_v w_v(C_v)$.
+If $u\ne v$, let $d(u,v)$ be the neighbour of $u$ on its
+path toward $v$ in $T$. Call $v$ a centre for $\mathbf c$ if
+$d(u,v)\in A_u(C_u)$ for every $u\ne v$.
+
+\begin{lemma}[Feasibility and canonical centre]\label{lem:owner}
+An assignment admits a rooted partner if and only if it has a
+centre. Its set of centres is then connected. Fix any reference
+vertex $r$ and let $p(v)$ be the parent of $v\ne r$ toward $r$.
+The unique centre nearest $r$ is the unique centre $v$ such that
+either $v=r$ or $p(v)\notin A_v(C_v)$.
+\end{lemma}
+\begin{proof}
+An internal root induces a centre at its blob and a bridge
+root induces centres at both endpoints. Incoming bridges
+must enter rootable ports because cutting off the exterior
+side gives a rooted template at that port. Conversely a
+centre $v$ can root in its core if $I_v(C_v)$ holds. If not,
+$v$ accepts some neighbour $u$, and $u$ accepts $v$ by the
+centre condition. Root the bridge between them. In either
+case all other templates root at their required ports. Glue
+the corresponding rooted pieces using the indicated bridge
+directions and remove temporary roots and leaves. Each
+prescribed indegree is preserved. A directed cycle could
+neither lie in one acyclic piece nor cross a bridge. All
+leaves are reachable from the unique root.
+
+If $x$ and $y$ are centres, so is every $v$ on the path
+between them. For each $u\ne v$, one of $x,y$ lies beyond
+the same port of $u$ as $v$ does. Its centre condition gives
+the required acceptance. In a connected set of vertices in a
+tree there is a unique vertex nearest $r$. If $v\ne r$ is a
+centre, the condition at $v$ is the only potentially missing
+condition when moving the centre across $vp(v)$. Thus
+$p(v)$ is a centre exactly when $p(v)\in A_v(C_v)$.
+\end{proof}
+
+For adjacent vertices $v,u$ define
+\[
+ a_{v,u}=\sum_{C\in\mathcal T_v:\,u\in A_v(C)}w_v(C),
+ \qquad
+ b_v=\begin{cases}
+ \sum_{C\in\mathcal T_v}w_v(C),&v=r,\\
+ \sum_{C\in\mathcal T_v}w_v(C)-a_{v,p(v)},&v\ne r.
+ \end{cases}
+\]
+Use directed messages in both directions along every edge:
+\[
+ L_{v\to u}=a_{v,u}\prod_{x\sim v,\,x\ne u} L_{x\to v}.
+\]
+\begin{theorem}[Partition function and support]\label{thm:partition}
+Let $Z$ be the total weight of feasible assignments, each counted
+once, and let $Z_{v,C}$ count those using $C$ at $v$. Then
+\[
+ Z=\sum_v b_v\prod_{u\sim v} L_{u\to v},
+ \qquad
+ Z_{v,C}=w_v(C)\frac{\partial Z}{\partial w_v(C)}.
+\]
+All these quantities take $O(|V(T)|+K+P)$ arithmetic
+operations after obtaining port masks, where
+$K=\sum_v |\mathcal T_v|$ and $P=\sum_{v,C}|A_v(C)|$.
+If $Z>0$, a local feature predicate $E$ at $v$ has
+compatibility-conditioned support
+$Z^{-1}\sum_{C:E(C)}Z_{v,C}$.
+\end{theorem}
+\begin{proof}
+Fix the canonical centre $v$. The permitted choices at
+distinct vertices are independent. The centre contributes
+$b_v$, and all other vertices on each side contribute their
+corresponding products of acceptance masses. The directed
+message from $u$ is exactly the product for its side of
+$vu$. Lemma~\ref{lem:owner} partitions the feasible assignments
+by their canonical centre, giving $Z$ without root multiplicity.
+The partition is a polynomial with one factor per vertex in
+each term. Differentiating in $w_v(C)$ and multiplying by
+that weight retains exactly the terms using $C$, also for
+zero weights.
+
+Index the acceptance sums by scanning each allowed-port
+list. Compute the upward messages in postorder and the
+downward messages in preorder. Prefix and suffix products
+of each vertex's incoming messages compute all neighbour
+exclusions in time linear in its degree, without division.
+The resulting arithmetic circuit has the stated size.
+Reverse differentiation visits each circuit operation once
+and adds its contribution to each input adjoint. Thus all
+derivatives cost the same order of operations and storage.
+\end{proof}
+
+The weights describe an independent product of template
+weights conditioned on assembly feasibility. Joint events at
+several vertices can be evaluated by masking out their
+disallowed templates and recomputing $Z$. For a feature
+allowed to occur at any of several vertices, subtract the
+weight with that feature forbidden at every queried vertex
+from $Z$. The result retains exact probabilities at the
+scale of the chosen model. Empirical joint frequencies of
+the original profile remain a separate quantity and can be
+reported directly from those observations.
+
+\section{A sharp majority guarantee on a common scaffold}
+\begin{theorem}[Simultaneous strict-majority support]\label{thm:majority}
+Suppose a weighted observed profile consists of feasible
+assignments on the selected scaffold, with positive total
+weight. At each vertex choose at most one predicate on its
+local template, allowing a conjunction within a predicate.
+If each chosen predicate has strict majority weight in that
+same profile, then one feasible assignment from the product
+of the libraries satisfies them all. The conclusion can
+fail at exactly one half.
+\end{theorem}
+\begin{proof}
+For a template $C$ at $v$, the centres it allows are $v$
+and the full branches through ports in $A_v(C)$. This is a
+connected subtree containing $v$. Take the union of these
+subtrees over templates passing the local predicate, or over
+the entire library at an unconstrained vertex. The union
+still contains $v$ and is connected. Push the observed
+profile weights forward to the canonical centre of each
+observation. Each constrained subtree has measure exceeding
+half the total, and every unconstrained subtree has full
+measure. Hence the subtrees intersect pairwise.
+
+Connected subtrees of a finite tree have the Helly property.
+Root the tree at $r$ and choose a subtree whose
+closest-to-$r$ vertex $x$ has greatest depth. A witness
+point in its intersection with any other subtree lies below
+both highest vertices. The highest vertex of that other
+subtree is at or above $x$ along the path to the witness,
+so that subtree contains $x$. Thus all subtrees contain a
+common centre. Choose individually a permitted template
+allowing that centre at each vertex, and apply
+Lemma~\ref{lem:owner}. The example below proves sharpness.
+\end{proof}
+
+For the counterexample take two adjacent degree-four blobs
+with three exterior taxon ports each. At either blob use
+the six-vertex core with undirected edges
+$ab,bd,hf$ and marked arcs
+$a\to h,b\to h,f\to j,d\to j$. Its four ports attach at
+$a,d,f,j$, in that order. The core is bridge-free with
+cycle rank two, and its two reticulations lie in the same
+blob. Port entries at $a,d$ are allowed. The hybrid at $h$
+reaches the ports at $f,j$, and the hybrid at $j$ reaches
+only its own port. The $abh$ and $bdjfh$ cycles share $bh$.
+
+In template 0 attach the interblob bridge to $f$ and fix
+one exterior taxon at $j$. In templates 1 and 2 attach the
+bridge to $a$, keep the same taxon at $j$, and exchange
+the other two exterior taxa between $d$ and $f$. The
+feature that $h$'s clade includes the whole opposite block
+and the fixed exterior taxon is present precisely in
+template 0. The feasible choices are all pairs of labels
+except $(0,0)$. The observations $(0,1)$ and $(1,0)$ with
+equal weight give those two incompatible clade predicates
+support exactly $1/2$. Alternatively give weight 2 to
+each of $(0,1),(0,2),(1,0),(2,0)$ and weight 1 to each of
+$(1,1),(2,2)$. Each raw template 0 is the unique local mode,
+at $4/10$. Taking the product of the local weights and
+conditioning yields $Z=100-16=84$, with support $24/84=2/7$
+for either template 0. The raw local modes cannot be
+assembled together.
+
+\section{Scope and verification}
+This extends component-based consensus support to
+arbitrary-level template alternatives on a fixed tree of
+blobs. It does not require a selected resolved consensus
+network. Local templates and their weights must come from
+matched observations or an explicit library. Inferring the
+scaffold, generating unobserved cores, modelling dependence
+beyond conditioning on validity, and implementing the method
+in PhyloSummaries are distinct tasks.
+
+The executable checks independently enumerate root
+locations and assignments, including assignments with several
+roots, and all binary edge orientations in the nested
+level-2 witness. Across 192 profiles they check 8,528 assignments and 864
+reference-root runs. They also check 732 majority filter
+cases and compare 88 local-to-global hybrid signatures
+against independently oriented level-2 assemblies. Wicke et al.\ posed the question. The-Anh Vu-Le
+directed the work. OpenAI Codex drafted the paper, reference
+algorithm, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{wicke}
+K. Wicke et al.\
+\emph{Consensus methods for trees of blobs and level-1 phylogenetic networks}.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.10.31.763369}{doi:10.64898/2026.10.31.763369}.
+
+\bibitem{mu}
+M. Maxfield, J. Xu and C. An\'e.
+A dissimilarity measure for semidirected networks.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+22(2), 684--696, 2025.
+\href{https://doi.org/10.1109/TCBBIO.2025.3534780}{doi:10.1109/TCBBIO.2025.3534780}.
+
+\bibitem{orientation}
+K. T. Huber et al.\
+Orienting undirected phylogenetic networks.
+\emph{Journal of Computer and System Sciences} 140, 103480, 2024.
+\href{https://arxiv.org/abs/1906.07430}{arXiv:1906.07430}.
+
+\bibitem{pl}
+C. Sol\'is-Lemus, P. Bastide and C. An\'e.
+PhyloNetworks. A package for phylogenetic networks.
+\emph{Molecular Biology and Evolution} 34(12), 3292--3298, 2017.
+\href{https://doi.org/10.1093/molbev/msx235}{doi:10.1093/molbev/msx235}.
+\end{thebibliography}
+\end{document}
