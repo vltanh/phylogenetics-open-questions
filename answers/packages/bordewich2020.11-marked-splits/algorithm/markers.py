@@ -47,12 +47,21 @@ def mark(root,arcs,taxa,images):
     _,child=maps(root,arcs)
     if frozenset().union(*images)!=arcs:
         raise ValueError('every original arc must be used')
-    hidden=sorted(invisible(root,arcs,images))
-    positions={v:(min(child[v]),f'probe-node-{i}',f'probe-{i}') for i,v in enumerate(hidden)}
+    hidden = sorted(invisible(root, arcs, images))
+    occupied = set(child)
+    positions = {}
+    next_index = 0
+    for v in hidden:
+        while True:
+            u, z = f'probe-node-{next_index}', f'probe-{next_index}'
+            next_index += 1
+            if u not in occupied and z not in occupied:
+                break
+        occupied.update((u, z))
+        positions[v] = min(child[v]), u, z
     markers={z for _,_,z in positions.values()}
     all_arcs=set(arcs)
     for v,(w,u,z) in positions.items():
-        assert u not in child and z not in child
         all_arcs.remove((v,w))
         all_arcs.update([(v,u),(u,w),(u,z)])
     extended=[]

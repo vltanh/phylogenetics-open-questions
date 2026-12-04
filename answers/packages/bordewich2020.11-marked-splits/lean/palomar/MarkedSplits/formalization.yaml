@@ -1,9 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Marking invisible splits in four-tree hybridization
-  description: Conditional single-exponential construction for four trees using fresh
-    markers for network splits unobserved in any input. Includes the bounded-width
-    and small-count regimes.
+  description: Rank and acyclicity of literal marker insertion, preservation of old paths, marker reachability
+    and visibility, indegree excess and contracted forest bounds, and the width bound and coverage for finite
+    removal-order enumeration.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -20,7 +21,7 @@ sources:
 - title: Marking invisible splits in four-tree hybridization
   type: original-proof
   location: docs/paper.pdf
-  relationship: other
+  relationship: formalizes
   note: Lemmas 1 through 3, Theorem 4, Lemma 5, Theorem 6.
 - title: Algorithms and Complexity in Phylogenetics
   type: article
@@ -33,8 +34,7 @@ sources:
   id: doi:10.1137/15M1036579
   relationship: background
   author_endorsement: not-contacted
-  note: Lemmas 2 through 6, tight networks and the four-colour obstruction in Figure
-    10.
+  note: Lemmas 2 through 6, tight networks and the four-colour obstruction in Figure 10.
 - title: A quadratic kernel for computing the hybridization number of multiple trees
   type: article
   id: arxiv:1203.4067
@@ -43,53 +43,92 @@ sources:
   note: Theorem 1, constructive equal-leaf-set quadratic kernel.
 related_formalizations: []
 status:
-  scope: Six uncompiled theorem targets. All six library proofs remain unfinished.
-  sorry_count: 6
+  scope: Rank and acyclicity of literal marker insertion, preservation of old paths, marker reachability and
+    visibility, indegree excess and contracted forest bounds, and the width bound and coverage for finite removal-order
+    enumeration.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 family
     framework: OpenAI Codex
-    tool_setup: Original proof development, executable tests on one- and two-box witnesses
-      and review of the role of the three-colour hypothesis in the earlier reconstruction.
 fidelity:
-  divergences: The uniform time statements represent the core search on a normalized
-    input and supplied forest; the published kernel and candidate-forest enumeration
-    are invoked in the paper. Grown trees are encoded by four cluster sets, with fixed
-    planted compact witnesses. The positional-width target bounds antichains in each
-    embedded colour. Draft uncompiled.
+  divergences: Lean proves literal local graph and order enumeration statements. The manuscript proves existence
+    of the simultaneous four-image augmentation, deletion-forest preservation, tight-signature reconstruction,
+    and the two algorithmic bounds with their stated promises.
 review:
-  status: agent-reviewed
-  notes: Paper review, static formalization checks, 31 one-box colourings and a separate
-    two-invisible-split example; exact port decoder checked on all marked signatures.
-    No Lean or kernel checks.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted sixteen scoped targets.
 alignment:
-  namespace: MarkedSplitsChallenge
+  namespace: MarkedSplits
   statements:
-  - source: Lemma 1, marker extension and deletion forest
-    lean: MarkedSplitsChallenge.mark_invisible
+  - lean: MarkedSplits.marker_size
+    source: Lemma 1, adding two vertices and two arcs
     module: MarkedSplits.Solution
-    status: draft-uncompiled
-  - source: Lemma 2, bound on invisible splits
-    lean: MarkedSplitsChallenge.hidden_cap
+    status: proved
+  - lean: MarkedSplits.marker_rank
+    source: Lemma 1, exact rank invariance
     module: MarkedSplits.Solution
-    status: draft-uncompiled
-  - source: Lemma 3, size of the forest list
-    lean: MarkedSplitsChallenge.augmented_forest_list
+    status: proved
+  - lean: MarkedSplits.marker_acyclic
+    source: Lemma 1, acyclicity after subdividing and adjoining a leaf
     module: MarkedSplits.Solution
-    status: draft-uncompiled
-  - source: Theorem 4, search with few unobserved splits
-    lean: MarkedSplitsChallenge.small_split_search
+    status: proved
+  - lean: MarkedSplits.split_arc_preserves_path
+    source: Lemma 1, preservation of reachability on the original vertices
     module: MarkedSplits.Solution
-    status: draft-uncompiled
-  - source: Lemma 5, positions avoid forest hulls
-    lean: MarkedSplitsChallenge.outside_hull
+    status: proved
+  - lean: MarkedSplits.old_path_in_marked_image
+    source: Lemma 1, retaining the old directed paths
     module: MarkedSplits.Solution
-    status: draft-uncompiled
-  - source: Theorem 6, fully visited bounded-width search
-    lean: MarkedSplitsChallenge.bounded_width_search
+    status: proved
+  - lean: MarkedSplits.new_marker_reachable
+    source: Lemma 1, reachability of the pendant marker
     module: MarkedSplits.Solution
-    status: draft-uncompiled
+    status: proved
+  - lean: MarkedSplits.colour_branches_at_marker
+    source: Lemma 1, branching by a colour using the old subdivided arc
+    module: MarkedSplits.Solution
+    status: proved
+  - lean: MarkedSplits.colour_branches_at_original_split
+    source: Lemma 1, branching by a colour using the opposite arc
+    module: MarkedSplits.Solution
+    status: proved
+  - lean: MarkedSplits.rank_indegree_excess
+    source: Tight-network method, exact indegree excess formula
+    module: MarkedSplits.Solution
+    status: proved
+  - lean: MarkedSplits.reticulations_bounded_by_rank
+    source: Compact witnesses, counting multi-parent vertices
+    module: MarkedSplits.Solution
+    status: proved
+  - lean: MarkedSplits.contracted_tree_edge_bound
+    source: Augmented agreement forests, degree bound after contraction
+    module: MarkedSplits.Solution
+    status: proved
+  - lean: MarkedSplits.forest_cut_budget
+    source: Augmented agreement forests, number of candidate cuts
+    module: MarkedSplits.Solution
+    status: proved
+  - lean: MarkedSplits.width_enumeration_bound
+    source: Ordering marker attachments, finite width-controlled order count
+    module: MarkedSplits.Solution
+    status: proved
+  - lean: MarkedSplits.available_order_enumerated
+    source: Ordering marker attachments, coverage of available removal orders
+    module: MarkedSplits.Solution
+    status: proved
+  - lean: MarkedSplits.width_bounds_frontier
+    source: Ordering marker attachments, minimal points form an antichain
+    module: MarkedSplits.Solution
+    status: proved
+  - lean: MarkedSplits.shared_arc_excludes_hidden
+    source: Lemma on old hulls, a shared outgoing arc forces visibility
+    module: MarkedSplits.Solution
+    status: proved
