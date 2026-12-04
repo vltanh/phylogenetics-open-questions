@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.72in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Certified reuse of likelihood evaluations in a phylogenetic ratchet}
+\author{OpenAI Codex \and research direction by The-Anh Vu-Le}
+\date{Draft, 3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Morrison asks how to speed the alternating likelihood ratchet
+when unweighted subtree searches revisit earlier parts of tree
+space. For a deterministic capped search, memoizing the remaining
+search state preserves every phase endpoint. Reusing scores between
+different weight vectors requires bounds on the new profiled likelihood.
+We give a sharp linear certificate relative to the stored profile
+bounds and coordinate caps. Exact corner bounds for the binary
+symmetric tree model yield such caps on a continuous branch box.
+A cached profile search reproduces literal capped ratchet phases
+on synthetic four- and five-taxon alignments. Reusing only frozen
+branch parameters can instead change the top-ranked topology.
+\end{abstract}
+
+\section{Search and profile scores}
+Morrison \cite{morrison}, pp.~1006--1007, observes that the
+Nixon-style likelihood ratchet often repeats unweighted SPR searches
+after a perturbed search returns to an earlier island. The source
+suggests recording explored parts, capping the weighted searches,
+and limiting swapping after an improvement. We study a
+deterministic strict-ascent version of those phases on a finite tree
+space. An input comprises a topology $T$, a nonnegative site-count
+vector $w$ and a cap on the number of accepted swaps. A known adjacency
+gives each topology's legal swaps, for example SPR or NNI. Select the
+strict improvement of highest score, with ties broken by a fixed total
+order on topology. If no neighbor improves, stop. Alternate a
+perturbed vector with the original weights. Future perturbations may
+use the previous phase's endpoint.
+
+Let $p_i(T,\theta)>0$ be the probability of observed pattern $i$
+in a fixed substitution model and admissible parameter domain for
+topology $T$. We write $x_i(\theta)=\log p_i(T,\theta)$ and set
+\[
+  h_T(w)=\sup_\theta\sum_i w_i x_i(\theta).
+\]
+All pattern probabilities and displayed profile bounds are finite,
+and the parameter domain for a topology is the same across all
+weights. Column multiplicities assign the weights. A profile solve
+can use a finite branch grid or certify a continuous optimization.
+A feasible parameter vector gives only a lower bound on $h_T$.
+All statements about exact search assume an exact score when an
+unresolved comparison requires one.
+
+\section{Transporting bounds to new weights}
+For one fixed topology, let $u_i$ be an upper bound on each
+$x_i(\theta)$. Keep any earlier certified profile upper bounds
+$h_T(v^j)\le U_j$. Let $w$ be a new nonnegative vector.
+\begin{theorem}\label{thm:transport}
+For nonnegative $\lambda_j$ satisfying
+$\sum_j \lambda_j v^j\le w$ coordinatewise, set
+$r=w-\sum_j\lambda_j v^j$. Then
+\[
+   h_T(w)\le \sum_j \lambda_j U_j+\sum_i r_i u_i.
+\]
+The least bound of this form is the greatest $w\cdot x$
+over $x\le u$ with $v^j\cdot x\le U_j$ for every $j$.
+Thus it is sharp using these stored linear inequalities alone.
+\end{theorem}
+\begin{proof}
+At any feasible $\theta$ the decomposition of $w$ gives
+$w\cdot x(\theta)=\sum_j\lambda_j v^j\cdot x(\theta)
+ +r\cdot x(\theta)$. Each summand has the stated upper bound.
+For sharpness, maximize $w\cdot x$ subject to the displayed
+coordinate and cached constraints. Its dual has multipliers
+$\lambda\ge0$ and $r\ge0$ with
+$\sum_j\lambda_j v^j+r=w$. The primal is feasible because it
+contains every feasible likelihood vector, and bounded above
+by $w\cdot u$. Linear programming duality gives equality.
+\end{proof}
+
+Using just one stored vector $v$ takes $O(m)$ operations for $m$
+patterns. If $v\ne0$, choose
+$\lambda=\min_{i:v_i>0} w_i/v_i$ whenever $U<v\cdot u$.
+In the other cases a zero coefficient is at least as good.
+The largest feasible coefficient also gives a valid bound in
+those cases. A literal reweighting of a stored fitted vector
+gives a lower bound $w\cdot x(\theta_v)$. Multiple stored
+upper bounds can be strictly stronger than each individual bound.
+For $u=(0,0)$, $v^1=(2,1)$, $v^2=(1,2)$, $U_1=U_2=-3$,
+and $w=(1,1)$, one prior bound gives at best $-3/2$.
+Using both with coefficient $1/3$ gives $-2$, attained at
+$x=(-1,-1)$ in the linear relaxation.
+
+For any integer weights and rational certificates, probability
+products permit exact comparisons without numerical logs. With
+$D\lambda_j\in\mathbb{N}$ and $Dr_i\in\mathbb{N}$, raise the
+proposed target likelihood to $D$ and multiply the corresponding
+powers of stored likelihood and pattern bounds. Shared pattern
+denominators cancel in each comparison. A continuous implementation
+can use outward rounding and must leave uncertain comparisons to
+the profile solver.
+
+\begin{proposition}\label{prop:corner}
+In the symmetric binary tree model with uniform root, let the
+flip probability of each branch vary independently in a closed
+interval. For each fixed observed pattern, its maximum probability
+over the branch box is the largest probability at a box corner.
+\end{proposition}
+\begin{proof}
+For a fixed assignment of all internal states, its weighted
+contribution is a product with one factor of $p_e$ or $1-p_e$
+for every edge $e$. Summing the assignments gives an affine
+function of each variable holding the others fixed.
+A coordinatewise maximization may always choose an endpoint.
+Repeat over the edges to obtain a corner achieving the maximum.
+\end{proof}
+A pattern with at least one observed bit has probability at most
+$1/2$. Its complement has the same probability and the two events
+are disjoint.
+Corner caps can be precomputed once per topology and parameter box.
+Their direct enumeration costs exponentially in the number of
+branches. The transfer theorem also accepts tighter bounds from
+an interval likelihood implementation or any simpler valid cap.
+
+\section{Safe swaps and revisits}
+\begin{theorem}\label{thm:trajectory}
+Replace any new neighbor profile solve by a certified skip if
+its upper bound is at most the starting topology's score, or
+if its highest possible score and tie priority cannot beat a
+currently verified improving neighbor. Every selected successor
+is unchanged. Memoizing phase endpoints indexed by topology,
+weight vector, and remaining accepted-swap budget preserves
+every phase endpoint, including when the next phase depends on
+the last endpoint.
+\end{theorem}
+\begin{proof}
+In the first case the skipped topology cannot strictly improve.
+In the second it cannot displace the current verified candidate.
+Starting with the verified start score, this rule preserves the
+best eligible neighbor after processing any prefix of the
+neighborhood. Exact evaluation handles the other candidates.
+Consequently the deterministic successor is the same at each step.
+For a fixed weight vector a phase endpoint from $T$ after at most
+$b$ swaps is the $b$th iterate of the successor, extended by making
+a local optimum its own successor. Thus equal state keys have the
+same suffix endpoint. Inducting over the phases also preserves any
+deterministic perturbations generated from their previous endpoints.
+\end{proof}
+The deterministic phase can cache its successor for each pair
+$(T,w)$ as well as its terminal topology. A bounded query must
+also know a distance to the terminal or the remaining budget.
+Using only a terminal cache can otherwise overrun the cap.
+Identical island labels are insufficient for this reuse. A
+perturbation can enter a different strict-ascent basin inside
+a set declared to be a single island at a looser score cutoff.
+Warm-start branch vectors, proposal-order changes and search
+optimizer settings must be part of the state if they affect
+the evaluated objective or successor. Cache only verified
+profile bounds, and retain a current candidate if it has been
+scored with a distinct parameter domain.
+
+\section{Scope, tests and prior work}
+Vos \cite{vos} uses site reweighting to explore the likelihood
+surface with PAUP*. Fleischmann et al.\ \cite{prap}, p.~771,
+implemented the Morrison-style protocol with PRAP 2.0 and PAUP*,
+including ten iterations, SPR and one retained tree in weighted
+phases. Their published application does not measure a crossover
+with GARLI or implement the certificates above. Hordijk and
+Gascuel \cite{spr} screen individual SPR candidates using fast
+branch-length approximations. Phylogenetic Topographer
+\cite{pt} already hashes visited topologies and uses fixed-data
+likelihood offsets and partial branch optimization during NNI
+exploration. The new step here is the certified transfer across
+weight vectors combined with exact reuse of a capped ascent.
+Resampling estimated log likelihoods \cite{rell} reweights a
+stored feasible likelihood vector. In our model this provides
+the lower end of the interval.
+
+The synthetic verification independently computes exact grid
+likelihoods by summing every binary internal state assignment.
+The four-taxon grid uses three flip probabilities per branch
+and the five-taxon grid uses two. Full scans and the two memoized
+variants use identical initial topologies, swap graphs, weighted
+phases and accepted-swap caps. The checks include changed rankings
+from frozen reweighting, exact upper-bound comparisons and a
+strict improvement from combining two earlier bounds. Table~\ref{tab:counts}
+reports profile evaluations, excluding the one-time precomputation of
+the site vectors and the corner caps. There were 24 and 8 changes
+in the top-ranked topology under literal frozen reweighting on the
+quartet and five-leaf experiments, respectively.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrrr}
+\hline
+Taxa & Phases & Literal & Memoized & Certified & Bound skips\\
+\hline
+4 & 832 & 2625 & 780 & 503 & 401\\
+5 & 192 & 1120 & 481 & 309 & 209\\
+\hline
+\end{tabular}
+\caption{Identical endpoints to direct enumeration. The memoized variant
+uses equal-weight and suffix reuse. The certified variant also uses
+cross-weight upper bounds. Counts are calls to the exact grid profiler.}
+\label{tab:counts}
+\end{table}
+
+Native PAUP* wall-clock limits, branch optimizer behavior and a
+competitive time comparison with GARLI remain open.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{morrison} D. A. Morrison. Increasing the efficiency of
+searches for the maximum likelihood tree in a phylogenetic analysis
+of up to 150 nucleotide sequences. \emph{Syst. Biol.} 56, 988--1010, 2007.
+\href{https://doi.org/10.1080/10635150701779808}{DOI}.
+\bibitem{vos} R. A. Vos. Accelerated likelihood surface exploration:
+The likelihood ratchet. \emph{Syst. Biol.} 52, 368--373, 2003.
+\href{https://doi.org/10.1080/10635150390196993}{DOI}.
+\bibitem{prap} A. Fleischmann, B. Sch\"aferhoff, G. Heubl, F. Rivadavia,
+W. Barthlott and K. F. M\"uller. Phylogenetics and character evolution
+in the carnivorous plant genus Genlisea. \emph{Mol. Phylogenet. Evol.}
+56, 768--783, 2010. \href{https://doi.org/10.1016/j.ympev.2010.03.009}{DOI}.
+\bibitem{spr} W. Hordijk and O. Gascuel. Improving the efficiency of
+SPR moves in phylogenetic tree search methods based on maximum likelihood.
+\emph{Bioinformatics} 21, 4338--4347, 2005.
+\href{https://doi.org/10.1093/bioinformatics/bti713}{DOI}.
+\bibitem{pt} C. Whidden et al. Systematic exploration of the high
+likelihood set of phylogenetic tree topologies. \emph{Syst. Biol.}
+69, 280--293, 2020. \href{https://doi.org/10.1093/sysbio/syz047}{DOI}.
+\bibitem{rell} H. Kishino, T. Miyata and M. Hasegawa. Maximum
+likelihood inference of protein phylogeny and the origin of chloroplasts.
+\emph{J. Mol. Evol.} 31, 151--160, 1990.
+\href{https://doi.org/10.1007/BF02109483}{DOI}.
+\end{thebibliography}
+\endgroup
+\end{document}
