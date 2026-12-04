@@ -1,0 +1,238 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Multistate reconstruction on normal networks by mutation events}
+\author{The-Anh Vu-Le \\ \small With AI assistance from OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Willson asked how to extend his normal-network reconstruction
+theorems to multistate characters. An injective state code by
+elementary events gives such an extension. A state hierarchy
+can describe several irreversible changes in one character
+along a normal path. When each event has one origin and
+hybrids retain new events from their immediate parents, the
+original binary procedures recover the network and all states
+under the corresponding assumptions. We give a compatibility
+test on a known network and show that unique origins of the
+resulting states alone fail to guarantee identifiability.
+\end{abstract}
+
+\section{Original question}
+
+Willson's Simple Homoplasy Model assigns each vertex $v$
+a set $M(v)$ of binary characters differing from their states
+at the root~\cite{willson}. The base set $X$ contains the
+root, all leaves and all vertices of outdegree one. A
+normal phylogenetic network has no redundant arc and each
+vertex has a path to $X$ whose later vertices are normal,
+meaning that they have indegree one. Theorem 3.1 recovers
+the ancestral genomes when the normal network is known.
+Theorem 4.1 recovers the network from base genomes under
+assumptions (A1)--(A8), with the original identification
+of vertices. Section~5, p.~348, asks for non-binary
+characters. The catalogue ID is
+\texttt{willson2008.3}.
+
+A state-tree binary factor matrix is used in cladistic
+perfect phylogeny and SPhyR~\cite{sphyr}.
+Thuillard and Fraix-Burnet use pairwise comparisons with
+missing symbols for perfect outer-planar
+networks~\cite{thuillard}. Willson's later normality
+characterization concerns binary SH
+inheritance~\cite{willson2010}. Here coding preserves the
+SH rule for new events at immediate hybrid parents and
+the witness assumptions of the two reconstruction theorems.
+
+\section{States and elementary events}
+
+For character $j$, let $S_j$ be its finite alphabet with
+observed root state $r_j$. Give an injective code
+$F_j:S_j\to 2^{E_j}$ with $F_j(r_j)=\varnothing$.
+A rooted tree on states is one choice. Its edges are
+elementary events and $F_j(s)$ is the root-to-$s$ edge
+set. For the chain $A\to B\to C$ the codes are
+$\varnothing,\{b\},\{b,c\}$. A normal transition
+$B\to C$ adds $c$ and retains $b$. Another example uses
+allowed ideals of a known finite event partial order
+as the states. These allow combinations of events
+from incomparable branches.
+
+For a genome assignment $g$ and vertex $v$, put
+\[
+  M_g(v)=\bigcup_j\{j\}\times F_j(g_j(v)).
+\]
+For the parent set $\mathcal P(v)$ put
+\[
+  O_g(v)=M_g(v)\setminus\bigcup_{p\in\mathcal P(v)}M_g(p).
+\]
+The model has the following rules. The root has the
+specified root states. The origin sets $O_g(v)$ are
+pairwise disjoint. A normal child retains all of its
+parent's events. A hybrid child $v$ retains every event
+in $O_g(p)$ for every parent $p$. It can retain a
+subset of older parental events provided its genome is
+a valid state code. Events present in no parent
+originate at the child. If two parents carry the same
+event, the source's parental contribution records its
+presence in both and leaves the actual transmission
+parent undetermined.
+
+\begin{theorem}
+Fix the codes and the base set $X$.
+\begin{enumerate}
+\item On a known Willson-normal network, the multistate
+      genomes and originating events are uniquely
+      recoverable from the base genomes when the rules
+      above hold.
+\item Suppose the network is unknown and (A1), (A3),
+      (A5), (A6) and (A8) hold as in Willson. Assume
+      that every normal nonroot vertex originates an
+      event and every parent of a hybrid loses at least
+      one event at that hybrid. Then the network and
+      all multistate genomes are recoverable with
+      the identifications of Willson's Theorem 4.1.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Put $M=M_g$ and $O=O_g$. By definition
+$O(v)\subseteq M(v)$, the $O$ sets are disjoint and
+$M(r)=O(r)=\varnothing$. For a normal child $v$ with
+parent $p$, inheritance gives $M(v)=M(p)\cup O(v)$.
+For a hybrid define $P(v,p)=M(v)\cap M(p)$. The identity
+\[
+ M(v)=O(v)\cup\bigcup_{p\in\mathcal P(v)}P(v,p)
+\]
+separates events that already occur at some parent.
+Immediate retention gives $O(p)\subseteq P(v,p)$.
+These are SH1--SH5 on the expanded binary characters.
+
+For the known network use Willson's Theorem 3.1 on the
+expanded columns. Separate the recovered events by
+character at each vertex and invert the injective codes.
+For the unknown network, (A2) was verified above.
+The new-event hypothesis is (A4) and the proper
+parental loss condition is
+$P(v,p)\subsetneq M(p)$, which is (A7).
+The remaining assumptions are conditions on the network
+and $X$. Apply Theorem 4.1 and decode the genomes.
+\end{proof}
+
+The reduction uses $\sum_j|E_j|$ binary columns and
+only $|S_j|-1$ for a state hierarchy with $|S_j|$
+states. The code image can impose constraints across
+binary columns. For instance, a hybrid cannot retain
+two newly originated events from incompatible branches
+of the same state hierarchy. Loss of older independent
+events from both parents is allowed.
+
+\section{Compatibility test on a known network}
+
+Encode the sampled genomes and choose one normal
+witness path from every vertex to $X$. Iterate in
+topological order. Base vertices are given. When an
+unobserved vertex has two normal children, use the
+intersection of the observed genomes at their two normal
+witnesses. Otherwise it has one normal child. Choose
+its witness $a$ and a normal witness $w$ from any
+other child. For a normal vertex use its parental set
+union $M(a)\cap M(w)$. For a hybrid use the union of
+$M(a)\cap M(p)$ over parents $p$, together with
+$M(a)\cap M(w)$. These are Lemmas 3.5--3.8 of
+Willson~\cite{willson}. Check the SH rules on the
+recovered sets and test each recovered character's
+event set for membership in its own code image.
+
+\begin{proposition}
+This test accepts exactly the observations admitting
+a multistate realization on the given network.
+The accepted reconstruction is unique.
+\end{proposition}
+\begin{proof}
+Any valid realization encodes a binary SH history.
+Willson's recurrences recover that history, so both
+checks pass. Conversely, when the test passes the
+inverse codes give states at every vertex. The recovered
+states agree with the observed genomes and the SH
+checks give all the event rules. Uniqueness follows
+from binary uniqueness and the injective codes.
+\end{proof}
+
+On a supplied normal network, finding witnesses takes linear
+graph time in a reverse topological traversal. With
+$e=\sum_j|E_j|$, explicit bit vectors make the recurrence
+and SH verification take $O((|V|+|A|)(1+e))$ elementary
+operations, where $A$ is its arc set. A binary trie of each
+alphabet's explicit codes gives $O(e)$ decoding per genome
+after preprocessing. A rooted state hierarchy also decodes
+by checking that the positive edges form one initial path.
+Testing graph acyclicity and normality is separate from
+validating the inheritance assignment.
+
+An expanded binary assignment can be valid while a
+reconstructed vertex fails the code image test. On a
+rooted tree with a two-leaf clade, allow the event codes
+$\varnothing,\{e,c\},\{e,d\}$ and observe the latter
+two states at those leaves. The two-leaf clade ancestor
+has event set $\{e\}$, which is outside this alphabet.
+
+\section{Unique state origins alone are insufficient}
+
+Consider ordinary irreversible changes with each
+derived state first arising once. The allowed moves of
+one character are $A\to B$, $A\to C$, $A\to D$,
+$B\to C$, and $B\to D$. The root is $A$ and the
+leaves are $x=B$, $y=C$, $z=D$. Use a rooted tree
+with cherry $\{x,y\}$ and a second with cherry
+$\{x,z\}$. Put $B$ at the cherry parent in each
+tree. State $B$ originates there, and $C$ and $D$
+originate at their own leaves. Both trees give the
+same observations. Give every leaf its own private
+binary mutation to ensure an origin at each normal
+nonroot vertex. The hybrid conditions hold vacuously.
+
+For a fixed tree with cherry $\{x,y\}$, replacing its
+hidden $B$ by $A$ instead places the origin of $B$
+at $x$. Both assignments obey the same transition
+rules and all observed states agree. To require a
+new mutation at the hidden vertex in both histories,
+include a binary mutation on its incoming edge in
+both. These examples show failures of both network and
+ancestor identifiability with unique literal state
+origins alone. The compatible codes in the model
+supply additional information through the state hierarchy.
+
+The reference Python code implements the known-network
+test. It checks feasible and infeasible binary patterns
+exhaustively on four small normal networks and tests
+a four-state hierarchy with losses from both parents
+of a hybrid. Unknown-network inference uses Willson's
+published procedure. The Lean draft states the event
+rules, recovery reductions under binary uniqueness,
+the code-image condition and the finite unordered
+obstruction. The graph recurrence and original
+theorem hypotheses remain manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{willson} S. J. Willson.
+Reconstruction of certain phylogenetic networks from the genomes at their leaves.
+\emph{J. Theor. Biol.} 252(2):338--349, 2008.
+\href{https://doi.org/10.1016/j.jtbi.2008.02.015}{doi:10.1016/j.jtbi.2008.02.015}.
+\bibitem{sphyr} M. El-Kebir.
+SPhyR: tumor phylogeny estimation from single-cell sequencing data under loss and error.
+\emph{Bioinformatics} 34(17):i671--i679, 2018.
+\href{https://doi.org/10.1093/bioinformatics/bty589}{doi:10.1093/bioinformatics/bty589}.
+\bibitem{thuillard} M. Thuillard and D. Fraix-Burnet.
+Phylogenetic trees and networks reduce to phylogenies on binary states.
+\emph{Evol. Bioinform. Online} 11:213--221, 2015.
+\href{https://doi.org/10.4137/EBO.S28158}{doi:10.4137/EBO.S28158}.
+\bibitem{willson2010} S. J. Willson.
+Properties of normal phylogenetic networks.
+\emph{Bull. Math. Biol.} 72:340--358, 2010.
+\href{https://doi.org/10.1007/s11538-009-9449-z}{doi:10.1007/s11538-009-9449-z}.
+\end{thebibliography}
+\end{document}
