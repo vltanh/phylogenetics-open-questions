@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{Joint height and leaf-depth statistics for Yule tree shapes}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI assistance)}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bauman and Rosenberg proposed subtree-height counts and leaf-depth
+counts as bases for tree balance statistics outside the clade
+and daughter bases. We give exact representations and show
+that the two proposed bases retain different information.
+A quadratic lift of the leaf-depth basis represents leaf-depth
+variance and is necessary for every size \(n\ge6\).
+We also give an exact joint moment recursion conditioned on root
+height. For a fixed list of features and moment order it uses
+\(O(n^3)\) arithmetic and \(O(n)\) working profile slots.
+It yields cross-covariances among \(B_1\), \(B_2\), maximum height,
+Sackin's index, and the variance of leaf depths, and exact
+moments of height and depth coordinates jointly.
+\end{abstract}
+
+\section{Representations}
+
+Bauman and Rosenberg~\cite[\S7.2.5, p.~26]{bauman} propose
+height-number and leaf-depth bases. In a rooted full binary
+tree \(T\) let \(H_{m,h}(T)\) count internal vertices having
+\(m\) descendant leaves and height \(h\) measured in edges.
+Let \(L_d(T)\) count leaves at depth \(d\) from the root.
+Write \(n\) for the leaf count and \(h(T)\) for root height.
+Under the conventions in~\cite[Appendix A]{bauman},
+\[
+ B_1(T)=\sum_{m<n,h}\frac{H_{m,h}(T)}{h},\qquad
+ h(T)=\sum_h h H_{n,h}(T) \quad (n\ge2),\qquad
+ B_2(T)=\sum_d d\,2^{-d}L_d(T).
+\]
+Here \(B_1\) excludes the root and leaves, and \(B_2\) is
+the entropy of the leaf probability obtained by choosing
+either daughter with probability one half at each fork.
+A leaf tree has all these statistics zero.
+Sackin's sum is \(S=\sum_d dL_d\). With \(Z=\sum_d d^2L_d\),
+the variance of leaf depths (denominator \(n\)) is
+\[
+ V(T)= Z/n - S^2/n^2.
+\]
+It is a linear functional of the lifted depth coordinates
+\(L_d\) and \(L_d L_e\). These formulas are valid on every
+rooted full binary tree.
+
+\begin{theorem}\label{thm:incompatibilities}
+Even an affine function of the leaf-depth coordinates alone
+cannot represent \(V\) or \(h\) for any fixed \(n\ge6\).
+For \(n\le5\) both can be represented affinely, so degree two
+is the minimal uniform lift for \(V\) at every \(n\ge6\).
+Already at \(n=6\), equal leaf-depth coordinates can have
+different \(B_1\). At \(n=11\), equal height-number coordinates
+can have different \(B_2\) and \(V\).
+\end{theorem}
+\begin{proof}
+Write \(\ell\) for a leaf, \(C=(\ell,\ell)\),
+\(P=(\ell,C)\), \(U=(C,C)\) and \(W=(\ell,P)\).
+Use the four six-leaf shapes
+\[
+ T_1=((U,\ell),\ell),\quad T_2=((P,C),\ell),\quad
+ T_3=(W,C),\quad T_4=(U,C).
+\]
+Their profiles, in depths \(1,2,3,4\), are
+\((1,1,0,4)\), \((1,0,3,2)\), \((0,3,1,2)\), and
+\((0,2,4,0)\). Thus \(L(T_1)+L(T_4)=L(T_2)+L(T_3)\).
+The four heights are \(4,4,4,3\).
+Their Sackin sums are \(19,18,17,16\),
+so the squared Sackin contrast is
+\(19^2+16^2-18^2-17^2=4\). The contrast of \(Z\) is zero
+by the profile identity. It follows that the variance
+contrast is \(-1/9\) and the height contrast is \(-1\).
+Replacing each of the four trees by its join with a leaf
+increases each height by one, shifts each old profile by
+one depth, and adds one depth-one leaf. It adds the same
+value to each Sackin sum. Iterating therefore keeps the
+profile identity and both the squared Sackin and height
+contrasts, giving variance contrast \(-4/n^2\) for all
+\(n\ge6\). For \(n\le3\) the shape is unique. There are
+two distinct profiles for \(n=4\). The three size-five profiles
+are \((1,0,4,0)\), \((1,1,1,2)\), and \((0,3,2,0)\);
+they are affinely independent. This gives the stated small cases.
+
+For the depth-only \(B_1\) failure, compare \(T_4=(U,C)\)
+and \((P,P)\). Both have two depth-two and four depth-three
+leaves. Their \(B_1\) values are \(7/2\) and \(3\).
+For the height-only failure, put \(F=(U,\ell)\)
+and \(G=(P,C)\), both of size five and height three.
+Compare \(((F,\ell),G)\) to \(((G,\ell),F)\).
+Swapping \(F,G\) preserves the entire multiset of internal
+size-height pairs: every local shape inside \(F,G\) occurs
+once and their ancestors keep their sizes and heights.
+Their \(B_2\) values are \(25/8\) and \(49/16\), since
+\(B_2(F)=2\), \(B_2(G)=9/4\) and the subtrees trade depth
+two and depth one. Their depth variances are \(128/121\)
+and \(106/121\), by their leaf-depth profiles. This proves
+nonidentification even by an arbitrary function of the
+corresponding basis in these examples.
+\end{proof}
+
+\section{Height-conditioned joint moments}
+
+Let \(Y_n\) have the Yule--Harding law. Its ordered root
+split size \(I\) is uniform on \(1,\ldots,n-1\), and conditional
+on \(I=i\) its children are independent \(Y_i,Y_{n-i}\).
+For example this follows from the uniform-leaf splitting
+process: orient the first two daughter leaves, after which
+their descendant size pair is a two-color P\'olya urn
+starting at \((1,1)\), and splitting a leaf selected within
+one side is independent of the choices on the other.
+
+Let \(v(T)\in\mathbb R^d\) have a prescribed leaf value
+and satisfy, for children \(T_1,T_2\),
+\[
+ v(T)=A(v(T_1)+v(T_2))+b(n,h(T)).
+\]
+The matrix \(A\) and toll \(b\) are fixed specifications.
+This includes a joint vector of height-number counts and
+leaf-depth counts up to any specified depth limit.
+Take \(A\) to be the identity on the height counts and
+shift all depth counts down one level, and \(b(n,h)\)
+to mark the root size-height coordinate. The leaf value has
+one depth-zero leaf. There is no contribution from a
+depth-zero coordinate at a nonleaf root.
+
+For a fixed moment order \(r\), store the profile
+\(M_{n,h}\) of raw moments
+\(\E[v(Y_n)^\alpha\mathbf 1_{\{h(Y_n)\le h\}}]\)
+for \(|\alpha|\le r\). For two profiles \(U,W\) of independent
+weighted vectors, their sum profile is
+\[
+ (\mathcal C(U,W))_\alpha =
+ \sum_{\beta\le\alpha}\binom{\alpha}{\beta}
+             U_\beta W_{\alpha-\beta}.
+\]
+The zero index is the corresponding mass.
+Let \(B_{n,h}\) for \(n\ge2\) be the average over
+root splits \(i,n-i\) of
+\(\mathcal C(M_{i,h-1},M_{n-i,h-1})\).
+This records the profile of the child sum restricted to
+root height at most \(h\), before applying its affine update.
+Thus \(B_{n,h}-B_{n,h-1}\) is the child-sum profile
+at exact root height \(h\).
+Apply \(u\mapsto Au+b(n,h)\) to it by expanding
+each monomial to order \(r\), then add the result to
+\(M_{n,h-1}\). A leaf has its prescribed vector at height
+zero and no contributions elsewhere.
+
+\begin{theorem}\label{thm:moments}
+This recurrence gives exact Yule joint moments to any fixed
+order of the selected height and depth coordinates. For fixed
+feature dimension and moment order, all host sizes through
+\(n\) take \(O(n^3)\) arithmetic and \(O(n)\) working profile
+slots, excluding any saved output. Each exact height layer
+can be emitted as it is computed.
+\end{theorem}
+\begin{proof}
+For a split, height at most \(h\) is the joint event that
+both child heights are at most \(h-1\). The two child
+vectors are independent conditional on the sizes, hence the
+binomial expansion gives their sum moments with the indicated
+indicator. Averaging over the root split gives \(B_{n,h}\).
+Differencing in \(h\) isolates exactly the root height on
+which the toll depends, so the affine update gives the
+correct exact-height profile and the cumulative update gives
+\(M_{n,h}\). This also covers all lower moments including
+probability mass. The previous height layer of \(M\) is
+sufficient to compute the new \(B\), and only the previous
+\(B\) is needed to difference. All sizes can therefore be
+advanced together, discarding older layers. There are \(n\)
+height layers and \(O(n^2)\) split terms per layer, with
+constant arithmetic per term for fixed dimension and order.
+\end{proof}
+
+A four-coordinate version avoids full profile storage for the
+named indices. Track \(J\), the sum of \(1/h(T_v)\) over internal vertices
+including the root, together with \(B_2\), \(S\), and \(Z\).
+Their respective updates applied to the sum of the
+child vectors at a root of height \(h>0\) are
+\[
+ u_J+1/h,\qquad u_{B_2}/2+1,\qquad u_S+n,\qquad u_Z+2u_S+n .
+\]
+The second formula uses the fact that the total leaf
+probability in each child is one. The last two formulas
+increment every child depth by one. At exact positive height
+\(h\), subtract \(1/h\) from \(J\) to get \(B_1\);
+\(V\) has degree two in the last two coordinates.
+Order four therefore yields the means and full joint
+covariance matrix of \(B_1,B_2,h,S,V\).
+For size six, for example,
+\(\Cov(B_1,B_2)=1319/21600\),
+\(\Cov(B_1,h)=-49/225\),
+and \(\E B_1=257/90\).
+The reference also evaluates the first and second
+moments of individually selected basis coordinates.
+
+\section{Relation to other moment calculations}
+
+Leaf-depth counts under Yule coincide with the external
+profile of the random binary search tree on \(n-1\)
+internal vertices. Its exact profile formulas and
+covariance theory have a long history, including
+Drmota and Hwang~\cite[\S4]{profile}. The expected
+Yule variance of leaf depths is already known
+\cite[Theorem 4]{var}. Bienvenu et al.~\cite[Theorem 3.4]{b2}
+give Yule \(B_2\) moments.
+The earlier \(B_1\) draft~\cite{prior} uses height
+conditioning for the scalar \(B_1\) moments, with the
+same cubic arithmetic bound. A separate draft~\cite{depth}
+gives depth-only moment recursions for a broader split model.
+The present contribution is the joint feature recursion,
+its cross-basis and cross-index moments, and the representation
+and nonidentification results in Theorem~\ref{thm:incompatibilities}.
+
+\begin{thebibliography}{9}
+\bibitem{bauman} D. J. Bauman and N. A. Rosenberg.
+Basis statistics for phylogenetic tree shape: tree balance formulas beyond expectations.
+\href{https://arxiv.org/abs/2610.40894}{arXiv:2610.40894v1} (2026).
+\bibitem{profile} M. Drmota and H.-K. Hwang.
+Profiles of random trees: correlation and width of random recursive trees
+and binary search trees. \emph{Adv. Appl. Probab.} 37, 321--341 (2005).
+\href{https://doi.org/10.1239/aap/1118858628}{Journal article}.
+\bibitem{var} T. M. Coronado, A. Mir, F. Rossell\'o and L. Rotger.
+On Sackin's original proposal: the variance of the leaves' depths as a
+phylogenetic balance index. \emph{BMC Bioinformatics} 21, 137 (2020).
+\href{https://doi.org/10.1186/s12859-020-3405-1}{doi:10.1186/s12859-020-3405-1}.
+\bibitem{b2} F. Bienvenu, G. Cardona and C. Scornavacca.
+Revisiting Shao and Sokal's \(B_2\) index of phylogenetic balance.
+\emph{J. Math. Biol.} 83, 52 (2021).
+\href{https://doi.org/10.1007/s00285-021-01662-7}{doi:10.1007/s00285-021-01662-7}.
+\bibitem{prior} T.-A. Vu-Le with OpenAI Codex.
+Exact \(B_1\) moments and separation of random tree models.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/597}{Catalogue draft, PR 597}.
+\bibitem{depth} T.-A. Vu-Le with OpenAI Codex.
+Exact one-step moments of leaf-depth indices.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1801}{Catalogue draft, PR 1801}.
+\end{thebibliography}
+\end{document}

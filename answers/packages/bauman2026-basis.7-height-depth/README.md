@@ -1,0 +1,7 @@
+# Exact Yule moments for height and leaf-depth statistics
+
+This package answers [bauman2026-basis.7](../../../questions/bauman2026-basis.7.json). Height-number counts represent (B_1) and maximum depth. Leaf-depth counts represent (B_2) and Sackin's index. Adding quadratic depth coordinates represents depth variance, and an affine function of the leaf-depth counts fails at every size from six leaves onward. Equal depth profiles can give different (B_1), and equal height-number profiles can give different (B_2) and depth variance.
+
+With Python 3.10 or later, run `python -B code/run.py 6`. It outputs the exact height distribution and the means and joint covariance of (B_1,B_2), height, Sackin's index and leaf-depth variance. The input is the number of leaves. The `basis_coordinates` function also evaluates the joint means and covariance of selected size-height and depth coordinates. The recurrence operates on one height layer at a time and uses cubic arithmetic and linear working profile storage for a fixed moment order and feature dimension.
+
+See the [manuscript](docs/paper.pdf), [prior-work audit](RESEARCH_NOTE.md), [checks](VERIFICATION.md) and [standalone Lean/Palomar source archive](palomar-source.zip). The archive has a [checksum](palomar-source.sha256). The-Anh Vu-Le directed the research and OpenAI Codex contributed the mathematical arguments, exact reference, checks and Lean draft. Bauman and Rosenberg proposed the height and depth bases in the source.
