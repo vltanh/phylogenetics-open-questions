@@ -114,5 +114,3 @@ python tools/catalogue/site.py --check --snapshot ../formal-phylogenetics.github
 ```
 
 The site keeps a copy in its `data/questions/`, which it shows when GitHub fails or is slow.
-
-The [pinned source archive](https://github.com/vltanh/phylogenetics-open-questions/tree/f1b72f26a0a0763302ac7caf90e0f060fc6fd719) holds the PR snapshots, source tables and research notes, and the [PR label audit](https://github.com/vltanh/phylogenetics-open-questions/blob/c1aa1ecb6a157f801dfb823e7cba287bd285255b/docs/pr-label-audit.tsv) maps each pull request to its questions, scope and label.
