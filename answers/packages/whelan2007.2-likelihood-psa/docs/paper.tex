@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\T}{\mathcal T}
+\newcommand{\TV}{\mathrm{TV}}
+\title{Likelihood-proportional partial stepwise addition with full support}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Whelan asked for a partial-stepwise-addition resampler that visits tree
+topologies in proportion to their likelihood and gives every topology
+positive probability. We preserve fit-weighted taxon removal and random
+reinsertion order. The Hastings correction can be evaluated from a single
+reverse history for each of the two topologies. A fixed-triple restart
+gives positive one-step probabilities and a finite-time bound. We derive
+a bound from continuation-score ratios and an independent exact sampler
+when likelihood weights depend on a fixed taxon core.
+\end{abstract}
+
+\section{The topology target}
+Whelan~\cite{whelan}, pp.~732--733 and Fig.~3, proposes plucking taxa without
+replacement with weights given by discrepancies between pairwise data
+distances and optimized tree distances, optionally refining the retained
+tree, and adding the taxa in random order. Each placement is chosen greedily
+using a local approximation to the likelihood. Page~739 asks for a successor
+that samples tree space roughly in proportion to likelihood with positive
+probability everywhere. We take tree space here to be the set of unrooted
+binary topologies, as used in the discrete search. A region is any set of
+these topologies.
+
+Let the label set be $X$ with $n\ge3$ and let $\T(X)$ denote the finite set of
+unrooted binary topologies on $X$. Assign a deterministic positive weight
+$w(T)$, with $w(T)=\sup_b L(D\mid T,b)$ the maximum-likelihood application.
+This choice presumes a model with positive likelihood at some parameter
+point on every topology and access to the score being targeted. In the
+sampler the branch-optimized score supplies the weight. Define
+$Z=\sum_T w(T)$ and $\pi(T)=w(T)/Z$. The sum $Z$ is absent from the algorithm.
+
+Vinh and von Haeseler~\cite{vinh}, in their descriptions of IQP and IQPNNI,
+drop and reinsert multiple taxa for optimization, followed by NNI.
+Höhna and Drummond~\cite{hoehna}, in their section on metropolized Gibbs
+sampling, use scores and Hastings corrections for rooted regrafts and
+subtree swaps. Fourment et al.~\cite{fourment}, pp.~492--494, use
+likelihood-guided edge placement when a new taxon enters Bayesian
+sequential Monte Carlo. Whidden et al.~\cite{whidden}, in their section
+on estimating probabilities from the high likelihood set,
+normalize maximized likelihoods on a searched set of topologies and
+assess the resulting approximate Bayes probabilities. The move below uses
+Hastings' rule~\cite{hastings}, \S2, for a fixed label set, with the plucking
+list and reinsertion order used explicitly in the correction.
+
+\section{A reversible pluck-and-reinsert move}
+For $S\subseteq X$, $|S|\ge3$, the restriction $T|S$ is the minimal subtree
+connecting $S$ with degree-two vertices suppressed. Write $\sigma$ for an
+ordered plucking list of distinct labels and $S=X\setminus\sigma$. Write
+$o$ for a permutation of the list. A proposal retains $T|S$ and inserts
+the labels of $o$ in order. Insertion subdivides an edge and adds a tip
+adjacent to the new vertex. All edges have positive proposal mass at
+each step. For example, normalize the scores from PSA's local
+three-branch optimizations after adding a positive floor. Branch or
+guide parameters used within a proposal are constructed deterministically
+from the starting topology and the insertion path. Other randomness in
+the guide would require additional proposal accounting.
+
+\begin{theorem}[Unique ordered completion and likelihood balance]
+\label{thm:psa}
+For each fixed backbone $B\in\T(S)$ and order $o$, insertion histories
+from $B$ correspond bijectively to the full topologies $Y$ with $Y|S=B$.
+There are $C_{n,s}=\prod_{k=s}^{n-1}(2k-3)$ such topologies, where $s=|S|$.
+The probability $q_{\sigma,o}(Y\mid T)$ is the product of the probabilities
+along the unique history. It is zero outside the fiber of $T|S$.
+
+For any choice distribution $a_{\sigma,o}(T)$, define
+$F_{\sigma,o}(T,Y)=a_{\sigma,o}(T)q_{\sigma,o}(Y\mid T)$.
+Sample the choice and candidate, then accept the proposal with probability
+\[
+ A_{\sigma,o}(T,Y)=
+ \min\left(1,\frac{w(Y)F_{\sigma,o}(Y,T)}
+                  {w(T)F_{\sigma,o}(T,Y)}\right)
+ \quad\text{when }F_{\sigma,o}(T,Y)>0.
+\]
+Rejection leaves the chain at $T$. This kernel is reversible for $\pi$,
+even when the plucking law and insertion scores depend on the current
+topology.
+\end{theorem}
+\begin{proof}
+Delete the last inserted tip and suppress its degree-two neighbor.
+The edge created by suppression is the unique former placement edge.
+Iterate in reverse insertion order to recover the whole history.
+Restriction by repeated deletion is order independent because the
+minimal connecting subtree on the final labels is fixed. Conversely,
+insertion on any edge gives a binary tree whose deletion reverses that
+insertion. A label-preserving automorphism fixes every path between two
+leaves pointwise and hence fixes every vertex, so the placement edge is
+well defined on topology classes. A binary tree with $k$ leaves and $i$ internal vertices
+has $k+i-1$ edges and $k+3i=2(k+i-1)$, hence $i=k-2$.
+This proves the product formula and shows that uniform insertion on
+each edge is uniform within the fiber.
+
+For a realized choice the proposed flow times $Z$ is
+$\min\{w(T)F_{\sigma,o}(T,Y),w(Y)F_{\sigma,o}(Y,T)\}$. If the reverse
+probability is zero the move rejects, and if the forward probability is
+zero the flow is zero by definition. This expression is symmetric for
+each choice, so summing over choices gives detailed balance. The
+rejection probability completes each row to one.
+\end{proof}
+
+\paragraph{The fit-weighted choice in practice.}
+Draw $r$ from a binomial law with parameter $0\le p<1$, truncated to
+$0,\ldots,n-3$. Given $T$, assign
+a strictly positive weight $\rho_i(T)$ to each leaf, for example its
+Whelan discrepancy with a fixed positive floor, computed from a
+deterministic branch-length fit. Draw the ordered plucking list
+$(i_1,\ldots,i_r)$ sequentially without replacement and draw $o$
+uniformly. Its probability is
+\[
+ a_{\sigma,o}(T)=\frac{\Pr(r)}{r!}\prod_{j=1}^{r}
+     \frac{\rho_{i_j}(T)}{\sum_{i\notin\{i_1,\ldots,i_{j-1}\}}\rho_i(T)} .
+\]
+Use the same list and order when evaluating the reverse at $Y$. The
+count and order factors cancel, and the retained topology is shared by
+construction. Retaining the ordered plucking list as part of the move
+avoids summing over permutations. On either path the total number of
+candidate edges to score is $\sum_{k=n-r}^{n-1}(2k-3)$, or $O(rn)$.
+This is a score-oracle count. The cost of each score and of fitting the
+endpoint topology depends on the evolutionary model. The two endpoint
+weights suffice for the correction, and the current weight can be cached.
+The resampler keeps the backbone fixed and drops the source's tabu
+exclusions, giving a time-homogeneous kernel on topologies.
+
+\section{Full support and finite-time guarantees}
+Choose a fixed three-label set and a fixed order of the remaining labels.
+Its induced tree is the same for every starting topology. Let $q_g$ be
+any positive guided global insertion distribution independent of the
+current topology. Set $N=C_{n,3}$, let $u$ be the uniform distribution
+from Theorem~\ref{thm:psa}, and propose from
+$q=(1-\delta)q_g+\delta u$ for $0<\delta\le1$. Probabilities in the
+acceptance rule are the mixture probabilities. Let $G$ be this
+independence Metropolis kernel. Use it at each step with fixed probability
+$\gamma\in(0,1]$, and otherwise use the local kernel above. Denote the
+combined kernel by $P$ and write $\overline w=Z/N$ and
+$w_{\max}=\max_T w(T)$.
+
+\begin{theorem}[Global restart]
+\label{thm:mix}
+If $q_g\ge c_g\pi$ pointwise for $c_g\ge0$, then for all $T,Y$,
+\[
+ P(T,Y)\ge c\pi(Y),\qquad
+ c=\gamma\left((1-\delta)c_g+\delta\overline w/w_{\max}\right)>0.
+\]
+Consequently $\pi$ is the unique stationary law, every $Y$ has positive
+one-step probability from every $T$, and for every probability
+distribution $\nu$ and integer $t\ge0$,
+$\|\nu P^t-\pi\|_{\TV}\le(1-c)^t$.
+\end{theorem}
+\begin{proof}
+Since $1/N\ge(\overline w/w_{\max})\pi(Y)$, $q\ge(c/\gamma)\pi$.
+For any current $T$, the mass proposed and accepted at $Y$ is
+$\min\{q(Y),q(T)\pi(Y)/\pi(T)\}$, including self-proposals. Both entries
+in the minimum are at least $(c/\gamma)\pi(Y)$. Rejections add
+nonnegative diagonal mass, and the independent kernel is chosen with
+probability $\gamma$. If $c=1$, $P(T,\cdot)=\pi$. Otherwise
+$P=c\Pi+(1-c)R$ with $\Pi$ the constant $\pi$ kernel, $R$ stochastic
+and $\pi R=\pi$. Contraction in total variation gives the result.
+This is the finite-state independence-sampler minorization of
+Mengersen and Tweedie~\cite{mengersen}, Thm.~2.1, applied to PSA.
+\end{proof}
+The basic bound sets $c_g=0$. Certified bounds on $w$ can give numerical
+bounds on $\overline w/w_{\max}$ without summing its values. For example,
+if one branch length gives a matrix with entries at least $p_*>0$ and
+the root distribution has smallest entry $\mu_*>0$, taking that same
+length on every edge gives site likelihood at least
+$\mu_*p_*^{2n-3}$ from one internal assignment. With $d$ independent
+sites and weight equal to profiled likelihood, $\overline w$ is at least
+$(\mu_*p_*^{2n-3})^d$ and $w_{\max}\le1$.
+The bound can be small on concentrated targets. It guarantees a
+finite-time absolute error for the probability of every region.
+
+\begin{theorem}[Continuation-score certificate]
+\label{thm:residual}
+Fix the global order and write $B$ for its triple. On its prefix tree
+assign a deterministic positive score $h(U)$ at every prefix, including
+full topologies. The guided proposal chooses a child in proportion to
+$h$. Put $R(U)=\sum_{V:\,V\text{ child of }U}h(V)/h(U)$.
+For $Y$ with prefix path $U_3=B,\ldots,U_n=Y$,
+\[
+ \frac{w(Y)}{q_g(Y)}
+     =\frac{w(Y)}{h(Y)}\, h(B) \prod_{k=3}^{n-1}R(U_k).
+\]
+If $0<a\le w/h\le b$ on full topologies and
+$0<r_k\le R(U)\le s_k$ at level $k$, then
+$c_g=(a/b)\prod_{k=3}^{n-1}(r_k/s_k)$ satisfies
+$c_g\pi\le q_g\le \pi/c_g$ pointwise. The guided proposal admits exact rejection sampling
+using envelope $M=b\,h(B)\prod_k s_k$ and has acceptance probability
+$Z/M\ge c_g$.
+\end{theorem}
+\begin{proof}
+Writing each edge probability as $h(U_{k+1})/[h(U_k)R(U_k)]$ gives the
+identity. Therefore $m\le w/q_g\le M$ for $m=a\,h(B)\prod_k r_k$, and
+$Z=\sum_Y q_g(Y)[w(Y)/q_g(Y)]$ lies in $[m,M]$. Thus the ratio
+$q_g/\pi$ lies in $[m/M,M/m]$. Accepting an independent guided draw $Y$ with
+probability $w(Y)/(M q_g(Y))$ leaves mass $w(Y)/M$ and hence gives
+an exact $\pi$ draw on acceptance. The supplied bounds must hold for
+all prefixes and terminals in the stated levels.
+\end{proof}
+
+\paragraph{Exact sampling for a taxon core.}
+Suppose $A\subseteq X$, $m=|A|\ge3$, and $w(T)=g(T|A)$ for positive $g$.
+Enumerate the $m$-taxon topologies, draw $U$ with probability proportional
+to $g(U)$, then insert $X\setminus A$ in a fixed order with uniform edge
+choices. Theorem~\ref{thm:psa} gives exactly $C_{n,m}$ completions per
+$U$, so the resulting distribution is $\pi$. As a guided PSA implementation,
+order $A$ first and let $h$ before size $m$ be the average of $g$ across
+completions to the core, and thereafter $g(T|A)$. Equal numbers of
+completions per edge imply $R(U)=2k-3$ at every level $k$. The certificate
+has $c_g=1$. More generally, if the actual $w(T)$ is between
+$a\,g(T|A)$ and $b\,g(T|A)$, the same proposal satisfies
+$q_g\ge(a/b)\pi$.
+For example, the exact dependence arises with independent sites under
+a stationary, time-homogeneous reversible Markov model when all taxa
+outside $A$ are unobserved, branch lengths range over $[0,\infty)$ and
+other model parameters are common. Summing over the missing leaves gives
+factors one. Each degree-two path combines its lengths by the Markov
+semigroup law, so the full likelihood equals that on the induced core
+for those effective lengths. Conversely every set of core lengths is
+realizable by splitting along the corresponding paths. Taking suprema
+over lengths therefore gives the core weight. The sampler is efficient
+in $n$ for fixed core size subject to score evaluations on the core.
+
+\paragraph{Reproducibility and scope.}
+The companion Python code includes exact rational simulation and checks
+of the full ordered proposal flow on synthetic five-taxon topologies.
+It also checks the global bound and core sampler and tests ordered
+deletion/insertion through seven taxa. The mathematical likelihood target
+assumes deterministic scores. A numerical optimizer defines the law of
+its returned positive scores if those replace exact optima. Large-instance
+mixing and runtime, and integration into Leaphy, remain untested.
+
+\section*{Acknowledgements}
+The question and the original partial stepwise addition and plucking
+method are due to Simon Whelan. The-Anh Vu-Le directed the catalogue
+project. OpenAI Codex assisted with research, derivation, manuscript,
+code and Lean drafting. This is an unreviewed research draft.
+
+\begin{thebibliography}{9}
+\bibitem{whelan} S. Whelan. New approaches to phylogenetic tree search and
+their application to large numbers of protein alignments.
+\emph{Systematic Biology} 56, 727--740 (2007).
+\href{https://doi.org/10.1080/10635150701611134}{doi:10.1080/10635150701611134}.
+\bibitem{vinh} L. S. Vinh and A. von Haeseler. IQPNNI: moving fast through
+tree space and stopping in time. \emph{Molecular Biology and Evolution}
+21, 1565--1571 (2004).
+\href{https://doi.org/10.1093/molbev/msh176}{doi:10.1093/molbev/msh176}.
+\bibitem{hoehna} S. Höhna and A. J. Drummond. Guided tree topology
+proposals for Bayesian phylogenetic inference. \emph{Systematic Biology}
+61, 1--11 (2012).
+\href{https://doi.org/10.1093/sysbio/syr074}{doi:10.1093/sysbio/syr074}.
+\bibitem{fourment} M. Fourment, B. C. Claywell, V. Dinh, C. McCoy,
+F. A. Matsen IV and A. E. Darling. Effective online Bayesian
+phylogenetics via sequential Monte Carlo with guided proposals.
+\emph{Systematic Biology} 67, 490--502 (2018).
+\href{https://doi.org/10.1093/sysbio/syx090}{doi:10.1093/sysbio/syx090}.
+\bibitem{whidden} C. Whidden et al. Systematic exploration of the high
+likelihood set of phylogenetic tree topologies. \emph{Systematic Biology}
+69, 280--293 (2020).
+\href{https://doi.org/10.1093/sysbio/syz047}{doi:10.1093/sysbio/syz047}.
+\bibitem{hastings} W. K. Hastings. Monte Carlo sampling methods using
+Markov chains and their applications. \emph{Biometrika} 57, 97--109 (1970).
+\href{https://doi.org/10.1093/biomet/57.1.97}{doi:10.1093/biomet/57.1.97}.
+\bibitem{mengersen} K. L. Mengersen and R. L. Tweedie. Rates of convergence
+of the Hastings and Metropolis algorithms. \emph{Annals of Statistics}
+24, 101--121 (1996).
+\href{https://doi.org/10.1214/aos/1033066201}{doi:10.1214/aos/1033066201}.
+\end{thebibliography}
+\end{document}
