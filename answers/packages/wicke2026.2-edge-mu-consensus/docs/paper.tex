@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{An exact rooted edge-\texorpdfstring{$\mu$}{mu} median on a fixed tree of blobs}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Wicke et al.\ suggest minimizing network dissimilarities other
+than their component-set distances. We minimize the rooted
+edge-$\mu$ distance of Maxfield, Xu and An\'e over all circular
+orders on a fixed tree of blobs with designated hybrid exits.
+The profile networks may have other scaffolds and hybrid exits.
+Path counts across cut edges are invariant under the candidate
+cycle orders. The support of each variable edge vector identifies
+its unique blob, so multiset distance separates by cycle. The
+order problem within one cycle becomes a subset dynamic program
+on its two entry-to-hybrid chains. The algorithm considers
+orders absent from the input profile. An explicit nested
+example shows how the decomposition fails when hybrid exits vary.
+\end{abstract}
+
+\section{Source and optimization domain}
+Wicke et al.~\cite[\S4, pp.~30--31]{wicke} propose distance-based
+alternatives to L1N consensus and cite the measure of Maxfield,
+Xu and An\'e~\cite{mxa}. In their terminology the edge-$\mu$
+representation is a multiset of edge vector sets and root
+component vectors. For a fully directed, single-root network,
+there are no bidirectional root-component edge sets.
+Each edge contributes a singleton vector set at its head, with
+tag \texttt{t} for a tree edge and \texttt{h} for a hybrid edge.
+There is also one root vector tagged \texttt{r}. We identify
+each singleton vector set with its tagged vector. The vector
+$\mu_N(v)$ at vertex $v$ counts directed paths from $v$ to
+each labeled leaf, allowing the empty path at that leaf.
+Writing $m_N(k)$ for the multiplicity of a tagged vector $k$,
+Maxfield et al.'s distance becomes
+\begin{equation}
+ d_{\mu_E}(N,N')=\sum_k|m_N(k)-m_{N'}(k)|.
+ \label{eq:distance}
+\end{equation}
+This is exactly their multiset symmetric difference on this
+rooted class~\cite[Definitions~13--14]{mxa}. It counts path
+information from across blobs, beyond the blob, circular-order,
+hybrid-clade and split sets used by L1N.
+
+Fix a rooted tree $T$ on the labeled leaf set $X$, with some
+internal non-root vertices designated as blobs. Other interior
+vertices are ordinary branching vertices. Each designated
+blob $b$ has at least two outgoing edges. One outgoing edge
+$h_b$ is designated the hybrid exit, with child vertex denoted
+by the same symbol. The other outgoing edges have child set
+$Q_b$. A completion replaces $b$ by a cycle with the original
+entry vertex, a new hybrid vertex, and one new ordinary vertex
+for each exit in $Q_b$. The two directed paths from the entry
+to the hybrid carry the ordinary vertices in two ordered lists,
+which partition $Q_b$. The path with no ordinary vertex is
+allowed and consists of one edge. The incoming cut edge meets
+the entry vertex and the outgoing hybrid exit leaves the
+hybrid vertex. Every remaining cut edge leaves its designated
+ordinary cycle vertex. Each such completion is a rooted
+level-1 network, and this parametrizes all simple rooted cycle
+expansions of the given scaffold and hybrid exit assignments.
+The lists are interchangeable.
+
+The input profile consists of rooted, single-root networks $N_i$
+with common labeled leaves and weights $w_i\ge0$ of positive total
+$W$. Their scaffold and hybrid exits need not match the candidate
+family. We minimize $\sum_i w_i d_{\mu_E}(N,N_i)$ over all the
+candidate completions. If ordinary scaffold vertices are
+binary, the candidates are binary, including an outgroup
+root at the usual leaf edge.
+
+\section{Path counts separate the variable components}
+
+\begin{lemma}[Fixed entry vectors]\label{lem:entry}
+The vector $u_v$ at the entry of the scaffold vertex $v$ is
+the same in every completion. It is the coordinate unit vector
+at a leaf, the sum of the immediate child entries at an ordinary
+vertex, and at a blob $b$ it is
+\[
+ u_b=2u_{h_b}+\sum_{c\in Q_b}u_c.
+\]
+All cut-edge features, the root feature and the two hybrid
+edge features of each blob are consequently fixed.
+\end{lemma}
+\begin{proof}
+Across cut edges the unique underlying scaffold route is fixed.
+Within an expanded cycle, the entry has precisely one directed
+path to the ordinary vertex of a specified ordinary exit,
+and precisely two paths to the hybrid vertex. From an exit
+port each path continues into that port's subtree, independently
+of orders at $b$. Induction in postorder gives the entry
+formula and the invariance. Both hybrid edges have as head
+the same hybrid vertex, with vector $u_{h_b}$, while the
+head of every cut edge is exactly the child entry vertex.
+\end{proof}
+
+Consider one cycle path, with ordinary exit positions listed
+from the entry toward the hybrid. Its tree edge into an ordinary
+cycle vertex with suffix $S\subseteq Q_b$ has tagged feature
+\begin{equation}
+ k_b(S)=\left(\texttt{t},\,u_{h_b}+\sum_{c\in S}u_c\right).
+ \label{eq:suffix}
+\end{equation}
+The suffix is nonempty. The direction of both paths is away
+from the entry, so each ordinary vertex reaches its suffix
+and has one remaining path to the hybrid vertex.
+These features account for exactly the non-fixed edges
+after Lemma~\ref{lem:entry}.
+
+\begin{lemma}[Unique owner and multiplicity]\label{lem:owner}
+A feature $k_b(S)$ cannot occur as a variable feature of
+another candidate blob. Each occurs at most once among the
+variable edges of a given completion.
+\end{lemma}
+\begin{proof}
+Each entry vector has positive support precisely on the
+labels below its scaffold vertex. At a blob, different
+child-port supports are pairwise disjoint and nonempty.
+The vector in~\eqref{eq:suffix} has support in at least two
+child branches of $b$ and nowhere outside $b$.
+The least common ancestor of its support in $T$ is therefore
+$b$, which identifies its owner. At fixed $b$ distinct
+nonempty subsets $S$ give distinct supports. Within each
+path its suffixes are distinct, and nonempty suffixes of two
+different paths are disjoint and cannot be equal.
+\end{proof}
+
+\section{Exact independent order optimization}
+Let $m_0$ be the fixed-edge/root multiset of Lemma~\ref{lem:entry}.
+For any variable tagged vector $k$, changing its multiplicity
+from $m_0(k)$ to $m_0(k)+1$ changes the profile loss by
+\begin{align}
+ g(k)&=\sum_i w_i\bigl(|m_0(k)+1-m_{N_i}(k)|
+                      -|m_0(k)-m_{N_i}(k)|\bigr)\nonumber\\
+     &=W-2\sum_{i:\,m_{N_i}(k)>m_0(k)}w_i .\label{eq:increment}
+\end{align}
+The second equality uses that all multiplicities are integers.
+It also covers a feature that already occurs in the fixed
+multiset. Lemma~\ref{lem:owner} shows that a variable choice
+changes each coordinate at most once in the candidate, so
+the total loss is exactly the fixed background loss plus
+the sum of~\eqref{eq:increment} across the chosen suffixes.
+The root and hybrid exit decisions were fixed before
+construction, so every choice of one cycle order per blob
+yields a valid simultaneous completion.
+
+For a particular blob, write
+$A_b(\varnothing)=0$ and for nonempty $S\subseteq Q_b$ set
+\[
+ A_b(S)=g(k_b(S))+\min_{c\in S} A_b(S\setminus\{c\}).
+\]
+Here $c$ is the first exit on a single directed path toward
+the hybrid. Removing that vertex leaves the smaller
+suffix sequence with exactly the remaining costs.
+Store a minimizing first choice.
+\begin{theorem}[A conditional rooted edge-$\mu$ median]\label{thm:median}
+The optimum over all permitted completions is
+\begin{equation}
+ \sum_i w_i\sum_k|m_0(k)-m_{N_i}(k)|
+ + \sum_b \min_{S\subseteq Q_b}
+              \bigl(A_b(S)+A_b(Q_b\setminus S)\bigr).
+ \label{eq:global}
+\end{equation}
+The minimizing cycle lists are recovered from the stored
+choices. After computing and indexing input vector
+multiplicities, the algorithm uses
+$O(n|V(T)|+\sum_b(n+q_b)2^{q_b})$ operations with vector
+lookups charged $O(n)$, where $n=|X|$ and $q_b=|Q_b|$.
+In particular the exact search is fixed-parameter tractable
+in the largest candidate cycle degree.
+\end{theorem}
+\begin{proof}
+The recurrence follows by listing the first exit and
+using the suffix description~\eqref{eq:suffix}.
+Choose the two complementary sets and optimize the two lists
+independently. By Lemma~\ref{lem:owner} and~\eqref{eq:increment}
+there is no multiplicity interaction across blobs or paths.
+This proves~\eqref{eq:global} and the decoding claim.
+
+Entry vectors and the fixed multiset use a postorder
+traversal with vector arithmetic. Precomputing the threshold
+supports in~\eqref{eq:increment} requires summing profile
+weights for each indexed tagged vector whose multiplicity
+exceeds the fixed background count. To compute the first
+term of~\eqref{eq:global}, use the sum of the two multiset
+sizes minus twice their overlap, evaluating that overlap
+from the input multiplicities. For each blob form its
+$2^{q_b}$ subset vectors from a prior subset by adding one
+entry vector. Minimizing over deleted members for every
+subset costs $O(q_b2^{q_b})$, and the complementary split
+scan has $2^{q_b}$ choices. Candidate vectors can be discarded
+when that blob is complete. The input representations
+themselves can be computed by the source's postorder path
+recurrence. The reference uses hashed vector keys; a deterministic
+ordered index can use an additional logarithmic comparison
+factor for each lookup. The bound counts integer and rational
+arithmetic operations and does not treat arbitrary coordinate
+bit lengths as constant hardware time.
+\end{proof}
+
+\section{Why varying hybrid exits changes the problem}
+Consider two nested four-cycles. The first has hybrid leaf
+$b$, one ordinary leaf $c$ and the entire second blob as
+its other ordinary exit. There is an outgroup leaf $a$
+at the root outside both cycles. The second blob has leaves
+$d,e,f$ as exits. Call the first blob's choices $A$ and $B$.
+In $A$ the two ordinary exits occur on one path in the order
+(inner blob, $c$); in $B$ they are on separate paths.
+Compare inner choice $D$ with hybrid $d$ and ordinary path
+$(e,f)$, and choice $E$ with hybrid $e$ and ordinary path
+$(d,f)$. In both cases the other inner path is empty.
+Use just the completion $(A,D)$ as input, with weight one.
+
+The four losses for rows $A,B$ and columns $D,E$ are
+\[
+ \begin{pmatrix}
+ 0&14\\
+ 2&14
+ \end{pmatrix}.
+\]
+At fixed inner choice $D$ the two outer orders differ in
+one ordinary tree-edge vector. For changing $D$ to $E$ with
+either outer order, the root tag, two entering tree edges,
+two hybrid edges, one inner ordinary tree edge and one outer
+ordinary tree edge all replace one unmatched tagged vector.
+The other features are unchanged. This count also follows
+directly from the rooted path multiset. Thus there is no
+additive function of the two local choices that agrees with
+this loss table. The fixed-exit hypothesis in the theorem
+removes this dependency through downstream path counts.
+
+\paragraph{Scope and verification.}
+The algorithm is conditional on a rooted scaffold and its
+hybrid exits, but optimizes over all cycle orders on that family,
+including unobserved ones. Root-uncertain edge vector sets
+of semi-directed networks and joint optimization of skeleton
+and hybrid exits need separate arguments. The exact reference
+compares 50 profiles and 16,460 candidate completions against
+direct path enumeration and checks 350 input vector multisets.
+It also verifies the two-blob interaction witness. Wicke et al.\
+posed the question. The-Anh Vu-Le directed the work.
+OpenAI Codex drafted the proof, reference, checks and Lean
+statements.
+
+\begin{thebibliography}{9}
+\bibitem{wicke}
+K. Wicke et al.
+\emph{Consensus methods for trees of blobs and level-1 phylogenetic networks}.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.10.31.763369}{doi:10.64898/2026.10.31.763369}.
+
+\bibitem{mxa}
+M. Maxfield, J. Xu and C. An\'e.
+A dissimilarity measure for semidirected networks.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+22(2), 684--696, 2025.
+\href{https://doi.org/10.1109/TCBBIO.2025.3534780}{doi:10.1109/TCBBIO.2025.3534780}.
+\end{thebibliography}
+\end{document}
