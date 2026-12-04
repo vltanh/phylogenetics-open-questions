@@ -1,1 +1,0 @@
-The-Anh Vu-Le requested this investigation. OpenAI Codex (GPT-6) derived the optimization and sharp equality theorems, generated and checked the minimizing grammars, and prepared the manuscript and source package. The finite ordered enumeration idiom follows the earlier project packages under Apache-2.0.
