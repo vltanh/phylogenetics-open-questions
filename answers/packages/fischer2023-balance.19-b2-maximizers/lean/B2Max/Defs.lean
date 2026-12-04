@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace B2Max
 
@@ -55,8 +55,23 @@ mutual
     | .cons t f => denoms t ++ denomsF f
 end
 
+def probabilityMass (ds : List ℕ) : ℝ :=
+  (ds.map (fun a => ((a : ℝ)⁻¹))).sum
+
+def Forest.stars : ℕ → Forest
+  | 0 => .nil
+  | n + 1 => .cons .leaf (.stars n)
+
+def Forest.repeatTree (t : Tree) : ℕ → Forest
+  | 0 => .nil
+  | n+1 => .cons t (repeatTree t n)
+
+def levelTree : List ℕ → Tree
+  | [] => .leaf
+  | d :: ds => .node (Forest.repeatTree (levelTree ds) d)
+
 def entropy (t : Tree) : ℝ :=
-  ((denoms t).map (fun a => Real.log a / ((a : ℝ) * Real.log 2))).sum
+  ((denoms t).map (fun a : ℕ => Real.log a / ((a : ℝ) * Real.log 2))).sum
 
 mutual
   def same : Tree → Prop
