@@ -1,0 +1,7 @@
+# Verification
+
+Run `python checks/verify.py` from the package root and compare the output with [results.json](checks/results.json). The checker independently enumerates coarse faces and binary endpoint trees through five leaves, matches the child-block projections to clade compatibility and tests the product mean against independently evaluated losses. It compares exact rational posterior sums with the product minimax formula, and independently computes the last-passage probability by finite truncation followed by an exact gambler's-ruin tail. The examples are synthetic.
+
+The reference program takes rooted clade maps and exposes the local factor projection, exact streaming topology signs on a known binary/ternary scaffold, the folded-walk error bound and the exact rational product experiment. For arbitrary polytomies the paper supplies the directional net bound. The program does not compute general BHV Fréchet means.
+
+Run `python checks/build_archive.py` to reproduce the pinned standalone archive and checksum. The PDF was rendered with Tectonic. Challenge and Solution each have ten unfinished proofs, covering child-block unions, finite fold signs, conditional chart implications, event bounds, the product likelihood and exact binomial identities. The manuscript supplies the full BHV geometry, stochastic localization and minimax proof. Lean and Comparator compilation, elaboration and axiom auditing are deferred.

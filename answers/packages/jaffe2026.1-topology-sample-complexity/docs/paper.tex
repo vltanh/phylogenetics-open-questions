@@ -1,0 +1,467 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\title{Sample complexity for BHV Fr\'echet mean topology}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+At a retained coarse BHV topology, the normal fold
+for each multifurcation is computed from observed
+clades that refine its child blocks. The empirical
+mean has a collapsed local factor exactly when
+all corresponding normal score sums are nonpositive.
+This gives a probability bound for correctness
+of the whole topology at every later sample size.
+For multiple trifurcations it reduces to finitely many
+ordinary folded walks. On a product family with
+an arbitrary number of trifurcations the minimax
+error is exactly a product of binomial testing
+errors, and the sample complexity is logarithmic
+in the number of factors and quadratic in the
+inverse fold margin.
+\end{abstract}
+
+\section{Question and vertex projections}
+Jaffe~\cite[Section 1, p. 5]{jaffe} asks for
+methodology based on folded walks, specifically
+the sample complexity of Fr\'echet mean topology.
+Use his rooted BHV space on $N\ge3$ labeled leaves,
+with internal clade lengths only. Write $b$ for
+the population Fr\'echet mean of a first-moment
+law and $b_t$ for the empirical mean after $t$
+i.i.d. observations. The result concerns the full
+positive clade set of $b_t$, rather than branch
+length estimation.
+
+Fix a coarse topology $\sigma$ with compatible
+clades, let $O_\sigma^\circ$ be its relative
+interior, and write $\mathcal U_\sigma$ for trees
+retaining all clades of $\sigma$ positively.
+For every multifurcating vertex $v$, let $k_v\ge3$
+be its number of child blocks. A new clade
+compatible with $\sigma$ has a unique vertex:
+take its smallest containing node in the hierarchy
+of $\sigma$. The clade meets at least two children
+of that node and contains the full blocks it meets,
+by compatibility. It is therefore a union of
+between two and $k_v-1$ children of vertex $v$.
+Refinements at different vertices are compatible.
+Inside one vertex they form a rooted BHV space
+on $k_v$ leaf-blocks. This is the normal factor in
+the tangent decomposition of Lammers, Nye and
+Huckemann~\cite[Theorem 3.7]{lnh}.
+
+For an arbitrary observation $y$, let $\pi_v(y)$
+be the local BHV tree consisting of each observed
+clade that is such a union at $v$, with unchanged
+length. Other clades contribute zero. This is
+defined even if $y\notin\mathcal U_\sigma$.
+For a unit direction $w$ at the origin of the
+local BHV cone, define the scalar score
+\begin{equation}\label{eq:fold}
+ f_{v,w}(y)=\tfrac12\bigl(1+\|\pi_v(y)\|^2-
+                         d(w,\pi_v(y))^2\bigr).
+\end{equation}
+It is the cone inner product and lies in
+$[-\|\pi_v(y)\|,\|\pi_v(y)\|]$. At a
+trifurcation the three unit directions are the three
+resolving clades, and~\eqref{eq:fold} is the
+signed length of the observed resolution, or zero.
+Thus each fixed $v,w$ yields an ordinary sum of
+i.i.d. folded scores, including away from the star.
+
+\begin{lemma}[An explicit normal log factor]\label{lem:normal}
+At any $x\in O_\sigma^\circ$, the initial normal
+log vector of $y$ in factor $v$ is $\pi_v(y)$.
+The same normal log factor holds when $x$ contains
+additional refinements only at other vertices and
+retains all clades of $\sigma$. The squared-distance
+directional derivative at $x$ in the unit direction
+$w$ of the still-collapsed factor is $-2f_{v,w}(y)$.
+\end{lemma}
+\begin{proof}
+Erase all coordinates outside the union of the
+endpoint clades along the geodesic from $x$ to $y$.
+Coordinate projections shorten lengths orthant by
+orthant and fix the endpoints. By uniqueness the
+geodesic stays in this union, the usual endpoint
+support property~\cite[Theorem 2.3]{op}.
+Every clade in $\pi_v(y)$ is compatible with
+all clades in this union: it is compatible with
+the endpoint $y$, with $\sigma$, and with added
+refinements at other vertices. These coordinates
+therefore factor as independent half-lines within
+the induced endpoint subcomplex. Along the
+constant-speed geodesic their lengths grow
+linearly from zero to the corresponding lengths
+in $y$. Any other new initial coordinate within
+factor $v$ would have to occur in the endpoint
+union and refine the child blocks of $v$, so
+there is no such coordinate. The first variation
+formula in the tangent product gives the claimed
+derivative. In codimension one this specializes
+to the earlier last-passage formula~\cite{local}.
+\end{proof}
+
+\begin{theorem}[Exact factor recovery in a retained chart]\label{thm:factor}
+Suppose the Fr\'echet mean of a first-moment law $Q$
+retains $\sigma$. Its factor at $v$ is collapsed if
+and only if $Qf_{v,w}\le0$ for every unit direction
+$w$ at that factor. For a trifurcation its factor
+has positive length in page $j$ if and only if
+$Q f_{v,j}>0$. These conclusions also hold
+for an empirical law, with the signs of its
+folded score sums.
+\end{theorem}
+\begin{proof}
+At a collapsed factor a positive expectation would
+give a negative directional derivative, contrary to
+optimality. Conversely, remove all positive clades
+of the factor while preserving the other coordinates
+of the mean. The resulting base point is covered
+by Lemma~\ref{lem:normal}. If the removed factor
+was positive, its geodesic from this base point
+lies on a ray of the local factor. A nonnegative
+derivative there, together with strong convexity,
+would force the loss to increase strictly along the
+ray. This contradicts optimality. If the factor is
+a tripod, at most one score can be positive since
+their values are $2\ell_j-\sum_k\ell_k$ for
+nonnegative expected lengths $\ell_j$. Integrating
+the derivatives is justified by finite first moment,
+as for the anchored Fr\'echet loss.
+\end{proof}
+
+The single open-book sign rule is classical
+\cite[Lemma 3.3 and Theorem 4.3]{hotz}.
+When a retained coarse topology has only bifurcations
+and trifurcations, Theorem~\ref{thm:factor} identifies
+the whole topology from three clade-length totals at
+each trifurcation. In a common closed refinement star,
+where all observations retain $\sigma$ positively,
+all means retain it: the closed star is a convex
+product of its Euclidean clade coordinates and the
+vertex factors, and old coordinates are ordinary
+positive averages. In this case the sign estimator
+requires only clade lookups, with no geometric solver.
+For general observations outside the star the same
+rule applies on the event of chart retention.
+
+\section{An all-future-sizes concentration bound}
+We use the following bounded-increment consequence
+of Hoeffding's lemma and Ville's inequality
+\cite[Section 2]{howard}. For i.i.d. $V_i\in[-r,r]$
+with mean $m$ and $\gamma>0$,
+\begin{equation}\label{eq:crossing}
+ \Pp\left(\exists t\ge n:\sum_{i\le t}(V_i-m)
+                 \ge t\gamma\right)
+       \le \exp\{-n\gamma^2/(2r^2)\}.
+\end{equation}
+Indeed use the exponential supermartingale with
+tilt $\gamma/r^2$ and compensator $t\gamma^2/(2r^2)$.
+The lower-tail statement follows by negation.
+In particular one need not pay a separate union
+bound over sample sizes for an individual fold.
+
+Write $a=\min_{A\in\sigma} b_A>0$ when $\sigma$ is
+nonempty and $b$ retains it. For a law supported
+on $d(Y,b)\le R$ with $R>0$ define
+\begin{equation}\label{eq:loc}
+ L_n=\frac{e^{-n a^2/(8R^2)}}{1-e^{-a^2/(8R^2)}}
+ \qquad(n\ge32R^2/a^2).
+\end{equation}
+It bounds the probability that any $b_t$, $t\ge n$,
+fails to retain $\sigma$. Each clade coordinate is
+1-Lipschitz, so $d(b_t,b)<a$ ensures retention.
+The bound on $d(b_t,b)$ follows from
+$\E d(b_t,b)^2\le8R^2/t$ and replacement sensitivity
+$2R/t$. For the former, use Sturm's variance
+inequality~\cite[Proposition 4.4]{sturm}, empirical
+optimality, and replace one observation by an
+independent copy. The expected generalization gap
+is the average change of a squared-distance loss
+between the two barycenters against that copy.
+Their separation is at most $2R/t$ by
+\cite[Theorem 6.3]{sturm}, and each distance to
+the copy is at most $2R$. Bounded differences then
+gives $e^{-t a^2/(8R^2)}$ for $a\ge2\sqrt8 R/\sqrt t$.
+Summing this over $t\ge n$ proves~\eqref{eq:loc}.
+When the chart is always retained take $L_n=0$.
+For a guarantee at just one $n$, use the first
+summand rather than the geometric sum.
+
+\begin{theorem}[Several trifurcations]\label{thm:tripods}
+Let $\sigma$ have $m$ trifurcations and no higher
+multifurcations, and suppose $b$ retains $\sigma$.
+For factor $v$ suppose $\|\pi_v(Y)\|\le r_v$ a.s.
+and a strict gap $\gamma_v>0$. For a collapsed
+factor require all three expected folds at most
+$-\gamma_v$; for a resolved factor require the
+winning fold to have expectation at least $\gamma_v$.
+Let $q_v=3$ in the collapsed case and $q_v=1$ in
+the resolved case. Then
+\[
+ \Pp(\exists t\ge n: \operatorname{top}(b_t)
+       \ne\operatorname{top}(b))
+ \le L_n+\sum_v q_v e^{-n\gamma_v^2/(2r_v^2)}.
+\]
+The fold sign estimator alone has the sum bound
+when $\sigma$ is known, without imposing sample
+chart retention.
+\end{theorem}
+\begin{proof}
+For each collapsed factor an upward crossing of
+some fold is necessary for a wrong sign decision.
+For each resolved one a downcrossing of the winning
+fold is necessary. Equation~\eqref{eq:crossing} and
+a union bound prove the sum bound. No independence
+between vertices is required. If the sample means
+retain $\sigma$, the sign decisions give their
+actual topologies by Theorem~\ref{thm:factor}.
+The population sign pattern gives
+$\operatorname{top}(b)$ by the same theorem.
+\end{proof}
+
+The known-$\sigma$ statement estimates $\operatorname{top}(b)$
+on the population chart using the projected data
+even when the sample does not stay in the chart.
+For equal $r_v\le r$ and $\gamma_v\ge\gamma$, the
+sufficient sample size for this estimator is
+$2(r/\gamma)^2\log(3m/\delta)$ for error at most
+$\delta$ simultaneously at every later size.
+
+\begin{theorem}[Arbitrary polytomies]\label{thm:general}
+Take $\sigma=\operatorname{top}(b)$. For each
+multifurcating vertex $v$, of arity $k_v$, assume
+$\|\pi_v(Y)\|\le r_v$ and
+$P f_{v,w}\le-\gamma_v<0$ for every unit normal
+direction $w$ in that factor. Then the probability
+of any erroneous empirical topology at times $t\ge n$
+is at most
+\[
+ L_n+\sum_v (2k_v-3)!!\,
+        (1+8r_v/\gamma_v)^{k_v-2}
+        \exp\{-n\gamma_v^2/(8r_v^2)\}.
+\]
+Use the sharper trifurcation term from
+Theorem~\ref{thm:tripods} at arity three.
+\end{theorem}
+\begin{proof}
+For unit $w,w'$ and $z$ in a local cone, its cone
+inner product with $z$ changes by at most
+$2\|z\|d(w,w')$. If $\|z\|=r>0$,
+multiply both unit vectors by $r$ and insert
+the difference of squared distances to $z$.
+Each distance is at most $2r$, and undoing the
+rescaling proves the inequality. For $z=0$ it
+is immediate.
+
+Cover the unit directions separately in each maximal
+orthant by a net of Euclidean radius
+$\gamma_v/(4r_v)$ and cardinality at most
+$(1+8r_v/\gamma_v)^{k_v-2}$, using the volume
+bound for a maximal separated subset of the unit
+ball in dimension $k_v-2$. There are
+$(2k_v-3)!!$ maximal rooted binary orthants.
+If a sample score is positive at any unit direction,
+some net direction has sample score greater than
+$-\gamma_v/2$. Its expectation is at most
+$-\gamma_v$, so~\eqref{eq:crossing} with gap
+$\gamma_v/2$ controls any such excursion after
+$n$. Sum over nets and vertices, and use chart
+retention and Theorem~\ref{thm:factor}.
+\end{proof}
+
+The bound uses individual vertex-direction covers.
+It applies to a positive-dimensional face even
+when tangential averages keep fluctuating. This
+is different from exact equality with the
+population mean point under strict stickiness in
+every direction, as in~\cite[Theorem 17]{flavors}.
+
+Single-clade directions alone cannot replace the
+nets at higher arity. On four child blocks put mass
+$2/5$ on the unit ray $A=\{1,3\}$ and $3/10$ each
+on $B=\{1,2\}$ and $C=\{3,4\}$. The ray $A$
+conflicts with both $B$ and $C$. The scores on
+$A,B,C$ have negative expectations, and every
+other single-clade ray conflicts with at least one
+of $B,C$, so all ten ray expectations are strictly
+negative. The unit direction with lengths
+$1/\sqrt2$ on $B,C$ has expected score
+$3/(5\sqrt2)-2/5>0$. Its geodesic from the
+$A$ ray passes through the cone point, whereas
+the scores against the $B$ and $C$ rays are Euclidean.
+The mean therefore leaves the star, although the
+single-clade scores are all strictly negative.
+
+\section{Sharp simultaneous recovery on a product family}
+Take any $m\ge1$ disjoint three-leaf blocks, each
+joined at a ternary vertex, and attach them to a
+fixed binary scaffold. Give its coarse clades the
+same positive lengths in every observation. If
+$m=1$ the scaffold can be the three-leaf star.
+Within vertex $v$ put constant radius $r>0$
+on an observed page. All samples and population
+means stay in this refinement star.
+
+Choose bit $s_v\in\{-1,1\}$ independently as a
+parameter for each factor, and use probability
+$p_v=(1+s_v\gamma/r)/2$ for observing page 1 and
+equal mass on the other two. Use independent factor
+observations, with $0<\gamma/r\le1/3$.
+Under $s_v=1$ the population mean is on page 1,
+with the winning fold $\gamma$. Under $s_v=-1$
+the maximum drift is $-\gamma$ and the factor
+is collapsed. Thus exact topology recovery is exact
+recovery of all $m$ bits, even with the scaffold known.
+
+\begin{theorem}[Exact minimax risk and sample complexity]\label{thm:minimax}
+Put $p=(1+\gamma/r)/2$. With $K\sim
+\operatorname{Binomial}(n,p)$ define
+\[
+ e_n=\Pp(K<n/2)+\tfrac12\Pp(K=n/2).
+\]
+The minimax error probability for recovering the
+entire topology at size $n$ in this product family
+equals $1-(1-e_n)^m$. For $0<\delta\le1/4$
+the sample complexity has order
+$(r/\gamma)^2\log(m/\delta)$ up to universal
+multiplicative constants. For fixed $\gamma/r$
+and fixed $0<\delta<1$, as $m\to\infty$ the
+required size is
+\[
+ \frac{\log m-\tfrac12\log\log m+O(1)}
+      {-	frac12\log(1-\gamma^2/r^2)}.
+\]
+The sign rule using the distinguished page yields
+error at some future size $t\ge n$ with probability
+at most $1-(1-2e_n)^m$ in the same family.
+\end{theorem}
+\begin{proof}
+For one factor the indicator of page 1 is a
+sufficient Bernoulli observation since the two
+remaining pages are conditionally equiprobable
+under both bits. With equal priors the likelihood
+rule compares its count to $n/2$, randomizing
+at a tie. Its error under either bit is $e_n$.
+The independent equal prior on all $m$ bits has
+factorized posterior and exact-recovery loss, so
+the joint Bayes rule maximizes each posterior
+coordinate and has success $(1-e_n)^m$.
+Independent tie randomization makes this success
+the same for every bit vector. This proves
+the minimax equality.
+
+The affinity between the two one-observation
+Bernoulli laws is $\sqrt{1-\gamma^2/r^2}$.
+Cauchy--Schwarz bounds the total variation of their
+$n$-fold laws by the square root of one minus
+the squared affinity~\cite[Lemma 2.1]{bh}.
+Thus $e_n\ge(1-\gamma^2/r^2)^n/4$.
+Also $e_n\le e^{-n\gamma^2/(2r^2)}$ by
+Hoeffding. If $1-(1-e_n)^m\le\delta\le1/4$ then
+$e_n\le -\log(1-\delta)/m$. Substitution gives
+an inverse-square lower bound times a logarithmic
+factor for $m/\delta$ sufficiently large. To
+cover the remaining bounded $m/\delta$ regime note
+that $e_n\le1/4$ itself requires squared
+affinity at most $3/4$ by the same total variation
+bound, giving the inverse-square lower bound
+there as well. The upper bound proves the order.
+
+For fixed $p>1/2$, the binomial mass at
+$\lfloor n/2\rfloor$ has order
+$n^{-1/2}(4p(1-p))^{n/2}$ by Stirling,
+with positive bounded constants for both parities.
+The tail below that count is bounded above by a
+geometric series times the same term since consecutive
+probabilities in the downward direction have ratio
+at most $(1-p)/p$. The term itself gives a lower
+bound up to the factor $1/2$ at a tie. Thus
+$e_n\asymp n^{-1/2}e^{-nI}$ with
+$I=-\tfrac12\log(4p(1-p))$. Solving for $e_n$
+of order $1/m$ proves the refined threshold.
+
+For the all-future bound, under the positive bit
+let $S_t=2K_t-t$ be the integer walk. From
+$s>0$ its chance ever to hit zero is
+$((1-p)/p)^s$, by the usual two-sided gambler's
+ruin formula followed by letting the upper barrier
+grow. Hence the probability of any wrong sign or
+tie from time $n$ onward is
+\[
+ \Pp(S_n\le0)+\E[((1-p)/p)^{S_n};S_n>0]
+ =\Pp(S_n\le0)+\Pp(S_n<0)=2e_n .
+\]
+The middle equality swaps the probabilities of the
+up and down steps. Reflection proves the same
+for the negative bit. Taking the union across
+independent factor paths proves the stated bound.
+\end{proof}
+
+\paragraph{Credits.}
+Adam Quinn Jaffe posed the question. The-Anh Vu-Le
+directed the work. OpenAI Codex helped develop the
+proofs and drafted the manuscript, checks and Lean
+targets.
+
+\begin{thebibliography}{9}
+\bibitem{jaffe}
+A. Q. Jaffe. Phylogenetic inference and the stickiness of
+Fr\'echet means, via precise asymptotics of an embedded random
+walk. 2026. \href{https://arxiv.org/abs/2609.24816}{arXiv:2609.24816}.
+
+\bibitem{hotz}
+T. Hotz and coauthors. Sticky central limit theorems on
+open books. \emph{Annals of Applied Probability} 23(6),
+2238--2258, 2013.
+\href{https://arxiv.org/abs/1202.4267}{arXiv:1202.4267}.
+
+\bibitem{lnh}
+L. Lammers, T. M. W. Nye and S. F. Huckemann.
+Statistics for phylogenetic trees in the presence of stickiness.
+2024. \href{https://arxiv.org/abs/2407.03977}{arXiv:2407.03977}.
+
+\bibitem{flavors}
+L. Lammers, D. Tran Van and S. F. Huckemann. Sticky flavors.
+\emph{AISM}, 2026.
+\href{https://doi.org/10.1007/s10463-026-01008-4}{doi:10.1007/s10463-026-01008-4}.
+
+\bibitem{local}
+T.-A. Vu-Le. When folded walks determine BHV sticking times.
+Draft, 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1867}{GitHub PR 1867}.
+
+\bibitem{op}
+M. Owen and J. S. Provan. A fast algorithm for computing
+geodesic distances in tree space. \emph{IEEE/ACM TCBB}
+8(1), 2--13, 2011.
+\href{https://arxiv.org/abs/0907.3942}{arXiv:0907.3942}.
+
+\bibitem{sturm}
+K.-T. Sturm. Probability measures on metric spaces of
+nonpositive curvature. \emph{Contemporary Mathematics} 338,
+357--390, 2003. \href{https://doi.org/10.1090/conm/338/06080}{doi:10.1090/conm/338/06080}.
+
+\bibitem{howard}
+S. R. Howard, A. Ramdas, J. McAuliffe and J. S. Sekhon.
+Time-uniform Chernoff bounds via nonnegative supermartingales.
+\emph{Probability Surveys} 17, 257--317, 2020.
+\href{https://doi.org/10.1214/18-PS321}{doi:10.1214/18-PS321}.
+
+\bibitem{bh}
+J. Bretagnolle and C. Huber. Estimation des densit\'es:
+risque minimax. \emph{S\'eminaire de probabilit\'es} 12,
+342--363, 1978.
+\href{https://www.numdam.org/item/SPS_1978__12__342_0/}{Numdam}.
+\end{thebibliography}
+\end{document}
