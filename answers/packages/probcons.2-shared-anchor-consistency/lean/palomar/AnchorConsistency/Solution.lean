@@ -110,11 +110,12 @@ theorem compact_consistency (owner : R → S) (D : Matrix R R ℝ)
     (hblock : BlockDiagonal owner D) (hD : Dᵀ = D) :
     consistency owner (represented D U H) =
       represented (correctedDiagonal owner
-        (nextFeatures D U * nextCore (S := by
+        (nextFeatures D U * nextCore (S := S) U H * (nextFeatures D U)ᵀ))
+        (nextFeatures D U) (nextCore (S := S) U H) := by
   exact AnchorConsistency.compact_consistency owner D U H hblock hD
 
 theorem next_core_symmetric (U : Matrix R K ℝ) (H : Matrix K K ℝ) (hH : Hᵀ = H) :
-    (nextCore (S := by
+    (nextCore (S := S) U H)ᵀ = nextCore (S := S) U H := by
   exact AnchorConsistency.next_core_symmetric (S := S) U H hH
 
 theorem corrected_symmetric (owner : R → S) (A : Matrix R R ℝ) (hA : Aᵀ = A) :

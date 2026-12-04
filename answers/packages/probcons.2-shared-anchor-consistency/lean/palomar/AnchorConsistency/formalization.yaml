@@ -2,11 +2,9 @@
 version: v0.4
 project:
   name: Shared-anchor probabilistic consistency
-  description: 'A partial answer to probcons.2: approximate the full normalized unmasked consistency
-    operator from shared intermediate sequences, propagate an explicit entrywise error through exact
-    compact repeated rounds, and score profiles without additional pair-posteriors. Includes exact-score
-    and tie-screening guarantees and explicit limitations in a general matching-posterior oracle
-    model. Source-reviewed, uncompiled Lean drafts.'
+  description: Finite increasing matching marginals, identity-reset closure and entrywise stability, concentration
+    for independent uniform anchors, sampled residue features and the repeated compact recurrence, profile
+    scores and optimum screening, and explicit one-letter oracle completions.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -28,8 +26,8 @@ sources:
   type: original-proof
   location: docs/paper.pdf
   relationship: formalizes
-  note: Six numbered draft results. Explicit model, algorithm and verification boundaries are given
-    in the paper.
+  note: Six numbered draft results. Explicit model, algorithm and verification boundaries are given in the
+    paper.
 - title: 'ProbCons: Probabilistic consistency-based multiple sequence alignment'
   authors:
   - Chuong B. Do
@@ -38,17 +36,16 @@ sources:
   - Serafim Batzoglou
   id: doi:10.1101/gr.2821705
   type: article
-  location: https://ai.stanford.edu/~chuongdo/papers/probcons.pdf
+  location: https://doi.org/10.1101/gr.2821705
   relationship: background
   author_endorsement: not-contacted
-  note: Results/PREFAB p.334 poses the posterior-query question. Algorithm step3 and Methods define
-    the normalized product average.
+  note: Results/PREFAB p.334 poses the posterior-query question. Algorithm step3 and Methods define the normalized
+    product average.
 - title: ProbCons1.12 original Main.cc
   type: other
   location: https://sources.debian.org/src/probcons/1.12-16/Main.cc/
   relationship: background
-  note: DoRelaxation and caller establish identity reset at every round and the excluded current-support
-    mask.
+  note: DoRelaxation and its caller give the implicit self identities and the repeated mask.
 - title: Fast Statistical Alignment
   authors:
   - Robert K. Bradley et al.
@@ -57,8 +54,8 @@ sources:
   location: https://doi.org/10.1371/journal.pcbi.1000392
   relationship: background
   author_endorsement: not-contacted
-  note: Sparse selected sequence-pair comparisons are prior work; this package does not claim to
-    invent that idea.
+  note: Sparse selected sequence-pair comparisons are prior work; this package does not claim to invent that
+    idea.
 - title: 'Fast Monte Carlo Algorithms for Matrices I: Approximating Matrix Multiplication'
   authors:
   - Petros Drineas
@@ -78,16 +75,17 @@ sources:
   location: https://doi.org/10.1080/01621459.1963.10500830
   relationship: background
   author_endorsement: not-contacted
-  note: The concentration ingredient is classical; the draft instantiates Mathlib sub-Gaussian results.
+  note: The formalization derives the bound using Mathlib sub-Gaussian results.
+- title: 'QuickProbs 2: Towards rapid construction of high-quality alignments of large protein families'
+  type: article
+  relationship: background
+  id: doi:10.1038/srep41553
+  location: https://pmc.ncbi.nlm.nih.gov/articles/PMC5282490/
 related_formalizations: []
 status:
-  scope: Complete source proof drafts cover finite order-preserving matching posteriors, double substochasticity
-    and closure, shared-anchor concentration from independent uniform samples, the length-independent
-    error bound, literal sampled-residue feature columns, exact compact identity-reset recurrence,
-    profile score identities, optimization regret and complete optimal-tie screening, and one-letter
-    oracle completions. General HMM implementation, the supplied guide tree, progressive code, operation
-    counts and biological accuracy are outside formal verification. No compilation, kernel check,
-    Comparator/NanoDa execution or external submission has occurred.
+  scope: Finite increasing matching marginals, identity-reset closure and entrywise stability, concentration
+    for independent uniform anchors, sampled residue features and the repeated compact recurrence, profile
+    scores and optimum screening, and explicit one-letter oracle completions.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -97,46 +95,20 @@ status:
 automation:
   methods:
   - method: agent
-    models:
-    - OpenAI ChatGPT
-    framework: OpenAI ChatGPT
-    tool_setup: A research agent developed the mathematics, exact-rational prototype, draft Lean
-      modules and submission interface. The coordinating agent independently supplied the concentration
-      module and manuscript, reviewed the remaining mathematics and selected pinned APIs, rendered
-      all PDF pages and independently reran the exact checks. The research agent reviewed the concentration
-      proof and manuscript. Model version was not independently recorded.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared workspace
-    prompting_notes: The user requested fresh theoretical heuristic-alignment questions, strong author-directed
-      results, a paper and matching reviewed Lean draft without compilation, and a Palomar-ready
-      package using the reference repository layout.
-  notes: No exact model version, human proof review, kernel success or accepted priority is invented.
-    Standard axiom names describe the intended permitted set, not a post-compilation dependency audit.
-    Deliberate theorem placeholders occur only in the independent Challenge.
+    framework: OpenAI Codex
 fidelity:
-  divergences: Lean uses arbitrary finite residue types with an owner map, equivalent to variable-length
-    sequence blocks. The sampled feature index is a sigma type of actual anchor residues, not padded
-    all-residue columns. The uniform-law hypothesis is an expectation identity for all observables,
-    not a probability-bound contract. The compact matrix identity itself does not require symmetric
-    H; symmetry lemmas support repeated application in the paper setting. Query and operation counts
-    and the finite-candidate algorithmic interpretations are informal corollaries. The prototype
-    HMM and full-SP quadratic evaluation are independently tested implementation boundaries. The
-    target excludes repeated support masks and fixed-HMM oracle lower bounds.
+  divergences: The manuscript gives the query and operation counts. Lean treats finite matchings, shared sampling
+    and score sums. The demonstrations use a separate executable pair-HMM. The oracle examples allow general
+    matching posteriors.
 review:
-  status: agent-reviewed, uncompiled draft
+  status: source reviewed and kernel verified
   reviewers:
-  - Research agent
-  - Coordinating research agent
-  notes: Both agents reviewed the mathematical correspondence and proof structure. Selected APIs
-    were checked against pinned Mathlib sources, including the bounded sub-Gaussian and partitioned-matrix
-    APIs. Exact finite checks passed 8988 assertions and were rerun independently. The six-page PDF
-    was rendered and visually inspected. No Lean compilation or kernel claim.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 34 frozen production theorem headers.
 alignment:
   namespace: AnchorConsistencyChallenge
   statements:
-  - source: 'Lemma 1: posterior constraints and closure'
+  - source: Lemma 1, posterior constraints and closure
     lean:
     - AnchorConsistencyChallenge.marginal_nonnegative
     - AnchorConsistencyChallenge.marginal_row
@@ -144,23 +116,24 @@ alignment:
     - AnchorConsistencyChallenge.consistency_valid
     - AnchorConsistencyChallenge.sampled_valid
     - AnchorConsistencyChallenge.anchor_nonnegative
+    - AnchorConsistencyChallenge.anchor_nonnegative
     - AnchorConsistencyChallenge.anchor_le_one
     module: AnchorConsistency.Solution
-    status: source-reviewed proof draft; uncompiled
-  - source: 'Theorem 2: length-independent stability'
+    status: proved
+  - source: Theorem 2, length-independent stability
     lean:
     - AnchorConsistencyChallenge.consistency_lipschitz
     - AnchorConsistencyChallenge.iterate_lipschitz
     - AnchorConsistencyChallenge.sampled_rounds_error
     module: AnchorConsistency.Solution
-    status: source-reviewed proof draft; uncompiled
-  - source: 'Theorem 3: uniform anchor sampling'
+    status: proved
+  - source: Theorem 3, uniform anchor sampling
     lean:
     - AnchorConsistencyChallenge.shared_anchor_concentration
     - AnchorConsistencyChallenge.posterior_anchor_concentration
     module: AnchorConsistency.Solution
-    status: source-reviewed proof draft; uncompiled
-  - source: 'Theorem 4: exact identity-reset recurrence'
+    status: proved
+  - source: Theorem 4, exact identity-reset recurrence
     lean:
     - AnchorConsistencyChallenge.anchor_gram
     - AnchorConsistencyChallenge.anchor_width
@@ -171,8 +144,8 @@ alignment:
     - AnchorConsistencyChallenge.corrected_symmetric
     - AnchorConsistencyChallenge.doubled_width
     module: AnchorConsistency.Solution
-    status: source-reviewed proof draft; uncompiled
-  - source: 'Theorem 5: profile scores, regret and complete tie screening'
+    status: proved
+  - source: Theorem 5, profile scores, regret and complete tie screening
     lean:
     - AnchorConsistencyChallenge.profile_bilinear
     - AnchorConsistencyChallenge.alignment_score_error
@@ -180,10 +153,11 @@ alignment:
     - AnchorConsistencyChallenge.unique_optimizer_recovery
     - AnchorConsistencyChallenge.true_optimizer_is_safe
     - AnchorConsistencyChallenge.safe_candidate_regret
+    - AnchorConsistencyChallenge.safe_candidate_regret
     - AnchorConsistencyChallenge.safe_set_exact
     module: AnchorConsistency.Solution
-    status: source-reviewed proof draft; uncompiled
-  - source: 'Theorem 6: indistinguishable oracle completions'
+    status: proved
+  - source: Theorem 6, indistinguishable oracle completions
     lean:
     - AnchorConsistencyChallenge.one_letter_realization
     - AnchorConsistencyChallenge.edge_valid
@@ -193,6 +167,6 @@ alignment:
     - AnchorConsistencyChallenge.clique_consistency
     - AnchorConsistencyChallenge.indistinguishable_error
     module: AnchorConsistency.Solution
-    status: source-reviewed proof draft; uncompiled
-acknowledgements: Lean4 and Mathlib; Do et al., FSA and selective-consistency authors; classical
-  randomized linear algebra and Hoeffding concentration.
+    status: proved
+acknowledgements: Lean4 and Mathlib; Do et al., FSA and selective-consistency authors; classical randomized
+  linear algebra and Hoeffding concentration.

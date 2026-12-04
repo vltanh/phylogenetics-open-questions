@@ -1,18 +1,19 @@
 import Mathlib
 
 /-! Independent Palomar challenge: this file imports no local development.
-Its named placeholders are deliberate submission problems. Development and
-Solution contain complete source-reviewed draft proofs. No compilation or
-kernel verification is asserted. -/
+Its named placeholders are the kernel comparison targets. The proofs are in
+Solution and the modules it imports. -/
 noncomputable section
 open scoped BigOperators Matrix
 open MeasureTheory ProbabilityTheory
 
 namespace AnchorConsistency
-variable {S R K : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
-  [Fintype R] [DecidableEq R] [Fintype K] [DecidableEq K]
 
 -- BEGIN INDEPENDENT DEFINITIONS
+section
+
+variable {S R : Type*} [Fintype S] [DecidableEq S] [Fintype R] [DecidableEq R]
+
 def fiberIndicator (owner : R → S) (s : S) (r : R) : ℝ :=
   if owner r = s then 1 else 0
 
@@ -53,11 +54,15 @@ def iterateConsistency (owner : R → S) : ℕ → Matrix R R ℝ → Matrix R R
 def alignmentScore (P : Matrix R R ℝ) (pairs : Finset (R × R)) : ℝ :=
   ∑ p ∈ pairs, P p.1 p.2
 
+end
+
+section
+
 structure PairAlignment (m n : ℕ) where
-  matches : Finset (Fin m × Fin n)
-  row_unique : ∀ {i j j'}, (i,j) ∈ matches → (i,j') ∈ matches → j = j'
-  col_unique : ∀ {i i' j}, (i,j) ∈ matches → (i',j) ∈ matches → i = i'
-  increasing : ∀ {i i' j j'}, (i,j) ∈ matches → (i',j') ∈ matches → i < i' → j < j'
+  matchedPairs : Finset (Fin m × Fin n)
+  row_unique : ∀ {i j j'}, (i,j) ∈ matchedPairs → (i,j') ∈ matchedPairs → j = j'
+  col_unique : ∀ {i i' j}, (i,j) ∈ matchedPairs → (i',j) ∈ matchedPairs → i = i'
+  increasing : ∀ {i i' j j'}, (i,j) ∈ matchedPairs → (i',j') ∈ matchedPairs → i < i' → j < j'
 
 structure PairPosterior (m n : ℕ) (A : Type*) [Fintype A] where
   alignment : A → PairAlignment m n
@@ -67,7 +72,7 @@ structure PairPosterior (m n : ℕ) (A : Type*) [Fintype A] where
 
  def matchMarginal {m n : ℕ} {A : Type*} [Fintype A]
     (p : PairPosterior m n A) (i : Fin m) (j : Fin n) : ℝ :=
-  ∑ a : A, p.probability a * if (i,j) ∈ (p.alignment a).matches then 1 else 0
+  ∑ a : A, p.probability a * if (i,j) ∈ (p.alignment a).matchedPairs then 1 else 0
 
 def normalizePosterior {m n : ℕ} {A : Type*} [Fintype A]
     (alignment : A → PairAlignment m n) (weight : A → ℝ)
@@ -76,6 +81,10 @@ def normalizePosterior {m n : ℕ} {A : Type*} [Fintype A]
   probability a := weight a / ∑ b, weight b
   nonneg a := div_nonneg (hw a) hZ.le
   total := by rw [← Finset.sum_div, div_self hZ.ne']
+
+end
+
+section
 
 def empiricalMean {Ω S : Type*} {k : ℕ}
     (Z : Fin k → Ω → S) (g : S → ℝ) (ω : Ω) : ℝ :=
@@ -88,6 +97,27 @@ def UniformExpectations {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     {k : ℕ} (Z : Fin k → Ω → S) (μ : Measure Ω) : Prop :=
   ∀ (i : Fin k) (f : S → ℝ),
     (∫ ω, f (Z i ω) ∂μ) = populationMean f
+
+end
+
+section
+
+variable {S R : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+  [Fintype R] [DecidableEq R]
+
+end
+
+section
+
+variable {S R : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+  [Fintype R] [DecidableEq R]
+
+end
+
+section
+
+variable {S R : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+  [Fintype R] [DecidableEq R]
 
 abbrev AnchorColumn {k : ℕ} (owner : R → S) (z : Fin k → S) :=
   Σ i : Fin k, {r : R // owner r = z i}
@@ -104,6 +134,8 @@ def represented {K : Type*} [Fintype K] (D : Matrix R R ℝ)
 def correctedDiagonal (owner : R → S) (A : Matrix R R ℝ) : Matrix R R ℝ :=
   1 - blockPart owner A
 
+variable {K : Type*} [Fintype K] [DecidableEq K]
+
 def nextFeatures (D : Matrix R R ℝ) (U : Matrix R K ℝ) : Matrix R (K ⊕ K) ℝ :=
   Matrix.fromCols U (D * U)
 
@@ -114,11 +146,21 @@ def featureSum (U : Matrix R K ℝ) (A : Finset R) : K → ℝ := fun i => ∑ a
 
 def bilinear (H : Matrix K K ℝ) (x y : K → ℝ) : ℝ := ∑ i : K, ∑ j : K, x i * H i j * y j
 
+end
+
+section
+
+variable {R : Type*} [Fintype R] [DecidableEq R]
+
 def SafeCandidate {A : Type*} (approx : A → ℝ) (chosen : A) (E : ℝ) (a : A) : Prop :=
   approx chosen - approx a ≤ 2 * E
 
+end
+
+section
+
 def oneLetterMatching (matched : Bool) : PairAlignment 1 1 where
-  matches := if matched then {(0,0)} else ∅
+  matchedPairs := if matched then {(0,0)} else ∅
   row_unique := by intro i j j' h h'; exact Subsingleton.elim _ _
   col_unique := by intro i i' j h h'; exact Subsingleton.elim _ _
   increasing := by
@@ -140,11 +182,15 @@ def oneLetterPosterior (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) : PairPosterio
     change p + (1-p) = 1
     ring
 
+variable {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+
 def edgeKernel (u v : S) (t : ℝ) : Matrix S S ℝ := fun a b =>
   if a = b then 1 else if (a = u ∧ b = v) ∨ (a = v ∧ b = u) then t else 0
 
 def cliqueKernel (B : Finset S) : Matrix S S ℝ := fun a b =>
   if a = b ∨ (a ∈ B ∧ b ∈ B) then 1 else 0
+
+end
 -- END INDEPENDENT DEFINITIONS
 end AnchorConsistency
 
@@ -254,11 +300,12 @@ theorem compact_consistency (owner : R → S) (D : Matrix R R ℝ)
     (hblock : BlockDiagonal owner D) (hD : Dᵀ = D) :
     consistency owner (represented D U H) =
       represented (correctedDiagonal owner
-        (nextFeatures D U * nextCore (S := by
+        (nextFeatures D U * nextCore (S := S) U H * (nextFeatures D U)ᵀ))
+        (nextFeatures D U) (nextCore (S := S) U H) := by
   sorry
 
 theorem next_core_symmetric (U : Matrix R K ℝ) (H : Matrix K K ℝ) (hH : Hᵀ = H) :
-    (nextCore (S := by
+    (nextCore (S := S) U H)ᵀ = nextCore (S := S) U H := by
   sorry
 
 theorem corrected_symmetric (owner : R → S) (A : Matrix R R ℝ) (hA : Aᵀ = A) :

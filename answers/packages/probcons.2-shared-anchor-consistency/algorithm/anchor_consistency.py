@@ -9,8 +9,6 @@ Only pairs incident to sampled sequence anchors are requested.
 from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
-from functools import lru_cache
-from itertools import combinations
 import argparse
 import json
 import math
@@ -228,8 +226,10 @@ def merge_profiles(rep, left, right):
     """Exact zero-gap-cost profile DP on the approximate consistency scores."""
     n, m = len(left), len(right)
     # Feature aggregation replaces the cross product of profile row pairs.
-    lf = Matrix.make(n, rep.width, lambda i, r: rep.column_features(left[i])[r])
-    rf = Matrix.make(m, rep.width, lambda j, r: rep.column_features(right[j])[r])
+    require({i for column in left for i, _ in column}.isdisjoint(
+        i for column in right for i, _ in column), "Profiles must have disjoint row sets")
+    lf = Matrix(n, rep.width, tuple(rep.column_features(column) for column in left))
+    rf = Matrix(m, rep.width, tuple(rep.column_features(column) for column in right))
     scores = lf@rep.H@rf.T
     dp = [[Q(0)]*(m+1) for _ in range(n+1)]
     choice = [[None]*(m+1) for _ in range(n+1)]
@@ -266,6 +266,7 @@ def progressive(rep, lengths, tree=None):
             return indices[0]
         k = len(indices)//2
         return [balanced(indices[:k]), balanced(indices[k:])]
+    require(len(lengths) > 0, "At least one sequence is required")
     tree = balanced(list(range(len(lengths)))) if tree is None else tree
     leaves = []
     def solve(node):
@@ -304,10 +305,12 @@ def main():
     sequences = data["sequences"]
     require(len(sequences) > 0, "Empty sequence collection")
     supplied = "anchors" in data
+    seeded = "seed" in data
+    random_draws = not (supplied or seeded)
     if supplied:
         anchors = data["anchors"]
     else:
-        rng = random.Random(data.get("seed", 0))
+        rng = random.Random(data["seed"]) if seeded else random.SystemRandom()
         samples = data.get("samples", 4)
         require(type(samples) is int and samples > 0, "Positive sample count required")
         anchors = [rng.randrange(len(sequences)) for _ in range(samples)]
@@ -323,7 +326,7 @@ def main():
     delta = data.get("failure_probability", 0.05)
     report = {"target": "unmasked identity-reset ProbCons transformation",
               "arithmetic": "exact fractions.Fraction; confidence radius displayed as float",
-              "sequences": sequences, "anchors": anchors, "sampled_uniformly": not supplied,
+              "sequences": sequences, "anchors": anchors, "sampled_uniformly": random_draws,
               "rounds": rounds, "feature_width": rep.width,
               "posterior_calls": len(oracle.cache), "all_pairs_calls": len(sequences)*(len(sequences)-1)//2,
               "queried_pairs": [list(p) for p in sorted(oracle.cache)],
@@ -331,10 +334,9 @@ def main():
               "guide_tree": tree, "alignment": render(columns, sequences),
               "approximate_SP_score": str(rep.alignment_score(columns)),
               "uniform_entry_error_radius": entry_error_bound(sum(oracle.lengths), len(anchors), rounds, delta)
-                  if not supplied else None,
-              "failure_probability": delta if not supplied else None,
-              "confidence_model": "Ideal independent uniform draws; seeded PRNG is a reproducible implementation choice"
-                  if not supplied else None,
+                  if random_draws else None,
+              "failure_probability": delta if random_draws else None,
+              "confidence_model": "Independent uniform sequence draws" if random_draws else None,
               "scope": "A fixed-guide progressive heuristic, not a global MSA optimizer or reproduction of support masking."}
     print(json.dumps(report, indent=2))
 

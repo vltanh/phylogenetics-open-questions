@@ -52,7 +52,7 @@ theorem consistency_lipschitz (owner : R → S) (P Q : Matrix R R ℝ)
         rw [← mul_sub, abs_mul, abs_of_nonneg (inv_nonneg.mpr hc.le)]
       _ ≤ (Fintype.card S : ℝ)⁻¹ * (2 * (Fintype.card S : ℝ) * ε) :=
         mul_le_mul_of_nonneg_left hsum (inv_nonneg.mpr hc.le)
-      _ = 2 * ε := by field_simp [hc.ne']; ring
+      _ = 2 * ε := by field_simp [hc.ne']
 
 theorem iterate_lipschitz (owner : R → S) (P Q : Matrix R R ℝ)
     (hP : ValidKernel owner P) (hQ : ValidKernel owner Q)
