@@ -38,15 +38,15 @@ theorem dist_self (x : Point) : dist x x = 0 := by simp [dist, max3, min3]
 
 variable {A : Type*} {S : Finset A} (hS : S.Nonempty) (V : A → Point)
 
-theorem combine_le (λ : A → ℝ) (c : Fin 3) (r : ℝ)
-    (h : ∀ s ∈ S, λ s+V s c ≤ r) : combine S hS V λ c ≤ r :=
+theorem combine_le (coeff : A → ℝ) (c : Fin 3) (r : ℝ)
+    (h : ∀ s ∈ S, coeff s+V s c ≤ r) : combine S hS V coeff c ≤ r :=
   Finset.sup'_le hS _ h
 
-theorem le_combine (λ : A → ℝ) (c : Fin 3) {s : A} (hs : s ∈ S) :
-    λ s+V s c ≤ combine S hS V λ c := Finset.le_sup' _ hs
+theorem le_combine (coeff : A → ℝ) (c : Fin 3) {s : A} (hs : s ∈ S) :
+    coeff s+V s c ≤ combine S hS V coeff c := Finset.le_sup' (fun j => coeff j + V j c) hs
 
-theorem combine_attained (λ : A → ℝ) (c : Fin 3) :
-    ∃ s ∈ S, combine S hS V λ c = λ s+V s c :=
+theorem combine_attained (coeff : A → ℝ) (c : Fin 3) :
+    ∃ s ∈ S, combine S hS V coeff c = coeff s+V s c :=
   Finset.exists_mem_eq_sup' hS _
 
 theorem projection_le (x : Point) (c : Fin 3) : projection S hS V x c ≤ x c := by
@@ -77,26 +77,26 @@ theorem projection_min_difference (x : Point) :
     linarith
 
 /-- The standard residuated projection is proved here, not postulated. -/
-theorem projection_nearest (x : Point) (λ : A → ℝ) :
-    dist x (projection S hS V x) ≤ dist x (combine S hS V λ) := by
-  let y := combine S hS V λ
+theorem projection_nearest (x : Point) (coeff : A → ℝ) :
+    dist x (projection S hS V x) ≤ dist x (combine S hS V coeff) := by
+  let y := combine S hS V coeff
   let β := min3 (fun c => x c-y c)
-  have hcoef : ∀ s ∈ S, β+λ s ≤ coefficients V x s := by
+  have hcoef : ∀ s ∈ S, β+coeff s ≤ coefficients V x s := by
     intro s hs
     apply le_min3
     intro c
     have hb := min3_le (fun j => x j-y j) c
-    have hs' := le_combine hS V λ c hs
-    change λ s+V s c ≤ y c at hs'
+    have hs' := le_combine hS V coeff c hs
+    change coeff s+V s c ≤ y c at hs'
     change β ≤ x c-y c at hb
     linarith
   have hdom : ∀ c, y c+β ≤ projection S hS V x c := by
     intro c
-    rcases combine_attained hS V λ c with ⟨s, hs, heq⟩
+    rcases combine_attained hS V coeff c with ⟨s, hs, heq⟩
     have ha := hcoef s hs
     have hp := le_combine hS V (coefficients V x) c hs
     change coefficients V x s+V s c ≤ projection S hS V x c at hp
-    change y c = λ s+V s c at heq
+    change y c = coeff s+V s c at heq
     linarith
   unfold dist
   rw [projection_min_difference]
@@ -112,7 +112,7 @@ theorem projection_exact (x : Point) :
     InHull S hS V (projection S hS V x) ∧
       ∀ y, InHull S hS V y → dist x (projection S hS V x) ≤ dist x y := by
   refine ⟨⟨coefficients V x, rfl⟩, ?_⟩
-  rintro y ⟨λ, rfl⟩
-  exact projection_nearest hS V x λ
+  rintro y ⟨coeff, rfl⟩
+  exact projection_nearest hS V x coeff
 
 end CertifiedSampling

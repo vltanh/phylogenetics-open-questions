@@ -10,11 +10,11 @@ def min3 (x : Point) : ℝ := min (x 0) (min (x 1) (x 2))
 def dist (x y : Point) : ℝ := max3 (fun c => x c - y c) - min3 (fun c => x c - y c)
 
 noncomputable def combine {A : Type*} (S : Finset A) (hS : S.Nonempty)
-    (V : A → Point) (λ : A → ℝ) : Point :=
-  fun c => S.sup' hS (fun s => λ s + V s c)
+    (V : A → Point) (coeff : A → ℝ) : Point :=
+  fun c => S.sup' hS (fun s => coeff s + V s c)
 
 def InHull {A : Type*} (S : Finset A) (hS : S.Nonempty) (V : A → Point) (x : Point) : Prop :=
-  ∃ λ, x = combine S hS V λ
+  ∃ coeff, x = combine S hS V coeff
 
 def coefficients {A : Type*} (V : A → Point) (x : Point) (s : A) : ℝ :=
   min3 (fun c => x c - V s c)
@@ -114,7 +114,7 @@ variable {A : Type*} {S : Finset A} (hS : S.Nonempty) (V : A → Point)
 /-- Section 2: standard residuated projection reproved without an oracle. Source-reviewed uncompiled draft. -/
 theorem projection_exact (x : Point) :
     InHull S hS V (projection S hS V x) ∧
-      ∀ y, InHull S hS V y → dist x (projection S hS V x) ≤ dist x y := by
+      ∀ y, InHull S hS V y → CertifiedSampling.dist x (projection S hS V x) ≤ CertifiedSampling.dist x y := by
   sorry
 
 end
@@ -124,7 +124,7 @@ variable {S : Finset ℝ} (hS : S.Nonempty)
 
 /-- Theorem 1: exact cyclic residual including doubled exterior tails. Source-reviewed uncompiled draft. -/
 theorem curve_distance (t : ℝ) :
-    dist (curve t) (projection S hS curve (curve t)) = residual S hS t := by
+    CertifiedSampling.dist (curve t) (projection S hS curve (curve t)) = residual S hS t := by
   sorry
 
 end
@@ -189,7 +189,7 @@ section
 
 /-- Equation (7): duplication preserves tropical distance. Source-reviewed uncompiled draft. -/
 theorem repeat_distance (x y : Point) :
-    dist6 (repeatCoordinates x) (repeatCoordinates y) = dist x y := by
+    dist6 (repeatCoordinates x) (repeatCoordinates y) = CertifiedSampling.dist x y := by
   sorry
 
 end
@@ -198,9 +198,9 @@ section
 
 /-- Equation (7): duplication commutes with tropical combinations. Source-reviewed uncompiled draft. -/
 theorem repeat_combination {A : Type*} (S : Finset A) (hS : S.Nonempty)
-    (V : A → Point) (λ : A → ℝ) (c : Fin 6) :
-    repeatCoordinates (combine S hS V λ) c =
-      S.sup' hS (fun s => λ s+repeatCoordinates (V s) c) := by
+    (V : A → Point) (coeff : A → ℝ) (c : Fin 6) :
+    repeatCoordinates (combine S hS V coeff) c =
+      S.sup' hS (fun s => coeff s+repeatCoordinates (V s) c) := by
   sorry
 
 end
@@ -234,7 +234,7 @@ section
 
 /-- Theorem 2: the synthetic triangle has zero original projection loss. Source-reviewed uncompiled draft. -/
 theorem unrestricted_zero_fit (D : Finset ℝ) (hD : D.Nonempty) (w : ℝ → ℝ) :
-    ∑ t ∈ D, w t * dist (curve t)
+    ∑ t ∈ D, w t * CertifiedSampling.dist (curve t)
       (projection Finset.univ Finset.univ_nonempty
         (enclosingVertices (lo D hD) (hi D hD)) (curve t)) = 0 := by
   sorry
