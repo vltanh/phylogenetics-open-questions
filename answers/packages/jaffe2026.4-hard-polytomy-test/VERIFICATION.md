@@ -1,0 +1,7 @@
+# Verification
+
+Run `python checks/verify.py` from the package root and compare its output with [results.json](checks/results.json). The checker independently enumerates all binary rooted clade hierarchies through seven leaves. It verifies the complete contraction/refinement incidence, tests the significance inversion against explicit partial mixtures, propagates exact rational finite-horizon null path masses and checks the contamination and drift bounds.
+
+The Python test accepts clade maps and a supplied empirical BHV mean with a certified distance error. It maintains cumulative fold scores without recomputing geodesics for each fold. It uses a finite growing prefix of the mixture. `evaluate_log` is available for very small significance levels. The general BHV barycenter solver is an external input to the test. Check the population support bound separately from the empirical observations.
+
+Run `python checks/build_archive.py` to regenerate the standalone archive and checksum. The PDF was rendered with Tectonic. The pinned Lean draft has nine unfinished theorems in each of Challenge and Solution. It models clade coordinates, contractions, test events and the probability-bound algebra. The manuscript supplies the geometry, total-variation coupling, supermartingale construction and concentration arguments. Lean and Comparator compilation, elaboration and axiom auditing are deferred.
