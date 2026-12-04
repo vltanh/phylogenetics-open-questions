@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\emergencystretch=2em
+\title{Counting quartet supertrees and their splits by colour cuts}
+\author{The-Anh Vu-Le \\ \small With Codex assistance}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a set of resolved quartets, a cut in the quartet graph is
+forbidden when it crosses both edges of one colour. We use these
+cuts to count all displaying unrooted binary trees by a ranked
+subset transform. A reverse pass computes how many trees contain
+each split. Both passes together take \(O(m+n^2 2^{n-1})\) integer
+arithmetic operations and \(O(n2^{n-1})\) working entries on \(n\)
+taxa and \(m\) quartets, apart from input and output. Hence the
+same calculation decides compatibility, definitiveness and
+whether the quartets identify a possibly unresolved tree.
+Parsimonious reductions give counting and unpromised
+exact-one complexity for the paired-colour formulation.
+\end{abstract}
+
+\section{Quartet graphs and prior algorithms}
+Gr\"unewald, Humphries and Semple \cite[Introduction and \S2]{ghs}
+assign a colour to each quartet \(ab|cd\) and put that colour on
+edges \(ab\) and \(cd\) of a multigraph on the taxa. They characterize
+compatibility, identification and definitiveness using sequences of
+vertex unifications. They ask whether the edge-coloured graph can
+give additional insight into these problems.
+
+Bryant \cite[\S2.4.2 and \S\S4.2.2, 4.2.6, 4.4.2]{thesis}
+already characterizes display by the allowed splits of a binary
+tree. His Algorithms 4 and 10 count trees and cluster inclusions
+from an explicit decomposition table. His Theorem 4.5 gives a
+\(3^n\) search over all cluster partitions for an additive
+clade objective. Bryant \cite[Theorem 1]{hunting} also gives
+decomposition-based counting for a prescribed set of splits.
+Bryant and Steel \cite[\S\S2.2--2.3]{weighted} optimize quartet
+weights when given a candidate split collection and can enumerate
+the optima. Here the admissible splits come directly from the
+quartet colours. We accelerate both the set of possible joins and
+the inclusion-count pass by ranked transforms, without listing the
+decomposition table. These are counts of trees satisfying every
+quartet. A weighted optimization that permits conflicting quartet
+votes is a different objective.
+
+\section{Which cuts may occur?}
+Let \(X\) be the taxon set, \(n=|X|\ge4\), \(Q\) a set of \(m\)
+resolved quartets, and \(G_Q\) its quartet graph. A split
+\(S|X\setminus S\) is legal if for every colour at most one of its
+two edges crosses the cut. Edges of the same colour have distinct
+endpoints. Distinct colours may use the same taxon pair.
+
+\begin{lemma}[Colour-cut test]
+An unrooted binary tree on \(X\) displays \(Q\) if and only if all
+of its splits are legal.
+\end{lemma}
+\begin{proof}
+An edge in the tree separates two taxa exactly when it lies on their
+connecting path. Thus the two edges of colour \(ab|cd\) cross the
+cut of a tree edge precisely when that tree edge belongs to both
+paths \(a\)--\(b\) and \(c\)--\(d\). On the binary induced quartet,
+these paths are disjoint if the displayed split is \(ab|cd\), and
+share the internal path if it is either other split. The claims
+follow by checking every colour. Binarity is essential for this
+argument, since a star has no incompatible cut but does not display
+a resolved quartet.
+\end{proof}
+
+Choose an anchor \(r\) and put \(Y=X\setminus\{r\}\) and
+\(N=n-1\). Represent a split by its unique side \(S\subseteq Y\)
+away from \(r\). One can calculate the legality flag \(a(S)\)
+for all these sides at once.
+
+\begin{lemma}[Tabulating the colour constraints]
+The \(2^N\) flags \(a(S)\) can be computed in
+\(O(m+N2^N)\) additions and comparisons.
+\end{lemma}
+\begin{proof}
+Use Boolean variables \(x_v=\mathbf 1_{v\in S}\), with \(x_r=0\).
+For each colour, choose one endpoint \(u\) of its first edge and
+one endpoint \(w\) of its second edge. Let \(v,z\) be their
+respective partners. The polynomial
+\[
+       x_u x_w(1-x_v)(1-x_z)
+\]
+is the indicator that the two selected endpoints are the only
+members of that colour on the chosen side. Sum the four such
+polynomials over choices and then over colours. For each colour
+the four events are mutually exclusive. The result is the number
+of colours with both edges crossing the cut. Expanding adds
+at most sixteen monomials per colour, discarding factors with
+\(x_r\). If \(b(M)\) is the coefficient of monomial \(M\subseteq Y\),
+the evaluation on \(S\) is \(\sum_{M\subseteq S}b(M)\).
+One subset zeta transform computes all these evaluations. For
+each of the \(N\) bits it adds the array value without the bit to
+the value with the bit, taking \(O(N2^N)\) additions. Compare the
+result to zero at each side.
+\end{proof}
+
+\section{Counting by cardinality layers}
+Remove the anchor leaf and root the remaining binary hierarchy
+at its former neighbour. Every rooted node cluster is an
+anchor-side representative of a split. Conversely the unrooted
+binary tree is obtained by reattaching the anchor above the
+root. Permit an ordering of the two children temporarily.
+Every underlying tree has \(2^{N-1}\) such ordered encodings,
+since each internal node has two distinct nonempty child label
+sets and there are \(N-1\) internal nodes.
+
+For \(S\subseteq Y\) let \(F(S)\) be the sum of the weights of
+ordered binary hierarchies on \(S\) having all clusters legal.
+Assign weight \(w_S\) to each internal cluster. The weight of
+a hierarchy is the product of its internal weights. In
+particular, \(F(\emptyset)=0\), \(F(\{x\})=1\), and for larger sets
+\[
+ F(S)=a(S)w_S
+ \sum_{A\mathbin{\dot\cup}B=S} F(A)F(B).
+ \tag{1}
+\]
+The product splits independently across the two child clusters,
+including the constraints on each child's descendants. Legality is
+tested in the full quartet graph for every cluster, including when
+its complement is not wholly within the parent cluster.
+
+\begin{theorem}[Compatibility and exact counts]
+Equation (1) at unit weights counts all displaying unrooted binary
+trees after division of \(F(Y)\) by \(2^{N-1}\). It can be evaluated in
+\(O(m+N^2 2^N)\) integer arithmetic operations and \(O(N2^N)\)
+working integer entries. The same bound yields a displaying
+tree whenever the count is positive.
+\end{theorem}
+\begin{proof}
+Induction on cardinality proves (1), since each ordered hierarchy
+has exactly one ordered pair of children. The cut lemma and the
+anchor correspondence give the asserted count.
+For the fast evaluation, use the ranked zeta transform of
+Bj\"orklund et al. \cite[\S2.3]{bhkk}. Write
+\[
+ Z_j(M)=\sum_{A\subseteq M,\;|A|=j}F(A).
+\]
+At layer \(k\ge2\), only ranks \(j<k\) have been evaluated.
+Form \(G_k(M)=\sum_{j=1}^{k-1}Z_j(M)Z_{k-j}(M)\) pointwise.
+Expansion gives pairs of child sets with total size \(k\),
+each appearing in every superset of their union. Thus if
+\(J_k=\mathcal M G_k\) is the ordinary subset M\"obius inverse,
+\(J_k(S)\) sums child products with union exactly \(S\).
+At \(|S|=k\) their intersection must be empty. Multiply these
+entries by \(a(S)w_S\) and compute the new \(Z_k\) with a
+rank-restricted zeta transform. Pointwise products and the
+two transforms for each layer cost \(O(N2^N)\). Keep the
+ranked arrays and the computed counts. This proves the
+time and memory bounds. A witness can be constructed
+top down by scanning submasks of each visited cluster
+until both child counts are positive, then recurring
+on those two children.
+\end{proof}
+
+\section{Obtaining all split supports together}
+An internal cluster appears at most once in a rooted hierarchy.
+Consequently, at \(w_S=1\) for every \(S\), the derivative
+\(\partial F(Y)/\partial w_S\) counts the ordered compatible trees
+containing \(S\). Dividing by the same \(2^{N-1}\) gives the exact
+number of unrooted trees containing the split. Bryant's explicit
+table algorithm \cite[Algorithm 10 and Theorem 4.9]{thesis} already
+counts all cluster inclusions in a reverse traversal. The point of
+this derivative representation is to reverse the transforms in the
+previous theorem, keeping the size of the representation.
+
+\begin{theorem}[All split counts in the same bound]
+All split counts can be evaluated together using
+\(O(m+N^2 2^N)\) integer arithmetic operations and
+\(O(N2^N)\) working integer entries.
+\end{theorem}
+\begin{proof}
+Keep \(Z_j\) and the relevant \(J_k(S)\) values from the forward
+pass. Initialize the adjoint of \(F(Y)\) to one. Visit the
+layers in decreasing order. An adjoint of an array entry is the
+derivative of the final scalar with respect to that entry.
+For the computation of \(Z_k\), transpose the zeta transform
+and keep the adjoints on rank \(k\). The transpose sums over
+supersets, with the same operation bound as the subset
+transform. The multiplication by \(a(S)w_S\) in (1) yields
+an adjoint for \(J_k(S)\) of \(a(S)w_S\) times that of \(F(S)\).
+It yields the derivative with respect to \(w_S\) by multiplying
+the adjoint of \(F(S)\) by \(a(S)J_k(S)\).
+Outside rank \(k\) the adjoints of \(J_k\) are zero. Transpose
+its M\"obius transform to obtain the adjoints of \(G_k\).
+For each summand \(Z_j(M)Z_{k-j}(M)\), add its coefficient
+times each factor to the adjoint of the other factor. These
+are adjoints of ranks below \(k\), which are visited later.
+All these operations use the same arrays, dimensions and
+number of products as the forward pass. A transposed
+M\"obius transform is an integer signed superset transform.
+No child partition table is stored.
+\end{proof}
+
+Working entries are arbitrary-precision integers. The forward
+counts and transforms have \(O(n\log n)\)-bit values by bounding
+them with the total number of ordered hierarchies times the
+number of subsets. The evaluated reverse entries also have
+polynomial bit length: each layer multiplies by forward entries
+and sums a number of terms at most polynomial in \(n\) times
+\(2^N\), so even an absolute bound with no cancellations gives
+\(O(n^2\log n)\) bits after all layers.
+
+\section{Decisions and reductions}
+Let \(b\) be the total number of binary displaying trees.
+Compatibility is \(b>0\). Definitiveness is \(b=1\): every
+nonbinary displaying tree would have several binary
+refinements still displaying the quartets. If \(b>1\), take
+one displaying tree. One of its nontrivial splits must be
+optional, since otherwise every binary displayer has all
+of its \(n-3\) splits and is the same tree. Forbid that
+optional split by setting its flag to zero and repeat the
+forward pass to obtain a different displaying witness. For possible
+identification, suppose \(b>0\). Form the tree whose
+nontrivial splits occur in all \(b\) binary trees. The
+split-equivalence theorem guarantees such a tree, since
+these splits are a subset of the splits of any one solution.
+
+\begin{theorem}[Identification test]
+A compatible system identifies a tree if and only if the tree
+of its forced splits displays the system.
+\end{theorem}
+\begin{proof}
+The intersection of all binary refinements of a tree has
+exactly that tree's splits. Indeed, if an extra split occurs
+in one refinement, a nearest-neighbour interchange across
+its extra edge gives a binary refinement with the same
+other splits and without that split. Any displaying tree
+has all its binary refinements among the counted trees,
+so it contains every forced split. Thus if the forced-split
+tree displays the system it is identified. Conversely, if
+\(Q\) identifies \(T\), every binary refinement of \(T\)
+displays \(Q\), and every binary displayer refines \(T\).
+Their intersection is therefore exactly \(T\)'s splits.
+\end{proof}
+
+For example, on five labels, \(01|23,01|24,01|34\) have
+three binary displayers. The forced split
+\(\{0,1\}|\{2,3,4\}\) alone displays them. The set identifies
+a one-split tree but does not determine a unique binary tree.
+A quartet is possible if some split with positive count
+separates its two pairs. On any four-set, a resolution is
+forced if the other two are impossible and \(b>0\).
+
+\begin{theorem}[Counting and exact-one complexity]
+Counting legal unrooted binary trees for a paired edge-coloured
+quartet graph is \(\#\mathrm P\)-complete under parsimonious
+reductions. The language of graphs with exactly one legal binary
+tree is \(\mathrm{US}\)-complete under deterministic polynomial-time
+many-one reductions.
+\end{theorem}
+\begin{proof}
+For membership use one certificate per unrooted binary tree,
+for example its sorted list of nontrivial split masks oriented
+away from the fixed anchor. Verify a compatible split family
+of size \(n-3\) and check each cut by its colours. The list
+identifies the tree uniquely. Thus the count is a \(\#\mathrm P\)
+function and the exact-one predicate belongs to \(\mathrm{US}\),
+the class of exact-one polynomial witness predicates
+\cite[\S1]{us}.
+Bonet, Linz and St.~John \cite[\S2 and Theorem 5, Claim 2]{bonet}
+give ASP-completeness of Quartet Compatibility. Their
+reduction transforms satisfiability through constrained
+betweenness with a bijection on solution sets. Adding the two
+edges of each quartet colour preserves that count by the cut
+lemma. Composing gives a parsimonious map from Boolean formulae
+to these graphs, so the two claims follow from counting SAT
+and exactly-one SAT completeness. Their construction even
+forces every binary displayer to be a caterpillar, so the
+hardness maps into that family. This classification makes no
+identification of \(\mathrm{US}\) with \(\mathrm{DP}\).
+\end{proof}
+
+The supplied-witness Quartet Challenge is the separate coNP-complete
+problem in Bonet et al., Corollary 6, and in the chordal-sandwich proof
+of Habib and Stacho \cite[Theorem 1]{habib}. The algorithm here
+works without that supplied tree.
+
+\section*{Scope and credits}
+The source question was posed by Stefan Gr\"unewald, Peter J.
+Humphries and Charles Semple. The-Anh Vu-Le directed this work.
+Codex assisted with the derivation, literature audit, paper, solver,
+checks and Lean draft. The bounds are for exact simultaneous counts.
+The Python prototype has exponential memory. Benchmarking on large
+inputs and a formal machine-complexity verification remain open.
+Lean and Comparator were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{ghs} S. Gr\"unewald, P. J. Humphries and C. Semple.
+Quartet compatibility and the quartet graph. \emph{Electron. J. Combin.}
+15:R103, 2008. \href{https://doi.org/10.37236/827}{DOI}.
+\bibitem{thesis} D. Bryant. Building trees, hunting for trees, and comparing trees.
+PhD thesis, University of Canterbury, 1997.
+\href{https://doi.org/10.26021/2479}{DOI}.
+\bibitem{hunting} D. Bryant. Hunting for trees in binary character sets.
+\emph{J. Comput. Biol.} 3:275--288, 1996.
+\href{https://doi.org/10.1089/cmb.1996.3.275}{DOI}.
+\bibitem{weighted} D. Bryant and M. Steel. Constructing optimal trees from
+quartets. \emph{J. Algorithms} 38:237--259, 2001.
+\href{https://doi.org/10.1006/jagm.2000.1133}{DOI}.
+\bibitem{bhkk} A. Bj\"orklund, T. Husfeldt, P. Kaski and M. Koivisto.
+Fourier meets M\"obius: fast subset convolution.
+\emph{STOC}, pp.~67--74, 2007.
+\href{https://doi.org/10.1145/1250790.1250801}{DOI}.
+\bibitem{bonet} M. L. Bonet, S. Linz and K. St.~John.
+The complexity of finding multiple solutions to betweenness and
+quartet compatibility. \emph{IEEE/ACM Trans. Comput. Biol. Bioinf.}
+9:273--285, 2012. \href{https://doi.org/10.1109/tcbb.2011.108}{DOI}.
+\bibitem{habib} M. Habib and J. Stacho.
+Unique perfect phylogeny is intractable.
+\emph{Theor. Comput. Sci.} 476:47--66, 2013.
+\href{https://doi.org/10.1016/j.tcs.2012.12.048}{DOI}.
+\bibitem{us} A. Blass and Y. Gurevich.
+On the unique satisfiability problem.
+\emph{Inf. Control} 55:80--88, 1982.
+\href{https://doi.org/10.1016/S0019-9958(82)90439-9}{DOI}.
+\end{thebibliography}
+\end{document}
