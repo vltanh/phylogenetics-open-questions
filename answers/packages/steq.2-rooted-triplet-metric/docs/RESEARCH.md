@@ -1,0 +1,15 @@
+# Source review for steq.2
+
+STEQ §2.1 averages per-gene counts of separating unrooted quartets over genes containing the taxon pair; §5, p. 15 calls for a triplet-based distance extension. The scalable source algorithm avoids explicit quartet enumeration. A rooted metric retains the root and uses relatively few witness triples per pair. [STEQ paper](https://doi.org/10.64898/2026.02.27.708511)
+
+## Published results
+
+- Rhodes's Theorem 1 gives twice the number of separating rooted triples plus two as an exact ultrametric of a tree. Remark 13 specifies an UPGMA-compatible distance supertree, and Section 7 after Algorithm 2 introduces the modal-rooted-triple consensus RTDC. Its consistency follows from recovery of each modal triple under the coalescent, as in Degnan et al., Theorem 3. [Rooted triple distance and RTDC](https://doi.org/10.1109/TCBB.2019.2917204) · [Modal triplet consistency](https://doi.org/10.1093/sysbio/syp008)
+- Yourdkhani and Rhodes, Theorem 3.1 and Remark 5.4, construct an additive weighted rooted-triple distance and its consensus analog for recovering the rooted topology and internal lengths. STEQ cites them in its introduction and discusses the enumeration cost. Sayyari and Mirarab derive different anchored distances for unrooted quartets. These papers support the prior method and the comparison; the draft uses an extremal rooted witness and two jointly sufficient anchors. [Weighted rooted-triplet consensus](https://doi.org/10.1007/s11538-020-00773-4) · [Unrooted quartet anchoring](https://doi.org/10.1186/s12864-016-3098-z)
+- Rhodes's Remark 17 warns that directly averaging rooted-triplet distances can be inconsistent, citing Allman, Degnan and Rhodes's descendant-count caterpillar example. The draft provides exact finite coalescent parameters for a smaller rooted UPGMA failure and for a wrong four-point preference in their five-taxon shape. [Discussion of averaging](https://doi.org/10.1109/TCBB.2019.2917204) · [Descendant-count example pp. 52–53](https://arxiv.org/abs/1204.4413)
+
+## Draft scope
+
+The two-anchor estimator assumes rooted loci, one lineage per species per locus and positive internal species edges. Missingness is independent of the locus topology, with positive joint coverage of each triple. The result gives a rooted ultrametric and identifies original internal coalescent lengths by log ratios. It does not infer original pendant lengths from topologies alone. The two-pass computation does not enumerate triples outside the two chosen anchors. Empirical error behavior from gene-tree estimation, unrooted gene inputs, and correlated/asymmetric taxon loss are beyond the consistency theorem.
+
+The all-state exact-ID and semantic PR searches found no prior package. The prototype verifies exact population distances, positive-finite branch counterexamples, and pair counts against independent rooted LCA enumeration. A seeded six-taxon MSC replay with independent missingness returns the correct rooted topology. Raw distances and merge weights are kept exact when the observations are rational counts.
