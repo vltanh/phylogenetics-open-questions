@@ -1,0 +1,337 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Diag}{\operatorname{Diag}}
+\newcommand{\one}{\mathbf 1}
+\title{Binary-level cuts for the balanced minimum evolution SDP}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We derive three families of cuts for Skums's balanced
+minimum evolution relaxation. A cross-level semidefinite
+inequality encodes the two children of each internal
+cluster. At the deepest level the relaxation contains
+a fractional matching, so odd-set cuts follow by a
+minimum odd cut computation. On the balanced height cap,
+per-level subset cuts make the relaxation exact for any
+single-split objective. Exact rational certificates show
+that the semidefinite and matching cuts are independent
+over the native relaxation. A single matching cut closes
+a strict eight-leaf objective gap.
+\end{abstract}
+
+\section{Native model and notation}
+Skums~\cite[Section 4, p. 8]{skums} asks for stronger
+problem-specific cuts for his BME semidefinite relaxation.
+Use the published equations (9)--(32). A rooted full binary
+tree has $n\ge2$ labeled leaves, root depth zero and leaf
+depths $1\le\rho_i\le K$. Write $f_i=2^{-\rho_i}$.
+At level $k$, let $B_k(i,j)=1$ when $i,j$ descend
+from the same vertex at depth $k$ and zero otherwise.
+A leaf of depth less than $k$ is absent at that level.
+The exact lifted matrices are
+\[
+ Y_k=ff^{\mathsf T}\circ B_k,quad Z=Y_0,
+ \qquad s_i^{(k)}=f_i^2\mathbf 1_{\rho_i\ge k},
+ \quad z_i^{(k)}=f_i\mathbf 1_{\rho_i\ge k}.
+\]
+In the native relaxation $P_{i,d}$ is the
+depth distribution. Equations (9)--(13) define
+the corresponding truncated moments, Eq. (17) gives
+$Y_k\one=2^{-k}z^{(k)}$, Eqs. (20)--(21) give
+$\diag Y_k=s^{(k)}$, and Eq. (22) nests $Y_k$ entrywise.
+For $k=0$ use $z^{(0)}=z$, $s^{(0)}=s$.
+All $Y_k$ are positive semidefinite and entrywise
+nonnegative. The objective is the ordered-pair sum
+$\sum_k\beta_k\langle D,Y_k\rangle$. The rooted
+coefficients are $\beta_0=1$ and
+$\beta_k=4^k-4^{k-1}$ for $k\ge1$. For the unrooted
+objective Skums uses $\beta_0=\beta_1=2$ and the
+same coefficients thereafter. All coefficients
+are nonnegative.
+
+\section{A semidefinite relation between levels}
+\begin{theorem}[Binary-child cuts]\label{thm:haar}
+For every $k=0,\dots,K-1$, the following inequality
+is valid for the convex hull of exact tree lifts:
+\begin{equation}\label{eq:haar}
+ H_k:=2Y_{k+1}-Y_k+\Diag(s^{(k)}-s^{(k+1)})
+ \succeq0.
+\end{equation}
+The native constraints already give $H_k\one=0$
+and
+$\sum_{k=0}^{K-1}2^kH_k=\Diag(z)-Z$.
+\end{theorem}
+\begin{proof}
+In an exact tree let $a,b$ be the vectors $f$
+restricted to the two child blocks of an internal
+vertex at depth $k$. Its contribution to
+$2Y_{k+1}-Y_k$ is
+$2aa^{\mathsf T}+2bb^{\mathsf T}-
+(a+b)(a+b)^{\mathsf T}=(a-b)(a-b)^{\mathsf T}$.
+A leaf terminating at depth $k$ contributes one
+negative diagonal entry $-f_i^2$, exactly
+canceled by the added diagonal. Summing proves
+the inequality and shows why binary branching
+matters.
+
+By Eq. (17) the row sums of the first two terms
+are $-2^{-k}(z^{(k)}-z^{(k+1)})$.
+The moment formulas imply
+$s^{(k)}-s^{(k+1)}=2^{-k}(z^{(k)}-z^{(k+1)})$,
+so the row sums cancel. For the second identity,
+the matrix terms telescope to $2^KY_K-Z$.
+The deepest matrix is diagonal: its row sum and
+diagonal both equal $4^{-K}P_{i,K}$ and its
+entries are nonnegative. Its diagonal combined
+with the telescoping diagonal terms gives
+$\Diag(s^{(0)}+\sum_{k=1}^K 2^{k-1}s^{(k)})$.
+For a depth atom $d$ the coefficient is
+$4^{-d}(1+\sum_{k=1}^d2^{k-1})=2^{-d}$, which
+is the coefficient defining $z$.
+\end{proof}
+
+An SDP solver can add only violated scalar cuts.
+Given a vector $v$ with $v^\mathsf{T}H_kv<0$ at
+a candidate, add $v^\mathsf{T}H_kv\ge0$, a linear
+constraint on existing variables. An eigenvector
+or a rational certificate from a Schur complement
+gives such a vector. All levels can be screened
+independently, and their known zero row sums allow
+the search on $\one^\perp$.
+
+\section{Exactly separating the deepest matching}
+Define a symmetric, zero-diagonal matrix $M$ by
+\begin{equation}\label{eq:M}
+ M_{ij}=4^K(Y_{K-1}(i,j)-Y_K(i,j)),\qquad i\ne j .
+\end{equation}
+
+\begin{theorem}[Deepest cherry cuts]\label{thm:odd}
+For an exact tree $M$ is the incidence matrix of the
+matching consisting of cherries at depth $K$. For every
+native SDP point, $M\ge0$ and
+$\sum_{j\ne i}M_{ij}=P_{i,K}\le1$.
+The following cuts are valid for every tree lift:
+\begin{equation}\label{eq:odd}
+ \sum_{i<j,\ i,j\in S}M_{ij}\le (|S|-1)/2
+ \quad\text{for every odd }S.
+\end{equation}
+Together with nonnegativity and degree bounds,
+these linear inequalities are the matching
+polytope constraints on $M$.
+They can be separated by one minimum odd cut
+problem with $n+1$ vertices.
+\end{theorem}
+\begin{proof}
+In a full binary tree a leaf at depth $K$ has
+a leaf sibling since the tree cannot have depth
+$K+1$. Two distinct leaves at level $K-1$ in the
+same cluster therefore contribute to $Y_{K-1}$
+only if they form a deepest cherry.
+Their dyadic product is $4^{-K}$.
+Thus $M$ encodes exactly those cherries.
+For any native feasible point, nesting implies
+nonnegativity. Using the row sums and removing
+the diagonal difference, the unscaled row sum is
+\[
+ 2^{-(K-1)}z_i^{(K-1)}-2^{-K}z_i^{(K)}
+ -(s_i^{(K-1)}-s_i^{(K)})=4^{-K}P_{i,K}.
+\]
+The odd-set inequality counts that a matching on
+an odd vertex subset leaves at least one vertex
+unused internally. The polytope statement is
+Edmonds's matching theorem~\cite{edmonds}.
+The resulting matching-polytope inequalities
+are necessary conditions for the joint tree lift.
+
+For separation let $d_i=\sum_j M_{ij}$.
+Build a weighted graph with ordinary edge capacities
+$M_{ij}$ and one additional vertex $o$ joined to
+each $i$ with capacity $1-d_i$. For any subset $S$
+of taxa the cut separating $S$ from $o$ has
+capacity
+\[
+  \sum_{i\in S,j\notin S}M_{ij}+\sum_{i\in S}(1-d_i)
+  = |S|-2\sum_{i<j,\ i,j\in S}M_{ij}.
+\]
+Cut~\eqref{eq:odd} is violated exactly when this
+quantity is less than one for odd $S$.
+Use all original vertices as odd terminals and
+add $o$ to the terminal set if their number is
+odd. The terminal set has even size, so an odd
+cut remains odd on complementation and can be
+read on its side avoiding $o$.
+The minimum odd-cut algorithm of Padberg and
+Rao~\cite{pr} scans the fundamental cuts of a
+Gomory--Hu cut tree. It returns a violated odd
+set or certifies that all these cuts hold.
+\end{proof}
+
+The separation adds one linear inequality without
+auxiliary SDP variables. The cut tree can be
+constructed by $n$ minimum-cut calculations in the
+augmented graph~\cite{gusfield}; only the least
+odd cut is needed at a candidate point.
+
+\section{Balanced cap and objective-aware cuts}
+Suppose $n=2^K$. The native depth variables and
+Kraft equality already force every leaf to have
+depth $K$: all $z_i\ge2^{-K}$ and their sum
+is one, so every $P_{i,K}=1$.
+Write $U_k=n^2Y_k$ and $d_k=n/2^k$.
+Exact lifts partition the taxa into depth-$k$
+blocks of size $d_k$. Native constraints give
+$U_k\one=d_k\one$, diagonal entries one, and
+$0\le U_{k+1}\le U_k\le\one\one^\mathsf T$
+entrywise. The deepest layer $U_K$ is the identity.
+
+\begin{theorem}[Subset cuts and exact split objectives]\label{thm:subset}
+For any subset $S$ with $m=|S|$, put
+$r_k=m\bmod d_k$. The following linear inequalities
+are valid for all balanced-cap tree lifts:
+\begin{equation}\label{eq:subset}
+ \sum_{i\in S,j\notin S}U_k(i,j)
+ \ \ge\ r_k(d_k-r_k),\qquad 0\le k\le K.
+\end{equation}
+Adding only these cuts for a chosen $S$ suffices
+to give the exact capped optimum for the
+dissimilarity $D_{ij}=|\mathbf 1_{i\in S}-\mathbf 1_{j\in S}|$,
+for both native objectives. At $k=K-1$ the cut
+is the deepest odd-set cut when $m$ is odd.
+\end{theorem}
+\begin{proof}
+If a level-$k$ block contains $x$ members of $S$,
+it contributes $x(d_k-x)$ to the crossing sum.
+The $x$ values are integers between zero and $d_k$
+and sum to $m$. Transferring one unit from a
+smaller positive occupancy to a larger occupancy
+below capacity decreases their total crossing
+cost, since the summand is concave. Concentrate
+all but one nonzero occupancy at capacity to give
+exactly $r_k(d_k-r_k)$.
+
+Place the members of $S$ first in the leaf order
+of a complete depth-$K$ binary tree. At each
+depth, its equally sized consecutive blocks
+have at most one mixed block, so it attains all
+the bounds together. The objective is
+$2n^{-2}\sum_k\beta_k\sum_{i\in S,j\notin S}U_k(i,j)$
+with nonnegative coefficients $\beta_k$, so the
+same tree attains the lower bound. For $d_k=2$ a nonzero
+remainder is one and the crossing bound is
+one, which is the perfect-matching odd cut.
+\end{proof}
+
+The cuts need only be instanced at the input splits
+of interest. With a known sum of nonnegative split
+dissimilarities one can add the cuts for those
+subsets as needed. Exactness above concerns a
+single split. No uniform claim is made about
+separation over all subsets at every balanced level.
+
+\section{Exact certificates of strictness}
+For $n=8$ and $K=3$, take $U_0=J$ (all ones)
+and $U_3=I$ in both examples below. All matrices
+have diagonal one and the mandated row sums.
+The depth distribution is concentrated at three
+and $Z=J/64$. Thus the remaining depth moments,
+Shor lift and McCormick inequalities hold exactly.
+The two witnesses are in the native SDP.
+
+\paragraph{The binary-child cut is independent.}
+Partition the taxa into two size-four groups.
+In $U_1$ use $2/3$ within each group off
+diagonal and $1/4$ between groups. In $U_2$
+use zero within and $1/4$ between. These matrices
+are semidefinite by their invariant subspaces:
+constant, between-group contrast, and vectors
+summing to zero in each group. The corresponding
+eigenvalues of $U_1$ are $4,2,1/3$, and
+of $U_2$ are $2,0,1$. The deepest off-diagonal
+matrix is a mixture of cross-group perfect
+matchings, so it obeys all odd-set cuts.
+On the between-group contrast the matrix
+$2U_2-U_1$ has eigenvalue $-2$, violating
+the level-one binary-child cut.
+
+\paragraph{The matching cut is independent and changes the objective.}
+Use groups $S$ and $\bar S$ of sizes three and five.
+The off-diagonal entries in $(S\times S,\bar S\times
+\bar S,S\times\bar S)$ are $(1,3/5,1/5)$ for $U_1$ and
+$(1/2,1/4,0)$ for $U_2$.
+Each $U_k$ is positive semidefinite by the same
+within-group and two-dimensional quotient decomposition.
+All binary-child cuts hold. At $k=0$, $2U_1-J$ is
+zero on constants and equals $2U_1$ on their
+orthogonal complement. At $k=2$, $2I-U_2$
+is positive semidefinite since $U_2$ is symmetric
+nonnegative with row sum two. At $k=1$, $2U_2-U_1$
+has within-group eigenvalues $1,11/10$ and
+quotient block
+$\left(\begin{smallmatrix}1&-\sqrt{15}/5\\
+ -\sqrt{15}/5&3/5\end{smallmatrix}\right)$,
+which is positive semidefinite with determinant zero.
+But the triangle on $S$ has matching weight
+$3/2>1$.
+
+For the split $S\mid\bar S$ the unrooted
+objective of this point is $9/8$:
+the level crossing counts are $15,3,0,0$ and
+the weights are $2,2,12,48$, with overall
+factor $2/64$. This is the native optimum,
+since any native point has level-one crossing
+mass at least $3$ by the row sums and entry
+bounds, and nonnegative deeper mass.
+This benchmark was analyzed as a comparison
+of relaxations in~\cite{sdpcompare}.
+Adding the single odd-set cut on $S$ makes
+the level-two mass at least one. The objective
+then has lower bound $3/2$, attained by the
+balanced tree from Theorem~\ref{thm:subset}.
+This cut therefore repairs the full gap in
+the native objective for the example at the
+given logarithmic cap.
+
+\paragraph{Credits.}
+Pavel Skums posed the stronger-cuts question and
+developed the native SDP. The-Anh Vu-Le directed
+this work. OpenAI Codex helped develop the proofs
+and drafted the manuscript, checks and Lean targets.
+
+\begin{thebibliography}{9}
+\bibitem{skums}
+P. Skums. Phylogenetic inference under the balanced minimum
+evolution criterion via semidefinite programming.
+\emph{Bioinformatics} 42(8), btag591, 2026.
+\href{https://doi.org/10.1093/bioinformatics/btag591}{doi:10.1093/bioinformatics/btag591}.
+
+\bibitem{edmonds}
+J. Edmonds. Maximum matching and a polyhedron with
+0,1-vertices. \emph{J. Res. Nat. Bur. Standards B}
+69B, 125--130, 1965.
+\href{https://doi.org/10.6028/jres.069B.013}{doi:10.6028/jres.069B.013}.
+
+\bibitem{pr}
+M. W. Padberg and M. R. Rao. Odd minimum cut-sets and
+b-matchings. \emph{Mathematics of Operations Research}
+7, 67--80, 1982.
+\href{https://doi.org/10.1287/moor.7.1.67}{doi:10.1287/moor.7.1.67}.
+
+\bibitem{gusfield}
+D. Gusfield. Very simple methods for all pairs network
+flow analysis. \emph{SIAM J. Comput.} 19, 143--155, 1990.
+\href{https://doi.org/10.1137/0219009}{doi:10.1137/0219009}.
+
+\bibitem{sdpcompare}
+T.-A. Vu-Le. Exact quartet and split comparisons for two
+BME relaxations. Draft, 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1876}{GitHub PR 1876}.
+\end{thebibliography}
+\end{document}
