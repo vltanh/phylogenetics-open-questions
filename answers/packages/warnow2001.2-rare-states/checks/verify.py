@@ -1,6 +1,7 @@
 """Check the equal-input coupling bound and the quartet separation ingredients."""
 
 from fractions import Fraction as F
+from collections import defaultdict, deque
 from functools import lru_cache
 from itertools import combinations, product
 import json
@@ -20,6 +21,44 @@ def leaf_order(tree):
     if isinstance(tree, int):
         return (tree,)
     return sum((leaf_order(child) for child in tree), ())
+
+
+def check_bounded_depth():
+    checked = 0
+    for length in range(1, 65):
+        for tree in tree_pair(length):
+            graph = defaultdict(set)
+
+            def visit(node, path):
+                if isinstance(node, int):
+                    return
+                for index, child in enumerate(node):
+                    target = path + (index,)
+                    graph[path].add(target)
+                    graph[target].add(path)
+                    visit(child, target)
+
+            visit(tree, ())
+            for start, neighbors in graph.items():
+                if len(neighbors) == 1:
+                    continue
+                for blocked in neighbors:
+                    if len(graph[blocked]) == 1:
+                        continue
+                    queue = deque([(start, 0)])
+                    seen = {blocked, start}
+                    while queue:
+                        vertex, distance = queue.popleft()
+                        if len(graph[vertex]) == 1:
+                            assert distance <= 2
+                            break
+                        new = graph[vertex] - seen
+                        seen.update(new)
+                        queue.extend((child, distance + 1) for child in new)
+                    else:
+                        raise AssertionError('internal-edge component has no leaf')
+            checked += 1
+    return checked
 
 
 def subtree_pruner(matrix):
@@ -135,6 +174,7 @@ if __name__ == "__main__":
     print(json.dumps({
         "exact_total_variation_instances": len(cases),
         "exact_total_variations": cases,
+        "literal_bounded_depth_trees": check_bounded_depth(),
         "literal_quartet_covariances_checked": quartet_checks(),
         "hellinger_event_inequality_checks": hellinger_event_checks(),
     }, indent=2, sort_keys=True))
