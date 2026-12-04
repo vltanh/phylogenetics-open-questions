@@ -45,7 +45,7 @@ class Network:
     def check_tree_child(self):
         for v, children in self.children.items():
             parents = self.parents[v]
-            expected = {(0, 2)} if v == self.root else {(1, 0), (1, 2), (2, 1)}
+            expected = {(0, 0), (0, 2)} if v == self.root else {(1, 0), (1, 2), (2, 1)}
             assert (len(parents), len(children)) in expected
             assert not children or any(len(self.parents[w]) == 1 for w in children)
             assert v not in self.descendants(v)
