@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{An exponential metric integrality gap for the balanced minimum evolution SDP}
+\author{The-Anh Vu-Le (project direction)\\OpenAI Codex (AI-assisted research and drafting)}
+\date{December 4, 2026. Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Skums's semidefinite relaxation of balanced minimum evolution has worst-case multiplicative gap of order \(2^K\) over metric inputs, for height caps \(K\) with \((4/3)^K\ge4n\). The result holds for both the rooted and unrooted objectives and includes the default cap \(K=n-1\) for sufficiently large \(n\). An exact fractional construction realizes the lower bound on distances from a binary tree with strictly positive edge lengths. A matching upper bound follows from the dyadic McCormick lower envelope and the triangle inequality. The relaxation is exact in several small cases and on additive metrics whose tree fits the perfectly balanced cap. In the unrooted formulation, adding the known BME cut inequalities makes the relaxation exact for additive tree metrics and gives a gap of at most two on general metric inputs at the default cap.
+\end{abstract}
+
+\section{Formulation}
+Skums \cite{skums}, Section~4, asks for theoretical integrality-gap and tightness guarantees. We use the journal's formulation (32) with constraints (9)--(31), corresponding to (28) and (6)--(27) of the arXiv version. The exact tree objective is \(\sum_{ij}D_{ij}2^{-d_T(i,j)}\), with ordered pairs and zero diagonal. Under a height cap \(K\), the unrooted exact problem uses trees admitting a rooting within that cap, and counts path length after suppressing that root. In the rooted exact problem the root remains and counts as a subdivision of one edge.
+
+Put \(L=2^{-K}\). The SDP has depth laws \(P_{i,d}\), \(1\le d\le K\), with row sums one, and the first and second moments of the dyadic weights and their tails,
+\[
+ z_i^{(k)}=\sum_{d\ge\max(1,k)}2^{-d}P_{i,d},\quad
+ s_i^{(k)}=\sum_{d\ge\max(1,k)}4^{-d}P_{i,d},\quad
+ q_i^{(k)}=\sum_{d\ge\max(1,k)}P_{i,d}.
+\]
+Write \(z_i=z_i^{(0)}\), \(s_i=s_i^{(0)}\). The equations include \(\sum_i z_i=1\), \(Z\mathbf1=z\), \(Y^{(k)}\mathbf1=2^{-k} z^{(k)}\), \(Y^{(0)}=Z\), and \(\operatorname{diag}(Y^{(k)})=s^{(k)}\). The matrices are nonnegative and PSD, entrywise nested, and bounded above by \(Z\), whose entries are also at most the two relevant first moments. The two Shor lifts require \(Z-zz^\top\succeq0\) and \(q_i^{(k)}s_i^{(k)}\ge(z_i^{(k)})^2\). The McCormick envelope for \(Z_{ij}\) uses \(z_i,z_j\in[L,1/2]\).
+
+The aggregate \(W=\sum_{k=0}^K\beta_kY^{(k)}\) determines the SDP objective \(\langle D,W\rangle\). In the unrooted case \(\beta_0=\beta_1=2\), in the rooted case \(\beta_0=1,\beta_1=3\), and in both cases \(\beta_k=3\cdot4^{k-1}\) for \(k\ge2\). An integral lift of a tree gives \(W_{ij}=2^{-d_T(i,j)}\). Leahy and Skums \cite{leahy} subsequently give a compact integral formulation with rooted binary encoding. That formulation optimizes over exact trees and does not give a bound on the original SDP value.
+
+\begin{lemma}[Off-diagonal mass]\label{lem:mass}
+For any feasible point, \(W_{ii}=1\), and the sum of the off-diagonal entries of row \(i\) is \(1/2\) unrooted and \((1-z_i)/2\) rooted. Hence the respective total off-diagonal masses are \(n/2\) and \((n-1)/2\).
+\end{lemma}
+\begin{proof}
+For a depth \(d\ge1\), \(\sum_{k=0}^d\beta_k=4^d\), proving the diagonal assertion after summing over depths. Its contribution to the row-sum coefficient is \(2^{-d}\sum_{k=0}^d\beta_k2^{-k}\). The geometric sum is \(3/2\) in the unrooted case and \(3/2-2^{-d-1}\) in the rooted case. Sum each against \(P_{i,d}\) and subtract the diagonal.
+\end{proof}
+
+\section{Upper bound over metrics}
+\begin{theorem}\label{thm:upper}
+For every \(n\ge3\), every cap admitting a tree, and every nonzero metric dissimilarity matrix, the ratio of the exact optimum to the SDP optimum is at most \(2/L\), in both formulations.
+\end{theorem}
+\begin{proof}
+Let \(M=\sum_{ij}D_{ij}>0\) and \(a_i=\sum_j D_{ij}\). The triangle inequality gives \(M\le2n a_i\) for each \(i\). The lower McCormick envelope gives
+\[
+ Z_{ij}\ge L(z_i+z_j)-L^2\ge L^2
+ \quad(i\ne j).
+\]
+All objective terms from higher levels are nonnegative. Hence any feasible value is at least
+\[
+ \beta_0\max\left\{L^2M,\;
+ 2L\sum_i z_i a_i-L^2M\right\}
+ \ \ge\ \beta_0 M\max\{L^2,L/n-L^2\}
+ \ \ge\ \frac{\beta_0 LM}{2n}.
+\]
+The last step uses the average of the two arguments. For an exact upper bound, relabel any tree satisfying the cap uniformly at random. By Lemma~\ref{lem:mass}, its expected score is \(M/(2(n-1))\) unrooted and \(M/(2n)\) rooted. Take a relabelling with at most that score and divide by the SDP lower bound. This gives the stated estimate. Without the triangle inequality the same argument still gives the bound \(1/(2(n-1)\beta_0 L^2)\) by retaining only the first McCormick lower bound above.
+\end{proof}
+
+\section{A feasible point with tiny cut mass}
+\begin{theorem}\label{thm:lower}
+Let \(n\ge6\) and \((4/3)^K\ge4n\). There is a strictly positive binary additive metric for which the gap is at least \(1/(25L)\), for both objectives. In particular the metric gap is \(\Theta(2^K)\) in this regime, and is \(\Theta(2^n)\) at \(K=n-1\) for all \(n\ge32\).
+\end{theorem}
+\begin{proof}
+Put \(A=\{1,2,3\}\) and \(B=[n]\setminus A\). Use the same depth law at every leaf. At depths \(2,\dots,K\), take a conditional law proportional to \((4/3)^d\). Its mean dyadic weight \(f\) is at most \((4/3)(3/4)^K\le1/(3n)\): the numerator is at most \(\sum_{d\ge2}(2/3)^d=4/3\), and the denominator is at least \((4/3)^K\). Put probability \((1/n-f)/(1/2-f)\) at depth one, and the remaining mass in that conditional law. Then \(z=1/n\) at every leaf. The shallow contribution to \(z\) is at least \(2z/3\), so the common second moment satisfies \(z/3\le s\le z/2\). Also \(L\le(3/4)^K\le z/4\).
+
+For \(k\ge2\) the truncated moments come only from the geometric law. Writing \(h=K-k+1\), its two geometric sums give
+\[
+ \frac{2^k s^{(k)}}{z^{(k)}}=
+ \frac12\frac{1-(1/3)^h}{1-(2/3)^h}\ge \frac12.
+\]
+Partition all matrix coordinates into the two groups of sizes \(b\in\{3,n-3\}\). Set \(C=L(2z-L)\). Give \(Z\) diagonal \(s\), cross-group entries \(C\), and within-group off-diagonal entries
+\[
+ u_b=\frac{z-s-(n-b)C}{b-1}.
+\]
+It has the required row sum \(z\). Because \(nC\le2L\le z/2\), one has \(C\le u_b\le z/3\). Indeed the lower bound is equivalent to \(z-s\ge(n-1)C\), and the upper uses \(s\ge z/3\) and \(b\ge3\). Both cross and within entries satisfy the McCormick bounds: the effective lower is \(C\) since \(z-1/4\le0\), and the upper is \(z/2+Lz-L/2\ge3z/8\). If the envelope is applied to diagonal entries, it follows by averaging the envelope of \(w^2\) for \(L\le w\le1/2\).
+
+The eigenvalue on contrasts within a group is \(s-u_b\ge0\), as \(bs\ge z\). On the subspace of vectors constant within each group the action is \((z-nC)I+C\mathbf1\mathbf1^\top\), hence \(Z\succeq0\). Let \(\bar z=z\mathbf1\). Because \(Z\mathbf1=\bar z\) and \(nz=1\), the first Shor lift follows from the semidefinite Cauchy--Schwarz inequality against \(\mathbf1\), or from the identity
+\[
+ v^\top(Z-\bar z\bar z^\top)v
+ =\bigl(v-(v^\top\bar z)\mathbf1\bigr)^\top Z
+   \bigl(v-(v^\top\bar z)\mathbf1\bigr).
+\]
+
+For every \(k\ge1\), set all cross entries of \(Y^{(k)}\) to zero, its diagonal to \(s^{(k)}\), and the within-group off-diagonal entries to
+\[
+ v_{b,k}=\frac{2^{-k}z^{(k)}-s^{(k)}}{b-1}.
+\]
+The row sums are correct. Nonnegativity follows since each weight in the tail is at most \(2^{-k}\). Each block is PSD because \(bs^{(k)}\ge2^{-k}z^{(k)}\), using \(s\ge z/3\) when \(k=1\) and the geometric bound when \(k\ge2\). Diagonals are nonincreasing with \(k\). For the other entries,
+\[
+ (b-1)(v_{b,k}-v_{b,k+1})=2^{-k-1} z^{(k+1)}\ge0.
+\]
+The first-level within entries are at most \(u_b\), since \((n-b)C\le z/2\). This proves entrywise nestedness starting at \(Y^{(0)}=Z\) and the coupling bounds, since every nonnegative entry of \(Z\) is at most its row sum \(z\). The remaining Schur inequalities follow from the moment definitions by Cauchy--Schwarz. Thus this is an exact feasible point of the native SDP.
+
+Now take the split pseudometric \(D^0\) which is one across \(A\mid B\) and zero otherwise. On the witness, its objective is at most \(2\beta_0\cdot3(n-3)C\le12\beta_0 L\). For every unrooted binary tree the objective on this pseudometric is at least one. Indeed it is half the expected length of a compatible circular tour, by Semple and Steel's circular-order formula \cite{semple} and Fiorini and Joret \cite{fiorini}, Lemma~2.1, converted from their normalization. Every tour crosses the split at least twice. A tree displaying the split attains one, since every compatible tour crosses it twice. In the rooted model each coefficient is at least half that of the suppressed tree, so every objective on \(D^0\) is at least \(1/2\).
+
+For a positive additive metric, choose a binary tree displaying the split with balanced subtrees on the two sides, put weight one on the split edge, and add weight \(L/(2n^2)\) to every edge. This adds at most \(L/n\) to any input entry. The tree is within the cap when rooted on the split edge, since its height is at most \(1+\lceil\log_2 n\rceil\). The additive perturbation raises the witness score by at most \(L/2\) by Lemma~\ref{lem:mass}, and all tree scores can only increase. Hence the unrooted ratio is at least \(1/(25L)\) and the rooted ratio is at least \((1/2)/((25/2)L)=1/(25L)\). The height condition holds for \(K=n-1\), \(n\ge32\), by the check at 32 and monotonicity of \(n(3/4)^{n-1}\).
+\end{proof}
+
+\section{Exact cases and cut strengthening}
+\begin{theorem}\label{thm:exact}
+The native unrooted relaxation is exact on three taxa at every feasible cap, and the rooted relaxation is exact on three taxa at \(K=2\). Both formulations are exact on four taxa at \(K=2\).
+\end{theorem}
+\begin{proof}
+For three taxa, the unrooted row sums force every off-diagonal entry to be \(1/4\). In the rooted case they force \(W_{ij}=z_k/2\) for the third taxon \(k\). At \(K=2\), \(z_i\in[1/4,1/2]\) with sum one, so \(z\) is a convex combination of permutations of \((1/2,1/4,1/4)\). These permutations give the three rooted trees and their aggregate matrices.
+
+For four taxa at \(K=2\), the cap and Kraft equality force all leaves to depth two. Then \(Z\) has diagonal \(1/16\), row sum \(1/4\), and its PSD constraints bound each entry above by \(1/16\). Every entry attains that bound. The level-two matrix is diagonal by its row sums and nonnegativity. The scaled off-diagonal part of \(Y^{(1)}\), with scale 16, is symmetric nonnegative with row sum one. On four vertices these equations force opposite edges to have equal values, and their three shared values sum to one. It is a convex combination of the three perfect matchings, which encode the three balanced height-two trees. In both cases the fractional aggregate objective is in the convex hull of exact tree objectives.
+\end{proof}
+
+\begin{theorem}\label{thm:balanced}
+If \(n=2^K\) with \(K\ge2\), the unrooted native relaxation already satisfies every cut inequality \(\sum_{i\in S,j\notin S}W_{ij}\ge1/2\). Both native objectives are exact on nonnegative additive distances from binary trees admitting a height-\(K\) rooting.
+\end{theorem}
+\begin{proof}
+The depth cap forces each \(z_i\ge 1/n\). Kraft equality then gives equality at every leaf, so every depth is \(K\). Thus each \(Y^{(k)}\) has diagonal \(1/n^2\), PSD bounds every entry above by \(1/n^2\), and all row sums are \(2^{-k}/n\). Let \(p=|S|\le n/2\) and \(\ell=\lfloor\log_2(n/p)\rfloor\). The cross weight of each level \(k\le\ell\) is at least \(p(2^{-k}/n-p/n^2)\), by bounding the mass in \(S\) in each of its rows. Sum against \(\beta_k\), retaining only these levels. In the unrooted case this gives
+\[
+ \sum_{i\in S,j\notin S}W_{ij}
+ \ \geq\ \frac{3 x}{2}-x^2,\qquad x=p2^\ell/n\in(1/2,1].
+\]
+It is at least \(1/2\). The rooted sum differs from the unrooted bound by \(-p/(2n)\), from the geometric sum of the rooted coefficients. Therefore the rooted cut weight is at least \(1/2-p/(2n)\).
+
+For a binary tree with a height-\(K\) rooting on \(2^K\) leaves, its root children each have \(n/2\) leaves. For every displayed split, its smaller side is a complete clade of some size \(p=2^j\) lying within one of the root children. The unrooted cut weight of the actual tree is \(1/2\). The rooted cut weight loses exactly \(p/(2n)\), since it discounts by half all weights from this clade to the opposite root child, whose rooted weight is \(1/n^2\) per pair. Thus the actual tree attains both lower cut bounds on all of its displayed splits. Sum these bounds against the nonnegative edge lengths of the generating tree to prove exactness.
+\end{proof}
+
+\begin{theorem}\label{thm:cuts}
+For the unrooted formulation augment the SDP with the valid BME cut inequalities
+\[
+ \sum_{i\in S,j\notin S}W_{ij}\ \geq\ \tfrac12
+ \qquad(\varnothing\ne S\subsetneq[n]).
+\]
+The augmented optimal value equals the exact value on nonnegative additive metrics of binary trees with cap-feasible rootings. At the default cap the augmented gap is at most two over all metric inputs.
+\end{theorem}
+\begin{proof}
+The inequalities are valid by the compatible-tour argument. They are the known BME split inequalities of Catanzaro, Pesenti and Wolsey \cite{catanzaro}, in the present scale, and can be separated by a minimum cut. For an additive metric \(D=\sum_e w_e D^{S_e}\) the augmented objective is at least \(\sum_e w_e\). The generating tree attains this score on its split metrics.
+
+For the general metric bound let \(x_{ij}=4W_{ij}\) for unordered pairs. Then each cut has \(x\)-mass at least two. For any partition into \(c\ge2\) nonempty classes, summing these inequalities over the classes and dividing by two gives mass at least \(c\) on edges connecting different classes. At cost threshold \(t\), apply this to the components of the graph of edges of length at most \(t\). It follows that the \(x\)-mass of edges of length greater than \(t\) is at least \(c(t)-1\). Integrating with respect to \(t\) and using Kruskal's algorithm gives \(\sum_{i<j}D_{ij}x_{ij}\ge\mathrm{MST}(D)\). Thus the augmented value is at least \(\mathrm{MST}(D)/2\).
+
+Turn a minimum spanning tree of the taxa into a binary phylogenetic tree by giving each internal taxon a new leaf on a zero-length edge and resolving higher degrees with zero-length edges, as in the metric approximation construction of Fiorini and Joret \cite{fiorini}, Section~4.2. The metric induced by the spanning tree dominates \(D\) by the triangle inequality. Every compatible tour in the constructed topology has length at most twice the spanning tree cost under \(D\), since it crosses each spanning-tree edge twice before metrics are shortened. Therefore the exact tree objective is at most \(\mathrm{MST}(D)\). This tree has a feasible rooting at the default cap, proving the factor two.
+\end{proof}
+
+The companion Python verifies the original constraint families and computes exact rational objective certificates on six positive additive instances. The matched order of the worst-case gap here applies to metric inputs; the sharp gap for arbitrary nonmetric dissimilarities is left open.
+
+\begin{thebibliography}{9}
+\bibitem{skums} P. Skums, Phylogenetic inference under the balanced minimum evolution criterion via semidefinite programming, \emph{Bioinformatics} 42(8), btag591 (2026), Sections~2.2 and 4. \href{https://doi.org/10.1093/bioinformatics/btag591}{doi:10.1093/bioinformatics/btag591}. Preprint \href{https://arxiv.org/abs/2604.12164}{arXiv:2604.12164}.
+\bibitem{leahy} B. Leahy and P. Skums, A Compact Rooted-Tree ILP Formulation for the Balanced Minimum Evolution Problem, \href{https://arxiv.org/abs/2612.04269}{arXiv:2612.04269} (2026).
+\bibitem{semple} C. Semple and M. Steel, Cyclic permutations and evolutionary trees, \emph{Advances in Applied Mathematics} 32, 669--680 (2004), Lemma~2.1, Theorem~3.2, and Lemma~4.1. \href{https://doi.org/10.1016/S0196-8858(03)00098-8}{doi:10.1016/S0196-8858(03)00098-8}.
+\bibitem{fiorini} S. Fiorini and G. Joret, Approximating the balanced minimum evolution problem, \emph{Operations Research Letters} 40, 31--35 (2012), Lemma~2.1 and Section~4.2. \href{https://arxiv.org/abs/1104.1080}{arXiv:1104.1080}.
+\bibitem{catanzaro} D. Catanzaro, R. Pesenti, and L. A. Wolsey, On the Balanced Minimum Evolution polytope, \emph{Discrete Optimization} 36, 100570 (2020), split inequalities and separation. \href{https://doi.org/10.1016/j.disopt.2020.100570}{doi:10.1016/j.disopt.2020.100570}.
+\end{thebibliography}
+\end{document}
