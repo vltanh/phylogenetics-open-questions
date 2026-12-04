@@ -1,0 +1,48 @@
+{
+  "id": "literature--katoh2008-ncrna.3-scarna-probability-reuse",
+  "title": "One McCaskill computation per input row in released X-INS-i-scarnapair",
+  "statement": "MAFFT v7.525 with extensions computes one McCaskill base-pairing-probability block per nonempty input row in the default McCaskill X-INS-i-scarnapair mode. It reuses the same blocks in all pairwise MXSCARNA runs and in MAFFT alignment scoring. This gives $O(NL^3+N^2L^2)$ in the original papers' cost model.",
+  "publication": "published",
+  "standing": "current",
+  "package": "answers/packages/katoh2008-ncrna.3-scarna-probability-reuse",
+  "sources": [
+    {
+      "citation": {
+        "title": "MAFFT version 7.525, source distribution with RNA extensions",
+        "authors": "Kazutaka Katoh and the MAFFT and MXSCARNA developers",
+        "year": 2024,
+        "venue": "Official MAFFT source release, 13 March 2024",
+        "url": "https://mafft.cbrc.jp/alignment/software/mafft-7.525-with-extensions-src.tgz"
+      },
+      "location": "SHA-256 2876f4adc1a2de4ed206bc40896763bf208bf1a02bda52f8bfdd91cf52d73e4a. core/mafft.tmpl:2514–2519 and 2551–2556. core/mccaskillwrap.c:97–145 and 347–390. core/pairlocalalign.c:1395–1467, 1555–1569, 2263–2266, 2571–2579, and 2890–2893. extensions/mxscarna_src/Main.cc:156–174, 416–424, and 1067–1075. extensions/mxscarna_src/BPPMatrix.hpp:30–114.",
+      "shows": "The wrapper writes one hat4 block per row. An MXSCARNA child in writebpp mode folds that row. For pair i,j the pair driver writes the corresponding two blocks to _bpp and invokes MXSCARNA in readbpp mode, whose constructor reads the matrix without invoking the partition-function routine. MAFFT's structural scoring also reads hat4."
+    },
+    {
+      "paper": "tabei2008",
+      "location": "Time and memory, p. 13",
+      "shows": "Computing the per-sequence McCaskill matrices costs $O(NL^3)$, and the sequence and stem-component pairwise alignment stages each cost $O(N^2L^2)$ in the paper's accounting."
+    },
+    {
+      "paper": "katoh2008-ncrna",
+      "location": "Implementation, p. 5 and Conclusion, p. 12",
+      "shows": "The target is to replace $N+N(N-1)$ McCaskill calls by $N$ and retain the $O(N^2L^2)$ nonfolding work under the paper's MAFFT accounting."
+    },
+    {
+      "paper": "mafft7",
+      "location": "Table 1, X-INS-i-scarnapair",
+      "shows": "The version-7 paper identifies the same MAFFT option and its use of MXSCARNA for pairwise structural alignment."
+    }
+  ],
+  "credits": [
+    {
+      "contributor": "codex",
+      "role": "curator"
+    }
+  ],
+  "attribution_note": "The published software implementation is due to the cited developers. Codex traced the released source and checked it on synthetic inputs.",
+  "dependencies": [],
+  "references": [
+    "https://mafft.cbrc.jp/alignment/software/source.html",
+    "https://mafft.cbrc.jp/alignment/software/changelog.html"
+  ]
+}
