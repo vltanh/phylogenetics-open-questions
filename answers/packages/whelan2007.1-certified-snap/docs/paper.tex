@@ -1,0 +1,319 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\title{Certified larger-radius SNAP refinement by site-block pruning}
+\author{The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Whelan's SNAP refinement rearranges the fixed orphan subtrees around a
+chosen region. We give a branch-and-bound algorithm that searches all binary
+reconnections of those subtrees on finite branch-length grids and yields an
+arbitrarily tight likelihood certificate on compact branch boxes. The main
+bound profiles small site blocks jointly through a Pareto recurrence on
+conditional likelihood vectors. Pairwise path distances and binary
+Fourier moments give other valid bounds. In a six-port example the
+larger neighborhood escapes a strict nearest-neighbor interchange
+optimum. In an eight-port example with 10,395 reconnections, using blocks
+of three patterns reduced the number of scored complete topologies to 48
+after a shared incumbent evaluation. A separate Fourier bound in that
+example did not prune any topologies.
+\end{abstract}
+
+\section{Original problem and the optimization region}
+Whelan~\cite[pp.~730--732 and Fig.~2]{whelan} defines a region by taking
+a radius around a node or branch of a current unrooted tree. Cutting the
+region gives \(m\) fixed orphan subtrees whose attachment points serve as
+the leaves of a new core tree. All binary reconnections of these ports are
+allowed. A node-centered radius of two edges yields up to six ports and
+105 topologies. The implementation in Leaphy computes a likelihood at
+one set of short internal lengths for each topology and ordinarily optimizes
+the five best-ranked ones \cite[p.~740, Appendix~1]{whelan}. The conclusion,
+p.~738, proposes larger radii together with internal distance approximations
+and more exact branch-and-bound. It aims to escape more local optima.
+
+Fix the observations and all likelihood messages from the orphan interiors.
+At port \(i\) and site \(s\) write the partial likelihood \(f_{is}(x)\) conditional
+on the ancestral state \(x\) at the port. Include a pendant edge from the
+port into the core, or absorb a fixed pendant transition into \(f_{is}\).
+Normalize each nonzero message by its maximum. This multiplies every core
+likelihood by the same positive factor, so it preserves the ranking. If a
+message vanishes at all states, every likelihood is zero. For the stationary
+finite-state Markov model in the core,
+\[
+   \ell_s(T,\theta)=\EE_{T,\theta}\prod_{i=1}^m f_{is}(X_i),
+   \qquad L(T,\theta)=\prod_s \ell_s(T,\theta).
+\]
+Repeated patterns may be collected into positive integer multiplicities.
+The substitution generator and root distribution are supplied. The core
+edge parameters are either drawn independently from finite menus, or from
+compact length intervals under a common reversible rate matrix. The fixed
+orphan interiors reflect the partial-likelihood calculation of the original
+method. This setup allows the WAG matrix used by Leaphy~\cite{wag} with
+fixed model parameters. The numerical examples below use abstract states.
+
+A partial core is a tree with the same \(m\) ports and possibly multifurcating
+internal vertices. Refining a multifurcation preserves all installed
+bipartitions and inserts new ones. To partition the resolution space,
+root the representation next to a designated port, choose the first
+unresolved vertex in a deterministic traversal, and split its child arms
+into two nonempty blocks. Keep the first arm on one specified side. A block
+of size one is retained directly. Each larger block gets a new internal
+edge, possibly unresolved. Every binary completion induces exactly one
+first split and one continuation by recursion. At a star the underlying
+set has \((2m-5)!!\) members, obtained by attaching successive leaves to
+one of the edges of the smaller tree.
+
+\section{A monotone profile bound from small blocks of sites}
+Use Felsenstein's conditional pruning \cite{felsenstein}. For a block \(B\)
+of sites, a conditional likelihood vector has one coordinate for every
+\((s,x)\in B\times\mathcal X\). Extending an edge with kernel \(K\) sends
+\[
+       v_{s,x}\longmapsto\sum_y K(x,y)v_{s,y},
+\]
+and joining child arms multiplies their propagated vectors coordinatewise.
+One edge kernel is used across all sites in the block. The root operation
+weights the coordinates by the root-state law separately at each site,
+and the block score is the product of the resulting site values.
+
+\begin{theorem}[Exact block profile on a grid]\label{thm:block}
+For finite menus and a partial core \(C\), its largest block likelihood
+\(U_B(C)=\max_{(T,\theta)\succeq C}\prod_{s\in B}\ell_s(T,\theta)\)
+is obtained by the following recurrence. At each partial vertex, store
+the componentwise maximal conditional vectors for each nonempty subset of
+its child arms. For a singleton use the arm's incoming propagated vectors.
+For a larger subset try every unordered bipartition, form the products of
+the two propagated child vectors, and drop every dominated vector. Propagate
+through the edge leading above a child group with every allowed kernel,
+using a common kernel in the block, and drop dominated vectors again.
+For every partition \(\mathcal B\) of the sites,
+\[
+          \max_{(T,\theta)\succeq C} L(T,\theta)
+          \ \le\ U_\mathcal B(C):=\prod_{B\in\mathcal B} U_B(C).
+\]
+Coarsening the partition can only decrease this bound. With one block it is
+the exact profile. With fixed edge lengths on a completed topology every
+partition gives the exact likelihood.
+\end{theorem}
+\begin{proof}
+Without pruning, the recurrence generates every legal rooted resolution
+and every feasible kernel assignment, by the decomposition at its final
+binary join. The coordinatewise product of two nonnegative vectors, the
+kernel transform, and the root score are all monotone in each argument.
+Two vectors in one table entry are interchangeable in every outer
+completion of that same entry, so each discarded vector can be replaced
+by a retained dominator. Independent edge menus let the retained
+subtree's kernel choices combine with the unchanged outer choices. This
+proves exactness for a block. The full likelihood at any completion is at
+most the product of its separately optimized block scores. For two blocks,
+optimizing their combined score under shared topology and edge kernels
+can give at most the product of the separate optima. Iterate to obtain
+any coarsening.
+\end{proof}
+
+The split recursion uses \(O(3^d)\) subset bipartitions at a vertex with
+\(d\) child arms, before combining conditional vectors and kernel choices.
+Frontier sizes may grow exponentially. Restricting the size of each block
+keeps this overhead under control and relaxes the need for every site to
+choose the same topology. Exact vectors eliminated by one block are never
+used to filter other blocks. The reference checker groups sorted distinct
+patterns, treating their multiplicities as powers.
+
+Hendy and Holland~\cite[Eq.~(3) and pp.~ii67--ii72]{hh} give a bound indexed
+by leaf splits and tighter bounds for a clock-constrained binary substitution
+model. Their approach and the present one both bound families of trees.
+The recurrence here instead partitions columns and optimizes sets of
+conditional messages on unresolved reconnections. Generalized pruning on
+subsplit DAGs~\cite[Methods]{gp} marginalizes over topologies in a per-site
+composite likelihood. Selecting a single shared resolution for a block
+requires the different operation of retaining incomparable conditional
+vectors through internal joins.
+
+\section{Bounds from internal path distances}
+For two ports \(i,j\), sum their existing path-edge length intervals.
+At an unresolved vertex of degree \(d\) visited by that path, a binary
+refinement may insert from zero to \(d-3\) path edges. The lower endpoint is
+attained by joining the two relevant arms directly at one internal vertex.
+The upper endpoint uses a caterpillar with the two arms at opposite ends.
+Choices at different unresolved vertices are independent. This gives exact
+distance endpoints for common lower and upper length limits on new edges.
+For heterogeneous allowable edge ranges one can use uniform outer limits.
+
+At one site write \(g_i=1-f_{is}\) and \(a_i=\langle g_i,1\rangle_\pi\) for
+stationary \(\pi\). View \(f_{is}(X_i)\) as the conditional success probability
+of an auxiliary Bernoulli variable, independent between ports given the
+states. The joint success probability equals \(\ell_s\). The failure
+probability at \(i\) is \(a_i\), and at \(i,j\) it is
+\(b_{ij}(d_{ij})=\langle g_i,e^{d_{ij}Q}g_j\rangle_\pi\).
+For a common reversible generator \(Q\), diagonalizing in the
+\(\pi\)-inner product gives a constant plus a sum of terms
+\(c_\nu e^{-\mu_\nu d_{ij}}\), with \(\mu_\nu\ge0\).
+Using each term's larger endpoint on the distance interval supplies an
+upper bound \(\bar b_{ij}\). For an equal-input model all nonconstant
+eigenvalues are the same, so combining coefficients before taking
+endpoints makes this pairwise step exact.
+
+\begin{lemma}[Pairwise cap]\label{lem:pair}
+For any nonnegative weights \(w_i\) for which the denominator is positive,
+\[
+   \ell_s\le
+   1-\frac{(\sum_i w_i a_i)^2}{
+     \sum_i w_i^2 a_i + 2\sum_{i<j}w_iw_j\bar b_{ij}}.
+\]
+One may also use \(1-a_i\) and \(1-a_i-a_j+\bar b_{ij}\) and take the
+minimum. The product of such site bounds is valid for the full profile.
+\end{lemma}
+\begin{proof}
+Let \(Z\) be the weighted count of failures. The event \(Z>0\) is
+contained in the complement of joint success, and Cauchy--Schwarz gives
+\((\EE Z)^2\le\EE[Z^2]\Prob(Z>0)\), the weighted form of the
+Chung--Erd\H os second-moment bound~\cite{ce}. Expanding the moment of
+\(Z\) gives the stated denominator cap. The one- and two-port bounds
+are marginal success probabilities or their upper bounds.
+\end{proof}
+
+A distance-only ordering can try candidate cores whose available path
+intervals intersect fitted pairwise distances more closely. Either such
+an ordering or Whelan's point scores can supply feasible incumbents.
+Only certified likelihood bounds govern pruning.
+
+\paragraph{Exact binary pathset ranges.}
+For symmetric binary substitution let \(\phi_e\in[0,1]\) be the edge
+fidelity. For even \(A\) of the ports the Fourier moment is the product
+of \(\phi_e\) over edges with odd marked count on one side
+\cite[Eq.~(4)]{hh}. Suppose a polytomy has degree \(d\) and \(r\) of its arms
+have odd marked count. The inserted odd-edge count ranges from minimum zero
+to maximum zero for \(r=0\), and otherwise maximum
+\[
+                        d-2-r/2.
+\]
+Indeed, any binary refinement of the vertex has \(d-2\) internal vertices,
+and its odd edges join the \(r\) odd arms by \(r/2\) vertex-disjoint paths.
+If \(u\) internal vertices are visited, \(u-r/2\) inserted edges are odd.
+For the minimum, pair the odd arms into cherries. For the maximum, take
+\(r/2\) paths, connect them by \(r/2-1\) unmarked edges, and attach the
+\(d-r\) unmarked arms. Subdivide each marked path with one vertex for each
+incident connection or unmarked arm. The total number of such vertices is
+\(2(r/2-1)+d-r=d-2\). For just one path, \(d-r=d-2\ge1\); for at least two
+paths, each has at least one connection. This realizes the upper count.
+When there are no odd arms, all inserted cuts are even.
+
+With new-edge fidelities independently in the same interval, this count
+gives two sharp moment endpoints. The upper endpoint uses zero new odd
+edges, and the lower uses the maximum number at the lower fidelity.
+Multiply these factors across the unresolved vertices and include the
+moments of the installed edges. For the inverse Fourier sum, use the upper
+endpoint of each positively signed term and the lower endpoint of each
+negatively signed term. The resulting site caps may be loose because different
+terms can prefer different completions.
+
+\section{Exact search and the role of the radius}
+\begin{theorem}[Certificates on finite and compact regions]\label{thm:search}
+A maximum-bound search on partial cores with a feasible incumbent and
+the bounds above returns an exact maximizer on finite menus. If stopped
+early, the incumbent and largest remaining bound bracket the optimum.
+For a fixed finite-state reversible generator and compact edge-length
+intervals it returns, at any positive requested tolerance, a feasible score
+within that tolerance of the normalized optimum.
+\end{theorem}
+\begin{proof}
+Branch into the disjoint core refinements of Section~1. At a completed
+topology, a finite menu can be profiled exactly by the all-sites recurrence
+or by enumerating menu choices. For either domain, outward-rounded admissible
+bounds can exclude a region whose upper bound is at most the incumbent
+score. Replacing a parent by the bounds on its surviving children preserves
+coverage. This proves the finite algorithm and the interval on interruption.
+
+For continuous lengths, take \(\kappa=\max_x(-Q_{xx})\). Changing one edge
+length by \(h\) changes a conditional transition law in total variation
+by at most \(\kappa |h|\). To see this, couple by starting the same Markov
+process and run one copy an additional \(|h|\); a change requires at least
+one jump in that period. All other edges can use shared transitions when
+their parent states agree. Normalized site scores are expectations of
+functions in \([0,1]\), so their change is bounded by that total variation.
+Telescoping across edges and then independent sites shows
+\[
+  |L(T,\theta)-L(T,\theta')|\le N\kappa\sum_e|\theta_e-\theta'_e|,
+\]
+where \(N\) counts multiplicities. On a length box this allows a bound
+from its midpoint obtained by adding \(N\kappa\) times the sum of the
+half-widths to its score. Intersect it with any independent pairwise bound.
+Uniform subdivision into sufficiently small boxes, with sufficiently accurate
+enclosures of midpoint scores, separates the global lower and upper scores
+by at most any prescribed positive tolerance. Finite topology branching
+and longest-side bisection of surviving boxes achieve the same termination.
+The same inequality lifts site-block grid bounds to a continuous box.
+For each of the \(2m-3\) core edges take a grid with covering radius at
+most \(\rho\) in its allowed interval. Rounding every length to the grid
+alters the score by at most \(N\kappa(2m-3)\rho\). Add this term to the
+grid bound on the partial core. A feasible positive incumbent also allows
+conversion to a log-likelihood tolerance by choosing a relative gap.
+\end{proof}
+
+Whenever a larger radius contains a smaller radius around the same center,
+each small-radius move is also feasible in the larger neighborhood, provided
+the newly available regions can retain the original lengths and all old
+allowed lengths stay available. The score of every such embedded tree is
+the same because the actual topology and edge parameters are unchanged.
+Thus the set of optima local to these neighborhoods can only shrink when
+the radius increases. A strict shrinkage is possible, as the next example
+shows. This is a local statement at a fixed radius, with the retained
+exterior and supplied model parameters. Global search across changing
+regions and empirical behavior of a larger-radius Leaphy remain separate.
+
+\section{Exact numerical checks}
+Use abstract binary site patterns, the CFN model, and common fixed pendant
+and internal fidelities. With six ports both fidelities are \(3/4\).
+The labeled core represented, with port 0 as outgroup, by
+\((( (1,3),4),(2,5))\) has strictly greater likelihood than every one of
+its six NNI neighbors. A branch-centered two-edge core around the middle
+internal edge spans its four internal vertices and gives all 105 binary
+reconnections. The exact maximizer is \(((1,4),((2,3),5))\). The ratio of
+their likelihoods is approximately \(847.812251\).
+
+An eight-port instance uses pendant fidelity \(7/8\) and internal fidelity
+\(1/2\). With one shared feasible incumbent, the Fourier-bound search
+alone scores each of 10,395 completed candidates. Intersecting with the
+single-pattern profile bound lowers this to 99 candidate evaluations.
+Using blocks of three patterns lowers it to 48. This last run scores
+675 partial or complete cores and expands 50 cores. These counts exclude
+one shared incumbent likelihood and do not count the conditional-vector
+operations inside the block scorer. They measure pruning on a synthetic
+instance, with no implied runtime ordering across implementations.
+Independent exhaustive search confirms the exact maximizer in both cases.
+The checker includes the bit masks and multiplicities and compares the
+pairwise bound to direct three-state pruning.
+
+\paragraph{Credit.}
+The-Anh Vu-Le directed the research. OpenAI Codex assisted the literature
+audit, derivations, implementation, manuscript and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{whelan} S. Whelan. New approaches to phylogenetic tree search and
+their application to large numbers of protein alignments.
+\emph{Syst. Biol.} 56:727--740, 2007.
+\href{https://doi.org/10.1080/10635150701611134}{DOI}.
+\bibitem{wag} S. Whelan and N. Goldman. A general empirical model of protein
+evolution derived from multiple protein families using a maximum-likelihood
+approach. \emph{Mol. Biol. Evol.} 18:691--699, 2001.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a003851}{DOI}.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA sequences:
+a maximum likelihood approach. \emph{J. Mol. Evol.} 17:368--376, 1981.
+\href{https://doi.org/10.1007/BF01734359}{DOI}.
+\bibitem{hh} M. D. Hendy and B. R. Holland. Upper bounds on maximum likelihood
+for phylogenetic trees. \emph{Bioinformatics} 19:ii66--ii72, 2003.
+\href{https://doi.org/10.1093/bioinformatics/btg1062}{DOI}.
+\bibitem{gp} S.-H. Jun et al. A topology-marginal composite likelihood via a generalized
+phylogenetic pruning algorithm. \emph{Algorithms Mol. Biol.}, 2023.
+\href{https://doi.org/10.1186/s13015-023-00235-1}{DOI}.
+\bibitem{ce} K. L. Chung and P. Erd\H os. On the application of the
+Borel--Cantelli lemma. \emph{Trans. Amer. Math. Soc.} 72:179--186, 1952.
+\href{https://doi.org/10.1090/S0002-9947-1952-0045327-5}{DOI}.
+\end{thebibliography}
+\end{document}

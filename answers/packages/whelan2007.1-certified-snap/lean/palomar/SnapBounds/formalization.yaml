@@ -1,0 +1,109 @@
+version: v0.4
+project:
+  name: Certified larger-radius SNAP refinement by site-block pruning
+  description: Exact grid SNAP profiles, pairwise distance bounds and search certificates.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 90C57
+sources:
+- title: Certified larger-radius SNAP refinement by site-block pruning
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: docs/paper.pdf
+  note: Draft of the site-block algorithm and exact bounds.
+- title: New approaches to phylogenetic tree search and their application to large
+    numbers of protein alignments
+  authors:
+  - Simon Whelan
+  type: article
+  relationship: background
+  id: doi:10.1080/10635150701611134
+  location: Systematic Biology 56 (2007), pp. 730–732 and 738–740
+  note: Source definition of SNAP and larger-radius branch-and-bound proposal.
+- title: Upper bounds on maximum likelihood for phylogenetic trees
+  authors:
+  - Michael D. Hendy
+  - Barbara R. Holland
+  type: article
+  relationship: background
+  id: doi:10.1093/bioinformatics/btg1062
+  location: Eq. (3), Eq. (4) and pp. ii67–ii72
+  note: Earlier leaf-split and clock-constrained pathset bounds.
+related_formalizations: []
+status:
+  scope: Eleven draft proof targets for the claimed refinement and bounding arguments.
+  sorry_count: 11
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI Codex
+    framework: Codex
+    tool_setup: Primary literature, proofs, exact rational checks, TeX and draft Lean.
+fidelity:
+  divergences: Supplied likelihood vectors represent cut subtrees. The finite search
+    certificate abstracts the frontier. The continuous target takes the per-site edge-coupling
+    bound as a hypothesis. Synthetic examples remain in Python.
+review:
+  status: self-assessed
+  notes: Source interfaces and exact synthetic checks reviewed. Lean and Comparator
+    deferred.
+alignment:
+  namespace: SnapBounds
+  statements:
+  - source: Theorem 1, monotonicity of nonnegative edge kernels
+    lean: SnapBounds.propagate_monotonicity
+    module: SnapBounds.Solution
+    status: draft
+  - source: Theorem 1, pruning dominated vectors at a join
+    lean: SnapBounds.pareto_join_covers
+    module: SnapBounds.Solution
+    status: draft
+  - source: Theorem 1, pruning dominated vectors after propagation
+    lean: SnapBounds.pareto_propagate_covers
+    module: SnapBounds.Solution
+    status: draft
+  - source: Theorem 1, block likelihood at the root
+    lean: SnapBounds.retained_block_root_exact
+    module: SnapBounds.Solution
+    status: draft
+  - source: Theorem 1, product bound over independent site blocks
+    lean: SnapBounds.block_profile_cap
+    module: SnapBounds.Solution
+    status: draft
+  - source: Theorem 1, tighter cap through sharing parameters across blocks
+    lean: SnapBounds.merge_two_blocks
+    module: SnapBounds.Solution
+    status: draft
+  - source: Lemma 1, weighted second moment probability cap
+    lean: SnapBounds.weighted_failures_upper
+    module: SnapBounds.Solution
+    status: draft
+  - source: Section 3, sharp parity extrema at a resolving vertex
+    lean: SnapBounds.odd_resolving_edge_extrema
+    module: SnapBounds.Solution
+    status: draft
+  - source: Theorem 2, Lipschitz bound across core edge lengths
+    lean: SnapBounds.compact_likelihood_lipschitz
+    module: SnapBounds.Solution
+    status: draft
+  - source: Theorem 2, feasible lower score and frontier upper certificate
+    lean: SnapBounds.incumbent_frontier_certificate
+    module: SnapBounds.Solution
+    status: draft
+  - source: Section 4, nested neighborhoods and their local optima
+    lean: SnapBounds.local_optima_under_radius
+    module: SnapBounds.Solution
+    status: draft
