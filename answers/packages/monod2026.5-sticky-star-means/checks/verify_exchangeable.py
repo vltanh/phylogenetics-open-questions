@@ -6,13 +6,11 @@ invokes Lean nor tests an assumed orbit-average/coercivity identity.
 """
 from fractions import Fraction as Q
 from itertools import combinations, permutations, product
-from pathlib import Path
 import json
 import random
 
 from verify import edge, distance, osc
 
-ROOT = Path(__file__).resolve().parents[1]
 RNG = random.Random(20261130)
 
 
@@ -92,7 +90,7 @@ def check_orbit(n, u, v, report):
 
 
 def main():
-    report = {'status':'passed','arithmetic':'exact rational','lean_compiled':False,
+    report = {'status':'passed','arithmetic':'exact rational',
               'ultrametrics':0,'without_complete_root_outgroup':0,
               'orbit_objectives':0,'relabeled_distances':0,
               'individual_square_inequalities':0,'mixture_objectives':0,
@@ -155,7 +153,6 @@ def main():
         'actual_gap':str(F-F0),'claimed_ultrametric_gap':str(margin)})
     report['cases'] = per_n
     report['scope'] = 'Finite exact tests of the universal orbit and probability proofs; not a proof of priority or a Lean kernel check.'
-    (ROOT/'checks/exchangeable-results.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))
 
 

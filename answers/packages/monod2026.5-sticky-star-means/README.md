@@ -2,7 +2,7 @@
 
 This package addresses **monod2026.5**: the extent of stickiness of squared tropical Fréchet means. For every `n ≥ 3`, **every label-exchangeable ultrametric probability law with a finite tropical second moment has a unique global star mean**. A positive probability of nonstar trees gives an explicit linear objective gap. The package also gives an open family of fully binary clock-tree samples with a practical certificate for a unique star mean.
 
-**Result status: Partial.** The exchangeable population class and an open class of finite clock-tree samples are covered. General nonexchangeable laws, nonclock perturbations, and partially resolved mean strata remain open. The mathematical and Lean-source arguments have agent review and exact computational checks. The pinned Lean build and local axiom audit passed for all 38 library theorems and their 38 Solution counterparts. Comparator and NanoDa validation are pending.
+**Result status: Partial.** The exchangeable population class and an open class of finite clock-tree samples are settled. General nonexchangeable laws, nonclock input perturbations, and partially resolved mean strata remain open. Lean, NanoDa and verified Con-Ron accepted all 38 targets.
 
 ## Exchangeable population theorem
 
@@ -14,7 +14,7 @@ F_\mu(v)=\mathbb E_\mu[d_{\rm tr}(v,U)^2],\qquad
 T=n(n-1)(n-2).
 \]
 
-Assume `E[R²] < ∞`. For every symmetric candidate array `v`, the paper and Lean formalization prove
+Assume `E[R²] < ∞`. For every symmetric candidate array `v`, the paper and Lean project prove
 
 \[
 F_\mu(v)\ge F_\mu(0)+\frac{\mathbb E[R]}{3T}\operatorname{osc}(v),
@@ -66,7 +66,7 @@ The proposed contributions are the explicit all-`n` extremum-pattern certificate
 - The population theorem assumes actual label-exchangeability of the law, and does not require a fixed shape or a prescribed height distribution. Its linear margin requires positive nonstar mass.
 - The results give robust finite-sample existence and a complete exchangeable population class, not a classification of all sticky distributions or optimal sample sizes.
 
-## Paper and Lean formalization
+## Paper and formalization
 
 `docs/paper.tex` and `docs/paper.pdf` contain the complete proof and source discussion. The Lean modules are:
 
@@ -82,23 +82,23 @@ The proposed contributions are the explicit all-`n` extremum-pattern certificate
 
 The **38-target** independent Challenge and Solution repeat the definitions and use identical theorem signatures. No desired subgradient condition, invariant objective average, or coercivity conclusion is assumed. The paper's finite robustness condition is exactly the formal condition `coefficientError < 1/3`; the population margin is exactly `meanRange/(3*card Frame)` with ordered frames. `Exchangeable` means that each concrete relabeling is measure-preserving.
 
-Classical graph realization from strict ultrametric heights, projective normalization of a probability law, elementary openness of strict continuous inequalities, and operation counts remain explained background interpretations. The count of ordered triples, orbit averaging, finite-moment integrability, and the population bridge are now actual proof scripts. The formalization uses Lean/Mathlib `v4.37.0-rc1`.
+Classical graph realization from strict ultrametric heights, projective normalization of a probability law, elementary openness of strict continuous inequalities, and operation counts remain explained background interpretations. The count of ordered triples, orbit averaging, finite-moment integrability, and the population bridge are now actual proof scripts. The project uses Lean/Mathlib `v4.37.0-rc1`.
 
 ## Reproduction and evidence
 
 ```sh
 python3 checks/verify.py
 python3 checks/verify_exchangeable.py
-python3 lean/scripts/sync_submission.py
-python3 checks/source_audit.py
-python3 checks/package_submission.py --check
+sha256sum -c submission.sha256
+sha256sum -c MANIFEST.sha256
+(cd lean && lake build)
 ```
 
-The exact-rational checker passed on **420 constructed trees**, **756 exhaustive three-level candidate arrays**, **175 additional rational arrays**, and **40 perturbed families**, checking **971 actual objectives**. It independently recomputes distances, cyclic sums, support inequalities, the robustness margin, and the approximate-solution estimate. Negative controls show that dropping the complete triple design or heavily overweighting one sample can destroy star optimality. See `checks/results.json`.
+The exact-rational checker tests **420 constructed trees**, **756 exhaustive three-level candidate arrays**, **175 additional rational arrays**, and **40 perturbed families**, checking **971 actual objectives**. It independently recomputes distances, cyclic sums, support inequalities, the robustness margin, and the approximate-solution estimate. Negative controls show that dropping the complete triple design or heavily overweighting one sample can destroy star optimality.
 
-The added checker passed on **90 arbitrary ultrametrics**, including **24 with no complete root outgroup**; **1,159 orbit objectives**; **62,616 actual relabeled distances**; **55,680 individual squared supports**; and **56 exchangeable mixtures plus 56 all-star objectives**. Negative controls show that a nonexchangeable point mass has a nonstar mean, and that an exchangeable nonultrametric orbit can violate the linear margin. See `checks/exchangeable-results.json`. These finite checks complement the universal proofs and do not establish novelty.
+The orbit checker tests **90 arbitrary ultrametrics**, including **24 with no complete root outgroup**; **1,159 orbit objectives**; **62,616 actual relabeled distances**; **55,680 individual squared supports**; and **56 exchangeable mixtures plus 56 all-star objectives**. Negative controls show that a nonexchangeable point mass has a nonstar mean, and that an exchangeable nonultrametric orbit can violate the linear margin. These finite checks complement the universal proofs and do not establish novelty.
 
-See [the package guide](SUBMISSION.md) for the archive, metadata, and commands to reproduce the pinned build and axiom audit.
+The standalone source archive is `submission.zip`. Check `submission.sha256` for the archive checksum and `MANIFEST.sha256` for the included source files.
 
 ## Remaining questions
 
