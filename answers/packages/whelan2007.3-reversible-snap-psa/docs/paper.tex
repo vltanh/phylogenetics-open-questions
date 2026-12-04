@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\emergencystretch=2em
+\title{Reversible SNAP and partial stepwise addition for phylogenetic search}
+\author{The-Anh Vu-Le \\ \small With Codex assistance}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A uniform reconnection after cutting a ball from a tree can lose the
+centre needed to reverse the move. We give a six-leaf example and an exact
+sampler of legal centre--reconnection pairs with a polynomial dynamic
+program for every integer depth. The centre multiplicity cancels when
+sampling tree posteriors. For partial stepwise addition, the forward and
+reverse probabilities can be evaluated along the retained sequence of
+plucked taxa. The same moves give maximum parsimony searches with
+exact local scores.
+\end{abstract}
+
+\section{Scope and notation}
+Whelan \cite[pp.~730--732 and Conclusion, p.~739]{whelan} cuts a radius
+around a node or branch centre into orphan subtrees, then reconnects them
+in the SNAP step. Partial stepwise addition (PSA) plucks taxa according
+to a fit measure, optionally refines the residual tree and reinserts the
+taxa sequentially. The Conclusion proposes transferring both strategies
+to maximum parsimony and Bayesian inference, including MCMC using SNAP
+at any radius. Published proposals use parsimony-guided SPR and TBR
+\cite[Subtree Pruning and Regrafting, Eq.~(2)]{zhang} or adaptive NNI and SPR
+\cite[Parsimon-y-Guided stNNI and eSPR]{meyer}. Those moves provide
+precedents for correcting score-dependent proposals. They use different
+neighborhoods from a centre ball and do not implement the PSA pair of
+ordered plucking and sequential reattachment considered here.
+
+Trees are unrooted and binary on fixed distinct leaf labels. A nontrivial
+move uses at least four leaves. A three-leaf tree can be left unchanged.
+Let \(d\ge1\)
+be an integer depth and \(D=d-1\). A node ball consists of the internal
+vertices at distance at most \(D\) from an internal node centre. For a
+branch ball take distance to the nearer endpoint of an internal edge.
+Every outside component has one stem edge to the ball and is labelled
+by its leaf set, with its endpoint of the stem specified. A singleton
+leaf can be represented by that leaf and its stem. The cut yields a
+forest \(F\) of these components. The corresponding connector is the
+unrooted binary tree made by replacing each component by a leaf labelled
+by that component. Grafting the components onto the connector is unique.
+An internal centre in the connector is \emph{legal} for \(F\) when cutting
+its prescribed ball in the grafted tree returns \(F\). Depth one at an
+internal branch has the standard four-subtree NNI connector.
+
+\begin{proposition}[One-way raw SNAP]
+With node centres at depth two, cutting and uniformly reconnecting the
+orphan forest can propose a move with zero reverse probability.
+\end{proposition}
+\begin{proof}
+On six labels, let \(T\) have cherries \(12,34,56\) joined at a single
+internal node. Its central ball of depth two includes all four internal
+vertices. The orphan forest is six singleton leaves, so any six-leaf
+tree can be obtained. Let \(U\) have internal vertices on a path,
+cherries \(13\) and \(25\) at the two ends, and leaves \(4\) and \(6\)
+at the two interior vertices in that order. No internal node of \(U\)
+is within one edge of every internal vertex. So each node ball leaves a
+nontrivial outside component. Its stem induces an internal split
+that is preserved under every reconnection of that forest. The three
+internal splits of \(T\) have one side \(12\), \(34\), or \(56\).
+Those of \(U\) have smaller sides \(13\), \(25\), or a pair of sides of
+size three. The trees share no internal split. Consequently no raw
+cut from \(U\) can be reconnected to \(T\).
+\end{proof}
+
+\section{Sampling legal SNAP reconnections}
+Choose uniformly among centres of one fixed type on the input tree.
+If \(C\) is the number of possible centres, then \(C=n-2\) for
+nodes and \(C=n-3\) for branches on \(n\) taxa. For fixed \(F\) write
+\(b_F(T)\) for the number of admissible centres giving exactly \(F\)
+when cut in \(T\), and \(Z_F=\sum_U b_F(U)\).
+
+\begin{theorem}[Symmetric SNAP proposal]
+After cutting \(F\), sample uniformly from pairs consisting of a
+connector and one legal centre for it. The resulting tree proposal
+has a symmetric transition matrix. It targets any supplied posterior
+weight on topologies by Metropolis acceptance \(\min(1,w(U)/w(T))\)
+at positive-weight states. The same proposal can be mixed across any
+fixed distribution on depths and centre types. If weights are positive
+on all trees, including the branch depth-one move with positive
+probability makes the chain irreducible.
+\end{theorem}
+\begin{proof}
+On any forest with \(Z_F>0\), the contribution to proposing \(U\) from
+\(T\) is
+\[
+\frac{b_F(T)}{C}\frac{b_F(U)}{Z_F}.
+\]
+The source probability sums over possible centres. The destination
+probability forgets the centre of the sampled pair. The product is
+symmetric pointwise in \(F\), so summation over forests preserves
+symmetry. The Metropolis rule makes the flow at each pair proportional
+to the minimum of the two weights times the proposal. Fixed mixtures
+preserve this property. NNI connects the unrooted binary tree space:
+to create a desired cherry, swap a subtree along the path between its
+two leaves to shorten their separation repeatedly. After forming the
+cherry, contract it and apply induction to the reduced tree. For branch
+depth one every NNI has positive probability. The proposal can return
+its original connector, so chains on positive states also have a
+self-loop.
+\end{proof}
+
+\begin{theorem}[Counting and sampling at any integer depth]
+With \(m\) orphan components and fixed centre type, legal marked
+connectors can be sampled exactly in \(O((D+1)(m+1)^4)\) integer
+arithmetic operations after the cut, without a list of connectors.
+\end{theorem}
+\begin{proof}
+There are two types of connector leaf. An ordinary tip has a singleton
+outside component. A port has a nontrivial outside component, so the
+first external vertex across its stem is internal. The centre is legal
+exactly if all connector internal vertices are at distance at most
+\(D\) from it and the internal parent of each port is at distance
+exactly \(D\). Indeed the first outside internal vertex is one edge
+farther than that parent. All later outside vertices are farther still.
+An ordinary tip has no internal vertices on its side of the cut.
+
+Orient each slot away from a marked node, or away from the marked
+edge's endpoints. There are three slots at the node and four slots
+at the edge, two on each side. Order slots at each vertex and, for
+an edge, order its two sides. A slot with \(h\) more allowed internal
+levels has one tip realization with one ordinary label. At \(h=0\)
+it has also one port realization with one port label. When \(h>0\)
+the other option is an internal vertex with two ordered slots of
+height \(h-1\). Thus numbers of ordered unlabelled slot shapes with
+\(a\) ordinary tips and \(b\) ports satisfy
+\begin{align*}
+F_0(a,b)&=\mathbf 1_{(a,b)=(1,0)}+\mathbf 1_{(a,b)=(0,1)},\\
+F_h(a,b)&=\mathbf 1_{(a,b)=(1,0)}
+ +\sum_{i=0}^{a}\sum_{j=0}^{b}F_{h-1}(i,j)F_{h-1}(a-i,b-j)
+ \quad(h>0).
+\end{align*}
+Combine the three or four initial slots of height \(D\) by the same
+convolution. At each choice, sample with weight equal to the number
+of ordered completions computed by the recurrence. The telescoping
+selection counts give a uniform ordered shape. Then independently
+permute the two types of distinct labels among their slots. All
+shapes have the same number of these assignments. An unrooted
+labelled connector with a marked node has \(3!2^{m-3}\) ordered
+representations. With a marked edge it has \(2\cdot 2^{m-2}\):
+each binary slot pair can be swapped and the whole edge can be
+oriented in two ways. Distinct leaf labels ensure all of these
+representations are distinct, including in a symmetric unlabelled
+shape. Forgetting the ordering therefore gives uniform pairs.
+Building the table for each height uses at most \((m+1)^2\) counts
+and \((m+1)^2\) terms per count. The constant number of root
+convolutions and the subsequent draws fit the stated bound.
+\end{proof}
+
+Rejection sampling an unconstrained connector can be expensive. For
+a complete depth-\(d\) node ball with all ports singleton and
+\(m=3\cdot2^{d-1}\) leaves, a legal all-interior reconnection must
+again be the complete three-branch shape, because this many leaves
+saturates every level. It has a unique central node. The admissible
+fraction among unrooted binary labelled connectors is
+\[
+\frac{m!}{6\,2^{m-3}\,(2m-5)!!}
+ = \frac{m(m-1)}{3\binom{2m-4}{m-2}} .
+\]
+This fraction is \(1/7\) at six leaves and decreases exponentially
+along this family. The count uses \((2m-5)!!\) unrooted trees,
+obtained by inserting each successive labelled leaf on any edge.
+
+\paragraph{Branch lengths and evolutionary radius.}
+For a topology posterior obtained by integrating branch lengths,
+the construction applies with its marginal weight. A length-aware
+version preserves the lengths in the outside forest and those of the
+stems. On the connector's remaining internal edges, transport the
+length vector by sorting the connector splits in a fixed label order
+and reusing the slots in that order. This gives reversible coordinate
+bijections with absolute Jacobian one. For any fixed centre type,
+the forest and transported vector identify a finite set of labelled
+connectors. A metric-ball legality test can be performed after each
+candidate graft using the transported lengths and the prescribed
+distance rule. This supplies an exact enumeration sampler of
+legal marked pairs at each evolutionary radius whose balls contain
+internal vertices. Empty cuts may be made self-loops. The resulting
+symmetry proof is the same summation over shared outside forests and
+preserved vectors, now with volume-preserving coordinate changes.
+The depth recurrence applies to integer edge distance. Arbitrary
+evolutionary radii can use enumeration with a factorial-size list
+in the worst case. Continuous length updates can be included
+separately to explore length coordinates.
+
+\section{Exact partial stepwise addition}
+Choose an ordered pluck \(a=(a_1,\ldots,a_r)\) with probability
+\(p_T(a)>0\) on its allowed orderings, leaving at least three leaves.
+Write \(R\) for the unplucked set and \(B=T|R\) for its induced tree
+with degree-two vertices suppressed. For example, condition Whelan's
+binomial count on \(r\le n-3\), then sample without replacement
+with the original fit weights plus a positive constant. Repeated
+calculations of \(p_T(a)\) use the same order. A symmetric kernel
+\(H_R(B,B')\), such as the SNAP kernel above or the identity, can
+refine the residual tree before sequential reattachment.
+
+At step \(i\), every edge of the partial tree has positive probability
+of being subdivided to attach leaf \(a_i\); these probabilities can
+depend on local parsimony or on another fit score for the resulting
+partial tree. Let \(g_a(U)\) be the product of the chosen
+edge probabilities for reaching \(U\) from \(U|R\). To evaluate it,
+form the induced trees \(U|R\cup\{a_1,\ldots,a_i\}\) for successive
+\(i\). For each \(i\), deleting the newest leaf and suppressing its
+adjacent degree-two vertex identifies its unique predecessor edge.
+Thus only one insertion path needs to be scored for the given
+order and candidate. This also evaluates \(g_a(T)\) for the reverse move.
+
+\begin{theorem}[PSA Hastings correction]
+Keep the pluck order as a proposal trace and accept a positive-weight
+proposal \(U\) from \(T\) with probability
+\[
+\min\left\{1,\frac{w(U)p_U(a)g_a(T)}{w(T)p_T(a)g_a(U)}\right\}.
+\]
+A trace with zero reverse probability is rejected. The transition is
+reversible with weights \(w\). If the pluck of size \(n-3\) has positive
+probability everywhere and every permitted edge has positive
+reattachment probability, the move connects any two states with
+positive weight, provided all pluck orders of that size are allowed
+and \(H_R\) is the identity on a three-taxon tree.
+\end{theorem}
+\begin{proof}
+For a fixed trace, the joint proposal mass from \(T\) to \(U\) is
+\(p_T(a)H_R(T|R,U|R)g_a(U)\). The reverse trace uses the same order
+and leaves the same label set \(R\). The symmetric factor
+\(H_R(U|R,T|R)\) cancels, so accepted flow for this trace equals the
+minimum of the two weighted trace masses. Sum over the traces.
+At size \(n-3\), every residual tree is the same three-taxon
+topology for the chosen \(R\), and every final topology has a unique
+positive insertion path for that order. Hence every pair in the
+support has positive transition probability.
+\end{proof}
+
+\section{Parsimony transfer}
+At a fixed site and for a symmetric alphabet cost \(c\), let
+\(M_j(t)\) be the minimum cost within orphan component \(j\) conditional
+on state \(t\) at its stem endpoint. These vectors can be obtained
+by the Sankoff recursion \cite[\S3]{sankoff}. When the connector
+attaches that component to a vertex in state \(s\), the local term
+is \(\min_t\{c(s,t)+M_j(t)\}\). Minimize the sum of those terms and
+the connector's internal edge costs over its internal states.
+Every state assignment of the whole tree decomposes into a
+connector assignment and independent assignments in the outside
+components. Conversely optimum conditional assignments can be
+combined. Thus the connector score is the exact tree score.
+For \(L\) sites and an alphabet of size \(k\), the cost after
+the boundary computation is \(O(Lmk^2)\) per reconnection.
+The same calculation works for a PSA insertion by treating the new
+leaf and the two edge sides as the three components of its connector.
+
+To search under maximum parsimony, select a lowest-cost SNAP candidate
+or sample one and test for improvement. During PSA, use exact
+partial-tree costs to choose each insertion, and test the full
+candidate after reattachment. For example, assign pluck weights
+\(\delta+\max(0,S(T)-S(T-i))\) with \(\delta>0\) and exact
+site-additive parsimony score \(S\). Accept only strict full-tree
+improvements. This gives a well-defined tree search under the
+parsimony criterion. If one desires reachability of all topologies,
+mix uniform edge selection with positive weight \(\epsilon\) into
+each insertion and give size \(n-3\) fixed pluck probability \(p\).
+From any current tree, the probability of proposing any particular
+global optimum in one PSA round is at least
+\(p\epsilon^{n-3}/(2n-5)!!\). Conditional on any pluck order of that
+size, the product of edge counts is \(3\cdot5\cdots(2n-5)\) and
+the optimum has one insertion path. The bound implies eventual
+attainment with probability one under repeated independent
+proposal draws conditional on the current state. It allows a
+factorial worst-case waiting time.
+
+\section*{Attribution and scope}
+Simon Whelan proposed SNAP and PSA and posed their transfer to
+parsimony and Bayesian inference. Codex assisted with the proof,
+source audit, draft and synthetic checks under The-Anh Vu-Le's
+direction. The new results give target-preserving proposals and
+exact local scores. Empirical mixing, runtime comparisons with
+established proposal mixtures and practical tuning remain open.
+The Lean statement draft is included. Lean elaboration and Comparator were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{whelan} S. Whelan. New approaches to phylogenetic tree search and
+their application to large numbers of protein alignments. \emph{Systematic
+Biology} 56:727--740, 2007. \href{https://doi.org/10.1080/10635150701611134}{DOI}.
+\bibitem{zhang} C. Zhang, J. P. Huelsenbeck and F. Ronquist.
+Using parsimony-guided tree proposals to accelerate convergence in
+Bayesian phylogenetic inference. \emph{Systematic Biology} 69:1016--1032, 2020.
+\href{https://doi.org/10.1093/sysbio/syaa002}{DOI}.
+\bibitem{meyer} X. Meyer. Adaptive tree proposals for Bayesian
+phylogenetic inference. \emph{Systematic Biology} 70:1015--1032, 2021.
+\href{https://doi.org/10.1093/sysbio/syab004}{DOI}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences.
+\emph{SIAM Journal on Applied Mathematics} 28:35--42, 1975.
+\href{https://doi.org/10.1137/0128004}{DOI}.
+\end{thebibliography}
+\end{document}
