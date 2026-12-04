@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{When connectivity post-processing recovers sparsely linked blocks}
+\author{OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give sharp recovery regimes for Connected Components (CC)
+and Well-Connected Clusters (WCC) on a supplied coarsening of
+a sparse stochastic block model. For a fixed number of blocks,
+WCC succeeds when true blocks clear an explicit internal
+edge-connectivity threshold and every induced quotient on two
+or more blocks has an eligible cut. We identify when WCC separates an
+overmerged cluster that CC keeps whole and when WCC splits a
+true cluster that CC preserves. We also give a finite identity
+for the change in Adjusted Rand Index under any split-only
+refinement.
+\end{abstract}
+
+\section{Problem and post-processing rules}
+Vu-Le, Park, Chen, and Warnow \cite[Discussion]{vpcw} ask
+when to apply either of two refinements of an inferred
+clustering. CC replaces each cluster by its connected
+components. WCC recursively takes a minimum edge cut when
+the cut has at most $\log_{10}s$ edges, where $s$ is the
+current cluster size. It keeps clusters whose minimum cuts
+clear the threshold. We model WCC as always outputting
+singletons, and the statements about exact recovery also apply
+with any fixed lower reporting size as block sizes tend to
+infinity. The threshold used in the paper is
+$f(s)=c\log s$ for $c=1/\log 10$. We allow any fixed $c>0$
+and $f(s)=c\log s+O(1)$. Logs without a base are natural.
+
+The empirical study describes both improvement when estimated
+clusters merge dense true blocks and harm when correctly
+estimated blocks are large and sparse. We treat the initial
+clustering as supplied and study one cluster that is a union
+of true blocks. This models overmerging without contamination
+or omitted vertices. The work introducing WCC \cite{park25}
+and its predecessor CM \cite{park24} studies the same cut
+threshold and empirical behavior. The analysis below gives
+a quantitative criterion for the sparse model. Its internal
+cut calculation is related to the classical connectivity
+and minimum-degree relation of Bollob\'as and Thomason
+\cite{bt}.
+
+\section{A deterministic reduction to cuts between blocks}
+Let $\{B_i\}_{i\in H}$ partition the initial cluster.
+For distinct $i,j$ let $w_{ij}$ count the edges between
+$B_i$ and $B_j$. At a group $S\subseteq H$, write $f_S$ for
+$f(\sum_{i\in S}|B_i|)$. A cut of a union of whole blocks is
+a cut of the weighted graph on $S$, with weight
+$w(A,S\setminus A)=\sum_{i\in A,j\in S\setminus A} w_{ij}$.
+
+\begin{proposition}\label{prop:quotient}
+Suppose every $G[B_i]$ has minimum cut above every $f_S$ with
+$i\in S$. Each WCC subproblem is a union of blocks, and
+its choices are exactly those of the same recursive rule
+on the weighted quotient with thresholds $f_S$. If the
+threshold is a constant $h$ over all subproblems, exact
+recovery is equivalent to the following condition:
+every induced quotient subgraph on two or more vertices has
+at least one cut of weight at most $h$. Under a constant threshold the output consists exactly of the
+inclusion-maximal induced subsets whose cuts all exceed $h$,
+with singletons included when they are maximal. Thus the output
+does not depend on how ties are broken.
+\end{proposition}
+\begin{proof}
+A cut splitting a block retains all edges crossing the
+corresponding within-block cut, so exceeds the threshold.
+Every chosen cut therefore respects blocks and the cost
+agrees with the quotient. If all nontrivial induced
+quotients admit an eligible cut, recursion reaches every
+individual block. For any set $U$ with all its cuts above $h$, a cut of a larger
+set splitting $U$ also has weight above $h$ by nonnegativity.
+Thus $U$ stays within one output block. Every output block has
+all cuts above $h$ by the stopping rule and is maximal, since
+it is impossible to split a larger set with this property.
+This is the weighted form of the constant-$k$ recursive rule
+described by Saranurak and Yuan \cite[p.~92:2, n.~1]{sy}.
+\end{proof}
+
+\section{The sharp internal threshold}
+Let $G_m$ have law $G(m,a\log m/m)$ for constant $a>0$.
+For a fixed $c>0$, define
+\[
+ I_c(a)=a-c+c\log(c/a),\qquad a_c>c,\qquad I_c(a_c)=1.
+\]
+There is exactly one such $a_c$, since $I_c(c)=0$ and the
+function is strictly increasing above $c$. For the published
+threshold, $a_c\approx 2.12358$.
+In particular $a_c>1$, because
+$a_c=1+c+c\log(a_c/c)$.
+Write $\lambda$ for edge-connectivity, taking it to be zero
+for a disconnected graph.
+
+\begin{theorem}\label{thm:er}
+At threshold $k_m=c\log m+O(1)$, the probability
+$\Pr(\lambda(G_m)>k_m)$ tends to one for $a\ge a_c$ and
+to zero for $a<a_c$.
+At $a=a_c$, replace the threshold by
+$c\log m+\beta\log\log m+O(1)$. This probability tends
+to one for $\beta<1/(2\log(a_c/c))$ and to zero for
+$\beta>1/(2\log(a_c/c))$.
+\end{theorem}
+\begin{proof}
+Integer rounding only changes the bounded term in the cutoff.
+For $a>c$, let $D$ be one vertex degree. The ratio of probabilities
+of consecutive outcomes downwards from the cutoff is uniformly
+bounded by a constant less than one as $m$ grows. The tail is
+therefore within constant factors of the last mass. The binomial
+mass at an integer $k=c\log m+\beta\log\log m+O(1)$ is within
+a factor $1+o(1)$ of its Poisson approximation with mean
+$a\log m$, since $k=O(\log m)$ and $mp^2=o(1)$ for
+$p=a\log m/m$. Stirling's formula gives
+\begin{equation}\label{eq:degree}
+ \Pr(D\le k)
+ =\Theta\left(m^{-I_c(a)}
+       (\log m)^{\beta\log(a/c)-1/2}\right).
+\end{equation}
+Here the power of $\log m$ follows by expanding the mass
+exponent $-\mu+k+k\log(\mu/k)$ at $k=c\log m$.
+The expected number of low vertices is $m$ times
+\eqref{eq:degree}. If that expectation tends to zero,
+a union bound excludes low-degree vertices.
+
+If the expectation diverges, condition for distinct vertices
+on their common edge. With $A=\Pr(\operatorname{Bin}(m-2,p)\le k)$
+and $B=\Pr(\operatorname{Bin}(m-2,p)\le k-1)$, the covariance
+of low-degree indicators is $p(1-p)(A-B)^2$.
+Their individual probability is at least $(1-p)A$,
+so the variance divided by the squared expected count is at
+most the reciprocal expected count plus $p/(1-p)$.
+With high probability there is a low vertex. Its singleton
+cut rules out the event. If $a\le c$, monotonicity couples
+the graph below one with a coefficient in $(c,a_c)$, with
+the same cutoff and the same negative conclusion.
+
+It remains to exclude cuts with $2\le s\le m/2$ in
+the positive regimes. For a fixed side of size $s$ the
+cut count has mean $\mu=s(m-s)p$. Its lower-tail bound
+at $k<\mu$ is
+$\exp[-\mu+k+k\log(\mu/k)]$.
+Let $c_m=k/\log m$ and, for $s\le m/\log m$, use
+$\mu\ge a(1-1/\log m)s\log m$.
+For $a>c$ the ratio $I_c(as)/s$ is strictly increasing in
+$s\ge1$, since its derivative is $c\log(as/c)/s^2$.
+At $a\ge a_c$, the ratio at $s=2$ is strictly greater
+than one. The same strict gap holds at $s=2$ for the
+perturbed $c_m$ and $a(1-1/\log m)$ for all sufficiently
+large $m$; their ratio remains increasing. The fixed-side
+tail is thus at most $m^{-(1+\eta)s}$ for some $\eta>0$,
+and multiplying by at most $m^s$ sides and summing gives
+$o(1)$. For $m/\log m\le s\le m/2$, the mean is at least
+$as\log m/2$, so the tail is at most $\exp(-as\log m/4)$
+for large $m$. There are at most $(e\log m)^s$ sides of
+size $s$. This contributes $o(1)$ as well, proving the claim.
+\end{proof}
+
+\section{Recovery from a coarsened clustering}
+
+\begin{theorem}\label{thm:sbm}
+Fix $K\ge2$ blocks of $m$ vertices each, supplied together
+as one initial cluster. Within block $i$, the independent
+edge probability is $a_i\log m/m$. Between $i,j$ it is
+$b_{ij}\log m/m^2$, for constants $b_{ij}\ge0$.
+Suppose all $a_i\ge a_c$.
+Assume that for every nontrivial induced quotient and every
+cut in it the sum of the corresponding $b_{ij}$ is different
+from $c$. Then WCC recovers every true block with probability
+tending to one if every nontrivial induced quotient has
+a cut of weight less than $c$ in the weights $b_{ij}$.
+If that condition fails, its recovery probability tends
+to zero. CC recovers with probability tending to one
+exactly when every $b_{ij}$ is zero, and otherwise its
+recovery probability tends to zero.
+If some $a_i<a_c$, WCC's probability of exact recovery
+tends to zero even when all $b_{ij}$ vanish.
+\end{theorem}
+\begin{proof}
+There are only finitely many block groups and quotient
+cuts. By Theorem~\ref{thm:er}, with probability tending
+to one every internal cut clears the maximum among their
+thresholds, which is $c\log m+O(1)$. Each quotient
+edge count divided by $\log m$ tends in probability to
+$b_{ij}$ by its binomial variance. The strict gap
+assumption makes every comparison to the local threshold
+agree with the fixed limit comparison to $c$, simultaneously.
+Proposition~\ref{prop:quotient} applies after this comparison.
+Within blocks connectivity holds with high probability.
+A positive $b_{ij}$ supplies an interblock edge with high
+probability, and so CC would join two connected true blocks.
+Zero coefficients give no such edges. If some $a_i<a_c$,
+the induced block does not meet its own threshold with high
+probability, by Theorem~\ref{thm:er}; it cannot be a final
+accepted WCC block.
+\end{proof}
+
+With two blocks and all $a_i\ge a_c$, a positive between-block
+coefficient $b<c$ gives WCC success and CC failure. For $b>c$,
+both keep the erroneous merge with high probability. At
+$b=c$, WCC's recovery probability tends to $1/2$:
+the sole true interblock cut has fluctuation scale
+$\sqrt{c\log m}$, and all other cuts exceed the threshold
+with high probability. More generally when all $a_i>a_c$,
+a threshold $f(s)=c\log s+u\sqrt{\log s}+O(1)$ at $b=c$
+gives limiting WCC recovery probability $\Phi(u/\sqrt c)$
+by the binomial central limit theorem. For this case the
+positive within-block margins of Theorem~\ref{thm:er}'s
+proof apply to every such $f$. A bounded adjustment, including
+the decrement of one suggested in \cite{vpcw}, changes none
+of the displayed limits.
+
+On the other hand, for an already correct single cluster
+with $1<a<a_c$, CC keeps it with high probability and WCC
+splits it with high probability. For CC, exclude size-one
+cuts by $m(1-p)^{m-1}=o(1)$; the rest follow from the same
+two ranges of the cut union bound with threshold zero.
+This gives a mathematical explanation of the direction of
+the sparse-cluster effect observed in \cite{vpcw}. It
+assumes independent homogeneous blocks and an initially
+pure coarsening, so it does not determine whether those
+conditions can be diagnosed from an estimated clustering.
+
+\section{A finite accuracy comparison}
+Let $N=\binom{n}{2}$ and let $T,P,X$ be the numbers of
+true-same, predicted-same, and jointly same unordered vertex
+pairs. With nonzero denominator the Adjusted Rand Index
+\cite{ha} is
+\[
+ S=(X-TP/N)/\bigl((T+P)/2-TP/N\bigr).
+\]
+A refinement removes $B>0$ predicted-same pairs, of which
+$A$ are truly same. When both denominators are positive,
+the sign of the score change equals the sign of
+\begin{equation}\label{eq:ari}
+ T/N+S(1/2-T/N)-A/B.
+\end{equation}
+Indeed the numerator changes by $(T/N)B-A$ and the
+denominator by $(T/N-1/2)B$. The condition compares the
+truth precision of the removed pairs to the given threshold.
+It is an exact diagnostic when the reference is available,
+with no assumptions about the source of the refinement.
+The random model establishes when the cuts remove only
+overmerging with high probability. Actual decisions on an
+uncalibrated network require information about its true
+communities or about the intended cost of splitting them.
+
+\section*{Attribution}
+The-Anh Vu-Le, Minhyuk Park, Ian Chen, and Tandy Warnow posed
+the question. OpenAI Codex developed the draft, exact checks
+and Lean statements under vltanh's direction. Lean and Comparator
+compilation were deferred.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{vpcw} T.-A. Vu-Le, M. Park, I. Chen, and T. Warnow.
+Using stochastic block models for community detection.
+\emph{Applied Network Science} 11:2, 2026.
+\href{https://doi.org/10.1007/s41109-025-00747-2}{doi:10.1007/s41109-025-00747-2}.
+\bibitem{park25} M. Park, D. W. Feng, S. Digra, T.-A. Vu-Le, L. Anne,
+G. Chacko, and T. Warnow. Improved community detection using
+stochastic block models, 2025. \href{https://arxiv.org/abs/2502.00686v3}{arXiv:2502.00686v3}.
+\bibitem{park24} M. Park et al. Well-connectedness and community detection.
+\emph{PLOS Complex Systems} 1(3):e0000009, 2024.
+\href{https://doi.org/10.1371/journal.pcsy.0000009}{doi:10.1371/journal.pcsy.0000009}.
+\bibitem{bt} B. Bollob\'as and A. Thomason. Random graphs of small order.
+\emph{North-Holland Mathematics Studies} 118:47--97, 1985.
+\href{https://doi.org/10.1016/S0304-0208(08)73612-0}{doi:10.1016/S0304-0208(08)73612-0}.
+\bibitem{ha} L. Hubert and P. Arabie. Comparing partitions.
+\emph{Journal of Classification} 2:193--218, 1985.
+\href{https://doi.org/10.1007/BF01908075}{doi:10.1007/BF01908075}.
+\bibitem{sy} T. Saranurak and W. Yuan. Maximal $k$-edge-connected
+subgraphs in almost-linear time for small $k$.
+\emph{ESA}, Article 92, 2023.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2023.92}{doi:10.4230/LIPIcs.ESA.2023.92}.
+\end{thebibliography}
+\end{document}
