@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\I}{\mathbf 1}
+\title{Exact reference distance reuse for bootstrapped constrained neighbor joining}
+\author{The-Anh Vu-Le \\ \small With AI assistance from OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Munch et al.\ proposed aligning a query to a fixed profile and
+precomputing distances among reference sequences. The
+original method resamples alignment columns, so one unweighted
+reference distance matrix cannot serve every bootstrap attempt.
+We give an exact fixed-column distance front end for the source's
+bootstrap and constrained neighbor joining. It caches counts for
+shared replicate schedules and quotients identical rows for storage.
+For arbitrary schedules on sufficiently long alignments, an exact
+self-contained cache can require $\Omega(B n^2)$ bits for $B$
+replicates and $n$ reference labels. The construction uses only
+unsaturated distances.
+\end{abstract}
+
+\section{Question and source model}
+
+Munch, Boomsma, Willerslev and Nielsen~\cite{munch} use Kimura's
+two-parameter distance in a constrained neighbor-joining
+algorithm (Section~2, pp.~3998--3999, Eqs.~2.1--2.3), with
+nonparametric site bootstrapping. Section~4, p.~4001, proposes
+paying for distances among pre-aligned references offline and
+aligning each sample with a profile hidden Markov model (HMM).
+The motivation is to include many more reference sequences.
+The catalogue ID is \texttt{munch2008-barcoding.1}.
+
+The author implementation~\cite{sap} uses fresh draws and
+recomputes the pair statistics on the sampled columns in
+\texttt{cConstrainedNJlib.cpp} under \texttt{ext/constrnj/}, functions
+\texttt{compute} and \texttt{k2pStats}. In
+\texttt{ConstrainedNJ.py} under \texttt{SAP/Assignment/},
+\texttt{dumpBootstrapTreesNexus} retries attempts with too few
+comparable sites up to a fixed limit. The pre-aligned mapping
+plugin \texttt{MapToPreAligned.py} maps through a
+chosen reference and trims flanks after introducing query
+insertions. Its reference coordinate set can vary by query.
+
+The BOLD Identification System already used profile-HMM
+alignment to global reference columns followed by a query
+distance search~\cite{bold}. SEPP supplies profile-HMM
+reference matching~\cite{sepp}. APPLES combines this with
+distance-based placement on a fixed reference tree, with
+experiments up to 200,000 leaves~\cite{apples}. Hasan et
+al.~\cite{hasan} develop a linear algebraic resampling
+calculation for query-to-reference distances in APPLES-2
+(Section~2.1.1). Their fast bootstrap leaves the backbone
+lengths fixed. Here the downstream input is the exact
+distance matrix used for bootstrap refitting under
+constrained neighbor joining. The distinction matters when
+the reference backbone is unresolved or its branch lengths
+must be re-estimated in each replicate.
+
+\section{Fixed-column counts}
+
+Let $X$ be a fixed aligned reference matrix on $n$ labeled
+rows and $L$ columns. The query is aligned to the reference
+profile's existing match columns. Each query deletion or
+uncovered column is a gap and query residues outside the
+existing match columns are excluded. This specifies the
+alignment whose columns are resampled. The reference
+coordinate set, the mapping and the site weighting rule are
+inputs to the algorithm.
+
+Use the alphabet $\{A,C,G,T,-\}$ for the explicit formulas.
+For symbols $a,b$, write $h(a,b)$ for the vector whose
+three entries indicate a comparable pair (both non-gap), a
+transition (AG, GA, CT or TC), and any other comparable
+mismatch. These are the respective inclusion, transition
+and transversion counts. A different pairwise site rule
+can use its own indicators. For a vector $w\in \mathbb{Z}_{\ge0}^{L}$ define
+\begin{equation}
+    H_w(x,y)=\sum_{t=1}^{L} w_t h(x_t,y_t).
+    \label{eq:stats}
+\end{equation}
+The unresampled input uses $w_t=1$. A bootstrap attempt
+draws $L$ columns with replacement and uses their
+multiplicities as $w$. Counts $(V,P,Q)$ from
+\eqref{eq:stats} give distance
+\[
+   d=-\tfrac12\log(1-2P/V-Q/V)-\tfrac14\log(1-2Q/V)
+\]
+when both log arguments are positive and the pair meets the
+minimum comparable-site rule. Otherwise use the same
+rejection or saturation rule as the comparison run.
+
+\begin{theorem}
+Fix the reference rows and the order of labels, a query mapped
+to the existing columns, and the attempt vectors. Cache
+$H_w$ for all reference pairs and all candidate attempts.
+For any subset of reference labels, augment those stored
+counts with only query-to-reference counts. For a fixed
+distance conversion, comparable-site rule, constrained
+neighbor-joining rule and tie convention, this yields the same
+acceptance decisions, trees and assignment counts as direct
+column resampling of the same fixed-column alignment.
+Identical reference rows can share a count-table class
+while keeping their labels and constraints.
+\end{theorem}
+\begin{proof}
+In a list of sampled indices, the terms with a common index
+are identical and have multiplicity $w_t$. Their sum is
+\eqref{eq:stats}. It uses only the two rows and the attempt
+vector. Consequently reference pair values are independent of
+the query and the subset of labels. Labels with identical
+rows have identical pair counts against a third row and each
+other. They keep their separate constraint membership and
+matrix positions. Both computations produce the same
+comparable-site decision for every pair and the same
+distance wherever used. At each iteration
+Eqs.~(2.1)--(2.3) of Munch et al.\ then agree, and all
+admissible pairs and ties are identical at the first
+iteration and after each contraction. The trees and any
+assignment counts from them agree.
+\end{proof}
+
+For $B$ replicates and at most $K$ attempts per replicate,
+draw independent bootstrap weights for the $BK$ slots,
+before seeing any query. Select the first admissible slot
+in each replicate or make the same failure decision as the
+direct calculation. For each fixed query and subset selected
+before seeing the resamples this has the same distribution
+as fresh independent draws with the same per-replicate retry
+rule. This follows by coupling each fresh attempt to its
+indexed slot. Queries sharing the schedule have correlated
+resampling errors. A cache can use independent schedules for
+queries that require independent randomness.
+
+A single unresampled table does not suffice. Against a row
+of 24 A's take two rows with one G in column one or column
+two, respectively. The ordinary K2P counts agree. A
+bootstrap draw including column one once, column two zero
+times, and other columns a total of 23 times gives unequal
+finite K2P values. Query-dependent trimming or changed
+reference columns likewise changes which observations enter
+the counts, and requires a different schedule or access to
+the underlying per-column masks.
+
+\section{Storage and evaluation costs}
+
+For $u$ distinct reference rows and $R$ stored attempt
+vectors, the dense count cache uses $O(Ru^2)$ count
+records and $O(n)$ label-to-class indices. The matrices can
+be built sequentially. For $k$ selected labels there are
+$u_q\le k$ selected row classes. Per attempt, compute
+$u_q$ new pair counts and at most $k(k-1)/2$ reference
+lookups if the downstream routine materializes the
+matrix. The distance cache addresses initialization. The
+constrained tree search still needs its own pair
+considerations and updates.
+
+Counts can be evaluated by packing base indicator masks
+into machine words. An AND of the comparable masks
+finds valid columns. OR together the four cross-base
+products for $AG,GA,CT,TC$ to obtain the transition
+mask. Removing transition and equality masks from the valid
+mask gives transversions. Let $w^{[j]}$ be the bitset of
+columns whose weight has binary digit $j$ set. For each
+pair mask $M$ its count is
+\[
+   \sum_{j=0}^{b-1} 2^j
+   \operatorname{popcount}\bigl(M\mathbin{\&} w^{[j]}\bigr),
+   \qquad b=\lceil\log_2(1+\max_t w_t)\rceil .
+\]
+Assume one machine word can hold any count and that
+population count takes constant time. With word size $\omega$,
+the work per pair after masks are prepared is
+\[ O\bigl(\lceil L/\omega\rceil\max(1,b)\bigr). \]
+Unlike a realized distance table, masks and bit planes
+support weighted count evaluation on an arbitrary new
+schedule. The count code below uses arbitrary-size
+integers to implement these word operations.
+
+\begin{theorem}
+For every $n\ge2$ and $B\ge1$ there is a fixed schedule of
+$B$ possible length-$L$ bootstrap attempts and a family
+of gap-free alignments requiring at least
+$B\binom n2$ bits of self-contained exact reference
+distance information in a fixed-width representation.
+Here $L=O(B n^2)$ and every pair distance is finite.
+\end{theorem}
+\begin{proof}
+Let $m=\binom n2$. Each of $B$ disjoint column blocks has
+two variable columns per unordered pair $\{i,j\}$ and
+$\max(20,6m)$ constant A columns. A column with G on
+a subset $C$ and A off $C$ contributes its cut indicator
+$\delta_C(x,y)$ to the transition count. Encode a zero
+bit for $\{i,j\}$ by the two cuts
+$\delta_{\{i,j\}}$ and $\delta_{\varnothing}$. Encode a
+one bit by cuts $\delta_{\{i\}}$ and $\delta_{\{j\}}$.
+The identity
+\[
+ \delta_{\{i\}}(x,y)+\delta_{\{j\}}(x,y)-
+ \delta_{\{i,j\}}(x,y)=
+ 2\,\I\{\{x,y\}=\{i,j\}\}
+\]
+holds for distinct pair endpoints. Thus changing a bit
+changes only its own pair count, by two. To sample block
+$b$, repeat every column of block $b$ exactly $B$ times.
+This has the right overall alignment length and positive
+probability under site bootstrapping. In that replicate
+each pair transition count depends only on its bit in the
+selected block. There are no transversions, and padding
+gives $2P<V$ even if a pair differs at every variable site.
+Thus the K2P distance is finite and strictly increasing in
+$P$ when $V$ is fixed. The $Bm$ independent bits give
+$2^{Bm}$ distinct cache outputs on one common schedule.
+A fixed-width representation supporting all corresponding
+reference pair queries from its state and the public labels
+and schedule must distinguish them.
+\end{proof}
+
+This bound concerns unrestricted schedules and input
+lengths. Retaining the original reference alignment and
+counting a new pair on demand is a separate compression
+option. For large unique reference sets a dense rounded
+distance table can exceed practical memory even before
+bootstrapping. Reference-tree placement uses a different
+downstream objective and can avoid these tables. The
+paper's exact result covers the requested distance reuse
+for the fixed-column model, including independent
+per-query validity decisions, while the full constrained
+neighbor-joining work at million-reference scale remains
+open here.
+
+\paragraph{Verification.}
+The reference Python code implements the two-stage cache
+and checks exact integer counts against an independent
+site-list evaluator. The Lean draft states the count
+identity, the valid and identical-row properties and the
+combinatorial independent-bit family. Profile-HMM fitting,
+true placement accuracy, floating-point
+behavior, NJ execution and time bounds remain manuscript
+or cited material.
+
+\begin{thebibliography}{9}
+\bibitem{munch} K. Munch, W. Boomsma, E. Willerslev and R. Nielsen.
+Fast phylogenetic DNA barcoding.
+\emph{Phil. Trans. R. Soc. B} 363(1512):3997--4002, 2008.
+\href{https://doi.org/10.1098/rstb.2008.0169}{doi:10.1098/rstb.2008.0169}.
+\bibitem{sap} K. Munch and W. Boomsma.
+Statistical Assignment Package source.
+\href{https://github.com/kaspermunch/sap/tree/fa3f8afcbfc6c24206706420271ff61eb6903eb4}{Revision fa3f8af}.
+\bibitem{bold} S. Ratnasingham and P. D. N. Hebert.
+BOLD: The Barcode of Life Data System.
+\emph{Mol. Ecol. Notes} 7(3):355--364, 2007.
+\href{https://doi.org/10.1111/j.1471-8286.2007.01678.x}{doi:10.1111/j.1471-8286.2007.01678.x}.
+\bibitem{sepp} S. Mirarab, N. Nguyen and T. Warnow.
+SEPP: SATe-enabled phylogenetic placement.
+\emph{Pac. Symp. Biocomput.}, pp. 247--258, 2012.
+\href{https://doi.org/10.1142/9789814366496_0024}{doi:10.1142/9789814366496\_0024}.
+\bibitem{apples} M. Balaban, S. Sarmashghi and S. Mirarab.
+APPLES: scalable distance-based phylogenetic placement with or without alignments.
+\emph{Syst. Biol.} 69(3):566--578, 2020.
+\href{https://doi.org/10.1093/sysbio/syz063}{doi:10.1093/sysbio/syz063}.
+\bibitem{hasan} N. B. Hasan, M. Balaban, A. Biswas, M. S. Bayzid and S. Mirarab.
+Distance-based phylogenetic placement with statistical support.
+\emph{Biology} 11(8):1212, 2022.
+\href{https://doi.org/10.3390/biology11081212}{doi:10.3390/biology11081212}.
+\end{thebibliography}
+\end{document}
