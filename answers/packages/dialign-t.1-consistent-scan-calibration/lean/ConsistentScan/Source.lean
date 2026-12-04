@@ -51,10 +51,12 @@ theorem place_injective {R : Type*} (L : Layout R) :
   intro g h he
   funext r
   apply rowEmbedding_injective (L.length r) (L.positive r)
-  ext s
+  apply Function.Embedding.ext
+  intro s
   have hp := congrArg (fun f : Site L ↪ InputSite L => f ⟨r, s⟩) he
-  simpa only [place, Function.Embedding.coeFn_mk, Sigma.mk.inj_iff,
-    heq_eq_eq, true_and] using hp
+  change (⟨r, rowEmbedding (L.length r) (g r) s⟩ : InputSite L) =
+    ⟨r, rowEmbedding (L.length r) (h r) s⟩ at hp
+  exact eq_of_heq (Sigma.mk.inj hp).2
 
 /-- A source fragment is two actual equal-length ungapped row intervals. -/
 structure Fragment {R : Type*} (L : Layout R) where
@@ -82,8 +84,7 @@ theorem fragment_placement {R : Type*} {L : Layout R}
         blockStart (L.length f.leftRow) (g f.leftRow) f.leftBlock + f.leftStart + t.val ∧
     ((place L g (f.rightSite t)).2).val =
         blockStart (L.length f.rightRow) (g f.rightRow) f.rightBlock + f.rightStart + t.val := by
-  constructor <;> simp [place, Fragment.leftSite, Fragment.rightSite,
-    rowEmbedding_offset, Nat.add_assoc]
+  constructor <;> exact (Nat.add_assoc _ _ _).symm
 
 /-- Physical order of covered row sites is exactly their template order. -/
 theorem placed_order_iff {R : Type*} {L : Layout R} (g : Placement L)
@@ -161,10 +162,13 @@ theorem source_tail_marginal {R A : Type*} [Fintype R] [Fintype A]
     (score : (Site L → A) → ℤ) (g : Placement L) (t : ℤ) :
     tail (inputMass L p) (fun x => score (fun v => x (place L g v))) t =
       tail (shapeMass L p) score t := by
-  classical
   have hm := marginal_injective (place L g) (fun u a => p u.1 a)
     (fun u => hp u.1) (fun y => if t ≤ score y then (1 : ℚ) else 0)
-  simpa [tail, eventMass, inputMass, shapeMass, mul_ite] using hm
+  simp only [tail, eventMass, inputMass, shapeMass, mul_ite, mul_one, mul_zero, place_row] at hm ⊢
+  convert hm using 1 <;> congr 2 <;> try exact Subsingleton.elim _ _
+  all_goals
+    funext x
+    split_ifs <;> rfl
 
 /-- The expected number of compatible significant placements is exactly Nq.
 Placements may overlap arbitrarily and are not assumed independent. -/
@@ -182,7 +186,11 @@ theorem source_first_moment {R A : Type*} [Fintype R] [Fintype A]
       (∑ x : InputSite L → A, inputMass L p x *
         (if t ≤ score (fun v => x (place L g v)) then (1 : ℚ) else 0)) =
       tail (shapeMass L p) score t := by
-    simpa [tail, eventMass, mul_ite] using source_tail_marginal L p hp score g t
+    rw [← source_tail_marginal L p hp score g t]
+    unfold tail eventMass
+    apply Finset.sum_congr rfl
+    intro x _
+    by_cases hx : t ≤ score (fun v => x (place L g v)) <;> simp [hx]
   simp_rw [he]
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, placement_card]
   simp only [Nat.cast_prod]
@@ -219,7 +227,7 @@ theorem source_score_is_graph {R A : Type*} {L : Layout R}
       graphScore (fun e : {e // e ∈ fragmentEdges fs} => e.val.1)
         (fun e => e.val.2) σ x := by
   classical
-  simp only [sourceNatScore, graphScore, Finset.sum_coe_sort]
+  exact (Finset.sum_coe_sort (fragmentEdges fs) (fun e => σ (x e.1) (x e.2))).symm
 
 /-- The exact column algorithm applies to actual consistent ungapped fragments. -/
 theorem sourcePGF_columns {R A : Type*} [Fintype R] [Fintype A]
@@ -231,12 +239,18 @@ theorem sourcePGF_columns {R A : Type*} [Fintype R] [Fintype A]
         (localColumnScore H.col
           (fun e : {e // e ∈ fragmentEdges fs} => e.val.1)
           (fun e => e.val.2) (consistency_edges fs H) σ c) := by
-  classical
   have hs : sourceNatScore fs σ =
       graphScore (fun e : {e // e ∈ fragmentEdges fs} => e.val.1)
         (fun e => e.val.2) σ := funext (source_score_is_graph fs σ)
   rw [hs]
-  exact graphPGF_columns H.col _ _ (consistency_edges fs H) (fun v a => p v.1 a) σ
+  have h := graphPGF_columns H.col _ _ (consistency_edges fs H) (fun v a => p v.1 a) σ
+  unfold shapeMass
+  convert h using 1 <;> congr 2 <;> try exact Subsingleton.elim _ _
+  funext c
+  congr 1 <;> try exact Subsingleton.elim _ _
+  funext x
+  congr 2
+  exact Subsingleton.elim _ _
 
 /-- A per-comparison shift covers arbitrary finite integer substitution matrices;
 it changes a fixed shape's statistic by one constant and therefore preserves all tails. -/
@@ -268,6 +282,7 @@ theorem source_shifted_tail {R A : Type*} [Fintype R] [Fintype A]
   have h := source_score_shift fs σ m hm x
   omega
 
+set_option maxHeartbeats 2000000 in
 /-- The clipped fixed-threshold scan bound, with the probability-one cap proved
 from the normalized full sequence law. -/
 theorem source_scan_bound_clipped {R A : Type*} [Fintype R] [Fintype A]
@@ -286,8 +301,12 @@ theorem source_scan_bound_clipped {R A : Type*} [Fintype R] [Fintype A]
           exact Finset.prod_nonneg (fun u _ => hn u.1 (x u))
         · exact fun _ _ => True.intro
       _ = 1 := by
-        simp only [eventMass, if_true, inputMass]
-        exact product_mass_one (fun u a => p u.1 a) (fun u => hp u.1)
+        unfold eventMass
+        simp only [ite_true, inputMass]
+        have h := product_mass_one (fun (u : InputSite L) a => p u.1 a) (fun u => hp u.1)
+        convert h using 1
+        congr 2
+        exact Subsingleton.elim _ _
   · exact source_scan_bound L p hp hn score t
 
 

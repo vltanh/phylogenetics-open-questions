@@ -55,28 +55,42 @@ class Shape:
         self.lengths = tuple(lengths)
         self.blocks = tuple(tuple(r) for r in blocks)
         self.fragments = tuple(fragments)
-        assert len(self.lengths) == len(self.blocks)
-        assert all(all(t > 0 for t in row) for row in self.blocks)
+        if len(self.lengths) != len(self.blocks):
+            raise ValueError("Provide one block list per physical row")
+        if any(type(length) is not int or length < 0 for length in self.lengths):
+            raise ValueError("Row lengths must be nonnegative integers")
+        if any(type(length) is not int or length <= 0 for row in self.blocks for length in row):
+            raise ValueError("Block lengths must be positive integers")
         self.slack = tuple(L-sum(bs) for L, bs in zip(self.lengths, self.blocks))
-        assert min(self.slack, default=0) >= 0
+        if min(self.slack, default=0) < 0:
+            raise ValueError("The occupied blocks must fit in their row")
         self.sites = tuple((r,b,t) for r,bs in enumerate(self.blocks)
                            for b,ell in enumerate(bs) for t in range(ell))
         sites = set(self.sites)
         edges = set()
         forced_adjacent = set()
         for f in self.fragments:
-            assert f.length > 0 and f.left[0] != f.right[0]
-            for u,v in f.pairs():
-                assert u in sites and v in sites
-                edges.add((u,v))
+            if type(f.length) is not int or f.length <= 0:
+                raise ValueError("Fragment lengths must be positive integers")
+            for endpoint in (f.left, f.right):
+                if len(endpoint) != 3 or any(type(value) is not int for value in endpoint):
+                    raise ValueError("An endpoint must be a (row, block, offset) integer triple")
+                row, block, start = endpoint
+                if endpoint not in sites or (row, block, start + f.length - 1) not in sites:
+                    raise ValueError("A fragment must stay within its endpoint blocks")
+            if f.left[0] == f.right[0]:
+                raise ValueError("A fragment must compare distinct rows")
+            edges.update(f.pairs())
             for endpoint in (f.left, f.right):
                 r,b,start = endpoint
                 for t in range(start, start+f.length-1):
                     forced_adjacent.add((r,b,t))
         # Every row block is exactly a fragment-forced contiguous piece.
-        assert {v for e in edges for v in e} == sites
-        assert all((r,b,t) in forced_adjacent for r,bs in enumerate(self.blocks)
-                   for b,ell in enumerate(bs) for t in range(ell-1))
+        if {v for e in edges for v in e} != sites:
+            raise ValueError("Every covered site must belong to a fragment")
+        if any((r,b,t) not in forced_adjacent for r,bs in enumerate(self.blocks)
+               for b,ell in enumerate(bs) for t in range(ell-1)):
+            raise ValueError("Every internal block adjacency must belong to a fragment")
         self.edges = tuple(sorted(edges))
         self.columns = self._consistent_columns()
         self.placement_count = 1
@@ -95,12 +109,12 @@ class Shape:
         comps = defaultdict(list)
         for v in self.sites:
             comps[root(v)].append(v)
-        assert all(len({v[0] for v in C}) == len(C) for C in comps.values()), 'two sites of one row in a column'
+        if any(len({v[0] for v in column}) != len(column) for column in comps.values()):
+            raise ValueError("A column contains two sites from one row")
         arcs = {c:set() for c in comps}
         for r in range(len(self.blocks)):
             row = [v for v in self.sites if v[0] == r]
             for u,v in zip(row,row[1:]):
-                assert root(u) != root(v)
                 arcs[root(u)].add(root(v))
         indeg = {c:0 for c in comps}
         for c in arcs:
@@ -112,7 +126,8 @@ class Shape:
             for d in sorted(arcs[c]):
                 indeg[d] -= 1
                 if not indeg[d]: heapq.heappush(queue,d)
-        assert len(ordered) == len(comps), 'inconsistent order cycle'
+        if len(ordered) != len(comps):
+            raise ValueError("The fragments impose a row-order cycle")
         return tuple(ordered)
 
     def placements(self):
@@ -173,8 +188,13 @@ def column_distribution(vertices, edges, background, matrix):
 
 def distribution(shape, background, matrix):
     q=len(matrix)
-    assert all(len(row)==q and sum(row,Q(0))==1 and min(row)>=0 for row in background)
-    assert all(len(row)==q for row in matrix)
+    if q == 0 or any(len(row) != q or any(type(score) is not int for score in row)
+                     for row in matrix):
+        raise ValueError("Provide a nonempty square matrix of integer scores")
+    if len(background) != len(shape.lengths) or any(
+        len(row) != q or sum(row, Q(0)) != 1 or min(row) < 0 for row in background
+    ):
+        raise ValueError("Provide one normalized nonnegative alphabet background per row")
     out={0:Q(1)};width=0
     for column in shape.columns:
         C=set(column); edges=[e for e in shape.edges if e[0] in C]
@@ -190,7 +210,8 @@ def exact_tail(dist, threshold):
 
 
 def adjusted_bound(shape, dist, observed_score, prior=Q(1)):
-    assert 0 < prior <= 1
+    if not 0 < prior <= 1:
+        raise ValueError("A shape's catalogue prior must lie in (0, 1]")
     return min(Q(1),shape.placement_count*exact_tail(dist,observed_score)/prior)
 
 

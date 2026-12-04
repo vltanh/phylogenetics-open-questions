@@ -10,11 +10,12 @@ p.add_argument('model',type=Path)
 a=p.parse_args();d=json.loads(a.model.read_text())
 shape=Shape(d['lengths'],d['blocks'],[Fragment(tuple(f['left']),tuple(f['right']),f['length']) for f in d['fragments']])
 background=tuple(tuple(Fraction(x) for x in row) for row in d['background'])
-matrix=tuple(tuple(int(x) for x in row) for row in d['matrix'])
-assert len(background)==len(shape.lengths),'one background per physical row required'
-assert all(isinstance(x,int) for row in d['matrix'] for x in row),'matrix entries must be integers'
+matrix=tuple(tuple(row) for row in d['matrix'])
 dist,width=distribution(shape,background,matrix)
-t=int(d['threshold']);q=exact_tail(dist,t);lam=shape.placement_count*q
+t=d['threshold']
+if type(t) is not int:
+    p.error('threshold must be an integer')
+q=exact_tail(dist,t);lam=shape.placement_count*q
 out={'compatible_placements':shape.placement_count,'distinct_comparisons':len(shape.edges),
      'column_sizes':[len(c) for c in shape.columns],'elimination_width':width,
      'score_distribution':{str(s):str(v) for s,v in sorted(dist.items())},

@@ -9,8 +9,6 @@ is an identity for every commutative-semiring-valued observable, not an assumed 
 score distributions.  Nonnegativity is unnecessary for the algebraic identity;
 the probability application adds it separately.
 
-Source-reviewed draft for Lean v4.37.0-rc1 / the pinned Mathlib revision.
-No elaboration or kernel-check claim is made.
 -/
 
 namespace ConsistentScan
@@ -64,6 +62,7 @@ theorem marginal_sum_type {V W A : Type*}
         _ = _ := by
           rw [product_mass_one (fun w => p (Sum.inr w)) hp, mul_one]
 
+set_option maxHeartbeats 2000000 in
 /-- The full background law, restricted along an injective placement, is exactly
 the product law on the placed sites.  This applies to arbitrary score observables
 and hence to both point masses and upper-tail indicators. -/
@@ -76,6 +75,7 @@ theorem marginal_injective {U V A : Type*}
     ∑ y : V → A, (∏ v, p (ι v) (y v)) * h y := by
   classical
   let W := {u : U // u ∉ Set.range ι}
+  letI : DecidableEq W := Classical.decEq W
   let e : V ⊕ W ≃ U :=
     ((Equiv.ofInjective ι ι.injective).sumCongr (Equiv.refl W)).trans
       (Equiv.Set.sumCompl (Set.range ι))
@@ -89,7 +89,8 @@ theorem marginal_injective {U V A : Type*}
       refine Fintype.sum_equiv E _ _ ?_
       intro x
       simp only [hE, he]
-      rw [e.prod_comp]
+      exact congrArg (fun z : K => z * h (fun v => x (ι v)))
+        ((e.prod_comp (fun u => p u (x u))).symm)
     _ = ∑ y : V → A, (∏ v, p (e (Sum.inl v)) (y v)) * h y :=
       marginal_sum_type (fun u => p (e u))
         (fun w => hp (e (Sum.inr w))) h
