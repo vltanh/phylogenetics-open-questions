@@ -3,7 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
-\title{Consistency of ASTRAL-Pro under DLCoal at small duplication rates}
+\title{Two consistency regimes for ASTRAL-Pro under DLCoal}
 \author{Formal Phylogenetics project}
 \date{}
 \begin{document}
@@ -16,7 +16,10 @@ For every fixed species tree with strictly positive internal quartet lengths
 and every finite loss rate, we give a positive duplication-rate threshold
 below which it is consistent on exact gene-tree topologies.
 The result uses Algorithm~1 for rooting and tagging and counts the
-quartet equivalence classes of the original objective.
+quartet equivalence classes of the original objective. A complementary
+low incomplete-lineage-sorting result allows every fixed finite duplication
+rate and a positive range of loss rates. Its explicit error bound uses
+Poisson gaps along size-biased copy paths.
 \end{abstract}
 
 \section{Model and score}
@@ -191,6 +194,55 @@ Since $g>0$, this interval contains strictly positive duplication
 rates.
 \end{proof}
 
+\section{Low incomplete lineage sorting at general duplication rates}
+
+The following region complements the small-duplication theorem. Fix the calendar durations and a finite duplication rate $\lambda$. Assume the species edges have positive duration. Any finite stem of length zero is omitted from path sums. Take the instantaneous Kingman rate for each lineage pair on the finite branches to be at least $\gamma>0$, in calendar units. This leaves the locus birth and loss law unchanged. Put
+\[
+ b=\sum_x e^{\lambda H_x},\qquad M=2n^2 e^{2\lambda H},\qquad r=2\lambda.
+\]
+For physical duration $t>0$, define
+\begin{equation}\label{eq:gaps}
+ G_{r,\gamma}(t)= e^{-(r+\gamma)t}
+  +\frac{2r(1-e^{-(r+\gamma)t})}{r+\gamma}
+  +r^2\left(\frac{t}{r+\gamma}-\frac{1-e^{-(r+\gamma)t}}{(r+\gamma)^2}\right).
+\end{equation}
+Let $A=\sum_x e^{\lambda H_x}\sum_{e\in\mathrm{path}(x)}G_{2\lambda,\gamma}(t_e)$, summing over positive-length species edges and the stem on the indicated path. Set the margin certificate
+\begin{equation}\label{eq:fast-margin}
+ \Delta_{\mathrm{fast}}
+     =1-\mu H(M+b)-\sqrt{(M+2b+1)A}.
+\end{equation}
+
+\begin{theorem}[Low-ILS consistency]\label{thm:fast}
+If $\Delta_{\mathrm{fast}}>0$, the original ASTRAL-Pro estimator with Algorithm~1 and exact iid DLCoal gene topologies is consistent for every choice among minimizing roots. The probability of failing to be the unique unrestricted maximizer after $k$ loci is at most $M/(k\Delta_{\mathrm{fast}}^2)$. For the published candidate search add $(1-a)^k$, with $a=e^{-(\lambda+\mu)L}\rho$ as in Theorem~\ref{th:main}. Both bounds also apply after conditioning each input family to be nonempty. In particular, at every finite $\lambda$, each $0\le\mu<1/[H(M+b)]$ admits a finite $\gamma$ for which these conclusions hold.
+\end{theorem}
+
+\paragraph{One matching class per loss-free family.}
+In a loss-free locus tree each true duplication has identical nonempty species sets below its children, and each speciation has disjoint daughter sets. We use the loss-free rooting lemma of the GDL draft \cite[Theorem~1]{rootlemma}, which states that every minimum-cost Algorithm~1 rooting preserves the speciation or duplication tag of the LCA of each leaf triple. To see the mechanism, reroot along a path starting at the original root. Moving only through speciations leaves disjoint child sets. At the first duplication, the observed total cost loses one unit. Below it, the old-root side contains every species in the family. Every subsequent cost change is nonnegative, and the new root costs at least one. If the first duplication is a persistent vertex then its descendant species set is a proper subset, so the new root costs two and the rerooting is strictly worse. For a tied rerooting that crosses the original root duplication, every crossed vertex and both root points are tagged as duplications. In the other tied case the entire path consists of speciations. Any triple LCA that moves projects to another point of this path and preserves its tag.
+
+The true tagged loss-free locus admits a matching quartet on every four species. At each duplication keep one of its descendant copies, recursively discarding the other. Both choices cover the same descendant species. The remaining singly labeled tree follows the species topology and all triple LCAs of its representatives are speciations. Conversely every admitted quartet shows the species split: a duplication vertex separating its four chosen leaves cannot have a $1$--$3$ separation, because a mixed triple would have a duplication at its LCA. It also cannot have a $2$--$2$ or $3$--$1$ separation, by the same triple test. Thus no duplication splits the sampled quartet in the true rooted restriction. Together with the rooting lemma, there is at least one matching class and no competing class under every minimizing root. The property is independent of the number of duplications.
+
+\paragraph{Probability of complete sorting.}
+Fix a realized loss-free locus tree. In the unconditioned multilocus MSC, process the branches from tips to root. Given complete sorting on descendant edges, exactly two lineages enter every non-root edge whose lower endpoint is internal. Its probability of sorting before the upper endpoint is $1-e^{-I_e}$, where $I_e$ is its integrated pair rate. Terminal branches have one entering lineage. The lineages reaching the original ancestral population coalesce without a time bound. Denote the event of complete sorting on those finite edges by $F$. Conditional on the realized locus,
+\[
+ \Pr(F)=\prod_{e\text{ internal}}(1-e^{-I_e}),
+ \qquad
+ \Pr(F^c)\le \min\left(1,\sum_{e\text{ internal}}e^{-\gamma t_e}\right).
+\]
+Here internal edges exclude the unbounded ancestral edge. The event $F$ implies every required complete daughter coalescence, so conditioning on the daughter bounds in the DLCoal definition \cite[p.~763, The multilocus coalescent]{dlcoal} can only increase $\Pr(F)$. On $F$ the gene family has the same rooted topology as the locus tree.
+
+\paragraph{Averaging over short locus branches.}
+Generate the pure-duplication history and put $N$ for its number of terminal copies. As in Theorem~\ref{th:main}, $\mathbb E[N]=b$ and $\mathbb E[N^2]\le M$. Write $S_L=\sum_{e\text{ internal}}e^{-\gamma t_e}$ on this history. Each internal edge lies on a path to at least one pure terminal copy. Thus $S_L$ is bounded above by the sum of all positive-length inter-event gap weights on all pure terminal paths.
+
+For a specified species $x$, sum a function of the ancestral duplication times over all its pure copies. A path with $j$ ordered duplication events admits $2^j$ choices of descendant copy, each with chronological density $\lambda^j e^{-\lambda H_x}$ after integrating out the other copies. Along this specified species path the species descendants are fixed. Consequently the expected path sum equals $e^{\lambda H_x}$ times the expectation for a Poisson process of rate $2\lambda$ on the path. Species vertices divide this process into the successive fixed intervals of the path. On one interval of length $t$, the expected sum of $e^{-\gamma u}$ over its gaps $u$ has a term $e^{-(r+\gamma)t}$ for no arrivals, two boundary terms $r\int_0^t e^{-(r+\gamma)u}du$, and an interior term $r^2\int_0^t(t-u)e^{-(r+\gamma)u}du$. These terms give \eqref{eq:gaps} and $\mathbb E[S_L]\le A$. Cauchy--Schwarz, with $\min(1,S_L)^2\le S_L$, gives
+\[
+ \mathbb E[(N+1)\min(1,S_L)]\le\sqrt{(M+2b+1)A}.
+\]
+
+\paragraph{Transfer to the estimator.}
+Conditionally on the pure history, the probability of one or more loss marks is at most $\mu$ times its total branch exposure. That exposure is at most $HN$ by charging every branch to at least one path to an extant pure copy. Therefore $\mathbb E[(N+1)\mathbf1_{\mathrm{loss}}]\le\mu H(M+b)$. On no loss the history is unchanged by pruning, so the sorting estimate applies directly. Take a tie-independent random lower bound $Y$ for every quartet margin. Let $Y=1$ when there is no loss mark and sorting is complete, $Y=-N$ on other nonempty families, and $Y=0$ on empty families. Loss-mark and sorting failures give $\mathbb E[Y]\ge\Delta_{\mathrm{fast}}$ and $\mathbb E[Y^2]\le M$. The same $Y$ works for all $Q,b$ and all minimum roots. Chebyshev's inequality on the sum of $k$ independent copies gives the claimed absence of a quartet-wise union factor. Nonempty conditioning rescales the mean and second moment in the same way as in Theorem~\ref{th:main}. The matching single-copy witness for candidate splits is the same event as before. For fixed durations and $\lambda$, $G_{2\lambda,\gamma}(t)=O(1/\gamma)$ at each $t>0$. The asserted positive loss interval follows.
+
+As a numerical example, use the balanced four-species tree with height two and each physical edge of duration one, $\lambda=0.2$ and $\mu=0.001$. Even the largest possible threshold from the earlier small-duplication sufficient condition is below $0.028$. Equation~\eqref{eq:fast-margin} is positive at $\gamma=8192$, with a lower bound of $0.5025$. These are conservative sufficient conditions. The checker also enumerates 809 joint bounded-branch cases by independent finite Kingman transitions and tests the unweighted transition normalization. Three thousand pure-history simulations illustrate the decrease of the weighted no-sorting probability bound.
+
 \section{Prior work and scope}
 
 The question is on p.~3300 of Zhang et al.~\cite{apro}. Their
@@ -202,13 +254,14 @@ all distinct-species quartet occurrences, respectively.
 The January 2026 version of Parsons et al.~\cite{parsons} claims
 consistency for a score that excludes duplication quartets and
 counts the remaining occurrences separately, given accurate roots
-and tags relative to the hidden locus history. The April revision
-no longer asserts consistency in its abstract. These versions
-study tagging under deep coalescence.
+and tags relative to the hidden locus history. The April revision states
+the corresponding consistency with correct tags as Conjecture~1, and
+explains the challenge of integrating anchor-class agglomeration.
 Here the inference step is original ASTRAL-Pro with class
-agglomeration and parsimony preprocessing. The new guarantee
-is restricted by the duplication-rate condition. At higher rates,
-control of the quartets from multicopy loci remains open.
+agglomeration and parsimony preprocessing. The first guarantee bounds the duplication rate. The second permits any
+fixed finite duplication rate when loss and incomplete lineage sorting
+satisfy the stated bounds. General DLCoal consistency of the original
+method remains open.
 
 The original question is by Chao Zhang, Celine Scornavacca, Erin
 K. Molloy and Siavash Mirarab. The-Anh Vu-Le directed this work.
@@ -239,5 +292,7 @@ duplication-loss-coalescence model. \emph{Bioinformatics} 37:4064--4074 (2021).
 On the correctness of gene tree tagging under a unified model of gene
 duplication, loss, and coalescence. \emph{bioRxiv}, versions 1--2 (2026).
 \href{https://doi.org/10.64898/2026.01.20.700722}{doi:10.64898/2026.01.20.700722}.
+\bibitem{rootlemma} Formal Phylogenetics project. Consistency of ASTRAL-Pro's rooting and tagging rule at small loss rates. Draft, Theorem 1,
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/ebb4d6cd5e66b9a3b15ae9e78ff889cd0d2749df}{pinned source}, 2026.
 \end{thebibliography}
 \end{document}
