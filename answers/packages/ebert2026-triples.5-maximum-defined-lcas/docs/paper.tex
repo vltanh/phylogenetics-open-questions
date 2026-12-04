@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\LCA}{\operatorname{LCA}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\title{Maximizing unique pairwise ancestors in networks with triple constraints}
+\author{Formal Phylogenetics Research Draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ebert, Lindeberg and Hellmuth ask for a phylogenetic network that
+satisfies required and forbidden triple constraints and maximizes the
+number of leaf pairs with a unique least common ancestor. We prove
+NP-completeness for the corresponding threshold problem, for both their
+rooted and anchored definitions of display. The reduction preserves
+agreement feasibility and the absence of a solution with all pairwise
+ancestors unique. Its optimum number of ambiguous pairs equals the
+minimum vertex cover size of the input graph. We also give a constructive
+preorder test for choosing which pairs are unique, and an exact search
+that branches only on minimal infeasible sets of pairs appearing in
+forbidden triples.
+\end{abstract}
+
+\section{Definitions and the question}
+Let \(X\) be a finite nonempty leaf set and put \(P=\binom X2\).
+We use the phylogenetic network convention of Ebert, Lindeberg and
+Hellmuth~\cite[Section 2]{ehl}. Arcs point from ancestor to descendant.
+For vertices \(v,u\) write \(v\preceq u\) if \(v=u\) or \(v\)
+is a descendant of \(u\), and \(v\prec u\) if strict. A pair \(p\)
+has \(\LCA(p)\) equal to its set of minimal common ancestors. If that
+set has one vertex, denote it by \(\lca(p)\) and call \(p\)
+unique. Any common ancestor of a unique pair is an ancestor of its
+unique LCA, by finiteness. An ordinary rooted triple \(xy|z\) is
+displayed if all three LCAs are unique and
+\(\lca(xy)\prec\lca(xz)=\lca(yz)\).
+An anchored triple \(xy|z\) with anchor \(x\) is displayed if
+\(\lca(xy)\) and \(\lca(xz)\) are unique and
+\(\lca(xy)\prec\lca(xz)\).
+The support of a triple comprises its three or two relevant pairs,
+respectively. A network agrees with \((R,F)\) if all triples of \(R\)
+are displayed and every triple of \(F\) is absent.
+
+For each display convention, define the decision problem with input
+\((R,F,k)\) to ask whether a network on \(X=X_{R,F}\) agrees
+and has at most \(k\) ambiguous pairs, where \(k\) is a nonnegative
+integer. This is equivalent to requiring at least \(|P|-k\) unique pairs.
+Ebert et al.~\cite[Section 7, p.~28]{ehl} ask for an optimum for
+instances with some agreement network but no network with every pair
+unique. Their Theorems 6.2 and 6.10 decide and construct agreement
+when a \emph{given} set of pairs is required to have unique LCAs.
+The optimization asks which pairs to choose. See also the underlying
+LCA-constraint work~\cite{eh,hst}.
+
+\section{Hardness}
+\begin{theorem}[Threshold complexity]\label{thm:hard}
+The threshold problem is NP-complete for ordinary rooted triples and
+for anchored triples. It is NP-hard even on instances that admit
+agreement and admit no agreeing network with every pair unique.
+There is a polynomial reduction of Vertex Cover that preserves the
+optimum number of ambiguous pairs and the omission budget.
+\end{theorem}
+
+\begin{proof}
+For membership in NP, guess a set of at most \(k\) pairs to omit
+from the uniqueness requirement. Verify agreement with every remaining
+pair unique by Theorem 6.10 for rooted triples or Theorem 6.2 for
+anchored triples of Ebert et al.~\cite{ehl}. Theorem~\ref{thm:closure}
+below also constructs such a certificate network in polynomial time.
+
+For hardness let \(H\) be a simple undirected graph on \(1,\ldots,m\).
+The leaves are \(x,b\) and \(v_i,z_i,c_i,d_i\) for each \(i\).
+In the rooted problem require the following five triples for every \(i\):
+\begin{equation}\label{eq:local}
+ xb|z_i,\quad v_ic_i|z_i,\quad bc_i|z_i,\quad
+ v_id_i|b,\quad z_id_i|b .
+\end{equation}
+Require \(xz_i|z_{i+1}\) for each \(1\le i<m\). For every
+edge \(ij\) with \(i<j\), require
+\begin{equation}\label{eq:edge}
+  v_i z_i|v_j,\qquad z_i b|v_j .
+\end{equation}
+Forbid \(xv_i|z_i\) for each \(i\) and \(xv_i|v_j\) for
+each edge \(ij\) with \(i<j\).
+
+In every agreeing network the first three rooted requirements
+in \eqref{eq:local} imply
+\[
+ A_i=\lca(xz_i)=\lca(bz_i)=\lca(c_i z_i)=\lca(v_i z_i).
+\]
+The last two imply \(\lca(bv_i)=\lca(bd_i)=\lca(bz_i)=A_i\).
+The consecutive chain triples give
+\(A_1\prec\cdots\prec A_m\).
+The vertex \(A_i\) is a common ancestor of \(x,v_i\). If the
+pair \(xv_i\) has a unique LCA, that LCA is at or below \(A_i\).
+The forbidden triple \(xv_i|z_i\) forces equality. For an edge
+\(i<j\), \eqref{eq:edge} forces
+\(\lca(v_iv_j)=\lca(z_iv_j)=\lca(bv_j)=A_j\).
+If both \(xv_i\) and \(xv_j\) were unique, their LCAs would
+be \(A_i\) and \(A_j\). The forbidden \(xv_i|v_j\) would
+then be displayed. Thus the indices of ambiguous \(xv_i\)
+pairs form a vertex cover of \(H\).
+
+We construct a network with all the required triples and with
+root spine \(A_m\to\cdots\to A_0\). Give \(A_0\) leaf
+children \(x,b\). For each \(i\), let \(A_i\) have two extra
+children \(V_i,Z_i\), with leaf children
+\[
+ V_i:\ \{v_i,c_i,d_i\},\qquad Z_i:\ \{z_i,d_i\}.
+\]
+Give \(A_{i-1}\) the additional leaf child \(c_i\).
+Two distinct leaves share at most one common ancestor outside the
+spine, because all intersections of distinct side stars contain at most
+one leaf. If they share such a side star, its center is below their
+first common spine ancestor. Otherwise their common ancestors lie
+exactly on a nonempty final segment of the spine. Thus every pair
+has a unique LCA. In particular
+\[
+ \begin{array}{c|c}
+ \text{pairs} &\text{LCA}\\\hline
+ x b & A_0\\
+ v_i c_i,\ v_i d_i & V_i\\
+ z_i d_i & Z_i\\
+ b c_i & A_{i-1}\\
+ x v_i,\ xz_i,\ bz_i,\ c_i z_i,\ v_i z_i,\ b v_i,\ b d_i & A_i\\
+ z_i z_j,\ v_i v_j,\ z_i v_j & A_j\quad(i<j)
+ \end{array}
+\]
+These values give all required triples and rule out every local
+forbidden triple; the edge forbiddens would be displayed.
+
+Given a vertex cover \(C\), for each \(i\in C\) add two
+private vertices with outgoing arcs to exactly \(x,v_i\) and make them
+children of a new root above the old root. Omit the new root when \(C\)
+is empty. This is the pair extension of
+Ebert et al.~\cite[Observation 2.5 and Lemma 2.4]{ehl}. Old reachability
+and all other pair LCAs are preserved. The two private vertices are
+incomparable minimal common ancestors of \(x,v_i\), so the ambiguous
+pairs are exactly \(\{xv_i:i\in C\}\). Every edge forbidden triple
+now has one of these pairs in its support, and the requirements use
+none of them. The network therefore agrees. This proves that the
+optimum omission count is the vertex cover number \(\tau(H)\).
+
+For the anchored variant replace every rooted requirement \(ab|c\) by
+both anchored triples \(ab|c\) and \(ba|c\). By
+Ebert et al.~\cite[Lemma 5.1]{ehl} the two constraints are equivalent
+to the rooted requirement. Use anchor \(x\) in every forbidden triple
+as written above. The local forbiddens still force \(\lca(xv_i)=A_i\)
+whenever unique. Both endpoint pairs being unique still displays the
+edge forbidden anchored triple by \(A_i\prec A_j\).
+In the explicit network a cover makes at least one of the two
+anchored support pairs ambiguous. Thus the same optimum relation holds.
+
+Vertex Cover is NP-complete~\cite{karp}; excluding edgeless instances
+preserves hardness because those instances are trivial. For graphs
+with an edge, the construction admits agreement by omitting every
+\(xv_i\), and its optimum omission count is positive. All leaves
+appear in the triples. The reduction size is polynomial with
+\(4m+2\) leaves and \(O(m+|E(H)|)\) triples.
+\end{proof}
+
+\section{Constructing agreements for a chosen set}
+For \(W\subseteq P\) the required support
+\(T_R=\bigcup_{r\in R}\supp(r)\) must be unique as well as \(W\).
+An omitted pair is any pair outside \(S=W\cup T_R\). Below,
+\(\lambda_p\) denotes a formal LCA vertex for \(p\in S\), and
+\(x\) is a separate symbol for each leaf. Let \(M=|S|+|X|\).
+
+\begin{theorem}[A constructive preorder test]\label{thm:closure}
+Form the smallest preorder \(\leq\) on the \(M\) symbols satisfying
+the following implications and initial facts.
+\begin{enumerate}
+\item \(x,y\leq\lambda_{xy}\) for every active pair \(xy\in S\).
+If \(x\leq q\) and \(y\leq q\), add \(\lambda_{xy}\leq q\) for
+every active \(xy\) and every symbol \(q\).
+\item For a required rooted triple \(xy|z\), add
+\(\lambda_{xy}\leq\lambda_{xz}\) and
+\(\lambda_{xz}\leq\lambda_{yz}\leq\lambda_{xz}\).
+For a required anchored triple add only the first comparison.
+\item For each forbidden triple with support in \(S\), add
+\(\lambda_{xz}\leq\lambda_{xy}\) whenever
+\(\lambda_{xy}\leq\lambda_{xz}\), and also
+\(\lambda_{xz}\leq\lambda_{yz}\leq\lambda_{xz}\) holds
+if the display convention is rooted.
+\end{enumerate}
+Reject if \(y\leq x\) for distinct leaves or if any required triple
+has \(\lambda_{xz}\leq\lambda_{xy}\). Otherwise, there exists an
+agreeing phylogenetic network with unique-pair set exactly \(S\),
+and one can construct it by taking the quotient by preorder equality,
+adding a private pair extension for each omitted pair and connecting
+the resulting roots. All steps take polynomial time.
+\end{theorem}
+
+\begin{proof}
+If a network agrees with the triples and the pairs of \(S\) have
+unique LCAs, map each symbol to its leaf or its actual LCA. Leaf
+incidence and transitivity justify Rules 1 and 2. For an active
+forbidden triple, if the displayed strict inequality would otherwise
+follow from the stated comparisons, forbidding it forces the lower
+and upper LCA to coincide. This gives Rule 3. Hence every generated
+comparison is semantically valid in any such network. Two distinct
+leaves cannot be ordered, and a reverse required comparison violates
+strictness.
+
+On success, quotient by \(p\sim q\) when \(p\le q\le p\).
+Orient every strict quotient comparison from its upper endpoint to its
+lower endpoint. Distinct leaf classes are incomparable and currently
+have outdegree zero. Indeed, a pair symbol below a leaf would put
+both of its distinct endpoints below that leaf. Every nonleaf class
+contains a distinct pair symbol and has at least its two endpoint
+leaves as strict descendants and outgoing neighbors. In this directed
+acyclic graph each \(\lambda_{xy}\) class is the unique least common
+ancestor of its own pair, by Rule 1. Required triples display,
+and every forbidden whose support is active fails to display, by
+Rule 3 and the definition of rooted or anchored display.
+
+For each omitted pair add two new incomparable parents of exactly its
+leaves, and join all roots by a single new root if needed. New pair
+parents affect only their own two-leaf pair, since they have no other
+leaf descendants and old reachability is unchanged. They supply at
+least two distinct minimal common ancestors. The new root preserves
+these LCAs and all previously existing unique LCAs. Thus every
+remaining forbidden triple has an omitted support pair and is absent.
+The construction has no internal vertex of outdegree one and is
+phylogenetic under the source convention. A transitive reduction of
+the quotient also suffices because each internal LCA class has two or
+more outgoing neighbors in a Hasse diagram: if its only successor
+were a single vertex, that successor would be a strictly lower common ancestor of its defining pair.
+
+There are at most \(M^2\) possible comparisons. A saturation round
+computes transitive closure, applies the leaf-pair rule and applies
+all forbidden implications. A direct implementation takes
+\(O(M^3+|F|)\) operations per round and at most \(M^2+1\) rounds.
+The quotient network has at most \(M+2|P\setminus S|+1\) vertices
+and polynomially many arcs. The companion code uses bitsets for the
+descendant relation.
+\end{proof}
+
+\section{Exact optimization by conflicts}
+Let \(T_F=\bigcup_{f\in F}\supp(f)\) and
+\(B=T_F\setminus T_R\). The only pairs that need to be considered
+for omission are in \(B\). To see this directly, take any agreeing
+network and an ambiguous pair \(xy\) outside \(T_F\).
+Attach a new \(xy\)-parent whose only children are \(x,y\) and
+whose parents are all old minimal common ancestors of the pair.
+All reachability between old vertices is preserved, because each
+new path between old vertices replaces an existing path. The new
+vertex is below every old common ancestor of \(x,y\), so it is the
+unique LCA of that pair. It is a common ancestor of no other distinct
+pair, hence it preserves every other pair's set of LCAs. Required
+triples could not have used the formerly ambiguous pair, and forbidden
+triples do not use it. This extends the augmentation in
+Ebert et al.~\cite[Propositions 6.6 and 6.12]{ehl}. Repeating gives
+an agreeing network in which every pair outside \(B\) is unique and
+no additional pair is ambiguous. Equivalently, one can add all those
+uniqueness assumptions to a feasible preorder.
+
+For a set \(U\subseteq B\), use Theorem~\ref{thm:closure}
+to decide whether all pairs outside \(B\) together with \(U\) can
+be unique in an agreeing network. Feasibility is downward closed in
+\(U\). Call an inclusion-minimal infeasible set a conflict.
+If \(\varnothing\) is infeasible, agreement is impossible.
+Otherwise an omission set \(D\subseteq B\) is feasible precisely when
+it intersects every conflict. In that case the quotient construction
+returns an agreeing network with exactly those omissions.
+
+To decide a budget \(k\), try \(U=B\). At a recursive call with
+feasible \(U\), return its witness. If \(U\) is infeasible and
+the remaining budget is zero, reject the branch. Otherwise find
+a conflict contained in \(U\) by successively testing removal of
+individual pairs from the infeasible set. Branch by removing one
+member of the resulting conflict and decreasing the remaining budget.
+Every feasible removal set must take at least one conflict member,
+so this decision algorithm is complete. Trying budgets in increasing
+order constructs an optimum. With \(s=|B|\) and maximum conflict size
+\(r\), a budget decision visits at most \(\sum_{j=0}^k r^j\)
+nodes and makes at most \(s+1\) feasibility tests at each node.
+It is fixed-parameter tractable in \((k,r)\). Alternatively exhaustive
+enumeration and caching use at most \(2^s\) distinct feasibility tests,
+which gives fixed-parameter tractability in \(s\le3|F|\) for rooted
+triples and \(s\le2|F|\) for anchored triples. A family of
+pairwise disjoint conflicts gives a lower bound on the optimum
+omission count, with equality certified when an agreeing network
+attains that count. The reduction above gives exactly the graph edges
+as minimal conflicts on the optional pairs.
+
+\section*{Credits}
+Patricia A. Ebert, Anna Lindeberg and Marc Hellmuth formulated the
+problem and developed the required and forbidden LCA framework.
+The-Anh Vu-Le curates the question. OpenAI Codex assisted with the
+proof, executable checks and draft formalization.
+\begin{thebibliography}{9}
+\bibitem{ehl} P. A. Ebert, A. Lindeberg and M. Hellmuth.
+Novel triple-based problems for the construction of phylogenetic networks
+via least common ancestors.
+\href{https://arxiv.org/abs/2606.24415}{arXiv:2606.24415}, 2026.
+\bibitem{eh} P. A. Ebert and M. Hellmuth.
+Inferring phylogenetic networks from required and forbidden LCA-constraints.
+\href{https://arxiv.org/abs/2605.03827}{arXiv:2605.03827}, 2026.
+\bibitem{hst} A. Lindeberg, A. Alfonsson, V. Moulton, G. E. Scholz and M. Hellmuth.
+Inferring DAGs and phylogenetic networks from least common ancestors.
+\href{https://arxiv.org/abs/2511.07965}{arXiv:2511.07965v3}, 2026.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems.
+In \emph{Complexity of Computer Computations}, pp.~85--103, 1972.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{DOI}.
+\end{thebibliography}
+\end{document}
