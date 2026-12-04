@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb{E}}
+\title{When should a repeat indel count as weaker quartet evidence?}
+\author{The-Anh Vu-Le\\\small Research directed by The-Anh Vu-Le with Codex assistance}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A repeat tract can return to the same observed copy count in different
+lineages, reducing the evidence in a shared length. We give exact
+log-likelihood weights for observing two distinct copy states on an
+equal-pendant quartet under a recurrent finite-state model. In the
+symmetric binary case, the weight strictly decreases with the recurrence
+rate for every positive internal duration. With unequal stationary
+frequencies and equal edge durations, we give the exact threshold
+for this monotonicity and a rational counterexample below it.
+The total variation between two topology laws follows a different
+curve and is largest at an intermediate rate.
+\end{abstract}
+
+\section{Question and model}
+Redelings and Suchard \cite[p.~15]{rs} distinguish homoplasy due to
+recurrent changes in the number of tandem repeats from uncertainty in
+the placement of a gap. They ask how shared repeat indels should be
+downweighted in phylogenetic inference. Ashkenazy et al.\ \cite{acph}
+weight indels by their alignment reliability. Szalkowski and Anisimova
+\cite{sa} penalize repeat-unit gaps in a progressive alignment algorithm.
+These approaches address how to recognize or code the observation. Here
+we ask how much an observed character contributes once its homologous
+tract or event class is fixed. Su and Townsend \cite{st} give quartet
+site-pattern formulas for studying phylogenetic signal and noise.
+We use that same likelihood principle to obtain a scalar repeat-character
+weight and to determine exactly where its rate ordering changes.
+
+Consider a character whose states are possible counts or count classes
+of a homologous repeat tract. For the binary case, one can take two
+adjacent copy counts with recurrent gains and losses. Let \(\pi\) be a
+positive probability distribution on a finite state set \(\mathcal X\).
+The transition along duration \(t\) is
+\[
+K_t(h,i)=e^{-\lambda t}1_{h=i}+(1-e^{-\lambda t})\pi_i,
+\qquad \lambda>0.
+\]
+This is a Markov semigroup, stationary and reversible at \(\pi\).
+The binary case is an arbitrary stationary two-state continuous-time
+chain with strictly positive gains and losses. For states \(0,1\), the
+transition rates are \(\lambda\pi_1\) and \(\lambda\pi_0\), respectively.
+For more states the model permits jumps between any two counts and
+is an equal-input model. The root distribution is \(\pi\). We compare the
+three labeled quartet topologies at the same known geometry: every
+pendant edge has duration \(a>0\) and the internal edge has duration \(b>0\).
+Rooting at either end of that edge gives the same leaf law.
+No unknown sequence alignment or ancestral copy-position alignment
+is used in this model.
+
+\section{Exact weight of a split observation}
+\begin{theorem}[Split likelihood]
+\label{th:formula}
+Let \(i\ne j\) be two states with probabilities \(p=\pi_i>0\),
+\(q=\pi_j>0\). Put \(r=pq\), \(s=p+q\), \(u=e^{-\lambda a}\) and
+\(v=e^{-\lambda b}\). A pattern with two leaves in state \(i\) and two
+in state \(j\) has probability \(P_m\) on its matching split and the
+same probability \(P_w\) on either mismatching split. They satisfy
+\begin{gather*}
+P_w=r(1-u)^2\bigl[r(1+u)^2+v u^2(s-4r)\bigr],\\
+P_m-P_w=(1-v)r u^2\bigl[s+(1-s)u^2\bigr].
+\end{gather*}
+Thus its exact score increment on the matching split is
+\(w=\log(1+(P_m-P_w)/P_w)>0\) relative to either alternative.
+\end{theorem}
+\begin{proof}
+Write \(k(h,i)=u1_{h=i}+(1-u)p\) and likewise for \(j\).
+For a cherry whose states are \(ii\), \(jj\), or \(ij\), its conditional
+likelihood given ancestor \(h\) is respectively \(A_h=k(h,i)^2\),
+\(B_h=k(h,j)^2\), or \(C_h=k(h,i)k(h,j)\).
+With probability \(v\) both cherry ancestors have the same stationary
+state. Otherwise they are independent stationary draws. Consequently
+\[
+\begin{aligned}
+P_m &= v\E(AB)+(1-v)\E(A)\E(B),\\
+P_w &= v\E(C^2)+(1-v)\E(C)^2.
+\end{aligned}
+\]
+As \(AB=C^2\) pointwise, subtracting gives \((1-v)\) times
+the determinant of the \(\{i,j\}\) principal submatrix of
+\(u^2\operatorname{diag}(\pi)+(1-u^2)\pi\pi^{\mathsf T}\).
+Its determinant is \(r u^2[s+(1-s)u^2]\).
+Also \(\E(C)=(1-u^2)r\) and
+\[
+\E(C^2)=(1-u)^2\{(1-u)(1+3u)r^2+u^2 r s\},
+\]
+by expanding \(C_h=(1-u)^2r+u(1-u)(q1_{h=i}+p1_{h=j})\).
+This gives the first equation. Both terms required for the score are
+positive since \(0<u,v<1\), \(r>0\), and \(s-4r\ge s-s^2\ge0\).
+\end{proof}
+
+In the binary case a constant pattern has the same probability on all
+three topologies. So does a singleton pattern with a specified minority
+state and specified leaf, because equal pendants make each shape invariant
+under a transitive group of leaf permutations. Each remaining pattern
+supports exactly one split. Therefore for independent binary characters
+with known per-character rates and stationary frequencies, the full
+log-likelihood is a common constant plus the sum of split weights over
+characters matching that topology. This is an exact weighted quartet vote
+with a unique contribution per observation once the mismatching scores
+are set to zero. The same rule holds if each character was retained only
+when its pattern has a two--two split, because that event has a
+topology-independent probability at the fixed geometry. Treat a tract
+as one character when its copy count generates all of its repeat columns.
+
+\begin{theorem}[Symmetric binary downweighting]
+\label{th:sym}
+If \(p=q=1/2\), then for every \(a,b>0\),
+\[
+w(\lambda)=\log\!\left(1+
+\frac{1-e^{-\lambda b}}{\sinh^2(\lambda a)}\right)
+\]
+is strictly decreasing at all \(\lambda>0\), from infinity to zero.
+In particular, if a recurrent repeat character and a less recurrent
+ordinary binary indel have the same observed split, geometry and
+stationary frequencies, the former has a smaller likelihood weight.
+For any fixed relative rate multiplier \(c>1\), the ratio
+\(w(c\lambda)/w(\lambda)\) tends to 1 at zero and to 0 at infinity.
+\end{theorem}
+\begin{proof}
+Set \(r=1/4\), \(s=1\) in Theorem~\ref{th:formula} and note that
+\(4u^2/(1-u^2)^2=1/\sinh^2(\lambda a)\).
+The logarithmic derivative of the positive term inside the log, after
+subtracting 1, is
+\[
+\frac{b}{e^{b\lambda}-1}-2a\coth(a\lambda)<0.
+\]
+The first term is less than \(1/\lambda\) by the exponential inequality.
+The second term is greater than \(2/\lambda\), since \(\tanh x<x\) for
+\(x>0\). At zero the term inside the log minus 1 is asymptotic to
+\(b/(a^2\lambda)\), while at infinity it is asymptotic to
+\(4e^{-2a\lambda}\). These expansions also give the claimed limits
+of the ratio. Thus a fixed fractional penalty determined just by the
+relative mutation rate does not give the model's exact scale.
+\end{proof}
+
+\section{A sharp limit of the rate-only comparison}
+\begin{theorem}[Stationary-frequency threshold]
+\label{th:threshold}
+For binary states and \(a=b>0\), let \(z\) be the unique root in
+\((0,1/2)\) of \(z^4+3z^2+7z-3=0\). Define
+\[
+r_* = \frac{1-2z}{4(1-2z)+1+z^{-2}+2z^{-3}}.
+\]
+The split weight is strictly decreasing in \(\lambda>0\) exactly when
+\(p(1-p)\ge r_*\). If \(0<p(1-p)<r_*\), the split weight increases
+on a nonempty open interval of rates. Numerically \(r_*\approx 0.005326\).
+\end{theorem}
+\begin{proof}
+In this case \(s=1\) and \(v=u\). The likelihood ratio minus 1 is
+\(1/H(u)\), where
+\[
+H(u)=(1-u)[r(1+u)^2/u^2+(1-4r)u].
+\]
+Because \(u=e^{-\lambda a}\) decreases in \(\lambda\), the weight decreases
+with rate wherever \(H'(u)<0\). Expansion gives
+\[
+H'(u)=(1-4r)(1-2u)-r(1+u^{-2}+2u^{-3}).
+\]
+This is negative on \([1/2,1)\). For \(u\in(0,1/2)\), it is nonpositive
+exactly when
+\[
+r\ge f(u):=\frac{1-2u}{4(1-2u)+1+u^{-2}+2u^{-3}}.
+\]
+This function vanishes in the limits at both endpoints. It has the same
+maximizer as \((1-2u)/(1+u^{-2}+2u^{-3})\), by the strict monotonicity of
+\(x/(1+4x)\) for nonnegative \(x\).
+The derivative of the latter has the sign of
+\(3-u^4-3u^2-7u\) on the interval, so the unique maximum is at \(z\).
+If \(r=r_*\), the sole zero derivative is isolated and the weight is still
+strictly decreasing overall. For \(r<r_*\), continuity gives an open
+interval with the reverse sign.
+\end{proof}
+
+For example, take \(p=1/1000\) and unit edge durations. Consider
+\(u=1/3\) at rate \(\log 3\) and \(u=1/4\) at rate \(\log 4\).
+The matching-to-mismatching likelihood ratios are respectively
+\[
+\frac{1385989}{260989}<\frac{602741}{102741}.
+\]
+Thus the faster recurrence rate can increase the evidence in the same
+observed split even on the same geometry and at the same stationary
+frequencies. This rules out a general rate-only ordering of the exact
+weights. It does not depend on whether the tract's observed copy
+counts admit multiple gap placements.
+
+\section{Before a split has been observed}
+\begin{theorem}[Discrimination by one unfiltered binary character]
+\label{th:tv}
+For any \(0<p<1\) and \(a,b>0\), the total variation between the full
+leaf-pattern laws of two distinct topologies is
+\[
+\TV=2p(1-p)e^{-2\lambda a}(1-e^{-\lambda b}).
+\]
+The unique maximizer is \(b^{-1}\log(1+b/(2a))\).
+\end{theorem}
+\begin{proof}
+Two split categories change probabilities between the topologies.
+Each category has two complementary patterns with absolute difference \(P_m-P_w=r u^2(1-v)\) for each. Summing and
+dividing by two gives the formula. Its derivative has the sign of
+\((b+2a)e^{-\lambda b}-2a\), which changes from positive to negative
+exactly once.
+\end{proof}
+At fixed \(\lambda\) the equal-prior success probability for distinguishing
+two specified topologies is \((1+\TV)/2\). High support conditional on a
+rare split and high ability to distinguish topologies before observing
+a character are therefore different targets.
+
+\section*{Scope and attribution}
+This is a partial answer to the repeat-indel weighting question.
+It starts with known homologous tracts, durations and rate parameters.
+Inference of those parameters, multi-step bounded repeat-count processes,
+unequal pendant geometries and joint alignment and tree estimation are
+outside the present theorem.
+Benjamin D. Redelings and Marc A. Suchard posed it.
+Codex assisted with literature search, proofs, the manuscript, exact
+enumeration and a finite Lean draft under The-Anh Vu-Le's direction.
+The Lean statements cover split and two-state pattern probabilities, scoring and
+rate comparisons, with the unfinished proof targets listed in the package.
+
+\begin{thebibliography}{9}
+\bibitem{rs} B. D. Redelings and M. A. Suchard.
+Incorporating indel information into phylogeny estimation for rapidly
+emerging pathogens. \emph{BMC Evolutionary Biology} 7:40, 2007.
+\href{https://doi.org/10.1186/1471-2148-7-40}{DOI}.
+\bibitem{acph} H. Ashkenazy, O. Cohen, T. Pupko and D. Huchon.
+Indel reliability in indel-based phylogenetic inference.
+\emph{Genome Biology and Evolution} 6:3199--3209, 2014.
+\href{https://doi.org/10.1093/gbe/evu252}{DOI}.
+\bibitem{sa} A. M. Szalkowski and M. Anisimova.
+Graph-based modeling of tandem repeats improves global multiple sequence
+alignment. \emph{Nucleic Acids Research} 41:e162, 2013.
+\href{https://doi.org/10.1093/nar/gkt628}{DOI}.
+\bibitem{st} Z. Su and J. P. Townsend. Utility of characters evolving
+at diverse rates of evolution to resolve quartet trees with unequal branch
+lengths: analytical predictions of long-branch effects.
+\emph{BMC Evolutionary Biology} 15:86, 2015.
+\href{https://doi.org/10.1186/s12862-015-0364-7}{DOI}.
+\end{thebibliography}
+\end{document}
