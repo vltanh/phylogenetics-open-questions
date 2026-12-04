@@ -34,7 +34,9 @@ theorem mem_unionScope (v : V) (fs : List (Factor V S)) :
     v ∈ unionScope fs ↔ ∃ f ∈ fs, v ∈ f.scope := by
   induction fs with
   | nil => simp [unionScope]
-  | cons f fs ih => simp [unionScope, ih, or_and_right, exists_or]
+  | cons f fs ih =>
+    change v ∈ f.scope ∪ unionScope fs ↔ _
+    simp [ih, or_and_right, exists_or]
 
 theorem scope_subset_union {f : Factor V S} {fs : List (Factor V S)}
     (hf : f ∈ fs) : f.scope ⊆ unionScope fs := by
@@ -70,7 +72,7 @@ theorem outside_update (x : V) (fs : List (Factor V S)) (a : V → S) (s : S) :
   apply total_supported
   intro v hv
   obtain ⟨f, hf, hfv⟩ := (mem_unionScope v _).1 hv
-  have hfx : x ∉ f.scope := (List.mem_filter.1 hf).2
+  have hfx : x ∉ f.scope := of_decide_eq_true (List.mem_filter.1 hf).2
   have hvx : v ≠ x := by intro h; subst v; exact hfx hfv
   simp [Function.update, hvx]
 
@@ -142,7 +144,7 @@ theorem scope_eliminate (x v : V) (fs : List (Factor V S))
   rcases List.mem_append.1 hf with hf | hf
   · obtain ⟨hfs, hfx⟩ := List.mem_filter.1 hf
     refine ⟨scope_subset_union hfs hfv, ?_⟩
-    intro h; subst v; exact hfx hfv
+    intro h; subst v; exact (of_decide_eq_true hfx) hfv
   · have heq : f = message x fs := by simpa using hf
     subst f
     have hs := Finset.mem_erase.1 hfv

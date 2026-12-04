@@ -117,6 +117,7 @@ def localFactor {n m p k : ℕ} (M : Model n m p k) (v : Fin p) :
       funext q
       exact hab q.val (Finset.mem_insert_of_mem q.property)
     simp only [validAt, costAt, hv, hc]
+    rfl
 
 def compile {n m p k : ℕ} (M : Model n m p k) (vertices : List (Fin p)) :
     List (Factor (Fin p) (State m k)) := vertices.map (localFactor M)

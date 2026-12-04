@@ -31,7 +31,8 @@ contemporaneous switching, time windows and tip associations. Standard bucket
 elimination then computes an optimum and an association witness.
 For maximum domain size $D$, parasite outdegree $d$, and $r$ vertices with
 at least two parents, an explicit order has at most $r+d+1$ variables in any
-bucket. Its runtime is $\operatorname{poly}(\text{input})D^{r+d+1}$.
+bucket. Its runtime is $\operatorname{poly}(\text{input})\max(1,D)^{r+d+1}$
+on the explicit time grid.
 The supplied Python implementation also supports arbitrary elimination orders
 and a bounded host-date search. The objective is precisely the source's
 separate shortest-distance score and fork-admissibility convention; no equality
@@ -53,17 +54,13 @@ the same host lineage and date for that vertex.
 
 We replace the tree-subproblem boundary by the actual set of variables shared
 with unprocessed factors. This is a concrete use of bucket elimination, whose
-general theory predates the source question~\cite{dechter}. We do not claim
-that framework or its generic induced-width dependence as new. Our result
-provides an exact reticulate-parasite score, local event certificates, and an
-explicit order controlled by the number of parasite reticulations. It therefore
-supplies the missing primitive for the original heuristic. It does not make
-the search over host timings globally optimal.
-
-The accompanying literature audit did not identify this exact compiler and
-constructive bound in the sources checked. It is a bounded priority search,
-not an assertion that all later literature has been exhausted. The solver is
-a correctness-oriented prototype; biological-data performance is not evaluated.
+general theory predates the source question~\cite{dechter}. The compiler
+gives an exact reticulate-parasite score, local event certificates and an
+explicit order controlled by the
+number of parasite reticulations. The implementation combines this score with
+a bounded search over adjacent host-date swaps to give a heuristic for pairs
+of reticulate networks. Its empirical performance on biological data remains
+to be evaluated.
 
 \section{Concrete finite event-map model}
 
@@ -311,14 +308,16 @@ contains exactly the vertices outside $R$, and the second lists $R$.
 \begin{corollary}[Finite table and runtime bounds]\label{cor:time}
 A table over scope $B$ has
 $\prod_{p\in B}|D_p|\leq D^{|B|}$ entries. The fixed-timing optimization
-can be performed in $\operatorname{poly}(\text{input})D^{r+d+1}$ time.
+can be performed in $\operatorname{poly}(\text{input})\max(1,D)^{r+d+1}$
+time on the explicit time grid.
 For binary parasites the exponential factor is $D^{r+3}$. When all parasite
 windows are singletons, $D\leq |E_H|$. For any supplied order with maximum
 bucket size $b$, its elimination instead uses tables with at most $D^b$
 joint entries and $D^{b-1}$ message entries.
 \end{corollary}
 \begin{proof}
-The exact cardinality is that of a dependent function selecting one domain
+An empty domain certifies infeasibility during preprocessing. The exact
+cardinality is that of a dependent function selecting one domain
 state for each member of $B$; bounding each factor by $D$ proves the inequality.
 Initial factor tables have at most $D^{d+1}$ entries. Host path preprocessing,
 matching, landing scans, integer arithmetic and table indexing contribute
@@ -381,12 +380,10 @@ Corollary~\ref{cor:time}, cardinality content & \texttt{state\_cardinality}, \te
 \end{longtable}
 \normalsize
 
-The Lean source has been reviewed but not compiled, as requested. No kernel
-verification, comparator execution, NanoDa replay or external proof review is
-claimed. Mathematical claims, model definitions and proof-source statements
-are synchronized by the package generator. Source elaboration issues remain
-possible until compilation. The code, paper, challenge, solution, metadata,
-checks and deterministic archive are included together.
+Lean, NanoDa and verified Con-Ron accepted all 34 Palomar targets. The
+finite table and elimination statements concern fixed host dates. The outer
+search and the operational running-time analysis are described at the
+algorithm level.
 
 \paragraph{Acknowledgements and disclosure.}
 This draft and its artifacts were developed with AI assistance. Dechter's
