@@ -35,7 +35,7 @@ Time increases into the past. Take a finite rooted binary population network and
 \begin{enumerate}
 \item all nonleaf vertex ages are distinct;
 \item every finite edge has strictly positive duration;
-\item its coalescent rate $\kappa_e>0$ is constant, and the rates of all edges, including the root stem, are pairwise distinct;
+\item each population edge has a positive constant coalescent rate $\kappa_e$, and these rates are pairwise distinct, including on the root stem;
 \item every binary inheritance probability satisfies $0<\gamma_v<1$.
 \end{enumerate}
 No bound is imposed on the number of vertices, reticulations, or the level. Unsampled exterior branches and their labels do not belong to $A_h$ and are not recovered from $T_h$ alone.
@@ -68,7 +68,7 @@ At every finite time in the interior of an active edge $e$ of $A_h$, the unnorma
 f_h(t)=\sum_e A_e e^{-\kappa_e t}\ind_{\{b_e<t<d_e\}},
 \qquad A_e=\kappa_e p_e e^{\kappa_e b_e},\label{eq:density}
 \end{equation}
-where $p_e$ is the diagonal probability immediately after the birth of edge $e$ in backward time. For the pendant edge $p_e=1$.
+where $p_e$ is the diagonal probability immediately after the birth of edge $e$ in backward time. For the pendant edge $p_e=1$. After the final event any uncoalesced pair lies on the root stem. Its remaining survival probability decays exponentially, so the density integrates to one.
 \end{lemma}
 \begin{proof}
 Start with the positive diagonal at $h$. Equation~\eqref{eq:flow} multiplies positive diagonal masses by a strictly positive exponential and preserves nonnegativity. At a tree vertex, the new parent diagonal is the sum of $P_{ij}$ over its child edges. It includes a positive child diagonal. At a hybrid, its two fresh parent diagonals are exactly $p\,q_{LL}$ and $p\,q_{RR}$, where $p>0$ is the child diagonal just before the event. Both factors are positive since $\gamma^2>0$ and $(1-\gamma)^2>0$. An untouched edge retains its old diagonal. Induction proves positivity on every active edge; in particular no ancestral edge is absent from the density because of a zero coefficient.
@@ -183,7 +183,7 @@ c_i x_i^k\prod_{j\ne e(i)}(k+\lambda_j).
 \]
 Repeated nodes and rates, and zero endpoint coefficients, cause no difficulty. Each polynomial factor has degree $M-1$.
 
-Let $E$ be the forward shift, $(Eu)_k=u_{k+1}$. The filter $E-x$ maps $x^kp(k)$ to $x^{k+1}(p(k+1)-p(k))$ and lowers its polynomial degree. Thus $(E-x_i)^M$ annihilates the $i$th endpoint term. These filters commute. Their product annihilates the whole cleared sequence and is monic of order $R=2M^2\leq8B^2$. A sequence satisfying a monic forward recurrence of order $R$ is determined by its first $R$ values, by induction. The assumed zeros therefore force every cleared value to be zero. Division by $D(k)>0$ proves the claim. The empty-family case has zero sequence directly. The Lean draft derives the same filter identity for literal products of affine factors and constructs the cleared terms recursively; no recurrence is taken as an extra hypothesis.
+Let $E$ be the forward shift, $(Eu)_k=u_{k+1}$. The filter $E-x$ maps $x^kp(k)$ to $x^{k+1}(p(k+1)-p(k))$ and lowers its polynomial degree. Thus $(E-x_i)^M$ annihilates the $i$th endpoint term. These filters commute. Their product annihilates the whole cleared sequence and is monic of order $R=2M^2\leq8B^2$. A sequence satisfying a monic forward recurrence of order $R$ is determined by its first $R$ values, by induction. The assumed zeros therefore force every cleared value to be zero. Division by $D(k)>0$ proves the claim. The empty-family case has zero sequence directly. The Lean proof derives the same filter identity for literal products of affine factors and constructs the cleared terms recursively; no recurrence is taken as an extra hypothesis.
 \end{proof}
 
 \begin{theorem}[Fixed-block sequence identifiability]\label{thm:sequence}
@@ -213,17 +213,11 @@ For estimation from $m$ independent loci, maintain the successive products of $Y
 \]
 This is a standard bounded-moment estimation guarantee, not a new concentration theorem or a network-reconstruction guarantee. Nearly equal rates, short edges and tiny component weights can make distinguishing laws arbitrarily difficult. Unlinked sites with a fresh genealogy at every site do not provide the higher moments through this product argument.
 
-\section{Verification, formal scope and remaining problems}
+\section{Formal scope and remaining problems}
 
-The proof draft explicitly encodes uncoalesced ordered-pair states, exponential killing, actual tree and hybrid routing kernels, finite transport, positivity at every active edge, unchanged-edge diagonals, absolute edge amplitudes, spectral uniqueness, interval recovery and the inheritance inverse. Its integrated recovery statement takes chronological edge-history certificates built from those literal operations and derives the spectral density; it does not assume a free spectral representation. Translating an external graph representation into these histories is the chronological construction in Section~2, not an implemented graph parser. The sequence extension formalizes the sixteen-cell Jukes--Cantor pair kernel, its match marginal, finite linked-product expectation, score bound, literal endpoint fractions, denominator clearing, filter annihilation, zero propagation and finite-to-all-sample determination for the actual edge records. The main statements and their exact scope are mapped to declarations in \texttt{COVERAGE.md}.
+The Lean project encodes uncoalesced ordered-pair states, exponential killing, actual tree and hybrid routing kernels, finite transport, positivity at every active edge, unchanged-edge diagonals, absolute edge amplitudes, spectral uniqueness, interval recovery and the inheritance inverse. Its integrated recovery statement takes chronological edge-history certificates built from those literal operations and derives the spectral density; it does not assume a free spectral representation. Translating an external graph representation into these histories is the chronological construction in Section~2, not an implemented graph parser. The sequence extension formalizes the sixteen-cell Jukes--Cantor pair kernel, its match marginal, finite linked-product expectation, score bound, literal endpoint fractions, denominator clearing, filter annihilation, zero propagation and finite-to-all-sample determination for the actual edge records. Palomar metadata maps the main statements to declarations.
 
-Continuous probability-space construction and the interpretation of the finite event recurrence as the NMSC use the standard coalescent model; no complete measure-theoretic NMSC implementation is claimed. Equality of exact genealogy laws gives equality of continuous epoch densities by standard differentiation. For the sequence theorem, integration of the finite conditional identity, elementary exponential integration in \eqref{eq:laplace}, and Hausdorff measure uniqueness are the standard handwritten interfaces proved or cited above; they are not presented as compiled Lean measure-theory statements. The finite recurrence and the actual edge-to-endpoint normalization are fully supplied as source proofs.
-
-Independent exact checks construct event DAGs and enumerate the labelled-pair transitions, then recover each local spectrum by a separate Prony calculation. Across 12 networks these checks cover 72 epochs, 370 pair-state transitions, 30 hybrid inversions and 102 reconstructed edge intervals. A further 180 rational parameter cases check \eqref{eq:inverse}, including $\rho=0,1$. They support, but do not replace, the arguments for arbitrary finite networks.
-
-The sequence checks enumerate 1,275 linked match patterns, verify 40 conditional and eight mixed moments, and construct six actual piecewise-constant population-chain profiles. Independent flat endpoint expansion verifies 288 denominator-clearing samples and six complete forward annihilators, of order up to 72, including shared rates and nodes. These checks use exact rational arithmetic and include a zero-coefficient root endpoint.
-
-All Lean files are source-reviewed drafts. Lean compilation, kernel replay, executable axiom auditing, Comparator/NanoDa and external Palomar submission have not been run. The Challenge has independent model definitions and matching target statements. Its intentional holes do not occur in the implementation or Solution.
+The continuous interpretation uses the network coalescent and the standard graph-to-history construction described above. The mathematical arguments in this paper supply conditional integration, the exponential integral and Hausdorff moment uniqueness for the linked-block theorem. The Lean project supplies the event histories, algebraic moment identity, endpoint normalization and finite recurrence.
 
 The main unresolved directions are equal or time-varying population rates, simultaneous events and zero-duration hybrid edges; recovery from finite sequences with unknown mutation-rate variation; and stable inference when rates nearly coincide or some visible amplitudes are tiny. The latter issue is substantial: a positive spectral component can have arbitrarily small weight. The theorem proves exact identifiability within the stated class, not a uniform practical sample bound or unrestricted network identifiability.
 

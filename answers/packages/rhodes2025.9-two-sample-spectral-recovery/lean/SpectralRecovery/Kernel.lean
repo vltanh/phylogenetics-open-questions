@@ -149,7 +149,7 @@ theorem survive_add (κ : E → ℝ) (s t : ℝ) (P : PairState E) :
 theorem diagonal_flow_derivative (κ p t : ℝ) :
     HasDerivAt (fun s : ℝ => p * Real.exp (-κ * s))
       (-(κ * p * Real.exp (-κ * t))) t := by
-  convert (((hasDerivAt_id t).const_mul (-κ)).exp.const_mul p) using 1 <;> ring
+  convert (((hasDerivAt_id t).const_mul (-κ)).exp.const_mul p) using 1 <;> simp only [id_eq] <;> ring
 
 theorem epoch_density_from_state (κ : E → ℝ) (P : PairState E) (t : ℝ) :
     epochDensity κ P t = ∑ e : E, κ e * survive κ t P e e := by
@@ -233,7 +233,7 @@ theorem split_route_total (c l r i : E) (γ : ℝ) (hlr : l ≠ r) :
       intro u
       by_cases hul : u = l <;> by_cases hur : u = r <;> simp_all
     simp only [splitRoute, if_pos hic]
-    simp_rw [form]
+    simp_rw [form, Finset.sum_add_distrib]
     simp <;> ring
   · simp [splitRoute, hic]
 
@@ -373,10 +373,10 @@ theorem push_positive_from_diagonal (P : PairState E) (K : PairKernel E)
   have hinner : P e e * K e e u u ≤ ∑ j : E, P e j * K e j u u :=
     Finset.single_le_sum (fun j _ => mul_nonneg (hP e j) (hK e j u u)) (Finset.mem_univ e)
   have houter : (∑ j : E, P e j * K e j u u) ≤ push P K u u := by
-    apply Finset.single_le_sum
-    · intro i _
-      exact Finset.sum_nonneg (fun j _ => mul_nonneg (hP i j) (hK i j u u))
-    · exact Finset.mem_univ e
+    unfold push
+    exact Finset.single_le_sum (f := fun i => ∑ j : E, P i j * K i j u u)
+      (fun i _ => Finset.sum_nonneg fun j _ => mul_nonneg (hP i j) (hK i j u u))
+      (Finset.mem_univ e)
   exact lt_of_lt_of_le hterm (hinner.trans houter)
 
 theorem merge_positive (S C : Finset E) (p : E) (P : PairState E)
@@ -418,6 +418,17 @@ theorem split_positive (S : Finset E) (c l r : E) (P : PairState E)
       apply push_positive_from_diagonal P _ hP hK c r (hd c hc)
       simpa [splitKernel, splitJoint, Ne.symm hlr] using hj.2
 
+private theorem pair_single_sum (a : E) (v : ℝ) :
+    (∑ i : E, ∑ j : E, if i = a ∧ j = a then v else 0) = v := by
+  have inner (i : E) : (∑ j : E, if i = a ∧ j = a then v else 0) =
+      if i = a then v else 0 := by
+    by_cases h : i = a
+    · subst i
+      simp
+    · simp [h]
+  simp_rw [inner]
+  simp
+
 theorem split_left_diagonal (P : PairState E) (c l r : E) (γ ρ : ℝ)
     (hcl : c ≠ l) (hlr : l ≠ r)
     (hrow : ∀ j, P l j = 0) (hcol : ∀ i, P i l = 0) :
@@ -439,7 +450,7 @@ theorem split_left_diagonal (P : PairState E) (c l r : E) (γ ρ : ℝ)
         simp [hrow, splitKernel, hic]
       · simp [splitKernel, splitRoute, hic, hil, Ne.symm hil]
   simp_rw [push, term]
-  simp
+  exact pair_single_sum _ _
 
 theorem split_right_diagonal (P : PairState E) (c l r : E) (γ ρ : ℝ)
     (hcr : c ≠ r) (hlr : l ≠ r)
@@ -462,7 +473,7 @@ theorem split_right_diagonal (P : PairState E) (c l r : E) (γ ρ : ℝ)
         simp [hrow, splitKernel, hic]
       · simp [splitKernel, splitRoute, hic, hir, Ne.symm hir]
   simp_rw [push, term]
-  simp
+  exact pair_single_sum _ _
 
 /-- A population edge that does not meet a hybrid event retains its exact
 diagonal probability mass through that event. -/
@@ -474,9 +485,9 @@ theorem split_untouched_diagonal (P : PairState E) (c l r e : E) (γ ρ : ℝ)
     intro i j
     by_cases hic : i = c <;> by_cases hjc : j = c <;>
       by_cases hie : i = e <;> by_cases hje : j = e <;>
-      simp_all [splitKernel, splitJoint, splitRoute]
+      simp_all [splitKernel, splitJoint, splitRoute] <;> grind
   simp_rw [push, term]
-  simp
+  exact pair_single_sum _ _
 
 /-- A population edge that does not meet a tree vertex retains its exact
 diagonal probability mass through that event. -/
@@ -488,9 +499,9 @@ theorem merge_untouched_diagonal (P : PairState E) (C : Finset E) (p e : E)
     intro i j
     by_cases hiC : i ∈ C <;> by_cases hjC : j ∈ C <;>
       by_cases hie : i = e <;> by_cases hje : j = e <;>
-      simp_all [mergeKernel, mergeRoute]
+      simp_all [mergeKernel, mergeRoute] <;> grind
   simp_rw [push, term]
-  simp
+  exact pair_single_sum _ _
 
 /-- A chronological ancestral population network, expressed by its actual
 backward events. A join may have one child after restriction to ancestors of

@@ -89,14 +89,14 @@ theorem finite_endpoint_gap (B : Finset ℝ) (t : ℝ) :
       · refine ⟨max a c, b, max_lt hat hct, htb, ?_⟩
         intro x hx
         rcases Finset.mem_insert.mp hx with rfl | hx
-        · exact Or.inl (le_max_right a c)
+        · exact Or.inl (le_max_right a x)
         · rcases hgap x hx with hxa | hbx
           · exact Or.inl (hxa.trans (le_max_left a c))
           · exact Or.inr hbx
       · refine ⟨a, min b c, hat, lt_min htb htc, ?_⟩
         intro x hx
         rcases Finset.mem_insert.mp hx with rfl | hx
-        · exact Or.inr (min_le_right b c)
+        · exact Or.inr (min_le_right b x)
         · rcases hgap x hx with hxa | hbx
           · exact Or.inl hxa
           · exact Or.inr ((min_le_left b c).trans hbx)
@@ -386,6 +386,7 @@ theorem recover_one_edge {ι κ : Type*} [Fintype ι] [Fintype κ]
   refine ⟨j, hm, ?_⟩
   intro k hk
   apply hFs
+  change (F k).rate = (F j).rate
   rw [← hk, ← hm]
 
 /-- Complete two-model identification, allowing different finite index types

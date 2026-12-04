@@ -244,18 +244,12 @@ def pieceFromEdge (ν : ℝ) (e : ExpEdge) : LaplacePiece where
   rate := e.rate / ν
   leftCoeff := (e.amplitude/ν) * Real.exp (-e.rate*e.birth)
   leftNode := Real.exp (-ν*e.birth)
-  rightCoeff := match e.death with
-    | none => 0
-    | some d => (e.amplitude/ν) * Real.exp (-e.rate*d)
-  rightNode := match e.death with
-    | none => 1
-    | some d => Real.exp (-ν*d)
+  rightCoeff := e.death.elim 0 (fun d => (e.amplitude/ν) * Real.exp (-e.rate*d))
+  rightNode := e.death.elim 1 (fun d => Real.exp (-ν*d))
 def edgeLaplaceIntegralFormula (ν : ℝ) (e : ExpEdge) (k : ℕ) : ℝ :=
   e.amplitude / (e.rate + ν*(k:ℝ)) *
     (Real.exp (-(e.rate+ν*(k:ℝ))*e.birth) -
-      match e.death with
-      | none => 0
-      | some d => Real.exp (-(e.rate+ν*(k:ℝ))*d))
+      e.death.elim 0 (fun d => Real.exp (-(e.rate+ν*(k:ℝ))*d)))
 def profileSamples (ν : ℝ) (es : List ExpEdge) : Sequence :=
   sampleSum (es.map (pieceFromEdge ν))
 def rescaledEdge (ν : ℝ) (e : ExpEdge) : ExpEdge where
@@ -378,8 +372,8 @@ theorem finite_power_coefficients_unique {n : ℕ} (x c : Fin n → ℝ)
 
 /-- Lemma 2: local spectral uniqueness. -/
 theorem finite_exp_coefficients_unique_fintype {ι : Type*} [Fintype ι]
-    (λ c : ι → ℝ) (hλ : Function.Injective λ) {a b : ℝ} (hab : a < b)
-    (hf : ∀ t ∈ Set.Ioo a b, (∑ i : ι, c i * Real.exp (λ i * t)) = 0) :
+    (rates c : ι → ℝ) (hRates : Function.Injective rates) {a b : ℝ} (hab : a < b)
+    (hf : ∀ t ∈ Set.Ioo a b, (∑ i : ι, c i * Real.exp (rates i * t)) = 0) :
     c = 0 := by
   sorry
 
@@ -436,10 +430,10 @@ theorem leafwise_geometry_assembly {H E F : Type*}
 
 /-- Corollary 6: one of the first three local jets detects each binary event. -/
 theorem at_most_three_rate_jump_detected {n : ℕ} (hn : n ≤ 3)
-    (λ c : Fin n → ℝ) (hλ : Function.Injective λ) (hc : c ≠ 0) :
+    (rates c : Fin n → ℝ) (hRates : Function.Injective rates) (hc : c ≠ 0) :
     (∑ i : Fin n, c i) ≠ 0 ∨
-    (∑ i : Fin n, c i * λ i) ≠ 0 ∨
-    (∑ i : Fin n, c i * λ i ^ 2) ≠ 0 := by
+    (∑ i : Fin n, c i * rates i) ≠ 0 ∨
+    (∑ i : Fin n, c i * rates i ^ 2) ≠ 0 := by
   sorry
 
 /-- Lemma 7: actual JC pair kernel gives the match marginal. -/
