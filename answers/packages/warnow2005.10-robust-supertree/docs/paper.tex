@@ -1,0 +1,349 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Optimal correction of source-tree errors in supertree reconstruction}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let a collection of source trees have fixed, arbitrarily
+overlapping taxon sets, and suppose that some source trees
+have been replaced by arbitrary trees on the same sets.
+We give a polynomial-time decoder that recovers the
+underlying unrooted binary tree whenever exact recovery
+from that coverage and error budget is universally
+possible. For a candidate cherry, the decoder counts
+the source trees that contain its two leaves and refute
+the cherry, then contracts a minimum-count pair.
+The decoding radius is one half the minimum four-way
+partition coverage, rounded down with strict inequality.
+An extension gives the exact criterion and a decoder
+for downward-closed families of allowable error sets.
+\end{abstract}
+
+\section{Source trees and allowable errors}
+
+Warnow asks for supertree methods that can operate on
+arbitrarily defined overlapping subtrees, beyond the
+overlaps produced by disk-covering
+\cite[\S1.8, author PDF p.~21]{warnow}.
+We give a construction with sharp exact-recovery
+guarantees for unrooted binary restrictions under
+adversarial source errors. The method can process
+arbitrary scopes and the coverage criterion states
+where that recovery guarantee is possible.
+
+Let \(X\) be a taxon set with \(n\ge4\). The fixed
+scopes are \(Y_1,\ldots,Y_m\subseteq X\).
+Repeated scopes are allowed and each index supplies
+a separate observation. The restriction \(T|Y_i\)
+of a binary tree \(T\) prunes other leaves and
+suppresses degree-two vertices. On at most three
+leaves use the unique topology, including the empty
+restriction if needed.
+An observation \(S_i\) is an arbitrary binary tree
+on \(Y_i\). Its error set relative to \(T\) is
+\[
+   E(T,S)=\{i:S_i\ne T|Y_i\}.
+\]
+The scope itself stays fixed when a source is
+corrupted. We may impose a count budget \(|E(T,S)|\le e\),
+or a family \(\mathcal F\) of allowed error sets.
+Assume \(\mathcal F\) is nonempty and downward closed
+under inclusion.
+
+For a partition \(P=(A_1,A_2,A_3,A_4)\) of \(X\)
+into four nonempty parts, let
+\[
+   W(P)=\{i:Y_i\cap A_j\ne\varnothing
+                   \text{ for all }j=1,2,3,4\},
+   \qquad d=\min_P |W(P)|.
+   \tag{1}
+\]
+These sets depend on coverage alone.
+Steel and Sanderson's four-way partition theorem
+\cite[Lemma 1, Theorem 2 and \S2.1]{steel}
+characterizes unique noiseless reconstruction by
+\(d\ge1\), and suggests a cherry recursion. The
+research draft accompanying \texttt{sanderson2010.4}
+in this catalogue observes that \(d\) equals the
+minimum Hamming distance of the restriction words
+\cite[\S2]{catalogue}. We use that distance as a
+benchmark. The contribution here is an efficient
+decoder at the exact radius in the presence of
+adversarial whole-source errors.
+
+\section{Which source trees refute a cherry?}
+
+At a current set of taxa, a source \(S_i\) refutes
+a pair \(\{a,b\}\) if its scope contains \(a,b\)
+and some quartet \(ac\mid bd\) or \(ad\mid bc\)
+with the two other taxa in that scope occurs in
+\(S_i\). Let \(R(a,b)\) be the set of refuting
+source indices.
+
+\begin{lemma}\label{lem:cherry}
+A source with at least four leaves refutes a
+pair it contains exactly when the pair is not
+a cherry of that source. A true cherry has
+\(R(a,b)\subseteq E(T,S)\). For any noncherry in \(T\)
+there is a four-part partition \(P\) for which
+\[
+    W(P)\subseteq R(a,b)\cup E(T,S).
+    \tag{2}
+\]
+\end{lemma}
+\begin{proof}
+A cherry in a binary tree has quartet \(ab\mid cd\)
+with any other two leaves \(c,d\). For a noncherry,
+choose an internal edge along the path from \(a\)
+to \(b\). After deleting this edge, let \(C\) be
+the taxa other than \(a\) on its \(a\)-side and
+\(D\) the taxa other than \(b\) on its \(b\)-side.
+Both sets are nonempty because the endpoints have
+off-path branches. Every quartet from
+\(\{a\},\{b\},C,D\) has topology \(ac\mid bd\).
+This proves the local refutation test
+\cite[Lemma 1]{steel}. It also shows that an
+uncorrupted source crossing this partition refutes
+\(a,b\). A true cherry remains a cherry in every
+restriction containing it and at least two other
+leaves, proving the other assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:contract}
+Suppose \(a,b\) is a true cherry. Identify \(b\)
+with \(a\) by deleting \(b\) if both are present
+in a source tree, and renaming \(b\) to \(a\)
+if only \(b\) is present. Then every correct source
+remains correct for the contracted true tree
+\(T'=T|(X\setminus\{b\})\) on the image of its scope.
+The new error set is contained in the old one.
+For any four-part partition of the contracted taxon
+set, its witness set of source indices equals the
+witness set of the lifted partition that puts
+\(b\) in the part containing \(a\).
+\end{lemma}
+\begin{proof}
+If both taxa are present, restriction commutes
+with deletion of \(b\). If a correct source has
+only \(b\), the global cherry permits replacing
+it by \(a\) without changing its position in the
+restriction. A source with neither taxon or only
+\(a\) keeps its topology. These operations also
+produce a valid source tree from every corrupted
+source, even if its two leaves were not a cherry.
+For the witness statement, membership in each part
+of the lifted partition is equivalent to membership
+in the corresponding part after taking the image.
+Consequently the same indices cross. This
+strengthens the noiseless lifting step of
+Steel and Sanderson \cite[proof of Theorem 2]{steel}
+by tracking the index of every observation.
+\end{proof}
+
+\section{The optimal decoder}
+
+Start with the observed source trees on \(X\).
+With at least four active taxa, compute \(R(a,b)\)
+for every pair. Choose a pair minimizing \(|R(a,b)|\),
+using any fixed tie rule. For a supplied more general
+family \(\mathcal F\), choose any pair with
+\(R(a,b)\in\mathcal F\), and report failure if there is
+none. Record the pair, identify its leaves as
+in Lemma~\ref{lem:contract}, and repeat. At three taxa
+form the unique tree, then reverse the identifications
+by restoring the recorded cherries.
+
+\begin{theorem}\label{thm:family}
+For a nonempty downward-closed \(\mathcal F\), universal
+unique recovery under \(E(T,S)\in\mathcal F\) is possible
+if and only if
+\[
+    W(P)\not\subseteq F_1\cup F_2
+     \quad\text{for every }P\text{ and }F_1,F_2\in\mathcal F.
+    \tag{3}
+\]
+Whenever this holds, the decoder based on membership
+in \(\mathcal F\) recovers every true tree. It uses
+polynomial time given polynomial-time membership
+in \(\mathcal F\).
+\end{theorem}
+\begin{proof}
+For sufficiency, suppose the error set \(E\) belongs to
+\(\mathcal F\). A true cherry exists in every binary
+tree on at least four leaves, since there are fewer
+internal vertices than leaves. By Lemma~\ref{lem:cherry}
+its refutation set is a subset of \(E\). It is therefore
+admissible. If a noncherry had an admissible refutation
+set, (2) would contradict (3) with \(F_1=R(a,b)\) and
+\(F_2=E\).
+The algorithm thus chooses a true cherry at every
+step because Lemma~\ref{lem:contract} preserves (3)
+for the reduced scopes and preserves admissibility
+of the new error set. Expanding the true cherries
+from the final three taxa reconstructs \(T\).
+
+For necessity, take a partition \(P\) and
+\(F_1,F_2\in\mathcal F\) with
+\(W(P)\subseteq F_1\cup F_2\).
+Attach a rooted binary tree on each part of \(P\)
+to the four arms of a quartet. The two trees
+\(T,U\) obtained by changing the quartet's
+resolution have different restrictions exactly at
+the indices in \(W(P)\). If a scope misses a part,
+only the common attachments and a core on at most
+three arms survive. If it crosses all parts, a
+transversal quartet gives different resolutions.
+This is the interchange construction used for
+necessity by Steel and Sanderson.
+At each differing index in \(F_1\) take the
+observation from \(U\), and at each remaining
+differing index take it from \(T\).
+Use their common restriction at the other indices.
+The errors relative to \(T\) are contained in \(F_1\)
+and those relative to \(U\) in \(F_2\). By downward
+closure the same observation is admissible for both
+distinct trees.
+\end{proof}
+
+\begin{corollary}\label{cor:count}
+The minimum-count decoder, without input \(e\) or \(d\),
+recovers all trees with at most \(e\) incorrect sources
+if \(2e<d\). If \(2e\ge d\), no method can guarantee
+that recovery for all trees on the given scopes.
+\end{corollary}
+\begin{proof}
+A true cherry has at most \(e\) refuting sources.
+Equation (2) gives at least \(d-e\) for each noncherry.
+A minimum count thus selects an admissible pair
+under the strict inequality, at every contraction
+by Lemma~\ref{lem:contract}. Conversely a witness
+set of size at most \(2e\) is covered by two sets
+of size at most \(e\), so Theorem~\ref{thm:family}
+applies.
+\end{proof}
+
+The decoder also handles known erasures by dropping
+their indices before scoring. Against up to \(s\)
+erasures and \(e\) source errors, the exact universal
+condition is \(s+2e<d\). Removing up to \(s\)
+indices deletes at most that many witnesses for
+every partition. For the converse, choose a
+partition attaining \(d\), erase up to \(s\) of its
+witnesses, and split the remaining differences
+into two sets of size at most \(e\) as in the
+proof of Theorem~\ref{thm:family}. With a particular
+known erasure set, use the witness counts on
+the surviving scopes.
+
+For a structured example, suppose each of three
+groups of source trees is individually decisive.
+Allow errors in any one whole group. Every partition
+then has a witness outside the union of any
+two allowable error sets. The theorem still gives
+exact recovery if the corrupted group contains
+more than half of all source trees.
+
+\section{Implementation and scope}
+
+The refutation test uses only the source tree's
+leaf-parent adjacencies. For each source on at
+least four leaves, iterate over its leaf pairs
+and add the source index exactly once to the set
+of each pair whose parents are distinct. There is
+no need to expand the quartets of a large source.
+For the count budget we need only store an integer
+per pair. For the general family, store the sets
+and test membership using its supplied representation.
+With \(s_i=|Y_i|\), direct rescoring at every step
+takes \(O(n(n^2+\sum_i(1+s_i^2)))\) operations
+for the count decoder. The \(n^2\) term covers
+minimum selection across all active pairs, including
+pairs absent from every current source. Deleting
+and relabeling leaves takes linear time in the
+total current input size even if each source is
+copied. The general decoder additionally makes
+at most \(O(n^3)\) family membership calls.
+Some individual profiles can specify a unique tree
+even when their scopes do not guarantee this for all possible
+profiles. After expansion one can compute the returned tree's
+actual disagreement set directly by comparing the
+original restrictions. This verifies feasibility
+for a specified budget, even though uniqueness for
+a general observed coverage is a separate question.
+
+The coverage condition is a promise for the recovery
+theorem. The algorithm does not have to check
+all four-way partitions. Indeed, checking the
+noiseless coverage promise generally is coNP-complete
+\cite[Theorem 3]{parvini}. A supplied family describes
+which indices may all be wrong together, while
+the refutation counts treat distinct source trees as
+the units of adversarial error. Thousands of quartets
+in one mistaken large source therefore count only once.
+
+Willson's correction of complete quartet lists
+\cite[Theorem 2.1 and Corollaries 3.2--3.3]{willson}
+recovers from \(\lfloor(n-4)/2\rfloor\) quartet
+errors. That case has one source per quartet, and
+(1) is the minimum product \(\prod_j|A_j|=n-3\).
+The present decoder reaches the same radius there
+and applies to arbitrary overlapping source trees
+and per-source error families. Polynomial-time
+methods under independent quartet noise
+\cite{wu} use a different error regime.
+The present exact-recovery analysis assumes a
+single target tree and binary source topologies.
+If the observed profile falls outside the promised
+regime, a minimum-count output is a candidate
+supertree and can be scored on the original
+sources.
+
+\paragraph{Credits.}
+Tandy Warnow posed the supertree construction
+question. Mike Steel and Michael Sanderson's
+four-way criterion and cherry recursion provide
+the noiseless starting point. Stephen Willson's
+complete-quartet correction is a published special
+case of the count bound. The-Anh Vu-Le directed
+this work. OpenAI Codex (GPT-6.2) assisted with
+the mathematical draft, implementation, finite checks,
+and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow.
+Large-scale phylogenetic analysis.
+In S. Aluru (ed.), \emph{Handbook of Computational Molecular
+Biology}, CRC Press, 2005.
+\href{https://tandy.cs.illinois.edu/dcm-chapter.pdf}{Author PDF},
+\S1.8, p.~1-21.
+\bibitem{steel} M. Steel and M. J. Sanderson.
+Characterizing phylogenetically decisive taxon coverage.
+\emph{Applied Mathematics Letters} 23, 82--86 (2010).
+\href{https://doi.org/10.1016/j.aml.2009.08.009}{DOI}.
+\bibitem{catalogue} Formal Phylogenetics contributors.
+Decisive locus thresholds.
+Research draft associated with \texttt{sanderson2010.4},
+\S2. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/sanderson2010.4-decisive-locus-threshold}{Catalogue package}.
+\bibitem{parvini} G. Parvini, K. Braught and
+D. Fern\'andez-Baca. Checking phylogenetics decisiveness
+in theory and in practice. \emph{IEEE/ACM Transactions
+on Computational Biology and Bioinformatics} 19, 3307--3316
+(2022). \href{https://doi.org/10.1109/TCBB.2021.3128381}{DOI}.
+\bibitem{willson} S. J. Willson. An error-correcting map
+for quartets can improve the signals for phylogenetic trees.
+\emph{Molecular Biology and Evolution} 18, 344--351 (2001).
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a003810}{DOI}.
+\bibitem{wu} G. Wu, G. Lin, J.-H. You and M.-Y. Kao.
+Reconstructing phylogenies from noisy quartets in polynomial
+time with a high success probability.
+\emph{Algorithms for Molecular Biology} 3, 1 (2008).
+\href{https://doi.org/10.1186/1748-7188-3-1}{DOI}.
+\end{thebibliography}
+\end{document}
