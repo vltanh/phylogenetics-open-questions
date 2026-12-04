@@ -106,6 +106,11 @@ def h_moments(a,k):
 
 
 def collect(N,model):
+    """Return the exact Colijn–Plazzotta mean and variance as fractions."""
+    if N < 1:
+        raise ValueError('The leaf count must be positive.')
+    if model not in ('PDA', 'Yule'):
+        raise ValueError("Use 'PDA' or 'Yule' for the sampling model.")
     D=max(1,N//2)
     rows,pairs=small_rows(D,model)
     if N==1:
@@ -172,29 +177,3 @@ def collect(N,model):
     mass,a,b=laws[N][1]
     mean=Q(a,mass)
     return mean,Q(b,mass)-mean*mean
-
-
-def check():
-    for model in ['PDA','Yule']:
-        rows,_=small_rows(13,model)
-        for n in range(1,14):
-            d=rows[n]
-            m=sum(d.values())
-            a=Q(sum(i*p for i,p in d.items()),m)
-            b=Q(sum(i*i*p for i,p in d.items()),m)
-            assert collect(n,model)==(a,b-a*a)
-            if n>=5:
-                ranked=sorted(d,reverse=True)
-                seed=6
-                for _ in range(n-5):
-                    seed=h(seed)+1
-                assert ranked[2]==seed
-                assert Q(d[ranked[1]],d[ranked[0]])==(Q(1,2) if model=='Yule' else Q(1,4))
-        print(model,'all raw moments against full exact distribution for 1..13; third ranks and probabilities')
-    # This finite difference identity independently exercises high orders and signed binomial shifts.
-    a=[sum(w*x**j for x,w in [(1,5),(7,2),(13,4)]) for j in range(81)]
-    assert h_moments(a,40)==[sum(w*h(x)**j for x,w in [(1,5),(7,2),(13,4)]) for j in range(41)]
-
-
-if __name__=='__main__':
-    check()

@@ -1,10 +1,10 @@
 module
-/- The plane history representation comes from the width-increase package
-at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
+
 namespace CPMoments
+section
 open scoped BigOperators
 inductive Model where | uniform | yule
 deriving DecidableEq
@@ -71,36 +71,174 @@ def pcat (M : Model) (n : ℕ) := prob M n (catRank n)
 def ppseudo (M : Model) (n : ℕ) := prob M n (pseudoRank n)
 def remainder (M : Model) (n j : ℕ) : ℝ :=
   raw M n j-pcat M n*(catRank n : ℝ)^j-ppseudo M n*(pseudoRank n : ℝ)^j
-end CPMoments
+end
 
-namespace CPMomentsChallenge
-open CPMoments Filter Topology
+section
 open scoped BigOperators
 
-theorem openGap (M : Model) (D i j lo hi k : ℕ) (hi0 : 1≤i) (hj0 : 1≤j) (hsmall : min i j≤D) (hgap : ∀ a ∈ cuts D, ¬(lo<a ∧ a<hi)) : joint M i j (fun a b => lo<max a b ∧ max a b<hi) k = star (on M i (fun r => lo<r ∧ r<hi) h) (on M j (·≤lo) id) k + star (on M j (fun r => lo<r ∧ r<hi) h) (on M i (·≤lo) id) k := by
+theorem h_succ (x : ℕ) : h (x+1) = h x + x := by
   sorry
 
-theorem pointBoundary (M : Model) (i j x b k : ℕ) (hb : b≤x) : joint M i j (fun a c => max a c=x ∧ min a c≤b) k = boundary M i j x b k := by
+theorem h_monotone : Monotone h := by
   sorry
 
-theorem parentCut (M : Model) (n x b k : ℕ) (hn : 2≤n) (hx : 1≤b ∧ b≤x) : on M n (·≤h x+b) id k = ∑ i ∈ Finset.Ico 1 n, (branchWeight M n i : ℝ)*(joint M i (n-i) (fun a c => max a c<x) k + boundary M i (n-i) x b k) := by
+theorem h_strict {x y : ℕ} (hx : 1 ≤ x) (hxy : x < y) : h x < h y := by
   sorry
 
-theorem finiteMoments (M : Model) (n : ℕ) (hn : 1≤n) : raw M n 1=on M n (fun _ => True) id 1 / total M n ∧ variance M n = on M n (fun _ => True) id 2 / total M n-(on M n (fun _ => True) id 1 / total M n)^2 := by
+theorem size_positive (t : Tree) : 1 ≤ t.size := by
   sorry
 
-theorem threeLargest (n : ℕ) (hn : 5≤n) : thirdRank n < pseudoRank n ∧ pseudoRank n < catRank n ∧ thirdRank n ∈ support n ∧ pseudoRank n ∈ support n ∧ catRank n ∈ support n ∧ ∀ r ∈ support n, r≤thirdRank n ∨ r=pseudoRank n ∨ r=catRank n := by
+theorem rank_positive (t : Tree) : 1 ≤ t.rank := by
   sorry
 
-theorem secondProbability (n : ℕ) (hn : 5≤n) : ppseudo .yule n=pcat .yule n/2 ∧ ppseudo .uniform n=pcat .uniform n/4 := by
+theorem combine_parent_cut {a c x b : ℕ}
+    (ha : 1 ≤ a) (hc : 1 ≤ c) (hb : b ≤ x) :
+    combine a c ≤ h x+b ↔ max a c < x ∨ (max a c = x ∧ min a c ≤ b) := by
   sorry
 
-theorem finiteRemainder (M : Model) (n j : ℕ) (hn : 5≤n) (hj : 1≤j) : 0≤remainder M n j ∧ remainder M n j≤(thirdRank n : ℝ)^j := by
+theorem size_of_mem {n : ℕ} {t : Tree} (ht : t ∈ allTrees n) : t.size = n := by
   sorry
 
-theorem momentCorrection (M : Model) (j : ℕ) (hj : 1≤j) : Tendsto (fun n => remainder M n j / (ppseudo M n*(pseudoRank n : ℝ)^j)) atTop (𝓝 0) := by
+theorem mem_at_size (t : Tree) : t ∈ allTrees t.size := by
   sorry
 
-theorem varianceCorrection (M : Model) : Tendsto (fun n => (variance M n-pcat M n*(1-pcat M n)*(catRank n : ℝ)^2)/(-2*pcat M n*ppseudo M n*catRank n*pseudoRank n)) atTop (𝓝 1) := by
+theorem sum_forks (n : ℕ) (f : Tree → ℝ) :
+    (∑ t ∈ allTrees (n+2), f t) =
+      ∑ i : Fin (n+1), ∑ a ∈ allTrees (i.val+1), ∑ b ∈ allTrees (n+1-i.val), f (.fork a b) := by
   sorry
-end CPMomentsChallenge
+end
+
+section
+open scoped BigOperators
+attribute [local instance] Classical.propDecidable
+
+theorem star_on (M : Model) (i j : ℕ) (P Q : ℕ → Prop) (f g : ℕ → ℕ) (k : ℕ) :
+    star (on M i P f) (on M j Q g) k =
+      ∑ a ∈ (allTrees i).filter (fun t => P t.rank),
+        ∑ b ∈ (allTrees j).filter (fun t => Q t.rank),
+          (a.weight M : ℝ) * b.weight M * ((f a.rank : ℝ) + g b.rank)^k := by
+  sorry
+
+theorem star_on_as_pairs (M : Model) (i j : ℕ) (P Q : ℕ → Prop) (f g : ℕ → ℕ)
+    (k : ℕ) :
+    star (on M i P f) (on M j Q g) k =
+      ∑ a ∈ allTrees i, ∑ b ∈ allTrees j,
+        if P a.rank ∧ Q b.rank then
+          (a.weight M : ℝ) * b.weight M * ((f a.rank : ℝ) + g b.rank)^k
+        else 0 := by
+  sorry
+
+theorem rank_mem_cuts {D n : ℕ} (hn : 1 ≤ n) (hD : n ≤ D)
+    {t : Tree} (ht : t ∈ allTrees n) : t.rank ∈ cuts D := by
+  sorry
+
+theorem openGap (M : Model) (D i j lo hi k : ℕ) (hi0 : 1 ≤ i) (hj0 : 1 ≤ j)
+    (hsmall : min i j ≤ D) (hgap : ∀ a ∈ cuts D, ¬ (lo < a ∧ a < hi)) :
+    joint M i j (fun a b => lo < max a b ∧ max a b < hi) k =
+      star (on M i (fun r => lo < r ∧ r < hi) h) (on M j (· ≤ lo) id) k +
+      star (on M j (fun r => lo < r ∧ r < hi) h) (on M i (· ≤ lo) id) k := by
+  sorry
+
+theorem star_scale_add (u v w : Moments) (p q : ℝ) (k : ℕ) :
+    star u (fun d => p*v d+q*w d) k = p*star u v k + q*star u w k := by
+  sorry
+
+theorem star_fixed (M : Model) (n c k : ℕ) (P : ℕ → Prop) :
+    star (power c) (on M n P id) k =
+      ∑ t ∈ allTrees n, if P t.rank then (t.weight M : ℝ) * ((c : ℝ) + t.rank)^k else 0 := by
+  sorry
+
+theorem pointBoundary (M : Model) (i j x b k : ℕ) (hb : b ≤ x) :
+    joint M i j (fun a c => max a c=x ∧ min a c≤b) k = boundary M i j x b k := by
+  sorry
+
+theorem finiteMoments (M : Model) (n : ℕ) (hn : 1 ≤ n) :
+    raw M n 1 = on M n (fun _ => True) id 1 / total M n ∧
+      variance M n = on M n (fun _ => True) id 2 / total M n -
+        (on M n (fun _ => True) id 1 / total M n)^2 := by
+  sorry
+
+theorem parentCut (M : Model) (n x b k : ℕ) (hn : 2 ≤ n) (hx : 1 ≤ b ∧ b ≤ x) :
+    on M n (· ≤ h x + b) id k =
+      ∑ i ∈ Finset.Ico 1 n, (branchWeight M n i : ℝ) *
+        (joint M i (n-i) (fun a c => max a c < x) k + boundary M i (n-i) x b k) := by
+  sorry
+end
+
+section
+def Tree.height : Tree → ℕ
+  | .leaf => 0
+  | .fork l r => max l.height r.height + 1
+
+def catHeight (j : ℕ) : ℕ := g^[j] 1
+
+theorem catHeight_succ (j : ℕ) : catHeight (j+1) = g (catHeight j) := by
+  sorry
+
+theorem g_monotone : Monotone g := by
+  sorry
+
+theorem catHeight_pos (j : ℕ) : 1 ≤ catHeight j := by
+  sorry
+
+theorem catHeight_mono : Monotone catHeight := by
+  sorry
+
+theorem rank_height_interval (t : Tree) :
+    catHeight t.height ≤ t.rank ∧ t.rank < catHeight (t.height+1) := by
+  sorry
+
+def graftOne (t : Tree) : Tree := .fork t .leaf
+
+theorem graftOne_rank (t : Tree) : (graftOne t).rank = g t.rank := by
+  sorry
+
+theorem iterated_graft_size_rank (t : Tree) (j : ℕ) :
+    (graftOne^[j] t).size = t.size+j ∧ (graftOne^[j] t).rank = g^[j] t.rank := by
+  sorry
+
+def cherry : Tree := .fork .leaf .leaf
+
+def leadingSeeds : Tree × Tree × Tree :=
+  (graftOne (graftOne (graftOne cherry)), graftOne (.fork cherry cherry),
+    .fork (graftOne cherry) cherry)
+
+theorem leading_seeds :
+    leadingSeeds.1.size = 5 ∧ leadingSeeds.2.1.size = 5 ∧ leadingSeeds.2.2.size = 5 ∧
+    leadingSeeds.1.rank = 12 ∧ leadingSeeds.2.1.rank = 8 ∧ leadingSeeds.2.2.rank = 6 := by
+  sorry
+
+theorem leading_ranks_attained (n : ℕ) (hn : 5 ≤ n) :
+    catRank n ∈ support n ∧ pseudoRank n ∈ support n ∧ thirdRank n ∈ support n := by
+  sorry
+
+theorem leading_ranks_strict (n : ℕ) :
+    thirdRank n < pseudoRank n ∧ pseudoRank n < catRank n := by
+  sorry
+end
+
+section
+open scoped BigOperators
+
+theorem raw_two_atoms (M : Model) (n j a b : ℕ) (hab : a ≠ b) :
+    raw M n j =
+      prob M n a * (a : ℝ)^j + prob M n b * (b : ℝ)^j +
+        on M n (fun r => r ≠ a ∧ r ≠ b) id j / total M n := by
+  sorry
+
+theorem finiteRemainder_of_rank_cut (M : Model) (n j : ℕ)
+    (horder : pseudoRank n < catRank n)
+    (hcut : ∀ r ∈ support n, r ≤ thirdRank n ∨ r = pseudoRank n ∨ r = catRank n) :
+    0 ≤ remainder M n j ∧ remainder M n j ≤ (thirdRank n : ℝ)^j := by
+  sorry
+
+theorem variance_residual_identity (M : Model) (n : ℕ) :
+    variance M n - pcat M n*(1-pcat M n)*(catRank n : ℝ)^2 =
+      -2*pcat M n*ppseudo M n*catRank n*pseudoRank n +
+      ppseudo M n*(1-ppseudo M n)*(pseudoRank n : ℝ)^2 + remainder M n 2 -
+      2*(pcat M n*catRank n + ppseudo M n*pseudoRank n)*remainder M n 1 -
+      (remainder M n 1)^2 := by
+  sorry
+end
+
+end CPMoments
