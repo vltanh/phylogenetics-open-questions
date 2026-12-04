@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Tax}{\mathcal X}
+\newcommand{\Cand}{\mathcal C}
+\newcommand{\Rules}{\mathcal P}
+\title{An exact production QUBO for maximum quartet support}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+QUANTA proposes extending quantum optimization from recursive
+quartet bipartitioning to the maximum quartet support problem
+addressed by ASTRAL. We give an exact QUBO with one bit per
+productive and reachable ASTRAL cluster production. The zero
+conservation residuals are precisely the binary trees in the
+allowed split family. A nonnegative quartet potential turns an
+incumbent score into a sufficient penalty, and the corresponding
+linear conservation system has the tree vectors as its integral
+extreme points. A second dynamic program repairs any sampled
+bitstring at minimum Hamming distance, breaking ties by maximum
+quartet support. Synthetic tests compare the construction with
+an independent unrooted quartet score and exhaustive QUBO minima.
+\end{abstract}
+
+\section{Target objective}
+Mondal and Bayzid~\cite[\S4, p.~10]{quanta} ask whether the
+quantum optimization framework behind QUANTA can address
+maximum quartet support species tree inference. Their QUBO
+selects one bipartition using local quartet penalties. Here
+variables encode a complete tree, and the target is the exact
+maximum quartet support objective of Mirarab et al.~\cite{astral}.
+Zhang et al.~\cite[\S2]{astral3} describe the same optimization
+with allowed splits and partially resolved gene trees.
+
+Let $\Tax$ be the set of $n\ge3$ taxa. Each resolved quartet
+topology $q$ on four distinct taxa has weight $w_q\ge0$.
+An absent or unresolved topology contributes zero weight. For
+ASTRAL, $w_q$ is the total number of gene trees displaying $q$.
+We also allow weighted loci, missing taxa and general weighted
+quartet inputs. Define $Q(T)=\sum_{q\text{ displayed by }T} w_q$
+for an unrooted binary tree $T$ on all taxa. A supplied family of
+bipartitions constrains every nontrivial split in $T$.
+Taking every bipartition gives the unrestricted problem.
+
+Fix any taxon $r$ and root the tree at the attachment of $r$,
+then omit $r$ from the rooted leaf set. Let $R=\Tax\setminus\{r\}$.
+Orient each allowed split away from $r$ to get one subset of $R$.
+Add to this candidate family $\Cand$ all singleton leaves and $R$.
+The allowed productions are
+\[
+ p=(C;A,B),\qquad C=A\mathbin{\dot\cup} B,\quad A,B,C\in\Cand,
+ \quad A,B\ne\emptyset.
+\]
+The children are unordered and each production appears once.
+In the rooted tree, a production represents a vertex with unrooted
+tripartition $(A,B,\Tax\setminus C)$.
+
+The score $s_p$ sums $w_q$ over quartets that place two taxa in one
+tripartition block and one in each other block, with the two in
+one block paired in $q$. This is precisely the ASTRAL tripartition
+weight. Each displayed quartet contributes at the two branch
+vertices of its minimal connecting subtree. No other vertex
+contributes, because either three branches do not meet the
+quartet, or the paired leaves are separated incorrectly.
+Thus $W(T)=\sum_{p\in T}s_p=2Q(T)$. Scores can be obtained with
+the existing ASTRAL tripartition scorer. The construction also
+works with the explicit input $w_q$ in the reference.
+
+\section{Cluster conservation}
+A selection $x_p\in\{0,1\}$ has, for every nonsingleton
+$C\in\Cand$, residual
+\begin{equation}
+ d_C(x)= \sum_{p:\,\mathrm{parent}(p)=C}x_p
+       - \sum_{p:\, C\ \mathrm{is\ a\ child\ in}\ p}x_p
+       - [C=R]. \label{eq:flow}
+\end{equation}
+A singleton needs no equation since it does not expand.
+
+\begin{theorem}[Tree vectors and their convex hull]\label{thm:flow}
+Binary vectors with all residuals zero are in bijection with the
+allowed binary species trees. Their selected rule counts are $n-2$.
+Moreover, the set of real $x_p\ge0$ with all residuals zero is exactly
+the convex hull of these tree vectors.
+\end{theorem}
+\begin{proof}
+A tree has one rule at each nonsingleton cluster it uses. Every used
+non-root cluster is selected by exactly one parent, and the root
+expands once, so its vector satisfies~\eqref{eq:flow}.
+
+Conversely, read the rule bits in decreasing cluster size, starting
+with the unique selected root rule. Every production strictly
+decreases size along its child arcs, and the child clusters partition
+the parent. Already expanded cluster labels are therefore distinct:
+comparable labels strictly nest, and incomparable ones are disjoint.
+When a nonsingleton $C$ is reached in the decreasing-size processing
+order, all rules that could demand it have already been processed.
+Their selections are exactly the rules used so far by induction.
+There is either one request for $C$, in which case its residual
+forces one expansion, or none, in which case its residual forces
+none. This proves both that nothing is selected outside the rooted
+derivation and that its leaves partition $R$ into singletons.
+Reattaching $r$ recovers one allowed binary unrooted tree.
+The $n-1$ rooted leaves give $n-2$ internal productions.
+
+For the convex hull, let $x$ satisfy the nonnegative real system.
+When cluster $C$ is used, select its production $p$ with conditional
+probability $x_p/f_C$ where $f_C=\sum_{p:\,\mathrm{parent}(p)=C}x_p$.
+The root has $f_R=1$. For a non-root cluster, the events that
+each possible parent rule requests it are disjoint, since
+a binary partition derivation cannot visit one cluster twice.
+Induction in decreasing sizes gives that cluster $C$ is used
+with probability $f_C$ and each production $p$ with probability $x_p$.
+A zero $f_C$ implies $C$ is never used, so division by zero is
+unnecessary. Every random output is a valid tree and its expected
+binary vector is $x$. The other inclusion follows from linearity.
+\end{proof}
+
+The second assertion is a concrete instance of the acyclic
+hyperflow viewpoint of Martin, Rardin and Campbell~\cite{hyperflow}.
+It also gives an exact rounding rule. Under any linear score, some
+tree in the support of the distribution scores at least as well as
+its expectation. For a deterministic choice, maximize that score
+by the ASTRAL recursion restricted to $x_p>0$, which visits at most
+one transition per production after grouping them by parent.
+
+One may retain just productive rules and those reachable from
+$R$ through productive rules. Productivity is computed by ascending
+cluster size, starting with singletons. Reachability is propagated
+in decreasing size. Any remaining rule is in some feasible
+derivation, since the reachable ancestor choices can be extended by
+productive sibling choices on disjoint leaf sets. This pruning
+does not remove any species tree. If the root fails productivity,
+the allowed split family has no feasible tree and this is detected
+before QUBO construction.
+
+\section{A penalty from an incumbent gap}
+For any quartet $q$ and cluster $C$, write $j=|C\cap\mathrm{leaves}(q)|$.
+Let $f(0)=f(1)=0$, $f(2)=1$, and $f(3)=f(4)=2$, and define
+\[
+ U(C)=\sum_q w_q f(|C\cap\mathrm{leaves}(q)|).
+\]
+The value on singletons is zero. Every quartet has three or four
+taxa in $R$, so $U(R)=2\sum_q w_q$.
+For a raw gene-tree data set, a cheaper potential requiring only
+the number of observed leaves of $C$ per locus can be computed by
+counting every four-set of observed leaves even if unresolved.
+For $m$ leaves observed and $s$ of them in $C$, this potential is
+\[
+ \binom{s}{2}\binom{m-s}{2}
+ + 2\binom{s}{3}(m-s)+2\binom{s}{4}.
+\]
+It stays admissible because any unresolved quartet contributes
+no score and still satisfies the same cardinality inequalities.
+
+\begin{lemma}[Nonnegative production slack]\label{lem:slack}
+For every production $(C;A,B)$ both potentials satisfy
+$U(C)\ge s_p+U(A)+U(B)$.
+\end{lemma}
+\begin{proof}
+Check one quartet at a time. If all of the cluster's quartet taxa
+are in a single child, at most two tripartition blocks meet the
+quartet, the score increment is zero, and the potential is
+unchanged. Otherwise let $(a,b)$ be its nonzero leaf counts in the
+children, sorted so $a\ge b$. The possible pairs are
+$(1,1)$, $(2,1)$, $(3,1)$, and $(2,2)$.
+In the first two cases three blocks meet the quartet and the
+increment is at most one. The excess $f(a+b)-f(a)-f(b)$ equals
+one in both cases. In the other cases the quartet has no leaf
+outside the parent cluster and the increment is zero, matching
+the excess. Sum the inequalities for nonnegative weights.
+The gene-count potential can sum over all observed four-sets
+by assigning zero increment to unresolved ones.
+\end{proof}
+
+Let $\delta_p=U(C)-U(A)-U(B)-s_p\ge0$. Given any feasible
+incumbent of doubled score $L$, choose $\lambda>U(R)-L$.
+The exact QUBO is the expansion on binary $x$ of
+\begin{equation}
+  E(x)=\sum_p\delta_p x_p+\lambda\sum_{C\in\Cand,\ |C|\ge2}d_C(x)^2 .
+  \label{eq:qubo}
+\end{equation}
+A feasible incumbent need not be an optimum. A feasibility-only
+production traversal can supply one, or it may be provided
+by any tree method whose output stays within the allowed family.
+
+\begin{theorem}[Global optimum and explicit encoding]\label{thm:qubo}
+If an allowed tree exists, the ground states of~\eqref{eq:qubo}
+are exactly the vectors of allowed trees maximizing $Q(T)$,
+and the minimum energy is $U(R)-2\max_T Q(T)$.
+There is one binary variable per retained production with no
+auxiliary quartet variables. When $s_C$ is the number of
+coefficients of $d_C$ involving rule variables, there are at
+most $\sum_C\binom{s_C}{2}$ distinct off-diagonal couplings and
+$\sum_C s_C\le3|\Rules|$.
+\end{theorem}
+\begin{proof}
+For any assignment the potentials telescope to
+\[
+ \sum_p\delta_p x_p
+ = U(R)-\sum_p s_p x_p+\sum_C U(C)d_C(x).
+\]
+Thus on feasible vectors the energy is $U(R)-2Q(T)$.
+On an infeasible binary vector at least one integer residual
+has magnitude at least one, making the energy at least
+$\lambda$ since every slack is nonnegative. The incumbent
+has energy $U(R)-L<\lambda$, proving the claim.
+A square expansion uses $x_p^2=x_p$. Only two variables
+appearing together in a conservation row can contribute a
+quadratic coupling. Each rule appears with a positive sign
+in its parent row and a negative sign in at most two child
+rows, proving the size bounds.
+\end{proof}
+
+For clarity, if a row has coefficients $\sigma_{Cp}\in\{-1,0,1\}$
+and right hand side $b_C=[C=R]$, the diagonal is
+$\delta_p+\lambda\sum_C(\sigma_{Cp}^2-2b_C\sigma_{Cp})$,
+the upper triangular coefficient for $p<q$ is
+$2\lambda\sum_C\sigma_{Cp}\sigma_{Cq}$, and the constant is
+$\lambda$ in this convention. The constant may be dropped
+when submitting coefficients to a solver.
+For the full split family with $m=n-1$, the number of
+productions before or after pruning is
+$(3^m-2\cdot 2^m+1)/2$, by assigning each taxon in $R$ to
+one child or neither, excluding empty children, and making
+the children unordered. The construction is especially
+appropriate when the original search space is constrained.
+Exact classical ASTRAL dynamic programming already maximizes
+the same score in time linear in the listed transitions after
+scoring. The QUBO gives an exact alternative objective for
+an annealing solver. It does not imply a quantum speedup or
+hardware feasibility at any particular instance size.
+
+\section{Repair of a sampled bitstring}
+Let $z$ be any binary output, including one violating the
+conservation equations. Its Hamming distance to a tree vector $x$ is
+\[
+ d_{\mathrm H}(z,x)=\sum_p z_p-\sum_p(2z_p-1)x_p.
+\]
+Therefore the nearest allowed tree is found by maximizing the
+first component of the sum of rule weights
+$(2z_p-1,s_p)$. Use lexicographic maximization to
+give maximum original quartet support among all nearest trees.
+The two components are additive and the order is translation
+invariant, so the same increasing-cluster-size dynamic program
+chooses the right combination. It takes $O(|\Cand|+|\Rules|)$
+operations given cluster order and rule scores. A feasible
+sample is returned unchanged and an infeasible sample is
+repaired without choosing an arbitrary violated row.
+
+\paragraph{Prior work and checks.}
+Morgado and Marques-Silva~\cite[p.~4--6]{pb} encode Maximum
+Quartet Consistency by pseudo-Boolean constraints on an
+ultrametric matrix, with extra variables for comparisons and
+quartet satisfaction. Our reduction takes ASTRAL's allowable
+tripartitions and score inputs directly. Squared equality penalties
+are standard~\cite{tutorial}. The new part is the use of cluster
+productions and the quartet-count potentials to make the penalty
+depend on the incumbent gap, with a direct feasible decoder and
+nearest-tree repair. The verifier compares 1,457 independently
+scored binary trees and 16,168 energy values, including 51
+completely enumerated small QUBO ground states. It also tests
+restricted infeasibility, 1,020 nearest repairs, and 47 exact
+fractional-flow decompositions. These are synthetic arithmetic
+tests and require no hardware access.
+
+\paragraph{Credits.}
+Mondal and Bayzid posed the motivating problem.
+The-Anh Vu-Le directed the contribution. OpenAI Codex
+drafted the argument, reference, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{quanta}
+N. K. Mondal and M. S. Bayzid.
+\emph{QUANTA: A quantum annealing framework for species tree estimation using weighted quartet amalgamation}.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.11.05.764558}{doi:10.64898/2026.11.05.764558}.
+
+\bibitem{astral}
+S. Mirarab, R. Reaz, M. S. Bayzid, T. Zimmermann, M. S. Swenson
+and T. Warnow.
+ASTRAL: genome-scale coalescent-based species tree estimation.
+\emph{Bioinformatics} 30(17), i541--i548, 2014.
+\href{https://doi.org/10.1093/bioinformatics/btu462}{doi:10.1093/bioinformatics/btu462}.
+
+\bibitem{astral3}
+C. Zhang, M. Rabiee, E. Sayyari and S. Mirarab.
+ASTRAL-III: polynomial time species tree reconstruction from partially resolved gene trees.
+\emph{BMC Bioinformatics} 19(S6), 153, 2018.
+\href{https://doi.org/10.1186/s12859-018-2129-y}{doi:10.1186/s12859-018-2129-y}.
+
+\bibitem{pb}
+A. Morgado and J. Marques-Silva.
+\emph{A Pseudo-Boolean Solution to the Maximum Quartet Consistency Problem}.
+arXiv:0805.0202, 2008.
+\href{https://arxiv.org/abs/0805.0202}{Preprint}.
+
+\bibitem{hyperflow}
+R. K. Martin, R. L. Rardin and B. A. Campbell.
+Polyhedral characterization of discrete dynamic programming.
+\emph{Operations Research} 38(1), 127--138, 1990.
+\href{https://doi.org/10.1287/opre.38.1.127}{doi:10.1287/opre.38.1.127}.
+
+\bibitem{tutorial}
+F. Glover, G. Kochenberger and Y. Du.
+\emph{A Tutorial on Formulating and Using QUBO Models}.
+arXiv:1811.11538, 2018.
+\href{https://arxiv.org/abs/1811.11538}{Preprint}.
+\end{thebibliography}
+\end{document}
