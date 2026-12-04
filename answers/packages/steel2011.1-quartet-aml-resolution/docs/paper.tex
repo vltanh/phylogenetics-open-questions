@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prob}{\mathbb P}
+\title{When ancestral maximum likelihood resolves the wrong quartet}
+\author{Formal Phylogenetics project\\The-Anh Vu-Le, project direction\\OpenAI Codex, AI-assisted research and drafting}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ordinary ancestral maximum likelihood can be forced by sampling to
+choose an incorrect resolved binary quartet. At one interior
+common-mechanism generating point this occurs with limiting probability
+$1/2-\arcsin(3927/62500)/\pi$, approximately $0.479987$. With the
+remaining limiting probability every optimizer contracts its internal
+edge. A finite entropy certificate extends the characterization to a
+neighborhood. An internal edge lower bound that vanishes more slowly
+than sampling error, together with smaller pendant lower bounds,
+forces an incorrect resolution with probability tending to one.
+\end{abstract}
+
+\section{Model}
+
+Steel~\cite[p.~99]{steel} asks whether ancestral maximum likelihood
+(AML) can be positively misleading, meaning that the probability of an
+incorrectly resolved estimate tends to one. Mossel, Roch and
+Steel~\cite{mossel} prove collapse to an unresolved star. Handelman and
+Chor~\cite{handelman} exhibit population optima of both an incorrect
+resolved quartet and a star. We quantify how the empirical objective
+breaks such ties in one neighborhood. Shaw, Dinh and Matsen~\cite{dinh}
+analyze related branch shrinkage for fixed symmetric binary quartets.
+The entropy form of the AML objective is classical~\cite{alon}.
+
+Let $T_k$ for $k\in\{1,2,3\}$ display the split with $\{0,k\}$ on
+one side. Coordinates $0,1,2,3$ are the pendant edge flip
+probabilities and coordinate $4$ is internal. The root is uniform
+binary and each edge flips independently with probability in $[0,1/2]$.
+Generating probabilities are strictly between these endpoints and
+fixed over iid sites. AML jointly fits the tree, branch probabilities
+and internal states. We contract a fitted zero internal edge before
+reporting resolution. A quartet with a positive internal edge displays
+its split even if a pendant edge is zero.
+
+Complementation preserves the objective. For each pattern and its
+complement, use the representative with tip~3 equal to zero. Number
+the representatives $s=\sum_{i=0}^2 2^i x_i$ from zero to seven.
+Write $\mu$ for their law and $\widehat\mu_n$ for their empirical
+frequencies.
+
+\section{The finite certificate}
+
+At fixed branch probabilities choose the two internal states
+separately for each representative. Repeated observations of a
+representative can use the same choice without changing the optimum
+at these parameters. For the constant representative an assignment
+without changes is always optimal. Thus $4^7$ choices per split
+suffice. Any globally optimal parameter value admits one of these
+deterministic assignments attaining it.
+
+For each edge let its integer mask $m$ have bit $s-1$ set if it
+changes on representative $s\ge1$. Let
+$q_m=\sum_{s:m\text{ has bit }s-1}\mu_s$. When an assignment is fixed,
+the fitted edge probability is $\min(q_m,1/2)$, or its projection
+onto the allowed interval if there is a lower bound. With no lower
+bound the fitted negative log likelihood per site, omitting the
+common root cost, is
+\[
+ \sum_{i=0}^4 H(q_{m_i}),\qquad
+ H(q)=h(\min(q,1/2)),\qquad h(q)=-q\log q-(1-q)\log(1-q).
+\]
+
+Generate on $T_1$ with probabilities $(a,b,c,d,e)=(398,346,3,3,134)/1000$.
+Summing over internal states gives the representative masses
+\[
+\begin{array}{c|rrrr}
+s&0&1&2&3\\ \hline
+10^{12}\mu_s&357252358744&251808273256&213972657256&170984710744\\[2pt]
+s&4&5&6&7\\ \hline
+10^{12}\mu_s&1589465256&1401534744&1401534744&1589465256
+\end{array}
+\]
+The complete list of optimum mask tuples is in Table~\ref{tbl}.
+Their score is about $1.3864977813$. Every unlisted tuple exceeds
+this by more than $0.002$. The accompanying certificate checks all
+$3\cdot4^7=49{,}152$ assignments. It bounds logarithms using the
+odd-power series $\log x=2\sum_{j\ge0} z^{2j+1}/(2j+1)$ for
+$z=(x-1)/(x+1)$. Binary scaling reduces arguments to $[1,2]$.
+The tail after $J=16$ terms is at most
+$2z^{2J+1}/((2J+1)(1-z^2))$. The equalities use identical multisets
+of rational mismatch masses. Certification requires only rational
+arithmetic.
+
+The modulus $|H(x)-H(y)|\le H(|x-y|)$ follows from monotonicity,
+concavity, and $H(0)=0$. Thus changing a law by at most $10^{-5}$
+in total variation changes each of its mask scores by at most
+$H(10^{-5})$. Since $10H(10^{-5})<0.002$, every unlisted tuple
+is still worse than each listed tuple. All five positive mask
+masses in the table remain strictly between zero and $1/2$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cll}
+\toprule
+Split & Edge masks in order $0,1,2,3,4$ & Fitted resolution \\
+\midrule
+$T_1,T_2,T_3$ & $(45,30,0,120,0)$ & Star \\
+$T_1,T_2,T_3$ & $(85,102,120,0,0)$ & Star \\
+$T_2$ & $(45,102,0,0,120)$ & Resolved \\
+$T_3$ & $(85,30,0,0,120)$ & Resolved \\
+\bottomrule
+\end{tabular}
+\caption{Optimum assignments at the reference law.}
+\label{tbl}
+\end{table}
+
+\section{How ordinary AML breaks the tie}
+
+\begin{theorem}\label{main}
+For iid sites generated by the reference law, the limiting
+probability that every ordinary AML optimizer reports an incorrect
+resolved split is $1/2-\arcsin(3927/62500)/\pi$. The limiting
+probability that every optimizer contracts the internal edge is the
+complement. This characterization holds for $T_1$ generating
+probabilities within $\ell^1$ distance $10^{-5}$ of the reference
+with $c=d$, with correlation $(1-2a)(1-2b)$ in place of
+$3927/62500$. If $c\ne d$ in this neighborhood, the limiting
+probability of contraction is one.
+\end{theorem}
+
+\begin{proof}
+Use a common-uniform coupling on the five edges to bound the
+total-variation change in representative law by the $\ell^1$
+change in edge probabilities. The certified strict exclusion of
+other tuples holds at the generating law, hence also for the
+empirical law with probability tending to one by continuity.
+
+All four listed scores consist of the common term $h(q_{120})$,
+one term from $\{h(q_{45}),h(q_{85})\}$, and one from
+$\{h(q_{30}),h(q_{102})\}$. Set
+\[
+ U=q_{45}-q_{85}=\mu_4-\mu_5+\mu_6-\mu_7,\qquad
+ V=q_{30}-q_{102}=\mu_4+\mu_5-\mu_6-\mu_7.
+\]
+The minimizing combination uses a resolved row when $UV<0$
+and a star row when $UV>0$, since $h$ is increasing for these
+masses. These inequalities can be applied to $\widehat\mu_n$.
+The two single-site contributions vanish when the short tips
+agree. When they disagree the contributions are the signs
+$(-1)^{x_0}$ and $(-1)^{x_1}$ in the representative. If $Y$
+is the common ancestor on the short side, the probabilities of
+$Y=0$ and $Y=1$ together with $(x_2,x_3)=(1,0)$ before
+complementation are $c(1-d)/2$ and $(1-c)d/2$ respectively.
+The conditional mean sign toward each long tip is the ancestral
+sign times $(1-2e)(1-2a)$ or $(1-2e)(1-2b)$. Complementation
+doubles the resulting signed mass. Thus the expectations have
+the same strict sign if $c\ne d$ and are both zero if $c=d$.
+
+In the zero-mean case each variance equals the short-tip
+disagreement probability, and the covariance equals that
+probability times $(1-2a)(1-2b)$. The product of the two signs
+cancels their common parent sign, leaving only the independent
+long-edge flips. Write $\gamma$ for their correlation.
+The bivariate central limit theorem gives a nonsingular centered
+normal limit after $\sqrt n$ scaling. In that limit the two
+signs have the distribution of the signs of $Z$ and
+$\gamma Z+\sqrt{1-\gamma^2}W$ for independent standard normals.
+The angle of $(Z,W)$ is uniform. The opposite-sign event
+occupies angle $2\arccos\gamma$ and the boundary has zero
+probability. This gives $\arccos(\gamma)/\pi$, which matches
+the expression in the statement.
+\end{proof}
+
+The empirical score usually separates the star and resolved options
+with a strict inequality. A preference for resolving exact
+likelihood ties therefore leaves the limit in
+Theorem~\ref{main} unchanged.
+
+\section{Vanishing lower bounds}
+
+\begin{theorem}\label{floor}
+At the reference law fit binary quartet models with internal
+lower bound $\delta_n>0$ and pendant lower bound $\eta_n>0$ on
+the flip probabilities. Suppose $\delta_n\to0$,
+$\sqrt n\,\delta_n\to\infty$ and $\eta_n=o(\delta_n)$.
+The probability that every optimizer has an incorrect split
+tends to one. Its fitted internal probability is bounded away
+from zero with probability tending to one.
+\end{theorem}
+
+\begin{proof}
+Floors cannot reduce a negative log likelihood. By the
+certificate, continuity, and the law of large numbers, the
+unlisted tuples have a fixed positive score gap with probability
+tending to one. The increase in score of the listed tuples tends
+to zero. Their nonzero mismatch masses are bounded away from
+zero and the saturation bound, so only zero masks are altered.
+Writing $g(t)=-\log(1-t)$, each star row incurs
+$g(\eta_n)+g(\delta_n)$ and each resolved row incurs
+$2g(\eta_n)$. Their ordinary empirical score differences are
+$O_{\Prob}(n^{-1/2})$ by smoothness of the entropy at the positive
+population masses and concentration of the empirical frequencies.
+The additional difference $g(\delta_n)-g(\eta_n)\sim\delta_n$
+therefore forces the resolved rows with probability tending to
+one. Their internal fitted probability tends to the positive
+population mass $q_{120}$.
+\end{proof}
+
+A small common floor on all edges adds the same penalty to all
+contending tuples, each of which has two zero masks. The ordering
+then remains as in Theorem~\ref{main}. The differential lower
+bounds in Theorem~\ref{floor} change the estimator. Whether
+ordinary AML can force an incorrect resolution with probability
+tending to one under a pure generating tree remains open here.
+
+\begin{thebibliography}{9}
+\bibitem{steel} M. Steel, Can we avoid SIN in the house of No Common
+Mechanism? \emph{Syst. Biol.} 60 (2011), 96--109.
+\href{https://doi.org/10.1093/sysbio/syq069}{doi:10.1093/sysbio/syq069}.
+\bibitem{mossel} E. Mossel, S. Roch and M. Steel, Shrinkage effect in
+ancestral maximum likelihood. \emph{IEEE/ACM TCBB} 6 (2009), 691--695.
+\href{https://arxiv.org/abs/0802.0914}{arXiv:0802.0914}.
+\bibitem{handelman} T. Handelman and B. Chor, Cases in which ancestral
+maximum likelihood will be confusingly misleading.
+\emph{J. Theor. Biol.} 420 (2017), 318--323.
+\href{https://doi.org/10.1016/j.jtbi.2017.03.001}{doi:10.1016/j.jtbi.2017.03.001}.
+\bibitem{dinh} D. A. Shaw, V. Dinh and F. A. Matsen IV, Joint maximum likelihood of
+phylogeny and ancestral states is not consistent.
+\emph{Mol. Biol. Evol.} 36 (2019), 2352--2357.
+\href{https://doi.org/10.1093/molbev/msz128}{doi:10.1093/molbev/msz128}.
+\bibitem{alon} N. Alon, B. Chor, F. Pardi and A. Rapoport, Approximate
+maximum parsimony and ancestral maximum likelihood.
+\emph{IEEE/ACM TCBB} 7 (2010), 183--187.
+\href{https://www.math.tau.ac.il/~nogaa/PDFS/acpr18.pdf}{Author manuscript}.
+\end{thebibliography}
+\end{document}
