@@ -6,6 +6,7 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\TV}{\operatorname{TV}}
 \newcommand{\Law}{\operatorname{Law}}
+\newcommand{\Prb}{\mathbb{P}}
 \title{Fixed-length word counts do not separate stationary substitution trees}
 \author{The-Anh Vu-Le\\{\small Draft prepared with OpenAI Codex}}
 \date{}
@@ -13,7 +14,7 @@
 \maketitle
 
 \begin{abstract}
-Let an alignment have independent columns on finitely many labelled rows, with a strictly positive joint column law. For any fixed word length, the laws of the complete overlapping word-count vectors are mutually contiguous under two column laws with identical one-row marginals. Their total variation distance stays bounded away from one. If a marginal differs, the distances instead tend to one. This gives the fixed-length impossibility conjectured by Fan, Legried and Roch for the four-state Jukes--Cantor model and applies to every pair of finite positive-length Jukes--Cantor trees with the same labels. The proof inserts a common multinomial component via equal-length blocks that realize unit changes in free coordinates of the de Bruijn count vector.
+Let an alignment have independent columns on finitely many labelled rows, with a strictly positive joint column law. For any fixed word length, the laws of the complete overlapping word-count vectors are mutually contiguous under two column laws with identical one-row marginals. Their total variation distance stays bounded away from one. Its exact limit is a Gaussian comparison weighted by the finite, observable boundary-imbalance law. If a marginal differs, the distances instead tend to one. This gives the fixed-length impossibility conjectured by Fan, Legried and Roch for the four-state Jukes--Cantor model and applies to every pair of finite positive-length Jukes--Cantor trees with the same labels. The proof inserts a common multinomial component via equal-length blocks that realize unit changes in free coordinates of the de Bruijn count vector.
 \end{abstract}
 
 \section{Model and result}
@@ -88,6 +89,219 @@ If a one-row marginal differs on letter \(b\) in row \(\ell\), consider
 \]
 For \(m\ge k\) this is the empirical frequency of \(b\) in the first \(m-k+1\) columns of that row. By the law of large numbers it tends to distinct limits. Thresholding between those limits supplies events with probabilities tending to one and zero, proving the remaining claim.
 
+\section{Exact limiting distance and testing error}
+
+The augmented observation \((e,S_m)\) used above contains more
+than the original counts. We first identify exactly which boundary
+information the counts retain. For each row let \(\Delta\) be the
+vector on its order-\(h\) de Bruijn vertices giving the indicator of
+the initial context minus the indicator of the final context. The
+count vector determines \(\Delta\) by outgoing minus incoming
+edge counts. Conversely, \((\Delta,S_m)\) determines the full count
+vector: the arborescence argument in Section~2 needs only the
+difference of the endpoint indicators and the known total \(N=m-h\),
+not the endpoint contexts individually. A row with identical initial
+and final contexts contributes zero imbalance and reveals neither
+context. This applies independently to every labelled row. At \(k=1\)
+there is only one context and \(\Delta\) is identically zero.
+
+For an iid column law \(p\), let \(\pi_p(e_s)\) be the probability
+of the joint initial context \(e_s\) of \(h\) columns, with
+\(\pi_p(e_s)=1\) on the empty context when \(h=0\).
+For \(m\ge2h\) the initial and final \(h\)-column contexts are
+disjoint and independent. Define
+\[
+ b_p(\delta)=\sum_{e_s,e_t:\,\Delta(e_s,e_t)=\delta}
+                  \pi_p(e_s)\pi_p(e_t).
+ \tag{3}\label{eq:boundary}
+\]
+The classes \(\delta\) are common to all full-support laws.
+In particular it is \emph{these classes}, not the individual endpoint
+pair, that contribute to separation.
+
+Let \(F_j\) be the \(\mathbb{R}^d\) vector indicating the free
+words at window \(j\) across the rows. Its mean \(\mu_p\) consists
+of one-row word probabilities. Extend the iid column process
+to an infinite sequence and define
+\[
+ \Sigma_p=\operatorname{Cov}_p(F_1,F_1)+
+   \sum_{t=1}^{h}\bigl(
+     \operatorname{Cov}_p(F_1,F_{1+t})+
+     \operatorname{Cov}_p(F_{1+t},F_1)\bigr).
+ \tag{4}\label{eq:cov}
+\]
+Every entry is computable from the one- and two-row marginal
+column laws by multiplying the site probabilities in the union
+of the two windows. The sum has only \(h\) lags because
+disjoint windows use independent columns.
+
+\begin{theorem}[Exact fixed-\(k\) testing limit]\label{thm:limit}
+For a full-support iid column law, \(\Sigma_p\) is positive
+definite. Let \(\varphi_p\) be its centered multivariate normal
+density. If \(p_0,p_1\) have the same one-row marginals, then
+\[
+ \lim_{m\to\infty}\TV(P_{0,m},P_{1,m})
+   =\frac12\sum_{\delta}
+       \int_{\mathbb R^d}
+        \big|b_{p_0}(\delta)\varphi_{p_0}(x)
+             -b_{p_1}(\delta)\varphi_{p_1}(x)\big|\,dx .
+ \tag{5}\label{eq:limit}
+\]
+This limit is strictly below one. It is zero exactly when
+both the boundary weights and the covariance matrices agree.
+The minimum sum of the two testing errors tends to one minus
+the expression in \eqref{eq:limit}; with equal priors the
+minimum average error is half of that.
+\end{theorem}
+
+\begin{proof}
+For a fixed endpoint pair \(e\), use the conditional
+multinomial component of Section~3. Set
+\[
+ A(\theta)=\frac{1+\sum_{j=1}^{d} e^{i\theta_j}}{d+1}.
+\]
+The conditional characteristic function of \(S_m\) is bounded
+in modulus by
+\(\mathbb E |A(\theta)|^{M}=(1-\rho+\rho|A(\theta)|)^{N_b}\),
+where \(N_b\) is the number of full blocks. Indeed, after
+conditioning on the tags and the untagged letters, the
+additive components from the tagged blocks are independent.
+The modulus of \(A\) is one on the cube \([-\pi,\pi]^d\)
+only at the origin, since the term \(1\) fixes the common
+phase. The covariance of a uniform draw on
+\(0,e_1,\ldots,e_d\) is positive definite. Its expansion at
+zero and compactness of the remaining cube give
+\(1-|A(\theta)|\ge c_0\|\theta\|^2\) there for some \(c_0>0\).
+Since \(N_b\) grows linearly in \(N=m-h\), for all large \(m\)
+the centered characteristic functions \(\psi_{m,e}\) of
+\((S_m-N\mu_p)/\sqrt N\) satisfy
+\[
+ |\psi_{m,e}(u)|\le e^{-c_1\|u\|^2}
+ \quad (u\in[-\pi\sqrt N,\pi\sqrt N]^d).
+ \tag{6}\label{eq:dom}
+\]
+The constants may depend on the fixed alphabet, \(k\), row set
+and law.
+
+The bounded \(h\)-dependent central limit theorem gives the
+centered Gaussian of covariance \(\Sigma_p\), initially allowing
+degeneracy. To see the CLT directly, divide the sum of \(F_j-\mu_p\)
+into blocks of length \(\lfloor N^{1/4}\rfloor\) separated by
+\(h\) omitted windows. The omitted part has variance \(o(N)\)
+by bounded dependence, the retained blocks are independent,
+and their individual magnitudes are \(o(\sqrt N)\).
+The limiting covariance follows from \eqref{eq:cov} and the
+independent-block Lindeberg theorem applies to each projection.
+Conditioning on \(e\) affects only a bounded number of windows
+at the two ends: one can replace the endpoint columns of an
+unconditioned alignment by the fixed contexts, using the
+same independent interior. The free counts change by at most
+a constant in norm, so the same centered Gaussian limit holds
+conditionally. Bound \eqref{eq:dom} forces positive
+definiteness by taking the pointwise limit along any fixed ray.
+It gives integrable domination on the expanding cubes. By
+lattice Fourier inversion,
+\[
+ \sup_{s\in\mathbb Z^d}
+ \left|N^{d/2}\Prb_p(S_m=s\mid e)
+   -\varphi_p\left(\frac{s-N\mu_p}{\sqrt N}\right)\right|
+      \longrightarrow 0 .
+ \tag{7}\label{eq:local}
+\]
+Indeed the scaled integral is the inverse transform of
+\(\psi_{m,e}\) restricted to the expanding cube. Its convergence
+in \(L^1\) to the Gaussian characteristic function follows by
+dominated convergence; the oscillatory factor has unit
+modulus, giving the uniform bound in \eqref{eq:local}.
+The theorem works on the full free-coordinate lattice
+\(\mathbb Z^d\), including on points outside the realizable
+count range, because the unit blocks remove all proper
+periodicity. The deterministic total and flow equations have
+already been accounted for by projection.
+
+Summing \eqref{eq:local} over endpoint pairs with a given
+imbalance gives \(b_p(\delta)\varphi_p(x)\) as the limiting
+local mass density. The equal one-row marginals give the same
+center \(N\mu_p\) for the two laws. On a fixed central cube
+of radius \(R\sqrt N\) centered there, the uniform error sums
+to \(o(1)\) over the \(O(N^{d/2})\) integer cells and the
+finitely many imbalance classes. The remaining sum converges
+by ordinary Riemann sums on mesh \(N^{-1/2}\), with the shift
+from centering harmless for continuous densities. The tails
+of the original count laws are uniformly \(O(R^{-2})\) by
+bounded dependence and the variance bound. Let
+\(R\to\infty\) to conclude \eqref{eq:limit}.
+The component densities are everywhere positive, and the
+finite weights are positive on their common class support.
+Thus the overlap is strictly positive. Equality of the
+limiting mixtures forces equality of the class weights by
+integration and of the Gaussian covariances within any class.
+The testing formula is the elementary simple-hypothesis
+minimum-error identity for total variation.
+\end{proof}
+
+\begin{corollary}[Boundary identifiability and four-state trees]\label{cor:boundary}
+If \(|A|^h\ge3\), the distribution of \(\Delta\) identifies
+the full-support column law \(p\). Thus among pairs with
+equal row marginals the limit in \eqref{eq:limit} is strictly
+positive whenever the column laws differ.
+For any fixed \(k\ge1\), distinct four-state Jukes--Cantor
+additive leaf distance matrices also give a limit strictly
+between zero and one.
+\end{corollary}
+\begin{proof}
+When the initial and final contexts differ in every row,
+the two nonzero signed entries in each row identify both
+ordered words. The probability of that imbalance is exactly
+\(\pi_p(e_s)\pi_p(e_t)\). For each context array \(e_s\),
+choose two companions \(e_t,e_u\) so that all three contexts
+in every row are distinct. The three observable class
+probabilities \(b_{st},b_{su},b_{tu}\) then give
+\(\pi_p(e_s)^2=b_{st}b_{su}/b_{tu}\). Positivity gives its
+unique square root. Marginalizing one column of the recovered
+endpoint law gives \(p\).
+
+For \(k=1\), the covariance blocks of the retained letters
+are the two-row joint column probabilities minus the products
+of their marginals. The missing letter per row can be restored
+by marginal sums. Under JC the two-row law determines the pair
+distance \(t_{ab}\), since the transition is
+\(e^{-t_{ab}}I+(1-e^{-t_{ab}}){\bf1}{\bf1}^{\mathsf T}/4\)
+in decay units. Distinct leaf distance matrices therefore
+give distinct covariances and positive limiting TV at \(k=1\).
+For arbitrary fixed \(k\), summing word counts by first letter
+gives the \(1\)-mer counts of the first \(N\) columns exactly.
+The preceding strict lower bound passes to the full
+\(k\)-mer count experiment by data processing.
+\end{proof}
+
+The \(h\)-dependent central limit theorem used here treats the
+Gaussian scale of overlapping word counts; see
+\cite[Section~1.4.3]{words} for related word-count asymptotics.
+The conditional local limit is needed for whole-law variation,
+and its domination comes from the unit blocks in this paper.
+For example, two full-support three-row ternary laws can have
+all the same one- and two-row marginals while differing in
+a three-row interaction. For example, compare the uniform
+law \(p(i,j,l)=1/27\) with
+\(q(i,j,l)=(2+v_iv_jv_l)/54\), where \(v=(1,-1,0)\).
+The Gaussian covariances then agree for every \(k\), and
+direct summation in \eqref{eq:boundary} gives limiting
+total variation \(4/81\) at \(k=2\). This does not make one
+whole-alignment observation a consistent estimator. It shows
+that replacing its law by just a Gaussian can lose a strictly
+positive amount of testing information.
+
+For numerical evaluation let \(f_0,f_1\) denote the two
+weighted normal densities on the product of the finite class
+set and \(\mathbb R^d\). The right side of \eqref{eq:limit}
+is the expectation of \(|f_0-f_1|/(f_0+f_1)\) under their
+equal mixture. Sampling a model label, its imbalance and its
+normal vector gives a bounded Monte Carlo integrand. The
+accompanying tests compare the limiting formula with finite
+binary count laws and check the observation quotient and
+endpoint recovery identities exactly.
+
 \begin{corollary}[Substitution trees]\label{cor:jc}
 Fix a finite labelled leaf set and \(k\ge 1\). For any pair of Jukes--Cantor trees with finite, strictly positive edge lengths and independent sites started at the uniform distribution, their whole-leaf \(k\)-mer count laws are mutually contiguous and have total variation uniformly bounded away from one for all sufficiently long sequences. For distinct topologies this implies a strictly positive lower bound on the sum of the two topology error probabilities for any estimator based only on those counts. The result also holds for any two finite trees whose strictly positive site transition matrices have a common strictly positive stationary distribution, used at the roots.
 \end{corollary}
@@ -103,5 +317,9 @@ The alphabet, row set and \(k\) are fixed in these results. The constants depend
 \begin{thebibliography}{9}
 \bibitem{fan} W.-T. L. Fan, B. Legried and S. Roch. An impossibility result for phylogeny reconstruction from \(k\)-mer counts. \emph{Annals of Applied Probability} 32 (2022), 4893--4913. \href{https://doi.org/10.1214/22-AAP1805}{doi:10.1214/22-AAP1805}.
 \bibitem{allman} E. S. Allman, J. A. Rhodes and S. Sullivant. Statistically-consistent \(k\)-mer methods for phylogenetic tree reconstruction. \emph{Journal of Computational Biology} 24 (2017), 153--171. \href{https://doi.org/10.1089/cmb.2015.0216}{doi:10.1089/cmb.2015.0216}.
+\bibitem{words} G. Reinert, S. Schbath, and M. S. Waterman.
+Probabilistic and statistical properties of words: an overview.
+\emph{Journal of Computational Biology} 7 (2000), 1--46.
+\href{https://doi.org/10.1089/10665270050081360}{doi:10.1089/10665270050081360}.
 \end{thebibliography}
 \end{document}

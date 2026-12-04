@@ -1,4 +1,4 @@
-import KmerOverlap.Core
+import KmerOverlap.LimitDefs
 
 open scoped BigOperators Topology
 open Filter
@@ -96,5 +96,46 @@ theorem jc_testing_error_bound [Fintype I] [Nonempty I]
         eta ≤ expectedDecision (treeColumnLaw (fun _ => 1 / 4) tree₀) m k g +
           expectedDecision (treeColumnLaw (fun _ => 1 / 4) tree₁) m k (fun c => 1 - g c) := by
   sorry
+
+
+section ExactLimit
+
+variable [Fintype A] [Fintype I] [DecidableEq A] [DecidableEq I]
+
+/-- At known length the count-derived flow is the signed endpoint imbalance. -/
+theorem count_flow_is_imbalance (h : ℕ) (xs : List (Column A I)) (hlen : h ≤ xs.length) :
+    countDelta (listCounts (h + 1) xs) = endpointsDelta h xs := by
+  sorry
+
+/-- Free coordinates and flow determine full counts on a fixed-length alignment. -/
+theorem retained_and_flow_determine_counts (a : A) (h : ℕ)
+    (xs ys : List (Column A I)) (hl : xs.length = ys.length)
+    (hFlow : countDelta (listCounts (h+1) xs) = countDelta (listCounts (h+1) ys))
+    (hc : ∀ j, retainedCount a h xs j = retainedCount a h ys j) :
+    listCounts (h+1) xs = listCounts (h+1) ys := by
+  sorry
+
+/-- The limiting free-coordinate covariance is nonsingular at full support. -/
+theorem limiting_covariance_positive [Nonempty I] (p : Column A I → ℝ)
+    (hp : PositiveLaw p) (size : 2 ≤ Fintype.card A) (a : A) (h : ℕ) :
+    (limitingCov p a h).PosDef := by
+  sorry
+
+/-- Gaussian densities weighted by the true observable flow classes give the TV limit. -/
+theorem exact_count_tv_limit [Nonempty I] (p q : Column A I → ℝ) (a : A) (h : ℕ)
+    (hp : PositiveLaw p) (hq : PositiveLaw q) (size : 2 ≤ Fintype.card A)
+    (common : ∀ i b, marginal p i b = marginal q i b) :
+    Tendsto (fun m => countTV p q m (h+1)) atTop (𝓝 (exactTV p q a h)) := by
+  sorry
+
+/-- Three pairwise distinct contexts per row recover each endpoint weight from edge products. -/
+theorem imbalance_identifies_column [Nonempty I]
+    (p q : Column A I → ℝ) {h : ℕ}
+    (hp : PositiveLaw p) (hq : PositiveLaw q)
+    (threeContexts : 3 ≤ Fintype.card (Fin h → A))
+    (equal : ∀ d : Imbalance A I h, imbalanceLaw p d = imbalanceLaw q d) : p = q := by
+  sorry
+
+end ExactLimit
 
 end KmerOverlap

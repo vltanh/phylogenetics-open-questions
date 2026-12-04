@@ -11,3 +11,7 @@ Draft answer to [fan2022.2](https://github.com/vltanh/phylogenetics-open-questio
 Run the exact checks with `python checks/verify.py` from this directory. They cover 14,845 word-count projections, 182 replacements, 182 adjacent replacement pairs, and 512 exact site masses for two synthetic JC quartets. A separate Codex agent read the proof and checked the coordinate reconstruction, anchored replacements, conditional multinomial bounds, contiguity and tree-model quantifiers.
 
 Fan, Legried and Roch posed the question. The-Anh Vu-Le directed this research. OpenAI Codex developed the proof and drafted the paper, checks and Lean targets.
+
+The exact-limit extension computes the total variation limit as a sum of weighted Gaussian comparisons over the **observable** endpoint imbalance classes. Distinct JC leaf distance matrices yield a strictly positive limit below one. When there are at least three possible contexts, the boundary law itself determines the column law, with positive residual testing error from one alignment. In a synthetic three-row example with identical one- and two-row marginals, the Gaussian parts agree and the boundary contribution gives limit `4/81` at `k=2`.
+
+Run `python checks/verify_limit.py` with the pinned NumPy in `checks/requirements-limit.txt` for 3,072 exact observation encodings, 84 lag-covariance identities, 25 endpoint recoveries and five numerical finite-to-limit TV comparisons. [Limit evaluator](checks/exact_limit.py)
