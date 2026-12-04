@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Rare states and absolute convergence of true-tree selection}
+\author{Formal Phylogenetics contributors}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Warnow, Moret and St.\ John asked whether maximum likelihood is absolute fast converging for true-tree selection. For their stated General Markov class, the answer is negative for every selector. Two candidate trees with a known uniform root, identical determinant lengths and the same equal-input channel on every edge require exponentially many sites when three nucleotides become rare. For the equal-input submodel with rare mass $\epsilon$, unknown edge parameters in a fixed nondegenerate interval, and a known uniform root, exact continuous likelihood instead needs only a polynomial in the number of taxa times $\epsilon^{-1}$, up to logarithms. The two bounds locate the polynomial versus superpolynomial boundary for this model.
+\end{abstract}
+
+\section{The literal true-tree selection model}
+The source \cite[Definitions~1, 2 and 5, and Sec.~5, pp.~187--193]{warnow} considers independent identically distributed nucleotide sites and an input family of candidate topologies containing the true topology. Its General Markov definition allows a known positive root distribution and stochastic edge matrices whose determinants have magnitude strictly between zero and one. It bounds each directed-edge weight $-\log|\det M_e|$ between $f$ and $g$. Absolute fast convergence asks for a sample polynomial in the number of taxa, uniform over that model class for fixed $f,g$ and error level, with those length bounds unavailable to the estimator. We use exactly those determinant weights. The obstruction also applies if the candidate family is the same known pair in both experiments.
+
+A useful special case is the equal-input channel \cite[Sec.~2]{casanellas} with fidelity $\theta_e$ and shared replacement distribution $\pi$ on $r$ states,
+\[
+       M_e=\theta_e I+(1-\theta_e)\mathbf{1}\pi^\mathsf{T}.
+\]
+Independently on each edge the child copies its parental state with probability $\theta_e$ or draws a new state from $\pi$. For $0<\theta_e<1$, this is the continuous-time transition $\exp(tQ)$ for $Q=\mathbf1\pi^\mathsf{T}-I$ and $t=-\log\theta_e$. The determinant is $\theta_e^{r-1}$. If all entries of $\pi$ are positive, this is a positive time-reversible transition with respect to $\pi$. The root distribution can be different from $\pi$ in the source's explicit General Markov definition. Our principal lower bound fixes the known root to be uniform.
+
+\section{A two-candidate exponential lower bound}
+Fix $r=4$, $0<\theta<1$, and $m\ge1$. Construct a path $v_0,\ldots,v_m$, rooted at $v_0$. Attach two leaves to $v_0$, one leaf to each $v_j$ for $1\le j<m$, and a balanced four-leaf rooted subtree at $v_m$. This is an unrooted binary phylogeny with $n=m+5$ leaves. The two candidate trees differ only in the grouping of these last four leaves, say $AB\mid CD$ versus $AC\mid BD$. The bottom subtree in either tree has six edges. On each edge use the same channel of fidelity $\theta$ and replacement mass $1-\epsilon$ on one state, with the other three states sharing mass $\epsilon$. Let $P_0,P_1$ be the one-site laws.
+
+\begin{theorem}[Failure of determinant-only absolute fast convergence]\label{lower}
+For the two candidate trees with known uniform root,
+\[
+ d_{\rm TV}(P_0,P_1)\le
+ (1-1/r)\theta^m+\bigl(1+12(1-\theta)\bigr)\epsilon.
+\]
+Consequently, if a selector succeeds with probability at least $3/4$ on both models from $k$ sites, then
+\[
+ k\ \ge\ \frac1{2\bigl((1-1/r)\theta^m+(1+12(1-\theta))\epsilon\bigr)}.
+\]
+With $\epsilon=\theta^m$ this is exponential in $n$, with all transition entries strictly positive. If zero transition entries are allowed, the same exponential obstruction holds with one fixed channel for all $n$ by taking $\epsilon=0$. This rules out the source's absolute fast convergence requirement even for selectors given the common true transition matrix.
+\end{theorem}
+\begin{proof}
+Couple the two trees identically down the shared path and on all its attached leaves. The state at $v_m$ has minor mass $(1-1/r)\theta^m+(1-\theta^m)\epsilon$, by iterating the replacement rule. Use both tails' redraw variables to continue the coupling. If $v_m$ is in the major state and neither tail redraws a minor state, all tail leaf values are the same in both experiments. There are twelve tail edges across the two experiments. The stated upper bound is the union bound, rounded up by dropping $-\theta^m\epsilon$.
+
+For independent sites, the product-law total variation is at most $k\,d_{\rm TV}(P_0,P_1)$. Any randomized selector whose success is at least $3/4$ on both experiments is a binary test with total variation at least $1/2$. This gives the bound. The root, candidates, and all matrix entries are identical inputs or generating parameters in both experiments other than the hidden choice of topology. All edge weights equal $-(r-1)\log\theta$, so fixed $f,g$ can enclose them strictly.
+\end{proof}
+
+If one interprets the source as requiring a stationary root, a separate simpler obstruction applies when the root composition is permitted to vary under the same determinant-only uniform bound. Use the shared positive distribution $\pi$ also at the root on two different four-taxon trees. Every leaf has minor probability $\epsilon$. Under either law the event that every leaf is major has probability at least $1-4\epsilon$, so the total variation between the laws is at most $8\epsilon$. Even supplying the common $\pi$ to the selector does not give a finite bound uniform in $\pi$. If a fixed stationary composition bounded away from degeneracy is part of the generating class, that argument does not apply. The fixed-uniform-root nonstationary construction of Theorem~\ref{lower} addresses the explicit general model without relying on changing the known root distribution.
+
+\section{Positive result for continuous equal-input likelihood}
+Let the generating model have fixed known uniform root, a shared unknown replacement distribution $\pi$, and fidelities $\theta_e\in[\underline\theta,\overline\theta]$ with $0<\underline\theta\le\overline\theta<1$. Define $\epsilon=1-\max_i\pi_i$. The estimator fits exact continuous likelihood with unknown common composition and edge fidelities in $[0,1]$, on the supplied candidates. It needs neither fidelity bounds nor a lower bound on $\epsilon$. The generating topology is binary and the true parameter law is among the fits. We permit a candidate list chosen from the same sites.
+
+Write $h(P,Q)=\|\sqrt P-\sqrt Q\|_2$ for Hellinger distance with this normalization. A labelled binary tree has a topology-determining family of quartets whose within-quartet topological distances are bounded by $H=2\lceil\log_2 n\rceil+3$. Take a nearest leaf in each wing of each internal edge, breaking ties by a shared leaf order. A rooted binary wing with no leaf before depth $d$ has at least $2^d$ leaves, so every representative is within $\lceil\log_2 n\rceil+1$ edges of its attachment endpoint. Quartets of adjacent internal edges have a representative in common in the third wing at the shared vertex. They also share one representative on each of its other two sides. The nearest leaf across either adjacent edge is the same, with the common tie rule, as one of the two representatives chosen separately in the further wings. Thus the quartets form a linked family and determine the tree by \cite[Theorem~3.1]{moan}; the same distance argument also appears in \cite[Lemma~2]{draft}.
+
+\begin{lemma}[A distance bound linear in rare mass]\label{hell}
+Let $a=\underline\theta/2$, $\eta=(1-\sqrt{\overline\theta})/4$, and
+\[
+          \sigma^2=\eta^2\epsilon\,(\underline\theta a^2)^H/4096.
+\]
+For a generating law $P$ as above, every equal-input law $Q$ on a wrong topology satisfies $h(P,Q)^2\ge\sigma^2$. Fits can have arbitrary common composition and fidelities in $[0,1]$.
+\end{lemma}
+\begin{proof}
+Project onto the binary indicator of being outside a most frequent state of $\pi$. This projection preserves the equal-input channel, for the generating and all fitted laws, because the parent-copy or independent-redraw rule respects every fixed partition. For the generating model the indicator's stationary mean is $\epsilon\le3/4$ and the root mean is $3/4$. The true mean $p_i$ is therefore nonincreasing along each path away from the root, stays at least $\epsilon$, and $1-p_i\ge1/4$.
+
+Across a true edge with parent $u$ and child $v$, $p_v/p_u$ is between $\theta_e$ and $1$, and $(1-p_v)/(1-p_u)$ is between $1$ and $4$. The correlation on that edge is
+\[
+       \theta_e\sqrt{\frac{p_u(1-p_u)}{p_v(1-p_v)}}\, ,
+\]
+which lies between $a$ and $\sqrt{\overline\theta}$. Binary correlations multiply along paths: at a branching point this follows by conditional independence and the affine conditional mean of a binary state. Iterating gives the path formula. On any quartet from the short decisive family, with $s=\min p_i$ and $t=\max p_i$, every true covariance $C_{ij}$ is at least $a^H s/4$, and $s/t\ge\underline\theta^H$ by chaining adjacent marginal ratios.
+
+For a projected event $E$, the stated Hellinger normalization and Cauchy--Schwarz give
+\[
+     |Q(E)-P(E)|\le 2h(P,Q)\sqrt{P(E)}+h(P,Q)^2.
+\]
+Each single- or double-indicator event used for these covariances has $P(E)\le t$. If $h(P,Q)<\sigma$, then $h(P,Q)\le \eta a^H s/(64\sqrt{t})$. The event discrepancy is consequently at most $\eta a^H s(1/32+1/4096)$. Each covariance differs by at most three times that quantity, since the two means used in its product are probabilities. Thus all six covariances have relative error below $\eta$ and remain positive.
+
+On the true quartet, the product of the two same-side covariances exceeds either cross product by a factor at least $1/\overline\theta$. This follows from path multiplication because the true quartet's middle path includes a whole edge, while leaf-variance factors cancel in the product ratio. The inequality $(1-\eta)^2>\overline\theta(1+\eta)^2$ guarantees the true unique largest product remains the largest in $Q$. Under the fitted binary equal-input law, positive pair covariances also imply positive variances on the connecting subtree. Path multiplication gives either its own displayed split as the unique largest product or three tied products. A deterministic fitted edge cannot reverse this ordering. If $Q$ disagrees with the true topology then at least one decisive quartet disagrees, contradicting its observed largest product.
+\end{proof}
+
+\begin{theorem}[Likelihood with inverse rare-mass sample dependence]\label{upper}
+Let $K=2n-2$ and take an integer $M\ge32Kr/\sigma^2$. The chance that a wrong equal-input topology has optimal log-likelihood within $k\sigma^2/16$ of the generating law is at most
+\[
+     (2n)^{n-3}(M+1)^{r(1+r(2n-3))}\exp(-k\sigma^2/8),
+\]
+using $r=4$. This event controls any list of candidate topologies, including data-dependent lists. In particular, as $\underline\theta,\overline\theta$ are fixed, there is a constant $C$ such that
+\[
+  O_{\underline\theta,\overline\theta}
+  \left(\frac{n^C}{\epsilon}\left[n\log(n/\epsilon)+\log(1/\delta)\right]\right)
+\]
+sites suffice for probability of error at most $\delta$.
+\end{theorem}
+\begin{proof}
+For each wrong-topology parameter fit $Q$, round up every root entry and stochastic row to the nearest multiple of $1/M$, and renormalize each row, including the root. Let $R$ denote the resulting Markov law. This rounding is for the proof only; $R$ need not belong to the equal-input class. Summing the pruned terms gives $R(x)\ge Q(x)(1+r/M)^{-K}$ for every pattern $x$. The domination implies $d_{\rm TV}(Q,R)\le Kr/M$ and $h(Q,R)^2\le2Kr/M\le\sigma^2/16$. By Lemma~\ref{hell}, $h(P,R)\ge3\sigma/4$.
+
+If the wrong fit is within the specified tolerance, the rounded law has log-likelihood at least the true log-likelihood minus $3k\sigma^2/32$. Markov's inequality on the square root of its likelihood ratio gives a probability at most $e^{3k\sigma^2/64}(1-h(P,R)^2/2)^k$, since $1-h^2/2$ is the one-site affinity. This is at most $\exp(-k\sigma^2/8)$. There are at most $(M+1)^{r(1+r(2n-3))}$ possible rounded rows for each topology and at most $(2n)^{n-3}$ topologies. The union bound is independent of which candidates are proposed. A maximum exists on the fitted closed parameter boxes. The same likelihood scores are suprema if nondegenerate fits are required, by continuity. Choosing $M=\lceil32Kr/\sigma^2\rceil$ gives the stated sample order.
+\end{proof}
+
+\begin{corollary}[Polynomial versus superpolynomial regime]
+Fix nondegenerate fidelity bounds and let the allowed generating minor mass have lower envelope $\epsilon_n>0$. Over the equal-input class with fixed known uniform root, an estimator can have a uniform polynomial sample bound if $\epsilon_n\ge n^{-K_0}$ for some fixed $K_0$. If no such bound holds, even the two-candidate problem cannot have a uniform polynomial sample bound. The continuous likelihood estimator in Theorem~\ref{upper} supplies the positive direction without being given $K_0$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{upper} for the positive statement. If the envelope falls below every inverse polynomial along subsequences, in the construction of Section~2 take $\epsilon=\epsilon_n$ and a fixed $\theta$ inside the fidelity interval. Taking a slightly higher mass is sufficient if an endpoint is excluded. The required sample size is bounded below by a constant times $1/(\theta^{n-5}+\epsilon_n)$, which exceeds any fixed polynomial along suitable subsequences.
+\end{proof}
+
+\section{Comparison with earlier guarantees}
+Erd\H{o}s, Steel, Sz\'ekely and Warnow \cite{essw} develop short-quartet methods. Exact likelihood with supplied bounded symmetric grids has polynomial sample guarantees by Roch and Sly \cite{roch}. Dinh et al.\ \cite{dinh} analyze a regularized likelihood procedure under a bounded generating domain. The continuous-likelihood catalogue draft \cite{draft} gives a general Markov positive result under bounded paralinear lengths and a fixed lower bound on each generating leaf-state probability. Its assumptions distinguish that result from the directed determinant-length class of SODA 2001. We use its finite-rounding method but the Hellinger argument in Section~3 gives linear dependence on the inverse of the total nonmajor mass, without bounding the three minor probabilities individually, for the stated equal-input fit. Theorem~\ref{lower} falsifies the literal uniform true-tree selection guarantee for determinant bounds alone, including the identical quantifiers of the SQS claim \cite[Theorem~3.1]{warnow}. This leaves standard nondegenerate versions of absolute fast convergence intact.
+
+The mathematical question is credited to Warnow, Moret and St.\ John. The-Anh Vu-Le directed the work, with mathematical drafting, computational checking and formalization assistance from OpenAI Codex. The Lean and Comparator source package is a draft with unfinished proofs, and compilation was deferred.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow, B. M. E. Moret and K. St.\ John. Absolute convergence: true trees from short sequences. \emph{SODA 2001}, 186--195. \href{https://doi.org/10.1145/365411.365443}{doi:10.1145/365411.365443}. \href{https://stjohn.github.io/research/soda01-theory.pdf}{Author copy}.
+\bibitem{casanellas} M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants for equal input models. \emph{J. Math. Biol.} 74, 1107--1138 (2017). \href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+\bibitem{essw} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely and T. Warnow. A few logs suffice to build almost all trees I. \emph{Random Struct. Algorithms} 14, 153--184 (1999). \href{https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf}{Author copy}.
+\bibitem{moan} E. Moan and J. Rusinko. Combinatorics of linked systems of quartet trees. \href{https://arxiv.org/abs/1405.2464}{arXiv:1405.2464}, Theorem 3.1.
+\bibitem{roch} S. Roch and A. Sly. Phase transition in the sample complexity of likelihood-based phylogeny inference. \emph{Probab. Theory Relat. Fields} 169, 3--62 (2017). \href{https://doi.org/10.1007/s00440-017-0793-x}{doi:10.1007/s00440-017-0793-x}.
+\bibitem{dinh} V. Dinh, L. S. T. Ho, M. A. Suchard and F. A. Matsen IV. Consistency and convergence rate of phylogenetic inference via regularization. \href{https://arxiv.org/abs/1606.03059}{arXiv:1606.03059}, Theorem 6.2.
+\bibitem{draft} Formal Phylogenetics contributors. Absolute fast convergence of continuous maximum likelihood. \href{https://github.com/vltanh/phylogenetic-open-questions/pull/1561}{Catalogue draft \#1561}, Lemma 2 and finite-rounding argument.
+\end{thebibliography}
+\end{document}
