@@ -1,0 +1,405 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\title{Bootstrap bias for conditional unsticking probabilities}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Jaffe's open-book estimator applies the ordinary bootstrap to a
+maximum of fitted Cram\'er exponents. We prove that the published
+correction preserves relative-log consistency. At tied exponents,
+its leading mean correction is generally different from the bias
+relative to the true conditional probability. For the three-page
+exponential distribution used in the paper, we compute both
+coefficients explicitly. A paired Gaussian multiplier bootstrap
+over empirically near-maximal pages consistently estimates the
+sampling error distribution and removes its leading mean log bias.
+\end{abstract}
+
+\section{The observed-prefix target}
+Jaffe~\cite[Section 3.4, Algorithm 1]{jaffe} estimates the
+probability $p_n=\Pp(T>n\mid Y_1,\ldots,Y_n)$ of future
+unsticking, where $T$ is the first time after which all
+empirical Fr\'echet means are on the spine of an open book.
+The paper proves a relative-log rate for the uncorrected
+estimate and illustrates the ordinary bootstrap correction
+in Figure 3.2.
+
+Take a fixed finite open book with $K$ pages. For a
+random observation $Y$, let $X_j=X_j(Y)$ be the
+signed distance to the spine, positive on page $j$
+and negative on the other pages, with value zero
+on the spine. Hence all $|X_j|$ equal the radius $R$.
+Let $P$ be the law of the i.i.d. observations, $P_n$
+their empirical measure, and $P_n^*$ the empirical
+measure of a size-$n$ resample from $P_n$.
+Write
+\[
+ m_j=P X_j<0,\qquad Pe^{\theta_j X_j}=1,\qquad
+ \theta_j>0,\qquad d_j=P[X_j e^{\theta_j X_j}]>0.
+\]
+Assume Jaffe's conditions (S), (CC), (CC$'$) and (NL).
+In particular $P e^{\lambda_j X_j}<\infty$ for some
+$\lambda_j>2\theta_j$ for every $j$.
+Strict convexity gives the positive derivative $d_j$.
+All polynomial moments of $R$ exist because each
+positive-radius observation contributes a positive fold
+to one of the finitely many pages.
+
+Define
+\[
+ h_j=\theta_jm_j,\quad g=\max_j h_j<0,\quad
+ J=\{j:h_j=g\},\quad
+ \hat h_j=\hat\theta_j P_n X_j,\quad
+ \hat g=\max_j\hat h_j .
+\]
+Use the largest nonnegative empirical root in the
+algorithm, with root zero when there is no positive
+root or all fold values vanish. The same convention
+appears in the author's implementation~\cite{code}.
+Let $\hat g_b^*$ denote the statistic on resample $b$.
+With $B\ge 1$ resamples, the corrected normalized log is
+\begin{equation}\label{eq:native}
+ \hat g_{\rm bc}=\min\left\{0,\;
+ 2\hat g-\frac1B\sum_{b=1}^B\hat g_b^*\right\}.
+\end{equation}
+The ideal resampling version replaces the average by
+$\E_*\hat g^*$. Work in logs to avoid underflow.
+Write $q_n=n^{-1}\log p_n$ for the normalized true
+conditional log target.
+
+Let $S_{j,n}=n P_n X_j$. Jaffe's Lemma 3.2 gives
+the event $\{T>n\}$ as the union of future strict
+upcrossings on the folded walks, including time $n$.
+The upcrossing probability given the current value
+$S_{j,n}\le0$ is within fixed multiplicative constants
+of $e^{\theta_j S_{j,n}}$, by the nonlattice
+Cr\'amer--Lundberg bound used in~\cite[(3.11)--(3.13)]{jaffe}.
+The lower bound holds uniformly on $(-\infty,0]$:
+the asymptotic bound handles sufficiently negative
+starts, and a finite run of positive steps gives a
+positive bound on the remaining compact interval.
+Taking the maximum and union bound gives a bounded
+log difference when all current sums are nonpositive.
+When some sum is positive, $p_n=1$, and the difference
+from $\max_j \theta_j S_{j,n}$ is bounded by
+$\sum_j\theta_j(S_{j,n})_+$. For suitably small $t>0$,
+each $Pe^{tX_j}<1$ and
+$\E(S_{j,n})_+\le t^{-1}(Pe^{tX_j})^n$. Hence
+\begin{equation}\label{eq:oracle}
+ q_n=\max_j(\theta_j P_nX_j)+O_{L^1}(n^{-1}).
+\end{equation}
+This accounts for the random prefix in the target.
+
+\section{Two joint Gaussian maxima}
+The relevant centered influence functions are
+\begin{equation}\label{eq:influence}
+ \xi_j(y)=\theta_j(X_j(y)-m_j),\qquad
+ \psi_j(y)=\xi_j(y)-
+    \frac{m_j}{d_j}\big(e^{\theta_j X_j(y)}-1\big).
+\end{equation}
+Let $(Z,W)$ be centered Gaussian in $\R^{2K}$ with
+covariance of $(\psi(Y),\xi(Y))$. Denote
+$M_J(z)=\max_{j\in J}z_j$, $b_\psi=\E M_J(Z)$
+and $b_\xi=\E M_J(W)$.
+
+\begin{lemma}[A bound valid even for singular samples]\label{lem:bounded}
+For every sample of size $n\ge1$ the fitted maximum
+satisfies $-\log n\le\hat g\le0$. The same bound holds
+for every size-$n$ resample.
+\end{lemma}
+\begin{proof}
+The upper bound holds because a positive empirical
+root requires negative sample drift. Choose a page
+containing an observation of maximum radius $r$.
+If $r=0$ all terms vanish. For $r>0$ any positive
+root on the chosen page gives one contribution
+$e^{\hat\theta_j r}/n\le1$ to the moment equation.
+Its sample drift is at least $-r$, hence its fitted
+term is at least $-\log n$. A zero root on that
+page gives zero instead.
+\end{proof}
+
+\begin{lemma}[Expansion on regular root events]\label{lem:root}
+For $Q=P_n$ or $P_n^*$ there are events of probability
+$1-O(n^{-s/2})$ for some $s>2$ on which, simultaneously
+over pages,
+\[
+ h_j(Q)=h_j+(Q-P)\psi_j+r_{j,Q},\qquad
+ \E[|r_{j,Q}|;\text{regular event}]=O(n^{-1}).
+\]
+On these events $|h_j(Q)-h_j|$ is bounded by a fixed
+constant times
+$|(Q-P)X_j|+|(Q-P)e^{\theta_jX_j}|$.
+\end{lemma}
+\begin{proof}
+Choose a small root neighborhood $[\theta_j-\delta,
+\theta_j+\delta]\subset(0,\infty)$, and $s\in(2,3]$
+so that $s(\theta_j+2\delta)<\lambda_j$. All of the
+endpoint moment functions, the derivative at the lower
+endpoint, and the envelope
+$\sup_{\lambda\in[\theta_j-\delta,\theta_j+\delta]}
+ |X_j|^2 e^{\lambda X_j}$ have finite $s$th moment.
+On the left tail the exponential times a polynomial is
+bounded, and on the right tail the strict moment slack
+absorbs the polynomial. $X_j$ itself has finite $s$th
+moment. The population moment function crosses 1 in
+this interval and has derivative bounded below by a
+positive number after decreasing $\delta$ if needed.
+
+For each of these finitely many functions $f$,
+$\E|(Q-P)f|^s=O(n^{-s/2})$ by the sample mean moment
+bound. For the resample, apply the bound conditionally
+to $(P_n^*-P_n)f$ and use
+$\E P_n |f|^s=P|f|^s$. Thus on an event of the
+stated probability, the empirical root lies in the
+interval, the derivative there is bounded strictly
+away from zero, the second derivative is uniformly
+bounded, and the empirical drift remains bounded.
+The mean value theorem bounds $|\theta_j(Q)-\theta_j|$
+by a constant times $|(Q-P)e^{\theta_j X_j}|$.
+Taylor expansion about $\theta_j$ then gives
+\[
+ \theta_j(Q)-\theta_j
+ =-\frac{(Q-P)e^{\theta_j X_j}}{d_j}
+  + O\left(\big|(Q-P)e^{\theta_j X_j}\big|^2+
+    \big|(Q-P)e^{\theta_j X_j}\big|
+    \big|(Q-P)(X_je^{\theta_jX_j})\big|\right).
+\]
+The products have expectation $O(n^{-1})$ by the
+second-moment bounds. Multiplying by $QX_j$ gives
+the expansion and the asserted first-order bound.
+\end{proof}
+
+\begin{theorem}[Rate and first-order mean bias]\label{thm:native}
+For every fixed law satisfying the hypotheses,
+\[
+ \sqrt n(\hat g-q_n)\ \Longrightarrow\ M_J(Z)-M_J(W),
+ \qquad
+ \sqrt n\,\E(\hat g-q_n)\ \longrightarrow\ b_\psi-b_\xi .
+\]
+For any number $B=B_n\ge1$ of resamples, including the
+ideal version, the native estimator has
+\[
+ \frac{\hat g_{\rm bc}-q_n}{q_n}=O_P(n^{-1/2}),
+ \qquad
+ \sqrt n\,\E(\hat g_{\rm bc}-q_n)
+ \ \longrightarrow\ (2-\sqrt2)b_\psi-b_\xi .
+\]
+The relative error is read on $q_n<0$, an event of
+probability tending to one. A unique maximizing page
+makes both leading mean bias coefficients zero.
+\end{theorem}
+\begin{proof}
+For a vector perturbation of size $O_P(n^{-1/2})$,
+the fixed gaps of all pages outside $J$ exclude their
+maximizing with probability tending to one. The
+finite-dimensional joint CLT for~\eqref{eq:influence},
+the expansion and~\eqref{eq:oracle} give the two
+joint limits for $\sqrt n(\hat g-g)$ and
+$\sqrt n(\max_j\theta_jP_n X_j-g)$.
+Their second moments are uniformly bounded: on the
+regular root events use the first-order bound and the
+Lipschitz property of the maximum, and off those events
+use Lemma~\ref{lem:bounded} and $s>2$.
+The oracle maximum has the bound directly from the
+sample mean. Hence uniform integrability and the
+$L^1$ remainder in~\eqref{eq:oracle} give convergence
+of first moments.
+
+Conditionally on the data, the centered resampled
+mean influence vector converges weakly in probability
+to an independent copy of the Gaussian influence vector,
+by the finite-dimensional empirical bootstrap CLT.
+Jointly with the original mean this gives the independent
+Gaussian pair $(Z,Z')$. Lemmas~\ref{lem:bounded}
+and~\ref{lem:root} now give
+$\sqrt n(\hat g^*-g)\Rightarrow M_J(Z+Z')$ and
+uniformly bounded second moments. Since $Z+Z'$ has
+the law of $\sqrt2 Z$,
+\[
+ \sqrt n\,\E(\hat g^*-g)\longrightarrow\sqrt2 b_\psi .
+\]
+For the average over $B_n$ replicates its mean is the
+same and its second moment about $g$ has the same
+order by Jensen's inequality. This also applies to the
+ideal average. Before clipping, the statistic in
+\eqref{eq:native} converges to $g<0$, and its
+centered $\sqrt n$ version is bounded in $L^2$. Thus
+clipping at zero changes the scaled mean by $o(1)$,
+by Cauchy--Schwarz on the event where clipping acts.
+Each assertion follows.
+\end{proof}
+
+The joint error against a conditional probability is
+the difference of two correlated maxima. Against the
+fixed population log rate $g$, the usual bootstrap bias
+coefficient to subtract would instead be $b_\psi$.
+The ordinary correction subtracts $(\sqrt2-1)b_\psi$
+in expectation, regardless of the number of resamples.
+This is the expectation version of the general
+directionally differentiable bootstrap phenomenon
+studied by D\"umbgen~\cite{dumbgen} and Fang and
+Santos~\cite[Theorems 3.1--3.2]{fangsantos}.
+
+\section{The paper's three-page exponential example}
+In Figure 3.2 the page is uniform on three pages and
+the radius $R\sim{\rm Exp}(1)$ is independent of the
+page. Then $m=-1/3$, $\theta=1/3$ and $d=3/8$.
+The actual code in~\cite{code} uses the observable-in-simulation
+oracle $\theta\max_j S_{j,n}$ with the known true root,
+and keeps the draws with negative maximum folded sum.
+The bounded log offset in~\eqref{eq:oracle} on sticky
+prefixes gives the same first-order bias coefficients
+for the exact future probability. Excluding nonsticky
+prefixes does so as well, since they have exponentially
+small probability and the scaled errors are uniformly
+integrable. Strict stickiness here allows a three-way
+population tie.
+
+Let $I_j$ indicate page $j$. The influence contrasts
+are $(I_j-I_k)f(R)$ with
+\[
+ f_\xi(r)=\tfrac23 r,\qquad
+ f_\psi(r)=\tfrac23 r+\tfrac{16}9\sinh(r/3).
+\]
+For either influence vector, its Gaussian contrast
+variance between two pages is $2\E f(R)^2/3$.
+By exchangeability the projected Gaussian vector
+after subtracting its mean across pages has the law of
+$\sqrt{\E f(R)^2/3}$ times three independent
+standard Gaussians after their mean is subtracted.
+The removed common coordinate has expectation zero.
+The mean maximum of three independent standard
+Gaussians is $3/(2\sqrt\pi)$, from integrating
+$3x\phi(x)\Phi(x)^2$ by parts. Therefore
+\[
+ b_\xi=\frac{\sqrt 3}{2\sqrt\pi}\sqrt{8/9},\qquad
+ b_\psi=\frac{\sqrt 3}{2\sqrt\pi}\sqrt{1682/405},\qquad
+ \frac{b_\psi}{b_\xi}=\frac{29}{6\sqrt5}.
+\]
+For the second squared norm use
+$\E R^2=2$, $\E[R\sinh(R/3)]=27/32$ and
+$\E[\sinh^2(R/3)]=2/5$.
+Thus the original statistic has positive leading mean
+log bias, and its native correction strictly reduces that
+bias and leaves a positive leading coefficient.
+The reported relative log error has a negative denominator
+on the plotted sticky draws.
+
+\section{A paired correction and error distribution}
+Choose $\delta_n\downarrow0$ with
+$\sqrt n\,\delta_n\to\infty$ and set
+$\hat J=\{j:\hat g-\hat h_j\le\delta_n\}$.
+Substitute the empirical roots, means and derivatives
+in~\eqref{eq:influence} and center both influence
+vectors under $P_n$. Use zero vectors for pages
+where the root is zero or the derivative is nonpositive.
+For independent standard normal multipliers $G_i$,
+define the paired statistic
+\[
+ D_n^\star=M_{\hat J}\left(
+  n^{-1/2}\sum_{i=1}^n G_i\hat\psi(Y_i)\right)
+ -M_{\hat J}\left(
+  n^{-1/2}\sum_{i=1}^n G_i\hat\xi(Y_i)\right).
+\]
+The same multipliers must perturb both terms.
+Let $\hat b_n$ be the conditional mean of this
+statistic clipped to $[-\log(n+1),\log(n+1)]$,
+or its Monte Carlo mean with $B_n\to\infty$.
+The paired corrected log estimate, divided by $n$,
+is $\hat g_{\rm pair}=\min(0,\hat g-\hat b_n/\sqrt n)$.
+
+\begin{theorem}[Paired first-order correction]\label{thm:paired}
+Under the same fixed-law assumptions, the conditional law
+of $D_n^\star$ converges weakly in probability to the law of
+$D=M_J(Z)-M_J(W)$. In addition,
+\[
+ \hat b_n\longrightarrow b_\psi-b_\xi
+ \ \text{in probability and in }L^1,\qquad
+ \sqrt n\,\E(\hat g_{\rm pair}-q_n)\longrightarrow0.
+\]
+At continuity quantiles with a locally strictly increasing
+limit distribution, the paired bootstrap quantiles of $D$
+give an asymptotically calibrated interval for the random
+target $\log p_n$ under repeated sampling.
+\end{theorem}
+\begin{proof}
+$\hat J=J$ with probability tending to one by the fixed
+gaps and the $O_P(n^{-1/2})$ rate. On the regular root
+event the plug-in coefficients converge and are uniformly
+bounded. The finite $s$th-moment root-neighborhood
+envelopes in Lemma~\ref{lem:root} give
+$P_n|\hat\psi-\psi|^2=o_P(1)$ and
+$P_n|\hat\xi-\xi|^2=o_P(1)$ by the mean value theorem
+and the law of large numbers. The conditional paired
+Gaussian vector has exactly the empirical influence
+covariance, which therefore converges to the joint
+covariance of $(Z,W)$. This proves weak convergence,
+including when the covariance is singular.
+
+On regular root events the conditional second moment
+of $D_n^\star$ is bounded by a constant times
+$P_n$ of an integrable squared envelope. On their
+complements the clipped variable is bounded by
+$\log(n+1)$, and these complements have probability
+$O(n^{-s/2})$. The clipped variables consequently
+have uniformly bounded unconditional second moments.
+Conditionally the moments are bounded in probability,
+so convergence of conditional first moments follows
+from weak convergence. The unconditional second moment
+bound gives $L^1$ convergence. Averaging $B_n$ draws
+adds a term with mean-square $O(1/B_n)$.
+As before, clipping at zero changes the scaled mean by
+$o(1)$, since $g<0$ and the untruncated scaled errors
+are bounded in $L^2$. The mean-bias result now follows
+from Theorem~\ref{thm:native}.
+
+For quantiles $\hat c_a,\hat c_{1-a}$ of $D_n^\star$ at
+the stated continuity levels, the interval is
+$[n\hat g-\sqrt n\hat c_{1-a},\,
+  n\hat g-\sqrt n\hat c_a]$.
+Its coverage follows from the joint error limit and
+quantile convergence. These are fixed-law statements;
+near ties whose gaps shrink with $n$ need a different
+uniform analysis.
+\end{proof}
+
+\paragraph{Credits.}
+Adam Quinn Jaffe posed the question. The-Anh Vu-Le directed
+the research. OpenAI Codex helped develop the proofs and
+drafted the manuscript, checks and Lean targets.
+
+\begin{thebibliography}{9}
+\bibitem{jaffe}
+A. Q. Jaffe. Phylogenetic inference and the stickiness of
+Fr\'echet means, via precise asymptotics of an embedded random
+walk. 2026. \href{https://arxiv.org/abs/2609.24816}{arXiv:2609.24816}.
+
+\bibitem{code}
+A. Q. Jaffe. \emph{PhyloStickyRW}.
+\href{https://github.com/aqjaffe/PhyloStickyRW/tree/7c725fc0c8d8ab59df3a54c8ddf16657193180b5}
+{Revision 7c725fc0c8d8}, especially
+\texttt{booktools/stickiness.py} and
+\texttt{scripts/compare\_estimators.py}.
+
+\bibitem{dumbgen}
+L. D\"umbgen. On nondifferentiable functions and the bootstrap.
+\emph{Probability Theory and Related Fields} 95, 125--140, 1993.
+\href{https://doi.org/10.1007/BF01197342}{doi:10.1007/BF01197342}.
+
+\bibitem{fangsantos}
+Z. Fang and A. Santos. Inference on directionally differentiable
+functions. \emph{Review of Economic Studies} 86(1), 377--412, 2019.
+\href{https://doi.org/10.1093/restud/rdy049}{doi:10.1093/restud/rdy049}.
+\end{thebibliography}
+\end{document}
