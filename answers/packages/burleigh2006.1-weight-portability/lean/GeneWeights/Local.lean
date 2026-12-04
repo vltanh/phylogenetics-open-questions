@@ -33,11 +33,12 @@ theorem proportional_rigidity_on (a b k lo hi : ℝ)
     have da := logWeight_hasDerivAt a u ⟨ha0.le,ha1⟩ hu0 hu1
     have db := (logWeight_hasDerivAt b u ⟨hb0.le,hb1⟩ hu0 hu1).const_mul k
     have hd := da.unique (db.congr_of_eventuallyEq he)
-    field_simp [ne_of_gt (high_pos a u ⟨ha0.le,ha1⟩ hu0),
-      ne_of_gt (base_pos a u ⟨ha0.le,ha1⟩ hu0 hu1),
-      ne_of_gt (high_pos b u ⟨hb0.le,hb1⟩ hu0),
-      ne_of_gt (base_pos b u ⟨hb0.le,hb1⟩ hu0 hu1)] at hd
-    nlinarith [hd]
+    have hA := mul_ne_zero (ne_of_gt (high_pos a u ⟨ha0.le,ha1⟩ hu0))
+      (ne_of_gt (base_pos a u ⟨ha0.le,ha1⟩ hu0 hu1))
+    have hB := mul_ne_zero (ne_of_gt (high_pos b u ⟨hb0.le,hb1⟩ hu0))
+      (ne_of_gt (base_pos b u ⟨hb0.le,hb1⟩ hu0 hu1))
+    have heq := (div_eq_div_iff hA hB).mp (hd.trans (mul_div_assoc k _ _).symm)
+    linear_combination (1/3 : ℝ) * heq
   let d := (hi-lo)/4
   have hd : 0 < d := by dsimp [d]; linarith
   have h1 := poly (lo+d) (by linarith) (by dsimp [d]; linarith)

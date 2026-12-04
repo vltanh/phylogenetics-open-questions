@@ -27,7 +27,8 @@ theorem pair_winner_one (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
     fin_cases t
     · simpa [mul_comm] using h
     · exact le_refl _
-    · simp only [pair_score_two, pair_score_one]
+    · change score w (pairPanel i j m n) 2 ≤ score w (pairPanel i j m n) 1
+      simp only [pair_score_two, pair_score_one]
       exact mul_nonneg (hw j) (Nat.cast_nonneg n)
 
 theorem single_winner_one (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (i : ι) :
@@ -101,7 +102,7 @@ theorem score_smul (w : ι → ℝ) (n : Panel ι) (c : ℝ) (t : Topology) :
 theorem winner_pos_scale (v : Topology → ℝ) (c : ℝ) (hc : 0 < c) (t : Topology) :
     Winner (fun j => c*v j) t ↔ Winner v t := by
   unfold Winner
-  exact forall_congr' (fun j => mul_le_mul_left hc)
+  exact forall_congr' (fun j => mul_le_mul_iff_right₀ hc)
 
 /-- Complete portability characterization, including an empty class set and
 zero-reliability classes. Every finite repeated panel is quantified explicitly. -/

@@ -16,8 +16,10 @@ theorem logWeight_hasDerivAt (r u : ℝ) (hr : 0 ≤ r ∧ r ≤ 1)
   have hd := (hhigh.log (ne_of_gt (high_pos r u hr hu0))).sub
     (hlow.log (ne_of_gt (base_pos r u hr hu0 hu1)))
   apply hd.congr_deriv
-  field_simp [ne_of_gt (high_pos r u hr hu0), ne_of_gt (base_pos r u hr hu0 hu1)]
-  <;> ring
+  change 2*r/(1+2*u*r) - (-r)/(1-u*r) = 3*r/((1+2*u*r)*(1-u*r))
+  rw [div_sub_div _ _ (ne_of_gt (high_pos r u hr hu0)) (ne_of_gt (base_pos r u hr hu0 hu1))]
+  congr 1
+  ring
 
 /-- If two model weights stay proportional at all ILS levels, the reliabilities
 are equal. Evaluating the derivative identity at three points proves rigidity. -/
@@ -33,11 +35,12 @@ theorem proportional_rigidity (a b k : ℝ)
     have da := logWeight_hasDerivAt a u ⟨ha0.le,ha1⟩ hu0 hu1
     have db := (logWeight_hasDerivAt b u ⟨hb0.le,hb1⟩ hu0 hu1).const_mul k
     have hd := da.unique (db.congr_of_eventuallyEq he)
-    field_simp [ne_of_gt (high_pos a u ⟨ha0.le,ha1⟩ hu0),
-      ne_of_gt (base_pos a u ⟨ha0.le,ha1⟩ hu0 hu1),
-      ne_of_gt (high_pos b u ⟨hb0.le,hb1⟩ hu0),
-      ne_of_gt (base_pos b u ⟨hb0.le,hb1⟩ hu0 hu1)] at hd
-    nlinarith [hd]
+    have hA := mul_ne_zero (ne_of_gt (high_pos a u ⟨ha0.le,ha1⟩ hu0))
+      (ne_of_gt (base_pos a u ⟨ha0.le,ha1⟩ hu0 hu1))
+    have hB := mul_ne_zero (ne_of_gt (high_pos b u ⟨hb0.le,hb1⟩ hu0))
+      (ne_of_gt (base_pos b u ⟨hb0.le,hb1⟩ hu0 hu1))
+    have heq := (div_eq_div_iff hA hB).mp (hd.trans (mul_div_assoc k _ _).symm)
+    linear_combination (1/3 : ℝ) * heq
   have h1 := poly (1/4) (by norm_num) (by norm_num)
   have h2 := poly (1/2) (by norm_num) (by norm_num)
   have h3 := poly (3/4) (by norm_num) (by norm_num)
