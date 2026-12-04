@@ -1,0 +1,384 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\bb}{\mathcal B}
+\title{Bernstein pruning for nonneutral and multiple-merger population branches}
+\author{Codex (AI-assisted research and drafting), directed by vltanh}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The SNAPP likelihood propagates lineage-count and allele-count
+messages under neutral reproduction. We give an exact finite
+replacement for the branch matrix under neutral multiple mergers.
+Under nonzero polynomial selection, no finite-dimensional
+semigroup-invariant space of continuous functions can contain the
+single-allele sampling function. Using the Bernstein dual, we
+construct positive species-tree pruning in a sequence of finite
+degree caps. At each cap, one smaller degree-only calculation
+gives the exact likelihood mass omitted over all allele count
+patterns, with an explicit pure-birth bound and an ascertainment
+interval. Nonnegative rational uniformization extends the
+certificate to an implementation with finite summation.
+\end{abstract}
+
+\section{The source question and model}
+
+Bryant et al.\ \cite[Discussion, p.~1930]{snapp} ask when another
+within-population model can replace the neutral Wright--Fisher
+assumption by changing their Equation~(15), and when new
+machinery is required. Their $Q$ acts on lineage-count and
+red-count pairs and need not be a Markov generator. The question
+is separate from linkage and gene flow. Braichenko, Borges and
+Kosiol \cite[Methods, Eq.~(1), Fig.~1 and Table~2]{pomo}
+provide a published alternative using finite virtual-population
+Moran chains in PoMoSelect and PoMoBalance, with boundary
+mutation and directional or balancing bias.
+
+Here we retain independent biallelic markers, a fixed rooted
+population tree and binomial observations at its leaves. At a
+split, descendant branches start from the same parental
+frequency and then evolve independently. We take a supplied
+probability law $\rho$ for the root frequency. Its Bernstein
+moments are the inputs required for likelihood evaluation.
+The supplied root law may be the equilibrium of the specified
+root-population process.
+
+For an edge with time $t$ use the Markov frequency process
+$X\in[0,1]$ defined by the following generator on polynomials:
+\begin{align}
+ Af(x)={}&\frac{\Lambda(\{0\})}{2}x(1-x)f''(x)
+ +[a(1-x)-b x+d(x)]f'(x)\notag\\
+ &+\int_{(0,1]}\frac{
+   x f(x+z(1-x))+(1-x)f(x(1-z))-f(x)}
+ {z^2}\,\Lambda(dz).
+ \label{eq:generator}
+\end{align}
+Here $a,b\ge0$, $\Lambda$ is a finite nonnegative measure,
+and $d$ is a polynomial vanishing at both endpoints.
+All parameters may differ between edges. This is the usual
+$\Lambda$-Wright--Fisher model with individual mutation and
+polynomial selection, for which the semigroup and Bernstein
+duality are given in \cite[Theorem~2.2]{revisited}.
+We use finite decompositions
+\begin{equation}
+ d(x)=\sum_{m\ge2}\beta_m (\phi_m(x)-x),\qquad
+ \phi_m(x)=\sum_{h=0}^m p_{m,h} B_{m,h}(x),\qquad
+ B_{n,i}(x)=\binom ni x^i(1-x)^{n-i}.
+ \label{eq:selection}
+\end{equation}
+The rates $\beta_m$ are nonnegative, $p_{m,h}\in[0,1]$,
+$p_{m,0}=0$, and $p_{m,m}=1$.
+Such decompositions exist for every polynomial $d$ with
+$d(0)=d(1)=0$ by Cordero, Hummel and Schertzer
+\cite[Theorem~2.6]{chuck}. For genic selection $d(x)=s x(1-x)$,
+one rule at rate $|s|$ suffices: when $s>0$, an offspring is red
+if either of two parents is red, and if $s<0$ both parents
+must be red.
+
+\section{Positive branch operators}
+
+Represent a degree-$n$ likelihood by $\bb_n c(x)=\sum_i c_i
+B_{n,i}(x)$. A leaf with sample size $n$ and $i$ red has a
+single unit coefficient at $(n,i)$. A message can sum
+representations at different degrees. The maximum degree is the
+number of potential ancestral draws represented, without a
+requirement that it equal the number of actual leaf samples.
+
+We describe the branch operator on coefficient vectors.
+At each of the following jumps, the old vector $c$ is
+replaced by the stated vector in its new degree. Entries of
+each move are convex combinations. Entries outside their
+allowed indices may be read as zero when the corresponding
+weight is zero.
+\begin{itemize}
+\item An individual mutation to red or green has rate $na$
+or $nb$. Keep degree $n$. For each $j$ among $n$ ancestral
+draws, sample one of those draws uniformly and overwrite its
+color. The corresponding coefficient maps are
+\[
+ M^1_n(c)_j=\frac jn c_j+\frac{n-j}{n}c_{j+1},\qquad
+ M^0_n(c)_j=\frac{n-j}{n}c_j+\frac jn c_{j-1}.
+\]
+\item A $k$-merger, $2\le k\le n$, takes degree $n$ to
+$u=n-k+1$ at rate
+\begin{equation}
+ q_{n,k}=\binom nk\int_{[0,1]}z^{k-2}(1-z)^{n-k}\Lambda(dz).
+ \label{eq:merge-rate}
+\end{equation}
+Consequently the mass at zero contributes only to $k=2$.
+Given $j$ red out of $u$ ancestral draws, the shared ancestor
+of the merged group is uniformly chosen. The map is
+\[
+ C_{n,k}(c)_j=(1-j/u)c_j+(j/u)c_{j+k-1}.
+\]
+\item A selection event of size $m$ takes degree $n$ to
+$u=n+m-1$ at rate $n\beta_m$. Given $j$ red among those
+$u$ potential ancestors, let $H$ have the hypergeometric
+distribution from drawing $m$ of them. Conditional on $H=h$,
+the $m$ candidates are replaced by one red offspring with
+probability $p_{m,h}$. The map is
+\[
+ S_{n,m}(c)_j=\sum_h
+ \frac{\binom jh\binom{u-j}{m-h}}{\binom um}
+ [(1-p_{m,h})c_{j-h}+p_{m,h}c_{j-h+1}].
+\]
+Terms with impossible $h$ are omitted.
+\end{itemize}
+Degree zero has no jumps and represents constant likelihoods.
+
+These operators give the generator of the coefficient dual in
+a representation that keeps the degree at mutation events.
+To see this, under iid Bernoulli$(x)$ ancestral types, an
+overwrite to red replaces an iid bit by $1$. Its expected
+effect is $(1-x)\mathbb E[\Delta c_I]$ where
+$I\sim\mathrm{Binomial}(n-1,x)$ and $\Delta c_i=c_{i+1}-c_i$.
+The green overwrite gives $-x\mathbb E[\Delta c_I]$.
+A selection event changes one Bernoulli$(x)$ bit to a
+Bernoulli$(\phi_m(x))$ bit independent of the remaining $n-1$
+draws. Multiplying by the rates and using
+$(\bb_n c)'=n\mathbb E[\Delta c_I]$ yields the drift in
+\eqref{eq:generator}. In a reproduction event at fraction
+$z$, each of the $n$ observations independently draws from
+the replaced fraction with probability $z$. Those drawing
+from it have the same previously drawn parent. For zero or
+one such observation the law is unchanged. For $k\ge2$ the
+conditioned payoff is exactly $C_{n,k}$, and integration
+against $z^{-2}\Lambda(dz)$ yields \eqref{eq:merge-rate}.
+The limit at the atom $z=0$ has only pair mergers and gives
+the Brownian term. Thus the map generator agrees on each
+Bernstein polynomial with the frequency generator.
+For this degree-preserving representation, semigroup duality
+follows from the generator identity by the same interpolation
+argument as in \cite[Section~4.2]{revisited}.
+Specifically, run the frequency process for time $t-s$ and
+the coefficient process for time $s$ independently and
+differentiate the expected Bernstein payoff in $s$. The two
+generator terms cancel at each state. Both are integrable:
+the coefficient entries remain bounded and the total rate
+of multiple mergers is at most $\binom n2\Lambda([0,1])$,
+by a union bound over pairs in the replaced fraction. The
+other terms have linear rates. The finite-time degree
+has all moments by the pure-birth bound below, which permits
+the interpolation by localization. At each endpoint of the
+interpolation only one process has run. Consequently the
+frequency semigroup applied to a Bernstein function is the
+expected Bernstein function after the coefficient jumps.
+Keeping a degree at mutation is equivalent in payoff to
+removing the overwritten line and elevating the lower-degree
+polynomial.
+
+\section{Exact finite and impossible finite cases}
+
+\begin{proposition}[Neutral multiple mergers]
+If $d=0$, these operators give an exact finite same-index
+replacement of SNAPP's propagation matrix. With
+$\Lambda=2\delta_0/\theta$ and $(a,b)=(v,u)$ they recover
+the entries of Equation~(15) in the source row convention.
+\end{proposition}
+\begin{proof}
+There are no degree-increasing events. For arbitrary
+$k\ge2$, the row of the branch coefficient generator
+from the basis observation $B_{n,r}$ adds the following
+off-degree terms, with $u=n-k+1$:
+\begin{equation}
+ B_{u,r}\,q_{n,k}(1-r/u)
+ \quad\text{and}\quad
+ B_{u,r-k+1}\,q_{n,k}(r-k+1)/u.
+ \label{eq:coeff}
+\end{equation}
+Keep only terms with an admissible index. The diagonal
+subtracts the corresponding event rate. At $k=2$ and
+$\Lambda=2\delta_0/\theta$, the coefficient rates become
+$n(n-1-r)/\theta$ and $n(r-1)/\theta$. The two mutation
+coefficients going to $r-1$ and $r+1$ are
+$(n-r+1)a$ and $(r+1)b$, with diagonal
+$-(n-r)a-rb$. These are exactly the entries of the source
+matrix. For general $\Lambda$, additional mergers give
+the other lower-degree rows while keeping the same
+finite index set. Using a root law appropriate to the
+alternative model supplies its root contraction.
+\end{proof}
+
+\begin{proposition}[Obstruction from polynomial selection]
+If $d$ is a nonzero polynomial vanishing at $0,1$, there
+is no finite-dimensional semigroup-invariant subspace of
+$C[0,1]$ containing $x\mapsto x$ for the model
+\eqref{eq:generator}. Thus fixed finitely many functions
+closed under the branch transition cannot give an exact
+linear extension containing single-allele sampling.
+\end{proposition}
+\begin{proof}
+The neutral and individual mutation terms preserve each
+bounded-degree polynomial space by the coefficient maps.
+Write $D\ge2$ for the degree of $d$. For a polynomial of
+degree $n\ge1$, the highest term of $d f'$ has degree
+$n+D-1$ and nonzero coefficient. Hence the degrees of
+$x, Ax,A^2x,\ldots$ are $1,1+(D-1),1+2(D-1),\ldots$.
+They are linearly independent. Any finite-dimensional
+invariant subspace is closed in the supremum norm.
+The generator is the norm derivative at zero on each
+polynomial in its domain, so repeatedly differentiating
+the action on these polynomials puts all $A^j x$ in that
+subspace, a contradiction.
+\end{proof}
+
+\section{Species-tree pruning and a mass certificate}
+
+Truncate the representation at degree $K$, discarding an
+evolving coefficient vector if its degree exceeds $K$ on
+an edge or after two child degrees are added at a split.
+Start with $K\ge N$, the sum of sample sizes. The truncated
+branch operator is a finite nonnegative transport on
+$(n,i)$, $0\le i\le n\le K$. At a split combine independent
+child likelihoods by
+\begin{equation}
+ B_{n,i} B_{m,j}
+   =\frac{\binom ni\binom mj}{\binom{n+m}{i+j}}
+      B_{n+m,i+j}.
+ \label{eq:product}
+\end{equation}
+This identity preserves the original hypergeometric
+contraction when two degrees are fixed
+\cite[Eq.~(19)]{snapp}. Sum over the degrees and indices
+and retain only $n+m\le K$. At the root apply
+$\mathbb E_\rho[B_{n,i}]$. All operations on coefficients
+are nonnegative and all branch events act linearly, so
+mixed-degree messages can be propagated deterministically
+by expectation rather than sampling ancestral lines.
+
+Define $L_K(y)$ as the resulting likelihood for count
+pattern $y$ and $L(y)$ as the exact likelihood. Separately
+propagate scalar degree masses. At each leaf initialize
+unit mass at its sample size. Use the same jump rates
+and new degrees, ignoring the coefficients, and the same
+degree cap. At each split convolve degree masses, deleting
+degrees above the cap. At the root sum the surviving
+masses, denoting the result by $R_K$.
+
+\begin{theorem}[Exact omitted mass]
+For all count patterns,
+\begin{equation}
+ 0\le L_K(y)\le L(y),\qquad
+ \sum_y [L(y)-L_K(y)]=1-R_K.
+ \label{eq:mass}
+\end{equation}
+In particular, $L_K(y)\le L(y)\le L_K(y)+1-R_K$.
+As $K$ increases, $L_K(y)$ increases to $L(y)$.
+\end{theorem}
+\begin{proof}
+Conceptually sample an independent coefficient-dual path
+on each edge given the input degrees, merging degrees
+additively at splits. The cap discards some paths and
+contributions to the root expectation are nonnegative.
+This gives the lower bound. To sum over $y$, replace every
+leaf coefficient vector by a vector of ones. Each branch
+event maps an all-one vector to an all-one vector on its
+new degree. At a split the coefficients in
+\eqref{eq:product} for fixed $i+j$ sum to one by the
+binomial convolution identity. Thus the sum of retained
+likelihoods is exactly the mass of paths that survive the
+degree cap, as computed by the scalar recursion.
+Untruncated, the sum of likelihoods is one.
+
+For convergence, couple the explored degree count to a
+pure-birth process. Process the edges upwards one at a
+time, maintaining the sum of all currently pending degree
+counts, including some leaf samples waiting for their edge.
+At a merge of child vectors this total is conserved.
+A selection event increases the total by at most $D_*$,
+where $D_*$ is the maximum of $1$ and the sizes $m-1$
+of selection increments on all edges. The rate of
+selection during an edge evolution at active size $n$
+is $n\sum_m\beta_m$. If the pending total is bounded by
+$D_* Z$, this is at most $D_* Z\sum_m\beta_m$.
+Couple by thinning the births of a unit-rate Yule process
+$Z$ started from $\lceil N/D_*\rceil$, running its clock
+on each edge at $D_*\sum_m\beta_m$.
+Each accepted selection increment fits in the bounding
+increase of $D_*$. Mergers decrease the total and
+mutation keeps it fixed. The event of exceeding $K$ is
+therefore contained in
+\[
+ Z\left(D_*\sum_e t_e\sum_m\beta_{e,m}\right)>
+ \lfloor K/D_*\rfloor.
+\]
+The finite-time Yule count has a negative-binomial tail
+and is finite almost surely. Paths admitted by smaller
+caps are admitted by larger ones. This proves monotone
+convergence and also supplies an a priori error bound.
+\end{proof}
+
+For polymorphic-site ascertainment or another specified
+event $E$, write $A_K=\sum_{y\in E} L_K(y)$ and
+$\epsilon=1-R_K$. If $y\in E$ and $A_K>0$, the corrected
+likelihood lies in
+\[
+ \frac{L_K(y)}{A_K+\epsilon}
+ \;\le\; L(y\mid E)
+ \;\le\; \frac{L_K(y)+\epsilon}{A_K+\epsilon}.
+\]
+Indeed, write missing numerator mass $e_y$ and missing
+ascertainment mass $e_E$, where $0\le e_y\le e_E\le\epsilon$.
+For a given $e_y$ the ratio is largest when $e_E=e_y$,
+and that upper ratio is increasing in $e_y$. This
+interval distinguishes absolute likelihood accuracy
+from accuracy after conditioning, especially when the
+ascertainment event is rare.
+
+\section{Finite evaluation and scope}
+
+For rational rates and times, a finite nonnegative
+uniformization sum gives a rational lower transition
+operator. Choose an event-rate bound $\omega$ for degrees
+up to $K$. Its embedded step either stays, applies a
+coefficient event map, or loses mass past the cap.
+Keep finitely many terms of the Poisson sum for
+$\omega t$ and use any rational lower bound on
+$e^{-\omega t}$. In the reference code this uses
+argument halving to reduce to $[0,1]$, an odd alternating
+Taylor sum, and repeated squaring. Repeating the same
+truncation at the scalar level again gives \eqref{eq:mass}
+with $R_K$ replaced by the mass retained by both finite
+approximations. This is because the approximation depends
+only on degrees and keeps all terms nonnegative.
+The certificate includes dropped Poisson terms.
+For nonrational root moments or rates, obtaining certified
+numerical input bounds is an additional step.
+
+The reference implementation tests exact coefficient
+maps against independent Bernoulli assignments and
+checks the missing mass identity by enumerating leaf
+count patterns on a synthetic three-leaf tree. The use
+of degree caps and the a posteriori bound advance
+calculation for alternative within-population models.
+They impose no uniform small-degree bound for strong
+selection or long branches. Integration into SNAPP,
+inference performance, linked markers and migration
+are outside the present model.
+
+\begin{thebibliography}{9}
+\bibitem{snapp} D. Bryant, R. Bouckaert, J. Felsenstein,
+N. A. Rosenberg, and A. RoyChoudhury.
+Inferring species trees directly from biallelic genetic markers.
+\emph{Mol. Biol. Evol.} 29 (2012), 1917--1932.
+\href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
+\bibitem{chuck} F. Cordero, S. Hummel, and E. Schertzer.
+General selection models: Bernstein duality and minimal ancestral structures.
+\emph{Ann. Appl. Probab.} 32 (2022), 1499--1556.
+\href{https://doi.org/10.1214/21-AAP1683}{doi:10.1214/21-AAP1683}.
+\bibitem{revisited} F. Cordero, S. Hummel, and G. V\'echambre.
+Bernstein duality revisited: Frequency-dependent selection,
+coordinated mutation and opposing environments.
+\emph{Bernoulli} 32 (2026), 874--900.
+\href{https://doi.org/10.3150/25-BEJ1883}{doi:10.3150/25-BEJ1883}.
+\bibitem{pomo} S. Braichenko, R. Borges, and C. Kosiol.
+Polymorphism-Aware Models in RevBayes: Species Trees,
+Disentangling Balancing Selection, and GC-Biased Gene Conversion.
+\emph{Mol. Biol. Evol.} 41 (2024), msae138.
+\href{https://doi.org/10.1093/molbev/msae138}{doi:10.1093/molbev/msae138}.
+\end{thebibliography}
+\end{document}
