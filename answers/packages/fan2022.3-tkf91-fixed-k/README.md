@@ -13,3 +13,7 @@ The two regimes use deterministic growing root length with matching root-to-tip 
 Run the finite checks with Python. They cover 99,549 anchored replacements, 11,876 coordinate reconstructions, and 36 exact birth–death mean and geometric-range cases. A separate Codex agent reviewed both the overlap proof and the new rare-event transfer, and independently tested replacement and geometric examples.
 
 Fan, Legried and Roch posed the problem. The-Anh Vu-Le directed the work. OpenAI Codex developed this extension and prepared the paper, checks and Lean draft.
+
+The continuation computes the limiting total variation in the fixed-rate experiment. The limit compares the finite per-row endpoint divergence and a Gaussian of the remaining count fluctuations. It also applies to the joint equilibrium observation along rates converging to a common positive value. Run `python -B checks/verify_limit.py` for additional exact divergence, regeneration, translation and birth–death variance checks.
+
+Rebuild the archive with `python -B checks/build_archive.py`.

@@ -1,4 +1,4 @@
-import TkfWordOverlap.Core
+import TkfWordOverlap.Limit
 
 open scoped BigOperators Classical Topology
 open Filter
@@ -102,6 +102,32 @@ theorem tkf_stationary_near_critical_contiguous [Fintype A] [DecidableEq A]
     (k : ℕ) (hk : 0 < k) (E : ℕ → ℕ → Observation A I k → Prop) :
     (Tendsto (fun j => stationaryEventMass (rate j) (K₁ j) T₀ k (E j)) atTop (𝓝 0) ↔
       Tendsto (fun j => stationaryEventMass (rate j) (K₁ j) T₁ k (E j)) atTop (𝓝 0)) := by
+  sorry
+
+
+theorem divergence_and_retained_reconstruct [Fintype A] [DecidableEq A]
+    (a : A) (h : ℕ) (b c : WordBundle A I)
+    (hd : ∀ i v, observedDivergence (observe (h + 1) b) i v =
+      observedDivergence (observe (h + 1) c) i v)
+    (heq : ∀ j, retainedCount a h b j = retainedCount a h c j) :
+    observe (h + 1) b = observe (h + 1) c := by
+  sorry
+
+theorem multinomial_lattice_translation (d : ℕ) (j : Fin d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ J : ℕ, 0 < J →
+      (∑' z : Fin d → ℤ, |projectedMultinomialMass d J z -
+        projectedMultinomialMass d J (fun i => z i - if i = j then 1 else 0)|) ≤
+        C / Real.sqrt J := by
+  sorry
+
+theorem tkf_equal_tip_times_overlap_limit [Fintype A] [DecidableEq A] [Fintype I] [Nonempty I]
+    (ha : 2 ≤ Fintype.card A) (T₀ : Tree I v₀) (T₁ : Tree I v₁)
+    (ht : ∀ i, T₀.depth (T₀.tip i) = T₁.depth (T₁.tip i))
+    (r : Rates A) (hsub : r.insertion < r.deletion)
+    (K₀ : Kernel r false) (K₁ : Kernel r true) (k : ℕ) (hk : 0 < k) :
+    ∃ η : ℝ, 0 < η ∧ η ≤ 1 ∧
+      Tendsto (fun m => overlap (countMass r K₁ T₀ m k) (countMass r K₁ T₁ m k))
+        atTop (𝓝 η) := by
   sorry
 
 end TkfWordOverlap
