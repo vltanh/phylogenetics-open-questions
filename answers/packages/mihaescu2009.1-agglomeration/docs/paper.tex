@@ -1,0 +1,114 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\rhoT}{\rho}
+\title{Nonexpansive neighbor-joining reductions and a sharp obstruction to averaging}
+\author{Directed and curated by V. L. Tanh\\Draft research and formalization assisted by OpenAI Codex}
+\date{Draft for \texttt{mihaescu2009.1}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Mihaescu, Levy and Pachter showed that a neighbor-joining reduction can increase the sup-norm distance from every additive tree metric. We give a single explicit metric on nine taxa for which the unique neighbor-joining pair increases that distance under every nontrivial common convex weight. For the unshifted reduction the new distance is exactly $1+\min(\lambda,1-\lambda)/4$, compared with initial distance one. Endpoint reductions are universally nonexpansive. A computable certificate uses a quartet lower bound and a candidate tree upper bound to decide when averaging is safe and otherwise keeps one endpoint. Arbitrary adaptive convex weights also preserve the radius guarantee for a protected split.
+\end{abstract}
+
+\section{Reduction and distance to additivity}
+For a finite active set $X$, let $\rhoT(D)=\inf_T\|D-d_T\|_\infty$, where $d_T$ is a path distance on a tree on $X$ with nonnegative edges. Allowing zero edges is a convenient closure convention. The infimum over strictly positive lengths and binary refinements is the same, by arbitrarily small positive perturbations of zero or resolution edges. Distances may be on a dissimilarity matrix with no triangle assumption. The examples below are ordinary metrics. For $m=|X|\ge4$, join a pair $i,j$ minimizing
+\[
+ Q(i,j)=(m-2)D(i,j)-\sum_kD(i,k)-\sum_kD(j,k).
+\]
+A shared convex reduction $F_\lambda$ keeps distances between the other taxa and uses
+\[
+ F_\lambda(D)(u,k)=\lambda D(i,k)+(1-\lambda)D(j,k),
+ \qquad 0\le\lambda\le1.
+\]
+The usual NJ or BioNJ reduction includes a common shift of this new row, with $\lambda=1/2$ for NJ. Adding $s_a+s_b$ to each off-diagonal $D(a,b)$ adds the same $-2\sum_a s_a$ to every $Q$ score. The unshifted representation thus makes the same pair choices as the corresponding shifted reduction along fixed convex weights and the same history. In BioNJ the chosen weights may be fixed by its separate variance state \cite[Eq. (4) and Eqs. (9)--(10)]{bionj}. The positive results about $\rhoT$ below use the unshifted reduction, while the obstruction's lower bound holds for any new-row shift.
+
+\begin{lemma}\label{lem:quartet}
+For four distinct taxa form the three sums pairing them. If the maximum of these sums exceeds the second largest by $g$, then $\rhoT(D)\ge g/4$.
+\end{lemma}
+\begin{proof}
+An additive tree metric has its greatest two sums equal. Each sum changes by at most $2\epsilon$ under an entrywise error of $\epsilon$, so $g>4\epsilon$ implies that the same sum is still uniquely largest.
+\end{proof}
+
+\section{One input defeats every interior weight}
+\begin{theorem}\label{thm:example}
+There is a nine-taxon metric $D$ with $\rhoT(D)=1$ whose unique NJ join $i,j$ has
+\[
+ \rhoT(F_\lambda(D))=1+\tfrac14\min(\lambda,1-\lambda)
+ \quad(0\le\lambda\le 1).
+\]
+The displayed value remains a lower bound after any common merged-row shift. In particular the usual NJ join increases the distance, and no adaptive rule that always uses an interior common weight can ensure nonexpansiveness.
+\end{theorem}
+\begin{proof}
+Let a true tree have cherries $i,a$ and $j,b$, with all four pendant lengths equal to 4. The two cherry parents are connected to $v$ by edges of length $3/2$. An edge of length $17/4$ connects $v$ to $w$, the center of a star of five leaves $x_1,\ldots,x_5$ at distance $1/100$ from $w$. Write $H=4+3/2+17/4+1/100=244/25$. Keep all $x$--$x$ distances $1/50$. Set
+\[
+  D(i,a)=D(j,b)=9,quad D(i,j)=D(i,b)=D(j,a)=10,quad D(a,b)=12,
+\]
+and for every $x$ use $D(i,x)=D(j,x)=H+1$ and $D(a,x)=D(b,x)=H-1$. This is within one of the true tree metric. It is a metric: all pair distances among the four outer taxa lie between 9 and 12, the $x$ distances to any fixed outer taxon are equal, and for any two outer taxa the difference of their $x$ distances is at most two while the sum is at least $2(H-1)>12$. The constructions below also hold with a small positive binary refinement at $w$ keeping all $x$ root distances fixed; the resulting $x$--$x$ changes can be made arbitrarily small compared with the strict $Q$ gap.
+
+The $Q$ scores for types $ij, ia, ib, ab, ix, ax, xx'$ are respectively
+\[
+ -478/5,\quad -473/5,\quad -438/5,\quad -328/5,\quad
+ -233/5,\quad -263/5,\quad -781/10.
+\]
+The symmetric types agree, so $ij$ is the unique global minimum. For the resulting quartet $a,b,u,x$, the sums for $ab|ux$, $au|bx$, and $bu|ax$ are
+\[
+ H+13,\quad H+9-\lambda,\quad H+8+\lambda.
+\]
+Their two gaps from the largest are $4+\lambda$ and $5-\lambda$. All three sums include the merged row once, so their gaps are unchanged under its shift. Lemma~\ref{lem:quartet} gives the desired lower bound for every $\lambda$. At $\lambda=1$ this is an original quartet, proving $\rhoT(D)=1$ with the original reference as an upper bound.
+
+For equality without a shift, by symmetry take $0\le\lambda\le1/2$ and put $t=1+\lambda/4$. Change $D'(a,b)$ and all $D'(u,x)$ by $-t$ and $D'(a,u)$ and all $D'(b,x)$ by $+t$. Leave the remaining distances unchanged. The resulting metric is an additive quartet $bu|ax$, with $x$ replaced by the same five-leaf subtree. Its $b,u,a,x$ quartet limbs are
+\[
+ (11+2\lambda-2t)/2,\quad (7+2t)/2,\quad 6-t,\quad H-7+t
+\]
+and the quartet's interior edge length is $(5-\lambda-2t)/2$. All are positive. For the five $x$ leaves replace the last limb by length $H-7+t-1/100$ to their center, and keep their subtree. This realizes the adjusted distances and gives the upper bound $t$. At $\lambda=1/2$ the output distance is $9/8$, whereas the protected-edge threshold $\beta/4$ with $\beta=17/4$ is $17/16$. This also gives a finite explicit instance of the source's protected-edge failure of the two-sided invariant \cite[Theorem~34]{original}.
+\end{proof}
+
+The two endpoints of $F_\lambda$ are ordinary restrictions with a relabeling, so they are nonexpansive for $\rhoT$ on every input. Theorem~\ref{thm:example} makes these the only fixed common weights with a universal guarantee. Moreover the example is invariant under the simultaneous swap $a\leftrightarrow b$, $i\leftrightarrow j$. A deterministic choice of convex weights equivariant under that swap assigns each endpoint half the weight and therefore amplifies $\rhoT$. A randomized choice of either endpoint with equal probabilities remains nonexpansive pathwise.
+
+\section{Choosing a certified weight}
+Let $L$ be the maximum of the bound from Lemma~\ref{lem:quartet} over any set of examined quartets, with default value zero. Then $L\le\rhoT(D)$. Let $G$ be any reference tree metric on the active taxa. In the implementation it can come from a supplied nonnegative tree, or the ordinary NJ output with each negative branch length set to zero. This is a feasible reference. No assumption about its proximity to a best-fitting tree is required.
+
+\begin{lemma}\label{lem:ref}
+If $G(i,k)-G(j,k)$ is constant over the other taxa $k$, then $F_\lambda(G)$ is additive for every $\lambda\in[0,1]$.
+\end{lemma}
+\begin{proof}
+Project $k$ onto the path $i$ to $j$ in a tree for $G$, at point $o_k$. Then $G(i,k)-G(j,k)=2d(i,o_k)-G(i,j)$. Constancy says that all projections coincide in the positive-length realization, after contracting zero edges if needed. At this point $o$, attach $u$ by a new edge of length $\lambda d(i,o)+(1-\lambda)d(j,o)$. Remove the old leaves; the resulting metric is the required $F_\lambda(G)$.
+\end{proof}
+
+Check the condition of Lemma~\ref{lem:ref} and the untouched entry errors $|D(k,l)-G(k,l)|\le L$. If these pass, intersect $[0,1]$ with the intervals
+\[
+ \left|\lambda(D(i,k)-G(i,k))+(1-\lambda)(D(j,k)-G(j,k))\right|\le L
+ \qquad(k\notin\{i,j\}).
+\]
+Choose the point in that interval nearest a desired weight, such as $1/2$. If the interval is empty or one of the checks failed, choose either endpoint. Update $G$ by the same chosen $F_\lambda$.
+
+\begin{theorem}\label{thm:guard}
+This rule maintains an additive $G$ and never increases $\rhoT(D)$ over successive reductions. It can choose a strictly interior weight on nonadditive inputs.
+\end{theorem}
+\begin{proof}
+An accepted interval supplies the additive $F_\lambda(G)$ at distance at most $L\le\rhoT(D)$ from the new matrix. An endpoint restricts both input and reference, and restriction cannot increase distance to the set of tree metrics. This proves the invariant. For an example where a true-cherry step admits interior weights, consider the noisy metric and reference in Theorem~\ref{thm:example} and apply the weight rule to $i,a$. Its reference differences are constant, $L=1$ and every entry error relative to the reference is at most one, so the entire interval is certified. The rational implementation also exercises interior choices at globally selected pairs on noisy data.
+\end{proof}
+
+The interval computation uses linear work once the untouched entries have been scanned. Evaluating a fixed number of quartets per step keeps the full algorithm at $O(n^3)$ arithmetic operations with a dense $Q$ scan. Examining every quartet strengthens the certificate but can cost $O(n^5)$ over the run. The method compares lower and upper bounds. It requires no exact nearest-tree optimization, which is NP-hard in general \cite{fit}.
+
+\section{A protected split survives any adaptive convex weights}
+\begin{theorem}\label{thm:edge}
+Fix a split $A|B$ of a tree metric with a positive interior edge of length $\beta$. Suppose $D$ is $A|B$-consistent in the sense of the source Definition~24: cross errors have absolute value less than $\beta/4$, and same-side errors are less than $\beta/4$ from above. Then global $Q$ selection with arbitrary shared weights in $[0,1]$ on all reductions recovers $A|B$.
+\end{theorem}
+\begin{proof}
+While both sides have at least two active leaves, the source Proposition~27 excludes a cross-split global minimizer. Suppose $i,j$ are both in $A$. Let $o$ be the projection of the protected edge onto the $i$--$j$ path. Replace $i,j$ by $u$ attached at $o$ with length $\lambda d_T(i,o)+(1-\lambda)d_T(j,o)$. For every $k\in B$, the two original paths to $k$ pass through $o$, so the new reference entry exactly equals $F_\lambda(d_T)(u,k)$. For $k\in A$ the new reference entry is at least $F_\lambda(d_T)(u,k)$ by the triangle inequality for paths through $o$. The convex combinations of the measurement errors preserve the absolute bound across the split and the upper bound inside it. The protected edge survives until one side is represented by one cluster, and any fused reference edges can only increase its length. The protected split has then already been recorded in the join history. This proves the result with unshifted rows. The common shifts of the usual reduction preserve the subsequent $Q$ order for the same weights, by row-shift invariance and linearity.
+\end{proof}
+
+This extends the source's midpoint reduction argument to arbitrary common convex weights, including weights chosen by the certificate. For the full topology, one also obtains the usual positive-tree safety region: if the input error is below half the shortest edge of a positive binary tree, apply Atteson's first-step cherry guarantee \cite{atteson}. At any true-cherry merge the weighted reference reduction is additive, preserves the supremum error bound, and replaces the two limbs by a convex average. This keeps the minimum reference edge at least as long. Induction yields the exact topology. Recovery of branch lengths on general noisy data and a guarantee of smaller topological error beyond the protected radius are outside the result.
+
+\begin{thebibliography}{9}
+\bibitem{original} R. Mihaescu, D. Levy, and L. Pachter. Why neighbor-joining works. \emph{Algorithmica}, 54:1--24, 2009. \href{https://doi.org/10.1007/s00453-007-9116-4}{doi:10.1007/s00453-007-9116-4}.
+\bibitem{bionj} O. Gascuel. BIONJ: An improved version of the NJ algorithm based on a simple model of sequence data. \emph{Molecular Biology and Evolution}, 14:685--695, 1997. \href{https://doi.org/10.1093/oxfordjournals.molbev.a025808}{doi:10.1093/oxfordjournals.molbev.a025808}.
+\bibitem{fit} R. Agarwala, V. Bafna, M. Farach, M. Paterson, and M. Thorup. On the approximability of numerical taxonomy (fitting distances by tree metrics). \emph{SIAM Journal on Computing}, 28(3):1073--1085, 1999. \href{https://doi.org/10.1137/S0097539795296334}{doi:10.1137/S0097539795296334}.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining methods of phylogenetic reconstruction. \emph{Algorithmica}, 25:251--278, 1999. \href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+\end{thebibliography}
+\end{document}
