@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Random-local BioNJ with exact output frequencies and a quartet guard}
+\author{Directed and curated by V. L. Tanh\\Draft research and formalization assisted by OpenAI Codex}
+\date{Draft for \texttt{zhang2008.3}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Zhang and Sun proposed applying their random-local neighbor-selection rule to other phylogenetic methods and using the resulting topology proportions to assess reliability. We transfer the rule to BioNJ and compute exact conditional topology and split probabilities. A sharp bound shows that reciprocal row minima alone can join a false cherry with probability $(n-4)/n$ on an exact additive $n$-leaf tree. In a caterpillar family a single false split receives at least this frequency. A quartet guard based on the original distances makes every run recover the true tree whenever the distance error is less than half the shortest internal edge length. An observed quartet-margin version certifies a fully guarded run against all binary additive trees within a supplied distance error.
+\end{abstract}
+
+\section{The random-local transfer}
+Zhang and Sun \cite[\S2.2.2, pp. 119--120 and \S4.2, p. 125]{zhang} choose a uniformly random active taxon at each step. They repeatedly go to the minimum entry in that taxon's row of the neighbor-joining $Q$ matrix, until an edge is chosen in both directions. They join the resulting pair, proceed until three active clusters remain, and report the number of sampled topologies and the most frequently returned topology's proportion. The discussion invites applying this selection rule to other reconstruction methods.
+
+We retain this selection rule and use Gascuel's BioNJ variance reduction \cite[Eq. (4) and Eqs. (9)--(10)]{gascuel}. For $m$ active clusters let $D$ be the distance matrix, $V$ the variance matrix, and $R_i=\sum_k D_{ik}$. Define
+\[
+ Q(i,j)=(m-2)D_{ij}-R_i-R_j .
+\]
+Choose once a total ordering of the unordered pairs, implemented by a lexicographic order on the cluster representatives. At every step break ties by this common order. A step may optionally restrict the permitted pairs to an undirected graph and draw only from vertices incident to at least one permitted edge. If the guard defined below permits no pairs, the implementation falls back to the unguarded graph and reports that this step was unguarded.
+
+For the chosen pair $i,j$, let the estimated limbs be
+\[
+ \ell_i=\frac{D_{ij}+(R_i-R_j)/(m-2)}{2},
+ \qquad \ell_j=D_{ij}-\ell_i .
+\]
+When $V_{ij}>0$ set $\lambda$ to the projection of
+$1/2+\sum_{k\ne i,j}(V_{jk}-V_{ik})/[2(m-2)V_{ij}]$ onto $[0,1]$.
+BioNJ reduces the matrices by
+\[
+\begin{split}
+ D_{uk}&=\lambda(D_{ik}-\ell_i)+(1-\lambda)(D_{jk}-\ell_j),\\
+ V_{uk}&=\lambda V_{ik}+(1-\lambda)V_{jk}-\lambda(1-\lambda)V_{ij}.
+\end{split}
+\]
+Take $V=D$ initially unless a variance matrix is supplied, since the common scaling of all variances cancels in the choice of $\lambda$. The implementation minimizes the same total variance on $[0,1]$ at the better endpoint when the quadratic is concave or nonconstant linear. For a constant objective choose $1/2$. Choosing $\lambda=1/2$ everywhere gives the Zhang--Sun NJ reduction for distances.
+
+\begin{lemma}\label{lem:basins}
+The row-minimum walk reaches a reciprocal pair from every eligible starting vertex. If $b(e)$ starts reach pair $e$, its probability of being selected is $b(e)/\sum_f b(f)$. These transition probabilities give the exact topology and split frequencies of random-local NJ or BioNJ for a fixed input and tie order.
+\end{lemma}
+\begin{proof}
+When a walk does not immediately reverse, its next unordered pair is strictly smaller in the common $(Q,\text{tie order})$ ordering. The previous edge was also permitted in the current row. Finite strict descent forces immediate reversal eventually. Each eligible vertex lies in one reciprocal pair's basin, giving the formula. For the distribution of full trees, branch on the possible joins with these weights. A correct cache key includes the active blocks, their distance and variance matrices, and any minimum margin used by the guard. One can cache the law of future splits and add the already chosen splits separately. Each stage reduces the number of active clusters by one. The distribution is therefore a finite weighted sum, even when distinct join orders lead to the same topology.
+\end{proof}
+
+Computing all scores costs $O(m^2)$ and the basin assignment can be made linear in the successor graph size after row minima have been found. Unguarded sampling uses $O(n^3)$ arithmetic operations per run. Exact recursive evaluation can require exponentially many states. The included rational implementation computes those frequencies on small inputs and allows independent sampled runs for larger inputs. With $R$ runs the empirical frequency of any fixed split estimates its conditional frequency with two-sided error bound $2\exp(-2R\eta^2)$ for tolerance $\eta$ by Hoeffding's inequality. This quantifies seed-induced variation with the input held fixed.
+
+\section{Sharp false-join bound on exact tree metrics}
+Consider a positive-edge additive metric on an unrooted binary tree, with at least four leaves. If edge $e$ divides the leaves into sides $A,B$ and has length $w_e$, its contribution to $-Q(i,j)/2$ is $w_e$ when $i,j$ lie on opposite sides, $|B|w_e$ when both lie in $A$, and $|A|w_e$ when both lie in $B$. This follows by substituting the edge indicator in the row sums. Pendant lengths contribute a common constant to every pair.
+
+\begin{theorem}\label{thm:sharp}
+At the first step on an exact positive additive binary tree with $n\ge4$, the probability of choosing a noncherry under the unguarded reciprocal rule is at most $(n-4)/n$. For each $n\ge6$ the bound is attained. Moreover there are inputs on which one false split occurs in the output with probability at least $(n-4)/n$, under either the NJ or BioNJ reduction. No false join is possible on four or five leaves.
+\end{theorem}
+\begin{proof}
+For a true cherry $i,j$, no internal edge separates $i$ from $j$. Comparing the pairs $i,j$ and $i,k$, only internal edges separating $j$ from $k$ can change the score. Each strictly favors $i,j$ because the opposite side has at least two leaves. At least one such internal edge exists by binary branching. Thus each leaf of a true cherry strictly prefers its sibling. An unrooted binary tree has at least two disjoint cherries, for example at the endpoints of a longest path between internal vertices. They supply at least four starts that select true cherries. For five leaves there is at most one remaining leaf and it cannot be part of a reciprocal false pair. For four leaves all starts are protected. On a true cherry the NJ limb estimates are exact and every $\lambda$ in the distance reduction gives the contracted additive metric.
+
+For sharpness, take a caterpillar whose terminal pairs are $a,b$ and $c,d$, and with middle singleton leaves $x_1,\ldots,x_{n-4}$ in that order. Let the two external internal edges isolating the terminal pairs have lengths $M$, and the edges between $x_i$ and $x_{i+1}$'s attachment vertices have lengths $w_i=n^{i-1}$. Choose $M=n(1+\sum_i w_i)$, and all pendant lengths positive. For a row of a middle leaf, a middle candidate has score contribution $4M$ from the external edges, while a terminal candidate has $3M$. The remaining internal edges can change the score difference by less than $M$, so the middle row chooses within the middle set. Within that set a more distant candidate in either direction loses to the adjacent candidate in that direction, by the split contribution formula. Relative to an all-same-side contribution, crossing the left edge from row $x_i$ to $x_{i-1}$ costs $i w_{i-1}$, while crossing to $x_{i+1}$ costs $(n-3-i)w_i$. At each interior index the left cost is strictly smaller. The leftmost middle row points to $x_2$ and the rightmost points left. Hence all middle starts end at the sole middle reciprocal pair $x_1,x_2$. This pair is a noncherry. Joining it records the false split $\{x_1,x_2\}$ versus the rest, which no later reduction removes. All four terminal starts select their true siblings. This proves attainment and the false-split bound independently of the reduction used.
+\end{proof}
+
+For a six-leaf caterpillar, the middle reciprocal minimum is already strict when each external internal edge is more than twice the central one. Both outer pairs are true cherries. An outer-first run reduces to at most five leaves and reconstructs the correct tree. The raw procedure therefore produces the correct topology with probability $2/3$ and false topologies with total probability $1/3$. The rational Python checks include the six-leaf instance and the construction through 26 leaves.
+
+Evans, Sheneman and Foster already identified a reciprocal noncherry in their Fig.~1 and added a distance-based check to relaxed NJ \cite[p. 787]{evans}. Thus Theorem~\ref{thm:sharp} concerns the raw rule in Zhang--Sun, whose Appendix~B asserts uniqueness on additive inputs \cite[pp. 126--127]{zhang}. It does not apply to the checked RNJ implemented in Clearcut \cite{sheneman}. The new bound quantifies the failure probability for random-start reciprocal minima under both NJ and BioNJ reductions.
+
+\section{A quartet guard that uses the original distances}
+At each join maintain a representative leaf of each active cluster. Use the smaller representative of a joined pair under the fixed label order and remove the other from the representative set. Compute guard evidence from the original measured matrix $D^0$ restricted to these representatives, even though the row scores and reduction use the current BioNJ matrices. For threshold $h\ge0$ permit $i,j$ if for every other two distinct representatives $k,l$,
+\[
+ D^0_{ij}+D^0_{kl}+h <
+ \min(D^0_{ik}+D^0_{jl},D^0_{il}+D^0_{jk}).
+\]
+Apply the random-local row rule only among permitted pairs when the permitted graph is nonempty. The strict criterion alone does not force agreement on arbitrary measured inputs.
+
+\begin{theorem}\label{thm:guard}
+Suppose $D^0$ is within $\delta$ in entrywise maximum norm of a positive additive binary tree metric, and the true tree's minimum internal edge length exceeds $2\delta$. With $h=0$, every seed sequence of guarded local BioNJ or NJ recovers the true unrooted topology and uses the guard at every join. More generally, for any $\delta\ge0$, a run with $h=4\delta$ and no fallback is correct for every positive additive binary metric within $\delta$ of $D^0$.
+\end{theorem}
+\begin{proof}
+In a binary quartet the two larger sums exceed the smaller one by twice the internal quartet path length. A difference of two sums changes by at most $4\delta$. Under the first hypothesis every induced quartet has internal path length greater than $2\delta$, so the sign of both comparisons with its smaller sum survives. A pair is a cherry exactly when all quartets containing that pair place it on the same side of the quartet split. If the pair is a noncherry, choose one witness leaf in the side subtree at each end of its nontrivial connecting internal path. Those witnesses give a quartet with the wrong split for the pair. Thus the guard permits exactly the true cherries in the representative restriction.
+
+After a true cherry is compressed in the reconstructed topology, retaining one of its representative leaves and restricting the original tree to the new representative set induces exactly the current contracted topology. This follows by pruning the other leaf and suppressing the resulting degree-two vertex. In the original metric any resolved quartet on remaining representatives still has internal path at least as long as the shortest original internal edge. Induct on the joins and finish with the unique three-leaf topology. The proof uses no error bound on the reduced BioNJ matrices. With $h=4\delta$, every accepted strict quartet comparison stays strict under the given perturbation regardless of the shortest edge. The same induction proves the second conclusion when no fallback occurs.
+\end{proof}
+
+The first estimate has the half-edge form familiar from Atteson's NJ radius \cite{atteson}, here based on internal edges and a separate data guard. One can populate a counter of failing quartets for each pair in $O(n^4)$ arithmetic operations and $O(n^2)$ storage. When a representative is deleted, subtract its contributions by visiting each triple of surviving representatives once. A run costs $O(n^4)$ arithmetic operations, including all updates. The computational check reports whether every join in a returned tree used the guard. With external uncertainty bounds and the positive additive model, the margin criterion can establish correctness. Raw seed frequencies are also available and describe reproducibility on a given matrix.
+
+\begin{thebibliography}{9}
+\bibitem{zhang} W. Zhang and Z. Sun. Random local neighbor joining: A new method for reconstructing phylogenetic trees. \emph{Molecular Phylogenetics and Evolution}, 47:117--128, 2008. \href{https://doi.org/10.1016/j.ympev.2008.01.019}{doi:10.1016/j.ympev.2008.01.019}.
+\bibitem{gascuel} O. Gascuel. BIONJ: An improved version of the NJ algorithm based on a simple model of sequence data. \emph{Molecular Biology and Evolution}, 14:685--695, 1997. \href{https://doi.org/10.1093/oxfordjournals.molbev.a025808}{doi:10.1093/oxfordjournals.molbev.a025808}.
+\bibitem{evans} J. Evans, L. Sheneman and J. Foster. Relaxed neighbor joining: A fast distance-based phylogenetic tree construction method. \emph{Journal of Molecular Evolution}, 62:785--792, 2006. \href{https://doi.org/10.1007/s00239-005-0176-2}{doi:10.1007/s00239-005-0176-2}.
+\bibitem{sheneman} L. Sheneman, J. Evans and J. A. Foster. Clearcut: A fast implementation of relaxed neighbor joining. \emph{Bioinformatics}, 22:2823--2824, 2006. \href{https://doi.org/10.1093/bioinformatics/btl478}{doi:10.1093/bioinformatics/btl478}.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining methods of phylogenetic reconstruction. \emph{Algorithmica}, 25:251--278, 1999. \href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+\end{thebibliography}
+\end{document}
