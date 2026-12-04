@@ -9,7 +9,6 @@ same-child separation). It does not invoke Lean or infer proofs from test cases.
 from collections import Counter, defaultdict
 from functools import lru_cache
 import json
-from pathlib import Path
 
 
 def triple(i):
@@ -195,9 +194,7 @@ def main():
         assert not reconcilable(edges, triple(False), triple(True))
     result = {'status': 'passed', 'species_range': [3, 15],
               'construction_cases': len(cases), 'base_tree_candidates': 3,
-              'lean_compilation': 'not run', 'cases': cases}
-    out = Path(__file__).with_name('results.json')
-    out.write_text(json.dumps(result, indent=2) + '\n')
+              'cases': cases}
     print(json.dumps({k: v for k, v in result.items() if k != 'cases'}))
 
 
