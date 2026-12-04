@@ -20,7 +20,7 @@ lemma bit_mono {P Q : Prop} (h : P → Q) : bit P ≤ bit Q := by
 lemma anchorCount_eq {α : Type} {N : GallCode (Taxon α)} (h : Scaffold N) :
     anchorCount N = 4 := by
   rcases h with ⟨h2,h4,h3,h7⟩
-  simp [anchorCount,bit,h2,h4,h3,h7]
+  norm_num [anchorCount,bit,h2,h4,h3,h7]
 
 lemma anchorCount_le {α : Type} (N : GallCode (Taxon α)) : anchorCount N ≤ 4 := by
   have h2 := bit_le_one (Displays N a b z)
@@ -46,7 +46,7 @@ lemma guardCount_le {α : Type} (N : GallCode (Taxon α)) (v : α) :
 
 lemma good_guardCount {α : Type} {N : GallCode (Taxon α)} {v : α} (h : Good N v) :
     guardCount N v = 2 := by
-  simp [guardCount,bit,h.1,h.2]
+  norm_num [guardCount,bit,h.1,h.2]
 
 lemma bad_guardCount {α : Type} {N : GallCode (Taxon α)} {v : α} (h : ¬Good N v) :
     guardCount N v ≤ 1 := by
@@ -140,6 +140,9 @@ theorem repair {n : ℕ} {W : Weights n} (hW : Nonnegative W)
     have ho := orderScore_nonnegative hW (fun _ => 0)
     unfold networkScore
     linarith
+
+local instance canonicalHeightNeZero {n : ℕ} (r : Fin n → ℕ) :
+    NeZero (canonical r).height := ⟨by simp [canonical]⟩
 
 lemma canonical_before {n : ℕ} (r : Fin n → ℕ) (x y : Taxon (Fin n)) :
     Before (canonical r) 0 x y := by
