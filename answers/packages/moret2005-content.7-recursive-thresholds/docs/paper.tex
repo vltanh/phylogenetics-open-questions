@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Certified threshold schedules for recursive disk covering}
+\author{OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Moret, Tang and Warnow ask how to relate thresholds at successive levels of recursive disk covering. For DCM1 maximal-clique disks under an exact additive metric, we give an exact interval of locally topology-preserving thresholds, and show that all recursive subproblems lie in a family of at most $\binom n2+n$ taxon sets. This yields exact polynomial scheduling for a prescribed leaf cap, minimum depth, or additive work. On exact signed inversion metrics, a fixed shrink factor for distance thresholds fails even when a viable schedule exists. The original DCM-GRAPPA uses DCM2 and scales a disk cardinality cap. We exhibit an exact inversion-metric input on which eligible DCM2 clique-separator disk sizes increase past a cap and then decrease, skipping a topology-preserving split if the scan stops at the first violation.
+\end{abstract}
+
+\section{Which threshold is being changed?}
+Moret, Tang and Warnow \cite[\S12.3.3, pp. 19--20 in the author copy]{chapter} describe recursive DCM-GRAPPA using the DCM1 maximal-clique decomposition, with a goal of at most 14 taxa per final disk. They ask how the threshold at one level should relate to the threshold at the level below. The original implementation paper by Tang and Moret \cite[pp. i307--i310]{grappa} identifies its decomposition as DCM2. Its 320-taxon example scans distance thresholds upward from the first connected threshold and stops when the largest disk exceeds 30. It invokes recursion for disks larger than 12 and scales the \emph{allowed disk cardinality} by $2/3$ at each recursive call. The article also describes a 13-taxon practical limit elsewhere. We use a general integer leaf cap $k$ and analyze the two decomposition rules separately.
+
+Given dissimilarities $d$, let $G_q(S)$ have vertex set $S$ and an edge for each pair at distance at most $q$. The rules start with a connected threshold graph and work with a chordal completion when needed. DCM1 uses maximal cliques as disks \cite[\S3.1]{dcm}. DCM2 chooses a maximal clique $X$ that is a vertex separator and forms disks $X\cup A_i$ for the connected components $A_i$ of the graph after deleting $X$. The specified separator minimizes the largest such disk \cite[p. 122]{dcm2}. For an exact additive metric the threshold graph is already chordal \cite[Lemma 3]{dcm}. We then use it unchanged. For general metrics, a bound on a raw threshold need not bound the diameter of a clique after fill. Our exact recursion statements use the unfilled additive graph.
+
+We call a fixed disk cover topology preserving for a reference binary tree $T|S$ if the list of its exact induced disk trees determines $T|S$ uniquely among binary trees on $S$. This criterion tests what remains available to the merger once the cover is chosen. Alternative topologies may have other branch lengths and distances. Reconstruction and scheduling from an exact tree metric are already easy if one may bypass the disk hierarchy entirely. Here the metric is used to certify the hierarchy and the guarantee for rebuilding the topology from exact disk trees. The guarantee conditions on exact terminal topologies. GRAPPA's terminal reconstruction error on general rearrangement histories is a separate issue.
+
+\section{The exact DCM1 threshold interval}
+Let $T$ be an unrooted binary tree with positive lengths and leaf set $V$. Let $T|S$ retain path lengths when suppressing degree-two vertices. For each internal edge $e$ of $T|S$, choose the nearest leaf to the endpoint in each of the four components incident to $e$, breaking ties by one fixed order of the taxa. Denote the resulting four-set by $Q_e(S)$ and put
+\[
+   r(S)=\max_e \operatorname{diam}_d Q_e(S),
+   \qquad D(S)=\operatorname{diam}_d S.
+\]
+For $|S|\ge4$, these are finite values drawn from current leaf-pair distances. With consistent tie breaking, the representative quartets of a positive weighted binary tree are definitive, and they can be ordered so the first has four labels and each subsequent quartet adds exactly one \cite[Lemma 2, Claim 4]{erdos}. Their scopes therefore cover and connect all $S$.
+
+\begin{theorem}\label{thm:interval}
+For $|S|\ge4$, the unfilled maximal-clique cover at $q$ is topology preserving exactly when $q\ge r(S)$. The three conditions of connectivity, strict progress, and topology preservation hold together exactly when
+\[
+     r(S)\le q < D(S)
+\]
+Any schedule meeting these conditions at each internal node has strictly decreasing distance thresholds along its recursive branches, and it recovers the true topology from exact terminal trees with a merger that returns the unique compatible tree.
+\end{theorem}
+\begin{proof}
+When $q\ge r(S)$ each representative quartet is a clique and is in a maximal clique. Their exact topologies determine the full tree. Their connecting scopes also imply $G_q(S)$ is connected. The original strict-consensus DCM1 merge has its exact-topology guarantee under the same containing-graph condition when given exact local trees \cite[Theorem 4]{dcm}.
+
+For the converse, choose $e$ such that $q<\operatorname{diam}_d Q_e(S)$. Any four leaves using all four incident components have diameter at least the representative diameter: replacing an incident leaf by a nearest one weakly shortens all three of its cross-component distances. No disk clique at $q$ intersects all four components of $e$. A nearest-neighbor interchange at $e$ leaves all disk restrictions unchanged, since a restriction seeing at most three incident components suppresses the central resolution. Thus at least two trees agree with the exact disk trees. Finally $q\ge D(S)$ gives a complete graph and a single disk equal to $S$, and $q<D(S)$ rules that disk out. Each child disk $C$ has $D(C)\le q(S)$, so its own progressing threshold satisfies $q(C)<D(C)\le q(S)$. Induct from the terminal trees to rebuild the parent trees.
+\end{proof}
+
+The minimum connected threshold for a dissimilarity matrix is the largest edge value of a minimum spanning tree on the relevant taxa, or equivalently the first distance permitting a spanning tree. The preceding theorem shows connectivity already holds at $r(S)$ in the exact DCM1 case. It may hold much earlier than a topology-preserving threshold.
+
+\section{A polynomial schedule over all recursive histories}
+View a positively weighted tree as a metric space with points along the edges. For $a,b$ let $M(a,b)$ be the closed ball centered at their midpoint with radius $d(a,b)/2$. For $a=b$, take the singleton ball. Chalopin et al. use the same diameter compression for ball samples in metric trees \cite[\S3]{compression}. We use the resulting intersection closure to count all recursive DCM1 states.
+
+\begin{lemma}\label{lem:balls}
+If $S$ is the trace on $V$ of an intersection of closed balls and $a,b\in S$ realize the diameter of nonempty $S$, then $S=V\cap M(a,b)$. In particular, any maximal clique of $G_q(S)$ is the trace on $S$ of such a ball.
+\end{lemma}
+\begin{proof}
+For the midpoint $m$ of $[a,b]$ and every tree point $x$,
+\[
+    \max(d(a,x),d(b,x))=d(m,x)+d(a,b)/2.
+\]
+Project $x$ to the path $[a,b]$ to verify the identity. If a ball $B(c,R)$ contains $a,b$, the same identity gives $d(c,m)+d(a,b)/2\le R$, so it contains all of $M(a,b)$ by the triangle inequality. Every point of $S$ lies in $M(a,b)$ by the identity and the diameter property. Hence the trace equals $S$. The argument also applies when $S$ is a singleton. For an arbitrary maximal clique $K$ of $G_q(S)$, apply the diameter property to $K$ itself. Each other leaf of $S$ in $M(a,b)$ has distance at most $\operatorname{diam}(K)\le q$ from all of $K$. It would enlarge the clique, so no such leaf exists.
+\end{proof}
+
+\begin{theorem}\label{thm:dp}
+All disks attainable by recursive DCM1 for an exact additive metric on $n$ leaves belong to a family with at most $\binom n2+n$ sets. One can decide in polynomial time whether a schedule exists from $V$ to disks of size at most $k$, with a topology-preserving connected proper cover at every internal node. One can also construct a minimum-depth schedule or minimize a nonnegative cost summed over disk occurrences.
+\end{theorem}
+\begin{proof}
+The initial set $V$ is itself the trace of its diameter ball. Every child is the intersection of its parent's trace with a ball by Lemma~\ref{lem:balls}. Thus every reachable set is the trace of a diameter ball from a pair of its taxa or a singleton. Enumerate this state family. For each set $S$ enumerate levels $q$ equal to distinct current pair distances in $[r(S),D(S))$. Between these breakpoints the graph is unchanged. Compute the children $\mathcal C_q(S)$ as the maximal cliques of the chordal graph. Alternatively intersect $S$ with every pair diameter ball of elements of $S$ and keep only inclusion-maximal nonempty traces of diameter at most $q$. The lemma ensures this yields every maximal clique. Both enumeration methods are polynomial.
+
+In increasing order of cardinality, assign $H(S)=0$ for $|S|\le k$, and otherwise
+\[
+   H(S)=1+\min_q\ \max_{C\in\mathcal C_q(S)}H(C),
+\]
+where the minimum over no legal choices is infinite. Children are proper subsets. Induction gives the optimum by minimizing over the first threshold and then choosing an optimum independently for each child. A finite root value certifies feasibility and stored minimizing choices specify a schedule. For additive work the same proof uses a sum over children, plus the assigned local cost of executing a stop or a split. A count of occurrences measures the unrolled schedule, which can be stored as a directed acyclic graph. Repeated disks can be reused in an implementation, but globally optimizing work with such sharing is a different objective.
+\end{proof}
+
+Here $r(S)$ can be computed by restricting an exact realization of the additive input and taking nearest leaves. Standard additive tree reconstruction from the exact matrix can supply that realization if it is not given. The method certifies exact topology preservation at each step; a hierarchy whose terminal disks already determine the root may sometimes succeed while failing that stronger local condition. To optimize the smallest achievable largest terminal disk, allow stopping at $|S|$ and take the smaller of that value and the minimum over thresholds of the maximum child value.
+
+\section{Distance thresholds have no universal shrink factor}
+\begin{proposition}\label{prop:ratios}
+For every cap $k\ge5$ and $c<1$, there is a positive integer binary tree metric with an admissible DCM1 schedule for that cap in which every admissible schedule has a parent--child pair of nonterminal disks with $q(C)>c\,q(S)$.
+\end{proposition}
+\begin{proof}
+Take a spine with dense vertices at $0,1,\ldots,m-1$ for $m\ge k$, and one more spine vertex separated from $m-1$ by an edge of length $L>m$. Put a cherry at each end and one pendant leaf at every other spine vertex. Give each pendant length $M$ and each dense spine edge length one. Let $C$ be the set of $m+1$ dense leaves, excluding the far cherry. At the root, the largest representative diameter is $2M+L+2$. For the edge between $m-2$ and $m-1$, the quartet spans the last three dense positions and a far leaf. The long edge itself gives diameter $2M+L+1$, and all earlier edges give at most $2M+3$. At $q(S)=2M+L+2$, the maximal cliques are $C$ and the five leaves comprising the three rightmost dense leaves and the far cherry. The dense child has $r(C)\le2M+3$, with at most five leaves per clique at that threshold. Thus an admissible schedule exists.
+
+In every legal root split the dense set is a clique because its diameter is $2M+m-1$. The far leaves have identical distances to dense leaves and are adjacent to one another. Extending $C$ by one would therefore make the entire root a clique, violating strict progress. Hence $C$ is a mandatory child in every admissible schedule. It exceeds the cap. Every threshold at $C$ is at least $2M$, and every root threshold is less than the root diameter $2M+L+m-1$. Fixing $m,L$ and increasing $M$ makes the ratio exceed any $c<1$.
+\end{proof}
+
+There are also arbitrary-metric inputs with no progressing connected threshold at all. If all off-diagonal distances are the same and $n>k$, the raw graph changes from having no edges to being complete. Neither DCM1 nor DCM2 can start a connected proper decomposition under the original connectedness requirement. The same obstruction occurs for positive binary additive ultrametrics: give all leaves the same distance from the root of a rooted binary tree. Distances across its two root clades equal the diameter, so no smaller threshold connects them. Suppressing the root produces a positive unrooted binary tree metric.
+
+\section{DCM2 and the first-violation stopping rule}
+The polynomial diameter-ball argument applies to maximal-clique disks. DCM2 disks can include nonadjacent taxa. In the special case where $G_q$ is described by an ordered list of positions and a cutoff on position differences, every maximal clique is a contiguous interval in that order. If the graph is connected, deleting a maximal clique separator leaves exactly the nonempty segments on either side, each connected by consecutive edges. The two disks are a prefix and a suffix of the current interval. Thus all reachable DCM2 disks are intervals and there are at most $n(n+1)/2$. For this setting the same recursion over states, thresholds, and tied minimizing separators computes an optimum over any polynomially testable local certificate, for example containing every representative quartet in a child. Such ordered threshold graphs arise on caterpillars with equal pendants; the example below also uses tightly related groups with the same threshold neighborhood. For general inputs, enumerating all subset states gives a finite exact recurrence for a fixed completion algorithm and a specified local certificate, without the polynomial bound.
+
+\begin{proposition}\label{prop:cap}
+The optimal largest DCM2 disk size can cross above 14 and then fall to 14 at a higher threshold, even on an integer binary tree metric. The first connected cover and all covers before the first violation in the example fail to determine the topology from exact disk trees. A later cover under the same cap does determine it.
+\end{proposition}
+\begin{proof}
+Use a binary caterpillar with nine indexed leaves, on spine positions
+\[
+  (4,4,6,48,57,133,134,188,188).
+\]
+The two duplicated positions are the terminal cherries. Let the distance from a spine position to its leaf be $M$. Replace each of leaves $1,2,3,4$ by a binary three-leaf clade with every leaf still at distance $M$ from the same spine position, using positive integral lengths and $M\ge4$. The nine indexed groups have sizes $(3,3,3,3,1,1,1,1,1)$. All across-group distances equal $2M$ plus the difference in position. Within a group the distances are less than $2M$. At the three levels in the table, all members of a group have the same closed neighborhood, so all maximal cliques and valid separator components can be computed on the nine ordered groups. A separator $[i,j]$ with groups on both sides produces disks $[1,j]$ and $[i,9]$.
+\[
+\begin{array}{c|c|c}
+ q-2M & \text{maximal clique separators} & \text{minimum largest disk}\\ \hline
+ 76 & [5,6] & 14\\
+ 77 & [5,7] & 15\\
+ 85 & [4,6],\ [5,7] & 14
+\end{array}
+\]
+For example, at 85 the winning separator $[4,6]$ gives disk sizes 14 and 8. The first connected level is 76 because it bridges the largest consecutive gap, and the first subsequent breakpoint is 77. The two disks at 76 cannot distinguish the spine edge between 57 and 133, because the first misses the far-right wing and the second misses the far-left wing. At 85, every representative quartet has its groups in a block of at most four consecutive indices. For spine edges this follows by taking the adjacent groups in each wing, and for internal edges in a replacement clade it follows because any needed outside leaf is at a nearest neighboring group. Equal-position ties can be taken by a fixed order that prefers the original lower group index. The overlap then consists of groups 4 through 6, and a block of at most four consecutive indices is included in one of the two disks. By the representative quartet theorem, these exact disk trees determine the topology. The first-violation scan exits at 77 and skips 85.
+\end{proof}
+
+The table concerns exact topology information and the stated clique-separator criterion. Empirical parsimony scores and GRAPPA reconstruction errors on disks remain separate questions. It shows why an exact schedule in this model must consider levels after a cardinality violation or use a separate proof of what can be skipped.
+
+\section{Realization by signed inversions}
+\begin{proposition}\label{prop:embed}
+Every positive integer tree metric on labeled leaves is realized as the pairwise signed inversion distances of circular single-copy genomes of equal content. The constant-distance obstruction and Propositions~\ref{prop:ratios} and~\ref{prop:cap} thus apply to signed inversion distances.
+\end{proposition}
+\begin{proof}
+Choose a root in the metric tree at a vertex. For every edge of length $h$, allocate $h$ distinct variable markers, with no marker allocated to two edges. Put all variable markers in one fixed circular order, separating consecutive variable markers by distinct fixed guards. Keep every guard positively oriented. In each leaf genome, flip precisely those variable signs allocated to edges on its root path. The number $s$ of differing signs between two leaves equals their tree distance, since only edges on their joining path contribute. Singleton inversions give an upper bound of $s$.
+
+An extremity adjacency is an unordered pair of the two marker ends that join at a circular boundary. The two adjacent extremity pairs at each differing variable marker both change. Guards ensure no changed adjacency is charged to two variables, so exactly $2s$ adjacencies in the starting genome are absent from the target. An inversion changes at most two extremity adjacencies, its two boundaries; the internal joints persist under reversing order and signs together. Thus at least $s$ inversions are required. Rotation and reversal of the whole circular representation preserve adjacency sets and do not weaken the bound. Take the unit star to realize the constant-distance example. The DCM2 cap example is invariant under a strictly increasing transformation on the realized distances because its sequence of threshold graphs is preserved.
+\end{proof}
+
+\section*{Attribution}
+Bernard M. E. Moret, Jijun Tang and Tandy Warnow posed the question. OpenAI Codex derived and drafted the result under The-Anh Vu-Le's direction.
+\begin{thebibliography}{20}
+\raggedright
+\bibitem{chapter} B. M. E. Moret, J. Tang and T. Warnow. Reconstructing Phylogenies from Gene-Content and Gene-Order Data. In \emph{Mathematics of Evolution and Phylogeny}, 2005. \href{https://doi.org/10.1093/oso/9780198566106.003.0012}{Chapter DOI}. \href{https://www.cs.unm.edu/~moret/poincare_survey.pdf}{Author copy}.
+\bibitem{grappa} J. Tang and B. M. E. Moret. Scaling up accurate phylogenetic reconstruction from gene-order data. \emph{Bioinformatics} 19, i305--i312, 2003. \href{https://doi.org/10.1093/bioinformatics/btg1042}{doi:10.1093/bioinformatics/btg1042}.
+\bibitem{dcm} D. H. Huson, S. M. Nettles and T. Warnow. Disk-Covering, a Fast-Converging Method for Phylogenetic Tree Reconstruction. \emph{Journal of Computational Biology} 6, 369--386, 1999. \href{https://doi.org/10.1089/106652799318337}{doi:10.1089/106652799318337}.
+\bibitem{dcm2} D. H. Huson, L. Vawter and T. Warnow. Solving Large Scale Phylogenetic Problems using DCM2. \emph{Proceedings of ISMB}, 118--129, 1999. \href{https://cdn.aaai.org/ISMB/1999/ISMB99-015.pdf}{Proceedings PDF}.
+\bibitem{erdos} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely and T. J. Warnow. A few logs suffice to build (almost) all trees, Part I. \emph{Random Structures and Algorithms} 14, 153--184, 1999. \href{https://ir.canterbury.ac.nz/server/api/core/bitstreams/831ff777-ed4f-448f-aeb2-0b9186f39f75/content}{Author copy}.
+\bibitem{compression} J. Chalopin, V. Chepoi, F. Mc Inerney, S. Ratel and Y. Vaxès. Sample Compression Schemes for Balls in Graphs. \emph{MFCS}, 31:1--31:14, 2022. \href{https://doi.org/10.4230/LIPIcs.MFCS.2022.31}{doi:10.4230/LIPIcs.MFCS.2022.31}.
+\end{thebibliography}
+\end{document}
