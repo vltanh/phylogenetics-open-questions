@@ -1,51 +1,46 @@
 module
-public import WidthExtrema.Main
+
+public import WidthExtrema.Threshold
+public import WidthExtrema.Minimum
+public import WidthExtrema.Relabelling
+
 public noncomputable section
 namespace WidthExtremaChallenge
-open WidthExtrema Filter Topology
+open WidthExtrema
 open scoped BigOperators
 
-theorem graft_code (c : List Tree) : (Tree.node c).code = graftCode c := by
-  apply WidthExtrema.graft_code <;> assumption
+alias levelNodes_node_succ := WidthExtrema.levelNodes_node_succ
+alias width_node_succ := WidthExtrema.width_node_succ
+alias levelNodes_sizeOf := WidthExtrema.levelNodes_sizeOf
+alias width_eq_zero_of_sizeOf_lt := WidthExtrema.width_eq_zero_of_sizeOf_lt
+alias code_ne_zero := WidthExtrema.code_ne_zero
+alias code_exponent := WidthExtrema.code_exponent
+alias width_eq_zero_of_code_le := WidthExtrema.width_eq_zero_of_code_le
+alias decode_profile := WidthExtrema.decode_profile
+alias shift_exponent_zero := WidthExtrema.shift_exponent_zero
+alias shift_exponent_succ := WidthExtrema.shift_exponent_succ
+alias graft_code := WidthExtrema.graft_code
+alias finite_recursion := WidthExtrema.finite_recursion
+alias binary_width_succ := WidthExtrema.binary_width_succ
+alias binary_signed_jump := WidthExtrema.binary_signed_jump
+alias forks_le_width := WidthExtrema.forks_le_width
+alias binary_forks_succ_le := WidthExtrema.binary_forks_succ_le
+alias binary_forks_le_ancestors := WidthExtrema.binary_forks_le_ancestors
+alias binary_leaves_eq_forks := WidthExtrema.binary_leaves_eq_forks
+alias ceiling_sum := WidthExtrema.ceiling_sum
+alias threshold_eq_ancestors := WidthExtrema.threshold_eq_ancestors
+alias ancestors_mono := WidthExtrema.ancestors_mono
+alias binary_ancestors_le_forks := WidthExtrema.binary_ancestors_le_forks
+alias threshold_le_of_gain := WidthExtrema.threshold_le_of_gain
+alias caterpillar_binary := WidthExtrema.caterpillar_binary
+alias caterpillar_width := WidthExtrema.caterpillar_width
+alias caterpillar_leaves := WidthExtrema.caterpillar_leaves
+alias caterpillar_gain := WidthExtrema.caterpillar_gain
+alias valid_gain_ge_one := WidthExtrema.valid_gain_ge_one
+alias minimum_one := WidthExtrema.minimum_one
+alias children_relabelled := WidthExtrema.children_relabelled
+alias mapLeaves_relabelled := WidthExtrema.mapLeaves_relabelled
+alias eligible_relabelled := WidthExtrema.eligible_relabelled
+alias eligible_on_orbit := WidthExtrema.eligible_on_orbit
 
-theorem decode_profile (t : Tree) : decodeGain t.code = t.gain := by
-  apply WidthExtrema.decode_profile <;> assumption
-
-theorem finite_recursion (c : List Tree) :
-    ((Tree.node c).gain, (Tree.node c).code) = (decodeGain (graftCode c), graftCode c) := by
-  apply WidthExtrema.finite_recursion <;> assumption
-
-theorem ceiling_sum (a : ℕ) (ha : 1 ≤ a) :
-    ancestors a (depthNeeded a) = depthNeeded a+a-1-popcount (a-1) := by
-  apply WidthExtrema.ceiling_sum <;> assumption
-
-theorem threshold_iff (n s : ℕ) (hs : 1 ≤ s) :
-    (∃ t : Tree, t.Binary ∧ t.leaves = n ∧ 2*s ≤ t.gain) ↔ threshold s ≤ n := by
-  apply WidthExtrema.threshold_iff <;> assumption
-
-theorem attained_binary_max (n : ℕ) (hn : 2 ≤ n) :
-    (∃ t : Tree, t.Binary ∧ t.leaves = n ∧ t.gain = binaryMax n) ∧
-      ∀ t : Tree, t.Binary → t.leaves = n → t.gain ≤ binaryMax n := by
-  apply WidthExtrema.attained_binary_max <;> assumption
-
-theorem maximizing_prefix (t : Tree) (hbin : t.Binary) (hn : 4 ≤ t.leaves) :
-    t.gain = binaryMax t.leaves ↔
-      ∃ a d : ℕ, largestS t.leaves ≤ a ∧ depthNeeded a ≤ d ∧
-        1+2*a+largestS t.leaves+ancestors a d ≤ t.leaves ∧
-        t.forks d = a ∧ t.forks (d+1) = a+largestS t.leaves := by
-  apply WidthExtrema.maximizing_prefix <;> assumption
-
-theorem minimum_one (n : ℕ) (hn : 2 ≤ n) :
-    (∃ t : Tree, t.Valid ∧ t.leaves = n ∧ t.gain = 1) ∧
-      ∀ t : Tree, t.Valid → t.leaves = n → 1 ≤ t.gain := by
-  apply WidthExtrema.minimum_one <;> assumption
-
-theorem profile_burnside {h : ℕ} (w : W h) (n : ℕ) (hw : profileOK n w) :
-    (orbitCount n w : ℚ) = cycleSum n w := by
-  apply WidthExtrema.profile_burnside <;> assumption
-
-theorem arbitrary_minimizer_count (n : ℕ) (hn : 2 ≤ n) :
-    countByProfiles n (fun _ w => (orbitCount n w : ℚ)) =
-      countByProfiles n (fun _ w => cycleSum n w) := by
-  apply WidthExtrema.arbitrary_minimizer_count <;> assumption
 end WidthExtremaChallenge

@@ -1,20 +1,18 @@
-module
-
-public meta import Lean.Elab.Command
-import all ConsensusPosterior.Defs
-import all ConsensusPosterior.Likelihood
-import all ConsensusPosterior.Integral
-import all ConsensusPosterior.Probability
-import all ConsensusPosterior.Main
-import all ConsensusPosterior.Solution
+import Lean.Elab.Command
+import ConsensusPosterior.Defs
+import ConsensusPosterior.Likelihood
+import ConsensusPosterior.Integral
+import ConsensusPosterior.Probability
+import ConsensusPosterior.Main
+import ConsensusPosterior.Solution
 
 open Lean Elab Command
 
-/-- Future runtime audit; it has not been executed for this draft. -/
+/-- Audit the transitive axioms of the proof library and Solution. -/
 elab "#audit" : command => do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut checked := 0
+  let mut checked : Nat := 0
   let mut failures : Array Name := #[]
   for moduleName in env.header.moduleNames, moduleData in env.header.moduleData do
     if (`ConsensusPosterior).isPrefixOf moduleName &&
@@ -24,6 +22,8 @@ elab "#audit" : command => do
         checked := checked + 1
         if axioms.any (!allowed.contains ·) then
           failures := failures.push declaration
+  unless checked > 0 do
+    throwError "No local declarations were audited"
   unless failures.isEmpty do
     throwError m!"Unpermitted axioms found: {failures}"
   logInfo m!"Checked {checked} declarations; only standard axioms used."

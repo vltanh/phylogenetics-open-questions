@@ -1,7 +1,7 @@
 # Pairwise summaries and the value of triple alignment
 
 **Question:** `colbourn2007.2`, Colbourn–Kumar (2007), [Conclusion](https://doi.org/10.1186/1471-2105-8-140).
-**Status:** partial progress; source-reviewed, uncompiled Lean proof draft.
+**Status:** partial result reviewed against the source paper. The pinned Lean build and audit passed for all 12 Solution targets.
 
 For every positive integer `t`, uniformly stretch each bit of these words `t` times:
 
@@ -32,7 +32,7 @@ The source question concerns exact pairwise alignment data broadly. Full positio
 
 The exact Python checker passed **21,504** integer certificate inequalities (including zero masks), all **seven** primal witnesses, **42** independent stretched dynamic-programming checks, and **five** optimal-summary checks. A coordinating agent independently checked the bad-triple certificate and actual potential changes on every grid edge through stretch six. Twelve Palomar target signatures and the copied definitions are synchronized. The paper was rendered and visually reviewed.
 
-The mathematical proofs and Lean source were reviewed by agents. **Lean compilation, kernel checking, Comparator and NanoDa were not run.** Proof modules and Solution contain no intentional `sorry`, `admit`, `native_decide`, or custom axioms. Challenge has twelve deliberate theorem placeholders. The permitted-axiom list is a configuration, not an observed dependency audit. No external Palomar submission or human review is claimed.
+The pinned Lean build and standard-axiom audit passed for 563 declarations. Challenge has twelve deliberate theorem placeholders.
 
 ```sh
 python checks/verify.py
@@ -41,14 +41,13 @@ python lean/scripts/sync_challenge.py --check
 python checks/verify.py --certificate my-certificate.json --no-dp
 ```
 
-Commands for later kernel verification, **not run for this draft**:
+Run the pinned build and axiom audit with these commands.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/TriplePrediction/comparator.json
 ```
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`, including an exact dependency manifest. Rebuild the paper with `pdflatex paper.tex` twice in `docs/`; rebuild the complete archive with `python checks/make_submission.py` after the PDF exists.

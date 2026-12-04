@@ -32,4 +32,4 @@ The regime is mathematical, not a software execution. The supplement explicitly 
 
 The following remain open in this package: heterogeneous starting branches; positive branch-length mutation; profiled branch optimization during search; alternative selection rules; correlated protection coins; adaptive early stopping; and extension of the exact law beyond quartets. A robustness route based on uniform separation of all good and bad scores was considered but not developed into a theorem. No claim from that route is used in the paper. Likewise, generic replication obstructions and a corrected Metropolis rule were considered and set aside to preserve focus on the source's actual consensus mechanism.
 
-The supplied Lean source is a draft. Compilation, runtime axiom auditing, Comparator/NanoDa validation, external mathematical review, and actual Palomar submission remain outstanding by design.
+The pinned Lean build, axiom audit and Comparator passed. The release keeps the mathematical scope described above.

@@ -4,7 +4,7 @@ This package gives a partial answer to [`liu2008.1`](QUESTION.json), the 2008 qu
 
 The strongest consequence is quantitative. In a two-species multispecies-coalescent model with an exponential divergence prior, the ideal uncorrected two-stage formula can concentrate the inferred divergence at zero as the number of loci grows **even when the sequence likelihood is identically one**. We derive an exact polynomial density, its harmonic-number normalizer, and an explicit probability bound.
 
-The manuscript and Lean proof draft were checked at source level. **Lean, Comparator, and NanoDa have not been run**, as compilation was not requested. The paper distinguishes the proved analytic core from the elementary probability interpretations that connect it to the coalescent experiment. This is a partial result, not a claim to have solved optimal adaptive sample allocation.
+The pinned Lean build and standard-axiom audit pass for all 34 targets. The manuscript records the initial source review and explains the probability arguments connecting the analytic results to the coalescent experiment. Optimal adaptive sample allocation remains open.
 
 ## Results
 
@@ -52,7 +52,7 @@ python3 checks/verify.py
 python3 lean/scripts/sync_submission.py --check
 ```
 
-The checks need Python 3 and `mpmath`. The full recorded results are in [checks/results.json](checks/results.json); [VERIFICATION.md](VERIFICATION.md) records the review and its limits. Lean and Mathlib are pinned to `v4.37.0-rc1`, following the reference package.
+The checks need Python 3 and `mpmath`. The full recorded results are in [checks/results.json](checks/results.json); [VERIFICATION.md](VERIFICATION.md) records the original source review. Lean and Mathlib are pinned to `v4.37.0-rc1`, following the reference package.
 
 ## Palomar package
 

@@ -8,16 +8,18 @@ namespace NonlinearRarefaction
 variable {α : Type}
 
 /-- Paper Lemma 1: the represented individuals are exactly the sum of tip abundances. -/
-theorem card_obs (t : Tree α) : Fintype.card (Obs t) = population t := by
+theorem card_obs (t : NonlinearRarefaction.Tree α) : Fintype.card (Obs t) = population t := by
   induction t with
-  | tip a n => simp [Obs, population]
-  | fork a l r ihl ihr => simp [Obs, population, Fintype.card_sum, ihl, ihr]
+  | tip a n => exact Fintype.card_fin n
+  | fork a l r ihl ihr =>
+      change Fintype.card (Obs l ⊕ Obs r) = population l + population r
+      rw [Fintype.card_sum, ihl, ihr]
 
 /-- Paper Lemma 1: uniform sampling has the ordinary binomial denominator. -/
-theorem card_samples (t : Tree α) (m : ℕ) : (samples t m).card = (population t).choose m := by
+theorem card_samples (t : NonlinearRarefaction.Tree α) (m : ℕ) : (samples t m).card = (population t).choose m := by
   simp [samples, Finset.card_powersetCard, card_obs]
 
-theorem samples_nonempty (t : Tree α) {m : ℕ} (hm : m ≤ population t) :
+theorem samples_nonempty (t : NonlinearRarefaction.Tree α) {m : ℕ} (hm : m ≤ population t) :
     (samples t m).Nonempty := by
   rw [← Finset.card_pos, card_samples]
   exact Nat.choose_pos hm
@@ -44,7 +46,7 @@ theorem count_convolution {β γ : Type*} [Fintype β] [Fintype γ]
       rw [Finset.sum_eq_single (a x)]
       · by_cases hab : a x + b y = m
         · have hb : b y = m - a x := by omega
-          simp [hab, hb]
+          simp only [if_pos hab, if_pos hb, if_true]
         · have hb : b y ≠ m - a x := by omega
           simp [hab, hb]
       · intro i hi hne
@@ -72,7 +74,11 @@ theorem count_convolution {β γ : Type*} [Fintype β] [Fintype γ]
     _ = ∑ i ∈ Finset.range (m + 1), ∑ x : β, ∑ y : γ,
         (if a x = i then f x else 0) * (if b y = m - i then g y else 0) := by
           rw [Finset.sum_comm]
-    _ = _ := by simp only [Finset.sum_mul, Finset.mul_sum]
+    _ = _ := by
+      simp only [Finset.sum_mul, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [Finset.sum_comm]
 
 /-- Paper Lemma 2, tip case: selecting k individuals at one tip has binomial multiplicity. -/
 theorem subsetSum_tip (f : α → ℕ → ℝ) (a : α) (n m : ℕ) :
@@ -90,7 +96,7 @@ theorem subsetSum_tip (f : α → ℕ → ℝ) (a : α) (n m : ℕ) :
   simp [Finset.univ_filter_card_eq, Finset.card_powersetCard]
 
 /-- Paper Lemma 2, internal case: pair disjoint selected subsets and then sum by their sizes. -/
-theorem subsetSum_fork (f : α → ℕ → ℝ) (a : α) (l r : Tree α) (m : ℕ) :
+theorem subsetSum_fork (f : α → ℕ → ℝ) (a : α) (l r : NonlinearRarefaction.Tree α) (m : ℕ) :
     subsetSum f (.fork a l r) m =
       f a m * ∑ i ∈ Finset.range (m + 1), subsetSum f l i * subsetSum f r (m - i) := by
   classical
@@ -125,7 +131,7 @@ theorem subsetSum_fork (f : α → ℕ → ℝ) (a : α) (l r : Tree α) (m : �
       rfl
 
 /-- Paper Theorem 3: the tabular recurrence sums the product score over actual selected subsets. -/
-theorem dp_correct (f : α → ℕ → ℝ) (t : Tree α) (m : ℕ) :
+theorem dp_correct (f : α → ℕ → ℝ) (t : NonlinearRarefaction.Tree α) (m : ℕ) :
     dp f t m = ∑ S ∈ samples t m, weight f t S := by
   classical
   have h : ∀ m, dp f t m = subsetSum f t m := by
@@ -142,12 +148,12 @@ theorem dp_correct (f : α → ℕ → ℝ) (t : Tree α) (m : ℕ) :
   exact Finset.univ_filter_card_eq (Obs t) m
 
 /-- Paper Theorem 3, average form. The denominator is derived from uniform subsets. -/
-theorem average_product (f : α → ℕ → ℝ) (t : Tree α) (m : ℕ) :
+theorem average_product (f : α → ℕ → ℝ) (t : NonlinearRarefaction.Tree α) (m : ℕ) :
     average (samples t m) (weight f t) = dp f t m / (population t).choose m := by
   rw [average, ← dp_correct, card_samples]
 
 /-- Paper Lemma 4: a clock tree has sample-independent mean lineage length. -/
-theorem clock_lineage (ell : α → ℝ) (t : Tree α) (T : ℝ) (h : Clock ell t T)
+theorem clock_lineage (ell : α → ℝ) (t : NonlinearRarefaction.Tree α) (T : ℝ) (h : Clock ell t T)
     (S : Finset (Obs t)) :
     score (fun a k => ell a * (k : ℝ)) t S = T * (S.card : ℝ) := by
   induction t generalizing T with
@@ -160,7 +166,7 @@ theorem clock_lineage (ell : α → ℝ) (t : Tree α) (T : ℝ) (h : Clock ell 
     linear_combination (T - ell a) * hc
 
 /-- Paper Proposition 8: an arithmetic-operation bound for count arrays, not bit complexity. -/
-theorem operation_bound (t : Tree α) (m : ℕ) :
+theorem operation_bound (t : NonlinearRarefaction.Tree α) (m : ℕ) :
     operationBudget m t ≤ 4 * nodeCount t * (m + 1) ^ 2 := by
   induction t with
   | tip a n => simp [operationBudget, nodeCount]; nlinarith

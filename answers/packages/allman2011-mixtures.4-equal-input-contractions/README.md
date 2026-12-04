@@ -44,7 +44,7 @@ Two components are necessary within these specified contraction models when the 
 
 The two chosen edges are contracted, so they have **zero length** in the original refined trees. Every retained local edge has positive finite length. This extends the precise boundary mechanism of the prior JC construction; it does not give mimicking with all edges positive on two fully resolved trees.
 
-The original catalogue question is **partially answered**: the phenomenon extends to the entire equal-input/F81 class. General K2P, K3P, GTR, and general-Markov containment classifications remain open here. This is also not a proof of generic nonidentifiability of two-tree mixtures. The full-fibre classification is local; attachments that lose information may create additional decompositions.
+The equal-input/F81 class supplies the requested example beyond Jukes–Cantor. General K2P, K3P, GTR, and general-Markov containment classifications remain open here. This is also not a proof of generic nonidentifiability of two-tree mixtures. The full-fibre classification is local; attachments that lose information may create additional decompositions.
 
 The paper credits the 2012 JC theorem and the 2017 equal-input/random-cluster equivalence. [RESEARCH.md](RESEARCH.md) records the question selection, prior-work exclusions, source audit, and remaining questions.
 
@@ -61,7 +61,7 @@ The definitions are finite polynomial expressions and finite sums. The random-cl
 
 ## Verification status
 
-**Source-reviewed, uncompiled Lean draft.** The library and supplied Solution contain no admitted proofs or new axioms. Compilation, elaboration, kernel checks, executed axiom audits, Comparator, and NanoDa have not been run. Static declaration/definition checks and exact arithmetic tests do not replace those checks.
+**Lean verified all thirteen finite-algebra targets.** The pinned build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all thirteen Solution targets through Comparator.
 
 The independent Python checks passed:
 

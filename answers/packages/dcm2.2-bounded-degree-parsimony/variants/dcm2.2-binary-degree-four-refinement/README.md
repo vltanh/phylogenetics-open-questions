@@ -2,7 +2,7 @@
 
 This package proposes a complete hardness answer to **`dcm2.2` (Huson–Vawter–Warnow, 1999)** and its explicit degree-four restatement **`wu2008.2` (Wu–Moulton–Steel, 2009)**. The decision problem is NP-complete for fully observed, unweighted binary characters even when the input tree has maximum degree four and every unresolved vertex lies on a single path.
 
-The [draft paper](docs/paper.pdf) and its [LaTeX source](docs/paper.tex) give the construction and proof. The [Lean sources](lean/DegreeFour/) are **logically reviewed drafts, not compiled or kernel-verified proofs**. This follows the requested draft-only workflow. The independent exact checks and package checks described below have run; Lean, Comparator, and NanoDa have not.
+The [draft paper](docs/paper.pdf) and its [LaTeX source](docs/paper.tex) give the construction and proof. The [Lean proof library and Solution](lean/DegreeFour/) passed the pinned build and axiom checks. The independent exact checks are described below.
 
 ## Exact result
 

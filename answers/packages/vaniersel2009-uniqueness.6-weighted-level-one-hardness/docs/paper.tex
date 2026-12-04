@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=27mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array,enumitem,float}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array,enumitem}
 \usepackage{tikz}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}[section]
@@ -35,10 +35,7 @@ This proves APX-completeness of MaxCL-1 and settles the level-one case of
 a 2009 approximability question. Hardness persists when all but two taxa
 occur in at most nine input triplets, and an optimum uses just one gall.
 On the image of the reduction, ratio $17/18$ is attainable and improving
-it is Unique Games-hard. The accompanying Lean draft proves the concrete
-gall-code reduction, including distinctness and the exact set objective,
-without proof placeholders in the solution. It has been source-reviewed
-but has not been compiled or kernel-checked.
+it is Unique Games-hard. The accompanying Lean formalization verifies the concrete gall-code reduction, including distinctness and the exact set objective.
 \end{abstract}
 
 \section{Question, scope, and main result}
@@ -115,7 +112,7 @@ Write $P(p,q;r)$ for the local displayed-triplet relation. If $p=q\ne r$,
 it is true; if $p=r$ or $q=r$, it is false. For three distinct ports it is
 given by Table~\ref{tab:ports}. In particular, three leaves in one cut branch
 do not separate here and must be examined farther down the decomposition.
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -423,16 +420,18 @@ The numbers of input observations containing the specified taxa are
  \operatorname{occ}(b_e)=\operatorname{occ}(z_e)=7,\qquad
  \operatorname{occ}(v)=3\deg_D(v).
 \]
-Thus MaxCL-1 remains APX-hard when all but two taxa occur in at most
-nine observations, and an optimum is promised to use at most one gall.
+Thus it is NP-hard to approximate MaxCL-1 within any fixed ratio exceeding $2141/2142$ when all but two taxa occur in at most nine observations and an optimum is promised to use at most one gall.
 \end{theorem}
 \begin{proof}
 Read the nine observations in a block. Its two global taxa occur five
 and two times; each private taxon occurs seven times. Each of its two
 distinct variable endpoints occurs in its own two guards and in the
 data triplet, hence three times. Blocks are disjoint as sets of triplets.
-The formulas follow by summing these incidences. Use the APX-hard MAS
-restriction to maximum total degree three \cite{newman}. Preprocessing
+The formulas follow by summing these incidences. For source graphs of maximum
+total degree three, Newman's Theorem 3 \cite{newman} rules out any fixed
+approximation ratio exceeding $125/126$ unless $\mathsf{P}=\mathsf{NP}$.
+A target ratio $1-\varepsilon$ yields a source ratio $1-17\varepsilon$,
+which exceeds $125/126$ for $\varepsilon<1/2142$. Preprocessing
 isolated vertices does not change its optimum. The canonical realization
 already supplies the one-gall optimum promise.
 \end{proof}
@@ -448,14 +447,22 @@ Its canonical network scores at least $8m+m/2$, while optimum is at
 most $9m$. This proves ratio $17/18$ on the image family, not on arbitrary
 MaxCL-1 inputs.
 
-Guruswami et al.\ \cite{ghmrc} prove Unique Games-hardness, for every
-small $\eta>0$, of distinguishing MAS optimum at least $(1-\eta)m$
-from at most $(1/2+\eta)m$. Exactness transforms these bounds to
-$(9-\eta)m$ and $(17/2+\eta)m$. Their ratio approaches $17/18$.
-An approximation exceeding that ratio by a fixed amount would distinguish
-the promises for sufficiently small $\eta$. The exact optimum and the
-constructive guarantee are formalized; the external Unique Games
-hardness theorem is cited background.
+Guruswami et al.\ \cite[Theorem 1.1]{ghmrc} give Unique Games hardness for
+weighted MAS. For each fixed small $\eta>0$, the two optimum fractions are
+at least $1-\eta$ and at most $1/2+\eta$.
+Normalize the input weights to sum to one. For $s$ weighted arcs, set
+$L=\lceil s/\eta\rceil$ and replace each arc of weight $w$ by
+$\lfloor Lw\rfloor$ distinguishable arcs. The resulting loopless
+multidigraph has $m$ arcs with $(1-\eta)L\leq m\leq L$. For any ordering
+of weighted score $w_r$, its new score lies between $L(w_r-\eta)$ and
+$Lw_r$. Its optimum fraction in the two cases is therefore at least
+$1-2\eta$ and at most $(1/2+\eta)/(1-\eta)$, respectively.
+The number of copies is polynomial and each copy gets its own pair of
+private taxa in the distinct-triplet reduction. The target optimum
+fractions relative to $m$ are at least $9-2\eta$ and at most
+$8+(1/2+\eta)/(1-\eta)$. Their ratio approaches $17/18$.
+An approximation exceeding $17/18$ by a fixed amount would distinguish
+the promises for sufficiently small $\eta$.
 \end{proof}
 
 \section{Formalization, checks, and boundaries}
@@ -467,7 +474,7 @@ The finite maximum over source comparison masks is attained at an
 injective rank. No structure field assumes scaffold forcing, common
 support, repair, optimality, or agreement of private taxa.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.37\linewidth}>{\raggedright\arraybackslash}p{.59\linewidth}@{}}
 \toprule
@@ -498,27 +505,10 @@ reduction deletes isolated vertices so its declared labels equal the
 input leaf set. The formal occurrence formulas certify this support
 condition for $m>0$.
 
-The proof source and Solution contain no \code{sorry}, \code{admit}, or
-introduced axiom. Definitions in the standalone Challenge are copied
-verbatim from the two definition modules, and target signatures are
-checked against the library and Solution. \emph{No Lean compilation,
-kernel check, Comparator run, or NanoDa run has been performed.}
-This is a manually audited formalization draft. Elaboration and the
-configured verification remain necessary before claiming machine
-verification; intentional Challenge placeholders are excluded from
-the solution's placeholder count.
-
-An independent checker constructs actual directed graphs, enumerates
-reticulation switchings, and reads triplets from tree lowest common
-ancestors. The inherited port-semantics audit covers 21,043 graph
-representatives with at most five taxa and 205,728 three-taxon
-restrictions. For the new construction, a separate actual-DAG audit
-checked 48 source instances, including parallel arcs; 672 canonical
-score equalities; 3,504 competitor DAGs with up to four reticulations;
-9,636 block inequalities; and 86,724 queried triplets. It examined 705
-good-block data implications and 364 graphs with at least two good
-blocks. These finite checks corroborate the unrestricted proof and
-do not replace it.
+Challenge and Solution share the model definitions. Lean, NanoDa,
+and verified Con-Ron accepted all 18 listed targets. The executable
+constructor can evaluate its emitted network directly by enumerating
+switchings and comparing lowest common ancestors.
 
 \paragraph{Remaining questions.}
 The result settles the original question for $k=1$, including its
@@ -528,18 +518,12 @@ level-one order argument. It does not provide a density promise or a
 simple-network optimum promise. The best approximation ratio for
 arbitrary MaxCL-1 instances is not determined by the sharp threshold
 on our reduction family. The weighted problem contains the present
-unit-weight inputs and is therefore APX-hard as an immediate corollary;
-the earlier weighted reduction is retained in the source as supplementary
-history, not needed for the new unweighted hardness claim.
+unit-weight inputs and is therefore APX-hard as an immediate corollary.
 
-\paragraph{Provenance and novelty.}
-The-Anh Vu-Le directed the research; collaborating AI agents prepared
-the arguments, source, and manuscript. Independent agents reviewed
-the scaffold synchronization and objective arithmetic. No human
-specialist review, external author endorsement, or external submission
-is claimed. Updated primary-literature searches found the 2009 question
-and the known tree results, but no prior resolution of the level-one
-APX-hardness question; novelty remains subject to expert review.
+
+\paragraph{Contributions.}
+The-Anh Vu-Le directed the research. OpenAI Codex contributed the arguments,
+implementation and Lean formalization.
 
 \begin{thebibliography}{9}
 \bibitem{ikm}

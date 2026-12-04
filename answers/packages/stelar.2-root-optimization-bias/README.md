@@ -2,7 +2,7 @@
 
 **Question:** `stelar.2` (Islam et al., 2020), extending triplet consensus to unrooted gene trees by jointly choosing gene-tree roots and the species tree.
 
-**Status:** a source-reviewed research draft establishing an obstruction to the proposed inference objective. The general algorithmic question remains open. Lean compilation and external Palomar submission have not been run.
+**Status:** a source-reviewed research draft establishing an obstruction to the proposed inference objective. The general algorithmic question remains open.
 
 ## Main result
 
@@ -52,7 +52,7 @@ The main exact checks and reference command use only Python's standard library. 
 
 The completed exact checks cover 120 independently reconstructed root sets, 45 quartet score cells, 1,093 finite samples, 21 product laws, all 18 conditional root laws, 27 full MSC gene distributions from a separate pure-death ODE calculation, 125 parameter-box checks, and 600 weighted quartet checks. The graph review independently reconstructs all 105 rooted gene trees and the full symbolic gap polynomial.
 
-The mathematical argument and paper/source correspondence were reviewed by three other AI agents. **These are uncompiled Lean proof drafts.** No kernel replay, executed axiom audit, Comparator, NanoDa, external Palomar submission, or human review is claimed. Intentional proof holes occur only in Challenge.
+The pinned Lean build passed. Lean, NanoDa and verified con-ron accepted all 32 targets. The Challenge contains intentional placeholders.
 
 ## Formal boundary
 
@@ -60,7 +60,7 @@ Every numbered paper result has matching source targets. The finite MSC transiti
 
 The larger-tree extension is a checkpoint, not a submitted result. The package does not claim a fast general optimizer or failure to recover the unrooted topology.
 
-## Future kernel checks
+## Lean reproduction
 
 ```sh
 cd lean
@@ -71,7 +71,7 @@ python scripts/sync_submission.py --check
 lake env lake comparator --config=palomar/RootOptimization/comparator.json
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The closed finite computations use kernel-reducible `decide`, not `native_decide`; their compilation cost has not been measured. These commands are prepared for the next validation stage and were not executed here.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The closed finite computations use kernel reduction of `decide`.
 
 ## Credits and license
 

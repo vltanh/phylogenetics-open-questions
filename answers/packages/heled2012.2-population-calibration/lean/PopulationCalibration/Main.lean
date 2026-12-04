@@ -192,7 +192,8 @@ theorem within_gap (p n : ι → ℝ) (s r : ℝ) (ht : ∑ i, p i = 1)
     intro i hi
     apply Finset.sum_congr rfl
     intro j hj
-    rw [pair_gap_identity s r (n i) (n j) hs hr (hn i) (hn j)]
+    exact congrArg (fun x => p i * p j * x)
+      (pair_gap_identity s r (n i) (n j) hs hr (hn i) (hn j))
   have hw : within p n s r = response p n s -
       avg p (fun i => escapeKernel s r (n i) * rootKernel s (n i)) +
       avg p (fun i => escapeKernel s r (n i)) * response p n s := by
@@ -428,7 +429,9 @@ theorem two_point_geometric_identity (s a b g : ℝ)
     twoPointMean s a b - g =
       (a + b - 2 * g) * (1 - s * g) / (2 + s * (a + b)) := by
   unfold twoPointMean
-  field_simp [hden]
+  apply sub_eq_iff_eq_add.mpr
+  apply (div_eq_iff hden).mpr
+  rw [add_mul, div_mul_cancel₀ _ hden]
   nlinarith [congrArg (fun z : ℝ => s * z) hg]
 
 theorem two_point_geometric_iff (s a b g : ℝ) (hs : 0 ≤ s)

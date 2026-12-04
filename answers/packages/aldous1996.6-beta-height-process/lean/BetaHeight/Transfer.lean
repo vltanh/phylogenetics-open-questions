@@ -79,6 +79,7 @@ theorem aldous_limit {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFini
     rfl
   simpa only [eqn] using original_grid μ (fun n ω => scaled β n (B n ω)) H hm published
 
+set_option maxHeartbeats 1000000 in
 /-- Uniform perturbations that vanish deterministically preserve the distributional conclusion. -/
 theorem small_perturbation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ]
     (A D : ℕ → Ω → Curve) (H : Ω → Curve) (η : ℕ → ℝ)
@@ -94,7 +95,7 @@ theorem small_perturbation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [
   have lim := (hη.comp (hs.tendsto_atTop.comp hr.tendsto_atTop)).add
     (tendsto_iff_dist_tendsto_zero.mp hω)
   apply squeeze_zero (fun _ => dist_nonneg) (fun k => (dist_triangle _ (A (s (r k)) ω) _).trans
-    (add_le_add_right (near (s (r k)) ω) _))
+    (add_le_add_left (near (s (r k)) ω) _))
   simpa only [Function.comp_def, zero_add] using lim
 
 end BetaHeight

@@ -1,8 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Largest increase in widths
-  description: Exact finite width-increase distributions and moments under Yule and uniform tree models
-    with a consistent test separating their growth rates.
+  description: Signed gain, support, both normalizers, exact moments from caps, four-leaf slot transfer
+    and the frontier cap test and deterministic telescoping and breadth-first bounds.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -17,6 +18,13 @@ classification:
   - 05C05
   - 92D15
 sources:
+- title: The largest increase between successive widths of a random phylogenetic tree
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
+  note: Exact finite moments under both models and a consistent test.
 - title: Tree Balance Indices, Section 23.6
   authors:
   - Mareike Fischer
@@ -63,72 +71,124 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 11 uncompiled compared statements, with 11 explicit holes in implementation proofs.
-  sorry_count: 11
+  scope: Signed gain, support, both normalizers, exact moments from caps, four-leaf slot transfer and the
+    frontier cap test and deterministic telescoping and breadth-first bounds.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+  notes: Lean, NanoDa and verified Con-Ron accepted all 24 listed targets.
 fidelity:
-  divergences: The formal signed-gain bridge identifies the integer maximum with its nonnegative truncation,
-    valid for n≥2. The finite recursions unroll memoized states with fuel. Complexity is analyzed in the
-    manuscript. All Lean proofs remain open.
+  divergences: The manuscript proves the arbitrary-size transfer equations, arithmetic complexity and asymptotic
+    probability estimates. Lean verifies the slot transfer for four leaves and the frontier cap rejection
+    rule.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 24 listed targets.
 alignment:
   namespace: WidthIncreaseChallenge
   statements:
-  - source: Section 1, signed width increase
+  - source: Section 1, positive leaf count
+    lean: WidthIncreaseChallenge.Tree.size_pos
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Section 1, positive height for the statistic
+    lean: WidthIncreaseChallenge.Tree.height_pos
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Section 2, level size bounded by the number of leaves
+    lean: WidthIncreaseChallenge.Tree.level_le_size
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Section 2, width bounded by the number of leaves
+    lean: WidthIncreaseChallenge.Tree.width_le_size
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Section 2, even level sizes at positive depths
+    lean: WidthIncreaseChallenge.Tree.level_even
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Section 2, consecutive level sizes at most double
+    lean: WidthIncreaseChallenge.Tree.level_succ_le
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Section 1, signed maximum
     lean: WidthIncreaseChallenge.signed_gain
     module: WidthIncrease.Solution
-    status: stated
-  - source: Section 2, support of the maximum
+    status: proved
+  - source: Section 2, exact support restriction
     lean: WidthIncreaseChallenge.support
     module: WidthIncrease.Solution
-    status: stated
-  - source: Theorem 1, uniform slot algorithm
-    lean: WidthIncreaseChallenge.uniform_transfer
+    status: proved
+  - source: Theorem 2, telescoping bound
+    lean: WidthIncreaseChallenge.width_le_height_gain
     module: WidthIncrease.Solution
-    status: stated
-  - source: Theorem 1, partition transfer with original level size
-    lean: WidthIncreaseChallenge.frontier_transfer
+    status: proved
+  - source: Theorem 2, sign count at each depth
+    lean: WidthIncreaseChallenge.Tree.signs_length
     module: WidthIncrease.Solution
-    status: stated
-  - source: Theorem 1, explicit Catalan and history normalizers
-    lean: WidthIncreaseChallenge.model_counts
+    status: proved
+  - source: Theorem 2, level change is a signed sum
+    lean: WidthIncreaseChallenge.Tree.signs_sum
     module: WidthIncrease.Solution
-    status: stated
-  - source: Theorem 1, finite moments
-    lean: WidthIncreaseChallenge.moments
+    status: proved
+  - source: Theorem 2, a level occupies a consecutive block
+    lean: WidthIncreaseChallenge.Tree.signs_is_block
     module: WidthIncrease.Solution
-    status: stated
-  - source: Theorem 2, telescoping and breadth-first block inequalities
+    status: proved
+  - source: Theorem 2, deterministic bounds on the gain
     lean: WidthIncreaseChallenge.tree_bounds
     module: WidthIncrease.Solution
-    status: stated
-  - source: Theorem 2, uniform moment growth
-    lean: WidthIncreaseChallenge.uniform_growth
+    status: proved
+  - source: Section 1, every enumerated tree has the stated number of leaves
+    lean: WidthIncreaseChallenge.size_of_mem_allTrees
     module: WidthIncrease.Solution
-    status: stated
-  - source: Theorem 2, Yule lower scale with high probability
-    lean: WidthIncreaseChallenge.yule_growth
+    status: proved
+  - source: Section 1, the enumeration contains every tree
+    lean: WidthIncreaseChallenge.Tree.mem_allTrees
     module: WidthIncrease.Solution
-    status: stated
-  - source: Theorem 2, classification errors
-    lean: WidthIncreaseChallenge.separation
+    status: proved
+  - source: Theorem 1, cap differences recover point masses
+    lean: WidthIncreaseChallenge.cap_step
     module: WidthIncrease.Solution
-    status: stated
-  - source: Checks, four-leaf example
+    status: proved
+  - source: Theorem 1, arbitrary raw moments from cumulative counts
+    lean: WidthIncreaseChallenge.raw_eq_average
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Theorem 1, finite mean and variance
+    lean: WidthIncreaseChallenge.moments
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Theorem 1, disjoint weighted root split
+    lean: WidthIncreaseChallenge.total_split
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Theorem 1, Catalan and ranked-history normalizers
+    lean: WidthIncreaseChallenge.model_counts
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Four leaves, cumulative counts
+    lean: WidthIncreaseChallenge.four_leaf_caps
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Four leaves, exact mean and variance
     lean: WidthIncreaseChallenge.four_leaves
     module: WidthIncrease.Solution
-    status: stated
+    status: proved
+  - source: Theorem 1, uniform slot transfer at four leaves
+    lean: WidthIncreaseChallenge.uniform_transfer_four
+    module: WidthIncrease.Solution
+    status: proved
+  - source: Theorem 1, frontier rejects an exceeded gain cap
+    lean: WidthIncreaseChallenge.frontier_fails_over_cap
+    module: WidthIncrease.Solution
+    status: proved

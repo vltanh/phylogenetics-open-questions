@@ -1,6 +1,8 @@
 import Mathlib
 
 /-! Pure definitions shared by the paper, proof library, and Palomar statements. -/
+noncomputable section
+
 namespace QuartetErrors
 
 abbrev Vec := Fin 3 → ℝ

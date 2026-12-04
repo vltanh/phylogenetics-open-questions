@@ -71,19 +71,19 @@ theorem signed_grid {r t ε : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
       -(r ^ (2 * n + 1) - (-t)) by ring, abs_neg]
     linarith
 
-theorem small_positive_power {λ ε : ℝ} (hλ : |λ| < 1) (hε : 0 < ε) :
-    ∃ m : ℕ, 1 ≤ m ∧ |λ ^ m| < ε := by
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε hλ
+theorem small_positive_power {lam ε : ℝ} (hlam : |lam| < 1) (hε : 0 < ε) :
+    ∃ m : ℕ, 1 ≤ m ∧ |lam ^ m| < ε := by
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε hlam
   refine ⟨n + 1, by omega, ?_⟩
   rw [abs_pow]
-  exact (pow_le_pow_of_le_one (abs_nonneg λ) hλ.le (show n ≤ n + 1 by omega)).trans_lt hn
+  exact (pow_le_pow_of_le_one (abs_nonneg lam) hlam.le (show n ≤ n + 1 by omega)).trans_lt hn
 
 theorem classified_approximable {E : Type*} {M : E → Kernel}
     (h : Classified M) : Approximable M := by
   classical
   obtain ⟨p, hp0, hp1, t, hM, hcases⟩ := h
   intro ε hε
-  rcases hcases with hpositive | hsym | ⟨λ, hadm, hl, hu, hdiscrete⟩
+  rcases hcases with hpositive | hsym | ⟨lam, hadm, hl, hu, hdiscrete⟩
   · let δ := min (ε / 4) (1 / 4)
     let r := 1 - δ
     have hd0 : 0 < δ := lt_min (by linarith) (by norm_num)
@@ -118,15 +118,15 @@ theorem classified_approximable {E : Type*} {M : E → Kernel}
     intro e
     rw [spectral_power, hM e]
     exact spectral_close (by norm_num) (by norm_num) (he e)
-  · have hλabs : |λ| < 1 := abs_lt.2 ⟨hl, by linarith⟩
-    have hex : ∀ e, ∃ m : ℕ, 1 ≤ m ∧ |λ ^ m - t e| < ε := by
+  · have hlamabs : |lam| < 1 := abs_lt.2 ⟨hl, by linarith⟩
+    have hex : ∀ e, ∃ m : ℕ, 1 ≤ m ∧ |lam ^ m - t e| < ε := by
       intro e
       rcases hdiscrete e with hz | ⟨m, hm, he⟩
-      · obtain ⟨m, hm, he⟩ := small_positive_power hλabs hε
+      · obtain ⟨m, hm, he⟩ := small_positive_power hlamabs hε
         exact ⟨m, hm, by simpa [hz] using he⟩
       · exact ⟨m, hm, by simpa [he] using hε⟩
     choose m hm he using hex
-    refine ⟨spectral p λ, admissible_stochastic hadm, m, hm, ?_⟩
+    refine ⟨spectral p lam, admissible_stochastic hadm, m, hm, ?_⟩
     intro e
     rw [spectral_power, hM e]
     exact spectral_close hp0 hp1 (he e)

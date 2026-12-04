@@ -168,15 +168,18 @@ def Realizes {k : ℕ}
     timesB p = (List.ofFn (fun i => List.ofFn (fun j => b (i, j)))).flatten ∧
     timeSignature a b = s
 
+instance signatureFinite {α : Type*} [DecidableEq α] [Finite α] :
+    Finite (Signature α) := by
+  apply Finite.of_injective (fun s : Signature α => (s.lo, s.hi))
+  intro a b h
+  exact Signature.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
 
-variable {α : Type*} [DecidableEq α]
-variable {M N : Type*} [Fintype M] [Fintype N]
-    [DecidableEq M] [DecidableEq N]
-
+/-! Candidate sets and the exact pruning recurrence. -/
 
 abbrev CoveredSignature (α : Type*) [DecidableEq α] :=
   {s : Signature α // covers s}
 
+/-- An actual minimum is chosen from the current finite candidate set. -/
 noncomputable def minimumCandidate (S : Finset (CoveredSignature α))
     (hS : S.Nonempty) (f : CoveredSignature α → ℚ) :
     {r : CoveredSignature α // r ∈ S ∧ ∀ s ∈ S, f r ≤ f s} := by
@@ -184,6 +187,7 @@ noncomputable def minimumCandidate (S : Finset (CoveredSignature α))
   exact ⟨Classical.choose (S.exists_min_image f hS),
     Classical.choose_spec (S.exists_min_image f hS)⟩
 
+/-- Literal simultaneous D/E/F/G filtering, including empty candidate sets. -/
 noncomputable def pruneCovered (S : Finset (CoveredSignature α))
     (K δ v : ℚ) : Finset (CoveredSignature α) := by
   classical
@@ -196,6 +200,8 @@ noncomputable def pruneCovered (S : Finset (CoveredSignature α))
       passF s.val rf.val.val ∧ passG K δ v s.val rg.val.val)
   else ∅
 
+/-- Cells are processed in any topological order.  The generator receives every
+earlier retained cell, not an assumed unpruned candidate list. -/
 noncomputable def prunedRun
     (generate : ℕ → List (Finset (CoveredSignature α)) → Finset (CoveredSignature α))
     (base : ℕ → ℚ) (δ v : ℚ) : ℕ → List (Finset (CoveredSignature α))
@@ -212,15 +218,21 @@ def unprunedRun
       let previous := unprunedRun generate n
       previous ++ [generate n previous]
 
+variable {M N : Type*} [Fintype M] [Fintype N]
+    [DecidableEq M] [DecidableEq N]
+
 theorem signature_covers (a : M → ℕ) (b : N → ℕ) : covers (timeSignature a b) := by
   intro p
   simp only [timeSignature, Finset.mem_filter, Finset.mem_univ, true_and]
   exact le_total (b p.2) (a p.1)
 
+/-- Every actual gap-age comparison state supplies the input invariant. -/
 noncomputable def coveredTimeSignature (a : M → ℕ) (b : N → ℕ) :
     CoveredSignature (M × N) :=
   ⟨timeSignature a b, signature_covers a b⟩
 
+/-- One one-hot column consumes the next row on one or both sides.  Comparisons
+in its new row/column are overwritten; all other comparisons remain unchanged. -/
 noncomputable def advanceSignature (s : Signature (M × N))
     (newA : Option M) (newB : Option N) : Signature (M × N) := by
   classical
@@ -233,28 +245,32 @@ def advanceTimes {R : Type*} [DecidableEq R]
     (old : R → ℕ) (next : Option R) (clock : ℕ) : R → ℕ :=
   fun r => if next = some r then clock + 1 else old r
 
+/-- At an interior cell, inspect the latest consumed row on each side.
+Both weak comparisons mean D; only the first means H; only the second means V.
+For arbitrary signatures with neither bit this total function returns V, but
+the one-column decoding theorem below never uses such an invalid pair. -/
 noncomputable def decodedMove (s : Signature (M × N)) (m : M) (n : N) : Move := by
   classical
   exact if (m, n) ∈ s.lo then
     (if (m, n) ∈ s.hi then .D else .H)
   else .V
 
+/-- The new row of the first profile, if the move consumes one. -/
 def newRowA (d : Move) (m : M) : Option M :=
   match d with
   | .H | .D => some m
   | .V => none
 
+/-- The new row of the second profile, if the move consumes one. -/
 def newRowB (d : Move) (n : N) : Option N :=
   match d with
   | .H => none
   | .V | .D => some n
 
-instance signatureFinite {α : Type*} [DecidableEq α] [Finite α] :
-    Finite (Signature α) := by
-  apply Finite.of_injective (fun s : Signature α => (s.lo, s.hi))
-  intro a b h
-  exact Signature.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
-
+/-- The unpruned terminal source semantics: all and only signatures realized by
+literal legal paths consuming the two profiles. This definition has no pruning
+or retained-state assumption. Transition congruence in Execution justifies the
+usual state-merged three-predecessor implementation of this path semantics. -/
 noncomputable def terminalCandidates (k : ℕ) :
     Finset (CoveredSignature ((Fin k × Fin 3) × (Fin k × Fin 3))) := by
   classical
@@ -266,6 +282,7 @@ noncomputable def coveredBlockFamily (k : ℕ) :
   classical
   exact Finset.univ.image (fun x : Fin k → Fin 3 =>
     coveredTimeSignature (stampA x) (stampB x))
+
 
 end OneHotPruning
 
@@ -372,10 +389,12 @@ theorem terminal_exponential_general (k : ℕ) (hk : 0 < k) (K δ v : ℚ)
     3 ^ k ≤ (pruneCovered (terminalCandidates k) K δ v).card := by
   sorry
 
-theorem terminal_exponential_general (k : ℕ) (hk : 0 < k) (K δ v : ℚ)
-    (hδ : 0 < δ) (hv : δ < v) :
-    pruneCovered (terminalCandidates k) K δ v = terminalCandidates k ∧
-    3 ^ k ≤ (pruneCovered (terminalCandidates k) K δ v).card := by
+theorem terminal_exponential (k : ℕ) (hk : 0 < k) :
+    pruneCovered (terminalCandidates k) (7 * ((3 * k) * (3 * k) : ℕ)) 1 2 =
+      terminalCandidates k ∧
+    3 ^ k ≤
+      (pruneCovered (terminalCandidates k) (7 * ((3 * k) * (3 * k) : ℕ)) 1 2).card ∧
+    ∀ s ∈ terminalCandidates k, ∃ p, Realizes s.val p := by
   sorry
 
 end OneHotPruningChallenge

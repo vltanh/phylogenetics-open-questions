@@ -59,12 +59,7 @@ The prototype retains all certificates; this adds `O(nm)` space beyond the
 
 ## Formalization and verification status
 
-**Source-reviewed, uncompiled Lean draft.** No Lean compilation, kernel check,
-enforcing axiom-audit execution, or Palomar Comparator run is claimed. The
-proof library and Solution have no source-level proof holes or custom axiom
-declarations. Deliberate `sorry` placeholders occur only in the independent
-Challenge. Source inspection used Mathlib revision
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, matching the pinned manifest.
+The pinned Lean library and Solution passed the standard-axiom audit for all 12 targets. The decoder assumes supplied path certificates. The executable path producer and its complexity analysis are described in the manuscript.
 
 | Paper | Lean declarations |
 |---|---|
@@ -135,7 +130,6 @@ characterization, but publication novelty requires further expert review.
 - Efficiency calibration, sampling zeros, unknown supports, and taxonomic
   coarsening within genes.
 - Benchmarks against TIPP pooling and other marker combiners.
-- Lean elaboration/kernel validation and the independent Comparator check.
 
 ## Credits and license
 

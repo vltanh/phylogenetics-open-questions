@@ -30,12 +30,12 @@ theorem signed_grid {r t ε : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
     ∃ m : ℕ, 1 ≤ m ∧ |(-r) ^ m - t| < ε := by
   exact SubdivisionClosure.signed_grid hr0 hr1 ht0 ht1 hε
 
-theorem nonzero_power_limit {u : ℕ → ℝ} {m : ℕ → ℕ} {λ t : ℝ}
-    (hu : Tendsto u atTop (𝓝 λ))
+theorem nonzero_power_limit {u : ℕ → ℝ} {m : ℕ → ℕ} {lam t : ℝ}
+    (hu : Tendsto u atTop (𝓝 lam))
     (hv : Tendsto (fun n => u n ^ m n) atTop (𝓝 t))
-    (hm : ∀ n, 1 ≤ m n) (hλ : |λ| < 1) (ht : t ≠ 0) :
-    ∃ k : ℕ, 1 ≤ k ∧ t = λ ^ k := by
-  exact SubdivisionClosure.nonzero_power_limit hu hv hm hλ ht
+    (hm : ∀ n, 1 ≤ m n) (hlam : |lam| < 1) (ht : t ≠ 0) :
+    ∃ k : ℕ, 1 ≤ k ∧ t = lam ^ k := by
+  exact SubdivisionClosure.nonzero_power_limit hu hv hm hlam ht
 
 theorem subdivision_approx_iff {E : Type*} (M : E → Kernel)
     (hM : ∀ e, (M e).Stochastic) : Approximable M ↔ Classified M := by

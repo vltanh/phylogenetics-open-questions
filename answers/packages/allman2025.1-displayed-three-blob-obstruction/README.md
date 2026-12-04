@@ -1,6 +1,6 @@
 # Three-blob identifiability under displayed trees
 
-**Verification, 29 November 2026.** The pinned Lean build, axiom audit and sandboxed Comparator passed. The draft notes below record the original review.
+**Verification, 29 November 2026.** The pinned Lean build, axiom audit and sandboxed Comparator passed. Fresh Lean and finite checks also passed.
 
 This package addresses **`allman2025.1`**, the A-3blob question in [Allman, Ané, Baños and Rhodes (2025), §5.6](https://doi.org/10.1007/s11538-025-01545-8). The result depends on which gene-tree information is retained.
 
@@ -27,7 +27,7 @@ In the concrete diagram, block **A** is below the hybrid. In the metric formulas
 
 ## Validation status
 
-**Reviewed draft; no Lean compilation was run, as requested.** No Lean kernel, Comparator or NanoDa acceptance is claimed. The package has 17 independently stated Palomar targets. Static checks confirm identical copied definitions, identical Challenge/Solution headers, and no proof holes outside the intentional Challenge placeholders.
+The pinned native Lean build and axiom audit passed. The package has 17 independently stated Palomar targets. Static checks confirm identical copied definitions, identical Challenge/Solution headers, and no proof holes outside the intentional Challenge placeholders.
 
 Independent exact-rational checks passed:
 

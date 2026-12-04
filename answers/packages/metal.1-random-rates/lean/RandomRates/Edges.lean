@@ -35,7 +35,7 @@ theorem rootFactor_lt_one_of_rate {c : ℝ} (hc : 0 < c)
     unfold equilibrium
     exact (div_lt_one (by linarith : 0 < c + 2 * L.rate j)).mpr (by linarith)
   have hm := mean_strict_mono L (fun i => equilibrium_le_one hc (L.rate_nonneg i)) j hstrict
-  simpa using hm
+  simpa [rootFactor] using hm
 
 theorem nextFactor_lt_one_of_parent {c t F : ℝ} (hc : 0 < c) (ht : 0 ≤ t)
     (hF0 : 0 ≤ F) (hF1 : F < 1) : nextFactor L c t F < 1 := by
@@ -50,7 +50,7 @@ theorem nextFactor_lt_one_of_parent {c t F : ℝ} (hc : 0 < c) (ht : 0 ≤ t)
     unfold singleNext
     nlinarith
   have hm := mean_strict_mono L (fun i => (each i).le) 0 (each 0)
-  simpa using hm
+  simpa [nextFactor] using hm
 
 theorem nextFactor_lt_one_of_rate {c t F : ℝ} (hc : 0 < c) (ht : 0 < t)
     (hF0 : 0 ≤ F) (hF1 : F ≤ 1) (j : Fin (n + 1)) (hj : 0 < L.rate j) :
@@ -69,7 +69,7 @@ theorem nextFactor_lt_one_of_rate {c t F : ℝ} (hc : 0 < c) (ht : 0 < t)
     nlinarith
   have hm := mean_strict_mono L
     (fun i => single_le_one hc (L.rate_nonneg i) ht.le hF0 hF1) j hstrict
-  simpa using hm
+  simpa [nextFactor] using hm
 
 theorem rootFactor_one_iff {c : ℝ} (hc : 0 < c) :
     rootFactor L c = 1 ↔ ∀ i, L.rate i = 0 := by
@@ -109,8 +109,8 @@ theorem mixture_gain_identity (c t F : ℝ) :
     nextFactor L c t F - (edgePass L t) ^ 2 * F =
       mean L (fun i => (pass (L.rate i) t - edgePass L t) ^ 2) * F +
       mean L (fun i => singleNext c (L.rate i) t F - (pass (L.rate i) t) ^ 2 * F) := by
-  rw [variance_identity, mean_sub, mean_mul_const]
-  unfold nextFactor edgePass
+  unfold edgePass nextFactor
+  rw [variance_identity L (fun i => pass (L.rate i) t), mean_sub, mean_mul_const]
   ring
 
 theorem mixture_floor {c t F : ℝ} (hc : 0 < c) (ht : 0 ≤ t) (hF : 0 ≤ F) :
@@ -209,7 +209,7 @@ theorem edgeLength_zero_iff {g child parent : ℝ} (hg : 0 < g) (hc : 0 < child)
     apply Real.log_injOn_pos (Set.mem_Ioi.mpr hc) (Set.mem_Ioi.mpr hprod)
     linarith
   · intro h
-    rw [h] at he
+    rw [h] at he ⊢
     linarith
 
 theorem population_edge_zero_iff {c t F : ℝ} (hc : 0 < c) (ht : 0 < t)

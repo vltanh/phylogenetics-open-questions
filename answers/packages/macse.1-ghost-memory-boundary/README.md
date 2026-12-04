@@ -37,4 +37,4 @@ python checks/package.py --check
 
 The exact checks pass 2,324 profile instances against 23,436 enumerated interleavings, 20,440 projection histories, 2,283 private-program cases, and 1,728 zero-opening quotient assignments. They supplement the unrestricted proofs.
 
-**Lean was not compiled.** The source is internally reviewed, with no proof holes in the library or Solution and deliberate holes only in the Challenge. Kernel validation, executed axiom inspection, Comparator, NanoDa, external Palomar submission, and human peer review are pending. The draft is AI-authored under the user's direction. No source-author endorsement or exhaustive novelty certification is claimed.
+The pinned Lean build and standard-axiom audit passed for 447 declarations. Lean, NanoDa and verified con-ron accepted all 23 targets through Comparator. They verify continuation memory and the exact interleaving of fixed profiles under the stated ghost rule. The manuscript records the original source review.

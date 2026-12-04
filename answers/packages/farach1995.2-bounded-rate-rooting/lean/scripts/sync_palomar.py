@@ -34,9 +34,10 @@ def signature(name, text):
 def products():
     defs = (ROOT / 'BoundedRate/Defs.lean').read_text()
     source = '\n'.join(p.read_text() for p in sorted((ROOT/'BoundedRate').glob('*.lean')))
-    challenge = ('/-! Standalone challenge: no solution-library import.\n'
+    imports, definitions = defs.split('\n', 1)
+    challenge = (imports + '\n' + '/-! Standalone challenge: no solution-library import.\n'
         'The following sixteen theorem holes are intentional and confined to this file. -/\n'
-        '-- BEGIN EXACT DEFS COPY\n' + defs + '-- END EXACT DEFS COPY\n\n'
+        '-- BEGIN EXACT DEFS COPY\n' + definitions + '-- END EXACT DEFS COPY\n\n'
         'namespace BoundedRateChallenge\n\nopen BoundedRate\n\n')
     solution = ('import BoundedRate.Main\n\n'
         '/-! Source-reviewed, uncompiled solution wrappers. Do not import Challenge here. -/\n'

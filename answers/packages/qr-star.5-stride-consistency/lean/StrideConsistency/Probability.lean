@@ -3,8 +3,8 @@ public import StrideConsistency.Scores
 public import StrideConsistency.Bounds
 
 @[expose] public section
-open Filter MeasureTheory ProbabilityTheory
-open scoped BigOperators Topology ProbabilityTheory
+open Classical Filter MeasureTheory ProbabilityTheory
+open scoped BigOperators Topology ProbabilityTheory ENNReal
 
 namespace StrideConsistency
 
@@ -147,6 +147,7 @@ theorem expected_gap {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (witness : p ≤ ∫ ω, W ω ∂μ) (errors : (∫ ω, E ω ∂μ) ≤ e) :
     p-e ≤ ∫ ω, D ω ∂μ := by
   have h := integral_mono (intW.sub intE) intD pointwise
+  change (∫ ω, W ω - E ω ∂μ) ≤ ∫ ω, D ω ∂μ at h
   rw [integral_sub intW intE] at h
   linarith
 
@@ -169,7 +170,8 @@ theorem left_tail_chebyshev {Ω : Type*} [MeasurableSpace Ω]
       apply measure_mono
       intro ω hω
       have h := neg_le_abs (X ω - ∫ z, X z ∂μ)
-      dsimp only [Set.mem_setOf_eq] at hω ⊢
+      change X ω ≤ 0 at hω
+      change δ ≤ |X ω - ∫ z, X z ∂μ|
       linarith
     _ ≤ ENNReal.ofReal (ProbabilityTheory.variance X μ/δ^2) :=
       ProbabilityTheory.meas_ge_le_variance_div_sq hX hδ
@@ -196,9 +198,13 @@ theorem sample_left_tail {Ω : Type*} [MeasurableSpace Ω]
       _ ≤ ∑ i ∈ Finset.range m, ∫ ω, X i ω ∂μ := Finset.sum_le_sum (fun i _ => means i)
   have hvarEq : ProbabilityTheory.variance (fun ω => ∑ i ∈ Finset.range m, X i ω) μ =
       ∑ i ∈ Finset.range m, ProbabilityTheory.variance (X i) μ := by
-    simpa only [Finset.sum_apply] using
-      (ProbabilityTheory.IndepFun.variance_sum (fun i _ => square i)
-        (fun i _ j _ hij => independent hij))
+    have sumFunction : (∑ i ∈ Finset.range m, X i) =
+        (fun ω => ∑ i ∈ Finset.range m, X i ω) := by
+      funext ω
+      exact Finset.sum_apply ω (Finset.range m) X
+    rw [← sumFunction]
+    exact ProbabilityTheory.IndepFun.variance_sum (fun i _ => square i)
+      (fun _ _ _ _ hij => independent hij)
   have hvariance : ProbabilityTheory.variance (fun ω => ∑ i ∈ Finset.range m, X i ω) μ ≤
       (m:ℝ)*V := by
     rw [hvarEq]

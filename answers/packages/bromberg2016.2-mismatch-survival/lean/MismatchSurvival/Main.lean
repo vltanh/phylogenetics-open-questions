@@ -71,9 +71,7 @@ theorem run_product {α : Type*} [Fintype α] (Ks : List (Step α))
         intro L hL
         exact hK L (List.mem_cons_of_mem K hL)
       have hhead : Balanced K := hK K (by simp)
-      simp only [run, ih htail]
-      rw [← Finset.sum_mul, ← Finset.sum_mul, hhead suffix]
-      simp
+      simp only [run, ih htail, ← Finset.sum_mul, hhead suffix, List.map_cons, List.prod_cons]
 
 def splitSequence {A : Type*} (n : ℕ) :
     (Fin (n + 1) → A) ≃ (A × (Fin n → A)) where
@@ -105,7 +103,7 @@ theorem run_expansion {α : Type*} [Fintype α] (Ks : List (Step α))
                 rw [Fintype.sum_prod_type]
         _ = ∑ z : (α × α) × (Fin Ks.length → α × α),
               K.weight suffix z.1.1 z.1.2 * sequenceWeight Ks z.2 (z.1 :: suffix) := by
-                rw [Fintype.sum_prod_type]
+                rw [Fintype.sum_prod_type (α₁ := α × α) (α₂ := Fin Ks.length → α × α)]
         _ = ∑ z : Fin (K :: Ks).length → α × α,
               sequenceWeight (K :: Ks) z suffix := by
                 symm
@@ -221,6 +219,7 @@ theorem pattern_program_law {α : Type*} [Fintype α]
     apply List.map_congr_left
     intro i hi
     have hiN : i < N := by simpa using hi
+    simp only [Function.comp_apply]
     rw [ht i (by omega)]
     by_cases hiA : i ∈ A <;> simp [hiA]
   rw [hmap, List.prod_cons, List.map_reverse, List.prod_reverse, list_range_product]
@@ -257,33 +256,33 @@ theorem paired_prefix_event {α : Type*} [Fintype α] [DecidableEq α] [Nonempty
   · intro i hi b
     simp [paired, hp i hi]
 
-theorem mismatch_card_succ (matches : ℕ → Bool) (k : ℕ) :
-    (mismatchSet matches (k + 1)).card =
-      (mismatchSet matches k).card + if matches k = false then 1 else 0 := by
+theorem mismatch_card_succ (baseMatches : ℕ → Bool) (k : ℕ) :
+    (mismatchSet baseMatches (k + 1)).card =
+      (mismatchSet baseMatches k).card + if baseMatches k = false then 1 else 0 := by
   unfold mismatchSet
   rw [Finset.range_add_one, Finset.filter_insert]
-  have hn : k ∉ (Finset.range k).filter (fun i => matches i = false) := by simp
-  by_cases hb : matches k = false
+  have hn : k ∉ (Finset.range k).filter (fun i => baseMatches i = false) := by simp
+  by_cases hb : baseMatches k = false
   · simp [hb, hn]
   · simp [hb]
 
 /-- The stopping event is derived from the observed mismatch count, not postulated. -/
-theorem word_survival_exit (r k : ℕ) (matches : ℕ → Bool) :
-    wordSurvives r k matches - wordSurvives r (k + 1) matches =
-      if stopsAt r k matches then 1 else 0 := by
+theorem word_survival_exit (r k : ℕ) (baseMatches : ℕ → Bool) :
+    wordSurvives r k baseMatches - wordSurvives r (k + 1) baseMatches =
+      if stopsAt r k baseMatches then 1 else 0 := by
   unfold wordSurvives stopsAt
   rw [mismatch_card_succ]
   split_ifs <;> simp_all <;> omega
 
-theorem stopping_pattern_partition (r k : ℕ) (matches : ℕ → Bool) :
-    (if stopsAt r k matches then (1 : ℝ) else 0) =
+theorem stopping_pattern_partition (r k : ℕ) (baseMatches : ℕ → Bool) :
+    (if stopsAt r k baseMatches then (1 : ℝ) else 0) =
       ∑ A ∈ (Finset.range k).powersetCard r,
-        if mismatchSet matches k = A ∧ matches k = false then 1 else 0 := by
+        if mismatchSet baseMatches k = A ∧ baseMatches k = false then 1 else 0 := by
   classical
-  have hs : mismatchSet matches k ⊆ Finset.range k := Finset.filter_subset _ _
-  have hm : mismatchSet matches k ∈ (Finset.range k).powersetCard r ↔
-      (mismatchSet matches k).card = r := by simp [Finset.mem_powersetCard, hs]
-  by_cases hb : matches k = false
+  have hs : mismatchSet baseMatches k ⊆ Finset.range k := Finset.filter_subset _ _
+  have hm : mismatchSet baseMatches k ∈ (Finset.range k).powersetCard r ↔
+      (mismatchSet baseMatches k).card = r := by simp [Finset.mem_powersetCard, hs]
+  by_cases hb : baseMatches k = false
   · simp [stopsAt, hb, hm]
   · simp [stopsAt, hb]
 
@@ -317,8 +316,8 @@ theorem expected_survival_difference {Ω ι : Type*} (outcomes : Finset Ω)
   unfold expectedSurvival
   rw [← Finset.sum_sub_distrib]
   calc
-    (∑ z ∈ outcomes, probability z * survival U (length z) k -
-        probability z * survival U (length z) (k + 1)) =
+    (∑ z ∈ outcomes, (probability z * survival U (length z) k -
+        probability z * survival U (length z) (k + 1))) =
       ∑ z ∈ outcomes, probability z * histogram U (length z) k := by
         apply Finset.sum_congr rfl
         intro z hz
@@ -424,8 +423,8 @@ theorem zero_moments (S : Finset ℝ) (w : ℝ → ℝ)
       have hred : ∀ n, n < S.card →
           moment S (fun p => w p * (p - a)) n = 0 := by
         intro n hn
-        have h0 := h n (by simp only [Finset.card_insert_of_not_mem ha]; omega)
-        have h1 := h (n + 1) (by simp only [Finset.card_insert_of_not_mem ha]; omega)
+        have h0 := h n (by simp only [Finset.card_insert_of_notMem ha]; omega)
+        have h1 := h (n + 1) (by simp only [Finset.card_insert_of_notMem ha]; omega)
         simp only [moment, Finset.sum_insert ha] at h0 h1
         rw [pow_succ] at h1
         calc
@@ -449,7 +448,7 @@ theorem zero_moments (S : Finset ℝ) (w : ℝ → ℝ)
           exact ha hp
         exact (mul_eq_zero.mp (hz p hp)).resolve_right hpa
       have hza : w a = 0 := by
-        have h0 := h 0 (by simp only [Finset.card_insert_of_not_mem ha]; omega)
+        have h0 := h 0 (by simp only [Finset.card_insert_of_notMem ha]; omega)
         have hs : (∑ p ∈ S, w p) = 0 := Finset.sum_eq_zero hzS
         simpa [moment, Finset.sum_insert ha, hs] using h0
       intro p hp
@@ -604,7 +603,7 @@ theorem dispersion_strict (S : Finset ℝ) (w : ℝ → ℝ)
 
 /-- A population-level zero certificate is exact for every finite positive mixture. -/
 theorem dispersion_zero_iff (S : Finset ℝ) (w : ℝ → ℝ)
-    (hw : ∀ p ∈ S, 0 < w p) : dispersion S w = 0 ↔ S.Subsingleton := by
+    (hw : ∀ p ∈ S, 0 < w p) : dispersion S w = 0 ↔ (S : Set ℝ).Subsingleton := by
   constructor
   · intro hz x hx y hy
     by_contra hxy
@@ -694,7 +693,7 @@ theorem ratio_error_bound (p u0 u1 v0 e0 e1 : ℝ)
   have hnum : |u1 - p * u0| ≤ e1 + p * e0 := by
     calc
       |u1 - p * u0| = |(u1 - p * v0) + p * (v0 - u0)| := by congr 1; ring
-      _ ≤ |u1 - p * v0| + |p * (v0 - u0)| := abs_add _ _
+      _ ≤ |u1 - p * v0| + |p * (v0 - u0)| := abs_add_le _ _
       _ = |u1 - p * v0| + p * |u0 - v0| := by
             rw [abs_mul, abs_of_nonneg hp, abs_sub_comm v0 u0]
       _ ≤ e1 + p * e0 := add_le_add h1 (mul_le_mul_of_nonneg_left h0 hp)

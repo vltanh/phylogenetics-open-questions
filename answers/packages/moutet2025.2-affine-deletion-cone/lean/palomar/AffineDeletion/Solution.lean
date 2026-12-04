@@ -127,7 +127,7 @@ theorem realized_fork_counterexample [Nonempty K] [Nonempty L] (a b : ℝ)
     (ht : ∃ k, side k = true) (hf : ∃ k, side k = false)
     (hfail : (∑ k, β k) - b < a) :
     Feasible (@forkSrc K L) forkDst (forkRows side fullRow) ∧
-    FitsLeaves forkSrc (forkRows side earlyRow) (forkRows side fullRow) ∧
+    FitsLeaves (@forkSrc K L) (forkRows side earlyRow) (forkRows side fullRow) ∧
     totalCost (@forkSrc K L) forkDst (forkWeight a α γ) (forkWeight b β δ)
       (forkRows side fullRow) <
     totalCost (@forkSrc K L) forkDst (forkWeight a α γ) (forkWeight b β δ)

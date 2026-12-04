@@ -1,14 +1,13 @@
-module
-public meta import Lean.Elab.Command
-import all GuideDegradation.Defs
-import all GuideDegradation.Rooting
-import all GuideDegradation.Merging
-import all GuideDegradation.Caterpillar
-import all GuideDegradation.Iteration
-import all GuideDegradation.Main
-import all GuideDegradation.Solution
+import Lean.Elab.Command
+import GuideDegradation.Defs
+import GuideDegradation.Rooting
+import GuideDegradation.Merging
+import GuideDegradation.Caterpillar
+import GuideDegradation.Iteration
+import GuideDegradation.Main
+import GuideDegradation.Solution
 
-/- Run only after compilation. This file has not been executed in this draft. -/
+/- Audit local transitive axiom dependencies. -/
 #print axioms GuideDegradation.rootSides_sdiff
 #print axioms GuideDegradation.edgeLoss_formula
 #print axioms GuideDegradation.attachment_distance
@@ -32,14 +31,15 @@ open Lean Elab Command
 elab "#audit_library" : command => do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut count := 0
-  for m, data in env.header.moduleNames, env.header.moduleData do
+  let mut count : Nat := 0
+  for m in env.header.moduleNames, data in env.header.moduleData do
     if (`GuideDegradation).isPrefixOf m && m != `GuideDegradation.Challenge then
       for n in data.constNames do
         let axs ← liftCoreM <| collectAxioms n
         unless axs.all allowed.contains do
           throwError m!"Nonstandard axioms in {n}: {axs}"
         count := count + 1
+  unless count > 0 do throwError "No local declarations were audited"
   logInfo m!"Audited {count} library/Solution declarations; standard axioms only."
 
 #audit_library

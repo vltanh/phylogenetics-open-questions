@@ -75,8 +75,14 @@ theorem density_normalization (f t : ℝ) (hf : 0 < f) :
     · have hft : f ≤ t := le_of_not_ge ht
       unfold densityTotal densitySignal densityDiscordant conditionalContrast
       rw [min_eq_right hft]
-      field_simp [ne_of_gt hd]
-      <;> ring
+      let d := f + (3 / 2) * pendantTail f t
+      have hfactor : Real.exp (-t) * f + 3 * (Real.exp (-t) * pendantTail f t / 2) =
+          Real.exp (-t) * d := by dsimp [d]; ring
+      rw [hfactor]
+      change (Real.exp (-t) * d) * (f / d) = Real.exp (-t) * f
+      calc
+        _ = (Real.exp (-t) * f) * (d / d) := by ring
+        _ = _ := by rw [div_self (ne_of_gt hd), mul_one]
   funext i
   fin_cases i <;> simp [densityMasses, mscMasses] <;>
     unfold densityTotal at hid ⊢ <;> nlinarith [hid]

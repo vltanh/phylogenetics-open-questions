@@ -1,9 +1,11 @@
+import Mathlib
 /-! Standalone challenge: no solution-library import.
 The following sixteen theorem holes are intentional and confined to this file. -/
 -- BEGIN EXACT DEFS COPY
-import Mathlib
 
 /-! Source-reviewed proof draft; deliberately not compiled in this session. -/
+noncomputable section
+
 namespace BoundedRate
 
 /-- `fork` identifies roots; multifurcations use any binary bracketing of forks.

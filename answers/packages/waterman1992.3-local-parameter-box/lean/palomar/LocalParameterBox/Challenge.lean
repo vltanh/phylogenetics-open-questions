@@ -1,7 +1,6 @@
 module
 public import Mathlib
-public section
-noncomputable section
+@[expose] public noncomputable section
 namespace LocalParameterBox
 abbrev V := Fin 3 → ℝ
 structure Plane where

@@ -20,12 +20,13 @@ theorem score_le_total_length (t : Tree ℕ) :
       have hb := ib s.toRight
       have hca := Finset.card_toLeft_le (u := s)
       have hcb := Finset.card_toRight_le (u := s)
-      have hsa : s.toLeft.card ^ 2 ≤ s.card ^ 2 := by nlinarith
-      have hsb : s.toRight.card ^ 2 ≤ s.card ^ 2 := by nlinarith
+      have hsa := Nat.pow_le_pow_left hca 2
+      have hsb := Nat.pow_le_pow_left hcb 2
       have ha' := ha.trans (Nat.mul_le_mul_left (totalLength a) hsa)
       have hb' := hb.trans (Nat.mul_le_mul_left (totalLength b) hsb)
       simp only [score, totalLength]
-      nlinarith
+      rw [Nat.add_mul, Nat.add_mul]
+      exact Nat.add_le_add (Nat.add_le_add (le_refl _) ha') hb'
 
 /-- Positive root-to-observation distances imply a positive sampled total depth. -/
 theorem positive_mass (t : Tree ℕ) : PositivePaths t →
@@ -35,7 +36,9 @@ theorem positive_mass (t : Tree ℕ) : PositivePaths t →
       intro hp s hs
       rcases hp with hn | hl
       · have hcard : s.card ≤ n := by
-          simpa only [Obs, Fintype.card_fin] using Finset.card_le_univ s
+          change s.card ≤ population (Tree.leaf n l)
+          rw [← card_obs (Tree.leaf n l)]
+          exact Finset.card_le_univ s
         omega
       · exact Nat.mul_pos hl hs
   | node l a b ia ib =>
@@ -49,7 +52,10 @@ theorem positive_mass (t : Tree ℕ) : PositivePaths t →
         · have h := ia ha s.toLeft hleft
           simp only [mass]
           omega
-        · have hright : 0 < s.toRight.card := by omega
+        · have hzero : s.toLeft.card = 0 := Nat.eq_zero_of_not_pos hleft
+          have hsplit : s.toLeft.card + s.toRight.card = s.card := hc
+          rw [hzero, zero_add] at hsplit
+          have hright : 0 < s.toRight.card := hsplit.symm ▸ hs
           have h := ib hb s.toRight hright
           simp only [mass]
           omega
@@ -76,8 +82,11 @@ theorem packed_energy (B : ℕ) (t : Tree ℕ) :
 theorem packed_response_exact (B : ℕ) (t : Tree ℕ) (m : ℕ) (g : ℕ → ℝ) :
     histogramMap g (packedTable B t m) / (population t).choose m =
       expectation t m (fun s => g (packedScore B t s)) := by
-  simpa only [packedTable, packed_energy] using
-    nat_response_exact (fun l k => l * (B * k + k ^ 2)) t m g
+  unfold packedTable
+  rw [nat_response_exact]
+  congr 1
+  funext s
+  rw [packed_energy]
 
 /-- Quotient and remainder recover both statistics without loss. -/
 theorem packed_digits (B : ℕ) (t : Tree ℕ) (s : Finset (Obs t))
@@ -112,6 +121,7 @@ theorem hill_two_general_moment_exact (t : Tree ℕ) (m r : ℕ) :
   · rw [if_pos hsm, if_pos hsm]
     obtain ⟨hdiv, hmod⟩ := packed_digits (packedBase t m) t s
       (score_lt_packed_base t m s hsm)
+    dsimp only
     rw [hdiv, hmod]
     rfl
   · simp only [if_neg hsm]

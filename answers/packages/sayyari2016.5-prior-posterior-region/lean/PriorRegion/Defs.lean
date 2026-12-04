@@ -35,7 +35,7 @@ def oddsCoordinate (b t : ℝ) : ℝ := (3 * Real.exp t - 2) ^ b
 def branchCoordinate (b z : ℝ) : ℝ := Real.log ((z ^ (1 / b) + 2) / 3)
 
 /-- The common density tilted by the lowest-count likelihood. -/
-def tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω) (h : Ω → ℝ≥0) : Measure Ω :=
+def tilt {Ω : Type*} [MeasurableSpace Ω] (π : Measure Ω) (h : Ω → NNReal) : Measure Ω :=
   ENNReal.ofReal (1 / (∫ ω, (h ω : ℝ) ∂π)) •
     π.withDensity (fun ω => (h ω : ℝ≥0∞))
 

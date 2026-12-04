@@ -37,7 +37,10 @@ theorem incumbent_pair (n : ℕ) (g e s : ℚ) (i j : Fin (n + 2)) (hij : i < j)
     omega
   have hv : i.val < j.val := hij
   by_cases hj : j = Fin.last (n + 1)
-  · simp [rankMatrix, cmp, hv, incumbentRank, hi, hj, indicator,
+  · have hil : i.val ≤ n := by
+      rw [hj, Fin.val_last] at hv
+      omega
+    simp [rankMatrix, cmp, hv, hil, incumbentRank, hi, hj, indicator,
       pairFull, stage, score] <;> ring
   · simp [rankMatrix, cmp, hv, incumbentRank, hi, hj, indicator,
       pairFull, stage, score] <;> ring
@@ -52,9 +55,11 @@ theorem incumbent_score (n : ℕ) (g e s : ℚ) :
         2 * (g + e) + (g + 2 * e) * indicator (ij.2 = Fin.last (n + 1)) := by
     intro ij hij
     exact incumbent_pair n g e s ij.1 ij.2 (Finset.mem_filter.mp hij).2
-  rw [Finset.sum_congr rfl hp, Finset.sum_add_distrib, ← Finset.mul_sum]
-  rw [show n + 2 = (n + 1) + 1 by omega, last_pair_count]
-  simp [incumbentValue, pairCount, nsmul_eq_mul, mul_comm]
+  rw [Finset.sum_congr rfl hp]
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
+  rw [last_pair_count (n + 1)]
+  simp only [incumbentValue, pairCount, Nat.cast_add, Nat.cast_one]
+  ring
 
 theorem incumbent_slack (n : ℕ) (g e : ℚ) (hg : 0 < g) (he : 0 ≤ e) :
     2 * (g + e) * pairCount (n + 2) < incumbentValue n g e := by
@@ -108,6 +113,8 @@ theorem near_ratio (n : ℕ) :
     nlinarith
   simp only [incumbentValue, nearOptimum, nearDelta, hpEq]
   field_simp [ne_of_gt hn, ne_of_gt hn1, ne_of_gt hden]
-  <;> ring
+  ring_nf
+  have hden' : (7 : ℚ) + n * 4 ≠ 0 := by linarith
+  field_simp [hden'] <;> ring
 
 end HistoryPruning

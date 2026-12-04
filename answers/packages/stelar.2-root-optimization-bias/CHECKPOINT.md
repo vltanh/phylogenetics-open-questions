@@ -18,6 +18,6 @@ The arbitrary-clade substitution and every-edge-root correspondence have not bee
 - A modified objective that preserves statistical consistency while estimating species roots from unrooted gene trees.
 - Generalization of the explicit failure family to every taxon count with a complete literal-tree proof.
 - Wrong **unrooted** species-tree topology under this objective. The completed result only changes the root.
-- Kernel compilation and proof replay, specialist mathematical review, and external Palomar submission.
+- Specialist mathematical review and external Palomar submission.
 
 The package does not mark the catalogue question solved.

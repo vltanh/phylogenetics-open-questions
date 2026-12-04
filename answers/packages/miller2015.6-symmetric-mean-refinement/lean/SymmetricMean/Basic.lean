@@ -35,19 +35,26 @@ lemma isAuto_row (b : ℕ) (bs : List ℕ) (i : Fin b)
     IsAuto (b :: bs) (rowPerm i e) := by
   classical
   refine ⟨Equiv.refl _, fun j => if j = i then e else Equiv.refl _, ?_, ?_⟩
-  · intro j; split_ifs <;> first | exact he | exact isAuto_id bs
-  · rintro ⟨j, x⟩; by_cases h : j = i <;> simp [rowPerm, h]
+  · intro j
+    by_cases h : j = i
+    · simpa only [ite_eq_left h] using he
+    · simpa only [ite_eq_right h] using isAuto_id bs
+  · rintro ⟨j, x⟩
+    change (j, if j = i then e x else x) = (j, (if j = i then e else Equiv.refl _) x)
+    by_cases h : j = i <;> simp [h]
 
 /-- The actual wreath action is transitive, even without positivity assumptions. -/
 theorem auto_transitive (bs : List ℕ) (x y : Leaves bs) :
     ∃ g : Equiv.Perm (Leaves bs), IsAuto bs g ∧ g x = y := by
   induction bs with
-  | nil => exact ⟨Equiv.refl _, trivial, Subsingleton.elim _ _⟩
+  | nil =>
+    have equal : x = y := @Subsingleton.elim Unit inferInstance x y
+    exact ⟨Equiv.refl _, trivial, equal⟩
   | cons b bs ih =>
     obtain ⟨e, he, hxy⟩ := ih x.2 y.2
     refine ⟨Equiv.prodCongr (Equiv.swap x.1 y.1) e, isAuto_prod b bs _ _ he, ?_⟩
     apply Prod.ext
-    · simp
+    · exact Equiv.swap_apply_left x.1 y.1
     · exact hxy
 
 @[simp] lemma mem_sectionAt {ι β : Type*} [DecidableEq ι] [DecidableEq β]

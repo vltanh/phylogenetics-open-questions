@@ -7,6 +7,8 @@ public import Mathlib
 open scoped BigOperators
 
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
+
 namespace MismatchSurvival
 
 def background (α : Type*) [Fintype α] : ℝ := (Fintype.card α : ℝ)⁻¹
@@ -89,14 +91,17 @@ def prefixEventMass {α : Type*} [Fintype α] (K : ℕ → Bool → Step α)
   ∑ A ∈ (Finset.range (n + r)).powersetCard r,
     run (patternProgram K (n + r) A) suffix
 
-def mismatchSet (matches : ℕ → Bool) (k : ℕ) : Finset ℕ :=
-  (Finset.range k).filter (fun i => matches i = false)
+def mismatchSet (baseMatches : ℕ → Bool) (k : ℕ) : Finset ℕ :=
+  (Finset.range k).filter (fun i => baseMatches i = false)
 
-def wordSurvives (r k : ℕ) (matches : ℕ → Bool) : ℝ :=
-  if (mismatchSet matches k).card ≤ r then 1 else 0
+def wordSurvives (r k : ℕ) (baseMatches : ℕ → Bool) : ℝ :=
+  if (mismatchSet baseMatches k).card ≤ r then 1 else 0
 
-def stopsAt (r k : ℕ) (matches : ℕ → Bool) : Prop :=
-  (mismatchSet matches k).card = r ∧ matches k = false
+def stopsAt (r k : ℕ) (baseMatches : ℕ → Bool) : Prop :=
+  (mismatchSet baseMatches k).card = r ∧ baseMatches k = false
+instance (r k : ℕ) (baseMatches : ℕ → Bool) : Decidable (stopsAt r k baseMatches) :=
+  inferInstanceAs (Decidable ((mismatchSet baseMatches k).card = r ∧ baseMatches k = false))
+
 
 def swapLaw {α : Type*} [Fintype α] (P : PairLaw α) : PairLaw α where
   mass x y := P.mass y x
@@ -165,7 +170,9 @@ end MismatchSurvival
 namespace MismatchSurvival
 
 -- BEGIN ASSEMBLY DEFINITIONS
-def RawWorld (α : Type*) : ℕ → Type _
+universe u
+
+abbrev RawWorld (α : Type u) : ℕ → Type u
   | 0 => PUnit
   | n + 1 => (α × α) × RawWorld α n
 
@@ -373,15 +380,15 @@ theorem paired_prefix_event {α : Type*} [Fintype α] [DecidableEq α] [Nonempty
     prefixEventMass (fun i b => paired (P i) b) r n suffix = prefixMass r n p := by
   sorry
 
-theorem word_survival_exit (r k : ℕ) (matches : ℕ → Bool) :
-    wordSurvives r k matches - wordSurvives r (k + 1) matches =
-      if stopsAt r k matches then 1 else 0 := by
+theorem word_survival_exit (r k : ℕ) (baseMatches : ℕ → Bool) :
+    wordSurvives r k baseMatches - wordSurvives r (k + 1) baseMatches =
+      if stopsAt r k baseMatches then 1 else 0 := by
   sorry
 
-theorem stopping_pattern_partition (r k : ℕ) (matches : ℕ → Bool) :
-    (if stopsAt r k matches then (1 : ℝ) else 0) =
+theorem stopping_pattern_partition (r k : ℕ) (baseMatches : ℕ → Bool) :
+    (if stopsAt r k baseMatches then (1 : ℝ) else 0) =
       ∑ A ∈ (Finset.range k).powersetCard r,
-        if mismatchSet matches k = A ∧ matches k = false then 1 else 0 := by
+        if mismatchSet baseMatches k = A ∧ baseMatches k = false then 1 else 0 := by
   sorry
 
 theorem survival_difference {ι : Type*} (U : Finset ι) (length : ι → ℕ) (k : ℕ) :
@@ -452,7 +459,7 @@ theorem dispersion_identity (S : Finset ℝ) (w : ℝ → ℝ) :
   sorry
 
 theorem dispersion_zero_iff (S : Finset ℝ) (w : ℝ → ℝ)
-    (hw : ∀ p ∈ S, 0 < w p) : dispersion S w = 0 ↔ S.Subsingleton := by
+    (hw : ∀ p ∈ S, 0 < w p) : dispersion S w = 0 ↔ (S : Set ℝ).Subsingleton := by
   sorry
 
 theorem moment_logconvex (S : Finset ℝ) (w : ℝ → ℝ) (n : ℕ)
@@ -624,7 +631,7 @@ theorem counted_survival_correct {α ι : Type*} [DecidableEq α] {k : ℕ}
     recoveredSurvival U x y r = finiteWordSurvival U x y r := by
   sorry
 
-theorem bucket_dot_correct {ι κ β : Type*}
+theorem bucket_dot_correct {ι κ β : Type*} [DecidableEq β]
     (U : Finset ι) (V : Finset κ) (f : ι → β) (g : κ → β) :
     bucketDot U V f g = ∑ i ∈ U, ∑ j ∈ V, if f i = g j then 1 else 0 := by
   sorry
@@ -638,36 +645,36 @@ theorem projection_buckets {α ι κ : Type*} [DecidableEq α] {k : ℕ}
   sorry
 
 theorem word_mismatch_coordinates {α : Type*} [DecidableEq α] {k : ℕ}
-    (x y : Fin k → α) (matches : ℕ → Bool)
-    (hmatch : ∀ i : Fin k, matches i.val = decide (x i = y i)) :
-    (wordMismatch x y).map ⟨Fin.val, Fin.val_injective⟩ = mismatchSet matches k := by
+    (x y : Fin k → α) (baseMatches : ℕ → Bool)
+    (hmatch : ∀ i : Fin k, baseMatches i.val = decide (x i = y i)) :
+    (wordMismatch x y).map ⟨Fin.val, Fin.val_injective⟩ = mismatchSet baseMatches k := by
   sorry
 
 theorem counted_survival_matches {α ι : Type*} [DecidableEq α] {k : ℕ}
-    (U : Finset ι) (x y : ι → Fin k → α) (matches : ι → ℕ → Bool) (r : ℕ)
-    (hmatch : ∀ u ∈ U, ∀ i : Fin k, matches u i.val = decide (x u i = y u i)) :
-    (recoveredSurvival U x y r : ℝ) = ∑ u ∈ U, wordSurvives r k (matches u) := by
+    (U : Finset ι) (x y : ι → Fin k → α) (baseMatches : ι → ℕ → Bool) (r : ℕ)
+    (hmatch : ∀ u ∈ U, ∀ i : Fin k, baseMatches u i.val = decide (x u i = y u i)) :
+    (recoveredSurvival U x y r : ℝ) = ∑ u ∈ U, wordSurvives r k (baseMatches u) := by
   sorry
 
 theorem counted_expected_survival {α Ω ι : Type*} [DecidableEq α] {k : ℕ}
     (outcomes : Finset Ω) (U : Finset ι) (prob : Ω → ℝ)
-    (x y : Ω → ι → Fin k → α) (matches : Ω → ι → ℕ → Bool) (r : ℕ)
+    (x y : Ω → ι → Fin k → α) (baseMatches : Ω → ι → ℕ → Bool) (r : ℕ)
     (hmatch : ∀ ω ∈ outcomes, ∀ u ∈ U, ∀ i : Fin k,
-      matches ω u i.val = decide (x ω u i = y ω u i)) :
+      baseMatches ω u i.val = decide (x ω u i = y ω u i)) :
     (∑ ω ∈ outcomes, prob ω * (recoveredSurvival U (x ω) (y ω) r : ℝ)) =
-      ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (matches ω u) := by
+      ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (baseMatches ω u) := by
   sorry
 
 theorem counted_transform_matches {α Ω ι : Type*} [DecidableEq α]
     (outcomes : Finset Ω) (U : Finset ι) (prob : Ω → ℝ)
     (x y : (k : ℕ) → Ω → ι → Fin k → α)
-    (matches : Ω → ι → ℕ → Bool) (r n K : ℕ) (q : ℝ) (hK : n + r + 2 ≤ K)
+    (baseMatches : Ω → ι → ℕ → Bool) (r n K : ℕ) (q : ℝ) (hK : n + r + 2 ≤ K)
     (hmatch : ∀ k, k ≤ K → ∀ ω ∈ outcomes, ∀ u ∈ U, ∀ i : Fin k,
-      matches ω u i.val = decide (x k ω u i = y k ω u i)) :
+      baseMatches ω u i.val = decide (x k ω u i = y k ω u i)) :
     transformedBins r q
       (fun k => ∑ ω ∈ outcomes, prob ω * (recoveredSurvival U (x k ω) (y k ω) r : ℝ)) n =
     transformedBins r q
-      (fun k => ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (matches ω u)) n := by
+      (fun k => ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (baseMatches ω u)) n := by
   sorry
 
 end MismatchSurvivalChallenge

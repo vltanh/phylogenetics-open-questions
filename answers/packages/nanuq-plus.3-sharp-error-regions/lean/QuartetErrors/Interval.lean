@@ -33,7 +33,7 @@ theorem interval_feasible_iff {e L U : ℝ} {q : Vec}
       apply (reachable_iff he he1 (spoke_prob hL (le_trans hLU hU)) hq).mpr
       intro j
       simpa [hz] using hq.1 j
-    · have hkp : 0 < 1 - e := by linarith
+    · have hkp : 0 < 1 - e := sub_pos.mpr (lt_of_le_of_ne he1 hz)
       let w := min (q 1) (min (q 2) ((1 - e) * U))
       have hw1 : w ≤ q 1 := min_le_left _ _
       have hw2 : w ≤ q 2 := le_trans (min_le_right _ _) (min_le_left _ _)

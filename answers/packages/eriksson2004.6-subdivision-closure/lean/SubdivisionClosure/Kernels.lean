@@ -48,12 +48,17 @@ theorem entry_le_one {A : Kernel} (hA : A.Stochastic) (i j : Bool) :
 theorem matrix_mul (A B : Kernel) :
     (A.mul B).matrix = A.matrix * B.matrix := by
   ext i j
+  rw [Matrix.mul_apply]
   cases i <;> cases j <;>
-    simp [Kernel.matrix, Matrix.mul_apply, Fintype.sum_bool, Kernel.entry, Kernel.mul] <;> ring
+    simp [Kernel.matrix, Fintype.sum_bool, Kernel.entry, Kernel.mul] <;> ring
 
 theorem matrix_power (A : Kernel) (n : ℕ) : (A.power n).matrix = A.matrix ^ n := by
   induction n with
-  | zero => ext i j; cases i <;> cases j <;> simp [Kernel.power, Kernel.matrix, Kernel.ident, Kernel.entry]
+  | zero =>
+    rw [pow_zero]
+    ext i j
+    rw [Matrix.one_apply]
+    cases i <;> cases j <;> simp [Kernel.power, Kernel.matrix, Kernel.ident, Kernel.entry]
   | succ n ih => rw [Kernel.power, matrix_mul, ih, pow_succ]
 
 theorem pathSum_eq_power (A : Kernel) (n : ℕ) (i j : Bool) :
@@ -62,7 +67,8 @@ theorem pathSum_eq_power (A : Kernel) (n : ℕ) (i j : Bool) :
   | zero => cases i <;> cases j <;> simp [pathSum, Kernel.power, Kernel.ident, Kernel.entry]
   | succ n ih =>
       have hm := congrFun (congrFun (matrix_mul (A.power n) A) i) j
-      simpa [pathSum, Kernel.power, Kernel.matrix, Matrix.mul_apply, ih] using hm.symm
+      rw [Matrix.mul_apply] at hm
+      simpa [pathSum, Kernel.power, Kernel.matrix, ih] using hm.symm
 
 theorem mul_stochastic {A B : Kernel} (hA : A.Stochastic) (hB : B.Stochastic) :
     (A.mul B).Stochastic := by
@@ -106,7 +112,7 @@ theorem stochastic_spectral (A : Kernel) (hA : A.Stochastic) :
     refine ⟨1 / 2, 1, ?_, ?_⟩
     · norm_num [Admissible]
     · ext <;> simp [spectral, ha, hb]
-  · have hs : 0 < A.a + A.b := by linarith
+  · have hs : 0 < A.a + A.b := lt_of_le_of_ne (add_nonneg ha0 hb0) (Ne.symm hz)
     let p := A.a / (A.a + A.b)
     let t := 1 - A.a - A.b
     have hp0 : 0 ≤ p := div_nonneg ha0 hs.le

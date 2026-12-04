@@ -5,6 +5,8 @@ Explicit integrated two-lineage kernels.  Every new theorem concerns these
 finite expressions.  The competing-exponential/JC interpretation is stated
 separately in the manuscript; no probability-space construction is hidden here.
 -/
+noncomputable section
+
 namespace PopulationCalibration
 
 open scoped BigOperators

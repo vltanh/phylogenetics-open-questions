@@ -1,8 +1,10 @@
 import CompleteCoverage.Trees
 
 namespace CompleteCoverage
+
+universe u v
 open scoped BigOperators
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type u} [DecidableEq α] [Fintype α]
 
 def flipEquiv (x : α) : (α → Bool) ≃ (α → Bool) where
   toFun := flip x
@@ -21,7 +23,7 @@ theorem sign_cases (b : α → Bool) : sign b = 1 ∨ sign b = -1 := by
     | empty => simp
     | @insert x s hx ih =>
         rw [Finset.prod_insert hx]
-        rcases ih with ih | ih <;> cases hb : b x <;> simp [factor, hb, ih]
+        rcases ih with ih | ih <;> rw [ih] <;> cases hb : b x <;> norm_num [factor, hb]
   exact aux Finset.univ
 
 @[simp] theorem sign_sq (b : α → Bool) : sign b * sign b = 1 := by
@@ -139,7 +141,7 @@ theorem clade_indicator_decomposition (c d : List α) (b : α → Bool)
     (hcover : ∀ x, x ∈ c ∨ x ∈ d) :
     indicator (Clade c.toFinset (bicomb c d b)) =
       indicator (b = targetMask c.toFinset) + indicator (∀ x ∈ c, b x = false) := by
-  rw [bicomb_clade_rule c d b hc hd hcd, target_mask_rule c d b hcd hcover]
+  simp only [indicator, bicomb_clade_rule c d b hc hd hcd, target_mask_rule c d b hcd hcover]
   have hcn : c.toFinset.Nonempty := Finset.card_pos.mp (by omega)
   obtain ⟨x, hx⟩ := hcn
   by_cases h : b = targetMask c.toFinset
@@ -170,7 +172,8 @@ theorem signed_clade_sum (c d : List α)
       rw [flip_other x y b hyx]
     simp [indicator, he]
   simp_rw [clade_indicator_decomposition c d _ hc hd hcd hcover, mul_add]
-  rw [Finset.sum_add_distrib, signed_cancel x _ hinv, add_zero]
+  have hz := signed_cancel x (fun b => indicator (∀ y ∈ c, b y = false)) hinv
+  rw [Finset.sum_add_distrib, hz, add_zero]
   simp [indicator]
 
 /-- Every prescribed nontrivial clade has an explicit nonzero ambiguity. -/

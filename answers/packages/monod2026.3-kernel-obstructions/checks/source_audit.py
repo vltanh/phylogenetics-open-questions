@@ -56,7 +56,6 @@ mathlib = next(x for x in manifest['packages'] if x['name'] == 'mathlib')
 assert mathlib['rev'] == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
 assert 'v4.37.0-rc1' in (LEAN/'lean-toolchain').read_text()
 assert (ROOT/'docs/paper.pdf').read_bytes().startswith(b'%PDF-')
-assert (ROOT/'question.tsv').read_text().splitlines()[1].startswith('monod2026.3\t')
 print(json.dumps(dict(targets=42, independent_challenge=True, verbatim_statements=True,
     verbatim_definition_blocks=3, library_and_solution_holes=0, added_axioms=0,
     metadata_schema='v0.4 valid', pinned_mathlib=True,

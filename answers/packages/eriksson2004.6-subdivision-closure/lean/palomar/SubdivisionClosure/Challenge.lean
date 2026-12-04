@@ -60,8 +60,8 @@ def Approximable {E : Type*} (M : E → Kernel) : Prop :=
 def SpectralCases {E : Type*} (p : ℝ) (t : E → ℝ) : Prop :=
   (∀ e, 0 ≤ t e ∧ t e ≤ 1) ∨
   (p = 1 / 2 ∧ ∀ e, -1 ≤ t e ∧ t e ≤ 1) ∨
-  ∃ λ : ℝ, Admissible p λ ∧ -1 < λ ∧ λ < 0 ∧
-    ∀ e, t e = 0 ∨ ∃ m : ℕ, 1 ≤ m ∧ t e = λ ^ m
+  ∃ lam : ℝ, Admissible p lam ∧ -1 < lam ∧ lam < 0 ∧
+    ∀ e, t e = 0 ∨ ∃ m : ℕ, 1 ≤ m ∧ t e = lam ^ m
 
 def Classified {E : Type*} (M : E → Kernel) : Prop :=
   ∃ p : ℝ, 0 ≤ p ∧ p ≤ 1 ∧ ∃ t : E → ℝ,
@@ -187,11 +187,11 @@ theorem signed_grid {r t ε : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
     ∃ m : ℕ, 1 ≤ m ∧ |(-r) ^ m - t| < ε := by
   sorry
 
-theorem nonzero_power_limit {u : ℕ → ℝ} {m : ℕ → ℕ} {λ t : ℝ}
-    (hu : Tendsto u atTop (𝓝 λ))
+theorem nonzero_power_limit {u : ℕ → ℝ} {m : ℕ → ℕ} {lam t : ℝ}
+    (hu : Tendsto u atTop (𝓝 lam))
     (hv : Tendsto (fun n => u n ^ m n) atTop (𝓝 t))
-    (hm : ∀ n, 1 ≤ m n) (hλ : |λ| < 1) (ht : t ≠ 0) :
-    ∃ k : ℕ, 1 ≤ k ∧ t = λ ^ k := by
+    (hm : ∀ n, 1 ≤ m n) (hlam : |lam| < 1) (ht : t ≠ 0) :
+    ∃ k : ℕ, 1 ≤ k ∧ t = lam ^ k := by
   sorry
 
 theorem subdivision_approx_iff {E : Type*} (M : E → Kernel)

@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cat}{K}
+\newcommand{\con}{\mathcal C}
+\title{An exact convolution algorithm for the moments of Colless imbalance under PDA}
+\author{Formal Phylogenetics research project}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The Fischer et al.\ survey asks for exact finite Colless means and variances
+under the uniform law on leaf-labelled binary trees. Earlier catalogue work
+gives finite formulas and a linear recurrence for the means. Here one
+coefficient formula computes all raw moments in increasing moment order,
+with each coefficient reduced to quantities at strictly lower orders. A triangular
+polynomial convolution evaluates the absolute split difference without a
+quadratic loop over split sizes. For fixed order all moments through size
+$N$ take $O(\mathcal M(L)\log(2L))$ ring operations, with $L$ the least power of two above $N$, when multiplying
+length-$L$ polynomials costs $\mathcal M(L)$. A carry-free integer implementation
+and direct distributional tests accompany the formula.
+\end{abstract}
+
+\section{Sampling law and earlier results}
+The sample space consists of rooted, full binary, unordered trees on a
+fixed set of $n$ distinct leaf labels, each tree equally probable (PDA).
+For $C(T)$ sum the absolute differences of the two child leaf counts at
+every internal vertex. The handbook \cite[pp.~136--137]{survey} gives the
+known recursions and asks for a closed expression for the mean and
+variance. Pages 146--147 give the corresponding corrected-index questions.
+Rogers \cite[pp.~2028--2029]{rogers} gives recurrences for central
+moments. Blum, Fran\c{c}ois and Janson \cite[Thm.~4 and proof]{blum}
+give asymptotics and use the plane Catalan representation. Goh, Fuchs and
+Zhang \cite[Thm.~5]{goh} study the uniform \emph{unlabelled shape}
+model for their Colless asymptotic. Their labelled finite mean concerns
+Sackin's index.
+
+The earlier catalogue manuscript \cite[Eq.~(1), finite-variance theorem
+and final section]{prior} answers the two finite questions. It has an
+$O(N)$ arithmetic algorithm for the first moment and proves existence of
+polynomial recurrences for higher moments by D-finite closure. Its
+companion \cite{conditional} gives exact conditional moments given
+compatible clades. We give a direct finite expression for the total at
+each order and an explicit fast algorithm for all orders up to any fixed
+bound; the algorithm needs no guessed recurrence or differential equation.
+
+\section{Finite coefficient formulas}
+Use internal size $N=n-1$; a plane full tree of internal size zero is a
+leaf. Put $K_i=\binom{2i}{i}/(i+1)$, $b_i=\binom{2i}{i}$, and let
+$A_r(i)$ sum $C(T)^r$ over all plane full shapes of internal size $i$,
+taking the zeroth power to be one. Thus $A_0=K$. Labelling such a tree
+in $n!$ ways and forgetting left/right order gives each unordered labelled
+tree $2^{n-1}$ times: at a fork, the two sets of child labels are
+disjoint and nonempty. Thus the PDA raw moment is $A_r(N)/K_N$.
+
+For arrays $U,V$ on nonnegative integers define
+\[
+ W_p(U,V)_k=\sum_{i+j=k}|i-j|^p U_i V_j .
+\]
+In particular $W_0$ is ordinary convolution. Put
+\[
+ S_r(k)=\sum_{\substack{0\le u,v<r\\u+v\le r}}
+ \binom ru\binom{r-u}v W_{r-u-v}(A_u,A_v)_k .
+\]
+\begin{theorem}\label{thm:formula}
+For $r\ge1$ and $N\ge0$ one has
+\[
+ A_r(N)=\sum_{k=0}^{N-1} b_{N-1-k}S_r(k).
+\]
+Each moment is a finite nested sum of integers. Expanding the lower orders
+stops after at most $r$ levels.
+\end{theorem}
+\begin{proof}
+If the root has child sizes $i,j$, the imbalance there is
+$|(i+1)-(j+1)|=|i-j|$.
+The trinomial expansion of $(C(L)+C(R)+|i-j|)^r$ accounts for every
+ordered pair of children. Two terms have a child exponent $r$.
+With generating functions $A_r(z)=\sum_N A_r(N)z^N$, these give
+$2zK(z)A_r(z)$; the others give $zS_r(z)$. Since $r>0$, a leaf
+contributes zero. Now $K(z)=1+zK(z)^2$ and
+$(1-2zK(z))^{-1}=(1-4z)^{-1/2}=\sum_{i\ge0}b_i z^i$.
+Extracting coefficients proves the formula.
+\end{proof}
+\begin{corollary}\label{cor:var}
+Write $B(X)_N=\sum_{k=0}^{N-1}b_{N-1-k}X_k$.
+Then $A_1=B(W_1(K,K))$ and
+\[
+ A_2=B\big(2 W_0(A_1,A_1)+4W_1(A_1,K)+W_2(K,K)\big).
+\]
+The variance is $A_2(N)/K_N-(A_1(N)/K_N)^2$.
+Multiplying the mean and variance by $g_n=2/((n-1)(n-2))$ and $g_n^2$
+respectively gives the corrected formulas for $n\ge3$.
+The handbook sets the score to zero at the one- and two-leaf trees.
+\end{corollary}
+\begin{proof}
+Take $r=1,2$. The equality $W_p(U,V)=W_p(V,U)$ groups the two mixed
+terms at order two. The corrected statistic equals $g_n C(T)$ at every
+fixed $n\ge3$ \cite[Ch.~13, definition on p.~143]{survey}.
+\end{proof}
+
+\section{Computing all sizes together}
+Pad the arrays to a power-of-two length $L\ge N+1$ chosen as small as possible, and truncate output
+above $N$. Let $\mathcal M(L)$ bound the cost of multiplying two
+length-$L$ polynomials. Take a bound with $\mathcal M(L)/L$
+nondecreasing and $\mathcal M(L)\ge L$.
+\begin{theorem}\label{thm:triangle}
+All coefficients through $N$ of $W_p(U,V)$ can be computed by ordinary
+polynomial products in
+$O((p+1)\mathcal M(L)\log(2L))$ arithmetic operations,
+given tabulated index powers through $p$. Consequently Theorem~\ref{thm:formula}
+computes every raw moment of orders $0$ through $d$ and all sizes through
+$N$ in $O((d+1)^4\mathcal M(L)\log(2L))$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+For $p=0$ multiply directly. Otherwise recurse by bisecting the common
+index interval. On its low half $I$ and high half $J$, each $i\in I$,
+$j\in J$ has $|i-j|^p=(j-i)^p$. The contribution from both orientations
+is
+\[
+ \sum_{e=0}^p (-1)^e\binom pe
+  \left[\left(\sum_{i\in I}i^e U_i z^i\right)
+   \left(\sum_{j\in J}j^{p-e} V_j z^j\right)
+  +\left(\sum_{i\in I}i^e V_i z^i\right)
+   \left(\sum_{j\in J}j^{p-e} U_j z^j\right)\right].
+\]
+Strip the starting powers before multiplying and restore their sum to
+the output offset. Recurse within each half. An off-diagonal pair
+occurs once, where its indices first fall into different children.
+The diagonal vanishes for $p>0$. At each depth the sum of multiplication
+costs is at most $\mathcal M(L)$ per term by the ratio hypothesis.
+Tabulating all powers of each index costs $O((d+1)L)$. Precompute the
+binomial coefficients through $d$ by Pascal's rule.
+There are $O((d+1)^3)$ triples $(r,u,v)$ and at most $d+1$ degree
+terms per triangle. The convolution with $b$ takes one additional
+ordinary product per order. Binomial numbers $b_i,K_i$ are available with
+$O(L)$ multiplications and exact divisions.
+\end{proof}
+
+This is an arithmetic bound; the lengths of exact integers increase with $N$.
+For instance one can implement multiplication over the integers by the
+three half-size products of Karatsuba and Ofman \cite{karatsuba};
+the sum of costs over the recursion depths is then geometric and the
+extra logarithm in the displayed bound is unnecessary for that
+multiplication method. The supplied Python program uses integer
+multiplication as a polynomial product by packing nonnegative coefficients
+in base $2^{8w}$. It chooses $w$ so that this base exceeds
+$\min(|U|,|V|)\max U\max V$; this prevents inter-coefficient carry.
+Signed binomial factors are applied outside each product.
+
+\section{Executable checks and formal status}
+The Python implementation computes row sums before dividing by the
+Catalan number, so every raw moment and variance can be returned as a
+rational. At ten leaves it gives mean $50828/2431$ and variance
+$336597582/5909761$. We compared the first five moment orders and
+zeroth-order counts with full score distributions through 20 leaves,
+and both lower moments with separate exact identities through 128 leaves.
+Lean proves ten targets for the original labelled sample space,
+the transfer to plane trees, the all-order finite formula, the first two
+raw moments and their variance, the corrected moments and variance,
+and the dyadic block identity and layer-cost bound.
+The checked target statements match the original Challenge statements.
+Lean, NanoDa and verified con-ron accepted their proofs.
+The full operation count and the integer packing are proved in the
+manuscript. The Python implementation is checked computationally.
+\begin{thebibliography}{9}
+\bibitem{survey} M. Fischer, L. Herbst, S. Kersting, A.~L. K\"uhn and
+K. Wicke. \emph{Tree Balance Indices: A Comprehensive Survey}, 2023.
+\href{https://doi.org/10.1007/978-3-031-39800-1}{DOI}.
+\bibitem{rogers} J.~S. Rogers. Central moments and probability distribution
+of Colless's coefficient of tree imbalance. \emph{Evolution} 48 (1994),
+2026--2036. \href{https://doi.org/10.1111/j.1558-5646.1994.tb02230.x}{DOI}.
+\bibitem{blum} M.~G.~B. Blum, O. Fran\c{c}ois and S. Janson. The mean,
+variance and limiting distribution of two statistics sensitive to
+phylogenetic tree balance. \emph{Ann. Appl. Probab.} 16 (2006),
+2195--2214. \href{https://doi.org/10.1214/105051606000000547}{DOI}.
+\bibitem{goh} G. Goh, M. Fuchs and L. Zhang. Two results about the Sackin
+and Colless indices for phylogenetic trees and their shapes.
+\emph{J. Math. Biol.} 85 (2022), 69.
+\href{https://doi.org/10.1007/s00285-022-01831-2}{DOI}.
+\bibitem{prior} Formal Phylogenetics. Exact Colless moments under PDA.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/7eb069d0308d01dd53df4712f9c878ba990316bf/answers/packages/fischer2023-balance.22-pda-colless}{Source manuscript}.
+\bibitem{conditional} Formal Phylogenetics. Conditional Colless variance on a
+partially resolved phylogeny. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/7eb069d0308d01dd53df4712f9c878ba990316bf/answers/packages/fischer2023-balance.23-conditional-colless}{Source manuscript}.
+\bibitem{karatsuba} A. Karatsuba and Yu. Ofman. Multiplication of multidigit
+numbers on automata. \emph{Soviet Physics Doklady} 7 (1963), 595--596.
+\href{https://www.mathnet.ru/eng/dan26729}{Original article}.
+\end{thebibliography}
+\end{document}

@@ -18,12 +18,7 @@
 - Metadata is checked against the official v0.4 schema. Archive bytes and packaged
   source hashes are checked by `checks/package.py`.
 
-## Not performed
-
-Lean compilation, type elaboration, kernel checking, printed-axiom auditing,
-Comparator, NanoDa, human specialist review and Palomar submission were not run.
-Consequently, source proofs are **audited uncompiled drafts**, not machine-verified
-proofs. The script `lean/scripts/Audit.lean` is supplied for later execution.
+- The pinned Lean build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all six Solution targets through Comparator.
 
 The published compact-history/capacity bijection and classical Catalan closed
 form are explicitly identified background. No assumed theorem, axiom or hypothesis

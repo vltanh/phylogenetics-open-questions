@@ -1,8 +1,10 @@
 import CompleteCoverage.Bootstrap
 
 namespace CompleteCoverage
+
+universe u v
 open scoped BigOperators
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type u} [DecidableEq α] [Fintype α]
 
 noncomputable def Law.point (t : Tree α) (hv : Valid t)
     (hf : leaves t = Finset.univ) : Law α :=
@@ -100,7 +102,6 @@ theorem centered_witness (c d : List α)
   have hh : (0 : ℝ) ≤ 1/2 ∧ (1 : ℝ)/2 ≤ 1 := by norm_num
   refine ⟨A.mix R (1/2) hh, B.mix R (1/2) hh, ?_, ?_, ?_⟩
   · intro f
-    rw [Law.mix_observe, Law.mix_observe]
     have he : A.observe w f = B.observe w f := by
       rw [parityLaw_observe, parityLaw_observe]
       apply proper_joint_experiments_equal c d w _ s f
@@ -111,7 +112,7 @@ theorem centered_witness (c d : List α)
         have hy : keep y ≠ false := by intro h; exact he ⟨y,h⟩
         cases hy' : keep y <;> simp_all
       exact hk (heq ▸ hw)
-    rw [he]
+    simp only [Law.mix_observe, he]
   · change (A.mix R (1/2) hh).expect F = _
     rw [Law.mix_expect, hR]
     change (1/2)*ph+(1-1/2)*a = _

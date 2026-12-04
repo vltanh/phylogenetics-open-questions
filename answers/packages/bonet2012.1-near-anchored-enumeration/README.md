@@ -1,7 +1,7 @@
 # Quartet enumeration near a common taxon
 
 **Question:** `bonet2012.1` (Bonet, Linz and St. John, 2012).  
-**Status:** constructive partial answer; mathematically and source-reviewed, **uncompiled Lean draft**.
+**Status:** Partial. Lean, NanoDa and verified Con-Ron accepted all 19 proof targets.
 
 The package gives a concrete parameterized algorithm for arbitrary-size quartet compatibility instances where all but `k` distinct requested quartets contain one chosen taxon. It returns every compatible binary tree once, streams outputs, and uses polynomial space. The anchor minimizing `k` is selected automatically unless supplied.
 
@@ -17,8 +17,6 @@ The algorithm combines the two rooted forms of an exceptional quartet with canon
 - [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Executable solver](src/near_anchor.py) and [independent graph-based checks](checks/verify.py).
 - [Proof map and boundaries](PROOF_MAP.md).
-- [Source and attempt audit](RESEARCH.md).
-- [Submission instructions](SUBMISSION.md).
 - Pinned Lean project with independent Palomar Challenge/Solution and 19 targets under `lean/`.
 
 ## Run
@@ -36,17 +34,12 @@ The exact checks include 4,096 rooted-triple systems, 1,085 all-output compariso
 
 ## Formal status
 
-No Lean compilation was performed. The library and Solution have no proof admissions or custom axioms; Challenge contains intentional target holes. Static synchronization verifies copied definitions and target statements, not elaboration or kernel acceptance.
+The library and Solution contain the proved statements. The Challenge contains intentionally unproved target statements. Build the pinned Lean project with `lake build` from `lean/`.
 
-The main finite composition theorem exposes two published background contracts: BUILD correctness **only on proper rooted triples**, and identification of a binary prefix by its full rooted triples and reverse insertion history. The new reduction and its use in the concrete enumerator are proved from these contracts. The asymptotic traversal/operation analysis and Python correspondence are reviewed prose and executable checks, not a formal machine-complexity proof. No Comparator/NanoDa run, Palomar acceptance, external submission or human endorsement is claimed.
+The main finite composition theorem exposes two published background contracts: BUILD correctness **only on proper rooted triples**, and identification of a binary prefix by its full rooted triples and reverse insertion history. The new reduction and its use in the concrete enumerator are proved from these contracts. The asymptotic traversal/operation analysis and Python correspondence are reviewed prose and executable checks, not a formal machine-complexity proof.
 
 Bryant–Steel already count and enumerate optimal trees; Gramm–Niedermeier already enumerate complete MQI optima. This package claims neither general all-tree enumeration nor dynamic-programming tie retention as new. The scoped literature search did not find this exact near-anchor parameterization, but historical priority remains unestablished. The unrestricted scaling question and the cBetweenness part of `bonet2012.1` remain open here.
 
-## Reproducible handoff
+## Standalone package
 
-`PALOMAR.json` records the immutable scoped source revision and exact submission
-paths. `palomar-submission.zip` and `PAYLOAD.sha256` contain the source package;
-`palomar-submission.zip.sha256` records its hash. Run
-`python checks/check_submission.py` and
-`python checks/package_submission.py --check` for static/package checks.
-See `REVIEW.md` for independent checks and explicit verification limits.
+The [source archive](palomar-submission.zip) contains the manuscript, solver, checks and Lean project. Run `python checks/package_submission.py --check` to check the archived sources and their hashes.

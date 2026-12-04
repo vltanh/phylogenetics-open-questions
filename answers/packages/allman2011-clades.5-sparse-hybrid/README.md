@@ -1,8 +1,8 @@
 # A sparse hybrid of clade frequencies and clade invariants
 
-**Partial — all 33 original targets compiled and accepted by Lean and NanoDa.**
+**Partial.** Lean, NanoDa and verified Con-Ron accepted all 33 original targets.
 
-Question [`allman2011-clades.5`](docs/source-question.json) asks for species-tree
+Question `allman2011-clades.5` asks for species-tree
 inference that combines frequent clades with clade invariants. This package
 implements that hybrid without enumerating subsets: group the observed clades
 by their intersection with a candidate's complement and compare coordinate
@@ -26,7 +26,7 @@ Original STAR already provides statistically consistent clade-frequency
 inference ([Allman–Degnan–Rhodes 2013](https://doi.org/10.1089/cmb.2012.0101)).
 This is not a first-existence claim. The sparse implementation of the authors'
 proposed hybrid and its finite-error contract are the contribution pursued here.
-A general finite-sample accuracy comparison with greedy consensus remains open. This is the source’s explicit finite-data objective; a single favorable example and generic consistency do not prove it. No new empirical benchmark is imposed. Noisy gene trees and correlated loci are further extensions. See [STATUS.md](STATUS.md) and [the audit](docs/RESEARCH.md).
+A general finite-sample accuracy comparison with greedy consensus remains open. This is the source’s explicit finite-data objective; a single favorable example and generic consistency do not prove it. No new empirical benchmark is imposed. Noisy gene trees and correlated loci are further extensions.
 
 ## Run
 
@@ -34,7 +34,6 @@ A general finite-sample accuracy comparison with greedy consensus remains open. 
 python3 checks/infer.py checks/example.json --tolerance 1/100
 python3 checks/verify.py
 python3 lean/scripts/sync_package.py --check
-python3 checks/audit_sources.py
 ```
 
 The CLI accepts a JSON list of rooted binary gene trees (nested pairs of leaf
@@ -67,24 +66,6 @@ generic converse and high-frequency theorem are credited background inputs.
 The continuous-time MSC construction, standard Hoeffding/Borel–Cantelli
 application, Python refinement and full machine-cost model are not mechanized.
 
-**The pinned build, target axiom audits and both Comparator kernels pass.** The enforcing whole-library audit checks 208 declarations with only standard axioms. All original theorem signatures, shared definitions and the Challenge are preserved. Proof and Comparator-interface repairs are recorded in [the verification report](docs/VERIFICATION.md). The implementation and Solution have no admitted
-proofs or custom axioms; the Challenge contains the intended 33 holes.
-Finite exact checks do not imply Lean elaboration or publication novelty.
+## Standalone package
 
-## Palomar handoff
-
-- Project: `allman2011-clades.5-sparse-hybrid/lean`
-- Challenge/Solution: `palomar/SparseClades/`
-- Comparator: `palomar/SparseClades/comparator.json`
-- Metadata: `palomar/SparseClades/formalization.yaml`
-- Pinned toolchain: Lean/Mathlib `v4.37.0-rc1`
-
-To replay verification, run `lake env lean scripts/Audit.lean` and the configured
-Comparator. See [SUBMISSION.md](SUBMISSION.md). This package is prepared for
-validation/submission review; no external submission or acceptance is claimed.
-
-## Submission archive and selection record
-
-- [Submission archive](submission.zip), [payload manifest](submission-manifest.json), and [archive checksum](submission.zip.sha256).
-- [Selection and priority](docs/SELECTION.md), including repository exclusions and literature answers.
-- [Handoff instructions](SUBMISSION.md). Rebuild or verify the archive with `python checks/package_submission.py` or `python checks/package_submission.py --check`.
+Build the pinned project with `lake build` from `lean/`. The [standalone archive](submission.zip) contains the manuscript, estimator, exact checks and proof project. Run `python3 checks/package_submission.py --check` to verify the archive and its hash.

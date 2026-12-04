@@ -47,7 +47,7 @@ theorem events_nested {m : ℕ} (P C P' C' : Row m)
     exact encode_allowed _ _ _ _ (hp i) (hc i)
   have hh := runs_change_bound s hs false false
   simpa [s, events, edgeWord, List.map_ofFn, List.sum_ofFn,
-    encode_erasure, erasedN, pending] using hh
+    encode_erasure, erasedN, pending, Function.comp_def] using hh
 
 theorem size_difference {m : ℕ} (C A : Row m) (h : Included C A) :
     size A - size C = erased C A := by
@@ -87,19 +87,23 @@ theorem erased_pos {m : ℕ} (C A : Row m) (h : Included C A) (hne : C ≠ A) :
     · intro j _
       exact Nat.zero_le _
     · exact ⟨i, Finset.mem_univ i, by simp [hi.1, hi.2]⟩
-  exact_mod_cast hn
+  exact Nat.cast_pos.mpr hn
 
 theorem edge_gap {m : ℕ} (P C P' C' : Row m) (α β : ℝ)
     (ha : 0 ≤ α) (hp : Included P' P) (hc : Included C' C) :
     α * erased C' C - β * (erased P' P - erased C' C) ≥
       edgeCost α β P' C' - edgeCost α β P C := by
   have hev : (events P' C' : ℝ) ≤ (events P C : ℝ) + erased C' C := by
-    exact_mod_cast events_nested P C P' C' hp hc
+    simpa only [erased, Nat.cast_add] using
+      (Nat.cast_le (α := ℝ)).mpr (events_nested P C P' C' hp hc)
   have hmul := mul_le_mul_of_nonneg_left hev ha
   have hp' := size_difference P' P hp
   have hc' := size_difference C' C hc
   unfold edgeCost
-  nlinarith
+  rw [← hc'] at hmul
+  rw [← hp', ← hc']
+  ring_nf at hmul ⊢
+  linarith
 
 variable {V E : Type*} [Fintype V] [Fintype E]
 
@@ -118,13 +122,13 @@ theorem push_sum (f : E → V) (w : E → ℝ) (s : V → ℝ) :
     _ = _ := by simp
 
 theorem incidence_identity (src dst : E → V) (α β : E → ℝ) (s : V → ℝ) :
-    (∑ e, β e * (s (src e) - s (dst e)) - α e * s (dst e)) =
+    (∑ e, (β e * (s (src e) - s (dst e)) - α e * s (dst e))) =
       ∑ v, coefficient src dst α β v * s v := by
   classical
   symm
   simp only [coefficient, sub_mul, Finset.sum_sub_distrib]
   rw [push_sum src β s, push_sum dst (fun e => β e + α e) s]
-  rw [← Finset.sum_sub_distrib]
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro e _
   ring
@@ -133,7 +137,8 @@ theorem eventSlack_nonneg {m : ℕ} (P C P' C' : Row m)
     (hp : Included P' P) (hc : Included C' C) :
     0 ≤ eventSlack P C P' C' := by
   have hh : (events P' C' : ℝ) ≤ (events P C : ℝ) + erased C' C := by
-    exact_mod_cast events_nested P C P' C' hp hc
+    simpa only [erased, Nat.cast_add] using
+      (Nat.cast_le (α := ℝ)).mpr (events_nested P C P' C' hp hc)
   unfold eventSlack
   linarith
 
@@ -149,7 +154,8 @@ theorem cost_decomposition {m : ℕ} (src dst : E → V) (α β : E → ℝ)
   have hp := size_difference (C (src e)) (A (src e)) (hsub (src e))
   have hc := size_difference (C (dst e)) (A (dst e)) (hsub (dst e))
   unfold edgeCost eventSlack
-  nlinarith
+  rw [← hp, ← hc]
+  ring
 
 theorem exact_optimizer_criterion {m : ℕ} (src dst : E → V) (α β : E → ℝ)
     (A C : V → Row m) (hsub : ∀ v, Included (C v) (A v))
@@ -197,7 +203,7 @@ theorem cost_gap {m : ℕ} (src dst : E → V) (α β : E → ℝ)
       (α e) (β e) (ha e) (hsub (src e)) (hsub (dst e))
     linarith
   have hs := Finset.sum_le_sum (fun e (_ : e ∈ Finset.univ) => he e)
-  rw [incidence_identity] at hs
+  rw [incidence_identity src dst α β (fun v => erased (C v) (A v))] at hs
   simpa [totalCost, Finset.sum_sub_distrib] using hs
 
 theorem reach_presence {m : ℕ} (src dst : E → V) (A : V → Row m)
@@ -205,7 +211,7 @@ theorem reach_presence {m : ℕ} (src dst : E → V) (A : V → Row m)
     (hw : A w i = true) : A v i = true := by
   induction h with
   | refl => exact hw
-  | step e h ih => exact hA e i ih
+  | step e h ih => exact hA e i (ih hw)
 
 theorem reach_from_leaf (src dst : E → V) {v w : V} (hv : NoOut src v)
     (h : Reach src dst v w) : v = w := by
@@ -394,16 +400,27 @@ theorem fork_cost_identity {K : Type*} [Fintype K] (a b : ℝ) (α β : K → �
     (side : K → Bool) :
     forkCost a b α β side earlyRow - forkCost a b α β side fullRow =
       a - ((∑ k, β k) - b) := by
+  have hfull : size fullRow = 3 := by
+    simp only [size, fullRow, Fin.sum_univ_succ, Matrix.cons_val_zero, Matrix.cons_val_succ,
+      Bool.true_eq, if_true, Finset.univ_eq_empty, Finset.sum_empty]
+    norm_num
+  have hearly : size earlyRow = 2 := by
+    simp only [size, earlyRow, Fin.sum_univ_succ, Matrix.cons_val_zero, Matrix.cons_val_succ,
+      Bool.true_eq, Bool.false_eq_true, if_true, if_false, Finset.univ_eq_empty, Finset.sum_empty]
+    norm_num
   have hrows : ∀ k, edgeCost (α k) (β k) earlyRow (tipRow (side k)) -
       edgeCost (α k) (β k) fullRow (tipRow (side k)) = - β k := by
     intro k
     cases hb : side k <;>
       simp [tipRow, hb, edgeCost, events, edgeWord, runs, nextFlag, opening,
-        encode, size, fullRow, earlyRow, leftRow, rightRow, Fin.sum_univ_succ,
-        List.ofFn_succ] <;> ring
+        encode, fullRow, earlyRow, leftRow, rightRow, Fin.sum_univ_succ,
+        List.ofFn_succ] <;> change β k * (size earlyRow - _) - β k * (size fullRow - _) = _
+    all_goals rw [hfull, hearly] <;> ring
   have hin : edgeCost a b fullRow earlyRow - edgeCost a b fullRow fullRow = a + b := by
-    simp [edgeCost, events, edgeWord, runs, nextFlag, opening, encode, size,
-      fullRow, earlyRow, Fin.sum_univ_succ, List.ofFn_succ]
+    simp [edgeCost, events, edgeWord, runs, nextFlag, opening, encode, fullRow, earlyRow, Fin.sum_univ_succ, List.ofFn_succ]
+    change b * (size fullRow - size earlyRow) = b
+    rw [hfull, hearly]
+    ring
   unfold forkCost
   have hs : (∑ k, edgeCost (α k) (β k) earlyRow (tipRow (side k))) -
       (∑ k, edgeCost (α k) (β k) fullRow (tipRow (side k))) = - ∑ k, β k := by

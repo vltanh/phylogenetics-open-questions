@@ -6,10 +6,8 @@ Archive: [`palomar-submission.zip`](palomar-submission.zip). Extract it and use
 Following the Fischer fixing-taxon reference layout, `lean/palomar/ClockMixture/` contains
 an independent Challenge, matching Solution, 12-target Comparator configuration, and official-schema-valid v0.4 metadata. The archive also contains the pinned Lean/Mathlib project, PDF/TeX manuscript, exact checks, an executable certificate example, research ledger, and verification record.
 
-The library and Solution contain no admissions or added axioms. The Challenge intentionally
-contains target holes. These are independently source-reviewed **uncompiled drafts**;
-Lean elaboration, kernel checking, the axiom audit, Comparator and NanoDa were not executed.
-The package is prepared for submission review and has not been sent to Palomar.
+The pinned build passed. Lean, NanoDa and verified con-ron accepted all 12 targets locally.
+The Challenge uses intentional placeholders.
 
 ## Reproduce completed checks
 
@@ -25,7 +23,7 @@ The example uses exactly eleven rational moments: two three-vectors, one two-by-
 and one cross moment. Passing excludes the specified crossed clock pair under the manuscript's
 model assumptions; failure is inconclusive. The reported positive error radius has a strict endpoint.
 
-## Later formal execution
+## Lean reproduction
 
 From `lean/`:
 

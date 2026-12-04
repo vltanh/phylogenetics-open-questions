@@ -6,6 +6,8 @@ This package computes the diagram for the original local scoring family, with an
 
 Run `python -B checks/verify.py`. From Python, `certify(x,y,matrix,box)` returns a map from raw score planes to their cells' rational vertices and an oracle-call count. `certify_octant` returns transformed planes and simplex coordinates. `face_points` and `traceback` recover boundary optima. The tests exhaust every local path in six short examples, check 236 faces, compare all eight signed charts, and reproduce a synthetic 35-by-35 comparison with six planes, 22 vertices and 28 calls. [Implementation](checks/envelope.py) · [Exhaustive checks](checks/verify.py)
 
-The Palomar draft has 19 uncompiled Lean targets with ten explicit proof obligations. The targets include a local alignment oracle, the loop's exact query bound, the terminal certificate, individual alignment ties on faces and the unbounded-domain change of coordinates. Geometry runtime and traceback pointer construction are paper and Python arguments. The paper and theorem statements received mathematical review. Lean compilation, Comparator and kernel replay remain pending. [Definitions](lean/LocalParameterBox/Defs.lean) · [Proof draft](lean/LocalParameterBox/Results.lean) · [Package metadata](lean/palomar/LocalParameterBox/formalization.yaml)
+## Lean formalization
 
-Standalone package branch `packages/waterman1992.3`.
+The proofs cover the [affine comparison keys](lean/LocalParameterBox/Keys.lean), [local alignment dynamic program](lean/LocalParameterBox/Grid.lean), [geometry, vertex certificate, and face ties](lean/LocalParameterBox/Geometry.lean), and [unbounded-domain coordinate charts](lean/LocalParameterBox/Charts.lean). The manuscript gives the geometry operation count and the traceback data structure.
+
+Run `lake build` from `lean/` using the pinned toolchain. Lean, NanoDa, and verified Con-Ron accepted all 19 targets. The [source archive](submission.zip) contains the manuscript, proofs, and executable examples. [Formalization metadata](lean/palomar/LocalParameterBox/formalization.yaml)

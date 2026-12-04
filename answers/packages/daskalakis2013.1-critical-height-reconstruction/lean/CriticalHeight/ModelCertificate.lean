@@ -41,10 +41,10 @@ geometric condition. Distinct leaf pairs may have arbitrary dependence.
 -/
 
 theorem marked_reconstruction_certificate
-    {Η V E W P I α : Type*} {Σ : Η → Type*}
-    [∀ h, Fintype (Σ h)] [Fintype V] [Fintype E] [Fintype W]
+    {Η V E W P I α : Type*} {Ξ : Η → Type*}
+    [∀ h, Fintype (Ξ h)] [Fintype V] [Fintype E] [Fintype W]
     [Fintype P] [Fintype I] [Fintype α]
-    (p : DiscreteLaw Η) (state : ∀ h, Law (Σ h)) (π : Law α)
+    (p : DiscreteLaw Η) (state : ∀ h, Law (Ξ h)) (π : Law α)
     (left right : P → α → Law α) (w : α → ℝ)
     (qa qb survival : P → ℝ)
     (Z : V → Η → ℝ) (zm : V → ℝ)
@@ -52,7 +52,7 @@ theorem marked_reconstruction_certificate
     (N : W → Η → ℝ) (nm : W → ℝ)
     (inside outside : P → I → W)
     (paired : Η → P → I → List Bool)
-    (read : ∀ h j, Σ h → ∀ i, TensorSpace (α × α) (paired h j i).length)
+    (read : ∀ h j, Ξ h → ∀ i, TensorSpace (α × α) (paired h j i).length)
     (n B L D H R C s κ : ℝ)
     (hn : 0 ≤ n) (hB : 0 < B) (hL : 1 ≤ L) (hD : 0 ≤ D)
     (hH : 0 < H) (hDH : 2 * D ≤ H) (hR : 0 < R)

@@ -1,6 +1,6 @@
 # Weighted softwired parsimony: exact penalties and a uniform-weight reversal
 
-**Verification, 29 November 2026.** The pinned Lean build and axiom audit passed. Sandboxed Comparator accepted all 23 targets. The draft notes below record the original review.
+**Verification, 29 November 2026.** The pinned Lean build and axiom audit passed. Sandboxed Comparator accepted all 23 targets.
 
 **Question:** `bryant2017.1`, Bryant–Fischer–Linz–Semple (2017), concluding weighted-parsimony conjecture.
 
@@ -12,7 +12,7 @@ Q(N)=\sum_i\min_{T:\,w_i(T)>0}\{\operatorname{PS}(\chi_i,T)-\log_r w_i(T)\}.
 
 The profiled likelihood is `exp(-(Q(N)+m) log r)` for `m` independent characters. This preserves all rankings and ties, allows different distributions at every site, handles zero weights through their positive support, and imposes no bound on network size or number of displayed trees. The classical Tuffley–Steel tree profile is an explicitly cited input. The logarithmic transformation is elementary; the package makes the conjecture's interpretation and normalization consequences precise.
 
-**Verification status:** mathematical and Lean-source review, exact executable checks, and statement/definition fidelity checks completed. The Lean code is a complete **draft with no proof placeholders in the library or Solution**. Lean compilation, the kernel axiom audit, Comparator and NanoDa have **not been run**, as requested. No machine verification or external submission is claimed.
+Mathematical review, exact executable checks, and comparison of definitions and statements support the result. The Lean library and Solution contain complete proofs.
 
 ## Strong consequences
 
@@ -90,12 +90,12 @@ Checks completed:
 Project path: `bryant2017.1-weighted-softwired/lean`.
 
 - `palomar/WeightedSoftwired/Challenge.lean`: independent statements and canonical definitions.
-- `palomar/WeightedSoftwired/Solution.lean`: matching proved draft statements.
-- `palomar/WeightedSoftwired/comparator.json`: 23 targets; NanoDa enabled for future replay.
+- `palomar/WeightedSoftwired/Solution.lean`: proofs of the matching statements.
+- `palomar/WeightedSoftwired/comparator.json`: 23 targets, with NanoDa enabled.
 - `palomar/WeightedSoftwired/formalization.yaml`: v0.4 metadata, claim alignment and explicit verification boundary.
-- `scripts/Audit.lean`: intended axiom audit, prepared but not executed.
+- `scripts/Audit.lean`: axiom audit for the proof library and Solution.
 
-The toolchain and dependency manifest match the reference package: Lean `v4.37.0-rc1`, Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. After checkout at a published commit, the optional `bash scripts/verify_lean.sh` inside `lean/` runs a full build, axiom audit and comparator. No output of that script is represented as already obtained. Palomar submission and acceptance are not claimed.
+The package pins Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Run `bash scripts/verify_lean.sh` inside `lean/` to reproduce the build, axiom audit and Comparator check.
 
 ## Sources
 

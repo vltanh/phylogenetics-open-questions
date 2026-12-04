@@ -7,7 +7,7 @@ public import CherryBoundary.Anchor
 namespace CherryBoundary
 
 open Finset BTree
-open scoped BigOperators
+open scoped BigOperators Classical
 
 variable {α : Type} [Fintype α] [DecidableEq α]
 
@@ -22,7 +22,7 @@ theorem colorWord_mem {E : α → α → Prop} (c : OrderedColoring E) (i : c.Co
   classical
   have hp := List.mergeSort_perm ((Finset.univ.filter (fun u => c.assign u = i)).toList)
     (fun u v => decide (c.height u ≤ c.height v))
-  change u ∈ _ ↔ _
+  unfold colorWord
   rw [hp.mem_iff]
   simp
 
@@ -54,21 +54,29 @@ theorem colorWord_count {E : α → α → Prop} (c : OrderedColoring E) (i : c.
 noncomputable def arm {E : α → α → Prop} (c : OrderedColoring E) (i : c.Color) :
     BTree (Option α) := BTree.chain ((colorWord c i).map some) (.leaf none)
 
+theorem option_chain_none (s : List α) :
+    (BTree.chain (s.map some) (.leaf (none : Option α))).mult none = 1 := by
+  induction s with
+  | nil => simp [BTree.chain,BTree.mult]
+  | cons v s ih => simp [BTree.chain,BTree.mult,ih]
+
+theorem option_chain_some (s : List α) (u : α) :
+    (BTree.chain (s.map some) (.leaf (none : Option α))).mult (some u) = s.count u := by
+  induction s with
+  | nil => simp [BTree.chain,BTree.mult]
+  | cons v s ih =>
+    by_cases he : v=u
+    · subst v
+      simp [BTree.chain,BTree.mult,ih,List.count_cons,Nat.add_comm]
+    · simp [BTree.chain,BTree.mult,ih,List.count_cons,he,Ne.symm he]
+
 theorem arm_none {E : α → α → Prop} (c : OrderedColoring E) (i : c.Color) :
-    (arm c i).mult none = 1 := by
-  classical
-  rw [arm, BTree.chain_mult]
-  have hz : ((colorWord c i).map some).count (none : Option α) = 0 := by
-    apply List.count_eq_zero.mpr
-    simp
-  simp [hz, BTree.mult]
+    (arm c i).mult none = 1 :=
+  option_chain_none (colorWord c i)
 
 theorem arm_some {E : α → α → Prop} (c : OrderedColoring E) (i : c.Color) (u : α) :
     (arm c i).mult (some u) = if c.assign u = i then 1 else 0 := by
-  classical
-  rw [arm, BTree.chain_mult]
-  simp only [BTree.mult, reduceCtorEq, ↓reduceIte, Nat.add_zero]
-  rw [List.count_map_of_injective _ some (Option.some_injective α), colorWord_count]
+  rw [arm,option_chain_some,colorWord_count]
 
 theorem arm_cherries {E : α → α → Prop} (c : OrderedColoring E) (i : c.Color) :
     (arm c i).cherries ≤ 1 := by
@@ -77,15 +85,13 @@ theorem arm_cherries {E : α → α → Prop} (c : OrderedColoring E) (i : c.Col
 
 theorem chain_some_pos (s : List α) {u : α} (hu : u ∈ s) :
     0 < (BTree.chain (s.map some) (.leaf (none : Option α))).mult (some u) := by
-  rw [BTree.chain_mult]
-  have hcount : 0 < (s.map some).count (some u) :=
-    List.count_pos_iff.mpr (List.mem_map.mpr ⟨u, hu, rfl⟩)
-  omega
+  rw [option_chain_some]
+  exact List.count_pos_iff.mpr hu
 
 theorem chain_none_pos (s : List α) :
     0 < (BTree.chain (s.map some) (.leaf (none : Option α))).mult none := by
-  rw [BTree.chain_mult]
-  simp [BTree.mult]
+  rw [option_chain_none]
+  decide
 
 /-- In a chain, smaller rank is shallower. This is an actual LCA-display theorem. -/
 theorem ordered_chain_display (height : α → ℕ) (s : List α)
@@ -134,10 +140,16 @@ theorem forest_some {E : α → α → Prop} (c : OrderedColoring E) (s : List c
   | nil => simp [forest, BTree.mult]
   | cons i s ih =>
     cases s with
-    | nil => simp [forest, arm_some, List.count_cons, eq_comm]
+    | nil =>
+      simp only [forest,arm_some,List.count_cons,List.count_nil]
+      by_cases he : c.assign u=i
+      · simp [he]
+      · simp [he,Ne.symm he]
     | cons j s =>
       simp only [forest, BTree.mult, arm_some, ih, List.count_cons]
-      by_cases h : c.assign u = i <;> simp [h, eq_comm, Nat.add_comm]
+      by_cases he : c.assign u=i
+      · simp [he,Nat.add_comm]
+      · simp [he,Ne.symm he]
 
 theorem forest_none {E : α → α → Prop} (c : OrderedColoring E) (s : List c.Color) :
     (forest c s).mult none = max 1 s.length := by

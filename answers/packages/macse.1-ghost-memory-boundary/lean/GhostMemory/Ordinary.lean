@@ -160,7 +160,9 @@ theorem clockHistory_run {n : ℕ} (τ : Fin n → ℕ) (b : ℕ) :
         funext i
         unfold clippedTime
         split_ifs <;> omega
-      simp [clockHistory, run, hz, timeState, timeMode, initial]
+      simp only [clockHistory, run, hz]
+      funext p
+      simp [timeState, timeMode, initial]
   | succ b ih =>
       rw [clockHistory, ordinary_run_append, ih]
       simp only [run]

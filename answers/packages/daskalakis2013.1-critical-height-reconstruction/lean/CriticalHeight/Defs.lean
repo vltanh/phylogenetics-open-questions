@@ -38,9 +38,11 @@ def moment2 (p : Law Ω) (X : Ω → ℝ) (m : ℝ) : ℝ :=
 
 def variance (p : Law Ω) (X : Ω → ℝ) : ℝ := moment2 p X (mean p X)
 
-def mixtureMass {Η Σ : Type*} [Fintype Η] [Fintype Σ]
-    (p : Law Η) (q : Η → Law Σ) (A : Η → Σ → Prop) : ℝ :=
+def mixtureMass {Η Ξ : Type*} [Fintype Η] [Fintype Ξ]
+    (p : Law Η) (q : Η → Law Ξ) (A : Η → Ξ → Prop) : ℝ :=
   mean p (fun h => mass (q h) (A h))
+
+def clipUnit (x : ℝ) : ℝ := min 1 (max 0 x)
 
 def finiteRisk (n B L D H R C s : ℝ) : ℝ :=
   3 * n * D / (B * L) +

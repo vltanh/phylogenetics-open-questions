@@ -6,7 +6,7 @@ The proof was checked against the original GTM definition, including its optimiz
 
 The formal construction uses a reference taxon only to orient edge splits. Complementation is proved injective on the relevant subsets, and the two orientation classes are separated by reference-taxon membership. The complete difference is proved before its cardinality is taken. Both constraint restrictions are recovered explicitly. Rooting and merge injectivity exclude hidden duplicate topologies. Equal-cardinality optimality proves uniqueness of the guide. The strict size bound on every non-bridge side proves uniqueness of the centroid, so the infinite iteration theorem has no unresolved tie case. `extremalSequence_valid` supplies an actual execution.
 
-A separate OpenAI Codex agent independently reviewed the paper and all five substantive Lean modules. It found no mathematical blocker in the literal split difference, restriction and attachment uniqueness, sharp caterpillar witnesses, centroid uniqueness, or nonvacuous all-iterations result. It confirmed that the standard graph/hierarchy correspondence, binary edge count and published GTM optimization theorem are explicit background. This was a mathematical and source review, not Lean execution or human review.
+A separate OpenAI Codex agent independently reviewed the paper and all five substantive Lean modules. It found no mathematical blocker in the literal split difference, restriction and attachment uniqueness, sharp caterpillar witnesses, centroid uniqueness, or nonvacuous all-iterations result. It confirmed that the standard graph/hierarchy correspondence, binary edge count and published GTM optimization theorem are explicit background. The pinned Lean build and Comparator also checked the proof terms.
 
 ## Checks performed
 
@@ -18,9 +18,9 @@ A separate OpenAI Codex agent independently reviewed the paper and all five subs
 - The five-page PDF was rebuilt with two LaTeX passes and all five rendered pages were visually inspected. There are no unresolved references or overflowing text.
 - `python checks/package.py --check`: all source hashes, archive members, the ZIP integrity test and deterministic reconstruction passed.
 
-## Checks not performed
+## Lean verification
 
-Lean compilation, elaboration, kernel replay, execution of the axiom audit, Comparator and NanoDa have **not** been run. Static source correspondence and exact graph checks do not establish any of those results. No human mathematical review, external publication priority certification, Palomar submission or acceptance is claimed.
+The pinned build and transitive axiom audit passed for 199 local declarations. Comparator accepted the 17 original target statements using Lean, NanoDa and verified con-ron.
 
 ## Formal boundary
 

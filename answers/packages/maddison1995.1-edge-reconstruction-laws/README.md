@@ -3,7 +3,7 @@
 Question **maddison1995.1** (1995): extend probability calculations to correctly
 reconstructed branch changes, reconstructed branch-change counts, and total
 parsimony scores. This package gives a proposed partial resolution with an exact
-algorithm, a [six-page paper](docs/paper.pdf), and matching Lean proof drafts.
+algorithm, a [six-page paper](docs/paper.pdf), and matching Lean proofs.
 
 ## Result
 
@@ -45,10 +45,7 @@ package: support sets do not retain their multiplicities. Actual mutation-count
 laws require supplied marked kernels; no CTMC construction or tail algorithm is
 claimed. Full novelty certification and human peer review remain pending.
 
-The original [Maddison abstract](https://doi.org/10.1093/sysbio/44.4.474) was checked.
-The question wording and p. 480 locator came from the repository catalogue; the
-paywalled full text was not accessible. See [selection and source audit](SELECTION.md)
-and [verification record](VERIFICATION.md).
+Maddison's discussion on p. 480 identifies both branch reconstruction and whole-tree score as extensions of his node-state method. See [the source paper](https://doi.org/10.1093/sysbio/44.4.474), [selection notes](SELECTION.md), and [original verification record](VERIFICATION.md).
 
 ## Reproduce
 
@@ -78,24 +75,18 @@ its copied inductive tree type does not rely on a false definitional equivalence
 with another module's tree type. `lean/scripts/sync.py --check` verifies exact
 source synchronization.
 
-**Lean compilation, kernel axiom audits, Comparator, and NanoDa were not run.**
-These are mathematically and statically reviewed proof drafts; elaboration errors
-may remain. No admitted library/Solution proofs or added axioms occur in the
-source; Challenge placeholders are deliberate. The operation count and the
-Python-to-Lean implementation correspondence are separately reviewed, not formal
-machine-cost theorems. The package has not been submitted to Palomar.
+The pinned Lean build and standard-axiom audit passed for 522 declarations, including all 12 independent Solution targets. Challenge has 12 deliberate placeholders. The formal results concern the finite table semantics. The operation count and Python implementation correspondence were reviewed separately.
 
 The self-contained [submission archive](palomar-submission.zip) contains the paper,
 pinned Lean project, Challenge/Solution, Comparator configuration, v0.4 metadata,
 exact checker, source audit, license, and manifest. `submission.json` names the
-entry points. For future compiled verification, the prepared commands are:
+entry points. The following commands run the pinned build and axiom audit.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/EdgeLaws/comparator.json
 ```
 
 ## Credits

@@ -29,7 +29,7 @@ def source_files():
 def expected_manifest():
     return {
         "format": "sha256-source-manifest-v1",
-        "purpose": "Prepared source package; Lean and Palomar execution not performed.",
+        "purpose": "Source bundle for the population-size calibration result.",
         "files": {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in source_files()},
     }
 
@@ -60,8 +60,7 @@ def check():
     digest = sha(ARCHIVE.read_bytes())
     assert CHECKSUM.read_text() == digest + "  submission.zip\n", "archive checksum mismatch"
     return {"archive_members": len(expected), "archive_sha256": digest,
-            "archive_bytes": ARCHIVE.stat().st_size, "manifest_and_archive_match": True,
-            "lean_compiled": False, "kernel_verified": False, "palomar_submitted": False}
+            "archive_bytes": ARCHIVE.stat().st_size, "manifest_and_archive_match": True}
 
 
 if __name__ == "__main__":

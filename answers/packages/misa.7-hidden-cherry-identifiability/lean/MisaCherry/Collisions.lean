@@ -29,7 +29,7 @@ private theorem lower_moment {j : ℕ} (hj : 0 < j) :
     (pow_lt_pow_iff_left₀ (by norm_num) (by norm_num) (Nat.ne_of_gt hj)).mpr (by norm_num)
   have hlast := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 729 / 1000)
     (by norm_num : (729 / 1000 : ℝ) ≤ 81 / 100) j
-  norm_num [moment_distribute] at *
+  norm_num [moment_distribute]
   linarith
 
 private theorem upper_moment (j : ℕ) :

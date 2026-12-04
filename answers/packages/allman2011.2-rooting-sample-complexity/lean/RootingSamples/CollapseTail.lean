@@ -48,7 +48,7 @@ theorem collapseCoeff_product (n : ℕ) :
   induction n with
   | zero => norm_num [CollapseCoeff]
   | succ n ih =>
-    rw [Finset.prod_range_succ, ih, mul_div_assoc]
+    rw [Finset.prod_range_succ, ih, ← mul_div_assoc]
     apply (div_eq_iff (ne_of_gt (sub_pos.mpr (collapseRate_gt_one n)))).mpr
     nlinarith [collapseCoeff_rec n]
 
@@ -140,7 +140,7 @@ theorem collapse_tail_bound {f : ℕ → ℝ → ℝ} (h : CollapseRecurrence f)
         h.step n t ht
       _ ≤ Real.exp (-(CollapseRate n * t)) +
           ∫ s in 0..t, CollapseRate n * Real.exp (-(CollapseRate n * s)) *
-            (CollapseCoeff n * Real.exp (-(t - s))) := add_le_add_left hmono _
+            (CollapseCoeff n * Real.exp (-(t - s))) := add_le_add_right hmono _
       _ = CollapseCoeff (n + 1) * Real.exp (-t) +
           (1 - CollapseCoeff (n + 1)) * Real.exp (-(CollapseRate n * t)) :=
         exponential_convolution _ _ _ _ (collapseCoeff_rec n)
@@ -198,7 +198,7 @@ theorem isolation_stem_budget {ε t q : ℝ} (hε : 0 < ε)
   have harg : 0 < 72 / ε := div_pos (by norm_num) hε
   have he : Real.exp (-t) ≤ Real.exp (-Real.log (72 / ε)) :=
     Real.exp_le_exp.mpr (by linarith)
-  rw [Real.exp_neg, Real.exp_log harg, inv_div] at he
+  simp only [Real.exp_neg, Real.exp_log harg, inv_div] at he hq
   linarith
 
 end RootingSamples

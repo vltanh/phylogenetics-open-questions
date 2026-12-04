@@ -1,15 +1,10 @@
-import Mathlib
+import RareRoute.Model
 
 namespace RareRoute
 open Finset
+noncomputable section
 
 /-- Source 0 is A; source 1 is C; source i+1 is S_i. -/
-def sourceWeight (i : ℕ) : ℝ := if i = 0 then 1 else (2:ℝ)^(i-1)
-
-def sourceMass (r : ℕ) (i : Fin (r+1)) : ℝ := sourceWeight i.val / (2:ℝ)^r
-
-def epsilon (r : ℕ) : ℝ := 1 / (2:ℝ)^r
-
 theorem sourceWeight_nonneg (i : ℕ) : 0 ≤ sourceWeight i := by
   unfold sourceWeight
   split_ifs <;> positivity
@@ -58,7 +53,6 @@ theorem sourceMass_continue (r : ℕ) (i : Fin (r+1)) :
     sourceMass (r+1) i.castSucc = sourceMass r i / 2 := by
   simp only [sourceMass, Fin.val_castSucc, pow_succ]
   field_simp
-  ring
 
 theorem sourceMass_exit (r : ℕ) : sourceMass (r+1) (Fin.last (r+1)) = 1/2 := by
   unfold sourceMass sourceWeight
@@ -66,16 +60,11 @@ theorem sourceMass_exit (r : ℕ) : sourceMass (r+1) (Fin.last (r+1)) = 1/2 := b
     ↓reduceIte, Nat.add_sub_cancel, pow_succ]
   field_simp
 
-def productMass {Ω : Type*} (p : Ω → ℝ) {m : ℕ} (w : Fin m → Ω) : ℝ :=
-  ∏ j, p (w j)
-
 theorem productMass_total {Ω : Type*} [Fintype Ω] (p : Ω → ℝ) (m : ℕ) :
     ∑ w : Fin m → Ω, productMass p w = (∑ i, p i)^m := by
   unfold productMass
   rw [← Fintype.prod_sum]
   simp
-
-def commonMass (r : ℕ) (i : Fin (r+1)) : ℝ := if i = 0 then 0 else sourceMass r i
 
 theorem commonMass_total (r : ℕ) : ∑ i, commonMass r i = 1-epsilon r := by
   have point (i : Fin (r+1)) : commonMass r i =
@@ -103,4 +92,5 @@ theorem product_common_zero (r m : ℕ) (w : Fin m → Fin (r+1))
   apply prod_eq_zero (mem_univ j)
   simp [commonMass,hj]
 
+end
 end RareRoute

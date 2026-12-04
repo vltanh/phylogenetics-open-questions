@@ -12,23 +12,24 @@ lemma block_occurrences {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
       | .var v => if A.tail e = v ∨ A.head e = v then 3 else 0
       | .b f => if e = f then 7 else 0
       | .z f => if e = f then 7 else 0 := by
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Fin.val_succ,Fin.val_zero,Nat.reduceAdd]
   cases x with
-  | a => simp [Fin.sum_univ_succ,observation,Contains]
-  | c => simp [Fin.sum_univ_succ,observation,Contains]
+  | a => simp [observation,Contains]
+  | c => simp [observation,Contains]
   | var v =>
       have hloop := hA e
       by_cases ht : A.tail e = v <;> by_cases hh : A.head e = v <;>
-        simp_all [Fin.sum_univ_succ,observation,Contains,eq_comm]
+        simp_all [observation,Contains,eq_comm]
   | b f =>
       by_cases h : e = f
       · subst f
-        simp [Fin.sum_univ_succ,observation,Contains]
-      · simp [Fin.sum_univ_succ,observation,Contains,h,Ne.symm h]
+        simp [observation,Contains]
+      · simp [observation,Contains,h,Ne.symm h]
   | z f =>
       by_cases h : e = f
       · subst f
-        simp [Fin.sum_univ_succ,observation,Contains]
-      · simp [Fin.sum_univ_succ,observation,Contains,h,Ne.symm h]
+        simp [observation,Contains]
+      · simp [observation,Contains,h,Ne.symm h]
 
 lemma occurrences_eq_blocks {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
     (x : Leaf n m) : occurrences A x =

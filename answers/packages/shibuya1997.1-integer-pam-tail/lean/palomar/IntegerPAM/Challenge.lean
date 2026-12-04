@@ -1,9 +1,7 @@
 import Mathlib
 
 /-! Independent Palomar challenge. It imports no local proof module.
-The deliberate placeholders below are the ONLY unfinished proofs in this file.
-The solution and all development files have complete draft proof terms;
-no Lean compilation, comparator execution or kernel verification is claimed. -/
+The theorem placeholders specify the obligations discharged by the Solution. -/
 noncomputable section
 open scoped BigOperators Topology Matrix Pointwise
 open Filter
@@ -31,23 +29,26 @@ def subsequence (step offset : ℕ) (f : ExpPoly) : ExpPoly :=
   ∑ b ∈ f.coeff.support,
     MonoidAlgebra.single (b ^ step) (f.coeff b * b ^ offset)
 
-def productPoly {ι : Type*} (gap : ℝ) (factors : List ι) (table : ι → ExpPoly) : ExpPoly :=
+def productPoly.{u} {ι : Type u} (gap : ℝ) (factors : List ι) (table : ι → ExpPoly) : ExpPoly :=
   MonoidAlgebra.single 1 gap * (factors.map table).prod
 
- def Optimal {A : Type*} (likelihood : A → ExpPoly) (n : ℕ) (a : A) : Prop :=
+ def Optimal.{u} {A : Type u} (likelihood : A → ExpPoly) (n : ℕ) (a : A) : Prop :=
   ∀ b : A, eval (likelihood b) n ≤ eval (likelihood a) n
 
-structure SpectralCertificate (ι : Type*) [Fintype ι] [DecidableEq ι] where
-  P U V : Matrix ι ι ℝ
+structure SpectralCertificate.{u} (ι : Type u) [Fintype ι] [DecidableEq ι] where
+  P : Matrix ι ι ℝ
+  U : Matrix ι ι ℝ
+  V : Matrix ι ι ℝ
   eigen : ι → ℝ
   stationary : ι → ℝ
   stationary_pos : ∀ i, 0 < stationary i
-  positive : ∀ i j, 0 < P i j
+  positive : ∀ (i j : ι), (0 : ℝ) < P i j
   UV : U * V = 1
   VU : V * U = 1
   reconstruct : P = U * Matrix.diagonal eigen * V
 
- def spectralTable (c : SpectralCertificate ι) (i j : ι) : ExpPoly :=
+ def spectralTable.{u} {ι : Type u} [Fintype ι] [DecidableEq ι]
+    (c : SpectralCertificate ι) (i j : ι) : ExpPoly :=
   ∑ r : ι, MonoidAlgebra.single (c.eigen r)
     (c.U i r * c.V r j / c.stationary j)
 
@@ -65,26 +66,26 @@ structure TailCertificate (f : ExpPoly) where
   lower_bound : ∀ b ∈ f.coeff.support.erase root, b ≤ ratio * root
   small : lowerMass f root * ratio ^ start < |f.coeff root|
 
-structure PolynomialDAG (V : Type*) where
+structure PolynomialDAG.{u} (V : Type u) where
   edge : V → V → ExpPoly → Prop
   terminal : V → Prop
   rank : V → ℕ
   descends : ∀ {v u w}, edge v u w → rank u < rank v
 
-inductive Path {V : Type*} (G : PolynomialDAG V) : V → Type _
+inductive Path.{u} {V : Type u} (G : PolynomialDAG V) : V → Type u
   | nil (v : V) (h : G.terminal v) : Path G v
   | cons {v u : V} (w : ExpPoly) (h : G.edge v u w) (p : Path G u) : Path G v
 
- def pathPoly {V : Type*} {G : PolynomialDAG V} {v : V} : Path G v → ExpPoly
+ def pathPoly.{u} {V : Type u} {G : PolynomialDAG V} {v : V} : Path G v → ExpPoly
   | .nil _ _ => 1
   | .cons w _ p => w * pathPoly p
 
- def TightPath {V : Type*} {G : PolynomialDAG V} (F : V → ExpPoly) {v : V} :
+ def TightPath.{u} {V : Type u} {G : PolynomialDAG V} (F : V → ExpPoly) {v : V} :
     Path G v → Prop
   | .nil _ _ => True
   | @Path.cons _ _ v u w _ p => w * F u = F v ∧ TightPath F p
 
- def ScalarTightPath {V : Type*} {G : PolynomialDAG V} (F : V → ExpPoly)
+ def ScalarTightPath.{u} {V : Type u} {G : PolynomialDAG V} (F : V → ExpPoly)
     (n : ℕ) {v : V} : Path G v → Prop
   | .nil _ _ => True
   | @Path.cons _ _ v u w _ p =>
@@ -108,7 +109,7 @@ def witnessCertificate : SpectralCertificate (Fin 2) where
   VU := by ext i j; fin_cases i <;> fin_cases j <;>
     norm_num [Matrix.mul_apply, Fin.sum_univ_two]
   reconstruct := by ext i j; fin_cases i <;> fin_cases j <;>
-    norm_num [witnessP, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal]
+    norm_num [witnessP, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal, Matrix.vecHead, Matrix.vecTail]
 
 inductive FiveAlignment
   | left | right | gapsFirst | gapsMiddle | gapsLast

@@ -132,7 +132,7 @@ theorem positive_count_clique_reduction (r : ℕ) (hr : 0 < r) :
   have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hs : 0 < 2 * (Real.log 2) ^ 2 := by positivity
   rw [hdata]
-  simp_rw [paired_star_gain _ _ _ (Finset.subset_univ _), mul_le_mul_left hs]
+  simp_rw [paired_star_gain _ _ _ (Finset.subset_univ _), mul_le_mul_iff_right₀ hs]
   exact clique_reduction G r hr
 
 theorem count_table_size :

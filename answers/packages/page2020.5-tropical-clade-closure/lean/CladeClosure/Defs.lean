@@ -37,12 +37,12 @@ noncomputable def finiteMax {I : Type*} [Fintype I] [Nonempty I]
   Finset.univ.sup' Finset.univ_nonempty f
 
 noncomputable def tropical {I X : Type*} [Fintype I] [Nonempty I]
-    (U : I → Dissimilarity X) (λ : I → ℝ) : Dissimilarity X :=
-  fun a b => finiteMax (fun j => λ j + U j a b)
+    (U : I → Dissimilarity X) (weights : I → ℝ) : Dissimilarity X :=
+  fun a b => finiteMax (fun j => weights j + U j a b)
 
 def InHull {I X : Type*} [Fintype I] [Nonempty I]
     (U : I → Dissimilarity X) (w : Dissimilarity X) : Prop :=
-  ∃ λ : I → ℝ, ∀ a b, a ≠ b → w a b = tropical U λ a b
+  ∃ weights : I → ℝ, ∀ a b, a ≠ b → w a b = tropical U weights a b
 
 noncomputable def canonical {I X : Type*} [Fintype I] [Nonempty I] [DecidableEq X]
     (U : I → Dissimilarity X) (C : Finset X) (hC : HasPair C) : Dissimilarity X :=

@@ -157,10 +157,15 @@ def maximize(bags, parents, constraints):
             key = trace(state, boundary)
             if key not in best[i] or best[i][key][0] < value:
                 best[i][key] = (value, state)
-    def build(i, key):
-        state = best[i][key][1]
-        result = state
+    selected = [None] * len(bags)
+    selected[0] = best[0][None][1]
+    for i, state in enumerate(selected):
         for child in kids[i]:
-            result = amalgamate(result, build(child, trace(state, bags[child])))
-        return result
-    return best[0][None][0], decode(build(0, None))
+            separator = trace(state, bags[child])
+            selected[child] = best[child][separator][1]
+
+    witnesses = selected.copy()
+    for i in reversed(range(len(bags))):
+        for child in kids[i]:
+            witnesses[i] = amalgamate(witnesses[i], witnesses[child])
+    return best[0][None][0], decode(witnesses[0])

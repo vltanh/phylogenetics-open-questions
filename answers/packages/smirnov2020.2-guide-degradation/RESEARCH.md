@@ -41,4 +41,4 @@ The histogram was checked for 3–100 leaves and the elementary derivation is cl
 2. Bounds when the fixed guide is restricted to a specified error radius from truth.
 3. Statistical distributions of attachment positions induced by actual guide estimators.
 4. Whether varying subset size or guide updates can avoid the persistent example while retaining useful guarantees.
-5. A compiled Lean replay and direct formalization of the native graph/tree and GTM implementation boundaries.
+5. Direct formalization of the native graph/tree and GTM implementation boundaries.

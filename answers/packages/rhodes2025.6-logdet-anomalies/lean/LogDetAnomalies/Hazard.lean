@@ -20,14 +20,17 @@ theorem hazard_mass (k a b : ℝ) :
   have hd (x : ℝ) :
       HasDerivAt (fun t : ℝ => -Real.exp (-k * (t - a)))
         (hazardDensity k a x) x := by
-    convert ((((hasDerivAt_id x).sub_const a).const_mul (-k)).exp).neg using 1 <;>
-      simp only [hazardDensity] <;> ring
+    convert ((((hasDerivAt_id x).sub_const a).const_mul (-k)).exp).neg using 1
+    · funext t
+      apply congrArg (fun u : ℝ => -Real.exp u)
+      rfl
+    · simp [hazardDensity, mul_comm]
   have hi : IntervalIntegrable (hazardDensity k a) volume a b := by
     apply Continuous.intervalIntegrable
     unfold hazardDensity
     fun_prop
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x) hi]
-  simp [survival]
+  simp [survival, sub_eq_add_neg, add_comm]
 
 theorem early_closed {s k a b : ℝ} (hks : k + s ≠ 0) :
     early s k a b = Real.exp (-s * a) * (k / (k + s)) *
@@ -37,7 +40,10 @@ theorem early_closed {s k a b : ℝ} (hks : k + s ≠ 0) :
       HasDerivAt F (Real.exp (-s * x) * hazardDensity k a x) x := by
     have hg : HasDerivAt (fun t : ℝ => -s * t - k * (t - a)) (-s - k) x := by
       convert (((hasDerivAt_id x).const_mul (-s)).sub
-        (((hasDerivAt_id x).sub_const a).const_mul k)) using 1 <;> ring
+        (((hasDerivAt_id x).sub_const a).const_mul k)) using 1
+      · funext t
+        simp only [Pi.sub_apply, id_eq]
+      · ring
     have hraw := hg.exp.const_mul (-(k / (k + s)))
     have he : Real.exp (-s * x - k * (x - a)) =
         Real.exp (-s * x) * Real.exp (-k * (x - a)) := by
@@ -158,10 +164,8 @@ theorem physical_coefficients (c : Clock) (r : Rates) {s : ℝ} (hs : 0 < s) :
     ((hO0.trans hOC).trans hCD).le hDb
   dsimp [coefficients, endpoint0, endpoint1, curvature]
   refine ⟨hO0, hOC, hCD, hON, hCb, hDb, hNb, hv0, hv1, ?_, ?_, ?_⟩
-  · dsimp [stage] at hNB
-    linarith
-  · dsimp [stage] at hDB
-    linarith
+  · exact sub_pos.mpr (hON.trans hNB)
+  · exact sub_pos.mpr (hCD.trans hDB)
   · apply mul_pos hv0
     linarith
 

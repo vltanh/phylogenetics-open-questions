@@ -20,7 +20,8 @@ theorem path_product_exact (S : G → Finset T) (x : T → ℝ) (hx : Positive x
     change (1 : ℝ) = x a / x a
     exact (div_self (ne_of_gt (hx a))).symm
   | @cons a b c g ha hb tail ih =>
-    simp only [MarkerPath.product, encode, localProfile, if_pos ⟨ha, hb⟩]
+    have hab : a ∈ S g ∧ b ∈ S g := ⟨ha, hb⟩
+    simp only [MarkerPath.product, encode, localProfile, if_pos hab]
     rw [ih]
     field_simp [ne_of_gt (hx b), ne_of_gt (hx c)] <;> ring
 
@@ -61,7 +62,8 @@ theorem contaminated_paths_le {I : Type*} [Fintype I] [DecidableEq I]
       congrArg Subtype.val hij
     exact Finset.disjoint_left.mp (hdis i.val j.val hne) hg (he.symm ▸ hk)
   have hc := Fintype.card_le_of_injective f hf
-  simpa [C] using hc
+  rw [Fintype.card_coe, Fintype.card_coe] at hc
+  exact hc
 
 theorem majority_unique {I : Type*} [Fintype I] [DecidableEq I]
     (v : I → ℝ) (x y : ℝ) (hx : IsMajority v x) (hy : IsMajority v y) : x = y := by
@@ -121,7 +123,8 @@ theorem decoder_correct (S : G → Finset T) (x : T → ℝ) (hx : Positive x)
   have hd := Finset.card_sdiff_of_subset (Finset.subset_univ C)
   simp only [Finset.card_univ, Fintype.card_fin] at hc hd
   apply majorityValue_eq
-  change 2 * r + 1 < 2 * A.card
+  change Fintype.card (Fin (2 * r + 1)) < 2 * A.card
+  rw [Fintype.card_fin]
   omega
 
 /-- Corollary 8: normalizing the decoded ratios returns the desired composition. -/

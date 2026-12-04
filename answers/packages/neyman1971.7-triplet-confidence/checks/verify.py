@@ -110,8 +110,16 @@ def example():
     print("worked counts", counts)
 
 
+def interior_membership():
+    counts = (0, 0, 0, 0, 1)
+    for a, b in [(F(0), F(1, 2)), (F(1, 2), F(1, 2)), (F(1, 2), F(1)), (F(1), F(1))]:
+        assert not retains(counts, 4, a, b, 0)
+    assert retains(counts, 4, F(1, 2), F(3, 4), 0)
+
+
 if __name__ == "__main__":
     geometry()
     conditional()
     crossing()
     example()
+    interior_membership()

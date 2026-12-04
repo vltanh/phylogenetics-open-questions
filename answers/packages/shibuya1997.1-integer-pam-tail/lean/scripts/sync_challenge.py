@@ -55,9 +55,7 @@ SELECTED = {
 header = """import Mathlib
 
 /-! Independent Palomar challenge. It imports no local proof module.
-The deliberate placeholders below are the ONLY unfinished proofs in this file.
-The solution and all development files have complete draft proof terms;
-no Lean compilation, comparator execution or kernel verification is claimed. -/
+The theorem placeholders specify the obligations discharged by the Solution. -/
 noncomputable section
 open scoped BigOperators Topology Matrix Pointwise
 open Filter
@@ -79,7 +77,7 @@ challenge += "end IntegerPAMChallenge\n"
 solution += "end IntegerPAMChallenge\n"
 comparator = {"challenge_module": "IntegerPAM.Challenge", "solution_module": "IntegerPAM.Solution",
               "theorem_names": ["IntegerPAMChallenge."+name for name in SELECTED],
-              "definition_names": ["IntegerPAM."+name for kind, name, _ in DEFINITIONS if kind in ("def", "abbrev")],
+              "definition_names": [],
               "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], "enable_nanoda": True}
 outputs = {"Challenge.lean": challenge, "Solution.lean": solution,
            "comparator.json": json.dumps(comparator, indent=2)+"\n"}

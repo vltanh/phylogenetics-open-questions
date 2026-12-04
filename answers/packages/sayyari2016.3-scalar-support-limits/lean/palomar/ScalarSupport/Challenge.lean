@@ -85,7 +85,7 @@ def scalarProfile (M : ℝ) (a x : ι → ℝ) (i : ι) : Fin 3 → ℝ :=
     (a i - 1) / M * (1 - x i)]
 
 def mainEvidence (s : Finset ι) (M : ℝ) (a : ι → ℝ) : ℝ :=
-  ∏ i ∈ s, M + 2 - a i
+  ∏ i ∈ s, (M + 2 - a i)
 
 end
 
@@ -223,6 +223,13 @@ theorem exists_best_corner (C : ℝ) (s : Finset ι) (a : ι → ℝ)
     ∃ b : ι → Bool, ∀ x, Cube s x → support C s a x ≤ support C s a (corner b) := by
   sorry
 
+theorem posterior_range (C : ℝ) (s : Finset ι) (a : ι → ℝ)
+    (hC : 0 < C) (ha : Ratios s a) :
+    ∃ b : ι → Bool, ∀ p : ℝ,
+      (∃ x : ι → ℝ, Cube s x ∧ support C s a x = p) ↔
+        C / (C + totalProduct s a + 1) ≤ p ∧ p ≤ support C s a (corner b) := by
+  sorry
+
 theorem high_support_profile (K A ai x : ℝ) (hK : 2 ≤ K) (hA : 1 ≤ A)
     (hai : 1 ≤ ai) (haiA : ai ≤ A) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     ProbabilityVector (scalarProfile (K * A) (fun _ : Unit => ai) (fun _ => x) ()) ∧
@@ -253,7 +260,7 @@ theorem reduction_posterior (s : Finset ι) (M : ℝ) (a x : ι → ℝ) (hM : 0
 theorem general_scalar_posterior (s : Finset ι) (u : ℝ) (r x : ι → ℝ)
     (hu0 : 0 < u) (hu1 : u < 1) :
     localPosterior s u (fullProfile r x) =
-      support (∏ i ∈ s, 1 + 3 * u * r i / (1 - u)) s
+      support (∏ i ∈ s, (1 + 3 * u * r i / (1 - u))) s
         (fun i => 1 + 3 * u * (1 - r i) / (1 - u)) x := by
   sorry
 

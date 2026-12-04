@@ -16,8 +16,8 @@ theorem pairMerges_length (fs : Forest) : (pairMerges fs).length = fs.length.cho
   induction fs with
   | nil => simp [pairMerges]
   | cons a fs ih =>
-      simp [pairMerges, pairWith_length, ih, Nat.choose_succ_succ,
-        Nat.choose_one_right, add_comm]
+      simp only [pairMerges,List.length_append,List.length_map,pairWith_length,ih,List.length_cons]
+      rw [Nat.choose_succ_succ, Nat.choose_one_right]
 
 /-- Closed finite computation of every root-population law: masses are positive
 or zero, all outputs use each of the five taxa once, and total mass is one. -/
@@ -26,12 +26,12 @@ theorem root_law_valid (i : Fin 9) (j : Fin 2) :
       (0 ≤ z.2 ∧ z.1.leaves.Nodup ∧ z.1.leaves.toFinset = Finset.univ)) = true ∧
       rootMass i j = 1 := by
   revert i j
-  decide
+  decide +kernel
 
 /-- Exact scores are evaluated on the literal genealogies and every edge root. -/
 theorem root_gap_table (i : Fin 9) (j : Fin 2) : rootGap i j = rootGapTable i j := by
   revert i j
-  decide
+  decide +kernel
 
 theorem left_mass (u x : ℝ) : ∑ i : Fin 9, leftWeight u x i = 1 := by
   simp [leftWeight, Fin.sum_univ_succ]
@@ -71,7 +71,9 @@ theorem five_law_normalized (u x y : ℝ) :
       apply Finset.sum_congr rfl
       intro i _
       rw [Finset.mul_sum]
-    _ = 1 := by simp [right_mass, left_mass]
+    _ = 1 := by
+      simp only [right_mass,mul_one]
+      exact left_mass u x
 
 theorem five_advantage (u x y : ℝ) :
     fiveExpected u x y fiveCompetitor - fiveExpected u x y fiveTruth =

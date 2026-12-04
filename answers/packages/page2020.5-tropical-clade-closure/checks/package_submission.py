@@ -6,7 +6,7 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_NAMES = {"README.md", "SUBMISSION.md", "LICENSE", "source-question.json", ".gitignore", "requirements.txt"}
+ROOT_NAMES = {"README.md", "LICENSE", ".gitignore", "requirements.txt"}
 SUFFIXES = {".lean", ".py", ".json", ".yaml", ".toml", ".tex", ".pdf", ".lp", ".txt"}
 SKIP_DIRS = {".lake", "__pycache__", ".git"}
 ARCHIVE = ROOT / "palomar-submission.zip"

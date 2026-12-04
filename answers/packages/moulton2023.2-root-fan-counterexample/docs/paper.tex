@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,tikz}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{A planar return to the root does not put all taxa on one face}
+\author{Formal Phylogenetics research project}\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Moulton and Wu ask whether planarity after joining the leaves back to the root implies terminal planarity. A binary tree-based network on two taxa refutes the converse. It is sharp in taxon count and level. There are also a three-taxon tree-child example and a five-taxon temporal normal example. We identify the missing rotation constraint and show that the minimum number of root-incident faces covering all leaves can attain every root degree.
+\end{abstract}
+\section{Two augmentations}
+In \cite[\S6, p.~1296, second question]{MW}, $N$ is a rooted acyclic network. Terminal planarity means the underlying graph has a plane drawing with its root $\rho$ and all labelled sinks on a common face. For the authors' return augmentation $\widetilde N$, add $x\rho$ for each leaf $x$ that is not already adjacent to $\rho$. Ordinary planarity disregards the directions of the new arcs. If a common face exists they can all be drawn there. The converse fails.
+
+\begin{theorem}\label{th:theta}
+There is a two-taxon binary tree-based network of level two with planar $\widetilde N$ and no terminal-planar drawing. No smaller leaf count or level suffices. There are examples on three taxa within tree-child networks, and on five taxa within temporal normal networks.
+\end{theorem}
+\begin{proof}
+Take arcs $\rho p,\rho q,pu,pt,uq,ux,qt,ty$, directed as written; see Figure~\ref{fig:theta}. The underlying core has three internally disjoint $p$--$q$ paths, through $\rho,u,t$ respectively. In every plane drawing of a theta each face uses two of its three paths: any two form a Jordan curve and the third splits one of its sides. A leaf on a pendant edge at $u$ or $t$ can be incident only to a face incident to its support. Consequently no face can contain $\rho,x,y$. Place $ux$ in the face incident to the $\rho$ and $u$ paths, and $ty$ in the other face incident to $\rho$. Both returns can be drawn. The graph is binary with reticulations $q,t$ in one block; choosing $u$ as parent of $q$ and $q$ as parent of $t$ retains a spanning arborescence with just the labelled leaves as sinks.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[scale=0.92,every node/.style={fill=white,inner sep=2pt}]
+\node (r) at (0,0) {$\rho$};\node (p) at (-2,0) {$p$};\node(q) at (2,0) {$q$};
+\node (u) at (0,1.7) {$u$};\node(t) at (0,-1.7) {$t$};
+\node (x) at (0,.82) {$x$};\node(y) at (0,-.82) {$y$};
+\foreach \a/\b in {r/p,r/q,p/u,p/t,u/q,u/x,q/t,t/y} \draw[->] (\a)--(\b);
+\draw[->,dashed] (x)--(r);\draw[->,dashed] (y)--(r);
+\end{tikzpicture}
+\caption{The two return arcs (dashed) occupy different faces of the original network.}\label{fig:theta}
+\end{figure}
+
+For one leaf, removing its added edge exposes a face incident to both endpoints; if the edge existed in $N$, any face incident to it suffices. Every level-one network in the source convention is outer-planar \cite[Thm.~4.1(i)]{MW}. This establishes sharpness.
+
+To obtain three leaves, replace $qt$ by $qs,st$ and give $s$ a second child, a new leaf $z$. Every nonleaf now has a child of indegree one. The theta and its three separate marked paths persist. Put $z$ in the $\rho,t$ face and draw its return along with that of $y$. This is a minimum-leaf tree-child example: from the root and each reticulation, choose a descending path consisting, after its start, only of indegree-one vertices until it reaches a leaf. The paths cannot meet, since their internal vertices have unique parents and cannot be another path's starting reticulation. Thus two taxa imply at most one reticulation.
+
+Finally replace $\rho q$ by $\rho w,wq$, and $pt$ by $pv,vt$. Give $w$ and $v$ an additional leaf child each. These decorations can be placed in root-incident faces alongside their path, retaining a planar return augmentation. They preserve the obstruction and keep the network tree-child. The explicit adjacency list now has no shortcut: the two parents of $q$ are $w,u$, the two parents of $t$ are $s,v$, and the parents in each pair are incomparable. No arc into an indegree-one vertex can be redundant. Thus the network is normal. Assign times $0$ to $\rho$, $1$ to $p$, $2$ to $u,w,q$, $3$ to $s,v,t$, and $4$ to all leaves. Arcs into a reticulation join equal times; every other arc strictly advances time.
+\end{proof}
+
+\section{A rotation criterion and a sharp bound}
+In a drawing of $N$, let the face cover be the minimum number of faces incident with $\rho$ whose union contains every leaf, or infinity if no such selection exists. Let $f(N)$ minimize this over all planar drawings. A leaf whose parent is $\rho$ can be removed and then inserted into any selected root face. In the following assume at least one return is needed and prune direct pendant root leaves; if all leaves are direct the cover is one.
+\begin{theorem}\label{th:cover}
+The least number of consecutive runs of return darts in the cyclic order at $\rho$, over plane embeddings of $\widetilde N$, equals $f(N)$ (empty minimum is infinity). In particular, a common face exists exactly when an embedding of the augmentation places all return darts consecutively. Planar augmentation implies $1\le f(N)\le\deg_N(\rho)$ for positive root degree. Every bound $f(N)=\deg_N(\rho)=d$ with $d\ge2$ occurs in a tree-based network.
+\end{theorem}
+\begin{proof}
+Remove the added edges. A run enters one sector between consecutive original edges at the root, and its leaves lie on the boundary of the face containing that sector. Thus each run supplies one covering face. In the other direction, assign each leaf to one selected face containing it. For each selected face choose one occurrence of $\rho$ on its facial walk. Draw a fan from that corner to the assigned leaves in the face interior. This is possible also with repeated boundary vertices: cut open the facial walk to a disk and use noncrossing arcs from the chosen boundary point. Different faces have disjoint interiors. This realizes at most one run per chosen face. At most one run can use each original root sector. Reinsert any pruned direct leaves outside a run in its incident root corner.
+
+Theorem~\ref{th:theta} covers $d=2$. For $d\ge3$ use root children $u_i$ indexed cyclically modulo $d$, one reticulation $m_i$ with parents $u_i,u_{i+1}$, and one leaf $x_i$ below each $m_i$. Its core is a wheel with each rim edge subdivided at $m_i$. The rim is a Jordan curve. All root spokes lie on the same side, and cut that side into sectors between consecutive rim vertices. In every embedding the only root face incident to $m_i$ is sector $i$. Thus all $d$ sectors are necessary. Put each $x_i$ into that sector to draw every return. Keeping the arc $u_i m_i$ for each $i$ witnesses tree-basedness.
+\end{proof}
+For an ordinary planarity test that enforces the common-face condition, add a fresh vertex adjacent to $\rho$ and every leaf. A common face accommodates this star. Conversely, removing the star centre and its incident edges from an embedding exposes one face incident to all neighbours. Miyaji et al. \cite[Theorem 4.2]{Mi} state the fresh-vertex characterization for their unary-root convention. Adding or removing a pendant stem at the root preserves cofaciality. Their Corollary 5.16 gives forbidden cut-labelled structures in the binary case. This gives a direct reduction to graph planarity, complementary to the completion characterization in \cite[Thm.~3.1]{MW}. In particular, merely finding an arbitrary rotation of the root-return augmentation loses a necessary condition.
+\section{Verification}
+A rotation enumerator follows directed edge ends around the faces and checks Euler characteristic two. On the two-, three- and five-taxon networks it examined all spherical cyclic rotations (respectively 8, 16, and 64) and found minimum face cover two in each case. An independent planarity routine checked both augmentations for each graph and for wheels through $d=64$. All original wheel rotations were also tested through $d=5$. The supplied formal source states three binary counterexamples and the singleton converse. The rotation theorem and wheel family are proved here.
+\begin{thebibliography}{9}
+\bibitem{MW} V. Moulton and T. Wu. Planar rooted phylogenetic networks. IEEE/ACM Transactions on Computational Biology and Bioinformatics 20 (2023), 1289--1297. \href{https://doi.org/10.1109/TCBB.2022.3185670}{Article}; \href{https://arxiv.org/abs/2203.10156}{author manuscript}.
+\bibitem{Mi} H. Miyaji et al. A characterization of terminal planar networks by forbidden structures. \href{https://arxiv.org/abs/2603.16657}{arXiv:2603.16657 (2026)}.
+\end{thebibliography}
+\end{document}
