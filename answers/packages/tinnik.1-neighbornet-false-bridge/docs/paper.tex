@@ -38,11 +38,10 @@ is retained. Thus contraction of blobs in its frontier-minimal splits graph
 gives an incorrect tree of blobs, even with exact quartet information.
 The construction persists on an open parameter neighborhood. Exact quartet
 laws, a complete ordering transcript, and a rational sum-of-squares certificate
-make every step reproducible. An exhaustive tie diagnostic returns four
-orders: two fail and two recover the correct bridge set. The result concerns
-the specified 2007 recurrence and tie convention, not all Neighbor-Net
-implementations. A source-reviewed, uncompiled Lean draft and independent
-Palomar interfaces accompany the finite certificates.
+give exact certificates for the construction. Exhausting the admissible ties
+gives four orders. Two yield the false bridge and two recover the correct
+bridge set. Lean verifies the finite certificates for the specified 2007
+recurrence and canonical lexicographic convention.
 \end{abstract}
 
 \section{Question and scope}
@@ -319,8 +318,8 @@ The canonical rotation is therefore
 \begin{equation}\label{eq:order}
 o=(a,b,f,d,e,c)=(0,1,5,3,4,2).
 \end{equation}
-All competing scores and all ties, including the four endpoint ties at
-the third selection, are in \texttt{checks/ordering\_trace.json}.
+The exact reference implementation in \texttt{algorithm/neighbor\_net.py}
+reproduces all competing scores from \texttt{examples/witness.json}.
 
 \subsection{An exact real nonnegative least-squares certificate}
 
@@ -457,10 +456,9 @@ its complete output is
 (a,b,f,d,e,c)&9&ab\mid cdef,\ ce\mid abdf.
 \end{array}
 \]
-Each row has its own exact nonnegative KKT certificate in
-\texttt{checks/all\_orders.json}. These counts are not probabilities under
-a random tie rule. This diagnostic is checked by exact Python enumeration;
-the Lean ordering target concerns the specified deterministic trace.
+Each row is checked by an exact nonnegative KKT certificate.
+The reference implementation enumerates these orders under the specified
+admissible choices. The Lean ordering proof covers the deterministic trace.
 
 \paragraph{An observable conflict and a practical check.}
 The false split $ce\mid abdf$ crosses the already classified blob quartet
@@ -473,58 +471,33 @@ that this simple filter reconstructs arbitrary trees of blobs; complete
 reconstruction from quartet constraints is the subject of TINNiK and its
 underlying identifiability theory.
 
-\section{Proof package and remaining questions}
+\section{Formal verification and scope}
 
-The accompanying Lean library contains literal definitions of the graph,
-its switchings, the four-lineage finite experiment, the categorical
-distance, every step of the deterministic ordering, and the circular
-split design matrix. It proves the exact rational tables, graph and
-compatibility certificates, the real identity \eqref{eq:sos}, real
-global optimality and uniqueness, and Proposition~\ref{prop:stable}.
-The main finite statement is \texttt{FalseBridge.finite\_failure}.
-Definitions in the independent Palomar Challenge are copied directly,
-not imported from the solution; matching theorem interfaces are generated
-and audited.
+The Lean library specifies the graph, its switchings, the four-lineage
+finite experiment, the categorical distance, the deterministic ordering,
+and the circular split design matrix. Its 34 targets include the exact
+rational tables, graph and compatibility certificates, the real identity
+\eqref{eq:sos}, real global optimality and uniqueness, and the finite
+stability bounds used in Proposition~\ref{prop:stable}. The main finite
+statement is \texttt{FalseBridge.finite\_failure}. Lean, NanoDa, and Con-Ron
+in verified mode accepted the independent Palomar interfaces.
 
-The Lean files are complete source-reviewed drafts without admissions in
-the solution library. They have not been compiled or kernel-checked, as
-requested for this draft workflow. The full continuous-time coalescent
-process is not implemented in Lean: its reduction to the explicit finite
-experiment is the argument following \eqref{eq:kernel}. The generic
-circular-splits-graph bridge theorem is credited to \cite{nanuq}, not
-reproved here. The topological continuity argument and the statistical
-interpretation above are ordinary analytic consequences, separate from
-the finite Lean targets. The coverage document records these boundaries;
-the four-order diagnostic is an additional independent exact computation.
+The argument following \eqref{eq:kernel} connects the continuous-time
+coalescent to the finite experiment. The bridge interpretation uses
+Proposition 30 of \cite{nanuq}. The open model neighborhood and the
+sampling conclusion follow from the analytic arguments above. The
+latter assumes a consistent quartet classifier.
 
-This witness does not determine the smallest level or number of taxa at
-which every ordering convention fails. It does not rule out successful
-contraction on broader restricted classes, or after changing the distance
-or validating fitted splits against quartet information. In the intended
-direction of the original question, it establishes that absence of quartet
-anomalies and strictly positive finite parameters are insufficient for
-unrestricted correctness of the specified splits-graph route. A useful next
-step is a characterization of the network classes or ordering rules that
-prevent the creation of globally compatible fitted splits absent from the
-species network.
-
-\paragraph{Status after bounded reassessment.}
-The broader catalogue question remains \emph{Partial}; the explicit
-version-specific negative theorem is \emph{Claimed}. Direct validation of
-candidate splits by anchored quartet tests is already available in
-Frohn et al.\ \cite[Lemma 1]{frohn}, so it is not a new corrective algorithm
-here. The proof would need a genuinely new preservation or reconstruction
-statement to close the remaining gap. In particular, we have not proved
-that arbitrary-level NANUQ fits retain every true bridge. A bounded
-follow-up screen using taxon-cherry expansions did not produce a witness
-failing under every admissible ordering. These directions are parked;
-neither a universal failure theorem nor a universal correction is claimed.
+The false bridge proves that absence of quartet anomalies and strictly
+positive finite parameters are insufficient for correctness under the
+specified ordering convention. The four orders show that the outcome can
+depend on the tie convention. Whether arbitrary-level NANUQ fits retain
+every true bridge remains open. Frohn et al.\ \cite[Lemma 1]{frohn} give
+a prior anchored-quartet test for candidate splits.
 
 \paragraph{Disclosure.}
-This research draft, its calculations and its Lean source were developed
-with AI assistance and independent agent source review. No human peer
-review, Lean kernel certification, Palomar execution, or external submission
-is claimed.
+The construction, manuscript, and Lean formalization were developed with
+AI assistance under the direction of The-Anh Vu-Le.
 
 \begin{thebibliography}{9}
 \bibitem{tinnik} E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes.

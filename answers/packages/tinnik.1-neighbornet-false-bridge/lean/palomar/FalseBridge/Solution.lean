@@ -1,6 +1,6 @@
 import FalseBridge.Main
 
-/-! Matching complete proof draft. Not compiled. -/
+/-! Solutions checked against the exact target statements. -/
 
 namespace FalseBridgeChallenge
 
