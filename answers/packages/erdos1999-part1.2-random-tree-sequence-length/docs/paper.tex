@@ -4,6 +4,7 @@
 \usepackage[margin=1in]{geometry}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\EE}{\mathbb E}
 \title{Sequence-length bounds for two full-distance methods on random phylogenetic trees}
@@ -12,7 +13,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Part II of Erd\H{o}s et al. supplies sequence-length guarantees for neighbor joining and the Agarwala et al. three-approximation under the Neyman two-state model. We bound the probability that the empirical logarithmic correction can furnish either algorithm with a full finite matrix. With uniformly sampled binary leaf-labelled topologies and edge mutation probabilities in a fixed interval bounded away from $0$ and $1/2$, the logarithm of the sample size is of order $\sqrt n$ at fixed high confidence. Joint success tending to one holds exactly when that logarithm divided by $\sqrt n$ tends to infinity. For Yule--Harding topologies, a large polynomial suffices and a small polynomial is insufficient. The necessity statements concern the procedure that stops on any undefined distance.
+Part II of Erd\H{o}s et al. supplies sequence-length guarantees for neighbor joining and the Agarwala et al. three-approximation under the Neyman two-state model. We bound the probability that the empirical logarithmic correction can furnish either algorithm with a full finite matrix. With uniformly sampled binary leaf-labelled topologies and edge mutation probabilities in a fixed interval bounded away from $0$ and $1/2$, the logarithm of the sample size is of order $\sqrt n$ at fixed high confidence. Joint success tending to one holds exactly when that logarithm divided by $\sqrt n$ tends to infinity. The sharp leading probability curve for independent bounded lengths on uniform labelled trees is determined by the Brownian continuum random tree diameter. For Yule--Harding with independent bounded lengths the exact leading polynomial exponent is four times the speed of an associated branching random walk. These necessity statements concern procedures that stop on any undefined distance.
 \end{abstract}
 
 \section{Model and the published upper bound}
@@ -66,13 +67,123 @@ In the Yule--Harding case Part II, Theorem~13(ii), gives $b\log n\le D\le B\log 
 
 Part II, Table~1, also considers $f=1/\log n$ and $g=\log\log n/\log n$, with all logs natural. For Yule--Harding, its diameter upper bound in Eq.~(37) gives polylogarithmic sufficiency for both algorithms. For uniform trees at fixed confidence as in Corollary~\ref{cor:fixed}, the same diameter upper quantile gives sufficiency of $\exp(O_\epsilon(\sqrt n\log\log n/\log n))$. Corollary~\ref{cor:tails} and Theorem~13(i) require $\exp(\Omega_\epsilon(\sqrt n/\log n))$ in this regime. These two exponents can differ when the rates vary over the stated interval.
 
-\section{What remains open}
-Part II, p.~104, observes that its witness--antiwitness proof works without saturated pairs. Filling, capping or discarding entries can also yield a defined input for other algorithms, and those procedures are outside our lower bound. Lacey and Chang study ordinary neighbor joining applied to corrected four-state distances on deterministic caterpillars. Their Theorem~1 and discussion give a distinct obstruction to polynomial lengths for those instances~\cite{lacey}. Mihaescu, Levy and Pachter's quartet consistency theorem improves the deterministic certificate for finite matrices~\cite{mihaescu}. Gascuel and Steel's stochastic radius uses independent Gaussian errors in distances~\cite{radius}, whereas corrected empirical distances share sites and are nonlinear. Moret, Roshan and Warnow estimate sample sizes by simulation on random birth--death trees under several accuracy thresholds~\cite{moret}. Bryant and Waddell compare computational costs for least-squares and minimum-evolution criteria on fixed trees~\cite{bryant}. These results leave the actual convergence of procedures with completed saturated distances on the two specified random topology laws unresolved. The polynomial exponent for strict Yule--Harding recovery also remains between the two bounds given here.
+\section{A sharp threshold on the weighted diameter scale}
+\label{sec:sharp}
+Use length \(\lambda_e=-\log(1-2p_e)\) on edge \(e\), twice the normalization in Part II, Eq.~(1). Scaling the entire matrix by two preserves both topology guarantees. Write \(d\) for the resulting metric, \(D_w=\max_{a,b}d(a,b)\), and \(a_n>0\) for a lower bound on edge lengths. The lower result below needs only a fixed upper bound \(B\) on edge lengths.
 
-\begin{thebibliography}{10}
+\begin{lemma}\label{lem:leaves}
+Fix \(m\geq1\). Suppose the diameter path from \(a\) to \(b\) has length \(D_w\), and let \(s\le D_w\) with \(s/(2m+2)>B\). One can choose leaves \(u_1,\dots,u_m\) in branches off that path, whose attachment positions \(t_i\) measured from \(a\) satisfy
+\[
+iq\leq t_i\leq iq+B,\qquad q=s/(2m+2),
+\]
+and \(d(u_i,b)\geq D_w-s/2-B\), \(d(u_i,u_j)\geq q-B\) for \(i\ne j\).
+\end{lemma}
+\begin{proof}
+At each position \(iq\), take the first path vertex at or beyond it. Edge lengths are at most \(B\), so the claimed intervals contain those vertices, are disjoint, and for \(1\le i\le m\) consist of interior points of the path. Each chosen vertex has an off-path branch because the tree is binary, and that branch contains a leaf. Distinct branches have their connecting paths traverse the segment between the attachment vertices. A path to \(b\) also traverses the spine from \(t_i\) to \(D_w\).
+\end{proof}
+
+\begin{theorem}\label{thm:sharp}
+On any sequence of binary model trees with edge lengths bounded above by \(B<\infty\), suppose
+\[
+D_w-\tfrac12\log k\longrightarrow+\infty.
+\]
+Then the conditional probability that \emph{all} empirical log corrections are finite tends to zero. The convergence is uniform over trees satisfying a lower bound on the displayed difference that tends to infinity.
+
+For either unmodified corrected-distance procedure, if the shortest edge is at least \(a_n>0\), a complementary bound is
+\[
+\mathbb P(\text{failure}\mid T)\le
+n^2\exp\left(-\frac{k\,\min(1,a_n)^2 e^{-2D_w}}{2048}\right).
+\]
+Thus \(k\min(1,a_n)^2 e^{-2D_w}/\log n\to\infty\) suffices for conditional recovery. For the fitting algorithm, the sufficient event consists of strict metric inputs.
+\end{theorem}
+\begin{proof}
+For the lower bound, set \(s=D_w-\frac12\log k\). Fix any positive integer \(m\) and use Lemma~\ref{lem:leaves}. Let \(Z_i=X_{u_i}X_b\) at one site, with leaf spins in \(\{-1,1\}\). The path parity formula gives
+\[
+\sqrt{k}\,\mathbb E Z_i=\sqrt{k}e^{-d(u_i,b)}\le e^{-s/2+B},
+\qquad
+\mathbb E[Z_i Z_j]=e^{-d(u_i,u_j)}\le e^{-q+B}\quad(i\ne j).
+\]
+If \(k\to\infty\), the independent site copies of this vector satisfy
+\[
+k^{-1/2}\sum_{\ell=1}^k Z^{(\ell)}
+\xrightarrow{d} \mathcal N(0,I_m).
+\]
+Indeed for any \(t\in\mathbb R^m\), the one-site characteristic function at \(t/\sqrt k\) is
+\(1+i\,t\cdot\mathbb EZ/\sqrt k-\mathbb E[(t\cdot Z)^2]/(2k)+O_t(k^{-3/2})\).
+The first order term multiplied by \(k\) tends to zero, the second moment tends to \(\|t\|^2\), and the \(k\)-th power converges to the standard normal characteristic function. The boundary of the positive orthant has zero probability under this normal law. Thus the probability that all \(m\) selected empirical correlations are positive tends to \(2^{-m}\).
+
+For a subsequence with \(k\) fixed, the one-site vector tends to the uniform law on \(\{-1,1\}^m\). To see this, expand its law in products of signs. A single sign has expectation at most \(e^{-D_w+s/2+B}\). In a product of at least two signs, the spine segment between the first two selected attachments occurs an odd number of times among the selected paths to \(b\). Its total length is at least \(q-B\). Independent edge signs have means \(e^{-\lambda_e}\), so the absolute expectation of that product is at most \(e^{-q+B}\). All nonconstant sign moments vanish. With independent sites the limiting strict-majority events are independent and each has probability at most \(1/2\), allowing ties. Every subsequence of integer \(k\) has a further subsequence on which \(k\) is fixed or tends to infinity. In either case the upper limit for all corrections to be finite is at most \(2^{-m}\). Since \(m\) is arbitrary, it is zero. The proof applies to every sequence satisfying the stated hypotheses, which implies the uniform assertion.
+
+For the upper bound, put \(u=\min(1,a_n)/32\). At each leaf pair the population correlation is at least \(e^{-D_w}\). Hoeffding's inequality for a mean of \(k\) spins bounds the probability of an absolute correlation error exceeding \(u e^{-D_w}\) by \(2\exp(-k u^2e^{-2D_w}/2)\). Take the union bound over pairs. On the complementary event all logarithms are defined, and \(|\log(1+t)|\leq 2|t|\) for \(|t|\leq1/2\) gives uniform distance error at most \(2u\leq a_n/16\). True distances are positive, and every nontrivial triangle has slack at least \(2a_n\), so the observed distances form a strict metric. For neighbor joining this error is below the safety radius. For the three-approximation the fitted metric differs from the true metric by at most four times the error, at most \(a_n/4\), so the four-point argument in \S1 implies exact topology recovery.
+\end{proof}
+
+\begin{corollary}\label{cor:transfer}
+For a random sequence of model trees, assume \(s_n\to\infty\), uniformly bounded maximum edge length, and
+\[
+\log\log n + 2\left|\log\min(1,a_n)\right|=o(s_n),\qquad
+2D_w/s_n \ \xrightarrow{d}\ W,\qquad
+\log k_n/s_n\longrightarrow c\ge0.
+\]
+If \(c\) is a continuity point of the law of \(W\), then the joint exact-recovery probability of either procedure tends to \(\mathbb P(W<c)\).
+\end{corollary}
+\begin{proof}
+For any fixed \(\eta>0\), on \(2D_w/s_n>c+\eta\), the difference in the lower result is uniformly at least \(\eta s_n/4\) eventually. On \(2D_w/s_n<c-\eta\), the upper-bound exponent divided by \(\log n\) tends uniformly to infinity. The recovery probability is therefore squeezed between the asymptotic probabilities of the two diameter thresholds. Choose \(\eta\downarrow0\) for which the thresholds are continuity points and apply convergence in distribution.
+\end{proof}
+
+\section{Exact leading thresholds under the source's random topology laws}
+\label{sec:random-sharp}
+Let \(e\) be a standard Brownian excursion of length one and let
+\[
+\Delta_e=\sup_{0\le s\le t\le1}
+\left(e(s)+e(t)-2\min_{s\le u\le t}e(u)\right).
+\]
+Here \(e\) has the standard Brownian motion normalization, so the choice in Wang's Remark~1 is \(\sqrt{2}e\). The diameter density in his Eq.~(2) and Theorem~1~\cite{wang} yields continuity after deterministic scaling.
+
+\begin{theorem}\label{thm:uniform-sharp}
+Under the uniform law on unrooted leaf-labelled binary trees, take independent identically distributed edge lengths supported in \([a,B]\subset(0,\infty)\), independent of the topology, with mean \(\mu\). Homogeneous lengths are included. If \(\log k_n/\sqrt n\to c\ge0\), either procedure has joint exact-recovery probability tending to
+\[
+\mathbb P\!\left(\Delta_e<\frac{c}{4\sqrt2\mu}\right).
+\]
+Moreover, if all lengths may be assigned adversarially within \([a_n,b_n]\) where \(0<a_n\le b_n\le B\), and
+\[
+\log\log n+2|\log\min(1,a_n)|=o(b_n\sqrt n),\qquad
+\frac{\log k_n}{b_n\sqrt n}\to c\ge0,
+\]
+then the infimum of joint success probabilities over assignments tends to
+\(\mathbb P\bigl(\Delta_e<c/(4\sqrt2)\bigr)\).
+\end{theorem}
+\begin{proof}
+The plane full binary tree on \(N=2n-3\) vertices obtained in \S3 has offspring variance one. The contour version of Le Gall's Theorem~1.15, with the odd-size extension on p.~267 and the contour statement on p.~269, gives convergence of its normalized contour to \(2e\) under scaling \(1/\sqrt{N}\)~\cite{legall}. The diameter functional on the displayed paths is Lipschitz with constant four in the supremum norm. Attaching the deleted named leaf changes the diameter in edges by at most one. Thus \(D_{\rm edges}/\sqrt n\) tends in law to \(2\sqrt2\,\Delta_e\).
+
+For independent bounded lengths, condition on the tree and \(D_{\rm edges}\le M\sqrt n\). A fixed pair has a path with at most \(M\sqrt n\) independent summands in \([a,B]\). A Hoeffding bound followed by a union over all pairs shows that the maximum discrepancy from \(\mu\) times the graph distance exceeds \(\varepsilon\sqrt n\) with probability at most \(2n^2\exp(-c_{\varepsilon,M}\sqrt n)\). For constant lengths the discrepancy is zero. Tightness allows \(M\) to be arbitrarily large, so \(D_w/\sqrt n\) tends in law to \(2\sqrt2\mu\,\Delta_e\). Apply Corollary~\ref{cor:transfer}.
+
+For the infimum over assignments, the choice of constant length \(b_n\) attains the asserted probability in the limit by Corollary~\ref{cor:transfer} at scale \(b_n\sqrt n\). The assumption forces this scale to diverge. For the reverse bound the upper guarantee of Theorem~\ref{thm:sharp} applies uniformly on \(2b_n D_{\rm edges}< (c-\eta)b_n\sqrt n\), since \(D_w\le b_n D_{\rm edges}\) for all choices. Let \(\eta\downarrow0\).
+\end{proof}
+
+For example, the variable interval of the original comparison has probability limits \(f_n=1/\log n\) and \(g_n=\log\log n/\log n\). With \(a_n=-\log(1-2f_n)\) and \(b_n=-\log(1-2g_n)\), the second part of Theorem~\ref{thm:uniform-sharp} applies. The leading worst-assignment sequence-length logarithm is on the scale \(\sqrt n\log\log n/\log n\), with its limiting success curve specified.
+
+\begin{theorem}\label{thm:yule-sharp}
+Under the root-suppressed Yule--Harding law, take independent identically distributed lengths \(X\in[a,B]\subset(0,\infty)\), independent of the topology. Define
+\[
+v=\inf_{\theta>0}\frac{2\mathbb E[e^{\theta X}]-1}{\theta}.
+\]
+If \(\log k_n/\log n\to c\), joint recovery tends to zero for \(c<4v\) and to one for \(c>4v\). In the homogeneous case \(X=\lambda\), \(v=\lambda\alpha\), where \(\alpha>2\) satisfies \(\alpha\log(2e/\alpha)=1\), the binary-search-tree height constant of Devroye~\cite{devroye}. Thus the exact leading polynomial exponent is \(4\lambda\alpha\).
+\end{theorem}
+\begin{proof}
+Run a continuous-time Yule process in which each leaf splits at exponential rate one and each newborn leaf gets an independent edge displacement \(X\). When there are \(n\) leaves, the next leaf selected is uniform. Stopping with \(n\) leaves and choosing the names uniformly gives the rooted law in Part I, \S6.2. The clock determines the shape and does not determine the displacement. Over an interval of one time unit, each starting leaf independently produces a finite point process of descendants whose relative positions are sums of displacements. At integer times this is a discrete-generation branching random walk. The mean sum of \(e^{\theta H}\) over particles at time \(t\) from one particle at height zero is \(e^{t(2\mathbb E e^{\theta X}-1)}\). Indeed the expected number at graph depth \(j\) is \(e^{-t}(2t)^j/j!\) by the rate-one birth and death recursion, and its mean weighted contribution multiplies this by \((\mathbb E e^{\theta X})^j\). Hence the log Laplace transform of the one-time-unit offspring intensity is \(2\mathbb E e^{\theta X}-1\), finite for all \(\theta>0\). Biggins's Theorem~3.1 in \emph{Branching out}~\cite{biggins-review}, citing his original Theorem~4~\cite{biggins}, applies to this supercritical process with certain survival and yields rightmost speed \(v\) almost surely. The maximum is nondecreasing because every displacement is positive, so the same limit holds at continuous times.
+
+After the first split both descendant processes have the same speed \(v\). The distance between their most distant leaves is the sum of their two rooted heights measured from the common initial root, and any distance is at most twice the overall rooted height. Thus the weighted diameter divided by time tends to \(2v\) almost surely. The Yule leaf count has geometric law with parameter \(e^{-t}\) on positive integers, as follows from its birth rates \(j\) in state \(j\). At \(t=(1-\eta)\log n\) its mean is \(n^{1-\eta}\); at \(t=(1+\eta)\log n\) its probability of being below \(n\) is \(O(n^{-\eta})\). Its \(n\)-leaf hitting time divided by \(\log n\) therefore tends to one in probability. Suppressing the root and assigning a fresh independent length to the joined edge changes all distances by at most \(2B\) and supplies the original independent-edge convention on the unrooted topology. This proves \(D_w/\log n\to2v\) in probability. Corollary~\ref{cor:transfer} with \(s_n=\log n\) gives the two conclusions away from \(4v\). For \(X=\lambda\), minimize \(\lambda(2e^u-1)/u\) over \(u>0\); the critical equation is \(2e^u(1-u)=1\) and the minimized ratio is \(2\lambda e^u\). This gives the stated expression.
+\end{proof}
+
+For fixed bounds \(0<a\le b\) imposed with arbitrary assignments, the sharp minimax exponent under Yule--Harding is \(4\alpha b\): above it \(D_w\le b D_{\rm edges}\) gives uniform recovery, and below it the constant choice \(b\) has recovery tending to zero. The arguments leave critical behavior at equality and procedures that replace saturated entries open.
+
+\section{What remains open}
+Part II, p.~104, observes that its witness--antiwitness proof works without saturated pairs. Filling, capping or discarding entries can also yield a defined input for other algorithms, and those procedures are outside our lower bound. Lacey and Chang study ordinary neighbor joining applied to corrected four-state distances on deterministic caterpillars. Their Theorem~1 and discussion give a distinct obstruction to polynomial lengths for those instances~\cite{lacey}. Mihaescu, Levy and Pachter's quartet consistency theorem improves the deterministic certificate for finite matrices~\cite{mihaescu}. Gascuel and Steel's stochastic radius uses independent Gaussian errors in distances~\cite{radius}, whereas corrected empirical distances share sites and are nonlinear. Moret, Roshan and Warnow estimate sample sizes by simulation on random birth--death trees under several accuracy thresholds~\cite{moret}. Bryant and Waddell compare computational costs for least-squares and minimum-evolution criteria on fixed trees~\cite{bryant}. These results leave the actual convergence of procedures with completed saturated distances on the two specified random topology laws unresolved. Theorems~\ref{thm:uniform-sharp} and \ref{thm:yule-sharp} refine the earlier broad bounds for the original random topology laws and specify which edge distributions they require. The behavior at critical equality for Yule--Harding and the topology behavior on completed matrices remain outside these results.
+
+\begin{thebibliography}{16}
 \bibitem{part1} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely and T. J. Warnow. A Few Logs Suffice to Build (Almost) All Trees (I). Random Structures \& Algorithms 14 (1999), 153--184. \href{https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf}{Author copy}.
 \bibitem{part2} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely and T. J. Warnow. A Few Logs Suffice to Build (Almost) All Trees: Part II. Theoretical Computer Science 221 (1999), 77--118. \href{https://doi.org/10.1016/S0304-3975(99)00028-6}{DOI}.
-\bibitem{agarwala} R. Agarwala, V. Bafna, M. Farach, M. Paterson and M. Thorup. On the Approximability of Numerical Taxonomy (Fitting Distances by Tree Metrics). SIAM Journal on Computing 28 (1998), 1073--1085. \href{https://doi.org/10.1137/S0097539795296334}{DOI}.
+\bibitem{agarwala} R. Agarwala, V. Bafna, M. Farach, M. Paterson and M. Thorup. On the Approximability of Numerical Taxonomy (Fitting Distances by Tree Metrics). SIAM Journal on Computing 28 (1999), 1073--1085. \href{https://doi.org/10.1137/S0097539795296334}{DOI}.
 \bibitem{atteson} K. Atteson. The Performance of Neighbor-Joining Methods of Phylogenetic Reconstruction. Algorithmica 25 (1999), 251--278. \href{https://doi.org/10.1007/PL00008277}{DOI}.
 \bibitem{gw} L. Addario-Berry, L. Devroye and S. Janson. Sub-Gaussian Tail Bounds for the Width and Height of Conditioned Galton--Watson Trees. Annals of Probability 41 (2013), 1072--1087. \href{https://doi.org/10.1214/12-AOP758}{DOI}.
 \bibitem{aldous} D. Aldous. The Continuum Random Tree II: An Overview. In Stochastic Analysis, Cambridge University Press, 1991. \href{https://www.stat.berkeley.edu/~aldous/Papers/me55.pdf}{Author copy}.
@@ -81,5 +192,11 @@ Part II, p.~104, observes that its witness--antiwitness proof works without satu
 \bibitem{radius} O. Gascuel and M. Steel. A stochastic safety radius for distance-based tree reconstruction. Algorithmica 74 (2016), 1386--1403. \href{https://doi.org/10.1007/s00453-015-0005-y}{DOI}.
 \bibitem{moret} B. M. E. Moret, U. Roshan and T. Warnow. Sequence-length requirements for phylogenetic methods. WABI 2002, 343--356. \href{https://doi.org/10.1007/3-540-45784-4_26}{DOI}.
 \bibitem{bryant} D. Bryant and P. Waddell. Rapid Evaluation of Least-Squares and Minimum-Evolution Criteria on Phylogenetic Trees. Molecular Biology and Evolution 15 (1998), 1346--1359. \href{https://doi.org/10.1093/oxfordjournals.molbev.a025863}{DOI}.
+
+\bibitem{legall} J.-F. Le Gall. Random trees and applications. Probability Surveys 2 (2005), 245--311. \href{https://doi.org/10.1214/154957805100000140}{DOI}.
+\bibitem{wang} M. Wang. Height and diameter of Brownian tree. Electronic Communications in Probability 20 (2015), no.~88, 1--15. \href{https://doi.org/10.1214/ECP.v20-4193}{DOI}.
+\bibitem{biggins-review} J. D. Biggins. Branching out. In \emph{Probability and Mathematical Genetics}, pp.~113--134, 2010. \href{https://arxiv.org/abs/1003.4715}{Author copy}.
+\bibitem{biggins} J. D. Biggins. The first- and last-birth problems for a multitype age-dependent branching process. Advances in Applied Probability 8 (1976), 446--459. \href{https://doi.org/10.2307/1426138}{DOI}.
+\bibitem{devroye} L. Devroye. A note on the height of binary search trees. Journal of the ACM 33 (1986), 489--498. \href{https://doi.org/10.1145/5925.5930}{DOI}.
 \end{thebibliography}
 \end{document}

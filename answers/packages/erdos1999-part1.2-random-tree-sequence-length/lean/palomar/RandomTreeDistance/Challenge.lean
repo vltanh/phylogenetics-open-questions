@@ -1,4 +1,4 @@
-import RandomTreeDistance.Defs
+import RandomTreeDistance.Weighted
 
 open Filter RandomTreeDistance
 
@@ -85,6 +85,78 @@ theorem variable_rate_bounds (uniform yule : Experiment) (ε : ℝ)
         1 - ε ≤ uniform.jointSuccess n sites)) ∧
     (∃ A : ℝ, 0 < A ∧ ∀ η : ℝ, 0 < η → ∀ᶠ n in atTop, ∀ sites : ℕ, 0 < sites →
       Real.exp (A * Real.log (Real.log n)) ≤ (sites : ℝ) → 1 - η ≤ yule.jointSuccess n sites) := by
+  sorry
+
+/-- Lemma 4, nearby attachments with diverging mutual separations. -/
+theorem spacedLeaves {V : Type} [Fintype V] [DecidableEq V]
+    (T : WeightedTree V) (a b : V) (m : ℕ) (B s : ℝ)
+    (hm : 0 < m) (hab : a ≠ b)
+    (hd : T.distance a b = T.diameter) (hs : s ≤ T.diameter)
+    (hB : 0 < B) (hstep : B < s / (2 * m + 2))
+    (hbound : ∀ S ∈ T.splits, T.length S ≤ B) :
+    ∃ u : Fin m → V, ∀ i : Fin m,
+      let q := s / (2 * m + 2)
+      ((i.val : ℝ) + 1) * q ≤ T.attachment a b (u i) ∧
+      T.attachment a b (u i) ≤ ((i.val : ℝ) + 1) * q + B ∧
+      T.diameter - s / 2 - B ≤ T.distance (u i) b ∧
+      ∀ j : Fin m, i ≠ j → q - B ≤ T.distance (u i) (u j) := by
+  sorry
+
+/-- Theorem 5, uniform vanishing even when the number of sites stays bounded. -/
+theorem farDiameterSaturation (B : ℝ) (hB : 0 < B) :
+    ∀ ε : ℝ, 0 < ε → ∃ R : ℝ,
+      ∀ (n : ℕ) (T : WeightedTree (Fin (n + 4))) (k : ℕ), 0 < k →
+        (∀ S ∈ T.splits, T.length S ≤ B) → R ≤ T.diameter - Real.log k / 2 →
+        T.allFiniteProbability k ≤ ε := by
+  sorry
+
+/-- Theorem 5, the sufficient finite-matrix accuracy event. -/
+theorem weightedAccuracy {V : Type} [Fintype V] [DecidableEq V]
+    (T : WeightedTree V) (k : ℕ) (a : ℝ) (hn : 4 ≤ Fintype.card V) (hk : 0 < k) (ha : 0 < a)
+    (hbound : ∀ S ∈ T.splits, a ≤ T.length S) :
+    1 - recoveryFailureBound (Fintype.card V) k a T.diameter ≤ T.goodMatrixProbability k a := by
+  sorry
+
+/-- Corollary 6, passage from the conditional buffer to a diameter law.
+    The continuity hypothesis is localized to the threshold. -/
+theorem weightedLimit (E : WeightedExperiment) (hE : E.thresholdBounds)
+    (k : ℕ → ℕ) (s : ℕ → ℝ) (F : ℝ → ℝ) (c : ℝ) (hk : ∀ n, 0 < k n)
+    (hs : Tendsto s atTop atTop)
+    (hbuffer : Tendsto (fun n : ℕ =>
+      (Real.log (Real.log n) + 2 * |Real.log (min 1 (E.minLength n))|) / s n) atTop (nhds 0))
+    (hscale : Tendsto (fun n : ℕ => Real.log (k n) / s n) atTop (nhds c))
+    (hF : ContinuousAt F c)
+    (hdiam : ∀ d : ℝ, ContinuousAt F d →
+      Tendsto (fun n => E.shortMass n (d * s n)) atTop (nhds (F d)))
+    (hleft : ∀ η : ℝ, 0 < η → ∃ d ∈ Set.Ioo (c - η) c, ContinuousAt F d)
+    (hright : ∀ η : ℝ, 0 < η → ∃ d ∈ Set.Ioo c (c + η), ContinuousAt F d) :
+    Tendsto (fun n => E.jointSuccess n (k n)) atTop (nhds (F c)) := by
+  sorry
+
+/-- Theorem 7, the uniform-law consequence once the excursion diameter law
+    is supplied by the conditioned contour theorem. -/
+theorem uniformSharpCurve (E : WeightedExperiment) (hE : E.thresholdBounds)
+    (k : ℕ → ℕ) (F : ℝ → ℝ) (c μ a : ℝ) (hk : ∀ n, 0 < k n)
+    (hμ : 0 < μ) (ha : 0 < a) (hmin : ∀ n, a ≤ E.minLength n)
+    (hc : Tendsto (fun n : ℕ => Real.log (k n) / Real.sqrt n) atTop (nhds c))
+    (hF : Continuous F)
+    (hdiam : ∀ d : ℝ, Tendsto (fun n => E.shortMass n (d * Real.sqrt n)) atTop
+      (nhds (F (d / (4 * Real.sqrt 2 * μ))))) :
+    Tendsto (fun n => E.jointSuccess n (k n)) atTop
+      (nhds (F (c / (4 * Real.sqrt 2 * μ)))) := by
+  sorry
+
+/-- Theorem 8, both sides of the Yule exponent, given the weighted
+    branching-random-walk diameter law. -/
+theorem yuleSharpExponent (E : WeightedExperiment) (hE : E.thresholdBounds)
+    (k : ℕ → ℕ) (c v a : ℝ) (hk : ∀ n, 0 < k n) (hv : 0 < v)
+    (ha : 0 < a) (hmin : ∀ n, a ≤ E.minLength n)
+    (hc : Tendsto (fun n : ℕ => Real.log (k n) / Real.log n) atTop (nhds c))
+    (hdiam : ∀ d : ℝ, d ≠ 4 * v →
+      Tendsto (fun n => E.shortMass n (d * Real.log n)) atTop
+        (nhds (if d < 4 * v then 0 else 1))) :
+    (c < 4 * v → Tendsto (fun n => E.jointSuccess n (k n)) atTop (nhds 0)) ∧
+    (4 * v < c → Tendsto (fun n => E.jointSuccess n (k n)) atTop (nhds 1)) := by
   sorry
 
 end RandomTreeDistanceChallenge
