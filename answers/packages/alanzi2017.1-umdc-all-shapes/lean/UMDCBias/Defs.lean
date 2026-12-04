@@ -1,6 +1,8 @@
 import Mathlib
 
-/-! Canonical definitions for the source-reviewed, uncompiled UMDC draft. -/
+/-! Canonical rooted-tree, score and quintet definitions. -/
+noncomputable section
+
 namespace UMDCBias
 
 open scoped BigOperators Topology
@@ -32,6 +34,13 @@ def height : Tree α → ℕ
 def Valid : Tree α → Prop
   | .leaf _ => True
   | .node l r => l.Valid ∧ r.Valid ∧ Disjoint l.taxa r.taxa
+
+instance validDecidable : (t : Tree α) → Decidable t.Valid
+  | .leaf _ => isTrue trivial
+  | .node l r =>
+    letI := validDecidable l
+    letI := validDecidable r
+    inferInstanceAs (Decidable (l.Valid ∧ r.Valid ∧ Disjoint l.taxa r.taxa))
 
 /-- Number of maximal all-C descendant components: the lineages leaving C. -/
 def lineages (C : Finset α) : Tree α → ℕ
@@ -110,7 +119,7 @@ def coreB {α : Type*} (a b c d e : Tree α) : Tree α := .node (.node (.node a 
 
 
 /-- Canonical representatives of all fifteen unrooted five-taxon trees. -/
-def fiveGene (j : Fin 15) : Tree (Fin 5) :=
+def fiveGene : Fin 15 → Tree (Fin 5) :=
   ![(.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 2)) (.leaf 3)) (.leaf 4)),
     (.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 3)) (.leaf 2)) (.leaf 4)),
     (.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 4)) (.leaf 2)) (.leaf 3)),
@@ -125,7 +134,7 @@ def fiveGene (j : Fin 15) : Tree (Fin 5) :=
     (.node (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 3)) (.leaf 1)) (.leaf 2)),
     (.node (.node (.node (.node (.leaf 1) (.leaf 2)) (.leaf 0)) (.leaf 3)) (.leaf 4)),
     (.node (.node (.node (.node (.leaf 1) (.leaf 3)) (.leaf 0)) (.leaf 2)) (.leaf 4)),
-    (.node (.node (.node (.node (.leaf 1) (.leaf 4)) (.leaf 0)) (.leaf 2)) (.leaf 3))][j]
+    (.node (.node (.node (.node (.leaf 1) (.leaf 4)) (.leaf 0)) (.leaf 2)) (.leaf 3))]
 
 def fiveC : Tree (Fin 5) := coreC (.leaf 0) (.leaf 1) (.leaf 2) (.leaf 3) (.leaf 4)
 def fiveP : Tree (Fin 5) := coreP (.leaf 0) (.leaf 1) (.leaf 2) (.leaf 3) (.leaf 4)
@@ -248,7 +257,7 @@ def canonical : Tree (Fin 5) → Tree (Fin 5)
 end Tree
 
 /-- Explicit canonical representatives of all 105 rooted five-taxon topologies. -/
-def fiveSpecies (k : Fin 105) : Tree (Fin 5) :=
+def fiveSpecies : Fin 105 → Tree (Fin 5) :=
   ![(.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 2)) (.leaf 3)) (.leaf 4)),
     (.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 2)) (.leaf 4)) (.leaf 3)),
     (.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 3)) (.leaf 2)) (.leaf 4)),
@@ -353,10 +362,10 @@ def fiveSpecies (k : Fin 105) : Tree (Fin 5) :=
     (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 4)) (.node (.leaf 2) (.leaf 3)))),
     (.node (.leaf 0) (.node (.leaf 1) (.node (.node (.leaf 2) (.leaf 3)) (.leaf 4)))),
     (.node (.leaf 0) (.node (.leaf 1) (.node (.node (.leaf 2) (.leaf 4)) (.leaf 3)))),
-    (.node (.leaf 0) (.node (.leaf 1) (.node (.leaf 2) (.node (.leaf 3) (.leaf 4)))))][k]
+    (.node (.leaf 0) (.node (.leaf 1) (.node (.leaf 2) (.node (.leaf 3) (.leaf 4)))))]
 
 /-- The two nontrivial splits of each unrooted quintet, represented by its cherries. -/
-def fiveCherries (j : Fin 15) : Finset (Finset (Fin 5)) :=
+def fiveCherries : Fin 15 → Finset (Finset (Fin 5)) :=
   ![{{0, 1}, {3, 4}},
     {{0, 1}, {2, 4}},
     {{0, 1}, {2, 3}},
@@ -371,10 +380,10 @@ def fiveCherries (j : Fin 15) : Finset (Finset (Fin 5)) :=
     {{0, 4}, {1, 2}},
     {{1, 2}, {3, 4}},
     {{1, 3}, {2, 4}},
-    {{1, 4}, {2, 3}}][j]
+    {{1, 4}, {2, 3}}]
 
 /-- Root each unrooted quintet at its central pendant edge. -/
-def fivePseudo (j : Fin 15) : Tree (Fin 5) :=
+def fivePseudo : Fin 15 → Tree (Fin 5) :=
   ![(.node (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 3) (.leaf 4))) (.leaf 2)),
     (.node (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.leaf 4))) (.leaf 3)),
     (.node (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.leaf 3))) (.leaf 4)),
@@ -389,9 +398,9 @@ def fivePseudo (j : Fin 15) : Tree (Fin 5) :=
     (.node (.node (.node (.leaf 0) (.leaf 4)) (.node (.leaf 1) (.leaf 2))) (.leaf 3)),
     (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 2)) (.node (.leaf 3) (.leaf 4)))),
     (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 3)) (.node (.leaf 2) (.leaf 4)))),
-    (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 4)) (.node (.leaf 2) (.leaf 3))))][j]
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 4)) (.node (.leaf 2) (.leaf 3))))]
 
-def fiveUnderlying (k : Fin 105) : Fin 15 := ![0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,14,14,13,13,12,12,2,1,0,0,1,2,5,4,3,3,4,5,8,7,6,6,7,8,11,10,9,9,10,11,11,8,10,5,7,4,2,1,9,6,3,12,13,14,0,14,13,12,2,1,0,5,4,3,8,7,6,11,10,9,11,8,10,5,7,4,9,6,3,12,13,14,2,1,0][k]
+def fiveUnderlying : Fin 105 → Fin 15 := ![0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,14,14,13,13,12,12,2,1,0,0,1,2,5,4,3,3,4,5,8,7,6,6,7,8,11,10,9,9,10,11,11,8,10,5,7,4,2,1,9,6,3,12,13,14,0,14,13,12,2,1,0,5,4,3,8,7,6,11,10,9,11,8,10,5,7,4,9,6,3,12,13,14,2,1,0]
 
 def fiveShared (i j : Fin 15) : ℕ := (fiveCherries i ∩ fiveCherries j).card
 
@@ -428,7 +437,7 @@ def lawP (X Y Z : ℝ) : Fin 15 → ℝ :=
 
 
 /-- Integer shared-cherry certificate, checked against the literal sets. -/
-def fiveSharedValues (i j : Fin 15) : ℕ :=
+def fiveSharedValues : Fin 15 → Fin 15 → ℕ :=
   ![![2,1,1,1,0,0,0,0,0,0,0,0,1,0,0],
     ![1,2,1,0,0,0,1,0,0,0,0,0,0,1,0],
     ![1,1,2,0,0,0,0,0,0,1,0,0,0,0,1],
@@ -443,7 +452,7 @@ def fiveSharedValues (i j : Fin 15) : ℕ :=
     ![0,0,0,0,0,0,0,0,1,1,1,2,1,0,0],
     ![1,0,0,1,0,0,0,0,1,0,0,1,2,0,0],
     ![0,1,0,0,0,1,1,0,0,0,1,0,0,2,0],
-    ![0,0,1,0,1,0,0,1,0,1,0,0,0,0,2]][i][j]
+    ![0,0,1,0,1,0,0,1,0,1,0,0,0,0,2]]
 
 
 /-- Literal unrooted cherry splits extracted from a rooted representative. -/
@@ -456,3 +465,5 @@ def fiveSplitWeight (w : Fin 15 → ℝ) (A : Finset (Fin 5)) : ℝ :=
   ∑ j, if A ∈ fiveCherries j then w j else 0
 
 end UMDCBias
+
+end

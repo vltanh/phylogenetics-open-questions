@@ -174,9 +174,8 @@ theorem full_umdc_budget {S : Fin 5 → Tree α}
     (kind : CoreKind) (g : Tree α) (vg : g.Valid)
     (hn : 2 ≤ (graft S fiveC).taxa.card) :
     |(umdc g (graft S (trueCore kind)):ℤ) - umdc g (graft S fiveP)| ≤
-      match kind with
-      | .caterpillar => 2*((graft S fiveC).taxa.card-2:ℕ)
-      | .balanced => ((graft S fiveC).taxa.card-2:ℕ) := by
+      CoreKind.casesOn kind (2*((graft S fiveC).taxa.card-2:ℕ) : ℤ)
+        ((graft S fiveC).taxa.card-2:ℕ) := by
   obtain ⟨h₁,h₂,h₃,h₄⟩ := five_proper_clade_sizes separated
   cases kind
   · exact caterpillar_umdc_bound g (S 0) (S 1) (S 2) (S 3) (S 4) vg hn h₁ h₂ h₃ h₄
