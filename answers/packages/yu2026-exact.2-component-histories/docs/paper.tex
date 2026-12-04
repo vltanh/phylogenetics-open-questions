@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\steps}{\mathcal{A}}
+\title{Coalescence-History Distributions from Tree Components}
+\author{Formal Phylogenetics research draft}
+\date{December 4, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We use the tree-component multigraph of Yu et al.\ to compute the
+coalescence-history law on a specified species network under the
+independent-inheritance network multispecies coalescent. Each reticulate
+arc carries a partition of a subset of the sampled lineage labels.
+After decorating the component graph with attachment vertices and edge
+parameters, we contract a finite tensor for each tree component. The
+resulting polynomial has one coefficient for each gene-tree topology
+and population-edge history. An optional marking retains lineage routes
+at reticulations. We bound the arithmetic circuit size by the boundary
+sizes and an elimination width of the component multigraph. Its simple
+underlying graph can be a star while the original network has arbitrarily
+large treewidth.
+\end{abstract}
+
+\section{Scope and model}
+
+Yu, Fuchs, Yu and Zhang \cite[\S2.1 and \S5, pp.~387--388, 399]{yfy}
+remove every arc whose head is a reticulation. The resulting $r+1$
+rooted trees are the \emph{tree components}, including any singleton
+reticulate vertex in a stack. The component graph is a multigraph: each
+removed arc joins the component containing its original tail to the
+component rooted at its original head. The authors ask whether this
+decomposition can calculate distributions of coalescence histories.
+
+Fix a finite rooted acyclic binary network $N$ of their type. Its root
+has one child, tree vertices have two children and reticulations have two
+parents and one child. The arcs are oriented forward in time. For each
+arc, specify a nonnegative finite time in pair coalescent units.
+Allow any positive total number $m$ of distinct sampled labels mapped
+to the leaves, with more than one sample per leaf permitted. On each
+arc lineages evolve independently of other arcs conditional on entry
+configurations. In coalescent units each unordered pair of existing
+lineages coalesces at rate one. At a reticulation, each lineage
+independently chooses one of the two parents with their supplied
+probabilities. Above the network root a single population lasts until
+coalescence is complete. This is the independent-inheritance model of
+\cite{ydn,nakhleh}. One can integrate a deterministic scalar pair rate
+on each arc before applying the formulas below.
+
+An unranked history records the gene tree and the population edge of
+each merger. The population above the root counts as another edge.
+One can also retain routes by marking the choice at each reticulation
+for each active lineage. The law integrates individual event times and
+merge ranks. Earlier work computed gene-tree topology probabilities by
+summing histories \cite{ydn}, by grouping them in ancestral configurations
+with split identifiers \cite[Algorithm 5 and articulation-node
+reduction]{yrn}, or by obtaining dated gene-tree likelihoods with a
+history sum \cite{ywtn}. We reuse the Kingman path weights and construct
+a finite polynomial circuit whose coefficients retain the individual
+history masses. Its contractions use the specific tree components of
+\cite{yfy}.
+
+\section{Local history polynomials}
+
+A lineage is identified by the nonempty set of sample labels it has
+absorbed. A configuration $\alpha$ is a collection of pairwise disjoint
+lineages, i.e., a partition of a subset of the $m$ labels. Let
+$\steps_m$ be the set of these configurations. Its size $D=B_{m+1}$
+is the Bell number on $m+1$ labels, since adding a distinguished label
+with the missing labels as its block is a bijection to ordinary set
+partitions.
+
+For an arc $e$ use a commuting marker $z_{U,e}$ for a merger producing
+the block $U$ on $e$. For an optional route mark use $y_{U,e}$ for
+each block $U$ entering a reticulate arc $e$ backward in time.
+A sequence of coalescences from $\alpha$ to $\beta$ uses exactly
+$p-q$ mergers, where $p=|\alpha|$ and $q=|\beta|$. When $p>0$ it
+can have $q\ge1$ only. Let $H_e(\alpha,\beta)$ be the sum over all
+such pair choices of the products of their $z$ marks. A path of length
+zero contributes one.
+
+\begin{lemma}[One-edge weight]\label{lem:edge}
+Write $\lambda_j=\binom{j}{2}$. For $p\ge q\ge1$, one specified
+sequence of pair choices has probability
+\[
+  a_{pq}(t)=\sum_{j=q}^{p}
+      \frac{e^{-\lambda_jt}}
+           {\prod_{\substack{i=q\\i\ne j}}^{p}(\lambda_i-\lambda_j)}
+\]
+of completing exactly its $p-q$ mergers by time $t$.
+Set $a_{00}=1$. Thus the local edge tensor with lower and upper entries
+$\alpha,\beta$ is $H_e(\alpha,\beta)a_{pq}(t_e)$ on feasible
+configurations, optionally multiplied by $\prod_{U\in\alpha}y_{U,e}$
+for a reticulate arc. Above the root the same formula uses
+$\beta=\{\{1,\dots,m\}\}$ and the limit $t\to\infty$.
+\end{lemma}
+\begin{proof}
+With $j$ lineages, the next waiting time is exponential of rate
+$\lambda_j$ and each pair is chosen with probability $1/\lambda_j$
+when that rate is positive. For a specified sequence, the density
+factor for each actual transition is therefore just its exponential
+survival factor. Reaching $q$ lineages at time $t$ along that sequence
+convolves the functions $u\mapsto e^{-\lambda_j u}$ on nonnegative
+times for $j=q,\dots,p$, including the final interval with no merger.
+Their Laplace transform is $\prod_{j=q}^p(s+\lambda_j)^{-1}$. All
+these rates are distinct for $q\ge1$, so the displayed expression
+follows by partial fractions. No other transitions are feasible from
+an empty configuration. For the population of infinite duration,
+the only surviving term when the end state has one block is
+$1/\prod_{j=2}^{p}\lambda_j$.
+\end{proof}
+
+The local path polynomials need no enumeration of ranked histories
+as monomials. For a fixed $\beta$, evaluate $H_e(\alpha,\beta)$ on
+the directed acyclic graph of configurations with transitions from
+a configuration to a result of one pair merger. Add a term $1$ at
+$\beta$ and, for each outgoing transition $\alpha\to\gamma$, add
+the product of its marker and $H_e(\gamma,\beta)$. The acyclic
+recurrence costs $O(D^2m^2)$ scalar operations and gates for all
+pairs of configurations on one edge. One can additionally precompute
+the $a_{pq}$ in a number of operations polynomial in $m$ at each
+specified $t$, treating each exponential as a scalar evaluation.
+The accompanying exact small-input implementation expands the
+polynomials and uses rational inputs $e^{-t_e}$.
+
+At a tree vertex, the tensor entry is one if the two incident
+configurations from below have disjoint supports and their
+configuration above is their union, and zero otherwise. At a leaf
+the message is its sampled singletons. At a reticulation, the two
+parent configurations must partition the incoming collection of
+blocks into subcollections $\beta,\gamma$ with no shared block.
+For parent probability $g$ the tensor entry is
+$g^{|\beta|}(1-g)^{|\gamma|}$. This weight is for a specified
+assignment of distinguished blocks, without a binomial factor.
+Its sum over all subsets of an entering configuration is one,
+by expanding $(g+(1-g))^{|\beta|+|\gamma|}$ at fixed total size.
+
+\section{Component contraction}
+
+Use one boundary variable $x_e\in\steps_m$ for each reticulate arc
+$e=(u,v)$. It is the configuration from the routing decision at
+$v$, before any coalescent evolution backward on the arc to $u$.
+Assign that removed arc's population kernel to its original tail
+component, as an input at the actual attachment vertex $u$.
+Assign the routing tensor at $v$ to the component rooted there,
+including the case of a singleton. All other arcs and vertices
+belong to their tree components. Integrate the root population in
+the network-root component.
+
+For each component $C$, let $\partial C$ be the multiset of its
+incident reticulate arcs, distinguished by their identities. Draw a
+local tree of tensors for $C$: attach the boundary kernels and
+its root routing tensor at their actual ports on the component
+tree. After summing all the internal indices of that tree, call its
+multivariate polynomial-valued table $\Phi_C(x_{\partial C})$.
+Conditioning on boundary values leaves an ordinary tree
+calculation even when two arcs attach at the same vertex of $C$.
+The full contraction is
+\begin{equation}\label{eq:contraction}
+   F(\mathbf z,\mathbf y)=
+       \sum_{x\in\steps_m^{\,E_{\rm ret}}}
+           \prod_C\Phi_C(x_{\partial C}).
+\end{equation}
+
+\begin{theorem}[History law]\label{thm:law}
+The coefficient of $\prod_{v\text{ internal in }G} z_{L_v,h(v)}$
+in $F(\mathbf z,\mathbf 1)$ is
+$\Pr\{(\mathsf G,\mathsf H)=(G,h)\}$, where $L_v$ is the descendant label set
+of the gene-tree vertex $v$ and $h(v)$ is its population edge.
+This includes maps with probability zero. With the route marks,
+the coefficient additionally specifies the route of each entering
+lineage at each reticulation. In both cases $F(\mathbf1,\mathbf1)=1$.
+\end{theorem}
+\begin{proof}
+Run the network process backward in any order that processes
+descendants before ancestors. A specified finite collection of
+local edge merger sequences and routing assignments has the
+product of the branch and routing probabilities above. Every
+jointly consistent assignment of local configurations is enforced
+by setting both copies of each edge message to the same
+configuration at each tensor interface. Conversely such assignments,
+together with their local paths, give precisely possible network
+histories of this process. Independent edge evolution in disjoint
+populations integrates out relative ordering of events on those edges.
+Expand the products and sums in \eqref{eq:contraction}. Distributing
+the sum over port assignments and all internal indices gives exactly
+the product probabilities of these complete local paths.
+
+The sets of descendant samples created by the mergers recover the
+rooted gene tree by set inclusion with the sample singletons added.
+Their marker subscripts give the population edges of all its
+internal nodes. Thus summing the weights of monomials with these
+marks integrates all ways of obtaining the specified unranked
+history. The route variables, when kept, also recover the parent
+choices for each block at each reticulation. Finally, setting
+all marks to one sums every outcome of the probability process.
+\end{proof}
+
+For one prescribed history, one can set forbidden merger marks
+to zero and allowed ones to one. Every complete path has $m-1$
+mergers with distinct created blocks. Thus if the allowed
+$(L_v,h(v))$ pairs are exactly the $m-1$ pairs for that history,
+an accepting path realizes the full specified history. Putting
+one marker for each allowed gene-tree clade on every edge instead
+gives all edge placements for that topology. For conditional history probabilities, normalize those coefficients
+by their sum over the fixed topology, when that sum is positive.
+
+\begin{theorem}[Resource control]\label{thm:resources}
+Write $b_C=|\partial C|$, and let $w$ be the induced width of a
+given elimination order of the reticulate-arc variables in the
+line graph of the component multigraph. There is an arithmetic
+circuit for \eqref{eq:contraction} with at most
+\[
+  O\!\left(
+  |E(N)|\operatorname{poly}(m)D^2
+  +\sum_C (|C|+b_C)D^{b_C+3}
+  +(r+1)D^{w+1}
+  \right)
+\]
+gates, allowing scalar exponential evaluations in the first term.
+Here $|C|$ counts vertices, and the last term is omitted if
+there are no reticulate arcs.
+\end{theorem}
+\begin{proof}
+The first term builds the edge kernels, including the virtual root
+edge. With the $b_C$ boundaries fixed, the remaining incidence
+graph is a tree of tensors with at most three indices at any local
+tensor. Iterated summation from the leaves costs
+$O((|C|+b_C)D^3)$ gates for each of the $D^{b_C}$ assignments.
+The upper bound includes even boundary assignments with no mass.
+In \eqref{eq:contraction}, the scopes of component factors induce
+a clique on all cut edges incident with a component. Two cut-edge
+variables sharing such a component are precisely adjacent in the
+line graph, with parallel arcs treated as distinct. At elimination
+step $i$, joining all current factors containing the eliminated
+variable and summing that variable uses at most $D^{w+1}$ rows,
+times the number of factors consumed. These factors are consumed
+once, with only one generated factor per elimination step. Since
+there are $r+1$ initial components and $2r$ variables, the result
+has the advertised bound. This measures the circuit, while its
+fully expanded coefficient list can be much larger.
+\end{proof}
+
+For fixed $m$ and bounded widths and boundary sizes the circuit
+bound is linear in the input network size. This can include long
+chains of components coupled by parallel arcs. The original
+question asks for a distribution of histories. A compact circuit,
+entry queries and an explicit distribution on small instances
+supply ways to access that law.
+
+\begin{lemma}[Port structure can be large]\label{lem:width}
+For any connected simple graph of maximum degree three there is a
+binary network, whose simple component graph is a star, with the
+given graph as a minor of its underlying undirected graph.
+\end{lemma}
+\begin{proof}
+Choose a spanning tree. If it has an edge, subdivide one of its
+edges and use that subdividing vertex as root of the spanning
+tree, adding a new stem root as in \cite{yfy}. For a single vertex
+use that vertex and the stem. Orient the tree edges away from
+the stem. For each non-tree edge $ab$, create a new reticulation
+with parents $a,b$ and one leaf child. A non-root spanning-tree
+vertex originally has at most three incident edges in the
+possibly subdivided graph, and one incident tree edge points to
+it, so it has at most two children after this replacement. The
+tree root also has at most two children, since we selected a
+degree-two subdivision vertex when a spanning-tree edge existed.
+Add leaves wherever fewer than two children remain.
+The resulting network is acyclic, as every reticulation goes
+immediately to a leaf. Its component forest consists of the one
+main tree and a separate leaf-child component at each reticulation.
+Every removed pair of parent arcs joins the main component to
+one such child component. Contracting one incident parent arc
+at each reticulation, deleting added leaves and the stem, and
+undoing the subdivision recovers the initial graph as a minor.
+Graphs of maximum degree three have unbounded treewidth, for
+example by splitting degree-four grid vertices into adjacent
+degree-three vertices while retaining the grid as a minor.
+\end{proof}
+
+The decorated graph includes branch lengths, inheritance parameters
+and exact attachment vertices. Even a network without reticulations
+has one component-graph vertex while its history distribution
+varies with its lengths. Lemma~\ref{lem:width} also explains why
+the width of the simple component graph alone cannot control the
+width of the expanded port network.
+
+\section{Checks and scope}
+
+The accompanying prototype computes the expanded law using
+rational values of $e^{-t_e}$ and exact sparse polynomial
+contraction. Its tests compare against closed-form probabilities
+for a three-leaf species tree and a single gall, verify dependence
+between the two port messages when two lineages reach the same
+reticulation, and include a stacked reticulate pair with a
+singleton component. They also verify edge weights and compare
+contraction with and without grouping into components.
+The result concerns a specified network at a single locus.
+It gives population-edge placements and optional routes, with
+precise coalescence times integrated out.
+
+\paragraph{Credits.}
+Hao Yu, Michael Fuchs, Guan-Ru Yu and Louxin Zhang provided the
+component-graph question. Yun Yu, James H. Degnan, Luay Nakhleh,
+Nikola Ristic, and earlier coalescent-likelihood authors provided
+the probabilistic and algorithmic foundations. The-Anh Vu-Le
+directed this work and OpenAI Codex drafted the proof, checks
+and Lean statements. Lean, Comparator and NanoDa are unrun.
+
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{yfy} H.~Yu, M.~Fuchs, G.-R.~Yu and L.~Zhang.
+Exact and asymptotic counts of binary phylogenetic networks with a few
+reticulation events. \emph{J. Comput. Biol.} 33, 386--400, 2026.
+\href{https://doi.org/10.1177/15578666251400786}{doi:10.1177/15578666251400786}.
+\bibitem{ydn} Y.~Yu, J.~H.~Degnan and L.~Nakhleh. The probability of
+a gene tree topology within a phylogenetic network with applications
+to hybridization detection. \emph{PLoS Genet.} 8, e1002660, 2012.
+\href{https://doi.org/10.1371/journal.pgen.1002660}{doi:10.1371/journal.pgen.1002660}.
+\bibitem{yrn} Y.~Yu, N.~Ristic and L.~Nakhleh. Fast algorithms and
+heuristics for phylogenomics under ILS and hybridization.
+\emph{BMC Bioinformatics} 14, S6, 2013.
+\href{https://doi.org/10.1186/1471-2105-14-S15-S6}{doi:10.1186/1471-2105-14-S15-S6}.
+\bibitem{ywtn} Y.~Yu, J.~Dong, K.~J.~Liu and L.~Nakhleh.
+Maximum likelihood inference of reticulate evolutionary histories.
+\emph{Proc. Natl. Acad. Sci. USA} 111, 16448--16453, 2014.
+\href{https://doi.org/10.1073/pnas.1407950111}{doi:10.1073/pnas.1407950111}.
+\bibitem{nakhleh} J.~H.~Degnan. Modeling hybridization under the
+network multispecies coalescent. \emph{Syst. Biol.} 67, 786--799, 2018.
+\href{https://doi.org/10.1093/sysbio/syy040}{doi:10.1093/sysbio/syy040}.
+\end{thebibliography}
+\end{document}
