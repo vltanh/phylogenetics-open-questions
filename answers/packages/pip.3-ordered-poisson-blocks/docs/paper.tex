@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Poisson indel inference\\with interval deletions and inserted blocks}
+\author{Formal Phylogenetics research draft\\
+\small Research direction: The-Anh Vu-Le.\\ Derivation, implementation and drafting assisted by OpenAI Codex.}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a long-indel extension of the Poisson indel process. Independent
+Poisson interval shocks remove whole contiguous runs and Poisson block births
+insert multiple characters in a single event. Inserted blocks admit later
+point indels and internal deletion intervals. Conditional on the marked
+long events, the point histories can be marginalized by tree pruning and an
+ordered cell recursion. A reversible long-event refresh and an alignment
+split-and-merge kernel give an exact posterior sampler on a fixed tree.
+\end{abstract}
+
+\section{Question and process}
+
+Bouchard-C\^ot\'e and Jordan \cite[Sections 2--3 and Discussion,
+p.~1165]{pip} propose superposing point and nonlocal Poisson events,
+conditioning on the latter while integrating ordinary point indels.
+A Poisson union alone does not imply the original ordered-column
+likelihood: one deletion event can remove many columns, and one
+block birth produces several characters at one position and time.
+We give event marks for which conditioning restores independent
+column histories and makes the ordered observation likelihood tractable.
+
+Fix a rooted tree with positive finite edge lengths, a finite alphabet
+\(\Sigma\), a stationary live-state substitution law with initial
+distribution \(\pi\), and independent constant deletion rate \(\mu>0\)
+per live character. The gap \(\epsilon\) is absorbing. Give every
+ordinary PIP point birth an independent uniform coordinate \(x\in(0,1)\),
+including births at the root. Births have rate \(\lambda>0\) along
+each edge and root mass \(\lambda/\mu\). At any time visible letters
+are the ordered coordinates of live homology paths. On the leaves,
+the alignment consists of their ordered nonempty patterns. Since
+these coordinates provide an independent uniform order of the birth
+positions, this is exactly the original global PIP description in
+the absence of long events.
+
+Give the following additional processes finite intensities.
+\begin{itemize}
+\item At an independent Poisson base deletion time on a branch, draw
+an open spatial interval inside \((0,1)\). Delete the letters currently
+alive on the branch whose backbone coordinate lies in the interval.
+One event removes a contiguous run. Its length is random and can be zero.
+\item At an independent Poisson long insertion time on a branch, draw
+a unique backbone anchor \(x\) and a finite block size \(b\ge2\).
+Insert \(b\) characters at that anchor, with their within-block
+coordinates \(y_j=j/(b+1)\), \(1\le j\le b\). The initial states
+are independent draws from \(\pi\). Allow later point births with
+independent uniform \(y\in(0,1)\) at rate \(\lambda_{\rm tr}\ge0\)
+on the descendant subtree, starting at the block insertion
+time. The secondary coordinate interval is the block track. It
+remains available for insertions even if no original character survives.
+\item A block-birth mark can include a track-local Poisson interval
+process on the descendant subtree. Its deletion intervals in \(y\)
+remove only live letters on that track. A base interval containing
+the track's \(x\) anchor removes all its currently live letters on
+the affected branch.
+\end{itemize}
+
+Use absolutely continuous backbone anchor and endpoint laws. Tracks
+and ordinary positions are ordered by \(x\), and within a track the
+order is by \(y\). A block insertion initially adds adjacent letters.
+Later point births can occur between its members, and a track deletion
+can remove only part of it. Ancestor and descendant sequences use
+the same coordinates for homologous characters. Each deletion
+preserves the remaining relative order because the deleted positions
+are contiguous among live positions on its branch. No mark chooses
+endpoints by looking at the current sequence.
+
+The base births, base interval events, and independent marked
+block births superpose on disjoint labelled event types. The optional
+track interval process is part of the block's mark. Track point births
+are a Poisson process conditional on the tracks and need not be
+Poisson after marginalizing the long events. On a finite tree all
+marked processes have finite total mass almost surely, and each
+block has finitely many atoms. A base interval shock can delete
+arbitrarily many characters with positive probability: along a
+history with no previous long events, an interval of positive width
+contains a Poisson number of live ordinary characters with
+positive mean. We do not assume stationarity of the extended process.
+
+Write \(\mathcal Q\) for the marked long events. Fixed \(\mathcal Q\)
+determines the spatial intervals and block atom positions. An interval
+deletion is a known map to \(\epsilon\) for a character at an affected
+coordinate. Conditional on \(\mathcal Q\), these maps and the
+ordinary substitution and death chain act independently on
+different homology paths. Before conditioning, paths can share
+their deletions through the same long shock.
+
+\section{Exact ordered likelihood}
+
+Cut the backbone at the base interval endpoints and the block anchors.
+In each track cut at the local interval endpoints and atom coordinates.
+Ordinary point-birth profiles are constant across each open cell
+in this partition. The cells and individual atoms are totally ordered.
+
+For each cell \(j\), let \(\nu_j(c)\) be the intensity of point
+births emitting nonempty leaf pattern \(c\), including the cell
+width, and \(\Lambda_j=\sum_{c\ne\epsilon^n}\nu_j(c)\).
+For atom \(a\), let \(p_a(c)\) be its leaf-pattern probability,
+including the all-gap pattern \(p_a(\epsilon^n)\). These quantities
+are conditional on \(\mathcal Q\), including the available birth
+subtree at each coordinate.
+
+\begin{theorem}\label{thm:ordered}
+Given \(\mathcal Q\), the ordered alignment likelihood can be
+computed by the following recurrence. With nonempty observed
+columns \(c_1,\ldots,c_N\), start \(D_0=1\), \(D_i=0\) for \(i>0\).
+At cell \(j\) replace the vector by
+\[
+ D_i' = e^{-\Lambda_j}\sum_{t=0}^{i}
+      D_t\,\frac{\prod_{s=t+1}^{i}\nu_j(c_s)}{(i-t)!}.
+ \tag{1}\label{eq:cell}
+\]
+At atom \(a\) replace it by
+\[
+ D_i'=p_a(\epsilon^n)D_i+
+       \mathbf1_{\{i\ge1\}} p_a(c_i)D_{i-1}.
+ \tag{2}\label{eq:atom}
+\]
+The final \(D_N\) is the marginal probability of the ordered
+alignment. With no long marks it is the ordinary PIP likelihood.
+\end{theorem}
+\begin{proof}
+Conditional on \(\mathcal Q\), independent point births in a cell
+and their independent descendant paths have a Poisson marking law.
+Thinning all-empty marks gives rate \(\Lambda_j\). Conditional
+on the nonempty count, their positions give an independent
+uniform order relative to the patterns. The likelihood that a
+cell emits an ordered sequence of \(d=i-t\) patterns is the
+Poisson count probability times the product of their normalized
+pattern masses. This gives (1), including repeated patterns.
+At zero intensity only the \(d=0\) term contributes. A fixed
+atom emits either one column or nothing, giving (2). Every
+successful emission divides the ordered observed list into one
+consecutive segment per cell and one optional column per atom.
+Summing these possibilities proves the recurrence. With one
+backbone cell, (1) recovers \cite[Section 3]{pip}.
+\end{proof}
+
+\paragraph{Pruning.}
+For a cell, keep the latest effective shock on each edge in
+the forward direction. An older live character reaching an
+edge with a shock is mapped to \(\epsilon\) by its end.
+On other edges of length \(t\) use the absorbing-state PIP
+transition, with live block \(e^{-\mu t}M_t\) for the
+substitution kernel \(M_t\).
+Pruning gives \(L_v(\sigma;c)\), the leaf likelihood below
+node \(v\) given its state \(\sigma\). Write \(L_v(\pi;c)\)
+for the average over \(\pi\). A birth below \(v\) cannot
+contribute to a pattern with a nongap outside that subtree.
+
+A birth on the edge ending at \(v\) can produce a nonempty
+pattern only after the latest effective shock and after its
+entry to the eligible track region. If the remaining interval
+has length \(\ell\), a point birth at distance \(u\) before
+\(v\) survives with probability \(e^{-\mu u}\). Conditional
+on survival its state at \(v\) has distribution \(\pi\).
+Thus its integrated nonempty contribution per unit width is
+\[
+ \frac{\lambda_j}{\mu}(1-e^{-\mu\ell})\,L_v(\pi;c)
+\]
+for compatible \(c\), where \(\lambda_j\) is the appropriate
+point rate. The backbone's root term is \(\lambda/\mu\)
+times the root likelihood. A track has no additional point
+mass at its start. Replacing the pattern likelihood by
+\(1-L_v(\pi;\epsilon^{|\operatorname{leaves}(v)|})\)
+gives the nonempty intensity. An atom uses the survival
+and effective shocks along the initial partial edge from
+the block time, followed by the same node likelihood.
+This integrates ordinary point births, individual deaths
+and substitution histories without storing ancestral sequences.
+
+With \(J\) cells and atoms the ordered allocation recursion
+uses \(O(J(N+1)^2)\) arithmetic operations and \(O(N+1)\)
+working memory for the forward vector. Pruning for each
+distinct geometry and pattern is polynomial in tree size
+and alphabet size. Our implementation uses a symmetric
+stationary substitution kernel, caches repeated profiles,
+and evaluates the recurrence in logarithmic arithmetic.
+
+\section{Collapsed Markov-chain inference}
+
+Let \(P_0(d\mathcal Q)\) be the prior of the independent base
+shock and block-birth processes, including track-shock marks.
+For an observed ordered alignment \(A\), the posterior
+has density proportional to \(L(A\mid\mathcal Q)\) with
+respect to this prior. For unaligned rows \(Y\), use
+\(L(A\mid\mathcal Q)\mathbf1\{A\mapsto Y\}P_0(d\mathcal Q)\)
+with counting measure on ordered alignments. This alignment
+set is finite since each column uses at least one leaf letter.
+
+\begin{theorem}\label{thm:mh}
+A proposal retaining each existing marked long event with
+probability \(1-\eta\) and drawing a fresh process of \(\eta\)
+times its prior intensity, \(0<\eta<1\), is reversible with
+respect to \(P_0\). Metropolis acceptance uses only the collapsed
+likelihood ratio for an event update. Adding alignment
+split-and-merge moves with their proposal-count correction
+preserves the joint unaligned-data posterior.
+If the live-state transition probabilities are positive at
+all positive times, \(\lambda,\mu>0\), and edge lengths are
+positive, the kernels with positive update probabilities
+are irreducible on posterior support and aperiodic.
+\end{theorem}
+\begin{proof}
+Under the prior the retained and removed processes are
+independent with respective intensities \((1-\eta)\nu\)
+and \(\eta\nu\). The fresh part has the same law as the
+removed part, independently of the retained part, making
+the old and proposed configurations exchangeable. The
+Metropolis correction is the likelihood ratio. A block's
+track marks are retained or replaced with the block.
+
+A column can split into two ordered nonempty columns with
+disjoint row supports, and adjacent columns with disjoint
+supports can merge. Both moves preserve the ungapped rows and
+are mutual inverses. Different moves from one alignment have
+different outputs: the resulting length distinguishes move
+types, and the first changed column locates the move, with a
+strictly smaller support for a split and a strictly larger
+one for a merge. Uniformly choosing a move therefore needs
+a Hastings factor \(d(A)/d(A')\) for the move counts.
+This gives a reversible alignment update for fixed \(\mathcal Q\).
+
+There is positive probability of removing every current
+long mark and drawing no new events. Every compatible
+alignment has positive ordinary PIP likelihood at that
+configuration: root births can give each pattern positive
+probability with independent branch transitions. The local
+alignment graph is connected there. Split all columns into
+singletons, swap adjacent singletons from different rows by
+merging and splitting in reverse order, and merge in the
+desired order. Each step then has positive acceptance.
+From the empty configuration the law of fresh marks with
+intensity \(\eta\nu\) is equivalent to the finite-intensity
+prior, so positive-likelihood proposals reach any
+posterior-positive event set with the chosen alignment.
+This proves irreducibility. Retaining all current marks and
+drawing none yields positive-probability self-transitions.
+\end{proof}
+
+\section{Scope and checks}
+
+The long-indel model of Mikl\'os, Lunter and Holmes
+\cite{long} uses events specified in residue units and
+approximates some history sums by bounding chop-zone events.
+Holmes's finite-state machines \cite{holmes} give a systematic
+pairwise approximation for continuous-time long indels. GeoPIP
+\cite{geopip} allows segment-specific point-indel rates. Our
+construction realizes the PIP superposition while retaining
+an exact conditional likelihood and allowing simultaneous
+multicharacter events. State-dependent deletion that reads a
+fixed number of live positions, and slippage that copies a
+currently present string, do not follow from the conditional
+independence used here. The sampler has no mixing-time guarantee.
+
+The code compares the no-long-event likelihood with ordinary
+PIP, checks interval and track likelihoods against analytic
+Poisson and binomial count laws, and verifies the ordered
+recursion against direct allocations. A marked-process
+posterior has an analytic no-block probability used to
+check the sampler. The Lean draft marks its unfinished proofs.
+
+\begin{thebibliography}{9}
+\bibitem{pip} A. Bouchard-C\^ot\'e and M. I. Jordan.
+Evolutionary inference via the Poisson Indel Process.
+\emph{Proc. Natl. Acad. Sci. USA} 110(4):1160--1166, 2013.
+\href{https://doi.org/10.1073/pnas.1220450110}{doi:10.1073/pnas.1220450110}.
+\bibitem{long} I. Mikl\'os, G. A. Lunter and I. Holmes.
+A Long Indel Model for Evolutionary Sequence Alignment.
+\emph{Mol. Biol. Evol.} 21(3):529--540, 2004.
+\href{https://doi.org/10.1093/molbev/msh043}{doi:10.1093/molbev/msh043}.
+\bibitem{holmes} I. Holmes.
+A Model of Indel Evolution by Finite-State, Continuous-Time Machines.
+\emph{Genetics} 216(4):1187--1204, 2020.
+\href{https://doi.org/10.1534/genetics.120.303630}{doi:10.1534/genetics.120.303630}.
+\bibitem{geopip} Y. Zhai and A. Bouchard-C\^ot\'e.
+A Poissonian Model of Indel Rate Variation for Phylogenetic Tree Inference.
+\emph{Syst. Biol.} 66(5):698--714, 2017.
+\href{https://doi.org/10.1093/sysbio/syx033}{doi:10.1093/sysbio/syx033}.
+\end{thebibliography}
+\end{document}
