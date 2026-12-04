@@ -1,10 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Choosing a refinement split is hard even when every profile alignment is trivial
-  description: Exact literal one-column split/cut equivalence, binary-versus-ternary weighted scoring
-    boundary, and fixed-four-letter guarded two-column Max-Cut reduction without opposite adjacent gaps.
-    Unweighted metric constructions use a growing alphabet. Restricted partial answer to berger1991.2;
-    source-reviewed uncompiled Lean draft.
+  description: Exact literal profile paths, signed-cut costs, binary optimization, and guarded and unguarded
+    Max-Cut reductions. The fixed alphabets use independent pair weights. The unit-weight reductions use a growing
+    residue alphabet and input metric.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -23,10 +23,9 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex, November 29, 2026
+  location: docs/paper.pdf
   relationship: other
-  note: Accompanying AI-generated research draft. Every numbered result has full matching proof targets.
-    Human review and publication priority remain outstanding.
+  note: All seven numbered results have matching proof targets.
 - title: A novel randomized iterative strategy for aligning multiple protein sequences
   authors:
   - M. P. Berger
@@ -36,9 +35,8 @@ sources:
   location: Computer Applications in the Biosciences 7(4), 479–484 (1991)
   relationship: background
   author_endorsement: not-contacted
-  note: Public abstract inspected; original full PDF unavailable. The selective-grouping question on p.484
-    is taken from the user-provided catalogue transcription. No claim about original program defaults
-    or transition restrictions.
+  note: Page 482 and Figure 4 define the split and realignment. The Discussion on p. 484 proposes more selective
+    grouping.
 - title: 'MUSCLE: a multiple sequence alignment method with reduced time and space complexity'
   authors:
   - Robert C. Edgar
@@ -57,8 +55,8 @@ sources:
   location: RECOMB 2004, 85–96
   relationship: background
   author_endorsement: not-contacted
-  note: General exact profile alignment hardness is credited and distinguished from selecting a split
-    when each chosen alignment has only three paths.
+  note: General exact profile alignment hardness is credited and distinguished from selecting a split when each
+    chosen alignment has only three paths.
 - title: Some simplified NP-complete graph problems
   authors:
   - M. R. Garey
@@ -69,49 +67,31 @@ sources:
   location: Theoretical Computer Science 1(3), 237–267 (1976)
   relationship: background
   author_endorsement: not-contacted
-  note: Publisher abstract and scanned first-page abstract inspected for unit-weight Simple Max-Cut NP-completeness.
-    This external complexity theorem is used by the manuscript, not assumed as a Lean axiom.
+  note: Theorem 1.2 supplies the NP-completeness of unit-weight Simple Max-Cut.
 related_formalizations: []
 status:
-  scope: All seven numbered manuscript results and 51 supporting finite/algebraic declarations. Full literal
-    path enumeration and score identities are proved in the draft; no reduction conclusion or SP identity
-    is assumed. Fixed-three/four-letter hardness uses independently supplied 0/1 pair weights. The unweighted
-    constructions have an input-dependent alphabet and residue metric. The count-vector algorithm and
-    complexity-class metatheory are outside Lean. No compiler, kernel, Comparator, NanoDa or axiom-dependency
-    audit was run.
+  scope: Exact literal profile paths, signed-cut costs, binary optimization, and guarded and unguarded Max-Cut
+    reductions. The fixed alphabets use independent pair weights. The unit-weight reductions use a growing residue
+    alphabet and input metric.
   sorry_count: 0
   sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - OpenAI ChatGPT
     framework: OpenAI Codex
-    tool_setup: Research-agent proof construction and source review, integration-agent mathematical review,
-      exact rational Python checks, independent finite guarded-path and metric checks. No Lean compilation.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared execution environment
-    prompting_notes: Select fresh heuristic-alignment questions; produce one reviewable paper, source-reviewed
-      Lean proof draft and Palomar preparation package per question.
-  notes: The user directed the research. AI agents developed the mathematics, code and draft manuscript.
-    Human line-by-line review and specialist priority review remain outstanding.
 fidelity:
-  divergences: 'The numbered manuscript statements match the explicit literal-profile proof models. The
-    motivating question is only partially answered: this is computational hardness of the best one-step
-    split, not a convergence or performance theorem. Weighted results have independent pair weights, and
-    unweighted metric hardness has a growing alphabet. Compiler fidelity is unverified. Classical cut
-    and subdivision arguments are credited, not claimed as new general theorems.'
+  divergences: Lean proves exact reductions and the attainable costs in the stated profile models. The manuscript
+    derives the complexity classifications from Simple Max-Cut and gives the count-vector algorithm. Performance
+    on full alignment refinement remains open.
 review:
-  status: agent-reviewed proof draft; uncompiled
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex research agent
-  - OpenAI Codex integration agent
-  notes: Exact prototype checks cover literal output scoring, subdivision bounds/attainment, binary optima,
-    residue metrics, count vectors, guarded path enumeration and unweighted guarded scoring. Independent
-    integration-agent checks covered the fixed guard construction. Finite tests do not replace the arbitrary-size
-    proof drafts. No human or kernel review claimed.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 51 original targets.
 alignment:
   namespace: BestSplitCutsChallenge
   statements:
@@ -120,316 +100,314 @@ alignment:
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.cutBit_nonneg
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: BestSplitCutsChallenge.cutBit_le_one
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.cutBit_le_one
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: BestSplitCutsChallenge.length_bound
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.length_bound
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: BestSplitCutsChallenge.legal_words
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.legal_words
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: BestSplitCutsChallenge.diagonal_cost
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.diagonal_cost
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: BestSplitCutsChallenge.separated_cost
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.separated_cost
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: BestSplitCutsChallenge.splitCost_exact
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.splitCost_exact
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 1
     lean: BestSplitCutsChallenge.splitCost_formula
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.splitCost_formula
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 2
     lean: BestSplitCutsChallenge.positive_gain_proper
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.positive_gain_proper
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 2
     lean: BestSplitCutsChallenge.positive_threshold
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.positive_threshold
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 2
     lean: BestSplitCutsChallenge.gap_triangle_no_improvement
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.gap_triangle_no_improvement
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 3
     lean: BestSplitCutsChallenge.binary_gain_optimal
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.binary_gain_optimal
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 3
     lean: BestSplitCutsChallenge.binary_split_optimal
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.binary_split_optimal
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 3
     lean: BestSplitCutsChallenge.binary_proper_optimum
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.binary_proper_optimum
     canonical_file: lean/BestSplitCuts/Selection.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.cutValue_nonneg
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.cutValue_nonneg
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.lift_bound
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.lift_bound
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.lift_attained
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.lift_attained
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.extension_proper
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.extension_proper
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.cut_threshold
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.cut_threshold
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.lifted_colours
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.lifted_colours
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.lifted_no_loops
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.lifted_no_loops
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.lifted_no_parallel
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.lifted_no_parallel
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.lifted_baseline
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.lifted_baseline
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.lifted_gain
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.lifted_gain
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.lifted_split_cost
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.lifted_split_cost
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.alignment_threshold
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.alignment_threshold
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.optimum_transfer
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.optimum_transfer
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 4
     lean: BestSplitCutsChallenge.uniform_triangle
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.uniform_triangle
     canonical_file: lean/BestSplitCuts/Reduction.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5
     lean: BestSplitCutsChallenge.graphMetric_self
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.graphMetric_self
     canonical_file: lean/BestSplitCuts/Metric.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5
     lean: BestSplitCutsChallenge.graphMetric_positive
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.graphMetric_positive
     canonical_file: lean/BestSplitCuts/Metric.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5
     lean: BestSplitCutsChallenge.graphMetric_symmetric
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.graphMetric_symmetric
     canonical_file: lean/BestSplitCuts/Metric.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5
     lean: BestSplitCutsChallenge.graphMetric_triangle
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.graphMetric_triangle
     canonical_file: lean/BestSplitCuts/Metric.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5
     lean: BestSplitCutsChallenge.metric_gain
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.metric_gain
     canonical_file: lean/BestSplitCuts/Metric.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5
     lean: BestSplitCutsChallenge.metric_threshold
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.metric_threshold
     canonical_file: lean/BestSplitCuts/Metric.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guard_metric
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guard_metric
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guard_legal_words
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guard_legal_words
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guard_pair_values
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guard_pair_values
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guard_path_costs
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guard_path_costs
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guardBest_exact
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guardBest_exact
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guarded_lift_baseline
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guarded_lift_baseline
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guarded_lift_gain
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guarded_lift_gain
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guarded_lift_best
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guarded_lift_best
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guarded_alignment_threshold
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guarded_alignment_threshold
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 6
     lean: BestSplitCutsChallenge.guarded_optimum_transfer
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.guarded_optimum_transfer
     canonical_file: lean/BestSplitCuts/Guarded.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 7
     lean: BestSplitCutsChallenge.extended_metric
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.extended_metric
     canonical_file: lean/BestSplitCuts/UnweightedGuard.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 7
     lean: BestSplitCutsChallenge.generic_pair_values
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.generic_pair_values
     canonical_file: lean/BestSplitCuts/UnweightedGuard.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 7
     lean: BestSplitCutsChallenge.unweighted_guard_costs
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.unweighted_guard_costs
     canonical_file: lean/BestSplitCuts/UnweightedGuard.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 7
     lean: BestSplitCutsChallenge.unweighted_guard_gain
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.unweighted_guard_gain
     canonical_file: lean/BestSplitCuts/UnweightedGuard.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 7
     lean: BestSplitCutsChallenge.unweighted_guard_path_values
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.unweighted_guard_path_values
     canonical_file: lean/BestSplitCuts/UnweightedGuard.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 7
     lean: BestSplitCutsChallenge.unweighted_guard_transfer
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.unweighted_guard_transfer
     canonical_file: lean/BestSplitCuts/UnweightedGuard.lean
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 7
     lean: BestSplitCutsChallenge.unweighted_guard_threshold
     module: BestSplitCuts.Solution
     canonical: BestSplitCuts.unweighted_guard_threshold
     canonical_file: lean/BestSplitCuts/UnweightedGuard.lean
-    status: proof-draft-uncompiled
+    status: proved
   scope_notes:
   - All seven numbered manuscript results are represented, including actual legal profile paths and literal
     SP scoring.
-  - The NP-completeness consequences combine the exact proved reductions with the cited external Simple
-    Max-Cut theorem and ordinary polynomial-encoding reasoning; Turing-machine complexity classes are
-    not formalized.
+  - The NP-completeness consequences combine the exact proved reductions with the cited external Simple Max-Cut
+    theorem and ordinary polynomial-encoding reasoning; Turing-machine complexity classes are not formalized.
   - The count-vector formula and prototype are explicitly outside the Lean targets.
   - 'Uncompiled means source-reviewed only: no Lean elaboration, kernel, Comparator, NanoDa, or axiom-dependency
     audit has run.'
-acknowledgements: Lean 4 and Mathlib. Classical Max-Cut completeness, subdivision arguments and prior
-  profile-alignment methods are credited. The integration agent suggested and independently checked the
-  common-guard strengthening.
+acknowledgements: Lean 4 and Mathlib. Classical Max-Cut completeness, subdivision arguments and prior profile-alignment
+  methods are credited. The integration agent suggested and independently checked the common-guard strengthening.

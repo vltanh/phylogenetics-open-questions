@@ -25,9 +25,9 @@ class Instance:
         self.alphabet = tuple(alphabet)
         self.n = len(self.labels)
         assert self.n >= 2 and len(set(self.alphabet)) == len(self.alphabet)
-        self.codes = tuple(self.alphabet.index(a) for a in labels)
+        self.codes = tuple(self.alphabet.index(a) for a in self.labels)
         self.cost = tuple(tuple(rational(v) for v in r) for r in substitution)
-        q = len(alphabet)
+        q = len(self.alphabet)
         assert len(self.cost) == q and all(len(r) == q for r in self.cost)
         assert all(self.cost[a][b] == self.cost[b][a] for a in range(q) for b in range(q))
         self.gap = rational(gap)
@@ -90,7 +90,7 @@ class Instance:
         return best, side, [p for p, c in zip(PATHS, costs) if c == best]
 
     def count_vectors(self):
-        """Exact unweighted solver; this implementation is tested, not Lean-refined."""
+        """Find an optimal proper split by enumerating residue counts."""
         assert all(w == 1 for w in self.weights), 'Count vectors require unweighted SP'
         q = len(self.alphabet)
         counts = [self.codes.count(a) for a in range(q)]
@@ -118,6 +118,7 @@ class Instance:
 
 def lift_graph(n, edges):
     """Three-colour subdivision, with exactly one SP weight on each path edge."""
+    edges = tuple(edges)
     labels = ['A']*n+sum((['B', 'C'] for _ in edges), [])
     lifted = []
     for e, (u, v) in enumerate(edges):
@@ -131,7 +132,7 @@ def lift_graph(n, edges):
 
 def guarded_literal(inst, side, path):
     """Actual row strings (data letter, guard), no adjacent opposite gaps."""
-    assert len(inst.alphabet) <= 3 and path in GUARD_PATHS
+    assert len(side) == inst.n and len(inst.alphabet) <= 3 and path in GUARD_PATHS
     i=j=0
     columns=[]
     for move in path:
@@ -172,7 +173,7 @@ def guarded_exhaustive(inst):
 
 def unweighted_guarded_literal(inst,side,path):
     """Growing data alphabet plus a distinct common guard; true gap cost is1."""
-    assert all(w==1 for w in inst.weights) and path in GUARD_PATHS
+    assert len(side) == inst.n and all(w==1 for w in inst.weights) and path in GUARD_PATHS
     i=j=0;columns=[]
     for move in path:
         col=[]
@@ -209,14 +210,17 @@ def unweighted_guarded_exhaustive(inst):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', nargs='?', help='JSON instance, or default triangle reduction')
-    parser.add_argument('--binary', action='store_true', help='Use the proved fixed-cost binary algorithm')
-    parser.add_argument('--counts', action='store_true', help='Enumerate residue counts for unweighted SP')
-    parser.add_argument('--guarded', action='store_true', help='Append common guard; use fixed4-letter costs and forbid HV/VH adjacency')
-    parser.add_argument('--unweighted-guard', action='store_true', help='Growing data alphabet/input matrix; append guard at distance3, gap1')
+    method = parser.add_mutually_exclusive_group()
+    method.add_argument('--binary', action='store_true', help='Use the proved fixed-cost binary algorithm')
+    method.add_argument('--counts', action='store_true', help='Enumerate residue counts for unweighted SP')
+    method.add_argument('--guarded', action='store_true', help='Append common guard; use fixed4-letter costs and forbid HV/VH adjacency')
+    method.add_argument('--unweighted-guard', action='store_true', help='Growing data alphabet/input matrix; append guard at distance3, gap1')
     args = parser.parse_args()
-    assert sum((args.binary,args.counts,args.guarded,args.unweighted_guard)) <= 1, 'Choose at most one specialized method'
+    if not args.input and (args.binary or args.counts):
+        parser.error('--binary and --counts require a JSON input instance')
     if args.input:
-        data = json.load(open(args.input))
+        with open(args.input, encoding='utf-8') as source:
+            data = json.load(source)
         inst = Instance(data['labels'], data['alphabet'], data['substitution'], data['gap'], data.get('pair_weights'))
     elif args.unweighted_guard:
         inst=Instance(range(3),range(3),[[0,6,6],[6,0,6],[6,6,0]],1)

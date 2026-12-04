@@ -59,7 +59,11 @@ theorem extended_metric {V : Type*} [DecidableEq V] (adj : V → V → Bool)
     | some a =>
         cases b with
         | none => rfl
-        | some b => simp [extendedDistance, dataDistance, eq_comm, hs a b]
+        | some b =>
+            by_cases h : a = b
+            · subst b
+              simp [extendedDistance, dataDistance]
+            · simp [extendedDistance, dataDistance, h, Ne.symm h, hs a b]
   · intro a b c
     cases a with
     | none =>
@@ -77,7 +81,10 @@ theorem extended_metric {V : Type*} [DecidableEq V] (adj : V → V → Bool)
         | none =>
             cases c with
             | none => norm_num [extendedDistance]
-            | some c => simpa [extendedDistance] using (data_bounds adj a c).2
+            | some c =>
+                have h := (data_bounds adj a c).2
+                simp only [extendedDistance]
+                linarith
         | some b =>
             cases c with
             | none =>
@@ -186,9 +193,9 @@ theorem unweighted_guard_transfer (n : ℕ) (adj : Fin n → Fin n → Bool)
   constructor
   · rintro ⟨p, hp, hv⟩
     rcases (legal_words p).mp hp with rfl | rfl | rfl
-    · exact ⟨[.D,.D], by decide, by simpa only [hc.1] using hv⟩
-    · exact ⟨[.H,.D,.V], by decide, by simpa only [hc.2.1] using hv⟩
-    · exact ⟨[.V,.D,.H], by decide, by simpa only [hc.2.2] using hv⟩
+    · exact ⟨[.D,.D], by simp [GuardLegal, consumed, allowed], by simpa only [hc.1] using hv⟩
+    · exact ⟨[.H,.D,.V], by simp [GuardLegal, consumed, allowed], by simpa only [hc.2.1] using hv⟩
+    · exact ⟨[.V,.D,.H], by simp [GuardLegal, consumed, allowed], by simpa only [hc.2.2] using hv⟩
   · rintro ⟨p, hp, hv⟩
     rcases (guard_legal_words p).mp hp with rfl | rfl | rfl
     · exact ⟨[.D], rfl, by simpa only [hc.1] using hv⟩

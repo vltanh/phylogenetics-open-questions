@@ -17,7 +17,10 @@ theorem graphMetric_positive {V : Type*} [DecidableEq V]
 theorem graphMetric_symmetric {V : Type*} [DecidableEq V]
     (adj : V → V → Bool) (hs : ∀ a b, adj a b = adj b a) (a b : V) :
     graphMetric adj a b = graphMetric adj b a := by
-  simp [graphMetric, eq_comm, hs a b]
+  by_cases h : a = b
+  · subst b
+    simp [graphMetric]
+  · simp [graphMetric, h, Ne.symm h, hs a b]
 
 theorem graphMetric_triangle {V : Type*} [DecidableEq V]
     (adj : V → V → Bool) (a b c : V) :

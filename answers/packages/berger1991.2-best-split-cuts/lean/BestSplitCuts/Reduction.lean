@@ -4,10 +4,14 @@ namespace BestSplitCuts
 open scoped BigOperators
 
 private theorem path_bound : ∀ a b c d : Bool,
-    cutBit a b + cutBit b c + cutBit c d ≤ 2 + cutBit a d := by decide
+    cutBit a b + cutBit b c + cutBit c d ≤ 2 + cutBit a d := by
+  intro a b c d
+  cases a <;> cases b <;> cases c <;> cases d <;> norm_num [cutBit]
 
 private theorem path_attained : ∀ a d : Bool,
-    cutBit a (!a) + cutBit (!a) (!d) + cutBit (!d) d = 2 + cutBit a d := by decide
+    cutBit a (!a) + cutBit (!a) (!d) + cutBit (!d) d = 2 + cutBit a d := by
+  intro a d
+  cases a <;> cases d <;> norm_num [cutBit]
 
 variable {V E : Type*} [Fintype E]
 
@@ -58,7 +62,7 @@ theorem cut_threshold [Nonempty E] (u v : E → V) (k : ℚ) :
 theorem lifted_colours (u v : E → V) (q : E × Fin 3) :
     colour (liftFirst u v q) ≠ colour (liftSecond u v q) := by
   rcases q with ⟨e, j⟩
-  fin_cases j <;> decide
+  fin_cases j <;> norm_num [colour, liftFirst, liftSecond]
 
 /-- The sparse SP construction has no self-pairs. -/
 theorem lifted_no_loops (u v : E → V) (q : E × Fin 3) :
