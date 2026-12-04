@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Recovering networks and ancestral genomes with sparse normal-vertex homoplasy}
+\author{Directed and curated by V. L. Tanh\\Draft research and formalization assisted by OpenAI Codex}
+\date{Draft for \texttt{willson2008.5}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Willson asked whether reconstruction of a phylogenetic network and its ancestral genomes can tolerate homoplasy at normal vertices. We allow an unknown set of exceptional sites and bounded parallel gains and reversals at those sites. Redundant clean origin and parental-loss witnesses preserve the network under unknown site deletion. If each required witness belongs to a sufficiently frequent observed pattern, one run of Willson's polynomial procedure recovers the network. Once the network is known, an exact count over disjoint normal paths recovers the realized genome at each hidden vertex with enough normal children. A tree example gives the sharp worst-case branch threshold, even when clean markers identify the topology.
+\end{abstract}
+
+\section{Source model and extension}
+Willson's model \cite[\S2, pp. 339--340 and \S5, p. 349]{willson} specifies a rooted acyclic digraph with no redundant arcs. A redundant arc has an alternative directed path of length at least two between its endpoints. The base set $X$ includes the root, every leaf, and every vertex of outdegree one. Each vertex starts a normal path to $X$, meaning each vertex after the start has indegree one. A vertex in $X$ may use the length-zero path. A hybrid has indegree at least two. The observed data are root-relative binary genomes restricted to $X$.
+
+Retain the structural assumptions (A1), (A3), (A5), (A6), and (A8) of Willson's Theorem~4.1. In particular hybrids have two parents, and the parent's child structure, the grandparents and the network's temporal structure satisfy the original hypotheses. A clean column follows all Simple Homoplasy rules. It is zero at the root, has at most one distinguished origin, is transmitted with possible new origin at a normal vertex, and may be inherited from either parent or originated at a hybrid. A parent transmits its own distinguished origin into its hybrid child immediately, as stated in (SH5c). The parental contribution is the intersection of the hybrid's genome and the parent's genome, per (SH5b). The aggregate clean panel must supply the source's witnesses for (A4) and (A7). For (A4) the witness is a site whose origin is at the given nonroot normal vertex. For (A7) the witness for a hybrid and one of its parents is a site carried by that parent and absent at the hybrid.
+
+Fix integers $e,g,\ell\ge0$. At most $e$ sites are exceptional and their identities are unknown. Each exceptional site still has at most one distinguished origin and obeys the same root and hybrid rules. On arcs entering normal vertices it may acquire state 1 other than at the distinguished origin, at most $g$ times in that site. It may revert from 1 to 0 on at most $\ell$ arcs entering normal vertices. The distinguished origin at a normal vertex accounts for one $0\to 1$ change. Thus every site has at most $g+1$ normal gains and $\ell$ normal losses. For clean sites the analogous bounds are one and zero. The model allows convergent gains in distinct normal lineages and normal-vertex reversals. The target is every realized binary state, including on the exceptional sites.
+
+\section{Recovering the topology}
+\begin{theorem}\label{thm:top}
+Suppose each required (A4) and (A7) witness exists at $e+1$ or more distinct clean sites. The observed genomes determine the network within this model, even if the exceptional sites are unknown. Alternatively, suppose for each required witness there is a clean witnessing site whose observed column pattern occurs at more than $e$ sites. Then the network can be computed by one application of Willson's polynomial reconstruction algorithm to a filtered alignment. This alternative does not require $e+1$ clean sites in each witnessing family.
+\end{theorem}
+\begin{proof}
+Consider any two legal explanations, with clean site sets $C_1,C_2$. Restrict the observed alignment and both explanations to $C_1\cap C_2$. The Simple Homoplasy axioms are preserved under restriction of sites. At most $e$ sites of $C_i$ are lost to the other explanation. Each (A4) and (A7) witness family therefore retains at least one site in both explanations. The structural assumptions are unchanged, so Theorem~4.1 of Willson \cite[p. 344 and proof on p. 348]{willson} makes the networks isomorphic by a map fixing $X$. This establishes uniqueness. For a finite exact search, enumerate network candidates and their histories with the promised witnesses. The number of hidden vertices is at most \(\binom{m}{2}\) for $m$ sampled names. Each hidden vertex has at least two children, one of them normal, and their normal witnesses exhibit the vertex as the unique most recent common ancestor of two samples by Willson's Lemma~3.3. Finite search suffices for this first claim.
+
+For the polynomial case, partition observed columns by their pattern on $X$. Keep one representative of each pattern of frequency greater than $e$. Each such pattern occurs at a clean site, since at most $e$ sites are exceptional. On the true network the representative can therefore be given the clean history of that site. Pattern frequency is based on observations and need not distinguish these histories. For a pattern used as a required witness, give its representative the clean witnessing history. This can be done for all witnesses simultaneously: on the fixed network a clean column pattern determines its ancestral states by Theorem~3.1 and hence its origins and parental contributions under the Simple Homoplasy rules. To apply the theorem to a single pattern, restrict each of the proposed clean histories to that single column. No (A4) or (A7) witnesses are needed for Theorem~3.1. Therefore any clean realization of a pattern supplies the same witnesses. The filtered panel meets all assumptions of Theorem~4.1. Its network is the true network, and the algorithm uses only the observed alignment and $e$.
+\end{proof}
+
+For $s$ sites and $m$ observed names, hashing the binary observed pattern scans $O(ms)$ bits. A direct sort or ordered dictionary is also sufficient. With $k$ retained distinct patterns, Willson's bound for the network step is $O(m^6k)$ using explicit character sets, and the retained panel can be smaller than the alignment. In implementing the original peeling, a positive hybrid is temporarily separated by an inserted unsampled outdegree-one vertex. Retain the arc from the inserted vertex to the old hybrid while following the recursive procedure, then contract the inserted vertices once the arcs are assembled. The source base set contains all original vertices of outdegree one, so the unsampled unary vertices in the assembled graph are precisely the inserted ones. Equality tests of residual genomes compare currently active vertices as in Willson's proof. The executable uses this translation and expects the hypotheses of the polynomial case.
+
+\begin{theorem}\label{thm:witness-sharp}
+For $e\ge1$, $e$ clean witnesses per origin do not suffice in general for topology uniqueness, even with $g=\ell=1$ and at least four normal children at every hidden vertex.
+\end{theorem}
+\begin{proof}
+Let $C$ consist of four sampled leaves and let $d$ be a fifth. In the first rooted tree the sampled root has children $d$ and a hidden vertex with children $C$. In the second tree its only child is a hidden vertex with children $D=C\cup\{d\}$. The observed panels agree. Include $e$ copies of each of the positive patterns $C$ and $D$, and $e+1$ copies of each private leaf pattern. In the first tree the $C$ patterns originate cleanly at the hidden vertex and in the $D$ patterns an extra gain occurs at $d$. In the second tree the $D$ patterns originate at the hidden vertex and in the $C$ patterns a normal loss occurs at $d$. Each explanation uses exactly $e$ exceptional sites and has $e$ clean sites witnessing its hidden vertex. Both trees satisfy all the structural assumptions and have no hybrids. Their sampled roots have different outdegrees, so the trees are distinct even though the ancestral-state coverage is sufficient within each one.
+\end{proof}
+
+\section{Recovering the realized ancestral genomes}
+Let $b(v)$ be the number of normal children of a hidden vertex $v$. Independently for each normal child choose one normal path to $X$, and extend it by the arc from $v$ to the child. The $b(v)$ paths are pairwise arc-disjoint. Indeed, a first meeting after they leave through different children would give a normal vertex two distinct incoming arcs. Their sampled endpoints are distinct for the same reason.
+
+\begin{theorem}\label{thm:anc}
+For a site with $s_1$ ones and $s_0$ zeroes at those endpoints, $s_1>g+1$ forces state 1 at $v$, and $s_0>\ell$ forces state 0 at $v$. If
+\[
+b(v)\ge g+\ell+2 ,
+\]
+one of the two tests succeeds at every site. If this holds at all hidden vertices, the topology procedure in Theorem~\ref{thm:top} followed by the path tests recovers every realized genome.
+\end{theorem}
+\begin{proof}
+If $v$ is in state 0, each path ending in 1 contains a normal gain. Distinct paths use distinct gain arcs, and there are at most $g+1$ gains. If $v$ is in state 1, each path ending in 0 contains a normal loss. There are at most $\ell$ losses and those paths are disjoint as well. The two tests cannot both succeed on model data. If neither succeeds, $b(v)=s_1+s_0\le g+1+\ell$. The sampled genomes are already known, so the theorem recovers all genomes. No input marking of exceptional sites is used.
+\end{proof}
+
+The tests also give local exact calls at some sites when the vertex has fewer normal children. A failed test leaves that site locally undecided. A reverse traversal of normal arcs assigns one reachable sample to each vertex with such a path in $O(|V|+|A|)$ operations. The site tests then use $O(s|A|)$ elementary operations. If supplied, invariant all-zero columns are included. Under the full degree hypothesis, an all-zero observed column is zero at all hidden vertices.
+
+\begin{theorem}\label{thm:sharp}
+If $g+\ell\ge1$ and $e\ge1$, the branch threshold in Theorem~\ref{thm:anc} cannot be decreased in general. There are two permitted histories of one site on the same known tree with $g+\ell+1$ normal children of a hidden vertex, equal observations, and different hidden states. The alignment can also contain arbitrarily many repeated clean witnesses for every required vertex.
+\end{theorem}
+\begin{proof}
+Use a sampled root $r$ whose only child is the hidden vertex $v$, and let $v$ have $g+\ell+1\ge2$ sampled leaf children. Observe 1 at $g+1$ leaves and 0 at the other $\ell$ leaves. With $v=0$, put the origin at one positive leaf and use $g$ extra gains for the other positives. With $v=1$, put the origin at $v$ and use $\ell$ losses at the zero leaves. Both root states are zero, both histories fit the budget, and the hybrid axioms are vacuous. To supply all (A4) witnesses, add any number of independent clean columns per nonroot vertex, each originating at that vertex and inherited down the tree. Use the same clean histories in the two explanations. The topology is the same, and neither that topology nor these witnesses resolve the exceptional column at $v$.
+\end{proof}
+
+\section{Scope and prior work}
+Near-perfect phylogeny models count exceptional mutations when inferring trees from biallelic haplotypes \cite[\S2]{satya}. Perfect transfer networks use persistence and a unique birth while asking whether a leaf-labelled tree-based network explains the observations \cite[Definition of perfect transfer networks]{lindeberg}. These are related constraints on character histories. Here the data are Willson's sampled base-set genomes and the conclusions are network identifiability and exact ancestral-state calls under bounded normal mutations. The related Markov-network draft for \texttt{willson2008.4} uses ordered-site distributions to identify the topology under its own process and provides no per-site deterministic genome decoder \cite{markov}.
+
+The polynomial topology result needs adequate repeated clean evidence, and the full genome result needs enough normal child paths. The lower bound leaves open other recoverable models on low-degree networks, as well as efficient general topology recovery with weak clean witnesses. The bundled code checks synthetic trees and reticulate examples. Lean and Palomar state the finite restriction and budget arguments as draft targets.
+
+\begin{thebibliography}{9}
+\bibitem{willson} S. J. Willson. Reconstruction of certain phylogenetic networks from the genomes at their leaves. \emph{Journal of Theoretical Biology}, 252(2):338--349, 2008. \href{https://doi.org/10.1016/j.jtbi.2008.02.015}{doi:10.1016/j.jtbi.2008.02.015}.
+\bibitem{satya} R. V. Satya, A. Mukherjee, G. Alexe, L. Parida, and G. Bhanot. Constructing near-perfect phylogenies with multiple homoplasy events. \emph{Bioinformatics}, 22(14):e514--e522, 2006. \href{https://doi.org/10.1093/bioinformatics/btl262}{doi:10.1093/bioinformatics/btl262}.
+\bibitem{lindeberg} A. L\'{o}pez S\'{a}nchez and M. Lafond. Predicting horizontal gene transfers with perfect transfer networks. \emph{Algorithms for Molecular Biology}, 19:6, 2024. \href{https://doi.org/10.1186/s13015-023-00242-2}{doi:10.1186/s13015-023-00242-2}.
+\bibitem{markov} Formal Phylogenetics draft. Recovering base-normal networks under a single-switch Markov model. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1751}{PR 1751}.
+\end{thebibliography}
+\end{document}
