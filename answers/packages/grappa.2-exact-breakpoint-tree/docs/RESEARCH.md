@@ -1,0 +1,11 @@
+# Research record for grappa.2
+
+Moret et al. define the distance for signed orders with one occurrence of each marker in §2. They count adjacent pairs up to reverse complement, circularly if appropriate. Section 5, under Tree labeling, asks how to attain the global minimum on a supplied tree with more than three leaves, and explains the local nature of iterated median optimization. [Original paper](https://doi.org/10.1142/9789814447362_0056)
+
+Gramm and Niedermeier's 2002 exact fixed-parameter theory handles medians for a collection of extant orders without the unknown internal labels of an arbitrary supplied tree. Their larger-tree construction is heuristic. Liu, Tang and Moret's 2005 §3 jointly optimizes the two unknown labels of a fixed four-leaf tree using the Qtsp or Qedge method. It resolves the quartet case. Kováč's later Theorem 5 studies quartet hardness in a different, general multichromosomal model that allows additional ancestral chromosomes. [Gramm and Niedermeier](https://doi.org/10.1093/bioinformatics/18.suppl_2.S128) · [Liu, Tang and Moret](https://doi.org/10.1007/11533719_9) · [Kováč](https://pmc.ncbi.nlm.nih.gov/articles/PMC3887456/)
+
+Kováč, Brejová and Vinař (2011, §3) use the same finite-state tree recurrence to optimize over a heuristic neighborhood of candidate histories. The new result obtains an exact state space by compressing unanimous adjacencies, and speeds up each message by the subset transform. [Kováč, Brejová and Vinař](https://doi.org/10.1007/978-3-642-23038-7_15)
+
+The catalogue's signed reversal median package uses common strips for a different distance objective. Here the nonexpansive deletion argument works for every edge under breakpoint distance and restores adjacency at every internal vertex simultaneously. Fixed-tree messages then optimize over every reduced label rather than choosing extant labels as states. [Related signed reversal median record](../../../answer--gramm2003-consensus.18-reversal-median.json)
+
+Exact-ID and semantic searches across open and closed pull requests found no existing research outcome for this question before submission. The new exact solver is fixed-parameter in the total breakpoint budget as proved in the paper. The parameter dependence can be large when the leaf orders disagree on many adjacencies.
