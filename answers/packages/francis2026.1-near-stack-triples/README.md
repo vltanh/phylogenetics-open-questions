@@ -2,16 +2,16 @@
 
 This draft advances `francis2026.1`. If a genuine oriented reticulated cherry is known, two of the source's rooted-triple conditions recover its other-parent visibility set. Reattachment is then unique in the class without near-sibling reticulations. A smallest collision between different networks would have no ordinary cherry and no common oriented reticulated cherry. [Paper PDF](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md)
 
-Two witnesses show why recognizing a shared cherry remains a separate step. The source test accepts a false pair on five leaves and misses both genuine reticulated cherries in a seven-leaf network with no ordinary cherry. Exact enumeration finds no collision in the conjectured class through nine leaves, over all labellings.
+Two witnesses show why recognizing a shared cherry remains a separate step. The source test accepts a false pair on five leaves and misses both genuine reticulated cherries in a seven-leaf network with no ordinary cherry. Exact enumeration finds no collision in the conjectured class through ten leaves, over all labellings.
 
 ## Executable verification
 
 ```sh
 python checks/verify.py
-python checks/verify.py --through 9
+python checks/verify.py --through 10
 ```
 
-The first command checks both witnesses and the complete network census through eight leaves. The second extends the census to nine leaves. It checks 30,347 unlabelled shapes at that final size, using exact triple signatures with every minimizing relabelling and an injective network code. The manuscript proves completeness of the generator and explains the labelled comparison. Python 3.10 or later is sufficient.
+The first command checks both witnesses and the complete network census through eight leaves. The second extends the census to ten leaves. It checks 247,235 unlabelled shapes at that final size, including 181,025 with near-stacks, using exact triple signatures with every minimizing relabelling and an injective network code. The ten-leaf run is memory intensive. The manuscript proves completeness of the generator and explains the labelled comparison. Python 3.10 or later is sufficient.
 
 ## Lean and Palomar
 

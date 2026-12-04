@@ -48,7 +48,7 @@ theorem witness_seven_misses_cherries :
   sorry
 
 /-- The finite bound checked by the executable network census. -/
-theorem no_small_collision (N M : Network) (hsize : N.leaves.card ≤ 9) :
+theorem no_small_collision (N M : Network) (hsize : N.leaves.card ≤ 10) :
     ¬ Collision N M := by
   sorry
 
