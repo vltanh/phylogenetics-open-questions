@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\title{Covariance and joint limit laws for Yule daughter-number statistics}
+\author{Formal Phylogenetics Research Draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study additive statistics of Yule--Harding trees whose contribution at a
+vertex is a symmetric function of its two daughter leaf counts. A centered
+root toll yields a finite covariance algorithm and a finite sum for the
+eventual covariance per leaf of any pair of daughter numbers. Every fixed
+collection of distinct daughter numbers has a nonsingular joint Gaussian
+limit. We extend size-toll limit laws to continuously profiled
+daughter-split tolls. Growth below the square-root scale yields a Gaussian
+limit on the square-root scale, critical growth gives a Gaussian limit on the
+square-root log scale, and supercritical growth gives an explicit split
+cascade. In joint limits the two Gaussian blocks and the cascade block are
+independent, with explicit within-block covariances.
+\end{abstract}
+
+\section{Model and prior results}
+Bauman and Rosenberg~\cite[Theorem 5.11 and Section 7.1]{br} give finite
+daughter-number moments and ask for links to the binary-search-tree
+covariance and limit theory of Holmgren and Janson~\cite{hj}. For a rooted
+binary tree with \(n\) leaves, write \((i_v,j_v)\) for the daughter leaf
+counts at internal vertex \(v\), and \(m_v=i_v+j_v\). Let
+\[
+ D_{i,j}(T)=\#\{v:\{i_v,j_v\}=\{i,j\}\},\qquad 1\le i\le j ,
+\]
+where braces denote unordered pairs with multiplicity. For a fixed symmetric
+toll \(g:\Z_{>0}^2\to\R\), set \(F_g(T)=\sum_v g(i_v,j_v)\).
+A toll depending only on \(m_v\) gives a clade-number statistic.
+At the root of a Yule tree \(T_n\) ordered for recursion, \(I\) is uniform
+on \(1,\ldots,n-1\) and the two subtrees conditional on \(I\) are
+independent Yule trees on \(I,n-I\) leaves. Removing the external leaves
+gives the random-permutation binary search tree on \(n-1\) internal
+vertices. The BST root daughter sizes are \(I-1,n-I-1\).
+Holmgren and Janson's Theorem 1.20(i), Remark 1.26 and Theorem 1.29
+apply to our subcritical class and already give its joint Gaussian limit
+and root-innovation variance series. Their Corollary 3.5 gives eventual
+linearity of the finite-support variance, and hence covariance by
+polarization. Our finite computation records the explicit tail coefficient
+and a bound in terms of the two daughter coordinates. Fill and Kapur's
+Theorems 5.4 and 6.2 treat critical and moderately supercritical
+size-dependent toll sequences on search trees~\cite{fk}. The
+Sackin--Colless and quadratic Colless limits are known
+examples~\cite{bfj,mir}. The profiled results here allow the root toll to
+depend directly on the realized split, and include mixed-scale joint
+convergence.
+
+\section{Finite covariance}
+For \(n\ge2\) define
+\[
+ a_g(n)=\frac1{n-1}\sum_{i=1}^{n-1}g(i,n-i),\quad
+ \mu_g(n)=\E F_g(T_n),\quad
+ z_g(n,i)=g(i,n-i)+\mu_g(i)+\mu_g(n-i)-\mu_g(n).
+\]
+Set \(a_g(1)=\mu_g(1)=0\). For two tolls \(g,k\), let
+\[
+ b_{g,k}(n)=\frac1{n-1}\sum_{i=1}^{n-1}z_g(n,i)z_k(n,i),\quad
+ b_{g,k}(1)=0 .
+\]
+
+\begin{theorem}[Finite covariance]\label{thm:finite}
+For \(n\ge2\) the means and cross-covariances are
+\begin{align}
+ \mu_g(n)&=a_g(n)+2n\sum_{m=2}^{n-1}\frac{a_g(m)}{m(m+1)},\label{eq:mu}\\
+ \Cov(F_g(T_n),F_k(T_n))&=b_{g,k}(n)+2n\sum_{m=2}^{n-1}\frac{b_{g,k}(m)}{m(m+1)}.\label{eq:cov}
+\end{align}
+For daughter coordinates \(A=(i,j)\), \(B=(k,\ell)\), put
+\(r=i+j\), \(s=k+\ell\), \(t=r+s\) and
+\(q_A=(2-\ind_{i=j})/(r-1)\), with \(q_B\) defined analogously.
+Use \(g_A\) and \(g_B\) for their indicator tolls. Define
+\[
+ d_A(u)=\mu_{g_A}(u)-\frac{2q_Au}{r(r+1)},\qquad
+ K_{AB}=2\sum_{u=1}^{\min(r,s)}d_A(u)d_B(u).
+\]
+Then, for every \(n>t\),
+\begin{equation}\label{eq:slope}
+ \Cov(D_A(T_n),D_B(T_n))=n\sigma_{AB},\qquad
+ \sigma_{AB}=\sum_{m=2}^{t}\frac{2b_{g_A,g_B}(m)}{m(m+1)}+
+                 \frac{K_{AB}}{t(t+1)} .
+\end{equation}
+Every finite matrix \((\sigma_{AB})\) on distinct coordinates is positive
+definite.
+\end{theorem}
+
+\begin{proof}
+Root conditioning gives the linear recursion
+\(x_n=y_n+2\sum_{i=1}^{n-1}x_i/(n-1)\) with \(x_1=0\), first for
+\((\mu_g,a_g)\). The centered conditional means are \(z_g(n,i)\).
+Conditional independence of daughter trees and the total covariance formula
+give the same recursion for \((\Cov,b_{g,k})\).
+Subtracting \((n-1)(x_n-y_n)\) from \(n(x_{n+1}-y_{n+1})\)
+gives \(2x_n\), so
+\((x_{n+1}-y_{n+1})/(n+1)=(x_n-y_n)/n+2y_n/[n(n+1)]\).
+The resulting telescoping sum proves \eqref{eq:mu}--\eqref{eq:cov}.
+
+For \(A\), the sequence \(a_{g_A}\) is \(q_A\) at \(r\) and zero
+elsewhere. Thus \(d_A(u)=0\) for \(u>r\). For \(n>r+s\),
+\(z_{g_A}(n,i)=d_A(i)+d_A(n-i)\); products of defects from opposite
+sides vanish. It follows that \(b_{g_A,g_B}(n)=K_{AB}/(n-1)\).
+The remaining infinite sum
+\(\sum_{m>t}2/[(m-1)m(m+1)]\) equals \(1/[t(t+1)]\).
+In \eqref{eq:cov} at \(n>t\), explicitly
+\[
+ \frac{b_{g_A,g_B}(n)}{n}
+ =\frac{K_{AB}}{n(n-1)}=
+ K_{AB}\sum_{m\ge n}\frac{2}{(m-1)m(m+1)}.
+\]
+This proves \eqref{eq:slope}. More generally, for any finite combination
+\(g\) with maximum support size \(r\), its slope is the nonnegative sum
+\(2\sum_{m\ge2}b_{g,g}(m)/[m(m+1)]\). If it vanishes, every
+\(z_g(m,i)=0\). Beyond \(r\), \(\mu_g(m)=cm\) for a constant \(c\).
+Taking \(n>2r\) and \(i\le r\) gives \(\mu_g(i)-ci=z_g(n,i)=0\).
+At \(i=1\) this forces \(c=0\). Therefore \(\mu_g\) and \(z_g\)
+both vanish identically, forcing \(g=0\). Distinct indicator tolls have
+disjoint supports, so this requires every coefficient to vanish.
+\end{proof}
+
+For fixed \((g,k)\) with constant-time toll evaluation,
+\eqref{eq:mu}--\eqref{eq:cov} take \(O(N^2)\) arithmetic operations and
+\(O(N)\) working storage for all sizes through \(N\). For a fixed daughter
+pair the computation of the per-leaf covariance can stop at \(r+s\).
+In the four-leaf example \(D_{1,2}=D_{1,3}\) is Bernoulli\((2/3)\)
+and the covariance is \(2/9\). In the PMC rendering of Bauman and
+Rosenberg's Eq.~(5.25), the factor \(p_r(i)p_s(k)\) multiplies the
+entire mixed-size expression, in agreement with this check. In the
+arXiv v1 PDF this factor is printed on the clade covariance term alone
+in Eqs.~(5.25) and~(5.39), which yields \(1/3\) in this example.
+The nested and disjoint contributions in the arXiv proof,
+Eqs.~(5.34) and~(5.38), already put the factor on both terms.
+
+\section{Root profiles and fluctuation scales}
+For \(\alpha\ge 1/2\), suppose a continuous symmetric
+\(\phi:[0,1]\to\R\) satisfies
+\begin{equation}\label{eq:profile}
+ \max_{1\le i<n}
+ \left|n^{-\alpha}g(i,n-i)-\phi(i/n)\right|\longrightarrow 0.
+\end{equation}
+Let \(p=\int_0^1\phi(u)\,du\), and define
+\begin{equation}\label{eq:h}
+ h(u)=
+ \begin{cases}
+ \displaystyle\phi(u)+\frac{(\alpha+1)p}{\alpha-1}
+            \bigl(u^\alpha+(1-u)^\alpha-1\bigr), &\alpha\ne1,\\[4pt]
+ \phi(u)+2p\bigl(u\log u+(1-u)\log(1-u)\bigr), &\alpha=1,
+ \end{cases}
+\end{equation}
+using \(0\log 0=0\).
+
+\begin{lemma}[Centering the profile]\label{lem:h}
+Under \eqref{eq:profile},
+\[
+ \max_{1\le i<n}|n^{-\alpha}z_g(n,i)-h(i/n)|\longrightarrow 0,
+ \qquad \int_0^1 h(u)\,du=0 .
+\]
+In particular \(\max_i|z_g(n,i)|=O(n^\alpha)\).
+If \(0\le\alpha<1/2\) and only \(\max_i|g(i,n-i)|=O(n^\alpha)\)
+is assumed, then still \(\max_i|z_g(n,i)|=O(n^\alpha)\).
+\end{lemma}
+
+\begin{proof}
+For \eqref{eq:profile}, \(a_g(n)=pn^\alpha+o(n^\alpha)\)
+by uniformity and a Riemann sum. For \(\alpha<1\) the series
+\(c=2\sum_{m\ge2}a_g(m)/[m(m+1)]\) converges absolutely.
+Subtract its tail from \eqref{eq:mu} to get
+\(\mu_g(n)=cn+An^\alpha+o(n^\alpha)\),
+where \(A=(\alpha+1)p/(\alpha-1)\).
+For \(\alpha>1\), summing the power in \eqref{eq:mu} directly gives
+\(\mu_g(n)=An^\alpha+o(n^\alpha)\). In either case the linear
+term cancels across a split. If \(e_n=o(n^\alpha)\), then
+\(\max_{1\le i\le n}|e_i|/n^\alpha\to0\) for \(\alpha>0\)
+by separating bounded and growing \(i\). This proves uniformity of the
+centered profile. In the subcritical case without a profile, the tail
+bound gives \(\mu_g(n)=cn+O(n^\alpha)\), which suffices.
+
+For \(\alpha=1\), let \(j=n-i\) and use the cancellation in
+\eqref{eq:mu} before taking limits:
+\[
+ \mu_g(i)+\mu_g(j)-\mu_g(n)=a_g(i)+a_g(j)-a_g(n)
+ -2i\sum_{m=i}^{n-1}\frac{a_g(m)}{m(m+1)}
+ -2j\sum_{m=j}^{n-1}\frac{a_g(m)}{m(m+1)}.
+\]
+The \(a_g\) term is \(o(n)\) uniformly. Write
+\(a_g(m)/m=p+e'_m\) with \(e'_m\to0\). The contribution of
+\(e'_m\) after multiplying by \(i/n\) tends uniformly to zero:
+for \(i\) above a fixed cutoff use the uniform smallness of \(e'_m\)
+and \((i/n)\log(n/i)\le1/e\), and for bounded \(i\) use
+\(O(\log n/n)\). The remaining harmonic sum, after multiplication by
+\(i/n\), is \(-(i/n)\log(i/n)+O(1/n)\). This proves the log formula.
+The mean of each array \(z_g(n,\cdot)\) is zero by root conditioning,
+so uniform convergence and Riemann summation give \(\int h=0\).
+\end{proof}
+
+\begin{theorem}[Joint limits]\label{thm:limits}
+Consider finitely many fixed symmetric tolls. For subcritical coordinates
+\(a\), assume \(\max_i|g_a(i,n-i)|=O(n^{\alpha_a})\) with
+\(0\le\alpha_a<1/2\). For critical and supercritical coordinates,
+assume \eqref{eq:profile} with exponents \(\alpha_a=1/2\) and
+\(\alpha_a>1/2\), respectively. Center every statistic by its own
+mean and divide by \(\sqrt n\), \(\sqrt{n\log n}\) or
+\(n^{\alpha_a}\) according to its class. The resulting vector converges
+jointly in distribution to three independent blocks. Their entries are
+as follows.
+\begin{enumerate}
+\item The subcritical block is centered Gaussian with covariances
+\[
+ \Sigma_{ab}=2\sum_{m\ge2}\frac{b_{g_a,g_b}(m)}{m(m+1)} .
+\]
+For any finite set of distinct daughter numbers these covariances
+are \eqref{eq:slope} and the law is nonsingular.
+\item The critical block is centered Gaussian with covariances
+\[
+ \Sigma_{ab}=2\int_0^1h_a(u)h_b(u)\,du .
+\]
+\item The supercritical block has a centered finite second moment
+and is the unique such solution of
+\[
+ X_a\overset{d}=U^{\alpha_a}X_a^{(0)}
+             +(1-U)^{\alpha_a}X_a^{(1)}+h_a(U)
+ \quad\text{jointly in }a,
+\]
+where \(U\) is uniform on \((0,1)\) and \(X^{(0)},X^{(1)}\)
+are independent copies of the whole block, independent of \(U\).
+Its covariances are
+\[
+ \Sigma_{ab}=\frac{\displaystyle\int_0^1 h_a(u)h_b(u)\,du}
+                        {1-2/(\alpha_a+\alpha_b+1)} .
+\]
+The convergence of the supercritical block holds also in
+2-Wasserstein distance.
+\end{enumerate}
+The normalized finite-size covariances converge to the listed values
+within each block and to zero across blocks. Covariance matrices may
+be singular, including when a centered profile vanishes.
+\end{theorem}
+
+\begin{proof}
+Reveal the split at each internal vertex in a top-down order.
+The centered total telescopes into \(\sum_v z_g(m_v,i_v)\). Each
+term has conditional mean zero given the previous splits, and the
+conditional covariance at a pending vertex of known size \(m\) is
+\(b_{g_a,g_b}(m)\). The predictable covariance is thus the sum of
+that quantity over internal vertices.
+
+Write \(N_m\) for the number of size-\(m\) internal clades.
+For fixed \(m\), its toll has finite support. Applying the same
+defect argument as in Theorem~\ref{thm:finite} to that toll and using
+\eqref{eq:mu} yields \(N_m/n\to 2/[m(m+1)]\) in \(L^2\).
+For subcritical \(a,b\), \(|b_{g_a,g_b}(m)|=O(m^{\alpha_a+\alpha_b})\).
+For a cutoff \(M<n\), the expected absolute contribution of sizes
+\(m>M\) after division by \(n\) is bounded by
+\[
+ \frac{|b_{g_a,g_b}(n)|}{n}+
+ 2\sum_{m>M}\frac{|b_{g_a,g_b}(m)|}{m(m+1)} .
+\]
+This tends to zero with \(n\) and then \(M\), proving convergence of
+the normalized predictable covariances in probability and \(L^1\).
+
+For critical coordinates the lemma gives
+\(b_{g_a,g_b}(m)/m\to B_{ab}=\int h_a h_b\).
+Let \(L_n=\sum_v m_v\). For the toll \(g(i,j)=i+j\),
+\eqref{eq:mu} gives \(\E L_n\sim 2n\log n\), while
+Lemma~\ref{lem:h} and \eqref{eq:cov} give \(\Var L_n=O(n^2)\).
+Thus \(L_n/(n\log n)\to2\) in \(L^2\).
+The difference between the predictable covariance and \(B_{ab} L_n\)
+is bounded in absolute value by \(O_M(n)+\epsilon_M L_n\), with
+\(\epsilon_M\to0\). This gives convergence in probability and
+\(L^1\) to \(2B_{ab}\) on the critical scale. For a subcritical and
+a critical entry the sum of absolute predictable covariances has expectation
+\(O(n)\), by the same size count bound since
+\(\alpha_a+1/2<1\). Its normalization is \(n\sqrt{\log n}\),
+so the cross block tends to zero. Normalized increments are uniformly
+\(o(1)\) for each coordinate by Lemma~\ref{lem:h}, giving the
+conditional Lindeberg condition. The martingale central limit
+theorem~\cite[Theorem 2]{brown}, applied to each linear combination,
+and the Cram\'er--Wold theorem give the two independent Gaussian blocks
+as one joint limit.
+
+For the supercritical coordinates, use independent uniform variables
+\(U_v\) on a full ordered binary address tree. A discrete tree of pending
+size \(m\ge2\) uses left size \(1+\lfloor(m-1)U_v\rfloor\).
+Let \(P_v\) be the product of the fractions \(U\) or \(1-U\)
+along the path to \(v\), with \(P_{\varnothing}=1\).
+For each fixed depth \(d\), all discrete sizes \(m_v/n\to P_v\)
+almost surely, and all \(P_v\) at that depth are positive almost surely.
+The limiting normalized partial sum from depths less than \(d\) is
+\[
+ X_a^{<d}=\sum_{|v|<d}P_v^{\alpha_a}h_a(U_v).
+\]
+This convergence holds in \(L^2\) under the given coupling by
+boundedness of each term. At generation \(e\),
+\(\E\sum_{|v|=e}P_v^{\gamma}=(2/(\gamma+1))^e\).
+The terms in the infinite series are orthogonal across vertices
+conditional on their past, so the series converges in \(L^2\) for
+each \(\alpha_a>1/2\). Equation \eqref{eq:cov} with
+\(b_{g_a,g_a}(m)=O(m^{2\alpha_a})\) gives
+\(\Var F_{g_a}(T_m)\le C_a m^{2\alpha_a}\).
+Conditional independence across frontier subtrees therefore bounds the
+finite-size squared \(L^2\) remainder by
+\(C_a\E\sum_{|v|=d}(m_v/n)^{2\alpha_a}\), taking absent sizes as
+zero. For fixed \(d\) this tends to
+\(C_a(2/(2\alpha_a+1))^d\). Thus the full supercritical block
+converges in \(L^2\) on the coupling, implying the claimed
+2-Wasserstein convergence and convergence of second moments.
+Splitting the series at the root gives the distributional recursion.
+Its operator on centered laws with finite second moments contracts in
+2-Wasserstein distance with factor at most
+\(\max_a\sqrt{2/(2\alpha_a+1)}<1\): take two independent,
+mean-zero difference vectors from a squared-distance optimal coupling
+and use conditional orthogonality. This proves uniqueness.
+Summing across generations with \(\gamma=\alpha_a+\alpha_b\)
+gives the stated covariance. For a supercritical entry with exponent
+\(\beta\) and a subcritical entry with exponent \(\alpha\), the
+bound \(b(m)=O(m^{\alpha+\beta})\) in \eqref{eq:cov} gives
+\(O(n)\), \(O(n\log n)\), or \(O(n^{\alpha+\beta})\)
+according as \(\alpha+\beta<1\), \(=1\), or \(>1\).
+Each is \(o(n^{\beta+1/2})\). For a critical and a supercritical
+entry the same bound gives \(O(n^{\beta+1/2})\), which tends
+to zero on division by \(n^{\beta+1/2}\sqrt{\log n}\).
+
+To show independence of the Gaussian blocks from the cascade, fix a
+depth \(d\). At this depth discard the finitely many upper Gaussian
+increments, which converge uniformly to zero after normalization.
+Conditional on the splits at depths less than \(d\), the subtrees at
+depth \(d\) are independent. For each of these subtrees, the two
+normalization ratios both approach \(\sqrt{P_v}\) almost surely
+since \(m_v/n\to P_v>0\); e.g.,
+\(\sqrt{m_v\log m_v/(n\log n)}\to\sqrt{P_v}\).
+Its joint centered Gaussian characteristic function therefore tends
+to the Gaussian characteristic function at the test vector multiplied by
+\(\sqrt{P_v}\). Their product tends to the same characteristic
+function as for the full tree because \(\sum_{|v|=d}P_v=1\).
+This limit is independent of the upper splits. Bounded convergence
+against the characteristic function of the supercritical upper partial
+sum thus gives the product of the Gaussian limit and the law of
+\(X^{<d}\). Sending \(d\to\infty\) using the squared remainder
+bounds proves the joint independence.
+\end{proof}
+
+\section{Examples and scope}
+\paragraph{A critical daughter toll.}
+Take \(g(i,j)=\sqrt{i+j}(1-6ij/(i+j)^2)\).
+Its symmetric continuous root profile has mean zero and is already the
+centered profile \(h(u)=1-6u(1-u)\). Direct integration gives
+\(\int h^2=1/5\). Consequently the centered statistic divided by
+\(\sqrt{n\log n}\) converges to \(\mathcal N(0,2/5)\).
+The root toll depends on the relative daughter sizes.
+
+\paragraph{A supercritical consistency check.}
+For the quadratic Colless toll \(g(i,j)=(i-j)^2\),
+\(\alpha=2\), \(\phi(u)=(2u-1)^2\), and \(h(u)=1-6u(1-u)\).
+The limit has variance \(1/3\), and the split equation is the one
+in Bartoszek et al.~\cite[Theorem 7]{mir}. Its third moment is \(6/25\).
+To verify the moment, start the split iteration at zero. Its second
+moments are bounded, and the third-moment recursion has coefficient
+\(2/7\) on the preceding moment, with bounded other terms.
+Expansion of the fourth moment similarly gives coefficient \(2/9\)
+and bounded other terms, using bounded \(h\) and the second and third
+moment bounds. The uniform fourth moment bound justifies taking the
+third moment in the limit. The needed integrals are
+\(\int h^3=2/35\) and
+\(\int h(u)[u^4+(1-u)^4],du=4/35\).
+Thus the third moment satisfies
+\((1-2/7)\E X^3=2/35+3(1/3)(4/35)=6/35\).
+This example has a non-Gaussian limit.
+
+The results apply to fixed tolls with the specified growth or profile
+conditions. They give the covariance matrix of the full collection at
+every finite size and limiting laws for every fixed finite projection
+of the basis. Arbitrary tree-size-dependent weights, growth without a
+limiting root profile at or above the critical scale, and finer scales
+for vanishing leading profiles remain separate questions.
+
+\section*{Credits}
+Daniel J. Bauman and Noah A. Rosenberg formulated the question and
+developed the daughter-number and clade-number bases. The bibliography
+identifies prior covariance, limit, and probability results used here.
+The-Anh Vu-Le curates the question. OpenAI Codex assisted with the analysis
+and preparation of this draft and its companion code.
+
+\begin{thebibliography}{9}
+\bibitem{br} D. J. Bauman and N. A. Rosenberg.
+Basis statistics for phylogenetic tree shape: tree balance formulas beyond
+expectations. \href{https://arxiv.org/abs/2610.40894}{arXiv:2610.40894},
+2026. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC13735027/}{PMC rendering}.
+\bibitem{hj} C. Holmgren and S. Janson.
+Limit laws for functions of fringe trees for binary search trees and random
+recursive trees. \emph{Electron. J. Probab.} 20(4), 1--51, 2015.
+\href{https://arxiv.org/abs/1406.6883}{arXiv:1406.6883}.
+\bibitem{fk} J. A. Fill and N. Kapur.
+Transfer theorems and asymptotic distributional results for m-ary search
+trees. \href{https://arxiv.org/abs/math/0306050}{arXiv:math/0306050v2}, 2004.
+\bibitem{bfj} M. G. B. Blum, O. Fran\c cois and S. Janson.
+The mean, variance and limiting distribution of two statistics sensitive
+to phylogenetic tree balance. \emph{Ann. Appl. Probab.} 16, 2195--2214,
+2006. \href{https://doi.org/10.1214/105051606000000547}{DOI}.
+\bibitem{mir} K. Bartoszek, T. M. Coronado, A. Mir and F. Rossell\'o.
+Squaring within the Colless index yields a better balance index.
+\href{https://doi.org/10.1016/j.mbs.2020.108503}{Math. Biosci. 331, 108503}, 2021.
+\bibitem{brown} B. M. Brown. Martingale central limit theorems.
+\emph{Ann. Math. Statist.} 42, 59--66, 1971.
+\href{https://doi.org/10.1214/aoms/1177693494}{DOI}.
+\end{thebibliography}
+\end{document}
