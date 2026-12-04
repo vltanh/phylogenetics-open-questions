@@ -1,0 +1,304 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\title{An affine guide-tree objective can transmit the guide split to likelihood inference}
+\author{Formal Phylogenetics}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Nelesen et al. found that RAxML trees from Fixed Tree Alignment
+with the true guide could outperform RAxML trees from the true
+alignment. We exhibit a four-taxon mechanism using their affine
+edit costs. The same four raw sequences have a unique
+affine-optimal alignment for each of two guides. Changing the
+guide moves one gap and replaces the sole fully observed
+split-informative column with a column supporting the other
+guide. The unique profiled JC69 maximum-likelihood topology
+follows the guide in both cases. Hence an alignment with lost
+true homologies can beat the true alignment when it receives
+the generating tree as a guide. The construction establishes
+a possible mechanism for the finite-data observation.
+\end{abstract}
+
+\section{Question and scope}
+
+Nelesen, Liu, Zhao, Linder and Warnow~\cite[Section~3.2,
+p.~34 and Fig.~4]{nelesen} compare RAxML trees from simulated
+true alignments with trees inferred from alignments obtained
+using different guides. In their 25- and 100-taxon ROSE
+experiments, the mean missing-edge rate of Fixed Tree Alignment
+(FTA) with the true guide was lower than for the true alignment.
+Their Section~2, pp.~27--29, describes FTA as iteratively
+proposing new ancestral sequences by majority consensus of
+three aligned neighbors and accepting strictly better
+affine-edit scores. Their mismatch cost was \(1\), and a
+gap of length \(k\) cost \(2+k/2\).
+
+There is prior experimental evidence of guide transmission.
+Levy Karin, Susko and Pupko~\cite[Fig.~4 and pp.~3060--3061]{levy}
+show that the KH test on a MAFFT alignment favors the supplied
+guide in a two-topology comparison. Capella-Guti\'errez and
+Gabald\'on~\cite[Results]{capella} measure
+guide dependence of inferred gap positions for progressive
+aligners. Warnow~\cite{warnow} gives a true-alignment
+nonidentifiability example when there are no substitutions.
+Truszkowski and Goldman~\cite[Consistency of Maximum Likelihood]{truszkowski}
+prove consistency for likelihood with gaps treated as missing
+under stated coverage and substitution conditions. These
+results concern different procedures or regimes. Here we
+derive the guide effect from the exact affine objective used
+by FTA and certify a strict finite likelihood reversal
+with positive substitution rates. The historical modified
+DCA implementation and RAxML defaults are outside the
+construction.
+
+\section{The same sequences under two guides}
+
+Let \(T_1=ab\mid cd\) and \(T_2=ac\mid bd\). The raw
+sequences, in order \(a,b,c,d\), are
+\[
+ \texttt{CCACC},\qquad \texttt{CCCCC},\qquad
+ \texttt{CCACCA},\qquad \texttt{CCCCA}.
+\]
+The score of internal labels \(x,y\) is the sum of optimal
+global pairwise affine costs on the five edges. Write \(m>0\)
+for the mismatch cost and \(g(k)=g_0+kg_e\) for the gap
+cost, with \(g_0,g_e\ge 0\) and \(g(1)>2m\).
+Projection identifies homologous residue positions via the
+optimal edge alignments along the tree.
+
+\begin{theorem}\label{thm:affine}
+The optimal score on both guides is \(g(1)+2m\).
+For each guide the ancestral labels and the projected
+alignment are unique. The sequences at the two cherry
+vertices and the projected columns are as follows, with
+the first vertex being the one incident to \(a\).
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Guide & \(x\) & \(y\) & Projected columns in leaf order \\
+\midrule
+\(T_1\) & \texttt{CCCCC} & \texttt{CCCCA} &
+\texttt{CCCC CCCC --A- ACCC CCCC CCAA} \\
+\(T_2\) & \texttt{CCACC} & \texttt{CCCCC} &
+\texttt{CCCC CCCC ACAC CCCC CCCA --A-} \\
+\bottomrule
+\end{tabular}
+\end{center}
+From the common initial labels \(x=y=\texttt{CCCCC}\), the
+neighbor-consensus update reaches these optima after changing
+one vertex, provided the neighbor alignment minimizes the sum
+of the three pairwise affine scores.
+\end{theorem}
+
+\begin{proof}
+The displayed labels and their edge alignments attain
+\(g(1)+2m\). Any solution of at most that cost can contain
+at most one gap run across the entire tree, since two runs
+cost at least \(2g(1)>g(1)+2m\). The pendant edge to
+\(c\) is the only edge that can carry the gap run. Indeed,
+all edges without the run join equal-length sequences.
+Deleting any edge other than the pendant edge to \(c\)
+leaves \(c\) and a length-five leaf in one component.
+Consequently both ancestors have length five and the sole
+gap has length one.
+
+Thus an optimum is obtained by deleting one symbol of
+\texttt{CCACCA} and minimizing the number of mismatches at
+each of the five aligned positions on the guide. For a
+column, assign two internal letters and count mismatches
+on the five edges. A constant column costs zero, a
+singleton costs one, and a two-against-two column costs
+one on its displaying quartet and two on either other
+quartet. For the score-one singleton and displaying-split
+cases, the ancestral assignments are unique. Evaluating
+the six deletion choices gives the table.
+\[
+\begin{array}{c|c|cc}
+\text{Deleted position} & \text{Remaining sequence} &
+\text{Mismatches on }T_1 & \text{Mismatches on }T_2\\\hline
+1,2 & \texttt{CACCA} &3&4\\
+3   & \texttt{CCCCA} &2&3\\
+4,5 & \texttt{CCACA} &3&3\\
+6   & \texttt{CCACC} &3&2
+\end{array}
+\]
+The minimizers use only constant, singleton or displaying
+columns. Their internal states are therefore forced,
+and the deleted symbol's unique position determines the
+sole unpaired residue. This proves the stated uniqueness.
+
+In the common initial configuration the score is \(g(1)+3m\).
+On \(T_1\), change the vertex incident to \(c,d\), whose
+neighbors have sequences \(\texttt{CCACCA},\texttt{CCCCA},
+\texttt{CCCCC}\). On \(T_2\), change the vertex incident to
+\(a,c\), with neighbors \(\texttt{CCACC},\texttt{CCACCA},
+\texttt{CCCCC}\). Each triple has an alignment simultaneously
+attaining its three optimal pair scores. The five-letter
+neighbors align gaplessly, and the six-letter neighbor
+pairs to its shorter closest neighbor by one unique gap
+of length one, at position 3 on \(T_1\) and position 6 on
+\(T_2\). The remaining pair takes the same gap and one
+mismatch and is also optimal. Any sum-of-pairs minimizer
+must attain each pair minimum. The majority consensus
+of the corresponding triple is the shorter neighbor
+\(\texttt{CCCCA}\) or \(\texttt{CCACC}\), respectively.
+It strictly improves the score to the optimum.
+\end{proof}
+
+\section{Exact profiled likelihood}
+
+For quartet \(T\) use JC69 with a uniform stationary
+distribution and five independent edge parameters
+\(q_e=e^{-4t_e/3}\), where \(t_e\) is the substitution
+length. Gaps are missing states. Maximize over the
+parameters independently for each candidate topology.
+We use the compact parameter cube \([0,1]^5\) to
+bound all fits, including those with strictly positive
+finite lengths.
+
+\begin{theorem}\label{thm:lik}
+For the projected alignment on \(T_i\) in
+Theorem~\ref{thm:affine}, \(T_i\) is the unique quartet
+maximizing the profiled JC69 likelihood. A fit with every
+branch length positive and finite beats every fit on the
+two other quartets.
+\end{theorem}
+
+\begin{proof}
+The two alignments are equivalent up to permutation of
+taxa and columns, using the single-observed site only
+through its probability \(1/4\). It suffices to use the
+first set of columns. For each of
+\(p_0=\texttt{CCCC}\), \(p_1=\texttt{ACCC}\) and
+\(p_2=\texttt{CCAA}\), let \(f_j(q)\) be \(256\) times
+its site probability. Comparing trees amounts to
+comparing
+\[
+       F(q)=f_0(q)^3 f_1(q) f_2(q).
+\]
+The two conflicting quartet trees have symmetric
+scores by swapping the leaves \(c,d\).
+At \(q=(3/4,255/256,255/256,255/256,3/4)\), in the
+order of pendant edges and then the internal edge,
+\(T_1\) has \(F(q)>750000\), by the finite calculation
+below.
+
+Each \(f_j\) is multilinear in the five edge parameters:
+an edge copies its state with probability \(q_e\) and
+otherwise draws a uniform state. A cube vertex is a
+choice of the copying edges. Contract those edges and
+assign independent uniform states to the resulting
+components. If any component contains distinct observed
+states then \(f_j=0\). Otherwise \(f_j=4^{4-k}\), where
+\(k\) counts distinct components containing observations.
+
+For completeness the following certificate controls the
+entire parameter cube on the conflicting tree. In a
+dyadic subbox, the maximum of each \(f_j\) occurs at a
+corner by multilinearity. Bound \(F\) by the product
+of these three maxima with exponents \(3,1,1\). Start
+with the full cube, stop a box if its bound is below
+\(750000\), and otherwise bisect one coordinate, cycling
+in the order \(a,b,c,d,\mathrm{internal}\). At each
+midpoint obtain the new corner value by averaging the
+two old endpoint values. The numbers of stopped boxes
+and their maximum bound are
+\[
+\begin{array}{c|rrrrrrrr|r}
+\text{Depth}&1&2&3&4&5&6&7&8&\text{Total}\\\hline
+\text{Boxes}&0&1&3&4&2&1&4&4&19
+\end{array}
+\qquad
+\max_{\text{stopped boxes}}\operatorname{bound}=702464.
+\]
+The splitting and the claimed feasible value are also
+reproduced by the accompanying integer-arithmetic checker.
+The feasible \(f_0,f_1,f_2\) are
+\(351318983/2^{23}\), \(1690913/2^{19}\) and
+\(54109981/2^{24}\), respectively.
+This proves strict preference across the whole compact
+parameter cube, with a positive-length witness.
+\end{proof}
+
+\section{A positive-probability change in tree accuracy}
+
+\begin{theorem}\label{thm:mechanism}
+On the generating quartet \(T_1\), there is a
+positive-probability realization of a positive-length JC69
+substitution and terminal single-site-loss model for which
+the true alignment yields the wrong profiled likelihood
+tree \(T_2\). Using the same raw sequences with the true
+guide \(T_1\), the affine-optimal alignment yields \(T_1\)
+and has SP false-negative error \(3/10\).
+\end{theorem}
+
+\begin{proof}
+Use six independently evolving ancestral sites, with
+all edges positive and finite, and independent
+terminal Bernoulli loss events of probability strictly
+between zero and one. Take the true alignment to
+be the projection on \(T_2\) in Theorem~\ref{thm:affine}.
+Its first five sites survive at every leaf. Its last site
+survives at \(c\) alone. The loss pattern has positive
+probability. Positive JC69 transition probabilities give
+the required states positive probability on \(T_1\).
+Theorem~\ref{thm:lik} then gives the two asserted trees.
+
+The five fully observed true columns contribute thirty
+homologous pairs. The projection on \(T_1\) preserves
+all pairs among \(a,b,d\). It changes which residues of
+\(c\) are associated with each of these leaves in columns
+3, 4 and 5, losing nine of the thirty pairs.
+\end{proof}
+
+The guide transmits a split through a changed residue
+column. The likelihood can register this signal while
+ignoring all gaps. A matched test of the historical
+effect would hold each raw replicate fixed and compare
+the likelihood margin of a true split and a nearby
+alternative after changing only that split in the
+guide. The change in the margin is a direct diagnostic
+of guide transmission. The original paper reports
+scores averaged over model conditions and replicates.
+The contribution of this mechanism to those averages,
+relative to other alignment changes and heuristic tree
+search, remains open.
+
+\paragraph{Credits.}
+Serita Nelesen, Kevin Liu, D. Zhao, C.~Randal Linder
+and Tandy Warnow posed the question. The-Anh Vu-Le
+directed this work. OpenAI Codex found the witness and
+developed the proofs, checks and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{nelesen} S.~Nelesen, K.~Liu, D.~Zhao, C.~R.~Linder,
+and T.~Warnow. The effect of the guide tree on multiple sequence
+alignments and subsequent phylogenetic analyses.
+\emph{Pacific Symposium on Biocomputing} 13, 25--36, 2008.
+\href{https://psb.stanford.edu/psb-online/proceedings/psb08/nelesen.pdf}{Paper}.
+\bibitem{levy} E.~Levy Karin, E.~Susko, and T.~Pupko.
+Alignment errors strongly impact likelihood-based tests for
+comparing topologies. \emph{Molecular Biology and Evolution}
+31(11), 3057--3067, 2014.
+\href{https://doi.org/10.1093/molbev/msu231}{DOI}.
+\bibitem{capella} S.~Capella-Guti\'errez and T.~Gabald\'on.
+Measuring guide-tree dependency of inferred gaps in
+progressive aligners. \emph{Bioinformatics} 29(8), 1011--1017, 2013.
+\href{https://doi.org/10.1093/bioinformatics/btt095}{DOI}.
+\bibitem{warnow} T.~Warnow. Standard maximum likelihood
+analyses of alignments with gaps can be statistically inconsistent.
+\emph{PLoS Currents} 4, RRN1308, 2012.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3299439/}{Paper}.
+\bibitem{truszkowski} J.~Truszkowski and N.~Goldman.
+Maximum likelihood phylogenetic inference is consistent on multiple
+sequence alignments, with or without gaps.
+\emph{Systematic Biology} 65(2), 328--333, 2016.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC4748752/}{Paper}.
+\end{thebibliography}
+\end{document}
