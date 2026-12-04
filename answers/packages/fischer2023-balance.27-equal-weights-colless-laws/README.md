@@ -1,7 +1,15 @@
 # Equal-weights Colless moments
 
-Fischer 2023, question 27. [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Sources and earlier answers](docs/CREDITS.md) · [Verification report](docs/REPORT.md)
+The [manuscript](docs/paper.pdf) gives the exact finite mean and variance for the
+Yule and uniform labelled tree models. It proves Gaussian limits with positive
+variance for both models and gives an $O(1/n)$ error bound for classification
+at one half.
 
-Published split recursions give finite expectations and variances under both models. This draft proves nondegenerate Gaussian limits and a consistent one-half threshold test for distinguishing Yule and PDA sampling.
+Run `lake build` in `lean/`. The eleven verified [Lean targets](lean/palomar/I2Moments/comparator.json)
+cover the finite formulas, the four-leaf bounds, the limiting-centre
+separation, and the variance and classification consequences of moment
+convergence. The manuscript applies the general fringe-tree limit theorems
+to establish that convergence and the Gaussian laws.
 
-The standalone Lean project is in `lean`, with statements and definitions in `lean/I2Moments` and submission sources in `lean/palomar/I2Moments`. Run the finite independent checks with `python3 checks/moments.py`.
+The [standalone archive](submission.zip) contains the manuscript and Lean
+package. Verify its digest with `sha256sum -c submission.sha256`.
