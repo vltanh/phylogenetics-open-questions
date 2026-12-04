@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A founder-conditioned lineage-migration extension of DLCoal"
+  description: >-
+    A neutral focal-site coalescent with jumps between contemporaneous locus
+    branches and scheduled founder bounds. The normalized bridge uses lineage
+    count states and recovers the bounded DLCoal law at zero migration. Finite
+    uniformization supplies certified probability and sampling error bounds.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.PR", "q-bio.PE"]
+  msc2020: ["60J10", "60J27", "92D15"]
+sources:
+  - title: "A founder-conditioned lineage-migration extension of DLCoal"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Draft manuscript in the standalone archive."
+  - title: "Unified modeling of gene duplication, loss, and coalescence using a locus tree"
+    authors: ["Matthew D. Rasmussen", "Manolis Kellis"]
+    type: article
+    id: "doi:10.1101/gr.123901.111"
+    location: "https://doi.org/10.1101/gr.123901.111"
+    relationship: background
+    note: "Discussion p. 762 proposes lineage migration; Methods pp. 762–763 define the built-in daughter bounds."
+    author_endorsement: not-contacted
+  - title: "SimPhy: Phylogenomic Simulation of Gene, Locus, and Species Trees"
+    authors: ["Diego Mallo", "Leonardo de Oliveira Martins", "David Posada"]
+    type: article
+    id: "doi:10.1093/sysbio/syv082"
+    location: "https://doi.org/10.1093/sysbio/syv082"
+    relationship: background
+    note: "Sections on implemented evolutionary processes and simulation algorithms describe fixed conversion through a locus-tree event and a new founder bound."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Seven paper-aligned probability and count lemmas. Uses finite rate
+    sums, stochastic matrices and finite outcome versions of conditional
+    normalization and total variation.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex drafted the conditional model, mathematical argument, executable checks and Lean statements under The-Anh Vu-Le's direction."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+  notes: "Lean and Comparator compilation were deferred."
+fidelity:
+  divergences: >-
+    The draft formalizes statements for count-rate sums, boundary maps and
+    a finite-state bridge. The zero-migration region factorization and TV
+    claims are expressed on finite outcome spaces. Constructing continuous
+    genealogies and identifying graph regions on any fixed dated locus
+    tree are unformalized manuscript arguments.
+review:
+  status: self-assessed
+  notes: "All seven Solution proofs are unfinished. The theorem headers were reviewed against the manuscript."
+alignment:
+  namespace: "BoundedConversionDraft"
+  statements:
+    - source: "Section 1, deterministic founder merge preserves active lineage count"
+      lean: "BoundedConversionDraft.founder_map_preserves_count"
+      module: "BoundedConversion.Solution"
+      status: stated
+    - source: "Lemma 1, within-locus pair rate"
+      lean: "BoundedConversionDraft.coalescence_lumping"
+      module: "BoundedConversion.Solution"
+      status: stated
+    - source: "Lemma 1, lineage jump rate"
+      lean: "BoundedConversionDraft.migration_lumping"
+      module: "BoundedConversion.Solution"
+      status: stated
+    - source: "Theorem 1 proof, product normalization of independent region acceptance"
+      lean: "BoundedConversionDraft.zero_migration_region_factorization"
+      module: "BoundedConversion.Solution"
+      status: stated
+    - source: "Sections 2–3, normalizing the conditioned count transitions"
+      lean: "BoundedConversionDraft.conditional_row_sums_to_one"
+      module: "BoundedConversion.Solution"
+      status: stated
+    - source: "Section 3, uniformization interval"
+      lean: "BoundedConversionDraft.rational_uniformization_enclosure"
+      module: "BoundedConversion.Solution"
+      status: stated
+    - source: "Theorem 2 proof, total variation of additional truncation"
+      lean: "BoundedConversionDraft.conditioned_truncation_tv"
+      module: "BoundedConversion.Solution"
+      status: stated
+acknowledgements: "The-Anh Vu-Le directed the work. OpenAI Codex drafted the model, reference and Lean source. Rasmussen and Kellis posed the underlying question."
