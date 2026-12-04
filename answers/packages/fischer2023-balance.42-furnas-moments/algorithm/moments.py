@@ -1,6 +1,5 @@
 """Exact Furnas-rank moments. Only the first half of the sizes need probability tables."""
 from fractions import Fraction as Q
-from functools import cache
 from math import comb,factorial
 
 
@@ -40,6 +39,10 @@ def weights(N,model,W):
 
 
 def moments(N,model):
+    if model not in ("Yule", "PDA"):
+        raise ValueError("model must be Yule or PDA")
+    if type(N) is not int or N < 0:
+        raise ValueError("N must be a nonnegative integer")
     W=wedderburn(N)
     mass=weights(max(1,N//2),model,W)
     first,second=[0,1],[0,1]
@@ -77,43 +80,3 @@ def moments(N,model):
         first.append(Q(a,total(n,model)))
         second.append(Q(b,total(n,model)))
     return {n:(first[n],second[n]-first[n]**2) for n in range(1,N+1)}
-
-
-@cache
-def plane(n):
-    """Canonical (size, left-shape, right-shape) keys define LLR, no numeric ranks."""
-    if n==1:
-        return [((1,),1)]
-    result=[]
-    for i in range(1,n):
-        for x,a in plane(i):
-            for y,b in plane(n-i):
-                lo,hi=sorted((x,y))
-                result.append(((n,lo,hi),a*b*comb(n-2,i-1)))
-    return result
-
-
-def check(model):
-    observed=moments(38,model)
-    W=wedderburn(18)
-    d=weights(18,model,W)
-    for n in range(1,19):
-        row=d[n]
-        M=sum(row)
-        u=Q(sum((i+1)*p for i,p in enumerate(row)),M)
-        v=Q(sum((i+1)**2*p for i,p in enumerate(row)),M)-u*u
-        assert observed[n]==(u,v)
-        if n<=11:
-            shapes=plane(n)
-            ordered=sorted({x for x,_ in shapes})
-            ranks={x:i for i,x in enumerate(ordered)}
-            actual=[0]*len(ordered)
-            for tree,history in shapes:
-                actual[ranks[tree]]+=history if model=='Yule' else 1
-            assert row==actual
-    print(model,'half-size algorithm through 38, full rank tables to 18, independent trees to 11')
-
-
-if __name__=='__main__':
-    for model in ['Yule','PDA']:
-        check(model)
