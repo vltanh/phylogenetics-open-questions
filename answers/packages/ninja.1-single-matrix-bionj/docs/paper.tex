@@ -1,0 +1,229 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{One-matrix BioNJ in the external-memory NINJA search}
+\author{The-Anh Vu-Le (project direction)\\OpenAI Codex (AI-assisted proof, software and drafting)}
+\date{December 2026 \enspace\textnormal{Research draft}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Wheeler asked to incorporate the BioNJ variance rule into
+NINJA. The obvious implementation adds a variance matrix.
+We prove that the off-diagonal variance and distance matrices
+differ by two row offsets, and compute the BioNJ coefficient
+using two offsets and the ordinary NINJA row sums. Thus the
+integration stores one distance matrix and \(O(n)\) additional
+state. Both NINJA filters apply in exact arithmetic. The
+frozen-candidate filter uses the two smallest offsets, as in
+the current Rust port. A six-taxon metric shows that the
+maximum printed in the original paper can skip the true
+minimum. We provide an exact reference and a native patch for
+the Rust external-memory engine.
+\end{abstract}
+
+\section{Question and model}
+Question \texttt{ninja.1} refers to Wheeler's conclusion
+\cite[p.~388]{ninja}, which proposes incorporating Gascuel's
+variance minimization into the NINJA algorithm. Wheeler's
+Sections 3--5 describe a row-sum distance filter, a
+frozen-candidate filter, and an external distance store.
+Gascuel \cite[Eqs.~(1), (2), (4), (9), (10)]{bionj}
+keeps the standard neighbor-joining pair score, but changes
+the common coefficient in the distance reduction. The
+quadratic BioNJ variant in a neighboring catalogue draft
+\cite{fastbionj} uses a different visible-pair selection
+rule with a guarantee inside a reconstruction radius.
+Here NINJA searches for the all-pairs BioNJ minimizer at
+each stage even outside such a radius.
+
+Work in exact arithmetic with a finite symmetric matrix
+\(D\), zero diagonal, and active set \(A\), where \(m=|A|\).
+Set \(S_i=\sum_{k\in A}D_{ik}\) and
+\[
+ Q_{ij}=(m-2)D_{ij}-S_i-S_j .
+\]
+Use a fixed order on unordered pairs to resolve equal scores.
+Standard BioNJ initializes \(V_{ij}=D_{ij}\) and merges a
+minimum-\(Q\) pair \(a,b\). For \(m>3\), let
+\[
+ \ell_a=\tfrac12\big[D_{ab}+(S_a-S_b)/(m-2)\big],
+ \qquad \ell_b=D_{ab}-\ell_a .
+\]
+When \(V_{ab}\ne0\), put
+\[
+ \lambda=\operatorname{clip}_{[0,1]}
+ \left(\tfrac12+\frac{\sum_{k\ne a,b}(V_{bk}-V_{ak})}
+                            {2(m-2)V_{ab}}\right).
+\]
+When \(V_{ab}=0\), use \(\lambda=\tfrac12\), consistent
+with the APE implementation. Write \(\bar\lambda=1-\lambda\).
+For each retained cluster \(k\), the two recurrences are
+\[
+ D_{uk}=\lambda(D_{ak}-\ell_a)+\bar\lambda(D_{bk}-\ell_b),
+ \quad
+ V_{uk}=\lambda V_{ak}+\bar\lambda V_{bk}
+                       -\lambda\bar\lambda V_{ab}.
+\]
+Both systems leave every pair of retained clusters unchanged.
+At three active clusters the last star uses the usual three
+limb formulas.
+
+\section{A single distance matrix}
+\begin{theorem}[Offset representation]
+At every stage of BioNJ there is a vector \(s\) such that
+\(V_{ij}=D_{ij}+s_i+s_j\) for distinct active \(i,j\).
+The vector starts at zero. When \(a,b\) merge at \(u\), keep
+the offsets of surviving clusters and set
+\[
+ s_u=\lambda(s_a+\ell_a)+\bar\lambda(s_b+\ell_b)
+                          -\lambda\bar\lambda (D_{ab}+s_a+s_b).
+\]
+In particular, the numerator of the BioNJ coefficient is
+\[
+ S_b-S_a+(m-2)(s_b-s_a).
+\]
+\end{theorem}
+\begin{proof}
+The initial equality follows from the variance initialization.
+Subtract the distance update from the variance update:
+\[
+ V_{uk}-D_{uk}=\lambda(s_a+s_k+\ell_a)
+             +\bar\lambda(s_b+s_k+\ell_b)
+             -\lambda\bar\lambda V_{ab}
+             =s_u+s_k.
+\]
+All other off-diagonal entries retain the invariant.
+For \(k\ne a,b\), the \(s_k\) terms cancel in
+\(V_{bk}-V_{ak}\). The removed entries do not change the
+difference of the two \(D\) row sums, by symmetry and zero
+diagonal. Summing gives the numerator. This argument uses the
+same common convex coefficient in both matrices and does not
+require additivity or positive estimated limbs.
+\end{proof}
+
+To update active row sums, reuse the ordinary NINJA distance
+sweep. Subtract both retired distances from each retained row
+sum and add its new distance. Form the new row sum during the
+same sweep. Computing \(\lambda\) and its new offset requires
+constant work after the pair is chosen. With a reusable row
+store the extra memory is one scalar per row. No variance
+rows need to be read from or written to disk.
+
+\section{The two NINJA bounds}
+A distance bin for taxa \(i,j\) uses current upper bounds
+\(M_i,M_j\) on their row sums. An unexamined pair with
+distance at least \(d\) has \(Q\ge(m-2)d-M_i-M_j\).
+This is Wheeler's Equation (4), and depends neither on the
+initial variance matrix nor on the reduction used at earlier
+stages.
+
+For a frozen candidate heap formed with \(m'>2\) active
+clusters and row sums \(S_i'\), let \(Q_{ij}'\) be the
+stored score and \(\alpha=(m-2)/(m'-2)\). Surviving pairs
+retain their distance, so if \(\delta_i=\alpha S_i'-S_i\),
+then Wheeler's Equation (5) is
+\[
+ Q_{ij}=\alpha Q_{ij}'+\delta_i+\delta_j.
+\]
+The sum of the two smallest distinct-node corrections over
+active candidate endpoints is a lower bound. Multiplying
+the next heap score by \(\alpha\) and adding that sum gives
+a valid stopping test. Use a strict comparison with the
+incumbent so equal-score pairs still participate in the
+fixed tie order. This proof is unchanged for BioNJ.
+
+The maximum correction sum printed in Wheeler's Equations
+(6)--(7) is an upper bound for that part of the score.
+The following metric has a first BioNJ merge of \((1,4)\)
+and weight \(21/44\), using indices starting at zero.
+\[
+ \begin{pmatrix}
+ 0&36&24&21&31&27\\
+ 36&0&34&29&22&40\\
+ 24&34&0&40&37&33\\
+ 21&29&40&0&35&38\\
+ 31&22&37&35&0&32\\
+ 27&40&33&38&32&0
+ \end{pmatrix}.
+\]
+Suppose the old heap contains the six surviving old pairs.
+The first old key is \(-218\) for \((0,3)\). Its new score
+is \(-6669/44\), the actual minimum. The best candidate
+involving the new cluster has score \(-3293/22\).
+The maximum-delta test gives \(-149\) and stops, despite
+\(-6669/44<-3293/22\). The current Rust source already
+uses the two-minimum correction rule \cite{rust}. The
+example concerns the formula as printed.
+
+\begin{theorem}[Exact filtered BioNJ]
+The one-matrix update with these two valid filters makes
+the same sequence of choices, with the same branch
+lengths, as all-pairs BioNJ under the common tie order.
+\end{theorem}
+\begin{proof}
+Before each join the distance matrix and the offset
+representation agree with the explicit two-matrix state.
+The bounds cannot discard a pair with a score at most the
+incumbent. The selected minimum is therefore the same,
+as are its limb estimates and weight by Theorem 1.
+Induction gives the same final star.
+\end{proof}
+
+\section{Implementation and checks}
+The reference Python code uses rational arithmetic and
+contains a separate explicit-variance path. The native
+patch targets Rust NINJA commit
+\texttt{96240cfa04f10b6bffcd09461307e0a57a4b9745}.
+Its optional \texttt{--bionj} mode chooses the
+external-memory engine, including when all distances fit
+in the resident window. It retains the upstream
+single-precision distance and heap storage and double-precision
+row sums. To avoid treating rounded frozen keys as exact,
+the patch lowers the key bound by a single-precision error
+allowance and rereads the original stored distance for
+candidate evaluation and thawing. The added reads concern
+the existing distance matrix. They do not require any
+variance-file reads or writes. The native mode keeps the
+raw BioNJ limb estimates and gives every input taxon a
+separate join. The in-memory fixed-point implementation is
+outside this patch. The exact-arithmetic theorem does not
+claim bitwise equality between floating-point programs.
+
+The checks compare 1,308 rational merge traces with an
+all-pairs two-matrix implementation, including the
+six-taxon filter counterexample in a separate fixture.
+The trace tests include 1,170 clipped weights, and a separate
+zero-variance fixture checks the fallback.
+A 128-leaf additive case used 911 current score
+evaluations under the filters and 349,500 under all-pairs
+search. The native tests include 25 small matrices and a
+350-taxon tie case that actually builds frozen candidate
+heaps. A 3,072-taxon tree recovered every split with the
+matrix partly on disk and actual distance-window flushes.
+The patch preserves ordinary NJ output on the
+tested fixture when the new mode is disabled.
+
+\paragraph{Credit.}
+Travis J. Wheeler developed NINJA and posed the integration.
+Olivier Gascuel developed BioNJ. The-Anh Vu-Le directed the
+catalogue work. OpenAI Codex developed and drafted the
+one-matrix recurrence, filter audit, patch and tests.
+Draft Lean proofs and Comparator were deferred.
+
+\begin{thebibliography}{8}\small
+\bibitem{ninja} T. J. Wheeler. Large-scale neighbor-joining with NINJA.
+\emph{WABI 2009}, LNBI 5724, 375--389.
+\href{https://doi.org/10.1007/978-3-642-04241-6_31}{DOI}.
+\bibitem{bionj} O. Gascuel. BIONJ: an improved version of the NJ algorithm
+based on a simple model of sequence data.
+\emph{Mol. Biol. Evol.} 14, 685--695 (1997).
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025808}{DOI}.
+\bibitem{rust} T. J. Wheeler and contributors. NINJA Rust source.
+\href{https://github.com/TravisWheelerLab/ninja/tree/96240cfa04f10b6bffcd09461307e0a57a4b9745}{Pinned revision}.
+\bibitem{fastbionj} The-Anh Vu-Le and OpenAI Codex.
+Quadratic BioNJ inside the optimal safety radius. Catalogue draft.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1741}{PR 1741}.
+\end{thebibliography}
+\end{document}
