@@ -1,7 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: A binary-digit rule for counting all B₁-maximizing trees
-  description: All optimum root splits and an exact subquadratic count algorithm.
+  description: Bitwise carry criterion and split counts, exact unordered binary grammar counts, its five nine-leaf
+    shapes, height profile and score, and attainment in the original shape census.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -27,62 +29,68 @@ sources:
   type: article
   relationship: adapts
   id: doi:10.1016/j.aam.2026.103158
+  location: https://arxiv.org/abs/2601.15219v3
+  note: Theorems 3.6 and 3.32, Proposition 3.27 and Corollary 3.34 in version 3.
 related_formalizations: []
 status:
-  scope: 8 uncompiled compared statements, with 8 explicit holes in implementation proofs.
-  sorry_count: 8
+  scope: Bitwise carry criterion and split counts, exact unordered binary grammar counts, its five nine-leaf
+    shapes, height profile and score, and attainment in the original shape census.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+  notes: Lean, NanoDa and verified Con-Ron accepted all nine scoped targets.
 fidelity:
-  divergences: A canonical bracket word with sorted children represents each unordered nonunary shape.
-    The score explicitly removes the root. Both tree domains, the count recurrence and its block-size
-    work bound are represented.
+  divergences: The Lean project proves the binary grammar count and score attainment. Identification of that
+    grammar with all maximizers of the unrestricted score uses the published Fischer–Hamann–Wicke characterization,
+    as proved in the manuscript. The manuscript gives the arithmetic operation count.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all nine scoped targets.
 alignment:
   namespace: B1CountChallenge
   statements:
-  - source: Section 1, published optimum value expressed by telescoped height multiplicities.
-    lean: B1CountChallenge.maximum_value
-    module: B1Count.Solution
-    status: stated
-  - source: Theorem 1, the local binary-digit characterization of arbitrary-tree maximizers.
-    lean: B1CountChallenge.local_digit_rule
-    module: B1Count.Solution
-    status: stated
-  - source: Section 1, Fischer–Hamann–Wicke Theorem 3.32 for arbitrary and binary domains.
-    lean: B1CountChallenge.all_winners_binary
-    module: B1Count.Solution
-    status: stated
   - source: Theorem 1, exact number of unordered admissible root splits.
     lean: B1CountChallenge.split_count
     module: B1Count.Solution
-    status: stated
+    status: proved
   - source: Theorem 2, number of ordered allocations at each complete dyadic block.
     lean: B1CountChallenge.total_allocations
     module: B1Count.Solution
-    status: stated
+    status: proved
   - source: Theorem 2, existence of the computed count table.
     lean: B1CountChallenge.count_exists
     module: B1Count.Solution
-    status: stated
-  - source: Theorem 2, exact count on either tree domain.
-    lean: B1CountChallenge.exact_count
+    status: proved
+  - source: Theorem 1, carry characterization of the admissible bits
+    lean: B1CountChallenge.full_carry_pattern
     module: B1Count.Solution
-    status: stated
-  - source: Example following Theorem 2, five distinct shapes at nine leaves.
-    lean: B1CountChallenge.nine_leaf_count
+    status: proved
+  - source: Theorem 2, unordered binary grammar cardinality
+    lean: B1CountChallenge.grammar_count
     module: B1Count.Solution
-    status: stated
+    status: proved
+  - source: Example, five grammar shapes at nine leaves
+    lean: B1CountChallenge.grammar_nine_count
+    module: B1Count.Solution
+    status: proved
+  - source: Theorem 1, height sequence of a grammar tree
+    lean: B1CountChallenge.grammar_profile
+    module: B1Count.Solution
+    status: proved
+  - source: Theorem 1, reciprocal-height score of a grammar tree
+    lean: B1CountChallenge.grammar_value
+    module: B1Count.Solution
+    status: proved
+  - source: Grammar produces a shape in the original census attaining the stated score
+    lean: B1CountChallenge.value_attained_by_grammar_shape
+    module: B1Count.Solution
+    status: proved

@@ -1,1 +1,0 @@
-The-Anh Vu-Le requested this investigation. OpenAI Codex (GPT-6) identified the exact published hypotheses, developed the bitwise equality rule and multiplicity algorithm, and prepared and checked the manuscript and Lean draft. The canonical arbitrary-tree encoding adapts the Apache-2.0 source from fischer2023-balance.32, commit 1168baba3acee1e0fa3711c769c00b61e132e016.
