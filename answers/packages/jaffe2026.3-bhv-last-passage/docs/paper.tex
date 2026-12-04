@@ -1,0 +1,425 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{When folded walks determine BHV sticking times}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Jaffe's open-book formula identifies the sticking time with the
+last positive passage of folded walks. We give an exact local
+BHV version around a codimension-one population mean. The normal
+folds are the signed lengths of the three resolving clades,
+even for observations outside the incident orthants. Hence the
+walk signs determine every sample-mean resolution after almost
+sure localization. Global finite-time equality can fail, even
+for strictly sticky four-leaf distributions, and their last-passage
+events can have different exponential rates. We bound the
+discrepancy of conditional unsticking probabilities and give
+conditions under which the open-book large-deviation and
+conditional log rates transfer to BHV.
+\end{abstract}
+
+\section{Question and notation}
+Jaffe~\cite[Sections 3.2--3.4 and 4.1--4.2]{jaffe} proves
+a last-passage representation on an open book and uses its
+folded walks to guide a BHV procedure for trifurcations.
+The BHV section leaves the transfer of the open-book theorems
+implicit. Barden, Le and Owen~\cite[Lemmas 5--6 and
+Theorem 3]{blo} characterize the codimension-one mean
+and give sticky limiting laws via tangent-book logarithms.
+We identify the normal coordinate directly and obtain a
+pathwise representation with a quantified localization error.
+
+Use the rooted BHV space on $N\ge3$ leaves with only
+internal clade lengths, as in Jaffe's Section 4.1.
+A point $x$ is specified by its positive compatible clades,
+with edge lengths $x_A$. Let $\sigma$ be a codimension-one
+positive clade set, with nonnegative face $O_\sigma$ and
+relative interior $O_\sigma^\circ$. Its unique trifurcation
+has three disjoint child blocks. Resolving it introduces
+one of three pairwise incompatible clades $B_1,B_2,B_3$,
+each a union of two child blocks. Write
+\[
+ \mathcal U_\sigma=\{x:x_A>0\text{ for every }A\in\sigma\}.
+\]
+Every point in this set is either on $O_\sigma^\circ$
+or in one of the three adjacent binary pages. Use
+$S_N$ for all unresolved trees in the full space.
+
+Define the normal folds
+\begin{equation}\label{eq:fold}
+ X_j(y)=y_{B_j}-\sum_{k\ne j}y_{B_k},
+ \qquad S_{j,n}=\sum_{i=1}^n X_j(Y_i),
+\end{equation}
+where absent clades have length zero. The population
+Fr\'echet function may be anchored by subtracting $d(o,y)^2$
+in each expectation, so we require only $\mathbb E d(o,Y)<\infty$
+for the pathwise results.
+
+\section{Normal derivatives and the exact local rule}
+\begin{lemma}[Base-point invariance of the normal fold]\label{lem:normal}
+For every $x\in O_\sigma^\circ$, every BHV tree $y$, and
+the unit coordinate ray $e_j$ into the $B_j$ page,
+\[
+ \left.\frac{d}{dt}\right|_{t=0+}d(x+t e_j,y)^2=-2X_j(y).
+\]
+In particular, when $y$ contains no $B_k$ the first derivative
+is zero in every resolving direction.
+\end{lemma}
+\begin{proof}
+Clade-coordinate erasure outside a fixed set of clades is
+length nonincreasing: in each orthant it is an ordinary
+Euclidean coordinate projection, and the projections agree
+on faces. Apply this map to the geodesic from $x$ to $y$
+using the union of the endpoint clade sets. It fixes the
+endpoints, and by uniqueness the geodesic lies in that
+induced subcomplex. This is the endpoint-support property
+of BHV geodesics~\cite[Theorem 2.3]{op}.
+
+If $B_k$ occurs in $y$, it is compatible with every clade
+in that union. In the induced subcomplex its coordinate
+therefore factors as an independent half-line. Its length
+along the constant-speed geodesic grows linearly from zero
+to $y_{B_k}$. The initial log vector at $x$ consequently
+has normal component of length $y_{B_k}$ on ray $k$.
+At most one such clade can occur. If none occurs, the
+geodesic has no initial normal coordinate, since any new
+clade compatible with the positive clades of $x$ must
+be one of the $B_k$.
+
+The local tangent cone is the product of the Euclidean
+face tangent space with a tripod. In the tripod, the cosine
+between distinct normal rays is $-1$, and between matching
+rays it is $1$. Taking the first variation of squared
+distance against $e_j$ therefore gives $-2X_j(y)$.
+This identifies the normal coordinate of the folding of
+the tangent log map in Barden--Le--Owen's Lemma 5
+with an explicit clade lookup. Tangential components may
+still depend on the base point and the full geodesic.
+\end{proof}
+
+\begin{theorem}[Localized finite-sample identity]\label{thm:localized}
+Let $F_n$ be the empirical Fr\'echet mean and suppose
+$F_n\in\mathcal U_\sigma$. Then, for each $j$,
+\[
+ F_n\text{ lies in the }B_j\text{ resolution}
+ \quad\Longleftrightarrow\quad S_{j,n}>0 .
+\]
+In particular $F_n\notin S_N$ if and only if
+$\max_j S_{j,n}>0$.
+\end{theorem}
+\begin{proof}
+If $F_n$ is on the face, a positive folded sum would
+give a strictly negative derivative in its corresponding
+page direction by Lemma~\ref{lem:normal}, contradicting
+minimality. If $F_n$ is on page $j$, remove just its
+positive $B_j$ length, giving a point $x$ in
+$O_\sigma^\circ$. When $S_{j,n}\le0$, the derivative
+of the empirical loss along the ray from $x$ to $F_n$
+is nonnegative at zero. Strong convexity of squared
+distance on this ray then makes the loss at $F_n$ strictly
+greater than at $x$, again a contradiction.
+At most one folded sum can be positive because if
+$W_j=\sum_i (Y_i)_{B_j}$ then $S_{j,n}=2W_j-\sum_k W_k$.
+The asserted equivalences follow.
+\end{proof}
+
+If every observation contains the clades of $\sigma$ then
+all empirical means are in $\mathcal U_\sigma$. Indeed the
+incident subcomplex is convex, and isometric to the product
+of a nonnegative orthant with a tripod. Its face coordinates
+of the empirical mean are the ordinary averages, which are
+positive. In that case Theorem~\ref{thm:localized} gives
+Jaffe's open-book equality for every $n$.
+
+\section{General observations, eventual equality and rates}
+Assume the population mean $b=F_\mu$ lies in
+$O_\sigma^\circ$. Sturm's first-moment barycenter
+contraction~\cite[Theorem 6.3]{sturm}, applied to empirical
+and population measures, gives $F_n\to b$ a.s.
+The empirical measures converge in $W_1$ under the first
+moment condition. For instance, truncate to a compact BHV
+ball, use almost-sure weak convergence of empirical measures there,
+and bound the truncation errors by expectations and empirical
+averages of $(d(o,Y)-R)_+$. Thus almost surely
+$F_n\in\mathcal U_\sigma$ eventually, and all the
+equivalences in Theorem~\ref{thm:localized} then hold
+simultaneously for all subsequent times.
+
+Each drift $\mathbb E X_j$ is nonpositive by the first
+variation at $b$. The derivative and expectation can be
+interchanged by a local Lipschitz bound dominated by a
+constant plus $d(o,Y)$. Negative-drift walks have finite
+last positive passage by the strong law. An integrable
+mean-zero nonconstant walk oscillates almost surely,
+whereas an identically zero walk never enters $(0,\infty)$.
+It follows that the empirical mean eventually stays unresolved
+almost surely if and only if each nonconstant normal walk
+has strictly negative drift. This includes the degenerate
+case of zero folds.
+
+Define $T=1+\sup\{m\ge1:F_m\notin S_N\}$, with the
+supremum of an empty excursion set taken to be zero.
+Let $L=1+\sup\{m\ge1:\max_j S_{j,m}>0\}$.
+For a fixed $n$, define the localization failure event
+\[
+ E_n=\{F_m\notin\mathcal U_\sigma\text{ for some }m\ge n\},
+ \quad \eta_n=\mathbb P(E_n\mid Y_1,\dots,Y_n).
+\]
+The symmetric difference of $\{T>n\}$ and $\{L>n\}$ is
+contained in $E_n$. Thus both their unconditional probabilities
+and their conditional probabilities differ by at most
+$\mathbb P(E_n)$ and $\eta_n$, respectively.
+For each fixed $k$, $\eta_n\le\mathbb P(E_k\mid
+Y_1,\dots,Y_n)$ when $n\ge k$. Martingale convergence
+and $E_k\downarrow\varnothing$ almost surely show
+$\eta_n\to0$ a.s.
+
+For each fold let $h_j(x)$ be the probability a walk
+started at $x$ ever becomes strictly positive, allowing
+time zero. Conditioning on the current sample gives
+\[
+ \max_j h_j(S_{j,n})-\eta_n
+ \ \le\ \mathbb P(T>n\mid Y_1,\dots,Y_n)
+ \ \le\ \sum_j h_j(S_{j,n})+\eta_n.
+\]
+Only independence of future observations from the current
+sample is used. The walks can be dependent across $j$.
+
+\begin{theorem}[Bounded-support localization]\label{thm:tail}
+Suppose $d(Y,b)\le R$ almost surely, with $0<R<\infty$,
+and let $a=\min_{A\in\sigma}b_A>0$ for nonempty $\sigma$.
+Put $\beta=a^2/(8R^2)$. For $n\ge32R^2/a^2$,
+\[
+ \mathbb E\eta_n=\mathbb P(E_n)\le
+      \frac{e^{-\beta n}}{1-e^{-\beta}}.
+\]
+If $\sigma$ is empty then $\eta_n=0$ because the entire
+BHV space is the relevant tripod.
+\end{theorem}
+\begin{proof}
+A single clade-length coordinate is one-Lipschitz by
+the same length comparison over orthants as coordinate
+erasure. Thus $d(F_m,b)<a$ implies that every $A\in\sigma$
+remains positive. Empirical means lie in the convex ball
+of radius $R$ about $b$, since projecting any point onto
+this ball cannot increase its distance to the observations.
+Replacing one datum moves the empirical mean by at most
+$2R/m$ by Sturm's contraction.
+
+For the expected deviation write $f$ for the population
+squared-distance loss and $f_m$ for the empirical loss.
+Sturm's variance inequality gives
+\[
+ \mathbb E d(F_m,b)^2
+ \le \mathbb E[f(F_m)-f(b)]
+ \le \mathbb E[f(F_m)-f_m(F_m)].
+\]
+The second inequality uses empirical optimality and
+$\mathbb E f_m(b)=f(b)$. Replace the $i$th observation by
+an independent copy $Y_i'$ to make an empirical barycenter
+$F_m^{(i)}$. Exchangeability expresses the expected gap
+as the average of
+$\mathbb E[d(F_m,Y_i')^2-d(F_m^{(i)},Y_i')^2]$.
+Both distances are at most $2R$, so the bound on the motion
+of the empirical mean gives $8R^2/m$. Thus
+$\mathbb E d(F_m,b)\le\sqrt{8}R/\sqrt m$.
+
+Apply bounded differences to $d(F_m,b)$, with changes
+at most $2R/m$ in each of its $m$ independent arguments.
+For $m\ge32R^2/a^2$ the expected distance is at most
+$a/2$. The probability of distance at least $a$ is
+at most $e^{-ma^2/(8R^2)}$. Sum over $m\ge n$.
+\end{proof}
+
+\paragraph{Transfer of the open-book rates.}
+Map an observation to the tripod point at radius $y_{B_j}$
+on ray $j$ when a resolving clade is present, and to
+the origin otherwise. The folded walk of this pushforward
+law is exactly~\eqref{eq:fold}. Hence under Jaffe's strict
+drift, Cr\'amer-root and nonlattice hypotheses,
+his Theorem 3.4 applies to $L$. Let $\alpha$ be the
+minimum large-deviation exponent in that theorem.
+If $\beta>\alpha$, Theorem~\ref{thm:tail} makes the
+absolute error $o(n^{-1/2}e^{-\alpha n})$. The same
+upper and lower asymptotic bounds apply to $\mathbb P(T>n)$.
+
+Write $\theta_j>0$ for the Cr\'amer root of $X_j$ and
+$\lambda=\min_j[-\theta_j\mathbb E X_j]$.
+By the strong law and the Cr\'amer--Lundberg approximation
+in Jaffe's Section 2, the conditional folded-walk event has
+log probability $-\lambda n+o(n)$ almost surely.
+For any $b_0<\beta$, Markov's inequality and
+Borel--Cantelli give $\eta_n\le e^{-b_0 n}$ eventually
+almost surely. When $\beta>\lambda$, choose
+$\lambda<b_0<\beta$ to see that the conditional BHV
+and folded-walk probabilities have ratio tending to one.
+This transfers the conditional log exponent in this
+regime. Jaffe's Proposition 3.8 also transfers to the
+uncorrected output $\widehat p_n$ of Algorithm 2: apply it
+first on the tripod to the conditional probability $p_n^L$
+for $L$, then use $\log p_n^T-\log p_n^L=o(1)$ a.s.
+and $\log p_n^T\sim-\lambda n$ a.s. to obtain
+\[
+ \frac{\log\widehat p_n-\log p_n^T}{\log p_n^T}
+ =O_P(n^{-1/2}).
+\]
+Bounded support gives the exponential moment hypothesis
+of Proposition 3.8, and its remaining strict drift,
+Cr\'amer-root and nonlattice hypotheses still apply.
+For book-supported observations with all face coordinates
+positive the transfer is exact without a localization rate
+comparison. This statement concerns the uncorrected
+estimator; it gives no additional bootstrap bias claim.
+
+\section{Four-leaf finite-time counterexample}
+Let $N=4$, $\sigma=\{\{1,2\}\}$ and use the three
+resolving clades $\{1,2,3\}$, $\{1,2,4\}$ and
+$\{3,4\}$. Let $G_j$ have $\sigma$ length 10 and
+$B_j$ length 1. Let $Q$ have positive clades
+$\{1,3\}$ and $\{1,3,4\}$, both of length 1.
+The tree $Q$ is binary and contains none of the three
+resolving clades, so all its normal folds vanish.
+Let $\mu$ give mass $1/100$ to $Q$ and distribute the
+remaining mass equally over the three $G_j$.
+
+The mean of the three equally weighted $G_j$ is the
+face point with length 10. The distance from any $G_j$
+to $Q$ is less than 12 by the path through the origin.
+The contraction bound moves the population mean by at
+most $12/100$ after adding the mass at $Q$, so it retains
+the clade $\{1,2\}$. Its three normal drifts all equal
+$-(99/100)/3$; Theorem~\ref{thm:localized}'s convexity
+argument applied to the population loss puts it on the
+relative interior of $\sigma$.
+
+Now consider the positive-probability initial sample
+consisting of 200 copies of $Q$, followed by three
+rounds of $G_1,G_2,G_3$ in that order. At time 209 its
+empirical mean is at distance at most $108/209<1$
+from $Q$, by contracting to the point mass at $Q$.
+It retains both positive clades of $Q$ and is resolved.
+By contrast, the folded walks had their last positive
+time of this prefix at 201 and are all $-3$ at 209.
+
+The three marginal steps take values $+1,-1,0$ with
+probabilities $(99/100)/3$, $2(99/100)/3$ and $1/100$.
+The Cr\'amer root is $\log 2$. Lundberg's bound implies
+that the probability any of the three walks ever becomes
+positive again after this prefix is at most $3\cdot2^{-3}$.
+Consequently with positive probability $T>209$ while
+$L\le209$, despite strict stickiness and eventual
+local agreement. Even on the same observed prefix,
+the conditional true and folded-walk unsticking
+probabilities differ, since the former is one and the
+latter is at most $3/8$.
+
+\section{Failure of the exponential transfer without a hypothesis}
+Use the same topology $\sigma$, resolutions and foreign
+topology $Q$, with the following changes. Set both lengths
+of $Q$ to $M=100{,}000$. In each book observation replace
+the resolving length by an independent $U$ uniform on
+$[1,2]$, keeping the face length at 10. Draw the foreign
+tree with probability $p=1/M$, and otherwise draw from
+the three book pages equally. The book-only population
+mean is the same face point as before. Coupling $Q$
+to a book draw costs at most $\sqrt{104}+\sqrt2 M$.
+Thus the population mean retains $\sigma$ because its
+displacement is at most $p(\sqrt{104}+\sqrt2 M)<2$.
+The folds have drift $-(1-p)/2$, which again puts the
+mean on the face. Their distribution has both signs, a
+nonlattice positive component and all exponential moments.
+
+Write $c=20/M$. In any sample with foreign fraction
+$q\ge c$, replace each book observation by the face point
+with length 10. The new empirical mean is the weighted
+two-point barycenter on the geodesic to $Q$, at fraction
+$q$ from the face point. This geodesic passes through the
+origin: in the four-leaf link each clade of $Q$ has link
+distance at least $\pi$ from the face ray $\{1,2\}$, and
+the interior of the $Q$ quadrant is reached by adding its
+positive angular offset. In the $Q$ quadrant each length
+at the weighted barycenter is consequently
+\[
+ \frac{q(10+\sqrt2 M)-10}{\sqrt2}
+ \ \ge\ 20-10/\sqrt2\ >\ 2.
+\]
+Contracting the original sample to this two-point sample
+changes its barycenter by at most 2. Both clades of $Q$
+therefore survive. At time $n$, the probability of such a
+sample is a binomial upper tail. Given an arbitrary prefix
+of length $n$, the probability of seeing at least $2cn$
+foreign trees in the next $n$ draws also bounds
+$\mathbb P(T>n\mid Y_1,\ldots,Y_n)$ from below, by applying
+the same criterion at time $2n$. The binomial rates of
+these lower bounds are $D(c\Vert p)$ and $D(2c\Vert p)$,
+respectively, where $D(u\Vert p)$ is binary relative entropy.
+For $p<u<1$, $D(u\Vert p)<u\log(u/p)$, so both
+rates are below $(40/M)\log40<0.002$.
+
+In contrast, for a book draw its fold $X$ lies in $[-2,2]$
+and has mean $-1/2$. Taylor's bound gives
+\[
+ \mathbb E e^{X/10}
+ \le 1-\tfrac1{20}+\tfrac{2}{100} e^{1/5}
+ < 0.975 .
+\]
+For the mixture the moment is below $0.9875$, since
+$p<1/2$ and the foreign fold vanishes. Chernoff's bound
+and a union over times and pages give
+$\mathbb P(L>n)\le 3(0.9875)^n/(1-0.9875)$,
+whose rate is at least $0.0125$. The common positive
+Cr\'amer root satisfies $\theta>1/10$, so the conditional
+log rate for $L$ is $\lambda=\theta(1-p)/2>0.025$ a.s.
+Consequently neither the unconditional nor the conditional
+open-book exponential rate can transfer to $T$ for this
+bounded, strictly sticky, nonlattice law. In particular,
+the uncorrected plug-in estimator is relatively
+log-consistent for the folded probability here and has a
+strictly incorrect exponent for the BHV probability.
+
+\paragraph{Checks and credits.}
+The reference computes fold scores by clade comparison.
+The verifier uses the independent metric cone over the
+four-leaf link graph to check 8,100 directional
+derivatives, product-book loss and the explicit
+counterexample bounds, including the separated rates. Adam Quinn Jaffe posed the
+BHV extension question. The-Anh Vu-Le directed the
+research. OpenAI Codex drafted the manuscript, checks
+and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{jaffe}
+A. Q. Jaffe. Phylogenetic inference and the stickiness
+of Fr\'echet means, via precise asymptotics of an embedded
+random walk. 2026.
+\href{https://arxiv.org/abs/2609.24816}{arXiv:2609.24816}.
+
+\bibitem{blo}
+D. Barden, H. Le and M. Owen.
+Limiting behaviour of Fr\'echet means in the space
+of phylogenetic trees.
+\emph{Annals of the Institute of Statistical Mathematics}
+70, 99--129, 2018.
+\href{https://doi.org/10.1007/s10463-016-0582-9}{doi:10.1007/s10463-016-0582-9}.
+
+\bibitem{op}
+M. Owen and J. S. Provan.
+A fast algorithm for computing geodesic distances in tree space.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+8(1), 2--13, 2011.
+\href{https://arxiv.org/abs/0907.3942}{arXiv:0907.3942}.
+
+\bibitem{sturm}
+K.-T. Sturm. Probability measures on metric spaces of
+nonpositive curvature. \emph{Contemporary Mathematics}
+338, 357--390, 2003.
+\href{https://doi.org/10.1090/conm/338/06080}{doi:10.1090/conm/338/06080}.
+\end{thebibliography}
+\end{document}
