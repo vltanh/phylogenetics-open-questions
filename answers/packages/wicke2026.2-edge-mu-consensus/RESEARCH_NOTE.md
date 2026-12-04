@@ -1,0 +1,13 @@
+# Source and scope
+
+Wicke, Baños, Holtgrefe, Allman, Ané and Gascuel, *Consensus Methods for Trees of Blobs and Level-1 Phylogenetic Networks*, Section 4, pp. 30–31, pose a distance-based network median as an alternative to their L1N component-set approach. The discussion cites the edge-μ measure. [Original preprint](https://doi.org/10.64898/2026.10.31.763369)
+
+Maxfield, Xu and Ané, *A Dissimilarity Measure for Semidirected Networks*, IEEE/ACM TCBB 22(2), 684–696 (2025), Definitions 13–14, Sections IV–V, define the edge features and their multiset symmetric difference. In the fully directed single-root restriction, every directed edge contributes a singleton vector set with the appropriate tree or hybrid tag. The one root component contributes the tagged root vector. The metric result in Theorem 2 applies on their strongly tree-child class. The optimizer uses the dissimilarity formula and its multiset multiplicities directly. [Journal article](https://doi.org/10.1109/TCBBIO.2025.3534780) · [Full primary manuscript](https://arxiv.org/abs/2405.16035)
+
+The all-state GitHub pull request searches for the stable ID and for edge-μ network median terminology found no prior matching optimizer. The neighbouring component-set answer addresses the native symmetric component distances. The quarnet answer handles induced four-taxon profiles. Marchand et al.'s work on contraction and expansion of phylogenetic networks addresses agreement through graph edits. Their optimization has a different distance and feasible set. [Component-set PR](https://github.com/vltanh/phylogenetics-open-questions/pull/1836) · [Marchand et al.](https://doi.org/10.1186/s13015-025-00283-9)
+
+The candidate domain here fixes the rooted tree of blobs and exactly one hybrid exit in every designated blob. All circular orders compatible with those choices are admissible. The profile uses the same taxa, with arbitrary rooted, single-root networks. Input rooted scaffolds and hybrid exits may differ from those of the candidates. Profile weights are nonnegative with positive sum.
+
+The least common ancestor in the fixed scaffold routes each potential variable tagged vector to its own blob. The selected variable vectors in any completion have multiplicity one relative to the fixed background. Precomputed profile thresholds give their exact loss increments. Two complementary subset lists solve each blob. A six-taxon nested example shows why the current decomposition fixes hybrid exits.
+
+Outcomes are recorded as Partial. Joint optimization of scaffold and hybrid exits, among networks with root uncertainty, and over broader network families remains open here.
