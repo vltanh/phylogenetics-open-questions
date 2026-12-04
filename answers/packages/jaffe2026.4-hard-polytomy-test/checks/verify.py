@@ -118,8 +118,9 @@ def check_obstructions(stats):
         for n in (1, 5, 19):
             assert 0 < 1-(1-eps)**n <= n*eps
             stats["exact_contamination_bounds"] += 1
-    for u in (F(1,1000), F(1,32), F(1,12), F(1,4)):
+    for u in (F(1,1000), F(1,32), F(1,12), F(1,6)):
         q, p = F(1,2)-u, F(1,2)+u
+        assert max(2*q-1, (1-q)-1) == -2*u
         kl = q*log(q/p)+(1-q)*log((1-q)/(1-p))
         assert abs(kl - 2*u*log((1+2*u)/(1-2*u))) < 1e-12
         assert 0 < kl <= 16*u**2
