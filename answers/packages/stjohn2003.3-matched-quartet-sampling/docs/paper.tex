@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=1.04in]{geometry}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\title{What changes when quartets are sampled from larger JC69 trees?}
+\author{Formal Phylogenetics}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An exact four-taxon sampler reproduces the marginal quartet
+experiment of St.~John, Warnow, Moret and Vawter without simulating
+a larger tree. At 500 sites and their high edge-rate scale,
+corrected four-point inference and multistart JC69 likelihood
+tie on the direct four-taxon sample, while the former leads by
+5.96 percentage points on induced quartets from 40 taxa.
+The same shift produces a change of scale in the sequence
+requirement. At fixed bounded positive original edge lengths the
+site count needed for any fixed average accuracy above chance
+and below one is exponential in the square root of the original
+taxon count.
+\end{abstract}
+
+\section{The question and the historical comparison}
+St.~John, Warnow, Moret and Vawter~\cite[Sections~5.1 and~6.1,
+Figure~6(a)]{stjohn} observed that at high evolutionary rates,
+local neighbor joining (NJ) tended to give more correct quartets
+than their local maximum-likelihood (ML) implementation.
+They proposed a controlled comparison in which four-taxon trees
+would be sampled to reproduce the induced quartet distribution
+from larger model trees. Their study draws a uniformly random
+binary leaf-labeled topology and then samples lengths on its
+edges, with a common scale for a given rate condition
+\cite[Sections~4.1--4.4]{stjohn}.
+
+The earlier comparison cited in Section~6.1 needs a correction.
+Huelsenbeck and Hillis~\cite[p.~252, Methods Examined]{hh}
+explicitly excluded maximum likelihood. They varied two groups
+of branch lengths on direct four-taxon trees and fixed counts
+of variable characters, while retaining constant patterns for
+distance computations. Thus their results supply an earlier
+sampling design and NJ measurements. Huelsenbeck's later
+four-taxon studies~\cite{h95a,h95b} did compare likelihood with
+distance methods. The latter uses the three fixed model trees in
+Figure~1 and a range of substitution models (Table~2), with ML
+ahead in 29 of 36 comparisons for which both fitted models
+matched the generating model. The branch-length design and
+some model assumptions differ from the 2003 study.
+
+\section{The exact four-taxon sampling law}
+There are three unrooted binary topologies on four labeled taxa.
+For an induced quartet, index its five paths by their four
+pendant endpoints and the internal path. Each path comprises
+one or more original edges. Let \(M_n=(M_{n,1},\ldots,M_{n,5})\)
+be their edge counts and \(S_n=\sum_j M_{n,j}\).
+The original edge lengths are sampled independently from the
+same law independently of topology. JC69 uses a uniform root,
+independent identical sites, and length in expected substitutions
+per site.
+
+\begin{theorem}\label{thm:exact}
+For a fixed four-set in a uniform binary unrooted tree on \(n\)
+labeled leaves, the induced topology is uniform and independent
+of the counts. Start with counts \((1,1,1,1,1)\) at \(n=4\).
+At each step from \(k\) to \(k+1\), add to count \(j\) with
+probability \(M_{k,j}/(2k-3)\), and otherwise leave the counts
+unchanged. The resulting counts have the induced law.
+Conditional on \(S_n=s\), the counts are uniform over the
+positive five-part compositions of \(s\).
+Conditional on the counts, the five induced edge lengths are
+independent sums of the corresponding numbers of original edge
+lengths. Simulating the stationary JC69 model directly on this
+weighted quartet gives the joint law of its true topology and
+four restricted sequences in the \(n\)-taxon experiment.
+\end{theorem}
+
+\begin{proof}
+Start with a uniform quartet. Insert each remaining taxon by
+choosing a uniform edge, subdividing it, and attaching the new
+taxon to the subdivision vertex. The insertion sequence is uniform
+on final labeled trees because deleting the last taxon and suppressing
+its former neighbor is the unique inverse of each step. A binary
+unrooted tree on \(k\) leaves has \(2k-3\) edges. An insertion
+on a quartet path increments just that path count. One off those
+paths changes none. Hence the chance of an increment depends only
+on the current total \(S_k\). Given an increment, the path is
+chosen with probability proportional to its count.
+The path choices at the increment times form a P\'olya urn
+with five initial units and are independent of the increment
+schedule. After \(u=s-5\) increments the probability of a given
+increment string with path occupation \(u_1,\ldots,u_5\) is
+\(\prod_j u_j!/(5^{\overline u})\), with rising factorial
+\(x^{\overline u}=x(x+1)\cdots(x+u-1)\).
+Multiplying by its multinomial number of orderings gives a
+constant over all compositions.
+
+The lengths on disjoint paths have independent conditional
+sums. Marginalizing off-quartet subtrees removes their transition
+factors. Stationarity and reversibility allow rooting the tree
+on the retained subtree. Suppressing degree-two nodes composes
+JC69 matrices, so each path has transition equal to the JC69
+matrix at the sum of its lengths. This argument applies
+independently at each site conditional on the weighted tree.
+\end{proof}
+
+Taxon exchangeability gives the same marginal law for a
+uniformly chosen four-set. Thus the sampler also gives the
+expected average accuracy of any fixed estimator that takes
+only four sequences, with uniform randomized relabeling if
+necessary. An all-quartet panel from one large alignment has
+dependence across its calls, so its joint law and sampling
+variance differ from those of independent quartet simulations.
+
+\section{Average site complexity}
+The reduced-tree law is the discrete counterpart of the
+Brownian continuum random tree's reduced-tree density
+in Aldous~\cite[Lemma~21, equation~(33)]{aldous}. The proof below
+uses the finite count chain to obtain the scaling and its
+normalization for the present sampler.
+
+\begin{theorem}\label{thm:limits}
+The total \(S_n/\sqrt{2n}\) converges in law to \(\chi_6\).
+Jointly the proportions \(M_n/S_n\) converge to an independent
+\({\rm Dirichlet}(1,1,1,1,1)\) random vector. For bounded i.i.d.\
+edge lengths of mean \(\mu>0\), the vector of physical quartet
+lengths divided by \(\sqrt{2n}\) thus converges to the product
+of those two random variables scaled by \(\mu\).
+\end{theorem}
+
+\begin{proof}
+For each integer \(r\ge1\), a transition of the total count gives
+\[
+ {\mathbb E}[S_{k+1}^{\overline r}\mid S_k]
+  =\left(1+\frac{r}{2k-3}\right)S_k^{\overline r}.
+\]
+This uses \((s+1)^{\overline r}-s^{\overline r}
+=r s^{\overline r}/s\). Iterating from \(S_4=5\) yields
+\[
+ {\mathbb E}S_n^{\overline r}
+ =5^{\overline r}
+ \frac{\Gamma(n+(r-3)/2)\Gamma(5/2)}
+ {\Gamma(n-3/2)\Gamma((5+r)/2)} .
+\]
+Upon division by \((2n)^{r/2}\), the limit is
+\(2^{r/2}\Gamma(3+r/2)/\Gamma(3)\), by the gamma ratio
+and duplication identities. The same limits hold for ordinary
+moments because the difference is a polynomial of lower degree.
+These are the moments of the moment-determinate distribution
+\(\chi_6\), giving convergence by the method of moments.
+Conditionally on \(S_n=s\), the proportions form the uniform
+composition grid in the simplex. Its normalized counting
+measure tends to the uniform distribution on the simplex as
+\(s\to\infty\). Because \(S_n\to\infty\) in probability, the
+joint limit is the product with the \(\chi_6\) law. For bounded
+edge lengths the conditional variance of a length sum minus
+\(\mu M_{n,j}\) is \(\sigma^2 M_{n,j}\), whose expectation is
+\(O(\sqrt n)\). This difference divided by \(\sqrt n\) tends
+to zero in probability.
+\end{proof}
+
+\begin{theorem}\label{thm:threshold}
+Suppose original branch lengths are supported on a fixed interval
+\([a,b]\) with \(0<a\le b<\infty\). Let \(L_n\) be the number of
+sites in the restricted quartet alignment. If
+\(\log L_n=o(\sqrt n)\), the average success probability of any
+estimator restricted to those four sequences tends to \(1/3\)
+when it always returns one of the three topologies.
+More generally, for every target \(p\in(1/3,1)\) there are
+constants \(c,C>0\) such that for large \(n\) no such
+estimator attains \(p\) at \(L_n\le e^{c\sqrt n}\), and corrected
+four-point attains \(p\) at \(L_n\ge e^{C\sqrt n}\).
+\end{theorem}
+
+\begin{proof}
+For one site, write \(r_i=e^{-4\ell_i/3}\) for the pendant
+correlations, \(r=\max_i r_i\), and \(Y_i\) for the four pendant
+attachment states. Given the \(Y_i\) the probability of pattern
+\(x\) is
+\[
+ 4^{-4}\prod_{i=1}^4(1+r_i(4{\bf1}_{Y_i=x_i}-1)).
+\]
+After averaging over hidden states the linear terms vanish,
+since each \(Y_i\) is uniform. The absolute difference from
+\(4^{-4}\), divided by \(4^{-4}\), is at most
+\((54+108+81)r^2=243r^2\), bounding each factor's nonconstant
+coefficient by 3. Therefore the single-site KL divergence
+from uniform is at most the chi-square divergence
+\(243^2r^4\). By additivity and Pinsker's inequality the
+total variation distance for \(L_n\) sites is bounded above by
+\[
+ \min\left(1,\frac{243}{\sqrt2}\sqrt{L_n}
+                  e^{-8\ell_{\min}/3}\right),\qquad
+ \ell_{\min}=\min_i\ell_i .
+\]
+In the experiment replacing the four-sequence data by independent
+uniform states, the topology is independent of the data and
+uniform, so every always-resolving estimator has success \(1/3\).
+The difference of the original and replaced success probabilities
+is at most the expectation of this conditional TV bound.
+By Theorem~\ref{thm:limits}, \(\ell_{\min}/\sqrt n\)
+has a strictly positive limiting random variable. For any
+\(p>1/3\) choose a small \(d>0\) such that the limiting
+probability of \(\ell_{\min}<d\sqrt n\) is below \(p-1/3\).
+On \(\ell_{\min}\ge d\sqrt n\) the bound tends to zero if
+\(\limsup_n \log L_n/\sqrt n<16d/3\).
+Varying \(d\) gives the subexponential assertion as well.
+
+For the upper bound, choose \(B\) large enough that
+\(S_n\le B\sqrt n\) has probability exceeding \(p\) by a
+constant for large \(n\). On this event, every pair distance
+is at most \(bB\sqrt n\), and the true central edge is at
+least \(a\). A pair at distance \(D\) has mismatch probability
+\(3(1-v)/4\) with \(v=e^{-4D/3}\).
+If its mismatch frequency differs by at most
+\(\tfrac34 v(1-e^{-4a/9})\) from the mean, the JC69
+correction is finite and has absolute error at most \(a/3\).
+The bound follows by placing the estimated correlation in
+\([ve^{-4a/9},ve^{4a/9}]\); the larger endpoint uses
+\(2-e^{-u}\le e^u\). Hoeffding's inequality and a union bound
+over six pairs give a conditional error at most
+\(12\exp(-c_a L_n e^{-8bB\sqrt n/3})\) for \(c_a>0\).
+The true four-point sum leads its alternatives by at least \(2a\)
+and remains the unique minimum when each estimate is within
+\(a/3\). Choosing \(C>8bB/3\) proves the upper assertion.
+\end{proof}
+
+For a directly generated four-taxon tree with lengths in
+\([a,b]\), the upper calculation uses a constant maximum
+distance, and its error tends uniformly to zero as the number
+of sites grows. Thus fixed rate scaling in the larger-tree
+sampler makes a substantive difference before choosing an
+estimator. The lower bound concerns a random local quartet,
+whereas using information from other taxa or choosing only
+short quartets is a different experiment.
+
+\section{Matched finite-sample comparison}
+We compared nine combinations of source sizes and scales,
+each with 1024 independently drawn quartet trees and 500 i.i.d.\
+sites per tree. The five direct lengths at \(n=4\) and the
+original edge lengths of each generated \(n\)-tree both follow
+the uniform distribution on integers 1 through 1000 scaled
+by \(\alpha\). The exact sampler in Theorem~\ref{thm:exact}
+simulates only the induced quartet. Source size therefore
+changes only the distribution of its five branch lengths.
+The topology, site count, fitted JC69 model and numerical
+procedures are held fixed.
+
+Four-point inference compares the JC69-corrected pair sums.
+At empirical correlation at most zero we use a common floor
+\(1/(3L)\), lower than any positive empirical correlation.
+We also report the gap conditional on all correlations being
+positive. Likelihood fitting compares the optimized five-edge
+JC69 objective on the three topologies. The objective uses
+the 15 equality classes of site patterns, preserving the
+likelihood ordering because their multiplicities do not depend
+on the parameters. Expanding JC69 on the group
+\(\mathbb Z_2^2\) gives a multilinear polynomial in the five
+edge correlations. We fit each topology using four
+L-BFGS-B starts with analytic gradients on \([0,1-10^{-8}]^5\).
+Both methods share credit uniformly across tied topologies,
+using tolerance \(10^{-12}\) in four-point scores and
+\(10^{-7}\) in per-site log likelihood. The optimization is a
+numerical approximation. We repeated the highest-rate endpoints
+on the identical data with eight starts as a sensitivity check.
+
+\begin{center}
+\begin{tabular}{r r r r r r}
+\toprule
+\(\alpha\)&\(n\)&NJ (\%)&ML fit (\%)&Gap (pp)&Paired 95\% interval (pp)\\
+\midrule
+.0005&4&96.29&96.29&0.00&[\(-0.64\), \(0.64\)]\\
+.0005&5&96.19&96.35&\(-0.16\)&[\(-0.68\), \(0.35\)]\\
+.0005&10&94.43&93.33&1.11&[\(0.29\), \(1.92\)]\\
+.0005&20&82.81&80.44&2.38&[\(0.82\), \(3.93\)]\\
+.0005&40&74.17&68.21&5.96&[\(4.18\), \(7.74\)]\\
+.0001&4&97.66&97.66&0.00&[\(-0.42\), \(0.42\)]\\
+.0001&40&97.17&97.30&\(-0.13\)&[\(-0.75\), \(0.49\)]\\
+.000001&4&47.59&47.79&\(-0.20\)&[\(-0.78\), \(0.39\)]\\
+.000001&40&69.08&70.08&\(-1.01\)&[\(-2.10\), \(0.08\)]\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Intervals are normal approximations for paired accuracy differences
+across independent samples, without simultaneous adjustment.
+At high rate, the measured NJ advantage increases from zero on
+direct four-taxon draws to 5.96 percentage points at \(n=40\).
+When all empirical corrections were finite, the gaps at
+\(n=10,20,40\) were 1.13, 2.21 and 4.28 points.
+Those conditions held in 97.56\%, 69.34\%, and 34.57\% of
+replicates, respectively. The eight-start sensitivity gives a
+5.83-point gap at \(n=40\) and zero at \(n=4\).
+Low-rate point estimates favor likelihood slightly, with
+intervals including zero.
+
+In a follow-up control, we draw the total quartet length from its
+\(n=40\) induced law and independently draw direct quartet
+proportions, then use their product as the edge lengths.
+With eight starts this gives a 5.31-point gap (interval 3.58 to
+7.03 points), with 2.71 points among replicates with finite
+corrections. Thus changing the total-length law alone suffices
+for a substantial advantage under these procedures. The
+experiment provides evidence for the proposed sample-space
+effect. The table does not establish the ordering for globally
+optimized quartet likelihood, identify the cause of every
+historical numerical difference, or replicate the original
+implementations.
+
+\paragraph{Credits.}
+Katherine St.~John, Tandy Warnow, Bernard M.~E. Moret and
+Lisa Vawter posed the question. The-Anh Vu-Le directed the
+research. OpenAI Codex developed the proofs, experiment and
+draft formalization.
+
+\begin{thebibliography}{9}
+\bibitem{stjohn} K.~St.~John, T.~Warnow, B.~M.~E.~Moret, and L.~Vawter.
+Performance study of phylogenetic methods: (unweighted) quartet methods
+and neighbor-joining. \emph{Journal of Algorithms} 48(1), 173--193, 2003.
+\href{https://doi.org/10.1016/S0196-6774(03)00049-X}{DOI}.
+\href{https://www.cs.unm.edu/~moret/jalgs.pdf}{Author manuscript}.
+\bibitem{hh} J.~P.~Huelsenbeck and D.~M.~Hillis.
+Success of phylogenetic methods in the four-taxon case.
+\emph{Systematic Biology} 42(3), 247--264, 1993.
+\href{https://doi.org/10.1093/sysbio/42.3.247}{DOI}.
+\bibitem{h95a} J.~P.~Huelsenbeck. Performance of phylogenetic methods in simulation.
+\emph{Systematic Biology} 44(1), 17--48, 1995.
+\href{https://doi.org/10.1093/sysbio/44.1.17}{DOI}.
+\bibitem{h95b} J.~P.~Huelsenbeck. The robustness of two phylogenetic methods:
+four-taxon simulations reveal a slight superiority of maximum likelihood
+over neighbor joining. \emph{Molecular Biology and Evolution} 12(5),
+843--849, 1995. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040261}{DOI}.
+\bibitem{aldous} D.~Aldous. The continuum random tree III.
+\emph{Annals of Probability} 21(1), 248--289, 1993.
+\href{https://www.stat.berkeley.edu/~aldous/Papers/CRT3.pdf}{Paper}.
+\end{thebibliography}
+\end{document}
