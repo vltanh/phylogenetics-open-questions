@@ -1,0 +1,309 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\gap}{\mathtt{-}}
+\newcommand{\one}{\mathbf{1}}
+\title{Dependent indel columns with an exact likelihood for fixed phylogenetic alignments}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI assistance)}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Rivas and Eddy proposed relaxing the column independence of their gap-extended
+phylogenetic likelihood. We construct a model on ordered alignments in which
+consecutive columns may share an insertion origin and deletion runs persist
+independently on different edges. The root sequence retains its original geometric
+length prior, and an independent pairwise restriction recovers their generative
+formula. For a given tree and observed alignment we compute the likelihood
+including every possible position and length of all-gap runs. The computation
+is linear in observed length for fixed hidden dimension and admits a certified
+tensor-product truncation. A family with \(k\) persistent branches needs \(2^k\)
+states in any homogeneous linear representation of its observable series.
+\end{abstract}
+
+\section{Source and model}
+
+Rivas and Eddy \cite{rivas}, Discussion p.~18, ask how to relax column
+independence and mention context-dependent substitution and residue distributions
+as examples (their reference 83 is Hwang and Green \cite{hwang}). The immediate
+issue on that page is a single indel affecting several adjacent residues. We
+address this issue on a fixed alignment and a finite rooted tree. The
+construction retains a unique origin for every latent column, finite-letter
+substitution on each edge, exact pruning conditional on the origin, and
+a geometric prior on root sequence length. We use endpoint probabilities
+on fixed edges. Edge subdivision in elapsed time, alignment search, and
+substitution rates depending on neighboring residues are outside the model.
+
+Let \(V\) be the vertices of the tree, \(r\) the root and \(\Sigma\) a finite
+nonempty alphabet. Fix sampled vertices, normally the leaves, and regard a
+latent column as their joint pattern in \((\Sigma\cup\{\gap\})^n\). Let
+\(B\subseteq V\) contain \(r\); a nonroot \(v\in B\) denotes an insertion
+on the edge entering \(v\). Each latent column has one forced residue at its
+origin \(v\) with distribution \(\nu_v\); vertices outside its subtree
+have a gap. Within the subtree a gap is absorbing for this column. A
+parent residue is deleted on edge \(e\) with probability \(d_e\), or
+retained and substituted using a stochastic matrix \(S_e\). Outside a set
+\(H\) of \(k\) persistent edges, \(d_e=\gamma_e\) is fixed. On \(H\)
+deletion is determined by a mask bit \(z_e\), so \(d_e=z_e\).
+
+The state before producing a column is \(s=(o,z)\), for \(o\in B\)
+the previous origin and \(z\in\{0,1\}^H\) the previous mask. For
+\(0<p<1\), \(0\leq\iota_o<1\), and origin distributions \(q_o\) on
+\(B\setminus\{r\}\), put
+\[
+ U(o,r)=(1-\iota_o)p,\qquad U(o,v)=\iota_o q_o(v)\quad(v\ne r),\qquad
+ t(o,z)=(1-\iota_o)(1-p).
+\]
+For \(B=\{r\}\) set \(\iota_r=0\) and omit the insertion terms.
+Initially the previous origin is \(r\) without emitting a column.
+Independently of the origins and other edges, the persistent mask on
+edge \(e\) starts at the stationary distribution
+\(\pi_e=(1-\gamma_e,\gamma_e)\) and advances at every generated column by
+\[
+ K_e=\lambda_e I+(1-\lambda_e)\one\pi_e,\qquad 0\leq\lambda_e<1.
+\]
+Let \(\alpha\) be the initial row distribution and
+\(W=U\otimes\bigotimes_{e\in H}K_e\). The process moves to
+\(s'=(o',z')\) with weight \(W(s,s')\) and emits a column with law
+\(f_{s'}(x)\) defined by the tree. It terminates from state \(s\)
+with probability \(t(s)\). Each row of \(W\) sums to \(1-t(s)\), and
+\(\min_s t(s)>0\) ensures almost sure termination. Erase all-gap sampled
+patterns \(b\) and observe the remaining ordered word. Root-origin
+characters count toward root length even if all samples lose them.
+
+\begin{proposition}\label{prop:prior}
+For all insertion and mask parameters, the root sequence length \(N_r\)
+has \(\Pr(N_r=j)=(1-p)p^j\) for \(j\geq0\). Its letters given length have
+product distribution with factor \(\nu_r\).
+\end{proposition}
+\begin{proof}
+At state \((o,z)\) an insertion is chosen with probability \(\iota_o\).
+Otherwise draw a fresh Bernoulli coin with parameter \(p\) to choose
+between a root column and stopping. The waiting time for this coin is
+almost surely finite after any history, since \(\max_o\iota_o<1\).
+The number of successes before the first failure is geometric.
+Root letters are sampled freshly at root emissions and have no effect on
+these choices.
+\end{proof}
+
+A maximal run of columns sharing nonroot origin \(v\), conditional on
+its start, is geometric with continuation \(\iota_v q_v(v)\). Its
+characters enter at the same edge and are adjacent in the inserted
+sequence. A run of deletion mask one has continuation \(K_e(1,1)\) in
+the infinite proposed mask chain and may be censored at the end of the
+finite latent word. It deletes the contiguous block of parent residues
+in its interval, including when some positions there lack a parent
+residue. These runs are edge-specific. For example, with root origin
+only and an invariant sampled anchor ensuring visibility, take a
+persistent terminal edge with always-present parent. Conditional on
+observed length exactly two, the probability that both columns show a
+gap at its tip is
+\[
+ \gamma_e K_e(1,1)=\gamma_e^2+\lambda_e\gamma_e(1-\gamma_e) .
+\]
+The marginal gap probability at either column is \(\gamma_e\), giving
+dependence whenever \(0<\gamma_e<1\), \(\lambda_e>0\).
+
+For an insertion example, sample both the root and its sole child, with
+no deletions and one letter. The matrix of exact length-two word
+probabilities indexed by the two origins is
+\(\operatorname{diag}(U(r,\cdot))\,U\,\operatorname{diag}(t)\).
+Here \(\det U=p(\iota_v-\iota_r)\). For positive \(\iota_r,\iota_v<1\)
+with \(\iota_v\ne\iota_r\), this gives nonindependence at fixed length.
+
+\section{Pruning and erasing invisible columns}
+
+\begin{proposition}\label{prop:prune}
+The emission \(f_s(x)\) is computed in \(O(|V|(|\Sigma|+1)^2)\) operations
+for fixed \(s,x\), and \(\sum_x f_s(x)=1\).
+\end{proposition}
+\begin{proof}
+Reject a non-gap observation outside the origin subtree. Let \(I_v(a)\)
+be one if \(v\) is unsampled or has observation \(a\), and zero otherwise.
+Use the conditional contributions
+\[
+ g_v=I_v(\gap)\prod_u g_u,\qquad
+ h_v(a)=I_v(a)\prod_u\left[d_e g_u+(1-d_e)\sum_{c\in\Sigma}S_e(a,c)h_u(c)\right],
+\]
+where \(u\) runs over the children and \(e=(v,u)\).
+The emission is \(\sum_a\nu_o(a)h_o(a)\). Conditioning on child states
+proves the recursion. Summing over sampled patterns gives one because
+the generative kernels are stochastic. Postorder traversal gives the
+bound.
+\end{proof}
+
+Set \(A_x=W\operatorname{diag}(f_\cdot(x))\), \(E=A_b\),
+\(u=\|E\|_\infty=\max_s\sum_{s'}E(s,s')<1\) and \(C=(I-E)^{-1}\).
+Let \(d=|B|2^k\).
+
+\begin{theorem}\label{thm:closure}
+For every visible word \(x_1,\ldots,x_m\), including the empty word,
+\begin{equation}\label{eq:likelihood}
+ L(x_1\cdots x_m)=\alpha C A_{x_1} C\cdots A_{x_m} C t.
+\end{equation}
+These probabilities sum to one. The exact computation takes
+\[
+ O\big((m+1)d|V|(|\Sigma|+1)^2+d^3+(m+1)d^2\big)
+\]
+arithmetic operations. Replacing each \(C\) with
+\(C_J=\sum_{\ell=0}^J E^\ell\) gives \(0\leq L-L_J\leq(m+1)u^{J+1}\).
+After computing emissions, this truncation takes
+\(O((m+1)(J+1)d(|B|+k))\) operations without forming a dense matrix of dimension \(d\).
+\end{theorem}
+\begin{proof}
+A latent word giving the observation has uniquely determined all-gap
+runs before, between and after the visible columns. For run lengths
+\(j_0,\ldots,j_m\) its total mass over states is
+\(\alpha E^{j_0}A_{x_1}E^{j_1}\cdots A_{x_m}E^{j_m}t\).
+Nonnegativity permits summing the \(m+1\) indices independently. The
+geometric series converges to \(C\) because \(u<1\).
+Termination and deterministic erasure give normalization.
+
+For truncation, condition on the history up to the start of each of the
+first \(m+1\) hidden runs, when the start exists. The chance of \(J+1\)
+successive hidden emissions is at most
+\(\|E^{J+1}\|_\infty\leq u^{J+1}\). A union bound gives the stated error.
+Dense elimination gives the exact bound after emission pruning. For
+truncation, tensor contraction with \(W\) along the origin coordinate
+takes \(O(d|B|)\) operations and each binary coordinate takes \(O(d)\).
+Diagonal emission multiplication takes \(O(d)\). The value of \(u\) is
+also computed by one contraction and a maximum. The stated bounds count
+arithmetic operations and exclude bit-length growth.
+\end{proof}
+
+\paragraph{Agreement with the source.}
+Sample both the root and its only child and take \(\iota_r=\iota_v=\xi\),
+fixed deletion probability \(\gamma\), and conditional substitution
+\(S_e(a,c)=\widetilde P_t(c\mid a)/(1-\gamma)\) for \(\gamma<1\),
+using source equations (6), (9) and (12) \cite{rivas}. At \(\gamma=1\)
+the row can be arbitrary because deletion is certain.
+Then root and inserted columns have weights \(p(1-\xi)\) and \(\xi\),
+and termination has weight \((1-p)(1-\xi)\). With the source
+compositions this gives equations (12) and (15) exactly by multiplying
+the per-column emission probabilities. In the root-only independent
+tree restriction the local terms agree with equations (20), (22),
+(23), (25)--(27) with \(\xi_e=0\). If \(w_x=p f(x)\) and \(w_b=p f(b)\),
+the visible probability is \((1-p)\prod_i w_{x_i}/(1-w_b)^{m+1}\).
+The \(m+1\) scalar powers agree with the earlier repository correction
+\cite{correction} of source equations (28)--(29). With insertions on
+a branching tree, the present model defines its own joint law for
+interleaving insertion origins. The exact match to the source's
+pairwise conditionals applies to the pairwise restriction.
+
+\section{An exact dimension obstruction}
+
+\begin{theorem}\label{thm:rank}
+For each \(k\geq 1\) there is a binary tree with \(k\) persistent deletion
+edges whose observable word law requires at least \(2^k\) states in
+every finite homogeneous linear representation. Dropping one invariant
+sampled anchor gives nonzero all-gap erasure probability and a bound
+of \(2^k-1\).
+\end{theorem}
+\begin{proof}
+Use root origin only, one residue, \(k\) persistent terminal edges
+and an anchor leaf on an invariant edge; all internal edges always retain
+the residue. Take \(0<\gamma_e,\lambda_e<1\) on persistent edges.
+Every column is visible and its pattern determines all bits. Put
+\(P=\bigotimes_eK_e\), \(\pi=\bigotimes_e\pi_e\).
+The matrix \(M(x,y)\) of probabilities of words of length exactly two
+is \((1-p)p^2\operatorname{diag}(\pi)P\). It is invertible because each
+\(K_e\) has eigenvalues \(1,\lambda_e\). A representation
+\(\beta B_{x_1}\cdots B_{x_m}c\) of dimension \(h\) factors \(M\) as a
+matrix with rows \(\beta B_x\) times a matrix with columns \(B_yc\).
+Thus \(h\geq 2^k\), attained by the model.
+
+Without the anchor, the all-deleted state \(a\) emits \(b\). Set
+\(Q=\{0,1\}^H\setminus\{a\}\). The length-two visible probability
+matrix factors as positive diagonal matrices on either side of
+\[
+ pP_{QQ}+\frac{p^2 P_{Qa}P_{aQ}}{1-pP_{aa}}.
+\]
+The first diagonal gives probabilities of the first visible state and
+the last gives probabilities of stopping without another visible
+state. The middle factor sums the hidden runs between the visible
+states. With \(D=\operatorname{diag}(\pi)^{1/2}\) the matrix
+\(DPD^{-1}\) is symmetric positive definite, as the tensor product of
+symmetric matrices similar to \(K_e\) with positive eigenvalues.
+Under restricted diagonal similarity the first term is a positive
+definite principal submatrix multiplied by \(p\), and the second is
+positive semidefinite. Hence the matrix has rank \(|Q|\), giving
+the second bound. This bound concerns homogeneous linear state dimension.
+\end{proof}
+
+\section{Prior work and scope}
+
+Felsenstein and Churchill \cite{fc} couple columns through a Markov
+rate process. Hwang and Green \cite{hwang} use flanking residue effects
+on substitution. Thorne, Kishino and Felsenstein \cite{tkf} use
+indivisible fragments. The long-indel and cumulative-indel models
+allow overlapping tract events \cite{long,demaio}; De Maio explicitly
+discusses the independence of \cite{rivas} and approximates
+cumulative gap lengths in pairwise alignment. Ezawa \cite{ezawa}
+studies conditions for factorization of indel-history probabilities
+across alignment blocks. Westesson et al.\ \cite{west} compose
+branch transducers to reconstruct histories for unaligned input sequences.
+Matrix closure is weighted-automata epsilon
+closure \cite{mohri}. Here the finite-tree column law combines
+insertion-origin runs and independent edge masks with the geometric
+root prior and exact all-gap erasure. The model specifies endpoint
+tracts. Estimation, within-branch event histories and comparison
+with DNAMLe's empirical concordance results remain separate questions.
+
+\begin{thebibliography}{10}
+\bibitem{rivas} E. Rivas and S. R. Eddy.
+Probabilistic phylogenetic inference with insertions and deletions.
+\emph{PLoS Computational Biology} 4(9), e1000172 (2008).
+\href{https://doi.org/10.1371/journal.pcbi.1000172}{doi:10.1371/journal.pcbi.1000172}.
+
+\bibitem{hwang} D. G. Hwang and P. Green.
+Bayesian Markov chain Monte Carlo sequence analysis reveals varying neutral
+substitution patterns in mammalian evolution. \emph{PNAS} 101, 13994--14001 (2004).
+\href{https://doi.org/10.1073/pnas.0404142101}{doi:10.1073/pnas.0404142101}.
+
+\bibitem{fc} J. Felsenstein and G. A. Churchill.
+A hidden Markov model approach to variation among sites in rate of evolution.
+\emph{Molecular Biology and Evolution} 13, 93--104 (1996).
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025575}{doi:10.1093/oxfordjournals.molbev.a025575}.
+
+\bibitem{tkf} J. L. Thorne, H. Kishino and J. Felsenstein.
+Inching toward reality: an improved likelihood model of sequence evolution.
+\emph{Journal of Molecular Evolution} 34, 3--16 (1992).
+\href{https://doi.org/10.1007/BF00163848}{doi:10.1007/BF00163848}.
+
+\bibitem{long} I. Mikl\'os, G. A. Lunter and I. Holmes.
+A long indel model for evolutionary sequence alignment.
+\emph{Molecular Biology and Evolution} 21, 529--540 (2004).
+\href{https://doi.org/10.1093/molbev/msh043}{doi:10.1093/molbev/msh043}.
+
+\bibitem{demaio} N. De Maio.
+The cumulative indel model: fast and accurate statistical evolutionary alignment.
+\emph{Systematic Biology} 70, 236--257 (2021).
+\href{https://doi.org/10.1093/sysbio/syaa050}{doi:10.1093/sysbio/syaa050}.
+
+\bibitem{ezawa} K. Ezawa.
+General continuous-time Markov model of sequence evolution via
+insertions/deletions: are alignment probabilities factorable?
+\emph{BMC Bioinformatics} 17, 304 (2016).
+\href{https://doi.org/10.1186/s12859-016-1105-7}{doi:10.1186/s12859-016-1105-7}.
+
+\bibitem{west} O. Westesson, G. Lunter, B. Paten and I. Holmes.
+Accurate reconstruction of insertion-deletion histories by statistical
+phylogenetics. \emph{PLoS ONE} 7, e34572 (2012).
+\href{https://doi.org/10.1371/journal.pone.0034572}{doi:10.1371/journal.pone.0034572}.
+
+\bibitem{mohri} M. Mohri. Generic epsilon-removal algorithm for
+weighted automata. \emph{Implementation and Application of Automata},
+LNCS 2088, 230--242 (2001).
+\href{https://research.google/pubs/generic-epsilon-removal-algorithm-for-weighted-automata-2/}{Author's publication record}.
+
+\bibitem{correction} OpenAI Codex, directed by The-Anh Vu-Le.
+Hidden-column marginalization and ordered normalization.
+Repository draft for \texttt{rivas2008.2}, sections on erasure and
+the deletion-only example.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/256}{PR 256}.
+\end{thebibliography}
+\end{document}
