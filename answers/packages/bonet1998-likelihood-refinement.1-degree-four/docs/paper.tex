@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Maximum-likelihood refinement is hard at guide degree four}
+\author{Formal Phylogenetics contributors}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Bonet, Steel, Warnow and Yooseph left open the study of optimal likelihood refinement of a partly resolved tree. Under the common-mechanism Jukes--Cantor model, finding an optimal refinement is NP-hard even when every unresolved vertex has degree four and all lie on one path. This holds with independent fitting of all edges on an explicitly written alignment with missing data, and on fully observed alignments with binary-encoded pattern multiplicities. For fully observed explicit data and a supplied common positive edge length, the corresponding decision problem is NP-complete. The results follow from quantitative likelihood--parsimony comparisons and a sparse variant of the degree-four parsimony construction.
+\end{abstract}
+
+\section{Question and model}
+Bonet, Steel, Warnow and Yooseph \cite[Sec.~5, p.~48]{bonet} distinguish maximum-likelihood optimal tree refinement from their studied parsimony and compatibility objectives. The 1999 DCM2 article \cite[p.~124]{dcm} again formulates the likelihood refinement problem and identifies bounded guide degree as a possible source of tractability. A binary refinement retains every guide split and resolves each guide polytomy. All trees have the same taxa; any fully resolved binary tree on $n\ge4$ taxa has $E=2n-3$ edges. At degree three there is just one possible output topology.
+
+Use the symmetric $r$-state continuous-time model with uniform stationary root. For each edge $e$, let $q_e$ denote the probability of each particular off-diagonal transition. Thus $0\le q_e\le 1/r$, its diagonal entries are $1-(r-1)q_e$, and $r=4$ gives Jukes--Cantor. The endpoint $1/r$ is included as the infinite-time limit. The edge parameters are shared by all sites and can vary across edges. Each alignment column has at least one observed state, with unobserved states on a leaf treated by summing over the entire alphabet. The original alignment is always fully observed in the fixed-length and multiplicity-encoded hardness results. Multiply each site probability by $r$ to obtain its normalized value $f_\chi$. Since any observed leaf has a uniform marginal, $0\le f_\chi\le1$. This normalization does not change the maximizing topology.
+
+Let $\ell$ be the number of original columns, $l_\chi(T)$ the minimum number of changes on $T$ after extending all observed states, and $s=\sum_\chi l_\chi(T)$. A column's score is unchanged if the root is placed at an observed leaf. With its root color fixed, the number of assignments on $T$ with exactly $c$ changing edges, before imposing the other observations, equals $\binom Ec(r-1)^c$.
+
+\section{A short interval of known allowed edge lengths}
+\begin{theorem}[Fully observed scores at positive supplied lengths]\label{short}
+Let $B=E\ell$ and $\varepsilon=[8rB(2r)^B]^{-1}$. For any two binary trees on the same data, one with a strictly lower parsimony score has strictly higher likelihood, for every choice of the two trees' edge probabilities in $[\varepsilon,2\varepsilon]$. With supplied common $q_e=\varepsilon$ and $r=4$, exact likelihood refinement on fully observed binary-state alignments is NP-hard at maximum guide degree four, including a single path of polytomies. The corresponding decision problem with a rational likelihood threshold belongs to NP.
+\end{theorem}
+\begin{proof}
+On any tree and parameter vector in the interval, one minimum-change extension per site gives
+\[
+ \widetilde L_T \ge \varepsilon^s (1-2(r-1)\varepsilon)^B
+ \ge \tfrac12\varepsilon^s.
+\]
+The last inequality follows from Bernoulli's inequality and the choice of $\varepsilon$. Summing over at most $r^E$ extensions per site gives $\widetilde L_T\le r^B(2\varepsilon)^s\le (2r)^B\varepsilon^s$. Since $(2r)^B\varepsilon<1/2$, even the upper bound at score $s+1$ is below the lower bound at $s$. The same comparison holds after fitting within the entire interval.
+
+Apply the fully observed degree-four parsimony reduction \cite[Theorem 4.3 and Corollary 4.4]{spine}, which uses a path and ordinary binary-state columns; those two observed states are two of the four Jukes--Cantor states. A binary observation pattern has the same minimum parsimony score over both alphabets: map all additional states to the first observed state without increasing any edge cost. The common rational $q_e=\varepsilon$ costs a polynomial number of bits to specify. For a parsimony budget $b$ between $0$ and $B$, the unnormalized threshold $\tfrac12 r^{-\ell}\varepsilon^b$ separates the cases. A candidate refinement and its likelihood at the supplied rational probabilities can be verified using exact pruning and polynomial bit arithmetic. Standard rational input for this result specifies the transition probabilities, including equal probabilities on all branches.
+\end{proof}
+
+\section{Free edge lengths and constant columns}
+The following quantitative version of the constant-column comparison is adapted from Tuffley--Steel \cite[Sec.~6]{tuffley} and Roch \cite[Proposition~1, Claims~1--3]{roch}. Its inequalities are uniform over topologies. This is what lets one keep the guide constraints throughout.
+
+\begin{theorem}[Uniform comparison with freely fitted lengths]\label{bounds}
+Set $M=\max\{E,\ell,r,2\}$, take an integer $D\ge10$, and add $N=M^D$ copies of the all-first-state column. Put $N'=N+\ell$, and write $C_T$ for the least negative log of the normalized padded likelihood over all edge parameters. Then
+\[
+ (1-\eta_D)s\ \le\ \frac{C_T}{\log N'}\ \le\ (1+5/D)s,
+ \qquad \eta_D=\frac{6+\log_2(D+1)}D .
+\]
+These bounds apply to fully observed or missing-data columns, each with at least one observed state.
+\end{theorem}
+\begin{proof}
+If $s=0$, setting all edges to zero makes every normalized observation equal to 1, giving $C_T=0$. For $s>0$, set every edge parameter to $q=s/[2(r-1) E N']$. The lower bound from one optimal extension per column gives $\widetilde L_T\ge q^s(1-(r-1)q)^{E N'}$. As $(r-1)q\le1/2$, the cost at that choice is at most
+\[
+ s\bigl(\log N'+\log(2(r-1)E/s)+1\bigr)
+ \ \le\ s(\log N'+5\log M).
+\]
+
+For the opposite bound, suppose some edge has rate $q^*=\max_e q_e$. There are leaves whose path uses this edge. Its composite transition probability is $q_{\rm path}=r^{-1}(1-\prod_e(1-rq_e))\ge q^*$. The probability of the fully constant column is at most the probability that those two leaves both have the designated state, so its normalized value is at most $1-(r-1)q^*$. Thus the cost of these $N$ columns alone is at least $N(r-1)q^*$. If $q^*> s\log N'/[N(r-1)]$, this gives a cost greater than $s\log N'$.
+
+Otherwise define $h=E s\log N'/N$, so $E(r-1)q^*\le h$. We have $E s\le M^3$ and $\log N'\le(D+1)\log M$. Since $\log M\le M$ and $D\ge10$,
+\[
+ h\le(D+1)M^{4-D}\le (D+1)2^{4-D}<\tfrac12.
+\]
+For a column of positive cost $l$, the number-of-assignments bound above gives
+$f_\chi\le\sum_{c\ge l}(E(r-1)q^*)^c\le 2h^l$.
+Use $f_\chi\le1$ on all other columns. There are at most $s$ positive-cost columns, so \(-\log\widetilde L_T\ge s[-\log h-\log2]\). Substitute the expression for $h$. The loss relative to $s\log N'$ is at most
+\[
+ s\bigl(\log(N'/N)+\log(E s)+\log\log N'+\log2\bigr)
+ \ \le s\bigl(6\log M+\log(D+1)\bigr).
+\]
+Dividing by $\log N'\ge D\log M$ proves the claim.
+\end{proof}
+
+\begin{corollary}[Exact transfer on succinct fully observed alignments]\label{compact}
+For fixed $r$, ordinary likelihood refinement with all edge lengths fitted and binary-encoded pattern multiplicities is NP-hard for fully observed two-state observations on the degree-four guides of Theorem~\ref{short}.
+\end{corollary}
+\begin{proof}
+Write $B=E\ell$ for the original alignment and take $D=64(B+1)^2$. For $D\ge64$, $\log_2(D+1)\le\sqrt D$, so $\eta_D\le 1/[4(B+1)]$ and $5/D$ obeys the same bound. Consequently the two intervals for parsimony scores $s$ and $s+1$ are strictly separated for every $s<B$. Adding the constant pattern with multiplicity $M^D$ uses $O(D\log M)$ bits, a polynomial input expansion. Any exact maximizing refinement for the padded data minimizes the original parsimony score. This is a reduction for the topology output, with no need to produce a dense exact representation of its real likelihood value.
+\end{proof}
+
+\section{Explicit alignments with missing data}
+With fully observed neutral port cherries, the existing path reduction \cite{spine} pays a large common parsimony baseline, which is unsuitable for obtaining a fixed relative score gap. Allowing unobserved leaves removes those costs without changing the active gadget decisions. The resulting gap lets us use a polynomial number of explicit constant columns.
+
+\begin{lemma}[Sparse parsimony reduction on a path]\label{sparse}
+For a simple graph $G$ with $v$ vertices and $m$ edges there is a guide of maximum degree four on $4v+2$ taxa and $v+m$ original sites with at most ten observed leaves per site. Its optimum parsimony score is $K-\alpha(G)$, where $K=2v+2m$. From a refinement of score $s$, an independent set of size at least $K-s$ can be constructed in polynomial time.
+\end{lemma}
+\begin{proof}
+Use the labelled spine and two fixed pendant cherries per vertex from \cite{spine}. The outside endpoints have states $0$ on the left and $1$ on the right. A site has one active gadget for a vertex or two active gadgets for an edge. At an inactive gadget both leaves of both cherries are unobserved. In ordinary binary Fitch recursion those neutral cherries have root set $\{0,1\}$ and score $0$, and propagate whatever state set arrives along the spine, with no changes.
+
+At an active vertex the two cherries are homogeneous with states $(1,0)$. At each endpoint of the active edge they are homogeneous with states $(0,1)$. As viewed from the left, the three local configurations at a vertex are $C=((a,b),t)$, $A=(a,(b,t))$ and $B=(b,(a,t))$, where $t$ is the rest of the spine. The Fitch recurrence, or suppressing all inactive gadgets, gives the same active costs as in \cite[Section~3]{spine}: a vertex contributes $2-\mathbf1\{B\}$, an edge contributes $2+\mathbf1\{\text{both choices differ from }A\}$. The two complete tables are
+\[
+\begin{array}{c|ccc}
+\text{choice}&C&A&B\\\hline
+\text{one active gadget}&2&2&1
+\end{array}
+\qquad
+\begin{array}{c|ccc}
+\text{two active gadgets}&C&A&B\\\hline
+C&3&2&3\\
+A&2&2&2\\
+B&3&2&3
+\end{array}.
+\]
+They can be checked on the one- and two-gadget paths with the assigned endpoints. With $S=\{i:r_i=B\}$ and $Q=\{i:r_i\ne A\}$ the total is $s=K-|S|+e(Q)$, where $e(Q)$ counts internal graph edges. Remove the smaller endpoint of each graph edge inside $S$. The remaining vertices are independent and number at least $|S|-e(S)\ge K-s$. Conversely for any independent set choose $B$ on its vertices and $A$ elsewhere, giving score $K-|S|$. This yields the optimum and the extraction.
+\end{proof}
+
+\begin{theorem}[Free-length refinement on explicit aligned data]\label{explicit}
+For every fixed $r\ge2$, finding an optimal likelihood refinement with freely fitted common-mechanism edge parameters is NP-hard on explicit alignments with missing data. The input guides have maximum degree four and all polytomies on one path. There is no polynomial-time approximation scheme, unless $\mathrm P=\mathrm{NP}$, for minimizing the negative log of the normalized likelihood, even if an algorithm only needs to output a topology with its best fitted value.
+\end{theorem}
+\begin{proof}
+On a graph of maximum degree three, $m\le3v/2$ and a greedy independent set has size at least $v/4$. Thus $K\le5v\le20\alpha(G)$. Any refinement of score $s\le(1+\delta)s_*$, where $s_*=K-\alpha(G)$, yields an independent set of size at least $\alpha(G)-\delta s_*\ge(1-20\delta)\alpha(G)$. Maximum independent set on at-most-cubic graphs is APX-hard \cite[Theorem~3.2]{alimonti}.
+
+Assume a polynomial-time approximation scheme for the likelihood objective. For any target $\delta>0$, choose a sufficiently large constant $D$ and a sufficiently small fixed relative error $\gamma>0$ so
+$(1+\gamma)(1+5/D)/(1-\eta_D)\le1+\delta$.
+Now use $M^D$ explicit constant columns. For fixed target accuracy this output has polynomial size. Theorem~\ref{bounds}, applied to the returned profile cost and to the likelihood at an optimum-parsimony refinement, shows that the returned topology has parsimony score at most $(1+\delta)s_*$. This builds a polynomial-time approximation scheme for maximum independent set on the stated graph class. Exact likelihood optimization would give the same contradiction with $\gamma=0$.
+\end{proof}
+
+\section{Scope and credit}
+Felsenstein's pruning recursion evaluates the fixed rational branch problem. If there are $p$ degree-four guide vertices, exact search with supplied edge parameters uses at most $3^p$ pruning runs. The same enumeration with freely fitted branches reduces the problem to at most $3^p$ exact fixed-topology fitting calls. Thus the degree-three case is immediate for the topology output, and the dependence on the number of unresolved vertices is explicit. Section~4 proves hardness with genuine freely varying branch parameters on explicit data with missing leaves. Section~3 gives a distinct fully observed result using pattern-count input. The freely fitted fully observed case with ordinary explicit alignment encoding and guide degree four remains open here.
+
+Chor--Tuller and Roch establish ordinary likelihood hardness on an unrestricted topology set \cite{chor,roch}. A star guide inherits that result but does not have bounded degree. The degree-four parsimony reduction, the constant-site likelihood comparison and the resulting distinctions between input regimes are identified above. Bonet, Steel, Warnow and Yooseph posed the original study. The research was directed by The-Anh Vu-Le, with mathematical drafting, checking and formalization assistance from OpenAI Codex. The Lean and Comparator sources are drafts and compilation was deferred.
+
+\begin{thebibliography}{9}
+\bibitem{bonet} M. Bonet, M. Steel, T. Warnow and S. Yooseph. Better methods for solving parsimony and compatibility. \emph{RECOMB 1998}, 40--49. \href{https://doi.org/10.1145/279069.279081}{doi:10.1145/279069.279081}. Journal extension, J. Comput. Biol. 5, 409--422. \href{https://doi.org/10.1089/cmb.1998.5.409}{doi:10.1089/cmb.1998.5.409}.
+\bibitem{dcm} D. Huson, L. Vawter and T. Warnow. Solving large scale phylogenetic problems using DCM2. \emph{ISMB 1999}, 118--129. \href{https://cdn.aaai.org/ISMB/1999/ISMB99-015.pdf}{Proceedings PDF}.
+\bibitem{spine} Formal Phylogenetics contributors. Binary optimal parsimony refinement is NP-complete at degree four. \href{https://github.com/vltanh/phylogenetic-open-questions/tree/main/answers/packages/dcm2.2-bounded-degree-parsimony/variants/dcm2.2-binary-degree-four-refinement}{Catalogue manuscript and checked Lean proof}.
+\bibitem{tuffley} C. Tuffley and M. Steel. Links between maximum likelihood and maximum parsimony under a simple model of site substitution. \emph{Bull. Math. Biol.} 59, 581--607 (1997). \href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+\bibitem{roch} S. Roch. A short proof that phylogenetic tree reconstruction by maximum likelihood is hard. \emph{IEEE/ACM TCBB} 3, 92--94 (2006). \href{https://doi.org/10.1109/TCBB.2006.4}{Journal paper} and \href{https://arxiv.org/abs/math/0504378}{author version}, Proposition~1.
+\bibitem{chor} B. Chor and T. Tuller. Maximum likelihood of evolutionary trees is hard. \emph{RECOMB 2005}, 296--310. \href{https://doi.org/10.1007/11415770_23}{doi:10.1007/11415770\_23}.
+\bibitem{alimonti} P. Alimonti and V. Kann. Some APX-completeness results for cubic graphs. \emph{Theor. Comput. Sci.} 237, 123--134 (2000). \href{https://doi.org/10.1016/S0304-3975(98)00158-3}{doi:10.1016/S0304-3975(98)00158-3}.
+\end{thebibliography}
+\end{document}
