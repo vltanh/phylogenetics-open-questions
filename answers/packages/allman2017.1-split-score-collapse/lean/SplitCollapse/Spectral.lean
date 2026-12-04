@@ -1,7 +1,7 @@
 import SplitCollapse.Combinatorics
 
 namespace SplitCollapse
-open scoped BigOperators
+open scoped BigOperators Matrix
 open Polynomial
 noncomputable section
 
@@ -64,7 +64,7 @@ theorem diagonal_gram_roots {I : Type*} [Fintype I] [DecidableEq I] (w : I → �
     (gram (Matrix.diagonal w)).charpoly.roots =
       (Finset.univ : Finset I).val.map (fun i => w i ^ 2) := by
   rw [diagonal_gram, Matrix.charpoly_diagonal, Polynomial.roots_prod]
-  · simp
+  · simp [← map_pow]
   · exact Finset.prod_ne_zero_iff.mpr (fun i _ => Polynomial.X_sub_C_ne_zero _)
 
 theorem diagonal_score {I : Type*} [Fintype I] [DecidableEq I]
@@ -107,7 +107,7 @@ theorem unit_weight_score {I : Type*} [Fintype I] (hI : 0 < Fintype.card I) (k :
     weightedScoreSq k (fun _ : I => (1 : ℝ)) =
       1 - ((min k (Fintype.card I) : ℕ) : ℝ) / Fintype.card I := by
   have hn : (Fintype.card I : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hI)
-  simp [weightedScoreSq, weightedSpectrum, sort_replicate_real, hn]
+  simp [weightedScoreSq, spectrumScoreSq, weightedSpectrum, sort_replicate_real, hn]
 
 theorem bootstrap_persistence {I L K : Type*} [Fintype I] [DecidableEq I]
     [Fintype L] [DecidableEq L] [Fintype K] [DecidableEq K]

@@ -8,6 +8,7 @@ decimal strings or rational strings such as "3/7". Output fractions are exact.
 """
 from argparse import ArgumentParser
 from collections import defaultdict
+from decimal import Decimal
 from fractions import Fraction
 from itertools import combinations
 from math import comb, sqrt
@@ -18,6 +19,8 @@ from pathlib import Path
 def canonical_patterns(patterns, weights=None):
     if not patterns:
         raise ValueError('At least one positive-weight pattern is required.')
+    if any(not isinstance(p, str) for p in patterns):
+        raise ValueError('Patterns must be strings.')
     n = len(patterns[0])
     if n < 2 or any(len(p) != n for p in patterns):
         raise ValueError('Patterns must have the same length, at least two taxa.')
@@ -30,7 +33,7 @@ def canonical_patterns(patterns, weights=None):
         w = Fraction(str(raw))
         if w < 0:
             raise ValueError('Weights must be nonnegative.')
-        table[str(p)] += w
+        table[p] += w
     items = sorted((p, w) for p, w in table.items() if w > 0)
     if not items:
         raise ValueError('All weights are zero.')
@@ -39,7 +42,11 @@ def canonical_patterns(patterns, weights=None):
 
 def diagnose(patterns, weights=None, minimum_side_size=None, rank=4):
     n, items = canonical_patterns(patterns, weights)
-    b = n // 2 if minimum_side_size is None else int(minimum_side_size)
+    side_size = n // 2 if minimum_side_size is None else Fraction(str(minimum_side_size))
+    threshold = Fraction(str(rank))
+    if side_size.denominator != 1 or threshold.denominator != 1:
+        raise ValueError('minimum_side_size and rank must be integers.')
+    b, rank = int(side_size), int(threshold)
     if not 1 <= b <= n // 2:
         raise ValueError('minimum_side_size must lie between 1 and floor(taxa/2).')
     if rank < 0:
@@ -82,7 +89,7 @@ def main():
     parser.add_argument('input', type=Path)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    data = json.loads(args.input.read_text())
+    data = json.loads(args.input.read_text(), parse_float=Decimal)
     result = diagnose(data['patterns'], data.get('weights'),
                       data.get('minimum_side_size'), data.get('rank', 4))
     rendered = json.dumps(result, indent=2) + '\n'

@@ -7,7 +7,7 @@ noncomputable section
 theorem jc_path_product (ts : List ℝ) (a b : DNA) :
     jcPath ts a b = jc ts.prod a b := by
   induction ts generalizing a b with
-  | nil => by_cases h : a = b <;> simp [jcPath, jc, h]
+  | nil => by_cases h : a = b <;> norm_num [jcPath, jc, h]
   | cons θ ts ih =>
     simp only [jcPath, List.prod_cons, ih]
     exact jc_composition θ ts.prod a b

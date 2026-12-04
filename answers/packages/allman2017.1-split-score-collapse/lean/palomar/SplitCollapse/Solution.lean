@@ -5,13 +5,12 @@ import Mathlib
 -- BEGIN SOURCE Defs.lean
 /-! Definitions shared literally by the independent Challenge and Solution.
 The score uses sorted roots of the real Gram characteristic polynomial. These
-are exactly the squared singular values, including harmless zero padding.
-No Lean elaboration or kernel checking has been performed. -/
+are exactly the squared singular values, including zero padding. -/
 
 -- BEGIN SHARED DEFINITIONS
 namespace SplitCollapse
 
-open scoped BigOperators
+open scoped BigOperators Matrix
 noncomputable section
 
 def agreement {L K : Type*} [Fintype L] [DecidableEq L] [DecidableEq K]
@@ -21,6 +20,11 @@ def Separated {I L K : Type*} [Fintype L] [DecidableEq L] [DecidableEq K]
     (X : I → L → K) (b : ℕ) : Prop :=
   ∀ i j, i ≠ j → (agreement (X i) (X j)).card < b
 
+instance separatedDecidable {I L K : Type*} [Fintype I] [DecidableEq I]
+    [Fintype L] [DecidableEq L] [DecidableEq K] (X : I → L → K) (b : ℕ) :
+    Decidable (Separated X b) :=
+  inferInstanceAs (Decidable (∀ i j, i ≠ j → (agreement (X i) (X j)).card < b))
+
 def sideRows {I L K : Type*} [DecidableEq L]
     (X : I → L → K) (A : Finset L) (i : I) : A → K := fun l => X i l
 
@@ -29,6 +33,14 @@ def weightedMatrix {I R C : Type*} [Fintype I] [DecidableEq R] [DecidableEq C]
   fun r c => ∑ i, if row i = r ∧ col i = c then w i else 0
 
 def Support {I R : Type*} (row : I → R) := {r : R // ∃ i, row i = r}
+
+instance supportDecidableEq {I R : Type*} [DecidableEq R] (row : I → R) :
+    DecidableEq (Support row) :=
+  inferInstanceAs (DecidableEq {r : R // ∃ i, row i = r})
+
+instance supportFintype {I R : Type*} [Fintype I] [DecidableEq R] (row : I → R) :
+    Fintype (Support row) :=
+  Fintype.ofFinset (p := Set.range row) (Finset.univ.image row) (by simp)
 
 def supportMap {I R : Type*} (row : I → R) (i : I) : Support row :=
   ⟨row i, ⟨i, rfl⟩⟩
@@ -52,17 +64,18 @@ def squaredSpectrum {R C : Type*} [Fintype R] [Fintype C] [DecidableEq R]
     (F : Matrix R C ℝ) : List ℝ :=
   (gram F).charpoly.roots.sort (fun a b => a ≥ b)
 
+def spectrumScoreSq (k : ℕ) (v : List ℝ) : ℝ :=
+  if v.sum = 0 then 0 else 1 - (v.take k).sum / v.sum
+
 def scoreSq {R C : Type*} [Fintype R] [Fintype C] [DecidableEq R]
     (k : ℕ) (F : Matrix R C ℝ) : ℝ :=
-  let v := squaredSpectrum F
-  if v.sum = 0 then 0 else 1 - (v.take k).sum / v.sum
+  spectrumScoreSq k (squaredSpectrum F)
 
 def weightedSpectrum {I : Type*} [Fintype I] (w : I → ℝ) : List ℝ :=
   ((Finset.univ : Finset I).val.map (fun i => w i ^ 2)).sort (fun a b => a ≥ b)
 
 def weightedScoreSq {I : Type*} [Fintype I] (k : ℕ) (w : I → ℝ) : ℝ :=
-  let v := weightedSpectrum w
-  if v.sum = 0 then 0 else 1 - (v.take k).sum / v.sum
+  spectrumScoreSq k (weightedSpectrum w)
 
 def eventMass {Ω : Type*} [Fintype Ω] (μ : Ω → ℝ) (E : Ω → Prop)
     [DecidablePred E] : ℝ := ∑ ω, if E ω then μ ω else 0
@@ -82,7 +95,7 @@ def jcPair {L : Type*} [Fintype L] (θ : L → ℝ)
     (h x : L → DNA × DNA) : ℝ :=
   ∏ l, jc (θ l) (h l).1 (x l).1 * jc (θ l) (h l).2 (x l).2
 
-def pairMixture {L : Type*} [Fintype L]
+def pairMixture {L : Type*} [Fintype L] [DecidableEq L]
     (θ : L → ℝ) (q : (L → DNA × DNA) → ℝ) (x : L → DNA × DNA) : ℝ :=
   ∑ h, q h * jcPair θ h x
 
@@ -93,7 +106,7 @@ def pairAgreement {L : Type*} [Fintype L] [DecidableEq L]
 def pairOutput {I L Ω : Type*} (X : Ω → I → L → DNA)
     (i j : I) (ω : Ω) : L → DNA × DNA := fun l => (X ω i l, X ω j l)
 
-def HasAncestralPairLaw {I L Ω : Type*} [Fintype L] [Fintype Ω]
+def HasAncestralPairLaw {I L Ω : Type*} [Fintype L] [DecidableEq L] [Fintype Ω]
     (μ : Ω → ℝ) (X : Ω → I → L → DNA) (θ : L → ℝ) (i j : I) : Prop :=
   ∃ q : (L → DNA × DNA) → ℝ,
     (∀ h, 0 ≤ q h) ∧ (∑ h, q h = 1) ∧
@@ -105,7 +118,7 @@ def orderedPairs {I : Type*} [Fintype I] [LinearOrder I] : Finset (I × I) :=
 def collisionCap (θ : ℝ) : ℝ := (1 + 3 * θ ^ 2) / 4
 
 def momentCap {L : Type*} [Fintype L] (θ : L → ℝ) (z : ℝ) : ℝ :=
-  ∏ l, 1 + (z - 1) * collisionCap (θ l)
+  ∏ l, (1 + (z - 1) * collisionCap (θ l))
 
 def binaryEdgeFidelity (n : ℕ) : ℝ := 1 - 1 / (8 * (n : ℝ))
 
@@ -206,7 +219,7 @@ end SplitCollapse
 
 -- BEGIN SOURCE Spectral.lean
 namespace SplitCollapse
-open scoped BigOperators
+open scoped BigOperators Matrix
 open Polynomial
 noncomputable section
 
@@ -269,7 +282,7 @@ theorem diagonal_gram_roots {I : Type*} [Fintype I] [DecidableEq I] (w : I → �
     (gram (Matrix.diagonal w)).charpoly.roots =
       (Finset.univ : Finset I).val.map (fun i => w i ^ 2) := by
   rw [diagonal_gram, Matrix.charpoly_diagonal, Polynomial.roots_prod]
-  · simp
+  · simp [← map_pow]
   · exact Finset.prod_ne_zero_iff.mpr (fun i _ => Polynomial.X_sub_C_ne_zero _)
 
 theorem diagonal_score {I : Type*} [Fintype I] [DecidableEq I]
@@ -312,7 +325,7 @@ theorem unit_weight_score {I : Type*} [Fintype I] (hI : 0 < Fintype.card I) (k :
     weightedScoreSq k (fun _ : I => (1 : ℝ)) =
       1 - ((min k (Fintype.card I) : ℕ) : ℝ) / Fintype.card I := by
   have hn : (Fintype.card I : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hI)
-  simp [weightedScoreSq, weightedSpectrum, sort_replicate_real, hn]
+  simp [weightedScoreSq, spectrumScoreSq, weightedSpectrum, sort_replicate_real, hn]
 
 theorem bootstrap_persistence {I L K : Type*} [Fintype I] [DecidableEq I]
     [Fintype L] [DecidableEq L] [Fintype K] [DecidableEq K]
@@ -518,7 +531,7 @@ theorem jc_leaf_moment_bound (θ z : ℝ) (hz : 1 ≤ z) (a b : DNA) :
       (jc θ a x.1 * jc θ b x.2) * (if x.1 = x.2 then z else 1)) ≤
       1 + (z - 1) * collisionCap θ := by
   rw [jc_leaf_moment]
-  exact add_le_add_left
+  exact add_le_add_right
     (mul_le_mul_of_nonneg_left (jc_collision_le θ a b) (sub_nonneg.mpr hz)) 1
 
 theorem agreement_power_product {L : Type*} [Fintype L] [DecidableEq L]
@@ -530,7 +543,8 @@ theorem agreement_power_product {L : Type*} [Fintype L] [DecidableEq L]
 theorem jc_pair_normalized {L : Type*} [Fintype L] [DecidableEq L]
     (θ : L → ℝ) (h : L → DNA × DNA) : ∑ x, jcPair θ h x = 1 := by
   unfold jcPair
-  rw [← Fintype.prod_sum]
+  rw [← Fintype.prod_sum (κ := fun _ : L => DNA × DNA)
+    (fun l a => jc (θ l) (h l).1 a.1 * jc (θ l) (h l).2 a.2)]
   simp [jc_leaf_pair_normalized]
 
 theorem jc_pair_nonnegative {L : Type*} [Fintype L]
@@ -561,7 +575,9 @@ theorem conditional_pair_moment {L : Type*} [Fintype L] [DecidableEq L]
           (if a.1 = a.2 then z else 1)) := by
   unfold expectation
   simp_rw [jcPair, agreement_power_product, ← Finset.prod_mul_distrib]
-  exact (Fintype.prod_sum _).symm
+  exact (Fintype.prod_sum (κ := fun _ : L => DNA × DNA) (fun l a =>
+    (jc (θ l) (h l).1 a.1 * jc (θ l) (h l).2 a.2) *
+      (if a.1 = a.2 then z else 1))).symm
 
 theorem conditional_pair_moment_bound {L : Type*} [Fintype L] [DecidableEq L]
     (θ : L → ℝ) (h0 : ∀ l, 0 ≤ θ l) (h1 : ∀ l, θ l ≤ 1)
@@ -605,12 +621,14 @@ theorem ancestral_pair_moment_bound {I L Ω : Type*} [Fintype L] [DecidableEq L]
     (hpair : HasAncestralPairLaw μ X θ i j) (z : ℝ) (hz : 1 ≤ z) :
     expectation μ (fun ω => z ^ (agreement (X ω i) (X ω j)).card) ≤ momentCap θ z := by
   rcases hpair with ⟨q, hq, hqsum, hqeq⟩
-  have hm := marginal_expectation μ (pairOutput X i j) (fun x => z ^ pairAgreement x)
+  have hm : expectation μ (fun ω => z ^ pairAgreement (pairOutput X i j ω)) =
+      expectation (finiteMarginal μ (pairOutput X i j)) (fun x => z ^ pairAgreement x) :=
+    marginal_expectation μ (pairOutput X i j) (fun x => z ^ pairAgreement x)
   have hf : finiteMarginal μ (pairOutput X i j) = pairMixture θ q := funext hqeq
   rw [hf] at hm
   have hm' : expectation μ (fun ω => z ^ (agreement (X ω i) (X ω j)).card) =
       expectation (pairMixture θ q) (fun x => z ^ pairAgreement x) := by
-    simpa [pairOutput, pairAgreement, agreement] using hm
+    exact hm
   rw [hm']
   exact mixed_pair_moment_bound θ h0 h1 q hq hqsum z hz
 
@@ -665,18 +683,17 @@ theorem simultaneous_collision_bound {I L Ω : Type*} [Fintype I] [LinearOrder I
     eventMass μ (fun ω => ¬ Separated (X ω) b) ≤
       ((Fintype.card I).choose 2 : ℝ) * (momentCap θ z / z ^ b) := by
   classical
-  have heq : (fun ω => ¬ Separated (X ω) b) =
-      (fun ω => ∃ ij ∈ orderedPairs (I := I),
-        b ≤ (agreement (X ω ij.1) (X ω ij.2)).card) := by
-    funext ω
-    simp only [separation_iff_no_ordered_collision, not_forall, not_imp, not_lt]
-  rw [heq]
+  have hsub : ∀ ω, ¬ Separated (X ω) b → ∃ ij ∈ orderedPairs (I := I),
+      b ≤ (agreement (X ω ij.1) (X ω ij.2)).card := by
+    intro ω h
+    simpa only [separation_iff_no_ordered_collision, not_forall, exists_prop, not_lt] using h
+  have hmass := event_mass_mono μ hμ _ _ hsub
   have hU := finite_union_uniform μ hμ (orderedPairs (I := I))
     (fun ij ω => b ≤ (agreement (X ω ij.1) (X ω ij.2)).card)
     (momentCap θ z / z ^ b) (fun ij hij =>
       pair_collision_bound μ hμ X θ h0 h1 ij.1 ij.2
         (hpairs _ _ (ne_of_lt (Finset.mem_filter.mp hij).2)) b z hz)
-  simpa [ordered_pairs_card] using hU
+  simpa [ordered_pairs_card] using hmass.trans hU
 
 theorem separation_probability {I L Ω : Type*} [Fintype I] [LinearOrder I]
     [Fintype L] [DecidableEq L] [Fintype Ω]
@@ -740,6 +757,7 @@ theorem rational_balanced_separation {I L Ω : Type*} [Fintype I] [LinearOrder I
     (fun _ => by norm_num) (fun _ => by norm_num) hpairs m 2 (by norm_num)
   have hc : momentCap (fun _ : L => (1 / 3 : ℝ)) 2 = (4 / 3 : ℝ) ^ (2 * m) := by
     norm_num [momentCap, collisionCap, hL]
+    rw [← div_pow]
   rw [hc, rational_balanced_ratio] at hh
   exact hh
 
@@ -773,7 +791,7 @@ noncomputable section
 theorem jc_path_product (ts : List ℝ) (a b : DNA) :
     jcPath ts a b = jc ts.prod a b := by
   induction ts generalizing a b with
-  | nil => by_cases h : a = b <;> simp [jcPath, jc, h]
+  | nil => by_cases h : a = b <;> norm_num [jcPath, jc, h]
   | cons θ ts ih =>
     simp only [jcPath, List.prod_cons, ih]
     exact jc_composition θ ts.prod a b
@@ -885,8 +903,8 @@ theorem hoeffding_pair_accuracy {Ω : Type*} [MeasurableSpace Ω]
     norm_num [hmean i] at ht
     exact ht
   have hi : iIndepFun (fun i ω => Y i ω - p) μ := by
-    simpa only [Function.comp_apply] using
-      hindep.comp (fun _ => fun x : ℝ => x - p) (fun _ => by fun_prop)
+    change iIndepFun (fun i => (fun x : ℝ => x - p) ∘ Y i) μ
+    exact hindep.comp (fun _ => fun x : ℝ => x - p) (fun _ => by fun_prop)
   let S : Ω → ℝ := fun ω => ∑ i, (Y i ω - p)
   have hS : HasSubgaussianMGF S ((N : ℝ≥0) / 4) μ := by
     have ht := HasSubgaussianMGF.sum_of_iIndepFun hi
@@ -908,6 +926,7 @@ theorem hoeffding_pair_accuracy {Ω : Type*} [MeasurableSpace Ω]
   have hsubset : {ω | (1 / 64 : ℝ) ≤ |siteAverage Y ω - p|} ⊆
       {ω | (N : ℝ) / 64 ≤ S ω} ∪ {ω | (N : ℝ) / 64 ≤ -S ω} := by
     intro ω hω
+    change (1 / 64 : ℝ) ≤ |siteAverage Y ω - p| at hω
     rcases le_abs.mp hω with h | h
     · left
       have hm := mul_le_mul_of_nonneg_left h hNR.le
@@ -922,7 +941,7 @@ theorem hoeffding_pair_accuracy {Ω : Type*} [MeasurableSpace Ω]
   calc
     μ.real {ω | (1 / 64 : ℝ) ≤ |siteAverage Y ω - p|} ≤
         μ.real ({ω | (N : ℝ) / 64 ≤ S ω} ∪ {ω | (N : ℝ) / 64 ≤ -S ω}) :=
-      measureReal_mono hsubset
+      measureReal_mono hsubset (measure_ne_top μ _)
     _ ≤ μ.real {ω | (N : ℝ) / 64 ≤ S ω} +
         μ.real {ω | (N : ℝ) / 64 ≤ -S ω} := measureReal_union_le _ _
     _ ≤ 2 * Real.exp (-(N : ℝ) / 2048) := by linarith
@@ -961,7 +980,7 @@ theorem measure_central_split_failure {L Ω : Type*} [Fintype L] [DecidableEq L]
     exact Set.mem_iUnion.mpr ⟨v, Set.mem_iUnion.mpr ⟨by simp [s, hne], hbad⟩⟩
   calc
     μ.real {ω | ∃ v, ¬ (recoveredSide Y a ω v ↔ label v = label a)} ≤
-        μ.real (⋃ v ∈ s, bad v) := measureReal_mono hsub
+        μ.real (⋃ v ∈ s, bad v) := measureReal_mono hsub (measure_ne_top μ _)
     _ ≤ ∑ v ∈ s, μ.real (bad v) := measureReal_biUnion_finset_le s bad
     _ ≤ ∑ _v ∈ s, 2 * Real.exp (-(N : ℝ) / 2048) := by
       apply Finset.sum_le_sum
