@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\title{Exact normalized NNI scoring for maximum-likelihood supertrees}
+\author{The-Anh Vu-Le\\\small Research directed by the maintainer, with analysis and drafting by OpenAI Codex}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Steel--Rodrigo likelihood of a supertree under exponential
+Robinson--Foulds error contains topology-dependent normalizers.
+We derive a formula for the change in a normalizer after a
+nearest-neighbor interchange. A representation by exact
+interpolation values computes the complete neighborhood of
+normalizers in \(O(n^2)\) arithmetic operations for a binary
+tree on \(n\) taxa. The induced restriction of a candidate
+changes only if the four incident regions all contain relevant
+taxa. This gives an exact-scored NNI search for maximum-likelihood
+supertrees and a certificate of local optimality. A six-leaf
+construction with equal error parameters shows that dropping
+normalizers can strictly reverse the direction of an NNI move.
+\end{abstract}
+
+\section{The likelihood to optimize}
+Steel and Rodrigo~\cite{sr}, Discussion p.~248, ask for search
+algorithms for their maximum-likelihood supertree model.
+Let \(X\) be the supertree leaf set and let \(D_i\) be a fully
+resolved unrooted input tree on \(X_i\subseteq X\), \(\lvert X_i\rvert\ge3\).
+For a candidate fully resolved unrooted tree \(T\) on \(X\)
+write \(T_i=T|X_i\) for its restriction, obtained by pruning
+and suppressing degree-two vertices. The input trees are
+conditionally independent and their RF error parameters
+\(\beta_i>0\) are fixed, as in the source, pp.~244--245.
+The likelihood is
+\begin{equation}\label{eq:likelihood}
+  \mathcal L(T)=\prod_i\frac{e^{-\beta_i d_{\rm RF}(D_i,T_i)}}
+                                  {Z_{\beta_i}(T_i)},\qquad
+  Z_\beta(F)=\sum_G e^{-\beta d_{\rm RF}(F,G)}.
+\end{equation}
+The sum is over binary unrooted trees on the leaf set of \(F\);
+\(d_{\rm RF}\) is the size of the symmetric difference of their
+split sets. We evaluate it with the topology-dependent
+normalization of Bryant and Steel~\cite{bs}, Section~4
+of the journal paper. They give a polynomial-time dynamic
+program for the full distance distribution and explain why
+the denominator depends on the restricted topology.
+Akanni et al.~\cite{lust} give four SPR search heuristics in
+L.U.St.\ with approximate scores that omit the normalizers, as
+described in their Implementation section. Their later study
+uses this approximation for the ML search~\cite{compare}.
+Our algorithm compares exact values of \eqref{eq:likelihood}
+throughout the complete NNI neighborhood.
+
+\section{Open-component calculation}
+For an unrooted binary tree \(F\) on \(s\) leaves, let \(H\)
+be the tree induced by its \(h=s-2\) internal vertices.
+The \(s-3\) edges of \(H\) are exactly the nontrivial splits
+of \(F\). If \(m\) nontrivial splits of \(F\) are shared by
+\(G\), then \(d_{\rm RF}(F,G)=2(s-3-m)\). Set
+\(q=e^{-2\beta}\) and \(x=q^{-1}-1\). Let
+\(\omega_j=(2j-1)!!\) for \(j\ge1\) and \(\omega_0=1\).
+
+\begin{lemma}\label{lem:forest}
+Define the cut polynomial
+\[
+ R_H(x)=\sum_{E\subseteq E(H)}x^{|E|}
+                 \prod_{\text{components }C\text{ of }H-E}\omega_{|V(C)|}.
+\]
+Then \(Z_\beta(F)=q^{s-3}R_H(x)\).
+\end{lemma}
+
+\begin{proof}
+A tree \(G\) sharing \(m\) splits contributes
+\(q^{s-3}(1+x)^m\) to the normalization sum.
+Expand over subsets of its shared splits and sum over \(G\).
+For a fixed subset \(E\) of required splits, cut the
+corresponding edges of \(F\) and retain a labeled attachment
+stub on each side. A component with \(j\) internal vertices
+then has \(j+2\) real leaves and stubs combined. Refining that
+component into any binary unrooted tree on these labels, for
+all components independently, yields exactly the binary
+trees displaying the required splits. The count of such
+choices for one component is \((2(j+2)-5)!!=\omega_j\).
+This is the subset expansion of Bryant and Steel~\cite{bs}.
+\end{proof}
+
+Define a linear closure functional \(\Lambda\) on polynomials in
+\(z\) by \(\Lambda(z^j)=\omega_j\).
+For an oriented edge \(u\!\to\!v\) in \(H\), use the component
+on the \(u\) side of \(H-uv\). Its message \(M_{u\mid v}(z)\)
+sums over cuts inside this component. Each cut contributes a
+factor \(x\), each resulting component not containing \(u\)
+contributes the weight \(\omega_j\) for its size \(j\), and
+the component containing \(u\) contributes \(z^j\).
+For an incoming neighbor \(a\) of \(u\), the branch factor is
+\[
+  A_{a,u}(z)=M_{a\mid u}(z)+x\Lambda(M_{a\mid u}).
+\]
+The first term keeps \(au\), joining the open components.
+The second cuts \(au\), closing the \(a\)-side component.
+Therefore
+\[
+ M_{u\mid v}(z)=z\prod_{\substack{a\sim u\text{ in }H\\a\ne v}}
+                              A_{a,u}(z).
+\]
+For a root \(u\) in \(H\), use all its incoming branches and
+close the remaining component to get
+\(R_H(x)=\Lambda(z\prod_{a\sim u}A_{a,u}(z))\).
+
+\section{All NNI neighbor normalizers in quadratic time}
+A nearest-neighbor interchange (NNI) at an internal edge joins
+its four incident branches in one of the two other pairings.
+Let \(A,B,C,D\) be the four branch factors at the central edge
+of an NNI. A branch that is just a leaf of \(F\) contributes
+\(1\), because that branch has no internal edge to cut.
+
+\begin{theorem}\label{thm:local}
+The value for the pairing \(AB|CD\) is
+\begin{equation}\label{eq:pair}
+ R_{AB|CD}(x)=\Lambda(z^2ABCD)+x\Lambda(zAB)\Lambda(zCD).
+\end{equation}
+The common first term cancels in the difference between any two
+pairings. Given \(q=e^{-2\beta}\), the current normalizer and
+the exact normalizer of every NNI neighbor of \(F\) can be
+computed in \(O(s^2)\) arithmetic operations and \(O(s^2)\)
+working numbers.
+\end{theorem}
+
+\begin{proof}
+If the central edge remains uncut, the two central vertices
+lie in the same open component and the four branches can be
+processed in any order, giving \(\Lambda(z^2ABCD)\). If cut,
+each side closes separately and the cut contributes \(x\).
+The second term of \eqref{eq:pair} follows.
+
+All polynomials whose closures are used have degree at most
+\(h\), the number of internal vertices. Use their values at
+\(0,1,\ldots,h\) as vectors. There are exact rational weights
+\(\lambda_0,\ldots,\lambda_h\) such that
+\(\Lambda(p)=\sum_{j=0}^h\lambda_jp(j)\) for each such polynomial.
+Indeed \(\lambda_j=\Lambda(l_j)\), where \(l_j\) is the Lagrange
+basis polynomial for node \(j\). To compute all the weights in
+\(O(h^2)\) operations, multiply the \(h+1\) linear factors of
+\(\prod_{j=0}^h(z-j)\) in coefficient form. For each node,
+divide out its linear factor by synthetic division and apply
+\(\Lambda\) to the resulting coefficients. Divide by
+\(\prod_{i\ne j}(j-i)\). Each of these per-node steps is linear
+in \(h\).
+
+Evaluate all oriented messages by one upward sweep and one
+downward sweep. Each message uses a bounded number of vector
+products and one closure dot product. This costs \(O(h)\)
+operations per orientation. A single root closure gives
+\(R_H(x)\). For each internal edge compute the six closures
+\(\Lambda(zAB),\Lambda(zAC),\ldots,\Lambda(zCD)\) needed for
+the three pairings by pointwise products and closure dot
+products. This costs \(O(h)\) per edge. Add the differences
+from \eqref{eq:pair} to \(R_H(x)\) and multiply by \(q^{s-3}\).
+The number of edges and stored messages is \(O(h)\), giving
+both claims. The bound counts exact arithmetic operations.
+The implementation uses rational \(q\) to avoid numerical
+error in interpolation and in likelihood comparisons.
+\end{proof}
+
+\section{Exact-scored supertree search}
+An NNI in the full tree is neutral for \(T|X_i\) unless all
+four branches incident to its central edge contain a leaf
+from \(X_i\). Indeed, fewer than four occupied regions give
+the same induced attachment tree on one, two or three regions,
+regardless of pairing. If all four are occupied, both endpoints
+of the central edge survive suppression. The restriction has
+the corresponding NNI at that edge. Equivalently its central
+edge represents an original path of length one. Keep the
+original first step on each end of every edge when constructing
+the restricted tree, to map that NNI to its full-tree move.
+
+In a restriction where the move changes the topology, let
+\(s_i^{\rm old}\) and \(s_i^{\rm new}\) be the two central splits
+before and after the move. The move likelihood ratio is
+\begin{equation}\label{eq:ratio}
+ \frac{\mathcal L(T')}{\mathcal L(T)}
+ =\prod_{i\text{ affected}}
+ q_i^{\mathbf 1_{\{s_i^{\rm old}\in D_i\}}
+      -\mathbf 1_{\{s_i^{\rm new}\in D_i\}}}
+ \frac{Z_{\beta_i}(T_i)}{Z_{\beta_i}(T'_i)}.
+\end{equation}
+The exponent follows because NNI changes just one nontrivial
+split in the restriction. A nonaffected input contributes one.
+With exact scoring one may choose the largest ratio greater
+than one and repeat. Since there are finitely many candidate
+binary trees and each accepted move strictly improves
+\(\mathcal L\), this terminates at an NNI-local maximizer.
+A global maximum may require other moves or a different starting tree.
+
+Writing \(N=|X|\) and \(s_i=|X_i|\), a neighborhood round uses
+\(O(N+\sum_i(N+s_i^2))\) arithmetic and tree operations under
+unit-cost exact arithmetic and packed split keys. Prune the
+full tree once per input in \(O(N)\), then compute all its
+restricted NNI normalizers in \(O(s_i^2)\) and scatter the
+corresponding products to the full-tree moves. The only
+restricted edges needed are the length-one ones. Within a
+restriction, the splits can be encoded as integers using the
+bits of their leaf sets. Directed branch masks are found by
+two sweeps, and sorting the input-tree split keys and checking
+membership costs \(O(s_i\log s_i)\) key operations. The bound
+is an arithmetic count and does not include bit growth in
+exact rational products. A single-tree scalar polynomial
+recursion already gives \(O(s_i^2)\) arithmetic for one
+normalizer by ordinary convolution and the single-root
+decomposition into pairs of descendant subtrees. Recomputing
+it independently for \(O(s_i)\) local neighbors gives a cubic
+bound, while the shared calculation gives a quadratic round.
+
+For rooted binary input trees, add a common outgroup leaf
+adjacent to the root in every input and candidate. This bijects
+rooted binary trees on \(X_i\) with unrooted binary trees on
+\(X_i\) plus the outgroup. Rooted nontrivial clusters are
+precisely the sides of nontrivial splits opposite the
+outgroup, so rooted RF and the normalizing sums are preserved.
+Pruning still commutes with the added outgroup.
+The algorithm applies under that representation of rooted RF.
+
+\section{A strict ranking reversal with equal error weights}
+On six leaves, choose an unrooted caterpillar \(P\) and an
+NNI neighbor \(S\) with three cherries. For example the
+two central branches on one side of the NNI contain two leaf
+pairs, and those on the other side are two single leaves in
+\(S\); switching a pair and a singleton gives \(P\).
+Their internal trees are the path and star on four vertices.
+In the cut expansion, no cut has weight \(105\), two cuts
+have total weight \(9\), and three cuts have weight \(1\).
+For one cut, the path has two partitions of sizes \(1,3\)
+and one of sizes \(2,2\), giving \(15+15+9=39\).
+The star has three partitions of sizes \(1,3\) and total
+weight \(45\). For \(q=1/2\), equivalently \(x=1\), this gives
+\(Z_\beta(P)=77/4\) and \(Z_\beta(S)=20\).
+Use nine input observations of \(P\) and ten of \(S\), all
+with these same weights. Dropping the normalizers gives
+likelihood ratio \(2\) for \(S\) over \(P\). The true ratio is
+\[
+       2\left(\frac{77}{80}\right)^{19}<1.
+\]
+In particular a normalizer-free rule can prefer the opposite
+direction for a single NNI move even with common error parameters.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{sr}
+M.~Steel and A.~Rodrigo, \emph{Maximum likelihood supertrees},
+Systematic Biology 57 (2008), 243--250.
+\href{https://doi.org/10.1080/10635150802033014}{doi:10.1080/10635150802033014}.
+\bibitem{bs}
+D.~Bryant and M.~Steel, \emph{Computing the distribution of a tree metric},
+IEEE/ACM Transactions on Computational Biology and Bioinformatics 6
+(2009), 420--426.
+\href{https://doi.org/10.1109/TCBB.2009.32}{doi:10.1109/TCBB.2009.32}.
+\bibitem{lust}
+W.A.~Akanni, C.J.~Creevey, M.~Wilkinson and D.~Pisani,
+\emph{L.U.St: A tool for approximated maximum likelihood supertree
+reconstruction}, BMC Bioinformatics 15 (2014), 183.
+\href{https://doi.org/10.1186/1471-2105-15-183}{doi:10.1186/1471-2105-15-183}.
+\bibitem{compare}
+W.A.~Akanni, M.~Wilkinson, C.J.~Creevey, P.G.~Foster and D.~Pisani,
+\emph{Implementing and testing Bayesian and maximum-likelihood supertree
+methods in phylogenetics}, Royal Society Open Science 2 (2015), 140436.
+\href{https://doi.org/10.1098/rsos.140436}{doi:10.1098/rsos.140436}.
+\end{thebibliography}
+\end{document}
