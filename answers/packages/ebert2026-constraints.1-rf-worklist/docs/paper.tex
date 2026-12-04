@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{Faster closure and realization for required and forbidden LCA constraints}
+\author{Codex (AI-assisted research and drafting), directed by vltanh}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compute Ebert--Hellmuth's closure of required and
+forbidden LCA constraints with a fact worklist. Its time
+is cubic in the number of supported leaf pairs, or a
+smaller bound given by the number of transitivity wedges
+in the final relation. The three source realizability
+variants use this closure and quadratic postprocessing,
+without computing a second transitive-closure matrix.
+Closure membership is P-complete even with no forbidden
+constraints and strictly realizable height-two required
+constraints. Each of the three realizability variants
+is P-complete already with a single forbidden constraint.
+\end{abstract}
+
+\section{Source definitions}
+
+Ebert and Hellmuth \cite[after Theorem~4.7 and Section~7]{source}
+ask for a faster closure and sharper bounds on the construction
+of realizations for required and forbidden LCA constraints.
+Their Definition~2.1 uses the following four rules. Let $X$
+be the given leaf set, let $P_2(X)$ consist of its unordered
+pairs with singletons $aa$ included, and let $R,F$ be
+required and forbidden relations on $P_2(X)$. The active
+support is
+\[
+ U=\operatorname{supp}(R)\cup\{aa:a\in X\},\qquad M=|U|.
+\]
+For the evolving relation $S$ use $pSq$ for $(p,q)\in S$.
+Initially take $R$ and add the reflexive facts on $U$
+(R1). Then close under transitivity (R2), cross-consistency
+(R3), and conditional symmetry (R4):
+\begin{align*}
+ pSq,\quad qSt &\ \,\Longrightarrow pSt,\\
+ ab\in U,\quad acSq,\quad bdSq
+       &\ \,\Longrightarrow abSq,\\
+ pSq,\quad (p,q)\in F &\ \,\Longrightarrow qSp.
+\end{align*}
+The use of $U$ in (R3) is valid because every member of $U$
+is in support after (R1), and no rule inserts a member out
+of support. The least fixed point is exactly
+$C=\operatorname{cl}_F(R)$ by the source Theorem~4.7.
+This is the rule closure even on infeasible input.
+
+The basic RF convention rules out a strict LCA order for a
+forbidden pair if both LCAs are unique. The weak-order-forbidden
+variant disallows even equality when both are unique. The
+defined-LCA variant forbids strict order and additionally
+requires both LCAs to be unique. For required entries,
+the ordinary convention forces equality precisely for required
+comparisons reversible in $\operatorname{tc}(R)$ and otherwise
+requires strictness. The strict-required version requires strictness
+on every original required edge \cite[Definitions~3.1--3.2,
+4.1, and 5.1]{source}.
+
+\section{Worklist closure}
+
+\begin{lemma}[Factoring cross-consistency]
+One may preload $aaSab$ and $bbSab$ for every $ab\in U$.
+Together with (R2), the following rule then has the same
+least fixed point as (R3):
+\begin{equation}
+ ab\in U,\qquad aaSq,\qquad bbSq
+ \quad\Longrightarrow\quad abSq.
+ \label{eq:cross}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The preload follows from (R3) with two copies of the
+reflexive fact $abSab$, using $aa$ or $bb$ as the conclusion's
+left pair. Rule \eqref{eq:cross} is the special case
+$c=a,d=b$ of (R3). Conversely, each general premise $acSq$
+implies $aaSq$ by the preload and transitivity, and $bdSq$
+likewise implies $bbSq$. Rule \eqref{eq:cross} now yields
+the general conclusion.
+\end{proof}
+
+Maintain a membership table and incoming and outgoing
+fact lists. Insert the required, reflexive, and preload
+facts into a queue. Queue and index each fact only
+on its first insertion. For a dequeued fact $pSq$:
+\begin{enumerate}
+\item for every current predecessor $i$ of $p$, insert $iSq$,
+and for every current successor $j$ of $q$, insert $pSj$;
+\item if $p=aa$, scan just the supported pairs $ab$ incident
+with $a$. Insert $abSq$ whenever $bbSq$ is already present;
+\item if $(p,q)\in F$, insert $qSp$.
+\end{enumerate}
+
+\begin{theorem}[Closure bound]
+With leaf labels indexed and constant-time membership tables,
+the algorithm computes $C$ in
+\begin{equation}
+ \Theta\bigl(M^2+|R|+|F|+W(C)\bigr),\qquad
+ W(C)=\sum_{q\in U}d_C^-(q)d_C^+(q),
+ \label{eq:work}
+\end{equation}
+using $O(M^2)$ working space in addition to the inputs.
+The worst-case time is $O(M^3+|R|+|F|)$.
+\end{theorem}
+\begin{proof}
+All insertions are forced. For each two-premise rule,
+when both premises have been inserted, the later dequeued
+premise sees the other in the indexed facts. Thus the final
+relation also satisfies every rule. The lemma and the
+source closure characterization prove correctness.
+
+Each transitivity wedge $iSpSq$ is examined at least once
+and at most twice, once from each of its two facts.
+Each scan for \eqref{eq:cross} charges one supported pair
+and one destination, at most twice per supported pair and
+destination. It therefore costs at most $2M^2$ checks
+over the full execution. The conditional symmetry
+rule accesses the forbidden table once per settled fact.
+Table initialization, reading the input, and wedge checks
+give the stated exact order of work for this implementation.
+\end{proof}
+
+The label-count worst case is $O(|X|^6)$ since
+$M\le|X|(|X|+1)/2$, whereas the source proof permits
+repeated scans over an increasing closure. RealLCA at
+revision \texttt{583228a8185e} repeatedly computes a
+complete transitive closure using NetworkX and scans
+intersections for pairs of source rows
+\cite[\texttt{get\_Fcl\_R}, \texttt{R3}]{code}.
+The new worklist never restarts a transitive closure.
+
+Materializing the closure can already take
+$\Theta(M^2)$ time on a sparse, strictly feasible input.
+Take disjoint leaf sets $L_1,L_2$, each of size $k$,
+and an auxiliary pair $z$ on two other leaves.
+Require every pair on distinct leaves in $L_1$ to be
+below $z$ and $z$ below every pair on distinct leaves
+in $L_2$. A realizing DAG gives one vertex per
+within-set pair with arcs to its leaves, puts the
+first group under the LCA of $z$, and puts the LCA
+of $z$ below the second group. There are
+$\Theta(k^2)$ required entries and $\Theta(k^4)$
+forced comparisons. This lower bound applies to
+explicit output and does not establish a cubic lower
+bound for computing it.
+
+\section{Realization and construction costs}
+
+For the source tests (Y1) and (Y2), use the closure
+table and the strongly connected components of the
+\emph{required} digraph. For an original required
+edge $p\to q$, its reverse belongs to
+$\operatorname{tc}(R)$ exactly when $p,q$ are in the
+same strongly connected component, including when
+the input edge is a loop. Thus (Y2) rejects exactly
+the original edges across components for which the
+reverse is a closure fact. The strict-required option
+rejects any original edge within a component.
+Each singleton has its own reflexive predecessor,
+so (Y1) tests whether any singleton's incoming list
+has size greater than one. Computing strongly
+connected components and these tests takes
+$O(M+|R|)$ time after closure. In particular no separate materialization of
+$\operatorname{tc}(R)$ is needed.
+
+The source quotient identifies elements mutually
+related in $C$. By transitivity its equivalence
+classes can be obtained by scanning mutual entries,
+or as the strongly connected components of $C$ in
+$O(M+|C|)$. A realizing quotient DAG can put an arc
+from the larger class to the smaller class for
+\emph{every} proper quotient comparison. It has
+exactly the reachability of the source's canonical
+Hasse DAG, hence the same LCAs and same ancestor
+comparisons. It is still phylogenetic: the Hasse
+DAG is phylogenetic by the source proof, adding
+ancestor arcs leaves its leaves unchanged, and
+adds only to degrees. Building this dense version
+takes $O(M+|C|)$ time. Duplicate arc pairs can be
+removed deterministically by two counting sorts on
+class indices. The prototype uses a set for each
+class's outgoing arcs.
+
+The canonical Hasse DAG can instead be produced on
+request. Let $B$ be the strict quotient relation
+as a Boolean matrix on $k$ classes. Retain the
+entries of $B$ whose entries in the Boolean square
+$B^2$ are zero. A two-step path in $B$ is precisely
+an intermediate class. This takes $O(k^2)$
+additional work beyond one Boolean matrix
+multiplication on dimension $k$, or
+$O(k^2\lceil k/w\rceil)$ work by testing intersections
+of packed $w$-bit predecessor and successor sets
+in a word model. Neither cost is needed to output
+a valid realization.
+
+The source then adds two incomparable common
+ancestors for each pair occurring in $F$ but
+outside $U$. Store the unsupported pairs by
+scanning $F$. Each extension adds two vertices
+and four arcs. For a network, add a fresh root
+above all current roots if there is more than one.
+This takes $O(|F|+M+u)$ time, with $u$ the
+number of unsupported forbidden pairs, by marking
+the initial quotient roots and adding the extension
+vertices to the list. The initial order, extension,
+and optional root give the source's (Y1)/(Y2)
+realization \cite[Theorems~4.18 and 4.22]{source}.
+
+For weak-order-forbidden constraints, compute
+$C=\operatorname{cl}_{\varnothing}(R)$, apply the
+same required checks, and additionally require
+$F\cap C=\varnothing$. For defined-LCA constraints,
+enlarge the required support by adding a reflexive
+fact for every pair in the support of $F$, and apply
+the basic RF test. A strict-required check, if desired,
+still uses the original $R$. The support-only loops
+require merely that the LCA exist. These are the
+source's Theorems~5.2 and 5.3 with the same
+complexity bound, using the enlarged support in the
+latter case.
+
+\section{Complexity of closure membership and realization}
+
+\begin{theorem}
+Deciding $p\,\operatorname{cl}_F(R)\,q$ is P-complete
+under logarithmic-space many-one reductions, even
+when $F=\varnothing$ and $R$ is strictly realizable
+with all its comparisons from singleton pairs to
+nonsingleton pairs.
+\end{theorem}
+\begin{proof}
+Membership in P follows from the closure algorithm.
+Reduce from monotone Boolean circuit value
+\cite{gold}. Introduce a leaf $a_i$ for each gate
+$i$, one auxiliary leaf $d$, and a target pair
+$t=s_1s_2$ on two further leaves. Put $p_i=a_i d$.
+The intended true-bit fact is $a_i a_i\, C\,t$.
+Add $dd\,R\,t$ and $dd\,R\,p_i$ for each gate to
+ensure its pair is in support. For a true input
+$i$, add $a_i a_i\,R\,t$. For an OR gate $i$ on
+$j,k$, put $a_i a_i\,R\,p_j$ and
+$a_i a_i\,R\,p_k$. For an AND gate $i$ on $j,k$ put
+$a_i a_i\,R\,a_j a_k$. A repeated fan-in can instead
+be treated as a copy gate with one required
+edge to the corresponding $p_j$.
+
+Every true gate yields its intended fact by induction.
+For OR, a true input's singleton and $dd$ imply
+its pair lies below $t$ by \eqref{eq:cross}.
+For AND, both input singletons below $t$ imply the
+same for $a_j a_k$. Transitivity gives the output
+fact in each case. For soundness, assign each
+$a_i$ its gate truth value, assign true to $d,s_1,s_2$,
+and assign each pair the conjunction of its leaves'
+truth values. The relation that contains $p\le q$
+exactly when truth of $q$ implies truth of $p$
+contains $R$ and is closed under (R1)--(R3). For
+(R3), a true right-hand pair forces truth of each
+left premise's two leaves, hence of the inferred
+left pair. Therefore a false output cannot be below
+the true target in the least closure.
+
+The required instance is always strictly realizable.
+With $F=\varnothing$ no nonreflexive edge into a
+singleton can first arise: transitivity into a singleton
+would already require one, and (R3) into $xx$ requires
+both of its left premise pairs to be $xx$ if no such
+edge exists. Thus (Y1) holds, and every original
+edge is from a singleton to a nonsingleton, so its
+reverse is absent and (Y2) holds. The original relation
+is acyclic. The construction uses only logarithmic
+space by scanning the gate list and emitting indexed
+facts.
+\end{proof}
+
+\begin{corollary}
+Each of the three RF realizability variants is
+P-complete, also with the strict-required condition
+and with one forbidden comparison on two active pairs.
+\end{corollary}
+\begin{proof}
+Keep the preceding required instance and forbid the
+query $(a_o a_o,t)$ for the output gate $o$.
+If the query is absent from the closure with empty
+$F$, the new conditional-symmetry rule cannot fire
+because that old closure contains no antecedent,
+so the same closure is obtained with $F$.
+All three variants therefore accept. If the query
+is present, forbidding weak order directly rejects.
+Under strict-order prohibition, (R4) forces
+$t\le a_o a_o$, violating (Y1). Both pairs are in
+the active support, so requiring the forbidden
+LCAs to be defined changes neither test.
+The construction decides the complement of
+monotone circuit value, which is also P-complete
+under logarithmic-space reductions, since P is
+closed under complement.
+\end{proof}
+
+\section{Reproducibility}
+
+The reference implementation includes the agenda, all three
+realization conventions, and a monotone circuit generator.
+Its independent verifier compares 135 fixed points to a
+direct saturation with the original cross rule, checks 140
+circuit instances, and tests output DAGs and networks via
+their actual unique or nonunique pairwise LCAs. A separate
+optional checker compared another 75 closures to the pinned
+RealLCA implementation. The three Lean statements model
+the singleton rule equivalence and logical steps of the
+circuit and quotient arguments. Their proofs and compilation
+remain unfinished.
+
+\begin{thebibliography}{9}
+\bibitem{source} P. A. Ebert and M. Hellmuth.
+Inferring phylogenetic networks from required and forbidden
+LCA-constraints. \href{https://arxiv.org/abs/2605.03827v3}{arXiv:2605.03827v3},
+2026.
+\bibitem{code} A. Lindeberg et al.
+RealLCA, \href{https://github.com/AnnaLindeberg/RealLCA/blob/583228a8185e7207f682020f91cf892a3b510c1f/helper_functions.py}{helper functions at revision 583228a8185e}.
+\bibitem{gold} L. M. Goldschlager.
+The monotone and planar circuit value problems are log space
+complete for P. \emph{SIGACT News} 9 (1977), 25--29.
+\href{https://doi.org/10.1145/1008354.1008356}{doi:10.1145/1008354.1008356}.
+\end{thebibliography}
+\end{document}
