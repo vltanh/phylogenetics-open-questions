@@ -9,7 +9,10 @@ from itertools import combinations
 
 
 def check_input(taxa, profile):
-    expected = set(combinations(sorted(taxa),3))
+    ordered = sorted(taxa)
+    if len(set(ordered)) != len(ordered):
+        return False
+    expected = set(combinations(ordered,3))
     return set(profile) == expected and all(set(profile[q]) and set(profile[q]) <= set(q)
                                            for q in expected)
 
