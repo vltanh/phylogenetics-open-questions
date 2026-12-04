@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Species-tree reconstruction by combined-loss parsimony at hard polytomies}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The exact combined-loss score of Vernot, Stolzer, Goldman and Durand is additive over the child partitions of a rooted species tree. Each term uses the original gene trees' descendant species sets and a local polytomy computation. We use this decomposition to reconstruct an optimal species tree and count ties over arbitrary allowed child partitions. When the hard star is allowed, it is optimal for complete gene families, including those with repeated species. For missing taxa, its excess cost is at most one per family whose root maps strictly below the candidate species root.
+\end{abstract}
+
+\section{Problem and scope}
+Vernot et al.~\cite[\S8, p.~1003]{vernot} propose using their Section~5 loss models to reconstruct a species tree from a set of gene trees. Fix a nonempty species set $X$ and a list $\mathcal G$ of rooted binary gene trees whose leaves carry species labels in $X$, possibly repeated or missing. Candidate rooted species trees have distinctly labelled leaves, exactly $X$, and internal outdegree at least two. Degrees of at least three denote hard polytomies. The objective is the sum over $G\in\mathcal G$ of the exact minimum number of combined losses in Section~5.2. Duplications determine loss obligations through the required-duplication test, and have no separate cost. A group of losses at the same polytomy on the same gene edge costs one, as in the source. Different groups can use different polytomy resolutions. We count no ancestral loss above a gene's mapped origin, apart from the virtual incoming edge used for the root call of a polytomy-connected component (PCC) in Algorithm~3.
+
+The motivating paper of Chauve, Doyon and El-Mabrouk~\cite[\S4]{chauve} treats an unknown species tree for one gene family using subtree insertions. Chang, Górecki and Eulenstein~\cite[\S\S2--3, Eq.~(7)]{chang} give exact species-tree reconstruction algorithms under conventional gene-tree parsimony. Bayzid and Warnow~\cite[Theorems~10--12]{bayzid} use bipartitions in their treatment of missing species due to biological loss. Their species candidates are binary. The algorithm here imports the hard-polytomy score directly. The polynomial PCC summary is from earlier project work~\cite{pcc}. Only the outer decomposition, inference and comparison with the hard star are proved here.
+
+\section{Local score of a child partition}
+For a gene vertex $v$, let $D(v)$ be its descendant species set. Fix a candidate species node with descendant taxon set $A$ and child partition $\Pi$ of $A$. For any $v$ define
+\[
+ H(v)=\{B\in\Pi:D(v)\cap B\ne\varnothing\},\qquad
+ I(v)=[D(v)\subseteq A],\qquad
+ J(v)=I(v)[|H(v)|\geq2].
+\]
+The indicator $J(v)$ says exactly that the LCA map of $v$ is this species node. On gene vertices below it, $H$ records the child branch traversed. At its mapped vertices, $H$ is the species-child occupancy set from Definition~5.1.
+
+For each $G$, define $W_G(A,\Pi)$ as the sum of the following quantities.
+\begin{enumerate}
+\item For a gene edge $p\to v$, add one if $I(v)=1$, $|H(v)|=1$ and $I(p)=0$.
+\item When $|\Pi|=2$, for each gene vertex $v$ with $J(v)=1$ and children $l,r$ with $H(l)\cap H(r)\ne\varnothing$, add the number of children $u$ for which $H(v)\setminus H(u)$ is nonempty.
+\item When $|\Pi|\geq3$, take every maximal connected component of vertices with $J=1$. Include its outgoing gene edges as exits, each labelled by the unique species part it reaches. Run the literal PCC optimization at the component root $q$ with incoming missing set $\Pi\setminus H(q)$. Add its optimum.
+\end{enumerate}
+The PCC recurrence applies an incoming set $F$ of absent child parts. At an exit the cost is $[F\ne\varnothing]$. At an internal gene node choose a subset $Y\subseteq F$ to pass on and lose $F\setminus Y$ in a single group if nonempty. If the two observed child occupancies are disjoint, partition $Y$ between them. Otherwise send to each child $u$ the set $(Y\cup H(v))\setminus H(u)$. Minimize over the choices. These are the recurrences in the authors' earlier Algorithm~5.2~\cite{preprint}, evaluated by memoization in the journal Algorithm~3~\cite{vernot}. The earlier draft~\cite{pcc} computes the optimum and a history in $O(|G|\,|\Pi|)$ set-bit operations using two summaries per vertex. The decomposition also works with the original subset recurrence.
+
+\begin{theorem}\label{thm:weights}
+For each candidate species tree $S$, its exact score on $G$ is $\sum_s W_G(A_s,\Pi_s)$, where the sum is over internal species nodes.
+\end{theorem}
+\begin{proof}
+Let $M$ be the LCA map. A strict intermediate species vertex on the path from $M(p)$ to $M(v)$ is characterized by $D(v)$ lying in exactly one child of that vertex and $D(p)$ having a species outside it. Its off-path child parts contribute one combined group, giving Test~1. This characterization does not include either endpoint. For a binary species vertex, Test~2 applies at a gene node mapped to it when its child occupancies overlap. Each nonempty missing-part set costs one, and occupancy forces its size to be one. This gives the second term.
+
+At a species polytomy the gene vertices mapped to it are exactly those with $J=1$. Connected components of those vertices and their outgoing edges are the PCCs of Definition~5.2. The required-duplication test in Theorem~4.1 is intersection of child occupancies. The initial missing set in Algorithm~3, line~9, is the complement of the root occupancy, including when the gene root itself is mapped to the polytomy. Thus the third term is exactly that algorithm's local contribution. Every Test~1 or binary Test~2 group has a definite placement, and the remaining groups are optimized within separate PCCs. These exhaust the source cost.
+\end{proof}
+
+In particular, a local tree move changes only terms whose $(A,\Pi)$ changes. Both the old and new terms use descendant species sets in the original full gene trees. Pruning the genes to $A$ could remove evidence that a gene parent maps above $A$.
+
+\section{Exact reconstruction}
+Let $\mathcal A(A)$ be the set of allowed child partitions of each species set $A$. This can encode an outdegree bound, candidate child clades, and required clades. To require a clade $C$, omit every candidate clade crossing $C$. When $C\subsetneq A$, require that the partition of $A$ place $C$ wholly in one part. These conditions are necessary in a hierarchy containing $C$ and force $C$ to appear by following that branch until the current clade equals $C$. Define $W(A,\Pi)=\sum_{G\in\mathcal G}W_G(A,\Pi)$.
+
+\begin{theorem}\label{thm:dp}
+The recursion
+\[
+ F(\{x\})=0,\qquad
+ F(A)=\min_{\Pi\in\mathcal A(A)}
+       \left(W(A,\Pi)+\sum_{B\in\Pi}F(B)\right)
+\]
+returns the exact optimum $F(X)$, using $+\infty$ when no tree is feasible. Backtracking reconstructs a minimizing tree. Counting only minimizing transitions, multiplying the child counts within each partition and summing over partitions gives the exact number of optimal unordered topologies.
+\end{theorem}
+\begin{proof}
+At the root of a subtree on $A$, an allowed partition fixes its root term and the leaf sets of its child subtrees. Theorem~\ref{thm:weights} supplies the same node costs regardless of tree choices elsewhere. The minima below distinct parts can therefore be attained independently. Induction on $|A|$ gives the recursion. An unordered rooted tree has a unique unordered partition at its root and a unique subtree on each distinct part. This proves the counting rule.
+\end{proof}
+
+Let $n=|X|$ and $M=\sum_G|V(G)|$. Given candidate partitions, each transition uses polynomial work in $M,n$ with the compressed PCC scorer. In the unrestricted search the number evaluated is at most
+\[
+ \sum_{A\subseteq X} \operatorname{Bell}(|A|)=\operatorname{Bell}(n+1).
+\]
+With degree bound $d$, assign each species to an unused label or to one of $d$ parts. This gives a bound of $(d+1)^n$ on transitions, and therefore $(d+1)^n\operatorname{poly}(M,n)$ total time, with at most $2^n$ states. Candidate-clade lists reduce the search by excluding clades and partitions before scoring them. The algorithm is exact over unrestricted hard polytomies but does not claim polynomial time in the number of species.
+
+\section{When the star minimizes the score}
+We use an equivalent description of the hard-star PCC. On the incoming edge of a gene vertex $v$, the current lineage has a capacity set $P_v$ of potentially represented extant species. It contains $D(v)$. Remove a subset of absent species at cost one if this subset is nonempty. At a duplication send a copy of the retained set to both children. At a split partition the retained set between the children with both observed supports included. Each gene leaf retains only its species label. Count the virtual incoming edge at the gene root where the PCC convention uses it.
+
+\begin{lemma}\label{lem:flatten}
+For any $S$ and $G$, the fixed-tree Section~5.2 optimum gives a capacity history of cost at most its score, starting with $A_0$, the descendant species set of $M(\operatorname{root}(G))$. Every gene vertex with overlapping exact child supports is a duplication in this history.
+\end{lemma}
+\begin{proof}
+At a species node, expand each occupied or missing child part into all its descendant species. At a gene vertex mapped there, the source PCC transition partitions the available child parts at a split and copies them at a required duplication. The mandatory-loss sets at a duplication are the absent parts of the respective copies. The binary rule is the same with both children observed at every gene vertex mapped to it: at a split, each gene child receives one part, while at a duplication each receives both and loses its unoccupied part if any. If a gene vertex maps to a species leaf, its repeated copies can duplicate that singleton without losses.
+
+On a gene edge traversing species boundaries, retain the part that contains the mapped target and discard the other parts at each skipped species node. The source charges exactly the skipped groups for these reductions. When the edge enters a new PCC, its root receives all parts of the new species clade, and its incoming PCC state accounts for the locally unoccupied ones. The gene origin starts similarly in its mapped clade. Therefore expanding all groups on a gene edge only removes already available species, and all removals on that edge can be charged once. The observed supports remain included throughout. Finally a species observed in both gene children occupies a shared species child part, or is the mapped species leaf itself. Such a vertex is a required duplication.
+\end{proof}
+
+\begin{lemma}\label{lem:forgetdup}
+A capacity history can replace each duplication with disjoint observed child supports by a split, with no increase in cost.
+\end{lemma}
+\begin{proof}
+At such a vertex, partition its retained capacity into two sets containing the respective child supports, assigning every extra species to either child. In each child's entire history intersect every capacity, retained set and loss with its assigned set. All observed taxa remain included. Set restriction preserves partitions and copies. A charged edge may become free, and no free edge becomes charged. Repeat for each remaining duplication with disjoint supports.
+\end{proof}
+
+\begin{theorem}\label{thm:star}
+Let $S_\star$ be the hard star on $X$. For any gene tree $G$ and species tree $S$,
+\[
+ L(G,S_\star)\leq L(G,S)
+ +[|D(\operatorname{root}(G))|\geq2\ \text{and}\ D(\operatorname{root}(G))
+       \text{ is contained in a proper root child clade of }S].
+\]
+Thus $S_\star$ minimizes the sum for complete families whenever it is an allowed candidate.
+\end{theorem}
+\begin{proof}
+If $G$ has just one represented species, both scores are zero. On at most two species the species tree is unique. Otherwise, start with the capacity history of Lemma~\ref{lem:flatten}. If the mapped origin is below the species root, enlarge its incoming capacity to $X$ and lose the added species on the virtual incoming edge, at extra cost at most one. If the mapped origin is the root, the history already starts at $X$. By Lemma~\ref{lem:forgetdup}, use a duplication exactly when observed child species sets intersect.
+
+Under the star every gene vertex representing at least two species maps to the root polytomy, and the maximal single-species subtrees are its PCC exits. At each internal PCC vertex the capacity transition is the exact recurrence from Section~2 with parts the singleton species. A PCC exit receiving extra species must lose them somewhere before reaching its labelled gene leaves. They can all be lost together on the entering edge, costing at most what its single-species subtree paid. Thus truncating the history at these exits produces a legal star history within the bound. For a complete gene family the added term is zero.
+\end{proof}
+
+Missing species can make the inequality strict. On $X=\{a,b,c,d\}$ take two families, one pairing $a,b$ and the other $c,d$. The star pays one for each family. The species tree $((a,b),(c,d))$ pays zero because both origins are already at their complete two-species clades. This attains the bound for two incomplete families. The comparison uses only the literal unit combined-loss model, with no cost for a polytomy or separate weight on duplications.
+
+\begin{thebibliography}{9}
+\bibitem{vernot} B.~Vernot, M.~Stolzer, A.~Goldman, and D.~Durand. Reconciliation with non-binary species trees. \emph{J. Comput. Biol.} 15(8), 981--1006, 2008. \href{https://doi.org/10.1089/cmb.2008.0092}{Journal}.
+\bibitem{preprint} B.~Vernot, M.~Stolzer, A.~Goldman, and D.~Durand. Reconciliation with non-binary species trees. \href{https://www.cs.cmu.edu/~durand/papers/vernotStolzerGD.pdf}{2007 author version}, Algorithm 5.2.
+\bibitem{chauve} C.~Chauve, J.-P.~Doyon, and N.~El-Mabrouk. Inferring a duplication, speciation and loss history from a gene tree. RECOMB-CG, pp.~45--57, 2007. \href{https://www.cecm.sfu.ca/~cchauve/Publications/CG07.pdf}{Author version}.
+\bibitem{chang} W.-C.~Chang, P.~Górecki, and O.~Eulenstein. Exact solutions for species tree inference from discordant gene trees. \emph{J. Bioinform. Comput. Biol.} 11(5), 1342005, 2013. \href{https://doi.org/10.1142/S0219720013420055}{Journal record}.
+\bibitem{bayzid} M.~S.~Bayzid and T.~Warnow. Gene tree parsimony for incomplete gene trees: addressing true biological loss. \emph{Algorithms Mol. Biol.} 13(1), 2018. \href{https://doi.org/10.1186/s13015-017-0120-1}{Journal}.
+\bibitem{pcc} Formal Phylogenetics research draft. A polynomial compression of combined-loss reconciliation at species polytomies. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/40}{Project PR 40}.
+\end{thebibliography}
+\paragraph{Attribution.} Vernot, Stolzer, Goldman and Durand posed the question and developed the loss model. The-Anh Vu-Le directed this work. OpenAI Codex developed the proof, implementation, checks and draft Lean statements. The cited authors have not endorsed this draft.
+\end{document}
