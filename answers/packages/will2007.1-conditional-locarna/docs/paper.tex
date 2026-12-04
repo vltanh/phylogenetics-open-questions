@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\emergencystretch=2em
+\title{Conditional score calibration for LocARNA-style clustering}
+\author{The-Anh Vu-Le \\ \small With Codex assistance}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Raw sequence--structure scores can shift with length and composition, and
+clustering selects extreme scores from a dependent matrix. We bound how
+changes in LocARNA's arc scores propagate to its quantile-clipped WPGMA
+dendrogram, with a counterexample at the arc cutoff. Then we condition
+on the first symbol and transition counts of each word to get finite,
+parameter-free null laws for pairwise scores. Synchronized row
+replicates and pooled ranks calibrate the complete adaptive dendrogram.
+A separate pair-test graph gives familywise control of mixed-class
+clusters when cross-class comparisons satisfy the pair null.
+\end{abstract}
+
+\section{Source and published results}
+Will et al. \cite[pp.~0682--0683 and Discussion, p.~0690]{will} call out
+dependencies of LocARNA's pairwise scores and the resulting structural
+clustering on input length, base-pair probabilities and GC content. Their
+pipeline uses the score of the best local sequence--structure alignment,
+transforms scores to dissimilarities using an empirical upper quantile,
+and builds a weighted pair group method with arithmetic mean (WPGMA)
+dendrogram.
+
+Zhong, Andrews and Zhang \cite[\S\S2.1--2.4 and Figure~3]{zhong}
+resample one query at a time with its length and dinucleotide counts
+preserved. They fold each draw, align it to the original query with
+LocARNA, fit a generalized extreme-value law per query, and threshold
+the larger of two query-based tails before clique extraction. On their
+matched Rfam benchmark the reported peak F-measure rose from \(64.8\%\)
+for the prior hierarchy to \(74.9\%\) for the new pipeline. Their
+pre-clique comparison uses thresholded edges and does not run a
+normalized WPGMA hierarchy. M\"uller et al. \cite[\S\S2.2, 3.2,
+Figure~2 and Supplementary Figure~S4]{muller} show a positive
+background shift driven by the structural term even under equal-length
+artificial inputs. They study local alignment extent and introduce
+a penalty per scored position. These studies supply direct empirical
+treatments of the score and length issue.
+
+Here we separate analytical score perturbations from statistical
+calibration. The first analysis applies to the 2007 scoring equations.
+The calibration takes the full score calculation as an input. It can
+be used with that score, a newer score, or a prescribed score penalty.
+It tests score or cluster evidence under an explicit null. The
+quality of an inferred alignment and the accuracy of inferred
+classes are different quantities.
+
+\section{Score and dendrogram stability}
+In Eq.~(2) of Will et al., the contribution of a retained arc with
+probability \(p\) and background \(p_0\in(0,1)\) is
+\[
+    \frac{\log(p/p_0)}{\log(1/p_0)}=1+z\log p,
+    \qquad z=\frac{1}{\log(1/p_0)} .
+\]
+Eq.~(3) adds the two arc contributions for each structural match.
+Consider fixed input letters, admissible arc sets, gap and sequence
+terms, and a fixed positive probability floor \(c\) for eligible arcs.
+Each candidate alignment uses at most \(m\) arc matches.
+For example, the later LocARNA source defaults to \(p_0=1/(2n)\)
+without an override
+(\href{https://github.com/s-will/LocARNA/blob/a6736722216bbb9541caf397f87742d5ff099d0b/src/LocARNA/aux.hh#L212-L220}{default function},
+\href{https://github.com/s-will/LocARNA/blob/a6736722216bbb9541caf397f87742d5ff099d0b/src/locarna.cc#L659-L665}{caller}).
+For fixed \(p\in(0,1)\), the real-valued arc term
+\(1+\log p/\log(2n)\) has derivative
+\(-\log p/(n\log^2(2n))>0\) with respect to that reference length.
+Increasing the reference length alone can therefore raise a raw
+score even before recomputing pairing probabilities. The bound
+below concerns the real-valued scoring equation. A rounded
+implementation additionally introduces score quantization.
+
+\begin{theorem}[Fixed-arc sensitivity]
+With arc probabilities fixed, the optimal score \(S\) is a
+coordinatewise nonincreasing, convex, piecewise affine function of the
+two background parameters \((z_A,z_B)\). If arc probabilities in row
+\(x\in\{A,B\}\) also change from \(p\) to \(p'\) by at most \(\eta_x\),
+keeping the same allowed arcs and \(p,p'\ge c\), then
+\[
+  |S-S'|
+  \le m\sum_{x\in\{A,B\}}
+   \left(|\log c|\,|z_x-z'_x|
+        +\frac{\max(z_x,z'_x)}{c}\eta_x\right).
+\]
+\end{theorem}
+\begin{proof}
+For every fixed candidate alignment, the score is the sequence and
+gap score plus a sum of \(1+z_x\log p\) terms. Its slopes in \(z_x\)
+are nonpositive since \(p\le1\). There are finitely many candidates,
+so taking their maximum gives the asserted shape. For each eligible
+arc the derivative of the logarithm has absolute value at most
+\(1/c\) on the probability interval. Subtract the two arc terms and
+apply the triangle inequality. There are at most \(m\) terms per
+row. A uniform bound on the difference of corresponding candidate
+scores bounds their maximum as well.
+\end{proof}
+
+The requirement of a fixed eligible set matters. Suppose one pair of
+arcs is the only possible structural match, sequence and gap terms
+have best score zero, and the other row keeps an eligible arc with
+a positive contribution. With a fixed cutoff \(c>p_0\), as the tested
+probability increases to the cutoff from below, the corresponding
+structural match becomes admissible with a strictly positive score.
+The optimal score has a positive jump. If cutoff equality is
+excluded, the jump is the right-hand limit instead. Thus a uniform
+continuity statement across the cutoff is impossible. Changing
+length can move the background term, re-estimate the entire
+probability matrix, and change which alignments are feasible.
+The fixed-arc bound isolates only those changes whose stated
+hypotheses hold.
+
+\begin{theorem}[WPGMA merge stability]
+Let \(S,S'\) be matrices of pair scores with
+\(\max_{i<j}|S_{ij}-S'_{ij}|\le\delta\). Form dissimilarities by
+\(d_{ij}=\max(0,q-S_{ij})\) using the same empirical order-statistic
+quantile rule in each matrix. Along a shared WPGMA merge prefix,
+active dissimilarities differ by at most \(2\delta\).
+If every reference merge that has a competitor beats the
+second-smallest distance by more than \(4\delta\), the two
+dendrograms have the same sequence of merges.
+\end{theorem}
+\begin{proof}
+An order statistic changes by at most \(\delta\) when all its entries
+change by at most \(\delta\), by coordinatewise monotonicity and
+translation equivariance. Taking the positive part is
+1-Lipschitz, so the initial distances differ by at most \(2\delta\).
+On identical merges WPGMA replaces two distances by their
+arithmetic mean, which preserves the sup bound. The distance of
+the winning reference pair can increase by at most \(2\delta\) and
+that of a competitor decrease by at most \(2\delta\). Thus the
+strict margin ensures the next merge and proves the full statement
+by induction. The same argument propagates separate lower and
+upper distance bounds instead of one common radius.
+\end{proof}
+
+\begin{proposition}[Stable clipped ties]
+Suppose the reference quantile is the \(k\)-th smallest score with
+\(k>1\), and \(S_{(k)}-S_{(k-1)}>2\delta\). Then the initial
+zero-dissimilarity pairs are the same in both matrices. With the
+same fixed tie-breaking, the zero-merge prefix of WPGMA is the
+same. A margin of more than \(4\delta\) on subsequent reference
+merges with a competitor certifies the full dendrogram.
+\end{proposition}
+\begin{proof}
+The gap keeps every score at ranks \(k\) or above strictly
+above every score at ranks below \(k\), even after perturbation.
+Precisely the former scores are clipped to zero in each matrix.
+Distances are nonnegative. Their average vanishes exactly when
+both are zero, so the zero pattern and tie choices agree until
+there are no zero merges left. Apply the preceding margin
+argument to the rest of the merges.
+\end{proof}
+This variant matters for an upper quantile, since clipping often
+creates multiple zero distances by design. If \(k=1\), all
+distances are zero in both matrices and the fixed tie rule
+determines every merge.
+
+\section{Fixed-length and fixed-composition score laws}
+Take nonempty abstract words \(X_i\) with fixed input lengths over a
+finite alphabet. Under the null each word has a homogeneous
+first-order Markov law. The initial distributions and transitions
+can differ freely across words. Put \(C_i=(X_{i,1},N_i)\), where
+\(N_i(a,b)\) counts occurrences of the ordered adjacent pair
+\((a,b)\). Let \(\Omega_i\) be the set of words with profile \(C_i\).
+
+\begin{proposition}[Conditional null]
+On every positive-probability profile, \(X_i\mid C_i\) is uniform
+on \(\Omega_i\). Under the global independent-words null,
+conditioning on all profiles gives the product of these uniform laws.
+Each profile fixes its word length and the count of every symbol,
+including membership in a nominated group such as GC.
+\end{proposition}
+\begin{proof}
+The Markov mass of an entire word with first symbol \(a_0\) and
+counts \(N_i\) is
+\[
+ \mu_i(a_0)\prod_{a,b}P_i(a,b)^{N_i(a,b)}.
+\]
+It is constant within the profile. Independent word masses factor,
+as do the constraints defining the joint profile. Finally the count
+of \(b\) is \(\mathbf 1_{a_0=b}+\sum_a N_i(a,b)\), and the length is
+one plus the sum of all transition counts.
+\end{proof}
+
+Uniform draws of each abstract word on its finite class can be made
+with an exact uniform type-class sampler \cite[Methods]{jiang}.
+For small types, direct enumeration is enough. Draw \(B\) replicates
+from the product law, and let replicate zero be the observation.
+For each replicate, recalculate the full score matrix, including all
+word-level structure estimates and any optimization over alignments.
+One draw of word \(i\) is used for every edge incident to \(i\) in
+that replicate. If a search heuristic or data-derived normalization
+is used, it must be applied by the same rule in all replicates.
+
+For an edge \((i,j)\) with larger values indicating greater similarity,
+let \(S_{ij}^b\) be its score in replicate \(b\) and form
+\[
+   p_{ij}^b=\frac{\#\{a\in\{0,\ldots,B\}:S_{ij}^a\ge S_{ij}^b\}}{B+1}.
+\]
+Under the pair null the observed upper rank is super-uniform
+conditional on the pair's profiles. In fact, conditional on the
+unordered scores, the observed index is distributed as a uniformly
+selected member. At most \(k\) indices can have upper rank at most
+\(k\). Replacing a tied rank by the number of strictly greater scores
+plus an independent uniform fraction of the tie-block size, then
+dividing by \(B+1\), gives an exactly uniform randomized rank.
+In contrast to a score per nucleotide, a rank calibrates the
+whole conditional score distribution under this model. Conservative
+ties give no significance on a singleton type or a constant score.
+
+\section{Calibrating adaptive WPGMA clusters}
+Run the same deterministic WPGMA rule (including its tie-breaking)
+on every replicate's matrix of pooled ranks as dissimilarities.
+One may instead rerun the original raw-score quantile and distance
+rule in every replicate. For each candidate cluster \(C\) in the
+resulting dendrogram give it a predeclared evidence statistic
+\(E_b(C)\), larger for stronger evidence. One example uses the
+negative merge distance restricted to clusters of a prescribed
+minimum size. Let \(M_b\) be the largest eligible value, or
+\(-\infty\) if there is none. For any reported observed cluster
+compare its evidence with the entire replayed maxima by
+\[
+   p(C)=\frac{\#\{b:M_b\ge E_0(C)\}}{B+1}.
+\]
+
+\begin{theorem}[Global-null control for selected clusters]
+Under the global independent-words null, conditional on all first
+symbols and transition counts, the probability that any observed
+cluster has \(p(C)\le\alpha\) is at most \(\alpha\).
+\end{theorem}
+\begin{proof}
+The rows of replicates are exchangeable given the profiles.
+Pooled ranking across replicates is equivariant under any
+permutation of their indices, even with ties. Computing a matrix
+from each replicate and selecting its candidate clusters and maximum
+by the same rule therefore yields exchangeable \(M_0,\ldots,M_B\).
+For an observed candidate its evidence is at most \(M_0\), so its
+adjusted value is at least the conservative upper rank of \(M_0\).
+The preceding finite rank argument bounds the probability of the
+upper rank being at most \(\alpha\). When no observed clusters are
+eligible, there is nothing to report.
+\end{proof}
+
+Independently resampling edges generally loses this guarantee.
+For example, take three independent words from the same abstract
+type with \(k\) possibilities, and give an edge a high score exactly
+when its two words match. Such a type is realized by the words
+\(0^a1\,0^{k+1-a}\), for \(a=1,\ldots,k\), with one common
+first symbol and transition-count matrix. Each edge is high with
+probability \(1/k\). The maximum over the three edges is high with
+probability \(3/k-2/k^2\), by counting the union of the equality
+events. Independent edges with these same marginals give
+\(3/k-3/k^2+1/k^3\), which is strictly smaller for \(k>1\).
+The largest edge governs the first WPGMA merge in this example.
+Reusing the same synthetic word in all its comparisons restores
+the relevant dependence.
+
+\section{A guarantee in the presence of genuine classes}
+A global-null test only controls reports when all words are
+unrelated under the model. For a separate guarantee, assume that
+there is a fixed partition into true classes and that for every
+cross-class pair its two words are conditionally independent and
+uniform on their type classes given the pair's profiles. Dependencies
+within classes and dependencies among tests can be arbitrary.
+Use conservative pair ranks, calculated from each pair's scores
+and exact conditional replicates. Apply Holm's step-down rule
+\cite{holm} to the full prespecified list of pair tests. Regard each
+rejected independence null as a graph edge. Report a candidate
+cluster only if all of its vertices belong to the same connected
+component of this graph. One can require the path witnesses to
+stay within the reported cluster for a more restrictive procedure.
+
+\begin{theorem}[Strong control of mixed-class reports]
+Under the preceding pair-null assumptions, the probability of
+reporting any cluster containing two or more true classes is at
+most \(\alpha\). This holds for any data-dependent choice of
+candidate clusters.
+\end{theorem}
+\begin{proof}
+Let \(m_0\) be the number of cross-class pairs in the list.
+If any of those pairs is rejected by Holm, then at the first such
+rejection at least \(m_0\) hypotheses were still under consideration. The
+corresponding true-null \(p\)-value must be at most \(\alpha/m_0\).
+Each is super-uniform conditional on its pair profiles, and hence
+also unconditionally. A union bound bounds the probability of any
+cross-class rejection by \(\alpha\). Without such a rejection every
+path of rejected edges stays in one true class. A candidate can
+pass the graph requirement only if it stays within such a class.
+The case \(m_0=0\) is immediate.
+\end{proof}
+
+This is a purity certificate for reported groups. It allows multiple
+reported groups inside one class and need not recover every class.
+A path can certify a group even if some of its direct pair scores
+give little evidence, unlike requiring every pair to pass a
+threshold. With \(M\) tested pairs, ordinary Monte Carlo ranks
+cannot make the first Holm rejection unless \(B+1\ge M/\alpha\).
+For small type classes one can instead compute the exact tail
+probability by enumeration. Fixed sparse test families are another
+option. When a family of edges is prespecified, all absent edges
+are simply left out of the evidence graph. Selection of a sparse
+graph from the same score data alone does not justify spending
+only that selected family size.
+
+\section*{Scope and credits}
+This calculation is conditional on the stated symbolic null and
+the supplied scoring pipeline. Real dependence from shared ancestry,
+changes in transition laws along a word, and preselection for
+latent structure may require different reference laws. Selection
+can be incorporated by equal processing of all replicates when
+its null law is available. No genome-scale runtime comparison or
+improvement in empirical class recovery is claimed. All checks
+use artificial symbols and scores. Sebastian Will, Kristin Reiche,
+Ivo L. Hofacker, Peter F. Stadler and Rolf Backofen posed the
+question. The-Anh Vu-Le directed the research and Codex assisted
+with the proof, literature audit, writing, checks and Lean draft.
+Lean and Comparator were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{will} S. Will, K. Reiche, I. L. Hofacker, P. F. Stadler and
+R. Backofen. Inferring noncoding RNA families and classes by means of
+genome-scale structure-based clustering. \emph{PLoS Computational Biology}
+3:e65, 2007. \href{https://doi.org/10.1371/journal.pcbi.0030065}{DOI}.
+\bibitem{zhong} C. Zhong, J. Andrews and S. Zhang.
+Discovering non-coding RNA elements in Drosophila 3$'$ untranslated
+regions. \emph{International Journal of Bioinformatics Research and
+Applications} 10:479--497, 2014.
+\href{https://doi.org/10.1504/IJBRA.2014.062996}{DOI}.
+\bibitem{muller} T. M\"uller, M. Miladi, F. Hutter, I. Hofacker, S. Will
+and R. Backofen. The locality dilemma of Sankoff-like RNA alignments.
+\emph{Bioinformatics} 36:i242--i250, 2020.
+\href{https://doi.org/10.1093/bioinformatics/btaa431}{DOI}.
+\bibitem{jiang} M. Jiang, J. Anderson, J. Gillespie and M. Mayne.
+uShuffle: a useful tool for shuffling biological sequences while
+preserving the k-let counts. \emph{BMC Bioinformatics} 9:192, 2008.
+\href{https://doi.org/10.1186/1471-2105-9-192}{DOI}.
+\bibitem{holm} S. Holm. A simple sequentially rejective multiple test
+procedure. \emph{Scandinavian Journal of Statistics} 6:65--70, 1979.
+\href{https://www.jstor.org/stable/4615733}{Article}.
+\end{thebibliography}
+\end{document}
