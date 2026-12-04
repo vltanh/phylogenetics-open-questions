@@ -1,0 +1,393 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\one}{\mathbf{1}}
+\title{Pairwise mismatch covariance without a molecular clock}
+\author{Formal Phylogenetics research draft\\
+\small Research direction: The-Anh Vu-Le. Derivation, checks and drafting assisted by OpenAI Codex.}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Under the multispecies coalescent, pairwise mismatch estimates from
+linked sites at a locus share gene-tree variation even when the sites
+mutate independently. We derive an exact finite-site covariance
+decomposition with population-specific substitution and coalescence rates.
+For Jukes--Cantor mutation each entry uses exponential rewards on at most
+15 lineage partitions. We also give a matrix construction for stationary
+finite-state substitution, a delta covariance for corrected concatenated
+distances, and the precise root-rate condition for integrability of the
+average within-locus Jukes--Cantor delta coefficient.
+\end{abstract}
+
+\section{Question and model}
+
+Aliatimis et al.\ \cite[Propositions 3 and 5 and Discussion, p.~20]{aliatimis}
+ask for their pairwise-distance covariance derivation without a strict
+molecular clock, partly to support use in distance schemes such as balanced
+minimum evolution. We extend their exact normalized mismatch covariance
+and its two components, and distinguish two different uses of the
+Jukes--Cantor correction.
+
+Fix a rooted population tree in demographic time, with one sampled lineage
+per leaf. There are finitely many finite epochs and one ancestral epoch of
+infinite length. Within an epoch, the map from leaves to ancestral
+populations is constant, and populations can merge at epoch boundaries.
+Pairs of extant lineages in population \(p\) coalesce at rate \(c_p\).
+Within finite epochs, all rates are finite and \(c_p\geq0\). The ancestral
+epoch has one population with constant positive rate \(c_*\).
+Pruning to a subset of sampled leaves gives the restricted coalescent on the
+same population tree. Within each population, any two tracked lineages
+join each other at rate \(c_p\) regardless of exterior lineages.
+Coalescence with an exterior lineage preserves the tracked partition.
+
+A locus has a single realized genealogy \(G\) with the population segments
+of its branches. We observe \(K\geq1\) conditionally independent and
+identically distributed sites given \(G\), and average equally over
+\(m\geq1\) independent identically modeled loci. For the Jukes--Cantor
+model (JC), the stationary law is uniform on
+\(H=(\mathbb{Z}/2\mathbb{Z})^2\), and each nontrivial character has
+transition eigenvalue \(e^{-r_p t}\) over a segment of duration \(t\) in
+population \(p\), with \(0\leq r_p<\infty\). The parameter \(r_p\) is the
+decay rate in the conditional mismatch formula
+\(\tfrac34(1-e^{-r_p t})\); it is \(4/3\) times the expected substitutions
+per unit time on that segment. Population-specific rates need not give
+ultrametric substitution lengths.
+
+For an unordered pair \(i=(a,b)\) of distinct leaves, put
+\(X_i^{(h)}=\one\{Y_a^{(h)}\ne Y_b^{(h)}\}\) at site \(h\) and
+\(p_i(G)=\E[X_i^{(1)}\mid G]\). The mean normalized mismatch over loci
+and sites is \(\widehat p_i\). Write
+\[
+ M_i=\E X_i^{(1)},\quad
+ S_{ij}=\E[X_i^{(1)}X_j^{(1)}],\quad
+ B_{ij}=\E[X_i^{(1)}X_j^{(2)}].
+\]
+Here \(1,2\) are two conditionally independent sites on one genealogy,
+including an auxiliary second draw if \(K=1\).
+
+\begin{theorem}\label{thm:cov}
+For every two pairs, including pairs with a common leaf and identical
+pairs, let \(C_{ij}=B_{ij}-M_iM_j\) and \(U_{ij}=S_{ij}-B_{ij}\).
+Then
+\[
+ \Cov(\widehat p_i,\widehat p_j)=\frac{C_{ij}}{m}
+                  +\frac{U_{ij}}{mK}.
+\]
+Both component matrices are positive semidefinite.
+\end{theorem}
+\begin{proof}
+Conditional independence of the two draws gives
+\(B_{ij}=\E[p_i(G)p_j(G)]\). Thus \(C\) is the covariance of the
+conditional mean vector, and \(U\) is the expected within-site
+conditional covariance matrix. Given \(G\), averaging over \(K\)
+independent sites scales that conditional covariance by \(1/K\).
+Apply total covariance and then independence across loci. This also
+proves positive semidefiniteness.
+\end{proof}
+
+\section{Jukes--Cantor calculation}
+
+Select the union of the taxa in the two pairs. Write \(\sigma\) for a
+partition of those labels into extant lineages. For each site in a moment
+give every selected leaf a character label \(g_x\in H\); zero labels
+represent omitted leaves for that site. The sum of all labels at each
+site is zero. For a collection \(\boldsymbol g=(g^1,\ldots,g^d)\) of site
+label assignments, let
+\[
+ R_{\boldsymbol g}(\sigma)
+ =\sum_{A\in\sigma}r_{p(A)}
+       \sum_{h=1}^{d}\one\left\{\sum_{x\in A}g_x^h\ne0\right\},
+ \qquad
+ F(\boldsymbol g)=
+ \E\!\left[\exp\left(-\int_0^\infty R_{\boldsymbol g}(\sigma_t)\,dt\right)\right].
+ \tag{1}\label{eq:F}
+\]
+The rate in (1) changes with the epoch; it vanishes after the last
+coalescence. Let \(u_i\) mark both endpoints of pair \(i\) by character
+\(1\) and \(v_j\) mark the endpoints of pair \(j\) by a distinct
+nonzero character \(2\). Use
+\[
+ f_i=F(u_i),\quad
+ f_{\parallel}=F(u_i,u_j),\quad f_{=}=F(u_i+u_j),\quad
+ f_{\ne}=F(u_i+v_j).
+\]
+In \(F(u_i,u_j)\) the marks belong to different sites. The other two
+joint rewards use one site.
+
+\begin{theorem}\label{thm:jc}
+In the nonclock JC model,
+\[
+ M_i=\tfrac34(1-f_i),\qquad
+ C_{ij}=\tfrac9{16}(f_{\parallel}-f_i f_j),\qquad
+ U_{ij}=\tfrac1{16}(3f_{=}+6f_{\ne}-9f_{\parallel}).
+ \tag{2}\label{eq:JC}
+\]
+The rewards in (2) can be evaluated with matrices on at most 15
+partitions, independently of \(K\) and \(m\).
+\end{theorem}
+\begin{proof}
+For \(\chi_g\) the character of label \(g\),
+\[
+ X_i=\tfrac34-\tfrac14\sum_{g\ne0}\chi_g(Y_a)\chi_g(Y_b).
+\]
+Conditioned on a fixed segmented genealogy, propagating the product of
+leaf characters towards the root adds the labels at a join. A segment
+with nonzero propagated label contributes \(e^{-r_p t}\). The root
+factor is \(1\) because the propagated label is zero. Distinct sites
+multiply their contributions conditional on the genealogy. Integrating
+the resulting products over genealogies gives (1).
+
+The one-pair sum has three equal terms. For two pairs at the same
+site the joint sum has three terms for equal characters and six for
+unequal characters. The action of automorphisms of \(H\) preserves
+the rewards within each group. For two independent sites all nine
+terms have reward \(f_\parallel\). Substituting these terms into
+Theorem~\ref{thm:cov} gives (2), including overlapping or coincident
+pairs because repeated labels at a leaf add in \(H\).
+
+Let \(q_{\sigma\tau}\) be the rate of merging two blocks of \(\sigma\)
+to get \(\tau\) in one epoch. It is zero unless the two blocks are in
+the same population, and otherwise equals that population's
+coalescence rate. Put \(\lambda_\sigma=\sum_{\tau\ne\sigma}q_{\sigma\tau}\).
+The finite-epoch generator \(G_{\boldsymbol g}\) has those off-diagonal
+rates and diagonal \(-\lambda_\sigma-R_{\boldsymbol g}(\sigma)\).
+Starting from value \(h\) at the far edge of an epoch of duration
+\(t\), the value at its near edge is \(e^{tG_{\boldsymbol g}}h\). Indeed,
+conditioning on an initial short interval gives the differential
+equation with that generator. In the ancestral epoch, a one-block
+state has value \(1\). For any nontrivial state the final-epoch value
+satisfies
+\[
+ h_\sigma=\frac{\sum_{\tau\ne\sigma}q_{\sigma\tau}h_\tau}
+                  {\lambda_\sigma+R_{\boldsymbol g}(\sigma)}.
+ \tag{3}\label{eq:root}
+\]
+This follows by integrating the first exponential holding time.
+The recursion terminates since a join reduces the number of blocks.
+Evaluating (3), applying the finite-epoch operators from oldest to
+youngest, and reading the singleton partition gives (1).
+There are \(15\) partitions of four labels and fewer for smaller sets.
+\end{proof}
+
+Equation (2) reduces to the source formula path by path. Write \(L_i\)
+for the integrated decay along the gene-tree path between the leaves
+of \(i\), and \(\delta_{ij}\) for the integral on the common segments of
+the two paths. Before integrating over genealogies, the rewards
+\(f_{=}\), \(f_{\ne}\), and \(f_\parallel\) have exponents
+\(-L_i-L_j+2\delta_{ij}\), \(-L_i-L_j+\delta_{ij}\), and
+\(-L_i-L_j\), respectively. In particular the conditional same-site
+covariance is
+\[
+ \tfrac3{16}e^{-L_i-L_j}
+                  (e^{2\delta_{ij}}+2e^{\delta_{ij}}-3).
+ \tag{4}\label{eq:cond}
+\]
+When all rates equal \(\mu\), \(L_i\) and \(\delta_{ij}\) are \(\mu\)
+times the time path length and time overlap. This gives the formula
+in \cite[Proposition 3]{aliatimis}. Equation (3) also covers
+partitions in which some populations coexist for zero time.
+
+For a dense covariance matrix one can reuse each pair mean and restrict
+each joint calculation to its selected taxa. With \(n\) taxa and \(E\)
+epochs, the computation needs \(O(n^4 E)\) bounded-size generator
+evaluations if each selected population lookup takes constant time.
+Each such generator has size at most \(15\) and each entry requires only
+a constant number of these evaluations. Numerical matrix exponential
+evaluation can be done to the desired tolerance.
+
+\section{Other stationary finite-state models}
+
+\begin{theorem}\label{thm:finite}
+Suppose each population and epoch has a finite-state CTMC generator
+\(Q_p\), with a common stationary distribution \(\pi\) used at the gene
+root. The same covariance decomposition holds. Each of \(M_i,S_{ij}\)
+and \(B_{ij}\) is obtained by finite-epoch linear evolution and finite
+ancestral linear systems on at most \(15q^4\) coordinates, where
+\(q\) is the alphabet size.
+\end{theorem}
+\begin{proof}
+Keep, for each partition \(\sigma\), a likelihood vector
+\(v_\sigma\). Its argument assigns a nucleotide to each block and
+site that has a required descendant at that site. A pair requests two
+nucleotides; a product of two pairs requests at most four. The leaf
+initialization on the singleton partition is the corresponding
+indicator function or product. Other partitions begin at zero.
+The conditional likelihood vector on a realized genealogy is computed
+from the leaves back to the root by transition matrices acting on
+functions of ancestral states. For a fixed partition \(\sigma\),
+let \(K_\sigma\) be the sum of the \(Q_p\) actions, each acting on a
+single block-site coordinate. For a join from \(\rho\) to \(\sigma\),
+let \(D_{\rho\sigma}\) be substitution in the vector's argument
+of the ancestral state for the state of each joined child, at each
+site for which it is required.
+
+Define the accumulated \(v_\sigma(t)\) by averaging these conditional
+likelihood vectors over the coalescent history below \(t\), using
+zero contribution from histories whose partition at \(t\) is not
+\(\sigma\). Then small-time conditioning gives
+\[
+ \dot v_\sigma=(K_\sigma-\lambda_\sigma I)v_\sigma+
+       \sum_{\rho\ne\sigma} q_{\rho\sigma}D_{\rho\sigma}v_\rho.
+ \tag{5}\label{eq:finite}
+\]
+A pending lineage can cross an epoch boundary without changing its
+coordinates. On entry to the final epoch, propagate already closed
+one-block mass directly into the root expectation against the product
+of \(\pi\)'s at the sites. For other partitions, the integral of their
+no-join evolution is the resolvent
+\[
+ \int_0^\infty e^{t(K_\sigma-\lambda_\sigma I)}\,dt
+   =(\lambda_\sigma I-K_\sigma)^{-1}.
+\]
+Here \(\lambda_\sigma>0\) and \(e^{tK_\sigma}\) is stochastic and bounded.
+Apply each outgoing merge map and its rate to this integrated vector.
+Processing partitions from more to fewer blocks therefore accumulates
+all remaining one-block mass. The common stationary law ensures that
+integrating a single lineage against \(\pi\) is independent of time
+spent beyond its most recent required ancestor. The same property
+justifies pruning other sampled lineages: their exits can be integrated
+out and unobserved stems preserve \(\pi\). This yields the three
+moments, using conditionally independent mutation processes at the
+two sites of \(B_{ij}\).
+\end{proof}
+
+This computation uses the idea of conditional likelihoods indexed by
+lineages and matrix exponentials, as in the finite-marker branch
+likelihood of Bryant et al.\ \cite[Theorem 1]{bryant}. The branchwise
+coalescent integrates unlinked markers in that work. Here it is the
+joint two-site moment \emph{with a common genealogy}, combined with
+the one-site moment, that separates the two sources of covariance.
+The population-specific rates concern the mutation process on the
+genealogy. Previous nonclock species-tree inference work
+\cite{long,allman,dasarathy} concerns reconstruction and
+identifiability. A distinct covariance result in \cite{shpak}
+uses pairwise differences under an infinite-sites model.
+
+\section{Corrected distances}
+
+The JC correction applied \emph{after} averaging mismatch estimates is
+\(g(x)=-\log(1-4x/3)\), in decay units. For fixed \(K\), independent
+loci and any finite allowed JC rates, \(M_i<3/4\) since \(f_i>0\).
+The multivariate central limit theorem and the delta method give
+\[
+ \sqrt m\bigl(g(\widehat{\boldsymbol p})-g(\boldsymbol M)\bigr)
+   \ \Rightarrow\
+ \mathcal{N}\!\left(0,\ J(C+U/K)J\right),\qquad
+ J_{ii}=\frac{4}{3-4M_i}.
+ \tag{6}\label{eq:delta}
+\]
+This applies on the event that all empirical fractions are below
+\(3/4\), whose probability tends to one for fixed \(n\), or with
+any finite extension on the complementary event. It is an
+asymptotic distribution statement.
+
+For positive JC and coalescence rates and positive population edge durations, the
+limiting corrected matrix is additive on the species tree. To see
+how the correction enters its edge weights, let \(v\) be the species
+MRCA of a pair and \(w_e\) the integrated decay on an edge. Then
+\(f_i=e^{-w(a,v)-w(b,v)}\phi_v\), where \(\phi_v\) is the
+expected attenuation during the shared-population two-lineage
+coalescent from \(v\) to coalescence. Write \(b_v=-\log\phi_v\) on
+internal vertices and \(b_a=0\) on leaves. The weights
+\(w'_{uv}=w_{uv}+(b_u-b_v)/2\), with \(u\) the parent, reproduce
+\(g(M_i)\) by telescoping. From an internal \(v\), coalescing by
+its parent \(u\) incurs a decay of at most \(2w_{uv}\), and
+otherwise the additional attenuation has conditional expectation
+\(\phi_u\). Thus \(\phi_v\ge e^{-2w_{uv}}\phi_u\), strictly if
+coalescence has positive chance on that interval with strictly
+positive decay after eligible coalescence times. Internal edge
+weights are positive under positive rates and population lengths.
+This recovers the known METAL nonclock additivity theorem
+\cite[Theorem 3]{dasarathy}. Equations~\eqref{eq:JC} and
+\eqref{eq:delta} give the corresponding covariance input for a
+method such as balanced minimum evolution \cite{bme}. They
+condition on the population tree and its parameters.
+
+For the JC correction evaluated \emph{within each locus}, as in
+STEAC, the conditional first-order covariance coefficient before
+division by \(K\) is instead
+\[
+ g'(p_i(G))g'(p_j(G))\Cov(X_i,X_j\mid G)
+       =\tfrac13(e^{2\delta_{ij}}+2e^{\delta_{ij}}-3).
+ \tag{7}\label{eq:steac}
+\]
+The following integrability threshold concerns this coefficient.
+It does not convert the conditional delta approximation into an
+exact finite-\(K\) covariance for a statistic that can be infinite
+when an empirical mismatch fraction reaches \(3/4\).
+
+\begin{corollary}\label{cor:integrability}
+For any two nondegenerate pairs in the nonclock JC model, the mean of
+(7) is finite exactly when \(4r_*<c_*\). When finite, the expectations
+of \(e^{2\delta_{ij}}\) and \(e^{\delta_{ij}}\) are computed by (3) and
+the finite-epoch operators, putting
+\(R(\sigma)=-k\sum_{A\in\sigma}r_{p(A)}
+\one\{|A\cap i|=|A\cap j|=1\}\) for \(k=2\) and \(k=1\).
+\end{corollary}
+\begin{proof}
+A block contributes to \(\delta_{ij}\) exactly when it has one
+endpoint from each pair. At most two blocks can do so. In the root
+population with \(b\ge2\) blocks the waiting rate is
+\(c_*\binom b2\); it exceeds the weight \(2k r_*\) when
+\(4r_*<c_*\). Independent exponential waiting times then have
+finite exponential moments until absorption. The contribution
+from all finite epochs is bounded. These same inequalities
+justify the signed-reward form of (3) by the first-jump integral.
+Conversely, there is positive probability of reaching the final
+epoch with all selected lineages unmerged. For the two pairs
+there is a partition into two blocks separating both of them,
+and the final coalescent has positive probability of realizing
+that partition before its last jump. Both blocks contribute
+until the last jump, whose independent holding time has rate
+\(c_*\). Thus the expectation of \(e^{2\delta_{ij}}\) diverges
+if \(4r_*\ge c_*\). The remaining terms of (7) cannot cancel
+this divergence.
+\end{proof}
+
+\paragraph{Reproducibility.}
+The accompanying Python code evaluates the JC partition recursion.
+It is checked against analytic two-taxon moments, exact enumeration
+of the independent terminal-site distribution, and a direct
+synthetic multiepoch simulation of 20,000 genealogies with three
+sites each. The general finite-state linear construction and
+the integrability threshold are proved above. The accompanying
+Lean files expose the definitions and selected theorem statements
+with unfinished proofs marked.
+
+\begin{thebibliography}{9}
+\bibitem{aliatimis} G. Aliatimis, R. Yoshida, B. Boyac{\i}, and J. A. Grant.
+Covariance decomposition for distance based species tree estimation.
+\emph{BMC Bioinformatics} 27:228, 2026.
+\href{https://doi.org/10.1186/s12859-026-06495-z}{doi:10.1186/s12859-026-06495-z}.
+\bibitem{dasarathy} G. Dasarathy, R. Nowak, and S. Roch.
+Data requirement for phylogenetic inference from multiple loci:
+a new distance method. \emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}
+12(2):422--432, 2015. \href{https://arxiv.org/abs/1404.7055}{arXiv:1404.7055}.
+\bibitem{bryant} D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg,
+and A. RoyChoudhury. Inferring species trees directly from biallelic
+genetic markers. \emph{Mol.\ Biol.\ Evol.} 29(8):1917--1932, 2012.
+\href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
+\bibitem{long} C. Long and L. Kubatko. Identifiability and reconstructibility
+of species phylogenies under a modified coalescent. \emph{Bull.\ Math.\ Biol.}
+81:408--430, 2019. \href{https://arxiv.org/abs/1701.06871}{arXiv:1701.06871}.
+\bibitem{allman} E. S. Allman, C. Long, and J. A. Rhodes.
+Species tree inference from genomic sequences using the log-det distance.
+\emph{SIAM J.\ Appl.\ Algebra Geom.} 3(1):107--127, 2019.
+\href{https://doi.org/10.1137/18M1194134}{doi:10.1137/18M1194134}.
+\bibitem{shpak} G. Guerra and R. Nielsen. Covariance of pairwise differences on a multi-species
+coalescent tree and implications for \(F_{\rm ST}\).
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC9014196/}{Phil. Trans. R. Soc. B 377:20200415, 2022}.
+\bibitem{bme} R. Desper and O. Gascuel. Theoretical foundation of the
+balanced minimum evolution method of phylogenetic inference and its
+relationship to weighted least-squares tree fitting.
+\emph{Mol.\ Biol.\ Evol.} 21(3):587--598, 2004.
+\href{https://doi.org/10.1093/molbev/msh049}{doi:10.1093/molbev/msh049}.
+\end{thebibliography}
+\end{document}
