@@ -1,0 +1,90 @@
+version: v0.4
+project:
+  name: Robinson–Foulds profiles for parsimony subtree moves
+  description: Exact parsimony and RF placement profiles, and sharp RF-radius traps.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.CO
+  msc2020:
+  - 92D15
+  - 05C85
+sources:
+- title: Robinson–Foulds profiles for parsimony subtree moves
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: docs/paper.pdf
+  note: Accompanying proof.
+- title: New Approaches to Compare Phylogenetic Search Heuristics
+  authors:
+  - Seung-Jin Sul
+  - Suzanne Matthews
+  - Tiffani L. Williams
+  type: article
+  relationship: background
+  id: doi:10.1109/BIBM.2008.81
+  location: Sections 1 and 6, pp. 239–240 and 245
+  note: Source question and the RF convention.
+related_formalizations: []
+status:
+  scope: Uncompiled draft. All seven proofs are unfinished.
+  sorry_count: 7
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI Codex
+    framework: Codex
+    tool_setup: Source audit, proof drafting, exact implementation and synthetic checks,
+      Lean statements.
+fidelity:
+  divergences: The exact trap theorem states weighted binary character parsimony,
+    one leaf-SPR via restriction, and exact whole-tree-space shell minima. The attachment
+    radius lemma uses the split counts furnished by the graph argument in the manuscript.
+    The score assembly is stated as a conditional separable minimum, and search selection
+    as finite shell minimization. The graph traversal, arithmetic complexity, and
+    optional plateau rule remain in the manuscript and reference implementation.
+review:
+  status: self-assessed
+  notes: Exact synthetic checks with static interface comparison. Lean and Comparator
+    deferred.
+alignment:
+  namespace: RFSprChallenge
+  statements:
+  - source: Section 1, half-RF is the split count minus the shared split count
+    lean: RFSprChallenge.half_rf_shared_count
+    module: RFSpr.Solution
+    status: draft
+  - source: Section 3, equation (2), guide distance update by one split replacement
+    lean: RFSprChallenge.rf_guide_replacement
+    module: RFSpr.Solution
+    status: draft
+  - source: Lemma 1, equal lost and added split counts along the attachment path
+    lean: RFSprChallenge.attachment_radius_count
+    module: RFSpr.Solution
+    status: draft
+  - source: Section 2, equation (1), minimum over an attachment state of separable
+      component costs
+    lean: RFSprChallenge.attachment_minimum
+    module: RFSpr.Solution
+    status: draft
+  - source: Theorem 2, nearest strictly improving shell and best score within it
+    lean: RFSprChallenge.nearest_improving_shell
+    module: RFSpr.Solution
+    status: draft
+  - source: Theorem 3, exact whole-tree-space shell minima and a unique improvement
+    lean: RFSprChallenge.exact_trap_shells
+    module: RFSpr.Solution
+    status: draft
+  - source: Corollary 4, transition at the inverse of the maximal improving radius
+    lean: RFSprChallenge.trap_penalty_threshold
+    module: RFSpr.Solution
+    status: draft
