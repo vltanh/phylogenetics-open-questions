@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\title{Pseudoknot-aware probabilities for Four-way Consistency}
+\author{The-Anh Vu-Le\\\small Research directed by the maintainer, with drafting and analysis by OpenAI Codex}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Four-way Consistency score of Katoh and Toh accepts a symmetric
+matrix of residue-pair marginals for each row. We compute exact
+marginals of a weighted matching ensemble in which base pairs of span
+at most \(w\) may cross. A left-to-right dynamic program and its
+backward pass take \(O(n(w+1)2^w)\) arithmetic operations on a row of
+length \(n\). An adapter supplies these or external marginals to
+unmodified MAFFT 7.525 Q-INS-i. On synthetic inputs, permitting
+crossing structures changes the resulting alignment even when the
+set of possible base pairs remains fixed. Two four-position ensembles
+show that the score cannot identify crossing co-occurrence from pair
+marginals alone.
+\end{abstract}
+
+\section{The score and the source question}
+In the last paragraph of their Discussion (p.~11), Katoh and
+Toh~\cite{katoh} ask for a base-pair probability method that accounts
+for pseudoknots and feeds their Four-way Consistency formulation.
+Let \(b_x(i,j)=b_x(j,i)\) be the probability that residues \(i,j\)
+pair in row \(x\), and let \(a_{xy}(j,m)\) be the pairwise
+anchor similarity used by the alignment procedure. Their score
+between two candidate matched residues \(i,k\) on p.~4 is
+\begin{equation}\label{eq:fourway}
+ Q_{xy}(i,k)=
+ \sum_{j<i,\ m<k} b_x(i,j)a_{xy}(j,m)b_y(k,m)
+ +\sum_{j>i,\ m>k} b_x(i,j)a_{xy}(j,m)b_y(k,m).
+\end{equation}
+It uses the relative side of the partner in each row. The summand
+refers to one intramolecular pair in each row, so evaluating it does
+not require selecting a global fold. At the profile level the source
+lifts the row probabilities to aligned coordinates, gives a gapped
+endpoint probability zero, and averages the contributions with the
+current row weights. Equation~\eqref{eq:fourway} then uses those
+group probabilities.
+
+Dirks and Pierce~\cite{dirks03} give an \(O(n^5)\) thermodynamic
+partition-function algorithm for a specified class that includes
+H-type pseudoknots. Their 2004 paper~\cite{dirks04} computes ensemble
+pair marginals for that class by recursion-probability backtracking,
+in particular p.~1298 and Figure~5. The reported marginal adds
+the nested and gap-spanning contributions. Those marginals have the required interpretation.
+The IPknot study~\cite{ipknot} distinguishes that model from decoding
+with probabilities estimated under a pseudoknot-free model. A decoder
+can return crossing arcs from either input distribution.
+LaRA~2~\cite{lara2} can align crossing structure and supply
+pairwise alignments to MAFFT. Its MAFFT workflow still obtains
+the Four-way Consistency marginals from McCaskill folding. We found no primary source implementing
+pseudoknot-aware ensemble marginals in Equation~\eqref{eq:fourway}.
+The construction below is one exact, different ensemble and also
+accepts externally computed probabilities.
+
+\section{An exact weighted ensemble}
+Use positions \(0,\ldots,n-1\). Let \(E\) be a set of allowed
+edges \(e=(i,j)\) with \(i<j\) and \(j-i\leq w\), each of weight
+\(\lambda_e>0\). Zero-weight edges can be omitted. The structures
+are all matchings \(M\subseteq E\). In particular, \(i<k<j<l\)
+does not make edges \((i,j)\) and \((k,l)\) incompatible.
+An unmatched residue has weight one. Define
+\[
+ W(M)=\prod_{e\in M}\lambda_e,\qquad
+ Z=\sum_M W(M),\qquad b(e)=\frac{\sum_{M\ni e}W(M)}{Z}.
+\]
+The empty matching contributes one, and each site's partner
+probabilities sum to at most one because its partner events are
+disjoint. If two allowed edges cross, their joint matching has
+positive probability. This is an edge-additive model with arbitrary
+edge weights. It does not model loop or stacking energies.
+
+\begin{theorem}[Exact marginals]\label{thm:dp}
+For nonnegative rational input weights, the frontier recurrence below
+computes \(Z\) and the numerator of each \(b(e)\) exactly.
+It uses \(O(n(w+1)2^w)\) rational arithmetic operations and
+\(O(n2^w+|E|)\) stored numbers, excluding the bit lengths of rational
+values.
+\end{theorem}
+\begin{proof}
+Before processing \(i\), a bit mask \(m\) records which vertices
+\(i,\ldots,i+w-1\) already have mates strictly left of \(i\).
+Vertices farther right cannot yet have been selected. If bit \(0\)
+is set, advance without adding an edge. If it is clear, advance
+with no edge, or select an allowed \((i,j)\) whose bit \(j-i\)
+is clear. A selection sets that bit and has transition weight
+\(\lambda_{ij}\). The no-edge transition has weight one.
+Advancing shifts the resulting mask one place right. Although an
+edge of span \(w\) may set bit \(w\) temporarily, the shift leaves
+at most \(w\) bits in each new state.
+
+Starting at the empty mask, every path to the terminal layer
+yields a matching. No endpoint is used twice because the bit
+for a reserved right endpoint prevents it from acquiring another
+mate. Conversely a matching determines a unique path by adding
+each edge when its left endpoint is processed. An edge is available
+at that step because the matching shares no endpoint with any
+earlier edge. All paths reachable at layer \(n\) have empty masks
+because all endpoints are less than \(n\). Each path's transition
+product equals its matching weight.
+
+Let \(F_i(m)\) be the forward sum from layer \(0\), mask \(0\), to
+layer \(i\), mask \(m\). Let \(B_i(m)\) be the backward sum from
+that state to layer \(n\), mask \(0\). Their recurrences sum over
+incoming and outgoing transitions, respectively, multiplying each
+predecessor or successor value by its transition weight. Then
+\(Z=F_n(0)\). Denote by \(s(m,e)\) the next mask when selecting
+\(e=(i,j)\). Each path containing that edge uses a unique such
+transition in layer \(i\). A prefix and suffix at that transition
+concatenate to a unique full path. Hence
+\[
+ \sum_{M\ni(i,j)} W(M)=
+ \sum_{m:\,(i,j)\ {\rm available}}
+   F_i(m)\lambda_{ij} B_{i+1}(s(m,(i,j))).
+\]
+A reverse pass accumulates these contributions while computing \(B\).
+There are at most \(2^w\) states in each layer and \(w+1\) choices
+per state. The algorithm keeps all forward layers, two backward
+layers, and one accumulated value per edge.
+\end{proof}
+
+\begin{theorem}[Co-occurrence ambiguity]\label{thm:amb}
+At fixed similarity inputs, any two collections of fold ensembles
+with identical row marginals produce the same Four-way Consistency
+scores for every fixed pair of profiles. Four ordered positions
+suffice for equal marginals with different probabilities of a crossing.
+\end{theorem}
+\begin{proof}
+Projection to profile coordinates and taking the weighted group sum
+are operations on marginals. Equality of the row matrices therefore
+gives equality of the two group matrices in
+Equation~\eqref{eq:fourway}, which gives equality of every score.
+For the example let the only allowed edges be \(e=(0,2)\) and
+\(f=(1,3)\). Put probability \(1/2\) on each of the empty matching
+and \(\{e,f\}\). A second ensemble puts probability \(1/2\) on
+each singleton \(\{e\}\), \(\{f\}\). Both marginal matrices give
+probability \(1/2\) to each edge, whereas their crossing probabilities
+are \(1/2\) and zero. These ensembles can also be embedded at four
+separated coordinates if the model has a minimum span.
+\end{proof}
+
+\section{Integration with the released scorer}
+Our adapter intercepts the \texttt{mccaskillwrap} probability-provider
+interface inside a private, temporary MAFFT binary directory.
+It uses either the frontier recurrence or a user-supplied table
+of ensemble marginals. For each input row it emits a block headed
+by \texttt{>index} and lists each upper-triangular, zero-based pair
+once. The input stays in MAFFT's order, so that its existing
+progressive and refinement loaders map the entries to the intended
+rows and to their profile coordinates. Each probability is
+serialized to binary64 precision. MAFFT's threshold of \(0.01\)
+applies in the adapter and natively in \texttt{readmccaskill}.
+Inference is exact in the rational ensemble. The released scorer
+consumes its thresholded, floating-point representation.
+
+In the pinned release~\cite{mafftcode}, the shell writes
+\texttt{hat4} through the provider (\texttt{core/mafft.tmpl},
+2514--2519). The progressive and refinement stages load it
+(\texttt{core/tbfast.c}, 3324--3344, and \texttt{core/dvtditr.c},
+719--739). The loader stores both directions of each pair
+(\texttt{core/io.c}, 5830--5892). The scorer projects and weights
+the entries (\texttt{core/rna.c}, 99--141). It then combines
+partner probabilities and anchor similarities for the two
+same-side cases (446--487), following
+Equation~\eqref{eq:fourway} with the release's weighting and
+similarity conventions. Q-INS-i constructs pairwise anchors from
+sequence data. The adapter changes the marginal inputs to the
+existing group alignment operations.
+
+The test compares the recurrence with enumeration on 1,300 finite
+matching instances. It then runs the released Q-INS-i on the same
+four synthetic RNA rows with two kinds of tables. In each row
+both permitted edges cross and have weight \(3\). Allowing all
+four matchings gives each edge probability \(3/4\). Conditioning
+on the absence of a crossing gives probability \(3/7\). Both
+inputs retain the same two edges after thresholding, and the
+released aligner returns different alignments. Each run reports
+loading the table at both alignment stages. A third native run
+uses probabilities computed directly by the adapter. This
+demonstrates the score input change with fixed sequences and
+pipeline settings. The example supplies no accuracy estimate.
+For applications needing thermodynamic marginals, the adapter
+can take them from a separate engine with an explicit pseudoknot
+ensemble. The released scorer still observes the individual
+marginals characterized in Theorem~\ref{thm:amb}.
+
+\begin{thebibliography}{9}
+\bibitem{katoh}
+K.~Katoh and H.~Toh,
+\emph{Improved accuracy of multiple ncRNA alignment by incorporating
+structural information into a MAFFT-based framework},
+BMC Bioinformatics 9 (2008), 212.
+\href{https://doi.org/10.1186/1471-2105-9-212}{doi:10.1186/1471-2105-9-212}.
+
+\bibitem{dirks03}
+R.~M.~Dirks and N.~A.~Pierce,
+\emph{A partition function algorithm for nucleic acid secondary
+structure including pseudoknots},
+Journal of Computational Chemistry 24 (2003), 1664--1677.
+\href{https://doi.org/10.1002/jcc.10296}{doi:10.1002/jcc.10296}.
+
+\bibitem{dirks04}
+R.~M.~Dirks and N.~A.~Pierce,
+\emph{An algorithm for computing nucleic acid base-pairing
+probabilities including pseudoknots},
+Journal of Computational Chemistry 25 (2004), 1295--1304.
+\href{https://doi.org/10.1002/jcc.20057}{doi:10.1002/jcc.20057}.
+
+\bibitem{ipknot}
+K.~Sato et al.,
+\emph{IPknot: fast and accurate prediction of RNA secondary structures
+with pseudoknots using integer programming},
+Bioinformatics 27 (2011), i85--i93.
+\href{https://doi.org/10.1093/bioinformatics/btr215}{doi:10.1093/bioinformatics/btr215}.
+
+\bibitem{lara2}
+J.~Winkler, G.~Urgese, E.~Ficarra, and K.~Reinert,
+\emph{LaRA 2: parallel and vectorized program for sequence--structure
+alignment of RNA sequences}, BMC Bioinformatics 23 (2022), 18.
+\href{https://doi.org/10.1186/s12859-021-04532-7}{doi:10.1186/s12859-021-04532-7}.
+
+\bibitem{mafftcode}
+K.~Katoh and collaborators, MAFFT 7.525 with extensions (2024).
+\href{https://mafft.cbrc.jp/alignment/software/source.html}{Official source distributions}.
+\end{thebibliography}
+\end{document}
