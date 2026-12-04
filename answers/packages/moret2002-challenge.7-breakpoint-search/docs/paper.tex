@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Adj}{\mathcal A}
+\title{Exact breakpoint phylogeny from a small excess over the terminal-tree bound}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact search for signed circular breakpoint phylogeny that
+avoids enumerating binary tree topologies. Let $r$ be the number of
+distinct observed genomes and $U$ the weight of a minimum spanning tree
+on them. If $U-2(r-1)\le 2$, that tree is already optimal, and the bound is
+sharp even for arbitrarily many distinct genomes. For greater excess
+$\Delta$, any strict improvement can be found among genomes within
+breakpoint distance $\lfloor(\Delta+3)/3\rfloor$ of an observation. An
+exchange argument also reduces the number of terminals in the search to
+at most $\Delta+1$. Combining the reductions with a finite Steiner
+algorithm gives an exact reconstruction in polynomial time for every
+fixed $\Delta$, with any number of taxa and markers.
+\end{abstract}
+
+\section{Question and model}
+Moret and Warnow~\cite[\S8.4.3, p.~172]{original} report that the expense
+of enumerating classical leaf-labelled binary tree topologies kept
+breakpoint reconstruction from scaling to twenty genomes, despite a
+large improvement to the running time of GRAPPA. They ask for a search
+that bypasses this enumeration. The layered strategy of Moret et
+al.~\cite[\S\S5.4--5.5]{steps} still generates all trees in the search
+space. Their discussion of branch-and-bound in \S7 gives potential uses of
+their lower bounds. Tang and Moret's later recursive disk-covering
+heuristic~\cite{dcm} addresses the scale of the dataset.
+
+We consider the exact breakpoint objective on one signed circular
+chromosome with the same set of unique markers in every genome. Orders
+are taken up to rotation and reading the circle in the reverse order
+with all signs flipped. For a genome $G$, let $\Adj(G)$ be its set of
+adjacencies, recorded as unordered pairs of joined marker extremities.
+It is a perfect matching on the $2m$ extremities, and the two-coloured union with the
+fixed matching of each marker's own two extremities is a single
+alternating circle. The distance is
+\[
+    d(G,H)= m-|\Adj(G)\cap\Adj(H)|
+           =\tfrac12|\Adj(G)\triangle\Adj(H)|.
+\]
+This is the signed circular distance of Bryant~\cite[\S2.1]{median}.
+It is an integer metric. Two distinct perfect matchings cannot differ at
+only one pair, since the two leftover extremities would have to pair
+with each other. Therefore every positive distance is at least two.
+
+The phylogeny problem minimizes the sum of distances over all
+leaf-labelled binary trees and all assignments of ancestral orders.
+There are no constraints on ancestral marker configurations besides the
+same single circular chromosome with unique markers. Multiple taxa can
+observe the same genome. The observations are terminal \emph{states} in
+the metric problem, where a terminal may have any degree.
+
+Bryant's median hardness already applies to three circular signed
+orders~\cite[\S3]{median}. In his later work the breakpoint
+phylogeny bound uses Lagrange multipliers with the phylogenetic tree
+specified~\cite[\S5]{bounds}. Gramm and Niedermeier give an exact
+fixed-parameter three-genome median solver and use it in a heuristic
+for topology search~\cite{gramm}. Our parameter is instead an excess
+computed before search from all observed distances. The approach also
+differs from exact guarded-layout reductions which rely on binary
+orientation characters~\cite{guarded}.
+
+\section{A metric formulation and a distance-preserving contraction}
+A Steiner tree in a finite weighted graph means a minimum-weight tree
+spanning a specified terminal set, with other graph vertices allowed.
+In the complete graph of all valid genomes weighted by $d$, the
+minimum Steiner weight of the distinct observed genomes equals the
+minimum phylogeny score. To see one direction, map the phylogeny's edges
+to pairs of genome states, discard edges of length zero and take a
+spanning tree of the resulting connected graph. For the converse,
+attach a labelled zero-length terminal tip for each taxon, prune any
+unlabelled leaves, suppress degree-two vertices by the triangle
+inequality, and resolve higher degrees by copies of states joined by
+edges of length zero. This returns a binary phylogeny attaining the
+optimum. The cases of one or two distinct observed genome states can
+also be solved directly.
+
+\begin{lemma}[Contraction of unanimous adjacencies]\label{lem:compress}
+Deleting the same marker from every circular order is a nonexpansive
+map for breakpoint distance. Suppose a specified pair of extremities
+of two distinct markers is adjacent in every input genome. There is an
+isometric lift from the compressed genomes, obtained by deleting one
+of these markers, to genomes containing the specified adjacency.
+Consequently contracting all unanimous adjacencies preserves every
+topology's minimum breakpoint score and yields optimal ancestral
+orders by lifting. If the observations are distinct as genomes, the
+compressed ones remain distinct.
+\end{lemma}
+\begin{proof}
+Assume there are at least two markers. On deleting one marker from two
+orders, the intersection of their adjacency sets loses at most two
+pairs. If it loses both, reconnecting the two exposed neighboring
+extremities adds one common adjacency. Thus the net loss of shared
+adjacencies is at most one, and the total number of adjacencies in each
+order drops by one. This proves the metric inequality.
+
+For the lift, fix one surviving marker extremity. In any reduced
+genome, break the unique adjacency incident on that extremity and
+insert the deleted marker there with the prescribed orientation.
+This replaces one adjacency by an adjacency using the same neighbor
+and the other extremity of the inserted marker. It also adds the
+specified adjacency to every lift. The replacement is injective on
+adjacency pairs and does not create any other common pairs. Thus the
+number of shared adjacencies and the marker count each increase by
+one. All original observations are exactly their compressed lifts.
+Apply projection and lift to arbitrary ancestries on the same tree to
+obtain equality of optima. Repeat the reduction until the remaining
+unanimous adjacencies are exhausted, or solve directly if all observed
+orders are the same.
+\end{proof}
+
+This proof uses a single-circle lift. It requires only a common observed
+adjacency and applies even when arbitrary proposed ancestors separate the
+two markers. Contracting an entire shared segment iterates the same
+argument. We use $m$ for the marker count after these optional
+contractions.
+
+\section{Bounding the candidate genomes}
+Let $r\ge 2$ be the number of distinct observed states and let $U$ be
+their metric minimum spanning tree weight. Define the observed excess
+\[
+    \Delta = U-2(r-1).
+\]
+It is nonnegative. Let $\mathcal C$ be the graph on the observed states
+whose edges have distance two, and let $c$ be its number of components.
+Any MST has at most $r-c$ edges of weight two and thus
+$U\ge 2(r-1)+(c-1)$. In particular $c\le\Delta+1$.
+
+\begin{lemma}[Strict improvements and ancestral radius]\label{lem:radius}
+Any optimal strict improvement over $U$ can be represented by a metric
+Steiner tree with at most $\lfloor(\Delta-1)/2\rfloor$ unobserved genome
+vertices. Every unobserved vertex in such a representation lies within
+breakpoint distance $\lfloor(\Delta+3)/3\rfloor$ of an observed vertex.
+\end{lemma}
+\begin{proof}
+Take an optimal tree on distinct genome vertices with a minimum number
+of unobserved vertices. An unobserved leaf can be deleted, and an
+unobserved degree-two vertex can be suppressed by the triangle
+inequality. Thus every unobserved vertex has degree at least three.
+If there are $s$ of them the tree has $r+s-1$ edges, each with cost
+at least two. Strict improvement and integrality give total cost at
+most $2(r-1)+\Delta-1$ and hence $2s\le\Delta-1$.
+
+From an unobserved vertex $v$, follow three distinct branches until
+each path first reaches an observed state. The paths can be taken
+because every leaf is observed. Their union contains three observed
+vertices and $s'\le s$ unobserved vertices, so uses $s'+2$ edges. Across
+the entire tree the sum of edge costs above two is at most
+$\Delta-1-2s$, and each edge's excess is nonnegative. The three paths
+therefore have total length at most
+\[
+    2(s'+2)+\Delta-1-2s \le \Delta+3.
+\]
+At least one has length at most $\lfloor(\Delta+3)/3\rfloor$.
+By the triangle inequality the direct distance to that observation
+is at most this length.
+\end{proof}
+
+\begin{corollary}[A sharp MST certificate]\label{cor:cert}
+If $\Delta\le 2$ the minimum spanning tree is optimal for the
+phylogeny objective. For every $r\ge3$ there are $r$ distinct circular
+signed orders with $\Delta=3$ for which the MST costs one more than
+the optimum.
+\end{corollary}
+\begin{proof}
+A tree confined to observed states has weight at least $U$.
+Lemma~\ref{lem:radius} rules out even one unobserved vertex in a strict
+improvement at $\Delta\le2$.
+
+For sharpness, take the three variants of $(1,2,3,4,5,6)$ obtained by
+inverting marker 2 alone, markers 2 and 3 together, and marker 5 alone,
+respectively. Each sits at distance two from the original order, and
+their pairwise distances are $3,4,4$. The original order is a Steiner
+center giving weight six, while the MST weight is seven.
+
+For $r>3$, append a common guarded segment at the preserved closing
+adjacency and vary $\lceil\log_2(r-2)\rceil$ signs inside it, each
+separated from the next by a fixed positive guard. Take $r-2$ distinct
+variants of the first of the three orders using an initial portion of
+a binary reflected Gray code starting at its all-positive state.
+The other two orders and the center use all-positive signs in the
+segment. In the enlarged genomes, the original six-marker distances
+remain the same, and the variable signs contribute twice their
+Hamming distance. Consecutive variants are two apart. The observed
+MST therefore pays $2(r-3)+7$, using one distance-three edge and one
+distance-four edge to reach the two singleton components. Use the
+Steiner center and the same distance-two chain for weight $2(r-3)+6$.
+A tree with an unobserved vertex has weight at least $2r$ by its number
+of vertices, so this is optimal. Common markers can be inserted
+without changing these values by Lemma~\ref{lem:compress}.
+\end{proof}
+
+\section{An exact search}\label{sec:algorithm}
+\begin{lemma}[Forcing observed distance-two trees]\label{lem:forest}
+Choose any spanning forest $F$ of $\mathcal C$, one spanning tree
+per component. For any finite search space of candidate genomes
+containing all observations there is an optimal metric Steiner tree
+that includes every edge of $F$. Its weight equals $2(r-c)$ plus the
+optimal Steiner weight in the contracted graph, with each observed
+component a required terminal vertex. For $c\ge2$, there is an optimum
+with at most $c-2$ unobserved vertices. In particular, if $c\le2$ the
+observed MST is optimal regardless of $\Delta$.
+\end{lemma}
+\begin{proof}
+Start from an optimum in the search space. Add an edge of $F$ absent
+from the optimum. Its endpoints are already connected, so it creates
+a cycle. Since $F$ is a forest, some edge of the cycle is outside $F$.
+Remove that edge. Its weight is at least two, so this exchange preserves
+optimality and increases the number of $F$ edges present. Repeat.
+
+Contract the components of $F$. Between two resulting vertices use the
+least original distance between representatives; a candidate unobserved
+genome has only itself as representative. Any optimum containing $F$
+projects to the contracted graph with the stated cost offset, and the
+minimum edge weights can only reduce its cost. Every contracted
+Steiner tree lifts by picking representative pairs realizing each
+edge and adjoining $F$. The lift is connected and acyclic, since its
+contraction is a tree and each component of $F$ is a tree. These lower
+and upper comparisons give equality.
+
+Choose an optimum containing $F$ with a minimum number of unobserved
+vertices. Removing an unobserved leaf or suppressing an unobserved
+degree-two vertex in the original metric graph cannot remove any edge of
+$F$. Thus each surviving unobserved vertex has degree at least three.
+Its degree is unchanged by contraction, since having two neighbors in
+one component of $F$ would create a cycle. A tree with $c+s$ vertices,
+only $c$ of which can be leaves, has at most $c-2$ vertices of degree at
+least three if $c\ge2$. If $c=1$ the forest already connects all
+terminals. This proves the remaining assertions.
+\end{proof}
+
+\begin{theorem}[Exact search at fixed MST excess]\label{thm:search}
+There is an exact all-topology breakpoint solver using $r$ distinct
+observations on $m$ compressed markers in time polynomial in the
+uncompressed input size times
+\[
+     f(\Delta)(m+1)^{O(\Delta)}
+\]
+for a computable function $f$. It returns a phylogeny with ancestral
+orders. The search also gives a restricted candidate list and a
+polynomial-time test for optimality when $\Delta\le2$ or $c\le2$.
+\end{theorem}
+\begin{proof}
+Compute the terminal MST and retain it as a feasible upper bound.
+Return it if $\Delta\le2$ or $c\le2$ by Corollary~\ref{cor:cert}
+and Lemma~\ref{lem:forest}.
+Otherwise put $R=\lfloor(\Delta+3)/3\rfloor$. For each observed
+genome enumerate each way to delete at most $R$ of its adjacency pairs,
+then try every matching on the exposed extremities. Keep only matchings
+that produce one circular chromosome. Every genome at distance at most
+$R$ appears by taking the set of pairs lost from the observed matching.
+Conversely every result differs in at most $R$ pairs. This creates at
+most
+\[
+  K \;\le\; r\sum_{j=0}^{\min(R,m)} {m\choose j}(2j-1)!!
+\]
+candidate states including the observations, with $(-1)!!=1$ for the
+empty matching. If a strict improvement exists, Lemma~\ref{lem:radius}
+supplies an optimal witness using only these candidates. If none exists,
+the retained MST is optimal.
+
+Use Lemma~\ref{lem:forest} in this search space. The remaining weighted
+graph has at most $K$ vertices and $c\le\Delta+1$ terminal vertices.
+The Dreyfus--Wagner algorithm~\cite[Algorithm A]{dw} computes its optimum
+by dynamic programming over subsets of those terminals.
+For a subset $S$ and a vertex $v$, the table records the minimum weight
+of a tree joining $S$ and $v$. Singletons use shortest paths.
+For larger $S$, first minimize the sum of the two proper-subset
+values joined at each possible vertex, then propagate these values
+by shortest paths through the weighted graph. A minimum tree has a
+first branch or terminal at which such a split occurs; the two
+subtree witnesses give the reverse inequality after their union
+is pruned to a tree. This explains the recurrence even though the
+contracted direct edge weights may not form a metric.
+Use one dense, multi-source shortest-path computation per subset, with
+the joined values as initial distances. The runtime is
+$O(3^cK+2^cK^2)$ beyond candidate and edge construction. Store the
+minimizers to recover the optimum. Uncontract components and expand
+unanimous segments, then convert the result to a binary phylogeny
+as above. The claimed bound follows from the count of $K$ and
+$c\le\Delta+1$.
+\end{proof}
+
+For $\Delta=3$ or $4$ the radius is two and there is at most one
+unobserved vertex in a strict improvement. There is also at most one
+whenever $c=3$. Instead of using the
+subset table, one may compare the contracted MST with all the MSTs
+obtained by adding one candidate. At radius two this is polynomial with a low
+degree in both $m$ and the number of taxa. For example, the family in
+Corollary~\ref{cor:cert} includes twenty or more distinct orders for
+which this search is exact and an unseen state is indispensable.
+The package's finite checks include members of that family
+and unrestricted enumeration on small circular orders. The guarantee
+for arbitrary data depends on the observed excess. It leaves the
+practical runtime on general twenty-genome data unresolved.
+
+\paragraph{Credit.}
+Bernard M. E. Moret and Tandy Warnow posed the question. OpenAI Codex
+derived and drafted the results under The-Anh Vu-Le's direction. The
+Steiner dynamic program is due to Dreyfus and Wagner.
+
+\begin{thebibliography}{8}
+\bibitem{original} B. M. E. Moret and T. Warnow.
+Reconstructing optimal phylogenetic trees: a challenge in experimental algorithmics.
+LNCS 2547, 163--180, 2002.
+\href{https://doi.org/10.1007/3-540-36383-1_8}{DOI}.
+\bibitem{steps} B. M. E. Moret, J. Tang, L.-S. Wang and T. Warnow.
+Steps toward accurate reconstructions of phylogenies from gene-order data.
+J. Comput. Syst. Sci. 65, 508--525, 2002.
+\href{https://www.cs.unm.edu/~moret/jcss.pdf}{Author's copy}.
+\bibitem{dcm} J. Tang and B. M. E. Moret.
+Scaling up accurate phylogenetic reconstruction from gene-order data.
+Bioinformatics 19 Suppl. 1, i305--i312, 2003.
+\href{https://doi.org/10.1093/bioinformatics/btg1042}{DOI}.
+\bibitem{median} D. Bryant.
+The complexity of the breakpoint median problem.
+Technical report, 1998.
+\href{https://gi.cebitec.uni-bielefeld.de/_media/teaching/2020winter/cg/b1998.pdf}{Author's manuscript}.
+\bibitem{bounds} D. Bryant.
+A lower bound for the breakpoint phylogeny problem.
+J. Discrete Algorithms 2, 229--255, 2004.
+\href{https://doi.org/10.1016/S1570-8667(03)00077-7}{DOI}.
+\bibitem{gramm} J. Gramm and R. Niedermeier.
+Breakpoint medians and breakpoint phylogenies: a fixed-parameter approach.
+Bioinformatics 18 Suppl. 2, S128--S139, 2002.
+\href{https://doi.org/10.1093/bioinformatics/18.suppl_2.S128}{DOI}.
+\bibitem{guarded} OpenAI Codex.
+Hard instances and an exact tractable class for long-distance genome parsimony.
+Draft, question \texttt{warnow2005.8}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1704}{Pull request}.
+\bibitem{dw} S. E. Dreyfus and R. A. Wagner.
+The Steiner problem in graphs.
+Networks 1, 195--207, 1971.
+\href{https://doi.org/10.1002/net.3230010302}{DOI}.
+\end{thebibliography}
+\end{document}
