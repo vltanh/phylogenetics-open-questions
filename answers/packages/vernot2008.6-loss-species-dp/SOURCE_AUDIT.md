@@ -1,0 +1,15 @@
+# Source audit
+
+## Original question
+
+Vernot, Stolzer, Goldman and Durand, §8, p. 1003, propose using their §5 loss models for species-tree reconstruction. The gene trees are binary and can have repeated species. Species multifurcations are hard. The objective uses exact loss minimization for each gene tree, with the required-duplication test of Theorem 4.1 and the set-valued occupancies of Definition 5.1. The minimum is summed over gene trees without a separate duplication charge. [Published article](https://doi.org/10.1089/cmb.2008.0092)
+
+The source term for a strictly skipped species node is one combined group on that gene edge. At a binary LCA, Test 2 can charge a branch below a required duplication. At a hard polytomy, Definition 5.2 and Algorithm 3 apply to each PCC. Line 9 uses the complement of the component-root occupancy, including when the gene root maps to the polytomy. This follows the Algorithm 3 call rather than treating the heuristic's description of Test 3 as an extra precondition. The prose in §5.2 calls for visiting each PCC root. The pseudocode for exiting a component does not show traversal into a later component. The score here includes every component, as the published description and the earlier project implementation specify. The authors' 2007 Algorithm 5.2 shows the same loss transitions without the journal pseudocode's memoization. [Author version](https://www.cs.cmu.edu/~durand/papers/vernotStolzerGD.pdf)
+
+## Related results
+
+- Chauve, Doyon and El-Mabrouk (2007), §4, treat the unknown species-tree problem for one gene family via subtree insertion and give a heuristic and upper bound. This is the source cited in Vernot et al.'s proposal. [Author version](https://www.cecm.sfu.ca/~cchauve/Publications/CG07.pdf)
+- Chang, Górecki and Eulenstein (2013), §§2–3 and Eq. (7), optimize conventional gene-tree parsimony using subset dynamic programming. Bayzid and Warnow (2018), Theorems 10–12, use species subtree-bipartitions for missing-species GTP objectives, including reconstruction under true biological loss. These algorithms do not include Vernot's ambiguous placement and same-edge loss combination at a hard polytomy. [Chang et al.](https://doi.org/10.1142/S0219720013420055) · [Bayzid and Warnow](https://doi.org/10.1186/s13015-017-0120-1)
+- The catalogue, all-state PR searches for the stable ID, `vernot2008`, `loss parsimony`, `PCC`, and `species tree polytomy` found no matching species-tree reconstruction package. PR 40 computes the exact cost and a history for a fixed species tree in the same unit combined-loss model. Its recurrence supplies the polynomial local scorer here. The new outer decomposition remains valid with the original subset recurrence. [Repository PR 40](https://github.com/vltanh/phylogenetics-open-questions/pull/40)
+
+The exact optimizer operates on the stated mathematical model. It requires no rate model, does not identify a biologically unique tree, and does not assume a shared soft binary refinement for the groups on different gene edges.
