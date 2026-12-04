@@ -202,10 +202,10 @@ theorem upper_pool_valid {I R : Type*} [Fintype I] [DecidableEq R]
     by_cases hj : 0 < (s i).radius ∧ (s i).ray = j
     · by_cases hk : 0 < (s i).radius ∧ (s i).ray = k
       · exact False.elim (hjk (hj.2.symm.trans hk.2))
-      · simp [upperScore, hj, hk]
+      · simp [upperScore, hj, hk, hjk, Ne.symm hjk]
     · by_cases hk : 0 < (s i).radius ∧ (s i).ray = k
-      · simp [upperScore, hj, hk]
-      · simp only [upperScore, if_neg hj, if_neg hk]
+      · simp [upperScore, hj, hk, hjk, Ne.symm hjk]
+      · simp only [upperScore, ite_eq_right hj, ite_eq_right hk]
         linarith [(s i).radius_nonneg]
   unfold upperPool
   rw [← Finset.sum_add_distrib]
@@ -226,7 +226,7 @@ theorem interval_mix {L U t : ℝ} (hL : L ≤ t) (hU : t ≤ U) :
   by_cases heq : U = L
   · refine ⟨0, le_refl 0, by norm_num, ?_⟩
     linarith
-  · have hd : 0 < U - L := by linarith
+  · have hd : 0 < U - L := sub_pos.mpr (lt_of_le_of_ne (hL.trans hU) (Ne.symm heq))
     refine ⟨(t - L) / (U - L), div_nonneg (by linarith) (le_of_lt hd), ?_, ?_⟩
     · apply (div_le_iff₀ hd).mpr
       linarith

@@ -74,10 +74,10 @@ theorem atomic_risk_formula {A R : Type*} [Fintype A] [Fintype R] [DecidableEq R
     intro a
     by_cases heq : p.ray a = j
     · subst j
-      simp only [squaredDistance, if_pos rfl]
+      simp only [squaredDistance, ite_true]
       ring
     · have hne : j ≠ p.ray a := Ne.symm heq
-      simp only [squaredDistance, if_neg hne, if_neg heq]
+      simp only [squaredDistance, ite_eq_right hne, ite_eq_right heq]
       ring
   unfold atomicRisk
   simp_rw [each]
@@ -152,7 +152,7 @@ theorem realize_moments_with_support {R : Type*} [Fintype R] [DecidableEq R]
     refine ⟨p, ?_, ?_, ?_⟩
     · funext j
       simp [p, atomicFirst, Fintype.sum_option, mul_ite, product]
-    · simp only [p, atomicSecond, Fintype.sum_option, zero_pow, mul_zero, zero_add]
+    · simp only [p, atomicSecond, Fintype.sum_option, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, zero_add]
       calc
         (∑ j, (m.first j * M / m.second) * (m.second / M) ^ 2) =
             ∑ j, m.first j * (m.second / M) := by
