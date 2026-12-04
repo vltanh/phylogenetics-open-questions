@@ -18,13 +18,22 @@ deriving DecidableEq
 
 def leaf : Summary := ⟨[1,0],1,0,0,0⟩
 
+def insertCode (code : List ℕ) : List (List ℕ) → List (List ℕ)
+  | [] => [code]
+  | head :: tail => if code ≤ head then code :: head :: tail else head :: insertCode code tail
+
+def sortCodes : List (List ℕ) → List (List ℕ)
+  | [] => []
+  | head :: tail => insertCode head (sortCodes tail)
+
+
 def graft (cs : List Summary) : Summary :=
   let n := (cs.map Summary.leaves).sum
   let k := if cs.length=2 ∧ 4≤n then 1 else 0
   let j := (cs.map Summary.leaves).foldl max 0
   let t : ℚ := if k=0 then 0 else ((j-(n+1)/2 : ℕ) : ℚ)/(n-1-(n+1)/2 : ℕ)
   let u := if n%2=0 then (n-1 : ℚ)/n*t else t
-  let codes := (cs.map Summary.code).mergeSort (· ≤ ·)
+  let codes := sortCodes (cs.map Summary.code)
   ⟨1::(codes.flatten++[0]), n, k+(cs.map Summary.eligible).sum,
     t+(cs.map Summary.score).sum, u+(cs.map Summary.corrected).sum⟩
 
@@ -57,7 +66,7 @@ def count (F : Family) (n : ℕ) : ℕ := by
 def allowed (F : Family) (i j : ℕ) : Prop :=
   i+j<4 ∨ match F with
     | .empty => False
-    | .zero => j≤i+1
+    | .zero => j ≤ i + 1
     | .one => i=1
     | .oddOne => i=1 ∧ (i+j)%2=1
 
@@ -79,7 +88,9 @@ def Euler (F : Family) (a u : ℕ → ℕ) : Prop :=
     a n = (if n=1 then 1 else 0)+forestRemainder a u n-rejected F a n ∧
     u n=forestRemainder a u n+a n
 
-def meanDomain (n : ℕ) := (shapes n).filter (fun t => n<4 ∨ 0<t.eligible)
+def meanDomain (n : ℕ) : Finset Summary := by
+  classical
+  exact (shapes n).filter (fun t => n < 4 ∨ 0 < t.eligible)
 
 def statistic (corr avg : Bool) (t : Summary) : ℚ :=
   let s := if corr then t.corrected else t.score
