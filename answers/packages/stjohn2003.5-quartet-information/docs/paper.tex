@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=1.05in]{geometry}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\NJ}{\operatorname{NJ}}
+\title{What quartet rankings retain about neighbor joining}
+\author{Formal Phylogenetics}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Global neighbor joining can yield different topologies from two
+five-taxon alignments with identical strict rankings of all three
+JC69 four-point scores on every four-subset. In a two-model JC69
+experiment the same rankings also lose information for Bayes
+topology estimation. In contrast, \(n(n-3)/2\) specified four-point
+contrasts suffice to recover the entire neighbor-joining merge
+sequence, and every linear summary that determines its topology on
+all strict metrics has at least this rank.
+\end{abstract}
+
+\section{The question and published context}
+St.~John, Warnow, Moret and Vawter~\cite[Section~7]{stjohn}
+observe that global neighbor joining (NJ) is typically more accurate
+in their simulations than the quartet methods they studied.
+They suggest that deciding each quartet separately may discard
+useful information. Their Section~4.1 distinguishes global NJ from
+local NJ and local maximum likelihood, and Section~2.5 describes the
+hard quartet inputs to \(Q^*\) and quartet cleaning. Our statistic
+is defined using local NJ, equivalently the four-point rule.
+We study both the winning split and the finer complete ordering of
+the three candidate pair sums. The results concern these
+distance-based summaries. ML-based calls and the implementation of
+quartet puzzling in~\cite{stjohn} are separate statistics. The
+comparison of methods' error rates across the simulation distributions
+remains open here.
+
+The algebraic relationship between NJ and quantitative quartet
+weights is classical. Mihaescu, Levy and Pachter~\cite[Lemma~4,
+Proposition~6 and Theorem~7]{mihaescu} give NJ invariance under leaf
+shifts, the four-point rule at four taxa, and the formulation of
+NJ's joining criterion as an aggregate of quartet weights.
+Gr\"unewald et al.~\cite[Section~2.5]{qnet} relate the quartet
+selection criterion to the NJ criterion for appropriate weights.
+Their reference is Pachter and Sturmfels~\cite[p.~77]{pachter}.
+Theorem~9 of~\cite{mihaescu} shows that NJ agrees with a compatible
+set of strict hard quartets for four through seven leaves.
+Example~11 of that paper gives a quartet-consistent distance
+matrix on eight leaves for which NJ disagrees with the entire
+hard-quartet tree. Comparing that matrix with a positive tree
+metric for the hard-quartet tree already gives failure to determine
+NJ from hard calls at eight leaves. We give a strict
+five-leaf example with identical \emph{full} rankings and a
+finite-sample statistical separation, as well as a sharp bound
+on the amount of linear information needed for NJ.
+
+\section{An optimal linear summary for NJ}
+
+Let \(d=(d_{ij})\) be a real symmetric dissimilarity with zero
+diagonal on \(X=\{0,\dots,n-1\}\). For a four-set \(S=\{i,j,k,l\}\)
+its three pair sums are \(d_{ij}+d_{kl}\), \(d_{ik}+d_{jl}\), and
+\(d_{il}+d_{jk}\). A four-point contrast is the difference of two
+such sums on the same \(S\).
+A pendant shift adds \(a_i+a_j\) to \(d_{ij}\) for \(i\ne j\).
+Fix a tie-breaking convention for NJ depending only on cluster labels
+and the set of minimizing pairs. The usual recursion at \(m\)
+clusters chooses a pair minimizing
+\[
+ Q_d(i,j)=(m-2)d_{ij}-r_i-r_j,\qquad r_i=\sum_h d_{ih},
+\]
+and replaces the chosen pair \(i,j\) by \(u\), where
+\(d_{ux}=(d_{ix}+d_{jx}-d_{ij})/2\) for every survivor \(x\).
+When three clusters remain, it joins them at a vertex.
+
+\begin{theorem}\label{thm:linear}
+For \(n\ge4\), the kernel of the map sending \(d\) to all four-point
+contrasts is precisely the \(n\)-dimensional space of pendant shifts.
+The \(n(n-3)/2\) contrasts in the proof give independent coordinates
+on the quotient and determine the entire NJ merge sequence.
+Moreover, every linear map of dissimilarities that determines NJ's
+unrooted topology on all strict metrics has rank at least \(n(n-3)/2\).
+\end{theorem}
+\begin{proof}
+A pendant shift adds \(\sum_{i\in S}a_i\) to every pair sum on \(S\).
+Set \(a_0=(d_{01}+d_{02}-d_{12})/2\) and
+\(a_i=d_{0i}-a_0\) for \(i>0\). Subtracting this shift gives the
+unique representative \(\bar d\) with
+\(\bar d_{0i}=0\) for \(i>0\) and \(\bar d_{12}=0\).
+Its uniqueness follows by solving the same equations for a shift
+that preserves these zero entries.
+For every \(i\ge3\), the contrasts
+\[
+ (d_{02}+d_{1i})-(d_{0i}+d_{12}),\qquad
+ (d_{01}+d_{2i})-(d_{0i}+d_{12})
+\]
+give \(\bar d_{1i}\) and \(\bar d_{2i}\), respectively.
+For \(3\le i<j\), the contrast
+\((d_{01}+d_{ij})-(d_{0i}+d_{1j})\), added to
+\(\bar d_{1j}\), gives \(\bar d_{ij}\).
+This is an invertible linear change of coordinates on the free
+entries of \(\bar d\), with \(2(n-3)+\binom{n-3}{2}=n(n-3)/2\)
+coordinates.
+
+For completeness, the shifting lemma follows because the row sum
+of a shift at \(m\) clusters is \((m-2)a_i+\sum_x a_x\).
+It changes every \(Q\) by the common value \(-2\sum_x a_x\).
+After joining \(i,j\), the reduced dissimilarities differ by the
+shift with new coordinate \(a_u=0\) and survivor coordinates \(a_x\).
+The same minimizers occur at every step, giving the same
+merge sequence with the fixed tie rule.
+
+For the rank assertion, suppose a linear map can determine the
+NJ topology on every strict metric, and let \(e\) be in its kernel.
+We show \(e\) must be a pendant shift. If \(Q_e\) is constant,
+say \(C\), then
+\(e_{ij}=(r_i+r_j+C)/(n-2)\) for distinct \(i,j\), which is
+a pendant shift. Otherwise let \(M\) be the set of its minimizing
+pairs and put \(W_{ij}=Q_e(i,j)-\min Q_e\) for \(i\ne j\).
+Every row sum of \(Q_e\) off the diagonal is \(-\sum_h r_h\).
+Thus \(W\) has nonnegative entries and a common positive row sum
+\(c\). Its positive support contains two disjoint unordered pairs:
+if there were no such pairs, then every positive pair would touch
+the endpoints \(p,q\) of any one positive pair \(pq\).
+The total row sum outside \(p,q\) would equal the sum of the weights
+from those vertices to \(p,q\), giving
+\(2c=(n-2)c+2W_{pq}>2c\) for \(n\ge4\).
+
+Choose a binary caterpillar \(T\) whose only two cherries are
+those disjoint pairs outside \(M\), and its tree metric \(d_T\)
+with every branch length positive. NJ returns \(T\) on \(d_T\)
+by its standard consistency on tree metrics
+\cite[Theorem~1 and Section~1]{mihaescu}.
+For sufficiently large \(t>0\), every minimum of \(Q_{d_T+te}\)
+lies in \(M\) by linearity and the strict gap between \(M\) and
+each other pair. Therefore its first join creates an original
+leaf cherry absent from \(T\). Add a common sufficiently large
+positive constant to every off-diagonal entry of each input.
+Both become strict metrics, with the same NJ outputs by shift
+invariance. The two padded inputs have equal values under the
+linear map because their difference is \(te\). This contradicts
+recovery of the NJ topology. The kernel is contained in the
+pendant-shift space, which has dimension \(n\).
+\end{proof}
+
+\section{Five taxa suffice to separate rankings from NJ}
+
+\begin{theorem}\label{thm:example}
+There exist two strict five-taxon metrics with identical strict
+rankings of all three pair sums on every four-set and different
+NJ topologies. Five is the smallest such taxon count. The metrics
+can be realized by exact JC69 correction of finite alignments
+of a common length \(2^{26}\).
+\end{theorem}
+
+\begin{proof}
+Use two matrices \(A,B\) in the zero-entry normalization of
+Theorem~\ref{thm:linear}. Their remaining entries, in order
+\(13,14,23,24,34\), are
+\[
+ A=(-3,2,1,3,-2),\qquad B=(-3,2,2,3,-1).
+\]
+For increasing \(i<j<k<l\), use the pair sums in the order
+\(ij\mid kl,ik\mid jl,il\mid jk\). The pair-sum triples are
+\[
+\begin{array}{c|rrr|rrr}
+ &\multicolumn{3}{c|}{A}&\multicolumn{3}{c}{B}\\
+ S&1&2&3&1&2&3\\ \hline
+0123&1&-3&0&2&-3&0\\
+0124&3&2&0&3&2&0\\
+0134&-2&2&-3&-1&2&-3\\
+0234&-2&3&1&-1&3&2\\
+1234&-2&0&3&-1&0&4
+\end{array}
+\]
+At five taxa the respective \(Q\)-scores in lexicographic pair
+order are \((1,-4,4,-3,-3,-4,4,3,2,-5)\) and
+\((1,-5,2,-4,-4,-6,3,3,0,-5)\).
+The first merge is uniquely \(34\) for \(A\) and \(13\) for \(B\).
+The pair sums on the four remaining units in each case, with
+the merged unit last, are \((3,1/2,1)\) and \((2,5/2,9/2)\).
+The two NJ trees have cherries \(\{02,34\}\) and \(\{02,13\}\).
+At four taxa NJ selects the minimum pair sum, so a single
+strict ranking determines the topology.
+
+For \(M=A,B\), let \(b=2^{-13}\) and choose empirical correlations
+\[
+ c^M_{ij}= b\,2^{-M_{ij}}\,
+ \begin{cases}3 &4\in\{i,j\},\\1 &4\notin\{i,j\}.\end{cases}
+\]
+The corresponding JC69 corrected distances
+\(-\tfrac34\log c^M_{ij}\) are a common positive rescaling of
+\(M_{ij}+13-(\log_2 3)\mathbf{1}_{4\in\{i,j\}}\).
+The additions are a pendant shift and the rescaling preserves
+all rankings and NJ choices. These are strict metrics. Each
+entry is positive and the triangle slack before rescaling is
+at least \(13-9-2\log_2 3>0\).
+
+For a site pattern \(x\in\{0,1,2,3\}^5\), set
+\(F_{ij}(x)=4\mathbf{1}_{x_i=x_j}-1\).
+Under the uniform distribution on independent states, each
+\(F_{ij}\) has mean zero and second moment \(3\), and different
+pairs are orthogonal. For overlapping pairs this follows by
+conditioning on the common state. Define the empirical law
+\[
+ H_M(x)=4^{-5}\left(1+\sum_{i<j}c^M_{ij}F_{ij}(x)\right).
+\]
+It is a probability law, positive since
+\(\sum_{i<j}c^M_{ij}\le30\cdot2^{-10}<1\).
+Orthogonality gives
+\(\Pr_{H_M}(x_i=x_j)=(1+3c^M_{ij})/4\),
+so correction yields the claimed distances. Since the
+\(c^M_{ij}\)'s have denominators dividing \(2^{16}\),
+\(2^{26}H_M(x)\) are integers. A finite alignment with these
+pattern counts realizes each metric.
+\end{proof}
+
+\section{Strict loss in a finite JC69 decision problem}
+
+\begin{theorem}\label{thm:bayes}
+There is an equal-prior pair of positive-edge five-taxon JC69
+model trees such that the Bayes topology error from full alignments
+of length \(2^{26}\) is strictly smaller than the Bayes error
+from the joint statistic of all local four-point rankings
+(including ties). At the two observations in
+Theorem~\ref{thm:example}, the uniquely preferred Bayes
+topology is the global NJ output. The strict Bayes gap holds for
+any completion of the ranking statistic when one or more JC69
+corrections are undefined.
+\end{theorem}
+\begin{proof}
+Let \(T_A,T_B\) be the two NJ trees from Theorem~\ref{thm:example}.
+Use uniform root states, let the JC69 correlation
+\(e^{-4\ell/3}\) equal \(1/2\) on each internal edge, and
+let it equal \(z=2^{-24}\) on each of the five pendant edges.
+All branches thus have finite positive lengths.
+Write \(\eta_{ij}^T\) for the product of correlations along
+the internal path between the pendant attachment vertices
+of \(i\) and \(j\), taking the empty product to be one.
+
+Given the attachment states \(Y_i\), the conditional probability
+of a site \(x\) is
+\(4^{-5}\prod_i(1+z(4\mathbf{1}_{Y_i=x_i}-1))\).
+Taking the expectation over internal states gives no linear
+term because each \(Y_i\) is uniform. The degree-two term is
+\(z^2 S_T(x)\) for \(S_T(x)=\sum_{i<j}\eta^T_{ij}F_{ij}(x)\).
+Indeed the joint law of \(Y_i,Y_j\) is a stationary JC69 pair
+with correlation \(\eta^T_{ij}\). We have
+\[
+ 4^5P_T(x)=1+z^2S_T(x)+R_T(x),\qquad
+ |S_T(x)|\le30,\quad |R_T(x)|\le300z^3
+\]
+uniformly in the patterns for \(0<z\le1/16\).
+For the last bound, the coefficients of degrees \(3,4,5\)
+are bounded in magnitude by
+\(270,405,243\), respectively, by the product expansion.
+Thus \(u=4^5P_T(x)-1\) satisfies \(|u|\le49z^2<1/2\).
+Using \(|\log(1+u)-u|\le u^2\) in this range yields
+\[
+ \left|\log\frac{P_{T_A}(x)}{P_{T_B}(x)}
+       -z^2\sum_{i<j}(\eta^{T_A}_{ij}-\eta^{T_B}_{ij})F_{ij}(x)
+ \right|
+ \le 1000z^3.
+\]
+Under \(H_M\), the mean of \(F_{ij}\) is \(3c^M_{ij}\).
+The internal coefficient differences are \(1/4\) on \(01,12\),
+\(-1/4\) on \(04,24\), \(-1/2\) on \(13\), \(1/2\) on \(34\),
+and zero elsewhere. Consequently
+\[
+ \sum_{i<j}(\eta^{T_A}_{ij}-\eta^{T_B}_{ij})c^A_{ij}
+    =b\frac{53}{32},\qquad
+ \sum_{i<j}(\eta^{T_A}_{ij}-\eta^{T_B}_{ij})c^B_{ij}
+    =-b\frac{43}{32}.
+\]
+Since \(1000z<3b(43/32)\), the per-site log likelihood ratio
+averaged over the exact finite alignment with histogram \(H_A\)
+is positive, and the analogous average over \(H_B\) is negative.
+Their strict posterior decisions therefore differ under equal
+prior, even though their ranking summaries agree.
+
+Both ordered alignments have positive probability under both
+trees because the root and all transition probabilities are
+strictly positive. In each summary fiber, the optimal full-data
+success adds the larger of the two joint masses for each
+alignment. The summary-based optimum instead takes the larger
+of the two sums of masses over that fiber. This can only
+decrease success, and decreases it strictly for the witnessed
+fiber where two alignments have opposite strict preferences.
+The same argument applies at every positive multiple of the
+specified length by repeating each alignment.
+\end{proof}
+
+The statistical conclusion compares optimal decisions from the two
+observations. A saturated quartet may be given a distinct marker or
+completed by any rule, because the witnessed fiber contains two
+alignments with finite corrections and strict rankings. It establishes a loss of information even at a fixed
+positive JC69 model pair. The argument that global NJ uses some
+discarded information is exact on the witnessed alignments. A
+global NJ risk comparison with the optimal ranking-based rule over
+the whole experiment would require controlling their remaining
+decisions.
+
+\paragraph{Credits.}
+Katherine St.~John, Tandy Warnow, Bernard M.~E. Moret and Lisa
+Vawter posed the question. The-Anh Vu-Le directed this work.
+OpenAI Codex developed the draft proofs, checks and formalization.
+
+\begin{thebibliography}{9}
+\bibitem{stjohn} K.~St.~John, T.~Warnow, B.~M.~E.~Moret, and L.~Vawter.
+Performance study of phylogenetic methods: (unweighted) quartet methods
+and neighbor-joining. \emph{Journal of Algorithms} 48(1), 173--193, 2003.
+\href{https://doi.org/10.1016/S0196-6774(03)00049-X}{DOI}.
+\href{https://www.cs.unm.edu/~moret/jalgs.pdf}{Author manuscript}.
+
+\bibitem{mihaescu} R.~Mihaescu, D.~Levy, and L.~Pachter.
+Why neighbor-joining works. \emph{Algorithmica} 54, 1--24, 2009.
+\href{https://doi.org/10.1007/s00453-007-9116-4}{DOI}.
+\href{https://arxiv.org/abs/cs/0602041}{Author manuscript}.
+
+\bibitem{qnet} S.~Gr\"unewald, K.~Forslund, A.~Dress, and V.~Moulton.
+QNet: An agglomerative method for the construction of phylogenetic
+networks from weighted quartets. \emph{Molecular Biology and Evolution}
+24(2), 532--538, 2007.
+\href{https://doi.org/10.1093/molbev/msl180}{DOI}.
+
+\bibitem{pachter} L.~Pachter and B.~Sturmfels.
+Computation. In L.~Pachter and B.~Sturmfels, editors,
+\emph{Algebraic Statistics for Computational Biology},
+Cambridge University Press, 2005.
+\href{https://www.cambridge.org/core/books/abs/algebraic-statistics-for-computational-biology/computation/D4054E2E0969E15A91B9AB1D5C0F242A}{Publisher}.
+\end{thebibliography}
+\end{document}
