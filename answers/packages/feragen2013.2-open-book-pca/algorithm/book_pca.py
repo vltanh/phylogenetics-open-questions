@@ -30,13 +30,23 @@ class Datum:
 
 
 def read_data(raw):
-    rows=[Datum(Q(str(a['x'])),Q(str(a['y'])),int(a['page']),Q(str(a.get('weight',1)))) for a in raw['points']]
-    labels=tuple(dict.fromkeys(int(p) for p in raw.get('pages',sorted({a.page for a in rows}))))
-    if len(labels)<2:
-        raise ValueError('at least two pages must be declared')
-    if any(a.y<0 or a.w<0 or a.page not in labels for a in rows):
-        raise ValueError('heights/weights must be nonnegative and pages declared')
-    return rows,labels
+    def page_number(value):
+        if type(value) not in (int, str):
+            raise ValueError("page identifiers must be integers")
+        return int(value)
+
+    rows = [
+        Datum(Q(str(point["x"])), Q(str(point["y"])), page_number(point["page"]),
+              Q(str(point.get("weight", 1))))
+        for point in raw["points"]
+    ]
+    inferred_pages = sorted({point.page for point in rows})
+    labels = tuple(dict.fromkeys(page_number(p) for p in raw.get("pages", inferred_pages)))
+    if len(labels) < 2:
+        raise ValueError("at least two pages must be declared")
+    if any(point.y < 0 or point.w < 0 or point.page not in labels for point in rows):
+        raise ValueError("heights and weights must be nonnegative and pages declared")
+    return rows, labels
 
 
 def poly(expr):
@@ -129,6 +139,8 @@ def algebraic_value(expr,r):
     if isinstance(r,sp.Rational):
         if den.eval(r)==0:raise ZeroDivisionError
         return Q(num.eval(r)/den.eval(r))
+    if sign_at(den, r) == 0:
+        raise ZeroDivisionError("pole at the selected algebraic root")
     rp=root_poly(r)
     result=sp.resultant(rp.as_expr(),den.as_expr()*Z-num.as_expr(),S)
     if result==0:raise ArithmeticError('undefined algebraic substitution')
@@ -376,7 +388,7 @@ if __name__=='__main__':
     p.add_argument('input',type=Path);p.add_argument('--numeric',action='store_true')
     p.add_argument('--exhaustive-regimes',action='store_true',help='use the complete regime family of the formal specification')
     p.add_argument('--certificate',type=Path,help='write the exact selected-candidate algebraic record')
-    args=p.parse_args();rows,labels=read_data(json.loads(args.input.read_text()))
+    args=p.parse_args();rows,labels=read_data(json.loads(args.input.read_text(), parse_float=str))
     if args.numeric and args.certificate:p.error('--certificate requires exact mode')
     result=solve(rows,labels,not args.numeric,args.exhaustive_regimes)
     if args.certificate:args.certificate.write_text(json.dumps(selected_certificate(result),indent=2)+'\n')

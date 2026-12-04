@@ -23,7 +23,7 @@ theorem quadratic_order (M : Moments) (s u v : ℝ) (ha : 0 < A M s)
     (h : (B M s / A M s ≤ u ∧ u ≤ v) ∨ (v ≤ u ∧ u ≤ B M s / A M s)) :
     quadratic M u s ≤ quadratic M v s := by
   rw [quadratic_completion M _ _ (ne_of_gt ha), quadratic_completion M _ _ (ne_of_gt ha)]
-  apply add_le_add_left
+  apply add_le_add_right
   apply mul_le_mul_of_nonneg_left _ (div_nonneg (le_of_lt ha) (le_of_lt (denom_pos s)))
   rcases h with ⟨hc, huv⟩ | ⟨hvu, hc⟩
   · nlinarith [mul_nonneg (show 0 ≤ v - u by linarith)
@@ -35,7 +35,7 @@ theorem quadratic_order (M : Moments) (s u v : ℝ) (ha : 0 < A M s)
 minimum is either the unconstrained center or an attained bound. -/
 theorem finite_interval_quadratic {T : Type*} (L U : Finset T) (f : T → ℝ)
     (M : Moments) (s b : ℝ) (ha : 0 < A M s) (hb : IntervalFeasible L U f b) :
-    ∃ u : ℝ, (u = B M s / A M s ∨ ∃ t ∈ L ∪ U, u = f t) ∧
+    ∃ u : ℝ, (u = B M s / A M s ∨ ∃ t, (t ∈ L ∨ t ∈ U) ∧ u = f t) ∧
       IntervalFeasible L U f u ∧ ∀ v, IntervalFeasible L U f v → quadratic M u s ≤ quadratic M v s := by
   classical
   let c := B M s / A M s
@@ -48,7 +48,7 @@ theorem finite_interval_quadratic {T : Type*} (L U : Finset T) (f : T → ℝ)
       have huc : f u ≤ c := le_trans (hmin t ht) (le_of_lt htc)
       have hfeas : IntervalFeasible L U f (f u) :=
         ⟨fun v hv => (hb.1 v hv).trans (hb.2 u hu), hmin⟩
-      refine ⟨f u, Or.inr ⟨u, Finset.mem_union_right L hu, rfl⟩, hfeas, ?_⟩
+      refine ⟨f u, Or.inr ⟨u, Or.inr hu, rfl⟩, hfeas, ?_⟩
       intro v hv
       exact quadratic_order M s (f u) v ha (Or.inr ⟨hv.2 u hu, huc⟩)
   · push_neg at hl
@@ -57,7 +57,7 @@ theorem finite_interval_quadratic {T : Type*} (L U : Finset T) (f : T → ℝ)
     have hcu : c ≤ f u := le_trans (le_of_lt htc) (hmax t ht)
     have hfeas : IntervalFeasible L U f (f u) :=
       ⟨hmax, fun v hv => (hb.1 u hu).trans (hb.2 v hv)⟩
-    refine ⟨f u, Or.inr ⟨u, Finset.mem_union_left U hu, rfl⟩, hfeas, ?_⟩
+    refine ⟨f u, Or.inr ⟨u, Or.inl hu, rfl⟩, hfeas, ?_⟩
     intro v hv
     exact quadratic_order M s (f u) v ha (Or.inl ⟨hcu, hv.1 u hu⟩)
 

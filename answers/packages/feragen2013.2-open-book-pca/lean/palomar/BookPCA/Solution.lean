@@ -197,9 +197,9 @@ theorem foreign_right (δ y s : ℝ) (hy : 0 ≤ y) (hs : 0 ≤ s) (hδ : s * y 
       rw [abs_of_nonpos ht']
       have hp : 0 ≤ δ + s * y := by nlinarith [mul_nonneg hs hy]
       have hprod := mul_nonpos_of_nonneg_of_nonpos hp ht'
-      have hbase := he.2 0
-      simp only [sub_zero, mul_zero] at hbase
-      nlinarith [sq_nonneg t, mul_nonneg (sq_nonneg s) (sq_nonneg t)]
+      calc
+        _ ≤ δ ^ 2 + y ^ 2 := by simpa only [sub_zero, mul_zero, sub_neg_eq_add, neg_sq] using he.2 0
+        _ ≤ _ := by nlinarith [sq_nonneg t, mul_nonneg (sq_nonneg s) (sq_nonneg t)]
 
 theorem foreign_middle (δ y s : ℝ) (hlo : -(s * y) ≤ δ) (hhi : δ ≤ s * y) :
     ∀ t, δ ^ 2 + y ^ 2 ≤ (δ - t) ^ 2 + (y + s * |t|) ^ 2 := by
@@ -254,12 +254,13 @@ theorem crossing_projection (D : Sample I K) (j k : K) (b s : ℝ)
       simp only [pairCost, residual, hj, ↓reduceIte]
       convert h.2 t using 1 <;> ring
   · by_cases hk : D.page i = k
-    · have h := euclidean_projection (D.x i - b) (-D.y i) s
+    · have hkj : k ≠ j := fun h => hj (hk.trans h)
+      have h := euclidean_projection (D.x i - b) (-D.y i) s
       constructor
-      · simp only [pairCost, projection, residual, hj, hk, ↓reduceIte]
+      · simp only [pairCost, projection, residual, hj, hk, hkj, ↓reduceIte]
         convert h.1 using 1 <;> ring
       · intro t
-        simp only [pairCost, residual, hj, hk, ↓reduceIte]
+        simp only [pairCost, residual, hj, hk, hkj, ↓reduceIte]
         convert h.2 t using 1 <;> ring
     · have h := foreign_projection_min (D.x i - b) (D.y i) s (hy i) hs
       constructor
@@ -340,7 +341,7 @@ theorem normalized_identity (a c r t : ℝ) (h : a ^ 2 + c ^ 2 = 1) :
 
 theorem frameLoss_continuous (D : Sample I K) (j k : K) : Continuous (frameLoss D j k) := by
   unfold frameLoss
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i _
   unfold pairCost
   split_ifs <;> fun_prop
@@ -405,7 +406,7 @@ theorem compact_frame_minimum (D : Sample I K) (j k : K)
     have hd := hdata i₀
     have hdw := mul_le_mul_of_nonneg_left hd (le_of_lt hwi)
     have hr2 : p.2.1 ^ 2 ≤ M ^ 2 := by
-      apply (mul_le_mul_left hwi).mp
+      apply (mul_le_mul_iff_right₀ hwi).mp
       dsimp [Y] at hsmall
       nlinarith [sq_nonneg (p.2.2 i₀), mul_nonneg (le_of_lt hwi) (sq_nonneg (p.2.2 i₀))]
     have hr : |p.2.1| ≤ M :=
@@ -462,7 +463,7 @@ theorem exists_frame_minimum (D : Sample I K) (j k : K)
   have hdata : ∀ i, D.x i ^ 2 + D.y i ^ 2 ≤ R ^ 2 := by
     intro i
     have hsum : |D.x i| + |D.y i| ≤ ∑ t, (|D.x t| + |D.y t|) :=
-      Finset.single_le_sum (fun t _ => add_nonneg (abs_nonneg _) (abs_nonneg _)) (Finset.mem_univ i)
+      Finset.single_le_sum (fun t _ => add_nonneg (abs_nonneg (D.x t)) (abs_nonneg (D.y t))) (Finset.mem_univ i)
     have hp := mul_nonneg (abs_nonneg (D.x i)) (abs_nonneg (D.y i))
     have hx := abs_nonneg (D.x i)
     have hy := abs_nonneg (D.y i)
@@ -503,7 +504,15 @@ theorem canonical_valid (D : Sample I K) (j k : K) (b s : ℝ) :
   unfold ValidRegime
   intro i
   unfold canonicalRegime
-  split_ifs <;> simp_all <;> constructor <;> linarith
+  split_ifs with hj hk hr hl
+  · rfl
+  · rfl
+  · dsimp only
+    linarith
+  · dsimp only
+    linarith
+  · dsimp only
+    constructor <;> linarith
 
 /-- Every closed regime has the same metric formula on its boundary. -/
 theorem regime_residual (D : Sample I K) (j k : K) (b s : ℝ) (g : I → Side)
@@ -514,8 +523,9 @@ theorem regime_residual (D : Sample I K) (j k : K) (b s : ℝ) (g : I → Side)
   · simp only [ValidRegime, hj, ↓reduceIte] at hv
     simp [residual, hj, hv, pieceResidual]
   · by_cases hk : D.page i = k
-    · simp only [ValidRegime, hj, hk, ↓reduceIte] at hv
-      simp [residual, hj, hk, hv, pieceResidual]
+    · have hkj : k ≠ j := fun h => hj (hk.trans h)
+      simp only [hj, hk, hkj, ↓reduceIte] at hv
+      simp [residual, hj, hk, hkj, hv, pieceResidual]
     · simp only [ValidRegime, hj, hk, ↓reduceIte] at hv
       simp only [residual, hj, hk, ↓reduceIte]
       have hsy : 0 ≤ s * D.y i := mul_nonneg hs (hy i)
@@ -528,7 +538,8 @@ theorem regime_residual (D : Sample I K) (j k : K) (b s : ℝ) (g : I → Side)
         simp only [hgi] at hv
         by_cases hr : s * D.y i ≤ D.x i - b
         · have hδ : D.x i - b = 0 := by linarith
-          simp [hgi, pieceResidual, foreignResidual, hr, hδ]
+          have hzero : s * D.y i = 0 := by linarith
+          simp [hgi, pieceResidual, foreignResidual, hr, hδ, hzero, neg_sq]
         · simp [hgi, pieceResidual, foreignResidual, hr,
             show D.x i - b ≤ -(s * D.y i) by linarith]
       | middle =>
@@ -564,7 +575,8 @@ theorem regime_interval [Fintype I] (D : Sample I K) (j k : K) (g : I → Side) 
     · intro i hi
       simpa [ValidRegime, hi] using hv i
     · intro i hj hk
-      simpa [ValidRegime, hj, hk] using hv i
+      have hkj : k ≠ j := fun h => hj (hk.trans h)
+      simpa [ValidRegime, hj, hk, hkj] using hv i
     · intro t ht
       simp only [lowerTags, Finset.mem_filter, Finset.mem_univ, true_and] at ht
       have hi := hv t.1
@@ -578,14 +590,16 @@ theorem regime_interval [Fintype I] (D : Sample I K) (j k : K) (g : I → Side) 
       have hi := hv t.1
       simp only [ValidRegime, ht.1, ht.2.1, ↓reduceIte] at hi
       rcases ht.2.2 with ⟨hg, hb⟩ | ⟨hg, hb⟩
-      · simpa [lineValue, hg, hb, mul_comm] using hi
+      · simp only [hg] at hi
+        simpa [lineValue, hb, sub_eq_add_neg, mul_comm] using hi
       · simp only [hg] at hi
         simpa [lineValue, hb, mul_comm] using hi.2
   · rintro ⟨hp, hl, hu⟩ i
     by_cases hj : D.page i = j
     · simpa [ValidRegime, hj] using hp.1 i hj
     · by_cases hk : D.page i = k
-      · simpa [ValidRegime, hj, hk] using hp.2 i hj hk
+      · have hkj : k ≠ j := fun h => hj (hk.trans h)
+        simpa [hj, hk, hkj] using hp.2 i hj hk
       · simp only [ValidRegime, hj, hk, ↓reduceIte]
         cases hg : g i with
         | minus =>
@@ -593,7 +607,8 @@ theorem regime_interval [Fintype I] (D : Sample I K) (j k : K) (g : I → Side) 
           simpa [lineValue, mul_comm] using h
         | plus =>
           have h := hu (i, false) (by simp [upperTags, hj, hk, hg])
-          simpa [lineValue, mul_comm] using h
+          simp [lineValue] at h
+          linarith
         | middle =>
           have h₁ := hl (i, false) (by simp [lowerTags, hj, hk, hg])
           have h₂ := hu (i, true) (by simp [upperTags, hj, hk, hg])
@@ -623,7 +638,7 @@ theorem A_positive [Fintype I] (D : Sample I K) (g : I → Side)
   have hzero : 0 ≤ ∑ i, if g i = .middle then D.weight i else 0 := by
     apply Finset.sum_nonneg
     intro i _
-    split_ifs <;> positivity
+    split_ifs <;> first | exact hw i | exact le_rfl
   have hprod := mul_pos hW (sq_pos_of_pos hs)
   dsimp [A, moments]
   linarith
@@ -655,7 +670,7 @@ theorem quadratic_order (M : Moments) (s u v : ℝ) (ha : 0 < A M s)
     (h : (B M s / A M s ≤ u ∧ u ≤ v) ∨ (v ≤ u ∧ u ≤ B M s / A M s)) :
     quadratic M u s ≤ quadratic M v s := by
   rw [quadratic_completion M _ _ (ne_of_gt ha), quadratic_completion M _ _ (ne_of_gt ha)]
-  apply add_le_add_left
+  apply add_le_add_right
   apply mul_le_mul_of_nonneg_left _ (div_nonneg (le_of_lt ha) (le_of_lt (denom_pos s)))
   rcases h with ⟨hc, huv⟩ | ⟨hvu, hc⟩
   · nlinarith [mul_nonneg (show 0 ≤ v - u by linarith)
@@ -667,7 +682,7 @@ theorem quadratic_order (M : Moments) (s u v : ℝ) (ha : 0 < A M s)
 minimum is either the unconstrained center or an attained bound. -/
 theorem finite_interval_quadratic {T : Type*} (L U : Finset T) (f : T → ℝ)
     (M : Moments) (s b : ℝ) (ha : 0 < A M s) (hb : IntervalFeasible L U f b) :
-    ∃ u : ℝ, (u = B M s / A M s ∨ ∃ t ∈ L ∪ U, u = f t) ∧
+    ∃ u : ℝ, (u = B M s / A M s ∨ ∃ t, (t ∈ L ∨ t ∈ U) ∧ u = f t) ∧
       IntervalFeasible L U f u ∧ ∀ v, IntervalFeasible L U f v → quadratic M u s ≤ quadratic M v s := by
   classical
   let c := B M s / A M s
@@ -680,7 +695,7 @@ theorem finite_interval_quadratic {T : Type*} (L U : Finset T) (f : T → ℝ)
       have huc : f u ≤ c := le_trans (hmin t ht) (le_of_lt htc)
       have hfeas : IntervalFeasible L U f (f u) :=
         ⟨fun v hv => (hb.1 v hv).trans (hb.2 u hu), hmin⟩
-      refine ⟨f u, Or.inr ⟨u, Finset.mem_union_right L hu, rfl⟩, hfeas, ?_⟩
+      refine ⟨f u, Or.inr ⟨u, Or.inr hu, rfl⟩, hfeas, ?_⟩
       intro v hv
       exact quadratic_order M s (f u) v ha (Or.inr ⟨hv.2 u hu, huc⟩)
   · push_neg at hl
@@ -689,7 +704,7 @@ theorem finite_interval_quadratic {T : Type*} (L U : Finset T) (f : T → ℝ)
     have hcu : c ≤ f u := le_trans (le_of_lt htc) (hmax t ht)
     have hfeas : IntervalFeasible L U f (f u) :=
       ⟨hmax, fun v hv => (hb.1 u hu).trans (hb.2 v hv)⟩
-    refine ⟨f u, Or.inr ⟨u, Finset.mem_union_left U hu, rfl⟩, hfeas, ?_⟩
+    refine ⟨f u, Or.inr ⟨u, Or.inl hu, rfl⟩, hfeas, ?_⟩
     intro v hv
     exact quadratic_order M s (f u) v ha (Or.inl ⟨hcu, hv.1 u hu⟩)
 
@@ -870,16 +885,24 @@ theorem branch_degrees (D : Sample I K) (M : Moments) (br : Branch I) (t : I × 
     (upperPolynomial D M br t).natDegree ≤ 3 := by
   cases br <;> simp only [branchNumerator, branchDenominator, lowerPolynomial, upperPolynomial,
     polyA, polyB, polyC, polyDenom, polyLine]
-    <;> repeat' constructor <;> compute_degree!
+  all_goals
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> compute_degree!
 
 theorem boundary_stationary_degree (D : Sample I K) (M : Moments) (t : I × Bool) :
     ((branchNumerator D M (.boundary t)).derivative * branchDenominator M (.boundary t) -
       branchNumerator D M (.boundary t) * (branchDenominator M (.boundary t)).derivative).natDegree ≤ 5 := by
-  dsimp [branchNumerator, branchDenominator, polyA, polyB, polyC, polyDenom, polyLine]
-  simp only [Polynomial.derivative_sub, Polynomial.derivative_add, Polynomial.derivative_mul,
-    Polynomial.derivative_pow, Polynomial.derivative_C, Polynomial.derivative_X,
-    Polynomial.derivative_one, Nat.cast_ofNat]
-  compute_degree!
+  let N := branchNumerator D M (.boundary t)
+  let Dp := branchDenominator M (.boundary t)
+  have hn : N.natDegree ≤ 4 := (branch_degrees D M (.boundary t) t).1
+  have hd : Dp.natDegree ≤ 2 := by
+    change (1 + (X : Polynomial ℝ)^2).natDegree ≤ 2
+    compute_degree!
+  have hnd := Polynomial.natDegree_derivative_le N
+  have hdd := Polynomial.natDegree_derivative_le Dp
+  change (N.derivative * Dp - N * Dp.derivative).natDegree ≤ 5
+  refine (Polynomial.natDegree_sub_le _ _).trans (max_le ?_ ?_)
+  · exact (Polynomial.natDegree_mul_le).trans (by omega)
+  · exact (Polynomial.natDegree_mul_le).trans (by omega)
 
 /-- The degree-seven leading terms cancel in the stationary-intercept branch. -/
 theorem stationary_degree (D : Sample I K) (M : Moments) (br : Branch I) :
@@ -895,7 +918,7 @@ theorem stationary_degree (D : Sample I K) (M : Moments) (br : Branch I) :
     let d0 := M.a0
     let d2 := M.a0 + M.a2
     let d4 := M.a2
-    have he : (branchNumerator D M (.stationary : Branch I)).derivative * branchDenominator M .stationary -
+    have he : (branchNumerator D M (.stationary : Branch I)).derivative * branchDenominator M (.stationary : Branch I) -
         branchNumerator D M .stationary * (branchDenominator M (.stationary : Branch I)).derivative =
         Polynomial.C (n1 * d0) + Polynomial.C (2*n2*d0 - 2*n0*d2)*X +
         Polynomial.C (3*n3*d0 - n1*d2)*X^2 + Polynomial.C (4*n4*d0 - 4*n0*d4)*X^3 +
@@ -916,7 +939,7 @@ end
 
 /- ===== Candidates ===== -/
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter Polynomial
 namespace BookPCAChallenge
 
@@ -937,9 +960,10 @@ noncomputable def RationalProblem.candidates (P : RationalProblem) : Finset ℝ 
 
 theorem rational_derivative (P : RationalProblem) (s : ℝ) (hd : P.denominator.eval s ≠ 0) :
     HasDerivAt P.value (P.stationary.eval s / (P.denominator.eval s) ^ 2) s := by
-  simpa [RationalProblem.value, RationalProblem.stationary,
-    Polynomial.eval_sub, Polynomial.eval_mul] using
-    (P.numerator.hasDerivAt s).div (P.denominator.hasDerivAt s) hd
+  have h := (P.numerator.hasDerivAt s).div (P.denominator.hasDerivAt s) hd
+  unfold RationalProblem.value RationalProblem.stationary
+  rw [eval_sub, eval_mul, eval_mul]
+  exact h
 
 /-- A feasible branch minimum is a nonzero guard root or a stationary root.
 This includes isolated feasible slopes and intersections of several boundaries. -/
@@ -958,15 +982,17 @@ theorem rational_minimum_root (P : RationalProblem) (s : ℝ) (hs : P.Feasible s
       · have hpos : 0 < p.eval s := lt_of_le_of_ne (hs.2 p hp)
           (Ne.symm (fun he => hb ⟨p, hp, hz, he⟩))
         have he : ∀ᶠ t in 𝓝 s, 0 < p.eval t :=
-          (isOpen_lt continuous_const p.continuous).mem_nhds hpos
+          (isOpen_lt continuous_const p.continuous).mem_nhds
+            (show s ∈ {t : ℝ | 0 < p.eval t} from hpos)
         filter_upwards [he] with t ht
         exact le_of_lt ht
     have hn : {t | P.Feasible t} ∈ 𝓝 s := by
-      filter_upwards [hguard, isOpen_Ioi.mem_nhds hs.1] with t ht hp
+      have hpos : Set.Ioi (0 : ℝ) ∈ 𝓝 s := isOpen_Ioi.mem_nhds (show s ∈ Set.Ioi 0 from hs.1)
+      filter_upwards [hguard, hpos] with t ht hp
       exact ⟨hp, ht⟩
     have hm : IsMinOn P.value {t | P.Feasible t} s := hmin
     have hz := (hm.isLocalMin hn).hasDerivAt_eq_zero (rational_derivative P s hd)
-    exact Or.inr ((div_eq_zero_iff).mp hz).resolve_right (pow_ne_zero 2 hd)
+    exact Or.inr (((div_eq_zero_iff).mp hz).resolve_right (pow_ne_zero 2 hd))
 
 /-- An identically zero stationary polynomial gives a constant objective on all
 positive slopes, even if the feasible domain is disconnected. -/
@@ -1084,10 +1110,10 @@ theorem pairCost_swap (D : Sample I K) (j k : K) (hjk : j ≠ k) (X Z : ℝ) (i 
   unfold pairCost
   by_cases hj : D.page i = j
   · have hk : D.page i ≠ k := by simpa [hj] using hjk
-    simp only [hj, hk, ↓reduceIte]
+    simp only [hj, hk, hjk, Ne.symm hjk, ↓reduceIte]
     ring
   · by_cases hk : D.page i = k
-    · simp only [hj, hk, ↓reduceIte]
+    · simp only [hj, hk, hjk, Ne.symm hjk, ↓reduceIte]
       ring
     · simp [hj, hk]
 
@@ -1097,8 +1123,12 @@ theorem horizontal_projection (D : Sample I K) (j k : K) (h : ℝ) (hh : 0 ≤ h
     ∀ X, pairCost D j k (D.x i) h i ≤ pairCost D j k X h i := by
   unfold pairCost
   simp only [sub_self, zero_pow (by decide : 2 ≠ 0), zero_add, abs_of_nonneg hh]
-  split_ifs <;> constructor <;> try rfl
-    <;> intro X <;> nlinarith [sq_nonneg (X - D.x i)]
+  split_ifs <;> constructor
+  all_goals
+    first
+    | rfl
+    | intro X
+      exact le_add_of_nonneg_left (sq_nonneg (X - D.x i))
 
 theorem vertical_projection (D : Sample I K) (j k : K) (b : ℝ) (hy : ∀ i, 0 ≤ D.y i) (i : I) :
     pairCost D j k b (verticalProjection D j k i) i =
@@ -1108,7 +1138,8 @@ theorem vertical_projection (D : Sample I K) (j k : K) (b : ℝ) (hy : ∀ i, 0 
   by_cases hj : D.page i = j
   · simp [pairCost, verticalProjection, hj, sq_nonneg]
   · by_cases hk : D.page i = k
-    · simp [pairCost, verticalProjection, hj, hk, sq_nonneg]
+    · have hkj : k ≠ j := fun h => hj (hk.trans h)
+      simp [pairCost, verticalProjection, hj, hk, hkj, sq_nonneg]
     · constructor
       · simp [pairCost, verticalProjection, hj, hk]
       · intro Z
@@ -1288,9 +1319,12 @@ theorem frame_to_model (D : Sample I K) (hD : Nonnegative D)
       simpa only [← hx i] using hi
     · let b := r / a
       have hz (i : I) : Z i = (-a / c) * (X i - b) := by
-        dsimp [b]
-        field_simp [ha, hc]
-        nlinarith [congrArg (fun v : ℝ => a * v) (heq i)]
+        calc
+          Z i = (r - a * X i) / c := (eq_div_iff hc).2 (by linarith [heq i])
+          _ = _ := by
+            dsimp [b]
+            field_simp [ha, hc]
+            <;> ring
       by_cases hs : 0 < -a / c
       · refine ⟨.crossing j k b (-a / c), ⟨hjk, hs⟩, ?_⟩
         apply Finset.sum_le_sum
@@ -1300,7 +1334,7 @@ theorem frame_to_model (D : Sample I K) (hD : Nonnegative D)
         simpa only [add_sub_cancel, ← hz i] using hp
       · have hsne : -a / c ≠ 0 := div_ne_zero (neg_ne_zero.mpr ha) hc
         have hs' : 0 < a / c := by
-          have hn : -a / c = -(a / c) := neg_div a c
+          have hn : -a / c = -(a / c) := by rw [neg_div]
           have := lt_of_le_of_ne (le_of_not_gt hs) hsne
           linarith
         have hz' (i : I) : -Z i = (a / c) * (X i - b) := by rw [hz]; ring
@@ -1331,7 +1365,7 @@ theorem exists_global_frame [Fintype K] (D : Sample I K) (hw : ∀ i, 0 ≤ D.we
 /-- Unrestricted affine-line PC1 attains its optimum in the stated book model. -/
 theorem exists_optimal_model [Fintype K] (D : Sample I K) (hD : Nonnegative D)
     (i₀ : I) (hi : 0 < D.weight i₀) (j₀ k₀ : K) (h₀ : j₀ ≠ k₀) :
-    ∃ m : LineModel K, m.Valid ∧ ∀ m', m'.Valid → m.loss D ≤ m'.loss D := by
+    ∃ m : LineModel K, m.Valid ∧ ∀ (m' : LineModel K), m'.Valid → m.loss D ≤ m'.loss D := by
   obtain ⟨j, k, hjk, q, hq, hmin⟩ := exists_global_frame D hD.2 i₀ hi j₀ k₀ h₀
   obtain ⟨m, hm, hdown⟩ := frame_to_model D hD j k hjk q hq
   refine ⟨m, hm, ?_⟩
@@ -1377,7 +1411,7 @@ many explicit horizontal, vertical, or algebraic branch candidates is globally
 optimal over every free affine line in every distinct two-page plane. -/
 theorem finite_global_optimum [Fintype K] (D : Sample I K) (hD : Nonnegative D)
     (hW : 0 < totalWeight D) (j₀ k₀ : K) (h₀ : j₀ ≠ k₀) :
-    ∃ m ∈ candidateModels D, m.Valid ∧ ∀ m', m'.Valid → m.loss D ≤ m'.loss D := by
+    ∃ m ∈ candidateModels D, m.Valid ∧ ∀ (m' : LineModel K), m'.Valid → m.loss D ≤ m'.loss D := by
   classical
   have hex : ∃ i, 0 < D.weight i := by
     by_contra hn
@@ -1399,7 +1433,7 @@ theorem finite_global_optimum [Fintype K] (D : Sample I K) (hD : Nonnegative D)
     have hdown : m'.loss D ≤ verticalLoss D j k b := (exceptional_minima D j k hW).2 b
     refine ⟨m', ?_, hm, fun n hn => hdown.trans (hmin n hn)⟩
     simp only [candidateModels, Finset.mem_union]
-    exact Or.inl (Or.inr (Finset.mem_image.mpr ⟨(j,k), by simp [hm], rfl⟩))
+    exact Or.inl (Or.inr (Finset.mem_image.mpr ⟨(j,k), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩, rfl⟩))
   | crossing j k b s =>
     obtain ⟨g, br, t, ht, hp, he⟩ := crossing_candidate_coverage D j k hD hW b s hm.2
       (fun b' s' hs' => hmin (.crossing j k b' s') ⟨hm.1, hs'⟩)
@@ -1473,7 +1507,7 @@ theorem actual_book_cost (D : Sample I K) (j k : K) (hjk : j ≠ k) (X Z : ℝ) 
         abs_of_nonpos hz', ↓reduceIte]
       ring
     · by_cases hk : D.page i = k
-      · simp only [bookSquared, planePoint, observation, pairCost, hz, hj, hk,
+      · simp only [bookSquared, planePoint, observation, pairCost, hz, hj, hk, Ne.symm hjk,
           abs_of_nonpos hz', ↓reduceIte]
         ring
       · simp [bookSquared, planePoint, observation, pairCost, hz, hj, hk, Ne.symm hk, abs_of_nonpos hz']
@@ -1508,6 +1542,8 @@ theorem endpoints_in_plane (j₀ k₀ : K) (h₀ : j₀ ≠ k₀)
     ∃ j k, j ≠ k ∧ ∃ z z',
       bookSquared (planePoint j k p.x z) p = 0 ∧ bookSquared (planePoint j k q.x z') q = 0 := by
   classical
+  change 0 ≤ p.y at hp
+  change 0 ≤ q.y at hq
   by_cases he : p.page = q.page
   · let k := if p.page = j₀ then k₀ else j₀
     have hpk : p.page ≠ k := by
@@ -1522,7 +1558,7 @@ theorem endpoints_in_plane (j₀ k₀ : K) (h₀ : j₀ ≠ k₀)
     · simp [bookSquared, planePoint, hp, abs_of_nonneg hp]
     · by_cases hz : q.y = 0
       · simp [bookSquared, planePoint, hz]
-      · have hneg : ¬0 ≤ -q.y := by linarith
+      · have hneg : ¬0 ≤ -q.y := not_le.mpr (neg_neg_of_pos (lt_of_le_of_ne hq (Ne.symm hz)))
         simp [bookSquared, planePoint, hneg, abs_neg, abs_of_nonneg hq]
 
 variable [Fintype I]
