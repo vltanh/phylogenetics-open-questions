@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A persistent wrong cherry in iterative fixed-tree alignment and likelihood}
+\author{Formal Phylogenetics}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Nelesen et al. proposed alternating fixed-tree alignment (FTA)
+and likelihood tree estimation. We construct for every \(n\ge4\)
+a positive-probability example in which the initial guide
+differs from the generating tree by one split and every
+subsequent exact iteration retains an incorrect cherry.
+The alignment step optimizes the reported affine edit score,
+and its result can also be reached by one accepted
+neighbor-consensus change from a common initialization.
+The likelihood comparison allows strictly positive finite
+branch lengths and permits a uniform score tolerance as
+\(n\) grows. We also give a bound on the number of accepted
+ancestral updates in a single FTA phase.
+\end{abstract}
+
+\section{Question and conventions}
+
+Nelesen, Liu, Zhao, Linder and Warnow~\cite[Section~4,
+p.~35]{nelesen} ask whether iterating FTA and RAxML from a
+good guide improves tree accuracy and scales beyond
+100 taxa. In Section~2 they describe FTA as a heuristic
+for the fixed-tree Sankoff objective, the sum of optimal
+pairwise affine edit distances on the edges. They use
+mismatch cost \(1\) and gap cost \(2+k/2\) for a run of
+length \(k\). Their update proposes a sequence by majority
+consensus from an alignment of the three neighbors and
+accepts it when it strictly improves the objective.
+
+SAT\'e~\cite[Fig.~2 and pp.~1562--1563]{sate} takes a
+different alignment step. It divides the guide into subtrees,
+realigns subsets with MAFFT and merges them with MUSCLE.
+It improves tree and alignment accuracy on datasets with
+up to 1000 sequences in the published tests. SAT\'e-II
+\cite[Fig.~1 and p.~96]{sateii} studies additional
+iterations and runtime for this divide-and-conquer approach.
+Capella-Guti\'errez and Gabald\'on~\cite[Results]{capella}
+also compare the guide dependence of estimated gaps in
+iterative and progressive aligners. Those results leave
+the proposed fixed-tree edit iteration distinct.
+
+We study the exact update over unrooted binary trees on
+a common set of labeled taxa. For a guide \(T\), choose
+a leaf alignment by jointly minimizing the sum of the
+affine edge scores, with labels at internal vertices
+and pairwise edge alignments as variables. Then use the
+same alignment to profile JC69 likelihood on every
+candidate tree, treating gaps as missing states. The
+JC69 edge parameter \(q=e^{-4t/3}\) is the probability
+of copying the parent state in a mixture of copying
+and drawing a uniform state. We use the compact
+domain \(0\le q\le1\) for the profile and also give
+fits with \(0<q<1\). Every positive-length parameter
+set is covered by the bounds.
+
+\section{An invariant family for arbitrary taxon counts}
+
+Let the leaves be \(a,b,c,d\) and \(k=n-4\) clones
+\(b_1,\ldots,b_k\) of the \emph{observed word} at \(b\).
+These are distinct labeled taxa. Their raw words are
+\[
+ a=\texttt{CCACC},\quad b=\texttt{CCCCC},\quad
+ c=\texttt{CCACCA},\quad d=\texttt{CCCCA},
+ \qquad b_i=\texttt{CCCCC}.
+\]
+In the following alignment \(A_-\), repeat row \(b\)
+at every \(b_i\). With just the first four taxa,
+the columns are
+\[
+ \texttt{CCCC}\quad\texttt{CCCC}\quad\texttt{ACAC}\quad
+ \texttt{CCCC}\quad\texttt{CCCA}\quad\texttt{--A-}.
+\]
+Start with quartet \(ac\mid bd\) and replace the
+original leaf \(b\) by a rooted binary clade on
+\(\{b,b_1,\ldots,b_k\}\). This gives the starting guide
+\(T_-\). The generating tree \(T_+\) uses the same
+clade on quartet \(ab\mid cd\). Precisely one of the
+\(n-3\) internal splits changes.
+
+\begin{theorem}\label{thm:iter}
+For any \(n\ge4\), the following hold.
+\begin{enumerate}
+\item Every guide containing cherry \(ac\) has the
+unique affine-optimal projected alignment \(A_-\).
+This holds for any mismatch cost \(m>0\) and
+gap cost \(g_0+\ell g_e\) for a run of length \(\ell\),
+with \(g_0,g_e\ge0\) and \(g_0+g_e>2m\).
+Starting from all ancestors labeled \(\texttt{CCCCC}\),
+one change yields \(A_-\) if each three-neighbor
+alignment minimizes the sum of its pairwise costs.
+\item For \(A_-\), any maximum-likelihood topology
+contains cherry \(ac\). In units of
+\(4\cdot256^5\) times the alignment likelihood, every
+topology without that cherry scores at most \(702464\),
+while \(T_-\) admits an interior fit scoring more
+than \(733440\).
+\item Starting from \(T_-\), every exact iteration
+returns \(A_-\) and then a tree with the wrong cherry.
+The starting missing-edge rate is \(1/(n-3)\).
+The same raw data and the realized homology \(A_-\)
+have positive probability under a positive-length
+JC69 and independent terminal site-loss model on
+\(T_+\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Affine step]
+Write \(g_1=g_0+g_e\). On any tree with cherry \(ac\),
+use one gap on the sixth position of \(c\), one
+substitution on the edge leading to the cherry in the
+\texttt{ACAC} column, and one on the pendant edge
+of \(d\) in the \texttt{CCCA} column. This has cost
+\(g_1+2m\).
+Every solution costing at most this can use only
+one gap run: two runs would already cost at least
+\(2g_1>g_1+2m\). Removing the sole edge bearing a
+gap leaves constant sequence lengths within either
+component. Since only \(c\) has length six, that edge
+must be its pendant edge, and the gap has length one.
+
+For each position deleted from \(c\), the remaining
+alignment uses five positional columns. Substitution
+cost on the full tree is at least that on the
+induced \(ac\mid bd\) quartet, since excluding leaves
+and suppressing degree-two vertices cannot increase
+the minimum mismatch count. Deleting positions
+1 through 6 gives quartet mismatch totals
+\(4,4,3,3,3,2\), respectively. These follow by adding
+zero for a constant character, one for a singleton or
+a split displayed on the quartet, and two for a
+conflicting split. Thus only deleting position 6
+can attain \(g_1+2m\). All pairwise alignments
+elsewhere are gapless, which determines the leaf
+alignment uniquely.
+
+All-\texttt{CCCCC} ancestors have score \(g_1+3m\).
+The cherry vertex sees \(\texttt{CCACC},\texttt{CCACCA},
+\texttt{CCCCC}\). Aligning the last site of \(c\) to
+two gaps attains all three pairwise optima. In particular,
+the shorter word \(\texttt{CCACC}\) attains its unique
+pairwise optimum with \(\texttt{CCACCA}\) by putting a
+gap at the final site. The other pairs align to it with
+one mismatch. Hence any optimal sum-of-pairs alignment
+of this triple yields \(\texttt{CCACC}\) as majority
+consensus after removing gap-majority columns. It is
+accepted and attains the global minimum. Prior to
+this change the other vertices see only length-five
+neighbors, at least two of which are
+\(\texttt{CCCCC}\), and their optimum triple alignments
+are gapless with consensus \(\texttt{CCCCC}\).
+\end{proof}
+
+\begin{proof}[Likelihood step]
+The last column has probability \(1/4\) on every tree.
+For each complete pattern let \(f_j=256p_j\), where
+\(p_j\) is the probability of that pattern. Index
+\(j=0,1,2\) for the constant, singleton and split
+patterns, respectively. The scaled score is
+\[
+                         F=f_0^3 f_1 f_2.
+\]
+Likelihood of the full alignment is bounded above by
+the likelihood of any restriction to a subset of leaves.
+This follows column by column by summing over states
+of the additional leaves. Marginal JC69 edge matrices
+multiply along suppressed paths, with the product of
+copy parameters as the new copy parameter.
+
+If the first four leaves do not induce \(ac\mid bd\),
+their four-leaf marginal bounds \(F\) by \(702464\).
+This is the quartet certificate of the companion
+draft~\cite[Theorem~2]{companion}, reproduced below
+and computed by our checker. Otherwise, if \(a,c\)
+do not form a cherry, their pendant paths in the
+induced quartet cannot both be single edges in the
+full tree. A branch off the interior of one of these
+paths must lead to a leaf distinct from \(a,b,c,d\).
+Keeping that clone gives the five-leaf marginal formed
+by subdividing one of the pendants to \(a,c\).
+Swapping \(a,c\) gives the same likelihood because
+they agree in each complete column and the last
+column has only one observed letter. For the 5-taxon
+marginal the scaled bound is \(640000\), certified below.
+
+For an interior lower bound on \(T_-\), use the quartet
+fit
+\[
+ q=(255/256,255/256,255/256,3/4,3/4)
+\]
+in the pendant order \(a,b,c,d\) followed by the central
+edge. Direct evaluation gives \(F>764000\).
+On the \(2k\) edges inside the added clade set
+\(q=1-1/(300k)\) if \(k>0\).
+On the event that every such edge copies in all six
+columns, the extra observed letters agree with their
+clade state exactly as needed and the four-taxon
+likelihood is unchanged. The probability of this
+copying event is at least \(1-12k/(300k)=24/25\).
+Consequently the full fit has \(F>764000(24/25)=733440\).
+This also holds for \(k=0\) by the quartet fit alone.
+Since the scores without cherry \(ac\) are smaller,
+every exact likelihood update retains that cherry,
+regardless of ties. The same holds for a returned
+fit within \(30000\) of the optimal scaled score.
+\end{proof}
+
+\begin{proof}[Iteration and sampling]
+The two steps compose to a map from the family of
+guides containing \(ac\) to itself. Induction gives
+the assertion for all iterations. The NNI difference
+between \(T_+\) and \(T_-\) changes exactly one
+internal split. The wrong cherry is absent from
+\(T_+\). For \(n\ge9\), the starting missing-edge
+rate is strictly below \(20\%\).
+
+For the sampling assertion, take six independent root
+sites and positive finite JC69 branch lengths. Retain
+or lose each site at each pendant edge independently,
+with retention probability strictly between zero and
+one. The first five sites are retained everywhere and
+the sixth only at \(c\) with positive probability.
+Each specified residue pattern conditional on this mask
+also has positive probability. This gives both the
+raw sequences and the realized alignment \(A_-\) on
+\(T_+\). The witness makes no claim about the
+probability of the event as \(n\) grows.
+\end{proof}
+
+\section{Likelihood certificates}
+
+At a vertex of the \(q\)-cube, contract the copying
+edges. The site likelihood is zero if some component
+contains distinct observed states. Otherwise it is
+\(4^{-h}\), where \(h\) counts components containing
+observations. Each site likelihood is multilinear in
+the \(q_e\), so its maximum in a box is at a corner.
+Bound \(F\) by the corresponding three corner maxima
+with exponents \(3,1,1\).
+
+The four-leaf calculations reorder the leaves
+\((d,b,a,c)\), yielding patterns
+\(\texttt{CCCC},\texttt{ACCC},\texttt{CCAA}\).
+After reordering, the displaying quartet is \(ab\mid cd\)
+in these coordinates. Check the other two quartets
+to certify the conflicting bound. The five-leaf case
+places a clone of \(b\) along the \(a\)-pendant.
+Use internal vertex numbers \(5,6,7\) and leaf numbers
+\(0,1,2,3,4\) in order \(a,b,c,d,b_1\).
+The edge order for bisection is
+\[
+ (0,7),(1,6),(2,5),(3,6),(4,7),(5,6),(5,7).
+\]
+The three patterns are \(\texttt{CCCCC},\texttt{CCCAC},
+\texttt{ACACC}\). Since \(4^5\) instead of \(256\)
+scales each five-taxon \(p_j\) to integer corner
+values, divide the resulting product bound by \(4^5\)
+to recover the common units.
+
+For these two calculations, start with the full cube.
+At each node, stop if its bound in common units is
+below \(750000\) (four taxa) or \(700000\) (five taxa).
+Otherwise bisect a coordinate, cycling through the
+edge order. At each new midpoint average the old
+endpoint values. The finite output is:
+\[
+\begin{array}{l|rrr}
+ &\text{Stopped boxes}&\text{Max depth}&\text{Max bound}\\\hline
+\text{each conflicting quartet}&19&8&702464\\
+\text{five taxa with subdivided pendant}&32&12&640000
+\end{array}
+\]
+The accompanying checker reproduces the covers
+using integer arithmetic, without numerical
+maximization. The same calculation evaluates the
+interior quartet fit via multilinear interpolation.
+
+\section{Finite running time of an FTA phase}
+
+\begin{proposition}\label{prop:phase}
+Scale the reported affine penalties by two. If all
+initial node sequences have length at most \(L\),
+then a single FTA phase accepts at most
+\(U=(2n-3)(8+2L)\) replacements, and every current
+sequence has length at most \(L+U\).
+Full sweeps with exact three-neighbor sum-of-pairs
+dynamic programming use
+\(O\big(n(1+U)(1+L+U)^3\big)\) operations through
+the first sweep with no change.
+\end{proposition}
+\begin{proof}
+Two runs, deleting the first word and inserting the
+second, cost at most \(8+2L\) on each initial edge.
+Every strictly accepted change drops an integer score
+by at least one. The total cannot turn negative, so
+the number of accepted changes is at most \(U\).
+Each affine edge score is at least the difference of
+the two sequence lengths. Along a path to any
+leaf this bounds the current length of the internal
+word by \(L+U\). Pairwise affine dynamic programming
+has quadratic cost. Three-way alignment can use a
+product of three position coordinates and a constant
+number of gap states for the three projected pairs.
+A consensus has length at most the sum of its three
+input lengths, so evaluating a proposal does not
+change the cubic bound per vertex.
+There are at most \(U+1\) full sweeps before the first
+with no accepted change.
+\end{proof}
+
+For a deterministic outer update depending only on the
+current topology and the raw sequences, monitoring exact
+topology repetitions detects fixed points and longer cycles.
+There are \((2n-5)!!\) unrooted binary labeled trees, which
+bounds the number of distinct guides before repetition.
+The bound is on termination under that rule and gives
+no practical outer rate. The invariant example does
+not require deterministic tie-breaking. Typical accuracy
+and runtime of the original FTA and RAxML implementation
+above 100 taxa remain empirical questions.
+
+\paragraph{Credits.}
+Serita Nelesen, Kevin Liu, D. Zhao, C.~Randal Linder and
+Tandy Warnow raised the question. The-Anh Vu-Le directed
+this work. OpenAI Codex developed the extension, exact
+certificates and draft formalization.
+
+\begin{thebibliography}{9}
+\bibitem{nelesen} S.~Nelesen, K.~Liu, D.~Zhao, C.~R.~Linder,
+and T.~Warnow. The effect of the guide tree on multiple sequence
+alignments and subsequent phylogenetic analyses.
+\emph{Pacific Symposium on Biocomputing} 13, 25--36, 2008.
+\href{https://psb.stanford.edu/psb-online/proceedings/psb08/nelesen.pdf}{Paper}.
+\bibitem{sate} K.~Liu, S.~Raghavan, S.~Nelesen, C.~R.~Linder and
+T.~Warnow. Rapid and accurate large-scale coestimation of sequence
+alignments and phylogenetic trees. \emph{Science} 324, 1561--1564, 2009.
+\href{https://doi.org/10.1126/science.1171243}{DOI}.
+\bibitem{sateii} K.~Liu, T.~Warnow, M.~T.~Holder, S.~M.~Nelesen,
+J.~Yu, A.~P.~Stamatakis and C.~R.~Linder.
+SAT\'e-II: Very fast and accurate simultaneous estimation of
+multiple sequence alignments and phylogenetic trees.
+\emph{Systematic Biology} 61(1), 90--106, 2012.
+\href{https://doi.org/10.1093/sysbio/syr095}{DOI}.
+\bibitem{capella} S.~Capella-Guti\'errez and T.~Gabald\'on.
+Measuring guide-tree dependency of inferred gaps in progressive
+aligners. \emph{Bioinformatics} 29(8), 1011--1017, 2013.
+\href{https://doi.org/10.1093/bioinformatics/btt095}{DOI}.
+\bibitem{companion} Formal Phylogenetics. An affine guide-tree
+objective can transmit the guide split to likelihood inference.
+Research draft, PR 1664.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1664}{Draft}.
+\end{thebibliography}
+\end{document}
