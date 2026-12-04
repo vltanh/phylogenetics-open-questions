@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Exact Uniform Sampling of Binary Phylogenetic Networks\\by Tree Components}
+\author{Formal Phylogenetics research draft}
+\date{December 4, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an independent exact uniform sampler for leaf-labelled binary
+phylogenetic networks with prescribed numbers of taxa and reticulations.
+We use the tree-component multigraph of Yu et al. and temporarily label
+the reticulations and their two incoming arc positions. This turns the
+network construction into allocation of taxa among rooted binary trees
+and avoidance of disjoint forbidden cherries in those trees.
+Laurent-polynomial coefficients give the exact allocation weights.
+An automorphism correction with a template-specific bound makes
+the distribution uniform after forgetting the auxiliary labels.
+For each fixed number of reticulations the sampler uses a linear
+number of arithmetic operations in the number of taxa, in expectation.
+\end{abstract}
+
+\section{Problem and statement}
+
+Yu, Fuchs, Yu and Zhang \cite[\S2.1 and Conclusions, pp.~387--388,
+399]{yfy} use tree components to count unrestricted binary phylogenetic
+networks. They ask whether the component method can also be used for
+sampling networks. We consider the uniform distribution at fixed
+$(n,r)$, where $n\ge1$ is the number of labelled leaves and $r\ge0$
+is the number of reticulations. The networks are finite, simple rooted
+directed acyclic graphs. The root has one child, every leaf has
+one parent, ordinary tree vertices have one parent and two children,
+and reticulations have two parents and one child.
+Isomorphisms preserve the arc directions and fix all taxon labels.
+
+Of particular relevance, Batle \cite[Lemmas 2.4, 3.3, Theorems
+4.2--4.3]{batle} uses auxiliary slots and contracted cherries in
+automorphism-weighted counts, proves the automorphism groups are
+$2$-groups, and gives a Laurent method for weighted generating
+functions. Zhang \cite{zhang} use the relation between
+slot pairs and forbidden twin cherries for one-component networks.
+Van Iersel et al.\ \cite[\S4]{mcmc} address symmetry correction
+for Metropolis--Hastings network samplers. We use these counting and
+symmetry ideas to construct exact draws at fixed $(n,r)$ directly.
+
+\begin{theorem}\label{thm:sampler}
+For every nonempty tier of binary phylogenetic networks on $n$ labelled
+taxa with $r$ reticulations, the algorithm below returns an exact
+uniform draw up to leaf-preserving isomorphism. It detects empty tiers.
+Its expected arithmetic cost, including preprocessing, is
+$O(f(r)(n+1))$ for a function $f$ independent of $n$.
+An outer proposal is accepted after at most
+$2^{r+\nu_2(r!)}$ trials in expectation, and the sharper bound from
+the stabilizers of individual component templates applies.
+\end{theorem}
+
+Here $\nu_2$ denotes the exponent of two in a positive integer.
+The complexity counts exact integer operations and the number of
+uniform integer draws. Bit lengths and the cost of exact random
+draws still grow with the size of the integer counts. The parameter
+dependence is intended for settings with few reticulations.
+
+\section{Slotted component templates}
+
+Temporarily label the reticulations $1,\ldots,r$ and distinguish their
+two incoming arcs by slots $0,1$. Delete the incoming arcs to
+reticulations, as in \cite{yfy}. The forest has components indexed
+by $0,\ldots,r$, with $0$ denoting the original root component and
+$i>0$ denoting the component rooted at reticulation $i$.
+In the source component of each deleted arc, replace that arc by a
+new leaf carrying its slot token $(i,j)$. This restores all forward
+outdegrees. In particular, a stacked singleton reticulation becomes a
+one-tip stemmed tree. Every component is now a stemmed rooted binary
+tree on some assigned taxa and its outgoing slot tokens, all with
+distinct labels.
+
+A \emph{template} specifies the source component of every slot
+$(i,j)$. These choices form a directed multigraph with root~$0$ and
+indegree two at all other vertices. It is acyclic because a cycle
+along component arcs would lift to a directed cycle. From the root
+of any tree component one can reach each of its attachment vertices
+in that component. The same fact shows all components can be joined
+along an acyclic template. Enumerate all parent pairs for each fixed
+reticulation label (excluding self-loops), and keep acyclic templates.
+The number of candidates is at most $(r+1)^{2r}$.
+
+\begin{lemma}[Decoration bijection]\label{lem:bij}
+For a fixed acyclic template, marked binary networks correspond
+bijectively to the following data: an allocation of the taxa to
+components, and one stemmed binary tree for each allocated leaf set
+augmented by its component's slot tokens. Each such tree must be
+nonempty. Whenever both slots of one reticulation belong to the same
+component, those two leaves must not form a cherry.
+\end{lemma}
+\begin{proof}
+The construction above is canonical on marked networks. Conversely,
+replace each slot leaf by the root of the component indicated by
+its reticulation label, keeping the former slot parent as the arc
+tail. The template is acyclic and rooted, so the glued graph is
+acyclic and reachable from the original root. All degree conditions
+follow from the stem and ordinary binary tree degrees. A double
+arc can occur only when two slots with the same target share their
+parent in one component. This is exactly a forbidden cherry.
+Distinct slot labels and original taxon labels preserve the
+entire marked record under both operations.
+\end{proof}
+
+\section{Exact count weights and rejection within a component}
+
+Put $t_0=0$ and $t_b=(2b-3)!!$ for $b\ge1$, including
+$t_1=1$. This is the number of nonplane stemmed binary trees
+on a fixed set of $b$ leaf labels. In the edge-insertion proof
+one adds the next leaf by choosing one of the $2b-1$ edges
+of the $b$-leaf tree, including the stem edge. Deleting that
+new leaf and suppressing its parent gives the unique inverse.
+Thus uniform edge insertion is also an exact sampler on a fixed
+set of labels \cite{remy}.
+
+\begin{lemma}[Local count and rejection]\label{lem:local}
+Let $d$ be the number of outgoing slot leaves at a component and
+$f$ the number of forbidden pairs of slot leaves. For $s$ assigned
+taxa, the number of allowed component trees is
+\[
+       A_{d,f}(s)=\sum_{j=0}^{f}(-1)^j\binom{f}{j}t_{s+d-j}.
+\]
+If $A_{d,f}(s)>0$, uniform edge insertion followed by rejection
+of forbidden cherries accepts with probability at least $2/3$.
+The universal lower bound is attained.
+\end{lemma}
+\begin{proof}
+The specified pairs are disjoint. Collapsing a prescribed set of
+$j$ cherries is a bijection to the stemmed binary trees with
+$j$ fewer leaves, so inclusion--exclusion gives the count.
+For $b=s+d\ge2$ one specified pair is a cherry with probability
+$t_{b-1}/t_b=1/(2b-3)$. If $b=1,2$ and an allowed tree exists,
+its rejection probability is zero. At $b=3$ there is at most one
+pair and its probability is $1/3$. At $b=4$ there can be two pairs;
+their union probability is $2/5-1/15=1/3$, using the joint
+contraction count. With zero or one pair the probability is at
+most $1/5$. For every $b\ge5$, $f\le\lfloor b/2\rfloor$ and
+$f/(2b-3)\le 1/3$. The latter is the union bound. Both
+$b=3,f=1$ and $b=4,f=2$ achieve $2/3$ acceptance.
+\end{proof}
+
+Let $H$ be a template and abbreviate its local counts by $A_i(s)$.
+For each $i$ write $Z_i(k)$ for the total number of decorations of
+components $i,\dots,r$ using a fixed set of $k$ taxon labels. Then
+$Z_{r+1}(0)=1$, $Z_{r+1}(k)=0$ for $k>0$, and
+\begin{equation}\label{eq:conv}
+     Z_i(k)=\sum_{s=0}^k \binom{k}{s}A_i(s)Z_{i+1}(k-s).
+\end{equation}
+The count for the template is $Z(H)=Z_0(n)$.
+Given a template with positive weight, draw the size $s$ at each
+step with probabilities proportional to the summands of
+\eqref{eq:conv}. Choose its $s$ taxa uniformly from the remaining
+$k$ labels and its tree uniformly using Lemma~\ref{lem:local}.
+Each fixed complete decoration then has conditional probability
+$1/Z(H)$, by cancellation of the binomial subset and tree counts
+and telescoping of the $Z_i$ ratios.
+
+A direct convolution is possible. To obtain the linear bound, use
+$T(z)=\sum_{b\ge0}t_bz^b/b!=1-\sqrt{1-2z}$ and $u=\sqrt{1-2z}$.
+The exponential generating function of $A_{d,f}$ is
+$\sum_{j=0}^{f}(-1)^j\binom fj T^{(d-j)}(z)$, and
+$Z_i(k)$ is $k![z^k]$ of the product of those functions over
+its suffix of components. Derivatives of $T$ have the form
+$T^{(a)}(z)=t_a u^{1-2a}$ for $a\ge1$, while $T^{(0)}=1-u$.
+Thus every suffix function is a Laurent polynomial in $u$.
+The total slot count is $2r$, so the exponent range lies inside
+$[-4r,r+1]$. The integer coefficient table uses
+\begin{equation}\label{eq:laurent}
+ k![z^k]u^e=\prod_{j=0}^{k-1}(2j-e).
+\end{equation}
+This is the standard Laurent coefficient rule also used in
+\cite[Theorem 4.3, Eq.~(18)]{batle}. Its values for all
+$0\le k\le n$ follow by one multiplication per exponent and
+per $k$. Hence the exact suffix weights for a template can be
+evaluated in $O(\operatorname{poly}(r)(n+1))$ arithmetic
+operations; the binomial coefficients in each row of
+\eqref{eq:conv} also satisfy a one-step update.
+
+\section{Uniform distribution after forgetting slot labels}
+
+Write $\Gamma$ for the group of reticulation label permutations
+and independent changes of incoming slot order. Its order is
+$g=r!2^r$. It acts on the marked networks and on the templates.
+For a network $N$ after forgetting the labels, let $a(N)$ denote
+the order of its leaf-preserving automorphism group.
+
+\begin{lemma}[Orbit sizes]\label{lem:orbit}
+The marked versions of $N$ form one $\Gamma$-orbit of size
+$g/a(N)$. The stabilizer of a marked version injects into the
+stabilizer $\Gamma_H$ of its template $H$, and has size $a(N)$.
+\end{lemma}
+\begin{proof}
+There are $g$ possible decorations of the reticulation identities
+and incoming slot labels on a particular representative of $N$.
+The automorphisms of $N$ act freely on those choices. In fact an
+automorphism preserving all reticulation identities and slots
+fixes each component and every leaf token after cutting. An
+automorphism of a rooted binary tree with each leaf fixed is
+trivial, since each vertex's position is determined by the stem and
+the descendant sets under each nonstem vertex. The isomorphism
+classes of marked networks over $N$ are the free orbits under
+these automorphisms, and all are reached by the $\Gamma$ action.
+This proves the orbit count. A $\Gamma$ relabelling fixing a marked
+network necessarily fixes its abstract template.
+\end{proof}
+
+The automorphism group is a $2$-group \cite[Lemma 3.3]{batle}.
+One way to see this is to unfold the finite rooted DAG into the
+rooted tree of all directed paths from its root, ordered by
+extension by an arc. Each node of that path tree has at most
+two children. Its rooted automorphism group is a $2$-group by
+recursion on child subtrees. The action of network automorphisms
+on paths is faithful, since all network vertices can be reached
+from the root. In particular $a(N)$ divides the largest power of
+two dividing $|\Gamma_H|$. Let that power be $M_H$. The subgroup
+bound gives
+\[
+     a(N)\le M_H\le 2^{r+\nu_2(r!)}.
+\]
+
+\begin{theorem}[Corrected sampler]\label{thm:corrected}
+Choose a template $H$ with weight $M_HZ(H)$, draw a uniform
+decoration for it, and accept it with probability $a(N)/M_H$.
+If accepted, return the network with the auxiliary labels
+forgotten. Otherwise start another independent proposal.
+Every network in the tier has the same probability of return.
+\end{theorem}
+\begin{proof}
+Let $W=\sum_H M_HZ(H)$. One particular marked version with
+template $H$ is proposed with probability $M_H/W$. Its accepted
+probability is $a(N)/W$. Summing over the $g/a(N)$ marked versions
+of $N$ gives $g/W$, independently of $N$ and of the distribution
+of its templates. Conditioning on acceptance is therefore
+uniform. Because $a(N)\ge1$, every proposal accepts with
+conditional probability at least $1/\max_H M_H$.
+\end{proof}
+
+The factors in the correction can be computed by testing the
+finitely many relabellings in $\Gamma$. To get $\Gamma_H$ keep
+those which preserve the component sources of the slot tokens.
+For the acceptance numerator, among those permutations count
+the ones preserving each affected labelled component tree under its
+specified relabelling and component map. This comparison needs
+only linear work in the combined tree sizes per group element.
+For example, map the distinct leaf tokens in the first tree to
+their positions in the second tree, then sweep upward, requiring
+mapped children of every branch vertex to have their common
+parent in the second tree. Comparing root stems and sizes
+completes the test. The prototype instead interns the two
+unordered-child signatures at each vertex, in expected linear
+work using a hash table with exact equality. Correctness of the
+comparisons does not depend on hash values being distinct.
+
+The number of templates, component-series exponents, and group
+elements depend only on $r$. Each sampled template has $r+1$
+size choices, each using at most $n+1$ exact weights, and the
+total number of labelled leaves across all decorations is
+$n+2r$. Lemma~\ref{lem:local} bounds the expected local trials for
+each component independently. The proof of
+Theorem~\ref{thm:corrected} bounds the expected number of outer
+proposals, including when the candidate generation cost varies
+by template. This gives the total expected cost in
+Theorem~\ref{thm:sampler}.
+
+\section{Checks and attribution}
+
+The Python prototype independently draws networks from prescribed
+tiers. It constructs arc lists with original taxon labels and
+arbitrary internal indices. Its exact checks compare Laurent count
+coefficients with direct cherry contractions, enumerate slotted
+trees and decorations in small tiers, and sum stabilizer orders
+to recover the totals of \cite[Table~1]{yfy}. They include
+a tier with no networks, tiers with nontrivial stabilizers,
+and draws at 120 taxa and three reticulations. The method samples
+the full leaf-labelled tier in the source model. Its parameter
+dependence is exponential or larger in $r$; it addresses a
+different regime from mixing-time analyses of network MCMC.
+
+Hao Yu, Michael Fuchs, Guan-Ru Yu and Louxin Zhang supplied
+the problem and component graph method. Josep Batle and the
+other cited authors developed the related counting and symmetry
+methods. The-Anh Vu-Le directed this draft. OpenAI Codex drafted
+the sampler, proof, implementation, checks and Lean statements.
+Lean, Comparator and NanoDa are unrun.
+
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{yfy} H.~Yu, M.~Fuchs, G.-R.~Yu and L.~Zhang.
+Exact and asymptotic counts of binary phylogenetic networks with a few
+reticulation events. \emph{J. Comput. Biol.} 33, 386--400, 2026.
+\href{https://doi.org/10.1177/15578666251400786}{doi:10.1177/15578666251400786}.
+\bibitem{batle} J.~Batle.
+Exact and asymptotic enumeration of unrestricted binary phylogenetic
+networks through automorphism weights. Preprint, 2026.
+\href{https://arxiv.org/abs/2610.03856}{arXiv:2610.03856}.
+\bibitem{zhang} L.~Zhang.
+Counting doubly labelled trees and one-component networks.
+Preprint, 2026. \href{https://arxiv.org/abs/2611.16186}{arXiv:2611.16186}.
+\bibitem{mcmc} L.~van Iersel, R.~Janssen, M.~Jones,
+Y.~Murakami and C.~Reichling. Metropolis--Hastings sampling of
+phylogenetic networks: correcting for symmetries. Preprint, 2026.
+\href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}.
+\bibitem{remy} J.-L.~R\'emy.
+Un proc\'ed\'e it\'eratif de d\'enombrement d'arbres binaires et
+son application \`a leur g\'en\'eration al\'eatoire.
+\emph{RAIRO Inf. Th\'eor.} 19, 179--195, 1985.
+\href{http://www.numdam.org/item/ITA_1985__19_2_179_0/}{NUMDAM full text}.
+\end{thebibliography}
+\end{document}
