@@ -3,7 +3,7 @@ module
 at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace SShape
 open scoped BigOperators
 inductive Model where | uniform | yule
@@ -72,19 +72,31 @@ def rootVar (M : Model) (k : ℕ) : ℝ :=
 def error (M : Model) (n : ℕ) : ℝ :=
   average M n (fun t => if (decide (t.hook≤cat (n-1)) = decide (M=.yule)) then 0 else 1)
 
-def muConstant : ℝ := ∑' k : ℕ, (cat k : ℝ)/4^k*Real.log k
+/-- Binary-search-tree skeletons store a key at every nonempty node. -/
+inductive Skeleton where
+  | empty
+  | node (left right : Skeleton)
 
-def normalCDF (x : ℝ) : ℝ :=
-  ∫ t in Set.Iic x, Real.exp (-t^2/2)/Real.sqrt (2*Real.pi)
+def Tree.skeleton : Tree → Skeleton
+  | .leaf => .empty
+  | .fork l r => .node l.skeleton r.skeleton
 
-def standardizedCDF (M : Model) (n : ℕ) (x : ℝ) : ℝ := by
-  classical
-  exact average M n (fun t => if (t.score-mean M n)/Real.sqrt (variance M n)≤x then 1 else 0)
+def Skeleton.externalTree : Skeleton → Tree
+  | .empty => .leaf
+  | .node l r => .fork l.externalTree r.externalTree
+
+def Skeleton.keys : Skeleton → ℕ
+  | .empty => 0
+  | .node l r => l.keys + r.keys + 1
+
+def Skeleton.shape : Skeleton → ℝ
+  | .empty => 0
+  | .node l r => l.shape + r.shape + Real.log (l.keys+r.keys+1 : ℕ)
 
 end SShape
 
 namespace SShapeChallenge
-open SShape Filter Topology
+open SShape
 open scoped BigOperators
 
 theorem hook_identity (t : Tree) : t.score=Real.log t.hook := by
@@ -101,26 +113,32 @@ theorem finite_variance (M : Model) (n : ℕ) (hn : 1≤n) :
     variance M n=∑ k ∈ Finset.Icc 2 n, clade M n k*rootVar M k := by
   sorry
 
-theorem uniform_mean_expansion : ∃ C : ℝ, ∀ n : ℕ, 1≤n →
-    |mean .uniform n-muConstant*n+2*Real.sqrt (Real.pi*(n-1 : ℕ))|≤C := by
+theorem externalTree_skeleton (t : Tree) : t.skeleton.externalTree = t := by
   sorry
 
-theorem uniform_variance_limit :
-    Tendsto (fun n : ℕ => variance .uniform n/((n : ℝ)*Real.log n)) atTop
-      (𝓝 (8*(1-Real.log 2))) := by
+theorem skeleton_externalTree (s : Skeleton) : s.externalTree.skeleton = s := by
   sorry
 
-theorem standardized_limits (M : Model) (x : ℝ) :
-    Tendsto (fun n : ℕ => standardizedCDF M n x) atTop (𝓝 (normalCDF x)) := by
+theorem skeleton_key_count (t : Tree) : t.skeleton.keys = t.size-1 := by
   sorry
 
-theorem plane_cherries (n j : ℕ) (hn : 2≤n) (hj : 1≤j ∧ 2*j≤n) :
-    ((allTrees n).filter (fun t => t.cherries=j)).card =
-      cat (j-1)*(n-2).choose (2*j-2)*2^(n-2*j) := by
+theorem skeleton_score (t : Tree) : t.skeleton.shape = t.score := by
   sorry
 
-theorem exponential_test :
-    ∃ A c : ℝ, 0<A ∧ 0<c ∧ ∀ M n, 1≤n →
-      error M n ≤ A*Real.exp (-c*n) := by
+theorem uniform_probability (t : Tree) :
+    (t.weight .uniform : ℝ) / total .uniform t.size = 1 / cat (t.size-1) := by
   sorry
+
+theorem likelihood_optimal (n : ℕ) (classifyYule : Tree → Bool) :
+    error .yule n + error .uniform n ≤
+      average .yule n (fun t => if classifyYule t then 0 else 1) +
+        average .uniform n (fun t => if classifyYule t then 1 else 0) := by
+  sorry
+
+theorem add_errors_transfer (n : ℕ) (classifyYule : Tree → Bool) (bound : ℝ)
+    (hY : average .yule n (fun t => if classifyYule t then 0 else 1) ≤ bound)
+    (hU : average .uniform n (fun t => if classifyYule t then 1 else 0) ≤ bound) :
+    ∀ M, error M n ≤ 2*bound := by
+  sorry
+
 end SShapeChallenge

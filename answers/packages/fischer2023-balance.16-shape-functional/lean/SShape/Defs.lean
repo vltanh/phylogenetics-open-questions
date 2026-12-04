@@ -3,7 +3,7 @@ module
 at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace SShape
 open scoped BigOperators
 inductive Model where | uniform | yule
@@ -72,13 +72,47 @@ def rootVar (M : Model) (k : ℕ) : ℝ :=
 def error (M : Model) (n : ℕ) : ℝ :=
   average M n (fun t => if (decide (t.hook≤cat (n-1)) = decide (M=.yule)) then 0 else 1)
 
-def muConstant : ℝ := ∑' k : ℕ, (cat k : ℝ)/4^k*Real.log k
+/-- Binary-search-tree skeletons store a key at every nonempty node. -/
+inductive Skeleton where
+  | empty
+  | node (left right : Skeleton)
 
-def normalCDF (x : ℝ) : ℝ :=
-  ∫ t in Set.Iic x, Real.exp (-t^2/2)/Real.sqrt (2*Real.pi)
+def Tree.skeleton : Tree → Skeleton
+  | .leaf => .empty
+  | .fork l r => .node l.skeleton r.skeleton
 
-def standardizedCDF (M : Model) (n : ℕ) (x : ℝ) : ℝ := by
-  classical
-  exact average M n (fun t => if (t.score-mean M n)/Real.sqrt (variance M n)≤x then 1 else 0)
+def Skeleton.externalTree : Skeleton → Tree
+  | .empty => .leaf
+  | .node l r => .fork l.externalTree r.externalTree
+
+def Skeleton.keys : Skeleton → ℕ
+  | .empty => 0
+  | .node l r => l.keys + r.keys + 1
+
+def Skeleton.shape : Skeleton → ℝ
+  | .empty => 0
+  | .node l r => l.shape + r.shape + Real.log (l.keys+r.keys+1 : ℕ)
+
+abbrev Toll := ℕ → ℕ → ℝ
+
+def Tree.index (t : Toll) : Tree → ℝ
+  | .leaf => 0
+  | .fork l r => l.index t + r.index t + t l.size r.size
+
+def tollMean (M : Model) (t : Toll) (n : ℕ) := average M n (Tree.index t)
+def tollVariance (M : Model) (t : Toll) (n : ℕ) :=
+  average M n (fun x => (x.index t - tollMean M t n)^2)
+
+def splitValue (M : Model) (t : Toll) (n i : ℕ) : ℝ :=
+  t i (n-i) + tollMean M t i + tollMean M t (n-i)
+
+def rootMean (M : Model) (t : Toll) (k : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico 1 k, prob M k i * t i (k-i)
+
+def rootVariance (M : Model) (t : Toll) (k : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico 1 k, prob M k i * (splitValue M t k i - tollMean M t k)^2
+
+def cladeSum (M : Model) (n : ℕ) (h : ℕ → ℝ) : ℝ :=
+  ∑ k ∈ Finset.Icc 2 n, clade M n k * h k
 
 end SShape
