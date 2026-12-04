@@ -1,0 +1,7 @@
+# Reconstructing normal networks from repeated character supports
+
+The [draft paper](docs/paper.pdf) answers [willson2008.1](../../../questions/willson2008.1.json). It replaces the unknown-network parent and grandparent separation and required hybrid losses with support multiplicities. A descendant cluster has more than $b$ observed representatives, while any one false support occurs at most $b$ times. The fixed threshold gives the limiting ambiguity on six vertices. The algorithm also recognizes compatible datasets and recovers the realized states of all sites, including sites with losses.
+
+Run `python3 checks/verify.py` here to check 361 normal networks through six vertices, 1,857 site histories, and 1,083 threshold panels. The checker also verifies the six-vertex ambiguity and a temporal example that violates (A5), (A6) and (A7). The Lean project models the graph, site rules, recovery, and recognition statements. Its six unfinished proofs are identified in [FORMALIZATION.md](docs/FORMALIZATION.md). Lean and Comparator compilation are deferred.
+
+Stephen J. Willson posed the problem and proved the normal-network regularity used here. Baroni and Steel established the earlier loss-free accumulation construction. The-Anh Vu-Le directed the research with OpenAI Codex assistance. [Original question](https://doi.org/10.1016/j.jtbi.2008.02.015) [Regularity theorem](https://doi.org/10.1007/s11538-009-9449-z) [Accumulation phylogenies](https://doi.org/10.1007/s00026-006-0271-0)
