@@ -117,11 +117,24 @@ def stress_joined(rng):
     return results
 
 
+
+def check_parallel_suppression():
+    links = {(0, 1, False), (0, 2, False), (0, 3, False), (3, 4, False),
+             (3, 5, True), (4, 5, True), (4, 6, False), (5, 7, False)}
+    network = Network({"a": 1, "b": 2, "omitted": 6, "c": 7}, frozenset(links))
+    reduced = network.restricted(("a", "b", "c"))
+    expected = Network({"a": 1, "b": 2, "c": 7},
+                       frozenset({edge(0, 1), edge(0, 2), edge(0, 7)}))
+    assert reduced.signature() == expected.signature()
+    return 1
+
+
 if __name__ == "__main__":
     rng = Random(51831)
     simple, nesting = stress_simple(rng)
     joined = stress_joined(rng)
     print(json.dumps({"simple_reconstructions": len(simple), "joined_reconstructions": len(joined),
                       "nested_restriction_checks": nesting,
+                      "parallel_suppression_regression": check_parallel_suppression(),
                       "largest_query_run": max(simple + joined, key=lambda row: row[1])},
                      indent=2, sort_keys=True))
