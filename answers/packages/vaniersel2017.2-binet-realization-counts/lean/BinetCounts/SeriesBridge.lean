@@ -1,18 +1,10 @@
 module
 
-public import BinetCounts.Defs
+public import BinetCounts.BridgeDefs
 
 @[expose] public section
 
 namespace BinetCounts
-
-def LowReduced : Net ⊕ SerialTree Side Net → Prop
-  | .inl n => n.SeriesAtom
-  | .inr tree => tree.Reduced
-
-def HighReduced : Side ⊕ SerialTree Side Net → Prop
-  | .inl side => side.SeriesAtom
-  | .inr tree => tree.Reduced
 
 /-- A network is a terminal series factor precisely when its root is not a gall. -/
 theorem encodeSeries_inl_iff (n m : Net) :
@@ -45,6 +37,7 @@ theorem decode_encodeSeries (n : Net) : decodeLow n.encodeSeries = n := by
   | leaf a => rfl
   | fork l r => rfl
   | gall h lt rt b =>
+      rw [Net.encodeSeries, decodeLow, SerialTree.decode.eq_def]
       change (decodeHigh (highFrom h lt rt h.encodeSeries)).attach
         (decodeLow b.encodeSeries) = Net.gall h lt rt b
       rw [decodeHigh_highFrom h lt rt h.encodeSeries (decode_encodeSeries h),
@@ -60,8 +53,9 @@ theorem highFrom_of_atom (s : Side) (hs : s.SeriesAtom) :
   unfold highFrom
   split
   next he =>
+    rcases he with ⟨rfl, rfl⟩
     have ha : h.SeriesAtom := by
-      simpa [Side.SeriesAtom, he.1, he.2] using hs
+      simpa [Side.SeriesAtom] using hs
     rw [encodeSeries_of_atom h ha]
   next => rfl
 
@@ -71,6 +65,7 @@ theorem encodeSeries_reduced (n : Net) : LowReduced n.encodeSeries := by
   | leaf a => trivial
   | fork l r => trivial
   | gall h lt rt b =>
+      rw [Net.encodeSeries, LowReduced, SerialTree.Reduced.eq_def]
       change HighReduced (highFrom h lt rt h.encodeSeries) ∧ LowReduced b.encodeSeries
       constructor
       · have hh := encodeSeries_reduced h
@@ -93,16 +88,21 @@ theorem encode_decodeSeries (t : SerialTree Side Net) (ht : t.Reduced) :
     t.decode.encodeSeries = .inr t := by
   cases t with
   | node left right =>
+      rw [SerialTree.Reduced.eq_def] at ht
       rcases ht with ⟨hl, hr⟩
       cases left with
       | inl s =>
           cases right with
           | inl b =>
+              rw [SerialTree.decode.eq_def]
+              simp only [Side.attach, Side.single, Net.encodeSeries]
               change Sum.inr (SerialTree.node
                 (highFrom s.head s.leftTail s.right s.head.encodeSeries)
                 b.encodeSeries) = _
               rw [highFrom_of_atom s hl, encodeSeries_of_atom b hr]
           | inr r =>
+              rw [SerialTree.decode.eq_def]
+              simp only [Side.attach, Side.single, Net.encodeSeries]
               change Sum.inr (SerialTree.node
                 (highFrom s.head s.leftTail s.right s.head.encodeSeries)
                 r.decode.encodeSeries) = _
@@ -110,12 +110,16 @@ theorem encode_decodeSeries (t : SerialTree Side Net) (ht : t.Reduced) :
       | inr l =>
           cases right with
           | inl b =>
+              rw [SerialTree.decode.eq_def]
+              simp only [Side.attach, Side.single, Net.encodeSeries]
               change Sum.inr (SerialTree.node
                 (highFrom l.decode [] [] l.decode.encodeSeries)
                 b.encodeSeries) = _
               rw [encode_decodeSeries l hl, encodeSeries_of_atom b hr]
               rfl
           | inr r =>
+              rw [SerialTree.decode.eq_def]
+              simp only [Side.attach, Side.single, Net.encodeSeries]
               change Sum.inr (SerialTree.node
                 (highFrom l.decode [] [] l.decode.encodeSeries)
                 r.decode.encodeSeries) = _
