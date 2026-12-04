@@ -1,0 +1,125 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Profile--profile alignment with a fixed symmetric scorer and exact affine gaps}
+\author{The-Anh Vu-Le \quad with OpenAI Codex assistance}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+BABAPPAlign asks for a learned profile--profile score compatible with its exact affine-gap recursion. An earlier public software release already supplies such a score. We give a confidence-weighted refinement that uses the released scorer on two pooled columns and multiplies its output by both columns' occupancy confidences. The construction recovers the released profile--sequence score on a singleton profile and admits an exact three-state merge under the same gap convention. A path certificate permits evaluation of only selected scores when valid upper bounds are available. We give a bound from the released scorer's last normalization and affine layers and show by an explicit example why exact projected row-pair gap penalties require information beyond the three profile states.
+\end{abstract}
+
+\section{Source convention}
+
+Sinha \cite[Methods, pp.~3--4 and Discussion, p.~7]{sinha} separates fixed contextual vectors, a learned score, and exact affine-gap dynamic programming. The Discussion proposes extending the scoring layer to two profiles while retaining the same dynamic-programming solution at each step. In release source \cite{source}, \texttt{compute\_column\_embeddings} averages the nongap vectors and floors the occupancy confidence at $0.3$ for occupied columns. The function \texttt{compute\_profile\_seq\_score\_matrix} uses this confidence to scale the evaluated scorer. The learned scorer receives symmetric vector features $\lvert x-y\rvert$ and $x\odot y$ in evaluation mode. The source \texttt{nw\_align\_profile\_seq} permits a gap to continue or to start after a diagonal step, and disallows direct changes between opposing gap directions. Each length-$r\ge 1$ gap contributes $g+(r-1)e$, with additive opening and extension scores $g,e$. We take these conventions directly.
+
+There is a direct software antecedent. The January 2026 PyPI source distribution \cite{pypi110} implements a profile--profile merge in the main engine (lines 186--321). It evaluates the learned scorer on both nongap column means, without an occupancy factor, and uses the three affine states with the same transition convention. Its \texttt{align\_tree} calls that merge recursively on a supplied binary guide (lines 329--334). Thus the requested type of extension already exists in that published artifact. The Git tag \texttt{v1.1.0} contains different code and should be distinguished from the PyPI archive. The refinement below preserves the occupancy confidence of the later article-era profile--sequence routine.
+
+A profile $A$ consists of $k_A\ge 1$ fixed aligned rows of width $m$, with a vector in $\mathbb R^d$ or a gap in each cell. Every column has a nongap entry. Width zero is allowed and then every row is empty. The no-all-gap condition holds for ungapped starting rows and the merges below. The source has a numerical fallback outside this domain for all-gap columns. We work on the domain closed by these merges. Let $h_A(i)$ count the occupied entries in column $i$, $v_A(i)$ be their vector sum, $\mu_A(i)=v_A(i)/h_A(i)$, and $c_A(i)=\max\{h_A(i)/k_A,3/10\}$. Define the analogous quantities for $B$ of width $n$. For any fixed symmetric scorer $f\colon\mathbb R^d\times\mathbb R^d\to\mathbb R$ put
+\begin{equation}\label{eq:score}
+ S_{ij}(A,B)=c_A(i)c_B(j) f(\mu_A(i),\mu_B(j)).
+\end{equation}
+With the released scorer, all its parameters and its evaluation procedure are retained. Equation~\eqref{eq:score} chooses symmetric multiplicative confidence. Singleton agreement alone allows other confidence rules.
+
+\section{An exact affine merge}
+
+Use moves $M=(1,1)$, $D=(1,0)$, and $I=(0,1)$, which consume the next column on both sides, on the left only, and on the right only, respectively. A path starts at $(0,0)$ and ends at $(m,n)$. It contains no adjacent $DI$ or $ID$. A move consuming columns $i,j$ in state $M$ contributes $S_{ij}$. A gap contributes $g$ when it starts and $e$ when it extends in the same direction. The initial state is $M$ with no consumed column. A depth-first evaluation of a supplied finite binary guide tree can repeatedly apply this merge.
+
+\begin{theorem}[Singleton agreement and exact merge]\label{thm:merge}
+For the one-row profile $B$ of an ungapped vector sequence, \eqref{eq:score} gives the released profile--sequence match score at every pair of columns. Swapping the sides transposes the score matrix. The source's three-state affine recurrence with \eqref{eq:score} returns a maximal-score legal merge of the two profiles. Each child alignment is recovered by selecting its rows and deleting the columns inserted for that child. The column summaries of the merged alignment are obtained by adding the consumed sums and counts, giving missing contributions value zero.
+\end{theorem}
+
+\begin{proof}
+The singleton column mean is its vector and its confidence is $1$. Symmetry follows from that of $f$. For the path optimization set $M_{00}=0$ and treat unavailable entries as $-\infty$. For $i,j>0$ the diagonal update is
+\[
+ M_{ij} = S_{ij}+\max(M_{i-1,j-1},D_{i-1,j-1},I_{i-1,j-1}).
+\]
+For $i>0$ and $j\ge 0$ set $D_{ij}=\max(M_{i-1,j}+g,D_{i-1,j}+e)$.
+For $j>0$ and $i\ge 0$ set $I_{ij}=\max(M_{i,j-1}+g,I_{i,j-1}+e)$. There are no other finite entries on the boundaries, apart from $M_{00}$. In particular these updates give $D_{i0}=g+(i-1)e$ and $I_{0j}=g+(j-1)e$. These are precisely the legal last-move decompositions. By induction in $i+j$, each recorded finite value is the score of some path with the indicated endpoint and state and dominates all scores for that endpoint and state. The maximum over three final states is finite, since one can match $\min(m,n)$ times and then add the appropriate gap run. Traceback gives that maximum and a legal path. Using an exact unreachable marker avoids the numeric sentinel in the released code. If $R$ bounds the magnitudes of all scores in one merge, a sentinel below $-2(m+n)R$ is sufficient to keep spurious candidates below genuine candidates at every reachable state in exact arithmetic.
+
+Each move outputs the consumed child columns, filling the missing side with gaps. The path preserves their order. Each produced column is occupied because it consumes at least one child column. Summing the occupied vectors and counts gives the updated summaries and preserves the pooling rule at the next merge.
+\end{proof}
+
+The score matrix needs $mn$ evaluations of $f$. With stored sums, obtaining means costs $O((m+n)d)$ arithmetic operations. The recurrence takes $O((m+1)(n+1))$ time and space, including traceback. If the path has $L$ columns, emitting rows and updating sums takes $O(L(k_A+k_B+d))$ time. The bound is for a single merge, with no optimization over alternate guide trees or previous internal alignments.
+
+\section{An exact certificate for selective scoring}
+
+Let $U_{ij}\ge S_{ij}$ be an upper bound on each column score. The gap scores are evaluated exactly from the start. Solve the affine recurrence with the upper matrix and let $P$ be the optimal path it returns. Reveal the exact scores of each unevaluated matched pair on $P$. If $P$'s true score is its old upper score, retain $P$ and stop. Otherwise lower each newly revealed bound to its exact score and repeat.
+
+\begin{theorem}[Exact score and tie certificate]\label{thm:certificate}
+The procedure returns a truly optimal path after at most $mn+1$ solves and at most $mn$ score evaluations. With a fixed total order on paths used consistently to break ties, it returns the same path as an eager solve using that order. In particular the release's choice of the first tied state in the order $M,D,I$ at each recurrence and at the sink is compatible with this rule.
+\end{theorem}
+
+\begin{proof}
+For every legal path $Q$, the upper score $F_U(Q)$ dominates $F_S(Q)$ since the gap scores agree and every match contributes its score once. In a terminating round $F_S(P)=F_U(P)$ and $F_U(P)\ge F_U(Q)$ for every $Q$. If $Q$ ties with $P$ under $S$, then
+\[
+ F_U(P)=F_S(P)=F_S(Q)\le F_U(Q)\le F_U(P).
+\]
+It ties under $U$ as well, so no true optimal path ranks ahead of $P$. The specified local tie rule implements lexicographic preference for the reversed sequence of moves. At a fixed state all paths share their last move, and the first distinguishing move of paths from different predecessor states is that predecessor move. The same argument applies at the sink. Positive total correction in a nonterminating round entails at least one new exact evaluation with strict improvement of its bound. No entry is evaluated twice, which proves the limits.
+\end{proof}
+
+The certificate specializes the optimistic-path approach of Dellin and Srinivasa \cite[Algorithm~1]{lazysp} to these recurrences and shares a column-pair evaluation across all three predecessor edges. It guarantees agreement conditional on valid bounds. Many rounds are possible and the bound alone gives no uniform speedup over eager scoring.
+
+\begin{proposition}[A score bound for the last network block]\label{prop:bound}
+In evaluation mode the released network tail has the form
+\[
+ f=b_0+w^\top b_3+(w^\top W_3)\operatorname{GELU}
+                  \big(\operatorname{LayerNorm}_{\gamma,\beta,\epsilon}(x)\big),
+\]
+where $x\in\mathbb R^h$ is the input to the last normalization and $\epsilon>0$. Put $a=b_0+w^\top b_3$ and $t=w^\top W_3$. For all inputs,
+\[
+ \lvert f-a\rvert \le
+ \sum_{\ell=1}^h |t_\ell|
+ \big(|\gamma_\ell|\sqrt{h-1}+|\beta_\ell|\big).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $r_\ell=x_\ell-\bar x$. If $h=1$ then $r_1=0$. Otherwise, since the $r_\ell$ sum to zero, Cauchy--Schwarz implies $\sum_{\ell\ne i}r_\ell^2\ge r_i^2/(h-1)$. The variance used in normalization is $h^{-1}\sum r_\ell^2\ge r_i^2/(h-1)$. Thus $|r_i|/\sqrt{h^{-1}\sum r_\ell^2+\epsilon}\le\sqrt{h-1}$. Scaling and shifting and then applying $\operatorname{GELU}(z)=z\Phi(z)$ preserves the bound $|\gamma_i|\sqrt{h-1}+|\beta_i|$ on the magnitude. The claimed sum bound is the triangle inequality applied to the output.
+\end{proof}
+
+This gives a single bound for $f$ from the weights of the last block and head, and multiplication by both nonnegative confidences gives bounds for \eqref{eq:score}. The prototype can replace $\sqrt{h-1}$ by the integer $h-1$ in a rational certificate. The expression bounds real evaluation of the model. Enclosing the output of a particular finite-precision kernel requires an additional verified rounding allowance.
+
+\section{What changes when gaps are counted row by row}
+
+In a projected sum-of-pairs objective, delete double-gap columns after restricting to any two rows. A gap opening then depends on the previous \emph{visible} column for those rows. Gotoh \cite{gotoh93} handles actual gap counts via richer state, and Kececioglu and Starrett \cite[\S\S2--4]{ks} prove NP-completeness for the general weighted, projected objective and give an exact shape recurrence. Their theorem concerns their general input model.
+
+\begin{theorem}[Projected gap-history obstruction]\label{thm:history}
+The incremental projected sum-of-pairs affine gap score can differ between two legal paths with the same consumed column counts and the same last profile move, even under unit cross-row weights and zero nongap scores.
+\end{theorem}
+\begin{proof}
+Use left masks $100,111$ and right masks $101,111$, with $1$ denoting an occupied cell. The prefixes $DMM$ and $MDM$ reach $(3,2,M)$. Both can end with another $I$ consuming the third right column. For the first cross-row pair the projected prefix is $DI$ for $DMM$ and $M$ for $MDM$, because the final $M$ is double-gap. The next $I$ extends the gap in the first prefix and opens it in the second. The last projected states for the other three cross-row pairs, in row order, are $I,D,M$ for both profiles' paths. The final $I$ contributes $2e+2g$ after $DMM$ and $e+3g$ after $MDM$ in the sum over row pairs. They differ for $e\ne g$. Within-child projected alignments are preserved and add no difference.
+\end{proof}
+
+For a restricted exact alternative, group rows in each fixed input profile by their full binary masks. At each profile prefix, all cross-row pairs in a pair of mask groups have the same last visible direction. One three-valued mark per group pair stores this direction, using $M$ also for the empty projected path. Double-gap moves leave its mark alone. Other moves set the mark according to occupancy, charge the same gap cost for each constituent cross-row pair, and add the appropriate substitution contributions. Thus if $a,b$ are the numbers of distinct masks, augmenting the profile state by these marks gives an exact recurrence with at most $3^{ab+1}$ states per prefix; after fixed match contributions are precomputed, each transition costs $O(ab)$ operations. Theorem~\ref{thm:history} compares the two objectives using the very same legal profile paths. The three-state certificate in Theorem~\ref{thm:certificate} concerns the objective in \eqref{eq:score}.
+
+\section{Checks and limits}
+
+The executable checks use fixed synthetic numerical rows. They compare the eager recurrence with explicit path enumeration, verify lazy/eager path and score equality, resummarize merged columns directly, and check the projected-score witness. The manuscript supplies a refinement of the earlier published construction and leaves its empirical alignment accuracy and runtime with a learned model to future evaluation. Lean states singleton agreement, table optimality, the path certificate, and the explicit projected-history witness. The released network's real-arithmetic bound, traceback, termination counts and complexity are paper-level. The Lean draft has four unfinished proofs and was not compiled.
+
+\begin{thebibliography}{9}
+\bibitem{sinha} K. Sinha.
+\emph{BABAPPAlign: a multiple sequence alignment engine with a learned residue-level scoring function}.
+Bioinformatics 42(5), btag189, 2026. \href{https://doi.org/10.1093/bioinformatics/btag189}{doi:10.1093/bioinformatics/btag189}.
+\bibitem{source} K. Sinha.
+\emph{BABAPPAlign source}, revision \texttt{09c54e3c28bb700c94430101c1a490bde59362e8}.
+\href{https://github.com/sinhakrishnendu/BABAPPAlign/tree/09c54e3c28bb700c94430101c1a490bde59362e8}{GitHub source tree}.
+\bibitem{pypi110} K. Sinha.
+\emph{BABAPPAlign 1.1.0 source distribution}, January 2, 2026.
+\href{https://pypi.org/project/babappalign/1.1.0/#files}{Python Package Index}.
+\bibitem{lazysp} C. M. Dellin and S. S. Srinivasa.
+\emph{A unifying formalism for shortest path problems with expensive edge evaluations via lazy best-first search over paths with edge selectors}.
+ICAPS, 2016. \href{https://arxiv.org/abs/1603.03490}{arXiv:1603.03490}.
+\bibitem{gotoh93} O. Gotoh.
+\emph{Optimal alignment between groups of sequences and its application to multiple sequence alignment}.
+CABIOS 9(3), 361--370, 1993. \href{https://doi.org/10.1093/bioinformatics/9.3.361}{doi:10.1093/bioinformatics/9.3.361}.
+\bibitem{ks} J. Kececioglu and D. Starrett.
+\emph{Aligning alignments exactly}.
+RECOMB, 85--96, 2004. \href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
+\end{thebibliography}
+\end{document}
