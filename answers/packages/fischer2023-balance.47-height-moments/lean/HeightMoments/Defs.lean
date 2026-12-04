@@ -69,8 +69,7 @@ def factor (M : Model) (s : ℕ) : MvPolynomial ℕ ℚ :=
     MvPolynomial.C (split M s i)*MvPolynomial.X i*MvPolynomial.X (s-i)
 
 def Q (M : Model) (n : ℕ) : Matrix (State n) (State n) ℚ :=
-  fun v w => MvPolynomial.coeff (exponents w)
-    (∏ i : Fin n, (factor M (i.val+1))^(v.val i).val)
+  fun v w => (∏ i : Fin n, (factor M (i.val+1))^(v.val i).val).coeff (exponents w)
 
 def initial {n : ℕ} (v : State n) : ℚ := by
   classical
