@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\cl}{\mathcal C}
+\title{Soft Tree Containment by cut-arc composition}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ugurlu and Zhang ask whether asymmetric Soft Tree Containment is polynomial
+on a proper superclass of tree-child networks. We give such a class.
+Cut the bridges of the underlying undirected graph, and turn each
+remaining component into a rooted network with one leaf for each outgoing
+bridge. If each resulting network is tree-child or binary and
+reticulation-visible, the original instance is polynomial-time solvable.
+The two alternatives can occur together, and the whole network may
+be non-tree-child with arbitrarily high reticulation indegree.
+The reduction works for any rooted network and preserves the switching
+witness by taking a union of local choices. Enumerating switchings for
+the remaining components further extends the class and gives
+a local parameter bound.
+\end{abstract}
+
+\section{The exact display condition}
+Use the single-labelled rooted phylogenetic networks of Ugurlu and
+Zhang~\cite[\S2]{uz}. They are finite directed acyclic graphs with a
+conventional root of outdegree one. Leaves have indegree one and
+distinct labels. Other non-root vertices are tree nodes of indegree one
+and outdegree at least two, or reticulations of indegree at least two and
+outdegree one. Each vertex is reachable from the root. The networks have
+no parallel arcs. They are tree-child when every nonleaf has a child
+of indegree one. A reticulation is visible if some labelled leaf
+is reachable from the root only through that reticulation.
+
+A switching chooses one incoming arc for each reticulation. The pruned
+switching tree keeps the root-to-labelled-leaf paths and suppresses
+non-root vertices of indegree and outdegree one. We denote it by $S_f$.
+Each nonempty set of labels below a vertex of the raw switching appears
+in $S_f$, because pruning erases empty sets and suppression erases only
+duplicates. For a target phylogenetic tree $T$ on the same label set $X$,
+$N$ softly displays $T$ precisely when $\cl(T)\subseteq\cl(S_f)$ for
+some switching $f$~\cite[Theorem~8]{uz}. Under this asymmetric condition,
+polytomies of $T$ may be resolved by the witness, and the network
+itself is used as given. In the example $N=(a,b,c)$,
+$N$ does not softly display $((a,b),c)$.
+
+\section{Local networks and projection}
+Call each arc whose undirected edge is a bridge a cut arc. Remove all
+such arcs and let the connected components of the remaining undirected
+graph be the pieces. The piece containing the root is first. Contracting
+each piece gives a rooted tree of pieces. Every other piece receives
+just one cut arc, into its entry vertex. Replace each outgoing cut arc
+of a piece with an arc to a fresh leaf, called a port. Keep any original
+labelled leaves in the piece, and prepend a conventional root at each
+non-first entry. The resulting rooted network for piece $i$ is $N_i$.
+
+\begin{lemma}[Structure and switching product]\label{lem:pieces}
+Every cut arc has a head of indegree one and is kept by every switching.
+The local networks $N_i$ have the required degrees, and their reticulation
+choices are in bijection with the choices of the original network.
+A global switching tree results from grafting the local switching trees
+at the corresponding ports and normalizing unary vertices.
+\end{lemma}
+\begin{proof}
+Removing a bridge separates a side containing the root from the other
+side. A root-to-vertex path in the far side must enter it through the
+bridge, which consequently points away from the root side. If its
+head had a second parent, that parent would be in the far side as well,
+since no other edge joins the two sides. A directed path from the root
+to that parent must then pass through the head, creating a directed
+cycle with the second incoming arc. Thus there is no reticulation
+at the head. The quotient of connected pieces linked by bridges is a
+tree rooted at the root piece. Every vertex in a non-first piece is
+reachable from its entry within that piece. The unique inlet and the
+new port leaves restore the exact input and output degrees of vertices
+in that piece. All incoming arcs of any reticulation stay in one piece,
+so the switching product is a bijection.
+
+For any tuple of local switchings, each child piece has at least one
+original label below it in the quotient tree. The corresponding
+port in the parent piece therefore lies on a path to a labelled leaf
+after grafting. The raw global switched tree is the grafting of the raw
+local switched trees with artificial roots and ports removed. Pruning
+branches without labels and suppressing unary vertices gives the same
+nonempty sets below corresponding vertices whether done before or
+after the grafts. This proves the claim.
+\end{proof}
+
+Let $X_i$ be all original labels below piece $i$ in the quotient tree.
+The local leaf labels of $N_i$ define a partition of $X_i$ in which a port of child piece $j$ represents $X_j$ and a local original taxon
+represents its singleton. Call these sets the atoms at piece $i$.
+All $X_i$ are nonempty. Each is a cluster of every global switching
+tree, including the case of a unary piece or two different pieces
+with the same $X_i$.
+
+To route a target cluster $C$ with at least two labels, append a singleton
+leaf for each original label to its owning vertex of the quotient tree.
+Let $i$ be the least common ancestor of the labels of $C$ in this
+augmented tree. Thus $C$ meets at least two atoms at $i$. If it meets
+an atom without containing it, reject. Otherwise project $C$ to the
+set of atoms it contains at $i$. If that set is every atom at $i$,
+there is no local requirement. Singletons impose no requirement.
+Let $\mathcal R_i$ be the remaining projected clusters at piece $i$.
+
+\begin{theorem}[Cut-arc reduction]\label{thm:reduction}
+For any original network $N$ and target $T$, $N$ softly displays $T$
+if and only if no routing step rejects and every local network $N_i$
+softly displays the rooted tree $T_i$ whose cluster set is
+$\mathcal R_i$ together with the singletons and its full local leaf set.
+In any positive case, combining arbitrary successful local switchings
+is successful globally.
+\end{theorem}
+\begin{proof}
+First, a partial atom at $i$ has a nonempty intersection with $C$.
+Neither contains the other, because the atom has a label missing from
+$C$ and $C$ meets another atom. This atom is a cluster required by a
+cut arc, so laminarity excludes $C$ from every switching tree.
+
+Suppose instead that routing succeeds. The expansions of local
+port labels into atoms are pairwise disjoint, so proper projected clusters
+at any piece are laminar because their source clusters of $T$ are.
+Adding the full set and singletons makes a complete rooted tree
+hierarchy, including the single-leaf case. It remains to check exactly
+when a nontrivial proper projected cluster is realized. If a local
+choice realizes the projected cluster in piece $i$, grafting
+expands its local cluster into $C$. Conversely, suppose a global
+switching realizes $C$. A vertex hosting it cannot lie in a proper
+descendant piece of $i$, since such a vertex reaches only one atom
+of $i$. An ancestor piece can reach all of $X_i$ or none of it
+through the unique inlet path. Hence it cannot host a strict subset
+of $X_i$ spanning more than one atom. No vertex in an unrelated piece
+reaches labels of $X_i$. A host is therefore in $i$, and the global
+switch induces a local choice realizing exactly the projection.
+Finally, if $C=X_i$, it is automatic by Lemma~\ref{lem:pieces}. This
+proves the equivalence for each requirement. The product of switching
+choices in that lemma ensures simultaneous realization across pieces.
+\end{proof}
+
+\paragraph{Preprocessing.}
+Undirected low-link depth-first search computes the cut arcs in
+$O(|N|)$ time. The total size of the local networks is $O(|N|)$.
+For each piece find the subtree size (number of true labels) and
+preorder rank in the augmented quotient tree. A binary lifting table
+supports least common ancestors and level ancestors in $O(\log(2+|N|))$
+time per query. Write $D_T=\sum_{C\in\cl(T)}|C|$. To route each $C$,
+the LCA of its first and last label in preorder is its LCA in the
+quotient tree. One level-ancestor query per label finds its atom.
+Atom counts detect precisely a partial hit and record the projected
+cluster when the hit is proper. This takes
+$O((|N|+|T|+D_T)\log(2+|N|))$ time including the table.
+
+To construct the local targets, process global clusters in decreasing
+size. At a piece initialize the current owner of every port label to
+the local full set. For a newly projected cluster, its most recent
+earlier proper container is the current owner of any one of its labels.
+Laminarity and processing by decreasing size guarantee that this owner
+contains the new cluster. Make that owner the new node's parent and
+replace the owner at every projected label by the new node. At the end
+attach each leaf to its current owner. The total number of local tree
+vertices is $O(|N|+|T|)$. The reference uses explicit target sets and
+then builds equivalent local hierarchies. The stated preprocessing
+bound also allows streaming the original cluster leaf ranges of $T$.
+Store the start and end of each cluster in a DFS leaf listing of $T$
+and iterate these ranges in decreasing length. Streaming uses
+$O(|N|\log(2+|N|)+|T|)$ space for preprocessing and the local output.
+
+\section{A proper polynomial-time superclass}
+Let $\mathcal A$ be the networks whose local networks are each tree-child
+or binary reticulation-visible. Here binary requires both binary tree
+nodes and reticulation indegree two. On each tree-child local instance
+use Ugurlu and Zhang~\cite[Theorem~26]{uz}, which handles arbitrary
+tree outdegree, arbitrary reticulation indegree, and multifurcating
+target trees. On a binary reticulation-visible local instance use
+Bentert, Mal\'ik and Weller~\cite[Corollary~25]{bmw}. Their result uses
+symmetric soft display. Its restriction to binary input networks
+coincides with the asymmetric criterion~\cite[\S6.1]{uz}, because
+switchings of a binary network yield binary displayed trees after
+pruning and suppression. No additional split of a network
+polytomy is needed in this local call. The root-stem conventions
+differ by a single unary root and have no effect on the cluster sets.
+Both local predicates can be recognized in polynomial time.
+For example, visibility of one reticulation can be tested by removing
+it and testing whether any labelled leaf becomes unreachable.
+
+\begin{corollary}[Polynomial supersets and residual parameter]\label{cor:classes}
+Asymmetric Soft Tree Containment is polynomial-time solvable on
+$\mathcal A$, which strictly contains the class of tree-child networks.
+For any fixed integer $h\ge0$ it is also polynomial on the class in
+which each remaining local network has at most $h$ reticulations.
+More generally, if $\mathcal B$ contains the pieces outside the two
+polynomial local classes and
+\[
+ b=\max_{i\in\mathcal B}
+ \left\lceil\log_2\!\left(\prod_{r\in R(N_i)}d^-(r)\right)\right\rceil
+\]
+(with value $0$ for empty $\mathcal B$), the decision takes
+$2^b$ times a polynomial in the input size.
+\end{corollary}
+\begin{proof}
+Cutting an incoming bridge and adding its local stem, or replacing
+an outgoing bridge by a local leaf, preserves the tree-child condition
+if it held originally. Therefore $\mathcal A$ contains all tree-child
+networks. For strictness use a binary branching vertex with children
+$u,v$, both of which have the same two reticulation children $r,s$.
+Give $r,s$ distinct labelled leaf children. Both reticulations are
+visible, while $u,v$ fail the tree-child condition. This network
+and all its local pieces belong to the stated class.
+
+To see that this is stronger than choosing between the two
+global algorithms, graft that binary example below the outgoing arc
+of a reticulation of arbitrary indegree $d\ge3$ in a tree-child
+network. Such a tree-child network has $d$ parents of the reticulation
+with a private labelled leaf at each parent and a common branching
+ancestor. The resulting network is neither tree-child nor binary,
+and its pieces use the two algorithms independently.
+All local decisions are polynomial by Theorem~\ref{thm:reduction}
+and the cited algorithms. A remaining piece can instead be solved by
+enumerating its $\prod_r d^-(r)$ switchings and testing cluster
+inclusion in polynomial time per switching. Work is added across
+pieces. For fixed $h$ the local count is at most $|N|^h$.
+For general input each local count is at most $2^b$, proving the
+parameter bound.
+\end{proof}
+
+The residual rule also permits nonvisible networks. For instance,
+start with a branching vertex with children $u,v$, place a private
+leaf at each, and use arcs $u\to r$, $v\to w$, $w\to r$,
+$w\to s$, $r\to s$, and $s\to c$ for a third labelled leaf $c$.
+The reticulation $r$ can be avoided on all leaf paths, and the piece
+has two reticulations. Arbitrarily many such pieces may be joined
+by cut arcs. In contrast, the motivating paper's Proposition~29
+gives NP-hardness on unrestricted binary-tree-node reticulation-visible
+networks with maximum reticulation indegree three. The present
+class applies local conditions and places no global bound on the
+number of reticulations or the outdegrees and indegrees of
+tree-child pieces.
+
+\paragraph{Checks and credit.}
+The reference computes the bridge decomposition, routes exact
+cluster requirements, constructs local target trees and combines
+switching witnesses. It supplies a small exhaustive local solver
+and accepts a local solver callback for the tractable classes.
+The accompanying verifier compares with independent global
+parent-choice enumeration and independently recomputes the clusters
+of every positive witness. It also tests the bridge finder and
+construction of local trees. Ugurlu and Zhang asked the question.
+The-Anh Vu-Le directed the work, and OpenAI Codex drafted the argument,
+code, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{uz}
+E. Ugurlu and L. Zhang.
+\emph{Algorithms for Soft Tree Containment on Tree-Child Networks}.
+arXiv:2611.11236, 2026.
+\href{https://doi.org/10.48550/arXiv.2611.11236}{doi:10.48550/arXiv.2611.11236}.
+
+\bibitem{bmw}
+M. Bentert, J. Mal\'ik, and M. Weller.
+Tree Containment With Soft Polytomies.
+\emph{SWAT 2018}, LIPIcs 101, 9:1--9:14, 2018.
+\href{https://doi.org/10.4230/LIPIcs.SWAT.2018.9}{doi:10.4230/LIPIcs.SWAT.2018.9}.
+\end{thebibliography}
+\end{document}

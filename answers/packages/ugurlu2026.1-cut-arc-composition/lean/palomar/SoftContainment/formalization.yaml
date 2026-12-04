@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Soft Tree Containment by cut-arc composition"
+  description: "Route asymmetric target clades to independent cut-arc components and combine their switching witnesses."
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.DS", "q-bio.PE"]
+  msc2020: ["05C85", "68W40", "92D15"]
+sources:
+  - title: "Soft Tree Containment by cut-arc composition"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    relationship: other
+    location: "docs/paper.pdf"
+    note: "Draft manuscript in the standalone source archive."
+  - title: "Algorithms for Soft Tree Containment on Tree-Child Networks"
+    authors: ["Erdem Ugurlu", "Louxin Zhang"]
+    type: preprint
+    id: "doi:10.48550/arXiv.2611.11236"
+    location: "https://doi.org/10.48550/arXiv.2611.11236"
+    relationship: background
+    note: "Section 2 defines asymmetric display, and Section 7 asks for a tractable superclass."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Six draft statements on bridge heads, retained cut arcs, unique
+    target routing, excluded crossings, local projections and
+    simultaneous grafted cluster witnesses.
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex drafted the proof, executable checks and Lean statements under The-Anh Vu-Le's direction."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+  notes: "Lean and Comparator compilation were deferred."
+fidelity:
+  divergences: >-
+    The Lean draft defines the cluster family of a graft from expansions
+    of local families and the skeleton zones. The construction of the
+    skeleton and local switchings from a finite RPN and the identification
+    of that formula with its raw switched graph are in Lemma 1 in the
+    manuscript. Time bounds and the two published local algorithms
+    are not formalized in this draft.
+review:
+  status: self-assessed
+  notes: "Exact synthetic comparisons were run. The Lean draft was reviewed statically and has never been compiled."
+alignment:
+  namespace: "SoftContainmentDraft"
+  statements:
+    - source: "Lemma 1, a bridge head has unique incoming arc"
+      lean: "SoftContainmentDraft.cut_arc_head_unique"
+      module: "SoftContainment.Solution"
+      status: stated
+    - source: "Lemma 1, every switching keeps a bridge"
+      lean: "SoftContainmentDraft.cut_arc_is_selected"
+      module: "SoftContainment.Solution"
+      status: stated
+    - source: "Section 2, a nontrivial cluster has a unique routing piece"
+      lean: "SoftContainmentDraft.unique_projection_location"
+      module: "SoftContainment.Solution"
+      status: stated
+    - source: "Theorem 1, partial hit of a mandatory port makes the target impossible"
+      lean: "SoftContainmentDraft.crossing_precludes_membership"
+      module: "SoftContainment.Solution"
+      status: stated
+    - source: "Theorem 1, a proper cluster is realized exactly by its local projection"
+      lean: "SoftContainmentDraft.proper_cluster_projection"
+      module: "SoftContainment.Solution"
+      status: stated
+    - source: "Theorem 1, local target witnesses and an uncrossed quotient suffice"
+      lean: "SoftContainmentDraft.cut_arc_reduction"
+      module: "SoftContainment.Solution"
+      status: stated
+acknowledgements: "Ugurlu and Zhang posed the problem. OpenAI Codex drafted the proof and Lean source under The-Anh Vu-Le's direction."
