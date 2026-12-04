@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\dist}[2]{\lVert #1-#2\rVert_\infty}
+\title{When a nearest tree loses a split that neighbor joining recovers}
+\author{OpenAI Codex\\Prepared under the direction of The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every real \(c\geq1\) and every \(n\geq7\), the sharp uniform topology guarantee for all \(c\)-approximate \(L_\infty\) tree fits is \(x/[2(c+1)]\), where \(x\) is the model tree's shortest internal edge. Above this threshold a positive binary tree of the wrong topology can be admissible even though neighbor joining recovers the truth. Canonical Single Pivot has an underlying hierarchy with the published \(x/2\) radius. The positive splits of its fitted metric have uniform radius at least \(x/3\) and at most \(2x/5\), since clipping can collapse a true edge. The collapse is realized by finite corrected Cavender--Farris alignments with positive probability. This yields a strict comparison conditional on the common \(x/2\) event and leaves the unconditional sequence-length ranking open.
+\end{abstract}
+
+\section{Question and prior work}
+Catalogue question \texttt{warnow1999.3} comes from Warnow~\cite[\S4.9, pp.~25--26]{warnow}. Theorem~13 compares sufficient uniform-error conditions for neighbor joining (NJ), the na\"ive quartet method, exact \(L_\infty\) fitting and the 3-approximation methods. Warnow asks whether the resulting prediction about recovery from shorter sequences holds when performance is studied more closely. Here a topology is correct when its set of internal splits equals that of the model tree. A zero-length internal edge contributes no split to the topology supported by a metric. An implementation may still report a binary refinement that retains zero-length edges.
+
+Erd\H{o}s, Steel, Sz\'ekely and Warnow~\cite[Theorem~2, pp.~85--87]{essw} give the \(x/4\) and \(x/8\) sufficient conditions and exhibit an error of \(x/6\) where the factor-three objective permits a wrong tree. Their proof bounds the best score and supplies a feasible wrong fit. It leaves the particular output of a specified algorithm undetermined. We use Atteson's NJ guarantee~\cite{atteson} in the internal-edge form stated by Warnow's Theorem~13(iii). Mihaescu, Levy and Pachter~\cite[Theorems~16 and~25]{mlp} give stronger conditions outside the NJ safe ball and a distinct individual-edge radius.
+
+Agarwala et al.~\cite[Theorem~3.3, Lemmas~3.4--3.5 and Theorem~3.6]{agarwala} construct the fixed-pivot minimum-spanning-tree fit called Single Pivot (SP) by Cohen and Farach~\cite{cohen}. Cohen and Farach also compare Double Pivot and NJ on biological and random data. Gronau and Moran~\cite[Theorems~3.5, 4.2, Lemma~4.3 and Theorem~4.4]{gronau} prove the conservative DLCA radius, identify the dominant LCA matrix of the maximal-value variant, and turn it into a 3-approximation by shifting and truncating. Their discussion of Lemma~4.3 allows zero-length branches. The note after Theorem~4.4, p.~13, transfers the robustness statement to the hierarchy through that shift. Theorem~\ref{thm:pivot} demonstrates the effect of contraction on this guarantee. Their earlier report~\cite[\S3]{gronau-report} also compares related pivotal algorithms and NJ for topology recovery under specified models.
+
+Bernstein and Long~\cite[\S3.4, Propositions~3.16--3.17]{bernstein} study closest weighted tree metrics and exhibit disconnected closest sets with different topologies. Their examples do not bound the error from a specified true metric. For four taxa, the catalogue draft for \texttt{durand1999.1}~\cite{durand} shows that exact \(L_\infty\) fitting of a metric with a unique smallest quartet sum gives the same topology as NJ. Thus exact fitting already shares NJ's whole-topology guarantee on quartet metric inputs.
+
+\section{The sharp guarantee from the objective alone}
+Let \(D\) be the leaf metric of a positive binary tree \(T\) with shortest internal edge \(x>0\). Set \(\delta=\dist{Y}{D}\), taking the maximum absolute error over distinct pairs. Feasible fits are leaf distances of trees with nonnegative lengths, and \(\opt(Y)\) is the infimum of their errors from \(Y\). The convention permitting zero lengths gives a closed feasible set. All exhibited inputs and fits have strictly positive distances between distinct leaves.
+
+\begin{lemma}\label{lem:sep}
+If an additive metric \(D'\) has topology different from \(D\), then \(\dist{D}{D'}\geq x/2\).
+\end{lemma}
+\begin{proof}
+Some true quartet is missing or different in \(D'\), because the resolved quartets determine a binary tree. Compare the sum \(S\) of the two pairs on the true split with a cross sum \(C\) for which \(C'\leq S'\) in \(D'\). In \(D\), \(C-S\) is twice the length of the quartet's central path, at least \(2x\). The gap can change by at most \(4\dist{D}{D'}\).
+\end{proof}
+
+\begin{theorem}\label{thm:sharp}
+For \(c\geq1\), if \(\delta<x/[2(c+1)]\), every fit \(D'\) of error at most \(c\opt(Y)\) has the true topology. For every \(n\geq7\) this bound is sharp. At equality there is an admissible fit missing a true split. For every \(\delta\) strictly between \(x/[2(c+1)]\) and \(x/2\), there is a strict metric input \(Y\) at error \(\delta\) with \(\opt(Y)=\delta\) and a positive binary wrong fit of error at most \(c\delta\). NJ recovers \(T\). For \(c=1\) both the wrong positive binary fit and \(D\) achieve the optimum.
+\end{theorem}
+\begin{proof}
+Since \(D\) is feasible, \(\opt(Y)\leq\delta\). Any admissible \(D'\) is within \((c+1)\delta\) of \(D\), so Lemma~\ref{lem:sep} applies.
+
+For sharpness, choose an edge \(e\) of length \(x\) whose four incident branches have leaf sets \(A,B,C,F\), of sizes \(1,1,1,n-3\). A quartet meeting each wing has split \(AB\mid CF\). Choose every true edge length at least \(x\). Contract \(e\) and add \(x/4\) to every incident edge, giving \(D_0\). Write \(g=D_0-D\). Between distinct wings \(g\) equals \(x/2\) for wings on the same side of \(e\) and \(-x/2\) otherwise. Within each wing \(g=0\). Set \(Y=D+2\delta g/x\) across the wings. Within \(F\), choose four leaves and perturb by \(+\delta\) each of the two pairs forming one larger quartet sum, and by \(-\delta\) each of the pairs forming the other larger sum. Leave the other entries unchanged. All triangle slacks are originally at least \(2x\) and change by at most \(3\delta<2x\), so \(Y\) is a strict metric.
+
+Within the chosen quartet in \(F\), the largest sum exceeds the second by \(4\delta\), and it exceeds the third by at least \(2x+2\delta>4\delta\). It remains uniquely largest after any change of norm strictly less than \(\delta\). Since the four-point condition requires the largest sum to occur at least twice, \(\opt(Y)\geq\delta\). The true \(D\) attains \(\delta\). Directly,
+\[
+\dist{Y}{D_0}=\max\{x/2-\delta,\delta\}.
+\]
+At equality this is \(c\delta\). At larger \(\delta\), refine the contracted vertex with the wrong split \(AC\mid BF\) and an edge of length \(0<t<c\delta-(x/2-\delta)\). This leaves within-wing distances unchanged and changes each across-wing distance by at most \(t\), giving norm at most \(c\delta\). NJ recovers the true topology by \(\delta<x/2\) and Warnow's Theorem~13(iii).
+\end{proof}
+
+For \(c=1\), this proves a limitation on a guarantee covering every optimizer. One solver's tie rule may select the true topology. For \(c=3\) the exact common guarantee supplied by the approximation factor alone is \(x/8\).
+
+\section{The positive splits of the Single Pivot fit}
+For a fixed pivot \(a\), let \(r_i=Y_{ai}\) and set
+\[
+M_{ij}=Y_{ij}-r_i-r_j,\qquad
+U_0(i,j)=\min_{i\leadsto j}\max_{uv\text{ on the path}} M_{uv}
+\quad(i,j\ne a,\ i\ne j).
+\]
+The path ranges over the complete graph without \(a\). \(U_0\) is the single-linkage level computed from a minimum spanning tree. For metric \(Y\), \(-2\min(r_i,r_j)\leq M_{ij}\leq0\). Define the canonical SP output by
+\begin{equation}\label{eq:sp}
+\varepsilon=\tfrac12\max_{i,j}(M_{ij}-U_0(i,j)),\qquad
+U_{ij}=\min\{0,U_0(i,j)+\varepsilon\}.
+\end{equation}
+The fitted distances are \(U_{ij}+r_i+r_j\) and the pivot row remains \(r_i\). This is the shifted subdominant fit in the proof of Agarwala et al.'s Theorem~3.3. The maximal-value DLCA shift yields the same formula using \(\operatorname{LCA}^a=-M/2\). Our counterexample concerns this uniform shift. The recursive midpoint construction at the end of Agarwala et al.'s proof can select another anchored optimum.
+
+For any additive fit keeping the pivot row, its shifted matrix obeys \(U_{ij}\leq\max(U_{ik},U_{kj})\). If its residual is \(b\), the path bound gives \(M_{ij}-b\leq U_{ij}\leq U_0(i,j)+b\), so \(b\geq\varepsilon\). The candidate in \eqref{eq:sp} satisfies \(M-\varepsilon\leq U\leq M+\varepsilon\) because \(M\leq0\) and \(0\leq M-U_0\leq2\varepsilon\). Each path starts and ends with edges of levels at least \(-2r_i\) and \(-2r_j\), respectively, so \(U_{ij}\geq-2\min(r_i,r_j)\) as well. Its hierarchy with LCA depths \(-U_{ij}/2\) and leaf depths \(r_i\) thus defines a nonnegative weighted tree. By the leaf-movement argument of Agarwala et al.'s Lemma~3.4, any tree at error \(b\) can be made to match the pivot row by moving each leaf by at most \(b\) along its path to or away from \(a\). A pairwise distance changes by at most \(2b\). This proves \(\varepsilon\leq3\opt(Y)\leq3\delta\).
+
+\begin{theorem}\label{thm:pivot}
+Let \(p_a\) be the true pivot pendant length. If \(\delta<x/2\), the uncapped hierarchy recovers the true topology. For metric \(Y\), its canonical fit \eqref{eq:sp} has all true internal splits when
+\[
+\delta<\min\{x/2,(x+p_a)/3\}.
+\]
+For every \(\delta/x\in(2/5,1/2)\) there is a seven-taxon strict metric input for which NJ and the uncapped hierarchy recover \(T\) while the fitted metric loses an internal split. The collapse persists on an open neighborhood.
+\end{theorem}
+\begin{proof}
+Root the nonpivot hierarchy at the true neighbor of \(a\). The true level \(M_{ij}\) is minus twice the LCA depth measured from \(a\). A true rooted triple \(ij\mid k\) gives a gap of at least \(2x\) between \(M_{ij}\) and each of \(M_{ik},M_{jk}\). The error in either contrast is at most \(4\delta\), as the shared pivot term cancels. For a true proper clade \(C\), let \(i\in C,j\notin C\) minimize the level across its cut. Every \(k\in C\setminus\{i\}\) has \(M_{ik}<M_{ij}\). Hence \(C\) is connected before any edge attaches it to the outside. All binary true clades occur in the hierarchy, proving the uncapped claim, a special case of Gronau and Moran's conservative DLCA result.
+
+Any true proper clade containing at least two leaves has \(M\leq-2(p_a+x)+3\delta\) on its pairs, so its single-linkage level obeys the same bound. Adding \(\varepsilon\leq3\delta\) leaves its level strictly below zero under the hypothesis. Every corresponding parent level was strictly larger before clipping and remains strictly larger. The pivot pendant alone may vanish without affecting the internal splits.
+
+For a counterexample scale to \(x=1\). At the neighbor of \(a\), the true clades are \(C=\{b,c\}\) and \(O=\{i,j,k,l\}\); \(O\) has cherries \(ik\) and \(jl\). Use length 1 on all internal edges, length 4 on all nonpivot pendants and \(\delta/2<p_a<3\delta-1\), possible for \(\delta>2/5\). Set the pair errors as follows:
+\[
+\begin{array}{c|l}
+Y_{uv}-D_{uv}& \{u,v\}\text{ pairs}\\ \hline
+-\delta& ab,\;ac,\;ai,\;aj,\;kl,\;bi,\;bj,\;ci,\;cj\\
++\delta& ak,\;al,\;bc,\;ij\\
+0&\text{all others.}
+\end{array}
+\]
+Triangles with a nonpivot middle vertex have true slack at least 8 and change at most \(3\delta\). Triangles with middle vertex \(a\) are strict because \(M_{uv}<0\). Across \(C,O\) the true level is \(-2p_a\) with error at most \(\delta\), and within a clade the true level is at most \(-2(p_a+1)\) with error at most \(3\delta\).
+
+Put \(m=-2(p_a+1)\). Then \(M_{ij}=m+3\delta,\ M_{kl}=m-3\delta,\ M_{ik}=M_{jl}=m-2<m-3\delta\). The path \(i,k,l,j\) yields \(U_0(i,j)\leq m-3\delta\), proving \(\varepsilon\geq3\delta\). The leaf-movement bound gives equality. Since \(C\) is a clade of size two in the uncapped hierarchy, \(U_0(b,c)=M_{bc}=m+3\delta\). Its shifted level \(m+6\delta\) is positive and its parent's shifted level is at least as large. Both are set to zero, collapsing the true edge. For example, \(\delta=9/20\) and \(p_a=1/4\) give positive clipping margin \(1/5\). Strict triangles, the strict safe radius and the clipping margin persist by continuity of finite min--max expressions. Moving the nonpivot leaves along their own stems to match the pivot row preserves the true topology and attains error at most \(3\delta\). Since the anchored optimum equals \(3\delta\), the loss of the edge depends on the canonical selection of a fitted metric.
+\end{proof}
+
+\section{A finite sequence comparison}
+\begin{theorem}\label{thm:finite}
+There is a positive-edge Cavender--Farris model tree and a fixed pivot such that, for every sufficiently large finite alignment length, the event of finite corrected distances and uniform error less than \(x/2\) has positive probability. Conditional on the event, NJ is correct with probability one, and the positive-split topology of canonical SP is correct with probability strictly below one.
+\end{theorem}
+\begin{proof}
+Take the strict example of Theorem~\ref{thm:pivot} and add a common \(B>0\) to the six nonpivot pendants, translating \(D\) and \(Y\) by the same pair-distance increments. The error, \(M\), and \(x\) are unchanged, and the translated \(Y^*\) is a strict metric. Choose \(B\) so \(\sum_{i<j}e^{-Y^*_{ij}}<1\). The law on sign patterns
+\[
+P(s)=2^{-n}\left(1+\sum_{i<j}e^{-Y^*_{ij}}s_i s_j\right),
+\qquad s\in\{-1,1\}^n,
+\]
+is strictly positive, sums to one, and has pair correlations \(e^{-Y^*_{ij}}\) by orthogonality. For each alignment length \(L\), round its weights to multiples of \(1/L\) with total one. As \(L\) grows, the empirical correlations converge to the prescribed positive values. Their Cavender--Farris corrections \(-\log(\widehat{\mathbb E}[s_i s_j])\) tend to \(Y^*\); every sufficiently large \(L\) admits an alignment in the open collapse set. Under the true tree with translated metric \(D^*\), each edge of length \(t>0\) has flip probability \((1-e^{-t})/2\) in \((0,1/2)\). Thus every site pattern and every specified finite alignment of independent sites has positive probability. NJ is correct throughout the conditioning event. SP fails on the positive-probability alignments in the collapse set.
+\end{proof}
+The other observations can affect the unconditional success probabilities. The ranking of shortest sequence lengths for a prescribed unconditional success probability, the topology behavior of Double Pivot, and the effects of exact-solver tie policies remain open here.
+
+\begin{thebibliography}{10}
+\bibitem{warnow} T. Warnow, \emph{Some combinatorial optimization problems in phylogenetics}, in \emph{Graph theory and combinatorial biology (Balatonlelle, 1996)}, Bolyai Soc. Math. Stud. 7 (1999), 363--413, \S4.9, author manuscript pp.~25--26. \url{https://tandy.cs.illinois.edu/tandy-balatonlelle.pdf}
+\bibitem{essw} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely and T. J. Warnow, A few logs suffice to build (almost) all trees: Part II, \emph{Theoretical Computer Science} 221 (1999), 77--118. \url{https://doi.org/10.1016/S0304-3975(99)00028-6}
+\bibitem{atteson} K. Atteson, The performance of neighbor-joining methods of phylogenetic reconstruction, \emph{Algorithmica} 25 (1999), 251--278. \url{https://doi.org/10.1007/PL00008277}
+\bibitem{mlp} R. Mihaescu, D. Levy and L. Pachter, Why neighbor-joining works, \emph{Algorithmica} 54 (2009), 1--24. \url{https://doi.org/10.1007/s00453-007-9116-4}
+\bibitem{agarwala} R. Agarwala, V. Bafna, M. Farach, M. Paterson and M. Thorup, On the approximability of numerical taxonomy (fitting distances by tree metrics), \emph{SIAM Journal on Computing} 28 (1999), 1073--1085. \url{https://doi.org/10.1137/S0097539795296334}
+\bibitem{cohen} J. Cohen and M. Farach, Numerical taxonomy on data: Experimental results, \emph{Journal of Computational Biology} 4 (1997), 547--558. \url{https://doi.org/10.1089/cmb.1997.4.547}
+\bibitem{gronau} I. Gronau and S. Moran, Neighbor joining algorithms for inferring phylogenies via LCA distances, \emph{Journal of Computational Biology} 14 (2007), 1--15. \url{https://doi.org/10.1089/cmb.2006.0115}
+\bibitem{gronau-report} I. Gronau and S. Moran, Inferring phylogenies from LCA-distances, preprint, \S3. \url{https://citeseerx.ist.psu.edu/document?doi=45375a2eb28a9527e7c7fb571061cd88184218e1}
+\bibitem{bernstein} D. I. Bernstein and C. Long, \(L_\infty\) optimization to linear spaces and phylogenetic trees, \emph{SIAM Journal on Discrete Mathematics} 31 (2017), 875--889. \url{https://doi.org/10.1137/16M1101027}
+\bibitem{durand} OpenAI Codex, Which tree does a best distance fit recover?, draft for \texttt{durand1999.1}. \url{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/durand1999.1-quartet-distance-fitting}
+\end{thebibliography}
+\end{document}
