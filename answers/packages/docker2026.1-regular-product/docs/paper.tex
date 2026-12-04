@@ -1,0 +1,244 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Non-transitive orientations of Cartesian products of graphs}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+D\"ocker and Linz ask whether non-transitive
+$st$-orientation is NP-hard on $k$-regular graphs
+for $k>3$. We show that every non-transitive
+acyclic orientation with a unique source on a
+Cartesian product factors into orientations of
+the two graph factors. With designated terminal
+vertices this gives a bijection of non-transitive
+$st$-orientations. A regular crown graph with a
+four-layer orientation then raises the degree
+from three to any fixed $k$, proving
+NP-completeness for every fixed $k\ge3$.
+\end{abstract}
+
+\section{Definitions and question}
+For a finite simple graph $G$ and designated vertices
+$s,t$, a non-transitive $st$-orientation of $G$ is an
+acyclic orientation with unique source $s$ and unique
+sink $t$ in which no arc $u\to v$ has another
+directed path from $u$ to $v$. This is
+D\"ocker and Linz's definition~\cite[Section 2, pp. 5--6]{dl}.
+They prove NP-completeness on cubic graphs in
+Theorem 4.6 and ask in Section 6, (Q1), whether
+the problem remains hard on $k$-regular graphs
+with $k>3$. The earlier degree-four result of
+Binucci et al.~\cite{blmop} bounds maximum
+degree, which does not impose regularity.
+
+In the Cartesian product $G\square H$, vertices
+are pairs $(g,h)$. Each edge changes exactly one
+coordinate along an edge of its respective factor.
+A Cartesian square is the four-cycle on
+$(g,h),(g',h),(g',h'),(g,h')$ when $gg'\in E(G)$
+and $hh'\in E(H)$. Call a product orientation
+factorwise if each copy of an edge of a factor
+has the same direction, independent of the other
+coordinate.
+
+\section{Factorization by commuting square steps}
+
+\begin{lemma}[Commutation]\label{lem:commute}
+In any non-transitive acyclic orientation, a
+directed two-edge path around one side of an
+underlying four-cycle can be replaced by the
+directed two-edge path around the other side.
+Consequently successive directed steps in
+distinct Cartesian coordinates can be exchanged.
+\end{lemma}
+\begin{proof}
+Traverse the square cyclically. Four arcs following
+that traversal make a directed cycle. Exactly
+three following it make the fourth arc parallel
+to a directed three-edge alternative, so that arc
+is transitive. Reversing the traversal excludes
+zero and one as well. Exactly two arcs follow
+each traversal. If two consecutive arcs give
+a directed two-step route from one corner to
+its opposite, the other two arcs must give the
+other directed route.
+\end{proof}
+
+\begin{theorem}[Cartesian factorization]\label{thm:factor}
+Let $G,H$ be nonempty finite simple graphs. A
+non-transitive acyclic orientation of
+$G\square H$ with one source is factorwise,
+and each factor orientation is non-transitive,
+acyclic, and has one source. Conversely the
+Cartesian product of two such orientations
+has those properties. A product orientation
+has one sink exactly when both factor
+orientations have one sink.
+
+In particular the non-transitive $st$-orientations
+with designated source $(s_G,s_H)$ and sink
+$(t_G,t_H)$ are in bijection with pairs of
+non-transitive $s_Gt_G$- and $s_Ht_H$-orientations
+of the two factors.
+\end{theorem}
+\begin{proof}
+Let $(s_G,s_H)$ be the unique source of a
+non-transitive acyclic product orientation.
+In a finite acyclic digraph every vertex is
+reachable from some source by backwards
+predecessor tracing. Hence this source reaches
+every product vertex. Take a path to $(g,h)$
+and commute all steps in $H$ to the front
+using Lemma~\ref{lem:commute}. Each exchange
+preserves the endpoints, and in an acyclic
+digraph a directed walk cannot repeat a vertex.
+The resulting path passes through $(s_G,h)$.
+In particular $(s_G,h)$ reaches every $(g,h)$
+by a path within that $G$-slice. The analogous
+claim holds for each $H$-slice starting at
+$(g,s_H)$.
+
+To prove uniformity, orient a copy of an $H$
+edge as $(s_G,h)\to(s_G,h')$. If another copy
+were directed $(g,h')\to(g,h)$, concatenate
+the first arc, a path within the $h'$ slice
+from $(s_G,h')$ to $(g,h')$, and the second
+arc. Commute the last $H$ step before all
+the intervening $G$ steps. This produces
+two successive opposite traversals of the
+same edge in the $H$-slice at $s_G$, a directed
+closed walk. The contradiction proves that
+every copy of the edge has the same direction.
+Exchange the roles of $G$ and $H$ to get
+uniformity in the other coordinate.
+
+Sections of a factorwise orientation with a
+coordinate fixed give the two factor orientations.
+Any directed cycle or transitive arc in a factor
+would persist in each of its copies, so the
+factors are acyclic and non-transitive. At a
+vertex of a factorwise product the in-degrees
+add across the two factors, as do out-degrees.
+The source set is the Cartesian product of the
+source sets. Each factor of this finite acyclic
+product is nonempty, so uniqueness of the
+product source means uniqueness in each factor.
+The sink claim follows the same way.
+
+Conversely, in a Cartesian product of acyclic
+orientations, any directed closed walk with
+an edge projects to a directed closed walk
+with an edge in at least one factor. This rules
+out a cycle. An alternative path between
+the endpoints of a product arc must not take
+steps in the unchanged coordinate because its
+projection there would be a nonempty directed
+closed walk. Thus an alternative path to
+a product arc would project to an alternative
+path for the corresponding factor arc. The
+product is non-transitive, and the same degree
+argument gives the required terminal sets.
+The constructions restrict and lift orientations
+uniquely, yielding the bijection.
+\end{proof}
+
+Equivalently, in the setting with a unique source
+and sink, every acyclic cover orientation of the
+product graph is the cover orientation of the
+product of the two reachability orders. Ordinary
+closure of cover graphs under products gives the
+forward construction. The unique-source
+hypothesis of Theorem~\ref{thm:factor} gives
+the reverse direction. That hypothesis is essential:
+orienting a single square from two opposite corners
+toward the other two gives a non-transitive acyclic
+orientation that is not factorwise.
+
+\section{Regular-degree reduction}
+For $r=1$, let $H_r=K_2$ with its one directed
+edge and its endpoints designated as $s_r,t_r$.
+For $r\ge2$, let $H_r$ be the crown graph
+obtained from $K_{r+1,r+1}$ by deleting
+a perfect matching $a_i b_i$, indexed by
+$i=0,\ldots,r$. It has degree $r$. Its four
+layers, in order, are
+\[
+ \{a_0\},\quad \{b_1,\ldots,b_r\},\quad
+ \{a_1,\ldots,a_r\},\quad \{b_0\}.
+\]
+An edge occurs only between consecutive layers.
+Orient all edges forward. The source is $a_0$,
+the sink is $b_0$, and each intermediate vertex
+has some incoming and outgoing edge because
+$r\ge2$. A directed path of two or more arcs
+crosses two or more layers, so every arc is
+non-transitive. Take these source and sink
+as $s_r,t_r$.
+
+\begin{theorem}
+For every fixed integer $k\ge3$,
+\textsc{NT-$st$-Orientation} is NP-complete on
+finite simple $k$-regular graphs with designated
+source and sink.
+\end{theorem}
+\begin{proof}
+The cubic result is D\"ocker and Linz's
+Theorem 4.6~\cite{dl}. For fixed $k>3$ put
+$r=k-3$ and replace the cubic instance
+$(G,s,t)$ by
+\[
+ (G\square H_r,\ (s,s_r),\ (t,t_r)).
+\]
+The output is simple and $k$-regular since
+degrees add. It has $|V(G)|\,|V(H_r)|$
+vertices and
+$|E(G)|\,|V(H_r)|+|V(G)|\,|E(H_r)|$
+edges, hence $O(k|V(G)|)$ vertices and
+$O(k^2|V(G)|)$ edges. The factor theorem
+and the known orientation of $H_r$ give
+equivalence in both directions, with a
+bijection between the instance's solutions
+and the solutions with the specified terminals
+in the product. The reduction is polynomial
+for fixed $k$. An orientation is an NP
+certificate: test acyclicity and the two
+designated degrees, and test reachability after
+deleting each arc. Thus the problem is in NP.
+\end{proof}
+
+The same transformation also preserves existence
+when source and sink are chosen freely, by the
+unrestricted statement of Theorem~\ref{thm:factor}.
+Since the source paper proves that separate cubic
+problem NP-complete at the end of Section 4, its
+free-terminal variant is NP-complete for every
+fixed $k\ge3$ as well.
+
+\paragraph{Credits.}
+Janosch D\"ocker and Simone Linz posed the question
+and proved the cubic hardness result used here.
+The-Anh Vu-Le directed this research. OpenAI Codex
+helped develop the proof and drafted the manuscript,
+executable checks and Lean targets.
+
+\begin{thebibliography}{9}
+\bibitem{dl}
+J. D\"ocker and S. Linz. Orientations without transitive arcs
+for cubic graphs and phylogenetic networks. 2026.
+\href{https://arxiv.org/abs/2608.28654}{arXiv:2608.28654}.
+
+\bibitem{blmop}
+C. Binucci, G. Liotta, F. Montecchiani, G. Ortali, and T. Piselli.
+On the parameterized complexity of computing $st$-orientations
+with few transitive edges. \emph{Journal of Graph Algorithms
+and Applications} 29(1), 247--266, 2025.
+\href{https://doi.org/10.7155/jgaa.v29i1.2921}{doi:10.7155/jgaa.v29i1.2921}.
+\end{thebibliography}
+\end{document}
