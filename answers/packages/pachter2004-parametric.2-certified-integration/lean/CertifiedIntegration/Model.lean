@@ -37,7 +37,7 @@ theorem exponent_degree (i j : ι) : (∑ k, exponent i j k) = Fintype.card ι :
             ∑ k ∈ Finset.univ.erase j, (if k = j then 0 else 1) :=
         (Finset.add_sum_erase Finset.univ _ (Finset.mem_univ j)).symm
       _ = (Finset.univ.erase j).card := by
-        simp only [if_pos rfl, zero_add]
+        simp only [ite_true, zero_add]
         calc
           (∑ k ∈ Finset.univ.erase j, if k = j then (0 : ℕ) else 1) =
               ∑ _k ∈ Finset.univ.erase j, (1 : ℕ) := by
@@ -56,7 +56,7 @@ theorem replacement_monomial (p : ι → ℝ) (i j : ι) :
   have hpoint (k : ι) : p k ^ exponent i j k =
       (if k = j then 1 else p k) * (if k = i then p k else 1) := by
     unfold exponent
-    split_ifs <;> simp [pow_add]
+    split_ifs <;> simp [pow_two]
   simp_rw [hpoint]
   rw [Finset.prod_mul_distrib, product_replace p j 1]
   simp [replacement, mul_comm]
@@ -70,7 +70,7 @@ theorem replacement_le_iff (p : ι → ℝ) (hp : ∀ k, 0 < p k) (i j : ι) :
   have hprod : 0 < ∏ k ∈ Finset.univ.erase j, p k :=
     Finset.prod_pos (fun k _ => hp k)
   rw [replacement, baseline_factor p j]
-  exact mul_le_mul_right hprod
+  exact mul_le_mul_iff_left₀ hprod
 
 theorem likelihood_sum (E : Finset (ι × ι)) (p : ι → ℝ)
     (h : Explanation E) : (∑ y : ι → Bool, likelihood E p h y) = 1 := by
@@ -188,6 +188,6 @@ theorem tropical_cone_iff (E : Finset (ι × ι)) (w : ι → ℝ) :
     exact (add_le_add_iff_right _).mp hcost
   · intro h e he
     rw [hfactor e.2, tropicalRival]
-    exact add_le_add_right (h e he) _
+    exact add_le_add_left (h e he) _
 
 end CertifiedIntegration
