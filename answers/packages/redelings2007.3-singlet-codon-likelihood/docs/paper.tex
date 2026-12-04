@@ -1,0 +1,278 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1.10in]{geometry}
+\emergencystretch=1em
+\newtheorem{theorem}{Theorem}
+\title{Exact triplet substitution likelihood on a singlet tree alignment}
+\author{The-Anh Vu-Le\\\small Research directed by The-Anh Vu-Le with Codex assistance}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A singlet alignment can split the coordinates of an ancestral codon
+without making its surviving bases evolve independently. We give a
+normalized substitution likelihood for a fixed rooted tree and a nucleotide
+alignment with specified ancestral row lengths and reading phases.
+An edge evolves each parental triplet jointly and transmits exactly the
+matched coordinates. Insertions, deletions and phase changes can occur
+at any alignment column. A scan evaluates the likelihood in time linear
+in the number of columns at fixed taxon count. It reduces to ordinary
+codon pruning on a codon-preserving alignment and retains correlations
+that independent singlet marginals discard.
+\end{abstract}
+
+\section{Problem and published work}
+Redelings and Suchard \cite[pp.~3, 7 and 17]{rs} write the joint likelihood
+as a substitution term \(P(Y\mid A,T,\Theta)\) multiplied by an alignment
+prior. Their latent alignment \(A\) includes wildcard rows giving the
+positions and lengths of the ancestral sequences. They ask for a
+substitution term that uses codon frequencies and distinguishes
+synonymous from nonsynonymous changes while keeping the singlet
+alignment. Collapsing nucleotide columns to triplet symbols couples
+the substitution model to an indel rule which cannot start or end a gap
+inside a codon.
+
+Garc\'ia Mesa, Zhu and Cartwright \cite[Materials and Methods, Model,
+Figs.~2--3]{coati} compose a codon substitution transducer with a
+nucleotide indel transducer for pairwise alignment. Their full model
+carries a whole codon through substitution before indels on the
+reference-to-query path. Their fixed-alignment command scores the
+marginal pairwise approximation. The software offers both a
+Muse--Gaut kernel \cite{mg} and an empirical codon kernel \cite{khs}.
+Their published multiple-sequence wrapper uses the pairwise model to
+align to a reference. The construction below instead computes a sum
+over ancestral codons in a fixed tree alignment with internal-node rows.
+
+\section{A normalized conditional model}
+Let \(T=(V,E)\) be a rooted tree and \(A\) a fixed row-by-column pattern
+of presence and absence at every node, including ancestral nodes.
+A parent and child position are matched when both are present in the
+same column on their edge. A child-only position is inserted, and a
+parent-only position is deleted on that edge. The ungapped positions in
+each row are ordered and grouped into consecutive triplets starting
+with a supplied reading phase. A partial triplet at a row end is padded
+with virtual positions that are not alignment columns. No empty triplets
+are added. In a coding application the letters and the translation map
+can be biological, but the mathematics uses a finite alphabet \(\Sigma\)
+and a fixed map \(\tau\) from triplets to labels. Examples and checks use
+abstract letters and labels.
+
+Let \(\mathcal C=\Sigma^3\), with \(d=|\mathcal C|\). Assign a known
+root triplet distribution \(\pi\) and an edge kernel \(K_e\) on
+triplets. To use codon frequencies and different substitution categories,
+one may set \(K_e=\exp(t_eQ)\) where, for \(c\ne c'\),
+\[
+Q(c,c')=
+\begin{cases}
+ r(c,c')\pi(c')\,\omega^{1_{\tau(c)\ne\tau(c')}} &
+   \text{if one coordinate changes},\\
+ 0 & \text{otherwise}.
+\end{cases}
+\]
+The rates \(r\ge0\) are symmetric, \(\omega>0\), and the diagonal makes
+rows sum to zero. The products \(\pi(c)Q(c,c')\) are symmetric.
+This is an explicit reversible triplet generator with a nonsynonymous
+multiplier. The synonymous distinction applies within the edge proposal. Letter
+regrouping due to a gap is a separate operation. The following
+construction also works for any row-stochastic
+\(K_e\). Supply probability masses \(h_{v,j}\) on \(\Sigma\) for inserted
+and virtual positions, for example positional marginals of \(\pi\).
+
+At the root, draw each variable \(X_{v,i}\) independently from \(\pi\),
+where \(X_{v,i}\) is the completed triplet of group \(i\) in row \(v\).
+Given a parental triplet \(X_{u,i}\), draw a proposed triplet \(Z_{e,i}\)
+independently on each outgoing edge \(e=(u,v)\), with distribution
+\(K_e(X_{u,i},\cdot)\). A matched child letter equals the corresponding
+coordinate of that proposal. Unmatched coordinates of the proposal
+are not transmitted. Independently draw inserted and child padding
+letters from the specified \(h\). Each child position has exactly one
+supplier. The resulting child row is regrouped using its own phase.
+The sampling operation changes which letters form a child triplet when
+an indel interrupts the inherited grouping.
+
+\begin{theorem}[Likelihood and non-boundary gaps]
+For every fixed \(A,T\), the construction is a normalized law on the
+observed tip letters, with the ancestral letters integrated out.
+It can be evaluated as a finite sum of products over the variables
+\(X,Z\), using root factors, transition factors, matched-coordinate
+equalities, insertion or padding masses, and tip observation indicators.
+There is no requirement that an alignment gap be at a codon boundary,
+have length divisible by three, or preserve relative phase.
+\end{theorem}
+\begin{proof}
+The draws are chronological from the root. Given parental triplets,
+the proposed triplets and newly emitted letters each have a normalized
+distribution. Match equalities assign each remaining child letter once.
+This proves normalization recursively, including empty rows and
+partially padded ends. The only factors at a gap are an omitted
+transmission or a separate insertion mass. No factor rejects a gap
+because of its phase. In the joint density, the variables \(X,Z\) and
+the matches reproduce the sampling probabilities term by term.
+Summation over their unobserved coordinates gives the stated likelihood.
+\end{proof}
+The construction is conditional on \(A\) and does not specify its indel
+prior. If all root masses, branch-kernel entries and insertion masses are
+positive, every permitted nucleotide observation has positive likelihood
+for any such pattern. Zeros in a chosen kernel or restrictions on
+descendant triplets can instead make a particular observation impossible.
+
+A model on sense codons can be used without treating forbidden triplets
+as valid observations. Use its transition matrix on the allowed subset
+\(\mathcal C_0\subseteq\mathcal C\), extend it with arbitrary stochastic
+rows at forbidden inputs and no transitions out of \(\mathcal C_0\) from
+allowed inputs, and use a root prior supported on \(\mathcal C_0\).
+Condition on every completed \(X\) lying in \(\mathcal C_0\).
+Add one indicator factor per completed triplet. The normalized
+likelihood is the ratio of the resulting data likelihood and the sum
+with observation indicators removed, when the denominator is positive.
+The arbitrary rows at forbidden inputs drop out. This conditioning
+may depend on the fixed alignment and tree, and must be recomputed if
+either changes.
+
+\begin{theorem}[Reduction to codon pruning]
+If all edges match all positions coherently by triplet, there is no
+padding, and there are no insertions or deletions, the likelihood is
+exactly ordinary codon pruning on the aligned triplets. The
+sense-codon version with the indicated support condition agrees with
+pruning on the sense-codon alphabet.
+\end{theorem}
+\begin{proof}
+The three matches along an edge force all three coordinates of
+\(Z_{e,i}\) to equal the corresponding child's \(X_{v,i}\).
+Summation of \(Z_{e,i}\) gives exactly \(K_e(X_{u,i},X_{v,i})\).
+Different blocks no longer share any latent variable. Each block is
+therefore the standard rooted Markov tree likelihood. With the
+restricted transition law every completed node codon is already
+allowed in this case, making the conditioning probability one.
+\end{proof}
+
+\section{Exact computation by scanning columns}
+In each row, the lifetime of a triplet is the closed span of its real
+alignment columns. Its variable is introduced at the first column
+and retained through the last. In the simplest computation, each
+proposed \(Z_{e,i}\) has the same lifetime as its parental triplet.
+At the first column evaluate the joint factor with the parent.
+At every matching column evaluate the single coordinate equality.
+An insertion, padding, root or observation factor is unary and can be
+evaluated at any column within the lifetime of its variable.
+All-gap columns may be skipped.
+
+\begin{theorem}[Exact frontier bound]
+For every column \(j\), let \(w_j\) count the triplets and proposals whose
+lifetimes contain \(j\), and \(w=\max_j w_j\). If there are \(N\) alignment
+columns, the likelihood is computable in
+\[
+O\!\left((|V|+|E|)\sum_{j=1}^N d^{w_j}\right)
+\quad\text{arithmetic operations}.
+\]
+The computation uses \(O(d^w)\) working table entries and
+\(w\le |V|+|E|\). This space bound excludes input and stored kernels. It also applies to the two sums of the
+sense-codon likelihood.
+\end{theorem}
+\begin{proof}
+At a column, extend a table by assigning each newly active variable to
+each of its possible triplets. Multiply the factors that are assigned to
+that column. Sum out every variable whose last column is the current
+one. For each surviving assignment the table equals the sum over all
+past variables of the product of processed factors with their assigned
+values. Extension, factor multiplication and summation preserve this
+invariant, and after the last column the remaining scalar is the
+likelihood.
+
+A match touches only its parent proposal and child triplet at the
+same column. A proposal's transition touches its parent at the same
+first column. Thus no factor needs a variable outside its lifetime.
+There is at most one active triplet for each row because triplet groups
+are consecutive in the ungapped order. An edge has at most one active
+proposal for that reason applied to its parent row. This gives the bound
+on \(w\). Extension and summation can each be done by enumeration of
+assignments to that column's active variables, of size at most \(d^{w_j}\).
+There are at most a constant times \(|V|+|E|\) such operations and
+factors per column, since triplet length is fixed.
+\end{proof}
+
+A proposal with no transmitted coordinate sums to one. If exactly one
+coordinate is transmitted, its single-coordinate marginal gives a
+factor on the parent and child triplets at the matching column, avoiding
+the auxiliary variable. For two or three transmitted coordinates
+the proposal need only live from the first through last match.
+The transition can be evaluated at that first match while the parent
+triplet is still active. These replacements are exact because each
+removed coordinate appears only in its proposal's kernel.
+When no triplet is active on both sides of a cut, no factor crosses
+that cut, giving independent blocks for multiplication.
+Both improvements evaluate the same likelihood.
+
+\section{A synthetic gap with surviving dependence}
+Take letters \(0,1\) and a stationary root triplet law that assigns
+weight 4 to triples with equal first and third coordinates and weight
+1 otherwise. This law is strictly positive. Take any branch kernel
+that leaves that law stationary. With a single parental triplet,
+retain its first and third coordinates, delete the middle coordinate,
+and observe the two child letters, leaving its required padding virtual.
+The predicted probability of two zeros is \(2/5\), since the first and
+third coordinates come from one stationary proposed triplet. Each has
+singlet zero probability \(1/2\). Using independent singlet likelihoods
+would give \(1/4\) for the same observation. The example only removes
+one coordinate and does not rely on a particular gap-time process.
+In general the mixed positions in a descendant can also couple
+different parental codons in its descendants.
+
+\section{Root orientation}
+The branch proposal kernels may be reversible even when the complete
+conditional likelihood depends on root orientation. In the previous
+example, let the short row use the first two coordinates of its triplet
+for its real positions, and use a uniform independent mass for the
+insertion into the middle of the long row. With the long row at the root,
+the probability that its three real letters are zero is \(1/5\). With the
+short row at the root, its first two proposal coordinates are independent
+fair letters by stationarity. The third real letter of the long row is
+the second transmitted coordinate, and the remaining letter is the
+independent insertion. Thus the probability that all real letters of the
+long row are zero is \(1/8\). This marginal demonstrates dependence on
+the root even with any stationary reversible triplet kernel. To treat the
+long row as a leaf observation in both orientations, one can attach an
+identical observed copy to it with a gap-free identity edge.
+
+For a supplied unrooted tree with an orientation prior on a finite set
+of candidate vertex roots, use the prior-weighted sum of the conditional
+likelihoods. Each term is normalized, so this mixture is also normalized.
+Each orientation requires one scan (two for a conditioned support law).
+For a coherently codon-aligned tree, common reversible kernels and their
+shared equilibrium root distribution recover the same pruning likelihood
+in every orientation. This follows by moving the root across one edge
+and replacing the product of its root probability and transition by the
+reverse product using detailed balance.
+
+
+\newpage
+\section*{Attribution and scope}
+Benjamin D. Redelings and Marc A. Suchard posed the question.
+Codex assisted with the proof, literature audit, manuscript, synthetic
+checks and Lean draft under The-Anh Vu-Le's direction.
+The proposal-transmission rule is a conditional model with edge proposals evaluated before transmission. A continuous-time
+interleaving of substitutions and indels would specify a different law. The evaluation assumes supplied substitution and insertion masses, phases,
+and a fixed tree alignment including the ancestral row shapes.
+Calibration and empirical comparison remain open. Summing over uncertain alignments or all trees at a growing number of
+taxa remains a separate computational problem. Lean and Comparator were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{rs} B. D. Redelings and M. A. Suchard.
+Incorporating indel information into phylogeny estimation for rapidly
+emerging pathogens. \emph{BMC Evolutionary Biology} 7:40, 2007.
+\href{https://doi.org/10.1186/1471-2148-7-40}{DOI}.
+\bibitem{coati} J. J. Garc\'ia Mesa, Z. Zhu and R. A. Cartwright.
+COATi: statistical pairwise alignment of protein-coding sequences.
+\emph{Molecular Biology and Evolution} 41:msae117, 2024.
+\href{https://doi.org/10.1093/molbev/msae117}{DOI}.
+\bibitem{mg} S. V. Muse and B. S. Gaut.
+A likelihood approach for comparing synonymous and nonsynonymous
+nucleotide substitution rates, with application to the chloroplast genome.
+\emph{Molecular Biology and Evolution} 11:715--724, 1994.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040152}{DOI}.
+\bibitem{khs} C. Kosiol, I. Holmes and N. Goldman.
+An empirical codon model for protein sequence evolution.
+\emph{Molecular Biology and Evolution} 24:1464--1479, 2007.
+\href{https://doi.org/10.1093/molbev/msm064}{DOI}.
+\end{thebibliography}
+\end{document}
