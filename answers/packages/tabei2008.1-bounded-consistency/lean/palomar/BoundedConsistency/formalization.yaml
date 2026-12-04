@@ -1,0 +1,88 @@
+version: v0.4
+project:
+  name: Quadratic sequence-length dependence for bounded MXSCARNA
+  description: Fixed support width for posterior consistency and exact projection of sparse base-pair probabilities.
+  authors: [The-Anh Vu-Le, OpenAI Codex (AI assistance)]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [cs.DS, q-bio.QM]
+  msc2020: [68W32, 92D20]
+sources:
+- title: Quadratic sequence-length dependence for bounded MXSCARNA
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: A fast structural multiple alignment method for long RNA sequences
+  authors: [Yasuo Tabei, Hisanori Kiryu, Taishin Kin, Kiyoshi Asai]
+  type: article
+  relationship: background
+  id: doi:10.1186/1471-2105-9-33
+  location: Equation 3 and Time and memory, pp. 13–14
+- title: Rfold
+  authors: [Hisanori Kiryu, Taishin Kin, Kiyoshi Asai]
+  type: article
+  relationship: background
+  id: doi:10.1093/bioinformatics/btm591
+  location: Methods and Discussion
+- title: ProbCons
+  authors: [Chuong B. Do, Mahathi S. P. Mahabhashyam, Michael Brudno, Serafim Batzoglou]
+  type: article
+  relationship: background
+  id: doi:10.1101/gr.2821705
+  location: Probabilistic consistency transformation
+related_formalizations: []
+status:
+  scope: Eight uncompiled targets on threshold width, product mass, masking and sparse profile projection.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models: [GPT-6]
+    framework: OpenAI Codex
+    tool_setup: Manuscript derivation, primary source audit, exact Python checks and Lean draft.
+fidelity:
+  divergences: >-
+    HMM posterior semantics, the multi-sequence average, published bounded folding,
+    progressive steps and operation counts remain manuscript arguments. The Lean
+    projection uses a column map with a supplied partial inverse and models both filters.
+review:
+  status: agent-reviewed
+  notes: The drafting agent checked the sources and reference arithmetic. Lean and Comparator are deferred.
+alignment:
+  namespace: BoundedConsistencyChallenge
+  statements:
+  - source: Lemma 1, row width
+    lean: BoundedConsistencyChallenge.cutoff_row_card
+    module: BoundedConsistency.Solution
+    status: draft
+  - source: Lemma 1, column width
+    lean: BoundedConsistencyChallenge.cutoff_column_card
+    module: BoundedConsistency.Solution
+    status: draft
+  - source: Lemma 1, entrywise decrease under thresholding
+    lean: BoundedConsistencyChallenge.cutoff_preserves_mass
+    module: BoundedConsistency.Solution
+    status: draft
+  - source: Lemma 1, product closure
+    lean: BoundedConsistencyChallenge.product_preserves_mass
+    module: BoundedConsistency.Solution
+    status: draft
+  - source: Theorem 2, nonzero product enumeration
+    lean: BoundedConsistencyChallenge.sparse_join_exact
+    module: BoundedConsistency.Solution
+    status: draft
+  - source: Lemma 1, entrywise decrease under masked thresholding
+    lean: BoundedConsistencyChallenge.mask_preserves_mass
+    module: BoundedConsistency.Solution
+    status: draft
+  - source: Lemma 1, nested support
+    lean: BoundedConsistencyChallenge.mask_cannot_add_support
+    module: BoundedConsistency.Solution
+    status: draft
+  - source: Theorem 3, dense and scattered profile scores
+    lean: BoundedConsistencyChallenge.projection_exact
+    module: BoundedConsistency.Solution
+    status: draft
