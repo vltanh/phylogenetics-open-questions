@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{Joint identifiability at equal birth and death rates in a binary word process}
+\author{The-Anh Vu-Le \quad with OpenAI Codex assistance}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Xue, Legried and Fan ask whether their joint identifiability theorem for a finite-word process without immigration extends to equal positive insertion and deletion rates. We prove the critical case for a fixed nonempty root word and identify the precise exception at deterministic refresh distributions. Length variances and covariances recover the rooted metric. Two moments of a centered letter count identify the substitution attenuation when the refresh distribution is known. For a root word of length $M$, the first-symbol probabilities at descendant lengths $1,\ldots,M$ determine the ordered word. These formulas also correct the second-moment equation for this process in their Appendix Lemma 3.
+\end{abstract}
+
+\section{Model and statement}
+
+We follow Definition~1 and Theorem~1 of Xue, Legried and Fan \cite{XLF}. On an edge, letters in a finite binary word give birth to new letters immediately to their right at rate $\lambda$ per letter, and disappear at rate $\mu$ per letter. At rate $\nu$, a letter is overwritten with a fresh draw from a common distribution that gives letter $1$ probability $p$. Each newborn letter independently has that distribution. The clocks are independent of the letters. The empty word is absorbing because the model has no immigration or immortal link. All rates are constant across edges. A fixed, nonempty word $x=(x_1,\dots,x_M)$ is placed at the root of a finite rooted binary tree with positive edge lengths. Conditional on the word at a vertex, its descendant edges evolve independently. On the critical diagonal $\lambda=\mu=a>0$. Our positive-rate claims take $\nu>0$ and use any leaf of positive depth. Absolute time and absolute rates can be scaled inversely, so depths and rates below are identified in products.
+
+In the published version, Remark~1 (p.~4) excludes $\lambda=\mu$ and asks whether Theorem~1 still holds there. Their prose parameter domain on p.~5 uses a known interior refresh distribution $p\in(0,1)$ for full joint identifiability. Definition~1 also allows endpoints before the additional hypotheses in the proof. We treat both explicitly.
+
+\begin{theorem}[Critical joint identifiability]\label{thm:main}
+Assume $\lambda=\mu=a>0$ and $M\ge 1$. The laws of the paired lengths at labelled leaves determine the rooted tree with lengths scaled by $a$, as well as $M$. For any leaf $u$ of depth $t>0$, its length law alone determines $at$ using its first two moments. If $p\in(0,1)$ is known, the full word law at that leaf determines $\nu t$ and the ordered root word. After identifying $M,at,\nu t$, the word is determined by the $M$ joint probabilities of first symbol $1$ and leaf length $n$, with the corresponding marginal probabilities of those lengths, for $n=1,\ldots,M$.
+
+For known $p\in\{0,1\}$ the same conclusions hold if the root word contains a letter outside the support of the refresh distribution. Otherwise the word and rooted metric are identified, and the entire joint leaf law is independent of $\nu$.
+\end{theorem}
+
+The result answers the constructive identifiability question for the specified critical model. A related repository draft, \cite{earlier}, already gives critical length and one-letter count recovery, also allowing unknown $p$. Its proofs explicitly leave critical ordered reconstruction outside their scope. Below we derive a simpler moment reduction for known $p$, give the direct finite ordered reconstruction at a single leaf, and prove the metric conclusion.
+
+\section{Critical lengths and the rooted metric}
+
+Let $L_t$ be the word length. For a function $f$ on nonnegative integers its generator is
+\[
+ (\mathcal L f)(n)=\lambda n(f(n+1)-f(n))+\mu n(f(n-1)-f(n)).
+\]
+The second summand is zero at $n=0$. Applying it to $n$ and $n^2$ gives
+\begin{equation}\label{eq:generator}
+ \frac{d}{dt}\E_M L_t=(\lambda-\mu)\E_M L_t,\qquad
+ \frac{d}{dt}\E_M L_t^2=2(\lambda-\mu)\E_M L_t^2+(\lambda+\mu)\E_M L_t.
+\end{equation}
+The use of these test functions is justified by localization and domination by the pure birth process with per-letter birth rate $\lambda$ up to every fixed time. All its moments are finite at finite times. Equation~\eqref{eq:generator} is also the equation on p.~15 of the source, in the proof of Theorem~5. At equal rates it gives
+\begin{equation}\label{eq:length}
+ \E_M L_t=M,\qquad \Var_M L_t=2Mat.
+\end{equation}
+In contrast, the displayed ODE in the Appendix Lemma~3 (pp.~30--31 of the published paper) specializes to $d\E_M L_t^2/dt=a\E_M L_t^2+4a\E_M L_t+a$. That would give a positive derivative even from the absorbing empty word. For $M\ge1$, the moment formula compatible with Definition~1 is $at=\Var(L_t)/(2M)$.
+
+For leaves $u,v$ let $w$ be their most recent common ancestor and $t_w$ its depth. The critical conditional expected length at either leaf given the word at $w$ is $L_w$. Conditional independence and total covariance give
+\begin{equation}\label{eq:cov}
+ \Cov(L_u,L_v)=\Var(L_w)=2Ma t_w.
+\end{equation}
+In particular the diagonal, interpreted as variance, gives the scaled leaf depths. For explicit reconstruction, attach an interval $[0,a t_u]$ to every labelled leaf $u$, with coordinate measured from the root. Identify two points at the same depth $h$ precisely when $h\le\Cov(L_u,L_v)/(2M)$. In any source tree the two root-to-leaf paths coincide exactly on that depth interval, so their quotient reconstructs the metric tree, including the root. The positive-edge binary tree is recovered by taking vertices at branch points, endpoints and the root. Edges of zero length or unmarked unary subdivision vertices would instead be recoverable only as the corresponding metric quotient.
+
+\section{Two centered-count moments}
+
+Write $t$ for the leaf depth, $h=at$, $s=e^{-h}$, $r=e^{-\nu t}$ and $u=sr$. Let $X$ count the letters $1$ at that leaf, $Y=X-pL_t$, and $d_i=x_i-p$. Descendants of the initial letters form independent families. The word is their ordered concatenation, because birth inserts immediately after the parent letter and death preserves the order of the remaining letters. The original letter in a family, if extant, is its first letter. Its indicator $J_i$ of survival has probability $s$. Conditional on the untyped birth and death history, all surviving letters other than the original founders have independent marks with law $(1-p,p)$. The indicator value of an original founder has conditional mean $p+rd_i$ given its survival, independently between surviving founders and of the other marks. These assertions follow because all new letters start from the refresh law, and the substitution clocks and symbol draws are independent of the birth and death history.
+
+Let $m=\E Y$ and $B=p(1-p)M$. The first conditional moment is $r\sum_i J_i d_i$. The variance of the conditional mean is $r^2s(1-s)\sum_i d_i^2$, using independence of the $J_i$ across families. The expected conditional variance is $B+s r(1-2p)\sum_i d_i-s r^2\sum_i d_i^2$. Therefore
+\begin{equation}\label{eq:centered}
+ m=u\sum_i d_i,\qquad
+ A:=B+(1-2p)m-\Var Y=u^2\sum_i d_i^2.
+\end{equation}
+For binary letters, $\sum_i d_i^2=B+(1-2p)\sum_i d_i$. Hence
+\begin{equation}\label{eq:quadratic}
+ Bu^2+(1-2p)mu-A=0.
+\end{equation}
+For $0<p<1$, both $A$ and $B$ are strictly positive. The quadratic has exactly one positive root, since its two real roots have negative product. Recover $\nu t=-\log u-h$. If $p\in\{0,1\}$ and some $d_i\ne0$, all nonzero $d_i$ have the same sign, so $(1-2p)m>0$ and \eqref{eq:quadratic} instead gives $u=A/((1-2p)m)$. If $p$ is deterministic and all $d_i=0$, all descendants have that same symbol and no substitution changes the word. This case is detected by $m=0$ at an endpoint, and the known length $M$ recovers the word. Empty ancestors would be absorbing for every choice of all rates and are excluded throughout.
+
+\section{Finite ordered reconstruction from one leaf}
+
+Fan and Roch \cite[Lemma 2]{FR} give a first-symbol Vandermonde reconstruction under subcritical TKF91 with an immortal link. The source's Theorem~4 specializes that approach to the model without immigration at unequal rates, using the law after further evolution at several later times. Here one observation-time law gives a finite coefficient identity using the same family ordering principle. The length-based negative result of Fan, Legried and Roch \cite[Theorem 1]{FLR} concerns consistent distance estimation from one set of leaf lengths under stationary subcritical TKF91 in a near-critical asymptotic regime. The claims here concern population laws at exact criticality for a fixed root word.
+
+Let $Z_t$ be the size of one founder's family at time $t$. Its probability generating function $G_t(z)=\E(z^{Z_t})$ has initial value $G_0(z)=z$ and solves
+$\dot G_t=a(G_t-1)^2$ by first-event decomposition. For the fixed observation time write
+\[
+ D(z)=1+h(1-z),\quad N(z)=h+(1-h)z,\quad
+ G(z)=\frac{N(z)}{D(z)},\quad q=G(0)=\frac{h}{1+h}.
+\]
+Conditional on the founder staying alive, its birth times are a rate-$a$ Poisson process independent of its lifetime. The family sizes descended from those birth events are independent copies with remaining time $t-\tau$. The Poisson generating functional gives
+\begin{align}
+ H(z)&:=\E[z^{Z_t}\mathbf 1_{\{\text{founder survives}\}}]\nonumber\\
+ &=s z\exp\left(a\int_0^t (G_v(z)-1)\,dv\right)=\frac{s z}{D(z)}.\label{eq:alive}
+\end{align}
+The last equality follows by integrating $(G_v(z)-1)=-(1-z)/(1+av(1-z))$.
+
+Set $F(z)=\E[(\mathbf 1_{\{\text{first}=1\}}-p)z^{L_t}\mathbf 1_{\{L_t>0\}}]$, using value zero on empty outputs. Conditional on all family sizes and all structural events, the first symbol's centered mean is zero unless the original founder of the first nonempty family survives. If it survives in family $i$, its centered mean is $r d_i$. The previous $i-1$ families must be empty and the later families contribute their unrestricted length generating functions. Thus
+\[
+ F(z)=r H(z)\sum_{i=1}^{M} d_i q^{i-1}G(z)^{M-i}.
+\]
+Multiplying by a common denominator gives the polynomial identity
+\begin{equation}\label{eq:finite}
+ W(z):=\frac{D(z)^M F(z)}{u z}
+ =\sum_{i=1}^{M}d_i q^{i-1}N(z)^{M-i}D(z)^{i-1}.
+\end{equation}
+Write $F(z)=\sum_{n\ge1}f_n z^n$, where
+$f_n=\Pr(L_t=n,\text{first}=1)-p\Pr(L_t=n)$. The polynomial $W$ has degree at most $M-1$, so only $f_1,\ldots,f_M$ are needed to compute it. The $M$ displayed products form a basis for polynomials of degree at most $M-1$. Indeed $D$ and $N$ are independent linear forms in $(1,z)$ with coefficient determinant $(1+h)(1-h)+h^2=1$. Invert the coordinate change on homogeneous degree $M-1$. In coordinates $(A,B)=(D(z),N(z))$, the homogeneous polynomial associated with $W$ is obtained by substituting
+\[
+ (1,z)\longmapsto ((1-h)A+hB,\,-hA+(1+h)B)
+\]
+into the homogenization of $W$. The coefficient of $A^{i-1}B^{M-i}$ is $d_i q^{i-1}$. Here $q>0$ since $h>0$. Divide by it to the appropriate power and add $p$ to recover every bit. This completes Theorem~\ref{thm:main}. The finite coefficient calculation uses $O(M^3)$ arithmetic operations by dense matrix assembly and elimination or by direct expansion. This count concerns exact population inputs, and does not bound the sample size or numerical precision required for a statistical estimator.
+
+\begin{corollary}[Distinguishing the diagonal]
+If positivity of the indel rates is known and equality of the rates is not, the first three length moments of any positive-depth leaf distinguish the critical diagonal from unequal rates for $M\ge1$.
+\end{corollary}
+\begin{proof}
+In the length family PGF with $\lambda,\mu>0$, put $\beta=e^{(\lambda-\mu)t}$ and let $c=\lambda(\beta-1)/(\lambda-\mu)$ for unequal rates and $c=h$ at equality. In a neighborhood of $z=1$, writing $w=z-1$, the PGF is $1+\beta w/(1-cw)$ by solving the length backward equation. This identity includes the critical expression above. For a root of length $M$ let $C_j$ be the $j$th derivative at $z=1$ of the log length PGF. The three derivatives are $C_1=M\beta$, $C_2=M(2\beta c-\beta^2)$ and $C_3=M(6\beta c^2-6\beta^2c+2\beta^3)$. Eliminating $c$ gives $2C_3/C_1-3(C_2/C_1)^2=\beta^2$. This already appears in regular coordinates in \cite[Lemma 3.3]{earlier}. The positive depth ensures $\beta=1$ if and only if $\lambda=\mu$.
+\end{proof}
+
+\section{Verification scope}
+
+The reference implementation inverts \eqref{eq:finite} in rational arithmetic. Independent checks form exact joint first-symbol and length coefficients by enumerating founder sizes, check the recovered letters including both deterministic refresh cases, and verify the length and attenuation identities. Lean records the critical length inversion, covariance formula abstracted over a finite conditional law, centered moment uniqueness and the finite polynomial linear-independence statement. The continuous-time derivations, tree reconstruction and generation of the finite observations are paper-level. The four Lean proofs are unfinished.
+
+\begin{thebibliography}{9}
+\bibitem{XLF} A. Xue, B. Legried, and L. W.-T. Fan.
+\emph{Joint Identifiability of Ancestral Sequence, Phylogeny, and Mutation Rates Under an Indel Model}.
+Journal of Computational Biology, 2026.
+\href{https://doi.org/10.1177/15578666261504447}{doi:10.1177/15578666261504447}.
+See Definition 1, Remark 1, Theorem 1, Section 4.4, and Appendix Lemma 3.
+\bibitem{FR} W.-T. Fan and S. Roch.
+\emph{Statistically consistent and computationally efficient inference of ancestral DNA sequences in the TKF91 model under dense taxon sampling}.
+Bulletin of Mathematical Biology 82, 21, 2020. \href{https://doi.org/10.1007/s11538-020-00693-3}{doi:10.1007/s11538-020-00693-3}.
+\bibitem{FLR} W.-T. L. Fan, B. Legried, and S. Roch.
+\emph{Impossibility of consistent distance estimation from sequence lengths under the TKF91 model}.
+\href{https://arxiv.org/abs/2005.11625}{arXiv:2005.11625}.
+\bibitem{earlier} The-Anh Vu-Le, with OpenAI Codex assistance.
+\emph{Joint TKF parameter recovery and zero-insertion fibre classification}.
+Repository draft, question \texttt{xue2026.4}, version at pull request \#206.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/206}{Repository record}.
+\end{thebibliography}
+\end{document}
