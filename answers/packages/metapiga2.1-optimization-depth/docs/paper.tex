@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{What partial optimization can change in a topology likelihood barrier}
+\author{Formal Phylogenetics project\\The-Anh Vu-Le, project direction\\OpenAI Codex, AI-assisted research and drafting}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Helaers and Milinkovitch ask whether avoiding optimization at each
+topology makes likelihood valleys shallower. For a fixed topology
+move graph, projection of joint topology--parameter paths gives a
+sharp one-sided comparison from an optimized incumbent. We provide
+a finite-state Metropolis exit bound, exact interval certificates
+for profiled depths, and a Jukes--Cantor example where carrying
+parameters makes the valley strictly deeper at identical endpoints.
+The comparison leaves proposal cost and performance of complete
+stochastic heuristics to separate analysis.
+\end{abstract}
+
+\section{Which search is being compared}
+
+MetaPIGA v2.0 contrasts fully optimizing nuisance parameters
+within each topology step with stochastic moves changing topology
+and parameters throughout the run~\cite[p.~2]{meta}. It
+also separately notes that simulated annealing accepts decreases
+with positive probability. To compare the likelihood barriers
+induced by those two evaluation conventions, fix the starting
+topology, target topologies, parameter domain, and allowed topology
+moves. We allow all joint moves whose projections are among those
+topology moves. Proposal rates and the cost of likelihood
+evaluations can differ. An exponent comparison at fixed low
+temperature makes a statement about crossing a valley under
+specified transitions. It does not compare wall-clock performance
+of different optimization programs.
+
+Let $G$ be a finite graph of topologies and $F(T)=
+\sup_\theta \ell(T,\theta)$ the profiled log likelihood on its
+vertices. Let $S$ be the start and $B$ a nonempty set of reachable
+target topologies disjoint from $S$. For a score table $f$ write
+\[
+ C_f(S,B)=\max_{\gamma:S\to B}\min_{v\in\gamma} f(v),
+ \qquad D_f(S,B)=f(S)-C_f(S,B).
+\tag{1}
+\]
+The maximum can be taken over simple paths. This is the
+log-likelihood sign convention for the standard communication
+height in simulated annealing~\cite[p.~313]{hajek}. We hold $B$
+fixed when comparing methods. The choice of $B$ can in
+particular be the set of topologies with improved profiled scores.
+
+\section{Projection and temperature}
+
+\begin{theorem}\label{projection}
+Let $J$ be a joint-state graph of topology and parameter pairs.
+Every joint edge either preserves topology or projects to an edge
+of $G$. Take a start $x$ projecting to $S$ and a joint goal set
+$B'$ projecting into $B$. If $B'$ is reachable from $x$ and
+$e=F(S)-\ell(x)$, then
+\[
+ C_\ell(x,B')\le C_F(S,B),\qquad
+ D_\ell(x,B')\ge \max\{0,D_F(S,B)-e\}.
+\tag{2}
+\]
+In particular the depth from an optimized incumbent cannot
+decrease on the joint graph.
+\end{theorem}
+\begin{proof}
+Project any joint path and remove stutters or loops. The minimum
+profiled score on the projected path is at least the minimum
+joint score. Taking the best joint path and then subtracting
+its minimum from the start score gives (2).
+\end{proof}
+
+At a given threshold $h$, the exact connectivity test in the
+joint graph is obtained by contracting each connected component
+in each topology's within-fiber superlevel graph. Put an edge
+between two components if the joint graph has an allowed edge
+between them at scores at least $h$. This contraction preserves
+reachability, by concatenating paths within components between
+their entry and exit vertices. It gives the exact condition for
+a projected route to lift at height $h$. Merely having a good
+score somewhere in each topology is a weaker condition.
+
+\begin{theorem}\label{met}
+On a finite joint graph let $Q$ be a symmetric proposal kernel
+and use the Metropolis kernel at inverse temperature $\beta$.
+For $h<\ell(x)$ suppose every path from $x$ to $B'$ meets
+a score at most $h$. Let $A$ be the component of $x$ at scores
+strictly greater than $h$. For any integer $m\ge 0$,
+\[
+ \Pr_x(\tau_{B'}\le m)
+ \le m\left(\sum_{u\in A,v\notin A}Q(u,v)\right)
+     \exp[-\beta(\ell(x)-h)].
+\tag{3}
+\]
+\end{theorem}
+\begin{proof}
+The stationary weight $\pi(u)\propto\exp(\beta\ell(u))$
+gives $\Pr_x(X_i=u)\le\pi(u)/\pi(x)$ for all $i$ by
+stationarity. Every edge leaving $A$ has arrival score at
+most $h$. Detailed balance gives
+$\pi(u)P(u,v)=Z^{-1}Q(u,v)\exp(\beta\min\{\ell(u),\ell(v)\})$.
+Summing the probability of exits over edges and times proves
+(3), since a visit to $B'$ requires an exit.
+\end{proof}
+
+The temperature bound applies using $h=C_F(S,B)$ when the
+incumbent's score is above that height. It gives an obstruction
+shared by joint searches preserving the same topology moves.
+A better proposal may change the set of projected moves or the
+frequency with which high-scoring connections are tried.
+
+\section{Partially evaluated score tables}
+
+Let $s(T)=F(T)-e_T$ be scores from a fixed set of partial
+optimizations, with $0\le e_T\le\eta$. Then
+\[
+ \max(0,D_F-e_S)\le D_s\le D_F+\eta-e_S .
+\tag{4}
+\]
+The best bottleneck over paths is monotone in its scores and
+changes by at most $\eta$, while the anchor's loss is exactly
+$e_S$. Thus a lower partial score at the anchor can reduce
+the measured depth. Lowering scores at competing bridges can
+increase it.
+
+More generally given sound intervals $[L(T),U(T)]$ for
+all $F(T)$, define $\Lambda_f$ as the best bottleneck with
+the start vertex omitted from the minimum. Paths are simple
+and include at least one other vertex. Therefore $D_f$ is
+$\max\{0,f(S)-\Lambda_f\}$ and depends on $f(S)$
+separately from the other scores.
+
+\begin{proposition}\label{interval}
+The sharp bounds from the interval table alone are
+\[
+ \max\{0,L(S)-\Lambda_U\}
+ \;\le D_F\le\;
+ \max\{0,U(S)-\Lambda_L\}.
+\tag{5}
+\]
+Both endpoints are attained by score tables inside the given
+intervals. Set $F(S)=L(S)$ and other scores to their upper
+bounds for the lower endpoint, and reverse those choices for
+the upper endpoint.
+\end{proposition}
+
+The widest-path algorithm computes $\Lambda$ by a max-priority
+queue of best bottlenecks, relaxing neighbors by the minimum
+of their score and the extracted value. The usual label-setting
+argument proves correctness and gives $O((|V|+|E|)\log|V|)$
+operations. Widest paths themselves are classical~\cite{pollack}.
+At a prescribed threshold, two reachability tests suffice.
+A path using lower bounds certifies passage. If the upper-bound
+graph has no path, its start component certifies separation.
+Otherwise refine an uncertain score on an upper-bound witness
+path. With converging per-vertex intervals, this process
+terminates when the threshold differs from all exact scores:
+any repeatedly selected interval eventually resolves its
+comparison, and only finitely many vertices are present.
+
+For a Jukes--Cantor fit, such intervals can be computed on a
+compact rate box with a positive minimum substitution probability.
+For each edge with $p_e\in[l_e,u_e]$, replace each transition
+entry in pruning by its maximum over that interval. Its row
+sum is $1+u_e-l_e$. The resulting pruning gives an upper
+probability for every pattern. Its excess over the true
+pattern probability at any point of the box is at most
+$\prod_e(1+u_e-l_e)-1$, since the majorant dominates every
+ancestral assignment and that product is its total mass.
+A fitted point gives a lower bound on log likelihood. Subdivide
+parameter boxes and take the maximum of their upper bounds.
+All positive-count pattern probabilities are bounded away from
+zero on the specified compact domain, so the log-likelihood
+bounds converge. With rational endpoints one can equivalently
+use products of rational site probabilities before taking logs.
+The graph procedure certifies a barrier or threshold decision
+before requiring exact numerical fits at every vertex.
+
+\section{A four-taxon Jukes--Cantor example}
+
+Use 112 columns over the four abstract states, with counts
+$(59,5,11,10,7,6,2,12)$ for patterns
+$0000,0011,0101,0110,1000,0100,0010,0001$.
+Use the full three-vertex quartet NNI graph. The parameter
+grid contains two vectors of substitution probabilities, stated
+in units of $1/100$ in pendant order $0,1,2,3$ followed by the
+internal edge:
+\[
+ \theta_0=(1,35,10,2,4)/100,\qquad
+ \theta_1=(10,1,7,2,10)/100.
+\]
+A topology step carries its parameter vector forward. A
+parameter step at a fixed topology changes between these two
+vectors. The profile maximizes over the same two vectors at
+each topology. Here $T_k$ is the split with $\{0,k\}$ on one side.
+
+\[
+\begin{array}{c|rr}
+ &\theta_0&\theta_1\\\hline
+ T_1&-478.137384&-482.950132\\
+ T_2&-465.862366&-469.888257\\
+ T_3&-485.865846&-460.399715
+\end{array}
+\]
+From $(T_2,\theta_0)$ to $(T_3,\theta_1)$ the profiled
+graph can take a single improving step. Every first joint move
+loses likelihood. Changing parameters first and then taking
+the NNI gives the best bottleneck, with strictly positive depth
+$4.025890615\ldots$ in log-likelihood units. Starting at the
+underoptimized $(T_2,\theta_1)$ would give immediate ascent.
+All score inequalities follow from exact rational products
+of site probabilities. The native IQ-TREE 2.3.6 fixed-length
+JC evaluator agrees with all six log likelihoods to its
+reported precision.
+
+This example concerns the stated discrete parameter rule, a
+case where the two searches have identical parameter domains.
+The general obstruction in (2) applies also to a continuous
+domain and continuous parameter paths with the same
+projection property. The paper's MetaPIGA annealing and
+population heuristics can differ in starting states,
+operators, proposal probabilities, and evaluation cost.
+Comparative performance of their released implementations
+is outside this result.
+
+\begin{thebibliography}{8}
+\bibitem{meta} R. Helaers and M. C. Milinkovitch,
+MetaPIGA v2.0: maximum likelihood large phylogeny estimation
+using the metapopulation genetic algorithm and other stochastic
+heuristics. \emph{BMC Bioinformatics} 11 (2010), 379.
+\href{https://doi.org/10.1186/1471-2105-11-379}{doi:10.1186/1471-2105-11-379}.
+\bibitem{hajek} B. Hajek, Cooling schedules for optimal annealing.
+\emph{Math. Oper. Res.} 13 (1988), 311--329.
+\href{https://doi.org/10.1287/moor.13.2.311}{doi:10.1287/moor.13.2.311}.
+\bibitem{pollack} M. Pollack, The maximum capacity through a network.
+\emph{Operations Research} 8 (1960), 733--736.
+\href{https://doi.org/10.1287/opre.8.5.733}{doi:10.1287/opre.8.5.733}.
+\end{thebibliography}
+\end{document}
