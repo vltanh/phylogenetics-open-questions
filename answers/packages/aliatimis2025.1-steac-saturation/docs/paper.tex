@@ -1,0 +1,348 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf1}
+\title{Saturation and whole-locus deletion in STEAC}
+\author{Formal Phylogenetics research draft\\
+\small Research direction: The-Anh Vu-Le. Derivation, checks and drafting assisted by OpenAI Codex.}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We quantify the joint site-length and locus-count regime where
+per-locus Jukes--Cantor corrections saturate. The probability of any
+saturation in a fixed-taxon locus has a sharp power law whose
+constant depends on the gene tree's last split. This yields a sharp
+all-finite threshold for unfiltered STEAC. The whole-locus deletion
+rule in the published algorithm is consistent on a rooted trio for
+every fixed locus length at least two and is consistent on general
+fixed clock trees when locus length and count both grow. For one
+locus on a trio, METAL with uniform ties has strictly better expected
+topology accuracy than deletion with a topology-independent fallback.
+\end{abstract}
+
+\section{Estimators and source scope}
+
+Aliatimis et al.\ \cite[pp.~11, 15, 43]{aliatimis} conjecture uniform
+inferiority of STEAC to METAL for all positive mutation rates when
+gene tree distances are estimated from sequences. Their evaluation
+uses rooted UPGMA and compares mean Robinson--Foulds errors.
+In the discussion of substitutional variance they use the literal
+STEAC distance, where a saturated estimate is infinite.
+In Algorithm 2, lines 12--14 and 23--24, they instead delete a
+whole locus when any pair saturates and average over the survivors.
+The distinction affects the asymptotics. The GLASS branch of
+Algorithm 2 stores the raw Hamming value and minimizes over loci,
+whereas the description on p.~15 first applies a JC correction.
+We do not need GLASS for the comparison below.
+
+Use a strict-clock multispecies coalescent with one sampled lineage
+per species, on a fixed rooted binary species tree with positive
+internal times. Population coalescence rates may vary for the
+saturation law provided the root population has constant pair
+rate \(c>0\). The general topology consistency statements below
+specify constant pair rate throughout the tree. The data are \(m\)
+independent loci with \(K\) conditionally independent JC sites on
+each realized gene tree. Let \(r>0\) be the JC transition decay
+rate per unit branch time. A pair with gene coalescence age
+\(T_i\) has mismatch probability
+\[
+ p_i(T_i)=\tfrac34(1-e^{-2rT_i}).
+\]
+This uses the decay-rate convention of the published equation,
+with pair time distance \(2T_i\). Write \(N_i\) for its mismatch
+count in one locus and say pair \(i\) saturates if \(4N_i\ge3K\).
+For finite values use
+\(g_K(N_i)=-(2r)^{-1}\log(1-4N_i/(3K))\), in coalescence-age
+units. Its scale relative to Algorithm 2 is positive and common
+across pairs and loci. METAL 	te{steel} averages the normalized Hamming
+counts and applies UPGMA.
+
+The arXiv v2 \cite[Proposition 6]{preprint} discusses the
+conditional delta variance threshold and a fixed-\(K\) overflow
+calculation. The published paper observes positive saturation
+probability at every \(r>0\) and finite \(K\). In fact, for
+each pair with \(T_i>0\) almost surely, all \(K\) sites can
+mismatch with positive probability. We calculate how this
+probability vanishes as \(K\) grows.
+
+\section{Saturation in one pair and one locus}
+
+Write \(\alpha=c/(2r)\), \(\beta=\alpha/2=c/(4r)\), and
+\(\sigma^2=3/16\). When the pair coalesces at
+\(T_i=t_i+\operatorname{Exp}(c)\), put \(a_i=\tfrac34e^{-2rt_i}\).
+Then \(X=\tfrac34-p_i(T_i)\) has distribution
+\(\Prb(X\le x)=(x/a_i)^\alpha\) for \(0\le x\le a_i\).
+
+\begin{theorem}\label{thm:pair}
+If \(Z\) is a centered normal of variance \(\sigma^2\), then
+\[
+ \Prb(4N_i\ge3K)\sim a_i^{-\alpha}\E[(Z_+)^\alpha] K^{-\beta}.
+ \tag{1}\label{eq:pair}
+\]
+If coalescence before the root is possible and pair rates below
+the root vary, replace \(a_i^{-\alpha}\) by
+\(q_i a_0^{-\alpha}\), where \(q_i\) is the probability that
+this pair reaches the root unmerged, and \(a_0=\tfrac34e^{-2rt_0}\)
+for root age \(t_0\).
+\end{theorem}
+\begin{proof}
+Condition on the true pair age and integrate the binomial tail
+against the gap density. In the exponential-age case, after
+\(y=\sqrt K\,x\), the scaled probability is
+\[
+ K^\beta\Prb(4N_i\ge3K)=
+ \alpha a_i^{-\alpha}\int_0^{a_i\sqrt K}
+      y^{\alpha-1}\Prb\{\operatorname{Bin}(K,\tfrac34-y/\sqrt K)
+                                     \ge\lceil3K/4\rceil\}\,dy .
+\]
+For each fixed \(y\) the inner probability tends to
+\(\Prb(Z\ge y)\) by the binomial central limit theorem,
+including the bounded rounding in the integer threshold.
+Hoeffding's inequality bounds it by \(e^{-2y^2}\).
+Dominated convergence and the positive-part moment formula
+give (1). In the variable-rate case the pre-root branch of the
+mixture has true mismatch gap at least \(a_0>0\), and its
+overflow probability is exponentially small in \(K\).
+The conditional root tail gives \(q_i\) times (1) with \(t_i=t_0\).
+\end{proof}
+
+For the full locus let \(H\) denote the pre-final genealogy, stopping
+when two lineages remain in the root population. Their split is denoted
+\(A_H|B_H\), their age is \(S_H\), and their joint last wait
+is independent of \(H\) with rate \(c\). There are two or more
+lineages when the sampled populations first enter their common
+root. Let \(J_H=A_H\times B_H\) be the set of unordered
+cross-block pairs. Construct one auxiliary site on the two
+pre-final subtrees by generating the nucleotide at each of
+their roots independently and uniformly and mutating down
+both trees. Define \(Z_H=(Z_{H,i})_{i\in J_H}\) to be a centered
+normal vector whose covariance is that of the cross-block
+mismatch indicator vector in this auxiliary site, conditional
+on \(H\). Each marginal variance equals \(\sigma^2\). The
+covariance can depend on the pre-final branch lengths and the
+split. In particular a pair of cross-block indicators sharing a
+lineage need not be independent.
+
+\begin{theorem}\label{thm:locus}
+For the event \(B_K\) that at least one pair in a locus saturates,
+\[
+ \Prb(B_K) \sim C K^{-\beta},\qquad
+ C=(4/3)^\alpha\,\E\!\left[
+       e^{cS_H}\E\left[(\max_{i\in J_H}Z_{H,i})_+^\alpha\mid H\right]
+                              \right]\in(0,\infty).
+ \tag{2}\label{eq:locus}
+\]
+Consequently the number of discarded loci in Algorithm 2
+converges to a Poisson random variable of mean \(\lambda C\)
+if \(m/K^\beta\to\lambda<\infty\). The literal STEAC distance
+matrix is entirely finite with probability tending to
+\(1,e^{-\lambda C},0\) when \(m/K^\beta\) tends to \(0\),
+\(\lambda\in(0,\infty)\), or \(\infty\), respectively.
+\end{theorem}
+\begin{proof}
+Pairs within either pre-final block coalesce by \(S_H\).
+After the species root, \(S_H-t_0\) is a sum of some
+independent waiting times of rates \(c\binom{j}{2}\), \(j\ge3\).
+Thus \(\E e^{dS_H}<\infty\) for \(d<3c\). A within-block pair
+has mismatch gap at least \(\tfrac34e^{-2rS_H}\).
+For \(c<d<3c\), its saturation probability is bounded by
+\[
+ \E\exp\bigl(-2K(3/4)^2e^{-4rS_H}\bigr)
+ \le C_d K^{-d/(4r)}\E e^{dS_H}=o(K^{-\beta}).
+\]
+Use the elementary bound \(e^{-x}\le C_\eta x^{-\eta}\)
+with \(\eta=d/(4r)\). Summing these bounds over all pairs
+preserves their order.
+
+Condition on \(H\). Every cross-block pair coalesces at
+\(S_H+\operatorname{Exp}(c)\), so they share the same random
+gap with maximum \(a_H=\tfrac34e^{-2rS_H}\).
+In the integral proof of Theorem~\ref{thm:pair}, vary the last
+waiting time so the gap is \(y/\sqrt K\).
+For each \(y>0\) the last waiting time tends to infinity.
+The two nucleotide states at its lower ends converge to two
+independent uniform states by the JC transition formula.
+Thus the centered, scaled cross-block count vector converges
+to \(Z_H\) by a bounded multivariate triangular-array central
+limit theorem. The limiting event probability is
+\(\Prb(\max_i Z_{H,i}\ge y\mid H)\); its boundary has zero
+probability because each marginal normal is nondegenerate.
+A union Hoeffding bound is \(|J_H|e^{-2y^2}\).
+The same integration gives the conditional constant
+\(a_H^{-\alpha}\E[(\max_i Z_{H,i})_+^\alpha\mid H]\).
+Its integrals are bounded by a fixed multiple of \(e^{cS_H}\),
+so dominated convergence also integrates over \(H\). This
+gives (2), and positivity follows from any one marginal.
+Independence across loci gives the binomial law for the
+discard count. The standard rare-event limit and the
+probability \((1-\Prb(B_K))^m\) yield the conclusions.
+\end{proof}
+
+\section{Consistency and the effect of the retention rule}
+
+\begin{theorem}\label{thm:consistency}
+Suppose the pair coalescence rate is \(c\) in all populations.
+With \(m,K\to\infty\), the whole-locus deletion rule is consistent
+for UPGMA on every fixed clock tree as above. The literal
+infinite-distance rule is consistent when \(m=o(K^\beta)\)
+and loses all pair distances in probability when \(K^\beta=o(m)\).
+METAL is consistent in both regimes. The finite correction
+\[
+ \widetilde g_K(N)=-(2r)^{-1}
+              \log\max\{(3K)^{-1},1-4N/(3K)\}
+ \tag{3}\label{eq:cap}
+\]
+also gives a consistent UPGMA estimator for each fixed \(K\ge1\)
+as \(m\to\infty\).
+\end{theorem}
+\begin{proof}
+The capped correction agrees with each finite literal value,
+since the positive numerator \(3K-4N\) is an integer.
+Write \(R=e^{-2rT_i}\) for the true retention. On
+\(R\ge K^{-1/4}\), the gap estimator differs from \(R\) by
+at most \(K^{-1/8}R\) except with probability at most
+\(2e^{-bK^{1/4}}\) for an absolute \(b>0\), by Hoeffding.
+On this event the log error tends to zero uniformly.
+On its exceptional part with \(R\ge K^{-1/4}\), both estimates
+are \(O(\log K)\). The other part \(R<K^{-1/4}\) has probability
+\(O(K^{-\alpha/4})\), and the capped estimator is \(O(\log K)\).
+The true \(T_i\) has a square-integrable exponential tail.
+It follows that \(\widetilde g_K(N_i)\to T_i\) in \(L^2\).
+
+For the deletion rule, apply the independent-locus law of large
+numbers for triangular arrays to \(\one_{B_K^c}\) and
+\(\widetilde g_K(N_i)\one_{B_K^c}\).
+Their variances are uniformly bounded. Their expectations tend
+to \(1\) and \(\E T_i\), respectively, by (2) and the \(L^2\)
+estimate. Their sample ratio therefore converges in probability
+to \(\E T_i=\tau_i+1/c\), where \(\tau_i\) is the species MRCA
+age. For the literal statistic below the threshold, the
+probability of any saturation tends to zero, so it has the
+same limit as the capped mean. Above the threshold every
+individual pair has at least one saturated locus with
+probability tending to one by (1). There are finitely many
+pairs. An implementation that refuses infinite inputs then
+fails to return a tree; if it permits them all inputs are tied,
+and topology is determined by its tie policy.
+
+For any fixed \(K\), the expectation in (3) conditional on \(T_i\)
+is strictly increasing in \(T_i\). Indeed the binomial law
+increases stochastically with \(p_i\), and (3) is nondecreasing
+and nonconstant across its support. For example differentiation
+of the binomial polynomial gives expectation derivative
+\(K\sum_{j=0}^{K-1}
+(\widetilde g_K(j+1)-\widetilde g_K(j))
+\binom{K-1}{j}p^j(1-p)^{K-1-j}>0\) for \(0<p<1\).
+Since \(T_i=\tau_i+\operatorname{Exp}(c)\), averaging retains
+the strict ordering in \(\tau_i\). For METAL the same argument
+uses the conditional binomial mean and holds for every \(K\).
+The limits are strictly ordered by species MRCA along each
+ancestral path. They are ultrametric on the true rooted
+topology, so small perturbations allow UPGMA to recover the
+tree; ties between disjoint clades at the same depth do
+not alter the set of clades.
+\end{proof}
+
+\section{Finite length on a rooted trio}
+
+\begin{proposition}\label{prop:trio}
+Suppose the true rooted species trio has cherry \(ab\), with
+positive probability that \(a,b\) coalesce before the species
+root. The clock JC mutation rate is positive. The root
+population is shared. For each fixed \(K\ge2\) and arbitrarily
+many independent loci, the published whole-locus deletion rule is
+consistent. For \(K=1\) the surviving loci carry zero pair
+distances and therefore cannot encode the cherry.
+With one locus, for every finite \(K\ge1\), METAL with uniform
+ties is strictly more accurate than deletion with a uniform
+tree fallback when no locus survives.
+\end{proposition}
+\begin{proof}
+If the species sister pair has not coalesced before the root,
+the conditional gene-tree and site laws are exchangeable.
+The keep event is invariant under any permutation of the
+three labels, so this part contributes zero expected gap.
+Given a realized genealogy with an early \(ab\) coalescence,
+the JC probability of one site having exactly \(a,b\) equal
+is \(u\), and that of having exactly \(a,c\) equal or exactly
+\(b,c\) equal is \(v<u\). Indeed the latter pairs have the same
+older MRCA, and
+\(\Prb(Y_a=Y_b)-\Prb(Y_a=Y_c)
+  =\tfrac34(e^{-2rT_{ab}}-e^{-2rT_{ac}})>0\).
+The all-equal probability cancels from this difference.
+With finite positive rate and positive branch times
+these site categories have positive probability.
+
+Pair each alignment with its relabeling interchanging \(b,c\).
+Write \(n_{ab},n_{ac}\) for the counts of the two exclusive
+equality categories. The count gap \(N_{ac}-N_{ab}\) is
+\(n_{ab}-n_{ac}\), and the likelihood ratio of the original
+alignment to its swap is \((u/v)^{n_{ab}-n_{ac}}\).
+Both alignments are kept or both are discarded. In the kept
+case the sign of \(g_K(N_{ac})-g_K(N_{ab})\) is the sign of
+\(n_{ab}-n_{ac}\). The swapped contribution negates the gap.
+Thus the combined weighted gap is nonnegative and is
+strictly positive on some observed patterns when \(K\ge2\):
+take one \(ab\)-only equality site and \(K-1\) all-equal sites.
+The same argument compares \(ab\) with \(bc\).
+Independent-locus averaging now gives both correct signs.
+At \(K=1\) the only way to survive deletion is an all-equal site.
+
+For one locus, assign the three relabelings of the underlying
+species tree equal prior probabilities. Given the site
+category counts, under a candidate cherry \(i\) each possible
+early-coalescence contribution to the count likelihood has
+factor \(u^{n_i}v^{\sum_j n_j-n_i}\) times terms independent
+of the candidate label. The mixing measure for the earlier
+gene ages and the other site probabilities are also included
+with common relabeled laws. Since \(u>v\) on that component
+and the remainder is exchangeable, maximizers of the posterior
+are the maximizers of \(n_i\). METAL picks exactly among those
+maximizers. On a kept locus deletion gives the same choice.
+On a rejected locus UPGMA has no distance input, and
+uniform fallback is strictly worse on some positive-probability
+data. For instance all \(K\) sites may be exclusively \(ab\)-equal.
+By label symmetry this strict Bayes-risk comparison holds at
+each labeled relabeling, with uniform ties. On a rooted trio
+topology error and mean unnormalized rooted RF error differ
+only by a constant factor.
+\end{proof}
+
+The consistency result for fixed \(K\) in Theorem~\ref{thm:consistency}
+uses a separate finite cap. It also gives exact equality to METAL
+at \(K=1\) for all datasets and a common tie policy, since
+the two possible capped values give a fixed positive multiple
+of the mismatch indicator.
+Proposition~\ref{prop:trio} analyzes the actual deletion rule.
+Neither result orders the expected finite-sample RF losses
+of METAL and the published deletion rule uniformly in \(m,K,r\)
+and the species tree. The global conjecture remains open here.
+
+\paragraph{Reproducibility.}
+The checks evaluate the exact pair integral against a rational
+binomial-mixture calculation, quantify convergence to the
+overflow constant, and compare two expressions for a bivariate
+special case of the Gaussian maximum. A direct finite-site
+trio enumeration checks the sign of the paired-likelihood
+calculation. The Lean draft identifies its unfinished targets.
+
+\begin{thebibliography}{9}
+\bibitem{aliatimis} G. Aliatimis, R. Yoshida, B. Boyac{\i}, and J. A. Grant.
+Covariance decomposition for distance based species tree estimation.
+\emph{BMC Bioinformatics} 27:228, 2026.
+\href{https://doi.org/10.1186/s12859-026-06495-z}{doi:10.1186/s12859-026-06495-z}.
+\bibitem{preprint} G. Aliatimis, R. Yoshida, B. Boyac{\i}, and J. A. Grant.
+Covariance decomposition for distance based species tree estimation,
+2025 preprint, version~2. \href{https://arxiv.org/abs/2506.16425v2}{arXiv:2506.16425v2}.
+\bibitem{steel} G. Dasarathy, R. Nowak, and S. Roch.
+Data requirement for phylogenetic inference from multiple loci: a new distance method.
+\emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.} 12(2):422--432, 2015.
+\href{https://arxiv.org/abs/1404.7055}{arXiv:1404.7055}.
+\end{thebibliography}
+\end{document}
